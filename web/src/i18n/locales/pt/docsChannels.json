@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Um canal é um endereço para onde os seus clientes escrevem: um balão de chat no seu site, a sua Página de Facebook ou conta de Instagram, um endereço de email partilhado ou um número de telemóvel. Ligue-o uma vez e as mensagens chegam à caixa de entrada de Clientes, onde a sua equipa e os agentes que colocou no canal as respondem."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canais</strong> lista todos os canais, com <strong>Adicionar canal</strong> no topo.",
+      "No menu de Clientes, cada canal tem a sua própria linha em <strong>Caixa de entrada</strong> › <strong>Contas</strong>.",
+      "Os números de telemóvel estão em <strong>Admin</strong> › <strong>Números de telefone</strong>, e os endereços de email partilhados em <strong>Admin</strong> › <strong>Endereços de email</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Adicionar um canal cabe a um proprietário ou administrador da organização.",
+      "Para o Facebook e o Instagram: uma Página de Facebook que gere com a tarefa de Mensagens e, para o Instagram, uma conta profissional ligada a essa Página.",
+      "Para o email: um endereço partilhado da equipa, ligado em <strong>Admin</strong> › <strong>Endereços de email</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Coloque um chat no seu site",
+    "steps": [
+      "Aceda a <strong>Canais</strong>, carregue em <strong>Adicionar canal</strong> e escolha <strong>Adicionar chat do site</strong>.",
+      "Dê-lhe um <strong>Nome</strong>, acrescente o seu site se quiser, e carregue em <strong>Criar</strong>. Abre-se a página de design, com uma pré-visualização em direto.",
+      "Em <strong>Personalize-o</strong>, escolha a cor, o ícone, o canto, o texto do botão e a mensagem de boas-vindas.",
+      "Em <strong>Antes de escreverem</strong>, decida se pede um nome e um email, e se os visitantes têm de aceitar os seus termos.",
+      "Em <strong>Quem responde</strong>, acrescente as pessoas que respondem e, em <strong>Responde a partir destas pastas</strong>, as pastas de Documentos de que o agente pode responder. Sem nenhuma pasta, todos os chats vão para a sua equipa.",
+      "Em <strong>Mantenha-o seguro</strong>, acrescente o seu site em <strong>Sites permitidos</strong> e defina quantas respostas automáticas por dia pode enviar.",
+      "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, mesmo antes da etiqueta de fecho do body."
+    ],
+    "after": [
+      "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes."
+    ],
+    "figure": {
+      "alt": "A página de design do chat do site, com os passos à esquerda e uma pré-visualização em direto do balão e do painel de chat à direita.",
+      "caption": "Desenhe o balão e veja-o como os visitantes o verão; depois copie uma linha de código."
+    }
+  },
+  "meta": {
+    "title": "Ligar o Facebook e o Instagram",
+    "steps": [
+      "Em <strong>Adicionar canal</strong>, carregue em <strong>Ligar</strong> em <strong>Facebook e Instagram</strong> e inicie sessão com o Facebook.",
+      "De volta ao Nessie, marque <strong>Mensagens do Facebook</strong> e <strong>Mensagens do Instagram</strong> para cada Página que quiser.",
+      "Deixe <strong>Enviar respostas a partir do Nessie</strong> ativo para responder a partir da Caixa de entrada. Desative-o para apenas ler por enquanto — e se outra ferramenta já responde a estas contas, desative-a primeiro, para que os clientes não recebam duas respostas.",
+      "Carregue no botão que conta os canais que marcou, como <strong>Ligar 2 canais</strong>. Abre-se a página do primeiro canal."
+    ],
+    "after": [
+      "Para o Instagram, ative <strong>Permitir acesso às mensagens</strong> na aplicação do Instagram, em Controlos de mensagens, ou nenhuma mensagem chega. O Nessie trata apenas de mensagens privadas, não de publicações nem de comentários."
+    ]
+  },
+  "email": {
+    "title": "Responder a um endereço de email partilhado",
+    "steps": [
+      "Em <strong>Adicionar canal</strong>, carregue em <strong>Escolher caixa de correio</strong> em <strong>Email</strong>, escolha a caixa de correio da equipa e carregue em <strong>Adicionar caixa de correio</strong>. Toda a equipa pode então ler as suas mensagens partilhadas.",
+      "O canal começa como <strong>Só de leitura</strong>. Quando mais nada responder a partir desse endereço, preencha <strong>Começar a enviar a partir do Nessie</strong> e carregue em <strong>Ativar envio</strong>.",
+      "Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa."
+    ],
+    "after": [
+      "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar."
+    ]
+  },
+  "sms": {
+    "title": "Adicionar um número de telemóvel",
+    "text": [
+      "Um proprietário ou administrador da organização adiciona um número em <strong>Admin</strong> › <strong>Números de telefone</strong> › <strong>Adicionar número</strong>: escolha a empresa e o país, envie o pedido do país e aguarde a aprovação, depois escolha um número e pague-o mensalmente. Escolha a equipa que o usa e, em <strong>Para onde devem ir as mensagens recebidas?</strong>, escolha a <strong>Caixa de entrada de Clientes</strong> ou um agente.",
+      "As mensagens de texto são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, a página indica-o."
+    ]
+  },
+  "agents": {
+    "title": "Escolha quem responde",
+    "text": [
+      "Na página de um canal, <strong>Quem pode responder</strong> lista as pessoas: um <strong>Respondedor</strong> lê e responde, e um <strong>Gestor</strong> decide também quem tem acesso e como o canal está configurado. Carregue em <strong>Adicionar uma pessoa</strong>, escolha uma <strong>Função</strong> e carregue em <strong>Adicionar acesso</strong>.",
+      "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong>, escolha a sua função e carregue em <strong>Adicionar agente</strong>. Um agente por canal redige ou responde. Qualquer pessoa da equipa pode assumir uma conversa a partir dele em qualquer momento."
+    ],
+    "figure": {
+      "alt": "A secção Agentes da página de um canal, com um agente configurado para responder automaticamente e as três funções a escolher.",
+      "caption": "Cada agente de um canal tem uma função, desde ajudar quando lhe pedem até responder automaticamente."
+    }
+  },
+  "services": {
+    "title": "Deixe os clientes pedirem coisas",
+    "text": [
+      "Um serviço é algo que um cliente pode pedir ao agente do canal, como reservar uma mesa ou consultar uma encomenda. Em <strong>Serviços</strong>, carregue em <strong>Adicionar serviço</strong>, dê-lhe um nome, escreva os seus <strong>Passos</strong>, indique os <strong>Dados que o cliente fornece</strong>, e escolha o que pode usar e se apenas consulta algo ou se altera alguma coisa. Marque <strong>Uma pessoa aprova cada pedido</strong> para ver cada pedido antes de ser executado. O canal precisa primeiro de um agente."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Ajuda quando lhe pedem",
+        "meaning": "O agente lê e redige quando alguém lho pede. Uma pessoa aprova tudo o que ele envie."
+      },
+      {
+        "term": "Rascunhos para aprovação",
+        "meaning": "O agente redige uma resposta a cada nova mensagem. Uma pessoa aprova cada uma."
+      },
+      {
+        "term": "Responde automaticamente",
+        "meaning": "O agente responde às novas mensagens por iniciativa própria."
+      },
+      {
+        "term": "A pedido · Rascunho",
+        "meaning": "As duas funções no email. O agente prepara as respostas; uma pessoa revê e carrega em Enviar."
+      },
+      {
+        "term": "Só de leitura",
+        "meaning": "As mensagens chegam, mas ninguém pode ainda responder a partir do Nessie."
+      },
+      {
+        "term": "Precisa de ser ligado de novo",
+        "meaning": "O serviço deixou de aceitar o acesso do Nessie. Carregue em <strong>Voltar a ligar</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "O WhatsApp ainda não está disponível como canal de Clientes.",
+      "O Facebook e o Instagram permitem uma resposta até 24 horas depois da última mensagem do cliente.",
+      "Um agente do chat do site lê apenas as pastas que escolheu, seja o que for que possa ver noutro lado.",
+      "Um agente envia no máximo 8 respostas automáticas por hora e 30 por dia para uma mesma conversa.",
+      "As caixas de correio que liga em seu nome, com <strong>Ligar uma caixa de correio</strong> em <strong>Caixas de correio</strong>, são o seu próprio correio. Não são um canal da equipa."
+    ]
+  }
+}

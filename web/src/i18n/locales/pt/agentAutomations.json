@@ -1,0 +1,119 @@
+{
+  "intro": "Um gatilho acorda um agente sem que ninguém lho peça: todos os dias úteis às nove, a cada quinze minutos, quando chega um email, quando um ticket passa para uma coluna ou quando um documento é guardado. O agente faz o trabalho, publica o que encontrou onde escolheu e mantém-se em silêncio quando não há nada de novo.",
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Pergunte na conversa.</strong> Diga a um agente o que deve fazer e quando — «todas as segundas às 8:00, resuma os tickets da semana passada» — e ele guarda o agendamento por si.",
+      "Página de um agente → <strong>Gatilhos</strong>: tudo o que acorda este agente, com os agendamentos de uma só vez já executados listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho; <strong>Adicionar gatilho manualmente</strong> abre o formulário para qualquer tipo de gatilho.",
+      "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong>: todos os gatilhos da equipa, com filtros por agente, projeto, tipo e estado.",
+      "A sua conversa com o <strong>Assistente Pessoal</strong> → <strong>Gatilhos</strong>: os gatilhos que configurou para o seu próprio assistente. Só você os vê.",
+      "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que pertencem a cada um: alteração de ticket, alteração de documento e email recebido."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Um gatilho num agente partilhado é configurado e alterado por um proprietário ou administrador da organização. Qualquer pessoa pode pedir a um agente, numa conversa, que agende algo para si.",
+      "O agente tem de já estar no canal onde o gatilho publica. Os gatilhos de tickets e de documentos publicam num canal público do projeto, pelo que todos os que podem ler o trabalho podem ler o fio de respostas do agente sobre ele."
+    ]
+  },
+  "types": {
+    "title": "O que pode acordar um agente",
+    "items": [
+      "<strong>Agendamento</strong> — uma vez, a uma hora definida, ou num calendário repetido, como <strong>Dias úteis 9:00</strong>, no fuso horário que escolher.",
+      "<strong>Intervalo</strong> — a cada número de minutos, a partir de uma primeira execução que escolher, opcionalmente até uma hora de <strong>Parar após</strong>.",
+      "<strong>Evento</strong> — quando algo acontece no Nessie, como uma tarefa mudar de estado, um fluxo de trabalho terminar, um novo comentário na Página de Facebook ou na conta de Instagram da equipa, ou destinatários abrirem uma newsletter.",
+      "<strong>Webhook</strong> — quando outro serviço chama o Nessie com a chave deste próprio gatilho.",
+      "<strong>Alteração de ticket</strong> — quando alguém move um ticket para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho.",
+      "<strong>Alteração de documento</strong> — depois de alguém guardar um documento do projeto que o agente acompanha. O agente revê a alteração num fio.",
+      "<strong>Email recebido</strong> — quando chega correio a uma caixa de correio: <strong>Rever email</strong>, <strong>Preparar uma resposta</strong> ou <strong>Responder automaticamente</strong>.",
+      "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Colocar um agente num agendamento",
+    "steps": [
+      "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>. Para que o agente o configure em vez disso, veja <strong>Agendar a partir de uma conversa</strong> abaixo.",
+      "Dê-lhe um <strong>Nome do gatilho</strong>, como «Verificação de entregas da manhã», e, em <strong>Tipo de gatilho</strong>, escolha <strong>Agendamento</strong>.",
+      "Confirme o <strong>Agente</strong> e escolha o <strong>Canal</strong> onde publica.",
+      "Em <strong>Modo de agendamento</strong>, escolha <strong>Uma vez</strong> e uma hora em <strong>Executar às</strong>, ou <strong>Cron</strong> para um agendamento repetido.",
+      "Para um agendamento repetido, escolha um em <strong>Repete</strong> — <strong>De hora a hora</strong>, <strong>Diariamente 9:00</strong>, <strong>Dias úteis 9:00</strong>, <strong>Semanalmente seg. 9:00</strong> ou <strong>Mensalmente dia 1 às 9:00</strong> — e confirme o <strong>Fuso horário</strong>. <strong>Avançado</strong> aceita qualquer outro horário. A linha por baixo das opções indica quando executa.",
+      "Para uma verificação que normalmente não encontra nada, ative <strong>Agrupar execuções silenciosas numa única mensagem de estado</strong>: uma execução sem novidades edita a última mensagem em vez de acrescentar outra.",
+      "Carregue em <strong>Criar gatilho</strong>."
+    ],
+    "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento.",
+    "figureAlt": "A criar um gatilho: um agendamento Cron que se repete em dias úteis às 9:00, no fuso horário Europe/London",
+    "figureCaption": "Um agendamento: quando se repete, em que fuso horário e se as execuções silenciosas continuam silenciosas."
+  },
+  "chat": {
+    "title": "Agendar a partir de uma conversa",
+    "items": [
+      "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Ele pergunta-lhe o fuso horário se não o souber.",
+      "Peça-lhe que envie uma mensagem exata a uma hora definida — um lembrete, uma nota para a equipa — e ele guarda essa mensagem palavra por palavra.",
+      "Pergunte «o que agendou?» para as listar, e peça-lhe que cancele uma para a parar. Também aparecem nos gatilhos do agente."
+    ]
+  },
+  "manage": {
+    "title": "Executar, pausar ou corrigir um gatilho",
+    "items": [
+      "<strong>Executar agora</strong> inicia-o de imediato. Carregue no nome do gatilho para abrir a sua página, onde a execução aparece em <strong>Entregas recentes</strong>.",
+      "<strong>Pausar</strong> para-o até carregar em <strong>Retomar</strong>. <strong>Editar</strong> altera-o.",
+      "Um agendamento definido para executar uma vez passa para <strong>Concluídos</strong> quando a hora tiver passado: uma linha com a hora em que correu e como terminou. Carregue na linha para a abrir. Para a executar de novo, carregue em <strong>Editar</strong> na página e indique uma nova hora; volta então a ficar entre os agendamentos ativos.",
+      "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> mostra-os para toda a equipa.",
+      "<strong>Eliminar gatilho</strong> remove-o de forma definitiva. Um gatilho que já executou não pode ser eliminado; pause-o em vez disso.",
+      "Quando um agendamento para por si próprio, a página indica porquê e o que fazer. <strong>Reautorizar</strong> volta a iniciá-lo em seu nome, depois de corrigir a causa."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>Ativo</strong> — será executado na próxima hora ou evento.",
+      "<strong>Desligado</strong> — alguém o pôs em pausa, ou um agendamento repetido ultrapassou a hora de <strong>Parar após</strong>.",
+      "<strong>Concluído</strong> — estava definido para executar uma vez e essa hora já passou. Não voltará a executar-se, a menos que lhe dê uma nova hora.",
+      "<strong>Erro</strong> — parou de executar; a sua página indica o motivo.",
+      "<strong>Requer atenção</strong> — já não consegue provar em nome de quem executa, por exemplo depois de alterar um início de sessão. Autorize-o de novo para retomar.",
+      "<strong>A executar</strong>, <strong>Concluída com êxito</strong>, <strong>Falhou</strong>, <strong>Cancelada</strong> — o que está a fazer a última execução, ou como terminou."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um agendamento executa-se em nome da pessoa que o configurou, com o acesso dessa pessoa. Se ela sair da organização, da equipa ou do canal, para e indica-o.",
+      "Uma execução agendada informa apenas quando há exceções. Quando não há nada de novo, o agente pode terminar sem publicar.",
+      "Os gatilhos do seu Assistente Pessoal são só seus e publicam apenas na sua conversa com ele.",
+      "Os agentes integrados não têm gatilhos próprios; pergunte ao seu Assistente Pessoal ou a um dos seus agentes.",
+      "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>.",
+      "Para conversas, aprovações e para parar uma execução, veja <conversations>trabalhar com um agente</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Transformar problemas do Sentry em tickets de erro",
+    "steps": [
+      "Crie três épicos no quadro do seu projeto para as áreas que acompanha, como Erros - Admin, Erros - API e Erros - Apps. Crie um agente para a triagem e escolha o seu modelo.",
+      "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>. Escolha <strong>Webhook</strong> e, em <strong>Origem do webhook</strong>, <strong>Sentry</strong>.",
+      "Escolha o <strong>Projeto Nessie</strong>, o <strong>Quadro</strong> e o <strong>Tipo de ticket</strong> Erro. Em <strong>Encaminhar projetos do Sentry para épicos</strong>, introduza o slug de cada projeto do Sentry e escolha o respetivo épico.",
+      "Mantenha <strong>Problemas novos e regressões</strong> para limitar o tráfego. <strong>Cada evento de erro</strong> requer o Sentry Business ou Enterprise e uma subscrição de webhook de erros.",
+      "No Sentry, crie uma integração interna. Cole o seu segredo de cliente em <strong>Segredo de cliente do Sentry</strong> e carregue em <strong>Criar gatilho</strong>. Copie o <strong>URL do webhook</strong> resultante para o Sentry e subscreva os webhooks de problemas.",
+      "Nas <strong>Apps</strong> do Nessie, ligue um token de integração do Sentry só de leitura partilhado pelo projeto e conceda ao agente as ferramentas de leitura revistas. No separador <strong>Acesso</strong> do agente, ative <strong>Ler ticket</strong> e <strong>Atualizar ticket</strong>. Use um canal do projeto de destino e diga ao agente para preservar a descrição existente ao acrescentar conclusões."
+    ],
+    "limits": "Cada problema do Sentry gera um ticket e uma análise inicial. Os eventos repetidos atualizam o seu registo sem nova execução do modelo; as regressões permitem um seguimento por problema e por dia UTC. As alterações humanas ao ticket mantêm-se. Muitos problemas distintos podem ainda gerar muitas análises, por isso use, quando necessário, os controlos de despesas do seu agente e da equipa.",
+    "recovery": "Se um ticket não aparecer, veja o histórico de entregas do gatilho. Restaure o acesso ou corrija o destino, e a entrega guardada pode ser repetida. Teste a partir do Sentry; Executar agora não está disponível. Para rodar o segredo, cole o substituto e carregue em Guardar segredo de cliente. O segredo guardado nunca volta a ser mostrado."
+  },
+  "boardResearch": {
+    "title": "Pesquisar uma empresa de cada vez a partir de um quadro",
+    "steps": [
+      "Abra a página do investigador → <strong>Sobre</strong> e selecione o seu próprio modelo local admitido. Use dois agentes separados, pertencentes a pessoas e visíveis para a equipa selecionada, ambos no canal público do projeto do quadro.",
+      "No separador <strong>Gatilhos</strong> do coordenador, escolha <strong>Adicionar gatilho manualmente → Alteração de ticket</strong> e crie uma regra que apanhe a coluna <strong>Revisão</strong> do quadro. Mantenha o modelo e o acesso atuais do coordenador.",
+      "Em <strong>Gatilhos → Adicionar gatilho manualmente → Alteração de ticket</strong> na página do investigador, escolha o mesmo quadro, as suas colunas de recolha de pesquisa e <strong>Atribuir ao ser recolhido</strong>. A coluna Revisão não pode iniciar nem terminar o trabalho do investigador.",
+      "Ative a <strong>pesquisa patrocinada de empresas</strong>. Escolha o coordenador exato, a coluna Revisão, a regra de receção e as ferramentas CRM permitidas. Selecione as ferramentas somente de leitura declaradas pelo fornecedor para a releitura. O acesso às ferramentas existente continua a aplicar-se: conceda ao investigador a ação <strong>ticket_research_ready</strong> através dos controlos existentes em <strong>Avançado → Acesso</strong>. Guarde como a pessoa que patrocina este trabalho.",
+      "Dê ao investigador uma lista de verificação de pesquisa duradoura e instruções para guardar a pesquisa CRM com fontes e um dossiê completo ligado ao ticket e ao CRM. O coordenador pode agora colocar tickets de empresas nas colunas de recolha selecionadas. O investigador mantém uma empresa inteira até entregar explicitamente as provas guardadas; o quadro fornece a seguinte empresa."
+    ],
+    "limits": [
+      "O patrocinador guardado é separado do agente que atua. Cada efeito volta a verificar os direitos atuais do patrocinador original na equipa, quadro, fonte, documentos e CRM. Pause a regra ou desative o patrocínio para parar o trabalho seguinte. Uma autoridade em falta exige a pessoa original; um serviço de autoridade indisponível retém a empresa para nova tentativa.",
+      "Uma resposta concluída ou a passagem para Revisão não conclui a pesquisa. O investigador tem de reler o dossiê completo guardado e as provas CRM, concluir a lista de verificação da pesquisa e usar a ação explícita de pesquisa pronta. O coordenador recebe então as provas no seu próprio fio de trabalho de ticket para as rever e preparar contactos não enviados.",
+      "Uma ação CRM com resultado incerto retém essa empresa e a próxima recolha do investigador, mesmo após um reinício ou a eliminação da sua execução antiga. A releitura aprovada continua disponível. A reconciliação automática ou a repetição de escritas CRM nativas incertas não é suportada nesta versão; um êxito genérico ou um erro de transporte não pode libertar a retenção.",
+      "A gravação do dossiê deste fluxo omite a colocação automática em fila de embeddings de IA. O dossiê completo continua disponível através das ligações de documentos do ticket e do CRM e de leituras diretas. Os fragmentos de texto e as ligações determinísticas a documentos continuam guardados; não se garante pesquisa semântica nem recuperação automática que dependam dos embeddings omitidos. Trata-se de uma limitação específica desta operação, não de uma proibição permanente de indexação autorizada em separado.",
+      "O trabalho generativo usa a via local admitida do investigador, sem recurso à nuvem. Os embeddings e a indexação ao nível da implementação são um limite de processamento separado. O patrocínio não dá ao investigador direitos de envio de correio nem de Caixa de saída, e não herda as correções privadas nem a memória do coordenador."
+    ]
+  }
+}

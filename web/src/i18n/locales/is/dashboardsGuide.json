@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Til hvers mælaborðin eru",
+    "text": [
+      "Mælaborð sýnir lifandi tölur úr þjónustunum sem verkefni tengir og úr verkmiðum verkefnisins sjálfs: hrun á dag, opin mál, hversu mikil vinna kláraðist í hverri viku. Tengd gögn geta uppfærst eftir áætlun, sérhver græja segir hversu gamlar tölur hennar eru, og allir í verkefninu lesa sama mælaborðið, þannig að enginn smíðar skýrslu aftur til að svara sömu spurningu tvisvar."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "items": [
+      "Í <strong>Verkefnum</strong>, opnaðu verkefni og veldu <strong>Mælaborð</strong>. Síðan listar mælaborð verkefnisins, með <strong>Leita í mælaborðum</strong> fyrir ofan listann.",
+      "<strong>Yfirlit</strong> verkefnisins er með <strong>Mælaborð</strong>-flísar sem opnar sama lista, og eina lifandi flís fyrir hvert mælaborð með heiti þess undir. Veldu flís til að opna það mælaborð.",
+      "Í samtali birtist mælaborð sem umboðsmaður sýnir sem lítil lifandi forskoðun í skilaboðunum. Veldu forskoðunina til að opna mælaborðið við hlið samtalsins; sjá <share>Deildu einu í samtali</share>.",
+      "Á opnu mælaborði opnar <strong>Mælaborðshönnuður</strong> samtalið þar sem mælaborðið er smíðað og breytt."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Þú þarft verkefni; sjá <projects>Verkefni</projects>. Meðlimir verkefnisins, og eigendur og stjórnendur fyrirtækisins, geta búið til mælaborð í því.",
+      "Fyrir tölur úr annarri þjónustu þarftu vefslóð API þjónustunnar tilbúna og, ef þjónustan biður um það, merki. Mælaborð yfir verkmiða verkefnisins þarfnast hvorugs."
+    ]
+  },
+  "build": {
+    "title": "Smíðaðu eitt með Mælaborðshönnuðinum",
+    "text": [
+      "Mælaborðshönnuðurinn er umboðsmaður sem smíðar mælaborð. Þú lýsir því sem þú vilt fylgjast með; hann finnur gögnin og raðar græjunum."
+    ],
+    "steps": [
+      "Opnaðu <strong>Mælaborð</strong> verkefnisins og veldu <strong>Spyrja Mælaborðshönnuðinn</strong>. Í verkefni þar sem engin mælaborð eru enn sama gerir <strong>Hefja samtal um mælaborð</strong>. Nýtt mælaborð opnast með samtali Mælaborðshönnuðarins við hliðina.",
+      "Segðu með einföldum orðum hvað þú vilt sjá og hvaðan tölurnar koma. Til dæmis: „Sýndu hrun á dag og algengustu opnu málin úr villurakningunni okkar á https://errors.example.com/api“, eða „Hversu mörgum verkmiðum kláruðum við í hverri viku á þessum fjórðungi?“",
+      "Mælaborðshönnuðurinn les gögnin, athugar það sem þau skila, smíðar mælaborðið og gefur því heiti. Þegar hann þarf eitthvað frá þér spyr hann.",
+      "Þegar mælaborðið er tilbúið sýnir Mælaborðshönnuðurinn það í samtalinu sem lifandi forskoðun og segir hvað hann smíðaði. Mælaborðið við hliðina fyllist þegar hver græja bætist við.",
+      "Til að breyta einhverju skaltu segja það í sama samtali: „gerðu þróunina hærri“, „settu töflurnar hlið við hlið“, „bættu við spjaldi fyrir opin mál“. Mælaborðið breytist á sama stað."
+    ],
+    "after": [
+      "Þú getur líka fest CSV-, JSON- eða Excel-skrá og beðið um mælaborð úr henni. Innflutt skrá uppfærist ekki: mælaborðið sýnir skrána eins og hún var þegar þú festir hana.",
+      "Samtalið tilheyrir mælaborðinu. Fyrirsögn þess segir <strong>Deilt með öllum sem geta opnað þetta mælaborð</strong>: þau geta öll lesið það og skrifað í það. Opnaðu það aftur hvenær sem er með <strong>Mælaborðshönnuðinum</strong> efst á mælaborðinu.",
+      "Á meðan <strong>Fylgja breytingum</strong> er kveikt dregur mælaborðið útlínur um græjurnar sem nýlega breyttust og flettir að þeirri fyrstu. Slökktu á því efst á mælaborðinu ef þú vilt frekar vera þar sem þú ert."
+    ]
+  },
+  "widgets": {
+    "title": "Það sem mælaborð getur sýnt",
+    "text": [
+      "Mælaborð er gert úr græjum, og hver gerð svarar einni spurningu. Biddu um þær með þessum orðum eða þínum eigin."
+    ],
+    "items": [
+      "<strong>Talnaspjald</strong>: hver talan er núna. Spjald getur líka sýnt hversu mikið hún breyttist miðað við fyrra tímabil, litla þróunarlínu undir tölunni, tákn og línu af nánari upplýsingum. Breytingin er græn þegar hún er góðar fréttir og rauð þegar svo er ekki, þannig að fall í villum sýnist grænt.",
+      "<strong>Þróun</strong>: hvernig tala hefur breyst yfir tíma, teiknuð sem lína, sem fyllt svæði, eða sem einn dálkur fyrir hvert tímabil, svo sem dag.",
+      "<strong>Sundurliðun</strong>: hvernig tala skiptist á flokka, sem raðaðar stikur með hverju heiti og gildi skrifuðu út.",
+      "<strong>Samsetning</strong>: hlutdeild hvers flokks, sem hringur.",
+      "<strong>Markmið</strong>: hversu nálægt núverandi gildi er markmiðinu.",
+      "<strong>Fylgni</strong>: hvernig tvær mælingar tengjast, sem punktarit.",
+      "<strong>Tafla</strong>: færslurnar sjálfar. Reitur getur verið tengill sem opnar færsluna í nýjum flipa, litaður stöðumerki, eða tala með stiku við hliðina sem sýnir stærð hennar miðað við þá stærstu í dálkinum. Tafla sem geymir fleiri raðir en hún sýnir segir hversu margar fleiri.",
+      "<strong>Staða</strong>: hvort eitthvað er <strong>Í lagi</strong>, <strong>Viðvörun</strong> eða <strong>Bilað</strong>, og frá hvenær."
+    ],
+    "after": [
+      "Mælaborðshönnuðurinn getur líka sett stutta athugasemd efst á mælaborði, og lítið stöðumerki við titil græju."
+    ]
+  },
+  "arrange": {
+    "title": "Raðaðu því handvirkt",
+    "steps": [
+      "Opnaðu mælaborðið og veldu <strong>Breyta</strong>. Bakgrunnurinn verður að punktaneti.",
+      "Dragðu græju eftir efri brúninni til að færa hana. Græjur smella á netið og hinar færast til að skapa rúm.",
+      "Dragðu hægri brún, neðri brún eða neðra hægra horn græju til að breyta stærð hennar. Hver gerð græju hefur minnstu og stærstu stærð.",
+      "Veldu <strong>Lokið</strong>."
+    ],
+    "after": [
+      "Uppröðunin vistast í lok hverrar dráttar eða stærðarbreytingar: línan undir titlinum segir <strong>Vista…</strong>, síðan <strong>Vistað</strong>. <strong>Lokið</strong> hættir aðeins að breyta, þannig að ekkert er eftir að vista eða henda. Ef einhver annar breytti mælaborðinu á meðan þú raðaðir því segir línan <strong>Uppfært af öðrum rétt áðan</strong> og mælaborðið hleðst aftur með þeirra breytingu.",
+      "Mælaborð geymir aðskilda uppröðun fyrir breiða, meðalstóra og síma-breidd skjái. Þú raðar þeirri sem þú ert að skoða.",
+      "<strong>Saga</strong> opnar <strong>Útgáfur</strong>, lista yfir breytingar á mælaborðinu: hvenær hver var gerð, hvað breyttist, og hvort umboðsmaður gerði hana. Ein seta við endurröðun telst ein útgáfa. Listinn er skrá; hann hefur enga stýringu til að fara aftur í eldri útgáfu.",
+      "Mælaborð sem er opnað við hlið samtals er raðað á sama hátt, með <strong>Breyta útliti</strong> og <strong>Lokið</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Bættu við græju handvirkt",
+    "text": [
+      "Þú getur bætt græjum við handvirkt í hvaða mælaborð sem þú mátt breyta. Til að byrja frá grunni skaltu velja <strong>Autt mælaborð</strong> undir <strong>Mælaborð</strong> verkefnisins; nýja mælaborðið opnast og segir <strong>Engar græjur enn</strong>."
+    ],
+    "steps": [
+      "Veldu <strong>Breyta</strong>, og síðan <strong>Bæta við græju</strong>. Á mælaborði án græja enn gerir <strong>Bættu við græju handvirkt</strong> hvort tveggja.",
+      "Spjaldið <strong>Bæta við græju</strong> listar gerðirnar átta, hverja með spurningunni sem hún svarar: <strong>Talnaspjald</strong>, til dæmis, með „Hver er talan núna?“. Veldu eina. <strong>← veldu aðra gerð</strong> fer með þig aftur á listann.",
+      "Gefðu græjunni <strong>Titil</strong> og veldu <strong>Gagnauppsprettu</strong> úr þeim uppsprettum sem þegar eru tengdar.",
+      "Veldu dálkana sem græjan les. Spjaldið biður aðeins um það sem gerðin þarfnast og býður aðeins dálka af réttri gerð: <strong>Gildi</strong>; fyrir þróun, <strong>Tímaás</strong>; fyrir sundurliðun eða samsetningu, <strong>Flokk</strong>; fyrir markmið, <strong>Núverandi gildi</strong> og <strong>Markgildi</strong>; fyrir fylgni, <strong>X-gildi</strong> og <strong>Y-gildi</strong>; fyrir stöðu, <strong>Stöðudálk</strong>. Tafla tekur fyrstu sex dálka uppsprettunnar.",
+      "Fyrir talnaspjald velurðu <strong>Tákn spjalds</strong> ef þú vilt. Stilltu <strong>Tón</strong> á <strong>Hlutlaus</strong>, <strong>Áhersla</strong>, <strong>Upplýsingar</strong>, <strong>Árangur</strong>, <strong>Viðvörun</strong> eða <strong>Hætta</strong> þegar liturinn á að segja eitthvað um töluna.",
+      "Veldu <strong>Bæta við græju</strong>. Græjan birtist neðst á mælaborðinu; dragðu hana þangað sem hún á heima."
+    ],
+    "after": [
+      "Spjaldið bætir græju við í sinni einföldustu mynd og notar uppsprettur sem þegar eru til. Til að tengja nýja uppsprettu, breyta eða fjarlægja græju, eða bæta við samanburði við fyrra tímabil, þróunarlínu á spjaldi, dálkum í stað línu, eða stöðumerkjum í töflu, biddu Mælaborðshönnuðinn."
+    ]
+  },
+  "upToDate": {
+    "title": "Haltu því uppfærðu",
+    "text": [
+      "Tengd þjónusta er hægt að lesa aftur eftir áætlun. Segðu Mælaborðshönnuðinum hversu oft: „uppfærðu villutölurnar á 15 mínútna fresti“. Uppspretta án áætlunar geymir tölurnar úr síðasta lestri. Sérhver græja sýnir hvenær tölurnar hennar voru sóttar og segir <strong>Úreltar</strong> þegar þær eru orðnar of gamlar.",
+      "Fyrir verk sem er meira en að lesa þjónustu aftur, eins og að telja kláruð verkmiða vikunnar á hverjum mánudegi og uppfæra mælaborðið, biddu Mælaborðshönnuðinn í samtali mælaborðsins um áætlaða uppfærslu, og segðu hvað hún á að gera og hvenær.",
+      "Áætlaðar uppfærslur eru skráðar í hlutanum <strong>Kveikjur</strong> í samtalinu, undir <strong>Áætlanir</strong>, hver með sínum fyrirmælum. Listinn er aðeins til lestrar. Til að breyta eða hætta við uppfærslu sem þú baðst um skaltu biðja um það í samtalinu.",
+      "Áætlaðri uppfærslu keyrir með aðgangi þess sem baðst um hana, og er athugað aftur fyrir hverja keyrslu."
+    ]
+  },
+  "token": {
+    "title": "Tengdu þjónustu sem þarfnast merkis",
+    "steps": [
+      "Segðu Mælaborðshönnuðinum hvaða þjónustu þú vilt og að hún þurfi merki. Ekki líma merkið inn í samtalið.",
+      "Mælaborðshönnuðurinn setur upp tenginguna og birtir síðan spjald með læstum reit fyrir merkið.",
+      "Límdu merkið í reitinn og sendu spjaldið. Reiturinn sýnir punkta þegar þú skrifar."
+    ],
+    "after": [
+      "Merkið fer beint í tenginguna. Það er aldrei sýnt aftur: hvorki þér, Mælaborðshönnuðinum né neinum sem les samtalið, sem skráir aðeins að merki var veitt. Til að skipta um merki skaltu biðja Mælaborðshönnuðinn um nýtt spjald."
+    ]
+  },
+  "share": {
+    "title": "Deildu einu í samtali",
+    "text": [
+      "Mælaborðshönnuðurinn getur sýnt mælaborð í samtali í sama verkefni og mælaborðið tilheyrir. Allir sem lesa sjá litla lifandi forskoðun í skilaboðunum, með sömu græjum og sömu tölum og fulla mælaborðinu.",
+      "Veldu forskoðunina til að opna mælaborðið í fullri stærð við hliðina á samtalinu, sem er áfram nothæft við hliðina á því. Undir mælaborðinu sýnir <strong>Athugasemdir um uppsprettur</strong> hvaðan gögnin komu. <strong>Loka vinnusvæði mælaborðs</strong> lokar því; í síma ferðu til baka til að snúa aftur í samtalið.",
+      "Að sýna mælaborð veitir engum aðgang sem hann hafði ekki. Forskoðunin sækir mælaborðið fyrir hvern lesanda fyrir sig, þannig að sá sem getur ekki opnað mælaborðið sér <strong>Mælaborð ekki tiltækt — þú gætir ekki haft aðgang að því lengur.</strong> í þess stað, og engar tölur þess."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Lifandi</strong>, með tíma: tölurnar eru núverandi. Tíminn er hvenær þær voru síðast sóttar, eins og „rétt áðan“ eða „fyrir 5 mín.“. Mjótt spjald sýnir aðeins litaða punktinn; bentu á hann til að lesa orðin.",
+      "<strong>Úreltar</strong>, með tíma: tölurnar eru eldri en þær ættu að vera, því uppsprettan hefur ekki uppfærst of lengi. Þær eru samt síðustu tölurnar sem sóttar voru, og græjan er dimmd.",
+      "<strong>Afrit</strong>, með tíma: afrit af tölunum eins og þær voru á því augnabliki. Afrit uppfærist ekki.",
+      "<strong>Engin gögn skiluðust</strong>: síðasta uppfærsla virkaði og þjónustan sendi engar raðir til baka.",
+      "<strong>Uppfærsla mistókst</strong>, með tíma: síðasta uppfærsla virkaði ekki, og græjan sýnir tölurnar frá gefnum tíma. <strong>Reyna aftur</strong> reynir aftur.",
+      "<strong>Gögn ekki tiltæk</strong>: uppfærslan virkaði ekki og engar eldri tölur eru til að sýna.",
+      "<strong>Bíður eftir fyrstu uppfærslu</strong>: uppsprettan hefur ekki sótt neitt enn.",
+      "<strong>Þú sérð ekki þessi gögn</strong>: þú getur opnað mælaborðið, en þú hefur ekki aðgang að gögnunum á bak við þessa græju. Spurðu eiganda mælaborðsins.",
+      "<strong>Get ekki birt þessa græju</strong>: Nessie getur ekki teiknað græjuna úr gögnum hennar eins og þau eru, til dæmis vegna þess að þjónustan skilar nú öðrum dálkum.",
+      "<strong>Í lagi</strong>, <strong>Viðvörun</strong>, <strong>Bilað</strong>, <strong>Óþekkt</strong>: það sem stöðugræja segir. <strong>Óþekkt</strong> þýðir að þjónustan skilaði gildi sem græjan hefur enga merkingu fyrir.",
+      "<strong>Fylgja breytingum</strong>: dregur útlínur um græjurnar sem nýlega breyttust og flettir að þeirri fyrstu.",
+      "<strong>smíðað af umboðsmanni</strong>: í listanum yfir mælaborð, eitt sem umboðsmaður bjó til."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Mælaborð tilheyrir einu verkefni. Meðlimir verkefnisins, og eigendur og stjórnendur fyrirtækisins, geta opnað það og samtal þess. Enginn í öðru teymi sér það.",
+      "Breytingar á mælaborði eru fyrir þann sem bjó það til og fyrir eigendur og stjórnendur fyrirtækisins.",
+      "Þegar verkefni er geymt er hægt að lesa mælaborð þess, en enginn getur breytt þeim og þau halda þeim gögnum sem þau höfðu þar til verkefnið er endurheimt.",
+      "Mælaborð er smíðað úr þessum átta græjagerðum eingöngu. Það getur ekki keyrt sérsniðinn kóða, hlaðið annarri vefsíðu inn í sig, eða tekið eigin liti og útlit; litir koma úr sérstöku safni Nessie.",
+      "Til að eyða mælaborði velurðu <strong>Breyta</strong>, síðan <strong>Eyða mælaborði</strong>, og staðfestir. Þetta eyðir mælaborðinu, sameiginlega samtalinu þess og áætluðum uppfærslum varanlega. Hnappurinn er aðeins fyrir þá sem mega eyða því."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Mælaborð sem heitir Áreiðanleiki. Athugasemd nær þvert yfir efri hlutann. Fyrir neðan eru fjögur talnaspjöld: atburðir villna og hrun, hvert með lítilli þróunarlínu undir tölunni, og síðan opin mál og útgáfur með villum. Undir spjöldunum liggur dálkarit af hruni á dag við hlið raðaðra stika af villum eftir verkefnum. Neðst byrja tvær töflur: algengustu opnu málin, með stiku við hlið hvers atburðafjölda, og ný og endurkomin mál með lituðu stöðumerki í hverri röð.",
+      "caption": "Mælaborð smíðað af Mælaborðshönnuðinum: athugasemd, fjögur talnaspjöld, þróun, sundurliðun og tvær töflur."
+    },
+    "phone": {
+      "alt": "Sama Áreiðanleika-mælaborðið í síma, í einum dálki: athugasemdin, síðan talnaspjöldin fyrir atburði villna og hrun, hvert með þróunarlínu sinni, og fyrir opin mál og útgáfur með villum.",
+      "caption": "Í síma staflast græjurnar í einn dálk."
+    }
+  }
+}

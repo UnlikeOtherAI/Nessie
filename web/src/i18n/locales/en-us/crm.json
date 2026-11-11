@@ -1,0 +1,69 @@
+{
+  "intro": "Customers write to you everywhere: the chat on your website, Facebook, Instagram, the shared inbox, a text. Somebody has to read all of it, answer the easy questions, chase the hard ones and remember who said what. In Nessie that is one inbox your team and your agents share, with one record for every customer behind it.",
+  "video": {
+    "label": "The Clients Outbox: a person opens a message an agent prepared, reads why the agent chose that pub, sends it, and sends the next one back to the agent with a note.",
+    "caption": "An agent prepared an introduction to every pub nearby. Each one waits in the Outbox with its reasons until a person sends it, schedules it or sends it back."
+  },
+  "people": {
+    "title": "People and agents in the same inbox",
+    "text": "Every conversation lands in <strong>Clients</strong>, whatever channel it came in on. You decide what the agent on each channel may do: help when asked, draft every reply for a person to approve, or answer on its own. Anyone can press <strong>Take over</strong> on a conversation, answer it themselves and hand it back. When the agent is unsure, it asks for help in the conversation instead of guessing.",
+    "figure": {
+      "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
+      "caption": "After Take over you answer yourself; Resume auto replies hands the conversation back to the agent."
+    },
+    "guide": "How to answer, assign and hand over: <guide>the Clients inbox guide</guide>."
+  },
+  "crm": {
+    "title": "One record for every customer",
+    "text": "People and businesses, with their fields, their emails and numbers, their lifecycle stage and every conversation on the record. Everyone who writes to you becomes a contact by themselves; add the rest by hand, from a spreadsheet or from your LinkedIn connections. Agents read and update the same records as the person they work for, so a lead found by research and a question answered on the website land on the same record.",
+    "guide": "How to import, keep lists and tidy duplicates: <guide>Contacts and the CRM</guide>."
+  },
+  "phone": {
+    "title": "Website chat, Facebook, Instagram and text",
+    "text": "Put a chat bubble on your website in a few minutes: pick its color and welcome message, choose the folders the agent may answer from, and paste one line of code. Connect your Facebook Page and Instagram account, and their private messages arrive in the same inbox. A mobile number of your own brings text messages in too. WhatsApp is on its way.",
+    "figure": {
+      "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
+      "caption": "Design the website chat and see it as visitors will, then copy one line of code."
+    },
+    "guide": "Step by step for each channel: <guide>Connect customer channels</guide>."
+  },
+  "mailboxes": {
+    "title": "Shared mailboxes",
+    "text": "Connect the addresses your business already has — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — and the whole team answers them from Clients. On email the agent prepares the reply and a person presses Send, so nothing leaves your company address without someone reading it."
+  },
+  "support": {
+    "title": "Customer support from your own documents",
+    "text": "Put what you know into Documents: the opening hours, the returns policy, the prices, the answers to the twenty questions you get every day. The website chat agent answers from the folders you chose, and only from those. Anything it cannot answer goes to your team."
+  },
+  "translation": {
+    "title": "Every language",
+    "text": "A customer writes in Japanese; you read it in English with one press of <strong>Translate message</strong>, and your reply goes back in the customer's language. An outreach message is translated for each person into the language their contact record says they speak, and you see every translation before it goes. Which languages each colleague speaks is a setting, not a guess."
+  },
+  "newsletter": {
+    "title": "Newsletters, outreach and the Outbox",
+    "text": "Build a newsletter from blocks, test it in your own inbox and send it to a contact list from your own mailbox, then see who opened, clicked or left. For a short message to many people — the shop is closed on Monday — an outreach batch goes by text or email and lands every reply in the inbox. And when you ask an agent to write to every café it found, each message waits in the Outbox with the agent's reasons until you press Send.",
+    "figure": {
+      "alt": "The Review and send dialog for an outreach batch, with its channel, recipients, the people left out and a sample message in each language.",
+      "caption": "Before an outreach batch goes, you see what each language will say and who is left out."
+    },
+    "guide": "Read <newsletters>Newsletters and forms</newsletters> and <outreach>Outreach and the Outbox</outreach>."
+  },
+  "social": {
+    "title": "Social media, through a browser",
+    "text": "Agents have <browsers>browsers</browsers> — in the cloud, or on a computer of yours. Sign the company’s Facebook, Instagram or TikTok account into the team’s browser once, give the marketing agent browser access, and it works there as you would: it publishes the posts you approved, replies to comments in your voice, and reports back."
+  },
+  "start": {
+    "title": "Get started in an afternoon",
+    "steps": [
+      "Open <strong>Clients</strong> and press <strong>Try Clients free for a month</strong>.",
+      "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, add a <channels>website chat or your Facebook Page</channels>.",
+      "Put an agent on the channel and choose <strong>Drafts for approval</strong>, so you see every reply before it goes.",
+      "<crm>Import your contacts</crm> from a spreadsheet, and put the regulars in a list.",
+      "Send that list its first <outreach>outreach message</outreach> or <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "See how this plays out for a <restaurant>restaurant</restaurant>, a <shop>shop</shop>, a <hotel>hotel</hotel> or an <escapeRoom>escape room</escapeRoom>, or read how the <sales>sales department</sales> runs on the same channels.",
+    "cta": "Request an invitation"
+  }
+}

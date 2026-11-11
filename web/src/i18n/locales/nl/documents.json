@@ -1,0 +1,318 @@
+{
+  "intro": "Documenten is waar je team bewaart wat het opschrijft: plannen, notities, spreadsheets, wireframes en elk bestand dat je uploadt. Mensen en agents werken in dezelfde documenten, met dezelfde toegangsregels, en elke wijziging wordt bewaard als een versie waarnaar je kunt terugkeren.",
+  "sections": {
+    "find": {
+      "title": "Waar je het vindt",
+      "items": [
+        "<strong>Docs</strong> in de linkerbalk opent Documenten voor het team waarin je zit. Op een telefoon is het <strong>Docs</strong> in de balk onderaan.",
+        "De documenten van een project staan ook in het project: open <strong>Projecten</strong>, kies het project en open <strong>Docs</strong>.",
+        "De eigen documenten van een agent staan onder <strong>Agents</strong> in Documenten.",
+        "Een link die iemand je stuurt naar een document, opent het direct, als je het mag zien."
+      ]
+    },
+    "before": {
+      "title": "Voordat je begint",
+      "text": [
+        "Er hoeft niets te worden ingesteld. Elke persoon heeft vanaf het begin <strong>Mijn documenten</strong>, en elk project heeft een eigen map. Je ziet alleen de documenten van het team waarin je zit; wissel van team om die van een ander team te zien."
+      ]
+    },
+    "browse": {
+      "title": "Blader door je documenten",
+      "text": [
+        "De linkerkolom toont de plekken waar documenten staan. Open er een, en de mappen en documenten verschijnen ernaast. Kies hoe je ze ziet met <strong>Weergave</strong> in de werkbalk:"
+      ],
+      "items": [
+        "<strong>Kolommen</strong> — elke map opent in een nieuwe kolom rechts, zodat je altijd ziet waar je vandaan komt.",
+        "<strong>Boom</strong> — elke map in één boom aan de linkerkant, met het geopende document ernaast.",
+        "<strong>Lijst</strong> — één map tegelijk, met de datum van wijziging, de grootte en het soort van elk item."
+      ],
+      "after": [
+        "<strong>Sorteren</strong> ordent een map op naam, datum van wijziging, datum van aanmaak, grootte of soort. De balk onderaan telt wat er in de map staat en toont hoeveel van de opslagruimte van je organisatie wordt gebruikt."
+      ]
+    },
+    "places": {
+      "title": "Laatste, Gedeeld met mij, Mijn documenten, Agents en ruimten",
+      "items": [
+        "<strong>Laatste</strong> — wat jij en je team het meest recent hebben bewerkt, het nieuwste eerst.",
+        "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze.",
+        "<strong>Mijn documenten</strong> — je eigen documenten. Alleen jij ziet ze, en iedereen met wie je ze deelt.",
+        "<strong>Projecten</strong> — één map voor elk project waarin je zit. Iedereen in het project ziet hem.",
+        "<strong>Agents</strong> — de documenten die elke agent bijhoudt. Mensen die de agent kunnen zien, kunnen ze lezen.",
+        "<strong>Ruimten</strong> — gedeelde mappen voor een groep mensen, zoals één voor het hele bedrijf."
+      ]
+    },
+    "spaces": {
+      "title": "Een ruimte maken",
+      "text": [
+        "Een ruimte is een gedeelde map met een eigen toegang. Gebruik er één voor documenten die bij een groep horen en niet bij één project of één persoon."
+      ],
+      "steps": [
+        "Open Documenten en kies <strong>Nieuw</strong> → <strong>Ruimte…</strong>, of druk op <strong>+</strong> naast <strong>Ruimten</strong> in de boom.",
+        "Geef haar een <strong>Naam</strong>.",
+        "Kies haar <strong>Zichtbaarheid</strong>. <strong>Organisatie</strong> opent haar voor iedereen in het team, en <strong>Project</strong> voor iedereen in één project. <strong>Privé</strong>, <strong>Team</strong> en <strong>Kanaal</strong>-ruimten staan alleen open voor de personen en agents die je toevoegt.",
+        "Vink de <strong>Agents</strong> aan die erin mogen lezen en schrijven.",
+        "Druk op <strong>Ruimte aanmaken</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Wijzig wie in een ruimte zit",
+      "text": [
+        "Open de ruimte en druk op <strong>Delen &amp; instellingen</strong> (de schuifknop in de werkbalk), of kies <strong>Delen &amp; instellingen…</strong> in het menu. Daar wijzig je de naam, beschrijving en zichtbaarheid, voeg je <strong>Personen met toegang</strong> en <strong>Agents met toegang</strong> toe of verwijder je ze, en zet je <strong>Bewerken beperken</strong> aan zodat alleen de personen die je noemt iets kunnen wijzigen; iedereen anders kan nog steeds lezen. Elke wijziging wordt meteen opgeslagen."
+      ]
+    },
+    "create": {
+      "title": "Een document, spreadsheet of wireframe maken",
+      "steps": [
+        "Open de map waar het moet komen.",
+        "Druk op <strong>Nieuw</strong> en kies <strong>Map</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> of <strong>Uploaden…</strong>.",
+        "Typ een titel. Een nieuw document opent in de editor; een spreadsheet of wireframe opent klaar om te gebruiken."
+      ],
+      "after": [
+        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor elk ervan."
+      ]
+    },
+    "write": {
+      "title": "Een document schrijven en publiceren",
+      "steps": [
+        "Open het document en druk op <strong>Bewerken</strong>.",
+        "Schrijf. Koppen, lijsten, tabellen, links en afbeeldingen werken allemaal, en je wijzigingen worden opgeslagen terwijl je typt.",
+        "Druk op <strong>Publiceren</strong> als het klaar is voor anderen, of bewaar het als concept. Druk op <strong>Klaar</strong> om te stoppen met bewerken."
+      ],
+      "items": [
+        "<strong>Concepten.</strong> Een document met de markering <strong>Concept</strong> is nog niet gepubliceerd. Zoeken vindt het pas als het is gepubliceerd.",
+        "<strong>Labels.</strong> Typ labels onder de tekst; een komma of spatie maakt elk een tag waarop je documenten kunt vinden.",
+        "<strong>Links tussen documenten.</strong> Typ <strong>[[</strong> en het begin van een titel om naar een ander document te linken. Bestaat het nog niet, dan biedt Nessie aan het te maken. Een document toont de documenten die ernaar linken onder <strong>Gelinkt vanaf</strong>.",
+        "<strong>Bijlagen.</strong> <strong>Bijlage toevoegen</strong> onderaan een document voegt er een bestand aan toe, zonder het in de map te zetten.",
+        "<strong>Assistent.</strong> De knop <strong>Assistent</strong> rechtsboven opent een agent naast het document. Hij leest het document waarop je bent en kan het voor je bewerken, via dezelfde Bewerken en opslaan die jij gebruikt."
+      ]
+    },
+    "files": {
+      "title": "Bestanden uploaden en openen",
+      "steps": [
+        "Open een map en kies <strong>Nieuw</strong> → <strong>Uploaden…</strong>, of sleep bestanden van je computer naar de map.",
+        "Volg de voortgang van de upload onderaan de map. Je kunt tegelijk maximaal 500 bestanden en 5 GB uploaden."
+      ],
+      "items": [
+        "<strong>Voorvertoningen.</strong> PDF’s, afbeeldingen, video, audio en tekstbestanden openen in Documenten. Kantoorbestanden, boeken en andere lange bestanden openen als een leesbare tekstvoorvertoning die je kunt doorzoeken; download het bestand voor de oorspronkelijke opmaak.",
+        "<strong>Spreadsheetbestanden.</strong> Een geüpload .xlsx-, .csv- of .tsv-bestand wordt hier een spreadsheet die je kunt bewerken. Zie <spreadsheets>Spreadsheets</spreadsheets>.",
+        "<strong>Tekstbestanden.</strong> Markdown-, HTML- en platte tekstbestanden kun je ter plaatse bewerken met <strong>Markdown bewerken</strong>, <strong>HTML bewerken</strong> of <strong>Tekstbestand bewerken</strong>.",
+        "<strong>Een nieuwe versie van een bestand.</strong> Kies <strong>Nieuwe versie uploaden…</strong> in het menu van het bestand. De oudere versies blijven in de geschiedenis staan.",
+        "<strong>Archieven.</strong> Een .zip- of ander archief toont zijn inhoud met <strong>Inhoud van archief bekijken</strong>. <strong>Uitpakken</strong> zet die in een nieuwe map ernaast."
+      ],
+      "after": [
+        "Zoeken leest de tekst van wat je uploadt. Bij <strong>Info opvragen</strong> van een bestand staat of het al <strong>Doorzoekbaar</strong> is, en waarom niet wanneer het dat niet is — bijvoorbeeld een concept, een afbeelding zonder tekst, of een bestand dat te groot is om te lezen."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframes",
+      "text": [
+        "Een wireframe is een klikbare schets van een website of app: pagina’s waartussen je kunt klikken, getekend als <strong>Kaarten</strong> of <strong>Regels</strong>. Kies <strong>Nieuw</strong> → <strong>Wireframe</strong>, druk daarna op <strong>Bewerken met agent</strong> en zeg wat je wilt wijzigen; een agent bewerkt het in een gesprek dat alleen jij ziet, en iedereen die het wireframe opent, ziet het opgeslagen resultaat. <strong>.wf.zip downloaden</strong> exporteert het, en het uploaden van dat bestand maakt er weer een bewerkbaar wireframe van."
+      ]
+    },
+    "versions": {
+      "title": "Ga terug naar een eerdere versie",
+      "steps": [
+        "Open het menu van het document en kies <strong>Versiegeschiedenis</strong>, of druk op de klokknop onderaan een geopend document.",
+        "Kies een versie. De twee kolommen tonen wat er toen stond en wat het document nu zegt, met de verschillen gemarkeerd.",
+        "Druk op <strong>Herstellen als nieuwe versie</strong> om die terug te zetten. De huidige tekst blijft ook in de geschiedenis staan, dus er gaat niets verloren."
+      ],
+      "after": [
+        "<strong>Deze versie een naam geven…</strong> in het bewerkmenu van een document geeft de huidige versie een naam, zodat de lijst een maand later nog steeds klopt. De geschiedenis van een bestand laat je elke eerdere versie downloaden."
+      ]
+    },
+    "comments": {
+      "title": "Opmerkingen en notities",
+      "items": [
+        "<strong>Opmerkingen</strong> staan onder het document. Schrijf in <strong>Een opmerking toevoegen…</strong>, antwoord, reageer, en <strong>Oplossen</strong> een thread wanneer die klaar is; <strong>Heropenen</strong> brengt hem terug.",
+        "<strong>Notities</strong> horen bij een passage. Selecteer tekst en druk op <strong>Notitie toevoegen</strong>; de passage blijft gemarkeerd. Verwijdert iemand later die tekst, dan blijft de notitie in de lijst staan, gemarkeerd als verweesd."
+      ],
+      "after": [
+        "Agents lezen opmerkingen en notities, en kunnen ze schrijven, dus je kunt een agent een notitie geven op precies de zin die je bedoelt."
+      ]
+    },
+    "sharing": {
+      "title": "Wie wat kan zien",
+      "text": [
+        "Waar een document staat, bepaalt wie het kan zien. Open <strong>Info opvragen</strong>, of <strong>Delen…</strong> in het menu, om het antwoord voor elk document in gewone woorden te zien."
+      ],
+      "items": [
+        "<strong>Mijn documenten</strong> — alleen jij, plus iedereen met wie je een document deelt.",
+        "<strong>De Docs van een project</strong> — iedereen in het project. Wil je wijzigen wie ze ziet, wijzig dan de leden van het project; er is geen aparte deling.",
+        "<strong>Een ruimte</strong> — de personen die de zichtbaarheid en instellingen toestaan.",
+        "<strong>De documenten van een agent</strong> — de personen die die agent kunnen zien."
+      ]
+    },
+    "share": {
+      "title": "Een document uit Mijn documenten delen",
+      "steps": [
+        "Klik met de rechtermuisknop op het document, bestand of de map en kies <strong>Delen…</strong>.",
+        "Kies een persoon onder <strong>Een persoon toevoegen…</strong>.",
+        "Kies <strong>Kan bekijken</strong> om hen het te laten lezen en downloaden, of <strong>Kan bewerken</strong> om hen het ook te laten wijzigen.",
+        "Druk op <strong>Gereed</strong>. Ze zien het meteen onder <strong>Gedeeld met mij</strong>; niemand hoeft het goed te keuren."
+      ],
+      "after": [
+        "Iemand die jouw document kan bewerken, kan het nog steeds niet delen, verplaatsen, publiceren of verwijderen. Hun wijzigingen worden als versies onder hun naam opgeslagen, en jij publiceert ze. Een map delen deelt alles erin, ook wat later wordt toegevoegd. Gedeelde documenten verschijnen niet in het zoeken van de andere persoon."
+      ]
+    },
+    "links": {
+      "title": "Een link versturen",
+      "text": [
+        "<strong>Link kopiëren</strong> in het menu van een document kopieert het adres. <strong>Link delen</strong> bovenaan een geopend document doet hetzelfde, en op een telefoon opent het het deelvenster van de telefoon. Een link geeft nooit toegang: alleen personen die het document al kunnen zien, kunnen het openen."
+      ]
+    },
+    "organise": {
+      "title": "Hernoemen, verplaatsen en verwijderen",
+      "text": [
+        "Klik met de rechtermuisknop op elk document of elke map — of druk op de knop <strong>⋯</strong>, of houd vast op een touchscreen — voor het menu."
+      ],
+      "items": [
+        "<strong>Hernoemen</strong> (F2) wijzigt de naam op dezelfde plek.",
+        "<strong>Verplaatsen naar…</strong> opent een mapkiezer. Je kunt items ook naar een map slepen. Zou de verplaatsing wijzigen wie het kan zien, dan zegt Nessie wie het daarna ziet en vraagt het eerst.",
+        "<strong>Verwijderen</strong> vraagt één keer bij een enkel document of een kleine map. Een map met meer erin, of meerdere items tegelijk, vraagt een tweede keer, omdat alles erin voor iedereen wordt verwijderd. Verwijderen kan niet ongedaan worden gemaakt."
+      ]
+    },
+    "bulk": {
+      "title": "Meerdere tegelijk downloaden, verplaatsen of verwijderen",
+      "steps": [
+        "Open de map en druk op <strong>Documenten selecteren</strong>.",
+        "Vink de items aan die je wilt, of kies <strong>Alles selecteren</strong>.",
+        "Druk op <strong>ZIP downloaden</strong>, <strong>Verplaatsen naar…</strong> of <strong>Verwijderen</strong>."
+      ],
+      "after": [
+        "Een ZIP bevat maximaal 500 items en 60 MiB. Mappen komen met alles erin dat je kunt zien. Documenten komen als Markdown of HTML, spreadsheets als .xlsx, wireframes als .wf.zip en bestanden zoals ze zijn geüpload. Als één item niet kan worden verplaatst of verwijderd, blijven de andere wel klaar en kun je de rest opnieuw proberen."
+      ]
+    },
+    "phone": {
+      "title": "Op je telefoon",
+      "text": [
+        "Documenten werkt op een telefoon hetzelfde. Mappen openen één tegelijk; <strong>Nieuw</strong> → <strong>Uploaden…</strong> voegt foto’s en bestanden van de telefoon toe aan de map waarin je zit, en <strong>Link delen</strong> stuurt een document via het deelvenster van de telefoon."
+      ]
+    },
+    "project": {
+      "title": "De Docs van een project",
+      "text": [
+        "Elk project heeft een eigen map met documenten, getoond in het project onder <strong>Docs</strong> en in Documenten onder <strong>Projecten</strong>. Het is dezelfde map op beide plekken. Iedereen in het project kan erin lezen en schrijven, en de agents die in het project werken ook."
+      ]
+    },
+    "agents": {
+      "title": "Agents en documenten",
+      "text": [
+        "Agents gebruiken Documenten zoals mensen dat doen, en zien nooit meer dan ze mogen: een agent leest een ruimte alleen wanneer de zichtbaarheid of instellingen van die ruimte hem toelaten."
+      ]
+    },
+    "agentsRead": {
+      "title": "Vraag een agent te lezen of te schrijven",
+      "text": [
+        "Vraag in een gesprek een agent een document te zoeken, te lezen, samen te vatten of te schrijven. Hij zoekt in de documenten die hij kan lezen, opent ze en antwoordt op basis ervan. Wanneer hij een nieuw document schrijft, toont een venster de tekst terwijl de agent hem schrijft; druk op <strong>Verbergen</strong> om door te werken terwijl hij klaar is, of op <strong>Stoppen — er wordt niets opgeslagen</strong> om te annuleren. Wanneer het is opgeslagen, brengt <strong>Document openen</strong> je ernaartoe."
+      ]
+    },
+    "agentsReview": {
+      "title": "Bekijk wat een agent heeft gewijzigd",
+      "text": [
+        "Een document dat een agent heeft opgesteld, is gemarkeerd als <strong>Concept van agent</strong>, en de werkbalk van de map toont <strong>Wacht op beoordeling</strong> met het aantal dat op je wacht. Open er een en druk op <strong>Wijzigingen beoordelen</strong> om te zien wat er is veranderd, op <strong>Wijzigingen vragen</strong> om de agent in een opmerking te laten weten wat er moet gebeuren, of op <strong>Publiceren</strong>. Elke bewerking van een agent is een versie, dus je kunt altijd een eerdere herstellen."
+      ]
+    },
+    "agentsLive": {
+      "title": "Zie wie er in een document zit",
+      "text": [
+        "Wanneer anderen — personen of agents — hetzelfde document of dezelfde spreadsheet open hebben, verschijnen hun foto’s bovenaan, en is hun plek in de tekst gemarkeerd. Houd de muis boven een foto om te zien waar ze zijn."
+      ]
+    },
+    "triggers": {
+      "title": "Laat een agent weten wanneer een document verandert",
+      "text": [
+        "Een agent kan de documenten van een project nakijken elke keer dat iemand ze opslaat — een contract controleren, een samenvatting bijwerken, of een kanaal laten weten wat er is veranderd."
+      ],
+      "steps": [
+        "Klik in de Docs van een project, of in een ruimte die iedereen in de organisatie kan zien, met de rechtermuisknop op een map, document of bestand en kies <strong>Laat een agent weten wanneer dit verandert…</strong>.",
+        "Kies de agent en het kanaal waarin hij rapporteert.",
+        "Kies wat hem wekt: documenten, bestanden of beide, bij <strong>Elke keer opslaan</strong> of alleen bij <strong>Een publicatie</strong>.",
+        "Stel de <strong>Rustige periode</strong> in: hoe lang de agent wacht na de eerste keer opslaan, zodat een reeks bewerkingen één beoordeling wordt.",
+        "Schrijf de <strong>Instructies</strong> van de agent en sla op."
+      ],
+      "after": [
+        "Het document toont dan <strong>Verstuurd naar</strong> de agent voor beoordeling, en <strong>Beoordeeld door</strong> zodra hij het heeft bekeken; <strong>Beoordelingsthread openen</strong> in het menu opent het gesprek. Je pauzeert of wijzigt hem in <strong>Admin</strong> → <strong>Automatiseringen</strong>. De agent wordt nooit door zijn eigen bewerkingen gewekt, en spreadsheets wekken hem ook niet."
+      ]
+    },
+    "sync": {
+      "title": "Houd een kopie op je computer",
+      "text": [
+        "Met de app Nessie Computer kan een map op je eigen computer een kopie van de documenten van je team bevatten die in beide richtingen gelijk blijft. Zie <folderSync>Documenten synchroniseren naar je computer</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Wat de woorden betekenen",
+      "items": [
+        "<strong>Concept</strong> — nog niet gepubliceerd. Zoeken vindt het zodra het is gepubliceerd.",
+        "<strong>Concept van agent</strong> — een agent heeft het geschreven of gewijzigd, en een persoon heeft het nog niet beoordeeld.",
+        "<strong>Wacht op beoordeling</strong> — conceptteksten van agents in deze map die op jou wachten.",
+        "<strong>Doorzoekbaar</strong> — zoeken kan het vinden. <strong>Indexeren…</strong> betekent dat het wordt gelezen; <strong>Niet geïndexeerd</strong> zegt waarom het niet kan worden gevonden.",
+        "<strong>Kan bekijken</strong> / <strong>Kan bewerken</strong> — wat iemand met wie je hebt gedeeld, mag doen.",
+        "<strong>Gesynchroniseerd naar</strong> — er wordt een kopie van deze documenten op een computer bewaard."
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Documenten horen bij één team. Niets uit een ander team verschijnt hier, ook niet voor eigenaars en beheerders van de organisatie.",
+        "Een verwijderd document kan niet worden hersteld. Een gearchiveerd document is uit zijn map verdwenen, maar zijn versies worden bewaard.",
+        "Agents volgen dezelfde toegang als personen. Een agent die niet in een ruimte mag, kan wat erin staat niet lezen, wie er ook vraagt.",
+        "Verbonden AI-apps zoals ChatGPT en Claude kunnen je documenten als jou lezen en bewerken. Zie <connect>ChatGPT en Claude koppelen</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documenten in de weergave Kolommen: Bladeren, Mijn documenten en de map van het Lente-menu naast elkaar.",
+      "caption": "Kolommen: elke map opent naast die waar je vandaan kwam."
+    },
+    "tree": {
+      "alt": "Documenten in de weergave Boom, met het document Launch-plan geopend naast de mappenboom.",
+      "caption": "Boom: elke map links, het geopende document rechts."
+    },
+    "list": {
+      "alt": "De weergave Lijst van een map, met de datum van wijziging, grootte en soort voor elk item.",
+      "caption": "Lijst: één map, met datums, groottes en soorten."
+    },
+    "newSpace": {
+      "alt": "Het venster Ruimte maken met Naam, keuzes voor zichtbaarheid en Agents.",
+      "caption": "Een ruimte maken: een naam, wie haar kan zien en welke agents erin kunnen werken."
+    },
+    "newMenu": {
+      "alt": "Het menu Nieuw: Map, Document, Spreadsheet, Wireframe en Uploaden.",
+      "caption": "Nieuw voegt een map, document, spreadsheet of wireframe toe, of uploadt bestanden."
+    },
+    "archive": {
+      "alt": "De inhoud van een archief in een venster, met een knop Uitpakken.",
+      "caption": "Kijk in een archief en pak het daarna uit in een map ernaast."
+    },
+    "versions": {
+      "alt": "Versiegeschiedenis die een eerdere versie van het Launch-plan vergelijkt met de huidige.",
+      "caption": "Versiegeschiedenis markeert wat er is veranderd. Herstellen als nieuwe versie zet een eerdere terug."
+    },
+    "share": {
+      "alt": "Het venster Delen voor Launch-plan, met één persoon die kan bewerken.",
+      "caption": "Delen vanuit Mijn documenten: kies een persoon en of die kan bekijken of bewerken."
+    },
+    "menu": {
+      "alt": "Het menu voor een document: Openen, Bewerken, Info opvragen, Delen, Versiegeschiedenis, Hernoemen, Verplaatsen naar, Link kopiëren en Verwijderen.",
+      "caption": "Klik met de rechtermuisknop op elk document of elke map voor het menu."
+    },
+    "select": {
+      "alt": "Items selecteren in een map, met twee items aangevinkt en de knoppen ZIP downloaden, Verplaatsen naar en Verwijderen.",
+      "caption": "Documenten selecteren: download een ZIP, verplaats of verwijder er meerdere tegelijk."
+    },
+    "phoneFolder": {
+      "alt": "Een map met documenten op een telefoon.",
+      "caption": "Een map op een telefoon."
+    },
+    "phoneDocument": {
+      "alt": "Een document geopend op een telefoon, met Link delen bovenaan en Bewerken onderaan.",
+      "caption": "Een document op een telefoon, met Link delen."
+    },
+    "project": {
+      "alt": "De Docs van een project, met de mappen in het projectmenu en een lege map klaar voor bestanden.",
+      "caption": "De Docs van een project: dezelfde map als in Documenten, binnen het project."
+    }
+  }
+}

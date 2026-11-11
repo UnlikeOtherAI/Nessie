@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Çfarë është MCP",
+    "body": "Model Context Protocol është një konventë e vogël, e hapur për të përshkruar mjete për një model gjuhësor dhe për t’i thirrur ato. Një server deklaron çfarë mund të bëjë — një listë mjetesh të emërtuara, secili me një skemë JSON për argumentet e veta — dhe një klient e zbulon atë listë dhe i thërret ato në emër të modelit. Është qëllimisht i thjeshtë: vlera është që një integrim i shkruar një herë funksionon me çdo model dhe çdo produkt që e flet."
+  },
+  "bothSides": {
+    "heading": "Nessie ndodhet në të dy anët e saj",
+    "intro": "Kjo vlen të thuhet saktë, sepse dy pjesët ngatërrohen lehtë dhe jetojnë në shtigje qëllimisht të ndryshme.",
+    "items": [
+      "<strong>Dalës.</strong> Nessie është një <em>klient</em> MCP. Ju lidhni servera që i drejton dikush tjetër, dhe mjetet që ekspozojnë bëhen mjete që mund t’i përdorin agjentët tuaj. Sipërfaqja e menaxhimit është <code>/api/mcp/*</code>.",
+      "<strong>Hyrës.</strong> Nessie është gjithashtu një <em>server</em> MCP. Një agjent që ekzekutohet diku tjetër — Claude Code ose Codex në kompjuterin e një zhvilluesi — mund të thërrasë në tabelat dhe dokumentet tuaja. Ai endpoint është <code>POST /mcp</code>, jashtë <code>/api</code> qëllimisht, që dy kuptimet e kundërta të mos jenë vetëm një segment shtigji larg njëri-tjetrit."
+    ]
+  },
+  "outbound": {
+    "heading": "Lidhja e një serveri MCP me Nessie",
+    "objects": {
+      "heading": "Hyrjet e katalogut dhe instancat",
+      "intro": "Ekzistojnë dy objekte, dhe dallimi ka rëndësi:",
+      "items": [
+        "Një <strong>hyrje katalogu</strong> është përkufizimi i një serveri — emri, transporti i tij, si vërtetohet. Shkruhet një herë dhe mund të ndahet.",
+        "Një <strong>instancë</strong> është ajo hyrje e instaluar në një fushëveprim, me kredencialet që e arrijnë. Instalimi i së njëjtës hyrje për dy ekipe të ndryshme prodhon dy instanca."
+      ],
+      "appStore": "Shumica e njerëzve nuk i prekin dot asnjërin drejtpërdrejt. Hyrja në admin është dyqani i aplikacioneve te <code>/admin/apps</code>: shfletoi të njëjtin katalog me detajet e lidhjes të fshehura, dhe <code>Lidh</code> te një listim krijon një instancë. Operatorët që duan objektet e papërpunuara përdorin <code>/api/mcp/catalog</code> dhe <code>/api/mcp/instances</code>.",
+      "discovery": "Nëse një server nuk është ende në katalog, <code>POST /api/mcp/discover</code> merr një URL dhe lexon ç’thotë serveri për vetveten, dhe <code>POST /api/mcp/library/import</code> tërheq një hyrje nga biblioteka publike e serverëve. Një lidhje e parë mund të krijohet edhe direkt nga një URL me <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transportet",
+      "http": "Nessie lidhet me servera të largët përmes HTTP. Dy transporte funksionojnë: HTTP i transmetueshëm (transporti aktual MCP) dhe transporti më i vjetër HTTP+SSE. Zgjidhni <code>http</code> përveç nëse serveri ofron vetëm <code>sse</code>.",
+      "stdio": "<strong>Transporti <code>stdio</code> refuzohet për lidhësit që ju i shkruani.</strong> stdio do të thotë se serveri MCP është një proces lokal që e nis pritësi, dhe ekzekutimi i programeve të çfarëdoshme brenda serverit të Nessie nuk është diçka që një operator mund ta shqyrtojë me kuptim. Serverat që publikohen vetëm si paketë për t’u ekzekutuar lokalisht hiqen nga importet e bibliotekës për të njëjtën arsye. Një vlerë <code>ws</code> ekziston në fushën e protokollit dhe nuk është e implementuar — një lidhje që e përdor dështon kur Nessie provon ta hapë."
+    },
+    "authentication": {
+      "heading": "Si vërteton Nessie veten te serveri",
+      "methods": "Një hyrje katalogu deklaron një nga pesë metodat: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ose <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> është injektim kokash, dhe hyrja thotë cilën kokë dhe cilin prefiks — kështu që <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> dhe <code>X-Auth-Token: Token …</code> janë e njëjta metodë e konfiguruar ndryshe. Çelësi vetë ngjitet një herë me <code>POST /api/mcp/instances/:instanceId/secret</code> dhe nuk lexohet kurrë më; asnjë përgjigje nga rrugët e instancës nuk mban një referencë kredenciali.",
+      "oauth": "<code>oauth2</code> vjen në dy forma. Një server me endpoint-e fikse i ka ato në hyrjen e katalogut të tij. Një server që publikon metadata standarde nuk ka nevojë për asgjë të konfiguruar: Nessie lexon dokumentet e burimit të mbrojtur dhe të serverit të autorizimit, dhe krijon vetë një klient përmes regjistrimit dinamik të klientit, ose përmes dokumentit të metadatave të ID-së së klientit që publikon te shtegu i vet well-known. Në të dyja rastet, shtrëngimi i duarve është <code>POST /api/mcp/instances/:instanceId/oauth/start</code> dhe pastaj ridrejtimi i ofruesit përsëri te <code>GET /api/mcp/oauth/callback</code>. Tokeni i gjendjes përdoret një herë, mbahet në bazën e të dhënave dhe vlen për dhjetë minuta, dhe PKCE përdoret gjithmonë.",
+      "personal": "Një rregull habit njerëzit: edhe një pronar i organizatës nuk mund t’i bashkëngjitë një token personal ose OAuth dikujt tjetër. Një kredencial i përbashkët është i mundshëm vetëm për një hyrje me çelës API që është vlerësuar si e tillë; çdo gjë tjetër refuzohet. Një kredencial që i përket një personi mbetet kredencial që i përket atij personi."
+    },
+    "credentials": {
+      "heading": "Ku jetojnë kredencialet",
+      "body": "Sekretet e lidhësve dhe paketat e tokenëve OAuth ruhen në bazën tuaj të të dhënave Postgres, në zarfe AES-256-GCM të lidhura me qëllimin, nën unazën e çelësave të enkriptimit të vendosjes së versionuar në mënyrë të pavarur, dhe adresohen vetëm me referenca të errëta <code>secret_*</code>. Qëllimisht <em>nuk</em> ndodhen në kasafortën e jashtme të sekreteve që mban sekretet e tjera të Nessie. Një vendosje prodhimi që nuk e ka konfiguruar depon e enkriptuar refuzon të nisë, në vend që të përfundojë një shtrëngim duarsh OAuth që më pas do ta humbiste."
+    },
+    "reach": {
+      "heading": "Ku arrin një lidhje",
+      "scopes": "Një instancë instalohet në një nga gjashtë fushëveprime: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ose <code>user</code>. Ai fushëveprim është një kufi i ngurtë për ekzekutimet që mund ta përdorin, dhe lejet mund ta ngushtojnë më tej, por kurrë ta zgjerojnë — kështu që një lidhës që keni instaluar me llogarinë tuaj nuk mund të bëhet heshtazi një lidhës i gjithë organizatës.",
+      "who": "Kush mund të instalojë, dhe ku, ndjek të njëjtën formë: pronarët dhe administratorët e organizatës menaxhojnë instalimet në çdo fushëveprim; të tjerët instalojnë lidhës në fushëveprimin e vet <code>user</code>, dhe mund të shohin instalimet e përbashkëta me të cilat kanë të drejtë të arrijnë."
+    },
+    "tools": {
+      "heading": "T’i japësh një agjenti një mjet",
+      "projection": "Lidhja e një serveri nuk i jep mjetet e tij askujt. Kur instalohet një instancë, Nessie e provon dhe projekton çdo mjet që reklamon në regjistrin e mjeteve, që admini e shfaq te <code>/admin/advanced/tools</code> — mjetet e integruara, mjetet MCP, mjetet e paketave dhe mjetet e kompjuterit në një listë të vetme, secili me burimin dhe gjendjen e vet.",
+      "status": "Një mjet i projektuar ka një nga tre gjendjet: <code>active</code>, <code>pending_review</code> ose <code>disabled</code>. Mjetet nga një instalim me fushëveprim të përbashkët vijnë si <code>pending_review</code> dhe duhet miratuar në atë faqe përpara se ta shohë një agjent; mjetet nga instalimi juaj me fushëveprim <code>user</code> janë aktive menjëherë, sepse i vetmi person i ekspozuar jeni ju. Shqyrtimi përsëritet, nuk është një ceremoni një herë: nëse një provë e mëvonshme gjen që përshkrimi ose skema e një mjeti ka ndryshuar, ai kthehet në <code>pending_review</code> dhe pushon së ofruari deri sa dikush ta shqyrtojë ndryshimin.",
+      "whoMayCall": "Cilët agjentë mund të thërrasin më pas një mjet aktiv vendoset në një nga dy mënyrat:",
+      "callItems": [
+        "Një lidhje e krijuar përmes dyqanit të aplikacioneve <strong>kërkon një leje të qartë</strong>. Një agjent merr mjetin vetëm kur një leje e emërton, dhe leja kontrollohet kundrejt gjurmës aktuale të mjetit, kështu që një mjet i ndryshuar kërkon një vendim të ri.",
+        "Përndryshe mjeti është i aktivizuar si parazgjedhje për agjentët brenda fushëveprimit të tij, dhe agjentët individualë çaktivizohen te paneli i detajeve të mjetit."
+      ],
+      "grants": "Një leje emëron saktësisht një subjekt — një rol ose një agjent, kurrë të dyja — dhe një refuzim mposht një lejim. Për një lidhje me fushëveprim <code>user</code> pyetja nuk lind fare: çdo agjent me të cilin flet ai person mund ta përdorë, dhe vetëm një çaktivizim i qartë e mban larg.",
+      "wrongPlace": "Një gjë që lehtë kërkohet në vendin e gabuar: <code>/settings/accounts</code> në admin janë <em>llogaritë e lidhura</em> — Slack, kutitë postare, abonimet e modeleve dhe lidhjet OAuth me Linear, Jira, GitHub dhe Trello që mbajnë tabelat e jashtme. Lidhësit MCP janë te <code>/admin/apps</code>, dhe mjetet që prodhojnë janë te <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Pengesat e miratimit te thirrjet e mjeteve",
+      "body": "Disa thirrje mjetesh ndalen dhe presin një person. Kur ndodh kjo, ekzekutimi nuk dështon: thirrja ngrihet — emri i mjetit, një hash i argumenteve të tij dhe mjaft gjendje për ta rifilluar — dhe një kërkesë miratimi shfaqet te <code>/api/approvals</code> që dikush ta përgjigjë. Rifillimi është idempotent, kështu që një miratim i dyfishtë nuk mund ta ekzekutojë thirrjen dy herë. Personi që vendos sheh një përmbledhje të kufizuar të asaj që kërkohet; argumentet e saktë dhe ekzekutimi burimor mbeten në server.",
+      "intro": "Ekzistojnë dy pengesa të ndryshme, dhe konfigurohen ndryshe.",
+      "items": [
+        "<strong>Pengesat strukturore</strong> janë veti e disa mjeteve të integruara dhe nuk konfigurohen. Dërgimi i postës nga kutia postare e një agjenti ose nga një kuti e lidhur, dërgimi i një drafti Gmail, shkëputja e një llogarie emaili, krijimi, ndryshimi ose anulimi i një ngjarjeje kalendarike, dhe një veprim shfletuesi që do të shkruante në një faqe ku shfletuesi nuk është i kyçur, të gjitha kontrollohen në këtë mënyrë. Ato kanë një dritare 24-orëshe për t’u përgjigjur, jo 30 minutat e zakonshme.",
+        "<strong>Pengesat e politikës</strong> vijnë nga rregullat e politikës mbi çiftin <code>tool</code>/<code>invoke</code>. Një rregull që lejon një thirrje mund të mbajë <code>requiresApproval</code>, dhe pa një miratim të verifikuar vlerësimi kthen <code>APPROVAL_REQUIRED</code> në vend që të ekzekutojë. Rregullat vlerësohen fillimisht me refuzim dhe renditen sipas fushëveprimit."
+      ],
+      "gap": "Cili ekran admin shkruan një rregull politike <code>requiresApproval</code> për një mjet — modeli i të dhënave dhe zbatimi janë të dyja në vend, por nuk mund të konfirmojmë ekranin që shkruan një rregull të tillë."
+    }
+  },
+  "inbound": {
+    "heading": "Lidhja e një agjenti të jashtëm me Nessie",
+    "intro": "Drejtimi tjetër. Nessie ekzekuton një server MCP të vetin te <code>POST /mcp</code>, mbi HTTP të transmetueshëm, dhe është pa gjendje: çdo thirrje mban kredencialin e vet dhe zgjidh vetë aktorin e vet, kështu që nuk ka sesion që të fiksojë një klient në një replikë. ChatGPT, Claude, Claude Code, Codex ose një agjent në laptopin e dikujt mund të punojnë në tabelat, dokumentet dhe klientët tuaj nga brenda çdo mjeti që ai person e përdor tashmë. Udhëzuesi hap pas hapi për çdo aplikacion është <connect>Lidhni ChatGPT, Claude dhe aplikacionet e tjera AI</connect>.",
+    "credential": {
+      "heading": "Çfarë është në të vërtetë një kredencial i çiftuar",
+      "intro": "Kjo është pjesa që duhet kuptuar drejt, sepse modeli mendor i dukshëm — një çelës API me leje të bashkangjitura — është i gabuar.",
+      "notIdentity": "<strong>Një kredencial i çiftuar nuk është kurrë identitet.</strong> Ai emëron një njeri, dhe çdo thirrje mjeti ekzekutohet si ai njeri, kundrejt të njëjtave funksione shërbimi që thërrasin rrugët HTTP. Një agjent për këtë arsye nuk mund të arrijë asgjë që personi që ia huazoi nuk do ta arrinte duke klikuar. Lejet e ngushtojnë gjithmonë atë arritje; nuk ka asnjë leje që ta zgjerojë.",
+      "liveness": "Gjallësia rilexohet në çdo thirrje, kurrë nuk besohet nga tokeni: shfuqizimi, skadimi, versioni i tokenit të përdoruesit, anëtarësimi i tij në organizatë dhe roli aktual. Një zbritje në detyrë, një çaktivizim ose një “më dil nga llogaria kudo” zbatohet në thirrjen e radhës të agjentit, jo në skadimin e kredencialit.",
+      "token": "Tokeni është i errët, me prefiksin <code>nag1_</code>, ruhet vetëm si hash SHA-256, dhe jeton 90 ditë. Refuzohet me një <code>403</code> specifike në çdo rrugë përveç endpoint-it MCP — paraqitja e tij gjetkë nuk është një sukses i pjesshëm që duhet riprovuar, dhe pikërisht kjo e mban “i kam dhënë një agjenti tabelat e mia” larg kuptimit “i kam dhënë llogarinë time”."
+    },
+    "connect": {
+      "heading": "Dy rrugë për t’u lidhur",
+      "browser": "Një aplikacion që mund të hapë një shfletues — ChatGPT, Claude, Claude Code, Codex — përdor profilin e autorizimit MCP: OAuth 2.1 me PKCE (S256), regjistrim dinamik klienti te <code>POST /mcp/oauth/register</code>, tokenë rinovimi dhe tregues burimi. Aplikacioni e dërgon personin te <code>/settings/security</code>, ai zgjedh çfarë mund të bëjë dhe cilët nga ekipet e tij arrin, dhe shfletuesi kthehet te aplikacioni me një kod. Tokeni i tij i qasjes zgjat një orë dhe rinovohet; lidhja zgjat 90 ditë.",
+      "device": "Një agjent me rresht komandash nuk kontrollon asnjë shfletues dhe nuk mund të strehojë asnjë URL thirrjeje, prandaj çiftohet me grantin e autorizimit të pajisjes (RFC 8628) në vend të kësaj.",
+      "steps": [
+        "Agjenti thërret <code>POST /mcp/auth/device</code> me një <code>clientName</code> dhe <code>scopes</code> që dëshiron. Merr një <code>device_code</code>, një <code>user_code</code> të shkurtër, një <code>verification_uri</code> dhe një <code>verification_uri_complete</code> me kodin tashmë në query, plus <code>interval</code> për sondazhin dhe një <code>expires_in</code>. Shfaq URI-n.",
+        "Një person e hap atë URI ndërsa është i kyçur, te <code>/settings/security</code>. Ai sheh cili agjent pyet, me llogarinë e cilit do të punonte, deri kur, dhe saktësisht çfarë do të mund të bënte — dhe zgjedh <strong>Lejo</strong> ose <strong>Mos lejo</strong>.",
+        "Agjenti sondon <code>POST /mcp/auth/token</code> me <code>deviceCode</code>, duke respektuar <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> dhe <code>access_denied</code>. Me sukses merr <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Në të dyja rastet ekziston një hap njerëzor, sepse kredenciali trashëgon të drejtat e personit, kështu që një person duhet të zgjedhë ta huazojë. Asgjë këtu nuk krijon qasje nga e asgjëja. Lidhja mund të çaktivizohet edhe për një organizatë të tërë te <code>/admin/security?tab=programs</code>, dhe kjo përgjigje kontrollohet kur dikush lejon një lidhje, jo kur një agjent e nis një të tillë."
+    },
+    "discovery": {
+      "heading": "Zbulimi",
+      "chain": "Një <code>POST /mcp</code> pa vërtetim përgjigjet <code>401</code> me një kokë <code>WWW-Authenticate</code> që tregon te <code>/.well-known/oauth-protected-resource</code> (RFC 9728), që emëron këtë origjinë si serverin e autorizimit; metadatat e tij te <code>/.well-known/oauth-authorization-server</code> (RFC 8414) emërojnë endpoint-et e regjistrimit, autorizimit, tokenit dhe shfuqizimit. Ky zinxhir është gjithçka që i duhet një klienti kur ka adresën. Për ta gjetur adresën nga një domain, një agjent lexon <code>/.well-known/ai-catalog.json</code>, që emëron Kartën e Serverit te <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endpoint-et e grantit të pajisjes listohen në dokumentin e burimit të mbrojtur nën <code>x-nessie-device-authorization</code>.",
+      "alias": "Një vendosje mund t’i përgjigjet edhe një adrese të dytë, më të shkurtër: <code>https://nessie.works/mcp</code> i Nessie Cloud përcillet te API-ja, dhe një klient që ka ardhur kështu merr përsëri atë adresë si burim, ndërsa hyrja mbetet te API-ja. Një ridrejtim nuk do të mjaftonte, sepse një klient refuzon metadata që emërojnë çdo adresë tjetër përveç asaj që i është dhënë. Operatori i liston këto origjina te <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Fushëveprimet dhe mjetet",
+      "intro": "Fushëveprimet janë të përgjithshme qëllimisht — një fushëveprim që askush nuk mund ta shpjegojë është një fushëveprim që askush nuk e vendos saktë. Një lidhje që arrin më shumë se një ekip i liston me <code>nessie_team_list</code>, dhe çdo mjet tjetër emërton më pas <code>teamId</code> të vet.",
+      "scopeHeader": "Fushëveprimi",
+      "reachesHeader": "Arrin",
+      "rows": {
+        "boardsRead": "Projektet, tabelat dhe biletat, me komentet, skedarët, etiketat, llojet dhe listat e kontrollit të tyre",
+        "boardsWrite": "Krijimi, redaktimi dhe zhvendosja e biletave, dhe çdo gjë mbi to",
+        "documentsRead": "Hapësirat e njohurive, dokumentet dhe fletët llogaritëse",
+        "documentsWrite": "Hartimi dhe redaktimi i tyre, dhe kërkimi për të publikuar një të tillë",
+        "clientsRead": "Kutia hyrëse e klientëve, kontaktet, listat e kontakteve, buletinet dhe formularët e kontaktit",
+        "clientsWrite": "Shënimet, marrja, caktimi dhe mbyllja e bisedave, listat e kontakteve dhe përgatitja e buletineve",
+        "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email i parë ose një tekst. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
+        "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
+      },
+      "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
+      "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."
+    },
+    "publishing": {
+      "heading": "Publikimi i një dokumenti është miratim, kurrë fushëveprim",
+      "rule": "Agjentët hartojnë; një person publikon. Ky rregull zbatohet për agjentët e vetë Nessie duke refuzuar tërësisht një aktor agjent — por një kredencial i çiftuar zgjidhet si <em>person</em>, kështu që ai refuzim nuk mund ta kapë. Pengesa duhet të jetë diku tjetër.",
+      "approval": "Kështu që <code>nessie_doc_publish</code> nuk publikon. Hap një miratim <code>knowledge.page.publish</code> — të njëjtin që hap një agjent i Nessie — dhe kthen <code>{ status: \"awaiting_approval\", approvalId }</code>. Sondazhi kthen të njëjtën kërkesë në vend që të hapë një të dytë. Vendimi merret ashtu si çdo vendim tjetër publikimi në Nessie: nga një person, për atë dokument, në momentin kur ekziston.",
+      "noScope": "<strong>Qëllimisht nuk ka fushëveprim publikimi.</strong> Pati një — një shenjë në çiftim që thoshte se ky agjent mund të publikojë — dhe u hoq. Ajo vendoste, një herë dhe për nëntëdhjetë ditë, një pyetje që produkti e bën për çdo dokument kudo tjetër, dhe e vendoste përpara se dokumenti të ekzistonte, kështu që personi që e shënonte nuk mund të dinte çfarë po pranonte të publikohej. <code>nessie_doc_publish</code> kërkon <code>documents_write</code>, sepse kërkimi për miratim nuk është falas — lexon faqen dhe i vë një vendim para dikujt — por ai fushëveprim nuk jep asgjë për publikimin.",
+      "identities": "Dy identitete regjistrohen në kërkesë, dhe dallimi është mbajtës. <strong>Kërkuesi është kredenciali</strong>, kurrë njeriu në emër të të cilit vepron. <strong>Miratuesi i kërkuar është ai njeri</strong>, dhe vetëm ai mund të përgjigjet. Nëse kërkesa do ta emëronte personin si kërkues, rregulli që ndalon kujtdo të miratojë kërkesën e vet do ta përjashtonte atë që ka të drejtë të vendosë."
+    },
+    "revoking": {
+      "heading": "Shikimi dhe shfuqizimi i asaj që është çiftuar",
+      "list": "Agjentët e çiftuar të një personi listohen te <code>/settings/security</code>, me një etiketë dhe një kontroll shfuqizimi për secilin. Një pronar ose administrator i organizatës sheh çdo kredencial në organizatë te <code>/admin/security?tab=programs</code> — si quhet secili, çfarë mund të bëjë, nëse është aktiv, dhe llogarinë e cilit po huazon — dhe mund të shfuqizojë çdo njërin. Lista personale mbetet vetëm për vetë personin: një listë kredencialesh aktive është një listë pikash mbështetjeje, jo lexim i përgjithshëm.",
+      "audit": "Shkrimet e bëra përmes një kredenciali i atribuohen njeriut që e huazon dhe mbajnë id-në e kredencialit në metadatat e auditimit, kështu që regjistri mund ta dallojë redaktimin e vetë personit nga ai që e bëri agjenti i tij për të."
+    },
+    "gaps": {
+      "heading": "Çfarë nuk është ende i disponueshëm",
+      "intro": "Të jemi të qartë, sepse hendeku mes aftësive të një protokolli dhe atyre të një serveri të caktuar është vendi ku dokumentacioni zakonisht gabon:",
+      "items": [
+        "Biseda, kanalet, ekzekutimet dhe menaxhimi i agjentëve nuk ekspozohen përmes MCP.",
+        "Një program përgatit një buletin dhe një person e dërgon: asgjë nuk dërgon, programon ose fshin një fushatë, dhe vetë emaili shkruhet te dizajnuesi.",
+        "Lidhja dhe bashkimi i kontakteve, ndryshimet e skemës së CRM-së, importet dhe konfigurimi i kanaleve mbeten te një person në shfletues.",
+        "Ndërruesi i lidhjes është një cilësim në nivel organizate. Mbivendosjet në nivel ekipi dhe personal nuk janë diçka që një ekip ose një person mund ta vendosë sot."
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Clients to miejsce, w którym żyje każda rozmowa z klientem, niezależnie od kanału, którym przyszła: e-mail, SMS, Facebook, Instagram albo czat na twojej stronie. Twój zespół i agenci pracują w tej samej skrzynce, więc osoba może zobaczyć, co powiedział agent, przejąć rozmowę i oddać ją z powrotem."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "Naciśnij <strong>Clients</strong> w głównej nawigacji. Otwiera się na <strong>Pulpicie</strong>.",
+      "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>.",
+      "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
+      "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Gdy po raz pierwszy otworzysz Clients, pojawi się propozycja <strong>Wypróbuj Clients za darmo przez miesiąc</strong>. Nic nie zostanie naliczone, dopóki nie wybierzesz planu.",
+      "Rozmowy zaczynają przychodzić, gdy kanał zostanie połączony. Robi to raz administrator; zobacz <channels>Kanały z klientami</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Zacznij dzień od Pulpitu",
+    "text": [
+      "<strong>Pulpit</strong> pokazuje, ilu klientów jest na każdym etapie cyklu życia, kontakty, które mogą być tą samą osobą, otwarte rozmowy, kto z zespołu jest online, oraz ile rozmów ostatnio się otworzyło i zamknęło. Każda liczba otwiera listę, która za nią stoi. Nowy zespół zamiast tego widzi tutaj krótki przewodnik konfiguracji: <strong>Połącz kanał</strong>, a potem <strong>Ustal, kto odpowiada</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Odpowiedz w rozmowie",
+    "steps": [
+      "Otwórz <strong>Skrzynkę</strong> › <strong>Nieprzydzielone</strong>, by zobaczyć to, czego nikt nie przejął, albo <strong>Moje</strong>, by zobaczyć własne. Użyj <strong>Pokaż</strong>, by sortować według <strong>Czeka najdłużej</strong>.",
+      "Otwórz rozmowę. Dane klienta są obok: jego rekord, inne kanały, adresy e-mail i numery.",
+      "Naciśnij przycisk przypisanej osoby i wybierz <strong>Przypisz do mnie</strong>, żeby zespół wiedział, że to twoje.",
+      "Napisz w polu pod <strong>Odpowiedz</strong> i naciśnij <strong>Wyślij</strong>. Wpisz / , aby wstawić zapisaną odpowiedź. W e-mailu <strong>Napisz szkic z AI</strong> przygotowuje pierwszą wersję do edycji.",
+      "Przełącz na <strong>Notatkę</strong>, by zostawić coś, co widzi tylko twój zespół, i naciśnij <strong>Dodaj notatkę</strong>.",
+      "Gdy sprawa jest załatwiona, naciśnij <strong>Rozwiąż</strong>. Jeśli czekasz na klienta, wybierz <strong>Czeka na klienta</strong> ze strzałki obok."
+    ],
+    "after": [
+      "Wiadomość, która nie wymaga odpowiedzi, na przykład podziękowanie, można oznaczyć z jej menu jako <strong>Nie wymaga odpowiedzi</strong>, dzięki czemu rozmowa przestaje liczyć się jako oczekująca."
+    ],
+    "figure": {
+      "alt": "Rozmowa na Facebooku w skrzynce Clients po przejęciu, z przyciskiem Wznów automatyczne odpowiedzi nad wiadomościami i polem odpowiedzi pod nimi.",
+      "caption": "Po przejęciu odpowiadasz sam; Wznów automatyczne odpowiedzi oddaje rozmowę agentowi."
+    }
+  },
+  "agents": {
+    "title": "Pracuj z agentem w rozmowie",
+    "text": [
+      "Wiersz nad polem odpowiedzi mówi, co robi agent kanału: odpowiada automatycznie, przygotowuje szkice do zatwierdzenia albo czeka, aż o to poprosisz. Gdy agent nie jest pewny, mówi o tym właśnie tam — <em>poprosił o pomoc</em> — a rozmowa pojawia się w Skrzynce.",
+      "Naciśnij <strong>Przejmij</strong>, by odpowiedzieć samemu; agent przestaje odpowiadać w tej rozmowie. Naciśnij <strong>Wznów automatyczne odpowiedzi</strong>, by oddać ją agentowi, albo <strong>Wznów przygotowywanie szkiców</strong> w przypadku e-maila. Szkic czekający na ciebie ma przycisk <strong>Przejrzyj</strong>. <strong>Aktywność agenta</strong> pokazuje wszystko, co agent zrobił na kanale."
+    ]
+  },
+  "translate": {
+    "title": "Czytaj i odpowiadaj w dowolnym języku",
+    "text": [
+      "Ustaw języki, którymi się posługujesz, w <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Języki i tłumaczenie</strong>, oraz to, czy nowe rozmowy mają być tłumaczone automatycznie, czy na żądanie. W rozmowie <strong>Przetłumacz wiadomość</strong> pokazuje wiadomość w twoim języku, a <strong>Pokaż oryginał</strong> wraca do wersji pierwotnej. Pisz odpowiedź we własnym języku: pole odpowiedzi mówi, w jakim języku otrzyma ją klient, a Nessie tłumaczy ją przed wysłaniem."
+    ]
+  },
+  "savedReplies": {
+    "title": "Wykorzystuj zapisane odpowiedzi",
+    "text": [
+      "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Zapisane odpowiedzi</strong> przechowuje krótkie odpowiedzi, których zespół udziela często. W każdej odpowiedzi wpisz / albo naciśnij przycisk zapisanych odpowiedzi, by wstawić jedną z nich. Wszystko, co napisałeś, można zachować przez <strong>Zapisz to, co napisałeś, jako odpowiedź…</strong>; zapisuje się jako szkic i pojawia się na liście po opublikowaniu."
+    ]
+  },
+  "tasks": {
+    "title": "Pilnuj ustaleń w Zadaniach",
+    "text": [
+      "<strong>Zadania</strong> wymieniają działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać wycenę. Dodaj jedno z rekordu osoby lub firmy przez <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Filtruj według <strong>Przypisane do</strong> i <strong>Pokaż</strong> — <strong>Otwarte</strong>, <strong>Zaległe</strong> lub <strong>Historia</strong> — a po otwarciu zadania naciśnij <strong>Oznacz jako zrobione</strong>, wybierz nową datę albo ustaw przypomnienie."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "terms": [
+      {
+        "term": "Moje",
+        "meaning": "Rozmowy przypisane do ciebie."
+      },
+      {
+        "term": "Nieprzydzielone",
+        "meaning": "Rozmowy, których nikt jeszcze nie przejął."
+      },
+      {
+        "term": "Wymaga odpowiedzi",
+        "meaning": "Klient napisał ostatni i czeka na odpowiedź."
+      },
+      {
+        "term": "Czeka na klienta",
+        "meaning": "Ty odpowiedziałeś i czekasz na niego."
+      },
+      {
+        "term": "Rozwiązane",
+        "meaning": "Ktoś z zespołu oznaczył to jako zrobione."
+      },
+      {
+        "term": "Zamknięte po bezczynności",
+        "meaning": "Zamknęło się samo po czasie bez wiadomości."
+      },
+      {
+        "term": "Cykl życia",
+        "meaning": "Etap, na którym jest klient, od potencjalnego do klienta, tak jak nazywa go twój CRM."
+      },
+      {
+        "term": "Dostarczenie niepotwierdzone",
+        "meaning": "Kanał przyjął twoją odpowiedź, ale nigdy nie potwierdził, czy dotarła."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Administratorzy łączą kanały; każdy w zespole może odpowiadać, przydzielać i rozwiązywać sprawy.",
+      "Agent wysyła tylko ograniczoną liczbę automatycznych odpowiedzi na godzinę i na dzień do jednej rozmowy, a potem się wstrzymuje i o tym informuje.",
+      "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
+      "Skrzynki połączone jako ty znajdują się w <strong>Skrzynkach</strong> w tym samym menu. To twoja prywatna poczta, a nie skrzynka odbiorcza zespołu."
+    ]
+  }
+}

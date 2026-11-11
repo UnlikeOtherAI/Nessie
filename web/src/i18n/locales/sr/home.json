@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Pokrenite ga tamo gde vaši podaci treba da žive.",
-        "text": "Postavite Nessie na infrastrukturu koju izaberete — besplatno za unutrašnju upotrebu u vašoj organizaciji."
+        "text": "Poslovni korisnici mogu da hostuju Nessie platformu na infrastrukturi svoje organizacije. Instalirajte Nessie Computer da biste povezali svoj računar."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Zatražite pozivnicu"
     },
     "selfHost": {
-      "title": "Želite sami da ga hostujete?",
-      "text": "Pokrenite Nessie za unutrašnju upotrebu u vašoj organizaciji, na infrastrukturi koju izaberete.",
-      "cta": "Vodič za hostovanje"
+      "title": "Hostovanje platforme za poslovne korisnike",
+      "text": "Poslovni korisnici mogu da postave Nessie platformu na sopstvenu infrastrukturu. Da biste povezali svoj računar, instalirajte Nessie Computer.",
+      "cta": "Vodič za poslovno hostovanje platforme"
     },
     "byo": {
       "title": "Dovedite sopstvene AI naloge",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Vaš izbor",
-        "label": "infrastrukture za unutrašnju upotrebu u vašoj organizaciji"
+        "label": "infrastrukture za hostovanje platforme poslovnih korisnika"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "podaci",
         "value": "Napravljeno u EU",
-        "detail": "Vaša infrastruktura, vaši podaci"
+        "detail": "Hostovanje platforme za poslovne korisnike na njihovoj infrastrukturi"
       }
     }
   },

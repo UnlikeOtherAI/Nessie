@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Een groot deel van een werkdag in sales bestaat niet uit verkopen. Eerst moet er een lijst komen, een eerste bericht worden geschreven, iemand aan de opvolging denken en vóór het gesprek uitzoeken wat het bedrijf doet. De agents van Nessie nemen dat werk over. Je salesteam houdt tijd over voor het werk waarvoor iemand nodig is: het gesprek met een geïnteresseerde die klaar is om verder te gaan.",
+    "Daarom levert dit meer op dan alleen besparingen. Een team dat de voorbereidende taken niet meer zelf doet, spreekt op één dag meer warme leads dan voorheen in een week. En een warme lead die op tijd wordt opgevolgd, wordt vaker klant. Houd je salesteam, geef het agents en voer meer gesprekken."
+  ],
+  "legwork": {
+    "title": "Agents doen het voorbereidende werk",
+    "items": [
+      "<strong>Leadlijsten op basis van onderzoek.</strong> Noem een markt, bijvoorbeeld alle cafés met speciaalbier in het land of alle architectenbureaus in een regio. De agents doorzoeken gidsen, websites en sociale media en maken in het CRM een lijst met wat elke potentiële klant al koopt.",
+      "<strong>Eerste contact op jouw manier.</strong> Eerst een sms, een e-mail of een telefoontje vanaf het eigen nummer van de agent. Je spreekt de aanpak met je salesteam af in <code>#sales</code>. Elke reeks berichten wordt pas verstuurd nadat iemand die heeft goedgekeurd.",
+      "<strong>Opvolging die niet blijft liggen.</strong> Op elk antwoord komt een reactie en op elke stilte wordt nagebeld op de dag die jij kiest. „Mogen we je ons aanbod mailen?” wordt het aanbod zodra de potentiële klant ja zegt.",
+      "<strong>Aanbiedingen die aansluiten op je voorraad.</strong> Voordat een aanbod wordt verstuurd, leest de agent je voorraadsysteem uit. Zo belooft die nooit een product dat je niet meer hebt.",
+      "<strong>Warme leads gaan naar mensen.</strong> Zodra iemand interesse toont, draagt de agent het gesprek met de volledige geschiedenis over aan een verkoper en trekt die zich terug."
+    ]
+  },
+  "research": {
+    "title": "Onderzoek en aanbestedingen volgen",
+    "text": "Sommige opdrachten verkoop je niet; je vindt ze. Vraag je salesagent om heel het Verenigd Koninkrijk te onderzoeken. Die brengt alle gemeenten en bestuurlijke regio's in kaart, zoekt het aanbestedingsportaal van elk gebied op en controleert ze volgens jouw planning met een eigen <browsers>browser</browsers>. Laat de agent ook de grootste bedrijven volgen. Die leest hun aankondigingen op zoek naar plannen waarvoor jouw diensten nodig zijn. Als een bouwbedrijf of architectenbureau op maandag contact opneemt, liggen de interessante aanbestedingen al klaar met een conceptinschrijving. De verantwoordelijke keurt goed welke je opvolgt.",
+    "demo": {
+      "source": "Portalen · 317 gemeenten",
+      "query": "jouw branche",
+      "found": ["Leeds CC · uitbreiding basisschool", "Bristol CC · renovatie bibliotheek", "Kent CC · raamovereenkomst voor 40 woningen"],
+      "chip": "4 conceptvoorstellen klaar voor 08:00"
+    }
+  },
+  "people": {
+    "title": "Je salesteam houdt de regie",
+    "text": "Nessie is in de eerste plaats een communicatieplatform. De strategie bespreek je met je agents in een kanaal; die zit niet verstopt in een instelling. De agents stellen een reeks berichten voor en iemand keurt die goed. Bij een reactie waarover een agent twijfelt, stelt die een vraag in de thread. Als iemand de agent corrigeert, kan die vragen om de les te bewaren. Later werk in dezelfde ruimte kan daarop voortbouwen. De les wordt een notitie die de agent leest; het model wordt niet opnieuw getraind. Niemand staat erbuiten en niemand hoeft zijn baan te verliezen.",
+    "items": [
+      "Iemand keurt elke reeks berichten en elk aanbod goed.",
+      "Elk bericht van de agent staat in het CRM-record en de thread, zodat iedereen in het team het kan lezen.",
+      "Wie om een medewerker vraagt, wordt met de volledige geschiedenis aan iemand overgedragen."
+    ]
+  },
+  "setup": {
+    "title": "Stel je eerste onderzoeksagent in",
+    "text": "Begin met iets wat je al hebt: een spreadsheet met bedrijven in Docs. Een onderzoeksagent leest die, zoekt elk bedrijf op het web op, bewaart de bevindingen in het CRM en schrijft een eerste bericht voor elk bedrijf dat contact waard is. De berichten wachten in de Outbox op goedkeuring.",
+    "steps": [
+      "Maak een gedeelde agent aan en beschrijf de taak: onderzoeken, vastleggen en voorbereiden, nooit versturen.",
+      "Deel de map met je lijst en aanbod met de agent en geef toestemming om op het web te zoeken.",
+      "Geef de agent lees- en schrijfrechten voor CRM-records, zodat elk feit met de bron wordt bewaard.",
+      "Voeg de agent toe aan het e-mailkanaal van waaruit de berichten zouden worden verstuurd, met de rol die alleen helpt als je erom vraagt.",
+      "Laat de agent één bedrijf behandelen. Controleer het record en het bericht, verbeter wat niet klopt en vraag daarna om meer bedrijven."
+    ],
+    "figure": {
+      "alt": "De Outbox: voorbereide e-mails om te controleren. Eén bericht is geopend en laat zien waarom de agent die persoon koos, wat er is gevonden en welk bewijs er is.",
+      "caption": "Elk bericht wacht in de Outbox met de redenen en het bewijs van de agent. Iemand verstuurt het, stuurt het terug voor een nieuwe versie of slaat het over."
+    },
+    "guide": "De volledige uitleg, met de precieze schakelaars en voorbeelden van goed onderzoek, staat in <guide>Een onderzoeksagent voor sales instellen</guide>."
+  },
+  "see": {
+    "title": "Bekijk het voor jouw branche",
+    "text": "De pagina voor <brewery>brouwerijen</brewery> volgt een aanpak waarbij elke kroeg in het land eerst een sms krijgt. De pagina's voor <architects>architectenbureaus</architects> en <builders>bouwbedrijven</builders> volgen gemeenten en aanbestedingen. De pagina voor <recruiters>werving en selectie</recruiters> vindt 's nachts kandidaten. Dezelfde werkwijzen werken met het <crm>CRM, telefoonnummers en gedeelde mailboxen</crm>.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}

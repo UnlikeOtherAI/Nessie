@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Wat Nessie Computer is",
+    "agentHasNoComputer": "Een agent in Nessie heeft geen computer. Hij kan lezen wat in Nessie staat, met mensen praten en verbonden tools over het netwerk aanroepen — maar hij kan geen bestand op een laptop openen, geen opdracht uitvoeren en geen pagina bekijken die alleen achter iemands inlog bestaat. Nessie Computer is de manier waarop je er een machine aan geeft om op te werken.",
+    "daemon": "Nessie Computer is een kleine app die je installeert op een computer die je beheert. Hij maakt verbinding naar buiten toe met je Nessie-instantie, bewijst met een sleutel die de host nooit verlaat welke machine hij is, en biedt daarna een vaste, benoemde set bewerkingen aan — niets anders. Werk komt binnen als afzonderlijke ondertekende opdrachten; resultaten gaan terug als begrensde, gestructureerde ontvangstbewijzen. De machine accepteert nooit een inkomende verbinding van Nessie.",
+    "isNot": "Het is belangrijk precies te zijn over wat Nessie Computer <strong>niet</strong> is, want de meeste hulpmiddelen voor toegang op afstand zijn een van deze dingen, en Nessie Computer is er bewust geen van. Er is geen SSH, geen sluimerende externe shell, geen koppeling aan een terminal-multiplexer die je al open hebt, geen standaardinvoer vanuit de cloud en geen algemene proxy voor het lokale netwerk. Het is geen MCP-server, en het is geen container of cloud-uitvoeringsomgeving — Nessie heeft die al, en het zijn andere dingen. Een computer is een eindpunt met capaciteiten en een gesloten lijst van bewerkingen, en die lijst is het volledige oppervlak.",
+    "development": "Om een computer codeerwerk te geven — tickets die een agent oppakt, en Claude Code- en Codex-sessies die je in Dev bekijkt en beantwoordt — zie <development>Ontwikkeling</development>. Om je agents AI vanaf die computer te laten gebruiken — Codex, Claude Code of een model dat je host — zie <localModels>AI-modellen op je eigen computers</localModels>.",
+    "owner": {
+      "heading": "Wie een computer kan gebruiken",
+      "intro": "Een computer hoort bij de persoon die hem heeft gekoppeld, en hij begint als alleen van die persoon. Zij, of iedereen die zij tot beheerder maakt, bepalen wie anders hem op de computer mag gebruiken, op het tabblad <strong>Personen</strong>, en welke agents op het tabblad <strong>Agents</strong>.",
+      "headers": {
+        "scope": "Wie",
+        "invoke": "Wat ze kunnen doen",
+        "manage": "Hoe ze het krijgen"
+      },
+      "rows": [
+        {
+          "scope": "Eigenaar",
+          "invoke": "Gebruikt hem, beheert hem, en beantwoordt en sluit zijn codesessies. Elke sessie erop draait als deze persoon.",
+          "manage": "De computer koppelen. Het eigendom gaat nooit naar iemand anders."
+        },
+        {
+          "scope": "Een genoemde persoon",
+          "invoke": "<strong>Kan gebruiken</strong>: start elke agent die erop is toegestaan, voor hun eigen werk. <strong>Beheerder</strong>: beheert ook zijn agents, delen en levenscyclus.",
+          "manage": "<strong>Personen toevoegen</strong> op het tabblad Personen."
+        },
+        {
+          "scope": "Een project",
+          "invoke": "De leden ervan gebruiken hem voor het werk van dat project.",
+          "manage": "<strong>Een project toevoegen</strong> op het tabblad Personen."
+        },
+        {
+          "scope": "Iedereen in het team",
+          "invoke": "Iedereen in het team, nu of later, kan hem gebruiken.",
+          "manage": "De schakelaar <strong>Iedereen in</strong> op het tabblad Personen."
+        }
+      ],
+      "lastAdmin": "Delen met een project of het hele team laat ook de beheerders van het team de computer beheren. Eigenaar zijn van de organisatie geeft op zichzelf geen toegang tot de persoonlijke computer van iemand, en een computer die aan het ene team is gekoppeld, verschijnt nooit in een ander. Een computer gebruiken opent geen gesprekken van anderen erop."
+    }
+  },
+  "operations": {
+    "heading": "Wat een agent er echt mee kan doen",
+    "intro": "De woordenschat van bewerkingen ligt vast in de code, niet per implementatie ingesteld. Ze valt in twee delen uiteen, en die verdeling bepaalt wat je moet installeren: sommige bewerkingen bedient Nessie Computer vanuit zijn eigen tijdelijke map zonder enige virtuele machine, en de rest heeft een gast-VM per sessie op de host nodig.",
+    "headers": {
+      "operation": "Bewerking",
+      "does": "Wat het doet",
+      "guest": "Gast-VM"
+    },
+    "yes": "Ja",
+    "no": "Nee",
+    "rows": {
+      "fileRead": "Lijst en lees bestanden onder de ene werkmap die bij het koppelen is gekozen.",
+      "fileWrite": "Schrijf naar een copy-on-write-concept van die werkmap. Hij opent de echte map nooit voor schrijven.",
+      "review": "Meld wat het concept heeft gewijzigd — tot 100 relatieve paden met soort en aantal bytes, plus een manifest-digest. Het bevat geen bestandsinhoud.",
+      "stop": "Ruim de sessie op die de run bezit.",
+      "run": "Voer één opdracht uit als shellvrije argumentenlijst in een gast zonder uitgaand verkeer. Nergens in dit pad staat een shell-string.",
+      "browser": "Bestuur een browser in de gast tegen een lijst van oorsprongen die op de machine is ingesteld. Observatie geeft een begrensde toegankelijkheidsboom en eventueel een verkleinde afbeelding; acties zijn navigeren, klikken, typen, indrukken en scrollen op een knoop die de agent net heeft waargenomen — nooit een selector, een coördinaat of een script.",
+      "coding": "Start een beheerde Codex-sessie in de gast en lees getypeerde levenscyclusstatus terug. Er is geen terminal-koppeling en geen promptkanaal: de agent leert of de sessie draait, niet wat er op haar scherm staat.",
+      "promote": "Pas een beoordeeld concept toe op de echte werkmap. Dit is de enige bewerking die naar de host schrijft, en hij wordt modellen bewust helemaal niet aangeboden."
+    },
+    "bundle": "De bewerkingen die geen gast nodig hebben, vormen de <strong>werkmapbundel</strong>. Een host die geen gast kan starten, is geen kapotte computer: hij verbindt gewoon, meldt zijn sandbox-backend als <code>none</code>, en biedt alleen de werkmapbundel aan en verder niets. Dat is de toestand waarin een Windows-editie zonder Hyper-V belandt, of een Linux-machine waarvan de gebruiker geen gebruik kan maken van <code>/dev/kvm</code>, en de interface benoemt die toestand in plaats van onduidelijk te falen.",
+    "browserNote": "Browserwerk start een agent nooit uit eigen beweging. De gewone route voor het koppelen van één bewerking weigert <code>browser.open</code> en <code>browser.observe</code> zonder meer; een browserrun wordt door een persoon vanuit een kanaal gestart, als één bundel van vier bewerkingen op een nieuwe run, en er kan daarna geen bewerking meer aan worden toegevoegd. Beheerde codesessies werken op dezelfde manier.",
+    "unavailable": "Twee verdere groepen bestaan in de code en zijn bewust niet beschikbaar. Bewerkingen om een Chrome-tabblad te besturen waarin je al bent aangemeld, hebben een volledige lokale implementatie en een native-messaging-extensie, maar het besturingsvlak weigert ze te adverteren totdat de server kan bewijzen dat het oorspronkelijke gesprek privé was en vastleggen wie wat heeft onthuld — de basis is er met opzet inert, en de extensie wordt in geen van beide installers meegeleverd. En verschillende codeerbewerkingen — koppelen, prompten, onderbreken en sluiten — zijn in het schema benoemd maar hebben geen implementatie, dus ze kunnen niet worden toegekend."
+  },
+  "how": {
+    "heading": "Hoe het werkt",
+    "outbound": {
+      "heading": "De verbinding is altijd uitgaand",
+      "body": "Nessie Computer maakt uitgaande HTTPS- en WSS-verbindingen naar je Nessie-API en naar niets anders. Nessie belt nooit een laptop, houdt nooit een adres voor een laptop bij, en behandelt geen enkel catalogus-eindpunt als machinetransport. Daarom werkt het vanuit een thuisnetwerk, achter NAT, op een zakelijke VPN, zonder portdoorstuur en zonder inkomende firewallregel — en daarom is het afsluiten van Nessie Computer een volledige en onmiddellijke verbreking.",
+      "https": "De API-oorsprong moet HTTPS zijn. De enige uitzondering is een loopback-adres voor mensen die Nessie op hun eigen machine draaien, achter een eigen omgevingsvariabele; geen gewone vlag maakt van een productie-oorsprong gewone HTTP."
+    },
+    "pairing": {
+      "heading": "Verbinden bewijst een machine, en een persoon bevestigt het",
+      "twoSided": "Verbinden is een tweezijdig bewijs. Nessie Computer vraagt Nessie om een koppelcode van acht cijfers, die tien minuten geldig is en één keer werkt; Nessie bewaart alleen wat nodig is om die poging terug te vinden.",
+      "machine": "Op de machine genereert Nessie Computer een Ed25519-sleutelpaar, bewaart het in opslag die alleen de eigenaar kan lezen en die door het besturingssysteem wordt beschermd, en schrijft het exacte ondertekende verzoek naar schijf <em>voordat</em> er een netwerkaanroep wordt gedaan — zodat een verloren antwoord opnieuw kan worden geprobeerd met dezelfde voorbereide sleutel in plaats van stilletjes twee keer te verbinden. Nessie bewaart de publieke sleutel en de vingerafdruk ervan. Het bewaart nooit de privésleutel.",
+      "confirm": "Een aangemelde persoon voert daarna de code in Nessie in, of volgt de eigen link van de app. Nessie toont hen de naam en het systeem van de computer en vraagt om <strong>Verbinden</strong>; er wordt niets geclaimd vóór die druk. Verbinden kan nooit worden voltooid vanuit chattekst of een terminaltranscript: het vraagt een bewuste menselijke handeling in de web- of desktopinterface.",
+      "lostKey": "Een machine die zijn sleutel verliest, kan zijn record niet terugeisen. Hij wordt verbroken en opnieuw verbonden als een nieuwe computer. Sleutelrotatie daarentegen is één transactie die door zowel de oude als de nieuwe sleutel wordt ondertekend."
+    },
+    "descriptor": {
+      "heading": "De descriptor is de ondertekende bewering van de machine over zichzelf",
+      "claim": "Een verbonden computer publiceert een <strong>descriptor</strong>: een ondertekende, monotoon herziene verklaring over uitsluitend structurele feiten — welke bewerkingsschema’s hij ondersteunt, zijn resource- en netwerklimieten, zijn platform en een digest van zijn lokaal beleid. Hij bevat geen hostpaden en creëert geen autoriteit in de cloud.",
+      "review": "Een correct ondertekende herziening werkt zodra hij binnenkomt; er is geen aparte beoordelingsstap. Wat de computer aanbiedt, wordt nog steeds bepaald door zijn eigen lokale instellingen, en herzieningen gaan alleen vooruit, zodat een oudere bewering niet kan worden afgespeeld.",
+      "signature": "Wees duidelijk over wat de handtekening bewijst. Een descriptor die door de sleutel van een verbonden computer is ondertekend, bewijst dat die sleutel de bewering heeft gedaan. Het bewijst niet dat de host onaangetast is, en de interface moet dat zeggen."
+    },
+    "dispatch": {
+      "heading": "Verzending: kandidaat, binding, opdracht, ontvangstbewijs",
+      "candidate": "Een agent noemt nooit een computer. Voordat een run er een kan gebruiken, herleidt Nessie de logische bewerking tot een ondoorzichtige, kortlevende <em>beschikbaarheidskandidaat</em>. Het antwoord bevat geen computer-id; de database bewaart alleen een digest van de handle naast wie en waarvoor die is herleid. Modellen en clients krijgen een handle, geen kiesbare machine.",
+      "resolver": "Beschikbaarheid is één resolver, die op dezelfde manier wordt gebruikt door de API, de worker, de UI en de assistent:",
+      "binding": "Het verbruiken van de kandidaat maakt een <strong>binding</strong> aan onder een databaseslot dat elk van die poorten een tweede keer controleert en een monotone fence verhoogt. Verzending controleert ze nog een keer. Het gevolg is dat een ingetrokken toegang, een ingeperkt beleid of een losgekoppelde computer tussen twee stappen het werk stopt in plaats van achteraf te worden opgemerkt — en een nieuwe poging kan nooit op een andere machine terechtkomen dan die waaraan de run was gebonden.",
+      "queue": "De opdracht zelf rijdt mee op de gewone wachtrijtaak van Nessie en de levenscyclus van de toolaanroep, in plaats van een eigen tweede. Nessie Computer vraagt om werk via zijn geauthenticeerde besturingskanaal; er wordt nooit naar hem toe gepusht. Een opdracht doorloopt vier ontvangstbewijzen en geen andere:",
+      "frames": "Elk frame bindt de opdracht-id, de herkomst van de run, de bindingsfence, de herzieningsversie van de capaciteit, een vervaldatum, een idempotentiesleutel en digests van zowel de argumenten als de payload. Nessie Computer weigert een afwijking, een verouderd beleid, een herhaling, of een tweede resultaat voor een opdracht die het al heeft afgerond. Argumenten en eindresultaten worden in rust versleuteld met AES-256-GCM; de database bewaart begrensde ciphertext en canonieke digests, niet de inhoud.",
+      "unknown": "Als een bevestiging verloren gaat, neemt Nessie <em>niet</em> aan dat het is gelukt. De opdracht wordt vastgelegd als een onbekende uitkomst en de run volgt het normale herstelpad; Nessie Computer, dat elke afgeleverde opdracht lokaal journaliseert voordat het werk begint, herhaalt het neveneffect niet. Een laat ontvangstbewijs kan de onduidelijkheid nog eerlijk oplossen."
+    },
+    "trust": {
+      "heading": "Vertrouwensgrens",
+      "headers": {
+        "principal": "Principaal",
+        "can": "Kan",
+        "cannot": "Kan niet"
+      },
+      "rows": [
+        {
+          "principal": "Persoon",
+          "can": "Een computer koppelen, hem beheren wanneer dat is toegestaan, toegang en beleidswijzigingen bevestigen, en hem op de computer zelf pauzeren.",
+          "cannot": "Een beleid verruimen dat de machine zelf weigert, of handelen zonder actuele toestemming."
+        },
+        {
+          "principal": "Agent, inclusief de personal assistant",
+          "can": "Een bewerking aanroepen die hem al beschikbaar is; een voorgestelde toegangswijziging voorbereiden voor de persoon die erom vroeg.",
+          "cannot": "Toegang beheren, zichzelf goedkeuren, een machine kiezen, het lokale beleid wijzigen, of een wijziging die hij voorbereidde toepassen."
+        },
+        {
+          "principal": "Nessie-besturingsvlak",
+          "can": "Beschikbaarheid herleiden, een run binden, opdrachten uitgeven, geredigeerde auditfeiten bewaren.",
+          "cannot": "De machine bellen, het lokale beleid verruimen, hostcredentials bereiken, of terminaltekst behandelen als autorisatie of als uitkomst."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Lokaal beleid afdwingen, naar buiten verbinden, de gast en de gateway draaien, opdrachten bevestigen, en alle nieuw werk weigeren zolang zijn eigenaar het heeft gepauzeerd.",
+          "cannot": "Zijn eigen bereik uitbreiden, verouderd of herhaald werk aanvaarden, de hostwerkmap of credentials rechtstreeks blootstellen, of ruwe lokale gegevens naar het auditspoor sturen."
+        },
+        {
+          "principal": "Gast-VM en de tools erin",
+          "can": "Werken in een copy-on-write-sandbox, en het netwerk alleen bereiken via de gateway.",
+          "cannot": "Hostbestanden, hostcredentials, een rechtstreeks netwerk of DNS bereiken, of een hostwijziging doorvoeren."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Nessie Computer installeren en een team koppelen",
+    "summary": "Installeer de Mac-CLI met Homebrew, de Mac-apps met Homebrew-casks, de Linux-CLI via APT of DNF, of Nessie Computer voor Windows via WinGet. Elk gekoppeld team heeft zijn eigen rechten, opgeslagen op de computer. Nessie regelt de toegang binnen het team; het kan lokale middelen niet wijzigen.",
+    "guide": "De <setup>installatiegids</setup> bevat de exacte opdrachten, de stroom met de code van acht cijfers, lokale instellingen, opstarten, updates en verwijderen.",
+    "proven": {
+      "heading": "Hoe ver elk platform daadwerkelijk is bewezen",
+      "body": "De staat van de drie gastsandboxes verschilt, en het verschil is van belang. macOS is de backend met een werkend, geoefend gastpad. De Firecracker-backend op Linux en de Hyper-V-backend op Windows zijn geïmplementeerd en gedekt door tests aan de hostkant — de opstartvolgorde, de schijfimages, de besturings- en uitgaande transporten, het conceptprotocol — maar in de continue integratie van dit project is nog geen gast op echte hardware opgestart, omdat dat een machine met KVM of Hyper-V vraagt en de taken die dat zouden bewijzen er nooit een hadden. De werkmapbundel, die geen gast nodig heeft, wordt van begin tot eind getest op Windows tegen een echte besturingslus. Behandel gastgebaseerde bewerkingen op Linux en Windows als niet bewezen totdat je ze op je eigen hardware hebt bewezen. Het koppelingsscherm in Nessie zegt hetzelfde in zijn eigen woorden."
+    }
+  },
+  "security": {
+    "heading": "Beveiliging en insluiting",
+    "root": {
+      "heading": "Eén werkmapwortel, en het pad ervan blijft op de machine",
+      "selection": "Koppelen kiest precies één kanonieke werkmapwortel: één map, geen verzameling mappen, en nooit hun dichtstbijzijnde gemeenschappelijke bovenliggende map. Nessie krijgt de basisnaam van de wortel te horen, zodat een persoon de grens in de interface kan herkennen; het volledige pad blijft in de machinestatus die alleen de eigenaar kan lezen en wordt nooit geüpload. De wortel wijzigen kan, maar pas nadat elk lokaal concept en elke sandbox is verwijderd, en het levert een nieuwe descriptorrevisie op die door dezelfde menselijke beoordeling gaat als elke andere beleidswijziging. Het kan nooit stilletjes naar een bovenliggende map worden verruimd.",
+      "paths": "Bestandsbewerkingen accepteren alleen relatieve paden. Ze weigeren doorlopen en elk symbolische-koppelingscomponent, controleren opnieuw dat de geconfigureerde wortel nog steeds een gewone map is, en geven begrensde gestructureerde resultaten terug zonder hostpad."
+    },
+    "writes": {
+      "heading": "Schrijfacties gaan naar een kopie, en alleen een persoon past ze toe",
+      "draft": "Een agent schrijft nooit naar je bestanden. <code>file.write</code> maakt een begrensde copy-on-write-boom aan in de eigen statusmap van Nessie Computer, gekoppeld aan de run, en latere lees- en lijstbewerkingen van die run zien het concept. Werk in de gast, inclusief codesessies, gebruikt dezelfde copy-on-write-werkruimte.",
+      "promote": "Een concept op de echte werkmap toepassen is één bewerking — <code>workspace.promote</code> — en het is de enige hostschrijfactie in het systeem. Die heeft helemaal geen schema dat aan het model wordt getoond: geen enkele agent, geen assistent en geen door de aanroeper opgegeven pad kan een concept in een hostschrijfactie veranderen. In plaats daarvan opent een persoon <strong>Je beoordeelde concepten</strong>, drukt op <strong>Promotie beoordelen</strong> en bevestigt met zijn huidige wachtwoord. De server controleert daarna opnieuw de bevestigde beoordelings-digest, de manifest-digest, de oorspronkelijke run, gebruiker en agent, de autorisatierevisie, de bewerkingsmachtiging en het actieve lokale beleid, voordat hij de opdracht aanmaakt. Op de machine bouwt Nessie Computer het manifest zelf opnieuw op en weigert het een digest dat is veranderd — zodat een bewerking die na de beoordeling is gedaan, niet met de goedkeuring van de beoordeling meekomt.",
+      "apply": "Het toepassen zelf is descriptorgebaseerd en gejournaliseerd. Het native hulpprogramma ontvangt de werkmapwortel en het concept als al geopende mapdescriptoren, nooit als paden; het valideert elk onderdeel met bewerkingen zonder volgen van koppelingen, weigert symbolische en harde koppelingen, speciale bestanden en mountovergangen, en houdt een alles-of-herstel-journaal bij zodat een crash ofwel het gevalideerde manifest afmaakt, ofwel het origineel herstelt voordat er iets anders draait."
+    },
+    "guest": {
+      "heading": "De gast heeft geen netwerk, en uitgaand verkeer wordt afgedwongen",
+      "isolation": "Wanneer een bewerking wel een gast nodig heeft, is het een Linux-micro-VM per sessie zonder host-thuismap, zonder Docker-socket, zonder SSH-agent, zonder geërfde omgeving en zonder hostmount behalve de werkmapshare. De uitvoerbare runtime-mount is alleen-lezen; de schrijfbare werkmapmount verbiedt uitvoering, zodat alles wat draait afkomstig is uit de geverifieerde runtime-payload en niet uit iets wat een agent heeft geschreven. De gast schakelt naar een niet-geprivilegieerde identiteit voordat hij een socket opent, en een door root bezeten share laat de opstart mislukken in plaats van een geprivilegieerde werklast te laten draaien.",
+      "noNetwork": "Het belangrijkste: de gast heeft geen netwerkinterface. Op Linux configureert de opstartvolgorde er bewust nooit een en wordt geen TAP-apparaat aangemaakt; op Windows wordt de virtuele netwerkadapter die Hyper-V standaard toevoegt tijdens de installatie verwijderd. De enige route van de gast naar buiten is een loopback-proxy binnenin, getunneld over een virtuele socket naar een brug op de host, die de bytes doorgeeft aan de eigen gateway van Nessie Computer — een alleen-eigenaar lokale socketlistener zonder TCP-listener en zonder algemene doorstuurmodus. Die gateway is de plek waar HTTP-, CONNECT-, WebSocket-, redirect-, oorsprong-, download- en upload-beleid worden afgedwongen, met de bestaande vastgepinde fetch-machinerie van Nessie in plaats van een tweede implementatie van dezelfde regels. Er is geen NAT-brug en geen directe DNS-resolver: alternatieve DNS, ruw TCP, QUIC en proxy-omzeiling zijn allemaal geweigerd.",
+      "origins": "De lijst met websites die die gateway afdwingt, wordt op de machine ingesteld door de eigenaar, onder Toegang › Websites, en wordt bewust nooit geüpload. De interface benoemt die afwezigheid in plaats van te doen alsof Nessie een editor voor oorsprongsbeleid is: om te weten welke websites een agent op een computer mag bereiken, vraag je het aan de persoon die hem bezit."
+    },
+    "credentials": {
+      "heading": "Credentials",
+      "store": "Er wordt nooit een host-credentialopslag in een gast aangekoppeld. Niet de sleutelhanger, niet <code>~/.codex</code> of <code>~/.claude</code>, niet een algemeen CLI-token, niet een omgevingsvariabele met een API-sleutel. De enige ondersteunde aanmelding voor een beheerde codesessie is een authenticatiebestand dat alleen de eigenaar kan lezen, waarvan de inhoud alleen wordt gelezen door de door de eigenaar beheerde initrd-bouwer — nooit door Nessie, nooit door de descriptor, nooit door een log of een opdrachtargument — en dat één keer naar een privéthuismap in de gast wordt verplaatst, die samen met de VM wordt vernietigd. Die gast kan precies één oorsprong bereiken.",
+      "browser": "De browser in de gast is nog strenger: elke sessie krijgt een nieuw privé-browserprofiel en weigert een profiel dat door de werkmap is voorbereid, zodat hij begint zonder cookies, zonder extensies en zonder omgevingsstatus van aangemeld zijn.",
+      "persisted": "Ruwe lokale gegevens kunnen alleen binnen een expliciete, begrensde run bij een modelprovider terechtkomen. Wat Nessie bewaart, zijn geredigeerde manifesten, digests van argumenten en beleid, resultaat-digests en gestructureerde status. Bestandsinhoud, terminaluitvoer, de browser-DOM, credentials en authenticatiefactoren zijn verboden in databaserecords, auditvermeldingen, logs, realtime-gebeurtenissen en foutrapporten."
+    },
+    "grants": {
+      "heading": "Wat een beheerder toekent, en hoe die het weer intrekt",
+      "exact": "Toestemming om een computer te gebruiken is geen enkele schakelaar. Een agent kan een bewerking alleen aanroepen wanneer hij een toekenning heeft voor die <em>exacte</em> computer en die <em>exacte</em> bewerking, <em>en</em> het gewone logische toolbeleid het toestaat, <em>en</em> het bereik van de run overeenkomt, <em>en</em> het eigen lokale beleid van de machine het toestaat. Het toekennen van een bewerking aan één computer geeft daarom geen toestemming op een andere, en niets reikt verder dan wat de eigenaar van de machine erop toestaat.",
+      "immediate": "Toegang voor agents en delen gaan beide meteen in op de pagina zelf, zonder goedkeuringsvervolg, wachtwoordvraag of stap voor herauthenticatie. Op het tabblad <strong>Agents</strong> van de computer zet een beheerder de toegang van een agent tot de machine direct aan of uit; op <strong>Personen</strong> geven ze een persoon Kan gebruiken of Beheerder, of breiden ze het gebruik uit naar een project of naar iedereen in het huidige team, op dezelfde manier. In je eigen gesprek met je assistent — alleen daar, nooit in een gedeeld kanaal, een geplande taak of de run van een andere agent — kan de assistent in plaats daarvan een wijziging van agenttoegang of toewijzing voorbereiden, wat een bevestigingskaart in dat gesprek plaatst; er verandert niets totdat je op die kaart op Toegang toestaan drukt, en chattekst is nooit een bevestiging.",
+      "password": "Twee wijzigingen vereisen nog steeds dat je je huidige wachtwoord opnieuw invoert op het moment van bevestigen: een door de assistent voorbereide toewijzing die een persoon, in plaats van een agent, de machine geeft; en een vast beleid dat collega’s toestaat opdrachten erop te starten als de eigenaar, het beleid voor onbeheerd ticketwerk. Verbreken of verwijderen van een machine vraagt bewust om geen van beide, omdat een noodstopknop nooit moeilijker te bereiken mag zijn dan wat hij stopt. Het promoveren van een beoordeeld concept vraagt het altijd. Het auditspoor registreert de handelende persoon en de betrokkenheid van de assistent afzonderlijk.",
+      "states": "Een computer doorloopt een kleine, expliciete set toestanden:",
+      "lifecycle": "Het menu <strong>Uitzetten of verwijderen</strong> op de pagina van de computer bevat elke levenscycluswijziging: <strong>Voorlopig uitzetten</strong>, <strong>Aanzetten</strong>, <strong>Verbinding verbreken</strong> en <strong>Verwijderen uit Nessie</strong>. Uitzetten laat een computer online maar stopt hem met het accepteren van opdrachten; Nessie toont hem als <strong>Uitgeschakeld</strong>. Zijn eigenaar kan hem ook in Nessie Computer zelf pauzeren; Nessie toont hem dan als <strong>Gepauzeerd op de computer</strong> en stuurt hem niets totdat hij daar wordt hervat. Verbreken maakt zijn credentials en elke openstaande kandidaathandle ongeldig, en kan niet ongedaan worden gemaakt — een losgekoppelde computer wordt opnieuw verbonden als een nieuwe. Verwijderen doet hetzelfde en haalt de computer bovendien van de lijst; anders dan verbreken wordt het aangeboden ongeacht de toestand van de computer, ook onafgemaakt en al losgekoppeld, omdat het de enige manier is waarop iemand van de lijst verdwijnt. Leegmaken — het afmaken van het werk dat hij al heeft voordat hij er geen meer aanneemt — is een echte derde toestand in het protocol, en de interface kan een computer in die toestand tonen, maar niets hier start er een: alleen een rechtstreekse aanroep van de API doet dat. Elke bevestigde toegangswijziging en levenscyclusovergang, ook een leegmaken, verhoogt bovendien het verbindingstijdperk van de computer, zodat zijn volgende besturingspeiling — hooguit een seconde later — mislukt op een veilige manier en elke actieve gast stopt voordat hij opnieuw kan verbinden. Intrekken is geen verzoek dat de machine mag negeren."
+    }
+  },
+  "operating": {
+    "heading": "Nessie Computer draaien",
+    "health": {
+      "heading": "Controleren of het gezond is",
+      "liveness": "Het eigen antwoord van Nessie is levendigheid. Nessie Computer ondertekent een hartslag, en een computer wiens laatste geauthenticeerde activiteit ouder is dan zestig seconden, wordt duurzaam als offline gemarkeerd voordat hij kan worden weergegeven, gekozen of aangestuurd. Een computer die als online wordt getoond, heeft zichzelf binnen de laatste minuut bewezen.",
+      "noEndpoint": "Er is geen gezondheidseindpunt op de machine — Nessie Computer luistert bewust op geen enkele poort die voor de beheerder bereikbaar is. Op macOS en Linux vraag je het rechtstreeks aan de CLI:",
+      "where": "Op macOS meldt status de launchd-agent van elk team. Het systemctl-commando is alleen voor Linux. Op Windows is het pictogram in het meldingsgebied het antwoord in één oogopslag, zegt het menu de reden, en bevat het servicelogboek de details. Op elk platform toont het tabblad <strong>Overzicht</strong> van de computer in Nessie wat hij toestaat, zijn gegevensgrens en wanneer hij voor het laatst is gezien."
+    },
+    "logs": {
+      "heading": "Logboeken",
+      "headers": {
+        "platform": "Platform",
+        "where": "Waar"
+      },
+      "linux": "<linuxLog/>; Nessie Computer houdt geen eigen logbestand bij",
+      "windows": "<windowsLog/>, dat <strong>Instellingen › Help › Logmap openen</strong> in Nessie Computer opent",
+      "refusals": "Elke weigering waarop een persoon kan handelen, komt daar terecht: een niet-ondertekende of geknoeide runtime, een statusmap die niet beveiligd kan worden, een team dat niet bij het opstarten is gestart. Wat er nooit terechtkomt, is een koppelcode, een sleutel of de uitvoer van een kindproces. Er is geen logniveau-instelling om te verhogen, omdat er niets uitgebreider is om aan te zetten.",
+      "mac": "De Mac-CLI schrijft het servicelogboek van elk team naar <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Upgraden",
+      "body": "Upgrade de CLI via Homebrew, APT of DNF, en start daarna de service van elk team opnieuw met <code>disable</code> gevolgd door <code>enable</code>. WinGet upgradet Nessie Computer voor Windows. Directe Nessie Desktop-installers bieden ondertekende updates in de app aan; MSI- en Debian-installaties gebruiken hun pakketbeheerder. Gekoppelde teams en lokale rechten blijven na upgrades bewaard."
+    },
+    "removing": {
+      "heading": "Stoppen en verwijderen",
+      "stopping": "Stoppen is een nette route die Nessie Computer zelf beheert, geen afbreken. Het ontvangt een beëindigingssignaal, stopt elke gastsessie, geeft zijn lease vrij en stopt. Op Linux wacht de unit vijftien seconden voor een opruimbudget van tien seconden en escaleert bewust nooit naar een niet-vangbare kill — omdat een proces dat midden in het opruimen wordt gedood, een micro-VM en een werkmap-overlay achterlaat zonder iets dat ze kan opruimen. Een stop die blijft hangen, is daarom zichtbaar in <code>systemctl --user status</code> in plaats van stil, en escaleren is een expliciete menselijke beslissing.",
+      "linux": "Om het Linux-pakket te verwijderen:",
+      "windows": "Op Windows stopt en verwijdert <code>msiexec /x</code> de service, de registeritems en het opstartitem. Op beide platforms blijft de status van de verbinding bewust achter — <linuxState/> op Linux en <windowsState/> op Windows. Een verbinding is een machinesleutel en een ondertekende beleidsrevisie, en het verwijderen van een programma is geen verzoek om die te vernietigen; opnieuw installeren vindt ze waar ze stonden. Verwijder de map met de hand om een verbinding te vergeten, en verbreek de computer in Nessie om hem van de andere kant te beëindigen.",
+      "forget": "Nessie Computer biedt <strong>Verbreken</strong> per team als eersteklas actie: het stopt het werk van dat team, verwijdert de machinesleutel en de mapselectie, en verwijdert de lokale conceptkopieën na één bevestiging definitief — terwijl het het serverrecord en de auditgeschiedenis laat staan voor een eigenaar om te bewaren of in te trekken."
+    },
+    "failures": {
+      "heading": "Veelvoorkomende storingen",
+      "headers": {
+        "symptom": "Symptoom",
+        "meaning": "Wat het betekent"
+      },
+      "rows": [
+        {
+          "symptom": "De computer verbindt maar biedt alleen bestandsbewerkingen aan",
+          "meaning": "De host heeft geen bruikbare sandbox-backend gemeld. Op Linux controleer je of je <code>/dev/kvm</code> kunt lezen en schrijven en of je in de groep <code>kvm</code> zit — meld je af en weer aan nadat je jezelf hebt toegevoegd. Op Windows heeft de editie geen Hyper-V; het is een editie, geen instelling."
+        },
+        {
+          "symptom": "De bedieningselementen van Nessie Computer ontbreken helemaal",
+          "meaning": "De build is niet aantoonbaar afkomstig van de verwachte uitgever. Op Linux moet de runtime eigendom van root zijn zonder schrijfbit voor groep of iedereen; op Windows en macOS moet de handtekening overeenkomen met de uitgever of het team dat in de build is vastgepind. Elk van deze weigert met woorden en noemt de oplossing, in plaats van de bedieningselementen te verbergen."
+        },
+        {
+          "symptom": "De service draait maar start geen team en weigert elke opdracht",
+          "meaning": "Iets in de installatie is na het verpakken vervangen. Dit is het bedoelde gedrag: een geknoeide installatie antwoordt met de reden in plaats van te verdwijnen, omdat een gestopte service ervoor zou zorgen dat Nessie Computer de verkeerde oplossing noemt."
+        },
+        {
+          "symptom": "Een run eindigt met een onbekende uitkomst",
+          "meaning": "Een eindbevestiging is verloren gegaan. Nessie meldt geen resultaat dat het niet heeft ontvangen: de opdracht wordt als onbekend gemarkeerd, de run neemt het herstelpad, en het neveneffect wordt niet herhaald. Een laat ontvangstbewijs van de computer kan dit nog steeds oplossen."
+        },
+        {
+          "symptom": "Een bewerking die gisteren werkte, wordt vandaag geweigerd",
+          "meaning": "Een poort is veranderd tussen binding en verzending, en de controles worden bij elke stap herhaald: een ingetrokken toegang, een descriptorrevisie die op beoordeling wacht, een ingeperkt lokaal beleid, een bereik dat niet meer bij de run past, een pauze op de computer, of een intrekking. De weigering noemt welke het is."
+        },
+        {
+          "symptom": "Een agent vraagt om een browser en krijgt te horen dat dat niet kan",
+          "meaning": "Browser- en codeerwerk wordt door een persoon vanuit een kanaal gestart als één volledige bundel op een nieuwe run. De gewone bindingsroute weigert ze met opzet, en er kan geen browserbewerking worden toegevoegd aan een run die al iets anders doet."
+        }
+      ]
+    }
+  }
+}

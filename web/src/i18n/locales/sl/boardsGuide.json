@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Čemu so table",
+    "text": [
+      "Tabla prikazuje delo projekta kot naloge v stolpcih, da lahko vsakdo vidi, kaj čaka, kaj se premika in kaj obtiči. Naloga je eno delo z eno osebo ali agentom, odgovornim zanj, vse o delu pa je na nalogi: opis, datoteke, komentarji, kontrolni seznam."
+    ]
+  },
+  "where": {
+    "title": "Kje jih najdete",
+    "items": [
+      "V <strong>Projektih</strong> razširite projekt in izberite <strong>Table</strong>. Vsaka tabla je našteta spodaj; privzeta tabla projekta se odpre prva.",
+      "Na telefonu odprite projekt; table so v vrstici na vrhu table.",
+      "<strong>Ustvari novo</strong> → <strong>Naloga</strong> doda nalogo v katerikoli projekt in tablo od koder koli v aplikaciji.",
+      "Iskanje naloge po njenem naslovu jo odpre na njeni tabli."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "text": [
+      "Potrebujete projekt; glejte <projects>Projekte</projects>. Kdor lahko odpre projekt, lahko bere njegove table. Spreminjanje tabel, stolpcev, vrst, oznak in polj je namenjeno članom projekta ter lastnikom in skrbnikom organizacije."
+    ]
+  },
+  "boards": {
+    "title": "Table",
+    "text": [
+      "Projekt lahko ima več tabel, na primer eno za vsako ekipo ali eno za vsako vrsto dela. Vsaka tabla ima svoje stolpce, vrste nalog in oznake ter samo naloge, ki so na njej."
+    ]
+  },
+  "createBoard": {
+    "title": "Ustvarite tablo",
+    "steps": [
+      "Na seznamu Projektov izberite <strong>+</strong> ob <strong>Tablah</strong>. Lahko uporabite tudi <strong>Nastavi</strong> → <strong>Nova tabla…</strong> na katerikoli tabli ali <strong>Nova tabla</strong> v <strong>Nastavitvah</strong> → <strong>Table</strong> projekta.",
+      "Vnesite <strong>Ime</strong> in, če želite, ikono. Ikona je tisto, kako se tabla prikaže na seznamu Projektov.",
+      "Pod <strong>Stolpci</strong> začnite s privzetimi stolpci ali kopirajte stolpce druge table.",
+      "Izberite <strong>Ustvari tablo</strong>. Nova tabla se odpre."
+    ]
+  },
+  "boardSettings": {
+    "title": "Nastavitve table",
+    "text": [
+      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>. Zavihki so <strong>Splošno</strong>, <strong>Stolpci</strong>, <strong>Spremljevalci</strong>, <strong>Oznake</strong>, <strong>Vrste</strong> in <strong>Povezani viri</strong>. Na zavihku <strong>Splošno</strong> preimenujete tablo, spremenite njeno ikono in izberete <strong>Naredi privzeto</strong>, da postane tabla, na kateri se projekt odpre."
+    ]
+  },
+  "columns": {
+    "title": "Stolpci",
+    "text": [
+      "Table po meri uporabljajo imena stolpcev, ki jih izberete. Kontrolniki za preslikavo faze in stanja zunanjega vira se prikažejo samo, kadar ima tabla povezan vir. Obstoječa stanja nalog in delovni tokovi agentov ostanejo ohranjeni, ko stolpce preimenujete ali preuredite. Vrstni red na tem seznamu je vrstni red od leve proti desni na tabli."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve table…</strong> → <strong>Stolpci</strong>.",
+      "Za dodajanje vnesite ime ob <strong>Dodaj stolpec</strong> in nato izberite <strong>Dodaj stolpec</strong>. Emotikon je izbiren.",
+      "Stolpec preimenujte tako, da uredite njegovo ime. Z ročajem s tremi črtami ga povlecite navzgor ali navzdol in spremenite vrstni red. Z tipkovnico fokusirajte ročaj, pritisnite preslednico, uporabite puščici gor in dol ter nato pritisnite preslednico, da ga spustite. Tipka Escape prekliče premik.",
+      "Če ima ta tabla povezan vir, izberite fazo vsakega stolpca in zunanja stanja, ki jih prikazuje. Viri, povezani z drugimi tablami, tu ne dodajajo kontrolnikov za preslikavo; glejte <sources>Povezane vire table</sources>.",
+      "<strong>Izbriši</strong> odstrani stolpec. Njegove naloge se premaknejo v prvi stolpec iste stopnje; nobeno delo ni izbrisano."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhivirajte, premaknite ali izbrišite tablo",
+    "text": [
+      "V <strong>Nastavitve table…</strong> → <strong>Splošno</strong> izberite <strong>Izbriši tablo</strong> in odločite, kaj se zgodi z nalogami:"
+    ],
+    "items": [
+      "<strong>Arhiviraj tablo</strong> ohrani tablo in njene naloge kot arhiv samo za branje pod <strong>Nastavitve</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong> ter ustavi njeno sinhronizacijo in načrtovano delo.",
+      "<strong>Premakni na drugo tablo</strong> premakne vsako nalogo in povezan vir na izbrano tablo, pri tem ohrani njihova stanja, nato izbriše to tablo.",
+      "<strong>Izbriši vse naloge</strong> izbriše tablo in vse njene naloge, vključno s komentarji, po drugi potrditvi. Težave v GitHubu, Jiri, Linearju ali Trellu se ne spremenijo."
+    ],
+    "after": [
+      "Projekt vedno ohrani vsaj eno tablo. Ko odstranite privzeto tablo, hkrati izberete novo privzeto."
+    ]
+  },
+  "views": {
+    "title": "Pogledi in filtri",
+    "text": [
+      "Kontrolniki na vrhu table spreminjajo, kaj vidite, nikoli samega dela. Shranjeni so v naslovu, zato povezava, ki jo delite, odpre enak pogled."
+    ],
+    "items": [
+      "<strong>Nastavi</strong> → <strong>Kartice</strong>, <strong>Vrstice</strong> ali <strong>Seznam</strong>. Kartice prikazujejo naloge v njihovih stolpcih. Vrstice prikazujejo eno vrstico na kartico. Seznam prikazuje vse naloge v enem seznamu, z nalogami vsakega epika pod njim; <strong>Strni vse</strong> in <strong>Razširi vse</strong> zložijo ali razširijo epike.",
+      "Filter vrst (<strong>Vse vrste</strong>) prikaže eno vrsto naloge ali naloge brez <strong>Brez vrste</strong>.",
+      "Filter dodeljenih (<strong>Vsi dodeljeni</strong>) prikaže <strong>Moje težave</strong>, <strong>Nedodeljeno</strong> ali naloge ene osebe ali agenta.",
+      "<strong>Nastavi</strong> → <strong>Pokaži arhivirane</strong> doda zadnji stolpec s preklicanim, neuspelim in arhiviranim delom."
+    ]
+  },
+  "tickets": {
+    "title": "Naloge"
+  },
+  "createTicket": {
+    "title": "Ustvarite nalogo",
+    "steps": [
+      "Na tabli izberite <strong>Nova naloga</strong>. Drugje uporabite <strong>Ustvari novo</strong> → <strong>Naloga</strong> in izberite projekt in tablo.",
+      "Napišite <strong>Naslov</strong>. Vse drugo je izbirno: <strong>Izvleček</strong>, <strong>Opis</strong> (vanj prilepite ali spustite slike), <strong>Vrsta</strong>, <strong>Epik</strong>, <strong>Prednost</strong>, <strong>Odgovorna oseba</strong>, <strong>Rok</strong>, <strong>Oznake</strong> in vsa polja po meri.",
+      "Izberite <strong>Ustvari nalogo</strong>. Naloga se pojavi v prvem stolpcu table."
+    ],
+    "after": [
+      "Če zaprete pogovorno okno, preden ustvarite nalogo, vaš osnutek shranjen za naslednjič."
+    ]
+  },
+  "assign": {
+    "title": "Dodelite jo osebi ali agentu",
+    "text": [
+      "Odprite nalogo in izberite <strong>Odgovorna oseba</strong>. Seznam vsebuje ljudi in agente. Oseba vidi nalogo v <strong>Vaše delo</strong> na pregledu projekta, vnos <strong>Table</strong> pa jo šteje. Agent začne z nalogo, kadar ima tabla zanjo delovni tok; glejte <agents>Agenti na tabli</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Premaknite nalogo",
+    "text": [
+      "Povlecite kartico v drug stolpec ali spremenite <strong>Stolpec</strong> v nalogi. Stanje naloge sledi stopnji stolpca. Povlecite kartico na drugo kartico, da obe združite v en epik."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentarji, datoteke, dokumenti in oznake",
+    "text": [
+      "Kliknite kartico, da jo odprete. Vsako polje se shrani, takoj ko ga spremenite."
+    ],
+    "items": [
+      "<strong>Komentarji</strong>: pišite v polje na dnu in izberite <strong>Objavi</strong>. <strong>Priloži</strong> doda datoteko, bodisi kot dokument bodisi kot priponko. Svoje komentarje lahko uredite ali izbrišete iz njihovega menija.",
+      "<strong>Priponke</strong>: <strong>Naloži datoteko</strong> ali spustite datoteke na seznam. Odstranjena datoteka se označi kot odstranjena z vašim imenom in neobveznim razlogom; še vedno jo je mogoče prenesti.",
+      "<strong>Dokumenti</strong>: povežite dokument ali mapo iz projektnih Dokumentov, naložite datoteko ali začnite <strong>Nova beležka</strong> ali <strong>Nova preglednica</strong>, ki pripada nalogi.",
+      "<strong>Oznake</strong>: izberite obstoječe ali vnesite novo ime in jo ustvarite. <strong>Upravljaj oznake…</strong> odpre nastavitve oznak table."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolni seznami",
+    "text": [
+      "Kontrolni seznam razdeli nalogo na korake, vsak s prostorom za to, kar je bilo ugotovljeno. Ljudje in agenti, ki delajo na nalogi, označujejo korake, ko napredujejo."
+    ],
+    "steps": [
+      "Odprite nalogo in izberite zavihek <strong>Kontrolni seznam</strong>.",
+      "Kontrolnemu seznamu dajte naslov in izberite <strong>Ustvari kontrolni seznam</strong>.",
+      "Vnesite vsak korak in izberite <strong>Dodaj korak</strong>. <strong>Uredi korak</strong> doda navodila; puščice spremenijo vrstni red; <strong>Odstrani</strong> izbriše korak.",
+      "Označite korak, ko je opravljen, pod njim pa zapišite rezultat."
+    ]
+  },
+  "finish": {
+    "title": "Dokončajte, arhivirajte ali preklicite",
+    "items": [
+      "Naloga je dokončana, ko doseže stolpec <strong>Opravljeno</strong>.",
+      "<strong>Nastavi</strong> → <strong>Arhiviraj vse opravljeno</strong> ali <strong>Arhiviraj starejše od tedna</strong> odstrani dokončane naloge iz Opravljeno. Ostanejo opravljene in se vrnejo z <strong>Pokaži arhivirane</strong>, kjer <strong>Odarhiviraj</strong> vrne eno.",
+      "<strong>Prekliči nalogo</strong> na dnu naloge jo odstrani s table. Preklicano ali neuspelo nalogo lahko vrnete z <strong>Obnovi</strong>."
+    ]
+  },
+  "types": {
+    "title": "Vrste nalog in epiki",
+    "text": [
+      "Vrsta naloge pove, kaj naloga je: napaka, funkcija, oblikovalsko delo. Vsaka tabla ima svoje vrste; nova tabla začne z Napaka, Funkcija in Epik. Odprite <strong>Nastavitve table…</strong> → <strong>Vrste</strong>. Izberite svinčnikovo gumb <strong>Uredi</strong> ob vrsti, spremenite njeno ime in nato izberite <strong>Shrani</strong> ali <strong>Prekliči</strong>. Kontrolniki barve in oznake spremenijo, kako je prikazana. Z ročajem s tremi črtami, kot na zavihku Stolpci, povlecite vrste v nov vrstni red; tipkovnica deluje enako. To je vrstni red, prikazan pri izbiri vrste naloge.",
+      "<strong>Nova vrsta</strong> doda eno z imenom, barvo in oznako. Vrsta je bodisi standardna naloga bodisi epik, izbrano ob njenem ustvarjanju. Ko brišete vrsto, vas vpraša, katero vrsto naj prevzamejo njene naloge."
+    ]
+  },
+  "epics": {
+    "title": "Epiki",
+    "text": [
+      "Epik je naloga, ki drži druge naloge na isti tabli, zato je večje delo mogoče spremljati kot eno celoto. Vrsta je bodisi standardna naloga bodisi epik, izbrano ob njenem ustvarjanju."
+    ],
+    "items": [
+      "Če želite nalogo dati v epik, izberite <strong>Epik</strong> v nalogi ali povlecite njeno kartico na kartico epika.",
+      "Epik prikazuje <strong>Naloge v tem epiku</strong> in koliko jih je opravljenih. <strong>Dodaj nalogo</strong> ustvari novo znotraj njega; <strong>Dodaj obstoječo…</strong> vnese nalogo, ki je že na tabli.",
+      "Epik ne more biti znotraj drugega epika."
+    ]
+  },
+  "labels": {
+    "title": "Oznake",
+    "text": [
+      "Oznake so značke za razvrščanje nalog: trgovina, stranka, ekipa. Pripadajo tabli. Dodate jih iz naloge ali v <strong>Nastavitve table…</strong> → <strong>Oznake</strong> z <strong>Nova oznaka</strong>, kjer lahko vsaki spremenite ime, barvo ali jo izbrišete."
+    ]
+  },
+  "fields": {
+    "title": "Polja po meri",
+    "text": [
+      "Polja po meri zabeležijo vse, kar nalogi poleg naslova, prednosti in roka potrebuje, na primer proračun, trgovino ali povezavo. Pripadajo projektu, zato ima naloga enaka polja na vsaki tabli."
+    ],
+    "steps": [
+      "Odprite <strong>Nastavitve</strong> → <strong>Polja</strong> projekta ali <strong>Upravljaj polja…</strong> v katerikoli nalogi.",
+      "Vnesite ime ob <strong>Dodaj polje</strong>, izberite njegovo vrsto — <strong>Besedilo</strong>, <strong>Število</strong>, <strong>Datum</strong>, <strong>Povezava</strong>, <strong>Izbira</strong>, <strong>Več izbir</strong> ali <strong>Oseba</strong> — in izberite <strong>Dodaj polje</strong>.",
+      "Za izbiro dodajte možnosti. Vklopite <strong>Pokaži na kartici</strong>, da vidite vrednost na tabli."
+    ],
+    "after": [
+      "Vrsta polja se ne more spremeniti, ko obstaja; namesto tega dodajte novo polje. Brisanje polja odstrani njegovo vrednost z vsake naloge v projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na tabli",
+    "text": [
+      "Agenti delajo naloge enako kot ljudje: preberejo nalogo in dokumente projekta, komentirajo, priložijo, kar ustvarijo, označijo kontrolni seznam in premaknejo kartico. Delo sproži delovni tok na tabli, zapisan enkrat z običajnimi besedami.",
+      "Delo na nalogah, ki teče na vaših računalnikih, na primer programiranje, je opisano v <development>Razvoju</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Nastavite delovni tok z Vodjo projekta",
+    "steps": [
+      "Odprite tablo in izberite <strong>Nastavi</strong> → <strong>Nastavitve table…</strong>.",
+      "Na zavihku <strong>Splošno</strong>, pod <strong>Vodja projekta</strong>, izberite <strong>Nastavi z Vodjo projekta</strong>. Vaš zasebni pogovor z Vodjo projekta se odpre, ki že pozna tablo.",
+      "Povejte mu, katere naloge naj agenti prevzamejo in kako: na primer „ko je naloga vrste Oblikovanje dodeljena Tekstopiscu, napiši besedilo in jo premakni v Pregled“ ali „vsaka naloga, ki pristane v Za narediti na tej tabli, gre Iskalcu dobaviteljev“.",
+      "Vodja projekta nastavi delovni tok in vam pove, kaj je shranil."
+    ],
+    "after": [
+      "Stolpec, katerega naloge agent prevzame, prikaže <strong>Delovni tok agenta</strong> in ime agenta. Kartica, na kateri agent dela, to pokaže, naloga pa prikazuje napredek agenta. Premik naloge v Opravljeno ali njena ponovna dodelitev konča delo agenta nanjo. Novo delo sproži samo dejanje osebe na tabli; agent se nikoli ne zažene sam."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "items": [
+      "<strong>Za narediti</strong>, <strong>V teku</strong>, <strong>Pregled</strong>, <strong>Opravljeno</strong>: štiri stopnje, ki jim lahko pripada stolpec.",
+      "<strong>Prednost</strong>: <strong>Nizka</strong>, <strong>Srednja</strong>, <strong>Visoka</strong> ali <strong>Nujna</strong>.",
+      "<strong>Privzeta</strong> tabla: tabla, na kateri se projekt odpre, in kamor pristanejo naloge, ustvarjene brez table.",
+      "<strong>Arhivirano</strong>: opravljeno delo, premaknjeno iz Opravljeno, ali tabla, ohranjena samo za branje.",
+      "<strong>Čaka na odobritev</strong>: agent je osebo prosil, naj odobri korak, preden gre naprej."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Tabla prikaže do 500 nalog, najprej tiste, ki so bile nazadnje posodobljene, in to pove, kadar jih je več.",
+      "Naloge se preklicujejo ali arhivirajo, ne izbrišejo ena po ena. Brisanje vseh nalog table je izbira v <strong>Izbriši tablo</strong>.",
+      "Naloga ostane na svoji tabli. Če želite vse naloge premakniti na drugo tablo, uporabite <strong>Premakni na drugo tablo</strong> pri odstranjevanju table.",
+      "Oznake in vrste pripadajo tabli; polja po meri pripadajo celotnemu projektu.",
+      "Delo iz GitHuba, Jire, Linearja ali Trella se lahko prikaže tudi na tabli; glejte <sources>Povežite GitHub, Jiro, Linear ali Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tabla z imenom Lansirna tabla s štirimi stolpci, Za narediti, V teku, Pregled in Opravljeno. Kartice prikazujejo svojo vrsto, oznake, proračun, odgovorno osebo – človeka ali agenta, kot je Tekstopisec – števce komentarjev in roke. Epiki, kot je Fotografiranje jedilnika, združujejo svoje naloge v vsakem stolpcu.",
+      "caption": "Tabla v pogledu Kartice. Epiki združujejo svoje naloge v vsakem stolpcu."
+    },
+    "phone": {
+      "alt": "Ista tabla na telefonu: ime table, Nova naloga, vrstica z dvema tablama in kartice stolpca Za narediti.",
+      "caption": "Na telefonu so table v vrstici na vrhu."
+    },
+    "newBoard": {
+      "alt": "Pogovorno okno Nova tabla s poljem Ime in ikono, izbiro Stolpci nastavljeno na Začni s privzetimi stolpci ter gumbom Ustvari tablo.",
+      "caption": "Ustvarjanje table."
+    },
+    "columns": {
+      "alt": "Zavihek Stolpci nastavitev table: Za narediti, V teku, Pregled in Opravljeno, vsak z emotikonom, imenom, stopnjo in Izbriši, ter vrstica za dodajanje stolpca.",
+      "caption": "Nastavitve table → Stolpci."
+    },
+    "list": {
+      "alt": "Pogled Seznam: vsaka naloga v eni vrstici z vrsto, stolpcem, odgovorno osebo, prednostjo in rokom; naloge epikov Alergeni in Fotografiranje jedilnika so pod njima zamaknjene.",
+      "caption": "Pogled Seznam postavi naloge vsakega epika pod njega."
+    },
+    "ticket": {
+      "alt": "Odprta naloga Napiši opise jedilnika: naslov, izvleček, opis, dokumenti, priložen PDF in komentarji Maje, agenta Tekstopisca in Toma; na desni strani njena vrsta, epik, prednost, odgovorna oseba Tekstopisec, rok, stolpec, oznake in polja po meri.",
+      "caption": "Naloga, dodeljena agentu, s pogovorom o njej."
+    },
+    "checklist": {
+      "alt": "Zavihek Kontrolni seznam naloge z naslovom Besedilo jedilnika s štirimi koraki; prva dva sta označena in imata opombe o tem, kaj je bilo ugotovljeno.",
+      "caption": "Kontrolni seznam, dva koraka opravljena."
+    },
+    "fields": {
+      "alt": "Polja po meri projekta: Proračun (€) kot število, Trgovina kot izbira z možnostmi Pristaniška ulica, Stari mestni del in Obe trgovini, ter Recept kot povezava, vsako z stikalom Pokaži na kartici.",
+      "caption": "Nastavitve → Polja."
+    },
+    "projectManager": {
+      "alt": "Zavihek Splošno nastavitev table z imenom table, ikono, opombo, da je to privzeta tabla, razdelkom Vodja projekta z gumbom Nastavi z Vodjo projekta ter Izbriši tablo.",
+      "caption": "Nastavitve table → Splošno, kjer je Vodja projekta."
+    }
+  }
+}

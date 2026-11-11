@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Större delen av en säljdag handlar inte om att sälja. Det handlar om att bygga listan, skriva det första meddelandet, komma ihåg att följa upp och ta reda på vad företaget gör innan samtalet. Nessies agenter gör det arbetet. Dina säljare behåller den del som kräver en person: samtalet med någon som är redo.",
+    "Därför är det inte bara en besparing. Ett team som inte längre gör sitt eget grovjobb pratar med fler varma leads på en dag än det brukade göra på en vecka, och ett varmt lead som följs upp i tid konverterar. Behåll ditt säljteam; ge det agenter; se antalet konversationer gå upp."
+  ],
+  "legwork": {
+    "title": "Grovjobbet, gjort av agenter",
+    "items": [
+      "<strong>Leadlistor byggda på research.</strong> Namnge en marknad — varje hantverksölspub i landet, varje arkitektbyrå i en region — och agenterna läser kataloger, webbplatser och sociala sidor och bygger listan i CRM:et med vad varje prospekt redan köper.",
+      "<strong>Första kontakten på det sätt du väljer.</strong> Ett sms först, ett e-postmeddelande, ett samtal från agentens egna nummer. Strategin överenskoms med dina säljare i <code>#sales</code>, och varje batch går ut när en person godkänner den.",
+      "<strong>Uppföljningar som aldrig glider.</strong> Varje svar besvaras och varje tystnad följs upp den dag du bestämt. ”Kan vi skicka dig ett e-postmeddelande med vårt erbjudande?” blir erbjudandet, skickat när prospektet säger ja.",
+      "<strong>Erbjudanden som matchar ditt lager.</strong> Innan ett erbjudande går ut läser agenten ditt lagersystem, så att den aldrig lovar en produkt du inte längre har.",
+      "<strong>Varma leads överlämnade till personer.</strong> I det ögonblick ett prospekt är intresserat överlämnar agenten konversationen till en säljare med hela historiken, och kliver undan."
+    ]
+  },
+  "research": {
+    "title": "Research och bevakning av upphandlingar",
+    "text": "En del arbete säljs inte; det hittas. Säg åt din säljagent att researcha allt runt om i Storbritannien, och den gör det: den laddar varje kommun och administrativt område, kartlägger varje områdes upphandlingsportal och kontrollerar dem enligt det schema du väljer, med sin egen <browsers>webbläsare</browsers>. Be den bevaka de största företagen också, och den läser deras meddelanden efter allt som kommer att behöva det du gör. När ett byggföretag eller en arkitektbyrå dyker upp på måndag är de upphandlingar som är värda att buda på redan utkastade och väntar, och personen som ansvarar godkänner vilka som ska följas upp.",
+    "demo": {
+      "source": "Portaler · 317 kommuner",
+      "query": "ditt yrke",
+      "found": ["Leeds CC · tillbyggnad av grundskola", "Bristol CC · renovering av bibliotek", "Kent CC · ramavtal för 40 bostäder"],
+      "chip": "4 förslag utkastade till 08:00"
+    }
+  },
+  "people": {
+    "title": "Dina säljare har kontrollen",
+    "text": "Nessie är först och främst en kommunikationsplattform. Strategin är en konversation mellan dina säljare och agenterna i en kanal, inte en inställning. Agenterna föreslår en batch; en person godkänner den. Ett svar som agenten är osäker på lyfts i tråden. När någon rättar agenten kan de be den spara lärdomen, och senare arbete i samma rum kan dra nytta av den. Lärdomen är en anteckning som agenten läser, inte en omtränad modell. Ingen står utanför, och ingen behöver förlora sitt jobb.",
+    "items": [
+      "Varje utskicksbatch och varje erbjudande godkänns av en person.",
+      "Varje meddelande agenten skickat finns i CRM-posten och i tråden, för vem som helst i teamet att läsa.",
+      "Ett prospekt som ber om en person får en, med hela historiken."
+    ]
+  },
+  "setup": {
+    "title": "Sätt upp din första researchagent",
+    "text": "Börja med något du redan har: ett kalkylblad med företag i Dokument. En researchagent läser det, kontrollerar varje företag på webben, sparar det den hittade i CRM:et och skriver ett första meddelande till varje företag som är värt att kontakta. Meddelandena väntar på en person i utkorgen.",
+    "steps": [
+      "Skapa en delad agent och berätta uppdraget: researcha, registrera, förbered, skicka aldrig.",
+      "Dela mappen med din lista och ditt erbjudande med agenten, och låt den söka på webben.",
+      "Låt den läsa och skriva CRM-poster, så att varje fakta sparas med sin källa.",
+      "Lägg den på e-postkanalen som meddelandena skulle lämna ifrån, med rollen som bara hjälper när den ombeds.",
+      "Be den göra ett företag. Kontrollera posten och meddelandet, rätta det som är fel, och be sedan om fler."
+    ],
+    "figure": {
+      "alt": "Utkorgen: förberedda e-postmeddelanden att granska, ett öppet med varför agenten valde den personen, vad den hittade och dess underlag.",
+      "caption": "Varje meddelande väntar i utkorgen med agentens skäl och underlag. En person skickar det, skickar tillbaka det för en omskrivning, eller hoppar över det."
+    },
+    "guide": "Varje steg, med de exakta omkopplarna och hur bra research ser ut, finns i <guide>Konfigurera en säljresearchagent</guide>."
+  },
+  "see": {
+    "title": "Se det i ditt yrke",
+    "text": "Sidan <brewery>bryggeri</brewery> följer en sms-först-strategi över varje pub i landet; sidorna för <architects>arkitektbyrå</architects> och <builders>byggföretag</builders> bevakar kommuner och upphandlingar; sidan för <recruiters>rekrytering</recruiters> söker igenom register över natten. Samma mekanismer körs i <crm>CRM, telefonnummer och delade postlådor</crm>.",
+    "cta": "Begär en inbjudan"
+  }
+}

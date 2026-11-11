@@ -1,0 +1,92 @@
+{
+  "intro": "Kur një agjent përdor një shfletues — për të rezervuar, porositur, postuar ose kërkuar diçka në një faqe interneti — mund të shikoni çdo hap nga biseda, ta mbani shfletuesin në një dritare të vetën ndërsa bëni diçka tjetër, dhe të merrni drejtimin në çdo moment. Agjenti pret ndërsa e keni ju kontrollin dhe vazhdon kur ia ktheni.",
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Në bisedë.</strong> Ndërsa agjenti përdor shfletuesin e tij, një pamje e drejtpërdrejtë e tij ndodhet në këndin e poshtëm djathtas të bisedës, mbi kutinë e mesazheve.",
+      "<strong>Kolona Shfletuesi.</strong> Shtypni <strong>Shfletuesi</strong> te shiriti në të djathtë të një bisede me agjentin. Në telefon, <strong>Shfletuesi</strong> ndodhet te koka e bisedës.",
+      "<strong>Shfletuesi juaj.</strong> Hapni bisedën tuaj me veten dhe shtypni <strong>Shfletuesi</strong>. Këtu hyni në llogaritë që përdorin agjentët tuaj.",
+      "<strong>Kush mund të përdorë një shfletues.</strong> Hapni agjentin, pastaj <strong>Qasja</strong>, dhe gjeni ndërruesin <strong>Shfletuesi</strong> nën <strong>Shfletuesi në cloud</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "steps": [
+      "Lidhni një llogari shfletuesi në cloud. E juaja shkon te <strong>Llogaritë e lidhura</strong> në cilësimet tuaja; një pronar ose administrator i organizatës lidh atë të kompanisë ose të një ekipi te <strong>Lidhjet e kompanisë</strong>. Nessie i ekzekuton shfletuesit në cloud në Browserbase.",
+      "Aktivizoni <strong>Shfletuesin</strong> te skeda <strong>Qasja</strong> e agjentit. Një agjent pa të nuk hap kurrë një shfletues.",
+      "Hyni një herë në llogaritë që duhet të përdorë agjenti, si përshkruhet te <signIn>Hyrjet dhe fjalëkalimet</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Shikojeni duke punuar",
+    "text": "Pamja në cep është shfletuesi i agjentit, i drejtpërdrejtë. Poshtë saj, një rresht thotë kush ka kontrollin — <strong>Ada ka kontrollin</strong> ndërsa punon agjenti — me një buton <strong>Merr kontrollin</strong> pranë tij. Shtypni pamjen për ta hapur shfletuesin te kolona Shfletuesi, ku është më i madh.",
+    "alt": "Një bisedë me agjentin Ada. Në cepin e poshtëm djathtas, një pamje e vogël e drejtpërdrejtë e shfletuesit të saj në një faqe interneti të një linje ajrore, me “Ada ka kontrollin” dhe një buton Merr kontrollin poshtë.",
+    "caption": "Ada rezervon një fluturim; biseda e tregon shfletuesin e saj në cep."
+  },
+  "dot": {
+    "title": "Fshihe, minimizoje ose nxirre jashtë",
+    "text": "Kaloni mbi pikën e vogël në cepin e sipërm djathtas të pamjes dhe ajo hapet në tre butona:",
+    "items": [
+      "<strong>E kuqe — Fshih pamjen paraprake.</strong> Fsheh pamjen për këtë shfletues. Agjenti vazhdon, dhe shfletuesi i radhës që hap shfaqet sërish. Shtypni <strong>Shfletuesi</strong> te shiriti për ta parë këtë.",
+      "<strong>Portokalli — Minimizo pamjen paraprake.</strong> E palos pamjen në një kapsulë të vogël në të njëjtin cep. Shtypni kapsulën për ta kthyer pamjen.",
+      "<strong>Jeshile — Hap në dritaren e vet.</strong> E zhvendos shfletuesin në një dritare që mund ta vendosni kudo në ekran."
+    ],
+    "alt": "Pamja e shfletuesit me pikën e cepit të hapur në tre butona: të kuq, portokalli dhe jeshil.",
+    "caption": "Pika hapet në Fshih pamjen paraprake, Minimizo pamjen paraprake dhe Hap në dritaren e vet."
+  },
+  "window": {
+    "title": "Mbajeni në një dritare të vetën",
+    "text": "Dritarja qëndron mbi dritaret e tjera, që të mund të vazhdoni ta shikoni ndërsa punoni në një aplikacion tjetër. Në Nessie Desktop është një dritare e aplikacionit; në Chrome dhe Edge është dritarja e vetë shfletuesit picture-in-picture. Safari dhe Firefox nuk mund të krijojnë një të tillë, prandaj aty përdorni kolonën Shfletuesi. Ndërsa dritarja është e hapur, pamja në cep tërhiqet; kthehet kur e mbyllni dritaren.",
+    "videoLabel": "Një person e shikon agjentin Ada duke rezervuar një fluturim, e zhvendos shfletuesin e saj në një dritare të vetën, e zmadhon dritaren, merr kontrollin për të zgjedhur një vend dhe ia kthen.",
+    "videoCaption": "Veprimet e agjentit në këtë video janë të skriptuara, në faqen e një linje ajrore të trilluar.",
+    "sizesTitle": "Çfarë shfaqet në çdo madhësi",
+    "sizes": [
+      "<strong>E vogël:</strong> vetëm faqja. Kaloni mbi të për të parë kush ka kontrollin dhe butonin <strong>Merr kontrollin</strong>.",
+      "<strong>Më e gjerë:</strong> <strong>Prapa</strong>, <strong>Para</strong>, <strong>Rifresko</strong>, adresa e faqes dhe kush ka kontrollin.",
+      "<strong>Më e madhe:</strong> edhe skedat e agjentit përgjatë krye. Shiriti merr ngjyrën e faqes që shfaq."
+    ],
+    "sizesAlt": "E njëjta dritare shfletuesi në tri madhësi: vetëm faqja; faqja me prapa, para, rifresko dhe adresën; dhe faqja me skedat përgjatë krye gjithashtu."
+  },
+  "take": {
+    "title": "Merrni kontrollin dhe ktheni",
+    "steps": [
+      "Shtypni <strong>Merr kontrollin</strong> — te pamja në cep, në kolonën Shfletuesi ose në dritare. Nga cepi, shfletuesi hapet me ekran të plotë.",
+      "Rreshti tani thotë <strong>Ti ke kontrollin</strong>, dhe një kontur jeshil rreth dritares tregon se faqja është e jotja. Klikoni, lëvizni dhe shkruani si në shfletuesin tuaj; një dritare më e madhe ju jep edhe adresën, skedat, dhe Prapa, Para dhe Rifresko.",
+      "Agjenti pret: çdo gjë që provon në shfletues refuzohet deri sa ta ktheni. Ai akoma e lexon bisedën, prandaj thuajini çfarë ndryshuat.",
+      "Shtypni <strong>Ktheje te Ada</strong>. Agjenti vazhdon nga faqja ashtu siç e lamë ju."
+    ],
+    "alt": "Dritarja e shfletuesit me “Ti ke kontrollin” dhe një buton Ktheje te Ada, një kontur jeshil rreth dritares, dhe ulësja 12A e zgjedhur në faqen e linjës ajrore.",
+    "someone": "Nëse rreshti thotë <strong>Dikush tjetër ka kontrollin</strong>, një person tjetër po e përdor shfletuesin. <strong>Merr kontrollin</strong> mbetet i zbehur deri sa ta kthejnë ata."
+  },
+  "signIn": {
+    "title": "Hyrjet dhe fjalëkalimet",
+    "items": [
+      "<strong>Hyni një herë.</strong> Hapni bisedën tuaj me veten, shtypni <strong>Shfletuesi</strong>, zgjidhni <strong>Ekipi</strong> dhe hyni në llogarinë si gjithmonë. Nessie ju kërkon të konfirmoni që hyrja ndahet me gjithë ekipin. Që atëherë, agjentët me qasje në shfletues punojnë në atë llogari.",
+      "<strong>Personalja mbetet personale.</strong> Zgjidhni <strong>Personale</strong> për llogaritë tuaja. Ato përdoren vetëm në bisedat tuaja private me agjentët tuaj.",
+      "<strong>Fjalëkalimet mbeten te njerëzit.</strong> Kur një faqe ka nevojë për një fjalëkalim ose kod, agjenti ju e kërkon me një kartelë në bisedë. Ajo që shkruani shkon drejt e në fushën e asaj faqeje; agjenti nuk e sheh kurrë, dhe nuk ruhet në bisedë."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "note": "Ada tregon emrin e agjentit.",
+    "items": [
+      { "term": "Ada ka kontrollin", "meaning": "Agjenti po punon në shfletues. Mund ta shikoni, ose të merrni kontrollin." },
+      { "term": "Ti ke kontrollin", "meaning": "Ti po e përdor shfletuesin. Agjenti pret deri sa ta ktheni." },
+      { "term": "Ti ke kontrollin në një dritare tjetër", "meaning": "E more kontrollin në një dritare ose skedë tjetër. <strong>Merr kontrollin këtu</strong> e zhvendos te kjo." },
+      { "term": "Dikush tjetër ka kontrollin", "meaning": "Një person tjetër po e përdor shfletuesin. Mund ta shikoni derisa ta kthejnë." },
+      { "term": "Askush nuk ka kontrollin", "meaning": "Shfletuesi është i hapur dhe askush nuk po e përdor." },
+      { "term": "Vetëm shikim", "meaning": "Mund ta shikoni këtë shfletues por nuk mund ta përdorni; vetëm pronari i tij privat mund ta përdorë." },
+      { "term": "Shfletuesi u mbyll", "meaning": "Agjenti ka mbaruar me shfletuesin. Një dritare e vetja mbyllet vetvetiu pak më vonë." }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "Pamja në cep përditësohet çdo një e gjysmë sekondë; kolona Shfletuesi dhe një dritare e vetja përditësohen më shpesh.",
+      "Pamja në cep vetëm shikon. Nëse mbyllni dritaren ku po punonit, kontrolli juaj mbaron vetvetiu dhe agjenti mund të vazhdojë.",
+      "Në telefon, ose kur biseda është shumë e ngushtë, nuk ka pamje në cep; përdorni <strong>Shfletuesi</strong> te koka e bisedës.",
+      "Pamjet e ekranit dhe skedarët që shkarkon agjenti ruhen në Dokumentet, ku mund t’i shohë ekipi juaj.",
+      "Nessie Browser, shfletuesi i integruar në Nessie në kompjuterin tuaj, hapet tashmë si një dritare e vetja. Ende nuk shfaq një pamje në bisedë."
+    ]
+  }
+}

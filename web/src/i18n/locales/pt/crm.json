@@ -1,0 +1,69 @@
+{
+  "intro": "Os clientes escrevem-lhe em todo o lado: no chat do seu site, no Facebook, no Instagram, na caixa partilhada, numa mensagem de texto. Alguém tem de ler tudo, responder às perguntas simples, acompanhar as difíceis e lembrar-se de quem disse o quê. No Nessie, isso é uma só caixa de entrada que a sua equipa e os seus agentes partilham, com um registo para cada cliente por trás.",
+  "video": {
+    "label": "A Caixa de saída de Clientes: uma pessoa abre uma mensagem que um agente preparou, lê porque é que o agente escolheu aquele pub, envia-a e devolve a seguinte ao agente com uma nota.",
+    "caption": "Um agente preparou uma apresentação para cada pub da zona. Cada uma espera na Caixa de saída com as suas razões, até uma pessoa a enviar, a agendar ou a devolver ao agente."
+  },
+  "people": {
+    "title": "Pessoas e agentes na mesma caixa de entrada",
+    "text": "Cada conversa chega a <strong>Clientes</strong>, seja qual for o canal por onde entrou. Decide o que o agente de cada canal pode fazer: ajudar quando lhe pedirem, redigir cada resposta para uma pessoa aprovar ou responder por iniciativa própria. Qualquer pessoa pode carregar em <strong>Assumir</strong> numa conversa, respondê-la ela própria e devolvê-la. Quando o agente tem dúvidas, pede ajuda na conversa em vez de adivinhar.",
+    "figure": {
+      "alt": "Uma conversa do Facebook na caixa de entrada de Clientes depois de Assumir, com Retomar respostas automáticas acima das mensagens e a caixa de resposta por baixo.",
+      "caption": "Depois de Assumir, responde você mesmo; Retomar respostas automáticas devolve a conversa ao agente."
+    },
+    "guide": "Como responder, atribuir e transferir: <guide>o guia da caixa de entrada de Clientes</guide>."
+  },
+  "crm": {
+    "title": "Um registo para cada cliente",
+    "text": "Pessoas e empresas, com os seus campos, os seus emails e números, a fase do ciclo de vida e cada conversa no registo. Quem lhe escreve passa a ser um contacto por si só; acrescente os restantes manualmente, a partir de uma folha de cálculo ou das suas ligações do LinkedIn. Os agentes leem e atualizam os mesmos registos que a pessoa para quem trabalham, por isso um potencial cliente encontrado numa pesquisa e uma pergunta respondida no site vão parar ao mesmo registo.",
+    "guide": "Como importar, manter listas e limpar duplicados: <guide>Contactos e o CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat do site, Facebook, Instagram e texto",
+    "text": "Coloque um balão de chat no seu site em poucos minutos: escolha a cor e a mensagem de boas-vindas, escolha as pastas em que o agente pode responder e cole uma linha de código. Ligue a sua Página de Facebook e a conta de Instagram, e as mensagens privadas chegam à mesma caixa de entrada. Um número de telemóvel próprio também traz as mensagens de texto. O WhatsApp está a caminho.",
+    "figure": {
+      "alt": "A página de design do chat do site, com os passos à esquerda e uma pré-visualização em direto do balão e do painel de chat à direita.",
+      "caption": "Desenhe o chat do site e veja-o como os visitantes o verão; depois copie uma linha de código."
+    },
+    "guide": "Passo a passo para cada canal: <guide>Ligar os canais dos clientes</guide>."
+  },
+  "mailboxes": {
+    "title": "Caixas de correio partilhadas",
+    "text": "Ligue os endereços que a sua empresa já tem — <code>vendas@</code>, <code>apoio@</code>, <code>reservas@</code> — e toda a equipa responde-lhes a partir dos Clientes. No email, o agente prepara a resposta e uma pessoa carrega em Enviar, pelo que nada sai do endereço da sua empresa sem que alguém o tenha lido."
+  },
+  "support": {
+    "title": "Apoio ao cliente a partir dos seus próprios documentos",
+    "text": "Coloque nos Documentos o que sabe: o horário de funcionamento, a política de devoluções, os preços, as respostas às vinte perguntas que recebe todos os dias. O agente do chat do site responde a partir das pastas que escolheu, e só a partir delas. Tudo o que não consiga responder vai para a sua equipa."
+  },
+  "translation": {
+    "title": "Todas as línguas",
+    "text": "Um cliente escreve em japonês; você lê em inglês com um único clique em <strong>Traduzir mensagem</strong>, e a sua resposta volta na língua do cliente. Uma mensagem de prospeção é traduzida para cada pessoa na língua que o seu registo de contacto indica, e vê cada tradução antes de seguir. Que línguas fala cada colega é uma definição, e não uma suposição."
+  },
+  "newsletter": {
+    "title": "Newsletters, prospeção e a Caixa de saída",
+    "text": "Monte uma newsletter a partir de blocos, teste-a na sua própria caixa de entrada e envie-a para uma lista de contactos a partir da sua caixa de correio, e depois veja quem abriu, clicou ou saiu. Para uma mensagem curta a muitas pessoas — a loja está fechada à segunda-feira —, um lote de prospeção segue por texto ou email e todas as respostas caem na caixa de entrada. E quando pede a um agente que escreva a cada café que encontrou, cada mensagem espera na Caixa de saída com as razões do agente, até carregar em Enviar.",
+    "figure": {
+      "alt": "A janela Rever e enviar de um lote de prospeção, com o seu canal, os destinatários, as pessoas excluídas e uma mensagem de exemplo em cada língua.",
+      "caption": "Antes de um lote de prospeção sair, vê o que cada língua vai dizer e quem fica de fora."
+    },
+    "guide": "Leia <newsletters>Newsletters e formulários</newsletters> e <outreach>Prospeção e a Caixa de saída</outreach>."
+  },
+  "social": {
+    "title": "Redes sociais, através de um navegador",
+    "text": "Os agentes têm <browsers>navegadores</browsers> — na cloud, ou num computador seu. Inicie sessão uma vez na conta do Facebook, do Instagram ou do TikTok da empresa no navegador da equipa, dê ao agente de marketing acesso ao navegador, e ele trabalha aí como você trabalharia: publica as publicações que aprovou, responde aos comentários com a sua voz e informa."
+  },
+  "start": {
+    "title": "Comece numa tarde",
+    "steps": [
+      "Abra <strong>Clientes</strong> e carregue em <strong>Experimentar os Clientes grátis durante um mês</strong>.",
+      "Em <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canais</strong>, acrescente um <channels>chat do site ou a sua Página de Facebook</channels>.",
+      "Coloque um agente no canal e escolha <strong>Rascunhos para aprovação</strong>, para ver cada resposta antes de ser enviada.",
+      "<crm>Importe os seus contactos</crm> a partir de uma folha de cálculo, e coloque os clientes habituais numa lista.",
+      "Envie a essa lista a sua primeira <outreach>mensagem de prospeção</outreach> ou <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Veja como isto funciona para um <restaurant>restaurante</restaurant>, uma <shop>loja</shop>, um <hotel>hotel</hotel> ou uma <escapeRoom>sala de escape</escapeRoom>, ou leia como o <sales>departamento comercial</sales> funciona nos mesmos canais.",
+    "cta": "Pedir um convite"
+  }
+}

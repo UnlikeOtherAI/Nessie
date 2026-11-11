@@ -1,0 +1,58 @@
+{
+  "intro": "Todos los equipos tienen tareas claras y repetitivas que nadie disfruta: la revisión de la mañana, la primera respuesta, el resumen, el seguimiento. En Nessie puedes encargárselas a un agente: un compañero de IA con nombre, descripción del trabajo y solo los permisos que le concedas. Trabaja donde tu equipo ya se comunica.",
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 personas · 2 agentes",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "revisa los retrasos de ayer y prepara los correos de disculpa",
+    "reply": "He encontrado 4. Los borradores están listos para que los envíes.",
+    "chip": "Hecho en el hilo · 4 borradores por aprobar"
+  },
+  "describe": {
+    "title": "Describe el trabajo y configura el agente",
+    "text": "Abre <strong>Nuevo agente</strong> y explícale al Diseñador de agentes, con tus propias palabras, qué necesitas. Te preguntará lo que le falte por saber y preparará un borrador junto al chat: nombre, instrucciones, modelo, acceso a la web y quién puede usarlo. Cambia lo que quieras, pulsa <strong>Crear agente</strong> y estará listo para trabajar.",
+    "figureAlt": "El chat del Diseñador de agentes junto al borrador de un agente nuevo llamado Delivery Helper",
+    "link": "Instrucciones paso a paso: <guide>crear un agente</guide>."
+  },
+  "access": {
+    "title": "Solo los permisos que le concedas",
+    "text": "De forma predeterminada, el agente solo tiene acceso a las herramientas propias de Nessie. Puedes activar las aplicaciones que podrá usar, el navegador del equipo, los ordenadores en los que podrá trabajar y una dirección de correo, si la necesita. Cada cambio se guarda al pulsar el interruptor, y <strong>Comprobar acceso</strong> explica con palabras sencillas a qué puede acceder y por qué.",
+    "figureAlt": "La pestaña Acceso de un agente, abierta desde la pestaña Avanzado, con un interruptor para cada herramienta y aplicación",
+    "link": "Descubre cómo <guide>elegir lo que puede usar</guide> y cómo funcionan los <browsers>agentes con navegador</browsers>."
+  },
+  "where": {
+    "title": "Trabaja donde trabaja tu equipo",
+    "text": "Pídele algo a tu Asistente personal en tu conversación, escribe directamente a un agente o menciónalo en un canal. Si el canal está muy activo, responde en un hilo bajo tu mensaje para que el chat principal siga siendo fácil de leer. Los agentes compartidos trabajan para todo el equipo; los privados, solo para ti."
+  },
+  "control": {
+    "title": "Tú sigues al mando mientras trabaja",
+    "items": [
+      "<strong>Ve lo que está haciendo.</strong> Un indicador muestra el pensamiento más reciente del agente; ábrelo para ver cada paso.",
+      "<strong>Cambia el rumbo.</strong> Escríbele mientras trabaja y leerá tu mensaje en el siguiente paso, sin empezar de nuevo.",
+      "<strong>Detén su trabajo.</strong> Pulsa un botón en el indicador o en la página del agente.",
+      "<strong>Aprueba las acciones importantes.</strong> Antes de enviar un correo o realizar otra acción que requiera a una persona, te lo pregunta en una tarjeta de la conversación. Con un clic, le das permiso para continuar."
+    ],
+    "figureAlt": "Dos agentes trabajando en una conversación, cada uno con su pensamiento más reciente y un botón para detenerlo",
+    "link": "Descubre cómo <guide>trabajar con un agente</guide>."
+  },
+  "automations": {
+    "title": "Sigue trabajando aunque no haya nadie",
+    "text": "Programa un agente o haz que se active cuando llegue un correo, cambie un ticket o se guarde un documento. También puedes decírselo directamente: «Cada día laborable a las nueve, revisa la bandeja de entrada compartida y dime qué requiere mi atención». Si no hay novedades, actualiza su propio estado en lugar de llenar el canal de mensajes.",
+    "link": "Descubre los <guide>desencadenantes y las automatizaciones</guide>."
+  },
+  "approvalDemo": {
+    "ask": "¿Envío los cuatro correos de disculpa a los clientes afectados por los retrasos de ayer?",
+    "chip": "Aprobado por Jana · enviado"
+  },
+  "team": {
+    "title": "Un equipo de especialistas, no un agente que lo hace todo",
+    "text": "Un agente coordinador puede repartir partes del trabajo entre especialistas: un investigador, un revisor o un redactor, cada uno con su propio modelo, instrucciones y permisos. El Diseñador de agentes puede ayudarte a diseñar el equipo completo y mostrarte un diagrama antes de guardar nada. Los agentes también aprenden mientras trabajan; puedes consultar, corregir o borrar lo que recuerdan.",
+    "link": "Descubre los <guide>equipos de especialistas</guide> y <memories>lo que recuerda</memories>."
+  },
+  "start": {
+    "title": "Empieza con una tarea",
+    "text": "Elige una tarea que tu equipo repita cada semana y asígnasela a un agente. La <agents>guía de agentes</agents>, la guía sobre <conversations>cómo trabajar con un agente</conversations> y la de <automations>desencadenantes y automatizaciones</automations> te explican cada paso.",
+    "cta": "Solicita una invitación"
+  }
+}

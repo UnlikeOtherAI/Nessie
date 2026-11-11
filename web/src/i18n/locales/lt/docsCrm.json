@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "CRM — tai jūsų komandos įrašas apie asmenis ir įmones, su kuriais dirbate: jų duomenys, gyvavimo etapas, pokalbiai, kuriuos turėjote, ir tai, ką pažadėjote daryti toliau. Kiekvienas, kuris parašo kanalui, tampa kontaktu, todėl įrašas pildosi pats, kol klientai rašo. Agentai skaito ir atnaujina tuos pačius įrašus kaip žmogus, kuriam dirba."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Klientai</strong> › <strong>Kontaktai</strong> › <strong>Asmenys</strong> išvardija visus. Atverkite eilutę, kad kiekvienas gyvavimo etapas būtų rodomas atskirai.",
+      "Skiltyje <strong>Kontaktai</strong> taip pat rasite <strong>Dar nėra CRM</strong>, <strong>Kontaktų formos</strong>, savo <strong>Sąrašus</strong> ir, kai jų yra, <strong>Sujungimo pasiūlymus</strong>.",
+      "<strong>Klientai</strong> › <strong>Įmonės</strong> turi <strong>Visos</strong> įmonėms ir <strong>Vietos</strong> jų parduotuvėms, biurams ir objektams.",
+      "Pokalbyje šalia klientų duomenų yra <strong>Atidaryti asmenį</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "items": [
+      "Jūsų komandos CRM yra DeepCRM, automatiškai susietas su jūsų komanda. Jei puslapis rašo, kad kliento įrašai nenustatyti, komandos savininkas ar administratorius paspaudžia <strong>Patikrinti CRM ryšį</strong>, kuris atveria DeepCRM programos puslapį."
+    ]
+  },
+  "add": {
+    "title": "Pridėkite kontaktų",
+    "text": [
+      "Asmenys, kurie parašo vienam iš jūsų kanalų, pridedami patys. Likusius pridėti galite paspausdami <strong>+</strong> šalia <strong>Kontaktai</strong> ir pasirinkdami <strong>Pridėti kontaktų</strong>."
+    ],
+    "steps": [
+      "Skiltyje <strong>Kaip</strong> pasirinkite <strong>Rankiniu būdu</strong>, <strong>Importuoti</strong> ar <strong>Įklijuoti tekstą</strong>.",
+      "Importui pasirinkite, iš kur: <strong>Failas</strong> priima CSV ar Excel failą su viena eilute kiekvienam asmeniui ir antrašte; <strong>LinkedIn</strong> priima Connections failą iš LinkedIn duomenų atsisiuntimo, o dialogas parodo, kaip jį gauti. Ten, kur jūsų „Nessie“ juos siūlo, galite perskaityti ir Mailchimp auditoriją arba įklijuoti bet kokį tekstą su žmonėmis ir paspausti <strong>Rasti kontaktus</strong>.",
+      "Jei norite, visus įtraukite į sąrašą skiltyje <strong>Pridėti į sąrašą</strong>.",
+      "Patikrinkite, kas rastas, ir nužymėkite tuos, kurių nenorite. Niekam nerašoma, o jau esantis kontaktas nepridedamas dukart.",
+      "Paspauskite <strong>Pridėti … kontaktų</strong>, tada <strong>Atlikta</strong>."
+    ],
+    "figure": {
+      "alt": "Dialogas Pridėti kontaktų su Rankiniu būdu, Importuoti ir Įklijuoti tekstą bei importo šaltiniais Failas ir LinkedIn.",
+      "caption": "Pridėkite kontaktus rankiniu būdu, iš failo ar LinkedIn eksporto, arba iš įklijuoto teksto."
+    }
+  },
+  "lists": {
+    "title": "Grupuokite asmenis sąrašuose",
+    "text": [
+      "Sąrašas — tai pavadintas kontaktų rinkinys vienam tikslui, pavyzdžiui seminaro svečiams ar skambučių lapui. Kontaktas gali būti keliuose sąrašuose, o juos mato visa jūsų komanda. Paspauskite <strong>+</strong> šalia <strong>Kontaktai</strong> › <strong>Naujas sąrašas</strong>, suteikite <strong>Pavadinimą</strong> ir paspauskite <strong>Sukurti sąrašą</strong>. Asmenis pridėkite su <strong>Pridėti į sąrašą</strong> jų eilutėse.",
+      "Sąrašo puslapyje pradedate <newsletters>naujienlaiškį</newsletters> ar <outreach>siuntimo paketą</outreach> jam. Ištrynus sąrašą, visi jame esantys lieka kaip kontaktai."
+    ]
+  },
+  "record": {
+    "title": "Dirbkite su asmens įrašu",
+    "text": [
+      "Atidarykite ką nors iš <strong>Asmenys</strong>. <strong>Apžvalga</strong> rodo, kas tai yra, jų tolesnius veiksmus, naujausią pastabą ir ryšius. <strong>Laiko juosta</strong> yra istorija: paspauskite <strong>Pridėti pastabą</strong> arba <strong>Įrašyti sąveiką</strong> skambučiui, susitikimui ar laiškui. <strong>Pokalbiai</strong> išvardija visus pokalbius su juo visuose kanaluose, o <strong>Išsami informacija</strong> talpina jų laukus.",
+      "Paspauskite <strong>Pridėti tolesnį veiksmą</strong>, jei ko nors reikia vėliau; jis atsiranda <strong>Klientai</strong> › <strong>Užduotys</strong>. Norėdami sužinoti, kada įrašas pasikeičia, paspauskite akies mygtuką ir pasirinkite <strong>Stebėti pakeitimus</strong>: pasakykite, kurie pakeitimai svarbūs, ir ar rašyti jums, ar pranešti agentui."
+    ],
+    "figure": {
+      "alt": "Asmens įrašas CRM su jo duomenimis, gyvavimo etapu, tolesniais veiksmais ir naujausia pastaba.",
+      "caption": "Asmens įrašas: kas jis yra, kas įvyko ir kas toliau."
+    }
+  },
+  "businesses": {
+    "title": "Įmonės ir vietos",
+    "text": [
+      "Eikite į <strong>Įmonės</strong> › <strong>Visos</strong> ir paspauskite <strong>Pridėti įmonę</strong>. Įmonės įraše yra <strong>Išsami informacija</strong>, <strong>Tolesni veiksmai</strong> ir <strong>Ryšiai</strong>. Kai jūsų CRM nustatyti atitinkami įrašų tipai, <strong>Asmenys</strong> ir <strong>Vietos</strong> rodo jos darbuotojus ir objektus. Skiltyje <strong>Vietos</strong> <strong>Pridėti vietą</strong> įrašo parduotuvę, biurą ar objektą.",
+      "Atidarykite <strong>Ryšiai</strong>, kad pamatytumėte ar susietumėte esamus įrašus. Kiekvienas <strong>Ryšys</strong> perskaitomas kaip vienas sakinys, rodantis, kas su kuo susijęs: <strong>Kontaktai → dirba → Harbour Bakery</strong>. Paspauskite <strong>Pasirinkti iš Kontaktų</strong>, pasirinkite asmenį, tada patikrinkite <strong>Tai susies</strong> prieš paspausdami <strong>Susieti įrašą</strong>. <strong>Keisti</strong> vėl atveria paiešką; <strong>Atšaukti</strong> ją uždaro be jokio susiejimo. Kai kurie ryšiai leidžia pirmiausia pasirinkti įrašo tipą. <strong>Atsieti</strong> pašalina tik susiejimą ir palieka įrašą. Ryšių pavadinimus ir įrašų tipus pateikia jūsų CRM. Apibrėžimai su vienodais pavadinimais išlaiko atskirus susiejimus; patikrinkite žemiau susietus įrašus, o jei nesate tikri, kurį apibrėžimą naudoti, paklauskite CRM administratoriaus. Norėdami naršyti visus dabartinio tipo įrašus, atidarykite <strong>Išsami informacija</strong> → <strong>Atidaryti įrašų katalogą</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Tvarkykite įrašus",
+    "items": [
+      "<strong>Dar nėra CRM</strong> išvardija asmenis, kurie jums parašė, bet neturi įrašo. Paspauskite <strong>Susieti</strong>, kad juos priskirtumėte tinkamam asmeniui, arba <strong>Sukurti asmenį</strong>.",
+      "Atidarykite <strong>Sujungimo pasiūlymus</strong> skiltyje <strong>Kontaktai</strong> arba naudokite kortelę <strong>Skydelyje</strong>. Kiekvienoje eilutėje kontaktas lyginamas su kitu kontaktu arba CRM įrašu. Jų nuotraukos yra abipus centrinių rodyklių, tarp jų palikta tuščia vieta, o tekstas tęsiasi į išorę. Priežastis, pavyzdžiui, tas pats telefono numeris, el. paštas ar vardas, padeda nuspręsti, ar jie sutampa. <strong>Sujungti</strong> atveria peržiūrą, kurioje pasirenkate, kurį kontaktą palikti; <strong>Atsieti</strong> atšaukia sujungimą. <strong>Susieti</strong> atveria kontaktą, kad galėtumėte pasirinkti jo CRM įrašą. Atmetimo mygtukas pašalina pasiūlymą iš atidaryto sąrašo.",
+      "Kai klientas žinutėje mini naują detalę — naują kolegą, telefono numerį —, blokas <strong>Rasta šioje žinutėje</strong> siūlo ją pridėti. Paspauskite <strong>Pridėti</strong> arba atmeskite.",
+      "<strong>Laukai</strong>, viršuje Asmenų ir Įmonių, leidžia komandos savininkui ar administratoriui pridėti pasirinktinius laukus, pavyzdžiui narystės numerį ar sutarties datą.",
+      "Atverkite asmenį ar įmonę ir pasirinkite <strong>Ištrinti</strong> iš puslapio veiksmų (siauruose ekranuose — skiltyje <strong>Daugiau</strong>). Patvirtinkite, kad įrašas būtų pašalintas iš aktyvių rodinių, neištrinant jo. Ryšių taisyklės gali uždrausti ištrynimą arba pašalinti susijusius įrašus ir ryšius. Pastabos yra nepriklausomi įrašai: norėdami ištrinti jas atskirai, naudokite <strong>Atidaryti įrašą</strong> ties laiko juostos įrašu.",
+      "Norėdami atkurti asmenį, atidarykite <strong>Asmenys</strong> → <strong>Ištrinti</strong>. Įmonių ir kitų įrašų katalogai turi <strong>Rodyti įrašus</strong> → <strong>Ištrinti</strong>. Atverkite įrašą ir pasirinkite <strong>Atkurti</strong>. Perkrovus puslapį pasirinktas rodinys išlieka. DeepCRM patikrina jūsų dabartinę teisę ir gali atsisakyti atkurti įrašą, jei tai prieštarauja dabartiniams įrašams ar ryšiams.",
+      "Jei CRM prašo patvirtinimo, peržiūrėkite jį prieš paspausdami <strong>Patvirtinti</strong>. Uždarius langą, laukiantis veiksmas lieka pasiekiamas šiame naršyklės skirtuke ir po perkrovimo. Jei atsakymas dingo, naudokite <strong>Patikrinti įrašą</strong>; „Nessie“ perskaito pradinį įrašą, nekartodama veiksmo. Nežinomas rezultatas lieka nežinomas, kol jį galima patikrinti.",
+      "CRM užklausa, kuriai reikia kito administratoriaus patvirtinimo, čia lieka užblokuota, net ir po perkrovimo. Šis puslapis negali tęsti to patvirtinimo, nes jo tęsinys nebuvo išsaugotas. Paprašykite tinkamo CRM administratoriaus atskirai peržiūrėti įrašą. <strong>Patikrinti įrašą</strong> perskaito tik dabartinę įrašo būseną; jis neįrašo patvirtinimo užklausai."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Kontaktas",
+        "meaning": "Bet kas, kas parašė prijungtam kanalui arba kas buvo jūsų pridėtas."
+      },
+      {
+        "term": "Asmenys",
+        "meaning": "Visi jūsų CRM, su el. paštais ir numeriais, iš kurių jie rašo."
+      },
+      {
+        "term": "Dar nėra CRM",
+        "meaning": "Kas nors parašė kanalui, bet jūsų CRM dar nėra to asmens."
+      },
+      {
+        "term": "Įmonė",
+        "meaning": "Įmonė, kuriai parduodate: potencialus ar esamas klientas."
+      },
+      {
+        "term": "Vieta",
+        "meaning": "Vieta, kurią turi įmonė: parduotuvė, biuras, objektas."
+      },
+      {
+        "term": "Gyvavimo etapas",
+        "meaning": "Kur yra asmuo — nuo potencialaus iki kliento — pagal jūsų CRM pačios nustatytus etapus."
+      },
+      {
+        "term": "Sujungimo pasiūlymai",
+        "meaning": "Du kontaktai, kurie gali būti tas pats asmuo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Sąrašai ir kontaktai priklauso pasirinktai komandai. Kita jūsų organizacijos komanda jų nemato.",
+      "Kontaktų sujungimą atlieka kiekvieno kanalo, per kurį atėjo kontaktai, vadovas.",
+      "Importas niekam nerašo. Rinkodara pasiekia žmones tik tada, kai jų sutikimas patvirtintas jų įraše.",
+      "Įrašo stebėjimas naudoja jūsų komandos kreditus, kad tikrintų pakeitimus, kai jie atkeliauja."
+    ]
+  }
+}

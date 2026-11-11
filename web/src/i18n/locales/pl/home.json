@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Uruchom tam, gdzie mają leżeć twoje dane.",
-        "text": "Postaw Nessie na infrastrukturze, którą wybierzesz — bezpłatnie do użytku wewnętrznego w twojej organizacji."
+        "text": "Klienci korporacyjni mogą hostować platformę Nessie na infrastrukturze swojej organizacji. Zainstaluj Nessie Computer, aby połączyć własny komputer."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Poproś o zaproszenie"
     },
     "selfHost": {
-      "title": "Wolisz hostować samodzielnie?",
-      "text": "Uruchom Nessie do użytku wewnętrznego w swojej organizacji, na infrastrukturze, którą wybierzesz.",
-      "cta": "Poradnik hostingu"
+      "title": "Hosting dla firm",
+      "text": "Klienci korporacyjni mogą wdrożyć platformę Nessie na własnej infrastrukturze. Aby połączyć własny komputer, zainstaluj Nessie Computer.",
+      "cta": "Przewodnik po hostingu dla firm"
     },
     "byo": {
       "title": "Przynieś własne konta AI",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Twój wybór",
-        "label": "infrastruktury do użytku wewnętrznego w twojej organizacji"
+        "label": "infrastruktury do hostingu dla firm"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "data",
         "value": "Stworzone w UE",
-        "detail": "Twoja infrastruktura, twoje dane"
+        "detail": "Hosting dla firm na twojej infrastrukturze"
       }
     }
   },

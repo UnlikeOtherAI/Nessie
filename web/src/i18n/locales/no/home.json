@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Kjør den der dataene dine skal ligge.",
-        "text": "Driv Nessie på infrastruktur du velger selv – gratis til intern bruk i organisasjonen din."
+        "text": "Bedriftskunder kan drifte Nessie-plattformen på organisasjonens egen infrastruktur. Installer Nessie Computer for å koble til din egen maskin."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Be om invitasjon"
     },
     "selfHost": {
-      "title": "Vil du heller drifte den selv?",
-      "text": "Kjør Nessie til intern bruk i organisasjonen din, på infrastruktur du velger selv.",
-      "cta": "Veiledning for egen drift"
+      "title": "Drift for bedriftskunder",
+      "text": "Bedriftskunder kan installere Nessie-plattformen på sin egen infrastruktur. Installer Nessie Computer for å koble til din egen maskin.",
+      "cta": "Driftsveiledning for bedriftskunder"
     },
     "byo": {
       "title": "Ta med dine egne AI-kontoer",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "E-post", "label": "en ekte adresse til hver agent, ikke en robotintegrasjon" },
       { "value": "24/7", "label": "agentene jobber videre mens folkene dine hviler" },
-      { "value": "Ditt valg", "label": "av infrastruktur til intern bruk i organisasjonen din" }
+      { "value": "Ditt valg", "label": "av infrastruktur for bedriftsinstallasjon" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokens, samme API som appene bruker" },
       "mcp": { "label": "mcp", "value": "MCP-koblinger", "detail": "Koble til Claude Code eller Codex, så jobber de som deg" },
       "executors": { "label": "datamaskiner", "value": "Nessie Computer", "detail": "Maskiner med macOS, Linux og Windows" },
-      "data": { "label": "data", "value": "Laget i EU", "detail": "Din infrastruktur, dine data" }
+      "data": { "label": "data", "value": "Laget i EU", "detail": "Bedriftsinstallasjon på egen infrastruktur" }
     }
   },
   "finalCta": {

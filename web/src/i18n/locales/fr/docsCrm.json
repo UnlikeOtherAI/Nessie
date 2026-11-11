@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Le CRM est le registre de votre équipe pour les personnes et les entreprises avec lesquelles vous travaillez : leurs coordonnées, leur étape dans le cycle de vie, les conversations que vous avez eues et ce que vous avez promis de faire ensuite. Toute personne qui écrit à un canal devient un contact, de sorte que la fiche se remplit d’elle-même à mesure que les clients écrivent. Les agents lisent et mettent à jour les mêmes fiches, au nom de la personne pour laquelle ils travaillent."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Personnes</strong> liste tout le monde. Ouvrez la ligne pour afficher chaque étape du cycle de vie séparément.",
+      "Sous <strong>Contacts</strong>, vous trouvez aussi <strong>Pas encore dans votre CRM</strong>, <strong>Formulaires de contact</strong>, vos <strong>Listes</strong> et, lorsqu’il y en a, les <strong>Suggestions de fusion</strong>.",
+      "<strong>Clients</strong> › <strong>Entreprises</strong> comporte <strong>Toutes</strong> pour les sociétés, et <strong>Emplacements</strong> pour leurs magasins, bureaux et sites.",
+      "Dans une conversation, les coordonnées du client affichées à côté comportent <strong>Ouvrir la personne</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Le CRM de votre équipe est DeepCRM, relié automatiquement à votre équipe. Si une page indique que les fiches clients ne sont pas configurées, un propriétaire ou administrateur de l’équipe appuie sur <strong>Vérifier la connexion au CRM</strong>, ce qui ouvre la page de l’application DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Ajouter des contacts",
+    "text": [
+      "Les personnes qui écrivent à l’un de vos canaux sont ajoutées d’elles-mêmes. Pour ajouter les autres, appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> et choisissez <strong>Ajouter des contacts</strong>."
+    ],
+    "steps": [
+      "Sous <strong>Mode</strong>, choisissez <strong>À la main</strong>, <strong>Importer</strong> ou <strong>Coller du texte</strong>.",
+      "Pour un import, choisissez la source : <strong>Fichier</strong> accepte un fichier CSV ou Excel avec une ligne par personne et une ligne d’en-tête ; <strong>LinkedIn</strong> accepte le fichier Connexions de l’export de données LinkedIn, et la fenêtre indique comment l’obtenir. Lorsque votre Nessie les propose, vous pouvez aussi lire une audience Mailchimp, ou coller un texte quelconque contenant des personnes puis appuyer sur <strong>Trouver les contacts</strong>.",
+      "Vous pouvez, si vous le souhaitez, placer tout le monde dans une liste sous <strong>Ajouter à la liste</strong>.",
+      "Vérifiez les personnes trouvées et décochez celles que vous ne souhaitez pas. Personne ne reçoit de message, et une personne qui est déjà un contact n’est pas ajoutée deux fois.",
+      "Appuyez sur <strong>Ajouter … contacts</strong>, puis sur <strong>Terminé</strong>."
+    ],
+    "figure": {
+      "alt": "La fenêtre Ajouter des contacts avec À la main, Importer et Coller du texte, et les sources d’import Fichier et LinkedIn.",
+      "caption": "Ajoutez des contacts à la main, depuis un fichier ou un export LinkedIn, ou à partir d’un texte collé."
+    }
+  },
+  "lists": {
+    "title": "Regrouper des personnes dans des listes",
+    "text": [
+      "Une liste est un groupe nommé de contacts pour un usage précis, comme les participants à un atelier ou une liste d’appels. Un contact peut figurer dans plusieurs listes, et tous les membres de votre équipe les voient. Appuyez sur <strong>+</strong> à côté de <strong>Contacts</strong> › <strong>Nouvelle liste</strong>, donnez-lui un <strong>Nom</strong> et appuyez sur <strong>Créer la liste</strong>. Ajoutez des personnes avec <strong>Ajouter à la liste</strong> sur leurs lignes.",
+      "La page d’une liste est l’endroit où vous lancez vers elle une <newsletters>newsletter</newsletters> ou un <outreach>lot de prospection</outreach>. Supprimer une liste conserve chacun de ses membres comme contact."
+    ]
+  },
+  "record": {
+    "title": "Travailler sur la fiche d’une personne",
+    "text": [
+      "Ouvrez une personne depuis <strong>Personnes</strong>. <strong>Vue d’ensemble</strong> montre qui elle est, ses relances, la dernière note et ses relations. <strong>Chronologie</strong> est l’historique : appuyez sur <strong>Ajouter une note</strong>, ou sur <strong>Enregistrer un échange</strong> pour un appel, une réunion ou un e-mail. <strong>Conversations</strong> liste toutes les conversations avec elle, tous canaux confondus, et <strong>Détails</strong> contient ses champs.",
+      "Appuyez sur <strong>Ajouter une relance</strong> pour une action à mener plus tard ; elle apparaît dans <strong>Clients</strong> › <strong>Tâches</strong>. Pour être informé lorsqu’une fiche change, appuyez sur le bouton en forme d’œil et choisissez <strong>Suivre les modifications</strong> : indiquez quelles modifications comptent, et si vous voulez recevoir un message ou que l’agent vous prévienne."
+    ],
+    "figure": {
+      "alt": "La fiche d’une personne dans le CRM, avec ses coordonnées, son étape du cycle de vie, ses relances et sa dernière note.",
+      "caption": "La fiche d’une personne : qui elle est, ce qui s’est passé et ce qui suit."
+    }
+  },
+  "businesses": {
+    "title": "Entreprises et emplacements",
+    "text": [
+      "Rendez-vous dans <strong>Entreprises</strong> › <strong>Toutes</strong> et appuyez sur <strong>Ajouter une entreprise</strong>. Une fiche d’entreprise comporte <strong>Détails</strong>, <strong>Prochaines étapes</strong> et <strong>Relations</strong>. Lorsque votre CRM a configuré les types de fiches correspondants, <strong>Personnes</strong> et <strong>Emplacements</strong> affichent son personnel et ses sites. Sous <strong>Emplacements</strong>, <strong>Ajouter un emplacement</strong> enregistre un magasin, un bureau ou un site.",
+      "Ouvrez <strong>Relations</strong> pour consulter ou relier des fiches existantes. Chaque <strong>Relation</strong> se lit comme une phrase qui montre qui est lié à qui : <strong>Contacts → travaille chez → Harbour Bakery</strong>. Appuyez sur <strong>Choisir parmi les Contacts</strong>, choisissez la personne, puis vérifiez <strong>Cela va lier</strong> avant d’appuyer sur <strong>Lier la fiche</strong>. <strong>Modifier</strong> rouvre la recherche ; <strong>Annuler</strong> la ferme sans ajouter de lien. Certaines relations vous permettent de choisir d’abord un type de fiche. <strong>Délier</strong> retire seulement le lien et conserve la fiche. Les noms de relations et les types de fiches proviennent de votre CRM. Des définitions portant des noms identiques gardent des liens distincts ; vérifiez les fiches liées ci-dessous, et demandez à un administrateur du CRM si vous hésitez sur la définition à utiliser. Pour parcourir toutes les fiches du type en cours, ouvrez <strong>Détails</strong> → <strong>Ouvrir le répertoire des fiches</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Garder les fiches en ordre",
+    "items": [
+      "<strong>Pas encore dans votre CRM</strong> liste les personnes qui vous ont écrit mais n’ont pas de fiche. Appuyez sur <strong>Lier</strong> pour les rattacher à la bonne personne, ou sur <strong>Créer la personne</strong>.",
+      "Ouvrez <strong>Suggestions de fusion</strong> sous <strong>Contacts</strong>, ou utilisez la carte du <strong>Tableau de bord</strong>. Chaque ligne compare un contact à un autre contact ou à un enregistrement du CRM. Leurs photos se trouvent de part et d’autre des flèches centrales, avec un espace net et un texte qui s’étend vers l’extérieur. La raison, comme le même téléphone, e-mail ou nom, vous aide à décider s’ils correspondent. <strong>Fusionner</strong> ouvre une revue dans laquelle vous choisissez le contact à conserver ; <strong>Défusionner</strong> annule une fusion. <strong>Lier</strong> ouvre le contact pour que vous puissiez choisir son enregistrement CRM. Le bouton d’écartement retire une suggestion de la liste ouverte.",
+      "Lorsqu’un client mentionne un nouveau détail dans un message — un nouveau collègue, un numéro de téléphone —, un bloc <strong>Trouvé dans ce message</strong> propose de l’ajouter. Appuyez sur <strong>Ajouter</strong>, ou écartez-le.",
+      "<strong>Champs</strong>, en haut des Personnes et des Entreprises, permet à un propriétaire ou administrateur de l’équipe d’ajouter des champs personnalisés, comme un numéro d’adhérent ou une date de contrat.",
+      "Ouvrez une personne ou une entreprise et choisissez <strong>Supprimer</strong> dans les actions de la page (sous <strong>Plus</strong> sur les écrans étroits). Confirmez pour la retirer des vues actives sans l’effacer. Les règles de relation peuvent bloquer la suppression, ou supprimer aussi les fiches et liens associés. Les notes sont des fiches indépendantes : utilisez <strong>Ouvrir la fiche</strong> sur une entrée de la Chronologie pour la supprimer séparément.",
+      "Pour récupérer une personne, ouvrez <strong>Personnes</strong> → <strong>Supprimées</strong>. Les répertoires d’entreprises et des autres fiches comportent <strong>Afficher les fiches</strong> → <strong>Supprimées</strong>. Ouvrez la fiche et choisissez <strong>Restaurer</strong>. Le rechargement conserve la vue sélectionnée. DeepCRM vérifie votre autorisation actuelle et peut refuser une restauration qui entre en conflit avec les fiches ou liens actuels.",
+      "Si le CRM demande une confirmation, relisez-la avant d’appuyer sur <strong>Confirmer</strong>. La fermeture conserve l’action en attente disponible dans cet onglet du navigateur après un rechargement. Si une réponse est perdue, utilisez <strong>Vérifier la fiche</strong> ; Nessie lit la fiche d’origine sans répéter la modification. Un résultat inconnu reste inconnu tant qu’il ne peut pas être vérifié.",
+      "Une demande au CRM qui nécessite l’approbation d’un autre administrateur reste bloquée ici, y compris après un rechargement. Cette page ne peut pas reprendre cette approbation, car sa suite n’a pas été conservée. Demandez à un administrateur du CRM habilité d’examiner la fiche séparément. <strong>Vérifier la fiche</strong> lit seulement l’état actuel de la fiche ; cela n’approuve pas la demande."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Contact",
+        "meaning": "Toute personne qui a écrit à un canal relié, ou que vous avez ajoutée."
+      },
+      {
+        "term": "Personnes",
+        "meaning": "Tout le monde dans votre CRM, avec les e-mails et numéros depuis lesquels elles écrivent."
+      },
+      {
+        "term": "Pas encore dans votre CRM",
+        "meaning": "Une personne qui a écrit à un canal mais n’a pas encore de fiche dans votre CRM."
+      },
+      {
+        "term": "Entreprise",
+        "meaning": "Une société à laquelle vous vendez : un prospect ou un client."
+      },
+      {
+        "term": "Emplacement",
+        "meaning": "Un lieu qu’une entreprise possède : un magasin, un bureau, un site."
+      },
+      {
+        "term": "Étape du cycle de vie",
+        "meaning": "Où en est une personne, de prospect à client, selon les étapes propres à votre CRM."
+      },
+      {
+        "term": "Suggestions de fusion",
+        "meaning": "Deux contacts qui peuvent être la même personne."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Les listes et les contacts appartiennent à l’équipe sélectionnée. Une autre équipe de votre organisation ne les voit pas.",
+      "Fusionner des contacts exige d’être gestionnaire de chaque canal par lequel les contacts sont passés.",
+      "Un import n’envoie jamais de message à personne. Le marketing ne s’adresse aux personnes qu’une fois leur consentement confirmé sur leur fiche.",
+      "Une veille de fiche utilise les crédits de votre équipe pour vérifier les modifications à mesure qu’elles arrivent."
+    ]
+  }
+}

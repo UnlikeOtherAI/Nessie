@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "K čemu to slouží",
+    "text": [
+      "CRM je záznam vašeho týmu o lidech a firmách, se kterými pracujete: jejich údaje, fáze životního cyklu, konverzace, které jste vedli, a to, co jste slíbili udělat dál. Každý, kdo napíše na některý kanál, se stane kontaktem, takže záznam se plní sám, jak vám zákazníci píšou. Agenti čtou a aktualizují tytéž záznamy jako osoba, pro kterou pracují."
+    ]
+  },
+  "where": {
+    "title": "Kde to najdete",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Osoby</strong> vypisuje všechny. Otevřete řádek, abyste zobrazili každou fázi životního cyklu zvlášť.",
+      "Pod <strong>Kontakty</strong> najdete také <strong>Ještě není v CRM</strong>, <strong>Kontaktní formuláře</strong>, své <strong>Seznamy</strong> a, pokud nějaké jsou, <strong>Návrhy na sloučení</strong>.",
+      "<strong>Klienti</strong> › <strong>Firmy</strong> má <strong>Všechny</strong> pro společnosti a <strong>Pobočky</strong> pro jejich prodejny, kanceláře a provozovny.",
+      "V konverzaci mají údaje o zákazníkovi vedle ní tlačítko <strong>Otevřít osobu</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "CRM vašeho týmu je DeepCRM, propojené s týmem automaticky. Pokud stránka říká, že záznamy zákazníků nejsou nastavené, stiskne vlastník nebo správce týmu <strong>Zkontrolovat připojení CRM</strong>, které otevře stránku aplikace DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Přidejte kontakty",
+    "text": [
+      "Lidé, kteří napíšou na některý z vašich kanálů, se přidají sami. Ostatní přidáte tak, že stisknete <strong>+</strong> vedle <strong>Kontakty</strong> a zvolíte <strong>Přidat kontakty</strong>."
+    ],
+    "steps": [
+      "V části <strong>Jak</strong> zvolte <strong>Ručně</strong>, <strong>Import</strong> nebo <strong>Vložit text</strong>.",
+      "Pro import zvolte zdroj: <strong>Soubor</strong> přijme CSV nebo Excel s jedním řádkem na osobu a řádkem záhlaví; <strong>LinkedIn</strong> přijme soubor Connections ze stažení dat z LinkedInu, a dialog ukáže, jak ho získat. Tam, kde to vaše Nessie nabízí, můžete také načíst publikum Mailchimpu, nebo vložit libovolný text s lidmi v něm a stisknout <strong>Najít kontakty</strong>.",
+      "Volitelně zařaďte všechny do seznamu v části <strong>Přidat do seznamu</strong>.",
+      "Zkontrolujte, koho jste našli, a odškrtněte ty, které nechcete. Nikomu se nepíše a člověk, který už je kontaktem, se nepřidá dvakrát.",
+      "Stiskněte <strong>Přidat … kontakty</strong> a pak <strong>Hotovo</strong>."
+    ],
+    "figure": {
+      "alt": "Dialog Přidat kontakty s možnostmi Ručně, Import a Vložit text, a zdroji importu Soubor a LinkedIn.",
+      "caption": "Přidejte kontakty ručně, ze souboru nebo z exportu LinkedInu, nebo z vloženého textu."
+    }
+  },
+  "lists": {
+    "title": "Seskupujte lidi do seznamů",
+    "text": [
+      "Seznam je pojmenovaná skupina kontaktů pro jeden účel, například hosté workshopu nebo telefonní seznam. Kontakt může být v několika seznamech a všichni v týmu je vidí. Stiskněte <strong>+</strong> vedle <strong>Kontakty</strong> › <strong>Nový seznam</strong>, zadejte <strong>Název</strong> a stiskněte <strong>Vytvořit seznam</strong>. Lidi přidáte tlačítkem <strong>Přidat do seznamu</strong> na jejich řádcích.",
+      "Na stránce seznamu začnete <newsletters>newsletter</newsletters> nebo <outreach>dávku oslovení</outreach> pro jeho členy. Smazání seznamu ponechá všechny v něm jako kontakty."
+    ]
+  },
+  "record": {
+    "title": "Pracujte se záznamem osoby",
+    "text": [
+      "Otevřete někoho z <strong>Osob</strong>. <strong>Přehled</strong> ukazuje, kdo to je, jeho navazující kroky, poslední poznámku a jeho vztahy. <strong>Časová osa</strong> je historie: stiskněte <strong>Přidat poznámku</strong>, nebo <strong>Zaznamenat interakci</strong> u hovoru, schůzky nebo e-mailu. <strong>Konverzace</strong> vypisuje každou konverzaci s ním napříč kanály a <strong>Podrobnosti</strong> obsahují jeho pole.",
+      "Stiskněte <strong>Přidat navazující krok</strong> pro něco, co je třeba udělat později; objeví se v <strong>Klienti</strong> › <strong>Úkoly</strong>. Chcete-li vědět, kdy se záznam změní, stiskněte tlačítko oka a zvolte <strong>Sledovat změny</strong>: řekněte, které změny se počítají, a zda vám zprávu poslat, nebo o tom říct agentovi."
+    ],
+    "figure": {
+      "alt": "Záznam osoby v CRM, s jejími údaji, fází životního cyklu, navazujícími kroky a poslední poznámkou.",
+      "caption": "Záznam osoby: kdo to je, co se stalo a co přijde dál."
+    }
+  },
+  "businesses": {
+    "title": "Firmy a pobočky",
+    "text": [
+      "Přejděte na <strong>Firmy</strong> › <strong>Všechny</strong> a stiskněte <strong>Přidat firmu</strong>. Záznam firmy má <strong>Podrobnosti</strong>, <strong>Další kroky</strong> a <strong>Vztahy</strong>. Až bude mít vaše CRM nastavené odpovídající typy záznamů, <strong>Osoby</strong> a <strong>Pobočky</strong> ukážou její zaměstnance a provozovny. Pod <strong>Pobočky</strong> <strong>Přidat pobočku</strong> zaznamená prodejnu, kancelář nebo provozovnu.",
+      "Otevřete <strong>Vztahy</strong>, abyste zobrazili nebo propojili existující záznamy. Každý <strong>Vztah</strong> se čte jako jedna věta, která ukazuje, kdo s kým souvisí: <strong>Kontakty → pracuje v → Harbour Bakery</strong>. Stiskněte <strong>Vybrat z Kontaktů</strong>, zvolte osobu a před stisknutím <strong>Propojit záznam</strong> zkontrolujte <strong>Toto propojí</strong>. <strong>Změnit</strong> znovu otevře hledání; <strong>Zrušit</strong> ho zavře, aniž by se přidalo propojení. U některých vztahů můžete nejdřív zvolit typ záznamu. <strong>Odpojit</strong> odstraní jen propojení a záznam ponechá. Názvy vztahů a typy záznamů pocházejí z vašeho CRM. Definice se stejným názvem si drží oddělená propojení; zkontrolujte záznamy propojené níže a pokud si nejste jisti, kterou definici použít, zeptejte se správce CRM. Chcete-li prohlížet všechny záznamy aktuálního typu, otevřete <strong>Podrobnosti</strong> → <strong>Otevřít adresář záznamů</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Udržujte záznamy v pořádku",
+    "items": [
+      "<strong>Ještě není v CRM</strong> vypisuje lidi, kteří vám napsali, ale nemají záznam. Stiskněte <strong>Propojit</strong>, abyste je připojili ke správné osobě, nebo <strong>Vytvořit osobu</strong>.",
+      "Otevřete <strong>Návrhy na sloučení</strong> pod <strong>Kontakty</strong>, nebo použijte kartu v <strong>Dashboardu</strong>. Každý řádek porovnává kontakt s jiným kontaktem nebo záznamem CRM. Jejich fotografie jsou po obou stranách středových šipek s jasnou mezerou a text se rozprostírá směrem ven. Důvod, jako stejný telefon, e-mail nebo jméno, vám pomůže rozhodnout, zda se shodují. <strong>Sloučit</strong> otevře kontrolu, kde vyberete, který kontakt ponechat; <strong>Zrušit sloučení</strong> sloučení vrátí zpět. <strong>Propojit</strong> otevře kontakt, abyste mohli zvolit jeho záznam CRM. Tlačítko odmítnutí odstraní návrh z otevřeného seznamu.",
+      "Když zákazník zmíní v běžné zprávě nový údaj — nového kolegu, telefonní číslo — blok <strong>Nalezeno v této zprávě</strong> nabídne jeho přidání. Stiskněte <strong>Přidat</strong>, nebo ho odmítněte.",
+      "<strong>Pole</strong> nahoře u Osob a Firem umožní vlastníkovi nebo správci týmu přidat vlastní pole, například číslo členství nebo datum smlouvy.",
+      "Otevřete osobu nebo firmu a z akcí stránky vyberte <strong>Smazat</strong> (na úzkých obrazovkách pod <strong>Více</strong>). Potvrzením ji odeberete z aktivních přehledů, aniž by se smazala. Pravidla vztahů mohou smazání zablokovat, nebo také odstranit související záznamy a propojení. Poznámky jsou samostatné záznamy: pro jejich smazání zvlášť použijte u položky na Časové ose <strong>Otevřít záznam</strong>.",
+      "Chcete-li osobu obnovit, otevřete <strong>Osoby</strong> → <strong>Smazané</strong>. Adresáře firem a dalších záznamů mají <strong>Zobrazit záznamy</strong> → <strong>Smazané</strong>. Otevřete záznam a zvolte <strong>Obnovit</strong>. Obnovení stránky zachová zvolené zobrazení. DeepCRM ověří vaše aktuální oprávnění a může odmítnout obnovení, které je v rozporu s aktuálními záznamy nebo propojeními.",
+      "Pokud CRM žádá o potvrzení, zkontrolujte ho dřív, než stisknete <strong>Potvrdit</strong>. Zavření ponechá čekající akci k dispozici v této záložce prohlížeče i po obnovení. Pokud se odpověď ztratí, použijte <strong>Zkontrolovat záznam</strong>; Nessie přečte původní záznam, aniž by změnu opakovala. Neznámý výsledek zůstane neznámý, dokud ho nepůjde ověřit.",
+      "Žádost CRM, která potřebuje schválení jiným správcem, tu zůstane blokovaná, i po obnovení. Tato stránka toto schválení nemůže dokončit, protože jeho pokračování nebylo uchováno. Požádejte způsobilého správce CRM, aby záznam zkontroloval samostatně. <strong>Zkontrolovat záznam</strong> čte jen aktuální stav záznamu; žádost neschvaluje."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Kdokoli, kdo napsal na připojený kanál, nebo koho jste přidali."
+      },
+      {
+        "term": "Osoby",
+        "meaning": "Všichni ve vašem CRM, s e-mailovými adresami a čísly, ze kterých píšou."
+      },
+      {
+        "term": "Ještě není v CRM",
+        "meaning": "Někdo, kdo napsal na kanál, ale v CRM zatím nemá osobu."
+      },
+      {
+        "term": "Firma",
+        "meaning": "Společnost, které prodáváte: potenciální zákazník, nebo klient."
+      },
+      {
+        "term": "Pobočka",
+        "meaning": "Místo, které firma má: prodejna, kancelář, provozovna."
+      },
+      {
+        "term": "Fáze životního cyklu",
+        "meaning": "Kde osoba je, od potenciálního po klienta, podle vlastních fází vašeho CRM."
+      },
+      {
+        "term": "Návrhy na sloučení",
+        "meaning": "Dva kontakty, které mohou být tatáž osoba."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Seznamy a kontakty patří vybranému týmu. Jiný tým ve vaší organizaci je nevidí.",
+      "Sloučení kontaktů vyžaduje správce každého kanálu, kterým kontakty prošly.",
+      "Import nikomu nic nepošle. Marketing osloví lidi až poté, co je jejich souhlas potvrzen v jejich záznamu.",
+      "Sledování záznamu používá kredity vašeho týmu ke kontrole změn, jakmile přicházejí."
+    ]
+  }
+}

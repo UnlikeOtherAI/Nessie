@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "Obchodný výskumný agent zoberie zoznam firiem, ktorý už máte v Dokumentoch, zistí, kto je každá z nich, uchová to, čo zistil, v CRM a každej firme, ktorá stojí za oslovenie, napíše prvú správu. Správy čakajú v <strong>Clients</strong> › <strong>Odchádzajúce</strong>, kým ich osoba neprečíta a nestlačí Odoslať. Nič neodíde samo od seba.",
+      "Tento sprievodca nastaví jedného takého agenta od nuly, spustí jednu firmu ako test a potom ho rozšíri. Príklad je pivovar Rush, ktorého agent skúma pivnice a píše ich majiteľom."
+    ]
+  },
+  "pieces": {
+    "title": "Časti a prečo je každá samostatná",
+    "text": [
+      "Agent môže robiť iba to, čo mu dáte. Každé z týchto je samostatné oprávnenie: zapnutie jedného nikdy nezapína iné."
+    ],
+    "terms": [
+      {
+        "term": "Agent",
+        "meaning": "Zdieľaný agent s pokynmi pre túto úlohu. Správy do Odchádzajúcich môže pripraviť iba zdieľaný agent."
+      },
+      {
+        "term": "Jeho model",
+        "meaning": "AI, ktorá píše jeho odpovede. Funguje ľubovoľný model, ktorý vaša organizácia ponúka; schopnejší model robí lepší výskum. Pozri <agents>Vyberte jeho model</agents>."
+      },
+      {
+        "term": "Zdroj v Dokumentoch",
+        "meaning": "Priečinok, ktorý obsahuje váš zoznam firiem, zdieľaný s agentom pod <strong>Agenti s prístupom</strong>, plus jeho nástroje <strong>Znalostná báza</strong> a <strong>Tabuľky</strong> na jeho čítanie."
+      },
+      {
+        "term": "Výskumné nástroje",
+        "meaning": "<strong>Webové vyhľadávanie</strong> a <strong>Webové načítanie</strong> pod <strong>Web a výskum</strong>, aby mohol čítať webové stránky firiem a verejné registre."
+      },
+      {
+        "term": "Nástroje CRM",
+        "meaning": "Nástroje <strong>DeepCRM</strong>, ktoré čítajú, vytvárajú a aktualizujú záznamy a poznámky. Pracuje v CRM ako osoba, ktorá ho požiadala."
+      },
+      {
+        "term": "Zákaznícky kanál",
+        "meaning": "E-mailová adresa alebo telefónne číslo, z ktorých by správy odchádzali. Agent musí byť pridaný do tohto kanála."
+      },
+      {
+        "term": "Nástroje Odchádzajúcich",
+        "meaning": "<strong>Pripraviť správy zákazníkom</strong>, <strong>Čítať vrátené správy</strong> a <strong>Prepísať správy zákazníkom</strong>. Dávajú správy do Odchádzajúcich; ani jeden z nich neodosiela."
+      }
+    ],
+    "after": [
+      "Počítač nie je súčasťou tejto práce. Zoznam žije v Dokumentoch a výskum je na webe, takže počítače nechajte vypnuté, pokiaľ úloha nepotrebuje program, ktorý beží iba tam."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Zdieľané</strong>, potom jeho karty <strong>Prístup</strong> a <strong>Nastavenia</strong>.",
+      "Zdroj: <strong>Dokumenty</strong>, priečinok so zoznamom, potom <strong>Zdieľanie &amp; nastavenia</strong>.",
+      "Kanál: <strong>Admin</strong> › <strong>Clients</strong>, potom stránka kanála.",
+      "Výsledok: <strong>Clients</strong> › <strong>Odchádzajúce</strong> › <strong>Na kontrolu</strong> a záznamy v <strong>Clients</strong> › <strong>Kontakty</strong> a <strong>Firmy</strong>."
+    ]
+  },
+  "before": {
+    "title": "Predtým, než začnete",
+    "items": [
+      "Váš zoznam firiem v Dokumentoch: tabuľka s jedným riadkom na firmu a ideálne so stabilným ID pre každý riadok. Pozri <spreadsheets>Tabuľky</spreadsheets>.",
+      "Krátky dokument, ktorý hovorí, čo predávate a čo smiete tvrdiť: produkty, čo robia a čo nesľubovať. Správy agenta nesmú hovoriť nič, čo v ňom nie je.",
+      "CRM vášho tímu. Pozri <crm>Kontakty a CRM</crm>.",
+      "E-mailový kanál alebo telefónne číslo v Clients, z ktorého budú správy odchádzať. Pozri <channels>Zákaznícke kanály</channels>.",
+      "Vlastníka alebo správcu organizácie, ktorý vám predá prístup k nástrojom, ktoré môžu udeliť iba oni."
+    ]
+  },
+  "create": {
+    "title": "Vytvorte agenta",
+    "steps": [
+      "Prepínačom tímu vyberte tím, pre ktorý bude agent pracovať. Všetko nižšie sa stane v tomto tíme.",
+      "Otvorte <strong>Admin</strong> › <strong>Agenti</strong> a stlačte <strong>Nový agent</strong>.",
+      "Opíšte úlohu Dizajnérovi agentov, napríklad: „Zdieľaný agent, ktorý skúma pivnice z nášho zoznamu v Dokumentoch, ukladá, čo nájde, do CRM a pripravuje prvý e-mail na našu kontrolu. Nikdy nič neodosiela.“ Nastavte ho ako <strong>Zdieľaný</strong>.",
+      "Skontrolujte meno, pokyny a model v <strong>Koncepte</strong>, potom ho vytvorte. Objaví sa v sekcii <strong>Zdieľané</strong>."
+    ],
+    "after": [
+      "Viac o vytváraní a nastavovaní agentov: <agents>Agenti</agents>."
+    ]
+  },
+  "source": {
+    "title": "Dajte mu zoznam v Dokumentoch",
+    "steps": [
+      "Otvorte <strong>Dokumenty</strong> a priečinok, ktorý obsahuje zoznam a váš dokument s ponukou.",
+      "Otvorte <strong>Zdieľanie & nastavenia</strong>. Pod <strong>Agenti s prístupom</strong> vyberte agenta a počkajte, kým zmizne <strong>Ukladá sa…</strong>.",
+      "Na karte <strong>Prístup</strong> agenta skontrolujte, že nástroje <strong>Znalostná báza</strong> a <strong>Tabuľky</strong> sú zapnuté. Bez nich agent nemôže otvoriť priečinok, ktorý dostal."
+    ],
+    "after": [
+      "Zdieľajte iba jeden priečinok, ktorý úloha potrebuje, nie celý priestor. Agent vidí iba to, čo mu zdieľate."
+    ]
+  },
+  "research": {
+    "title": "Nechajte ho skúmať",
+    "text": [
+      "Na karte <strong>Prístup</strong> agenta vyhľadajte nástroje pre <strong>web</strong> a zapnite <strong>Webové vyhľadávanie</strong> a <strong>Webové načítanie</strong>. To stačí na čítanie webových stránok firiem, adresárov a verejných obchodných registrov."
+    ],
+    "after": [
+      "Webová stránka, ktorá vyžaduje prihlásenie alebo nezobrazuje svoj obsah pri jednoduchom načítaní, potrebuje prehliadač. To je samostatný grant od vlastníka alebo správcu organizácie; pozri <browsers>Agenti s prehliadačmi</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Nechajte ho uchovávať to, čo nájde",
+    "steps": [
+      "Na karte <strong>Prístup</strong> agenta nájdite sekciu <strong>DeepCRM</strong>.",
+      "Zapnite skupiny pre čítanie záznamov a pre vytváranie a aktualizáciu záznamov a poznámok. Mazanie nechajte vypnuté.",
+      "Nástroj označený <strong>Vypnuté, kým ho vlastník alebo správca neudelí</strong> potrebuje jedného z nich, aby ho zapol."
+    ],
+    "after": [
+      "Agent pracuje v CRM ako osoba, ktorá ho o to požiadala, takže nikdy nemôže dosiahnuť záznam, ktorý tá osoba nemôže."
+    ]
+  },
+  "channel": {
+    "title": "Pripojte ho ku kanálu, z ktorého správy odchádzajú",
+    "steps": [
+      "Otvorte <strong>Admin</strong> › <strong>Clients</strong> a e-mailový kanál alebo telefónne číslo, z ktorého budú správy odchádzať.",
+      "Pod <strong>Agenti</strong> stlačte <strong>Vybrať agenta</strong> a vyberte ho. Na e-mailovom kanáli vyberte <strong>Na žiadosť</strong>: „Číta a pripravuje, keď je požiadaný. Skontrolujte e-mail a odošlite ho sami stlačením Odoslať.“ Na ostatných kanáloch sa rovnaká rola volá <strong>Pomáha na požiadanie</strong>.",
+      "Stlačte <strong>Pridať agenta</strong>. Ponechajte každého agenta, ktorý už na kanál odpovedá; tento pomáha iba na požiadanie.",
+      "Na karte <strong>Prístup</strong> agenta vyhľadajte nástroje pre <strong>zákazník</strong> a skontrolujte, že <strong>Pripraviť správy zákazníkom</strong>, <strong>Čítať vrátené správy</strong> a <strong>Prepísať správy zákazníkom</strong> sú zapnuté."
+    ],
+    "after": [
+      "Nástroje a kanál sú dva samostatné kroky. Ak sú nástroje zapnuté, ale agent nie je na kanáli, nemá odkiaľ pripravovať správy.",
+      "E-mailový kanál, ktorý je stále <strong>Iba na čítanie</strong>, je pre túto úlohu v poriadku: správy sa dajú pripraviť a skontrolovať. Odosielanie z Nessie vyžaduje neskôr <strong>Aktivovať odosielanie</strong> a pri e-maile osoba vždy stlačí Odoslať."
+    ],
+    "figure": {
+      "alt": "Sekcia Agenti na stránke kanála: každý agent s jeho rolou a riadok na pridanie ďalšieho, s vybratým Pomáha na požiadanie.",
+      "caption": "Pridajte agenta ku kanálu s rolou, ktorá iba pomáha na požiadanie. Osoba schváli všetko, čo by odoslal."
+    }
+  },
+  "brief": {
+    "title": "Zadajte mu úlohu: najprv jedna firma",
+    "text": [
+      "Napíšte agentovi do kanála, v ktorom je, alebo stlačte <strong>Otvoriť konverzáciu</strong> na jeho stránke. Začnite s jednou firmou, aby ste mohli skontrolovať každý krok, skôr než mu dôverujete s päťdesiatimi. Povedzte, kde je zoznam, čo zaznamenať, ako písať a čo nerobiť. Napríklad:"
+    ],
+    "example": "Skúmaj jednu pivnicu zo zoznamu „Pivnice na skúmanie“ v Dokumentoch › Sales, začni prvým riadkom. Prečítaj si našu ponuku v „Čo predávame“ a netvrď nič, čo v nej nie je. Over, či je pivnica stále v prevádzke a kto ju vedie, pomocou jej webovej stránky a obchodného registra. Značku, prevádzku a firmu, ktorá ju prevádzkuje, drž oddelene. Predtým, než čokoľvek vytvoríš, vyhľadaj pivnicu v CRM podľa názvu, adresy a IČO. Ulož, čo nájdeš, so zdrojovou adresou, dátumom čítania a tým, ako si si istý, a poznač, čo si nemohol nájsť. Potom priprav jeden e-mail v angličtine na našu kontrolu, na adresu, ktorú zverejňuje pivnica, a adresovaný pivnici, pokiaľ nevieš, kto ho číta. Uveď riadok, ktorý si použil. Nič neodosielaj.",
+    "after": [
+      "Pomenujte presný zdroj. Agent, ktorému dáte priečinok dokumentov, číta to, na čo ho ukážete; ten, ktorému nedáte žiadny zdroj, môže nájsť iný."
+    ]
+  },
+  "run": {
+    "title": "Čo vidíte, kým pracuje",
+    "items": [
+      "Konverzácia ukazuje agenta pri práci s každým nástrojom, ktorý používa: <strong>Používa čítanie zošita KB</strong> pre zoznam, <strong>Používa Webové vyhľadávanie</strong> a <strong>Používa Webové načítanie</strong> pre výskum, <strong>Používa DeepCRM</strong> pre záznamy, potom <strong>Pripraviť správy zákazníkom</strong>.",
+      "<strong>Pozastaviť</strong> a <strong>Zastaviť</strong> sú k dispozícii počas celého času. Môžete mu písať, kým pracuje, napríklad aby opravil firmu, ktorú vybral.",
+      "Keď skončí, odpovie tým, čo našiel a kam to uložil, a kartou s <strong>Skontrolovať v Odchádzajúcich</strong>."
+    ]
+  },
+  "review": {
+    "title": "Skontrolujte výskum a správu",
+    "steps": [
+      "Otvorte záznam, ktorý agent v <strong>Clients</strong> pomenuje, a prečítajte si, čo uložil. Skontrolujte jeden alebo dva fakty voči ich zdrojom.",
+      "Na jeho karte stlačte <strong>Skontrolovať v Odchádzajúcich</strong>, alebo otvorte <strong>Clients</strong> › <strong>Odchádzajúce</strong> › <strong>Na kontrolu</strong>.",
+      "Otvorte správu. Je prvá, s tým, komu je určená. Pod ňou <strong>Prečo táto správa</strong> ukazuje, prečo ju agent vybral, čo zistil a aké dôkazy použil. Skontrolujte, že dôkazy smerujú na správny riadok a správnu firmu.",
+      "Upravte slová, ak chcete, a potom ju odošlite, naplánujte, alebo ju nechajte osobe, ktorá na tento kanál odpovedá."
+    ],
+    "after": [
+      "Slová nesprávne? <strong>Poslať späť agentovi…</strong> s poznámkou. Agent ju prečíta cez <strong>Čítať vrátené správy</strong> a vráti prepísanie označené <strong>Prepísané</strong>.",
+      "Dôkazy nesprávne, napríklad zlý riadok alebo zlá firma? Prepísanie mení iba predmet, text a dôvod, nie dôkazy. Stlačte <strong>Preskočiť</strong>, povedzte agentovi, čo bolo zle, a požiadajte ho, aby pripravil náhradu ako novú žiadosť, s uvedením v dôvode, ktorú správu nahrádza. Pôvodná žiadosť už tú adresu drží a druhýkrát ju neprijme. Preskočená správa zostáva pod <strong>Preskočené</strong>; je odložená, nie zmazaná."
+    ],
+    "figure": {
+      "alt": "Odchádzajúce: pripravené e-maily na kontrolu vľavo, jeden otvorený vpravo s e-mailom najprv, potom prečo agent vybral tú osobu, čo zistil a jeho dôkazy.",
+      "caption": "Každá pripravená správa ukazuje dôvody a dôkazy agenta. Preskočiť, Poslať späť agentovi…, Naplánovať… a Odoslať e-mail sú všetko rozhodnutia osoby."
+    }
+  },
+  "learn": {
+    "title": "Opravte ho raz a ponechajte si ponaučenie",
+    "text": [
+      "Keď agenta opravíte, výslovne ho požiadajte, aby si ponaučenie pre túto úlohu uložil, napríklad: „Ulož si toto ako pravidlo pre výskum pivníc.“ Uloží ho pomocou <strong>Uloženie pamäte</strong> a môže vám ho prečítať nahlas; požiadajte ho o to a skontrolujte znenie.",
+      "Ponaučenie uložené týmto spôsobom v tímovej miestnosti sa uchová pre toho agenta a túto miestnosť. Neskoršia práca tam ho môže využiť, aj keď je automatické učenie agenta vypnuté. Je to poznámka, ktorú agent číta, nie zmena modelu, a neurobí z agenta niekoho, kto si pamätá každú konverzáciu.",
+      "Ponaučenia zo zdieľanej miestnosti nemusia byť uvedené na karte <strong>Spomienky</strong> agenta pod <strong>Vaše</strong> alebo <strong>Zdieľané s tímom</strong>: tie ukazujú, čo sa agent naučil s vami osobne, a čo uchováva pre celý tím. Prázdna karta neznamená, že ponaučenie sa stratilo; požiadajte agenta, aby vám ho prečítal. Pozri <memories>Čo si pamätá</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Rozšírte to po dobrom teste",
+    "steps": [
+      "Spustite jednu firmu a skontrolujte všetko: záznam, zdroje, správu a jej dôkazy. Opravte pokyny alebo uložte ponaučenie pre všetko, čo bolo zle.",
+      "Spustite ešte pár ďalších, napríklad päť, v jednej žiadosti, a skontrolujte ich rovnako.",
+      "Potom požiadajte o plný počet. Povedzte, koľko firiem sa počíta, a že firma, ktorú odmietne, sa stále zaznamená s dôvodom a nahradí sa z toho istého zoznamu."
+    ],
+    "after": [
+      "Jedno volanie prípravy obsahuje najviac 25 správ a jedna žiadosť až 1 000. Požiadajte agenta, aby veľkú úlohu držal v jednej žiadosti: Odchádzajúce ju potom vypíšu pod <strong>Žiadosti</strong> ako jednu úlohu. Správa na adresu, ktorú žiadosť už drží, sa nepridá dvakrát."
+    ]
+  },
+  "quality": {
+    "title": "Ako vyzerá dobrý výskum",
+    "items": [
+      "<strong>Miesto, značka a firma sú oddelené.</strong> Pivnica môže niesť názov pivovaru a viesť ju niekto iný. Pred pomenovaním skontrolujte, kto ju prevádzkuje.",
+      "<strong>Kontakty patria tam, kde sa našli.</strong> Verejná schránka alebo rezervačné číslo miesta patrí miestu, nie jeho majiteľovi: uchovajte ho pri firme, nie na zázname osoby. Žiadne odhadnuté adresy.",
+      "<strong>Pište tomu, kto adresu číta.</strong> Ak nikto nevie, kto číta schránku miesta, oslovte miesto, nie pomenovanú osobu.",
+      "<strong>Dátumy znamenajú to, čo hovoria.</strong> Dátum registrácie firmy nie je dátum, keď jej majiteľ prevzal toto miesto.",
+      "<strong>Prevádzkuje sa teraz, overené teraz.</strong> Stav v tabuľke je stará správa; aktuálne menu alebo otváracie hodiny sú dôkaz.",
+      "<strong>Každý fakt má zdroj:</strong> adresu, dátum čítania a to, ako si je agent istý. Zapisuje sa aj to, čo nemohol nájsť.",
+      "<strong>Odmietnuté firmy sa uchovajú.</strong> Zatvorená, duplicitná alebo mimo rozsahu; výskum a dôvod zostávajú v CRM.",
+      "<strong>Záznamy sa hľadajú skôr, než sa vytvoria,</strong> podľa názvu, adresy a IČO.",
+      "<strong>Správa tvrdí iba to, čo predávate,</strong> bez cien, úspor alebo dátumov, ktoré nie sú vo vašom dokumente s ponukou."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "terms": [
+      {
+        "term": "Na žiadosť",
+        "meaning": "Rola agenta na e-mailovom kanáli: číta a pripravuje, iba keď je požiadaný, a osoba stlačí Odoslať."
+      },
+      {
+        "term": "Iba na čítanie",
+        "meaning": "E-mailový kanál, ktorý Nessie číta, ale z ktorého zatiaľ neodosiela. Príprava správ stále funguje."
+      },
+      {
+        "term": "Na kontrolu",
+        "meaning": "Pripravená správa čakajúca na osobu v Odchádzajúcich."
+      },
+      {
+        "term": "U agenta",
+        "meaning": "Správa, ktorú ste poslali späť s poznámkou, čaká na prepísanie agentom."
+      },
+      {
+        "term": "Prepísané",
+        "meaning": "Prepísanie správy agentom, ktorú ste poslali späť, čaká vedľa vašej poznámky."
+      },
+      {
+        "term": "Preskočené",
+        "meaning": "Odložené bez odoslania. <strong>Skontrolovať znova</strong> ju vráti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Príprava nič neodosiela. Správy môže odoslať iba osoba, ktorá na tom kanáli môže odpovedať.",
+      "<strong>Skontrolovať prístup</strong> na karte <strong>Prístup</strong> agenta jednoducho povie, čo môže dosiahnuť a prečo.",
+      "Výskum agenta beží na jeho modeli a používa kredity vášho tímu, pokiaľ jeho model nebeží na vašom počítači: pozri <localModels>Modely AI na vašich vlastných počítačoch</localModels>.",
+      "Správy v Odchádzajúcich sú určené po jednej osobe. Ak chcete poslať rovnakú správu celému zoznamu, použite dávku oslovenia: pozri <outreach>Oslovovanie a Odchádzajúce</outreach>."
+    ]
+  }
+}

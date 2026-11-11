@@ -1,0 +1,69 @@
+{
+  "intro": "Pelanggan menulis kepada Anda di mana saja: obrolan di situs web Anda, Facebook, Instagram, kotak masuk bersama, atau pesan teks. Seseorang harus membaca semuanya, menjawab pertanyaan mudah, menindaklanjuti yang sulit, dan mengingat siapa mengatakan apa. Di Nessie, itu adalah satu kotak masuk yang dibagikan tim dan agen Anda, dengan satu catatan untuk setiap pelanggan di baliknya.",
+  "video": {
+    "label": "Kotak Keluar Klien: seseorang membuka pesan yang disiapkan agen, membaca alasan agen memilih kedai itu, mengirimnya, lalu mengembalikan pesan berikutnya kepada agen dengan catatan.",
+    "caption": "Seorang agen menyiapkan perkenalan untuk setiap kedai di dekat sini. Masing-masing menunggu di Kotak Keluar bersama alasannya hingga seseorang mengirimnya, menjadwalkannya, atau mengembalikannya."
+  },
+  "people": {
+    "title": "Orang dan agen dalam kotak masuk yang sama",
+    "text": "Setiap percakapan masuk ke <strong>Klien</strong>, apa pun saluran asalnya. Anda memutuskan apa yang boleh dilakukan agen di setiap saluran: membantu saat diminta, menyusun setiap balasan untuk disetujui seseorang, atau menjawab sendiri. Siapa pun dapat menekan <strong>Ambil alih</strong> pada sebuah percakapan, menjawabnya sendiri, lalu mengembalikannya. Ketika agen ragu, ia meminta bantuan dalam percakapan, alih-alih menebak.",
+    "figure": {
+      "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",
+      "caption": "Setelah Ambil alih, Anda menjawab sendiri; Lanjutkan balasan otomatis mengembalikan percakapan kepada agen."
+    },
+    "guide": "Cara menjawab, menugaskan, dan menyerahkan: <guide>panduan kotak masuk Klien</guide>."
+  },
+  "crm": {
+    "title": "Satu catatan untuk setiap pelanggan",
+    "text": "Orang dan bisnis, dengan bidang, email dan nomor mereka, tahap siklus hidup, serta setiap percakapan pada catatannya. Siapa pun yang menulis kepada Anda otomatis menjadi kontak; tambahkan sisanya secara manual, dari spreadsheet atau dari koneksi LinkedIn Anda. Agen membaca dan memperbarui catatan yang sama dengan orang yang mereka layani, sehingga prospek yang ditemukan melalui riset dan pertanyaan yang dijawab di situs web masuk ke catatan yang sama.",
+    "guide": "Cara mengimpor, menyimpan daftar, dan merapikan duplikat: <guide>Kontak dan CRM</guide>."
+  },
+  "phone": {
+    "title": "Obrolan situs web, Facebook, Instagram, dan pesan teks",
+    "text": "Pasang gelembung obrolan di situs web Anda dalam beberapa menit: pilih warna dan pesan sambutannya, pilih folder yang boleh dijawab agen, lalu tempelkan satu baris kode. Hubungkan Halaman Facebook dan akun Instagram Anda, dan pesan pribadinya masuk ke kotak masuk yang sama. Nomor seluler milik Anda juga membawa pesan teks masuk. WhatsApp sedang dalam perjalanan.",
+    "figure": {
+      "alt": "Halaman desain obrolan situs web, dengan langkah-langkah di sisi kiri dan pratinjau langsung gelembung serta panel obrolan di sisi kanan.",
+      "caption": "Rancang obrolan situs web dan lihat seperti yang akan dilihat pengunjung, lalu salin satu baris kode."
+    },
+    "guide": "Langkah demi langkah untuk setiap saluran: <guide>Hubungkan saluran pelanggan</guide>."
+  },
+  "mailboxes": {
+    "title": "Kotak surat bersama",
+    "text": "Hubungkan alamat yang sudah dimiliki bisnis Anda — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — dan seluruh tim menjawabnya dari Klien. Untuk email, agen menyiapkan balasan dan seseorang menekan Kirim, sehingga tidak ada yang keluar dari alamat perusahaan Anda tanpa dibaca seseorang."
+  },
+  "support": {
+    "title": "Dukungan pelanggan dari dokumen Anda sendiri",
+    "text": "Masukkan apa yang Anda ketahui ke dalam Dokumen: jam buka, kebijakan pengembalian, harga, dan jawaban atas dua puluh pertanyaan yang Anda terima setiap hari. Agen obrolan situs web menjawab dari folder yang Anda pilih, dan hanya dari folder itu. Apa pun yang tidak dapat dijawabnya diteruskan ke tim Anda."
+  },
+  "translation": {
+    "title": "Setiap bahasa",
+    "text": "Seorang pelanggan menulis dalam bahasa Jepang; Anda membacanya dalam bahasa Inggris dengan satu tekanan pada <strong>Terjemahkan pesan</strong>, dan balasan Anda kembali dalam bahasa pelanggan. Pesan penjangkauan diterjemahkan untuk setiap orang ke dalam bahasa yang tercatat pada catatan kontak mereka, dan Anda melihat setiap terjemahan sebelum dikirim. Bahasa yang dikuasai setiap rekan kerja adalah pengaturan, bukan tebakan."
+  },
+  "newsletter": {
+    "title": "Buletin, penjangkauan, dan Kotak Keluar",
+    "text": "Susun buletin dari blok, uji di kotak masuk Anda sendiri, dan kirim ke daftar kontak dari kotak surat Anda sendiri, lalu lihat siapa yang membuka, mengklik, atau berhenti. Untuk pesan singkat kepada banyak orang — toko tutup pada hari Senin — satu kumpulan penjangkauan dikirim lewat pesan teks atau email dan setiap balasannya masuk ke kotak masuk. Dan ketika Anda meminta agen menulis kepada setiap kafe yang ditemukannya, setiap pesan menunggu di Kotak Keluar beserta alasan agen hingga Anda menekan Kirim.",
+    "figure": {
+      "alt": "Dialog Tinjau dan kirim untuk satu kumpulan penjangkauan, dengan salurannya, penerimanya, orang yang dikecualikan, dan contoh pesan dalam setiap bahasa.",
+      "caption": "Sebelum kumpulan penjangkauan dikirim, Anda melihat apa yang akan dikatakan setiap bahasa dan siapa yang dikecualikan."
+    },
+    "guide": "Baca <newsletters>Buletin dan formulir</newsletters> dan <outreach>Penjangkauan dan Kotak Keluar</outreach>."
+  },
+  "social": {
+    "title": "Media sosial, melalui peramban",
+    "text": "Agen memiliki <browsers>peramban</browsers> — di cloud, atau di komputer Anda. Masukkan akun Facebook, Instagram, atau TikTok perusahaan ke peramban tim sekali saja, berikan agen pemasaran akses peramban, dan ia bekerja di sana seperti Anda: menerbitkan postingan yang sudah Anda setujui, membalas komentar dengan suara Anda, dan melaporkan kembali."
+  },
+  "start": {
+    "title": "Mulai dalam satu sore",
+    "steps": [
+      "Buka <strong>Klien</strong> dan tekan <strong>Coba Klien gratis selama sebulan</strong>.",
+      "Di bawah <strong>Admin</strong> › <strong>Klien</strong> › <strong>Saluran</strong>, tambahkan <channels>obrolan situs web atau Halaman Facebook Anda</channels>.",
+      "Tempatkan agen di saluran itu dan pilih <strong>Draf untuk persetujuan</strong>, sehingga Anda melihat setiap balasan sebelum dikirim.",
+      "<crm>Impor kontak Anda</crm> dari spreadsheet, dan masukkan pelanggan tetap ke dalam sebuah daftar.",
+      "Kirim daftar itu <outreach>pesan penjangkauan</outreach> atau <newsletters>buletin</newsletters> pertamanya."
+    ]
+  },
+  "close": {
+    "see": "Lihat bagaimana ini berjalan untuk <restaurant>restoran</restaurant>, <shop>toko</shop>, <hotel>hotel</hotel>, atau <escapeRoom>ruang escape</escapeRoom>, atau baca bagaimana <sales>departemen penjualan</sales> berjalan di saluran yang sama.",
+    "cta": "Minta undangan"
+  }
+}

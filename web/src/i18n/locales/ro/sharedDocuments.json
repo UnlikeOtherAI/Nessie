@@ -1,0 +1,71 @@
+{
+  "intro": "Majoritatea echipelor își păstrează cunoștințele în patru locuri deodată: un drive partajat, un wiki pe care nu-l actualizează nimeni, foi de calcul trimise pe e-mail și căsuța de intrare a celui care a scris ultima versiune. Agenții nu pot ajuta cu documente pe care nu le găsesc. În Nessie, planurile, notele, foile de calcul și fișierele cu care lucrează echipa dvs. trăiesc într-un singur loc, iar agenții dvs. lucrează în ele alături de dumneavoastră — cu același acces ca toți ceilalți.",
+  "figures": {
+    "tree": {
+      "alt": "Documente din Nessie, cu un arbore de dosare în stânga și documentul Launch plan deschis în dreapta.",
+      "caption": "Lansarea de primăvară a unui lanț de cafenele: planul, rețetele, ofertele furnizorilor, costurile meniului și fotografiile, într-un singur dosar."
+    },
+    "spreadsheet": {
+      "alt": "O foaie de calcul în Nessie, cu un filtru aplicat și un banner pentru o versiune salvată înainte ca un agent să șteargă rânduri.",
+      "caption": "Un agent a șters trei rânduri. Nessie a salvat întâi o versiune și spune acest lucru."
+    },
+    "share": {
+      "alt": "Dialogul Partajează pentru un document, cu o persoană care îl poate edita.",
+      "caption": "Partajați din propriile documente, ca vizualizare sau editare, în două clicuri."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Un singur loc pentru ce scrie echipa dvs.",
+      "text": [
+        "Fiecare persoană are <strong>Documentele mele</strong>. Fiecare proiect are propriul dosar, în proiect și în Documente. Spațiile păstrează ce împărtășește un grup, precum politicile întregii companii. Încărcați orice — PDF-uri, fișiere Office, fotografii, arhive — sau scrieți în Nessie: documente, foi de calcul pe care mai mulți oameni le editează deodată și wireframe-uri pe care se poate face clic. Răsfoiți totul în coloane, arbore sau listă, pe computer sau pe telefon."
+      ]
+    },
+    "agents": {
+      "title": "Agenții citesc și scriu acolo unde lucrați",
+      "items": [
+        "<strong>Întrebați și găsește documentul.</strong> Un agent caută în documentele pe care are voie să le citească și răspunde pe baza lor.",
+        "<strong>Urmăriți-l cum scrie.</strong> Când un agent scrie un raport, vedeți textul sosind pe măsură ce îl scrie. Îl opriți în orice moment și nu se salvează nimic.",
+        "<strong>Un asistent lângă fiecare document.</strong> Apăsați <strong>Asistent</strong> pe orice document deschis și cereți o modificare; agentul editează pagina pe care o priviți.",
+        "<strong>Foi de calcul în timp real.</strong> Un agent completează sau pune în ordine o foaie de calcul cât timp urmăriți celulele schimbându-se, iar toată lumea vede cine se află în ea."
+      ]
+    },
+    "control": {
+      "title": "Dumneavoastră decideți cine vede ce",
+      "text": [
+        "Locul în care trăiește un document decide cine îl poate vedea: documentele dumneavoastră vă aparțin, documentele unui proiect aparțin proiectului, iar un spațiu este deschis persoanelor pe care le adăugați. Agenții urmează exact aceleași reguli — un agent care nu are voie într-un spațiu nu poate să-l citească, oricine ar cere. Informații spune în cuvinte simple cine poate vedea orice document."
+      ],
+      "items": [
+        "<strong>Ciornele agenților așteaptă după dumneavoastră.</strong> Ce redactează un agent este marcat pentru verificare. Vedeți modificările, cereți altele într-un comentariu sau publicați.",
+        "<strong>Fiecare modificare este o versiune.</strong> Reveniți la orice versiune anterioară, făcută de o persoană sau de un agent. Foile de calcul se salvează singure, înainte de orice operațiune distructivă.",
+        "<strong>Ștergerea cere confirmare de două ori</strong> atunci când ar șterge pentru toată lumea un dosar plin de muncă."
+      ]
+    },
+    "watch": {
+      "title": "Agenți care țin sub observație",
+      "text": [
+        "Spuneți unui agent să verifice un dosar de proiect ori de câte ori cineva salvează în el. Așteaptă până se opresc modificările, citește exact ce s-a schimbat și raportează în canalul ales de dumneavoastră — verificând un contract față de regulile dvs., ținând un rezumat la zi sau spunând echipei că lista de prețuri s-a schimbat."
+      ]
+    },
+    "anywhere": {
+      "title": "Pe telefon, pe computer, în ChatGPT",
+      "text": [
+        "Încărcați fotografii direct de pe telefon într-un dosar și trimiteți un document prin foaia de partajare a telefonului. Cu aplicația Nessie Computer, un dosar de pe propriul computer păstrează o copie a documentelor echipei, sincronizată în ambele sensuri. Iar ChatGPT, Claude și alte aplicații AI pe care le conectați pot citi și edita aceleași documente ca dumneavoastră."
+      ]
+    },
+    "try": {
+      "title": "Încercați-l în cinci minute",
+      "steps": [
+        "Deschideți <strong>Documente</strong> și alegeți <strong>Nou</strong> → <strong>Dosar</strong>. Numiți-l după ceva la care lucrați.",
+        "Trageți în el câteva fișiere: o listă de prețuri, un contract, notele din luna trecută.",
+        "Într-o conversație, cereți asistentului dvs. personal să le citească și să scrie un rezumat de o pagină în același dosar. Urmăriți-l cum scrie.",
+        "Deschideți rezumatul, apăsați <strong>Editați</strong> și schimbați o linie. Apoi deschideți <strong>Istoricul versiunilor</strong> ca să vedeți ambele versiuni.",
+        "Faceți clic dreapta pe rezumat, alegeți <strong>Partajare…</strong> și partajați-l cu un coleg."
+      ],
+      "after": [
+        "Fiecare pas este explicat în ghiduri: <documents>Documente</documents>, <spreadsheets>Foi de calcul</spreadsheets> și <folderSync>Sincronizarea documentelor cu computerul</folderSync>."
+      ]
+    }
+  },
+  "cta": "Vorbiți cu noi despre documentele dumneavoastră"
+}

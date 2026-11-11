@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Há duas formas de escrever a muitos clientes sem que alguém escreva a mesma mensagem quarenta vezes. Um <strong>lote de prospeção</strong> é uma mensagem curta enviada a todos os de uma lista de contactos, por um canal de texto ou de email, verificada e enviada uma vez. A <strong>Caixa de saída</strong> guarda mensagens que um agente escreveu, uma para cada pessoa, como uma apresentação a cada café que encontrou, e você verifica-as uma a uma.",
+      "Nada sai até uma pessoa carregar em Enviar ou agendar. Para um email desenhado para uma lista inteira, use antes uma <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Lotes</strong> lista todos os lotes, com <strong>Novo lote</strong> no topo.",
+      "<strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Modelos</strong> guarda os textos que a sua equipa reutiliza.",
+      "Abra uma lista de contactos em <strong>Contactos</strong> e carregue em <strong>Enviar mensagem a esta lista…</strong> para iniciar um lote para ela. Num ecrã estreito, está em <strong>Mais</strong>.",
+      "<strong>Clientes</strong> › <strong>Caixa de saída</strong> fica por cima da Caixa de entrada: <strong>Para rever</strong>, <strong>Agendadas</strong>, <strong>Com o agente</strong>, <strong>Enviadas</strong> e <strong>Ignoradas</strong>.",
+      "Quando um agente preparou mensagens, o seu cartão na conversa tem <strong>Rever na Caixa de saída</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Um canal de texto ou de email ligado aos Clientes, e permissão para responder nele. Veja <channels>Canais dos clientes</channels>.",
+      "Uma lista de contactos com as pessoas que quer alcançar. Veja <lists>Contactos e o CRM</lists>.",
+      "Para mensagens de marketing, consentimento confirmado no registo de cada pessoa. As pessoas sem ele ficam de fora, indicadas para si."
+    ]
+  },
+  "batch": {
+    "title": "Enviar uma mensagem a uma lista",
+    "steps": [
+      "Vá a <strong>Clientes</strong> › <strong>Prospeção</strong> e carregue em <strong>Novo lote</strong>.",
+      "Dê-lhe um <strong>Nome</strong>. Só a sua equipa o vê.",
+      "Em <strong>Enviar a partir de</strong>, escolha o canal, e em <strong>Para</strong>, a lista de contactos.",
+      "Escolha a <strong>Finalidade</strong>. <strong>Marketing</strong> chega apenas às pessoas cujo consentimento de marketing está confirmado. <strong>Serviço</strong> é para algo que as pessoas precisam de saber, como um encerramento, e nunca chega a quem respondeu STOP.",
+      "Escolha um modelo aprovado, ou escolha <strong>Escrever a minha própria mensagem</strong> e escreva-a. Um email precisa também de um <strong>Assunto</strong>. Acrescente um campo, como o primeiro nome, e cada pessoa recebe a sua versão.",
+      "Carregue em <strong>Criar rascunho</strong>. Abre-se a página do lote, que guarda cada alteração à medida que a faz.",
+      "Para chegar a cada pessoa na sua própria língua, ative <strong>Traduzir para cada pessoa</strong>. Em <strong>Quando</strong>, escolha <strong>Assim que carregar em Enviar</strong> ou <strong>Numa hora que escolher</strong>.",
+      "Carregue em <strong>Rever…</strong>. O Nessie lê a lista e mostra quem a recebe, quem não recebe e porquê, um exemplo em cada língua, e o custo estimado.",
+      "Carregue em <strong>Enviar para … pessoas</strong>, ou em <strong>Agendar para … pessoas</strong> se escolheu uma hora."
+    ],
+    "after": [
+      "As mensagens saem a um ritmo de algumas por minuto, e pode sair da página. Cada uma é uma conversa comum, por isso uma resposta chega à Caixa de entrada de Clientes, marcada com o lote de onde veio."
+    ],
+    "figure": {
+      "alt": "A janela Rever e enviar de um lote, com o seu canal, os destinatários, as pessoas excluídas e uma mensagem de exemplo em cada língua.",
+      "caption": "Rever mostra exatamente o que cada língua vai dizer, e quem fica de fora, antes de qualquer envio."
+    }
+  },
+  "delivery": {
+    "title": "Acompanhe um lote enquanto envia",
+    "text": [
+      "Abra o lote a partir de <strong>Lotes</strong>. A página contabiliza o que foi enviado, respondido, falhado, não enviado e não confirmado, e os <strong>Destinatários</strong> listam cada pessoa com o que aconteceu. <strong>Mostrar destinatários</strong> restringe a lista, e uma linha abre a conversa dessa pessoa.",
+      "Se o envio parar — por falta de crédito de texto, por exemplo —, a página indica porquê. Corrija e carregue em <strong>Retomar</strong>. Uma pausa por limite de um fornecedor continua sozinha. Para parar um lote, abra <strong>Mais</strong> › <strong>Parar envio</strong>; as mensagens já enviadas não podem ser retiradas."
+    ]
+  },
+  "templates": {
+    "title": "Guarde textos em modelos",
+    "steps": [
+      "Vá a <strong>Clientes</strong> › <strong>Prospeção</strong> › <strong>Modelos</strong> e carregue em <strong>Novo modelo</strong>.",
+      "Preencha o <strong>Nome</strong>, a <strong>Finalidade</strong> e a <strong>Escrito primeiro em</strong>, depois carregue em <strong>Criar modelo</strong>.",
+      "Escreva o texto para cada canal. Uma mensagem de texto pode ter até 1.600 caracteres; um email tem assunto e mensagem.",
+      "Carregue em <strong>Acrescentar uma língua</strong>, ou use <strong>Traduzir…</strong> na primeira língua, para acrescentar as restantes.",
+      "Para o WhatsApp, abra o menu do texto e escolha <strong>Enviar para aprovação</strong>. A Meta verifica cada texto do WhatsApp antes de poder abrir uma conversa."
+    ],
+    "after": [
+      "Um modelo pode também ser inserido numa resposta na Caixa de entrada com <strong>Inserir modelo</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Verifique o que um agente preparou",
+    "steps": [
+      "Peça a um gestor do canal que acrescente o agente da sua equipa ao canal de texto ou de email com <strong>A pedido</strong>. Numa conversa com esse agente, peça-lhe que prepare mensagens para verificar em vez de as enviar.",
+      "O agente publica um cartão a dizer quantas preparou. Carregue em <strong>Rever na Caixa de saída</strong>, ou abra <strong>Clientes</strong> › <strong>Caixa de saída</strong> › <strong>Para rever</strong>.",
+      "Abra uma mensagem. A mensagem aparece primeiro, com o destinatário e o remetente. Por baixo, <strong>Porque esta mensagem</strong> mostra porque é que o agente escolheu essas pessoas, o que encontrou e as provas.",
+      "Terminou com uma parte do raciocínio? Carregue no seu título para a dobrar. Fica dobrada em todas as mensagens que abrir neste dispositivo; carregue de novo para a abrir.",
+      "Edite o assunto ou o texto, se quiser. <strong>Desfazer as minhas edições</strong> repõe a versão do agente.",
+      "Carregue em <strong>Enviar email</strong> ou <strong>Enviar texto</strong>, ou em <strong>Agendar…</strong> para enviar mais tarde. Abre-se a mensagem seguinte."
+    ],
+    "after": [
+      "Não está bem? <strong>Devolver ao agente…</strong> pede uma nova redação com a sua nota, que pode aplicar-se a todas as mensagens do mesmo pedido. <strong>Ignorar</strong> põe uma de parte; <strong>Rever de novo</strong> traz-a de volta.",
+      "Para configurar um agente que pesquisa uma lista de empresas e prepara uma mensagem para cada uma, veja <salesAgent>Configurar um agente de pesquisa comercial</salesAgent>."
+    ],
+    "figure": {
+      "alt": "A Caixa de saída, com uma lista de emails preparados para rever e um aberto ao lado: primeiro o email, depois porque é que o agente escolheu essa pessoa.",
+      "caption": "Cada mensagem preparada traz as razões e as provas do agente, para que possa decidir depressa."
+    }
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Rascunho",
+        "meaning": "Um lote em configuração. Nada é enviado."
+      },
+      {
+        "term": "Proposto",
+        "meaning": "Um agente escreveu o lote e aguarda que uma pessoa o aprove."
+      },
+      {
+        "term": "Agendado",
+        "meaning": "O lote sai à hora indicada. Cancele-o para alterar algo."
+      },
+      {
+        "term": "A enviar",
+        "meaning": "As mensagens estão a sair, algumas por minuto."
+      },
+      {
+        "term": "Em pausa",
+        "meaning": "O envio parou. A página indica se aguarda por si ou se continua sozinho."
+      },
+      {
+        "term": "Não enviado",
+        "meaning": "Uma pessoa da lista ficou de fora, com o motivo: respondeu STOP, sem consentimento, sem número, ou um lote nas últimas 24 horas."
+      },
+      {
+        "term": "Não confirmado",
+        "meaning": "O fornecedor aceitou a mensagem mas nunca indicou se chegou. Não é reenviada, para que ninguém a receba duas vezes."
+      },
+      {
+        "term": "Para rever",
+        "meaning": "Uma mensagem preparada à espera de uma pessoa na Caixa de saída."
+      },
+      {
+        "term": "Com o agente",
+        "meaning": "Uma mensagem que devolveu com uma nota, à espera da nova redação do agente."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um lote chega a no máximo 500 pessoas, e ninguém recebe mais do que um lote em 24 horas.",
+      "As mensagens de texto de marketing recebem uma linha para cancelar, e os emails de marketing uma ligação para cancelar a subscrição, acrescentadas por si.",
+      "Quando um agente propõe um lote, um gestor desse canal aprova-o a partir do cartão na sua conversa.",
+      "Pode configurar lotes de WhatsApp e obter a aprovação dos seus modelos, mas os lotes de WhatsApp ainda não são entregues. Use texto ou email por enquanto.",
+      "A Caixa de saída funciona para canais de texto e de email. O Assistente Pessoal não prepara mensagens da Caixa de saída; quem as prepara é um agente do canal."
+    ]
+  }
+}

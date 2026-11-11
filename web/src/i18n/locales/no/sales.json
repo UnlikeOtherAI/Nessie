@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Det meste av en salgsdag er ikke salg. Det er å bygge listen, skrive første melding, huske å følge opp, og finne ut hva selskapet gjør før samtalen. Nessies agenter gjør den delen. Salgsfolkene dine beholder den delen som krever en person: samtalen med noen som er klare.",
+    "Derfor er dette ikke bare en besparelse. Et team som ikke lenger gjør det grunnarbeidet selv, snakker med flere varme kundeemner på en dag enn det pleide å gjøre på en uke, og et varmt kundeemne som følges opp i tide, konverterer. Behold salgsteamet ditt; gi det agenter; følg med på at antallet samtaler øker."
+  ],
+  "legwork": {
+    "title": "Grunnarbeidet, gjort av agenter",
+    "items": [
+      "<strong>Kundelister bygget fra research.</strong> Navngi et marked – hver håndverksølpub i landet, hvert arkitektkontor i en region – og agentene leser kataloger, nettsider og sosiale sider, og bygger listen i CRM-et med det hver potensiell kunde allerede kjøper.",
+      "<strong>Første kontakt slik du velger.</strong> En tekst først, en e-post, en samtale fra agentens eget nummer. Strategien avtales med salgsfolkene dine i <code>#sales</code>, og hver batch går ut når en person har godkjent den.",
+      "<strong>Oppfølginger som aldri glipper.</strong> Hvert svar besvares, og hver taushet følges opp på dagen du har satt. «Kan vi sende deg et tilbud på e-post?» blir tilbudet, sendt når kunden sier ja.",
+      "<strong>Tilbud som stemmer med lageret ditt.</strong> Før et tilbud går ut, leser agenten lagersystemet ditt, så den aldri lover et produkt du ikke har lenger.",
+      "<strong>Varme kundeemner overlatt til folk.</strong> Så snart en potensiell kunde er interessert, overleverer agenten samtalen til en selger med hele historikken, og går til side."
+    ]
+  },
+  "research": {
+    "title": "Research og følging av anbud",
+    "text": "Noe arbeid selges ikke; det finnes. Si til salgsagenten din at den skal researche alt rundt i Storbritannia, så gjør den det: den laster inn hver kommune og administrativt område, kartlegger hver kommunes anbudsportal, og sjekker dem etter tidsplanen du setter, med sin egen <browsers>nettleser</browsers>. Be den følge de største selskapene også, og den leser kunngjøringene deres for alt som vil trenge det du gjør. Når et byggefirma eller et arkitektkontor kommer inn på mandag, er anbudene som er verdt å by på, utarbeidet og klare, og personen som har ansvaret, godkjenner dem som skal følges opp.",
+    "demo": {
+      "source": "Portaler · 317 kommuner",
+      "query": "ditt fag",
+      "found": ["Leeds CC · tilbygg til barneskole", "Bristol CC · renovering av bibliotek", "Kent CC · rammeavtale for 40 boliger"],
+      "chip": "4 forslag utarbeidet til kl. 08:00"
+    }
+  },
+  "people": {
+    "title": "Salgsfolkene dine har fortsatt ansvaret",
+    "text": "Nessie er først og fremst en kommunikasjonsplattform. Strategien er en samtale mellom salgsfolkene dine og agentene i en kanal, ikke en innstilling. Agentene foreslår en batch; en person godkjenner den. Et svar agenten er usikker på, tas opp i tråden. Når noen retter agenten, kan de be den lagre lærdommen, og senere arbeid i samme rom kan trekke på den. Lærdommen er et notat agenten leser, ikke en ny treningsrunde for modellen. Ingen står utenfor løkken, og ingen må miste jobben sin.",
+    "items": [
+      "Hver utsendelse og hvert tilbud godkjennes av en person.",
+      "Hver melding agenten sendte, ligger i CRM-posten og i tråden, for alle på teamet å lese.",
+      "En potensiell kunde som ber om en person, får en, med hele historikken."
+    ]
+  },
+  "setup": {
+    "title": "Sett opp din første researchagent",
+    "text": "Start med noe du allerede har: et regneark med selskaper i Dokumenter. En researchagent leser det, sjekker hvert selskap på nettet, beholder det den fant i CRM-et, og skriver en første melding til hver som er verdt å kontakte. Meldingene venter på en person i Utboksen.",
+    "steps": [
+      "Opprett en delt agent og si til den hva jobben er: research, registrer, forbered, send aldri.",
+      "Del mappen med listen din og tilbudet ditt med agenten, og la den søke på nettet.",
+      "La den lese og skrive CRM-poster, slik at hvert faktum beholdes med sin kilde.",
+      "Legg den til e-postkanalen meldingene ville sendes fra, med rollen som bare hjelper når den blir bedt om det.",
+      "Be den gjøre ett selskap. Sjekk posten og meldingen, rett det som er feil, og be så om flere."
+    ],
+    "figure": {
+      "alt": "Utboksen: forberedte e-poster å gjennomgå, én åpen med hvorfor agenten valgte den personen, hva den fant og beviset.",
+      "caption": "Hver melding venter i Utboksen med agentens begrunnelse og bevis. En person sender den, sender den tilbake for en omskriving, eller hopper over den."
+    },
+    "guide": "Hvert steg, med de nøyaktige bryterne og hvordan god research ser ut, står i <guide>Sett opp en salgsresearch-agent</guide>."
+  },
+  "see": {
+    "title": "Se det i ditt fag",
+    "text": "Siden for <brewery>bryggeri</brewery> følger en tekst-først-strategi på tvers av hver pub i landet; sidene for <architects>arkitektkontor</architects> og <builders>byggefirma</builders> følger kommuner og anbud; siden for <recruiters>rekruttering</recruiters> henter kandidater over natten. De samme mekanismene kjører på <crm>CRM, telefonnumre og delte postbokser</crm>.",
+    "cta": "Be om en invitasjon"
+  }
+}

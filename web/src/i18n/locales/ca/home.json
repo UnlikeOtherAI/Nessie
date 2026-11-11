@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Executa’l on han de viure les teves dades.",
-        "text": "Allotja Nessie a la infraestructura que triïs, gratis per a l’ús intern de la teva organització."
+        "text": "Les empreses poden allotjar la plataforma Nessie a la infraestructura de la seva organització. Instal·la Nessie Computer per connectar el teu ordinador."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Sol·licita una invitació"
     },
     "selfHost": {
-      "title": "Prefereixes allotjar-lo tu?",
-      "text": "Executa Nessie per a l’ús intern de la teva organització, a la infraestructura que triïs.",
-      "cta": "Guia d’allotjament"
+      "title": "Allotjament empresarial",
+      "text": "Les empreses poden desplegar la plataforma Nessie a la seva pròpia infraestructura. Per connectar el teu ordinador, instal·la Nessie Computer.",
+      "cta": "Guia d’allotjament empresarial"
     },
     "byo": {
       "title": "Porta els teus propis comptes d’IA",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Tria tu",
-        "label": "la infraestructura per a l’ús intern de la teva organització"
+        "label": "d’infraestructura per a allotjament empresarial"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "dades",
         "value": "Fet a la UE",
-        "detail": "La teva infraestructura, les teves dades"
+        "detail": "Allotjament empresarial a la teva infraestructura"
       }
     }
   },

@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "The CRM is your team's record of the people and businesses you work with: their details, their lifecycle stage, the conversations you had and what you promised to do next. Everyone who writes to a channel becomes a contact, so the record fills itself as customers write. Agents read and update the same records, as the person they work for."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>People</strong> lists everyone. Open the row to show each lifecycle stage on its own.",
+      "Under <strong>Contacts</strong> you also find <strong>Not in your CRM yet</strong>, <strong>Contact forms</strong>, your <strong>Lists</strong> and, when there are any, <strong>Merge suggestions</strong>.",
+      "<strong>Clients</strong> › <strong>Businesses</strong> has <strong>All</strong> for companies and <strong>Locations</strong> for their shops, offices and sites.",
+      "In a conversation, the customer's details beside it have <strong>Open person</strong>."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Your team's CRM is DeepCRM, linked to your team automatically. If a page says customer records are not set up, a team owner or admin presses <strong>Check CRM connection</strong>, which opens the DeepCRM app page."
+    ]
+  },
+  "add": {
+    "title": "Add contacts",
+    "text": [
+      "People who write to one of your channels are added by themselves. To add the rest, press <strong>+</strong> beside <strong>Contacts</strong> and choose <strong>Add contacts</strong>."
+    ],
+    "steps": [
+      "Under <strong>How</strong>, choose <strong>By hand</strong>, <strong>Import</strong> or <strong>Paste text</strong>.",
+      "For an import, choose where from: <strong>File</strong> takes a CSV or Excel file with one row per person and a header row; <strong>LinkedIn</strong> takes the Connections file from LinkedIn's data download, and the dialog shows how to get it. Where your Nessie offers them, you can also read a Mailchimp audience, or paste any text with people in it and press <strong>Find contacts</strong>.",
+      "Optionally put everyone into a list under <strong>Add to list</strong>.",
+      "Check who was found and untick anyone you do not want. Nobody is messaged, and someone who is already a contact is not added twice.",
+      "Press <strong>Add … contacts</strong>, then <strong>Done</strong>."
+    ],
+    "figure": {
+      "alt": "The Add contacts dialog with By hand, Import and Paste text, and the import sources File and LinkedIn.",
+      "caption": "Add contacts by hand, from a file or LinkedIn export, or from pasted text."
+    }
+  },
+  "lists": {
+    "title": "Group people in lists",
+    "text": [
+      "A list is a named group of contacts for one purpose, such as workshop guests or a call sheet. A contact can be in several lists, and everyone in your team sees them. Press <strong>+</strong> beside <strong>Contacts</strong> › <strong>New list</strong>, give it a <strong>Name</strong> and press <strong>Create list</strong>. Add people with <strong>Add to list</strong> on their rows.",
+      "A list's page is where you start a <newsletters>newsletter</newsletters> or an <outreach>outreach batch</outreach> to it. Deleting a list keeps everyone in it as a contact."
+    ]
+  },
+  "record": {
+    "title": "Work on a person's record",
+    "text": [
+      "Open someone from <strong>People</strong>. <strong>Overview</strong> shows who they are, their follow-ups, the latest note and their relationships. <strong>Timeline</strong> is the history: press <strong>Add note</strong>, or <strong>Log interaction</strong> for a call, meeting or email. <strong>Conversations</strong> lists every conversation with them across channels, and <strong>Details</strong> holds their fields.",
+      "Press <strong>Add follow-up</strong> for something to do later; it appears in <strong>Clients</strong> › <strong>Tasks</strong>. To hear when a record changes, press the eye button and choose <strong>Watch changes</strong>: say which changes count, and whether to message you or tell an agent."
+    ],
+    "figure": {
+      "alt": "A person's record in the CRM, with their details, lifecycle stage, follow-ups and latest note.",
+      "caption": "A person's record: who they are, what happened, and what comes next."
+    }
+  },
+  "businesses": {
+    "title": "Businesses and locations",
+    "text": [
+      "Go to <strong>Businesses</strong> › <strong>All</strong> and press <strong>Add business</strong>. A business record has <strong>Details</strong>, <strong>Next steps</strong> and <strong>Relationships</strong>. When your CRM has the corresponding record types set up, <strong>People</strong> and <strong>Locations</strong> show its staff and sites. Under <strong>Locations</strong>, <strong>Add location</strong> records a shop, office or site.",
+      "Open <strong>Relationships</strong> to view or link existing records. Each <strong>Relationship</strong> reads as one sentence showing who relates to whom: <strong>Contacts → works at → Harbour Bakery</strong>. Press <strong>Choose from Contacts</strong>, choose the person, then check <strong>This will link</strong> before pressing <strong>Link record</strong>. <strong>Change</strong> reopens the search; <strong>Cancel</strong> closes it without adding a link. Some relationships let you choose a record type first. <strong>Unlink</strong> removes only the link and keeps the record. Relationship names and record types come from your CRM. Definitions with identical names keep separate links; check the records linked below, and ask a CRM administrator if you are unsure which definition to use. To browse all records of the current type, open <strong>Details</strong> → <strong>Open record directory</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Keep the records tidy",
+    "items": [
+      "<strong>Not in your CRM yet</strong> lists people who wrote to you but have no record. Press <strong>Link</strong> to attach them to the right person, or <strong>Create person</strong>.",
+      "Open <strong>Merge suggestions</strong> under <strong>Contacts</strong>, or use the card on the <strong>Dashboard</strong>. Each row compares a contact with another contact or a CRM record. Their pictures sit on either side of the central arrows, with a clear gap and text extending outwards. The reason, such as the same phone, email or name, helps you decide whether they match. <strong>Merge</strong> opens a review where you choose which contact to keep; <strong>Unmerge</strong> undoes a merge. <strong>Link</strong> opens the contact so you can choose its CRM record. The dismiss button removes a suggestion from the open list.",
+      "When a customer mentions a new detail in a message — a new colleague, a phone number — a <strong>Found in this message</strong> block offers to add it. Press <strong>Add</strong>, or dismiss it.",
+      "<strong>Fields</strong>, at the top of People and Businesses, lets a team owner or admin add custom fields such as a membership number or a contract date.",
+      "Open a person or business and choose <strong>Delete</strong> from the page actions (under <strong>More</strong> on narrow screens). Confirm to remove it from active views without erasing it. Relationship rules can block deletion or also remove related records and links. Notes are independent records: use <strong>Open record</strong> on a Timeline entry to delete it separately.",
+      "To recover a person, open <strong>People</strong> → <strong>Deleted</strong>. Business and other record directories have <strong>Show records</strong> → <strong>Deleted</strong>. Open the record and choose <strong>Restore</strong>. Reload keeps the selected view. DeepCRM checks your current permission and may refuse a restore that conflicts with current records or links.",
+      "If the CRM asks for confirmation, review it before pressing <strong>Confirm</strong>. Closing keeps the pending action available in this browser tab after reload. If a response is lost, use <strong>Check record</strong>; Nessie reads the original record without repeating the mutation. An unknown result remains unknown until it can be checked.",
+      "A CRM request that needs a different administrator’s approval stays blocked here, including after reload. This page cannot resume that approval because its continuation was not retained. Ask an eligible CRM administrator to review the record separately. <strong>Check record</strong> reads only the current record state; it does not approve the request."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Contact",
+        "meaning": "Anyone who wrote to a connected channel, or whom you added."
+      },
+      {
+        "term": "People",
+        "meaning": "Everyone in your CRM, with the emails and numbers they write from."
+      },
+      {
+        "term": "Not in your CRM yet",
+        "meaning": "Someone who wrote to a channel but has no person in your CRM yet."
+      },
+      {
+        "term": "Business",
+        "meaning": "A company you sell to: a prospect or a client."
+      },
+      {
+        "term": "Location",
+        "meaning": "A place a business has: a shop, an office, a site."
+      },
+      {
+        "term": "Lifecycle stage",
+        "meaning": "Where a person is, from prospect to client, in your CRM's own stages."
+      },
+      {
+        "term": "Merge suggestions",
+        "meaning": "Two contacts that may be the same person."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Lists and contacts belong to the selected team. Another team in your organization does not see them.",
+      "Merging contacts takes a manager of every channel the contacts came through.",
+      "An import never messages anyone. Marketing reaches people only once their consent is confirmed on their record.",
+      "A record watch uses your team's credits to check changes as they arrive."
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Ett nyhetsbrev är ett designat e-postmeddelande som skickas en gång till en kontaktlista, från din egen postlåda. Du bygger det av block, testar det i din egen inkorg, skickar eller schemalägger det, och ser vem som öppnade det, vad de klickade på och vem som avslutade.",
+      "Anmälningsformulär och kontaktformulär är hur personer hamnar på dina listor från din webbplats. En agent kan förbereda en kampanj åt dig, men det är bara en person som skickar den."
+    ]
+  },
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "<strong>Clients</strong> › <strong>Nyhetsbrev</strong> har fyra rader: <strong>Kampanjer</strong>, <strong>Resultat</strong>, <strong>Anmälningsformulär</strong> och <strong>Inställningar</strong>.",
+      "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformulär</strong> innehåller de formulär som personer skriver till dig genom.",
+      "Öppna en kontaktlista och tryck på <strong>Skicka ett nyhetsbrev till den här listan</strong> eller <strong>Anmälningsformulär för den här listan</strong>, så är listan redan vald."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "En teampostlåda att skicka från, ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar går tillbaka dit.",
+      "En kontaktlista. Se <lists>Kontakter och CRM</lists>.",
+      "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande."
+    ]
+  },
+  "campaign": {
+    "title": "Skriv och skicka en kampanj",
+    "steps": [
+      "Gå till <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong> och tryck på <strong>Ny kampanj</strong>.",
+      "Ge den ett <strong>Namn</strong> för ditt team, välj vem du ska <strong>Skicka till</strong>, välj en layout eller design under <strong>Börja från</strong>, och tryck på <strong>Skapa kampanj</strong>.",
+      "Kampanjsidan listar vad som fortfarande behövs under <strong>Kontrollera före utskick</strong>. Välj <strong>Från</strong>-adressen och skriv <strong>Ämnesraden</strong> och <strong>Förhandsvisningstexten</strong>.",
+      "Tryck på <strong>Skriv e-postmeddelandet</strong>. Redigeraren öppnas.",
+      "Lägg till block — <strong>Rubrik</strong>, <strong>Text</strong>, <strong>Bild</strong>, <strong>Knapp</strong>, <strong>Kolumner</strong> och mer — och ställ in typsnitt och färger under <strong>E-poststil</strong>. Den sparas allteftersom. Tryck på <strong>Klar</strong> för att gå tillbaka.",
+      "Tryck på <strong>Skicka ett test till min inkorg</strong> och läs det så som en mottagare kommer att göra.",
+      "Tryck på <strong>Skicka…</strong>. Nessie läser listan och säger vem som lämnats utanför och varför. Tryck på <strong>Skicka till … personer</strong>, eller använd <strong>Schemalägg…</strong> för att välja en tid."
+    ],
+    "after": [
+      "I redigeraren öppnar du <strong>Assistent</strong> i namnraden eller under <strong>Fler sidåtgärder</strong>. Den markerade <strong>Nyhetsbrevsdesignern</strong> öppnas först: be den skriva, ordna om eller formge e-postmeddelandet. <strong>Hjälp</strong> ger skriftlig vägledning och <strong>Assistent</strong> erbjuder allmän sidhjälp. Att stänga och öppna igen går tillbaka till Nyhetsbrevsdesignern med din konversation kvar.",
+      "E-post skickas ut med ungefär tjugo i minuten. Ett skickat e-postmeddelande kan inte tas tillbaka, och en skickad kampanj kan inte redigeras; använd <strong>Duplicera</strong> för att börja en ny utifrån den."
+    ],
+    "figure": {
+      "alt": "Nyhetsbrevsredigeraren med ett e-postmeddelande bestående av en rubrik, en bild, text och en knapp, och listan över block bredvid.",
+      "caption": "Redigeraren: block till vänster, e-postmeddelandet som det kommer att se ut i mitten."
+    }
+  },
+  "report": {
+    "title": "Se hur en kampanj gick",
+    "text": [
+      "Öppna en skickad kampanj. <strong>Översikt</strong> visar hur många som öppnade, klickade, avregistrerade sig och studsade, var och en jämförd med ditt genomsnitt, de första 24 timmarna, vilka länkar som klickades och varför personer lämnade. <strong>Mottagare</strong> listar varje person och vad de gjorde, och <strong>Visa</strong> begränsar listan till exempel till alla som inte öppnade.",
+      "<strong>Skicka igen…</strong> skickar kampanjen på nytt till personer som gått med i listan sedan dess, eller till personer som inte öppnade den. <strong>Nyhetsbrev</strong> › <strong>Resultat</strong> jämför alla dina kampanjer över en period du väljer."
+    ],
+    "figure": {
+      "alt": "En skickad kampanjs rapport, med brickor för öppnade, klickade, avregistrerade och studsade, och ett diagram över de första 24 timmarna.",
+      "caption": "Rapporten jämför varje kampanj med ditt genomsnitt."
+    }
+  },
+  "followUp": {
+    "title": "Låt en agent följa upp",
+    "text": [
+      "På en kampanj anger <strong>Vem följer upp</strong> en agent, eller <strong>Ingen</strong>. Agenten får veta vem som öppnade, klickade eller avregistrerade sig, en omgång i taget, och kan skriva till dem. Allt den vill skicka väntar på att en person godkänner det. Ange ett standardval för varje nyhetsbrev, eller ett per lista, under <strong>Inställningar</strong> › <strong>Vem följer upp</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Samla anmälningar på din webbplats",
+    "steps": [
+      "Gå till <strong>Nyhetsbrev</strong> › <strong>Anmälningsformulär</strong> och tryck på <strong>Nytt anmälningsformulär</strong>.",
+      "Välj listan personer går med i under <strong>Personer går med</strong> — eller låt formuläret ha sin egen nya lista — och <strong>Språk</strong>. Tryck på <strong>Skapa formulär</strong>.",
+      "På fliken <strong>Formulär</strong> skriver du vad formuläret säger, lägger till ett fält för för- eller efternamn om du vill, väljer en <strong>Utseende</strong> och väljer vilken postlåda bekräftelsemejlet kommer från.",
+      "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för."
+    ],
+    "after": [
+      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen."
+    ]
+  },
+  "contact": {
+    "title": "Ta emot meddelanden med ett kontaktformulär",
+    "steps": [
+      "Gå till <strong>Kontakter</strong> › <strong>Kontaktformulär</strong> och tryck på <strong>Nytt kontaktformulär</strong>.",
+      "Välj listan personer går med i och <strong>Språk</strong>, och tryck sedan på <strong>Skapa formulär</strong>.",
+      "På fliken <strong>Formulär</strong> ställer du in <strong>Fälten</strong> — e-post, namn, telefon, meddelande, val, kryssrutor — och under <strong>Berätta för den här postlådan</strong> väljer du vem som får ett mejl för varje meddelande.",
+      "Kopiera koden från <strong>Lägg till på din webbplats</strong>, eller dela länken."
+    ],
+    "after": [
+      "Varje meddelande sparas på fliken <strong>Meddelanden</strong>, och personen matchas mot en post i ditt CRM eller läggs till som en ny. Kryssrutan för marknadsföring krävs aldrig. Den som kryssar i den får ett bekräftelsemejl, och kampanjer når dem först efter att de bekräftat."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Utkast",
+        "meaning": "En kampanj som skrivs. Den sparar sig själv och inget skickas."
+      },
+      {
+        "term": "Schemalagd",
+        "meaning": "Den går ut vid den visade tiden. <strong>Avschemalägg</strong> gör den till ett utkast igen."
+      },
+      {
+        "term": "Skickas",
+        "meaning": "På väg ut, med hur många som har gått hittills."
+      },
+      {
+        "term": "Pausad",
+        "meaning": "Din e-postleverantör bad om en paus, eller så gick det inte att nå postlådan. Sidan säger när den fortsätter."
+      },
+      {
+        "term": "Lämnad utanför",
+        "meaning": "På listan men inte skickad till: avregistrerad, avböjt marknadsföring, studsat tidigare, ingen adress eller en dubblettadress."
+      },
+      {
+        "term": "Tar emot anmälningar",
+        "meaning": "Anmälningsformuläret fungerar. Det slutar när det saknar en lista eller en postlåda för bekräftelsen."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Varje e-postmeddelande har en sidfot med en avregistreringslänk för listan och för varje nyhetsbrev från ditt team. Avregistrering fungerar direkt.",
+      "E-postmeddelandet skickas på det språk du skriver det på. Bara sidfoten följer språket som angetts för avsändaren.",
+      "Vem som helst i teamet kan skriva och skicka till teamets listor, från en postlåda de får skicka från.",
+      "Bilder kommer från en mapp i Dokument, som du väljer under <strong>Inställningar</strong> › <strong>Bilder</strong>.",
+      "För att stoppa robotar från dina formulär, lägg till Cloudflare Turnstile eller hCaptcha under <strong>Inställningar</strong> › <strong>Skydd mot skräppost</strong>."
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Milleks armatuurlauad on",
+    "text": [
+      "Armatuurlaud näitab elavaid numbreid teenustest, mida projekt ühendab, ja projekti enda piletitest: kokkujooksmisi päevas, avatud probleeme, kui palju tööd valmis iga nädal. Ühendatud andmed saavad uueneda ajastatult, iga vidin ütleb, kui vanad on tema numbrid, ning kõik projektis loevad sama armatuurlauda, nii et keegi ei koosta sama küsimuse jaoks aruannet kaks korda."
+    ]
+  },
+  "where": {
+    "title": "Kust neid leida",
+    "items": [
+      "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Armatuurlauad</strong>. Leht loetleb projekti armatuurlauad, ja <strong>Otsi armatuurlaudu</strong> on loendi kohal.",
+      "Projekti <strong>Ülevaates</strong> on paneel <strong>Armatuurlauad</strong>, mis avab sama loendi, ja üks elav paneel iga armatuurlaua kohta selle nimega all. Vali paneel, et avada see armatuurlaud.",
+      "Vestluses ilmub agendi näidatud armatuurlaud sõnumis väikese elava eelvaatena. Vali eelvaade, et avada armatuurlaud vestluse kõrval; vaata <share>Jaga seda vestluses</share>.",
+      "Avatud armatuurlaual avab <strong>Armatuurlaua kujundaja</strong> vestluse, kus armatuurlauda ehitatakse ja muudetakse."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Vajad projekti; vaata <projects>Projektid</projects>. Projekti liikmed ning organisatsiooni omanikud ja administraatorid saavad selles armatuurlaua luua.",
+      "Teise teenuse numbrite jaoks hoia valmis selle teenuse API veebiaadress ja, kui teenus seda nõuab, token. Projekti enda piletite armatuurlaud ei vaja kumbagi."
+    ]
+  },
+  "build": {
+    "title": "Ehita see armatuurlaua kujundajaga",
+    "text": [
+      "Armatuurlaua kujundaja on agent, mis ehitab armatuurlaudu. Sa kirjeldad, mida tahad jälgida; tema leiab andmed ja paigutab vidinad."
+    ],
+    "steps": [
+      "Ava projekti <strong>Armatuurlauad</strong> ja vali <strong>Küsi armatuurlaua kujundajalt</strong>. Projektis, kus armatuurlaudu veel ei ole, teeb sama <strong>Alusta armatuurlaua vestlust</strong>. Uus armatuurlaud avaneb koos armatuurlaua kujundaja vestlusega selle kõrval.",
+      "Ütle lihtsate sõnadega, mida tahad näha ja kust numbrid tulevad. Näiteks: „Näita kokkujooksmisi päevas ja kõige sagedasemaid avatud probleeme meie veavaatlusest aadressil https://errors.example.com/api“ või „Mitu piletit lõpetasime iga nädal sel kvartalil?“",
+      "Armatuurlaua kujundaja loeb andmed, kontrollib, mida need tagastavad, ehitab armatuurlaua ja annab sellele nime. Kui ta vajab midagi sinult, küsib ta.",
+      "Kui armatuurlaud on valmis, näitab armatuurlaua kujundaja seda vestluses elava eelvaatena ja ütleb, mida ehitas. Vestluse kõrval olev armatuurlaud täitub, kui iga vidin lisatakse.",
+      "Kui tahad midagi muuta, ütle seda samas vestluses: „tee trend kõrgemaks“, „pane tabelid kõrvuti“, „lisa kaart avatud probleemide jaoks“. Armatuurlaud muutub kohapeal."
+    ],
+    "after": [
+      "Võid manustada ka CSV-, JSON- või Exceli faili ja paluda sellest armatuurlauda. Imporditud fail ei uuene: armatuurlaud näitab faili sellisena, nagu see oli, kui selle manustasid.",
+      "Vestlus kuulub armatuurlauale. Selle pealkiri ütleb <strong>Jagatud kõigiga, kellel on juurdepääs sellele armatuurlauale</strong>: kõik saavad seda lugeda ja selles kirjutada. Ava see uuesti igal ajal nupuga <strong>Armatuurlaua kujundaja</strong> armatuurlaua ülaosas.",
+      "Kui <strong>Jälgi muudatusi</strong> on sisse lülitatud, toob armatuurlaud esile vidinad, mis just muutusid, ja kerib esimese juurde. Lülita see armatuurlaua ülaosas välja, kui eelistad jääda sinna, kus oled."
+    ]
+  },
+  "widgets": {
+    "title": "Mida armatuurlaud võib näidata",
+    "text": [
+      "Armatuurlaud koosneb vidinatest ja iga tüüp vastab ühele küsimusele. Küsi neid nende sõnadega või oma omadega."
+    ],
+    "items": [
+      "<strong>Numbrikaart</strong>: mis on number praegu. Kaart võib näidata ka seda, kui palju see muutus võrreldes varasema perioodiga, väikest trendijoont numbri all, ikooni ja üht rida üksikasju. Muutus on roheline, kui see on hea uudis, ja punane, kui ei ole, nii et vigade vähenemine näitab roheliselt.",
+      "<strong>Trend</strong>: kuidas number aja jooksul liikus, joonena, täidetud alana või ühe veerusena iga perioodi kohta, näiteks päeva kohta.",
+      "<strong>Jaotus</strong>: kuidas number jaotub kategooriate vahel, järjestatud ribadena, kus iga silt ja väärtus on kirjas.",
+      "<strong>Koosseis</strong>: iga kategooria osakaal, rõngana.",
+      "<strong>Sihtmärk</strong>: kui lähedal on praegune väärtus oma sihtmärgile.",
+      "<strong>Korrelatsioon</strong>: kuidas kaks mõõdikut omavahel seotud on, punktidena joonistatult.",
+      "<strong>Tabel</strong>: kirjed ise. Lahter võib olla link, mis avab kirje uuel vahelehel, värviline olekumärk või number koos ribaga selle kõrval, mis näitab selle suurust võrreldes veeru suurimaga. Tabel, millel on rohkem ridu, kui ta näitab, ütleb, mitu veel on.",
+      "<strong>Olek</strong>: kas miski on <strong>OK</strong>, <strong>Hoiatus</strong> või <strong>Ebaõnnestub</strong>, ja alates millest."
+    ],
+    "after": [
+      "Armatuurlaua kujundaja võib lisada armatuurlaua ülaossa ka lühikese märkuse ja vidina pealkirja kõrvale väikese olekumärgi."
+    ]
+  },
+  "arrange": {
+    "title": "Korralda ise",
+    "steps": [
+      "Ava armatuurlaud ja vali <strong>Muuda</strong>. Taust muutub punktiirvõrguks.",
+      "Lohista vidin ülaservast, et seda liigutada. Vidinad klapivad võrku ja teised liiguvad, et ruumi teha.",
+      "Lohista vidina parempoolset serva, alumist serva või alumist paremat nurka, et seda suurust muuta. Igal vidina tüübil on väikseim ja suurim suurus.",
+      "Vali <strong>Valmis</strong>."
+    ],
+    "after": [
+      "Paigutus salvestub iga lohistamise või suuruse muutmise lõpus: pealkirja all olev rida ütleb <strong>Salvestan…</strong>, siis <strong>Salvestatud</strong>. <strong>Valmis</strong> lahkub ainult muutmisest, nii et ei ole midagi salvestada ega loobuda. Kui keegi teine muutis armatuurlauda, kui sina seda korraldasid, ütleb rida <strong>Keegi teine uuendas just nüüd</strong> ja armatuurlaud laaditakse uuesti koos tema muudatusega.",
+      "Armatuurlaud hoiab eraldi paigutust laiale, keskmisele ja telefoni laiusega ekraanile. Korraldad selle, mida vaatad.",
+      "<strong>Ajalugu</strong> avab <strong>Versioonid</strong>, armatuurlaua muudatuste loendi: millal iga tehti, mis muutus ja kas agent selle tegi. Üks ümberkorraldamise seanss loeb üheks versiooniks. Loend on salvestus; sellel ei ole nuppu varasemasse versiooni tagasi minemiseks.",
+      "Vestluse kõrval avatud armatuurlauda korraldatakse samamoodi, nupuga <strong>Muuda paigutust</strong> ja <strong>Valmis</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Lisa vidin ise",
+    "text": [
+      "Vidinaid saad käsitsi lisada mis tahes armatuurlauale, mida võid muuta. Tühjast alustamiseks vali projekti <strong>Armatuurlauad</strong> alt <strong>Tühi armatuurlaud</strong>; uus armatuurlaud avaneb ja ütleb <strong>Vidinaid veel ei ole</strong>."
+    ],
+    "steps": [
+      "Vali <strong>Muuda</strong>, seejärel <strong>Lisa vidin</strong>. Armatuurlaual, millel vidinaid veel ei ole, teeb <strong>Lisa vidin ise</strong> mõlemat.",
+      "Paneel <strong>Lisa vidin</strong> loetleb kaheksa tüüpi, igaühe koos küsimusega, millele ta vastab: näiteks <strong>Numbrikaart</strong> küsimusega „Mis number on praegu?“. Vali üks. <strong>← vali teine tüüp</strong> viib tagasi loendisse.",
+      "Anna vidinale <strong>Pealkiri</strong> ja vali selle <strong>Andmeallikas</strong> juba ühendatud allikate hulgast.",
+      "Vali veerud, mida vidin loeb. Paneel küsib ainult seda, mida tüüp vajab, ja pakub ainult õiget tüüpi veerge: <strong>Väärtus</strong>; trendi puhul <strong>Ajatelg</strong>; jaotuse või koosseisu puhul <strong>Kategooria</strong>; sihtmärgi puhul <strong>Praegune väärtus</strong> ja <strong>Sihtväärtus</strong>; korrelatsiooni puhul <strong>X-väärtus</strong> ja <strong>Y-väärtus</strong>; oleku puhul <strong>Oleku veerg</strong>. Tabel võtab allika esimesed kuus veergu.",
+      "Numbrikaardi puhul vali soovi korral <strong>Kaardi ikoon</strong>. Määra <strong>Toon</strong> väärtuseks <strong>Neutraalne</strong>, <strong>Rõhk</strong>, <strong>Info</strong>, <strong>Edu</strong>, <strong>Hoiatus</strong> või <strong>Oht</strong>, kui värv peaks numbri kohta midagi ütlema.",
+      "Vali <strong>Lisa vidin</strong>. Vidin ilmub armatuurlaua lõppu; lohista see sinna, kuhu ta kuulub."
+    ],
+    "after": [
+      "Paneel lisab vidina kõige lihtsamal kujul ja kasutab juba olemasolevaid allikaid. Uue allika ühendamiseks, vidina muutmiseks või eemaldamiseks või võrdluse lisamiseks varasema perioodiga, trendijoone lisamiseks kaardile, veergude lisamiseks joone asemel või olekumärkide lisamiseks tabelisse, küsi armatuurlaua kujundajalt."
+    ]
+  },
+  "upToDate": {
+    "title": "Hoia see ajakohasena",
+    "text": [
+      "Ühendatud teenust saab ajastatult uuesti lugeda. Ütle armatuurlaua kujundajale, kui tihti: „värskenda veanumbreid iga 15 minuti järel“. Allikas ilma ajastuseta hoiab numbreid oma viimasest lugemisest. Iga vidin näitab, millal tema numbrid toodi, ja ütleb <strong>Aegunud</strong>, kui need on liiga vanad.",
+      "Tööde puhul, mis on rohkem kui teenuse uuesti lugemine, näiteks iga esmaspäev nädala lõpetatud piletite loendamine ja armatuurlaua uuendamine, palu armatuurlaua kujundajalt armatuurlaua vestluses ajastatud uuendust ja ütle, mida see peaks tegema ja millal.",
+      "Ajastatud uuendused on loetletud vestluse jaotises <strong>Päästikud</strong> alajaotises <strong>Ajastused</strong>, igaühel koos juhistega. Loend on ainult lugemiseks. Ajastatud uuenduse muutmiseks või tühistamiseks palu vestluses.",
+      "Ajastatud uuendus töötab selle inimese õigustega, kes selle palus, ja kontrollitakse enne iga käivitust uuesti."
+    ]
+  },
+  "token": {
+    "title": "Ühenda teenus, mis vajab tokenit",
+    "steps": [
+      "Ütle armatuurlaua kujundajale, millist teenust tahad ja et see vajab tokenit. Ära kleebi tokenit vestlusesse.",
+      "Armatuurlaua kujundaja seadistab ühenduse ja postitab kaardi lukustatud väljaga tokeni jaoks.",
+      "Kleebi token väljale ja esita kaart. Väli näitab punkte, kui kirjutad."
+    ],
+    "after": [
+      "Token läheb otse ühendusse. Seda ei näidata enam kunagi: ei sulle, ei armatuurlaua kujundajale ega kellelegi, kes vestlust loeb, kus on ainult kirjas, et token anti. Tokeni asendamiseks palu armatuurlaua kujundajalt uut kaarti."
+    ]
+  },
+  "share": {
+    "title": "Jaga seda vestluses",
+    "text": [
+      "Armatuurlaua kujundaja võib näidata armatuurlauda vestluses armatuurlaua enda projektis. Kõik lugejad näevad sõnumis väikest elavat eelvaadet, millel on samad vidinad ja samad numbrid mis täisarmatuurlaual.",
+      "Vali eelvaade, et avada armatuurlaud täissuuruses vestluse kõrval, mis jääb selle kõrval kasutatavaks. Armatuurlaua all loetleb <strong>Allikamärkused</strong>, kust andmed tulid. <strong>Sulge armatuurlaua tööala</strong> sulgeb selle; telefonis mine tagasi, et naasta vestlusesse.",
+      "Armatuurlaua näitamine ei anna kellelegi ligipääsu, mida tal polnud. Eelvaade laadib armatuurlaua iga lugeja jaoks eraldi, nii et keegi, kes ei saa armatuurlauda avada, näeb selle asemel <strong>Armatuurlaud pole saadaval — sul ei pruugi enam ligipääsu olla.</strong> ja tema numbreid ei näe."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Elav</strong>, koos ajaga: numbrid on ajakohased. Aeg on see, millal need viimati toodi, näiteks „just nüüd“ või „5 min tagasi“. Kitsas kaart näitab ainult värvilist täppi; osuta sellele, et lugeda sõnu.",
+      "<strong>Aegunud</strong>, koos ajaga: numbrid on vanemad, kui peaksid olema, sest allikas pole liiga kaua uuenenud. Need on ikka viimased toodud numbrid ja vidin on hägune.",
+      "<strong>Hetkepilt</strong>, koos ajaga: koopia numbritest sel hetkel. Hetkepilt ei uuene.",
+      "<strong>Andmeid ei tagastatud</strong>: viimane värskendus töötas ja teenus ei saatnud ridu tagasi.",
+      "<strong>Värskendus ebaõnnestus</strong>, koos ajaga: viimane värskendus ei töötanud ja vidin näitab numbreid antud ajast. <strong>Proovi uuesti</strong> proovib uuesti.",
+      "<strong>Andmed pole saadaval</strong>: värskendus ei töötanud ja varasemaid numbreid ei ole näidata.",
+      "<strong>Ootab esimest värskendust</strong>: allikas ei ole veel midagi toonud.",
+      "<strong>Sa ei näe neid andmeid</strong>: armatuurlaua avada saad, kuid sul ei ole ligipääsu selle vidina taga olevatele andmetele. Küsi armatuurlaua omanikult.",
+      "<strong>Seda vidinat ei saa näidata</strong>: Nessie ei saa vidinat andmetest sellisena joonistada, näiteks sellepärast, et teenus tagastab nüüd teistsugused veerud.",
+      "<strong>OK</strong>, <strong>Hoiatus</strong>, <strong>Ebaõnnestub</strong>, <strong>Teadmata</strong>: mida olekuvidin ütleb. <strong>Teadmata</strong> tähendab, et teenus tagastas väärtuse, millel vidinal ei ole tähendust.",
+      "<strong>Jälgi muudatusi</strong>: too esile vidinad, mis just muutusid, ja keri esimese juurde.",
+      "<strong>agendi loodud</strong>: armatuurlaudade loendis see, mille agent lõi."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Armatuurlaud kuulub ühele projektile. Projekti liikmed ning organisatsiooni omanikud ja administraatorid saavad seda ja selle vestlust avada. Keegi teisest meeskonnast ei näe seda.",
+      "Armatuurlaua muutmine on selle inimese asi, kes selle lõi, ja organisatsiooni omanike ning administraatorite oma.",
+      "Kui projekt arhiveeritakse, saab selle armatuurlaudu ikka lugeda, kuid keegi ei saa neid muuta ja need säilitavad andmed, mis neil oli, kuni projekt taastatakse.",
+      "Armatuurlaud ehitatakse ainult kaheksast vidinatüübist. See ei saa käivitada kohandatud koodi, laadida sisse teist veebilehte ega võtta enda värve ja stiili; värvid tulevad Nessie enda komplektist.",
+      "Armatuurlaua kustutamiseks vali <strong>Muuda</strong>, seejärel <strong>Kustuta armatuurlaud</strong> ja kinnita. See kustutab armatuurlaua jäädavalt, selle jagatud vestluse ja ajastatud uuendused. Nupp on olemas ainult inimestele, kes tohivad seda kustutada."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Armatuurlaud nimega Reliability. Märkus jookseb üle ülaosa. Selle all on neli numbrikaarti: veasündmused ja kokkujooksmised, igaühel väike trendijoon numbri all, siis avatud probleemid ja väljaanded koos vigadega. Kaartide all on kokkujooksmiste päevane veergdiagramm koos projektide kaupa järjestatud ribadega. Allosas algavad kaks tabelit: kõige sagedamad avatud probleemid, iga sündmuste arvu kõrval riba, ja uued ning taastekkinud probleemid koos värvilise olekumärgiga igal real.",
+      "caption": "Armatuurlaud, mille ehitas armatuurlaua kujundaja: märkus, neli numbrikaarti, trend, jaotus ja kaks tabelit."
+    },
+    "phone": {
+      "alt": "Sama Reliability armatuurlaud telefonis, ühes veerus: märkus, siis numbrikaardid veasündmustele ja kokkujooksmistele, igaühel oma trendijoonega, ning avatud probleemidele ja väljaannetele koos vigadega.",
+      "caption": "Telefonis asetuvad vidinad üheks veeruks."
+    }
+  }
+}

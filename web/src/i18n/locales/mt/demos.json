@@ -1,7 +1,7 @@
 {
   "mail": {
     "to": "Lil <b>{{address}}</b>",
-    "replyHeading": "{{agent}} · Re: {{subject}}"
+    "replyHeading": "{{agent}} · Dwar: {{subject}}"
   },
   "approval": {
     "waiting": "Qed tistenna l-approvazzjoni tiegħek",

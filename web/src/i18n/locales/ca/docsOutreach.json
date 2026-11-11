@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Dues maneres d'escriure a molts clients sense que ningú hagi de teclejar el mateix missatge quaranta vegades. Un <strong>lot de contacte</strong> és un missatge curt per a tothom d'una llista de contactes, per un canal de SMS o de correu, revisat i enviat una sola vegada. La <strong>Safata de sortida</strong> conté missatges que un agent ha escrit per a cada persona, com una presentació a cada cafè que ha trobat, i els revises un a un.",
+      "Res no surt fins que una persona prem Envia o el programa. Per a un correu dissenyat per a una llista sencera, fes servir un <newsletters>butlletí</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Clients</strong> › <strong>Contacte</strong> › <strong>Lots</strong> enumera tots els lots, amb <strong>Lot nou</strong> a la part superior.",
+      "<strong>Clients</strong> › <strong>Contacte</strong> › <strong>Plantilles</strong> conté el text que el teu equip reutilitza.",
+      "Obre una llista de contactes sota <strong>Contactes</strong> i prem <strong>Missatge a aquesta llista…</strong> per iniciar-hi un lot. En una pantalla estreta, és sota <strong>Més</strong>.",
+      "<strong>Clients</strong> › <strong>Safata de sortida</strong> està per sobre de la safata d'entrada: <strong>Per revisar</strong>, <strong>Programats</strong>, <strong>Amb l'agent</strong>, <strong>Enviats</strong> i <strong>Omesos</strong>.",
+      "Quan un agent ha preparat missatges, la seva targeta a la teva conversa té <strong>Revisa a la Safata de sortida</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Un canal de SMS o de correu connectat a Clients, i permís per respondre-hi. Consulta <channels>Canals de clients</channels>.",
+      "Una llista de contactes amb les persones a les quals vols arribar. Consulta <lists>Contactes i el CRM</lists>.",
+      "Per als missatges de màrqueting, el consentiment confirmat al registre de cada persona. Les persones que no el tenen queden excloses per a tu."
+    ]
+  },
+  "batch": {
+    "title": "Envia un missatge a una llista",
+    "steps": [
+      "Ves a <strong>Clients</strong> › <strong>Contacte</strong> i prem <strong>Lot nou</strong>.",
+      "Posa-li un <strong>Nom</strong>. Només el veu el teu equip.",
+      "A <strong>Envia des de</strong>, tria el canal, i a <strong>A</strong>, la llista de contactes.",
+      "Tria la <strong>Finalitat</strong>. <strong>Màrqueting</strong> només arriba a les persones el consentiment de màrqueting de les quals està confirmat. <strong>Servei</strong> és per a alguna cosa que la gent ha de saber, com un tancament, i mai no arriba a ningú que hagi respost STOP.",
+      "Tria una plantilla aprovada, o escull <strong>Escriu el meu propi missatge</strong> i escriu-lo. Un correu també necessita un <strong>Assumpte</strong>. Afegeix un camp, com el nom, i cada persona en rep un de propi.",
+      "Prem <strong>Crea l'esborrany</strong>. S'obre la pàgina del lot i desa cada canvi a mesura que el fas.",
+      "Per arribar a cada persona en la seva pròpia llengua, activa <strong>Tradueix per a cada persona</strong>. A <strong>Quan</strong>, tria <strong>Tan aviat com premi Envia</strong> o <strong>En un moment que triï</strong>.",
+      "Prem <strong>Revisa…</strong>. Nessie llegeix la llista i mostra qui la rep, qui no i per què, una mostra en cada llengua, i el cost estimat.",
+      "Prem <strong>Envia a … persones</strong>, o <strong>Programa per a … persones</strong> si has triat una hora."
+    ],
+    "after": [
+      "Els missatges surten a raó de uns quants per minut, i pots deixar la pàgina. Cada missatge és una conversa normal, de manera que una resposta arriba a la safata d'entrada de Clients, marcada amb el lot del qual prové."
+    ],
+    "figure": {
+      "alt": "El diàleg Revisa i envia per a un lot, amb el seu canal, els destinataris, les persones que queden fora i un missatge d'exemple en cada llengua.",
+      "caption": "Revisa mostra exactament què diu cada llengua, i qui queda fora, abans que res no surti."
+    }
+  },
+  "delivery": {
+    "title": "Segueix un lot mentre s'envia",
+    "text": [
+      "Obre el lot des de <strong>Lots</strong>. La pàgina compta què s'ha enviat, què ha respost, què ha fallat, què no s'ha enviat i què no està confirmat, i <strong>Destinataris</strong> enumera cada persona amb el que ha passat. <strong>Mostra els destinataris</strong> redueix la llista, i en una fila s'obre la conversa d'aquella persona.",
+      "Si l'enviament s'atura —per exemple, per falta de crèdit de SMS—, la pàgina indica el motiu. Soluciona'l i prem <strong>Reprèn</strong>. Una pausa pel límit d'un proveïdor continua sola. Per aturar un lot, obre <strong>Més</strong> › <strong>Atura l'enviament</strong>; els missatges ja enviats no es poden retirar."
+    ]
+  },
+  "templates": {
+    "title": "Guarda el text en plantilles",
+    "steps": [
+      "Ves a <strong>Clients</strong> › <strong>Contacte</strong> › <strong>Plantilles</strong> i prem <strong>Plantilla nova</strong>.",
+      "Omple el <strong>Nom</strong>, <strong>Per a què serveix</strong> i <strong>Escrita primer en</strong>, i després prem <strong>Crea la plantilla</strong>.",
+      "Escriu el text per a cada canal. Un SMS pot tenir fins a 1.600 caràcters; un correu té un assumpte i un missatge.",
+      "Prem <strong>Afegeix una llengua</strong>, o fes servir <strong>Tradueix…</strong> a la primera llengua, per afegir les altres.",
+      "Per a WhatsApp, obre el menú del text i tria <strong>Envia per a aprovació</strong>. Meta comprova cada text de WhatsApp abans que pugui obrir una conversa."
+    ],
+    "after": [
+      "Una plantilla també es pot posar en una resposta de la safata d'entrada amb <strong>Insereix una plantilla</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Revisa el que ha preparat un agent",
+    "steps": [
+      "Demana a un gestor del canal que afegeixi l'agent del teu equip al canal de SMS o de correu amb <strong>A petició</strong>. En una conversa amb aquest agent, demana-li que prepari missatges perquè els revisis en lloc d'enviar-los.",
+      "L'agent publica una targeta que indica quants n'ha preparat. Prem <strong>Revisa a la Safata de sortida</strong>, o obre <strong>Clients</strong> › <strong>Safata de sortida</strong> › <strong>Per revisar</strong>.",
+      "Obre un missatge. El missatge va primer, amb a qui va dirigit i de qui procedeix. A sota, <strong>Per què aquest missatge</strong> mostra per què l'agent les ha triat, què ha trobat i les proves.",
+      "Has acabat amb una part del raonament? Prem el seu encapçalament per plegar-lo. Es manté plegat per a cada missatge que obris en aquest dispositiu; torna a prémer-lo per obrir-lo.",
+      "Edita l'assumpte o el text si vols. <strong>Desfés les meves edicions</strong> torna a posar la versió de l'agent.",
+      "Prem <strong>Envia el correu</strong> o <strong>Envia el SMS</strong>, o <strong>Programa…</strong> per enviar-lo més tard. S'obre el següent missatge."
+    ],
+    "after": [
+      "No és correcte? <strong>Envia-ho de nou a l'agent…</strong> demana una reescriptura amb la teva nota, que pot aplicar-se a tots els missatges de la mateixa petició. <strong>Omet</strong> en deixa un de banda; <strong>Torna a revisar</strong> el torna a portar.",
+      "Per configurar un agent que investiga una llista d'empreses i prepara un missatge per a cadascuna, consulta <salesAgent>Configura un agent de recerca de vendes</salesAgent>."
+    ],
+    "figure": {
+      "alt": "La Safata de sortida, amb una llista de correus preparats per revisar i un d'obert al costat: primer el correu, després per què l'agent ha triat aquella persona.",
+      "caption": "Cada missatge preparat porta els motius i les proves de l'agent, perquè puguis decidir de seguida."
+    }
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "terms": [
+      {
+        "term": "Esborrany",
+        "meaning": "Un lot que s'està configurant. No s'envia res."
+      },
+      {
+        "term": "Proposat",
+        "meaning": "Un agent ha escrit el lot i espera que una persona l'aprovi."
+      },
+      {
+        "term": "Programat",
+        "meaning": "El lot surt a l'hora indicada. Cancel·la'l per canviar-ne qualsevol cosa."
+      },
+      {
+        "term": "S'està enviant",
+        "meaning": "Els missatges estan sortint a raó de uns quants per minut."
+      },
+      {
+        "term": "En pausa",
+        "meaning": "L'enviament s'ha aturat. La pàgina indica si espera que hi siguis o si continua sola."
+      },
+      {
+        "term": "No enviat",
+        "meaning": "Una persona de la llista ha quedat exclosa, amb el motiu: ha respost STOP, no hi ha consentiment, no hi ha número, o hi ha hagut un lot en les darreres 24 hores."
+      },
+      {
+        "term": "No confirmat",
+        "meaning": "El proveïdor ha acceptat el missatge però mai no ha indicat si ha arribat. No es torna a enviar, de manera que ningú no el rep dues vegades."
+      },
+      {
+        "term": "Per revisar",
+        "meaning": "Un missatge preparat que espera una persona a la Safata de sortida."
+      },
+      {
+        "term": "Amb l'agent",
+        "meaning": "Un missatge que has enviat de tornada amb una nota, que espera la reescriptura de l'agent."
+      }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un lot arriba com a màxim a 500 persones, i ningú no rep més d'un lot en 24 hores.",
+      "Els SMS de màrqueting porten una línia per donar-se de baixa, i els correus de màrqueting un enllaç de baixa, afegits per a tu.",
+      "Quan un agent proposa un lot, un gestor d'aquell canal l'aprova des de la targeta de la seva conversa.",
+      "Pots configurar lots de WhatsApp i aconseguir que s'aproven les seves plantilles, però els lots de WhatsApp encara no s'entreguen. Fes servir de moment SMS o correu.",
+      "La Safata de sortida funciona per als canals de SMS i de correu. L'Assistent personal no prepara missatges de la Safata de sortida; ho fa un agent del canal."
+    ]
+  }
+}

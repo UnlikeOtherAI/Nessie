@@ -1,0 +1,69 @@
+{
+  "intro": "Müşterileriniz her yerden size yazar: web sitenizdeki sohbet, Facebook, Instagram, paylaşılan gelen kutusu, bir kısa mesaj. Hepsini birinin okuması, kolay soruları yanıtlaması, zor olanları takip etmesi ve kimin ne dediğini hatırlaması gerekir. Nessie’de bu, ekibinizin ve ajanlarınızın paylaştığı tek bir gelen kutusu ve arkasında her müşteri için tek bir kayıttır.",
+  "video": {
+    "label": "Clients Outbox: bir kişi, bir ajanın hazırladığı bir iletiyi açar, ajanın o kafeyi neden seçtiğini okur, gönderir ve bir sonrakini bir notla ajana geri gönderir.",
+    "caption": "Bir ajan yakındaki her kafeye bir tanıtım iletisi hazırladı. Her biri, bir kişi gönderene, zamanlayana ya da geri gönderene kadar nedenleriyle birlikte Outbox’ta bekler."
+  },
+  "people": {
+    "title": "Aynı gelen kutusunda insanlar ve ajanlar",
+    "text": "Her konuşma, hangi kanaldan gelmiş olursa olsun <strong>Clients</strong>’a düşer. Her kanaldaki ajanın neler yapabileceğine siz karar verirsiniz: istendiğinde yardım etmek, her yanıtı bir kişinin onaylaması için taslak hazırlamak ya da kendi başına yanıtlamak. Herkes bir konuşmada <strong>Devral</strong>’a basabilir, konuşmayı kendisi yanıtlayabilir ve geri verebilir. Ajan emin değilse tahmin yürütmek yerine konuşmada yardım ister.",
+    "figure": {
+      "alt": "Devral’dan sonra Clients gelen kutusunda bir Facebook konuşması; iletilerin üstünde Otomatik yanıtları sürdür ve altında yanıt kutusu.",
+      "caption": "Devral’dan sonra kendiniz yanıtlarsınız; Otomatik yanıtları sürdür konuşmayı ajana geri verir."
+    },
+    "guide": "Nasıl yanıtlayacağınız, atayacağınız ve devredeceğiniz: <guide>Clients gelen kutusu rehberi</guide>."
+  },
+  "crm": {
+    "title": "Her müşteri için tek bir kayıt",
+    "text": "Alanları, e-posta adresleri ve telefon numaralarıyla kişiler ve işletmeler, yaşam döngüsü aşamaları ve kayıttaki her konuşma. Size yazan herkes kendiliğinden bir kişi olur; diğerlerini elle ekleyin: bir elektronik tablodan ya da LinkedIn bağlantılarınızdan. Ajanlar, çalıştıkları kişiyle aynı kayıtları okur ve günceller; böylece bir araştırmayla bulunan bir aday ve web sitesinde yanıtlanan bir soru aynı kayda düşer.",
+    "guide": "İçe aktarma, listeleri tutma ve yinelenenleri temizleme: <guide>Kişiler ve CRM</guide>."
+  },
+  "phone": {
+    "title": "Web sitesi sohbeti, Facebook, Instagram ve kısa mesaj",
+    "text": "Web sitenizde birkaç dakikada bir sohbet balonu yerleştirin: rengini ve karşılama mesajını seçin, ajanın yanıt verebileceği klasörleri belirleyin ve tek satırlık bir kodu yapıştırın. Facebook Sayfanızı ve Instagram hesabınızı bağlayın; özel mesajları aynı gelen kutusuna düşer. Kendi cep numaranız da kısa mesajları getirir. WhatsApp yolda.",
+    "figure": {
+      "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",
+      "caption": "Web sitesi sohbetini tasarlayın, ziyaretçilerin göreceği gibi görün, sonra tek satırlık kodu kopyalayın."
+    },
+    "guide": "Her kanal için adım adım: <guide>Müşteri kanallarını bağlayın</guide>."
+  },
+  "mailboxes": {
+    "title": "Paylaşılan posta kutuları",
+    "text": "İşletmenizin zaten sahip olduğu adresleri — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — bağlayın; tüm ekip bunları Clients’tan yanıtlar. E-postada ajan yanıtı hazırlar ve bir kişi Gönder’e basar; böylece kimse okumadan şirket adresinizden hiçbir şey çıkmaz."
+  },
+  "support": {
+    "title": "Kendi belgelerinizden müşteri desteği",
+    "text": "Bildiklerinizi Belgeler’e koyun: çalışma saatleri, iade politikası, fiyatlar, her gün aldığınız yirmi sorunun yanıtları. Web sitesi sohbet ajanı yalnızca seçtiğiniz klasörlerden yanıt verir. Yanıtlayamadığı her şey ekibinize gider."
+  },
+  "translation": {
+    "title": "Her dil",
+    "text": "Bir müşteri Japonca yazar; siz <strong>İletiyi çevir</strong>’e bir kez basarak İngilizce okursunuz ve yanıtınız müşterinin dilinde geri gider. Bir toplu iletişim iletisi, her kişi için kişi kaydının konuştuğunu söylediği dile çevrilir ve gönderilmeden önce her çeviriyi görürsünüz. Her meslektaşınızın hangi dilleri konuştuğu bir tahmin değil, bir ayardır."
+  },
+  "newsletter": {
+    "title": "Bültenler, toplu iletişim ve Outbox",
+    "text": "Bir bülteni bloklardan oluşturun, kendi gelen kutunuzda deneyin ve kendi posta kutunuzdan bir kişi listesine gönderin; ardından kimin açtığını, tıkladığını ya da ayrıldığını görün. Çok kişiye kısa bir mesaj — dükkân pazartesi günü kapalı — bir toplu iletişim grubuyla kısa mesaj ya da e-posta olarak gider ve her yanıt gelen kutusuna düşer. Bulduğu her kafeye yazmasını bir ajana istediğinizde, her mesaj ajanın nedenleriyle birlikte siz Gönder’e basana kadar Outbox’ta bekler.",
+    "figure": {
+      "alt": "Bir toplu iletişim grubu için İncele ve gönder iletişim kutusu; kanalı, alıcıları, dışarıda bırakılan kişileri ve her dilde örnek bir mesajla.",
+      "caption": "Bir toplu iletişim grubu gönderilmeden önce her dilin ne söyleyeceğini ve kimin dışarıda bırakıldığını görürsünüz."
+    },
+    "guide": "<newsletters>Bültenler ve formlar</newsletters> ile <outreach>Toplu iletişim ve Outbox</outreach> bölümlerini okuyun."
+  },
+  "social": {
+    "title": "Sosyal medya, bir tarayıcı üzerinden",
+    "text": "Ajanların <browsers>tarayıcıları</browsers> vardır — bulutta ya da sizin bir bilgisayarınızda. Şirketin Facebook, Instagram ya da TikTok hesabına ekibin tarayıcısından bir kez oturum açın, pazarlama ajanına tarayıcı erişimi verin; o da sizin gibi orada çalışır: onayladığınız gönderileri paylaşır, yorumları sizin sesinizle yanıtlar ve geri bildirim verir."
+  },
+  "start": {
+    "title": "Bir öğleden sonrada başlayın",
+    "steps": [
+      "<strong>Clients</strong>’ı açın ve <strong>Clients’ı bir ay ücretsiz deneyin</strong>’e basın.",
+      "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kanallar</strong> altında bir <channels>web sitesi sohbeti ya da Facebook Sayfanız</channels> ekleyin.",
+      "Kanala bir ajan koyun ve <strong>Onay için taslaklar</strong>’ı seçin; böylece her yanıtı gönderilmeden önce görürsünüz.",
+      "Kişilerinizi bir elektronik tablodan <crm>içe aktarın</crm> ve düzenli müşterileri bir listeye koyun.",
+      "Bu listeye ilk <outreach>toplu iletişim iletisini</outreach> ya da <newsletters>bültenini</newsletters> gönderin."
+    ]
+  },
+  "close": {
+    "see": "Bunun bir <restaurant>restoranda</restaurant>, bir <shop>dükkânda</shop>, bir <hotel>otelde</hotel> ya da bir <escapeRoom>kaçış odasında</escapeRoom> nasıl işlediğini görün ya da <sales>satış departmanının</sales> aynı kanallarda nasıl çalıştığını okuyun.",
+    "cta": "Davet isteyin"
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Milleks tahvlid on",
+    "text": [
+      "Tahvel näitab projekti tööd piletitena veergudes, nii et igaüks näeb, mis ootab, mis liigub ja mis on kinni jäänud. Pilet on üks töö, mille eest vastutab üks inimene või agent, ning kõik töö kohta elab pileti peal: kirjeldus, failid, kommentaarid, kontrollnimekiri."
+    ]
+  },
+  "where": {
+    "title": "Kust neid leida",
+    "items": [
+      "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Tahvlid</strong>. Iga tahvel on loetletud selle all; projekti vaikimisi tahvel avaneb esimesena.",
+      "Telefonis ava projekt; tahvlid on riba tahvli ülaosas.",
+      "<strong>Loo uus</strong> → <strong>Pilet</strong> lisab piletit mis tahes projekti ja tahvlisse rakenduse igast kohast.",
+      "Pileti otsimine pealkirja järgi avab selle tema tahvlil."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "text": [
+      "Vajad projekti; vaata <projects>Projektid</projects>. Igaüks, kes saab projekti avada, saab lugeda selle tahvleid. Tahvlite, veergude, tüüpide, siltide ja väljade muutmine on projekti liikmete ning organisatsiooni omanike ja administraatorite asi."
+    ]
+  },
+  "boards": {
+    "title": "Tahvlid",
+    "text": [
+      "Projektil võib olla mitu tahvlit, näiteks üks meeskonna või ühe tööliigi kohta. Igal tahvlil on oma veerud, pileti tüübid ja sildid ning ainult selle tahvlile pandud piletid."
+    ]
+  },
+  "createBoard": {
+    "title": "Loo tahvel",
+    "steps": [
+      "Projektide loendis vali <strong>Boards</strong>'i kõrval <strong>+</strong>. Samuti võid igal tahvlil kasutada <strong>Seadista</strong> → <strong>Uus tahvel…</strong> või projekti <strong>Seaded</strong> → <strong>Tahvlid</strong> all olevat <strong>Uus tahvel</strong>-t.",
+      "Anna sellele <strong>Nimi</strong> ja soovi korral ikoon. Ikoon on see, kuidas tahvel ilmub projektide loendis.",
+      "Jaotises <strong>Veerud</strong> alusta vaikimisi veergudega või kopeeri teise tahvli veerud.",
+      "Vali <strong>Loo tahvel</strong>. Uus tahvel avaneb."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tahvli seaded",
+    "text": [
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>. Selle vahekaardid on <strong>Üldine</strong>, <strong>Veerud</strong>, <strong>Jälgijad</strong>, <strong>Sildid</strong>, <strong>Tüübid</strong> ja <strong>Ühendatud allikad</strong>. Jaotises <strong>Üldine</strong> nimetad tahvli ümber, muudad selle ikooni ning valid <strong>Muuda vaikimisi</strong>, et teha sellest tahvel, millega projekt avaneb."
+    ]
+  },
+  "columns": {
+    "title": "Veerud",
+    "text": [
+      "Kohandatud tahvlid kasutavad sinu valitud veerunimesid. Etappide ja allika olekute sidumise juhtnupud ilmuvad ainult siis, kui tahvlil on ühendatud allikas. Olemasolevad pileti staatused ja agentide töövood säilivad, kui veerge ümber nimetad või järjestad. Selle loendi järjekord on tahvli vasakult paremale järjekord."
+    ],
+    "steps": [
+      "Ava <strong>Tahvli seaded…</strong> → <strong>Veerud</strong>.",
+      "Lisamiseks kirjuta nimi <strong>Lisa veerg</strong> kõrvale ja vali <strong>Lisa veerg</strong>. Emoji on valikuline.",
+      "Veeru ümbernimetamiseks muuda selle nime. Järjekorra muutmiseks lohista selle kolme riba käepidet üles või alla. Klaviatuuriga fokusseeri käepide, vajuta tühikut, kasuta üles- ja allanooli ning vajuta tühikut uuesti, et see paigutada. Esc tühistab liigutamise.",
+      "Kui sellel tahvlil on ühendatud allikas, vali iga veeru etapp ja välised olekud, mida see näitab. Teistele tahvlitele ühendatud allikad siia sidumise juhtnuppe ei lisa; vaata <sources>Ühendatud tahvli allikad</sources>.",
+      "<strong>Kustuta</strong> eemaldab veeru. Selle piletid liiguvad sama etapi esimesse veergu; ühtegi tööd ei kustutata."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhiveeri, teisalda või kustuta tahvel",
+    "text": [
+      "Jaotises <strong>Tahvli seaded…</strong> → <strong>Üldine</strong> vali <strong>Kustuta tahvel</strong> ja otsusta, mis saab piletitega:"
+    ],
+    "items": [
+      "<strong>Arhiveeri tahvel</strong> jätab tahvli ja selle piletid kirjutuskaitstud arhiivina jaotisse <strong>Seaded</strong> → <strong>Tahvlid</strong> → <strong>Arhiveeritud tahvlid</strong> ning peatab selle sünkroonimise ja ajastatud töö.",
+      "<strong>Teisalda teisele tahvlile</strong> viib iga pileti ja ühendatud allika valitud tahvlile, säilitades nende staatused, ning seejärel kustutab selle tahvli.",
+      "<strong>Kustuta kõik piletid</strong> kustutab tahvli ja kõik selle piletid, kaasa arvatud kommentaarid, pärast teist kinnitust. GitHubi, Jira, Lineari või Trello probleeme ei puudutata."
+    ],
+    "after": [
+      "Projektil on alati vähemalt üks tahvel. Kui eemaldad vaikimisi tahvli, valid samal ajal uue vaikimisi tahvli."
+    ]
+  },
+  "views": {
+    "title": "Vaated ja filtrid",
+    "text": [
+      "Tahvli ülaosas olevad juhtnupud muudavad ainult seda, mida näed, mitte tööd ise. Need on meeles adressis, nii et jagatud link avab sama vaate."
+    ],
+    "items": [
+      "<strong>Seadista</strong> → <strong>Kaardid</strong>, <strong>Read</strong> või <strong>Loend</strong>. Kaardid näitavad pileteid nende veergudes. Read näitab ühte rida kaardi kohta. Loend näitab kõiki pileteid ühes loendis, iga epicu piletid selle all; <strong>Ahenda kõik</strong> ja <strong>Laienda kõik</strong> voldivad epicud kokku või lahti.",
+      "Tüübifilter (<strong>Kõik tüübid</strong>) näitab ühte pileti tüüpi või pileteid, millel on <strong>Tüüp puudub</strong>.",
+      "Määratud isiku filter (<strong>Kõik määratud</strong>) näitab <strong>Minu probleemid</strong>, <strong>Määramata</strong> või ühe inimese või agendi pileteid.",
+      "<strong>Seadista</strong> → <strong>Näita arhiveeritud</strong> lisab viimase veeru tühistatud, ebaõnnestunud ja arhiveeritud töödega."
+    ]
+  },
+  "tickets": {
+    "title": "Piletid"
+  },
+  "createTicket": {
+    "title": "Loo pilet",
+    "steps": [
+      "Tahvlil vali <strong>Uus ülesanne</strong>. Mujalt kasuta <strong>Loo uus</strong> → <strong>Pilet</strong> ning vali projekt ja tahvel.",
+      "Kirjuta <strong>Pealkiri</strong>. Kõik muu on valikuline: <strong>Lühikokkuvõte</strong>, <strong>Kirjeldus</strong> (kleebi või lohista pilte sinna), <strong>Tüüp</strong>, <strong>Epic</strong>, <strong>Prioriteet</strong>, <strong>Määratud isik</strong>, <strong>Tähtaeg</strong>, <strong>Sildid</strong> ja kõik kohandatud väljad.",
+      "Vali <strong>Loo ülesanne</strong>. Pilet ilmub tahvli esimesse veergu."
+    ],
+    "after": [
+      "Kui sulged dialoogi enne pileti loomist, jääb sinu mustand järgmiseks korraks alles."
+    ]
+  },
+  "assign": {
+    "title": "Määra see inimesele või agendile",
+    "text": [
+      "Ava pilet ja vali <strong>Määratud isik</strong>. Loend sisaldab nii inimesi kui ka agente. Inimene näeb pileti projekti ülevaate jaotises <strong>Sinu töö</strong> ning kirje <strong>Tahvlid</strong> loeb selle. Agent alustab pileti kallal, kui tahvlil on selle jaoks töövoog; vaata <agents>Agendid tahvlil</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Liiguta pilet",
+    "text": [
+      "Lohista kaart teise veergu või muuda piletis <strong>Veerg</strong>. Pileti staatus järgib veeru etappi. Lohista kaart teisele kaardile, et panna mõlemad ühte epicusse."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentaarid, failid, dokumendid ja sildid",
+    "text": [
+      "Klõpsa kaardil, et see avada. Iga väli salvestub, kui seda muudad."
+    ],
+    "items": [
+      "<strong>Kommentaarid</strong>: kirjuta kasti alla ja vali <strong>Postita</strong>. <strong>Manusta</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saab muuta või kustutada nende menüüst.",
+      "<strong>Manused</strong>: <strong>Laadi fail üles</strong> või lohista failid loendisse. Faili eemaldamine märgib selle eemaldatuks, koos sinu nime ja valikulise põhjusega; seda saab ikka alla laadida.",
+      "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus tabel</strong>, mis kuulub piletile.",
+      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrollnimekirjad",
+    "text": [
+      "Kontrollnimekiri jagab pileti sammudeks, igaühel koht leitu jaoks. Inimesed ja agendid, kes pileti kallal töötavad, märgivad samme ära, kui edasi liiguvad."
+    ],
+    "steps": [
+      "Ava pilet ja vali vahekaart <strong>Kontrollnimekiri</strong>.",
+      "Anna kontrollnimekirjale pealkiri ja vali <strong>Loo kontrollnimekiri</strong>.",
+      "Kirjuta iga samm ja vali <strong>Lisa samm</strong>. <strong>Muuda sammu</strong> lisab juhised; noolte abil järjestad ümber; <strong>Eemalda</strong> kustutab sammu.",
+      "Märgi samm ära, kui see on tehtud, ja kirjuta tulemus selle alla."
+    ]
+  },
+  "finish": {
+    "title": "Lõpeta, arhiveeri või tühista",
+    "items": [
+      "Pilet on lõpetatud, kui see jõuab veergu <strong>Valmis</strong>.",
+      "<strong>Seadista</strong> → <strong>Arhiveeri kõik valmis</strong> või <strong>Arhiveeri vanemad kui nädal</strong> eemaldab lõpetatud piletid veerust Valmis. Need jäävad valmis ja ilmuvad uuesti valiku <strong>Näita arhiveeritud</strong> alt, kus <strong>Taasarhiveeri</strong> toob ühe tagasi.",
+      "<strong>Tühista ülesanne</strong> pileti all eemaldab selle tahvlilt. Tühistatud või ebaõnnestunud pileti saab tagasi tuua nupuga <strong>Taasta</strong>."
+    ]
+  },
+  "types": {
+    "title": "Pileti tüübid ja epicud",
+    "text": [
+      "Pileti tüüp ütleb, mis pilet on: viga, funktsioon, disainitöö. Igal tahvlil on oma tüübid; uus tahvel algab tüüpidega Bug, Feature ja Epic. Ava <strong>Tahvli seaded…</strong> → <strong>Tüübid</strong>. Vali tüübi kõrval pliiatsi nupp <strong>Muuda</strong>, muuda selle nime ja vali <strong>Salvesta</strong> või <strong>Tühista</strong>. Värvi ja märgi juhtnupud muudavad seda, kuidas see kuvatakse. Järjesta tüüpe, lohistades sama kolme riba käepidet nagu vahekaardil Veerud; klaviatuuri juhtnupud töötavad samamoodi. See on järjekord, mida näidatakse piletile tüübi valimisel.",
+      "<strong>Uus tüüp</strong> lisab ühe nime, värvi ja märgiga. Tüüp on kas tavaline pilet või epic, mis valitakse selle loomisel. Tüübi kustutamisel küsitakse, millise tüübi peaksid selle piletid selle asemel võtma."
+    ]
+  },
+  "epics": {
+    "title": "Epicud",
+    "text": [
+      "Epic on pilet, mis hoiab teisi pileteid samal tahvlil, nii et suuremat tööd saab jälgida ühena. Tüüp on kas tavaline pilet või epic, mis valitakse tüübi loomisel."
+    ],
+    "items": [
+      "Pileti panemiseks epicusse vali pileti sees <strong>Epic</strong> või lohista selle kaart epicu kaardile.",
+      "Epic näitab <strong>Selles epicus olevad piletid</strong> ja mitu neist on valmis. <strong>Lisa pilet</strong> loob uue selle sisse; <strong>Lisa olemasolev…</strong> toob pileti, mis on juba tahvlil.",
+      "Epic ei saa olla teise epicu sees."
+    ]
+  },
+  "labels": {
+    "title": "Sildid",
+    "text": [
+      "Sildid on piletite sortimise märksõnad: pood, klient, meeskond. Need kuuluvad tahvlile. Lisa neid pileti seest või jaotises <strong>Tahvli seaded…</strong> → <strong>Sildid</strong> nupuga <strong>Uus silt</strong>, kus igaühe nime saab muuta, värvi uuesti valida või kustutada."
+    ]
+  },
+  "fields": {
+    "title": "Kohandatud väljad",
+    "text": [
+      "Kohandatud väljad salvestavad kõike, mida pilet vajab peale pealkirja, prioriteedi ja tähtaja, näiteks eelarve, pood või link. Need kuuluvad projektile, seega on piletil samad väljad igal tahvlil."
+    ],
+    "steps": [
+      "Ava projekti <strong>Seaded</strong> → <strong>Väljad</strong> või <strong>Halda välju…</strong> mis tahes pileti juures.",
+      "Kirjuta nimi <strong>Lisa väli</strong> kõrvale, vali selle tüüp — <strong>Tekst</strong>, <strong>Number</strong>, <strong>Kuupäev</strong>, <strong>Link</strong>, <strong>Valik</strong>, <strong>Mitmik-valik</strong> või <strong>Isik</strong> — ning vali <strong>Lisa väli</strong>.",
+      "Valiku puhul lisa variandid. Lülita sisse <strong>Näita kaardil</strong>, et näha väärtust tahvlil."
+    ],
+    "after": [
+      "Välja tüüpi ei saa pärast selle loomist muuta; lisa selle asemel uus väli. Välja kustutamine eemaldab selle väärtuse igalt projekti pileti pealt."
+    ]
+  },
+  "agents": {
+    "title": "Agendid tahvlil",
+    "text": [
+      "Agendid töötavad pileteid nagu inimesed: loevad pileti ja projekti dokumendid, kommenteerivad, manustavad selle, mida loovad, märgivad kontrollnimekirja ning liigutavad kaarti. Neid käivitab tahvli töövoog, mis on kirjutatud üks kord lihtsate sõnadega.",
+      "Pileti töö, mis jookseb sinu arvutites, näiteks kodeerimine, on kaetud jaotises <development>Arendus</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Seadista töövoog projektijuhiga",
+    "steps": [
+      "Ava tahvel ja vali <strong>Seadista</strong> → <strong>Tahvli seaded…</strong>.",
+      "Jaotises <strong>Üldine</strong>, alajaotises <strong>Projektijuht</strong>, vali <strong>Seadista projektijuhiga</strong>. Sinu privaatne vestlus projektijuhiga avaneb, ja ta tunneb juba tahvlit.",
+      "Ütle talle, millised piletid agendid peaksid võtma ja kuidas: näiteks „kui disainipilet määratakse koopiakirjutajale, kirjuta tekst ja liiguta see ülevaatusse“ või „iga pilet, mis selle tahvli veerus Teha lõpeb, läheb hankuluurajale“.",
+      "Projektijuht seadistab töövoo ja ütleb sulle, mida ta salvestas."
+    ],
+    "after": [
+      "Veerg, mille piletid agent võtab, näitab <strong>Agendi töövoogu</strong> ja agendi nime. Kaart, mille kallal agent töötab, näitab seda, ja pilet näitab agendi edenemist. Pileti liigutamine valmis või selle ümbermääramine lõpetab agendi töö sellel. Uue töö alustab ainult inimese tegevus tahvlil; agent ei alusta iseenesest kunagi."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Teha</strong>, <strong>Töös</strong>, <strong>Ülevaatus</strong>, <strong>Valmis</strong>: neli etappi, mille külge veerg võib kuuluda.",
+      "<strong>Prioriteet</strong>: <strong>Madal</strong>, <strong>Keskmine</strong>, <strong>Kõrge</strong> või <strong>Kiire</strong>.",
+      "<strong>Vaikimisi</strong> tahvel: tahvel, millega projekt avaneb ja kuhu tahvli määramata loodud piletid satuvad.",
+      "<strong>Arhiveeritud</strong>: lõpetatud töö, mis on liigutatud välja veerust Valmis, või tahvel, mis on jäetud kirjutuskaitstuks.",
+      "<strong>Ootab kinnitust</strong>: agent on palunud inimesel kinnitada sammu enne, kui see edasi läheb."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Tahvel näitab kuni 500 piletit, viimati uuendatud esimesena, ja ütleb seda, kui neid on rohkem.",
+      "Pileteid tühistatakse või arhiveeritakse, mitte kustutatakse ükshaaval. Tahvli kõigi piletite kustutamine on valik jaotises <strong>Kustuta tahvel</strong>.",
+      "Pilet jääb oma tahvlile. Kõigi piletite teisaldamiseks teisele tahvlile kasuta tahvli eemaldamisel valikut <strong>Teisalda teisele tahvlile</strong>.",
+      "Sildid ja tüübid kuuluvad tahvlile; kohandatud väljad kuuluvad kogu projektile.",
+      "Töö GitHubist, Jirast, Linearist või Trellost võib ilmuda ka tahvlile; vaata <sources>Ühenda GitHub, Jira, Linear või Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Tahvel nimega Launch board neljast veerust: Teha, Töös, Ülevaatus ja Valmis. Kaartidel on nende tüüp, sildid, eelarve, määratud isik — inimene või agent nagu Copywriter — kommentaaride arv ja tähtajad. Epicud nagu Menu photography rühmitavad oma piletid igas veerus.",
+      "caption": "Tahvel vaates Kaardid. Epicud rühmitavad oma piletid igas veerus."
+    },
+    "phone": {
+      "alt": "Sama tahvel telefonis: tahvli nimi, Uus ülesanne, riba kahe tahvliga ja veeru Teha kaardid.",
+      "caption": "Telefonis on tahvlid riba ülaosas."
+    },
+    "newBoard": {
+      "alt": "Dialoog Uus tahvel, millel on väli Nimi ja ikoon, valik Veerud seatud valiku Alusta vaikimisi veergudega ja nupp Loo tahvel.",
+      "caption": "Tahvli loomine."
+    },
+    "columns": {
+      "alt": "Tahvli seadete vahekaart Veerud: Teha, Töös, Ülevaatus ja Valmis, igaühel emoji, nimi, etapp ja Kustuta, ning rida veeru lisamiseks.",
+      "caption": "Tahvli seaded → Veerud."
+    },
+    "list": {
+      "alt": "Vaade Loend: iga pilet ühel real koos oma tüübi, veeru, määratud isiku, prioriteedi ja tähtajaga; epicute Allergeenisildid ja Menu photography piletid on nende all taandatud.",
+      "caption": "Vaade Loend paneb iga epicu piletid selle alla."
+    },
+    "ticket": {
+      "alt": "Avatud pilet Write the menu descriptions: pealkiri, lühikokkuvõte, kirjeldus, dokumendid, manustatud PDF ja kommentaarid Mayalt, Copywriter agendilt ja Tomilt; paremal tüüp, epic, prioriteet, määratud isik Copywriter, tähtaeg, veerg, sildid ja kohandatud väljad.",
+      "caption": "Agendile määratud pilet koos selle kohta käiva vestlusega."
+    },
+    "checklist": {
+      "alt": "Pileti vahekaart Kontrollnimekiri pealkirjaga Menu copy, neli sammu; esimesed kaks on märgitud ja neil on märkused leitu kohta.",
+      "caption": "Kontrollnimekiri, kaks sammu tehtud."
+    },
+    "fields": {
+      "alt": "Projekti kohandatud väljad: Eelarve (€) numbrina, Pood valikuna variantidega Harbour Street, Old Town ja Both shops ning Retseptileht lingina, igaühel lüliti Näita kaardil.",
+      "caption": "Seaded → Väljad."
+    },
+    "projectManager": {
+      "alt": "Tahvli seadete vahekaart Üldine koos tahvli nime ja ikooniga, märkusega, et see on vaikimisi tahvel, Projektijuhi jaotisega nupuga Seadista projektijuhiga ja nupuga Kustuta tahvel.",
+      "caption": "Tahvli seaded → Üldine, kus asub projektijuht."
+    }
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Doiciméadú",
+    "categories": {
+      "agents": {
+        "label": "Gníomhairí",
+        "summary": "Cruthaigh gníomhairí, labhair leo, agus cuir ag obair iad ar sceidil agus imeachtaí."
+      },
+      "projects": {
+        "label": "Tionscadail agus clár",
+        "summary": "Eagraigh an obair i dtionscadail, i gclár agus i dticéid, agus lean í ar dashboards."
+      },
+      "documents": {
+        "label": "Doiciméid",
+        "summary": "Scríobh, roinn agus sioncronaigh doiciméid agus scarbhileoga le daoine agus gníomhairí."
+      },
+      "clients": {
+        "label": "Custaiméirí agus díolachán",
+        "summary": "Freagair custaiméirí ar gach cainéal, coinnigh an CRM, agus déan teagmháil le liostaí."
+      },
+      "computers": {
+        "label": "Ríomhairí",
+        "summary": "Tabhair ríomhaire fíor do ghníomhairí, agus rith iad ar mhúnlaí AI atá agat cheana féin."
+      },
+      "connect": {
+        "label": "Suiteáil agus nasc",
+        "summary": "Suiteáil Nessie, úsáid a API, agus nasc ChatGPT, Claude agus uirlisí MCP."
+      }
+    },
+    "menu": {
+      "expand": "Taispeáin na leathanaigh i {{category}}"
+    },
+    "search": {
+      "label": "Cuardaigh an doiciméadú",
+      "placeholder": "Cuardaigh sna treoracha",
+      "noResults": "Níor aimsíodh aon rud sa doiciméadú a mheaitseálann le “{{query}}”."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Díolacháin",
+      "title": "Foireann díolacháin agus gníomhairí i mbun na hoibre ullmhúcháin",
+      "summary": "Ullmhaíonn gníomhairí liostaí teagmhálaithe ionchasaigh, déanann siad an chéad teagmháil agus leanann siad suas. Labhraíonn do lucht díolacháin leis na daoine a bhfuil suim léirithe acu."
+    },
+    "crm": {
+      "navLabel": "CRM agus cainéil chustaiméirí",
+      "title": "CRM agus gach cainéal custaiméara, roinnte le do ghníomhairí",
+      "summary": "CRM amháin do dhaoine agus do ghníomhairí, le comhrá ar an suíomh gréasáin, teachtaireachtaí téacs, Facebook, Instagram, boscaí ríomhphoist roinnte, nuachtlitreacha agus na meáin shóisialta."
+    },
+    "employees": {
+      "navLabel": "Fostaithe digiteacha",
+      "title": "Fostaithe digiteacha i do bhogearraí féin",
+      "summary": "Cuireann blúire amháin gníomhaire Nessie san fheidhmchlár gréasáin nó sa phainéal riaracháin a úsáideann d’fhoireann cheana féin."
+    },
+    "browsers": {
+      "navLabel": "Gníomhairí a úsáideann brabhsálaithe",
+      "title": "Úsáideann gníomhairí brabhsálaí ar nós aon duine eile",
+      "summary": "Sínigh isteach i gcuntas uair amháin agus oibreoidh gníomhairí ar aon suíomh gréasáin a úsáideann do ghnólacht, bíodh cónascaire ann nó ná bíodh."
+    },
+    "docs": {
+      "navLabel": "Forléargas",
+      "title": "Doiciméadú Nessie",
+      "summary": "Conas Nessie agus a gníomhairí a úsáid, iad a shocrú agus iad a nascadh leis na huirlisí atá in úsáid agat cheana féin."
+    },
+    "installation": {
+      "navLabel": "Óstáil fiontraíochta",
+      "title": "Óstáil ardán Nessie d’fhiontair",
+      "summary": "Imscar ardán Nessie ar bhonneagar d’eagraíochta le haghaidh úsáide fiontraíochta. Chun ríomhaire pearsanta nó ríomhaire foirne a nascadh, suiteáil Nessie Computer ina ionad."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "An HTTP API atá taobh thiar de gach cliant Nessie agus conas fíordheimhniú a dhéanamh leis."
+    },
+    "connect": {
+      "navLabel": "Ceangail ChatGPT agus Claude",
+      "title": "Ceangail ChatGPT, Claude agus aipeanna AI eile",
+      "summary": "Cuir Nessie le ChatGPT, Claude, Claude Code nó aon chliant MCP, agus roghnaigh cad is féidir leis a dhéanamh thar do cheann."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP agus uirlisí nasctha",
+      "summary": "Ceangail Nessie le freastalaithe MCP agus péireáil gníomhaire seachtrach ionas gur féidir leis oibriú in Nessie thar do cheann."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Tabhair ríomhaire dáiríre do ghníomhaire le húsáid ar Linux, macOS nó Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Suiteáil Nessie Computer",
+      "title": "Socraigh Nessie Computer",
+      "summary": "Suiteáil agus péireáil Nessie Computer, agus bainistigh ríomhaire a oibríonn le gníomhairí Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Brabhsálaithe",
+      "title": "Oibrigh taobh le brabhsálaí gníomhaire",
+      "summary": "Féach ar bhrabhsálaí gníomhaire sa chomhrá, coinnigh i bhfuinneog ar leith é agus glac smacht air nuair is gá."
+    },
+    "docsClients": {
+      "navLabel": "Bosca isteach na gCliant",
+      "title": "Freagair custaiméirí i mbosca isteach na gCliant",
+      "summary": "Freagair comhráite custaiméirí ó gach cainéal, sann iad agus réitigh iad le do ghníomhairí ar fáil chun cabhrú leat."
+    },
+    "docsCrm": {
+      "navLabel": "Teagmhálaithe agus CRM",
+      "title": "Teagmhálaithe agus CRM",
+      "summary": "Cuir teagmhálaithe leis nó iompórtáil iad, coinnigh liostaí agus bainistigh taifid na ndaoine agus na ngnólachtaí a bhfreastalaíonn tú orthu."
+    },
+    "docsChannels": {
+      "navLabel": "Cainéil chustaiméirí",
+      "title": "Ceangail cainéil chustaiméirí",
+      "summary": "Tabhair comhrá gréasáin, Facebook, Instagram, ríomhphost roinnte agus teachtaireachtaí téacs isteach i gCliant, agus roghnaigh cé a fhreagróidh."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nuachtlitreacha agus foirmeacha",
+      "title": "Nuachtlitreacha, foirmeacha clárúcháin agus teagmhála",
+      "summary": "Cruthaigh nuachtlitir agus seol chuig liosta teagmhálaithe í, féach ar a torthaí agus bailigh clárúcháin agus teachtaireachtaí ar do shuíomh gréasáin."
+    },
+    "docsOutreach": {
+      "navLabel": "Teagmháil amach agus an Bosca Amach",
+      "title": "Teagmháil amach agus an Bosca Amach",
+      "summary": "Seol an teachtaireacht chéanna chuig liosta iomlán le téacs nó ríomhphost agus seiceáil na teachtaireachtaí a d’ullmhaigh gníomhairí sula seoltar iad."
+    },
+    "projectManagement": {
+      "navLabel": "Bainistíocht tionscadal",
+      "title": "Bainistigh tionscadail ar chlár in éineacht le gníomhairí",
+      "summary": "Oibríonn daoine agus gníomhairí taobh le taobh ar chláir agus ar thicéid. Tá gach tasc le feiceáil agus gach riail scríofa go soiléir."
+    },
+    "projectsGuide": {
+      "navLabel": "Tionscadail",
+      "title": "Tionscadail",
+      "summary": "Cruthaigh tionscadal, roghnaigh cé atá in ann é a fheiceáil agus coinnigh an obair, na doiciméid agus na comhráite in aon áit amháin."
+    },
+    "boardsGuide": {
+      "navLabel": "Cláir agus ticéid",
+      "title": "Cláir agus ticéid",
+      "summary": "Eagraigh obair tionscadail ar chláir, i gcolúin agus i dticéid, agus tabhair ticéid do dhaoine nó do ghníomhairí."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Foinsí nasctha",
+      "title": "Ceangail GitHub, Jira, Linear nó Trello",
+      "summary": "Tabhair obair ó GitHub, Jira, Linear nó Trello chuig clár tionscadail agus roghnaigh an féidir le Nessie í a athrú."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Painéil",
+      "title": "Painéil",
+      "summary": "Taispeáin sonraí beo ó sheirbhísí agus ticéid atá nasctha le tionscadal trí chur síos a dhéanamh ar a bhfuil uait."
+    },
+    "agents": {
+      "navLabel": "Gníomhairí AI",
+      "title": "Gníomhairí a oibríonn ar nós comhghleacaithe agus a fhreagraíonn duit",
+      "summary": "Déan cur síos ar ghníomhaire i gcomhrá, tabhair dó na ceadanna atá de dhíth air amháin agus coinnigh an obair faoi do smacht."
+    },
+    "agentsGuide": {
+      "navLabel": "Gníomhairí",
+      "title": "Gníomhairí",
+      "summary": "Cruthaigh gníomhaire, inis dó cad atá le déanamh agus roghnaigh cad is féidir leis a úsáid agus cé atá in ann oibriú leis."
+    },
+    "agentConversations": {
+      "navLabel": "Oibriú le gníomhaire",
+      "title": "Oibriú le gníomhaire",
+      "summary": "Labhair le gníomhairí i gcomhráite agus i gcainéil, stiúraigh nó stop a gcuid oibre agus freagair na ceisteanna a chuireann siad."
+    },
+    "agentAutomations": {
+      "navLabel": "Truicear agus uathoibriú",
+      "title": "Truicear agus uathoibriú",
+      "summary": "Cuir gníomhaire ar sceideal nó cuir ag obair é nuair a thagann ríomhphost, nuair a bhogtar ticéad nó nuair a shábháiltear doiciméad."
+    },
+    "documents": {
+      "navLabel": "Doiciméid",
+      "title": "Doiciméid",
+      "summary": "Eagraigh, scríobh, roinn agus athbhreithnigh doiciméid agus comhaid agus daoine agus gníomhairí ag obair orthu le chéile."
+    },
+    "spreadsheets": {
+      "navLabel": "Scarbhileoga",
+      "title": "Scarbhileoga",
+      "summary": "Cruthaigh, iompórtáil, cuir in eagar agus easpórtáil scarbhileoga ar féidir le daoine agus gníomhairí oibriú iontu san am céanna."
+    },
+    "folderSync": {
+      "navLabel": "Sioncronaigh doiciméid le do ríomhaire",
+      "title": "Sioncronaigh doiciméid le do ríomhaire",
+      "summary": "Coinnigh cóip de dhoiciméid d’fhoirne i bhfillteán ar do ríomhaire féin. Sioncronaítear athruithe sa dá threo."
+    },
+    "sharedDocuments": {
+      "navLabel": "Doiciméid roinnte",
+      "title": "Doiciméid roinnte ar féidir le gníomhairí oibriú orthu",
+      "summary": "Áit amháin do dhoiciméid, scarbhileoga agus comhaid d’fhoirne. Léann gníomhairí iad agus scríobhann siad iontu in éineacht leat, faoi na rialacha rochtana céanna."
+    },
+    "development": {
+      "navLabel": "Forbairt bogearraí",
+      "title": "Forbair bogearraí le gníomhaire CTO agus do ríomhairí féin",
+      "summary": "Scríobhann gníomhaire na ticéid agus cuireann sé i gcrích iad ar do ríomhairí le Claude Code nó Codex. Freagraíonn tú gach seisiún códaithe in Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Forbairt",
+      "title": "Forbairt",
+      "summary": "Socraigh an gníomhaire CTO, seol ticéid chuig do ríomhairí agus féach ar sheisiúin códaithe in Dev agus freagair iad."
+    },
+    "localAi": {
+      "navLabel": "Do mhúnlaí AI féin",
+      "title": "Rith do ghníomhairí leis an AI atá agat cheana féin",
+      "summary": "Úsáid do phlean Codex nó Claude Code féin, nó múnla atá ag rith ar do chrua-earraí féin, le haon ghníomhaire atá agat."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Gníomhaire taighde díolacháin",
+      "title": "Socraigh gníomhaire taighde díolacháin",
+      "summary": "Tabhair liosta cuideachtaí don ghníomhaire, iarr air taighde a dhéanamh ar gach ceann agus a thorthaí a choinneáil sa CRM. Seiceáil gach teachtaireacht a ullmhaíonn sé sula seoltar í."
+    },
+    "localModelsGuide": {
+      "navLabel": "Múnlaí AI ar do ríomhairí",
+      "title": "Múnlaí AI ar do ríomhairí féin",
+      "summary": "Rith gníomhaire ar do phlean Codex nó Claude Code féin, nó ar mhúnla a óstálann tú le Ollama nó freastalaí eile atá comhoiriúnach le OpenAI."
+    }
+  }
+}

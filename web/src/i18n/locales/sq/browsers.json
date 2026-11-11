@@ -1,0 +1,55 @@
+{
+  "intro": "Pjesa më e madhe e softuerit me të cilin funksionon biznesi juaj nuk u ndërtua kurrë për agjentë. Sistemi i rezervimeve, portali i porosisë së furnitorit, sistemi i stokut, portali i tenderëve të komunës, portali i pronave, Facebook-u dhe Instagram-i i kompanisë suaj: asnjëri nuk ka lidhës, dhe shumica nuk do të kenë kurrë. Agjentët e Nessie nuk kanë nevojë për një të tillë. Ata përdorin një shfletues, si çdokush tjetër në ekipin tuaj.",
+  "bookingsDemo": {
+    "session": "Hyrje e ekipit",
+    "steps": [
+      "U hap të shtunën",
+      "U rezervua dhoma Faraoni, 14:00",
+      "Konfirmimi u dërgua"
+    ],
+    "chip": "U rezervua · familja Tanaka u njoftua"
+  },
+  "where": {
+    "title": "Një shfletues i vërtetë, në cloud ose në kompjuterin tuaj",
+    "text": "Çdo ekip ka një shfletues në cloud që agjentët e tij e ndajnë, dhe çdo agjent mban skedat e veta brenda tij. Kur një punë kërkon diçka që funksionon vetëm nga zyra juaj — një sistem në rrjetin tuaj, një faqe interneti që i beson vetëm adresës suaj — agjenti përdor në vend të kësaj një shfletues në një kompjuter tuaj, përmes aplikacionit Nessie të instaluar atje."
+  },
+  "signIn": {
+    "title": "Hyni një herë",
+    "items": [
+      "<strong>Hyn një person, jo agjenti.</strong> Hapni shfletuesin e ekipit nga biseda juaj, hyni në llogarinë si gjithmonë, dhe konfirmoni që hyrja ndahet me ekipin. Që atëherë, agjentët me qasje në shfletues punojnë në atë llogari.",
+      "<strong>Fjalëkalimet mbeten te njerëzit.</strong> Kur një faqe kërkon një fjalëkalim ose kod, hyn përmes një kartele të hyrjes së sigurt. Agjenti nuk e sheh kurrë, dhe nuk shfaqet kurrë në një bisedë.",
+      "<strong>Personalja mbetet personale.</strong> Llogaritë tuaja — emaili juaj personal, banka juaj — janë një hyrje personale, e përdorur vetëm në bisedën tuaj private me agjentët tuaj. Askush tjetër në ekip nuk mund t’i arrijë.",
+      "<strong>Një ndërrues për çdo agjent.</strong> Qasja në shfletues është një ndërrues te <strong>Të avancuara</strong> → <strong>Qasja</strong> e agjentit. Një agjent pa të nuk e hap kurrë shfletuesin."
+    ]
+  },
+  "control": {
+    "title": "Shikojeni, merrni drejtimin, kthejeni",
+    "text": "Mund të shikoni shfletuesin e çdo agjenti ndërsa punon, të merrni kontrollin në çdo moment, dhe ta ktheni prapa. Përpara se të kalojë te një faqe interneti që nuk i është kërkuar ta përdorë, pyet. Pamjet e ekranit dhe skedarët që shkarkon shfaqen në Dokumentet, ku mund t’i shohë ekipi. Puna është në kanal si çdo punë tjetër: agjenti thotë çfarë bëri, një person e korrigjon, dhe nga atëherë e bën në atë mënyrë.",
+    "guide": "<guide>udhëzuesi i shfletuesit</guide> shpjegon çdo buton, me figura."
+  },
+  "jobs": {
+    "title": "Për çfarë i përdor ekipi",
+    "items": [
+      "<strong>Rezervime.</strong> Pranimi, zhvendosja dhe anulimi i rezervimeve në sistemin e rezervimeve që e paguani tashmë.",
+      "<strong>Stoku dhe furnitorët.</strong> Leximi i asaj që ka mbetur në sistemin e stokut dhe hartimi i porosisë në portalin e furnitorit, që një person ta konfirmojë.",
+      "<strong>Mediat sociale.</strong> Postimi në Facebook, Instagram ose TikTok të kompanisë dhe përgjigja e komenteve, i hyrë në llogarinë e biznesit.",
+      "<strong>Kërkimi.</strong> Thoni një agjenti të gjejë çdo komunë në vend dhe ai i hap të gjitha, harton portalin e tenderëve të secilës dhe i kontrollon sipas orarit që vendosni.",
+      "<strong>Çdo gjë me hyrje dhe pa API.</strong> Portalet e pronave, shërbimet qeveritare, faqet e kontabilitetit, paneli i vjetër i administrimit që askush nuk dëshiron ta prekë."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Hyrje e ekipit",
+    "steps": [
+      "U hap porosia e së mërkurës",
+      "U shtuan qoftë, molusqe, perime",
+      "U ruajt që Tom ta konfirmojë"
+    ],
+    "chip": "Porosia u hartua · pret Tomin"
+  },
+  "connectors": {
+    "title": "Kur ekziston një lidhës",
+    "text": "Një shfletues është më i ngadaltë se një lidhës, dhe një faqe interneti mund të ndryshojë nën të. Aty ku një sistem ofron një lidhje të rregullt — Google Workspace, Xero, HubSpot, ose çdo aplikacion në Dyqanin e aplikacioneve — agjentët e përdorin atë në vend të kësaj, dhe e mbajnë shfletuesin për gjithçka tjetër. Brenda softuerit tuaj, një <employees>punonjës digjital</employees> punon në faqe pranë personit që e përdor.",
+    "see": "Shikojeni në punë në një <restaurant>restorant</restaurant>, një <escapeRoom>dhomë arratisjeje</escapeRoom>, një <architects>studio arkitekture</architects> ose një <shop>dyqan</shop>.",
+    "cta": "Kërkoni një ftesë"
+  }
+}

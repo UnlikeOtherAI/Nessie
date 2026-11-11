@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Hvad dashboards er til",
+    "text": [
+      "Et dashboard viser live-tal fra de tjenester, et projekt forbinder, og fra projektets egne tickets: crashes pr. dag, åbne issues, hvor meget arbejde der blev færdiggjort hver uge. Forbundne data kan opdateres efter en plan, hver widget viser, hvor gamle dens tal er, og alle i projektet læser det samme dashboard, så ingen bygger en rapport om igen for at besvare det samme spørgsmål to gange."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du dem",
+    "items": [
+      "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Dashboards</strong>. Siden lister projektets dashboards, med <strong>Søg i dashboards</strong> over listen.",
+      "Projektets <strong>Oversigt</strong> har en <strong>Dashboards</strong>-flise, der åbner samme liste, og én live-flise for hvert dashboard med dets navn under. Vælg en flise for at åbne det dashboard.",
+      "I en samtale vises et dashboard, en agent viser, som en lille live-forhåndsvisning i beskeden. Vælg forhåndsvisningen for at åbne dashboardet ved siden af samtalen; se <share>Del et i en samtale</share>.",
+      "På et åbent dashboard åbner <strong>Dashboarddesigner</strong> samtalen, hvor dashboardet bygges og ændres."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "text": [
+      "Du skal have et projekt; se <projects>Projekter</projects>. Medlemmer af projektet samt organisationsejere og administratorer kan oprette et dashboard i det.",
+      "Til tal fra en anden tjeneste skal du have webadressen til tjenestens API klar og, hvis tjenesten kræver det, et token. Et dashboard over projektets egne tickets kræver ingen af delene."
+    ]
+  },
+  "build": {
+    "title": "Byg et med Dashboarddesigneren",
+    "text": [
+      "Dashboarddesigneren er en agent, der bygger dashboards. Du beskriver, hvad du vil følge; den finder dataene og lægger widgets ud."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Dashboards</strong>, og vælg <strong>Spørg Dashboarddesigneren</strong>. I et projekt uden dashboards endnu gør <strong>Start en dashboardchat</strong> det samme. Et nyt dashboard åbner med Dashboarddesigner-samtalen ved siden af.",
+      "Sig med almindelige ord, hvad du vil se, og hvor tallene kommer fra. For eksempel: „Vis crashes pr. dag og de hyppigste åbne issues fra vores fejlsporing på https://errors.example.com/api“, eller „Hvor mange tickets færdiggjorde vi hver uge i dette kvartal?“",
+      "Dashboarddesigneren læser dataene, kontrollerer hvad de returnerer, bygger dashboardet og giver det et navn. Når den har brug for noget fra dig, spørger den.",
+      "Når dashboardet er klar, viser Dashboarddesigneren det i samtalen som en live-forhåndsvisning og siger, hvad den byggede. Dashboardet ved siden af samtalen fyldes ud, efterhånden som hver widget tilføjes.",
+      "Vil du ændre noget, så sig det i samme samtale: „gør trenden højere“, „sæt tabellerne side om side“, „tilføj et kort for åbne issues“. Dashboardet ændres på stedet."
+    ],
+    "after": [
+      "Du kan også vedhæfte en CSV-, JSON- eller Excel-fil og bede om et dashboard ud fra den. En importeret fil opdateres ikke: dashboardet viser filen, som den var, da du vedhæftede den.",
+      "Samtalen hører til dashboardet. Dens overskrift siger <strong>Delt med alle, der kan åbne dette dashboard</strong>: de kan alle læse den og skrive i den. Åbn den igen når som helst med <strong>Dashboarddesigner</strong> øverst på dashboardet.",
+      "Mens <strong>Følg ændringer</strong> er slået til, markerer dashboardet de widgets, der lige er ændret, og ruller til den første. Slå det fra øverst på dashboardet, hvis du hellere vil blive, hvor du er."
+    ]
+  },
+  "widgets": {
+    "title": "Hvad et dashboard kan vise",
+    "text": [
+      "Et dashboard er lavet af widgets, og hver slags besvarer ét spørgsmål. Bed om dem med disse ord eller dine egne."
+    ],
+    "items": [
+      "<strong>Taltkort</strong>: hvad tallet er nu. Et kort kan også vise, hvor meget det har ændret sig i forhold til en tidligere periode, en lille trendlinje under tallet, et ikon og en linje med detaljer. Ændringen er grøn, når det er gode nyheder, og rød, når det ikke er; et fald i fejl vises altså grønt.",
+      "<strong>Trend</strong>: hvordan et tal har bevæget sig over tid, tegnet som en linje, et udfyldt område eller én søjle pr. periode, fx en dag.",
+      "<strong>Fordeling</strong>: hvordan et tal fordeler sig på kategorier, som rangerede søjler med hver etiket og værdi skrevet ud.",
+      "<strong>Sammensætning</strong>: den andel hver kategori udgør, vist som en ring.",
+      "<strong>Mål</strong>: hvor tæt den aktuelle værdi er på sit mål.",
+      "<strong>Korrelation</strong>: hvordan to størrelser hænger sammen, vist som et punktdiagram.",
+      "<strong>Tabel</strong>: selve posterne. En celle kan være et link, der åbner posten i en ny fane, en farvet statusmærkat eller et tal med en søjle ved siden af, der viser dets størrelse i forhold til den største i kolonnen. En tabel med flere rækker, end den viser, siger, hvor mange flere der er.",
+      "<strong>Status</strong>: om noget er <strong>OK</strong>, <strong>Advarsel</strong> eller <strong>Fejler</strong>, og siden hvornår."
+    ],
+    "after": [
+      "Dashboarddesigneren kan også sætte en kort note øverst på et dashboard og en lille statusmærkat ved siden af en widgets titel."
+    ]
+  },
+  "arrange": {
+    "title": "Ret det selv",
+    "steps": [
+      "Åbn dashboardet, og vælg <strong>Redigér</strong>. Baggrunden bliver til et prikket gitter.",
+      "Træk en widget i dens øverste kant for at flytte den. Widgets fastgøres til gitteret, og de andre flytter sig for at give plads.",
+      "Træk i en widgets højre kant, nederste kant eller nederste hjørne for at ændre størrelsen. Hver slags widget har en mindste og en største størrelse.",
+      "Vælg <strong>Færdig</strong>."
+    ],
+    "after": [
+      "Opstillingen gemmes ved slutningen af hvert træk eller hver størrelsesændring: linjen under titlen siger <strong>Gemmer…</strong>, derefter <strong>Gemt</strong>. <strong>Færdig</strong> forlader blot redigeringen, så der er intet at gemme eller kassere. Hvis nogen andre ændrede dashboardet, mens du arrangerede det, siger linjen <strong>Opdateret af nogen andre lige nu</strong>, og dashboardet indlæses igen med deres ændring.",
+      "Et dashboard har en separat opstilling til brede, mellemstore og telefonbredde skærme. Du arrangerer den, du kigger på.",
+      "<strong>Historik</strong> åbner <strong>Versioner</strong>, listen over ændringer af dashboardet: hvornår hver blev lavet, hvad der ændrede sig, og om en agent lavede den. Én omrokering tæller som én version. Listen er en optegnelse; den har ingen kontrol til at gå tilbage til en tidligere version.",
+      "Et dashboard åbnet ved siden af en samtale arrangeres på samme måde, med <strong>Redigér opstilling</strong> og <strong>Færdig</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Tilføj en widget selv",
+    "text": [
+      "Du kan tilføje widgets i hånden til ethvert dashboard, du må ændre. For at starte fra bunden vælger du <strong>Tomt dashboard</strong> under projektets <strong>Dashboards</strong>; det nye dashboard åbner og siger <strong>Ingen widgets endnu</strong>."
+    ],
+    "steps": [
+      "Vælg <strong>Redigér</strong>, derefter <strong>Tilføj widget</strong>. På et dashboard uden widgets endnu gør <strong>Tilføj selv en widget</strong> begge dele.",
+      "Panelet <strong>Tilføj en widget</strong> lister de otte slags, hver med det spørgsmål, den besvarer: <strong>Taltkort</strong> for eksempel med „Hvad er tallet nu?“. Vælg én. <strong>← vælg en anden type</strong> fører dig tilbage til listen.",
+      "Giv widgetten en <strong>Titel</strong>, og vælg dens <strong>Datakilde</strong> blandt de kilder, der allerede er forbundet.",
+      "Vælg de kolonner, widgetten læser. Panelet spørger kun om det, typen har brug for, og tilbyder kun kolonner af den rette type: en <strong>Værdi</strong>; til en trend dens <strong>Tidsakse</strong>; til en fordeling eller en sammensætning dens <strong>Kategori</strong>; til et mål den <strong>Aktuel værdi</strong> og <strong>Målværdi</strong>; til en korrelation <strong>X-værdi</strong> og <strong>Y-værdi</strong>; til en status <strong>Tilstandskolonne</strong>. En tabel tager kildens første seks kolonner.",
+      "Til et taltkort vælger du et <strong>Kortikon</strong>, hvis du vil have et. Sæt <strong>Tone</strong> til <strong>Neutral</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Succes</strong>, <strong>Advarsel</strong> eller <strong>Fare</strong>, når farven skal sige noget om tallet.",
+      "Vælg <strong>Tilføj widget</strong>. Widgetten vises nederst på dashboardet; træk den dertil, hvor den hører hjemme."
+    ],
+    "after": [
+      "Panelet tilføjer en widget i sin enkleste form og bruger kilder, der allerede findes. For at forbinde en ny kilde, ændre eller fjerne en widget, eller tilføje en sammenligning med en tidligere periode, en trendlinje på et kort, søjler i stedet for en linje eller statusmærkater i en tabel, så bed Dashboarddesigneren."
+    ]
+  },
+  "upToDate": {
+    "title": "Hold det opdateret",
+    "text": [
+      "En forbundet tjeneste kan læses igen efter en plan. Sig til Dashboarddesigneren, hvor ofte: „opdatér fejltallene hvert 15. minut“. En kilde uden plan beholder tallene fra sin sidste læsning. Hver widget viser, hvornår dens tal blev hentet, og siger <strong>Forældet</strong>, når de er for gamle.",
+      "Til arbejde, der er mere end at læse en tjeneste igen, fx at tælle ugens færdige tickets hver mandag og opdatere dashboardet, så bed Dashboarddesigneren i dashboardets samtale om en planlagt opdatering, og sig, hvad den skal gøre, og hvornår.",
+      "De planlagte opdateringer listes i samtalens sektion <strong>Triggere</strong>, under <strong>Planer</strong>, hver med sine instruktioner. Listen er skrivebeskyttet. Vil du ændre eller annullere en opdatering, du har bedt om, så spørg i samtalen.",
+      "En planlagt opdatering kører med adgangen for den person, der bad om den, og kontrolleres igen før hver kørsel."
+    ]
+  },
+  "token": {
+    "title": "Forbind en tjeneste, der kræver et token",
+    "steps": [
+      "Sig til Dashboarddesigneren, hvilken tjeneste du vil have, og at den kræver et token. Indsæt ikke tokenet i samtalen.",
+      "Dashboarddesigneren opsætter forbindelsen og sender et kort med et låst felt til tokenet.",
+      "Indsæt tokenet i feltet, og send kortet. Feltet viser prikker, mens du skriver."
+    ],
+    "after": [
+      "Tokenet går direkte til forbindelsen. Det vises aldrig igen: hverken til dig, til Dashboarddesigneren eller til nogen, der læser samtalen, som kun registrerer, at et token blev givet. For at udskifte et token, bed Dashboarddesigneren om et nyt kort."
+    ]
+  },
+  "share": {
+    "title": "Del et i en samtale",
+    "text": [
+      "Dashboarddesigneren kan vise et dashboard i en samtale i dashboardets eget projekt. Alle, der læser, ser en lille live-forhåndsvisning i beskeden med de samme widgets og de samme tal som det fulde dashboard.",
+      "Vælg forhåndsvisningen for at åbne dashboardet i fuld størrelse ved siden af samtalen, som forbliver brugbar ved siden af det. Under dashboardet lister <strong>Kildenoter</strong>, hvor dataene kom fra. <strong>Luk dashboardarbejdsområdet</strong> lukker det; på en telefon går du tilbage for at vende tilbage til samtalen.",
+      "At vise et dashboard giver ingen adgang, de ikke havde. Forhåndsvisningen indlæser dashboardet for hver læser særskilt, så en, der ikke kan åbne dashboardet, ser <strong>Dashboard utilgængeligt — du har muligvis ikke længere adgang til det.</strong> i stedet, og ingen af dets tal."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>Live</strong>, med et tidspunkt: tallene er aktuelle. Tidspunktet er, hvornår de sidst blev hentet, fx „lige nu“ eller „for 5 min. siden“. Et smalt kort viser kun den farvede prik; peg på den for at læse ordene.",
+      "<strong>Forældet</strong>, med et tidspunkt: tallene er ældre, end de bør være, fordi kilden ikke er opdateret i for lang tid. De er stadig de sidst hentede, og widgetten er nedtonet.",
+      "<strong>Øjebliksbillede</strong>, med et tidspunkt: en kopi af tallene, som de var på det tidspunkt. Et øjebliksbillede opdateres ikke.",
+      "<strong>Ingen data returneret</strong>: den sidste opdatering virkede, og tjenesten sendte ingen rækker tilbage.",
+      "<strong>Opdatering mislykkedes</strong>, med et tidspunkt: den sidste opdatering virkede ikke, og widgetten viser tallene fra det angivne tidspunkt. <strong>Prøv igen</strong> forsøger igen.",
+      "<strong>Data utilgængelige</strong>: opdateringen virkede ikke, og der er ingen tidligere tal at vise.",
+      "<strong>Venter på første opdatering</strong>: kilden har endnu ikke hentet noget.",
+      "<strong>Du kan ikke se disse data</strong>: du kan åbne dashboardet, men du har ikke adgang til dataene bag denne widget. Spørg dashboardets ejer.",
+      "<strong>Kan ikke vise denne widget</strong>: Nessie kan ikke tegne widgetten ud fra dens data, som de er nu, fx fordi tjenesten nu returnerer andre kolonner.",
+      "<strong>OK</strong>, <strong>Advarsel</strong>, <strong>Fejler</strong>, <strong>Ukendt</strong>: hvad en statuswidget siger. <strong>Ukendt</strong> betyder, at tjenesten returnerede en værdi, widgetten ingen betydning har for.",
+      "<strong>Følg ændringer</strong>: markér de widgets, der lige er ændret, og rul til den første.",
+      "<strong>bygget af en agent</strong>: på listen over dashboards, et som en agent oprettede."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Et dashboard hører til ét projekt. Projektets medlemmer samt organisationsejere og administratorer kan åbne det og dets samtale. Ingen i et andet team ser det.",
+      "At ændre et dashboard er for den person, der oprettede det, og for organisationsejere og administratorer.",
+      "Når et projekt arkiveres, kan dets dashboards stadig læses, men ingen kan redigere dem, og de beholder de data, de havde, indtil projektet gendannes.",
+      "Et dashboard bygges kun af de otte slags widgets. Det kan ikke køre brugerdefineret kode, indlæse en anden hjemmeside i sig eller tage sine egne farver og stilarter; farverne kommer fra Nessies eget sæt.",
+      "For at slette et dashboard vælger du <strong>Redigér</strong>, derefter <strong>Slet dashboard</strong>, og bekræfter. Det sletter dashboardet permanent, dets delte samtale og dets planlagte opdateringer. Knappen findes kun for personer, der har lov til at slette det."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Et dashboard ved navn Reliability. En note løber øverst. Under den er fire taltkort: fejlhændelser og crashes, hver med en lille trendlinje under tallet, og derefter åbne issues og releases med fejl. Under kortene står et søjlediagram over crashes pr. dag ved siden af rangerede søjler med fejl pr. projekt. Nederst begynder to tabeller: de hyppigste åbne issues med en søjle ved siden af hvert hændelsesantal, og nye og regredierede issues med en farvet statusmærkat på hver række.",
+      "caption": "Et dashboard bygget af Dashboarddesigneren: en note, fire taltkort, en trend, en fordeling og to tabeller."
+    },
+    "phone": {
+      "alt": "Det samme Reliability-dashboard på en telefon i én kolonne: noten, derefter taltkortene for fejlhændelser og crashes, hver med sin trendlinje, og for åbne issues og releases med fejl.",
+      "caption": "På en telefon stables widgets i én kolonne."
+    }
+  }
+}

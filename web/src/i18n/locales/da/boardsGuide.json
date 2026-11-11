@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "Hvad tavler er til",
+    "text": [
+      "En tavle viser et projekts arbejde som tickets i kolonner, så alle kan se, hvad der venter, hvad der bevæger sig, og hvad der er gået i stå. Et ticket er ét job med én person eller agent ansvarlig for det, og alt om jobbet ligger på ticketet: beskrivelsen, filerne, kommentarerne og tjeklisten."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du dem",
+    "items": [
+      "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Tavler</strong>. Hver tavle står opført nedenunder; projektets standardtavle åbner først.",
+      "På en telefon åbner du projektet; tavlerne er en stribe øverst på tavlen.",
+      "<strong>Opret ny</strong> → <strong>Ticket</strong> tilføjer et ticket til et hvilket som helst projekt og en hvilken som helst tavle fra hvor som helst i appen.",
+      "Søger du efter et ticket på titlen, åbnes det på sin tavle."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "text": [
+      "Du skal have et projekt; se <projects>Projekter</projects>. Alle, der kan åbne et projekt, kan læse dets tavler. Ændring af tavler, kolonner, typer, etiketter og felter er for medlemmer af projektet og for organisationsejere og administratorer."
+    ]
+  },
+  "boards": {
+    "title": "Tavler",
+    "text": [
+      "Et projekt kan have flere tavler, fx én pr. team eller én pr. type arbejde. Hver tavle har sine egne kolonner, tickettyper og etiketter og kun de tickets, der er lagt på den."
+    ]
+  },
+  "createBoard": {
+    "title": "Opret en tavle",
+    "steps": [
+      "På listen Projekter vælger du <strong>+</strong> ved siden af <strong>Tavler</strong>. Du kan også bruge <strong>Konfigurér</strong> → <strong>Ny tavle…</strong> på en hvilken som helst tavle, eller <strong>Ny tavle</strong> under projektets <strong>Indstillinger</strong> → <strong>Tavler</strong>.",
+      "Giv den et <strong>Navn</strong> og, hvis du vil, et ikon. Ikonet er, hvordan tavlen vises på listen Projekter.",
+      "Under <strong>Kolonner</strong> starter du med standardkolonnerne eller kopierer kolonnerne fra en anden tavle.",
+      "Vælg <strong>Opret tavle</strong>. Den nye tavle åbner."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tavleindstillinger",
+    "text": [
+      "Åbn en tavle, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>. Fanerne er <strong>Generelt</strong>, <strong>Kolonner</strong>, <strong>Overvågere</strong>, <strong>Etiketter</strong>, <strong>Typer</strong> og <strong>Forbundne kilder</strong>. Under <strong>Generelt</strong> omdøber du tavlen, ændrer ikonet og vælger <strong>Gør til standard</strong> for at gøre den til den tavle, projektet åbner på."
+    ]
+  },
+  "columns": {
+    "title": "Kolonner",
+    "text": [
+      "Brugerdefinerede tavler bruger de kolonnenavne, du vælger. Kontrolelementer til trin- og kildetilstandsmapping vises kun, når tavlen har en tilsluttet kilde. Eksisterende ticketstatusser og agentworkflows bevares, når du omdøber eller omarrangerer kolonner. Rækkefølgen på denne liste er venstre-til-højre-rækkefølgen på tavlen."
+    ],
+    "steps": [
+      "Åbn <strong>Tavleindstillinger…</strong> → <strong>Kolonner</strong>.",
+      "For at tilføje en skriver du et navn ved siden af <strong>Tilføj kolonne</strong>, og vælger derefter <strong>Tilføj kolonne</strong>. En emoji er valgfri.",
+      "Omdøb en kolonne ved at redigere dens navn. Træk dens håndtag med tre streger op eller ned for at ændre rækkefølgen. Med tastaturet: sæt fokus på håndtaget, tryk på mellemrum, brug op- og ned-pilene, og tryk derefter på mellemrum for at slippe det. Escape annullerer et flyt.",
+      "Hvis denne tavle har en tilsluttet kilde, skal du vælge hver kolonnes trin og de eksterne tilstande, den viser. Kilder tilsluttet andre tavler tilføjer ikke mapping-kontroller her; se <sources>Tilsluttede tavlekilder</sources>.",
+      "<strong>Slet</strong> fjerner en kolonne. Dens tickets flyttes til den første kolonne med samme trin; intet arbejde slettes."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arkivér, flyt eller slet en tavle",
+    "text": [
+      "Under <strong>Tavleindstillinger…</strong> → <strong>Generelt</strong> vælger du <strong>Slet tavle</strong> og beslutter, hvad der sker med tickets:"
+    ],
+    "items": [
+      "<strong>Arkivér tavle</strong> beholder tavlen og dens tickets som et skrivebeskyttet arkiv under <strong>Indstillinger</strong> → <strong>Tavler</strong> → <strong>Arkiverede tavler</strong>, og stopper dens synkronisering og planlagte arbejde.",
+      "<strong>Flyt til en anden tavle</strong> flytter hvert ticket og hver forbundet kilde til den tavle, du vælger, og beholder deres statusser, og sletter derefter denne tavle.",
+      "<strong>Slet alle tickets</strong> sletter tavlen og alle dens tickets, inklusive kommentarer, efter en bekræftelse mere. Issues i GitHub, Jira, Linear eller Trello røres ikke."
+    ],
+    "after": [
+      "Et projekt har altid mindst én tavle. Når du fjerner standardtavlen, vælger du samtidig den nye standardtavle."
+    ]
+  },
+  "views": {
+    "title": "Visninger og filtre",
+    "text": [
+      "Knapperne øverst på en tavle ændrer, hvad du ser, aldrig selve arbejdet. De huskes i adressen, så et link, du deler, åbner den samme visning."
+    ],
+    "items": [
+      "<strong>Konfigurér</strong> → <strong>Kort</strong>, <strong>Linjer</strong> eller <strong>Liste</strong>. Kort viser tickets i deres kolonner. Linjer viser én linje pr. kort. Liste viser alle tickets i én liste, med hver epics tickets under sig; <strong>Skjul alle</strong> og <strong>Vis alle</strong> fælder epics sammen eller ud.",
+      "Typefilteret (<strong>Alle typer</strong>) viser én tickettype, eller tickets med <strong>Ingen type</strong>.",
+      "Ansvarlig-filteret (<strong>Alle ansvarlige</strong>) viser <strong>Mine opgaver</strong>, <strong>Ikke tildelt</strong> eller én persons eller agents tickets.",
+      "<strong>Konfigurér</strong> → <strong>Vis arkiverede</strong> tilføjer en sidste kolonne med annullerede, mislykkede og arkiverede opgaver."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Opret et ticket",
+    "steps": [
+      "På tavlen vælger du <strong>Ny opgave</strong>. Fra andre steder bruger du <strong>Opret ny</strong> → <strong>Ticket</strong> og vælger projekt og tavle.",
+      "Skriv en <strong>Titel</strong>. Alt andet er valgfrit: et <strong>Uddrag</strong>, en <strong>Beskrivelse</strong> (indsæt eller slip billeder i den), <strong>Type</strong>, <strong>Epic</strong>, <strong>Prioritet</strong>, <strong>Ansvarlig</strong>, <strong>Frist</strong>, <strong>Etiketter</strong> og eventuelle brugerdefinerede felter.",
+      "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne."
+    ],
+    "after": [
+      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang."
+    ]
+  },
+  "assign": {
+    "title": "Tildel det til en person eller en agent",
+    "text": [
+      "Åbn ticketet, og vælg <strong>Ansvarlig</strong>. Listen rummer både personer og agenter. En person ser ticketet under <strong>Dit arbejde</strong> på projektets oversigt, og posten <strong>Tavler</strong> tæller det. En agent starter på et ticket, når tavlen har en workflow for det; se <agents>Agenter på tavlen</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Flyt et ticket",
+    "text": [
+      "Træk et kort til en anden kolonne, eller ændr <strong>Kolonne</strong> i ticketet. Ticketets status følger kolonnens trin. Træk et kort hen over et andet kort for at samle begge i én epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Kommentarer, filer, dokumenter og etiketter",
+    "text": [
+      "Klik på et kort for at åbne det. Hvert felt gemmes, når du ændrer det."
+    ],
+    "items": [
+      "<strong>Kommentarer</strong>: skriv i feltet nederst, og vælg <strong>Send</strong>. <strong>Vedhæft</strong> tilføjer en fil, enten som et dokument eller som en vedhæftning. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",
+      "<strong>Vedhæftninger</strong>: <strong>Upload fil</strong>, eller slip filer på listen. Fjerner du en fil, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades.",
+      "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt regneark</strong>, der hører til ticketet.",
+      "<strong>Etiketter</strong>: vælg eksisterende, eller skriv et nyt navn og opret det. <strong>Administrér etiketter…</strong> åbner tavlens etiketindstillinger."
+    ]
+  },
+  "checklist": {
+    "title": "Tjeklister",
+    "text": [
+      "En tjekliste deler et ticket op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på ticketet, sætter kryds ved trin, efterhånden som de går."
+    ],
+    "steps": [
+      "Åbn ticketet, og vælg fanen <strong>Tjekliste</strong>.",
+      "Giv tjeklisten en titel, og vælg <strong>Opret tjekliste</strong>.",
+      "Skriv hvert trin, og vælg <strong>Tilføj trin</strong>. <strong>Redigér trin</strong> tilføjer instruktioner; pilene ændrer rækkefølgen; <strong>Fjern</strong> sletter et trin.",
+      "Sæt kryds ved et trin, når det er gjort, og skriv resultatet under det."
+    ]
+  },
+  "finish": {
+    "title": "Afslut, arkivér eller annullér",
+    "items": [
+      "Et ticket er færdigt, når det når en kolonne <strong>Færdig</strong>.",
+      "<strong>Konfigurér</strong> → <strong>Arkivér alle færdige</strong> eller <strong>Arkivér ældre end en uge</strong> rydder færdige tickets ud af Færdig. De forbliver færdige og kommer tilbage med <strong>Vis arkiverede</strong>, hvor <strong>Fjern fra arkiv</strong> henter ét tilbage.",
+      "<strong>Annullér opgave</strong>, nederst på et ticket, fjerner det fra tavlen. Et annulleret eller mislykket ticket kan sættes tilbage med <strong>Gendan</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tickettyper og epics",
+    "text": [
+      "En tickettype siger, hvad et ticket er: en fejl, en funktion, et designjob. Hver tavle har sine egne typer; en ny tavle starter med Fejl, Funktion og Epic. Åbn <strong>Tavleindstillinger…</strong> → <strong>Typer</strong>. Vælg blyant-knappen <strong>Rediger</strong> ved siden af en type, ændr dens navn, og vælg derefter <strong>Gem</strong> eller <strong>Annuller</strong>. Farve- og mærkekontrollerne ændrer, hvordan den vises. Træk det samme håndtag med tre streger som på fanen Kolonner for at omarrangere typerne; tastaturkontrollerne virker på samme måde. Det er rækkefølgen, der vises, når du vælger et tickets type.",
+      "<strong>Ny type</strong> tilføjer en med navn, farve og mærke. En type er enten et almindeligt ticket eller en epic, valgt ved oprettelsen. Ved sletning af en type spørges der, hvilken type dens tickets skal have i stedet."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "En epic er et ticket, der rummer andre tickets på samme tavle, så et større stykke arbejde kan følges som ét. En type er enten et almindeligt ticket eller en epic, valgt når typen oprettes."
+    ],
+    "items": [
+      "For at lægge et ticket i en epic vælger du <strong>Epic</strong> i ticketet, eller trækker dets kort over epicens kort.",
+      "En epic viser <strong>Tickets i denne epic</strong> og hvor mange, der er færdige. <strong>Tilføj ticket</strong> opretter et nyt inde i den; <strong>Tilføj eksisterende…</strong> henter et ticket, der allerede er på tavlen.",
+      "En epic kan ikke ligge inde i en anden epic."
+    ]
+  },
+  "labels": {
+    "title": "Etiketter",
+    "text": [
+      "Etiketter er mærker til at sortere tickets: en butik, en kunde, et team. De hører til tavlen. Tilføj dem fra et ticket, eller under <strong>Tavleindstillinger…</strong> → <strong>Etiketter</strong> med <strong>Ny etiket</strong>, hvor hver kan omdøbes, få ny farve eller slettes."
+    ]
+  },
+  "fields": {
+    "title": "Brugerdefinerede felter",
+    "text": [
+      "Brugerdefinerede felter registrerer alt, et ticket har brug for ud over titel, prioritet og frist, fx et budget, en butik eller et link. De hører til projektet, så et ticket har de samme felter på hver tavle."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Indstillinger</strong> → <strong>Felter</strong>, eller <strong>Administrér felter…</strong> på et hvilket som helst ticket.",
+      "Skriv et navn ved siden af <strong>Tilføj felt</strong>, vælg dets type — <strong>Tekst</strong>, <strong>Tal</strong>, <strong>Dato</strong>, <strong>Link</strong>, <strong>Valg</strong>, <strong>Flere valg</strong> eller <strong>Person</strong> — og vælg <strong>Tilføj felt</strong>.",
+      "Til et valg tilføjer du mulighederne. Slå <strong>Vis på kort</strong> til for at se værdien på tavlen."
+    ],
+    "after": [
+      "Et felts type kan ikke ændres, når det først findes; tilføj et nyt felt i stedet. Sletter du et felt, fjernes dets værdi fra alle tickets i projektet."
+    ]
+  },
+  "agents": {
+    "title": "Agenter på tavlen",
+    "text": [
+      "Agenter arbejder på tickets, ligesom personer gør: de læser ticketet og projektets dokumenter, kommenterer, vedhæfter det de laver, sætter kryds på tjeklisten og flytter kortet. Det, der starter dem, er en workflow på tavlen, skrevet én gang med almindelige ord.",
+      "Ticketarbejde, der kører på dine computere, fx kodning, er dækket under <development>Udvikling</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Opsæt en workflow med Projektlederen",
+    "steps": [
+      "Åbn tavlen, og vælg <strong>Konfigurér</strong> → <strong>Tavleindstillinger…</strong>.",
+      "Under <strong>Generelt</strong>, under <strong>Projektleder</strong>, vælger du <strong>Opsæt med Projektlederen</strong>. Din private samtale med Projektlederen åbner, og den kender allerede tavlen.",
+      "Fortæl den, hvilke tickets agenter skal tage, og hvordan: fx „når et Design-ticket tildeles Copywriteren, skriv teksten og flyt den til Review“, eller „ethvert ticket, der havner i At gøre på denne tavle, går til Leverandørspejderen“.",
+      "Projektlederen opsætter workflowen og fortæller dig, hvad den gemte."
+    ],
+    "after": [
+      "En kolonne, hvis tickets en agent tager sig af, viser <strong>Agent-workflow</strong> og agentens navn. Et kort, en agent arbejder på, viser det, og ticketet viser agentens fremskridt. Flytter du ticketet til Færdig, eller tildeler det igen, slutter agentens arbejde på det. Kun en persons handling på tavlen starter nyt arbejde; en agent starter aldrig sig selv."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>At gøre</strong>, <strong>I gang</strong>, <strong>Review</strong>, <strong>Færdig</strong>: de fire trin, en kolonne kan høre til.",
+      "<strong>Prioritet</strong>: <strong>Lav</strong>, <strong>Middel</strong>, <strong>Høj</strong> eller <strong>Haster</strong>.",
+      "<strong>Standard</strong>-tavle: den tavle, projektet åbner på, og hvor tickets oprettet uden en tavle havner.",
+      "<strong>Arkiveret</strong>: færdigt arbejde flyttet ud af Færdig, eller en tavle holdt skrivebeskyttet.",
+      "<strong>Venter på godkendelse</strong>: en agent har bedt en person om at godkende et trin, før det fortsætter."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En tavle viser op til 500 tickets, de senest opdaterede først, og siger det, når der er flere.",
+      "Tickets annulleres eller arkiveres; de slettes ikke ét for ét. At slette alle tickets på en tavle er et valg under <strong>Slet tavle</strong>.",
+      "Et ticket bliver på sin tavle. For at flytte alle tickets til en anden tavle, brug <strong>Flyt til en anden tavle</strong>, når du fjerner en tavle.",
+      "Etiketter og typer hører til en tavle; brugerdefinerede felter hører til hele projektet.",
+      "Arbejde fra GitHub, Jira, Linear eller Trello kan også vises på en tavle; se <sources>Forbind GitHub, Jira, Linear eller Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "En tavle ved navn Launch board med fire kolonner: At gøre, I gang, Review og Færdig. Kort viser deres type, etiketter, et budget, den ansvarlige — en person eller en agent som Copywriter — antal kommentarer og frister. Epics som Menu photography samler deres tickets i hver kolonne.",
+      "caption": "En tavle i visningen Kort. Epics samler deres tickets i hver kolonne."
+    },
+    "phone": {
+      "alt": "Den samme tavle på en telefon: tavlens navn, Ny opgave, en stribe med de to tavler og kortene i kolonnen At gøre.",
+      "caption": "På en telefon er tavlerne en stribe øverst."
+    },
+    "newBoard": {
+      "alt": "Dialogen Ny tavle med et felt til Navn og ikon, et valg for Kolonner sat til Start med standardkolonnerne og en knap Opret tavle.",
+      "caption": "Oprettelse af en tavle."
+    },
+    "columns": {
+      "alt": "Fanen Kolonner i tavleindstillinger: At gøre, I gang, Review og Færdig, hver med en emoji, et navn, et trin og Slet, og en række til at tilføje en kolonne.",
+      "caption": "Tavleindstillinger → Kolonner."
+    },
+    "list": {
+      "alt": "Visningen Liste: hvert ticket på én linje med sin type, kolonne, ansvarlig, prioritet og frist; tickets fra epicsene Allergen labels og Menu photography er rykket ind under dem.",
+      "caption": "Visningen Liste samler hver epics tickets under den."
+    },
+    "ticket": {
+      "alt": "Et åbent ticket, Skriv menubeskrivelserne: titel, uddrag, beskrivelse, dokumenter, en vedhæftet PDF og kommentarer fra Maya, agenten Copywriter og Tom; til højre dets type, epic, prioritet, ansvarlig Copywriter, frist, kolonne, etiketter og brugerdefinerede felter.",
+      "caption": "Et ticket tildelt en agent, med samtalen om det."
+    },
+    "checklist": {
+      "alt": "Ticketets fane Tjekliste med titlen Menu copy og fire trin; de første to har kryds og noter om, hvad der blev fundet.",
+      "caption": "En tjekliste, to trin færdige."
+    },
+    "fields": {
+      "alt": "Projektets brugerdefinerede felter: Budget (€) som et tal, Shop som et valg med Harbour Street, Old Town og Both shops, og Recipe sheet som et link, hver med en kontakt Vis på kort.",
+      "caption": "Indstillinger → Felter."
+    },
+    "projectManager": {
+      "alt": "Fanen Generelt i tavleindstillinger med tavlens navn, ikon, en note om at dette er standardtavlen, afsnittet Projektleder med knappen Opsæt med Projektlederen og Slet tavle.",
+      "caption": "Tavleindstillinger → Generelt, hvor Projektlederen er."
+    }
+  }
+}

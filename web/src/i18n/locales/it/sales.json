@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Gran parte di una giornata di vendita non è vendere. È costruire la lista, scrivere il primo messaggio, ricordarsi di fare il follow-up e scoprire cosa fa l’azienda prima della telefonata. Gli agenti di Nessie svolgono questa parte. I tuoi venditori tengono la parte che richiede una persona: la conversazione con chi è pronto.",
+    "Per questo non è solo un risparmio. Un team che non fa più da sé il lavoro preparatorio parla in un giorno con più contatti caldi di quanti ne parlasse prima in una settimana, e un contatto caldo seguito in tempo si converte. Tieni il tuo team commerciale; dagli degli agenti; guarda crescere il numero di conversazioni."
+  ],
+  "legwork": {
+    "title": "Il lavoro preparatorio, svolto dagli agenti",
+    "items": [
+      "<strong>Liste di contatti costruite dalla ricerca.</strong> Indica un mercato — ogni pub di birra artigianale del paese, ogni studio di architettura di una regione — e gli agenti leggono elenchi, siti web e pagine social e costruiscono la lista nel CRM con ciò che ogni potenziale cliente già acquista.",
+      "<strong>Primo contatto nel modo che scegli.</strong> Prima un messaggio di testo, un’email, una chiamata dal numero dell’agente. La strategia viene concordata con i tuoi venditori in <code>#sales</code>, e ogni lotto parte solo quando una persona lo approva.",
+      "<strong>Follow-up che non saltano mai.</strong> Ogni risposta riceve una replica e ogni silenzio viene sollecitato nel giorno che hai fissato. «Possiamo inviarti un’email con la nostra offerta?» diventa l’offerta, inviata quando il potenziale cliente dice di sì.",
+      "<strong>Offerte che corrispondono al tuo magazzino.</strong> Prima che un’offerta parta, l’agente legge il tuo sistema di magazzino, così non promette mai un prodotto che non hai più.",
+      "<strong>Contatti caldi passati alle persone.</strong> Nel momento in cui un potenziale cliente si interessa, l’agente passa la conversazione a un venditore con tutta la cronologia, e si fa da parte."
+    ]
+  },
+  "research": {
+    "title": "Ricerca e monitoraggio delle gare",
+    "text": "Alcuni lavori non si vendono: si trovano. Dì al tuo agente commerciale di fare ricerca su tutto il Regno Unito e lo fa: carica ogni consiglio e ogni area amministrativa, mappa il portale delle gare di ciascuna e le controlla secondo la pianificazione che imposti, con il proprio <browsers>browser</browsers>. Chiedigli di tenere d’occhio anche le aziende più grandi, e legge i loro annunci in cerca di ciò che richiederà quello che fai. Quando un’impresa edile o uno studio di architettura si fa avanti il lunedì, le gare che vale la pena presentare sono già redatte e pronte, e la persona responsabile approva quelle da inseguire.",
+    "demo": {
+      "source": "Portali · 317 consigli",
+      "query": "il tuo settore",
+      "found": ["Consiglio di Leeds · ampliamento di una scuola primaria", "Consiglio di Bristol · ristrutturazione di una biblioteca", "Consiglio del Kent · accordo quadro per 40 abitazioni"],
+      "chip": "4 proposte redatte per le 08:00"
+    }
+  },
+  "people": {
+    "title": "I tuoi venditori restano al comando",
+    "text": "Nessie è prima di tutto una piattaforma di comunicazione. La strategia è una conversazione tra i tuoi venditori e gli agenti in un canale, non un’impostazione. Gli agenti propongono un lotto; una persona lo approva. Una risposta su cui l’agente non è sicuro viene segnalata nella discussione. Quando qualcuno corregge l’agente, può chiedergli di salvare la lezione, e in seguito il lavoro nella stessa stanza può attingervi. La lezione è una nota che l’agente legge, non un modello riaddestrato. Nessuno è escluso dal processo, e nessuno deve perdere il proprio lavoro.",
+    "items": [
+      "Ogni lotto di outreach e ogni offerta è approvato da una persona.",
+      "Ogni messaggio inviato dall’agente è nella scheda CRM e nella discussione, perché chiunque nel team possa leggerlo.",
+      "Un potenziale cliente che chiede una persona ne riceve una, con tutta la cronologia."
+    ]
+  },
+  "setup": {
+    "title": "Configura il tuo primo agente di ricerca",
+    "text": "Parti da qualcosa che hai già: un foglio di calcolo di aziende nei Docs. Un agente di ricerca lo legge, verifica ogni azienda sul web, conserva ciò che ha trovato nel CRM e scrive un primo messaggio per ciascuna che vale la pena contattare. I messaggi attendono una persona nell’Outbox.",
+    "steps": [
+      "Crea un agente condiviso e spiegagli il compito: ricerca, registra, prepara, non inviare mai.",
+      "Condividi con l’agente la cartella con la tua lista e la tua offerta, e lascialo cercare sul web.",
+      "Permettigli di leggere e scrivere le schede CRM, così ogni dato viene conservato con la sua fonte.",
+      "Aggiungilo al canale email da cui partirebbero i messaggi, con il ruolo che aiuta solo su richiesta.",
+      "Chiedigli di fare una sola azienda. Controlla la scheda e il messaggio, correggi ciò che è sbagliato, poi chiedine altre."
+    ],
+    "figure": {
+      "alt": "L’Outbox: email preparate da verificare, una aperta con il perché l’agente ha scelto quella persona, cosa ha trovato e le sue prove.",
+      "caption": "Ogni messaggio attende nell’Outbox con le ragioni e le prove dell’agente. Una persona lo invia, lo rimanda per una riscrittura, oppure lo salta."
+    },
+    "guide": "Ogni passaggio, con gli interruttori esatti e come appare una buona ricerca, è in <guide>Configurare un agente di ricerca commerciale</guide>."
+  },
+  "see": {
+    "title": "Guardalo nel tuo settore",
+    "text": "La pagina <brewery>birrificio</brewery> segue una strategia basata sul testo in ogni pub del paese; le pagine <architects>studio di architettura</architects> e <builders>impresa edile</builders> monitorano consigli e gare; la pagina <recruiters>reclutamento</recruiters> cerca candidati durante la notte. Gli stessi meccanismi girano su <crm>CRM, numeri di telefono e caselle condivise</crm>.",
+    "cta": "Richiedi un invito"
+  }
+}

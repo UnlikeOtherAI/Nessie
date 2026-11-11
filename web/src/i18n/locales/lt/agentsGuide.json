@@ -1,0 +1,240 @@
+{
+  "intro": "Agentas — DI kolega su vardu, instrukcijomis, modeliu ir įrankiais, kuriuos jam leidžiate. Jūs nusprendžiate, ką jis daro, ką gali naudoti ir kas gali su juo dirbti. Tada jis dirba jūsų pokalbiuose, kanaluose ir projektuose ir klausia žmogaus prieš viską, kam jo reikia.",
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Kairiajame meniu — <strong>Administravimas</strong> → <strong>Agentai</strong>. Sąraše yra trys skirtukai: <strong>Mano</strong>, <strong>Bendri</strong> ir <strong>Įmontuoti</strong>.",
+      "<strong>Naujas agentas</strong> viršuje tame sąraše arba meniu <strong>Kurti</strong> → <strong>Agentas</strong> pradeda naują agentą.",
+      "Pasirinkite agentą sąraše, kad atidarytumėte jo puslapį. Tame puslapyje <strong>Atidaryti pokalbį</strong> leidžia su juo kalbėtis.",
+      "Pokalbyje su vienu agentu, paspaudus <strong>Atidaryti agento puslapį</strong> pavadinimo juostoje, atsidaro jo puslapis. Mažame ekrane jis yra po <strong>Daugiau puslapio veiksmų</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Trys agentų rūšys",
+    "items": [
+      "<strong>Jūsų Asmeninis asistentas.</strong> Kiekvienas jį turi. Jo pokalbis yra privatus jums, ir ten jis dirba pagal jūsų leidimus: jūsų dokumentus, jūsų paskyras, jūsų projektus.",
+      "<strong>Įmontuoti agentai.</strong> Pažymėti <strong>Teikia Nessie</strong> ir kiekvienoje komandoje vienodi. Kiekvienas turi privatų pokalbį su jumis, ten dirba pagal jūsų leidimus ir keičiasi tik tada, kai atnaujinama Nessie.",
+      "<strong>Jūsų sukurti agentai.</strong> Tuos, kuriuos kuria jūsų komanda. Privatus agentas rodomas skiltyje <strong>Mano</strong>; bendras — skiltyje <strong>Bendri</strong>."
+    ],
+    "builtInIntro": "Įmontuoti agentai yra:",
+    "builtIn": [
+      "<strong>Agento kūrėjas</strong> — kartu su jumis projektuoja ir nustato agentus bei agentų komandas.",
+      "<strong>Pristatymo vadovas</strong> — veda pageidaujamą rezultatą per planavimą, specialistų darbą, tikrinimą ir pristatymą.",
+      "<strong>Projektų vadovas</strong> — tvarko projektų lentas ir nusprendžia, kurie agentai dirba su užduotimis ir kaip.",
+      "<strong>Skydelių kūrėjas</strong> — kuria skydelius iš jūsų duomenų.",
+      "<strong>Finansų direktorius (CFO)</strong> — iš tikrų įrašų atkuria ir tvarko įmonės apskaitą, kaip juodraščius arba visiškai.",
+      "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus."
+    ]
+  },
+  "designer": {
+    "title": "Sukurkite agentą su Agento kūrėju",
+    "intro": "Greičiausias būdas — aprašyti agentą ir leisti Agento kūrėjui jį nustatyti.",
+    "steps": [
+      "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> → <strong>Naujas agentas</strong>. Atidarytas skirtukas <strong>Kurti</strong>.",
+      "Pokalbyje savais žodžiais aprašykite agentą: kam jis skirtas, su kuo dirba ir ko niekada neturi daryti.",
+      "Agento kūrėjas klausia, ko jam dar reikia sužinoti, ir šalia pokalbio užpildo <strong>Juodraštį</strong>: vardą, vaidmenį, instrukcijas, modelį, prieigą prie interneto ir kas juo gali naudotis.",
+      "Ką nors juodraštyje pakeiskite su <strong>Redaguoti detales</strong>, arba tiesiog kalbėkite toliau. <strong>Pradėti iš naujo</strong> jį išvalo.",
+      "Paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti."
+    ],
+    "continue": "<strong>Tęsti pokalbyje</strong> perkelia pokalbį į jūsų pokalbį su Agento kūrėju, perkeliant juodraštį. Ten jis gali nustatyti ir kelis kartu dirbančius agentus bei parodyti planą prieš ką nors išsaugant.",
+    "figureAlt": "Naujas agentas skirtuke Kurti: Agento kūrėjo pokalbis vienoje pusėje ir juodraštinis agentas kitoje",
+    "figureCaption": "Naujas agentas → Kurti. Juodraštis pildosi, kai aprašote agentą.",
+    "phoneAlt": "Naujas agentas telefone su Agento kūrėjo pokalbiu"
+  },
+  "advanced": {
+    "title": "Visas parinktis nustatykite patys",
+    "steps": [
+      "Atidarykite <strong>Naujas agentas</strong> ir pasirinkite skirtuką <strong>Išplėstinė</strong>.",
+      "Skiltyje <strong>Tapatybė</strong> suteikite jam <strong>Vardą</strong> ir <strong>Trumpą aprašymą</strong>, kuris rodomas šalia jo vardo.",
+      "Skiltyje <strong>Ką jis daro</strong> parašykite jo <strong>Instrukcijas</strong>: kam jis skirtas ir kaip turėtų dirbti.",
+      "Skiltyje <strong>Modelis</strong> pasirinkite, koks pajėgus jis turėtų būti.",
+      "Skiltyje <strong>Prieiga</strong> įjunkite <strong>Bendrinti su komanda</strong>, jei agentą gali naudoti jūsų komanda kanaluose, arba palikite išjungta, kad jį galėtumėte naudoti tik jūs.",
+      "Skiltyje <strong>Įrankiai ir programėlės</strong> išjunkite viską, ko agentas neturėtų naudoti, tada paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu."
+    ],
+    "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
+  },
+  "page": {
+    "title": "Agento puslapis",
+    "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui.",
+    "items": [
+      "<strong>Apie</strong> — kas reikalauja dėmesio, jo pavadinimas ir trumpas aprašymas, instrukcijos, modelis ir kur jis dirba.",
+      "<strong>Įgūdžiai</strong> — įgūdžiai, kurie nukreipia, kaip jis dirba.",
+      "<strong>Darbai</strong> — pakartotinai naudojami kontroliniai sąrašai, kuriuos jis atlieka, kai darbai įjungti.",
+      "<strong>Pagalbininkai</strong> — specialistai, kuriems jis gali perduoti darbą.",
+      "<strong>Paleidikliai</strong> — viskas, kas jį pažadina: tvarkaraščiai, įvykiai, webhook ir rankiniai paleidimai. Žr. <automations>paleidikliai ir automatizavimas</automations>.",
+      "<strong>Išplėstinė</strong> — ko atveriate retai: <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (pokalbiai ir nepavykę vykdymai), tada užduočių jungiklis ir agento ištrynimas."
+    ],
+    "header": "Puslapio viršuje <strong>Atidaryti pokalbį</strong> leidžia kalbėtis su agentu, o <strong>Skelbti Agentų parduotuvėje</strong> siūlo jo kopiją kitiems. Agentui, kurio negalite keisti, <strong>Sukurti jums priklausančią kopiją</strong> sukuria jūsų kopiją pritaikymui. Po pavadinimu visuose skirtukuose puslapyje rodoma, ką agentas daro dabar, su <strong>Stabdyti</strong>, kol jis dirba, ir kas jį valdo.",
+    "figureAlt": "Agento puslapis skirtuke Apie, su skirtukų eilute nuo Apie iki Išplėstinė",
+    "figureCaption": "Agento puslapis. Kiekvienas skirtukas — viena jo nustatymų dalis.",
+    "assistantTitle": "Gaukite pagalbos keičiant agentą",
+    "assistant": "Agente, kuriuo valdote, atidarykite <strong>Asistentas</strong> pavadinimo juostos dešinėje pusėje arba iš <strong>Daugiau puslapio veiksmų</strong> mažame ekrane. Pirmiausia atsidaro paryškintas <strong>Projektavimo asistentas</strong>. Paprašykite jo pakeisti agento instrukcijas, vardą, vaidmenį, modelį ar įrankius. Galite perjungti į <strong>Pagalba</strong> rašytinėms gairėms arba į <strong>Asistentas</strong> bendrai pagalbai su puslapiu. Uždarius ir vėl atidarius skydelį, grįžtama į Projektavimo asistentą, o pokalbis ir nebaigta žinutė išlieka. Projektavimo asistentas pasiekiamas, kai instrukcijos įkeltos, išskyrus Įgūdžių ir Atminties skirtukus."
+  },
+  "instructions": {
+    "title": "Pasakykite jam, ką daryti",
+    "items": [
+      "<strong>Instrukcijos</strong>, skirtuke <strong>Apie</strong>, yra vieta, kur prasideda kiekvienas vykdymas. Nurodykite, kam agentas skirtas, kaip jis turi dirbti ir kada turi klausti. Jos išsaugomos kaip agento dokumentas <code>AGENTS.md</code>.",
+      "<strong>Daugiau parinkčių</strong> po instrukcijomis turi <strong>Balsas ir maniera</strong>: kaip agentas kalba su žmonėmis (pasirinkite stilių, pavyzdžiui <strong>Trumpai ir tiesiai</strong>, tada redaguokite formuluotę) ir balsą, kuriuo jis kalba skambučio metu. Jo darbo stilius saugomas <code>personality.md</code>.",
+      "<strong>Išplėstinė</strong> → <strong>Dokumentai</strong> yra paties agento dokumentų erdvė. Čia dėkite nuorodinę medžiagą – ją agentas skaito dirbdamas. Dokumentą galima bendrinti siauriau nei patį agentą.",
+      "Paslapčių neįrašykite į instrukcijas ir dokumentus: kiekvienas, kas gali skaityti agento dokumentus, gali juos perskaityti."
+    ]
+  },
+  "access": {
+    "title": "Pasirinkite, ką jis gali naudoti",
+    "intro": "Atidarykite agento skirtuką <strong>Išplėstinė</strong> ir pasirinkite <strong>Prieiga</strong>. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate, o skyriaus jungiklis įjungia arba išjungia visą skyrių.",
+    "items": [
+      "<strong>Kas gali naudoti</strong> — ar agentas privatus, ar bendras su komanda, ir kas jį valdo.",
+      "<strong>Įrankiai ir programėlės</strong> — paties Nessie įrankiai, pavyzdžiui interneto paieška, dokumentai ir užduotys, bei programėlės, kurias komanda prijungė.",
+      "<strong>Debesies naršyklė</strong> — leidžia agentui naudotis svetainėmis komandos naršyklėje. Įjungia organizacijos savininkas ar administratorius. Žr. <browsers>agentai su naršyklėmis</browsers>.",
+      "<strong>El. paštas</strong> — suteikia agentui jo paties el. pašto adresą.",
+      "<strong>Kompiuteriai, programėlės ir tyrimai</strong> — kuriuose kompiuteriuose jis gali dirbti, pasirenkama kiekvieno kompiuterio skirtuke <strong>Agentai</strong>, kurios prijungtos programėlės — kiekvienos programėlės skiltyje <strong>Agentai su prieiga</strong>, o tyrimai — tyrimų paslaugos puslapyje. Kiekviena eilutė veda ten."
+    ],
+    "check": "<strong>Patikrinti prieigą</strong> paprastais žodžiais paaiškina, ką agentas gali pasiekti ir kodėl.",
+    "protected": "Debesies naršyklę, projektų ir kitus apsaugotus įrankius suteikia organizacijos savininkas ar administratorius.",
+    "figureAlt": "Agento prieiga, atidaryta iš Išplėstinė, su jungikliais jo įrankiams ir prijungtoms programėlėms",
+    "figureCaption": "Prieiga: kiekvienas jungiklis išsaugomas, kai jį paspaudžiate."
+  },
+  "email": {
+    "title": "Suteikite jam el. pašto adresą",
+    "steps": [
+      "Atidarykite agento skirtuką <strong>Išplėstinė</strong>, pasirinkite <strong>Prieiga</strong> ir eikite į <strong>El. paštas</strong>.",
+      "Įveskite <strong>Vardą prieš @</strong>. Nessie parodo, ar jis <strong>Laisvas</strong>, ar <strong>Užimtas</strong>.",
+      "Įjunkite <strong>Gali rašyti laiškus, kad jūs išsiųstumėte</strong>, jei jis turėtų rengti atsakymų juodraščius. Kiekvieną išsiunčiate paspausdami <strong>Siųsti</strong>.",
+      "Jo paštą skaitykite iš el. pašto adreso, esančio skiltyje <strong>Kur jis dirba</strong> skirtuke <strong>Apie</strong>, arba paspauskite <strong>Atidaryti gautuosius</strong>. Laiškai, perkelti į <strong>Šlamštą</strong>, ištrinami po septynių dienų; <strong>Grąžinti į gautuosius</strong> vieną laišką grąžina."
+    ],
+    "note": "El. paštas priklauso nuo to, kaip nustatytas jūsų Nessie. Ten, kur jo nėra, Prieigoje rodoma <strong>El. paštas čia dar nepasiekiamas.</strong>"
+  },
+  "phone": {
+    "title": "Jo balsas telefone",
+    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Balsas telefone</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambučio metu. Komandos telefono numerius nustatote skiltyje Klientai; žr. <crm>telefono numeriai ir klientų kanalai</crm>."
+  },
+  "model": {
+    "title": "Pasirinkite jo modelį",
+    "steps": [
+      "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
+      "Po <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis labiau mąsto ir tam pačiam darbui kainuoja daugiau.",
+      "Atidarykite <strong>Daugiau parinkčių</strong>, kad agentas veiktų jūsų pačių modeliu, nustatytumėte jūsų modeliui <strong>Pastangas</strong> (kiek sunkiai modelis mąsto) ir <strong>Darbo kontekstą</strong> – tai leidžia agentui spręsti, ką prisiminti ilgų užduočių metu."
+    ],
+    "notes": [
+      "Pasirenkate lygį, o ne modelį pagal pavadinimą. Nessie žmonės parenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jie jį pakeičia, jūsų agentas naudoja naują modelį nuo kito vykdymo.",
+      "Modeliai už lygių taip pat priklauso nuo to, kur jūsų organizacija leidžia savo modeliams veikti; žr. <residency>Kur veikia jūsų organizacijos modeliai</residency>.",
+      "Norėdami paleisti agentą su DI planu, už kurį jau mokate, prijunkite jį <strong>Prijungtose paskyrose</strong>. Agentas taip pat gali veikti su modeliu jūsų kompiuteryje; žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
+      "Jei modeliui nenustatyta vieta, kur gali veikti jūsų komandos modeliai, modelio laukas tai nurodo. Pasirinkite vieną iš savo modelių arba paprašykite savininko ar administratoriaus pakeisti, kur veikia modeliai.",
+      "Norėdami paleisti jį su modeliu, kurį talpinate patys, naudodami Ollama ar kitą modelių serverį savo kompiuteryje ar vietiniame tinkle, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>. Vietiniai modeliai niekada neperjungia į debesies teikėją."
+    ],
+    "residency": {
+      "title": "Kur veikia jūsų organizacijos modeliai",
+      "intro": "Savininkai ir administratoriai pasirenka, kur organizacijos modeliai gali veikti. Tada kiekvienas lygio agentas naudoja tik ten talpinamus modelius.",
+      "steps": [
+        "Atidarykite <strong>Administravimas</strong> → <strong>AI modeliai</strong>.",
+        "Skiltyje <strong>Kur veikia modeliai</strong> pasirinkite <strong>Tik Europa</strong>, <strong>Europa ir JAV</strong> arba <strong>Bet kur</strong>. Kiekvienas pasirinkimas rodo modelius, kuriuos gauna žmonės.",
+        "Paspauskite <strong>Keisti</strong>, kad patvirtintumėte. Agentai naudoja naujus modelius nuo kito vykdymo.",
+        "Norėdami vienai komandai pasirinkti siauresnę vietą, viršuje perjunkite nuo <strong>Organizacija</strong> į tą komandą. Įjunkite <strong>Užrakinti, kur veikia modeliai, visoms komandoms</strong>, kad komandos nebegalėtų pasirinkti savų."
+      ],
+      "words": [
+        "<strong>Tik Europa</strong> — modeliai, talpinami Europos Sąjungoje.",
+        "<strong>Europa ir JAV</strong> — prideda modelius, talpinamus JAV.",
+        "<strong>Bet kur</strong> — prideda visus kitus tiekėjus, įskaitant talpinamus Kinijoje. Dažnai mažiausia kaina. Organizacija, kuri nieko nepasirinko, naudoja šį variantą.",
+        "<strong>Šiame Nessie tam nėra nustatyto modelio</strong> — šio pasirinkimo negalima pasirinkti. Paklauskite to, kas administruoja jūsų Nessie."
+      ],
+      "notes": [
+        "Komanda gali pasirinkti siauresnę vietą nei organizacija, bet ne platesnę.",
+        "Pasirinkimas taikomas modeliams, kuriuos jūsų organizacija moka. Modelis asmens kompiuteryje tam asmeniui lieka prieinamas; <strong>DI žmonių kompiuteriuose</strong> tame pačiame puslapyje leidžia ar stabdo šį nustatymą."
+      ]
+    },
+    "computer": {
+      "title": "Paleiskite jį Codex ar Claude Code jūsų kompiuteryje",
+      "intro": "Jei Codex ar Claude Code įdiegta ir prisijungta kompiuteryje, kurį susiejote su Nessie, jūsų agentas gali atsakyti naudodamas tą programą. Agentas instrukcijas, įrankius ir pokalbius laiko Nessie; programa jūsų kompiuteryje parašo kiekvieną atsakymą, naudodama jūsų pačių OpenAI ar Anthropic planą.",
+      "before": "Prieš pradėdami: įdiekite Nessie Computer tame kompiuteryje ir prijunkite jį prie šios komandos (žr. <computers>Nessie Computer</computers>) bei prisijunkite prie Codex ar Claude Code tame kompiuteryje. Nessie Computer kiekvieną prisijungusią programą pats siūlo komandai; <strong>Padaryti prieinamą</strong> jo DI skiltyje yra įjungta, nebent jį išjungėte.",
+      "steps": [
+        "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
+        "Skiltyje <strong>Jūsų kompiuteriai</strong> pasirinkite <strong>Codex kompiuteryje</strong> arba <strong>Claude Code kompiuteryje</strong>, o po to — kompiuterio pavadinimą.",
+        "Perskaitykite laukelio apačioje esantį pastabą: joje parašyta, kad užklausos ir atsakymai keliauja į OpenAI ar Anthropic pagal jūsų planą. Išsaugokite."
+      ],
+      "wordsIntro": "Kai programa negali atsakyti, agento modelio laukelis, kompiuterio <strong>DI, veikiantis šiame kompiuteryje</strong> ir pokalbis parodo priežastį:",
+      "words": [
+        "<strong>Išjungta kompiuteryje</strong>: ten Nessie Computer išjungėte <strong>Padaryti prieinamą</strong>. Vėl įjunkite.",
+        "<strong>Atsijungta</strong>: tame kompiuteryje paleiskite <code>codex</code> arba <code>claude</code> ir prisijunkite.",
+        "<strong>Nėra kompiuteryje</strong>: programa ar jūsų pridėta paskyra dingo. Įdiekite ją ir prisijunkite.",
+        "<strong>Neprisijungusi</strong> arba <strong>Pristabdyta</strong>: Nessie Computer ten neveikia arba jį pristabdėte."
+      ],
+      "notes": [
+        "Užklausos ir atsakymai nelieka jūsų kompiuteryje: jie keliauja į OpenAI (Codex) ar Anthropic (Claude Code) pagal jūsų paties planą. Nessie už tai neima DI mokesčio ir nenaudoja komandos kreditų.",
+        "Tik kompiuterio savininkas gali jį pasirinkti savo agentams. Komandos agentui kolegos gali kalbėtis su agentu jūsų kompiuteryje tik tol, kol bendrinate tą kompiuterį su visa komanda.",
+        "Pati programa niekada nevykdo įrankių. Ji juos siūlo, o Nessie juos vykdo su paties agento leidimais, kaip ir su bet kuriuo kitu modeliu.",
+        "Kontekstinio lango neklausiama: programa jį valdo pati."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Kas gali juo naudotis ir kas gali jį keisti",
+    "items": [
+      "<strong>Privatus</strong> — tik jūs galite matyti agentą ir rašyti jam, o jis dirba tik jūsų privačiame pokalbyje su juo.",
+      "<strong>Bendras</strong> — agentas gali dirbti bendruose kanaluose. Žmonės, kurie mato tuos kanalus, gali jį rasti; žmonės, kurie gali ten rašyti, gali jam kreiptis. Pridėkite jį į kanalą iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>.",
+      "Ar agentas privatus, ar bendras, pasirenkama kuriant, ir vėliau to pakeisti negalima."
+    ],
+    "ownershipIntro": "<strong>Išplėstinė</strong> → <strong>Prieiga</strong> → <strong>Kas gali naudoti</strong> nurodo, kas valdo agentą:",
+    "ownership": [
+      "<strong>Jūsų nuosavybė</strong> — galite keisti jūs, organizacijos savininkai ir administratoriai.",
+      "<strong>Perduoti nuosavybę komandai</strong> — visi, kurie gali pasiekti agentą per kanalą, tuomet gali redaguoti jo instrukcijas, modelį, įrankius ir apribojimus. Jis rodomas kaip <strong>Komandos nuosavybė</strong>.",
+      "<strong>Perimti nuosavybę</strong> — komandos nuosavybėje esantį agentą vėl padaro jūsų, todėl jį gali redaguoti tik jūs, organizacijos savininkai ir administratoriai."
+    ],
+    "store": "Kad kitos komandos gautų kopiją, skelbkite ją <strong>Agentų parduotuvėje</strong> (<strong>Administravimas</strong> → <strong>Agentų parduotuvė</strong>). Skelbiant sukuriama paruošta kopija: kas ją įdiegia, gauna savo nepriklausomą agentą, o jūsų agentas ir jo prieiga lieka jūsų.",
+    "figureAlt": "Agento prieiga, atidaryta iš Išplėstinė: kas gali naudoti, kas gali keisti ir mygtukas Perduoti nuosavybę komandai",
+    "figureCaption": "Prieiga: kas gali naudoti agentą ir kas gali jį keisti."
+  },
+  "memories": {
+    "title": "Ką jis prisimena",
+    "intro": "Agentai mokosi dirbdami: kaip norite, kad į jus kreiptųsi, sėkmingai atlikti darbo žingsniai, faktai apie jūsų darbą. <strong>Išplėstinė</strong> → <strong>Atmintis</strong> rodo, ką agentas išmoko.",
+    "items": [
+      "<strong>Jūsų</strong> apima tai, kaip norite, kad su jumis elgtųsi, ir ką agentas išmoko su jumis. <strong>Bendra su komanda</strong> apima tai, ką jis saugo visiems.",
+      "Pasirinkite atmintį, kad pamatytumėte, kur ji įgyta. <strong>Ištaisyti</strong> išsaugo jūsų pataisymą kaip juodraštį, o naudojama versija lieka naudojama tol. <strong>Pamiršti</strong> ją pašalina visiems, kuriems ji buvo saugoma.",
+      "Jungiklis <strong>Saugoti atmintį šiam agentui</strong> sustabdo jo mokymąsi. Esamos atminties vis tiek galima perskaityti, todėl ją vis dar galite pamiršti.",
+      "Kai pasakote agentui, kad jo išmokta informacija pasikeitė, pavyzdžiui atsirado naujas procesas ar nauja reikšmė, jis išsaugo naują versiją ir nebenaudoja senos. Norėdami sužinoti, kaip kas buvo anksčiau, paklauskite agento; jis gali išvardyti ankstesnes versijas su pakeitimų datomis."
+    ],
+    "note": "Matote tik tas atmintis, kurios įgytos vietose, kurias galite atverti.",
+    "figureAlt": "Agento atmintis, atidaryta iš Išplėstinė: jungiklis Saugoti atmintis šiam agentui ir sąrašai Jūsų bei Bendra su komanda",
+    "figureCaption": "Atmintis: skaitykite, taisykite ar pamirškite tai, ko agentas išmoko."
+  },
+  "specialists": {
+    "title": "Suteikite jam specialistų komandą",
+    "intro": "Agentas gali perduoti dalį darbo kitiems agentams: tyrėjui, peržiūrėtojui, rašytojui. Kiekvienas specialistas yra įprastas agentas su savo modeliu, instrukcijomis ir prieiga.",
+    "steps": [
+      "Atidarykite koordinuojančio agento skirtuką <strong>Pagalbininkai</strong>.",
+      "Paspauskite <strong>Pridėti specialistą</strong> ir pasirinkite agentą skiltyje <strong>Pasirinkti agentą</strong>.",
+      "Skiltyje <strong>Atsakomybė</strong> nurodykite, kada kreiptis į šį specialistą, ką jis turi grąžinti ir kaip koordinatorius jį tikrina.",
+      "Paspauskite <strong>Pridėti specialistą</strong>. Vėliau, kad nustotumėte jam perduoti darbą, išjunkite <strong>Galimas perduoti darbą</strong>, arba jį <strong>Pašalinkite</strong> iš komandos."
+    ],
+    "notes": [
+      "Agento kūrėjas gali kartu su jumis suprojektuoti visą komandą savo pokalbyje ir parodo schemą prieš išsaugant.",
+      "Koordinatorius niekada neskolina savo prieigos. Kiekvienas specialistas dirba pagal savo nustatymus ir prašančio asmens prieigą.",
+      "Vienam darbui agentas taip pat gali paleisti laikiną pagalbininką. Pagalbininkai rodomi skiltyje <strong>Išplėstinė</strong> → <strong>Veikla</strong> → <strong>Pradėti pagalbininkai</strong> ir niekada neišsaugomi komandai.",
+      "Kai darbas vyksta, jį pasirinkę schemoje pamatysite jo šakas; <strong>Stabdyti darbą</strong> jį sustabdo."
+    ],
+    "figureAlt": "Specialistų komanda pavaizduota schema: koordinuojantis agentas su projektų vadovu, tyrėju ir peržiūrėtoju",
+    "figureCaption": "Komanda rodoma schema prieš ją išsaugant."
+  },
+  "delete": {
+    "title": "Ištrinkite agentą",
+    "text": "Atidarykite <strong>Administravimas</strong> → <strong>Agentai</strong> agento komandoje. Galite ištrinti savo agentus; organizacijos savininkai ir administratoriai gali ištrinti ir bendrus agentus. Naudokite eilutės ištrynimo mygtuką arba atidarykite agentą → <strong>Išplėstinė</strong> → <strong>Ištrinti šį agentą</strong>. Patvirtinime siūloma <strong>Atsisiųsti ZIP</strong>, kad pirmiausia išsaugotumėte jo dokumentus. ZIP apima įkeltus failus, dokumentų tekstą, skaičiuokles ir aplankus – iki 500 elementų ir 60 MiB failų turinio. Nepavykus atsisiųsti, agentas ir jo dokumentai lieka vietoje. Pasirinkite <strong>Ištrinti agentą</strong>, kad pašalintumėte agentą ir jo dokumentų aplankus, ištrintumėte jo paleidiklius ir atšauktumėte dabartinius vykdymus. Ankstesnės žinutės ir nuorodos lieka skiltyje <strong>Pašalintas agentas</strong>."
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Teikia Nessie</strong> — įmontuotas agentas. Jo puslapį galite skaityti, bet jo nustatymai keičiasi tik tada, kai atnaujinama Nessie.",
+      "<strong>Privatus</strong> / <strong>Bendras</strong> — kas gali matyti ir naudoti agentą.",
+      "<strong>Jūsų nuosavybė</strong> / <strong>Komandos nuosavybė</strong> — kas gali jį keisti.",
+      "<strong>Pagalbininkas</strong> — laikinas agentas, kurį kitas agentas pradėjo savo darbo daliai.",
+      "<strong>Reikia dėmesio</strong> — skirtuke Apie: kažkas trukdo agentui veikti kaip reikia, pavyzdžiui modelis nebesiūlomas arba paleidiklis sustojo. Nuoroda veda į pataisymą."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Agentas priklauso vienai komandai. Kitos jūsų organizacijos komandos niekada nemato jo, jo pokalbių ar dokumentų.",
+      "Niekas kitas nemato jūsų privačių agentų, įskaitant organizacijos savininkus ir administratorius.",
+      "Kiekvienas agento parašytas laiškas laukia, kol žmogus paspaus <strong>Siųsti</strong>.",
+      "Kaip kalbėtis su agentais, valdyti jų darbą ir atsakyti į jų klausimus, žr. <conversations>darbas su agentu</conversations>."
+    ]
+  }
+}

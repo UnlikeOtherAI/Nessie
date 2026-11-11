@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { docsPages, docsTree } from '../src/pages/docs-tree'
-import { DOCS_CATEGORIES, docsCopy, pages } from '../src/pages/registry'
+import { DOCS_CATEGORIES, pages } from '../src/pages/registry'
+import { englishCopy } from './support/catalogs'
 
 // The header's Docs menu, the sidebar and the docs home draw one tree. A docs
 // page without a category would be missing from all three, and a page hung
@@ -32,7 +33,7 @@ test('the tree follows the category order, and every category has words', () => 
   const order = docsTree().map((branch) => branch.category)
   assert.deepEqual(order, DOCS_CATEGORIES.filter((category) => order.includes(category)))
   for (const category of DOCS_CATEGORIES) {
-    const copy = docsCopy.categories[category]
+    const copy = englishCopy('pageMeta').docs.categories[category]
     assert.ok(copy.label && copy.summary, category)
   }
 })

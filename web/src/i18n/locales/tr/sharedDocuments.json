@@ -1,0 +1,71 @@
+{
+  "intro": "Çoğu ekip bilgisini aynı anda dört yerde tutar: paylaşılan bir sürücü, kimsenin güncellemediği bir wiki, e-postayla dolaştırılan elektronik tablolar ve son sürümü yazan kişinin gelen kutusu. Ajanlar, bulamadıkları belgelerde yardımcı olamaz. Nessie’de ekibinizin üzerinde çalıştığı planlar, notlar, elektronik tablolar ve dosyalar tek bir yerde durur; ajanlarınız da herkesle aynı erişimle, sizin yanınızda onların içinde çalışır.",
+  "figures": {
+    "tree": {
+      "alt": "Solda klasör ağacı ve sağda açık Launch plan belgesiyle Nessie Belgeler.",
+      "caption": "Bir kafe zincirinin bahar lansmanı: plan, tarifler, tedarikçi teklifleri, menü maliyetleri ve fotoğraflar tek bir klasörde."
+    },
+    "spreadsheet": {
+      "alt": "Bir filtre uygulanmış Nessie elektronik tablosu ve bir ajan satır silmeden önce kaydedilmiş bir sürüm için bir bildirim.",
+      "caption": "Bir ajan üç satır sildi. Nessie önce bir sürüm kaydetti ve bunu söylüyor."
+    },
+    "share": {
+      "alt": "Bir belge için, düzenleyebilen tek bir kişiyle Paylaş iletişim kutusu.",
+      "caption": "Kendi belgelerinizden, iki tıklamayla görüntüleme ya da düzenleme olarak paylaşın."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Ekibinizin yazılı olarak tuttuğu her şey için tek bir yer",
+      "text": [
+        "Her kişinin <strong>Belgelerim</strong>’i vardır. Her projenin, hem projenin içinde hem de Belgeler’de kendi klasörü vardır. Alanlar, bir grubun paylaştığı şeyleri tutar; örneğin tüm şirketin politikaları. Her şeyi yükleyin — PDF’ler, Ofis dosyaları, fotoğraflar, arşivler — ya da Nessie’de yazın: belgeler, birkaç kişinin aynı anda düzenlediği elektronik tablolar ve tıklanabilir wireframe’ler. Hepsine sütunlar, ağaç ya da liste halinde, bilgisayarınızda ya da telefonunuzda göz atın."
+      ]
+    },
+    "agents": {
+      "title": "Ajanlar, sizin çalıştığınız yerde okur ve yazar",
+      "items": [
+        "<strong>Sorun, belgeyi bulsun.</strong> Bir ajan, okumasına izin verilen belgelerde arama yapar ve onlardan yanıtlar.",
+        "<strong>Yazışını izleyin.</strong> Bir ajan bir rapor yazdığında, metnin yazdıkça geldiğini görürsünüz. İstediğiniz an durdurun; hiçbir şey kaydedilmez.",
+        "<strong>Her belgenin yanında bir asistan.</strong> Açık herhangi bir belgede <strong>Asistan</strong>’a basın ve bir değişiklik isteyin; ajan baktığınız sayfayı düzenler.",
+        "<strong>Canlı elektronik tablolar.</strong> Bir ajan, siz hücrelerin değiştiğini izlerken bir elektronik tabloyu doldurur ya da düzenler ve herkes kimin orada olduğunu görür."
+      ]
+    },
+    "control": {
+      "title": "Kimin neyi göreceğine siz karar verirsiniz",
+      "text": [
+        "Bir belgenin nerede durduğu, onu kimin görebileceğine karar verir: kendi belgeleriniz size aittir, bir projenin belgeleri projeye aittir ve bir alan, eklediğiniz kişilere açıktır. Ajanlar tam olarak aynı kuralları izler — bir alana girmesine izin verilmeyen bir ajan, kim isterse istesin onu okuyamaz. Bilgi al, herhangi bir belgeyi kimin görebileceğini sade bir dille söyler."
+      ],
+      "items": [
+        "<strong>Ajan taslakları sizi bekler.</strong> Bir ajanın taslak hazırladığı her şey incelenmek üzere işaretlenir. Değişiklikleri görürsünüz, bir yorumla başka değişiklikler isteyebilir ya da yayınlayabilirsiniz.",
+        "<strong>Her değişiklik bir sürümdür.</strong> Bir kişi ya da bir ajan tarafından yapılmış herhangi bir önceki sürüme dönün. Elektronik tablolar, yıkıcı bir şeyden önce kendiliğinden bir sürüm kaydeder.",
+        "<strong>Silmek iki kez sorar</strong> — herkes için bir sürü işi içeren bir klasörü kaldıracaksa."
+      ]
+    },
+    "watch": {
+      "title": "Nöbet tutan ajanlar",
+      "text": [
+        "Biri bir proje klasörüne her kayıt yaptığında, bir ajanın onu incelemesini söyleyin. Düzenlemeler durana kadar bekler, tam olarak neyin değiştiğini okur ve seçtiğiniz kanala rapor verir — bir sözleşmeyi kurallarınıza göre denetlemek, bir özeti güncel tutmak ya da fiyat listesinin değiştiğini ekibe bildirmek."
+      ]
+    },
+    "anywhere": {
+      "title": "Telefonunuzda, bilgisayarınızda, ChatGPT’de",
+      "text": [
+        "Fotoğrafları doğrudan telefonunuzdan bir klasöre yükleyin ve bir belgeyi telefonun paylaşım sayfasından gönderin. Nessie Computer uygulamasıyla, kendi bilgisayarınızdaki bir klasör ekibinizin belgelerinin bir kopyasını iki yönlü olarak senkron tutar. Bağladığınız ChatGPT, Claude ve diğer yapay zekâ uygulamaları ise sizinle aynı belgeleri okuyabilir ve düzenleyebilir."
+      ]
+    },
+    "try": {
+      "title": "Beş dakikada deneyin",
+      "steps": [
+        "<strong>Belgeler</strong>’i açın ve <strong>Yeni</strong> → <strong>Klasör</strong>’ü seçin. Üzerinde çalıştığınız bir şeyden sonra adlandırın.",
+        "İçine birkaç dosya sürükleyin: bir fiyat listesi, bir sözleşme, geçen ayın notları.",
+        "Bir sohbette Kişisel Asistanınızdan bunları okumasını ve aynı klasöre tek sayfalık bir özet yazmasını isteyin. Yazışını izleyin.",
+        "Özeti açın, <strong>Düzenle</strong>’ye basın ve bir satırı değiştirin. Sonra iki sürümü görmek için <strong>Sürüm geçmişi</strong>’ni açın.",
+        "Özete sağ tıklayın, <strong>Paylaşım…</strong>’ı seçin ve bir meslektaşınızla paylaşın."
+      ],
+      "after": [
+        "Her adım rehberlerde açıklanmıştır: <documents>Belgeler</documents>, <spreadsheets>Elektronik tablolar</spreadsheets> ve <folderSync>Belgeleri bilgisayarınıza eşitleyin</folderSync>."
+      ]
+    }
+  },
+  "cta": "Belgelerinizi konuşmak için bize ulaşın"
+}

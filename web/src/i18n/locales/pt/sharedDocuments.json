@@ -1,0 +1,71 @@
+{
+  "intro": "A maioria das equipas guarda o seu conhecimento em quatro sítios ao mesmo tempo: uma drive partilhada, uma wiki que ninguém atualiza, folhas de cálculo que circulam por email e a caixa de entrada de quem escreveu a última versão. Os agentes não conseguem ajudar com documentos que não conseguem encontrar. No Nessie, os planos, as notas, as folhas de cálculo e os ficheiros com que a sua equipa trabalha vivem num só lugar, e os seus agentes trabalham neles ao seu lado — com o mesmo acesso que todos os outros.",
+  "figures": {
+    "tree": {
+      "alt": "Os Documentos do Nessie com uma árvore de pastas à esquerda e o documento Plano de lançamento aberto à direita.",
+      "caption": "O lançamento de primavera de uma cadeia de cafés: plano, receitas, orçamentos de fornecedores, custos do menu e fotografias numa só pasta."
+    },
+    "spreadsheet": {
+      "alt": "Uma folha de cálculo no Nessie com um filtro aplicado e uma faixa para uma versão guardada antes de um agente eliminar linhas.",
+      "caption": "Um agente eliminou três linhas. O Nessie guardou primeiro uma versão, e indica-o."
+    },
+    "share": {
+      "alt": "A janela Partilhar de um documento, com uma pessoa que o pode editar.",
+      "caption": "Partilhe a partir dos seus próprios documentos, como ver ou editar, em dois cliques."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Um lugar para o que a sua equipa escreve",
+      "text": [
+        "Cada pessoa tem <strong>Os meus documentos</strong>. Cada projeto tem a sua própria pasta, dentro do projeto e nos Documentos. Os espaços guardam o que um grupo partilha, como as políticas da empresa inteira. Carregue o que quiser — PDF, ficheiros do Office, fotografias, arquivos — ou escreva no Nessie: documentos, folhas de cálculo que várias pessoas editam ao mesmo tempo, e wireframes clicáveis. Navegue por tudo em colunas, árvore ou lista, no seu computador ou no telemóvel."
+      ]
+    },
+    "agents": {
+      "title": "Os agentes leem e escrevem onde trabalha",
+      "items": [
+        "<strong>Pergunte, e ele encontra o documento.</strong> Um agente pesquisa os documentos que tem permissão para ler e responde a partir deles.",
+        "<strong>Veja-o escrever.</strong> Quando um agente escreve um relatório, vê o texto a chegar à medida que ele escreve. Pare-o em qualquer momento e nada é guardado.",
+        "<strong>Um assistente ao lado de cada documento.</strong> Carregue em <strong>Assistente</strong> em qualquer documento aberto e peça uma alteração; o agente edita a página que está a ver.",
+        "<strong>Folhas de cálculo em direto.</strong> Um agente preenche ou arruma uma folha de cálculo enquanto vê as células mudar, e todos veem quem está nela."
+      ]
+    },
+    "control": {
+      "title": "Você decide quem vê o quê",
+      "text": [
+        "O local onde um documento está decide quem o pode ver: os seus documentos são seus, os documentos de um projeto são do projeto, e um espaço está aberto às pessoas que acrescentar. Os agentes seguem exatamente as mesmas regras — um agente que não tem permissão para entrar num espaço não o consegue ler, seja quem for que pergunte. Ver informação indica, em palavras simples, quem pode ver qualquer documento."
+      ],
+      "items": [
+        "<strong>Os rascunhos dos agentes esperam por si.</strong> O que um agente redige fica marcado para revisão. Vê as alterações, pede outras num comentário, ou publica.",
+        "<strong>Cada alteração é uma versão.</strong> Volte a qualquer versão anterior, feita por uma pessoa ou por um agente. As folhas de cálculo guardam uma por si próprias antes de qualquer ação destrutiva.",
+        "<strong>Eliminar pede confirmação duas vezes</strong> quando removeria para todos uma pasta cheia de trabalho."
+      ]
+    },
+    "watch": {
+      "title": "Agentes que vigiam",
+      "text": [
+        "Diga a um agente para rever uma pasta de projeto sempre que alguém guardar nela. Ele espera até as edições pararem, lê exatamente o que mudou, e informa no canal que escolher — verificando um contrato contra as suas regras, mantendo um resumo atualizado ou dizendo à equipa que a lista de preços mudou."
+      ]
+    },
+    "anywhere": {
+      "title": "No seu telemóvel, no seu computador, no ChatGPT",
+      "text": [
+        "Carregue fotografias diretamente do seu telemóvel para uma pasta e envie um documento pela folha de partilha do telemóvel. Com a aplicação Nessie Computer, uma pasta no seu próprio computador mantém uma cópia dos documentos da sua equipa em sintonia nos dois sentidos. E o ChatGPT, o Claude e outras aplicações de IA que ligar podem ler e editar os mesmos documentos que você."
+      ]
+    },
+    "try": {
+      "title": "Experimente em cinco minutos",
+      "steps": [
+        "Abra os <strong>Docs</strong> e escolha <strong>Novo</strong> → <strong>Pasta</strong>. Dê-lhe o nome de algo em que esteja a trabalhar.",
+        "Arraste alguns ficheiros para lá: uma lista de preços, um contrato, as notas do mês passado.",
+        "Numa conversa, peça ao seu Assistente Pessoal que os leia e escreva um resumo de uma página na mesma pasta. Veja-o escrever.",
+        "Abra o resumo, carregue em <strong>Editar</strong> e altere uma linha. Depois abra o <strong>Histórico de versões</strong> para ver as duas versões.",
+        "Clique com o botão direito no resumo, escolha <strong>Partilhar…</strong> e partilhe-o com um colega."
+      ],
+      "after": [
+        "Cada passo está explicado nos guias: <documents>Documentos</documents>, <spreadsheets>Folhas de cálculo</spreadsheets> e <folderSync>Sincronizar documentos com o seu computador</folderSync>."
+      ]
+    }
+  },
+  "cta": "Fale connosco sobre os seus documentos"
+}

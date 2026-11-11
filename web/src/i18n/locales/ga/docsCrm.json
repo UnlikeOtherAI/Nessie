@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is é an CRM taifead d’fhoirne ar na daoine agus na gnólachtaí a oibríonn sibh leo: a gcuid sonraí, a gcéim saoil, na comhráite a bhí agaibh agus an rud a gheall sibh a dhéanamh ina dhiaidh sin. Éiríonn gach duine a scríobhann chuig cainéal ina theagmhálaí, agus mar sin líonann an taifead é féin de réir mar a scríobhann custaiméirí. Léann agus nuashonraíonn gníomhairí na taifid chéanna, mar an duine ar a bhfuil siad ag obair."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Clients</strong> › <strong>Teagmhálaithe</strong> › <strong>Daoine</strong> liostálann gach duine. Oscail an sraith chun gach céim saoil a thaispeáint ina haonar.",
+      "Faoi <strong>Teagmhálaithe</strong> aimsíonn tú freisin <strong>Níl sé sa CRM agat fós</strong>, <strong>Foirmeacha teagmhála</strong>, do <strong>Liostaí</strong> agus, nuair a bhíonn siad ann, <strong>Moltaí cumasctha</strong>.",
+      "<strong>Clients</strong> › <strong>Gnólachtaí</strong>: tá <strong>Uile</strong> do chuideachtaí agus <strong>Suímh</strong> dá siopaí, oifigí agus láithreáin.",
+      "I gcomhrá, tá <strong>Oscail duine</strong> ag sonraí an chustaiméara in aice leis."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Is é DeepCRM CRM d’fhoirne, agus nasctar le d’fhoireann go huathoibríoch é. Má deir leathanach nach bhfuil taifid custaiméirí socraithe, brúann úinéir nó riarthóir foirne <strong>Seiceáil nasc CRM</strong>, a osclaíonn leathanach aip DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Cuir teagmhálaithe leis",
+    "text": [
+      "Cuirtear daoine a scríobhann chuig ceann de do chainéil leis féin. Chun an chuid eile a chur leis, brúigh <strong>+</strong> in aice le <strong>Teagmhálaithe</strong> agus roghnaigh <strong>Cuir teagmhálaithe leis</strong>."
+    ],
+    "steps": [
+      "Faoi <strong>Conas</strong>, roghnaigh <strong>De láimh</strong>, <strong>Iompórtáil</strong> nó <strong>Greamaigh téacs</strong>.",
+      "Le haghaidh iompórtála, roghnaigh as cá: <strong>Comhad</strong> glacann sé comhad CSV nó Excel le líne amháin do gach duine agus líne ceanntáisc; glacann <strong>LinkedIn</strong> comhad na Nasc ó íoslódáil sonraí LinkedIn, agus taispeánann an dialóg conas é a fháil. Nuair a thairgeann do Nessie iad, is féidir leat lucht féachana Mailchimp a léamh freisin, nó téacs ar bith a bhfuil daoine ann a ghreamú agus brúigh <strong>Aimsigh teagmhálaithe</strong>.",
+      "Roghnach, cuir gach duine i liosta faoi <strong>Cuir liosta leis</strong>.",
+      "Seiceáil cé a aimsíodh agus bain an tic de aon duine nach dteastaíonn uait. Ní sheoltar teachtaireacht chuig duine ar bith, agus ní chuirtear teagmhálaí a bhfuil sé ann cheana leis faoi dhó.",
+      "Brúigh <strong>Cuir … teagmhálaí leis</strong>, ansin <strong>Déanta</strong>."
+    ],
+    "figure": {
+      "alt": "Dialóg Cuir teagmhálaithe leis le De láimh, Iompórtáil agus Greamaigh téacs, agus na foinsí iompórtála Comhad agus LinkedIn.",
+      "caption": "Cuir teagmhálaithe leis de láimh, ó chomhad nó onnmhairiú LinkedIn, nó ó théacs greamaithe."
+    }
+  },
+  "lists": {
+    "title": "Grúpáil daoine i liostaí",
+    "text": [
+      "Is grúpa ainmnithe teagmhálaithe le haghaidh cuspóra amháin é liosta, mar shampla aíonna ceardlainne nó bileog glaonna. Is féidir le teagmhálaí a bheith i roinnt liostaí, agus feiceann gach duine san fhoireann iad. Brúigh <strong>+</strong> in aice le <strong>Teagmhálaithe</strong> › <strong>Liosta nua</strong>, tabhair <strong>Ainm</strong> dó agus brúigh <strong>Cruthaigh liosta</strong>. Cuir daoine leis le <strong>Cuir liosta leis</strong> ar a sraitheanna.",
+      "Is ar leathanach liosta a thosaíonn tú <newsletters>nuachlitir</newsletters> nó <outreach>baisc chur chun cinn</outreach> don liosta sin. Coinníonn liosta a scriostar gach duine ann mar theagmhálaithe."
+    ]
+  },
+  "record": {
+    "title": "Oibrigh ar thaifead duine",
+    "text": [
+      "Oscail duine ó <strong>Daoine</strong>. Taispeánann <strong>Forbhreathnú</strong> cé hé, a leanúintí, an nóta is déanaí agus a gcaidreamh. Is é <strong>Amlíne</strong> an stair: brúigh <strong>Cuir nóta leis</strong>, nó <strong>Logáil idirghníomhaíocht</strong> le haghaidh glao, cruinnithe nó ríomhphoist. Liostálann <strong>Comhráite</strong> gach comhrá leo ar fud na gcainéal, agus coinníonn <strong>Sonraí</strong> a réimsí.",
+      "Brúigh <strong>Cuir leanúint leis</strong> le haghaidh rud le déanamh ar ball; léirítear é faoi <strong>Clients</strong> › <strong>Tascanna</strong>. Chun a chloisteáil nuair a athraíonn taifead, brúigh an cnaipe súile agus roghnaigh <strong>Faire ar athruithe</strong>: abair cé na hathruithe a bhfuil brí leo, agus an seolfaidh sé teachtaireacht chugat nó an insíonn sé do ghníomhaire iad."
+    ],
+    "figure": {
+      "alt": "Taifead duine sa CRM, lena shonraí, a chéim saoil, a leanúintí agus an nóta is déanaí.",
+      "caption": "Taifead duine: cé hé, cad a tharla, agus cad a thagann ina dhiaidh sin."
+    }
+  },
+  "businesses": {
+    "title": "Gnólachtaí agus suímh",
+    "text": [
+      "Téigh go <strong>Gnólachtaí</strong> › <strong>Uile</strong> agus brúigh <strong>Cuir gnólacht leis</strong>. Tá <strong>Sonraí</strong>, <strong>Céimeanna eile</strong> agus <strong>Caidreamh</strong> ag taifead gnólachta. Nuair a bhíonn cineálacha taifid comhfhreagracha socraithe i do CRM, taispeánann <strong>Daoine</strong> agus <strong>Suímh</strong> a fhoireann agus a láithreáin. Faoi <strong>Suímh</strong>, taifeadann <strong>Cuir suíomh leis</strong> siopa, oifig nó láithreán.",
+      "Oscail <strong>Caidreamh</strong> chun taifid atá ann cheana a fheiceáil nó a nascadh. Léitear gach <strong>Caidreamh</strong> mar abairt amháin a thaispeánann cé a bhaineann le cé: <strong>Teagmhálaithe → oibríonn ag → Harbour Bakery</strong>. Brúigh <strong>Roghnaigh ó Theagmhálaithe</strong>, roghnaigh an duine, ansin seiceáil <strong>Nascfaidh sé seo</strong> sula mbrúnn tú <strong>Nasc taifead</strong>. Athoscaileann <strong>Athraigh</strong> an cuardach; dúnann <strong>Cealaigh</strong> é gan nasc a chur leis. Ligeann caidreamh áirithe duit cineál taifid a roghnú ar dtús. Ní bhaineann <strong>Dínasc</strong> ach an nasc, agus coinnítear an taifead. Tagann ainmneacha caidrimh agus cineálacha taifid ó do CRM. Coinníonn sainmhínithe a bhfuil an t-ainm céanna orthu naisc ar leith; seiceáil na taifid nasctha thíos, agus iarr ar riarthóir CRM má tá amhras ort faoin sainmhíniú atá le húsáid. Chun gach taifead den chineál reatha a bhrabhsáil, oscail <strong>Sonraí</strong> → <strong>Oscail eolaire na dtaifead</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Coinnigh na taifid néata",
+    "items": [
+      "Liostálann <strong>Níl sé sa CRM agat fós</strong> daoine a scríobh chugat ach nach bhfuil taifead acu. Brúigh <strong>Nasc</strong> chun iad a cheangal leis an duine ceart, nó <strong>Cruthaigh duine</strong>.",
+      "Oscail <strong>Moltaí cumasctha</strong> faoi <strong>Teagmhálaithe</strong>, nó úsáid an cárta ar an <strong>dashboard</strong>. Cuireann gach sraith teagmhálaí i gcomparáid le teagmhálaí eile nó le taifead CRM. Tá a bpictiúir ar gach taobh de na saigheada lárnacha, le bearna shoiléir agus téacs ag síneadh amach. Cabhraíonn an chúis, mar an uimhir ghutháin, an ríomhphost nó an t-ainm chéanna, leat a chinneadh an bhfuil siad mar an gcéanna. Osclaíonn <strong>Cumaisc</strong> athbhreithniú ina roghnaíonn tú cén teagmhálaí le coinneáil; cuireann <strong>Díchumaisc</strong> cumasc ar ais. Osclaíonn <strong>Nasc</strong> an teagmhálaí ionas gur féidir leat a thaifead CRM a roghnú. Scaoileann an cnaipe diúltaithe moladh as an liosta oscailte.",
+      "Nuair a lua custaiméir sonra nua i dteachtaireacht — comhghleacaí nua, uimhir ghutháin — tairgeann bloc <strong>Faighte sa teachtaireacht seo</strong> é a chur leis. Brúigh <strong>Cuir leis</strong>, nó diúltaigh dó.",
+      "Cuireann <strong>Réimsí</strong>, ag barr Daoine agus Gnólachtaí, ar chumas úinéara nó riarthóra foirne réimsí saincheaptha a chur leis, mar uimhir ballraíochta nó dáta conartha.",
+      "Oscail duine nó gnólacht agus roghnaigh <strong>Scrios</strong> ó ghníomhartha an leathanaigh (faoi <strong>Tuilleadh</strong> ar scáileáin chaola). Deimhnigh chun é a bhaint as amharcanna gníomhacha gan é a scriosadh go hiomlán. Is féidir le rialacha caidrimh scrios a bhlocáil nó taifid agus naisc ghaolmhara a bhaint freisin. Is taifid neamhspleácha iad nótaí: úsáid <strong>Oscail taifead</strong> ar iontráil Amlíne chun í a scriosadh ar leithligh.",
+      "Chun duine a athfháil, oscail <strong>Daoine</strong> → <strong>Scriosta</strong>. Tá <strong>Taispeáin taifid</strong> → <strong>Scriosta</strong> ag eolairí gnólachtaí agus taifead eile. Oscail an taifead agus roghnaigh <strong>Athchóirigh</strong>. Coinníonn athlódáil an radharc roghnaithe. Seiceálann DeepCRM do chead reatha, agus d’fhéadfadh sé athchóiriú a dhiúltú a bhíonn ag teacht salach ar thaifid nó naisc reatha.",
+      "Má iarrann an CRM dearbhú, athbhreithnigh é sula mbrúnn tú <strong>Deimhnigh</strong>. Coinníonn dúnadh an gníomh atá ar feitheamh ar fáil sa chluaisín brabhsálaí seo tar éis athlódála. Mura dtagann freagra ar ais, úsáid <strong>Seiceáil taifead</strong>; léann Nessie an taifead bunaidh gan an athrú a athdhéanamh. Fanann toradh anaithnid anaithnid go dtí gur féidir é a sheiceáil.",
+      "Fanann iarratas CRM a theastaíonn ceadú riarthóra eile dó ar bac anseo, fiú tar éis athlódála. Ní féidir leis an leathanach seo an ceadú sin a atosú mar níor coinníodh a leanúint. Iarr ar riarthóir CRM incháilithe an taifead a athbhreithniú ar leithligh. Léann <strong>Seiceáil taifead</strong> stáit reatha an taifid amháin; ní cheadaíonn sé an t-iarratas."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Teagmhálaí",
+        "meaning": "Duine ar bith a scríobh chuig cainéal nasctha, nó a chuir tú leis."
+      },
+      {
+        "term": "Daoine",
+        "meaning": "Gach duine i do CRM, leis na ríomhphoist agus na huimhreacha a scríobhann siad uathu."
+      },
+      {
+        "term": "Níl sé sa CRM agat fós",
+        "meaning": "Duine a scríobh chuig cainéal ach nach bhfuil duine ina CRM agat fós."
+      },
+      {
+        "term": "Gnólacht",
+        "meaning": "Cuideachta a dhíolann tú léi: ionchas nó cliant."
+      },
+      {
+        "term": "Suíomh",
+        "meaning": "Áit a bhfuil gnólacht: siopa, oifig, láithreán."
+      },
+      {
+        "term": "Céim saoil",
+        "meaning": "Cá bhfuil duine, ó ionchas go cliant, i gcéimeanna féin do CRM."
+      },
+      {
+        "term": "Moltaí cumasctha",
+        "meaning": "Dhá theagmhálaí a d’fhéadfadh a bheith ar an duine céanna."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann liostaí agus teagmhálaithe leis an bhfoireann roghnaithe. Ní fheiceann foireann eile in d’eagraíocht iad.",
+      "Ceanglaíonn teagmhálaithe a chumasctha bainisteoir de gach cainéal a ndeachaigh na teagmhálaithe tríd.",
+      "Ní sheolann iompórtáil teachtaireacht chuig duine ar bith riamh. Ní shroicheann margaíocht daoine ach nuair a dhearbhaítear a dtoiliú ar a dtaifead.",
+      "Úsáideann faire taifid creidmheasanna d’fhoirne chun athruithe a sheiceáil de réir mar a thagann siad."
+    ]
+  }
+}

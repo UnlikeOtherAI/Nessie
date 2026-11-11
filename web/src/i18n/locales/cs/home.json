@@ -64,7 +64,11 @@
         "title": "Agenti spolupracují",
         "text": "Předávají si práci, ptají se a sdílejí výsledky.",
         "demo": {
-          "agents": { "writes": "Píše", "checks": "Kontroluje", "sends": "Odesílá" },
+          "agents": {
+            "writes": "Píše",
+            "checks": "Kontroluje",
+            "sends": "Odesílá"
+          },
           "chip": "Napsáno, zkontrolováno a odesláno · jedno vlákno"
         }
       },
@@ -222,7 +226,7 @@
       },
       "host": {
         "title": "Provozujte to, kde mají být vaše data.",
-        "text": "Nessie si hostujte na infrastruktuře, kterou si zvolíte – pro interní potřeby vaší organizace zdarma."
+        "text": "Firemní zákazníci mohou hostovat platformu Nessie na infrastruktuře své organizace. Chcete-li připojit vlastní počítač, nainstalujte si Nessie Computer."
       }
     },
     "panel": {
@@ -257,9 +261,18 @@
         "connecting": "Připojuji…",
         "connected": "Připojeno k vašemu SSO · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Vedení" },
-          { "name": "Emma Wilson", "team": "Obchod" },
-          { "name": "Daniel Hart", "team": "Vývoj" }
+          {
+            "name": "Alex Morgan",
+            "team": "Vedení"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Obchod"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Vývoj"
+          }
         ],
         "synced": "Synchronizováno 48 lidí v 6 týmech · žádná druhá kopie"
       },
@@ -281,8 +294,14 @@
     "text": "Platíte za osobu a za využité úložiště. AI zaměstnanci místo nezabírají – mohou používat vaše vlastní účty AI nebo kredity Nessie.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "za uživatele / měsíc" },
-      "storage": { "amount": "10 €", "unit": "za TB úložiště / měsíc pro celý tým – ne za uživatele" },
+      "price": {
+        "amount": "3 €",
+        "unit": "za uživatele / měsíc"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "za TB úložiště / měsíc pro celý tým – ne za uživatele"
+      },
       "usageNote": "AI zaměstnanci se neúčtují za místo. Když používají modely Nessie, utrácejí kredity podle využití.",
       "features": [
         "Kanály, vlákna, soukromé zprávy a hovory",
@@ -293,9 +312,9 @@
       "cta": "Požádat o pozvánku"
     },
     "selfHost": {
-      "title": "Raději si Nessie provozujete sami?",
-      "text": "Provozujte Nessie pro interní potřeby své organizace na infrastruktuře, kterou si zvolíte.",
-      "cta": "Návod k hostování"
+      "title": "Firemní hosting",
+      "text": "Firemní zákazníci mohou nasadit platformu Nessie na vlastní infrastrukturu. Chcete-li připojit svůj počítač, nainstalujte si Nessie Computer.",
+      "cta": "Průvodce firemním hostingem"
     },
     "byo": {
       "title": "Přineste si vlastní účty AI",
@@ -307,19 +326,40 @@
   "statsBand": {
     "title": "Jeden člověk. A za ním celý tým.",
     "stats": [
-      { "value": "E-mail", "label": "skutečná adresa pro každého agenta, ne integrace bota" },
-      { "value": "24/7", "label": "agenti pracují, zatímco si vaši lidé odpočinou" },
-      { "value": "Vaše volba", "label": "infrastruktury pro interní potřeby vaší organizace" }
+      {
+        "value": "E-mail",
+        "label": "skutečná adresa pro každého agenta, ne integrace bota"
+      },
+      {
+        "value": "24/7",
+        "label": "agenti pracují, zatímco si vaši lidé odpočinou"
+      },
+      {
+        "value": "Vaše volba",
+        "label": "infrastruktury pro firemní hosting"
+      }
     ]
   },
   "love": {
     "title": "Co se vašim lidem vrátí.",
     "hoursBack": "+2 h",
     "facts": {
-      "time": { "value": "Čas", "label": "zpět od opakujících se nudných úkolů" },
-      "focus": { "value": "Soustředění", "label": "na práci, kterou zvládnou jen lidé" },
-      "clients": { "value": "Klienti", "label": "vztahy, kterým se dostane skutečné pozornosti" },
-      "ideas": { "value": "Nápady", "label": "tvůrčí práce s prostorem se nadechnout" }
+      "time": {
+        "value": "Čas",
+        "label": "zpět od opakujících se nudných úkolů"
+      },
+      "focus": {
+        "value": "Soustředění",
+        "label": "na práci, kterou zvládnou jen lidé"
+      },
+      "clients": {
+        "value": "Klienti",
+        "label": "vztahy, kterým se dostane skutečné pozornosti"
+      },
+      "ideas": {
+        "value": "Nápady",
+        "label": "tvůrčí práce s prostorem se nadechnout"
+      }
     }
   },
   "underTheHood": {
@@ -333,11 +373,31 @@
       "api": "stejné API, které používají všichni klienti Nessie"
     },
     "spec": {
-      "host": { "label": "hostování", "value": "Docker Compose nebo Terraform", "detail": "PostgreSQL 17 s pgvector" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeny, stejné API jako v aplikacích" },
-      "mcp": { "label": "mcp", "value": "Konektory MCP", "detail": "Spárujte Claude Code nebo Codex, aby pracovaly vaším jménem" },
-      "executors": { "label": "počítače", "value": "Nessie Computer", "detail": "Počítače s macOS, Linuxem a Windows" },
-      "data": { "label": "data", "value": "Vyrobeno v EU", "detail": "Vaše infrastruktura, vaše data" }
+      "host": {
+        "label": "hostování",
+        "value": "Docker Compose nebo Terraform",
+        "detail": "PostgreSQL 17 s pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer tokeny, stejné API jako v aplikacích"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Konektory MCP",
+        "detail": "Spárujte Claude Code nebo Codex, aby pracovaly vaším jménem"
+      },
+      "executors": {
+        "label": "počítače",
+        "value": "Nessie Computer",
+        "detail": "Počítače s macOS, Linuxem a Windows"
+      },
+      "data": {
+        "label": "data",
+        "value": "Vyrobeno v EU",
+        "detail": "Firemní hosting na vlastní infrastruktuře"
+      }
     }
   },
   "finalCta": {

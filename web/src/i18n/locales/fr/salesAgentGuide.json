@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "À quoi cela sert",
+    "text": [
+      "Un agent de recherche commerciale prend une liste d’entreprises que vous avez déjà dans Docs, découvre qui est chacune, conserve ce qu’il a trouvé dans le CRM, et rédige un premier message pour chacune qui mérite d’être contactée. Les messages attendent dans <strong>Clients</strong> › <strong>Boîte d’envoi</strong> qu’une personne les lise et appuie sur Envoyer. Rien ne part de lui-même.",
+      "Ce guide en configure un à partir de zéro, fait tourner une entreprise en test, puis passe à plus grande échelle. L’exemple est une brasserie, Rush, dont l’agent recherche des bars et écrit aux propriétaires des locaux."
+    ]
+  },
+  "pieces": {
+    "title": "Les éléments, et pourquoi chacun est distinct",
+    "text": [
+      "Un agent ne peut faire que ce que vous lui donnez. Chacun de ces éléments est sa propre autorisation : en activer un n’en active jamais un autre."
+    ],
+    "terms": [
+      {
+        "term": "L’agent",
+        "meaning": "Un agent partagé doté d’instructions pour ce travail. Seul un agent partagé peut préparer des messages pour la Boîte d’envoi."
+      },
+      {
+        "term": "Son modèle",
+        "meaning": "L’IA qui rédige ses réponses. Tout modèle proposé par votre organisation convient ; un modèle plus performant fait de meilleures recherches. Voir <agents>Choisir son modèle</agents>."
+      },
+      {
+        "term": "La source dans Docs",
+        "meaning": "Le dossier qui contient votre liste d’entreprises, partagé avec l’agent sous <strong>Agents ayant accès</strong>, ainsi que les outils <strong>Base de connaissances</strong> et <strong>Tableurs</strong> pour le lire."
+      },
+      {
+        "term": "Outils de recherche",
+        "meaning": "<strong>Recherche web</strong> et <strong>Récupération web</strong> sous <strong>Web et recherche</strong>, afin qu’il puisse lire les sites des entreprises et les registres publics."
+      },
+      {
+        "term": "Outils CRM",
+        "meaning": "Les outils <strong>DeepCRM</strong> qui lisent, créent et mettent à jour les fiches et les notes. Il travaille dans le CRM au nom de la personne qui l’a demandé."
+      },
+      {
+        "term": "Un canal client",
+        "meaning": "L’adresse e-mail ou le numéro de téléphone d’où partiraient les messages. L’agent doit être ajouté à ce canal."
+      },
+      {
+        "term": "Outils de la Boîte d’envoi",
+        "meaning": "<strong>Préparer les messages clients</strong>, <strong>Lire les messages renvoyés</strong> et <strong>Réécrire les messages clients</strong>. Ils placent des messages dans la Boîte d’envoi ; aucun ne les envoie."
+      }
+    ],
+    "after": [
+      "Un ordinateur ne fait pas partie de ce travail. La liste se trouve dans Docs, et la recherche se fait sur le web ; laissez donc les ordinateurs désactivés, sauf si le travail nécessite un programme qui ne tourne que là-bas."
+    ]
+  },
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "L’agent : <strong>Admin</strong> › <strong>Agents</strong> › <strong>Partagés</strong>, puis ses onglets <strong>Accès</strong> et <strong>Réglages</strong>.",
+      "La source : <strong>Docs</strong>, le dossier avec votre liste, puis <strong>Partage &amp; réglages</strong>.",
+      "Le canal : <strong>Admin</strong> › <strong>Clients</strong>, puis la page du canal.",
+      "Le résultat : <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>, et les fiches dans <strong>Clients</strong> › <strong>Contacts</strong> et <strong>Entreprises</strong>."
+    ]
+  },
+  "before": {
+    "title": "Avant de commencer",
+    "items": [
+      "Votre liste d’entreprises dans Docs : un tableur avec une ligne par entreprise et, idéalement, un identifiant stable pour chaque ligne. Voir <spreadsheets>Tableurs</spreadsheets>.",
+      "Un court document qui indique ce que vous vendez et ce que vous pouvez affirmer : les produits, ce qu’ils font, et ce qu’il ne faut pas promettre. Les messages de l’agent ne doivent rien dire qui n’y figure pas.",
+      "Le CRM de l’équipe. Voir <crm>Contacts et CRM</crm>.",
+      "Un canal d’e-mail ou un numéro de téléphone dans Clients d’où partiront les messages. Voir <channels>Canaux clients</channels>.",
+      "Un propriétaire ou administrateur de l’organisation à solliciter, pour les outils que seuls eux peuvent accorder."
+    ]
+  },
+  "create": {
+    "title": "Créer l’agent",
+    "steps": [
+      "Utilisez le sélecteur d’équipe pour choisir l’équipe pour laquelle l’agent travaillera. Tout ce qui suit se passe dans cette équipe.",
+      "Ouvrez <strong>Admin</strong> › <strong>Agents</strong> et appuyez sur <strong>Nouvel agent</strong>.",
+      "Décrivez le travail à l’Agent Designer, par exemple : « Un agent partagé qui recherche les bars de notre liste dans Docs, conserve ce qu’il trouve dans le CRM et prépare un premier e-mail que nous vérifierons. Il n’envoie jamais rien. » Rendez-le <strong>Partagé</strong>.",
+      "Vérifiez le nom, les instructions et le modèle dans le <strong>Brouillon</strong>, puis créez-le. Il apparaît sous <strong>Partagés</strong>."
+    ],
+    "after": [
+      "Pour en savoir plus sur la création et la configuration des agents : <agents>Agents</agents>."
+    ]
+  },
+  "source": {
+    "title": "Lui donner la liste dans Docs",
+    "steps": [
+      "Ouvrez <strong>Docs</strong> et le dossier qui contient la liste et votre document d’offre.",
+      "Ouvrez <strong>Partage &amp; réglages</strong>. Sous <strong>Agents ayant accès</strong>, sélectionnez l’agent et attendez que <strong>Enregistrement…</strong> disparaisse.",
+      "Dans l’onglet <strong>Accès</strong> de l’agent, vérifiez que les outils <strong>Base de connaissances</strong> et <strong>Tableurs</strong> sont activés. Sans eux, l’agent ne peut pas ouvrir le dossier qui lui a été donné."
+    ],
+    "after": [
+      "Partagez le seul dossier dont le travail a besoin, et non un espace entier. L’agent ne voit que ce que vous partagez avec lui."
+    ]
+  },
+  "research": {
+    "title": "Le laisser effectuer les recherches",
+    "text": [
+      "Dans l’onglet <strong>Accès</strong> de l’agent, recherchez les outils pour <strong>web</strong> et activez <strong>Recherche web</strong> et <strong>Récupération web</strong>. Cela suffit pour lire les sites des entreprises, les annuaires et les registres publics du commerce."
+    ],
+    "after": [
+      "Un site qui exige une connexion, ou qui n’affiche pas son contenu à une simple récupération, nécessite un navigateur. Cela fait l’objet d’une autorisation distincte, accordée par un propriétaire ou administrateur de l’organisation : voir <browsers>Agents avec navigateurs</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Lui permettre de conserver ce qu’il trouve",
+    "steps": [
+      "Dans l’onglet <strong>Accès</strong> de l’agent, repérez la section <strong>DeepCRM</strong>.",
+      "Activez les groupes de lecture des fiches, et de création et de mise à jour des fiches et des notes. Laissez la suppression désactivée.",
+      "Un outil marqué <strong>Désactivé jusqu’à ce qu’un propriétaire ou administrateur l’accorde</strong> nécessite que l’un d’eux l’active."
+    ],
+    "after": [
+      "L’agent travaille dans le CRM au nom de la personne qui le lui a demandé ; il ne peut donc jamais atteindre une fiche que cette personne ne peut pas atteindre."
+    ]
+  },
+  "channel": {
+    "title": "Le relier au canal d’où partiront les messages",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> › <strong>Clients</strong>, puis le canal d’e-mail ou le numéro de téléphone d’où partiront les messages.",
+      "Sous <strong>Agents</strong>, appuyez sur <strong>Choisir un agent</strong> et sélectionnez-le. Sur un canal d’e-mail, choisissez <strong>Sur demande</strong> : « Lit et rédige lorsqu’on le lui demande. Relisez l’e-mail et appuyez vous-même sur Envoyer. » Sur les autres canaux, le même rôle s’appelle <strong>Aide sur demande</strong>.",
+      "Appuyez sur <strong>Ajouter l’agent</strong>. Conservez tout agent qui répond déjà sur le canal ; celui-ci n’aide que sur demande.",
+      "Dans l’onglet <strong>Accès</strong> de l’agent, recherchez les outils pour <strong>client</strong> et vérifiez que <strong>Préparer les messages clients</strong>, <strong>Lire les messages renvoyés</strong> et <strong>Réécrire les messages clients</strong> sont activés."
+    ],
+    "after": [
+      "Les outils et le canal sont deux étapes distinctes. Avec les outils activés mais l’agent absent du canal, il n’a nulle part d’où préparer des messages.",
+      "Un canal d’e-mail encore en <strong>Lecture seule</strong> convient à cet usage : les messages peuvent être préparés et relus. L’envoi depuis Nessie exige ensuite <strong>Activer l’envoi</strong>, et sur l’e-mail une personne appuie toujours sur Envoyer."
+    ],
+    "figure": {
+      "alt": "La section Agents de la page d’un canal : chaque agent avec son rôle, et une ligne pour en ajouter un autre avec Aide sur demande choisi.",
+      "caption": "Ajoutez l’agent au canal avec le rôle qui n’aide que sur demande. Une personne approuve tout ce qu’il enverrait."
+    }
+  },
+  "brief": {
+    "title": "Lui confier le travail : une entreprise d’abord",
+    "text": [
+      "Écrivez à l’agent dans un canal dont il fait partie, ou appuyez sur <strong>Ouvrir la conversation</strong> sur sa page. Commencez par une seule entreprise, afin de vérifier chaque étape avant de lui faire confiance pour cinquante. Indiquez où se trouve la liste, ce qu’il faut enregistrer, comment rédiger, et ce qu’il ne doit pas faire. Par exemple :"
+    ],
+    "example": "Recherche un seul bar de la liste « Bars à rechercher » dans Docs › Commercial, en commençant par la première ligne. Lis notre offre dans « Ce que nous vendons » et n’affirme rien qui n’y figure pas. Vérifie que le bar est toujours en activité et qui le gère, à l’aide de son site web et du registre du commerce. Garde séparés la marque, l’établissement et la société qui l’exploite. Avant de créer quoi que ce soit, recherche le bar dans le CRM par son nom, son adresse et son numéro d’entreprise. Enregistre ce que tu trouves, avec l’adresse de la source, la date de consultation et ton degré de certitude, et note ce que tu n’as pas pu trouver. Prépare ensuite un e-mail en anglais pour que nous le vérifiions, à une adresse publiée par le bar, adressé au bar sauf si tu sais qui le lit. Mentionne la ligne utilisée. N’envoie rien.",
+    "after": [
+      "Nommez la source exacte. Un agent à qui l’on donne un dossier de documents lit ce vers quoi vous le dirigez ; un agent sans source indiquée peut en trouver une autre."
+    ]
+  },
+  "run": {
+    "title": "Ce que vous voyez pendant son travail",
+    "items": [
+      "La conversation affiche l’agent au travail, avec chaque outil qu’il utilise : <strong>Utilise KB Workbook Read</strong> pour la liste, <strong>Utilise Recherche web</strong> et <strong>Utilise Récupération web</strong> pour la recherche, <strong>Utilise DeepCRM</strong> pour les fiches, puis <strong>Préparer les messages clients</strong>.",
+      "<strong>Pause</strong> et <strong>Arrêter</strong> sont disponibles tout du long. Vous pouvez lui écrire pendant qu’il travaille, par exemple pour corriger l’entreprise qu’il a choisie.",
+      "Une fois terminé, il répond avec ce qu’il a trouvé et l’endroit où il l’a enregistré, ainsi qu’une carte portant <strong>Vérifier dans la Boîte d’envoi</strong>."
+    ]
+  },
+  "review": {
+    "title": "Vérifier la recherche et le message",
+    "steps": [
+      "Ouvrez la fiche que l’agent indique dans <strong>Clients</strong> et lisez ce qu’il a enregistré. Vérifiez un ou deux faits par rapport à leurs sources.",
+      "Appuyez sur <strong>Vérifier dans la Boîte d’envoi</strong> sur sa carte, ou ouvrez <strong>Clients</strong> › <strong>Boîte d’envoi</strong> › <strong>À vérifier</strong>.",
+      "Ouvrez le message. Il vient en premier, avec son destinataire. En dessous, <strong>Pourquoi ce message</strong> indique pourquoi l’agent les a choisis, ce qu’il a trouvé et les preuves utilisées. Vérifiez que les preuves renvoient à la bonne ligne et à la bonne entreprise.",
+      "Modifiez le texte si vous le souhaitez, puis envoyez-le, planifiez-le, ou laissez-le à la personne qui répond sur ce canal."
+    ],
+    "after": [
+      "Le texte est faux ? <strong>Renvoyer à l’agent…</strong> avec une note. L’agent la lit grâce à <strong>Lire les messages renvoyés</strong> et renvoie une réécriture marquée <strong>Réécrit</strong>.",
+      "Les preuves sont fausses, par exemple la mauvaise ligne ou la mauvaise entreprise ? Une réécriture ne modifie que l’objet, le texte et la raison, pas les preuves. Appuyez sur <strong>Ignorer</strong>, indiquez à l’agent ce qui était faux, et demandez-lui de préparer un remplaçant comme nouvelle demande, en précisant dans sa raison quel message il remplace. L’ancienne demande détient déjà cette adresse et ne l’acceptera pas deux fois. Un message ignoré reste sous <strong>Ignorés</strong> ; il est mis de côté, et non supprimé."
+    ],
+    "figure": {
+      "alt": "La Boîte d’envoi : à gauche, des e-mails préparés à vérifier ; à droite, l’un d’eux ouvert, avec d’abord l’e-mail, puis les raisons pour lesquelles l’agent a choisi cette personne, ce qu’il a trouvé et ses preuves.",
+      "caption": "Chaque message préparé montre les raisons et les preuves de l’agent. Ignorer, Renvoyer à l’agent…, Planifier… et Envoyer l’e-mail relèvent tous de la personne."
+    }
+  },
+  "learn": {
+    "title": "Le corriger une fois, et conserver la leçon",
+    "text": [
+      "Lorsque vous corrigez l’agent, demandez-lui explicitement de conserver la leçon pour ce travail, par exemple : « Retiens ceci comme règle pour la recherche sur les bars. » Il la conserve avec <strong>Enregistrer un souvenir</strong> et peut vous la relire ; demandez-le-lui, et vérifiez la formulation.",
+      "Une leçon enregistrée ainsi dans un espace d’équipe est conservée pour cet agent et pour cet espace. Les travaux ultérieurs dans cet espace peuvent s’en servir, même lorsque l’apprentissage automatique de l’agent est désactivé. C’est une note que lit l’agent, et non une modification du modèle ; elle ne fait pas non plus que l’agent se souvienne de chaque conversation.",
+      "Les leçons issues d’un espace partagé ne figurent pas forcément dans l’onglet <strong>Souvenirs</strong> de l’agent, sous <strong>Les vôtres</strong> ou <strong>Partagés avec l’équipe</strong> : ceux-ci montrent ce que l’agent a appris avec vous personnellement et ce qu’il conserve pour toute l’équipe. Un onglet vide ne signifie pas que la leçon est perdue ; demandez à l’agent de vous la relire. Voir <memories>Ce qu’il retient</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Passer à plus grande échelle après un bon test",
+    "steps": [
+      "Faites tourner une entreprise et vérifiez tout : la fiche, les sources, le message et ses preuves. Corrigez les instructions, ou enregistrez une leçon, pour tout ce qui était faux.",
+      "Faites tourner quelques autres, disons cinq, dans une seule demande, et vérifiez-les de la même manière.",
+      "Demandez ensuite le nombre complet. Indiquez combien d’entreprises comptent, et qu’une entreprise rejetée reste enregistrée, avec la raison, et qu’elle est remplacée à partir de la même liste."
+    ],
+    "after": [
+      "Un appel de préparation contient au plus 25 messages, et une demande jusqu’à 1 000. Demandez à l’agent de garder un grand travail dans une seule demande : la Boîte d’envoi le liste alors sous <strong>Demandes</strong> comme un seul travail. Un message destiné à une adresse que la demande détient déjà n’est pas ajouté deux fois."
+    ]
+  },
+  "quality": {
+    "title": "À quoi ressemble une bonne recherche",
+    "items": [
+      "<strong>L’établissement, la marque et l’entreprise restent séparés.</strong> Un bar peut porter le nom d’une brasserie tout en étant géré par quelqu’un d’autre. Vérifiez qui l’exploite avant de les nommer.",
+      "<strong>Les contacts appartiennent à l’endroit où ils ont été trouvés.</strong> La boîte de réception publique ou le numéro de réservation d’un établissement sont ceux de l’établissement, et non de son propriétaire : conservez-les avec l’entreprise, et non sur la fiche d’une personne. Aucune adresse devinée.",
+      "<strong>Écrivez à la personne qui lit l’adresse.</strong> Si personne ne sait qui lit la boîte de l’établissement, adressez-vous à l’établissement, et non à une personne nommée.",
+      "<strong>Les dates signifient ce qu’elles disent.</strong> La date d’immatriculation d’une entreprise n’est pas la date à laquelle son propriétaire a repris cet établissement.",
+      "<strong>En activité maintenant, vérifié maintenant.</strong> Le statut d’un tableur est une information ancienne ; une carte ou des horaires d’ouverture actuels sont des preuves.",
+      "<strong>Chaque fait a une source :</strong> l’adresse, la date de consultation et le degré de certitude de l’agent. Ce qu’il n’a pas pu trouver est également consigné.",
+      "<strong>Les entreprises rejetées sont conservées.</strong> Fermée, en double ou hors périmètre : la recherche et la raison restent dans le CRM.",
+      "<strong>Les fiches sont recherchées avant d’être créées,</strong> par nom, adresse et numéro d’entreprise.",
+      "<strong>Le message n’affirme que ce que vous vendez,</strong> sans prix, économies ni dates qui ne figurent pas dans votre document d’offre."
+    ]
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "terms": [
+      {
+        "term": "Sur demande",
+        "meaning": "Le rôle de l’agent sur un canal d’e-mail : il lit et rédige seulement lorsqu’on le lui demande, et une personne appuie sur Envoyer."
+      },
+      {
+        "term": "Lecture seule",
+        "meaning": "Un canal d’e-mail que Nessie lit mais depuis lequel il n’envoie pas encore. La préparation de messages fonctionne toujours."
+      },
+      {
+        "term": "À vérifier",
+        "meaning": "Un message préparé qui attend une personne dans la Boîte d’envoi."
+      },
+      {
+        "term": "Chez l’agent",
+        "meaning": "Un message que vous avez renvoyé avec une note, en attente de la réécriture de l’agent."
+      },
+      {
+        "term": "Réécrit",
+        "meaning": "La réécriture par l’agent d’un message que vous avez renvoyé, en attente à côté de votre note."
+      },
+      {
+        "term": "Ignoré",
+        "meaning": "Mis de côté sans envoi. <strong>Revérifier</strong> le fait revenir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "La préparation n’envoie rien. Seule une personne qui peut répondre sur ce canal peut envoyer ses messages.",
+      "<strong>Vérifier l’accès</strong>, dans l’onglet <strong>Accès</strong> de l’agent, indique en termes simples ce qu’il peut atteindre et pourquoi.",
+      "La recherche de l’agent fonctionne avec son modèle et utilise les crédits de votre équipe, sauf si son modèle tourne sur un de vos ordinateurs : voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
+      "Les messages de la Boîte d’envoi concernent une seule personne chacun. Pour envoyer le même message à une liste entière, utilisez un lot de prospection : voir <outreach>Prospection et Boîte d’envoi</outreach>."
+    ]
+  }
+}

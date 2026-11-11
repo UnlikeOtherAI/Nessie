@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Do czego służą pulpity",
+    "text": [
+      "Pulpit pokazuje żywe liczby z usług, które łączy projekt, oraz z własnych zgłoszeń projektu: awarie dziennie, otwarte problemy, ile pracy ukończono w każdym tygodniu. Połączone dane mogą odświeżać się według harmonogramu, każdy widżet mówi, jak stare są jego liczby, a wszyscy w projekcie czytają ten sam pulpit, więc nikt nie buduje raportu od nowa, by odpowiedzieć na to samo pytanie dwa razy."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Pulpity</strong>. Strona wymienia pulpity projektu, a nad listą jest <strong>Szukaj pulpitów</strong>.",
+      "<strong>Przegląd</strong> projektu ma kafelek <strong>Pulpity</strong>, który otwiera tę samą listę, oraz po jednym żywym kafelku dla każdego pulpitu z jego nazwą pod spodem. Wybierz kafelek, aby otworzyć dany pulpit.",
+      "W rozmowie pulpit, który pokazuje agent, pojawia się jako mały żywy podgląd w wiadomości. Wybierz podgląd, aby otworzyć pulpit obok rozmowy; zobacz <share>Udostępnij pulpit w rozmowie</share>.",
+      "Na otwartym pulpicie <strong>Projektant pulpitów</strong> otwiera rozmowę, w której pulpit jest budowany i zmieniany."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Potrzebujesz projektu; zobacz <projects>Projekty</projects>. Członkowie projektu oraz właściciele i administratorzy organizacji mogą w nim utworzyć pulpit.",
+      "Dla liczb z innej usługi przygotuj adres internetowy API tej usługi i, jeśli usługa o to poprosi, token. Pulpit z własnych zgłoszeń projektu nie potrzebuje ani jednego, ani drugiego."
+    ]
+  },
+  "build": {
+    "title": "Zbuduj go z Projektantem pulpitów",
+    "text": [
+      "Projektant pulpitów to agent, który buduje pulpity. Opisujesz, co chcesz obserwować; on znajduje dane i układa widżety."
+    ],
+    "steps": [
+      "Otwórz <strong>Pulpity</strong> projektu i wybierz <strong>Zapytaj Projektanta pulpitów</strong>. W projekcie bez pulpitów <strong>Rozpocznij rozmowę o pulpicie</strong> robi to samo. Nowy pulpit otwiera się wraz z rozmową z Projektantem pulpitów obok.",
+      "Powiedz zwykłymi słowami, co chcesz widzieć i skąd pochodzą liczby. Na przykład: „Pokaż awarie dziennie i najczęstsze otwarte problemy z naszego narzędzia do śledzenia błędów pod adresem https://errors.example.com/api” albo „Ile zgłoszeń zamknęliśmy w każdym tygodniu tego kwartału?”.",
+      "Projektant pulpitów odczytuje dane, sprawdza, co zwracają, buduje pulpit i nadaje mu nazwę. Gdy czegoś potrzebuje od ciebie, pyta.",
+      "Gdy pulpit jest gotowy, Projektant pulpitów pokazuje go w rozmowie jako żywy podgląd i mówi, co zbudował. Pulpit obok rozmowy wypełnia się w miarę dodawania każdego widżetu.",
+      "Aby coś zmienić, napisz o tym w tej samej rozmowie: „zrób wykres trendu wyższy”, „ustaw tabele obok siebie”, „dodaj kartę dla otwartych problemów”. Pulpit zmienia się w miejscu."
+    ],
+    "after": [
+      "Możesz też załączyć plik CSV, JSON lub Excel i poprosić o pulpit z jego danych. Zaimportowany plik się nie odświeża: pulpit pokazuje plik taki, jaki był w chwili załączenia.",
+      "Rozmowa należy do pulpitu. Jej nagłówek mówi <strong>Udostępnione wszystkim, którzy mają dostęp do tego pulpitu</strong>: mogą ją wszyscy czytać i w niej pisać. Otwórz ją ponownie w dowolnym momencie przez <strong>Projektant pulpitów</strong> na górze pulpitu.",
+      "Gdy <strong>Śledź zmiany</strong> jest włączone, pulpit obrysowuje widżety, które się właśnie zmieniły, i przewija do pierwszego z nich. Wyłącz to na górze pulpitu, jeśli wolisz zostać tam, gdzie jesteś."
+    ]
+  },
+  "widgets": {
+    "title": "Co może pokazać pulpit",
+    "text": [
+      "Pulpit składa się z widżetów, a każdy rodzaj odpowiada na jedno pytanie. Proś o nie tymi słowami albo własnymi."
+    ],
+    "items": [
+      "<strong>Karta liczbowa</strong>: jaka jest liczba teraz. Karta może też pokazać, o ile zmieniła się w porównaniu z wcześniejszym okresem, małą linię trendu pod liczbą, ikonę i linijkę szczegółów. Zmiana jest zielona, gdy to dobra wiadomość, i czerwona, gdy nie jest, więc spadek liczby błędów pokazuje się na zielono.",
+      "<strong>Trend</strong>: jak liczba zmieniała się w czasie, narysowana jako linia, jako wypełniony obszar albo jako jedna kolumna na każdy okres, na przykład dzień.",
+      "<strong>Podział</strong>: jak liczba rozkłada się na kategorie, jako uporządkowane słupki z każdą etykietą i wartością wypisaną wprost.",
+      "<strong>Skład</strong>: udział każdej kategorii w całości, jako pierścień.",
+      "<strong>Cel</strong>: jak blisko celu jest obecna wartość.",
+      "<strong>Korelacja</strong>: jak dwie miary się ze sobą wiążą, jako wykres punktowy.",
+      "<strong>Tabela</strong>: same rekordy. Komórka może być linkiem, który otwiera rekord w nowej karcie, kolorową plakietką statusu albo liczbą z paskiem obok, pokazującym jej wielkość względem największej w kolumnie. Tabela, która ma więcej wierszy, niż pokazuje, mówi, ile ich jest jeszcze.",
+      "<strong>Status</strong>: czy coś jest <strong>W porządku</strong>, <strong>Ostrzeżenie</strong> czy <strong>Awaria</strong>, i od kiedy."
+    ],
+    "after": [
+      "Projektant pulpitów może też umieścić krótką notatkę na górze pulpitu oraz małą plakietkę statusu obok tytułu widżetu."
+    ]
+  },
+  "arrange": {
+    "title": "Ułóż go samodzielnie",
+    "steps": [
+      "Otwórz pulpit i wybierz <strong>Edytuj</strong>. Tło zamienia się w kropkowaną siatkę.",
+      "Przeciągnij widżet za jego górną krawędź, by go przesunąć. Widżety przyciągają się do siatki, a pozostałe przesuwają się, by zrobić miejsce.",
+      "Przeciągnij prawą krawędź widżetu, dolną krawędź albo prawy dolny róg, by zmienić jego rozmiar. Każdy rodzaj widżetu ma najmniejszy i największy rozmiar.",
+      "Wybierz <strong>Gotowe</strong>."
+    ],
+    "after": [
+      "Układ zapisuje się po każdym przeciągnięciu lub zmianie rozmiaru: wiersz pod tytułem mówi <strong>Zapisuję…</strong>, a potem <strong>Zapisano</strong>. <strong>Gotowe</strong> tylko kończy edycję, więc nie ma nic do zapisania ani odrzucenia. Jeśli ktoś inny zmienił pulpit, gdy go układałeś, wiersz mówi <strong>Przed chwilą zaktualizowano przez kogoś innego</strong>, a pulpit wczytuje się ponownie z jego zmianą.",
+      "Pulpit zachowuje osobny układ dla szerokich, średnich i telefonicznych ekranów. Układasz ten, który oglądasz.",
+      "<strong>Historia</strong> otwiera <strong>Wersje</strong>, listę zmian pulpitu: kiedy każda została dokonana, co się zmieniło i czy zrobił ją agent. Jedna sesja przestawiania to jedna wersja. Lista jest zapisem; nie ma w niej przycisku powrotu do wcześniejszej wersji.",
+      "Pulpit otwarty obok rozmowy układa się tak samo, przez <strong>Edytuj układ</strong> i <strong>Gotowe</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Dodaj widżet samodzielnie",
+    "text": [
+      "Widżety możesz dodawać ręcznie do każdego pulpitu, który możesz zmieniać. Aby zacząć od zera, wybierz <strong>Pusty pulpit</strong> w <strong>Pulpitach</strong> projektu; nowy pulpit się otworzy i pokaże <strong>Jeszcze brak widżetów</strong>."
+    ],
+    "steps": [
+      "Wybierz <strong>Edytuj</strong>, a potem <strong>Dodaj widżet</strong>. Na pulpicie bez widżetów <strong>Dodaj widżet samodzielnie</strong> robi oba kroki.",
+      "Panel <strong>Dodaj widżet</strong> wymienia osiem rodzajów, każdy z pytaniem, na które odpowiada: na przykład <strong>Karta liczbowa</strong> z pytaniem „Jaka jest teraz liczba?”. Wybierz jeden. <strong>← wybierz inny rodzaj</strong> wraca do listy.",
+      "Nadaj widżetowi <strong>Tytuł</strong> i wybierz jego <strong>Źródło danych</strong> spośród już połączonych źródeł.",
+      "Wybierz kolumny, które widżet odczytuje. Panel pyta tylko o to, czego potrzebuje dany rodzaj, i oferuje tylko kolumny właściwego typu: <strong>Wartość</strong>; dla trendu — jego <strong>Oś czasu</strong>; dla podziału lub składu — <strong>Kategorię</strong>; dla celu — <strong>Wartość bieżącą</strong> i <strong>Wartość docelową</strong>; dla korelacji — <strong>Wartość X</strong> i <strong>Wartość Y</strong>; dla statusu — <strong>Kolumnę stanu</strong>. Tabela bierze pierwsze sześć kolumn źródła.",
+      "W przypadku karty liczbowej wybierz <strong>Ikonę karty</strong>, jeśli chcesz. Ustaw <strong>Ton</strong> na <strong>Neutralny</strong>, <strong>Akcent</strong>, <strong>Informacja</strong>, <strong>Sukces</strong>, <strong>Ostrzeżenie</strong> albo <strong>Zagrożenie</strong>, gdy kolor ma coś mówić o liczbie.",
+      "Wybierz <strong>Dodaj widżet</strong>. Widżet pojawi się na dole pulpitu; przeciągnij go tam, gdzie powinien być."
+    ],
+    "after": [
+      "Panel dodaje widżet w najprostszej postaci i korzysta z już istniejących źródeł. Aby połączyć nowe źródło, zmienić lub usunąć widżet albo dodać porównanie z wcześniejszym okresem, linię trendu na karcie, kolumny zamiast linii albo plakietki statusu w tabeli, poproś Projektanta pulpitów."
+    ]
+  },
+  "upToDate": {
+    "title": "Utrzymuj go na bieżąco",
+    "text": [
+      "Połączona usługa może być ponownie odczytywana według harmonogramu. Powiedz Projektantowi pulpitów, jak często: „odświeżaj liczby awarii co 15 minut”. Źródło bez harmonogramu zachowuje liczby z ostatniego odczytu. Każdy widżet pokazuje, kiedy pobrano jego liczby, i mówi <strong>Nieaktualne</strong>, gdy są zbyt stare.",
+      "W przypadku pracy wykraczającej poza ponowne odczytywanie usługi, na przykład liczenia zakończonych w tygodniu zgłoszeń każdego poniedziałku i aktualizowania pulpitu, poproś Projektanta pulpitów w rozmowie pulpitu o zaplanowaną aktualizację i napisz, co ma robić i kiedy.",
+      "Zaplanowane aktualizacje są wymienione w sekcji <strong>Wyzwalacze</strong> rozmowy, pod <strong>Harmonogramy</strong>, każda z własnymi instrukcjami. Lista służy tylko do odczytu. By zmienić lub anulować aktualizację, którą zleciłeś, poproś o to w rozmowie.",
+      "Zaplanowana aktualizacja działa z dostępem osoby, która ją zleciła, sprawdzanym ponownie przed każdym uruchomieniem."
+    ]
+  },
+  "token": {
+    "title": "Połącz usługę, która wymaga tokenu",
+    "steps": [
+      "Powiedz Projektantowi pulpitów, jaką usługę chcesz i że potrzebuje tokenu. Nie wklejaj tokenu do rozmowy.",
+      "Projektant pulpitów konfiguruje połączenie, a potem publikuje kartę z zablokowanym polem na token.",
+      "Wklej token w pole i prześlij kartę. Pole pokazuje kropki w trakcie pisania."
+    ],
+    "after": [
+      "Token trafia prosto do połączenia. Nigdy nie jest pokazywany ponownie: ani tobie, ani Projektantowi pulpitów, ani nikomu, kto czyta rozmowę, która zapisuje tylko to, że token został podany. Aby go zastąpić, poproś Projektanta pulpitów o nową kartę."
+    ]
+  },
+  "share": {
+    "title": "Udostępnij pulpit w rozmowie",
+    "text": [
+      "Projektant pulpitów może pokazać pulpit w rozmowie należącej do projektu tego pulpitu. Każdy, kto czyta, widzi w wiadomości mały żywy podgląd z tymi samymi widżetami i liczbami co pełny pulpit.",
+      "Wybierz podgląd, by otworzyć pulpit w pełnym rozmiarze obok rozmowy, która pozostaje użyteczna obok niego. Pod pulpitem <strong>Notatki o źródłach</strong> wymienia, skąd pochodzą dane. <strong>Zamknij przestrzeń pulpitu</strong> go zamyka; na telefonie wróć, by powrócić do rozmowy.",
+      "Pokazanie pulpitu nie daje nikomu dostępu, którego wcześniej nie miał. Podgląd ładuje pulpit osobno dla każdego czytelnika, więc ktoś, kto nie może otworzyć pulpitu, widzi zamiast niego <strong>Pulpit niedostępny — być może nie masz już do niego dostępu.</strong> i żadnej z jego liczb."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Na żywo</strong>, z czasem: liczby są aktualne. Czas to moment ostatniego pobrania, na przykład „przed chwilą” albo „5 min temu”. Wąska karta pokazuje tylko kolorową kropkę; najedź na nią, by przeczytać słowa.",
+      "<strong>Nieaktualne</strong>, z czasem: liczby są starsze, niż powinny być, bo źródło nie odświeżało się zbyt długo. Nadal są ostatnimi pobranymi, a widżet jest przygaszony.",
+      "<strong>Migawka</strong>, z czasem: kopia liczb z tamtego momentu. Migawka się nie aktualizuje.",
+      "<strong>Brak danych w odpowiedzi</strong>: ostatnie odświeżenie się udało, a usługa nie zwróciła żadnych wierszy.",
+      "<strong>Odświeżenie nie powiodło się</strong>, z czasem: ostatnie odświeżenie nie zadziałało, a widżet pokazuje liczby z podanego czasu. <strong>Ponów</strong> próbuje ponownie.",
+      "<strong>Dane niedostępne</strong>: odświeżenie nie zadziałało i nie ma wcześniejszych liczb do pokazania.",
+      "<strong>Czeka na pierwsze odświeżenie</strong>: źródło jeszcze niczego nie pobrało.",
+      "<strong>Nie widzisz tych danych</strong>: możesz otworzyć pulpit, ale nie masz dostępu do danych stojących za tym widżetem. Zapytaj właściciela pulpitu.",
+      "<strong>Nie można wyświetlić tego widżetu</strong>: Nessie nie może narysować widżetu z jego danych w obecnym stanie, na przykład dlatego, że usługa zwraca teraz inne kolumny.",
+      "<strong>W porządku</strong>, <strong>Ostrzeżenie</strong>, <strong>Awaria</strong>, <strong>Nieznany</strong>: to, co mówi widżet statusu. <strong>Nieznany</strong> oznacza, że usługa zwróciła wartość, której widżet nie potrafi zinterpretować.",
+      "<strong>Śledź zmiany</strong>: obrysowuje widżety, które się właśnie zmieniły, i przewija do pierwszego z nich.",
+      "<strong>zbudowany przez agenta</strong>: na liście pulpitów pulpit, który utworzył agent."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Pulpit należy do jednego projektu. Członkowie projektu oraz właściciele i administratorzy organizacji mogą go otworzyć wraz z jego rozmową. Nikt w innym zespole go nie widzi.",
+      "Zmiana pulpitu należy do osoby, która go utworzyła, oraz do właścicieli i administratorów organizacji.",
+      "Gdy projekt zostanie zarchiwizowany, jego pulpity nadal można czytać, ale nikt nie może ich edytować, a zachowują dane, które miały, aż projekt zostanie przywrócony.",
+      "Pulpit składa się wyłącznie z ośmiu rodzajów widżetów. Nie może uruchamiać własnego kodu, ładować w sobie innej strony internetowej ani przyjmować własnych kolorów i stylów; kolory pochodzą z zestawu Nessie.",
+      "Aby usunąć pulpit, wybierz <strong>Edytuj</strong>, a potem <strong>Usuń pulpit</strong>, i potwierdź. To trwale usuwa pulpit, jego wspólną rozmowę i zaplanowane aktualizacje. Przycisk jest widoczny tylko dla osób, które mogą go usunąć."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Pulpit o nazwie Niezawodność. Notatka biegnie u góry. Poniżej są cztery karty liczbowe: zdarzenia błędów i awarie, każda z małą linią trendu pod liczbą, potem otwarte problemy i wydania z błędami. Pod kartami wykres kolumnowy awarii dziennie stoi obok uporządkowanych słupków błędów według projektu. Na dole zaczynają się dwie tabele: najczęstsze otwarte problemy, z paskiem obok liczby zdarzeń, oraz nowe i ponownie otwarte problemy z kolorową plakietką statusu w każdym wierszu.",
+      "caption": "Pulpit zbudowany przez Projektanta pulpitów: notatka, cztery karty liczbowe, trend, podział i dwie tabele."
+    },
+    "phone": {
+      "alt": "Ten sam pulpit Niezawodność na telefonie, w jednej kolumnie: notatka, a potem karty liczbowe zdarzeń błędów i awarii, każda z linią trendu, oraz dla otwartych problemów i wydań z błędami.",
+      "caption": "Na telefonie widżety układają się w jednej kolumnie."
+    }
+  }
+}

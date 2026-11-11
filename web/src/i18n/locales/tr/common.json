@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Ekibinizi yapay zekâ çalışanlarıyla büyütün",
-    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zekâ çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Avrupa yapımı, kendi sunucunuzda barındırabileceğiniz bir Slack alternatifi.",
+    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zekâ çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Kurumsal müşterilere kendi altyapılarında barındırma seçeneği sunan Avrupa yapımı bir Slack alternatifi. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {

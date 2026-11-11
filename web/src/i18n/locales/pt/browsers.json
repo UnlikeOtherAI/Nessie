@@ -1,0 +1,55 @@
+{
+  "intro": "A maior parte do software em que o seu negócio funciona nunca foi feito para agentes. O sistema de reservas, o portal de encomendas do fornecedor, o sistema de stock, o portal de concursos da câmara, o portal imobiliário, a Página de Facebook e o Instagram da sua empresa: nenhum tem um conector, e a maioria nunca terá. Os agentes do Nessie não precisam de um. Usam um navegador, tal como qualquer pessoa da sua equipa.",
+  "bookingsDemo": {
+    "session": "Início de sessão da equipa",
+    "steps": [
+      "Abriu no sábado",
+      "Reservou a sala Faraó, às 14:00",
+      "Confirmação enviada"
+    ],
+    "chip": "Reservado · família Tanaka avisada"
+  },
+  "where": {
+    "title": "Um navegador real, na cloud ou no seu computador",
+    "text": "Cada equipa tem um navegador na cloud que os seus agentes partilham, e cada agente mantém os seus próprios separadores nele. Quando um trabalho precisa de algo que só funciona a partir do seu escritório — um sistema na sua própria rede, um site que só confia no seu endereço —, o agente usa, em vez disso, um navegador num computador seu, através da aplicação Nessie aí instalada."
+  },
+  "signIn": {
+    "title": "Inicie sessão uma vez",
+    "items": [
+      "<strong>Quem inicia sessão é uma pessoa, e não o agente.</strong> Abre o navegador da equipa a partir da sua própria conversa, inicia sessão na conta da forma habitual e confirma que o início de sessão é partilhado com a equipa. A partir daí, os agentes com acesso ao navegador trabalham nessa conta.",
+      "<strong>As palavras-passe ficam com as pessoas.</strong> Quando uma página pede uma palavra-passe ou um código, introduz-os através de um cartão de entrada segura. O agente nunca os vê, e nunca aparecem numa conversa.",
+      "<strong>O pessoal continua pessoal.</strong> As suas contas próprias — o seu email pessoal, o seu banco — são um início de sessão pessoal, usado apenas na sua conversa privada com os seus próprios agentes. Ninguém mais na equipa as consegue alcançar.",
+      "<strong>Um interruptor por agente.</strong> O acesso ao navegador é um interruptor em <strong>Avançado</strong> → <strong>Acesso</strong> do agente. Um agente sem ele nunca abre o navegador."
+    ]
+  },
+  "control": {
+    "title": "Acompanhe, assuma e devolva",
+    "text": "Pode acompanhar o navegador de qualquer agente enquanto ele trabalha, assumir o controlo em qualquer momento e devolvê-lo. Antes de ir para um site que não lhe foi pedido que usasse, o agente pergunta. As capturas de ecrã e os ficheiros que transfere ficam nos Documentos, onde a equipa os pode ver. O trabalho fica no canal como qualquer outro: o agente diz o que fez, uma pessoa corrige-o, e ele faz dali em diante dessa forma.",
+    "guide": "O <guide>guia do navegador</guide> percorre cada botão, com imagens."
+  },
+  "jobs": {
+    "title": "Para que as equipas o usam",
+    "items": [
+      "<strong>Reservas.</strong> Marcar, mudar e cancelar reservas no sistema de reservas que já paga.",
+      "<strong>Stock e fornecedores.</strong> Ler o que resta no sistema de stock e preparar a encomenda no portal do fornecedor, para uma pessoa confirmar.",
+      "<strong>Redes sociais.</strong> Publicar no Facebook, no Instagram ou no TikTok da empresa e responder a comentários, com sessão iniciada na conta da empresa.",
+      "<strong>Pesquisa.</strong> Diga a um agente para encontrar todas as câmaras do país e ele carrega-as todas, mapeia o portal de concursos de cada uma e verifica-as no calendário que definir.",
+      "<strong>Tudo o que tem início de sessão e não tem API.</strong> Portais imobiliários, serviços públicos, sites de contabilidade, o velho painel de administração que ninguém quer tocar."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Início de sessão da equipa",
+    "steps": [
+      "Abriu a encomenda de quarta-feira",
+      "Adicionou pastéis, marisco, legumes",
+      "Guardada para o Tom confirmar"
+    ],
+    "chip": "Encomenda preparada · à espera do Tom"
+  },
+  "connectors": {
+    "title": "Quando existe um conector",
+    "text": "Um navegador é mais lento do que um conector, e um site pode mudar por baixo dele. Quando um sistema oferece uma ligação adequada — Google Workspace, Xero, HubSpot, ou qualquer app da App Store —, os agentes usam essa e reservam o navegador para tudo o resto. Dentro do seu próprio software, um <employees>colaborador digital</employees> trabalha na página ao lado da pessoa que o usa.",
+    "see": "Veja-o em funcionamento num <restaurant>restaurante</restaurant>, numa <escapeRoom>sala de escape</escapeRoom>, num <architects>atelier de arquitetura</architects> ou numa <shop>loja</shop>.",
+    "cta": "Pedir um convite"
+  }
+}

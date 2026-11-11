@@ -1,0 +1,69 @@
+{
+  "intro": "Tus clientes te escriben por todas partes: el chat de tu web, Facebook, Instagram, la bandeja compartida, un SMS. Alguien tiene que leerlo todo, responder las preguntas fáciles, seguir las difíciles y recordar quién dijo qué. En Nessie eso es una sola bandeja que comparten tu equipo y tus agentes, con un registro para cada cliente detrás.",
+  "video": {
+    "label": "La bandeja de salida de Clientes: una persona abre un mensaje que preparó un agente, lee por qué el agente eligió ese bar, lo envía y devuelve el siguiente al agente con una nota.",
+    "caption": "Un agente preparó una presentación para cada bar de la zona. Cada una espera en la bandeja de salida con sus motivos hasta que una persona la envía, la programa o la devuelve."
+  },
+  "people": {
+    "title": "Personas y agentes en la misma bandeja",
+    "text": "Cada conversación llega a <strong>Clientes</strong>, sea cual sea el canal por el que entró. Tú decides lo que puede hacer el agente de cada canal: ayudar cuando se le pida, redactar cada respuesta para que una persona la apruebe, o responder por su cuenta. Cualquiera puede pulsar <strong>Tomar el control</strong> en una conversación, responder él mismo y devolverla. Cuando el agente no está seguro, pide ayuda en la conversación en lugar de adivinar.",
+    "figure": {
+      "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",
+      "caption": "Tras Tomar el control respondes tú; Reanudar respuestas automáticas devuelve la conversación al agente."
+    },
+    "guide": "Cómo responder, asignar y traspasar: <guide>la guía de la bandeja de Clientes</guide>."
+  },
+  "crm": {
+    "title": "Un registro para cada cliente",
+    "text": "Personas y empresas, con sus campos, sus correos y números, su fase en el ciclo de vida y cada conversación en el registro. Todo el que te escribe se convierte en contacto por sí mismo; añade el resto a mano, desde una hoja de cálculo o desde tus contactos de LinkedIn. Los agentes leen y actualizan los mismos registros que la persona para la que trabajan, así que un posible cliente encontrado por una investigación y una pregunta respondida en la web acaban en el mismo registro.",
+    "guide": "Cómo importar, mantener listas y limpiar duplicados: <guide>Contactos y el CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat de la web, Facebook, Instagram y SMS",
+    "text": "Coloca un globo de chat en tu web en pocos minutos: elige su color y su mensaje de bienvenida, escoge las carpetas de las que puede responder el agente y pega una línea de código. Conecta tu página de Facebook y tu cuenta de Instagram, y sus mensajes privados llegarán a la misma bandeja. Un número de móvil propio también trae los SMS. WhatsApp está en camino.",
+    "figure": {
+      "alt": "La página de diseño del chat de la web, con los pasos a la izquierda y una vista previa en directo del globo y el panel del chat a la derecha.",
+      "caption": "Diseña el chat de la web y míralo como lo verán los visitantes; después copia una línea de código."
+    },
+    "guide": "Paso a paso para cada canal: <guide>Conectar canales de clientes</guide>."
+  },
+  "mailboxes": {
+    "title": "Buzones compartidos",
+    "text": "Conecta las direcciones que tu negocio ya tiene —<code>sales@</code>, <code>support@</code>, <code>bookings@</code>— y todo el equipo les responde desde Clientes. En el correo, el agente prepara la respuesta y una persona pulsa Enviar, así que nada sale de la dirección de tu empresa sin que alguien lo haya leído."
+  },
+  "support": {
+    "title": "Atención al cliente con tus propios documentos",
+    "text": "Pon lo que sabes en Documentos: el horario, la política de devoluciones, los precios, las respuestas a las veinte preguntas que recibes cada día. El agente del chat de la web responde a partir de las carpetas que elijas, y solo de esas. Lo que no pueda responder pasa a tu equipo."
+  },
+  "translation": {
+    "title": "Todos los idiomas",
+    "text": "Un cliente escribe en japonés; tú lo lees en inglés con una sola pulsación de <strong>Traducir mensaje</strong>, y tu respuesta vuelve en el idioma del cliente. Un mensaje de envío masivo se traduce para cada persona al idioma que indique su registro de contacto, y ves cada traducción antes de que salga. Qué idiomas habla cada compañero es un ajuste, no una suposición."
+  },
+  "newsletter": {
+    "title": "Boletines, envíos masivos y la bandeja de salida",
+    "text": "Crea un boletín a partir de bloques, pruébalo en tu propia bandeja y envíalo a una lista de contactos desde tu propio buzón; después mira quién lo abrió, pulsó o se dio de baja. Para un mensaje corto a muchas personas —el local cierra el lunes—, un lote de envío masivo sale por SMS o por correo y deja cada respuesta en la bandeja. Y cuando pides a un agente que escriba a cada cafetería que encontró, cada mensaje espera en la bandeja de salida con los motivos del agente hasta que pulsas Enviar.",
+    "figure": {
+      "alt": "El diálogo Revisar y enviar de un lote de envío masivo, con su canal, sus destinatarios, las personas excluidas y un mensaje de ejemplo en cada idioma.",
+      "caption": "Antes de que salga un lote de envío masivo, ves lo que dirá cada idioma y quién queda fuera."
+    },
+    "guide": "Lee <newsletters>Boletines y formularios</newsletters> y <outreach>Envíos masivos y la bandeja de salida</outreach>."
+  },
+  "social": {
+    "title": "Redes sociales, a través de un navegador",
+    "text": "Los agentes tienen <browsers>navegadores</browsers>: en la nube o en un ordenador tuyo. Inicia sesión una vez en el navegador del equipo con la cuenta de Facebook, Instagram o TikTok de la empresa, da al agente de marketing acceso al navegador, y trabajará allí como lo harías tú: publica las entradas que aprobaste, responde a los comentarios con tu tono e informa de lo que ha hecho."
+  },
+  "start": {
+    "title": "Empieza en una tarde",
+    "steps": [
+      "Abre <strong>Clientes</strong> y pulsa <strong>Prueba Clientes gratis durante un mes</strong>.",
+      "En <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canales</strong>, añade un <channels>chat de la web o tu página de Facebook</channels>.",
+      "Pon un agente en el canal y elige <strong>Borradores para aprobar</strong>, para que veas cada respuesta antes de que salga.",
+      "<crm>Importa tus contactos</crm> desde una hoja de cálculo y mete a los clientes habituales en una lista.",
+      "Envía a esa lista su primer <outreach>mensaje de envío masivo</outreach> o <newsletters>boletín</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Mira cómo funciona esto para un <restaurant>restaurante</restaurant>, una <shop>tienda</shop>, un <hotel>hotel</hotel> o una <escapeRoom>sala de escape</escapeRoom>, o lee cómo trabaja el <sales>departamento de ventas</sales> con los mismos canales.",
+    "cta": "Solicitar una invitación"
+  }
+}

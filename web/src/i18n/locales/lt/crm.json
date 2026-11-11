@@ -1,0 +1,69 @@
+{
+  "intro": "Klientai rašo jums visur: svetainės pokalbių langelyje, Facebook, Instagram, bendroje pašto dėžutėje, SMS. Kažkas turi perskaityti viską, atsakyti į paprastus klausimus, sekti sudėtingus ir prisiminti, kas ką pasakė. „Nessie“ tai yra viena bendra gautųjų dėžutė jūsų komandai ir agentams, o už jos — vienas įrašas kiekvienam klientui.",
+  "video": {
+    "label": "Klientų siuntimo dėžutė: žmogus atidaro agento paruoštą žinutę, perskaito, kodėl agentas pasirinko tą kavinę, ją išsiunčia, o kitą grąžina agentui su pastaba.",
+    "caption": "Agentas paruošė prisistatymą kiekvienai artimiausiai kavinei. Kiekvienas laukia Siuntimo dėžutėje su savo priežastimis, kol žmogus jį išsiųs, suplanuos arba grąžins."
+  },
+  "people": {
+    "title": "Žmonės ir agentai vienoje gautųjų dėžutėje",
+    "text": "Kiekvienas pokalbis patenka į <strong>Klientus</strong>, kad ir kokiu kanalu atkeliautų. Jūs nusprendžiate, ką kiekvieno kanalo agentas gali daryti: padėti, kai paprašoma, rengti kiekvieną atsakymą žmogui patvirtinti arba atsakyti savarankiškai. Bet kas gali paspausti <strong>Perimti</strong> pokalbį, atsakyti jį pats ir grąžinti. Kai agentas abejoja, jis prašo pagalbos pokalbyje, o ne spėja.",
+    "figure": {
+      "alt": "Facebook pokalbis Klientų gautuosiuose po Perėmimo: virš žinučių — Tęsti automatinius atsakymus, o žemiau — atsakymo langelis.",
+      "caption": "Po Perėmimo atsakote patys; Tęsti automatinius atsakymus perduoda pokalbį atgal agentui."
+    },
+    "guide": "Kaip atsakyti, priskirti ir perduoti: <guide>Klientų gautųjų vadovas</guide>."
+  },
+  "crm": {
+    "title": "Vienas įrašas kiekvienam klientui",
+    "text": "Asmenys ir įmonės su savo laukais, el. pašto adresais ir numeriais, gyvavimo etapu ir kiekvienu pokalbiu įraše. Kiekvienas, kuris jums parašo, pats tampa kontaktu; kitus pridėkite rankiniu būdu iš skaičiuoklės ar iš savo LinkedIn ryšių. Agentai skaito ir atnaujina tuos pačius įrašus, kaip ir žmogus, kuriam dirba, todėl tyrimo rasta galimybė ir svetainėje atsakytas klausimas patenka į tą patį įrašą.",
+    "guide": "Kaip importuoti, tvarkyti sąrašus ir valyti dublikatus: <guide>Kontaktai ir CRM</guide>."
+  },
+  "phone": {
+    "title": "Svetainės pokalbis, Facebook, Instagram ir SMS",
+    "text": "Per kelias minutes įdėkite pokalbių langelį į savo svetainę: pasirinkite jo spalvą ir pasisveikinimo žinutę, pasirinkite aplankus, iš kurių agentas gali atsakyti, ir įklijuokite vieną kodo eilutę. Prijunkite savo Facebook puslapį ir Instagram paskyrą — jų privačios žinutės pasiekia tą pačią gautųjų dėžutę. Jūsų pačių mobilusis numeris taip pat atneša SMS žinutes. WhatsApp jau kelyje.",
+    "figure": {
+      "alt": "Svetainės pokalbio dizaino puslapis: kairėje žingsniai, dešinėje gyva pokalbio langelio ir skydelio peržiūra.",
+      "caption": "Suprojektuokite svetainės pokalbį ir pamatykite jį taip, kaip jį matys lankytojai, tada nukopijuokite vieną kodo eilutę."
+    },
+    "guide": "Žingsnis po žingsnio kiekvienam kanalui: <guide>Prijunkite klientų kanalus</guide>."
+  },
+  "mailboxes": {
+    "title": "Bendros pašto dėžutės",
+    "text": "Prijunkite adresus, kuriuos jūsų verslas jau turi — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> —, ir visa komanda į juos atsako iš Klientų. El. paštu agentas parengia atsakymą, o žmogus paspaudžia Siųsti, todėl nieko neišeina iš jūsų įmonės adreso, kol kas nors to neperskaitė."
+  },
+  "support": {
+    "title": "Klientų aptarnavimas pagal jūsų pačių dokumentus",
+    "text": "Įdėkite tai, ką žinote, į Dokumentus: darbo laiką, grąžinimo taisykles, kainas, atsakymus į dvidešimt klausimų, kuriuos gaunate kasdien. Svetainės pokalbio agentas atsako iš aplankų, kuriuos pasirinkote, ir tik iš jų. Ką jis negali atsakyti, perduodama jūsų komandai."
+  },
+  "translation": {
+    "title": "Visomis kalbomis",
+    "text": "Klientas parašo japoniškai; jūs perskaitote angliškai vienu <strong>Versti žinutę</strong> paspaudimu, o jūsų atsakymas grįžta kliento kalba. Siuntimo žinutė išverčiama kiekvienam asmeniui į tą kalbą, kurią jo kontakto įrašas nurodo, ir visus vertimus matote prieš jiems išeinant. Kokias kalbas moka kiekvienas kolega, nustatoma nustatymuose, o ne spėjama."
+  },
+  "newsletter": {
+    "title": "Naujienlaiškiai, siuntimas ir Siuntimo dėžutė",
+    "text": "Sukurkite naujienlaiškį iš blokų, išbandykite jį savo gautuosiuose ir išsiųskite kontaktų sąrašui iš savo pašto dėžutės, tada sužinokite, kas atidarė, paspaudė ar atsisakė. Trumpai žinutei daugeliui žmonių — parduotuvė pirmadienį uždaryta — siuntimo paketas išeina SMS ar el. paštu, o kiekvienas atsakymas nukeliauja į gautuosius. Kai prašote agento parašyti kiekvienai rastai kavinei, kiekviena žinutė laukia Siuntimo dėžutėje su agento priežastimis, kol paspausite Siųsti.",
+    "figure": {
+      "alt": "Siuntimo paketo Peržiūrėti ir siųsti dialogas: kanalas, gavėjai, žmonės, kurie praleisti, ir pavyzdinė žinutė kiekviena kalba.",
+      "caption": "Prieš siunčiant siuntimo paketą matote, ką pasakys kiekviena kalba ir kas praleistas."
+    },
+    "guide": "Skaitykite <newsletters>Naujienlaiškiai ir formos</newsletters> ir <outreach>Siuntimas ir Siuntimo dėžutė</outreach>."
+  },
+  "social": {
+    "title": "Socialiniai tinklai per naršyklę",
+    "text": "Agentai turi <browsers>naršykles</browsers> — debesyje arba jūsų kompiuteryje. Vieną kartą prisijunkite prie įmonės Facebook, Instagram ar TikTok paskyros komandos naršyklėje, suteikite rinkodaros agentui naršyklės prieigą, ir jis ten dirba taip, kaip dirbtumėte jūs: skelbia jūsų patvirtintus įrašus, atsako į komentarus jūsų balsu ir praneša rezultatus."
+  },
+  "start": {
+    "title": "Pradėkite per popietę",
+    "steps": [
+      "Atidarykite <strong>Klientus</strong> ir paspauskite <strong>Išbandyti Klientus nemokamai mėnesį</strong>.",
+      "Skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> pridėkite <channels>svetainės pokalbį ar savo Facebook puslapį</channels>.",
+      "Kanalui priskirkite agentą ir pasirinkite <strong>Juodraščiai patvirtinimui</strong>, kad matytumėte kiekvieną atsakymą prieš jam išeinant.",
+      "<crm>Importuokite savo kontaktus</crm> iš skaičiuoklės ir pastoviuosius klientus sudėkite į sąrašą.",
+      "Išsiųskite tam sąrašui pirmą <outreach>siuntimo žinutę</outreach> ar <newsletters>naujienlaiškį</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Pažiūrėkite, kaip tai veikia <restaurant>restorane</restaurant>, <shop>parduotuvėje</shop>, <hotel>viešbutyje</hotel> ar <escapeRoom>pabėgimo kambaryje</escapeRoom>, arba skaitykite, kaip <sales>pardavimų skyrius</sales> veikia tais pačiais kanalais.",
+    "cta": "Prašyti kvietimo"
+  }
+}

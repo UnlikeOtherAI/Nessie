@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is seoladh é cainéal a seolann do chustaiméirí teachtaireachtaí chuige: cnap comhrá ar do shuíomh gréasáin, do Leathanach Facebook nó do chuntas Instagram, seoladh ríomhphoist roinnte nó uimhir ghutháin. Nasc uair amháin é agus tagann a theachtaireachtaí isteach i mbosca isteach Clients, áit a bhfreagraíonn d’fhoireann agus na gníomhairí a chuireann tú ar an gcainéal iad."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Cainéil</strong> liostálann gach cainéal, agus <strong>Cuir cainéal leis</strong> ag barr an leathanaigh.",
+      "Sa roghchlár Clients, tá a líne féin ag gach cainéal faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>.",
+      "Tá uimhreacha ghutháin faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>, agus seoltaí ríomhphoist roinnte faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Glacann úinéir nó riarthóir na heagraíochta leis cainéal a chur leis.",
+      "Le haghaidh Facebook agus Instagram: Leathanach Facebook a bhainistíonn tú leis an tasc Teachtaireacht, agus, le haghaidh Instagram, cuntas gairmiúil nasctha leis an Leathanach sin.",
+      "Le haghaidh ríomhphoist: seoladh roinnte foirne a nasctar faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Cuir comhrá ar do shuíomh gréasáin",
+    "steps": [
+      "Téigh go <strong>Cainéil</strong>, brúigh <strong>Cuir cainéal leis</strong> agus roghnaigh <strong>Cuir comhrá suímh ghréasáin leis</strong>.",
+      "Tabhair <strong>Ainm</strong> dó, cuir do shuíomh gréasáin leis más mian leat, agus brúigh <strong>Cruthaigh</strong>. Osclaítear an leathanach dearaidh le réamhamharc beo.",
+      "Faoi <strong>Déan leatsa é</strong>, roghnaigh an dath, an deilbhín, an cúinne, téacs an chnaipe agus an teachtaireacht fáilte.",
+      "Faoi <strong>Sula scríobhfaidh siad</strong>, socraigh an iarrfar ainm agus ríomhphost, agus an gcaithfidh cuairteoirí aontú le do théarmaí.",
+      "Faoi <strong>Cé a fhreagraíonn</strong>, cuir leis na daoine a fhreagraíonn, agus faoi <strong>Freagraí ó na fillteáin seo</strong>, na fillteáin Doiciméad a fhéadfaidh an gníomhaire freagairt astu. Gan fillteán, téann gach comhrá chuig d’fhoireann.",
+      "Faoi <strong>Coinnigh sábháilte é</strong>, cuir do shuíomh leis faoi <strong>Láithreáin ghréasáin cheadaithe</strong> agus socraigh cé mhéad freagra uathoibríoch sa lá is féidir leis a sheoladh.",
+      "Faoi <strong>Cuir ar do shuíomh gréasáin é</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh an líne isteach i do shuíomh, díreach roimh an gclib deiridh den chorp."
+    ],
+    "after": [
+      "Taispeánann an leathanach <strong>Beo ar …</strong> nuair a luchtaítear an cnap ar do shuíomh. Tagann teachtaireachtaí isteach i mbosca isteach Clients."
+    ],
+    "figure": {
+      "alt": "Leathanach dearaidh comhrá an tsuímh ghréasáin, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den chnap comhrá agus den phainéal ar thaobh na láimhe deise.",
+      "caption": "Dear an cnap agus féach air mar a fheicfidh cuairteoirí é, ansin cóipeáil líne cóid amháin."
+    }
+  },
+  "meta": {
+    "title": "Nasc Facebook agus Instagram",
+    "steps": [
+      "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Nasc</strong> ar <strong>Facebook & Instagram</strong> agus logáil isteach le Facebook.",
+      "Ar ais in Nessie, tic <strong>Teachtaireachtaí Facebook</strong> agus <strong>Teachtaireachtaí Instagram</strong> do gach Leathanach a theastaíonn uait.",
+      "Fág <strong>Seol freagraí ó Nessie</strong> air chun freagairt ón mBosca isteach. Cas as é chun léamh amháin a dhéanamh go fóill — agus mura bhfreagraíonn uirlis eile na cuntais seo cheana, cas as an uirlis sin ar dtús, ionas nach bhfaigheann custaiméirí dhá fhreagra.",
+      "Brúigh an cnaipe a chomhaireann na cainéil a roghnaigh tú, mar <strong>Nasc 2 chainéal</strong>. Osclaítear leathanach an chéad chainéil."
+    ],
+    "after": [
+      "Le haghaidh Instagram, cas air <strong>Ceadaigh rochtain ar theachtaireachtaí</strong> san aip Instagram, faoi Rialuithe teachtaireachta, nó ní shroichfidh aon teachtaireacht. Ní láimhseálann Nessie ach teachtaireachtaí príobháideacha, ní postálacha ná tuairimí."
+    ]
+  },
+  "email": {
+    "title": "Freagair seoladh ríomhphoist roinnte",
+    "steps": [
+      "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Roghnaigh bosca poist</strong> ar <strong>Ríomhphost</strong>, roghnaigh bosca poist na foirne agus brúigh <strong>Cuir bosca poist leis</strong>. Is féidir le gach duine san fhoireann ansin a theachtaireachtaí roinnte a léamh.",
+      "Tosaíonn an cainéal mar <strong>Léamh amháin</strong>. Nuair nach bhfreagraíonn rud ar bith eile ón seoladh sin a thuilleadh, líon isteach <strong>Tosaigh ag seoladh ó Nessie</strong> agus brúigh <strong>Gníomhachtaigh seoladh</strong>.",
+      "Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain."
+    ],
+    "after": [
+      "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí."
+    ]
+  },
+  "sms": {
+    "title": "Cuir uimhir ghutháin leis",
+    "text": [
+      "Cuireann úinéir nó riarthóir na heagraíochta uimhir leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Cuir uimhir leis</strong>: roghnaigh an gnólacht agus an tír, seol iarratas na tíre agus fan le faomhadh, ansin roghnaigh uimhir agus íoc as go míosúil í. Roghnaigh an fhoireann a úsáideann é, agus faoi <strong>Cá gcaithfidh téacsanna isteacha dul?</strong> roghnaigh <strong>Bosca isteach Clients</strong> nó gníomhaire.",
+      "Íoctar as téacsanna as creidmheasanna réamhíocaíochta na foirne. Ní mór do do fhreastalaí teachtaireachtaí téacs a bheith socraithe; mura bhfuil, insíonn an leathanach sin."
+    ]
+  },
+  "agents": {
+    "title": "Roghnaigh cé a fhreagraíonn",
+    "text": [
+      "Ar leathanach cainéil, liostálann <strong>Cé a fhéadfaidh freagairt</strong> na daoine: léann agus freagraíonn <strong>Freagróir</strong>, agus socraíonn <strong>Bainisteoir</strong> freisin cé a bhfuil rochtain aige agus conas atá an cainéal socraithe. Brúigh <strong>Cuir duine leis</strong>, roghnaigh <strong>Ról</strong> agus brúigh <strong>Cuir rochtain leis</strong>.",
+      "Faoi <strong>Gníomhairí</strong>, brúigh <strong>Roghnaigh gníomhaire</strong>, roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>. Dréachtaíonn nó freagraíonn gníomhaire amháin in aghaidh an chainéil. Is féidir le duine ar bith ar an bhfoireann comhrá a ghlacadh ón ngníomhaire sin am ar bith."
+    ],
+    "figure": {
+      "alt": "Rannóg na ngníomhairí de leathanach cainéil, le gníomhaire socraithe chun freagairt go huathoibríoch agus na trí ról le roghnú.",
+      "caption": "Tá ról amháin ag gach gníomhaire ar chainéal, ó chabhrú nuair a iarrtar air go freagairt go huathoibríoch."
+    }
+  },
+  "services": {
+    "title": "Lig do chustaiméirí iarraidh ar rudaí",
+    "text": [
+      "Seirbhís is ea rud ar féidir le custaiméir iarraidh ar ghníomhaire an chainéil é a dhéanamh, mar shampla bord a chur in áirithe nó lorg ordaithe a dhéanamh. Faoi <strong>Seirbhísí</strong>, brúigh <strong>Cuir seirbhís leis</strong>, tabhair ainm dó, scríobh a <strong>Céimeanna</strong>, liostáil na <strong>Sonraí a thugann an custaiméir</strong>, agus roghnaigh cad is féidir leis a úsáid agus an amháin a bhreathnaíonn sé ar rud nó an athraíonn sé rud. Tic <strong>Ceadaíonn duine gach iarratas</strong> chun gach iarratas a fheiceáil sula rithfidh sé. Teastaíonn gníomhaire ar an gcainéal ar dtús."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Cabhraíonn nuair a iarrtar",
+        "meaning": "Léann agus dréachtaíonn an gníomhaire nuair a iarrann duine air. Ceadaíonn duine rud ar bith a sheolann sé."
+      },
+      {
+        "term": "Dréachtaí le ceadú",
+        "meaning": "Dréachtaíonn an gníomhaire freagra ar gach teachtaireacht nua. Ceadaíonn duine gach ceann acu."
+      },
+      {
+        "term": "Freagraíonn go huathoibríoch",
+        "meaning": "Freagraíonn an gníomhaire teachtaireachtaí nua as a stuaim féin."
+      },
+      {
+        "term": "Ar iarraidh · Dréacht",
+        "meaning": "An dá ról ar ríomhphost. Ullmhaíonn an gníomhaire freagraí; athbhreithníonn duine iad agus brúann sé Seol."
+      },
+      {
+        "term": "Léamh amháin",
+        "meaning": "Tagann teachtaireachtaí isteach, ach ní féidir le duine ar bith freagairt ó Nessie go fóill."
+      },
+      {
+        "term": "Teastaíonn athnasc",
+        "meaning": "Níl an tseirbhís ag glacadh le rochtain Nessie a thuilleadh. Brúigh <strong>Athnasc</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Níl WhatsApp ar fáil mar chainéal Clients go fóill.",
+      "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara.",
+      "Ní léann gníomhaire comhrá suímh ghréasáin ach na fillteáin a roghnaigh tú, ge bith cad eile a fheiceann sé in áiteanna eile.",
+      "Seolann gníomhaire 8 bhfreagra uathoibríocha ar a mhéad in aghaidh na huaire agus 30 sa lá do chomhrá amháin.",
+      "Is do do phost féin na boscaí poist a nascann tú mar thú féin, le <strong>Nasc bosca poist</strong> faoi <strong>Boscaí poist</strong>. Ní cainéal foirne iad."
+    ]
+  }
+}

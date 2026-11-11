@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Hvert svar en agent gir, er skrevet av en KI-modell. I Nessie er det vanligvis en modell organisasjonen din tilbyr, betalt med teamkreditter. Men mange team betaler allerede for Codex eller Claude Code, og noen kjører egne modeller på egne maskiner. Nessie Computer lar agentene dine bruke begge deler.",
+    "Agenten flytter seg ikke. Instruksjonene, verktøyene, tillatelsene, minnene og samtalene dens blir i Nessie, og Nessie avgjør fortsatt hva den kan lese og gjøre. Bare skrivingen av hvert svar flyttes: til planen du betaler for, eller til en modell du er vert for."
+  ],
+  "ways": {
+    "title": "To måter, og de er ikke det samme",
+    "items": [
+      "<strong>Din egen KI-plan.</strong> Codex eller Claude Code, innlogget på en av maskinene dine. Nessie Computer gir programmet hver forespørsel, og programmet sender den til OpenAI eller Anthropic under din plan. Modellen kjører fortsatt i deres sky. Det som endres, er hvem som betaler: din plan, uten gebyr fra Nessie og uten teamkreditter.",
+      "<strong>En modell du er vert for.</strong> Vektene kjører på maskinvare du kontrollerer: Ollama, eller en hvilken som helst server som snakker OpenAI chat-API-et – llama.cpp, LM Studio, vLLM, eller en egen server som Strata. Den kan kjøre på selve maskinen eller på en annen maskin i kontornettverket ditt. Forespørsler går fra Nessie Computer til den serveren, og ingen andre steder."
+    ],
+    "after": "Uansett måte bærer forespørselen den konteksten agenten trenger for jobben, så den kommer frem til den maskinen. Velg en vert-modell når ordene ikke må nå et KI-selskap; velg en plan når du vil ha en toppmodell du allerede betaler for.",
+    "figure": {
+      "alt": "Fanen KI i Nessie Computer: Claude Code innlogget og tilgjengelig for teamet, Codex ikke installert, og en modellserver kalt Studio GPU, på nett.",
+      "caption": "Begge måtene i ett vindu: Claude Code kjører på eierens plan, og en modellserver på samme maskin."
+    }
+  },
+  "how": {
+    "title": "Slik fungerer det",
+    "text": "Nessie Computer kjører på maskinen din og holder seg tilkoblet Nessie. Når agenten trenger et svar, bygger Nessie forespørselen og sender den nedover den tilkoblingen. Nessie Computer gir den til programmet eller modellserveren, og sender svaret tilbake. Ingenting på nettverket ditt må åpnes mot internett.",
+    "items": [
+      "Modellen skriver bare. Når den vil bruke et verktøy, kjører Nessie verktøyet med agentens egne tillatelser, akkurat som med enhver annen modell.",
+      "Det finnes ingen reserveløsning. Hvis maskinen er av eller modellen er borte, sier agenten hvorfor og venter; den bytter aldri stille til en skymodell.",
+      "En maskin, én kø. Forespørsler fra alle som bruker den maskinen, tar tur."
+    ]
+  },
+  "setup": {
+    "title": "Sett det opp på fem steg",
+    "steps": [
+      "En eier eller administrator i organisasjonen åpner <strong>Admin</strong> › <strong>KI-modeller</strong> og slår på <strong>KI på folks egne maskiner</strong>.",
+      "Installer Nessie Computer på maskinen og legg den til i teamet ditt.",
+      "Codex eller Claude Code innlogget der vises av seg selv på fanen <strong>KI</strong>. For en modellserver trykker du på <strong>Legg til en modellserver</strong>, gir den et navn og adressen sin, og sier om den kjører på denne maskinen eller på det lokale nettverket ditt.",
+      "Åpne agentens <strong>Innstillinger</strong> › <strong>Modell</strong>, velg modellen under <strong>Dine maskiner</strong>, og lagre.",
+      "Still agenten et kort spørsmål, og kontroller at siden dens nevner maskinen den kjører på."
+    ],
+    "figure": {
+      "alt": "Fanen KI i Nessie Computer med skjemaet for modellserver: et navn, serverens adresse, og hvor den kjører.",
+      "caption": "Legg til en modellserver i Nessie Computer med adressen. Enhver server som svarer på OpenAI chat-API-et, fungerer."
+    }
+  },
+  "control": {
+    "title": "Hvem som bestemmer",
+    "items": [
+      "Organisasjonen avgjør om personer i det hele tatt får bruke KI på sine egne maskiner, og kan låse det for alle team.",
+      "Bare maskinens eier velger KI-en, og bare for sine egne agenter. Å velge og lagre er godkjenningen.",
+      "En teamagent kjører på noens maskin for teamkollegene bare mens de deler den maskinen med teamet. De kan slutte å dele når som helst."
+    ]
+  },
+  "see": {
+    "title": "Sett det opp",
+    "text": "Veiledningen steg for steg, med de nøyaktige adressene som fungerer, og hva hver status betyr, er <guide>KI-modeller på dine egne maskiner</guide>. Installasjon av appen står i <setup>Sett opp Nessie Computer</setup>.",
+    "cta": "Be om en invitasjon"
+  }
+}

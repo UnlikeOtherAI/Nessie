@@ -3,7 +3,9 @@
 // docs home, the footer and the not-found page all read it, so a page lands in
 // every one of them the moment it is registered with a category.
 
-import { DOCS_CATEGORIES, docsCopy, pages, type DocsCategory, type Page } from './registry'
+import type { CopyGetter } from '../i18n/catalog'
+
+import { DOCS_CATEGORIES, pages, type DocsCategory, type Page } from './registry'
 
 /** A top-level docs page and the pages that sit under it, in registry order. */
 export type DocsNode = { children: Page[]; page: Page }
@@ -46,8 +48,9 @@ export const docsPages = (): Page[] => build().pages
 /** `/docs`, where the documentation starts: the Overview. */
 export const docsHomePage = (): Page => build().home
 
-/** A category's name and one-line summary. */
-export const docsCategoryCopy = (category: DocsCategory) => docsCopy.categories[category]
+/** A category's name and one-line summary, in the reader's language. */
+export const docsCategoryCopy = (get: CopyGetter, category: DocsCategory) =>
+  get('pageMeta').docs.categories[category]
 
 /** The docs home's section for a category, so a category is a place a link can land. */
 export const docsCategoryHref = (category: DocsCategory) => `/docs#docs-${category}`

@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Run it where your data should live.",
-        "text": "Host Nessie on infrastructure you choose — free for your organization’s internal use."
+        "text": "Enterprise customers can host the Nessie platform on their organization’s infrastructure. Install Nessie Computer to connect your own machine."
       }
     },
     "panel": {
@@ -312,9 +312,9 @@
       "cta": "Request an invitation"
     },
     "selfHost": {
-      "title": "Prefer to host it yourself?",
-      "text": "Run Nessie for your organization’s internal use, on infrastructure you choose.",
-      "cta": "Hosting guide"
+      "title": "Enterprise hosting",
+      "text": "Enterprise customers can deploy the Nessie platform on their own infrastructure. To connect your own machine, install Nessie Computer.",
+      "cta": "Enterprise hosting guide"
     },
     "byo": {
       "title": "Bring your own AI accounts",
@@ -336,7 +336,7 @@
       },
       {
         "value": "Your choice",
-        "label": "of infrastructure for your organization’s internal use"
+        "label": "of infrastructure for enterprise hosting"
       }
     ]
   },
@@ -396,7 +396,7 @@
       "data": {
         "label": "data",
         "value": "EU made",
-        "detail": "Your infrastructure, your data"
+        "detail": "Enterprise hosting on your infrastructure"
       }
     }
   },

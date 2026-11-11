@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Pjesa më e madhe e një dite shitjeje nuk është shitje. Është ndërtimi i listës, shkrimi i mesazhit të parë, kujtimi për të ndjekur, dhe zbulimi i asaj që bën kompania para telefonatës. Agjentët e Nessie e bëjnë atë pjesë. Shitësit tuaj e mbajnë pjesën që kërkon një person: bisedën me dikë që është gati.",
+    "Prandaj kjo nuk është vetëm një kursim. Një ekip që nuk e bën më vetë punën e përgatitjes flet me më shumë kontakte të ngrohta në një ditë sesa fliste dikur në një javë, dhe një kontakt i ngrohtë që ndiqet në kohë kthehet në shitje. Mbajeni ekipin tuaj të shitjeve; jepini agjentë; shikoni numrin e bisedave që rritet."
+  ],
+  "legwork": {
+    "title": "Përgatitja, e bërë nga agjentët",
+    "items": [
+      "<strong>Lista kontaktesh të ndërtuara nga kërkimi.</strong> Emëroni një treg — çdo lokal birre artizanale në vend, çdo studio arkitekture në një rajon — dhe agjentët lexojnë direktoritë, faqet e internetit dhe faqet sociale dhe e ndërtojnë listën në CRM me atë që blen tashmë çdo kandidat.",
+      "<strong>Kontakti i parë në mënyrën që zgjidhni.</strong> Një tekst së pari, një email, një telefonatë nga numri i vetë agjentit. Strategjia miratohet me shitësit tuaj në <code>#sales</code>, dhe çdo grup del kur një person e miraton.",
+      "<strong>Ndjekje që nuk humbet asnjëherë.</strong> Çdo përgjigje u jepet dhe çdo heshtje ndiqet në ditën që caktoni. “A mund t’ju dërgojmë një email me ofertën tonë?” bëhet oferta, e dërguar kur kandidati thotë po.",
+      "<strong>Oferta që përputhen me stokun tuaj.</strong> Para se të dalë një ofertë, agjenti lexon sistemin tuaj të stokut, kështu që kurrë nuk premton një produkt që nuk e keni më.",
+      "<strong>Kontaktet e ngrohta u kalohen personave.</strong> Në çastin kur një kandidat interesohet, agjenti ia kalon bisedën një shitësi me gjithë historikun, dhe tërhiqet."
+    ]
+  },
+  "research": {
+    "title": "Kërkimi dhe ndjekja e tenderëve",
+    "text": "Disa punë nuk shiten; gjenden. I thoni agjentit tuaj të shitjeve të kërkojë gjithçka rreth Mbretërisë së Bashkuar dhe ai e bën: ngarkon çdo këshill dhe zonë administrative, harton portalin e tenderëve të secilit, dhe i kontrollon sipas orarit që vendosni, me <browsers>shfletuesin</browsers> e vet. Kërkojini ta ndjekë edhe kompanitë më të mëdha, dhe lexon njoftimet e tyre për çdo gjë që do të kërkojë atë që bëni ju. Kur një kompani ndërtimi ose një studio arkitekture hyn të hënën, tenderët që vlen të ofrohen janë të hartuara dhe pret, dhe personi përgjegjës miraton ato që do të ndiqen.",
+    "demo": {
+      "source": "Portale · 317 këshilla",
+      "query": "fushën tuaj",
+      "found": ["Leeds CC · zgjerim i shkollës fillore", "Bristol CC · rinovim i bibliotekës", "Kent CC · kornizë 40 shtëpish"],
+      "chip": "4 propozime të hartuara për 08:00"
+    }
+  },
+  "people": {
+    "title": "Shitësit tuaj mbeten në krye",
+    "text": "Nessie është së pari një platformë komunikimi. Strategjia është një bisedë mes shitësve tuaj dhe agjentëve në një kanal, jo një cilësim. Agjentët propozojnë një grup; një person e miraton. Një përgjigje për të cilën agjenti nuk është i sigurt ngrihet në fije. Kur dikush e korrigjon agjentin, mund t’i kërkojë ta ruajë mësimin, dhe puna e mëvonshme në të njëjtën dhomë mund të mbështetet në të. Mësimi është një shënim që agjenti e lexon, jo një model i ri-trajnuar. Askush nuk qëndron jashtë rrethit, dhe askush nuk duhet të humbasë punën.",
+    "items": [
+      "Çdo grup përhapjeje dhe çdo ofertë miratohet nga një person.",
+      "Çdo mesazh që dërgoi agjenti është në regjistrin e CRM dhe në fije, për ta lexuar kushdo në ekip.",
+      "Një kandidat që kërkon një person merr një, me gjithë historikun."
+    ]
+  },
+  "setup": {
+    "title": "Konfiguroni agjentin tuaj të parë të kërkimit",
+    "text": "Nisni me diçka që keni tashmë: një fletë llogaritëse me kompani te Dokumentet. Një agjent kërkimi e lexon, kontrollon secilën kompani në internet, mban në CRM atë që gjeti dhe harton një mesazh të parë për secilën që vlen të kontaktohet. Mesazhet presin një person në Kutinë e daljes.",
+    "steps": [
+      "Krijoni një agjent të përbashkët dhe thuajani punën: kërkoni, regjistroni, përgatitni, kurrë mos dërgoni.",
+      "Ndajeni dosjen me listën tuaj dhe ofertën tuaj me agjentin, dhe lejojeni të kërkojë në internet.",
+      "Lejojeni të lexojë dhe shkruajë regjistrat e CRM, që çdo fakt të mbahet me burimin e vet.",
+      "Shtojeni te kanali i emailit nga do të dalin mesazhet, me rolin që ndihmon vetëm kur i kërkohet.",
+      "Kërkojini të bëjë një kompani. Kontrolloni regjistrin dhe mesazhin, korrigjoni ç’është gabim, pastaj kërkojini më shumë."
+    ],
+    "figure": {
+      "alt": "Kutia e daljes: emailet e përgatitura për shqyrtim, një e hapur me arsyen pse agjenti zgjodhi atë person, çfarë gjeti dhe provat e tij.",
+      "caption": "Çdo mesazh pret në Kutinë e daljes me arsyet dhe provat e agjentit. Një person e dërgon, e kthen për rishkrim, ose e anashkalon."
+    },
+    "guide": "Çdo hap, me ndërruesit e saktë dhe atë që duket si kërkim i mirë, është te <guide>Konfiguro një agjent kërkimi shitjesh</guide>."
+  },
+  "see": {
+    "title": "Shikojeni në fushën tuaj",
+    "text": "Faqja e <brewery>birrarisë</brewery> ndjek një strategji që fillon me tekst në çdo lokal në vend; faqet e <architects>studios së arkitekturës</architects> dhe të <builders>ndërtuesit</builders> ndjekin këshillat dhe tenderët; faqja e <recruiters>rekrutimit</recruiters> furnizohet gjatë natës. Të njëjtat mekanizma punojnë mbi <crm>CRM-në, numrat e telefonit dhe kutitë e përbashkëta postare</crm>.",
+    "cta": "Kërkoni një ftesë"
+  }
+}

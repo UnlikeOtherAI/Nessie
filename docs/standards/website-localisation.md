@@ -4,8 +4,8 @@ nessie.works (`web/`) is published in 41 languages. British English is the
 default and lives at the root; every other language lives under its own
 lowercase code: `/cs`, `/de`, `/en-us`, `/ja`. There are no regional variants
 (no Swiss French, no Austrian German) except English, where British and
-American spelling both ship. The docs and the Solutions articles are the
-exception: English only ([English-only pages](#english-only-pages)). The admin
+American spelling both ship. Docs and Solutions text is translated in every
+language. The admin
 app has its own, separate localisation (`admin/src/i18n`); this standard covers
 the public website only.
 
@@ -21,40 +21,22 @@ Chinese in Simplified characters (`zh-Hans`), Norwegian as Bokmål (`nb`, URL
 Adding a language is one entry there, one country mapping in
 `web/src/i18n/suggest.ts` and a full catalog directory.
 
-## English-only pages
+## Docs and Solutions
 
-The docs (`/docs` and every `/docs/…` page) and the Solutions articles
-(`/sales`, `/crm`, `/browsers`, …) are written in British English only and are
-never translated. `isEnglishOnlyPage` in `web/src/pages/registry.ts` is the
-rule, and `web/test/english-only.test.ts` keeps it, the page list and the
-catalogs in agreement.
-
-- **Words.** A page's own catalogs exist only in `locales/en-gb/` and are named
-  in `web/src/i18n/english-only.json`; every language reads them from there,
-  and `pnpm lint:translations` rejects a translation of one. Each page's
-  title, summary and nav label, and the docs sidebar's and search's words, are
-  in `web/src/i18n/english-pages.json`, bundled because the header, the footer
-  and the sidebar name these pages in every language.
-- **Under another language.** `/cs/dokumentace/…` keeps the Czech header,
-  footer, cookie bar and addresses, so the reader stays in their language; the
-  page's body and sidebar render inside `EnglishCopy`
-  (`web/src/i18n/locale-context.tsx`), which makes every catalog inside them —
-  shared demos included — read British English, and carry `lang="en-GB"`.
-- **Search engines.** Each copy names the British English address as its
-  canonical and `hreflang` alternate; only that address is in the sitemap.
-- **Addresses.** A new English-only page needs no `routes.json` segment: a
-  missing one keeps its English spelling under every language
-  (`/cs/dokumentace/clients`). Segments already published stay, so their
-  addresses keep working.
+Every docs and Solutions page has a catalog in every language, including
+metadata in `pageMeta.json`, sidebar labels, search text, image alt text and
+captions. Image and video pixels remain unchanged. Existing route maps keep
+their published segments; a missing segment retains its English spelling.
+Each language has its own canonical address, hreflang alternates and sitemap
+entry. Missing catalogs are errors, never a reason to fall back to English.
 
 ## Docs search
 
-The build writes one search index, `docs-search/en-gb.json`, from the
-prerendered docs pages and Solutions articles themselves
-(`web/scripts/prerender.mjs`); every language searches it, and a result opens
-at the reader's own language's address. Headings with an `id` are linked to
-directly; a heading without one gets a positional anchor (`s-<n>`) in the index
-and in the browser alike.
+The build writes `docs-search/<locale>.json` from each language's prerendered
+docs pages and Solutions articles (`web/scripts/prerender.mjs`). Search opens
+results at that language's address. Headings with an `id` are linked directly;
+a heading without one gets a positional anchor (`s-<n>`) in the index and in
+the browser alike.
 
 ## Catalogs
 

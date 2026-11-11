@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "La ce servesc sursele conectate",
+    "text": [
+      "Dacă munca dvs. se află deja în GitHub, Jira, Linear sau Trello, nu trebuie să o mutați. Conectați-o la un panou, iar problemele ei apar acolo ca tichete alături de cele ale Nessie, astfel încât oamenii și agenții lucrează dintr-un singur panou. Decideți dacă panoul doar le citește sau le poate și modifica."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "Pe panou: <strong>Configurați</strong> → <strong>Setările tabloului…</strong> → <strong>Surse conectate</strong>.",
+      "Pe un panou cu surse, <strong>Configurați</strong> arată și fiecare sursă, cu <strong>Sincronizare</strong>, și spune când s-a actualizat ultima dată."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Trebuie să fiți membru al proiectului sau proprietar ori administrator al organizației.",
+      "Aveți nevoie de un cont la furnizorul care vede munca. Sincronizarea rulează în numele dumneavoastră, deci panoul arată ce vede contul dvs.",
+      "Pentru GitHub, deschideți meniul contului → <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> → <strong>Instrumentele proiectului</strong>, apoi conectați contul. Are nevoie de acces la depozit și de permisiunea de a gestiona webhook-urile lui pentru actualizări în timp real. În locul acestora puteți folosi un token de acces personal clasic, cu <code>repo</code>, <code>read:project</code> și <code>read:org</code>. Adăugați <code>admin:repo_hook</code> pentru actualizări în timp real; fără el, Nessie verifică modificările la fiecare câteva minute."
+    ]
+  },
+  "connect": {
+    "title": "Conectați o sursă",
+    "steps": [
+      "Deschideți <strong>Setările tabloului…</strong> → <strong>Surse conectate</strong> și alegeți <strong>Conectați o sursă</strong>.",
+      "La <strong>Cont</strong>, alegeți un cont pe care l-ați conectat deja sau conectați unul: <strong>Conectați-vă la</strong> furnizorul, lipiți o cheie sau, pentru GitHub, lipiți <strong>Token personal de acces</strong>.",
+      "La <strong>Ce să aducă</strong>, alegeți depozitul, proiectul, panoul sau echipa.",
+      "Alegeți <strong>Adăugați sursa</strong>. Prima sincronizare pornește, iar munca apare pe panou."
+    ],
+    "after": [
+      "Un panou poate avea mai multe surse, iar tichetele sale Nessie rămân pe el alături de ele."
+    ]
+  },
+  "mapping": {
+    "title": "Potriviți stările, câmpurile și persoanele",
+    "text": [
+      "După prima sincronizare, setările sursei arată ce a găsit Nessie, iar dumneavoastră decideți unde merge fiecare parte:"
+    ],
+    "items": [
+      "<strong>Stări</strong>: ce etapă de coloană corespunde fiecărei stări a furnizorului. Alegeți câte un <strong>Implicit</strong> pentru fiecare coloană, astfel încât mutarea unui card în Nessie să știe ce stare să folosească.",
+      "<strong>Câmpuri</strong>: dacă fiecare câmp al furnizorului este importat, de exemplu ca etichete, sau <strong>Neimportat</strong>.",
+      "<strong>Persoane</strong>: cine din amonte este cine în Nessie. Persoanele sunt <strong>Potrivit după e-mail</strong> acolo unde furnizorul împărtășește o adresă; alegeți restul. Cei rămași <strong>Nelegat</strong> păstrează pe card numele lor din partea furnizorului.",
+      "<strong>Modul de scriere</strong>: <strong>Doar citire</strong> lasă furnizorul în control, astfel încât o mutare care ar schimba etapa unui tichet este refuzată. <strong>Citire și scriere</strong> permite ca o mutare pe panou să mute problema și la furnizor, sub contul care a conectat-o."
+    ]
+  },
+  "sync": {
+    "title": "Mențineți-o actualizată",
+    "text": [
+      "Fiecare sursă spune cum rămâne la zi: <strong>Actualizări în timp real</strong>, <strong>Verifică la fiecare</strong> câteva minute sau <strong>Doar sincronizare manuală</strong>. <strong>Sincronizează acum</strong> aduce modificările imediat. Dacă ceva nu merge, sursa spune ce anume și oferă alături remedierea: <strong>Reconectați</strong>, <strong>Conectați-mă</strong>, <strong>Editați maparea de mai jos</strong> sau <strong>Reîncercați acum</strong>. <strong>Pune pe pauză</strong> și <strong>Reia</strong> opresc și repornesc sincronizarea."
+    ]
+  },
+  "watchers": {
+    "title": "Spuneți oamenilor când se schimbă munca conectată",
+    "text": [
+      "<strong>Setările tabloului…</strong> → <strong>Urmăritori</strong> numește persoanele care primesc o alertă când un tichet conectat este mutat sau reatribuit la furnizor după ce a fost importat prima dată. Modificările făcute în Nessie și tichetele proprii ale Nessie nu le trimit alerte."
+    ]
+  },
+  "linear": {
+    "title": "Echipe Linear pe mai multe panouri",
+    "text": [
+      "O conexiune Linear poate importa o echipă întreagă sau proiecte Linear alese și poate trimite fiecare proiect pe un panou propriu, în acest proiect sau în altul. Doar persoana care a conectat contul Linear poate configura acest lucru. Pe aceste panouri, coloanele sunt administrate de Linear: numele, ordinea și stările noi urmează Linear, iar mutările folosesc exact starea Linear."
+    ]
+  },
+  "remove": {
+    "title": "Eliminați o sursă",
+    "text": [
+      "Alegeți <strong>Elimină</strong> pentru sursă. Tichetele ei rămân pe panou ca tichete obișnuite și nu mai sunt actualizate. Nu se șterge nimic la furnizor."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Pregătit</strong>: sincronizează normal.",
+      "<strong>Pus pe pauză</strong>: sincronizarea este oprită până o reia cineva.",
+      "<strong>Furnizorul nu mai acceptă această conexiune</strong>: autentificați-vă din nou cu <strong>Reconectați</strong>.",
+      "<strong>Proprietarul contului nu mai este membru activ</strong>: altcineva conectează sursa cu <strong>Conectați-mă</strong>.",
+      "<strong>Ceva din mapare necesită o decizie</strong>: o stare sau un câmp nou are nevoie de un loc.",
+      "<strong>Sincronizarea eșuează în continuare</strong>: încercați <strong>Reîncercați acum</strong>; dacă continuă să eșueze, verificați accesul contului în furnizor."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un tichet conectat arată cheia furnizorului și un link înapoi către problemă.",
+      "În modul doar citire, furnizorul deține starea, persoana desemnată și titlul unui tichet. Comentariile scrise în Nessie rămân în Nessie.",
+      "Prioritatea și câmpurile personalizate nu se scriu înapoi la furnizor.",
+      "Panourile GitHub Proiecte sunt doar pentru citire.",
+      "Eliminarea unui panou oferă mutarea surselor sale pe alt panou, împreună cu tichetele lor; vedeți <boards>Panouri și tichete</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triajul problemelor noi din GitHub",
+    "text": [
+      "Cereți CTO-ului dvs. sau Agent Designer să facă triajul problemelor noi dintr-un depozit GitHub conectat. Spuneți ce panou să folosească, cum să aleagă etichetele și prioritatea și când poate fi închis un duplicat. De exemplu: „Pentru problemele noi din Kelpie, etichetați erorile și cererile de funcționalități, setați prioritatea, legați și închideți duplicatele reale. Lăsați deschise duplicatele incerte. Doar triaj; nu implementați nimic.” Agentul rezolvă proiectul, depozitul și propria identitate în locul dvs.; nu trebuie să furnizați identificatori interni."
+    ],
+    "steps": [
+      "Conectați depozitul în <strong>Setările tabloului…</strong> → <strong>Surse conectate</strong> cu <strong>Citire și scriere</strong>. Nessie înregistrează actualizările în timp real când contul GitHub conectat permite webhook-uri.",
+      "Un proprietar sau administrator al organizației trebuie să ceară regula. Într-o conversație directă, CTO poate configura propriile declanșatoare când proprietarul său a activat permisiunea <strong>Operator de proiect</strong>. Sau cereți Agent Designer să configureze CTO. CTO trebuie să facă deja parte dintr-un canal public al proiectului și să aibă instrumentele de tichete de care are nevoie.",
+      "Agentul răspunde cu un link către declanșatorul salvat. Deschideți-l ca să verificați depozitul, instrucțiunile și destinația. Aceeași regulă se află la <strong>Admin</strong> → <strong>Automatizări</strong>, cu evenimentul <strong>Problemă nouă în GitHub</strong>. O puteți pune pe pauză sau modifica acolo ori îi puteți cere agentului."
+    ],
+    "after": [
+      "Puteți configura singur regula: <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Declanșator nou</strong>. Alegeți agentul, <strong>Eveniment</strong>, apoi <strong>Problemă nouă în GitHub</strong>.",
+      "Se califică doar problemele create după instalarea regulii. Importul problemelor mai vechi, comentariile, edițiile și livrările repetate de webhook nu pornesc un nou triaj. Fiecare problemă nouă primește propria conversație în canalul ales.",
+      "Agentul poate compara tichetele proiectului și poate modifica etichetele, prioritatea, comentariile și starea de închidere ale problemei care sosește. Etichetele, comentariile și închiderea se scriu înapoi în GitHub. Prioritatea rămâne în Nessie. Triajul nu îi acordă agentului acces la computer și nu pornește lucru de implementare."
+    ]
+  }
+}

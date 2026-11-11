@@ -1,0 +1,54 @@
+{
+  "intro": [
+    "Vsak odgovor, ki ga poda agent, napiše model UI. V Nessie je to običajno model, ki ga ponuja vaša organizacija in ga plačuje ekipa s krediti. Vendar mnoge ekipe že plačujejo Codex ali Claude Code, nekatere pa na svojih računalnikih poganjajo lastne modele. Nessie Computer omogoča, da vaši agenti uporabljajo katerega koli od teh.",
+    "Agent se ne premakne. Njegova navodila, orodja, dovoljenja, spomin in pogovori ostanejo v Nessie, Nessie pa še vedno odloča, kaj sme brati in početi. Premakne se samo pisanje vsakega odgovora: na načrt, ki ga plačate, ali na model, ki ga gostite sami."
+  ],
+  "ways": {
+    "title": "Dva načina, in nista ista",
+    "items": [
+      "<strong>Vaš lastni načrt UI.</strong> Codex ali Claude Code, prijavljen na vašem računalniku. Nessie Computer programu da vsako zahtevo, program pa jo pošlje OpenAI ali Anthropic pod vašim načrtom. Model še vedno teče v njihovem oblaku. Spremeni se, kdo plača: vaš načrt, brez pristojbine Nessie in brez kreditov ekipe.",
+      "<strong>Model, ki ga gostite.</strong> Uteži tečejo na strojni opremi, ki jo nadzirate: Ollama ali kateri koli strežnik, ki govori API za klepet OpenAI – llama.cpp, LM Studio, vLLM ali lasten strežnik, kot je Strata. Lahko teče na samem računalniku ali na drugem stroju v vašem pisarniškem omrežju. Zahteve gredo od Nessie Computer do tega strežnika in nikamor drugam."
+    ],
+    "after": "Ne glede na način zahteva nosi kontekst, ki ga agent potrebuje za nalogo, zato pride do tega računalnika. Izberite gostovani model, kadar besede ne smejo priti k podjetju za UI; izberite načrt, kadar želite mejni model, ki ga že plačujete.",
+    "figure": {
+      "alt": "Zavihek UI Nessie Computer: Claude Code je prijavljen in na voljo ekipi, Codex ni nameščen, strežnik modela z imenom Studio GPU pa je na spletu.",
+      "caption": "Oba načina v enem oknu: Claude Code teče na načrtu svojega lastnika, na istem računalniku pa je strežnik modela."
+    }
+  },
+  "how": {
+    "title": "Kako deluje",
+    "text": "Nessie Computer teče na vašem stroju in ostane povezan z Nessie. Ko agent potrebuje odgovor, Nessie sestavi zahtevo in jo pošlje po tej povezavi. Nessie Computer jo preda programu ali strežniku modela in odgovor vrne nazaj. Ničesar v vašem omrežju ni treba odpreti v internet.",
+    "items": [
+      "Model samo piše. Kadar želi uporabiti orodje, ga Nessie zažene z lastnimi dovoljenji agenta, točno tako kot pri katerem koli drugem modelu.",
+      "Rezervnega načina ni. Če je računalnik izklopljen ali model ni na voljo, agent pove zakaj in počaka; nikoli tiho ne preklopi na model v oblaku.",
+      "En računalnik, ena vrsta. Zahteve vseh, ki uporabljajo ta računalnik, se izmenjujejo."
+    ]
+  },
+  "setup": {
+    "title": "Nastavite v petih korakih",
+    "steps": [
+      "Lastnik ali skrbnik organizacije odpre <strong>Admin</strong> › <strong>Modeli UI</strong> in vklopi <strong>UI na računalnikih ljudi</strong>.",
+      "Namestite Nessie Computer na stroj in ga dodajte svoji ekipi.",
+      "Codex ali Claude Code, prijavljen tam, se sam prikaže na zavihku <strong>UI</strong>. Za strežnik modela pritisnite <strong>Dodaj strežnik modela</strong>, mu dajte ime in naslov ter povejte, ali teče na tem računalniku ali v vašem lokalnem omrežju.",
+      "Odprite <strong>Nastavitve</strong> svojega agenta › <strong>Model</strong>, pod <strong>Vaši računalniki</strong> izberite model in shranite.",
+      "Agentu zastavite kratko vprašanje in preverite, ali njegova stran navaja računalnik, na katerem teče."
+    ],
+    "figure": {
+      "alt": "Zavihek UI Nessie Computer z obrazcem za strežnik modela: ime, naslov strežnika in kje teče.",
+      "caption": "Strežnik modela dodajte v Nessie Computer po njegovem naslovu. Deluje vsak strežnik, ki odgovarja na API za klepet OpenAI."
+    }
+  },
+  "control": {
+    "title": "Kdo odloča",
+    "items": [
+      "Organizacija odloča, ali ljudje sploh smejo uporabljati UI na lastnih računalnikih, in to lahko zaklene za vsako ekipo.",
+      "Samo lastnik računalnika izbere njegov UI in to samo za svoje agente. Izbira in shranjevanje sta odobritev.",
+      "Agent ekipe teče na računalniku nekoga za njegove sodelavce samo, dokler ta računalnik deli z ekipo. Deljenje lahko kadarkoli ustavi."
+    ]
+  },
+  "see": {
+    "title": "Nastavite",
+    "text": "Vodnik korak za korakom s točnimi naslovi, ki delujejo, in pomenom vsakega stanja, je <guide>modeli UI na lastnih računalnikih</guide>. Namestitev aplikacije je v <setup>Nastavitev Nessie Computer</setup>.",
+    "cta": "Zahtevajte povabilo"
+  }
+}

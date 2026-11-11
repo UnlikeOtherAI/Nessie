@@ -10,8 +10,8 @@
     "gap": "Något mer exakt än så – en viss plats, stad eller datacenter – anges medvetet inte här, eftersom uppgiften skulle bli inaktuell utan att någon märker det."
   },
   "selfHosting": {
-    "title": "Med egen drift bestämmer du själv",
-    "setting": "<strong>Var en självhostad instans körs är en driftsättningsinställning, inte en produktinställning.</strong> Vägen för en enda maskin är en Docker Compose-stack som du placerar på en maskin du väljer. I Terraform-trädet för ett hanterat moln är regionen en indata utan något standardvärde alls: inget där kan gissas, så inget där har ett standardvärde, och databasen, objektlagringens bucket och tjänsterna följer alla den region du anger.",
+    "title": "Egen drift av plattformen för företagskunder",
+    "setting": "Egen drift av Nessie-plattformen är till för företagskunder som driftsätter den på sin organisations infrastruktur. Installera Nessie Computer för att ansluta din egen dator till Nessie. <strong>Var en egen driftad instans körs är en driftsättningsinställning, inte en produktinställning.</strong> För en enda maskin använder du en Docker Compose-stack som du placerar på en maskin du väljer. I Terraform-trädet för ett hanterat moln är regionen en indata utan standardvärde: den går inte att gissa i förväg och har därför inget standardvärde. Databasen, objektlagringens bucket och tjänsterna följer den region du anger.",
     "structure": "Två strukturella detaljer är viktiga för samma fråga. Kön och realtidstransporten är båda PostgreSQL – det finns ingen Redis och ingen meddelandemäklare i vägen, så det finns inget tredje system att placera. Och objektlagringen är S3-kompatibel i stället för knuten till en enda leverantör; referensdriftsättningen kör MinIO i en container i ett privat nätverk utan egen ingång utifrån. De delar som måste finnas någonstans är databasen, objektlagringen och de två Node-tjänsterna, och de finns alla där du placerar dem. Hur du sätter upp det beskrivs på <installation>installationssidan</installation>."
   },
   "holds": {

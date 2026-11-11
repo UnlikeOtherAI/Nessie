@@ -1,0 +1,32 @@
+{
+  "intro": "Nessie Computer verbindt een computer die jij beheert met Nessie. Installeer het onder het besturingssysteemaccount dat toegang moet hebben tot de bestanden en programma's. Node.js of een checkout van de broncode is niet nodig.",
+  "macos": { "heading": "macOS", "cli": "De CLI vereist macOS 15 of hoger op Apple silicon:", "apps": "Voor de volledige Nessie-desktopapp of alleen Nessie Computer:", "choose": "Kies de interface die je wilt gebruiken. In Nessie Computer bepaalt <strong>Instellingen → Nessie Computer openen wanneer ik inlog</strong> of de app automatisch start." },
+  "debian": { "heading": "Debian en Ubuntu", "intro": "Gebruik de ondertekende APT-repository op x86_64 met Debian 12+ of Ubuntu 22.04+:" },
+  "fedora": { "heading": "Fedora, Rocky Linux en AlmaLinux", "intro": "Gebruik de ondertekende RPM-repository op x86_64 met Fedora, Rocky Linux of AlmaLinux 9+:", "services": "Linux-achtergrondservices vereisen systemd. De pakketten bevatten de runtime; APT of DNF installeert Git en tmux als afhankelijkheden." },
+  "windows": { "heading": "Nessie Computer voor Windows", "intro": "Installeer de ondertekende Nessie Computer met WinGet:", "open": "Open <strong>Nessie Computer</strong> via Start of het systeemvak. Verbonden teams draaien onder je aangemelde Windows-account. Interactieve terminalprogramma's draaien alleen in je eigen sessie, waar hun aanmeldingen beschikbaar zijn." },
+  "pair": {
+    "heading": "Een team verbinden",
+    "intro": "Kies in Nessie Computer <strong>Een team verbinden</strong>. Voer het commando in de opdrachtregel uit als je gewone account, zonder sudo:",
+    "ownServer": "Vervang voor de eigen Nessie-server van je organisatie <code>nessie</code> door het HTTPS API-adres. Kies in de app <strong>De eigen Nessie-server van je organisatie gebruiken</strong>.",
+    "steps": [
+      "Nessie Computer toont meteen een koppelcode van acht cijfers.",
+      "Klik op <strong>Nessie openen om af te ronden</strong> of open in Nessie <strong>Admin › Computers › Een computer toevoegen</strong> en voer de code in.",
+      "Nessie toont de naam en het systeem van de computer. Klik op <strong>Verbinden</strong> als het jouw computer is.",
+      "Controleer of de computer online is. Kies daarna op de pagina welke agents en mensen de computer mogen gebruiken."
+    ],
+    "next": "Geef de computer daarna werk: <development>Ontwikkeling</development> laat zien hoe een agent de computer gebruikt, er tickets naartoe stuurt en codesessies beantwoordt. Zie <localModels>AI-modellen op je eigen computers</localModels> om agents te gebruiken met Codex, Claude Code of een model dat je daar host.",
+    "another": "Codes verlopen na tien minuten en zijn eenmalig te gebruiken. Kies opnieuw <strong>Een team verbinden</strong> of voer <code>login</code> nogmaals uit om een ander team te verbinden. Elk team heeft een eigen machinesleutel, mappen, programmaregels en opstartservice.",
+    "permissions": "Een nieuw team mag apps van UnlikeOtherAI, Claude Code, Codex en T3 Code uitvoeren. Voor elk ander programma vraagt Nessie eerst toestemming op de computer. Daar kies je Eenmalig toestaan, Altijd toestaan of Niet toestaan. Elke lokaal geïnstalleerde app is beschikbaar totdat je die uitschakelt. Mappen, programma's, websites en lokale apps stel je alleen op deze computer in, onder Toegang. Nessie kan die instellingen niet wijzigen. Nessie bepaalt welke mensen en agents in het team de computer mogen gebruiken. Wijzigingen gelden direct, zonder opnieuw opstarten.",
+    "terminal": "Agents kunnen ook Codex, Claude Code, een shell of een ander geïnstalleerd programma in een interactieve terminal op deze computer starten, voor zover de programmaregels dat toestaan. De programma's moeten al zijn geïnstalleerd en bij hetzelfde account zijn aangemeld. Op macOS en Linux is tmux vereist. Een terminalprogramma heeft de toegang van het besturingssysteemaccount; de map is geen sandbox. Voor de sandbox van <code>command.run</code> is daarnaast de <executors>gast-runtime</executors> nodig."
+  },
+  "startup": {
+    "heading": "Opstarten, status en updates",
+    "autostart": "De interactieve opdracht <code>login</code> schakelt automatisch starten in zodra het team is verbonden. Op macOS start een launchd-agent het team wanneer je inlogt. Op Linux houden een systemd-gebruikersservice en lingering de verbinding actief na afmelden en opnieuw opstarten. Met <strong>Pauzeren</strong> stop je agents die de computer gebruiken totdat je ze hervat. De pauze blijft actief na opnieuw opstarten.",
+    "foreground": "<code>disable</code> stopt de service zonder het team of de machtigingen te verwijderen. Schakel voor een sessie op de voorgrond eerst de service uit en gebruik daarna <daemonCommand/>. Teams die met een expliciete <code>--state-dir</code> zijn verbonden, draaien op de voorgrond.",
+    "logs": "Mac-CLI-logboeken staan in <macLog/>. Linux-logboeken zijn beschikbaar via <linuxLog/>.",
+    "upgrade": "Werk bij met je pakketbeheerder:",
+    "windowsUpgrade": "Gebruik op Windows <wingetUpgrade/>. Start na het bijwerken elke CLI-service opnieuw met eerst <code>disable</code> en daarna <code>enable</code>. CLI-machinesleutels en lokale machtigingen staan in <stateDir/>. Desktopapps bewaren hun gegevens in de map met applicatiegegevens van het account. Beide locaties staan buiten het geïnstalleerde pakket en blijven dus behouden na updates.",
+    "remove": "Schakel alle CLI-services uit of zet automatisch starten in de app uit en sluit de app af. Verwijder de software daarna met dezelfde pakketbeheerder. De lokale verbindingsgegevens blijven na de verwijdering bewaard. Kies in Nessie bij de computer <strong>Verbinding verbreken</strong> of <strong>Verwijderen</strong> om de toegang in te trekken. Alleen lokale bestanden verwijderen haalt de serverregistratie niet weg.",
+    "details": "Zie <executors>Lokale instellingen</executors> voor meer informatie over lokale configuratie."
+  }
+}

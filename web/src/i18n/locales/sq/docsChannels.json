@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "Një kanal është një adresë ku ju shkruajnë klientët: një flluskë bisede në faqen tuaj të internetit, Faqja juaj në Facebook ose llogaria juaj në Instagram, një adresë e përbashkët emaili ose një numër celular. E lidhni një herë dhe mesazhet e tij arrijnë në kutinë hyrëse të Klientëve, ku ekipi juaj dhe agjentët që vendosni në kanal u përgjigjen atyre."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "<strong>Admin</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong> liston çdo kanal, me <strong>Shto kanal</strong> në krye.",
+      "Te menuja Klientët, çdo kanal ka rreshtin e vet nën <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>.",
+      "Numrat celularë gjenden te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>, dhe adresat e përbashkëta emaili te <strong>Admin</strong> › <strong>Adresat e emailit</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Për të shtuar një kanal duhet një pronar ose administrator i organizatës.",
+      "Për Facebook dhe Instagram: një Faqe në Facebook që menaxhoni me detyrën e Mesazheve, dhe, për Instagram, një llogari profesionale të lidhur me atë Faqe.",
+      "Për email: një adresë e përbashkët e ekipit e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Vendosni një bisedë në faqen tuaj",
+    "steps": [
+      "Shkoni te <strong>Kanalet</strong>, shtypni <strong>Shto kanal</strong> dhe zgjidhni <strong>Shto bisedë në faqe</strong>.",
+      "Jepini një <strong>Emër</strong>, shtoni faqen tuaj nëse dëshironi, dhe shtypni <strong>Krijo</strong>. Hapet faqja e hartimit me një pamje të drejtpërdrejtë.",
+      "Te <strong>Bëjeni tuaj</strong>, zgjidhni ngjyrën, ikonën, cepin, tekstin e butonit dhe mesazhin e mirëseardhjes.",
+      "Te <strong>Para se të shkruajnë</strong>, vendosni nëse do të kërkoni një emër dhe email, dhe nëse vizitorët duhet të pranojnë kushtet tuaja.",
+      "Te <strong>Kush përgjigjet</strong>, shtoni personat që u përgjigjen, dhe te <strong>Përgjigjet nga këto dosje</strong>, dosjet e Dokumenteve nga të cilave agjenti mund të përgjigjet. Pa asnjë dosje, çdo bisedë shkon te ekipi juaj.",
+      "Te <strong>Mbajeni të sigurt</strong>, shtoni faqen tuaj te <strong>Faqet e lejuara</strong> dhe caktoni sa përgjigje automatike në ditë mund të dërgojë.",
+      "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit."
+    ],
+    "after": [
+      "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve."
+    ],
+    "figure": {
+      "alt": "Faqja e hartimit të bisedës së faqes, me hapat në të majtë dhe një pamje të drejtpërdrejtë të flluskës dhe panelit të bisedës në të djathtë.",
+      "caption": "Hartoni flluskën dhe shikojeni ashtu si do ta shohin vizitorët, pastaj kopjoni një rresht kodi."
+    }
+  },
+  "meta": {
+    "title": "Lidhni Facebook dhe Instagram",
+    "steps": [
+      "Te <strong>Shto kanal</strong>, shtypni <strong>Lidh</strong> te <strong>Facebook & Instagram</strong> dhe hyni me Facebook.",
+      "Kthehuni në Nessie dhe shënoni <strong>Mesazhet e Facebook</strong> dhe <strong>Mesazhet e Instagram</strong> për çdo Faqe që dëshironi.",
+      "Lëreni <strong>Dërgo përgjigje nga Nessie</strong> të ndezur për t’u përgjigjur nga Kutia hyrëse. Fikeni vetëm për të lexuar për momentin — dhe nëse një mjet tjetër i përgjigjet tashmë këtyre llogarive, fikeni atë të parin, që klientët të mos marrin dy përgjigje.",
+      "Shtypni butonin që numëron kanalet që shënuat, si <strong>Lidh 2 kanale</strong>. Hapet faqja e kanalit të parë."
+    ],
+    "after": [
+      "Për Instagram, ndizni <strong>Lejo qasjen te mesazhet</strong> në aplikacionin Instagram, nën Message controls, përndryshe nuk arrijnë mesazhe. Nessie trajton vetëm mesazhet private, jo postimet ose komentet."
+    ]
+  },
+  "email": {
+    "title": "Përgjigjuni një adrese të përbashkët emaili",
+    "steps": [
+      "Te <strong>Shto kanal</strong>, shtypni <strong>Zgjidh kutinë postare</strong> te <strong>Email</strong>, zgjidhni kutinë postare të ekipit dhe shtypni <strong>Shto kutinë postare</strong>. Gjithë ekipi mund t’i lexojë atëherë mesazhet e saj të përbashkëta.",
+      "Kanali fillon si <strong>Vetëm lexim</strong>. Kur asgjë tjetër nuk përgjigjet më nga ajo adresë, plotësoni <strong>Fillo dërgimin nga Nessie</strong> dhe shtypni <strong>Aktivizo dërgimin</strong>.",
+      "Te <strong>Lexon postën hyrëse si</strong>, zgjidhni dikë që mbetet në ekip; Nessie e lexon kutinë postare me qasjen e tij."
+    ],
+    "after": [
+      "Te emaili, një agjent përgatit përgjigjet dhe një person shtyp gjithmonë Dërgo."
+    ]
+  },
+  "sms": {
+    "title": "Shtoni një numër celular",
+    "text": [
+      "Një pronar ose administrator i organizatës shton një numër te <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Shto numër</strong>: zgjidhni biznesin dhe vendin, dërgoni aplikimin e vendit dhe prisni miratimin, pastaj zgjidhni një numër dhe paguajeni çdo muaj. Zgjidhni ekipin që e përdor, dhe te <strong>Ku duhet të shkojnë mesazhet hyrëse?</strong> zgjidhni <strong>Kutia hyrëse e Klientëve</strong> ose një agjent.",
+      "Mesazhet tekst paguhen nga kreditet paraprake të ekipit. Serveri juaj duhet të ketë konfiguruar dërgimin e mesazheve tekst; nëse nuk e ka, faqja e thotë këtë."
+    ]
+  },
+  "agents": {
+    "title": "Zgjidhni kush përgjigjet",
+    "text": [
+      "Në faqen e një kanali, <strong>Kush mund t’i përgjigjet</strong> liston personat: një <strong>Përgjigjës</strong> lexon dhe u përgjigjet, një <strong>Menaxher</strong> vendos edhe kush ka qasje dhe si është konfiguruar kanali. Shtypni <strong>Shto një person</strong>, zgjidhni një <strong>Rol</strong> dhe shtypni <strong>Shto qasjen</strong>.",
+      "Nën <strong>Agjentët</strong>, shtypni <strong>Zgjidh një agjent</strong>, zgjidhni rolin e tij dhe shtypni <strong>Shto agjentin</strong>. Një agjent për kanal harton ose përgjigjet. Çdokush në ekip mund ta marrë përsipër një bisedë nga ai kurdo."
+    ],
+    "figure": {
+      "alt": "Seksioni Agjentët i faqes së një kanali, me një agjent të vendosur të përgjigjet automatikisht dhe tri rolet për të zgjedhur.",
+      "caption": "Çdo agjent në një kanal ka një rol, nga ndihma kur kërkohet deri te përgjigjja automatike."
+    }
+  },
+  "services": {
+    "title": "Lejoni klientët të kërkojnë gjëra",
+    "text": [
+      "Një shërbim është diçka që një klient mund t’i kërkojë agjentit të kanalit të bëjë, si rezervimi i një tavoline ose kërkimi i një porosie. Te <strong>Shërbimet</strong>, shtypni <strong>Shto shërbim</strong>, emërtojeni, shkruani <strong>Hapat</strong> e tij, listoni <strong>Detajet që jep klienti</strong>, dhe zgjidhni çfarë mund të përdorë dhe nëse vetëm kërkon diçka ose ndryshon diçka. Shënoni <strong>Një person miraton çdo kërkesë</strong> për të parë çdo kërkesë përpara se të ekzekutohet. Kanali kërkon fillimisht një agjent."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "terms": [
+      {
+        "term": "Ndihmon kur kërkohet",
+        "meaning": "Agjenti lexon dhe harton kur dikush ia kërkon. Një person miraton çdo gjë që dërgon."
+      },
+      {
+        "term": "Drafte për miratim",
+        "meaning": "Agjenti harton një përgjigje për çdo mesazh të ri. Një person miraton secilën."
+      },
+      {
+        "term": "Përgjigjet automatikisht",
+        "meaning": "Agjenti u përgjigjet vetë mesazheve të reja."
+      },
+      {
+        "term": "Me kërkesë · Draft",
+        "meaning": "Dy rolet te emaili. Agjenti përgatit përgjigjet; një person i shqyrton dhe shtyp Dërgo."
+      },
+      {
+        "term": "Vetëm lexim",
+        "meaning": "Mesazhet arrijnë, por askush nuk mund t’u përgjigjet nga Nessie akoma."
+      },
+      {
+        "term": "Duhet rilidhur",
+        "meaning": "Shërbimi pushoi së pranuari qasjen e Nessie. Shtypni <strong>Rilidh</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobi për të ditur",
+    "items": [
+      "WhatsApp nuk është ende i disponueshëm si kanal i Klientëve.",
+      "Facebook dhe Instagram lejojnë një përgjigje brenda 24 orësh nga mesazhi i fundit i klientit.",
+      "Një agjent i bisedës në faqe lexon vetëm dosjet që keni zgjedhur, pavarësisht nga çfarë mund të shohë gjetkë.",
+      "Një agjent dërgon më së shumti 8 përgjigje automatike në orë dhe 30 në ditë për një bisedë.",
+      "Kutitë postare që lidhni në emrin tuaj, me <strong>Lidh një kutì postare</strong> nën <strong>Kutitë postare</strong>, janë emaili juaj personal. Nuk janë kanal ekipi."
+    ]
+  }
+}

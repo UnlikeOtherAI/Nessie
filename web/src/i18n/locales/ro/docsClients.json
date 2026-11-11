@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "Clienți este locul în care trăiește fiecare conversație cu un client, indiferent de canalul pe care a sosit: e-mail, mesaj text, Facebook, Instagram sau chatul de pe site-ul dvs. Echipa dvs. și agenții lucrează în aceeași căsuță de intrare, așa că o persoană poate vedea ce a spus un agent, poate prelua o conversație și o poate preda înapoi."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Apăsați <strong>Clienți</strong> în navigarea principală. Se deschide pe <strong>Tablou de bord</strong>.",
+      "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>.",
+      "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
+      "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Prima dată când deschideți Clienți, vi se propune <strong>Încercați Clienți gratuit o lună</strong>. Nu se taxează nimic până alegeți un plan.",
+      "Conversațiile sosesc după ce un canal este conectat. Un administrator face asta o singură dată; vedeți <channels>Canalele cu clienții</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Începeți ziua din Tablou de bord",
+    "text": [
+      "<strong>Tablou de bord</strong> arată câți clienți se află în fiecare etapă a ciclului de viață, persoanele de contact care ar putea fi aceeași persoană, conversațiile deschise, cine din echipă este online și câte conversații s-au deschis și închis recent. Fiecare cifră deschide lista din spatele ei. O echipă nouă vede aici, în schimb, un scurt ghid de configurare: <strong>Conectați un canal</strong>, apoi <strong>Decideți cine răspunde</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Răspundeți unei conversații",
+    "steps": [
+      "Deschideți <strong>Căsuța de intrare</strong> › <strong>Neatribuit</strong> ca să vedeți ce nu a preluat nimeni, sau <strong>Ale mele</strong> pentru ale dvs. Folosiți <strong>Afișați</strong> ca să sortați după <strong>Așteaptă cel mai mult</strong>.",
+      "Deschideți o conversație. Detaliile clientului sunt alături: fișa lui, celelalte canale ale sale și adresele de e-mail și numerele de telefon.",
+      "Apăsați butonul de persoană desemnată și alegeți <strong>Atribuie-mi</strong>, ca echipa să știe că este a dumneavoastră.",
+      "Scrieți în caseta de sub <strong>Răspunde</strong> și apăsați <strong>Trimite</strong>. Tastați / ca să inserați un răspuns salvat. La e-mail, <strong>Redactează cu AI</strong> scrie o primă versiune pe care o editați.",
+      "Treceți la <strong>Notă</strong> ca să lăsați ceva ce vede doar echipa dvs. și apăsați <strong>Adăugați o notă</strong>.",
+      "Când ați terminat, apăsați <strong>Rezolvă</strong>. Dacă așteptați după client, alegeți <strong>Se așteaptă clientul</strong> din săgeata de lângă el."
+    ],
+    "after": [
+      "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând."
+    ],
+    "figure": {
+      "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",
+      "caption": "După Preia răspundeți singur; Reia răspunsurile automate predă conversația înapoi agentului."
+    }
+  },
+  "agents": {
+    "title": "Lucrați cu agentul de pe o conversație",
+    "text": [
+      "O linie deasupra casetei de răspuns spune ce face agentul canalului: răspunde automat, pregătește răspunsuri pentru aprobare sau așteaptă până este întrebat. Când agentul nu este sigur, o spune acolo — <em>asked for help</em> — iar conversația apare în Căsuța de intrare.",
+      "Apăsați <strong>Preia</strong> ca să răspundeți singur; agentul încetează să mai răspundă în acea conversație. Apăsați <strong>Reia răspunsurile automate</strong> ca să i-o predați înapoi sau <strong>Reia redactarea</strong> la e-mail. O ciornă care vă așteaptă are <strong>Revizuire</strong>. <strong>Activitatea agentului</strong> arată tot ce a făcut agentul pe canal."
+    ]
+  },
+  "translate": {
+    "title": "Citiți și răspundeți în orice limbă",
+    "text": [
+      "Setați limbile pe care le vorbiți sub <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Limbi și traducere</strong>, precum și dacă conversațiile noi se traduc automat sau doar când cereți. Într-o conversație, <strong>Traduceți mesajul</strong> arată un mesaj în limba dumneavoastră, iar <strong>Afișează originalul</strong> revine. Scrieți răspunsul în propria limbă: caseta de răspuns spune în ce limbă îl primește clientul, iar Nessie îl traduce înainte să fie trimis."
+    ]
+  },
+  "savedReplies": {
+    "title": "Refolosiți răspunsurile cu răspunsuri salvate",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clienți</strong> › <strong>Răspunsuri salvate</strong> păstrează răspunsuri scurte pe care echipa dvs. le dă des. La orice răspuns, tastați / sau apăsați butonul de răspunsuri salvate ca să inserați unul. Orice ați scris poate fi păstrat cu <strong>Salvați ce ați scris ca răspuns…</strong>; se salvează ca ciornă și apare în listă după ce este publicat."
+    ]
+  },
+  "tasks": {
+    "title": "Țineți evidența urmăririlor în Sarcini",
+    "text": [
+      "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta. Adăugați una din fișa unei persoane sau a unei firme cu <strong>Pașii următori</strong> sau <strong>Adăugați urmărire</strong>. Filtrați după <strong>Atribuit către</strong> și <strong>Afișați</strong> — <strong>Deschide</strong>, <strong>Întârziat</strong> sau <strong>Istoric</strong> — și deschideți o sarcină ca să <strong>Marchează ca gata</strong>, alegeți o dată nouă sau puneți un memento."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "Ale mele",
+        "meaning": "Conversații atribuite dumneavoastră."
+      },
+      {
+        "term": "Neatribuit",
+        "meaning": "Conversații pe care nu le-a preluat încă nimeni."
+      },
+      {
+        "term": "Needs reply",
+        "meaning": "Clientul a scris ultimul și așteaptă un răspuns."
+      },
+      {
+        "term": "Se așteaptă clientul",
+        "meaning": "Ați răspuns și așteptați după el."
+      },
+      {
+        "term": "Resolved",
+        "meaning": "Cineva din echipă a marcat-o ca rezolvată."
+      },
+      {
+        "term": "Închis după inactivitate",
+        "meaning": "S-a închis singură după un timp fără mesaje."
+      },
+      {
+        "term": "Ciclu de viață",
+        "meaning": "Etapa în care se află un client, de la potențial client la client, așa cum o numește CRM-ul dvs."
+      },
+      {
+        "term": "Delivery unconfirmed",
+        "meaning": "Canalul a preluat răspunsul dvs., dar nu a spus niciodată dacă a ajuns."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Administratorii conectează canalele; oricine din echipă poate răspunde, atribui și rezolva.",
+      "Un agent trimite doar un număr limitat de răspunsuri automate pe oră și pe zi către o singură conversație, apoi se oprește și spune acest lucru.",
+      "Facebook și Instagram permit un răspuns doar în 24 de ore de la ultimul mesaj al clientului. Caseta de răspuns vă spune când s-a închis această fereastră.",
+      "Cutiile poștale conectate în numele dumneavoastră se află sub <strong>Căsuțe de e-mail</strong> în același meniu. Sunt e-mailul dumneavoastră personal, nu căsuța de intrare a echipei."
+    ]
+  }
+}

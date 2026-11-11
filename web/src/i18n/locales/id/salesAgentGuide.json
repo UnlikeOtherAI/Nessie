@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Agen riset penjualan mengambil daftar perusahaan yang sudah Anda miliki di Dokumen, mencari tahu siapa setiap perusahaan itu, menyimpan apa yang ditemukannya di CRM, dan menulis pesan pertama untuk setiap perusahaan yang layak dihubungi. Pesan-pesan itu menunggu di <strong>Klien</strong> › <strong>Kotak Keluar</strong> sampai seseorang membacanya dan menekan Kirim. Tidak ada yang keluar dengan sendirinya.",
+      "Panduan ini menyiapkan satu agen dari nol, menjalankan satu perusahaan sebagai uji coba, lalu meningkatkan skalanya. Contohnya adalah sebuah pabrik bir, Rush, yang agennya meriset kedai dan menulis kepada pemilik kedai."
+    ]
+  },
+  "pieces": {
+    "title": "Bagian-bagiannya, dan mengapa setiap bagian terpisah",
+    "text": [
+      "Sebuah agen hanya dapat melakukan apa yang Anda berikan kepadanya. Setiap bagian ini adalah izin tersendiri: menyalakan satu tidak pernah menyalakan yang lain."
+    ],
+    "terms": [
+      {
+        "term": "Agen",
+        "meaning": "Agen bersama dengan instruksi untuk pekerjaan ini. Hanya agen bersama yang dapat menyiapkan pesan Kotak Keluar."
+      },
+      {
+        "term": "Modelnya",
+        "meaning": "AI yang menulis jawabannya. Model apa pun yang ditawarkan organisasi Anda berfungsi; model yang cakap menghasilkan riset yang lebih baik. Lihat <agents>Pilih modelnya</agents>."
+      },
+      {
+        "term": "Sumber di Dokumen",
+        "meaning": "Folder yang berisi daftar perusahaan Anda, dibagikan kepada agen di bawah <strong>Agen dengan akses</strong>, beserta alat <strong>Basis pengetahuan</strong> dan <strong>Lembar kerja</strong> untuk membacanya."
+      },
+      {
+        "term": "Alat riset",
+        "meaning": "<strong>Web Search</strong> dan <strong>Web Fetch</strong> di bawah <strong>Web & riset</strong>, sehingga ia dapat membaca situs web perusahaan dan daftar publik."
+      },
+      {
+        "term": "Alat CRM",
+        "meaning": "Alat <strong>DeepCRM</strong> yang membaca, membuat, dan memperbarui catatan serta catatan kaki. Ia bekerja di CRM sebagai orang yang memintanya."
+      },
+      {
+        "term": "Saluran pelanggan",
+        "meaning": "Alamat email atau nomor telepon tempat pesan-pesan itu akan dikirim. Agen harus ditambahkan ke saluran itu."
+      },
+      {
+        "term": "Alat Kotak Keluar",
+        "meaning": "<strong>Siapkan Pesan Klien</strong>, <strong>Baca Pesan yang Dikirim Kembali</strong>, dan <strong>Tulis Ulang Pesan Klien</strong>. Mereka menempatkan pesan di Kotak Keluar; tidak ada yang mengirim."
+      }
+    ],
+    "after": [
+      "Komputer bukan bagian dari pekerjaan ini. Daftarnya berada di Dokumen dan risetnya ada di web, jadi biarkan komputer dimatikan kecuali pekerjaan memerlukan program yang hanya berjalan di sana."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Agen: <strong>Admin</strong> › <strong>Agen</strong> › <strong>Bersama</strong>, lalu tab <strong>Akses</strong> dan <strong>Pengaturan</strong>-nya.",
+      "Sumber: <strong>Dokumen</strong>, folder dengan daftar Anda, lalu <strong>Berbagi & pengaturan</strong>.",
+      "Saluran: <strong>Admin</strong> › <strong>Klien</strong>, lalu halaman saluran.",
+      "Hasilnya: <strong>Klien</strong> › <strong>Kotak Keluar</strong> › <strong>Untuk ditinjau</strong>, dan catatan di <strong>Klien</strong> › <strong>Kontak</strong> dan <strong>Bisnis</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "items": [
+      "Daftar perusahaan Anda di Dokumen: spreadsheet dengan satu baris per perusahaan dan, sebaiknya, ID tetap untuk setiap baris. Lihat <spreadsheets>Lembar kerja</spreadsheets>.",
+      "Dokumen singkat yang menyebutkan apa yang Anda jual dan apa yang boleh Anda klaim: produk, fungsinya, dan apa yang tidak boleh dijanjikan. Pesan agen tidak boleh menyebutkan apa pun yang tidak ada di dalamnya.",
+      "CRM tim. Lihat <crm>Kontak dan CRM</crm>.",
+      "Saluran email atau nomor telepon di Klien yang akan digunakan untuk mengirim pesan. Lihat <channels>Saluran pelanggan</channels>.",
+      "Pemilik atau admin organisasi untuk alat-alat yang hanya mereka yang dapat memberikannya."
+    ]
+  },
+  "create": {
+    "title": "Buat agennya",
+    "steps": [
+      "Gunakan pengalih tim untuk memilih tim tempat agen akan bekerja. Semua yang di bawah terjadi di tim itu.",
+      "Buka <strong>Admin</strong> › <strong>Agen</strong> dan tekan <strong>Agen baru</strong>.",
+      "Jelaskan pekerjaannya kepada Perancang Agen, misalnya: “Sebuah agen bersama yang meriset kedai dari daftar kami di Dokumen, menyimpan apa yang ditemukannya di CRM, dan menyiapkan email pertama untuk kami periksa. Ia tidak pernah mengirim apa pun.” Jadikan <strong>Bersama</strong>.",
+      "Periksa nama, instruksi, dan model di <strong>Draf</strong>, lalu buat. Agen muncul di bawah <strong>Bersama</strong>."
+    ],
+    "after": [
+      "Informasi lebih lanjut tentang membuat dan menyiapkan agen: <agents>Agen</agents>."
+    ]
+  },
+  "source": {
+    "title": "Berikan daftarnya dari Dokumen",
+    "steps": [
+      "Buka <strong>Dokumen</strong> dan folder yang berisi daftar serta dokumen penawaran Anda.",
+      "Buka <strong>Berbagi & pengaturan</strong>. Di bawah <strong>Agen dengan akses</strong>, pilih agen dan tunggu sampai <strong>Menyimpan…</strong> hilang.",
+      "Di tab <strong>Akses</strong> agen, periksa bahwa alat <strong>Basis pengetahuan</strong> dan <strong>Lembar kerja</strong> aktif. Tanpa keduanya, agen tidak dapat membuka folder yang diberikan kepadanya."
+    ],
+    "after": [
+      "Bagikan satu folder yang dibutuhkan pekerjaan, bukan seluruh ruang. Agen hanya melihat apa yang Anda bagikan dengannya."
+    ]
+  },
+  "research": {
+    "title": "Biarkan ia meriset",
+    "text": [
+      "Di tab <strong>Akses</strong> agen, cari alat dengan kata <strong>web</strong> dan aktifkan <strong>Web Search</strong> dan <strong>Web Fetch</strong>. Itu cukup untuk membaca situs web perusahaan, direktori, dan daftar publik bisnis."
+    ],
+    "after": [
+      "Situs web yang memerlukan masuk, atau yang tidak menampilkan isinya untuk pengambilan sederhana, memerlukan peramban. Itu adalah hibah terpisah dari pemilik atau admin: lihat <browsers>Agen dengan peramban</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Biarkan ia menyimpan apa yang ditemukannya",
+    "steps": [
+      "Di tab <strong>Akses</strong> agen, temukan bagian <strong>DeepCRM</strong>.",
+      "Aktifkan grup untuk membaca catatan dan untuk membuat serta memperbarui catatan dan catatan kaki. Biarkan penghapusan mati.",
+      "Alat yang ditandai <strong>Mati sampai pemilik atau admin memberikannya</strong> memerlukan salah satu dari mereka untuk menyalakannya."
+    ],
+    "after": [
+      "Agen bekerja di CRM sebagai orang yang memintanya, sehingga ia tidak pernah dapat menjangkau catatan yang tidak dapat dijangkau orang itu."
+    ]
+  },
+  "channel": {
+    "title": "Hubungkan ke saluran tempat pesan akan dikirim",
+    "steps": [
+      "Buka <strong>Admin</strong> › <strong>Klien</strong> dan saluran email atau nomor telepon tempat pesan akan dikirim.",
+      "Di bawah <strong>Agen</strong>, tekan <strong>Pilih agen</strong> dan pilih agen itu. Pada saluran email, pilih <strong>Atas permintaan</strong>: “Membaca dan menyusun konsep saat diminta. Tinjau emailnya dan tekan Kirim sendiri.” Pada saluran lain, peran yang sama disebut <strong>Membantu saat diminta</strong>.",
+      "Tekan <strong>Tambah agen</strong>. Pertahankan agen mana pun yang sudah menjawab saluran itu; yang ini hanya membantu saat diminta.",
+      "Di tab <strong>Akses</strong> agen, cari kata <strong>client</strong> dan periksa bahwa <strong>Siapkan Pesan Klien</strong>, <strong>Baca Pesan yang Dikirim Kembali</strong>, dan <strong>Tulis Ulang Pesan Klien</strong> aktif."
+    ],
+    "after": [
+      "Alat dan saluran adalah dua langkah yang terpisah. Dengan alatnya aktif tetapi agen tidak berada di saluran, ia tidak punya tempat untuk menyiapkan pesan.",
+      "Saluran email yang masih <strong>Hanya baca</strong> tidak masalah untuk ini: pesan tetap dapat disiapkan dan ditinjau. Mengirim dari Nessie memerlukan <strong>Aktifkan pengiriman</strong> nanti, dan pada email seseorang selalu menekan Kirim."
+    ],
+    "figure": {
+      "alt": "Bagian Agen pada halaman saluran: setiap agen dengan perannya, dan satu baris untuk menambahkan yang lain dengan Membantu saat diminta dipilih.",
+      "caption": "Tambahkan agen ke saluran dengan peran yang hanya membantu saat diminta. Seseorang menyetujui apa pun yang akan dikirimnya."
+    }
+  },
+  "brief": {
+    "title": "Berikan pekerjaannya: satu perusahaan lebih dulu",
+    "text": [
+      "Tulis kepada agen di saluran tempat ia berada, atau tekan <strong>Buka percakapan</strong> di halamannya. Mulailah dengan satu perusahaan, sehingga Anda dapat memeriksa setiap langkah sebelum mempercayakan lima puluh perusahaan kepadanya. Sebutkan di mana daftarnya, apa yang harus dicatat, bagaimana menulis, dan apa yang tidak boleh dilakukan. Misalnya:"
+    ],
+    "example": "Riset satu kedai dari daftar “Pubs to research” di Dokumen › Sales, mulai dari baris pertama. Baca penawaran kami di “What we sell” dan jangan klaim apa pun yang tidak ada di dalamnya. Periksa apakah kedai itu masih beroperasi dan siapa yang mengelolanya, menggunakan situs webnya dan daftar bisnis. Pisahkan merek, tempat usaha, dan perusahaan yang mengoperasikannya. Sebelum membuat apa pun, cari kedai itu di CRM berdasarkan nama, alamat, dan nomor perusahaan. Simpan apa yang Anda temukan, dengan alamat sumbernya, tanggal Anda membacanya, dan seberapa yakin Anda, serta catat apa yang tidak dapat Anda temukan. Lalu siapkan satu email dalam bahasa Inggris untuk kami tinjau, ke alamat yang dipublikasikan kedai, ditujukan kepada kedai kecuali Anda tahu siapa yang membacanya. Sebutkan baris yang Anda gunakan. Jangan kirim apa pun.",
+    "after": [
+      "Sebutkan sumber yang tepat. Agen yang diberi folder dokumen membaca apa yang Anda tunjuk; agen yang tidak diberi sumber mungkin menemukan yang lain."
+    ]
+  },
+  "run": {
+    "title": "Apa yang Anda lihat selama ia bekerja",
+    "items": [
+      "Percakapan menampilkan agen yang sedang bekerja, dengan setiap alat yang digunakannya: <strong>Menggunakan KB Workbook Read</strong> untuk daftar, <strong>Menggunakan Web Search</strong> dan <strong>Menggunakan Web Fetch</strong> untuk riset, <strong>Menggunakan DeepCRM</strong> untuk catatan, lalu <strong>Siapkan Pesan Klien</strong>.",
+      "<strong>Jeda</strong> dan <strong>Berhenti</strong> tersedia sepanjang waktu. Anda dapat menulis kepadanya selagi ia bekerja, misalnya untuk mengoreksi perusahaan yang dipilihnya.",
+      "Ketika selesai, ia membalas dengan apa yang ditemukannya dan di mana ia menyimpannya, serta kartu dengan <strong>Tinjau di Kotak Keluar</strong>."
+    ]
+  },
+  "review": {
+    "title": "Periksa riset dan pesannya",
+    "steps": [
+      "Buka catatan yang disebut agen di <strong>Klien</strong> dan baca apa yang disimpannya. Periksa satu atau dua fakta terhadap sumbernya.",
+      "Tekan <strong>Tinjau di Kotak Keluar</strong> pada kartunya, atau buka <strong>Klien</strong> › <strong>Kotak Keluar</strong> › <strong>Untuk ditinjau</strong>.",
+      "Buka pesannya. Pesan ditampilkan lebih dulu, dengan siapa penerimanya. Di bawahnya, <strong>Mengapa pesan ini</strong> menampilkan alasan agen memilih mereka, apa yang ditemukannya, dan bukti yang digunakannya. Periksa bahwa buktinya mengarah ke baris dan perusahaan yang benar.",
+      "Sunting kata-katanya jika Anda mau, lalu kirim, jadwalkan, atau serahkan kepada orang yang menjawab saluran itu."
+    ],
+    "after": [
+      "Kata-katanya salah? <strong>Kirim kembali ke agen…</strong> dengan catatan. Agen membacanya dengan <strong>Baca Pesan yang Dikirim Kembali</strong> dan mengembalikan tulisan ulang yang ditandai <strong>Ditulis ulang</strong>.",
+      "Buktinya salah, misalnya baris atau perusahaan yang keliru? Tulis ulang hanya mengubah subjek, teks, dan alasan, bukan buktinya. Tekan <strong>Lewati</strong>, beri tahu agen apa yang salah, dan minta ia menyiapkan pengganti sebagai permintaan baru, dengan menyebutkan dalam alasannya pesan mana yang digantikannya. Permintaan lama sudah menyimpan alamat itu dan tidak akan menerimanya dua kali. Pesan yang dilewati tetap berada di <strong>Dilewati</strong>; ia disisihkan, bukan dihapus."
+    ],
+    "figure": {
+      "alt": "Kotak Keluar: email yang disiapkan untuk ditinjau di sebelah kiri, satu terbuka di sebelah kanan dengan emailnya lebih dulu, lalu alasan agen memilih orang itu, apa yang ditemukannya, dan buktinya.",
+      "caption": "Setiap pesan yang disiapkan menampilkan alasan dan bukti agen. Lewati, Kirim kembali ke agen…, Jadwalkan… dan Kirim email adalah keputusan orang tersebut."
+    }
+  },
+  "learn": {
+    "title": "Koreksi sekali, dan simpan pelajarannya",
+    "text": [
+      "Ketika Anda mengoreksi agen, mintalah dengan jelas agar ia menyimpan pelajaran untuk pekerjaan ini, misalnya: “Simpan ini sebagai aturan untuk meriset kedai.” Ia menyimpannya dengan <strong>Simpan Memori</strong> dan dapat membacakannya kembali kepada Anda; mintalah, dan periksa kalimatnya.",
+      "Pelajaran yang disimpan dengan cara ini di ruang tim disimpan untuk agen dan ruang itu. Pekerjaan berikutnya di sana dapat memanfaatkannya, bahkan ketika pembelajaran otomatis agen dimatikan. Ini adalah catatan yang dibaca agen, bukan perubahan pada model, dan itu tidak membuat agen mengingat setiap percakapan.",
+      "Pelajaran dari ruang bersama belum tentu tercantum di tab <strong>Memori</strong> agen di bawah <strong>Milik Anda</strong> atau <strong>Dibagikan dengan tim</strong>: keduanya menampilkan apa yang dipelajari agen bersama Anda secara pribadi dan apa yang disimpannya untuk seluruh tim. Tab yang kosong tidak berarti pelajarannya hilang; mintalah agen untuk membacakannya kembali. Lihat <memories>Apa yang diingatnya</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Tingkatkan skala setelah uji coba yang baik",
+    "steps": [
+      "Jalankan satu perusahaan dan periksa semuanya: catatan, sumber, pesan, dan buktinya. Perbaiki instruksinya, atau simpan pelajaran, untuk apa pun yang salah.",
+      "Jalankan beberapa lagi, misalnya lima, dalam satu permintaan, dan periksa dengan cara yang sama.",
+      "Lalu minta jumlah penuhnya. Sebutkan berapa perusahaan yang dihitung, dan bahwa perusahaan yang ditolaknya tetap dicatat, beserta alasannya, dan diganti dari daftar yang sama."
+    ],
+    "after": [
+      "Satu panggilan persiapan memuat paling banyak 25 pesan, dan satu permintaan hingga 1.000. Mintalah agen untuk menjaga pekerjaan besar dalam satu permintaan: Kotak Keluar kemudian mencantumkannya di bawah <strong>Permintaan</strong> sebagai satu pekerjaan. Pesan ke alamat yang sudah dimiliki permintaan tidak ditambahkan dua kali."
+    ]
+  },
+  "quality": {
+    "title": "Seperti apa riset yang baik",
+    "items": [
+      "<strong>Tempat usaha, merek, dan perusahaan dipisahkan.</strong> Sebuah kedai dapat membawa nama pabrik bir tetapi dikelola orang lain. Periksa siapa yang mengoperasikannya sebelum menyebutkan namanya.",
+      "<strong>Kontak berada di tempat ditemukannya.</strong> Kotak masuk atau nomor pemesanan publik sebuah tempat adalah milik tempat itu, bukan milik pemiliknya: simpan bersama bisnisnya, bukan di catatan seseorang. Jangan ada alamat tebakan.",
+      "<strong>Tulis kepada siapa pun yang membaca alamatnya.</strong> Jika tidak ada yang tahu siapa yang membaca kotak masuk tempat itu, tujukan kepada tempatnya, bukan kepada orang yang disebutkan namanya.",
+      "<strong>Tanggal berarti apa yang tertulis.</strong> Tanggal sebuah perusahaan didaftarkan bukanlah tanggal pemiliknya mengambil alih tempat ini.",
+      "<strong>Beroperasi sekarang, diperiksa sekarang.</strong> Status di spreadsheet adalah informasi lama; menu atau jam buka terkini adalah bukti.",
+      "<strong>Setiap fakta punya sumber:</strong> alamatnya, tanggal ketika dibaca, dan seberapa yakin agen. Apa yang tidak dapat ditemukannya juga dicatat.",
+      "<strong>Perusahaan yang ditolak tetap disimpan.</strong> Tutup, duplikat, atau di luar cakupan, riset dan alasannya tetap berada di CRM.",
+      "<strong>Catatan dicari sebelum dibuat,</strong> berdasarkan nama, alamat, dan nomor perusahaan.",
+      "<strong>Pesan hanya mengklaim apa yang Anda jual,</strong> tanpa harga, penghematan, atau tanggal yang tidak ada dalam dokumen penawaran Anda."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "terms": [
+      {
+        "term": "Atas permintaan",
+        "meaning": "Peran agen pada saluran email: ia hanya membaca dan menyusun konsep saat diminta, dan seseorang menekan Kirim."
+      },
+      {
+        "term": "Hanya baca",
+        "meaning": "Saluran email yang dibaca Nessie tetapi belum digunakan untuk mengirim. Menyiapkan pesan tetap berfungsi."
+      },
+      {
+        "term": "Untuk ditinjau",
+        "meaning": "Pesan yang disiapkan dan menunggu seseorang di Kotak Keluar."
+      },
+      {
+        "term": "Bersama agen",
+        "meaning": "Pesan yang Anda kirim kembali dengan catatan, menunggu tulisan ulang dari agen."
+      },
+      {
+        "term": "Ditulis ulang",
+        "meaning": "Tulisan ulang agen atas pesan yang Anda kirim kembali, menunggu di samping catatan Anda."
+      },
+      {
+        "term": "Dilewati",
+        "meaning": "Disisihkan tanpa dikirim. <strong>Tinjau lagi</strong> mengembalikannya."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Menyiapkan tidak mengirim apa pun. Hanya orang yang dapat menjawab di saluran itu yang dapat mengirim pesannya.",
+      "<strong>Periksa akses</strong> di tab <strong>Akses</strong> agen menjelaskan dengan kata-kata sederhana apa yang dapat dijangkaunya dan mengapa.",
+      "Riset agen berjalan dengan modelnya dan menggunakan kredit tim Anda, kecuali modelnya berjalan di komputer milik Anda: lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
+      "Pesan Kotak Keluar untuk satu orang masing-masing. Untuk mengirim pesan yang sama ke seluruh daftar, gunakan kumpulan penjangkauan: lihat <outreach>Penjangkauan dan Kotak Keluar</outreach>."
+    ]
+  }
+}

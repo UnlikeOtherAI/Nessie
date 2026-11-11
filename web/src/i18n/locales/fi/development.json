@@ -1,0 +1,46 @@
+{
+  "intro": "Ohjelmistotiimit menettävät kokonaisia päiviä suunnitelman ja toimivan koodin väliin: suunnitelman muuttamiseen tiketeiksi, jokaisen tehtävän pystyttämiseen ja odottamiseen, että koodausavustaja, joka pysähtyi kaksi tuntia sitten, kysyy yhden kysymyksen, jota kukaan ei nähnyt. Nessiessä agentti, jota kutsut CTO:ksi, kirjoittaa tiketit, työstää ne omilla tietokoneillasi Claude Coden tai Codexin avulla, ja jokainen sen kysymys tulee sinulle, missä ikinä olet.",
+  "plan": {
+    "title": "CTO muuttaa suunnitelman tiketeiksi",
+    "text": "Kerro CTO:lle, mitä haluat rakennettavan, sen keskustelussa tai projektin kanavalla. Se kysyy, mitä sen pitää tietää, ja kirjoittaa sitten tiketit projektitaululle — kuvaukset, tarkistuslistat, tunnisteet ja oikean sarakkeen — jotta voit lukea ne ennen kuin mitään alkaa. Kun sillä on projektioperaattorin oikeus, se myös asettaa uusia tauluja, sarakkeita ja tiketityönkulkuja kanssasi, täsmälleen omilla oikeuksillasi eikä enempää."
+  },
+  "machines": {
+    "title": "Tiketit menevät omille koneillesi",
+    "text": "Työ alkaa, kun sanot niin. Anna tiketti CTO:lle tai siirrä se sarakkeeseen, josta sen työnkulku poimii sen, ja se avaa Claude Coden, Codexin tai muun asennetun työkalun yhdellä koneella, jota sillä on lupa käyttää: toimiston build-Macilla, Linux-koneella tai omalla kannettavallasi. Se työskentelee repositoriossasi koneen työkaluilla ja kirjautumisilla, noudattaa Project Managerin kanssasi kirjoittamaa työnkulkua ja siirtää tiketin eteenpäin, kun se on valmis.",
+    "steps": [
+      "<strong>Suunnittele.</strong> Kuvailet työn; CTO kirjoittaa tiketit.",
+      "<strong>Anna.</strong> Annat tiketin tai vedät sen poimintasarakkeeseen.",
+      "<strong>Rakenna.</strong> CTO avaa koodaussession koneella, jota se saa käyttää.",
+      "<strong>Vastaa.</strong> Se kysyy ennen kuin suorittaa komennon tai muuttaa tiedostoja; hyväksyt Devistä.",
+      "<strong>Tarkista.</strong> Tiketti siirtyy Tarkistukseen, ja sinä tarkistat tuloksen."
+    ]
+  },
+  "dev": {
+    "title": "Jokainen sessio reaaliajassa, ja sinä vastaat siihen",
+    "text": "Dev on ikkuna kaikkeen tähän. Se listaa jokaisen koodaussession koneilla, joihin pääset, ja ne, jotka odottavat sinua, ensin. Avaa yksi nähdäksesi keskustelun, komennot ja muutokset niiden tapahtuessa. Kun Claude Code haluaa ajaa komennon, muuttaa tiedostoja, kysyä jotakin tai tarvitsee API-avaimen, kortti on siinä: hyväksy se, hylkää se, vastaa siihen tai kirjoita, mitä sen pitäisi tehdä sen sijaan. Liittämäsi avain menee suoraan koneelle eikä koskaan keskusteluun. Saat ilmoituksen, kun sessio tarvitsee sinua, päättyy tai epäonnistuu, työpöydälläsi tai puhelimellasi."
+  },
+  "computers": {
+    "title": "Nessie Computer: sinun koneesi, sinun sääntösi",
+    "text": "Nessie Computer on pieni sovellus, joka tekee Macista, PC:stä tai Linux-koneesta sellaisen, jolla CTO voi työskennellä. Se yhdistyy ulospäin Nessieen, joten mikään ei tule verkkoosi sisään, ja kaikki, mitä se sallii, päätetään itse koneella.",
+    "items": [
+      "<strong>Valitset, mihin se saa koskea.</strong> Kansiot, ohjelmat ja verkkosivustot asetetaan koneella. Claude Code ja Codex saavat käynnistyä heti; mikä tahansa muu ohjelma kysyy sinulta ensin.",
+      "<strong>Valitset, kuka sitä saa käyttää.</strong> Pidä se itselläsi, nimeä henkilöitä, jaa se projektin kanssa tai anna koko tiimin käyttää sitä. Kytke kukin agentti päälle tai pois.",
+      "<strong>Voit pysäyttää sen milloin tahansa.</strong> Keskeytä se koneella tai sammuta se Nessiessä, eivätkä agentit aloita sillä mitään uutta.",
+      "<strong>Itse aloittamasi sessiot näkyvät myös.</strong> Claude Code- ja Codex-keskustelut, jotka ovat jo auki koneella, näkyvät Devissä, ja agentit voivat lukea niitä ja lähettää niille viestejä, jos sallit sen."
+    ]
+  },
+  "today": {
+    "title": "Mikä toimii nyt ja mitä on tulossa",
+    "now": "<strong>Nyt:</strong> CTO kirjoittaa ja työstää tikettejä, tiketityönkulkuja asetetaan Project Managerilla, koodaussessiot toimivat Mac-, Windows- ja Linux-koneilla, hyväksyntöihin, kysymyksiin ja salaisuuksiin vastataan, koneita jaetaan ja niitä voi keskeyttää. Jokaista sessiota voi seurata ja siihen vastata koneen sivulta kohdassa Ylläpito › Koneet.",
+    "coming": "<strong>Tulossa:</strong> Dev omana osionaan sivupalkissa tavoittaa tiimejä vaiheittain, eikä se ole vielä kaikkien tileillä. Ennen kuin se tulee sinulle, sama sessiosivu aukeaa kohdasta Ylläpito › Koneet. CTO on agentti, jonka luot ja kuvailet itse; valmista sellaista ei vielä ole."
+  },
+  "start": {
+    "title": "Aloita",
+    "text": "Asenna Nessie Computer koneelle, jolla työn pitää käydä, luo CTO ja aseta taulusi työnkulku. <guide>kehitysoppaassa</guide> käydään läpi jokainen vaihe, ja <setup>Nessie Computerin asentaminen</setup> kattaa asennuksen.",
+    "cta": "Pyydä kutsu"
+  },
+  "figure": {
+    "alt": "Koodaussessio Nessien Dev-osiossa: Claude Code build-Macilla pyytää ajamaan projektin testit, ja painikkeina hyväksyminen ja hylkääminen.",
+    "caption": "Claude Code kysyy ennen kuin ajaa komennon. Omistaja vastaa Devistä."
+  }
+}

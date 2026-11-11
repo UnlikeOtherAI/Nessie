@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Ein Vertriebsrecherche-Agent nimmt eine Liste von Unternehmen, die Sie bereits in Docs haben, findet heraus, wer jedes davon ist, speichert das Gefundene im CRM und schreibt jedem, der einen Kontakt wert ist, eine erste Nachricht. Die Nachrichten warten unter <strong>Clients</strong> › <strong>Outbox</strong>, bis eine Person sie liest und auf Senden drückt. Von selbst geht nichts hinaus.",
+      "Dieser Leitfaden richtet einen Agenten von Grund auf ein, testet ihn an einem Unternehmen und skaliert dann. Das Beispiel ist eine Brauerei, Rush, deren Agent Pubs recherchiert und den Wirten schreibt."
+    ]
+  },
+  "pieces": {
+    "title": "Die Bausteine und warum jeder getrennt ist",
+    "text": [
+      "Ein Agent kann nur, was Sie ihm geben. Jeder dieser Bausteine ist eine eigene Berechtigung: Das Einschalten des einen schaltet nie einen anderen ein."
+    ],
+    "terms": [
+      {
+        "term": "Der Agent",
+        "meaning": "Ein gemeinsamer Agent mit Anweisungen für diese Aufgabe. Nur ein gemeinsamer Agent kann Outbox-Nachrichten vorbereiten."
+      },
+      {
+        "term": "Sein Modell",
+        "meaning": "Die KI, die seine Antworten schreibt. Jedes Modell, das Ihre Organisation anbietet, funktioniert; ein leistungsfähiges liefert bessere Recherche. Siehe <agents>Sein Modell wählen</agents>."
+      },
+      {
+        "term": "Die Quelle in Docs",
+        "meaning": "Der Ordner mit Ihrer Liste von Unternehmen, mit dem Agenten geteilt unter <strong>Agenten mit Zugriff</strong>, zusammen mit seinen Werkzeugen <strong>Wissensbasis</strong> und <strong>Tabellen</strong>, um sie zu lesen."
+      },
+      {
+        "term": "Recherche-Werkzeuge",
+        "meaning": "<strong>Websuche</strong> und <strong>Web-Abruf</strong> unter <strong>Web & Recherche</strong>, damit er Unternehmenswebsites und öffentliche Register lesen kann."
+      },
+      {
+        "term": "CRM-Werkzeuge",
+        "meaning": "Die <strong>DeepCRM</strong>-Werkzeuge, die Datensätze und Notizen lesen, anlegen und aktualisieren. Er arbeitet im CRM als die Person, die gefragt hat."
+      },
+      {
+        "term": "Ein Kundenkanal",
+        "meaning": "Die E-Mail-Adresse oder Telefonnummer, von der die Nachrichten ausgehen würden. Der Agent muss diesem Kanal hinzugefügt werden."
+      },
+      {
+        "term": "Outbox-Werkzeuge",
+        "meaning": "<strong>Kundennachrichten vorbereiten</strong>, <strong>Zurückgeschickte Nachrichten lesen</strong> und <strong>Kundennachrichten umschreiben</strong>. Sie legen Nachrichten in die Outbox; keines davon sendet."
+      }
+    ],
+    "after": [
+      "Ein Computer gehört nicht zu dieser Aufgabe. Die Liste liegt in Docs, und die Recherche findet im Web statt; lassen Sie Computer also aus, sofern die Aufgabe kein Programm braucht, das nur dort läuft."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "Der Agent: <strong>Admin</strong> › <strong>Agenten</strong> › <strong>Geteilt</strong>, dann seine Tabs <strong>Zugriff</strong> und <strong>Einstellungen</strong>.",
+      "Die Quelle: <strong>Docs</strong>, der Ordner mit Ihrer Liste, dann <strong>Teilen & Einstellungen</strong>.",
+      "Der Kanal: <strong>Admin</strong> › <strong>Clients</strong>, dann die Seite des Kanals.",
+      "Das Ergebnis: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Zu prüfen</strong>, und die Datensätze unter <strong>Clients</strong> › <strong>Kontakte</strong> und <strong>Unternehmen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Ihre Liste von Unternehmen in Docs: eine Tabelle mit einer Zeile pro Unternehmen und idealerweise einer festen ID für jede Zeile. Siehe <spreadsheets>Tabellen</spreadsheets>.",
+      "Ein kurzes Dokument, das sagt, was Sie verkaufen und was Sie behaupten dürfen: Produkte, was sie leisten und was Sie nicht versprechen. Die Nachrichten des Agenten dürfen nichts sagen, was darin nicht steht.",
+      "Das CRM des Teams. Siehe <crm>Kontakte und das CRM</crm>.",
+      "Ein E-Mail-Kanal oder eine Telefonnummer in Clients, von der die Nachrichten ausgehen. Siehe <channels>Kundenkanäle</channels>.",
+      "Einen Organisationsinhaber oder Administrator, der die Werkzeuge freigibt, die nur sie freigeben können."
+    ]
+  },
+  "create": {
+    "title": "Den Agenten anlegen",
+    "steps": [
+      "Wählen Sie mit dem Team-Umschalter das Team, für das der Agent arbeiten soll. Alles Weitere geschieht in diesem Team.",
+      "Öffnen Sie <strong>Admin</strong> › <strong>Agenten</strong> und drücken Sie <strong>Neuer Agent</strong>.",
+      "Beschreiben Sie dem Agent Designer die Aufgabe, zum Beispiel: „Ein gemeinsamer Agent, der Pubs aus unserer Liste in Docs recherchiert, das Gefundene im CRM speichert und eine erste E-Mail zur Prüfung durch uns vorbereitet. Er sendet nie etwas.“ Machen Sie ihn <strong>Geteilt</strong>.",
+      "Prüfen Sie Name, Anweisungen und Modell im <strong>Entwurf</strong> und legen Sie ihn dann an. Er erscheint unter <strong>Geteilt</strong>."
+    ],
+    "after": [
+      "Mehr zum Anlegen und Einrichten von Agenten: <agents>Agenten</agents>."
+    ]
+  },
+  "source": {
+    "title": "Ihm die Liste in Docs geben",
+    "steps": [
+      "Öffnen Sie <strong>Docs</strong> und den Ordner mit der Liste und Ihrem Angebotsdokument.",
+      "Öffnen Sie <strong>Teilen & Einstellungen</strong>. Wählen Sie unter <strong>Agenten mit Zugriff</strong> den Agenten aus und warten Sie, bis <strong>Wird gespeichert…</strong> verschwindet.",
+      "Prüfen Sie auf dem Tab <strong>Zugriff</strong> des Agenten, ob die Werkzeuge <strong>Wissensbasis</strong> und <strong>Tabellen</strong> eingeschaltet sind. Ohne sie kann der Agent den Ordner nicht öffnen, den er bekommen hat."
+    ],
+    "after": [
+      "Teilen Sie nur den einen Ordner, den die Aufgabe braucht, nicht einen ganzen Bereich. Der Agent sieht nur, was Sie mit ihm teilen."
+    ]
+  },
+  "research": {
+    "title": "Ihn recherchieren lassen",
+    "text": [
+      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten nach den Werkzeugen mit <strong>Web</strong> und schalten Sie <strong>Websuche</strong> und <strong>Web-Abruf</strong> ein. Das reicht, um Unternehmenswebsites, Verzeichnisse und öffentliche Unternehmensregister zu lesen."
+    ],
+    "after": [
+      "Eine Website, die eine Anmeldung verlangt oder ihren Inhalt bei einem einfachen Abruf nicht zeigt, braucht einen Browser. Das ist eine eigene Freigabe eines Inhabers oder Administrators: siehe <browsers>Agenten mit Browser</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Ihn behalten lassen, was er findet",
+    "steps": [
+      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten den Abschnitt <strong>DeepCRM</strong>.",
+      "Schalten Sie die Gruppen zum Lesen von Datensätzen sowie zum Anlegen und Aktualisieren von Datensätzen und Notizen ein. Das Löschen lassen Sie aus.",
+      "Ein Werkzeug mit der Markierung <strong>Aus, bis ein Inhaber oder Administrator es freigibt</strong> braucht eine von diesen Personen, um es einzuschalten."
+    ],
+    "after": [
+      "Der Agent arbeitet im CRM als die Person, die ihn gefragt hat, sodass er nie einen Datensatz erreichen kann, den diese Person nicht erreichen darf."
+    ]
+  },
+  "channel": {
+    "title": "Ihn mit dem Kanal verbinden, von dem die Nachrichten ausgehen",
+    "steps": [
+      "Öffnen Sie <strong>Admin</strong> › <strong>Clients</strong> und den E-Mail-Kanal oder die Telefonnummer, von der die Nachrichten ausgehen.",
+      "Drücken Sie unter <strong>Agenten</strong> auf <strong>Agent auswählen</strong> und wählen Sie ihn. Auf einem E-Mail-Kanal wählen Sie <strong>Auf Anfrage</strong>: „Liest und entwirft, wenn er gefragt wird. Prüfen Sie die E-Mail und drücken Sie selbst auf Senden.“ Auf anderen Kanälen heißt dieselbe Rolle <strong>Hilft auf Anfrage</strong>.",
+      "Drücken Sie <strong>Agent hinzufügen</strong>. Behalten Sie jeden Agenten, der diesen Kanal bereits beantwortet; dieser hilft nur auf Anfrage.",
+      "Suchen Sie auf dem Tab <strong>Zugriff</strong> des Agenten nach <strong>Kunde</strong> und prüfen Sie, ob <strong>Kundennachrichten vorbereiten</strong>, <strong>Zurückgeschickte Nachrichten lesen</strong> und <strong>Kundennachrichten umschreiben</strong> eingeschaltet sind."
+    ],
+    "after": [
+      "Die Werkzeuge und der Kanal sind zwei getrennte Schritte. Sind die Werkzeuge an, der Agent aber nicht auf dem Kanal, hat er keinen Ort, von dem aus er Nachrichten vorbereiten könnte.",
+      "Ein E-Mail-Kanal, der noch <strong>Nur lesen</strong> ist, reicht dafür: Nachrichten lassen sich vorbereiten und prüfen. Senden aus Nessie braucht später <strong>Senden aktivieren</strong>, und bei E-Mail drückt immer eine Person auf Senden."
+    ],
+    "figure": {
+      "alt": "Der Bereich Agenten auf der Seite eines Kanals: jeder Agent mit seiner Rolle und einer Zeile, um einen weiteren mit der Auswahl Hilft auf Anfrage hinzuzufügen.",
+      "caption": "Fügen Sie den Agenten dem Kanal mit der Rolle hinzu, die nur auf Anfrage hilft. Eine Person genehmigt alles, was er senden würde."
+    }
+  },
+  "brief": {
+    "title": "Ihm die Aufgabe geben: zuerst ein Unternehmen",
+    "text": [
+      "Schreiben Sie dem Agenten in einem Kanal, in dem er ist, oder drücken Sie auf seiner Seite <strong>Unterhaltung öffnen</strong>. Beginnen Sie mit einem Unternehmen, damit Sie jeden Schritt prüfen können, bevor Sie ihm fünfzig anvertrauen. Sagen Sie, wo die Liste liegt, was festgehalten werden soll, wie geschrieben werden soll und was zu unterlassen ist. Zum Beispiel:"
+    ],
+    "example": "Recherchiere einen Pub aus der Liste „Pubs zu recherchieren“ in Docs › Vertrieb, beginnend mit der ersten Zeile. Lies unser Angebot unter „Was wir verkaufen“ und behaupte nichts, was nicht darin steht. Prüfe anhand seiner Website und des Unternehmensregisters, ob der Pub noch geöffnet ist und wer ihn betreibt. Halte Marke, Lokal und das betreibende Unternehmen auseinander. Suche vor dem Anlegen etwas im CRM nach dem Pub, anhand von Name, Adresse und Handelsregisternummer. Speichere, was du findest, mit der Quelladresse, dem Datum des Lesens und wie sicher du dir bist, und notiere, was du nicht finden konntest. Bereite dann eine E-Mail auf Englisch für uns zur Prüfung vor, an eine Adresse, die der Pub veröffentlicht, und richte sie an den Pub, sofern du nicht weißt, wer sie liest. Nenne die verwendete Zeile. Sende nichts.",
+    "after": [
+      "Nennen Sie die genaue Quelle. Ein Agent, dem ein Ordner mit Dokumenten gegeben wird, liest, worauf Sie ihn zeigen; einer ohne Quelle findet womöglich eine andere."
+    ]
+  },
+  "run": {
+    "title": "Was Sie sehen, während er arbeitet",
+    "items": [
+      "Die Unterhaltung zeigt den Agenten bei der Arbeit, mit jedem Werkzeug, das er nutzt: <strong>Arbeitsmappe lesen</strong> für die Liste, <strong>Websuche verwenden</strong> und <strong>Web-Abruf verwenden</strong> für die Recherche, <strong>DeepCRM verwenden</strong> für Datensätze, dann <strong>Kundennachrichten vorbereiten</strong>.",
+      "<strong>Pausieren</strong> und <strong>Stoppen</strong> stehen die ganze Zeit bereit. Sie können ihm während der Arbeit schreiben, etwa um das Unternehmen zu korrigieren, das er gewählt hat.",
+      "Ist er fertig, antwortet er mit dem, was er gefunden hat und wo er es gespeichert hat, und mit einer Karte, auf der <strong>In der Outbox prüfen</strong> steht."
+    ]
+  },
+  "review": {
+    "title": "Die Recherche und die Nachricht prüfen",
+    "steps": [
+      "Öffnen Sie in <strong>Clients</strong> den Datensatz, den der Agent nennt, und lesen Sie, was er gespeichert hat. Prüfen Sie ein oder zwei Angaben anhand ihrer Quellen.",
+      "Drücken Sie auf seiner Karte <strong>In der Outbox prüfen</strong> oder öffnen Sie <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Zu prüfen</strong>.",
+      "Öffnen Sie die Nachricht. Sie kommt zuerst, mit Empfänger. Darunter zeigt <strong>Warum diese Nachricht</strong>, weshalb der Agent sie gewählt hat, was er gefunden hat und welche Belege er verwendet hat. Prüfen Sie, ob die Belege auf die richtige Zeile und das richtige Unternehmen zeigen.",
+      "Ändern Sie den Wortlaut, wenn Sie möchten, und senden Sie die Nachricht, planen Sie sie oder überlassen Sie sie der Person, die diesen Kanal beantwortet."
+    ],
+    "after": [
+      "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Zurückgeschickte Nachrichten lesen</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
+      "Die Belege sind falsch, etwa die falsche Zeile oder das falsche Unternehmen? Eine Neufassung ändert nur Betreff, Text und Begründung, nicht die Belege. Drücken Sie <strong>Überspringen</strong>, sagen Sie dem Agenten, was falsch war, und bitten Sie ihn, einen Ersatz als neue Anfrage vorzubereiten, wobei er in der Begründung nennt, welche Nachricht er ersetzt. Die alte Anfrage hält diese Adresse bereits und nimmt sie nicht ein zweites Mal an. Eine übersprungene Nachricht bleibt unter <strong>Übersprungen</strong>; sie wird beiseitegelegt, nicht gelöscht."
+    ],
+    "figure": {
+      "alt": "Die Outbox: vorbereitete E-Mails zur Prüfung links, eine geöffnet rechts mit der E-Mail zuerst, dann warum der Agent diese Person gewählt hat, was er gefunden hat und seine Belege.",
+      "caption": "Jede vorbereitete Nachricht zeigt die Gründe und Belege des Agenten. Überspringen, An Agenten zurücksenden…, Planen… und E-Mail senden liegen alle bei der Person."
+    }
+  },
+  "learn": {
+    "title": "Einmal korrigieren und die Lehre behalten",
+    "text": [
+      "Wenn Sie den Agenten korrigieren, bitten Sie ihn ausdrücklich, die Lehre für diese Aufgabe zu speichern, zum Beispiel: „Speichere das als Regel für die Recherche von Pubs.“ Er speichert sie mit <strong>Erinnerung speichern</strong> und kann sie Ihnen vorlesen; bitten Sie ihn darum und prüfen Sie den Wortlaut.",
+      "Eine so in einem gemeinsamen Team-Raum gespeicherte Lehre bleibt für diesen Agenten und diesen Raum erhalten. Spätere Arbeit dort kann darauf zurückgreifen, auch wenn das automatische Lernen des Agenten ausgeschaltet ist. Es ist eine Notiz, die der Agent liest, keine Änderung am Modell, und sie sorgt nicht dafür, dass er sich jede Unterhaltung merkt.",
+      "Lehren aus einem gemeinsamen Raum stehen nicht unbedingt auf dem Tab <strong>Erinnerungen</strong> des Agenten unter <strong>Ihre</strong> oder <strong>Mit dem Team geteilt</strong>: Dort steht, was der Agent mit Ihnen persönlich gelernt hat und was er für das ganze Team aufbewahrt. Ein leerer Tab heißt nicht, dass die Lehre verloren ist; bitten Sie den Agenten, sie Ihnen vorzulesen. Siehe <memories>Was er sich merkt</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Nach einem guten Test skalieren",
+    "steps": [
+      "Lassen Sie ein Unternehmen laufen und prüfen Sie alles: den Datensatz, die Quellen, die Nachricht und ihre Belege. Korrigieren Sie die Anweisungen oder speichern Sie eine Lehre für alles, was falsch war.",
+      "Lassen Sie ein paar weitere laufen, etwa fünf, in einer Anfrage, und prüfen Sie sie genauso.",
+      "Fordern Sie dann die volle Anzahl an. Sagen Sie, wie viele Unternehmen zählen, und dass ein abgelehntes Unternehmen trotzdem mit dem Grund festgehalten und aus derselben Liste ersetzt wird."
+    ],
+    "after": [
+      "Ein Vorbereitungsaufruf umfasst höchstens 25 Nachrichten, eine Anfrage bis zu 1.000. Bitten Sie den Agenten, eine große Aufgabe in einer Anfrage zu halten: Die Outbox listet sie dann unter <strong>Anfragen</strong> als eine Aufgabe. Eine Nachricht an eine Adresse, die die Anfrage bereits enthält, wird nicht doppelt hinzugefügt."
+    ]
+  },
+  "quality": {
+    "title": "Wie gute Recherche aussieht",
+    "items": [
+      "<strong>Lokal, Marke und Unternehmen bleiben getrennt.</strong> Ein Pub kann den Namen einer Brauerei tragen und von jemand anderem betrieben werden. Prüfen Sie, wer ihn betreibt, bevor Sie ihn nennen.",
+      "<strong>Kontakte gehören dorthin, wo sie gefunden wurden.</strong> Das öffentliche Postfach oder die Buchungsnummer eines Lokals gehört dem Lokal, nicht seinem Eigentümer: Halten Sie es beim Unternehmen fest, nicht im Datensatz einer Person. Keine geratenen Adressen.",
+      "<strong>Schreiben Sie an denjenigen, der die Adresse liest.</strong> Weiß niemand, wer das Postfach des Lokals liest, schreiben Sie an das Lokal, nicht an eine namentlich genannte Person.",
+      "<strong>Daten bedeuten, was sie sagen.</strong> Das Datum, an dem ein Unternehmen eingetragen wurde, ist nicht das Datum, an dem sein Eigentümer dieses Lokal übernommen hat.",
+      "<strong>Heute aktiv, heute geprüft.</strong> Der Status in einer Tabelle ist alte Nachricht; eine aktuelle Speisekarte oder aktuelle Öffnungszeiten sind dagegen Belege.",
+      "<strong>Jede Angabe hat eine Quelle:</strong> die Adresse, das Datum des Lesens und wie sicher der Agent ist. Was er nicht finden konnte, wird ebenfalls festgehalten.",
+      "<strong>Abgelehnte Unternehmen werden behalten.</strong> Geschlossen, doppelt oder außerhalb des Rahmens: Recherche und Grund bleiben im CRM.",
+      "<strong>Datensätze werden vor dem Anlegen gesucht,</strong> nach Name, Adresse und Handelsregisternummer.",
+      "<strong>Die Nachricht behauptet nur, was Sie verkaufen,</strong> ohne Preise, Ersparnisse oder Termine, die nicht in Ihrem Angebotsdokument stehen."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Auf Anfrage",
+        "meaning": "Die Rolle des Agenten auf einem E-Mail-Kanal: Er liest und entwirft nur, wenn er gefragt wird, und eine Person drückt auf Senden."
+      },
+      {
+        "term": "Nur lesen",
+        "meaning": "Ein E-Mail-Kanal, den Nessie liest, von dem aus es aber noch nicht sendet. Das Vorbereiten von Nachrichten funktioniert trotzdem."
+      },
+      {
+        "term": "Zu prüfen",
+        "meaning": "Eine vorbereitete Nachricht, die in der Outbox auf eine Person wartet."
+      },
+      {
+        "term": "Beim Agenten",
+        "meaning": "Eine Nachricht, die Sie mit einer Notiz zurückgeschickt haben und auf die Neufassung des Agenten wartet."
+      },
+      {
+        "term": "Umgeschrieben",
+        "meaning": "Die Neufassung des Agenten zu einer zurückgeschickten Nachricht, die neben Ihrer Notiz wartet."
+      },
+      {
+        "term": "Übersprungen",
+        "meaning": "Ohne Senden beiseitegelegt. <strong>Erneut prüfen</strong> holt sie zurück."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Das Vorbereiten sendet nichts. Nur eine Person, die auf diesem Kanal antworten kann, darf seine Nachrichten senden.",
+      "<strong>Zugriff prüfen</strong> auf dem Tab <strong>Zugriff</strong> des Agenten sagt in einfachen Worten, was er erreichen kann und warum.",
+      "Die Recherche des Agenten läuft auf seinem Modell und verbraucht die Credits Ihres Teams, es sei denn, sein Modell läuft auf einem Ihrer Computer: siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
+      "Outbox-Nachrichten sind jeweils für eine Person bestimmt. Um dieselbe Nachricht an eine ganze Liste zu senden, nutzen Sie einen Outreach-Stapel: siehe <outreach>Outreach und die Outbox</outreach>."
+    ]
+  }
+}

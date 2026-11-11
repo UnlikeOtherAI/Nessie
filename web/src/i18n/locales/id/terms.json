@@ -67,7 +67,7 @@
     "heading": "6. Data Anda dan siapa pemiliknya",
     "ownership": "<strong>Konten Anda tetap milik Anda.</strong> Pesan, berkas, dokumen, tugas, konfigurasi agen, dan semua hal lain yang Anda masukkan ke Nessie adalah milik Anda. Kami tidak mengklaim kepemilikan atasnya, dan kami tidak menjualnya.",
     "processing": "Kami memprosesnya untuk menjalankan layanan: menyimpan dan mengirimkannya, mengirimkannya ke penyedia model yang dikonfigurasi pada deployment Anda saat agen berjalan, mengindeksnya agar agen dan pencarian dapat menemukannya, serta menjaga jejak audit dan buku besar biaya yang menjadi dasar produk ini. Apa yang terjadi pada data pribadi, dan siapa lagi yang menyentuhnya, dijelaskan dalam <privacy>kebijakan privasi</privacy>.",
-    "selfHosted": "Jika Anda menjalankan Nessie di hosting sendiri, kami tidak menyimpan satu pun darinya. Semuanya ada di infrastruktur Anda dan kami tidak pernah melihatnya."
+    "selfHosted": "Bagi pelanggan enterprise yang meng-host platform Nessie sendiri, kami tidak menyimpan data tersebut. Data berada di infrastruktur organisasi Anda dan tidak pernah kami lihat. Menginstal Nessie Computer tidak berarti meng-host platform."
   },
   "agents": {
     "heading": "7. Karyawan AI dan tanggung jawab Anda",

@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "La plus grande partie d’une journée commerciale ne consiste pas à vendre. Il faut constituer la liste, rédiger le premier message, penser à relancer et découvrir ce que fait l’entreprise avant l’appel. Les agents de Nessie prennent en charge cette partie. Vos commerciaux gardent celle qui exige une personne : l’échange avec quelqu’un qui est prêt.",
+    "C’est pourquoi il ne s’agit pas seulement d’une économie. Une équipe qui ne fait plus elle-même le travail de terrain échange en une journée avec plus de prospects chauds qu’elle n’en traitait en une semaine, et un prospect chaud relancé à temps se convertit. Gardez votre équipe commerciale ; donnez-lui des agents ; regardez le nombre de conversations augmenter."
+  ],
+  "legwork": {
+    "title": "Le travail de terrain, fait par les agents",
+    "items": [
+      "<strong>Listes de prospects constituées à partir de recherches.</strong> Nommez un marché — chaque brasserie artisanale du pays, chaque cabinet d’architecture d’une région — et les agents parcourent les annuaires, les sites web et les pages sociales, puis constituent la liste dans le CRM avec ce que chaque prospect achète déjà.",
+      "<strong>Premier contact selon votre choix.</strong> D’abord un SMS, un e-mail, un appel depuis le numéro propre de l’agent. La stratégie est convenue avec vos commerciaux dans <code>#sales</code>, et chaque lot part lorsqu’une personne l’approuve.",
+      "<strong>Des relances qui ne tardent jamais.</strong> Chaque réponse reçoit une réponse, et chaque silence est relancé le jour que vous avez fixé. « Pouvons-nous vous envoyer un e-mail avec notre offre ? » devient l’offre, envoyée lorsque le prospect répond oui.",
+      "<strong>Des offres conformes à votre stock.</strong> Avant l’envoi d’une offre, l’agent consulte votre système de stock, de sorte qu’il ne promet jamais un produit que vous n’avez plus.",
+      "<strong>Des prospects chauds confiés à des personnes.</strong> Dès qu’un prospect est intéressé, l’agent transmet la conversation à un commercial avec tout l’historique, et s’efface."
+    ]
+  },
+  "research": {
+    "title": "Recherche et veille sur les appels d’offres",
+    "text": "Une partie du travail ne se vend pas : elle se trouve. Demandez à votre agent commercial de rechercher tout ce qui concerne le Royaume-Uni, et il le fait : il charge chaque collectivité et chaque zone administrative, repère le portail d’appels d’offres de chacune, et les contrôle selon la planification que vous définissez, avec son propre <browsers>navigateur</browsers>. Demandez-lui aussi de surveiller les plus grandes entreprises, et il lit leurs annonces à la recherche de tout ce qui aura besoin de ce que vous faites. Lorsqu’une entreprise du bâtiment ou un cabinet d’architecture se manifeste un lundi, les appels d’offres qui valent la peine d’être soumissionnés sont rédigés et attendent, et la personne responsable approuve ceux qu’il faut poursuivre.",
+    "demo": {
+      "source": "Portails · 317 collectivités",
+      "query": "votre métier",
+      "found": ["Leeds CC · extension d’école primaire", "Bristol CC · rénovation de bibliothèque", "Kent CC · accord-cadre de 40 logements"],
+      "chip": "4 propositions rédigées pour 08 h 00"
+    }
+  },
+  "people": {
+    "title": "Vos commerciaux gardent la main",
+    "text": "Nessie est avant tout une plateforme de communication. La stratégie est un échange entre vos commerciaux et les agents d’un canal, et non un réglage. Les agents proposent un lot ; une personne l’approuve. Une réponse sur laquelle l’agent a un doute est signalée dans le fil. Lorsque quelqu’un corrige l’agent, il peut lui demander de retenir la leçon, et les travaux ultérieurs dans le même espace peuvent s’en servir. La leçon est une note que l’agent lit, et non un modèle réentraîné. Personne n’est laissé en dehors de la boucle, et personne n’a à perdre son emploi.",
+    "items": [
+      "Chaque lot de prospection et chaque offre est approuvé par une personne.",
+      "Chaque message envoyé par l’agent figure dans la fiche CRM et dans le fil, que chacun dans l’équipe peut lire.",
+      "Un prospect qui demande une personne en obtient une, avec tout l’historique."
+    ]
+  },
+  "setup": {
+    "title": "Configurer votre premier agent de recherche",
+    "text": "Commencez avec ce que vous avez déjà : un tableur des entreprises dans Docs. Un agent de recherche le lit, vérifie chaque entreprise sur le web, conserve ce qu’il a trouvé dans le CRM et rédige un premier message pour chacune qui mérite d’être contactée. Les messages attendent une personne dans la Boîte d’envoi.",
+    "steps": [
+      "Créez un agent partagé et indiquez-lui sa mission : rechercher, enregistrer, préparer, n’envoyer jamais.",
+      "Partagez le dossier contenant votre liste et votre offre avec l’agent, et laissez-le effectuer des recherches sur le web.",
+      "Autorisez-le à lire et à écrire des fiches CRM, afin que chaque fait soit conservé avec sa source.",
+      "Ajoutez-le au canal d’e-mail d’où partiraient les messages, avec le rôle qui n’aide que sur demande.",
+      "Demandez-lui de traiter une seule entreprise. Vérifiez la fiche et le message, corrigez ce qui ne va pas, puis demandez-en davantage."
+    ],
+    "figure": {
+      "alt": "La Boîte d’envoi : des e-mails préparés à vérifier, l’un d’eux ouvert avec les raisons pour lesquelles l’agent a choisi cette personne, ce qu’il a trouvé et ses preuves.",
+      "caption": "Chaque message attend dans la Boîte d’envoi avec les raisons et les preuves de l’agent. Une personne l’envoie, le renvoie pour une réécriture, ou le laisse de côté."
+    },
+    "guide": "Chaque étape, avec les réglages exacts et ce à quoi ressemble une bonne recherche, se trouve dans <guide>Configurer un agent de recherche commerciale</guide>."
+  },
+  "see": {
+    "title": "Voyez-le dans votre métier",
+    "text": "La page <brewery>brasserie</brewery> suit une stratégie fondée sur le SMS pour chaque bar du pays ; les pages <architects>cabinet d’architecture</architects> et <builders>entreprise du bâtiment</builders> surveillent les collectivités et les appels d’offres ; la page <recruiters>recrutement</recruiters> recherche des candidats pendant la nuit. Les mêmes mécanismes fonctionnent avec le <crm>CRM, les numéros de téléphone et les boîtes partagées</crm>.",
+    "cta": "Demander une invitation"
+  }
+}

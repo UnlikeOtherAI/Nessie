@@ -1,0 +1,87 @@
+{
+  "intro": "Synchronizácia priečinka uchováva kópiu dokumentov vášho tímu v priečinku na vašom vlastnom počítači. Zmeníte tam súbor a Nessie dostane zmenu; zmeníte ho v Nessie a priečinok ho nasleduje. Použite ju, ak chcete pracovať vo svojich obvyklých aplikáciách, alebo mať dokumenty po ruke aj offline.",
+  "sections": {
+    "where": {
+      "title": "Kde to nájdete",
+      "items": [
+        "Na vašom počítači: aplikácia <strong>Nessie Computer</strong> → <strong>Dokumenty</strong>.",
+        "V Nessie: <strong>Admin</strong> → <strong>Počítače</strong> → váš počítač → <strong>Synchronizácia</strong>.",
+        "V Dokumentoch poznámka dole na obrazovke hovorí <strong>Synchronizované do</strong> vášho počítača, alebo že synchronizácia potrebuje vás. Stlačením otvoríte stránku Synchronizácia."
+      ]
+    },
+    "before": {
+      "title": "Predtým, než začnete",
+      "items": [
+        "Nainštalujte Nessie Computer na počítač a pripojte ho k svojmu účtu. Pozri <computers>Nastavenie Nessie Computer</computers>.",
+        "Počítač musí patriť iba vám. Synchronizácia sa nedá zapnúť na počítači zdieľanom s tímom."
+      ]
+    },
+    "turnOn": {
+      "title": "Zapnite ju",
+      "steps": [
+        "V Nessie Computer otvorte <strong>Dokumenty</strong>.",
+        "Stlačte <strong>Vybrať priečinok…</strong> a vyberte, kam majú dokumenty ísť. Nessie navrhne priečinok Nessie vo vašom priečinku Dokumenty.",
+        "Zapnite <strong>Uchovávať kópiu</strong> dokumentov vášho tímu <strong>na tomto počítači</strong>. Ak priečinok už obsahuje súbory, aplikácia sa spýta, či ich chcete pridať do Nessie.",
+        "Stlačte <strong>Povoliť v Nessie</strong>. Nessie otvorí stránku <strong>Synchronizácia</strong> vášho počítača, ktorá hovorí <strong>Čaká na vás</strong>.",
+        "Prečítajte si, čo znamená povolenie, potom stlačte <strong>Povoliť synchronizáciu na tomto počítači</strong>. Prvá kópia sa spustí; stránka zobrazí <strong>Spúšťa sa</strong>, potom <strong>Synchronizuje sa</strong> a potom <strong>Aktuálne</strong>."
+      ],
+      "after": [
+        "Povolenie umožňuje synchronizácii konať za vás: skopíruje každý dokument, ktorý v tomto tíme môžete čítať, vrátane citlivých a obmedzených, a vaše zmeny zapisuje späť s vaším prístupom. Kópie na počítači nie sú šifrované, takže ich môže čítať ktokoľvek, kto môže použiť účet na tomto počítači."
+      ]
+    },
+    "what": {
+      "title": "Čo je v priečinku",
+      "items": [
+        "<strong>Priečinky</strong> sa zobrazia ako priečinky, jeden pre každý priestor a projekt, ktoré môžete čítať, s vašimi vlastnými dokumentmi pod Moje dokumenty.",
+        "<strong>Nahrané súbory</strong> si zachovávajú svoj pôvodný formát a synchronizujú sa oboma smermi, keď ich môžete upravovať.",
+        "<strong>Dokumenty</strong> sa stanú súbormi Markdown (.md) a synchronizujú sa oboma smermi. Dokument s formátovaním, ktoré súbor Markdown nedokáže uchovať, je na počítači iba na čítanie.",
+        "<strong>Tabuľky</strong> sa stanú súbormi .xlsx ich poslednej uloženej verzie a sú na počítači iba na čítanie. Upravujte ich v Nessie."
+      ],
+      "after": [
+        "Nekopíruje sa: vlastné dokumenty agentov, dokumenty, ktoré ste dostali zdieľané jednotlivo, archivované dokumenty, odkazy a skratky a súbory väčšie ako 5 GB. Úplne nová tabuľka sa objaví, keď sa uloží jej prvá verzia."
+      ]
+    },
+    "decide": {
+      "title": "Kedy synchronizácia potrebuje vás",
+      "text": [
+        "Synchronizácia väčšinu vecí vyrieši sama. Keď to nedokáže, stránka Synchronizácia hovorí <strong>Potrebuje vás</strong> a poznámka v Dokumentoch hovorí, že synchronizácia potrebuje vás."
+      ],
+      "items": [
+        "<strong>Potrebuje vaše rozhodnutie</strong> — súbor sa zmenil na oboch miestach naraz. Obe verzie sa uchovajú. Stlačte <strong>Ponechať moju</strong>, <strong>Ponechať Nessie</strong> alebo <strong>Otvoriť dokument</strong>, ak sa chcete najprv pozrieť.",
+        "<strong>Odstránenia čakajúce na vás</strong> — na počítači sa naraz odstránilo veľa súborov. Nessie ich ponechá, kým nevyberiete <strong>Vrátiť súbory späť</strong> alebo <strong>Odstrániť aj v Nessie</strong>.",
+        "<strong>Poznámky zo synchronizácie</strong> — čo synchronizácia vyriešila sama, napríklad úprava súboru iba na čítanie, ktorý sa uchoval vedľa. Po prečítaní jednej stlačte <strong>Zavrieť</strong>."
+      ],
+      "after": [
+        "Nessie Computer má vlastný zoznam <strong>Súbory na kontrolu</strong> pre tie isté rozhodnutia a súbory, ktoré synchronizácia odstránila, uchováva pod <strong>Odstránenými súbormi</strong> 30 dní."
+      ]
+    },
+    "stop": {
+      "title": "Pozastavte alebo vypnite ju",
+      "items": [
+        "<strong>Pozastaviť</strong> zastaví všetko, čo sa pohybuje medzi Nessie a počítačom, kým nestlačíte <strong>Obnoviť</strong>.",
+        "<strong>Vypnúť</strong> zastaví synchronizáciu. Súbory, ktoré už sú na počítači, tam zostávajú; nič sa nezmaže."
+      ]
+    },
+    "words": {
+      "title": "Čo znamenajú slová",
+      "items": [
+        "<strong>Aktuálne</strong> — priečinok zodpovedá Nessie.",
+        "<strong>Synchronizuje sa</strong> — súbory sa aktualizujú.",
+        "<strong>Potrebuje vás</strong> — niečo čaká na vaše rozhodnutie.",
+        "<strong>Pozastavené</strong> — pozastavili ste ju.",
+        "<strong>Zastavené</strong> — synchronizácia už nemôže konať za vás, napríklad preto, že sa zmenil váš prístup. Stlačte <strong>Povoliť znova</strong>.",
+        "<strong>Offline</strong> — počítač nie je pripojený. Zmeny čakajú na oboch stranách.",
+        "<strong>Chýba priečinok</strong> alebo <strong>Plný disk</strong> — opravte to na počítači a synchronizácia pokračuje."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Synchronizácia pokrýva jeden tím naraz a všetko, čo v ňom môžete čítať. Nemôžete vybrať jednotlivé priečinky.",
+        "Súbory sa medzi priestormi v synchronizovanom priečinku nedajú presúvať. Presuňte ich namiesto toho v Nessie.",
+        "Vlastníci a správcovia organizácie môžu vidieť, že počítač synchronizuje, a vypnúť ju, ale nikdy nevidia názvy súborov.",
+        "Všetko ostatné o dokumentoch nájdete v <documents>Dokumentoch</documents>."
+      ]
+    }
+  }
+}

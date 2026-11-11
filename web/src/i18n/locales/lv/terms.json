@@ -67,7 +67,7 @@
     "heading": "6. Jūsu dati un kam tie pieder",
     "ownership": "<strong>Jūsu saturs paliek jūsu.</strong> Ziņojumi, faili, dokumenti, uzdevumi, aģentu konfigurācija un viss pārējais, ko ievietojat Nessie, pieder jums. Mēs nepretendējam uz tā īpašumtiesībām un to nepārdodam.",
     "processing": "Mēs to apstrādājam, lai nodrošinātu pakalpojumu: lai to glabātu un piegādātu, lai nosūtītu modeļa nodrošinātājam, kuram konfigurēta jūsu izvietošana, kad aģents darbojas, lai to indeksētu, lai aģenti un meklēšana to varētu atrast, un lai uzturētu revīzijas pēdas un izmaksu virsgrāmatu, uz kurām produkts ir balstīts. Kas notiek ar personas datiem un kas vēl ar tiem saskaras, ir aprakstīts <privacy>privātuma politikā</privacy>.",
-    "selfHosted": "Ja uzstādāt paši, mēs neglabājam neko no tā. Tas atrodas jūsu infrastruktūrā, un mēs to nekad neredzam."
+    "selfHosted": "Uzņēmumu klientiem, kas paši mitina Nessie platformu, mēs šos datus neglabājam. Tie atrodas jūsu organizācijas infrastruktūrā, un mēs tos nekad neredzam. Nessie Computer instalēšana nenozīmē platformas pašmitināšanu."
   },
   "agents": {
     "heading": "7. MI darbinieki un par ko esat atbildīgi jūs",

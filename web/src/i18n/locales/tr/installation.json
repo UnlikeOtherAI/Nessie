@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Başlamadan önce neye ihtiyacınız var",
+    "intro": "Bu rehber, Nessie platformunu kendi kuruluşlarının altyapısına dağıtan kurumsal müşteriler içindir. Ajanların kendi makinenizde çalışmasını istiyorsanız, bunun yerine <computers>Nessie Computer’ı kurun</computers> ve ekibinize bağlayın. Kurumsal dağıtımlar aşağıdaki hizmetlere ihtiyaç duyar.",
+    "items": [
+      "<strong><code>pgvector</code> ile PostgreSQL.</strong> İsteğe bağlı değildir ve yerine bir şey konamaz — geçişler <code>CREATE EXTENSION vector</code> çalıştırır ve <code>vector(1024)</code> sütunları oluşturur. Üretim <code>pgvector/pgvector:pg17</code> çalıştırır.",
+      "<strong>Node 22 ve pnpm.</strong> <code>infrastructure/docker/</code> içindeki her Dockerfile <code>node:22-slim</code> üzerine kurulur ve depo paket yöneticisini kök <code>package.json</code> içinde sabitler (<code>pnpm@10.22.0</code>).",
+      "<strong>OpenAI uyumlu bir model uç noktası ve onun anahtarı.</strong> Ajanlar ve gömmeler ikisi de bundan geçer. Aşağıdaki “Çıkarımı yapılandırma” bölümüne bakın.",
+      "<strong>S3 uyumlu nesne depolama</strong>, yerel geliştirici kurulumu dışındaki her dağıtım için. Yerel disktaki yüklemeler <code>local</code> modu dışında reddedilir ve bu ret, bozulmuş bir açılış değil, bir başlatma hatasıdır — bkz. “Tek bir makine ya da yönetilen bir bulut”."
+    ],
+    "tooling": "Aşağıda anlatılan konteyner yolu için Docker ve bir ters vekil gerekir; internetten erişilebilen her şey için bir alan adı ve TLS gerekir.",
+    "sizingGap": "Belirli bir sayıda insan için donanım boyutlandırması — minimum CPU, bellek ve disk — depoda hiçbir yerde belirtilmez; bu nedenle bu sayfa da belirtmez."
+  },
+  "components": {
+    "heading": "Bileşenler ve birbirine nasıl uyduğu",
+    "columns": {
+      "component": "Bileşen",
+      "whatItIs": "Nedir",
+      "ingress": "Giriş"
+    },
+    "yes": "Evet",
+    "no": "Hayır",
+    "objectStorageName": "Nesne depolama",
+    "rows": {
+      "admin": "Ürün arayüzü — Vite ile derlenmiş ve nginx tarafından sunulan statik bir paket.",
+      "api": "Fastify HTTP/WebSocket API’si. Her istemci yalnızca bununla konuşur.",
+      "gateway": "APNs ve FCM için isteğe bağlı bir anlık bildirim aktarıcısı. Bilerek etkinleştirmezseniz kapalıdır.",
+      "objectStorage": "Ekler, avatarlar ve bilgi tabanı dosyaları. S3 uyumlu; üretimde MinIO.",
+      "postgres": "Veritabanı, iş kuyruğu ve gerçek zamanlı veri yolu — üçü de.",
+      "web": "Herkese açık site. Statiktir, isteğe bağlıdır ve ürünün çalışmasıyla ilgisi yoktur.",
+      "worker": "Ajan düzenlemesi ve arka plan çalıştırmaları. İş kuyruğunu yoklar; bir bağlantı noktası bağlamaz."
+    },
+    "oneImage": "API ve worker <strong>tek bir imajdır</strong>. İki paket birbirine çok sıkı bağlıdır; bu nedenle <code>Dockerfile.app</code> tüm ekibi bir kez derler ve worker konteyneri komutu <code>node worker/dist/index.js</code> olarak geçersiz kılar. <code>local</code> modda hiçbir worker konteyneri yoktur: API, worker’ı kendi sürecinin içinde çalıştırır.",
+    "noRedis": "<strong>Redis yoktur.</strong> İş kuyruğu ve gerçek zamanlı aktarım, ihmal yüzünden değil, bir kararla ikisi de Postgres üzerinde çalışır — Google Cloud ağacı da aynı nedenle Pub/Sub ve Redis modüllerini siler.",
+    "ports": {
+      "heading": "Bağlantı noktaları",
+      "local": "Yerel geliştirmede API varsayılan olarak <code>5454</code>’te, yönetici <code>5455</code>’tedir. Bir kopya, ortamda ya da depodaki <code>.env</code> dosyasında <code>NESSIE_API_PORT</code> ve <code>NESSIE_ADMIN_PORT</code> ayarlayarak kendi çiftini alabilir; depodaki her araç, tarayıcı test paketleri dâhil, aynı iki değeri okur. Başlatmadan önce çifti seçin ve onu tutun: çalışan bir hizmeti başka bir bağlantı noktasına taşımak, yöneticinin yanlış API ile konuşmasına yol açar.",
+      "production": "Üretim ayrı bir konudur ve bu kuralla değişmez. API konteyneri iç olarak <code>5554</code>’te dinler (<code>NESSIE_API_PORT</code> ile sabitlenir) ve anlık bildirim aktarıcısı <code>5556</code>’da; ikisi de ters vekilin arkasındadır."
+    }
+  },
+  "development": {
+    "heading": "Geliştirme için tek bir makinede çalıştırmak",
+    "intro": "Depo, yalnızca bir veritabanı içeren bir Compose dosyasıyla birlikte gelir; yerel döngünün ihtiyacı olan tek şey budur.",
+    "afterInstall": "Bu konteyner Postgres’i <code>55432</code> üzerinden yayınlar; kullanıcı, parola ve veritabanı adı hepsi <code>nessie</code>’dir. Bağlantı dizgisini depo kökündeki bir <code>.env</code> dosyasına koyun — API’nin geliştirme betiği onu okur — ardından geçişleri uygulayın ve worker’ı bir kez derleyin; çünkü yerel modda API, worker’ı derlenmiş <code>dist</code> klasöründen yükler:",
+    "afterEnv": "<code>pnpm dev</code>, API’yi ve yöneticiyi 5454 ve 5455’te, sıcak yenilemeyle paralel çalıştırır. API’nin <code>GET /api/health</code> ile yanıt verdiğini kontrol edin."
+  },
+  "postgres": {
+    "heading": "Postgres ve pgvector gereksinimi",
+    "extensions": "Üç uzantı geçişlerin kendisi tarafından oluşturulur — <code>vector</code>, <code>pg_trgm</code> ve <code>pgcrypto</code> — bu nedenle onları çalıştıran rolün uzantı oluşturmasına izin verilmelidir. Yönetilen bir Postgres’te, başka her şeyden önce kontrol edilmesi gereken budur.",
+    "vectorWidth": "Vektör genişliği, bir ayar değil, şemanın parçasıdır. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ve <code>knowledge_page_chunks.embedding</code>, <code>vector(N)</code> sütunlarıdır ve <code>N</code>, <code>packages/schemas/src/embedding.ts</code> içinde <code>EMBEDDING_DIMENSIONS</code> olarak bir kez belirtilir — şu an 1024, üretimin kullandığı gömme modelinin yerel genişliği. Her gömme isteği bu genişliği gönderir; bu nedenle başka bir genişlikte yanıt verecek bir sağlayıcı, veritabanının reddettiği vektörleri yazmak yerine yüksek sesle başarısız olur. Farklı genişlikte bir gömme modeline geçmek, bu sabiti değiştirmeyi, üç sütunu yeniden tipleyen bir geçiş yazmayı ve yeniden gömmeyi gerektirir: farklı genişlikteki vektörler dönüştürülemez, bu yüzden geçiş onları kesmek yerine boşaltır.",
+    "sharedNetwork": "Nessie’yi paylaşılan bir Docker ağında başka uygulamaların yanında çalıştırıyorsanız, veritabanı konteynerine ayrı bir ad verin. Projenin kendi Compose hizmeti <code>nessie-postgres</code> adını taşır ve asla <code>postgres</code> değildir; çünkü hizmet adı paylaşılan ağda bir DNS takma adı olur ve bir çakışma, <code>postgres:5432</code>’nin iki veritabanı arasında sırayla dönmesine yol açar."
+  },
+  "configuration": {
+    "heading": "Yapılandırma",
+    "layers": "Çalışma zamanı yapılandırması katmanlıdır: API’ye ve worker’a salt okunur bağlanan bir <code>nessie.config.json</code> dosyası ve onun üzerinde ortam değişkenleri. İkisi arasındaki eşleme <code>packages/config</code> içindeki <code>ConfigEnvMap</code>’tir; yetkili liste odur.",
+    "mode": "<code>NESSIE_MODE</code>, dağıtım biçimini seçer: <code>local</code> (varsayılan ve geliştirici yolu), <code>hosted</code> ya da <code>selfHosted</code> — kendi sunucusunda kurulum bunu ayarlar. Geliştirici girişini kapatır ve bir CORS izin listesi ister.",
+    "tableIntro": "Bunlar, bir <code>selfHosted</code> dağıtımın onlarsız başlamayacağı ya da çalışmayacağı ayarlardır:",
+    "columns": {
+      "variable": "Değişken",
+      "why": "Neden"
+    },
+    "rows": {
+      "authSecret": "32 bayt onaltılık (<code>openssl rand -hex 32</code>). Oturumları ve önyükleme belirteçlerini imzalar. <code>local</code> mod dışında başlatma bunsuz hata verir ve her replikada ve dağıtımlar boyunca aynı değer olmalıdır; aksi halde her sürümde her oturum ölür.",
+      "cors": "Yönetici kökeni. Yönetici ve API ayrı köken olduklarından, API kendi sunduğu kökeni izin listesine almalıdır.",
+      "database": "Postgres bağlantı dizgisi.",
+      "keyRing": "JSON anahtar halkası ve etkin kökü seçen etiket; <code>local</code> mod dışında gereklidir. Bu, imzalama sırrından <em>ayrı</em> bir köktür — halka Nessie’nin sakladığı her kalıcı sırrı şifreler. Birini diğeri olarak yeniden kullanmayın.",
+      "model": "Çıkarımın nereye gideceği. Aşağıya bakın.",
+      "publicUrls": "Bir HTTP isteği dışında OAuth yönlendirme URI’leri üretmek için kullanılır. API, ilki olmadan istek anında hata verir.",
+      "storage": "<code>s3</code> olmalıdır. <code>filesystem</code> varsayılandır ve <code>hosted</code> ile <code>selfHosted</code> modda reddedilir; bu nedenle burada hiçbir şey ayarlamayan bir dağıtım, yüklemeleri başka hiçbir konteynerin okuyamayacağı bir diske yazmak yerine başlamaz."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code>, hepsinin tam biçimini; isteğe bağlı blokları — nesne depolama, sır kasası, SSO, bağlı posta — yerlerinde yorum satırı olarak içerir. İsteğe bağlı her ayarı içeren tam katalog <code>docs/deployment/configuration.md</code> dosyasıdır."
+  },
+  "compose": {
+    "heading": "Docker Compose ile dağıtmak",
+    "intro": "<code>.env.prod.example</code> dosyasını <code>docker-compose.prod.yml</code> dosyasının yanındaki <code>.env</code> olarak kopyalayın ve doldurun; ardından veritabanını ayağa kaldırın, derleyin, geçirin ve başlatın. Sıra önemlidir: geçişler ve tohumlar, hiçbir hizmet yanıt vermeden önce, zaten ayakta olan bir veritabanına karşı çalışır.",
+    "lint": "Üretim Dockerfile’ları, her paketi derlemeden önce o paketin lint’ini çalıştırır; bu nedenle bir lint hatası bir derleme hatasıdır.",
+    "reconcile": {
+      "heading": "Uzlaştırma adımı isteğe bağlı değildir",
+      "body": "<code>reconcile</code>, her kuruluşun varsayılan ilke kurallarını tohumlar ve korumalı MCP ile Kişisel Asistan araç izinlerini geriye dönük doldurur. API bunu eskiden her replikada açılışta yapıyordu; artık yalnızca bağlanır, dinler ve başka hiçbir şey yapmaz; bu nedenle <strong>bu adım olmadan ilk kuruluşun hiçbir ilke kuralı olmaz ve her ajan bağlaması reddedilir</strong>. İdempotenttir; bu yüzden her dağıtımda çalıştırmak bedavadır — ve elle uygulanan bir yükseltme de onu çalıştırmak zorundadır."
+    }
+  },
+  "firstOwner": {
+    "heading": "İlk sahip hesabı",
+    "intro": "Yeni bir <code>selfHosted</code> kurulumunda hiç kullanıcı yoktur; bu nedenle API tek kullanımlık bir önyükleme belirteci üretir ve bir kurulum URL’si kaydeder. Belirteç Postgres’te yaşar, bir süreçte değil; bu yüzden her replika üzerinde anlaşır.",
+    "open": "<bootstrapUrl/> adresini açın ve sahip hesabını oluşturun. Belirteç 15 dakika sonra geçerliliğini yitirir; yenisini üretmek için API hizmetini yeniden başlatın.",
+    "sso": "<strong>SSO yapılandırırsanız, hiçbir önyükleme adımı yoktur.</strong> Harici bir kimlik doğrulama sağlayıcısı etkinleştirildiği anda önyükleme modu bastırılır — yoksa oturum açma ekranını ele geçirirdi — ve SSO ile oturum açan ilk kişi varsayılan ekibi önyükler ve onun sahibi olur."
+  },
+  "inference": {
+    "heading": "Çıkarımı yapılandırma",
+    "chat": "Sohbet OpenAI uyumludur. <code>NESSIE_MODEL_BASE_URL</code> uç noktadır, <code>NESSIE_MODEL_API_KEY</code> taşıyıcıdır ve <code>NESSIE_MODEL_PROVIDER</code> bağdaştırıcıyı adlandırır — Nessie <code>openai</code>, <code>kimi</code> ve <code>deepseek</code> için bağdaştırıcılar derler; diğer her şeye genel OpenAI uyumlu bağlayıcı üzerinden ulaşır. <code>NESSIE_MODEL_NAME</code>, dağıtımın varsayılan modelini ayarlar; tek bir ajanın kendi model seçimi bunun üstündedir.",
+    "embeddings": "<strong>Gömmeler ayrı yönlendirilir</strong>, çünkü sohbet sağlayıcısı bunları hiç sunmayabilir — örneğin DeepSeek’in bir gömme uç noktası yoktur. Ayarlanmamış her <code>NESSIE_EMBEDDING_*</code> alanı sohbet sağlayıcısını devralır; bu nedenle hiçbirini ayarlamayan bir dağıtım, sohbet uç noktası üzerinden gömer. Sohbet sağlayıcısı gömemiyorsa <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ve hizmete göre yönlendiren bir vekilde hizmet segmentini ayarlayın. Bunu yanlış yapmak yüksek sesle değil sessizce başarısız olur: bellek geri çağırma ve bilgi tabanı araması sözcüksel bir kanala geri döner ve devam eder; giderken <code>kb_search: query embedding failed</code> kaydı düşer.",
+    "accounting": "Nessie’nin kendi harcama muhasebesi — kuruluş başına token defteri ve bütçe kapısı — hangi uç noktaya yöneltirseniz yöneltin etkilenmez ve imzalı çağrı başına atıf yapılandırılmış olsun ya da olmasın aynı çalışır."
+  },
+  "signIn": {
+    "heading": "Oturum açma",
+    "intro": "Nessie, insanları kuruluş ve ekip yapısını da yöneten UnlikeOtherAI üzerinden doğrular. Yönetici oturum açma sayfası tek bir “Oturum aç / Kaydol” düğmesi gösterir.",
+    "flow": "Entegrasyon, standart OIDC yerine bir config-JWT akışıdır: API, <code>GET /api/auth/sso/config</code> adresinde imzalı bir RS256 yapılandırma belgesi ve <code>GET /.well-known/jwks.json</code> adresinde eşleşen JWKS sunar; ikisi de API sunucusundadır. Kurmak tek seferlik bir dizidir — bir RSA-2048 anahtar çifti üretin ve <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ve <code>UOA_CONTACT_EMAIL</code> değerlerini ayarlayın; düğmeye bir kez tıklayın, bu bir entegrasyon isteği açar; onaylanmasını sağlayın, bu da istemci sırrını taşıyan tek kullanımlık bir bağlantıyı iletişim adresine gönderir; <code>UOA_CLIENT_SECRET</code> değerini ayarlayın ve API’yi yeniden başlatın. <code>kid</code>, alan adı başına benzersiz olmalıdır."
+  },
+  "domain": {
+    "heading": "Bir alan adının arkasına, TLS ile koymak",
+    "origins": "Bir dağıtım üç ad sunar: herkese açık site, yönetici ve API. <strong>Yönetici ve API kökenleri birbirinin yerine geçmez.</strong> <code>Dockerfile.admin</code>, <code>VITE_API_BASE_URL</code> değerini derleme zamanında pakete gömer; bu nedenle derlenmiş her yönetici çıktısı — bunu gömen bir masaüstü derlemesi dâhil — API kökenine karşı derlenmelidir. Yöneticinin kendi kökenine karşı derlerseniz, <code>/api/auth/providers</code> yöneticinin HTML kabuğuna çözümlenir ve oturum açma “Sağlayıcılar yükleniyor...” yazısında takılı kalır.",
+    "proxy": "Üretimde TLS, her ana bilgisayar adı için HTTP-01 üzerinden sertifika alan Caddy’de sonlanır ve bunun için bir DNS sağlayıcı eklentisi gerekmez. Vekili 80 numaralı bağlantı noktasında yönetici ve web konteynerlerine, API’ye ise iç bağlantı noktasına yöneltin.",
+    "hops": "<code>NESSIE_API_TRUSTED_PROXY_HOPS</code> değerini API’nin önündeki vekil sayısına ayarlayın — tek bir ters vekilin arkasında 1. Varsayılanı <code>0</code>’dır; bu da <code>X-Forwarded-For</code> başlığını tamamen yok sayar. Bu tek bir karar, iki sonucu vardır: kimlik doğrulama hız sınırlarını da anahtarlar; bu yüzden çok düşükse her istemci vekilin kovasını paylaşır, çok yüksekse bir istemci kendi adresini sahteleyebilir. Düşük tutun ve ölçün.",
+    "subdomains": "Her kuruluşu ve ekibi kendi alt alan adında sunmak mümkündür ve varsayılan olarak kapalıdır. <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> ile yönetilir; ayarlanmamışsa kiracılar hiç ana bilgisayar adıyla yönlendirilmez ve o ayar yokken sertifika üretim kapısı <code>NESSIE_TLS_CHECK_KEY</code> her şeyi reddeder — bu, özelliği kullanmayan bir dağıtım için doğru varsayılandır.",
+    "health": {
+      "heading": "Sağlık denetimleri",
+      "columns": {
+        "endpoint": "Uç nokta",
+        "question": "Yanıtladığı soru"
+      },
+      "rows": {
+        "alive": "Bu süreç yaşıyor mu? Yalnızca boşaltmaya başladıktan sonra başarısız olur.",
+        "ops": "Dağıtım nasıl gidiyor? Bir kişi için bir rapor — worker kalp atışları, kuyruk derinliği, ölü işler — bir yoklama değil.",
+        "ready": "Bu replika yeni istekleri alabilir mi? Yük dengeleyicinin işaret etmesi gereken budur."
+      },
+      "drain": "<code>SIGTERM</code> alındığında API, olduğu yerde ölmek yerine boşaltır. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> bu boşaltmayı sınırlar ve varsayılanı 25 saniyedir; onu, orkestratörünüzün konteynere verdiği bekleme süresinin altında tutun, yoksa çalışma zamanı süreci önce öldürür ve boşaltmanın hiçbir faydası kalmaz."
+    }
+  },
+  "upgrading": {
+    "heading": "Yükseltme",
+    "steps": "Bir yükseltme, mevcut veritabanına karşı <code>prisma migrate deploy</code>, ardından tohumlar, ardından <code>reconcile</code> çalıştırmaktır. İlk dağıtımla aynı dört komut.",
+    "tested": "Yol, taze bir veritabanına karşı değil, bir kendi kendine barındıranın gerçekten izlediği rota için sınanır: CI, yirmi geçiş geride alınmış bir anlık görüntüyü geri yükler, güncel başa geçirir, şemayı doğrular ve çekirdek tablolar üzerinde bir duman denetimi çalıştırır. Bu kayan pencere içindeki her sürüm, kanıtlanmış bir yükseltme kaynağıdır. Geçiş klasörleri işlendikten sonra değiştirilemez; bir lint adımı, biri yeniden adlandırılır, yeniden numaralandırılır, silinir ya da değiştirilirse derlemeyi başarısız kılar; çünkü dördü de eski satırı kaydetmiş bir veritabanı için <code>migrate deploy</code>’u bozar.",
+    "parked": "<strong>Tek bir başarısız geçiş, ondan sonraki her dağıtımı durdurur.</strong> <code>migrate deploy</code>, ilk hatada durur ve sonraki her geçişi <code>P3009</code> ile reddeder; bu nedenle kurulum, biri elle temizleyene kadar eski sürümde kalır. Projenin kendi üretimi bir gün boyunca her dağıtımı bu şekilde reddetti. Birini temizlemek, başarısız geçişin gerçekten geri alındığını doğrulamak anlamına gelir — oluşturduğu hiçbir nesne var olmamalı, değiştirdiği her şey özgün biçiminde kalmalıdır — ve yalnızca ondan sonra geri alındı olarak çözmek. Yarım uygulanmış bir geçiş aday değildir.",
+    "backupGap": "Kendi kendine barındırılan Compose dağıtımı için yedekleme ve geri yükleme depoda belgelenmemiştir; bu nedenle bu sayfa bunun için bir yordam anlatmaz."
+  },
+  "scaling": {
+    "heading": "Tek bir makine ya da yönetilen bir bulut",
+    "proven": "Yukarıdaki tek sunuculu Docker Compose yolu kanıtlanmış olandır: projenin kendi üretimi tam olarak bunu çalıştırır — tek bir sunucuda; veritabanı, nesne depolama, API, worker, yönetici ve site, paylaşılan bir ters vekilin arkasında konteynerler olarak.",
+    "enforced": "Tek bir makineyi aşmak üç şeyi değiştirir ve bunların hepsi tavsiye değil, zorunlu kılınır. <code>local</code> mod dışında Nessie, API’yi ve worker’ı ayrı süreçler olarak ve her birinin birden fazla kopyası olarak çalıştırır; bu nedenle makinenin diskine tek bir sürecin sahip olduğunu varsayan her yetenek reddedilir: dosya sistemi nesne depolama (bir başlatma hatası), <code>docker</code> sağlayıcılı yürütme ortamı şablonları (etkisiz ve sağlama yüksek sesle başarısız olur) ve <code>file_read</code>, <code>file_write</code> ve <code>file_glob</code> yerleşik araçları (ajanın okuyabildiği başarısız bir araç sonucu). Her ret, ayarı, kipi ve bunun yerine ne kullanılacağını adlandırır.",
+    "cloud": "Yönetilen bir bulut için depo, Google Cloud’u hedefleyen bir Terraform ağacı taşır: <code>infrastructure/terraform/</code> içinde API bir Cloud Run hizmeti olarak en az bir örnekle — kalıcı bir Postgres <code>LISTEN</code> istemcisi tutar ve bakım taramaları çalıştırır; sıfıra ölçeklemek gerçek zamanlı teslimi durdurur — worker bir Cloud Run worker havuzu olarak, çünkü bir bağlantı noktası bağlamaz ve bir Hizmet asla hazır olmazdı; her dağıtımı geçitleyen bir geçiş işi, Cloud SQL for PostgreSQL 17 ve S3 uyumlu arka uç üzerinden erişilen bir GCS kovası.",
+    "unwalked": "<strong>Bu yol yazılmıştır, ama yürünmemiştir.</strong> Depo bunu açıkça söyler; bu sayfa da öyle: bunun için bir Google Cloud projesi yoktur, ağaçtaki hiçbir şey gerçek bir projeye karşı planlanmamış ya da uygulanmamıştır, GCS’e çok parçalı yükleme yolu gerçek bir kovaya karşı sınanmamıştır, worker havuzu kaynak türü doğrulanmamıştır ve içindeki güvenilir vekil atlama sayısı, ölçülmüş bir değer değil, ölçülmesi gereken bir yer tutucudur. Yönetici ve herkese açık site orada hiç modellenmemiştir. Doğrulayacağınız bir başlangıç noktası olarak ele alın; desteklenen bir dağıtım olarak değil.",
+    "dataPage": "Bir dağıtımın verisinin nerede yaşadığı, yazılımın neyi tuttuğu ve bilerek neyi tutmadığı ayrı bir sayfadadır: <eu>AB’de üretildi ve verileriniz nerede yaşar</eu>."
+  }
+}

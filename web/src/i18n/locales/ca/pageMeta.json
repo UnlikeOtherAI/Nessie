@@ -1,0 +1,216 @@
+{
+  "docs": {
+    "sidebar": "Documentació",
+    "categories": {
+      "agents": {
+        "label": "Agents",
+        "summary": "Crea agents, parla amb ells i posa’ls a treballar amb programacions i esdeveniments."
+      },
+      "projects": {
+        "label": "Projectes i taulers",
+        "summary": "Organitza la feina en projectes, taulers i tiquets, i fes-ne el seguiment en taulers de control."
+      },
+      "documents": {
+        "label": "Documents",
+        "summary": "Escriu, comparteix i sincronitza documents i fulls de càlcul amb persones i agents."
+      },
+      "clients": {
+        "label": "Clients i vendes",
+        "summary": "Respon els clients a tots els canals, mantén el CRM i contacta amb les llistes."
+      },
+      "computers": {
+        "label": "Ordinadors",
+        "summary": "Dona als agents un ordinador de veritat i fes-los funcionar amb els models d’IA que ja tens."
+      },
+      "connect": {
+        "label": "Instal·la i connecta",
+        "summary": "Instal·la Nessie, fes servir la seva API i connecta ChatGPT, Claude i les eines MCP."
+      }
+    },
+    "menu": {
+      "expand": "Mostra les pàgines de {{category}}"
+    },
+    "search": {
+      "label": "Cerca a la documentació",
+      "placeholder": "Cerca als documents",
+      "noResults": "No hi ha res a la documentació que coincideixi amb «{{query}}»."
+    }
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Departament de vendes",
+      "title": "El teu departament de vendes, amb agents que fan la feina de base",
+      "summary": "Els agents preparen les llistes de contactes, fan el primer contacte i cada seguiment. El teu equip de vendes parla amb les persones interessades."
+    },
+    "crm": {
+      "navLabel": "CRM i canals de clients",
+      "title": "Un CRM i tots els canals de clients, compartits amb els teus agents",
+      "summary": "Un CRM per a persones i agents, amb xat web, missatges de text, Facebook, Instagram, bústies compartides, butlletins i xarxes socials."
+    },
+    "employees": {
+      "navLabel": "Empleats digitals",
+      "title": "Empleats digitals dins del teu programari",
+      "summary": "Amb un fragment de codi, incorpores un agent de Nessie a l’aplicació web o al tauler d’administració que ja utilitza el teu equip."
+    },
+    "browsers": {
+      "navLabel": "Agents amb navegador",
+      "title": "Agents que naveguen com qualsevol persona",
+      "summary": "Inicia sessió en un compte una vegada i els agents podran treballar en qualsevol lloc web que utilitzi la teva empresa, amb connector o sense."
+    },
+    "docs": {
+      "navLabel": "Visió general",
+      "title": "Documentació de Nessie",
+      "summary": "Com treballar amb Nessie i els seus agents, i com configurar-los i connectar-los a les eines que ja fas servir."
+    },
+    "installation": {
+      "navLabel": "Allotjament empresarial",
+      "title": "Allotjar Nessie per a empreses",
+      "summary": "Desplega la plataforma Nessie a la infraestructura de la teva organització per a ús empresarial. Per connectar el teu ordinador personal o el del teu equip, instal·la Nessie Computer."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "L’API HTTP que hi ha darrere de cada client de Nessie i com autenticar-s’hi."
+    },
+    "connect": {
+      "navLabel": "Connectar ChatGPT i Claude",
+      "title": "Connectar ChatGPT, Claude i altres aplicacions d’IA",
+      "summary": "Afegeix Nessie a ChatGPT, Claude, Claude Code o qualsevol client MCP, i tria què pot fer en nom teu."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP i eines connectades",
+      "summary": "Connecta Nessie a servidors MCP i vincula un agent extern perquè pugui treballar a Nessie en nom teu."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Dona a un agent un ordinador real per treballar-hi, amb Linux, macOS o Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instal·lar Nessie Computer",
+      "title": "Configurar Nessie Computer",
+      "summary": "Instal·la, vincula i gestiona un ordinador que treballa amb els agents de Nessie."
+    },
+    "browsersGuide": {
+      "navLabel": "Navegadors",
+      "title": "Treballar al costat del navegador d’un agent",
+      "summary": "Observa el navegador d’un agent des de la conversa, mantén-lo en una finestra pròpia i pren-ne el control quan vulguis."
+    },
+    "docsClients": {
+      "navLabel": "Safata de Clients",
+      "title": "Atendre clients des de la safata de Clients",
+      "summary": "Respon, assigna i resol converses de clients de tots els canals amb els teus agents al costat."
+    },
+    "docsCrm": {
+      "navLabel": "Contactes i CRM",
+      "title": "Contactes i CRM",
+      "summary": "Afegeix i importa contactes, crea llistes i gestiona les fitxes de les persones i empreses a qui dones servei."
+    },
+    "docsChannels": {
+      "navLabel": "Canals de clients",
+      "title": "Connectar canals de clients",
+      "summary": "Aplega el xat web, Facebook, Instagram, el correu compartit i els missatges de text a Clients, i tria qui respon."
+    },
+    "docsNewsletters": {
+      "navLabel": "Butlletins i formularis",
+      "title": "Butlletins, formularis de subscripció i de contacte",
+      "summary": "Crea i envia un butlletí a una llista de contactes, consulta’n els resultats i recull subscripcions i missatges al teu lloc web."
+    },
+    "docsOutreach": {
+      "navLabel": "Contactes i safata de sortida",
+      "title": "Contactes i safata de sortida",
+      "summary": "Envia un missatge a tota una llista per correu o missatge de text, i revisa els missatges que els agents han preparat abans d’enviar-los."
+    },
+    "projectManagement": {
+      "navLabel": "Gestió de projectes",
+      "title": "Gestionar projectes amb agents als taulers",
+      "summary": "Taulers i tiquets on persones i agents treballen plegats, amb totes les tasques visibles i les regles escrites amb claredat."
+    },
+    "projectsGuide": {
+      "navLabel": "Projectes",
+      "title": "Projectes",
+      "summary": "Crea un projecte, tria qui el pot veure i mantén la feina, els documents i les converses en un sol lloc."
+    },
+    "boardsGuide": {
+      "navLabel": "Taulers i tiquets",
+      "title": "Taulers i tiquets",
+      "summary": "Organitza la feina d’un projecte en taulers, columnes i tiquets, i assigna’ls a persones o agents."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Fonts connectades",
+      "title": "Connectar GitHub, Jira, Linear o Trello",
+      "summary": "Afegeix feina de GitHub, Jira, Linear o Trello al tauler d’un projecte i tria si Nessie la pot modificar."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Taulers de control",
+      "title": "Taulers de control",
+      "summary": "Mostra dades actualitzades dels serveis connectats i dels tiquets d’un projecte, descrivint què vols veure."
+    },
+    "agents": {
+      "navLabel": "Agents d’IA",
+      "title": "Agents que treballen com a companys i responen davant teu",
+      "summary": "Descriu un agent en una conversa, dona-li només els permisos que necessita i mantén-ne el control mentre treballa."
+    },
+    "agentsGuide": {
+      "navLabel": "Agents",
+      "title": "Agents",
+      "summary": "Crea un agent, explica-li què ha de fer i tria què pot utilitzar i qui hi pot treballar."
+    },
+    "agentConversations": {
+      "navLabel": "Treballar amb un agent",
+      "title": "Treballar amb un agent",
+      "summary": "Parla amb agents en converses i canals, guia o atura la seva feina i respon les seves preguntes."
+    },
+    "agentAutomations": {
+      "navLabel": "Activadors i automatitzacions",
+      "title": "Activadors i automatitzacions",
+      "summary": "Programa un agent o activa’l quan arribi un correu, canviï un tiquet o es desi un document."
+    },
+    "documents": {
+      "navLabel": "Documents",
+      "title": "Documents",
+      "summary": "Organitza, redacta, comparteix i revisa documents i fitxers amb persones i agents que hi treballen plegats."
+    },
+    "spreadsheets": {
+      "navLabel": "Fulls de càlcul",
+      "title": "Fulls de càlcul",
+      "summary": "Crea, importa, edita i exporta fulls de càlcul en què persones i agents treballen alhora."
+    },
+    "folderSync": {
+      "navLabel": "Sincronitzar documents amb el teu ordinador",
+      "title": "Sincronitzar documents amb el teu ordinador",
+      "summary": "Mantén una còpia dels documents de l’equip en una carpeta del teu ordinador, sincronitzada en tots dos sentits."
+    },
+    "sharedDocuments": {
+      "navLabel": "Documents compartits",
+      "title": "Documents compartits on poden treballar els teus agents",
+      "summary": "Un lloc per als documents, fulls de càlcul i fitxers de l’equip, on els agents poden llegir i escriure amb tu i amb les mateixes regles d’accés."
+    },
+    "development": {
+      "navLabel": "Desenvolupament de programari",
+      "title": "Desenvolupar programari amb un agent CTO i els teus ordinadors",
+      "summary": "Un agent redacta els tiquets i els implementa als teus ordinadors amb Claude Code o Codex; des de Dev, respons a cada sessió de programació."
+    },
+    "developmentGuide": {
+      "navLabel": "Desenvolupament",
+      "title": "Desenvolupament",
+      "summary": "Configura l’agent CTO, envia tiquets als teus ordinadors i observa i respon les sessions de programació a Dev."
+    },
+    "localAi": {
+      "navLabel": "Els teus propis models d’IA",
+      "title": "Executar els agents amb la IA que ja tens",
+      "summary": "Utilitza el teu pla de Codex o Claude Code, o un model que s’executi al teu maquinari, amb qualsevol agent teu."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent de recerca comercial",
+      "title": "Configurar un agent de recerca comercial",
+      "summary": "Dona a un agent la teva llista d’empreses, deixa que les investigui i desi els resultats al CRM, i revisa tots els missatges que prepari abans d’enviar-los."
+    },
+    "localModelsGuide": {
+      "navLabel": "Models d’IA als teus ordinadors",
+      "title": "Models d’IA als teus ordinadors",
+      "summary": "Executa un agent amb Codex o Claude Code amb el teu propi pla, o amb un model allotjat amb Ollama o un altre servidor compatible amb OpenAI."
+    }
+  }
+}

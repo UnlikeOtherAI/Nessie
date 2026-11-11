@@ -1,0 +1,138 @@
+{
+  "purpose": {
+    "title": "Ne için",
+    "text": [
+      "Hiç kimsenin aynı mesajı kırk kez yazmadan çok sayıda müşteriye yazmanın iki yolu vardır. Bir <strong>toplu iletişim grubu</strong>, bir kişi listesindeki herkese, tek bir kısa mesaj ya da e-posta kanalı üzerinden, bir kez kontrol edilip gönderilen kısa bir iletidir. <strong>Outbox</strong>, bir ajanın her kişi için ayrı ayrı yazdığı iletileri tutar; örneğin bulduğu her kafeye bir tanıtım. Bunları tek tek kontrol edersiniz.",
+      "Bir kişi Gönder’e basmadan ya da zamanlamadan hiçbir şey gitmez. Bütün bir listeye tasarlanmış bir e-posta için bunun yerine bir <newsletters>bülten</newsletters> kullanın."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Gruplar</strong>, her grubu listeler; en üstte <strong>Yeni grup</strong> bulunur.",
+      "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Şablonlar</strong>, ekibinizin yeniden kullandığı metinleri tutar.",
+      "<strong>Kişiler</strong> altında bir kişi listesini açın ve onun için bir grup başlatmak üzere <strong>Bu listeye mesaj gönder…</strong>’a basın. Dar bir ekranda <strong>Diğer</strong> altındadır.",
+      "<strong>Clients</strong> › <strong>Outbox</strong>, Gelen kutusunun üstündedir: <strong>İncelenecek</strong>, <strong>Zamanlandı</strong>, <strong>Ajanda</strong>, <strong>Gönderildi</strong> ve <strong>Atlandı</strong>.",
+      "Bir ajan mesajları hazırladığında, konuşmanızdaki kartında <strong>Outbox’ta incele</strong> bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Clients’a bağlı bir kısa mesaj ya da e-posta kanalı ve o kanaldan yanıt verme izni. Bkz. <channels>Müşteri kanalları</channels>.",
+      "Ulaşmak istediğiniz insanlarla bir kişi listesi. Bkz. <lists>Kişiler ve CRM</lists>.",
+      "Pazarlama iletileri için, her kişinin kaydında doğrulanmış onay. Onayı olmayanlar sizin için dışarıda bırakılır."
+    ]
+  },
+  "batch": {
+    "title": "Bir listeye mesaj gönderin",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Toplu iletişim</strong>’e gidin ve <strong>Yeni grup</strong>’a basın.",
+      "Bir <strong>Ad</strong> verin. Yalnızca ekibiniz görür.",
+      "<strong>Gönderen</strong> altında kanalı, <strong>Kime</strong> altında ise kişi listesini seçin.",
+      "<strong>Amaç</strong>’ı seçin. <strong>Pazarlama</strong> yalnızca pazarlama onayı doğrulanmış kişilere ulaşır. <strong>Hizmet</strong>, bir kapanış gibi insanların bilmesi gereken şeyler içindir ve DUR diye yanıt vermiş kimseye asla ulaşmaz.",
+      "Onaylanmış bir şablon seçin ya da <strong>Kendi mesajımı yaz</strong>’ı seçip yazın. Bir e-postanın ayrıca bir <strong>Konu</strong>su da olmalıdır. Örneğin adı gibi bir alan ekleyin; her kişi kendi değerini alır.",
+      "<strong>Taslak oluştur</strong>’a basın. Grup sayfası açılır ve yaptığınız her değişikliği kaydeder.",
+      "Her kişiye kendi dilinde ulaşmak için <strong>Her kişi için çevir</strong>’i açın. <strong>Zamanlama</strong> altında <strong>Gönder’e bastığım anda</strong> ya da <strong>Seçtiğim bir zamanda</strong>’yı seçin.",
+      "<strong>İncele…</strong>’ye basın. Nessie listeyi okur; kimin ileti alacağını, kimin almayacağını ve nedenini, her dilde bir örneği ve tahmini maliyeti gösterir.",
+      "<strong>… kişiye gönder</strong>’e basın ya da bir zaman seçtiyseniz <strong>… kişi için zamanla</strong>’ya basın."
+    ],
+    "after": [
+      "Mesajlar dakikada birkaç tane gider ve sayfadan ayrılabilirsiniz. Her biri sıradan bir konuşmadır; bu nedenle bir yanıt Clients gelen kutusuna, geldiği grupla işaretlenmiş olarak düşer."
+    ],
+    "figure": {
+      "alt": "Bir grup için İncele ve gönder iletişim kutusu; kanalı, alıcıları, dışarıda bırakılan kişileri ve her dilde örnek bir mesajla.",
+      "caption": "İncele, bir şey gönderilmeden önce her dilin tam olarak ne söyleyeceğini ve kimin dışarıda bırakıldığını gösterir."
+    }
+  },
+  "delivery": {
+    "title": "Bir grup gönderilirken izleyin",
+    "text": [
+      "Grubu <strong>Gruplar</strong>’dan açın. Sayfa gönderilenleri, yanıtlananları, başarısız olanları, gönderilmeyenleri ve onaylanmayanları sayar; <strong>Alıcılar</strong> her kişiyi ve başına ne olduğunu listeler. <strong>Alıcıları göster</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar.",
+      "Gönderim durursa — örneğin yeterli kısa mesaj kredisi yoksa — sayfa nedenini söyler. Düzeltin ve <strong>Sürdür</strong>’e basın. Bir sağlayıcının sınırı yüzünden yapılan bir duraklatma kendiliğinden devam eder. Bir grubu durdurmak için <strong>Diğer</strong> › <strong>Göndermeyi durdur</strong>’u açın; zaten gönderilmiş iletiler geri alınamaz."
+    ]
+  },
+  "templates": {
+    "title": "Metinleri şablonlarda tutun",
+    "steps": [
+      "<strong>Clients</strong> › <strong>Toplu iletişim</strong> › <strong>Şablonlar</strong>’a gidin ve <strong>Yeni şablon</strong>’a basın.",
+      "<strong>Ad</strong>, <strong>Ne için</strong> ve <strong>Önce şurada yazıldı</strong> alanlarını doldurun, ardından <strong>Şablon oluştur</strong>’a basın.",
+      "Her kanal için metni yazın. Bir kısa mesaj en fazla 1.600 karakter olabilir; bir e-postanın bir konusu ve bir iletisi vardır.",
+      "Diğerlerini eklemek için <strong>Bir dil ekle</strong>’ye basın ya da ilk dilde <strong>Çevir…</strong>’ü kullanın.",
+      "WhatsApp için metnin menüsünü açın ve <strong>Onay için gönder</strong>’i seçin. Meta, bir konuşma açabilmeden önce her WhatsApp metnini denetler."
+    ],
+    "after": [
+      "Bir şablon, <strong>Şablon ekle</strong> ile gelen kutusundaki bir yanıta da konabilir."
+    ]
+  },
+  "outbox": {
+    "title": "Bir ajanın hazırladıklarını denetleyin",
+    "steps": [
+      "Bir kanal yöneticisinin, ekibinizin ajanını <strong>İstek üzerine</strong> ile kısa mesaj ya da e-posta kanalına eklemesini sağlayın. O ajanla olan bir konuşmada, mesajları göndermek yerine sizin denetlemeniz için hazırlamasını isteyin.",
+      "Ajan kaç tane hazırladığını söyleyen bir kart gönderir. <strong>Outbox’ta incele</strong>’ye basın ya da <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong>’i açın.",
+      "Bir mesaj açın. Mesaj önce gelir; kime gittiği ve kimden geldiği ile birlikte. Altında <strong>Bu mesaj neden</strong>, ajanın bunları neden seçtiğini, neyi bulduğunu ve kanıtı gösterir.",
+      "Akıl yürütmenin bir bölümünü bitirdiniz mi? Başlığına basarak katlayın. Bu cihazda açtığınız her mesaj için katlı kalır; yeniden açmak için tekrar basın.",
+      "İsterseniz konuyu ya da metni düzenleyin. <strong>Düzenlemelerimi geri al</strong>, ajanın sürümünü geri koyar.",
+      "<strong>E-posta gönder</strong> ya da <strong>Kısa mesaj gönder</strong>’e ya da daha sonra göndermek için <strong>Zamanla…</strong>’ya basın. Sonraki ileti açılır."
+    ],
+    "after": [
+      "Doğru değil mi? <strong>Ajana geri gönder…</strong>, notunuzla birlikte yeniden yazılmasını ister; bu, aynı istekten gelen her ileti için uygulanabilir. <strong>Atla</strong> bir iletiyi bir kenara koyar; <strong>Yeniden incele</strong> onu geri getirir.",
+      "Bir şirket listesini araştırıp her biri için bir ileti hazırlayan bir ajan kurmak için bkz. <salesAgent>Bir satış araştırma ajanı kurun</salesAgent>."
+    ],
+    "figure": {
+      "alt": "Outbox; incelenecek hazırlanmış e-postaların bir listesi ve yanında açık bir tanesi: önce e-posta, ardından ajanın o kişiyi neden seçtiği.",
+      "caption": "Hazırlanan her ileti ajanın nedenlerini ve kanıtını taşır; böylece hızlıca karar verebilirsiniz."
+    }
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "Taslak",
+        "meaning": "Kurulmakta olan bir grup. Hiçbir şey gönderilmez."
+      },
+      {
+        "term": "Önerildi",
+        "meaning": "Bir ajan grubu yazdı ve bir kişinin onaylamasını bekliyor."
+      },
+      {
+        "term": "Zamanlandı",
+        "meaning": "Grup, gösterilen saatte gider. Bir şeyi değiştirmek için iptal edin."
+      },
+      {
+        "term": "Gönderiliyor",
+        "meaning": "İletiler dakikada birkaç tane gidiyor."
+      },
+      {
+        "term": "Duraklatıldı",
+        "meaning": "Gönderim durdu. Sayfa, sizi bekleyip beklemediğini ya da kendiliğinden devam edip etmediğini söyler."
+      },
+      {
+        "term": "Gönderilmedi",
+        "meaning": "Listedeki bir kişi, nedeniyle birlikte dışarıda bırakıldı: DUR diye yanıt verdi, onay yok, numara yok ya da son 24 saatte bir grup."
+      },
+      {
+        "term": "Onaylanmadı",
+        "meaning": "Sağlayıcı iletiyi aldı ama ulaşıp ulaşmadığını hiç söylemedi. Yeniden gönderilmez; böylece kimse iki kez almaz."
+      },
+      {
+        "term": "İncelenecek",
+        "meaning": "Outbox’ta bir kişinin bakmasını bekleyen hazırlanmış bir ileti."
+      },
+      {
+        "term": "Ajanda",
+        "meaning": "Bir notla size geri gönderdiğiniz ve ajanın yeniden yazmasını beklediğiniz bir ileti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir grup en fazla 500 kişiye ulaşır ve kimse 24 saat içinde birden fazla grup almaz.",
+      "Pazarlama kısa mesajlarına bir çıkış satırı, pazarlama e-postalarına ise bir abonelikten çıkma bağlantısı, sizin için eklenir.",
+      "Bir ajan bir grup önerdiğinde, o kanalın bir yöneticisi bunu kendi konuşmasındaki karttan onaylar.",
+      "WhatsApp grupları kurabilir ve şablonlarının onaylanmasını sağlayabilirsiniz, ancak WhatsApp grupları henüz teslim edilmiyor. Şimdilik kısa mesaj ya da e-posta kullanın.",
+      "Outbox, kısa mesaj ve e-posta kanallarında çalışır. Kişisel Asistan Outbox iletileri hazırlamaz; bunu kanaldaki bir ajan yapar."
+    ]
+  }
+}

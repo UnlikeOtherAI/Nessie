@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Untuk apa proyek",
+    "text": [
+      "Sebuah proyek menampung satu bagian pekerjaan dari awal hingga selesai: papan dan tiketnya, dokumennya, percakapannya, dan dasbornya. Orang dan agen bekerja di dalamnya berdampingan, dan setiap orang yang membukanya melihat gambaran yang sama tentang apa yang sudah selesai, apa yang terlambat, dan siapa memegang apa."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Proyek</strong> di navigasi utama mencantumkan proyek di tim Anda. Perluas salah satunya untuk menjangkau <strong>Ikhtisar</strong>, <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, dan <strong>Pengaturan</strong>-nya.",
+      "<strong>Telusuri semua proyek</strong>, di bawah daftar, menampilkan setiap proyek dalam organisasi Anda, termasuk yang tidak Anda ikuti.",
+      "<strong>Proyek baru</strong>, di bawah daftar, dan <strong>Buat baru</strong> → <strong>Proyek</strong> sama-sama memulai proyek baru.",
+      "Di ponsel, menyentuh sebuah proyek membuka papannya; bagian lainnya ada di daftar yang sama."
+    ]
+  },
+  "before": {
+    "title": "Sebelum Anda mulai",
+    "text": [
+      "Anda perlu masuk ke sebuah tim. Sebuah proyek termasuk dalam tim tempat Anda bekerja, dan tidak ada isinya yang ditampilkan kepada tim lain."
+    ]
+  },
+  "create": {
+    "title": "Buat proyek",
+    "steps": [
+      "Di <strong>Proyek</strong>, pilih <strong>Proyek baru</strong>.",
+      "Beri <strong>Nama</strong>.",
+      "Pilih <strong>Visibilitas</strong>-nya: <strong>Publik</strong> atau <strong>Dilindungi</strong>. Anda dapat mengubahnya nanti.",
+      "Pilih <strong>Buat proyek</strong>."
+    ],
+    "after": [
+      "Proyek baru memiliki satu papan, <strong>Papan utama</strong>, dengan kolom Akan dikerjakan, Sedang dikerjakan, Tinjauan, dan Selesai, serta jenis tiket Bug, Feature, dan Epic. Ganti nama atau ubah salah satunya; lihat <boards>Papan dan tiket</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Ikhtisar",
+    "text": [
+      "<strong>Ikhtisar</strong> adalah halaman depan proyek. Kotak-kotaknya membuka <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Saluran</strong>, <strong>Orang</strong>, dan <strong>Pengaturan</strong>, masing-masing dengan hitungan singkat: tiket yang masih terbuka, kapan dokumen terakhir berubah, berapa banyak saluran dan orang yang ada.",
+      "Di bawah kotak, <strong>Pekerjaan Anda</strong> mencantumkan tiket terbuka yang ditugaskan kepada Anda, dengan penghitung untuk <strong>Terlambat</strong>, <strong>Mendesak</strong>, <strong>Gagal</strong>, dan <strong>Menunggu persetujuan</strong>. <strong>Dokumen terbaru</strong> mencantumkan apa yang paling baru ditulis atau diubah."
+    ]
+  },
+  "people": {
+    "title": "Orang dan visibilitas",
+    "text": [
+      "Anggota adalah orang-orang yang bekerja di proyek. Anggota mana pun, serta pemilik atau admin organisasi mana pun, dapat mengubah proyek: pengaturannya, orang, papan, kolom, dan bidangnya."
+    ]
+  },
+  "addPeople": {
+    "title": "Tambah atau hapus orang",
+    "steps": [
+      "Buka <strong>Pengaturan</strong> proyek dan pilih <strong>Orang</strong>. <strong>Anggota</strong> di bagian atas sebagian besar halaman proyek membuka daftar yang sama.",
+      "Di bawah <strong>Tambahkan ke proyek ini</strong>, cari orangnya dan pilih <strong>Tambah</strong>.",
+      "Untuk mengeluarkan seseorang, pilih <strong>Hapus dari proyek</strong> di sebelah namanya."
+    ],
+    "after": [
+      "Jika proyek mencerminkan sebuah tim dari penyedia masuk Anda, orangnya dikelola di sana, dan daftar akan menyebutkannya."
+    ]
+  },
+  "visibility": {
+    "title": "Publik atau dilindungi",
+    "items": [
+      "<strong>Publik</strong>: siapa pun dalam organisasi dapat menemukan proyek dan membukanya.",
+      "<strong>Dilindungi</strong>: hanya anggota dan administrator yang dapat membukanya. Orang lain melihatnya dengan gembok di <strong>Telusuri semua proyek</strong>, dengan namanya, deskripsinya, dan anggotanya, sehingga mereka tahu kepada siapa harus bertanya."
+    ],
+    "after": [
+      "Ubah di <strong>Pengaturan</strong> → <strong>Umum</strong> → <strong>Visibilitas</strong>. Halaman menjelaskan arti perubahan itu segera setelah Anda membuatnya."
+    ]
+  },
+  "agents": {
+    "title": "Agen dalam proyek",
+    "text": [
+      "Agen bukan anggota; mereka bekerja dalam proyek melalui apa yang Anda berikan kepada mereka. Tugaskan tiket kepada agen, tambahkan agen ke salah satu saluran proyek, atau biarkan Manajer Proyek menyiapkan papan agar agen mengambil pekerjaan dengan sendirinya. <boards>Papan dan tiket</boards> menjelaskan masing-masing.",
+      "Pekerjaan pengodean yang dilakukan agen di komputer Anda dijelaskan dalam <development>Pengembangan</development>. Komputer yang dibagikan dengan proyek tercantum di <strong>Pengaturan</strong> → <strong>Komputer</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumen, percakapan, dan dasbor",
+    "items": [
+      "<strong>Dokumen</strong> adalah ruang dokumen proyek itu sendiri: catatan, lembar kerja, berkas, dan folder. Siapa pun yang dapat membuka proyek dapat membacanya, dan agen yang mengerjakan tiket proyek dapat menggunakannya.",
+      "<strong>Saluran</strong> di ikhtisar membuka percakapan proyek yang paling sibuk. Untuk menambahkan satu, buka <strong>Saluran</strong> di navigasi utama, buka menu pada baris proyek, lalu pilih <strong>Tambahkan saluran ke proyek</strong>.",
+      "<strong>Dasbor</strong> menampilkan angka langsung dari layanan yang dihubungkan proyek. Mulai dari <strong>Dasbor kosong</strong>, atau jelaskan apa yang Anda inginkan dengan <strong>Tanyakan kepada Perancang Dasbor</strong>; lihat <dashboards>Dasbor</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nama, deskripsi, dan gambar",
+    "text": [
+      "<strong>Pengaturan</strong> → <strong>Umum</strong> memuat <strong>Nama</strong>, <strong>Deskripsi</strong>, dan <strong>Gambar proyek</strong> — sebuah emoji atau foto yang diunggah. Perubahan tersimpan saat Anda membuatnya. Setiap orang dalam organisasi dapat membaca nama, deskripsi, dan anggotanya, bahkan dari proyek yang dilindungi."
+    ]
+  },
+  "shortcut": {
+    "title": "Tambahkan pintasan",
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Umum</strong> proyek.",
+      "Aktifkan <strong>Tambahkan ke bilah sisi/tab</strong>."
+    ],
+    "after": [
+      "Proyek kini memiliki tempatnya sendiri di bilah sisi Anda, atau di bilah tab di ponsel, dengan gambarnya. Pintasan itu hanya milik Anda: ia tidak mengubah navigasi orang lain, dan Anda tidak perlu dapat mengedit proyek untuk menambahkannya. Proyek yang diarsipkan, atau yang tidak lagi dapat Anda buka, akan hilang dari daftar."
+    ]
+  },
+  "archive": {
+    "title": "Arsipkan proyek",
+    "steps": [
+      "Di <strong>Proyek</strong>, buka menu pada baris proyek.",
+      "Pilih <strong>Arsipkan proyek</strong>, lalu konfirmasi dengan <strong>Arsipkan proyek</strong>."
+    ],
+    "after": [
+      "Proyek yang diarsipkan pindah ke <strong>Proyek yang diarsipkan</strong> di bagian bawah daftar. Semua isinya masih dapat dibaca, tetapi tidak ada yang dapat mengeditnya atau menambahkan dokumen, papan, atau dasbor, dan dasbornya tetap menyimpan data yang dimilikinya. Untuk mengembalikannya, buka menu pada barisnya di sana dan pilih <strong>Pulihkan</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Hapus proyek",
+    "steps": [
+      "Buka <strong>Pengaturan</strong> → <strong>Umum</strong> proyek.",
+      "Di bawah <strong>Hapus proyek</strong>, pilih <strong>Hapus proyek</strong>, lalu <strong>Hapus</strong>."
+    ],
+    "after": [
+      "Penghapusan tidak dapat dibatalkan. Nessie menolak selama proyek masih memuat dokumen atau memiliki komputer yang dibagikan dengannya, dan menautkan Anda ke masing-masing, sehingga tidak ada yang hilang secara tidak sengaja. Proyek yang mencerminkan sebuah tim tidak dapat dihapus. Jika Anda hanya ingin menyingkirkannya, arsipkan saja."
+    ]
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "items": [
+      "<strong>Anggota</strong>: orang yang ditambahkan ke proyek. Anggota dapat mengubahnya.",
+      "<strong>Publik</strong> dan <strong>Dilindungi</strong>: siapa yang dapat membuka proyek, seperti dijelaskan di atas.",
+      "<strong>Berbintang</strong>: proyek yang Anda beri bintang, disimpan di bagian atas daftar Anda.",
+      "<strong>Diarsipkan</strong>: hanya-baca sampai seseorang memulihkannya."
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Sebuah proyek termasuk dalam satu tim. Tim-tim dalam sebuah organisasi terpisah: tim lain tidak pernah melihat proyek Anda, bahkan administratornya sekalipun.",
+      "Hanya anggota, serta pemilik dan admin organisasi, yang dapat mengubah proyek. Siapa pun yang lain yang dapat membukanya dapat membacanya dan mengerjakan tiket yang diberikan kepada mereka."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Ikhtisar sebuah proyek: daftar Proyek di sebelah kiri dengan proyek diperluas menjadi Ikhtisar, Papan, Dokumen, Dasbor, dan Pengaturan, dan di sebelah kanan kotak untuk Papan, Dokumen, Dasbor, Saluran, Orang, dan Pengaturan di atas pekerjaan orang tersebut serta dokumen terbaru.",
+      "caption": "Ikhtisar sebuah proyek, dengan bagiannya di daftar Proyek."
+    },
+    "create": {
+      "alt": "Dialog Buat proyek dengan kolom Nama, pilihan Visibilitas yang diatur ke Publik, dan tombol Buat proyek.",
+      "caption": "Membuat proyek."
+    },
+    "people": {
+      "alt": "Pengaturan Orang proyek: tiga anggota dengan alamat email dan tombol hapus, dan di bawahnya Tambahkan ke proyek ini dengan tombol Tambah.",
+      "caption": "Pengaturan → Orang."
+    },
+    "archive": {
+      "alt": "Dialog berjudul Arsipkan Spring menu launch? yang menjelaskan bahwa semuanya masih dapat dijelajahi tetapi tidak ada yang dapat mengedit, dengan tombol Batal dan Arsipkan proyek.",
+      "caption": "Pengarsipan membuat semuanya tetap dapat dibaca."
+    }
+  }
+}

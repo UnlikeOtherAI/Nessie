@@ -1,0 +1,125 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Jaunumu vēstule ir viens noformēts e-pasts, kas nosūtīts vienreiz vienam kontaktu sarakstam no jūsu pašas pastkastes. Jūs to veidojat no blokiem, pārbaudāt savā iesūtnē, nosūtāt vai ieplānojat un redzat, kas to atvēra, uz ko noklikšķināja un kas atteicās.",
+      "Reģistrācijas veidlapas un kontaktveidlapas ir veids, kā cilvēki no jūsu tīmekļa vietnes nonāk jūsu sarakstos. Aģents var sagatavot kampaņu jums, bet nosūta to tikai persona."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> ir četras rindas: <strong>Kampaņas</strong>, <strong>Rezultāti</strong>, <strong>Reģistrācijas veidlapas</strong> un <strong>Iestatījumi</strong>.",
+      "<strong>Klienti</strong> › <strong>Kontakti</strong> › <strong>Kontaktveidlapas</strong> satur veidlapas, caur kurām cilvēki raksta jums.",
+      "Atveriet kontaktu sarakstu un nospiediet <strong>Sūtīt jaunumu vēstuli šim sarakstam</strong> vai <strong>Reģistrācijas veidlapa šim sarakstam</strong>, un saraksts jau ir izvēlēts."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Komandas pastkaste, no kuras sūtīt, savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Atbildes nonāk tajā.",
+      "Kontaktu saraksts. Skatiet <lists>Kontakti un CRM</lists>.",
+      "Jūsu pasta adrese sadaļā <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Sūtīšana</strong>. Tā tiek drukāta katra e-pasta kājenē."
+    ]
+  },
+  "campaign": {
+    "title": "Uzrakstiet un nosūtiet kampaņu",
+    "steps": [
+      "Dodieties uz <strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> › <strong>Kampaņas</strong> un nospiediet <strong>Jauna kampaņa</strong>.",
+      "Dodiet tai <strong>Nosaukumu</strong> savai komandai, izvēlieties, kam <strong>Sūtīt</strong>, izvēlieties izkārtojumu vai dizainu sadaļā <strong>Sākt no</strong> un nospiediet <strong>Izveidot kampaņu</strong>.",
+      "Kampaņas lapa uzskaita, kas vēl nepieciešams, sadaļā <strong>Pārbaudīt pirms sūtīšanas</strong>. Izvēlieties adresi <strong>No</strong> un uzrakstiet <strong>Tematu</strong> un <strong>Priekšskatījuma tekstu</strong>.",
+      "Nospiediet <strong>Uzrakstīt e-pastu</strong>. Atveras redaktors.",
+      "Pievienojiet blokus — <strong>Virsraksts</strong>, <strong>Teksts</strong>, <strong>Attēls</strong>, <strong>Poga</strong>, <strong>Kolonnas</strong> un citus — un iestatiet fontus un krāsas sadaļā <strong>E-pasta stils</strong>. Tas saglabājas, kamēr strādājat. Nospiediet <strong>Gatavs</strong>, lai atgrieztos.",
+      "Nospiediet <strong>Sūtīt testu uz manu iesūtni</strong> un izlasiet to kā saņēmējs.",
+      "Nospiediet <strong>Sūtīt…</strong>. Nessie nolasa sarakstu un jums pasaka, kas ir izlaists un kāpēc. Nospiediet <strong>Sūtīt … cilvēkiem</strong> vai izmantojiet <strong>Ieplānot…</strong>, lai izvēlētos laiku."
+    ],
+    "after": [
+      "Redaktorā atveriet <strong>Asistents</strong> virsrakstjoslā vai zem <strong>Vairāk lapas darbību</strong>. Vispirms atveras izcelts <strong>Jaunumu vēstules dizainers</strong>: lūdziet tam uzrakstīt, pārkārtot vai noformēt e-pastu. <strong>Palīdzība</strong> dod rakstiskas norādes, un <strong>Asistents</strong> piedāvā vispārīgu palīdzību ar lapu. Aizverot un atverot atkal, jūs atgriežaties pie Jaunumu vēstules dizainera ar saglabātu sarunu.",
+      "E-pasti tiek nosūtīti apmēram divdesmit minūtē. Nosūtītu e-pastu nevar atsaukt, un nosūtītu kampaņu nevar rediģēt; izmantojiet <strong>Dublēt</strong>, lai no tās sāktu jaunu."
+    ],
+    "figure": {
+      "alt": "Jaunumu vēstules redaktors ar e-pastu, kas sastāv no virsraksta, attēla, teksta un pogas, un bloku saraksts blakus tam.",
+      "caption": "Redaktors: bloki pa kreisi, e-pasts tā, kā tas izskatīsies, vidū."
+    }
+  },
+  "report": {
+    "title": "Redziet, kā kampaņa veicās",
+    "text": [
+      "Atveriet nosūtītu kampaņu. <strong>Pārskats</strong> rāda, cik atvēra, noklikšķināja, atteicās un kuriem neizdevās piegādāt, katru salīdzinājumā ar jūsu vidējo, pirmās 24 stundas, kuras saites tika noklikšķinātas un kāpēc cilvēki aizgāja. <strong>Saņēmēji</strong> uzskaita katru personu un to, ko viņi darīja, un <strong>Rādīt</strong> to sašaurina, piemēram, līdz visiem, kas neatvēra.",
+      "<strong>Nosūtīt atkārtoti…</strong> sūta kampaņu vēlreiz cilvēkiem, kas kopš tā laika pievienojās sarakstam, vai tiem, kas to neatvēra. <strong>Jaunumu vēstule</strong> › <strong>Rezultāti</strong> salīdzina visas jūsu kampaņas izvēlētā periodā."
+    ],
+    "figure": {
+      "alt": "Nosūtītas kampaņas pārskats ar kartītēm atvērtajiem, noklikšķinātajiem, atteikušajiem un neizdevušos piegādēm un pirmo 24 stundu diagrammu.",
+      "caption": "Pārskats salīdzina katru kampaņu ar jūsu vidējo."
+    }
+  },
+  "followUp": {
+    "title": "Ļaujiet aģentam sekot",
+    "text": [
+      "Kampaņā <strong>Kas seko</strong> nosauc aģentu vai <strong>Nevienu</strong>. Aģents uzzina, kas atvēra, noklikšķināja vai atteicās, pa partijām, un var rakstīt viņiem. Viss, ko tas vēlas nosūtīt, gaida, kamēr persona to apstiprina. Iestatiet noklusējumu katrai jaunumu vēstulei vai vienu katram sarakstam sadaļā <strong>Iestatījumi</strong> › <strong>Kas seko</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Vāciet reģistrācijas savā tīmekļa vietnē",
+    "steps": [
+      "Dodieties uz <strong>Jaunumu vēstule</strong> › <strong>Reģistrācijas veidlapas</strong> un nospiediet <strong>Jauna reģistrācijas veidlapa</strong>.",
+      "Izvēlieties sarakstu, kuram cilvēki pievienojas sadaļā <strong>Cilvēki pievienojas</strong> — vai ļaujiet veidlapai izveidot savu jaunu sarakstu — un <strong>Valodu</strong>. Nospiediet <strong>Izveidot veidlapu</strong>.",
+      "Cilnē <strong>Veidlapa</strong> uzrakstiet, ko veidlapa saka, pievienojiet vārda vai uzvārda lauku, ja vēlaties, izvēlieties <strong>Izskatu</strong> un izvēlieties pastkasti, no kuras nāk apstiprinājuma e-pasts.",
+      "Sadaļā <strong>Pievienot savai vietnei</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet to savā tīmekļa vietnē vai dalieties ar <strong>Saiti uz veidlapu</strong>, ko mitina Nessie."
+    ],
+    "after": [
+      "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz."
+    ]
+  },
+  "contact": {
+    "title": "Pieņemiet ziņas ar kontaktveidlapu",
+    "steps": [
+      "Dodieties uz <strong>Kontakti</strong> › <strong>Kontaktveidlapas</strong> un nospiediet <strong>Jauna kontaktveidlapa</strong>.",
+      "Izvēlieties sarakstu, kuram cilvēki pievienojas, un <strong>Valodu</strong>, pēc tam nospiediet <strong>Izveidot veidlapu</strong>.",
+      "Cilnē <strong>Veidlapa</strong> iestatiet <strong>Laukus</strong> — e-pasts, vārds, tālrunis, ziņojums, izvēles, izvēles rūtiņas — un sadaļā <strong>Paziņot šai pastkastei</strong> izvēlieties, kas katrai ziņai saņem e-pastu.",
+      "Nokopējiet kodu no <strong>Pievienot savai vietnei</strong> vai dalieties ar saiti."
+    ],
+    "after": [
+      "Katra ziņa tiek saglabāta cilnē <strong>Ziņojumi</strong>, un persona tiek sasaistīta ar ierakstu jūsu CRM vai pievienota kā jauns ieraksts. Mārketinga izvēles rūtiņa nekad nav obligāta. Tas, kas to atzīmē, saņem apstiprinājuma e-pastu, un kampaņas sasniedz viņus tikai pēc apstiprinājuma."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Melnraksts",
+        "meaning": "Kampaņa, kas tiek rakstīta. Tā saglabājas pati, un nekas netiek nosūtīts."
+      },
+      {
+        "term": "Ieplānots",
+        "meaning": "Tā tiek nosūtīta norādītajā laikā. <strong>Atcelt plānojumu</strong> atgriež to melnrakstā."
+      },
+      {
+        "term": "Sūta",
+        "meaning": "Tiek sūtīts, ar to, cik jau aizgājuši."
+      },
+      {
+        "term": "Pauzēts",
+        "meaning": "Jūsu e-pasta pakalpojumu sniedzējs pieprasīja pauzi vai pastkasti nevarēja sasniegt. Lapa saka, kad tā turpināsies."
+      },
+      {
+        "term": "Izlaists",
+        "meaning": "Sarakstā, bet nav nosūtīts: atteicies, atteicies no mārketinga, iepriekš neizdevās piegādāt, nav adreses vai dublēta adrese."
+      },
+      {
+        "term": "Pieņem reģistrācijas",
+        "meaning": "Reģistrācijas veidlapa darbojas. Tā apstājas, ja tai nav saraksta vai pastkastes apstiprinājumam."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Katrs e-pasts ietver kājeni ar atteikšanās saiti sarakstam un katrai jaunumu vēstulei no jūsu komandas. Atteikšanās darbojas uzreiz.",
+      "E-pasts tiek sūtīts valodā, kurā to rakstāt. Tikai kājene seko valodai, kas iestatīta sūtītājam.",
+      "Ikviens komandā var rakstīt un sūtīt komandas sarakstiem no pastkastes, no kuras drīkst sūtīt.",
+      "Attēli nāk no vienas Dokumentu mapes, ko izvēlaties sadaļā <strong>Iestatījumi</strong> › <strong>Attēli</strong>.",
+      "Lai apturētu robotus jūsu veidlapās, pievienojiet Cloudflare Turnstile vai hCaptcha sadaļā <strong>Iestatījumi</strong> › <strong>Surogātpasta aizsardzība</strong>."
+    ]
+  }
+}

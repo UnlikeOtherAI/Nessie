@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Co je Nessie Computer",
+    "agentHasNoComputer": "Agent v Nessie nemá počítač. Umí číst, co je v Nessie, mluvit s lidmi a volat připojené nástroje po síti — ale nemůže otevřít soubor na notebooku, spustit příkaz ani se podívat na stránku, která existuje jen za něčím přihlášením. Nessie Computer je způsob, jak mu dát stroj, na kterém bude pracovat.",
+    "daemon": "Nessie Computer je malá aplikace, kterou instalujete na počítač, který vlastníte. Připojuje se směrem ven k vaší instanci Nessie, dokazuje, který stroj to je, klíčem, který nikdy neopustí hostitele, a pak nabízí pevně danou, pojmenovanou sadu operací — nic jiného. Práce přichází jako jednotlivé podepsané příkazy; výsledky se vracejí jako omezená, strukturovaná potvrzení. Stroj nikdy nepřijme příchozí připojení z Nessie.",
+    "isNot": "Stojí za to být přesný v tom, čím Nessie Computer <strong>není</strong>, protože většina nástrojů pro vzdálený přístup je něčím z tohoto a Nessie Computer je záměrně ničím z toho. Není tu SSH, žádný všeobecný vzdálený shell, žádné připojování k terminálovému multiplexeru, který už máte otevřený, žádný standardní vstup na straně cloudu a žádný obecný síťový proxy. Není to server MCP ani kontejner či cloudové prostředí pro spouštění — Nessie takové věci už má a jsou to jiné věci. Počítač je koncový bod nesoucí oprávnění s uzavřeným seznamem operací, a tento seznam je celý povrch.",
+    "development": "Chcete-li počítači zadat programátorskou práci — úkoly, které agent bere, a relace Claude Code a Codexu, které sledujete a na které odpovídáte v Dev — viz <development>Vývoj</development>. Chcete-li, aby vaši agenti z něj používali AI — Codex, Claude Code nebo model, který hostujete — viz <localModels>modely AI na vašich vlastních počítačích</localModels>.",
+    "owner": {
+      "heading": "Kdo může počítač používat",
+      "intro": "Počítač patří osobě, která ho připojila, a zpočátku je jen její. Ta osoba nebo kdokoli, koho jmenuje správcem, rozhoduje, kdo jiný ho smí na počítači používat, na záložce <strong>Lidé</strong>, a které agenty na záložce <strong>Agenti</strong>.",
+      "headers": {
+        "scope": "Kdo",
+        "invoke": "Co může dělat",
+        "manage": "Jak to získá"
+      },
+      "rows": [
+        {
+          "scope": "Vlastník",
+          "invoke": "Používá ho, spravuje ho a odpovídá na jeho programátorské relace a zavírá je. Každá relace na něm běží pod touto osobou.",
+          "manage": "Připojením počítače. Vlastnictví nepřechází na nikoho jiného."
+        },
+        {
+          "scope": "Jmenovaná osoba",
+          "invoke": "<strong>Může používat</strong>: spustí kteréhokoli agenta, který na něm smí běžet, pro svou vlastní práci. <strong>Správce</strong>: navíc spravuje jeho agenty, sdílení a životní cyklus.",
+          "manage": "<strong>Přidat lidi</strong> na záložce Lidé."
+        },
+        {
+          "scope": "Projekt",
+          "invoke": "Jeho členové ho používají pro práci na tomto projektu.",
+          "manage": "<strong>Přidat projekt</strong> na záložce Lidé."
+        },
+        {
+          "scope": "Každý v týmu",
+          "invoke": "Každý v týmu, teď i později, ho může používat.",
+          "manage": "Přepínač <strong>Všichni v</strong> na záložce Lidé."
+        }
+      ],
+      "lastAdmin": "Sdílení s projektem nebo s celým týmem také umožní správcům týmu počítač spravovat. Vlastnictví organizace samo o sobě nedává přístup k něčím osobnímu počítači a počítač připojený k jednomu týmu se v jiném nikdy neobjeví. Používání počítače neotevírá cizí konverzace na něm."
+    }
+  },
+  "operations": {
+    "heading": "Co s ním agent opravdu může dělat",
+    "intro": "Slovník operací je pevně zapsán v kódu, není nastavován pro každé nasazení. Dělí se na dvě části a to rozhodne, co musíte nainstalovat: některé operace Nessie Computer obsluhuje z vlastního dočasného adresáře bez jakéhokoli virtuálního stroje, a zbytek potřebuje hostovský virtuální stroj pro každou relaci na hostiteli.",
+    "headers": {
+      "operation": "Operace",
+      "does": "Co dělá",
+      "guest": "Hostovský VM"
+    },
+    "yes": "Ano",
+    "no": "Ne",
+    "rows": {
+      "fileRead": "Vypisuje a čte soubory pod jedním kořenem pracovního prostoru zvoleným při párování.",
+      "fileWrite": "Zapisuje do konceptu s copy-on-write tohoto pracovního prostoru. Skutečný kořen nikdy neotevře pro zápis.",
+      "review": "Hlásí, co koncept změnil — až 100 relativních cest s druhem a počtem bajtů, plus digest manifestu. Neobsahuje obsah souborů.",
+      "stop": "Ukončí relaci, kterou vlastní daný běh.",
+      "run": "Spustí jeden příkaz jako vektor argumentů bez shellu v hostovi bez odchozího provozu. Na této cestě nikde není řetězec shellu.",
+      "browser": "Ovládá prohlížeč uvnitř hosta proti seznamu původů nastavenému na stroji. Pozorování vrací omezený strom přístupnosti a volitelně zmenšený obrázek; akce jsou navigace, klik, psaní, stisk a posun vůči uzlu, který agent právě pozoroval — nikdy selektor, souřadnice ani skript.",
+      "coding": "Spustí spravovanou relaci Codexu v hostovi a čte zpět typovaný stav životního cyklu. Není tu žádné připojení k terminálu ani kanál pro výzvy: agent zjistí, zda relace běží, ne co je na její obrazovce.",
+      "promote": "Použije zkontrolovaný koncept na skutečný pracovní prostor. Je to jediná operace, která zapisuje na hostitele, a záměrně ji modelům vůbec nenabízí."
+    },
+    "bundle": "Operace, které nepotřebují hosta, tvoří <strong>balík pracovního prostoru</strong>. Hostitel, který nemůže spustit hosta, není rozbitý počítač: připojí se normálně, ohlásí svůj sandboxový backend jako <code>none</code> a nabídne balík pracovního prostoru a nic dalšího. Do tohoto stavu se dostane edice Windows bez Hyper-V nebo linuxový stroj, jehož uživatel nemůže používat <code>/dev/kvm</code>, a rozhraní to pojmenuje, místo aby selhalo nejasně.",
+    "browserNote": "Práci v prohlížeči agent nikdy nespustí sám od sebe. Běžná cesta vazby jedné operace odmítá <code>browser.open</code> i <code>browser.observe</code> bez výjimky; běh prohlížeče spustí člověk z kanálu jako jeden balík čtyř operací na čerstvém běhu a žádnou další vazbu už do něj přidat nelze. Spravované relace programování fungují stejně.",
+    "unavailable": "V kódu existují ještě dvě skupiny a jsou záměrně nedostupné. Operace pro ovládání karty Chrome, do které jste už přihlášeni, mají úplnou místní implementaci a rozšíření pro nativní zasílání zpráv, ale řídicí rovina je odmítá inzerovat, dokud server nemůže prokázat, že původní konverzace byla soukromá, a zaznamenat, kdo co zveřejnil — základ je záměrně neaktivní a rozšíření není dodáváno v žádném instalátoru. A několik operací programování — připojení, výzva, přerušení a zavření — je pojmenováno ve schématu, ale nemá implementaci, takže je nelze udělit."
+  },
+  "how": {
+    "heading": "Jak to funguje",
+    "outbound": {
+      "heading": "Připojení je vždy odchozí",
+      "body": "Nessie Computer naváže odchozí spojení HTTPS a WSS na vaše API Nessie a na nic jiného. Nessie nikdy nevolá na notebook, nikdy pro něj nedrží adresu a nikdy nebere žádný katalogový koncový bod jako přenosový kanál pro stroje. Proto funguje z domácí sítě, za NAT, na firemní VPN, bez přesměrování portů a bez pravidla příchozího firewallu — a proto ukončení Nessie Computer je úplné a okamžité odpojení.",
+      "https": "Původ API musí být HTTPS. Jedinou výjimkou je loopback adresa pro lidi, kteří provozují Nessie na vlastním stroji, za vlastní proměnnou prostředí; žádný běžný přepínač neudělá z produkčního původu prosté HTTP."
+    },
+    "pairing": {
+      "heading": "Připojení dokazuje stroj a člověk ho potvrzuje",
+      "twoSided": "Připojení je dvoustranný důkaz. Nessie Computer si od Nessie vyžádá osmimístný párovací kód, který platí deset minut a funguje jednou; Nessie si ponechá jen to, co potřebuje k nalezení tohoto pokusu.",
+      "machine": "Na stroji Nessie Computer vygeneruje pár klíčů Ed25519, uloží ho do úložiště chráněného operačním systémem jen pro vlastníka a zapíše přesný podepsaný požadavek na disk <em>předtím</em>, než provede jakékoli síťové volání — takže ztracená odpověď se dá zopakovat se stejným připraveným klíčem, místo aby se tiše připojil dvakrát. Nessie ukládá veřejný klíč a jeho otisk. Soukromý klíč nikdy neukládá.",
+      "confirm": "Přihlášená osoba pak zadá kód v Nessie, nebo otevře odkaz z aplikace. Nessie jí ukáže název počítače a jeho systém a zeptá se na <strong>Připojit</strong>; před tímto stisknutím se nic nepotvrzuje. Připojení nelze dokončit z textu chatu ani z přepisu terminálu: vyžaduje záměrný lidský úkon ve webovém nebo desktopovém rozhraní.",
+      "lostKey": "Stroj, který ztratí klíč, nemůže obnovit svůj záznam. Odpojí se a připojí znovu jako nový počítač. Naopak rotace klíče je jedna transakce podepsaná starým i novým klíčem."
+    },
+    "descriptor": {
+      "heading": "Deskriptor je podepsané tvrzení stroje o sobě samém",
+      "claim": "Připojený počítač zveřejňuje <strong>deskriptor</strong>: podepsané, monotónně revidované prohlášení pouze o strukturálních faktech — která schémata operací podporuje, jeho limity zdrojů a sítě, jeho platforma a digest jeho místní politiky. Neobsahuje cesty na hostiteli a v cloudu nevytváří žádnou pravomoc.",
+      "review": "Správně podepsaná revize platí, jakmile dorazí; žádný samostatný krok kontroly neexistuje. To, co počítač nabízí, stále rozhoduje jeho vlastní místní nastavení, a revize se pohybují jen kupředu, takže starší tvrzení nelze zopakovat.",
+      "signature": "Buďte jasní v tom, co podpis dokazuje. Deskriptor podepsaný klíčem připojeného počítače dokazuje, že tento klíč tvrzení učinil. Nedokazuje, že hostitel není napaden, a rozhraní to musí říct."
+    },
+    "dispatch": {
+      "heading": "Odeslání: kandidát, vazba, příkaz, potvrzení",
+      "candidate": "Agent nikdy nepojmenuje počítač. Než běh může jeden použít, Nessie přeloží logickou operaci na neprůhledného, krátkodobého <em>kandidáta na dostupnost</em>. Odpověď neobsahuje id počítače; databáze si drží jen digest handle spolu s tím, kdo a na co byl přeložen. Modely a klienti dostanou handle, ne vybíratelný stroj.",
+      "resolver": "Dostupnost je jeden resolver, používaný stejně API, workerem, uživatelským rozhraním i asistentem:",
+      "binding": "Spotřebování kandidáta vytvoří <strong>vazbu</strong> pod zámkem databáze, který znovu ověří každou z těchto bran a posune monotónní hranici (fence). Odeslání je ověří ještě jednou. Z toho plyne, že odvolané oprávnění, zúžená politika nebo odpojený počítač mezi dvěma kroky práci zastaví, místo aby se to zjistilo až později — a opakování nikdy nemůže skončit na jiném stroji, než na kterém byl běh navázán.",
+      "queue": "Samotný příkaz jede na běžné frontě úloh Nessie a životním cyklu volání nástrojů, ne na vlastní druhé. Nessie Computer si práci vyžádá přes svůj ověřený řídicí kanál; nikdy se mu nic neposílá. Příkaz prochází čtyřmi potvrzeními a žádnými dalšími:",
+      "frames": "Každý rámec váže id příkazu, původ běhu, hranici vazby, revizi schopností, expiraci, klíč idempotence a digesty argumentů i datové části. Nessie Computer odmítne neshodu, zastaralou politiku, opakované přehrání nebo druhý výsledek pro příkaz, který už dokončil. Argumenty a koncové výsledky jsou v klidovém stavu šifrované AES-256-GCM; databáze si drží omezený šifrovaný text a kanonické digesty, ne obsah.",
+      "unknown": "Pokud se ztratí potvrzení, Nessie <em>nepředpokládá</em> úspěch. Příkaz se zaznamená jako neznámý výsledek a běh jde běžnou cestou obnovy; Nessie Computer, který každý doručený příkaz před zahájením práce zapíše do lokálního deníku, vedlejší efekt nezopakuje. Pozdní potvrzení může nejednoznačnost stále poctivě vyřešit."
+    },
+    "trust": {
+      "heading": "Hranice důvěry",
+      "headers": {
+        "principal": "Subjekt",
+        "can": "Může",
+        "cannot": "Nemůže"
+      },
+      "rows": [
+        {
+          "principal": "Osoba",
+          "can": "Připojit počítač, spravovat ho, je-li k tomu oprávněna, potvrdit přístup a změny politiky a pozastavit ho přímo na počítači.",
+          "cannot": "Rozšířit politiku, kterou stroj sám odpírá, nebo jednat bez aktuálního oprávnění."
+        },
+        {
+          "principal": "Agent, včetně osobního asistenta",
+          "can": "Vyvolat operaci, která mu už je dostupná; připravit navrhovanou změnu přístupu pro osobu, která se ptala.",
+          "cannot": "Spravovat přístup, schválit sám sebe, vybrat stroj, měnit místní politiku nebo použít změnu, kterou připravil."
+        },
+        {
+          "principal": "Řídicí rovina Nessie",
+          "can": "Přeložit dostupnost, navázat běh, pronajmout příkazy, uchovávat auditní fakta s redakcí.",
+          "cannot": "Volat na stroj, rozšířit místní politiku, dosáhnout na přihlašovací údaje hostitele nebo brát text terminálu jako autorizaci či výsledek."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Vynucovat místní politiku, připojovat se směrem ven, spouštět hosta a bránu, potvrzovat příkazy a odmítat veškerou novou práci, dokud ji jeho vlastník pozastaví.",
+          "cannot": "Rozšiřovat vlastní rozsah, přijímat zastaralou nebo přehranou práci, vystavit pracovní prostor hostitele nebo přihlašovací údaje přímo, nebo posílat surová místní data do auditní stopy."
+        },
+        {
+          "principal": "Hostovský VM a nástroje v něm",
+          "can": "Pracovat v sandboxu s copy-on-write, k síti se dostat jen přes bránu.",
+          "cannot": "Dosáhnout na soubory hostitele, přihlašovací údaje hostitele, přímou síť nebo DNS, nebo převést změnu hostitele."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Instalace Nessie Computer a připojení týmu",
+    "summary": "Mac CLI nainstalujete přes Homebrew, desktopové aplikace pro Mac přes Homebrew casks, linuxové CLI přes APT nebo DNF, nebo Nessie Computer pro Windows přes WinGet. Každý připojený tým má vlastní oprávnění uložená na počítači. Nessie řídí přístup uvnitř týmu; místní zdroje změnit nemůže.",
+    "guide": "<setup>Průvodce instalací</setup> obsahuje přesné příkazy, tok osmimístného kódu, místní nastavení, spouštění, aktualizace a odstranění.",
+    "proven": {
+      "heading": "Jak daleko je každá platforma skutečně ověřená",
+      "body": "Stav tří hostovských sandboxů se liší a rozdíl je podstatný. macOS je backend s funkční, vyzkoušenou cestou hosta. Backend Firecracker na Linuxu a backend Hyper-V na Windows jsou implementovány a pokryty testy na straně hostitele — spouštěcí sekvence, diskové obrazy, transporty řízení a odchozího provozu, protokol konceptů — ale žádný host zatím v kontinuální integraci tohoto projektu nenabootoval na skutečném hardwaru, protože to vyžaduje stroj s KVM nebo Hyper-V a úlohy, které by to dokázaly, ho nikdy neměly. Balík pracovního prostoru, který žádného hosta nepotřebuje, je celý vyzkoušen na Windows proti skutečné řídicí smyčce. S operacemi s hostem na Linuxu a Windows zacházejte jako s neověřenými, dokud je neověříte na vlastním hardwaru. Obrazovka párování v Nessie říká totéž vlastními slovy."
+    }
+  },
+  "security": {
+    "heading": "Zabezpečení a izolace",
+    "root": {
+      "heading": "Jeden kořen pracovního prostoru a jeho cesta zůstává na stroji",
+      "selection": "Párování vybere přesně jeden kanonický kořen pracovního prostoru: jeden adresář, ne sadu složek a nikdy jejich nejbližšího společného předka. Nessie se řekne základní název kořene, aby člověk v rozhraní poznal hranici; úplná cesta zůstává v stavu stroje jen pro vlastníka a nikdy se nenahrává. Změnit kořen je možné, ale až po odstranění všech místních konceptů a sandboxů, a vznikne tím nová revize deskriptoru, která projde stejnou lidskou kontrolou jako každá jiná změna politiky. Nikdy tiše nerozšíří na nadřazený adresář.",
+      "paths": "Souborové operace přijímají jen relativní cesty. Odmítají průchod a každou komponentu symbolického odkazu, znovu ověří, že nakonfigurovaný kořen je pořád obyčejný adresář, a vracejí omezené strukturované výsledky bez cesty na hostiteli."
+    },
+    "writes": {
+      "heading": "Zápisy jdou do kopie a převést je může jen člověk",
+      "draft": "Agent nikdy nezapisuje do vašich souborů. <code>file.write</code> vytvoří omezený strom copy-on-write v adresáři stavu Nessie Computer, svázaný s během, a pozdější čtení a výpisy pro tento běh vidí koncept. Práce v hostovi, včetně relací programování, používá stejné copy-on-write dočasné úložiště.",
+      "promote": "Použití konceptu na skutečný pracovní prostor je jediná operace — <code>workspace.promote</code> — a je to jediný zápis na hostitele v systému. Nemá vůbec žádné schéma viditelné modelům: žádný agent, žádný asistent ani cesta zadaná volajícím nemůže koncept proměnit v zápis na hostitele. Místo toho člověk otevře <strong>Vaše zkontrolované koncepty</strong>, stiskne <strong>Zkontrolovat převedení</strong> a potvrdí svým aktuálním heslem. Server pak znovu ověří potvrzený digest kontroly, digest manifestu, původní běh, uživatele a agenta, revizi oprávnění, grant operace a aktivní místní politiku, než vytvoří příkaz. Na stroji Nessie Computer sám znovu sestaví manifest a odmítne digest, který se změnil — takže úprava provedená po kontrole se nemůže svézt na schválení kontroly.",
+      "apply": "Samotné použití je založené na deskriptorech a zaznamenává se do žurnálu. Nativní pomocník dostane kořen pracovního prostoru a koncept jako už otevřené deskriptory adresářů, nikdy jako cesty; ověřuje každou komponentu operacemi bez sledování odkazů, odmítá symbolické odkazy, pevné odkazy, speciální soubory a přechody přes připojení, a vede žurnál typu vše-nebo-obnovit, takže pád buď dokončí ověřený manifest, nebo obnoví původní stav dřív, než cokoli dalšího poběží."
+    },
+    "guest": {
+      "heading": "Host nemá síť a odchozí provoz je vynucen",
+      "isolation": "Když operace potřebuje hosta, je to mikro-VM Linuxu pro každou relaci bez domovského adresáře hostitele, bez socketu Dockeru, bez agenta SSH, bez zděděného prostředí a bez jiného připojení hostitele kromě sdílení pracovního prostoru. Připojení spustitelného běhového prostředí je jen pro čtení; zapisovatelné připojení pracovního prostoru zakazuje spouštění, takže cokoli se spustí, pochází z ověřeného běhového balíku, ne z něčeho, co napsal agent. Host před otevřením jakéhokoli socketu přejde na neprivilegovanou identitu a sdílení vlastněné rootem selže při startu místo toho, aby zanechalo běžet privilegovanou úlohu.",
+      "noNetwork": "Nejdůležitější je, že host nemá síťové rozhraní. Na Linuxu spouštěcí sekvence záměrně žádné nekonfiguruje a nevytváří se žádné zařízení TAP; na Windows se virtuální síťový adaptér, který Hyper-V přidává automaticky, při nastavení odstraní. Jediná cesta hosta ven ze stroje je proxy loopback uvnitř něj, tunelovaná přes virtuální socket k mostu na hostiteli, který bajty předá bráně samotného Nessie Computer — posluchači lokálního socketu jen pro vlastníka bez TCP posluchače a bez obecného režimu přeposílání. Právě tam se vynucují politiky HTTP, CONNECT, WebSocket, přesměrování, původu, stahování a nahrávání, s použitím existujícího mechanismu Nessie pro připínané načítání, a ne druhé implementace stejných pravidel. Není tu žádný NAT most ani přímý resolver DNS: alternativní DNS, surový TCP, QUIC a obcházení proxy jsou všechny zakázány.",
+      "origins": "Seznam webových stránek, který brána vynucuje, nastavuje na stroji jeho vlastník v části Přístup › Webové stránky a záměrně se nikdy nenahrává. Rozhraní tuto absenci pojmenuje, místo aby předstíralo, že Nessie je editor politiky původů: chcete-li vědět, na které webové stránky smí agent na počítači dosáhnout, zeptejte se osoby, která ho vlastní."
+    },
+    "credentials": {
+      "heading": "Přihlašovací údaje",
+      "store": "Žádné úložiště přihlašovacích údajů hostitele se nikdy nepřipojuje do hosta. Ani klíčenka, ani <code>~/.codex</code> nebo <code>~/.claude</code>, ani globální token CLI, ani proměnná prostředí s API klíčem. Jediné podporované přihlášení pro spravovanou relaci programování je soubor s ověřením soukromý pro vlastníka, jehož obsah čte výhradně builder initrd ovládaný vlastníkem — nikdy Nessie, nikdy deskriptor, nikdy protokol nebo argument příkazu — a jednou se přesune do soukromého domova uvnitř hosta, který se zničí spolu s VM. Tento host může dosáhnout přesně jednoho původu.",
+      "browser": "Prohlížeč v hostovi je ještě přísnější: každá relace dostane čerstvý soukromý profil prohlížeče a odmítne profil připravený pracovním prostorem, takže začíná bez cookies, rozšíření i přihlášení na pozadí.",
+      "persisted": "Surová místní data se mohou dostat k poskytovateli modelu jen uvnitř výslovného, omezeného běhu. Nessie ukládá redigované manifesty, digesty argumentů a politik, digesty výsledků a strukturovaný stav. Obsah souborů, výstup terminálu, DOM prohlížeče, přihlašovací údaje a ověřovací faktory jsou zakázány v databázových záznamech, auditních záznamech, protokolech, událostech v reálném čase i hlášeních o chybách."
+    },
+    "grants": {
+      "heading": "Co operátor uděluje a jak to zase bere",
+      "exact": "Oprávnění používat počítač není jeden přepínač. Agent může vyvolat operaci jen tehdy, když drží grant pro <em>přesně</em> tento počítač a <em>přesně</em> tuto operaci, <em>a</em> běžná logická politika nástrojů to povoluje, <em>a</em> rozsah běhu odpovídá, <em>a</em> vlastní místní politika stroje to dovoluje. Udělení operace na jednom počítači proto nic neautorizuje na jiném a nic nesahá dál, než dovolí vlastník stroje.",
+      "immediate": "Přístup agentů i sdílení se projeví okamžitě přímo na stránce, bez pokračování schválení, výzvy k heslu nebo kroku nového ověření. Na záložce <strong>Agenti</strong> počítače správce zapne nebo vypne přístup agenta ke stroji přímo; na záložce <strong>Lidé</strong> dá osobě Může používat nebo Správce, nebo rozšíří použití na projekt či na všechny v aktuálním týmu, stejným způsobem. Ve vaší vlastní konverzaci s asistentem — jen tam, nikdy ve sdíleném kanálu, naplánované úloze nebo běhu jiného agenta — může asistent místo toho připravit změnu přístupu agenta nebo přiřazení; ta vloží potvrzovací kartu do konverzace a nic se nezmění, dokud na ní nestisknete Povolit přístup. Text chatu nikdy není potvrzení.",
+      "password": "Dvě změny stále vyžadují, abyste v okamžiku potvrzení znovu zadali své aktuální heslo: přiřazení připravené asistentem, které dává stroj osobě, a ne agentovi; a trvalá politika, která povoluje kolegům spouštět na něm příkazy jako jeho vlastník, tedy politika práce na úkolech bez dozoru. Odpojení nebo odebrání stroje to záměrně nevyžaduje, protože vypínač nesmí být těžší k dosažení, než je to, co zastavuje. Převedení zkontrolovaného konceptu to vždy vyžaduje. Auditní stopa zaznamenává jednajícího člověka a účast asistenta odděleně.",
+      "states": "Počítač se pohybuje mezi malou, výslovnou sadou stavů:",
+      "lifecycle": "Nabídka <strong>Vypnout nebo odebrat</strong> na stránce počítače obsahuje každou změnu životního cyklu: <strong>Dočasně vypnout</strong>, <strong>Zapnout</strong>, <strong>Odpojit</strong> a <strong>Odebrat z Nessie</strong>. Vypnutí nechá počítač online, ale přestane přijímat příkazy; Nessie ho zobrazí jako <strong>Vypnuto</strong>. Jeho vlastník ho může pozastavit i v samotném Nessie Computer; Nessie ho pak zobrazí jako <strong>Pozastaveno na počítači</strong> a nic mu neposílá, dokud ho tam znovu nespustí. Odpojení zneplatní jeho přihlašovací údaje a každý nevyřízený handle kandidáta a nelze ho vrátit zpět — odpojený počítač se připojí znovu jako nový. Odebrání dělá totéž a navíc vezme počítač ze seznamu; na rozdíl od odpojení se nabízí bez ohledu na stav počítače, včetně nedokončeného a již odpojeného, protože je to jediný způsob, jak ze seznamu odejde. Vyprázdňování — dokončení práce, kterou už má, než přestane brát další — je v protokolu skutečný třetí stav a rozhraní ho může zobrazit, ale nic tady ho nespustí: jen přímé volání API. Každá potvrzená změna přístupu a každý přechod životního cyklu, včetně vyprazdňování, také posune epochu připojení počítače, takže jeho další dotaz na řízení — nejpozději o sekundu později — selže uzavřeně a zastaví každého živého hosta, než se mohl znovu připojit. Zrušení není žádost, kterou stroj může ignorovat."
+    }
+  },
+  "operating": {
+    "heading": "Provoz Nessie Computer",
+    "health": {
+      "heading": "Kontrola, že je v pořádku",
+      "liveness": "Vlastní odpověď Nessie je živost. Nessie Computer podepisuje heartbeat a počítač, jehož poslední ověřená aktivita je starší než šedesát sekund, se trvale označí jako offline, dřív než může být vypsán, vybrán nebo dostat odeslání. Počítač, který se ukazuje jako online, se během poslední minuty prokázal.",
+      "noEndpoint": "Na stroji není žádný koncový bod pro kontrolu stavu — Nessie Computer záměrně neposlouchá na žádném portu určeném pro operátora. Na macOS a Linuxu se zeptejte přímo CLI:",
+      "where": "Na macOS stav hlásí agenta launchd každého týmu. Příkaz systemctl je jen pro Linux. Na Windows je ikona v oznamovací oblasti odpovědí na první pohled, její nabídka pojmenuje důvod a protokol služby nese podrobnosti. Na každé platformě přehled <strong>Přehled</strong> počítače v Nessie ukazuje, co povoluje, jeho hranici dat a kdy byl naposledy viděn."
+    },
+    "logs": {
+      "heading": "Protokoly",
+      "headers": {
+        "platform": "Platforma",
+        "where": "Kde"
+      },
+      "linux": "<linuxLog/>; Nessie Computer nemá vlastní soubor protokolu",
+      "windows": "<windowsLog/>, který otevře <strong>Nastavení › Nápověda › Otevřít složku protokolů</strong> v Nessie Computer",
+      "refusals": "Každé odmítnutí, se kterým může člověk něco udělat, skončí tam: nepodepsané nebo změněné běhové prostředí, adresář stavu, který nejde zabezpečit, tým, který se při startu nespustil. Co tam nikdy neskončí, je párovací kód, klíč nebo výstup dítěte procesu. Neexistuje žádné nastavení úrovně protokolu, které by se mělo zvýšit, protože není nic upovídanějšího, co by šlo zapnout.",
+      "mac": "Mac CLI zapisuje protokol služby každého týmu do <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Aktualizace",
+      "body": "Aktualizujte CLI přes Homebrew, APT nebo DNF a pak restartujte službu každého týmu příkazem <code>disable</code> a potom <code>enable</code>. WinGet aktualizuje Nessie Computer pro Windows. Přímé instalátory Nessie Desktop nabízejí podepsané aktualizace v aplikaci; instalace MSI a Debianu používají svého správce balíčků. Připojené týmy a místní oprávnění aktualizace přežijí."
+    },
+    "removing": {
+      "heading": "Zastavení a odstranění",
+      "stopping": "Zastavení je řádná cesta, kterou spravuje Nessie Computer, ne zabití. Přijme signál k ukončení, zastaví každou relaci hosta, uvolní svůj zámek a skončí. Na Linuxu jednotka čeká patnáct sekund na rozpočet deseti sekund pro úklid a záměrně nikdy neeskaluje na nezachytitelné zabití — protože proces zabitý uprostřed úklidu zanechá mikro-VM a překryvný pracovní prostor bez něčeho, co by je uklidilo. Zastavení, které se zasekne, je proto vidět v <code>systemctl --user status</code>, a ne tiše, a eskalace je výslovné lidské rozhodnutí.",
+      "linux": "Chcete-li odstranit balíček pro Linux:",
+      "windows": "Na Windows <code>msiexec /x</code> zastaví a odstraní službu, její položky registru a položku spouštění. Na obou platformách stav připojení záměrně zůstane — na Linuxu <linuxState/> a na Windows <windowsState/>. Připojení je klíč stroje a podepsaná revize politiky a odinstalování programu není žádost o jejich zničení; při nové instalaci se najdou tam, kde byly. Chcete-li připojení zapomenout, smažte adresář ručně a v Nessie odpojte počítač, aby ho ukončil z druhé strany.",
+      "forget": "Nessie Computer nabízí pro každý tým <strong>Odpojit</strong> jako plnohodnotnou akci: zastaví práci toho týmu, odstraní klíč stroje a výběr složek a po jednom potvrzení trvale smaže místní kopie konceptů — a ponechá serverový záznam a jeho auditní historii, aby si je vlastník mohl ponechat, nebo zrušit."
+    },
+    "failures": {
+      "heading": "Časté chyby",
+      "headers": {
+        "symptom": "Příznak",
+        "meaning": "Co to znamená"
+      },
+      "rows": [
+        {
+          "symptom": "Počítač se připojí, ale nabízí jen operace se soubory",
+          "meaning": "Hostitel nahlásil žádný použitelný sandboxový backend. Na Linuxu zkontrolujte, zda můžete číst a zapisovat do <code>/dev/kvm</code> a zda jste ve skupině <code>kvm</code> — po přidání sebe sama se odhlaste a znovu přihlaste. Na Windows edice nemá Hyper-V; je to vlastnost edice, ne nastavení."
+        },
+        {
+          "symptom": "Ovládací prvky Nessie Computer úplně chybí",
+          "meaning": "Sestavení není ověřitelně od očekávaného vydavatele. Na Linuxu musí být běhové prostředí ve vlastnictví root bez zápisu pro skupinu nebo kohokoli jiného; na Windows a macOS musí podpis odpovídat vydavateli nebo týmu připnutému do sestavení. Každé z těchto odmítnutí říká slovy, v čem je problém, a pojmenuje nápravu, místo aby ovládací prvky schovalo."
+        },
+        {
+          "symptom": "Služba běží, ale nespustí žádný tým a odmítá každý příkaz",
+          "meaning": "Něco v instalaci bylo nahrazeno po zabalení. Je to zamýšlené chování: změněná instalace odpoví důvodem, místo aby zmizela, protože zastavená služba by způsobila, že Nessie Computer pojmenuje špatnou nápravu."
+        },
+        {
+          "symptom": "Běh skončí s neznámým výsledkem",
+          "meaning": "Ztratilo se koncové potvrzení. Nessie nebude hlásit výsledek, který nedostal: příkaz se označí jako neznámý, běh jde cestou obnovy a vedlejší efekt se nezopakuje. Pozdní potvrzení z počítače ho stále může vyřešit."
+        },
+        {
+          "symptom": "Operace, která včera fungovala, je dnes odmítnuta",
+          "meaning": "Brána se mezi vazbou a odesláním změnila a kontroly se opakují v každém kroku: odvolaný grant, revize deskriptoru čekající na kontrolu, zúžená místní politika, rozsah, který už neodpovídá běhu, pozastavení počítače, nebo odvolání. Odmítnutí řekne, která."
+        },
+        {
+          "symptom": "Agent žádá o prohlížeč a je mu řečeno, že to nejde",
+          "meaning": "Práci v prohlížeči a programování spouští člověk z kanálu jako celý balík na čerstvém běhu. Běžná cesta vazby je odmítá záměrně a na běh, který už něco dělá, nelze přidat žádnou operaci prohlížeče."
+        }
+      ]
+    }
+  }
+}

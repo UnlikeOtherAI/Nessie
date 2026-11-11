@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Reáchtáil é san áit ar cheart do shonraí a bheith.",
-        "text": "Óstáil Nessie ar bhonneagar de do rogha — saor in aisce d’úsáid inmheánach d’eagraíochta."
+        "text": "Is féidir le custaiméirí fiontair ardán Nessie a óstáil ar bhonneagar a n-eagraíochta. Suiteáil Nessie Computer chun do mheaisín féin a nascadh."
       }
     },
     "panel": {
@@ -293,9 +293,9 @@
       "cta": "Iarr cuireadh"
     },
     "selfHost": {
-      "title": "An fearr leat é a óstáil tú féin?",
-      "text": "Reáchtáil Nessie d’úsáid inmheánach d’eagraíochta, ar bhonneagar de do rogha.",
-      "cta": "Treoir óstála"
+      "title": "Óstáil fiontair",
+      "text": "Is féidir le custaiméirí fiontair ardán Nessie a imscaradh ar a mbonneagar féin. Chun do mheaisín féin a nascadh, suiteáil Nessie Computer.",
+      "cta": "Treoir óstála fiontair"
     },
     "byo": {
       "title": "Tabhair do chuntais AI féin leat",
@@ -309,7 +309,7 @@
     "stats": [
       { "value": "Ríomhphost", "label": "fíorsheoladh do gach gníomhaire, ní comhtháthú bota" },
       { "value": "24/7", "label": "coinníonn gníomhairí orthu ag obair agus do dhaoine ag scíth" },
-      { "value": "Do rogha", "label": "bonneagair d’úsáid inmheánach d’eagraíochta" }
+      { "value": "Do rogha", "label": "den bhonneagar le haghaidh óstála fiontair" }
     ]
   },
   "love": {
@@ -337,7 +337,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Comharthaí Bearer, an API céanna a úsáideann na haipeanna" },
       "mcp": { "label": "mcp", "value": "Naisc MCP", "detail": "Péireáil Claude Code nó Codex chun oibriú mar thusa" },
       "executors": { "label": "ríomhairí", "value": "Nessie Computer", "detail": "Meaisíní macOS, Linux agus Windows" },
-      "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Do bhonneagar, do shonraí" }
+      "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Óstáil fiontair ar do bhonneagar" }
     }
   },
   "finalCta": {

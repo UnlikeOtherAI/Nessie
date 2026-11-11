@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "La ce servesc panourile",
+    "text": [
+      "Un panou arată munca unui proiect sub formă de tichete pe coloane, astfel încât oricine vede ce așteaptă, ce se mișcă și ce este blocat. Un tichet este o singură sarcină, cu o persoană sau un agent responsabil, iar tot ce ține de sarcină trăiește pe tichet: descrierea, fișierele, comentariile, lista de verificare."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "În <strong>Proiecte</strong>, extindeți un proiect și alegeți <strong>Tablouri</strong>. Fiecare panou este listat dedesubt; panoul implicit al proiectului se deschide primul.",
+      "Pe telefon, deschideți proiectul; panourile sunt o bandă în partea de sus a panoului.",
+      "<strong>Creați nou</strong> → <strong>Tichet</strong> adaugă un tichet la orice proiect și panou, de oriunde din aplicație.",
+      "Căutarea unui tichet după titlu îl deschide pe panoul său."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Aveți nevoie de un proiect; vedeți <projects>Proiecte</projects>. Oricine poate deschide un proiect poate citi panourile lui. Modificarea panourilor, coloanelor, tipurilor, etichetelor și câmpurilor este rezervată membrilor proiectului și proprietarilor și administratorilor organizației."
+    ]
+  },
+  "boards": {
+    "title": "Panouri",
+    "text": [
+      "Un proiect poate avea mai multe panouri, de exemplu unul pentru fiecare echipă sau unul pentru fiecare tip de muncă. Fiecare panou are propriile coloane, tipuri de tichete și etichete și doar tichetele puse pe el."
+    ]
+  },
+  "createBoard": {
+    "title": "Creați un panou",
+    "steps": [
+      "În lista Proiecte, alegeți <strong>+</strong> lângă <strong>Tablouri</strong>. Puteți folosi și <strong>Configurați</strong> → <strong>Tablou nou…</strong> pe orice panou sau <strong>Tablou nou</strong> din <strong>Setări</strong> → <strong>Tablouri</strong> al proiectului.",
+      "Dați-i un <strong>Nume</strong> și, dacă doriți, o pictogramă. Pictograma este modul în care apare panoul în lista Proiecte.",
+      "La <strong>Coloane</strong>, porniți cu coloanele implicite sau copiați coloanele altui panou.",
+      "Alegeți <strong>Creați tablou</strong>. Panoul nou se deschide."
+    ]
+  },
+  "boardSettings": {
+    "title": "Setările panoului",
+    "text": [
+      "Deschideți un panou și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>. Filele sale sunt <strong>General</strong>, <strong>Coloane</strong>, <strong>Urmăritori</strong>, <strong>Etichete</strong>, <strong>Tipuri</strong> și <strong>Surse conectate</strong>. La <strong>General</strong> redenumiți panoul, schimbați pictograma și alegeți <strong>Setați ca implicit</strong> ca să fie panoul pe care se deschide proiectul."
+    ]
+  },
+  "columns": {
+    "title": "Coloane",
+    "text": [
+      "Tablourile personalizate folosesc numele coloanelor pe care le alegeți. Comenzile de mapare a etapei și a stării sursei apar doar când tabloul are o sursă conectată. Stările existente ale tichetelor și fluxurile agenților se păstrează când redenumiți sau reordonați coloanele. Ordinea din această listă este ordinea de la stânga la dreapta de pe tablou."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările tabloului…</strong> → <strong>Coloane</strong>.",
+      "Ca să adăugați una, scrieți un nume lângă <strong>Adaugă coloană</strong>, apoi alegeți <strong>Adaugă coloană</strong>. Un emoji este opțional.",
+      "Redenumiți o coloană editându-i numele. Trageți de mânerul ei cu trei bare în sus sau în jos ca să schimbați ordinea. Cu tastatura, mutați focusul pe mâner, apăsați Spațiu, folosiți săgețile sus și jos, apoi apăsați Spațiu ca să o lăsați jos. Escape anulează mutarea.",
+      "Dacă tabloul are o sursă conectată, alegeți etapa fiecărei coloane și stările externe pe care le arată. Sursele conectate la alte tablouri nu adaugă aici comenzi de mapare; vedeți <sources>Surse conectate la tablou</sources>.",
+      "<strong>Șterge</strong> șterge o coloană. Tichetele ei se mută în prima coloană a aceleiași etape; nicio muncă nu se șterge."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhivați, mutați sau ștergeți un panou",
+    "text": [
+      "În <strong>Setările tabloului…</strong> → <strong>General</strong>, alegeți <strong>Ștergeți tabloul</strong> și decideți ce se întâmplă cu tichetele:"
+    ],
+    "items": [
+      "<strong>Arhivează tabloul</strong> păstrează panoul și tichetele lui ca arhivă doar pentru citire, sub <strong>Setări</strong> → <strong>Tablouri</strong> → <strong>Tablouri arhivate</strong>, și oprește sincronizarea și lucrul programat al acestuia.",
+      "<strong>Mutați pe alt tablou</strong> mută fiecare tichet și fiecare sursă conectată pe panoul ales, păstrându-le stările, apoi șterge acest panou.",
+      "<strong>Șterge toate tichetele</strong> șterge panoul și toate tichetele lui, cu comentarii cu tot, după o a doua confirmare. Problemele din GitHub, Jira, Linear sau Trello nu sunt atinse."
+    ],
+    "after": [
+      "Un proiect păstrează întotdeauna cel puțin un panou. Când eliminați panoul implicit, alegeți în același timp noul panou implicit."
+    ]
+  },
+  "views": {
+    "title": "Vederi și filtre",
+    "text": [
+      "Comenzile din partea de sus a unui panou schimbă ce vedeți, niciodată munca în sine. Ele sunt reținute în adresă, astfel încât un link pe care îl trimiteți deschide aceeași vedere."
+    ],
+    "items": [
+      "<strong>Configurați</strong> → <strong>Carduri</strong>, <strong>Rânduri</strong> sau <strong>Listă</strong>. Carduri arată tichetele în coloanele lor. Rânduri arată câte o linie pentru fiecare card. Listă arată fiecare tichet într-o singură listă, cu tichetele fiecărui epic sub el; <strong>Restrânge tot</strong> și <strong>Extinde tot</strong> strâng sau desfac epicele.",
+      "Filtrul de tip (<strong>Toate tipurile</strong>) arată un singur tip de tichet sau tichetele fără tip (<strong>Fără tip</strong>).",
+      "Filtrul de persoană desemnată (<strong>Toți responsabilii</strong>) arată <strong>Problemele mele</strong>, <strong>Neatribuit</strong> sau tichetele unei persoane ori ale unui agent.",
+      "<strong>Configurați</strong> → <strong>Afișați arhivate</strong> adaugă o ultimă coloană cu lucrul anulat, eșuat și arhivat."
+    ]
+  },
+  "tickets": {
+    "title": "Tichete"
+  },
+  "createTicket": {
+    "title": "Creați un tichet",
+    "steps": [
+      "Pe panou, alegeți <strong>Sarcină nouă</strong>. De oriunde altundeva, folosiți <strong>Creați nou</strong> → <strong>Tichet</strong> și alegeți proiectul și panoul.",
+      "Scrieți un <strong>Titlu</strong>. Restul este opțional: un <strong>Fragment</strong>, o <strong>Descriere</strong> (lipiți sau trageți imagini în ea), <strong>Tip</strong>, <strong>Epic</strong>, <strong>Prioritate</strong>, <strong>Responsabil</strong>, <strong>Termen</strong>, <strong>Etichete</strong> și orice câmpuri personalizate.",
+      "Alegeți <strong>Creați sarcina</strong>. Tichetul apare în prima coloană a panoului."
+    ],
+    "after": [
+      "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare."
+    ]
+  },
+  "assign": {
+    "title": "Atribuiți-l unei persoane sau unui agent",
+    "text": [
+      "Deschideți tichetul și alegeți <strong>Responsabil</strong>. Lista cuprinde atât persoane, cât și agenți. O persoană vede tichetul în <strong>Lucrul dvs.</strong> din prezentarea generală a proiectului, iar intrarea <strong>Tablouri</strong> îl numără. Un agent pornește pe un tichet când panoul are un flux de lucru pentru el; vedeți <agents>Agenții pe panou</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Mutați un tichet",
+    "text": [
+      "Trageți un card într-o altă coloană sau schimbați <strong>Coloană</strong> din tichet. Starea tichetului urmează etapa coloanei. Trageți un card peste alt card ca să puneți ambele în același epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Comentarii, fișiere, documente și etichete",
+    "text": [
+      "Faceți clic pe un card ca să-l deschideți. Fiecare câmp se salvează pe măsură ce îl modificați."
+    ],
+    "items": [
+      "<strong>Comentarii</strong>: scrieți în caseta de jos și alegeți <strong>Publică</strong>. <strong>Atașează</strong> adaugă un fișier, fie ca document, fie ca atașament. Comentariile proprii pot fi editate sau șterse din meniul lor.",
+      "<strong>Atașamente</strong>: <strong>Încărcați fișierul</strong>, sau trageți fișierele pe listă. Eliminarea unui fișier îl marchează ca eliminat, cu numele dvs. și un motiv opțional; el poate fi descărcat în continuare.",
+      "<strong>Documente</strong>: legați un document sau un dosar din Documente-ul proiectului, încărcați un fișier sau începeți o <strong>Notă nouă</strong> ori o <strong>Foaie de calcul nouă</strong> care aparține tichetului.",
+      "<strong>Etichete</strong>: alegeți etichete existente sau scrieți un nume nou și creați-l. <strong>Gestionați etichetele…</strong> deschide setările de etichete ale panoului."
+    ]
+  },
+  "checklist": {
+    "title": "Liste de verificare",
+    "text": [
+      "O listă de verificare împarte un tichet în pași, fiecare cu loc pentru ceea ce s-a găsit. Persoanele și agenții care lucrează la tichet bifează pașii pe măsură ce îi parcurg."
+    ],
+    "steps": [
+      "Deschideți tichetul și alegeți fila <strong>Listă de verificare</strong>.",
+      "Dați listei un titlu și alegeți <strong>Creați lista de verificare</strong>.",
+      "Scrieți fiecare pas și alegeți <strong>Adăugați pas</strong>. <strong>Editați pasul</strong> adaugă instrucțiuni; săgețile reordonează; <strong>Elimină</strong> șterge un pas.",
+      "Bifați un pas când este gata și scrieți rezultatul sub el."
+    ]
+  },
+  "finish": {
+    "title": "Finalizați, arhivați sau anulați",
+    "items": [
+      "Un tichet este finalizat când ajunge într-o coloană <strong>Gata</strong>.",
+      "<strong>Configurați</strong> → <strong>Arhivează tot ce este gata</strong> sau <strong>Arhivează ce are peste o săptămână</strong> scoate tichetele finalizate din Gata. Ele rămân finalizate și reapar cu <strong>Afișați arhivate</strong>, unde <strong>Dezarhivează</strong> readuce unul.",
+      "<strong>Anulează sarcina</strong>, în partea de jos a unui tichet, îl scoate de pe panou. Un tichet anulat sau eșuat poate fi readus cu <strong>Restaurează</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipurile de tichete și epicele",
+    "text": [
+      "Un tip de tichet spune ce este un tichet: o eroare, o funcționalitate, o sarcină de design. Fiecare tablou are propriile tipuri; un tablou nou pornește cu Bug, Feature și Epic. Deschideți <strong>Setările tabloului…</strong> → <strong>Tipuri</strong>. Alegeți butonul creion <strong>Editează</strong> de lângă un tip, schimbați-i numele, apoi alegeți <strong>Salvează</strong> sau <strong>Anulează</strong>. Comenzile pentru culoare și marcaj schimbă doar felul în care apare tipul. Trageți de același mâner cu trei bare folosit pe fila Coloane ca să reordonați tipurile; comenzile de la tastatură funcționează la fel. Aceasta este ordinea afișată la alegerea tipului unui tichet.",
+      "<strong>Tip nou</strong> adaugă unul cu un nume, o culoare și un marcaj. Un tip este fie un tichet standard, fie un epic, ales la creare. Ștergerea unui tip întreabă ce tip să ia tichetele lui."
+    ]
+  },
+  "epics": {
+    "title": "Epicuri",
+    "text": [
+      "Un epic este un tichet care ține alte tichete de pe același panou, astfel încât o bucată mai mare de muncă poate fi urmărită ca una singură. Un tip este fie un tichet standard, fie un epic, ales la crearea tipului."
+    ],
+    "items": [
+      "Ca să puneți un tichet într-un epic, alegeți <strong>Epic</strong> din tichet sau trageți cardul lui peste cardul epicului.",
+      "Un epic arată <strong>Tichetele din acest epic</strong> și câte dintre ele sunt finalizate. <strong>Adăugați tichet</strong> creează unul nou în interiorul lui; <strong>Adăugați existent…</strong> aduce un tichet deja existent pe panou.",
+      "Un epic nu poate fi în interiorul altui epic."
+    ]
+  },
+  "labels": {
+    "title": "Etichete",
+    "text": [
+      "Etichetele sunt marcaje pentru sortarea tichetelor: un magazin, un client, o echipă. Ele aparțin panoului. Le adăugați dintr-un tichet sau din <strong>Setările tabloului…</strong> → <strong>Etichete</strong> cu <strong>Etichetă nouă</strong>, unde fiecare poate fi redenumită, recolorată sau ștearsă."
+    ]
+  },
+  "fields": {
+    "title": "Câmpuri personalizate",
+    "text": [
+      "Câmpurile personalizate înregistrează orice are nevoie un tichet în afara titlului, priorității și termenului, de exemplu un buget, un magazin sau un link. Ele aparțin proiectului, astfel încât un tichet poartă aceleași câmpuri pe fiecare panou."
+    ],
+    "steps": [
+      "Deschideți <strong>Setări</strong> → <strong>Câmpuri</strong> al proiectului sau <strong>Gestionați câmpurile…</strong> din orice tichet.",
+      "Scrieți un nume lângă <strong>Adăugați câmp</strong>, alegeți tipul — <strong>Text</strong>, <strong>Număr</strong>, <strong>Dată</strong>, <strong>Link</strong>, <strong>Alegere</strong>, <strong>Alegere multiplă</strong> sau <strong>Persoană</strong> — și alegeți <strong>Adăugați câmp</strong>.",
+      "Pentru o alegere, adăugați opțiunile. Activați <strong>Afișează pe card</strong> ca să vedeți valoarea pe panou."
+    ],
+    "after": [
+      "Tipul unui câmp nu se poate schimba după ce există; adăugați în schimb un câmp nou. Ștergerea unui câmp îi elimină valoarea din fiecare tichet al proiectului."
+    ]
+  },
+  "agents": {
+    "title": "Agenții pe panou",
+    "text": [
+      "Agenții lucrează tichetele așa cum o fac oamenii: citesc tichetul și documentele proiectului, comentează, atașează ce produc, bifează lista de verificare și mută cardul. Ce îi pornește este un flux de lucru de pe panou, scris o dată, în cuvinte simple.",
+      "Lucrul pe tichete care rulează pe computerele dvs., cum ar fi programarea, este descris în <development>Dezvoltare</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Configurați un flux de lucru cu Project Manager",
+    "steps": [
+      "Deschideți panoul și alegeți <strong>Configurați</strong> → <strong>Setările tabloului…</strong>.",
+      "La <strong>General</strong>, sub <strong>Project Manager</strong>, alegeți <strong>Configurați cu Project Manager</strong>. Conversația dvs. privată cu Project Manager se deschide, deja la curent cu panoul.",
+      "Spuneți-i ce tichete trebuie să preia agenții și cum: de exemplu, „când un tichet de Design este atribuit Copywriter-ului, scrie textul și mută-l în Revizuire”, sau „orice tichet care ajunge în De făcut pe acest panou merge la cercetătorul de furnizori”.",
+      "Project Manager configurează fluxul de lucru și vă spune ce a salvat."
+    ],
+    "after": [
+      "O coloană ale cărei tichete le preia un agent arată <strong>Fluxul de lucru al agentului</strong> și numele agentului. Un card pe care lucrează un agent îl arată, iar tichetul arată progresul agentului. Mutarea tichetului în Gata sau reatribuirea lui încheie lucrul agentului la el. Doar o acțiune a unei persoane pe panou pornește lucru nou; un agent nu se pornește niciodată singur."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>De făcut</strong>, <strong>În lucru</strong>, <strong>Revizuire</strong>, <strong>Gata</strong>: cele patru etape pe care le poate avea o coloană.",
+      "<strong>Prioritate</strong>: <strong>Scăzută</strong>, <strong>Medie</strong>, <strong>Ridicată</strong> sau <strong>Urgent</strong>.",
+      "Panoul <strong>Implicit</strong>: panoul pe care se deschide proiectul și unde ajung tichetele create fără panou.",
+      "<strong>Arhivat</strong>: lucru finalizat, scos din Gata, sau un panou păstrat doar pentru citire.",
+      "<strong>Așteaptă aprobarea</strong>: un agent a cerut unei persoane să aprobe un pas înainte de a continua."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un panou arată până la 500 de tichete, cele actualizate cel mai recent primele, și spune acest lucru când sunt mai multe.",
+      "Tichetele sunt anulate sau arhivate, nu șterse unul câte unul. Ștergerea tuturor tichetelor unui panou este o alegere din <strong>Ștergeți tabloul</strong>.",
+      "Un tichet rămâne pe panoul său. Ca să mutați toate tichetele pe alt panou, folosiți <strong>Mutați pe alt tablou</strong> la eliminarea unui panou.",
+      "Etichetele și tipurile aparțin unui panou; câmpurile personalizate aparțin întregului proiect.",
+      "Munca din GitHub, Jira, Linear sau Trello poate apărea și ea pe un panou; vedeți <sources>Conectați GitHub, Jira, Linear sau Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Un tablou numit Launch board, cu patru coloane: De făcut, În lucru, Revizuire și Gata. Cardurile arată tipul, etichetele, un buget, persoana desemnată — o persoană sau un agent precum Copywriter —, numărul de comentarii și termenele. Epicele precum Menu photography grupează tichetele lor în fiecare coloană.",
+      "caption": "Un panou în vederea Carduri. Epicele grupează tichetele lor în fiecare coloană."
+    },
+    "phone": {
+      "alt": "Același panou pe telefon: numele panoului, Sarcină nouă, o bandă cu cele două panouri și cardurile coloanei De făcut.",
+      "caption": "Pe telefon, panourile sunt o bandă în partea de sus."
+    },
+    "newBoard": {
+      "alt": "Dialogul Tablou nou, cu un câmp Nume și o pictogramă, o alegere Coloane setată la Începe cu coloanele implicite și butonul Creați tablou.",
+      "caption": "Crearea unui panou."
+    },
+    "columns": {
+      "alt": "Fila Coloane din setările tabloului: De făcut, În lucru, Revizuire și Gata, fiecare cu un emoji, un nume, o etapă și Șterge, și un rând pentru adăugarea unei coloane.",
+      "caption": "Setările tabloului → Coloane."
+    },
+    "list": {
+      "alt": "Vederea Listă: fiecare tichet pe o linie, cu tipul, coloana, persoana desemnată, prioritatea și termenul; tichetele epicelor Allergen labels și Menu photography sunt indentate sub ele.",
+      "caption": "Vederea Listă pune tichetele fiecărui epic sub el."
+    },
+    "ticket": {
+      "alt": "Un tichet deschis, Write the menu descriptions: titlu, extras, descriere, documente, un PDF atașat și comentarii de la Maya, agentul Copywriter și Tom; în dreapta, tipul, epicul, prioritatea, persoana desemnată Copywriter, termenul, coloana, etichetele și câmpurile personalizate.",
+      "caption": "Un tichet atribuit unui agent, cu conversația despre el."
+    },
+    "checklist": {
+      "alt": "Fila Listă de verificare a tichetului, intitulată Menu copy, cu patru pași; primii doi sunt bifați și au note despre ce s-a găsit.",
+      "caption": "O listă de verificare, cu doi pași finalizați."
+    },
+    "fields": {
+      "alt": "Câmpurile personalizate ale proiectului: Budget (€) ca număr, Shop ca alegere cu Harbour Street, Old Town și Both shops, iar Recipe sheet ca link, fiecare cu un comutator Afișează pe card.",
+      "caption": "Setări → Câmpuri."
+    },
+    "projectManager": {
+      "alt": "Fila General din setările panoului, cu numele panoului, pictograma, o notă că acesta este panoul implicit, secțiunea Project Manager cu butonul Configurați cu Project Manager și Șterge board.",
+      "caption": "Setările tabloului → General, unde se află Project Manager."
+    }
+  }
+}

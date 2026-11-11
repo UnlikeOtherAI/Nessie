@@ -1,0 +1,48 @@
+{
+  "intro": [
+    "Varje svar från en agent skrivs av en AI-modell. I Nessie är det vanligtvis en modell som organisationen erbjuder och betalar för med teamets krediter. Men många team betalar redan för Codex eller Claude Code, och vissa kör egna modeller på egen maskinvara. Med Nessie Computer kan agenterna använda båda alternativen.",
+    "Agenten flyttas inte. Dess instruktioner, verktyg, behörigheter, minne och konversationer stannar i Nessie, och Nessie avgör fortfarande vad den får läsa och göra. Bara själva skrivandet av varje svar flyttas: till planen du betalar för eller till en modell du är värd för."
+  ],
+  "ways": {
+    "title": "Två sätt som inte är likadana",
+    "items": [
+      "<strong>Din egen AI-plan.</strong> Codex eller Claude Code, inloggad på en dator du äger. Nessie Computer skickar varje begäran till programmet, som skickar den vidare till OpenAI eller Anthropic enligt din plan. Modellen körs fortfarande i deras moln. Det som ändras är vem som betalar: din plan, utan avgift från Nessie och utan teamkrediter.",
+      "<strong>En modell du är värd för.</strong> Vikterna körs på maskinvara du kontrollerar: Ollama eller valfri server som stöder OpenAI:s chatt-API — llama.cpp, LM Studio, vLLM eller en egen server som Strata. Den kan köras på själva datorn eller på en annan dator i kontorsnätverket. Förfrågningar går från Nessie Computer till servern och ingen annanstans."
+    ],
+    "after": "Oavsett väg innehåller begäran sammanhanget som agenten behöver för uppgiften och skickas därför till den datorn. Välj en egen värdmodell när texten inte får skickas till ett AI-företag; välj en plan när du vill använda en avancerad modell som du redan betalar för.",
+    "figure": { "alt": "AI-fliken i Nessie Computer: Claude Code är inloggad och tillgänglig för teamet, Codex är inte installerat och en modellserver med namnet Studio GPU är online.", "caption": "Båda sätten i ett fönster: Claude Code använder ägarens plan och en modellserver körs på samma dator." }
+  },
+  "how": {
+    "title": "Så fungerar det",
+    "text": "Nessie Computer körs på din dator och är ansluten till Nessie. När agenten behöver ett svar skapar Nessie begäran och skickar den via anslutningen. Nessie Computer lämnar den till programmet eller modellservern och skickar tillbaka svaret. Inget i ditt nätverk behöver öppnas mot internet.",
+    "items": [
+      "Modellen skriver bara. När den vill använda ett verktyg kör Nessie verktyget med agentens egna behörigheter, precis som med alla andra modeller.",
+      "Det finns ingen reservlösning. Om datorn är avstängd eller modellen inte finns tillgänglig förklarar agenten varför och väntar; den byter aldrig tyst till en molnmodell.",
+      "En dator, en kö. Förfrågningar från alla som använder datorn hanteras i turordning."
+    ]
+  },
+  "setup": {
+    "title": "Kom igång i fem steg",
+    "steps": [
+      "En organisationsägare eller administratör öppnar <strong>Admin</strong> › <strong>AI-modeller</strong> och aktiverar <strong>AI på människors egna datorer</strong>.",
+      "Installera Nessie Computer på datorn och lägg till den i teamet.",
+      "Codex eller Claude Code som är inloggat där visas automatiskt på fliken <strong>AI</strong>. För en modellserver väljer du <strong>Lägg till modellserver</strong>, anger ett namn och dess adress och väljer om den körs på den här datorn eller i det lokala nätverket.",
+      "Öppna agentens <strong>Inställningar</strong> › <strong>Modell</strong>, välj modellen under <strong>Dina datorer</strong> och spara.",
+      "Be agenten om något kort och kontrollera att dess sida visar vilken dator den körs på."
+    ],
+    "figure": { "alt": "AI-fliken i Nessie Computer med formuläret för modellserver: ett namn, serverns adress och var den körs.", "caption": "Lägg till en modellserver i Nessie Computer med dess adress. Alla servrar som svarar på OpenAI:s chatt-API fungerar." }
+  },
+  "control": {
+    "title": "Vem bestämmer",
+    "items": [
+      "Organisationen bestämmer om människor över huvud taget får använda AI på sina egna datorer och kan låsa inställningen för varje team.",
+      "Bara datorns ägare väljer dess AI, och bara för sina egna agenter. Valet och sparandet är godkännandet.",
+      "En teamagent körs på någons dator för kollegorna bara så länge ägaren delar datorn med teamet. Ägaren kan sluta dela när som helst."
+    ]
+  },
+  "see": {
+    "title": "Konfigurera",
+    "text": "Steg-för-steg-guiden med fungerande adresser och en förklaring av varje status finns i <guide>AI-modeller på dina egna datorer</guide>. Installation av appen beskrivs i <setup>Konfigurera Nessie Computer</setup>.",
+    "cta": "Be om en inbjudan"
+  }
+}

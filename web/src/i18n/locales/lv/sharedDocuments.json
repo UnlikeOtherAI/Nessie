@@ -1,0 +1,71 @@
+{
+  "intro": "Vairums komandu savas zināšanas glabā uzreiz četrās vietās: koplietotā diskā, vikivietnē, ko neviens neatjaunina, izklājlapās, ko nosūta pa e-pastu, un tā cilvēka iesūtnē, kurš uzrakstīja pēdējo versiju. Aģenti nevar palīdzēt ar dokumentiem, ko nevar atrast. Nessie plāni, piezīmes, izklājlapas un faili, ar ko jūsu komanda strādā, atrodas vienuviet, un jūsu aģenti strādā tajos blakus jums — ar tādu pašu piekļuvi kā visi pārējie.",
+  "figures": {
+    "tree": {
+      "alt": "Nessie Dokumenti ar mapju koku pa kreisi un atvērtu dokumentu Launch plan pa labi.",
+      "caption": "Kafejnīcu ķēdes pavasara kampaņa: plāns, receptes, piegādātāju piedāvājumi, ēdienkartes izmaksas un fotogrāfijas vienā mapē."
+    },
+    "spreadsheet": {
+      "alt": "Izklājlapa Nessie ar piemērotu filtru un joslu par versiju, kas saglabāta, pirms aģents dzēsa rindas.",
+      "caption": "Aģents dzēsa trīs rindas. Nessie vispirms saglabāja versiju un par to paziņo."
+    },
+    "share": {
+      "alt": "Dokumenta kopīgošanas dialoglodziņš ar vienu personu, kas to var rediģēt.",
+      "caption": "Kopīgojiet no saviem dokumentiem kā skatīšanai vai rediģēšanai divos klikšķos."
+    }
+  },
+  "sections": {
+    "one": {
+      "title": "Viena vieta tam, ko jūsu komanda ieraksta",
+      "text": [
+        "Katrai personai ir <strong>Mani dokumenti</strong>. Katram projektam ir sava mape — projektā un Dokumentos. Telpas glabā to, ko grupa kopīgo, piemēram, visa uzņēmuma politikas. Augšupielādējiet jebko — PDF, biroja failus, fotogrāfijas, arhīvus — vai rakstiet Nessie: dokumentus, izklājlapas, ko vairāki cilvēki rediģē vienlaikus, un klikšķināmus maketus. Visu var pārlūkot kolonnās, kokā vai sarakstā, datorā vai tālrunī."
+      ]
+    },
+    "agents": {
+      "title": "Aģenti lasa un raksta tur, kur jūs strādājat",
+      "items": [
+        "<strong>Jautājiet, un tas atradīs dokumentu.</strong> Aģents meklē dokumentos, ko drīkst lasīt, un atbild, balstoties uz tiem.",
+        "<strong>Vērojiet, kā tas raksta.</strong> Kad aģents raksta pārskatu, jūs redzat, kā teksts parādās, kamēr tas raksta. Apturiet to jebkurā brīdī, un nekas netiek saglabāts.",
+        "<strong>Asistents blakus katram dokumentam.</strong> Nospiediet <strong>Asistents</strong> uz jebkura atvērta dokumenta un lūdziet izmaiņu; aģents rediģē lapu, ko skatāties.",
+        "<strong>Tiešraides izklājlapas.</strong> Aģents aizpilda vai sakārto izklājlapu, kamēr jūs redzat šūnu izmaiņas, un ikviens redz, kas tajā atrodas."
+      ]
+    },
+    "control": {
+      "title": "Jūs izlemjat, kas ko redz",
+      "text": [
+        "Vieta, kur dokuments atrodas, nosaka, kas to var redzēt: jūsu paši dokumenti ir jūsu, projekta dokumenti pieder projektam, un telpa ir atvērta personām, ko pievienojat. Aģenti ievēro tieši tos pašus noteikumus — aģents, kam nav atļauts ieiet telpā, to nevar lasīt, neatkarīgi no tā, kas lūdz. Informācija saka vienkāršos vārdos, kas var redzēt jebkuru dokumentu."
+      ],
+      "items": [
+        "<strong>Aģenta melnraksti gaida jūs.</strong> Tas, ko aģents sagatavo, ir atzīmēts pārskatīšanai. Jūs redzat izmaiņas, lūdzat citas komentārā vai publicējat.",
+        "<strong>Katra izmaiņa ir versija.</strong> Atgriezieties pie jebkuras agrākas versijas, ko izveidojusi persona vai aģents. Izklājlapas pirms jebkādas destruktīvas darbības saglabā versiju pašas.",
+        "<strong>Dzēšana jautā divreiz,</strong> ja tā noņemtu mapi ar darbu, kas ir visiem."
+      ]
+    },
+    "watch": {
+      "title": "Aģenti, kas uzrauga",
+      "text": [
+        "Pasakiet aģentam pārskatīt projekta mapi ikreiz, kad kāds tajā saglabā. Tas gaida, līdz rediģēšana beidzas, izlasa tieši to, kas mainījās, un ziņo izvēlētajā kanālā — pārbauda līgumu pret jūsu noteikumiem, uztur kopsavilkumu aktuālu vai paziņo komandai, ka cenrādis mainījās."
+      ]
+    },
+    "anywhere": {
+      "title": "Tālrunī, datorā, ChatGPT",
+      "text": [
+        "Augšupielādējiet fotogrāfijas tieši no tālruņa mapē un nosūtiet dokumentu caur tālruņa kopīgošanas paneli. Ar lietotni Nessie Computer mape jūsu datorā glabā komandas dokumentu kopiju, kas sinhronizējas abos virzienos. Un ChatGPT, Claude un citas MI lietotnes, ko savienojat, var lasīt un rediģēt tos pašus dokumentus kā jūs."
+      ]
+    },
+    "try": {
+      "title": "Izmēģiniet piecās minūtēs",
+      "steps": [
+        "Atveriet <strong>Dokumenti</strong> un izvēlieties <strong>Jauns</strong> → <strong>Mape</strong>. Nosauciet to pēc kaut kā, pie kā strādājat.",
+        "Ievelciet tajā dažus failus: cenrādi, līgumu, pagājušā mēneša piezīmes.",
+        "Sarunā lūdziet Personīgajam asistentam tos izlasīt un uzrakstīt vienas lapas kopsavilkumu tajā pašā mapē. Vērojiet, kā tas raksta.",
+        "Atveriet kopsavilkumu, nospiediet <strong>Rediģēt</strong> un mainiet vienu rindiņu. Pēc tam atveriet <strong>Versiju vēsture</strong>, lai redzētu abas versijas.",
+        "Ar peles labo pogu noklikšķiniet uz kopsavilkuma, izvēlieties <strong>Kopīgošana…</strong> un kopīgojiet to ar kolēģi."
+      ],
+      "after": [
+        "Katrs solis ir izskaidrots rokasgrāmatās: <documents>Dokumenti</documents>, <spreadsheets>Izklājlapas</spreadsheets> un <folderSync>Sinhronizēt dokumentus ar datoru</folderSync>."
+      ]
+    }
+  },
+  "cta": "Runājiet ar mums par saviem dokumentiem"
+}

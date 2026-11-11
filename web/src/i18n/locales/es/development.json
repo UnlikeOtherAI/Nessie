@@ -1,0 +1,46 @@
+{
+  "intro": "Los equipos de software pierden días enteros en el espacio que hay entre un plan y el código que funciona: convertir el plan en tickets, preparar cada tarea y esperar a un asistente de programación que se detuvo hace dos horas para hacer una pregunta que nadie vio. En Nessie, un agente que llamas CTO escribe los tickets, los trabaja en tus propios ordenadores con Claude Code o Codex, y cada pregunta que formula te llega dondequiera que estés.",
+  "plan": {
+    "title": "El CTO convierte un plan en tickets",
+    "text": "Dile al CTO lo que quieres construir, en su conversación o en el canal del proyecto. Pregunta lo que necesita saber y después escribe los tickets en el tablero de tu proyecto —descripciones, listas de comprobación, etiquetas y la columna adecuada— para que los leas antes de que empiece nada. Con el permiso de operador de proyecto, también configura contigo tableros nuevos, columnas y flujos de trabajo de tickets, con exactamente tus derechos y ni uno más."
+  },
+  "machines": {
+    "title": "Los tickets van a tus propias máquinas",
+    "text": "El trabajo empieza cuando tú lo indicas. Asigna un ticket al CTO, o muévelo a la columna desde la que lo recoge su flujo de trabajo, y abrirá Claude Code, Codex u otra herramienta instalada en uno de los ordenadores que puede usar: el Mac de compilación de la oficina, una máquina Linux, tu propio portátil. Trabaja en tu repositorio con las herramientas e inicios de sesión de ese ordenador, sigue el flujo de trabajo que escribió contigo el Gestor de proyectos y, cuando termina, mueve el ticket.",
+    "steps": [
+      "<strong>Planificar.</strong> Describes el trabajo; el CTO escribe los tickets.",
+      "<strong>Asignar.</strong> Asignas un ticket, o lo arrastras a la columna de recogida.",
+      "<strong>Construir.</strong> El CTO abre una sesión de programación en un ordenador que puede usar.",
+      "<strong>Responder.</strong> Pregunta antes de ejecutar un comando o cambiar archivos; apruebas desde Dev.",
+      "<strong>Revisar.</strong> El ticket pasa a Revisión, y tú compruebas el resultado."
+    ]
+  },
+  "dev": {
+    "title": "Cada sesión, en directo, y tú la respondes",
+    "text": "Dev es la ventana a todo ello. Enumera cada sesión de programación de los ordenadores a los que puedes llegar, con las que esperan por ti primero. Ábrela para ver la conversación, los comandos y los cambios a medida que ocurren. Cuando Claude Code quiere ejecutar un comando, cambiar archivos, hacer una pregunta o necesita una clave de API, la tarjeta está ahí: apruébala, recházala, respóndela o escribe lo que debe hacer en su lugar. Una clave que pegues va directamente al ordenador y nunca a la conversación. Recibes un aviso cuando una sesión te necesita, termina o falla, en tu escritorio o en tu teléfono."
+  },
+  "computers": {
+    "title": "Nessie Computer: tu máquina, tus reglas",
+    "text": "Nessie Computer es la pequeña aplicación que convierte un Mac, un PC o una máquina Linux en una en la que el CTO puede trabajar. Se conecta hacia fuera con Nessie, así que nada entra en tu red, y todo lo que permite se decide en el propio ordenador.",
+    "items": [
+      "<strong>Tú eliges lo que puede tocar.</strong> Las carpetas, los programas y las webs se configuran en el ordenador. Claude Code y Codex pueden ejecutarse de inmediato; cualquier otro programa te pregunta antes.",
+      "<strong>Tú eliges quién puede usarlo.</strong> Redúcelo a ti mismo, nombra personas, compártelo con un proyecto o deja que lo use todo el equipo. Activa o desactiva cada agente.",
+      "<strong>Puedes detenerlo en cualquier momento.</strong> Ponlo en pausa en el ordenador, o apágalo en Nessie, y los agentes no empiezan nada nuevo allí.",
+      "<strong>Las sesiones que iniciaste tú mismo también aparecen.</strong> Las conversaciones de Claude Code y Codex que ya están abiertas en el ordenador aparecen en Dev, y los agentes pueden leerlas y enviarles mensajes si lo permites."
+    ]
+  },
+  "today": {
+    "title": "Qué funciona hoy y qué llega",
+    "now": "<strong>Hoy:</strong> el CTO redactando y trabajando tickets, flujos de trabajo de tickets configurados con el Gestor de proyectos, sesiones de programación en ordenadores Mac, Windows y Linux, responder aprobaciones, preguntas y secretos, compartir ordenadores y pausarlos. Cada sesión se puede seguir y responder desde la página de un ordenador en Admin › Ordenadores.",
+    "coming": "<strong>Próximamente:</strong> Dev como sección propia en la barra lateral está llegando a los equipos por fases, y todavía no está en la cuenta de todos. Hasta que llegue a la tuya, la misma página de sesión se abre desde Admin › Ordenadores. El CTO es un agente que creas y describes tú; todavía no existe uno preconfigurado."
+  },
+  "start": {
+    "title": "Empieza",
+    "text": "Instala Nessie Computer en la máquina en la que debe ejecutarse el trabajo, crea tu CTO y configura el flujo de trabajo de tu tablero. La <guide>guía de desarrollo</guide> recorre cada paso, y <setup>Configurar Nessie Computer</setup> explica la instalación.",
+    "cta": "Solicitar una invitación"
+  },
+  "figure": {
+    "alt": "Una sesión de programación en la sección Dev de Nessie: Claude Code en un Mac de compilación pide ejecutar las pruebas del proyecto, con botones para aprobar o rechazar.",
+    "caption": "Claude Code pregunta antes de ejecutar un comando. El propietario responde desde Dev."
+  }
+}

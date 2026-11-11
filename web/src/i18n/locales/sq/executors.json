@@ -1,0 +1,237 @@
+{
+  "what": {
+    "heading": "Çfarë është Nessie Computer",
+    "agentHasNoComputer": "Një agjent në Nessie nuk ka kompjuter. Mund të lexojë çfarë ka në Nessie, të flasë me persona dhe të thërrasë mjete të lidhura nëpër rrjet — por nuk mund të hapë një skedar në një laptop, të ekzekutojë një komandë, ose të shikojë një faqe që ekziston vetëm pas hyrjes së dikujt. Nessie Computer është mënyra si i jepni një makinë për të punuar.",
+    "daemon": "Nessie Computer është një aplikacion i vogël që instaloni në një kompjuter që kontrolloni. Lidhet nga brenda jashtë me instancën tuaj të Nessie, dëshmon se cila makinë është me një çelës që nuk del kurrë nga pritësi, dhe pastaj ofron një grup fiks, të emërtuar operacionesh — asgjë tjetër. Puna arrin si komanda të veçanta të nënshkruara; rezultatet kthehen si konfirmime të kufizuara e të strukturuara. Makina nuk pranon kurrë një lidhje hyrëse nga Nessie.",
+    "isNot": "Vlen të jemi të saktë për atë që <strong>nuk</strong> është Nessie Computer, sepse shumica e mjeteve të qasjes nga larg janë një nga këto gjëra dhe Nessie Computer qëllimisht nuk është asnjëra prej tyre. Nuk ka SSH, nuk ka një shell të përgjithshëm nga larg, nuk lidhet me një shumëfishues terminali që keni hapur tashmë, nuk ka hyrje standarde nga ana e cloud dhe nuk ka një proxy të përgjithshëm të rrjetit lokal. Nuk është një server MCP, dhe nuk është një kontejner ose një mjedis ekzekutimi në cloud — Nessie i ka këto tashmë, dhe janë diçka tjetër. Një kompjuter është një pikë fundore me aftësi, me një listë të mbyllur operacionesh, dhe kjo listë është e gjithë sipërfaqja.",
+    "development": "Për t’i dhënë një kompjuteri punë kodimi — bileta që merr një agjent, dhe seanca Claude Code dhe Codex që shikoni dhe u përgjigjeni në Zhvillimi — shihni <development>Zhvillimin</development>. Për t’i lejuar agjentët tuaj të përdorin AI nga ai — Codex, Claude Code ose një model që strehoni ju — shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
+    "owner": {
+      "heading": "Kush mund të përdorë një kompjuter",
+      "intro": "Një kompjuter i përket personit që e ka lidhur, dhe fillimisht është vetëm i tij. Ai, ose kushdo që e bën administrator, vendos kush tjetër mund ta përdorë në kompjuter te skeda <strong>Personat</strong>, dhe cilët agjentë te skeda <strong>Agjentët</strong>.",
+      "headers": {
+        "scope": "Kush",
+        "invoke": "Çfarë mund të bëjë",
+        "manage": "Si e merr"
+      },
+      "rows": [
+        {
+          "scope": "Pronari",
+          "invoke": "E përdor, e menaxhon, dhe u përgjigjet dhe i mbyll seancat e kodimit të tij. Çdo seancë në të ekzekutohet si ky person.",
+          "manage": "Lidhja e kompjuterit. Pronësia nuk kalon te askush tjetër."
+        },
+        {
+          "scope": "Një person me emër",
+          "invoke": "<strong>Mund ta përdorë</strong>: nis çdo agjent të lejuar në të, për punën e vet. <strong>Admin</strong>: menaxhon gjithashtu agjentët, ndarjen dhe ciklin e jetës së tij.",
+          "manage": "<strong>Shto persona</strong> te skeda Personat."
+        },
+        {
+          "scope": "Një projekt",
+          "invoke": "Anëtarët e tij e përdorin për punën e atij projekti.",
+          "manage": "<strong>Shto një projekt</strong> te skeda Personat."
+        },
+        {
+          "scope": "Gjithë ekipi",
+          "invoke": "Gjithë ekipi, tani ose më vonë, mund ta përdorë.",
+          "manage": "Ndërruesi <strong>Të gjithë në</strong> te skeda Personat."
+        }
+      ],
+      "lastAdmin": "Ndarja me një projekt ose me gjithë ekipin e lejon edhe administratorët e ekipit ta menaxhojnë kompjuterin. Pronësia e organizatës nuk jep qasje te kompjuteri personal i dikujt vetë, dhe një kompjuter i lidhur me një ekip nuk shfaqet kurrë në një tjetër. Përdorimi i një kompjuteri nuk hap bisedat e askujt tjetër në të."
+    }
+  },
+  "operations": {
+    "heading": "Çfarë mund të bëjë me të një agjent, në fakt",
+    "intro": "Fjalori i operacioneve është i fiksuar në kod, jo i konfiguruar për çdo vendosje. Ndahet në dy, dhe ndarja vendos çfarë duhet të instaloni: disa operacione Nessie Computer i shërben nga drejtoria e vet e përkohshme pa asnjë makinë virtuale, dhe pjesa tjetër kërkon një VM mysafirësh për seancë në pritës.",
+    "headers": {
+      "operation": "Operacioni",
+      "does": "Çfarë bën",
+      "guest": "VM mysafir"
+    },
+    "yes": "Po",
+    "no": "Jo",
+    "rows": {
+      "fileRead": "Liston dhe lexon skedarë nën rrënjën e vetme të punës të zgjedhur gjatë çiftimit.",
+      "fileWrite": "Shkruan në një draft kopje-me-shkrim të asaj pune. Kurrë nuk e hap rrënjën reale për shkrim.",
+      "review": "Raporton çfarë ndryshoi drafti — deri në 100 shtigje relative me llojin dhe numrin e bajtëve, plus një përmbledhje manifesti. Nuk mban asnjë përmbajtje skedari.",
+      "stop": "Shkatërron seancën që zotëron ekzekutimi.",
+      "run": "Ekzekuton një komandë të vetme si vektor argumentesh pa shell në një mysafir pa dalje në rrjet. Nuk ka asnjë varg shell kudo në këtë rrugë.",
+      "browser": "Drejton një shfletues brenda mysafirit kundrejt një liste origjinash të konfiguruar në makinë. Vëzhgimi kthen një pemë të kufizuar aksesueshmërie dhe një imazh opsional të zvogëluar; veprimet janë navigo, kliko, shkruaj, shtyp dhe lëviz, kundrejt një nyje që agjenti sapo e vëzhgoi — kurrë një selektor, një koordinatë ose një skript.",
+      "coding": "Nis një seancë të menaxhuar Codex brenda mysafirit dhe lexon gjendjen e tipizuar të ciklit të jetës. Nuk ka lidhje me terminalin dhe nuk ka kanal kërkesash: agjenti mëson nëse seanca po ekzekutohet, jo çfarë ka në ekranin e saj.",
+      "promote": "Aplikon një draft të shqyrtuar në punën reale. Ky është i vetmi operacion që shkruan në pritës, dhe qëllimisht nuk u ofrohet fare modeleve."
+    },
+    "bundle": "Operacionet që nuk kanë nevojë për mysafir përbëjnë <strong>paketën e punës së hapësirës</strong>. Një pritës që nuk mund të nisë një mysafir nuk është kompjuter i prishur: lidhet normalisht, raporton backend-in e vet sandbox si <code>none</code>, dhe ofron paketën e punës së hapësirës dhe asgjë tjetër. Kjo është gjendja ku përfundon një edicion Windows pa Hyper-V, ose një makinë Linux ku përdoruesi nuk mund të përdorë <code>/dev/kvm</code>, dhe ndërfaqja e emërton atë në vend që të dështojë në mënyrë të errët.",
+    "browserNote": "Puna me shfletues nuk është kurrë diçka që e nis një agjent vetë. Rrugëzimi i zakonshëm i lidhjes së një operacioni të vetëm refuzon <code>browser.open</code> dhe <code>browser.observe</code> plotësisht; një ekzekutim shfletuesi nisët nga një person nga një kanal, si një paketë prej katër operacionesh në një ekzekutim të ri, dhe pas kësaj nuk mund të shtohet asnjë lidhje tjetër. Seancat e menaxhuara të kodimit funksionojnë në të njëjtën mënyrë.",
+    "unavailable": "Ekzistojnë edhe dy grupe të tjera në kod dhe janë qëllimisht të padisponueshme. Operacionet për drejtimin e një skede Chrome në të cilën jeni tashmë të kyçur kanë një implementim të plotë lokal dhe një shtesë native-messaging, por plani i kontrollit refuzon t’i reklamojë deri sa serveri të mund të provojë se biseda origjinare ishte private dhe të regjistrojë kush zbuloi çfarë — themeli është i pa-aktiv me qëllim, dhe shtesa nuk dërgohet në asnjë instalues. Dhe disa operacione kodimi — bashkimi, kërkesa, ndërprerja dhe mbyllja — emërtohen në skemë por nuk kanë implementim, kështu që nuk mund të jepen."
+  },
+  "how": {
+    "heading": "Si funksionon",
+    "outbound": {
+      "heading": "Lidhja është gjithmonë nga brenda jashtë",
+      "body": "Nessie Computer bën lidhje HTTPS dhe WSS nga brenda jashtë me API-n tuaj të Nessie dhe me asgjë tjetër. Nessie nuk e thërret kurrë një laptop, nuk mban adresë për të, dhe nuk e trajton asnjë pikë fundore katalogu si transport makine. Kjo është arsyeja pse funksionon nga një rrjet shtëpie, prapa NAT-it, në një VPN korporate, pa përcjellje porti dhe pa rregull firewall hyrës — dhe pse mbyllja e Nessie Computer është shkëputje e plotë dhe e menjëhershme.",
+      "https": "Origjina e API-t duhet të jetë HTTPS. Përjashtimi i vetëm është një adresë loopback për njerëzit që e ekzekutojnë Nessie në makinën e tyre, nëpërmjet një ndryshoreje mjedisi të veçantë; asnjë flamur i zakonshëm nuk e kthen një origjinë prodhimi në HTTP të thjeshtë."
+    },
+    "pairing": {
+      "heading": "Lidhja dëshmon një makinë, dhe një person e konfirmon",
+      "twoSided": "Lidhja është një dëshmi me dy anë. Nessie Computer i kërkon Nessie një kod çiftimi me tetë shifra, që zgjat dhjetë minuta dhe funksionon një herë; Nessie mban vetëm atë që i duhet për të gjetur atë përpjekje.",
+      "machine": "Në makinë, Nessie Computer gjeneron një çift çelësash Ed25519, e ruan në ruajtje të mbrojtur nga sistemi operativ, vetëm për pronarin, dhe e shkruan kërkesën e saktë të nënshkruar në disk <em>përpara</em> se të bëjë ndonjë thirrje rrjeti — kështu që një përgjigje e humbur mund të riprovohet me të njëjtin çelës të përgatitur, në vend që të lidhet heshtazi dy herë. Nessie ruan çelësin publik dhe shenjën e tij. Nuk e ruan kurrë çelësin privat.",
+      "confirm": "Një person i kyçur pastaj e fut kodin në Nessie, ose ndjek lidhjen e vetë aplikacionit. Nessie i tregon emrin dhe sistemin e kompjuterit dhe pyet <strong>Lidh</strong>; asgjë nuk pretendohet para atij shtypjeje. Lidhja nuk mund të përfundojë kurrë nga teksti i një bisede ose nga një transkript terminali: kërkon një veprim të qëllimshëm njerëzor në ndërfaqen web ose desktop.",
+      "lostKey": "Një makinë që humb çelësin nuk mund ta rimarrë regjistrin e vet. Shkëputet dhe lidhet sërish si një kompjuter i ri. Rrotullimi i çelësit, përkundrazi, është një transaksion i vetëm i nënshkruar nga çelësi i vjetër dhe ai i ri."
+    },
+    "descriptor": {
+      "heading": "Përshkruesi është pretendimi i nënshkruar i makinës për vetveten",
+      "claim": "Një kompjuter i lidhur publikon një <strong>përshkrues</strong>: një deklaratë e nënshkruar, e rishikuar në mënyrë monotone, vetëm për fakte strukturore — cilat skema operacionesh mbështet, kufijtë e burimeve dhe rrjetit, platforma e tij, dhe një përmbledhje e politikës së saj lokale. Nuk mban shtigje pritësi dhe nuk krijon autoritet në cloud.",
+      "review": "Një rishikim i saktë i nënshkruar merr efekt sapo arrin; nuk ka hap të veçantë shqyrtimi. Ajo që ofron kompjuteri vendoset ende nga cilësimet e veta lokale, dhe rishikimet lëvizin vetëm përpara, kështu që një pretendim më i vjetër nuk mund të riluhet.",
+      "signature": "Jini të qartë për atë që vërteton nënshkrimi. Një përshkrues i nënshkruar nga çelësi i një kompjuteri të lidhur vërteton që ai çelës e bëri pretendimin. Nuk vërteton që pritësi nuk është i komprometuar, dhe ndërfaqja duhet ta thotë këtë."
+    },
+    "dispatch": {
+      "heading": "Dërgimi: kandidati, lidhja, komanda, konfirmimi",
+      "candidate": "Një agjent nuk emëron kurrë një kompjuter. Para se një ekzekutim ta përdorë një kompjuter, Nessie e zgjidh operacionin logjik në një <em>kandidat disponueshmërie</em> të errët dhe jetëshkurtër. Përgjigjja nuk përmban id kompjuteri; baza e të dhënave mban vetëm një përmbledhje të dorezës, krah atij për kë dhe për çfarë u zgjidh. Modelet dhe klientët marrin një dorezë, jo një makinë për t’u zgjedhur.",
+      "resolver": "Disponueshmëria është një zgjidhës i vetëm, i përdorur njësoj nga API-ja, worker-i, ndërfaqja dhe asistenti:",
+      "binding": "Konsumimi i kandidatit krijon një <strong>lidhje</strong> nën një bllokim të bazës së të dhënave që i rikontrollon të gjitha ato porta edhe një herë dhe përparon një gardh monoton. Dërgimi i rikontrollon edhe një herë. Pasoja është që një leje e tërhequr, një politikë e ngushtuar ose një kompjuter i shkëputur midis dy hapave ndalon punën në vend që të vihet re më vonë — dhe një riprovim nuk mund të arrijë kurrë në një makinë tjetër nga ajo ku ishte lidhur ekzekutimi.",
+      "queue": "Vetë komanda kalon nëpër punën e zakonshme të radhës së Nessie dhe ciklin e jetës së thirrjes së mjetit, në vend të një të dytës të vetën. Nessie Computer kërkon punë përmes kanalit të tij të autentikuar të kontrollit; nuk i shtyhet kurrë. Një komandë kalon nëpër katër konfirmime dhe asnjë tjetër:",
+      "frames": "Çdo kornizë lidh id-në e komandës, origjinën e ekzekutimit, gardhin e lidhjes, revizionin e aftësisë, një skadim, një çelës idempotencë dhe përmbledhje të argumenteve dhe të ngarkesës. Nessie Computer refuzon një mospërputhje, një politikë të vjetruar, një riluajtje, ose një rezultat të dytë për një komandë që ka përfunduar tashmë. Argumentet dhe rezultatet përfundimtare enkriptohen me AES-256-GCM në ruajtje; baza e të dhënave mban tekst të koduar të kufizuar dhe përmbledhje kanonike, jo përmbajtje.",
+      "unknown": "Nëse humbet një konfirmim, Nessie <em>nuk</em> supozon sukses. Komanda regjistrohet si një rezultat i panjohur dhe ekzekutimi ndjek rrugën e zakonshme të rikuperimit; Nessie Computer, që regjistron në journal çdo komandë të dorëzuar para se të nisë punën, nuk do ta përsërisë efektin anësor. Një konfirmim i vonuar akoma mund ta zgjidhë dykuptimësinë në mënyrë të ndershme."
+    },
+    "trust": {
+      "heading": "Kufiri i besimit",
+      "headers": {
+        "principal": "Subjekti",
+        "can": "Mund",
+        "cannot": "Nuk mund"
+      },
+      "rows": [
+        {
+          "principal": "Personi",
+          "can": "Lidh një kompjuter, e menaxhon kur ka të drejtë, konfirmon qasjen dhe ndryshimet e politikës, dhe e vendos në pauzë vetë në kompjuter.",
+          "cannot": "Zgjeron një politikë që vetë makina e refuzon, ose vepron pa të drejtë aktuale."
+        },
+        {
+          "principal": "Agjenti, duke përfshirë asistentin personal",
+          "can": "Thërret një operacion që i është tashmë i disponueshëm; përgatit një ndryshim të propozuar qasjeje për personin që kërkoi.",
+          "cannot": "Administron qasjen, miraton vetveten, zgjedh një makinë, ndryshon politikën lokale, ose aplikon një ndryshim që përgatiti vetë."
+        },
+        {
+          "principal": "Plani i kontrollit të Nessie",
+          "can": "Zgjidh disponueshmërinë, lidh një ekzekutim, jep me qira komandat, mban fakte auditimi të redaktuara.",
+          "cannot": "Lidhet me makinën, zgjeron politikën lokale, arrin kredencialet e pritësit, ose e trajton tekstin e terminalit si autorizim ose rezultat."
+        },
+        {
+          "principal": "Nessie Computer",
+          "can": "Zbaton politikën lokale, lidhet nga brenda jashtë, ekzekuton mysafirin dhe portën, konfirmon komandat, dhe refuzon çdo punë të re ndërsa pronari i saj e ka vënë në pauzë.",
+          "cannot": "Zgjeron fushëveprimin e vet, pranon punë të vjetruar ose të riluajtur, ekspozon drejtpërdrejt hapësirën e punës së pritësit ose kredencialet, ose dërgon të dhëna lokale të papërpunuara në gjurmën e auditimit."
+        },
+        {
+          "principal": "VM-ja mysafire dhe mjetet brenda saj",
+          "can": "Punon në një sandbox kopje-me-shkrim, duke arritur rrjetin vetëm përmes portës.",
+          "cannot": "Arrin skedarët e pritësit, kredencialet e pritësit, rrjetin direkt ose DNS, ose promovon një ndryshim të pritësit."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Instalimi i Nessie Computer dhe lidhja e një ekipi",
+    "summary": "Instaloni CLI për Mac me Homebrew, aplikacionet për Mac me kasat e Homebrew, CLI për Linux nëpërmjet APT ose DNF, ose Nessie Computer për Windows me WinGet. Çdo ekip i lidhur ka lejet e veta, të ruajtura në kompjuter. Nessie kontrollon qasjen brenda ekipit; nuk mund të ndryshojë burimet lokale.",
+    "guide": "<setup>udhëzuesi i instalimit</setup> ka komandat e sakta, rrjedhën e kodit me tetë shifra, cilësimet lokale, nisjen, përditësimet dhe heqjen.",
+    "proven": {
+      "heading": "Sa larg është provuar realisht çdo platformë",
+      "body": "Gjendja e tri sandbox-eve të mysafirit ndryshon, dhe ndryshimi është i rëndësishëm. macOS është backend-i me një rrugë mysafiri të punueshme dhe të provuar. Backend-i Firecracker në Linux dhe backend-i Hyper-V në Windows janë të implementuara dhe mbulohen nga testet në anën e pritësit — sekuenca e nisjes, imazhet e diskut, transportet e kontrollit dhe të daljes, protokolli i draftit — por asnjë mysafir nuk është nisur ende në harduer real në integrimin e vazhdueshëm të këtij projekti, sepse kjo kërkon një makinë me KVM ose Hyper-V dhe punët që do ta vërtetonin këtë nuk e kanë pasur kurrë një. Paketa e punës së hapësirës, që nuk kërkon mysafir, provohet nga fillimi në fund në Windows kundrejt një loop kontrolli real. Trajtoni operacionet me mysafir në Linux dhe Windows si të pa-provuara deri sa t’i provoni në harduerin tuaj. Ekrani i çiftimit në Nessie thotë të njëjtën gjë me fjalët e veta."
+    }
+  },
+  "security": {
+    "heading": "Siguria dhe mbajtja brenda kufijve",
+    "root": {
+      "heading": "Një rrënjë e vetme pune, dhe shtegu i saj mbetet në makinë",
+      "selection": "Çiftimi zgjedh saktësisht një rrënjë të vetme pune kanonike: një drejtori, jo një grup dosjesh, dhe kurrë prindin e tyre më të afërt të përbashkët. Nessie i thuhet emri bazë i rrënjës, që një person ta njohë kufirin në ndërfaqe; shtegu i plotë mbetet në gjendjen e makinës, vetëm për pronarin, dhe nuk ngarkohet kurrë. Ndryshimi i rrënjës është i mundur, por vetëm pasi të jenë hequr çdo draft dhe sandbox lokal, dhe prodhon një revizion të ri përshkruesi që kalon nëpër të njëjtin shqyrtim njerëzor si çdo ndryshim tjetër politike. Nuk mund të zgjerohet kurrë heshtazi në një drejtori prind.",
+      "paths": "Operacionet mbi skedarë pranojnë vetëm shtigje relative. Refuzojnë kalimin dhe çdo përbërës lidhje simbolike, rikontrollojnë që rrënja e konfiguruar është ende një drejtori e zakonshme, dhe kthejnë rezultate të kufizuara e të strukturuara që nuk përmbajnë asnjë shteg pritësi."
+    },
+    "writes": {
+      "heading": "Shkrimet shkojnë te një kopje, dhe vetëm një person i promovon ato",
+      "draft": "Një agjent nuk shkruan kurrë në skedarët tuaj. <code>file.write</code> krijon një pemë kopje-me-shkrim të kufizuar nën drejtorinë e gjendjes së vet të Nessie Computer, të lidhur me ekzekutimin, dhe leximet dhe listimet e mëvonshme për atë ekzekutim e shohin draftin. Puna e mysafirit, duke përfshirë seancat e kodimit, përdor të njëjtën shkallë kopje-me-shkrim.",
+      "promote": "Aplikimi i një drafti në punën reale është një operacion i vetëm — <code>workspace.promote</code> — dhe është i vetmi shkrim në pritës në sistem. Nuk ka fare skemë të dukshme për modelet: asnjë agjent, asnjë asistent dhe asnjë shteg i dhënë nga thirrësi nuk mund ta kthejë një draft në një shkrim pritësi. Në vend të kësaj, një person hap <strong>Draftet e tua të shqyrtuara</strong>, shtyp <strong>Shqyrto promovimin</strong>, dhe konfirmon me fjalëkalimin e tij aktual. Serveri pastaj rikontrollon përmbledhjen e shqyrtimit të konfirmuar, përmbledhjen e manifestit, ekzekutimin burimor, përdoruesin dhe agjentin, revizionin e autorizimit, lejen e operacionit dhe politikën e aktivizuar lokale, para se të krijojë komandën. Në makinë, Nessie Computer e rindërton vetë manifestin dhe refuzon një përmbledhje që ka ndryshuar — kështu që një redaktim i bërë pas shqyrtimit nuk mund të hyjë me miratimin e shqyrtimit.",
+      "apply": "Vetë aplikimi bazohet në përshkrues dhe regjistrohet në journal. Ndihmësi native merr rrënjën e punës dhe draftin si përshkrues drejtorish tashmë të hapur, kurrë si shtigje; validon çdo përbërës me operacione pa ndjekje, refuzon lidhje simbolike, lidhje të forta, skedarë speciale dhe kalime montimi, dhe mban një journal të tëri-ose-rikuperim, kështu që një rrëzim ose përfundon manifestin e validuar ose rikthen origjinalin përpara se të ekzekutohet diçka tjetër."
+    },
+    "guest": {
+      "heading": "Mysafiri nuk ka rrjet, dhe dalja detyrohet",
+      "isolation": "Kur një operacion ka nevojë për mysafir, ai është një mikro-VM Linux për seancë, pa shtëpi pritësi, pa socket Docker, pa agjent SSH, pa mjedis të trashëguar dhe pa montim pritësi tjetër përveç ndarjes së punës. Montimi i ekzekutueshëm i kohës së ekzekutimit është vetëm për lexim; montimi i shkrueshëm i punës nuk lejon ekzekutim, kështu që çdo gjë që ekzekutohet vjen nga ngarkesa e verifikuar e kohës së ekzekutimit, jo nga diçka që ka shkruar një agjent. Mysafiri zbret në një identitet pa privilegje para se të hapë ndonjë socket, dhe një ndarje e pronarizuar nga root e dështon nisjen në vend që të lërë një ngarkesë të privilegjuar në punë.",
+      "noNetwork": "Më e rëndësishmja, mysafiri nuk ka ndërfaqe rrjeti. Në Linux, sekuenca e nisjes qëllimisht nuk konfiguron asnjërën dhe nuk krijohet asnjë pajisje TAP; në Windows, adaptori virtual i rrjetit që Hyper-V shton si parazgjedhje hiqet gjatë konfigurimit. E vetmja rrugë e mysafirit jashtë makinës është një proxy loopback brenda tij, i tuneluar mbi një socket virtual drejt një ure në pritës, që ua dorëzon bajtet portës së vetë Nessie Computer — një dëgjues socket lokal i vetëm për pronarin, pa dëgjues TCP dhe pa modalitet të përgjithshëm përcjelljeje. Aty zbatohet politika e HTTP, CONNECT, WebSocket, ridrejtimit, origjinës, shkarkimit dhe ngarkimit, duke përdorur mekanizmin ekzistues të Nessie për marrje të fiksuar në vend se një implementim të dytë të të njëjtave rregulla. Nuk ka urë NAT dhe nuk ka zgjidhës DNS direkt: DNS alternative, TCP i papërpunuar, QUIC dhe anashkalimi i proxy-t refuzohen të gjitha.",
+      "origins": "Lista e faqeve të internetit që zbaton ajo portë vendoset në makinë, nga pronari i saj, nën Qasja › Faqet e internetit, dhe qëllimisht nuk ngarkohet kurrë. Ndërfaqja e emërton këtë mungesë në vend që të pretendojë se Nessie është një redaktor politike origjinash; për të ditur cilat faqe interneti mund të arrijë një agjent në një kompjuter, pyesni personin që e zotëron."
+    },
+    "credentials": {
+      "heading": "Kredencialet",
+      "store": "Asnjë depo kredencialesh e pritësit nuk montohet kurrë në një mysafir. As zinxhiri i çelësave, as <code>~/.codex</code> ose <code>~/.claude</code>, as një token global i CLI, as një ndryshore mjedisi që mban një çelës API. E vetmja hyrje e mbështetur për një seancë të menaxhuar kodimi është një skedar vërtetimi privat i pronarit, përmbajtja e të cilit lexohet vetëm nga ndërtuesi i initrd-së i kontrolluar nga pronari — kurrë nga Nessie, kurrë nga përshkruesi, kurrë nga një regjistër ose argument komande — dhe zhvendoset një herë në një shtëpi private brenda mysafirit, që shkatërrohet me VM-në. Ai mysafir mund të arrijë saktësisht një origjinë.",
+      "browser": "Shfletuesi i mysafirit është edhe më i ashpër: çdo seancë merr një profil të ri privat shfletuesi dhe refuzon atë të përgatitur nga puna, kështu që nis pa cookie, pa shtesa dhe pa gjendje hyrjeje të trashëguar.",
+      "persisted": "Të dhëna lokale të papërpunuara mund të arrijnë te një ofrues modeli vetëm brenda një ekzekutimi të qartë dhe të kufizuar. Ajo që Nessie ruan janë manifeste të redaktuara, përmbledhje argumentesh dhe politikash, përmbledhje rezultatesh dhe status të strukturuar. Përmbajtja e skedarëve, dalja e terminalit, DOM-i i shfletuesit, kredencialet dhe faktorët e vërtetimit janë të ndaluara nga regjistrat e bazës së të dhënave, hyrjet e auditimit, regjistrat, ngjarjet realtime dhe raportet e gabimeve."
+    },
+    "grants": {
+      "heading": "Çfarë jep një operator, dhe si e merr përsëri",
+      "exact": "Leja për të përdorur një kompjuter nuk është një ndërrues i vetëm. Një agjent mund të thërrasë një operacion vetëm kur mban një leje për atë kompjuter <em>të saktë</em> dhe atë operacion <em>të saktë</em>, <em>dhe</em> politika e zakonshme logjike e mjetit e lejon, <em>dhe</em> fushëveprimi i ekzekutimit përputhet, <em>dhe</em> politika lokale e makinës e lejon. Dhënia e një operacioni një kompjuteri pra nuk autorizon asgjë në një tjetër, dhe asgjë nuk arrin më larg se ç’lejon pronari i makinës mbi të.",
+      "immediate": "Qasja e agjentit dhe ndarja të dyja hyjnë në fuqi menjëherë në vetë faqen, pa vazhdim miratimi, kërkesë fjalëkalimi ose hap ri-vërtetimi. Te skeda <strong>Agjentët</strong> e kompjuterit, një menaxher e ndez ose e fik drejtpërdrejt qasjen e një agjenti në makinë; te <strong>Personat</strong>, i jep një personi Mund ta përdorë ose Admin, ose e zgjeron përdorimin te një projekt ose te gjithë ekipi aktual, në të njëjtën mënyrë. Në bisedën tuaj personale me asistentin — vetëm aty, kurrë në një kanal të përbashkët, një punë e programuar ose një ekzekutim tjetër agjenti — asistenti mund të përgatitë në vend të kësaj një ndryshim qasjeje agjenti ose caktimi, që postoi një kartelë konfirmimi në atë bisedë; asgjë nuk ndryshon deri sa të shtypni Lejo qasjen mbi të, dhe teksti i bisedës nuk është kurrë konfirmim.",
+      "password": "Dy ndryshime kërkojnë akoma të rishkruani fjalëkalimin tuaj aktual në momentin e konfirmimit: një caktim i përgatitur nga asistenti që i jep një personi, jo një agjenti, makinën; dhe një politikë e përhershme që i lejon kolegët të nisin komanda në të si pronari i saj, politika e punës së biletave pa mbikëqyrje. Shkëputja ose heqja e një makine qëllimisht nuk kërkon asnjërin, sepse një çelës ndalimi nuk duhet kurrë të jetë më i vështirë të arrihet sesa ajo që ndalon. Promovimi i një drafti të shqyrtuar kërkon gjithmonë. Regjistri i auditimit i regjistron veçmas personin që vepron dhe pjesëmarrjen e asistentit.",
+      "states": "Një kompjuter kalon përmes një grupi të vogël, të qartë gjendjesh:",
+      "lifecycle": "Menuja <strong>Fik ose hiq</strong> në faqen e kompjuterit mban çdo ndryshim të ciklit të jetës: <strong>Fik për momentin</strong>, <strong>Ndiz</strong>, <strong>Shkëput</strong> dhe <strong>Hiq nga Nessie</strong>. Fikja e lë kompjuterin në linjë, por e ndalon së pranuari komanda; Nessie e shfaq si <strong>Fikur</strong>. Pronari i tij mund ta vendosë në pauzë edhe në vetë Nessie Computer; Nessie e shfaq atëherë si <strong>Në pauzë në kompjuter</strong> dhe nuk i dërgon asgjë deri sa të vazhdohet atje. Shkëputja i shfuqizon kredencialet e tij dhe çdo dorezë kandidati në pritje, dhe nuk mund të zhbëhet — një kompjuter i shkëputur lidhet sërish si një i ri. Heqja bën të njëjtën gjë dhe e heq edhe kompjuterin nga lista; ndryshe nga shkëputja, ofrohet pavarësisht gjendjes së kompjuterit, edhe të papërfunduar dhe të shkëputur tashmë, sepse është i vetmi mënyrë për të dalë nga lista. Zbrazja — përfundimi i punës që ka tashmë përpara se të pushojë së marri të tjera — është një gjendje e tretë reale në protokoll, dhe ndërfaqja mund ta shfaqë një kompjuter në të, por asgjë këtu nuk e nis një të tillë: vetëm një thirrje e drejtpërdrejtë te API e bën. Çdo ndryshim i konfirmuar qasjeje dhe çdo kalim i ciklit të jetës, përfshirë zbrazjen, e avancon gjithashtu epokën e lidhjes së kompjuterit, kështu që sondazhi i tij i radhës i kontrollit — jo më shumë se një sekondë më vonë — dështon në mënyrë të sigurt dhe ndalon çdo mysafir të drejtpërdrejtë përpara se të mund të rilidhet. Shfuqizimi nuk është një kërkesë që makina mund ta injorojë."
+    }
+  },
+  "operating": {
+    "heading": "Ekzekutimi i Nessie Computer",
+    "health": {
+      "heading": "Kontrollimi që është i shëndetshëm",
+      "liveness": "Përgjigja e vetë Nessie është gjallësia. Nessie Computer nënshkruan një sinjal të gjallë, dhe një kompjuter me aktivitetin e fundit të vërtetuar më të vjetër se gjashtëdhjetë sekonda shënohet në mënyrë të qëndrueshme jashtë linje para se të mund të listohet, të zgjidhet ose t’i dërgohet punë. Një kompjuter që shfaqet në linjë e ka vërtetuar veten brenda minutës së fundit.",
+      "noEndpoint": "Nuk ka pikë fundore shëndeti në makinë — Nessie Computer nuk dëgjon në asnjë port të dukshëm për operatorin, me qëllim. Në macOS dhe Linux, pyesni CLI drejtpërdrejt:",
+      "where": "Në macOS, statusi raporton agjentin launchd të çdo ekipi. Komanda systemctl është vetëm për Linux. Në Windows, ikona e zonës së njoftimeve është përgjigjja e shpejtë, menuja e saj emërton arsyen, dhe regjistri i shërbimit mban detajet. Në çdo platformë, skeda <strong>Përmbledhja</strong> e kompjuterit në Nessie tregon çfarë lejon, kufirin e të dhënave të tij dhe kur u pa për herë të fundit."
+    },
+    "logs": {
+      "heading": "Regjistrat",
+      "headers": {
+        "platform": "Platforma",
+        "where": "Ku"
+      },
+      "linux": "<linuxLog/>; Nessie Computer nuk mban një skedar regjistri të vetin",
+      "windows": "<windowsLog/>, që hap <strong>Cilësimet › Ndihma › Hap dosjen e regjistrave</strong> në Nessie Computer",
+      "refusals": "Çdo refuzim që një person mund të veprojë mbi të shkon atje: një kohë ekzekutimi pa nënshkrim ose e prekur, një drejtori gjendjeje që nuk do të sigurohej, një ekip që nuk u nis në fillim. Ajo që nuk shkon kurrë atje është një kod çiftimi, një çelës, ose dalja e një procesi fëmijë. Nuk ka cilësim niveli regjistrimi për të rritur, sepse nuk ka asgjë më të gjatë për të ndezur.",
+      "mac": "CLI i Mac shkruan regjistrin e shërbimit të çdo ekipi në <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Përditësimi",
+      "body": "Përditësoni CLI me Homebrew, APT ose DNF, pastaj rinisni shërbimin e çdo ekipi me <code>disable</code> pasuar nga <code>enable</code>. WinGet përditëson Nessie Computer për Windows. Instaluesit direkt të Nessie Desktop ofrojnë përditësime të nënshkruara brenda aplikacionit; instalimet MSI dhe Debian përdorin menaxherin e tyre të paketave. Ekipet e lidhura dhe lejet lokale i mbijetojnë përditësimeve."
+    },
+    "removing": {
+      "heading": "Ndalimi dhe heqja",
+      "stopping": "Ndalimi është një rrugë e rregullt që e zotëron Nessie Computer, jo një vrasje. Merr një sinjal përfundimi, ndalon çdo seancë mysafiri, lëshon afatin e vet dhe del. Në Linux, njësia pret pesëmbëdhjetë sekonda për një buxhet shkatërrimi prej dhjetë sekondash dhe qëllimisht nuk përshkallëzohet kurrë në një vrasje të pakapshme — sepse një proces i vrarë gjatë shkatërrimit lë një mikro-VM dhe një mbivendosje punë pa asgjë që ta pastrojë. Një ndalim që varet është për rrjedhojë i dukshëm në <code>systemctl --user status</code> dhe jo i heshtur, dhe përshkallëzimi është një vendim i qartë njerëzor.",
+      "linux": "Për të hequr paketën e Linux:",
+      "windows": "Në Windows, <code>msiexec /x</code> ndalon dhe heq shërbimin, hyrjet e tij të regjistrit dhe hyrjen e nisjes. Në të dyja platformat, gjendja e lidhjes qëllimisht mbetet — <linuxState/> në Linux dhe <windowsState/> në Windows. Një lidhje është një çelës makine dhe një revizion politike i nënshkruar, dhe çinstalimi i një programi nuk është kërkesë për t’i shkatërruar ato; rinstalimi i gjen aty ku ishin. Fshini drejtorinë me dorë për të harruar një lidhje, dhe shkëputni kompjuterin në Nessie për ta mbyllur nga ana tjetër.",
+      "forget": "Nessie Computer ofron <strong>Shkëput</strong> për çdo ekip si veprim të plotë: ndalon punën e atij ekipi, heq çelësin e makinës dhe zgjedhjen e dosjes, dhe fshin përgjithmonë kopjet lokale të draftit pas një konfirmimi — ndërsa lë regjistrin në server dhe historikun e auditimit që një pronar ta mbajë ose ta shfuqizojë."
+    },
+    "failures": {
+      "heading": "Dështimet e zakonshme",
+      "headers": {
+        "symptom": "Simptoma",
+        "meaning": "Çfarë do të thotë"
+      },
+      "rows": [
+        {
+          "symptom": "Kompjuteri lidhet, por ofron vetëm operacione skedarësh",
+          "meaning": "Pritësi raportoi se nuk ka backend sandbox të përdorshëm. Në Linux, kontrolloni nëse mund të lexoni dhe shkruani <code>/dev/kvm</code> dhe nëse jeni në grupin <code>kvm</code> — dilni dhe hyni sërish pasi të keni shtuar veten. Në Windows, edicioni nuk ka Hyper-V; është një edicion, jo një cilësim."
+        },
+        {
+          "symptom": "Kontrollet e Nessie Computer mungojnë plotësisht",
+          "meaning": "Ndërtimi nuk është verifikueshëm nga botuesi i pritur. Në Linux, kohës së ekzekutimit i duhet të jetë në pronësi të root-it pa bit shkrimi për grupin ose botën; në Windows dhe macOS, nënshkrimi duhet të përputhet me botuesin ose ekipin e fiksuar në ndërtim. Secili prej tyre refuzon me fjalë dhe emëron zgjidhjen, në vend që të fshehë kontrollet."
+        },
+        {
+          "symptom": "Shërbimi punon, por nuk nis asnjë ekip dhe refuzon çdo komandë",
+          "meaning": "Diçka në instalim u zëvendësua pas paketimit. Kjo është sjellja e synuar: një instalim i prekur përgjigjet me arsyen në vend që të zhduket, sepse një shërbim i ndaluar do ta bënte Nessie Computer të emërtonte zgjidhjen e gabuar."
+        },
+        {
+          "symptom": "Një ekzekutim përfundon me një rezultat të panjohur",
+          "meaning": "Një konfirmim përfundimtar u humb. Nessie nuk do të raportojë një rezultat që nuk e ka marrë: komanda shënohet e panjohur, ekzekutimi ndjek rrugën e rikuperimit, dhe efekti anësor nuk përsëritet. Një konfirmim i vonuar nga kompjuteri akoma mund ta zgjidhë atë."
+        },
+        {
+          "symptom": "Një operacion që funksiononte dje refuzohet sot",
+          "meaning": "Një portë ndryshoi midis lidhjes dhe dërgimit, dhe kontrollet përsëriten në çdo hap: një leje e tërhequr, një revizion përshkruesi që pret shqyrtim, një politikë lokale e ngushtuar, një fushëveprim që nuk përputhet më me ekzekutimin, një pauzë në kompjuter, ose një shfuqizim. Refuzimi emëron cilin."
+        },
+        {
+          "symptom": "Një agjent kërkon një shfletues dhe i thuhet se nuk mund ta bëjë",
+          "meaning": "Puna me shfletuesin dhe kodimin nisët nga një person nga një kanal si një paketë e tërë në një ekzekutim të ri. Rrugëzimi i zakonshëm i lidhjes i refuzon ato me qëllim, dhe asnjë operacion shfletuesi nuk mund t’i shtohet një ekzekutimi që tashmë po bën diçka tjetër."
+        }
+      ]
+    }
+  }
+}

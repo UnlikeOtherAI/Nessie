@@ -1,0 +1,87 @@
+{
+  "intro": "La sincronització de carpetes manté una còpia dels documents del teu equip en una carpeta del teu propi ordinador. Si hi canvies un fitxer, Nessie rep el canvi; si el canvies a Nessie, la carpeta el segueix. Fes-la servir per treballar amb les teves aplicacions habituals, o per tenir els teus documents a mà sense connexió.",
+  "sections": {
+    "where": {
+      "title": "On trobar-ho",
+      "items": [
+        "Al teu ordinador: l'aplicació <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
+        "A Nessie: <strong>Admin</strong> → <strong>Ordinadors</strong> → el teu ordinador → <strong>Sincronització</strong>.",
+        "A Documents, una nota a la part inferior de la pantalla diu <strong>Sincronitzat a</strong> el teu ordinador, o que la sincronització et necessita. Prem-la per obrir la pàgina de Sincronització."
+      ]
+    },
+    "before": {
+      "title": "Abans de començar",
+      "items": [
+        "Instal·la Nessie Computer a l'ordinador i connecta'l al teu compte. Consulta <computers>Configura Nessie Computer</computers>.",
+        "L'ordinador ha de ser només teu. La sincronització no s'ofereix en un ordinador compartit amb un equip."
+      ]
+    },
+    "turnOn": {
+      "title": "Activa-la",
+      "steps": [
+        "A Nessie Computer, obre <strong>Documents</strong>.",
+        "Prem <strong>Tria la carpeta…</strong> i escull on han d'anar els documents. Nessie suggereix una carpeta Nessie dins de la teva carpeta Documents.",
+        "Activa <strong>Mantén una còpia dels</strong> documents del teu equip <strong>en aquest ordinador</strong>. Si la carpeta ja té fitxers, l'aplicació et pregunta si els vols afegir a Nessie.",
+        "Prem <strong>Permet a Nessie</strong>. Nessie obre la pàgina de <strong>Sincronització</strong> del teu ordinador, que diu <strong>Esperant-te</strong>.",
+        "Llegeix què significa permetre-ho i després prem <strong>Permet la sincronització en aquest ordinador</strong>. Comença la primera còpia; la pàgina mostra <strong>Iniciant</strong>, després <strong>Sincronitzant</strong>, i després <strong>Al dia</strong>."
+      ],
+      "after": [
+        "Permetre-ho fa que la sincronització actuï com tu: copia cada document que puguis llegir en aquest equip, també els sensibles i els restringits, i escriu els teus canvis de tornada amb el teu accés. Les còpies de l'ordinador no estan xifrades, de manera que qualsevol persona que pugui fer servir aquell compte d'ordinador les pot llegir."
+      ]
+    },
+    "what": {
+      "title": "Què hi ha a la carpeta",
+      "items": [
+        "Les <strong>carpetes</strong> apareixen com a carpetes, una per a cada espai i projecte que pots llegir, amb els teus propis documents sota Els meus documents.",
+        "Els <strong>fitxers pujats</strong> conserven el seu format original, i se sincronitzen en les dues direccions quan els pots editar.",
+        "Els <strong>documents</strong> es converteixen en fitxers Markdown (.md) i se sincronitzen en les dues direccions. Un document amb un format que un fitxer Markdown no pot contenir és de només lectura a l'ordinador.",
+        "Els <strong>fulls de càlcul</strong> es converteixen en fitxers .xlsx de la seva darrera versió desada, i són de només lectura a l'ordinador. Edita'ls a Nessie."
+      ],
+      "after": [
+        "No es copien: els documents propis dels agents, els documents que se't comparteixen un a un, els documents arxivats, els enllaços i les dreceres, i els fitxers de més de 5 GB. Un full de càlcul acabat de crear apareix quan es desa la seva primera versió."
+      ]
+    },
+    "decide": {
+      "title": "Quan la sincronització et necessita",
+      "text": [
+        "La sincronització resol la majoria de coses per si mateixa. Quan no pot, la pàgina de Sincronització diu <strong>Et necessita</strong>, i la nota de Documents indica que la sincronització et necessita."
+      ],
+      "items": [
+        "<strong>Necessita la teva decisió</strong> — un fitxer ha canviat en tots dos llocs alhora. Es conserven les dues versions. Prem <strong>Mantén la meva</strong>, <strong>Mantén la de Nessie</strong>, o <strong>Obre el document</strong> per mirar-ho primer.",
+        "<strong>Eliminacions pendents de la teva decisió</strong> — molts fitxers s'han eliminat a l'ordinador de cop. Nessie els conserva fins que triïs <strong>Torna a posar els fitxers</strong> o <strong>Elimina també a Nessie</strong>.",
+        "<strong>Notes de la sincronització</strong> — el que la sincronització ha resolt per si mateixa, com una edició d'un fitxer de només lectura conservat al costat. Prem <strong>Descarta</strong> quan n'hagis llegit una."
+      ],
+      "after": [
+        "Nessie Computer té la seva pròpia llista <strong>Fitxers per revisar</strong> per a les mateixes decisions, i conserva els fitxers que la sincronització ha eliminat sota <strong>Fitxers eliminats</strong> durant 30 dies."
+      ]
+    },
+    "stop": {
+      "title": "Posa-la en pausa o desactiva-la",
+      "items": [
+        "<strong>Pausa</strong> atura tot el que es mou entre Nessie i l'ordinador fins que prems <strong>Reprèn</strong>.",
+        "<strong>Desactiva</strong> atura la sincronització. Els fitxers que ja hi ha a l'ordinador es queden allà; no se n'elimina cap."
+      ]
+    },
+    "words": {
+      "title": "Què volen dir les paraules",
+      "items": [
+        "<strong>Al dia</strong> — la carpeta coincideix amb Nessie.",
+        "<strong>Sincronitzant</strong> — els fitxers s'estan posant al dia.",
+        "<strong>Et necessita</strong> — alguna cosa espera la teva decisió.",
+        "<strong>En pausa</strong> — l'has posat en pausa.",
+        "<strong>Aturada</strong> — la sincronització ja no pot actuar per a tu, per exemple perquè ha canviat el teu accés. Prem <strong>Permet de nou</strong>.",
+        "<strong>Fora de línia</strong> — l'ordinador no està connectat. Els canvis esperen en tots dos costats.",
+        "<strong>Falta la carpeta</strong> o <strong>Disc ple</strong> — soluciona-ho a l'ordinador i la sincronització continua."
+      ]
+    },
+    "good": {
+      "title": "Per saber-ho",
+      "items": [
+        "La sincronització cobreix un equip alhora, i tot el que hi pots llegir. No pots triar carpetes individuals.",
+        "Els fitxers no es poden moure entre espais a la carpeta sincronitzada. Mou-los a Nessie.",
+        "Els propietaris i administradors de l'organització poden veure que un ordinador es sincronitza i desactivar-ho, però mai no veuen els noms dels fitxers.",
+        "Per a tota la resta sobre els documents, consulta <documents>Documents</documents>."
+      ]
+    }
+  }
+}

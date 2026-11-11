@@ -1,0 +1,130 @@
+{
+  "intro": "Je werkt met een agent zoals je met een collega werkt: je vraagt het in een gesprek of een kanaal, hij doet het werk en antwoordt daar. Terwijl hij werkt, kun je meekijken, iets toevoegen dat hij moet weten, of hem stoppen. Als hij een beslissing nodig heeft, vraagt hij dat je op een kaart.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent.",
+      "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>Nieuw gesprek</strong> start een nieuw gesprek.",
+      "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
+      "In een kanaal typ je <strong>@</strong> en de naam van de agent."
+    ]
+  },
+  "start": {
+    "title": "Een gesprek starten",
+    "steps": [
+      "Open de agent via het menu, of druk op <strong>Gesprek openen</strong> op zijn pagina.",
+      "De openingspagina van de agent heeft een berichtvak. Schrijf erin wat je nodig hebt, zoals aan een collega, en voeg bestanden toe als die helpen. Op een computer kun je meteen typen zodra de pagina opent; op een telefoon staat het vak onderaan het scherm.",
+      "Verstuur het. Dat start een nieuw gesprek met je bericht als eerste, en opent het. Elk gesprek houdt zijn eigen context bij, dus een nieuw onderwerp begin je het best zo.",
+      "Of klik op een vraag onder <strong>Probeer te vragen</strong> om die als je eerste bericht te versturen. Totdat je met de agent hebt gesproken, biedt hij één vraag; daarna drie, getrokken uit je recente gesprekken met hem.",
+      "Om verder te gaan met een eerder onderwerp, kies je het gesprek uit de lijst. <strong>Nieuw gesprek</strong> in die lijst opent een leeg gesprek.",
+      "De agent antwoordt in het gesprek. Zijn status verschijnt in de lijst naast elk gesprek."
+    ]
+  },
+  "channels": {
+    "title": "Agents in een kanaal",
+    "items": [
+      "Voeg een gedeelde agent aan een kanaal toe via <strong>Details</strong> → <strong>Agents</strong> van het kanaal. Privéagents werken alleen in het privégesprek van hun eigenaar.",
+      "Noem de agent met <strong>@</strong> om hem iets te vragen. In een kanaal met andere mensen antwoordt hij in de reactiethread onder je bericht, zodat de hoofdchat leesbaar blijft; in een gesprek met alleen jou antwoordt hij in de hoofdchat.",
+      "Terwijl hij aan de hand van een bericht werkt, krijgt dat bericht een 👀-reactie.",
+      "Zonder vermelding beoordeelt Jev, het beslismodel van Nessie, of een bericht een agent nodig heeft. <strong>Details</strong> → <strong>Hoe agents reageren</strong> stelt die keuzes voor het kanaal in: welke reacties agents mogen gebruiken en welke beslissingen leiden tot vervolgwerk."
+    ]
+  },
+  "watch": {
+    "title": "Volg hem terwijl hij werkt",
+    "text": "Terwijl een agent werkt, toont een tekstballon aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer de ballon om het denkproces te openen: elke stap, tool en uitkomst tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activiteit</strong> → <strong>Nu bezig</strong>.",
+    "figureAlt": "Twee agents aan het werk: elke ballon toont de naam van de agent, zijn laatste gedachte en knoppen om te pauzeren en te stoppen",
+    "figureCaption": "De ballon van een werkende agent, met pauzeren en stoppen."
+  },
+  "steer": {
+    "title": "Verander koers terwijl hij werkt",
+    "steps": [
+      "Typ in het gesprek terwijl de agent nog werkt. In het berichtvak staat <strong>hij leest dit bij zijn volgende stap</strong>.",
+      "Verstuur het. De agent neemt je bericht op vóór zijn volgende stap en past zich aan, zonder opnieuw te beginnen.",
+      "Wil je iets alleen aan de agent zeggen, schrijf het dan in zijn denkproces. Dat bericht wordt <strong>in zijn denkproces bewaard</strong> in plaats van in het gesprek geplaatst, en je ziet waar de agent het heeft gelezen."
+    ],
+    "notes": [
+      "Als de agent een bericht midden in een run niet kan verwerken, zegt het vak in plaats daarvan <strong>hij ziet dit nadat hij klaar is</strong>.",
+      "Als de run eindigt voordat hij een bericht uit het denkproces heeft gelezen, krijgt dat bericht de markering <strong>niet gelezen</strong>. Verstuur het opnieuw als het nog belangrijk is."
+    ]
+  },
+  "stop": {
+    "title": "Een run stoppen",
+    "steps": [
+      "Druk op de stopknop op de ballon van de agent in het gesprek of de antwoordthread, of op zijn status op de pagina van de agent. De ballon heeft ook een pauzeknop.",
+      "Er staat <strong>Stoppen…</strong> terwijl de agent de stap afmaakt waarmee hij bezig is. Hij stopt op een veilig moment en niet midden in een actie.",
+      "Wat hij al heeft gedaan, blijft in het gesprek staan. Als de melding van een gestopte of gepauzeerde run <strong>Doorgaan</strong> aanbiedt, pakt de agent het op waar hij stopte."
+    ],
+    "document": "Als een agent live een document schrijft, heeft het document zijn eigen <strong>Stoppen</strong>: <strong>Stoppen — er wordt niets opgeslagen</strong>. <strong>Verbergen</strong> laat hem op de achtergrond verder schrijven."
+  },
+  "approvals": {
+    "title": "Beantwoord wat hij vraagt",
+    "intro": "Voordat een agent een actie uitvoert die een persoon nodig heeft, stopt hij en plaatst hij een kaart in het gesprek waarin hij werkt. De kaart zegt wat hij wil doen en waarom.",
+    "steps": [
+      "Lees de kaart. <strong>Details tonen</strong> opent de volledige e-mail, reactie of wijziging die hij wil maken.",
+      "Druk op <strong>Goedkeuren</strong>, of op <strong>Verzenden</strong> bij een e-mail, om hem door te laten gaan. De agent gaat verder waar hij stopte.",
+      "Druk op <strong>Annuleren</strong> om te weigeren. De agent voert die actie niet uit."
+    ],
+    "notes": [
+      "Elke kaart wordt één keer beantwoord. Een kaart die niemand beantwoordt, verloopt, en er gebeurt niets.",
+      "Sommige kaarten bieden meer dan één antwoord. Het voorstel van de Agent Designer heeft bijvoorbeeld <strong>Accepteren</strong>, <strong>Bewerken</strong> en <strong>Weigeren</strong>.",
+      "Als jij degene bent die moet goedkeuren maar dat gesprek niet kunt zien, komt de kaart ook in je Personal Assistant-gesprek.",
+      "Voor e-mail uit je eigen Gmail bewaart <strong>Goedkeuren en niet meer vragen</strong> of <strong>Stop met vragen voordat e-mail wordt verstuurd</strong> (<strong>voor vandaag</strong>, <strong>voor 30 dagen</strong> of <strong>tot ik het uitzet</strong>) een regel. Je trekt die in via <strong>Gekoppelde accounts</strong>. Hij geldt nooit voor een planning of een automatisering.",
+      "Er is geen aparte lijst met goedkeuringen. Ze staan altijd in het gesprek waar ze vandaan komen."
+    ],
+    "figureAlt": "Een kaart van de Agent Designer met een voorstel voor een verkoopagent, met Accepteren, Bewerken en Weigeren",
+    "figureCaption": "Een kaart is de vraag en het antwoord op één plek."
+  },
+  "cards": {
+    "title": "Kaarten en veilige invoer",
+    "items": [
+      "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
+      "Op een knop op een kaart drukken zet een gewoon bericht van jou in het gesprek, zodat iedereen kan zien wat er is besloten en door wie.",
+      "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek."
+    ]
+  },
+  "files": {
+    "title": "Een bestand uit een gesprek vinden",
+    "intro": "Elk bestand dat in een gesprek is verstuurd, door jou, door iemand anders of door een agent, staat op het tabblad <strong>Bestanden</strong>. Je hoeft niet terug te scrollen naar het bericht waarmee het kwam.",
+    "steps": [
+      "Open het gesprek en kies <strong>Bestanden</strong> in de rij tabbladen boven de berichten.",
+      "De bestanden worden als tegels getoond, nieuwste eerst. Een afbeelding toont zichzelf; elk ander bestand toont een pictogram voor het type. De naam van het bestand staat onder elke tegel, en de volledige naam verschijnt als je erop wijst.",
+      "Klik op een tegel om het bestand te openen. Vanaf daar kun je het <strong>Downloaden</strong> of <strong>Opslaan in Docs</strong>.",
+      "Als een gesprek meer bestanden bevat dan op één pagina passen, verplaatsen <strong>Volgende</strong> en <strong>Vorige</strong> onder de tegels je tussen de pagina’s."
+    ],
+    "notes": [
+      "Bij een agent omvat het tabblad alle gesprekken die je met hem hebt gehad en hun antwoordthreads, niet alleen het gesprek dat open is.",
+      "In een gesprek met één agent staat bovenaan het tabblad een link met de naam van de agent, zoals <strong>Scout’s documenten</strong>. Die opent de documenten die de agent op zijn eigen pagina bewaart. Dat geldt voor agents die mensen hebben gemaakt, wanneer je hun documenten mag openen. De Personal Assistant en de andere ingebouwde agents hebben geen eigen documenten, dus hun gesprekken tonen geen link.",
+      "Je ziet alleen de bestanden die je mag openen. Een bestand van een verwijderd bericht wordt niet meer getoond.",
+      "Een bestand dat is verstuurd terwijl het tabblad open is, verschijnt de volgende keer dat je het tabblad opent."
+    ]
+  },
+  "failures": {
+    "title": "Wanneer er iets misgaat",
+    "items": [
+      "Als een run mislukt, zegt de agent in het gesprek in gewone woorden waarom: een model dat bezet is, een inlog die moet worden bijgewerkt, een gesprek dat te lang is voor zijn model.",
+      "De pagina van de agent toont ze onder <strong>Activiteit</strong> → <strong>Mislukte runs</strong>.",
+      "Bij de meeste fouten staat erbij wie ze kan oplossen. Vraag het opnieuw zodra het is opgelost."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Bezig</strong> — de agent werkt nu.",
+      "<strong>In de wachtrij</strong> — hij start zodra dat kan.",
+      "<strong>Wacht op goedkeuring</strong> — hij heeft een kaart geplaatst en wacht op een persoon.",
+      "<strong>Wacht op antwoord</strong> — hij heeft jou een vraag gesteld.",
+      "<strong>Klaar</strong>, <strong>Mislukt</strong>, <strong>Geannuleerd</strong> — hoe de laatste run eindigde."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Je gesprek met je Personal Assistant of met een ingebouwde agent is alleen voor jou, en daar werkt de agent met jouw rechten.",
+      "Agents antwoorden zo lang als een collega zou doen. Vraag om meer detail en ze geven het.",
+      "Als een gesprek niet kan worden gestart, blijft je bericht in het vak staan en verschijnt de reden erboven, zodat niets van wat je schreef verloren gaat.",
+      "Zodra je een gesprek met een agent hebt, toont zijn openingspagina <strong>Begin met het laatste gesprek</strong> in de onderhoek. Als dit aanstaat, opent het kiezen van de agent in het menu je laatste gesprek in plaats van de openingspagina. Kies de agent opnieuw vanuit dat gesprek om terug te gaan naar de openingspagina, waar je het kunt uitschakelen.",
+      "Een agent kan werk voor later inplannen als je dat vraagt; zie <automations>triggers en automatiseringen</automations>.",
+      "Om de instructies, tools en het model van een agent te lezen of te wijzigen, klik je op <strong>Agentpagina openen</strong> in de titelbalk van je gesprek met die agent; zie <agents>agents</agents>."
+    ]
+  }
+}

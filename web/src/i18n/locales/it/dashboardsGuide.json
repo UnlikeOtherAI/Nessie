@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "A cosa servono le dashboard",
+    "text": [
+      "Una dashboard mostra numeri in tempo reale dai servizi che il progetto collega e dai ticket del progetto stesso: arresti anomali al giorno, issue aperte, quanto lavoro è stato completato ogni settimana. I dati collegati possono aggiornarsi a una pianificazione, ogni widget indica quanto sono vecchi i suoi numeri, e tutti nel progetto leggono la stessa dashboard, così nessuno rifà un report per rispondere due volte alla stessa domanda."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarle",
+    "items": [
+      "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Dashboard</strong>. La pagina elenca le dashboard del progetto, con <strong>Cerca dashboard</strong> sopra l’elenco.",
+      "La <strong>Panoramica</strong> del progetto ha un riquadro <strong>Dashboard</strong> che apre lo stesso elenco, e un riquadro dal vivo per ogni dashboard con il suo nome sotto. Scegli un riquadro per aprire quella dashboard.",
+      "In una conversazione, una dashboard mostrata da un agente compare nel messaggio come piccola anteprima in tempo reale. Scegli l’anteprima per aprire la dashboard accanto alla conversazione; vedi <share>Condividere una dashboard in una conversazione</share>.",
+      "Su una dashboard aperta, <strong>Dashboard Designer</strong> apre la conversazione in cui la dashboard viene costruita e modificata."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Ti serve un progetto; vedi <projects>Progetti</projects>. I membri del progetto, e i proprietari e gli amministratori dell’organizzazione, possono creare una dashboard al suo interno.",
+      "Per i numeri di un altro servizio, tieni pronto l’indirizzo web della sua API e, se il servizio ne chiede uno, un token. Una dashboard sui ticket del progetto non richiede né l’uno né l’altro."
+    ]
+  },
+  "build": {
+    "title": "Costruirne una con Dashboard Designer",
+    "text": [
+      "Dashboard Designer è un agente che costruisce dashboard. Tu descrivi cosa vuoi osservare; lui trova i dati e dispone i widget."
+    ],
+    "steps": [
+      "Apri <strong>Dashboard</strong> del progetto e scegli <strong>Chiedi a Dashboard Designer</strong>. In un progetto senza ancora dashboard, <strong>Avvia una chat per la dashboard</strong> fa lo stesso. Una nuova dashboard si apre con la conversazione di Dashboard Designer accanto.",
+      "Di’ con parole semplici cosa vuoi vedere e da dove vengono i numeri. Per esempio: «Mostra gli arresti anomali al giorno e i problemi aperti più frequenti dal nostro tracciatore di errori su https://errors.example.com/api», oppure «Quanti ticket abbiamo completato ogni settimana questo trimestre?»",
+      "Dashboard Designer legge i dati, verifica ciò che restituiscono, costruisce la dashboard e le dà un nome. Quando ha bisogno di qualcosa da te, lo chiede.",
+      "Quando la dashboard è pronta, Dashboard Designer la mostra nella conversazione come anteprima in tempo reale e spiega cosa ha costruito. La dashboard accanto alla conversazione si riempie man mano che viene aggiunto ogni widget.",
+      "Per cambiare qualcosa, dillo nella stessa conversazione: «rendi il trend più alto», «metti le tabelle una accanto all’altra», «aggiungi una scheda per le issue aperte». La dashboard cambia sul posto."
+    ],
+    "after": [
+      "Puoi anche allegare un file CSV, JSON o Excel e chiederne una dashboard. Un file importato non si aggiorna: la dashboard mostra il file com’era quando l’hai allegato.",
+      "La conversazione appartiene alla dashboard. La sua intestazione dice <strong>Condiviso con tutti quelli che possono accedere a questa dashboard</strong>: possono tutti leggerla e scrivervi. Riaprila in qualsiasi momento con <strong>Dashboard Designer</strong> in cima alla dashboard.",
+      "Mentre <strong>Segui le modifiche</strong> è attivo, la dashboard evidenzia i widget appena cambiati e scorre fino al primo. Disattivalo in cima alla dashboard se preferisci restare dove sei."
+    ]
+  },
+  "widgets": {
+    "title": "Cosa può mostrare una dashboard",
+    "text": [
+      "Una dashboard è fatta di widget, e ciascun tipo risponde a una domanda. Chiedili con queste parole o con le tue."
+    ],
+    "items": [
+      "<strong>Scheda numero</strong>: quanto vale il numero adesso. Una scheda può anche mostrare di quanto è cambiato rispetto a un periodo precedente, una piccola linea di tendenza sotto il numero, un’icona e una riga di dettaglio. La variazione è verde quando è una buona notizia e rossa quando non lo è, così un calo degli errori appare in verde.",
+      "<strong>Tendenza</strong>: come un numero si è mosso nel tempo, disegnato come linea, come area piena, oppure come una colonna per ogni periodo, per esempio un giorno.",
+      "<strong>Ripartizione</strong>: come un numero si divide tra categorie, come barre ordinate con ogni etichetta e valore scritti per esteso.",
+      "<strong>Composizione</strong>: la quota che ogni categoria rappresenta, come anello.",
+      "<strong>Obiettivo</strong>: quanto il valore attuale è vicino al suo obiettivo.",
+      "<strong>Correlazione</strong>: come due misure si relazionano, come grafico a punti.",
+      "<strong>Tabella</strong>: i record stessi. Una cella può essere un link che apre il record in una nuova scheda, un’etichetta di stato colorata, oppure un numero con una barra accanto che ne mostra la dimensione rispetto al valore più grande della colonna. Una tabella che contiene più righe di quelle mostrate dice quante ne mancano.",
+      "<strong>Stato</strong>: se qualcosa è <strong>OK</strong>, <strong>Avviso</strong> o <strong>In errore</strong>, e da quando."
+    ],
+    "after": [
+      "Dashboard Designer può anche mettere una breve nota in cima a una dashboard, e una piccola etichetta di stato accanto al titolo di un widget."
+    ]
+  },
+  "arrange": {
+    "title": "Disporla da soli",
+    "steps": [
+      "Apri la dashboard e scegli <strong>Modifica</strong>. Lo sfondo diventa una griglia punteggiata.",
+      "Trascina un widget dal suo bordo superiore per spostarlo. I widget si agganciano alla griglia, e gli altri si spostano per fare spazio.",
+      "Trascina il bordo destro, il bordo inferiore o l’angolo in basso a destra di un widget per ridimensionarlo. Ogni tipo di widget ha una dimensione minima e una massima.",
+      "Scegli <strong>Fine</strong>."
+    ],
+    "after": [
+      "La disposizione viene salvata alla fine di ogni trascinamento o ridimensionamento: la riga sotto il titolo dice <strong>Salvataggio in corso…</strong>, poi <strong>Salvato</strong>. <strong>Fine</strong> esce soltanto dalla modifica, quindi non c’è nulla da salvare o scartare. Se qualcun altro ha modificato la dashboard mentre la disponevi, la riga dice <strong>Aggiornato poco fa da un’altra persona</strong> e la dashboard si ricarica con la sua modifica.",
+      "Una dashboard conserva una disposizione separata per schermi larghi, medi e della larghezza di un telefono. Disponi quella che stai guardando.",
+      "<strong>Cronologia</strong> apre <strong>Versioni</strong>, l’elenco delle modifiche alla dashboard: quando è stata fatta ciascuna, cosa è cambiato e se l’ha fatto un agente. Una sessione di riordino conta come una sola versione. L’elenco è un registro; non ha un comando per tornare a una versione precedente.",
+      "Una dashboard aperta accanto a una conversazione si dispone allo stesso modo, con <strong>Modifica layout</strong> e <strong>Fine</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Aggiungere un widget da soli",
+    "text": [
+      "Puoi aggiungere widget a mano a qualsiasi dashboard che puoi modificare. Per partire da zero, scegli <strong>Dashboard vuota</strong> nelle <strong>Dashboard</strong> del progetto; la nuova dashboard si apre e dice <strong>Nessun widget ancora</strong>."
+    ],
+    "steps": [
+      "Scegli <strong>Modifica</strong>, poi <strong>Aggiungi widget</strong>. Su una dashboard senza widget, <strong>Aggiungi un widget da solo</strong> fa entrambe le cose.",
+      "Il pannello <strong>Aggiungi un widget</strong> elenca gli otto tipi, ciascuno con la domanda a cui risponde: <strong>Scheda numero</strong>, per esempio, con «Quanto vale il numero adesso?». Scegline uno. <strong>← scegli un tipo diverso</strong> ti riporta all’elenco.",
+      "Dai al widget un <strong>Titolo</strong> e scegli la sua <strong>Fonte dati</strong> tra quelle già collegate.",
+      "Scegli le colonne che il widget legge. Il pannello chiede solo ciò che il tipo richiede e offre solo colonne del tipo giusto: un <strong>Valore</strong>; per una tendenza, il suo <strong>Asse temporale</strong>; per una ripartizione o una composizione, la sua <strong>Categoria</strong>; per un obiettivo, il <strong>Valore attuale</strong> e il <strong>Valore obiettivo</strong>; per una correlazione, il <strong>Valore X</strong> e il <strong>Valore Y</strong>; per uno stato, la <strong>Colonna di stato</strong>. Una tabella prende le prime sei colonne della fonte.",
+      "Per una scheda numero, scegli un’<strong>Icona scheda</strong> se ne vuoi una. Imposta il <strong>Tono</strong> su <strong>Neutro</strong>, <strong>Accento</strong>, <strong>Info</strong>, <strong>Successo</strong>, <strong>Avviso</strong> o <strong>Pericolo</strong> quando il colore deve dire qualcosa sul numero.",
+      "Scegli <strong>Aggiungi widget</strong>. Il widget compare in fondo alla dashboard; trascinalo dove deve stare."
+    ],
+    "after": [
+      "Il pannello aggiunge un widget nella sua forma più semplice e usa fonti già esistenti. Per collegare una nuova fonte, modificare o rimuovere un widget, oppure aggiungere un confronto con un periodo precedente, una linea di tendenza su una scheda, colonne al posto di una linea, o etichette di stato in una tabella, chiedilo a Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Tenerla aggiornata",
+    "text": [
+      "Un servizio collegato può essere riletto a una pianificazione. Dì a Dashboard Designer con quale frequenza: «aggiorna i numeri degli errori ogni 15 minuti». Una fonte senza pianificazione conserva i numeri dall’ultima lettura. Ogni widget mostra quando i suoi numeri sono stati recuperati, e indica <strong>Non aggiornato</strong> quando sono troppo vecchi.",
+      "Per il lavoro che va oltre la semplice rilettura di un servizio, per esempio contare ogni lunedì i ticket completati della settimana e aggiornare la dashboard, chiedi a Dashboard Designer, nella conversazione della dashboard, un aggiornamento pianificato, e di’ cosa deve fare e quando.",
+      "Gli aggiornamenti pianificati compaiono nella sezione <strong>Trigger</strong> della conversazione, sotto <strong>Pianificazioni</strong>, ciascuno con le sue istruzioni. L’elenco è di sola lettura. Per modificare o annullare un aggiornamento che hai richiesto, chiedilo nella conversazione.",
+      "Un aggiornamento pianificato viene eseguito con l’accesso della persona che l’ha richiesto, verificato di nuovo prima di ogni esecuzione."
+    ]
+  },
+  "token": {
+    "title": "Collegare un servizio che richiede un token",
+    "steps": [
+      "Dì a Dashboard Designer quale servizio vuoi e che richiede un token. Non incollare il token nella conversazione.",
+      "Dashboard Designer imposta la connessione, poi pubblica una scheda con un campo bloccato per il token.",
+      "Incolla il token nel campo e invia la scheda. Il campo mostra dei puntini mentre digiti."
+    ],
+    "after": [
+      "Il token va direttamente alla connessione. Non viene mai mostrato di nuovo: né a te, né a Dashboard Designer, né a chiunque legga la conversazione, che registra solo che un token è stato fornito. Per sostituire un token, chiedi a Dashboard Designer una nuova scheda."
+    ]
+  },
+  "share": {
+    "title": "Condividerne una in una conversazione",
+    "text": [
+      "Dashboard Designer può mostrare una dashboard in una conversazione del progetto della dashboard. Chiunque legga vede nel messaggio una piccola anteprima in tempo reale, con gli stessi widget e gli stessi numeri della dashboard completa.",
+      "Scegli l’anteprima per aprire la dashboard a grandezza piena accanto alla conversazione, che resta utilizzabile lì vicino. Sotto la dashboard, <strong>Note sulle fonti</strong> elenca da dove provengono i dati. <strong>Chiudi area dashboard</strong> la chiude; su un telefono, torna indietro per tornare alla conversazione.",
+      "Mostrare una dashboard non dà accesso a nessuno che non l’avesse già. L’anteprima carica la dashboard separatamente per ogni lettore, quindi chi non può aprire la dashboard vede al suo posto <strong>Dashboard non disponibile — potresti non avere più accesso.</strong>, e nessuno dei suoi numeri."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "items": [
+      "<strong>In diretta</strong>, con un orario: i numeri sono aggiornati. L’orario è quando sono stati recuperati l’ultima volta, per esempio «poco fa» o «5 min fa». Una scheda stretta mostra solo il punto colorato; passaci sopra per leggere le parole.",
+      "<strong>Non aggiornato</strong>, con un orario: i numeri sono più vecchi di quanto dovrebbero, perché la fonte non si aggiorna da troppo tempo. Sono comunque gli ultimi recuperati, e il widget è attenuato.",
+      "<strong>Istantanea</strong>, con un orario: una copia dei numeri com’erano in quel momento. Un’istantanea non si aggiorna.",
+      "<strong>Nessun dato restituito</strong>: l’ultimo aggiornamento ha funzionato e il servizio non ha inviato alcuna riga.",
+      "<strong>Aggiornamento non riuscito</strong>, con un orario: l’ultimo aggiornamento non ha funzionato, e il widget mostra i numeri dell’orario indicato. <strong>Riprova</strong> tenta di nuovo.",
+      "<strong>Dati non disponibili</strong>: l’aggiornamento non ha funzionato e non ci sono numeri precedenti da mostrare.",
+      "<strong>In attesa del primo aggiornamento</strong>: la fonte non ha ancora recuperato nulla.",
+      "<strong>Non puoi vedere questi dati</strong>: puoi aprire la dashboard, ma non hai accesso ai dati dietro questo widget. Chiedi al proprietario della dashboard.",
+      "<strong>Impossibile mostrare questo widget</strong>: Nessie non riesce a disegnare il widget con i suoi dati così come sono, per esempio perché il servizio ora restituisce colonne diverse.",
+      "<strong>OK</strong>, <strong>Avviso</strong>, <strong>In errore</strong>, <strong>Sconosciuto</strong>: ciò che dice un widget di stato. <strong>Sconosciuto</strong> significa che il servizio ha restituito un valore a cui il widget non sa dare significato.",
+      "<strong>Segui le modifiche</strong>: evidenzia i widget appena cambiati e scorre fino al primo.",
+      "<strong>creata da un agente</strong>: nell’elenco delle dashboard, una creata da un agente."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Una dashboard appartiene a un solo progetto. I membri del progetto, e i proprietari e gli amministratori dell’organizzazione, possono aprirla e aprire la sua conversazione. Nessuno in un altro team la vede.",
+      "Modificare una dashboard è riservato a chi l’ha creata e ai proprietari e amministratori dell’organizzazione.",
+      "Quando un progetto viene archiviato, le sue dashboard restano leggibili, ma nessuno può modificarle e conservano i dati che avevano finché il progetto non viene ripristinato.",
+      "Una dashboard è costruita solo con gli otto tipi di widget. Non può eseguire codice personalizzato, caricare al suo interno un altro sito web, né scegliere colori e stili propri; i colori vengono dal set di Nessie.",
+      "Per eliminare una dashboard, scegli <strong>Modifica</strong>, poi <strong>Elimina dashboard</strong>, e conferma. Questo elimina in modo definitivo la dashboard, la sua conversazione condivisa e i suoi aggiornamenti pianificati. Il pulsante è presente solo per le persone autorizzate a eliminarla."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Una dashboard chiamata Affidabilità. Una nota attraversa la parte superiore. Sotto ci sono quattro schede numero: eventi di errore e arresti, ciascuna con una piccola linea di tendenza sotto il numero, poi issue aperte e rilasci con errori. Sotto le schede, un grafico a colonne degli arresti al giorno sta accanto a barre ordinate degli errori per progetto. In basso iniziano due tabelle: i problemi aperti più frequenti, con una barra accanto a ogni conteggio di eventi, e i nuovi e i regrediti con un’etichetta di stato colorata su ogni riga.",
+      "caption": "Una dashboard costruita da Dashboard Designer: una nota, quattro schede numero, una tendenza, una ripartizione e due tabelle."
+    },
+    "phone": {
+      "alt": "La stessa dashboard Affidabilità su un telefono, in un’unica colonna: la nota, poi le schede numero per eventi di errore e arresti, ciascuna con la sua linea di tendenza, e per issue aperte e rilasci con errori.",
+      "caption": "Su un telefono, i widget si impilano in un’unica colonna."
+    }
+  }
+}

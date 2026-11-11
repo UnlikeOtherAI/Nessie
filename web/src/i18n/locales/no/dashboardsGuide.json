@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Hva dashbord er til for",
+    "text": [
+      "Et dashbord viser live tall fra tjenestene et prosjekt er koblet til, og fra prosjektets egne saker: krasj per dag, åpne saker, hvor mye arbeid som ble ferdig hver uke. Tilkoblede data kan oppdateres etter en tidsplan, hver widget sier hvor gamle tallene er, og alle i prosjektet leser det samme dashbordet, slik at ingen bygger en rapport på nytt for å svare på det samme spørsmålet to ganger."
+    ]
+  },
+  "where": {
+    "title": "Slik finner du dem",
+    "items": [
+      "Under <strong>Prosjekter</strong> utvider du et prosjekt og velger <strong>Dashbord</strong>. Siden lister prosjektets dashbord, med <strong>Søk i dashbord</strong> over listen.",
+      "Prosjektets <strong>Oversikt</strong> har en flis for <strong>Dashbord</strong> som åpner den samme listen, og én levende flis for hvert dashbord med navnet under. Velg en flis for å åpne det dashbordet.",
+      "I en samtale vises et dashbord en agent viser, som en liten levende forhåndsvisning i meldingen. Velg forhåndsvisningen for å åpne dashbordet ved siden av samtalen; se <share>Del ett i en samtale</share>.",
+      "På et åpent dashbord åpner <strong>Dashboard Designer</strong> samtalen der dashbordet bygges og endres."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "text": [
+      "Du trenger et prosjekt; se <projects>Prosjekter</projects>. Medlemmer av prosjektet, og eiere og administratorer i organisasjonen, kan opprette et dashbord i det.",
+      "For tall fra en annen tjeneste må du ha nettadressen til tjenestens API klar og, hvis tjenesten krever det, et token. Et dashbord over prosjektets egne saker trenger ingen av delene."
+    ]
+  },
+  "build": {
+    "title": "Bygg ett med Dashboard Designer",
+    "text": [
+      "Dashboard Designer er en agent som bygger dashbord. Du beskriver hva du vil følge med på; den finner dataene og legger ut widgetene."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Dashbord</strong> og velg <strong>Spør Dashboard Designer</strong>. I et prosjekt uten dashbord ennå gjør <strong>Start en dashbordsamtale</strong> det samme. Et nytt dashbord åpnes med samtalen til Dashboard Designer ved siden av.",
+      "Si med enkle ord hva du vil se, og hvor tallene kommer fra. For eksempel: «Vis krasj per dag og de vanligste åpne sakene fra feilsporingen vår på https://errors.example.com/api», eller «Hvor mange saker fullførte vi hver uke dette kvartalet?»",
+      "Dashboard Designer leser dataene, kontrollerer hva som kommer tilbake, bygger dashbordet og gir det et navn. Når den trenger noe fra deg, spør den.",
+      "Når dashbordet er klart, viser Dashboard Designer det i samtalen som en levende forhåndsvisning og sier hva den bygde. Dashbordet ved siden av samtalen fylles inn etter hvert som hver widget legges til.",
+      "For å endre noe, si det i samme samtale: «gjør trenden høyere», «sett tabellene ved siden av hverandre», «legg til et kort for åpne saker». Dashbordet endres på plass."
+    ],
+    "after": [
+      "Du kan også legge ved en CSV-, JSON- eller Excel-fil og be om et dashbord av den. En importert fil oppdateres ikke: dashbordet viser filen slik den var da du la den ved.",
+      "Samtalen hører til dashbordet. Overskriften sier <strong>Delt med alle som har tilgang til dette dashbordet</strong>: de kan alle lese den og skrive i den. Åpne den igjen når som helst med <strong>Dashboard Designer</strong> øverst på dashbordet.",
+      "Mens <strong>Følg endringer</strong> er på, markerer dashbordet widgetene som nettopp er endret, og ruller til den første. Slå det av øverst på dashbordet hvis du heller vil bli der du er."
+    ]
+  },
+  "widgets": {
+    "title": "Hva et dashbord kan vise",
+    "text": [
+      "Et dashbord består av widgeter, og hver type svarer på ett spørsmål. Be om dem med disse ordene, eller dine egne."
+    ],
+    "items": [
+      "<strong>Tallkort</strong>: hva tallet er nå. Et kort kan også vise hvor mye det har endret seg mot en tidligere periode, en liten trendlinje under tallet, et ikon og en linje med detaljer. Endringen er grønn når det er gode nyheter og rød når det ikke er det, så en nedgang i feil vises grønt.",
+      "<strong>Trend</strong>: hvordan et tall har endret seg over tid, tegnet som en linje, et fylt område, eller én søyle for hver periode, for eksempel en dag.",
+      "<strong>Fordeling</strong>: hvordan et tall deler seg på kategorier, som rangerte søyler med hver etikett og verdi skrevet ut.",
+      "<strong>Sammensetning</strong>: andelen hver kategori utgjør, som en ring.",
+      "<strong>Mål</strong>: hvor nær den nåværende verdien er målet sitt.",
+      "<strong>Korrelasjon</strong>: hvordan to størrelser henger sammen, som et punktdiagram.",
+      "<strong>Tabell</strong>: selve postene. En celle kan være en lenke som åpner posten i en ny fane, en fargelagt statusbrikke, eller et tall med en søyle ved siden av som viser størrelsen mot det største i kolonnen. En tabell med flere rader enn den viser, sier hvor mange flere det er.",
+      "<strong>Status</strong>: om noe er <strong>OK</strong>, <strong>Advarsel</strong> eller <strong>Feiler</strong>, og siden når."
+    ],
+    "after": [
+      "Dashboard Designer kan også legge et kort notat øverst på et dashbord, og en liten statusbrikke ved siden av tittelen til en widget."
+    ]
+  },
+  "arrange": {
+    "title": "Ordne det selv",
+    "steps": [
+      "Åpne dashbordet og velg <strong>Rediger</strong>. Bakgrunnen blir et prikket rutenett.",
+      "Dra en widget i den øverste kanten for å flytte den. Widgetene fester seg til rutenettet, og de andre flytter seg for å gi plass.",
+      "Dra en widgets høyre kant, nedre kant eller nedre hjørne for å endre størrelsen. Hver type widget har en minste og en største størrelse.",
+      "Velg <strong>Ferdig</strong>."
+    ],
+    "after": [
+      "Oppsettet lagres på slutten av hvert drag eller hver endring av størrelse: linjen under tittelen sier <strong>Lagrer …</strong>, og deretter <strong>Lagret</strong>. <strong>Ferdig</strong> forlater bare redigeringen, så det er ingenting å lagre eller forkaste. Hvis noen andre endret dashbordet mens du ordnet det, sier linjen <strong>Oppdatert av noen andre nettopp</strong>, og dashbordet lastes inn på nytt med deres endring.",
+      "Et dashbord har et eget oppsett for brede, middels brede og telefonbrede skjermer. Du ordner den du ser på.",
+      "<strong>Historikk</strong> åpner <strong>Versjoner</strong>, listen over endringer i dashbordet: når hver ble gjort, hva som endret seg, og om en agent gjorde den. En omgang med omorganisering teller som én versjon. Listen er en oversikt; den har ingen kontroll for å gå tilbake til en tidligere versjon.",
+      "Et dashbord åpnet ved siden av en samtale ordnes på samme måte, med <strong>Rediger oppsett</strong> og <strong>Ferdig</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Legg til en widget selv",
+    "text": [
+      "Du kan legge til widgeter for hånd i ethvert dashbord du kan endre. For å starte fra bunnen av, velg <strong>Tomt dashbord</strong> under prosjektets <strong>Dashbord</strong>; det nye dashbordet åpnes og sier <strong>Ingen widgeter ennå</strong>."
+    ],
+    "steps": [
+      "Velg <strong>Rediger</strong>, deretter <strong>Legg til widget</strong>. På et dashbord uten widgeter gjør <strong>Legg til en widget selv</strong> begge deler.",
+      "Panelet <strong>Legg til en widget</strong> lister de åtte typene, hver med spørsmålet den svarer på: <strong>Tallkort</strong>, for eksempel, med «Hva er tallet nå?». Velg én. <strong>← velg en annen type</strong> tar deg tilbake til listen.",
+      "Gi widgeten en <strong>Tittel</strong> og velg dens <strong>Datakilde</strong> blant kildene som allerede er tilkoblet.",
+      "Velg kolonnene widgeten leser. Panelet ber bare om det typen trenger, og tilbyr bare kolonner av riktig type: en <strong>Verdi</strong>; for en trend, dens <strong>Tidsakse</strong>; for en fordeling eller en sammensetning, dens <strong>Kategori</strong>; for et mål, <strong>Nåverdi</strong> og <strong>Målverdi</strong>; for en korrelasjon, <strong>X-verdi</strong> og <strong>Y-verdi</strong>; for en status, <strong>Tilstandskolonnen</strong>. En tabell tar kildens seks første kolonner.",
+      "For et tallkort velger du et <strong>Kortikon</strong> hvis du vil ha ett. Sett <strong>Tone</strong> til <strong>Nøytral</strong>, <strong>Aksent</strong>, <strong>Info</strong>, <strong>Suksess</strong>, <strong>Advarsel</strong> eller <strong>Fare</strong> når farge skal si noe om tallet.",
+      "Velg <strong>Legg til en widget</strong>. Widgeten vises nederst på dashbordet; dra den dit den hører hjemme."
+    ],
+    "after": [
+      "Panelet legger til en widget i sin enkleste form og bruker kilder som allerede finnes. For å koble til en ny kilde, endre eller fjerne en widget, eller legge til en sammenligning med en tidligere periode, en trendlinje på et kort, kolonner i stedet for en linje, eller statusbrikker i en tabell, spør Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Hold det oppdatert",
+    "text": [
+      "En tilkoblet tjeneste kan leses på nytt etter en tidsplan. Si til Dashboard Designer hvor ofte: «oppdater feiltallene hvert 15. minutt». En kilde uten tidsplan beholder tallene fra siste lesing. Hver widget viser når tallene ble hentet, og sier <strong>Utdatert</strong> når de er for gamle.",
+      "For arbeid som er mer enn å lese en tjeneste på nytt, for eksempel å telle ukens ferdige saker hver mandag og oppdatere dashbordet, spør Dashboard Designer i dashbordets samtale om en planlagt oppdatering, og si hva den skal gjøre og når.",
+      "De planlagte oppdateringene listes i samtalens seksjon <strong>Utløsere</strong>, under <strong>Tidsplaner</strong>, hver med sine instruksjoner. Listen er skrivebeskyttet. For å endre eller avbryte en oppdatering du har bedt om, spør i samtalen.",
+      "En planlagt oppdatering kjører med tilgangen til personen som ba om den, og sjekkes på nytt før hver kjøring."
+    ]
+  },
+  "token": {
+    "title": "Koble til en tjeneste som krever et token",
+    "steps": [
+      "Si til Dashboard Designer hvilken tjeneste du vil ha, og at den trenger et token. Ikke lim tokenet inn i samtalen.",
+      "Dashboard Designer setter opp tilkoblingen, og legger deretter ut et kort med et låst felt for tokenet.",
+      "Lim tokenet inn i feltet og send kortet. Feltet viser prikker mens du skriver."
+    ],
+    "after": [
+      "Tokenet går rett til tilkoblingen. Det vises aldri igjen: ikke til deg, ikke til Dashboard Designer, og ikke til noen som leser samtalen, som bare registrerer at et token ble oppgitt. For å bytte et token, be Dashboard Designer om et nytt kort."
+    ]
+  },
+  "share": {
+    "title": "Del ett i en samtale",
+    "text": [
+      "Dashboard Designer kan vise et dashbord i en samtale i dashbordets eget prosjekt. Alle som leser, ser en liten levende forhåndsvisning i meldingen, med de samme widgetene og de samme tallene som det fulle dashbordet.",
+      "Velg forhåndsvisningen for å åpne dashbordet i full størrelse ved siden av samtalen, som fortsatt kan brukes ved siden av. Under dashbordet lister <strong>Kildenotater</strong> hvor dataene kom fra. <strong>Lukk dashbordarbeidsområdet</strong> lukker det; på en telefon går du tilbake for å komme til samtalen igjen.",
+      "Å vise et dashbord gir ingen tilgang de ikke hadde fra før. Forhåndsvisningen laster dashbordet for hver leser separat, så noen som ikke kan åpne dashbordet, ser <strong>Dashbordet er utilgjengelig – du har kanskje ikke lenger tilgang til det.</strong> i stedet, og ingen av tallene."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "items": [
+      "<strong>Live</strong>, med et tidspunkt: tallene er oppdaterte. Tidspunktet er når de sist ble hentet, for eksempel «nettopp» eller «for 5 min siden». Et smalt kort viser bare den fargede prikken; pek på den for å lese ordene.",
+      "<strong>Utdatert</strong>, med et tidspunkt: tallene er eldre enn de bør være, fordi kilden ikke har oppdatert seg på for lenge. De er fortsatt de siste som ble hentet, og widgeten er nedtonet.",
+      "<strong>Øyeblikksbilde</strong>, med et tidspunkt: en kopi av tallene slik de var på det tidspunktet. Et øyeblikksbilde oppdateres ikke.",
+      "<strong>Ingen data returnert</strong>: den siste oppdateringen fungerte, og tjenesten sendte ingen rader tilbake.",
+      "<strong>Oppdatering mislyktes</strong>, med et tidspunkt: den siste oppdateringen fungerte ikke, og widgeten viser tallene fra tidspunktet som er oppgitt. <strong>Prøv på nytt</strong> forsøker igjen.",
+      "<strong>Data utilgjengelig</strong>: oppdateringen fungerte ikke, og det finnes ingen tidligere tall å vise.",
+      "<strong>Venter på den første oppdateringen</strong>: kilden har ikke hentet noe ennå.",
+      "<strong>Du kan ikke se disse dataene</strong>: du kan åpne dashbordet, men du har ikke tilgang til dataene bak denne widgeten. Spør eieren av dashbordet.",
+      "<strong>Kan ikke vise denne widgeten</strong>: Nessie kan ikke tegne widgeten fra dataene slik de er nå, for eksempel fordi tjenesten nå returnerer andre kolonner.",
+      "<strong>OK</strong>, <strong>Advarsel</strong>, <strong>Feiler</strong>, <strong>Ukjent</strong>: det en statuswidget sier. <strong>Ukjent</strong> betyr at tjenesten returnerte en verdi widgeten ikke har noen betydning for.",
+      "<strong>Følg endringer</strong>: marker widgetene som nettopp er endret, og rull til den første.",
+      "<strong>bygget av en agent</strong>: i listen over dashbord, et som en agent opprettet."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Et dashbord hører til ett prosjekt. Prosjektets medlemmer, og eiere og administratorer i organisasjonen, kan åpne det og samtalen til det. Ingen i et annet team ser det.",
+      "Å endre et dashbord er for personen som opprettet det, og for eiere og administratorer i organisasjonen.",
+      "Når et prosjekt arkiveres, kan dashbordene fortsatt leses, men ingen kan redigere dem, og de beholder dataene de hadde til prosjektet gjenopprettes.",
+      "Et dashbord bygges bare av de åtte typene widgeter. Det kan ikke kjøre egendefinert kode, laste inn et annet nettsted i seg, eller ta sine egne farger og stiler; farger kommer fra Nessies eget sett.",
+      "For å slette et dashbord velger du <strong>Rediger</strong>, deretter <strong>Slett dashbord</strong>, og bekrefter. Dette sletter dashbordet, den delte samtalen og de planlagte oppdateringene for godt. Knappen finnes bare for personer som har lov til å slette det."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Et dashbord kalt Pålitelighet. Et notat går over toppen. Under det er fire tallkort: feilhendelser og krasj, hver med en liten trendlinje under tallet, og deretter åpne saker og utgivelser med feil. Under kortene står et søylediagram over krasj per dag ved siden av rangerte søyler med feil per prosjekt. Nederst begynner to tabeller: de vanligste åpne sakene, med en søyle ved siden av hvert antall hendelser, og nye og tilbakevendte saker med en fargelagt statusbrikke på hver rad.",
+      "caption": "Et dashbord bygget av Dashboard Designer: et notat, fire tallkort, en trend, en fordeling og to tabeller."
+    },
+    "phone": {
+      "alt": "Det samme Pålitelighet-dashbordet på en telefon, i én kolonne: notatet, deretter tallkortene for feilhendelser og krasj, hver med sin trendlinje, og for åpne saker og utgivelser med feil.",
+      "caption": "På en telefon stables widgetene i én kolonne."
+    }
+  }
+}

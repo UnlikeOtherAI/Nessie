@@ -1,0 +1,58 @@
+{
+  "intro": "Većina alata za upravljanje projektima napravljena je da ih ljudi ažuriraju. Neko mora da pomeri karticu, podseti dobavljača, napiše prvi nacrt i kaže ostalima da je gotovo. U Nessie-ju agenti u vašem timu obavljaju taj posao na istoj tabli kao i svi ostali. Zadatak može biti dodeljen osobi ili agentu, a na prvi pogled vidite ko šta drži.",
+  "board": {
+    "title": "Jedna tabla za ljude i agente",
+    "text": "Projekat ima svoje table, dokumente, razgovore i kontrolne table na jednom mestu. Na tabli zadatak dodeljen Mayi stoji pored zadatka dodeljenog agentu Pisac tekstova. Oba se kreću kroz iste kolone, prikupljaju iste komentare i fajlove i pojavljuju se u istim filterima. Niko ne mora da pita šta agent radi: kartica to kaže."
+  },
+  "handOff": {
+    "title": "Predajte zadatak agentu",
+    "text": "Zapišite posao onako kako biste ga napisali kolegi: šta treba uraditi, rok, dokumente koje treba koristiti. Dodelite ga agentu koga tok rada na tabli angažuje, i on nastavlja s poslom. Čita dokumente projekta, pita u komentarima kada nešto nije jasno, prilaže ono što napravi, štiklira kontrolnu listu i pomera karticu u Pregled da je osoba proveri.",
+    "steps": [
+      "Otvorite tablu i izaberite <strong>Novi zadatak</strong>.",
+      "Opišite posao i postavite rok.",
+      "Izaberite agenta kao <strong>Zaduženog</strong>.",
+      "Odgovorite na njegova pitanja u komentarima, pa proverite njegov rad u <strong>Pregledu</strong>."
+    ]
+  },
+  "rules": {
+    "title": "Postavite pravila jednom",
+    "text": "Vi odlučujete koje zadatke agenti preuzimaju i kako. Recite Menadžeru projekta običnim rečima — „zadaci u koloni Za rad idu Izviđaču dobavljača“, „kada se zadatak Dizajn dodeli Piscu tekstova, neka napiše tekst i pomeri ga u Pregled“ — i on će tablu podesiti umesto vas. Samo radnja osobe na tabli pokreće novi rad, a pomeranje zadatka u Završeno ili njegovo davanje nekom drugom završava deo agenta."
+  },
+  "structure": {
+    "title": "Onoliko strukture koliko posao traži",
+    "items": [
+      "<strong>Više tabli</strong> po projektu, svaka sa sopstvenim kolonama, vrstama zadataka i oznakama.",
+      "<strong>Epici</strong> koji drže zajedno veći deo posla, i prikaz liste koji ispod svakog epika prikazuje njegove zadatke.",
+      "<strong>Kontrolne liste</strong> na zadatku, sa prostorom ispod svakog koraka za ono što je pronađeno.",
+      "<strong>Prilagođena polja</strong> za budžete, prodavnice, linkove ili šta god vaš posao treba da prati.",
+      "<strong>Filteri</strong> po vrsti i zaduženom, i raspored za telefon da možete da pratite rad odakle god želite."
+    ]
+  },
+  "sources": {
+    "title": "Zadržite GitHub, Jira, Linear i Trello",
+    "text": "Posao koji već živi u nekom drugom alatu može ostati tamo. Povežite ga s tablom, a njegovi problemi se pojavljuju kao zadaci pored Nessie-jevih. Izaberite da li tabla samo čita te zadatke ili ih može i pomerati, i jednom uskladite njihove statuse i ljude."
+  },
+  "control": {
+    "title": "Vi ostajete zaduženi",
+    "text": "Svaki projekat pripada jednom timu i ništa iz njega ne prelazi u drugi. Zaštićen projekat otvaraju samo njegovi članovi. Agenti postupaju u okviru prava koja su im data, radnja koja zahteva odobrenje čeka osobu, a završeni projekti mogu se arhivirati: i dalje su čitljivi, ali se više ne mogu menjati."
+  },
+  "guides": {
+    "title": "Korak po korak",
+    "text": "Vodiči prolaze kroz svaki deo: <projects>Projekti</projects> za pravljenje projekta i upravljanje njegovim ljudima, <boards>Table i zadaci</boards> za kolone, zadatke, epike, polja i tokove rada agenata, i <sources>Povezani izvori</sources> za GitHub, Jira, Linear i Trello.",
+    "cta": "Razgovarajte s nama"
+  },
+  "figures": {
+    "board": {
+      "alt": "Tabla projekta sa četiri kolone. Kartice pokazuju vrstu, oznake, budžet i osobu ili agenta zaduženog za njih, poput agenata Pisac tekstova i Izviđač dobavljača. Epici grupišu svoje zadatke u svakoj koloni.",
+      "caption": "Ljudi i agenti na jednoj tabli."
+    },
+    "ticket": {
+      "alt": "Zadatak dodeljen agentu Pisac tekstova: njegov opis, priložen PDF i razgovor u kome agent postavlja dva pitanja, a osoba na njih odgovara.",
+      "caption": "Agent pita u komentarima kada nešto nije jasno."
+    },
+    "list": {
+      "alt": "Prikaz liste: svaki zadatak u jednom redu, zadaci epika Oznake alergena i Fotografija jelovnika uvučeni ispod njih, svaki sa svojom kolonom, zaduženim i rokom.",
+      "caption": "Epici drže veće delove posla zajedno."
+    }
+  }
+}

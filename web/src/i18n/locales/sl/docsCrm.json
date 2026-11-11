@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "CRM je zapis vaše ekipe o osebah in podjetjih, s katerimi sodelujete: njihovi podatki, stopnja v življenjskem ciklu, pogovori, ki ste jih imeli, in kaj ste obljubili, da boste naredili naslednje. Vsak, ki piše kanalu, postane stik, zato se zapis sam polni, ko stranke pišejo. Agenti berejo in posodabljajo iste zapise kot oseba, za katero delajo."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Osebe</strong> našteje vse. Odprite vrstico, da vsako stopnjo življenjskega cikla prikažete posebej.",
+      "Pod <strong>Stiki</strong> najdete tudi <strong>Še ni v vašem CRM-ju</strong>, <strong>Stični obrazci</strong>, svoje <strong>Sezname</strong> in, kadar obstajajo, <strong>Predloge za združitev</strong>.",
+      "<strong>Clients</strong> › <strong>Podjetja</strong> ima <strong>Vsa</strong> za družbe in <strong>Lokacije</strong> za njihove trgovine, pisarne in lokacije.",
+      "V pogovoru ima podrobnosti stranke ob njem <strong>Odpri osebo</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "CRM vaše ekipe je DeepCRM, samodejno povezan z vašo ekipo. Če stran pravi, da zapisi strank niso nastavljeni, lastnik ali skrbnik ekipe pritisne <strong>Preveri povezavo s CRM</strong>, ki odpre stran aplikacije DeepCRM."
+    ]
+  },
+  "add": {
+    "title": "Dodajte stike",
+    "text": [
+      "Ljudje, ki pišejo enemu od vaših kanalov, se dodajo sami. Za dodajanje ostalih pritisnite <strong>+</strong> ob <strong>Stiki</strong> in izberite <strong>Dodaj stike</strong>."
+    ],
+    "steps": [
+      "Pod <strong>Kako</strong> izberite <strong>Ročno</strong>, <strong>Uvoz</strong> ali <strong>Prilepi besedilo</strong>.",
+      "Pri uvozu izberite vir: <strong>Datoteka</strong> sprejme datoteko CSV ali Excel z eno vrstico na osebo in glavo; <strong>LinkedIn</strong> sprejme datoteko Connections iz LinkedInovega prenosa podatkov, pogovorno okno pa pokaže, kako jo dobiti. Kjer jih vaš Nessie ponuja, lahko preberete tudi občinstvo Mailchimp ali prilepite katero koli besedilo z ljudmi v njem in pritisnete <strong>Najdi stike</strong>.",
+      "Po želji dajte vse v seznam pod <strong>Dodaj na seznam</strong>.",
+      "Preverite, kdo je bil najden, in odznačite tiste, ki jih ne želite. Nihče ne prejme sporočila, oseba, ki je že stik, pa se ne doda dvakrat.",
+      "Pritisnite <strong>Dodaj … stikov</strong>, nato <strong>Končano</strong>."
+    ],
+    "figure": {
+      "alt": "Pogovorno okno Dodaj stike z Ročno, Uvoz in Prilepi besedilo ter viri uvoza Datoteka in LinkedIn.",
+      "caption": "Stike dodajte ročno, iz datoteke ali izvoza LinkedIn ali iz prilepljenega besedila."
+    }
+  },
+  "lists": {
+    "title": "Razvrstite ljudi v sezname",
+    "text": [
+      "Seznam je poimenovana skupina stikov za en namen, na primer gostje delavnice ali seznam za klice. Stik je lahko na več seznamih, vsi v ekipi pa jih vidijo. Pritisnite <strong>+</strong> ob <strong>Stiki</strong> › <strong>Nov seznam</strong>, dajte mu <strong>Ime</strong> in pritisnite <strong>Ustvari seznam</strong>. Ljudi dodajte z <strong>Dodaj na seznam</strong> v njihovih vrsticah.",
+      "Na strani seznama začnete <newsletters>e-novico</newsletters> ali <outreach>serijo obveščanja</outreach> zanj. Brisanje seznama ohrani vse v njem kot stike."
+    ]
+  },
+  "record": {
+    "title": "Delajte z zapisom osebe",
+    "text": [
+      "Odprite nekoga iz <strong>Oseb</strong>. <strong>Pregled</strong> prikazuje, kdo je, njihove naknadne naloge, zadnjo opombo in njihove odnose. <strong>Časovnica</strong> je zgodovina: pritisnite <strong>Dodaj opombo</strong> ali <strong>Zabeleži interakcijo</strong> za klic, sestanek ali e-pošto. <strong>Pogovori</strong> našteje vsak pogovor z njimi po kanalih, <strong>Podrobnosti</strong> pa hranijo njihova polja.",
+      "Pritisnite <strong>Dodaj naknadno opravilo</strong> za nekaj, kar je treba narediti pozneje; prikaže se v <strong>Clients</strong> › <strong>Naloge</strong>. Če želite izvedeti, kdaj se zapis spremeni, pritisnite gumb z očesom in izberite <strong>Spremljaj spremembe</strong>: povejte, katere spremembe štejejo, in ali naj vam sporoči ali pa povej agentu."
+    ],
+    "figure": {
+      "alt": "Zapis osebe v CRM z njenimi podatki, stopnjo življenjskega cikla, naknadnimi opravili in zadnjo opombo.",
+      "caption": "Zapis osebe: kdo je, kaj se je zgodilo in kaj sledi."
+    }
+  },
+  "businesses": {
+    "title": "Podjetja in lokacije",
+    "text": [
+      "Pojdite na <strong>Podjetja</strong> › <strong>Vsa</strong> in pritisnite <strong>Dodaj podjetje</strong>. Zapis podjetja ima <strong>Podrobnosti</strong>, <strong>Naslednje korake</strong> in <strong>Odnose</strong>. Kadar ima vaš CRM nastavljene ustrezne vrste zapisov, <strong>Osebe</strong> in <strong>Lokacije</strong> prikažeta njegovo osebje in prostore. Pod <strong>Lokacije</strong> <strong>Dodaj lokacijo</strong> zabeleži trgovino, pisarno ali prostor.",
+      "Odprite <strong>Odnose</strong>, da si ogledate ali povežete obstoječe zapise. Vsak <strong>Odnos</strong> se glasi kot en stavek, ki pokaže, kdo je s kom povezan: <strong>Stiki → dela v → Pekarna Harbour</strong>. Pritisnite <strong>Izberi iz Stikov</strong>, izberite osebo in preverite <strong>To bo povezalo</strong>, preden pritisnete <strong>Poveži zapis</strong>. <strong>Spremeni</strong> ponovno odpre iskanje; <strong>Prekliči</strong> ga zapre, ne da bi dodal povezavo. Nekateri odnosi vam najprej omogočijo izbiro vrste zapisa. <strong>Odstrani povezavo</strong> odstrani samo povezavo in ohrani zapis. Imena odnosov in vrste zapisov prihajajo iz vašega CRM-ja. Definicije z enakimi imeni ohranjajo ločene povezave; preverite spodaj povezane zapise in če niste prepričani, katero definicijo uporabiti, vprašajte skrbnika CRM-ja. Za brskanje po vseh zapisih trenutne vrste odprite <strong>Podrobnosti</strong> → <strong>Odpri imenik zapisov</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Ohranjajte zapise urejene",
+    "items": [
+      "<strong>Še ni v vašem CRM-ju</strong> našteva osebe, ki so vam pisale, vendar nimajo zapisa. Pritisnite <strong>Poveži</strong>, da jih pripnete k pravi osebi, ali <strong>Ustvari osebo</strong>.",
+      "Odprite <strong>Predloge za združitev</strong> pod <strong>Stiki</strong> ali uporabite kartico na <strong>Nadzorni plošči</strong>. Vsaka vrstica primerja stik z drugim stikom ali zapisom CRM. Njuni fotografiji sta na obeh straneh sredinskih puščic, z jasno vrzeljo in besedilom, ki sega navzven. Razlog, na primer ista telefonska številka, e-pošta ali ime, vam pomaga odločiti, ali se ujemata. <strong>Združi</strong> odpre pregled, kjer izberete, kateri stik obdržati; <strong>Razdruži</strong> razveljavi združitev. <strong>Poveži</strong> odpre stik, da izberete njegov zapis CRM. Gumb za zavrnitev odstrani predlog s seznama.",
+      "Ko stranka v sporočilu omeni novo podrobnost – novega sodelavca, telefonsko številko –, se prikaže blok <strong>Najdeno v tem sporočilu</strong>, ki ponudi, da jo dodate. Pritisnite <strong>Dodaj</strong> ali jo zavrnite.",
+      "<strong>Polja</strong> na vrhu Oseb in Podjetij omogočajo skrbniku ekipe ali lastniku, da doda polja po meri, na primer številko članstva ali datum pogodbe.",
+      "Odprite osebo ali podjetje in izberite <strong>Izbriši</strong> med dejanji strani (pod <strong>Več</strong> na ozkih zaslonih). Potrdite, da ga odstranite iz aktivnih pogledov, ne da bi ga izbrisali. Pravila odnosov lahko brisanje preprečijo ali pa odstranijo tudi povezane zapise in povezave. Opombe so neodvisni zapisi: za njihovo posebno brisanje uporabite <strong>Odpri zapis</strong> pri vnosu na časovnici.",
+      "Za obnovo osebe odprite <strong>Osebe</strong> → <strong>Izbrisane</strong>. Imeniki podjetij in drugih zapisov imajo <strong>Prikaži zapise</strong> → <strong>Izbrisane</strong>. Odprite zapis in izberite <strong>Obnovi</strong>. Osvežitev ohrani izbrani pogled. DeepCRM preveri vaše trenutno dovoljenje in lahko zavrne obnovo, ki je v nasprotju s trenutnimi zapisi ali povezavami.",
+      "Če CRM zahteva potrditev, jo pregledajte, preden pritisnete <strong>Potrdi</strong>. Zapiranje ohrani čakajoče dejanje na voljo v tem zavihku brskalnika po osvežitvi. Če se odgovor izgubi, uporabite <strong>Preveri zapis</strong>; Nessie prebere izvirni zapis, ne da bi ponovil spremembo. Neznan rezultat ostane neznan, dokler ga ni mogoče preveriti.",
+      "Zahteva CRM, ki potrebuje odobritev drugega skrbnika, ostane tu blokirana, tudi po osvežitvi. Ta stran ne more nadaljevati te odobritve, ker njeno nadaljevanje ni bilo shranjeno. Prosite upravičenega skrbnika CRM-ja, naj zapis pregleda ločeno. <strong>Preveri zapis</strong> prebere samo trenutno stanje zapisa; ne odobri zahteve."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "terms": [
+      {
+        "term": "Stik",
+        "meaning": "Kdorkoli, ki je pisal povezanemu kanalu, ali kogar ste dodali."
+      },
+      {
+        "term": "Osebe",
+        "meaning": "Vsi v vašem CRM-ju, z e-poštnimi naslovi in številkami, s katerih pišejo."
+      },
+      {
+        "term": "Še ni v vašem CRM-ju",
+        "meaning": "Nekdo, ki je pisal kanalu, vendar v vašem CRM-ju še nima osebe."
+      },
+      {
+        "term": "Podjetje",
+        "meaning": "Podjetje, ki mu prodajate: potencialna stranka ali stranka."
+      },
+      {
+        "term": "Lokacija",
+        "meaning": "Kraj podjetja: trgovina, pisarna, prostor."
+      },
+      {
+        "term": "Stopnja življenjskega cikla",
+        "meaning": "Kje je oseba, od potencialne stranke do stranke, v stopnjah vašega CRM-ja."
+      },
+      {
+        "term": "Predlogi za združitev",
+        "meaning": "Dva stika, ki sta lahko ista oseba."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Seznami in stiki pripadajo izbrani ekipi. Druga ekipa v vaši organizaciji jih ne vidi.",
+      "Združevanje stikov zahteva upravljavca vsakega kanala, po katerem so stiki prišli.",
+      "Uvoz nikoli nikomur ne pošlje sporočila. Trženje doseže ljudi šele, ko je njihovo soglasje potrjeno v njihovem zapisu.",
+      "Spremljanje zapisa porabi kredite vaše ekipe, da preverja spremembe, ko prispejo."
+    ]
+  }
+}

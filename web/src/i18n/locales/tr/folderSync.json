@@ -1,0 +1,87 @@
+{
+  "intro": "Klasör eşitleme, ekibinizin belgelerinin bir kopyasını kendi bilgisayarınızdaki bir klasörde tutar. Orada bir dosyayı değiştirin, Nessie değişikliği alır; Nessie’de değiştirin, klasör onu izler. Olağan uygulamalarınızda çalışmak ya da belgelerinizi çevrimdışıyken elinizin altında tutmak için kullanın.",
+  "sections": {
+    "where": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Bilgisayarınızda: <strong>Nessie Computer</strong> uygulaması → <strong>Belgeler</strong>.",
+        "Nessie’de: <strong>Yönetici</strong> → <strong>Bilgisayarlar</strong> → bilgisayarınız → <strong>Eşitleme</strong>.",
+        "Belgeler’de ekranın altındaki bir not, bilgisayarınıza <strong>Eşitlendiği yer</strong> ya da eşitlemenin sizi beklediğini söyler. Eşitleme sayfasını açmak için buna basın."
+      ]
+    },
+    "before": {
+      "title": "Başlamadan önce",
+      "items": [
+        "Nessie Computer’ı bilgisayara kurun ve hesabınıza bağlayın. Bkz. <computers>Nessie Computer’ı kurun</computers>.",
+        "Bilgisayar yalnızca sizin olmalıdır. Ekiple paylaşılan bir bilgisayarda eşitleme sunulmaz."
+      ]
+    },
+    "turnOn": {
+      "title": "Açın",
+      "steps": [
+        "Nessie Computer’da <strong>Belgeler</strong>’i açın.",
+        "<strong>Klasör seç…</strong>’e basın ve belgelerin nereye gitmesi gerektiğini seçin. Nessie, Belgeleriniz klasörünün içinde bir Nessie klasörü önerir.",
+        "<strong>Bir kopyasını tut</strong> seçeneğini açın: ekibinizin belgeleri <strong>bu bilgisayarda</strong>. Klasörde zaten dosyalar varsa, uygulama bunları Nessie’ye eklemek isteyip istemediğinizi sorar.",
+        "<strong>Nessie’de izin ver</strong>’e basın. Nessie, bilgisayarınızın <strong>Eşitleme</strong> sayfasını açar; sayfa <strong>Sizi bekliyor</strong> yazar.",
+        "İzin vermenin ne anlama geldiğini okuyun, ardından <strong>Bu bilgisayarda eşitlemeye izin ver</strong>’e basın. İlk kopya başlar; sayfa önce <strong>Başlatılıyor</strong>, sonra <strong>Eşitleniyor</strong>, ardından <strong>Güncel</strong> gösterir."
+      ],
+      "after": [
+        "İzin vermek, eşitlemenin sizin adınıza hareket etmesine olanak tanır: bu ekipte okuyabildiğiniz her belgeyi — hassas ve kısıtlı olanlar dâhil — kopyalar ve değişikliklerinizi kendi erişiminizle geri yazar. Bilgisayardaki kopyalar şifrelenmez; bu nedenle o bilgisayar hesabını kullanabilen herkes bunları okuyabilir."
+      ]
+    },
+    "what": {
+      "title": "Klasörde neler var",
+      "items": [
+        "<strong>Klasörler</strong>, okuyabildiğiniz her alan ve proje için bir tane olmak üzere klasörler olarak görünür; kendi belgeleriniz Belgelerim altındadır.",
+        "<strong>Yüklenen dosyalar</strong> özgün biçimlerini korur ve düzenleyebildiğinizde iki yönlü eşitlenir.",
+        "<strong>Belgeler</strong> Markdown (.md) dosyalarına dönüşür ve iki yönlü eşitlenir. Bir Markdown dosyasının tutamayacağı biçimlendirmesi olan bir belge, bilgisayarda salt okunurdur.",
+        "<strong>Elektronik tablolar</strong>, en son kaydedilen sürümlerinin .xlsx dosyaları olur ve bilgisayarda salt okunurdur. Bunları Nessie’de düzenleyin."
+      ],
+      "after": [
+        "Kopyalanmaz: ajanların kendi belgeleri, tek tek sizinle paylaşılan belgeler, arşivlenmiş belgeler, bağlantılar ve kısayollar ile 5 GB’tan büyük dosyalar. Yepyeni bir elektronik tablo, ilk sürümü kaydedildiğinde görünür."
+      ]
+    },
+    "decide": {
+      "title": "Eşitleme sizi ne zaman bekler",
+      "text": [
+        "Eşitleme çoğu şeyi kendi başına çözer. Çözemediğinde, Eşitleme sayfası <strong>Sizi bekliyor</strong> yazar ve Belgeler’deki not eşitlemenin sizi beklediğini söyler."
+      ],
+      "items": [
+        "<strong>Kararınızı bekleyen</strong> — bir dosya iki yerde aynı anda değişti. İki sürüm de saklanır. <strong>Benimkini tut</strong>, <strong>Nessie’dekini tut</strong> ya da önce bakmak için <strong>Belgeyi aç</strong>’a basın.",
+        "<strong>Sizi bekleyen silmeler</strong> — bilgisayarda birçok dosya aynı anda silindi. Nessie, <strong>Dosyaları geri koy</strong> ya da <strong>Nessie’den de sil</strong>’i seçene kadar bunları tutar.",
+        "<strong>Eşitlemeden notlar</strong> — eşitlemenin kendi başına çözdüğü şeyler, örneğin yanında tutulan salt okunur bir dosyadaki bir düzenleme. Birini okuduğunuzda <strong>Kapat</strong>’a basın."
+      ],
+      "after": [
+        "Nessie Computer, aynı kararlar için kendi <strong>Kontrol edilecek dosyalar</strong> listesine sahiptir ve eşitlemenin kaldırdığı dosyaları 30 gün boyunca <strong>Silinen dosyalar</strong> altında tutar."
+      ]
+    },
+    "stop": {
+      "title": "Duraklatın ya da kapatın",
+      "items": [
+        "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar Nessie ile bilgisayar arasında hareket eden her şeyi durdurur.",
+        "<strong>Kapat</strong>, eşitlemeyi durdurur. Bilgisayardaki dosyalar orada kalır; hiçbir şey silinmez."
+      ]
+    },
+    "words": {
+      "title": "Sözcüklerin anlamı",
+      "items": [
+        "<strong>Güncel</strong> — klasör Nessie ile eşleşiyor.",
+        "<strong>Eşitleniyor</strong> — dosyalar güncellenmek üzere.",
+        "<strong>Sizi bekliyor</strong> — bir şey kararınızı bekliyor.",
+        "<strong>Duraklatıldı</strong> — siz duraklattınız.",
+        "<strong>Durduruldu</strong> — eşitleme artık sizin adınıza hareket edemez; örneğin erişiminiz değiştiği için. <strong>Yeniden izin ver</strong>’e basın.",
+        "<strong>Çevrimdışı</strong> — bilgisayar bağlı değil. Değişiklikler iki tarafta da bekler.",
+        "<strong>Klasör eksik</strong> ya da <strong>Disk dolu</strong> — bilgisayarda düzeltin, eşitleme kaldığı yerden devam eder."
+      ]
+    },
+    "good": {
+      "title": "Bilmeniz iyi olur",
+      "items": [
+        "Eşitleme bir seferde bir ekibi kapsar ve orada okuyabildiğiniz her şeyi. Tek tek klasörleri seçemezsiniz.",
+        "Dosyalar, eşitlenen klasörde alanlar arasında taşınamaz. Bunun yerine Nessie’de taşıyın.",
+        "Kuruluş sahipleri ve yöneticiler, bir bilgisayarın eşitlendiğini görebilir ve kapatabilir; ama dosya adlarını asla görmez.",
+        "Belgelerle ilgili diğer her şey için bkz. <documents>Belgeler</documents>."
+      ]
+    }
+  }
+}

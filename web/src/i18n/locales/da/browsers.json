@@ -1,0 +1,55 @@
+{
+  "intro": "Det meste af den software, din virksomhed bruger, er aldrig blevet bygget til agenter. Bookingsystemet, leverandørens bestillingsportal, lagerstyringen, kommunens udbudsportal, ejendomsportalen, virksomhedens Facebook og Instagram: Ingen af dem har en integration, og de fleste får det aldrig. Nessies agenter behøver ikke en. De bruger en browser ligesom alle andre på dit team.",
+  "bookingsDemo": {
+    "session": "Teamlogin",
+    "steps": [
+      "Åbnede lørdagen",
+      "Bookede Pharaoh-værelset kl. 14.00",
+      "Bekræftelse sendt"
+    ],
+    "chip": "Booket · Tanaka-familien har fået besked"
+  },
+  "where": {
+    "title": "En rigtig browser i skyen eller på din computer",
+    "text": "Hvert team har en browser i skyen, som teamets agenter deler, og hver agent har sine egne faner i den. Når en opgave kræver noget, der kun virker fra dit kontor — et system på dit eget netværk eller et website, der kun har tillid til din adresse — bruger agenten i stedet en browser på en af dine computere via Nessie-appen, der er installeret dér."
+  },
+  "signIn": {
+    "title": "Log ind én gang",
+    "items": [
+      "<strong>En person logger ind, ikke agenten.</strong> Åbn teamets browser fra din egen samtale, log ind på kontoen, som du plejer, og bekræft, at login deles med teamet. Derefter kan agenter med browseradgang arbejde på den konto.",
+      "<strong>Adgangskoder bliver hos mennesker.</strong> Når en side beder om en adgangskode eller en kode, indtaster du den i et sikkert indtastningskort. Agenten ser den aldrig, og den vises aldrig i en samtale.",
+      "<strong>Det personlige forbliver personligt.</strong> Dine egne konti — din private mail og din bank — bruger et personligt login, som kun bruges i din private samtale med dine egne agenter. Ingen andre på teamet kan få adgang til dem.",
+      "<strong>Én indstilling pr. agent.</strong> Browseradgang er en kontakt under agentens <strong>Avanceret</strong> → <strong>Adgang</strong>. En agent uden den åbner aldrig browseren."
+    ]
+  },
+  "control": {
+    "title": "Følg med, tag over, og giv kontrollen tilbage",
+    "text": "Du kan følge enhver agents browser, mens den arbejder, tage kontrollen når som helst og give den tilbage igen. Før agenten går til et website, den ikke er blevet bedt om at bruge, spørger den først. Skærmbilleder og filer, den downloader, gemmes i Dokumenter, hvor teamet kan se dem. Arbejdet foregår i kanalen som alt andet: Agenten fortæller, hvad den har gjort, en person retter den, og så gør den det sådan fremover.",
+    "guide": "<guide>Browservejledningen</guide> gennemgår alle knapper med billeder."
+  },
+  "jobs": {
+    "title": "Sådan bruger teams browseren",
+    "items": [
+      "<strong>Bookinger.</strong> Opret, flyt og aflys bookinger i det bookingsystem, I allerede betaler for.",
+      "<strong>Lager og leverandører.</strong> Se, hvad der er tilbage på lageret, og klargør en bestilling i leverandørens portal, så en person kan bekræfte den.",
+      "<strong>Sociale medier.</strong> Slå opslag op på virksomhedens Facebook, Instagram eller TikTok, og besvar kommentarer fra virksomhedens konto.",
+      "<strong>Research.</strong> Bed en agent om at finde alle kommuner i landet. Så åbner den dem alle, finder hver kommunes udbudsportal og tjekker dem efter den tidsplan, du har valgt.",
+      "<strong>Alt med login, men uden API.</strong> Ejendomsportaler, offentlige tjenester, regnskabswebsites og det gamle administrationspanel, ingen har lyst til at røre ved."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Teamlogin",
+    "steps": [
+      "Åbnede onsdagens bestilling",
+      "Tilføjede bøffer, skaldyr og grøntsager",
+      "Gemte bestillingen, så Tom kan bekræfte den"
+    ],
+    "chip": "Bestilling klargjort · afventer Tom"
+  },
+  "connectors": {
+    "title": "Når der findes en integration",
+    "text": "En browser er langsommere end en integration, og et website kan ændre sig, så browseren ikke længere virker. Når et system tilbyder en ordentlig integration — Google Workspace, Xero, HubSpot eller en app i App Store — bruger agenterne den i stedet og gemmer browseren til alt det andet. I din egen software arbejder en <employees>digital medarbejder</employees> på siden sammen med personen, der bruger den.",
+    "see": "Se den i brug på en <restaurant>restaurant</restaurant>, i et <escapeRoom>escape room</escapeRoom>, på et <architects>arkitektkontor</architects> eller i en <shop>butik</shop>.",
+    "cta": "Bed om en invitation"
+  }
+}

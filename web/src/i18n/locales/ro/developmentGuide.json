@@ -1,0 +1,220 @@
+{
+  "purpose": {
+    "title": "La ce servește",
+    "text": "Lucrul de software în Nessie rulează pe computere pe care le conectați. Un agent — de obicei unul pe care îl numiți CTO — scrie și organizează tichetele pe un panou de proiect, le preia când le atribuiți și face lucrul pe unul dintre computerele dvs. cu Claude Code, Codex sau alt program instalat acolo. Urmăriți fiecare sesiune de programare pe măsură ce are loc și răspundeți la ce cere, din browser sau de pe telefon."
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Agentul CTO:</strong> deschideți-l din <strong>Agenți</strong> sau vorbiți cu el într-un canal de proiect în care se află.",
+      "<strong>Fluxurile de lucru pentru tichete:</strong> deschideți panoul proiectului, apoi <strong>Configurați → Setările tabloului… → Configurați cu Project Manager</strong>.",
+      "<strong>Sesiunile de programare:</strong> <strong>Dezvoltare</strong>, sub Proiecte, în bara laterală. Aceeași pagină de sesiune se deschide din <strong>Admin › Computere</strong> → un computer → <strong>Sesiuni</strong> → <strong>Urmărește</strong>.",
+      "<strong>Porniți singur o sesiune Codex:</strong> <strong>Dezvoltare</strong> → un computer sub <strong>Computere</strong> → <strong>Sesiune nouă</strong>. O vede doar persoana care a conectat computerul.",
+      "<strong>Cine poate folosi un computer:</strong> <strong>Admin › Computere</strong> → computerul → <strong>Agenți</strong> și <strong>Persoane</strong>. Un proiect își listează computerele sub <strong>Setări › Computere</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Instalați <strong>Nessie Computer</strong> pe Mac-ul, PC-ul sau mașina Linux pe care trebuie să ruleze lucrul și conectați-l la echipa dvs. <setup>Ghidul de configurare</setup> vă ghidează pas cu pas.",
+      "Instalați și autentificați asistenții de programare pe care vreți să-i folosească agenții — Claude Code, Codex sau orice alt instrument din linia de comandă — pe acel computer, sub același cont sub care rulează Nessie Computer. Pe macOS și Linux, sesiunile de terminal au nevoie și de tmux.",
+      "În Nessie Computer de pe acel computer, deschideți <strong>Acces</strong> și adăugați dosarul proiectului sub <strong>Dosare</strong>. Claude Code, Codex și T3 Code pot rula imediat; orice alt program vă întreabă mai întâi pe computer.",
+      "Aveți nevoie de un proiect cu un panou pentru lucru. Orice membru al proiectului poate modifica setările panoului său."
+    ]
+  },
+  "cto": {
+    "title": "Configurați agentul CTO",
+    "intro": "CTO este un agent Nessie obișnuit, pe care îl creați și îl numiți; Nessie nu instalează unul în locul dvs. Dați-i sarcina în cuvinte simple, iar el planifică împreună cu dumneavoastră, scrie tichete și face lucrul de programare.",
+    "steps": [
+      "Deschideți <strong>Agenți</strong>, alegeți <strong>Agent nou</strong> și descrieți sarcina pentru <strong>Agent Designer</strong> — de exemplu, „Un CTO care transformă planurile noastre în tichete pe panoul Website și le construiește pe Mac-ul nostru de build”.",
+      "Adăugați agentul în canalul proiectului, ca să poată citi panoul și să vorbească acolo cu echipa.",
+      "Pe pagina computerului, deschideți <strong>Agenți</strong> și activați CTO. Modificările se salvează imediat.",
+      "Cereți-i un plan în conversația lui sau în canalul proiectului. Poate crea tichete, le poate scrie descrierile și listele de verificare, le poate eticheta și le poate pune în coloana potrivită."
+    ],
+    "operator": "Ca CTO să configureze și el pentru dumneavoastră proiecte, panouri, coloane, etichete și fluxuri de lucru pentru tichete, un proprietar sau administrator al organizației îi poate acorda permisiunea <strong>operator de proiect</strong> — cereți-o lui Agent Designer sau asistentului dvs. personal. Atunci acționează cu exact drepturile persoanei care vorbește cu el, doar într-un canal de proiect în care se află, și niciodată pe programul său propriu sau la lucrul pe tichete. Nu poate schimba cine se află într-un proiect sau cine poate folosi un computer."
+  },
+  "tickets": {
+    "title": "Trimiteți tichete către un computer",
+    "intro": "Un flux de lucru pentru tichete îi spune agentului pe ce tichete să lucreze, cum să le lucreze și când să se oprească. Project Manager îl configurează împreună cu dumneavoastră.",
+    "steps": [
+      "Deschideți panoul, apoi <strong>Configurați → Setările tabloului…</strong> și apăsați <strong>Configurați cu Project Manager</strong>.",
+      "Spuneți Project Manager ce trebuie să se întâmple — de exemplu, „Când un tichet este atribuit CTO, construiește-l pe un computer, deschide un pull request și mută tichetul în Revizuire”. Configurează fluxul de lucru și vi-l citește înapoi.",
+      "Atribuiți un tichet CTO sau mutați-l într-o coloană de la care preia fluxul de lucru. Lucrul începe de acolo: coloana arată <strong>Agent workflow: CTO</strong>, iar tichetul arată agentul, starea lui și când a pornit.",
+      "Agentul deschide o sesiune de programare pe unul dintre computerele pe care le poate folosi. Apare imediat în <strong>Dezvoltare</strong>."
+    ],
+    "rules": "Lucrul nou pornește doar când o persoană atribuie un tichet sau îl mută într-o coloană de preluare. Tichetele pe care un agent le creează sau le mută singur nu pornesc lucrul, așa că un plan scris de CTO așteaptă după dumneavoastră. Mutarea tichetului în Gata — sau în coloana finală numită de fluxul de lucru — încheie lucrul. Puteți configura un flux de lucru și de pe pagina agentului: <strong>Program → Declanșator nou → Modificarea unui tichet</strong>.",
+    "computers": "Fiecare rulare se oferă fiecărui computer disponibil pe care agentul îl poate folosi. Dacă niciunul nu este online, agentul poate alege altul sau poate reveni mai târziu, conform fluxului său de lucru. În propria conversație cu CTO, îi puteți cere pur și simplu să facă ceva pe unul dintre computerele lui; nu este nevoie de tichet."
+  },
+  "dev": {
+    "title": "Urmăriți și răspundeți în Dezvoltare",
+    "intro": "<strong>Dezvoltare</strong> listează lucrul de programare de pe fiecare computer la care aveți acces: lucrul pornit de agenți și lucrul pe care l-ați pornit singur. Deschideți o sesiune ca să vedeți conversația și, pentru o fereastră simplă de comandă, ecranul ei live.",
+    "sections": "Lista are patru părți. <strong>Computere</strong> arată fiecare mașină și cât din lucrul dvs. se află pe ea; deschideți una pentru citirile ei și, pe computerele dvs., pentru limitele Claude Code și Codex. <strong>Sesiuni active</strong> este ce rulează, cu tot ce are nevoie de dumneavoastră primul. <strong>Sesiuni inactive</strong> și <strong>Sesiuni încheiate</strong> pornesc strânse.",
+    "rollout": "Dezvoltare ajunge la echipe pe etape. Dacă nu îl vedeți încă în bara laterală, deschideți <strong>Admin › Computere</strong>, alegeți computerul, apoi <strong>Sesiuni → Watch</strong>: este aceeași pagină, cu aceleași butoane."
+  },
+  "start": {
+    "title": "Porniți singur o sesiune Codex",
+    "intro": "Nu aveți nevoie de un tichet ca să puneți Codex la lucru. Persoana care a conectat un computer poate porni o sesiune Codex pe el din Dezvoltare, iar asistentul dvs. personal o pornește pentru dumneavoastră.",
+    "steps": [
+      "Deschideți <strong>Dezvoltare</strong>, apoi computerul de sub <strong>Computere</strong>.",
+      "Apăsați <strong>Sesiune nouă</strong> din partea de sus a paginii.",
+      "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>.",
+      "Descrieți sarcina sub <strong>Ce ar trebui să facă Codex?</strong> și apăsați <strong>Pornește</strong>.",
+      "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
+    ],
+    "assistant": "Cererea dumneavoastră apare în conversația asistentului dvs. personal ca mesaj al dumneavoastră, iar asistentul răspunde acolo. Asistentul are nevoie de un model disponibil înainte să poată porni Codex; dacă gazda locală selectată este offline, deschideți Setări → Model ale asistentului ca să reparați conexiunea. Dacă are nevoie mai întâi de aprobarea dumneavoastră, dialogul o spune și trimite la conversație. Dacă Codex nu a pornit, dialogul spune de ce, iar asistentul explică în conversație.",
+    "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el."
+  },
+  "answer": {
+    "title": "Răspundeți la ce cere o sesiune",
+    "intro": "Asistenții de programare se opresc să întrebe înainte să ruleze o comandă, să modifice fișiere, să folosească un instrument, să aștepte un răspuns sau o cheie. Fiecare întrebare este un card la capătul conversației sesiunii.",
+    "steps": [
+      "Deschideți sesiunea din <strong>Sesiuni active</strong>. Rândul ei spune <strong>Necesită aprobare</strong>, <strong>Are o întrebare</strong> sau <strong>Cere un secret</strong>.",
+      "Citiți cardul: comanda exactă și dosarul, fișierele cu <strong>Afișați modificările</strong> sau întrebarea.",
+      "Apăsați unul dintre butoanele pe care le oferă asistentul. Cardul spune când computerul a acceptat răspunsul dumneavoastră.",
+      "Ca să îndrumați în schimb, scrieți în câmpul de mesaje și apăsați <strong>Trimite</strong>. Cât timp o aprobare așteaptă, butonul spune <strong>Refuză și trimite</strong>: refuză cererea și dă asistentului mesajul dumneavoastră ca instrucțiune următoare."
+    ],
+    "headers": {
+      "asks": "Când cere să",
+      "answer": "Puteți"
+    },
+    "rows": [
+      {
+        "asks": "Ruleze o comandă",
+        "answer": "<strong>Aprobă</strong>, <strong>Aprobă pentru această sesiune</strong>, <strong>Refuză</strong> sau <strong>Oprește tura</strong>"
+      },
+      {
+        "asks": "Modifice fișiere",
+        "answer": "Verificați-le cu <strong>Afișați modificările</strong>, apoi răspundeți ca la o comandă"
+      },
+      {
+        "asks": "Folosească un instrument",
+        "answer": "<strong>Permite</strong>, <strong>Permite pentru această sesiune</strong> sau <strong>Refuză</strong>"
+      },
+      {
+        "asks": "Răspundă la întrebări",
+        "answer": "Alegeți sau scrieți un răspuns, navigați cu <strong>Anterior</strong> și <strong>Următorul</strong>, apoi <strong>Trimite</strong>"
+      },
+      {
+        "asks": "Are nevoie de un secret, precum o cheie API",
+        "answer": "Lipiți-o în propriul câmp și salvați-o. Ajunge direct la computer, nu apare niciodată în conversație, iar Nessie nu o păstrează"
+      }
+    ],
+    "alerts": "Aflați despre asta când sunteți în altă parte: o notificare cu <strong>Deschide sesiunea</strong> cât timp Nessie este deschis și o intrare în clopoțelul dvs. când o sesiune de pe computerul dvs. vă așteaptă, își încheie runda, eșuează sau se închide. <strong>Setări › Notifications › Coding sessions</strong> activează sau dezactivează notificările push pe dispozitivele dvs."
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "headers": {
+      "word": "Pe ecran",
+      "meaning": "Ce înseamnă"
+    },
+    "rows": [
+      {
+        "word": "Necesită atenția dvs.",
+        "meaning": "Sesiunea așteaptă răspunsul dumneavoastră sau următorul mesaj."
+      },
+      {
+        "word": "În rulare",
+        "meaning": "Pornește sau lucrează. Nu aveți nimic de făcut."
+      },
+      {
+        "word": "Idle",
+        "meaning": "O conversație salvată a cărei stare live nu o poate vedea computerul, adesea una pornită în afara Nessie."
+      },
+      {
+        "word": "Finished",
+        "meaning": "Întreruptă, eșuată sau închisă."
+      },
+      {
+        "word": "Se așteaptă aprobarea în Codex",
+        "meaning": "Întrebarea aparține ferestrei proprii a programului de pe acel computer. Răspundeți acolo."
+      },
+      {
+        "word": "pornite în afara Nessie",
+        "meaning": "Dumneavoastră sau altcineva ați pornit această sesiune chiar pe computer."
+      },
+      {
+        "word": "Doar citire",
+        "meaning": "Sesiunea este partajată cu dumneavoastră. Doar persoana care a conectat computerul poate răspunde sau trimite date."
+      },
+      {
+        "word": "Pus pe pauză pe computer",
+        "meaning": "Proprietarul ei a pus-o pe pauză în Nessie Computer. Lucrul așteaptă până o reia acolo."
+      },
+      {
+        "word": "Dezactivat",
+        "meaning": "Pusă pe pauză în Nessie. Agenții nu o pot folosi până cineva o pornește din nou."
+      },
+      {
+        "word": "Not answering",
+        "meaning": "Computerul este în repaus sau Nessie Computer nu rulează. Răspunsurile așteaptă până se reconectează."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Sesiunile Claude Code și Codex deja existente pe computerul dvs.",
+    "text": "Nessie găsește și conversațiile Claude Code și Codex pe care le-ați pornit singur pe un computer conectat. Apar în Dezvoltare marcate cu <strong>pornite în afara Nessie</strong>, de obicei sub Idle, pentru că computerul nu poate întotdeauna spune dacă lucrează. Agenții cu acces la acel computer le pot citi și le pot trimite un mesaj.",
+    "switch": "Comutatorul se află pe computer: în Nessie Computer, <strong>Acces → Coding assistants → Let agents read and message your Claude Code and Codex conversations</strong>. Dezactivarea lui lasă conversațiile să ruleze mai departe.",
+    "send": "Trimiterea către ele este experimentală: <strong>Pune în coadă pentru Codex</strong> adaugă mesajul dvs. în coada Codex, iar <strong>Trimite către Claude</strong> ajunge la o sesiune Claude Code configurată să primească mesaje de la Nessie. Nessie nu poate confirma când citește vreuna dintre ele. O cerere care așteaptă într-un astfel de program primește răspuns în acel program."
+  },
+  "sharing": {
+    "title": "Partajați un computer",
+    "intro": "Un computer începe ca al dumneavoastră doar. Partajați-l din pagina lui în <strong>Admin › Computere</strong> sau din meniul <strong>Acces</strong> de lângă el din listă.",
+    "steps": [
+      "La <strong>Persoane</strong>, activați <strong>Toți din</strong> echipa dvs. sau alegeți <strong>Adăugați persoane</strong> și dați fiecărei persoane <strong>Poate folosi</strong> sau <strong>Admin</strong>.",
+      "Sub <strong>Proiecte</strong>, alegeți <strong>Adăugați un proiect</strong> ca să lăsați membrii unui proiect să folosească computerul pentru lucrul acelui proiect.",
+      "La <strong>Agenți</strong>, activați fiecare agent care îl poate folosi."
+    ],
+    "who": "Persoanele care pot folosi un computer pot porni orice agent permis pe el, pentru propriul lor lucru. Un <strong>Admin</strong> gestionează și agenții, partajarea și ciclul de viață. Partajarea cu echipa sau cu un proiect permite și administratorilor echipei să îl gestioneze. Folosirea unui computer nu deschide conversațiile altcuiva de pe el.",
+    "drive": "Fiecare sesiune de pe un computer rulează în numele persoanei care l-a conectat. Acea persoană răspunde cererilor sale, îi trimite date și o închide. Persoanele cu care este partajată o sesiune pot citi conversația și cardurile, fără butoane."
+  },
+  "pause": {
+    "title": "Puneți pe pauză sau opriți un computer",
+    "headers": {
+      "action": "Acțiune",
+      "where": "Unde",
+      "effect": "Ce face"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pune pe pauză</strong> / <strong>Reia</strong>",
+        "where": "Nessie Computer, în bara de meniu sau în zona de notificări",
+        "effect": "Agenții nu pornesc nimic nou pe acest computer. Lucrul deja pornit se termină. Nessie arată <strong>Pus pe pauză pe computer</strong>. Puteți pune pe pauză o echipă sau toate."
+      },
+      {
+        "action": "<strong>Dezactivați deocamdată</strong> / <strong>Activați</strong>",
+        "where": "Nessie, meniul computerului <strong>Dezactivați sau eliminați</strong>",
+        "effect": "Nessie nu trimite computerului niciun lucru până nu este pornit din nou."
+      },
+      {
+        "action": "<strong>Deconectați</strong> sau <strong>Eliminați din Nessie</strong>",
+        "where": "Nessie, același meniu",
+        "effect": "Încheie definitiv conexiunea. Conectați din nou computerul ca să-l folosiți."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "<strong>Programele rulează în numele dvs.</strong> Un asistent de programare pe care îl pornește un agent rulează sub contul proprietarului computerului, cu fișierele și autentificările acelui cont. Regulile de programe din Nessie Computer decid ce programe pot porni; ele nu limitează ce face un program după aceea.",
+      "<strong>Regulile trăiesc pe computer.</strong> Dosarele, programele, site-urile web și aplicațiile locale se setează în Nessie Computer și nicăieri altundeva. Nessie decide ce persoane și ce agenți din echipă pot folosi computerul.",
+      "<strong>Terminalele sunt urmărite, nu se scrie în ele.</strong> O fereastră simplă de comandă își arată ecranul live în Nessie; nimeni nu poate scrie în ea din Nessie.",
+      "<strong>Fiecare echipă este separată.</strong> Un computer conectat la o echipă nu apare niciodată în alta, nici măcar pentru aceeași persoană.",
+      "<strong>Urmărirea nu pornește nimic.</strong> Deschiderea unei sesiuni doar o citește. Doar persoana care a conectat computerul poate apăsa <strong>Închide</strong>."
+    ],
+    "more": "Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>. Pentru imaginea de ansamblu, citiți <article>Dezvoltarea de software cu Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "O sesiune de programare în Dezvoltare: lista sesiunilor în stânga și, în dreapta, Claude Code care cere să ruleze testele proiectului, cu Aprobă, Aprobă pentru această sesiune, Refuză și Oprește tura.",
+      "caption": "O sesiune care așteaptă aprobare. Cardul arată comanda exactă și dosarul în care rulează."
+    },
+    "phone": {
+      "alt": "Același card de aprobare pe telefon, cu comanda și cele patru butoane.",
+      "caption": "Același răspuns de pe telefon."
+    },
+    "people": {
+      "alt": "Fila Persoane a unui computer în Nessie: un comutator pentru toată echipa, proprietarul și o persoană cu Poate folosi, precum și un proiect.",
+      "caption": "Persoane decide cine poate folosi computerul; Agenți decide ce agenți."
+    }
+  }
+}

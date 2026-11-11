@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adrese",
+    "intro": "Katra MI lietotne savienojas ar Nessie vienā adresē:",
+    "summary": "Tas ir viss, kas jebkurai no tām nepieciešams. Pieteikšanās, lietotnes reģistrēšana un izvēle, ko tā drīkst darīt, notiek Nessie, ekrānā, kas nosauc lietotni un to, kur jūs pēc tam atgriezīs. Jūs nekad nekopējat atslēgu vai pilnvaru.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> ir tas pats serveris tā API adresē, ko Nessie rāda sadaļā Iestatījumi › Drošība; abas darbojas. Vai darbināt Nessie pats? Izmantojiet savu API adresi ar <code>/mcp</code> beigās."
+  },
+  "chatgpt": {
+    "steps": [
+      "Atveriet <plugins>ChatGPT Plugins</plugins>, izvēlieties plusa pogu un pēc tam <strong>Add custom MCP server</strong>.",
+      "Nosauciet to par <strong>Nessie</strong> un sadaļā <strong>Savienojums</strong> ievadiet <code>{{endpoint}}</code>.",
+      "Autentifikācijai izvēlieties OAuth. ChatGPT reģistrējas Nessie; nekas cits nav jāaizpilda.",
+      "Apstipriniet brīdinājumu par pielāgotiem serveriem un pēc tam nospiediet <strong>Create as a plugin</strong>.",
+      "ChatGPT atver Nessie. Ja jūs lūdz pieteikties, pieteicieties, izvēlieties, ko tas drīkst darīt, un nospiediet <strong>Atļaut</strong>."
+    ],
+    "plans": "Vai varat pievienot pielāgotu serveri, ir atkarīgs no jūsu ChatGPT plāna un, uzņēmuma darbtelpā, no tā, ko atļauj tās administratori. OpenAI laiku pa laikam maina šos vadības elementus; ja jūsu izskatās citādi, izpildiet <openai>OpenAI pašreizējos soļus</openai> ar iepriekš minēto adresi."
+  },
+  "claude": {
+    "intro": "claude.ai vietnē, darbvirsmas lietotnē vai mobilajā lietotnē:",
+    "steps": [
+      "Dodieties uz <strong>Customize › Connectors</strong> un izvēlieties <strong>Add custom connector</strong>.",
+      "Kā servera URL ievadiet <code>{{endpoint}}</code>. OAuth klienta ID un noslēpumu atstājiet tukšus.",
+      "Ja Claude jautā, kā tam sevi identificēt, izvēlieties <strong>Register automatically</strong>.",
+      "Izvēlieties <strong>Connect</strong>. Claude atver Nessie, kur izvēlaties, ko tas drīkst darīt, un nospiežat <strong>Atļaut</strong>."
+    ],
+    "teamPlans": "Team vai Enterprise plānā īpašnieks savienotāju pievieno vienreiz, sadaļā <strong>Organization settings › Connectors</strong>, un katra persona to pēc tam savieno ar savu Nessie kontu. Anthropic rokasgrāmata: <anthropic>Pievienot savienotāju, kura nav direktorijā</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Pēc tam sesijā palaidiet <code>/mcp</code> un izvēlieties autentificēties; Claude Code atver jūsu pārlūkprogrammu. Pats nepievienojiet galveni <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Jebkurš cits MCP klients",
+    "body": "Nessie runā straumējamā HTTP un MCP autorizācijas profilā: OAuth 2.1 ar PKCE (S256), dinamisku klienta reģistrāciju, atjaunošanas pilnvarām un resursu indikatoriem. Klientam, kas atbalsta attālus serverus ar OAuth, nepieciešama tikai adrese. Komandrindas aģents, kas nevar atvērt pārlūkprogrammu, savienojas ar īsu kodu; skatiet <mcp>MCP un pievienotie rīki</mcp>."
+  },
+  "decide": {
+    "heading": "Ko jūs izlemjat, savienojot",
+    "intro": "Lietotne darbojas Nessie jūsu vārdā un sasniedz tikai to, ko jūs varat sasniegt. Apstiprinājuma ekrānā jūs izvēlaties:",
+    "items": [
+      "<strong>Ko tā drīkst darīt.</strong> Lasīt un mainīt dēļus, lasīt dokumentus un rakstīt tos kā melnrakstus, lasīt Klientus, strādāt Klientos, rakstīt klientiem un vadīt jūsu komandas vietni. Ziņas klientiem un vietnes vadība ir izslēgta, ja vien to neieslēdzat. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru no tiem.",
+      "<strong>Kuras komandas.</strong> Komanda, kurā esat, un jebkura cita jūsu organizācijas komanda, ko atzīmējat. Lietotne strādā vienā komandā vienlaikus un nekad nepārvieto neko starp tām."
+    ],
+    "lifetime": "Savienojums ilgst 90 dienas. Pēc tam savienojiet lietotni vēlreiz."
+  },
+  "can": {
+    "heading": "Ko tā var darīt",
+    "items": [
+      "<strong>Uzdevumi:</strong> atrast projektus un dēļus, izveidot, rediģēt un pārvietot uzdevumus, komentēt, pievienot failus un pārvaldīt etiķetes, uzdevumu veidus un kontrolsarakstus.",
+      "<strong>Dokumenti:</strong> lasīt jūsu zināšanu telpas, sagatavot un rediģēt dokumentus un izklājlapas un lūgt jums publicēt vienu no tiem.",
+      "<strong>Klienti:</strong> lasīt un apstrādāt klientu iesūtni e-pastā, SMS, Facebook, Instagram un tīmekļa vietnes tērzēšanā; glabāt kontaktus un kontaktu sarakstus; sagatavot jaunumu vēstuļu kampaņas, ko vienmēr nosūta persona; un lasīt kontaktformu iesniegumus."
+    ],
+    "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
+  },
+  "manage": {
+    "heading": "Savu savienoto redzēšana un atvienošana",
+    "body": "Katra savienotā lietotne ir uzskaitīta Nessie sadaļā <strong>Iestatījumi › Drošība › Programmas, kas pieteiktas kā jūs</strong>, ar to, ko tā drīkst darīt, kurām komandām tā piekļūst un kad tā pēdējoreiz tika izmantota. Atsaukt to pārtrauc uzreiz. Organizācijas īpašnieks redz katru savienojumu organizācijā un var pilnībā izslēgt savienošanu sadaļā <strong>Admin › Drošība › Programmas, kas pieteiktas kā cilvēki</strong>."
+  },
+  "trouble": {
+    "heading": "Ja kaut kas noiet greizi",
+    "items": [
+      "<strong>“Savienojiet Nessie vēlreiz.”</strong> 90 dienas ir pagājušas, savienojums ir atsaukts vai jūs izrakstījāties visur. Noņemiet Nessie no lietotnes un pievienojiet to vēlreiz.",
+      "<strong>“Šis savienojuma pieprasījums ir beidzies vai jau ir atbildēts.”</strong> Apstiprinājuma ekrāns gaida desmit minūtes. Sāciet savienošanu vēlreiz no lietotnes.",
+      "<strong>Rīks saka, ka atļauja trūkst.</strong> Jūs to neatzīmējāt, kad atļāvāt lietotni. Atsaukt savienojumu un savienot vēlreiz, to atzīmējot.",
+      "<strong>“Šis savienojums vairs nevar sasniegt komandu…”</strong> Jūs aizgājāt no šīs komandas. Savienojuma citas komandas turpina strādāt; savienojiet vēlreiz, lai to pievienotu atpakaļ."
+    ]
+  },
+  "discover": {
+    "heading": "Aģentiem un rīkiem, kas atrod serverus",
+    "intro": "Nessie publicē standarta dokumentus, ko meklē aģents:",
+    "catalogs": "<code>{{catalog}}</code> un <code>{{apiCatalog}}</code> — AI katalogs, kas nosauc servera karti adresē <code>{{serverCard}}</code> (MCP servera kartes, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> un <code>{{authorizationServer}}</code> — kā pieteikties (RFC 9728 un RFC 8414). Neautentificēts izsaukums MCP galapunktam norāda uz pirmo.",
+    "registry": "<code>{{registryName}}</code> oficiālajā MCP reģistrā.",
+    "llms": "<code>{{llms}}</code> — šī lapa un pārējā dokumentācija valodas modelim lasīšanai."
+  }
+}

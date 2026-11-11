@@ -1,0 +1,256 @@
+{
+  "purpose": {
+    "title": "What boards are for",
+    "text": [
+      "A board shows a project's work as tickets in columns, so anyone can see what is waiting, what is moving and what is stuck. A ticket is one job with one person or agent responsible for it, and everything about the job lives on the ticket: the description, the files, the comments, the checklist."
+    ]
+  },
+  "where": {
+    "title": "Where to find them",
+    "items": [
+      "In <strong>Projects</strong>, expand a project and choose <strong>Boards</strong>. Each board is listed underneath; the project's default board opens first.",
+      "On a phone, open the project; the boards are a strip at the top of the board.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> adds a ticket to any project and board from anywhere in the app.",
+      "Searching for a ticket by its title opens it on its board."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "text": [
+      "You need a project; see <projects>Projects</projects>. Anyone who can open a project can read its boards. Changing boards, columns, types, labels and fields is for members of the project and organization owners and admins."
+    ]
+  },
+  "boards": {
+    "title": "Boards",
+    "text": [
+      "A project can have several boards, for example one per team or one per kind of work. Each board has its own columns, ticket types and labels, and only the tickets put on it."
+    ]
+  },
+  "createBoard": {
+    "title": "Create a board",
+    "steps": [
+      "In the Projects list, choose <strong>+</strong> beside <strong>Boards</strong>. You can also use <strong>Configure</strong> → <strong>New board…</strong> on any board, or <strong>New board</strong> in the project's <strong>Settings</strong> → <strong>Boards</strong>.",
+      "Give it a <strong>Name</strong> and, if you like, an icon. The icon is how the board appears in the Projects list.",
+      "Under <strong>Columns</strong>, start with the default columns or copy the columns of another board.",
+      "Choose <strong>Create board</strong>. The new board opens."
+    ]
+  },
+  "boardSettings": {
+    "title": "Board settings",
+    "text": [
+      "Open a board and choose <strong>Configure</strong> → <strong>Board settings…</strong>. Its tabs are <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> and <strong>Connected sources</strong>. On <strong>General</strong> you rename the board, change its icon, and choose <strong>Make default</strong> to make it the board the project opens on."
+    ]
+  },
+  "columns": {
+    "title": "Columns",
+    "text": [
+      "Custom boards use the column names you choose. Stage and source-state mapping controls appear only when that board has a connected source. Existing ticket statuses and agent workflows are kept when you rename or reorder columns. The order in this list is the left-to-right order on the board."
+    ],
+    "steps": [
+      "Open <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "To add one, type a name next to <strong>Add column</strong>, then choose <strong>Add column</strong>. An emoji is optional.",
+      "Rename a column by editing its name. Drag its three-bar handle up or down to change the order. With a keyboard, focus the handle, press Space, use the up and down arrows, then press Space to drop it. Escape cancels a move.",
+      "If this board has a connected source, choose each column’s stage and the external states it shows. Sources connected to other boards do not add mapping controls here; see <sources>Connected board sources</sources>.",
+      "<strong>Delete</strong> removes a column. Its tickets move to the first column of the same stage; no work is deleted."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archive, move or delete a board",
+    "text": [
+      "In <strong>Board settings…</strong> → <strong>General</strong>, choose <strong>Delete board</strong> and decide what happens to the tickets:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> keeps the board and its tickets as a read-only archive under <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong>, and stops its syncing and scheduled work.",
+      "<strong>Move to another board</strong> moves every ticket and connected source to the board you choose, keeping their statuses, then deletes this board.",
+      "<strong>Delete all tickets</strong> deletes the board and all its tickets, comments included, after a second confirmation. Issues in GitHub, Jira, Linear or Trello are not touched."
+    ],
+    "after": [
+      "A project always keeps at least one board. When you remove the default board, you choose the new default at the same time."
+    ]
+  },
+  "views": {
+    "title": "Views and filters",
+    "text": [
+      "The controls at the top of a board change what you see, never the work itself. They are remembered in the address, so a link you share opens the same view."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> or <strong>List</strong>. Cards shows tickets in their columns. Lines shows one line per card. List shows every ticket in one list, with each epic's tickets under it; <strong>Collapse all</strong> and <strong>Expand all</strong> fold the epics.",
+      "The type filter (<strong>All types</strong>) shows one ticket type, or tickets with <strong>No type</strong>.",
+      "The assignee filter (<strong>All assignees</strong>) shows <strong>My issues</strong>, <strong>Unassigned</strong> or one person's or agent's tickets.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> adds a last column with canceled, failed and archived work."
+    ]
+  },
+  "tickets": {
+    "title": "Tickets"
+  },
+  "createTicket": {
+    "title": "Create a ticket",
+    "steps": [
+      "On the board, choose <strong>New task</strong>. From elsewhere, use <strong>Create new</strong> → <strong>Ticket</strong> and pick the project and board.",
+      "Write a <strong>Title</strong>. Everything else is optional: an <strong>Excerpt</strong>, a <strong>Description</strong> (paste or drop images into it), the <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> and any custom fields.",
+      "Choose <strong>Create task</strong>. The ticket appears in the board's first column."
+    ],
+    "after": [
+      "If you close the dialog before creating the ticket, your draft is kept for next time."
+    ]
+  },
+  "assign": {
+    "title": "Assign it to a person or an agent",
+    "text": [
+      "Open the ticket and choose the <strong>Assignee</strong>. The list holds both people and agents. A person sees the ticket in <strong>Your work</strong> on the project's overview, and the <strong>Boards</strong> entry counts it. An agent starts on a ticket when the board has a workflow for it; see <agents>Agents on the board</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Move a ticket",
+    "text": [
+      "Drag a card to another column, or change <strong>Column</strong> in the ticket. The ticket's status follows the column's stage. Drag a card onto another card to put both into one epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Comments, files, documents and labels",
+    "text": [
+      "Click a card to open it. Every field saves as you change it."
+    ],
+    "items": [
+      "<strong>Comments</strong>: write in the box at the bottom and choose <strong>Post</strong>. <strong>Attach</strong> adds a file, either as a document or as an attachment. Your own comments can be edited or deleted from their menu.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong>, or drop files onto the list. Removing a file marks it removed, with your name and an optional reason; it can still be downloaded.",
+      "<strong>Documents</strong>: link a document or folder from the project's Docs, upload a file, or start a <strong>New note</strong> or <strong>New spreadsheet</strong> that belongs to the ticket.",
+      "<strong>Labels</strong>: pick existing ones, or type a new name and create it. <strong>Manage labels…</strong> opens the board's label settings."
+    ]
+  },
+  "checklist": {
+    "title": "Checklists",
+    "text": [
+      "A checklist breaks a ticket into steps, each with room for what was found. People and agents working on the ticket tick steps off as they go."
+    ],
+    "steps": [
+      "Open the ticket and choose the <strong>Checklist</strong> tab.",
+      "Give the checklist a title and choose <strong>Create checklist</strong>.",
+      "Type each step and choose <strong>Add step</strong>. <strong>Edit step</strong> adds instructions; the arrows reorder; <strong>Remove</strong> deletes a step.",
+      "Tick a step when it is done, and write the outcome under it."
+    ]
+  },
+  "finish": {
+    "title": "Finish, archive or cancel",
+    "items": [
+      "A ticket is finished when it reaches a <strong>Done</strong> column.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> or <strong>Archive older than a week</strong> clears finished tickets out of Done. They stay done and come back with <strong>Show archived</strong>, where <strong>Unarchive</strong> returns one.",
+      "<strong>Cancel task</strong>, at the bottom of a ticket, takes it off the board. A canceled or failed ticket can be put back with <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Ticket types and epics",
+    "text": [
+      "A ticket type says what a ticket is: a bug, a feature, a design job. Each board has its own types; a new board starts with Bug, Feature and Epic. Open <strong>Board settings…</strong> → <strong>Types</strong>. Choose the pencil <strong>Edit</strong> button beside a type, change its name, then choose <strong>Save</strong> or <strong>Cancel</strong>. The color and mark controls change how it appears. Drag the same three-bar handle used on the Columns tab to reorder types; keyboard controls work the same way. This is the order shown when choosing a ticket’s type.",
+      "<strong>New type</strong> adds one with a name, color and mark. A type is either a standard ticket or an epic, chosen when it is created. Deleting a type asks which type its tickets should take instead."
+    ]
+  },
+  "epics": {
+    "title": "Epics",
+    "text": [
+      "An epic is a ticket that holds other tickets on the same board, so a larger piece of work can be followed as one. A type is either a standard ticket or an epic, chosen when the type is created."
+    ],
+    "items": [
+      "To put a ticket in an epic, choose the <strong>Epic</strong> in the ticket, or drag its card onto the epic's card.",
+      "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board.",
+      "An epic cannot be inside another epic."
+    ]
+  },
+  "labels": {
+    "title": "Labels",
+    "text": [
+      "Labels are tags for sorting tickets: a shop, a customer, a team. They belong to the board. Add them from a ticket, or in <strong>Board settings…</strong> → <strong>Labels</strong> with <strong>New label</strong>, where each one can be renamed, recolored or deleted."
+    ]
+  },
+  "fields": {
+    "title": "Custom fields",
+    "text": [
+      "Custom fields record anything a ticket needs beyond its title, priority and deadline, such as a budget, a shop or a link. They belong to the project, so a ticket carries the same fields on every board."
+    ],
+    "steps": [
+      "Open the project's <strong>Settings</strong> → <strong>Fields</strong>, or <strong>Manage fields…</strong> in any ticket.",
+      "Type a name next to <strong>Add field</strong>, choose its type — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> or <strong>Person</strong> — and choose <strong>Add field</strong>.",
+      "For a choice, add the options. Turn on <strong>Show on card</strong> to see the value on the board."
+    ],
+    "after": [
+      "A field's type cannot change once it exists; add a new field instead. Deleting a field removes its value from every ticket in the project."
+    ]
+  },
+  "agents": {
+    "title": "Agents on the board",
+    "text": [
+      "Agents work tickets the way people do: they read the ticket and the project's documents, comment, attach what they make, tick off the checklist and move the card. What starts them is a workflow on the board, written once in plain words.",
+      "Ticket work that runs on your computers, such as coding, is covered in <development>Development</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Set up a workflow with the Project Manager",
+    "steps": [
+      "Open the board and choose <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "On <strong>General</strong>, under <strong>Project Manager</strong>, choose <strong>Set up with Project Manager</strong>. Your private conversation with the Project Manager opens, already knowing the board.",
+      "Tell it which tickets agents should take and how: for example, \"when a Design ticket is assigned to the Copywriter, write the copy and move it to Review\", or \"any ticket that lands in To do on this board goes to the Supplier scout\".",
+      "The Project Manager sets the workflow up and tells you what it saved."
+    ],
+    "after": [
+      "A column whose tickets an agent picks up shows <strong>Agent workflow</strong> and the agent's name. A card an agent is working on shows it, and the ticket shows the agent's progress. Moving the ticket to Done, or reassigning it, ends the agent's work on it. Only a person's action on the board starts new work; an agent never starts itself."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: the four stages a column can belong to.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> or <strong>Urgent</strong>.",
+      "<strong>Default</strong> board: the board the project opens on, and where tickets created without a board land.",
+      "<strong>Archived</strong>: finished work moved out of Done, or a board kept read-only.",
+      "<strong>Awaiting approval</strong>: an agent has asked a person to approve a step before it goes on."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A board shows up to 500 tickets, the most recently updated first, and says so when there are more.",
+      "Tickets are canceled or archived, not deleted one by one. Deleting a whole board's tickets is a choice in <strong>Delete board</strong>.",
+      "A ticket stays on its board. To move every ticket to another board, use <strong>Move to another board</strong> when removing a board.",
+      "Labels and types belong to a board; custom fields belong to the whole project.",
+      "Work from GitHub, Jira, Linear or Trello can appear on a board too; see <sources>Connect GitHub, Jira, Linear or Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "A board called Launch board with four columns, To do, In progress, Review and Done. Cards show their type, labels, a budget, the assignee — a person or an agent such as Copywriter — comment counts and deadlines. Epics such as Menu photography group their tickets in each column.",
+      "caption": "A board in the Cards view. Epics group their tickets in each column."
+    },
+    "phone": {
+      "alt": "The same board on a phone: the board name, New task, a strip with the two boards, and the To do column's cards.",
+      "caption": "On a phone, the boards are a strip at the top."
+    },
+    "newBoard": {
+      "alt": "The New board dialog with a Name field and icon, a Columns choice set to Start with the default columns, and a Create board button.",
+      "caption": "Creating a board."
+    },
+    "columns": {
+      "alt": "The Columns tab of board settings: To do, In progress, Review and Done, each with an emoji, a name, a stage and Delete, and a row to add a column.",
+      "caption": "Board settings → Columns."
+    },
+    "list": {
+      "alt": "The List view: every ticket on one line with its type, column, assignee, priority and deadline; the tickets of the epics Allergen labels and Menu photography are indented under them.",
+      "caption": "The List view puts each epic's tickets under it."
+    },
+    "ticket": {
+      "alt": "An open ticket, Write the menu descriptions: title, excerpt, description, documents, an attached PDF and comments from Maya, the Copywriter agent and Tom; on the right its type, epic, priority, assignee Copywriter, deadline, column, labels and custom fields.",
+      "caption": "A ticket assigned to an agent, with the conversation about it."
+    },
+    "checklist": {
+      "alt": "The ticket's Checklist tab titled Menu copy, with four steps; the first two are ticked and have notes about what was found.",
+      "caption": "A checklist, two steps done."
+    },
+    "fields": {
+      "alt": "The project's custom fields: Budget (€) as a number, Shop as a choice with Harbour Street, Old Town and Both shops, and Recipe sheet as a link, each with a Show on card switch.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "The General tab of board settings with the board name, icon, a note that this is the default board, the Project Manager section with a Set up with Project Manager button, and Delete board.",
+      "caption": "Board settings → General, where the Project Manager is."
+    }
+  }
+}

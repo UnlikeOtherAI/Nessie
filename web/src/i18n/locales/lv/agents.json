@@ -1,0 +1,58 @@
+{
+  "intro": "Katrai komandai ir darbs, kas ir skaidrs, atkārtots un neviens to nemīl: rīta pārbaude, pirmā atbilde, kopsavilkums, turpmākais solis. Nessie ļauj to nodot aģentam — MI kolēģim ar vārdu, amata aprakstu un tikai tādu piekļuvi, kādu tam piešķirat — un tas veic darbu tur, kur jūsu komanda jau sazinās.",
+  "channelDemo": {
+    "channel": "operations",
+    "members": "8 cilvēki · 2 aģenti",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "pārbaudi vakar kavētās piegādes un sagatavo atvainošanās e-pasta vēstuļu melnrakstus",
+    "reply": "Atradu 4. Melnraksti ir gatavi, lai jūs tos nosūtītu.",
+    "chip": "Pabeigts pavedienā · 4 melnraksti apstiprināšanai"
+  },
+  "describe": {
+    "title": "Aprakstiet darbu, un aģents ir iestatīts",
+    "text": "Atveriet <strong>Jauns aģents</strong> un savā valodā pastāstiet Aģentu dizainerim, kas jums vajadzīgs. Tas jautā, ko vēl jāzina, un blakus sarunai aizpilda melnrakstu — nosaukumu, norādījumus, modeli, piekļuvi tīmeklim, to, kas to var izmantot. Mainiet jebko, nospiediet <strong>Izveidot aģentu</strong>, un tas ir gatavs strādāt.",
+    "figureAlt": "Aģentu dizainera saruna blakus jauna aģenta, kuru sauc Delivery Helper, melnrakstam",
+    "link": "Soli pa solim: <guide>izveidot aģentu</guide>."
+  },
+  "access": {
+    "title": "Tikai tāda piekļuve, kādu jūs tam piešķirat",
+    "text": "Aģents bez Nessie paša rīkiem nesasniedz neko pēc noklusējuma. Jūs ieslēdzat lietotnes, ko tas drīkst izmantot, to, vai tas drīkst izmantot komandas pārlūkprogrammu, datorus, ar kuriem tas var strādāt, un to, vai tam ir e-pasta adrese. Katrs slēdzis saglabājas, tiklīdz to nospiežat, un <strong>Pārbaudīt piekļuvi</strong> vienkāršos vārdos paskaidro, ko tas var sasniegt un kāpēc.",
+    "figureAlt": "Aģenta cilne Piekļuve, atvērta no cilnes Papildu, ar slēdzi katram rīkam un lietotnei",
+    "link": "Skatiet <guide>izvēlēties, ko tas drīkst izmantot</guide> un <browsers>aģenti ar pārlūkprogrammu</browsers>."
+  },
+  "where": {
+    "title": "Tas strādā tur, kur strādā jūsu komanda",
+    "text": "Jautājiet savam Personīgajam asistentam savā sarunā, rakstiet aģentam tieši vai pieminiet to kanālā. Aktīvā kanālā tas atbild jūsu ziņas pavedienā, lai galvenā saruna paliktu lasāma. Koplietotie aģenti strādā visai komandai; privātie — tikai jums."
+  },
+  "control": {
+    "title": "Kamēr tas strādā, jūs esat atbildīgs",
+    "items": [
+      "<strong>Redziet, ko tas dara.</strong> Burbulis rāda aģenta pēdējo domu; atveriet to, lai redzētu katru soli.",
+      "<strong>Mainiet virzienu.</strong> Rakstiet, kamēr tas strādā, un tas nolasīs jūsu ziņu nākamajā solī, nevis sāks no jauna.",
+      "<strong>Apturiet to.</strong> Viena poga burbulī vai aģenta lapā.",
+      "<strong>Apstiprinātiet svarīgo.</strong> Pirms e-pasta sūtīšanas vai jebkuras citas darbības, kurai nepieciešama persona, tas jautā kartītē sarunā. Viens nospiediens ļauj tam turpināt."
+    ],
+    "figureAlt": "Divi aģenti darbā sarunā, katram pēdējā doma un apturēšanas poga",
+    "link": "Skatiet <guide>darbs ar aģentu</guide>."
+  },
+  "automations": {
+    "title": "Tas turpina darbu, kad neviena nav",
+    "text": "Ieplānojiet aģentam grafiku vai ļaujiet tam pamosties, kad ienāk e-pasts, uzdevums pārvietojas vai dokuments tiek saglabāts. Vai vienkārši pasakiet: “katru darbdienu plkst. 9 pārbaudi kopīgo pastkasti un pasaki man, kas prasa manu uzmanību.” Pārbaude bez jauna satura rediģē savu statusa rindu, nevis piepilda kanālu.",
+    "link": "Skatiet <guide>trigerus un automatizāciju</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Nosūtīt četrus atvainošanās e-pastus vakar kavētajiem klientiem?",
+    "chip": "Apstiprināja Jana · nosūtīts"
+  },
+  "team": {
+    "title": "Specialistu komanda, nevis viens aģents, kas dara visu",
+    "text": "Koordinējošais aģents var nodot daļas no darba specialistiem — pētniekam, recenzentam, rakstniekam —, katram ar savu modeli, norādījumiem un piekļuvi. Aģentu dizainers var kopā ar jums izveidot visu komandu un parāda to kā diagrammu, pirms kaut kas tiek saglabāts. Aģenti arī mācās, strādājot, un jūs varat lasīt, labot vai aizmirst to, ko tie atceras.",
+    "link": "Skatiet <guide>specialistu komandas</guide> un <memories>ko tas atceras</memories>."
+  },
+  "start": {
+    "title": "Sāciet ar vienu darbu",
+    "text": "Izvēlieties vienu uzdevumu, ko jūsu komanda atkārto katru nedēļu, un nododiet to aģentam. <agents>Aģentu rokasgrāmata</agents>, <conversations>darbs ar aģentu</conversations> un <automations>trigeri un automatizācija</automations> parāda katru soli.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}
