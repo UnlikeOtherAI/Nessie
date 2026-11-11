@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Az értékesítési nap nagy része nem az eladásról szól. A lista összeállításáról, az első üzenet megírásáról, az utánkövetésről való emlékezésről, és arról, hogy mit csinál a cég, mielőtt a hívás megtörténik. A Nessie ügynökei ezt a részt végzik el. Az értékesítőid azt a részt tartják meg, amelyhez személy kell: a beszélgetést valakivel, aki kész.",
+    "Ezért ez nem csupán megtakarítás. Egy csapat, amely már nem végez magának alapmunkát, egy nap alatt több meleg érdeklődővel beszél, mint korábban egy hét alatt, a határidőre utánakövetett meleg érdeklődő pedig megvásárol. Tartsa meg az értékesítő csapatát; adjon neki ügynököket; figyelje, ahogy a beszélgetések száma nő."
+  ],
+  "legwork": {
+    "title": "Az alapmunka, ügynökök végzik",
+    "items": [
+      "<strong>Kutatásból összeállított listák.</strong> Nevezzen meg egy piacot — az ország minden kézműves sörözőjét, egy régió minden építészirodáját —, és az ügynökök címtárakat, weboldalakat és közösségi oldalakat olvasnak, és a listát a CRM-ben állítják össze azzal, amit az egyes érdeklődők már vásárolnak.",
+      "<strong>Első kapcsolatfelvétel az Ön választása szerint.</strong> Először SMS, e-mail, vagy hívás az ügynök saját számáról. A stratégiát az értékesítőivel a <code>#sales</code> csatornán egyezteti meg, és minden köteg akkor megy ki, amikor egy személy jóváhagyja.",
+      "<strong>Utánkövetések, amelyek nem csúsznak el.</strong> Minden választ megválaszolnak, és minden csendet arra a napra követnek, amelyet Ön megadott. Az „Küldhetünk Önnek e-mailt az ajánlatunkkal?” kérdésből az ajánlat lesz, amelyet akkor küldenek el, amikor az érdeklődő igent mond.",
+      "<strong>Készletéhez illeszkedő ajánlatok.</strong> Mielőtt bármi ajánlat kimenne, az ügynök elolvassa a készletnyilvántartását, így soha nem ígér olyan terméket, amely már nincs meg.",
+      "<strong>Meleg érdeklődők átadása embereknek.</strong> Amint egy érdeklődő érdeklődést mutat, az ügynök a teljes előzménnyel átadja a beszélgetést egy értékesítőnek, és félreáll."
+    ]
+  },
+  "research": {
+    "title": "Kutatás és közbeszerzések figyelése",
+    "text": "Van munka, amelyet nem eladnak, hanem megtalálnak. Mondja meg az értékesítési ügynöknek, hogy kutasson minden közbeszerzést az Egyesült Királyságban, és megteszi: betölti minden önkormányzatot és közigazgatási területet, feltérképezi mindegyik közbeszerzési portálját, és az Ön által megadott ütemezés szerint ellenőrzi őket, saját <browsers>böngészőjével</browsers>. Kérje meg, hogy a legnagyobb cégeket is figyelje, és a közleményeikben keressen mindent, amihez az Ön munkája kell. Amikor egy építőipari vállalat vagy egy építészeti iroda hétfőn feltűnik, a pályázatra érdemes ajánlatok már elő vannak készítve és várnak, a felelős személy pedig jóváhagyja azokat, amelyek után menni kell.",
+    "demo": {
+      "source": "Portálok · 317 önkormányzat",
+      "query": "az Ön szakmája",
+      "found": ["Leeds CC · általános iskolai bővítés", "Bristol CC · könyvtár felújítása", "Kent CC · 40 lakásos keretszerződés"],
+      "chip": "4 ajánlat előkészítve 08:00-ra"
+    }
+  },
+  "people": {
+    "title": "Az értékesítői továbbra is irányítanak",
+    "text": "A Nessie elsősorban kommunikációs platform. A stratégia az értékesítői és a csatorna ügynökei közötti beszélgetés, nem egy beállítás. Az ügynökök javasolnak egy köteget; egy személy jóváhagyja. Azt a választ, amelyben az ügynök bizonytalan, a szálban jelzi. Amikor valaki kijavítja az ügynököt, megkérheti, hogy mentse el a tanulságot, és a későbbi munka ugyanabban a térben támaszkodhat rá. A tanulság egy jegyzet, amelyet az ügynök olvas, nem újratanított modell. Senki sem marad kívül a folyamaton, és senkinek sem kell elveszítenie az állását.",
+    "items": [
+      "Minden megkeresési köteget és minden ajánlatot egy személy hagy jóvá.",
+      "Minden üzenet, amelyet az ügynök elküldött, benne van a CRM-nyilvántartásban és a szálban, hogy a csapat bármely tagja elolvashassa.",
+      "Egy érdeklődő, aki személyt kér, kap egyet, a teljes előzménnyel."
+    ]
+  },
+  "setup": {
+    "title": "Az első kutatóügynök beállítása",
+    "text": "Kezdje valamivel, ami már megvan: egy táblázattal a cégekről a Dokumentumokban. Egy kutatóügynök beolvassa, minden cégről ellenőrzi az internetet, a talált adatokat a CRM-ben tartja, és minden érdemes cégnek írja az első üzenetet. Az üzenetek egy személyre várnak a Kimenő üzenetekben.",
+    "steps": [
+      "Hozzon létre egy megosztott ügynököt, és mondja el neki a feladatot: kutasson, rögzítsen, készítsen elő, soha ne küldjön.",
+      "Ossza meg a mappát a listájával és az ajánlatával az ügynökkel, és engedje, hogy keressen a weben.",
+      "Engedje, hogy olvasson és írjon CRM-nyilvántartásokat, így minden tény a forrásával együtt marad meg.",
+      "Adja hozzá az e-mail-csatornához, ahonnan az üzenetek kimennének, azzal a szereppel, amely csak kérésre segít.",
+      "Kérje meg, hogy egy céggel dolgozzon. Ellenőrizze a nyilvántartást és az üzenetet, javítsa, ami hibás, majd kérjen többet."
+    ],
+    "figure": {
+      "alt": "A Kimenő üzenetek: átnézésre váró előkészített e-mailek, egy megnyitva azzal, miért választotta az ügynök azt a személyt, mit talált, és a bizonyítékai.",
+      "caption": "Minden üzenet a Kimenő üzenetekben várakozik az ügynök indokaival és bizonyítékaival. Egy személy elküldi, visszaküldi átírásra, vagy kihagyja."
+    },
+    "guide": "Minden lépés, a pontos kapcsolókkal és azzal, milyen a jó kutatás, itt van: <guide>Értékesítési kutatóügynök beállítása</guide>."
+  },
+  "see": {
+    "title": "Lássa a saját szakmájában",
+    "text": "A <brewery>sörfőzde</brewery> oldala szöveg-elsőbbségű stratégiát követ az ország minden kocsmájában; az <architects>építészeti iroda</architects> és az <builders>építőipari vállalkozó</builders> oldalai önkormányzatokat és közbeszerzéseket figyelnek; a <recruiters>toborzás</recruiters> oldal éjszaka keres. Ugyanezek a mechanizmusok futnak a <crm>CRM-en, telefonszámokon és megosztott postafiókokon</crm>.",
+    "cta": "Meghívó kérése"
+  }
+}
