@@ -13,9 +13,11 @@
     "title": "Začněte konverzaci",
     "steps": [
       "Otevřete agenta z menu, nebo stiskněte <strong>Otevřít konverzaci</strong> na jeho stránce.",
-      "Vyberte dřívější konverzaci, nebo stiskněte <strong>Nová konverzace</strong>. Každá konverzace si drží vlastní kontext, takže nové téma je nejlepší začít znovu.",
-      "Napište, co potřebujete, tak jako byste psali kolegovi, a v případě potřeby připojte soubory. <strong>Zkuste se zeptat</strong> nabídne několik nápadů v prázdné konverzaci.",
-      "Agent odpovídá přímo v konverzaci. Jeho stav se zobrazuje v seznamu u každé konverzace."
+      "Stránka úvodu agenta má pole pro zprávu. Napište do něj, co potřebujete, jako byste psali kolegovi, a přiložte soubory, pokud pomohou. Na počítači můžete začít psát hned, jak se stránka otevře; na telefonu je pole dole na obrazovce.",
+      "Odešlete ji. To zahájí novou konverzaci s vaší zprávou jako prvním příspěvkem a otevře ji. Každá konverzace si drží vlastní kontext, takže nové téma je nejlepší začít takto.",
+      "Nebo stiskněte otázku pod <strong>Zkuste se zeptat</strong> a pošlete ji jako první zprávu. Dokud s agentem nemluvíte, nabízí jednu otázku; potom tři z vašich nedávných konverzací s ním.",
+      "Chcete-li pokračovat v dřívějším tématu, vyberte jeho konverzaci ze seznamu. <strong>Nová konverzace</strong> v tomto seznamu otevře prázdnou.",
+      "Agent odpovídá v konverzaci. Jeho stav se zobrazuje v seznamu vedle každé konverzace."
     ]
   },
   "channels": {
@@ -80,6 +82,22 @@
       "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví."
     ]
   },
+  "files": {
+    "title": "Najděte soubor z konverzace",
+    "intro": "Každý soubor odeslaný v konverzaci, ať už vámi, někým jiným nebo agentem, je na jeho kartě <strong>Soubory</strong>. Nemusíte se vracet k zprávě, se kterou přišel.",
+    "steps": [
+      "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami.",
+      "Soubory jsou zobrazeny jako dlaždice, od nejnovějšího. Obrázek se zobrazí sám; ostatní soubory ukazují ikonu svého typu. Název souboru je pod každou dlaždicí a úplný název se zobrazí, když na něj ukážete.",
+      "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Docs</strong>.",
+      "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky."
+    ],
+    "notes": [
+      "U agenta karta zahrnuje všechny konverzace, které jste s ním měli, a jejich vlákna odpovědí, nejen tu otevřenou.",
+      "V konverzaci s jedním agentem je nahoře na kartě odkaz s jeho jménem, například <strong>Dokumenty agenta Scout</strong>. Otevře dokumenty, které agent uchovává na své vlastní stránce. Je určen pro agenty, které vytvořili lidé, a to když smíte jejich dokumenty otevírat. Osobní asistent a ostatní vestavění agenti žádné vlastní dokumenty nemají, takže jejich konverzace žádný odkaz nezobrazují.",
+      "Vidíte jen soubory, které smíte otevřít. Soubor u smazané zprávy už v seznamu není.",
+      "Soubor odeslaný, zatímco je karta otevřená, se objeví až při příštím otevření karty."
+    ]
+  },
   "failures": {
     "title": "Když se něco pokazí",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Vaše konverzace s Osobním asistentem nebo s vestavěným agentem je soukromá, jen vaše, a agent v ní pracuje s vašimi oprávněními.",
       "Agenti odpovídají v délce, jakou by měl kolega. Požádejte o více podrobností a dostanete je.",
-      "Agent může na později naplánovat práci, když ho o to požádáte; viz <automations>spouštěče a automatizace</automations>.",
-      "Nastavení agenta, jeho nástrojů a modelu najdete v <agents>agentech</agents>."
+      "Pokud konverzaci nelze zahájit, vaše zpráva zůstane v poli a důvod se zobrazí nad ní, takže nic z toho, co jste napsali, se neztratí.",
+      "Jakmile máte konverzaci s agentem, jeho úvodní stránka v pravém dolním rohu zobrazuje <strong>Začít nejnovější konverzací</strong>. Je-li to zapnuto, výběr agenta v nabídce otevře vaši nejnovější konverzaci místo úvodní stránky. Chcete-li se vrátit na úvodní stránku, vyberte agenta znovu zevnitř konverzace, kde to můžete vypnout.",
+      "Agent může naplánovat práci na později, když ho o to požádáte; viz <automations>spouštěče a automatizace</automations>.",
+      "Chcete-li přečíst nebo změnit pokyny, nástroje a model agenta, stiskněte v liště názvu své konverzace s ním <strong>Otevřít stránku agenta</strong>; viz <agents>agenti</agents>."
     ]
   }
 }

@@ -19,7 +19,7 @@
       "<strong>Přihlašuje se člověk, ne agent.</strong> Ve vlastní konverzaci otevřete prohlížeč týmu, jako obvykle se přihlásíte ke svému účtu a potvrdíte, že se přihlášení sdílí s týmem. Od té chvíle mohou agenti s přístupem k prohlížeči pracovat v tomto účtu.",
       "<strong>Hesla zůstávají u lidí.</strong> Když stránka požádá o heslo nebo kód, zadáte ho do zabezpečeného pole. Agent ho neuvidí a nikdy se neobjeví v konverzaci.",
       "<strong>Osobní účty zůstávají soukromé.</strong> Vaše vlastní účty — osobní e-mail nebo banka — se přihlašují soukromě a používají se jen ve vaší osobní konverzaci s vašimi agenty. Nikdo další v týmu se k nim nedostane.",
-      "<strong>Každý agent má vlastní přepínač.</strong> Přístup k prohlížeči nastavíte na kartě Přístup daného agenta. Agent bez tohoto oprávnění prohlížeč nikdy neotevře."
+      "<strong>Každý agent má vlastní přepínač.</strong> Přístup k prohlížeči je přepínač v <strong>Pokročilé</strong> → <strong>Přístup</strong> agenta. Agent bez něj prohlížeč nikdy neotevře."
     ]
   },
   "control": {

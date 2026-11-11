@@ -44,12 +44,13 @@
   "columns": {
     "title": "Sloupce",
     "text": [
-      "Každý sloupec patří do některé fáze: <strong>K vyřízení</strong>, <strong>Probíhá</strong>, <strong>Kontrola</strong> nebo <strong>Hotovo</strong>. Fáze je to, čemu stav úkolu odpovídá, takže agenti a schválení fungují bez ohledu na to, jak sloupec pojmenujete."
+      "Vlastní nástěnky používají názvy sloupců, které si zvolíte. Ovládací prvky pro mapování fáze a stavu zdroje se zobrazí jen tehdy, když má daná nástěnka připojený zdroj. Stávající stavy úkolů a pracovní postupy agentů se při přejmenování nebo změně pořadí sloupců zachovají. Pořadí v tomto seznamu je pořadí zleva doprava na nástěnce."
     ],
     "steps": [
       "Otevřete <strong>Nastavení nástěnky…</strong> → <strong>Sloupce</strong>.",
-      "Chcete-li přidat sloupec, napište název vedle <strong>Přidat sloupec</strong>, zvolte jeho fázi a stiskněte <strong>Přidat sloupec</strong>. Emotikona je volitelná.",
-      "Sloupec přejmenujete úpravou jeho názvu; přesunete ho šipkami; jeho fázi změníte nabídkou vedle něj.",
+      "Chcete-li přidat sloupec, napište název vedle <strong>Přidat sloupec</strong> a pak zvolte <strong>Přidat sloupec</strong>. Emotikona je volitelná.",
+      "Sloupec přejmenujete úpravou jeho názvu. Chcete-li změnit pořadí, přetáhněte jeho úchyt se třemi pruhy nahoru nebo dolů. Z klávesnice zaostřete úchyt, stiskněte mezerník, použijte šipky nahoru a dolů a potom mezerníkem sloupec pusťte. Escape pohyb zruší.",
+      "Pokud má tato nástěnka připojený zdroj, zvolte fázi každého sloupce a externí stavy, které zobrazuje. Zdroje připojené k jiným nástěnkám zde žádné ovládací prvky mapování nepřidávají; viz <sources>Připojené zdroje nástěnky</sources>.",
       "<strong>Smazat</strong> odstraní sloupec. Jeho úkoly přejdou do prvního sloupce stejné fáze; žádná práce se nesmaže."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Typy úkolů a epicy",
     "text": [
-      "Typ úkolu říká, čím úkol je: chyba, funkce, návrhová práce. Každá nástěnka má vlastní typy; nová nástěnka začíná s typy Chyba, Funkce a Epic. Spravujete je v <strong>Nastavení nástěnky…</strong> → <strong>Typy</strong>: <strong>Nový typ</strong> přidá typ s názvem, barvou a značkou a každý typ lze přejmenovat, přebarvit, přeřadit nebo smazat. Při smazání typu se zeptá, který typ mají jeho úkoly převzít."
+      "Typ úkolu říká, čím úkol je: chyba, funkce, návrhová práce. Každá nástěnka má vlastní typy; nová nástěnka začíná s typy Chyba, Funkce a Epic. Otevřete <strong>Nastavení nástěnky…</strong> → <strong>Typy</strong>. Vedle typu zvolte tlačítko tužky <strong>Upravit</strong>, změňte jeho název a potom zvolte <strong>Uložit</strong> nebo <strong>Zrušit</strong>. Ovládací prvky barvy a značky mění, jak se typ zobrazuje. Stejným úchytem se třemi pruhy jako na kartě Sloupce přetažením změníte pořadí typů; ovládání klávesnicí funguje stejně. Toto je pořadí zobrazené při výběru typu úkolu.",
+      "<strong>Nový typ</strong> přidá typ s názvem, barvou a značkou. Typ je buď běžný úkol, nebo epic, což se volí při vytvoření. Smazání typu se zeptá, který typ mají jeho úkoly převzít."
     ]
   },
   "epics": {
