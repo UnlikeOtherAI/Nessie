@@ -6,7 +6,7 @@
     "<strong>Manneskja skráir sig inn, ekki umboðsmaðurinn.</strong> Opnaðu vafra teymisins úr þínu eigin samtali, skráðu þig inn á reikninginn eins og venjulega og staðfestu að innskráningunni sé deilt með teyminu. Eftir það vinna umboðsmenn með vafraaðgang í þeim reikningi.",
     "<strong>Lykilorð eru hjá fólki.</strong> Þegar síða biður um lykilorð eða kóða slærðu því inn í öruggt innsláttarspjald. Umboðsmaðurinn sér það aldrei og það birtist aldrei í samtali.",
     "<strong>Persónulegt er áfram persónulegt.</strong> Þínir eigin reikningar — persónulegi tölvupósturinn og bankinn — nota persónulega innskráningu sem er aðeins í þínu einkasamtali við þína umboðsmenn. Enginn annar í teyminu kemst í þá.",
-    "<strong>Einn rofi fyrir hvern umboðsmann.</strong> Vafraaðgangur er rofi á Aðgangsflipanum. Umboðsmaður án hans opnar aldrei vafrann."
+    "<strong>Einn rofi fyrir hvern umboðsmann.</strong> Vafraaðgangur er rofi í <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> hjá umboðsmanninum. Umboðsmaður án hans opnar aldrei vafrann."
   ] },
   "control": { "title": "Fylgstu með, taktu við og skilaðu stjórninni", "text": "Þú getur fylgst með vafra hvers umboðsmanns meðan hann vinnur, tekið stjórnina hvenær sem er og síðan skilað henni. Áður en hann fer á vefsvæði sem honum var ekki falið að nota spyr hann þig. Skjámyndir og skrár sem hann sækir fara í Skjöl þar sem teymið sér þær. Vinnan fer fram í rásinni eins og annað: umboðsmaðurinn segir hvað hann gerði, manneskja leiðréttir hann og hann gerir það þannig næst.", "guide": "<guide>Vafraleiðbeiningarnar</guide> fara yfir alla hnappa með myndum." },
   "jobs": { "title": "Til hvers teymi nota þetta?", "items": [

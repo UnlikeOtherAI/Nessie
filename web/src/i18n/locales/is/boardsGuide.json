@@ -44,12 +44,13 @@
   "columns": {
     "title": "Dálkar",
     "text": [
-      "Hver dálkur tilheyrir stigi: <strong>Á að gera</strong>, <strong>Í vinnslu</strong>, <strong>Yfirferð</strong> eða <strong>Lokið</strong>. Stigið er það sem staða verkmiðans fylgir, þannig að umboðsmenn og samþykki virka áfram hvað sem þú kallar dálkinn."
+      "Sérsniðin borð nota dálkaheitin sem þú velur. Stjórntæki fyrir stig og tengingu við stöðu uppruna birtast aðeins þegar borðið er með tengdan uppruna. Núverandi stöður verkmiða og verkflæði umboðsmanna haldast þegar þú endurnefnir eða raðar dálkum upp á nýtt. Röðin á þessum lista er röðin frá vinstri til hægri á borðinu."
     ],
     "steps": [
       "Opnaðu <strong>Stillingar borðs…</strong> → <strong>Dálkar</strong>.",
-      "Til að bæta við skrifarðu heiti við hlið <strong>Bæta við dálki</strong>, velur stig hans og velur <strong>Bæta við dálki</strong>. Tákn er valfrjálst.",
-      "Endurnefndu dálk með því að breyta heitinu; færðu hann með örvunum; breyttu stigi hans með valmyndinni við hliðina.",
+      "Til að bæta við skrifarðu heiti við hlið <strong>Bæta við dálki</strong> og velur síðan <strong>Bæta við dálki</strong>. Tákn er valfrjálst.",
+      "Endurnefndu dálk með því að breyta heitinu. Dragðu þriggja strika handfangið hans upp eða niður til að breyta röðinni. Með lyklaborði: veldu handfangið, ýttu á Bil, notaðu örvarnar upp og niður og ýttu síðan á Bil til að sleppa því. Escape hættir við færslu.",
+      "Ef þetta borð er með tengdan uppruna skaltu velja stig hvers dálks og ytri stöðurnar sem hann sýnir. Uppsprettur sem tengdar eru öðrum borðum bæta ekki við stjórntækjum fyrir tengingu hér; sjá <sources>Tengdar uppsprettur borðs</sources>.",
       "<strong>Eyða</strong> fjarlægir dálk. Verkmiðar hans færast í fyrsta dálk sama stigs; ekkert verk er eytt."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Gerðir verkmiða og yfirflokkar",
     "text": [
-      "Gerð verkmiða segir hvað verkmiði er: villa, eiginleiki, hönnunarverk. Hvert borð hefur sínar eigin gerðir; nýtt borð byrjar með Villu, Eiginleika og Yfirflokki. Stjórnaðu þeim undir <strong>Stillingar borðs…</strong> → <strong>Gerðir</strong>: <strong>Ný gerð</strong> bætir við einni með heiti, lit og merki, og hverja gerð er hægt að endurnefna, lita upp á nýtt, raða upp á nýtt eða eyða. Þegar gerð er eytt er spurt hvaða gerð verkmiðar hennar eigi að taka í staðinn."
+      "Gerð verkmiða segir hvað verkmiði er: villa, eiginleiki, hönnunarverk. Hvert borð hefur sínar eigin gerðir; nýtt borð byrjar með Villu, Eiginleika og Yfirflokki. Opnaðu <strong>Stillingar borðs…</strong> → <strong>Gerðir</strong>. Veldu blýantshnappinn <strong>Breyta</strong> við hlið gerðar, breyttu heitinu og veldu síðan <strong>Vista</strong> eða <strong>Hætta við</strong>. Lit- og merkistýringar breyta því hvernig hún birtist. Dragðu sama þriggja strika handfangið og notað er á Dálkaflipanum til að raða gerðum upp á nýtt; lyklaborðsstýringar virka eins. Þetta er röðin sem sést þegar gerð verkmiðans er valin.",
+      "<strong>Ný gerð</strong> bætir við einni með heiti, lit og merki. Gerð er annaðhvort venjulegur verkmiði eða yfirflokkur, valið þegar hún er búin til. Þegar gerð er eytt er spurt hvaða gerð verkmiðar hennar eigi að taka í staðinn."
     ]
   },
   "epics": {

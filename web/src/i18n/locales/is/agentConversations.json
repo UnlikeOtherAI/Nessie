@@ -13,8 +13,10 @@
     "title": "Hefja samtal",
     "steps": [
       "Opnaðu umboðsmanninn úr valmyndinni, eða ýttu á <strong>Opna samtal</strong> á síðu hans.",
-      "Veldu fyrra samtal, eða ýttu á <strong>Nýtt samtal</strong>. Hvert samtal heldur sínu eigin samhengi, þannig að nýtt efni er best að hefja frá grunni.",
-      "Skrifaðu það sem þú þarfnast, eins og þú myndir gera við samstarfsfélaga, og hengdu við skrár ef þær hjálpa. <strong>Prófaðu að spyrja</strong> býður upp á nokkrar hugmyndir í tómu samtali.",
+      "Á síðu umboðsmannsins er skilaboðareitur. Skrifaðu í hann það sem þú þarft, eins og þú myndir gera við samstarfsfélaga, og hengdu við skrár ef þær hjálpa. Í tölvu geturðu byrjað að skrifa um leið og síðan opnast; í síma er reiturinn neðst á skjánum.",
+      "Sendu hann. Þá hefst nýtt samtal með skilaboðunum þínum sem fyrstu skilaboðum og það opnast. Hvert samtal heldur sínu eigin samhengi, þannig að nýtt efni er best að hefja þannig.",
+      "Eða ýttu á spurningu undir <strong>Prófaðu að spyrja</strong> til að senda hana sem fyrstu skilaboð. Þangað til þú hefur talað við umboðsmanninn býður hann upp á eina spurningu; eftir það þrjár, teknar úr nýlegum samtölum þínum við hann.",
+      "Til að halda áfram með eldra efni skaltu velja samtalið úr listanum í staðinn. <strong>Nýtt samtal</strong> á þeim lista opnar tómt samtal.",
       "Umboðsmaðurinn svarar í samtalinu. Staða hans birtist í listanum við hvert samtal."
     ]
   },
@@ -80,6 +82,22 @@
       "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu."
     ]
   },
+  "files": {
+    "title": "Finndu skrá úr samtali",
+    "intro": "Sérhver skrá sem send er í samtali, af þér, af öðrum eða af umboðsmanni, er á <strong>Skrár</strong>-flipanum. Þú þarft ekki að fletta aftur að skilaboðunum sem hún fylgdi.",
+    "steps": [
+      "Opnaðu samtalið og veldu <strong>Skrár</strong> í flipaaröðinni fyrir ofan skilaboðin.",
+      "Skrárnar birtast sem flísar, nýjustu fyrst. Mynd sýnir sig sjálf; hver önnur skrá sýnir tákn fyrir gerð sína. Heiti skráarinnar er undir hverri flís og fullt heiti birtist þegar þú bendir á hana.",
+      "Ýttu á flís til að opna skrána. Þaðan geturðu <strong>Hlaðið niður</strong> henni eða <strong>Vistað í Docs</strong>.",
+      "Þegar samtal geymir fleiri skrár en komast á eina síðu færa <strong>Næsta</strong> og <strong>Fyrri</strong> undir flísunum milli síðna."
+    ],
+    "notes": [
+      "Með umboðsmanni nær flipinn yfir öll samtöl sem þú hefur átt við hann og svarþræði þeirra, ekki bara það sem er opið.",
+      "Í samtali við einn umboðsmann birtist efst á flipanum tengill með nafni umboðsmannsins, til dæmis <strong>Skjöl Scout</strong>. Hann opnar skjölin sem umboðsmaðurinn heldur á síðu sinni. Hann er til staðar fyrir umboðsmenn sem fólk hefur búið til, þegar þú mátt opna skjöl þeirra. Persónulegi aðstoðarmaðurinn og aðrir innbyggðir umboðsmenn halda engin skjöl sjálfir, þannig að samtöl við þá sýna engan tengil.",
+      "Þú sérð aðeins þær skrár sem þú mátt opna. Skrá á eytt skilaboðum birtist ekki lengur á listanum.",
+      "Skrá sem send er á meðan flipinn er opinn birtist næst þegar þú opnar flipann."
+    ]
+  },
   "failures": {
     "title": "Þegar eitthvað fer úrskeiðis",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Samtal þitt við Persónulega aðstoðarmanninn þinn, eða við innbyggðan umboðsmann, er einkamál þitt, og þar vinnur umboðsmaðurinn samkvæmt þínum heimildum.",
       "Umboðsmenn svara í þeirri lengd sem samstarfsfélagi myndi gera. Biddu um meiri útskýringu og þeir veita hana.",
+      "Ef ekki er hægt að hefja samtal helst skilaboðin þín í reitnum og ástæðan birtist fyrir ofan hann, þannig að ekkert af því sem þú skrifaðir glatist.",
+      "Þegar þú hefur átt samtal við umboðsmann sýnir síða hans <strong>Byrja á nýjasta samtali</strong> í neðra horninu. Þegar það er á, opnar það nýjasta samtalið þitt þegar þú velur umboðsmanninn í valmyndinni í stað upphafssíðunnar. Veldu umboðsmanninn aftur innan úr því samtali til að komast aftur á upphafssíðuna, þar sem þú getur slökkt á þessu.",
       "Umboðsmaður getur skipulagt vinnu síðar þegar þú biður hann um það; sjá <automations>kveikjur og sjálfvirkni</automations>.",
-      "Til að setja upp umboðsmann, verkfæri hans og líkan hans, sjá <agents>umboðsmenn</agents>."
+      "Til að lesa eða breyta fyrirmælum, verkfærum og líkani umboðsmanns, ýttu á <strong>Opna síðu umboðsmanns</strong> í titilstikunni á samtali þínu við hann; sjá <agents>umboðsmenn</agents>."
     ]
   }
 }
