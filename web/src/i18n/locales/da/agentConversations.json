@@ -1,0 +1,110 @@
+{
+  "intro": "Du arbejder med en agent, ligesom du ville med en kollega: du spørger i en samtale eller en kanal, den udfører arbejdet og svarer dér. Mens den arbejder, kan du følge med, tilføje noget, den bør vide, eller stoppe den. Når den har brug for en beslutning, spørger den dig på et kort.",
+  "where": {
+    "title": "Sådan finder du den",
+    "items": [
+      "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale.",
+      "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
+      "På en agents side: <strong>Åbn samtale</strong>.",
+      "I en kanal skriver du <strong>@</strong> og agentens navn."
+    ]
+  },
+  "start": {
+    "title": "Start en samtale",
+    "steps": [
+      "Åbn agenten fra menuen, eller tryk på <strong>Åbn samtale</strong> på dens side.",
+      "Vælg en tidligere samtale, eller tryk på <strong>Ny samtale</strong>. Hver samtale beholder sin egen kontekst, så et nyt emne er bedst at starte frisk.",
+      "Skriv, hvad du har brug for, som du ville til en kollega, og vedhæft filer, hvis de hjælper. <strong>Prøv at spørge</strong> foreslår nogle idéer i en tom samtale.",
+      "Agenten svarer i samtalen. Dens status vises på listen ved siden af hver samtale."
+    ]
+  },
+  "channels": {
+    "title": "Agenter i en kanal",
+    "items": [
+      "Tilføj en delt agent til en kanal under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter arbejder kun i deres ejers private samtale.",
+      "Nævn agenten med <strong>@</strong> for at spørge den om noget. I en kanal med andre svarer den i svartråden under din besked, så hovedchatten forbliver læsbar; i en samtale med kun dig svarer den i hovedchatten.",
+      "Mens den arbejder ud fra en besked, har den besked en 👀-reaktion.",
+      "Uden en omtale vurderer Jev, Nessies beslutningsmodel, om en besked overhovedet har brug for en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> sætter valgene for kanalen: hvilke reaktioner agenter må bruge, og hvilke beslutninger der fører til opfølgende arbejde."
+    ]
+  },
+  "watch": {
+    "title": "Følg med, mens den arbejder",
+    "text": "Mens en agent arbejder, viser en boble nederst i samtalen dens navn og dens seneste tanke. Vælg den for at åbne tankeprocessen: hvert trin, værktøj og resultat indtil nu. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Lige nu</strong>.",
+    "figureAlt": "To agenter i gang: hver boble viser agentens navn, dens seneste tanke og knapper til pause og stop",
+    "figureCaption": "En arbejdende agents boble, med pause og stop."
+  },
+  "steer": {
+    "title": "Skift kurs, mens den arbejder",
+    "steps": [
+      "Skriv i samtalen, mens agenten stadig arbejder. Beskedfeltet siger <strong>den læser dette ved sit næste trin</strong>.",
+      "Send den. Agenten tager din besked, før sit næste trin, og justerer sig uden at starte forfra.",
+      "Vil du sige noget til agenten alene, skriv i stedet i dens tankeproces. Beskeden <strong>gemmes i dens tankeproces</strong> i stedet for at blive sendt til samtalen, og du kan se, hvor agenten læste den."
+    ],
+    "notes": [
+      "Når agenten ikke kan tage imod en besked midt i en kørsel, siger feltet i stedet <strong>den ser dette, når den er færdig</strong>.",
+      "Hvis kørslen slutter, før den læste en besked fra tankeprocessen, markeres beskeden <strong>læste ikke dette</strong>. Send den igen, hvis den stadig betyder noget."
+    ]
+  },
+  "stop": {
+    "title": "Stop en kørsel",
+    "steps": [
+      "Tryk på stopknappen på agentens boble i samtalen eller svartråden, eller på dens status på agentens side. Boblen har også en pauseknap.",
+      "Den viser <strong>Stopper…</strong>, mens agenten færdiggør det trin, den er på. Den stopper på et sikkert punkt og ikke midt i en handling.",
+      "Det, den allerede har gjort, bliver i samtalen. Når meddelelsen om en stoppet eller sat på pause kørsel tilbyder <strong>Fortsæt</strong>, tager agenten fat, hvor den slap."
+    ],
+    "document": "Når en agent skriver et dokument live, har dokumentet sin egen <strong>Stop</strong>: <strong>Stop — intet gemmes</strong>. <strong>Skjul</strong> lader den skrive videre i baggrunden."
+  },
+  "approvals": {
+    "title": "Svar på det, den spørger om",
+    "intro": "Før en handling, der kræver en person, stopper agenten og sender et kort i den samtale, den arbejder i. Kortet siger, hvad den vil gøre, og hvorfor.",
+    "steps": [
+      "Læs kortet. <strong>Vis detaljerne</strong> åbner hele mailen, kommentaren eller ændringen, den vil foretage.",
+      "Tryk på <strong>Godkend</strong>, eller <strong>Send</strong> for en mail, for at lade den fortsætte. Agenten fortsætter, hvor den slap.",
+      "Tryk på <strong>Annuller</strong> for at afvise. Agenten foretager ikke den handling."
+    ],
+    "notes": [
+      "Hvert kort besvares én gang. Et kort, ingen besvarer, udløber, og intet sker.",
+      "Nogle kort tilbyder mere end ét svar. Agentdesignerens forslag har fx <strong>Accepter</strong>, <strong>Rediger</strong> og <strong>Afvis</strong>.",
+      "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
+      "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
+      "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra."
+    ],
+    "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
+    "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."
+  },
+  "cards": {
+    "title": "Kort og sikker indtastning",
+    "items": [
+      "Agenter bruger kort til alt, du bør beslutte eller udfylde: et mailudkast, der skal sendes, et valg mellem muligheder, en plan der skal godkendes.",
+      "Når du trykker på en knap på et kort, skriver det en almindelig besked fra dig i samtalen, så alle kan se, hvad der blev besluttet, og af hvem.",
+      "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen."
+    ]
+  },
+  "failures": {
+    "title": "Når noget går galt",
+    "items": [
+      "Hvis en kørsel mislykkes, forklarer agenten i samtalen, hvorfor med ord: en model der er optaget, en legitimation der skal opdateres, en samtale der er for lang til sin model.",
+      "Agentens side lister dem under <strong>Aktivitet</strong> → <strong>Kørsler, der mislykkedes</strong>.",
+      "De fleste fejl siger, hvem der kan rette dem. Spørg igen, når de er rettet."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>Kører</strong> — agenten arbejder nu.",
+      "<strong>I kø</strong> — den starter, så snart den kan.",
+      "<strong>Venter på godkendelse</strong> — den har sendt et kort og venter på en person.",
+      "<strong>Venter på svar</strong> — den har stillet dig et spørgsmål.",
+      "<strong>Færdig</strong>, <strong>Mislykkedes</strong>, <strong>Annulleret</strong> — hvordan den seneste kørsel endte."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Din samtale med din Personlige assistent, eller med en indbygget agent, er privat for dig, og der arbejder agenten med dine tilladelser.",
+      "Agenter svarer i den længde, en kollega ville. Bed om mere detalje, så får du den.",
+      "En agent kan planlægge arbejde til senere, når du beder den om det; se <automations>triggere og automatiseringer</automations>.",
+      "For at opsætte en agent, dens værktøjer og dens model, se <agents>agenter</agents>."
+    ]
+  }
+}

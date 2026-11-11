@@ -1,0 +1,108 @@
+{
+  "purpose": {
+    "title": "Hvad forbundne kilder er til",
+    "text": [
+      "Hvis dit arbejde allerede ligger i GitHub, Jira, Linear eller Trello, behøver du ikke flytte det. Forbind det til et board, og dets issues vises dér som tickets ved siden af Nessies egne, så folk og agenter arbejder fra ét board. Du bestemmer, om boardet kun læser dem, eller om det også kan ændre dem."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du dem",
+    "items": [
+      "På boardet: <strong>Konfigurér</strong> → <strong>Boardindstillinger…</strong> → <strong>Forbundne kilder</strong>.",
+      "På et board med kilder lister <strong>Konfigurér</strong> også hver kilde med <strong>Synkronisér</strong> og siger, hvornår den sidst opdaterede."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Du skal være medlem af projektet, eller være organisationsejer eller administrator.",
+      "Du skal have en konto hos udbyderen, der kan se arbejdet. Synkroniseringen kører som dig, så boardet viser det, din konto kan se.",
+      "For GitHub: åbn din kontomenu → <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong> → <strong>Projektværktøjer</strong>, og forbind din konto. Den har brug for adgang til repository’et og tilladelse til at administrere dets webhooks for live-opdateringer. Du kan i stedet bruge et klassisk personligt adgangstoken med <code>repo</code>, <code>read:project</code> og <code>read:org</code>. Tilføj <code>admin:repo_hook</code> for live-opdateringer; uden den tjekker Nessie for ændringer hvert par minut."
+    ]
+  },
+  "connect": {
+    "title": "Forbind en kilde",
+    "steps": [
+      "Åbn <strong>Boardindstillinger…</strong> → <strong>Forbundne kilder</strong>, og vælg <strong>Forbind en kilde</strong>.",
+      "Under <strong>Konto</strong> vælger du en konto, du allerede har forbundet, eller forbinder en: <strong>Log ind hos</strong> udbyderen, indsæt en nøgle, eller for GitHub indsæt dit <strong>Personlige adgangstoken</strong>.",
+      "Under <strong>Hvad der skal hentes ind</strong> vælger du repositoryet, projektet, boardet eller teamet.",
+      "Vælg <strong>Tilføj kilde</strong>. Den første synkronisering starter, og arbejdet vises på boardet."
+    ],
+    "after": [
+      "Et board kan have mere end én kilde, og dets egne Nessie-tickets bliver på det ved siden af dem."
+    ]
+  },
+  "mapping": {
+    "title": "Match statusser, felter og personer",
+    "text": [
+      "Efter den første synkronisering viser kildens indstillinger, hvad Nessie fandt, og du bestemmer, hvor hver del hører hjemme:"
+    ],
+    "items": [
+      "<strong>Tilstande</strong>: hvilket kolonnetrin hver af udbyderens statusser hører til. Vælg én <strong>Standard</strong> pr. kolonne, så Nessie ved, hvilken status der bruges, når et kort flyttes i Nessie.",
+      "<strong>Felter</strong>: om hvert af udbyderens felter importeres, fx som etiketter, eller <strong>Importeres ikke</strong>.",
+      "<strong>Personer</strong>: hvem der hos udbyderen svarer til hvem i Nessie. Personer <strong>matches efter e-mail</strong>, hvor udbyderen deler en adresse; vælg resten. De, der står tilbage som <strong>Ikke koblet</strong>, beholder deres navn fra udbyderen på kortet.",
+      "<strong>Skrivetilstand</strong>: <strong>Kun læsning</strong> lader udbyderen have ansvaret, så et flyt, der ville ændre et tickets trin, afvises. <strong>Læs og skriv</strong> lader et flyt på boardet flytte issuet hos udbyderen, under den konto, der forbandt den."
+    ]
+  },
+  "sync": {
+    "title": "Hold det opdateret",
+    "text": [
+      "Hver kilde siger, hvordan den holdes aktuel: <strong>Live-opdateringer</strong>, <strong>Tjekker hvert</strong> par minut, eller <strong>Kun manuel synkronisering</strong>. <strong>Synkronisér nu</strong> henter ændringer med det samme. Går noget galt, siger kilden hvad, og tilbyder rettelsen ved siden af: <strong>Forbind igen</strong>, <strong>Forbind som mig</strong>, <strong>Redigér koblingen nedenfor</strong> eller <strong>Prøv igen nu</strong>. <strong>Pause</strong> og <strong>Genoptag</strong> stopper og starter synkroniseringen."
+    ]
+  },
+  "watchers": {
+    "title": "Fortæl folk, når forbundet arbejde ændrer sig",
+    "text": [
+      "<strong>Boardindstillinger…</strong> → <strong>Overvågere</strong> navngiver de personer, der får en besked, når et forbundet ticket flyttes eller tildeles igen hos udbyderen, efter at det først blev importeret. Ændringer lavet i Nessie og Nessies egne tickets giver dem ingen besked."
+    ]
+  },
+  "linear": {
+    "title": "Linear-teams over flere boards",
+    "text": [
+      "En Linear-forbindelse kan importere et helt team eller udvalgte Linear-projekter og sende hvert projekt til et eget board, i dette projekt eller et andet. Kun den person, der forbandt Linear-kontoen, kan opsætte det. På de boards styrer Linear kolonnerne: deres navne, rækkefølge og nye tilstande følger Linear, og flytninger bruger den præcise Linear-tilstand."
+    ]
+  },
+  "remove": {
+    "title": "Fjern en kilde",
+    "text": [
+      "Vælg <strong>Fjern</strong> på kilden. Dens tickets bliver på boardet som almindelige tickets og holder op med at opdatere sig. Intet slettes hos udbyderen."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "items": [
+      "<strong>Klar</strong>: synkroniserer normalt.",
+      "<strong>Pauset</strong>: synkroniseringen er stoppet, indtil nogen genoptager den.",
+      "<strong>Udbyderen har stoppet med at acceptere denne forbindelse</strong>: log ind igen med <strong>Forbind igen</strong>.",
+      "<strong>Dens kontoejer er ikke længere et aktivt medlem</strong>: nogen andre forbinder den med <strong>Forbind som mig</strong>.",
+      "<strong>Noget i dens kobling kræver en beslutning</strong>: en ny status eller et nyt felt skal have et sted.",
+      "<strong>Synkroniseringen bliver ved med at fejle</strong>: prøv <strong>Prøv igen nu</strong>; bliver den ved med at fejle, så tjek kontoens adgang hos udbyderen."
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Et forbundet ticket viser udbyderens nøgle og et link tilbage til issuet.",
+      "I skrivebeskyttet tilstand ejer udbyderen et tickets status, ansvarlige og titel. Kommentarer skrevet i Nessie bliver i Nessie.",
+      "Prioritet og brugerdefinerede felter skrives ikke tilbage til udbyderen.",
+      "GitHub Projects-boards er skrivebeskyttede.",
+      "Når et board fjernes, tilbydes det at flytte dets kilder til et andet board med dets tickets; se <boards>Boards og tickets</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Triagér nye GitHub-issues",
+    "text": [
+      "Bed din CTO eller Agentdesigneren om at triagere nye issues fra et forbundet GitHub-repository. Sig, hvilket board der skal bruges, hvordan etiketter og prioritet vælges, og hvornår en dublet må lukkes. For eksempel: „For nye Kelpie-issues: mærk bugs og feature requests, sæt prioritet, og link og luk ægte dubletter. Lad usikre dubletter stå åbne. Kun triage; implementér intet.“ Agenten finder projektet, repositoryet og sin egen identitet for dig; du behøver ikke at give interne ID’er."
+    ],
+    "steps": [
+      "Forbind repositoryet under <strong>Boardindstillinger…</strong> → <strong>Forbundne kilder</strong> med <strong>Læs og skriv</strong>. Nessie registrerer live-opdateringer, når den forbundne GitHub-konto tillader webhooks.",
+      "En organisationsejer eller administrator skal bede om reglen. I en direkte samtale kan CTO’en konfigurere sine egne triggere, når dens ejer har slået dens tilladelse <strong>Projektoperatør</strong> til. Eller bed Agentdesigneren om at konfigurere CTO’en. CTO’en skal allerede være medlem af en offentlig kanal i projektet og have de ticketværktøjer, den har brug for.",
+      "Agenten svarer med et link til den gemte trigger. Åbn det for at inspicere repositoryet, instruktionerne og destinationen. Den samme regel findes under <strong>Admin</strong> → <strong>Automatiseringer</strong> med hændelsen <strong>Nyt GitHub-issue</strong>. Sæt den på pause eller rediger den dér, eller bed agenten om det."
+    ],
+    "after": [
+      "Du kan også konfigurere reglen selv: <strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Ny trigger</strong>. Vælg agenten, <strong>Hændelse</strong> og derefter <strong>Nyt GitHub-issue</strong>.",
+      "Kun issues oprettet, efter reglen blev installeret, kvalificerer sig. Import af ældre issues, kommentarer, redigeringer og gentagne webhook-leveringer starter ikke endnu en triage. Hvert issue, der kommer ind, får sin egen samtale i den valgte kanal.",
+      "Agenten kan sammenligne projektets tickets og ændre det indkomne issues etiketter, prioritet, kommentarer og lukkestatus. Etiketter, kommentarer og lukning skrives tilbage til GitHub. Prioritet bliver i Nessie. Triage giver ikke agenten computeradgang og starter ikke implementeringsarbejde."
+    ]
+  }
+}
