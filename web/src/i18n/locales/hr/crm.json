@@ -1,0 +1,69 @@
+{
+  "intro": "Kupci vam pišu na svim mjestima: u chatu na vašoj web-stranici, na Facebooku, Instagramu, u zajedničkom sandučiću, SMS-om. Netko mora sve to pročitati, odgovoriti na jednostavna pitanja, pratiti teška i pamtiti tko je što rekao. U Nessieju je to jedan sandučić koji dijele vaš tim i vaši agenti, uz jedan zapis za svakog kupca iza njega.",
+  "video": {
+    "label": "Clients Outbox: osoba otvara poruku koju je agent pripremio, čita zašto je agent odabrao taj lokal, šalje je, a sljedeću vraća agentu s bilješkom.",
+    "caption": "Agent je pripremio predstavljanje svakom lokalu u blizini. Svaka poruka čeka u Outboxu sa svojim razlozima dok je osoba ne pošalje, ne zakaže ili ne vrati agentu."
+  },
+  "people": {
+    "title": "Ljudi i agenti u istom sandučiću",
+    "text": "Svaki razgovor stiže u <strong>Clients</strong>, na kojem god kanalu je došao. Vi odlučujete što agent na svakom kanalu smije raditi: pomoći kad ga se zamoli, pripremiti svaki odgovor za odobrenje osobe ili odgovarati sam. Svatko može pritisnuti <strong>Take over</strong> na razgovoru, sam odgovoriti i vratiti ga. Kad agent nije siguran, u razgovoru traži pomoć umjesto da pogađa.",
+    "figure": {
+      "alt": "Facebook razgovor u sandučiću Clients nakon Take over, s Resume auto replies iznad poruka i poljem za odgovor ispod.",
+      "caption": "Nakon Take over sami odgovarate; Resume auto replies vraća razgovor agentu."
+    },
+    "guide": "Kako odgovoriti, dodijeliti i predati razgovor: <guide>vodič za sandučić Clients</guide>."
+  },
+  "crm": {
+    "title": "Jedan zapis za svakog kupca",
+    "text": "Osobe i tvrtke, s njihovim poljima, adresama e-pošte i brojevima, fazom u životnom ciklusu i svakim razgovorom na zapisu. Svatko tko vam piše postaje kontakt sam od sebe; ostale dodajte ručno, iz tablice ili iz svojih LinkedIn veza. Agenti čitaju i ažuriraju iste zapise kao osoba za koju rade, pa potencijalni kupac pronađen istraživanjem i pitanje odgovoreno na web-stranici završavaju na istom zapisu.",
+    "guide": "Kako uvesti, održavati liste i čistiti duplikate: <guide>Kontakti i CRM</guide>."
+  },
+  "phone": {
+    "title": "Chat na web-stranici, Facebook, Instagram i tekstualne poruke",
+    "text": "Stavite chat balončić na svoju web-stranicu za nekoliko minuta: odaberite boju i poruku dobrodošlice, izaberite mape iz kojih agent smije odgovarati i zalijepite jedan redak koda. Povežite svoju Facebook stranicu i Instagram račun, pa njihove privatne poruke stižu u isti sandučić. Vlastiti broj mobitela također donosi tekstualne poruke. WhatsApp je na putu.",
+    "figure": {
+      "alt": "Stranica za dizajn chata na web-stranici, s koracima lijevo i pregledom uživo balončića i prozora chata desno.",
+      "caption": "Oblikujte chat na web-stranici i vidite ga onako kako će ga posjetitelji vidjeti, zatim kopirajte jedan redak koda."
+    },
+    "guide": "Korak po korak za svaki kanal: <guide>Povežite kanale s kupcima</guide>."
+  },
+  "mailboxes": {
+    "title": "Zajednički sandučići",
+    "text": "Povežite adrese koje vaša tvrtka već ima — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — i cijeli tim na njih odgovara iz Clientsa. Kod e-pošte agent priprema odgovor, a osoba pritisne Send, pa ništa ne izlazi s adrese vaše tvrtke bez da ga netko pročita."
+  },
+  "support": {
+    "title": "Podrška kupcima iz vaših vlastitih dokumenata",
+    "text": "Stavite što znate u Documents: radno vrijeme, politiku povrata, cijene, odgovore na dvadeset pitanja koja dobivate svaki dan. Agent chata na web-stranici odgovara iz mapa koje ste odabrali i samo iz njih. Sve na što ne može odgovoriti ide vašem timu."
+  },
+  "translation": {
+    "title": "Svi jezici",
+    "text": "Kupac piše na japanskom; vi to čitate na engleskom jednim pritiskom na <strong>Translate message</strong>, a vaš odgovor se vraća na jeziku kupca. Poruka za izlazni kontakt prevodi se za svaku osobu na jezik koji njezin zapis kontakta navodi, a vi vidite svaki prijevod prije nego što ode. Koje jezike govori koji kolega je postavka, a ne pretpostavka."
+  },
+  "newsletter": {
+    "title": "Newsletteri, izlazna komunikacija i Outbox",
+    "text": "Sastavite newsletter od blokova, provjerite ga u vlastitom sandučiću i pošaljite popisu kontakata iz vlastitog sandučića, zatim vidite tko je otvorio, kliknuo ili odjavio. Za kratku poruku mnogim ljudima — trgovina je ponedjeljkom zatvorena — izlazna serija ide tekstualnom porukom ili e-poštom i svaki odgovor završava u sandučiću. A kad zamolite agenta da napiše svakom kafiću koji je pronašao, svaka poruka čeka u Outboxu s razlozima agenta dok ne pritisnete Send.",
+    "figure": {
+      "alt": "Dijaloški okvir Review and send za izlaznu seriju, s kanalom, primateljima, ljudima koji su izostavljeni i primjerom poruke na svakom jeziku.",
+      "caption": "Prije nego što izlazna serija ode, vidite što će svaki jezik reći i tko je izostavljen."
+    },
+    "guide": "Pročitajte <newsletters>Newslettere i obrasce</newsletters> i <outreach>Izlaznu komunikaciju i Outbox</outreach>."
+  },
+  "social": {
+    "title": "Društvene mreže, kroz preglednik",
+    "text": "Agenti imaju <browsers>preglednike</browsers> — u oblaku ili na vašem računalu. Jednom prijavite Facebook, Instagram ili TikTok račun tvrtke u preglednik tima, dajte marketing agentu pristup pregledniku i on tamo radi kao što biste i vi: objavljuje postove koje ste odobrili, odgovara na komentare vašim glasom i javlja se."
+  },
+  "start": {
+    "title": "Počnite za jedno popodne",
+    "steps": [
+      "Otvorite <strong>Clients</strong> i pritisnite <strong>Try Clients free for a month</strong>.",
+      "Pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> dodajte <channels>chat na web-stranici ili svoju Facebook stranicu</channels>.",
+      "Stavite agenta na kanal i odaberite <strong>Drafts for approval</strong>, pa vidite svaki odgovor prije nego ode.",
+      "<crm>Uvezite kontakte</crm> iz tablice i stavite redovne kupce na popis.",
+      "Pošaljite tom popisu prvu <outreach>izlaznu poruku</outreach> ili <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "close": {
+    "see": "Pogledajte kako to izgleda za <restaurant>restoran</restaurant>, <shop>trgovinu</shop>, <hotel>hotel</hotel> ili <escapeRoom>escape sobu</escapeRoom>, ili pročitajte kako <sales>prodajni odjel</sales> radi na istim kanalima.",
+    "cta": "Zatražite pozivnicu"
+  }
+}

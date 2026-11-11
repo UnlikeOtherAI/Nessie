@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Čemu služe ploče",
+    "text": [
+      "Ploča prikazuje posao projekta kao zadatke u stupcima, pa svatko može vidjeti što čeka, što se pomiče i što je zapelo. Zadatak je jedan posao s jednom osobom ili agentom odgovornim za njega, a sve o poslu živi na zadatku: opis, datoteke, komentari, popis provjere."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "U <strong>Projects</strong> proširite projekt i odaberite <strong>Boards</strong>. Svaka ploča je navedena ispod; zadana ploča projekta otvara se prva.",
+      "Na telefonu otvorite projekt; ploče su traka na vrhu ploče.",
+      "<strong>Create new</strong> → <strong>Ticket</strong> dodaje zadatak bilo kojem projektu i ploči iz bilo kojeg dijela aplikacije.",
+      "Pretraga zadatka prema naslovu otvara ga na njegovoj ploči."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Trebate projekt; pogledajte <projects>Projects</projects>. Svatko tko može otvoriti projekt može čitati njegove ploče. Mijenjanje ploča, stupaca, vrsta, oznaka i polja namijenjeno je članovima projekta te vlasnicima i administratorima organizacije."
+    ]
+  },
+  "boards": {
+    "title": "Ploče",
+    "text": [
+      "Projekt može imati nekoliko ploča, primjerice po jednu za svaki tim ili po jednu vrstu posla. Svaka ploča ima vlastite stupce, vrste zadataka i oznake te samo zadatke koji su na nju stavljeni."
+    ]
+  },
+  "createBoard": {
+    "title": "Stvorite ploču",
+    "steps": [
+      "Na popisu Projects odaberite <strong>+</strong> pokraj <strong>Boards</strong>. Možete koristiti i <strong>Configure</strong> → <strong>New board…</strong> na bilo kojoj ploči ili <strong>New board</strong> u <strong>Settings</strong> → <strong>Boards</strong> projekta.",
+      "Upišite <strong>Name</strong> i, ako želite, ikonu. Ikona je način na koji se ploča prikazuje na popisu Projects.",
+      "Pod <strong>Columns</strong> počnite sa zadanim stupcima ili kopirajte stupce neke druge ploče.",
+      "Odaberite <strong>Create board</strong>. Nova ploča se otvara."
+    ]
+  },
+  "boardSettings": {
+    "title": "Postavke ploče",
+    "text": [
+      "Otvorite ploču i odaberite <strong>Configure</strong> → <strong>Board settings…</strong>. Kartice su <strong>General</strong>, <strong>Columns</strong>, <strong>Watchers</strong>, <strong>Labels</strong>, <strong>Types</strong> i <strong>Connected sources</strong>. Na <strong>General</strong> preimenujete ploču, mijenjate njezinu ikonu i odaberete <strong>Make default</strong> da bude ploča koju projekt otvara."
+    ]
+  },
+  "columns": {
+    "title": "Stupci",
+    "text": [
+      "Svaki stupac pripada jednoj fazi: <strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong> ili <strong>Done</strong>. Faza je ono čemu status zadatka slijedi, pa agenti i odobrenja nastavljaju raditi bez obzira na to kako nazovete stupac."
+    ],
+    "steps": [
+      "Otvorite <strong>Board settings…</strong> → <strong>Columns</strong>.",
+      "Za dodavanje upišite naziv pokraj <strong>Add column</strong>, odaberite njegovu fazu i odaberite <strong>Add column</strong>. Emoji je izborni.",
+      "Preimenujte stupac uređivanjem naziva; premjestite ga strelicama; promijenite mu fazu izbornikom pokraj njega.",
+      "<strong>Delete</strong> uklanja stupac. Njegovi zadaci prelaze u prvi stupac iste faze; nijedan posao se ne briše."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhivirajte, premjestite ili obrišite ploču",
+    "text": [
+      "U <strong>Board settings…</strong> → <strong>General</strong> odaberite <strong>Delete board</strong> i odlučite što se događa sa zadacima:"
+    ],
+    "items": [
+      "<strong>Archive board</strong> zadržava ploču i njezine zadatke kao arhivu samo za čitanje pod <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> i zaustavlja njezinu sinkronizaciju i zakazani rad.",
+      "<strong>Move to another board</strong> premješta svaki zadatak i povezani izvor na ploču koju odaberete, zadržavajući njihove statuse, pa briše ovu ploču.",
+      "<strong>Delete all tickets</strong> briše ploču i sve njezine zadatke, uključujući komentare, nakon druge potvrde. Problemi u GitHubu, Jira, Linearu ili Trellu se ne diraju."
+    ],
+    "after": [
+      "Projekt uvijek zadržava barem jednu ploču. Kad uklonite zadanu ploču, u isto vrijeme birate novu zadanu."
+    ]
+  },
+  "views": {
+    "title": "Prikazi i filtri",
+    "text": [
+      "Kontrole na vrhu ploče mijenjaju ono što vidite, nikad sam posao. Pamte se u adresi, pa poveznica koju podijelite otvara isti prikaz."
+    ],
+    "items": [
+      "<strong>Configure</strong> → <strong>Cards</strong>, <strong>Lines</strong> ili <strong>List</strong>. Cards prikazuje zadatke u njihovim stupcima. Lines prikazuje jedan redak po kartici. List prikazuje sve zadatke u jednom popisu, s zadacima svakog epica ispod njega; <strong>Collapse all</strong> i <strong>Expand all</strong> sklapaju i otvaraju epice.",
+      "Filtar vrste (<strong>All types</strong>) prikazuje jednu vrstu zadatka ili zadatke bez vrste (<strong>No type</strong>).",
+      "Filtar izvršitelja (<strong>All assignees</strong>) prikazuje <strong>My issues</strong>, <strong>Unassigned</strong> ili zadatke jedne osobe ili agenta.",
+      "<strong>Configure</strong> → <strong>Show archived</strong> dodaje posljednji stupac sa otkazanim, neuspjelim i arhiviranim poslom."
+    ]
+  },
+  "tickets": {
+    "title": "Zadaci"
+  },
+  "createTicket": {
+    "title": "Stvorite zadatak",
+    "steps": [
+      "Na ploči odaberite <strong>New task</strong>. Izvan nje upotrijebite <strong>Create new</strong> → <strong>Ticket</strong> i odaberite projekt i ploču.",
+      "Napišite <strong>Title</strong>. Sve ostalo je izborno: <strong>Excerpt</strong>, <strong>Description</strong> (zalijepite ili ubacite slike u njega), <strong>Type</strong>, <strong>Epic</strong>, <strong>Priority</strong>, <strong>Assignee</strong>, <strong>Deadline</strong>, <strong>Labels</strong> i sva prilagođena polja.",
+      "Odaberite <strong>Create task</strong>. Zadatak se pojavljuje u prvom stupcu ploče."
+    ],
+    "after": [
+      "Ako zatvorite prozor prije stvaranja zadatka, vaš nacrt se čuva za sljedeći put."
+    ]
+  },
+  "assign": {
+    "title": "Dodijelite ga osobi ili agentu",
+    "text": [
+      "Otvorite zadatak i odaberite <strong>Assignee</strong>. Popis sadrži i ljude i agente. Osoba vidi zadatak pod <strong>Your work</strong> na pregledu projekta, a unos <strong>Boards</strong> ga broji. Agent kreće na zadatku kad ploča ima tijek rada za njega; pogledajte <agents>Agenti na ploči</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Premjestite zadatak",
+    "text": [
+      "Povucite karticu u drugi stupac ili promijenite <strong>Column</strong> u zadatku. Status zadatka slijedi fazu stupca. Povucite karticu na drugu karticu da obje stavite u jedan epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentari, datoteke, dokumenti i oznake",
+    "text": [
+      "Kliknite karticu da je otvorite. Svako polje se sprema čim ga promijenite."
+    ],
+    "items": [
+      "<strong>Comments</strong>: pišite u okvir na dnu i odaberite <strong>Post</strong>. <strong>Attach</strong> dodaje datoteku, bilo kao dokument ili kao privitak. Vlastite komentare možete urediti ili obrisati iz njihova izbornika.",
+      "<strong>Attachments</strong>: <strong>Upload file</strong> ili ispustite datoteke na popis. Uklanjanje datoteke je označava kao uklonjenu, uz vaše ime i izborni razlog; i dalje se može preuzeti.",
+      "<strong>Documents</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>New note</strong> ili <strong>New spreadsheet</strong> koji pripada zadatku.",
+      "<strong>Labels</strong>: odaberite postojeće ili upišite novi naziv i stvorite ga. <strong>Manage labels…</strong> otvara postavke oznaka ploče."
+    ]
+  },
+  "checklist": {
+    "title": "Popisi provjere",
+    "text": [
+      "Popis provjere razlaže zadatak na korake, a svaki ima prostor za ono što je pronađeno. Osobe i agenti koji rade na zadatku označavaju korake kako napreduju."
+    ],
+    "steps": [
+      "Otvorite zadatak i odaberite karticu <strong>Checklist</strong>.",
+      "Dajte popisu naslov i odaberite <strong>Create checklist</strong>.",
+      "Upišite svaki korak i odaberite <strong>Add step</strong>. <strong>Edit step</strong> dodaje upute; strelice mijenjaju redoslijed; <strong>Remove</strong> briše korak.",
+      "Označite korak kad je gotov i ispod njega napišite rezultat."
+    ]
+  },
+  "finish": {
+    "title": "Završite, arhivirajte ili otkažite",
+    "items": [
+      "Zadatak je završen kad dođe u stupac <strong>Done</strong>.",
+      "<strong>Configure</strong> → <strong>Archive all done</strong> ili <strong>Archive older than a week</strong> uklanjaju završene zadatke iz Done. Ostaju završeni i vraćaju se pomoću <strong>Show archived</strong>, gdje <strong>Unarchive</strong> vraća jedan.",
+      "<strong>Cancel task</strong>, na dnu zadatka, skida ga s ploče. Otkazani ili neuspjeli zadatak može se vratiti pomoću <strong>Restore</strong>."
+    ]
+  },
+  "types": {
+    "title": "Vrste zadataka i epici",
+    "text": [
+      "Vrsta zadatka kaže što je zadatak: greška, funkcija, dizajnerski posao. Svaka ploča ima vlastite vrste; nova ploča počinje s Bug, Feature i Epic. Njima upravljate u <strong>Board settings…</strong> → <strong>Types</strong>: <strong>New type</strong> dodaje jednu s nazivom, bojom i oznakom, a svaka vrsta se može preimenovati, obojiti, preurediti ili obrisati. Brisanjem vrste pita se koju vrstu njezini zadaci trebaju preuzeti umjesto nje."
+    ]
+  },
+  "epics": {
+    "title": "Epici",
+    "text": [
+      "Epic je zadatak koji drži druge zadatke na istoj ploči, pa se veći dio posla može pratiti kao jedna cjelina. Vrsta je ili standardni zadatak ili epic, a bira se pri stvaranju vrste."
+    ],
+    "items": [
+      "Da stavite zadatak u epic, odaberite <strong>Epic</strong> u zadatku ili povucite njegovu karticu na karticu epica.",
+      "Epic prikazuje <strong>Tickets in this epic</strong> i koliko ih je gotovo. <strong>Add ticket</strong> stvara novi unutar njega; <strong>Add existing…</strong> dovodi zadatak koji je već na ploči.",
+      "Epic ne može biti unutar drugog epica."
+    ]
+  },
+  "labels": {
+    "title": "Oznake",
+    "text": [
+      "Oznake su oznake za razvrstavanje zadataka: trgovina, kupac, tim. Pripadaju ploči. Dodajte ih iz zadatka ili u <strong>Board settings…</strong> → <strong>Labels</strong> pomoću <strong>New label</strong>, gdje se svaka može preimenovati, obojiti ili obrisati."
+    ]
+  },
+  "fields": {
+    "title": "Prilagođena polja",
+    "text": [
+      "Prilagođena polja bilježe sve što zadatak treba osim naslova, prioriteta i roka, primjerice proračun, trgovinu ili poveznicu. Pripadaju projektu, pa zadatak nosi ista polja na svakoj ploči."
+    ],
+    "steps": [
+      "Otvorite <strong>Settings</strong> → <strong>Fields</strong> projekta ili <strong>Manage fields…</strong> u bilo kojem zadatku.",
+      "Upišite naziv pokraj <strong>Add field</strong>, odaberite njegovu vrstu — <strong>Text</strong>, <strong>Number</strong>, <strong>Date</strong>, <strong>Link</strong>, <strong>Choice</strong>, <strong>Multiple choice</strong> ili <strong>Person</strong> — i odaberite <strong>Add field</strong>.",
+      "Za izbor dodajte opcije. Uključite <strong>Show on card</strong> da vidite vrijednost na ploči."
+    ],
+    "after": [
+      "Vrsta polja ne može se promijeniti nakon što postoji; umjesto toga dodajte novo polje. Brisanje polja uklanja njegovu vrijednost sa svakog zadatka u projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na ploči",
+    "text": [
+      "Agenti rade zadatke kao i ljudi: čitaju zadatak i dokumente projekta, komentiraju, prilažu ono što naprave, označavaju popis provjere i pomiču karticu. Ono što ih pokreće je tijek rada na ploči, napisan jednom običnim riječima.",
+      "Rad na zadacima koji se izvodi na vašim računalima, primjerice programiranje, obrađen je u <development>Development</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Postavite tijek rada s Project Managerom",
+    "steps": [
+      "Otvorite ploču i odaberite <strong>Configure</strong> → <strong>Board settings…</strong>.",
+      "Na <strong>General</strong>, pod <strong>Project Manager</strong>, odaberite <strong>Set up with Project Manager</strong>. Otvara se vaš privatni razgovor s Project Managerom, koji već poznaje ploču.",
+      "Recite mu koje zadatke agenti trebaju preuzeti i kako: primjerice, „kad se zadatak Design dodijeli Copywriteru, napiši tekst i premjesti ga u Review” ili „svaki zadatak koji na ovoj ploči završi u To do ide Supplier scoutu”.",
+      "Project Manager postavlja tijek rada i kaže vam što je spremio."
+    ],
+    "after": [
+      "Stupac čije zadatke agent preuzima prikazuje <strong>Agent workflow</strong> i ime agenta. Kartica na kojoj agent radi to prikazuje, a zadatak prikazuje napredak agenta. Premještanje zadatka u Done ili njegovo ponovno dodjeljivanje završava agentov rad na njemu. Novi rad pokreće samo radnja osobe na ploči; agent se nikad ne pokreće sam."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "items": [
+      "<strong>To do</strong>, <strong>In progress</strong>, <strong>Review</strong>, <strong>Done</strong>: četiri faze kojima stupac može pripadati.",
+      "<strong>Priority</strong>: <strong>Low</strong>, <strong>Medium</strong>, <strong>High</strong> ili <strong>Urgent</strong>.",
+      "<strong>Default</strong> ploča: ploča na kojoj se projekt otvara i u koju završavaju zadaci stvoreni bez ploče.",
+      "<strong>Archived</strong>: završen posao izmješten iz Done ili ploča zadržana samo za čitanje.",
+      "<strong>Awaiting approval</strong>: agent je zatražio od osobe da odobri korak prije nego što nastavi."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Ploča prikazuje najviše 500 zadataka, prvo najnedavnije ažurirane, i kaže to kad ih ima više.",
+      "Zadaci se otkazuju ili arhiviraju, a ne brišu jedan po jedan. Brisanje svih zadataka ploče je izbor pod <strong>Delete board</strong>.",
+      "Zadatak ostaje na svojoj ploči. Da premjestite sve zadatke na drugu ploču, koristite <strong>Move to another board</strong> pri uklanjanju ploče.",
+      "Oznake i vrste pripadaju ploči; prilagođena polja pripadaju cijelom projektu.",
+      "Posao iz GitHuba, Jire, Lineara ili Trella također se može pojaviti na ploči; pogledajte <sources>Povežite GitHub, Jiru, Linear ili Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Ploča pod nazivom Launch board s četiri stupca, To do, In progress, Review i Done. Kartice prikazuju svoju vrstu, oznake, proračun, izvršitelja — osobu ili agenta poput Copywritera — broj komentara i rokove. Epici poput Menu photography grupiraju svoje zadatke u svakom stupcu.",
+      "caption": "Ploča u prikazu Cards. Epici grupiraju svoje zadatke u svakom stupcu."
+    },
+    "phone": {
+      "alt": "Ista ploča na telefonu: naziv ploče, New task, traka s dvije ploče i kartice stupca To do.",
+      "caption": "Na telefonu su ploče traka na vrhu."
+    },
+    "newBoard": {
+      "alt": "Dijaloški okvir New board s poljem Name i ikonom, izbornikom Columns postavljenim na Start with the default columns i gumbom Create board.",
+      "caption": "Stvaranje ploče."
+    },
+    "columns": {
+      "alt": "Kartica Columns postavki ploče: To do, In progress, Review i Done, svaki s emojijem, nazivom, fazom i Delete, te redak za dodavanje stupca.",
+      "caption": "Postavke ploče → Columns."
+    },
+    "list": {
+      "alt": "Prikaz List: svaki zadatak u jednom retku s vrstom, stupcem, izvršiteljem, prioritetom i rokom; zadaci epica Allergen labels i Menu photography uvučeni su ispod njih.",
+      "caption": "Prikaz List stavlja zadatke svakog epica ispod njega."
+    },
+    "ticket": {
+      "alt": "Otvoreni zadatak, Write the menu descriptions: naslov, izvadak, opis, dokumenti, priloženi PDF i komentari od Maye, agenta Copywriter i Toma; s desne strane njegova vrsta, epic, prioritet, izvršitelj Copywriter, rok, stupac, oznake i prilagođena polja.",
+      "caption": "Zadatak dodijeljen agentu, s razgovorom o njemu."
+    },
+    "checklist": {
+      "alt": "Kartica Checklist zadatka pod naslovom Menu copy, s četiri koraka; prva dva su označena i imaju bilješke o pronađenom.",
+      "caption": "Popis provjere, dva koraka gotova."
+    },
+    "fields": {
+      "alt": "Prilagođena polja projekta: Budget (€) kao broj, Shop kao izbor s Harbour Street, Old Town i Both shops, te Recipe sheet kao poveznica, svako s prekidačem Show on card.",
+      "caption": "Settings → Fields."
+    },
+    "projectManager": {
+      "alt": "Kartica General postavki ploče s nazivom ploče, ikonom, napomenom da je ovo zadana ploča, odjeljkom Project Manager s gumbom Set up with Project Manager i Delete board.",
+      "caption": "Postavke ploče → General, gdje je Project Manager."
+    }
+  }
+}
