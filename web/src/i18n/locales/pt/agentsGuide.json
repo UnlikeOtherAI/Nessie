@@ -1,0 +1,220 @@
+{
+  "intro": "Um agente é um colega de IA com um nome, instruções, um modelo e as ferramentas que lhe permite usar. Decide o que faz, o que pode usar e quem pode trabalhar com ele. Depois trabalha nas suas conversas, canais e projetos, e pergunta a uma pessoa antes de qualquer ação que precise de uma.",
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>Admin</strong> na barra da esquerda → <strong>Agentes</strong>. A lista tem três separadores: <strong>Meus</strong>, <strong>Partilhados</strong> e <strong>Integrados</strong>.",
+      "<strong>Novo agente</strong> no topo dessa lista, ou o menu <strong>Criar</strong> → <strong>Agente</strong>, inicia um novo.",
+      "Selecione um agente na lista para abrir a sua página. <strong>Abrir conversa</strong> nessa página fala com ele."
+    ]
+  },
+  "kinds": {
+    "title": "Os três tipos de agente",
+    "items": [
+      "<strong>O seu Assistente Pessoal.</strong> Toda a gente tem um. A sua conversa é privada para si, e aí trabalha com as suas permissões: os seus documentos, as suas contas, os seus projetos.",
+      "<strong>Agentes integrados.</strong> Identificados como <strong>Fornecido pelo Nessie</strong> e iguais em todas as equipas. Cada um tem uma conversa privada consigo, trabalha aí com as suas permissões e só muda quando o Nessie é atualizado.",
+      "<strong>Os seus próprios agentes.</strong> Os que a sua equipa cria. Um agente privado aparece em <strong>Meus</strong>; um partilhado em <strong>Partilhados</strong>."
+    ],
+    "builtInIntro": "Os agentes integrados são:",
+    "builtIn": [
+      "<strong>Designer de Agentes</strong> — desenha e configura agentes e equipas de agentes consigo.",
+      "<strong>Gestor de Entregas</strong> — conduz um resultado pedido através de planeamento, trabalho especializado, verificação e entrega.",
+      "<strong>Gestor de Projetos</strong> — organiza os quadros de projeto e decide que agentes trabalham os tickets, e como.",
+      "<strong>Designer de Dashboards</strong> — cria dashboards a partir dos seus dados.",
+      "<strong>CFO</strong> — reconstrói e mantém os livros de uma empresa a partir dos seus registos reais, em rascunho ou completos.",
+      "<strong>Designer de Wireframes</strong> — edita wireframes clicáveis."
+    ]
+  },
+  "designer": {
+    "title": "Criar um agente com o Designer de Agentes",
+    "intro": "A forma mais rápida é descrever o agente e deixar o Designer de Agentes configurá-lo.",
+    "steps": [
+      "Abra <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Novo agente</strong>. O separador <strong>Criar</strong> está aberto.",
+      "Na conversa, descreva o agente por palavras suas: para que serve, com quem trabalha e o que nunca deve fazer.",
+      "O Designer de Agentes pergunta o que ainda precisa de saber e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e quem o pode usar.",
+      "Altere o que quiser no rascunho com <strong>Editar detalhes</strong>, ou continue a conversar. <strong>Recomeçar</strong> limpa-o.",
+      "Carregue em <strong>Criar agente</strong>. A página do agente abre-se e ele fica pronto a trabalhar."
+    ],
+    "continue": "<strong>Continuar na conversa</strong> passa a conversa para a sua própria conversa com o Designer de Agentes, com o rascunho transferido. Aí pode também configurar vários agentes que trabalham em conjunto e mostrar-lhe o plano antes de qualquer coisa ser guardada.",
+    "figureAlt": "Novo agente no separador Criar: a conversa com o Designer de Agentes de um lado e o agente em rascunho do outro",
+    "figureCaption": "Novo agente → Criar. O rascunho preenche-se à medida que descreve o agente.",
+    "phoneAlt": "Novo agente num telemóvel, com a conversa do Designer de Agentes"
+  },
+  "advanced": {
+    "title": "Definir cada opção por si",
+    "steps": [
+      "Abra <strong>Novo agente</strong> e escolha o separador <strong>Avançado</strong>.",
+      "Em <strong>Identidade</strong>, dê-lhe um <strong>Nome</strong> e uma <strong>Descrição curta</strong>, que aparece ao lado do nome.",
+      "Em <strong>O que faz</strong>, escreva as suas <strong>Instruções</strong>: para que serve e como deve trabalhar.",
+      "Em <strong>Modelo</strong>, escolha o seu nível de capacidade.",
+      "Em <strong>Acesso</strong>, ative <strong>Partilhado com a equipa</strong> para um agente que a sua equipa possa usar nos canais, ou deixe-o desativado para que só você o possa usar.",
+      "Em <strong>Ferramentas e apps</strong>, desative tudo o que não deva usar e carregue em <strong>Criar agente</strong>."
+    ],
+    "note": "As ferramentas integradas ficam ativas, a menos que as desative; as apps ligadas e as ferramentas protegidas começam desativadas."
+  },
+  "page": {
+    "title": "A página do agente",
+    "intro": "Tudo sobre um agente está na sua página, em separadores. Quem gere o agente edita no próprio local, e cada alteração é guardada à medida que é feita; os restantes veem os mesmos separadores apenas para leitura.",
+    "items": [
+      "<strong>Sobre</strong> — o que é, onde trabalha, quem o gere e tudo o que precisa de atenção.",
+      "<strong>Instruções</strong> — as suas instruções, a forma como fala com as pessoas, as suas listas de verificação e os seus documentos.",
+      "<strong>Memórias</strong> — o que aprendeu, e que pode corrigir ou esquecer.",
+      "<strong>Competências</strong> — as competências que orientam a forma como trabalha.",
+      "<strong>Acesso</strong> — as ferramentas, apps, navegador e endereço de email que pode usar.",
+      "<strong>Tarefas</strong> — listas de verificação reutilizáveis que percorre, quando as tarefas estão ativas.",
+      "<strong>Subagentes</strong> — os especialistas a quem pode entregar trabalho.",
+      "<strong>Agendamento</strong> — tudo o que o acorda por si próprio. Veja <automations>gatilhos e automatizações</automations>.",
+      "<strong>Atividade</strong> — as suas conversas, o que está a fazer neste momento, as execuções que falharam e a sua caixa de correio.",
+      "<strong>Definições</strong> — nome, modelo, voz telefónica, propriedade e eliminação."
+    ],
+    "header": "No topo da página, <strong>Abrir conversa</strong> fala com o agente e <strong>Publicar na Loja de Agentes</strong> oferece uma cópia a outros. Num agente que não pode alterar, <strong>Criar uma cópia da qual é proprietário</strong> cria a sua própria cópia para ajustar.",
+    "figureAlt": "A página de um agente no separador Sobre, com a linha de separadores de Sobre até Definições",
+    "figureCaption": "A página de um agente. Cada separador é uma parte da sua configuração.",
+    "assistantTitle": "Obter ajuda para alterar um agente",
+    "assistant": "Num agente que gere, abra o <strong>Assistente</strong> no canto direito da barra de título, ou em <strong>Mais ações da página</strong> num ecrã pequeno. O <strong>Assistente de design</strong>, destacado, abre primeiro. Peça-lhe que altere as instruções, o nome, a função, o modelo ou as ferramentas do agente. Pode mudar para <strong>Ajuda</strong> para orientação escrita ou para <strong>Assistente</strong> para ajuda geral sobre a página. Fechar e reabrir o painel volta ao Assistente de design e mantém a sua conversa e a mensagem por terminar. O Assistente de design fica disponível depois de as instruções carregarem, exceto nas Competências e nas Memórias."
+  },
+  "instructions": {
+    "title": "Diga-lhe o que deve fazer",
+    "items": [
+      "As <strong>Instruções</strong> são onde começa cada execução. Diga para que serve o agente, como deve trabalhar e quando deve perguntar. São guardadas como o documento <code>AGENTS.md</code> do agente.",
+      "<strong>Mais opções</strong>, por baixo das instruções, contém <strong>Voz e maneira</strong>: a forma como o agente fala com as pessoas (escolha um estilo, como <strong>Breve e direto</strong>, e depois edite o texto) e a voz com que fala numa chamada. O seu estilo de trabalho fica guardado em <code>personality.md</code>.",
+      "<strong>Os seus documentos</strong> é o espaço de documentos próprio do agente. Coloque aí material de referência, que ele lê quando trabalha. Um documento pode ser partilhado de forma mais restrita do que o próprio agente.",
+      "Mantenha os segredos fora das instruções e dos documentos: quem pode ler os documentos do agente pode lê-los."
+    ]
+  },
+  "access": {
+    "title": "Escolha o que pode usar",
+    "intro": "Abra o separador <strong>Acesso</strong> do agente. Cada interruptor é guardado quando o carrega, e o interruptor de uma secção liga ou desliga a secção inteira.",
+    "items": [
+      "<strong>Ferramentas e apps</strong> — as ferramentas do próprio Nessie, como a pesquisa na web, os documentos e os tickets, e as apps que a sua equipa ligou.",
+      "<strong>Navegador na cloud</strong> — permite ao agente usar sites no navegador da equipa. Um proprietário ou administrador da organização ativa-o. Veja <browsers>agentes com navegador</browsers>.",
+      "<strong>Email</strong> — dá ao agente um endereço de email próprio.",
+      "<strong>Computadores, apps e pesquisa</strong> — os computadores onde pode trabalhar escolhem-se no separador <strong>Agentes</strong> de cada computador, as apps ligadas em <strong>Agentes com acesso</strong> de cada app, e a pesquisa na página do respetivo serviço. Cada linha liga para lá."
+    ],
+    "check": "<strong>Verificar acesso</strong> explica, por palavras simples, o que o agente pode alcançar e porquê.",
+    "protected": "O navegador na cloud, os projetos e outras ferramentas protegidas são concedidos por um proprietário ou administrador da organização.",
+    "figureAlt": "O separador Acesso de um agente, com interruptores para as suas ferramentas e apps ligadas",
+    "figureCaption": "Acesso: cada interruptor é guardado quando o carrega."
+  },
+  "email": {
+    "title": "Dar-lhe um endereço de email",
+    "steps": [
+      "No separador <strong>Acesso</strong> do agente, vá a <strong>Email</strong>.",
+      "Escreva o <strong>Nome antes do @</strong>. O Nessie indica se está <strong>Disponível</strong> ou <strong>Ocupado</strong>.",
+      "Ative <strong>Pode escrever emails para enviar</strong> se deve redigir respostas. Carrega em <strong>Enviar</strong> em cada uma.",
+      "Leia o correio dele em <strong>Atividade</strong> → <strong>Abrir o seu correio</strong>, ou em <strong>Abrir caixa de entrada</strong>. O correio movido para <strong>Spam</strong> é eliminado ao fim de sete dias; <strong>Repor na caixa de entrada</strong> traz um de volta."
+    ],
+    "note": "O email depende de como o seu Nessie está configurado. Quando não está, o separador indica <strong>O email ainda não está disponível aqui.</strong>"
+  },
+  "phone": {
+    "title": "A sua voz ao telefone",
+    "text": "<strong>Definições</strong> → <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os próprios números de telefone da equipa são configurados no Clients; veja <crm>números de telefone e canais de clientes</crm>."
+  },
+  "model": {
+    "title": "Escolha o seu modelo",
+    "steps": [
+      "Abra o separador <strong>Definições</strong> do agente e vá a <strong>Modelo</strong>.",
+      "Em <strong>Quão capaz deve ser?</strong>, escolha um nível. Cada um mostra, de forma aproximada, quantas respostas ou tarefas mais longas um número de créditos compra; um nível mais capaz pensa com mais profundidade e custa mais pelo mesmo trabalho.",
+      "Abra <strong>Mais opções</strong> para ver o modelo exato, o seu <strong>Esforço</strong> (o empenho com que o modelo pensa) e o <strong>Contexto de trabalho</strong>, que pode deixar o agente decidir o que manter em mente em tarefas longas."
+    ],
+    "notes": [
+      "Os modelos que a sua organização oferece são escolhidos em <strong>Admin</strong> → <strong>Modelos de IA</strong>. Um modelo que não encontra ainda não foi ativado aí.",
+      "Para executar um agente com um plano de IA que já paga, ligue-o em <strong>Contas ligadas</strong>. Um agente também pode executar-se num modelo do seu próprio computador; veja <localModels>modelos de IA nos seus próprios computadores</localModels>.",
+      "Se o modelo de um agente deixar de estar disponível, o separador Sobre indica-o, e o agente não inicia novo trabalho até escolher outro.",
+      "Para o executar num modelo que aloja, com Ollama ou outro servidor de modelos no seu próprio computador ou na rede local, veja <localModels>modelos de IA nos seus próprios computadores</localModels>. Os modelos locais nunca recorrem a um fornecedor na cloud."
+    ],
+    "computer": {
+      "title": "Executar com Codex ou Claude Code no seu computador",
+      "intro": "Se o Codex ou o Claude Code estiver instalado e com sessão iniciada num computador que emparelhou com o Nessie, o seu agente pode responder com ele. O agente mantém as suas instruções, ferramentas e conversas no Nessie; o programa no seu computador escreve cada resposta, com o seu próprio plano da OpenAI ou da Anthropic.",
+      "before": "Antes de começar: instale o Nessie Computer nesse computador e ligue-o a esta equipa (veja <computers>Nessie Computer</computers>), e inicie sessão no Codex ou no Claude Code aí. O Nessie Computer oferece por si cada programa com sessão iniciada à equipa; <strong>Disponibilizar</strong>, na sua secção de IA, está ativo, a menos que o tenha desligado.",
+      "steps": [
+        "Abra o separador <strong>Definições</strong> do agente e vá a <strong>Modelo</strong>.",
+        "Em <strong>Os seus computadores</strong>, escolha <strong>Codex em</strong> ou <strong>Claude Code em</strong>, seguido do nome do computador.",
+        "Leia a nota por baixo do campo: indica que os pedidos e as respostas vão para a OpenAI ou para a Anthropic, ao abrigo do seu plano. Guarde."
+      ],
+      "wordsIntro": "Quando o programa não consegue responder, o campo de modelo do agente, o <strong>IA que corre neste computador</strong> do computador e a conversa indicam porquê:",
+      "words": [
+        "<strong>Desativado em</strong> o computador: desligou <strong>Disponibilizar</strong> no Nessie Computer aí. Volte a ativá-lo.",
+        "<strong>Sessão terminada</strong>: execute <code>codex</code> ou <code>claude</code> nesse computador e inicie sessão.",
+        "<strong>Não instalado</strong> no computador: o programa ou a conta que adicionou já não existe. Instale-o e inicie sessão.",
+        "<strong>Offline</strong> ou <strong>Em pausa</strong>: o Nessie Computer não está a correr aí, ou pô-lo em pausa."
+      ],
+      "notes": [
+        "Os pedidos e as respostas não ficam no seu computador: vão para a OpenAI (Codex) ou para a Anthropic (Claude Code), ao abrigo do seu próprio plano. O Nessie não cobra qualquer taxa de inferência por eles nem usa créditos da equipa.",
+        "Só o proprietário do computador o pode escolher, para os seus próprios agentes. Num agente da equipa, os colegas só podem falar com o agente no seu computador enquanto partilhar esse computador com toda a equipa.",
+        "O programa nunca executa ferramentas por si. Propõe-nas, e o Nessie executa-as com as permissões do próprio agente, como acontece com qualquer outro modelo.",
+        "Não lhe é pedida uma janela de contexto: o programa gere a sua própria."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Quem o pode usar e quem o pode alterar",
+    "items": [
+      "<strong>Privado</strong> — só você pode ver e enviar mensagens ao agente, e ele trabalha apenas na sua conversa privada consigo.",
+      "<strong>Partilhado</strong> — o agente pode trabalhar em canais partilhados. As pessoas que podem ver esses canais conseguem encontrá-lo; as que podem publicar neles conseguem dirigir-se-lhe. Adicione-o a um canal em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal.",
+      "Se um agente é privado ou partilhado escolhe-se quando é criado e não pode ser alterado depois."
+    ],
+    "ownershipIntro": "<strong>Definições</strong> → <strong>Propriedade</strong> indica quem gere o agente:",
+    "ownership": [
+      "<strong>Propriedade sua</strong> — você, e os proprietários e administradores da organização, podem alterá-lo.",
+      "<strong>Transferir a propriedade para a equipa</strong> — todos os que chegam ao agente através de um canal podem então editar as suas instruções, modelo, ferramentas e limites. Aparece como <strong>Propriedade da equipa</strong>.",
+      "<strong>Assumir a propriedade</strong> — torna de novo seu um agente da equipa, para que só você e os proprietários e administradores da organização o possam editar."
+    ],
+    "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o instalar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
+    "figureAlt": "O separador Definições de um agente: nome, descrição curta, nível de modelo e voz telefónica",
+    "figureCaption": "Definições: quem é e o que o executa."
+  },
+  "memories": {
+    "title": "O que se lembra",
+    "intro": "Os agentes aprendem enquanto trabalham: a forma como prefere ser tratado, os passos de um trabalho que correram bem, factos sobre o seu trabalho. O separador <strong>Memórias</strong> mostra o que um agente aprendeu.",
+    "items": [
+      "<strong>Suas</strong> reúne a forma como prefere ser tratado e o que o agente aprendeu consigo. <strong>Partilhadas com a equipa</strong> reúne o que ele guarda para todos.",
+      "Escolha uma memória para ver onde foi aprendida. <strong>Corrigir</strong> guarda a sua correção como rascunho, e a versão em uso mantém-se em uso até lá. <strong>Esquecer</strong> remove-a para todos a quem estava destinada.",
+      "O interruptor <strong>Guardar memórias para este agente</strong> impede-o de aprender. As memórias existentes continuam legíveis, para que as possa esquecer."
+    ],
+    "note": "Só vê as memórias aprendidas em locais que pode abrir.",
+    "figureAlt": "O separador Memórias de um agente, com uma memória aberta ao lado da lista",
+    "figureCaption": "Memórias: leia, corrija ou esqueça o que o agente aprendeu."
+  },
+  "specialists": {
+    "title": "Dar-lhe uma equipa de especialistas",
+    "intro": "Um agente pode entregar partes de um trabalho a outros agentes: um investigador, um revisor, um redator. Cada especialista é um agente comum, com o seu próprio modelo, instruções e acesso.",
+    "steps": [
+      "Abra o separador <strong>Subagentes</strong> do agente coordenador.",
+      "Carregue em <strong>Adicionar especialista</strong> e escolha o agente em <strong>Escolher um agente</strong>.",
+      "Em <strong>Responsabilidade</strong>, indique quando pedir a este especialista, o que deve devolver e como o coordenador o verifica.",
+      "Carregue em <strong>Adicionar especialista</strong>. Mais tarde, desative <strong>Disponível para delegação</strong> para deixar de lhe entregar trabalho, ou <strong>Remover</strong> da equipa."
+    ],
+    "notes": [
+      "O Designer de Agentes pode desenhar a equipa completa consigo na sua conversa, e mostra o diagrama antes de a guardar.",
+      "Um coordenador nunca empresta o seu próprio acesso. Cada especialista trabalha com a sua configuração e com o acesso da pessoa que pediu.",
+      "Para um único trabalho, um agente pode também iniciar um ajudante temporário. Os ajudantes aparecem em <strong>Atividade</strong> → <strong>Ajudantes que iniciou</strong> e nunca são guardados na equipa.",
+      "Quando um trabalho está em curso, selecione-o no diagrama para ver os seus ramos; <strong>Parar trabalho</strong> para-o."
+    ],
+    "figureAlt": "Uma equipa de especialistas desenhada como diagrama: um agente coordenador com um gestor de projeto, um investigador e um revisor",
+    "figureCaption": "Uma equipa é mostrada como diagrama antes de ser guardada."
+  },
+  "delete": {
+    "title": "Eliminar um agente",
+    "text": "Abra <strong>Admin</strong> → <strong>Agentes</strong> na equipa do agente. Pode eliminar os seus próprios agentes; os proprietários e administradores da organização podem também eliminar agentes partilhados. Use o botão de eliminar da linha, ou abra o agente → <strong>Definições</strong> → <strong>Eliminar este agente</strong>. A confirmação oferece <strong>Transferir ZIP</strong>, para que possa guardar primeiro os seus documentos. O ZIP inclui os ficheiros carregados, o texto dos documentos, as folhas de cálculo e as pastas, até 500 itens e 60 MiB de conteúdo de ficheiros. Uma transferência falhada deixa o agente e os seus documentos no lugar. Escolha <strong>Eliminar agente</strong> para remover o agente e as suas pastas de documentos, eliminar os seus gatilhos e cancelar as execuções em curso. As mensagens e referências anteriores permanecem em <strong>Agente retirado</strong>."
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "items": [
+      "<strong>Fornecido pelo Nessie</strong> — um agente integrado. Pode ler a sua página, mas a sua configuração só muda quando o Nessie é atualizado.",
+      "<strong>Privado</strong> / <strong>Partilhado</strong> — quem pode ver e usar o agente.",
+      "<strong>Propriedade sua</strong> / <strong>Propriedade da equipa</strong> — quem o pode alterar.",
+      "<strong>Ajudante</strong> — um agente temporário que outro agente iniciou para parte do seu trabalho.",
+      "<strong>Precisa de atenção</strong> — no separador Sobre: algo impede o agente de trabalhar como devia, como um modelo que já não é oferecido ou um agendamento que parou. Liga para a correção."
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Um agente pertence a uma só equipa. As outras equipas da sua organização nunca veem o agente, as suas conversas ou os seus documentos.",
+      "Ninguém mais vê os seus agentes privados, nem mesmo os proprietários e administradores da organização.",
+      "Cada email que um agente escreve aguarda que uma pessoa carregue em <strong>Enviar</strong>.",
+      "Para falar com os agentes, orientar o seu trabalho e responder ao que pedem, veja <conversations>trabalhar com um agente</conversations>."
+    ]
+  }
+}
