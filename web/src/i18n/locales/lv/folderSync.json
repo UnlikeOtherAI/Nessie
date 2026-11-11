@@ -1,0 +1,87 @@
+{
+  "intro": "Mapju sinhronizācija glabā jūsu komandas dokumentu kopiju mapē jūsu pašā datorā. Ja tur maināt failu, Nessie saņem izmaiņu; ja to maināt Nessie, mape seko. Izmantojiet to, lai strādātu savās parastajās lietotnēs vai lai saglabātu dokumentus rokas tuvumā bezsaistē.",
+  "sections": {
+    "where": {
+      "title": "Kur to atrast",
+      "items": [
+        "Jūsu datorā: lietotne <strong>Nessie Computer</strong> → <strong>Dokumenti</strong>.",
+        "Nessie: <strong>Admin</strong> → <strong>Datori</strong> → jūsu dators → <strong>Sinhronizēt</strong>.",
+        "Dokumentos piezīme ekrāna apakšā saka <strong>Sinhronizēts ar</strong> jūsu datoru vai ka sinhronizācijai nepieciešama jūsu rīcība. Nospiediet to, lai atvērtu lapu Sinhronizācija."
+      ]
+    },
+    "before": {
+      "title": "Pirms sākat",
+      "items": [
+        "Instalējiet Nessie Computer datorā un savienojiet to ar savu kontu. Skatiet <computers>Nessie Computer iestatīšana</computers>.",
+        "Dators jāpieder tikai jums. Sinhronizācija netiek piedāvāta datoram, kas kopīgots ar komandu."
+      ]
+    },
+    "turnOn": {
+      "title": "Ieslēdziet to",
+      "steps": [
+        "Nessie Computer atveriet <strong>Dokumenti</strong>.",
+        "Nospiediet <strong>Izvēlēties mapi…</strong> un izvēlieties, kur jāglabā dokumenti. Nessie iesaka Nessie mapi jūsu Dokumentu mapē.",
+        "Ieslēdziet <strong>Glabāt kopiju</strong> jūsu komandas dokumentu <strong>šajā datorā</strong>. Ja mapē jau ir faili, lietotne jautā, vai tos pievienot Nessie.",
+        "Nospiediet <strong>Atļaut Nessie</strong>. Nessie atver jūsu datora lapu <strong>Sinhronizācija</strong>, kas saka <strong>Gaida jūs</strong>.",
+        "Izlasiet, ko nozīmē atļaut, un pēc tam nospiediet <strong>Atļaut sinhronizāciju šajā datorā</strong>. Pirmā kopija sākas; lapa rāda <strong>Sāk</strong>, pēc tam <strong>Sinhronizē</strong>, pēc tam <strong>Atjaunināts</strong>."
+      ],
+      "after": [
+        "Atļaujot, sinhronizācija darbojas jūsu vārdā: tā kopē katru dokumentu, ko varat lasīt šajā komandā, arī sensitīvos un ierobežotos, un ieraksta jūsu izmaiņas atpakaļ ar jūsu piekļuvi. Kopijas datorā nav šifrētas, tāpēc ikviens, kas var izmantot šo datora kontu, var tās lasīt."
+      ]
+    },
+    "what": {
+      "title": "Kas ir mapē",
+      "items": [
+        "<strong>Mapes</strong> parādās kā mapes, pa vienai katrai telpai un projektam, ko varat lasīt, ar jūsu pašiem dokumentiem zem Mani dokumenti.",
+        "<strong>Augšupielādētie faili</strong> saglabā savu oriģinālo formātu un sinhronizējas abos virzienos, kad tos varat rediģēt.",
+        "<strong>Dokumenti</strong> kļūst par Markdown (.md) failiem un sinhronizējas abos virzienos. Dokuments ar formatējumu, ko Markdown fails nevar saturēt, datorā ir tikai lasāms.",
+        "<strong>Izklājlapas</strong> kļūst par .xlsx failiem no pēdējās saglabātās versijas un datorā ir tikai lasāmas. Rediģējiet tās Nessie."
+      ],
+      "after": [
+        "Netiek kopēts: aģentu paši dokumenti, dokumenti, kas kopīgoti ar jums pa vienam, arhivēti dokumenti, saites un īsceļi, un faili, kas lielāki par 5 GB. Jauna izklājlapa parādās, kad tiek saglabāta tās pirmā versija."
+      ]
+    },
+    "decide": {
+      "title": "Kad sinhronizācijai nepieciešama jūsu rīcība",
+      "text": [
+        "Sinhronizācija lielāko daļu lietu nokārto pati. Kad tā nevar, lapa Sinhronizācija saka <strong>Nepieciešama jūsu rīcība</strong>, un piezīme Dokumentos saka, ka sinhronizācijai nepieciešama jūsu rīcība."
+      ],
+      "items": [
+        "<strong>Nepieciešams jūsu lēmums</strong> — fails tika mainīts abās vietās vienlaikus. Abas versijas tiek saglabātas. Nospiediet <strong>Paturēt manējo</strong>, <strong>Paturēt Nessie</strong> vai <strong>Atvērt dokumentu</strong>, lai vispirms apskatītu.",
+        "<strong>Dzēšanas, kas gaida jūs</strong> — daudzi faili datorā tika dzēsti vienlaikus. Nessie tos saglabā, līdz izvēlaties <strong>Atjaunot failus</strong> vai <strong>Dzēst arī Nessie</strong>.",
+        "<strong>Ziņas no sinhronizācijas</strong> — ko sinhronizācija nokārtoja pati, piemēram, rediģēšana failā, kas ir tikai lasāms un blakus saglabāts. Nospiediet <strong>Noraidīt</strong>, kad vienu esat izlasījis."
+      ],
+      "after": [
+        "Nessie Computer ir savs saraksts <strong>Failu pārbaude</strong> tiem pašiem lēmumiem, un tas glabā failus, ko sinhronizācija noņēma, sadaļā <strong>Dzēstie faili</strong> 30 dienas."
+      ]
+    },
+    "stop": {
+      "title": "Pauzējiet vai izslēdziet to",
+      "items": [
+        "<strong>Pauzēt</strong> aptur visu, kas pārvietojas starp Nessie un datoru, līdz nospiežat <strong>Atsākt</strong>.",
+        "<strong>Izslēgt</strong> aptur sinhronizāciju. Faili, kas jau ir datorā, paliek tur; nekas netiek dzēsts."
+      ]
+    },
+    "words": {
+      "title": "Ko nozīmē vārdi",
+      "items": [
+        "<strong>Atjaunināts</strong> — mape atbilst Nessie.",
+        "<strong>Sinhronizē</strong> — faili tiek atjaunināti.",
+        "<strong>Nepieciešama jūsu rīcība</strong> — kaut kas gaida jūsu lēmumu.",
+        "<strong>Pauzēts</strong> — jūs to pauzējāt.",
+        "<strong>Apturēts</strong> — sinhronizācija vairs nevar rīkoties jūsu vārdā, piemēram, tāpēc, ka mainījās jūsu piekļuve. Nospiediet <strong>Atļaut vēlreiz</strong>.",
+        "<strong>Bezsaistē</strong> — dators nav savienots. Izmaiņas gaida abās pusēs.",
+        "<strong>Mape nav atrodama</strong> vai <strong>Disks pilns</strong> — novērsiet to datorā, un sinhronizācija turpinās."
+      ]
+    },
+    "good": {
+      "title": "Noderīgi zināt",
+      "items": [
+        "Sinhronizācija aptver vienu komandu vienlaikus un visu, ko tajā varat lasīt. Atsevišķas mapes izvēlēties nevar.",
+        "Failus nevar pārvietot starp telpām sinhronizētajā mapē. Pārvietojiet tos Nessie.",
+        "Organizācijas īpašnieki un administratori var redzēt, ka dators sinhronizējas, un to izslēgt, bet nekad neredz failu nosaukumus.",
+        "Visu pārējo par dokumentiem skatiet sadaļā <documents>Dokumenti</documents>."
+      ]
+    }
+  }
+}
