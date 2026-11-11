@@ -61,6 +61,9 @@ const MAX_MEMORY_RESULTS = 5
  */
 export const CONTAINED_RECALL_DEPTH = 3
 
+/** The admitted-version marker of a thought read as an earlier, replaced version (`replacedVersion`). */
+export const REPLACED_THOUGHT_VERSION = 'replaced'
+
 /**
  * The structural facts delegation and containment are decided on, as a run
  * carries them. One reading for recall, history and the transcript alike.
@@ -428,7 +431,9 @@ export const recallMemories = async (
       learned.lineages.filter((lineage) => !taken.has(lineage.thoughtId)))
   }
   for (const memory of [...personal.memories, ...results]) context.consumedSources.recordAdmittedVersion?.({
-    kind: 'thought', id: memory.id, version: '1', hash: hashJsonValue(memory.content),
+    // An earlier version is its own version, so a later recheck reads it through the same history gate.
+    kind: 'thought', id: memory.id, version: options.replacedVersion ? REPLACED_THOUGHT_VERSION : '1',
+    hash: hashJsonValue(memory.content),
   })
   return { learned: learned?.learned ?? null, lineages: takenLineages, memories: [...personal.memories, ...results] }
 }

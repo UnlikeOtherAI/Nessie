@@ -392,7 +392,7 @@ runDatabaseTest('a replaced memory stays out of search and comes back, through t
     await pool.query(`UPDATE thoughts SET metadata = metadata || '{"remember_admission":"forgotten"}'::jsonb
       WHERE id = $1::uuid`, [forgotten])
 
-    const { context } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    const { context, sink } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
     const plain = await runMemorySearchTool(context, { query: current })
     assert.deepEqual(memoryIdsIn(plain), [current], 'only the current version, without history')
     const withHistory = await runMemorySearchTool(context, { history: true, query: current })
@@ -402,5 +402,14 @@ runDatabaseTest('a replaced memory stays out of search and comes back, through t
     assert.ok(withHistory.indexOf(before) < withHistory.indexOf(oldest), 'newest replacement first')
     assert.ok(!withHistory.includes(finance), 'a version the developer may not open is not shown')
     assert.ok(!withHistory.includes(forgotten), 'a forgotten version is never shown')
+    // The run rechecks what it read before the next model call; an earlier version passes as one.
+    const read = sink.admittedVersions!().find(source => source.kind === 'thought' && source.id === before)
+    assert.equal(read?.version, 'replaced')
+    const deps = { prisma, searchConfig: { pool, modelClient: context.memoryCaptureConfig!.modelClient } } as never
+    await authorizeMemorySource(deps, { actorContext: context.actorContext } as never, context.runContext!, read!)
+    await pool.query(`UPDATE thoughts SET metadata = metadata || '{"remember_admission":"forgotten"}'::jsonb
+      WHERE id = $1::uuid`, [before])
+    await assert.rejects(authorizeMemorySource(deps, { actorContext: context.actorContext } as never,
+      context.runContext!, read!), /withdrawn|no longer readable/, 'forgetting it withdraws the read')
   })
 })
