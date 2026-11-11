@@ -1,0 +1,56 @@
+{
+  "intro": [
+    "Většina obchodního dne není prodej. Je to sestavování seznamu, psaní první zprávy, pamatování si navazujících kroků a zjišťování, co firma dělá, ještě před hovorem. Tuhle část dělají agenti Nessie. Vaši obchodníci si zachovávají část, která vyžaduje člověka: rozhovor s někým, kdo je připraven.",
+    "Proto to není jen úspora. Tým, který už nedělá vlastní rutinní práci, mluví za den s více teplými leady, než dřív za týden, a teplý lead, na který se včas naváže, se promění v obchod. Ponechte si obchodní tým; dejte mu agenty; sledujte, jak počet konverzací roste."
+  ],
+  "legwork": {
+    "title": "Rutinní práci dělají agenti",
+    "items": [
+      "<strong>Seznamy leadů sestavené z výzkumu.</strong> Pojmenujte trh — každou řemeslnou pivnici v zemi, každý architektonický ateliér v kraji — a agenti projdou adresáře, weby a stránky na sociálních sítích a sestaví seznam v CRM s tím, co každý potenciální zákazník už nakupuje.",
+      "<strong>První kontakt tak, jak zvolíte.</strong> Nejdřív SMS, e-mail nebo hovor z vlastního čísla agenta. Strategie se domluví s vašimi obchodníky v <code>#sales</code> a každá dávka odejde, až ji člověk schválí.",
+      "<strong>Navazující kroky, které nikdy neuklouznou.</strong> Na každou odpověď se odpoví a na každé ticho se v den, který nastavíte, navazuje. Otázka „Můžeme vám poslat e-mail s naší nabídkou?“ se stane nabídkou, odeslanou ve chvíli, kdy potenciální zákazník řekne ano.",
+      "<strong>Nabídky, které odpovídají vašim zásobám.</strong> Než nabídka odejde, agent přečte váš systém skladů, takže nikdy neslíbí produkt, který už nemáte.",
+      "<strong>Teplé leady předané lidem.</strong> Ve chvíli, kdy má potenciální zákazník zájem, agent předá konverzaci obchodníkovi i s celou historií a ustoupí stranou."
+    ]
+  },
+  "research": {
+    "title": "Výzkum a sledování zakázek",
+    "text": "Některá práce se neprodává; nalézá se. Řekněte svému obchodnímu agentovi, aby prozkoumal vše po celé Velké Británii, a udělá to: načte každý úřad a správní oblast, zmapuje jejich portál zakázek a zkontroluje je podle plánu, který nastavíte, se svým vlastním <browsers>prohlížečem</browsers>. Požádejte ho, aby sledoval i největší firmy, a přečte jejich oznámení, jestli něco nepotřebuje to, co děláte. Když v pondělí přijde stavební firma nebo architektonický ateliér, zakázky, které stojí za nabídku, jsou připravené a čekají na zpracování a člověk odpovědný za ně schválí ty, které se budou sledovat.",
+    "demo": {
+      "source": "Portály · 317 úřadů",
+      "query": "váš obor",
+      "found": ["Leeds CC · přístavba základní školy", "Bristol CC · rekonstrukce knihovny", "Kent CC · rámcová smlouva na 40 domů"],
+      "chip": "4 návrhy připravené na 8:00"
+    }
+  },
+  "people": {
+    "title": "Vaši obchodníci zůstávají u kormidla",
+    "text": "Nessie je nejdřív komunikační platforma. Strategie je rozhovor mezi vašimi obchodníky a agenty v kanálu, ne nastavení. Agenti navrhnou dávku; člověk ji schválí. Odpověď, o které si agent není jistý, se zvedne ve vlákně. Když agenta někdo opraví, může ho požádat, aby si poučení uložil, a později v té samé místnosti z něj mohou čerpat ostatní práce. Poučení je poznámka, kterou agent čte, ne přeučený model. Nikdo není mimo smyčku a nikdo nepřichází o práci.",
+    "items": [
+      "Každou dávku oslovení a každou nabídku schvaluje člověk.",
+      "Každá zpráva, kterou agent odeslal, je v záznamu CRM i ve vlákně, aby ji mohl číst kdokoli z týmu.",
+      "Potenciální zákazník, který chce mluvit s člověkem, ho dostane i s celou historií."
+    ]
+  },
+  "setup": {
+    "title": "Nastavte svého prvního výzkumného agenta",
+    "text": "Začněte s něčím, co už máte: s tabulkou firem v Dokumentech. Výzkumný agent ji přečte, zkontroluje každou firmu na webu, uchová, co našel, v CRM a každé firmě, která stojí za kontakt, napíše první zprávu. Zprávy čekají na člověka ve frontě K odeslání.",
+    "steps": [
+      "Vytvořte sdíleného agenta a řekněte mu úkol: zkoumat, zaznamenávat, připravovat, nikdy neodesílat.",
+      "Sdílejte složku se seznamem a svou nabídku s agentem a nechte ho prohledávat web.",
+      "Nechte ho číst a zapisovat záznamy CRM, aby každý údaj byl uložen se svým zdrojem.",
+      "Přidejte ho do e-mailového kanálu, ze kterého by zprávy odcházely, s rolí, která pomáhá jen na vyžádání.",
+      "Požádejte ho o jednu firmu. Zkontrolujte záznam i zprávu, opravte, co je špatně, a pak si řekněte o další."
+    ],
+    "figure": {
+      "alt": "Fronta K odeslání: připravené e-maily ke kontrole, jeden otevřený s důvodem, proč agent vybral tu osobu, co zjistil a jeho důkazy.",
+      "caption": "Každá zpráva čeká ve frontě K odeslání s důvody a důkazy agenta. Člověk ji odešle, vrátí agentovi k přepsání, nebo přeskočí."
+    },
+    "guide": "Každý krok, s přesnými přepínači a tím, jak vypadá dobrý výzkum, je v <guide>Nastavení výzkumného obchodního agenta</guide>."
+  },
+  "see": {
+    "title": "Podívejte se, jak to vypadá ve vašem oboru",
+    "text": "Stránka <brewery>pivovaru</brewery> sleduje strategii založenou na SMS napříč každou hospodou v zemi; stránky <architects>architektonického ateliéru</architects> a <builders>stavební firmy</builders> sledují úřady a zakázky; stránka <recruiters>náboru</recruiters> shání kandidáty přes noc. Stejné mechanismy běží v <crm>CRM, telefonních číslech a sdílených schránkách</crm>.",
+    "cta": "Požádat o pozvánku"
+  }
+}
