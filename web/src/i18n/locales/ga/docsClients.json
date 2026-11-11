@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Is in Clients a mhaireann gach comhrá le custaiméir, cibé cainéal a tháinig sé air: ríomhphost, teachtaireacht téacs, Facebook, Instagram nó comhrá ar do shuíomh gréasáin. Oibríonn d’fhoireann agus do ghníomhairí sa bhosca isteach céanna, ionas gur féidir le duine a fheiceáil cad a dúirt gníomhaire, comhrá a ghlacadh thar ceann an ghníomhaire agus é a thabhairt ar ais."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Brúigh <strong>Clients</strong> sa phríomhnascleanúint. Osclaíonn sé ar an <strong>Dashboard</strong>.",
+      "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>.",
+      "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
+      "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "An chéad uair a osclaíonn tú Clients, tairgeann sé <strong>Bain triail as Clients saor in aisce ar feadh míosa</strong>. Ní ghearrtar aon rud go dtí go roghnaíonn tú plean.",
+      "Tagann comhráite nuair a bhíonn cainéal nasctha. Déanann riarthóir é sin uair amháin; féach <channels>Cainéil custaiméirí</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Tosaigh an lá ar an Dashboard",
+    "text": [
+      "Taispeánann an <strong>Dashboard</strong> cé mhéad custaiméir atá ag gach céim saoil, teagmhálaithe a d’fhéadfadh a bheith ina dhuine amháin, na comhráite oscailte, cé san fhoireann atá ar líne, agus cé mhéad comhrá a osclaíodh agus a dúnadh le déanaí. Osclaíonn gach uimhir an liosta taobh thiar di. Feiceann foireann nua treoir shocraithe ghearr anseo ina ionad: <strong>Nasc cainéal</strong>, ansin <strong>Socraigh cé a fhreagraíonn</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Freagair comhrá",
+    "steps": [
+      "Oscail <strong>Bosca isteach</strong> › <strong>Neamhshannta</strong> chun a fheiceáil cad nach nglacann duine ar bith leis, nó <strong>Liomsa</strong> do do chuid féin. Úsáid <strong>Taispeáin</strong> chun a athrú go <strong>Fanann is faide</strong>.",
+      "Oscail comhrá. Tá sonraí an chustaiméara in aice leis: a thaifead, a chainéil eile, agus a ríomhphoist agus a uimhreacha.",
+      "Brúigh an cnaipe sannaí agus roghnaigh <strong>Sann dom</strong>, ionas go mbeidh a fhios ag an bhfoireann gurb leatsa é.",
+      "Scríobh sa bhosca faoi <strong>Freagair</strong> agus brúigh <strong>Seol</strong>. Clóscríobh / chun freagra sábháilte a chur isteach. Ar ríomhphost, scríobhann <strong>Dréachtaigh le AI</strong> an chéad leagan duit le cur in eagar.",
+      "Athraigh go <strong>Nóta</strong> chun rud a fhágáil nach bhfeiceann ach d’fhoireann, agus brúigh <strong>Cuir nóta leis</strong>.",
+      "Nuair a bheidh sé déanta, brúigh <strong>Réitigh</strong>. Mura dtagann ach an custaiméir, roghnaigh <strong>Ag fanacht ar an gcustaiméir</strong> ón saighead in aice leis."
+    ],
+    "after": [
+      "Is féidir teachtaireacht nach dteastaíonn freagra uaithi, mar shampla buíochas, a mharcáil <strong>Níl freagra de dhíth</strong> óna roghchlár, ionas nach gcomhairítear an comhrá mar fhanacht a thuilleadh."
+    ],
+    "figure": {
+      "alt": "Comhrá Facebook sa bhosca isteach Clients tar éis Tóg seilbh, le Atosaigh freagraí uathoibríocha os cionn na dteachtaireachtaí agus an bosca freagartha faoi.",
+      "caption": "Tar éis Tóg seilbh freagraíonn tú féin; tugann Atosaigh freagraí uathoibríocha an comhrá ar ais don ghníomhaire."
+    }
+  },
+  "agents": {
+    "title": "Oibrigh leis an ngníomhaire ar chomhrá",
+    "text": [
+      "Deir líne os cionn an bhosca freagartha cad atá ar siúl ag gníomhaire an chainéil: ag freagairt go huathoibríoch, ag dréachtú freagraí le ceadú, nó ag fanacht go dtí go n-iarrtar air. Nuair nach bhfuil an gníomhaire cinnte, deir sé sin ansin — <em>d’iarr cabhair</em> — agus tagann an comhrá le feiceáil sa Bhosca isteach.",
+      "Brúigh <strong>Tóg seilbh</strong> chun freagairt tú féin; stopann an gníomhaire ag freagairt sa chomhrá sin. Brúigh <strong>Atosaigh freagraí uathoibríocha</strong> chun é a thabhairt ar ais, nó <strong>Atosaigh dréachtú</strong> ar ríomhphost. Tá <strong>Athbhreithnigh</strong> ar dhréacht a fhanann leat. Taispeánann <strong>Gníomhaíocht gníomhaire</strong> gach rud a rinne an gníomhaire ar an gcainéal."
+    ]
+  },
+  "translate": {
+    "title": "Léigh agus freagair i ngach teanga",
+    "text": [
+      "Socraigh na teangacha a labhraíonn tú faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Teangacha & aistriúchán</strong>, agus an aistrítear comhráite nua go huathoibríoch nó nuair a iarrann tú. I gcomhrá, taispeánann <strong>Aistrigh teachtaireacht</strong> teachtaireacht i do theanga, agus téann <strong>Taispeáin an bunaidh</strong> ar ais. Scríobh do fhreagra i do theanga féin: deir an bosca freagartha cén teanga a gheobhaidh an custaiméir é, agus aistríonn Nessie é sula seoltar é."
+    ]
+  },
+  "savedReplies": {
+    "title": "Úsáid freagraí arís le freagraí sábháilte",
+    "text": [
+      "Coinníonn <strong>Admin</strong> › <strong>Clients</strong> › <strong>Freagraí sábháilte</strong> freagraí gearra a thugann d’fhoireann go minic. I ngach freagra, clóscríobh / nó brúigh cnaipe na bhfreagraí sábháilte chun ceann a chur isteach. Is féidir rud ar bith a scríobh a choinneáil le <strong>Sábháil an méid a scríobhadh mar fhreagra…</strong>; sábháiltear é mar dhréacht agus léirítear é sa liosta nuair a fhoilsítear é."
+    ]
+  },
+  "tasks": {
+    "title": "Coinnigh súil ar leanúintí i dTascanna",
+    "text": [
+      "Liostálann <strong>Tascanna</strong> na gníomhartha a gheall d’fhoireann do chustaiméir: glao ar ais Dé hAoine, an luachan a sheoladh. Cuir ceann leis ó thaifead duine nó gnólachta le <strong>Chéad chéimeanna eile</strong> nó <strong>Cuir leanúint leis</strong>. Scagaigh de réir <strong>Sannta do</strong> agus <strong>Taispeáin</strong> — <strong>Oscailte</strong>, <strong>Thar am</strong> nó <strong>Stair</strong> — agus oscail tasc chun <strong>Marcáil déanta</strong>, dáta nua a roghnú nó meabhrúchán a shocrú."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Liomsa",
+        "meaning": "Comhráite sannta duitse."
+      },
+      {
+        "term": "Neamhshannta",
+        "meaning": "Comhráite nach nglac duine ar bith leo go fóill."
+      },
+      {
+        "term": "Teastaíonn freagra",
+        "meaning": "Scríobh an custaiméir ar deireadh agus tá sé ag fanacht ar fhreagra."
+      },
+      {
+        "term": "Ag fanacht ar an gcustaiméir",
+        "meaning": "Fhreagair tusa agus tá tú ag fanacht orthu."
+      },
+      {
+        "term": "Réitithe",
+        "meaning": "Mharcáil duine éigin san fhoireann déanta é."
+      },
+      {
+        "term": "Dúnta tar éis neamhghnímh",
+        "meaning": "Dhún sé leis féin tar éis tamaill gan teachtaireachtaí."
+      },
+      {
+        "term": "Saolré",
+        "meaning": "An chéim ina bhfuil custaiméir, ó ionchas go cliant, mar a thugann do CRM air."
+      },
+      {
+        "term": "Seachadadh gan deimhniú",
+        "meaning": "Ghlac an cainéal le do fhreagra ach níor dúirt sé riamh an ndeachaigh sé i gcion."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Nascann riarthóirí cainéil; is féidir le gach duine san fhoireann freagairt, sannadh agus réiteach.",
+      "Seolann gníomhaire líon teoranta de fhreagraí uathoibríocha in aghaidh na huaire agus an lae do chomhrá amháin, ansin cuireann sé ar sos é agus deir sé sin.",
+      "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara amháin. Insíonn an bosca freagartha duit nuair a dhúnann an fhuinneog sin.",
+      "Tá boscaí poist a nascann tú mar thú féin faoi <strong>Boscaí poist</strong> sa roghchlár céanna. Is do do phost féin iad, ní bosca isteach na foirne."
+    ]
+  }
+}
