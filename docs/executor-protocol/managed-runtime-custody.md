@@ -45,10 +45,13 @@ root host execution. Conversely, any live elevated product runtime blocks person
 activation for its entire lifetime. The root controller never reads provider
 credentials or supplies tokens to another process.
 
-This is creation/lifetime custody, not a sandbox. While a personal profile is
-protected, all arbitrary terminal, coding and custom stdio execution is refused,
-including private-owner work. Existing host leases block activation; they are not
-silently terminated. Trusted control/inference code still rechecks its guard.
+This is creation/lifetime custody, not a sandbox. A protected profile refuses no
+terminal, coding or custom stdio execution, and none of them blocks activation
+(Ondrej, 11 November 2026; the executor's `SECURITY.md`). The host
+leases, `managed-host-check` and machine host lease described below are what
+versions through 1.0.40 took; later versions take none, and the macOS and Linux
+inventories no longer count a program a runtime started. Trusted
+control/inference code still rechecks its guard.
 Clearing the last fence requires credential deletion and positive credential-process
 clearance, independently of provider usage or pending receipt settlement.
 

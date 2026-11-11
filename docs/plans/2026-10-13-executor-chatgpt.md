@@ -6,6 +6,14 @@ All identified design blockers are resolved; implementation may proceed against
 this plan. Approval is a design review, not OpenAI partner approval or a
 substitute for implementation tests, rendered/native flows or live verification.
 
+Changed on 11 November 2026: wherever this plan refuses unisolated terminal,
+coding and custom stdio-MCP execution while a profile is protected (the custody
+barrier, the shared admission lock, the first-use explanation and the Host
+boundary row), that rule no longer holds. A signed-in plan and the programs
+agents start share the computer, by the owner's decision; the current boundary
+is the executor's `SECURITY.md` and
+[executor personal inference](../standards/executor-personal-inference.md).
+
 Background controls and Windows/macOS implementation are integrated as of
 2026-10-14. The local console owns account and computer-level background consent;
 the saved private automation owns its explicit grant. The installed Linux mock

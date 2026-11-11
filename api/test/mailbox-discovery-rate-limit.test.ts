@@ -41,12 +41,18 @@ test('discovery is only limited on the write; reading connections is not', () =>
 })
 
 test('local daemon pairing is tight before proof and flood-limited after proof', () => {
+  // A model host spends one challenge per connection, so it does not share the
+  // pairing challenge's allowance: one failing host used all of it.
   assert.equal(
     resolveGlobalRateLimitBucket({
       isPublic: true,
       method: 'POST',
       routePath: '/api/local-inference/daemon/challenge',
     }),
+    'localInferenceChallengeIp',
+  )
+  assert.equal(
+    resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath: '/api/executor-daemon/challenge' }),
     'executorDaemonIp',
   )
   // Attempts, frames and heartbeats ride the host's signed socket now; only the
