@@ -19,6 +19,8 @@ import { resourceControl } from '../services/local-inference-resource.js'
 import { localInferenceHostComputers } from '@nessie/team-admin'
 import { authenticateLocalInferenceDaemonEnvelope } from '../services/local-inference-daemon-intake.js'
 import type { RouteDeps } from './types.js'
+import { registerPersonalConnectionModelRoutes } from './personal-connection-model.js'
+import { readPersonalConnectionModel } from '@nessie/team-admin'
 
 const withdrawnReason = (value: string | null) => {
   const parsed = LocalCliWithdrawReasonSchema.safeParse(value)
@@ -39,6 +41,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
   registerLocalInferenceDesktopEnrollmentRoute(app, deps)
   registerLocalInferenceAttemptRoutes(app, deps)
   registerLocalInferenceResourceRoutes(app, deps)
+  registerPersonalConnectionModelRoutes(app, deps)
   app.get('/api/local-inference/hosts', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
@@ -93,11 +96,16 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       const source = host.inferenceResourceId ? byResource.get(host.inferenceResourceId)?.inferenceSource : undefined
       return inventory.data.filter(model => host.role === 'chatgpt'
         ? model.inferenceSource?.kind === 'chatgpt' && model.inferenceSource.profileId === host.personalProfileId
+          && Boolean(model.providerModelId) && model.numCtxCap !== null && Boolean(model.maxOutputTokens)
+          && model.capabilities.includes('text')
           && sameExecutorInferenceSource(model.inferenceSource, source)
         : isExecutorLocalWeightsSource(model) && (model.cliEngine ?? null) === host.cliEngine)
     }
     const computers = await localInferenceHostComputers(prisma, { hostIds: rows.map((host) => host.id),
       organizationId: actor.tenant.organizationId, teamId: selectedTeamId })
+    const choices = new Map(await Promise.all(rows.filter(host => host.role === 'chatgpt').map(async host =>
+      [host.id, await readPersonalConnectionModel(prisma, { hostId: host.id,
+        organizationId: actor.tenant.organizationId, ownerUserId: actor.actor.actorId })] as const)))
     const now = Date.now()
     return createApiResponse(LocalInferenceHostListViewSchema.parse({
       chatgptAvailable: personalChatgptDeploymentAvailable(deps.config),
@@ -110,6 +118,10 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
         id: host.id,
         lastSeenAt: host.lastSeenAt?.toISOString() ?? null,
         models: visibleModels(host),
+        ...(host.role === 'chatgpt' ? { modelChoice: choices.get(host.id) ? {
+          revision: choices.get(host.id)!.revision, modelName: choices.get(host.id)!.modelName,
+          displayName: choices.get(host.id)!.displayName,
+          manifestDigest: choices.get(host.id)!.manifestDigest } : null } : {}),
         paused: host.pausedAt !== null,
         ...(host.role !== 'chatgpt' ? { sharedWithTeam: computers.get(host.id)?.sharedWithTeam ?? false } : {}),
         ...(host.role === 'local_cli' && host.cliEngine ? { cli: { engine: host.cliEngine,

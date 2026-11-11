@@ -490,7 +490,16 @@
       "disconnect": "Odpojit ChatGPT od Nessie",
       "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
       "disconnectTitle": "Odpojit ChatGPT od Nessie?",
-      "title": "Plány ChatGPT"
+      "title": "Plány ChatGPT",
+      "model": "Model",
+      "chooseModel": "Vyberte model",
+      "modelHelp": "Použije se pro vaše agenty využívající toto připojení.",
+      "modelSaving": "Ukládání modelu…",
+      "modelUnavailable": "{{model}} — nedostupný",
+      "modelBusy": "Počkejte na dokončení úloh využívajících toto připojení a pak model vyberte znovu.",
+      "modelChanged": "Připojení nebo seznam modelů se změnil. Obnovte stránku a vyberte znovu.",
+      "modelDenied": "Váš tým tento model nepovoluje. Vyberte jiný model.",
+      "modelFailed": "Model se nepodařilo uložit. Zkontrolujte připojení počítače a zkuste to znovu."
     },
     "openComputer": "Otevřít počítač",
     "advanced": "Pokročilé",

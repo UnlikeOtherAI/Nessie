@@ -26,6 +26,8 @@ export {
  */
 export const LocalInferenceHostListViewSchema = LocalInferenceHostListSchema.extend({
   hosts: z.array(z.intersection(LocalInferenceHostSchema, z.object({
+    modelChoice: z.object({ revision: z.number().int().positive(), modelName: z.string(), displayName: z.string(),
+      manifestDigest: z.string() }).strict().nullable().optional(),
     cli: z.object({
       engine: LocalCliEngineSchema,
       profileId: z.string().uuid().nullable(),
@@ -59,6 +61,7 @@ export const PrepareLocalInferenceBindingBodySchema = z.object({
 }).strict()
 
 export const LocalInferenceHeartbeatSchema = z.object({
+  displayLabel: z.string().trim().min(1).max(80).optional(),
   inventory: z.array(ObservedLocalModelSchema).max(100),
   paused: z.boolean(),
 }).strict()

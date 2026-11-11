@@ -432,7 +432,8 @@
     "test:e2e:super-users": "node e2e/admin-homes/super-users.mjs",
     "test:e2e:admin-menu-placement": "node e2e/admin-homes/menu-placement.mjs",
     "test:github-ci": "node scripts/run-tests.mjs unit test/github-ci.test.ts",
-    "test:e2e:agent-detail": "node e2e/agent-detail-loading/run.mjs"
+    "test:e2e:agent-detail": "node e2e/agent-detail-loading/run.mjs",
+    "test:e2e:chatgpt-model": "node e2e/local-ollama-agents/chatgpt-model.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

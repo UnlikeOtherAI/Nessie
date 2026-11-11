@@ -137,7 +137,7 @@ export const consumeExecutorPersonalChallenge = async (
     organizationId: principal.organizationId, custodianUserId: principal.ownerUserId,
     personalProfileId: challenge.profileId, personalTeamId: principal.teamId, personalDelegationId: delegated.id,
     publicKey: challenge.publicKey, publicKeyFingerprint: challenge.publicKeyFingerprint,
-    displayLabel: 'ChatGPT on paired executor',
+    displayLabel: 'ChatGPT',
   }, update: {} })
   if (host.revokedAt) return fail('CHATGPT_HOST_REVOKED')
   return ExecutorChatgptContextSchema.parse({ protocolVersion: 1, nonce: input.nonce, executorId: input.executorId,

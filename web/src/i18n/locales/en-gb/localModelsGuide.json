@@ -193,12 +193,15 @@
       "Choose <strong>Add a ChatGPT plan</strong>. Give the connection a name you recognise, such as “ChatGPT OR Main” or “Work account”.",
       "Read and confirm the note about terminals and coding tools, then choose <strong>Sign in with ChatGPT</strong>.",
       "Your browser opens OpenAI’s sign-in. Choose the account with the plan you want to use and finish signing in.",
-      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, choose its model in your own agent’s <strong>Settings</strong>."
+      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, open Nessie’s <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI plans</strong>.",
+      "Find your named ChatGPT connection and choose its <strong>Model</strong>. The list comes from the account signed in on your computer; for example, Sol, Terra or Luna appear only if that account offers them."
     ],
     "after": [
       "If the browser does not open, read the red message in the dialog. <strong>Check again</strong> keeps the name you typed and retries the check. A computer update, server connection and account problem have different messages.",
       "The connection works with hosted Nessie too: hosted Nessie does not sign in to OpenAI or receive your ChatGPT credentials. Your computer must remain on and connected.",
-      "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly."
+      "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly.",
+      "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Designer choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
+      "You can reach the same model control from <strong>Admin</strong> › <strong>Computers</strong>: open the computer and its ChatGPT plans. Your account credentials and OpenAI requests remain on Nessie Computer when you change the model in Nessie."
     ]
   }
 }

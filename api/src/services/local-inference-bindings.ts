@@ -4,7 +4,7 @@ import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelection
   lockLocalInferenceSelectionAuthority,
   type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
     personalInferenceCloudPolicyAllows,
-  personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
+  personalInferenceHostSourceIsCurrent, readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
 import {
   resolveScopedSetting,
 } from '@nessie/runtime'
@@ -228,6 +228,10 @@ export const prepareLocalInferenceBindingInTransaction = async (
     throw new LocalInferenceBindingError('CLOUD_POLICY_DENIED',
       'OpenAI cloud processing is not allowed for this team.')
   }
+  if (host.role === 'chatgpt' && !personalConnectionModelMatches(await readPersonalConnectionModel(tx, {
+    hostId: host.id, organizationId: input.organizationId, ownerUserId: editor.id,
+  }), model)) throw new LocalInferenceBindingError('MODEL_CONFLICT',
+    'The model chosen on this ChatGPT connection changed; refresh and choose again.')
   const version = await policyVersion(tx, input.organizationId)
   const binding = await tx.agentLocalInferenceBinding.create({
     data: {
