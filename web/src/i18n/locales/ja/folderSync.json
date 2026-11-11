@@ -4,9 +4,9 @@
     "where": {
       "title": "場所",
       "items": [
-        "ご自身のコンピューターでは、<strong>Nessie Computer</strong>アプリ → <strong>Documents</strong>を開きます。",
-        "Nessieでは、<strong>Admin</strong> → <strong>Computers</strong> → ご自身のコンピューター → <strong>Sync</strong>の順に開きます。",
-        "ドキュメントの画面の下部に表示される案内に、<strong>Synced to</strong>（同期先）としてご自身のコンピューターが表示されるか、同期にご自身の操作が必要であることが示されます。それを押すと、同期のページが開きます。"
+        "ご自身のコンピューターでは、<strong>Nessie Computer</strong>アプリ → <strong>ドキュメント</strong>を開きます。",
+        "Nessieでは、<strong>管理</strong> → <strong>コンピューター</strong> → ご自身のコンピューター → <strong>同期</strong>の順に開きます。",
+        "ドキュメントの画面の下部に表示される案内に、<strong>同期先</strong>（同期先）としてご自身のコンピューターが表示されるか、同期にご自身の操作が必要であることが示されます。それを押すと、同期のページが開きます。"
       ]
     },
     "before": {
@@ -19,11 +19,11 @@
     "turnOn": {
       "title": "オンにする",
       "steps": [
-        "Nessie Computerで、<strong>Documents</strong>を開きます。",
-        "<strong>Choose folder…</strong>を押し、ドキュメントを保存する場所を選びます。Nessieは、ご自身のDocumentsフォルダーの中にあるNessieのフォルダーを提案します。",
-        "チームのドキュメントを<strong>このコンピューターに</strong>保存する<strong>Keep a copy of</strong>をオンにします。フォルダーにすでにファイルがある場合は、それらをNessieに追加するかどうかをアプリが尋ねます。",
-        "<strong>Allow in Nessie</strong>を押します。Nessieで、そのコンピューターの<strong>Sync</strong>ページが開き、<strong>Waiting for you</strong>（あなたの操作を待っています）と表示されます。",
-        "許可すると何が起きるかを読み、<strong>Allow sync on this computer</strong>を押します。最初のコピーが始まります。ページには、<strong>Starting</strong>（開始中）、<strong>Syncing</strong>（同期中）、<strong>Up to date</strong>（最新）の順に表示されます。"
+        "Nessie Computerで、<strong>ドキュメント</strong>を開きます。",
+        "<strong>フォルダーを選択…</strong>を押し、ドキュメントを保存する場所を選びます。Nessieは、ご自身のドキュメントフォルダーの中にあるNessieのフォルダーを提案します。",
+        "チームのドキュメントを<strong>このコンピューターに</strong>保存する<strong>のコピーを保持</strong>をオンにします。フォルダーにすでにファイルがある場合は、それらをNessieに追加するかどうかをアプリが尋ねます。",
+        "<strong>Nessieで許可</strong>を押します。Nessieで、そのコンピューターの<strong>同期</strong>ページが開き、<strong>あなたの対応待ち</strong>（あなたの操作を待っています）と表示されます。",
+        "許可すると何が起きるかを読み、<strong>このコンピューターで同期を許可</strong>を押します。最初のコピーが始まります。ページには、<strong>開始中</strong>（開始中）、<strong>同期中</strong>（同期中）、<strong>最新</strong>（最新）の順に表示されます。"
       ],
       "after": [
         "許可すると、同期はあなたとして動作します。このチームで読み取れるすべてのドキュメントをコピーします。機密や制限付きのものも含まれます。そして、あなたの権限で変更を書き戻します。コンピューター上のコピーは暗号化されていないため、そのコンピューターのアカウントを使えるすべての人が読めます。"
@@ -32,7 +32,7 @@
     "what": {
       "title": "フォルダーに入るもの",
       "items": [
-        "<strong>フォルダー</strong>は、読み取れるスペースとプロジェクトごとにフォルダーとして表示されます。ご自身のドキュメントは、My Documentsの下に表示されます。",
+        "<strong>フォルダー</strong>は、読み取れるスペースとプロジェクトごとにフォルダーとして表示されます。ご自身のドキュメントは、マイドキュメントの下に表示されます。",
         "<strong>アップロードしたファイル</strong>は、元の形式のまま保存されます。編集できる場合は、双方向に同期されます。",
         "<strong>ドキュメント</strong>はMarkdown（.md）ファイルになり、双方向に同期されます。Markdownファイルでは表現できない書式のあるドキュメントは、コンピューター上では読み取り専用になります。",
         "<strong>スプレッドシート</strong>は、最新の保存済みバージョンの.xlsxファイルになり、コンピューター上では読み取り専用になります。編集はNessieで行ってください。"
@@ -44,34 +44,34 @@
     "decide": {
       "title": "同期にご自身の判断が必要な場合",
       "text": [
-        "同期は、ほとんどのことを自動で解決します。自動で解決できない場合は、同期のページに<strong>Needs you</strong>（操作が必要）と表示され、ドキュメントの案内にも、同期にご自身の操作が必要だと表示されます。"
+        "同期は、ほとんどのことを自動で解決します。自動で解決できない場合は、同期のページに<strong>対応が必要</strong>（操作が必要）と表示され、ドキュメントの案内にも、同期にご自身の操作が必要だと表示されます。"
       ],
       "items": [
-        "<strong>Needs your decision</strong>（判断が必要）：同じファイルが両方で同時に変更されました。両方のバージョンが残ります。<strong>Keep mine</strong>（自分の版を残す）、<strong>Keep Nessie’s</strong>（Nessieの版を残す）、または<strong>Open document</strong>（ドキュメントを開いて確認する）を押してください。",
-        "<strong>Deletions waiting for you</strong>（削除の確認待ち）：コンピューター上で多数のファイルが一度に削除されました。Nessieは、<strong>Put the files back</strong>（ファイルを戻す）または<strong>Delete in Nessie too</strong>（Nessieでも削除する）を選ぶまで、それらを保持します。",
-        "<strong>Notes from sync</strong>（同期からのお知らせ）：同期が自動で解決した内容です。例えば、読み取り専用ファイルへの編集が、その横に保存されたといった内容です。読み終えたら、<strong>Dismiss</strong>を押してください。"
+        "<strong>あなたの判断が必要</strong>（判断が必要）：同じファイルが両方で同時に変更されました。両方のバージョンが残ります。<strong>自分のものを残す</strong>（自分の版を残す）、<strong>Nessieのものを残す</strong>（Nessieの版を残す）、または<strong>ドキュメントを開く</strong>（ドキュメントを開いて確認する）を押してください。",
+        "<strong>削除の確認待ち</strong>（削除の確認待ち）：コンピューター上で多数のファイルが一度に削除されました。Nessieは、<strong>ファイルを元に戻す</strong>（ファイルを戻す）または<strong>Nessieでも削除</strong>（Nessieでも削除する）を選ぶまで、それらを保持します。",
+        "<strong>同期のメモ</strong>（同期からのお知らせ）：同期が自動で解決した内容です。例えば、読み取り専用ファイルへの編集が、その横に保存されたといった内容です。読み終えたら、<strong>閉じる</strong>を押してください。"
       ],
       "after": [
-        "Nessie Computerにも、同じ判断を行うための独自の<strong>Files to check</strong>（確認するファイル）の一覧があります。同期で削除されたファイルは、<strong>Deleted files</strong>（削除されたファイル）に30日間保持されます。"
+        "Nessie Computerにも、同じ判断を行うための独自の<strong>確認するファイル</strong>（確認するファイル）の一覧があります。同期で削除されたファイルは、<strong>削除されたファイル</strong>（削除されたファイル）に30日間保持されます。"
       ]
     },
     "stop": {
       "title": "一時停止する、またはオフにする",
       "items": [
-        "<strong>Pause</strong>を押すと、Nessieとコンピューターの間でのすべての転送が止まります。<strong>Resume</strong>を押すまで再開しません。",
-        "<strong>Turn off</strong>を押すと、同期が停止します。コンピューター上にすでにあるファイルは、そのまま残ります。何も削除されません。"
+        "<strong>一時停止</strong>を押すと、Nessieとコンピューターの間でのすべての転送が止まります。<strong>再開</strong>を押すまで再開しません。",
+        "<strong>オフにする</strong>を押すと、同期が停止します。コンピューター上にすでにあるファイルは、そのまま残ります。何も削除されません。"
       ]
     },
     "words": {
       "title": "表示される言葉の意味",
       "items": [
-        "<strong>Up to date</strong>：フォルダーがNessieと一致しています。",
-        "<strong>Syncing</strong>：ファイルを最新の状態にしています。",
-        "<strong>Needs you</strong>：あなたの判断を待っている項目があります。",
-        "<strong>Paused</strong>：あなたが一時停止しました。",
-        "<strong>Stopped</strong>：例えばアクセス権が変わったことで、同期はあなたに代わって操作できなくなりました。<strong>Allow again</strong>（再び許可する）を押してください。",
-        "<strong>Offline</strong>：コンピューターが接続されていません。変更は両側で待機します。",
-        "<strong>Folder missing</strong>（フォルダーがありません）または<strong>Disk full</strong>（ディスクの空きがありません）：コンピューター上で解決すると、同期は続行されます。"
+        "<strong>最新</strong>：フォルダーがNessieと一致しています。",
+        "<strong>同期中</strong>：ファイルを最新の状態にしています。",
+        "<strong>対応が必要</strong>：あなたの判断を待っている項目があります。",
+        "<strong>一時停止中</strong>：あなたが一時停止しました。",
+        "<strong>停止</strong>：例えばアクセス権が変わったことで、同期はあなたに代わって操作できなくなりました。<strong>再度許可</strong>（再び許可する）を押してください。",
+        "<strong>オフライン</strong>：コンピューターが接続されていません。変更は両側で待機します。",
+        "<strong>フォルダーがありません</strong>（フォルダーがありません）または<strong>ディスクの空き容量不足</strong>（ディスクの空きがありません）：コンピューター上で解決すると、同期は続行されます。"
       ]
     },
     "good": {

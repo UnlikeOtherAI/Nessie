@@ -79,7 +79,7 @@
           "channel": "support",
           "members": "6人 · エージェント1体",
           "person": "Tomas Novak",
-          "agent": "Triage",
+          "agent": "トリアージ",
           "ask": "#4821 をお願いできる？",
           "reply": "対応します。返金は承認待ちの状態です。",
           "chip": "40秒で着手"
@@ -374,7 +374,7 @@
     },
     "spec": {
       "host": {
-        "label": "host",
+        "label": "ホスト",
         "value": "Docker ComposeまたはTerraform",
         "detail": "pgvector付きPostgreSQL 17"
       },
@@ -394,7 +394,7 @@
         "detail": "macOS、Linux、Windowsのマシン"
       },
       "data": {
-        "label": "data",
+        "label": "データ",
         "value": "EU製",
         "detail": "自社のインフラで企業向けホスティング"
       }
