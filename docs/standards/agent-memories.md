@@ -380,6 +380,39 @@ does not start.
   A memory is only ever admitted under the delegation of the person whose run
   filed it.
 
+## Replaced memories
+
+When a process or fact changes, the new memory replaces the old one and the
+old one leaves automatic recall; it stays readable for someone who asks how
+things used to be.
+
+- **What replaces what.** The extraction call is shown the memories the run
+  recalled (`existing`, at most ten) and, for any kind, names in `supersedes`
+  those the conversation says changed or no longer hold. That is the model's
+  judgement of meaning, in any language; nothing matches words. Only an id it
+  was shown counts (`ExtractedConsolidationCandidate.replaces`). Filing
+  retires each one in the same audience and team (`decideMemoryMerge`,
+  `supersedeMemory`), and the similarity rule still catches a restatement the
+  model did not name. A memory the run did not recall cannot be named.
+- **Retired, not erased.** A replaced thought keeps its text, takes
+  `deleted_at` and names its successor in `superseded_by`, so no recall,
+  search, merge or admission sees it.
+- **History on request.** `memory_search` with `history: true` lists under
+  each memory the versions it replaced, newest first, at most five
+  (`worker/src/run/pa-tools/memory-history.ts`). Each is read through the
+  exact-read gate as the person asking (`recallMemories` with
+  `replacedVersion`), so it appears only where they may open it, and it enters
+  the run's sources like any read. A forgotten version is never shown, and
+  nothing a forgotten or unreadable version replaced is reached through it.
+  The agent's memory-tool guidance says to search with history for how
+  something used to be; that question in chat is the doorway.
+- **Measured** on the recall benchmark: with both versions of a changed
+  process stored, the replaced one came back for 75% to 94% of questions about
+  the current process; with only the current one live, for none.
+
+Pinned by `packages/memory/test/consolidation-candidates.test.ts` and
+`worker/test/db/memory-gating.test.ts`.
+
 ## The budget
 
 No generative model call and no new grant. A search or a run's discover may

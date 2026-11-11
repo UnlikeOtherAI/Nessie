@@ -61,7 +61,10 @@
     it is a newer statement that takes the older one out of every active read
     (`deleted_at`, `superseded_by`). Similarity cannot tell a contradiction
     from a related fact; the same-kind, same-subject band is the deliberate
-    approximation. Results are Nessie thoughts with the new fields in their
+    approximation. The extraction model also names, for any kind, the
+    memories it was shown that the conversation says changed
+    ([agent memories](../agent-memories.md) → "Replaced memories"); those are
+    retired the same way, in the same audience only. Results are Nessie thoughts with the new fields in their
     metadata; for an agent whose memory is on, remember.ninja admits them
     after the run as the person who asked, and a memory it returns is
     recalled only where its thought would be
