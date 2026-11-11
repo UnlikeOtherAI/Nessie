@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "A cím",
+    "intro": "Minden MI-alkalmazás egyetlen címen kapcsolódik a Nessie-hez:",
+    "summary": "Több sem kell nekik. A bejelentkezés, az alkalmazás regisztrálása és annak kiválasztása, hogy mit tehet, mind a Nessie-ben történik, egy képernyőn, amely megnevezi az alkalmazást, és azt, hová irányítja vissza. Soha nem másol kulcsot vagy tokent.",
+    "apiAddress": "A <code>{{apiEndpoint}}</code> ugyanaz a szerver az API-címén, amelyet a Nessie a Beállítások › Biztonság alatt mutat; mindkettő működik. Saját Nessie-t üzemeltet? Használja az Ön API-címét, a végén a <code>/mcp</code> résszel."
+  },
+  "chatgpt": {
+    "steps": [
+      "Nyissa meg a <plugins>ChatGPT-bővítményeket</plugins>, válassza a plusz gombot, majd az <strong>Egyéni MCP-kiszolgáló hozzáadása</strong> lehetőséget.",
+      "Nevezze el <strong>Nessie</strong>-nek, a <strong>Kapcsolat</strong> alatt pedig adja meg a <code>{{endpoint}}</code> címet.",
+      "A hitelesítéshez válassza az OAuth-ot. A ChatGPT maga regisztrál a Nessie-nél; más mezőt nem kell kitöltenie.",
+      "Erősítse meg az egyéni kiszolgálókra vonatkozó figyelmeztetést, majd válassza a <strong>Létrehozás bővítményként</strong> lehetőséget.",
+      "A ChatGPT megnyitja a Nessie-t. Ha kéri, jelentkezzen be, válassza ki, mit tehet, és nyomja meg az <strong>Engedélyezés</strong> gombot."
+    ],
+    "plans": "Az, hogy hozzáadhat-e egyéni kiszolgálót, a ChatGPT-csomagjától függ, céges munkaterületen pedig attól, mit engedélyeznek az adminisztrátorai. Az OpenAI időnként áthelyezi ezeket a vezérlőket; ha az Önéi másképp néznek ki, a fenti címmel kövesse az <openai>OpenAI aktuális lépéseit</openai>."
+  },
+  "claude": {
+    "intro": "A claude.ai-n, az asztali alkalmazásban vagy a mobilalkalmazásban:",
+    "steps": [
+      "Lépjen a <strong>Testreszabás › Összekötők</strong> menüpontra, és válassza az <strong>Egyéni összekötő hozzáadása</strong> lehetőséget.",
+      "A kiszolgáló URL-jeként adja meg a <code>{{endpoint}}</code> címet. Az OAuth-kliensazonosítót és a titkot hagyja üresen.",
+      "Ha a Claude azt kérdezi, hogyan azonosítsa magát, válassza az <strong>Automatikus regisztráció</strong> lehetőséget.",
+      "Válassza a <strong>Csatlakozás</strong> lehetőséget. A Claude megnyitja a Nessie-t, ahol kiválaszthatja, mit tehet, és megnyomhatja az <strong>Engedélyezés</strong> gombot."
+    ],
+    "teamPlans": "Team vagy Enterprise csomagnál a tulajdonos egyszer adja hozzá az összekötőt a <strong>Szervezeti beállítások › Összekötők</strong> alatt, majd mindenki a saját Nessie-fiókjával csatlakoztatja. Az Anthropic útmutatója: <anthropic>Címtárban nem szereplő összekötő hozzáadása</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Ezután egy munkamenetben futtassa a <code>/mcp</code> parancsot, és válassza a hitelesítést; a Claude Code megnyitja a böngészőjét. Ne adjon hozzá saját <code>Authorization</code> fejlécet."
+  },
+  "other": {
+    "heading": "Bármely más MCP-kliens",
+    "body": "A Nessie streamelt HTTP-t és az MCP-hitelesítési profilt használja: OAuth 2.1 PKCE-vel (S256), dinamikus kliensregisztrációt, megújító tokeneket és erőforrásmutatókat. Egy olyan kliens, amely támogatja a távoli kiszolgálókat OAuth-tal, csak a címet igényli. Egy parancssori ügynök, amely nem tud böngészőt megnyitni, helyette rövid kóddal párosít; lásd: <mcp>MCP és csatlakoztatott eszközök</mcp>."
+  },
+  "decide": {
+    "heading": "Amit Ön dönt el a csatlakozáskor",
+    "intro": "Az alkalmazás az Ön nevében dolgozik a Nessie-ben, és csak azt éri el, amit Ön is elér. Az engedélyezési képernyőn Ön választ:",
+    "items": [
+      "<strong>Mit tehet.</strong> Táblákat olvashat és módosíthat, dokumentumokat olvashat, és piszkozatként írhat, olvashatja és dolgozhatja a Clients-et, üzeneteket küldhet ügyfeleknek, és üzemeltetheti a csapata weboldalát. Az ügyfeleknek küldött üzenetek és a weboldal üzemeltetése ki van kapcsolva, amíg be nem kapcsolja. Dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és minden egyes közzétételt Ön hagy jóvá.",
+      "<strong>Melyik csapatok.</strong> Az a csapat, amelyben van, és a szervezetének minden más csapata, amelyet bejelöl. Az alkalmazás egyszerre csak egy csapatban dolgozik, és soha nem mozgat semmit csapatok között."
+    ],
+    "lifetime": "A kapcsolat 90 napig érvényes. Utána csatlakoztassa újra az alkalmazást."
+  },
+  "can": {
+    "heading": "Mit tud csinálni",
+    "items": [
+      "<strong>Jegyek:</strong> projektek és táblák keresése, jegyek létrehozása, szerkesztése és áthelyezése, hozzászólás, fájlok csatolása, valamint címkék, jegytípusok és ellenőrzőlisták kezelése.",
+      "<strong>Dokumentumok:</strong> tudástereinek olvasása, dokumentumok és táblázatok piszkozatainak írása és szerkesztése, valamint kérés egy dokumentum közzétételére.",
+      "<strong>Clients:</strong> az ügyfél-postaládák olvasása és kezelése e-mailen, SMS-en, Facebookon, Instagramon és a weboldali csevegésen; kapcsolatok és kapcsolattartási listák vezetése; hírlevél-kampányok előkészítése, amelyeket mindig egy személy küld el; és a kapcsolatfelvételi űrlapok beküldéseinek olvasása."
+    ],
+    "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”."
+  },
+  "manage": {
+    "heading": "Az Ön által csatlakoztatott dolgok megtekintése és bontása",
+    "body": "Minden csatlakoztatott alkalmazás szerepel a Nessie-ben a <strong>Beállítások › Biztonság › Az Ön nevében bejelentkezett programok</strong> alatt, megmutatva, mit tehet, mely csapatokat éri el, és mikor használták utoljára. A Visszavonás azonnal megszünteti. A szervezet tulajdonosa a szervezet minden kapcsolatát látja, és az <strong>Admin › Biztonság › Személyek nevében bejelentkezett programok</strong> alatt teljesen kikapcsolhatja a csatlakozást."
+  },
+  "trouble": {
+    "heading": "Ha valami hibásan működik",
+    "items": [
+      "<strong>„Csatlakoztassa újra a Nessie-t.”</strong> A 90 nap lejárt, a kapcsolatot visszavonták, vagy mindenhol kijelentkezett. Távolítsa el a Nessie-t az alkalmazásból, és adja hozzá újra.",
+      "<strong>„Ez a csatlakozási kérés lejárt, vagy már megválaszolták.”</strong> Az engedélyezési képernyő tíz percig vár. Kezdje újra a csatlakozást az alkalmazásból.",
+      "<strong>Egy eszköz szerint egy jogosultság hiányzik.</strong> Az alkalmazás engedélyezésekor nem jelölte be. Vonja vissza a kapcsolatot, és csatlakozzon újra, bejelölve.",
+      "<strong>„Ez a kapcsolat már nem éri el a csapatot…”</strong> Kilépett abból a csapatból. A kapcsolat többi csapata továbbra is működik; csatlakozzon újra, hogy visszaadja."
+    ]
+  },
+  "discover": {
+    "heading": "Felderítő ügynökök és eszközök számára",
+    "intro": "A Nessie közzéteszi azokat a szabványos dokumentumokat, amelyeket egy ügynök keres:",
+    "catalogs": "<code>{{catalog}}</code> és <code>{{apiCatalog}}</code> — az MI-katalógus, amely a <code>{{serverCard}}</code> címen található kiszolgálókártyát nevezi meg (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> és <code>{{authorizationServer}}</code> — a bejelentkezés módja (RFC 9728 és RFC 8414). A hitelesítés nélküli hívás az MCP-végponton az elsőre mutat.",
+    "registry": "<code>{{registryName}}</code> a hivatalos MCP-regiszterben.",
+    "llms": "<code>{{llms}}</code> — ez az oldal és a dokumentáció többi része, nyelvi modell számára olvasható formában."
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Mire valók a táblák",
+    "text": [
+      "A tábla egy projekt munkáját jegyekként mutatja oszlopokban, így bárki láthatja, mi vár, mi halad és mi akadt el. A jegy egy feladat, amelyért egy személy vagy egy ügynök felel, és minden, ami a feladatról tudni kell, a jegyen van: a leírás, a fájlok, a hozzászólások, az ellenőrzőlista."
+    ]
+  },
+  "where": {
+    "title": "Hol találja őket",
+    "items": [
+      "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza a <strong>Táblák</strong> menüpontot. Minden tábla alatta sorakozik; a projekt alapértelmezett táblája nyílik meg először.",
+      "Telefonon nyissa meg a projektet; a táblák a tábla tetején lévő sávban vannak.",
+      "A <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpont bármely projekthez és táblához jegyet ad az alkalmazás bármely pontjáról.",
+      "A jegy címére keresve az a táblájánál nyílik meg."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "text": [
+      "Projektre van szüksége; lásd: <projects>Projektek</projects>. Bárki, aki meg tud nyitni egy projektet, olvashatja a táblait. A táblák, oszlopok, típusok, címkék és mezők módosítása a projekt tagjainak és a szervezet tulajdonosainak és adminisztrátorainak feladata."
+    ]
+  },
+  "boards": {
+    "title": "Táblák",
+    "text": [
+      "Egy projektnek több táblája lehet, például csapatonként vagy munkatípusonként egy. Minden táblának saját oszlopai, jegytípusai és címkéi vannak, és csak az oda helyezett jegyek jelennek meg rajta."
+    ]
+  },
+  "createBoard": {
+    "title": "Tábla létrehozása",
+    "steps": [
+      "A Projektek listában válassza a <strong>Boards</strong> melletti <strong>+</strong> jelet. Bármelyik táblán használhatja a <strong>Konfigurálás</strong> → <strong>Új tábla…</strong> menüpontot is, vagy a projekt <strong>Beállítások</strong> → <strong>Táblák</strong> részében az <strong>Új tábla</strong> lehetőséget.",
+      "Adjon neki <strong>Nevet</strong>, és ha szeretné, ikont. Az ikon határozza meg, hogyan jelenik meg a tábla a Projektek listában.",
+      "Az <strong>Oszlopok</strong> alatt kezdje az alapértelmezett oszlopokkal, vagy másoljon egy másik tábla oszlopait.",
+      "Válassza a <strong>Tábla létrehozása</strong> lehetőséget. Az új tábla megnyílik."
+    ]
+  },
+  "boardSettings": {
+    "title": "Tábla beállításai",
+    "text": [
+      "Nyisson meg egy táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot. A lapjai: <strong>Általános</strong>, <strong>Oszlopok</strong>, <strong>Figyelők</strong>, <strong>Címkék</strong>, <strong>Típusok</strong> és <strong>Csatlakoztatott források</strong>. Az <strong>Általános</strong> lapon átnevezheti a táblát, megváltoztathatja az ikonját, és az <strong>Alapértelmezetté tétel</strong> gombbal azt állíthatja be, amelyen a projekt megnyílik."
+    ]
+  },
+  "columns": {
+    "title": "Oszlopok",
+    "text": [
+      "Minden oszlop egy szakaszhoz tartozik: <strong>Teendő</strong>, <strong>Folyamatban</strong>, <strong>Ellenőrzés</strong> vagy <strong>Kész</strong>. A szakasz az, amit a jegy állapota követ, így az ügynökök és a jóváhagyások akkor is működnek, ha Ön másképp nevezi el az oszlopot."
+    ],
+    "steps": [
+      "Nyissa meg a <strong>Tábla beállításai…</strong> → <strong>Oszlopok</strong> menüpontot.",
+      "Új oszlop hozzáadásához írjon nevet az <strong>Oszlop hozzáadása</strong> mellé, válassza ki a szakaszát, majd válassza az <strong>Oszlop hozzáadása</strong> lehetőséget. Az emoji nem kötelező.",
+      "Az oszlop átnevezéséhez szerkessze a nevét; a nyilakkal mozgassa; a mellette lévő menüvel változtassa meg a szakaszát.",
+      "A <strong>Törlés</strong> eltávolítja az oszlopot. A jegyei ugyanazon szakasz első oszlopába kerülnek; munka nem törlődik."
+    ]
+  },
+  "removeBoard": {
+    "title": "Tábla archiválása, áthelyezése vagy törlése",
+    "text": [
+      "A <strong>Tábla beállításai…</strong> → <strong>Általános</strong> menüpontban válassza a <strong>Tábla törlése</strong> lehetőséget, és döntse el, mi legyen a jegyekkel:"
+    ],
+    "items": [
+      "Az <strong>Archiválás</strong> a táblát és a jegyeit csak olvasható archívumként megtartja a <strong>Beállítások</strong> → <strong>Táblák</strong> → <strong>Archivált táblák</strong> alatt, és leállítja a szinkronizálását és ütemezett munkáit.",
+      "Az <strong>Áthelyezés másik táblára</strong> minden jegyet és csatlakoztatott forrást a kiválasztott táblára visz, megtartva az állapotukat, majd törli ezt a táblát.",
+      "Az <strong>Összes jegy törlése</strong> a táblát és az összes jegyét törli, a hozzászólásokkal együtt, egy második megerősítés után. A GitHubon, a Jirán, a Linearen vagy a Trellón lévő ügyeket nem érinti."
+    ],
+    "after": [
+      "Egy projektben mindig marad legalább egy tábla. Az alapértelmezett tábla eltávolításakor egyszerre kell kiválasztania az új alapértelmezettet."
+    ]
+  },
+  "views": {
+    "title": "Nézetek és szűrők",
+    "text": [
+      "A tábla tetején lévő vezérlők azt változtatják meg, amit lát, a munkát magát soha. Megjegyzik őket a címben, így a megosztott hivatkozás ugyanazt a nézetet nyitja meg."
+    ],
+    "items": [
+      "<strong>Konfigurálás</strong> → <strong>Kártyák</strong>, <strong>Sorok</strong> vagy <strong>Lista</strong>. A Kártyák a jegyeket az oszlopaikban mutatja. A Sorok kártyánként egy sort mutat. A Lista egy listában mutat minden jegyet, minden epic jegyeivel az epic alatt; az <strong>Összes összecsukása</strong> és <strong>Összes kibontása</strong> gombok az epiceket csukják össze vagy nyitják ki.",
+      "A típusszűrő (<strong>Minden típus</strong>) egy jegytípust mutat, vagy a <strong>Nincs típus</strong> jegyeit.",
+      "A felelős szűrő (<strong>Minden felelős</strong>) a <strong>Saját ügyeim</strong>, a <strong>Nincs hozzárendelve</strong>, vagy egy személy vagy ügynök jegyeit mutatja.",
+      "A <strong>Konfigurálás</strong> → <strong>Archivált megjelenítése</strong> egy utolsó oszlopot ad hozzá a megszakított, sikertelen és archivált munkával."
+    ]
+  },
+  "tickets": {
+    "title": "Jegyek"
+  },
+  "createTicket": {
+    "title": "Jegy létrehozása",
+    "steps": [
+      "A táblán válassza az <strong>Új feladat</strong> lehetőséget. Máshonnan az <strong>Új létrehozása</strong> → <strong>Jegy</strong> menüpontot használja, és válassza ki a projektet és a táblát.",
+      "Írjon <strong>Címet</strong>. Minden más opcionális: egy <strong>Kivonat</strong>, egy <strong>Leírás</strong> (képeket illeszthet vagy húzhat bele), a <strong>Típus</strong>, az <strong>Epic</strong>, a <strong>Prioritás</strong>, a <strong>Felelős</strong>, a <strong>Határidő</strong>, a <strong>Címkék</strong> és az egyéni mezők.",
+      "Válassza a <strong>Feladat létrehozása</strong> lehetőséget. A jegy a tábla első oszlopában jelenik meg."
+    ],
+    "after": [
+      "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra."
+    ]
+  },
+  "assign": {
+    "title": "Rendelje egy személyhez vagy egy ügynökhöz",
+    "text": [
+      "Nyissa meg a jegyet, és válassza a <strong>Felelős</strong> mezőt. A lista személyeket és ügynököket is tartalmaz. Egy személy a jegyet a projekt áttekintésén lévő <strong>Az Ön munkája</strong> részben látja, a <strong>Táblák</strong> menüpont pedig számolja. Egy ügynök akkor kezd el dolgozni a jegyen, ha a táblának van hozzá munkafolyamata; lásd: <agents>Ügynökök a táblán</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Jegy áthelyezése",
+    "text": [
+      "Húzzon egy kártyát egy másik oszlopba, vagy módosítsa az <strong>Oszlop</strong> mezőt a jegyen. A jegy állapota az oszlop szakaszát követi. Egy kártya másik kártyára húzásával mindkettőt egy epicbe teheti."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Hozzászólások, fájlok, dokumentumok és címkék",
+    "text": [
+      "Kattintson egy kártyára a megnyitásához. Minden mező a módosításkor mentődik."
+    ],
+    "items": [
+      "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",
+      "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető.",
+      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új táblázatot</strong> indíthat, amely a jegyhez tartozik.",
+      "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait."
+    ]
+  },
+  "checklist": {
+    "title": "Ellenőrzőlisták",
+    "text": [
+      "Az ellenőrzőlista a jegyet lépésekre bontja, mindegyik lépéshez van hely annak, amit találtak. A jegyen dolgozó emberek és ügynökök haladás közben pipálják ki a lépéseket."
+    ],
+    "steps": [
+      "Nyissa meg a jegyet, és válassza az <strong>Ellenőrzőlista</strong> lapot.",
+      "Adjon címet az ellenőrzőlistának, és válassza az <strong>Ellenőrzőlista létrehozása</strong> lehetőséget.",
+      "Írja be minden lépést, és válassza a <strong>Lépés hozzáadása</strong> lehetőséget. A <strong>Lépés szerkesztése</strong> utasítást ad hozzá; a nyilakkal sorrendet változtathat; az <strong>Eltávolítás</strong> töröl egy lépést.",
+      "Pipálja ki a lépést, amikor kész, és írja alá az eredményt."
+    ]
+  },
+  "finish": {
+    "title": "Befejezés, archiválás vagy megszakítás",
+    "items": [
+      "Egy jegy akkor készül el, amikor a <strong>Kész</strong> oszlopba kerül.",
+      "A <strong>Konfigurálás</strong> → <strong>Összes kész archiválása</strong> vagy <strong>Egy hétnél régebbiek archiválása</strong> kiveszi a kész jegyeket a Készből. Készként maradnak, és az <strong>Archivált megjelenítése</strong> alatt jelennek meg újra, ahol az <strong>Archiválás visszavonása</strong> egyet visszahoz.",
+      "A <strong>Feladat megszakítása</strong>, a jegy alján, eltávolítja a táblától. Egy megszakított vagy sikertelen jegy a <strong>Visszaállítás</strong> gombbal visszatehető."
+    ]
+  },
+  "types": {
+    "title": "Jegytípusok és epicek",
+    "text": [
+      "A jegytípus megmondja, mi a jegy: hiba, funkció, tervezési feladat. Minden táblának saját típusai vannak; egy új tábla a Hiba, a Funkció és az Epic típusokkal indul. Ezeket a <strong>Tábla beállításai…</strong> → <strong>Típusok</strong> menüpontban kezelheti: az <strong>Új típus</strong> egy névvel, színnel és jelöléssel ad hozzá újat, minden típus átnevezhető, újraszínezhető, átrendezhető vagy törölhető. Típus törlésekor megkérdezzük, melyik típust kapják helyette a jegyei."
+    ]
+  },
+  "epics": {
+    "title": "Epicek",
+    "text": [
+      "Az epic olyan jegy, amely ugyanazon a táblán más jegyeket tartalmaz, így egy nagyobb munka egyben követhető. Egy típus vagy szabványos jegy, vagy epic; ezt a típus létrehozásakor kell kiválasztani."
+    ],
+    "items": [
+      "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára.",
+      "Egy epic megmutatja a <strong>Jegyek ebben az epicben</strong> részt és azt, hány van kész. A <strong>Jegy hozzáadása</strong> új jegyet hoz létre benne; a <strong>Meglévő hozzáadása…</strong> a táblán már meglévő jegyet vesz be.",
+      "Egy epic nem lehet másik epicen belül."
+    ]
+  },
+  "labels": {
+    "title": "Címkék",
+    "text": [
+      "A címkék a jegyek rendezésére szolgáló cimkék: egy üzlet, egy ügyfél, egy csapat. A táblához tartoznak. Jegyről adhatók hozzá, vagy a <strong>Tábla beállításai…</strong> → <strong>Címkék</strong> részben az <strong>Új címke</strong> gombbal, ahol mindegyik átnevezhető, újraszínezhető vagy törölhető."
+    ]
+  },
+  "fields": {
+    "title": "Egyéni mezők",
+    "text": [
+      "Az egyéni mezők mindent rögzítenek, amire a jegynek a címén, prioritásán és határidején túl szüksége van, például költségkeretet, üzletet vagy hivatkozást. A projekthez tartoznak, így a jegy minden táblán ugyanazokat a mezőket hordozza."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Mezők</strong> részét, vagy bármely jegyen a <strong>Mezők kezelése…</strong> lehetőséget.",
+      "Írjon nevet a <strong>Mező hozzáadása</strong> mellé, válassza ki a típusát — <strong>Szöveg</strong>, <strong>Szám</strong>, <strong>Dátum</strong>, <strong>Hivatkozás</strong>, <strong>Választás</strong>, <strong>Többszörös választás</strong> vagy <strong>Személy</strong> —, és válassza a <strong>Mező hozzáadása</strong> lehetőséget.",
+      "Választásnál adja meg a lehetőségeket. A <strong>Megjelenítés a kártyán</strong> kapcsolót bekapcsolva az értéket a táblán is látja."
+    ],
+    "after": [
+      "A mező típusa létrehozása után nem változtatható; helyette új mezőt adjon hozzá. Egy mező törlése eltávolítja az értékét a projekt minden jegyéről."
+    ]
+  },
+  "agents": {
+    "title": "Ügynökök a táblán",
+    "text": [
+      "Az ügynökök ugyanúgy dolgoznak a jegyeken, mint az emberek: elolvassák a jegyet és a projekt dokumentumait, hozzászólnak, csatolják, amit készítenek, pipálják az ellenőrzőlistát, és áthelyezik a kártyát. Őket egy, a táblán lévő munkafolyamat indítja, amelyet egyszer, egyszerű szavakkal írnak le.",
+      "A számítógépeken futó jegymunkát, például a kódolást, a <development>Fejlesztés</development> részben tárgyaljuk."
+    ]
+  },
+  "projectManager": {
+    "title": "Munkafolyamat beállítása a Projektvezetővel",
+    "steps": [
+      "Nyissa meg a táblát, és válassza a <strong>Konfigurálás</strong> → <strong>Tábla beállításai…</strong> menüpontot.",
+      "Az <strong>Általános</strong> lapon, a <strong>Projektvezető</strong> alatt válassza a <strong>Beállítás a Projektvezetővel</strong> lehetőséget. Megnyílik az Ön privát beszélgetése a Projektvezetővel, amely már ismeri a táblát.",
+      "Mondja meg neki, mely jegyeket vegyék át az ügynökök, és hogyan: például „ha egy Tervezési jegyet a Szövegíróhoz rendelnek, írja meg a szöveget, és helyezze Ellenőrzésre”, vagy „a táblán a Teendő oszlopba kerülő jegyeket a Beszállító-kereső kapja”.",
+      "A Projektvezető beállítja a munkafolyamatot, és megmondja, mit mentett el."
+    ],
+    "after": [
+      "Az az oszlop, amelynek jegyeit egy ügynök átveszi, az <strong>Ügynöki munkafolyamat</strong> feliratot és az ügynök nevét mutatja. Az ügynök által végzett munkán lévő kártya ezt jelzi, a jegy pedig az ügynök haladását. A jegy Kész oszlopba helyezése vagy újra hozzárendelése véget vet az ügynök munkájának rajta. Új munkát csak egy személy táblán végzett művelete indíthat; ügynök soha nem indul el magától."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Teendő</strong>, <strong>Folyamatban</strong>, <strong>Ellenőrzés</strong>, <strong>Kész</strong>: a négy szakasz, amelyhez egy oszlop tartozhat.",
+      "<strong>Prioritás</strong>: <strong>Alacsony</strong>, <strong>Közepes</strong>, <strong>Magas</strong> vagy <strong>Sürgős</strong>.",
+      "<strong>Alapértelmezett</strong> tábla: az a tábla, amelyen a projekt megnyílik, és ahová a tábla nélkül létrehozott jegyek kerülnek.",
+      "<strong>Archivált</strong>: a Készből kivett kész munka, vagy egy csak olvasható tábla.",
+      "<strong>Jóváhagyásra vár</strong>: egy ügynök megkérte a személyt, hogy hagyjon jóvá egy lépést, mielőtt az folytatódik."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy tábla legfeljebb 500 jegyet mutat, a legutóbb frissítettek először, és jelzi, ha több van.",
+      "A jegyeket megszakítjuk vagy archiváljuk, nem töröljük egyesével. Egy egész tábla jegyeinek törlése a <strong>Tábla törlése</strong> menüpont egyik döntése.",
+      "Egy jegy a táblán marad. Ha minden jegyet másik táblára szeretne vinni, a tábla eltávolításakor használja az <strong>Áthelyezés másik táblára</strong> lehetőséget.",
+      "A címkék és a típusok egy táblához tartoznak; az egyéni mezők az egész projekthez.",
+      "A GitHubról, a Jiráról, a Linearről vagy a Trellóról érkező munka is megjelenhet egy táblán; lásd: <sources>GitHub, Jira, Linear vagy Trello csatlakoztatása</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Az Indulási tábla nevű tábla négy oszloppal: Teendő, Folyamatban, Ellenőrzés és Kész. A kártyák megmutatják a típusukat, címkéiket, egy költségkeretet, a felelőst — egy személyt vagy egy ügynököt, például a Szövegírót —, a hozzászólások számát és a határidőket. Az olyan epicek, mint az Étlap-fotózás, jegyeiket oszloponként csoportosítják.",
+      "caption": "Tábla a Kártyák nézetben. Az epicek jegyeiket oszloponként csoportosítják."
+    },
+    "phone": {
+      "alt": "Ugyanez a tábla telefonon: a tábla neve, az Új feladat, a két táblát tartalmazó sáv, és a Teendő oszlop kártyái.",
+      "caption": "Telefonon a táblák a tetején lévő sávban vannak."
+    },
+    "newBoard": {
+      "alt": "Az Új tábla párbeszédablak névmezővel és ikonnal, egy Oszlopok választóval, amely az alapértelmezett oszlopokkal kezdést mutatja, és egy Tábla létrehozása gombbal.",
+      "caption": "Tábla létrehozása."
+    },
+    "columns": {
+      "alt": "A tábla beállításainak Oszlopok lapja: Teendő, Folyamatban, Ellenőrzés és Kész, mindegyik emojival, névvel, szakasszal és Törlés gombbal, valamint egy sor oszlop hozzáadásához.",
+      "caption": "Tábla beállításai → Oszlopok."
+    },
+    "list": {
+      "alt": "A Lista nézet: minden jegy egy sorban a típusával, oszlopával, felelősével, prioritásával és határidejével; az Allergének és az Étlap-fotózás epicek jegyei behúzva állnak alattuk.",
+      "caption": "A Lista nézet minden epic jegyeit az epic alá teszi."
+    },
+    "ticket": {
+      "alt": "Egy megnyitott jegy, Az étlapleírások megírása: cím, kivonat, leírás, dokumentumok, egy csatolt PDF, és hozzászólások Mayától, a Szövegíró ügynöktől és Tomtól; jobbra a típusa, epicje, prioritása, felelőse, a Szövegíró, határideje, oszlopa, címkéi és egyéni mezői.",
+      "caption": "Egy ügynöknek kiosztott jegy a hozzá tartozó beszélgetéssel."
+    },
+    "checklist": {
+      "alt": "A jegy Ellenőrzőlista lapja, Étlapszöveg címmel, négy lépéssel; az első kettő pipálva van, és a megtalált dolgokról szóló jegyzetekkel.",
+      "caption": "Ellenőrzőlista, két lépés kész."
+    },
+    "fields": {
+      "alt": "A projekt egyéni mezői: a Költségkeret (€) számként, az Üzlet választásként Harbour Street, Old Town és Mindkét üzlet értékekkel, a Receptlap pedig hivatkozásként, mindegyik Megjelenítés a kártyán kapcsolóval.",
+      "caption": "Beállítások → Mezők."
+    },
+    "projectManager": {
+      "alt": "A tábla beállításainak Általános lapja a tábla nevével, ikonjával, egy megjegyzéssel, hogy ez az alapértelmezett tábla, a Projektvezető résszel a Beállítás a Projektvezetővel gombbal, és a Tábla törlése gombbal.",
+      "caption": "Tábla beállításai → Általános, itt található a Projektvezető."
+    }
+  }
+}
