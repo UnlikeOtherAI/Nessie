@@ -88,17 +88,20 @@ test('a UOA-bound computer names the local team, whichever team id its pairing s
     prepare: async () => ({ decision: { status: 'allowed' }, receipt: {} }),
     consume: async () => ({ status: 'allowed' }),
   } as unknown as HumanAuthorityAdmission
-  const principal = await resolveExecutorPersonalPrincipal(prisma, {
-    executorId, connectionEpoch: '1', serverOrigin: 'http://127.0.0.1:5454', config,
-  }, { humanAuthority })
-  assert.equal(principal.teamId, teamId)
-  assert.equal(principal.ownerSubject, 'uoa-subject')
+  for (const mode of ['local', 'selfHosted', 'hosted'] as const) {
+    const principal = await resolveExecutorPersonalPrincipal(prisma, {
+      executorId, connectionEpoch: '1', serverOrigin: 'http://127.0.0.1:5454', config: { ...config, mode },
+    }, { humanAuthority })
+    assert.equal(principal.teamId, teamId)
+    assert.equal(principal.ownerSubject, 'uoa-subject')
+  }
 })
 
-test('shared Computer owner authority does not enable personal ChatGPT on hosted Nessie', async () => {
+test('hosted server mode does not block a computer-owned personal connection', async () => {
   const world = principalFixture(null, false)
-  await assert.rejects(resolveExecutorPersonalPrincipal(world.prisma, { executorId, connectionEpoch: '1',
-    serverOrigin: 'https://api.nessie.example', config: { ...config, mode: 'hosted' } }),
-  /CHATGPT_DEPLOYMENT_UNAVAILABLE/u)
-  assert.equal(world.reads(), 0)
+  const principal = await resolveExecutorPersonalPrincipal(world.prisma, { executorId, connectionEpoch: '1',
+    serverOrigin: 'https://api.nessie.example', config: { ...config, mode: 'hosted' } })
+  assert.equal(principal.ownerSubject, `local:${userId}`)
+  assert.equal(principal.teamId, teamId)
+  assert.equal(world.reads(), 2)
 })

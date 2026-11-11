@@ -61,7 +61,7 @@
     "title": "Codex ya da Claude Code kullanın",
     "steps": [
       "Bilgisayarda Codex ya da Claude Code’a bir kez oturum açın: bir terminalde <code>codex</code> ya da <code>claude</code> çalıştırın.",
-      "Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın. <strong>Bu bilgisayarda</strong> altında program oturum açtığı hesabı gösterir ve <strong>Kullanıma sun</strong> açıktır.",
+      "Nessie Computer’ı açın, ekibi seçin ve <strong>Yapay zekâ</strong>’yı açın. <strong>Bu bilgisayarda</strong> altında program oturum açtığı hesabı gösterir ve anahtarı açıktır.",
       "Nessie’de ajanın <strong>Ayarlar</strong> › <strong>Model</strong> bölümünü açın. <strong>Bilgisayarlarınız</strong> altında <strong>Codex şu bilgisayarda</strong> ya da <strong>Claude Code şu bilgisayarda</strong> ve bilgisayarın adını seçin.",
       "Alanın altındaki notu okuyun — istemleriniz ve yanıtlarınız planınız kapsamında OpenAI ya da Anthropic’e gider — ve kaydedin."
     ],
@@ -69,7 +69,7 @@
       "Oturumu kapatıldığında ne yapılacağı dâhil daha fazla ayrıntı: <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
     ],
     "figure": {
-      "alt": "Tek bir ekip için Nessie Computer’ın Yapay zekâ sekmesi: Kullanıma sun açık ve oturum açılmış Claude Code, kurulu olmayan Codex, ChatGPT planı yok ve çevrimiçi, bildirdiği modelle birlikte tek bir model sunucusu, Studio GPU.",
+      "alt": "Tek bir ekip için Nessie Computer’ın Yapay zekâ sekmesi: anahtarı açık ve oturum açılmış Claude Code, kurulu olmayan Codex, ChatGPT planı yok ve çevrimiçi, bildirdiği modelle birlikte tek bir model sunucusu, Studio GPU.",
       "caption": "Yapay zekâ sekmesi, bu bilgisayarın seçilen ekibe ne sunduğunu gösterir: kendi oturum açmalarıyla Claude Code ve Codex ile eklediğiniz model sunucuları."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Ekibinizin kullanmasını sağlayın",
     "text": [
       "Bilgisayarınızda çalışan bir ekip ajanı, takım arkadaşlarınıza yalnızca siz o bilgisayarı ekipteki herkesle paylaştığınızda yanıt verir: bilgisayarın Bilgisayarlar listesindeki <strong>Erişim</strong> menüsünde ya da <strong>Kişiler</strong> sekmesinde <strong>Ekibinizdeki herkes</strong>. Takım arkadaşlarınız, bilgisayarı “Şurada çalışır” olarak ve ekibinizle paylaşılmış olarak görür. Paylaşımı kapattığınızda, bir sonraki mesajları sizi bekler.",
-      "Herkes bilgisayarın kapasitesini paylaşır, genellikle bir seferde bir istek. İstekler sıralarını bekler; kimse öne geçmez."
+      "Herkes bilgisayarın kapasitesini paylaşır. Bir model sunucusu, sahibi bunu artırmadıkça bir seferde bir isteğe yanıt verir. Bir bilgisayardaki Claude Code ya da Codex dört isteğe, bir ChatGPT planı ise iki isteğe aynı anda yanıt verir. Bunun ötesindeki istekler sıralarını bekler; kimse öne geçmez."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Oturum kapalı, Şurada kapatıldı, Yok",
-        "meaning": "Codex ve Claude Code için: yeniden oturum açın, <strong>Kullanıma sun</strong>’u yeniden açın ya da programı kurun. Bkz. <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
+        "meaning": "Codex ve Claude Code için: yeniden oturum açın, Nessie Computer’ın <strong>Yapay zekâ</strong> sekmesinde programın anahtarını yeniden açın ya da programı kurun. Bkz. <agents>Codex ya da Claude Code üzerinde çalıştırın</agents>."
       },
       {
         "term": "Duraklatıldı",
@@ -181,6 +181,27 @@
       "İki kuruluşa eklenmiş bir bilgisayar, her biri için ayrı model sunucuları ve izinler tutar.",
       "Bir bilgisayarda ekip başına en fazla 32 model sunucusu kaydedilebilir.",
       "Bir sunucunun adresini değiştirmek ya da onu kaldırmak, ajanın modelini yeniden seçmek anlamına gelir; model asla kendiliğinden başka bir sunucuya geçmez."
+    ]
+  },
+  "chatgpt": {
+    "title": "ChatGPT planını bağlayın",
+    "text": [
+      "Nessie Computer, size ait bir ChatGPT hesabında oturum açabilir ve planını kendi ajanlarınız için kullanabilir. Oturum açma ve OpenAI istekleri bilgisayarınızda kalır. Nessie’nin sunucusu işi zamanlar ve yanıtları bilgisayarın bağlantısı üzerinden alır."
+    ],
+    "steps": [
+      "Nessie Computer’ı açın, ekibinizi seçin ve <strong>Yapay zekâ</strong> sekmesini açın.",
+      "<strong>ChatGPT planı ekle</strong> seçeneğini seçin. Bağlantıya tanıyabileceğiniz bir ad verin, örneğin “ChatGPT OR Main” ya da “İş hesabı”.",
+      "<strong>ChatGPT ile oturum aç</strong> seçeneğini seçin. Nessie Computer, 1.0.40 sürümüne kadar önce terminaller ve kodlama araçlarıyla ilgili bir notu onaylamanızı ister. Sonraki sürümler bunu sormaz: plan ile bu araçlar aynı anda kullanılabilir.",
+      "Tarayıcınız OpenAI oturum açma sayfasını açar. Kullanmak istediğiniz planın bulunduğu hesabı seçin ve oturum açmayı tamamlayın.",
+      "Nessie Computer’a dönün. Plan <strong>Oturum açıldı</strong> gösterdiğinde Nessie’de <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> › <strong>Yapay zekâ planları</strong> bölümünü açın.",
+      "Adını verdiğiniz ChatGPT bağlantısını bulun ve onun <strong>Model</strong> seçimini yapın. Liste, bilgisayarınızda oturum açılmış hesaptan gelir; örneğin Sol, Terra veya Luna yalnızca hesap bunları sunuyorsa görünür."
+    ],
+    "after": [
+      "Tarayıcı açılmazsa iletişim kutusundaki kırmızı mesajı okuyun. <strong>Yeniden denetle</strong> yazdığınız adı korur ve denetimi tekrarlar. Bilgisayar güncellemesi, sunucu bağlantısı ve hesap sorunu için farklı mesajlar gösterilir.",
+      "Bağlantı, barındırılan Nessie ile de çalışır: barındırılan Nessie OpenAI’de oturum açmaz ve ChatGPT kimlik bilgilerinizi almaz. Bilgisayarınız açık ve bağlı kalmalıdır.",
+      "Her bağlantının kendi oturum açması vardır. Oturumu kapatmak, o bağlantının kimlik bilgilerini bu bilgisayardan kaldırır. Arka plan işleri, siz açıkça izin verene kadar kapalı kalır.",
+      "Model seçimi, bu bağlantıyı zaten kullanan özel ajanlarınız için de geçerlidir; kendi Personal Assistant ve Designer seçimleriniz dahil. Bir görev bağlantıyı kullanıyorsa bitmesini bekleyip yeniden seçin. Model seçimi olmayan bir bağlantı, ajan başına mevcut seçimleri korur.",
+      "Aynı model denetimine <strong>Admin</strong> › <strong>Bilgisayarlar</strong> bölümünden de ulaşabilirsiniz: bilgisayarı ve onun ChatGPT planlarını açın. Nessie’de modeli değiştirdiğinizde hesap kimlik bilgileriniz ve OpenAI istekleri Nessie Computer’da kalır."
     ]
   }
 }

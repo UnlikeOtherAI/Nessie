@@ -145,7 +145,7 @@
     "computer": {
       "title": "Spouštějte ho v Codexu nebo Claude Code na svém počítači",
       "intro": "Pokud je Codex nebo Claude Code nainstalovaný a přihlášený na počítači, který jste spárovali s Nessie, váš agent může odpovídat přes něj. Agent si své pokyny, nástroje a konverzace drží v Nessie; program na vašem počítači píše každou odpověď s vaším vlastním tarifem OpenAI nebo Anthropic.",
-      "before": "Než začnete: nainstalujte na daný počítač Nessie Computer a připojte ho k tomuto týmu (viz <computers>Nessie Computer</computers>) a přihlaste se tam do Codexu nebo Claude Code. Nessie Computer nabídne každý přihlášený program týmu sám od sebe; volba <strong>Zpřístupnit</strong> v jeho sekci AI je zapnutá, pokud jste ji nevypnuli.",
+      "before": "Než začnete: nainstalujte Nessie Computer na daný počítač a připojte ho k tomuto týmu (viz <computers>Nessie Computer</computers>) a přihlaste se tam do Codexu nebo Claude Code. Nessie Computer nabídne každý přihlášený program týmu sám od sebe; jeho přepínač v záložce AI je zapnutý, pokud jste ho nevypnuli.",
       "steps": [
         "Otevřete kartu <strong>O agentovi</strong> agenta a přejděte na <strong>Model</strong>.",
         "V části <strong>Vaše počítače</strong> zvolte <strong>Codex na</strong> nebo <strong>Claude Code na</strong> a za to název počítače.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Když program nemůže odpovědět, pole modelu agenta, položka <strong>AI, která běží na tomto počítači</strong> a konverzace uvedou proč:",
       "words": [
-        "<strong>Vypnuto na</strong> počítači: na něm jste v Nessie Computer vypnuli <strong>Zpřístupnit</strong>. Zapněte to znovu.",
+        "<strong>Vypnuto na</strong> počítači: v záložce AI v Nessie Computer jste tam program vypnuli. Zapněte ho znovu.",
         "<strong>Odhlášeno</strong>: na daném počítači spusťte <code>codex</code> nebo <code>claude</code> a přihlaste se.",
         "<strong>Není na</strong> počítači: program nebo účet, který jste přidali, tam není. Nainstalujte ho a přihlaste se.",
         "<strong>Offline</strong> nebo <strong>Pozastaveno</strong>: Nessie Computer tam neběží, nebo jste ho pozastavili."

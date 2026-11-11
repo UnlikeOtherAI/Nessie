@@ -61,7 +61,7 @@
     "title": "Använd Codex eller Claude Code",
     "steps": [
       "På datorn loggar du in i Codex eller Claude Code en gång: kör <code>codex</code> eller <code>claude</code> i en terminal.",
-      "Öppna Nessie Computer, välj teamet och öppna <strong>AI</strong>. Under <strong>På den här datorn</strong> visar programmet kontot det är inloggat på, och <strong>Gör tillgänglig</strong> är på.",
+      "Öppna Nessie Computer, välj teamet och öppna <strong>AI</strong>. Under <strong>På den här datorn</strong> visar programmet kontot det är inloggat på, och dess reglage är på.",
       "I Nessie öppnar du agentens <strong>Inställningar</strong> › <strong>Modell</strong>. Under <strong>Dina datorer</strong> väljer du <strong>Codex på</strong> eller <strong>Claude Code på</strong> och datorns namn.",
       "Läs noteringen under fältet — dina prompter och svar går till OpenAI eller Anthropic under din plan — och spara."
     ],
@@ -69,7 +69,7 @@
       "Mer detaljer, inklusive vad du gör när den är utloggad: <agents>Kör den på Codex eller Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Nessie Computers fliken AI för ett team: Claude Code inloggat med Gör tillgänglig på, Codex inte installerat, inga ChatGPT-planer, och en modellserver, Studio GPU, online med modellen den rapporterar.",
+      "alt": "Nessie Computers fliken AI för ett team: Claude Code inloggat med reglaget på, Codex inte installerat, inga ChatGPT-planer, och en modellserver, Studio GPU, online med modellen den rapporterar.",
       "caption": "Fliken AI visar vad den här datorn erbjuder det valda teamet: Claude Code och Codex med deras egna inloggningar, och de modellservrar du lagt till."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Låt ditt team använda den",
     "text": [
       "En teamagent som körs på din dator svarar dina lagkamrater bara medan du delar den datorn med alla i teamet: <strong>Alla i</strong> ditt team, i datorns meny <strong>Åtkomst</strong> i listan Datorer eller på dess flik <strong>Personer</strong>. Dina lagkamrater ser då ”Körs på” datorn, delad med ditt team. Stänger du av delningen får deras nästa meddelande vänta på dig.",
-      "Alla delar datorns kapacitet, oftast en förfrågan i taget. Förfrågningar väntar på sin tur; ingen går först."
+      "Alla delar datorns kapacitet. En modellserver besvarar en förfrågan i taget, om inte ägaren höjer den gränsen. Claude Code eller Codex på en dator besvarar fyra åt gången, och en ChatGPT-plan två. Förfrågningar utöver det väntar på sin tur; ingen går först."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Utloggad, Avstängd på, Inte på",
-        "meaning": "För Codex och Claude Code: logga in igen, slå på <strong>Gör tillgänglig</strong> igen, eller installera programmet. Se <agents>Kör den på Codex eller Claude Code</agents>."
+        "meaning": "För Codex och Claude Code: logga in igen, slå på programmet igen i fliken <strong>AI</strong> i Nessie Computer, eller installera programmet. Se <agents>Kör den på Codex eller Claude Code</agents>."
       },
       {
         "term": "Pausad",
@@ -181,6 +181,27 @@
       "En dator som lagts till i två organisationer behåller separata modellservrar och behörigheter för var och en.",
       "Upp till 32 modellservrar kan sparas för varje team på en dator.",
       "Att ändra en servers adress eller ta bort den innebär att man väljer agentens modell igen; den flyttar aldrig till en annan server av sig själv."
+    ]
+  },
+  "chatgpt": {
+    "title": "Anslut en ChatGPT-plan",
+    "text": [
+      "Nessie Computer kan logga in på ett ChatGPT-konto som du äger och använda dess plan för dina egna agenter. Inloggningen och förfrågningarna till OpenAI stannar på din dator. Nessies server schemalägger arbetet och tar emot svaren via datorns anslutning."
+    ],
+    "steps": [
+      "Öppna Nessie Computer, välj ditt team och öppna fliken <strong>AI</strong>.",
+      "Välj <strong>Lägg till en ChatGPT-plan</strong>. Ge anslutningen ett namn som du känner igen, till exempel ”ChatGPT OR Main” eller ”Arbetskonto”.",
+      "Välj <strong>Logga in med ChatGPT</strong>. Nessie Computer upp till version 1.0.40 frågar först om du bekräftar en notis om terminaler och kodverktyg. Senare versioner frågar inte: en plan och dessa verktyg fungerar samtidigt.",
+      "Din webbläsare öppnar OpenAIs inloggning. Välj kontot med den plan du vill använda och slutför inloggningen.",
+      "Gå tillbaka till Nessie Computer. När planen visar <strong>Inloggad</strong> öppnar du Nessies <strong>Dina inställningar</strong> › <strong>Anslutna konton</strong> › <strong>AI-planer</strong>.",
+      "Hitta din namngivna ChatGPT-anslutning och välj dess <strong>Modell</strong>. Listan kommer från kontot som är inloggat på din dator; Sol, Terra eller Luna visas till exempel bara om kontot erbjuder dem."
+    ],
+    "after": [
+      "Om webbläsaren inte öppnas läser du det röda meddelandet i dialogrutan. <strong>Kontrollera igen</strong> behåller namnet du skrev och försöker kontrollen igen. En datoruppdatering, serveranslutning och kontoproblem har var sitt meddelande.",
+      "Anslutningen fungerar även med hostad Nessie: hostad Nessie loggar inte in hos OpenAI och tar inte emot dina ChatGPT-uppgifter. Din dator måste vara påslagen och ansluten.",
+      "Varje anslutning har sin egen inloggning. Om du loggar ut tas den anslutningens uppgifter bort från den här datorn. Bakgrundsarbete är avstängt tills du uttryckligen tillåter det.",
+      "Modellvalet gäller för dina privata agenter som redan använder den här anslutningen, inklusive dina egna val för Personal Assistant och Designer. Om en uppgift använder anslutningen väntar du tills den är klar och väljer igen. En anslutning utan modellval behåller de befintliga valen per agent.",
+      "Du når samma modellinställning från <strong>Admin</strong> › <strong>Datorer</strong>: öppna datorn och dess ChatGPT-planer. Dina kontouppgifter och OpenAI-förfrågningar stannar på Nessie Computer när du ändrar modellen i Nessie."
     ]
   }
 }

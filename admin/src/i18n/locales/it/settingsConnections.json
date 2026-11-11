@@ -490,7 +490,16 @@
       "disconnect": "Disconnetti ChatGPT da Nessie",
       "disconnectBody": "I tuoi agenti privati smetteranno di usare questa connessione. Esci dall’account sul computer per rimuovere il suo accesso locale a ChatGPT.",
       "disconnectTitle": "Disconnettere ChatGPT da Nessie?",
-      "title": "Piani ChatGPT"
+      "title": "Piani ChatGPT",
+      "model": "Modello",
+      "chooseModel": "Scegli un modello",
+      "modelHelp": "Si applica ai tuoi agenti che usano questa connessione.",
+      "modelSaving": "Salvataggio del modello…",
+      "modelUnavailable": "{{model}} — non disponibile",
+      "modelBusy": "Attendi che le attività che usano questa connessione siano terminate, poi scegli di nuovo il modello.",
+      "modelChanged": "La connessione o l’elenco dei modelli è cambiato. Aggiorna la pagina e scegli di nuovo.",
+      "modelDenied": "Il tuo team ha disattivato la generazione delle risposte tramite computer. Chiedi a un amministratore del team di attivarla.",
+      "modelFailed": "Impossibile salvare il modello. Verifica che il computer sia connesso e riprova."
     },
     "openComputer": "Apri computer",
     "advanced": "Avanzate",

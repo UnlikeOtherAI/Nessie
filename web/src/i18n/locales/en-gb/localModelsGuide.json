@@ -61,7 +61,7 @@
     "title": "Use Codex or Claude Code",
     "steps": [
       "On the computer, sign in to Codex or Claude Code once: run <code>codex</code> or <code>claude</code> in a terminal.",
-      "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows the account it is signed in to, and <strong>Make available</strong> is on.",
+      "Open Nessie Computer, choose the team, and open <strong>AI</strong>. Under <strong>On this computer</strong>, the program shows the account it is signed in to, and its switch is on.",
       "In Nessie, open the agent's <strong>Settings</strong> › <strong>Model</strong>. Under <strong>Your computers</strong>, choose <strong>Codex on</strong> or <strong>Claude Code on</strong> and the computer's name.",
       "Read the note under the field — your prompts and replies go to OpenAI or Anthropic under your plan — and save."
     ],
@@ -69,7 +69,7 @@
       "More detail, including what to do when it is signed out: <agents>Run it on Codex or Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Nessie Computer's AI tab for one team: Claude Code signed in with Make available on, Codex not installed, no ChatGPT plans, and one model server, Studio GPU, online with the model it reports.",
+      "alt": "Nessie Computer's AI tab for one team: Claude Code signed in with its switch on, Codex not installed, no ChatGPT plans, and one model server, Studio GPU, online with the model it reports.",
       "caption": "The AI tab shows what this computer offers the selected team: Claude Code and Codex on their own sign-ins, and the model servers you added."
     }
   },
@@ -165,7 +165,7 @@
       },
       {
         "term": "Signed out, Turned off on, Not on",
-        "meaning": "For Codex and Claude Code: sign in again, switch <strong>Make available</strong> back on, or install the program. See <agents>Run it on Codex or Claude Code</agents>."
+        "meaning": "For Codex and Claude Code: sign in again, switch the program back on in Nessie Computer’s <strong>AI</strong> tab, or install the program. See <agents>Run it on Codex or Claude Code</agents>."
       },
       {
         "term": "Paused",
@@ -181,6 +181,27 @@
       "A computer added to two organisations keeps separate model servers and permissions for each.",
       "Up to 32 model servers can be saved for each team on a computer.",
       "Changing a server's address or removing it means choosing the agent's model again; it never moves to another server by itself."
+    ]
+  },
+  "chatgpt": {
+    "title": "Connect a ChatGPT plan",
+    "text": [
+      "Nessie Computer can sign in to a ChatGPT account you own and use its plan for your own agents. The sign-in and OpenAI requests stay on your computer. Nessie’s server schedules the work and receives the replies through the computer’s connection."
+    ],
+    "steps": [
+      "Open Nessie Computer, choose your team, then open the <strong>AI</strong> tab.",
+      "Choose <strong>Add a ChatGPT plan</strong>. Give the connection a name you recognise, such as “ChatGPT OR Main” or “Work account”.",
+      "Choose <strong>Sign in with ChatGPT</strong>. Nessie Computer up to version 1.0.40 first asks you to confirm a note about terminals and coding tools. Later versions do not ask: a plan and those tools work at the same time.",
+      "Your browser opens OpenAI’s sign-in. Choose the account with the plan you want to use and finish signing in.",
+      "Return to Nessie Computer. When the plan shows <strong>Signed in</strong>, open Nessie’s <strong>Your settings</strong> › <strong>Connected accounts</strong> › <strong>AI plans</strong>.",
+      "Find your named ChatGPT connection and choose its <strong>Model</strong>. The list comes from the account signed in on your computer; for example, Sol, Terra or Luna appear only if that account offers them."
+    ],
+    "after": [
+      "If the browser does not open, read the red message in the dialog. <strong>Check again</strong> keeps the name you typed and retries the check. A computer update, server connection and account problem have different messages.",
+      "The connection works with hosted Nessie too: hosted Nessie does not sign in to OpenAI or receive your ChatGPT credentials. Your computer must remain on and connected.",
+      "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly.",
+      "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Designer choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
+      "You can reach the same model control from <strong>Admin</strong> › <strong>Computers</strong>: open the computer and its ChatGPT plans. Your account credentials and OpenAI requests remain on Nessie Computer when you change the model in Nessie."
     ]
   }
 }

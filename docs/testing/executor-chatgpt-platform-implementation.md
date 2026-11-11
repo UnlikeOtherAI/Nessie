@@ -1,18 +1,18 @@
 # Personal ChatGPT platform implementation
 
-Background permission and Windows/macOS producers are implemented. Verification
-below distinguishes compiled/native and mock-provider evidence from signed
-installed activation. Hosted use remains disabled pending official approval.
-No real OpenAI quota was spent and no authentication override was installed.
+Background permission and Windows/macOS producers are implemented. The
+10 November personal-agent flow supersedes the former hosted-registration
+restriction: new grants and OpenAI requests belong to Nessie Computer in every
+server deployment mode. Existing SIWC profiles retain their exact registration.
+See [the current wire and verification guide](executor-chatgpt-backend.md) for
+source checks, the signed Mac installation and its remaining restart requirement.
+Real OAuth and inference remain unverified; no authentication override was installed.
 
-"Official approval" is OpenAI granting a hosted integration and its contract
-(the interest application is unsubmitted), not an internal review or signing
-step. Until then `personalChatgptDeploymentAvailable` (`@nessie/team-admin`) is
-the one predicate: the delegation routes refuse with
-`CHATGPT_DEPLOYMENT_UNAVAILABLE`, and `GET /api/local-inference/hosts` returns
-`chatgptAvailable: false`, so the ChatGPT section on Connected accounts › AI
-plans and on a computer's page says ChatGPT plans can't be connected to this
-service instead of offering setup. The admin render check is
+`personalChatgptDeploymentAvailable` (`@nessie/team-admin`) admits the known local,
+self-hosted and hosted server modes. The delegation routes still require live
+owner/team authority, and the Connected accounts › AI plans section follows the
+server’s `chatgptAvailable` response. Its existing render check covers both an
+available setup doorway and a refused deployment:
 `node scripts/run-tests.mjs ui test/personal-chatgpt-section.test.tsx` in `admin/`.
 
 ## Reachable controls

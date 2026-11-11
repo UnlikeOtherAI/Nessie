@@ -145,7 +145,7 @@
     "computer": {
       "title": "在你电脑上的 Codex 或 Claude Code 中运行",
       "intro": "如果你已在一台与 Nessie 配对的电脑上安装并登录了 Codex 或 Claude Code，你的智能体即可借助它作答。智能体的指令、工具和对话仍保存在 Nessie 中；电脑上的程序使用你自己的 OpenAI 或 Anthropic 套餐，负责写出每一条回复。",
-      "before": "开始之前：请在该电脑上安装 Nessie Computer 并将其连接到此团队（参阅 <computers>Nessie Computer</computers>），并在那里登录 Codex 或 Claude Code。Nessie Computer 会自动将每个已登录的程序提供给团队；其 AI 部分中的<strong>提供给团队</strong>默认开启，除非你将其关闭。",
+      "before": "开始之前：请在该电脑上安装 Nessie Computer 并将其连接到此团队（参阅 <computers>Nessie Computer</computers>），并在那里登录 Codex 或 Claude Code。Nessie Computer 会自动将每个已登录的程序提供给团队；其 AI 选项卡中的开关默认开启，除非你将其关闭。",
       "steps": [
         "打开智能体的<strong>概览</strong>选项卡，进入<strong>模型</strong>。",
         "在<strong>你的电脑</strong>下，选择<strong>Codex 在</strong>或<strong>Claude Code 在</strong>，后面接上电脑的名称。",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "当该程序无法作答时，智能体的模型字段、电脑上的<strong>在此电脑上运行的 AI</strong>以及对话都会说明原因：",
       "words": [
-        "电脑上<strong>已关闭</strong>：你在那台电脑的 Nessie Computer 中关闭了<strong>提供给团队</strong>。请重新开启。",
+        "电脑上<strong>已关闭</strong>：你在那台电脑的 Nessie Computer 的 AI 选项卡中关闭了该程序。请重新开启。",
         "<strong>已登出</strong>：在该电脑上运行 <code>codex</code> 或 <code>claude</code> 并登录。",
         "电脑上<strong>未开启</strong>：你添加的程序或账户已不存在。请重新安装并登录。",
         "<strong>离线</strong>或<strong>已暂停</strong>：该电脑上的 Nessie Computer 未运行，或你已将其暂停。"

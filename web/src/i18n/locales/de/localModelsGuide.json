@@ -61,7 +61,7 @@
     "title": "Codex oder Claude Code nutzen",
     "steps": [
       "Melden Sie sich auf dem Computer einmal bei Codex oder Claude Code an: Führen Sie <code>codex</code> oder <code>claude</code> in einem Terminal aus.",
-      "Öffnen Sie Nessie Computer, wählen Sie das Team und öffnen Sie <strong>KI</strong>. Unter <strong>Auf diesem Computer</strong> zeigt das Programm das Konto, bei dem es angemeldet ist, und <strong>Verfügbar machen</strong> ist eingeschaltet.",
+      "Öffnen Sie Nessie Computer, wählen Sie das Team und öffnen Sie <strong>KI</strong>. Unter <strong>Auf diesem Computer</strong> zeigt das Programm das Konto, bei dem es angemeldet ist, und sein Schalter ist eingeschaltet.",
       "Öffnen Sie in Nessie den Tab <strong>Einstellungen</strong> › <strong>Modell</strong> des Agenten. Wählen Sie unter <strong>Ihre Computer</strong> <strong>Codex auf</strong> oder <strong>Claude Code auf</strong> und den Namen des Computers.",
       "Lesen Sie den Hinweis unter dem Feld – Ihre Eingaben und Antworten gehen unter Ihrem Abo an OpenAI oder Anthropic – und speichern Sie."
     ],
@@ -69,7 +69,7 @@
       "Mehr Details, auch dazu, was zu tun ist, wenn die Anmeldung abgelaufen ist: <agents>Auf Codex oder Claude Code ausführen</agents>."
     ],
     "figure": {
-      "alt": "Der Tab KI in Nessie Computer für ein Team: Claude Code angemeldet mit eingeschaltetem Verfügbar machen, Codex nicht installiert, keine ChatGPT-Abos und ein Modellserver, Studio GPU, online mit dem Modell, das er meldet.",
+      "alt": "Der Tab KI in Nessie Computer für ein Team: Claude Code angemeldet mit eingeschaltetem Schalter, Codex nicht installiert, keine ChatGPT-Abos und ein Modellserver, Studio GPU, online mit dem Modell, das er meldet.",
       "caption": "Der Tab KI zeigt, was dieser Computer dem gewählten Team anbietet: Claude Code und Codex mit ihren eigenen Anmeldungen und die Modellserver, die Sie hinzugefügt haben."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Ihr Team es nutzen lassen",
     "text": [
       "Ein Team-Agent, der auf Ihrem Computer läuft, antwortet Ihren Teamkollegen nur, solange Sie diesen Computer mit allen im Team teilen: <strong>Alle in</strong> Ihrem Team, im Menü <strong>Zugriff</strong> des Computers in der Liste der Computer oder auf seinem Tab <strong>Personen</strong>. Ihre Teamkollegen sehen dann bei „Läuft auf“ den Computer, der mit Ihrem Team geteilt ist. Schalten Sie das Teilen aus, wartet ihre nächste Nachricht auf Sie.",
-      "Alle teilen sich die Kapazität des Computers, meist eine Anfrage nach der anderen. Anfragen warten ihre Reihe ab; niemand kommt zuerst dran."
+      "Alle teilen sich die Kapazität des Computers. Ein Modellserver beantwortet eine Anfrage nach der anderen, solange sein Besitzer den Wert nicht erhöht. Claude Code oder Codex auf einem Computer beantwortet vier gleichzeitig, ein ChatGPT-Tarif zwei. Anfragen darüber hinaus warten ihre Reihe ab; niemand kommt zuerst dran."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Abgemeldet, Ausgeschaltet auf, Nicht vorhanden",
-        "meaning": "Für Codex und Claude Code: Melden Sie sich erneut an, schalten Sie <strong>Verfügbar machen</strong> wieder ein oder installieren Sie das Programm. Siehe <agents>Auf Codex oder Claude Code ausführen</agents>."
+        "meaning": "Für Codex und Claude Code: Melden Sie sich erneut an, schalten Sie das Programm im Tab <strong>KI</strong> in Nessie Computer wieder ein oder installieren Sie das Programm. Siehe <agents>Auf Codex oder Claude Code ausführen</agents>."
       },
       {
         "term": "Pausiert",
@@ -181,6 +181,27 @@
       "Ein Computer, der zwei Organisationen hinzugefügt wurde, behält für jede getrennte Modellserver und Berechtigungen.",
       "Pro Team können auf einem Computer bis zu 32 Modellserver gespeichert werden.",
       "Ändern Sie die Adresse eines Servers oder entfernen Sie ihn, müssen Sie das Modell des Agenten erneut auswählen; es wechselt nie von selbst auf einen anderen Server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Einen ChatGPT-Tarif verbinden",
+    "text": [
+      "Nessie Computer kann sich bei einem ChatGPT-Konto anmelden, das Ihnen gehört, und dessen Tarif für Ihre eigenen Agents nutzen. Die Anmeldung und die Anfragen an OpenAI bleiben auf Ihrem Computer. Der Server von Nessie plant die Arbeit und empfängt die Antworten über die Verbindung des Computers."
+    ],
+    "steps": [
+      "Öffnen Sie Nessie Computer, wählen Sie Ihr Team und öffnen Sie den Tab <strong>KI</strong>.",
+      "Wählen Sie <strong>ChatGPT-Tarif hinzufügen</strong>. Geben Sie der Verbindung einen Namen, den Sie wiedererkennen, etwa „ChatGPT OR Main“ oder „Arbeitskonto“.",
+      "Wählen Sie <strong>Mit ChatGPT anmelden</strong>. Nessie Computer bis Version 1.0.40 fragt Sie zuerst, ob Sie einen Hinweis zu Terminals und Programmier-Tools bestätigen. Spätere Versionen fragen nicht: Ein Tarif und diese Tools funktionieren gleichzeitig.",
+      "Ihr Browser öffnet die Anmeldung bei OpenAI. Wählen Sie das Konto mit dem gewünschten Tarif und schließen Sie die Anmeldung ab.",
+      "Kehren Sie zu Nessie Computer zurück. Sobald der Tarif <strong>Angemeldet</strong> anzeigt, öffnen Sie in Nessie <strong>Deine Einstellungen</strong> › <strong>Verbundene Konten</strong> › <strong>KI-Abos</strong>.",
+      "Suchen Sie Ihre benannte ChatGPT-Verbindung und wählen Sie ihr <strong>Modell</strong>. Die Liste stammt vom Konto, das auf Ihrem Computer angemeldet ist; Sol, Terra oder Luna erscheinen zum Beispiel nur, wenn dieses Konto sie anbietet."
+    ],
+    "after": [
+      "Wenn sich der Browser nicht öffnet, lesen Sie die rote Meldung im Dialog. <strong>Erneut prüfen</strong> behält den eingegebenen Namen und wiederholt die Prüfung. Ein Computer-Update, eine Serververbindung und ein Kontoproblem haben jeweils eigene Meldungen.",
+      "Die Verbindung funktioniert auch mit dem gehosteten Nessie: Der gehostete Nessie meldet sich nicht bei OpenAI an und erhält Ihre ChatGPT-Zugangsdaten nicht. Ihr Computer muss eingeschaltet und verbunden bleiben.",
+      "Jede Verbindung hat ihre eigene Anmeldung. Abmelden entfernt die Zugangsdaten dieser Verbindung von diesem Computer. Hintergrundarbeit bleibt aus, bis Sie sie ausdrücklich erlauben.",
+      "Die Modellwahl gilt für Ihre privaten Agents, die diese Verbindung bereits nutzen, einschließlich Ihrer eigenen Wahl für Personal Assistant und Designer. Wenn gerade eine Aufgabe die Verbindung nutzt, warten Sie, bis sie fertig ist, und wählen Sie dann erneut. Eine Verbindung ohne Modellwahl behält die bestehenden Wahlen der einzelnen Agents.",
+      "Dieselbe Modellsteuerung erreichen Sie unter <strong>Verwaltung</strong> › <strong>Computer</strong>: Öffnen Sie den Computer und seine ChatGPT-Tarife. Ihre Kontozugangsdaten und die Anfragen an OpenAI bleiben auf Nessie Computer, wenn Sie das Modell in Nessie ändern."
     ]
   }
 }

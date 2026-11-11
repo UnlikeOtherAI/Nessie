@@ -490,7 +490,16 @@
       "disconnect": "ChatGPT von Nessie trennen",
       "disconnectBody": "Ihre privaten Agenten verwenden diese Verbindung nicht mehr. Melden Sie sich auf dem Computer ab, um die lokale ChatGPT-Anmeldung zu entfernen.",
       "disconnectTitle": "ChatGPT von Nessie trennen?",
-      "title": "ChatGPT-Tarife"
+      "title": "ChatGPT-Tarife",
+      "model": "Modell",
+      "chooseModel": "Modell auswählen",
+      "modelHelp": "Gilt für Ihre Agenten, die diese Verbindung nutzen.",
+      "modelSaving": "Modell wird gespeichert…",
+      "modelUnavailable": "{{model}} — nicht verfügbar",
+      "modelBusy": "Warten Sie, bis die Aufgaben über diese Verbindung abgeschlossen sind, und wählen Sie das Modell erneut.",
+      "modelChanged": "Die Verbindung oder die Modellliste hat sich geändert. Laden Sie die Seite neu und wählen Sie erneut.",
+      "modelDenied": "Ihr Team hat die Antwortgenerierung über Computer deaktiviert. Bitten Sie einen Teamadministrator, sie zu aktivieren.",
+      "modelFailed": "Das Modell konnte nicht gespeichert werden. Prüfen Sie, ob der Computer verbunden ist, und versuchen Sie es erneut."
     },
     "openComputer": "Computer öffnen",
     "advanced": "Erweitert",

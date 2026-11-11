@@ -28,6 +28,7 @@ export const LocalModelsGuidePage = () => {
       <GuideSection copy={copy.plan} id="codex-and-claude-code" tags={tags}>
         <GuideFigure copy={copy.plan.figure} picture={localModelsMedia.aiTab} />
       </GuideSection>
+      <GuideSection copy={copy.chatgpt} id="chatgpt-plans" tags={tags} />
       <GuideSection copy={copy.server} id="add-a-model-server" tags={tags}>
         <GuideFigure copy={copy.server.figure} picture={localModelsMedia.server} />
       </GuideSection>

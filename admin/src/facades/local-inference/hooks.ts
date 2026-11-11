@@ -23,6 +23,7 @@ export type LocalInferenceHost = {
     profileId: string | null
     withdrawnReason: 'switched_off' | 'signed_out' | 'not_installed' | null
   }
+  modelChoice?: { revision: number; modelName: string; displayName: string; manifestDigest: string } | null
   paused: boolean
   /** A local-weights or CLI computer shared for use with everyone in the selected team. */
   sharedWithTeam?: boolean
@@ -108,5 +109,22 @@ export const usePrepareLocalInferenceBinding = () => {
       const { agentId, ...body } = input
       return apiClient.post<{ bindingId: string }>(`/api/agents/${agentId}/local-inference/prepare`, body)
     },
+  })
+}
+
+/** The connection owns this choice; the computer keeps the OAuth grant and provider calls. */
+export const usePersonalConnectionModel = () => {
+  const api = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { hostId: string; expectedRevision: number; modelName: string; manifestDigest: string }) => {
+      const { hostId, ...body } = input
+      return api.put('/api/local-inference/hosts/' + hostId + '/chatgpt-model', body)
+    },
+    onSuccess: () => Promise.all([
+      cache.invalidateQueries({ queryKey: localInferenceKeys.all }),
+      cache.invalidateQueries({ queryKey: agentKeys.all }),
+    ]),
+    onError: () => void cache.invalidateQueries({ queryKey: localInferenceKeys.all }),
   })
 }

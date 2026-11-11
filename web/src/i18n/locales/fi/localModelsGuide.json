@@ -61,7 +61,7 @@
     "title": "Käytä Codexia tai Claude Codea",
     "steps": [
       "Kirjaudu tietokoneella kerran sisään Codexiin tai Claude Codeen: aja <code>codex</code> tai <code>claude</code> päätteessä.",
-      "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>. Kohdassa <strong>Tällä tietokoneella</strong> ohjelma näyttää tilin, johon se on kirjautunut, ja <strong>Tee saatavilla</strong> on päällä.",
+      "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>. Kohdassa <strong>Tällä tietokoneella</strong> ohjelma näyttää tilin, johon se on kirjautunut, ja sen kytkin on päällä.",
       "Avaa Nessiessä agentin <strong>Asetukset</strong> › <strong>Malli</strong>. Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
       "Lue kentän alla oleva huomautus — kehotteesi ja vastauksesi menevät OpenAI:lle tai Anthropicille tilauksesi mukaisesti — ja tallenna."
     ],
@@ -69,7 +69,7 @@
       "Lisätietoja, myös siitä, mitä tehdä, kun kirjautuminen on päättynyt: <agents>Aja se Codexilla tai Claude Codella</agents>."
     ],
     "figure": {
-      "alt": "Nessie Computerin Tekoäly-välilehti yhdelle tiimille: Claude Code kirjautuneena sisään ja Tee saatavilla päällä, Codex ei ole asennettu, ei ChatGPT-tilauksia, ja yksi mallipalvelin, Studio GPU, verkossa raportoimallaan mallilla.",
+      "alt": "Nessie Computerin Tekoäly-välilehti yhdelle tiimille: Claude Code kirjautuneena sisään ja kytkin päällä, Codex ei ole asennettu, ei ChatGPT-tilauksia, ja yksi mallipalvelin, Studio GPU, verkossa raportoimallaan mallilla.",
       "caption": "Tekoäly-välilehti näyttää, mitä tämä tietokone tarjoaa valitulle tiimille: Claude Coden ja Codexin omilla kirjautumisillaan sekä lisäämäsi mallipalvelimet."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Anna tiimisi käyttää sitä",
     "text": [
       "Tiimiagentti, joka toimii tietokoneellasi, vastaa tiimiläisillesi vain, kun jaat sen koko tiimin kanssa: <strong>Kaikki tiimissäsi</strong>, tietokoneen <strong>Käyttöoikeudet</strong>-valikosta Koneet-listassa tai sen <strong>Ihmiset</strong>-välilehdeltä. Tiimiläisesi näkevät silloin tietokoneen kohdassa ”Toimii koneella”, joka on jaettu tiimisi kanssa. Kun peruutat jakamisen, heidän seuraava viestinsä odottaa sinua.",
-      "Kaikki jakavat tietokoneen kapasiteetin, yleensä yksi pyyntö kerrallaan. Pyynnöt odottavat vuoroaan; kukaan ei mene ensin."
+      "Kaikki jakavat tietokoneen kapasiteetin. Mallipalvelin vastaa yhteen pyyntöön kerrallaan, ellei sen omistaja nosta rajaa. Claude Code tai Codex tietokoneella vastaa neljään kerrallaan ja ChatGPT-tilaus kahteen. Tätä enemmät pyynnöt odottavat vuoroaan; kukaan ei mene ensin."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Kirjautunut ulos, Kytketty pois, Ei käytössä",
-        "meaning": "Codexille ja Claude Codelle: kirjaudu uudelleen sisään, kytke <strong>Tee saatavilla</strong> takaisin päälle tai asenna ohjelma. Katso <agents>Aja se Codexilla tai Claude Codella</agents>."
+        "meaning": "Codexille ja Claude Codelle: kirjaudu uudelleen sisään, kytke ohjelma takaisin päälle Nessie Computerin <strong>Tekoäly</strong>-välilehdeltä tai asenna ohjelma. Katso <agents>Aja se Codexilla tai Claude Codella</agents>."
       },
       {
         "term": "Keskeytetty",
@@ -181,6 +181,27 @@
       "Tietokone, joka on lisätty kahteen organisaatioon, säilyttää erilliset mallipalvelimet ja käyttöoikeudet kummallekin.",
       "Tietokoneella jokaiselle tiimille voi tallentaa enintään 32 mallipalvelinta.",
       "Palvelimen osoitteen muuttaminen tai sen poistaminen tarkoittaa, että agentin malli on valittava uudelleen; se ei siirry itsestään toiselle palvelimelle."
+    ]
+  },
+  "chatgpt": {
+    "title": "Yhdistä ChatGPT-tilaus",
+    "text": [
+      "Nessie Computer voi kirjautua ChatGPT-tiliin, joka on sinun, ja käyttää sen tilausta omissa agenteissasi. Kirjautuminen ja OpenAI-pyynnöt pysyvät tietokoneellasi. Nessien palvelin ajoittaa työn ja vastaanottaa vastaukset tietokoneen yhteyden kautta."
+    ],
+    "steps": [
+      "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>-välilehti.",
+      "Valitse <strong>Lisää ChatGPT-tilaus</strong>. Anna yhteydelle tunnistettava nimi, esimerkiksi ”ChatGPT OR Main” tai ”Työtili”.",
+      "Valitse <strong>Kirjaudu ChatGPT:llä</strong>. Nessie Computer versioon 1.0.40 asti kysyy ensin, vahvistatko huomautuksen päätteistä ja koodaustyökaluista. Myöhemmissä versioissa ei kysytä: tilaus ja nämä työkalut toimivat samaan aikaan.",
+      "Selaimesi avaa OpenAI:n kirjautumisen. Valitse tili, jolla on haluamasi tilaus, ja viimeistele kirjautuminen.",
+      "Palaa Nessie Computeriin. Kun tilaus näyttää <strong>Kirjautunut sisään</strong>, avaa Nessien <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Tekoälytilaukset</strong>.",
+      "Etsi nimeämäsi ChatGPT-yhteys ja valitse sen <strong>Malli</strong>. Lista tulee tietokoneellesi kirjautuneelta tililtä; esimerkiksi Sol, Terra tai Luna näkyvät vain, jos tili tarjoaa ne."
+    ],
+    "after": [
+      "Jos selain ei avaudu, lue valintaikkunan punainen viesti. <strong>Tarkista uudelleen</strong> säilyttää kirjoittamasi nimen ja yrittää tarkistusta uudelleen. Tietokoneen päivityksellä, palvelinyhteydellä ja tiliongelmalla on kullakin omat viestinsä.",
+      "Yhteys toimii myös hostatun Nessien kanssa: hostattu Nessie ei kirjaudu OpenAI:hin eikä vastaanota ChatGPT-tunnuksiasi. Tietokoneesi on pysyttävä päällä ja yhdistettynä.",
+      "Jokaisella yhteydellä on oma kirjautumisensa. Uloskirjautuminen poistaa kyseisen yhteyden tunnukset tältä tietokoneelta. Taustatyöt pysyvät pois päältä, kunnes sallit ne erikseen.",
+      "Mallivalinta koskee yksityisiä agenttejasi, jotka jo käyttävät tätä yhteyttä, mukaan lukien omat Personal Assistant- ja Designer-valintasi. Jos tehtävä käyttää yhteyttä, odota, että se valmistuu, ja valitse uudelleen. Yhteys ilman mallivalintaa säilyttää agenttikohtaiset valinnat.",
+      "Pääset samaan mallin asetukseen kohdasta <strong>Ylläpito</strong> › <strong>Tietokoneet</strong>: avaa tietokone ja sen ChatGPT-tilaukset. Tilisi tunnukset ja OpenAI-pyynnöt pysyvät Nessie Computerissa, kun vaihdat mallin Nessiessä."
     ]
   }
 }

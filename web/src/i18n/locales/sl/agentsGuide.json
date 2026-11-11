@@ -145,7 +145,7 @@
     "computer": {
       "title": "Zaženite ga na Codex ali Claude Code na vašem računalniku",
       "intro": "Če sta Codex ali Claude Code nameščena in prijavljena na računalniku, ki ste ga povezali z Nessie, lahko agent odgovarja z njima. Vaš agent navodila, orodja in pogovore hrani v Nessie; program na vašem računalniku napiše vsak odgovor z uporabo vašega lastnega načrta OpenAI ali Anthropic.",
-      "before": "Preden začnete: na tem računalniku namestite Nessie Computer in ga povežite s to ekipo (glejte <computers>Nessie Computer</computers>) ter se tam prijavite v Codex ali Claude Code. Nessie Computer vsak prijavljen program sam ponudi ekipi; <strong>Omogoči</strong> v njegovem razdelku UI je vklopljeno, dokler ga ne izklopite.",
+      "before": "Preden začnete: na tem računalniku namestite Nessie Computer in ga povežite s to ekipo (glejte <computers>Nessie Computer</computers>) ter se tam prijavite v Codex ali Claude Code. Nessie Computer vsak prijavljen program sam ponudi ekipi; njegovo stikalo na zavihku UI je vklopljeno, razen če ste ga izklopili.",
       "steps": [
         "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
         "Pod <strong>Vaši računalniki</strong> izberite <strong>Codex na</strong> ali <strong>Claude Code na</strong>, za njim pa ime računalnika.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Kadar program ne more odgovoriti, polje modela agenta, <strong>UI, ki teče na tem računalniku</strong> na računalniku in pogovor povedo, zakaj:",
       "words": [
-        "<strong>Izklopljeno na</strong> računalniku: v Nessie Computer ste tam izklopili <strong>Omogoči</strong>. Vklopite ga znova.",
+        "<strong>Izklopljeno na</strong> računalniku: v Nessie Computer ste tam izklopili program na zavihku UI. Vklopite ga znova.",
         "<strong>Odjavljen</strong>: na tem računalniku zaženite <code>codex</code> ali <code>claude</code> in se prijavite.",
         "<strong>Ni nameščen</strong> na računalniku: program ali račun, ki ste ga dodali, ni več tam. Namestite ga in se prijavite.",
         "<strong>Brez povezave</strong> ali <strong>Začasno ustavljeno</strong>: Nessie Computer tam ne teče ali ste ga začasno ustavili."

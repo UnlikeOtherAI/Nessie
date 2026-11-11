@@ -145,7 +145,7 @@
     "computer": {
       "title": "Le faire fonctionner avec Codex ou Claude Code sur votre ordinateur",
       "intro": "Si Codex ou Claude Code est installé et connecté sur un ordinateur que vous avez associé à Nessie, votre agent peut répondre avec lui. Votre agent conserve ses instructions, ses outils et ses conversations dans Nessie ; le programme installé sur votre ordinateur rédige chaque réponse, avec votre propre offre OpenAI ou Anthropic.",
-      "before": "Avant de commencer : installez Nessie Computer sur cet ordinateur et reliez-le à cette équipe (voir <computers>Nessie Computer</computers>), puis connectez-vous à Codex ou Claude Code sur cet ordinateur. Nessie Computer propose de lui-même chaque programme connecté à l’équipe ; <strong>Rendre disponible</strong>, dans sa section IA, est activé sauf si vous l’avez désactivé.",
+      "before": "Avant de commencer : installez Nessie Computer sur cet ordinateur et reliez-le à cette équipe (voir <computers>Nessie Computer</computers>), puis connectez-vous à Codex ou Claude Code sur cet ordinateur. Nessie Computer propose de lui-même chaque programme connecté à l’équipe ; son interrupteur dans l’onglet IA est activé, sauf si vous l’avez désactivé.",
       "steps": [
         "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
         "Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, suivi du nom de l’ordinateur.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Lorsque le programme ne peut pas répondre, le champ de modèle de l’agent, l’ordinateur <strong>IA qui s’exécute sur cet ordinateur</strong> et la conversation indiquent pourquoi :",
       "words": [
-        "<strong>Désactivé sur</strong> l’ordinateur : vous avez désactivé <strong>Rendre disponible</strong> dans Nessie Computer sur cet ordinateur. Réactivez-le.",
+        "<strong>Désactivé sur</strong> l’ordinateur : vous avez désactivé le programme dans l’onglet IA de Nessie Computer sur cet ordinateur. Réactivez-le.",
         "<strong>Déconnecté</strong> : exécutez <code>codex</code> ou <code>claude</code> sur cet ordinateur et connectez-vous.",
         "<strong>Absent</strong> de l’ordinateur : le programme ou le compte que vous avez ajouté a disparu. Installez-le et connectez-vous.",
         "<strong>Hors ligne</strong> ou <strong>En pause</strong> : Nessie Computer ne fonctionne pas sur cet ordinateur, ou vous l’avez mis en pause."

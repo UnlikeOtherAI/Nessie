@@ -174,6 +174,7 @@ Applied by the global hook:
 | `agentEmailInboundIp` | `POST /api/integrations/email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
 | `agentClientRegistrationIp` | `POST /mcp/oauth/register` (OAuth client registration for the MCP endpoint; ChatGPT registers from shared egress addresses, once per person connecting) | `NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_` | 60 / 10 min |
 | `executorDaemonIp` | `POST /api/executor-daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |
+| `localInferenceChallengeIp` | `POST /api/local-inference/daemon/challenge` (one per model-host connection: a computer's own models, each ChatGPT plan, Claude Code and Codex, per team, for every computer behind one address; it shared the pairing rule until 11 November 2026, where one failing host left a whole network's models reconnecting) | `NESSIE_RATE_LIMIT_LOCAL_INFERENCE_CHALLENGE_IP_` | 600 / 10 min |
 | `executorDaemonSessionIp` | daemon claim / heartbeat / descriptor / command poll + receipt, enrollment submit | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_` | 6 000 / min |
 | `executorAttachmentIp` | `POST /api/executor-daemon/commands/attachment` (a daemon's image upload, body up to ~5.6 MB) | `NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_` | 120 / min |
 | `executorSyncIp` | every `POST /api/executor-daemon/sync/*` (folder sync's signed JSON routes) | `NESSIE_RATE_LIMIT_EXECUTOR_SYNC_IP_` | 300 / min |

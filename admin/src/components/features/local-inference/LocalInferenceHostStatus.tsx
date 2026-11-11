@@ -14,6 +14,7 @@ import { Select } from '../../shared/FormControls'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { QueryState } from '../../shared/QueryState'
 import { PersonalPlanUsage } from './PersonalPlanUsage'
+import { PersonalConnectionModel } from './PersonalConnectionModel'
 import { localCliWithdrawnWords, localCliWordValues } from './local-cli-words'
 
 type LocalInferenceHostStatusProps = {
@@ -75,7 +76,8 @@ export const LocalInferenceHostStatus = ({
   // placeholder its host was enrolled with.
   const hostName = (host: LocalInferenceHost): string | null => host.transport === 'desktop'
     ? t('localOllama.desktopLabel')
-    : host.cli ? computerName(host) && t('localInference.cli.option', cliValues(host))
+    : host.role === 'chatgpt' ? host.displayLabel
+      : host.cli ? computerName(host) && t('localInference.cli.option', cliValues(host))
       : computerName(host)
   const availabilityLabel = (host: LocalInferenceHost): string => host.availability === 'online'
     ? t('localInference.host.onlineLabel')
@@ -122,7 +124,10 @@ export const LocalInferenceHostStatus = ({
                     {[hostName(host), availabilityLabel(host)].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-1 text-xs text-[color:var(--tx3)]">{hostCopy(host)}</p>
-                  {role === 'chatgpt' ? <PersonalPlanUsage /> : null}
+                  {role === 'chatgpt' ? <>
+                    {computerName(host) ? <p className="mt-1 text-xs text-[color:var(--tx3)]">{computerName(host)}</p> : null}
+                    <PersonalPlanUsage />
+                  </> : null}
                 </div>
                 <div className="flex flex-wrap items-end gap-2">
                   {executorId === undefined && host.transport === 'executor' && host.executorId ? (
@@ -150,6 +155,7 @@ export const LocalInferenceHostStatus = ({
                     {t(`${sourceWords}.disconnect`, cliValues(host))}
                   </button>
                 </div>
+                {role === 'chatgpt' && host.status !== 'revoked' ? <PersonalConnectionModel host={host} /> : null}
                 {/* How many requests the computer takes at once is rarely changed. */}
                 {host.resource ? (
                   <div className="basis-full">

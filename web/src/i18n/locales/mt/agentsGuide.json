@@ -145,7 +145,7 @@
     "computer": {
       "title": "Aħdem fuq Codex jew Claude Code fuq il-kompjuter tiegħek",
       "intro": "Jekk Codex jew Claude Code huma installati u mdaħħla fuq kompjuter li ġorr ma’ Nessie, l-aġent tiegħek jista’ jwieġeb bihom. L-aġent tiegħek iżomm l-istruzzjonijiet, l-għodod u l-konversazzjonijiet tiegħu f’Nessie; il-programm fuq il-kompjuter tiegħek jikteb kull tweġiba, bl-pjan tiegħek stess ta’ OpenAI jew Anthropic.",
-      "before": "Qabel ma tibda: installa Nessie Computer fuq dak il-kompjuter u ikkonnettjah ma’ dan it-tim (ara <computers>Nessie Computer</computers>), u idħol f’Codex jew Claude Code hemm. Nessie Computer joffri kull programm li d-dħul tiegħu sar lit-tim waħdu; <strong>Agħmlu disponibbli</strong> fis-sezzjoni AI tiegħu huwa mixgħul sakemm ma titfiex.",
+      "before": "Qabel ma tibda: installa Nessie Computer fuq dak il-kompjuter u ikkonnettjah ma’ dan it-tim (ara <computers>Nessie Computer</computers>), u idħol f’Codex jew Claude Code hemm. Nessie Computer joffri kull programm li d-dħul tiegħu sar lit-tim waħdu; l-iswiċċ tiegħu fit-tab AI huwa mixgħul sakemm ma titfiex.",
       "steps": [
         "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
         "Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel <strong>Codex fuq</strong> jew <strong>Claude Code fuq</strong> segwit mill-isem tal-kompjuter.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Meta l-programm ma jkunx jista’ jwieġeb, il-kamp tal-mudell tal-aġent, <strong>IA li taħdem fuq dan il-kompjuter</strong> tal-kompjuter u l-konversazzjoni jgħidu għaliex:",
       "words": [
-        "<strong>Mitfi fuq</strong> il-kompjuter: int itfejt <strong>Agħmlu disponibbli</strong> f’Nessie Computer hemm. Erġa’ ixgħelu.",
+        "<strong>Mitfi fuq</strong> il-kompjuter: int itfejt il-programm fit-tab AI ta’ Nessie Computer hemm. Erġa’ ixgħelu.",
         "<strong>Ħareġ mill-kont</strong>: mexxi <code>codex</code> jew <code>claude</code> fuq dak il-kompjuter u idħol.",
         "<strong>Mhux fuq</strong> il-kompjuter: il-programm jew il-kont li żidt intlef. Installah u idħol.",
         "<strong>Offline</strong> jew <strong>Ipawżat</strong>: Nessie Computer ma jaħdimx hemm, jew int ipawżajt."

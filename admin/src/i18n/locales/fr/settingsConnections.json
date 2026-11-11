@@ -490,7 +490,16 @@
       "disconnect": "Déconnecter ChatGPT de Nessie",
       "disconnectBody": "Vos agents privés cesseront d’utiliser cette connexion. Déconnectez-vous sur l’ordinateur pour supprimer sa connexion locale à ChatGPT.",
       "disconnectTitle": "Déconnecter ChatGPT de Nessie ?",
-      "title": "Forfaits ChatGPT"
+      "title": "Forfaits ChatGPT",
+      "model": "Modèle",
+      "chooseModel": "Choisir un modèle",
+      "modelHelp": "S’applique à vos agents qui utilisent cette connexion.",
+      "modelSaving": "Enregistrement du modèle…",
+      "modelUnavailable": "{{model}} — indisponible",
+      "modelBusy": "Attendez la fin des tâches utilisant cette connexion, puis choisissez à nouveau le modèle.",
+      "modelChanged": "La connexion ou la liste des modèles a changé. Actualisez la page et choisissez à nouveau.",
+      "modelDenied": "Votre équipe a désactivé la génération de réponses via les ordinateurs. Demandez à un administrateur de l’équipe de l’activer.",
+      "modelFailed": "Impossible d’enregistrer le modèle. Vérifiez que l’ordinateur est connecté et réessayez."
     },
     "openComputer": "Ouvrir l’ordinateur",
     "advanced": "Avancé",

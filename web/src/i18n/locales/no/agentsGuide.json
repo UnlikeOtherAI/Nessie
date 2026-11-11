@@ -145,7 +145,7 @@
     "computer": {
       "title": "Kjør den på Codex eller Claude Code på maskinen din",
       "intro": "Hvis Codex eller Claude Code er installert og innlogget på en maskin du har koblet til Nessie, kan agenten svare med det. Agenten beholder instruksjonene, verktøyene og samtalene sine i Nessie; programmet på maskinen skriver hvert svar, ved hjelp av ditt eget OpenAI- eller Anthropic-abonnement.",
-      "before": "Før du begynner: installer Nessie Computer på maskinen og koble den til dette teamet (se <computers>Nessie Computer</computers>), og logg inn i Codex eller Claude Code der. Nessie Computer tilbyr hvert innloggede program til teamet av seg selv; <strong>Gjør tilgjengelig</strong> i KI-delen er på med mindre du slo det av.",
+      "before": "Før du begynner: installer Nessie Computer på maskinen og koble den til dette teamet (se <computers>Nessie Computer</computers>), og logg inn i Codex eller Claude Code der. Nessie Computer tilbyr hvert innloggede program til teamet av seg selv; bryteren i KI-fanen er på med mindre du slo den av.",
       "steps": [
         "Åpne agentens fane <strong>Om</strong> og gå til <strong>Modell</strong>.",
         "Under <strong>Dine maskiner</strong> velger du <strong>Codex på</strong> eller <strong>Claude Code på</strong>, etterfulgt av maskinens navn.",
@@ -153,7 +153,7 @@
       ],
       "wordsIntro": "Når programmet ikke kan svare, sier feltet for agentens modell, maskinens <strong>KI som kjører på denne maskinen</strong> og samtalen hvorfor:",
       "words": [
-        "<strong>Slått av på</strong> maskinen: du slo <strong>Gjør tilgjengelig</strong> av i Nessie Computer der. Slå det på igjen.",
+        "<strong>Slått av på</strong> maskinen: du slo programmet av i Nessie Computer der. Slå det på igjen.",
         "<strong>Ikke innlogget</strong>: kjør <code>codex</code> eller <code>claude</code> på maskinen og logg inn.",
         "<strong>Ikke på</strong> maskinen: programmet eller kontoen du la til, er borte. Installer det og logg inn.",
         "<strong>Frakoblet</strong> eller <strong>Pauset</strong>: Nessie Computer kjører ikke der, eller du har satt den på pause."

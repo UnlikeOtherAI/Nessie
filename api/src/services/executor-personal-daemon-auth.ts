@@ -38,7 +38,7 @@ export const authorizeExecutorPersonalDaemon = async (
   prisma: PrismaClient, host: ExecutorPersonalHost, input: { executorConnectionEpoch?: string },
     config: NessieConfig, deps: PersonalInferenceAuthorityDeps = {},
 ): Promise<ExecutorPersonalDaemonAuthority | null> => {
-  if (!['local', 'selfHosted'].includes(config.mode) || host.role !== 'chatgpt' || host.transport !== 'executor'
+  if (!['local', 'selfHosted', 'hosted'].includes(config.mode) || host.role !== 'chatgpt' || host.transport !== 'executor'
     || !host.executorId || !host.publicKey || !host.publicKeyFingerprint || !host.personalDelegationId
     || !host.personalProfileId || !host.personalTeamId || !input.executorConnectionEpoch) return null
   const delegation = await prisma.executorPersonalInferenceDelegation.findFirst({ where: {

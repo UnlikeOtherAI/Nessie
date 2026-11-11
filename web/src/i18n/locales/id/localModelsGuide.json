@@ -61,7 +61,7 @@
     "title": "Gunakan Codex atau Claude Code",
     "steps": [
       "Di komputer, masuk ke Codex atau Claude Code sekali: jalankan <code>codex</code> atau <code>claude</code> di terminal.",
-      "Buka Nessie Computer, pilih tim, dan buka <strong>AI</strong>. Di bawah <strong>Di komputer ini</strong>, program menampilkan akun tempat ia masuk, dan <strong>Tersedia untuk tim</strong> aktif.",
+      "Buka Nessie Computer, pilih tim, dan buka <strong>AI</strong>. Di bawah <strong>Di komputer ini</strong>, program menampilkan akun tempat ia masuk, dan sakelarnya aktif.",
       "Di Nessie, buka <strong>Pengaturan</strong> › <strong>Model</strong> agen. Di bawah <strong>Komputer Anda</strong>, pilih <strong>Codex di</strong> atau <strong>Claude Code di</strong> dan nama komputernya.",
       "Baca catatan di bawah kolom — prompt dan balasan Anda dikirim ke OpenAI atau Anthropic sesuai paket Anda — lalu simpan."
     ],
@@ -69,7 +69,7 @@
       "Detail lebih lanjut, termasuk apa yang harus dilakukan saat keluar dari akun: <agents>Jalankan di Codex atau Claude Code</agents>."
     ],
     "figure": {
-      "alt": "Tab AI Nessie Computer untuk satu tim: Claude Code sudah masuk dengan Tersedia untuk tim aktif, Codex tidak terpasang, tidak ada paket ChatGPT, dan satu server model, Studio GPU, daring dengan model yang dilaporkannya.",
+      "alt": "Tab AI Nessie Computer untuk satu tim: Claude Code sudah masuk dengan sakelarnya aktif, Codex tidak terpasang, tidak ada paket ChatGPT, dan satu server model, Studio GPU, daring dengan model yang dilaporkannya.",
       "caption": "Tab AI menampilkan apa yang ditawarkan komputer ini kepada tim yang dipilih: Claude Code dan Codex dengan masuk mereka sendiri, serta server model yang Anda tambahkan."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Biarkan tim Anda menggunakannya",
     "text": [
       "Agen tim yang berjalan di komputer Anda hanya menjawab rekan kerja Anda selama Anda membagikan komputer itu kepada semua orang di tim: <strong>Semua orang di</strong> tim Anda, di menu <strong>Akses</strong> komputer dalam daftar Komputer atau pada tab <strong>Orang</strong>-nya. Rekan kerja Anda kemudian melihat “Berjalan di” komputer itu, dibagikan kepada tim Anda. Matikan pembagian dan pesan berikutnya mereka menunggu Anda.",
-      "Semua orang berbagi kapasitas komputer, biasanya satu permintaan pada satu waktu. Permintaan menunggu gilirannya; tidak ada yang didahulukan."
+      "Semua orang berbagi kapasitas komputer. Server model menjawab satu permintaan dalam satu waktu, kecuali pemiliknya menaikkan batas itu. Claude Code atau Codex di komputer menjawab empat sekaligus, dan paket ChatGPT dua. Permintaan di luar itu menunggu gilirannya; tidak ada yang didahulukan."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Keluar, Dimatikan di, Tidak aktif",
-        "meaning": "Untuk Codex dan Claude Code: masuk lagi, nyalakan kembali <strong>Tersedia untuk tim</strong>, atau pasang programnya. Lihat <agents>Jalankan di Codex atau Claude Code</agents>."
+        "meaning": "Untuk Codex dan Claude Code: masuk lagi, nyalakan kembali programnya di tab <strong>AI</strong> Nessie Computer, atau pasang programnya. Lihat <agents>Jalankan di Codex atau Claude Code</agents>."
       },
       {
         "term": "Dijeda",
@@ -181,6 +181,27 @@
       "Sebuah komputer yang ditambahkan ke dua organisasi menyimpan server model dan izin yang terpisah untuk masing-masing.",
       "Hingga 32 server model dapat disimpan untuk setiap tim pada sebuah komputer.",
       "Mengubah alamat server atau menghapusnya berarti memilih ulang model agen; model itu tidak pernah berpindah ke server lain dengan sendirinya."
+    ]
+  },
+  "chatgpt": {
+    "title": "Hubungkan paket ChatGPT",
+    "text": [
+      "Nessie Computer dapat masuk ke akun ChatGPT milik Anda dan menggunakan paketnya untuk agen Anda sendiri. Proses masuk dan permintaan ke OpenAI tetap berada di komputer Anda. Server Nessie menjadwalkan pekerjaan dan menerima balasan melalui koneksi komputer."
+    ],
+    "steps": [
+      "Buka Nessie Computer, pilih tim, lalu buka tab <strong>AI</strong>.",
+      "Pilih <strong>Tambahkan paket ChatGPT</strong>. Beri koneksi itu nama yang Anda kenali, misalnya “ChatGPT OR Main” atau “Akun kerja”.",
+      "Pilih <strong>Masuk dengan ChatGPT</strong>. Nessie Computer hingga versi 1.0.40 pertama-tama meminta Anda mengonfirmasi catatan tentang terminal dan alat pengodean. Versi yang lebih baru tidak memintanya: paket dan alat-alat itu berfungsi secara bersamaan.",
+      "Peramban Anda membuka halaman masuk OpenAI. Pilih akun dengan paket yang ingin Anda gunakan, lalu selesaikan proses masuk.",
+      "Kembali ke Nessie Computer. Saat paket menampilkan <strong>Sudah masuk</strong>, buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Paket AI</strong> di Nessie.",
+      "Temukan koneksi ChatGPT yang sudah Anda beri nama dan pilih <strong>Model</strong>-nya. Daftar ini berasal dari akun yang masuk di komputer Anda; misalnya, Sol, Terra, atau Luna hanya muncul jika akun itu menawarkannya."
+    ],
+    "after": [
+      "Jika peramban tidak terbuka, baca pesan merah di dialog. <strong>Periksa lagi</strong> menyimpan nama yang Anda ketik dan mengulang pemeriksaan. Pembaruan komputer, koneksi server, dan masalah akun memiliki pesan yang berbeda.",
+      "Koneksi juga berfungsi dengan Nessie yang di-hosting: Nessie yang di-hosting tidak masuk ke OpenAI dan tidak menerima kredensial ChatGPT Anda. Komputer Anda harus tetap menyala dan terhubung.",
+      "Setiap koneksi memiliki proses masuknya sendiri. Keluar akan menghapus kredensial koneksi itu dari komputer ini. Pekerjaan latar belakang tetap nonaktif sampai Anda mengizinkannya secara eksplisit.",
+      "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Designer Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada.",
+      "Kontrol model yang sama juga ada di <strong>Admin</strong> › <strong>Komputer</strong>: buka komputer dan paket ChatGPT-nya. Kredensial akun Anda dan permintaan ke OpenAI tetap berada di Nessie Computer saat Anda mengubah model di Nessie."
     ]
   }
 }

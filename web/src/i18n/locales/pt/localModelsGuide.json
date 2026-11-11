@@ -61,7 +61,7 @@
     "title": "Usar o Codex ou o Claude Code",
     "steps": [
       "No computador, inicie sessão no Codex ou no Claude Code uma vez: execute <code>codex</code> ou <code>claude</code> num terminal.",
-      "Abra o Nessie Computer, escolha a equipa e abra <strong>IA</strong>. Em <strong>Neste computador</strong>, o programa mostra a conta com que tem sessão iniciada, e <strong>Disponibilizar</strong> está ativo.",
+      "Abra o Nessie Computer, escolha a equipa e abra <strong>IA</strong>. Em <strong>Neste computador</strong>, o programa mostra a conta com que tem sessão iniciada, e o interruptor está ativo.",
       "No Nessie, abra as <strong>Definições</strong> do agente › <strong>Modelo</strong>. Em <strong>Os seus computadores</strong>, escolha <strong>Codex em</strong> ou <strong>Claude Code em</strong> e o nome do computador.",
       "Leia a nota por baixo do campo — os seus pedidos e respostas vão para a OpenAI ou para a Anthropic ao abrigo do seu plano — e guarde."
     ],
@@ -69,7 +69,7 @@
       "Mais detalhe, incluindo o que fazer quando a sessão terminou: <agents>Executar no Codex ou no Claude Code</agents>."
     ],
     "figure": {
-      "alt": "O separador IA do Nessie Computer para uma equipa: Claude Code com sessão iniciada e Disponibilizar ativo, Codex não instalado, sem planos do ChatGPT, e um servidor de modelos, Studio GPU, online com o modelo que indica.",
+      "alt": "O separador IA do Nessie Computer para uma equipa: Claude Code com sessão iniciada e o interruptor ativo, Codex não instalado, sem planos do ChatGPT, e um servidor de modelos, Studio GPU, online com o modelo que indica.",
       "caption": "O separador IA mostra o que este computador oferece à equipa selecionada: Claude Code e Codex com os seus próprios inícios de sessão, e os servidores de modelos que acrescentou."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Deixe a sua equipa usá-lo",
     "text": [
       "Um agente da equipa a correr no seu computador responde aos seus colegas apenas enquanto partilhar esse computador com toda a equipa: <strong>Todos na</strong> sua equipa, no menu <strong>Acesso</strong> na lista de Computadores ou no separador <strong>Pessoas</strong>. Os seus colegas passam então a ver «Corre em» o computador, partilhado com a sua equipa. Desative a partilha e a próxima mensagem deles fica à sua espera.",
-      "Todos partilham a capacidade do computador, normalmente um pedido de cada vez. Os pedidos aguardam a sua vez; ninguém passa à frente."
+      "Todos partilham a capacidade do computador. Um servidor de modelos responde a um pedido de cada vez, salvo se o proprietário a aumentar. Um Claude Code ou Codex num computador responde a quatro em simultâneo, e um plano do ChatGPT a dois. Os pedidos além disso aguardam a sua vez; ninguém passa à frente."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Sessão terminada, Desativado em, Não instalado",
-        "meaning": "Para o Codex e o Claude Code: inicie sessão de novo, volte a ativar <strong>Disponibilizar</strong>, ou instale o programa. Veja <agents>Executar no Codex ou no Claude Code</agents>."
+        "meaning": "Para o Codex e o Claude Code: inicie sessão de novo, volte a ativar o programa no separador <strong>IA</strong> do Nessie Computer, ou instale o programa. Veja <agents>Executar no Codex ou no Claude Code</agents>."
       },
       {
         "term": "Em pausa",
@@ -181,6 +181,27 @@
       "Um computador acrescentado a duas organizações mantém servidores de modelos e permissões separados para cada uma.",
       "Podem ser guardados até 32 servidores de modelos por equipa num computador.",
       "Alterar o endereço de um servidor ou removê-lo implica escolher de novo o modelo do agente; nunca passa sozinho para outro servidor."
+    ]
+  },
+  "chatgpt": {
+    "title": "Ligar um plano do ChatGPT",
+    "text": [
+      "O Nessie Computer pode iniciar sessão numa conta do ChatGPT que seja sua e usar o respetivo plano para os seus próprios agentes. O início de sessão e os pedidos à OpenAI ficam no seu computador. O servidor do Nessie agenda o trabalho e recebe as respostas através da ligação do computador."
+    ],
+    "steps": [
+      "Abra o Nessie Computer, escolha a equipa e abra o separador <strong>IA</strong>.",
+      "Escolha <strong>Adicionar um plano do ChatGPT</strong>. Dê à ligação um nome que reconheça, como «ChatGPT OR Main» ou «Conta de trabalho».",
+      "Escolha <strong>Iniciar sessão com o ChatGPT</strong>. O Nessie Computer até à versão 1.0.40 pede-lhe primeiro que confirme uma nota sobre terminais e ferramentas de programação. As versões posteriores não pedem isso: um plano e essas ferramentas funcionam ao mesmo tempo.",
+      "O navegador abre o início de sessão da OpenAI. Escolha a conta com o plano que quer usar e conclua o início de sessão.",
+      "Volte ao Nessie Computer. Quando o plano mostrar <strong>Com sessão iniciada</strong>, abra, no Nessie, <strong>As suas definições</strong> › <strong>Contas ligadas</strong> › <strong>Planos de IA</strong>.",
+      "Encontre a sua ligação ao ChatGPT com o nome que lhe deu e escolha o <strong>Modelo</strong>. A lista vem da conta com sessão iniciada no seu computador; por exemplo, Sol, Terra ou Luna só aparecem se essa conta os oferecer."
+    ],
+    "after": [
+      "Se o navegador não abrir, leia a mensagem a vermelho no diálogo. <strong>Verificar novamente</strong> mantém o nome que escreveu e repete a verificação. Uma atualização do computador, a ligação ao servidor e um problema na conta têm mensagens diferentes.",
+      "A ligação funciona também com o Nessie alojado: o Nessie alojado não inicia sessão na OpenAI nem recebe as suas credenciais do ChatGPT. O seu computador tem de continuar ligado e disponível.",
+      "Cada ligação tem o seu próprio início de sessão. Terminar a sessão remove as credenciais dessa ligação deste computador. O trabalho em segundo plano continua desligado até o permitir explicitamente.",
+      "A escolha do modelo aplica-se aos seus agentes privados que já usam esta ligação, incluindo as suas próprias escolhas para o Assistente Pessoal e o Designer. Se uma tarefa estiver a usar a ligação, espere que termine e escolha de novo. Uma ligação sem escolha de modelo mantém as escolhas existentes de cada agente.",
+      "Pode chegar ao mesmo controlo de modelo em <strong>Admin</strong> › <strong>Computadores</strong>: abra o computador e os respetivos planos do ChatGPT. As credenciais da sua conta e os pedidos à OpenAI continuam no Nessie Computer quando altera o modelo no Nessie."
     ]
   }
 }

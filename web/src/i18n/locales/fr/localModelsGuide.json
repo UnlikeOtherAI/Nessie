@@ -61,7 +61,7 @@
     "title": "Utiliser Codex ou Claude Code",
     "steps": [
       "Sur l’ordinateur, connectez-vous une fois à Codex ou à Claude Code : lancez <code>codex</code> ou <code>claude</code> dans un terminal.",
-      "Ouvrez Nessie Computer, choisissez l’équipe et ouvrez <strong>IA</strong>. Sous <strong>Sur cet ordinateur</strong>, le programme affiche le compte auquel il est connecté, et <strong>Rendre disponible</strong> est activé.",
+      "Ouvrez Nessie Computer, choisissez l’équipe et ouvrez <strong>IA</strong>. Sous <strong>Sur cet ordinateur</strong>, le programme affiche le compte auquel il est connecté, et son interrupteur est activé.",
       "Dans Nessie, ouvrez les <strong>Réglages</strong> de l’agent › <strong>Modèle</strong>. Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, puis le nom de l’ordinateur.",
       "Lisez la note sous le champ — vos questions et réponses vont à OpenAI ou à Anthropic selon votre offre — puis enregistrez."
     ],
@@ -69,7 +69,7 @@
       "Plus de détails, y compris quoi faire en cas de déconnexion : <agents>Le faire fonctionner avec Codex ou Claude Code</agents>."
     ],
     "figure": {
-      "alt": "L’onglet IA de Nessie Computer pour une équipe : Claude Code connecté avec Rendre disponible activé, Codex non installé, aucune offre ChatGPT, et un serveur de modèles, Studio GPU, en ligne avec le modèle qu’il indique.",
+      "alt": "L’onglet IA de Nessie Computer pour une équipe : Claude Code connecté avec son interrupteur activé, Codex non installé, aucune offre ChatGPT, et un serveur de modèles, Studio GPU, en ligne avec le modèle qu’il indique.",
       "caption": "L’onglet IA indique ce que cet ordinateur propose à l’équipe sélectionnée : Claude Code et Codex avec leurs propres connexions, et les serveurs de modèles que vous avez ajoutés."
     }
   },
@@ -133,7 +133,7 @@
     "title": "Permettre à votre équipe de l’utiliser",
     "text": [
       "Un agent d’équipe qui tourne sur votre ordinateur ne répond à vos coéquipiers que lorsque vous partagez cet ordinateur avec toute l’équipe : <strong>Tous les membres de</strong> votre équipe, dans le menu <strong>Accès</strong> de l’ordinateur dans la liste des ordinateurs, ou dans son onglet <strong>Personnes</strong>. Vos coéquipiers voient alors « Fonctionne sur » l’ordinateur, partagé avec votre équipe. Désactivez le partage, et leur prochain message attend que vous reveniez.",
-      "Tout le monde partage la capacité de l’ordinateur, généralement une requête à la fois. Les requêtes attendent leur tour ; personne ne passe devant."
+      "Tout le monde partage la capacité de l’ordinateur. Un serveur de modèles répond à une requête à la fois, sauf si son propriétaire augmente cette valeur. Claude Code ou Codex sur un ordinateur répond à quatre requêtes à la fois, et une offre ChatGPT à deux. Les requêtes au-delà attendent leur tour ; personne ne passe devant."
     ]
   },
   "words": {
@@ -165,7 +165,7 @@
       },
       {
         "term": "Déconnecté, Désactivé sur, Absent",
-        "meaning": "Pour Codex et Claude Code : reconnectez-vous, réactivez <strong>Rendre disponible</strong>, ou installez le programme. Voir <agents>Le faire fonctionner avec Codex ou Claude Code</agents>."
+        "meaning": "Pour Codex et Claude Code : reconnectez-vous, réactivez le programme dans l’onglet <strong>IA</strong> de Nessie Computer, ou installez le programme. Voir <agents>Le faire fonctionner avec Codex ou Claude Code</agents>."
       },
       {
         "term": "En pause",
@@ -181,6 +181,27 @@
       "Un ordinateur ajouté à deux organisations conserve des serveurs de modèles et des autorisations distincts pour chacune.",
       "Jusqu’à 32 serveurs de modèles peuvent être enregistrés pour chaque équipe sur un ordinateur.",
       "Modifier l’adresse d’un serveur ou le supprimer oblige à choisir de nouveau le modèle de l’agent ; il ne migre jamais vers un autre serveur de lui-même."
+    ]
+  },
+  "chatgpt": {
+    "title": "Connecter une offre ChatGPT",
+    "text": [
+      "Nessie Computer peut se connecter à un compte ChatGPT qui vous appartient et utiliser son offre pour vos propres agents. La connexion et les requêtes vers OpenAI restent sur votre ordinateur. Le serveur de Nessie planifie le travail et reçoit les réponses par la connexion de l’ordinateur."
+    ],
+    "steps": [
+      "Ouvrez Nessie Computer, choisissez votre équipe, puis ouvrez l’onglet <strong>IA</strong>.",
+      "Choisissez <strong>Ajouter un forfait ChatGPT</strong>. Donnez à la connexion un nom que vous reconnaissez, par exemple « ChatGPT OR Main » ou « Compte professionnel ».",
+      "Choisissez <strong>Se connecter avec ChatGPT</strong>. Jusqu’à la version 1.0.40 de Nessie Computer, le logiciel vous demande d’abord de confirmer une note sur les terminaux et les outils de programmation. Les versions suivantes ne demandent rien : une offre et ces outils fonctionnent en même temps.",
+      "Votre navigateur ouvre la connexion à OpenAI. Choisissez le compte avec l’offre que vous souhaitez utiliser et terminez la connexion.",
+      "Revenez dans Nessie Computer. Lorsque l’offre affiche <strong>Connecté</strong>, ouvrez dans Nessie <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong> › <strong>Forfaits IA</strong>.",
+      "Trouvez votre connexion ChatGPT nommée et choisissez son <strong>Modèle</strong>. La liste vient du compte connecté sur votre ordinateur ; par exemple, Sol, Terra ou Luna n’apparaissent que si ce compte les propose."
+    ],
+    "after": [
+      "Si le navigateur ne s’ouvre pas, lisez le message rouge dans la boîte de dialogue. <strong>Vérifier à nouveau</strong> conserve le nom que vous avez saisi et relance la vérification. Une mise à jour de l’ordinateur, une connexion au serveur et un problème de compte ont des messages différents.",
+      "La connexion fonctionne aussi avec Nessie hébergé : Nessie hébergé ne se connecte pas à OpenAI et ne reçoit pas vos identifiants ChatGPT. Votre ordinateur doit rester allumé et connecté.",
+      "Chaque connexion a sa propre authentification. Se déconnecter supprime les identifiants de cette connexion de cet ordinateur. Le travail en arrière-plan reste désactivé tant que vous ne l’autorisez pas explicitement.",
+      "Le choix de modèle s’applique à vos agents privés qui utilisent déjà cette connexion, y compris vos choix pour Personal Assistant et Designer. Si une tâche utilise la connexion, attendez qu’elle se termine puis choisissez à nouveau. Une connexion sans choix de modèle conserve les choix existants de chaque agent.",
+      "Vous retrouvez la même commande de modèle dans <strong>Administration</strong> › <strong>Ordinateurs</strong> : ouvrez l’ordinateur et ses offres ChatGPT. Vos identifiants de compte et les requêtes vers OpenAI restent sur Nessie Computer lorsque vous changez le modèle dans Nessie."
     ]
   }
 }

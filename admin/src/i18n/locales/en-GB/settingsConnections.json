@@ -490,7 +490,16 @@
       "disconnect": "Disconnect ChatGPT from Nessie",
       "disconnectBody": "Your private agents will stop using this connection. Sign out on the computer to remove its local ChatGPT sign-in.",
       "disconnectTitle": "Disconnect ChatGPT from Nessie?",
-      "title": "ChatGPT plans"
+      "title": "ChatGPT plans",
+      "model": "Model",
+      "chooseModel": "Choose a model",
+      "modelHelp": "Applies to your agents using this connection.",
+      "modelSaving": "Saving model…",
+      "modelUnavailable": "{{model}} — unavailable",
+      "modelBusy": "Wait for tasks using this connection to finish, then choose the model again.",
+      "modelChanged": "The connection or model list changed. Refresh and choose again.",
+      "modelDenied": "Your team has turned off inference through computers. Ask a team administrator to enable it.",
+      "modelFailed": "Could not save the model. Check that the computer is connected and try again."
     },
     "openComputer": "Open computer",
     "advanced": "Advanced",
