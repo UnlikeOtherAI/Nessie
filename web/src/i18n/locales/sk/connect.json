@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Pozrite si a odpojte to, čo ste pripojili",
-    "body": "Každá pripojená aplikácia je uvedená v Nessie pod <strong>Nastavenia › Zabezpečenie › Programy prihlásené ako vy</strong> spolu s tým, čo smie robiť, ktoré tímy dosahuje a kedy sa naposledy použila. <strong>Odvolať</strong> ju ukončí okamžite. Vlastník organizácie vidí každé pripojenie v organizácii a môže pripájanie úplne vypnúť v <strong>Admin › Zabezpečenie › Programy prihlásené ako ľudia</strong>."
+    "body": "Každá pripojená aplikácia je uvedená v Nessie pod <strong>Nastavenia › Zabezpečenie › Programy prihlásené ako vy</strong> spolu s tým, čo smie robiť, ktoré tímy dosahuje a kedy sa naposledy použila. Odvolať ju ukončí okamžite. Vlastník organizácie vidí každé pripojenie v organizácii a môže pripájanie úplne vypnúť v <strong>Admin › Zabezpečenie › Programy prihlásené ako ľudia</strong>."
   },
   "trouble": {
     "heading": "Ak sa niečo pokazí",
