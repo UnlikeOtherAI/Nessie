@@ -1,0 +1,119 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Os Clientes é onde vive cada conversa com um cliente, seja qual for o canal por onde entrou: email, mensagem de texto, Facebook, Instagram ou o chat do seu site. A sua equipa e os seus agentes trabalham na mesma caixa de entrada, por isso uma pessoa pode ver o que um agente disse, assumir uma conversa e devolvê-la."
+    ]
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "Carregue em <strong>Clientes</strong> na navegação principal. Abre-se no <strong>Painel</strong>.",
+      "O menu de Clientes tem a <strong>Caixa de entrada</strong> com <strong>Todas</strong>, <strong>Minhas</strong> e <strong>Não atribuídas</strong>, depois uma linha por canal em <strong>Contas</strong> e uma por fase em <strong>Ciclo de vida</strong>.",
+      "<strong>Tarefas</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
+      "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canais</strong>, <strong>Respostas guardadas</strong> e <strong>Idiomas e tradução</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Na primeira vez que abre os Clientes, é-lhe oferecido <strong>Experimentar os Clientes grátis durante um mês</strong>. Não é cobrado nada até escolher um plano.",
+      "As conversas chegam assim que um canal está ligado. Um administrador faz isso uma vez; veja <channels>Canais dos clientes</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "Comece o dia no Painel",
+    "text": [
+      "O <strong>Painel</strong> mostra quantos clientes estão em cada fase do ciclo de vida, contactos que podem ser a mesma pessoa, as conversas abertas, quem da equipa está online, e quantas conversas foram abertas e fechadas recentemente. Cada número abre a lista que está por trás dele. Uma equipa nova vê aqui, em vez disso, um guia de configuração curto: <strong>Ligar um canal</strong>, e depois <strong>Decidir quem responde</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Responder a uma conversa",
+    "steps": [
+      "Abra <strong>Caixa de entrada</strong> › <strong>Não atribuídas</strong> para ver o que ninguém assumiu, ou <strong>Minhas</strong> para as suas. Use <strong>Mostrar</strong> para ordenar por <strong>Há mais tempo à espera</strong>.",
+      "Abra uma conversa. Ao lado estão os dados do cliente: o seu registo, os seus outros canais e os seus emails e números.",
+      "Carregue no botão do responsável e escolha <strong>Atribuir a mim</strong>, para que a equipa saiba que é sua.",
+      "Escreva na caixa em <strong>Responder</strong> e carregue em <strong>Enviar</strong>. Escreva / para inserir uma resposta guardada. No email, <strong>Redigir com IA</strong> escreve uma primeira versão para editar.",
+      "Mude para <strong>Nota</strong> para deixar algo que só a sua equipa vê, e carregue em <strong>Adicionar nota</strong>.",
+      "Quando terminar, carregue em <strong>Resolver</strong>. Se estiver a aguardar o cliente, escolha <strong>À espera do cliente</strong> na seta ao lado."
+    ],
+    "after": [
+      "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente."
+    ],
+    "figure": {
+      "alt": "Uma conversa do Facebook na caixa de entrada de Clientes depois de Assumir, com Retomar respostas automáticas acima das mensagens e a caixa de resposta por baixo.",
+      "caption": "Depois de Assumir, responde você mesmo; Retomar respostas automáticas devolve a conversa ao agente."
+    }
+  },
+  "agents": {
+    "title": "Trabalhar com o agente numa conversa",
+    "text": [
+      "Uma linha acima da caixa de resposta diz o que o agente do canal está a fazer: a responder automaticamente, a redigir respostas para aprovação, ou a aguardar até ser pedido. Quando o agente tem dúvidas, diz-o aí — <em>pediu ajuda</em> — e a conversa aparece na Caixa de entrada.",
+      "Carregue em <strong>Assumir</strong> para responder você mesmo; o agente deixa de responder nessa conversa. Carregue em <strong>Retomar respostas automáticas</strong> para lha devolver, ou em <strong>Retomar a redação</strong> no email. Um rascunho à sua espera tem <strong>Rever</strong>. A <strong>Atividade do agente</strong> mostra tudo o que o agente fez no canal."
+    ]
+  },
+  "translate": {
+    "title": "Ler e responder em qualquer língua",
+    "text": [
+      "Defina as línguas que fala em <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Idiomas e tradução</strong>, e se as novas conversas são traduzidas automaticamente ou quando o pede. Numa conversa, <strong>Traduzir mensagem</strong> mostra uma mensagem na sua língua e <strong>Mostrar original</strong> volta atrás. Escreva a sua resposta na sua própria língua: a caixa de resposta indica em que língua o cliente a recebe, e o Nessie traduz antes de a enviar."
+    ]
+  },
+  "savedReplies": {
+    "title": "Reutilizar respostas com respostas guardadas",
+    "text": [
+      "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Respostas guardadas</strong> guarda respostas curtas que a sua equipa dá com frequência. Em qualquer resposta, escreva / ou carregue no botão de respostas guardadas para inserir uma. Tudo o que tiver escrito pode ser guardado com <strong>Guardar o que escreveu como resposta…</strong>; fica guardado como rascunho e aparece na lista depois de publicado."
+    ]
+  },
+  "tasks": {
+    "title": "Acompanhe os seguimentos em Tarefas",
+    "text": [
+      "<strong>Tarefas</strong> lista as ações que a sua equipa prometeu a um cliente: ligar de volta na sexta-feira, enviar o orçamento. Acrescente uma a partir do registo de uma pessoa ou de uma empresa com <strong>Próximos passos</strong> ou <strong>Adicionar seguimento</strong>. Filtre por <strong>Atribuído a</strong> e por <strong>Mostrar</strong> — <strong>Abertas</strong>, <strong>Em atraso</strong> ou <strong>Histórico</strong> — e abra uma tarefa para <strong>Marcar como concluída</strong>, escolher uma nova data ou definir um lembrete."
+    ]
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "terms": [
+      {
+        "term": "Minhas",
+        "meaning": "Conversas atribuídas a si."
+      },
+      {
+        "term": "Não atribuídas",
+        "meaning": "Conversas que ninguém assumiu ainda."
+      },
+      {
+        "term": "Precisa de resposta",
+        "meaning": "O cliente escreveu por último e aguarda uma resposta."
+      },
+      {
+        "term": "À espera do cliente",
+        "meaning": "Respondeu e está a aguardar por ele."
+      },
+      {
+        "term": "Resolvida",
+        "meaning": "Alguém da equipa marcou-a como concluída."
+      },
+      {
+        "term": "Fechada por inatividade",
+        "meaning": "Fechou-se sozinha depois de um período sem mensagens."
+      },
+      {
+        "term": "Ciclo de vida",
+        "meaning": "A fase em que um cliente se encontra, de potencial cliente a cliente, com os nomes do seu próprio CRM."
+      },
+      {
+        "term": "Entrega não confirmada",
+        "meaning": "O canal aceitou a sua resposta, mas nunca indicou se chegou."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "Os administradores ligam os canais; qualquer pessoa da equipa pode responder, atribuir e resolver.",
+      "Um agente envia apenas um número limitado de respostas automáticas por hora e por dia para uma mesma conversa, depois pára e indica-o.",
+      "O Facebook e o Instagram só permitem uma resposta até 24 horas depois da última mensagem do cliente. A caixa de resposta indica quando essa janela fechou.",
+      "As caixas de correio ligadas em seu nome estão em <strong>Caixas de correio</strong>, no mesmo menu. É o seu próprio correio, não a caixa de entrada da equipa."
+    ]
+  }
+}

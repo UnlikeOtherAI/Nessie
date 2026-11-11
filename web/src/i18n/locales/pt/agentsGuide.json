@@ -108,7 +108,7 @@
   },
   "phone": {
     "title": "A sua voz ao telefone",
-    "text": "<strong>Definições</strong> → <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os próprios números de telefone da equipa são configurados no Clients; veja <crm>números de telefone e canais de clientes</crm>."
+    "text": "<strong>Definições</strong> → <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os próprios números de telefone da equipa são configurados nos Clientes; veja <crm>números de telefone e canais de clientes</crm>."
   },
   "model": {
     "title": "Escolha o seu modelo",
