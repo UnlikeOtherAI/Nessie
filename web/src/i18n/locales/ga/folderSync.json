@@ -1,0 +1,87 @@
+{
+  "intro": "Coinníonn sioncrónú fillteáin cóip de dhoiciméid d’fhoirne i bhfillteán ar do ríomhaire féin. Athraigh comhad ansin agus faigheann Nessie an t-athrú; athraigh é in Nessie agus leanann an fillteán. Úsáid é chun oibriú i do chuid aipeanna gnáthacha, nó chun do chuid doiciméad a bheith agat as líne.",
+  "sections": {
+    "where": {
+      "title": "Cá bhfaighear é",
+      "items": [
+        "Ar do ríomhaire: aip <strong>Nessie Computer</strong> → <strong>Doiciméid</strong>.",
+        "In Nessie: <strong>Admin</strong> → <strong>Ríomhairí</strong> → do ríomhaire → <strong>Sioncrónaigh</strong>.",
+        "I Ndoiciméid, deir nóta ag bun an scáileáin <strong>Sioncrónaithe chuig</strong> do ríomhaire, nó go dteastaíonn tú ón sioncrónú. Brúigh é chun leathanach an tSioncrónaithe a oscailt."
+      ]
+    },
+    "before": {
+      "title": "Sula dtosaíonn tú",
+      "items": [
+        "Suiteáil Nessie Computer ar an ríomhaire agus nasc é le do chuntas. Féach <computers>Socraigh Nessie Computer</computers>.",
+        "Caithfidh an ríomhaire a bheith leatsa amháin. Ní thairgtear sioncrónú ar ríomhaire a roinntear le foireann."
+      ]
+    },
+    "turnOn": {
+      "title": "Cas air é",
+      "steps": [
+        "In Nessie Computer, oscail <strong>Doiciméid</strong>.",
+        "Brúigh <strong>Roghnaigh fillteán…</strong> agus roghnaigh cá gcaithfidh na doiciméid dul. Molann Nessie fillteán Nessie i bhfillteán do Dhoiciméad.",
+        "Cas ar <strong>Coinnigh cóip de</strong> dhoiciméid d’fhoirne <strong>ar an ríomhaire seo</strong>. Má tá comhaid cheana sa fhillteán, fiafraíonn an aip an gcuirfear leis iad i Nessie.",
+        "Brúigh <strong>Ceadaigh in Nessie</strong>. Osclaíonn Nessie leathanach <strong>Sioncrónaithe</strong> an ríomhaire, a deir <strong>Ag fanacht leat</strong>.",
+        "Léigh cad atá i gceist le ceadú, ansin brúigh <strong>Ceadaigh sioncrónú ar an ríomhaire seo</strong>. Tosaíonn an chéad chóip; taispeánann an leathanach <strong>Ag tosú</strong>, ansin <strong>Ag sioncrónú</strong>, ansin <strong>Suas chun dáta</strong>."
+      ],
+      "after": [
+        "Ligeann ceadú don tsioncrónú gníomhú mar thusa: cóipeálann sé gach doiciméad is féidir leat a léamh sa fhoireann seo, lena n-áirítear na cinn íogaire agus shrianta, agus scríobhann sé d’athruithe ar ais le do rochtain. Níl na cóipeanna ar an ríomhaire criptithe, agus mar sin is féidir le duine ar bith a fhéadann cuntas an ríomhaire sin a úsáid iad a léamh."
+      ]
+    },
+    "what": {
+      "title": "Cad atá sa fhillteán",
+      "items": [
+        "Léirítear <strong>fillteáin</strong> mar fhillteáin, ceann do gach spás agus tionscadal is féidir leat a léamh, agus do chuid doiciméad féin faoi Mo Dhoiciméid.",
+        "Coinníonn <strong>comhaid uaslódáilte</strong> a mbunformáid, agus sioncrónaíonn siad an dá bhealach nuair is féidir leat iad a chur in eagar.",
+        "Is comhaid Markdown (.md) iad <strong>doiciméid</strong> agus sioncrónaíonn siad an dá bhealach. Is inléite amháin ar an ríomhaire doiciméad a bhfuil formáidiú ann nach féidir le comhad Markdown a shealbhú.",
+        "Is comhaid .xlsx de leagan is déanaí sábháilte <strong>scarbhileoga</strong>, agus is inléite amháin ar an ríomhaire iad. Cuir in eagar in Nessie iad."
+      ],
+      "after": [
+        "Ní chóipeáiltear: doiciméid féin gníomhairí, doiciméid a roinntear leat ceann ar cheann, doiciméid chartlainne, naisc agus aicearraí, agus comhaid thar 5 GB. Léirítear scarbhileog nua go díreach nuair a shábháiltear a chéad leagan."
+      ]
+    },
+    "decide": {
+      "title": "Nuair a theastaíonn sioncrónú uait",
+      "text": [
+        "Socraíonn an sioncrónú an chuid is mó de rudaí leis féin. Nuair nach féidir leis, deir leathanach an tSioncrónaithe <strong>Teastaíonn uait</strong>, agus deir an nóta i Ndoiciméid go dteastaíonn uait ón sioncrónú."
+      ],
+      "items": [
+        "<strong>Teastaíonn do chinneadh</strong> — athraíodh comhad in dhá áit ag an am céanna. Coinnítear an dá leagan. Brúigh <strong>Coinnigh an ceann liomsa</strong>, <strong>Coinnigh ceann Nessie</strong>, nó <strong>Oscail doiciméad</strong> chun breathnú air ar dtús.",
+        "<strong>Scriosadh ag fanacht leat</strong> — scriosadh go leor comhad ar an ríomhaire ag an am céanna. Coinníonn Nessie iad go dtí go roghnaíonn tú <strong>Cuir na comhaid ar ais</strong> nó <strong>Scrios i Nessie freisin</strong>.",
+        "<strong>Nótaí ón sioncrónú</strong> — an méid a socraigh an sioncrónú leis féin, mar shampla athrú ar chomhad inléite amháin a choinnítear in aice leis. Brúigh <strong>Dún</strong> nuair a léifidh tú ceann."
+      ],
+      "after": [
+        "Tá liosta <strong>Comhaid le seiceáil</strong> ag Nessie Computer féin do na cinntí céanna, agus coinníonn sé comhaid a bhain an sioncrónú faoi <strong>Comhaid scriosta</strong> ar feadh 30 lá."
+      ]
+    },
+    "stop": {
+      "title": "Cuir ar sos é nó cas as é",
+      "items": [
+        "<strong>Cuir ar sos</strong> stopann gach rud ag bogadh idir Nessie agus an ríomhaire go dtí go brúnn tú <strong>Atosaigh</strong>.",
+        "<strong>Cas as</strong> stopann an sioncrónú. Fanann na comhaid atá ar an ríomhaire cheana ann; ní scriostar rud ar bith."
+      ]
+    },
+    "words": {
+      "title": "Cad atá i gciall na bhfocal",
+      "items": [
+        "<strong>Suas chun dáta</strong> — tá an fillteán ag teacht leis an Nessie.",
+        "<strong>Ag sioncrónú</strong> — tá comhaid á nuashonrú.",
+        "<strong>Teastaíonn uait</strong> — tá rud éigin ag fanacht le do chinneadh.",
+        "<strong>Curtha ar sos</strong> — chuir tusa ar sos é.",
+        "<strong>Stoptha</strong> — ní féidir leis an sioncrónú gníomhú duit a thuilleadh, mar shampla mar d’athraigh do rochtain. Brúigh <strong>Ceadaigh arís</strong>.",
+        "<strong>As líne</strong> — níl an ríomhaire nasctha. Fanann athruithe ar an dá thaobh.",
+        "<strong>Fillteán ar iarraidh</strong> nó <strong>Diosca lán</strong> — socraigh ar an ríomhaire é agus leanann an sioncrónú ar aghaidh."
+      ]
+    },
+    "good": {
+      "title": "Go maith le fios",
+      "items": [
+        "Clúdaíonn an sioncrónú foireann amháin ag an am, agus gach rud is féidir leat a léamh inti. Ní féidir leat fillteáin aonair a roghnú.",
+        "Ní féidir le comhaid bogadh idir spásanna sa fhillteán sioncrónaithe. Bog iad in Nessie ina ionad.",
+        "Is féidir le húinéirí agus riarthóirí na heagraíochta a fheiceáil go sioncrónaíonn ríomhaire agus é a chasadh as, ach ní fheiceann siad ainmneacha comhad riamh.",
+        "Maidir le gach rud eile faoi dhoiciméid, féach <documents>Doiciméid</documents>."
+      ]
+    }
+  }
+}
