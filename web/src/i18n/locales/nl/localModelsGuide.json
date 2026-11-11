@@ -51,7 +51,7 @@
     "steps": [
       "Open <strong>Admin</strong> › <strong>AI-modellen</strong>, met je organisatie gekozen onder <strong>Welke AI-modellen</strong>.",
       "Zet onder <strong>AI op de eigen computers van mensen</strong> de optie <strong>Mensen AI op hun eigen computers laten gebruiken</strong> aan. Er staat nu <strong>Aan voor iedereen</strong>.",
-      "Om te voorkomen dat elk team het voor zichzelf wijzigt, zet je ook <strong>Vergrendelen voor elk team</strong> aan."
+      "Om te voorkomen dat elk team het voor zichzelf wijzigt, zet je ook <strong>Vergrendelen AI op de eigen computers van mensen voor elk team</strong> aan."
     ],
     "after": [
       "Kies een team onder <strong>Welke AI-modellen</strong> om het alleen voor dat team in te stellen. Een team kan niet aanzetten wat de organisatie heeft uitgezet, en een team dat door een vergrendelde organisatie is ingesteld, toont <strong>Vergrendeld door de organisatie</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Offline",
-        "meaning": "Nessie Computer of de modelserver antwoordt niet. Open Nessie Computer op die computer en controleer of de server draait."
+        "meaning": "Nessie Computer of de modelserver antwoordt niet. Een korte verbindingsstoring herstelt zich automatisch zodra de computer en de modelserver weer bereikbaar zijn; je hoeft niet opnieuw te verbinden of het model opnieuw te kiezen. Blijft hij offline, open dan Nessie Computer op die computer en controleer of de server draait."
       },
       {
         "term": "Geen modellen gemeld",

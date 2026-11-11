@@ -51,7 +51,7 @@
     "steps": [
       "Atidarykite <strong>Administravimas</strong> › <strong>DI modeliai</strong>, pasirinkę savo organizaciją skiltyje <strong>Čia DI modeliai</strong>.",
       "Skiltyje <strong>DI žmonių kompiuteriuose</strong> įjunkite <strong>Leisti žmonėms naudoti DI savo kompiuteriuose</strong>. Dabar rašoma <strong>Įjungta visiems</strong>.",
-      "Kad kiekviena komanda nekeistų to pati, taip pat įjunkite <strong>Užrakinti visoms komandoms</strong>."
+      "Kad kiekviena komanda to nekeistų pati, įjunkite ir <strong>Užrakinti DI žmonių kompiuteriuose visoms komandoms</strong>."
     ],
     "after": [
       "Pasirinkite komandą skiltyje <strong>Čia DI modeliai</strong>, kad nustatytumėte tik tai komandai. Komanda negali įjungti to, ką organizacija išjungė, o komanda, nustatyta užrakintos organizacijos, rodo <strong>Užrakino organizacija</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Neprisijungęs",
-        "meaning": "Nessie Computer ar modelių serveris neatsako. Atidarykite Nessie Computer tame kompiuteryje ir patikrinkite, ar serveris veikia."
+        "meaning": "Nessie Computer ar modelių serveris neatsako. Trumpas ryšio nutrūkimas atsistato automatiškai, kai kompiuteris ir modelių serveris vėl pasiekiami; iš naujo jungtis ar rinktis modelį nereikia. Jei lieka neprisijungęs, atidarykite Nessie Computer tame kompiuteryje ir patikrinkite, ar serveris veikia."
       },
       {
         "term": "Nenurodyta modelių",

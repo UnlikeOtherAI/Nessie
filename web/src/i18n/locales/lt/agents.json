@@ -18,7 +18,7 @@
   "access": {
     "title": "Tik tokia prieiga, kokią suteikiate",
     "text": "Agentas nieko nepasiekia be Nessie savo įrankių. Jūs įjungiate programėles, kurias jis gali naudoti, ar gali naudoti komandos naršyklę, kompiuterius, kuriuose gali dirbti, ir ar turi el. pašto adresą. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate, o <strong>Patikrinti prieigą</strong> paprastais žodžiais paaiškina, ką jis gali pasiekti ir kodėl.",
-    "figureAlt": "Agento skirtukas Prieiga su jungikliu kiekvienam įrankiui ir programėlei",
+    "figureAlt": "Agento skirtukas Prieiga, atidarytas iš skirtuko Išplėstinė, su jungikliu kiekvienam įrankiui ir programėlei",
     "link": "Žr. <guide>pasirinkti, ką jis gali naudoti</guide> ir <browsers>agentai su naršyklėmis</browsers>."
   },
   "where": {

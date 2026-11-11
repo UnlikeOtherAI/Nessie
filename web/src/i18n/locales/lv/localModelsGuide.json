@@ -51,7 +51,7 @@
     "steps": [
       "Atveriet <strong>Admin</strong> › <strong>MI modeļi</strong>, ar izvēlētu savu organizāciju sadaļā <strong>Kuru MI modeļi</strong>.",
       "Sadaļā <strong>MI cilvēku paša datoros</strong> ieslēdziet <strong>Ļaut cilvēkiem izmantot MI savos datoros</strong>. Tagad tur rakstīts <strong>Ieslēgts visiem</strong>.",
-      "Lai katra komanda to nemainītu savā labā, ieslēdziet arī <strong>Bloķēt visām komandām</strong>."
+      "Lai katra komanda to nemainītu savā labā, ieslēdziet arī <strong>Bloķēt MI cilvēku paša datoros visām komandām</strong>."
     ],
     "after": [
       "Izvēlieties komandu sadaļā <strong>Kuru MI modeļi</strong>, lai iestatītu to tikai šai komandai. Komanda nevar ieslēgt to, ko organizācija izslēdza, un komanda, kuru bloķējusi organizācija, rāda <strong>Bloķējis organizācija</strong>."
@@ -145,7 +145,7 @@
       },
       {
         "term": "Bezsaistē",
-        "meaning": "Nessie Computer vai modeļa serveris neatbild. Atveriet Nessie Computer tajā datorā un pārbaudiet, vai serveris darbojas."
+        "meaning": "Nessie Computer vai modeļa serveris neatbild. Īss savienojuma pārtraukums atjaunojas automātiski, kad dators un modeļa serveris atkal ir sasniedzami; jums nav jāpievienojas vai jāizvēlas modelis no jauna. Ja tas paliek bezsaistē, atveriet Nessie Computer tajā datorā un pārbaudiet, vai serveris darbojas."
       },
       {
         "term": "Nav ziņoti modeļi",
