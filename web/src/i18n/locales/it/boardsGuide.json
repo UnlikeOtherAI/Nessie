@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "A cosa servono le bacheche",
+    "text": [
+      "Una bacheca mostra il lavoro di un progetto come ticket in colonne, così chiunque può vedere cosa è in attesa, cosa si sta muovendo e cosa è bloccato. Un ticket è un singolo lavoro con una persona o un agente responsabile, e tutto ciò che riguarda il lavoro vive sul ticket: la descrizione, i file, i commenti, la lista di controllo."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarle",
+    "items": [
+      "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Bacheche</strong>. Ogni bacheca è elencata sotto; quella predefinita del progetto si apre per prima.",
+      "Su un telefono, apri il progetto: le bacheche sono una striscia in cima alla bacheca.",
+      "<strong>Crea nuovo</strong> → <strong>Ticket</strong> aggiunge un ticket a qualsiasi progetto e bacheca da qualunque punto dell’app.",
+      "Cercare un ticket per titolo lo apre sulla sua bacheca."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "text": [
+      "Ti serve un progetto; vedi <projects>Progetti</projects>. Chiunque possa aprire un progetto può leggerne le bacheche. Modificare bacheche, colonne, tipi, etichette e campi è riservato ai membri del progetto e ai proprietari e amministratori dell’organizzazione."
+    ]
+  },
+  "boards": {
+    "title": "Bacheche",
+    "text": [
+      "Un progetto può avere più bacheche, per esempio una per team o una per tipo di lavoro. Ogni bacheca ha le proprie colonne, i propri tipi di ticket ed etichette, e solo i ticket che vi sono stati messi."
+    ]
+  },
+  "createBoard": {
+    "title": "Creare una bacheca",
+    "steps": [
+      "Nell’elenco Progetti, scegli <strong>+</strong> accanto a <strong>Bacheche</strong>. Puoi anche usare <strong>Configura</strong> → <strong>Nuova bacheca…</strong> su qualsiasi bacheca, oppure <strong>Nuova bacheca</strong> in <strong>Impostazioni</strong> → <strong>Bacheche</strong> del progetto.",
+      "Dalle un <strong>Nome</strong> e, se vuoi, un’icona. L’icona è il modo in cui la bacheca compare nell’elenco Progetti.",
+      "In <strong>Colonne</strong>, parti dalle colonne predefinite oppure copia le colonne di un’altra bacheca.",
+      "Scegli <strong>Crea bacheca</strong>. Si apre la nuova bacheca."
+    ]
+  },
+  "boardSettings": {
+    "title": "Impostazioni bacheca",
+    "text": [
+      "Apri una bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>. Le sue schede sono <strong>Generale</strong>, <strong>Colonne</strong>, <strong>Osservatori</strong>, <strong>Etichette</strong>, <strong>Tipi</strong> e <strong>Fonti collegate</strong>. In <strong>Generale</strong> rinomini la bacheca, ne cambi l’icona e scegli <strong>Imposta come predefinita</strong> per farne la bacheca su cui si apre il progetto."
+    ]
+  },
+  "columns": {
+    "title": "Colonne",
+    "text": [
+      "Ogni colonna appartiene a una fase: <strong>Da fare</strong>, <strong>In corso</strong>, <strong>Revisione</strong> o <strong>Completato</strong>. La fase è ciò a cui segue lo stato di un ticket, quindi agenti e approvazioni continuano a funzionare qualunque nome tu dia alla colonna."
+    ],
+    "steps": [
+      "Apri <strong>Impostazioni bacheca…</strong> → <strong>Colonne</strong>.",
+      "Per aggiungerne una, scrivi un nome accanto a <strong>Aggiungi colonna</strong>, scegli la sua fase e premi <strong>Aggiungi colonna</strong>. Un’emoji è facoltativa.",
+      "Rinomina una colonna modificandone il nome; spostala con le frecce; cambiane la fase con il menu accanto.",
+      "<strong>Elimina</strong> rimuove una colonna. I suoi ticket passano alla prima colonna della stessa fase; nessun lavoro viene eliminato."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archiviare, spostare o eliminare una bacheca",
+    "text": [
+      "In <strong>Impostazioni bacheca…</strong> → <strong>Generale</strong>, scegli <strong>Elimina bacheca</strong> e decidi cosa succede ai ticket:"
+    ],
+    "items": [
+      "<strong>Archivia bacheca</strong> mantiene la bacheca e i suoi ticket come archivio in sola lettura in <strong>Impostazioni</strong> → <strong>Bacheche</strong> → <strong>Bacheche archiviate</strong>, e ferma la sincronizzazione e il lavoro pianificato.",
+      "<strong>Sposta su un’altra bacheca</strong> trasferisce ogni ticket e ogni fonte collegata nella bacheca che scegli, mantenendone gli stati, poi elimina questa bacheca.",
+      "<strong>Elimina tutti i ticket</strong> elimina la bacheca e tutti i suoi ticket, commenti compresi, dopo una seconda conferma. Le issue su GitHub, Jira, Linear o Trello non vengono toccate."
+    ],
+    "after": [
+      "Un progetto mantiene sempre almeno una bacheca. Quando elimini la bacheca predefinita, scegli contestualmente la nuova predefinita."
+    ]
+  },
+  "views": {
+    "title": "Viste e filtri",
+    "text": [
+      "I comandi in cima a una bacheca cambiano ciò che vedi, mai il lavoro in sé. Vengono ricordati nell’indirizzo, così un link condiviso apre la stessa vista."
+    ],
+    "items": [
+      "<strong>Configura</strong> → <strong>Schede</strong>, <strong>Righe</strong> o <strong>Elenco</strong>. Schede mostra i ticket nelle loro colonne. Righe mostra una riga per scheda. Elenco mostra tutti i ticket in un’unica lista, con sotto ciascuno i ticket del suo epic; <strong>Comprimi tutto</strong> ed <strong>Espandi tutto</strong> ripiegano gli epic.",
+      "Il filtro per tipo (<strong>Tutti i tipi</strong>) mostra un solo tipo di ticket, oppure i ticket <strong>Senza tipo</strong>.",
+      "Il filtro per assegnatario (<strong>Tutti gli assegnatari</strong>) mostra <strong>Le mie issue</strong>, <strong>Non assegnati</strong> oppure i ticket di una persona o di un agente.",
+      "<strong>Configura</strong> → <strong>Mostra archiviati</strong> aggiunge un’ultima colonna con il lavoro annullato, fallito e archiviato."
+    ]
+  },
+  "tickets": {
+    "title": "Ticket"
+  },
+  "createTicket": {
+    "title": "Creare un ticket",
+    "steps": [
+      "Sulla bacheca, scegli <strong>Nuova attività</strong>. Da un altro punto, usa <strong>Crea nuovo</strong> → <strong>Ticket</strong> e scegli progetto e bacheca.",
+      "Scrivi un <strong>Titolo</strong>. Tutto il resto è facoltativo: un <strong>Estratto</strong>, una <strong>Descrizione</strong> (incolla o trascina immagini al suo interno), il <strong>Tipo</strong>, l’<strong>Epic</strong>, la <strong>Priorità</strong>, l’<strong>Assegnatario</strong>, la <strong>Scadenza</strong>, le <strong>Etichette</strong> e gli eventuali campi personalizzati.",
+      "Scegli <strong>Crea attività</strong>. Il ticket compare nella prima colonna della bacheca."
+    ],
+    "after": [
+      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta."
+    ]
+  },
+  "assign": {
+    "title": "Assegnarlo a una persona o a un agente",
+    "text": [
+      "Apri il ticket e scegli l’<strong>Assegnatario</strong>. L’elenco contiene sia persone sia agenti. Una persona vede il ticket in <strong>Il tuo lavoro</strong> nella panoramica del progetto, e la voce <strong>Bacheche</strong> lo conta. Un agente inizia a lavorare su un ticket quando la bacheca ha per esso un flusso di lavoro; vedi <agents>Agenti sulla bacheca</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Spostare un ticket",
+    "text": [
+      "Trascina una scheda in un’altra colonna, oppure cambia <strong>Colonna</strong> nel ticket. Lo stato del ticket segue la fase della colonna. Trascina una scheda sopra un’altra per mettere entrambe in un unico epic."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Commenti, file, documenti ed etichette",
+    "text": [
+      "Fai clic su una scheda per aprirla. Ogni campo viene salvato appena lo modifichi."
+    ],
+    "items": [
+      "<strong>Commenti</strong>: scrivi nella casella in basso e scegli <strong>Pubblica</strong>. <strong>Allega</strong> aggiunge un file, come documento o come allegato. I tuoi commenti possono essere modificati o eliminati dal loro menu.",
+      "<strong>Allegati</strong>: <strong>Carica file</strong>, oppure trascina i file nell’elenco. Rimuovere un file lo contrassegna come rimosso, con il tuo nome e un motivo facoltativo; può comunque essere scaricato.",
+      "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo foglio di calcolo</strong> che appartiene al ticket.",
+      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca."
+    ]
+  },
+  "checklist": {
+    "title": "Liste di controllo",
+    "text": [
+      "Una lista di controllo scompone un ticket in passaggi, ciascuno con spazio per ciò che è stato trovato. Le persone e gli agenti che lavorano sul ticket spuntano i passaggi man mano che li completano."
+    ],
+    "steps": [
+      "Apri il ticket e scegli la scheda <strong>Lista di controllo</strong>.",
+      "Dai alla lista un titolo e scegli <strong>Crea lista di controllo</strong>.",
+      "Scrivi ogni passaggio e scegli <strong>Aggiungi passaggio</strong>. <strong>Modifica passaggio</strong> aggiunge istruzioni; le frecce riordinano; <strong>Rimuovi</strong> elimina un passaggio.",
+      "Spunta un passaggio quando è completato, e scrivi sotto l’esito."
+    ]
+  },
+  "finish": {
+    "title": "Completare, archiviare o annullare",
+    "items": [
+      "Un ticket è completato quando arriva in una colonna <strong>Completato</strong>.",
+      "<strong>Configura</strong> → <strong>Archivia tutti i completati</strong> o <strong>Archivia quelli più vecchi di una settimana</strong> toglie i ticket completati da Completato. Restano completati e tornano con <strong>Mostra archiviati</strong>, dove <strong>Ripristina archivio</strong> ne riporta uno.",
+      "<strong>Annulla attività</strong>, in fondo a un ticket, lo toglie dalla bacheca. Un ticket annullato o fallito può essere riportato con <strong>Ripristina</strong>."
+    ]
+  },
+  "types": {
+    "title": "Tipi di ticket ed epic",
+    "text": [
+      "Un tipo di ticket dice cos’è un ticket: un bug, una funzionalità, un lavoro di design. Ogni bacheca ha i propri tipi; una nuova bacheca parte con Bug, Funzionalità ed Epic. Gestiscili in <strong>Impostazioni bacheca…</strong> → <strong>Tipi</strong>: <strong>Nuovo tipo</strong> ne aggiunge uno con nome, colore e segno, e ogni tipo può essere rinominato, ricolorato, riordinato o eliminato. Eliminando un tipo viene chiesto quale tipo devono assumere i suoi ticket."
+    ]
+  },
+  "epics": {
+    "title": "Epic",
+    "text": [
+      "Un epic è un ticket che contiene altri ticket della stessa bacheca, così un lavoro più grande può essere seguito come un unico elemento. Un tipo è o un ticket standard o un epic, da scegliere al momento della creazione del tipo."
+    ],
+    "items": [
+      "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic.",
+      "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca.",
+      "Un epic non può stare dentro un altro epic."
+    ]
+  },
+  "labels": {
+    "title": "Etichette",
+    "text": [
+      "Le etichette sono tag per ordinare i ticket: un negozio, un cliente, un team. Appartengono alla bacheca. Aggiungile da un ticket, oppure in <strong>Impostazioni bacheca…</strong> → <strong>Etichette</strong> con <strong>Nuova etichetta</strong>, dove ciascuna può essere rinominata, ricolorata o eliminata."
+    ]
+  },
+  "fields": {
+    "title": "Campi personalizzati",
+    "text": [
+      "I campi personalizzati registrano tutto ciò che un ticket richiede oltre a titolo, priorità e scadenza, come un budget, un negozio o un link. Appartengono al progetto, quindi un ticket porta gli stessi campi su ogni bacheca."
+    ],
+    "steps": [
+      "Apri <strong>Impostazioni</strong> → <strong>Campi</strong> del progetto, oppure <strong>Gestisci campi…</strong> in qualsiasi ticket.",
+      "Digita un nome accanto a <strong>Aggiungi campo</strong>, scegli il suo tipo — <strong>Testo</strong>, <strong>Numero</strong>, <strong>Data</strong>, <strong>Link</strong>, <strong>Scelta</strong>, <strong>Scelta multipla</strong> o <strong>Persona</strong> — e scegli <strong>Aggiungi campo</strong>.",
+      "Per una scelta, aggiungi le opzioni. Attiva <strong>Mostra sulla scheda</strong> per vedere il valore sulla bacheca."
+    ],
+    "after": [
+      "Il tipo di un campo non può cambiare una volta esistente; aggiungine uno nuovo. Eliminare un campo rimuove il suo valore da ogni ticket del progetto."
+    ]
+  },
+  "agents": {
+    "title": "Agenti sulla bacheca",
+    "text": [
+      "Gli agenti lavorano sui ticket come le persone: leggono il ticket e i documenti del progetto, commentano, allegano ciò che producono, spuntano la lista di controllo e spostano la scheda. Ciò che li avvia è un flusso di lavoro della bacheca, scritto una volta in parole semplici.",
+      "Il lavoro sui ticket che gira sui tuoi computer, come la programmazione, è trattato in <development>Sviluppo</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Impostare un flusso di lavoro con il Project Manager",
+    "steps": [
+      "Apri la bacheca e scegli <strong>Configura</strong> → <strong>Impostazioni bacheca…</strong>.",
+      "In <strong>Generale</strong>, sotto <strong>Project Manager</strong>, scegli <strong>Imposta con Project Manager</strong>. Si apre la tua conversazione privata con il Project Manager, che già conosce la bacheca.",
+      "Digli quali ticket devono prendere gli agenti e come: per esempio, «quando un ticket di Design viene assegnato al Copywriter, scrivi il testo e spostalo in Revisione», oppure «ogni ticket che arriva in Da fare su questa bacheca va allo Scout dei fornitori».",
+      "Il Project Manager imposta il flusso di lavoro e ti dice cosa ha salvato."
+    ],
+    "after": [
+      "Una colonna i cui ticket vengono presi in carico da un agente mostra <strong>Flusso di lavoro agente</strong> e il nome dell’agente. Una scheda su cui lavora un agente lo mostra, e il ticket mostra l’avanzamento dell’agente. Spostare il ticket su Completato, o riassegnarlo, termina il lavoro dell’agente su di esso. Solo un’azione di una persona sulla bacheca avvia nuovo lavoro; un agente non si avvia mai da solo."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "items": [
+      "<strong>Da fare</strong>, <strong>In corso</strong>, <strong>Revisione</strong>, <strong>Completato</strong>: le quattro fasi a cui può appartenere una colonna.",
+      "<strong>Priorità</strong>: <strong>Bassa</strong>, <strong>Media</strong>, <strong>Alta</strong> o <strong>Urgente</strong>.",
+      "Bacheca <strong>predefinita</strong>: la bacheca su cui si apre il progetto, e dove finiscono i ticket creati senza bacheca.",
+      "<strong>Archiviato</strong>: lavoro completato spostato fuori da Completato, oppure una bacheca mantenuta in sola lettura.",
+      "<strong>In attesa di approvazione</strong>: un agente ha chiesto a una persona di approvare un passaggio prima che prosegua."
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Una bacheca mostra fino a 500 ticket, dal più recentemente aggiornato, e lo segnala quando ce ne sono di più.",
+      "I ticket vengono annullati o archiviati, non eliminati uno per uno. Eliminare tutti i ticket di una bacheca è una scelta in <strong>Elimina bacheca</strong>.",
+      "Un ticket resta sulla sua bacheca. Per spostare tutti i ticket su un’altra bacheca, usa <strong>Sposta su un’altra bacheca</strong> quando elimini una bacheca.",
+      "Etichette e tipi appartengono alla bacheca; i campi personalizzati appartengono a tutto il progetto.",
+      "Il lavoro proveniente da GitHub, Jira, Linear o Trello può comparire anche su una bacheca; vedi <sources>Collegare GitHub, Jira, Linear o Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Una bacheca chiamata Bacheca lancio con quattro colonne, Da fare, In corso, Revisione e Completato. Le schede mostrano il tipo, le etichette, un budget, l’assegnatario — una persona o un agente come il Copywriter — il numero di commenti e le scadenze. Epic come Fotografia del menu raggruppano i loro ticket in ogni colonna.",
+      "caption": "Una bacheca nella vista Schede. Gli epic raggruppano i loro ticket in ogni colonna."
+    },
+    "phone": {
+      "alt": "La stessa bacheca su un telefono: il nome della bacheca, Nuova attività, una striscia con le due bacheche e le schede della colonna Da fare.",
+      "caption": "Su un telefono, le bacheche sono una striscia in cima."
+    },
+    "newBoard": {
+      "alt": "La finestra Nuova bacheca con un campo Nome e icona, una scelta Colonne impostata su Inizia con le colonne predefinite, e un pulsante Crea bacheca.",
+      "caption": "Creazione di una bacheca."
+    },
+    "columns": {
+      "alt": "La scheda Colonne delle impostazioni bacheca: Da fare, In corso, Revisione e Completato, ciascuna con un’emoji, un nome, una fase ed Elimina, e una riga per aggiungere una colonna.",
+      "caption": "Impostazioni bacheca → Colonne."
+    },
+    "list": {
+      "alt": "La vista Elenco: ogni ticket su una riga con il suo tipo, colonna, assegnatario, priorità e scadenza; i ticket degli epic Allergeni e Fotografia del menu sono rientrati sotto di essi.",
+      "caption": "La vista Elenco mette i ticket di ogni epic sotto di esso."
+    },
+    "ticket": {
+      "alt": "Un ticket aperto, Scrivi le descrizioni del menu: titolo, estratto, descrizione, documenti, un PDF allegato e i commenti di Maya, dell’agente Copywriter e di Tom; a destra il suo tipo, l’epic, la priorità, l’assegnatario Copywriter, la scadenza, la colonna, le etichette e i campi personalizzati.",
+      "caption": "Un ticket assegnato a un agente, con la conversazione che lo riguarda."
+    },
+    "checklist": {
+      "alt": "La scheda Lista di controllo del ticket, intitolata Testo del menu, con quattro passaggi; i primi due sono spuntati e hanno note su ciò che è stato trovato.",
+      "caption": "Una lista di controllo, con due passaggi completati."
+    },
+    "fields": {
+      "alt": "I campi personalizzati del progetto: Budget (€) come numero, Negozio come scelta con Via del Porto, Centro storico e Entrambi i negozi, e Scheda ricetta come link, ciascuno con un interruttore Mostra sulla scheda.",
+      "caption": "Impostazioni → Campi."
+    },
+    "projectManager": {
+      "alt": "La scheda Generale delle impostazioni bacheca con il nome della bacheca, l’icona, una nota che indica che è la bacheca predefinita, la sezione Project Manager con un pulsante Imposta con Project Manager, e Elimina bacheca.",
+      "caption": "Impostazioni bacheca → Generale, dove si trova il Project Manager."
+    }
+  }
+}
