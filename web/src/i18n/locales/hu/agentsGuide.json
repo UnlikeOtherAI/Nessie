@@ -5,7 +5,8 @@
     "items": [
       "A bal oldali sávban: <strong>Admin</strong> → <strong>Ügynökök</strong>. A listának három lapja van: <strong>Sajátjaim</strong>, <strong>Megosztott</strong> és <strong>Beépített</strong>.",
       "A lista tetején az <strong>Új ügynök</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> új ügynököt indít.",
-      "Válasszon ki egy ügynököt a listából az oldalának megnyitásához. Az oldalon a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet vele."
+      "Válasszon ki egy ügynököt a listából az oldalának megnyitásához. Az oldalon a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet vele.",
+      "Egy ügynökkel folytatott beszélgetésben az <strong>Ügynök oldalának megnyitása</strong> a címsorban megnyitja az oldalát. Kis képernyőn a <strong>További oldalműveletek</strong> alatt található."
     ]
   },
   "kinds": {
@@ -33,7 +34,7 @@
       "A csevegésben a saját szavaival írja le az ügynököt: mire való, kivel dolgozik, és mit nem tehet soha.",
       "Az Ügynöktervező megkérdezi, mit kell még tudnia, és kitölti a csevegés melletti <strong>Vázlatot</strong>: név, szerep, utasítások, modell, webes hozzáférés és az, hogy ki használhatja.",
       "A vázlat bármely részét módosíthatja a <strong>Részletek szerkesztése</strong> gombbal, vagy folytathatja a beszélgetést. Az <strong>Újrakezdés</strong> kiüríti a vázlatot.",
-      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik az ügynök oldala, és készen áll a munkára."
+      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára."
     ],
     "continue": "A <strong>Folytatás a csevegésben</strong> a beszélgetést az Ön saját beszélgetésébe viszi át az Ügynöktervezővel, a vázlattal együtt. Ott több, egymással együtt dolgozó ügynököt is be lehet állítani, és a mentés előtt megmutatja a tervet.",
     "figureAlt": "Új ügynök a Létrehozás lapon: az Ügynöktervező csevegése az egyik oldalon, a vázlatban lévő ügynök a másikon",
@@ -48,27 +49,23 @@
       "A <strong>Mit csinál</strong> alatt írja meg az <strong>Utasításait</strong>: mire való, és hogyan közelítse meg a munkát.",
       "A <strong>Modell</strong> alatt válassza ki, mennyire legyen képes.",
       "A <strong>Hozzáférés</strong> alatt kapcsolja be a <strong>Megosztás a csapattal</strong> lehetőséget, ha a csapata csatornákban is használhatja, vagy hagyja kikapcsolva, hogy csak Ön használhassa.",
-      "A <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem használhat, majd nyomja meg az <strong>Ügynök létrehozása</strong> gombot."
+      "A <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem használhat, majd nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel."
     ],
     "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
   },
   "page": {
     "title": "Az ügynök oldala",
-    "intro": "Egy ügynökről minden az oldalán található, lapokon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
+    "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
     "items": [
-      "<strong>Névjegy</strong> — mi ez, hol dolgozik, ki kezeli, és mi igényel figyelmet.",
-      "<strong>Utasítások</strong> — az utasításai, a megszólítási módja, az ellenőrzőlistái és a dokumentumai.",
-      "<strong>Emlékek</strong> — amit megtanult, és amit kijavíthat vagy elfelejttethet.",
+      "<strong>Névjegy</strong> — ami figyelmet igényel, az ügynök neve és rövid leírása, utasításai, modellje és az, hogy hol dolgozik.",
       "<strong>Készségek</strong> — azok a készségek, amelyek a működését irányítják.",
-      "<strong>Hozzáférés</strong> — az eszközök, alkalmazások, böngésző és e-mail-cím, amelyeket használhat.",
       "<strong>Teendők</strong> — újrahasználható ellenőrzőlisták, amelyeken végigmegy, ha a teendők be vannak kapcsolva.",
       "<strong>Al-ügynökök</strong> — a szakértők, akiknek munkát adhat át.",
-      "<strong>Ütemezés</strong> — minden, ami magától felébreszti. Lásd: <automations>triggerek és automatizálás</automations>.",
-      "<strong>Aktivitás</strong> — a beszélgetései, az éppen zajló munkája, a sikertelen futtatásai és a postafiókja.",
-      "<strong>Beállítások</strong> — név, modell, telefonos hang, tulajdonjog és törlés."
+      "<strong>Triggerek</strong> — minden, ami felébreszti: ütemezések, események, webhookok és kézi indítások. Lásd: <automations>triggerek és automatizálás</automations>.",
+      "<strong>Speciális</strong> — ritkán megnyitott dolgok: a <strong>Dokumentumok</strong>, az <strong>Emlékek</strong>, a <strong>Hozzáférés</strong> (mit használhat és ki használhatja) és az <strong>Aktivitás</strong> (beszélgetések és sikertelen futtatások), majd a teendők kapcsolója és az ügynök törlése."
     ],
-    "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet az ügynökkel, a <strong>Közzététel az Ügynök-áruházban</strong> pedig másoknak is felajánlhatja. Olyan ügynöknél, amelyet nem módosíthat, a <strong>Saját másolat létrehozása</strong> gombbal készíthet egy saját másolatot a módosításhoz.",
-    "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Beállításokig",
+    "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> gombbal beszélhet az ügynökkel, a <strong>Közzététel az Ügynök-áruházban</strong> pedig másoknak is felajánlhatja. Olyan ügynöknél, amelyet nem módosíthat, a <strong>Saját másolat létrehozása</strong> gombbal készíthet egy saját másolatot a módosításhoz. A név alatt minden lapon megmondja az oldal, mit csinál az ügynök éppen, a munka közben a <strong>Leállítás</strong> gombbal, és azt is, ki kezeli.",
+    "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Speciálisig",
     "figureCaption": "Egy ügynök oldala. Minden lap a beállítás egy részét fedi le.",
     "assistantTitle": "Segítség egy ügynök módosításához",
     "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Először a kiemelt <strong>Tervezési asszisztens</strong> nyílik meg. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. A panel bezárása és újranyitása a Tervezési asszisztenshez visz vissza, és megőrzi a beszélgetését és a félbehagyott üzenetét. A Tervezési asszisztens az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon."
@@ -76,16 +73,17 @@
   "instructions": {
     "title": "Mondja meg neki, mit tegyen",
     "items": [
-      "Az <strong>Utasítások</strong> adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek.",
+      "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek.",
       "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: ebből derül ki, hogyan beszél az ügynök az emberekkel (válasszon stílust, például a <strong>Tömör és egyenes</strong> lehetőséget, majd szerkessze a szöveget), és milyen hangon beszél hívásban. A munkastílusa a <code>personality.md</code> fájlban van.",
-      "A <strong>Saját dokumentumai</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
+      "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
       "Ne tegyen titkokat az utasításokba és a dokumentumokba: bárki, aki olvassa az ügynök dokumentumait, elolvashatja azokat."
     ]
   },
   "access": {
     "title": "Válassza ki, mit használhat",
-    "intro": "Nyissa meg az ügynök <strong>Hozzáférés</strong> lapját. Minden kapcsoló a megnyomáskor mentődik, a szakasz saját kapcsolója pedig az egész szakaszt be- vagy kikapcsolja.",
+    "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. Minden kapcsoló a megnyomáskor mentődik, a szakasz saját kapcsolója pedig az egész szakaszt be- vagy kikapcsolja.",
     "items": [
+      "<strong>Ki használhatja</strong> — az ügynök privát-e vagy megosztott a csapattal, és kié.",
       "<strong>Eszközök és alkalmazások</strong> — a Nessie saját eszközei, például a webes keresés, a dokumentumok és a jegyek, valamint a csapata által csatlakoztatott alkalmazások.",
       "<strong>Felhőböngésző</strong> — lehetővé teszi, hogy az ügynök a csapat böngészőjében használjon weboldalakat. Szervezeti tulajdonos vagy adminisztrátor kapcsolja be. Lásd: <browsers>böngészőt használó ügynökök</browsers>.",
       "<strong>E-mail</strong> — saját e-mail-címet ad az ügynöknek.",
@@ -93,42 +91,63 @@
     ],
     "check": "A <strong>Hozzáférés ellenőrzése</strong> egyszerű szavakkal elmagyarázza, mit érhet el az ügynök, és miért.",
     "protected": "A felhőböngészőt, a projekt- és más védett eszközöket szervezeti tulajdonosnak vagy adminisztrátornak kell megadnia.",
-    "figureAlt": "Egy ügynök Hozzáférés lapja, az eszközei és csatlakoztatott alkalmazásai kapcsolóival",
+    "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva, az eszközei és csatlakoztatott alkalmazásai kapcsolóival",
     "figureCaption": "Hozzáférés: minden kapcsoló a megnyomáskor mentődik."
   },
   "email": {
     "title": "Adjon neki e-mail-címet",
     "steps": [
-      "Az ügynök <strong>Hozzáférés</strong> lapján lépjen az <strong>E-mail</strong> részre.",
+      "Nyissa meg az ügynök <strong>Speciális</strong> lapját, válassza a <strong>Hozzáférés</strong> lehetőséget, és lépjen az <strong>E-mail</strong> részre.",
       "Írja be a <strong>@ előtti nevet</strong>. A Nessie megmondja, hogy a cím <strong>Szabad</strong>-e vagy <strong>Foglalt</strong>.",
       "Kapcsolja be az <strong>Írhat e-maileket, hogy Ön elküldje</strong> lehetőséget, ha a válaszokat piszkozatként kell megírnia. Mindegyiket Ön küldi el a <strong>Küldés</strong> gombbal.",
-      "A leveleit az <strong>Aktivitás</strong> → <strong>Postafiókjának megnyitása</strong> menüpontból, vagy a <strong>Beérkezett üzenetek megnyitása</strong> gombbal olvassa. A <strong>Spam</strong> mappába került levelek hét nap után törlődnek; a <strong>Visszaállítás a Beérkezettekbe</strong> gomb visszahozza azokat."
+      "A leveleit az ügynök e-mail-címéből olvassa, a <strong>Névjegy</strong> lapon a <strong>Hol dolgozik</strong> alatt, vagy a <strong>Beérkezett üzenetek megnyitása</strong> gombbal. A <strong>Spam</strong> mappába került levelek hét nap után törlődnek; a <strong>Visszaállítás a Beérkezettekbe</strong> gomb visszahozza azokat."
     ],
-    "note": "Az e-mail attól függ, hogyan van beállítva az Ön Nessie-je. Ahol nincs beállítva, a lap ezt írja: <strong>Az e-mail itt még nem érhető el.</strong>"
+    "note": "Az e-mail attól függ, hogyan van beállítva az Ön Nessie-je. Ahol nincs beállítva, a Hozzáférés lap ezt írja: <strong>Az e-mail itt még nem érhető el.</strong>"
   },
   "phone": {
     "title": "Hangja telefonon",
-    "text": "A <strong>Beállítások</strong> → <strong>Telefonos hang</strong> menüpontban választható ki az a modell és hang, amelyen az ügynök telefonhívás közben beszél. A csapat telefonszámait magukat a Clients-ben kell beállítani; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>."
+    "text": "<strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> menüpontban választható ki az a modell és hang, amelyen az ügynök telefonhívás közben beszél. A csapat telefonszámait magukat a Clients-ben kell beállítani; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>."
   },
   "model": {
     "title": "Válassza ki a modelljét",
     "steps": [
-      "Nyissa meg az ügynök <strong>Beállítások</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
-      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet. Mindegyik nagyjából azt mutatja, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; egy képesebb szint jobban gondolkodik, és ugyanannyi munkáért többet kerül.",
-      "A <strong>További beállítások</strong> alatt megadhatja a pontos modellt, annak <strong>Erőfeszítését</strong> (mennyire gondolkodjon keményen a modell) és a <strong>Munkakontextust</strong>, amely hosszú feladatoknál azt is eldöntheti, mit tartson szem előtt az ügynök."
+      "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint jobban gondolkodik, és ugyanannyi munkáért többet kerül.",
+      "Nyissa meg a <strong>További beállítások</strong> részt, ha az ügynököt saját modelljei valamelyikén szeretné futtatni, az <strong>Erőfeszítést</strong> (mennyire gondolkodjon keményen a modell) a saját modelljén állítani, és a <strong>Munkakontextust</strong>, amely hosszú feladatoknál azt is eldöntheti, mit tartson szem előtt az ügynök."
     ],
     "notes": [
-      "A szervezete mely modelleket kínálja, azt az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontban választja ki. Ha egy modellt nem talál, ott nincs bekapcsolva.",
+      "Szintet választ, soha nem név szerint modellt. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
+      "A szintek mögötti modellek attól is függnek, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a szervezete modelljei</residency>.",
       "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
-      "Ha egy ügynök modellje már nem érhető el, a Névjegy lapja ezt megmondja, és új munkát nem indít, amíg Ön másikat nem választ.",
+      "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy változtassa meg, hol futnak a modellek.",
       "Ha saját géppel vagy helyi hálózattal működő, Ollama vagy más modellszerver által üzemeltetett modellen szeretné futtatni, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>. A helyi modellek soha nem váltanak felhőszolgáltatóra."
     ],
+    "residency": {
+      "title": "Hol futnak a szervezete modelljei",
+      "intro": "A tulajdonosok és adminisztrátorok döntik el, hogy a szervezet modelljei hol futhatnak. Ezután minden ügynök, amely egy szinten van, csak ott üzemeltetett modelleket használ.",
+      "steps": [
+        "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot.",
+        "A <strong>Hol futnak a modellek</strong> alatt válassza a <strong>Csak Európa</strong>, az <strong>Európa és az Egyesült Államok</strong> vagy a <strong>Bárhol</strong> lehetőséget. Minden lehetőség felsorolja, milyen modelleket kapnak vele az emberek.",
+        "Nyomja meg a <strong>Módosítás</strong> gombot a megerősítéshez. Az ügynökök a következő futtatásuktól kezdve az új modelleket használják.",
+        "Ha egyetlen csapatnak szűkebb helyet szeretne választani, váltson a <strong>Szervezet</strong> lehetőségről a lap tetején lévő csapatra. Kapcsolja be a <strong>Csapatonként zárolja, hol futnak a modellek</strong> lehetőséget, hogy a csapatok ne választhassanak saját helyet."
+      ],
+      "words": [
+        "<strong>Csak Európa</strong> — az Európai Unióban üzemeltetett modellek.",
+        "<strong>Európa és az Egyesült Államok</strong> — hozzáadja az Egyesült Államokban üzemeltetett modelleket.",
+        "<strong>Bárhol</strong> — hozzáadja az összes többi szolgáltatót, köztük a Kínában üzemeltetetteket is. Gyakran ez a legolcsóbb. Ezt használja az a szervezet, amely semmit nem választott.",
+        "<strong>Ehhez nincs beállítva modell ezen a Nessie-n</strong> — ez a választás nem választható ki. Kérdezze meg azt, aki a Nessie-t üzemelteti."
+      ],
+      "notes": [
+        "Egy csapat nem választhat tágabb helyet, mint a szervezete, csak szűkebbet.",
+        "A választás a szervezete által fizetett modellekre vonatkozik. Egy személy saját számítógépén lévő modell számára továbbra is elérhető marad; a <strong>MI a személyek saját számítógépein</strong> ugyanezen az oldalon engedélyezi vagy leállítja ezt a beállítást."
+      ]
+    },
     "computer": {
       "title": "Futtatás a Codexen vagy a Claude Code-on az Ön számítógépén",
       "intro": "Ha a Codex vagy a Claude Code telepítve van és be van jelentkezve egy olyan számítógépen, amelyet párosított a Nessie-vel, az ügynöke ezzel is válaszolhat. Az ügynök az utasításait, eszközeit és beszélgetéseit a Nessie-ben tartja; a számítógépén futó program írja meg minden válaszát, az Ön saját OpenAI- vagy Anthropic-előfizetését használva.",
       "before": "Mielőtt elkezdi: telepítse a Nessie Computert arra a számítógépre, és csatlakoztassa a csapathoz (lásd: <computers>Nessie Computer</computers>), és jelentkezzen be ott a Codexbe vagy a Claude Code-ba. A Nessie Computer minden bejelentkezett programot magától felajánl a csapatnak; az MI-részében lévő <strong>Elérhetővé tétel</strong> alapértelmezetten be van kapcsolva, hacsak ki nem kapcsolta.",
       "steps": [
-        "Nyissa meg az ügynök <strong>Beállítások</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+        "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
         "A <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, majd a számítógép nevét.",
         "Olvassa el a mező alatti megjegyzést: az közli, hogy a kérések és válaszok az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek. Mentés."
       ],
@@ -154,26 +173,27 @@
       "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
       "Hogy egy ügynök privát vagy megosztott, azt létrehozáskor választja ki, és utólag nem lehet megváltoztatni."
     ],
-    "ownershipIntro": "A <strong>Beállítások</strong> → <strong>Tulajdonjog</strong> megmondja, ki kezeli az ügynököt:",
+    "ownershipIntro": "A <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki használhatja</strong> menüpontban látható, ki kezeli az ügynököt:",
     "ownership": [
       "<strong>Az Ön tulajdonában</strong> — Ön, valamint a szervezet tulajdonosai és adminisztrátorai módosíthatják.",
       "<strong>Tulajdonjog átadása a csapatnak</strong> — mindenki, aki csatornán keresztül elérheti az ügynököt, szerkesztheti annak utasításait, modelljét, eszközeit és korlátait. A <strong>Csapat tulajdona</strong> jelöléssel szerepel.",
       "<strong>Tulajdonjog átvétele</strong> — a csapat tulajdonában lévő ügynököt ismét Önéve teszi, így azt csak Ön és a szervezet tulajdonosai és adminisztrátorai szerkeszthetik."
     ],
     "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki telepíti, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad.",
-    "figureAlt": "Egy ügynök Beállítások lapja: neve, rövid leírása, modellszintje és telefonos hangja",
-    "figureCaption": "Beállítások: ki ez, és mi működteti."
+    "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva: ki használhatja, ki módosíthatja, és a Csapatnak átadás gomb",
+    "figureCaption": "Hozzáférés: ki használhatja az ügynököt, és ki módosíthatja."
   },
   "memories": {
     "title": "Mire emlékszik",
-    "intro": "Az ügynökök munka közben tanulnak: hogyan szeretné, ha megszólítanák, egy sikeresen elvégzett feladat lépéseit, a munkájára vonatkozó tényeket. Az <strong>Emlékek</strong> lap mutatja, mit tanult meg egy ügynök.",
+    "intro": "Az ügynökök munka közben tanulnak: hogyan szeretné, ha megszólítanák, egy sikeresen elvégzett feladat lépéseit, a munkájára vonatkozó tényeket. A <strong>Speciális</strong> → <strong>Emlékek</strong> mutatja, mit tanult meg egy ügynök.",
     "items": [
       "Az <strong>Öné</strong> tartalmazza, hogyan szeretné, ha bánnának Önnel, és amit az ügynök Önnel együtt tanult. A <strong>Megosztva a csapattal</strong> azt tartalmazza, amit mindenki számára megőriz.",
       "Válasszon ki egy emléket, és lássa, hol tanulta meg. A <strong>Javítás</strong> a javítását piszkozatként menti, a használatban lévő változat addig használatban marad. Az <strong>Elfelejtés</strong> eltávolítja mindenki számára, akinek megőrizték.",
-      "Az <strong>Emlékek megtartása ehhez az ügynökhöz</strong> kapcsoló megállítja a tanulását. A meglévő emlékek olvashatók maradnak, így azokat továbbra is elfelejttetheti."
+      "Az <strong>Emlékek megtartása ehhez az ügynökhöz</strong> kapcsoló megállítja a tanulását. A meglévő emlékek olvashatók maradnak, így azokat továbbra is elfelejttetheti.",
+      "Ha azt mondja egy ügynöknek, hogy megváltozott valami, amit megtanult, például egy új folyamat vagy egy új érték, az új változatot tartja meg, és abbahagyja a régi használatát. Ha látni szeretné, hogyan volt korábban, kérdezze meg az ügynököt; felsorolhatja a korábbi változatokat a módosítás dátumával."
     ],
     "note": "Csak olyan helyeken tanult emlékeket lát, amelyeket meg tud nyitni.",
-    "figureAlt": "Egy ügynök Emlékek lapja, a lista melletti megnyitott emlékkel",
+    "figureAlt": "Egy ügynök Emlékek része a Speciálisból megnyitva: az Emlékek megtartása ehhez az ügynökhöz kapcsoló, valamint az Öné és a Megosztva a csapattal listák",
     "figureCaption": "Emlékek: olvassa, javítsa vagy felejtesse el, amit az ügynök tanult."
   },
   "specialists": {
@@ -188,7 +208,7 @@
     "notes": [
       "Az Ügynöktervező a csevegésében Önnel együtt megtervezheti az egész csapatot, és mentés előtt megmutatja a diagramot.",
       "A koordinátor soha nem adja kölcsön a saját hozzáférését. Minden szakértő a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
-      "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők az <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
+      "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
       "Ha egy feladat fut, a diagramon kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."
     ],
     "figureAlt": "Szakértői csapat diagramként: egy koordináló ügynök projektvezetővel, kutatóval és lektorral",
@@ -196,7 +216,7 @@
   },
   "delete": {
     "title": "Ügynök törlése",
-    "text": "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> menüpontot az ügynök csapatában. A saját ügynökeit törölheti; a szervezet tulajdonosai és adminisztrátorai a megosztott ügynököket is törölhetik. Használja a sor törlés gombját, vagy nyissa meg az ügynököt → <strong>Beállítások</strong> → <strong>Ezen ügynök törlése</strong>. A megerősítő ablak felajánlja a <strong>ZIP letöltését</strong>, hogy előbb megőrizhesse a dokumentumait. A ZIP tartalmazza a feltöltött fájlokat, a dokumentumok szövegét, a táblázatokat és a mappákat, legfeljebb 500 elemet és 60 MiB fájltartalmat. Sikertelen letöltés esetén az ügynök és a dokumentumai helyükön maradnak. Az <strong>Ügynök törlése</strong> gombot választva eltávolítja az ügynököt és a dokumentummappáit, törli a triggereit, és megszakítja a folyamatban lévő futtatásait. A korábbi üzenetek és hivatkozások a <strong>Megszűnt ügynök</strong> alatt maradnak meg."
+    "text": "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> menüpontot az ügynök csapatában. A saját ügynökeit törölheti; a szervezet tulajdonosai és adminisztrátorai a megosztott ügynököket is törölhetik. Használja a sor törlés gombját, vagy nyissa meg az ügynököt → <strong>Speciális</strong> → <strong>Ezen ügynök törlése</strong>. A megerősítő ablak felajánlja a <strong>ZIP letöltését</strong>, hogy előbb megőrizhesse a dokumentumait. A ZIP tartalmazza a feltöltött fájlokat, a dokumentumok szövegét, a táblázatokat és a mappákat, legfeljebb 500 elemet és 60 MiB fájltartalmat. Sikertelen letöltés esetén az ügynök és a dokumentumai helyükön maradnak. Az <strong>Ügynök törlése</strong> gombot választva eltávolítja az ügynököt és a dokumentummappáit, törli a triggereit, és megszakítja a folyamatban lévő futtatásait. A korábbi üzenetek és hivatkozások a <strong>Megszűnt ügynök</strong> alatt maradnak meg."
   },
   "words": {
     "title": "A szavak jelentése",
@@ -205,7 +225,7 @@
       "<strong>Privát</strong> / <strong>Megosztott</strong> — ki láthatja és használhatja az ügynököt.",
       "<strong>Az Ön tulajdonában</strong> / <strong>Csapat tulajdona</strong> — ki módosíthatja.",
       "<strong>Segítő</strong> — egy ideiglenes ügynök, amelyet egy másik ügynök indított a munkája egy részére.",
-      "<strong>Figyelmet igényel</strong> — a Névjegy lapon: valami megakadályozza, hogy az ügynök a rendeltetésszerűen dolgozzon, például egy már nem kínált modell vagy egy leállt ütemezés. Hivatkozik a javításra."
+      "<strong>Figyelmet igényel</strong> — a Névjegy lapon: valami megakadályozza, hogy az ügynök a rendeltetésszerűen dolgozzon, például egy már nem kínált modell vagy egy leállt trigger. Hivatkozik a javításra."
     ]
   },
   "good": {

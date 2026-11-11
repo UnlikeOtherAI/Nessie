@@ -19,7 +19,7 @@
       "<strong>Az ember jelentkezik be, nem az ügynök.</strong> Nyissa meg a csapat böngészőjét a saját beszélgetéséből, jelentkezzen be a fiókjába a megszokott módon, majd erősítse meg, hogy megosztja a bejelentkezést a csapattal. Ettől kezdve a böngészőhöz hozzáférő ügynökök használhatják ezt a fiókot.",
       "<strong>A jelszavak az embereknél maradnak.</strong> Ha egy oldal jelszót vagy kódot kér, azt egy biztonságos beviteli kártyán adhatja meg. Az ügynök nem látja, és a beszélgetésben sem jelenik meg.",
       "<strong>A személyes fiók személyes marad.</strong> A saját fiókjai — például a személyes e-mailje vagy a bankszámlája — személyes bejelentkezéshez tartoznak. Ezeket csak a saját ügynökeivel folytatott privát beszélgetésében használhatja. A csapat többi tagja nem fér hozzájuk.",
-      "<strong>Ügynökönként egy kapcsoló.</strong> A böngésző-hozzáférés az ügynök Hozzáférés lapján kapcsolható be. A hozzáférés nélküli ügynök sosem nyitja meg a böngészőt."
+      "<strong>Ügynökönként egy kapcsoló.</strong> A böngésző-hozzáférés az ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> részében kapcsolható be. A hozzáférés nélküli ügynök sosem nyitja meg a böngészőt."
     ]
   },
   "control": {
