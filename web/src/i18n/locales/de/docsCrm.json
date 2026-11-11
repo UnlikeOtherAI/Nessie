@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Das CRM ist die Aufzeichnung Ihres Teams über die Personen und Unternehmen, mit denen Sie arbeiten: ihre Angaben, ihre Lebenszyklus-Phase, die Unterhaltungen, die Sie geführt haben, und was Sie als Nächstes zugesagt haben. Jeder, der einem Kanal schreibt, wird zu einem Kontakt, sodass sich der Datensatz füllt, während Kunden schreiben. Agenten lesen und aktualisieren dieselben Datensätze, und zwar als die Person, für die sie arbeiten."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontakte</strong> › <strong>Personen</strong> listet alle auf. Öffnen Sie die Zeile, um jede Lebenszyklus-Phase einzeln anzuzeigen.",
+      "Unter <strong>Kontakte</strong> finden Sie außerdem <strong>Noch nicht im CRM</strong>, <strong>Kontaktformulare</strong>, Ihre <strong>Listen</strong> und, falls es welche gibt, <strong>Zusammenführungsvorschläge</strong>.",
+      "<strong>Clients</strong> › <strong>Unternehmen</strong> hat <strong>Alle</strong> für Firmen und <strong>Standorte</strong> für deren Läden, Büros und Niederlassungen.",
+      "In einer Unterhaltung hat die Kundenangabe daneben <strong>Person öffnen</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Das CRM Ihres Teams ist DeepCRM und wird automatisch mit Ihrem Team verknüpft. Sagt eine Seite, dass Kundendatensätze nicht eingerichtet sind, drückt ein Team-Inhaber oder Administrator <strong>CRM-Verbindung prüfen</strong>, was die Seite der DeepCRM-App öffnet."
+    ]
+  },
+  "add": {
+    "title": "Kontakte hinzufügen",
+    "text": [
+      "Personen, die einem Ihrer Kanäle schreiben, werden von selbst hinzugefügt. Um die übrigen hinzuzufügen, drücken Sie neben <strong>Kontakte</strong> auf <strong>+</strong> und wählen <strong>Kontakte hinzufügen</strong>."
+    ],
+    "steps": [
+      "Wählen Sie unter <strong>Wie</strong> <strong>Von Hand</strong>, <strong>Importieren</strong> oder <strong>Text einfügen</strong>.",
+      "Wählen Sie bei einem Import die Quelle: <strong>Datei</strong> nimmt eine CSV- oder Excel-Datei mit einer Zeile pro Person und einer Kopfzeile; <strong>LinkedIn</strong> nimmt die Datei Connections aus dem Datenexport von LinkedIn, und der Dialog zeigt, wie Sie sie erhalten. Wo Ihr Nessie es anbietet, können Sie auch eine Mailchimp-Zielgruppe lesen oder einen beliebigen Text mit Personen darin einfügen und <strong>Kontakte finden</strong> drücken.",
+      "Legen Sie optional alle unter <strong>Zur Liste hinzufügen</strong> in eine Liste.",
+      "Prüfen Sie, wer gefunden wurde, und entfernen Sie den Haken bei allen, die Sie nicht möchten. Niemand erhält eine Nachricht, und eine Person, die bereits Kontakt ist, wird nicht doppelt hinzugefügt.",
+      "Drücken Sie <strong>… Kontakte hinzufügen</strong> und dann <strong>Fertig</strong>."
+    ],
+    "figure": {
+      "alt": "Der Dialog Kontakte hinzufügen mit Von Hand, Importieren und Text einfügen sowie den Importquellen Datei und LinkedIn.",
+      "caption": "Kontakte von Hand, aus einer Datei oder einem LinkedIn-Export oder aus eingefügtem Text hinzufügen."
+    }
+  },
+  "lists": {
+    "title": "Personen in Listen gruppieren",
+    "text": [
+      "Eine Liste ist eine benannte Gruppe von Kontakten für einen bestimmten Zweck, etwa Workshop-Gäste oder eine Anrufliste. Ein Kontakt kann in mehreren Listen stehen, und alle im Team sehen sie. Drücken Sie neben <strong>Kontakte</strong> › <strong>Neue Liste</strong> auf <strong>+</strong>, geben Sie einen <strong>Namen</strong> ein und drücken Sie <strong>Liste erstellen</strong>. Personen fügen Sie über <strong>Zur Liste hinzufügen</strong> in ihren Zeilen hinzu.",
+      "Auf der Seite einer Liste starten Sie einen <newsletters>Newsletter</newsletters> oder einen <outreach>Outreach-Stapel</outreach> für sie. Beim Löschen einer Liste bleibt jeder darin als Kontakt erhalten."
+    ]
+  },
+  "record": {
+    "title": "An einem Personendatensatz arbeiten",
+    "text": [
+      "Öffnen Sie jemanden unter <strong>Personen</strong>. <strong>Übersicht</strong> zeigt, wer die Person ist, ihre Nachfassaktionen, die letzte Notiz und ihre Beziehungen. <strong>Zeitleiste</strong> ist die Historie: Drücken Sie <strong>Notiz hinzufügen</strong> oder <strong>Kontakt erfassen</strong> für einen Anruf, ein Treffen oder eine E-Mail. <strong>Unterhaltungen</strong> listet jede Unterhaltung mit ihr über alle Kanäle, und <strong>Details</strong> enthält ihre Felder.",
+      "Drücken Sie <strong>Nachfassen hinzufügen</strong> für etwas, das später zu erledigen ist; es erscheint unter <strong>Clients</strong> › <strong>Aufgaben</strong>. Um zu erfahren, wann sich ein Datensatz ändert, drücken Sie die Augen-Schaltfläche und wählen <strong>Änderungen beobachten</strong>: Sagen Sie, welche Änderungen zählen, und ob Sie eine Nachricht erhalten oder ein Agent informiert werden soll."
+    ],
+    "figure": {
+      "alt": "Der Datensatz einer Person im CRM mit ihren Angaben, der Lebenszyklus-Phase, den Nachfassaktionen und der letzten Notiz.",
+      "caption": "Der Datensatz einer Person: wer sie ist, was geschehen ist und was als Nächstes kommt."
+    }
+  },
+  "businesses": {
+    "title": "Unternehmen und Standorte",
+    "text": [
+      "Gehen Sie zu <strong>Unternehmen</strong> › <strong>Alle</strong> und drücken Sie <strong>Unternehmen hinzufügen</strong>. Ein Unternehmensdatensatz hat <strong>Details</strong>, <strong>Nächste Schritte</strong> und <strong>Beziehungen</strong>. Sind im CRM die entsprechenden Datensatztypen eingerichtet, zeigen <strong>Personen</strong> und <strong>Standorte</strong> dessen Mitarbeitende und Niederlassungen. Unter <strong>Standorte</strong> erfasst <strong>Standort hinzufügen</strong> einen Laden, ein Büro oder eine Niederlassung.",
+      "Öffnen Sie <strong>Beziehungen</strong>, um bestehende Datensätze anzusehen oder zu verknüpfen. Jede <strong>Beziehung</strong> liest sich als ein Satz, der zeigt, wer mit wem in Beziehung steht: <strong>Kontakte → arbeitet bei → Harbour Bakery</strong>. Drücken Sie <strong>Aus Kontakten wählen</strong>, wählen Sie die Person und prüfen Sie <strong>Dies verknüpft</strong>, bevor Sie <strong>Datensatz verknüpfen</strong> drücken. <strong>Ändern</strong> öffnet die Suche erneut; <strong>Abbrechen</strong> schließt sie, ohne eine Verknüpfung hinzuzufügen. Bei manchen Beziehungen wählen Sie zuerst einen Datensatztyp. <strong>Verknüpfung lösen</strong> entfernt nur die Verknüpfung und behält den Datensatz. Beziehungsnamen und Datensatztypen kommen aus Ihrem CRM. Definitionen mit gleichen Namen behalten getrennte Verknüpfungen; prüfen Sie die unten verknüpften Datensätze und fragen Sie einen CRM-Administrator, wenn Sie unsicher sind, welche Definition Sie verwenden sollen. Um alle Datensätze des aktuellen Typs zu durchsuchen, öffnen Sie <strong>Details</strong> → <strong>Datensatzverzeichnis öffnen</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Datensätze in Ordnung halten",
+    "items": [
+      "<strong>Noch nicht im CRM</strong> listet Personen auf, die Ihnen geschrieben haben, aber noch keinen Datensatz haben. Drücken Sie <strong>Verknüpfen</strong>, um sie der richtigen Person zuzuordnen, oder <strong>Person anlegen</strong>.",
+      "<strong>Zusammenführungsvorschläge</strong> zeigt zwei Kontakte, die nach derselben Person aussehen, mit dem Grund – gleiche Telefonnummer, gleiche E-Mail, gleicher Name. Drücken Sie <strong>Prüfen</strong>, wählen Sie, welchen Sie behalten, und <strong>Zusammenführen</strong>; <strong>Trennen</strong> macht es rückgängig. <strong>Nicht dieselbe Person</strong> verwirft den Vorschlag.",
+      "Erwähnt ein Kunde in einer Nachricht ein neues Detail – einen neuen Kollegen, eine Telefonnummer –, bietet ein Block <strong>In dieser Nachricht gefunden</strong> an, es hinzuzufügen. Drücken Sie <strong>Hinzufügen</strong> oder verwerfen Sie es.",
+      "<strong>Felder</strong> oben bei Personen und Unternehmen erlaubt einem Team-Inhaber oder Administrator, benutzerdefinierte Felder hinzuzufügen, etwa eine Mitgliedsnummer oder ein Vertragsdatum.",
+      "Öffnen Sie eine Person oder ein Unternehmen und wählen Sie unter den Seitenaktionen <strong>Löschen</strong> (auf schmalen Bildschirmen unter <strong>Mehr</strong>). Bestätigen Sie, um es aus den aktiven Ansichten zu entfernen, ohne es zu löschen. Beziehungsregeln können das Löschen verhindern oder verknüpfte Datensätze und Verknüpfungen ebenfalls entfernen. Notizen sind eigenständige Datensätze: Verwenden Sie <strong>Datensatz öffnen</strong> an einem Eintrag der Zeitleiste, um ihn gesondert zu löschen.",
+      "Um eine Person wiederherzustellen, öffnen Sie <strong>Personen</strong> → <strong>Gelöscht</strong>. Das Verzeichnis von Unternehmen und anderen Datensätzen hat <strong>Datensätze anzeigen</strong> → <strong>Gelöscht</strong>. Öffnen Sie den Datensatz und wählen Sie <strong>Wiederherstellen</strong>. Neu laden behält die gewählte Ansicht. DeepCRM prüft Ihre aktuelle Berechtigung und kann eine Wiederherstellung verweigern, die mit aktuellen Datensätzen oder Verknüpfungen kollidiert.",
+      "Verlangt das CRM eine Bestätigung, prüfen Sie sie, bevor Sie <strong>Bestätigen</strong> drücken. Schließen Sie das Fenster, bleibt die ausstehende Aktion nach dem Neuladen in diesem Browser-Tab verfügbar. Geht eine Antwort verloren, verwenden Sie <strong>Datensatz prüfen</strong>; Nessie liest den ursprünglichen Datensatz, ohne die Änderung zu wiederholen. Ein unbekanntes Ergebnis bleibt unbekannt, bis es geprüft werden kann.",
+      "Eine CRM-Anfrage, die die Genehmigung eines anderen Administrators braucht, bleibt hier blockiert, auch nach dem Neuladen. Diese Seite kann diese Genehmigung nicht fortsetzen, weil ihre Fortsetzung nicht gespeichert wurde. Bitten Sie einen berechtigten CRM-Administrator, den Datensatz gesondert zu prüfen. <strong>Datensatz prüfen</strong> liest nur den aktuellen Zustand des Datensatzes; es genehmigt die Anfrage nicht."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Kontakt",
+        "meaning": "Jeder, der einem verbundenen Kanal geschrieben hat oder den Sie hinzugefügt haben."
+      },
+      {
+        "term": "Personen",
+        "meaning": "Alle in Ihrem CRM, mit den E-Mail-Adressen und Nummern, von denen sie schreiben."
+      },
+      {
+        "term": "Noch nicht im CRM",
+        "meaning": "Jemand, der einem Kanal geschrieben hat, aber noch keine Person in Ihrem CRM hat."
+      },
+      {
+        "term": "Unternehmen",
+        "meaning": "Eine Firma, an die Sie verkaufen: ein Interessent oder ein Kunde."
+      },
+      {
+        "term": "Standort",
+        "meaning": "Ein Ort, den ein Unternehmen hat: ein Laden, ein Büro, eine Niederlassung."
+      },
+      {
+        "term": "Lebenszyklus-Phase",
+        "meaning": "Wo eine Person steht, vom Interessenten bis zum Kunden, in den eigenen Phasen Ihres CRM."
+      },
+      {
+        "term": "Zusammenführungsvorschläge",
+        "meaning": "Zwei Kontakte, die dieselbe Person sein könnten."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Listen und Kontakte gehören zum ausgewählten Team. Ein anderes Team in Ihrer Organisation sieht sie nicht.",
+      "Zum Zusammenführen von Kontakten braucht man einen Verwalter jedes Kanals, über den die Kontakte gekommen sind.",
+      "Ein Import schreibt nie jemandem. Marketing erreicht Personen erst, wenn ihre Einwilligung in ihrem Datensatz bestätigt ist.",
+      "Eine Datensatzbeobachtung verbraucht Credits Ihres Teams, um Änderungen zu prüfen, sobald sie eintreffen."
+    ]
+  }
+}
