@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Kam paredzēti dēļi",
+    "text": [
+      "Dēlis rāda projekta darbu kā uzdevumus kolonnās, lai ikviens varētu redzēt, kas gaida, kas virzās un kas iestrēdzis. Uzdevums ir viens darbs ar vienu personu vai aģentu, kas par to atbild, un viss par darbu atrodas uzdevumā: apraksts, faili, komentāri, kontrolsaraksts."
+    ]
+  },
+  "where": {
+    "title": "Kur tos atrast",
+    "items": [
+      "Sadaļā <strong>Projekti</strong> izvērsiet projektu un izvēlieties <strong>Dēļi</strong>. Katrs dēlis ir uzskaitīts zemāk; projekta noklusējuma dēlis atveras pirmais.",
+      "Tālrunī atveriet projektu; dēļi ir josla dēļa augšdaļā.",
+      "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> pievieno uzdevumu jebkuram projektam un dēlim no jebkuras vietas lietotnē.",
+      "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "text": [
+      "Jums nepieciešams projekts; skatiet <projects>Projekti</projects>. Ikviens, kas var atvērt projektu, var lasīt tā dēļus. Dēļu, kolonnu, veidu, etiķešu un lauku mainīšana ir paredzēta projekta dalībniekiem un organizācijas īpašniekiem un administratoriem."
+    ]
+  },
+  "boards": {
+    "title": "Dēļi",
+    "text": [
+      "Projektam var būt vairāki dēļi, piemēram, pa vienam katrai komandai vai katram darba veidam. Katram dēlim ir savas kolonnas, uzdevumu veidi un etiķetes, un tajā ir tikai tie uzdevumi, kas ievietoti tajā."
+    ]
+  },
+  "createBoard": {
+    "title": "Izveidojiet dēli",
+    "steps": [
+      "Sarakstā Projekti izvēlieties <strong>+</strong> blakus <strong>Dēļi</strong>. Varat izmantot arī <strong>Konfigurēt</strong> → <strong>Jauns dēlis…</strong> jebkurā dēlī vai <strong>Jauns dēlis</strong> projekta <strong>Iestatījumi</strong> → <strong>Dēļi</strong>.",
+      "Dodiet tam <strong>Nosaukumu</strong> un, ja vēlaties, ikonu. Ikona ir tas, kā dēlis parādās sarakstā Projekti.",
+      "Sadaļā <strong>Kolonnas</strong> sāciet ar noklusējuma kolonnām vai kopējiet cita dēļa kolonnas.",
+      "Izvēlieties <strong>Izveidot dēli</strong>. Jaunais dēlis atveras."
+    ]
+  },
+  "boardSettings": {
+    "title": "Dēļa iestatījumi",
+    "text": [
+      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>. Tā cilnes ir <strong>Vispārīgi</strong>, <strong>Kolonnas</strong>, <strong>Novērotāji</strong>, <strong>Etiķetes</strong>, <strong>Veidi</strong> un <strong>Savienotie avoti</strong>. Cilnē <strong>Vispārīgi</strong> pārdēvējat dēli, mainat tā ikonu un izvēlaties <strong>Padarīt par noklusējumu</strong>, lai tas būtu dēlis, kurā projekts atveras."
+    ]
+  },
+  "columns": {
+    "title": "Kolonnas",
+    "text": [
+      "Katra kolonna pieder kādam posmam: <strong>Jādara</strong>, <strong>Procesā</strong>, <strong>Pārskatīšana</strong> vai <strong>Pabeigts</strong>. Posms ir tas, kam seko uzdevuma statuss, tāpēc aģenti un apstiprinājumi turpina strādāt neatkarīgi no tā, kā sauksiet kolonnu."
+    ],
+    "steps": [
+      "Atveriet <strong>Dēļa iestatījumi…</strong> → <strong>Kolonnas</strong>.",
+      "Lai pievienotu kolonnu, ierakstiet nosaukumu blakus <strong>Pievienot kolonnu</strong>, izvēlieties tās posmu un izvēlieties <strong>Pievienot kolonnu</strong>. Emocijzīme nav obligāta.",
+      "Pārdēvējiet kolonnu, rediģējot tās nosaukumu; pārvietojiet to ar bultiņām; mainiet tās posmu ar blakus esošo izvēlni.",
+      "<strong>Dzēst</strong> noņem kolonnu. Tās uzdevumi pāriet uz pirmo tāda paša posma kolonnu; neviens darbs netiek dzēsts."
+    ]
+  },
+  "removeBoard": {
+    "title": "Arhivējiet, pārvietojiet vai dzēsiet dēli",
+    "text": [
+      "Sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Vispārīgi</strong> izvēlieties <strong>Dzēst dēli</strong> un izlemiet, kas notiek ar uzdevumiem:"
+    ],
+    "items": [
+      "<strong>Arhivēt dēli</strong> saglabā dēli un tā uzdevumus kā tikai lasāmu arhīvu sadaļā <strong>Iestatījumi</strong> → <strong>Dēļi</strong> → <strong>Arhivētie dēļi</strong> un aptur tā sinhronizāciju un plānotos darbus.",
+      "<strong>Pārvietot uz citu dēli</strong> pārvieto katru uzdevumu un savienoto avotu uz izvēlēto dēli, saglabājot to statusus, un pēc tam dzēš šo dēli.",
+      "<strong>Dzēst visus uzdevumus</strong> dzēš dēli un visus tā uzdevumus, ieskaitot komentārus, pēc otrā apstiprinājuma. Problēmas GitHub, Jira, Linear vai Trello netiek aiztiktas."
+    ],
+    "after": [
+      "Projektā vienmēr paliek vismaz viens dēlis. Kad dzēšat noklusējuma dēli, jūs tajā pašā laikā izvēlaties jauno noklusējumu."
+    ]
+  },
+  "views": {
+    "title": "Skati un filtri",
+    "text": [
+      "Vadības elementi dēļa augšdaļā maina to, ko redzat, nekad pašu darbu. Tie tiek atcerēti adresē, tāpēc kopīgota saite atver to pašu skatu."
+    ],
+    "items": [
+      "<strong>Konfigurēt</strong> → <strong>Kartītes</strong>, <strong>Rindas</strong> vai <strong>Saraksts</strong>. Kartītes rāda uzdevumus to kolonnās. Rindas rāda vienu rindu katrai kartītei. Saraksts rāda visus uzdevumus vienā sarakstā ar katra epika uzdevumiem zem tā; <strong>Sakļaut visus</strong> un <strong>Izvērst visus</strong> salokā vai izvērš epikus.",
+      "Veida filtrs (<strong>Visi veidi</strong>) rāda vienu uzdevuma veidu vai uzdevumus ar <strong>Bez veida</strong>.",
+      "Izpildītāja filtrs (<strong>Visi izpildītāji</strong>) rāda <strong>Mani uzdevumi</strong>, <strong>Nav piešķirts</strong> vai viena cilvēka vai aģenta uzdevumus.",
+      "<strong>Konfigurēt</strong> → <strong>Rādīt arhivētos</strong> pievieno pēdējo kolonnu ar atceltiem, neizdevušiem un arhivētiem darbiem."
+    ]
+  },
+  "tickets": {
+    "title": "Uzdevumi"
+  },
+  "createTicket": {
+    "title": "Izveidojiet uzdevumu",
+    "steps": [
+      "Dēlī izvēlieties <strong>Jauns uzdevums</strong>. No citurienes izmantojiet <strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> un izvēlieties projektu un dēli.",
+      "Uzrakstiet <strong>Nosaukumu</strong>. Viss pārējais ir neobligāts: <strong>Īsais apraksts</strong>, <strong>Apraksts</strong> (ielīmējiet vai ievelciet tajā attēlus), <strong>Veids</strong>, <strong>Epiks</strong>, <strong>Prioritāte</strong>, <strong>Izpildītājs</strong>, <strong>Termiņš</strong>, <strong>Etiķetes</strong> un visi pielāgotie lauki.",
+      "Izvēlieties <strong>Izveidot uzdevumu</strong>. Uzdevums parādās dēļa pirmajā kolonnā."
+    ],
+    "after": [
+      "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz."
+    ]
+  },
+  "assign": {
+    "title": "Piešķiriet to personai vai aģentam",
+    "text": [
+      "Atveriet uzdevumu un izvēlieties <strong>Izpildītājs</strong>. Sarakstā ir gan cilvēki, gan aģenti. Persona uzdevumu redz sadaļā <strong>Jūsu darbs</strong> projekta pārskatā, un ieraksts <strong>Dēļi</strong> to skaita. Aģents sāk strādāt pie uzdevuma, ja dēlim tam ir darbplūsma; skatiet <agents>Aģenti dēlī</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Pārvietojiet uzdevumu",
+    "text": [
+      "Ievelciet kartīti citā kolonnā vai mainiet <strong>Kolonnu</strong> uzdevumā. Uzdevuma statuss seko kolonnas posmam. Ievelciet kartīti uz citas kartītes, lai abas ievietotu vienā epikā."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentāri, faili, dokumenti un etiķetes",
+    "text": [
+      "Noklikšķiniet uz kartītes, lai to atvērtu. Katrs lauks saglabājas, tiklīdz to maināt."
+    ],
+    "items": [
+      "<strong>Komentāri</strong>: rakstiet lodziņā apakšā un izvēlieties <strong>Publicēt</strong>. <strong>Pievienot</strong> pievieno failu, vai nu kā dokumentu, vai kā pielikumu. Savus komentārus var rediģēt vai dzēst no to izvēlnes.",
+      "<strong>Pielikumi</strong>: <strong>Augšupielādēt failu</strong>, vai ievelciet failus sarakstā. Faila noņemšana to atzīmē kā noņemtu ar jūsu vārdu un neobligātu iemeslu; to joprojām var lejupielādēt.",
+      "<strong>Dokumenti</strong>: saistiet dokumentu vai mapi no projekta Dokumentiem, augšupielādējiet failu vai sāciet <strong>Jaunu piezīmi</strong> vai <strong>Jaunu izklājlapu</strong>, kas pieder uzdevumam.",
+      "<strong>Etiķetes</strong>: izvēlieties esošas vai ierakstiet jaunu nosaukumu un izveidojiet to. <strong>Pārvaldīt etiķetes…</strong> atver dēļa etiķešu iestatījumus."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolsaraksti",
+    "text": [
+      "Kontrolsaraksts sadala uzdevumu soļos, katram ar vietu tam, kas atrasts. Personas un aģenti, kas strādā pie uzdevuma, atzīmē soļus, kad tos izdara."
+    ],
+    "steps": [
+      "Atveriet uzdevumu un izvēlieties cilni <strong>Kontrolsaraksts</strong>.",
+      "Dodiet kontrolsarakstam nosaukumu un izvēlieties <strong>Izveidot kontrolsarakstu</strong>.",
+      "Ierakstiet katru soli un izvēlieties <strong>Pievienot soli</strong>. <strong>Rediģēt soli</strong> pievieno norādījumus; bultiņas maina kārtību; <strong>Noņemt</strong> dzēš soli.",
+      "Atzīmējiet soli, kad tas ir pabeigts, un zem tā uzrakstiet rezultātu."
+    ]
+  },
+  "finish": {
+    "title": "Pabeidziet, arhivējiet vai atceliet",
+    "items": [
+      "Uzdevums ir pabeigts, kad tas nonāk kolonnā <strong>Pabeigts</strong>.",
+      "<strong>Konfigurēt</strong> → <strong>Arhivēt visus pabeigtos</strong> vai <strong>Arhivēt vecākus par nedēļu</strong> notīra pabeigtos uzdevumus no kolonnas Pabeigts. Tie paliek pabeigti un atgriežas ar <strong>Rādīt arhivētos</strong>, kur <strong>Dearhivēt</strong> atgriež vienu.",
+      "<strong>Atcelt uzdevumu</strong>, uzdevuma apakšā, noņem to no dēļa. Atcelto vai neizdevušos uzdevumu var atjaunot ar <strong>Atjaunot</strong>."
+    ]
+  },
+  "types": {
+    "title": "Uzdevumu veidi un epiki",
+    "text": [
+      "Uzdevuma veids norāda, kas uzdevums ir: kļūda, funkcija, dizaina darbs. Katram dēlim ir savi veidi; jauns dēlis sākas ar Kļūda, Funkcija un Epiks. Pārvaldiet tos sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Veidi</strong>: <strong>Jauns veids</strong> pievieno vienu ar nosaukumu, krāsu un zīmi, un katru veidu var pārdēvēt, pārkrāsot, pārkārtot vai dzēst. Dzēšot veidu, tiek jautāts, kādu veidu tā uzdevumiem vajadzētu ņemt tā vietā."
+    ]
+  },
+  "epics": {
+    "title": "Epiki",
+    "text": [
+      "Epiks ir uzdevums, kas satur citus uzdevumus tajā pašā dēlī, tāpēc lielāku darba daļu var sekot kā vienu. Veids ir vai nu parasts uzdevums, vai epiks, un to izvēlas, veidu izveidojot."
+    ],
+    "items": [
+      "Lai ievietotu uzdevumu epikā, uzdevumā izvēlieties <strong>Epiks</strong> vai ievelciet tā kartīti uz epika kartītes.",
+      "Epiks rāda <strong>Uzdevumi šajā epikā</strong> un to, cik no tiem ir pabeigti. <strong>Pievienot uzdevumu</strong> izveido jaunu tajā; <strong>Pievienot esošu…</strong> ievieto uzdevumu, kas jau ir dēlī.",
+      "Epiks nevar atrasties citā epikā."
+    ]
+  },
+  "labels": {
+    "title": "Etiķetes",
+    "text": [
+      "Etiķetes ir tagi uzdevumu kārtošanai: veikals, klients, komanda. Tās pieder dēlim. Pievienojiet tās no uzdevuma vai sadaļā <strong>Dēļa iestatījumi…</strong> → <strong>Etiķetes</strong> ar <strong>Jauna etiķete</strong>, kur katru var pārdēvēt, pārkrāsot vai dzēst."
+    ]
+  },
+  "fields": {
+    "title": "Pielāgotie lauki",
+    "text": [
+      "Pielāgotie lauki ieraksta visu, kas uzdevumam nepieciešams papildus nosaukumam, prioritātei un termiņam, piemēram, budžetu, veikalu vai saiti. Tie pieder projektam, tāpēc uzdevumam ir vieni un tie paši lauki katrā dēlī."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Lauki</strong> vai <strong>Pārvaldīt laukus…</strong> jebkurā uzdevumā.",
+      "Ierakstiet nosaukumu blakus <strong>Pievienot lauku</strong>, izvēlieties tā veidu — <strong>Teksts</strong>, <strong>Skaitlis</strong>, <strong>Datums</strong>, <strong>Saite</strong>, <strong>Izvēle</strong>, <strong>Vairākkārtēja izvēle</strong> vai <strong>Persona</strong> — un izvēlieties <strong>Pievienot lauku</strong>.",
+      "Izvēles laukam pievienojiet variantus. Ieslēdziet <strong>Rādīt kartītē</strong>, lai redzētu vērtību dēlī."
+    ],
+    "after": [
+      "Lauka veidu pēc tā izveidošanas nevar mainīt; pievienojiet jaunu lauku. Lauka dzēšana noņem tā vērtību no katra projekta uzdevuma."
+    ]
+  },
+  "agents": {
+    "title": "Aģenti dēlī",
+    "text": [
+      "Aģenti strādā ar uzdevumiem tāpat kā cilvēki: lasa uzdevumu un projekta dokumentus, komentē, pievieno to, ko izveido, atzīmē kontrolsarakstu un pārvieto kartīti. Tos sāk darbplūsma dēlī, kas uzrakstīta vienreiz vienkāršos vārdos.",
+      "Uzdevumu darbs, kas darbojas jūsu datoros, piemēram, kodēšana, aprakstīts sadaļā <development>Izstrāde</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Iestatiet darbplūsmu ar Projektu vadītāju",
+    "steps": [
+      "Atveriet dēli un izvēlieties <strong>Konfigurēt</strong> → <strong>Dēļa iestatījumi…</strong>.",
+      "Cilnē <strong>Vispārīgi</strong>, sadaļā <strong>Projektu vadītājs</strong>, izvēlieties <strong>Iestatīt ar Projektu vadītāju</strong>. Atveras jūsu privātā saruna ar Projektu vadītāju, kas jau zina dēli.",
+      "Pasakiet tam, kurus uzdevumus aģentiem vajadzētu ņemt un kā: piemēram, “kad Dizaina uzdevums tiek piešķirts Tekstu autoram, uzrakstīt tekstu un pārvietot to uz Pārskatīšanu”, vai “jebkurš uzdevums, kas dēlī nonāk Jādara, iet pie Piegādātāju meklētāja”.",
+      "Projektu vadītājs iestata darbplūsmu un pasaka, ko saglabāja."
+    ],
+    "after": [
+      "Kolonna, kuras uzdevumus aģents ņem, rāda <strong>Aģenta darbplūsma</strong> un aģenta vārdu. Kartīte, pie kuras aģents strādā, to parāda, un uzdevums rāda aģenta progresu. Pārvietojot uzdevumu uz Pabeigts vai pārpiešķirot to, aģenta darbs pie tā beidzas. Jaunu darbu sāk tikai cilvēka darbība dēlī; aģents nekad nesāk pats."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "items": [
+      "<strong>Jādara</strong>, <strong>Procesā</strong>, <strong>Pārskatīšana</strong>, <strong>Pabeigts</strong>: četri posmi, kuriem var piederēt kolonna.",
+      "<strong>Prioritāte</strong>: <strong>Zema</strong>, <strong>Vidēja</strong>, <strong>Augsta</strong> vai <strong>Steidzama</strong>.",
+      "<strong>Noklusējuma</strong> dēlis: dēlis, kurā projekts atveras un kurā nonāk uzdevumi, kas izveidoti bez dēļa.",
+      "<strong>Arhivēts</strong>: pabeigts darbs, kas pārvietots ārpus kolonnas Pabeigts, vai dēlis, kas paliek tikai lasāms.",
+      "<strong>Gaida apstiprinājumu</strong>: aģents ir lūdzis personu apstiprināt soli, pirms tas turpinās."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Dēlis rāda līdz 500 uzdevumiem, vispirms tos, kas visnesen atjaunināti, un norāda to, ja ir vairāk.",
+      "Uzdevumi tiek atcelti vai arhivēti, nevis dzēsti pa vienam. Visu dēļa uzdevumu dzēšana ir izvēle sadaļā <strong>Dzēst dēli</strong>.",
+      "Uzdevums paliek savā dēlī. Lai pārvietotu visus uzdevumus uz citu dēli, dzēšot dēli, izmantojiet <strong>Pārvietot uz citu dēli</strong>.",
+      "Etiķetes un veidi pieder dēlim; pielāgotie lauki pieder visam projektam.",
+      "Darbs no GitHub, Jira, Linear vai Trello var parādīties arī dēlī; skatiet <sources>Savienot GitHub, Jira, Linear vai Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Dēlis ar nosaukumu Palaišanas dēlis ar četrām kolonnām: Jādara, Procesā, Pārskatīšana un Pabeigts. Kartītēs redzams veids, etiķetes, budžets, izpildītājs — persona vai aģents, piemēram, Tekstu autors — komentāru skaits un termiņi. Epiki, piemēram, Ēdienkartes fotogrāfija, grupē savus uzdevumus katrā kolonnā.",
+      "caption": "Dēlis skatā Kartītes. Epiki grupē savus uzdevumus katrā kolonnā."
+    },
+    "phone": {
+      "alt": "Tas pats dēlis tālrunī: dēļa nosaukums, Jauns uzdevums, josla ar diviem dēļiem un Jādara kolonnas kartītes.",
+      "caption": "Tālrunī dēļi ir josla augšdaļā."
+    },
+    "newBoard": {
+      "alt": "Dialoglodziņš Jauns dēlis ar lauku Nosaukums un ikonu, izvēli Kolonnas, kas iestatīta uz Sākt ar noklusējuma kolonnām, un pogu Izveidot dēli.",
+      "caption": "Dēļa izveide."
+    },
+    "columns": {
+      "alt": "Dēļa iestatījumu cilne Kolonnas: Jādara, Procesā, Pārskatīšana un Pabeigts, katrai emocijzīme, nosaukums, posms un Dzēst, un rinda kolonnas pievienošanai.",
+      "caption": "Dēļa iestatījumi → Kolonnas."
+    },
+    "list": {
+      "alt": "Saraksta skats: katrs uzdevums vienā rindā ar tā veidu, kolonnu, izpildītāju, prioritāti un termiņu; epiku Alergēnu etiķetes un Ēdienkartes fotogrāfija uzdevumi ir ievilkti zem tiem.",
+      "caption": "Saraksta skats ieliek katra epika uzdevumus zem tā."
+    },
+    "ticket": {
+      "alt": "Atvērts uzdevums Uzrakstīt ēdienkartes aprakstus: nosaukums, īsais apraksts, apraksts, dokumenti, pievienots PDF fails un komentāri no Maijas, Tekstu autora aģenta un Toma; labajā pusē tā veids, epiks, prioritāte, izpildītājs Tekstu autors, termiņš, kolonna, etiķetes un pielāgotie lauki.",
+      "caption": "Aģentam piešķirts uzdevums ar sarunu par to."
+    },
+    "checklist": {
+      "alt": "Uzdevuma cilne Kontrolsaraksts ar nosaukumu Ēdienkartes teksts, četri soli; pirmie divi ir atzīmēti un ar piezīmēm par atrasto.",
+      "caption": "Kontrolsaraksts, divi soļi pabeigti."
+    },
+    "fields": {
+      "alt": "Projekta pielāgotie lauki: Budžets (€) kā skaitlis, Veikals kā izvēle ar Harbour Street, Vecpilsēta un Abi veikali, un Recepšu lapa kā saite, katram ar slēdzi Rādīt kartītē.",
+      "caption": "Iestatījumi → Lauki."
+    },
+    "projectManager": {
+      "alt": "Dēļa iestatījumu cilne Vispārīgi ar dēļa nosaukumu, ikonu, piezīmi, ka tas ir noklusējuma dēlis, sadaļu Projektu vadītājs ar pogu Iestatīt ar Projektu vadītāju un Dzēst dēli.",
+      "caption": "Dēļa iestatījumi → Vispārīgi, kur ir Projektu vadītājs."
+    }
+  }
+}
