@@ -19,12 +19,12 @@
       "<strong>Prijavljuje se osoba, a ne agent.</strong> Otvorite preglednik tima iz vlastitog razgovora, prijavite se na račun kao i obično i potvrdite dijeljenje prijave s timom. Nakon toga agenti s pristupom pregledniku rade na tom računu.",
       "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica zatraži lozinku ili kod, unosite ga u sigurnu karticu za unos. Agent ga nikada ne vidi i ne pojavljuje se u razgovoru.",
       "<strong>Osobno ostaje osobno.</strong> Na vlastite račune — osobnu e-poštu ili banku — prijavljujete se privatno, samo u vlastitom privatnom razgovoru s vlastitim agentima. Nitko drugi u timu ne može im pristupiti.",
-      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledniku uključuje se na kartici Access agenta. Agent bez tog pristupa nikada ne otvara preglednik."
+      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledniku uključuje se na kartici Pristup agenta. Agent bez tog pristupa nikada ne otvara preglednik."
     ]
   },
   "control": {
     "title": "Promatrajte, preuzmite kontrolu pa je vratite",
-    "text": "Možete pratiti preglednik bilo kojeg agenta dok radi, preuzeti kontrolu u svakom trenutku i zatim je vratiti. Prije nego što ode na web-stranicu koju mu niste zadali, agent pita. Snimke zaslona i preuzete datoteke spremaju se u Documents, gdje ih tim može vidjeti. Rad se odvija u kanalu kao i svaki drugi: agent kaže što je učinio, osoba ga ispravi, a on ubuduće radi na taj način.",
+    "text": "Možete pratiti preglednik bilo kojeg agenta dok radi, preuzeti kontrolu u svakom trenutku i zatim je vratiti. Prije nego što ode na web-stranicu koju mu niste zadali, agent pita. Snimke zaslona i preuzete datoteke spremaju se u Dokumente, gdje ih tim može vidjeti. Rad se odvija u kanalu kao i svaki drugi: agent kaže što je učinio, osoba ga ispravi, a on ubuduće radi na taj način.",
     "guide": "<guide>Vodič za preglednik</guide> objašnjava svaki gumb uz slike."
   },
   "jobs": {

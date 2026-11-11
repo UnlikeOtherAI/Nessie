@@ -8,8 +8,8 @@
   "where": {
     "title": "Gdje ih pronaći",
     "items": [
-      "Na ploči: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
-      "Na ploči s izvorima, <strong>Configure</strong> također navodi svaki izvor uz <strong>Sync</strong> i kaže kada je zadnji put ažuriran."
+      "Na ploči: <strong>Konfiguriraj</strong> → <strong>Postavke ploče…</strong> → <strong>Povezani izvori</strong>.",
+      "Na ploči s izvorima, <strong>Konfiguriraj</strong> također navodi svaki izvor uz <strong>Sinkroniziraj</strong> i kaže kada je zadnji put ažuriran."
     ]
   },
   "before": {
@@ -17,16 +17,16 @@
     "items": [
       "Morate biti član projekta ili vlasnik ili administrator organizacije.",
       "Trebate račun kod pružatelja koji vidi taj posao. Sinkronizacija radi u vaše ime, pa ploča prikazuje ono što vaš račun smije vidjeti.",
-      "Za GitHub otvorite izbornik računa → <strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>Project tools</strong>, zatim povežite račun. Treba mu pristup repozitoriju i dopuštenje za upravljanje njegovim webhookovima radi ažuriranja uživo. Umjesto toga možete koristiti klasični osobni pristupni token s <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Za ažuriranja uživo dodajte <code>admin:repo_hook</code>; bez njega Nessie provjerava promjene svakih nekoliko minuta."
+      "Za GitHub otvorite izbornik računa → <strong>Vaše postavke</strong> → <strong>Povezani računi</strong> → <strong>Alati projekta</strong>, zatim povežite račun. Treba mu pristup repozitoriju i dopuštenje za upravljanje njegovim webhookovima radi ažuriranja uživo. Umjesto toga možete koristiti klasični osobni pristupni token s <code>repo</code>, <code>read:project</code> i <code>read:org</code>. Za ažuriranja uživo dodajte <code>admin:repo_hook</code>; bez njega Nessie provjerava promjene svakih nekoliko minuta."
     ]
   },
   "connect": {
     "title": "Povežite izvor",
     "steps": [
-      "Otvorite <strong>Board settings…</strong> → <strong>Connected sources</strong> i odaberite <strong>Connect a source</strong>.",
-      "Pod <strong>Account</strong> odaberite račun koji ste već povezali ili povežite novi: <strong>Sign in to</strong> pružatelja, zalijepite ključ ili za GitHub zalijepite svoj <strong>Personal access token</strong>.",
-      "Pod <strong>What to bring in</strong> odaberite repozitorij, projekt, ploču ili tim.",
-      "Odaberite <strong>Add source</strong>. Prva sinkronizacija počinje i posao se pojavljuje na ploči."
+      "Otvorite <strong>Postavke ploče…</strong> → <strong>Povezani izvori</strong> i odaberite <strong>Poveži izvor</strong>.",
+      "Pod <strong>Račun</strong> odaberite račun koji ste već povezali ili povežite novi: <strong>Prijavi se u</strong> pružatelja, zalijepite ključ ili za GitHub zalijepite svoj <strong>Osobni pristupni token</strong>.",
+      "Pod <strong>Što uvesti</strong> odaberite repozitorij, projekt, ploču ili tim.",
+      "Odaberite <strong>Dodaj izvor</strong>. Prva sinkronizacija počinje i posao se pojavljuje na ploči."
     ],
     "after": [
       "Ploča može imati više izvora, a njezini vlastiti Nessieovi zadaci ostaju na njoj uz njih."
@@ -38,22 +38,22 @@
       "Nakon prve sinkronizacije postavke izvora pokazuju što je Nessie pronašao, a vi odlučujete gdje ide svaki dio:"
     ],
     "items": [
-      "<strong>States</strong>: kojoj fazi stupca pripada svaki status pružatelja. Odaberite jedan <strong>Default</strong> po stupcu, kako bi Nessie pri premještanju kartice znao koji status koristiti.",
-      "<strong>Fields</strong>: hoće li se svako polje pružatelja uvesti, primjerice kao oznake, ili je <strong>Not imported</strong>.",
-      "<strong>People</strong>: tko je tko kod pružatelja u Nessieju. Ljudi se <strong>Matched by email</strong> ako pružatelj dijeli adresu; ostale odaberete sami. Tko ostane <strong>Not linked</strong> zadržava ime od pružatelja na kartici.",
-      "<strong>Write mode</strong>: <strong>Read only</strong> prepušta pružatelju vlast, pa se premještanje koje bi promijenilo fazu zadatka odbija. <strong>Read & write</strong> dopušta da premještanje na ploči premjesti problem i kod pružatelja, pod računom koji ga je povezao."
+      "<strong>Stanja</strong>: kojoj fazi stupca pripada svaki status pružatelja. Odaberite jedan <strong>Zadano</strong> po stupcu, kako bi Nessie pri premještanju kartice znao koji status koristiti.",
+      "<strong>Polja</strong>: hoće li se svako polje pružatelja uvesti, primjerice kao oznake, ili je <strong>Ne uvozi se</strong>.",
+      "<strong>Ljudi</strong>: tko je tko kod pružatelja u Nessieju. Ljudi se <strong>Podudaraju se po e-pošti</strong> ako pružatelj dijeli adresu; ostale odaberete sami. Tko ostane <strong>Nije povezano</strong> zadržava ime od pružatelja na kartici.",
+      "<strong>Način pisanja</strong>: <strong>Samo čitanje</strong> prepušta pružatelju vlast, pa se premještanje koje bi promijenilo fazu zadatka odbija. <strong>Čitanje i pisanje</strong> dopušta da premještanje na ploči premjesti problem i kod pružatelja, pod računom koji ga je povezao."
     ]
   },
   "sync": {
     "title": "Držite u tijeku",
     "text": [
-      "Svaki izvor kaže kako ostaje aktualan: <strong>Live updates</strong>, <strong>Checks every</strong> nekoliko minuta ili <strong>Manual sync only</strong>. <strong>Sync now</strong> dohvaća promjene odmah. Ako nešto pođe po zlu, izvor kaže što je i uz to nudi popravak: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> ili <strong>Retry now</strong>. <strong>Pause</strong> i <strong>Resume</strong> zaustavljaju i ponovno pokreću sinkronizaciju."
+      "Svaki izvor kaže kako ostaje aktualan: <strong>Ažuriranja uživo</strong>, <strong>Provjerava svakih</strong> nekoliko minuta ili <strong>Samo ručna sinkronizacija</strong>. <strong>Sinkroniziraj odmah</strong> dohvaća promjene odmah. Ako nešto pođe po zlu, izvor kaže što je i uz to nudi popravak: <strong>Ponovno poveži</strong>, <strong>Poveži na moje ime</strong>, <strong>Uredi povezivanje ispod</strong> ili <strong>Pokušaj ponovno odmah</strong>. <strong>Pauziraj</strong> i <strong>Nastavi</strong> zaustavljaju i ponovno pokreću sinkronizaciju."
     ]
   },
   "watchers": {
     "title": "Javite ljudima kad se povezani rad promijeni",
     "text": [
-      "<strong>Board settings…</strong> → <strong>Watchers</strong> imenuje ljude koji dobivaju obavijest kad se povezani zadatak premjesti ili preda kod pružatelja nakon što je prvi put uvezen. Promjene napravljene u Nessieju i Nessieovi vlastiti zadaci ne šalju im obavijesti."
+      "<strong>Postavke ploče…</strong> → <strong>Pratitelji</strong> imenuje ljude koji dobivaju obavijest kad se povezani zadatak premjesti ili preda kod pružatelja nakon što je prvi put uvezen. Promjene napravljene u Nessieju i Nessieovi vlastiti zadaci ne šalju im obavijesti."
     ]
   },
   "linear": {
@@ -65,18 +65,18 @@
   "remove": {
     "title": "Uklonite izvor",
     "text": [
-      "Odaberite <strong>Remove</strong> na izvoru. Njegovi zadaci ostaju na ploči kao obični zadaci i prestaju se ažurirati. Ništa se ne briše kod pružatelja."
+      "Odaberite <strong>Ukloni</strong> na izvoru. Njegovi zadaci ostaju na ploči kao obični zadaci i prestaju se ažurirati. Ništa se ne briše kod pružatelja."
     ]
   },
   "words": {
     "title": "Što znače pojmovi",
     "items": [
-      "<strong>Ready</strong>: sinkronizira se normalno.",
-      "<strong>Paused</strong>: sinkronizacija je zaustavljena dok je netko ne nastavi.",
-      "<strong>The provider stopped accepting this connection</strong>: prijavite se ponovno pomoću <strong>Reconnect</strong>.",
-      "<strong>Its account owner is no longer an active member</strong>: netko drugi ga povezuje pomoću <strong>Connect as me</strong>.",
-      "<strong>Something in its mapping needs a decision</strong>: novi status ili polje treba mjesto.",
-      "<strong>Syncing keeps failing</strong>: pokušajte s <strong>Retry now</strong>; ako i dalje ne uspijeva, provjerite pristup računa kod pružatelja."
+      "<strong>Spremno</strong>: sinkronizira se normalno.",
+      "<strong>Pauzirano</strong>: sinkronizacija je zaustavljena dok je netko ne nastavi.",
+      "<strong>Pružatelj više ne prihvaća ovu vezu</strong>: prijavite se ponovno pomoću <strong>Ponovno poveži</strong>.",
+      "<strong>Vlasnik njegova računa više nije aktivan član</strong>: netko drugi ga povezuje pomoću <strong>Poveži na moje ime</strong>.",
+      "<strong>Nešto u povezivanju treba odluku</strong>: novi status ili polje treba mjesto.",
+      "<strong>Sinkronizacija stalno ne uspijeva</strong>: pokušajte s <strong>Pokušaj ponovno odmah</strong>; ako i dalje ne uspijeva, provjerite pristup računa kod pružatelja."
     ]
   },
   "good": {
@@ -95,12 +95,12 @@
       "Zamolite svog CTO-a ili Agent Designer da trijažira nove probleme iz povezanog GitHub repozitorija. Recite koju ploču koristiti, kako birati oznake i prioritet te kada se duplikat smije zatvoriti. Na primjer: „Za nove Kelpie probleme označi prijedloge za greške i funkcije, postavi prioritet, poveži i zatvori stvarne duplikate. Nesigurne duplikate ostavi otvorenima. Samo trijaža; ništa ne implementiraj.” Agent sam pronalazi projekt, repozitorij i vlastiti identitet; ne morate davati interne identifikatore."
     ],
     "steps": [
-      "Povežite repozitorij u <strong>Board settings…</strong> → <strong>Connected sources</strong> s <strong>Read & write</strong>. Nessie registrira ažuriranja uživo kad povezani GitHub račun smije postavljati webhookove.",
-      "Pravilo mora zatražiti vlasnik ili administrator organizacije. U izravnom razgovoru CTO može postaviti vlastite okidače kad mu njegov vlasnik omogući dopuštenje <strong>Project operator</strong>. Ili zamolite Agent Designer da postavi CTO-a. CTO mora već biti član javnog kanala tog projekta i imati alate za zadatke koji su mu potrebni.",
-      "Agent odgovara poveznicom na spremljeni okidač. Otvorite je da pregledate repozitorij, upute i odredište. Isto pravilo nalazi se pod <strong>Admin</strong> → <strong>Automations</strong>, s događajem <strong>New GitHub issue</strong>. Tamo ga pauzirajte ili uredite, ili zamolite agenta."
+      "Povežite repozitorij u <strong>Postavke ploče…</strong> → <strong>Povezani izvori</strong> s <strong>Čitanje i pisanje</strong>. Nessie registrira ažuriranja uživo kad povezani GitHub račun smije postavljati webhookove.",
+      "Pravilo mora zatražiti vlasnik ili administrator organizacije. U izravnom razgovoru CTO može postaviti vlastite okidače kad mu njegov vlasnik omogući dopuštenje <strong>Operater projekta</strong>. Ili zamolite Agent Designer da postavi CTO-a. CTO mora već biti član javnog kanala tog projekta i imati alate za zadatke koji su mu potrebni.",
+      "Agent odgovara poveznicom na spremljeni okidač. Otvorite je da pregledate repozitorij, upute i odredište. Isto pravilo nalazi se pod <strong>Administracija</strong> → <strong>Automatizacije</strong>, s događajem <strong>Novi GitHub issue</strong>. Tamo ga pauzirajte ili uredite, ili zamolite agenta."
     ],
     "after": [
-      "Pravilo možete postaviti i sami: <strong>Admin</strong> → <strong>Automations</strong> → <strong>New trigger</strong>. Odaberite agenta, <strong>Event</strong>, zatim <strong>New GitHub issue</strong>.",
+      "Pravilo možete postaviti i sami: <strong>Administracija</strong> → <strong>Automatizacije</strong> → <strong>Novi okidač</strong>. Odaberite agenta, <strong>Događaj</strong>, zatim <strong>Novi GitHub issue</strong>.",
       "Kvalificiraju se samo problemi stvoreni nakon što je pravilo instalirano. Uvoz starijih problema, komentara, izmjena i ponovljenih isporuka webhooka ne pokreće novu trijažu. Svaki pristigli problem dobiva vlastiti razgovor u odabranom kanalu.",
       "Agent može uspoređivati zadatke projekta i mijenjati oznake, prioritet, komentare i status zatvorenosti pristiglog problema. Oznake, komentari i zatvaranje zapisuju se natrag na GitHub. Prioritet ostaje u Nessieju. Trijaža agentu ne daje pristup računalu niti pokreće rad na implementaciji."
     ]

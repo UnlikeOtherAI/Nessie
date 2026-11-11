@@ -31,8 +31,8 @@
   },
   "today": {
     "title": "Što je dostupno danas, a što tek stiže",
-    "now": "<strong>Danas:</strong> CTO piše zadatke i radi na njima; voditelj projekta s vama postavlja tijekove rada; programske sesije rade na Mac, Windows i Linux računalima; možete odgovarati na zahtjeve za odobrenje, pitanja i zahtjeve za tajne podatke, dijeliti računala i pauzirati ih. Svaku sesiju možete pratiti i na nju odgovarati na stranici računala u Adminu › Računala.",
-    "coming": "<strong>Uskoro:</strong> odjeljak Dev postupno stiže timovima kao zaseban odjeljak u bočnoj traci, ali još nije dostupan u svim računima. Dok ne stigne u vaš račun, ista stranica sesije otvara se iz Admina › Računala. CTO je agent kojeg sami izrađujete i opisujete; još nema unaprijed pripremljenog agenta."
+    "now": "<strong>Danas:</strong> CTO piše zadatke i radi na njima; voditelj projekta s vama postavlja tijekove rada; programske sesije rade na Mac, Windows i Linux računalima; možete odgovarati na zahtjeve za odobrenje, pitanja i zahtjeve za tajne podatke, dijeliti računala i pauzirati ih. Svaku sesiju možete pratiti i na nju odgovarati na stranici računala u Administraciji › Računala.",
+    "coming": "<strong>Uskoro:</strong> odjeljak Dev postupno stiže timovima kao zaseban odjeljak u bočnoj traci, ali još nije dostupan u svim računima. Dok ne stigne u vaš račun, ista stranica sesije otvara se iz Administracije › Računala. CTO je agent kojeg sami izrađujete i opisujete; još nema unaprijed pripremljenog agenta."
   },
   "start": {
     "title": "Započnite",

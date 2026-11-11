@@ -3,7 +3,7 @@
   "how": {
     "title": "Kako funkcionira",
     "items": [
-      "<strong>Jedan isječak koda.</strong> U Nessie Adminu registrirate adresu web-mjesta i kopirate instalacijsku skriptu. Dodajte tu skriptu u svoju web-aplikaciju ili administratorsku ploču i razgovor će biti dostupan na svakoj stranici.",
+      "<strong>Jedan isječak koda.</strong> U Nessie administraciji registrirate adresu web-mjesta i kopirate instalacijsku skriptu. Dodajte tu skriptu u svoju web-aplikaciju ili administratorsku ploču i razgovor će biti dostupan na svakoj stranici.",
       "<strong>Vidi stranicu koju osoba koristi.</strong> Agent čita ono što je na zaslonu — obrazac, tablicu i poveznice — i radi s ovlastima koje osoba ima u tom sustavu. Ne dobiva veći pristup od osobe.",
       "<strong>Obavlja zadatke.</strong> Uz dopuštenje osobe ispunjava obrazac, otvara poveznicu i koristi kontrole: posao od dvadeset klikova postaje jedna rečenica.",
       "<strong>Pamti postupke.</strong> Administrator ga može naučiti postupku koji se može ponovno upotrijebiti, izravno u razgovoru — primjerice kako se u tom sustavu obrađuje povrat novca ili mijenja rezervacija. Postupak se pregledava prije spremanja, a iz njega se uklanjaju pojedinosti o određenoj osobi ili korisniku.",

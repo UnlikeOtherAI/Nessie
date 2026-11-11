@@ -20,7 +20,7 @@
         "<strong>Stavka kataloga</strong> je definicija poslužitelja — njegovo ime, prijenos, način autentifikacije. Napisana je jednom i može se dijeliti.",
         "<strong>Instanca</strong> je ta stavka instalirana u jednom opsegu, s vjerodajnicama kojima dopire do poslužitelja. Instaliranje iste stavke za dva različita tima stvara dvije instance."
       ],
-      "appStore": "Većina ljudi ne dira nijedno izravno. Ulaz u administraciji je trgovina aplikacija na <code>/admin/apps</code>: pregledava isti katalog sa skrivenim pojedinostima veze, a <code>Connect</code> na oglasu stvara instancu. Operateri koji žele sirove objekte koriste <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
+      "appStore": "Većina ljudi ne dira nijedno izravno. Ulaz u administraciji je trgovina aplikacija na <code>/admin/apps</code>: pregledava isti katalog sa skrivenim pojedinostima veze, a <code>Poveži</code> na oglasu stvara instancu. Operateri koji žele sirove objekte koriste <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Ako poslužitelja još nema u katalogu, <code>POST /api/mcp/discover</code> prima URL i vraća što poslužitelj govori o sebi, a <code>POST /api/mcp/library/import</code> povlači stavku iz javne knjižnice poslužitelja. Veza pri prvom pokretanju također se može stvoriti izravno iz URL-a pomoću <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -83,7 +83,7 @@
       "device": "Agent iz naredbenog retka ne kontrolira preglednik i ne može hostati povratni URL, pa se umjesto toga uparuje putem odobrenja uređaja (RFC 8628).",
       "steps": [
         "Agent poziva <code>POST /mcp/auth/device</code> s <code>clientName</code> i <code>scopes</code> koje želi. Dobiva natrag <code>device_code</code>, kratki <code>user_code</code>, <code>verification_uri</code> i <code>verification_uri_complete</code> s kodom već u upitu, uz <code>interval</code> za anketiranje i <code>expires_in</code>. Ispisuje URI.",
-        "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent pita, u čije ime bi radio, dokle i točno što bi mogao raditi — i odabire <strong>Allow</strong> ili <strong>Don’t allow</strong>.",
+        "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent pita, u čije ime bi radio, dokle i točno što bi mogao raditi — i odabire <strong>Dopusti</strong> ili <strong>Ne dopuštaj</strong>.",
         "Agent anketira <code>POST /mcp/auth/token</code> s <code>deviceCode</code>, poštujući <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Pri uspjehu dobiva <code>{ access_token, token_type, scope, expires_at }</code>."
       ],
       "humanStep": "U oba slučaja postoji ljudski korak, jer vjerodajnica nasljeđuje prava osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne stvara pristup iz ničega. Povezivanje se također može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a ta se odluka provjerava kad netko odobri vezu, a ne kad agent pokrene."

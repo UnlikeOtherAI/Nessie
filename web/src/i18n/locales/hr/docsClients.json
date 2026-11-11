@@ -8,101 +8,101 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Pritisnite <strong>Clients</strong> u glavnoj navigaciji. Otvara se na <strong>Dashboard</strong>.",
-      "Izbornik Clients ima <strong>Inbox</strong> s <strong>All</strong>, <strong>Mine</strong> i <strong>Unassigned</strong>, zatim po jedan redak za svaki kanal pod <strong>Accounts</strong> i po jedan za svaku fazu pod <strong>Lifecycle</strong>.",
-      "<strong>Tasks</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
-      "Postavke za cijeli tim nalaze se pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> i <strong>Languages & translation</strong>."
+      "Pritisnite <strong>Clients</strong> u glavnoj navigaciji. Otvara se na <strong>Nadzorna ploča</strong>.",
+      "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>.",
+      "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
+      "Postavke za cijeli tim nalaze se pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong> i <strong>Jezici i prijevod</strong>."
     ]
   },
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Kad prvi put otvorite Clients, nudi se <strong>Try Clients free for a month</strong>. Ništa se ne naplaćuje dok ne odaberete paket.",
+      "Kad prvi put otvorite Clients, nudi se <strong>Isprobaj Clients besplatno mjesec dana</strong>. Ništa se ne naplaćuje dok ne odaberete paket.",
       "Razgovori stižu kad je kanal povezan. Administrator to napravi jednom; pogledajte <channels>Kanale s kupcima</channels>."
     ]
   },
   "dashboard": {
     "title": "Započnite dan na Dashboardu",
     "text": [
-      "<strong>Dashboard</strong> prikazuje koliko je kupaca u svakoj fazi životnog ciklusa, kontakte koji mogu biti ista osoba, otvorene razgovore, tko je u timu na mreži te koliko se razgovora nedavno otvorilo i zatvorilo. Svaki broj otvara popis iza sebe. Novi tim ovdje vidi kratki vodič za postavljanje: <strong>Connect a channel</strong>, zatim <strong>Decide who answers</strong>."
+      "<strong>Nadzorna ploča</strong> prikazuje koliko je kupaca u svakoj fazi životnog ciklusa, kontakte koji mogu biti ista osoba, otvorene razgovore, tko je u timu na mreži te koliko se razgovora nedavno otvorilo i zatvorilo. Svaki broj otvara popis iza sebe. Novi tim ovdje vidi kratki vodič za postavljanje: <strong>Poveži kanal</strong>, zatim <strong>Odredi tko odgovara</strong>."
     ]
   },
   "reply": {
     "title": "Odgovorite na razgovor",
     "steps": [
-      "Otvorite <strong>Inbox</strong> › <strong>Unassigned</strong> da vidite što nitko nije preuzeo, ili <strong>Mine</strong> za svoje. Upotrijebite <strong>Show</strong> za sortiranje po <strong>Waiting longest</strong>.",
+      "Otvorite <strong>Sandučić</strong> › <strong>Nedodijeljeno</strong> da vidite što nitko nije preuzeo, ili <strong>Moji</strong> za svoje. Upotrijebite <strong>Prikaži</strong> za sortiranje po <strong>Najduže čeka</strong>.",
       "Otvorite razgovor. Pored njega su podaci o kupcu: njegov zapis, drugi kanali i adrese e-pošte i brojevi.",
-      "Pritisnite gumb izvršitelja i odaberite <strong>Assign to me</strong>, kako tim zna da je razgovor vaš.",
-      "Napišite u okvir ispod <strong>Reply</strong> i pritisnite <strong>Send</strong>. Upišite / da umetnete spremljeni odgovor. Kod e-pošte <strong>Draft with AI</strong> napiše prvu verziju koju uređujete.",
-      "Prebacite se na <strong>Note</strong> da ostavite nešto što vidi samo vaš tim i pritisnite <strong>Add note</strong>.",
-      "Kad ste gotovi, pritisnite <strong>Resolve</strong>. Ako čekate kupca, odaberite <strong>Waiting on customer</strong> iz strelice pokraj tog gumba."
+      "Pritisnite gumb izvršitelja i odaberite <strong>Dodijeli meni</strong>, kako tim zna da je razgovor vaš.",
+      "Napišite u okvir ispod <strong>Odgovori</strong> i pritisnite <strong>Pošalji</strong>. Upišite / da umetnete spremljeni odgovor. Kod e-pošte <strong>Napiši nacrt s AI-jem</strong> napiše prvu verziju koju uređujete.",
+      "Prebacite se na <strong>Bilješka</strong> da ostavite nešto što vidi samo vaš tim i pritisnite <strong>Dodaj bilješku</strong>.",
+      "Kad ste gotovi, pritisnite <strong>Riješi</strong>. Ako čekate kupca, odaberite <strong>Čeka se kupac</strong> iz strelice pokraj tog gumba."
     ],
     "after": [
-      "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>No reply needed</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje."
+      "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje."
     ],
     "figure": {
-      "alt": "Facebook razgovor u sandučiću Clients nakon Take over, s Resume auto replies iznad poruka i poljem za odgovor ispod.",
-      "caption": "Nakon Take over sami odgovarate; Resume auto replies vraća razgovor agentu."
+      "alt": "Facebook razgovor u sandučiću Clients nakon Preuzmi razgovor, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
+      "caption": "Nakon Preuzmi razgovor sami odgovarate; Nastavi automatske odgovore vraća razgovor agentu."
     }
   },
   "agents": {
     "title": "Radite s agentom na razgovoru",
     "text": [
-      "Redak iznad okvira za odgovor kaže što radi agent kanala: automatski odgovara, priprema nacrte odgovora za odobrenje ili čeka dok ga se ne zamoli. Kad agent nije siguran, to tamo kaže — <em>asked for help</em> — i razgovor se pojavljuje u Inboxu.",
-      "Pritisnite <strong>Take over</strong> da sami odgovorite; agent prestaje odgovarati u tom razgovoru. Pritisnite <strong>Resume auto replies</strong> da ga vratite, ili <strong>Resume drafting</strong> kod e-pošte. Nacrt koji čeka vas ima <strong>Review</strong>. <strong>Agent activity</strong> prikazuje sve što je agent učinio na kanalu."
+      "Redak iznad okvira za odgovor kaže što radi agent kanala: automatski odgovara, priprema nacrte odgovora za odobrenje ili čeka dok ga se ne zamoli. Kad agent nije siguran, to tamo kaže — <em>zatražio pomoć</em> — i razgovor se pojavljuje u sandučiću.",
+      "Pritisnite <strong>Preuzmi razgovor</strong> da sami odgovorite; agent prestaje odgovarati u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da ga vratite, ili <strong>Nastavi s nacrtima</strong> kod e-pošte. Nacrt koji čeka vas ima <strong>Pregled</strong>. <strong>Aktivnost agenta</strong> prikazuje sve što je agent učinio na kanalu."
     ]
   },
   "translate": {
     "title": "Čitajte i odgovarajte na bilo kojem jeziku",
     "text": [
-      "Postavite jezike koje govorite pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong> te želite li da se novi razgovori prevode automatski ili kad to zatražite. U razgovoru <strong>Translate message</strong> prikazuje poruku na vašem jeziku, a <strong>Show original</strong> vraća izvornik. Napišite odgovor na svom jeziku: okvir za odgovor kaže na kojem jeziku kupac će ga dobiti, a Nessie ga prevodi prije slanja."
+      "Postavite jezike koje govorite pod <strong>Administracija</strong> › <strong>Clients</strong> › <strong>Jezici i prijevod</strong> te želite li da se novi razgovori prevode automatski ili kad to zatražite. U razgovoru <strong>Prevedi poruku</strong> prikazuje poruku na vašem jeziku, a <strong>Prikaži izvornik</strong> vraća izvornik. Napišite odgovor na svom jeziku: okvir za odgovor kaže na kojem jeziku kupac će ga dobiti, a Nessie ga prevodi prije slanja."
     ]
   },
   "savedReplies": {
     "title": "Ponovno koristite odgovore spremljene u odgovorima",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> sadrži kratke odgovore koje vaš tim često daje. U bilo kojem odgovoru upišite / ili pritisnite gumb spremljenih odgovora da umetnete jedan. Sve što ste napisali može se zadržati pomoću <strong>Save what you wrote as a reply…</strong>; sprema se kao nacrt i pojavljuje se na popisu kad se objavi."
+      "<strong>Administracija</strong> › <strong>Clients</strong> › <strong>Spremljeni odgovori</strong> sadrži kratke odgovore koje vaš tim često daje. U bilo kojem odgovoru upišite / ili pritisnite gumb spremljenih odgovora da umetnete jedan. Sve što ste napisali može se zadržati pomoću <strong>Spremi napisano kao odgovor…</strong>; sprema se kao nacrt i pojavljuje se na popisu kad se objavi."
     ]
   },
   "tasks": {
     "title": "Pratite naknadne radnje u Tasks",
     "text": [
-      "<strong>Tasks</strong> popisuje radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili tvrtke pomoću <strong>Next steps</strong> ili <strong>Add follow-up</strong>. Filtrirajte po <strong>Assigned to</strong> i <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> ili <strong>History</strong> — i otvorite zadatak da ga označite s <strong>Mark done</strong>, odaberete novi datum ili postavite podsjetnik."
+      "<strong>Zadaci</strong> popisuju radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili tvrtke pomoću <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Povijest</strong> — i otvorite zadatak da ga označite s <strong>Označi kao gotovo</strong>, odaberete novi datum ili postavite podsjetnik."
     ]
   },
   "words": {
     "title": "Što znače pojmovi",
     "terms": [
       {
-        "term": "Mine",
+        "term": "Moji",
         "meaning": "Razgovori dodijeljeni vama."
       },
       {
-        "term": "Unassigned",
+        "term": "Nedodijeljeno",
         "meaning": "Razgovori koje još nitko nije preuzeo."
       },
       {
-        "term": "Needs reply",
+        "term": "Treba odgovor",
         "meaning": "Kupac je zadnji pisao i čeka odgovor."
       },
       {
-        "term": "Waiting on customer",
+        "term": "Čeka se kupac",
         "meaning": "Vi ste odgovorili i čekate njih."
       },
       {
-        "term": "Resolved",
+        "term": "Riješeno",
         "meaning": "Netko iz tima ga je označio kao završen."
       },
       {
-        "term": "Closed after inactivity",
+        "term": "Zatvoreno zbog neaktivnosti",
         "meaning": "Zatvorio se sam nakon vremena bez poruka."
       },
       {
-        "term": "Lifecycle",
+        "term": "Životni ciklus",
         "meaning": "Faza u kojoj se kupac nalazi, od potencijalnog do klijenta, kako je naziva vaš CRM."
       },
       {
-        "term": "Delivery unconfirmed",
+        "term": "Dostava nije potvrđena",
         "meaning": "Kanal je primio vaš odgovor, ali nikad nije potvrdio je li stigao."
       }
     ]
@@ -113,7 +113,7 @@
       "Administratori povezuju kanale; svatko u timu može odgovarati, dodjeljivati i rješavati.",
       "Agent šalje ograničen broj automatskih odgovora na sat i dan jednom razgovoru, zatim pauzira i to kaže.",
       "Facebook i Instagram dopuštaju odgovor samo unutar 24 sata od zadnje poruke kupca. Okvir za odgovor vam kaže kad je taj prozor zatvoren.",
-      "Sandučići povezani kao vi nalaze se pod <strong>Mailboxes</strong> u istom izborniku. To je vaša osobna pošta, a ne sandučić tima."
+      "Sandučići povezani kao vi nalaze se pod <strong>Sandučići</strong> u istom izborniku. To je vaša osobna pošta, a ne sandučić tima."
     ]
   }
 }
