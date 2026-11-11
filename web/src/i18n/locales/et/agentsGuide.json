@@ -1,0 +1,220 @@
+{
+  "intro": "Agent on tehisintellekti kolleeg, kellel on nimi, juhised, mudel ja tööriistad, mida sa talle lubad. Sina otsustad, mida ta teeb, mida ta tohib kasutada ja kes tohib temaga töötada. Seejärel töötab ta sinu vestlustes, kanalites ja projektides ning küsib inimeselt luba enne kõike, mis seda vajab.",
+  "where": {
+    "title": "Kust seda leida",
+    "items": [
+      "Vasakus ribas <strong>Admin</strong> → <strong>Agendid</strong>. Loendil on kolm vahekaarti: <strong>Minu</strong>, <strong>Jagatud</strong> ja <strong>Sisseehitatud</strong>.",
+      "<strong>Uus agent</strong> loendi ülaosas või menüü <strong>Loo</strong> → <strong>Agent</strong> alustab uut.",
+      "Vali loendis agent, et avada tema leht. Selle lehe nupp <strong>Ava vestlus</strong> alustab temaga juttu."
+    ]
+  },
+  "kinds": {
+    "title": "Kolm agendi liiki",
+    "items": [
+      "<strong>Sinu isiklik assistent.</strong> Igaühel on see olemas. Tema vestlus on ainult sinu oma ja seal töötab ta sinu õigustega: sinu dokumendid, sinu kontod, sinu projektid.",
+      "<strong>Sisseehitatud agendid.</strong> Märgitud <strong>Nessie pakub</strong> ja samad igas meeskonnas. Igaühel neist on sinuga privaatne vestlus, seal töötab ta sinu õigustega ja muutub ainult siis, kui Nessiet uuendatakse.",
+      "<strong>Sinu enda agendid.</strong> Need, mida sinu meeskond loob. Privaatne agent ilmub loendis <strong>Minu</strong> alla; jagatud agent alla <strong>Jagatud</strong>."
+    ],
+    "builtInIntro": "Sisseehitatud agendid on:",
+    "builtIn": [
+      "<strong>Agendi kujundaja</strong> — kujundab ja seadistab sinuga koos agente ja agentide meeskondi.",
+      "<strong>Tarnehaldur</strong> — juhib soovitud tulemust läbi planeerimise, spetsialistide töö, kontrolli ja tarne.",
+      "<strong>Projektijuht</strong> — korraldab projektitahvleid ja otsustab, milline agent millist piletit töötab ja kuidas.",
+      "<strong>Armatuurlaua kujundaja</strong> — ehitab armatuurlaudu sinu andmetest.",
+      "<strong>CFO</strong> — koostab ja hoiab ettevõtte raamatupidamist uuesti ta tegelikest kirjetest, mustanditena või tervikuna.",
+      "<strong>Vaateraami kujundaja</strong> — muudab klõpsatavaid vaateraame."
+    ]
+  },
+  "designer": {
+    "title": "Loo agent agendi kujundajaga",
+    "intro": "Kõige kiirem viis on kirjeldada agenti ja lasta agendi kujundajal ta seadistada.",
+    "steps": [
+      "Ava <strong>Admin</strong> → <strong>Agendid</strong> → <strong>Uus agent</strong>. Vahekaart <strong>Loo</strong> on avatud.",
+      "Vestluses kirjelda agenti oma sõnadega: milleks ta on, kellega ta töötab ja mida ta ei tohi kunagi teha.",
+      "Agendi kujundaja küsib, mida ta veel peab teadma, ja täidab vestluse kõrval oleva <strong>Mustandi</strong>: nimi, roll, juhised, mudel, veebiligipääs ja see, kes teda kasutada tohib.",
+      "Muuda midagi mustandis nupuga <strong>Muuda üksikasju</strong> või jätka rääkimist. <strong>Alusta uuesti</strong> tühjendab mustandi.",
+      "Vajuta <strong>Loo agent</strong>. Tema leht avaneb ja ta on töövalmis."
+    ],
+    "continue": "<strong>Jätka vestluses</strong> viib vestluse sinu enda vestlusse agendi kujundajaga, mustand kaasa toodud. Seal saab ta seadistada ka mitu koos töötavat agenti ja näidata sulle plaani enne, kui midagi salvestatakse.",
+    "figureAlt": "Uus agent vahekaardil Loo: agendi kujundaja vestlus ühel pool ja mustandiagent teisel pool",
+    "figureCaption": "Uus agent → Loo. Mustand täitub, kui kirjeldad agenti.",
+    "phoneAlt": "Uus agent telefonis agendi kujundaja vestlusega"
+  },
+  "advanced": {
+    "title": "Sea iga valik ise",
+    "steps": [
+      "Ava <strong>Uus agent</strong> ja vali vahekaart <strong>Täpsemalt</strong>.",
+      "Jaotises <strong>Identiteet</strong> anna talle <strong>Nimi</strong> ja <strong>Lühikirjeldus</strong>, mida kuvatakse tema nime kõrval.",
+      "Jaotises <strong>Mida ta teeb</strong> kirjuta tema <strong>Juhised</strong>: milleks ta on ja kuidas ta peaks asja ajama.",
+      "Jaotises <strong>Mudel</strong> vali, kui võimekas ta peaks olema.",
+      "Jaotises <strong>Ligipääs</strong> lülita <strong>Jagatud meeskonnaga</strong> sisse agendi puhul, keda sinu meeskond saab kanalites kasutada, või jäta välja, et ainult sina saaksid teda kasutada.",
+      "Jaotises <strong>Tööriistad ja rakendused</strong> lülita välja kõik, mida ta ei tohiks kasutada, ja vajuta seejärel <strong>Loo agent</strong>."
+    ],
+    "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud."
+  },
+  "page": {
+    "title": "Agendi leht",
+    "intro": "Kõik ühe agendi kohta on tema lehel vahekaartidel. Inimene, kes agenti haldab, muudab kohapeal ja iga muudatus salvestub kohe; igaüks teine näeb samu vahekaarte ainult lugemiseks.",
+    "items": [
+      "<strong>Teave</strong> — mis ta on, kus ta töötab, kes teda haldab ja kõik, mis vajab tähelepanu.",
+      "<strong>Juhised</strong> — tema juhised, kuidas ta inimestega räägib, tema kontrollnimekirjad ja dokumendid.",
+      "<strong>Mälestused</strong> — mida ta on õppinud ja mida sa saad parandada või unustada.",
+      "<strong>Oskused</strong> — oskused, mis juhivad tema tööd.",
+      "<strong>Ligipääs</strong> — tööriistad, rakendused, brauser ja e-posti aadress, mida ta tohib kasutada.",
+      "<strong>Ülesanded</strong> — taaskasutatavad kontrollnimekirjad, mida ta läbi töötab, kui ülesanded on sisse lülitatud.",
+      "<strong>Alamagendid</strong> — spetsialistid, kellele ta saab tööd üle anda.",
+      "<strong>Ajastus</strong> — kõik, mis ta iseseisvalt äratab. Vaata <automations>päästikud ja automaatika</automations>.",
+      "<strong>Tegevus</strong> — tema vestlused, see, mida ta just praegu teeb, ebaõnnestunud käitused ja tema postkast.",
+      "<strong>Seaded</strong> — nimi, mudel, telefonihääl, omandiõigus ja kustutamine."
+    ],
+    "header": "Lehe ülaosas <strong>Ava vestlus</strong> räägib agendiga ja <strong>Avalda agentide poes</strong> pakub tema koopiat teistele. Agendil, mida sa ei saa muuta, teeb <strong>Loo oma koopia</strong> sinu enda koopia kohandamiseks.",
+    "figureAlt": "Agendi leht vahekaardil Teave, rida vahekaartidest Teave kuni Seaded",
+    "figureCaption": "Agendi leht. Iga vahekaart on üks osa tema seadistusest.",
+    "assistantTitle": "Saa abi agendi muutmisel",
+    "assistant": "Agendil, mida haldad, ava <strong>Assistent</strong> pealkirjariba kõige paremas servas või väikesel ekraanil valikust <strong>Veel lehe toiminguid</strong>. Esile tõstetud <strong>Kujunduse assistent</strong> avaneb esimesena. Palu tal muuta agendi juhiseid, nime, rolli, mudelit või tööriistu. Kirjalike juhiste jaoks võid lülituda <strong>Abile</strong> ja lehe üldise abi jaoks <strong>Assistendile</strong>. Paneeli sulgemine ja uuesti avamine viib tagasi kujunduse assistenti ning säilitab sinu vestluse ja pooleliolevat sõnumit. Kujunduse assistent on saadaval, kui juhised on laadinud, välja arvatud vahekaartidel Oskused ja Mälestused."
+  },
+  "instructions": {
+    "title": "Ütle talle, mida teha",
+    "items": [
+      "<strong>Juhised</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>.",
+      "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
+      "<strong>Tema dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
+      "Hoia saladused juhistest ja dokumentidest eemal: igaüks, kes saab agendi dokumente lugeda, saab neid lugeda."
+    ]
+  },
+  "access": {
+    "title": "Vali, mida ta tohib kasutada",
+    "intro": "Ava agendi vahekaart <strong>Ligipääs</strong>. Iga lüliti salvestub, kui seda vajutad, ja jaotise enda lüliti lülitab kogu jaotise sisse või välja.",
+    "items": [
+      "<strong>Tööriistad ja rakendused</strong> — Nessie enda tööriistad, nagu veebiotsing, dokumendid ja piletid, ning rakendused, mille sinu meeskond on ühendanud.",
+      "<strong>Pilvebrauser</strong> — laseb agendil kasutada veebilehti meeskonna brauseris. Organisatsiooni omanik või administraator lülitab selle sisse. Vaata <browsers>brauseritega agendid</browsers>.",
+      "<strong>E-post</strong> — annab agendile tema enda e-posti aadressi.",
+      "<strong>Arvutid, rakendused ja uuringud</strong> — millistel arvutitel ta tohib töötada, valitakse iga arvuti vahekaardil <strong>Agendid</strong>, millised ühendatud rakendused iga rakenduse vahekaardil <strong>Ligipääsuga agendid</strong> ning uuringud uuringuteenuse lehel. Iga rida viib sinna lingiga."
+    ],
+    "check": "<strong>Kontrolli ligipääsu</strong> selgitab lihtsate sõnadega, mida agent võib saavutada ja miks.",
+    "protected": "Pilvebrauseri, projekti ja muid kaitstud tööriistu annab organisatsiooni omanik või administraator.",
+    "figureAlt": "Agendi vahekaart Ligipääs lülititega tema tööriistade ja ühendatud rakenduste jaoks",
+    "figureCaption": "Ligipääs: iga lüliti salvestub, kui vajutad."
+  },
+  "email": {
+    "title": "Anna talle e-posti aadress",
+    "steps": [
+      "Agendi vahekaardil <strong>Ligipääs</strong> mine jaotisse <strong>E-post</strong>.",
+      "Kirjuta <strong>Nimi enne @-märki</strong>. Nessie ütleb, kas see on <strong>Saadaval</strong> või <strong>Võetud</strong>.",
+      "Lülita sisse <strong>Võib kirjutada sinu saadetavaid e-kirju</strong>, kui ta peaks koostama vastuseid. Iga vastuse puhul vajutad sina <strong>Saada</strong>.",
+      "Loe tema e-kirju jaotisest <strong>Tegevus</strong> → <strong>Ava tema post</strong> või <strong>Ava postkast</strong>. Kaust <strong>Rämpspost</strong> kustutab kirjad pärast seitset päeva; <strong>Taasta postkasti</strong> toob ühe tagasi."
+    ],
+    "note": "E-post sõltub sellest, kuidas sinu Nessie on seadistatud. Kui ei ole, ütleb vahekaart <strong>E-post ei ole siin veel saadaval.</strong>"
+  },
+  "phone": {
+    "title": "Tema hääl telefonis",
+    "text": "<strong>Seaded</strong> → <strong>Telefonihääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse Klientides; vaata <crm>telefoninumbrid ja kliendikanalid</crm>."
+  },
+  "model": {
+    "title": "Vali tema mudel",
+    "steps": [
+      "Ava agendi vahekaart <strong>Seaded</strong> ja mine jaotisse <strong>Mudel</strong>.",
+      "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase. Igaüks näitab umbes, mitu vastust või pikemat ülesannet paari krediidi eest saab; võimekam tase mõtleb rohkem ja maksab sama töö eest rohkem.",
+      "Ava <strong>Rohkem valikuid</strong> täpse mudeli, selle <strong>Pingutuse</strong> (kui palju mudel mõtleb) ja <strong>Töökonteksti</strong> jaoks, mis võib lasta agendil ise otsustada, mida pikkades ülesannetes meeles pidada."
+    ],
+    "notes": [
+      "Milliseid mudeleid sinu organisatsioon pakub, valitakse jaotises <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>. Mudel, mida ei leia, pole seal sisse lülitatud.",
+      "Agendi käivitamiseks mudelil, mille eest sa juba maksad, ühenda see jaotises <strong>Ühendatud kontod</strong>. Agent võib töötada ka mudelil oma arvutis; vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
+      "Kui agendi mudel ei ole enam saadaval, ütleb tema vahekaart Teave seda, ega alusta uut tööd, kuni valid teise.",
+      "Mudeli käitamiseks, mida majutad ise, Ollama või muu mudeliserveriga oma arvutis või kohtvõrgus, vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>. Kohalikud mudelid ei lange kunagi tagasi pilvepakkujale."
+    ],
+    "computer": {
+      "title": "Käivita see Codexil või Claude Code'il oma arvutis",
+      "intro": "Kui Codex või Claude Code on paigaldatud ja sisse logitud arvutis, mille seadsid Nessiega paari, saab sinu agent sellega vastata. Agent hoiab oma juhised, tööriistad ja vestlused Nessies; programm sinu arvutis kirjutab iga vastuse, kasutades sinu enda OpenAI või Anthropicu paketti.",
+      "before": "Enne alustamist: paigalda Nessie Computer sellesse arvutisse ja ühenda see selle meeskonnaga (vaata <computers>Nessie Computer</computers>) ning logi seal sisse Codexi või Claude Code'iga. Nessie Computer pakub iga sisselogitud programmi meeskonnale iseseisvalt; jaotise AI all olev <strong>Tee kättesaadavaks</strong> on sees, kui sa seda välja ei lülitanud.",
+      "steps": [
+        "Ava agendi vahekaart <strong>Seaded</strong> ja mine jaotisse <strong>Mudel</strong>.",
+        "Jaotises <strong>Sinu arvutid</strong> vali <strong>Codex arvutis</strong> või <strong>Claude Code arvutis</strong> ning arvuti nimi.",
+        "Loe välja all olevat märkust: see ütleb, et päringud ja vastused lähevad sinu paketi alusel OpenAI-sse või Anthropicu. Salvesta."
+      ],
+      "wordsIntro": "Kui programm ei saa vastata, ütlevad agendi mudeli väli, arvuti <strong>Selles arvutis töötav tehisintellekt</strong> ja vestlus, miks:",
+      "words": [
+        "<strong>Arvutis välja lülitatud</strong>: lülitasid seal Nessie Computeris välja <strong>Tee kättesaadavaks</strong>. Lülita see uuesti sisse.",
+        "<strong>Välja logitud</strong>: käivita selles arvutis <code>codex</code> või <code>claude</code> ja logi sisse.",
+        "<strong>Ei ole arvutis</strong>: programm või konto, mille lisasid, on kadunud. Paigalda see ja logi sisse.",
+        "<strong>Võrguühenduseta</strong> või <strong>Peatatud</strong>: Nessie Computer ei tööta seal või sa peatasid selle."
+      ],
+      "notes": [
+        "Päringud ja vastused ei jää sinu arvutisse: need lähevad OpenAI-sse (Codex) või Anthropicu (Claude Code) sinu enda paketi alusel. Nessie ei lisa järeldamise tasu ega kasuta selleks meeskonna krediite.",
+        "Ainult arvuti omanik saab selle valida oma agentidele. Meeskonna agendi puhul saavad kaasliikmed su arvutis oleva agendiga rääkida ainult siis, kui jagad seda arvutit kogu meeskonnaga.",
+        "Programm ei käivita ise tööriistu. Ta pakub need välja ja Nessie käivitab need agendi enda õigustega, nagu iga muu mudeli puhul.",
+        "Sinult ei küsita kontekstiakent: programm haldab seda ise."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Kes saab teda kasutada ja kes seda muuta",
+    "items": [
+      "<strong>Privaatne</strong> — ainult sina näed agenti ja saad talle kirjutada ning ta töötab ainult sinuga privaatses vestluses.",
+      "<strong>Jagatud</strong> — agent võib töötada jagatud kanalites. Inimesed, kes neid kanaleid näevad, saavad teda leida; inimesed, kes sinna kirjutada saavad, saavad teda kutsuda. Lisa ta kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> kaudu.",
+      "Kas agent on privaatne või jagatud, valitakse loomisel ja seda ei saa hiljem muuta."
+    ],
+    "ownershipIntro": "<strong>Seaded</strong> → <strong>Omanik</strong> ütleb, kes agenti haldab:",
+    "ownership": [
+      "<strong>Sinu omanduses</strong> — sina ning organisatsiooni omanikud ja administraatorid saate seda muuta.",
+      "<strong>Anna omandiõigus meeskonnale</strong> — kõik, kes pääsevad agendini kanali kaudu, saavad siis muuta tema juhiseid, mudelit, tööriistu ja piiranguid. Näidatakse kui <strong>Meeskonna omanduses</strong>.",
+      "<strong>Võta omandiõigus</strong> — teeb meeskonna omanduses oleva agendi jälle sinu omaks, nii et seda saavad muuta ainult sina ning organisatsiooni omanikud ja administraatorid."
+    ],
+    "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle paigaldab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks.",
+    "figureAlt": "Agendi vahekaart Seaded: tema nimi, lühikirjeldus, mudeli tase ja telefonihääl",
+    "figureCaption": "Seaded: kes ta on ja mis teda käitab."
+  },
+  "memories": {
+    "title": "Mida ta mäletab",
+    "intro": "Agendid õpivad töötades: kuidas sa soovid, et sind kutsutaks, hea töö sammud, faktid sinu töö kohta. Vahekaart <strong>Mälestused</strong> näitab, mida agent on õppinud.",
+    "items": [
+      "<strong>Sinu</strong> hoiab seda, kuidas sa soovid, et sinuga käitutaks, ja mida agent on sinuga koos õppinud. <strong>Jagatud meeskonnaga</strong> hoiab seda, mida ta kõigile hoiab.",
+      "Vali mälestus, et näha, kus see õpiti. <strong>Paranda</strong> salvestab sinu parandust mustandina ja kasutusel olev versioon jääb kasutusse kuni selle ajani. <strong>Unusta</strong> eemaldab selle kõigi jaoks, kellele see hoiti.",
+      "Lüliti <strong>Hoia selle agendi mälestusi</strong> lõpetab õppimise. Olemasolevad mälestused jäävad loetavaks, nii et saad neid ikka unustada."
+    ],
+    "note": "Näed ainult neis kohtades õpitud mälestusi, mida saad avada.",
+    "figureAlt": "Agendi vahekaart Mälestused, mälestus avatud loendi kõrval",
+    "figureCaption": "Mälestused: loe, paranda või unusta, mida agent õppis."
+  },
+  "specialists": {
+    "title": "Anna talle spetsialistide meeskond",
+    "intro": "Agent saab anda osa tööst teistele agentidele: uurijale, ülevaatajale, kirjutajale. Iga spetsialist on tavaline agent oma mudeli, juhiste ja ligipääsuga.",
+    "steps": [
+      "Ava koordineeriva agendi vahekaart <strong>Alamagendid</strong>.",
+      "Vajuta <strong>Lisa spetsialist</strong> ja vali agent jaotises <strong>Vali agent</strong>.",
+      "Jaotises <strong>Vastutus</strong> ütle, millal seda spetsialisti paluda, mida ta peaks tagastama ja kuidas koordinaator seda kontrollib.",
+      "Vajuta <strong>Lisa spetsialist</strong>. Hiljem lülita <strong>Saadaval delegeerimiseks</strong> välja, et lõpetada talle töö andmine, või <strong>Eemalda</strong> ta meeskonnast."
+    ],
+    "notes": [
+      "Agendi kujundaja saab sinuga koos vestluses kujundada kogu meeskonna ja näitab diagrammi enne selle salvestamist.",
+      "Koordinaator ei lase kunagi oma ligipääsu laenata. Iga spetsialist töötab oma seadistuse ja selle inimese ligipääsuga, kes palus.",
+      "Ühe töö jaoks võib agent alustada ka ajutist abilist. Abilised ilmuvad jaotisse <strong>Tegevus</strong> → <strong>Alustatud abilised</strong> ja neid ei salvestata kunagi meeskonda.",
+      "Kui töö käib, vali see diagrammil, et näha selle harusid; <strong>Peata töö</strong> seiskab selle."
+    ],
+    "figureAlt": "Spetsialistide meeskond diagrammina: koordineeriv agent projektijuhi, uurija ja ülevaatajaga",
+    "figureCaption": "Meeskond näidatakse diagrammina enne salvestamist."
+  },
+  "delete": {
+    "title": "Kustuta agent",
+    "text": "Ava <strong>Admin</strong> → <strong>Agendid</strong> agendi meeskonnas. Võid kustutada oma agente; organisatsiooni omanikud ja administraatorid saavad kustutada ka jagatud agente. Kasuta rea kustutusnuppu või ava agent → <strong>Seaded</strong> → <strong>Kustuta see agent</strong>. Kinnitusdialoog pakub <strong>Laadi ZIP alla</strong>, et saaksid enne tema dokumendid alles hoida. ZIP sisaldab üleslaaditud faile, dokumentide teksti, tabeleid ja kaustu, kuni 500 üksust ja 60 MiB failisisu. Ebaõnnestunud allalaadimine jätab agendi ja tema dokumendid alles. Vali <strong>Kustuta agent</strong>, et eemaldada agent ja tema dokumendikaustad, kustutada tema päästikud ja tühistada praegused käitused. Varasemad sõnumid ja viited jäävad jaotise <strong>Kustutatud agent</strong> alla."
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Nessie pakub</strong> — sisseehitatud agent. Tema lehte saad lugeda, kuid tema seadistus muutub ainult siis, kui Nessiet uuendatakse.",
+      "<strong>Privaatne</strong> / <strong>Jagatud</strong> — kes näeb agenti ja kasutab teda.",
+      "<strong>Sinu omanduses</strong> / <strong>Meeskonna omanduses</strong> — kes teda muuta saab.",
+      "<strong>Abiline</strong> — ajutine agent, mille teine agent alustas osa oma tööst jaoks.",
+      "<strong>Vajab tähelepanu</strong> — vahekaardil Teave: midagi takistab agenti töötamast nii, nagu peaks, näiteks mudel, mida enam ei pakuta, või ajastus, mis peatus. See viib parandusele."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Agent kuulub ühele meeskonnale. Teised sinu organisatsiooni meeskonnad ei näe kunagi tema, tema vestlusi ega tema dokumente.",
+      "Keegi teine ei näe sinu privaatseid agente, sealhulgas organisatsiooni omanikud ja administraatorid.",
+      "Iga e-kiri, mille agent kirjutab, ootab, kuni inimene vajutab <strong>Saada</strong>.",
+      "Agentidega rääkimise, nende töö suunamise ja nende küsimustele vastamise kohta vaata <conversations>agendiga töötamist</conversations>."
+    ]
+  }
+}
