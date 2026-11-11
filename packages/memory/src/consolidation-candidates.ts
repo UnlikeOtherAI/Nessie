@@ -46,6 +46,12 @@ export type ExtractedConsolidationCandidate = {
   kind: MemoryKind
   memoryCategory: ThoughtMemoryCategory
   privateConversationSources: PrivateConversationSource[]
+  /**
+   * Memories the conversation says this one replaces, any kind: ids the model
+   * was shown as `existing`, and no other. Filing retires them
+   * (`decideMemoryMerge`, `supersedeMemory`). Absent on a deterministic episode.
+   */
+  replaces?: string[]
   sourceMessageIds: string[]
   subject: 'agent' | 'other' | 'person' | null
   learning?: LearningMetadata
@@ -121,6 +127,7 @@ export const extractConsolidationCandidates = async (
   const messagesById = new Map(eligible.map((message) => [message.id, message]))
   const inferenceSources = sourcesFor(eligible)
 
+  const shown = new Set((input.evidence?.existing ?? []).map((item) => item.id))
   let procedures = 0
   return parsed.candidates.flatMap((extracted) => {
     const normalized = isLearnedRole(extracted.kind) ? {
@@ -165,6 +172,7 @@ export const extractConsolidationCandidates = async (
       // The model read the full tail. Citations aid traceability but cannot
       // narrow the authorization basis of a synthesis over that input.
       privateConversationSources: inferenceSources,
+      replaces: [...new Set(candidate.supersedes ?? [])].filter((id) => shown.has(id)),
       sourceMessageIds: candidate.sourceMessageIds,
       subject: candidate.subject ?? null,
     }]

@@ -204,7 +204,8 @@ const executeBuiltinToolUncorrected = async (
       )
     case MEMORY_SEARCH_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
-        outputPreview: await runMemorySearchTool(context, { limit: args.limit, query: String(args.query ?? '') }),
+        outputPreview: await runMemorySearchTool(context,
+          { history: args.history, limit: args.limit, query: String(args.query ?? '') }),
       }))
     case MEMORY_READ_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
