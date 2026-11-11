@@ -89,7 +89,7 @@ databaseTest('only its owner lists, reads, counts and searches an owner-only iMe
       assert.ok(endpoints.includes(world.shared.id), `${viewer.name} sees the shared channel`)
       assert.equal(endpoints.includes(world.own.id), viewer.sees, `${viewer.name} listing the iMessage channel`)
 
-      const channels = (await listClientsChannels(prisma, viewer.actor)).map((channel) => channel.id)
+      const channels = (await listClientsChannels(prisma, viewer.actor)).channels.map((channel) => channel.id)
       assert.equal(channels.includes(world.own.id), viewer.sees, `${viewer.name} channel list`)
 
       const scope = await resolveCommsConversationScope(prisma, viewer.actor)
