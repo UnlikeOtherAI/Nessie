@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Per a què serveixen els quadres de comandament",
+    "text": [
+      "Un quadre de comandament mostra xifres en directe dels serveis que connecta un projecte i dels propis tiquets del projecte: caigudes per dia, incidències obertes, quanta feina s'ha acabat cada setmana. Les dades connectades es poden actualitzar segons una programació, cada giny indica la antiguitat de les seves xifres, i tothom del projecte llegeix el mateix quadre, de manera que ningú no torna a construir un informe per respondre dues vegades la mateixa pregunta."
+    ]
+  },
+  "where": {
+    "title": "On trobar-los",
+    "items": [
+      "A <strong>Projectes</strong>, desplega un projecte i tria <strong>Quadres de comandament</strong>. La pàgina enumera els quadres del projecte, amb <strong>Cerca quadres de comandament</strong> per sobre de la llista.",
+      "La <strong>Visió general</strong> del projecte té un giny <strong>Quadres de comandament</strong> que obre la mateixa llista, i un giny en directe per a cada quadre amb el seu nom a sota. Tria un giny per obrir aquest quadre.",
+      "En una conversa, un quadre que mostra un agent apareix com una vista prèvia en directe petita al missatge. Tria la vista prèvia per obrir el quadre al costat de la conversa; consulta <share>Comparteix-ne un en una conversa</share>.",
+      "En un quadre obert, <strong>Dissenyador de quadres de comandament</strong> obre la conversa on es construeix i es canvia el quadre."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "text": [
+      "Necessites un projecte; consulta <projects>Projectes</projects>. Els membres del projecte, i els propietaris i administradors de l'organització, poden crear-hi un quadre de comandament.",
+      "Per a xifres d'un altre servei, tingues a mà l'adreça web de l'API del servei i, si el servei en demana un, un testimoni. Un quadre dels propis tiquets del projecte no en necessita cap de les dues coses."
+    ]
+  },
+  "build": {
+    "title": "Construeix-ne un amb el Dissenyador de quadres de comandament",
+    "text": [
+      "El Dissenyador de quadres de comandament és un agent que construeix quadres de comandament. Tu descrius què vols vigilar; ell troba les dades i distribueix els ginys."
+    ],
+    "steps": [
+      "Obre els <strong>Quadres de comandament</strong> del projecte i tria <strong>Demana al Dissenyador de quadres de comandament</strong>. En un projecte sense quadres encara, <strong>Inicia un xat de quadre de comandament</strong> fa el mateix. Un quadre nou s'obre amb la conversa del Dissenyador de quadres al costat.",
+      "Digues amb paraules senzilles què vols veure i d'on venen les xifres. Per exemple: «Mostra les caigudes per dia i les incidències obertes més habituals del nostre seguidor d'errors a https://errors.example.com/api», o «Quants tiquets vam acabar cada setmana aquest trimestre?».",
+      "El Dissenyador de quadres de comandament llegeix les dades, comprova què retornen, construeix el quadre i li posa un nom. Quan necessita alguna cosa de tu, t'ho demana.",
+      "Quan el quadre està llest, el Dissenyador de quadres de comandament el mostra a la conversa com una vista prèvia en directe i explica què ha construït. El quadre al costat de la conversa es va omplint a mesura que s'afegeix cada giny.",
+      "Per canviar qualsevol cosa, digues-ho a la mateixa conversa: «fes la tendència més alta», «posa les taules una al costat de l'altra», «afegeix una targeta per a les incidències obertes». El quadre canvia al mateix lloc."
+    ],
+    "after": [
+      "També pots adjuntar un fitxer CSV, JSON o Excel i demanar-ne un quadre. Un fitxer importat no s'actualitza: el quadre mostra el fitxer tal com era quan l'has adjuntat.",
+      "La conversa pertany al quadre. El seu encapçalament diu <strong>Compartit amb totes les persones que poden accedir a aquest quadre</strong>: totes poden llegir-la i escriure-hi. Torna-la a obrir en qualsevol moment amb <strong>Dissenyador de quadres de comandament</strong> a la part superior del quadre.",
+      "Mentre <strong>Segueix els canvis</strong> està activat, el quadre destaca els ginys que acaben de canviar i es desplaça fins al primer. Desactiva-ho a la part superior del quadre si prefereixes quedar-te on ets."
+    ]
+  },
+  "widgets": {
+    "title": "Què pot mostrar un quadre de comandament",
+    "text": [
+      "Un quadre de comandament es compon de ginys, i cada tipus respon a una sola pregunta. Demana'ls amb aquestes paraules o amb les teves."
+    ],
+    "items": [
+      "<strong>Targeta numèrica</strong>: quin és el valor ara mateix. Una targeta també pot mostrar quant ha canviat respecte a un període anterior, una petita línia de tendència sota el número, una icona i una línia de detall. El canvi és verd quan és una bona notícia i vermell quan no ho és, de manera que una baixada d'errors es mostra en verd.",
+      "<strong>Tendència</strong>: com ha evolucionat un valor al llarg del temps, dibuixat com una línia, com una àrea plena, o com una columna per a cada període, com un dia.",
+      "<strong>Desglossament</strong>: com es reparteix un valor entre categories, en barres ordenades amb cada etiqueta i valor escrits.",
+      "<strong>Composició</strong>: la part que representa cada categoria, en forma d'anell.",
+      "<strong>Objectiu</strong>: com de a prop està el valor actual del seu objectiu.",
+      "<strong>Correlació</strong>: com es relacionen dues mesures, com un gràfic de punts.",
+      "<strong>Taula</strong>: els registres mateixos. Una cel·la pot ser un enllaç que obre el registre en una pestanya nova, un distintiu d'estat de color, o un número amb una barra al costat que mostra la seva mida en comparació amb la més gran de la columna. Una taula que conté més files de les que mostra indica quantes més hi ha.",
+      "<strong>Estat</strong>: si alguna cosa és <strong>Correcte</strong>, <strong>Avís</strong> o <strong>Fallant</strong>, i des de quan."
+    ],
+    "after": [
+      "El Dissenyador de quadres de comandament també pot posar una nota breu a la part superior d'un quadre, i un petit distintiu d'estat al costat del títol d'un giny."
+    ]
+  },
+  "arrange": {
+    "title": "Ordena'l tu mateix",
+    "steps": [
+      "Obre el quadre i tria <strong>Edita</strong>. El fons es converteix en una graella de punts.",
+      "Arrossega un giny per la seva vora superior per moure'l. Els ginys s'ajusten a la graella, i els altres es mouen per fer-li espai.",
+      "Arrossega la vora dreta, la vora inferior o la cantonada inferior dreta d'un giny per canviar-ne la mida. Cada tipus de giny té una mida mínima i una de màxima.",
+      "Tria <strong>Fet</strong>."
+    ],
+    "after": [
+      "La disposició es desa al final de cada arrossegament o canvi de mida: la línia sota el títol diu <strong>Es desa…</strong>, i després <strong>Desat</strong>. <strong>Fet</strong> només surt de l'edició, de manera que no hi ha res per desar ni descartar. Si algú altre ha canviat el quadre mentre l'ordenaves, la línia diu <strong>Actualitzat per una altra persona just ara</strong> i el quadre es recarrega amb el seu canvi.",
+      "Un quadre manté una disposició independent per a pantalles amples, mitjanes i de mida de telèfon. Ordenes la que estàs mirant.",
+      "<strong>Historial</strong> obre <strong>Versions</strong>, la llista de canvis del quadre: quan es va fer cada un, què va canviar, i si el va fer un agent. Una sessió de reordenació compta com una sola versió. La llista és un registre; no té cap control per tornar a una versió anterior.",
+      "Un quadre obert al costat d'una conversa s'ordena de la mateixa manera, amb <strong>Edita la disposició</strong> i <strong>Fet</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Afegeix un giny tu mateix",
+    "text": [
+      "Pots afegir ginys a mà a qualsevol quadre que puguis canviar. Per començar de zero, tria <strong>Quadre en blanc</strong> als <strong>Quadres de comandament</strong> del projecte; el quadre nou s'obre i diu <strong>Encara no hi ha ginys</strong>."
+    ],
+    "steps": [
+      "Tria <strong>Edita</strong> i després <strong>Afegeix un giny</strong>. En un quadre sense ginys encara, <strong>Afegeix tu mateix un giny</strong> fa les dues coses.",
+      "El panell <strong>Afegeix un giny</strong> enumera els vuit tipus, cadascun amb la pregunta que respon: <strong>Targeta numèrica</strong>, per exemple, amb «Quin és el valor ara?». Tria'n un. <strong>← tria un tipus diferent</strong> et torna a la llista.",
+      "Posa-li un <strong>Títol</strong> al giny i tria la seva <strong>Font de dades</strong> entre les fonts que ja estan connectades.",
+      "Tria les columnes que llegeix el giny. El panell només demana el que necessita el tipus i ofereix només columnes del tipus adequat: un <strong>Valor</strong>; per a una tendència, el seu <strong>Eix de temps</strong>; per a un desglossament o una composició, la seva <strong>Categoria</strong>; per a un objectiu, el <strong>Valor actual</strong> i el <strong>Valor objectiu</strong>; per a una correlació, el <strong>Valor X</strong> i el <strong>Valor Y</strong>; per a un estat, la <strong>Columna d'estat</strong>. Una taula pren les sis primeres columnes de la font.",
+      "Per a una targeta numèrica, tria una <strong>Icona de la targeta</strong> si en vols una. Posa el <strong>To</strong> a <strong>Neutre</strong>, <strong>Accent</strong>, <strong>Informació</strong>, <strong>Èxit</strong>, <strong>Avís</strong> o <strong>Perill</strong> quan el color hagi de dir alguna cosa sobre el número.",
+      "Tria <strong>Afegeix un giny</strong>. El giny apareix a la part inferior del quadre; arrossega'l on pertoqui."
+    ],
+    "after": [
+      "El panell afegeix un giny en la seva forma més senzilla i utilitza fonts que ja existeixen. Per connectar una font nova, per canviar o treure un giny, o per afegir una comparació amb un període anterior, una línia de tendència en una targeta, columnes en lloc d'una línia, o distintius d'estat en una taula, demana-ho al Dissenyador de quadres de comandament."
+    ]
+  },
+  "upToDate": {
+    "title": "Mantén-lo al dia",
+    "text": [
+      "Un servei connectat es pot tornar a llegir segons una programació. Digues al Dissenyador de quadres de comandament amb quina freqüència: «actualitza les xifres d'errors cada 15 minuts». Una font sense programació manté les xifres de la seva darrera lectura. Cada giny mostra quan es van obtenir les seves xifres, i diu <strong>Antiquat</strong> quan són massa velles.",
+      "Per a una feina que és més que tornar a llegir un servei, com comptar cada dilluns els tiquets acabats de la setmana i actualitzar el quadre, demana al Dissenyador de quadres de comandament, a la conversa del quadre, una actualització programada, i digues què ha de fer i quan.",
+      "Les actualitzacions programades apareixen a la secció <strong>Disparadors</strong> de la conversa, sota <strong>Programacions</strong>, cadascuna amb les seves instruccions. La llista és de només lectura. Per canviar o cancel·lar una actualització que has demanat, demana-ho a la conversa.",
+      "Una actualització programada s'executa amb l'accés de la persona que l'ha demanat, comprovat de nou abans de cada execució."
+    ]
+  },
+  "token": {
+    "title": "Connecta un servei que necessita un testimoni",
+    "steps": [
+      "Digues al Dissenyador de quadres de comandament quin servei vols i que necessita un testimoni. No enganxis el testimoni a la conversa.",
+      "El Dissenyador de quadres de comandament configura la connexió i després publica una targeta amb un camp bloquejat per al testimoni.",
+      "Enganxa el testimoni al camp i envia la targeta. El camp mostra punts a mesura que escrius."
+    ],
+    "after": [
+      "El testimoni va directament a la connexió. Mai no es torna a mostrar: ni a tu, ni al Dissenyador de quadres de comandament, ni a ningú que llegeixi la conversa, que només registra que s'ha proporcionat un testimoni. Per substituir un testimoni, demana al Dissenyador de quadres de comandament una targeta nova."
+    ]
+  },
+  "share": {
+    "title": "Comparteix-ne un en una conversa",
+    "text": [
+      "El Dissenyador de quadres de comandament pot mostrar un quadre en una conversa del propi projecte del quadre. Qui llegeix veu una vista prèvia petita en directe al missatge, amb els mateixos ginys i les mateixes xifres que el quadre complet.",
+      "Tria la vista prèvia per obrir el quadre a mida completa al costat de la conversa, que continua sent utilitzable al costat. Sota el quadre, <strong>Notes de les fonts</strong> enumera d'on venen les dades. <strong>Tanca l'espai del quadre</strong> el tanca; en un telèfon, torna enrere per tornar a la conversa.",
+      "Mostrar un quadre no dona accés a ningú que no el tingués. La vista prèvia carrega el quadre per a cada lector per separat, de manera que algú que no pot obrir el quadre veu en lloc seu <strong>Quadre no disponible: potser ja no tens accés.</strong>, i cap de les seves xifres."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "items": [
+      "<strong>En directe</strong>, amb una hora: les xifres són actuals. L'hora és quan es van obtenir per última vegada, com «just ara» o «fa 5 min». Una targeta estreta només mostra el punt de color; apunta-hi per llegir les paraules.",
+      "<strong>Antiquat</strong>, amb una hora: les xifres són més velles del que haurien de ser, perquè la font no s'ha actualitzat durant massa temps. Són encara les darreres obtingudes, i el giny es veu atenuat.",
+      "<strong>Instantània</strong>, amb una hora: una còpia de les xifres tal com eren en aquell moment. Una instantània no s'actualitza.",
+      "<strong>No s'han retornat dades</strong>: l'última actualització va funcionar i el servei no va enviar cap fila.",
+      "<strong>L'actualització ha fallat</strong>, amb una hora: l'última actualització no va funcionar, i el giny mostra les xifres de l'hora indicada. <strong>Torna a provar</strong> ho intenta de nou.",
+      "<strong>Dades no disponibles</strong>: l'actualització no va funcionar i no hi ha xifres anteriors per mostrar.",
+      "<strong>Esperant la primera actualització</strong>: la font encara no ha obtingut res.",
+      "<strong>No pots veure aquestes dades</strong>: pots obrir el quadre, però no tens accés a les dades que hi ha darrere d'aquest giny. Demana-ho al propietari del quadre.",
+      "<strong>No es pot mostrar aquest giny</strong>: Nessie no pot dibuixar el giny a partir de les seves dades tal com estan, per exemple perquè el servei ara retorna columnes diferents.",
+      "<strong>Correcte</strong>, <strong>Avís</strong>, <strong>Fallant</strong>, <strong>Desconegut</strong>: el que diu un giny d'estat. <strong>Desconegut</strong> significa que el servei ha retornat un valor que el giny no sap interpretar.",
+      "<strong>Segueix els canvis</strong>: destaca els ginys que acaben de canviar i es desplaça fins al primer.",
+      "<strong>creat per un agent</strong>: a la llista de quadres, un que ha creat un agent."
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "Un quadre pertany a un sol projecte. Els membres del projecte, i els propietaris i administradors de l'organització, el poden obrir i obrir la seva conversa. Ningú d'un altre equip no el veu.",
+      "Canviar un quadre és cosa de la persona que l'ha creat i dels propietaris i administradors de l'organització.",
+      "Quan un projecte s'arxiva, els seus quadres es poden seguir llegint, però ningú no els pot editar i conserven les dades que tenien fins que el projecte es restaura.",
+      "Un quadre es construeix només amb els vuit tipus de giny. No pot executar codi personalitzat, carregar un altre lloc web dins seu, ni definir els seus propis colors i estils; els colors vénen del conjunt propi de Nessie.",
+      "Per eliminar un quadre, tria <strong>Edita</strong>, després <strong>Elimina el quadre</strong>, i confirma. Això elimina definitivament el quadre, la seva conversa compartida i les seves actualitzacions programades. El botó només hi és per a les persones que tenen permís per eliminar-lo."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Un quadre anomenat Fiabilitat. Una nota recorre la part superior. Sota hi ha quatre targetes numèriques: esdeveniments d'error i caigudes, cadascuna amb una petita línia de tendència sota el número, i després incidències obertes i versions amb errors. Sota les targetes, un gràfic de columnes de caigudes per dia es troba al costat de barres ordenades d'errors per projecte. A la part inferior comencen dues taules: les incidències obertes més habituals, amb una barra al costat de cada recompte d'esdeveniments, i les incidències noves i les que han tornat, amb un distintiu d'estat de color a cada fila.",
+      "caption": "Un quadre construït pel Dissenyador de quadres de comandament: una nota, quatre targetes numèriques, una tendència, un desglossament i dues taules."
+    },
+    "phone": {
+      "alt": "El mateix quadre Fiabilitat en un telèfon, en una sola columna: la nota, i després les targetes numèriques per a esdeveniments d'error i caigudes, cadascuna amb la seva línia de tendència, i per a incidències obertes i versions amb errors.",
+      "caption": "En un telèfon, els ginys s'apilen en una sola columna."
+    }
+  }
+}

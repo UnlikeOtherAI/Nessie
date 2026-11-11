@@ -1,0 +1,92 @@
+{
+  "intro": "Quan un agent fa servir un navegador —per reservar, encarregar, publicar o consultar alguna cosa en un lloc web—, pots seguir cada pas des de la conversa, mantenir el navegador en una finestra pròpia mentre fas una altra cosa i prendre el control en qualsevol moment. L'agent espera mentre tens el control i continua quan li'l tornes.",
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>A la conversa.</strong> Mentre l'agent fa servir el seu navegador, una imatge en directe apareix a la cantonada inferior dreta de la conversa, per sobre de la caixa de missatges.",
+      "<strong>La columna del Navegador.</strong> Prem <strong>Navegador</strong> a la barra de la dreta d'una conversa amb l'agent. En un telèfon, <strong>Navegador</strong> és a la capçalera de la conversa.",
+      "<strong>El teu propi navegador.</strong> Obre la teva conversa amb tu mateix i prem <strong>Navegador</strong>. Aquí és on inicies sessió als comptes que fan servir els teus agents.",
+      "<strong>Qui pot fer servir un navegador.</strong> Obre l'agent, després <strong>Accés</strong>, i troba l'interruptor <strong>Navegador</strong> a <strong>Navegador al núvol</strong>."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "steps": [
+      "Connecta un compte de navegador al núvol. El teu va a <strong>Comptes connectats</strong> dins de la teva configuració; un propietari o administrador de l'organització connecta el de l'empresa o el d'un equip a <strong>Connexions de l'empresa</strong>. Nessie executa els navegadors al núvol a Browserbase.",
+      "Activa <strong>Navegador</strong> a la pestanya <strong>Accés</strong> de l'agent. Un agent sense aquest interruptor mai no obre un navegador.",
+      "Inicia sessió una vegada als comptes que ha de fer servir l'agent, tal com es descriu a <signIn>Inicis de sessió i contrasenyes</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Mira'l treballar",
+    "text": "La imatge de la cantonada és el navegador de l'agent, en directe. Sota seu, una línia indica qui té el control —<strong>Ada té el control</strong> mentre treballa l'agent—, amb un botó <strong>Pren el control</strong> al costat. Prem la imatge per obrir el navegador a la columna del Navegador, on es veu més gran.",
+    "alt": "Una conversa amb l'agent Ada. A la cantonada inferior dreta, una imatge petita en directe del seu navegador en un lloc web d'aerolínia, amb «Ada té el control» i un botó Pren el control a sota.",
+    "caption": "Ada reserva un vol; la conversa mostra el seu navegador a la cantonada."
+  },
+  "dot": {
+    "title": "Amaga'l, minimitza'l o trau'l a una finestra",
+    "text": "Apunta el punt petit de la cantonada superior dreta de la imatge i s'obre en tres botons:",
+    "items": [
+      "<strong>Vermell — Amaga la vista prèvia.</strong> Amaga la imatge d'aquest navegador. L'agent continua, i el següent navegador que obri tornarà a aparèixer. Prem <strong>Navegador</strong> a la barra per veure'l.",
+      "<strong>Ambre — Minimitza la vista prèvia.</strong> Plega la imatge en una pastilla petita a la mateixa cantonada. Prem la pastilla per tornar a mostrar la imatge.",
+      "<strong>Verd — Obre a la seva pròpia finestra.</strong> Mou el navegador a una finestra que pots col·locar on vulguis a la pantalla."
+    ],
+    "alt": "La imatge del navegador amb el punt de la cantonada obert en un botó vermell, un d'ambre i un de verd.",
+    "caption": "El punt s'obre en Amaga la vista prèvia, Minimitza la vista prèvia i Obre a la seva pròpia finestra."
+  },
+  "window": {
+    "title": "Mantén-lo en una finestra pròpia",
+    "text": "La finestra es manté per sobre de les altres finestres, de manera que pots continuar mirant mentre treballes en una altra aplicació. A Nessie Desktop és una finestra de l'aplicació; a Chrome i Edge és la finestra d'imatge en imatge pròpia del navegador. Safari i Firefox no en poden crear una, de manera que allà fas servir la columna del Navegador. Mentre la finestra és oberta, la imatge de la cantonada es fa a un costat; torna quan tanques la finestra.",
+    "videoLabel": "Una persona mira com l'agent Ada reserva un vol, mou el seu navegador a una finestra pròpia, la fa més gran, pren el control per triar un seient i el torna.",
+    "videoCaption": "Les accions de l'agent en aquest vídeo estan guionitzades, en un lloc web d'una aerolínia inventada.",
+    "sizesTitle": "Què apareix a cada mida",
+    "sizes": [
+      "<strong>Petita:</strong> només la pàgina. Apunta-hi per veure qui té el control i el botó <strong>Pren el control</strong>.",
+      "<strong>Més ampla:</strong> <strong>Enrere</strong>, <strong>Endavant</strong>, <strong>Actualitza</strong>, l'adreça de la pàgina i qui té el control.",
+      "<strong>Més gran:</strong> a més, les pestanyes de l'agent a la part superior. La barra adopta el color de la pàgina que mostra."
+    ],
+    "sizesAlt": "La mateixa finestra del navegador en tres mides: només la pàgina; la pàgina amb enrere, endavant, actualitza i l'adreça; i la pàgina amb les pestanyes a la part superior també."
+  },
+  "take": {
+    "title": "Prén el control i torna'l",
+    "steps": [
+      "Prem <strong>Pren el control</strong> —a la imatge de la cantonada, a la columna del Navegador o a la finestra. Des de la cantonada, el navegador s'obre a pantalla completa.",
+      "La línia ara diu <strong>Tens el control</strong>, i un contorn verd al voltant de la finestra indica que la pàgina és teva. Fes clic, desplaça't i escriu com ho faries al teu propi navegador; una finestra més gran també et dona l'adreça, les pestanyes i Enrere, Endavant i Actualitza.",
+      "L'agent espera: tot el que intenti al navegador es rebutja fins que li tornis el control. Encara llegeix la conversa, de manera que digues-li què has canviat.",
+      "Prem <strong>Torna el control a Ada</strong>. L'agent continua des de la pàgina tal com l'has deixada."
+    ],
+    "alt": "La finestra del navegador amb «Tens el control» i un botó Torna el control a Ada, un contorn verd al voltant de la finestra, i el seient 12A triat a la pàgina de l'aerolínia.",
+    "someone": "Si la línia diu <strong>Un altre té el control</strong>, una altra persona està fent servir el navegador. <strong>Pren el control</strong> es manté en gris fins que ella el torni."
+  },
+  "signIn": {
+    "title": "Inicis de sessió i contrasenyes",
+    "items": [
+      "<strong>Inicia sessió una vegada.</strong> Obre la teva conversa amb tu mateix, prem <strong>Navegador</strong>, tria <strong>Equip</strong> i inicia sessió al compte com sempre. Nessie et demana que confirmis que l'inici de sessió es comparteix amb tot l'equip. A partir d'aquell moment, els agents amb accés al navegador treballen en aquest compte.",
+      "<strong>Els personals es queden personals.</strong> Tria <strong>Personal</strong> per als teus propis comptes. Només s'utilitzen a les teves converses privades amb els teus propis agents.",
+      "<strong>Les contrasenyes es queden amb les persones.</strong> Quan una pàgina necessita una contrasenya o un codi, l'agent te'ls demana amb una targeta a la conversa. Allò que escrius va directament al camp d'aquella pàgina; l'agent mai no ho veu i no es guarda a la conversa."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "note": "Ada és el nom de l'agent.",
+    "items": [
+      { "term": "Ada té el control", "meaning": "L'agent treballa al navegador. Pots mirar o prendre el control." },
+      { "term": "Tens el control", "meaning": "Fas servir el navegador. L'agent espera fins que li tornis el control." },
+      { "term": "Tens el control en una altra finestra", "meaning": "Has pres el control en una altra finestra o pestanya. <strong>Prén el control aquí</strong> el mou a aquesta." },
+      { "term": "Un altre té el control", "meaning": "Una altra persona fa servir el navegador. Pots mirar fins que li torni el control." },
+      { "term": "Ningú no té el control", "meaning": "El navegador és obert i ningú no l'utilitza." },
+      { "term": "Només de visualització", "meaning": "Pots mirar aquest navegador però no fer-lo servir; només el pot fer servir el seu propietari privat." },
+      { "term": "Navegador tancat", "meaning": "L'agent ha acabat amb el navegador. Una finestra pròpia es tanca sola un moment després." }
+    ]
+  },
+  "good": {
+    "title": "Per saber-ho",
+    "items": [
+      "La imatge de la cantonada s'actualitza cada un segon i mig; la columna del Navegador i una finestra pròpia s'actualitzen amb més freqüència.",
+      "La imatge de la cantonada només mira. Si tanques la finestra en què treballaves, el teu control acaba sol i l'agent pot continuar.",
+      "En un telèfon, o quan la conversa és molt estreta, no hi ha imatge a la cantonada; fes servir <strong>Navegador</strong> a la capçalera de la conversa.",
+      "Les captures de pantalla i els fitxers que descarrega l'agent es desen a Documents, on els pot veure el teu equip.",
+      "Nessie Browser, el navegador integrat a Nessie al teu propi ordinador, ja s'obre com una finestra pròpia. Encara no mostra cap imatge a la conversa."
+    ]
+  }
+}
