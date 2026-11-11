@@ -73,7 +73,9 @@ reports what it omitted, so the omitted ids can be logged.
 - `skill_read` for platform skills; `kb_page_read` for documents.
 
 The model judges applicability from the index line and reads when it fits;
-no second model call selects for it.
+no generative call selects for it. Since 11 November 2026 Jev judges automatic
+recall's candidates before they are offered
+([agent memories](../../standards/agent-memories.md) → "The relevance judge").
 
 ## Compaction and resume
 

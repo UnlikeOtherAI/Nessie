@@ -24,8 +24,9 @@ const context = (overrides: { agent?: object; run?: object } = {}): RunContext =
   run: { id: 'run-1', ...overrides.run },
 }) as never
 
-const turn = (role: StoredConversationMessage['role'], content: string, extra: Partial<StoredConversationMessage> = {}) =>
-  ({ content, id: `message-${content}`, role, ...extra })
+const turn = (
+  role: StoredConversationMessage['role'], content: string, extra: Partial<StoredConversationMessage> = {},
+): StoredConversationMessage => ({ content, id: `message-${content}`, role, ...extra })
 
 type Asked = { questions: string[]; state: Record<string, unknown>; usage: Record<string, unknown> }
 
@@ -88,7 +89,8 @@ test('the judge reads twice the count, as the run, and keeps at most the count',
   assert.equal(questions.length, 10)
   assert.equal(state['latest_request'], 'a kam ji poslat??')
   assert.deepEqual(state['conversation_before_it'], [{ content: 'faktura pro Acme', role: 'user' }])
-  assert.deepEqual((state['memories'] as { text: string }[]).slice(0, 2).map((memory) => memory.text), ['note 1', 'note 2'])
+  const shown = (state['memories'] as { text: string }[]).slice(0, 2).map((memory) => memory.text)
+  assert.deepEqual(shown, ['note 1', 'note 2'])
   assert.equal(usage['organizationId'], 'org-1')
   assert.equal(usage['userId'], 'user-1')
   assert.equal(usage['runId'], 'run-1')

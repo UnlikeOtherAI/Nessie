@@ -21,7 +21,8 @@ const jev = (answers: Record<number, ['related' | 'unrelated', number]>, asked: 
     return Object.fromEntries(Object.keys(input.questions).map((id) => {
       const [choice, probability] = answers[Number(id.replace('memory_', ''))] ?? ['related', 0.5]
       const other = choice === 'related' ? 'unrelated' : 'related'
-      return [id, { type: 'choice' as const, choice, probabilities: { [choice]: probability, [other]: 1 - probability } }]
+      const probabilities = { [choice]: probability, [other]: 1 - probability }
+      return [id, { type: 'choice' as const, choice, probabilities }]
     }))
   },
 })
