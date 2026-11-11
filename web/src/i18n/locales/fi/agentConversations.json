@@ -1,0 +1,110 @@
+{
+  "intro": "Teet agentin kanssa samalla tavalla kuin kollegan kanssa: kysyt keskustelussa tai kanavalla, se tekee työn ja vastaa siellä. Sen työskennellessä voit seurata, lisätä jotakin, minkä sen pitäisi tietää, tai pysäyttää sen. Kun se tarvitsee päätöksen, se kysyy sinulta kortilla.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu.",
+      "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
+      "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
+      "Kanavalla kirjoita <strong>@</strong> ja agentin nimi."
+    ]
+  },
+  "start": {
+    "title": "Aloita keskustelu",
+    "steps": [
+      "Avaa agentti valikosta tai paina sen sivulla <strong>Avaa keskustelu</strong>.",
+      "Valitse aiempi keskustelu tai paina <strong>Uusi keskustelu</strong>. Jokainen keskustelu säilyttää omat tietonsa, joten uusi aihe kannattaa aloittaa alusta.",
+      "Kirjoita, mitä tarvitset, kuten kollegalle, ja liitä tiedostoja, jos ne auttavat. <strong>Kokeile kysyä</strong> tarjoaa muutaman ideaa tyhjässä keskustelussa.",
+      "Agentti vastaa keskustelussa. Sen tila näkyy luettelossa jokaisen keskustelun vieressä."
+    ]
+  },
+  "channels": {
+    "title": "Agentit kanavalla",
+    "items": [
+      "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
+      "Mainitse agentti <strong>@</strong>-merkillä kysyäksesi sen jotakin. Kanavalla, jossa on muitakin ihmisiä, se vastaa viestisi alla olevassa viestiketjussa, jotta pääkeskustelu pysyy luettavana. Keskustelussa, jossa olet vain sinä, se vastaa pääkeskustelussa.",
+      "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio.",
+      "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön."
+    ]
+  },
+  "watch": {
+    "title": "Seuraa sen työskentelyä",
+    "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>.",
+    "figureAlt": "Kaksi agenttia työssä: jokainen kupla näyttää agentin nimen, viimeisimmän ajatuksen sekä keskeytys- ja pysäytyspainikkeet",
+    "figureCaption": "Työskentelevän agentin kupla, jossa on keskeytys ja pysäytys."
+  },
+  "steer": {
+    "title": "Muuta suuntaa sen työskennellessä",
+    "steps": [
+      "Kirjoita keskusteluun, kun agentti on yhä työssä. Viestikenttä kertoo, että se <strong>lukee tämän seuraavassa vaiheessaan</strong>.",
+      "Lähetä viesti. Agentti ottaa viestisi huomioon ennen seuraavaa vaihettaan ja mukautuu sen mukaan aloittamatta alusta.",
+      "Jos haluat sanoa jotakin pelkälle agentille, kirjoita sen ajatteluprosessiin. Viesti <strong>säilyy ajatteluprosessissa</strong> eikä lähety keskusteluun, ja näet, missä kohdassa agentti sen luki."
+    ],
+    "notes": [
+      "Kun agentti ei voi ottaa viestiä vastaan kesken ajon, kenttä kertoo sen sijaan, että se <strong>näkee tämän, kun se on valmis</strong>.",
+      "Jos ajo päättyy ennen kuin agentti luki ajatteluprosessista lähetetyn viestin, viesti merkitään <strong>ei luettu</strong>. Lähetä se uudelleen, jos se on yhä tärkeä."
+    ]
+  },
+  "stop": {
+    "title": "Pysäytä ajo",
+    "steps": [
+      "Paina keskustelun tai vastausketjun agentin kuplan pysäytyspainiketta tai agentin sivulla sen tilan vieressä olevaa painiketta. Kuplassa on myös keskeytyspainike.",
+      "Se näyttää <strong>Pysäytetään…</strong>, kun agentti viimeistelee vaihettaan. Se pysähtyy turvalliseen kohtaan eikä kesken toimenpiteen.",
+      "Se, minkä agentti jo teki, jää keskusteluun. Kun pysäytetyn tai keskeytetyn ajon ilmoitus tarjoaa <strong>Jatka</strong>-painiketta, agentti jatkaa siitä, mihin se pysähtyi."
+    ],
+    "document": "Kun agentti kirjoittaa dokumenttia reaaliaikaisesti, dokumentilla on oma <strong>Pysäytä</strong>: <strong>Pysäytä — mitään ei tallenneta</strong>. <strong>Piilota</strong> antaa sen jatkaa kirjoittamista taustalla."
+  },
+  "approvals": {
+    "title": "Vastaa siihen, mitä se kysyy",
+    "intro": "Ennen toimenpidettä, joka vaatii ihmisen, agentti pysähtyy ja lähettää kortin keskusteluun, jossa se työskentelee. Kortissa kerrotaan, mitä se haluaa tehdä ja miksi.",
+    "steps": [
+      "Lue kortti. <strong>Näytä tiedot</strong> avaa koko sähköpostin, kommentin tai muutoksen, jonka se aikoo tehdä.",
+      "Paina <strong>Hyväksy</strong> tai sähköpostin kohdalla <strong>Lähetä</strong>, jotta se saa jatkaa. Agentti jatkaa siitä, mihin se pysähtyi.",
+      "Paina <strong>Peruuta</strong> kieltääksesi. Agentti ei tee kyseistä toimenpidettä."
+    ],
+    "notes": [
+      "Jokainen kortti vastataan kerran. Kortti, johon ei vastata, vanhenee, eikä mitään tapahdu.",
+      "Joissakin korteissa on useampi vastausvaihtoehto. Agent Designerin ehdotuksessa on esimerkiksi <strong>Hyväksy</strong>, <strong>Muokkaa</strong> ja <strong>Hylkää</strong>.",
+      "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
+      "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
+      "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat."
+    ],
+    "figureAlt": "Agent Designerin kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Hyväksy, Muokkaa ja Hylkää",
+    "figureCaption": "Kortti on kysymys ja vastaus samassa paikassa."
+  },
+  "cards": {
+    "title": "Kortit ja suojattu syöttö",
+    "items": [
+      "Agentit käyttävät kortteja kaikkeen, mistä sinun pitää päättää tai mitä sinun pitää täyttää: lähetettävä sähköpostiluonnos, valinta vaihtoehtojen välillä tai hyväksyttävä suunnitelma.",
+      "Kortin painikkeen painaminen kirjoittaa keskusteluun tavallisen viestin sinulta, joten kaikki näkevät, mistä päätettiin ja kuka päätti.",
+      "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa."
+    ]
+  },
+  "failures": {
+    "title": "Kun jokin menee pieleen",
+    "items": [
+      "Jos ajo epäonnistuu, agentti kertoo syyn keskustelussa sanoin: malli on kiireinen, tunnistetiedot pitää päivittää tai keskustelu on liian pitkä mallilleen.",
+      "Agentin sivu luettelee ne kohdassa <strong>Toiminta</strong> → <strong>Epäonnistuneet ajot</strong>.",
+      "Useimmat virheet kertovat, kuka voi korjata ne. Pyydä uudelleen, kun ne on korjattu."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Käynnissä</strong> — agentti työskentelee nyt.",
+      "<strong>Jonossa</strong> — se alkaa heti, kun pystyy.",
+      "<strong>Odottaa hyväksyntää</strong> — se lähetti kortin ja odottaa ihmistä.",
+      "<strong>Tarvitsee vastauksen</strong> — se kysyi sinulta jotakin.",
+      "<strong>Valmis</strong>, <strong>Epäonnistui</strong>, <strong>Peruttu</strong> — miten viimeisin ajo päättyi."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Keskustelusi Personal Assistant -avustajasi tai sisäänrakennetun agentin kanssa on vain sinun, ja siellä agentti toimii sinun oikeuksillasi.",
+      "Agentit vastaavat niin pitkästi kuin kollega vastaisi. Pyydä lisää yksityiskohtia, niin ne antavat niitä.",
+      "Agentti voi aikatauluttaa työtä myöhemmäksi, kun pyydät sitä; katso <automations>triggerit ja automaatiot</automations>.",
+      "Agentin, sen työkalujen ja mallin asettamisesta lisää kohdassa <agents>agentit</agents>."
+    ]
+  }
+}
