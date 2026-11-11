@@ -3,27 +3,27 @@
     "heading": "पता",
     "intro": "हर AI ऐप Nessie से एक ही पते पर जुड़ता है:",
     "summary": "किसी भी ऐप को बस इतना ही चाहिए। साइन इन करना, ऐप को पंजीकृत करना और यह तय करना कि वह क्या कर सकता है, ये सब Nessie में होता है, उस स्क्रीन पर जो ऐप का नाम बताती है और यह भी कि आपको वापस कहाँ भेजेगी। आपको कोई key या token कभी कॉपी नहीं करना पड़ता।",
-    "apiAddress": "<code>{{apiEndpoint}}</code> वही सर्वर है, उसके API पते पर; Nessie इसे Settings › Security के अंतर्गत दिखाता है। दोनों में से कोई भी चलेगा। खुद Nessie चलाते हैं? अपना API पता लीजिए और उसके अंत में <code>/mcp</code> जोड़िए।"
+    "apiAddress": "<code>{{apiEndpoint}}</code> वही सर्वर है, उसके API पते पर; Nessie इसे सेटिंग्स › सुरक्षा के अंतर्गत दिखाता है। दोनों में से कोई भी चलेगा। खुद Nessie चलाते हैं? अपना API पता लीजिए और उसके अंत में <code>/mcp</code> जोड़िए।"
   },
   "chatgpt": {
     "steps": [
-      "<plugins>ChatGPT Plugins</plugins> खोलिए, plus बटन चुनिए, फिर <strong>Add custom MCP server</strong>।",
-      "उसका नाम <strong>Nessie</strong> रखिए, और <strong>Connection</strong> के अंतर्गत <code>{{endpoint}}</code> लिखिए।",
+      "<plugins>ChatGPT Plugins</plugins> खोलिए, plus बटन चुनिए, फिर <strong>custom MCP server जोड़ें</strong>।",
+      "उसका नाम <strong>Nessie</strong> रखिए, और <strong>कनेक्शन</strong> के अंतर्गत <code>{{endpoint}}</code> लिखिए।",
       "प्रमाणीकरण के लिए OAuth चुनिए। ChatGPT खुद को Nessie में पंजीकृत करता है; इसके अलावा कुछ नहीं भरना।",
-      "कस्टम सर्वरों की चेतावनी की पुष्टि कीजिए, फिर <strong>Create as a plugin</strong> दबाइए।",
-      "ChatGPT Nessie खोलता है। अगर पूछा जाए तो साइन इन कीजिए, चुनिए कि वह क्या कर सकता है, और <strong>Allow</strong> दबाइए।"
+      "कस्टम सर्वरों की चेतावनी की पुष्टि कीजिए, फिर <strong>प्लगइन के रूप में बनाएँ</strong> दबाइए।",
+      "ChatGPT Nessie खोलता है। अगर पूछा जाए तो साइन इन कीजिए, चुनिए कि वह क्या कर सकता है, और <strong>अनुमति दें</strong> दबाइए।"
     ],
     "plans": "आप कस्टम सर्वर जोड़ सकते हैं या नहीं, यह आपके ChatGPT प्लान पर और कंपनी वर्कस्पेस में उसके एडमिन क्या अनुमति देते हैं, इस पर निर्भर है। OpenAI ये नियंत्रण समय-समय पर बदलता है; अगर आपके विकल्प अलग दिखें, तो ऊपर के पते के साथ <openai>OpenAI के मौजूदा चरण</openai> पालन कीजिए।"
   },
   "claude": {
     "intro": "claude.ai में, डेस्कटॉप ऐप या मोबाइल ऐप में:",
     "steps": [
-      "<strong>Customize › Connectors</strong> पर जाइए और <strong>Add custom connector</strong> चुनिए।",
+      "<strong>कस्टमाइज़ करें › कनेक्टर</strong> पर जाइए और <strong>custom connector जोड़ें</strong> चुनिए।",
       "सर्वर URL के रूप में <code>{{endpoint}}</code> लिखिए। OAuth client ID और secret खाली छोड़ दीजिए।",
-      "अगर Claude पूछे कि वह खुद की पहचान कैसे कराए, तो <strong>Register automatically</strong> चुनिए।",
-      "<strong>Connect</strong> चुनिए। Claude Nessie खोलता है, जहाँ आप चुनते हैं कि वह क्या कर सकता है, और <strong>Allow</strong> दबाते हैं।"
+      "अगर Claude पूछे कि वह खुद की पहचान कैसे कराए, तो <strong>अपने-आप रजिस्टर करें</strong> चुनिए।",
+      "<strong>कनेक्ट करें</strong> चुनिए। Claude Nessie खोलता है, जहाँ आप चुनते हैं कि वह क्या कर सकता है, और <strong>अनुमति दें</strong> दबाते हैं।"
     ],
-    "teamPlans": "Team या Enterprise प्लान पर कोई Owner कनेक्टर को एक बार <strong>Organization settings › Connectors</strong> के अंतर्गत जोड़ता है, और फिर हर व्यक्ति उसे अपने Nessie खाते से जोड़ता है। Anthropic का गाइड: <anthropic>डायरेक्टरी में न होने वाला कनेक्टर जोड़ना</anthropic>।"
+    "teamPlans": "टीम या एंटरप्राइज़ प्लान पर कोई मालिक कनेक्टर को एक बार <strong>संगठन सेटिंग्स › कनेक्टर</strong> के अंतर्गत जोड़ता है, और फिर हर व्यक्ति उसे अपने Nessie खाते से जोड़ता है। Anthropic का गाइड: <anthropic>डायरेक्टरी में न होने वाला कनेक्टर जोड़ना</anthropic>।"
   },
   "claudeCode": {
     "afterAdd": "फिर किसी सेशन में <code>/mcp</code> चलाइए और प्रमाणीकरण चुनिए; Claude Code आपका ब्राउज़र खोलता है। खुद <code>Authorization</code> हेडर मत जोड़िए।"
@@ -52,21 +52,21 @@
   },
   "manage": {
     "heading": "आपने जो जोड़ा, उसे देखना और काटना",
-    "body": "हर जुड़ा हुआ ऐप Nessie में <strong>Settings › Security › Programs signed in as you</strong> के अंतर्गत दिखता है, साथ में यह कि वह क्या कर सकता है, किन टीमों तक पहुँचता है और उसे आखिरी बार कब इस्तेमाल किया गया। Revoke उसे तुरंत खत्म करता है। संगठन का ओनर हर कनेक्शन देखता है, और <strong>Admin › Security › Programs signed in as people</strong> के अंतर्गत कनेक्ट करना पूरी तरह बंद कर सकता है।"
+    "body": "हर जुड़ा हुआ ऐप Nessie में <strong>सेटिंग्स › सुरक्षा › Programs signed in as you</strong> के अंतर्गत दिखता है, साथ में यह कि वह क्या कर सकता है, किन टीमों तक पहुँचता है और उसे आखिरी बार कब इस्तेमाल किया गया। रद्द करें उसे तुरंत खत्म करता है। संगठन का ओनर हर कनेक्शन देखता है, और <strong>एडमिन › सुरक्षा › Programs signed in as people</strong> के अंतर्गत कनेक्ट करना पूरी तरह बंद कर सकता है।"
   },
   "trouble": {
     "heading": "अगर कुछ गलत हो जाए",
     "items": [
-      "<strong>“Connect Nessie again.”</strong> 90 दिन पूरे हो गए, कनेक्शन रद्द हो गया, या आप हर जगह से साइन आउट हो गए। ऐप से Nessie हटाइए और उसे फिर से जोड़िए।",
-      "<strong>“This connection request has expired or was already answered.”</strong> मंज़ूरी की स्क्रीन दस मिनट तक इंतज़ार करती है। ऐप से फिर से कनेक्ट करना शुरू कीजिए।",
+      "<strong>“कनेक्ट करें Nessie again.”</strong> 90 दिन पूरे हो गए, कनेक्शन रद्द हो गया, या आप हर जगह से साइन आउट हो गए। ऐप से Nessie हटाइए और उसे फिर से जोड़िए।",
+      "<strong>“यह कनेक्शन अनुरोध समाप्त हो चुका है या पहले ही जवाब दिया जा चुका है।”</strong> मंज़ूरी की स्क्रीन दस मिनट तक इंतज़ार करती है। ऐप से फिर से कनेक्ट करना शुरू कीजिए।",
       "<strong>एक टूल कहता है कि अनुमति नहीं है।</strong> ऐप को मंज़ूरी देते समय आपने उसे चिह्नित नहीं किया था। कनेक्शन रद्द कीजिए और उसे चिह्नित करके फिर से कनेक्ट कीजिए।",
-      "<strong>“This connection can no longer reach the team…”</strong> आप उस टीम से बाहर हो गए हैं। कनेक्शन की बाकी टीमें काम करती रहती हैं; उसे वापस जोड़ने के लिए फिर से कनेक्ट कीजिए।"
+      "<strong>“यह कनेक्शन अब टीम तक नहीं पहुँच सकता…”</strong> आप उस टीम से बाहर हो गए हैं। कनेक्शन की बाकी टीमें काम करती रहती हैं; उसे वापस जोड़ने के लिए फिर से कनेक्ट कीजिए।"
     ]
   },
   "discover": {
     "heading": "उन एजेंटों और टूलों के लिए जो सर्वर खोजते हैं",
     "intro": "Nessie वे मानक दस्तावेज़ प्रकाशित करता है जिन्हें कोई एजेंट ढूँढता है:",
-    "catalogs": "<code>{{catalog}}</code> और <code>{{apiCatalog}}</code> — AI Catalog, जो <code>{{serverCard}}</code> पर Server Card का नाम लेता है (MCP Server Cards, SEP-2127)।",
+    "catalogs": "<code>{{catalog}}</code> और <code>{{apiCatalog}}</code> — AI कैटलॉग, जो <code>{{serverCard}}</code> पर Server कार्ड का नाम लेता है (MCP Server कार्ड, SEP-2127)।",
     "oauth": "<code>{{protectedResource}}</code> और <code>{{authorizationServer}}</code> — साइन इन कैसे करें (RFC 9728 और RFC 8414)। बिना प्रमाणीकरण के MCP endpoint की कॉल पहले वाले की ओर इशारा करती है।",
     "registry": "<code>{{registryName}}</code> आधिकारिक MCP Registry में।",
     "llms": "<code>{{llms}}</code> — यह पेज और बाकी दस्तावेज़ीकरण, भाषा मॉडल के पढ़ने के लिए।"
