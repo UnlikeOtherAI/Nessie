@@ -44,12 +44,13 @@
   "columns": {
     "title": "Colonnes",
     "text": [
-      "Chaque colonne appartient à une étape : <strong>À faire</strong>, <strong>En cours</strong>, <strong>À vérifier</strong> ou <strong>Terminé</strong>. L’étape est ce que suit le statut d’un ticket, de sorte que les agents et les approbations continuent de fonctionner quel que soit le nom que vous donnez à la colonne."
+      "Les tableaux personnalisés utilisent les noms de colonnes que vous choisissez. Les commandes de correspondance des étapes et des statuts source n’apparaissent que lorsque ce tableau a une source connectée. Les statuts de tickets existants et les flux de travail des agents sont conservés lorsque vous renommez ou réordonnez les colonnes. L’ordre de cette liste est l’ordre de gauche à droite sur le tableau."
     ],
     "steps": [
       "Ouvrez <strong>Réglages du tableau…</strong> → <strong>Colonnes</strong>.",
-      "Pour en ajouter une, saisissez un nom à côté de <strong>Ajouter une colonne</strong>, choisissez son étape, puis choisissez <strong>Ajouter une colonne</strong>. Un émoji est facultatif.",
-      "Renommez une colonne en modifiant son nom ; déplacez-la avec les flèches ; changez son étape avec le menu à côté.",
+      "Pour en ajouter une, saisissez un nom à côté de <strong>Ajouter une colonne</strong>, puis choisissez <strong>Ajouter une colonne</strong>. Un émoji est facultatif.",
+      "Renommez une colonne en modifiant son nom. Faites glisser sa poignée à trois barres vers le haut ou le bas pour changer l’ordre. Au clavier, placez le focus sur la poignée, appuyez sur Espace, utilisez les flèches haut et bas, puis appuyez sur Espace pour la déposer. Échap annule un déplacement.",
+      "Si ce tableau a une source connectée, choisissez l’étape de chaque colonne et les statuts externes qu’elle affiche. Les sources connectées à d’autres tableaux n’ajoutent pas de commandes de correspondance ici ; voir <sources>Sources de tableau connectées</sources>.",
       "<strong>Supprimer</strong> retire une colonne. Ses tickets passent dans la première colonne de la même étape ; aucun travail n’est supprimé."
     ]
   },
@@ -140,7 +141,8 @@
   "types": {
     "title": "Types de tickets et epics",
     "text": [
-      "Un type de ticket indique ce qu’est un ticket : un bug, une fonctionnalité, un travail de conception. Chaque tableau a ses propres types ; un nouveau tableau commence avec Bug, Fonctionnalité et Epic. Gérez-les dans <strong>Réglages du tableau…</strong> → <strong>Types</strong> : <strong>Nouveau type</strong> en ajoute un avec un nom, une couleur et un repère, et chaque type peut être renommé, recoloré, réordonné ou supprimé. La suppression d’un type demande quel type doit prendre à la place les tickets concernés."
+      "Un type de ticket indique ce qu’est un ticket : un bug, une fonctionnalité, un travail de conception. Chaque tableau a ses propres types ; un nouveau tableau commence avec Bug, Fonctionnalité et Epic. Ouvrez <strong>Réglages du tableau…</strong> → <strong>Types</strong>. Choisissez le bouton <strong>Modifier</strong> en forme de crayon à côté d’un type, changez son nom, puis choisissez <strong>Enregistrer</strong> ou <strong>Annuler</strong>. Les commandes de couleur et de repère modifient son apparence. Réordonnez les types en faisant glisser la même poignée à trois barres que dans l’onglet Colonnes ; les commandes au clavier fonctionnent de la même manière. Cet ordre est celui affiché lorsque vous choisissez le type d’un ticket.",
+      "<strong>Nouveau type</strong> ajoute un type avec un nom, une couleur et un repère. Un type est soit un ticket standard, soit un epic, choisi à sa création. La suppression d’un type demande quel type doit prendre à la place les tickets concernés."
     ]
   },
   "epics": {

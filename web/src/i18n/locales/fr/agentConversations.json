@@ -13,8 +13,10 @@
     "title": "Démarrer une conversation",
     "steps": [
       "Ouvrez l’agent depuis le menu, ou appuyez sur <strong>Ouvrir la conversation</strong> sur sa page.",
-      "Choisissez une conversation précédente ou appuyez sur <strong>Nouvelle conversation</strong>. Chaque conversation garde son propre contexte : mieux vaut donc démarrer une nouvelle conversation pour un sujet nouveau.",
-      "Décrivez ce dont vous avez besoin, comme vous le feriez à un collègue, et joignez des fichiers si cela aide. <strong>Essayez de demander</strong> propose quelques idées dans une conversation vide.",
+      "La page d’accueil de l’agent contient une zone de saisie. Décrivez ce dont vous avez besoin, comme à un collègue, et joignez des fichiers si cela aide. Sur un ordinateur, vous pouvez écrire dès l’ouverture de la page ; sur téléphone, la zone de saisie se trouve en bas de l’écran.",
+      "Envoyez-le. Cela démarre une nouvelle conversation dont votre message est le premier, et l’ouvre. Chaque conversation garde son propre contexte : mieux vaut donc démarrer ainsi un nouveau sujet.",
+      "Ou appuyez sur une question sous <strong>Essayez de demander</strong> pour l’envoyer comme premier message. Tant que vous n’avez pas échangé avec l’agent, il propose une seule question ; ensuite, trois questions tirées de vos conversations récentes avec lui.",
+      "Pour reprendre un sujet antérieur, choisissez sa conversation dans la liste. <strong>Nouvelle conversation</strong> dans cette liste ouvre une conversation vide.",
       "L’agent répond dans la conversation. Son statut s’affiche dans la liste, à côté de chaque conversation."
     ]
   },
@@ -80,6 +82,22 @@
       "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation."
     ]
   },
+  "files": {
+    "title": "Retrouver un fichier depuis une conversation",
+    "intro": "Chaque fichier envoyé dans une conversation, par vous, par quelqu’un d’autre ou par un agent, figure dans son onglet <strong>Fichiers</strong>. Inutile de remonter jusqu’au message auquel il était joint.",
+    "steps": [
+      "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages.",
+      "Les fichiers s’affichent sous forme de vignettes, les plus récents en premier. Une image s’affiche directement ; tout autre fichier affiche une icône correspondant à son type. Le nom du fichier est sous chaque vignette, et le nom complet apparaît lorsque vous le survolez.",
+      "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors le <strong>Télécharger</strong> ou l’<strong>Enregistrer dans Docs</strong>.",
+      "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page."
+    ],
+    "notes": [
+      "Avec un agent, l’onglet couvre toutes vos conversations avec lui et leurs fils de réponses, pas seulement la conversation ouverte.",
+      "Dans une conversation avec un seul agent, un lien portant le nom de l’agent, par exemple <strong>Documents de Scout</strong>, figure en haut de l’onglet. Il ouvre les documents que l’agent conserve sur sa propre page. Il concerne les agents créés par des personnes, lorsque vous êtes autorisé à consulter leurs documents. L’Assistant personnel et les autres agents intégrés ne conservent aucun document propre ; leurs conversations n’affichent donc aucun lien.",
+      "Vous ne voyez que les fichiers que vous êtes autorisé à ouvrir. Un fichier rattaché à un message supprimé n’apparaît plus dans la liste.",
+      "Un fichier envoyé pendant que l’onglet est ouvert apparaît à la prochaine ouverture de l’onglet."
+    ]
+  },
   "failures": {
     "title": "En cas de problème",
     "items": [
@@ -103,8 +121,10 @@
     "items": [
       "Votre conversation avec votre Assistant personnel, ou avec un agent intégré, vous est privée, et l’agent y travaille avec vos droits.",
       "Les agents répondent avec la longueur qu’aurait un collègue. Demandez plus de détails et ils en donnent.",
+      "Si une conversation ne peut pas démarrer, votre message reste dans la zone de saisie et la raison s’affiche au-dessus, de sorte que rien de ce que vous avez écrit n’est perdu.",
+      "Une fois que vous avez une conversation avec un agent, sa page d’accueil affiche <strong>Commencer par la dernière conversation</strong> dans le coin inférieur. Lorsque cette option est activée, choisir l’agent dans le menu ouvre votre dernière conversation au lieu de la page d’accueil. Pour revenir à la page d’accueil, choisissez à nouveau l’agent depuis cette conversation ; vous pourrez alors désactiver l’option.",
       "Un agent peut planifier un travail pour plus tard lorsque vous le lui demandez ; voir <automations>déclencheurs et automatisations</automations>.",
-      "Pour configurer un agent, ses outils et son modèle, voir <agents>agents</agents>."
+      "Pour lire ou modifier les instructions, les outils et le modèle d’un agent, appuyez sur <strong>Ouvrir la page de l’agent</strong> dans la barre de titre de votre conversation avec lui ; voir <agents>agents</agents>."
     ]
   }
 }
