@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord, ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
 
 import { estimateMessageTokens, estimateTokens, estimateToolSchemaTokens } from '../context-management.js'
-import type { MemorySectionLabel, PromptSectionLabel } from './memory-budget.js'
+import type { MemoryBlock, MemorySectionLabel, PromptSectionLabel } from './memory-budget.js'
 import { providerInputAdapterOf } from './provenanced-provider-input.js'
 
 /**
@@ -85,14 +85,20 @@ export type PromptSectionLedger = ReadonlyMap<string, Readonly<Partial<Record<Pr
 
 export const measurePromptSections = (
   messages: readonly ProviderMessage[],
-  input: { memory: Partial<Record<MemorySectionLabel, number>>; todoFacts: string | null },
+  input: { memory: Partial<Record<MemorySectionLabel, number>>; todoFacts: string | null
+    /** Set when the memory entered as one block per memory: each is then measured under its own section. */
+    memoryBlocks?: readonly Pick<MemoryBlock, 'section' | 'text'>[] },
 ): PromptSectionLedger => {
   const ledger = new Map<string, Partial<Record<PromptSectionLabel, number>>>()
   let anchorSeen = false
   for (const message of messages) {
     if (typeof message.content !== 'string') continue
     const adapter = providerInputAdapterOf(message)
-    if (adapter === 'memory') ledger.set(message.content, input.memory)
+    if (adapter === 'memory') {
+      const block = input.memoryBlocks?.find((candidate) => candidate.text === message.content)
+      if (block) ledger.set(message.content, { [block.section]: estimateTokens(block.text) })
+      else if (!input.memoryBlocks) ledger.set(message.content, input.memory)
+    }
     if (adapter === 'admitted_checkpoint') {
       ledger.set(message.content, { admitted_checkpoint: estimateMessageTokens(message) })
     }

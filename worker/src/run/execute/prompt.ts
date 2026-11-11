@@ -28,6 +28,7 @@ import {
 } from './agent-documents.js'
 import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { buildMemoryToolsBlock, type MemoryToolFacts } from './memory.js'
+import type { MemoryBlock } from './memory-budget.js'
 import { buildExecutorReachBlock, type ExecutorReachFacts } from './executor-reach-facts.js'
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
 import type { RunContext, StoredConversationMessage } from './types.js'
@@ -155,6 +156,8 @@ export const buildModelPrompt = (
     todoFacts?: AgentTodoPromptFacts | null
     /** The memory tools this run holds; guidance only for those. */
     memory?: MemoryToolFacts
+    /** Agent-managed runs: the memory context as one block per memory, in place of `memoryContext`. */
+    memoryBlocks?: readonly MemoryBlock[]
     /** Structural home-space and toolset facts driving the documents block. */
     documents?: AgentDocumentsPromptFacts
     /** True when `card_post` is in this run's resolved builtin toolset. */
@@ -295,11 +298,10 @@ export const buildModelPrompt = (
     ? turns.pop() : undefined
   messages.push(...turns)
 
-  if (memoryContext) {
-    messages.push(coverProviderInputComponent({
-      content: memoryContext,
-      role: 'system',
-    }, 'memory'))
+  // One block, or one per memory when the agent edits its own working view
+  // and keeps or drops each (`renderMemoryBlocks`).
+  for (const content of options.memoryBlocks?.map((block) => block.text) ?? (memoryContext ? [memoryContext] : [])) {
+    messages.push(coverProviderInputComponent({ content, role: 'system' }, 'memory'))
   }
 
   // Checkpoint notes carry their own untrusted framing (§5).

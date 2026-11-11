@@ -136,6 +136,35 @@ authoritative allowance refuses further dispatch. Main tools and inline helpers
 share the root's pre-effect reservations. This is a technical envelope, not a
 second customer credit authority.
 
+### Recalled memories
+
+A Standard run carries its recalled memory as one block, which the compactor
+shortens with the rest of the view. An Agent-managed run carries the same
+entries as one group per memory (`renderMemoryBlocks`,
+`worker/src/run/execute/memory-budget.ts`), because its edits retain whole
+groups: with one block the agent could keep every memory or none. The card
+slots stay one group. No model call is added: the agent's own edit is the list
+of what it keeps.
+
+A memory group's id ends in `:memory:<id>`, or in `:memory-index:<id>` when
+keeping it records nothing: a line that only points at a body the agent reads
+with `memory_read` (a procedure index line, a saved procedure shown by its
+opening), or a learned entry, which has no recall-ledger row of its own.
+`inspect` and the maintenance prompt therefore name the memory each group
+holds, and the tool description says so in one sentence. Memory groups are editable like any
+exchange: one the agent leaves out is archived as evidence and is not sent
+again in that run.
+
+An accepted edit that retains a `:memory:` group, or takes an exact span of
+one, records that memory as applied (`recordKeptMemories`,
+`worker/src/run/execute/context-memory-blocks.ts`, through `markRecallApplied`,
+once per run and thought) after the view commits. Keeping a pointer records
+nothing, and neither does leaving a memory out. The mark is best effort: a
+failure is logged and the edit stands. The memory budget is still measured on
+the one-block form; one group per memory adds a few words of lead-in per
+entry. `test:context-evidence` covers the controller, the tool and the ledger
+together (`worker/test/db/context-memory-keep.test.ts`).
+
 ### Execution ownership
 
 `run-job.ts` owns claim, heartbeat, drain, failure and final cleanup, through its

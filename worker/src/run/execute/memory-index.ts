@@ -23,6 +23,8 @@ export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
       : memoryEvidenceBody(memory),
     reference: learning ? `[memory ${memory.id}, ${learning.state === 'active' ? 'active' : 'candidate'}]`
       : `[memory ${memory.id}]`,
+    // Either is a pointer to a body the agent reads with memory_read before applying it.
+    ...(learning || isSavedProcedure(memory) ? { index: true } : {}),
     // A floor compares cosine relevance. The search's `similarity` is a fused rank
     // score of about 0.03 at best, so a floor never reads it; a thought whose
     // cosine is unknown carries no score and no floor drops it.

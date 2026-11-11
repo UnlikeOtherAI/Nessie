@@ -258,11 +258,16 @@ export const prepareRunExecution = async (
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories })
   context.hasProcedureIndex = memorySection.hasProcedureIndex
+  // An agent that edits its own working view gets one block per memory, so its
+  // keep-list names memories one by one (`context-memory-blocks.ts`).
+  const memoryBlocks = context.run.contextStrategy === 'agent_managed' ? memorySection.blocks : undefined
+  if (memoryBlocks) context.memoryBlocks = new Map(memoryBlocks.map((block) => [block.text, block]))
   // Timing measures the sections the budget touches by their exact bytes, so
   // the per-call split survives the working view relabelling the transcript.
   const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
     context.promptSections = measurePromptSections(messages, {
-      memory: memorySection.sections, todoFacts: buildAgentTodoFactsBlock(admission.todoFacts ?? null),
+      memory: memorySection.sections, memoryBlocks,
+      todoFacts: buildAgentTodoFactsBlock(admission.todoFacts ?? null),
     })
     return messages
   }
@@ -322,6 +327,7 @@ export const prepareRunExecution = async (
     initialMessages: measured(buildModelPrompt(conversation, context, context.emailTriggerReply
       ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt,
     memorySection.text, {
+      memoryBlocks,
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,

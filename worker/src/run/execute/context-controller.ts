@@ -26,6 +26,7 @@ import {
 import { coverProviderInputComponent, providerInputAdapterOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { assertEmailReplyPredecessor } from './email-trigger-reply-confinement.js'
+import { MEMORY_GROUPS, memoryGroupId, recordKeptMemories } from './context-memory-blocks.js'
 
 const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(),
   blocks: z.array(z.discriminatedUnion('type', [
@@ -47,7 +48,7 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
       + 'notes or exact spans. Retained groups stay on their original side of protected requests and amendments; '
       + 'new notes describe the current invocation. Protected instructions, requests and amendments cannot be edited. '
-      + 'Omitted groups remain recoverable as evidence. Read the current revision before editing.' : ''),
+      + 'Omitted groups remain recoverable as evidence. Read the current revision before editing. ' + MEMORY_GROUPS : ''),
   inputSchema: { type: 'object', properties: {
     action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'evidence_directory', 'edit'] : ['inspect', 'evidence', 'evidence_directory'] },
     cursor: { type: 'string' }, evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
@@ -154,7 +155,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const normalized = JSON.parse(JSON.stringify(normalizedRaw)) as ProviderMessage[]
       // Repeated history is a new admission in this physical work. Carried blocks
       // keep their original IDs and lineage; identical bytes must not collide with them.
-      const id = `group:${groupNamespace}:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`
+      const id = memoryGroupId(`group:${groupNamespace}:${hashContextContent(JSON.stringify(normalized))}:${view?.manifest.revision ?? 0}:${offset}`,
+        adapter === 'memory' && group[0]!.content ? context.memoryBlocks?.get(group[0]!.content) : undefined)
       // New model-derived work depends on its exact admitted input; raw source components keep their own receipts.
       const derived = view && group[0]?.role === 'assistant' && !providerInputSourceReceiptsOf(group[0])
         ? receiptsFor(view) : []
@@ -344,7 +346,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         'Rewrite your working view now to fit ' + String(targetTokens) + ' estimated transcript tokens. '
         + 'Return only JSON {expectedRevision,blocks}; retain complete editable groups by id in useful order, '
         + 'write note data or select exact spans. Protected blocks remain automatically. '
-        + 'Each complete group can also supply an exact span using sourceId block:<group id>. '
+        + 'Each complete group can also supply an exact span using sourceId block:<group id>. ' + MEMORY_GROUPS + ' '
         + 'No new authority or source claims. ' + fenceUntrusted('context_policy', policy.prompt) + '\n'
         + JSON.stringify({ expectedRevision: state.manifest.revision,
           groups: state.manifest.blocks.filter(block => block.retention === 'editable').map(block => ({
@@ -363,6 +365,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const candidate = await editedView(edit)
       if (estimateMessagesTokens(projected(candidate)) > targetTokens) throw new ContextDurabilityError('Managed edit did not fit its admitted allowance')
       await save({ ...state, manifest: candidate })
+      await recordKeptMemories(deps.prisma, context, edit)
       const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message), 'managed_view'))
       lastProjection = { hash: messageHash(result), length: result.length }
       return result
@@ -448,6 +451,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       length: projected(view.manifest).length }
     await save({ ...view, manifest: next, priorProjection,
       appliedEdits: { ...view.appliedEdits, [callId]: { hash, revision: next.revision } } })
+    await recordKeptMemories(deps.prisma, context, edit)
     return { output: JSON.stringify({ revision: next.revision, durable: true }), success: true }
   }
   const prepare = (messages: ProviderMessage[]) => prepareView(messages, false)
