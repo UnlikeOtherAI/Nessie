@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "K čemu jsou nástěnky",
+    "text": [
+      "Nástěnka ukazuje práci projektu jako úkoly ve sloupcích, takže každý vidí, co čeká, co se hýbe a co uvízlo. Úkol je jedna práce s jednou osobou nebo agentem, který za ni odpovídá, a všechno o té práci žije na úkolu: popis, soubory, komentáře a kontrolní seznam."
+    ]
+  },
+  "where": {
+    "title": "Kde je najdete",
+    "items": [
+      "V <strong>Projektech</strong> rozbalte projekt a zvolte <strong>Nástěnky</strong>. Každá nástěnka je uvedena pod ním; výchozí nástěnka projektu se otevře jako první.",
+      "V telefonu otevřete projekt; nástěnky jsou jako pás nahoře nad nástěnkou.",
+      "<strong>Vytvořit nové</strong> → <strong>Úkol</strong> přidá úkol do libovolného projektu a nástěnky odkudkoli v aplikaci.",
+      "Vyhledání úkolu podle názvu jej otevře na jeho nástěnce."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "text": [
+      "Potřebujete projekt; viz <projects>Projekty</projects>. Kdo může otevřít projekt, může číst jeho nástěnky. Měnit nástěnky, sloupce, typy, štítky a pole mohou členové projektu a vlastníci a správci organizace."
+    ]
+  },
+  "boards": {
+    "title": "Nástěnky",
+    "text": [
+      "Projekt může mít několik nástěnek, například jednu pro každý tým nebo pro každý druh práce. Každá nástěnka má vlastní sloupce, typy úkolů a štítky a jen úkoly, které na ni byly zařazeny."
+    ]
+  },
+  "createBoard": {
+    "title": "Vytvořte nástěnku",
+    "steps": [
+      "V seznamu Projektů zvolte <strong>+</strong> vedle <strong>Nástěnek</strong>. Můžete také použít <strong>Konfigurovat</strong> → <strong>Nová nástěnka…</strong> na libovolné nástěnce, nebo <strong>Nová nástěnka</strong> v <strong>Nastavení</strong> → <strong>Nástěnky</strong> projektu.",
+      "Zadejte <strong>Název</strong> a případně ikonu. Ikona určuje, jak se nástěnka zobrazuje v seznamu Projektů.",
+      "V části <strong>Sloupce</strong> začněte s výchozími sloupci, nebo zkopírujte sloupce jiné nástěnky.",
+      "Zvolte <strong>Vytvořit nástěnku</strong>. Nová nástěnka se otevře."
+    ]
+  },
+  "boardSettings": {
+    "title": "Nastavení nástěnky",
+    "text": [
+      "Otevřete nástěnku a zvolte <strong>Konfigurovat</strong> → <strong>Nastavení nástěnky…</strong>. Její záložky jsou <strong>Obecné</strong>, <strong>Sloupce</strong>, <strong>Sledující</strong>, <strong>Štítky</strong>, <strong>Typy</strong> a <strong>Připojené zdroje</strong>. Na záložce <strong>Obecné</strong> nástěnku přejmenujete, změníte její ikonu a zvolíte <strong>Nastavit jako výchozí</strong>, aby se projekt otvíral na ní."
+    ]
+  },
+  "columns": {
+    "title": "Sloupce",
+    "text": [
+      "Každý sloupec patří do některé fáze: <strong>K vyřízení</strong>, <strong>Probíhá</strong>, <strong>Kontrola</strong> nebo <strong>Hotovo</strong>. Fáze je to, čemu stav úkolu odpovídá, takže agenti a schválení fungují bez ohledu na to, jak sloupec pojmenujete."
+    ],
+    "steps": [
+      "Otevřete <strong>Nastavení nástěnky…</strong> → <strong>Sloupce</strong>.",
+      "Chcete-li přidat sloupec, napište název vedle <strong>Přidat sloupec</strong>, zvolte jeho fázi a stiskněte <strong>Přidat sloupec</strong>. Emotikona je volitelná.",
+      "Sloupec přejmenujete úpravou jeho názvu; přesunete ho šipkami; jeho fázi změníte nabídkou vedle něj.",
+      "<strong>Smazat</strong> odstraní sloupec. Jeho úkoly přejdou do prvního sloupce stejné fáze; žádná práce se nesmaže."
+    ]
+  },
+  "removeBoard": {
+    "title": "Archivujte, přesuňte nebo smažte nástěnku",
+    "text": [
+      "V <strong>Nastavení nástěnky…</strong> → <strong>Obecné</strong> zvolte <strong>Smazat nástěnku</strong> a rozhodněte, co se stane s úkoly:"
+    ],
+    "items": [
+      "<strong>Archivovat nástěnku</strong> ponechá nástěnku a její úkoly jako archiv pouze pro čtení v <strong>Nastavení</strong> → <strong>Nástěnky</strong> → <strong>Archivované nástěnky</strong> a zastaví její synchronizaci a naplánovanou práci.",
+      "<strong>Přesunout na jinou nástěnku</strong> přesune každý úkol a připojený zdroj na nástěnku, kterou zvolíte, se zachováním jejich stavů, a pak tuto nástěnku smaže.",
+      "<strong>Smazat všechny úkoly</strong> smaže nástěnku a všechny její úkoly včetně komentářů po druhém potvrzení. Problémy v GitHubu, Jiře, Linearu nebo Trellu se nemění."
+    ],
+    "after": [
+      "Projekt vždy zachovává alespoň jednu nástěnku. Když odstraníte výchozí nástěnku, současně zvolíte novou výchozí."
+    ]
+  },
+  "views": {
+    "title": "Zobrazení a filtry",
+    "text": [
+      "Ovládací prvky v horní části nástěnky mění, co vidíte, nikdy ne samotnou práci. Ukládají se do adresy, takže odkaz, který sdílíte, otevře stejné zobrazení."
+    ],
+    "items": [
+      "<strong>Konfigurovat</strong> → <strong>Karty</strong>, <strong>Řádky</strong> nebo <strong>Seznam</strong>. Karty zobrazují úkoly v jejich sloupcích. Řádky zobrazují jeden řádek na kartu. Seznam zobrazuje všechny úkoly v jednom seznamu, s úkoly každého epicu pod ním; <strong>Sbalit vše</strong> a <strong>Rozbalit vše</strong> skládají epicy.",
+      "Filtr typu (<strong>Všechny typy</strong>) zobrazí jeden typ úkolu, nebo úkoly bez typu (<strong>Bez typu</strong>).",
+      "Filtr přiřazení (<strong>Všichni přiřazení</strong>) zobrazí <strong>Moje úkoly</strong>, <strong>Nepřiřazené</strong>, nebo úkoly jedné osoby či agenta.",
+      "<strong>Konfigurovat</strong> → <strong>Zobrazit archivované</strong> přidá poslední sloupec s zrušenou, neúspěšnou a archivovanou prací."
+    ]
+  },
+  "tickets": {
+    "title": "Úkoly"
+  },
+  "createTicket": {
+    "title": "Vytvořte úkol",
+    "steps": [
+      "Na nástěnce zvolte <strong>Nový úkol</strong>. Odjinud použijte <strong>Vytvořit nové</strong> → <strong>Úkol</strong> a vyberte projekt a nástěnku.",
+      "Napište <strong>Název</strong>. Vše ostatní je volitelné: <strong>Výňatek</strong>, <strong>Popis</strong> (do něj můžete vložit nebo přetáhnout obrázky), <strong>Typ</strong>, <strong>Epic</strong>, <strong>Prioritu</strong>, <strong>Přiřazeno</strong>, <strong>Termín</strong>, <strong>Štítky</strong> a případná vlastní pole.",
+      "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky."
+    ],
+    "after": [
+      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště."
+    ]
+  },
+  "assign": {
+    "title": "Přiřaďte jej osobě nebo agentovi",
+    "text": [
+      "Otevřete úkol a zvolte <strong>Přiřazeno</strong>. Seznam obsahuje osoby i agenty. Osoba vidí úkol v <strong>Vaší práci</strong> v přehledu projektu a položka <strong>Nástěnky</strong> ho počítá. Agent začne na úkolu pracovat, když pro něj nástěnka má workflow; viz <agents>Agenti na nástěnce</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Přesuňte úkol",
+    "text": [
+      "Přetáhněte kartu do jiného sloupce, nebo změňte <strong>Sloupec</strong> v úkolu. Stav úkolu následuje fázi sloupce. Přetáhnete-li kartu na jinou kartu, obě se dají do jednoho epicu."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Komentáře, soubory, dokumenty a štítky",
+    "text": [
+      "Kliknutím na kartu ji otevřete. Každé pole se uloží, jakmile ho změníte."
+    ],
+    "items": [
+      "<strong>Komentáře</strong>: pište do pole dole a zvolte <strong>Odeslat</strong>. <strong>Připojit</strong> přidá soubor, buď jako dokument, nebo jako přílohu. Své vlastní komentáře můžete upravit nebo smazat v jejich nabídce.",
+      "<strong>Přílohy</strong>: <strong>Nahrát soubor</strong>, nebo přetáhněte soubory do seznamu. Odebrání souboru ho označí jako odstraněný s vaším jménem a volitelným důvodem; lze ho stále stáhnout.",
+      "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Novou tabulku</strong>, která patří k úkolu.",
+      "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrolní seznamy",
+    "text": [
+      "Kontrolní seznam rozdělí úkol na kroky, každý s místem pro to, co se zjistilo. Lidé i agenti pracující na úkolu odškrtávají kroky, jak postupují."
+    ],
+    "steps": [
+      "Otevřete úkol a zvolte záložku <strong>Kontrolní seznam</strong>.",
+      "Zadejte název kontrolního seznamu a zvolte <strong>Vytvořit kontrolní seznam</strong>.",
+      "Napište každý krok a zvolte <strong>Přidat krok</strong>. <strong>Upravit krok</strong> přidá pokyny; šipkami měníte pořadí; <strong>Odebrat</strong> smaže krok.",
+      "Až je krok hotový, zaškrtněte ho a pod něj napište výsledek."
+    ]
+  },
+  "finish": {
+    "title": "Dokončete, archivujte nebo zrušte",
+    "items": [
+      "Úkol je dokončen, když se dostane do sloupce <strong>Hotovo</strong>.",
+      "<strong>Konfigurovat</strong> → <strong>Archivovat vše hotové</strong> nebo <strong>Archivovat starší než týden</strong> vyčistí dokončené úkoly ze sloupce Hotovo. Zůstávají hotové a vrátí se s <strong>Zobrazit archivované</strong>, kde jeden vrátíte tlačítkem <strong>Zrušit archivaci</strong>.",
+      "<strong>Zrušit úkol</strong> na konci úkolu ho odebere z nástěnky. Zrušený nebo neúspěšný úkol můžete vrátit tlačítkem <strong>Obnovit</strong>."
+    ]
+  },
+  "types": {
+    "title": "Typy úkolů a epicy",
+    "text": [
+      "Typ úkolu říká, čím úkol je: chyba, funkce, návrhová práce. Každá nástěnka má vlastní typy; nová nástěnka začíná s typy Chyba, Funkce a Epic. Spravujete je v <strong>Nastavení nástěnky…</strong> → <strong>Typy</strong>: <strong>Nový typ</strong> přidá typ s názvem, barvou a značkou a každý typ lze přejmenovat, přebarvit, přeřadit nebo smazat. Při smazání typu se zeptá, který typ mají jeho úkoly převzít."
+    ]
+  },
+  "epics": {
+    "title": "Epicy",
+    "text": [
+      "Epic je úkol, který obsahuje další úkoly na stejné nástěnce, takže větší část práce lze sledovat jako jeden celek. Typ je buď běžný úkol, nebo epic, a volí se při vytvoření typu."
+    ],
+    "items": [
+      "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu.",
+      "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce.",
+      "Epic nemůže být uvnitř jiného epicu."
+    ]
+  },
+  "labels": {
+    "title": "Štítky",
+    "text": [
+      "Štítky jsou značky pro třídění úkolů: obchod, zákazník, tým. Patří k nástěnce. Přidáte je z úkolu, nebo v <strong>Nastavení nástěnky…</strong> → <strong>Štítky</strong> tlačítkem <strong>Nový štítek</strong>, kde lze každý přejmenovat, přebarvit nebo smazat."
+    ]
+  },
+  "fields": {
+    "title": "Vlastní pole",
+    "text": [
+      "Vlastní pole zaznamenávají vše, co úkol potřebuje navíc k názvu, prioritě a termínu, například rozpočet, obchod nebo odkaz. Patří k projektu, takže úkol nese stejná pole na každé nástěnce."
+    ],
+    "steps": [
+      "Otevřete <strong>Nastavení</strong> → <strong>Pole</strong> projektu, nebo <strong>Spravovat pole…</strong> v libovolném úkolu.",
+      "Napište název vedle <strong>Přidat pole</strong>, zvolte jeho typ — <strong>Text</strong>, <strong>Číslo</strong>, <strong>Datum</strong>, <strong>Odkaz</strong>, <strong>Volba</strong>, <strong>Více voleb</strong> nebo <strong>Osoba</strong> — a zvolte <strong>Přidat pole</strong>.",
+      "U volby doplňte možnosti. Zapněte <strong>Zobrazit na kartě</strong>, abyste hodnotu viděli na nástěnce."
+    ],
+    "after": [
+      "Typ pole nelze po vytvoření změnit; místo toho přidejte nové pole. Smazání pole odstraní jeho hodnotu u každého úkolu v projektu."
+    ]
+  },
+  "agents": {
+    "title": "Agenti na nástěnce",
+    "text": [
+      "Agenti pracují na úkolech stejně jako lidé: čtou úkol a dokumenty projektu, komentují, připojují, co vytvořili, odškrtávají kontrolní seznam a přesouvají kartu. Spouští je workflow na nástěnce, napsané jednou prostými slovy.",
+      "Práce na úkolech, která běží na vašich počítačích, například programování, je popsána v <development>Vývoji</development>."
+    ]
+  },
+  "projectManager": {
+    "title": "Nastavte workflow s Project Managerem",
+    "steps": [
+      "Otevřete nástěnku a zvolte <strong>Konfigurovat</strong> → <strong>Nastavení nástěnky…</strong>.",
+      "Na záložce <strong>Obecné</strong>, v části <strong>Project Manager</strong>, zvolte <strong>Nastavit s Project Managerem</strong>. Otevře se vaše soukromá konverzace s Project Managerem, který nástěnku už zná.",
+      "Řekněte mu, které úkoly mají agenti převzít a jak: například „když je úkol typu Design přiřazen Copywriterovi, napiš text a přesuň ho do Kontroly“, nebo „každý úkol, který na této nástěnce skončí v K vyřízení, přejde na Dodavatelského průzkumníka“.",
+      "Project Manager workflow nastaví a řekne vám, co uložil."
+    ],
+    "after": [
+      "Sloupec, jehož úkoly agent převezme, zobrazuje <strong>Workflow agenta</strong> a jméno agenta. Karta, na které agent pracuje, to ukazuje a úkol ukazuje postup agenta. Přesun úkolu do Hotovo nebo jeho přiřazení jinam práci agenta na něm ukončí. Novou práci spouští jen akce člověka na nástěnce; agent se nikdy nespustí sám."
+    ]
+  },
+  "words": {
+    "title": "Co znamenají pojmy",
+    "items": [
+      "<strong>K vyřízení</strong>, <strong>Probíhá</strong>, <strong>Kontrola</strong>, <strong>Hotovo</strong>: čtyři fáze, do kterých sloupec může patřit.",
+      "<strong>Priorita</strong>: <strong>Nízká</strong>, <strong>Střední</strong>, <strong>Vysoká</strong> nebo <strong>Naléhavá</strong>.",
+      "<strong>Výchozí</strong> nástěnka: nástěnka, na které se projekt otvírá, a kam přistávají úkoly vytvořené bez nástěnky.",
+      "<strong>Archivováno</strong>: dokončená práce přesunutá z Hotovo, nebo nástěnka ponechaná pouze pro čtení.",
+      "<strong>Čeká na schválení</strong>: agent požádal člověka o schválení kroku, než bude pokračovat."
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "Nástěnka zobrazí nejvýše 500 úkolů, naposledy aktualizované jako první, a pokud jich je víc, řekne to.",
+      "Úkoly se ruší nebo archivují, nemažou se jeden po druhém. Smazání všech úkolů celé nástěnky je volba v <strong>Smazat nástěnku</strong>.",
+      "Úkol zůstává na své nástěnce. Chcete-li přesunout všechny úkoly na jinou nástěnku, použijte <strong>Přesunout na jinou nástěnku</strong> při odstraňování nástěnky.",
+      "Štítky a typy patří nástěnce; vlastní pole patří celému projektu.",
+      "Práce z GitHubu, Jiry, Linearu nebo Trellu se může objevit i na nástěnce; viz <sources>Připojte GitHub, Jiru, Linear nebo Trello</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Nástěnka s názvem Launch board se čtyřmi sloupci: K vyřízení, Probíhá, Kontrola a Hotovo. Karty ukazují svůj typ, štítky, rozpočet, přiřazení — osobu nebo agenta, například Copywriter — počty komentářů a termíny. Epicy jako Fotografie jídelníčku seskupují své úkoly v každém sloupci.",
+      "caption": "Nástěnka v zobrazení Karty. Epicy seskupují své úkoly v každém sloupci."
+    },
+    "phone": {
+      "alt": "Stejná nástěnka v telefonu: název nástěnky, Nový úkol, pás se dvěma nástěnkami a karty ve sloupci K vyřízení.",
+      "caption": "V telefonu jsou nástěnky jako pás nahoře."
+    },
+    "newBoard": {
+      "alt": "Dialog Nová nástěnka s polem Název a ikonou, volbou Sloupce nastavenou na Začít s výchozími sloupci a tlačítkem Vytvořit nástěnku.",
+      "caption": "Vytváření nástěnky."
+    },
+    "columns": {
+      "alt": "Záložka Sloupce nastavení nástěnky: K vyřízení, Probíhá, Kontrola a Hotovo, každý s emotikonou, názvem, fází a tlačítkem Smazat, a řádek pro přidání sloupce.",
+      "caption": "Nastavení nástěnky → Sloupce."
+    },
+    "list": {
+      "alt": "Zobrazení Seznam: každý úkol na jednom řádku s typem, sloupcem, přiřazením, prioritou a termínem; úkoly epiců Alergeny a Fotografie jídelníčku jsou pod nimi odsazeny.",
+      "caption": "Zobrazení Seznam řadí úkoly každého epicu pod něj."
+    },
+    "ticket": {
+      "alt": "Otevřený úkol Napište popisy jídel: název, výňatek, popis, dokumenty, připojené PDF a komentáře od Maya, agenta Copywriter a Toma; vpravo jeho typ, epic, priorita, přiřazení Copywriter, termín, sloupec, štítky a vlastní pole.",
+      "caption": "Úkol přiřazený agentovi s konverzací o něm."
+    },
+    "checklist": {
+      "alt": "Záložka Kontrolní seznam úkolu nazvaná Text jídelníčku, se čtyřmi kroky; první dva jsou zaškrtnuté a mají poznámky o tom, co se zjistilo.",
+      "caption": "Kontrolní seznam, dva kroky hotové."
+    },
+    "fields": {
+      "alt": "Vlastní pole projektu: Rozpočet (€) jako číslo, Obchod jako volba s možnostmi Harbour Street, Old Town a Obě prodejny, a Recept jako odkaz; každé se přepínačem Zobrazit na kartě.",
+      "caption": "Nastavení → Pole."
+    },
+    "projectManager": {
+      "alt": "Záložka Obecné nastavení nástěnky s názvem nástěnky, ikonou, poznámkou, že jde o výchozí nástěnku, sekcí Project Manager s tlačítkem Nastavit s Project Managerem a tlačítkem Smazat nástěnku.",
+      "caption": "Nastavení nástěnky → Obecné, kde je Project Manager."
+    }
+  }
+}
