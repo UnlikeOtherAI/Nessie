@@ -1,0 +1,46 @@
+{
+  "intro": "Yazılım ekipleri, bir plan ile çalışan kod arasındaki boşlukta günler kaybeder: planı görevlere çevirmek, her işi kurmak ve iki saat önce durmuş bir kodlama asistanını, kimsenin görmediği tek bir soruyu sormak için beklemek. Nessie’de CTO adını verdiğiniz bir ajan görevleri yazar, bunları Claude Code ya da Codex ile kendi bilgisayarlarınızda çalıştırır ve sorduğu her soru, siz neredeyseniz oraya ulaşır.",
+  "plan": {
+    "title": "CTO bir planı görevlere çevirir",
+    "text": "CTO’ya neyin yapılmasını istediğinizi, onun sohbetinde ya da proje kanalında söyleyin. Neyi bilmesi gerektiğini sorar, ardından proje panonuza görevleri yazar — açıklamaları, kontrol listeleri, etiketleri ve doğru sütunu — hiçbir şey başlamadan önce sizin okuyabilmeniz için. Proje operatörü izni verildiğinde, yeni panoları, sütunları ve görev iş akışlarını da sizinle birlikte kurar; tam olarak sizin yetkilerinizle ve bir fazlasıyla değil."
+  },
+  "machines": {
+    "title": "Görevler kendi makinelerinize gider",
+    "text": "İş, siz söylediğinizde başlar. Bir görevi CTO’ya atayın ya da iş akışının aldığı sütuna taşıyın; CTO, kullanabileceği bilgisayarlardan birinde Claude Code, Codex ya da kurulu başka bir aracı açar: ofisteki derleme Mac’i, bir Linux makinesi ya da kendi dizüstü bilgisayarınız. Bu bilgisayarın araçları ve oturumlarıyla deponuzda çalışır, sizinle birlikte Proje Yöneticisi’nin yazdığı iş akışını izler ve iş bittiğinde görevi ilerletir.",
+    "steps": [
+      "<strong>Plan.</strong> İşi siz tarif edersiniz; CTO görevleri yazar.",
+      "<strong>Ata.</strong> Bir görevi atarsınız ya da alma sütununa sürüklersiniz.",
+      "<strong>Derle.</strong> CTO, kullanabileceği bir bilgisayarda bir kodlama oturumu açar.",
+      "<strong>Yanıtla.</strong> Bir komut çalıştırmadan ya da dosyaları değiştirmeden önce sorar; siz Dev’den onaylarsınız.",
+      "<strong>İncele.</strong> Görev İnceleme’ye taşınır ve sonucu siz kontrol edersiniz."
+    ]
+  },
+  "dev": {
+    "title": "Her oturum, canlı ve siz yanıtlarsınız",
+    "text": "Dev, hepsine açılan penceredir. Erişebildiğiniz bilgisayarlardaki her kodlama oturumunu, önce sizi bekleyenlerle birlikte listeler. Birini açarak sohbeti, komutları ve değişiklikleri olduğu anda görebilirsiniz. Claude Code bir komut çalıştırmak, dosyaları değiştirmek, bir soru sormak ya da bir API anahtarına ihtiyaç duymak istediğinde kart tam oradadır: onaylayın, reddedin, yanıtlayın ya da yerine ne yapması gerektiğini yazın. Yapıştırdığınız bir anahtar doğrudan bilgisayara gider ve asla sohbete düşmez. Bir oturum size ihtiyaç duyduğunda, tamamlandığında ya da başarısız olduğunda masaüstünüzde ya da telefonunuzda bir bildirim alırsınız."
+  },
+  "computers": {
+    "title": "Nessie Computer: makineniz, kendi kurallarınız",
+    "text": "Nessie Computer, bir Mac, PC ya da Linux makinesini CTO’nun üzerinde çalışabileceği bir makineye çeviren küçük uygulamadır. Nessie’ye dışarı doğru bağlanır; bu yüzden hiçbir şey ağınıza uzanmaz ve izin verdiği her şey bilgisayarın kendisinde belirlenir.",
+    "items": [
+      "<strong>Neye dokunabileceğini siz seçersiniz.</strong> Klasörler, programlar ve web siteleri bilgisayarda ayarlanır. Claude Code ve Codex hemen çalışabilir; başka herhangi bir program önce sizi sorar.",
+      "<strong>Kimin kullanabileceğini siz seçersiniz.</strong> Kendinize saklayın, kişileri belirtin, bir projeyle paylaşın ya da tüm ekibin kullanmasına izin verin. Her ajanı açıp kapatın.",
+      "<strong>Dilediğiniz an durdurabilirsiniz.</strong> Bilgisayarda duraklatın ya da Nessie’de kapatın; ajanlar orada yeni hiçbir şey başlatmaz.",
+      "<strong>Kendiniz başlattığınız oturumlar da görünür.</strong> Bilgisayarda zaten açık olan Claude Code ve Codex sohbetleri Dev’de görünür ve izin verirseniz ajanlar bunları okuyabilir ve onlara mesaj gönderebilir."
+    ]
+  },
+  "today": {
+    "title": "Bugün neler çalışıyor, neler geliyor",
+    "now": "<strong>Bugün:</strong> CTO’nun görevleri yazması ve üzerinde çalışması, Proje Yöneticisi ile kurulan görev iş akışları, Mac, Windows ve Linux bilgisayarlarında kodlama oturumları, onaylara, sorulara ve gizli bilgilere yanıt verme, bilgisayarları paylaşma ve duraklatma. Her oturum, Yönetici › Bilgisayarlar altındaki bir bilgisayarın sayfasından izlenebilir ve yanıtlanabilir.",
+    "coming": "<strong>Gelecek:</strong> kenar çubuğunda kendi bölümü olarak Dev, ekiplere aşamalı olarak ulaşıyor ve henüz herkesin hesabında yok. Sizinkine ulaşana kadar aynı oturum sayfası Yönetici › Bilgisayarlar’dan açılır. CTO, kendiniz oluşturup tarif ettiğiniz bir ajandır; henüz hazır bir CTO yok."
+  },
+  "start": {
+    "title": "Başlayın",
+    "text": "İşin çalışması gereken makineye Nessie Computer’ı kurun, CTO’nuzu oluşturun ve panonuzun iş akışını kurun. <guide>geliştirme rehberi</guide> her adımı gösterir; kurulum için <setup>Nessie Computer’ı kurma</setup> bölümüne bakın.",
+    "cta": "Davet isteyin"
+  },
+  "figure": {
+    "alt": "Nessie’nin Dev bölümünde bir kodlama oturumu: bir derleme Mac’inde Claude Code, projenin testlerini çalıştırmak istiyor; onaylama ve reddetme düğmeleriyle.",
+    "caption": "Claude Code bir komut çalıştırmadan önce sorar. Sahibi, Dev’den yanıtlar."
+  }
+}

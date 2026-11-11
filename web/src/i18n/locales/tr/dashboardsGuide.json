@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Gösterge panelleri ne için",
+    "text": [
+      "Bir gösterge paneli, bir projenin bağlandığı hizmetlerden ve projenin kendi görevlerinden canlı sayıları gösterir: günde kaç çökme, kaç açık sorun, her hafta ne kadar iş bitti. Bağlı veriler bir zamanlamayla yenilenebilir, her bileşen sayılarının ne kadar eski olduğunu söyler ve projedeki herkes aynı gösterge panelini okur; böylece aynı soruyu iki kez yanıtlamak için kimse bir raporu yeniden hazırlamaz."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Gösterge panelleri</strong>’ni seçin. Sayfa, projenin gösterge panellerini listeler; listenin üstünde <strong>Gösterge panellerinde ara</strong> bulunur.",
+      "Projenin <strong>Genel bakış</strong> sayfasında aynı listeyi açan bir <strong>Gösterge panelleri</strong> karosu ve her gösterge paneli için adının altında yazan canlı bir kare vardır. Bir gösterge panelini açmak için karoyu seçin.",
+      "Bir sohbette, bir ajanın gösterdiği gösterge paneli iletide küçük bir canlı önizleme olarak görünür. Gösterge panelini sohbetin yanında açmak için önizlemeyi seçin; bkz. <share>Bir sohbette paylaşın</share>.",
+      "Açık bir gösterge panelinde <strong>Dashboard Designer</strong>, gösterge panelinin oluşturulup değiştirildiği sohbeti açar."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Bir projeye ihtiyacınız var; bkz. <projects>Projeler</projects>. Projenin üyeleri ile kuruluş sahipleri ve yöneticileri orada bir gösterge paneli oluşturabilir.",
+      "Başka bir hizmetten gelen sayılar için, hizmetin API’sinin web adresini hazır bulundurun ve hizmet bir belirteç istiyorsa onu da. Projenin kendi görevlerinden oluşan bir gösterge paneli ikisine de ihtiyaç duymaz."
+    ]
+  },
+  "build": {
+    "title": "Dashboard Designer ile bir tane oluşturun",
+    "text": [
+      "Dashboard Designer, gösterge panelleri oluşturan bir ajandır. İzlemek istediğinizi tarif edersiniz; veriyi bulur ve bileşenleri yerleştirir."
+    ],
+    "steps": [
+      "Projenin <strong>Gösterge panelleri</strong> bölümünü açın ve <strong>Dashboard Designer’a sor</strong>’u seçin. Henüz gösterge paneli olmayan bir projede <strong>Gösterge paneli sohbeti başlat</strong> aynı işi yapar. Yeni gösterge paneli, yanında Dashboard Designer sohbetiyle birlikte açılır.",
+      "Ne görmek istediğinizi ve sayıların nereden geldiğini sade bir dille söyleyin. Örneğin: \"Hata izleyicimizden https://errors.example.com/api adresindeki günlük çökmeleri ve en yaygın açık sorunları göster\" ya da \"Bu çeyrekte her hafta kaç görev bitirdik?\"",
+      "Dashboard Designer veriyi okur, döndürdüğünü kontrol eder, gösterge panelini oluşturur ve ona bir ad verir. Sizden bir şeye ihtiyaç duyduğunda sorar.",
+      "Gösterge paneli hazır olduğunda, Dashboard Designer onu sohbette canlı bir önizleme olarak gösterir ve ne oluşturduğunu söyler. Sohbetin yanındaki gösterge paneli, her bileşen eklendikçe dolar.",
+      "Bir şeyi değiştirmek için aynı sohbette söyleyin: \"trendi daha uzun yap\", \"tabloları yan yana koy\", \"açık sorunlar için bir kart ekle\". Gösterge paneli yerinde değişir."
+    ],
+    "after": [
+      "Bir CSV, JSON ya da Excel dosyası da ekleyip bunun gösterge panelini isteyebilirsiniz. İçe aktarılan bir dosya yenilenmez: gösterge paneli, eklediğiniz andaki haliyle dosyayı gösterir.",
+      "Sohbet gösterge paneline aittir. Başlığında <strong>Bu gösterge paneline erişebilen herkesle paylaşıldı</strong> yazar: hepsi onu okuyabilir ve içine yazabilir. Gösterge panelinin üstündeki <strong>Dashboard Designer</strong> ile istediğiniz zaman yeniden açın.",
+      "<strong>Değişiklikleri takip et</strong> açıkken gösterge paneli, az önce değişen bileşenleri çerçeveler ve ilkine kaydırır. Olduğunuz yerde kalmak isterseniz gösterge panelinin üstünden kapatın."
+    ]
+  },
+  "widgets": {
+    "title": "Bir gösterge paneli neler gösterebilir",
+    "text": [
+      "Bir gösterge paneli bileşenlerden oluşur ve her tür bir soruyu yanıtlar. Bunları bu sözcüklerle ya da kendi sözlerinizle isteyin."
+    ],
+    "items": [
+      "<strong>Sayı kartı</strong>: sayının şu anda ne olduğu. Bir kart ayrıca sayının önceki bir döneme göre ne kadar değiştiğini, sayının altında küçük bir trend çizgisini, bir simgeyi ve bir ayrıntı satırını da gösterebilir. Değişim iyi bir haberse yeşil, değilse kırmızı görünür; bu yüzden hatalardaki bir düşüş yeşil gösterilir.",
+      "<strong>Trend</strong>: bir sayının zamanla nasıl değiştiğini; bir çizgi, dolgulu bir alan ya da her dönem için, örneğin bir gün için, bir sütun olarak gösterir.",
+      "<strong>Dağılım</strong>: bir sayının kategorilere nasıl bölündüğünü; her etiket ve değeri yazılı olan sıralı çubuklarla gösterir.",
+      "<strong>Bileşim</strong>: her kategorinin oluşturduğu payı bir halka olarak gösterir.",
+      "<strong>Hedef</strong>: mevcut değerin hedefine ne kadar yakın olduğunu gösterir.",
+      "<strong>Korelasyon</strong>: iki ölçümün birbiriyle nasıl ilişkili olduğunu bir nokta grafiği olarak gösterir.",
+      "<strong>Tablo</strong>: kayıtların kendisi. Bir hücre, kaydı yeni bir sekmede açan bir bağlantı, renkli bir durum etiketi ya da sütundaki en büyüğe göre boyutunu gösteren çubuklu bir sayı olabilir. Gösterdiğinden daha fazla satır içeren bir tablo, kaç satır daha olduğunu söyler.",
+      "<strong>Durum</strong>: bir şeyin <strong>Sorunsuz</strong>, <strong>Uyarı</strong> ya da <strong>Hatalı</strong> olup olmadığını ve bunun ne zamandan beri böyle olduğunu gösterir."
+    ],
+    "after": [
+      "Dashboard Designer, bir gösterge panelinin en üstüne kısa bir not ve bir bileşenin başlığının yanına küçük bir durum etiketi de ekleyebilir."
+    ]
+  },
+  "arrange": {
+    "title": "Kendiniz düzenleyin",
+    "steps": [
+      "Gösterge panelini açın ve <strong>Düzenle</strong>’yi seçin. Arka plan noktalı bir ızgaraya dönüşür.",
+      "Taşımak için bir bileşeni üst kenarından sürükleyin. Bileşenler ızgaraya oturur; diğerleri yer açmak için hareket eder.",
+      "Yeniden boyutlandırmak için bir bileşenin sağ kenarını, alt kenarını ya da sağ alt köşesini sürükleyin. Her bileşen türünün bir en küçük ve bir en büyük boyutu vardır.",
+      "<strong>Bitti</strong>’yi seçin."
+    ],
+    "after": [
+      "Düzenleme her sürükleme ya da yeniden boyutlandırmanın sonunda kaydedilir: başlığın altındaki satır önce <strong>Kaydediliyor…</strong>, ardından <strong>Kaydedildi</strong> yazar. <strong>Bitti</strong> yalnızca düzenlemeden çıkar; kaydedilecek ya da atılacak bir şey yoktur. Siz düzenlerken bir başkası gösterge panelini değiştirdiyse, satır <strong>Az önce bir başkası tarafından güncellendi</strong> der ve gösterge paneli onların değişikliğiyle yeniden yüklenir.",
+      "Bir gösterge paneli geniş, orta ve telefon genişliğindeki ekranlar için ayrı bir düzen tutar. Baktığınız düzeni düzenlersiniz.",
+      "<strong>Geçmiş</strong>, gösterge paneline yapılan değişikliklerin listesi olan <strong>Sürümler</strong>’i açar: her birinin ne zaman yapıldığı, neyin değiştiği ve bunu bir ajanın yapıp yapmadığı. Yeniden düzenlemenin tek bir oturumu bir sürüm sayılır. Liste bir kayıttır; önceki bir sürüme geri dönmek için bir denetim yoktur.",
+      "Bir sohbetin yanında açılan bir gösterge paneli de aynı şekilde düzenlenir; <strong>Düzeni düzenle</strong> ve <strong>Bitti</strong> ile."
+    ]
+  },
+  "addWidget": {
+    "title": "Bir bileşeni kendiniz ekleyin",
+    "text": [
+      "Değiştirebildiğiniz her gösterge paneline elle bileşen ekleyebilirsiniz. Sıfırdan başlamak için projenin <strong>Gösterge panelleri</strong> bölümünde <strong>Boş gösterge paneli</strong>’ni seçin; yeni gösterge paneli açılır ve <strong>Henüz bileşen yok</strong> yazar."
+    ],
+    "steps": [
+      "<strong>Düzenle</strong>’yi, ardından <strong>Bileşen ekle</strong>’yi seçin. Henüz bileşeni olmayan bir gösterge panelinde <strong>Bir bileşeni kendim ekleyeyim</strong> ikisini birden yapar.",
+      "<strong>Bileşen ekle</strong> paneli sekiz türü, her birinin yanıtladığı soruyla birlikte listeler: örneğin <strong>Sayı kartı</strong>, \"Sayı şu anda ne?\" sorusuyla. Birini seçin. <strong>← farklı bir tür seçin</strong>, sizi listeye geri götürür.",
+      "Bileşene bir <strong>Başlık</strong> verin ve <strong>Veri kaynağı</strong>’nı zaten bağlı olan kaynaklar arasından seçin.",
+      "Bileşenin okuyacağı sütunları seçin. Panel yalnızca türün ihtiyaç duyduğunu sorar ve yalnızca doğru türdeki sütunları sunar: bir <strong>Değer</strong>; bir trend için <strong>Zaman ekseni</strong>; bir dağılım ya da bileşim için <strong>Kategori</strong>; bir hedef için <strong>Mevcut değer</strong> ve <strong>Hedef değer</strong>; bir korelasyon için <strong>X değeri</strong> ve <strong>Y değeri</strong>; bir durum için <strong>Durum sütunu</strong>. Bir tablo, kaynağın ilk altı sütununu alır.",
+      "Bir sayı kartı için isterseniz bir <strong>Kart simgesi</strong> seçin. Rengin sayı hakkında bir şey söylemesi gerektiğinde <strong>Ton</strong>’u <strong>Nötr</strong>, <strong>Vurgu</strong>, <strong>Bilgi</strong>, <strong>Başarılı</strong>, <strong>Uyarı</strong> ya da <strong>Tehlike</strong> olarak ayarlayın.",
+      "<strong>Bileşen ekle</strong>’yi seçin. Bileşen gösterge panelinin altında görünür; ait olduğu yere sürükleyin."
+    ],
+    "after": [
+      "Panel, bileşeni en sade biçimiyle ekler ve zaten var olan kaynakları kullanır. Yeni bir kaynak bağlamak, bir bileşeni değiştirmek ya da kaldırmak ya da önceki bir dönemle karşılaştırma, bir kartta trend çizgisi, çizgi yerine sütunlar ya da bir tabloda durum etiketleri eklemek için Dashboard Designer’a sorun."
+    ]
+  },
+  "upToDate": {
+    "title": "Güncel tutun",
+    "text": [
+      "Bağlı bir hizmet bir zamanlamayla yeniden okunabilir. Dashboard Designer’a ne sıklıkla olacağını söyleyin: \"hata sayılarını 15 dakikada bir yenile\". Zamanlaması olmayan bir kaynak, son okumasındaki sayıları korur. Her bileşen sayılarının ne zaman getirildiğini gösterir ve çok eskidiklerinde <strong>Eski</strong> yazar.",
+      "Bir hizmeti yeniden okumaktan daha fazlası olan işler için — örneğin her Pazartesi haftanın bitmiş görevlerini sayıp gösterge panelini güncellemek — gösterge panelinin sohbetinde Dashboard Designer’dan zamanlanmış bir güncelleme isteyin ve ne yapması gerektiğini ve ne zaman yapması gerektiğini söyleyin.",
+      "Zamanlanmış güncellemeler, sohbetin <strong>Tetikleyiciler</strong> bölümünde <strong>Zamanlamalar</strong> altında her biri talimatlarıyla birlikte listelenir. Liste salt okunurdur. İstediğiniz bir güncellemeyi değiştirmek ya da iptal etmek için sohbette isteyin.",
+      "Zamanlanmış bir güncelleme, onu isteyen kişinin erişimiyle çalışır ve her çalıştırmadan önce yeniden kontrol edilir."
+    ]
+  },
+  "token": {
+    "title": "Bir belirteç isteyen bir hizmeti bağlayın",
+    "steps": [
+      "Dashboard Designer’a hangi hizmeti istediğinizi ve bir belirtece ihtiyaç duyduğunu söyleyin. Belirteci sohbete yapıştırmayın.",
+      "Dashboard Designer bağlantıyı kurar, ardından belirteç için kilitli bir alanı olan bir kart gönderir.",
+      "Belirteci alana yapıştırın ve kartı gönderin. Yazarken alan noktalar gösterir."
+    ],
+    "after": [
+      "Belirteç doğrudan bağlantıya gider. Bir daha asla gösterilmez: size de, Dashboard Designer’a da sohbeti okuyan kimseye de; sohbet yalnızca bir belirtecin sağlandığını kaydeder. Bir belirteci değiştirmek için Dashboard Designer’dan yeni bir kart isteyin."
+    ]
+  },
+  "share": {
+    "title": "Bir sohbette paylaşın",
+    "text": [
+      "Dashboard Designer, bir gösterge paneli bu gösterge panelinin kendi projesindeki bir sohbette gösterebilir. Okuyan herkes, iletide tam gösterge paneliyle aynı bileşenleri ve aynı sayıları içeren küçük bir canlı önizleme görür.",
+      "Gösterge panelini sohbetin yanında tam boyutta açmak için önizlemeyi seçin; sohbet yanında kullanılmaya devam eder. Gösterge panelinin altında <strong>Kaynak notları</strong>, verinin nereden geldiğini listeler. <strong>Gösterge paneli çalışma alanını kapat</strong> onu kapatır; telefonda sohbete dönmek için geri gidin.",
+      "Bir gösterge panelini paylaşmak, kimseye sahip olmadığı bir erişim vermez. Önizleme gösterge panelini her okuyan için ayrı ayrı yükler; bu nedenle gösterge paneline açamayan biri, onun yerinde <strong>Gösterge paneli kullanılamıyor — artık ona erişiminiz olmayabilir.</strong> yazısını ve sayılarının hiçbirini görmez."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Canlı</strong>, bir zamanla birlikte: sayılar güncel. Zaman, en son ne zaman getirildiklerini gösterir; \"az önce\" ya da \"5 dk önce\" gibi. Dar bir kart yalnızca renkli noktayı gösterir; sözcükleri okumak için üzerine gelin.",
+      "<strong>Eski</strong>, bir zamanla birlikte: sayılar olması gerekenden daha eski, çünkü kaynak çok uzun süredir yenilenmedi. Hâlâ getirilen son sayılar ve bileşen soluklaştırılır.",
+      "<strong>Anlık görüntü</strong>, bir zamanla birlikte: o andaki sayıların bir kopyası. Anlık görüntü güncellenmez.",
+      "<strong>Veri dönmedi</strong>: son yenileme çalıştı ve hizmet hiç satır göndermedi.",
+      "<strong>Yenileme başarısız</strong>, bir zamanla birlikte: son yenileme çalışmadı ve bileşen verilen zamandaki sayıları gösterir. <strong>Yeniden dene</strong> tekrar dener.",
+      "<strong>Veri kullanılamıyor</strong>: yenileme çalışmadı ve gösterilecek önceki sayı yok.",
+      "<strong>İlk yenilemesi bekleniyor</strong>: kaynak henüz hiçbir şey getirmedi.",
+      "<strong>Bu veriyi göremezsiniz</strong>: gösterge panelini açabilirsiniz, ama bu bileşenin arkasındaki verilere erişiminiz yok. Gösterge panelinin sahibine sorun.",
+      "<strong>Bu bileşen gösterilemiyor</strong>: Nessie bileşeni verisinden şu haliyle çizemez; örneğin hizmet artık farklı sütunlar döndürdüğü için.",
+      "<strong>Sorunsuz</strong>, <strong>Uyarı</strong>, <strong>Hatalı</strong>, <strong>Bilinmiyor</strong>: bir durum bileşeninin söylediği. <strong>Bilinmiyor</strong>, hizmetin bileşenin hiçbir anlam veremediği bir değer döndürdüğü anlamına gelir.",
+      "<strong>Değişiklikleri takip et</strong>: az önce değişen bileşenleri çerçeveler ve ilkine kaydırır.",
+      "<strong>bir ajan tarafından oluşturuldu</strong>: gösterge panelleri listesinde, bir ajanın oluşturduğu gösterge paneli."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir gösterge paneli tek bir projeye aittir. Projenin üyeleri ile kuruluş sahipleri ve yöneticileri onu ve sohbetini açabilir. Başka bir ekipteki hiç kimse onu görmez.",
+      "Bir gösterge panelini değiştirmek, onu oluşturan kişiye ve kuruluş sahiplerine ve yöneticilerine aittir.",
+      "Bir proje arşivlendiğinde gösterge panelleri yine okunabilir, ama kimse onları düzenleyemez ve proje geri yüklenene kadar sahip oldukları verileri korurlar.",
+      "Bir gösterge paneli yalnızca sekiz bileşen türünden oluşturulur. Kendi kodunu çalıştıramaz, içinde başka bir web sitesi yükleyemez ya da kendi renklerini ve biçimlendirmesini alamaz; renkler Nessie’nin kendi setinden gelir.",
+      "Bir gösterge panelini silmek için <strong>Düzenle</strong>’yi, ardından <strong>Gösterge panelini sil</strong>’i seçin ve onaylayın. Bu, gösterge panelini, paylaşılan sohbetini ve zamanlanmış güncellemelerini kalıcı olarak siler. Düğme yalnızca silmeye yetkili olan kişilerde bulunur."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Reliability adlı bir gösterge paneli. Üstte uzanan bir not var. Altında dört sayı kartı: hata olayları ve çökmeler, her birinin sayının altında küçük bir trend çizgisi; ardından açık sorunlar ve hatalı sürümler. Kartların altında, günlük çökmelerin bir sütun grafiği, projeye göre hataların sıralı çubuklarıyla yan yana. En altta iki tablo başlıyor: her olay sayısının yanında bir çubuk olan en yaygın açık sorunlar ve her satırda renkli bir durum etiketi olan yeni ve yeniden ortaya çıkan sorunlar.",
+      "caption": "Dashboard Designer’ın oluşturduğu bir gösterge paneli: bir not, dört sayı kartı, bir trend, bir dağılım ve iki tablo."
+    },
+    "phone": {
+      "alt": "Aynı Reliability gösterge paneli telefonda, tek sütunda: not, ardından her biri trend çizgisiyle birlikte hata olayları ve çökmeler için sayı kartları ve açık sorunlar ile hatalı sürümler için kartlar.",
+      "caption": "Telefonda bileşenler tek bir sütunda üst üste dizilir."
+    }
+  }
+}
