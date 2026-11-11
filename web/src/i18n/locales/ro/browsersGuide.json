@@ -1,0 +1,92 @@
+{
+  "intro": "Când un agent folosește un browser — pentru a rezerva, comanda, posta sau căuta ceva pe un site web —, puteți urmări fiecare pas din conversație, puteți ține browserul într-o fereastră proprie cât faceți altceva și puteți prelua controlul în orice moment. Agentul așteaptă cât timp aveți controlul și continuă când i-l predați înapoi.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>În conversație.</strong> Cât timp agentul folosește browserul, o imagine live a acestuia se află în colțul din dreapta jos al conversației, deasupra casetei de mesaje.",
+      "<strong>Coloana Browser.</strong> Apăsați <strong>Browser</strong> din bara din dreapta unei conversații cu agentul. Pe telefon, <strong>Browser</strong> se află în antetul conversației.",
+      "<strong>Propriul dvs. browser.</strong> Deschideți conversația cu dvs. înșivă și apăsați <strong>Browser</strong>. Aici vă autentificați în conturile pe care le folosesc agenții.",
+      "<strong>Cine poate folosi un browser.</strong> Deschideți agentul, apoi <strong>Access</strong>, și găsiți comutatorul <strong>Browser</strong> de sub <strong>Cloud browser</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "steps": [
+      "Conectați un cont de browser în cloud. Al dvs. se află sub <strong>Connected accounts</strong> în setările dvs.; un proprietar sau administrator al organizației conectează pe cel al companiei sau al unei echipe sub <strong>Company connections</strong>. Nessie rulează browserele în cloud pe Browserbase.",
+      "Activați <strong>Browser</strong> pe fila <strong>Access</strong> a agentului. Un agent fără el nu deschide niciodată un browser.",
+      "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."
+    ]
+  },
+  "watch": {
+    "title": "Urmăriți-l cum lucrează",
+    "text": "Imaginea din colț este browserul agentului, în direct. Sub ea, o linie spune cine are controlul — <strong>Ada has control</strong> cât timp lucrează agentul — și alături are un buton <strong>Take control</strong>. Apăsați imaginea ca să deschideți browserul în coloana Browser, unde este mai mare.",
+    "alt": "O conversație cu agentul Ada. În colțul din dreapta jos, o imagine live mică a browserului ei, pe site-ul unei companii aeriene, cu „Ada has control” și un buton Take control dedesubt.",
+    "caption": "Ada rezervă un zbor; conversația arată browserul ei în colț."
+  },
+  "dot": {
+    "title": "Ascundeți-l, micșorați-l sau scoateți-l în fereastră",
+    "text": "Treceți cursorul peste punctul mic din colțul de sus al imaginii și el se deschide în trei butoane:",
+    "items": [
+      "<strong>Roșu — Hide preview.</strong> Ascunde imaginea pentru acest browser. Agentul continuă, iar următorul browser pe care îl deschide reapare. Apăsați <strong>Browser</strong> din bară ca să vedeți acest browser.",
+      "<strong>Chihlimbariu — Minimise preview.</strong> Strânge imaginea într-o pastilă mică, în același colț. Apăsați pastila ca să readuceți imaginea.",
+      "<strong>Verde — Open in its own window.</strong> Mută browserul într-o fereastră pe care o puteți plasa oriunde pe ecran."
+    ],
+    "alt": "Imaginea browserului cu punctul din colț deschis într-un buton roșu, unul chihlimbariu și unul verde.",
+    "caption": "Punctul se deschide în Hide preview, Minimise preview și Open in its own window."
+  },
+  "window": {
+    "title": "Țineți-l într-o fereastră proprie",
+    "text": "Fereastra rămâne deasupra celorlalte ferestre, așa că puteți continua să urmăriți în timp ce lucrați într-o altă aplicație. În Nessie Desktop este o fereastră a aplicației; în Chrome și Edge este fereastra picture-in-picture a browserului. Safari și Firefox nu pot crea una, deci acolo folosiți coloana Browser. Cât timp fereastra este deschisă, imaginea din colț se retrage; revine când închideți fereastra.",
+    "videoLabel": "O persoană urmărește cum agentul Ada rezervă un zbor, mută browserul ei într-o fereastră proprie, mărește fereastra, preia controlul ca să aleagă un loc și îl predă înapoi.",
+    "videoCaption": "Acțiunile agentului din acest videoclip sunt scenarizate, pe site-ul unei companii aeriene fictive.",
+    "sizesTitle": "Ce apare la fiecare dimensiune",
+    "sizes": [
+      "<strong>Mică:</strong> doar pagina. Treceți cursorul peste ea ca să vedeți cine are controlul și butonul <strong>Take control</strong>.",
+      "<strong>Mai lată:</strong> <strong>Back</strong>, <strong>Forward</strong>, <strong>Reload</strong>, adresa paginii și cine are controlul.",
+      "<strong>Mai mare:</strong> și filele agentului, de-a lungul părții de sus. Bara ia culoarea paginii pe care o arată."
+    ],
+    "sizesAlt": "Aceeași fereastră de browser în trei dimensiuni: doar pagina; pagina cu back, forward, reload și adresa; iar pagina cu file de-a lungul părții de sus."
+  },
+  "take": {
+    "title": "Preluați controlul și predați-l înapoi",
+    "steps": [
+      "Apăsați <strong>Take control</strong> — pe imaginea din colț, în coloana Browser sau în fereastră. Din colț, browserul se deschide pe tot ecranul.",
+      "Linia spune acum <strong>You have control</strong>, iar un contur verde în jurul ferestrei arată că pagina este a dvs. Faceți clic, derulați și scrieți ca în propriul browser; o fereastră mai mare vă dă și adresa, filele și Back, Forward și Reload.",
+      "Agentul așteaptă: orice încearcă să facă în browser este refuzat până îi predați controlul înapoi. Continuă să citească conversația, așa că spuneți-i ce ați schimbat.",
+      "Apăsați <strong>Hand back to Ada</strong>. Agentul continuă de pe pagina așa cum ați lăsat-o."
+    ],
+    "alt": "Fereastra browserului cu „You have control” și un buton Hand back to Ada, un contur verde în jurul ferestrei și locul 12A ales pe pagina companiei aeriene.",
+    "someone": "Dacă linia spune <strong>Someone else has control</strong>, o altă persoană folosește browserul. <strong>Take control</strong> rămâne estompat până își predă controlul înapoi."
+  },
+  "signIn": {
+    "title": "Autentificări și parole",
+    "items": [
+      "<strong>Autentificați-vă o dată.</strong> Deschideți conversația cu dvs. înșivă, apăsați <strong>Browser</strong>, alegeți <strong>Team</strong> și autentificați-vă în contul respectiv, așa cum faceți întotdeauna. Nessie vă cere să confirmați că autentificarea este partajată cu toată echipa. De atunci, agenții cu acces la browser lucrează în acel cont.",
+      "<strong>Personalul rămâne personal.</strong> Alegeți <strong>Personal</strong> pentru conturile dvs. proprii. Ele sunt folosite doar în conversațiile dvs. private cu propriii agenți.",
+      "<strong>Parolele rămân la oameni.</strong> Când o pagină cere o parolă sau un cod, agentul vi le cere printr-un card în conversație. Ce tastați ajunge direct în câmpul din pagina respectivă; agentul nu îl vede niciodată, iar acesta nu este păstrat în conversație."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "note": "Ada este numele agentului.",
+    "items": [
+      { "term": "Ada has control", "meaning": "Agentul lucrează în browser. Puteți urmări sau puteți prelua controlul." },
+      { "term": "You have control", "meaning": "Folosiți browserul. Agentul așteaptă până îi predați controlul înapoi." },
+      { "term": "You have control in another window", "meaning": "Ați preluat controlul într-o altă fereastră sau filă. <strong>Take control here</strong> îl mută în aceasta." },
+      { "term": "Someone else has control", "meaning": "O altă persoană folosește browserul. Puteți urmări până își predă controlul înapoi." },
+      { "term": "No one has control", "meaning": "Browserul este deschis, iar nimeni nu îl folosește." },
+      { "term": "View only", "meaning": "Puteți urmări acest browser, dar nu îl puteți folosi; doar proprietarul lui privat îl poate folosi." },
+      { "term": "Browser closed", "meaning": "Agentul a terminat cu browserul. O fereastră proprie se închide singură puțin mai târziu." }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Imaginea din colț se actualizează la fiecare o secundă și jumătate; coloana Browser și o fereastră proprie se actualizează mai des.",
+      "Imaginea din colț doar urmărește. Dacă închideți fereastra în care lucrați, controlul dvs. se încheie singur, iar agentul poate continua.",
+      "Pe telefon, sau când conversația este foarte îngustă, nu există imagine în colț; folosiți <strong>Browser</strong> din antetul conversației.",
+      "Capturile de ecran și fișierele pe care le descarcă agentul sunt salvate în Documents, unde le poate vedea echipa dvs.",
+      "Nessie Browser, browserul încorporat în Nessie de pe propriul dvs. computer, se deschide deja ca o fereastră proprie. Încă nu afișează o imagine în conversație."
+    ]
+  }
+}

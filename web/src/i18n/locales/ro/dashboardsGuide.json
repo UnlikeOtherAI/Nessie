@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "La ce servesc tablourile de bord",
+    "text": [
+      "Un tablou de bord arată cifre live din serviciile conectate de un proiect și din tichetele proiectului: blocări pe zi, probleme deschise, cât lucru s-a încheiat în fiecare săptămână. Datele conectate se pot reîmprospăta după un program, fiecare widget spune cât de vechi sunt cifrele lui, iar toți cei din proiect citesc același tablou de bord, astfel încât nimeni nu reface un raport ca să răspundă de două ori la aceeași întrebare."
+    ]
+  },
+  "where": {
+    "title": "Unde le găsiți",
+    "items": [
+      "În <strong>Projects</strong>, extindeți un proiect și alegeți <strong>Dashboards</strong>. Pagina listează tablourile de bord ale proiectului, cu <strong>Search dashboards</strong> deasupra listei.",
+      "<strong>Overview</strong> al proiectului are un cadru <strong>Dashboards</strong>, care deschide aceeași listă, și un cadru live pentru fiecare tablou de bord, cu numele lui dedesubt. Alegeți un cadru ca să deschideți tabloul respectiv.",
+      "Într-o conversație, un tablou de bord arătat de un agent apare ca o mică previzualizare live în mesaj. Alegeți previzualizarea ca să deschideți tabloul alături de conversație; vedeți <share>Partajați unul într-o conversație</share>.",
+      "Pe un tablou de bord deschis, <strong>Dashboard Designer</strong> deschide conversația în care este construit și modificat tabloul."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "text": [
+      "Aveți nevoie de un proiect; vedeți <projects>Projects</projects>. Membrii proiectului, precum și proprietarii și administratorii organizației, pot crea un tablou de bord în el.",
+      "Pentru cifrele dintr-un alt serviciu, pregătiți adresa web a API-ului serviciului și, dacă serviciul cere unul, un token. Un tablou de bord cu tichetele proiectului nu are nevoie de niciunul."
+    ]
+  },
+  "build": {
+    "title": "Construiți unul cu Dashboard Designer",
+    "text": [
+      "Dashboard Designer este un agent care construiește tablouri de bord. Descrieți ce doriți să urmăriți; el găsește datele și aranjează widgeturile."
+    ],
+    "steps": [
+      "Deschideți <strong>Dashboards</strong> al proiectului și alegeți <strong>Ask Dashboard Designer</strong>. Într-un proiect fără tablouri de bord, <strong>Start a dashboard chat</strong> face același lucru. Un tablou nou se deschide cu conversația Dashboard Designer alături.",
+      "Spuneți în cuvinte simple ce doriți să vedeți și de unde vin cifrele. De exemplu: „Arată blocările pe zi și cele mai frecvente probleme deschise din sistemul nostru de erori, la https://errors.example.com/api”, sau „Câte tichete am încheiat în fiecare săptămână în acest trimestru?”",
+      "Dashboard Designer citește datele, verifică ce returnează, construiește tabloul de bord și îi dă un nume. Când are nevoie de ceva de la dumneavoastră, vă întreabă.",
+      "Când tabloul este gata, Dashboard Designer îl arată în conversație ca previzualizare live și spune ce a construit. Tabloul alături de conversație se completează pe măsură ce este adăugat fiecare widget.",
+      "Ca să modificați ceva, spuneți-o în aceeași conversație: „fă trendul mai înalt”, „pune tabelele unul lângă altul”, „adaugă un card pentru probleme deschise”. Tabloul se schimbă pe loc."
+    ],
+    "after": [
+      "Puteți atașa și un fișier CSV, JSON sau Excel și puteți cere un tablou de bord din el. Un fișier importat nu se reîmprospătează: tabloul arată fișierul așa cum era când l-ați atașat.",
+      "Conversația aparține tabloului de bord. Antetul ei spune <strong>Shared with everyone who can access this dashboard</strong>: toți pot citi și scrie în ea. Redeschideți-o oricând cu <strong>Dashboard Designer</strong> din partea de sus a tabloului.",
+      "Cât timp <strong>Follow changes</strong> este activat, tabloul conturează widgeturile care tocmai s-au schimbat și derulează până la primul. Dezactivați-l din partea de sus a tabloului dacă preferați să rămâneți unde sunteți."
+    ]
+  },
+  "widgets": {
+    "title": "Ce poate arăta un tablou de bord",
+    "text": [
+      "Un tablou de bord este alcătuit din widgeturi, iar fiecare tip răspunde la o singură întrebare. Cereți-le cu aceste cuvinte sau cu ale dumneavoastră."
+    ],
+    "items": [
+      "<strong>Number card</strong>: cât este cifra acum. Un card poate arăta și cât s-a schimbat față de o perioadă anterioară, o mică linie de trend sub cifră, o pictogramă și o linie de detaliu. Schimbarea este verde când este o veste bună și roșie când nu este, astfel încât o scădere a erorilor apare în verde.",
+      "<strong>Trend</strong>: cum s-a mișcat o cifră în timp, desenată ca o linie, ca o suprafață umplută sau ca o coloană pentru fiecare perioadă, de exemplu o zi.",
+      "<strong>Breakdown</strong>: cum se împarte o cifră pe categorii, ca bare clasate, cu fiecare etichetă și valoare scrise.",
+      "<strong>Composition</strong>: ponderea pe care o are fiecare categorie, sub formă de inel.",
+      "<strong>Target</strong>: cât de aproape este valoarea curentă de ținta sa.",
+      "<strong>Correlation</strong>: cum se leagă două măsuri, ca un grafic cu puncte.",
+      "<strong>Table</strong>: înregistrările propriu-zise. O celulă poate fi un link care deschide înregistrarea într-un tab nou, un cip colorat de stare sau o cifră cu o bară alături, care arată mărimea ei față de cea mai mare din coloană. Un tabel care conține mai multe rânduri decât afișează spune câte mai sunt.",
+      "<strong>Status</strong>: dacă ceva este <strong>OK</strong>, <strong>Warning</strong> sau <strong>Failing</strong> și din ce moment."
+    ],
+    "after": [
+      "Dashboard Designer poate pune și o scurtă notă în partea de sus a unui tablou de bord, precum și un mic cip de stare lângă titlul unui widget."
+    ]
+  },
+  "arrange": {
+    "title": "Aranjați-l singur",
+    "steps": [
+      "Deschideți tabloul de bord și alegeți <strong>Edit</strong>. Fundalul devine o grilă punctată.",
+      "Trageți un widget de marginea de sus ca să-l mutați. Widgeturile se fixează pe grilă, iar celelalte se mută ca să facă loc.",
+      "Trageți de marginea din dreapta, de cea de jos sau de colțul din dreapta jos al unui widget ca să-i schimbați dimensiunea. Fiecare tip de widget are o dimensiune minimă și una maximă.",
+      "Alegeți <strong>Done</strong>."
+    ],
+    "after": [
+      "Aranjamentul se salvează la sfârșitul fiecărei trageri sau redimensionări: linia de sub titlu spune <strong>Saving…</strong>, apoi <strong>Saved</strong>. <strong>Done</strong> doar iese din editare, așa că nu există nimic de salvat sau de anulat. Dacă altcineva a modificat tabloul cât timp l-ați aranjat, linia spune <strong>Updated by someone else just now</strong>, iar tabloul se reîncarcă cu modificarea lor.",
+      "Un tablou de bord păstrează un aranjament separat pentru ecrane late, medii și de lățimea unui telefon. Aranjați-l pe cel pe care îl priviți.",
+      "<strong>History</strong> deschide <strong>Versions</strong>, lista modificărilor tabloului: când a fost făcută fiecare, ce s-a schimbat și dacă a făcut-o un agent. O sesiune de rearanjare contează ca o singură versiune. Lista este un registru; nu are niciun control pentru a reveni la o versiune anterioară.",
+      "Un tablou de bord deschis alături de o conversație se aranjează în același mod, cu <strong>Edit layout</strong> și <strong>Done</strong>."
+    ]
+  },
+  "addWidget": {
+    "title": "Adăugați singur un widget",
+    "text": [
+      "Puteți adăuga widgeturi manual în orice tablou de bord pe care îl puteți modifica. Ca să porniți de la zero, alegeți <strong>Blank dashboard</strong> în <strong>Dashboards</strong> al proiectului; tabloul nou se deschide și spune <strong>No widgets yet</strong>."
+    ],
+    "steps": [
+      "Alegeți <strong>Edit</strong>, apoi <strong>Add widget</strong>. Pe un tablou fără widgeturi, <strong>Add a widget yourself</strong> face ambele.",
+      "Panoul <strong>Add a widget</strong> listează cele opt tipuri, fiecare cu întrebarea la care răspunde: <strong>Number card</strong>, de exemplu, cu „Care este cifra acum?”. Alegeți unul. <strong>← choose a different kind</strong> vă readuce la listă.",
+      "Dați widgetului un <strong>Title</strong> și alegeți <strong>Data source</strong> dintre sursele deja conectate.",
+      "Alegeți coloanele pe care le citește widgetul. Panoul cere doar ce are nevoie tipul respectiv și oferă doar coloane de tipul potrivit: o <strong>Value</strong>; pentru un trend, <strong>Time axis</strong>; pentru un breakdown sau o composition, <strong>Category</strong>; pentru un target, <strong>Current value</strong> și <strong>Target value</strong>; pentru o correlation, <strong>X value</strong> și <strong>Y value</strong>; pentru un status, <strong>State column</strong>. Un tabel ia primele șase coloane ale sursei.",
+      "Pentru un number card, alegeți o <strong>Card icon</strong> dacă doriți una. Setați <strong>Tone</strong> la <strong>Neutral</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Success</strong>, <strong>Warning</strong> sau <strong>Danger</strong> atunci când culoarea trebuie să spună ceva despre cifră.",
+      "Alegeți <strong>Add a widget</strong>. Widgetul apare la baza tabloului; trageți-l acolo unde trebuie."
+    ],
+    "after": [
+      "Panoul adaugă un widget în forma lui cea mai simplă și folosește surse care există deja. Pentru a conecta o sursă nouă, pentru a modifica sau elimina un widget ori pentru a adăuga o comparație cu o perioadă anterioară, o linie de trend pe un card, coloane în locul unei linii sau cipuri de stare într-un tabel, cereți-le lui Dashboard Designer."
+    ]
+  },
+  "upToDate": {
+    "title": "Mențineți-l la zi",
+    "text": [
+      "Un serviciu conectat poate fi citit din nou după un program. Spuneți-i lui Dashboard Designer cât de des: „reîmprospătează cifrele de erori la fiecare 15 minute”. O sursă fără program păstrează cifrele din ultima citire. Fiecare widget arată când au fost aduse cifrele lui și spune <strong>Stale</strong> odată ce sunt prea vechi.",
+      "Pentru lucru care înseamnă mai mult decât citirea din nou a unui serviciu, de exemplu numărarea tichetelor încheiate în fiecare luni și actualizarea tabloului, cereți-i lui Dashboard Designer, în conversația tabloului, o actualizare programată și spuneți ce trebuie să facă și când.",
+      "Actualizările programate sunt listate în secțiunea <strong>Triggers</strong> a conversației, sub <strong>Schedules</strong>, fiecare cu instrucțiunile sale. Lista este doar pentru citire. Ca să modificați sau să anulați o actualizare pe care ați cerut-o, cereți în conversație.",
+      "O actualizare programată rulează cu accesul persoanei care a cerut-o, verificat din nou înainte de fiecare rulare."
+    ]
+  },
+  "token": {
+    "title": "Conectați un serviciu care cere un token",
+    "steps": [
+      "Spuneți-i lui Dashboard Designer ce serviciu doriți și că are nevoie de un token. Nu lipiți tokenul în conversație.",
+      "Dashboard Designer configurează conexiunea, apoi publică un card cu un câmp blocat pentru token.",
+      "Lipiți tokenul în câmp și trimiteți cardul. Câmpul arată puncte pe măsură ce tastați."
+    ],
+    "after": [
+      "Tokenul ajunge direct în conexiune. Nu mai este afișat niciodată: nici dumneavoastră, nici Dashboard Designer și nici cuiva care citește conversația, care înregistrează doar că a fost furnizat un token. Ca să înlocuiți un token, cereți lui Dashboard Designer un card nou."
+    ]
+  },
+  "share": {
+    "title": "Partajați unul într-o conversație",
+    "text": [
+      "Dashboard Designer poate arăta un tablou de bord într-o conversație a proiectului tabloului. Oricine citește vede o mică previzualizare live în mesaj, cu aceleași widgeturi și aceleași cifre ca tabloul complet.",
+      "Alegeți previzualizarea ca să deschideți tabloul la dimensiune completă alături de conversație, care rămâne utilizabilă lângă el. Sub tablou, <strong>Source notes</strong> listează de unde au venit datele. <strong>Close dashboard workspace</strong> îl închide; pe telefon, mergeți înapoi ca să reveniți în conversație.",
+      "Arătarea unui tablou de bord nu acordă nimănui acces pe care nu îl avea. Previzualizarea încarcă tabloul separat pentru fiecare cititor, astfel încât cine nu poate deschide tabloul vede în locul lui <strong>Dashboard unavailable — you may not have access to it any more.</strong> și niciuna dintre cifrele lui."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Live</strong>, cu o oră: cifrele sunt actuale. Ora este când au fost aduse ultima dată, de exemplu „chiar acum” sau „acum 5 min”. Un card îngust arată doar punctul colorat; treceți cursorul peste el ca să citiți cuvintele.",
+      "<strong>Stale</strong>, cu o oră: cifrele sunt mai vechi decât ar trebui, pentru că sursa nu s-a reîmprospătat prea mult timp. Sunt încă ultimele aduse, iar widgetul este estompat.",
+      "<strong>Snapshot</strong>, cu o oră: o copie a cifrelor așa cum erau în acel moment. Un snapshot nu se actualizează.",
+      "<strong>No data returned</strong>: ultima reîmprospătare a reușit, iar serviciul nu a trimis niciun rând.",
+      "<strong>Refresh failed</strong>, cu o oră: ultima reîmprospătare nu a reușit, iar widgetul arată cifrele din momentul indicat. <strong>Retry</strong> încearcă din nou.",
+      "<strong>Data unavailable</strong>: reîmprospătarea nu a reușit și nu există cifre mai vechi de arătat.",
+      "<strong>Waiting for its first refresh</strong>: sursa nu a adus încă nimic.",
+      "<strong>You can't see this data</strong>: puteți deschide tabloul, dar nu aveți acces la datele din spatele acestui widget. Întrebați proprietarul tabloului.",
+      "<strong>Can't display this widget</strong>: Nessie nu poate desena widgetul din datele sale în forma actuală, de exemplu pentru că serviciul returnează acum alte coloane.",
+      "<strong>OK</strong>, <strong>Warning</strong>, <strong>Failing</strong>, <strong>Unknown</strong>: ce spune un widget de stare. <strong>Unknown</strong> înseamnă că serviciul a returnat o valoare căreia widgetul nu îi găsește sens.",
+      "<strong>Follow changes</strong>: conturează widgeturile care tocmai s-au schimbat și derulează până la primul.",
+      "<strong>built by an agent</strong>: în lista tablourilor de bord, unul pe care l-a creat un agent."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un tablou de bord aparține unui singur proiect. Membrii proiectului, precum și proprietarii și administratorii organizației, îl pot deschide împreună cu conversația lui. Nimeni dintr-o altă echipă nu îl vede.",
+      "Modificarea unui tablou de bord este rezervată persoanei care l-a creat și proprietarilor și administratorilor organizației.",
+      "Când un proiect este arhivat, tablourile sale de bord pot fi citite în continuare, dar nimeni nu le poate edita, iar ele păstrează datele pe care le aveau până la restaurarea proiectului.",
+      "Un tablou de bord este construit doar din cele opt tipuri de widget. Nu poate rula cod personalizat, nu poate încărca în interiorul său un alt site web și nu își poate stabili singur culorile și stilul; culorile vin din setul propriu al Nessie.",
+      "Ca să ștergeți un tablou de bord, alegeți <strong>Edit</strong>, apoi <strong>Delete dashboard</strong>, și confirmați. Aceasta șterge definitiv tabloul, conversația lui partajată și actualizările sale programate. Butonul există doar pentru persoanele care au voie să-l șteargă."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Un tablou de bord numit Reliability. O notă trece pe toată lungimea de sus. Dedesubt sunt patru number cards: evenimente de eroare și blocări, fiecare cu o mică linie de trend sub cifră, apoi probleme deschise și lansări cu erori. Sub carduri, o diagramă cu coloane a blocărilor pe zi stă alături de bare clasate ale erorilor pe proiect. La bază încep două tabele: cele mai frecvente probleme deschise, cu o bară alături de fiecare număr de evenimente, și probleme noi și reapărute, cu un cip colorat de stare pe fiecare rând.",
+      "caption": "Un tablou de bord construit de Dashboard Designer: o notă, patru number cards, un trend, un breakdown și două tabele."
+    },
+    "phone": {
+      "alt": "Același tablou de bord Reliability pe telefon, pe o singură coloană: nota, apoi number cards pentru evenimentele de eroare și blocări, fiecare cu linia sa de trend, și pentru probleme deschise și lansări cu erori.",
+      "caption": "Pe telefon, widgeturile se așază una sub alta, pe o singură coloană."
+    }
+  }
+}
