@@ -19,7 +19,7 @@
       "<strong>Prijavljuje se osoba, a ne agent.</strong> Otvarate pregledač tima iz svog razgovora, prijavljujete se na nalog kao i uvek i potvrđujete da je prijava deljena s timom. Od tada agenti sa pristupom pregledaču rade na tom nalogu.",
       "<strong>Lozinke ostaju kod ljudi.</strong> Kada stranica traži lozinku ili kod, unosi se preko bezbedne kartice za unos. Agent je nikada ne vidi i ona se nikada ne pojavljuje u razgovoru.",
       "<strong>Lično ostaje lično.</strong> Vaši sopstveni nalozi — lični imejl, banka — koriste se uz ličnu prijavu i samo u vašem privatnom razgovoru sa sopstvenim agentima. Niko drugi u timu do njih ne može da dođe.",
-      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledaču je prekidač na kartici Pristup kod agenta. Agent bez njega nikada ne otvara pregledač."
+      "<strong>Jedan prekidač po agentu.</strong> Pristup pregledaču je prekidač u agentovom <strong>Napredno</strong> → <strong>Pristup</strong>. Agent bez njega nikada ne otvara pregledač."
     ]
   },
   "control": {

@@ -4,7 +4,7 @@
     "title": "Gde ga pronaći",
     "items": [
       "<strong>Pitajte u razgovoru.</strong> Recite agentu šta treba da uradi i kada — „svakog ponedeljka u 8:00 sažmi zadatke iz prošle nedelje“ — i on sam sačuva raspored.",
-      "Stranica agenta → <strong>Raspored</strong> → <strong>Novi okidač</strong>: sve što budi ovog agenta.",
+      "Stranica agenta → <strong>Okidači</strong>: sve što budi ovog agenta, a jednokratni rasporedi koji su već izvršeni vide se pod <strong>Završeno</strong>. <strong>Zamoli … za novi raspored</strong> otvara vaš razgovor sa agentom, koji sam može da podesi raspored; <strong>Dodaj okidač sam</strong> otvara formu za bilo koju vrstu okidača.",
       "<strong>Admin</strong> → <strong>Automatizacije</strong> → <strong>Rasporedi i okidači</strong>: svi okidači u timu, sa filterima po agentu, projektu, vrsti i statusu.",
       "Razgovor sa vašim <strong>Ličnim asistentom</strong> → <strong>Okidači</strong>: okidači koje ste podesili za svog asistenta. Vidite ih samo vi.",
       "Podešavanja kolone na tabli projekta, fascikla dokumenata i podešavanja imejla sandučeta nude okidače koji tamo pripadaju: promena zadatka, promena dokumenta i primljen imejl."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Stavite agenta na raspored",
     "steps": [
-      "Otvorite stranicu agenta → <strong>Raspored</strong> → <strong>Novi okidač</strong>.",
+      "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong>. Da agent sam to podesi, pogledajte <strong>Zakaži iz razgovora</strong> ispod.",
       "Dajte mu <strong>Naziv okidača</strong>, na primer „Jutarnja provera isporuka“, pa pod <strong>Vrsta okidača</strong> izaberite <strong>Raspored</strong>.",
       "Proverite <strong>Agenta</strong> i izaberite <strong>Kanal</strong> u koji objavljuje.",
       "Pod <strong>Režim rasporeda</strong> izaberite <strong>Jednokratno</strong> i vreme pod <strong>Pokreni u</strong>, ili <strong>Cron</strong> za ponavljajući raspored.",
@@ -56,19 +56,23 @@
   "manage": {
     "title": "Pokrenite, pauzirajte ili ispravite okidač",
     "items": [
-      "<strong>Pokreni odmah</strong> ga odmah pokreće; izvršavanje se pojavljuje pod <strong>Nedavne isporuke</strong>.",
+      "<strong>Pokreni odmah</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gde se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>.",
       "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Izmeni</strong> menja njegova podešavanja.",
+      "Raspored postavljen da se izvrši jednom prelazi pod <strong>Završeno</strong> kada prođe njegovo vreme: jedan red sa vremenom izvršavanja i ishodom. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Izmeni</strong> na njegovoj stranici i zadajte novo vreme; vraća se među aktivne rasporede.",
+      "Na kartici <strong>Okidači</strong> agenta, aktivni okidači su uvek svi prikazani, iznad završenih. Lista završenih je podeljena na stranice; menjate ih na dnu. Pod <strong>Automatizacije</strong>, filter <strong>Završeno</strong> ih prikazuje za ceo tim.",
       "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već izvršio ne može se obrisati; umesto toga pauzirajte ga.",
-      "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizujte</strong> ga pokreće ponovo, u vaše ime, kada otklonite uzrok."
+      "Kada se raspored sam zaustavi, njegova stranica kaže zašto i šta da uradite. <strong>Ponovo autorizuj</strong> ga pokreće ponovo, u vaše ime, kada otklonite uzrok."
     ]
   },
   "words": {
     "title": "Šta znače reči",
     "items": [
-      "<strong>Aktivno</strong> — pokrenuće se u sledeće zakazano vreme ili na sledeći događaj.",
-      "<strong>Pauzirano</strong> — neko ga je pauzirao, ili je prošlo vreme <strong>Zaustavi posle</strong>.",
-      "<strong>Greška</strong> — poslednje izvršavanje nije uspelo; stranica kaže zašto.",
-      "<strong>Potrebna ponovna autorizacija</strong> — više ne može da dokaže u čije ime radi, na primer posle promene prijave. Ponovo ga autorizujte da nastavi."
+      "<strong>Uključeno</strong> — pokrenuće se u sledeće zakazano vreme ili na sledeći događaj.",
+      "<strong>Isključeno</strong> — neko ga je pauzirao, ili je ponavljajući raspored prošao svoje vreme <strong>Zaustavi posle</strong>.",
+      "<strong>Završeno</strong> — bio je podešen da se izvrši jednom i to vreme je prošlo. Neće se ponovo izvršiti dok mu ne dodelite novo vreme.",
+      "<strong>Greška</strong> — prestao je da radi; njegova stranica kaže zašto.",
+      "<strong>Potrebna pažnja</strong> — više ne može da dokaže u čije ime radi, na primer posle promene prijave. Ponovo ga autorizujte da nastavi.",
+      "<strong>Pokreće se</strong>, <strong>Uspelo</strong>, <strong>Nije uspelo</strong>, <strong>Otkazano</strong> — šta radi njegovo poslednje izvršavanje, ili kako se završilo."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Pretvorite Sentry probleme u zadatke za greške",
     "steps": [
       "Na tabli projekta napravite tri epika za oblasti koje pratite, na primer Greške - Admin, Greške - API i Greške - Aplikacije. Napravite agenta za trijažu i izaberite njegov model.",
-      "Otvorite stranicu agenta → <strong>Raspored</strong> → <strong>Novi okidač</strong>. Izaberite <strong>Webhook</strong>, pa <strong>Sentry</strong> pod <strong>Izvor webhook-a</strong>.",
+      "Otvorite stranicu agenta → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong>. Izaberite <strong>Webhook</strong>, pa <strong>Sentry</strong> pod <strong>Izvor webhook-a</strong>.",
       "Izaberite <strong>Nessie projekat</strong>, <strong>Tablu</strong> i <strong>Vrstu zadatka</strong> Greška. Pod <strong>Usmeri Sentry projekte u epike</strong> unesite skraćenicu svakog Sentry projekta i izaberite njegov epik.",
       "Držite <strong>Nove i ponovljene probleme</strong> da ograničite saobraćaj. <strong>Svaki događaj greške</strong> zahteva Sentry Business ili Enterprise i pretplatu na webhook za greške.",
       "U Sentry-ju napravite internu integraciju. Nalepite njenu klijentsku tajnu u <strong>Sentry klijentska tajna</strong>, pa pritisnite <strong>Napravi okidač</strong>. Kopirajte dobijenu <strong>Webhook adresu</strong> u Sentry i pretplatite se na webhook-ove za probleme.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Svaki Sentry problem dobija jedan zadatak i početnu analizu. Ponovljeni događaji ažuriraju njegov zapis bez novog izvršavanja modela; ponovna pojava dozvoljava jedno dodatno praćenje po problemu dnevno po UTC-u. Ljudske izmene zadatka ostaju na mestu. Mnogo različitih problema i dalje može da izazove mnogo analiza, pa po potrebi koristite kontrole troškova agenta i tima.",
     "recovery": "Proverite istoriju isporuka na okidaču ako se zadatak ne pojavi. Vratite pristup ili popravite odredište, pa sačuvana isporuka može da se pokuša ponovo. Testirajte iz Sentry-ja; Pokreni odmah nije dostupno. Da biste promenili tajnu, nalepite zamenu i pritisnite Sačuvaj klijentsku tajnu. Sačuvana tajna se nikada ne prikazuje ponovo."
+  },
+  "boardResearch": {
+    "title": "Istražujte jednu kompaniju po jednu sa table",
+    "steps": [
+      "Otvorite stranicu istraživača → <strong>O agentu</strong> i izaberite njegov sopstveni dozvoljeni lokalni model. Koristite dva zasebna agenta u vlasništvu osobe, vidljiva izabranom timu, oba u javnom kanalu projekta table.",
+      "Na kartici <strong>Okidači</strong> koordinatora izaberite <strong>Dodaj okidač sam → Promena zadatka</strong> i napravite pravilo koje preuzima kolonu <strong>Pregled</strong> table. Zadržite postojeći model i pristup koordinatora.",
+      "Na <strong>Okidači → Dodaj okidač sam → Promena zadatka</strong> istraživača izaberite istu tablu, njene kolone za preuzimanje istraživanja i <strong>Dodeli pri preuzimanju</strong>. Kolona Pregled ne sme ni da pokrene ni da završi posao istraživača.",
+      "Uključite <strong>sponzorisano istraživanje kompanija</strong>. Izaberite tačnog koordinatora, kolonu Pregled, pravilo za prijem i dozvoljene CRM alate. Izaberite alate samo za čitanje koje provajder navodi za proveru. Postojeći pristup alatima i dalje važi: dodelite istraživaču radnju <strong>ticket_research_ready</strong> kroz postojeće kontrole <strong>Napredno → Pristup</strong>. Sačuvajte kao osoba koja sponzoriše ovaj posao.",
+      "Dajte istraživaču trajnu listu obaveza za istraživanje i uputstva da sačuva izvorima potkrepljeno CRM istraživanje i kompletan dosije povezan sa zadatkom i CRM-om. Koordinator sada može da postavlja zadatke o kompanijama u izabrane kolone za preuzimanje. Istraživač zadržava jednu celu kompaniju dok izričito ne preda svoje sačuvane dokaze; tablu zanima sledeća kompanija."
+    ],
+    "limits": [
+      "Sačuvani sponzor je odvojen od aktera agenta. Svaki efekat ponovo proverava trenutna prava prvobitnog sponzora u timu, tabli, izvoru, dokumentu i CRM-u. Pauzirajte pravilo ili isključite sponzorstvo da zaustavite dalji rad. Ako nedostaje ovlašćenje, potreban je prvobitni čovek; nedostupna usluga ovlašćenja drži kompaniju za ponovni pokušaj.",
+      "Završen odgovor ili premeštanje u Pregled ne završava istraživanje. Istraživač mora da pročita ceo sačuvani dosije i CRM dokaze, završi listu obaveza za istraživanje i koristi izričitu radnju spremnosti za istraživanje. Koordinator tada prima dokaze u sopstvenoj niti rada na zadatku da ih pregleda i pripremi neposlat kontakt.",
+      "CRM radnja sa neizvesnim ishodom drži tu kompaniju i sledeće preuzimanje istraživača, čak i posle ponovnog pokretanja ili brisanja njegovog starog izvršavanja. Odobreno čitanje ostaje dostupno. Automatsko usklađivanje ili ponavljanje neizvesnih nativnih CRM upisa nije podržano u ovom izdanju; opšta poruka o uspehu ili greška u prenosu ne može da skine zadržavanje.",
+      "Čuvanje ovog dosijea u ovom toku izostavlja automatsko stavljanje AI ugrađivanja u red. Ceo dosije ostaje dostupan kroz veze ka dokumentu zadatka i CRM-a i direktna čitanja. Tekstualni delovi i deterministične veze dokumenata i dalje se čuvaju; semantička pretraga i automatsko prisećanje koji zahtevaju izostavljena ugrađivanja nisu obećani. Ovo je ograničenje specifično za operaciju, a ne trajna zabrana zasebno ovlašćenog indeksiranja.",
+      "Generativni rad koristi lokalnu liniju istraživača koja je odobrena, bez rezervnog prelaska u oblak. Ugrađivanja i indeksiranje na nivou platforme su zasebna granica obrade. Sponzorstvo ne daje istraživaču prava slanja imejla ni Outbox-a i ne nasleđuje nijednu privatnu ispravku ni memoriju koordinatora."
+    ]
   }
 }
