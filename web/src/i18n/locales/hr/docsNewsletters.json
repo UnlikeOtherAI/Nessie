@@ -45,7 +45,8 @@
   "report": {
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
-      "Otvorite poslanu kampanju. <strong>Overview</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i vratilo se, svaki u odnosu na vaš prosjek, prvih 24 sata, koje su poveznice kliknute i zašto su ljudi otišli. <strong>Recipients</strong> popisuje svaku osobu i što je učinila, a <strong>Show</strong> to sužava na, primjerice, sve koji nisu otvorili."
+      "Otvorite poslanu kampanju. <strong>Overview</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i vratilo se, svaki u odnosu na vaš prosjek, prvih 24 sata, koje su poveznice kliknute i zašto su ljudi otišli. <strong>Recipients</strong> popisuje svaku osobu i što je učinila, a <strong>Show</strong> to sužava na, primjerice, sve koji nisu otvorili.",
+      "<strong>Resend…</strong> šalje kampanju ponovno osobama koje su se od tada pridružile popisu ili onima koji je nisu otvorili. <strong>Newsletter</strong> › <strong>Performance</strong> uspoređuje sve vaše kampanje za razdoblje koje odaberete."
     ],
     "figure": {
       "alt": "Izvještaj poslane kampanje, s pločicama za otvorene, kliknute, odjavljene i vraćene poruke te grafikonom prvih 24 sata.",
