@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BoardResearchPolicySchema } from './board-research.js'
 
 import { ExecutorCodingSessionStatusSchema } from '@nessie/executor-protocol/executor-coding-sessions'
 import {
@@ -78,6 +79,7 @@ export const TICKET_TRIGGER_EVENT_TYPES = [
   'labels_changed',
   'assigned',
   'unassigned',
+  'research_ready',
 ] as const
 export type TicketTriggerEventType = (typeof TICKET_TRIGGER_EVENT_TYPES)[number]
 
@@ -97,6 +99,7 @@ export const TICKET_EVENT_FOLLOW_KINDS = {
   labels_changed: 'labels',
   assigned: 'assignee',
   unassigned: 'assignee',
+  research_ready: null,
 } as const satisfies Record<TicketTriggerEventType, TicketFollowKind | null>
 
 /** A column that ends the work: every column of a category, or one column. */
@@ -121,6 +124,7 @@ export const TicketAssignOnPickupSchema = z
 export const TicketChangedStoredConfigSchema = z
   .object({
     boardId: uuid.describe('The board whose tickets this trigger reacts to.'),
+    boardResearch: BoardResearchPolicySchema.nullable().optional(),
     onAssignment: z.boolean().default(false)
       .describe('Start work when a person assigns the ticket to this trigger’s agent.'),
     typeIds: z.array(uuid).default([])
@@ -203,6 +207,7 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   'system_origin',
   // A person's session, but they cannot edit the board.
   'not_board_editor',
+  'research_owned',
   // The trigger's own agent moved its ticket into an end column: its own
   // action wakes nothing, so it cannot loop on itself.
   'own_agent_event',
@@ -258,6 +263,7 @@ export const TICKET_TRIGGER_SKIP_SENTENCES = {
   source_origin: 'Changed on the connected board, so work did not start. A person who can edit the board can start it.',
   system_origin: 'Changed by Nessie itself, so work did not start.',
   not_board_editor: 'Changed by someone who cannot edit this board, so work did not start.',
+  research_owned: 'This agent is still responsible for another company. Its checkpoint or an uncertain action must be resolved first.',
   own_agent_event: 'The agent moved its own ticket, so it was not woken for it.',
   already_in_pickup_column: 'The ticket was already in a start-work column, so moving it between them started nothing.',
   priority_while_queued: 'The ticket is queued: its new priority re-sorts the queue and wakes nothing.',
@@ -339,7 +345,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
       .optional(),
     taskId: uuid,
     eventType: z.enum([
-      ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online',
+      ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online', 'research_resumed',
     ]),
     originKind: z.enum(['session', 'token', 'agent', 'source', 'system']),
     outcome: TicketTriggerDispatchOutcomeSchema,

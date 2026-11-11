@@ -145,7 +145,7 @@ export const createSpace = async (
 }
 
 export const getSpace = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'knowledgeSpace'>,
   organizationId: string,
   spaceId: string,
 ): Promise<KnowledgeSpaceRecord | null> => {

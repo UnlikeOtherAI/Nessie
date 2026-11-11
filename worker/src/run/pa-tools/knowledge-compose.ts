@@ -12,6 +12,7 @@ import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
+import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 
 const MAX_BODY_CHARS = 200_000
 const MAX_LABELS = 16
@@ -107,7 +108,9 @@ export const runKbDocumentComposeTool = async (
     throw new Error('spaceId is required.')
   }
 
-  const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context)
+  const dossier = await prepareBoardResearchDossier(context, { taskId: input.taskId, spaceId })
+  const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context,
+    dossier ? { boardResearchDossier: dossier } : undefined)
   const principal = buildSpaceViewerPrincipal(context)
   const space = await provider.getSpace(organizationId, spaceId)
   if (!space) {
@@ -174,6 +177,7 @@ export const runKbDocumentComposeTool = async (
 
   try {
     const page = await provider.createPage({
+      ...(dossier ? { inferenceOrigin: null } : {}),
       attachmentId: attachment.id,
       authorId: context.agentId,
       authorType: 'agent',

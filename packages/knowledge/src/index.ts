@@ -400,3 +400,5 @@ export { readWorkbookPreview } from './workbook-preview.js'
 export { renderAnnotatedWorkbook } from './annotated-workbook.js'
 export type { OriginalWorkbook, WorkbookRowProgress } from './annotated-workbook.js'
 export { readWorkbookProgress, WORKBOOK_PROGRESS_FIELDS } from './workbook-progress.js'
+
+export { getSpace as readNativeKnowledgeSpace } from './native-space-operations.js'

@@ -98,5 +98,22 @@
     ],
     "limits": "Each Sentry issue gets one ticket and initial analysis. Repeat events update its receipt without another model run; regressions allow one follow-up per issue per UTC day. Human changes to the ticket stay in place. Many distinct issues can still cause many analyses, so use your agent and team spending controls where needed.",
     "recovery": "Check delivery history on the trigger if a ticket does not appear. Restore access or repair its destination and the saved delivery can retry. Test from Sentry; Run now is unavailable. To rotate the secret, paste the replacement and press Save client secret. The saved secret is never shown again."
+  },
+  "boardResearch": {
+    "title": "Research one company at a time from a board",
+    "steps": [
+      "Open the researcher’s page → <strong>About</strong> and select its own admitted local model. Use two separate, person-owned agents visible to the selected team, both in the board’s public project channel.",
+      "On the coordinator’s <strong>Triggers</strong> tab, choose <strong>Add a trigger yourself → Ticket change</strong> and create a rule that picks up the board’s <strong>Review</strong> column. Keep the coordinator’s existing model and access.",
+      "On the researcher’s <strong>Triggers → Add a trigger yourself → Ticket change</strong>, choose the same board, its research pickup columns and <strong>Assign on pickup</strong>. The Review column must neither start nor end the researcher’s work.",
+      "Enable <strong>sponsored company research</strong>. Choose the exact coordinator, Review column, receiving rule and permitted CRM tools. Select provider-declared read-only tools for readback. Existing tool access still applies: grant the researcher’s <strong>ticket_research_ready</strong> action through its existing <strong>Advanced → Access</strong> controls. Save as the person sponsoring this work.",
+      "Give the researcher a durable research Checklist and instructions to save sourced CRM research and a full dossier linked from the ticket and CRM. The coordinator can now place company tickets in the selected pickup columns. The researcher keeps one whole company until it explicitly hands over its saved evidence; the board supplies the next company."
+    ],
+    "limits": [
+      "The saved sponsor is separate from the agent actor. Every effect rechecks the original sponsor’s current team, board, source, document and CRM rights. Pause the rule or turn off sponsorship to stop further work. Missing authority requires the original person; an unavailable authority service holds the company for retry.",
+      "A finished reply or a move to Review does not complete research. The researcher must read back the full saved dossier and CRM evidence, finish the research Checklist and use the explicit research-ready action. The coordinator then receives the evidence in its own ticket work thread to review and prepare unsent outreach.",
+      "A CRM action with an uncertain result holds that company and the researcher’s next pickup, even after a restart or deletion of its old run. Approved readback remains available. Automatic reconciliation or replay of uncertain native CRM writes is not supported by this release; a generic success or transport error cannot clear the hold.",
+      "This workflow’s dossier save omits automatic AI embedding enqueue. The full dossier remains available through its ticket/CRM document links and direct reads. Text chunks and deterministic document links are still stored; semantic search and automatic recall that need the omitted embeddings are not promised. This is an operation-specific limitation, not a permanent ban on separately authorised indexing.",
+      "Generative work uses the researcher’s admitted local lane without a cloud fallback. Deployment embeddings and indexing are a separate processing boundary. Sponsorship gives the researcher no mail or Outbox send rights, and it inherits none of the coordinator’s private corrections or memory."
+    ]
   }
 }
