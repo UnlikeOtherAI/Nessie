@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 
+import { inferenceTransport } from '@nessie/runtime'
 import { MODEL_TIER_PLAN_SETTING_KEY, RunOrganisationModelPinSchema, type ModelTierPlan } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 
@@ -25,10 +26,21 @@ const PLAN: ModelTierPlan = {
 }
 
 runDatabaseTest('a run resolves its tier under its team residency once, and a residency with no model calls nothing',
-  async () => {
+  async (context) => {
     const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
     const server = await createMockLlmServer({ scenario: parseScenario({ name: 'organisation-model',
+      defaults: { model: 'mock-tier-medium' },
       turns: Array.from({ length: 8 }, () => ({ text: 'Done.', latencyMs: 0 })) }) })
+    const wire = inferenceTransport.fetch.bind(inferenceTransport)
+    const requestedModels: unknown[] = []
+    context.mock.method(inferenceTransport, 'fetch', async (url: string, init: RequestInit) => {
+      assert.ok(url.startsWith(`${server.url}/`), 'this fixture never contacts a real provider')
+      if (typeof init.body === 'string') {
+        const body = JSON.parse(init.body) as { model?: unknown; tools?: unknown[] }
+        if (body.tools?.length) requestedModels.push(body.model)
+      }
+      return wire(url, init)
+    })
     process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
     const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
     const { executeRunJob } = await import('../../src/run/execute.js')
@@ -58,6 +70,7 @@ runDatabaseTest('a run resolves its tier under its team residency once, and a re
         provider: 'openai', model: 'mock-tier-medium', effort: 'high',
       })
       const invocation = await prisma.tokenLedgerEvent.findFirst({ where: { runId: first.runId } })
+      assert.deepEqual([...new Set(requestedModels)], ['mock-tier-medium'], 'main requests use the admitted tier')
       assert.equal(invocation?.model, 'mock-tier-medium', 'the call went to the tier\'s model')
       const requestsBefore = server.stats().requests
       assert.ok(requestsBefore > 0)
