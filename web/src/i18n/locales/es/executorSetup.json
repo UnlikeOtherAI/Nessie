@@ -1,0 +1,48 @@
+{
+  "intro": "Nessie Computer conecta a Nessie un ordenador que controlas. Instálalo con la cuenta del sistema operativo cuyos archivos y programas debe usar. No necesitas Node.js ni una copia del código fuente.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "La CLI requiere macOS 15 o posterior en Apple Silicon:",
+    "apps": "Para la aplicación de escritorio completa de Nessie, o Nessie Computer por separado:",
+    "choose": "Elige la interfaz que quieras usar. En Nessie Computer, <strong>Ajustes → Abrir Nessie Computer al iniciar sesión</strong> controla el inicio automático."
+  },
+  "debian": {
+    "heading": "Debian y Ubuntu",
+    "intro": "Usa el repositorio APT firmado en Debian 12+ o Ubuntu 22.04+ de x86_64:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux y AlmaLinux",
+    "intro": "Usa el repositorio RPM firmado en Fedora o Rocky Linux / AlmaLinux 9+ de x86_64:",
+    "services": "Los servicios de segundo plano de Linux requieren systemd. Los paquetes incluyen el entorno de ejecución; APT o DNF instalan Git y tmux como dependencias."
+  },
+  "windows": {
+    "heading": "Nessie Computer para Windows",
+    "intro": "Instala el Nessie Computer firmado con WinGet:",
+    "open": "Abre <strong>Nessie Computer</strong> desde Inicio o desde el área de notificaciones. Los equipos que conectas se ejecutan con tu cuenta de Windows con sesión iniciada. Los programas de terminal interactivos solo se ejecutan en tu propia sesión, donde están disponibles sus inicios de sesión."
+  },
+  "pair": {
+    "heading": "Conecta un equipo",
+    "intro": "En Nessie Computer, elige <strong>Conectar un equipo</strong>. En la línea de comandos, ejecútalo con tu cuenta habitual, sin sudo:",
+    "ownServer": "Para el servidor Nessie propio de tu organización, sustituye <code>nessie</code> por su dirección de API HTTPS; en la aplicación, elige <strong>Usar el servidor Nessie propio de tu organización</strong>.",
+    "steps": [
+      "Nessie Computer muestra enseguida un código de emparejamiento de ocho dígitos.",
+      "Pulsa <strong>Abrir Nessie para terminar</strong>, o en Nessie abre <strong>Admin › Ordenadores › Añadir un ordenador</strong> y escribe el código.",
+      "Nessie muestra el nombre y el sistema del ordenador. Pulsa <strong>Conectar</strong> si es tuyo.",
+      "Comprueba que el ordenador está en línea y luego elige en su página qué agentes y personas pueden usarlo."
+    ],
+    "next": "A continuación, dale trabajo: <development>Desarrollo</development> muestra cómo dejar que un agente use el ordenador, enviarle tickets y responder a sus sesiones de programación. Para ejecutar agentes con Codex, Claude Code o un modelo que alojes allí, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
+    "another": "Los códigos caducan a los diez minutos y sirven una sola vez. Elige de nuevo <strong>Conectar un equipo</strong>, o repite <code>login</code>, para conectar otro equipo. Cada equipo tiene su propia clave de máquina, sus carpetas, sus reglas de programas y su servicio de inicio.",
+    "permissions": "Un equipo nuevo puede ejecutar aplicaciones de UnlikeOtherAI, Claude Code, Codex y T3 Code; cualquier otro programa te pregunta antes en el ordenador, donde respondes Permitir una vez, Permitir siempre o No permitir. Cada aplicación local instalada en el ordenador es utilizable salvo que la desactives. Las carpetas, los programas, las webs y las aplicaciones locales se configuran solo en este ordenador, en Acceso, y Nessie no puede cambiarlos. Nessie decide qué personas y agentes del equipo pueden usarlo. Los cambios se aplican de inmediato, sin reiniciar.",
+    "terminal": "Los agentes también pueden iniciar Codex, Claude Code, una shell o cualquier otro programa instalado en una terminal interactiva de este ordenador, siempre que lo permitan sus reglas de programas. Esos programas deben estar ya instalados y con sesión iniciada con la misma cuenta, y macOS y Linux necesitan tmux. Un programa de terminal tiene el acceso de la cuenta del sistema operativo, y su carpeta no es un entorno aislado. El <code>command.run</code> en entorno aislado requiere por separado el <executors>entorno de ejecución invitado</executors>."
+  },
+  "startup": {
+    "heading": "Inicio, estado y actualizaciones",
+    "autostart": "El <code>login</code> interactivo activa el inicio automático una vez conectado el equipo. En macOS, un agente de launchd inicia ese equipo al iniciar sesión. En Linux, un servicio de usuario de systemd y el modo de permanencia lo mantienen conectado tras cerrar sesión y reiniciar. <strong>Pausar</strong> impide que los agentes usen el ordenador hasta que lo reanudes, y la pausa se mantiene tras los reinicios.",
+    "foreground": "<code>disable</code> detiene el servicio sin eliminar el equipo ni sus permisos. Para una sesión en primer plano, desactiva antes su servicio y luego usa <daemonCommand/>. Los equipos conectados con un <code>--state-dir</code> explícito se ejecutan en primer plano.",
+    "logs": "Los registros de la CLI de Mac están en <macLog/>. Los registros de Linux están disponibles con <linuxLog/>.",
+    "upgrade": "Actualiza con tu gestor de paquetes:",
+    "windowsUpgrade": "En Windows, usa <wingetUpgrade/>. Reinicia cada servicio de la CLI con <code>disable</code> seguido de <code>enable</code> tras actualizar. Las claves de máquina de la CLI y los permisos locales están en <stateDir/>. Las aplicaciones de escritorio guardan su estado en el directorio de datos de aplicación de la cuenta. Ambos están fuera del paquete instalado, así que las actualizaciones los conservan.",
+    "remove": "Para eliminar el software, desactiva todos los servicios de la CLI o desactiva el ajuste de inicio de sesión de la aplicación y ciérrala, y luego desinstala con el mismo gestor de paquetes. Desinstalar conserva el estado local de la conexión. <strong>Desconectar</strong> o <strong>Eliminar</strong> el ordenador en Nessie para revocar el acceso; borrar solo los archivos locales no revoca el registro del servidor.",
+    "details": "Para los detalles de la configuración local, consulta <executors>controles locales</executors>."
+  }
+}
