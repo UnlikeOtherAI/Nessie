@@ -2,24 +2,24 @@
   "purpose": {
     "title": "La ce servește",
     "text": [
-      "Două moduri de a scrie unui număr mare de clienți fără ca cineva să tasteze același mesaj de patruzeci de ori. Un <strong>lot de outreach</strong> este un singur mesaj scurt către toți de pe o listă de contacte, pe un singur canal de text sau de e-mail, verificat și trimis o dată. <strong>Outbox</strong> păstrează mesajele pe care un agent le-a scris câte unul pentru fiecare persoană, precum o prezentare către fiecare cafenea pe care a găsit-o, iar dumneavoastră le verificați pe rând.",
-      "Nimic nu pleacă până când o persoană nu apasă Send sau nu îl programează. Pentru un e-mail proiectat către o listă întreagă, folosiți în schimb un <newsletters>buletin informativ</newsletters>."
+      "Două moduri de a scrie unui număr mare de clienți fără ca cineva să tasteze același mesaj de patruzeci de ori. Un <strong>lot de outreach</strong> este un singur mesaj scurt către toți de pe o listă de contacte, pe un singur canal de text sau de e-mail, verificat și trimis o dată. <strong>Cutia de ieșire</strong> păstrează mesajele pe care un agent le-a scris câte unul pentru fiecare persoană, precum o prezentare către fiecare cafenea pe care a găsit-o, iar dumneavoastră le verificați pe rând.",
+      "Nimic nu pleacă până când o persoană nu apasă Trimite sau nu îl programează. Pentru un e-mail proiectat către o listă întreagă, folosiți în schimb un <newsletters>buletin informativ</newsletters>."
     ]
   },
   "where": {
     "title": "Unde îl găsiți",
     "items": [
-      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> listează fiecare lot, cu <strong>New batch</strong> în partea de sus.",
-      "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> păstrează formulările pe care le refolosește echipa.",
-      "Deschideți o listă de contacte sub <strong>Contacts</strong> și apăsați <strong>Message this list…</strong> ca să porniți un lot pentru ea. Pe un ecran îngust se află sub <strong>More</strong>.",
-      "<strong>Clients</strong> › <strong>Outbox</strong> se află deasupra Inbox-ului: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> și <strong>Skipped</strong>.",
-      "Când un agent a pregătit mesaje, cardul său din conversația dvs. are <strong>Review in the Outbox</strong>."
+      "<strong>Clienți</strong> › <strong>Outreach</strong> › <strong>Loturi</strong> listează fiecare lot, cu <strong>Lot nou</strong> în partea de sus.",
+      "<strong>Clienți</strong> › <strong>Outreach</strong> › <strong>Șabloane</strong> păstrează formulările pe care le refolosește echipa.",
+      "Deschideți o listă de contacte sub <strong>Contacte</strong> și apăsați <strong>Trimiteți un mesaj acestei liste…</strong> ca să porniți un lot pentru ea. Pe un ecran îngust se află sub <strong>Mai multe</strong>.",
+      "<strong>Clienți</strong> › <strong>Cutia de ieșire</strong> se află deasupra Căsuța de intrare-ului: <strong>De revizuit</strong>, <strong>Programat</strong>, <strong>Cu agentul</strong>, <strong>Trimis</strong> și <strong>Omis</strong>.",
+      "Când un agent a pregătit mesaje, cardul său din conversația dvs. are <strong>Revizuiți în cutia de ieșire</strong>."
     ]
   },
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Un canal de text sau de e-mail conectat la Clients și permisiunea de a răspunde pe el. Vedeți <channels>Canalele cu clienții</channels>.",
+      "Un canal de text sau de e-mail conectat la Clienți și permisiunea de a răspunde pe el. Vedeți <channels>Canalele cu clienții</channels>.",
       "O listă de contacte cu persoanele pe care vreți să le contactați. Vedeți <lists>Contacte și CRM</lists>.",
       "Pentru mesajele de marketing, consimțământul confirmat pe fișa fiecărei persoane. Persoanele fără el sunt excluse pentru dumneavoastră."
     ]
@@ -27,60 +27,60 @@
   "batch": {
     "title": "Trimiteți un mesaj unei liste",
     "steps": [
-      "Mergeți la <strong>Clients</strong> › <strong>Outreach</strong> și apăsați <strong>New batch</strong>.",
-      "Dați-i un <strong>Name</strong>. Îl vede doar echipa dvs.",
-      "Sub <strong>Send from</strong>, alegeți canalul, iar sub <strong>To</strong>, lista de contacte.",
-      "Alegeți <strong>Purpose</strong>. <strong>Marketing</strong> ajunge doar la persoanele al căror consimțământ pentru marketing este confirmat. <strong>Service</strong> este pentru ceva ce oamenii trebuie să știe, cum ar fi o închidere, și nu ajunge niciodată la cineva care a răspuns STOP.",
-      "Alegeți un șablon aprobat sau alegeți <strong>Write my own message</strong> și scrieți-l. Un e-mail are nevoie și de un <strong>Subject</strong>. Adăugați un câmp, cum ar fi prenumele, și fiecare persoană primește mesajul propriu.",
-      "Apăsați <strong>Create draft</strong>. Pagina lotului se deschide și salvează fiecare modificare pe măsură ce o faceți.",
-      "Ca să ajungeți la fiecare persoană în propria limbă, activați <strong>Translate for each person</strong>. Sub <strong>When</strong>, alegeți <strong>As soon as I press Send</strong> sau <strong>At a time I choose</strong>.",
-      "Apăsați <strong>Review…</strong>. Nessie citește lista și arată cine primește, cine nu și de ce, câte un exemplu în fiecare limbă și costul estimat.",
-      "Apăsați <strong>Send to … people</strong> sau <strong>Schedule for … people</strong> dacă ați ales o oră."
+      "Mergeți la <strong>Clienți</strong> › <strong>Outreach</strong> și apăsați <strong>Lot nou</strong>.",
+      "Dați-i un <strong>Nume</strong>. Îl vede doar echipa dvs.",
+      "Sub <strong>Trimite de la</strong>, alegeți canalul, iar sub <strong>Către</strong>, lista de contacte.",
+      "Alegeți <strong>Scop</strong>. <strong>Marketing</strong> ajunge doar la persoanele al căror consimțământ pentru marketing este confirmat. <strong>Serviciu</strong> este pentru ceva ce oamenii trebuie să știe, cum ar fi o închidere, și nu ajunge niciodată la cineva care a răspuns STOP.",
+      "Alegeți un șablon aprobat sau alegeți <strong>Scriu singur mesajul</strong> și scrieți-l. Un e-mail are nevoie și de un <strong>Subiect</strong>. Adăugați un câmp, cum ar fi prenumele, și fiecare persoană primește mesajul propriu.",
+      "Apăsați <strong>Creați ciorna</strong>. Pagina lotului se deschide și salvează fiecare modificare pe măsură ce o faceți.",
+      "Ca să ajungeți la fiecare persoană în propria limbă, activați <strong>Traduceți pentru fiecare persoană</strong>. Sub <strong>Când</strong>, alegeți <strong>Imediat ce apăs Trimite</strong> sau <strong>La o oră aleasă de mine</strong>.",
+      "Apăsați <strong>Revizuiește…</strong>. Nessie citește lista și arată cine primește, cine nu și de ce, câte un exemplu în fiecare limbă și costul estimat.",
+      "Apăsați <strong>Trimiteți la … persoane</strong> sau <strong>Programează pentru … persoane</strong> dacă ați ales o oră."
     ],
     "after": [
-      "Mesajele pleacă câteva pe minut și puteți părăsi pagina. Fiecare este o conversație obișnuită, astfel încât un răspuns ajunge în căsuța de intrare Clients, marcat cu lotul din care provine."
+      "Mesajele pleacă câteva pe minut și puteți părăsi pagina. Fiecare este o conversație obișnuită, astfel încât un răspuns ajunge în căsuța de intrare Clienți, marcat cu lotul din care provine."
     ],
     "figure": {
-      "alt": "Dialogul Review and send pentru un lot, cu canalul, destinatarii, persoanele excluse și un mesaj de probă în fiecare limbă.",
-      "caption": "Review arată exact ce spune fiecare limbă și cine este exclus, înainte ca ceva să plece."
+      "alt": "Dialogul Revizuiți și trimiteți pentru un lot, cu canalul, destinatarii, persoanele excluse și un mesaj de probă în fiecare limbă.",
+      "caption": "Revizuire arată exact ce spune fiecare limbă și cine este exclus, înainte ca ceva să plece."
     }
   },
   "delivery": {
     "title": "Urmăriți un lot cât timp se trimite",
     "text": [
-      "Deschideți lotul din <strong>Batches</strong>. Pagina numără ce a fost trimis, ce a primit răspuns, ce a eșuat, ce nu a fost trimis și ce nu este confirmat, iar <strong>Recipients</strong> listează fiecare persoană cu ce s-a întâmplat. <strong>Show recipients</strong> restrânge lista, iar un rând deschide conversația acelei persoane.",
-      "Dacă trimiterea se oprește — de exemplu din lipsă de credit pentru text —, pagina spune de ce. Remediați problema și apăsați <strong>Resume</strong>. O pauză impusă de limita unui furnizor continuă singură. Ca să opriți un lot, deschideți <strong>More</strong> › <strong>Stop sending</strong>; mesajele deja trimise nu pot fi retrase."
+      "Deschideți lotul din <strong>Loturi</strong>. Pagina numără ce a fost trimis, ce a primit răspuns, ce a eșuat, ce nu a fost trimis și ce nu este confirmat, iar <strong>Destinatari</strong> listează fiecare persoană cu ce s-a întâmplat. <strong>Afișează destinatarii</strong> restrânge lista, iar un rând deschide conversația acelei persoane.",
+      "Dacă trimiterea se oprește — de exemplu din lipsă de credit pentru text —, pagina spune de ce. Remediați problema și apăsați <strong>Reia</strong>. O pauză impusă de limita unui furnizor continuă singură. Ca să opriți un lot, deschideți <strong>Mai multe</strong> › <strong>Oprește trimiterea</strong>; mesajele deja trimise nu pot fi retrase."
     ]
   },
   "templates": {
     "title": "Păstrați formulările în șabloane",
     "steps": [
-      "Mergeți la <strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> și apăsați <strong>New template</strong>.",
-      "Completați <strong>Name</strong>, <strong>What it is for</strong> și <strong>Written first in</strong>, apoi apăsați <strong>Create template</strong>.",
+      "Mergeți la <strong>Clienți</strong> › <strong>Outreach</strong> › <strong>Șabloane</strong> și apăsați <strong>Șablon nou</strong>.",
+      "Completați <strong>Nume</strong>, <strong>Pentru ce este</strong> și <strong>Scris mai întâi în</strong>, apoi apăsați <strong>Creați șablonul</strong>.",
       "Scrieți formularea pentru fiecare canal. Un text poate avea până la 1.600 de caractere; un e-mail are un subiect și un mesaj.",
-      "Apăsați <strong>Add a language</strong>, sau folosiți <strong>Translate…</strong> pentru prima limbă, ca să le adăugați pe celelalte.",
-      "Pentru WhatsApp, deschideți meniul formulării și alegeți <strong>Submit for approval</strong>. Meta verifică fiecare formulare WhatsApp înainte să poată deschide o conversație."
+      "Apăsați <strong>Adăugați o limbă</strong>, sau folosiți <strong>Traduceți…</strong> pentru prima limbă, ca să le adăugați pe celelalte.",
+      "Pentru WhatsApp, deschideți meniul formulării și alegeți <strong>Trimite spre aprobare</strong>. Meta verifică fiecare formulare WhatsApp înainte să poată deschide o conversație."
     ],
     "after": [
-      "Un șablon poate fi pus și într-un răspuns din Inbox cu <strong>Insert template</strong>."
+      "Un șablon poate fi pus și într-un răspuns din Căsuța de intrare cu <strong>Inserează șablonul</strong>."
     ]
   },
   "outbox": {
     "title": "Verificați ce a pregătit un agent",
     "steps": [
-      "Cereți unui manager de canal să adauge agentul echipei dvs. pe canalul de text sau de e-mail, cu <strong>On request</strong>. Într-o conversație cu acel agent, cereți-i să pregătească mesaje pe care să le verificați, în loc să le trimită.",
-      "Agentul publică un card care spune câte mesaje a pregătit. Apăsați <strong>Review in the Outbox</strong> sau deschideți <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
-      "Deschideți un mesaj. Mesajul vine primul, cu destinatarul și expeditorul. Dedesubt, <strong>Why this message</strong> arată de ce l-a ales agentul, ce a găsit și dovezile.",
+      "Cereți unui manager de canal să adauge agentul echipei dvs. pe canalul de text sau de e-mail, cu <strong>La cerere</strong>. Într-o conversație cu acel agent, cereți-i să pregătească mesaje pe care să le verificați, în loc să le trimită.",
+      "Agentul publică un card care spune câte mesaje a pregătit. Apăsați <strong>Revizuiți în cutia de ieșire</strong> sau deschideți <strong>Clienți</strong> › <strong>Cutia de ieșire</strong> › <strong>De revizuit</strong>.",
+      "Deschideți un mesaj. Mesajul vine primul, cu destinatarul și expeditorul. Dedesubt, <strong>De ce acest mesaj</strong> arată de ce l-a ales agentul, ce a găsit și dovezile.",
       "Ați terminat cu o parte din raționament? Apăsați titlul ei ca s-o strângeți. Rămâne strânsă pentru fiecare mesaj pe care îl deschideți de pe acest dispozitiv; apăsați din nou ca s-o deschideți.",
-      "Editați subiectul sau textul, dacă doriți. <strong>Undo my edits</strong> readuce versiunea agentului.",
-      "Apăsați <strong>Send email</strong> sau <strong>Send text</strong>, sau <strong>Schedule…</strong> ca să-l trimiteți mai târziu. Se deschide mesajul următor."
+      "Editați subiectul sau textul, dacă doriți. <strong>Anulează modificările mele</strong> readuce versiunea agentului.",
+      "Apăsați <strong>Trimite e-mail</strong> sau <strong>Trimite mesaj text</strong>, sau <strong>Programați…</strong> ca să-l trimiteți mai târziu. Se deschide mesajul următor."
     ],
     "after": [
-      "Nu este bine? <strong>Send back to agent…</strong> cere o rescriere cu nota dumneavoastră, care poate fi aplicată fiecărui mesaj din aceeași cerere. <strong>Skip</strong> pune deoparte unul; <strong>Review again</strong> îl readuce.",
+      "Nu este bine? <strong>Trimiteți înapoi agentului…</strong> cere o rescriere cu nota dumneavoastră, care poate fi aplicată fiecărui mesaj din aceeași cerere. <strong>Omite</strong> pune deoparte unul; <strong>Revizuiți din nou</strong> îl readuce.",
       "Pentru a configura un agent care cercetează o listă de firme și pregătește un mesaj pentru fiecare, vedeți <salesAgent>Configurați un agent de cercetare pentru vânzări</salesAgent>."
     ],
     "figure": {
-      "alt": "Outbox-ul, cu o listă de e-mailuri pregătite de verificat și unul deschis alături: e-mailul mai întâi, apoi de ce a ales agentul acea persoană.",
+      "alt": "Cutia de ieșire-ul, cu o listă de e-mailuri pregătite de verificat și unul deschis alături: e-mailul mai întâi, apoi de ce a ales agentul acea persoană.",
       "caption": "Fiecare mesaj pregătit poartă motivele și dovezile agentului, ca să decideți rapid."
     }
   },
@@ -88,7 +88,7 @@
     "title": "Ce înseamnă cuvintele",
     "terms": [
       {
-        "term": "Draft",
+        "term": "Ciornă",
         "meaning": "Un lot în curs de configurare. Nu se trimite nimic."
       },
       {
@@ -96,15 +96,15 @@
         "meaning": "Un agent a scris lotul și așteaptă ca o persoană să-l aprobe."
       },
       {
-        "term": "Scheduled",
+        "term": "Programat",
         "meaning": "Lotul pleacă la ora afișată. Anulați-l ca să schimbați ceva."
       },
       {
-        "term": "Sending",
+        "term": "Se trimite",
         "meaning": "Mesajele pleacă câteva pe minut."
       },
       {
-        "term": "Paused",
+        "term": "Pus pe pauză",
         "meaning": "Trimiterea s-a oprit. Pagina spune dacă așteaptă după dumneavoastră sau continuă singură."
       },
       {
@@ -116,11 +116,11 @@
         "meaning": "Furnizorul a preluat mesajul, dar nu a spus niciodată dacă a ajuns. Nu se retrimite, astfel încât nimeni nu îl primește de două ori."
       },
       {
-        "term": "To review",
-        "meaning": "Un mesaj pregătit care așteaptă o persoană în Outbox."
+        "term": "De revizuit",
+        "meaning": "Un mesaj pregătit care așteaptă o persoană în Cutia de ieșire."
       },
       {
-        "term": "With the agent",
+        "term": "Cu agentul",
         "meaning": "Un mesaj pe care l-ați trimis înapoi cu o notă, în așteptarea rescrierii de către agent."
       }
     ]
@@ -132,7 +132,7 @@
       "Mesajele text de marketing primesc o linie de dezabonare, iar e-mailurile de marketing un link de dezabonare, adăugate pentru dumneavoastră.",
       "Când un agent propune un lot, un manager al canalului îl aprobă din cardul de pe conversația sa.",
       "Puteți configura loturi WhatsApp și puteți obține aprobarea șabloanelor lor, dar loturile WhatsApp nu sunt livrate încă. Folosiți deocamdată text sau e-mail.",
-      "Outbox funcționează pentru canalele de text și de e-mail. Asistentul personal nu pregătește mesaje în Outbox; le pregătește un agent de pe canal."
+      "Cutia de ieșire funcționează pentru canalele de text și de e-mail. Asistentul personal nu pregătește mesaje în Cutia de ieșire; le pregătește un agent de pe canal."
     ]
   }
 }
