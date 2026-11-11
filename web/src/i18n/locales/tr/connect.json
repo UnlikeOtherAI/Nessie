@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Bağladığınız şeyleri görün ve bağlantısını kesin",
-    "body": "Bağlı her uygulama Nessie’de <strong>Ayarlar › Güvenlik › Sizin adınıza oturum açmış programlar</strong> altında listelenir; neler yapabildiği, hangi ekiplere eriştiği ve en son ne zaman kullanıldığıyla birlikte. <strong>İptal et</strong>, bağlantıyı hemen sonlandırır. Bir kuruluş sahibi kuruluştaki her bağlantıyı görür ve <strong>Yönetici › Güvenlik › İnsanlar adına oturum açmış programlar</strong> altından bağlanmayı tamamen kapatabilir."
+    "body": "Bağlı her uygulama Nessie’de <strong>Ayarlar › Güvenlik › Sizin adınıza oturum açmış programlar</strong> altında listelenir; neler yapabildiği, hangi ekiplere eriştiği ve en son ne zaman kullanıldığıyla birlikte. İptal et, bağlantıyı hemen sonlandırır. Bir kuruluş sahibi kuruluştaki her bağlantıyı görür ve <strong>Yönetici › Güvenlik › İnsanlar adına oturum açmış programlar</strong> altından bağlanmayı tamamen kapatabilir."
   },
   "trouble": {
     "heading": "Bir şey ters giderse",
