@@ -20,7 +20,7 @@
         "<strong>Entry tal-katalogu</strong> hija d-definizzjoni ta’ server — l-isem tiegħu, it-transport tiegħu, kif jawtentika. Tinkiteb darba u tista’ tinqasam.",
         "<strong>Istanza</strong> hija dik l-entry installata f’scope wieħed, bil-kredenzjali li jilħqu. L-installazzjoni tal-istess entry għal żewġ timijiet differenti tipproduċi żewġ istanzi."
       ],
-      "appStore": "Ħafna nies qatt ma jmissu xi wieħed minnhom direttament. Il-bieb fl-admin huwa l-app store f’<code>/admin/apps</code>: jiskopri l-istess katalogu bid-dettalji tal-konnessjoni moħbija, u <code>Connect</code> fuq listing joħloq istanza. Operaturi li jridu l-oġġetti grezzi jużaw <code>/api/mcp/catalog</code> u <code>/api/mcp/instances</code>.",
+      "appStore": "Ħafna nies qatt ma jmissu xi wieħed minnhom direttament. Il-bieb fl-admin huwa l-app store f’<code>/admin/apps</code>: jiskopri l-istess katalogu bid-dettalji tal-konnessjoni moħbija, u <code>Ikkonnetti</code> fuq listing joħloq istanza. Operaturi li jridu l-oġġetti grezzi jużaw <code>/api/mcp/catalog</code> u <code>/api/mcp/instances</code>.",
       "discovery": "Jekk server ma jkunx fil-katalogu għadu, <code>POST /api/mcp/discover</code> jieħu URL u jaqra lura dak li jgħid server dwar nifsu, u <code>POST /api/mcp/library/import</code> iġib entry mill-librerija pubblika tas-servers. Konnessjoni tal-ewwel tnedija tista’ wkoll tinħoloq direttament minn URL b’<code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -54,7 +54,7 @@
         "Mod ieħor, l-għodda tkun mixgħula b’default għall-aġenti li jilħqu l-iscope tagħha, u aġenti individwali jitfew fil-pannell tad-dettalji tal-għodda."
       ],
       "grants": "Grant jisemmi eżattament prinċipal wieħed — rwol jew aġent, qatt it-tnejn — u deny jegħleb allow. Għal konnessjoni fl-iscope <code>user</code> il-mistoqsija ma tqumx: kull aġent li tkellem magħhu dik il-persuna jista’ jużaha, u switch-off espliċitu huwa l-uniku ħaġa li tiżammha.",
-      "wrongPlace": "Ħaġa waħda li faċli tfittxha f’postu ħażin: <code>/settings/accounts</code> fl-admin huwa <em>connected accounts</em> — Slack, mailboxes, abbonamenti għal mudelli u l-links tal-OAuth għal Linear, Jira, GitHub u Trello li jappoġġjaw bordijiet esterni. Connectors tal-MCP jinsabu f’<code>/admin/apps</code>, u l-għodod li jipproduċu jinsabu f’<code>/admin/advanced/tools</code>."
+      "wrongPlace": "Ħaġa waħda li faċli tfittxha f’postu ħażin: <code>/settings/accounts</code> fl-admin huwa <em>kontijiet konnessi</em> — Slack, mailboxes, abbonamenti għal mudelli u l-links tal-OAuth għal Linear, Jira, GitHub u Trello li jappoġġjaw bordijiet esterni. Connectors tal-MCP jinsabu f’<code>/admin/apps</code>, u l-għodod li jipproduċu jinsabu f’<code>/admin/advanced/tools</code>."
     },
     "approvals": {
       "heading": "Bibien ta’ approvazzjoni fuq sejħiet tal-għodda",
@@ -69,7 +69,7 @@
   },
   "inbound": {
     "heading": "Ikkonnettja aġent ta’ barra ma’ Nessie",
-    "intro": "Id-direzzjoni l-oħra. Nessie jaħdem server tal-MCP tiegħu stess fuq <code>POST /mcp</code>, permezz ta’ streamable HTTP, u huwa stateless: kull sejħa tġorr il-kredenzjal tagħha stess u tirrisolvi l-attur tagħha stess, għalhekk ma hemm l-ebda sessjoni biex client jiġi marbut ma’ replica waħda. ChatGPT, Claude, Claude Code, Codex jew aġent fuq il-laptop ta’ xi ħadd jistgħu jaħdmu fuq il-bordijiet, id-dokumenti u l-klijenti tiegħek minn ġewwa kwalunkwe għodda li dik il-persuna diġà tuża. Il-pass bil-pass għal kull app huwa <connect>Connect ChatGPT, Claude and other AI apps</connect>.",
+    "intro": "Id-direzzjoni l-oħra. Nessie jaħdem server tal-MCP tiegħu stess fuq <code>POST /mcp</code>, permezz ta’ streamable HTTP, u huwa stateless: kull sejħa tġorr il-kredenzjal tagħha stess u tirrisolvi l-attur tagħha stess, għalhekk ma hemm l-ebda sessjoni biex client jiġi marbut ma’ replica waħda. ChatGPT, Claude, Claude Code, Codex jew aġent fuq il-laptop ta’ xi ħadd jistgħu jaħdmu fuq il-bordijiet, id-dokumenti u l-klijenti tiegħek minn ġewwa kwalunkwe għodda li dik il-persuna diġà tuża. Il-pass bil-pass għal kull app huwa <connect>Ikkonnetti ChatGPT, Claude u apps oħra tal-IA</connect>.",
     "credential": {
       "heading": "X’inhi verament kredenzjal imħallta",
       "intro": "Din hija l-parti li għandek tifhem tajjeb, għax il-mudell mentali ovvju — ċavetta tal-API b’permessi mgħoddija miegħha — huwa l-ħażin.",
@@ -83,7 +83,7 @@
       "device": "Aġent tal-linja tal-kmandi ma jikkontrolla l-ebda browser u ma jista’ jospita l-ebda URL ta’ callback, għalhekk jagħmel pairing bil-grant tal-awtorizzazzjoni tal-apparat (RFC 8628) minflok.",
       "steps": [
         "L-aġent isejjaħ <code>POST /mcp/auth/device</code> b’<code>clientName</code> u l-<code>scopes</code> li jixtieq. Jirritorna <code>device_code</code>, <code>user_code</code> qasir, <code>verification_uri</code> u <code>verification_uri_complete</code> bil-kodiċi diġà fil-query, flimkien mal-<code>interval</code> tal-poll u <code>expires_in</code>. Jiġi stampat l-URI.",
-        "Persuna tiftaħ dak l-URI waqt li tkun mdaħħla, f’<code>/settings/security</code>. Jaraw liema aġent qed jitlob, f’liema kont jaħdem, sa meta, u eżattament x’jista’ jagħmel — u jagħżlu <strong>Allow</strong> jew <strong>Don’t allow</strong>.",
+        "Persuna tiftaħ dak l-URI waqt li tkun mdaħħla, f’<code>/settings/security</code>. Jaraw liema aġent qed jitlob, f’liema kont jaħdem, sa meta, u eżattament x’jista’ jagħmel — u jagħżlu <strong>Ippermetti</strong> jew <strong>Tippermettix</strong>.",
         "L-aġent jagħmel poll ta’ <code>POST /mcp/auth/token</code> bil-<code>deviceCode</code>, u josserva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> u <code>access_denied</code>. Meta jirnexxi, jirċievi <code>{ access_token, token_type, scope, expires_at }</code>."
       ],
       "humanStep": "F’kull każ hemm pass uman, għax il-kredenzjal tiggerixxi d-drittijiet ta’ persuna, għalhekk persuna trid tagħżel li tagħtiha. Xejn hawn ma joħloq aċċess minn xejn. Il-konnessjoni tista’ wkoll titfi għal organizzazzjoni kollha f’<code>/admin/security?tab=programs</code>, u dik it-tweġiba tiġi ċċekkjata meta xi ħadd jippermetti konnessjoni, mhux meta aġent jibdiha."

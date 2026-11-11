@@ -19,7 +19,11 @@
     "demo": {
       "source": "Portals · 317 kunsilli",
       "query": "il-kummerċ tiegħek",
-      "found": ["Leeds CC · estensjoni tal-iskola primarja", "Bristol CC · tiġdid tal-librerija", "Kent CC · qafas ta’ 40 dar"],
+      "found": [
+        "Leeds CC · estensjoni tal-iskola primarja",
+        "Bristol CC · tiġdid tal-librerija",
+        "Kent CC · qafas ta’ 40 dar"
+      ],
       "chip": "4 proposti mabbozzin għall-08:00"
     }
   },
@@ -34,7 +38,7 @@
   },
   "setup": {
     "title": "Waqqaf l-ewwel aġent tar-riċerka tiegħek",
-    "text": "Ibda b’ħaġa li diġà għandek: spreadsheet ta’ kumpaniji fid-Docs. Aġent tar-riċerka jaqrah, jiċċekkja kull kumpanija fuq il-web, iżomm dak li sab fis-CRM u jikteb l-ewwel messaġġ lil kull wieħed li jistħoqqilu kuntatt. Il-messaġġi jistennew persuna fl-Outbox.",
+    "text": "Ibda b’ħaġa li diġà għandek: spreadsheet ta’ kumpaniji fid-Dokumenti. Aġent tar-riċerka jaqrah, jiċċekkja kull kumpanija fuq il-web, iżomm dak li sab fis-CRM u jikteb l-ewwel messaġġ lil kull wieħed li jistħoqqilu kuntatt. Il-messaġġi jistennew persuna fl-Outbox.",
     "steps": [
       "Oħloq aġent kondiviż u għidlu x-xogħol: qari, rekord, tħejjija, qatt ma tibgħat.",
       "Aqsam il-folder bil-lista tiegħek u l-offerta tiegħek mal-aġent, u ħallih ifittex fuq il-web.",
@@ -46,7 +50,7 @@
       "alt": "L-Outbox: emails mħejjija għar-reviżjoni, u wieħed miftuħ b’għaliex l-aġent għażel dik il-persuna, x’sab u l-evidenza tiegħu.",
       "caption": "Kull messaġġ jistenna fl-Outbox bir-raġunijiet u l-evidenza tal-aġent. Persuna tibgħatu, tibgħatu lura għal kitba mill-ġdid, jew taqbeż għalih."
     },
-    "guide": "Kull pass, bl-iswiċċijiet eżatti u kif tidher riċerka tajba, hemm <guide>Set up a sales research agent</guide>."
+    "guide": "Kull pass, bl-iswiċċijiet eżatti u kif tidher riċerka tajba, hemm <guide>Waqqaf aġent għar-riċerka tal-bejgħ</guide>."
   },
   "see": {
     "title": "Araha fil-kummerċ tiegħek",

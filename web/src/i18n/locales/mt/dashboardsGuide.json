@@ -8,35 +8,35 @@
   "where": {
     "title": "Fejn issibhom",
     "items": [
-      "F’<strong>Projects</strong>, espandi proġett u agħżel <strong>Dashboards</strong>. Il-paġna telenka d-dashboards tal-proġett, b’<strong>Search dashboards</strong> fuq nett tal-lista.",
-      "L-<strong>Overview</strong> tal-proġett għandu tile <strong>Dashboards</strong> li jiftaħ l-istess lista, u tile ħaj wieħed għal kull dashboard b’ismu taħtu. Agħżel tile biex tiftaħ dak id-dashboard.",
-      "F’konversazzjoni, dashboard li juri aġent jidher bħala preview ħaj żgħir fil-messaġġ. Agħżel il-preview biex tiftaħ id-dashboard ħdejn il-konversazzjoni; ara <share>Share one in a conversation</share>.",
-      "Fuq dashboard miftuħ, <strong>Dashboard Designer</strong> jiftaħ il-konversazzjoni fejn id-dashboard jinbena u jinbidel."
+      "F’<strong>Proġetti</strong>, espandi proġett u agħżel <strong>Dashboards</strong>. Il-paġna telenka d-dashboards tal-proġett, b’<strong>Fittex dashboards</strong> fuq nett tal-lista.",
+      "Il-<strong>Ħarsa ġenerali</strong> tal-proġett għandu tile <strong>Dashboards</strong> li jiftaħ l-istess lista, u tile ħaj wieħed għal kull dashboard b’ismu taħtu. Agħżel tile biex tiftaħ dak id-dashboard.",
+      "F’konversazzjoni, dashboard li juri aġent jidher bħala preview ħaj żgħir fil-messaġġ. Agħżel il-preview biex tiftaħ id-dashboard ħdejn il-konversazzjoni; ara <share>Aqsam wieħed f’konversazzjoni</share>.",
+      "Fuq dashboard miftuħ, <strong>Disinjatur tad-dashboards</strong> jiftaħ il-konversazzjoni fejn id-dashboard jinbena u jinbidel."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "text": [
-      "Trid proġett; ara <projects>Projects</projects>. Membri tal-proġett, u sidien u amministraturi tal-organizzazzjoni, jistgħu joħolqu dashboard fih.",
+      "Trid proġett; ara <projects>Proġetti</projects>. Membri tal-proġett, u sidien u amministraturi tal-organizzazzjoni, jistgħu joħolqu dashboard fih.",
       "Għal numri minn servizz ieħor, ikollok lest l-indirizz tal-web tal-API tas-servizz u, jekk jitolbok wieħed, token. Dashboard tal-biljetti stess tal-proġett ma jeħtieġ la wieħed u lanqas l-ieħor."
     ]
   },
   "build": {
     "title": "Ibni wieħed bil-Dashboard Designer",
     "text": [
-      "Dashboard Designer huwa aġent li jibni dashboards. Int tiddeskrivi x’tixtieq tara; hu jsib id-dejta u jqiegħed il-widgets."
+      "Id-Disinjatur tad-dashboards huwa aġent li jibni dashboards. Int tiddeskrivi x’tixtieq tara; hu jsib id-dejta u jqiegħed il-widgets."
     ],
     "steps": [
-      "Iftaħ <strong>Dashboards</strong> tal-proġett u agħżel <strong>Ask Dashboard Designer</strong>. F’proġett li għadu m’għandux dashboards, <strong>Start a dashboard chat</strong> jagħmel l-istess. Dashboard ġdid jinfetaħ bil-konversazzjoni tal-Dashboard Designer ħdejh.",
+      "Iftaħ <strong>Dashboards</strong> tal-proġett u agħżel <strong>Staqsi lid-Disinjatur tad-dashboards</strong>. F’proġett li għadu m’għandux dashboards, <strong>Ibda konversazzjoni dwar dashboard</strong> jagħmel l-istess. Dashboard ġdid jinfetaħ bil-konversazzjoni tad-Disinjatur tad-dashboards ħdejh.",
       "Għid bil-kliem sempliċi x’tixtieq tara u minn fejn ġejjin in-numri. Pereżempju: “Uri crashes kull ġurnata u l-kwistjonijiet miftuħa l-aktar komuni mill-error tracker tagħna fuq https://errors.example.com/api”, jew “Kemm biljett lestejna kull ġimgħa f’dan il-kwart?”",
-      "Dashboard Designer jaqra d-dejta, jiċċekkja dak li tirritorna, jibni d-dashboard u jagħtih isem. Meta jkollu bżonn xi ħaġa minnek, jistaqsik.",
-      "Meta d-dashboard ikun lest, Dashboard Designer juriħ fil-konversazzjoni bħala preview ħaj u jgħid x’bena. Id-dashboard ħdejn il-konversazzjoni jimtela hekk kif jiżdied kull widget.",
+      "Id-Disinjatur tad-dashboards jaqra d-dejta, jiċċekkja dak li tirritorna, jibni d-dashboard u jagħtih isem. Meta jkollu bżonn xi ħaġa minnek, jistaqsik.",
+      "Meta d-dashboard ikun lest, id-Disinjatur tad-dashboards juriħ fil-konversazzjoni bħala preview ħaj u jgħid x’bena. Id-dashboard ħdejn il-konversazzjoni jimtela hekk kif jiżdied kull widget.",
       "Biex tbiddel xi ħaġa, għidha fl-istess konversazzjoni: “agħmel it-trend itwal”, “poġġi t-tabelli ħdejn xulxin”, “żid kartuna għall-kwistjonijiet miftuħa”. Id-dashboard jinbidel fuq il-post."
     ],
     "after": [
       "Tista’ wkoll tegħleq fajl CSV, JSON jew Excel u titlob dashboard minnu. Fajl importat ma jiġix aġġornat mill-ġdid: id-dashboard juri l-fajl kif kien meta għalqtu.",
-      "Il-konversazzjoni tappartjeni lid-dashboard. L-intestatura tagħha tgħid <strong>Shared with everyone who can access this dashboard</strong>: kulħadd jista’ jaqraha u jikteb fiha. Erġa’ iftaħha f’kull ħin b’<strong>Dashboard Designer</strong> fuq nett tad-dashboard.",
-      "Waqt li <strong>Follow changes</strong> ikun mixgħul, id-dashboard jiddelinja l-widgets li għadhom kemm inbidlu u jiskrolla għall-ewwel wieħed. Itfih fuq nett tad-dashboard jekk tippreferi żżomm fejn int."
+      "Il-konversazzjoni tappartjeni lid-dashboard. L-intestatura tagħha tgħid <strong>Kondiviż ma’ kulmin jista’ jaċċessa dan id-dashboard</strong>: kulħadd jista’ jaqraha u jikteb fiha. Erġa’ iftaħha f’kull ħin b’<strong>Disinjatur tad-dashboards</strong> fuq nett tad-dashboard.",
+      "Waqt li <strong>Segwi l-bidliet</strong> ikun mixgħul, id-dashboard jiddelinja l-widgets li għadhom kemm inbidlu u jiskrolla għall-ewwel wieħed. Itfih fuq nett tad-dashboard jekk tippreferi żżomm fejn int."
     ]
   },
   "widgets": {
@@ -45,94 +45,94 @@
       "Dashboard huwa magħmul minn widgets, u kull tip iwieġeb mistoqsija waħda. Itlobhom b’dawn il-kliem jew b’tiegħek."
     ],
     "items": [
-      "<strong>Number card</strong>: kemm hu n-numru issa. Kartuna tista’ turi wkoll kemm inbidel meta mqabbel ma’ perjodu preċedenti, linja trend żgħira taħt in-numru, ikona u linja ta’ dettall. Il-bidla tkun ħadra meta tkun aħbar tajba u l-aħmar meta mhijiex, sabiex tnaqqis fl-errors juri l-aħdar.",
+      "<strong>Kartuna tan-numru</strong>: kemm hu n-numru issa. Kartuna tista’ turi wkoll kemm inbidel meta mqabbel ma’ perjodu preċedenti, linja trend żgħira taħt in-numru, ikona u linja ta’ dettall. Il-bidla tkun ħadra meta tkun aħbar tajba u l-aħmar meta mhijiex, sabiex tnaqqis fl-errors juri l-aħdar.",
       "<strong>Trend</strong>: kif jitħarrak numru maż-żmien, miġbud bħala linja, bħala żona mimlija, jew bħala kolonna waħda għal kull perjodu, bħal ġurnata.",
-      "<strong>Breakdown</strong>: kif numru jinqasam f’kategoriji, bħala barras magħmula f’rankijiet b’kull tikketta u valur miktub.",
-      "<strong>Composition</strong>: is-sehem li kull kategorija tiżen, bħala ċirku.",
-      "<strong>Target</strong>: kemm il-valur attwali huwa qrib tal-mira tiegħu.",
-      "<strong>Correlation</strong>: kif żewġ kejl jirrelataw, bħala pjan ta’ punti.",
-      "<strong>Table</strong>: ir-rekords stess. Ċelluła tista’ tkun link li jiftaħ ir-rekord f’tab ġdid, chip tal-istatus b’kulur, jew numru b’barra ħdejh li turi d-daqs tiegħu kontra l-akbar fil-kolonna. Tabella li fiha iktar ringieli milli turi tgħid kemm ħafna iktar hemm.",
-      "<strong>Status</strong>: jekk xi ħaġa hijiex <strong>OK</strong>, <strong>Warning</strong> jew <strong>Failing</strong>, u mill-meta."
+      "<strong>Tqassim</strong>: kif numru jinqasam f’kategoriji, bħala barras magħmula f’rankijiet b’kull tikketta u valur miktub.",
+      "<strong>Kompożizzjoni</strong>: is-sehem li kull kategorija tiżen, bħala ċirku.",
+      "<strong>Mira</strong>: kemm il-valur attwali huwa qrib tal-mira tiegħu.",
+      "<strong>Korrelazzjoni</strong>: kif żewġ kejl jirrelataw, bħala pjan ta’ punti.",
+      "<strong>Tabella</strong>: ir-rekords stess. Ċelluła tista’ tkun link li jiftaħ ir-rekord f’tab ġdid, chip tal-istatus b’kulur, jew numru b’barra ħdejh li turi d-daqs tiegħu kontra l-akbar fil-kolonna. Tabella li fiha iktar ringieli milli turi tgħid kemm ħafna iktar hemm.",
+      "<strong>Status</strong>: jekk xi ħaġa hijiex <strong>OK</strong>, <strong>Twissija</strong> jew <strong>Qed jfalli</strong>, u mill-meta."
     ],
     "after": [
-      "Dashboard Designer jista’ wkoll iqiegħed nota qasira fuq nett ta’ dashboard, u chip tal-istatus żgħir ħdejn it-titlu ta’ widget."
+      "Id-Disinjatur tad-dashboards jista’ wkoll iqiegħed nota qasira fuq nett ta’ dashboard, u chip tal-istatus żgħir ħdejn it-titlu ta’ widget."
     ]
   },
   "arrange": {
     "title": "Tqegħdu int stess",
     "steps": [
-      "Iftaħ id-dashboard u agħżel <strong>Edit</strong>. Il-isfond isir grilja mitfugħa bil-punti.",
+      "Iftaħ id-dashboard u agħżel <strong>Editja</strong>. L-isfond isir grilja mitfugħa bil-punti.",
       "Iġbed widget mit-tarf ta’ fuq tiegħu biex timxih. Il-widgets jaqbdu mal-grilja, u l-oħrajn jitħarrku biex jagħmlu post.",
       "Iġbed it-tarf tal-lemin, it-tarf t’isfel jew il-kantuniera t’isfel fuq il-lemin ta’ widget biex tbiddel id-daqs tiegħu. Kull tip ta’ widget għandu l-iżgħar u l-akbar daqs tiegħu.",
-      "Agħżel <strong>Done</strong>."
+      "Agħżel <strong>Lest</strong>."
     ],
     "after": [
-      "It-tqegħid jissejvja fuq tmiem kull iġbid jew bidla ta’ daqs: il-linja taħt it-titlu tgħid <strong>Saving…</strong>, imbagħad <strong>Saved</strong>. <strong>Done</strong> jħalli biss l-editjar, għalhekk m’hemm xejn x’tissejvja jew titwarrab. Jekk xi ħadd ieħor biddel id-dashboard waqt li inti kont qed tqegħdu, il-linja tgħid <strong>Updated by someone else just now</strong> u d-dashboard jerġa’ jitgħabba bil-bidla tiegħu.",
+      "It-tqegħid jissejvja fuq tmiem kull iġbid jew bidla ta’ daqs: il-linja taħt it-titlu tgħid <strong>Qed jiġi ssejvjat…</strong>, imbagħad <strong>Issejvjat</strong>. <strong>Lest</strong> jħalli biss l-editjar, għalhekk m’hemm xejn x’tissejvja jew titwarrab. Jekk xi ħadd ieħor biddel id-dashboard waqt li inti kont qed tqegħdu, il-linja tgħid <strong>Ġie aġġornat minn xi ħadd ieħor ftit ilu</strong> u d-dashboard jerġa’ jitgħabba bil-bidla tiegħu.",
       "Dashboard iżomm tqegħid separat għal skrins wiesgħa, medji u b’wisa’ ta’ telefon. Int tqegħed dak li qed tħares lejh.",
-      "<strong>History</strong> jiftaħ <strong>Versions</strong>, il-lista tal-bidliet tad-dashboard: meta sar kull wieħed, x’nbidel, u jekk aġent għamlux. Sessjoni waħda ta’ tqegħid mill-ġdid titqies verżjoni waħda. Il-lista hija rekord; m’għandhiex kontroll biex terġa’ lura għal verżjoni preċedenti.",
-      "Dashboard miftuħ ħdejn konversazzjoni jitqiegħed bl-istess mod, b’<strong>Edit layout</strong> u <strong>Done</strong>."
+      "<strong>Storja</strong> tiftaħ <strong>Verżjonijiet</strong>, il-lista tal-bidliet tad-dashboard: meta sar kull wieħed, x’nbidel, u jekk aġent għamlux. Sessjoni waħda ta’ tqegħid mill-ġdid titqies verżjoni waħda. Il-lista hija rekord; m’għandhiex kontroll biex terġa’ lura għal verżjoni preċedenti.",
+      "Dashboard miftuħ ħdejn konversazzjoni jitqiegħed bl-istess mod, b’<strong>Editja t-tqegħid</strong> u <strong>Lest</strong>."
     ]
   },
   "addWidget": {
     "title": "Żid widget int stess",
     "text": [
-      "Tista’ żżid widgets b’idejk fuq kull dashboard li tista’ tbiddel. Biex tibda minn xejn, agħżel <strong>Blank dashboard</strong> fil-<strong>Dashboards</strong> tal-proġett; id-dashboard il-ġdid jinfetaħ u jgħid <strong>No widgets yet</strong>."
+      "Tista’ żżid widgets b’idejk fuq kull dashboard li tista’ tbiddel. Biex tibda minn xejn, agħżel <strong>Dashboard vojt</strong> fil-<strong>Dashboards</strong> tal-proġett; id-dashboard il-ġdid jinfetaħ u jgħid <strong>Għadu ma fihx widgets</strong>."
     ],
     "steps": [
-      "Agħżel <strong>Edit</strong>, imbagħad <strong>Add widget</strong>. Fuq dashboard li għadu m’għandux widgets, <strong>Add a widget yourself</strong> jagħmel it-tnejn.",
-      "Il-pannell <strong>Add a widget</strong> jelenka t-tmien tipi, kull wieħed bil-mistoqsija li jwieġeb: <strong>Number card</strong>, pereżempju, bi “X’inhu n-numru issa?”. Agħżel wieħed. <strong>← choose a different kind</strong> iġġibek lura għal-lista.",
-      "Agħti lill-widget <strong>Title</strong> u agħżel is-<strong>Data source</strong> tiegħu minn dawk diġà konnessi.",
-      "Agħżel il-kolonni li l-widget jaqra. Il-pannell jitlob biss dak li jeħtieġ it-tip, u joffri biss kolonni tat-tip t-tajjeb: <strong>Value</strong>; għal trend, l-<strong>Time axis</strong> tiegħu; għal breakdown jew composition, il-<strong>Category</strong> tiegħu; għal target, il-<strong>Current value</strong> u l-<strong>Target value</strong>; għal correlation, il-<strong>X value</strong> u l-<strong>Y value</strong>; għal status, il-<strong>State column</strong>. Tabella tieħu l-ewwel sitt kolonni tas-sors.",
-      "Għal number card, agħżel <strong>Card icon</strong> jekk tixtieq waħda. Issettja l-<strong>Tone</strong> għal <strong>Neutral</strong>, <strong>Accent</strong>, <strong>Info</strong>, <strong>Success</strong>, <strong>Warning</strong> jew <strong>Danger</strong> meta l-kulur għandu jgħid xi ħaġa dwar in-numru.",
-      "Agħżel <strong>Add a widget</strong>. Il-widget jidher fl-isfel tad-dashboard; iġbdu fejn għandu jmur."
+      "Agħżel <strong>Editja</strong>, imbagħad <strong>Żid widget</strong>. Fuq dashboard li għadu m’għandux widgets, <strong>Żid widget int stess</strong> jagħmel it-tnejn.",
+      "Il-pannell <strong>Żid widget</strong> jelenka t-tmien tipi, kull wieħed bil-mistoqsija li jwieġeb: <strong>Kartuna tan-numru</strong>, pereżempju, bi “X’inhu n-numru issa?”. Agħżel wieħed. <strong>← agħżel tip ieħor</strong> iġġibek lura għal-lista.",
+      "Agħti lill-widget <strong>Titlu</strong> u agħżel is-<strong>Sors tad-dejta</strong> tiegħu minn dawk diġà konnessi.",
+      "Agħżel il-kolonni li l-widget jaqra. Il-pannell jitlob biss dak li jeħtieġ it-tip, u joffri biss kolonni tat-tip t-tajjeb: <strong>Valur</strong>; għal trend, l-<strong>Assi taż-żmien</strong> tiegħu; għal tqassim jew kompożizzjoni, il-<strong>Kategorija</strong> tiegħu; għal mira, il-<strong>Valur attwali</strong> u l-<strong>Valur fil-mira</strong>; għal korrelazzjoni, il-<strong>Valur X</strong> u l-<strong>Valur Y</strong>; għal status, il-<strong>Kolonna tal-istat</strong>. Tabella tieħu l-ewwel sitt kolonni tas-sors.",
+      "Għal kartuna tan-numru, agħżel <strong>Ikona tal-kartuna</strong> jekk tixtieq waħda. Issettja l-<strong>Ton</strong> għal <strong>Newtrali</strong>, <strong>Aċċent</strong>, <strong>Informazzjoni</strong>, <strong>Suċċess</strong>, <strong>Twissija</strong> jew <strong>Periklu</strong> meta l-kulur għandu jgħid xi ħaġa dwar in-numru.",
+      "Agħżel <strong>Żid widget</strong>. Il-widget jidher fl-isfel tad-dashboard; iġbdu fejn għandu jmur."
     ],
     "after": [
-      "Il-pannell iżid widget fl-iktar forma sempliċi tiegħu u juża sorsi li diġà jeżistu. Biex tikkonnettja sors ġdid, biex tbiddel jew tneħħi widget, jew biex iżżid tqabbil ma’ perjodu preċedenti, linja trend fuq kartuna, kolonni minflok linja, jew chips tal-istatus f’tabella, staqsi lill-Dashboard Designer."
+      "Il-pannell iżid widget fl-iktar forma sempliċi tiegħu u juża sorsi li diġà jeżistu. Biex tikkonnettja sors ġdid, biex tbiddel jew tneħħi widget, jew biex iżżid tqabbil ma’ perjodu preċedenti, linja trend fuq kartuna, kolonni minflok linja, jew chips tal-istatus f’tabella, staqsi lill-Disinjatur tad-dashboards."
     ]
   },
   "upToDate": {
     "title": "Żommu aġġornat",
     "text": [
-      "Servizz konness jista’ jinqara mill-ġdid fuq skeda. Għid lill-Dashboard Designer kemm-il darba: “aġġorna n-numri tal-errors kull 15-il minuta”. Sors mingħajr skeda jżomm in-numri mill-aħħar qari tiegħu. Kull widget juri meta nġabu n-numri tiegħu, u jgħid <strong>Stale</strong> ladarba jkunu qodma wisq.",
-      "Għal xogħol li hu iktar minn li terġa’ taqra servizz, bħal li tgħodd il-biljetti lesti kull Ġimgħa u taġġorna d-dashboard, staqsi lill-Dashboard Designer fil-konversazzjoni tad-dashboard għal aġġornament fuq skeda, u għid x’għandu jagħmel u meta.",
-      "L-aġġornamenti fuq skeda jinsabu fit-taqsima <strong>Triggers</strong> tal-konversazzjoni, taħt <strong>Schedules</strong>, kull wieħed bl-istruzzjonijiet tiegħu. Il-lista hija read-only. Biex tbiddel jew tikkanċella aġġornament li tkun talbet, staqsi fil-konversazzjoni.",
+      "Servizz konness jista’ jinqara mill-ġdid fuq skeda. Għid lid-Disinjatur tad-dashboards kemm-il darba: “aġġorna n-numri tal-errors kull 15-il minuta”. Sors mingħajr skeda jżomm in-numri mill-aħħar qari tiegħu. Kull widget juri meta nġabu n-numri tiegħu, u jgħid <strong>Qadim</strong> ladarba jkunu qodma wisq.",
+      "Għal xogħol li hu iktar minn li terġa’ taqra servizz, bħal li tgħodd il-biljetti lesti kull Ġimgħa u taġġorna d-dashboard, staqsi lid-Disinjatur tad-dashboards fil-konversazzjoni tad-dashboard għal aġġornament fuq skeda, u għid x’għandu jagħmel u meta.",
+      "L-aġġornamenti fuq skeda jinsabu fit-taqsima <strong>Triggers</strong> tal-konversazzjoni, taħt <strong>Skediet</strong>, kull wieħed bl-istruzzjonijiet tiegħu. Il-lista hija ta’ qari biss. Biex tbiddel jew tikkanċella aġġornament li tkun talbet, staqsi fil-konversazzjoni.",
       "Aġġornament fuq skeda jaħdem bl-aċċess tal-persuna li talbitu, u jiġi kkontrollat mill-ġdid qabel kull tmexxija."
     ]
   },
   "token": {
     "title": "Konnettja servizz li jeħtieġ token",
     "steps": [
-      "Għid lill-Dashboard Designer liema servizz tixtieq u li jeħtieġ token. Tpejstx it-token fil-konversazzjoni.",
-      "Dashboard Designer iwaqqaf il-konnessjoni, imbagħad jippubblika kartuna b’kamp magħlaq għat-token.",
+      "Għid lid-Disinjatur tad-dashboards liema servizz tixtieq u li jeħtieġ token. Tpejstx it-token fil-konversazzjoni.",
+      "Id-Disinjatur tad-dashboards iwaqqaf il-konnessjoni, imbagħad jippubblika kartuna b’kamp magħlaq għat-token.",
       "Ipejst it-token fil-kamp u ibgħat il-kartuna. Il-kamp juri t-tikek hekk kif tikteb."
     ],
     "after": [
-      "It-token imur direttament għall-konnessjoni. Qatt ma jintwera mill-ġdid: lanqas lilek, lanqas lill-Dashboard Designer, u lanqas lil min jaqra l-konversazzjoni, li tirrekorda biss li ngħata token. Biex tissostitwixxi token, itlob kartuna ġdida mill-Dashboard Designer."
+      "It-token imur direttament għall-konnessjoni. Qatt ma jintwera mill-ġdid: lanqas lilek, lanqas lid-Disinjatur tad-dashboards, u lanqas lil min jaqra l-konversazzjoni, li tirrekorda biss li ngħata token. Biex tissostitwixxi token, itlob kartuna ġdida mid-Disinjatur tad-dashboards."
     ]
   },
   "share": {
     "title": "Aqsam wieħed f’konversazzjoni",
     "text": [
-      "Dashboard Designer jista’ juri dashboard f’konversazzjoni tal-proġett tad-dashboard stess. Kull min jaqra jara preview ħaj żgħir fil-messaġġ, bl-istess widgets u l-istess numri bħad-dashboard sħiħ.",
-      "Agħżel il-preview biex tiftaħ id-dashboard fid-daqs sħiħ ħdejn il-konversazzjoni, li tibqa’ tintuża ħdejha. Taħt id-dashboard, <strong>Source notes</strong> telenka minn fejn ġiet id-dejta. <strong>Close dashboard workspace</strong> jagħlqu; fuq it-telefon, mur lura biex terġa’ tmur għall-konversazzjoni.",
-      "Turi dashboard ma jagħti lil ħadd aċċess li ma kellux qabel. Il-preview jgħabbi d-dashboard għal kull qarrej separatament, għalhekk min ma jistax jiftaħ id-dashboard jara <strong>Dashboard unavailable — you may not have access to it any more.</strong> minflok, u l-ebda numru minnu."
+      "Id-Disinjatur tad-dashboards jista’ juri dashboard f’konversazzjoni tal-proġett tad-dashboard stess. Kull min jaqra jara preview ħaj żgħir fil-messaġġ, bl-istess widgets u l-istess numri bħad-dashboard sħiħ.",
+      "Agħżel il-preview biex tiftaħ id-dashboard fid-daqs sħiħ ħdejn il-konversazzjoni, li tibqa’ tintuża ħdejha. Taħt id-dashboard, <strong>Noti tas-sors</strong> telenka minn fejn ġiet id-dejta. <strong>Agħlaq l-ispazju tad-dashboard</strong> jagħlqu; fuq it-telefon, mur lura biex terġa’ tmur għall-konversazzjoni.",
+      "Turi dashboard ma jagħti lil ħadd aċċess li ma kellux qabel. Il-preview jgħabbi d-dashboard għal kull qarrej separatament, għalhekk min ma jistax jiftaħ id-dashboard jara <strong>Dashboard mhux disponibbli — jista’ jkun li m’għadek għandek aċċess għalih.</strong> minflok, u l-ebda numru minnu."
     ]
   },
   "words": {
     "title": "X’ifissru l-kliem",
     "items": [
-      "<strong>Live</strong>, b’ħin: in-numri huma attwali. Il-ħin huwa meta nġabu l-aħħar darba, bħal “just now” jew “5m ago”. Kartuna dejqa turi biss il-pallina bil-kulur; ippunta lejha biex taqra l-kliem.",
-      "<strong>Stale</strong>, b’ħin: in-numri huma iktar qodma milli għandhom ikunu, għax is-sors ma nġabx mill-ġdid għal żmien twil wisq. Għadhom l-aħħar numri miġbura, u l-widget jidher iktar mdaww.",
+      "<strong>Live</strong>, b’ħin: in-numri huma attwali. Il-ħin huwa meta nġabu l-aħħar darba, bħal “issa stess” jew “5m ilu”. Kartuna dejqa turi biss il-pallina bil-kulur; ippunta lejha biex taqra l-kliem.",
+      "<strong>Qadim</strong>, b’ħin: in-numri huma iktar qodma milli għandhom ikunu, għax is-sors ma nġabx mill-ġdid għal żmien twil wisq. Għadhom l-aħħar numri miġbura, u l-widget jidher iktar mdaww.",
       "<strong>Snapshot</strong>, b’ħin: kopja tan-numri kif kienu f’dak il-mument. Snapshot ma jaġġornax ruħu.",
-      "<strong>No data returned</strong>: l-aħħar tiġdid mill-ġdid ħadem u s-servizz ma bagħat lura l-ebda ringiela.",
-      "<strong>Refresh failed</strong>, b’ħin: l-aħħar tiġdid mill-ġdid ma ħadimx, u l-widget juri n-numri mill-ħin muri. <strong>Retry</strong> jerġa’ jipprova.",
-      "<strong>Data unavailable</strong>: it-tiġdid mill-ġdid ma ħadimx u m’hemm l-ebda numru preċedenti li juri.",
-      "<strong>Waiting for its first refresh</strong>: is-sors għadu ma ġabx xejn.",
-      "<strong>You can't see this data</strong>: tista’ tiftaħ id-dashboard, imma m’għandekx aċċess għad-dejta wara dan il-widget. Staqsi lis-sid tad-dashboard.",
-      "<strong>Can't display this widget</strong>: Nessie ma jistax jiddisinja l-widget mid-dejta tiegħu kif inhu issa, pereżempju għax is-servizz issa jirritorna kolonni differenti.",
-      "<strong>OK</strong>, <strong>Warning</strong>, <strong>Failing</strong>, <strong>Unknown</strong>: dak li jgħid widget tal-istatus. <strong>Unknown</strong> ifisser li s-servizz irritorna valur li l-widget ma għandux tifsira għalih.",
-      "<strong>Follow changes</strong>: jiddelinja l-widgets li għadhom kemm inbidlu u jiskrolla għall-ewwel wieħed.",
-      "<strong>built by an agent</strong>: fil-lista tad-dashboards, wieħed li aġent ħoloq."
+      "<strong>Ebda dejta ma ntradd</strong>: l-aħħar tiġdid mill-ġdid ħadem u s-servizz ma bagħat lura l-ebda ringiela.",
+      "<strong>Ir-refresh falla</strong>, b’ħin: l-aħħar tiġdid mill-ġdid ma ħadimx, u l-widget juri n-numri mill-ħin muri. <strong>Erġa’ pprova</strong> jerġa’ jipprova.",
+      "<strong>Dejta mhix disponibbli</strong>: it-tiġdid mill-ġdid ma ħadimx u m’hemm l-ebda numru preċedenti li juri.",
+      "<strong>Qed jistenna l-ewwel refresh</strong>: is-sors għadu ma ġabx xejn.",
+      "<strong>Ma tarax din id-dejta</strong>: tista’ tiftaħ id-dashboard, imma m’għandekx aċċess għad-dejta wara dan il-widget. Staqsi lis-sid tad-dashboard.",
+      "<strong>Ma jistax juri dan il-widget</strong>: Nessie ma jistax jiddisinja l-widget mid-dejta tiegħu kif inhu issa, pereżempju għax is-servizz issa jirritorna kolonni differenti.",
+      "<strong>OK</strong>, <strong>Twissija</strong>, <strong>Qed jfalli</strong>, <strong>Mhux magħruf</strong>: dak li jgħid widget tal-istatus. <strong>Mhux magħruf</strong> ifisser li s-servizz irritorna valur li l-widget ma għandux tifsira għalih.",
+      "<strong>Segwi l-bidliet</strong>: jiddelinja l-widgets li għadhom kemm inbidlu u jiskrolla għall-ewwel wieħed.",
+      "<strong>mibni minn aġent</strong>: fil-lista tad-dashboards, wieħed li aġent ħoloq."
     ]
   },
   "good": {
@@ -142,16 +142,16 @@
       "Tibdil f’dashboard huwa għall-persuna li ħalqitu u għas-sidien u l-amministraturi tal-organizzazzjoni.",
       "Meta proġett jiġi arkivjat, id-dashboards tiegħu jibqgħu jinqraw, imma ħadd ma jista’ jeditjahom u jibqgħu jżommu d-dejta li kellhom sakemm il-proġett jerġa’ jiġi mrestawrat.",
       "Dashboard huwa mibni mit-tmien tipi ta’ widgets biss. Ma jistax imexxi kodiċi personalizzat, jgħabbi websajt oħra ġewwa fih, jew jieħu l-kuluri u l-istil tiegħu; il-kuluri ġejjin mis-sett ta’ Nessie innifsu.",
-      "Biex titfa’ dashboard, agħżel <strong>Edit</strong>, imbagħad <strong>Delete dashboard</strong>, u ikkonferma. Dan iħassar id-dashboard, il-konversazzjoni maqsuma tiegħu u l-aġġornamenti fuq skeda tiegħu għal dejjem. Il-buttuna hemm biss għall-persuni li huma permessi jħassruh."
+      "Biex titfa’ dashboard, agħżel <strong>Editja</strong>, imbagħad <strong>Ħassar dashboard</strong>, u ikkonferma. Dan iħassar id-dashboard, il-konversazzjoni maqsuma tiegħu u l-aġġornamenti fuq skeda tiegħu għal dejjem. Il-buttuna hemm biss għall-persuni li huma permessi jħassruh."
     ]
   },
   "figures": {
     "dashboard": {
-      "alt": "Dashboard msejjaħ Reliability. Nota tgħaddi fuq nett. Taħtha hemm erba’ number cards: error events u crashes, kull wieħed b’linja trend żgħira taħt in-numru, imbagħad open issues u releases b’errors. Taħt il-kartuni, grafu ta’ kolonni ta’ crashes kull ġurnata jinsab ħdejn barras f’rankijiet ta’ errors skont il-proġett. Fl-isfel jibdew żewġ tabelli: l-aktar kwistjonijiet miftuħa komuni, b’barra ħdejn kull għadd ta’ avvenimenti, u kwistjonijiet ġodda u regressati b’chip tal-istatus b’kulur fuq kull ringiela.",
-      "caption": "Dashboard mibni mid-Dashboard Designer: nota, erba’ number cards, trend, breakdown u żewġ tabelli."
+      "alt": "Dashboard msejjaħ Reliability. Nota tgħaddi fuq nett. Taħtha hemm erba’ kartuni tan-numru: error events u crashes, kull wieħed b’linja trend żgħira taħt in-numru, imbagħad open issues u releases b’errors. Taħt il-kartuni, grafu ta’ kolonni ta’ crashes kull ġurnata jinsab ħdejn barras f’rankijiet ta’ errors skont il-proġett. Fl-isfel jibdew żewġ tabelli: l-aktar kwistjonijiet miftuħa komuni, b’barra ħdejn kull għadd ta’ avvenimenti, u kwistjonijiet ġodda u regressati b’chip tal-istatus b’kulur fuq kull ringiela.",
+      "caption": "Dashboard mibni mid-Disinjatur tad-dashboards: nota, erba’ kartuni tan-numru, trend, tqassim u żewġ tabelli."
     },
     "phone": {
-      "alt": "L-istess dashboard Reliability fuq it-telefon, f’kolonna waħda: in-nota, imbagħad in-number cards għal error events u crashes, kull wieħed b’linja trend tiegħu, u għal open issues u releases b’errors.",
+      "alt": "L-istess dashboard Reliability fuq it-telefon, f’kolonna waħda: in-nota, imbagħad il-kartuni tan-numru għal error events u crashes, kull wieħed b’linja trend tiegħu, u għal open issues u releases b’errors.",
       "caption": "Fuq it-telefon, il-widgets jitqiegħdu f’kolonna waħda."
     }
   }

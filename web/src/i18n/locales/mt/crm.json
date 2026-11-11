@@ -6,17 +6,17 @@
   },
   "people": {
     "title": "Nies u aġenti fl-istess inbox",
-    "text": "Kull konversazzjoni tasal f’<strong>Clients</strong>, minn kwalunkwe kanal ġiet. Int tiddeċiedi x’jista’ jagħmel l-aġent fuq kull kanal: jgħin meta jintalab, jabbozza kull tweġiba għal persuna tapprovaha, jew iwieġeb waħdu. Kulmin jista’ jagħfas <strong>Take over</strong> fuq konversazzjoni, iwieġeb hu nnifsu u jgħaddiha lura. Meta l-aġent ma jkunx ċert, jitlob għajnuna fil-konversazzjoni minflok ma jaħseb.",
+    "text": "Kull konversazzjoni tasal f’<strong>Clients</strong>, minn kwalunkwe kanal ġiet. Int tiddeċiedi x’jista’ jagħmel l-aġent fuq kull kanal: jgħin meta jintalab, jabbozza kull tweġiba għal persuna tapprovaha, jew iwieġeb waħdu. Kulmin jista’ jagħfas <strong>Ħu l-kontroll</strong> fuq konversazzjoni, iwieġeb hu nnifsu u jgħaddiha lura. Meta l-aġent ma jkunx ċert, jitlob għajnuna fil-konversazzjoni minflok ma jaħseb.",
     "figure": {
-      "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Take over, b’Resume auto replies fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",
-      "caption": "Wara Take over tiweġeb int stess; Resume auto replies jgħaddi l-konversazzjoni lura lill-aġent."
+      "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Ħu l-kontroll, b’Erġa’ tibda t-tweġibiet awtomatiċi fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",
+      "caption": "Wara Ħu l-kontroll tiweġeb int stess; Erġa’ tibda t-tweġibiet awtomatiċi jgħaddi l-konversazzjoni lura lill-aġent."
     },
     "guide": "Kif twieġeb, tassenja u tgħaddi: <guide>il-gwida tal-inbox tal-Clients</guide>."
   },
   "crm": {
     "title": "Rekord wieħed għal kull klijent",
     "text": "Nies u negozji, bl-oqsma tagħhom, l-emails u n-numri tagħhom, l-istadju tal-lifecycle tagħhom u kull konversazzjoni fuq ir-rekord. Kull min jikteb lilek isir kuntatt waħdu; żid l-bqija bl-idejn, minn spreadsheet jew mill-konnessjonijiet tal-LinkedIn tiegħek. L-aġenti jaqraw u jaġġornaw l-istess rekords bħall-persuna li għaliha jaħdmu, sabiex lead misjub mir-riċerka u mistoqsija mwieġba fuq il-websajt jasslu fl-istess rekord.",
-    "guide": "Kif timporta, iżżomm listi u tnaddaf id-duplikati: <guide>Contacts and the CRM</guide>."
+    "guide": "Kif timporta, iżżomm listi u tnaddaf id-duplikati: <guide>Kuntatti u s-CRM</guide>."
   },
   "phone": {
     "title": "Chat tal-websajt, Facebook, Instagram u test",
@@ -25,28 +25,28 @@
       "alt": "Il-paġna tad-disinn tal-chat tal-websajt, bi passi fuq ix-xellug u preview ħajja tal-bużżula u tal-panew tal-chat fuq il-lemin.",
       "caption": "Iddisinja l-chat tal-websajt u araha kif jarawha l-viżitaturi, imbagħad ikkopja linja kodiċi waħda."
     },
-    "guide": "Pass pass għal kull kanal: <guide>Connect customer channels</guide>."
+    "guide": "Pass pass għal kull kanal: <guide>Ikkonnettja l-kanali tal-klijenti</guide>."
   },
   "mailboxes": {
     "title": "Kaxxi tal-posta kondiviżi",
-    "text": "Ikkonnettja l-indirizzi li n-negozju tiegħek diġà għandu — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — u t-tim kollu jwieġeb lilhom minn Clients. Fuq email l-aġent iħejji t-tweġiba u persuna tagħfas Send, sabiex xejn ma jitlaq mill-indirizz tal-kumpanija tiegħek mingħajr ma xi ħadd jaqrah."
+    "text": "Ikkonnettja l-indirizzi li n-negozju tiegħek diġà għandu — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — u t-tim kollu jwieġeb lilhom minn Clients. Fuq email l-aġent iħejji t-tweġiba u persuna tagħfas Ibgħat, sabiex xejn ma jitlaq mill-indirizz tal-kumpanija tiegħek mingħajr ma xi ħadd jaqrah."
   },
   "support": {
     "title": "Appoġġ lill-klijenti mid-dokumenti tiegħek",
-    "text": "Poġġi dak li taf f’Documents: l-ħinijiet tal-ftuħ, il-politika tar-ritorni, il-prezzijiet, it-tweġibiet għall-għoxrin mistoqsija li tirċievi kuljum. L-aġent tal-chat tal-websajt iwieġeb mill-folders li għażilt int, u minnhom biss. Dak li ma jistax iwieġeb imur għand it-tim tiegħek."
+    "text": "Poġġi dak li taf f’Dokumenti: l-ħinijiet tal-ftuħ, il-politika tar-ritorni, il-prezzijiet, it-tweġibiet għall-għoxrin mistoqsija li tirċievi kuljum. L-aġent tal-chat tal-websajt iwieġeb mill-folders li għażilt int, u minnhom biss. Dak li ma jistax iwieġeb imur għand it-tim tiegħek."
   },
   "translation": {
     "title": "Kull lingwa",
-    "text": "Klijent jikteb bil-Ġappuniż; int taqrah bl-Ingliż b’pressjoni waħda ta’ <strong>Translate message</strong>, u t-tweġiba tiegħek tmur lura bil-lingwa tal-klijent. Messaġġ ta’ outreach jiġi tradott għal kull persuna fil-lingwa li r-rekord tal-kuntatt tagħha jgħid li titkellem, u int tara kull traduzzjoni qabel ma tmur. Liema lingwi jitkellem kull kollega tiegħek huwa issettjar, mhux tahmin."
+    "text": "Klijent jikteb bil-Ġappuniż; int taqrah bl-Ingliż b’pressjoni waħda ta’ <strong>Ittraduċi l-messaġġ</strong>, u t-tweġiba tiegħek tmur lura bil-lingwa tal-klijent. Messaġġ ta’ outreach jiġi tradott għal kull persuna fil-lingwa li r-rekord tal-kuntatt tagħha jgħid li titkellem, u int tara kull traduzzjoni qabel ma tmur. Liema lingwi jitkellem kull kollega tiegħek huwa issettjar, mhux tahmin."
   },
   "newsletter": {
     "title": "Newsletters, outreach u l-Outbox",
-    "text": "Ibni newsletter minn blokki, ittestja fl-inbox tiegħek stess u ibgħatha lil lista ta’ kuntatti mill-kaxxa tal-posta tiegħek, imbagħad ara min fetaħha, kklikkja jew telaq. Għal messaġġ qasir lil ħafna nies — il-ħanut magħlaq nhar it-Tnejn — batch ta’ outreach jmur bl-SMS jew bl-email u kull tweġiba tasal fl-inbox. U meta titlob lil aġent jikteb lil kull café li sab, kull messaġġ jistenna fl-Outbox bir-raġunijiet tal-aġent sakemm tagħfas Send.",
+    "text": "Ibni newsletter minn blokki, ittestja fl-inbox tiegħek stess u ibgħatha lil lista ta’ kuntatti mill-kaxxa tal-posta tiegħek, imbagħad ara min fetaħha, kklikkja jew telaq. Għal messaġġ qasir lil ħafna nies — il-ħanut magħlaq nhar it-Tnejn — batch ta’ outreach jmur bl-SMS jew bl-email u kull tweġiba tasal fl-inbox. U meta titlob lil aġent jikteb lil kull café li sab, kull messaġġ jistenna fl-Outbox bir-raġunijiet tal-aġent sakemm tagħfas Ibgħat.",
     "figure": {
-      "alt": "Id-djalogu Review and send għal batch ta’ outreach, bil-kanal tiegħu, ir-riċevituri, dawk li tħallew barra u messaġġ kampjun f’kull lingwa.",
+      "alt": "Id-djalogu Irrevedi u ibgħat għal batch ta’ outreach, bil-kanal tiegħu, ir-riċevituri, dawk li tħallew barra u messaġġ kampjun f’kull lingwa.",
       "caption": "Qabel ma jmur batch ta’ outreach, tara x’jgħid kull lingwa u min tħalla barra."
     },
-    "guide": "Aqra <newsletters>Newsletters and forms</newsletters> u <outreach>Outreach and the Outbox</outreach>."
+    "guide": "Aqra <newsletters>Newsletters u formoli</newsletters> u <outreach>Outreach u l-Outbox</outreach>."
   },
   "social": {
     "title": "Midja soċjali, permezz ta’ browser",
@@ -55,9 +55,9 @@
   "start": {
     "title": "Ibda f’nofsinhar",
     "steps": [
-      "Iftaħ <strong>Clients</strong> u agħfas <strong>Try Clients free for a month</strong>.",
-      "Taħt <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong>, żid <channels>chat tal-websajt jew il-Facebook Page tiegħek</channels>.",
-      "Poġġi aġent fuq il-kanal u agħżel <strong>Drafts for approval</strong>, sabiex tara kull tweġiba qabel ma tmur.",
+      "Iftaħ <strong>Clients</strong> u agħfas <strong>Ipprova Clients b’xejn għal xahar</strong>.",
+      "Taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Kanali</strong>, żid <channels>chat tal-websajt jew il-Facebook Page tiegħek</channels>.",
+      "Poġġi aġent fuq il-kanal u agħżel <strong>Abbozzi għall-approvazzjoni</strong>, sabiex tara kull tweġiba qabel ma tmur.",
       "<crm>Importa l-kuntatti tiegħek</crm> minn spreadsheet, u poġġi l-abitwali f’lista.",
       "Ibgħat lil dik il-lista l-ewwel <outreach>messaġġ ta’ outreach</outreach> jew <newsletters>newsletter</newsletters>."
     ]

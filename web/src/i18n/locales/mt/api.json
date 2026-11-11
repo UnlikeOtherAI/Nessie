@@ -104,11 +104,11 @@
       },
       "audit": {
         "covers": "L-audit trail tal-organizzazzjoni b’katina ta’ hash, b’endpoint tal-verifika. Sidien u amministraturi.",
-        "family": "Audit"
+        "family": "Awditjar"
       },
       "auth": {
         "covers": "Id-dħul, it-tiġdid, il-ħruġ, l-identità attwali, is-sessjonijiet tal-persuna.",
-        "family": "Auth"
+        "family": "Awtentikazzjoni"
       },
       "calls": {
         "covers": "Is-sejħa fil-kanal, u s-sessjoni, it-transcript u t-tokens tal-apparat tal-assistent tal-leħen.",
@@ -168,7 +168,7 @@
       },
       "uploads": {
         "covers": "Tella’ fajl l-ewwel, imbagħad għaqqad l-id mogħti lura ma’ messaġġ.",
-        "family": "Uploads"
+        "family": "Tlugħ ta’ fajls"
       }
     },
     "rights": "Id-drittijiet jiġu infurzati skont kull route, mhux skont kull familja. B’mod wiesa’: il-log tal-audit, il-ledger tal-ispiża, ir-regoli tal-politika u l-kontroll tal-inferenza huma superfiċji għal sidien u amministraturi tal-organizzazzjoni, filwaqt li l-konversazzjonijiet, il-proġetti, l-għarfien u l-approvazzjonijiet huma miftuħa għal kull membru u mdaqqsa skont dak li dak il-membru verament jista’ jara."

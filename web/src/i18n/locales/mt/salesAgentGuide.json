@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [
-      "Aġent tar-riċerka tal-bejgħ jieħu lista ta’ kumpaniji diġà għandek f’Docs, isib min hu kull wieħed, iżomm dak li sab fis-CRM, u jikteb l-ewwel messaġġ lil kull wieħed li jistħoqqilu kuntatt. Il-messaġġi jistennew fi <strong>Clients</strong> › <strong>Outbox</strong> sakemm persuna taqrahom u tagħfas Send. Ebda ħaġa ma tmur waħedha.",
+      "Aġent tar-riċerka tal-bejgħ jieħu lista ta’ kumpaniji diġà għandek f’Dokumenti, isib min hu kull wieħed, iżomm dak li sab fis-CRM, u jikteb l-ewwel messaġġ lil kull wieħed li jistħoqqilu kuntatt. Il-messaġġi jistennew fi <strong>Clients</strong> › <strong>Outbox</strong> sakemm persuna taqrahom u tagħfas Ibgħat. Ebda ħaġa ma tmur waħedha.",
       "Din il-gwida twaqqaf wieħed minn kollox, timmexxi kumpanija waħda bħala test, u mbagħad tikber. L-eżempju huwa birreria, Rush, li l-aġent tagħha jirriċerka pubs u jikteb lill-kerrejja."
     ]
   },
@@ -18,15 +18,15 @@
       },
       {
         "term": "Il-mudell tiegħu",
-        "meaning": "L-IA li tikteb it-tweġibiet tiegħu. Kull mudell li l-organizzazzjoni tiegħek toffri jaħdem; mudell kapaċi jagħmel riċerka aħjar. Ara <agents>Choose its model</agents>."
+        "meaning": "L-IA li tikteb it-tweġibiet tiegħu. Kull mudell li l-organizzazzjoni tiegħek toffri jaħdem; mudell kapaċi jagħmel riċerka aħjar. Ara <agents>Agħżel il-mudell tiegħu</agents>."
       },
       {
-        "term": "Is-sors f’Docs",
-        "meaning": "Il-folder li fih il-lista tal-kumpaniji tiegħek, maqsum mal-aġent taħt <strong>Agents with access</strong>, flimkien mal-għodod <strong>Knowledge base</strong> u <strong>Spreadsheets</strong> biex jaqrah."
+        "term": "Is-sors f’Dokumenti",
+        "meaning": "Il-folder li fih il-lista tal-kumpaniji tiegħek, maqsum mal-aġent taħt <strong>Aġenti b’aċċess</strong>, flimkien mal-għodod <strong>Bażi tal-għarfien</strong> u <strong>Fuljetti</strong> biex jaqrah."
       },
       {
         "term": "Għodod tar-riċerka",
-        "meaning": "<strong>Web Search</strong> u <strong>Web Fetch</strong> taħt <strong>Web & research</strong>, sabiex jaqra websajts ta’ kumpaniji u reġistri pubbliċi."
+        "meaning": "<strong>Web Search</strong> u <strong>Web Fetch</strong> taħt <strong>Web u riċerka</strong>, sabiex jaqra websajts ta’ kumpaniji u reġistri pubbliċi."
       },
       {
         "term": "Għodod tas-CRM",
@@ -48,19 +48,19 @@
   "where": {
     "title": "Fejn issibu",
     "items": [
-      "L-aġent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, imbagħad it-tabs <strong>Access</strong> u <strong>Settings</strong> tiegħu.",
-      "Is-sors: <strong>Docs</strong>, il-folder bil-lista tiegħek, imbagħad <strong>Sharing & settings</strong>.",
-      "Il-kanal: <strong>Admin</strong> › <strong>Clients</strong>, imbagħad il-paġna tal-kanal.",
-      "Ir-riżultat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>, u r-rekords fi <strong>Clients</strong> › <strong>Contacts</strong> u <strong>Businesses</strong>."
+      "L-aġent: <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> › <strong>Kondiviż</strong>, imbagħad it-tabs <strong>Aċċess</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
+      "Is-sors: <strong>Dokumenti</strong>, il-folder bil-lista tiegħek, imbagħad <strong>Kondiviżjoni u impostazzjonijiet</strong>.",
+      "Il-kanal: <strong>Amministrazzjoni</strong> › <strong>Clients</strong>, imbagħad il-paġna tal-kanal.",
+      "Ir-riżultat: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Biex tirrevedi</strong>, u r-rekords fi <strong>Clients</strong> › <strong>Kuntatti</strong> u <strong>Negozji</strong>."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Il-lista tal-kumpaniji tiegħek f’Docs: spreadsheet b’ringiela waħda għal kull kumpanija u, idealment, ID stabbli għal kull ringiela. Ara <spreadsheets>Spreadsheets</spreadsheets>.",
+      "Il-lista tal-kumpaniji tiegħek f’Dokumenti: spreadsheet b’ringiela waħda għal kull kumpanija u, idealment, ID stabbli għal kull ringiela. Ara <spreadsheets>Fuljetti</spreadsheets>.",
       "Dokument qasir li jgħid x’tbigħ u x’tista’ tgħid: prodotti, x’jagħmlu, u x’m’għandekx twiegħed. It-test tal-aġent m’għandux jgħid xi ħaġa li mhijiex fih.",
-      "Is-CRM tat-tim. Ara <crm>Contacts and the CRM</crm>.",
-      "Kanal tal-email jew numru tat-telefon f’Clients li minnu jitilqu l-messaġġi. Ara <channels>Customer channels</channels>.",
+      "Is-CRM tat-tim. Ara <crm>Kuntatti u s-CRM</crm>.",
+      "Kanal tal-email jew numru tat-telefon f’Clients li minnu jitilqu l-messaġġi. Ara <channels>Kanali tal-klijenti</channels>.",
       "Sid tal-organizzazzjoni jew amministratur biex jagħti l-għodod li huma biss jistgħu jagħtu."
     ]
   },
@@ -68,20 +68,20 @@
     "title": "Oħloq l-aġent",
     "steps": [
       "Uża l-bdil tat-tim biex tagħżel it-tim li għalih se jaħdem l-aġent. Kollox hawn taħt jiġri f’dak it-tim.",
-      "Iftaħ <strong>Admin</strong> › <strong>Agents</strong> u agħfas <strong>New agent</strong>.",
-      "Iddeskrivi x-xogħol lill-Agent Designer, pereżempju: “Aġent kondiviż li jirriċerka pubs mil-lista tagħna f’Docs, iżomm dak li jsib fis-CRM u jħejji email ewwel għalina biex niċċekkjaw. Qatt ma jibgħat xejn.” Agħmlu <strong>Shared</strong>.",
-      "Iċċekkja l-isem, l-istruzzjonijiet u l-mudell fl-<strong>Draft</strong>, imbagħad oħloqu. Jidher taħt <strong>Shared</strong>."
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Aġenti</strong> u agħfas <strong>Aġent ġdid</strong>.",
+      "Iddeskrivi x-xogħol lid-Disinjatur tal-Aġenti, pereżempju: “Aġent kondiviż li jirriċerka pubs mil-lista tagħna f’Dokumenti, iżomm dak li jsib fis-CRM u jħejji email ewwel għalina biex niċċekkjaw. Qatt ma jibgħat xejn.” Agħmlu <strong>Kondiviż</strong>.",
+      "Iċċekkja l-isem, l-istruzzjonijiet u l-mudell fl-<strong>Abbozz</strong>, imbagħad oħloqu. Jidher taħt <strong>Kondiviż</strong>."
     ],
     "after": [
-      "Aktar dwar il-ħolqien u l-issettjar ta’ aġenti: <agents>Agents</agents>."
+      "Aktar dwar il-ħolqien u l-issettjar ta’ aġenti: <agents>Aġenti</agents>."
     ]
   },
   "source": {
     "title": "Agħtih il-lista f’Docs",
     "steps": [
-      "Iftaħ <strong>Docs</strong> u l-folder li fih il-lista tiegħek u d-dokument tal-offerta tiegħek.",
-      "Iftaħ <strong>Sharing & settings</strong>. Taħt <strong>Agents with access</strong>, agħżel l-aġent u stenna sakemm <strong>Saving…</strong> jisparixxi.",
-      "Fit-tab <strong>Access</strong> tal-aġent, iċċekkja li l-għodod <strong>Knowledge base</strong> u <strong>Spreadsheets</strong> huma mixgħula. Mingħajrhom l-aġent ma jistax jiftaħ il-folder li ngħata."
+      "Iftaħ <strong>Dokumenti</strong> u l-folder li fih il-lista tiegħek u d-dokument tal-offerta tiegħek.",
+      "Iftaħ <strong>Kondiviżjoni u impostazzjonijiet</strong>. Taħt <strong>Aġenti b’aċċess</strong>, agħżel l-aġent u stenna sakemm <strong>Qed jiġi ssejvjat…</strong> jisparixxi.",
+      "Fit-tab <strong>Aċċess</strong> tal-aġent, iċċekkja li l-għodod <strong>Bażi tal-għarfien</strong> u <strong>Fuljetti</strong> huma mixgħula. Mingħajrhom l-aġent ma jistax jiftaħ il-folder li ngħata."
     ],
     "after": [
       "Aqsam il-folder wieħed li jeħtieġ ix-xogħol, mhux spazju sħiħ. L-aġent jara biss dak li taqsam miegħu."
@@ -90,18 +90,18 @@
   "research": {
     "title": "Ħalli jirriċerka",
     "text": [
-      "Fit-tab <strong>Access</strong> tal-aġent, fittex l-għodod għal <strong>web</strong> u ixgħel <strong>Web Search</strong> u <strong>Web Fetch</strong>. Dan huwa biżżejjed biex jaqra websajts ta’ kumpaniji, direttorji u reġistri pubbliċi tan-negozju."
+      "Fit-tab <strong>Aċċess</strong> tal-aġent, fittex l-għodod għal <strong>web</strong> u ixgħel <strong>Web Search</strong> u <strong>Web Fetch</strong>. Dan huwa biżżejjed biex jaqra websajts ta’ kumpaniji, direttorji u reġistri pubbliċi tan-negozju."
     ],
     "after": [
-      "Websajt li jitlob login jew ma juriex il-kontenut tiegħu għal fetch sempliċi jeħtieġ browser. Dan huwa permess separat minn sid jew amministratur; ara <browsers>Agents with browsers</browsers>."
+      "Websajt li jitlob login jew ma juriex il-kontenut tiegħu għal fetch sempliċi jeħtieġ browser. Dan huwa permess separat minn sid jew amministratur; ara <browsers>Aġenti bil-browsers</browsers>."
     ]
   },
   "crm": {
     "title": "Ħalliex iżomm dak li jsib",
     "steps": [
-      "Fit-tab <strong>Access</strong> tal-aġent, sib it-taqsima <strong>DeepCRM</strong>.",
+      "Fit-tab <strong>Aċċess</strong> tal-aġent, sib it-taqsima <strong>DeepCRM</strong>.",
       "Ixgħel il-gruppi għall-qari tar-rekords u għall-ħolqien u t-tibdil ta’ rekords u noti. Ħalli t-tħassir mitfi.",
-      "Għodda mmarkata <strong>Off until an owner or admin grants it</strong> teħtieġ li wieħed minnhom jixgħelha."
+      "Għodda mmarkata <strong>Mitfija sakemm sid jew amministratur jagħtiha</strong> teħtieġ li wieħed minnhom jixgħelha."
     ],
     "after": [
       "L-aġent jaħdem fis-CRM bħala l-persuna li talbitu, għalhekk qatt ma jista’ jilħaq rekord li dik il-persuna ma tistax tilħaq."
@@ -110,26 +110,26 @@
   "channel": {
     "title": "Ikkonnettjah mal-kanal li minnu jitilqu l-messaġġi",
     "steps": [
-      "Iftaħ <strong>Admin</strong> › <strong>Clients</strong> u l-kanal tal-email jew in-numru tat-telefon li minnu jitilqu l-messaġġi.",
-      "Taħt <strong>Agents</strong>, agħfas <strong>Choose an agent</strong> u agħżlu. Fuq kanal tal-email agħżel <strong>On request</strong>: “Jaqra u jabbozza meta jintalab. Irrevedi l-email u agħfas Send int stess.” Fuq kanali oħra r-rwol l-istess jismu <strong>Helps when asked</strong>.",
-      "Agħfas <strong>Add agent</strong>. Żomm kull aġent li diġà jwieġeb fuq il-kanal; dan wieħed jgħin biss meta jintalab.",
-      "Fit-tab <strong>Access</strong> tal-aġent, fittex l-għodod għal <strong>client</strong> u iċċekkja li <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> u <strong>Rewrite Client Messages</strong> huma mixgħula."
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Clients</strong> u l-kanal tal-email jew in-numru tat-telefon li minnu jitilqu l-messaġġi.",
+      "Taħt <strong>Aġenti</strong>, agħfas <strong>Agħżel aġent</strong> u agħżlu. Fuq kanal tal-email agħżel <strong>Fuq talba</strong>: “Jaqra u jabbozza meta jintalab. Irrevedi l-email u agħfas Ibgħat int stess.” Fuq kanali oħra r-rwol l-istess jismu <strong>Jgħin meta jintalab</strong>.",
+      "Agħfas <strong>Żid aġent</strong>. Żomm kull aġent li diġà jwieġeb fuq il-kanal; dan wieħed jgħin biss meta jintalab.",
+      "Fit-tab <strong>Aċċess</strong> tal-aġent, fittex l-għodod għal <strong>client</strong> u iċċekkja li <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> u <strong>Rewrite Client Messages</strong> huma mixgħula."
     ],
     "after": [
       "L-għodod u l-kanal huma żewġ passi separati. Bl-għodod mixgħula iżda l-aġent mhux fuq il-kanal, m’għandux fejn jħejji messaġġi.",
-      "Kanal tal-email li għadu <strong>Read only</strong> huwa tajjeb għal dan: il-messaġġi jistgħu jiġu mħejjija u irrevduti. Biex tibgħat minn Nessie teħtieġ <strong>Activate sending</strong> aktar tard, u fuq l-email persuna dejjem tagħfas Send."
+      "Kanal tal-email li għadu <strong>Qari biss</strong> huwa tajjeb għal dan: il-messaġġi jistgħu jiġu mħejjija u irrevduti. Biex tibgħat minn Nessie teħtieġ <strong>Attiva t-tibgħit</strong> aktar tard, u fuq l-email persuna dejjem tagħfas Ibgħat."
     ],
     "figure": {
-      "alt": "It-taqsima Agents tal-paġna ta’ kanal: kull aġent bir-rwol tiegħu, u ringiela biex tiżdied ieħor b’Helps when asked magħżul.",
+      "alt": "It-taqsima Aġenti tal-paġna ta’ kanal: kull aġent bir-rwol tiegħu, u ringiela biex tiżdied ieħor b’Jgħin meta jintalab magħżul.",
       "caption": "Żid l-aġent mal-kanal bir-rwol li jgħin biss meta jintalab. Persuna tapprova kull ma kien ibgħat."
     }
   },
   "brief": {
     "title": "Agħtih ix-xogħol: kumpanija waħda l-ewwel",
     "text": [
-      "Ikteb lill-aġent f’kanal li fih, jew agħfas <strong>Open conversation</strong> fuq il-paġna tiegħu. Ibda b’kumpanija waħda, sabiex tiċċekkja kull pass qabel ma tafdah b’ħamsin. Għid fejn tinsab il-lista, x’għandu jirrekordja, kif għandu jikteb, u x’m’għandux jagħmel. Pereżempju:"
+      "Ikteb lill-aġent f’kanal li fih, jew agħfas <strong>Iftaħ konversazzjoni</strong> fuq il-paġna tiegħu. Ibda b’kumpanija waħda, sabiex tiċċekkja kull pass qabel ma tafdah b’ħamsin. Għid fejn tinsab il-lista, x’għandu jirrekordja, kif għandu jikteb, u x’m’għandux jagħmel. Pereżempju:"
     ],
-    "example": "Irriċerka pub wieħed mil-lista “Pubs to research” f’Docs › Sales, mill-ewwel ringiela. Aqra l-offerta tagħna f’“What we sell” u ma tgħid xejn li ma jkunx fiha. Iċċekkja li l-pub għadu jopera u min imexxih, bl-użu tal-websajt tiegħu u tar-reġistru tan-negozji. Żomm separati l-brand, il-post u l-kumpanija li tmexxih. Qabel ma toħloq xejn, fittex il-pub fis-CRM bl-isem, l-indirizz u n-numru tal-kumpanija. Issejvja dak li ssib, bl-indirizz tas-sors, id-data li qrajtu biha u kemm int ċert, u ikteb dak li ma sibtx. Imbagħad ħejji email wieħed bl-Ingliż għalina biex nirrevedu, lil indirizz li l-pub jippubblika, indirizzat lill-pub sakemm ma tkunx taf min jaqrah. Semmi r-ringiela li użajt. Tibgħat xejn.",
+    "example": "Irriċerka pub wieħed mil-lista “Pubs to research” f’Dokumenti › Sales, mill-ewwel ringiela. Aqra l-offerta tagħna f’“What we sell” u ma tgħid xejn li ma jkunx fiha. Iċċekkja li l-pub għadu jopera u min imexxih, bl-użu tal-websajt tiegħu u tar-reġistru tan-negozji. Żomm separati l-brand, il-post u l-kumpanija li tmexxih. Qabel ma toħloq xejn, fittex il-pub fis-CRM bl-isem, l-indirizz u n-numru tal-kumpanija. Issejvja dak li ssib, bl-indirizz tas-sors, id-data li qrajtu biha u kemm int ċert, u ikteb dak li ma sibtx. Imbagħad ħejji email wieħed bl-Ingliż għalina biex nirrevedu, lil indirizz li l-pub jippubblika, indirizzat lill-pub sakemm ma tkunx taf min jaqrah. Semmi r-ringiela li użajt. Tibgħat xejn.",
     "after": [
       "Semmi s-sors eżatt. Aġent li jingħata folder tad-dokumenti jaqra dak li tindikalu; dak li ma jingħatalu l-ebda sors jista’ jsib ieħor."
     ]
@@ -138,25 +138,25 @@
     "title": "X’tara waqt li jaħdem",
     "items": [
       "Il-konversazzjoni turi l-aġent jaħdem, b’kull għodda li juża: <strong>Using KB Workbook Read</strong> għall-lista, <strong>Using Web Search</strong> u <strong>Using Web Fetch</strong> għar-riċerka, <strong>Using DeepCRM</strong> għar-rekords, imbagħad <strong>Prepare Client Messages</strong>.",
-      "<strong>Pause</strong> u <strong>Stop</strong> huma hemm matul kollox. Tista’ tikteb lilu waqt li jaħdem, pereżempju biex tikkoreġi l-kumpanija li għażel.",
-      "Meta jispiċċa jwieġeb b’dak li sab u fejn issejvjaħ, u b’kartuna b’<strong>Review in the Outbox</strong>."
+      "<strong>Ipawża</strong> u <strong>Waqqaf</strong> huma hemm matul kollox. Tista’ tikteb lilu waqt li jaħdem, pereżempju biex tikkoreġi l-kumpanija li għażel.",
+      "Meta jispiċċa jwieġeb b’dak li sab u fejn issejvjaħ, u b’kartuna b’<strong>Irrevedi fl-Outbox</strong>."
     ]
   },
   "review": {
     "title": "Iċċekkja r-riċerka u l-messaġġ",
     "steps": [
       "Iftaħ ir-rekord li l-aġent isemmi fil-<strong>Clients</strong> u aqra dak li ssejvja. Iċċekkja fatt wieħed jew tnejn mas-sorsi tagħhom.",
-      "Agħfas <strong>Review in the Outbox</strong> fuq il-kartuna tiegħu, jew iftaħ <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
-      "Iftaħ il-messaġġ. Jiġi l-ewwel, b’min hu għalih. Taħtu, <strong>Why this message</strong> juri għaliex l-aġent għażel lilhom, x’sab u l-evidenza li uża. Iċċekkja li l-evidenza tindika r-ringiela t-tajba u l-kumpanija t-tajba.",
+      "Agħfas <strong>Irrevedi fl-Outbox</strong> fuq il-kartuna tiegħu, jew iftaħ <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Biex tirrevedi</strong>.",
+      "Iftaħ il-messaġġ. Jiġi l-ewwel, b’min hu għalih. Taħtu, <strong>Għala dan il-messaġġ</strong> juri għaliex l-aġent għażel lilhom, x’sab u l-evidenza li uża. Iċċekkja li l-evidenza tindika r-ringiela t-tajba u l-kumpanija t-tajba.",
       "Editja l-kliem jekk trid, imbagħad ibgħatu, iskedah, jew ħallih għall-persuna li twieġeb fuq dak il-kanal."
     ],
     "after": [
-      "Il-kliem ħażin? <strong>Send back to agent…</strong> bin-nota. L-aġent jaqrah bl-<strong>Read Sent-Back Messages</strong> u jirritorna kitba mill-ġdid immarkata <strong>Rewritten</strong>.",
-      "L-evidenza ħażina, bħar-ringiela ħażina jew il-kumpanija ħażina? Kitba mill-ġdid tibdel biss is-subject, it-test u r-raġuni, mhux l-evidenza. Agħfas <strong>Skip</strong>, għid lill-aġent x’kien ħażin, u itlobu jħejji sostitut bħala talba ġdida, billi jgħid fir-raġuni liema messaġġ qed jissostitwixxi. It-talba l-qadima diġà żżomm dak l-indirizz u ma tiħudux darbtejn. Messaġġ miċħud jibqa’ taħt <strong>Skipped</strong>; jitqiegħed fil-ġenb, mhux imħassar."
+      "Il-kliem ħażin? <strong>Ibgħat lura lill-aġent…</strong> bin-nota. L-aġent jaqrah bl-<strong>Read Sent-Back Messages</strong> u jirritorna kitba mill-ġdid immarkata <strong>Imerġa’ kitba</strong>.",
+      "L-evidenza ħażina, bħar-ringiela ħażina jew il-kumpanija ħażina? Kitba mill-ġdid tibdel biss is-subject, it-test u r-raġuni, mhux l-evidenza. Agħfas <strong>Aqbeż</strong>, għid lill-aġent x’kien ħażin, u itlobu jħejji sostitut bħala talba ġdida, billi jgħid fir-raġuni liema messaġġ qed jissostitwixxi. It-talba l-qadima diġà żżomm dak l-indirizz u ma tiħudux darbtejn. Messaġġ miċħud jibqa’ taħt <strong>Imqabbeż</strong>; jitqiegħed fil-ġenb, mhux imħassar."
     ],
     "figure": {
       "alt": "L-Outbox: emails mħejjija għar-reviżjoni fuq ix-xellug, u wieħed miftuħ fuq il-lemin bl-email l-ewwel, imbagħad għaliex l-aġent għażel dik il-persuna, x’sab u l-evidenza tiegħu.",
-      "caption": "Kull messaġġ imħejji juri r-raġunijiet u l-evidenza tal-aġent. Skip, Send back to agent…, Schedule… u Send email huma kollha tal-persuna."
+      "caption": "Kull messaġġ imħejji juri r-raġunijiet u l-evidenza tal-aġent. Aqbeż, Ibgħat lura lill-aġent…, Skeda… u Ibgħat email huma kollha tal-persuna."
     }
   },
   "learn": {
@@ -164,7 +164,7 @@
     "text": [
       "Meta tikkoreġi l-aġent, staqsih b’kliem sħiħ biex isalva t-tagħlima għal dan ix-xogħol, pereżempju: “Issejvjah bħala regola għar-riċerka tal-pubs.” Hu jsejvjaha b’<strong>Memory Save</strong> u jista’ jgħidha lura lilek; itlobu jagħmel dan, u iċċekkja l-kliem.",
       "Tagħlima msejvja b’dan il-mod f’kamra tat-tim tinżamm għal dak l-aġent u dik il-kamra. Xogħol iktar tard f’dik il-kamra jista’ jieħu minnha, anke meta t-tagħlima awtomatika tal-aġent tkun mitfija. Hija nota li l-aġent jaqra, mhux bidla fil-mudell, u ma tagħmilx lill-aġent jiftakar kull konversazzjoni.",
-      "Tagħlim minn kamra kondiviża mhux neċessarjament jidher fit-tab <strong>Memories</strong> tal-aġent taħt <strong>Yours</strong> jew <strong>Shared with the team</strong>: dawk juru dak li tgħallem l-aġent miegħek personalment u dak li jżomm għat-tim kollu. Tab vojt ma jfissirx li t-tagħlima intilfet; itlob lill-aġent jaqrahielek. Ara <memories>What it remembers</memories>."
+      "Tagħlim minn kamra kondiviża mhux neċessarjament jidher fit-tab <strong>Memorji</strong> tal-aġent taħt <strong>Tiegħek</strong> jew <strong>Kondiviż mat-tim</strong>: dawk juru dak li tgħallem l-aġent miegħek personalment u dak li jżomm għat-tim kollu. Tab vojt ma jfissirx li t-tagħlima intilfet; itlob lill-aġent jaqrahielek. Ara <memories>Dak li jiftakar</memories>."
     ]
   },
   "scale": {
@@ -175,7 +175,7 @@
       "Imbagħad itlob in-numru sħiħ. Għid kemm kumpaniji jgħoddu, u li kumpanija li jiċħad tibqa’ rreġistrata, bir-raġuni, u tiġi sostitwita mill-istess lista."
     ],
     "after": [
-      "Sejħa waħda ta’ preparazzjoni tlaħħaq sa 25 messaġġ, u talba waħda sa 1,000. Itlob lill-aġent iżomm xogħol kbir f’talba waħda: l-Outbox imbagħad juru taħt <strong>Requests</strong> bħala xogħol wieħed. Messaġġ għal indirizz li t-talba diġà fiha ma jiżdiedx darbtejn."
+      "Sejħa waħda ta’ preparazzjoni tlaħħaq sa 25 messaġġ, u talba waħda sa 1,000. Itlob lill-aġent iżomm xogħol kbir f’talba waħda: l-Outbox imbagħad juru taħt <strong>Talbiet</strong> bħala xogħol wieħed. Messaġġ għal indirizz li t-talba diġà fiha ma jiżdiedx darbtejn."
     ]
   },
   "quality": {
@@ -196,28 +196,28 @@
     "title": "X’ifissru l-kliem",
     "terms": [
       {
-        "term": "On request",
-        "meaning": "Ir-rwol tal-aġent fuq kanal tal-email: jaqra u jabbozza biss meta jintalab, u persuna tagħfas Send."
+        "term": "Fuq talba",
+        "meaning": "Ir-rwol tal-aġent fuq kanal tal-email: jaqra u jabbozza biss meta jintalab, u persuna tagħfas Ibgħat."
       },
       {
-        "term": "Read only",
+        "term": "Qari biss",
         "meaning": "Kanal tal-email li Nessie jaqra imma għadu ma jibgħatx minnu. Il-preparazzjoni tal-messaġġi għadha taħdem."
       },
       {
-        "term": "To review",
+        "term": "Biex tirrevedi",
         "meaning": "Messaġġ imħejji li qed jistenna persuna fl-Outbox."
       },
       {
-        "term": "With the agent",
+        "term": "Mal-aġent",
         "meaning": "Messaġġ li bgħatt lura b’nota, u qed jistenna l-kitba mill-ġdid tal-aġent."
       },
       {
-        "term": "Rewritten",
+        "term": "Imerġa’ kitba",
         "meaning": "Il-kitba mill-ġdid tal-aġent ta’ messaġġ li bgħatt lura, li qed jistenna ħdejn in-nota tiegħek."
       },
       {
-        "term": "Skipped",
-        "meaning": "Imqiegħed fil-ġenb mingħajr ma jintbagħat. <strong>Review again</strong> iġibu lura."
+        "term": "Imqabbeż",
+        "meaning": "Imqiegħed fil-ġenb mingħajr ma jintbagħat. <strong>Irrevedi mill-ġdid</strong> iġibu lura."
       }
     ]
   },
@@ -225,9 +225,9 @@
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
       "Il-preparazzjoni ma tibgħat xejn. Persuna biss li tista’ twieġeb fuq dak il-kanal tista’ tibgħat messaġġi tiegħu.",
-      "<strong>Check access</strong> fit-tab <strong>Access</strong> tal-aġent jgħid b’kliem sempliċi x’jista’ jilħaq u għaliex.",
-      "Ir-riċerka tal-aġent taħdem fuq il-mudell tiegħu u tuża l-krediti tat-tim tiegħek, sakemm il-mudell tiegħu ma jaħdimx fuq kompjuter tiegħek: ara <localModels>AI models on your own computers</localModels>.",
-      "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach and the Outbox</outreach>."
+      "<strong>Iċċekkja l-aċċess</strong> fit-tab <strong>Aċċess</strong> tal-aġent jgħid b’kliem sempliċi x’jista’ jilħaq u għaliex.",
+      "Ir-riċerka tal-aġent taħdem fuq il-mudell tiegħu u tuża l-krediti tat-tim tiegħek, sakemm il-mudell tiegħu ma jaħdimx fuq kompjuter tiegħek: ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
+      "Messaġġi tal-Outbox huma għal persuna waħda kull wieħed. Biex tibgħat l-istess messaġġ lil lista sħiħa, uża batch ta’ outreach: ara <outreach>Outreach u l-Outbox</outreach>."
     ]
   }
 }

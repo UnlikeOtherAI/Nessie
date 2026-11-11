@@ -6,17 +6,17 @@
   },
   "handOff": {
     "title": "Agħti biljett lil aġent",
-    "text": "Ikteb ix-xogħol kif tikteb lil kollega: x’jeħtieġ isir, id-deadline, id-dokumenti li għandhom jintużaw. Assenjah lil aġent li l-workflow tal-bord iqiegħed għax-xogħol, u jibda jmexxih. Jaqra d-dokumenti tal-proġett, jistaqsi fil-kummenti meta xi ħaġa ma tkunx ċara, janness dak li jagħmel, jimmarka l-checklist u jqiegħed il-kartuna f’Review biex persuna tiċċekkjaha.",
+    "text": "Ikteb ix-xogħol kif tikteb lil kollega: x’jeħtieġ isir, id-deadline, id-dokumenti li għandhom jintużaw. Assenjah lil aġent li l-workflow tal-bord iqiegħed għax-xogħol, u jibda jmexxih. Jaqra d-dokumenti tal-proġett, jistaqsi fil-kummenti meta xi ħaġa ma tkunx ċara, janness dak li jagħmel, jimmarka l-checklist u jqiegħed il-kartuna f’Reviżjoni biex persuna tiċċekkjaha.",
     "steps": [
-      "Iftaħ il-bord u agħżel <strong>New task</strong>.",
+      "Iftaħ il-bord u agħżel <strong>Kompitu ġdid</strong>.",
       "Iddeskrivi x-xogħol u issettja d-deadline.",
-      "Agħżel aġent bħala l-<strong>Assignee</strong>.",
-      "Wieġeb il-mistoqsijiet tiegħu fil-kummenti, imbagħad iċċekkja x-xogħol tiegħu f’<strong>Review</strong>."
+      "Agħżel aġent bħala l-<strong>Assenjat</strong>.",
+      "Wieġeb il-mistoqsijiet tiegħu fil-kummenti, imbagħad iċċekkja x-xogħol tiegħu f’<strong>Reviżjoni</strong>."
     ]
   },
   "rules": {
     "title": "Waqqaf ir-regoli darba",
-    "text": "Int tiddeċiedi liema biljetti jieħdu l-aġenti, u kif. Għid lill-Project Manager bil-kliem sempliċi — “il-biljetti f’To do imorru għall-Supplier scout”, “meta biljett tad-Disinn jiġi assenjat lill-Copywriter, ikteb il-kopja u qiegħdu f’Review” — u jissettja l-bord għalik. Azzjoni ta’ persuna fuq il-bord biss tibda xogħol ġdid, u meta biljett jitqiegħed f’Done jew jingħata lil xi ħadd ieħor, il-parti tal-aġent tintemm."
+    "text": "Int tiddeċiedi liema biljetti jieħdu l-aġenti, u kif. Għid lill-Maniġer tal-Proġett bil-kliem sempliċi — “il-biljetti f’Xi jrid isir imorru għall-Supplier scout”, “meta biljett tad-Disinn jiġi assenjat lill-Copywriter, ikteb il-kopja u qiegħdu f’Reviżjoni” — u jissettja l-bord għalik. Azzjoni ta’ persuna fuq il-bord biss tibda xogħol ġdid, u meta biljett jitqiegħed f’Lest jew jingħata lil xi ħadd ieħor, il-parti tal-aġent tintemm."
   },
   "structure": {
     "title": "Kemm hu meħtieġ mix-xogħol",
@@ -38,7 +38,7 @@
   },
   "guides": {
     "title": "Pass pass",
-    "text": "Il-gwidi jimxu minn kull parti: <projects>Projects</projects> għall-ħolqien ta’ proġett u l-ġestjoni tan-nies tiegħu, <boards>Boards and tickets</boards> għall-kolonni, il-biljetti, l-epics, il-kampi u l-workflows tal-aġenti, u <sources>Connected sources</sources> għal GitHub, Jira, Linear u Trello.",
+    "text": "Il-gwidi jimxu minn kull parti: <projects>Proġetti</projects> għall-ħolqien ta’ proġett u l-ġestjoni tan-nies tiegħu, <boards>Bordijiet u biljetti</boards> għall-kolonni, il-biljetti, l-epics, il-kampi u l-workflows tal-aġenti, u <sources>Sorsi konnessi</sources> għal GitHub, Jira, Linear u Trello.",
     "cta": "Ikkomunika magħna"
   },
   "figures": {

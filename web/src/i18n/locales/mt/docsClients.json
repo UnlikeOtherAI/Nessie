@@ -9,100 +9,100 @@
     "title": "Fejn issibha",
     "items": [
       "Agħfas <strong>Clients</strong> fin-navigazzjoni ewlenija. Tiftaħ fuq il-<strong>Dashboard</strong>.",
-      "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>All</strong>, <strong>Mine</strong> u <strong>Unassigned</strong>, imbagħad ringiela għal kull kanal taħt <strong>Accounts</strong> u waħda għal kull stadju taħt <strong>Lifecycle</strong>.",
-      "<strong>Tasks</strong>, fuq nett tal-menu, jelenka l-follow-ups li t-tim tiegħek għandu jagħmel.",
-      "L-issettjar għat-tim kollu jinsab taħt <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> u <strong>Languages & translation</strong>."
+      "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad ringiela għal kull kanal taħt <strong>Kontijiet</strong> u waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>.",
+      "<strong>Kompiti</strong>, fuq nett tal-menu, jelenka l-follow-ups li t-tim tiegħek għandu jagħmel.",
+      "L-issettjar għat-tim kollu jinsab taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong> u <strong>Lingwi u traduzzjoni</strong>."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "L-ewwel darba li tiftaħ il-Clients, joffri <strong>Try Clients free for a month</strong>. Xejn ma jitħallas sakemm tagħżel pjan.",
-      "Konversazzjonijiet jaslu ladarba jkun konness kanal. Amministratur jagħmel dan darba; ara <channels>Customer channels</channels>."
+      "L-ewwel darba li tiftaħ il-Clients, joffri <strong>Ipprova Clients b’xejn għal xahar</strong>. Xejn ma jitħallas sakemm tagħżel pjan.",
+      "Konversazzjonijiet jaslu ladarba jkun konness kanal. Amministratur jagħmel dan darba; ara <channels>Kanali tal-klijenti</channels>."
     ]
   },
   "dashboard": {
     "title": "Ibda l-ġurnata fuq id-Dashboard",
     "text": [
-      "Id-<strong>Dashboard</strong> juri kemm klijenti jinsabu f’kull stadju tal-lifecycle, kuntatti li jistgħu jkunu l-istess persuna, il-konversazzjonijiet miftuħa, min fit-tim hu online, u kemm konversazzjonijiet infetħu u ngħalqu reċentement. Kull numru jiftaħ il-lista ta’ wara. Tim ġdid jara hawn gwida qasira tal-issettjar minflok: <strong>Connect a channel</strong>, imbagħad <strong>Decide who answers</strong>."
+      "Id-<strong>Dashboard</strong> juri kemm klijenti jinsabu f’kull stadju tal-lifecycle, kuntatti li jistgħu jkunu l-istess persuna, il-konversazzjonijiet miftuħa, min fit-tim hu online, u kemm konversazzjonijiet infetħu u ngħalqu reċentement. Kull numru jiftaħ il-lista ta’ wara. Tim ġdid jara hawn gwida qasira tal-issettjar minflok: <strong>Ikkonnetti kanal</strong>, imbagħad <strong>Iddeċiedi min iwieġeb</strong>."
     ]
   },
   "reply": {
     "title": "Wieġeb għal konversazzjoni",
     "steps": [
-      "Iftaħ <strong>Inbox</strong> › <strong>Unassigned</strong> biex tara dak li ħadd ma ħa, jew <strong>Mine</strong> għal tiegħek. Uża <strong>Show</strong> biex tordna skont <strong>Waiting longest</strong>.",
+      "Iftaħ <strong>Inbox</strong> › <strong>Mhux assenjat</strong> biex tara dak li ħadd ma ħa, jew <strong>Tiegħi</strong> għal tiegħek. Uża <strong>Uri</strong> biex tordna skont <strong>L-iktar li ilu jistenna</strong>.",
       "Iftaħ konversazzjoni. Id-dettalji tal-klijent jinsabu ħdejha: ir-rekord tiegħu, il-kanali l-oħra tiegħu u l-emails u n-numri tiegħu.",
-      "Agħfas il-buttuna tal-assenjat u agħżel <strong>Assign to me</strong>, sabiex it-tim jaf li hi tiegħek.",
-      "Ikteb fil-kaxxa taħt <strong>Reply</strong> u agħfas <strong>Send</strong>. Ikteb / biex tidħol tweġiba mħejjija. Fuq l-email, <strong>Draft with AI</strong> jikteb verżjoni ewlenija għalik biex teditjaha.",
-      "Ibdel għal <strong>Note</strong> biex tħalli xi ħaġa li t-tim tiegħek biss jara, u agħfas <strong>Add note</strong>.",
-      "Meta tkun lesta, agħfas <strong>Resolve</strong>. Jekk qed tistenna lill-klijent, agħżel <strong>Waiting on customer</strong> mill-frecċa ħdejha."
+      "Agħfas il-buttuna tal-assenjat u agħżel <strong>Assenjha lili</strong>, sabiex it-tim jaf li hi tiegħek.",
+      "Ikteb fil-kaxxa taħt <strong>Tweġiba</strong> u agħfas <strong>Ibgħat</strong>. Ikteb / biex tidħol tweġiba mħejjija. Fuq l-email, <strong>Abbozza bl-IA</strong> jikteb verżjoni ewlenija għalik biex teditjaha.",
+      "Ibdel għal <strong>Nota</strong> biex tħalli xi ħaġa li t-tim tiegħek biss jara, u agħfas <strong>Żid nota</strong>.",
+      "Meta tkun lesta, agħfas <strong>Issolvi</strong>. Jekk qed tistenna lill-klijent, agħżel <strong>Qed jistenna l-klijent</strong> mill-frecċa ħdejha."
     ],
     "after": [
-      "Messaġġ li ma jeħtieġx tweġiba, bħal ringrazzjament, jista’ jiġi mmarkat <strong>No reply needed</strong> mill-menu tiegħu, sabiex il-konversazzjoni ma tibqax tgħodd bħala li qed tistenna."
+      "Messaġġ li ma jeħtieġx tweġiba, bħal ringrazzjament, jista’ jiġi mmarkat <strong>Ma teħtieġx tweġiba</strong> mill-menu tiegħu, sabiex il-konversazzjoni ma tibqax tgħodd bħala li qed tistenna."
     ],
     "figure": {
-      "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Take over, b’Resume auto replies fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",
-      "caption": "Wara Take over tiweġeb int stess; Resume auto replies jgħaddi l-konversazzjoni lura lill-aġent."
+      "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Ħu l-kontroll, b’Erġa’ tibda t-tweġibiet awtomatiċi fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",
+      "caption": "Wara Ħu l-kontroll tiweġeb int stess; Erġa’ tibda t-tweġibiet awtomatiċi jgħaddi l-konversazzjoni lura lill-aġent."
     }
   },
   "agents": {
     "title": "Aħdem mal-aġent fuq konversazzjoni",
     "text": [
-      "Linja ftit ’il fuq mill-kaxxa tat-tweġiba tgħid x’qed jagħmel l-aġent tal-kanal: iwieġeb awtomatikament, jabbozza tweġibiet għall-approvazzjoni, jew jistenna sakemm jintalab. Meta l-aġent ma jkunx ċert, jgħid dan hemm — <em>asked for help</em> — u l-konversazzjoni tidher fl-Inbox.",
-      "Agħfas <strong>Take over</strong> biex twieġeb int stess; l-aġent jieqaf jwieġeb f’dik il-konversazzjoni. Agħfas <strong>Resume auto replies</strong> biex tagħtih lura, jew <strong>Resume drafting</strong> fuq l-email. Abbozz li jistenna lilek għandu <strong>Review</strong>. <strong>Agent activity</strong> juri kull ma għamel l-aġent fuq il-kanal."
+      "Linja ftit ’il fuq mill-kaxxa tat-tweġiba tgħid x’qed jagħmel l-aġent tal-kanal: iwieġeb awtomatikament, jabbozza tweġibiet għall-approvazzjoni, jew jistenna sakemm jintalab. Meta l-aġent ma jkunx ċert, jgħid dan hemm — <em>talab għajnuna</em> — u l-konversazzjoni tidher fl-Inbox.",
+      "Agħfas <strong>Ħu l-kontroll</strong> biex twieġeb int stess; l-aġent jieqaf jwieġeb f’dik il-konversazzjoni. Agħfas <strong>Erġa’ tibda t-tweġibiet awtomatiċi</strong> biex tagħtih lura, jew <strong>Erġa’ tibda l-abbozzar</strong> fuq l-email. Abbozz li jistenna lilek għandu <strong>Irrevedi</strong>. <strong>Attività tal-aġent</strong> juri kull ma għamel l-aġent fuq il-kanal."
     ]
   },
   "translate": {
     "title": "Aqra u wieġeb b’kwalunkwe lingwa",
     "text": [
-      "Issettja l-lingwi li titkellem taħt <strong>Admin</strong> › <strong>Clients</strong> › <strong>Languages & translation</strong>, u jekk il-konversazzjonijiet l-godda jiġux tradotti awtomatikament jew meta titlob. F’konversazzjoni, <strong>Translate message</strong> juri messaġġ bil-lingwa tiegħek u <strong>Show original</strong> jmur lura. Ikteb it-tweġiba bil-lingwa tiegħek: il-kaxxa tat-tweġiba tgħid f’liema lingwa jirċievieha l-klijent, u Nessie jittradjha qabel ma tintbagħat."
+      "Issettja l-lingwi li titkellem taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Lingwi u traduzzjoni</strong>, u jekk il-konversazzjonijiet l-godda jiġux tradotti awtomatikament jew meta titlob. F’konversazzjoni, <strong>Ittraduċi l-messaġġ</strong> juri messaġġ bil-lingwa tiegħek u <strong>Uri l-oriġinal</strong> jmur lura. Ikteb it-tweġiba bil-lingwa tiegħek: il-kaxxa tat-tweġiba tgħid f’liema lingwa jirċievieha l-klijent, u Nessie jittradjha qabel ma tintbagħat."
     ]
   },
   "savedReplies": {
     "title": "Erġa’ tuża t-tweġibiet bi tweġibiet imsejvin",
     "text": [
-      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Saved replies</strong> iżomm tweġibiet qosra li t-tim tiegħek jagħti ta’ spiss. F’kull tweġiba, ikteb / jew agħfas il-buttuna tat-tweġibiet imsejvin biex tidħol waħda. Kull ma tkun ikteb jista’ jinżamm b’<strong>Save what you wrote as a reply…</strong>; jiġi ssejvjat bħala abbozz u jidher fil-lista ladarba jiġi ppubblikat."
+      "<strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Tweġibiet imsejvin</strong> iżomm tweġibiet qosra li t-tim tiegħek jagħti ta’ spiss. F’kull tweġiba, ikteb / jew agħfas il-buttuna tat-tweġibiet imsejvin biex tidħol waħda. Kull ma tkun ikteb jista’ jinżamm b’<strong>Issejvja dak li kittibt bħala tweġiba…</strong>; jiġi ssejvjat bħala abbozz u jidher fil-lista ladarba jiġi ppubblikat."
     ]
   },
   "tasks": {
-    "title": "Żomm track tal-follow-ups f’Tasks",
+    "title": "Żomm track tas-segwitu f’Kompiti",
     "text": [
-      "<strong>Tasks</strong> jelenka l-azzjonijiet li t-tim wiegħed lil klijent: ċempel nhar il-Ġimgħa, ibgħat il-quotation. Żid waħda minn rekord ta’ persuna jew negozju b’<strong>Next steps</strong> jew <strong>Add follow-up</strong>. Ifiltra skont <strong>Assigned to</strong> u <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> jew <strong>History</strong> — u iftaħ task biex <strong>Mark done</strong>, tagħżel data ġdida jew tissettja tfakkira."
+      "<strong>Kompiti</strong> jelenka l-azzjonijiet li t-tim wiegħed lil klijent: ċempel nhar il-Ġimgħa, ibgħat il-quotation. Żid waħda minn rekord ta’ persuna jew negozju b’<strong>Passi li jmiss</strong> jew <strong>Żid segwitu</strong>. Ifiltra skont <strong>Assenjat lil</strong> u <strong>Uri</strong> — <strong>Miftuħ</strong>, <strong>Skadut</strong> jew <strong>Storja</strong> — u iftaħ task biex <strong>Immarka bħala lest</strong>, tagħżel data ġdida jew tissettja tfakkira."
     ]
   },
   "words": {
     "title": "X’ifissru l-kliem",
     "terms": [
       {
-        "term": "Mine",
+        "term": "Tiegħi",
         "meaning": "Konversazzjonijiet assenjati lilek."
       },
       {
-        "term": "Unassigned",
+        "term": "Mhux assenjat",
         "meaning": "Konversazzjonijiet li ħadd ma ħa għadu."
       },
       {
-        "term": "Needs reply",
+        "term": "Jeħtieġ tweġiba",
         "meaning": "Il-klijent kiteb l-aħħar u qed jistenna tweġiba."
       },
       {
-        "term": "Waiting on customer",
+        "term": "Qed jistenna l-klijent",
         "meaning": "Int wieġebt u qed tistenna lilhom."
       },
       {
-        "term": "Resolved",
+        "term": "Solvut",
         "meaning": "Xi ħadd fit-tim immarkaha bħala lesta."
       },
       {
-        "term": "Closed after inactivity",
+        "term": "Magħluqa wara inattività",
         "meaning": "Ingħalqet waħedha wara żmien mingħajr messaġġi."
       },
       {
-        "term": "Lifecycle",
+        "term": "Ċiklu tal-ħajja",
         "meaning": "L-istadju li fih jinsab klijent, mill-prospect sal-klijent, kif jismu s-CRM tiegħek."
       },
       {
-        "term": "Delivery unconfirmed",
+        "term": "Kunsinna mhux ikkonfermata",
         "meaning": "Il-kanal ħa t-tweġiba tiegħek imma qatt ma qal jekk waslitx."
       }
     ]
@@ -113,7 +113,7 @@
       "L-amministraturi jikkonnettjaw il-kanali; kulħadd fit-tim jista’ jwieġeb, jassenja u jsolvi.",
       "Aġent jibgħat biss numru limitat ta’ tweġibiet awtomatiċi kull siegħa u kuljum lil konversazzjoni waħda, imbagħad jieqaf u jgħid hekk.",
       "Facebook u Instagram jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent. Il-kaxxa tat-tweġiba tgħidlek meta dak iż-żmien ikun għadda.",
-      "Kaxxi tal-posta konnessi bħalek innifsek jinsabu taħt <strong>Mailboxes</strong> fl-istess menu. Huma l-posta tiegħek, mhux l-inbox tat-tim."
+      "Kaxxi tal-posta konnessi bħalek innifsek jinsabu taħt <strong>Kaxxi tal-posta</strong> fl-istess menu. Huma l-posta tiegħek, mhux l-inbox tat-tim."
     ]
   }
 }

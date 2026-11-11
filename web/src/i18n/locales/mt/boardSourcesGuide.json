@@ -8,25 +8,25 @@
   "where": {
     "title": "Fejn issibhom",
     "items": [
-      "Fuq il-bord: <strong>Configure</strong> → <strong>Board settings…</strong> → <strong>Connected sources</strong>.",
-      "Fuq bord b’sorsi, <strong>Configure</strong> jelenka wkoll kull sors b’<strong>Sync</strong>, u jgħid meta aġġornat l-aħħar darba."
+      "Fuq il-bord: <strong>Ikkonfigura</strong> → <strong>Issettjar tal-bord…</strong> → <strong>Sorsi konnessi</strong>.",
+      "Fuq bord b’sorsi, <strong>Ikkonfigura</strong> jelenka wkoll kull sors b’<strong>Sinkronizza</strong>, u jgħid meta sinkronizzat l-aħħar darba."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "items": [
       "Trid tkun membru tal-proġett, jew sid tal-organizzazzjoni jew amministratur.",
-      "Trid kont mal-fornitur li jista’ jara x-xogħol. Is-sync jaħdem bismek, għalhekk il-bord juri dak li l-kont tiegħek jista’ jara.",
-      "Għal GitHub, iftaħ il-menu tal-kont tiegħek → <strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>Project tools</strong>, imbagħad ikkonnettja l-kont tiegħek. Jeħtieġ aċċess għar-repożitorju u permess biex jimmaniġġa l-webhooks tiegħu għal aġġornamenti ħajjin. Tista’ tuża minflok token personali klassiku tal-aċċess, b’<code>repo</code>, <code>read:project</code> u <code>read:org</code>. Żid <code>admin:repo_hook</code> għal aġġornamenti ħajjin; mingħajru, Nessie jiċċekkja l-bidliet kull ftit minuti."
+      "Trid kont mal-fornitur li jista’ jara x-xogħol. Is-sinkronizzazzjoni taħdem bismek, għalhekk il-bord juri dak li l-kont tiegħek jista’ jara.",
+      "Għal GitHub, iftaħ il-menu tal-kont tiegħek → <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Kontijiet konnessi</strong> → <strong>Għodod tal-proġetti</strong>, imbagħad ikkonnettja l-kont tiegħek. Jeħtieġ aċċess għar-repożitorju u permess biex jimmaniġġa l-webhooks tiegħu għal aġġornamenti ħajjin. Tista’ tuża minflok token personali klassiku tal-aċċess, b’<code>repo</code>, <code>read:project</code> u <code>read:org</code>. Żid <code>admin:repo_hook</code> għal aġġornamenti ħajjin; mingħajru, Nessie jiċċekkja l-bidliet kull ftit minuti."
     ]
   },
   "connect": {
     "title": "Ikkonnettja sors",
     "steps": [
-      "Iftaħ <strong>Board settings…</strong> → <strong>Connected sources</strong> u agħżel <strong>Connect a source</strong>.",
-      "Taħt <strong>Account</strong>, agħżel kont diġà konness, jew ikkonnettja wieħed ġdid: <strong>Sign in to</strong> il-fornitur, daħħal ċavetta, jew għal GitHub daħħal il-<strong>Personal access token</strong> tiegħek.",
-      "Taħt <strong>What to bring in</strong>, agħżel ir-repożitorju, il-proġett, il-bord jew it-tim.",
-      "Agħżel <strong>Add source</strong>. L-ewwel sync jibda, u x-xogħol jidher fuq il-bord."
+      "Iftaħ <strong>Issettjar tal-bord…</strong> → <strong>Sorsi konnessi</strong> u agħżel <strong>Ikkonnettja sors</strong>.",
+      "Taħt <strong>Kont</strong>, agħżel kont diġà konness, jew ikkonnettja wieħed ġdid: <strong>Idħol f’</strong> il-fornitur, daħħal iċ-ċavetta, jew għal GitHub daħħal it-<strong>token personali tal-aċċess</strong> tiegħek.",
+      "Taħt <strong>X’għandu jidħol</strong>, agħżel ir-repożitorju, il-proġett, il-bord jew it-tim.",
+      "Agħżel <strong>Żid sors</strong>. L-ewwel sinkronizzazzjoni tibda, u x-xogħol jidher fuq il-bord."
     ],
     "after": [
       "Bord jista’ jkollu aktar minn sors wieħed, u l-biljetti tiegħu stess ta’ Nessie jibqgħu fuqu flimkien magħhom."
@@ -38,22 +38,22 @@
       "Wara l-ewwel sync, l-issettjar tas-sors juri dak li sab Nessie, u int tiddeċiedi fejn imur kull parti:"
     ],
     "items": [
-      "<strong>States</strong>: liema stadju ta’ kolonna jappartjeni għalih kull status tal-fornitur. Agħżel <strong>Default</strong> wieħed għal kull kolonna, sabiex meta biljett jitqiegħed f’kolonna f’Nessie, jaf liema status għandu jintuża.",
-      "<strong>Fields</strong>: jekk kull kamp tal-fornitur jiġix importat, pereżempju bħala tikketti, jew <strong>Not imported</strong>.",
-      "<strong>People</strong>: min huwa min fil-fornitur, f’Nessie. In-nies huma <strong>Matched by email</strong> fejn il-fornitur jaqsam indirizz; agħżel il-bqija. Kull min jibqa’ <strong>Not linked</strong> iżomm l-isem tiegħu mill-fornitur fuq il-kartuna.",
-      "<strong>Write mode</strong>: <strong>Read only</strong> iħalli l-fornitur fil-kmand, għalhekk moviment li jibdel l-istadju ta’ biljett jiġi miċħud. <strong>Read & write</strong> jippermetti li moviment fuq il-bord jiċċaqlaq il-kwistjoni fil-fornitur, taħt il-kont li ikkonnettjaha."
+      "<strong>Stati</strong>: liema stadju ta’ kolonna jappartjeni għalih kull status tal-fornitur. Agħżel <strong>Predefinit</strong> wieħed għal kull kolonna, sabiex meta biljett jitqiegħed f’kolonna f’Nessie, jaf liema status għandu jintuża.",
+      "<strong>Kampi</strong>: jekk kull kamp tal-fornitur jiġix importat, pereżempju bħala tikketti, jew <strong>Mhux importat</strong>.",
+      "<strong>Nies</strong>: min huwa min fil-fornitur, f’Nessie. In-nies huma <strong>Imqabbel bl-email</strong> fejn il-fornitur jaqsam indirizz; agħżel il-bqija. Kull min jibqa’ <strong>Mhux marbut</strong> iżomm l-isem tiegħu mill-fornitur fuq il-kartuna.",
+      "<strong>Modalità tal-kitba</strong>: <strong>Qari biss</strong> iħalli l-fornitur fil-kmand, għalhekk moviment li jibdel l-istadju ta’ biljett jiġi miċħud. <strong>Qari u kitba</strong> jippermetti li moviment fuq il-bord jiċċaqlaq il-kwistjoni fil-fornitur, taħt il-kont li ikkonnettjaha."
     ]
   },
   "sync": {
     "title": "Żommu aġġornat",
     "text": [
-      "Kull sors jgħid kif jibqa’ aġġornat: <strong>Live updates</strong>, <strong>Checks every</strong> ftit minuti, jew <strong>Manual sync only</strong>. <strong>Sync now</strong> iġib il-bidliet minnufih. Jekk xi ħaġa tmur ħażin, is-sors jgħid x’inhi u joffri s-soluzzjoni ħdejha: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> jew <strong>Retry now</strong>. <strong>Pause</strong> u <strong>Resume</strong> iwaqqfu u jerġgħu jibdew is-sync."
+      "Kull sors jgħid kif jibqa’ aġġornat: <strong>Aġġornamenti ħajjin</strong>, <strong>Jiċċekkja kull</strong> ftit minuti, jew <strong>Sinkronizzazzjoni manwali biss</strong>. <strong>Sinkronizza issa</strong> iġib il-bidliet minnufih. Jekk xi ħaġa tmur ħażin, is-sors jgħid x’inhi u joffri s-soluzzjoni ħdejha: <strong>Erġa’ ikkonnettja</strong>, <strong>Ikkonnettja bħali</strong>, <strong>Editja l-mappa hawn taħt</strong> jew <strong>Erġa’ pprova issa</strong>. <strong>Ipawża</strong> u <strong>Kompli</strong> iwaqqfu u jerġgħu jibdew is-sinkronizzazzjoni."
     ]
   },
   "watchers": {
     "title": "Għarraf lin-nies meta x-xogħol konness jinbidel",
     "text": [
-      "<strong>Board settings…</strong> → <strong>Watchers</strong> jsemmi n-nies li jiġu allertati meta biljett konness jitqiegħed f’postu ġdid jew jiġi assenjat mill-ġdid fil-fornitur wara li ġie importat l-ewwel darba. Bidliet li jsiru f’Nessie, u l-biljetti stess ta’ Nessie, ma jallarmawhomx."
+      "<strong>Issettjar tal-bord…</strong> → <strong>Osservaturi</strong> jsemmi n-nies li jiġu allertati meta biljett konness jitqiegħed f’postu ġdid jew jiġi assenjat mill-ġdid fil-fornitur wara li ġie importat l-ewwel darba. Bidliet li jsiru f’Nessie, u l-biljetti stess ta’ Nessie, ma jallarmawhomx."
     ]
   },
   "linear": {
@@ -65,42 +65,42 @@
   "remove": {
     "title": "Neħħi sors",
     "text": [
-      "Agħżel <strong>Remove</strong> fuq is-sors. Il-biljetti tiegħu jibqgħu fuq il-bord bħala biljetti ordinarji u jieqfu milli jaġġornaw. Xejn ma jitħassar fil-fornitur."
+      "Agħżel <strong>Neħħi</strong> fuq is-sors. Il-biljetti tiegħu jibqgħu fuq il-bord bħala biljetti ordinarji u jieqfu milli jaġġornaw. Xejn ma jitħassar fil-fornitur."
     ]
   },
   "words": {
     "title": "X’ifissru l-kliem",
     "items": [
-      "<strong>Ready</strong>: is-sync qed jaħdem normalment.",
-      "<strong>Paused</strong>: is-sync huwa mwaqqaf sakemm xi ħadd jerġa’ jibdieh.",
-      "<strong>The provider stopped accepting this connection</strong>: idħol mill-ġdid b’<strong>Reconnect</strong>.",
-      "<strong>Its account owner is no longer an active member</strong>: xi ħadd ieħor jikkonnettjah b’<strong>Connect as me</strong>.",
-      "<strong>Something in its mapping needs a decision</strong>: status jew kamp ġdid jeħtieġ post.",
-      "<strong>Syncing keeps failing</strong>: ipprova <strong>Retry now</strong>; jekk ikompli jfalli, iċċekkja l-aċċess tal-kont fil-fornitur."
+      "<strong>Lest</strong>: is-sinkronizzazzjoni qed taħdem normalment.",
+      "<strong>Ipawżat</strong>: is-sinkronizzazzjoni huwa mwaqqaf sakemm xi ħadd jerġa’ jibdieh.",
+      "<strong>Il-fornitur ma baqax jaċċetta din il-konnessjoni</strong>: idħol mill-ġdid b’<strong>Erġa’ ikkonnettja</strong>.",
+      "<strong>Is-sid tal-kont m’għadux membru attiv</strong>: xi ħadd ieħor jikkonnettjah b’<strong>Ikkonnettja bħali</strong>.",
+      "<strong>Xi ħaġa fil-mappa tiegħu teħtieġ deċiżjoni</strong>: status jew kamp ġdid jeħtieġ post.",
+      "<strong>Is-sinkronizzazzjoni tibqa’ tfalli</strong>: ipprova <strong>Erġa’ pprova issa</strong>; jekk ikompli jfalli, iċċekkja l-aċċess tal-kont fil-fornitur."
     ]
   },
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
       "Biljett konness juri ċ-ċavetta tal-fornitur u link lura għall-kwistjoni.",
-      "F’modalità read-only, il-fornitur jimmaniġġa l-istatus, l-assenjat u t-titolu ta’ biljett. Il-kummenti miktuba f’Nessie jibqgħu f’Nessie.",
+      "F’modalità ta’ qari biss, il-fornitur jimmaniġġa l-istatus, l-assenjat u t-titolu ta’ biljett. Il-kummenti miktuba f’Nessie jibqgħu f’Nessie.",
       "Il-prijorità u l-kampi personalizzati ma jerġgħux jinkitbu fil-fornitur.",
-      "Bordijiet tal-GitHub Projects huma read only.",
-      "Jekk tneħħi bord, jiġi offrut li ttella’ s-sorsi tiegħu għal bord ieħor flimkien mal-biljetti tiegħu; ara <boards>Boards and tickets</boards>."
+      "Bordijiet tal-GitHub Projects huma ta’ qari biss.",
+      "Jekk tneħħi bord, jiġi offrut li ttella’ s-sorsi tiegħu għal bord ieħor flimkien mal-biljetti tiegħu; ara <boards>Bordijiet u biljetti</boards>."
     ]
   },
   "triage": {
     "title": "Ikklassifika kwistjonijiet ġodda tal-GitHub",
     "text": [
-      "Staqsi lis-CTO tiegħek jew lill-Agent Designer biex jikklassifika kwistjonijiet ġodda minn repożitorju tal-GitHub konness. Għid liema bord għandu jintuża, kif tintgħażel it-tikketta u l-prijorità, u meta jista’ jingħalaq duplikat. Pereżempju: “Għal kwistjonijiet ġodda ta’ Kelpie, ittikketta l-bugs u t-talbiet għal funzjonijiet, issettja l-prijorità, u għaqqad u agħlaq id-duplikati veri. Ħalli l-duplikati li ma jkunux ċari miftuħa. Ikklassifika biss; timplimenta xejn.” L-aġent isolvi l-proġett, ir-repożitorju u l-identità tiegħu għalik; m’intix obbligat tipprovdi ID interni."
+      "Staqsi lis-CTO tiegħek jew lid-Disinjatur tal-Aġenti biex jikklassifika kwistjonijiet ġodda minn repożitorju tal-GitHub konness. Għid liema bord għandu jintuża, kif tintgħażel it-tikketta u l-prijorità, u meta jista’ jingħalaq duplikat. Pereżempju: “Għal kwistjonijiet ġodda ta’ Kelpie, ittikketta l-bugs u t-talbiet għal funzjonijiet, issettja l-prijorità, u għaqqad u agħlaq id-duplikati veri. Ħalli l-duplikati li ma jkunux ċari miftuħa. Ikklassifika biss; timplimenta xejn.” L-aġent isolvi l-proġett, ir-repożitorju u l-identità tiegħu għalik; m’intix obbligat tipprovdi ID interni."
     ],
     "steps": [
-      "Ikkonnettja r-repożitorju f’<strong>Board settings…</strong> → <strong>Connected sources</strong> b’<strong>Read & write</strong>. Nessie jirreġistra aġġornamenti ħajjin meta l-kont konness tal-GitHub jippermetti webhooks.",
-      "Sid tal-organizzazzjoni jew amministratur irid jitlob ir-regola. F’konversazzjoni diretta, is-CTO jista’ jissettja l-triggers tiegħu stess meta s-sid tiegħu jkun ixgħel il-permess tiegħu <strong>Project operator</strong>. Jew staqsi lill-Agent Designer biex jissettja s-CTO. Is-CTO irid ikun diġà membru ta’ kanal pubbliku ta’ dak il-proġett u jkollu l-għodod tal-biljetti li jeħtieġ.",
-      "L-aġent iwieġeb b’link għall-trigger salvat. Iftaħ dak il-link biex tiċċekkja r-repożitorju, l-istruzzjonijiet u d-destinazzjoni. L-istess regola tinsab taħt <strong>Admin</strong> → <strong>Automations</strong>, bl-avveniment <strong>New GitHub issue</strong>. Ipawżha jew editjaha hemm, jew staqsi lill-aġent."
+      "Ikkonnettja r-repożitorju f’<strong>Issettjar tal-bord…</strong> → <strong>Sorsi konnessi</strong> b’<strong>Qari u kitba</strong>. Nessie jirreġistra aġġornamenti ħajjin meta l-kont konness tal-GitHub jippermetti webhooks.",
+      "Sid tal-organizzazzjoni jew amministratur irid jitlob ir-regola. F’konversazzjoni diretta, is-CTO jista’ jissettja l-triggers tiegħu stess meta s-sid tiegħu jkun ixgħel il-permess tiegħu <strong>Operatur tal-proġett</strong>. Jew staqsi lid-Disinjatur tal-Aġenti biex jissettja s-CTO. Is-CTO irid ikun diġà membru ta’ kanal pubbliku ta’ dak il-proġett u jkollu l-għodod tal-biljetti li jeħtieġ.",
+      "L-aġent iwieġeb b’link għall-trigger salvat. Iftaħ dak il-link biex tiċċekkja r-repożitorju, l-istruzzjonijiet u d-destinazzjoni. L-istess regola tinsab taħt <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>, bl-avveniment <strong>Kwistjoni ġdida fuq GitHub</strong>. Ipawżha jew editjaha hemm, jew staqsi lill-aġent."
     ],
     "after": [
-      "Tista’ wkoll tissettja r-regola int stess: <strong>Admin</strong> → <strong>Automations</strong> → <strong>New trigger</strong>. Agħżel l-aġent, l-<strong>Event</strong>, imbagħad <strong>New GitHub issue</strong>.",
+      "Tista’ wkoll tissettja r-regola int stess: <strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong> → <strong>Trigger ġdid</strong>. Agħżel l-aġent, l-<strong>Avveniment</strong>, imbagħad <strong>Kwistjoni ġdida fuq GitHub</strong>.",
       "Biss kwistjonijiet maħluqa wara li ġiet installata r-regola jikkwalifikaw. Il-kwistjonijiet importati qodma, il-kummenti, l-editjar u l-konsenji ripetuti tal-webhook ma jibdewx klassifikazzjoni oħra. Kull kwistjoni li tasal tikseb il-konversazzjoni tagħha stess fil-kanal magħżul.",
       "L-aġent jista’ jqabbel biljetti tal-proġett u jbiddel it-tikketti, il-prijorità, il-kummenti u l-istatus magħlaq tal-kwistjoni li tasal. It-tikketti, il-kummenti u l-għeluq jinkitbu lura fuq GitHub. Il-prijorità tibqa’ f’Nessie. Il-klassifikazzjoni ma tagħtix lill-aġent aċċess għall-kompjuter u ma tibdiex xogħol ta’ implimentazzjoni."
     ]

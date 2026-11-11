@@ -4,38 +4,38 @@
     "where": {
       "title": "Fejn issibha",
       "items": [
-        "Fuq il-kompjuter tiegħek: l-app <strong>Nessie Computer</strong> → <strong>Documents</strong>.",
-        "F’Nessie: <strong>Admin</strong> → <strong>Computers</strong> → il-kompjuter tiegħek → <strong>Sync</strong>.",
-        "F’Documents, nota fil-qiegħ tal-iskrin tgħid <strong>Synced to</strong> il-kompjuter tiegħek, jew li s-sinkronizzazzjoni teħtieġek. Agħfasha biex tiftaħ il-paġna Sync."
+        "Fuq il-kompjuter tiegħek: l-app <strong>Nessie Computer</strong> → <strong>Dokumenti</strong>.",
+        "F’Nessie: <strong>Amministrazzjoni</strong> → <strong>Kompjuters</strong> → il-kompjuter tiegħek → <strong>Sinkronizza</strong>.",
+        "F’Dokumenti, nota fil-qiegħ tal-iskrin tgħid <strong>Sinkronizzat ma’</strong> il-kompjuter tiegħek, jew li s-sinkronizzazzjoni teħtieġek. Agħfasha biex tiftaħ il-paġna Sinkronizza."
       ]
     },
     "before": {
       "title": "Qabel ma tibda",
       "items": [
-        "Installa Nessie Computer fuq il-kompjuter u ikkonnettjah mal-kont tiegħek. Ara <computers>Set up Nessie Computer</computers>.",
+        "Installa Nessie Computer fuq il-kompjuter u ikkonnettjah mal-kont tiegħek. Ara <computers>Waqqaf Nessie Computer</computers>.",
         "Il-kompjuter irid ikun tiegħek biss. Is-sinkronizzazzjoni ma tingħatax fuq kompjuter maqsum mat-tim."
       ]
     },
     "turnOn": {
       "title": "Ixgħelha",
       "steps": [
-        "Fi Nessie Computer, iftaħ <strong>Documents</strong>.",
-        "Agħfas <strong>Choose folder…</strong> u agħżel fejn għandhom jitpoġġew id-dokumenti. Nessie jissuġġerixxi folder ta’ Nessie fil-folder Documents tiegħek.",
-        "Ixgħel <strong>Keep a copy of</strong> id-dokumenti tat-tim tiegħek <strong>on this computer</strong>. Jekk il-folder diġà fih fajls, l-app tistaqsi jekk għandhomx jiżdiedu ma’ Nessie.",
-        "Agħfas <strong>Allow in Nessie</strong>. Nessie jiftaħ il-paġna <strong>Sync</strong> tal-kompjuter tiegħek, li tgħid <strong>Waiting for you</strong>.",
-        "Aqra dak li tfisser l-permess, imbagħad agħfas <strong>Allow sync on this computer</strong>. L-ewwel kopja tibda; il-paġna turi <strong>Starting</strong>, imbagħad <strong>Syncing</strong>, imbagħad <strong>Up to date</strong>."
+        "Fi Nessie Computer, iftaħ <strong>Dokumenti</strong>.",
+        "Agħfas <strong>Agħżel folder…</strong> u agħżel fejn għandhom jitpoġġew id-dokumenti. Nessie jissuġġerixxi folder ta’ Nessie fil-folder Dokumenti tiegħek.",
+        "Ixgħel <strong>Żomm kopja ta’</strong> id-dokumenti tat-tim tiegħek <strong>fuq dan il-kompjuter</strong>. Jekk il-folder diġà fih fajls, l-app tistaqsi jekk għandhomx jiżdiedu ma’ Nessie.",
+        "Agħfas <strong>Ippermetti f’Nessie</strong>. Nessie jiftaħ il-paġna <strong>Sinkronizza</strong> tal-kompjuter tiegħek, li tgħid <strong>Qed jistenna lilek</strong>.",
+        "Aqra dak li tfisser il-permess, imbagħad agħfas <strong>Ippermetti s-sinkronizzazzjoni fuq dan il-kompjuter</strong>. L-ewwel kopja tibda; il-paġna turi <strong>Qed jibda</strong>, imbagħad <strong>Qed jisinkronizza</strong>, imbagħad <strong>Aġġornat</strong>."
       ],
       "after": [
-        "Il-permess jippermetti lis-sinkronizzazzjoni taġixxi bismek: tikkopja kull dokument li tista’ taqra f’dan it-tim, inklużi dawk sensittivi u ristretti, u tikteb lura l-bidliet tiegħek bl-aċċess tiegħek. Il-kopji fuq il-kompjuter mhumiex encrypted, għalhekk kull min jista’ juża dak il-kont tal-kompjuter jista’ jaqrahom."
+        "Il-permess jippermetti lis-sinkronizzazzjoni taġixxi bismek: tikkopja kull dokument li tista’ taqra f’dan it-tim, inklużi dawk sensittivi u ristretti, u tikteb lura l-bidliet tiegħek bl-aċċess tiegħek. Il-kopji fuq il-kompjuter mhumiex ikkriptati, għalhekk kull min jista’ juża dak il-kont tal-kompjuter jista’ jaqrahom."
       ]
     },
     "what": {
       "title": "X’hemm fil-folder",
       "items": [
-        "<strong>Folders</strong> jidhru bħala folders, wieħed għal kull spazju u proġett li tista’ taqra, bid-dokumenti tiegħek stess taħt My Documents.",
+        "<strong>Folders</strong> jidhru bħala folders, wieħed għal kull spazju u proġett li tista’ taqra, bid-dokumenti tiegħek stess taħt Id-dokumenti tiegħi.",
         "<strong>Fajls mgħobbija</strong> iżommu l-format oriġinali tagħhom, u jsinkronizzaw it-tnejn li huma meta tista’ teditjahom.",
         "<strong>Dokumenti</strong> isiru fajls Markdown (.md) u jsinkronizzaw it-tnejn. Dokument b’formattar li fajl Markdown ma jistax iżommu jkun read-only fuq il-kompjuter.",
-        "<strong>Spreadsheets</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata tagħhom, u huma read-only fuq il-kompjuter. Editjahom f’Nessie."
+        "<strong>Fuljetti</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata tagħhom, u huma ta’ qari biss fuq il-kompjuter. Editjahom f’Nessie."
       ],
       "after": [
         "Mhux ikkupjati: id-dokumenti tal-aġenti stess, dokumenti maqsuma miegħek wieħed wieħed, dokumenti arkivjati, links u shortcuts, u fajls akbar minn 5 GB. Spreadsheet ġdid jidher ladarba tiġi ssejvjata l-ewwel verżjoni tiegħu."
@@ -44,34 +44,34 @@
     "decide": {
       "title": "Meta s-sinkronizzazzjoni teħtieġek",
       "text": [
-        "Is-sinkronizzazzjoni ssolvi ħafna affarijiet waħedha. Meta ma tistax, il-paġna Sync tgħid <strong>Needs you</strong> u n-nota f’Documents tgħid li s-sinkronizzazzjoni teħtieġek."
+        "Is-sinkronizzazzjoni ssolvi ħafna affarijiet waħedha. Meta ma tistax, il-paġna Sinkronizza tgħid <strong>Qed jistenna lilek</strong> u n-nota f’Dokumenti tgħid li s-sinkronizzazzjoni teħtieġek."
       ],
       "items": [
-        "<strong>Needs your decision</strong> — fajl inbidel f’żewġ postijiet fl-istess ħin. It-tnejn il-verżjonijiet jinżammu. Agħfas <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong>, jew <strong>Open document</strong> biex tarah l-ewwel.",
-        "<strong>Deletions waiting for you</strong> — ħafna fajls tħassru fuq il-kompjuter f’daqqa. Nessie jżomm dawn sakemm tagħżel <strong>Put the files back</strong> jew <strong>Delete in Nessie too</strong>.",
-        "<strong>Notes from sync</strong> — dak li s-sinkronizzazzjoni solviet waħedha, bħal editjar ta’ fajl read-only miżmum ħdejh. Agħfas <strong>Dismiss</strong> ladarba taqra waħda."
+        "<strong>Jeħtieġ deċiżjoni tiegħek</strong> — fajl inbidel f’żewġ postijiet fl-istess ħin. It-tnejn il-verżjonijiet jinżammu. Agħfas <strong>Żomm tiegħi</strong>, <strong>Żomm dak ta’ Nessie</strong>, jew <strong>Iftaħ id-dokument</strong> biex tarah l-ewwel.",
+        "<strong>Tħassir li qed jistenna lilek</strong> — ħafna fajls tħassru fuq il-kompjuter f’daqqa. Nessie jżomm dawn sakemm tagħżel <strong>Erġa’ poġġi l-fajls</strong> jew <strong>Ħassar ukoll f’Nessie</strong>.",
+        "<strong>Noti mis-sinkronizzazzjoni</strong> — dak li s-sinkronizzazzjoni solviet waħedha, bħal editjar ta’ fajl ta’ qari biss miżmum ħdejh. Agħfas <strong>Aħbi</strong> ladarba taqra waħda."
       ],
       "after": [
-        "Nessie Computer għandu l-lista tiegħu stess <strong>Files to check</strong> għall-istess deċiżjonijiet, u jżomm fajls li s-sinkronizzazzjoni neħħiet taħt <strong>Deleted files</strong> għal 30 ġurnata."
+        "Nessie Computer għandu l-lista tiegħu stess <strong>Fajls biex tiċċekkja</strong> għall-istess deċiżjonijiet, u jżomm fajls li s-sinkronizzazzjoni neħħiet taħt <strong>Fajls imħassra</strong> għal 30 ġurnata."
       ]
     },
     "stop": {
       "title": "Ipawża jew itfi",
       "items": [
-        "<strong>Pause</strong> iwaqqaf kollox li jiċċaqlaq bejn Nessie u l-kompjuter sakemm tagħfas <strong>Resume</strong>.",
-        "<strong>Turn off</strong> iwaqqaf is-sinkronizzazzjoni. Il-fajls diġà fuq il-kompjuter jibqgħu hemm; xejn ma jitħassar."
+        "<strong>Ipawża</strong> iwaqqaf kollox li jiċċaqlaq bejn Nessie u l-kompjuter sakemm tagħfas <strong>Kompli</strong>.",
+        "<strong>Itfi</strong> iwaqqaf is-sinkronizzazzjoni. Il-fajls diġà fuq il-kompjuter jibqgħu hemm; xejn ma jitħassar."
       ]
     },
     "words": {
       "title": "X’ifissru l-kliem",
       "items": [
-        "<strong>Up to date</strong> — il-folder jaqbel ma’ Nessie.",
-        "<strong>Syncing</strong> — il-fajls qed jinġiebu għal-lum.",
-        "<strong>Needs you</strong> — xi ħaġa qed tistenna d-deċiżjoni tiegħek.",
-        "<strong>Paused</strong> — int ipawżajtha.",
-        "<strong>Stopped</strong> — is-sinkronizzazzjoni m’għadhiex tista’ taġixxi bismek, pereżempju għax l-aċċess tiegħek inbidel. Agħfas <strong>Allow again</strong>.",
+        "<strong>Aġġornat</strong> — il-folder jaqbel ma’ Nessie.",
+        "<strong>Qed jisinkronizza</strong> — il-fajls qed jinġiebu għal-lum.",
+        "<strong>Qed jistenna lilek</strong> — xi ħaġa qed tistenna d-deċiżjoni tiegħek.",
+        "<strong>Ipawżat</strong> — int ipawżajtha.",
+        "<strong>Mitfi</strong> — is-sinkronizzazzjoni m’għadhiex tista’ taġixxi bismek, pereżempju għax l-aċċess tiegħek inbidel. Agħfas <strong>Ippermetti mill-ġdid</strong>.",
         "<strong>Offline</strong> — il-kompjuter mhuwiex konness. Il-bidliet jistennew fiż-żewġ naħat.",
-        "<strong>Folder missing</strong> jew <strong>Disk full</strong> — issewwi fuq il-kompjuter u s-sinkronizzazzjoni tkompli."
+        "<strong>Folder nieqes</strong> jew <strong>Disk mimli</strong> — issewwi fuq il-kompjuter u s-sinkronizzazzjoni tkompli."
       ]
     },
     "good": {
@@ -80,7 +80,7 @@
         "Is-sinkronizzazzjoni tkopri tim wieħed fil-ħin, u kull ma tista’ taqra fih. Ma tistax tagħżel folders individwali.",
         "Fajls ma jistgħux jiċċaqilqu bejn spazji fil-folder sinkronizzat. Iċċaqilqhom f’Nessie minflok.",
         "Sidien u amministraturi tal-organizzazzjoni jistgħu jaraw li kompjuter qed jissinkronizza u jitfuh, imma qatt ma jaraw l-ismijiet tal-fajls.",
-        "Għal kull ħaġa oħra dwar id-dokumenti, ara <documents>Documents</documents>."
+        "Għal kull ħaġa oħra dwar id-dokumenti, ara <documents>Dokumenti</documents>."
       ]
     }
   }

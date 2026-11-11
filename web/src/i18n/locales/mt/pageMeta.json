@@ -100,7 +100,7 @@
     "projectManagement": {
       "navLabel": "Ġestjoni tal-proġetti",
       "title": "Ġestjoni tal-proġetti bl-aġenti fuq il-bord",
-      "summary": "Bordijiet u tickets fejn in-nies u l-aġenti jaħdmu flimkien, b’kull xogħol viżibbli u kull regola miktuba b’mod ċar."
+      "summary": "Bordijiet u biljetti fejn in-nies u l-aġenti jaħdmu flimkien, b’kull xogħol viżibbli u kull regola miktuba b’mod ċar."
     },
     "projectsGuide": {
       "navLabel": "Proġetti",
@@ -108,9 +108,9 @@
       "summary": "Oħloq proġett, agħżel min jista’ jarah u żomm ix-xogħol, id-dokumenti u l-konverżazzjonijiet tiegħu f’post wieħed."
     },
     "boardsGuide": {
-      "navLabel": "Bordijiet u tickets",
-      "title": "Bordijiet u tickets",
-      "summary": "Organizza x-xogħol ta’ proġett f’bordijiet, kolonni u tickets, u assenja t-tickets lin-nies jew lill-aġenti."
+      "navLabel": "Bordijiet u biljetti",
+      "title": "Bordijiet u biljetti",
+      "summary": "Organizza x-xogħol ta’ proġett f’bordijiet, kolonni u biljetti, u assenja l-biljetti lin-nies jew lill-aġenti."
     },
     "boardSourcesGuide": {
       "navLabel": "Sorsi konnessi",
@@ -140,7 +140,7 @@
     "agentAutomations": {
       "navLabel": "Triggers u awtomazzjonijiet",
       "title": "Triggers u awtomazzjonijiet",
-      "summary": "Issettja skeda għal aġent, jew ibdieh meta tasal email, jiċċaqlaq ticket jew jiġi ssejvjat dokument."
+      "summary": "Issettja skeda għal aġent, jew ibdieh meta tasal email, jiċċaqlaq biljett jew jiġi ssejvjat dokument."
     },
     "documents": {
       "navLabel": "Dokumenti",
@@ -148,8 +148,8 @@
       "summary": "Organizza, ikteb, aqsam u rrevedi dokumenti u fajls, bin-nies u l-aġenti jaħdmu fihom flimkien."
     },
     "spreadsheets": {
-      "navLabel": "Spreadsheets",
-      "title": "Spreadsheets",
+      "navLabel": "Fuljetti",
+      "title": "Fuljetti",
       "summary": "Oħloq, importa, editja u esporta spreadsheets li n-nies u l-aġenti jaħdmu fihom fl-istess ħin."
     },
     "folderSync": {
