@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "An agent that manages its own context keeps or drops each memory separately",
+  "changes": [
+    "For an agent set to manage its own context, each recalled memory is now a separate piece of that context. When the agent tidies its context during a long job it can keep the memories the job needs and drop the rest. Before, it could only keep all of them or none.",
+    "A memory the agent keeps counts as used, so it ranks slightly higher the next time it matches. A memory it drops stays readable for the rest of the job and is not counted against.",
+    "No extra model call is made, and agents on the standard context setting are unchanged."
+  ]
+}
