@@ -1,0 +1,129 @@
+{
+  "purpose": {
+    "title": "Għall-xiex hu",
+    "text": [
+      "Kanal huwa indirizz li fih il-klijenti tiegħek jikitbu: bużżula tal-chat fuq il-websajt tiegħek, il-Facebook Page jew l-account tal-Instagram tiegħek, indirizz tal-email kondiviż jew numru tal-mobile. Ikkonnettjah darba u l-messaġġi tiegħu jaslu fl-inbox tal-Clients, fejn it-tim tiegħek u l-aġenti li tqiegħed fuq il-kanal iwieġbuhom."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> jelenka kull kanal, b’<strong>Add channel</strong> fuq nett.",
+      "Fil-menu tal-Clients, kull kanal għandu r-ringiela tiegħu taħt <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "In-numri tal-mobile jinsabu taħt <strong>Admin</strong> › <strong>Phone numbers</strong>, u l-indirizzi tal-email kondiviżi taħt <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Iż-żieda ta’ kanal teħtieġ sid tal-organizzazzjoni jew amministratur.",
+      "Għall-Facebook u l-Instagram: Facebook Page li tmexxi bit-task tal-Messaging, u, għall-Instagram, account professjonali marbut ma’ dik il-Page.",
+      "Għall-email: indirizz tat-tim kondiviż konness taħt <strong>Admin</strong> › <strong>Email addresses</strong>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Poġġi chat fuq il-websajt tiegħek",
+    "steps": [
+      "Mur għal <strong>Channels</strong>, agħfas <strong>Add channel</strong> u agħżel <strong>Add website chat</strong>.",
+      "Agħtih <strong>Name</strong>, żid il-websajt tiegħek jekk trid, u agħfas <strong>Create</strong>. Il-paġna tad-disinn tinfetaħ b’preview ħaj.",
+      "Taħt <strong>Make it yours</strong>, agħżel il-kulur, l-ikona, il-kantuniera, it-test tal-buttuna u l-messaġġ tat-tlissin.",
+      "Taħt <strong>Before they write</strong>, iddeċiedi jekk titolbx isem u email, u jekk il-viżitaturi għandhomx jaqblu mat-termini tiegħek.",
+      "Taħt <strong>Who answers</strong>, żid in-nies li iwieġbu, u taħt <strong>Answers from these folders</strong>, il-folders tad-Documents li l-aġent jista’ jwieġeb minnhom. Mingħajr folder, kull chat imur għat-tim tiegħek.",
+      "Taħt <strong>Keep it safe</strong>, żid is-sit tiegħek taħt <strong>Allowed websites</strong> u issettja kemm tweġiba awtomatika kuljum jista’ jibgħat.",
+      "Taħt <strong>Put it on your website</strong>, agħfas <strong>Copy code</strong> u ipejst il-linja fis-sit tiegħek, ftit qabel it-tag tal-għeluq tal-body."
+    ],
+    "after": [
+      "Il-paġna turi <strong>Live on …</strong> ladarba l-bużżula titgħabba fuq is-sit tiegħek. Il-messaġġi jaslu fl-inbox tal-Clients."
+    ],
+    "figure": {
+      "alt": "Il-paġna tad-disinn tal-chat tal-websajt, bi passi fuq ix-xellug u preview ħaj tal-bużżula u tal-panew tal-chat fuq il-lemin.",
+      "caption": "Iddisinja l-bużżula u araha kif jarawha l-viżitaturi, imbagħad ikkopja linja kodiċi waħda."
+    }
+  },
+  "meta": {
+    "title": "Ikkonnettja l-Facebook u l-Instagram",
+    "steps": [
+      "F’<strong>Add channel</strong>, agħfas <strong>Connect</strong> fuq <strong>Facebook & Instagram</strong> u idħol bil-Facebook.",
+      "Lura f’Nessie, immarka <strong>Facebook messages</strong> u <strong>Instagram messages</strong> għal kull Page li tixtieq.",
+      "Ħalli <strong>Send replies from Nessie</strong> mixgħul biex twieġeb mill-Inbox. Itfih biex taqra biss għalissa — u jekk għodda oħra diġà twieġeb għal dawk l-accounts, itfi dik l-ewwel, sabiex il-klijenti ma jirċevux żewġ tweġibiet.",
+      "Agħfas il-buttuna li tgħodd il-kanali li immarkajt, bħal <strong>Connect 2 channels</strong>. Il-paġna tal-ewwel kanal tinfetaħ."
+    ],
+    "after": [
+      "Għall-Instagram, ixgħel <strong>Allow access to messages</strong> fl-app tal-Instagram, taħt Message controls, inkella ebda messaġġ ma jasal. Nessie jimmaniġġa biss messaġġi privati, mhux postijiet jew kummenti."
+    ]
+  },
+  "email": {
+    "title": "Wieġeb għal indirizz tal-email kondiviż",
+    "steps": [
+      "F’<strong>Add channel</strong>, agħfas <strong>Choose mailbox</strong> fuq <strong>Email</strong>, agħżel il-kaxxa tal-posta tat-tim u agħfas <strong>Add mailbox</strong>. Kulħadd fit-tim imbagħad jista’ jaqra l-messaġġi kondiviżi tagħha.",
+      "Il-kanal jibda bħala <strong>Read only</strong>. Meta ħadd ieħor ma jwieġeb minn dak l-indirizz iktar, imla <strong>Start sending from Nessie</strong> u agħfas <strong>Activate sending</strong>.",
+      "Taħt <strong>Reads incoming mail as</strong>, agħżel xi ħadd li jibqa’ fit-tim; Nessie jaqra l-kaxxa bl-aċċess tiegħu."
+    ],
+    "after": [
+      "Fuq l-email, aġent iħejji t-tweġibiet u persuna dejjem tagħfas Send."
+    ]
+  },
+  "sms": {
+    "title": "Żid numru tal-mobile",
+    "text": [
+      "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: agħżel in-negozju u l-pajjiż, ibgħat l-applikazzjoni tal-pajjiż u stenna l-approvazzjoni, imbagħad agħżel numru u ħallsu kull xahar. Agħżel it-tim li jużah, u taħt <strong>Where should incoming texts go?</strong> agħżel <strong>Clients inbox</strong> jew aġent.",
+      "It-testijiet jitħallsu mill-krediti minn qabel tat-tim. Is-server tiegħek irid ikollu l-messaġġi tat-test imwaqqfa; jekk ma jkollux, il-paġna tgħid hekk."
+    ]
+  },
+  "agents": {
+    "title": "Agħżel min iwieġeb",
+    "text": [
+      "Fuq il-paġna ta’ kanal, <strong>Who can answer</strong> jelenka n-nies: <strong>Responder</strong> jaqra u jwieġeb, <strong>Manager</strong> jiddeċiedi wkoll min għandu aċċess u kif jitwaqqaf il-kanal. Agħfas <strong>Add a person</strong>, agħżel <strong>Role</strong> u agħfas <strong>Add access</strong>.",
+      "Taħt <strong>Agents</strong>, agħfas <strong>Choose an agent</strong>, agħżel ir-rwol tiegħu u agħfas <strong>Add agent</strong>. Aġent wieħed għal kull kanal jabbozza jew iwieġeb. Kulmin fit-tim jista’ jieħu konversazzjoni minn għandu f’kull ħin."
+    ],
+    "figure": {
+      "alt": "It-taqsima Agents tal-paġna ta’ kanal, b’aġent issettjat biex iwieġeb awtomatikament u t-tliet rwoli li tista’ tagħżel minnhom.",
+      "caption": "Kull aġent fuq kanal għandu rwol wieħed, minn li jgħin meta jintalab sa li jwieġeb awtomatikament."
+    }
+  },
+  "services": {
+    "title": "Ħalli l-klijenti jitolbu affarijiet",
+    "text": [
+      "Servizz huwa xi ħaġa li klijent jista’ jitlob mill-aġent tal-kanal biex jagħmel, bħal li jirriżerva mejda jew ifittex ordni. Taħt <strong>Services</strong>, agħfas <strong>Add service</strong>, agħtih isem, ikteb l-<strong>Steps</strong> tiegħu, elenka d-<strong>Details the customer gives</strong>, u agħżel x’jista’ juża u jekk jgħodd biss jew ibiddel xi ħaġa. Immarka <strong>A person approves each request</strong> biex tara kull talba qabel ma tmexxi. Il-kanal jeħtieġ l-aġent l-ewwel."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Helps when asked",
+        "meaning": "L-aġent jaqra u jabbozza meta xi ħadd jitolbu. Persuna tapprova kull ma jibgħat."
+      },
+      {
+        "term": "Drafts for approval",
+        "meaning": "L-aġent jabbozza tweġiba għal kull messaġġ ġdid. Persuna tapprova kull wieħed."
+      },
+      {
+        "term": "Replies automatically",
+        "meaning": "L-aġent iwieġeb għall-messaġġi ġodda waħdu."
+      },
+      {
+        "term": "On request · Draft",
+        "meaning": "Iż-żewġ rwoli fuq l-email. L-aġent iħejji t-tweġibiet; persuna tirrevedi u tagħfas Send."
+      },
+      {
+        "term": "Read only",
+        "meaning": "Il-messaġġi jaslu, imma ħadd ma jista’ jwieġeb minn Nessie għalissa."
+      },
+      {
+        "term": "Needs reconnecting",
+        "meaning": "Is-servizz waqaf milli jaċċetta l-aċċess ta’ Nessie. Agħfas <strong>Reconnect</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "WhatsApp għadu mhux disponibbli bħala kanal tal-Clients.",
+      "Facebook u Instagram jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent.",
+      "Aġent tal-chat tal-websajt jaqra biss il-folders li għażilt, kwalunkwe ħaġa oħra jista’ jaraha f’postijiet oħra.",
+      "Aġent jibgħat sa 8 tweġibiet awtomatiċi kull siegħa u 30 kuljum lil konversazzjoni waħda.",
+      "Kaxxi tal-posta li tikkonnettja bħalek innifsek, bi <strong>Connect a mailbox</strong> taħt <strong>Mailboxes</strong>, huma l-posta tiegħek. Mhumiex kanal tat-tim."
+    ]
+  }
+}
