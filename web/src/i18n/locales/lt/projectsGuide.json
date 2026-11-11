@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Kam skirti projektai",
+    "text": [
+      "Projektas apima vieną darbo dalį nuo pradžios iki pabaigos: jo lentas ir užduotis, dokumentus, pokalbius ir skydelius. Žmonės ir agentai dirba jame greta, o kiekvienas, kas jį atidaro, mato tą patį vaizdą: kas padaryta, kas vėluoja ir kas ką turi."
+    ]
+  },
+  "where": {
+    "title": "Kur juos rasti",
+    "items": [
+      "<strong>Projektai</strong> pagrindinėje navigacijoje išvardija jūsų komandos projektus. Išskleiskite vieną, kad pasiektumėte jo <strong>Apžvalgą</strong>, <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong> ir <strong>Nustatymus</strong>.",
+      "<strong>Naršyti visus projektus</strong>, sąrašo apačioje, rodo visus jūsų organizacijos projektus, įskaitant tuos, kuriuose jūs nesate.",
+      "<strong>Naujas projektas</strong>, sąrašo apačioje, ir <strong>Kurti naują</strong> → <strong>Projektas</strong> pradeda naują.",
+      "Telefone bakstelėjus projektą atsidaro jo lenta; kitos skiltys yra tame pačiame sąraše."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradedant",
+    "text": [
+      "Turite būti prisijungę prie komandos. Projektas priklauso komandai, su kuria dirbate, ir niekas jame nerodoma kitoms komandoms."
+    ]
+  },
+  "create": {
+    "title": "Sukurkite projektą",
+    "steps": [
+      "Skiltyje <strong>Projektai</strong> pasirinkite <strong>Naujas projektas</strong>.",
+      "Suteikite <strong>Pavadinimą</strong>.",
+      "Pasirinkite jo <strong>Matomumą</strong>: <strong>Viešas</strong> arba <strong>Apsaugotas</strong>. Tai galite pakeisti vėliau.",
+      "Pasirinkite <strong>Sukurti projektą</strong>."
+    ],
+    "after": [
+      "Naujas projektas turi vieną lentą, <strong>Pagrindinę lentą</strong>, su stulpeliais Atlikti, Vykdoma, Peržiūra ir Atlikta, bei užduočių tipais Klaida, Funkcija ir Epas. Pervadinkite ar pakeiskite bet kurį iš jų; žr. <boards>Lentos ir užduotys</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Apžvalga",
+    "text": [
+      "<strong>Apžvalga</strong> yra projekto pirmasis puslapis. Jo plytelės atveria <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong>, <strong>Kanalus</strong>, <strong>Žmones</strong> ir <strong>Nustatymus</strong>, kiekviena su trumpu skaičiumi: atviros užduotys, kada paskutinį kartą keitėsi dokumentai, kiek yra kanalų ir žmonių.",
+      "Po plytelėmis <strong>Jūsų darbas</strong> išvardija jums priskirtas atviras užduotis su skaitikliais <strong>Pradelsta</strong>, <strong>Skubu</strong>, <strong>Nepavyko</strong> ir <strong>Laukia patvirtinimo</strong>. <strong>Naujausi dokumentai</strong> išvardija tai, kas buvo parašyta ar pakeista neseniausiai."
+    ]
+  },
+  "people": {
+    "title": "Žmonės ir matomumas",
+    "text": [
+      "Nariai — tai žmonės, dirbantys projekte. Bet kuris narys ir bet kuris organizacijos savininkas ar administratorius gali pakeisti projektą: jo nustatymus, žmones, lentas, stulpelius ir laukus."
+    ]
+  },
+  "addPeople": {
+    "title": "Pridėkite ar pašalinkite žmones",
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymus</strong> ir pasirinkite <strong>Žmonės</strong>. <strong>Nariai</strong>, viršuje daugumoje projekto puslapių, atveria tą patį sąrašą.",
+      "Skiltyje <strong>Pridėti į šį projektą</strong> raskite asmenį ir pasirinkite <strong>Pridėti</strong>.",
+      "Norėdami ką nors pašalinti, pasirinkite <strong>Pašalinti iš projekto</strong> šalia jo vardo."
+    ],
+    "after": [
+      "Jei projektas atspindi komandą iš jūsų prisijungimo teikėjo, jo žmonės tvarkomi ten, ir sąraše tai nurodoma."
+    ]
+  },
+  "visibility": {
+    "title": "Viešas ar apsaugotas",
+    "items": [
+      "<strong>Viešas</strong>: bet kas organizacijoje gali rasti projektą ir jį atidaryti.",
+      "<strong>Apsaugotas</strong>: jį gali atidaryti tik nariai ir administratoriai. Visi kiti mato jį su spyna <strong>Naršyti visus projektus</strong>, su pavadinimu, aprašymu ir nariais, kad žinotų, ko klausti."
+    ],
+    "after": [
+      "Pakeiskite jį <strong>Nustatymai</strong> → <strong>Bendra</strong> → <strong>Matomumas</strong>. Puslapis parodo, ką pakeitimas reiškia, iš karto, kai jį padarote."
+    ]
+  },
+  "agents": {
+    "title": "Agentai projekte",
+    "text": [
+      "Agentai nėra nariai; jie dirba projekte per tai, ką jiems suteikiate. Priskirkite užduotį agentui, pridėkite agentą prie vieno iš projekto kanalų arba leiskite Projektų vadovui nustatyti lentą, kad agentai savarankiškai imtų darbą. <boards>Lentos ir užduotys</boards> paaiškina kiekvieną.",
+      "Kodavimo darbas, kurį agentai atlieka jūsų kompiuteriuose, aprašytas skiltyje <development>Programinės įrangos kūrimas</development>. Kompiuteriai, bendrinami su projektu, išvardyti skiltyje <strong>Nustatymai</strong> → <strong>Kompiuteriai</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumentai, pokalbiai ir skydeliai",
+    "items": [
+      "<strong>Docs</strong> yra paties projekto dokumentų erdvė: pastabos, skaičiuoklės, failai ir aplankai. Visi, kas gali atidaryti projektą, gali juos skaityti, o agentai, dirbantys su projekto užduotimis, gali juos naudoti.",
+      "<strong>Kanalai</strong> apžvalgoje atveria užimčiausią projekto pokalbį. Norėdami pridėti vieną, eikite į <strong>Kanalai</strong> pagrindinėje navigacijoje, atidarykite meniu projekto eilutėje ir pasirinkite <strong>Pridėti kanalą prie projekto</strong>.",
+      "<strong>Skydeliai</strong> rodo gyvus skaičius iš paslaugų, kurias prijungia projektas. Pradėkite nuo <strong>Tuščio skydelio</strong> arba aprašykite, ko norite, su <strong>Klausti Skydelių kūrėjo</strong>; žr. <dashboards>Skydeliai</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Pavadinimas, aprašymas ir paveikslėlis",
+    "text": [
+      "<strong>Nustatymai</strong> → <strong>Bendra</strong> talpina projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ir <strong>Projekto paveikslėlį</strong>: jaustuką ar įkeltą nuotrauką. Pakeitimai išsaugomi, kai juos darote. Visi organizacijoje gali perskaityti pavadinimą, aprašymą ir narius, net apsaugoto projekto."
+    ]
+  },
+  "shortcut": {
+    "title": "Pridėkite spartųjį klavišą",
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong>.",
+      "Įjunkite <strong>Pridėti į šoninę juostą / skirtukų juostą</strong>."
+    ],
+    "after": [
+      "Projektas dabar turi savo vietą jūsų šoninėje juostoje arba telefono skirtukų juostoje su savo paveikslėliu. Spartusis klavišas yra tik jūsų: jis nekeičia kieno nors kito navigacijos, ir pridėti jį nereikia galėti redaguoti projekto. Projektas, kuris yra archyvuotas arba kurio nebegalite atidaryti, iš jo iškrenta."
+    ]
+  },
+  "archive": {
+    "title": "Archyvuokite projektą",
+    "steps": [
+      "Skiltyje <strong>Projektai</strong> atidarykite meniu projekto eilutėje.",
+      "Pasirinkite <strong>Archyvuoti projektą</strong>, tada patvirtinkite su <strong>Archyvuoti projektą</strong>."
+    ],
+    "after": [
+      "Archyvuotas projektas persikelia į <strong>Archyvuoti projektai</strong> sąrašo apačioje. Viską jame vis dar galima skaityti, bet niekas negali jo redaguoti ar pridėti dokumentų, lentų ar skydelių, o jo skydeliai išlaiko turėtus duomenis. Norėdami jį grąžinti, ten atidarykite meniu jo eilutėje ir pasirinkite <strong>Atkurti</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Ištrinkite projektą",
+    "steps": [
+      "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong>.",
+      "Skiltyje <strong>Ištrinti projektą</strong> pasirinkite <strong>Ištrinti projektą</strong>, tada <strong>Ištrinti</strong>."
+    ],
+    "after": [
+      "Ištrynimo atšaukti negalima. „Nessie“ atsisako, kol projekte dar yra dokumentų ar jam bendrinamų kompiuterių, ir nukreipia jus į kiekvieną, todėl nieko neprarandama atsitiktinai. Projekto, kuris atspindi komandą, ištrinti negalima. Kai norite tik jį nukelti į šalį, vietoj to jį archyvuokite."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "items": [
+      "<strong>Narys</strong>: į projektą pridėtas asmuo. Nariai gali jį keisti.",
+      "<strong>Viešas</strong> ir <strong>Apsaugotas</strong>: kas gali atidaryti projektą, kaip aukščiau.",
+      "<strong>Pažymėtas žvaigždute</strong>: projektai, pažymėti žvaigždute, laikomi sąrašo viršuje.",
+      "<strong>Archyvuotas</strong>: tik skaitomas, kol kas nors jį atkuria."
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Projektas priklauso vienai komandai. Komandos organizacijoje yra atskiros: kita komanda niekada nemato jūsų projektų, net jos administratoriai.",
+      "Projektą keisti gali tik nariai ir organizacijos savininkai bei administratoriai. Visi kiti, kurie gali jį atidaryti, gali jį skaityti ir dirbti su jiems skirtomis užduotimis."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Projekto apžvalga: kairėje Projektų sąrašas su išskleistu projektu — Apžvalga, Lentos, Docs, Skydeliai ir Nustatymai, o dešinėje plytelės Lentos, Docs, Skydeliai, Kanalai, Žmonės ir Nustatymai virš asmens darbo ir naujausių dokumentų.",
+      "caption": "Projekto apžvalga su jo skiltimis Projektų sąraše."
+    },
+    "create": {
+      "alt": "Projekto kūrimo dialogas su Pavadinimo lauku, Matomumo pasirinkimu nustatytu į Viešas ir mygtuku Sukurti projektą.",
+      "caption": "Projekto kūrimas."
+    },
+    "people": {
+      "alt": "Projekto Žmonių nustatymai: trys nariai su el. pašto adresais ir pašalinimo mygtukais, o žemiau — Pridėti į šį projektą su mygtuku Pridėti.",
+      "caption": "Nustatymai → Žmonės."
+    },
+    "archive": {
+      "alt": "Dialogas pavadinimu Archyvuoti Spring menu launch? paaiškinantis, kad viską vis dar galima naršyti, bet niekas negali redaguoti, su mygtukais Atšaukti ir Archyvuoti projektą.",
+      "caption": "Archyvavimas palieka viską skaitomą."
+    }
+  }
+}
