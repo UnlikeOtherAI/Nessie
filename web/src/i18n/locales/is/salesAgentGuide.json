@@ -1,0 +1,233 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Rannsóknarumboðsmaður í sölu tekur lista yfir fyrirtæki sem þú átt nú þegar í Skjölum, kemst að því hver hvert þeirra er, geymir það sem hann fann í CRM-kerfinu og skrifar fyrstu skilaboð til hvers þeirra sem er þess virði að hafa samband við. Skilaboðin bíða í <strong>Viðskiptavinir</strong> › <strong>Útsendingarhólfið</strong> þar til manneskja les þau og ýtir á Senda. Ekkert fer út af sjálfu sér.",
+      "Þessi leiðarvísir setur einn upp frá grunni, keyrir eitt fyrirtæki sem prófun og stækkar síðan. Dæmið er brugghús, Rush, þar sem umboðsmaðurinn rannsakar krár og skrifar til krárhaldaranna."
+    ]
+  },
+  "pieces": {
+    "title": "Hlutarnir, og af hverju hver þeirra er aðskilinn",
+    "text": [
+      "Umboðsmaður getur aðeins það sem þú gefur honum. Sérhver þessara er sín eigin heimild: að kveikja á einni kveikir aldrei á annarri."
+    ],
+    "terms": [
+      {
+        "term": "Umboðsmaðurinn",
+        "meaning": "Sameiginlegur umboðsmaður með fyrirmælum fyrir þetta verk. Aðeins sameiginlegur umboðsmaður getur útbúið skilaboð í Útsendingarhólfinu."
+      },
+      {
+        "term": "Líkan hans",
+        "meaning": "Gervigreindin sem skrifar svörin hans. Hvaða líkan sem fyrirtækið þitt býður virkar; hæfara líkan gerir betri rannsóknir. Sjá <agents>Veldu líkan hans</agents>."
+      },
+      {
+        "term": "Uppsprettan í Skjölum",
+        "meaning": "Mappan sem geymir listann þinn yfir fyrirtæki, deild með umboðsmanninum undir <strong>Umboðsmenn með aðgang</strong>, ásamt verkfærunum <strong>Þekkingargrunnur</strong> og <strong>Töflureiknar</strong> til að lesa hana."
+      },
+      {
+        "term": "Rannsóknarverkfæri",
+        "meaning": "<strong>Web Search</strong> og <strong>Web Fetch</strong> undir <strong>Vefur og rannsóknir</strong>, svo hann geti lesið vefsíður fyrirtækja og opinberar skrár."
+      },
+      {
+        "term": "CRM-verkfæri",
+        "meaning": "<strong>DeepCRM</strong>-verkfærin sem lesa, búa til og uppfæra skrár og minnispunkta. Hann vinnur í CRM-kerfinu sem manneskjan sem baðst um það."
+      },
+      {
+        "term": "Rás viðskiptavinar",
+        "meaning": "Netfangið eða símanúmerið sem skilaboðin færu úr. Umboðsmaðurinn verður að vera bættur við þá rás."
+      },
+      {
+        "term": "Verkfæri Útsendingarhólfsins",
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> og <strong>Rewrite Client Messages</strong>. Þau setja skilaboð í Útsendingarhólfið; ekkert þeirra sendir."
+      }
+    ],
+    "after": [
+      "Tölva er ekki hluti af þessu verki. Listinn er í Skjölum og rannsóknin fer fram á vefnum, þannig að slökktu á tölvum nema verkið þurfi forrit sem keyrir aðeins þar."
+    ]
+  },
+  "where": {
+    "title": "Hvar þetta er",
+    "items": [
+      "Umboðsmaðurinn: <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> › <strong>Sameiginlegir</strong>, síðan flipana <strong>Aðgangur</strong> og <strong>Stillingar</strong>.",
+      "Uppsprettan: <strong>Skjöl</strong>, mappan með listanum þínum, síðan <strong>Deiling og stillingar</strong>.",
+      "Rásin: <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>, síðan síða rásarinnar.",
+      "Niðurstaðan: <strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>, og skrárnar í <strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> og <strong>Fyrirtæki</strong>."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Listinn þinn yfir fyrirtæki í Skjölum: töflureiknir með einni línu fyrir hvert fyrirtæki og, helst, stöðugu auðkenni fyrir hverja línu. Sjá <spreadsheets>Töflureikna</spreadsheets>.",
+      "Stutt skjal sem segir hvað þú selur og hvað þú mátt fullyrða: vörur, hvað þær gera, og hvað ekki skal lofa. Skilaboð umboðsmannsins mega ekki segja neitt sem er ekki í því.",
+      "CRM-kerfi teymisins. Sjá <crm>Tengiliðir og CRM</crm>.",
+      "Tölvupóstrás eða símanúmer í Viðskiptavinum sem skilaboðin fara frá. Sjá <channels>Rásir viðskiptavina</channels>.",
+      "Eigandi eða stjórnandi fyrirtækisins til að afhenda þá verkfærin sem aðeins þeir geta veitt."
+    ]
+  },
+  "create": {
+    "title": "Búðu til umboðsmanninn",
+    "steps": [
+      "Notaðu teymisvalið til að velja teymið sem umboðsmaðurinn vinnur fyrir. Allt hér að neðan gerist í því teymi.",
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Umboðsmenn</strong> og ýttu á <strong>Nýr umboðsmaður</strong>.",
+      "Lýstu verkinu fyrir Umboðsmannahönnuðinum, til dæmis: „Sameiginlegur umboðsmaður sem rannsakar krár af listanum okkar í Skjölum, geymir það sem hann finnur í CRM-kerfinu og útbýr fyrsta tölvupóst til yfirferðar hjá okkur. Hann sendir aldrei neitt.“ Gerðu hann <strong>Sameiginlegan</strong>.",
+      "Athugaðu heitið, fyrirmælin og líkanið í <strong>Drögunum</strong>, og búðu hann síðan til. Hann birtist undir <strong>Sameiginlegir</strong>."
+    ],
+    "after": [
+      "Meira um að búa til og setja upp umboðsmenn: <agents>Umboðsmenn</agents>."
+    ]
+  },
+  "source": {
+    "title": "Gefðu honum listann í Skjölum",
+    "steps": [
+      "Opnaðu <strong>Skjöl</strong> og möppuna sem geymir listann og tilboðsskjalið þitt.",
+      "Opnaðu <strong>Deiling og stillingar</strong>. Undir <strong>Umboðsmenn með aðgang</strong> velurðu umboðsmanninn og bíður þar til <strong>Vista…</strong> hverfur.",
+      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum athugarðu að verkfærin <strong>Þekkingargrunnur</strong> og <strong>Töflureiknar</strong> séu kveikt. Án þeirra getur umboðsmaðurinn ekki opnað möppuna sem hann fékk."
+    ],
+    "after": [
+      "Deildu þeirri einu möppu sem verkið þarfnast, ekki heilu svæði. Umboðsmaðurinn sér aðeins það sem þú deilir með honum."
+    ]
+  },
+  "research": {
+    "title": "Leyfðu honum að rannsaka",
+    "text": [
+      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>web</strong> og kveikir á <strong>Web Search</strong> og <strong>Web Fetch</strong>. Það nægir til að lesa vefsíður fyrirtækja, skrár og opinberar fyrirtækjaskrár."
+    ],
+    "after": [
+      "Vefsíða sem krefst innskráningar, eða sýnir ekki efni sitt við einfalda sókn, þarfnast vafra. Það er sérstök veiting frá eiganda eða stjórnanda: sjá <browsers>Umboðsmenn með vöfrum</browsers>."
+    ]
+  },
+  "crm": {
+    "title": "Leyfðu honum að geyma það sem hann finnur",
+    "steps": [
+      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum finnurðu kaflann <strong>DeepCRM</strong>.",
+      "Kveiktu á hópunum til að lesa skrár og til að búa til og uppfæra skrár og minnispunkta. Láttu eyðingu vera slökkta.",
+      "Verkfæri merkt <strong>Slökkt þar til eigandi eða stjórnandi veitir það</strong> þarfnast annars þeirra til að kveikja á því."
+    ],
+    "after": [
+      "Umboðsmaðurinn vinnur í CRM-kerfinu sem sú manneskja sem baðst um hann, þannig að hann getur aldrei náð í skrá sem sú manneskja getur ekki náð í."
+    ]
+  },
+  "channel": {
+    "title": "Tengdu hann við rásina sem skilaboðin fara frá",
+    "steps": [
+      "Opnaðu <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> og tölvupóstrásina eða símanúmerið sem skilaboðin fara frá.",
+      "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong> og velur hann. Á tölvupóstrás velurðu <strong>Eftir beiðni</strong>: „Les og semur drög þegar hann er beðinn. Yfirfarðu tölvupóstinn og sendu hann handvirkt með Senda.“ Á öðrum rásum heitir sama hlutverk <strong>Hjálpar þegar beðið er</strong>.",
+      "Ýttu á <strong>Bæta við umboðsmanni</strong>. Haltu öllum umboðsmönnum sem þegar svara rásinni; þessi hjálpar aðeins þegar beðið er.",
+      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum leitarðu í verkfærunum að <strong>client</strong> og athugar að <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> og <strong>Rewrite Client Messages</strong> séu kveikt."
+    ],
+    "after": [
+      "Verkfærin og rásin eru tvö aðskilin skref. Með verkfærin kveikt en umboðsmanninn ekki á rásinni hefur hann hvergi til að útbúa skilaboð frá.",
+      "Tölvupóstrás sem er enn <strong>Aðeins lestur</strong> er í lagi fyrir þetta: skilaboð má útbúa og yfirfara. Sending úr Nessie þarf síðar <strong>Virkja sendingu</strong>, og á tölvupósti ýtir manneskja alltaf á Senda."
+    ],
+    "figure": {
+      "alt": "Flipinn Umboðsmenn á síðu rásar: hver umboðsmaður með hlutverk sitt, og röð til að bæta við öðrum með Hjálpar þegar beðið er valið.",
+      "caption": "Bættu umboðsmanninum við rásina með hlutverkinu sem hjálpar aðeins þegar beðið er. Manneskja samþykkir allt sem hann myndi senda."
+    }
+  },
+  "brief": {
+    "title": "Gefðu honum verkið: eitt fyrirtæki fyrst",
+    "text": [
+      "Skrifaðu umboðsmanninum á rás sem hann er í, eða ýttu á <strong>Opna samtal</strong> á síðu hans. Byrjaðu á einu fyrirtæki, svo þú getir yfirfarið hvert skref áður en þú treystir honum fyrir fimmtíu. Segðu hvar listinn er, hvað eigi að skrá, hvernig eigi að skrifa og hvað eigi ekki að gera. Til dæmis:"
+    ],
+    "example": "Rannsakaðu eina krá af listanum „Krár til rannsóknar“ í Skjölum › Sala, byrjaðu á fyrstu línu. Lestu tilboðið okkar í „Það sem við seljum“ og fullyrtu ekkert sem er ekki í því. Athugaðu hvort krárinnar er enn opin og hver rekur hana, með vefsíðu hennar og fyrirtækjaskránni. Haltu vörumerkinu, staðnum og fyrirtækinu sem rekur hann aðskildum. Áður en þú býrð til nokkuð skaltu leita í CRM-kerfinu að kránni eftir nafni, heimilisfangi og kennitölu fyrirtækisins. Vistaðu það sem þú finnur, með vistfanginu sem heimildin er á, deginum sem þú lest hana og hversu viss þú ert, og skráðu það sem þú fannst ekki. Útbúðu síðan einn tölvupóst á ensku til yfirferðar hjá okkur, til vistfangs sem krárin birtir, og ávarpaðu krána nema þú vitir hver les það. Nefndu línuna sem þú notaðir. Ekki senda neitt.",
+    "after": [
+      "Nefndu nákvæmu uppsprettuna. Umboðsmaður sem fær möppu með skjölum les það sem þú bendir á; sá sem fær enga uppsprettu getur fundið aðra."
+    ]
+  },
+  "run": {
+    "title": "Það sem þú sérð meðan hann vinnur",
+    "items": [
+      "Samtalið sýnir umboðsmanninn vinna, með hvert verkfæri sem hann notar: <strong>Using KB Workbook Read</strong> fyrir listann, <strong>Using Web Search</strong> og <strong>Using Web Fetch</strong> fyrir rannsóknina, <strong>Using DeepCRM</strong> fyrir skrár, og síðan <strong>Prepare Client Messages</strong>.",
+      "<strong>Gera hlé</strong> og <strong>Stöðva</strong> eru alltaf til staðar. Þú getur skrifað honum meðan hann vinnur, til dæmis til að leiðrétta fyrirtækið sem hann valdi.",
+      "Þegar hann er búinn svarar hann með því sem hann fann og hvar hann vistaði það, og spjaldi með <strong>Yfirfara í Útsendingarhólfinu</strong>."
+    ]
+  },
+  "review": {
+    "title": "Yfirfarðu rannsóknina og skilaboðin",
+    "steps": [
+      "Opnaðu skrána sem umboðsmaðurinn nefnir í <strong>Viðskiptavinum</strong> og lestu það sem hann vistaði. Athugaðu eina eða tvær staðreyndir gegn heimildum þeirra.",
+      "Ýttu á <strong>Yfirfara í Útsendingarhólfinu</strong> á spjaldinu hans, eða opnaðu <strong>Viðskiptavinir</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>.",
+      "Opnaðu skilaboðin. Þau koma fyrst, með hverjum þau eru send til. Fyrir neðan sýnir <strong>Af hverju þessi skilaboð</strong> hvers vegna umboðsmaðurinn valdi þau, hvað hann fann og gögnin sem hann notaði. Athugaðu að gögnin vísi á rétta línu og rétt fyrirtæki.",
+      "Breyttu orðalaginu ef þú vilt, og sendu það síðan, tímasettu það, eða láttu manneskjuna sem svarar þeirri rás um það."
+    ],
+    "after": [
+      "Orðalagið rangt? <strong>Senda aftur til umboðsmanns…</strong> með athugasemd. Umboðsmaðurinn les hana með <strong>Read Sent-Back Messages</strong> og skilar endurskrifun merktri <strong>Endurskrifað</strong>.",
+      "Gögnin röng, til dæmis röng lína eða rangt fyrirtæki? Endurskrifun breytir aðeins efnislínunni, textanum og ástæðunni, ekki gögnunum. Ýttu á <strong>Sleppa</strong>, segðu umboðsmanninum hvað var rangt, og biddu hann um að útbúa staðgengil sem nýja beiðni, og tilgreindu í ástæðunni hvaða skilaboð hann kemur í staðinn fyrir. Eldri beiðnin heldur þegar því vistfangi og tekur það ekki aftur tvisvar. Sleppt skilaboð haldast undir <strong>Sleppt</strong>; þau eru lögð til hliðar, ekki eydd."
+    ],
+    "figure": {
+      "alt": "Útsendingarhólfið: útbúin tölvupóstskeyti til yfirferðar vinstra megin, eitt opið hægra megin með tölvupóstinn fyrst, síðan af hverju umboðsmaðurinn valdi þá manneskju, hvað hann fann og gögnin hans.",
+      "caption": "Sérhver útbúin skilaboð sýna ástæður og gögn umboðsmannsins. Sleppa, Senda aftur til umboðsmanns…, Tímasetja… og Senda tölvupóst eru allt í höndum manneskjunnar."
+    }
+  },
+  "learn": {
+    "title": "Leiðréttu hann einu sinni, og geymdu lærdóminn",
+    "text": [
+      "Þegar þú leiðréttir umboðsmanninn skaltu biðja hann berum orðum um að geyma lærdóminn fyrir þetta verk, til dæmis: „Geymdu þetta sem reglu fyrir rannsóknir á krám.“ Hann vistar hann með <strong>Memory Save</strong> og getur lesið hann aftur fyrir þig; biddu hann um það og athugaðu orðalagið.",
+      "Lærdómur sem er vistaður þannig í teymisrými er geymdur fyrir þann umboðsmann og það rými. Síðari verk þar geta notið hans, líka meðan sjálfvirkt nám umboðsmannsins er slökkt. Þetta er athugasemd sem umboðsmaðurinn les, ekki breyting á líkaninu, og hann gerir umboðsmanninn ekki minnugan á hvert samtal.",
+      "Lærdómur úr sameiginlegu rými er ekki endilega skráður á flipanum <strong>Minningar</strong> hjá umboðsmanninum undir <strong>Þínar</strong> eða <strong>Deilt með teyminu</strong>: þar sjást það sem umboðsmaðurinn lærði með þér persónulega og það sem hann geymir fyrir allt teymið. Tómur flipi þýðir ekki að lærdómurinn hafi tapast; biddu umboðsmanninn um að lesa hann aftur. Sjá <memories>Það sem hann man</memories>."
+    ]
+  },
+  "scale": {
+    "title": "Stækkaðu eftir góða prófun",
+    "steps": [
+      "Keyrðu eitt fyrirtæki og athugaðu allt: skrána, heimildirnar, skilaboðin og gögnin. Lagaðu fyrirmælin, eða vistaðu lærdóm, fyrir allt sem var rangt.",
+      "Keyrðu nokkur til viðbótar, til dæmis fimm, í einni beiðni, og athugaðu þau á sama hátt.",
+      "Biddu síðan um fullan fjölda. Segðu hversu mörg fyrirtæki teljast, og að fyrirtæki sem hann hafnar sé samt skráð, með ástæðunni, og skipt út af sama lista."
+    ],
+    "after": [
+      "Eitt undirbúningskall heldur mest 25 skilaboðum, og ein beiðni allt að 1.000. Biddu umboðsmanninn um að halda stóru verki í einni beiðni: Útsendingarhólfið sýnir það þá undir <strong>Beiðnir</strong> sem eitt verk. Skilaboð til vistfangs sem beiðnin hefur þegar er ekki bætt við tvisvar."
+    ]
+  },
+  "quality": {
+    "title": "Hvernig góð rannsókn lítur út",
+    "items": [
+      "<strong>Staðurinn, vörumerkið og fyrirtækið eru aðskilin.</strong> Krá getur borið nafn brugghúss og verið rekin af einhverjum öðrum. Athugaðu hver rekur hana áður en þú nefnir hann.",
+      "<strong>Tengiliðir tilheyra þar sem þeir fundust.</strong> Opið pósthólf eða bókunarnúmer staðarins tilheyrir staðnum, ekki eiganda hans: geymdu það hjá fyrirtækinu, ekki á skrá einstaklings. Engin ágiskuð vistföng.",
+      "<strong>Skrifaðu til þess sem les vistfangið.</strong> Ef enginn veit hver les pósthólf staðarins skaltu ávarpa staðinn, ekki nafngreinda manneskju.",
+      "<strong>Dagsetningar merkja það sem þær segja.</strong> Dagsetningin sem fyrirtæki var skráð er ekki sú dagsetning sem eigandinn tók við þessum stað.",
+      "<strong>Starfandi núna, athugað núna.</strong> Staða í töflureikni er gamlar fréttir; núverandi matseðill eða opnunartími eru gögn.",
+      "<strong>Sérhver staðreynd hefur heimild:</strong> vistfangið, dagsetningin sem hún var lesin, og hversu viss umboðsmaðurinn er. Það sem hann fann ekki er skrifað niður líka.",
+      "<strong>Hafnuð fyrirtæki eru geymd.</strong> Lokuð, tvítekin eða utan verksviðs; rannsóknin og ástæðan haldast í CRM-kerfinu.",
+      "<strong>Skrár eru leitaðar áður en þær eru búnar til,</strong> eftir nafni, heimilisfangi og kennitölu.",
+      "<strong>Skilaboðin fullyrða aðeins það sem þú selur,</strong> án verða, sparnaðar eða dagsetninga sem eru ekki í tilboðsskjalinu þínu."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Eftir beiðni",
+        "meaning": "Hlutverk umboðsmannsins á tölvupóstrás: hann les og semur drög aðeins þegar hann er beðinn, og manneskja ýtir á Senda."
+      },
+      {
+        "term": "Aðeins lestur",
+        "meaning": "Tölvupóstrás sem Nessie les en sendir ekki úr ennþá. Að útbúa skilaboð virkar samt."
+      },
+      {
+        "term": "Til yfirferðar",
+        "meaning": "Útbúin skilaboð sem bíða eftir manneskju í Útsendingarhólfinu."
+      },
+      {
+        "term": "Hjá umboðsmanni",
+        "meaning": "Skilaboð sem þú sendir til baka með athugasemd, og bíða eftir endurskrifun umboðsmannsins."
+      },
+      {
+        "term": "Endurskrifað",
+        "meaning": "Endurskrifun umboðsmannsins á skilaboðum sem þú sendir til baka, sem bíður við hliðina á athugasemdinni þinni."
+      },
+      {
+        "term": "Sleppt",
+        "meaning": "Lagt til hliðar án þess að senda. <strong>Yfirfara aftur</strong> færir það til baka."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Að útbúa sendir ekkert. Aðeins manneskja sem getur svarað á þeirri rás getur sent skilaboð hennar.",
+      "<strong>Athuga aðgang</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum segir með einföldum orðum hvað hann nær til og hvers vegna.",
+      "Rannsóknir umboðsmannsins keyra á líkani hans og nota einingar teymisins þíns, nema líkanið hans keyri á tölvu sem þú átt: sjá <localModels>Gervigreindarlíkön á þínum eigin tölvum</localModels>.",
+      "Skilaboð í Útsendingarhólfinu eru fyrir eina manneskju hvert. Til að senda sömu skilaboð á heilan lista skaltu nota útsendingarhóp: sjá <outreach>Útsendingar og Útsendingarhólfið</outreach>."
+    ]
+  }
+}

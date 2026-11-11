@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Til hvers verkefni eru",
+    "text": [
+      "Verkefni geymir eitt verk frá upphafi til enda: borð og verkmiða þess, skjöl þess, samtöl þess og mælaborð. Fólk og umboðsmenn vinna í því hlið við hlið, og allir sem opna það sjá sömu mynd af því sem er búið, því sem er seint og hver heldur á hverju."
+    ]
+  },
+  "where": {
+    "title": "Hvar þau eru",
+    "items": [
+      "<strong>Verkefni</strong> í aðalleiðsögninni listar verkefnin í teyminu þínu. Opnaðu eitt til að komast í <strong>Yfirlit</strong>, <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong> og <strong>Stillingar</strong>.",
+      "<strong>Skoða öll verkefni</strong>, undir listanum, sýnir öll verkefni í fyrirtækinu þínu, þar með talin þau sem þú ert ekki í.",
+      "<strong>Nýtt verkefni</strong>, undir listanum, og <strong>Búa til nýtt</strong> → <strong>Verkefni</strong> byrja bæði nýtt.",
+      "Í síma opnar það borð verkefnisins að ýta á verkefni; hinir hlutarnir eru í sama lista."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "text": [
+      "Það þarf innskráningu í teymi. Verkefni tilheyrir teyminu sem þú vinnur í, og ekkert í því birtist öðrum teymum."
+    ]
+  },
+  "create": {
+    "title": "Búðu til verkefni",
+    "steps": [
+      "Í <strong>Verkefni</strong> velurðu <strong>Nýtt verkefni</strong>.",
+      "Gefðu því <strong>Heiti</strong>.",
+      "Veldu <strong>Sýnileika</strong>: <strong>Opið</strong> eða <strong>Varið</strong>. Þú getur breytt þessu síðar.",
+      "Veldu <strong>Búa til verkefni</strong>."
+    ],
+    "after": [
+      "Nýja verkefnið hefur eitt borð, <strong>Aðalborð</strong>, með dálkunum Á að gera, Í vinnslu, Yfirferð og Lokið, og verkmiðagerðunum Villa, Eiginleiki og Yfirflokkur. Endurnefndu eða breyttu hverju sem er; sjá <boards>Borð og verkmiðar</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Yfirlitið",
+    "text": [
+      "<strong>Yfirlit</strong> er forsíða verkefnisins. Flísar þess opna <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong>, <strong>Rásir</strong>, <strong>Fólk</strong> og <strong>Stillingar</strong>, hver með stuttri talningu: opna verkmiða, hvenær skjölin breyttust síðast, hversu margar rásir og manneskjur eru.",
+      "Fyrir neðan flísarnar listar <strong>Þín vinna</strong> opna verkmiða sem eru úthlutaðir þér, með teljurum fyrir <strong>Á tíma</strong>, <strong>Brýnt</strong>, <strong>Mistókst</strong> og <strong>Bíður samþykkis</strong>. <strong>Nýjustu skjöl</strong> listar það sem var skrifað eða breytt síðast."
+    ]
+  },
+  "people": {
+    "title": "Fólk og sýnileiki",
+    "text": [
+      "Meðlimir eru fólkið sem vinnur í verkefninu. Sérhver meðlimur, og sérhver eigandi eða stjórnandi fyrirtækisins, getur breytt verkefninu: stillingum þess, fólki, borðum, dálkum og reitum."
+    ]
+  },
+  "addPeople": {
+    "title": "Bættu við eða fjarlægðu fólk",
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> verkefnisins og veldu <strong>Fólk</strong>. <strong>Meðlimir</strong> efst á flestum síðum verkefnisins opnar sama lista.",
+      "Undir <strong>Bæta við þetta verkefni</strong> finnurðu manneskjuna og velur <strong>Bæta við</strong>.",
+      "Til að taka einhvern út velurðu <strong>Fjarlægja úr verkefni</strong> við hliðina á nafninu."
+    ],
+    "after": [
+      "Ef verkefnið speglar teymi frá innskráningarveitunni þinni er fólkið þar stjórnað, og listinn segir það."
+    ]
+  },
+  "visibility": {
+    "title": "Opið eða varið",
+    "items": [
+      "<strong>Opið</strong>: hver sem er í fyrirtækinu getur fundið verkefnið og opnað það.",
+      "<strong>Varið</strong>: aðeins meðlimir og stjórnendur geta opnað það. Allir aðrir sjá það með lás í <strong>Skoða öll verkefni</strong>, með heiti þess, lýsingu og meðlimum, þannig að þeir viti við hvern á að spyrja."
+    ],
+    "after": [
+      "Breyttu því í <strong>Stillingar</strong> → <strong>Almennt</strong> → <strong>Sýnileiki</strong>. Síðan segir hvað breytingin þýðir um leið og þú gerir hana."
+    ]
+  },
+  "agents": {
+    "title": "Umboðsmenn í verkefni",
+    "text": [
+      "Umboðsmenn eru ekki meðlimir; þeir vinna í verkefni í gegnum það sem þú gefur þeim. Úthlutaðu verkmiða til umboðsmanns, bættu umboðsmanni við eina af rásum verkefnisins, eða láttu Verkefnastjórann setja upp borð svo umboðsmenn taki vinnu upp af sjálfsdáðum. <boards>Borð og verkmiðar</boards> útskýrir hvert þeirra.",
+      "Forritunarvinna sem umboðsmenn vinna á tölvunum þínum er fjallað um í <development>Þróun</development>. Tölvur sem deilt er með verkefninu eru skráðar undir <strong>Stillingar</strong> → <strong>Tölvur</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Skjöl, samtöl og mælaborð",
+    "items": [
+      "<strong>Skjöl</strong> er eigið skjalasvæði verkefnisins: minnispunktar, töflureiknar, skrár og möppur. Allir sem geta opnað verkefnið geta lesið þau, og umboðsmenn sem vinna að verkmiðum verkefnisins geta notað þau.",
+      "<strong>Rásir</strong> á yfirlitinu opna annasamasta samtal verkefnisins. Til að bæta við einni ferðu í <strong>Rásir</strong> í aðalleiðsögninni, opnar valmyndina á línu verkefnisins og velur <strong>Bæta rás við verkefni</strong>.",
+      "<strong>Mælaborð</strong> sýnir lifandi tölur úr þjónustunum sem verkefnið tengir. Byrjaðu á <strong>Autt mælaborð</strong>, eða lýstu því sem þú vilt með <strong>Spyrja Mælaborðshönnuðinn</strong>; sjá <dashboards>Mælaborð</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Heiti, lýsing og mynd",
+    "text": [
+      "<strong>Stillingar</strong> → <strong>Almennt</strong> geymir <strong>Heiti</strong>, <strong>Lýsingu</strong> og <strong>Mynd verkefnis</strong> verkefnisins: tákn eða innhlaðna mynd. Breytingar vistast um leið og þú gerir þær. Allir í fyrirtækinu geta lesið heiti, lýsingu og meðlimi, jafnvel verkefnis sem er varið."
+    ]
+  },
+  "shortcut": {
+    "title": "Bættu við flýtileið",
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> → <strong>Almennt</strong> verkefnisins.",
+      "Kveiktu á <strong>Bæta við hliðarstiku/flipastiku</strong>."
+    ],
+    "after": [
+      "Verkefnið hefur nú sinn eigin stað í hliðarstikunni þinni, eða í flipastikunni í síma, með myndinni sinni. Flýtileiðin er eingöngu þín: hún breytir engri annarri leiðsögn, og þú þarft ekki að geta breytt verkefninu til að bæta henni við. Verkefni sem er geymt, eða sem þú getur ekki lengur opnað, dettur út."
+    ]
+  },
+  "archive": {
+    "title": "Geymdu verkefni",
+    "steps": [
+      "Í <strong>Verkefni</strong> opnarðu valmyndina á línu verkefnisins.",
+      "Veldu <strong>Geyma verkefni</strong>, og staðfestu síðan með <strong>Geyma verkefni</strong>."
+    ],
+    "after": [
+      "Geymt verkefni færist í <strong>Geymd verkefni</strong> neðst á listanum. Allt í því er enn hægt að lesa, en enginn getur breytt því eða bætt við skjölum, borðum eða mælaborðum, og mælaborð þess halda þeim gögnum sem þau höfðu. Til að endurheimta það opnarðu valmyndina á línunni þar og velur <strong>Endurheimta</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Eyddu verkefni",
+    "steps": [
+      "Opnaðu <strong>Stillingar</strong> → <strong>Almennt</strong> verkefnisins.",
+      "Undir <strong>Eyða verkefni</strong> velurðu <strong>Eyða verkefni</strong>, og síðan <strong>Eyða</strong>."
+    ],
+    "after": [
+      "Ekki er hægt að afturkalla eyðingu. Nessie hafnar henni á meðan verkefnið geymir enn skjöl eða tölvur sem því er deilt með, og tengir þig á hvert þeirra, þannig að ekkert glatast fyrir slysni. Verkefni sem speglar teymi er ekki hægt að eyða. Þegar þú vilt aðeins koma því úr vegi skaltu geyma það í staðinn."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "items": [
+      "<strong>Meðlimur</strong>: manneskja sem er bætt við verkefnið. Meðlimir geta breytt því.",
+      "<strong>Opið</strong> og <strong>Varið</strong>: hver getur opnað verkefnið, eins og að ofan.",
+      "<strong>Stjörnumerkt</strong>: verkefni sem þú hefur stjörnumerkt, geymd efst á listanum þínum.",
+      "<strong>Geymt</strong>: lesanlegt eingöngu þar til einhver endurheimtir það."
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Verkefni tilheyrir einu teymi. Teymi í fyrirtæki eru aðskilin: annað teymi sér aldrei verkefnin þín, ekki einu sinni stjórnendur þess.",
+      "Aðeins meðlimir, og eigendur og stjórnendur fyrirtækisins, geta breytt verkefni. Allir aðrir sem geta opnað það geta lesið það og unnið að þeim verkmiðum sem þeim eru gefnir."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Yfirlit verkefnis: listi Verkefna vinstra megin með verkefninu opnu í Yfirlit, Borð, Skjöl, Mælaborð og Stillingar, og hægra megin flísar fyrir Borð, Skjöl, Mælaborð, Rásir, Fólk og Stillingar fyrir ofan vinnu manneskjunnar og nýjustu skjölin.",
+      "caption": "Yfirlit verkefnis, með hlutum þess í listanum Verkefni."
+    },
+    "create": {
+      "alt": "Glugginn Búa til verkefni með reit fyrir Heiti, valinu Sýnileiki stilltu á Opið og hnappinum Búa til verkefni.",
+      "caption": "Að búa til verkefni."
+    },
+    "people": {
+      "alt": "Stillingar Fólks verkefnisins: þrír meðlimir með netföngum sínum og fjarlægingarhnappi, og fyrir neðan þá Bæta við þetta verkefni með hnappinum Bæta við.",
+      "caption": "Stillingar → Fólk."
+    },
+    "archive": {
+      "alt": "Gluggi með heitinu Geyma Spring menu launch? sem útskýrir að allt sé enn hægt að skoða en enginn geti breytt, með hnöppunum Hætta við og Geyma verkefni.",
+      "caption": "Geymsla heldur öllu læsilegu."
+    }
+  }
+}
