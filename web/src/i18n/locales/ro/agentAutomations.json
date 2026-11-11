@@ -1,0 +1,98 @@
+{
+  "intro": "Un declanșator trezește un agent fără ca cineva să ceară asta: în fiecare zi lucrătoare la nouă, la fiecare cincisprezece minute, când sosește un e-mail, când un tichet trece pe o altă coloană sau când un document este salvat. Agentul face treaba, publică rezultatul acolo unde ați ales și tace atunci când nu există nimic nou.",
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Întrebați în conversație.</strong> Spuneți unui agent ce să facă și când — „în fiecare luni la 8:00, rezumă tichetele săptămânii trecute” — iar el salvează singur programul.",
+      "Pagina unui agent → <strong>Schedule</strong> → <strong>New trigger</strong>: tot ce îl trezește pe acest agent.",
+      "<strong>Admin</strong> → <strong>Automations</strong> → <strong>Schedules and triggers</strong>: toate declanșatoarele echipei, cu filtre după agent, proiect, tip și stare.",
+      "Conversația dvs. cu <strong>Personal Assistant</strong> → <strong>Triggers</strong>: declanșatoarele pe care le-ați configurat pentru asistentul dvs. personal. Le vedeți doar dumneavoastră.",
+      "Setările coloanelor unui panou de proiect, ale unui dosar de documente și ale setărilor de e-mail ale unei cutii poștale oferă declanșatoarele care le aparțin: schimbarea unui tichet, schimbarea unui document și e-mailul primit."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Un declanșator al unui agent partajat este configurat și modificat de un proprietar sau administrator al organizației. Oricine poate cere unui agent, în conversație, să programeze ceva pentru el.",
+      "Agentul trebuie să fie deja în canalul în care publică declanșatorul. Declanșatoarele pentru tichete și documente publică într-un canal public al proiectului, așa că oricine poate citi lucrarea poate citi și firul agentului despre ea."
+    ]
+  },
+  "types": {
+    "title": "Ce poate trezi un agent",
+    "items": [
+      "<strong>Schedule</strong> — o singură dată, la o oră stabilită, sau după un program care se repetă, cum ar fi <strong>Weekdays 9:00</strong>, în fusul orar pe care îl alegeți.",
+      "<strong>Interval</strong> — la fiecare câteva minute, de la o primă rulare aleasă de dumneavoastră, opțional până la ora <strong>Stop after</strong>.",
+      "<strong>Event</strong> — atunci când se întâmplă ceva în Nessie, de exemplu când o sarcină își schimbă starea, când se termină un flux de lucru, când apare un comentariu nou pe pagina de Facebook sau pe contul de Instagram al echipei ori când destinatarii deschid un buletin informativ.",
+      "<strong>Webhook</strong> — atunci când un alt serviciu apelează Nessie cu cheia proprie a acestui declanșator.",
+      "<strong>Ticket change</strong> — atunci când o persoană mută un tichet într-o coloană de început al lucrului. Fiecare tichet își primește propriul fir de lucru.",
+      "<strong>Document change</strong> — după ce o persoană salvează un document de proiect pe care agentul îl urmărește. Agentul analizează modificarea într-un fir de discuție.",
+      "<strong>Email received</strong> — atunci când sosește un e-mail într-o cutie poștală: <strong>Review email</strong>, <strong>Prepare a reply</strong> sau <strong>Reply automatically</strong>.",
+      "<strong>Manual</strong> — doar atunci când cineva apasă <strong>Run now</strong>."
+    ]
+  },
+  "schedule": {
+    "title": "Puneți un agent pe un program",
+    "steps": [
+      "Deschideți pagina agentului → <strong>Schedule</strong> → <strong>New trigger</strong>.",
+      "Dați-i un <strong>Trigger name</strong>, de exemplu „Verificarea livrărilor de dimineață”, iar la <strong>Trigger type</strong> alegeți <strong>Schedule</strong>.",
+      "Verificați <strong>Agent</strong> și alegeți <strong>Channel</strong> în care publică.",
+      "La <strong>Schedule mode</strong>, alegeți <strong>One-off</strong> și o oră la <strong>Run at</strong>, sau <strong>Cron</strong> pentru un program care se repetă.",
+      "Pentru un program care se repetă, alegeți unul la <strong>Repeats</strong> — <strong>Hourly</strong>, <strong>Daily 9:00</strong>, <strong>Weekdays 9:00</strong>, <strong>Weekly Mon 9:00</strong> sau <strong>Monthly 1st 9:00</strong> — și verificați <strong>Timezone</strong>. <strong>Advanced</strong> acceptă orice altă programare. Rândul de sub opțiuni arată când rulează.",
+      "Pentru o verificare care de obicei nu găsește nimic, activați <strong>Roll quiet runs into one status message</strong>: o rulare fără nimic nou modifică ultimul mesaj în loc să adauge unul nou.",
+      "Apăsați <strong>Create trigger</strong>."
+    ],
+    "instructions": "De fiecare dată când se trezește, agentul lucrează după propriile instrucțiuni. Scrieți în ele ce trebuie să facă o rulare programată sau cereți agentului, în conversație, ceea ce salvează sarcina împreună cu programul.",
+    "figureAlt": "Crearea unui declanșator: un program Cron care se repetă în zilele lucrătoare la 9:00, în fusul orar Europe/London",
+    "figureCaption": "Un program: când se repetă, în ce fus orar și dacă rulările fără noutăți rămân discrete."
+  },
+  "chat": {
+    "title": "Programați dintr-o conversație",
+    "items": [
+      "Cereți oricărui agent să facă ceva mai târziu sau periodic. Dacă nu cunoaște fusul dvs. orar, vă va întreba.",
+      "Cereți-i să trimită un mesaj exact la o oră stabilită — un memento, o notă pentru echipă — și îl va salva cuvânt cu cuvânt.",
+      "Întrebați „ce ați programat?” ca să le vedeți pe toate și cereți-i să anuleze una, ca s-o oprească. Apar și sub declanșatoarele sale."
+    ]
+  },
+  "manage": {
+    "title": "Rulați, puneți pe pauză sau reparați un declanșator",
+    "items": [
+      "<strong>Run now</strong> îl pornește imediat; rularea apare la <strong>Recent deliveries</strong>.",
+      "<strong>Pause</strong> îl oprește până apăsați <strong>Resume</strong>. <strong>Edit</strong> îl modifică.",
+      "<strong>Delete trigger</strong> îl șterge definitiv. Un declanșator care a rulat deja nu poate fi șters; puneți-l pe pauză.",
+      "Când un program se oprește singur, pagina lui arată de ce și ce trebuie făcut. <strong>Reauthorise</strong> îl repornește în numele dumneavoastră, după ce ați remediat cauza."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "items": [
+      "<strong>Active</strong> — va rula la următoarea oră sau la următorul eveniment.",
+      "<strong>Paused</strong> — cineva l-a pus pe pauză sau a trecut de ora <strong>Stop after</strong>.",
+      "<strong>Error</strong> — ultima rulare a eșuat; pagina arată motivul.",
+      "<strong>Needs reauthorisation</strong> — nu mai poate dovedi în numele cui rulează, de exemplu după ce s-a schimbat o autentificare. Reautorizați-l ca să reluați."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un program rulează în numele persoanei care l-a configurat, cu accesul ei. Dacă aceasta părăsește organizația, echipa sau canalul, programul se oprește și vă anunță.",
+      "O rulare programată raportează doar excepțiile. Când nu există nimic nou, agentul poate termina fără să publice.",
+      "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră și publică numai în conversația dvs. cu el.",
+      "Agenții încorporați nu au declanșatoare proprii; cereți asistentului dvs. personal sau unuia dintre agenții dvs.",
+      "Fluxurile de lucru și joburile în lot se află alături de declanșatoare, în <strong>Admin</strong> → <strong>Automations</strong>.",
+      "Pentru conversații, aprobări și oprirea unei rulări, vedeți <conversations>lucrul cu un agent</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Transformați problemele Sentry în tichete de eroare",
+    "steps": [
+      "Creați trei epice pe panoul proiectului pentru zonele pe care le monitorizați, de exemplu Bugs - Admin, Bugs - API și Bugs - Apps. Creați un agent pentru triaj și alegeți modelul lui.",
+      "Deschideți pagina agentului → <strong>Schedule</strong> → <strong>New trigger</strong>. Alegeți <strong>Webhook</strong>, apoi <strong>Sentry</strong> la <strong>Webhook source</strong>.",
+      "Alegeți <strong>Nessie project</strong>, <strong>Board</strong> și <strong>Ticket type</strong> Bug. La <strong>Route Sentry projects to epics</strong>, introduceți identificatorul fiecărui proiect Sentry și alegeți epicul lui.",
+      "Lăsați <strong>New and regressed issues</strong> pentru a limita traficul. <strong>Every error event</strong> necesită Sentry Business sau Enterprise și un abonament webhook pentru erori.",
+      "În Sentry, creați o integrare internă. Lipiți secretul ei de client în <strong>Sentry client secret</strong>, apoi apăsați <strong>Create trigger</strong>. Copiați <strong>Webhook URL</strong> rezultat în Sentry și abonați-vă la webhook-urile de probleme.",
+      "În <strong>Apps</strong> din Nessie, conectați un token de integrare Sentry doar pentru citire, partajat cu proiectul, și acordați agentului instrumentele de citire verificate. În fila <strong>Access</strong> a agentului, activați <strong>Read Ticket</strong> și <strong>Update Ticket</strong>. Folosiți un canal al proiectului de destinație și spuneți agentului să păstreze descrierea existentă atunci când adaugă constatările."
+    ],
+    "limits": "Fiecare problemă Sentry primește un tichet și o analiză inițială. Evenimentele repetate actualizează înregistrarea sa fără o nouă rulare a modelului; regresiile permit o singură urmărire pe problemă pe zi UTC. Modificările umane aduse tichetului rămân în loc. Multe probleme distincte pot genera totuși multe analize, așa că folosiți, după caz, controalele de cheltuieli ale agentului și ale echipei.",
+    "recovery": "Verificați istoricul livrărilor de pe declanșator dacă un tichet nu apare. Restabiliți accesul sau reparați destinația, iar livrarea salvată poate fi reîncercată. Testați din Sentry; Run now nu este disponibil. Pentru a roti secretul, lipiți înlocuitorul și apăsați Save client secret. Secretul salvat nu mai este afișat niciodată."
+  }
+}
