@@ -1,0 +1,158 @@
+{
+  "purpose": {
+    "title": "Mihin kojelautoja tarvitaan",
+    "text": [
+      "Kojelauta näyttää elävät luvut projektiin yhdistetyistä palveluista ja projektin omista tiketeistä: kaatumiset päivässä, avoimet ongelmat, kuinka paljon työtä valmistui joka viikko. Yhdistetty data voi päivittyä aikataulun mukaan, jokainen widget kertoo, kuinka vanhoja sen luvut ovat, ja kaikki projektissa lukevat samaa kojelautaa, joten kukaan ei rakenna raporttia uudelleen vastatakseen samaan kysymykseen kahdesti."
+    ]
+  },
+  "where": {
+    "title": "Mistä ne löytyvät",
+    "items": [
+      "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Kojelaudat</strong>. Sivulla listataan projektin kojelaudat, ja <strong>Hae kojelautoja</strong> on luettelon yläpuolella.",
+      "Projektin <strong>Yleiskatsaus</strong> sisältää <strong>Kojelaudat</strong>-laatan, joka avaa saman luettelon, ja yhden elävän laatan jokaiselle kojelaudalle sen nimi sen alla. Valitse laatta avataksesi kyseisen kojelaudan.",
+      "Keskustelussa agentin näyttämä kojelauta näkyy viestissä pienenä elävänä esikatseluna. Valitse esikatselu avataksesi kojelaudan keskustelun viereen; katso <share>Jaa kojelauta keskustelussa</share>.",
+      "Avoimella kojelaudalla <strong>Dashboard Designer</strong> avaa keskustelun, jossa kojelautaa rakennetaan ja muutetaan."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "text": [
+      "Tarvitset projektin; katso <projects>Projektit</projects>. Projektin jäsenet sekä organisaation omistajat ja ylläpitäjät voivat luoda siinä kojelaudan.",
+      "Toisen palvelun lukuja varten valmistele palvelun API:n verkko-osoite ja, jos palvelu sitä vaatii, tunnus. Projektin omien tikettien kojelauta ei tarvitse kumpaakaan."
+    ]
+  },
+  "build": {
+    "title": "Rakenna se Dashboard Designerilla",
+    "text": [
+      "Dashboard Designer on agentti, joka rakentaa kojelautoja. Kuvailet, mitä haluat seurata; se löytää datan ja asettelee widgetit."
+    ],
+    "steps": [
+      "Avaa projektin <strong>Kojelaudat</strong> ja valitse <strong>Kysy Dashboard Designerilta</strong>. Projektissa, jossa ei vielä ole kojelautoja, <strong>Aloita kojelautakeskustelu</strong> tekee saman. Uusi kojelauta avautuu, ja Dashboard Designerin keskustelu on sen vieressä.",
+      "Kerro tavallisin sanoin, mitä haluat nähdä ja mistä luvut tulevat. Esimerkiksi: ”Näytä kaatumiset päivässä ja yleisimmät avoimet ongelmat virheseurannastamme osoitteessa https://errors.example.com/api”, tai ”Montako tikettiä saimme valmiiksi joka viikko tällä neljänneksellä?”",
+      "Dashboard Designer lukee datan, tarkistaa, mitä se palauttaa, rakentaa kojelaudan ja antaa sille nimen. Kun se tarvitsee sinulta jotakin, se kysyy.",
+      "Kun kojelauta on valmis, Dashboard Designer näyttää sen keskustelussa elävänä esikatseluna ja kertoo, mitä se rakensi. Keskustelun vieressä oleva kojelauta täyttyy, kun jokainen widget lisätään.",
+      "Muuttaaksesi mitä tahansa sano se samassa keskustelussa: ”tee trendistä korkeampi”, ”aseta taulukot vierekkäin”, ”lisää kortti avoimille ongelmille”. Kojelauta muuttuu paikallaan."
+    ],
+    "after": [
+      "Voit myös liittää CSV-, JSON- tai Excel-tiedoston ja pyytää kojelautaa siitä. Tuotu tiedosto ei päivity: kojelauta näyttää tiedoston sellaisena kuin se oli liittäessäsi sen.",
+      "Keskustelu kuuluu kojelautaan. Sen otsikossa lukee <strong>Jaettu kaikille, jotka voivat käyttää tätä kojelautaa</strong>: he voivat kaikki lukea sitä ja kirjoittaa siihen. Avaa se uudelleen milloin tahansa kohdasta <strong>Dashboard Designer</strong> kojelaudan yläreunassa.",
+      "Kun <strong>Seuraa muutoksia</strong> on päällä, kojelauta jäsentää juuri muuttuneet widgetit ja vierittää ensimmäiseen. Kytke se pois kojelaudan yläreunasta, jos haluat pysyä kohdallasi."
+    ]
+  },
+  "widgets": {
+    "title": "Mitä kojelauta voi näyttää",
+    "text": [
+      "Kojelauta koostuu widgeteistä, ja jokainen laji vastaa yhteen kysymykseen. Pyydä niitä näillä sanoilla tai omillasi."
+    ],
+    "items": [
+      "<strong>Lukukortti</strong>: mikä luku on nyt. Kortti voi näyttää myös, kuinka paljon se muuttui aiempaan jaksoon verrattuna, pienen trendiviivan luvun alla, kuvakkeen ja yhden rivin lisätietoja. Muutos on vihreä, kun se on hyvä uutinen, ja punainen, kun ei ole, joten virheiden väheneminen näkyy vihreänä.",
+      "<strong>Trendi</strong>: miten luku on muuttunut ajan myötä, piirrettynä viivana, täytettynä alueena tai yhtenä pylväänä jokaista jaksoa kohden, kuten päivää kohden.",
+      "<strong>Jakauma</strong>: miten luku jakautuu luokkiin, järjestettyinä palkkeina, joissa jokainen nimi ja arvo on kirjoitettu näkyviin.",
+      "<strong>Osuus</strong>: kunkin luokan osuus kokonaisuudesta, renkaana.",
+      "<strong>Tavoite</strong>: kuinka lähellä nykyinen arvo on tavoitettaan.",
+      "<strong>Korrelaatio</strong>: miten kaksi mittaria suhtautuvat toisiinsa, pistekuvaajana.",
+      "<strong>Taulukko</strong>: itse tietueet. Solu voi olla linkki, joka avaa tietueen uudessa välilehdessä, värillinen tilamerkki tai luku, jonka vieressä on palkki, joka näyttää sen koon suhteessa sarakkeen suurimpaan. Taulukko, jossa on enemmän rivejä kuin se näyttää, kertoo, montako lisää niitä on.",
+      "<strong>Tila</strong>: onko jokin <strong>OK</strong>, <strong>Varoitus</strong> vai <strong>Virhe</strong>, ja sen lisäksi siitä lähtien."
+    ],
+    "after": [
+      "Dashboard Designer voi myös lisätä lyhyen huomautuksen kojelaudan yläreunaan ja pienen tilamerkin widgetin otsikon viereen."
+    ]
+  },
+  "arrange": {
+    "title": "Järjestä se itse",
+    "steps": [
+      "Avaa kojelauta ja valitse <strong>Muokkaa</strong>. Tausta muuttuu pistemäiseksi ruudukoksi.",
+      "Siirrä widgetiä vetämällä sen yläreunasta. Widgetit napsahtavat ruudukkoon, ja muut siirtyvät tehdäkseen tilaa.",
+      "Muuta widgetin kokoa vetämällä sen oikeaa reunaa, alareunaa tai oikeaa alakulmaa. Jokaisella widgetilajilla on pienin ja suurin koko.",
+      "Valitse <strong>Valmis</strong>."
+    ],
+    "after": [
+      "Asettelu tallentuu jokaisen vedon tai koon muutoksen lopussa: otsikon alla oleva rivi kertoo <strong>Tallennetaan…</strong>, sitten <strong>Tallennettu</strong>. <strong>Valmis</strong> vain poistuu muokkaamisesta, joten tallennettavaa tai hylättävää ei ole. Jos joku muu muutti kojelautaa, kun järjestit sitä, rivi kertoo <strong>Joku muu päivitti juuri nyt</strong> ja kojelauta latautuu uudelleen hänen muutoksensa kanssa.",
+      "Kojelauta säilyttää erillisen asettelun leveille, keskikokoisille ja puhelimen leveyden näytöille. Järjestät sen, jota katsot.",
+      "<strong>Historia</strong> avaa <strong>Versiot</strong>-luettelon kojelaudan muutoksista: milloin kukin tehtiin, mitä muuttui ja teki sen agentti vai ei. Yksi järjestelyistunto lasketaan yhdeksi versioksi. Luettelo on kirjaus; siinä ei ole painiketta palata aiempaan versioon.",
+      "Keskustelun viereen avattu kojelauta järjestetään samalla tavalla, <strong>Muokkaa asettelua</strong> ja <strong>Valmis</strong> -painikkeilla."
+    ]
+  },
+  "addWidget": {
+    "title": "Lisää widget itse",
+    "text": [
+      "Voit lisätä widgetejä käsin mihin tahansa kojelautaan, jota voit muuttaa. Aloittaaksesi tyhjästä valitse projektin <strong>Kojelaudat</strong>-kohdasta <strong>Tyhjä kojelauta</strong>; uusi kojelauta avautuu ja kertoo <strong>Ei vielä widgetejä</strong>."
+    ],
+    "steps": [
+      "Valitse <strong>Muokkaa</strong> ja sitten <strong>Lisää widget</strong>. Kojelaudalla, jossa ei vielä ole widgetejä, <strong>Lisää widget itse</strong> tekee molemmat.",
+      "Paneeli <strong>Lisää widget</strong> listaa kahdeksan lajia, kullakin kysymys, johon se vastaa: esimerkiksi <strong>Lukukortti</strong> kysymyksellä ”Mikä luku on nyt?”. Valitse yksi. <strong>← valitse toinen laji</strong> vie sinut takaisin luetteloon.",
+      "Anna widgetille <strong>Otsikko</strong> ja valitse sen <strong>Datalähde</strong> jo yhdistetyistä lähteistä.",
+      "Valitse sarakkeet, joita widget lukee. Paneeli kysyy vain lajin tarvitsemat ja tarjoaa vain oikean tyyppiset sarakkeet: <strong>Arvo</strong>; trendiä varten sen <strong>Aika-akseli</strong>; jakauman tai osuuden <strong>Luokka</strong>; tavoitteen <strong>Nykyinen arvo</strong> ja <strong>Tavoitearvo</strong>; korrelaation <strong>X-arvo</strong> ja <strong>Y-arvo</strong>; tilan <strong>Tilasarake</strong>. Taulukko ottaa lähteen ensimmäiset kuusi saraketta.",
+      "Lukukortille valitse halutessasi <strong>Kortin kuvake</strong>. Aseta <strong>Sävy</strong> arvoon <strong>Neutraali</strong>, <strong>Korostus</strong>, <strong>Tieto</strong>, <strong>Onnistuminen</strong>, <strong>Varoitus</strong> tai <strong>Vaara</strong>, kun väri kertoo jotakin luvusta.",
+      "Valitse <strong>Lisää widget</strong>. Widget ilmestyy kojelaudan alareunaan; vedä se paikkaansa."
+    ],
+    "after": [
+      "Paneeli lisää widgetin yksinkertaisimmassa muodossaan ja käyttää jo olemassa olevia lähteitä. Uuden lähteen yhdistämiseen, widgetin muuttamiseen tai poistamiseen tai vertailun lisäämiseen aiempaan jaksoon, kortin trendiviivaan, pylväisiin viivan sijaan tai taulukon tilamerkkeihin, pyydä Dashboard Designeriltä."
+    ]
+  },
+  "upToDate": {
+    "title": "Pidä se ajan tasalla",
+    "text": [
+      "Yhdistettyä palvelua voidaan lukea uudelleen aikataulun mukaan. Kerro Dashboard Designerille, kuinka usein: ”päivitä virhelukuja 15 minuutin välein”. Lähde ilman aikataulua säilyttää luvut viimeisestä lukukerrasta. Jokainen widget näyttää, milloin sen luvut haettiin, ja sanoo <strong>Vanhentunut</strong>, kun ne ovat liian vanhoja.",
+      "Työhön, joka on muutakin kuin palvelun uudelleen lukemista, kuten viikon valmiiden tikettien laskeminen joka maanantai ja kojelaudan päivittäminen, pyydä Dashboard Designeriltä kojelaudan keskustelussa aikataulutettu päivitys ja kerro, mitä sen pitää tehdä ja milloin.",
+      "Aikataulutetut päivitykset on listattu keskustelun <strong>Triggerit</strong>-osiossa kohdassa <strong>Aikataulut</strong>, kukin ohjeineen. Luettelo on vain luettavissa. Muuttaaksesi tai peruuttaaksesi pyytämäsi päivityksen, pyydä sitä keskustelussa.",
+      "Aikataulutettu päivitys ajetaan sen henkilön käyttöoikeuksilla, joka sen pyysi, ja oikeudet tarkistetaan uudelleen ennen jokaista ajoa."
+    ]
+  },
+  "token": {
+    "title": "Yhdistä palvelu, joka vaatii tunnuksen",
+    "steps": [
+      "Kerro Dashboard Designerille, mikä palvelu sinulle kelpaa ja että se tarvitsee tunnuksen. Älä liitä tunnusta keskusteluun.",
+      "Dashboard Designer asettaa yhteyden ja julkaisee kortin, jossa on lukittu kenttä tunnukselle.",
+      "Liitä tunnus kenttään ja lähetä kortti. Kenttä näyttää pisteitä, kun kirjoitat."
+    ],
+    "after": [
+      "Tunnus menee suoraan yhteyteen. Sitä ei näytetä koskaan uudelleen: ei sinulle, ei Dashboard Designerille eikä kenellekään, joka lukee keskustelua, joka kirjaa vain sen, että tunnus annettiin. Tunnuksen vaihtamiseksi pyydä Dashboard Designeriltä uusi kortti."
+    ]
+  },
+  "share": {
+    "title": "Jaa kojelauta keskustelussa",
+    "text": [
+      "Dashboard Designer voi näyttää kojelaudan keskustelussa kojelaudan oman projektin sisällä. Jokainen lukija näkee viestissä pienen elävän esikatselun, jossa on samat widgetit ja samat luvut kuin koko kojelaudassa.",
+      "Valitse esikatselu avataksesi kojelaudan täysikokoisena keskustelun viereen; keskustelu pysyy käytettävissä sen vieressä. Kojelaudan alla <strong>Lähdemerkinnät</strong> listaa, mistä data tuli. <strong>Sulje kojelautatila</strong> sulkee sen; puhelimella palaa keskusteluun takaisin-painikkeella.",
+      "Kojelautojen näyttäminen ei anna kenellekään pääsyä, jota hänellä ei ollut. Esikatselu lataa kojelaudan kullekin lukijalle erikseen, joten joka ei voi avata kojelautaa, näkee sen sijaan tekstin <strong>Kojelauta ei ole käytettävissä — sinulla ei ehkä ole enää pääsyä siihen.</strong> eikä yhtäkään sen luvuista."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Elävä</strong>, kellonajalla: luvut ovat ajan tasalla. Aika on, milloin ne haettiin viimeksi, kuten ”juuri nyt” tai ”5 min sitten”. Kapea kortti näyttää vain värillisen pisteen; osoita sitä lukeaksesi sanat.",
+      "<strong>Vanhentunut</strong>, kellonajalla: luvut ovat vanhempia kuin niiden pitäisi olla, koska lähde ei ole päivittynyt liian pitkään. Ne ovat yhä viimeksi haetut luvut, ja widget on himmennetty.",
+      "<strong>Tilannekuva</strong>, kellonajalla: kopio luvuista sellaisina kuin ne olivat sillä hetkellä. Tilannekuva ei päivity.",
+      "<strong>Ei palautettuja tietoja</strong>: viimeisin päivitys onnistui ja palvelu lähetti takaisin ei rivejä.",
+      "<strong>Päivitys epäonnistui</strong>, kellonajalla: viimeisin päivitys ei onnistunut, ja widget näyttää luvut annetusta ajankohdasta. <strong>Yritä uudelleen</strong> kokeilee uudelleen.",
+      "<strong>Data ei ole käytettävissä</strong>: päivitys ei onnistunut, eikä aiempia lukuja ole näytettävänä.",
+      "<strong>Odotetaan ensimmäistä päivitystä</strong>: lähde ei ole vielä hakenut mitään.",
+      "<strong>Et näe tätä dataa</strong>: voit avata kojelaudan, mutta sinulla ei ole pääsyä tämän widgetin takana olevaan dataan. Kysy kojelaudan omistajalta.",
+      "<strong>Tätä widgetiä ei voi näyttää</strong>: Nessie ei pysty piirtämään widgetiä datastaan sellaisena kuin se on, esimerkiksi koska palvelu palauttaa nyt eri sarakkeet.",
+      "<strong>OK</strong>, <strong>Varoitus</strong>, <strong>Virhe</strong>, <strong>Tuntematon</strong>: mitä tilawidgetti kertoo. <strong>Tuntematon</strong> tarkoittaa, että palvelu palautti arvon, jolla widgetillä ei ole merkitystä.",
+      "<strong>Seuraa muutoksia</strong>: jäsentää juuri muuttuneet widgetit ja vierittää ensimmäiseen.",
+      "<strong>agentin rakentama</strong>: kojelautaluettelossa kojelauta, jonka agentti loi."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Kojelauta kuuluu yhteen projektiin. Projektin jäsenet sekä organisaation omistajat ja ylläpitäjät voivat avata sen ja sen keskustelun. Kukaan toisen tiimin jäsen ei näe sitä.",
+      "Kojelaudan muuttaminen on sen luoneen henkilön sekä organisaation omistajien ja ylläpitäjien tehtävä.",
+      "Kun projekti arkistoidaan, sen kojelautoja voi yhä lukea, mutta kukaan ei voi muokata niitä, ja ne säilyttävät datansa, kunnes projekti palautetaan.",
+      "Kojelauta rakennetaan vain kahdeksasta widgetilajista. Se ei voi ajaa omaa koodia, ladata toista verkkosivustoa sisäänsä eikä ottaa omia värejään ja tyylejään; värit tulevat Nessien omasta sarjasta.",
+      "Kojelaudan poistamiseksi valitse <strong>Muokkaa</strong>, sitten <strong>Poista kojelauta</strong> ja vahvista. Tämä poistaa pysyvästi kojelaudan, sen jaetun keskustelun ja sen aikataulutetut päivitykset. Painike on vain niille, joilla on oikeus poistaa."
+    ]
+  },
+  "figures": {
+    "dashboard": {
+      "alt": "Kojelauta nimeltään Reliability. Huomautus kulkee yläreunan poikki. Sen alla on neljä lukukorttia: virhetapahtumat ja kaatumiset, kummallakin pieni trendiviiva luvun alla, sitten avoimet ongelmat ja julkaisut virheillä. Korttien alla pylväskaavio kaatumisista päivässä on järjestettyjen palkkien vieressä, jotka näyttävät virheet projekteittain. Alareunassa alkaa kaksi taulukkoa: yleisimmät avoimet ongelmat palkkeineen tapahtumamäärien vieressä, sekä uudet ja uudelleen ilmenevät ongelmat värillisellä tilamerkillä jokaisella rivillä.",
+      "caption": "Dashboard Designerin rakentama kojelauta: huomautus, neljä lukukorttia, trendi, jakauma ja kaksi taulukkoa."
+    },
+    "phone": {
+      "alt": "Sama Reliability-kojelauta puhelimella yhdessä sarakkeessa: huomautus, sitten lukukortit virhetapahtumille ja kaatumisille, kummallakin trendiviiva, sekä avoimille ongelmille ja julkaisuille virheillä.",
+      "caption": "Puhelimella widgetit pinoutuvat yhteen sarakkeeseen."
+    }
+  }
+}
