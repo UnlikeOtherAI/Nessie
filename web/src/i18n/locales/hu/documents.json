@@ -1,0 +1,318 @@
+{
+  "intro": "A Dokumentumok az a hely, ahol a csapata azt tartja, amit leír: terveket, jegyzeteket, táblázatokat, wireframe-eket és minden feltöltött fájlt. Az emberek és az ügynökök ugyanabban a dokumentumokban dolgoznak, ugyanazokkal a hozzáférési szabályokkal, és minden módosítás verzióként marad meg, amelyhez visszatérhet.",
+  "sections": {
+    "find": {
+      "title": "Hol találja",
+      "items": [
+        "A bal oldali sávban a <strong>Dokumentumok</strong> megnyitja a Dokumentumokat ahhoz a csapathoz, amelyben van. Telefonon ez az alsó sávban a <strong>Dokumentumok</strong>.",
+        "Egy projekt dokumentumai a projektben is megvannak: nyissa meg a <strong>Projektek</strong> menüpontot, válassza ki a projektet, és nyissa meg a <strong>Dokumentumok</strong> részt.",
+        "Egy ügynök saját dokumentumai a Dokumentumokban az <strong>Ügynökök</strong> alatt vannak.",
+        "Ha valaki dokumentumra mutató hivatkozást küld Önnek, az közvetlenül megnyitja, ha láthatja."
+      ]
+    },
+    "before": {
+      "title": "Mielőtt elkezdi",
+      "text": [
+        "Semmit sem kell beállítani. Minden személynek kezdettől fogva van <strong>Saját dokumentumai</strong>, és minden projektnek saját mappája. Csak annak a csapatnak a dokumentumait látja, amelyben van; másik csapat dokumentumainak megtekintéséhez váltson csapatot."
+      ]
+    },
+    "browse": {
+      "title": "Böngésszen a dokumentumai között",
+      "text": [
+        "A bal oldali oszlop azokat a helyeket sorolja fel, ahol dokumentumok vannak. Nyisson meg egyet, és mellette megjelennek a mappái és dokumentumai. A megjelenítést az eszköztáron lévő <strong>Nézet</strong> gombbal válassza ki:"
+      ],
+      "items": [
+        "<strong>Oszlopok</strong> — minden mappa új oszlopban nyílik meg a jobb oldalon, így mindig látja, honnan jött.",
+        "<strong>Fa</strong> — minden mappa egy fában a bal oldalon, mellette a megnyitott dokumentummal.",
+        "<strong>Lista</strong> — egyszerre egy mappa, minden elemnél a módosítás dátumával, méretével és típusával."
+      ],
+      "after": [
+        "A <strong>Rendezés</strong> név, módosítás dátuma, létrehozás dátuma, méret vagy típus szerint rendezi a mappát. Az alsó sáv megszámolja a mappa tartalmát, és megmutatja, a szervezete tárhelyéből mennyi van használatban."
+      ]
+    },
+    "places": {
+      "title": "Legutóbbi, Velem megosztva, Saját dokumentumok, Ügynökök és terek",
+      "items": [
+        "<strong>Legutóbbi</strong> — amit Ön és csapata legutoljára szerkesztett, a legújabb elöl.",
+        "<strong>Velem megosztva</strong> — dokumentumok, amelyeket mások közvetlenül Önnel osztottak meg. Mellette a szám ezeket számolja.",
+        "<strong>Saját dokumentumok</strong> — az Ön saját dokumentumai. Csak Ön látja őket, és azok, akikkel megosztja.",
+        "<strong>Projektek</strong> — minden projektnek egy mappa, amelyben Ön van. A projekt minden tagja látja.",
+        "<strong>Ügynökök</strong> — az egyes ügynökök által tartott dokumentumok. Akik láthatják az ügynököt, olvashatják őket.",
+        "<strong>Terek</strong> — megosztott mappák egy csoport számára, például egy az egész cég számára."
+      ]
+    },
+    "spaces": {
+      "title": "Tér létrehozása",
+      "text": [
+        "A tér saját hozzáféréssel rendelkező megosztott mappa. Olyan dokumentumokhoz használja, amelyek egy csoporthoz tartoznak, nem egyetlen projekthez vagy személyhez."
+      ],
+      "steps": [
+        "Nyissa meg a Dokumentumokat, és válassza az <strong>Új</strong> → <strong>Tér…</strong> lehetőséget, vagy nyomja meg a <strong>Terek</strong> melletti <strong>+</strong> gombot a fában.",
+        "Adjon neki <strong>Nevet</strong>.",
+        "Válassza ki a <strong>Láthatóságát</strong>. A <strong>Szervezet</strong> a csapat mindenki számára nyitja meg, a <strong>Projekt</strong> pedig egy projekt minden tagjának. A <strong>Privát</strong>, a <strong>Csapat</strong> és a <strong>Csatorna</strong> terek csak azok számára nyitottak, akiket Ön hozzáad, akár emberek, akár ügynökök.",
+        "Jelölje be azokat az <strong>Ügynököket</strong>, amelyek olvashatnak és írhatnak benne.",
+        "Nyomja meg a <strong>Tér létrehozása</strong> gombot."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Ki van egy térben, megváltoztatása",
+      "text": [
+        "Nyissa meg a teret, és nyomja meg a <strong>Megosztás &amp; beállítások</strong> gombot (az eszköztárban a csúszkás gomb), vagy válassza a <strong>Megosztás &amp; beállítások…</strong> lehetőséget a menüjéből. Itt megváltoztathatja a nevét, leírását és láthatóságát, hozzáadhat vagy eltávolíthat <strong>Hozzáféréssel rendelkező személyeket</strong> és <strong>Hozzáféréssel rendelkező ügynököket</strong>, és bekapcsolhatja a <strong>Szerkesztés korlátozása</strong> lehetőséget, hogy csak a felsorolt személyek módosíthassanak bármit; mindenki más továbbra is olvashat. Minden módosítás azonnal mentődik."
+      ]
+    },
+    "create": {
+      "title": "Dokumentum, táblázat vagy wireframe létrehozása",
+      "steps": [
+        "Nyissa meg azt a mappát, ahová kerülnie kell.",
+        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Táblázat</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
+        "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a táblázat vagy wireframe használatra készen nyílik meg."
+      ],
+      "after": [
+        "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában mindegyikhez gombok is megjelennek."
+      ]
+    },
+    "write": {
+      "title": "Dokumentum írása és közzététele",
+      "steps": [
+        "Nyissa meg a dokumentumot, és nyomja meg a <strong>Szerkesztés</strong> gombot.",
+        "Írjon. A címsorok, listák, táblázatok, hivatkozások és képek mind működnek, a módosításai pedig gépelés közben mentődnek.",
+        "Ha készen áll mások számára, nyomja meg a <strong>Közzététel</strong> gombot, vagy tartsa piszkozatként. A szerkesztés befejezéséhez nyomja meg a <strong>Kész</strong> gombot."
+      ],
+      "items": [
+        "<strong>Piszkozatok.</strong> A <strong>Piszkozat</strong> jelöléssel ellátott dokumentum még nincs közzétéve. A keresés csak közzététel után találja meg.",
+        "<strong>Címkék.</strong> A szöveg alatt írjon címkéket; vessző vagy szóköz mindegyiket olyan címkévé alakítja, amellyel dokumentumokat lehet keresni.",
+        "<strong>Hivatkozások dokumentumok között.</strong> Írja be a <strong>[[</strong> jelet és egy cím kezdetét, hogy másik dokumentumra hivatkozzon. Ha az még nem létezik, a Nessie felajánlja a létrehozását. A dokumentum az <strong>Erre hivatkozik</strong> alatt sorolja fel azokat a dokumentumokat, amelyek hivatkoznak rá.",
+        "<strong>Mellékletek.</strong> A dokumentum alján lévő <strong>Melléklet hozzáadása</strong> gomb fájlt csatol hozzá anélkül, hogy a mappába tenné.",
+        "<strong>Asszisztens.</strong> A jobb felső sarokban lévő <strong>Asszisztens</strong> gomb egy ügynököt nyit meg a dokumentum mellett. Olvassa azt a dokumentumot, amelyen Ön van, és ugyanazon a Szerkesztés- és mentésen keresztül szerkeszheti Önnek."
+      ]
+    },
+    "files": {
+      "title": "Fájlok feltöltése és megnyitása",
+      "steps": [
+        "Nyisson meg egy mappát, és válassza az <strong>Új</strong> → <strong>Feltöltés…</strong> lehetőséget, vagy húzzon fájlokat a számítógépéről a mappába.",
+        "A feltöltés előrehaladását a mappa alján figyelheti. Egyszerre legfeljebb 500 fájlt és 5 GB-ot tölthet fel."
+      ],
+      "items": [
+        "<strong>Előnézetek.</strong> A PDF-ek, képek, videók, hangfájlok és szövegfájlok a Dokumentumokban nyílnak meg. Az irodai fájlok, könyvek és más hosszú fájlok olvasható, kereshető szöveges előnézetként nyílnak meg; az eredeti elrendezéshez töltse le a fájlt.",
+        "<strong>Táblázatfájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető táblázattá válik. Lásd: <spreadsheets>Táblázatok</spreadsheets>.",
+        "<strong>Szövegfájlok.</strong> A Markdown-, HTML- és egyszerű szövegfájlok helyben szerkeszthetők a <strong>Markdown szerkesztése</strong>, <strong>HTML szerkesztése</strong> vagy <strong>Szövegfájl szerkesztése</strong> gombbal.",
+        "<strong>Új verzió egy fájlból.</strong> Válassza az <strong>Új verzió feltöltése…</strong> lehetőséget a fájl menüjéből. A régebbi verziók megmaradnak az előzményei között.",
+        "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>Archívum tartalmának megtekintése</strong> gombbal mutatja a tartalmát. A <strong>Kicsomagolás</strong> egy új mappába teszi mellé."
+      ],
+      "after": [
+        "A keresés a feltöltött dolgok szövegét olvassa. Egy fájl <strong>Információk</strong> része megmondja, hogy <strong>Kereshető-e</strong> már, és ha nem, miért — például piszkozat, szöveg nélküli kép, vagy túl nagy fájl az olvasáshoz."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe-ek",
+      "text": [
+        "A wireframe egy weboldal vagy alkalmazás kattintható vázlata: olyan oldalak, amelyek között kattintva lehet lépni, <strong>Kártyák</strong> vagy <strong>Sorok</strong> formában rajzolva. Válassza az <strong>Új</strong> → <strong>Wireframe</strong> lehetőséget, majd nyomja meg a <strong>Szerkesztés ügynökkel</strong> gombot, és mondja meg, mit változtasson; egy ügynök olyan beszélgetésben szerkeszti, amelyet csak Ön lát, és mindenki, aki megnyitja a wireframe-et, a mentett eredményt látja. A <strong>Letöltés .wf.zip</strong> exportálja, és a fájl feltöltése egy szerkeszthető wireframe-et hoz vissza."
+      ]
+    },
+    "versions": {
+      "title": "Visszatérés egy korábbi verzióhoz",
+      "steps": [
+        "Nyissa meg a dokumentum menüjét, és válassza a <strong>Verziótörténet</strong> lehetőséget, vagy nyomja meg az óra gombot egy megnyitott dokumentum alján.",
+        "Válasszon egy verziót. A két oszlop megmutatja, mit mondott az akkor, és mit mond a dokumentum most, a különbségek megjelölésével.",
+        "A visszaállításhoz nyomja meg a <strong>Visszaállítás új verzióként</strong> gombot. Az aktuális szöveg is megmarad az előzményekben, így semmi sem vész el."
+      ],
+      "after": [
+        "A dokumentum szerkesztési menüjében a <strong>Verzió elnevezése…</strong> az aktuális verziónak nevet ad, így a lista egy hónappal később is érthető marad. Egy fájl előzményeiben bármelyik korábbi verziót letöltheti."
+      ]
+    },
+    "comments": {
+      "title": "Megjegyzések és jegyzetek",
+      "items": [
+        "A <strong>Megjegyzések</strong> a dokumentum alatt vannak. A <strong>Megjegyzés hozzáadása…</strong> mezőbe írhat, válaszolhat, reagálhat, és a szál kész állapotában lezárhatja a <strong>Lezárás</strong> gombbal; az <strong>Újranyitás</strong> visszahozza.",
+        "A <strong>Jegyzetek</strong> egy szakaszhoz tartoznak. Jelöljön ki szöveget, és nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot; a szakasz kiemelve marad. Ha valaki később törli a szöveget, a jegyzet a listában marad, árvaként megjelölve."
+      ],
+      "after": [
+        "Az ügynökök olvassák a megjegyzéseket és jegyzeteket, és írhatnak is, így a pontosan kívánt mondatnál hagyhat jegyzetet egy ügynöknek."
+      ]
+    },
+    "sharing": {
+      "title": "Ki mit láthat",
+      "text": [
+        "Az határozza meg, ki láthat egy dokumentumot, hogy hol található. Nyissa meg az <strong>Információk</strong> részt, vagy a menüjében a <strong>Megosztás…</strong> lehetőséget, hogy bármely dokumentumnál egyszerű szavakkal lássa a választ."
+      ],
+      "items": [
+        "<strong>Saját dokumentumok</strong> — csak Ön, valamint azok, akikkel dokumentumot oszt meg.",
+        "<strong>Egy projekt Dokumentumai</strong> — a projekt minden tagja. Hogy ki láthatja őket, a projekt tagjait kell megváltoztatni; külön megosztás nincs.",
+        "<strong>Egy tér</strong> — akiket a láthatósága és beállításai megengednek.",
+        "<strong>Egy ügynök dokumentumai</strong> — azok a személyek, akik láthatják azt az ügynököt."
+      ]
+    },
+    "share": {
+      "title": "Dokumentum megosztása a Saját dokumentumokból",
+      "steps": [
+        "Kattintson jobb gombbal a dokumentumra, fájlra vagy mappára, és válassza a <strong>Megosztás…</strong> lehetőséget.",
+        "Válasszon személyt a <strong>Személy hozzáadása…</strong> mezőben.",
+        "Válassza a <strong>Megtekintheti</strong> lehetőséget, hogy olvashassa és letölthesse, vagy a <strong>Szerkesztheti</strong> lehetőséget, hogy módosíthassa is.",
+        "Nyomja meg a <strong>Kész</strong> gombot. Azonnal látják a <strong>Velem megosztva</strong> alatt; senkinek nem kell jóváhagynia."
+      ],
+      "after": [
+        "Aki szerkesztheti az Ön dokumentumát, azt sem tudja megosztani, áthelyezni, közzétenni vagy törölni. A módosításai verzióként mentődnek az ő nevén, és Ön teszi közzé őket. Egy mappa megosztása mindent megoszt, ami benne van, beleértve a később hozzáadottakat is. A megosztott dokumentumok nem jelennek meg a másik személy keresésében."
+      ]
+    },
+    "links": {
+      "title": "Hivatkozás küldése",
+      "text": [
+        "A dokumentum menüjében a <strong>Hivatkozás másolása</strong> a címét másolja. Egy megnyitott dokumentum tetején a <strong>Hivatkozás megosztása</strong> ugyanezt teszi, telefonon pedig a telefon saját megosztási lapját nyitja meg. Egy hivatkozás soha nem ad hozzáférést: csak azok nyithatják meg, akik már most láthatják a dokumentumot."
+      ]
+    },
+    "organise": {
+      "title": "Átnevezés, áthelyezés és törlés",
+      "text": [
+        "Kattintson jobb gombbal bármely dokumentumra vagy mappára — vagy nyomja meg a <strong>⋯</strong> gombot, vagy érintőképernyőn tartsa lenyomva — a menüjéhez."
+      ],
+      "items": [
+        "Az <strong>Átnevezés</strong> (F2) helyben változtatja meg a nevét.",
+        "Az <strong>Áthelyezés…</strong> mappaválasztót nyit. Elemeket mappára is húzhat. Ha az áthelyezés megváltoztatná, ki láthatja, a Nessie megmondja, ki fogja látni utána, és előbb megkérdezi.",
+        "A <strong>Törlés</strong> egy dokumentumnál vagy kis mappánál egyszer kérdez rá. Ha egy mappában több van, vagy egyszerre több elemet töröl, másodszor is rákérdez, mert az mindenki számára törli a benne lévő mindent. A törlés nem vonható vissza."
+      ]
+    },
+    "bulk": {
+      "title": "Több elem letöltése, áthelyezése vagy törlése egyszerre",
+      "steps": [
+        "Nyissa meg a mappát, és nyomja meg a <strong>Dokumentumok kijelölése</strong> gombot.",
+        "Jelölje be a kívánt elemeket, vagy válassza a <strong>Mindent kijelöl</strong> lehetőséget.",
+        "Nyomja meg a <strong>ZIP letöltése</strong>, az <strong>Áthelyezés…</strong> vagy a <strong>Törlés</strong> gombot."
+      ],
+      "after": [
+        "Egy ZIP legfeljebb 500 elemet és 60 MiB-ot tartalmazhat. A mappák azzal együtt jönnek, ami bennük van és amit láthat. A dokumentumok Markdown vagy HTML formában, a táblázatok .xlsx-ként, a wireframe-ek .wf.zip-ként, a fájlok pedig eredeti feltöltött formájukban érkeznek. Ha egy elem áthelyezése vagy törlése nem sikerül, a többi elkészült marad, és a többit újrapróbálhatja."
+      ]
+    },
+    "phone": {
+      "title": "A telefonján",
+      "text": [
+        "A Dokumentumok telefonon is ugyanúgy működik. A mappák egyszerre egy nyílnak meg; az <strong>Új</strong> → <strong>Feltöltés…</strong> a telefonról fotókat és fájlokat ad ahhoz a mappához, amelyben van, a <strong>Hivatkozás megosztása</strong> pedig egy dokumentumot küld el a telefon megosztási lapján keresztül."
+      ]
+    },
+    "project": {
+      "title": "Egy projekt Dokumentumai",
+      "text": [
+        "Minden projektnek saját dokumentummappája van, amely a projektben a <strong>Dokumentumok</strong> alatt, a Dokumentumokban pedig a <strong>Projektek</strong> alatt látszik. Mindkét helyen ugyanaz a mappa. A projekt minden tagja olvashat és írhat bele, és a projektben dolgozó ügynökök is."
+      ]
+    },
+    "agents": {
+      "title": "Ügynökök és dokumentumok",
+      "text": [
+        "Az ügynökök ugyanúgy használják a Dokumentumokat, mint az emberek, és soha nem látnak többet annál, amit szabad: egy ügynök csak akkor olvas egy teret, ha a tér láthatósága vagy beállításai beengedik."
+      ]
+    },
+    "agentsRead": {
+      "title": "Kérje meg egy ügynököt az olvasásra vagy írásra",
+      "text": [
+        "Egy beszélgetésben kérje meg egy ügynököt, hogy keressen, olvasson, összegezzen vagy írjon dokumentumot. Megkeresi azokat a dokumentumokat, amelyeket olvashat, megnyitja őket, és azok alapján válaszol. Amikor új dokumentumot ír, egy ablak mutatja a szöveget, ahogy az ügynök írja; az <strong>Elrejtés</strong> gombbal folytathatja a munkát, amíg befejezi, a <strong>Leállítás — semmi sem kerül mentésre</strong> gombbal pedig megszakíthatja. Ha elmentette, a <strong>Dokumentum megnyitása</strong> odavisz Önt."
+      ]
+    },
+    "agentsReview": {
+      "title": "Nézze át, mit változtatott egy ügynök",
+      "text": [
+        "Az ügynök által írt piszkozatot az <strong>Ügynöki piszkozat</strong> jelöli, a mappa eszköztárán pedig a <strong>Felülvizsgálatot igényel</strong> felirat látszik, a várakozó darabszámmal. Nyisson meg egyet, és nyomja meg a <strong>Módosítások átnézése</strong> gombot, hogy lássa, mi változott, a <strong>Módosítások kérése</strong> gombbal megírhatja az ügynöknek egy megjegyzésben, vagy a <strong>Közzététel</strong> gombbal közzéteheti. Minden szerkesztés, amelyet egy ügynök végez, verzió, így bármikor visszaállíthat egy korábbit."
+      ]
+    },
+    "agentsLive": {
+      "title": "Lássa, ki van egy dokumentumban",
+      "text": [
+        "Amikor mások — emberek vagy ügynökök — ugyanazt a dokumentumot vagy táblázatot nyitják meg, képük megjelenik a tetején, a szövegben pedig jelölve van, hol tartanak. Vigye a kurzort egy képre, hogy lássa, hol vannak."
+      ]
+    },
+    "triggers": {
+      "title": "Szóljon egy ügynöknek, ha egy dokumentum változik",
+      "text": [
+        "Egy ügynök minden alkalommal átnézheti egy projekt dokumentumait, amikor valaki elmenti őket — szerződést ellenőrizve, összefoglalót frissítve, vagy egy csatornának megmondva, mi változott."
+      ],
+      "steps": [
+        "Egy projekt Dokumentumai részben, vagy egy olyan térben, amelyet a szervezet minden tagja láthat, kattintson jobb gombbal egy mappára, dokumentumra vagy fájlra, és válassza a <strong>Szóljon egy ügynöknek, ha ez változik…</strong> lehetőséget.",
+        "Válassza ki az ügynököt és azt a csatornát, ahová jelent.",
+        "Válassza ki, mi ébreszti fel: dokumentumok, fájlok vagy mindkettő, a <strong>Minden mentésnél</strong>, vagy csak a <strong>Közzétételnél</strong>.",
+        "Állítsa be a <strong>Csendes időszakot</strong>: mennyit vár az ügynök az első mentés után, hogy a szerkesztések egy átnézésbe kerüljenek.",
+        "Írja meg az ügynök <strong>Utasításait</strong>, és mentse."
+      ],
+      "after": [
+        "A dokumentum ezután mutatja, hogy az <strong>Elküldve</strong> az ügynöknek átnézésre, és az <strong>Átnézte</strong> az ügynök, miután megnézte; a menüjében lévő <strong>Átnézési szál megnyitása</strong> megnyitja a beszélgetést. Szüneteltetni vagy módosítani az <strong>Admin</strong> → <strong>Automatizálás</strong> alatt tudja. Az ügynök soha nem ébred fel a saját szerkesztéseitől, a táblázatok pedig nem ébresztik fel."
+      ]
+    },
+    "sync": {
+      "title": "Másolat tartása a számítógépén",
+      "text": [
+        "A Nessie Computer alkalmazással a saját számítógépén lévő mappa tarthatja a csapata dokumentumainak másolatát, amely mindkét irányban naprakész marad. Lásd: <folderSync>Dokumentumok szinkronizálása a számítógépére</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "A szavak jelentése",
+      "items": [
+        "<strong>Piszkozat</strong> — még nincs közzétéve. A keresés akkor találja meg, ha közzétették.",
+        "<strong>Ügynöki piszkozat</strong> — egy ügynök írta vagy változtatta meg, és egy személy még nem nézte át.",
+        "<strong>Felülvizsgálatot igényel</strong> — az ügynöki piszkozatok ebben a mappában, amelyek Önre várnak.",
+        "<strong>Kereshető</strong> — a keresés megtalálja. Az <strong>Indexelés…</strong> azt jelenti, hogy éppen olvassák; a <strong>Nincs indexelve</strong> megmondja, miért nem található meg.",
+        "<strong>Megtekintheti</strong> / <strong>Szerkesztheti</strong> — mit tehet az, akivel megosztotta.",
+        "<strong>Szinkronizálva ide</strong> — ezeknek a dokumentumoknak egy másolata egy számítógépen van."
+      ]
+    },
+    "good": {
+      "title": "Jó tudni",
+      "items": [
+        "A dokumentumok egy csapathoz tartoznak. Másik csapatból semmi sem jelenik meg itt, még a szervezet tulajdonosainak és adminisztrátorainak sem.",
+        "Egy törölt dokumentum nem állítható vissza. Egy archivált dokumentum eltűnik a mappájából, de a verziói megmaradnak.",
+        "Az ügynökök ugyanazt a hozzáférést követik, mint az emberek. Egy ügynök, akit nem engednek be egy térbe, nem olvashatja annak tartalmát, bárki kérje is.",
+        "A csatlakoztatott MI-alkalmazások, például a ChatGPT és a Claude, az Ön nevében olvashatják és szerkeszthetik a dokumentumait. Lásd: <connect>ChatGPT és Claude csatlakoztatása</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Dokumentumok az Oszlopok nézetben: a Böngészés, a Saját dokumentumok és a Tavaszi menü indító mappa egymás mellett.",
+      "caption": "Oszlopok: minden mappa abból mellé nyílik, ahonnan jött."
+    },
+    "tree": {
+      "alt": "Dokumentumok a Fa nézetben, az Indítási terv dokumentummal megnyitva a mappafa mellett.",
+      "caption": "Fa: minden mappa balra, a megnyitott dokumentum jobbra."
+    },
+    "list": {
+      "alt": "Egy mappa Lista nézete, minden elemnél a módosítás dátumával, mérettel és típussal.",
+      "caption": "Lista: egy mappa, dátumokkal, méretekkel és típusokkal."
+    },
+    "newSpace": {
+      "alt": "A Tér létrehozása párbeszédablak a Névvel, a Láthatóság választásaival és az Ügynökökkel.",
+      "caption": "Tér létrehozása: egy név, hogy ki láthatja, és mely ügynökök dolgozhatnak benne."
+    },
+    "newMenu": {
+      "alt": "Az Új menü: Mappa, Dokumentum, Táblázat, Wireframe és Feltöltés.",
+      "caption": "Az Új mappát, dokumentumot, táblázatot vagy wireframe-et ad hozzá, vagy fájlokat tölt fel."
+    },
+    "archive": {
+      "alt": "Egy archívum tartalma egy párbeszédablakban, a Kicsomagolás gombbal.",
+      "caption": "Nézzen bele egy archívumba, majd csomagolja ki egy mellette lévő mappába."
+    },
+    "versions": {
+      "alt": "A verziótörténet, amely az Indítási terv egy korábbi verzióját hasonlítja az aktuálissal.",
+      "caption": "A verziótörténet megjelöli, mi változott. A Visszaállítás új verzióként egy korábbit hoz vissza."
+    },
+    "share": {
+      "alt": "Az Indítási terv Megosztás párbeszédablaka, egy szerkeszthető személlyel.",
+      "caption": "Megosztás a Saját dokumentumokból: válasszon személyt, és hogy megtekintheti-e vagy szerkesztheti."
+    },
+    "menu": {
+      "alt": "Egy dokumentum menüje: Megnyitás, Szerkesztés, Információk, Megosztás, Verziótörténet, Átnevezés, Áthelyezés, Hivatkozás másolása és Törlés.",
+      "caption": "Kattintson jobb gombbal bármely dokumentumra vagy mappára a menüjéhez."
+    },
+    "select": {
+      "alt": "Elemek kijelölése egy mappában, két elemmel bejelölve, és a ZIP letöltése, Áthelyezés és Törlés gombokkal.",
+      "caption": "Dokumentumok kijelölése: ZIP letöltése, áthelyezése vagy több elem törlése egyszerre."
+    },
+    "phoneFolder": {
+      "alt": "Egy dokumentummappa telefonon.",
+      "caption": "Egy mappa telefonon."
+    },
+    "phoneDocument": {
+      "alt": "Egy dokumentum telefonon megnyitva, a tetején a Hivatkozás megosztása, alul a Szerkesztés gombbal.",
+      "caption": "Egy dokumentum telefonon, a Hivatkozás megosztásával."
+    },
+    "project": {
+      "alt": "Egy projekt Dokumentumai, a mappáival a projekt menüjében, és egy üres mappa fájlokra várva.",
+      "caption": "Egy projekt Dokumentumai: ugyanaz a mappa, mint a Dokumentumokban, a projekten belül."
+    }
+  }
+}
