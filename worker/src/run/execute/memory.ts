@@ -21,7 +21,7 @@ import {
   runDelegatesToRequestingPerson,
   type DelegatedRunFacts,
 } from '../delegated-identity.js'
-import type { RunContext } from './types.js'
+import type { RunContext, StoredConversationMessage } from './types.js'
 import type { RequestedReadAsker } from './disclosure-basis.js'
 import { type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
@@ -40,7 +40,9 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
-import { isSavedProcedure, memoryIndexParts, type RecalledThought } from './memory-index.js'
+import { isSavedProcedure, memoryIndexEntry, memoryIndexParts, thoughtsAboveFloor,
+  type RecalledThought } from './memory-index.js'
+import { createRecallJudge, type RecallJudge } from './recall-judge.js'
 
 const MAX_MEMORY_RESULTS = 5
 
@@ -169,6 +171,8 @@ export type RecallMemoriesOptions = {
   replacedVersion?: boolean
   /** Offered write capabilities set an automatic-recall floor. */
   holdsProjectWriteTools?: boolean
+  /** Automatic recall's relevance judge. A read the person or the model asked for is never judged. */
+  judge?: RecallJudge | null
   privateTodoScope?: PrivateTodoRecallScope
   /** How many memories to take; the normal count when absent. */
   limit?: number
@@ -231,6 +235,7 @@ export const recallMemories = async (
     : null
 
   const currentMessageId = options.exactMemoryId ? null : requestedBy?.messageId ?? payload.messageId
+  const judge = requestedBy || options.exactMemoryId ? null : options.judge ?? null
 
   const mode: ScopeResolutionMode = actsAsPerson
     ? 'personal_assistant'
@@ -316,6 +321,7 @@ export const recallMemories = async (
       && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
         thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
     contained: scopes,
+    judge,
     limit,
     query: prompt,
     reach: reachableScopes,
@@ -353,8 +359,16 @@ export const recallMemories = async (
       && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
         thoughtLineagePrivateSources(lineage, options.privateTodoScope))))
     // In rank order, so a deeper contained search still hands the model no
-    // more than the normal count, and only those enter the basis.
-    const taken = retainThoughtsWithLineage(retained, lineages).slice(0, Math.max(0, limit - personal.memories.length))
+    // more than the normal count, and only those enter the basis. The judge
+    // picks among what the block's floors would keep, before anything is
+    // marked accessed, logged or admitted.
+    const admitted = retainThoughtsWithLineage(retained, lineages)
+    const room = Math.max(0, limit - personal.memories.length)
+    const taken = judge
+      ? await judge.select(
+        thoughtsAboveFloor(admitted, thoughtFloorFor(deps.searchConfig.modelClient.embeddingModel)),
+        (thought) => memoryIndexEntry(thought).text, room)
+      : admitted.slice(0, room)
     const takenIds = new Set(taken.map((result) => result.id))
     takenLineages = lineages.filter((lineage) => takenIds.has(lineage.thoughtId))
     return taken
@@ -441,8 +455,9 @@ export const recallMemories = async (
 /**
  * A run's whole recalled context at setup: its thoughts and, when the memory
  * service is set up for the agent, the person's card and what was discovered,
- * the learned half deduplicated against thoughts it was admitted from — fitted
- * to the memory budget for the run's model window (`packMemorySection`). Only
+ * the learned half deduplicated against thoughts it was admitted from — judged
+ * for relevance where the run has Jev (`createRecallJudge`), then fitted to
+ * the memory budget for the run's model window (`packMemorySection`). Only
  * what fits comes back, so only what the model reads is marked injected; what
  * was left out is logged with the run id. A failed search continues without
  * memories.
@@ -454,10 +469,14 @@ export const retrieveRunRecall = async (
   prompt: string,
   liveEntitlements?: LiveEntitlements,
   options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope;
-    toolNames?: ReadonlySet<string> } = {},
+    toolNames?: ReadonlySet<string>
+    /** The window the run opened with, for the relevance judge: a follow-up's referent is in it. */
+    conversation?: readonly StoredConversationMessage[] } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
-    const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements, options)
+    const judge = createRecallJudge(deps, context, payload, { conversation: options.conversation ?? [], request: prompt })
+    const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements,
+      { ...options, judge })
     const candidates = learned
       ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
       : null

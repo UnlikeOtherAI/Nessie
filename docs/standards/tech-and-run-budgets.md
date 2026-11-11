@@ -376,6 +376,11 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     `worker/src/run/memory-consolidation.ts`). Only a conversation Jev can
     read whole, under 18 KB as the extraction sees it, is judged; a longer
     one, doubt or a failure extracts as before.
+    Automatic recall asks Jev too, at run setup: which of the memories its
+    searches found bear on the request, before any is loaded (`gateRecall`;
+    [agent memories](agent-memories.md) → "The relevance judge"). It waits
+    1.5 s at most, and doubt or a failure loads what the searches ranked
+    first.
 
   - Every run uses an execution-scoped `tool_catalog` snapshot. Bounded
     capability briefs are always visible; list/open returns paginated guides,

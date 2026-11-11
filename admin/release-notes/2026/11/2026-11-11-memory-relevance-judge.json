@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Agents load only the memories that bear on the request",
+  "changes": [
+    "Before an agent answers, Nessie now checks each memory its search found against the request and the last few messages. A memory that is clearly about something else is left out, and one that clearly fits is loaded first even when the search ranked it lower.",
+    "A memory that was left out no longer counts as recalled, so it is not pushed up the ranking for next time.",
+    "When the check is unsure or unavailable, the agent gets the memories the search ranked first, as before. Searches an agent or a person asks for are not filtered.",
+    "The recall benchmark can now measure this check against stored search results.",
+    "Docs: What it remembers in the agents guide says how memories are chosen for each answer."
+  ]
+}

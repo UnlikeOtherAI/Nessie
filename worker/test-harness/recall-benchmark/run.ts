@@ -16,6 +16,7 @@ import type { BenchCorpus, BenchMemory, EngineResult, EngineRun } from './types.
  *   export   write the labelled corpus for both engines
  *   embed    embed every memory and question once, into a file beside it
  *   thoughts run Nessie's thought search at each store size
+ *   judge    ask the relevance judge about every engine run's candidates
  *   report   score every engine run found and write the report
  */
 
@@ -118,6 +119,19 @@ const thoughts = async (): Promise<void> => {
 if (command === 'export') exportCorpus()
 else if (command === 'embed') await embed()
 else if (command === 'thoughts') await thoughts()
+// Loaded on demand too: only this stage reaches Ledger.
+else if (command === 'judge') {
+  const timeout = option('timeout-ms')
+  await (await import('./judge.js')).judgeRuns(out, loadCorpus(), {
+    apiKey: readFileSync(required('ledger-key-file'), 'utf8').trim(),
+    baseUrl: required('ledger-url'),
+    concurrency: Number(option('concurrency') ?? 4),
+    embeddingModel: (JSON.parse(readFileSync(manifestPath, 'utf8')) as EmbeddingManifest).model,
+    sizes,
+    stores: (option('stores') ?? 'raw').split(',') as Array<'raw' | 'resolved'>,
+    ...(timeout ? { timeoutMs: Number(timeout) } : {}),
+  })
+}
 // Loaded on demand: scoring pulls in the packer and the supersede rule, which a search run does not need.
 else if (command === 'report') (await import('./report.js')).writeReport(out, loadCorpus(), loadCache())
-else throw new Error('Commands: export, embed, thoughts, report.')
+else throw new Error('Commands: export, embed, thoughts, judge, report.')

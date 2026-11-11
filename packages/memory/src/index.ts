@@ -38,6 +38,8 @@ export {
   teamShareableText,
 } from './consolidation-filing.js'
 export { CONSOLIDATION_GATE_MINIMUM_PROBABILITY, gateCandidateExtraction } from './extraction-gate.js'
+export { gateRecall, RECALL_GATE_DEPTH, RECALL_GATE_MINIMUM_PROBABILITY, RECALL_GATE_TIMEOUT_MS, selectJudgedRecall,
+  type RecallGateInput, type RecallGateTurn, type RecallJudgement } from './recall-gate.js'
 export {
   deriveMemoryConsolidationInferenceOrigin,
   MemoryConsolidationIdentityError,

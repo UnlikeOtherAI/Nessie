@@ -210,6 +210,44 @@ and 604 ms at 20,000 (p95 912 ms, over Nessie's 800 ms wait). A team past about
 (`decideMemoryMerge`) would fire for 6 of the 18 changes, against 1 with the
 stand-in: the median similarity of a new version to the old one is 0.83.
 
+## The relevance judge
+
+Automatic recall's judge ([agent memories](../standards/agent-memories.md) →
+"The relevance judge") is measured over the engine runs already stored. It
+needs no database:
+
+```
+pnpm bench:recall judge --out <dir> --sizes 10000,20000   --ledger-url <the installation's Ledger model URL> --ledger-key-file <file>
+pnpm bench:recall report --out <dir>
+```
+
+`judge` asks the real `gateRecall`, on Ledger's Jev route, about the
+candidates each run returned: twice what recall keeps, thoughts under their
+floor left out, as recall hands them over. Every probability is kept under
+`<dir>/judged`, and a finished run is not asked again. The key needs the
+`vercel` service's `evaluate` endpoint with `typesafe-ai/jev`.
+`--stores raw,resolved` judges both stores (`raw` alone by default),
+`--concurrency` sets how many prompts are asked at once (4), and
+`--timeout-ms` waits longer than recall's 1.5 s, to read Jev's latency
+rather than its timeouts. `report` then adds "With the relevance judge": what
+recall keeps with no judge and at bars of 0.80, 0.90 and 0.95, and how often
+and how fast Jev answered.
+
+What the stored runs say about depth, before any judge (11 November 2026,
+`jina-embeddings-v3`, 20,000 memories, the memory service on its vector index):
+
+| Search | Right memory in 5 | In 10 | In 15 |
+| --- | --- | --- | --- |
+| Memory service | 86% | 90% | 92% |
+| Thoughts above the 0.60 floor | 82% | 85% | 86% |
+
+Ten candidates hold most of what fifteen do, for two thirds of the questions
+asked of Jev. A judge that chose perfectly among them would find the right
+memory for 90% of prompts instead of 86% and keep no noise. Jev's own answers
+on this corpus are not measured yet: run the stage and add its tables here
+before changing `RECALL_GATE_MINIMUM_PROBABILITY`, `RECALL_GATE_DEPTH` or
+`RECALL_GATE_TIMEOUT_MS`.
+
 ## What the results changed
 
 - **Recency is a bounded prior** (`20261110190000_thought_recall_bounded_recency`).
@@ -246,3 +284,5 @@ stand-in: the median similarity of a new version to the old one is 0.83.
 - Document search and message search fuse in `packages/retrieval/src/fusion.ts`
   with the same added recency term and were not measured.
 - The corpus is English with a few Czech, German and Spanish prompts.
+- Every prompt stands alone. None is a follow-up whose subject is in an earlier
+  turn, so the judge's reading of the conversation is not exercised.
