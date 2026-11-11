@@ -534,7 +534,8 @@
       "web": "Návštěvník webu"
     },
     "sms": "SMS",
-    "web": "Webový chat"
+    "web": "Webový chat",
+    "imessage": "iMessage"
   },
   "sort": {
     "label": "Řazení konverzací",

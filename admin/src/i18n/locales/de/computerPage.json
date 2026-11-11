@@ -357,7 +357,7 @@
   },
   "imessage": {
     "title": "iMessage",
-    "description": "iMessages, die in Nachrichten auf {{name}} ankommen, erscheinen bei Ihrem persönlichen Assistenten, und Agenten, die Sie darum bitten, können iMessages in Ihrem Namen senden. Nur Sie sehen sie.",
+    "description": "iMessages, die in Nachrichten auf {{name}} ankommen, erscheinen in Nessie, und Sie oder Ihr persönlicher Assistent können iMessages in Ihrem Namen senden. Nur Sie sehen sie.",
     "switch": "iMessage von {{name}} in Nessie holen",
     "notMac": "iMessage funktioniert nur auf einem Mac.",
     "onlyYours": "iMessage funktioniert nur auf einem Mac, der nur Ihnen gehört. Wählen Sie zuerst unter Personen „Nur ich“.",
@@ -370,6 +370,16 @@
     "workingLast": "Funktioniert. Die letzte Nachricht kam {{ago}} an.",
     "workingNone": "Funktioniert. Seit dem Einschalten ist keine Nachricht angekommen.",
     "sending": "Agenten, die diesem Computer zugewiesen sind, senden iMessages nur, wenn Sie sie in Ihrer eigenen Unterhaltung darum bitten. Eine erste Nachricht an jemanden, der Ihnen nicht geschrieben hat, wartet auf Ihre Freigabe.",
-    "saveFailed": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut."
+    "saveFailed": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
+    "address": "Adresse",
+    "addressWaiting": "Warten, bis der Mac seine Adressen meldet",
+    "addressPhone": "Telefon {{address}}",
+    "addressEmail": "E-Mail {{address}}",
+    "where": "Nachrichten gehen an",
+    "whereClients": "Kunden und meinen persönlichen Assistenten",
+    "whereAssistant": "Nur meinen persönlichen Assistenten",
+    "sendsFromOther": "Nachrichten auf diesem Mac beginnt neue Unterhaltungen mit {{from}}, nicht mit {{chosen}}; gesendet würde also nicht von {{chosen}}. Stellen Sie in Nachrichten › Einstellungen › iMessage „Neue Unterhaltungen beginnen mit“ auf {{chosen}}, oder wählen Sie hier {{from}}.",
+    "openClients": "In Kunden öffnen",
+    "sendingClients": "Sie antworten in Kunden, und Ihr persönlicher Assistent sendet, wenn Sie ihn darum bitten. Eine erste Nachricht eines Agenten an jemanden, der Ihnen nicht geschrieben hat, wartet auf Ihre Freigabe. Nur Sie sehen diesen Kanal."
   }
 }

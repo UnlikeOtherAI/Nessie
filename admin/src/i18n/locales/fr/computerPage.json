@@ -357,7 +357,7 @@
   },
   "imessage": {
     "title": "iMessage",
-    "description": "Les iMessages qui arrivent dans Messages sur {{name}} apparaissent chez votre assistant personnel, et les agents à qui vous le demandez peuvent envoyer des iMessages en votre nom. Vous seul les voyez.",
+    "description": "Les iMessages qui arrivent dans Messages sur {{name}} arrivent dans Nessie, et vous ou votre assistant personnel pouvez envoyer des iMessages en votre nom. Vous seul les voyez.",
     "switch": "Faire venir iMessage de {{name}} dans Nessie",
     "notMac": "iMessage ne fonctionne que sur un Mac.",
     "onlyYours": "iMessage ne fonctionne que sur un Mac qui n’est qu’à vous. Choisissez d’abord « Moi seul » dans Personnes.",
@@ -370,6 +370,16 @@
     "workingLast": "Fonctionne. Le dernier message est arrivé {{ago}}.",
     "workingNone": "Fonctionne. Aucun message n’est arrivé depuis l’activation.",
     "sending": "Les agents affectés à cet ordinateur n’envoient des iMessages que lorsque vous le leur demandez dans votre propre conversation. Un premier message à quelqu’un qui ne vous a pas écrit attend votre accord.",
-    "saveFailed": "La modification n’a pas été enregistrée. Réessayez."
+    "saveFailed": "La modification n’a pas été enregistrée. Réessayez.",
+    "address": "Adresse",
+    "addressWaiting": "En attente de la liste des adresses du Mac",
+    "addressPhone": "Téléphone {{address}}",
+    "addressEmail": "E-mail {{address}}",
+    "where": "Les messages vont dans",
+    "whereClients": "Clients et mon assistant personnel",
+    "whereAssistant": "Seulement mon assistant personnel",
+    "sendsFromOther": "Messages sur ce Mac commence les nouvelles conversations depuis {{from}}, pas {{chosen}} : un envoi ne viendrait donc pas de {{chosen}}. Dans Messages › Réglages › iMessage, réglez « Commencer les nouvelles conversations depuis » sur {{chosen}}, ou choisissez {{from}} ici.",
+    "openClients": "Ouvrir dans Clients",
+    "sendingClients": "Vous répondez depuis Clients, et votre assistant personnel envoie quand vous le lui demandez. Un premier message d’un agent à quelqu’un qui ne vous a pas écrit attend votre accord. Vous seul voyez ce canal."
   }
 }

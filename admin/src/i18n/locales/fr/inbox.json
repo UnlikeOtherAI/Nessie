@@ -139,7 +139,8 @@
     "imessageHealth": {
       "needs_full_disk_access": "iMessage sur votre Mac a besoin de l’accès complet au disque pour Nessie Computer",
       "needs_automation": "iMessage sur votre Mac a besoin de l’autorisation de contrôler Messages",
-      "messages_not_signed_in": "Messages sur votre Mac n’est pas connecté à iMessage"
+      "messages_not_signed_in": "Messages sur votre Mac n’est pas connecté à iMessage",
+      "sends_from_other_address": "Messages sur votre Mac commence les nouvelles conversations depuis une autre adresse que celle choisie"
     }
   }
 }

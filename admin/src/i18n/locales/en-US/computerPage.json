@@ -357,7 +357,7 @@
   },
   "imessage": {
     "title": "iMessage",
-    "description": "iMessages that reach Messages on {{name}} arrive in your Personal Assistant, and agents you ask can send iMessages as you. Only you see them.",
+    "description": "iMessages that reach Messages on {{name}} arrive in Nessie, and you or your Personal Assistant can send iMessages as you. Only you see them.",
     "switch": "Bring iMessage from {{name}} into Nessie",
     "notMac": "iMessage works only on a Mac.",
     "onlyYours": "iMessage works only on a Mac that is yours alone. Choose “Just me” under People first.",
@@ -370,6 +370,16 @@
     "workingLast": "Working. The last message arrived {{ago}}.",
     "workingNone": "Working. No message has arrived since you switched it on.",
     "sending": "Agents assigned to this computer send iMessages only when you ask them in your own conversation. A first message to somebody who has not written to you waits for your approval.",
-    "saveFailed": "The change was not saved. Try again."
+    "saveFailed": "The change was not saved. Try again.",
+    "address": "Address",
+    "addressWaiting": "Waiting for the Mac to list its addresses",
+    "addressPhone": "Phone {{address}}",
+    "addressEmail": "Email {{address}}",
+    "where": "Messages go to",
+    "whereClients": "Clients and my Personal Assistant",
+    "whereAssistant": "Only my Personal Assistant",
+    "sendsFromOther": "Messages on this Mac starts new conversations from {{from}}, not {{chosen}}, so sending would not come from {{chosen}}. In Messages › Settings › iMessage, set “Start new conversations from” to {{chosen}}, or choose {{from}} here.",
+    "openClients": "Open in Clients",
+    "sendingClients": "You reply from Clients, and your Personal Assistant sends when you ask it. A first message from an agent to somebody who has not written to you waits for your approval. Only you see this channel."
   }
 }

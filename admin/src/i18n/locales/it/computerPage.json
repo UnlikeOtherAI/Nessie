@@ -357,7 +357,7 @@
   },
   "imessage": {
     "title": "iMessage",
-    "description": "Gli iMessage che arrivano in Messaggi su {{name}} compaiono nel tuo assistente personale, e gli agenti a cui lo chiedi possono inviare iMessage a tuo nome. Li vedi solo tu.",
+    "description": "Gli iMessage che arrivano in Messaggi su {{name}} arrivano in Nessie, e tu o il tuo assistente personale potete inviare iMessage a tuo nome. Li vedi solo tu.",
     "switch": "Porta iMessage da {{name}} in Nessie",
     "notMac": "iMessage funziona solo su un Mac.",
     "onlyYours": "iMessage funziona solo su un Mac che è solo tuo. Prima scegli «Solo io» in Persone.",
@@ -370,6 +370,16 @@
     "workingLast": "Funziona. L’ultimo messaggio è arrivato {{ago}}.",
     "workingNone": "Funziona. Da quando l’hai attivato non è arrivato alcun messaggio.",
     "sending": "Gli agenti assegnati a questo computer inviano iMessage solo quando glielo chiedi nella tua conversazione. Un primo messaggio a chi non ti ha scritto attende la tua approvazione.",
-    "saveFailed": "La modifica non è stata salvata. Riprova."
+    "saveFailed": "La modifica non è stata salvata. Riprova.",
+    "address": "Indirizzo",
+    "addressWaiting": "In attesa che il Mac elenchi i suoi indirizzi",
+    "addressPhone": "Telefono {{address}}",
+    "addressEmail": "E-mail {{address}}",
+    "where": "I messaggi vanno a",
+    "whereClients": "Clienti e il mio assistente personale",
+    "whereAssistant": "Solo il mio assistente personale",
+    "sendsFromOther": "Messaggi su questo Mac inizia le nuove conversazioni da {{from}}, non da {{chosen}}, quindi un invio non partirebbe da {{chosen}}. In Messaggi › Impostazioni › iMessage imposta «Inizia nuove conversazioni da» su {{chosen}}, oppure scegli {{from}} qui.",
+    "openClients": "Apri in Clienti",
+    "sendingClients": "Rispondi da Clienti, e il tuo assistente personale invia quando glielo chiedi. Un primo messaggio di un agente a chi non ti ha scritto attende la tua approvazione. Questo canale lo vedi solo tu."
   }
 }
