@@ -1,0 +1,55 @@
+{
+  "intro": "İşletmenizin çalıştığı yazılımların çoğu hiçbir zaman ajanlar için yazılmadı. Rezervasyon sistemi, tedarikçinin sipariş portalı, stok sistemi, belediyenin ihale portalı, emlak portalı, şirketinizin Facebook ve Instagram hesabı: hiçbirinin bir bağlayıcısı yok ve çoğunun hiç olmayacak. Nessie’nin ajanlarının buna ihtiyacı yok. Ekibinizdeki herkes gibi bir tarayıcı kullanırlar.",
+  "bookingsDemo": {
+    "session": "Ekip oturumu",
+    "steps": [
+      "Cumartesi açıldı",
+      "Pharaoh odası, 14:00 için rezerve edildi",
+      "Onay gönderildi"
+    ],
+    "chip": "Rezerve edildi · Tanaka ailesine bildirildi"
+  },
+  "where": {
+    "title": "Bulutta ya da bilgisayarınızda gerçek bir tarayıcı",
+    "text": "Her ekibin, ajanlarının paylaştığı bulutta bir tarayıcısı vardır ve her ajan bu tarayıcıda kendi sekmelerini tutar. Bir iş yalnızca ofisinizden çalışan bir şeye ihtiyaç duyduğunda — kendi ağınızdaki bir sistem, yalnızca sizin adresinize güvenen bir web sitesi — ajan bunun yerine orada kurulu Nessie uygulaması aracılığıyla, sizin bir bilgisayarınızdaki bir tarayıcıyı kullanır."
+  },
+  "signIn": {
+    "title": "Bir kez oturum açın",
+    "items": [
+      "<strong>Oturumu bir ajan değil, bir kişi açar.</strong> Ekibin tarayıcısını kendi sohbetinizden açarsınız, hesaba her zamanki gibi oturum açarsınız ve oturumun ekiple paylaşıldığını onaylarsınız. Bundan sonra tarayıcı erişimi olan ajanlar o hesapta çalışır.",
+      "<strong>Parolalar insanlarda kalır.</strong> Bir sayfa parola ya da kod istediğinde, bu güvenli bir giriş kartı üzerinden girilir. Ajan bunu hiç görmez ve bir sohbette asla görünmez.",
+      "<strong>Kişisel olan kişisel kalır.</strong> Kendi hesaplarınız — kişisel e-postanız, bankanız — yalnızca kendi ajanlarınızla olan özel sohbetinizde kullanılan kişisel bir oturumdur. Ekipteki hiç kimse bunlara ulaşamaz.",
+      "<strong>Ajan başına tek bir anahtar.</strong> Tarayıcı erişimi, ajanın Erişim sekmesinde bir anahtardır. Bu anahtarı olmayan bir ajan tarayıcıyı asla açmaz."
+    ]
+  },
+  "control": {
+    "title": "İzleyin, devralın, geri verin",
+    "text": "Çalışırken herhangi bir ajanın tarayıcısını izleyebilir, istediğiniz an kontrolü alabilir ve geri verebilirsiniz. Kullanması istenmemiş bir web sitesine geçmeden önce ajan size sorar. Indirdiği ekran görüntüleri ve dosyalar, ekibin görebileceği Belgeler’e düşer. İş, diğer her şey gibi kanalda yer alır: ajan ne yaptığını söyler, bir kişi düzeltir ve bundan sonra ajan öyle yapar.",
+    "guide": "<guide>tarayıcı rehberi</guide>, her düğmeyi resimlerle adım adım gösterir."
+  },
+  "jobs": {
+    "title": "Ekipler bunu ne için kullanır",
+    "items": [
+      "<strong>Rezervasyonlar.</strong> Zaten ödediğiniz rezervasyon sisteminde rezervasyon almak, taşımak ve iptal etmek.",
+      "<strong>Stok ve tedarikçiler.</strong> Stok sisteminde ne kaldığını okumak ve tedarikçinin portalında bir kişinin onaylaması için siparişi taslak olarak hazırlamak.",
+      "<strong>Sosyal medya.</strong> Şirketin Facebook, Instagram ya da TikTok hesabında paylaşım yapmak ve iş hesabına oturum açılmış halde yorumları yanıtlamak.",
+      "<strong>Araştırma.</strong> Bir ajana ülkedeki her belediyeyi bulmasını söyleyin; hepsini yükler, her birinin ihale portalını eşler ve sizin belirlediğiniz zamanlamada kontrol eder.",
+      "<strong>Girişi olan ama API’si olmayan her şey.</strong> Emlak portalları, devlet hizmetleri, muhasebe web siteleri, kimsenin dokunmak istemediği eski yönetim paneli."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Ekip oturumu",
+    "steps": [
+      "Çarşambanın siparişi açıldı",
+      "Köfte, kabuklu deniz ürünleri, sebze eklendi",
+      "Tom’un onaylaması için kaydedildi"
+    ],
+    "chip": "Sipariş taslağı hazır · Tom’u bekliyor"
+  },
+  "connectors": {
+    "title": "Bir bağlayıcı olduğunda",
+    "text": "Bir tarayıcı, bir bağlayıcıdan daha yavaştır ve altındaki bir web sitesi değişebilir. Bir sistem düzgün bir bağlantı sunduğunda — Google Workspace, Xero, HubSpot ya da App Store’daki herhangi bir uygulama — ajanlar onu kullanır ve diğer her şey için tarayıcıyı saklar. Kendi yazılımınızın içinde, <employees>dijital bir çalışan</employees>, onu kullanan kişinin yanında sayfa üzerinde çalışır.",
+    "see": "Bir <restaurant>restoranda</restaurant>, bir <escapeRoom>kaçış odasında</escapeRoom>, bir <architects>mimarlık stüdyosunda</architects> ya da bir <shop>dükkânda</shop> çalışırken görün.",
+    "cta": "Davet isteyin"
+  }
+}

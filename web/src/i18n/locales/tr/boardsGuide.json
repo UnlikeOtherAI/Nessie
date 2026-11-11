@@ -1,0 +1,254 @@
+{
+  "purpose": {
+    "title": "Panolar ne için",
+    "text": [
+      "Pano, bir projenin işini sütunlardaki görevler olarak gösterir; böylece herkes neyin beklediğini, neyin ilerlediğini ve neyin takıldığını görebilir. Bir görev, sorumluluğunu bir kişinin ya da ajanın üstlendiği tek bir iştir ve işle ilgili her şey görevde yaşar: açıklama, dosyalar, yorumlar, kontrol listesi."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Panolar</strong>’ı seçin. Her pano altında listelenir; projenin varsayılan panosu ilk açılır.",
+      "Telefonda projeyi açın; panolar, panonun üstünde bir şerit olarak görünür.",
+      "<strong>Yeni oluştur</strong> → <strong>Görev</strong>, uygulamanın her yerinden herhangi bir projeye ve panoya bir görev ekler.",
+      "Bir görevi başlığıyla aramak, onu panosunda açar."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "text": [
+      "Bir projeye ihtiyacınız var; bkz. <projects>Projeler</projects>. Bir projeyi açabilen herkes panolarını okuyabilir. Panoları, sütunları, türleri, etiketleri ve alanları değiştirmek, projenin üyeleri ile kuruluş sahipleri ve yöneticilerine aittir."
+    ]
+  },
+  "boards": {
+    "title": "Panolar",
+    "text": [
+      "Bir projenin birden fazla panosu olabilir; örneğin ekip başına ya da iş türü başına bir pano. Her panonun kendi sütunları, görev türleri ve etiketleri vardır ve yalnızca o panoya konulan görevleri gösterir."
+    ]
+  },
+  "createBoard": {
+    "title": "Pano oluşturun",
+    "steps": [
+      "Projeler listesinde <strong>Panolar</strong>’ın yanındaki <strong>+</strong>’ı seçin. Herhangi bir panoda <strong>Yapılandır</strong> → <strong>Yeni pano…</strong> ya da projenin <strong>Ayarlar</strong> → <strong>Panolar</strong> bölümünde <strong>Yeni pano</strong> seçeneğini de kullanabilirsiniz.",
+      "Bir <strong>Ad</strong> verin ve isterseniz bir simge seçin. Simge, panonun Projeler listesinde nasıl göründüğüdür.",
+      "<strong>Sütunlar</strong> altında varsayılan sütunlarla başlayın ya da başka bir panonun sütunlarını kopyalayın.",
+      "<strong>Pano oluştur</strong>’u seçin. Yeni pano açılır."
+    ]
+  },
+  "boardSettings": {
+    "title": "Pano ayarları",
+    "text": [
+      "Bir panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong>’nı seçin. Sekmeleri <strong>Genel</strong>, <strong>Sütunlar</strong>, <strong>İzleyiciler</strong>, <strong>Etiketler</strong>, <strong>Türler</strong> ve <strong>Bağlı kaynaklar</strong>’dır. <strong>Genel</strong> sekmesinde panoyu yeniden adlandırır, simgesini değiştirir ve projenin açıldığı pano olması için <strong>Varsayılan yap</strong>’ı seçersiniz."
+    ]
+  },
+  "columns": {
+    "title": "Sütunlar",
+    "text": [
+      "Her sütun bir aşamaya aittir: <strong>Yapılacak</strong>, <strong>Devam ediyor</strong>, <strong>İnceleme</strong> ya da <strong>Tamamlandı</strong>. Aşama, bir görevin durumunun takip ettiği şeydir; bu yüzden sütuna ne ad verirseniz verin ajanlar ve onaylar çalışmaya devam eder."
+    ],
+    "steps": [
+      "<strong>Pano ayarları…</strong> → <strong>Sütunlar</strong>’ı açın.",
+      "Bir sütun eklemek için <strong>Sütun ekle</strong>’nin yanına bir ad yazın, aşamasını seçin ve <strong>Sütun ekle</strong>’ye basın. Bir emoji isteğe bağlıdır.",
+      "Bir sütunu adını düzenleyerek yeniden adlandırın; oklarla taşıyın; aşamasını yanındaki menüden değiştirin.",
+      "<strong>Sil</strong>, bir sütunu kaldırır. Görevleri aynı aşamanın ilk sütununa taşınır; hiçbir iş silinmez."
+    ]
+  },
+  "removeBoard": {
+    "title": "Bir panoyu arşivleyin, taşıyın ya da silin",
+    "text": [
+      "<strong>Pano ayarları…</strong> → <strong>Genel</strong> bölümünde <strong>Panoyu sil</strong>’i seçin ve görevlerle ne olacağına karar verin:"
+    ],
+    "items": [
+      "<strong>Panoyu arşivle</strong>, panoyu ve görevlerini <strong>Ayarlar</strong> → <strong>Panolar</strong> → <strong>Arşivlenmiş panolar</strong> altında salt okunur bir arşiv olarak tutar ve eşitlemesini ve zamanlanmış işlerini durdurur.",
+      "<strong>Başka bir panoya taşı</strong>, her görevi ve bağlı kaynağı seçtiğiniz panoya durumlarını koruyarak taşır, ardından bu panoyu siler.",
+      "<strong>Tüm görevleri sil</strong>, ikinci bir onaydan sonra panoyu ve yorumlar dahil tüm görevlerini siler. GitHub, Jira, Linear ya da Trello’daki sorunlara dokunulmaz."
+    ],
+    "after": [
+      "Bir proje her zaman en az bir pano tutar. Varsayılan panoyu kaldırdığınızda, yeni varsayılanı aynı anda seçersiniz."
+    ]
+  },
+  "views": {
+    "title": "Görünümler ve filtreler",
+    "text": [
+      "Bir panonun üstündeki denetimler, gördüklerinizi değiştirir; işin kendisini asla değiştirmez. Adreste hatırlanırlar; bu yüzden paylaştığınız bir bağlantı aynı görünümü açar."
+    ],
+    "items": [
+      "<strong>Yapılandır</strong> → <strong>Kartlar</strong>, <strong>Satırlar</strong> ya da <strong>Liste</strong>. Kartlar, görevleri sütunlarında gösterir. Satırlar, her kart için bir satır gösterir. Liste, tüm görevleri tek bir listede gösterir ve her epiğin görevlerini altına yerleştirir; <strong>Tümünü daralt</strong> ve <strong>Tümünü genişlet</strong>, epikleri katlar ya da açar.",
+      "Tür filtresi (<strong>Tüm türler</strong>), tek bir görev türünü ya da <strong>Türü yok</strong> olan görevleri gösterir.",
+      "Atanan kişi filtresi (<strong>Tüm atananlar</strong>), <strong>Benim sorunlarım</strong>, <strong>Atanmamış</strong> ya da bir kişinin ya da ajanın görevlerini gösterir.",
+      "<strong>Yapılandır</strong> → <strong>Arşivlenmişleri göster</strong>, iptal edilmiş, başarısız olmuş ve arşivlenmiş işleri içeren son bir sütun ekler."
+    ]
+  },
+  "tickets": {
+    "title": "Görevler"
+  },
+  "createTicket": {
+    "title": "Bir görev oluşturun",
+    "steps": [
+      "Panoda <strong>Yeni görev</strong>’i seçin. Başka bir yerden <strong>Yeni oluştur</strong> → <strong>Görev</strong>’i kullanın ve projeyi ile panoyu seçin.",
+      "Bir <strong>Başlık</strong> yazın. Gerisi isteğe bağlıdır: bir <strong>Özet</strong>, bir <strong>Açıklama</strong> (içine resim yapıştırabilir ya da sürükleyebilirsiniz), <strong>Tür</strong>, <strong>Epik</strong>, <strong>Öncelik</strong>, <strong>Atanan</strong>, <strong>Son tarih</strong>, <strong>Etiketler</strong> ve varsa özel alanlar.",
+      "<strong>Görev oluştur</strong>’u seçin. Görev panonun ilk sütununda görünür."
+    ],
+    "after": [
+      "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır."
+    ]
+  },
+  "assign": {
+    "title": "Bir kişiye ya da ajana atayın",
+    "text": [
+      "Görevi açın ve <strong>Atanan</strong>’ı seçin. Liste hem kişileri hem de ajanları içerir. Bir kişi görevi projenin genel bakışındaki <strong>Sizin işleriniz</strong> altında görür ve <strong>Panolar</strong> girdisi onu sayar. Bir ajan, panoda ona yönelik bir iş akışı olduğunda bir görevde başlar; bkz. <agents>Panodaki ajanlar</agents>."
+    ]
+  },
+  "moveTicket": {
+    "title": "Bir görevi taşıyın",
+    "text": [
+      "Bir kartı başka bir sütuna sürükleyin ya da görevdeki <strong>Sütun</strong>’u değiştirin. Görevin durumu sütunun aşamasını izler. Bir kartı başka bir kartın üzerine sürükleyerek ikisini de tek bir epiğe koyun."
+    ]
+  },
+  "ticketDetails": {
+    "title": "Yorumlar, dosyalar, belgeler ve etiketler",
+    "text": [
+      "Açmak için bir karta tıklayın. Her alan, değiştirdiğiniz anda kaydedilir."
+    ],
+    "items": [
+      "<strong>Yorumlar</strong>: alttaki kutuya yazın ve <strong>Gönder</strong>’i seçin. <strong>Ekle</strong>, bir belge ya da ek olarak bir dosya ekler. Kendi yorumlarınız, menülerinden düzenlenebilir ya da silinebilir.",
+      "<strong>Ekler</strong>: <strong>Dosya yükle</strong> ya da dosyaları listeye sürükleyin. Bir dosyayı kaldırmak onu, adınız ve isteğe bağlı bir nedenle kaldırılmış olarak işaretler; yine de indirilebilir.",
+      "<strong>Belgeler</strong>: projenin Belgeler bölümünden bir belge ya da klasör bağlayın, bir dosya yükleyin ya da göreve ait bir <strong>Yeni not</strong> ya da <strong>Yeni elektronik tablo</strong> başlatın.",
+      "<strong>Etiketler</strong>: mevcut olanları seçin ya da yeni bir ad yazıp oluşturun. <strong>Etiketleri yönet…</strong>, panonun etiket ayarlarını açar."
+    ]
+  },
+  "checklist": {
+    "title": "Kontrol listeleri",
+    "text": [
+      "Bir kontrol listesi, bir görevi adımlara böler; her adımda bulunanlar için yer vardır. Görev üzerinde çalışan kişiler ve ajanlar ilerledikçe adımları işaretler."
+    ],
+    "steps": [
+      "Görevi açın ve <strong>Kontrol listesi</strong> sekmesini seçin.",
+      "Kontrol listesine bir başlık verin ve <strong>Kontrol listesi oluştur</strong>’u seçin.",
+      "Her adımı yazın ve <strong>Adım ekle</strong>’yi seçin. <strong>Adımı düzenle</strong> talimat ekler; oklar sırayı değiştirir; <strong>Kaldır</strong> bir adımı siler.",
+      "Bir adım bittiğinde işaretleyin ve altına sonucu yazın."
+    ]
+  },
+  "finish": {
+    "title": "Bitirin, arşivleyin ya da iptal edin",
+    "items": [
+      "Bir görev <strong>Tamamlandı</strong> sütununa ulaştığında bitmiş sayılır.",
+      "<strong>Yapılandır</strong> → <strong>Tamamlananların hepsini arşivle</strong> ya da <strong>Bir haftadan eski olanları arşivle</strong>, bitmiş görevleri Tamamlandı’dan çıkarır. Bitmiş olarak kalırlar ve <strong>Arşivlenmişleri göster</strong> ile geri gelirler; oradaki <strong>Arşivden çıkar</strong> birini geri getirir.",
+      "Bir görevin altındaki <strong>Görevi iptal et</strong>, onu panodan kaldırır. İptal edilmiş ya da başarısız olmuş bir görev <strong>Geri yükle</strong> ile geri konabilir."
+    ]
+  },
+  "types": {
+    "title": "Görev türleri ve epikler",
+    "text": [
+      "Bir görev türü, bir görevin ne olduğunu söyler: bir hata, bir özellik, bir tasarım işi. Her panonun kendi türleri vardır; yeni bir pano Bug, Feature ve Epic ile başlar. Bunları <strong>Pano ayarları…</strong> → <strong>Türler</strong> bölümünde yönetin: <strong>Yeni tür</strong>, bir ad, renk ve işaretle bir tür ekler; her tür yeniden adlandırılabilir, yeniden renklendirilebilir, yeniden sıralanabilir ya da silinebilir. Bir türü silmek, görevlerinin yerine hangi türü alacağını sorar."
+    ]
+  },
+  "epics": {
+    "title": "Epikler",
+    "text": [
+      "Epik, aynı panodaki diğer görevleri tutan bir görevdir; böylece daha büyük bir iş tek parça olarak izlenebilir. Bir tür ya standart bir görev ya da bir epiktir; tür oluşturulurken seçilir."
+    ],
+    "items": [
+      "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin.",
+      "Bir epik, <strong>Bu epikteki görevler</strong> ve bunların kaçının tamamlandığını gösterir. <strong>Görev ekle</strong>, içinde yeni bir görev oluşturur; <strong>Mevcut olanı ekle…</strong>, panoda zaten bulunan bir görevi getirir.",
+      "Bir epik başka bir epiğin içinde olamaz."
+    ]
+  },
+  "labels": {
+    "title": "Etiketler",
+    "text": [
+      "Etiketler, görevleri sıralamak için kullanılan işaretlerdir: bir mağaza, bir müşteri, bir ekip. Panoya aittirler. Bir görevden ekleyin ya da <strong>Pano ayarları…</strong> → <strong>Etiketler</strong> bölümünde <strong>Yeni etiket</strong> ile ekleyin; her biri orada yeniden adlandırılabilir, yeniden renklendirilebilir ya da silinebilir."
+    ]
+  },
+  "fields": {
+    "title": "Özel alanlar",
+    "text": [
+      "Özel alanlar, bir görevin başlığının, önceliğinin ve son tarihinin ötesinde ihtiyaç duyduğu her şeyi kaydeder; bir bütçe, bir mağaza ya da bir bağlantı gibi. Projeye aittirler; bu nedenle bir görev her panoda aynı alanları taşır."
+    ],
+    "steps": [
+      "Projenin <strong>Ayarlar</strong> → <strong>Alanlar</strong> bölümünü ya da herhangi bir görevdeki <strong>Alanları yönet…</strong>’i açın.",
+      "<strong>Alan ekle</strong>’nin yanına bir ad yazın, türünü seçin — <strong>Metin</strong>, <strong>Sayı</strong>, <strong>Tarih</strong>, <strong>Bağlantı</strong>, <strong>Seçim</strong>, <strong>Çoklu seçim</strong> ya da <strong>Kişi</strong> — ve <strong>Alan ekle</strong>’yi seçin.",
+      "Bir seçim için seçenekleri ekleyin. Değeri panoda görmek için <strong>Kartta göster</strong>’i açın."
+    ],
+    "after": [
+      "Bir alanın türü var olduktan sonra değiştirilemez; bunun yerine yeni bir alan ekleyin. Bir alanı silmek, değerini projedeki her görevden kaldırır."
+    ]
+  },
+  "agents": {
+    "title": "Panodaki ajanlar",
+    "text": [
+      "Ajanlar görevlerde insanlar gibi çalışır: görevi ve projenin belgelerini okurlar, yorum yazarlar, ürettiklerini ekler, kontrol listesini işaretler ve kartı taşırlar. Onları başlatan şey, panodaki bir iş akışıdır; bir kez sade sözcüklerle yazılır.",
+      "Kodlama gibi bilgisayarlarınızda çalışan görev işleri <development>Geliştirme</development> bölümünde ele alınır."
+    ]
+  },
+  "projectManager": {
+    "title": "Proje Yöneticisi ile bir iş akışı kurun",
+    "steps": [
+      "Panoyu açın ve <strong>Yapılandır</strong> → <strong>Pano ayarları…</strong>’nı seçin.",
+      "<strong>Genel</strong> sekmesinde, <strong>Proje Yöneticisi</strong> altında <strong>Proje Yöneticisi ile kur</strong>’u seçin. Proje Yöneticisi ile olan özel sohbetiniz açılır; panoyu zaten bilir.",
+      "Ajanların hangi görevleri nasıl alacağını söyleyin: örneğin “bir Tasarım görevi Metin Yazarı’na atandığında, metni yaz ve İnceleme’ye taşı” ya da “bu panoda Yapılacak’a düşen her görev Tedarikçi Avcısı’na gitsin”.",
+      "Proje Yöneticisi iş akışını kurar ve kaydettiği şeyi size bildirir."
+    ],
+    "after": [
+      "Bir ajanın görevlerini aldığı bir sütun <strong>Ajan iş akışı</strong> ve ajanın adını gösterir. Bir ajanın üzerinde çalıştığı bir kart bunu gösterir ve görev ajanın ilerlemesini gösterir. Görevi Tamamlandı’ya taşımak ya da yeniden atamak, ajanın o görevdeki işini sonlandırır. Yeni işi yalnızca bir kişinin panodaki eylemi başlatır; bir ajan kendi kendini asla başlatmaz."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "items": [
+      "<strong>Yapılacak</strong>, <strong>Devam ediyor</strong>, <strong>İnceleme</strong>, <strong>Tamamlandı</strong>: bir sütunun ait olabileceği dört aşama.",
+      "<strong>Öncelik</strong>: <strong>Düşük</strong>, <strong>Orta</strong>, <strong>Yüksek</strong> ya da <strong>Acil</strong>.",
+      "<strong>Varsayılan</strong> pano: projenin açıldığı pano ve bir panoya bağlı olmadan oluşturulan görevlerin düştüğü yer.",
+      "<strong>Arşivlenmiş</strong>: Tamamlandı’dan çıkarılan bitmiş iş ya da salt okunur tutulan bir pano.",
+      "<strong>Onay bekleniyor</strong>: bir ajan, bir sonraki adıma geçmeden önce bir kişiden bir adımı onaylamasını istemiştir."
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Bir pano en fazla 500 görev gösterir; en son güncellenen önce gelir ve daha fazlası olduğunda bunu söyler.",
+      "Görevler tek tek silinmez; iptal edilir ya da arşivlenir. Bir panonun tüm görevlerini silmek, <strong>Panoyu sil</strong> içindeki bir seçimdir.",
+      "Bir görev panosunda kalır. Her görevi başka bir panoya taşımak için, bir panoyu kaldırırken <strong>Başka bir panoya taşı</strong>’yı kullanın.",
+      "Etiketler ve türler bir panoya aittir; özel alanlar ise tüm projeye aittir.",
+      "GitHub, Jira, Linear ya da Trello’dan gelen işler de bir panoda görünebilir; bkz. <sources>GitHub, Jira, Linear ya da Trello’yu bağlayın</sources>."
+    ]
+  },
+  "figures": {
+    "board": {
+      "alt": "Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunlarıyla Launch board adlı bir pano. Kartlar türlerini, etiketlerini, bir bütçeyi, atananı — Copywriter gibi bir kişi ya da ajan — yorum sayılarını ve son tarihleri gösterir. Menu photography gibi epikler, görevlerini her sütunda gruplar.",
+      "caption": "Kartlar görünümünde bir pano. Epikler, görevlerini her sütunda gruplar."
+    },
+    "phone": {
+      "alt": "Aynı pano telefonda: pano adı, Yeni görev, iki panoyu içeren bir şerit ve Yapılacak sütununun kartları.",
+      "caption": "Telefonda panolar, üstte bir şerit olarak görünür."
+    },
+    "newBoard": {
+      "alt": "Bir Ad alanı ve simge, Varsayılan sütunlarla başla olarak ayarlanmış bir Sütunlar seçeneği ve bir Pano oluştur düğmesi içeren Yeni pano iletişim kutusu.",
+      "caption": "Bir pano oluşturma."
+    },
+    "columns": {
+      "alt": "Pano ayarlarının Sütunlar sekmesi: Yapılacak, Devam ediyor, İnceleme ve Tamamlandı; her biri bir emoji, bir ad, bir aşama ve Sil ile, ayrıca bir sütun ekleme satırı.",
+      "caption": "Pano ayarları → Sütunlar."
+    },
+    "list": {
+      "alt": "Liste görünümü: her görev tek satırda, türü, sütunu, atananı, önceliği ve son tarihiyle; Allergen labels ve Menu photography epiklerinin görevleri altlarında girintili.",
+      "caption": "Liste görünümü, her epiğin görevlerini altına yerleştirir."
+    },
+    "ticket": {
+      "alt": "Açık bir görev, Write the menu descriptions: başlık, özet, açıklama, belgeler, eklenmiş bir PDF ve Maya, Copywriter ajanı ve Tom’dan yorumlar; sağda türü, epiki, önceliği, atananı Copywriter, son tarihi, sütunu, etiketleri ve özel alanları.",
+      "caption": "Bir ajana atanmış bir görev ve onunla ilgili sohbet."
+    },
+    "checklist": {
+      "alt": "Görevin Menu copy başlıklı Kontrol listesi sekmesi, dört adımla; ilk iki adım işaretli ve bulunanlarla ilgili notları var.",
+      "caption": "Bir kontrol listesi, iki adım tamamlandı."
+    },
+    "fields": {
+      "alt": "Projenin özel alanları: Budget (€) bir sayı olarak, Shop Harbour Street, Old Town ve Both shops seçenekleriyle bir seçim olarak ve Recipe sheet bir bağlantı olarak; her biri Kartta göster anahtarıyla.",
+      "caption": "Ayarlar → Alanlar."
+    },
+    "projectManager": {
+      "alt": "Pano adı, simgesi, bunun varsayılan pano olduğuna dair bir not, Proje Yöneticisi ile kur düğmesi içeren Proje Yöneticisi bölümü ve Panoyu sil ile pano ayarlarının Genel sekmesi.",
+      "caption": "Pano ayarları → Genel; Proje Yöneticisi burada."
+    }
+  }
+}
