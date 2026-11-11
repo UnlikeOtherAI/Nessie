@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 
 import { isImageInput, isWindowsNative,
   scopesForFiles, verifiedBase } from './ci-scope.mjs';
@@ -101,6 +102,21 @@ test('shared package changes run every dependent test group and image', () => {
     'image_app', 'image_admin', 'image_web']) assert.equal(scope[key], true, key);
 });
 
+test('extracted shared compiler inputs rebuild workspace consumers and production images', () => {
+  const turbo = readFileSync(new URL('../turbo.json', import.meta.url), 'utf8');
+  const globals = JSON.parse(/"globalDependencies"\s*:\s*(\[[\s\S]*?\])/.exec(turbo)[1]);
+  for (const file of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+    assert.ok(globals.includes(file), `${file} must invalidate cached shared builds`);
+    const scope = scopesForFiles([file]);
+    for (const key of ['code', 'test_api', 'test_worker', 'test_executors', 'test_other', 'smoke',
+      'image_app', 'image_admin', 'image_web']) assert.equal(scope[key], true, `${file}: ${key}`);
+    assert.equal(scope.desktop, false, `${file} is not a Linux desktop input`);
+  }
+  for (const file of ['executor/src/index.ts', 'executor/scripts/compile.test.mjs', 'executor/README.md']) {
+    for (const name of ['app', 'admin', 'web']) assert.equal(isImageInput(name, file), false, `${file}: ${name}`);
+  }
+});
+
 test('API and worker changes keep their dependent test paths', () => {
   const api = scopesForFiles(['api/src/index.ts']);
   assert.equal(api.test_api, true);
@@ -200,6 +216,14 @@ test('admin archive and numbering entrypoints rebuild only the admin image', () 
     for (const key of ['image_app', 'image_web', 'desktop', 'windows_native', 'smoke']) {
       assert.equal(scope[key], false, `${file}: ${key}`);
     }
+  }
+});
+
+test('the document parser build check rebuilds only its backend image', () => {
+  const scope = scopesForFiles(['scripts/check-document-readers.mjs']);
+  assert.equal(scope.image_app, true);
+  for (const key of ['image_admin', 'image_web', 'desktop', 'windows_native', 'smoke']) {
+    assert.equal(scope[key], false, key);
   }
 });
 

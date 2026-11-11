@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Rebuild shared code when its compiler inputs change",
+  "changes": [
+    "Production image checks and build caches now include the shared Computer compiler and TypeScript configuration. The backend image also rebuilds when its document-parser verification changes. These internal changes have no visible effect on the app."
+  ]
+}

@@ -6,7 +6,8 @@
   // stale pass. `scripts/ci-scope.mjs` separately forces a full, unfiltered run
   // when they change, because `--affected` compares package directories only
   // and would otherwise select nothing.
-  "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
+  "globalDependencies": ["tsconfig.base.json", "eslint.config.js",
+    "executor/scripts/compile.mjs", "executor/tsconfig.base.json"],
   "tasks": {
     "test:smoke-diagnostics": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:scoped-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

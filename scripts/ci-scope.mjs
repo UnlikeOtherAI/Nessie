@@ -52,6 +52,8 @@ const GLOBAL_FILES = [
   'tsconfig.base.json',
   'eslint.config.js',
   'scripts/turbo-scoped.mjs',
+  'executor/scripts/compile.mjs',
+  'executor/tsconfig.base.json',
 ];
 
 // Paths that cannot change how any code behaves. A run whose diff touches only
@@ -84,8 +86,9 @@ const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/
 //   admin ← admin/ + packages/ + api/prisma (its Prisma client)
 //   web   ← web/ + packages/
 //   app   ← api/, worker/, cli/, gateway/ + packages/
-// Deliberately narrower than "all code": desktop/, mobile/, macos/, executor/
-// and the test harnesses never enter a production image. Wider is not needed —
+// Extracted executor packages supply shared server/browser contracts. Their
+// compiler and base configuration are shared workspace inputs above. Native
+// desktop/mobile/macOS sources and executor app sources are not image inputs.
 // Dockerfiles and scripts used by image builds are inputs to their owning
 // images. CI orchestration scripts have their own regression checks.
 const IMAGE_INPUTS = {
@@ -160,6 +163,7 @@ export function isImageInput(name, file) {
   return !isTurboConfiguration(file) && !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
     || matchesPrefix(file, IMAGE_BUILD_PREFIXES)
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
+    || (name === 'app' && file === 'scripts/check-document-readers.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
     || file === `infrastructure/docker/${name}-nginx.conf`
       || (name === 'admin' && ['infrastructure/docker/publish-admin-archive.sh',

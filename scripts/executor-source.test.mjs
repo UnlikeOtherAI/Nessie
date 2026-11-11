@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { expandExecutorChanges, readRepositoryFile, verifyExecutorSource } from './executor-source.mjs'
+import { scopesForFiles } from './ci-scope.mjs'
 
 const old = 'a'.repeat(40)
 const current = 'b'.repeat(40)
@@ -22,6 +23,18 @@ test('source pins expand to their actual files before component and package sele
   ])
   assert.ok(commands.some(({ args, cwd }) => args[0] === 'diff' && args[3] === current && cwd.endsWith('executor')))
   assert.deepEqual(expandExecutorChanges(['docs/example.md'], 'base', 'HEAD', run), ['docs/example.md'])
+})
+
+test('gitlink compiler and configuration changes reach every production image scope', () => {
+  for (const changed of ['scripts/compile.mjs', 'tsconfig.base.json', 'src/index.ts']) {
+    const files = expandExecutorChanges(['executor'], 'base', 'HEAD', (args, cwd) =>
+      args[0] === 'diff' ? changed : run(args, cwd))
+    assert.deepEqual(files, [`executor/${changed}`])
+    const scope = scopesForFiles(files)
+    for (const image of ['app', 'admin', 'web']) {
+      assert.equal(scope[`image_${image}`], changed !== 'src/index.ts', `${changed}: ${image}`)
+    }
+  }
 })
 
 test('previous source bytes are read from the public commit rather than the private gitlink', () => {

@@ -239,6 +239,13 @@ identical-tree promotion path only when it saved **all three** images; otherwise
 Deploy waits for main CI to save all three built or reused artifacts. Nothing from a branch is pushed to a
 registry. Only main refreshes the per-image `type=gha` build cache.
 
+Shared image inputs include the extracted executor compiler and base TypeScript
+configuration used by the protocol packages. Their changes invalidate both the
+image-reuse decision and Turbo's cached builds; a submodule update cannot relabel
+an image compiled with the previous toolchain as the new revision.
+The backend image also reruns when its `scripts/check-document-readers.mjs`
+verification changes; that script does not select other images or native builds.
+
 The admin image receives `NESSIE_SENTRY_DSN` from the repository Actions secret
 as `VITE_SENTRY_DSN` during both CI and the legacy Deploy build. Vite embeds the
 public ingestion DSN into the hosted JavaScript bundle. An absent value leaves

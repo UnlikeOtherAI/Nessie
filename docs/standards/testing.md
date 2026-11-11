@@ -67,6 +67,13 @@ artifacts. Shared workspace configuration can widen the Turbo graph without
 widening native packaging. CI orchestration scripts run their regression checks;
 root paths are not a blanket reason to build every component.
 
+The extracted `executor/scripts/compile.mjs` and `executor/tsconfig.base.json`
+build the shared protocol, support and local-inference packages. Both are shared
+workspace scope inputs and Turbo global cache inputs, so changing their source
+pin rechecks consumers and rebuilds production images. Native component gates
+continue to follow their own inputs; executor app sources alone do not rebuild
+server or browser images.
+
 Automated main CI still carries unverified changes from its trusted ancestor,
 and scheduled audits or unavailable history retain full verification. These
 automated policies do not expand an agent's local task scope.
