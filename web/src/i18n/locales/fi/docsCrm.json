@@ -1,0 +1,120 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "CRM on tiimisi tietue ihmisistä ja yrityksistä, joiden kanssa teet työtä: heidän tietonsa, elinkaarensa vaihe, keskustelut, joita olette käyneet, ja se, mitä olette luvanneet tehdä seuraavaksi. Jokaisesta, joka kirjoittaa kanavalle, tulee kontakti, joten tietue täyttyy itsestään asiakkaiden kirjoittaessa. Agentit lukevat ja päivittävät samoja tietueita sen henkilön nimissä, jota ne palvelevat."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Henkilöt</strong> listaa kaikki. Avaa rivi nähdäksesi kunkin elinkaaren vaiheen erikseen.",
+      "Kohdan <strong>Kontaktit</strong> alla löydät myös <strong>Ei vielä CRM:ssäsi</strong>, <strong>Yhteydenottolomakkeet</strong>, <strong>Listat</strong> ja, kun niitä on, <strong>Yhdistämisehdotukset</strong>.",
+      "<strong>Clients</strong> › <strong>Yritykset</strong> sisältää kohdan <strong>Kaikki</strong> yrityksille ja <strong>Toimipaikat</strong> niiden myymälöille, toimistoille ja kohteille.",
+      "Keskustelussa asiakkaan tiedoilla on sen vieressä <strong>Avaa henkilö</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Tiimisi CRM on DeepCRM, joka linkittyy tiimiisi automaattisesti. Jos sivu kertoo, että asiakastietueet eivät ole käytössä, tiimin omistaja tai ylläpitäjä painaa <strong>Tarkista CRM-yhteys</strong>, joka avaa DeepCRM-sovelluksen sivun."
+    ]
+  },
+  "add": {
+    "title": "Lisää kontakteja",
+    "text": [
+      "Kanaviesi kautta kirjoittavat ihmiset lisätään itsestään. Lisätäksesi muut paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> ja valitse <strong>Lisää kontakteja</strong>."
+    ],
+    "steps": [
+      "Kohdassa <strong>Miten</strong> valitse <strong>Käsin</strong>, <strong>Tuo</strong> tai <strong>Liitä teksti</strong>.",
+      "Tuontia varten valitse lähde: <strong>Tiedosto</strong> ottaa CSV- tai Excel-tiedoston, jossa on yksi rivi henkilöä kohden ja otsikkorivi; <strong>LinkedIn</strong> ottaa LinkedInin tietojen latauksen Connections-tiedoston, ja ikkuna näyttää, miten sen saa. Missä Nessiesi tarjoaa niitä, voit myös lukea Mailchimp-yleisön tai liittää minkä tahansa tekstin, jossa on ihmisiä, ja painaa <strong>Etsi kontakteja</strong>.",
+      "Halutessasi lisää kaikki listaan kohdassa <strong>Lisää listaan</strong>.",
+      "Tarkista, ketkä löydettiin, ja poista rastitus niiltä, joita et halua. Kenellekään ei lähetetä viestiä, eikä jo kontaktina oleva henkilö lisätä kahdesti.",
+      "Paina <strong>Lisää … kontaktia</strong> ja sitten <strong>Valmis</strong>."
+    ],
+    "figure": {
+      "alt": "Lisää kontakteja -ikkuna, jossa ovat Käsin, Tuo ja Liitä teksti sekä tuonnin lähteet Tiedosto ja LinkedIn.",
+      "caption": "Lisää kontakteja käsin, tiedostosta tai LinkedIn-viennistä tai liitetystä tekstistä."
+    }
+  },
+  "lists": {
+    "title": "Ryhmittele ihmiset listoihin",
+    "text": [
+      "Lista on nimetty kontaktiryhmä yhteen tarkoitukseen, kuten työpajan vieraat tai soittolista. Kontakti voi kuulua useisiin listoihin, ja kaikki tiimissäsi näkevät ne. Paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> › <strong>Uusi lista</strong>, anna sille <strong>Nimi</strong> ja paina <strong>Luo lista</strong>. Lisää ihmisiä <strong>Lisää listaan</strong> -painikkeella heidän rivillään.",
+      "Listan sivulla aloitat <newsletters>uutiskirjeen</newsletters> tai <outreach>tavoitteluerän</outreach> lähettämisen siihen. Listan poistaminen säilyttää kaikki siinä olleet kontaktina."
+    ]
+  },
+  "record": {
+    "title": "Työskentele henkilön tietueen parissa",
+    "text": [
+      "Avaa joku kohdasta <strong>Henkilöt</strong>. <strong>Yleiskatsaus</strong> näyttää, keitä he ovat, heidän seurantansa, viimeisimmän muistiinpanon ja suhteensa. <strong>Aikajana</strong> on historia: paina <strong>Lisää muistiinpano</strong> tai <strong>Kirjaa vuorovaikutus</strong> puhelulle, tapaamiselle tai sähköpostille. <strong>Keskustelut</strong> listaa kaikki keskustelut heidän kanssaan kanavittain, ja <strong>Tiedot</strong> sisältää heidän kenttänsä.",
+      "Paina <strong>Lisää seuranta</strong> tulevaa tehtävää varten; se ilmestyy kohtaan <strong>Clients</strong> › <strong>Tehtävät</strong>. Kuullaksesi, kun tietue muuttuu, paina silmäpainiketta ja valitse <strong>Seuraa muutoksia</strong>: kerro, mitkä muutokset merkitsevät, ja haluatko, että sinulle viestitään vai kerrotaan agentille."
+    ],
+    "figure": {
+      "alt": "Henkilön tietue CRM:ssä, tietoineen, elinkaaren vaiheineen, seurantoineen ja viimeisimpine muistiinpanoineen.",
+      "caption": "Henkilön tietue: keitä he ovat, mitä on tapahtunut ja mitä seuraa."
+    }
+  },
+  "businesses": {
+    "title": "Yritykset ja toimipaikat",
+    "text": [
+      "Mene kohtaan <strong>Yritykset</strong> › <strong>Kaikki</strong> ja paina <strong>Lisää yritys</strong>. Yritystietueessa on <strong>Tiedot</strong>, <strong>Seuraavat askeleet</strong> ja <strong>Suhteet</strong>. Kun CRM:ssäsi on vastaavat tietuetyypit asetettu, <strong>Henkilöt</strong> ja <strong>Toimipaikat</strong> näyttävät sen henkilöstön ja kohteet. Kohdassa <strong>Toimipaikat</strong> <strong>Lisää toimipaikka</strong> tallentaa myymälän, toimiston tai kohteen.",
+      "Avaa <strong>Suhteet</strong> nähdäksesi tai linkittääksesi olemassa olevia tietueita. Jokainen <strong>Suhde</strong> luetaan yhtenä lauseena, joka näyttää, kuka liittyy keneen: <strong>Kontaktit → työskentelee → Harbour Bakery</strong>. Paina <strong>Valitse kontakteista</strong>, valitse henkilö ja tarkista <strong>Tämä linkittää</strong> ennen kuin painat <strong>Linkitä tietue</strong>. <strong>Vaihda</strong> avaa haun uudelleen; <strong>Peruuta</strong> sulkee sen lisäämättä linkkiä. Jotkin suhteet antavat valita ensin tietuetyypin. <strong>Irrota linkki</strong> poistaa vain linkin ja säilyttää tietueen. Suhteiden nimet ja tietuetyypit tulevat CRM:stäsi. Samannimiset määritelmät pitävät omat linkkinsä erillään; tarkista alla linkitetyt tietueet, ja kysy CRM-ylläpitäjältä, jos et ole varma, mitä määritelmää käytät. Selataksesi kaikkia nykyisen tyypin tietueita avaa <strong>Tiedot</strong> → <strong>Avaa tietuehakemisto</strong>."
+    ]
+  },
+  "tidy": {
+    "title": "Pidä tietueet siistinä",
+    "items": [
+      "<strong>Ei vielä CRM:ssäsi</strong> listaa ihmiset, jotka kirjoittivat sinulle mutta joilla ei ole tietuetta. Paina <strong>Linkitä</strong> liittääksesi heidät oikeaan henkilöön tai <strong>Luo henkilö</strong>.",
+      "<strong>Yhdistämisehdotukset</strong> näyttää kaksi kontaktia, jotka näyttävät samalta henkilöltä, syineen — sama puhelin, sama sähköposti, sama nimi. Paina <strong>Tarkista</strong>, valitse, kumpi säilytetään, ja <strong>Yhdistä</strong>; <strong>Peru yhdistäminen</strong> kumoaa sen. <strong>Eivät ole sama</strong> hylkää ehdotuksen.",
+      "Kun asiakas mainitsee viestissä uuden tiedon — uuden kollegan tai puhelinnumeron — <strong>Löytyi tästä viestistä</strong> -lohko tarjoaa lisäämistä. Paina <strong>Lisää</strong> tai hylkää se.",
+      "<strong>Kentät</strong> Henkilöt- ja Yritykset-sivujen yläreunassa antavat tiimin omistajan tai ylläpitäjän lisätä mukautettuja kenttiä, kuten jäsennumeron tai sopimuspäivän.",
+      "Avaa henkilö tai yritys ja valitse sivun toiminnoista <strong>Poista</strong> (kohdassa <strong>Lisää</strong> kapeilla näytöillä). Vahvista poistaaksesi sen aktiivisista näkymistä pyyhkimättä sitä. Suhdesäännöt voivat estää poistamisen tai poistaa myös siihen liittyvät tietueet ja linkit. Muistiinpanot ovat itsenäisiä tietueita: käytä <strong>Avaa tietue</strong> -toimintoa aikajanan merkinnässä poistaaksesi sen erikseen.",
+      "Palauttaaksesi henkilön avaa <strong>Henkilöt</strong> → <strong>Poistetut</strong>. Yritysten ja muiden tietuehakemistojen kohdassa on <strong>Näytä tietueet</strong> → <strong>Poistetut</strong>. Avaa tietue ja valitse <strong>Palauta</strong>. Uudelleenlataus säilyttää valitun näkymän. DeepCRM tarkistaa nykyiset oikeutesi ja voi kieltäytyä palautuksesta, joka ristiriitaa nykyisten tietueiden tai linkkien kanssa.",
+      "Jos CRM pyytää vahvistusta, tarkista se ennen kuin painat <strong>Vahvista</strong>. Sulkeminen säilyttää odottavan toiminnon käytettävissä tämän selainvälilehden uudelleenlatauksen jälkeen. Jos vastaus katoaa, käytä <strong>Tarkista tietue</strong> -toimintoa; Nessie lukee alkuperäisen tietueen toistamatta muutosta. Tuntematon tulos pysyy tuntemattomana, kunnes se voidaan tarkistaa.",
+      "CRM-pyyntö, joka vaatii toisen ylläpitäjän hyväksynnän, pysyy estettynä täällä, myös uudelleenlatauksen jälkeen. Tämä sivu ei voi jatkaa sitä hyväksyntää, koska sen jatkoa ei tallennettu. Pyydä hyväksyntään oikeutettua CRM-ylläpitäjää tarkistamaan tietue erikseen. <strong>Tarkista tietue</strong> lukee vain tietueen nykyisen tilan; se ei hyväksy pyyntöä."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Kontakti",
+        "meaning": "Kuka tahansa, joka kirjoitti yhdistettyyn kanavaan, tai jonka lisäsit."
+      },
+      {
+        "term": "Henkilöt",
+        "meaning": "Kaikki CRM:ssäsi, sähköpostit ja numerot, joista he kirjoittavat."
+      },
+      {
+        "term": "Ei vielä CRM:ssäsi",
+        "meaning": "Joku, joka kirjoitti kanavalle, mutta jolla ei ole vielä henkilöä CRM:ssäsi."
+      },
+      {
+        "term": "Yritys",
+        "meaning": "Yritys, jolle myyt: mahdollinen asiakas tai asiakas."
+      },
+      {
+        "term": "Toimipaikka",
+        "meaning": "Paikka, jossa yrityksellä on toimintaa: myymälä, toimisto, kohde."
+      },
+      {
+        "term": "Elinkaaren vaihe",
+        "meaning": "Missä henkilö on, mahdollisesta asiakkaasta asiakkaaksi, CRM:si omien vaiheiden mukaan."
+      },
+      {
+        "term": "Yhdistämisehdotukset",
+        "meaning": "Kaksi kontaktia, jotka voivat olla sama henkilö."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Listat ja kontaktit kuuluvat valittuun tiimiin. Organisaatiosi toinen tiimi ei näe niitä.",
+      "Kontaktien yhdistämistä varten tarvitaan jokaisen kanavan, jonka kautta kontaktit tulivat, manageri.",
+      "Tuonti ei lähetä viestejä kenellekään. Markkinointi tavoittaa ihmiset vasta, kun heidän suostumuksensa on vahvistettu heidän tietueessaan.",
+      "Tietueen seuranta käyttää tiimisi krediittejä muutosten tarkistamiseen niiden saapuessa."
+    ]
+  }
+}
