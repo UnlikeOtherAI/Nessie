@@ -1,7 +1,35 @@
 {
   "docs": {
     "sidebar": "Leiðbeiningar",
-    "sections": { "guides": "Notkun Nessie", "setup": "Uppsetning og tengingar" },
+    "categories": {
+      "agents": {
+        "label": "Umboðsmenn",
+        "summary": "Búðu til umboðsmenn, talaðu við þá og láttu þá vinna samkvæmt áætlunum og atburðum."
+      },
+      "projects": {
+        "label": "Verkefni og borð",
+        "summary": "Skipuleggðu vinnu í verkefni, borð og verkmiða og fylgstu með henni á mælaborðum."
+      },
+      "documents": {
+        "label": "Skjöl",
+        "summary": "Skrifaðu, deildu og samstilltu skjöl og töflureikna með fólki og umboðsmönnum."
+      },
+      "clients": {
+        "label": "Viðskiptavinir og sala",
+        "summary": "Svaraðu viðskiptavinum á öllum rásum, haltu utan um CRM og nærðu listana."
+      },
+      "computers": {
+        "label": "Tölvur",
+        "summary": "Gefðu umboðsmönnum alvöru tölvu og láttu þá keyra á gervigreindarlíkönunum sem þú hefur þegar."
+      },
+      "connect": {
+        "label": "Setja upp og tengja",
+        "summary": "Settu upp Nessie, notaðu API þess og tengdu ChatGPT, Claude og MCP-verkfæri."
+      }
+    },
+    "menu": {
+      "expand": "Sýna síðurnar í {{category}}"
+    },
     "search": {
       "label": "Leita í leiðbeiningunum",
       "placeholder": "Leita í skjölunum",

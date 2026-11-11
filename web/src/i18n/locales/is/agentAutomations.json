@@ -4,7 +4,7 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Spurðu í samtalinu.</strong> Segðu umboðsmanni hvað hann á að gera og hvenær — „alla mánudaga klukkan 8:00, taktu saman verkmiðana frá síðustu viku“ — og hann vistar tímaáætlunina sjálfur.",
-      "Síða umboðsmanns → <strong>Tímaáætlun</strong> → <strong>Ný kveikja</strong>: allt sem vekur þennan umboðsmann.",
+      "Síða umboðsmanns → <strong>Kveikjur</strong>: allt sem vekur þennan umboðsmann, og tímaáætlanir sem hafa þegar keyrt einu sinni birtast undir <strong>Lokið</strong>. <strong>Spyrja … um nýja tímaáætlun</strong> opnar samtalið þitt við umboðsmanninn, sem getur sjálfur sett upp tímaáætlun; <strong>Bæta við kveikju sjálfur</strong> opnar eyðublaðið fyrir hvaða tegund kveikju sem er.",
       "<strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong> → <strong>Tímaáætlanir og kveikjur</strong>: allar kveikjur í teyminu, með síum eftir umboðsmanni, verkefni, gerð og stöðu.",
       "Samtalið þitt við <strong>Persónulega aðstoðarmanninn</strong> → <strong>Kveikjur</strong>: kveikjurnar sem þú setur upp fyrir þinn eigin aðstoðarmann. Aðeins þú sérð þær.",
       "Stillingar dálks á verkefnaborði, skjalamappa og tölvupóststillingar pósthólfs bjóða upp á þær kveikjur sem eiga heima þar: breyting á verkmiða, breyting á skjali og tölvupóstur móttekinn."
@@ -33,7 +33,7 @@
   "schedule": {
     "title": "Settu umboðsmann á tímaáætlun",
     "steps": [
-      "Opnaðu síðu umboðsmannsins → <strong>Tímaáætlun</strong> → <strong>Ný kveikja</strong>.",
+      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Til að láta umboðsmanninn setja hana upp í staðinn, sjá <strong>Skipuleggja úr samtali</strong> hér að neðan.",
       "Gefðu henni <strong>Heiti kveikju</strong>, til dæmis „Morgunathugun á afhendingu“, og veldu <strong>Tegund kveikju</strong> <strong>Tímaáætlun</strong>.",
       "Athugaðu <strong>Umboðsmann</strong> og veldu <strong>Rás</strong> sem hann birtir í.",
       "Undir <strong>Háttur tímaáætlunar</strong> velurðu <strong>Einu sinni</strong> og tíma undir <strong>Keyra klukkan</strong>, eða <strong>Cron</strong> fyrir endurtekna áætlun.",
@@ -58,6 +58,8 @@
     "items": [
       "<strong>Keyra núna</strong> ræsir hana strax; keyrslan birtist undir <strong>Nýlegar afhendingar</strong>.",
       "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni.",
+      "Áætlun sem er stillt á að keyra einu sinni færist undir <strong>Lokið</strong> þegar tíminn hennar er liðinn: ein lína með því hvenær hún keyrði og hvernig henni lauk. Ýttu á línuna til að opna hana. Til að keyra hana aftur skaltu ýta á <strong>Breyta</strong> á síðunni hennar og gefa henni nýjan tíma; hún fer þá aftur í hóp virkra áætlana.",
+      "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> þær fyrir allt teymið.",
       "<strong>Eyða kveikju</strong> fjarlægir hana endanlega. Ekki er hægt að eyða kveikju sem þegar hefur keyrt; gerðu hlé á henni í staðinn.",
       "Þegar áætlun stöðvast af sjálfu sér segir síðan hennar hvers vegna og hvað þú átt að gera. <strong>Veita heimild að nýju</strong> ræsir hana aftur þegar þú hefur lagað orsökina."
     ]
@@ -66,9 +68,11 @@
     "title": "Hvað orðin þýða",
     "items": [
       "<strong>Virk</strong> — hún keyrir á næsta tíma sínum eða við næsta atburð.",
-      "<strong>Í bið</strong> — einhver gerði hlé á henni, eða hún fór fram yfir tímamarkið <strong>Hætta eftir</strong>.",
-      "<strong>Villa</strong> — síðasta keyrsla mistókst; síðan segir hvers vegna.",
-      "<strong>Þarfnast endurnýjaðrar heimildar</strong> — hún getur ekki lengur sannað fyrir hvern hún keyrir, til dæmis eftir að innskráningu var breytt. Veittu heimild að nýju til að halda áfram."
+      "<strong>Óvirk</strong> — einhver gerði hlé á henni, eða endurtekin áætlun fór fram yfir tímamarkið <strong>Hætta eftir</strong>.",
+      "<strong>Lokið</strong> — hún átti að keyra einu sinni og sá tími er liðinn. Hún keyrir ekki aftur nema þú gefir henni nýjan tíma.",
+      "<strong>Villa</strong> — hún hefur hætt að keyra; síðan segir hvers vegna.",
+      "<strong>Þarfnast athygli</strong> — hún getur ekki lengur sannað fyrir hvern hún keyrir, til dæmis eftir að innskráningu var breytt. Veittu heimild að nýju til að halda áfram.",
+      "<strong>Keyrir</strong>, <strong>Tókst</strong>, <strong>Mistókst</strong>, <strong>Hætt við</strong> — hvað síðasta keyrslan er að gera, eða hvernig henni lauk."
     ]
   },
   "good": {
@@ -86,7 +90,7 @@
     "title": "Breyttu Sentry-atvikum í villuverkmiða",
     "steps": [
       "Búðu til þrjá yfirflokka (epics) á verkefnaborðinu þínu fyrir þau svæði sem þú fylgist með, til dæmis Villur - Stjórnun, Villur - API og Villur - Forrit. Búðu til umboðsmann fyrir flokkun og veldu líkan hans.",
-      "Opnaðu síðu umboðsmannsins → <strong>Tímaáætlun</strong> → <strong>Ný kveikja</strong>. Veldu <strong>Vefkrók</strong>, og síðan <strong>Sentry</strong> undir <strong>Uppspretta vefkróks</strong>.",
+      "Opnaðu síðu umboðsmannsins → <strong>Kveikjur</strong> → <strong>Bæta við kveikju sjálfur</strong>. Veldu <strong>Vefkrók</strong>, og síðan <strong>Sentry</strong> undir <strong>Uppspretta vefkróks</strong>.",
       "Veldu <strong>Nessie-verkefni</strong>, <strong>Borð</strong> og <strong>Tegund verkmiða</strong> Villa. Undir <strong>Beina Sentry-verkefnum í yfirflokka</strong> skaltu slá inn slóðarheiti hvers Sentry-verkefnis og velja yfirflokk þess.",
       "Hafðu <strong>Ný og endurkomin atvik</strong> stillt til að takmarka umferð. <strong>Sérhver villuatburður</strong> krefst Sentry Business eða Enterprise og áskriftar að villuvefkróki.",
       "Í Sentry skaltu búa til innri samþættingu. Límdu leyniatriði hennar í <strong>Leyniatriði Sentry-viðskiptavinar</strong> og ýttu síðan á <strong>Búa til kveikju</strong>. Afritaðu <strong>Vefslóð vefkróks</strong> sem birtist yfir í Sentry og gerðu áskrift að atvikavefkrókum.",
@@ -94,5 +98,22 @@
     ],
     "limits": "Hvert Sentry-atvik fær einn verkmiða og fyrstu greiningu. Endurteknir atburðir uppfæra kvittun þess án nýrrar keyrslu líkans; endurkomur leyfa eina eftirfylgni á hvert atvik á dag (UTC). Mannlegar breytingar á verkmiðanum haldast óbreyttar. Mörg mismunandi atvik geta þó valdið mörgum greiningum, svo notaðu eftir atvikum útgjaldastillingar umboðsmannsins og teymisins.",
     "recovery": "Athugaðu afhendingarsöguna á kveikjunni ef verkmiði birtist ekki. Endurheimtu aðganginn eða lagaðu áfangastaðinn og vistuð afhending getur reynt aftur. Prófaðu frá Sentry; Keyra núna er ekki í boði. Til að skipta um leyniatriði skaltu líma nýja gildið og ýta á Vista leyniatriði viðskiptavinar. Vistaða leyniatriðið birtist aldrei aftur."
+  },
+  "boardResearch": {
+    "title": "Rannsakaðu eitt fyrirtæki í einu af borði",
+    "steps": [
+      "Opnaðu síðu rannsakandans → <strong>Um</strong> og veldu eigið, samþykkt staðbundið líkan. Notaðu tvo aðskilda umboðsmenn í eigu einstaklinga, sýnilega valda teyminu, báða í opinberri verkefnisrás borðsins.",
+      "Á flipanum <strong>Kveikjur</strong> hjá samhæfingaraðilanum skaltu velja <strong>Bæta við kveikju sjálfur → Breyting á verkmiða</strong> og búa til reglu sem grípur dálkinn <strong>Yfirfara</strong> á borðinu. Haltu núverandi líkani og aðgangi samhæfingaraðilans.",
+      "Á <strong>Kveikjur → Bæta við kveikju sjálfur → Breyting á verkmiða</strong> hjá rannsakandanum skaltu velja sama borð, dálka þess til að taka við rannsóknum og <strong>Úthluta við móttöku</strong>. Dálkurinn Yfirfara má hvorki hefja né ljúka vinnu rannsakandans.",
+      "Virkjaðu <strong>styrkta fyrirtækjarannsókn</strong>. Veldu nákvæmlega samhæfingaraðilann, dálkinn Yfirfara, móttökureglu og leyfð CRM-verkfæri. Veldu skrifvarin verkfæri sem þjónustuaðilinn skilgreinir til lestrarbaka. Núverandi aðgangur að verkfærum gildir enn: veittu rannsakandanum aðgerðina <strong>ticket_research_ready</strong> í gegnum núverandi <strong>Ítarlegt → Aðgangur</strong>. Vistaðu sem manneskjuna sem styrkir þessa vinnu.",
+      "Gefðu rannsakandanum varanlegan gátlista fyrir rannsókn og leiðbeiningar um að vista heimildaskráðar CRM-rannsóknir og heildarskjal sem tengt er frá verkmiðanum og CRM. Samhæfingaraðilinn getur nú sett fyrirtækjaverkmiða í valda móttökudálka. Rannsakandinn heldur einu fyrirtæki í heild þar til hann afhendir vistuðu gögnin sérstaklega; borðið útvegar það næsta."
+    ],
+    "limits": [
+      "Vistaði styrktaraðilinn er aðskilinn frá umboðsmanninum sem framkvæmir. Sérhver aðgerð athugar aftur núverandi teymi, borð, uppruna, skjal og CRM-réttindi upprunalega styrktaraðilans. Gerðu hlé á reglunni eða slökktu á styrkingu til að stöðva frekari vinnu. Vanti heimild þarf upprunalega manneskju; ef heimildaþjónustan er ekki tiltæk heldur fyrirtækið biðinni eftir nýrri tilraun.",
+      "Lokið svar eða færsla í Yfirfara lýkur ekki rannsókninni. Rannsakandinn verður að lesa vistaða heildarskjalið og CRM-gögnin til baka, ljúka gátlistanum fyrir rannsóknina og nota skýru aðgerðina um rannsókn tilbúna. Samhæfingaraðilinn fær þá gögnin í eigin vinnuþræði verkmiðans til yfirferðar og undirbýr ósend samskipti.",
+      "CRM-aðgerð með óvissri niðurstöðu heldur því fyrirtæki og næstu móttöku rannsakandans, jafnvel eftir endurræsingu eða eyðingu gamallar keyrslu. Samþykktur lestur til baka er áfram tiltækur. Sjálfvirk sáttagerð eða endurspilun óvissra innfæddra CRM-skrifa er ekki studd í þessari útgáfu; almennur árangur eða flutningsvilla getur ekki aflétt biðinni.",
+      "Vistun skjalsins í þessu vinnuflæði sleppir sjálfvirkri röðun AI-innfellinga. Heildarskjalið er áfram aðgengilegt um skjalatengla verkmiðans og CRM og beinan lestur. Textabútar og ákveðnir skjalatenglar eru enn vistaðir; leitin eftir merkingu og sjálfvirk endurköllun sem þarfnast sleppta innfellinganna er ekki tryggð. Þetta er takmörkun á þessari aðgerð, ekki varanlegt bann við sérstaklega heimilaðri skráningu.",
+      "Myndunarvinna notar staðbundna braut rannsakandans sem er samþykkt, án varaleiðar í skýinu. Innfellingar og skráning á útgáfu eru sérstök vinnslumörk. Styrking veitir rannsakandanum hvorki póstréttindi né réttindi til að senda úr Útpósti, og hann erfir hvorki einkaleiðréttingar né minni samhæfingaraðilans."
+    ]
   }
 }
