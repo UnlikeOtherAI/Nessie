@@ -147,8 +147,8 @@
         "family": "Organisation og teams"
       },
       "projects": {
-        "covers": "Opgavesporing: boards og kolonner under et projekt, opgaver på dem og iterationer over dem.",
-        "family": "Projekter og boards"
+        "covers": "Opgavesporing: tavler og kolonner under et projekt, opgaver på dem og iterationer over dem.",
+        "family": "Projekter og tavler"
       },
       "runs": {
         "covers": "Levende agentkørsler: annullér, fortsæt, genstart, bind til en computer.",

@@ -7,7 +7,7 @@
       "En agents side → <strong>Plan</strong> → <strong>Ny trigger</strong>: alt, der vækker denne agent.",
       "<strong>Admin</strong> → <strong>Automatiseringer</strong> → <strong>Planer og triggere</strong>: alle triggere i teamet, med filtre efter agent, projekt, type og status.",
       "Din <strong>Personlige assistent</strong>-samtale → <strong>Triggere</strong>: de triggere, du har sat op til din egen assistent. Kun du ser dem.",
-      "Et projekt-boards kolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
+      "Et projekts tavlekolonneindstillinger, en dokumentmappe og en mailboks’ mailindstillinger tilbyder de triggere, der hører hjemme dér: ticketændring, dokumentændring og modtaget mail."
     ]
   },
   "before": {
@@ -85,7 +85,7 @@
   "sentry": {
     "title": "Gør Sentry-problemer til fejltickets",
     "steps": [
-      "Opret tre epics på dit projekt-board for de områder, du overvåger, fx Bugs - Admin, Bugs - API og Bugs - Apps. Opret en agent til triage, og vælg dens model.",
+      "Opret tre epics på din projekttavle for de områder, du overvåger, fx Bugs - Admin, Bugs - API og Bugs - Apps. Opret en agent til triage, og vælg dens model.",
       "Åbn agentens side → <strong>Plan</strong> → <strong>Ny trigger</strong>. Vælg <strong>Webhook</strong>, og derefter <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
       "Vælg <strong>Nessie-projekt</strong>, <strong>Board</strong> og <strong>Tickettype</strong> Bug. Under <strong>Send Sentry-projekter til epics</strong> skriver du hvert Sentry-projekts slug og vælger dets epic.",
       "Behold <strong>Nye og regredierede problemer</strong> for at begrænse trafikken. <strong>Hver fejlhændelse</strong> kræver Sentry Business eller Enterprise og et abonnement på fejl-webhooks.",
