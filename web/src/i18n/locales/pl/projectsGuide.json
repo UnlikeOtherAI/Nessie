@@ -1,0 +1,154 @@
+{
+  "purpose": {
+    "title": "Do czego służą projekty",
+    "text": [
+      "Projekt obejmuje jedną część pracy od początku do końca: jej tablice i zgłoszenia, dokumenty, rozmowy i pulpity. Ludzie i agenci pracują w nim obok siebie, a każdy, kto go otworzy, widzi ten sam obraz tego, co jest zrobione, co się spóźnia i kto za co odpowiada."
+    ]
+  },
+  "where": {
+    "title": "Gdzie je znaleźć",
+    "items": [
+      "<strong>Projekty</strong> w głównej nawigacji wymienia projekty twojego zespołu. Rozwiń jeden, by dotrzeć do jego <strong>Przeglądu</strong>, <strong>Tablic</strong>, <strong>Dokumentów</strong>, <strong>Pulpitów</strong> i <strong>Ustawień</strong>.",
+      "<strong>Przeglądaj wszystkie projekty</strong>, pod listą, pokazuje każdy projekt w twojej organizacji, także te, w których nie jesteś.",
+      "<strong>Nowy projekt</strong>, pod listą, oraz <strong>Utwórz nowe</strong> → <strong>Projekt</strong> rozpoczynają nowy.",
+      "Na telefonie dotknięcie projektu otwiera jego tablicę; pozostałe sekcje są na tej samej liście."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "text": [
+      "Musisz być zalogowany do zespołu. Projekt należy do zespołu, w którym pracujesz, i nic z niego nie jest pokazywane innym zespołom."
+    ]
+  },
+  "create": {
+    "title": "Utwórz projekt",
+    "steps": [
+      "W <strong>Projektach</strong> wybierz <strong>Nowy projekt</strong>.",
+      "Nadaj mu <strong>Nazwę</strong>.",
+      "Wybierz jego <strong>Widoczność</strong>: <strong>Publiczny</strong> albo <strong>Chroniony</strong>. Możesz to zmienić później.",
+      "Wybierz <strong>Utwórz projekt</strong>."
+    ],
+    "after": [
+      "Nowy projekt ma jedną tablicę, <strong>Główną tablicę</strong>, z kolumnami Do zrobienia, W toku, Przegląd i Gotowe oraz typami zgłoszeń Błąd, Funkcja i Epik. Zmień nazwę dowolnej z nich albo je zmień; zobacz <boards>Tablice i zgłoszenia</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Przegląd",
+    "text": [
+      "<strong>Przegląd</strong> to strona główna projektu. Jego kafelki otwierają <strong>Tablice</strong>, <strong>Dokumenty</strong>, <strong>Pulpity</strong>, <strong>Kanały</strong>, <strong>Osoby</strong> i <strong>Ustawienia</strong>, każdy z krótkim licznikiem: otwarte zgłoszenia, kiedy ostatnio zmieniły się dokumenty, ile jest kanałów i osób.",
+      "Pod kafelkami <strong>Twoja praca</strong> wymienia otwarte zgłoszenia przypisane tobie, z licznikami <strong>Po terminie</strong>, <strong>Pilne</strong>, <strong>Nieudane</strong> i <strong>Czeka na zatwierdzenie</strong>. <strong>Najnowsze dokumenty</strong> wymienia to, co zostało napisane lub zmienione najpóźniej."
+    ]
+  },
+  "people": {
+    "title": "Osoby i widoczność",
+    "text": [
+      "Członkowie to osoby pracujące w projekcie. Każdy członek oraz każdy właściciel lub administrator organizacji może zmieniać projekt: jego ustawienia, osoby, tablice, kolumny i pola."
+    ]
+  },
+  "addPeople": {
+    "title": "Dodawanie i usuwanie osób",
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> projektu i wybierz <strong>Osoby</strong>. <strong>Członkowie</strong> na górze większości stron projektu otwiera tę samą listę.",
+      "W sekcji <strong>Dodaj do tego projektu</strong> znajdź osobę i wybierz <strong>Dodaj</strong>.",
+      "Aby kogoś usunąć, wybierz <strong>Usuń z projektu</strong> obok jego imienia."
+    ],
+    "after": [
+      "Jeśli projekt odzwierciedla zespół z twojego dostawcy logowania, jego osobami zarządza się tam, a lista to mówi."
+    ]
+  },
+  "visibility": {
+    "title": "Publiczny albo chroniony",
+    "items": [
+      "<strong>Publiczny</strong>: każdy w organizacji może znaleźć projekt i go otworzyć.",
+      "<strong>Chroniony</strong>: otworzyć go mogą tylko członkowie i administratorzy. Wszyscy inni widzą go z kłódką w <strong>Przeglądaj wszystkie projekty</strong>, z jego nazwą, opisem i członkami, żeby wiedzieli, kogo zapytać."
+    ],
+    "after": [
+      "Zmień to w <strong>Ustawienia</strong> → <strong>Ogólne</strong> → <strong>Widoczność</strong>. Strona od razu mówi, co oznacza zmiana."
+    ]
+  },
+  "agents": {
+    "title": "Agenci w projekcie",
+    "text": [
+      "Agenci nie są członkami; pracują w projekcie przez to, co im dajesz. Przypisz zgłoszenie agentowi, dodaj agenta do jednego z kanałów projektu albo pozwól Menedżerowi projektu skonfigurować tablicę, tak aby agenci sami podejmowali pracę. <boards>Tablice i zgłoszenia</boards> opisują każdą z tych opcji.",
+      "Praca programistyczna, którą agenci wykonują na twoich komputerach, jest opisana w <development>Tworzenie oprogramowania</development>. Komputery udostępnione projektowi są wymienione w <strong>Ustawienia</strong> → <strong>Komputery</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Dokumenty, rozmowy i pulpity",
+    "items": [
+      "<strong>Dokumenty</strong> to własna przestrzeń dokumentów projektu: notatki, arkusze, pliki i foldery. Każdy, kto może otworzyć projekt, może je czytać, a agenci pracujący nad zgłoszeniami projektu mogą z nich korzystać.",
+      "<strong>Kanały</strong> na przeglądzie otwierają najbardziej ruchliwą rozmowę projektu. Aby dodać kanał, przejdź do <strong>Kanałów</strong> w głównej nawigacji, otwórz menu w wierszu projektu i wybierz <strong>Dodaj kanał do projektu</strong>.",
+      "<strong>Pulpity</strong> pokazują żywe liczby z usług, które łączy projekt. Zacznij od <strong>Pustego pulpitu</strong> albo opisz, czego chcesz, przez <strong>Zapytaj Projektanta pulpitów</strong>; zobacz <dashboards>Pulpity</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Nazwa, opis i zdjęcie",
+    "text": [
+      "<strong>Ustawienia</strong> → <strong>Ogólne</strong> zawierają <strong>Nazwę</strong> projektu, jego <strong>Opis</strong> i <strong>Zdjęcie projektu</strong>: emoji albo wgrane zdjęcie. Zmiany zapisują się w trakcie. Każdy w organizacji może czytać nazwę, opis i członków, nawet chronionego projektu."
+    ]
+  },
+  "shortcut": {
+    "title": "Dodaj skrót",
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> → <strong>Ogólne</strong> projektu.",
+      "Włącz <strong>Dodaj do paska bocznego/paska kart</strong>."
+    ],
+    "after": [
+      "Projekt ma teraz własne miejsce w pasku bocznym albo na pasku kart na telefonie, z jego zdjęciem. Skrót jest wyłącznie twój: nie zmienia nawigacji nikogo innego i nie musisz mieć prawa edycji projektu, by go dodać. Projekt zarchiwizowany albo taki, którego nie możesz już otworzyć, znika z listy."
+    ]
+  },
+  "archive": {
+    "title": "Zarchiwizuj projekt",
+    "steps": [
+      "W <strong>Projektach</strong> otwórz menu w wierszu projektu.",
+      "Wybierz <strong>Archiwizuj projekt</strong>, a potem potwierdź przyciskiem <strong>Archiwizuj projekt</strong>."
+    ],
+    "after": [
+      "Zarchiwizowany projekt przechodzi do <strong>Zarchiwizowanych projektów</strong> na dole listy. Wszystko w nim nadal można czytać, ale nikt nie może go edytować ani dodawać dokumentów, tablic czy pulpitów, a jego pulpity zachowują dane, które miały. Aby go przywrócić, otwórz menu w jego wierszu na tej liście i wybierz <strong>Przywróć</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Usuń projekt",
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> → <strong>Ogólne</strong> projektu.",
+      "W sekcji <strong>Usuń projekt</strong> wybierz <strong>Usuń projekt</strong>, a potem <strong>Usuń</strong>."
+    ],
+    "after": [
+      "Usunięcia nie da się cofnąć. Nessie odmawia, dopóki projekt nadal zawiera dokumenty albo ma udostępnione mu komputery, i wskazuje każdy z nich, by nic nie przepadło przez przypadek. Projektu odzwierciedlającego zespół nie można usunąć. Jeśli chcesz tylko, by nie przeszkadzał, zarchiwizuj go zamiast tego."
+    ]
+  },
+  "words": {
+    "title": "Znaczenie słów",
+    "items": [
+      "<strong>Członek</strong>: osoba dodana do projektu. Członkowie mogą go zmieniać.",
+      "<strong>Publiczny</strong> i <strong>Chroniony</strong>: kto może otworzyć projekt, jak wyżej.",
+      "<strong>Oznaczony gwiazdką</strong>: projekty oznaczone gwiazdką, przypięte na górze twojej listy.",
+      "<strong>Zarchiwizowany</strong>: tylko do odczytu, dopóki ktoś go nie przywróci."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Projekt należy do jednego zespołu. Zespoły w organizacji są rozdzielone: inny zespół nigdy nie widzi twoich projektów, nawet jego administratorzy.",
+      "Tylko członkowie oraz właściciele i administratorzy organizacji mogą zmieniać projekt. Każdy inny, kto może go otworzyć, może go czytać i pracować nad przydzielonymi mu zgłoszeniami."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Przegląd projektu: lista Projektów po lewej, z rozwiniętym projektem na Przegląd, Tablice, Dokumenty, Pulpity i Ustawienia, a po prawej kafelki Tablice, Dokumenty, Pulpity, Kanały, Osoby i Ustawienia nad pracą osoby i najnowszymi dokumentami.",
+      "caption": "Przegląd projektu, z jego sekcjami na liście Projektów."
+    },
+    "create": {
+      "alt": "Okno Utwórz projekt z polem Nazwa, wyborem widoczności ustawionym na Publiczny i przyciskiem Utwórz projekt.",
+      "caption": "Tworzenie projektu."
+    },
+    "people": {
+      "alt": "Ustawienia Osób projektu: trzech członków z ich adresami e-mail i przyciskiem usunięcia, a pod nimi Dodaj do tego projektu z przyciskiem Dodaj.",
+      "caption": "Ustawienia → Osoby."
+    },
+    "archive": {
+      "alt": "Okno zatytułowane Zarchiwizować start menu Wiosna? wyjaśniające, że wszystko nadal można przeglądać, ale nikt nie może edytować, z przyciskami Anuluj i Archiwizuj projekt.",
+      "caption": "Archiwizacja zachowuje wszystko do czytania."
+    }
+  }
+}
