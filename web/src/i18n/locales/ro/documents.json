@@ -1,0 +1,318 @@
+{
+  "intro": "Documents este locul în care echipa dvs. păstrează ce scrie: planuri, note, foi de calcul, machete wireframe și fiecare fișier pe care îl încărcați. Persoanele și agenții lucrează în aceleași documente, cu aceleași reguli de acces, iar fiecare modificare se păstrează ca versiune la care vă puteți întoarce.",
+  "sections": {
+    "find": {
+      "title": "Unde îl găsiți",
+      "items": [
+        "<strong>Docs</strong> din bara din stânga deschide Documents pentru echipa în care sunteți. Pe telefon, este <strong>Docs</strong> în bara de jos.",
+        "Documentele unui proiect se află și în proiect: deschideți <strong>Projects</strong>, alegeți proiectul și deschideți <strong>Docs</strong>.",
+        "Documentele proprii ale unui agent se află sub <strong>Agents</strong> din Documents.",
+        "Un link pe care vi-l trimite cineva către un document îl deschide direct, dacă aveți voie să-l vedeți."
+      ]
+    },
+    "before": {
+      "title": "Înainte de a începe",
+      "text": [
+        "Nu trebuie configurat nimic. Fiecare persoană are de la început <strong>My Documents</strong>, iar fiecare proiect are propriul dosar. Vedeți doar documentele echipei în care sunteți; schimbați echipa ca să le vedeți pe ale altei echipe."
+      ]
+    },
+    "browse": {
+      "title": "Răsfoiți documentele",
+      "text": [
+        "Coloana din stânga listează locurile în care trăiesc documentele. Deschideți unul și dosarele și documentele lui apar alături. Alegeți cum le vedeți cu <strong>View</strong> din bara de instrumente:"
+      ],
+      "items": [
+        "<strong>Columns</strong> — fiecare dosar se deschide într-o coloană nouă, la dreapta, astfel încât vedeți mereu de unde ați venit.",
+        "<strong>Tree</strong> — fiecare dosar într-un singur arbore, în stânga, cu documentul deschis alături.",
+        "<strong>List</strong> — câte un dosar, cu data modificării, dimensiunea și tipul fiecărui element."
+      ],
+      "after": [
+        "<strong>Sort</strong> ordonează un dosar după nume, data modificării, data creării, dimensiune sau tip. Banda de jos numără ce se află în dosar și arată cât din spațiul de stocare al organizației dvs. este folosit."
+      ]
+    },
+    "places": {
+      "title": "Latest, Shared with me, My Documents, Agents și spații",
+      "items": [
+        "<strong>Latest</strong> — ce ați editat dumneavoastră și echipa cel mai recent, cele mai noi primele.",
+        "<strong>Shared with me</strong> — documente pe care alți oameni vi le-au partajat direct. Numărul de lângă el le numără.",
+        "<strong>My Documents</strong> — documentele dumneavoastră. Le vedeți doar dumneavoastră și cei cu care le partajați.",
+        "<strong>Projects</strong> — câte un dosar pentru fiecare proiect în care sunteți. Îl vede toată lumea din proiect.",
+        "<strong>Agents</strong> — documentele pe care le păstrează fiecare agent. Persoanele care pot vedea agentul le pot citi.",
+        "<strong>Spaces</strong> — dosare partajate pentru un grup de persoane, de exemplu unul pentru întreaga companie."
+      ]
+    },
+    "spaces": {
+      "title": "Creați un spațiu",
+      "text": [
+        "Un spațiu este un dosar partajat, cu propriul acces. Folosiți unul pentru documente care aparțin unui grup, nu unui singur proiect sau unei singure persoane."
+      ],
+      "steps": [
+        "Deschideți Documents și alegeți <strong>New</strong> → <strong>Space…</strong>, sau apăsați <strong>+</strong> lângă <strong>Spaces</strong> din arbore.",
+        "Dați-i un <strong>Name</strong>.",
+        "Alegeți <strong>Visibility</strong>. <strong>Organisation</strong> îl deschide pentru toată lumea din echipă, iar <strong>Project</strong> pentru toată lumea dintr-un proiect. Spațiile <strong>Private</strong>, <strong>Team</strong> și <strong>Channel</strong> sunt deschise doar persoanelor și agenților pe care îi adăugați.",
+        "Bifați orice <strong>Agents</strong> care trebuie să poată citi și scrie în el.",
+        "Apăsați <strong>Create space</strong>."
+      ]
+    },
+    "spaceSettings": {
+      "title": "Schimbați cine se află într-un spațiu",
+      "text": [
+        "Deschideți spațiul și apăsați <strong>Sharing &amp; settings</strong> (butonul cu glisoare din bara de instrumente), sau alegeți <strong>Sharing &amp; settings…</strong> din meniul lui. Acolo schimbați numele, descrierea și vizibilitatea, adăugați sau eliminați <strong>People with access</strong> și <strong>Agents with access</strong> și activați <strong>Restrict editing</strong>, ca doar persoanele pe care le listați să poată modifica ceva; ceilalți pot citi în continuare. Fiecare modificare se salvează pe măsură ce o faceți."
+      ]
+    },
+    "create": {
+      "title": "Creați un document, o foaie de calcul sau un wireframe",
+      "steps": [
+        "Deschideți dosarul în care trebuie să ajungă.",
+        "Apăsați <strong>New</strong> și alegeți <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> sau <strong>Upload…</strong>.",
+        "Scrieți un titlu. Un document nou se deschide în editor; o foaie de calcul sau un wireframe se deschide gata de folosit."
+      ],
+      "after": [
+        "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru fiecare dintre ele."
+      ]
+    },
+    "write": {
+      "title": "Scrieți și publicați un document",
+      "steps": [
+        "Deschideți documentul și apăsați <strong>Edit</strong>.",
+        "Scrieți. Titlurile, listele, tabelele, linkurile și imaginile funcționează, iar modificările se salvează pe măsură ce tastați.",
+        "Apăsați <strong>Publish</strong> când este gata pentru ceilalți sau păstrați-l ca ciornă. Apăsați <strong>Done</strong> ca să opriți editarea."
+      ],
+      "items": [
+        "<strong>Ciorne.</strong> Un document marcat <strong>Draft</strong> nu este încă publicat. Căutarea îl găsește doar după ce este publicat.",
+        "<strong>Etichete.</strong> Scrieți etichete sub text; o virgulă sau un spațiu transformă fiecare în marcaj după care puteți găsi documente.",
+        "<strong>Legături între documente.</strong> Tastați <strong>[[</strong> și începutul unui titlu ca să legați un alt document. Dacă nu există încă, Nessie vă oferă să-l creați. Un document listează documentele care îl leagă sub <strong>Linked from</strong>.",
+        "<strong>Atașamente.</strong> <strong>Add attachment</strong> din partea de jos a unui document adaugă un fișier la el, fără a-l pune în dosar.",
+        "<strong>Asistent.</strong> Butonul <strong>Assistant</strong> din dreapta sus deschide un agent alături de document. Acesta citește documentul pe care vă aflați și îl poate edita pentru dumneavoastră, prin aceleași Edit și salvare pe care le folosiți și dumneavoastră."
+      ]
+    },
+    "files": {
+      "title": "Încărcați fișiere și deschideți-le",
+      "steps": [
+        "Deschideți un dosar și alegeți <strong>New</strong> → <strong>Upload…</strong>, sau trageți fișiere de pe computer pe dosar.",
+        "Urmăriți progresul încărcării în partea de jos a dosarului. Puteți încărca până la 500 de fișiere și 5 GB o dată."
+      ],
+      "items": [
+        "<strong>Previzualizări.</strong> PDF-urile, imaginile, videoclipurile, fișierele audio și cele text se deschid în Documents. Fișierele Office, cărțile și alte fișiere lungi se deschid ca o previzualizare text lizibilă, în care puteți căuta; descărcați fișierul pentru aspectul lui original.",
+        "<strong>Foi de calcul.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine o foaie de calcul pe care o puteți edita aici. Vedeți <spreadsheets>Foi de calcul</spreadsheets>.",
+        "<strong>Fișiere text.</strong> Fișierele Markdown, HTML și text simplu pot fi editate pe loc cu <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> sau <strong>Edit text file</strong>.",
+        "<strong>O versiune nouă a unui fișier.</strong> Alegeți <strong>Upload new version…</strong> din meniul fișierului. Versiunile mai vechi rămân în istoricul lui.",
+        "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>View archive contents</strong>. <strong>Unarchive</strong> le pune într-un dosar nou, alături."
+      ],
+      "after": [
+        "Căutarea citește textul a ceea ce încărcați. <strong>Get Info</strong> al unui fișier spune dacă este deja <strong>Searchable</strong> și de ce nu, când nu este — de exemplu, o ciornă, o imagine fără text sau un fișier prea mare ca să fie citit."
+      ]
+    },
+    "wireframes": {
+      "title": "Wireframe-uri",
+      "text": [
+        "Un wireframe este o schiță pe care se poate face clic a unui site web sau a unei aplicații: pagini între care puteți naviga, desenate ca <strong>Cards</strong> sau <strong>Lines</strong>. Alegeți <strong>New</strong> → <strong>Wireframe</strong>, apoi apăsați <strong>Edit with agent</strong> și spuneți ce să schimbe; un agent îl editează într-o conversație pe care o vedeți doar dumneavoastră, iar oricine deschide wireframe-ul vede rezultatul salvat. <strong>Download .wf.zip</strong> îl exportă, iar încărcarea acelui fișier îl aduce înapoi ca wireframe editabil."
+      ]
+    },
+    "versions": {
+      "title": "Reveniți la o versiune anterioară",
+      "steps": [
+        "Deschideți meniul documentului și alegeți <strong>Version history</strong>, sau apăsați butonul cu ceas din partea de jos a unui document deschis.",
+        "Alegeți o versiune. Cele două coloane arată ce spunea și ce spune acum documentul, cu diferențele marcate.",
+        "Apăsați <strong>Restore as new version</strong> ca s-o aduceți înapoi. Textul curent rămâne și el în istoric, așa că nimic nu se pierde."
+      ],
+      "after": [
+        "<strong>Name this version…</strong> din meniul de editare al unui document dă un nume versiunii curente, astfel încât lista să aibă sens și peste o lună. Istoricul unui fișier vă permite să descărcați orice versiune anterioară."
+      ]
+    },
+    "comments": {
+      "title": "Comentarii și note",
+      "items": [
+        "<strong>Comentariile</strong> se află sub document. Scrieți în <strong>Add a comment…</strong>, răspundeți, reacționați și apăsați <strong>Resolve</strong> pe un fir când s-a încheiat; <strong>Reopen</strong> îl readuce.",
+        "<strong>Notele</strong> aparțin unui pasaj. Selectați un text și apăsați <strong>Add note</strong>; pasajul rămâne evidențiat. Dacă cineva șterge ulterior acel text, nota rămâne în listă, marcată ca orfană."
+      ],
+      "after": [
+        "Agenții citesc comentariile și notele și le pot scrie, așa că puteți lăsa o notă pentru un agent chiar pe propoziția la care vă referiți."
+      ]
+    },
+    "sharing": {
+      "title": "Cine poate vedea ce",
+      "text": [
+        "Locul în care trăiește un document hotărăște cine îl poate vedea. Deschideți <strong>Get Info</strong>, sau <strong>Sharing…</strong> din meniul lui, ca să vedeți răspunsul pentru orice document, în cuvinte simple."
+      ],
+      "items": [
+        "<strong>My Documents</strong> — doar dumneavoastră, plus cei cu care partajați un document.",
+        "<strong>Docs ale unui proiect</strong> — toată lumea din proiect. Ca să schimbați cine le vede, schimbați membrii proiectului; nu există partajare separată.",
+        "<strong>Un spațiu</strong> — persoanele permise de vizibilitatea și setările lui.",
+        "<strong>Documentele unui agent</strong> — persoanele care pot vedea acel agent."
+      ]
+    },
+    "share": {
+      "title": "Partajați un document din My Documents",
+      "steps": [
+        "Faceți clic dreapta pe document, fișier sau dosar și alegeți <strong>Sharing…</strong>.",
+        "Alegeți o persoană în <strong>Add a person…</strong>.",
+        "Alegeți <strong>Can view</strong> ca să poată să-l citească și să-l descarce, sau <strong>Can edit</strong> ca să-l poată modifica și el.",
+        "Apăsați <strong>Done</strong>. Îl văd imediat sub <strong>Shared with me</strong>; nimeni nu trebuie să-l aprobe."
+      ],
+      "after": [
+        "Cineva care poate edita documentul dumneavoastră nu îl poate totuși partaja, muta, publica sau șterge. Modificările sale se salvează ca versiuni sub numele lui, iar dumneavoastră le publicați. Partajarea unui dosar partajează tot ce conține, inclusiv ce se adaugă ulterior. Documentele partajate nu apar în căutarea celeilalte persoane."
+      ]
+    },
+    "links": {
+      "title": "Trimiteți un link",
+      "text": [
+        "<strong>Copy link</strong> din meniul unui document copiază adresa lui. <strong>Share link</strong> din partea de sus a unui document deschis face același lucru, iar pe telefon deschide foaia de partajare a telefonului. Un link nu acordă niciodată acces: doar persoanele care pot vedea deja documentul îl pot deschide."
+      ]
+    },
+    "organise": {
+      "title": "Redenumiți, mutați și ștergeți",
+      "text": [
+        "Faceți clic dreapta pe orice document sau dosar — sau apăsați butonul <strong>⋯</strong>, sau țineți apăsat pe un ecran tactil — pentru meniul lui."
+      ],
+      "items": [
+        "<strong>Rename</strong> (F2) îi schimbă numele pe loc.",
+        "<strong>Move to…</strong> deschide un selector de dosare. Puteți trage și elemente pe un dosar. Dacă mutarea ar schimba cine îl poate vedea, Nessie vă spune cine îl va vedea după aceea și întreabă mai întâi.",
+        "<strong>Delete</strong> cere o confirmare pentru un singur document sau un dosar mic. Ștergerea unui dosar cu mai multe lucruri în el, sau a mai multor elemente deodată, cere o a doua confirmare, pentru că șterge tot ce se află în el, pentru toată lumea. Ștergerea nu poate fi anulată."
+      ]
+    },
+    "bulk": {
+      "title": "Descărcați, mutați sau ștergeți mai multe deodată",
+      "steps": [
+        "Deschideți dosarul și apăsați <strong>Select documents</strong>.",
+        "Bifați elementele dorite sau <strong>Select all</strong>.",
+        "Apăsați <strong>Download ZIP</strong>, <strong>Move to…</strong> sau <strong>Delete</strong>."
+      ],
+      "after": [
+        "Un ZIP conține până la 500 de elemente și 60 MiB. Dosarele vin cu tot ce conțin și pe care îl puteți vedea. Documentele sosesc ca Markdown sau HTML, foile de calcul ca .xlsx, wireframe-urile ca .wf.zip, iar fișierele așa cum au fost încărcate. Dacă un element nu se poate muta sau șterge, celelalte rămân făcute, iar restul îl puteți reîncerca."
+      ]
+    },
+    "phone": {
+      "title": "Pe telefonul dvs.",
+      "text": [
+        "Documents funcționează la fel pe telefon. Dosarele se deschid pe rând; <strong>New</strong> → <strong>Upload…</strong> adaugă fotografii și fișiere de pe telefon în dosarul în care sunteți, iar <strong>Share link</strong> trimite un document prin foaia de partajare a telefonului."
+      ]
+    },
+    "project": {
+      "title": "Docs ale unui proiect",
+      "text": [
+        "Fiecare proiect are propriul dosar de documente, arătat în proiect sub <strong>Docs</strong> și în Documents sub <strong>Projects</strong>. Este același dosar în ambele locuri. Toată lumea din proiect poate citi și scrie în el, la fel și agenții care lucrează în proiect."
+      ]
+    },
+    "agents": {
+      "title": "Agenți și documente",
+      "text": [
+        "Agenții folosesc Documents la fel ca oamenii și nu văd niciodată mai mult decât li se permite: un agent citește un spațiu doar când vizibilitatea sau setările spațiului îl lasă înăuntru."
+      ]
+    },
+    "agentsRead": {
+      "title": "Cereți unui agent să citească sau să scrie",
+      "text": [
+        "Într-o conversație, cereți unui agent să găsească, să citească, să rezume sau să scrie un document. Caută în documentele pe care le poate citi, le deschide și răspunde pe baza lor. Când scrie un document nou, o fereastră arată textul sosind pe măsură ce îl scrie agentul; apăsați <strong>Hide</strong> ca să continuați lucrul cât timp termină, sau <strong>Stop — nothing is saved</strong> ca să anulați. Când este salvat, <strong>Open document</strong> vă duce la el."
+      ]
+    },
+    "agentsReview": {
+      "title": "Verificați ce a modificat un agent",
+      "text": [
+        "Un document redactat de un agent este marcat <strong>Agent draft</strong>, iar bara de instrumente a dosarului arată <strong>Needs review</strong> cu numărul celor care așteaptă. Deschideți unul și apăsați <strong>Review changes</strong> ca să vedeți ce s-a schimbat, <strong>Request changes</strong> ca să-i spuneți agentului într-un comentariu, sau <strong>Publish</strong>. Fiecare editare a unui agent este o versiune, așa că puteți restaura oricând una anterioară."
+      ]
+    },
+    "agentsLive": {
+      "title": "Vedeți cine se află într-un document",
+      "text": [
+        "Când alții — persoane sau agenți — au deschis același document sau aceeași foaie de calcul, imaginile lor apar în partea de sus, iar locul lor în text este marcat. Treceți cursorul peste o imagine ca să vedeți unde se află."
+      ]
+    },
+    "triggers": {
+      "title": "Spuneți unui agent când se schimbă un document",
+      "text": [
+        "Un agent poate verifica documentele unui proiect de fiecare dată când cineva le salvează — verificând un contract, actualizând un rezumat sau spunând unui canal ce s-a schimbat."
+      ],
+      "steps": [
+        "În Docs-ul unui proiect, sau într-un spațiu pe care îl poate vedea toată organizația, faceți clic dreapta pe un dosar, document sau fișier și alegeți <strong>Tell an agent when this changes…</strong>.",
+        "Alegeți agentul și canalul în care raportează.",
+        "Alegeți ce îl trezește: documente, fișiere sau ambele, la fiecare <strong>Every save</strong> sau doar la <strong>A publish</strong>.",
+        "Stabiliți <strong>Quiet window</strong>: cât așteaptă agentul după prima salvare, astfel încât o serie de modificări să devină o singură verificare.",
+        "Scrieți <strong>Instructions</strong> agentului și salvați."
+      ],
+      "after": [
+        "Documentul arată apoi <strong>Sent to</strong> agentul pentru verificare și <strong>Reviewed by</strong> după ce s-a uitat; <strong>Open review thread</strong> din meniul lui deschide conversația. O puneți pe pauză sau o modificați în <strong>Admin</strong> → <strong>Automations</strong>. Agentul nu se trezește niciodată din propriile sale modificări, iar foile de calcul nu îl trezesc."
+      ]
+    },
+    "sync": {
+      "title": "Păstrați o copie pe computerul dvs.",
+      "text": [
+        "Cu aplicația Nessie Computer, un dosar de pe propriul computer poate ține o copie a documentelor echipei, care rămâne sincronizată în ambele sensuri. Vedeți <folderSync>Sincronizarea documentelor cu computerul</folderSync>."
+      ]
+    },
+    "words": {
+      "title": "Ce înseamnă cuvintele",
+      "items": [
+        "<strong>Draft</strong> — nu este publicat încă. Căutarea îl găsește după ce este publicat.",
+        "<strong>Agent draft</strong> — un agent l-a scris sau modificat, iar o persoană nu l-a verificat încă.",
+        "<strong>Needs review</strong> — ciorne ale agenților din acest dosar care vă așteaptă.",
+        "<strong>Searchable</strong> — căutarea îl poate găsi. <strong>Indexing…</strong> înseamnă că este citit; <strong>Not indexed</strong> spune de ce nu poate fi găsit.",
+        "<strong>Can view</strong> / <strong>Can edit</strong> — ce poate face persoana cu care ați partajat.",
+        "<strong>Synced to</strong> — o copie a acestor documente se păstrează pe un computer."
+      ]
+    },
+    "good": {
+      "title": "Bine de știut",
+      "items": [
+        "Documentele aparțin unei singure echipe. Nimic dintr-o altă echipă nu apare aici, nici pentru proprietarii și administratorii organizației.",
+        "Un document șters nu poate fi restaurat. Unul arhivat dispare din dosarul lui, dar versiunile lui sunt păstrate.",
+        "Agenții urmează același acces ca persoanele. Un agent care nu are voie într-un spațiu nu poate citi ce se află în el, oricine ar cere.",
+        "Aplicațiile AI conectate, precum ChatGPT și Claude, pot citi și edita documentele dumneavoastră în numele dumneavoastră. Vedeți <connect>Conectați ChatGPT și Claude</connect>."
+      ]
+    }
+  },
+  "figures": {
+    "columns": {
+      "alt": "Documents în vederea Columns: Browse, My Documents și dosarul meniului Spring alăturate.",
+      "caption": "Columns: fiecare dosar se deschide alături de cel de unde ați venit."
+    },
+    "tree": {
+      "alt": "Documents în vederea Tree, cu documentul Launch plan deschis alături de arborele dosarelor.",
+      "caption": "Tree: fiecare dosar în stânga, documentul deschis în dreapta."
+    },
+    "list": {
+      "alt": "Vederea List a unui dosar, cu data modificării, dimensiunea și tipul pentru fiecare element.",
+      "caption": "List: un singur dosar, cu date, dimensiuni și tipuri."
+    },
+    "newSpace": {
+      "alt": "Dialogul Create a space cu Name, alegerile de vizibilitate și Agents.",
+      "caption": "Create a space: un nume, cine îl poate vedea și ce agenți pot lucra în el."
+    },
+    "newMenu": {
+      "alt": "Meniul New: Folder, Document, Spreadsheet, Wireframe și Upload.",
+      "caption": "New adaugă un dosar, un document, o foaie de calcul sau un wireframe, ori încarcă fișiere."
+    },
+    "archive": {
+      "alt": "Conținutul unei arhive, listat într-un dialog, cu un buton Unarchive.",
+      "caption": "Priviți înăuntrul unei arhive, apoi dezarhivați-o într-un dosar alăturat."
+    },
+    "versions": {
+      "alt": "Istoricul versiunilor, care compară o versiune anterioară a planului Launch cu cea curentă.",
+      "caption": "Version history marchează ce s-a schimbat. Restore as new version aduce înapoi una anterioară."
+    },
+    "share": {
+      "alt": "Dialogul Share pentru planul Launch, cu o persoană care poate edita.",
+      "caption": "Partajați din My Documents: alegeți o persoană și dacă poate vedea sau edita."
+    },
+    "menu": {
+      "alt": "Meniul unui document: Open, Edit, Get Info, Sharing, Version history, Rename, Move to, Copy link și Delete.",
+      "caption": "Faceți clic dreapta pe orice document sau dosar pentru meniul lui."
+    },
+    "select": {
+      "alt": "Elemente selectate într-un dosar, cu două bifate și butoanele Download ZIP, Move to și Delete.",
+      "caption": "Select documents: descărcați un ZIP, mutați sau ștergeți mai multe deodată."
+    },
+    "phoneFolder": {
+      "alt": "Un dosar cu documente pe telefon.",
+      "caption": "Un dosar pe telefon."
+    },
+    "phoneDocument": {
+      "alt": "Un document deschis pe telefon, cu Share link în partea de sus și Edit jos.",
+      "caption": "Un document pe telefon, cu Share link."
+    },
+    "project": {
+      "alt": "Docs-ul unui proiect, cu dosarele sale în meniul proiectului și un dosar gol gata pentru fișiere.",
+      "caption": "Docs-ul unui proiect: același dosar ca în Documents, în interiorul proiectului."
+    }
+  }
+}
