@@ -441,10 +441,17 @@ The experience has one owner and contextual entry points:
 
 | Surface | What the person does |
 | --- | --- |
-| Local Nessie Computer console, selected team's **AI accounts** section | Connect/disconnect ChatGPT, see account and status, opt in to authorized background use, manage provider usage |
-| Existing **Connected accounts / Your AI plans** | See ChatGPT availability and the computer it uses; reach the existing owned-computer setup/detail doorway. Hosted Nessie offers the same computer-owned personal sign-in doorway |
-| Existing private agent model picker | Choose a discovered ChatGPT model on their computer and save the existing agent settings |
+| Local Nessie Computer console, selected team's **AI** tab | Connect/disconnect ChatGPT, see account and status, opt in to authorized background use, manage provider usage |
+| Existing **Connected accounts / AI plans**, reused on computer details | See each named ChatGPT connection and its computer; choose a model from that account’s reported catalogue. Hosted Nessie offers the same computer-owned personal sign-in doorway |
+| Existing private agent model picker | Choose a ChatGPT connection for a private agent. A connection-level model choice controls which model it offers; without one, the existing per-agent choice remains |
 | Private conversation composer/model display | See **Using ChatGPT plan**, reach usage, and repair an unavailable connection |
+
+The connection’s model choice is an owner-only product setting in the selected
+team. Saving updates the matching private bindings and the owner’s built-in
+overlays, advances their revisions and fences older prepared selections. A
+pinned task still using the connection blocks a model switch; its run snapshot
+is never rewritten. Names and model metadata arrive in signed reports, while
+provider credentials and requests stay on the computer.
 
 The web application never performs the OAuth token exchange or proxies tokens.
 Reuse an existing trusted app-opening doorway if available. Otherwise provide
@@ -454,7 +461,7 @@ CLI instructions for running sign-in on the actual executor host, not a pasted
 token field or instructions to expose a callback publicly.
 
 First use: explain personal-only usage, OpenAI cloud processing, computer
-availability and no Nessie inference fee once. The action is **Continue with
+availability and no Nessie inference fee once. The action is **Sign in with
 ChatGPT**. Before opening OAuth, report incompatible host sessions or folder
 grants and offer their existing management doorway. Explain the persistent
 consequence plainly: while connected, unisolated terminal, coding and custom MCP

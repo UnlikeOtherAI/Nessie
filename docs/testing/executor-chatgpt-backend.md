@@ -185,10 +185,32 @@ Previous apps and the exact disk images are retained outside the worktree.
 
 Live menu and process inspection confirmed the startup hold pauses pairing
 and name reads and retains saved teams. The shared-console startup views use
-deterministic host projections. The protected runtime
-remains 1.0.26: an ended daemon retains two host admissions with no process
-identity. They cannot prove absence in this boot; their journals and protection
-remain intact pending a Mac restart. Real OAuth, installed personal activation
-and live inference remain unverified. Public discovery metadata matched the
+deterministic host projections. The signed 1.0.37 app and protected runtime were subsequently installed on the
+same OS boot, with pairings preserved and no Mac restart. The ended-controller
+recovery retains original history. Real sign-in is still blocked by currently
+live Nessie-managed host sessions; OAuth and live inference remain unverified. Public discovery metadata matched the
 pinned issuer, endpoints and JWKS. Console recovery journeys use deterministic
 host fixtures, with all seven locales and both native window sizes.
+
+## Connection model choice
+
+Nessie's shared ChatGPT connection control owns the model choice. The API stores
+only a product setting, at user scope under
+`localInference.chatgptModel.<host UUID>`, with its revision and the exact
+profile/generation/consent, model name, manifest digest and provider model id.
+It is not a credential or identity store and has no cascading override.
+The owner must be live in the selected team; the computer must report a fresh,
+currently published account source and model allowed by the team's cloud policy.
+
+A save locks the affected agents before the local policy lock, revalidates
+original editor and host authority, and updates only matching private bindings
+and the owner's built-in overlays. Each binding revision advances. Active
+pinned tasks refuse the switch; existing run snapshots remain unchanged.
+Prepared selections and activation reject an older connection choice. The agent
+catalogue offers only the chosen model after selection; a connection with no
+choice retains its previous per-agent selection. No native preferred-model list
+or server-side OpenAI client is introduced.
+
+The signed heartbeat's optional `displayLabel` is display metadata for a
+ChatGPT profile. It refreshes the host name without changing account authority.
+Other host roles cannot use it to rename their connection.

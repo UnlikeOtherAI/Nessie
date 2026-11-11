@@ -140,18 +140,33 @@ process signatures. The child waits behind a kernel pipe until its generation
 journal is durable. The machine admission inode and per-UID launch lock serialize
 creation with inventory. libproc provides independent process generations;
 kqueue retains exit observations during nonce-bound native probes. Unmanaged,
-elevated or superseded product processes and unresolved journals refuse admission.
+elevated or superseded product processes refuse admission. Ended owner-account
+controllers follow the retained-history reconciliation below.
 
 macOS does not have Linux's subreaper or Windows Job Objects, so it accepts
 recorded evidence instead of a tree-closure proof. A runtime's own host lease (a
 `host_execution` registration its child made in this boot) keeps its creation
 journal until the process the lease bound, the descendants recorded with it and
-a group it leads are all gone. An unbound lease keeps it until restart. A
-journal whose supervisor and child ended is dropped on that same evidence,
-whether it was a one-shot command's or a crashed daemon's. A descendant that
-detached from its group cannot be ruled out; update clearance still waits for
-every product process. Leases kept until restart had made every update on a Mac
-whose team ran a local app wait for one. Another runtime's leases, and leases
+a group it leads are all gone. An unbound lease retains its original history.
+A journal whose supervisor and child ended is dropped on that same evidence,
+whether it was a one-shot command's or a crashed daemon's.
+
+An app replacement needs the native supervisor and runtime generation to have
+ended and the runtime group to be empty; it still waits for every live product
+process. It does not need proof that arbitrary escaped owner programs stopped.
+Before personal activation, the nonce-bound signed native inventory attests ended
+host-controller generations from the guard under the retained launch barriers.
+The guard archives each original admission, this proof and its original creation
+journal when present under
+`retired-host-admissions/` before removing its active authority. Failed archive
+publication preserves the active fence. A live controller or group, unreadable
+metadata or unmatched generation never authorizes retirement. This also handles
+an admission whose older creator already removed its journal. Current-boot
+journals stay until normal creator reconciliation can remove them. The
+owner-account boundary admits unrelated programs the owner runs and does not
+claim sandbox isolation or termination of escaped programs.
+
+Another runtime's leases, and leases
 from an earlier boot, never keep a journal; counting every lease had left 371
 journals on one Mac in half an hour and blocked both its team and its runtime
 swap. A supervisor no longer ends on a process snapshot it cannot verify. The guard drops

@@ -2,7 +2,8 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
-  personalInferenceHostSourceIsCurrent, localInferenceHostComputers } from '@nessie/team-admin'
+  personalInferenceHostSourceIsCurrent, localInferenceHostComputers,
+  readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
@@ -64,8 +65,11 @@ export const listLocalInferenceModelOptions = async (
       } catch { return [] }
       const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
       if (!inventory.success) return []
+      const choice = await readPersonalConnectionModel(prisma, { hostId: host.id,
+        organizationId: input.organizationId, ownerUserId: input.userId })
       const allowed = await Promise.all(inventory.data.map(async (model) => ({ model, allowed:
         model.inferenceSource?.kind === 'chatgpt' && Boolean(model.providerModelId)
+        && personalConnectionModelMatches(choice, model)
         && await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id,
           organizationId: input.organizationId, ownerUserId: input.userId, source: model.inferenceSource })
         && await personalInferenceCloudPolicyAllows(prisma, {
