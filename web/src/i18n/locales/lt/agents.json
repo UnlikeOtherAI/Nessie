@@ -1,0 +1,58 @@
+{
+  "intro": "Kiekviena komanda turi darbą, kuris aiškus, kartojasi ir niekam nepatinka: rytinė patikra, pirmas atsakymas, santrauka, priminimas. Nessie perduodate jį agentui — DI kolegai su vardu, pareigų aprašymu ir tik tokia prieiga, kokią jam suteikiate — ir jis atlieka darbą ten, kur jūsų komanda jau bendrauja.",
+  "channelDemo": {
+    "channel": "operacijos",
+    "members": "8 žmonės · 2 agentai",
+    "person": "Jana Dvořák",
+    "agent": "Ops",
+    "ask": "patikrink vakar pavėluotus pristatymus ir parašyk atsiprašymo laiškų juodraščius",
+    "reply": "Rasta 4. Juodraščiai paruošti, kad juos išsiųstumėte.",
+    "chip": "Atlikta gijoje · 4 juodraščiai patvirtinimui"
+  },
+  "describe": {
+    "title": "Apibūdinkite darbą — ir agentas paruoštas",
+    "text": "Atidarykite <strong>Naujas agentas</strong> ir savais žodžiais papasakokite Agento kūrėjui, ko jums reikia. Jis klausia, ko dar turi sužinoti, ir šalia pokalbio parengia juodraštį — vardą, instrukcijas, modelį, prieigą prie interneto, kas gali juo naudotis. Pakeiskite ką norite, paspauskite <strong>Sukurti agentą</strong>, ir jis pasirengęs dirbti.",
+    "figureAlt": "Agento kūrėjo pokalbis šalia naujo agento, vadinamo Delivery Helper, juodraščio",
+    "link": "Žingsnis po žingsnio: <guide>sukurti agentą</guide>."
+  },
+  "access": {
+    "title": "Tik tokia prieiga, kokią suteikiate",
+    "text": "Agentas nieko nepasiekia be Nessie savo įrankių. Jūs įjungiate programėles, kurias jis gali naudoti, ar gali naudoti komandos naršyklę, kompiuterius, kuriuose gali dirbti, ir ar turi el. pašto adresą. Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate, o <strong>Patikrinti prieigą</strong> paprastais žodžiais paaiškina, ką jis gali pasiekti ir kodėl.",
+    "figureAlt": "Agento skirtukas Prieiga su jungikliu kiekvienam įrankiui ir programėlei",
+    "link": "Žr. <guide>pasirinkti, ką jis gali naudoti</guide> ir <browsers>agentai su naršyklėmis</browsers>."
+  },
+  "where": {
+    "title": "Jis dirba ten, kur dirba jūsų komanda",
+    "text": "Klauskite savo Asmeninio asistento savo pokalbyje, rašykite agentui tiesiogiai arba jį paminėkite kanale. Užimtame kanale jis atsako po jūsų žinute esančioje gijoje, kad pagrindinis pokalbis liktų skaitomas. Bendrieji agentai dirba visai komandai; privatūs — tik jums."
+  },
+  "control": {
+    "title": "Darbo metu vis tiek valdote jūs",
+    "items": [
+      "<strong>Matykite, ką jis daro.</strong> Burbulas rodo paskutinę agento mintį; atverkite jį, kad pamatytumėte kiekvieną žingsnį.",
+      "<strong>Keiskite kryptį.</strong> Rašykite, kol jis dirba, ir jis perskaitys jūsų žinutę kitame žingsnyje, o ne pradės iš naujo.",
+      "<strong>Sustabdykite jį.</strong> Vienas mygtukas — burbule ar agento puslapyje.",
+      "<strong>Patvirtinkite, kas svarbu.</strong> Prieš siųsdamas laišką ar ką nors kita, kam reikia žmogaus, jis klausia kortelėje pokalbyje. Vienas paspaudimas leidžia tęsti."
+    ],
+    "figureAlt": "Du agentai darbe pokalbyje, kiekvienas su paskutine mintimi ir sustabdymo mygtuku",
+    "link": "Žr. <guide>darbas su agentu</guide>."
+  },
+  "automations": {
+    "title": "Jis veikia ir tada, kai nieko nėra",
+    "text": "Nustatykite agentui tvarkaraštį arba leiskite jam pabusti, kai atkeliauja laiškas, pajuda užduotis ar išsaugomas dokumentas. Arba tiesiog pasakykite: „kiekvieną darbo dieną devintą valandą patikrink bendrą pašto dėžutę ir pasakyk, kas reikalauja mano dėmesio.“ Patikra be naujienų redaguoja savo būsenos eilutę vietoj to, kad užpildytų kanalą.",
+    "link": "Žr. <guide>paleidikliai ir automatizavimas</guide>."
+  },
+  "approvalDemo": {
+    "ask": "Išsiųsti keturis atsiprašymo laiškus vakar pavėluotiems klientams?",
+    "chip": "Patvirtino Jana · išsiųsta"
+  },
+  "team": {
+    "title": "Specialistų komanda, o ne vienas agentas, kuris daro viską",
+    "text": "Koordinuojantis agentas gali perduoti dalį darbo specialistams — tyrėjui, peržiūrėtojui, rašytojui —, kiekvienam su savu modeliu, instrukcijomis ir prieiga. Agento kūrėjas gali kartu su jumis suprojektuoti visą komandą ir parodyti ją schema prieš ką nors išsaugant. Agentai mokosi ir dirbdami, o tai, ką jie prisimena, galite perskaityti, ištaisyti ar pamiršti.",
+    "link": "Žr. <guide>specialistų komandos</guide> ir <memories>ką jis prisimena</memories>."
+  },
+  "start": {
+    "title": "Pradėkite nuo vieno darbo",
+    "text": "Pasirinkite vieną užduotį, kurią jūsų komanda kartoja kiekvieną savaitę, ir perduokite ją agentui. <agents>Agentų vadovas</agents>, <conversations>darbas su agentu</conversations> ir <automations>paleidikliai ir automatizavimas</automations> parodo kiekvieną žingsnį.",
+    "cta": "Prašyti kvietimo"
+  }
+}
