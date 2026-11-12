@@ -22,7 +22,9 @@ for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height
   const popup = page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
   const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
   const openMenu = async () => {
-    await page.evaluate(() => window.__nessieToggleAccountMenu())
+    const avatar = page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first()
+    if (await avatar.count()) await avatar.click()
+    else await page.evaluate(() => window.__nessieToggleAccountMenu())
     await menu.waitFor()
   }
   try {
