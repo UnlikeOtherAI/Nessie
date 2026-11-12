@@ -2,8 +2,9 @@
 
 The focused regression gates passed on Maxis at `abb1cf4fe2`: dashboard 64,
 worker 11, API 4, schemas 24 and admin 9, with zero skips. Browser verification
-is still in progress. Do not roll out until the remaining checks, retained-row
-inventory and repair decisions below are complete.
+passed for the designer, visuals, links and tables at desktop and phone sizes.
+Do not roll out until the remaining integrated checks and cached-client
+compatibility checks below are complete.
 
 ## Contract
 
@@ -95,10 +96,24 @@ Existing provenance, basis and `createdBy` do not identify an original UOA
 receipt. Existing snapshots do not identify their original filter state. Do not
 adopt a newer login, overwrite those rows, silently rebind widgets or declare a
 current filter to be historical. Static legacy rows are held; snapshot rows
-without a captured presentation render unsupported. A person may need to
-re-import and publish a new source or replace a quote, but that interaction is
-not approved by this candidate. Parent/user must decide the repair after the
-inventory. No new consent/sign-in control is implemented.
+without a captured presentation render unsupported. Other installations need
+their own inventory and an approved repair or deletion decision. No new
+consent/sign-in control is implemented, and deployment never deletes these rows
+automatically.
+
+On 12 November 2026, the user explicitly chose deletion for the hosted greenfield
+deployment. A fresh inventory matched the original 13 static imports and eight
+widgets on one archived dashboard, with zero snapshots, document-version
+references or embeds. A transaction rehearsal rolled back successfully before
+the cleanup was applied. The cleanup removed those imports, 13 normalized
+datasets, eight widgets, nine dependent versions and eight delta records;
+it retained the dashboard container and the separate live dashboard's seven
+widgets. The deployed FileService then deleted the 26 exclusively owned original
+and normalized attachments with storage accounting. Direct storage reads
+confirmed all 26 objects absent. Both stages appended audit entries under
+request `e75be78f-1d18-4db3-9182-88f1485ad638`. No original-authority backfill or
+editor re-import is required for those deleted imports. This was a bounded
+operator cleanup of the inventoried IDs, not a migration policy for other data.
 
 ## Required Maxis verification
 
