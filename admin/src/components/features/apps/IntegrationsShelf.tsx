@@ -101,7 +101,7 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
       <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">
         {appText('catalogue.browseAll')}
       </button>
-      {appText('integrations.footerTail')}
+      {' '}{appText('integrations.footerTail')}
     </p>
   </PageBody>
 )

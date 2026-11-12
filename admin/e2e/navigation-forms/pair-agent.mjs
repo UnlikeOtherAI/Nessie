@@ -43,6 +43,15 @@ try {
       clipboardData.setData('text/plain', pasted)
       input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
     }, text)
+    // A page's body is held until its first reads answer, and a cold dev server can
+    // reload the page once: a page is read only after it has stayed on screen.
+    const settled = async (locator) => {
+      for (let stable = 0; stable < 3;) {
+        await locator.waitFor({ timeout: 120_000 })
+        await page.waitForTimeout(150)
+        stable = await locator.isVisible() ? stable + 1 : 0
+      }
+    }
     const noSidewaysScroll = async (state) => assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
       `${state} fits the ${width}px viewport`)
@@ -50,13 +59,13 @@ try {
     // First time: the two steps stand where the list would be, and there is no table and no pager.
     await page.goto(`${fixture}?surface=security&tab=programs`)
     const firstTime = page.getByTestId('programs-first-time')
-    await firstTime.waitFor({ timeout: 120_000 })
+    await settled(firstTime)
     await firstTime.getByRole('heading', { name: 'Add Nessie to the program', exact: true }).waitFor()
     await firstTime.getByRole('heading', { name: 'Allow it here', exact: true }).waitFor()
     assert.equal(await page.getByRole('table').count(), 0, 'no empty table stands where the steps are')
     assert.equal(await firstTime.getByTestId('connect-program-guide-link').getAttribute('href'),
       'https://nessie.works/docs/connect')
-    assert.match(await firstTime.locator('code').first().innerText(), /\/mcp$/, 'the address to copy is the MCP address')
+    assert.match(await firstTime.locator('code').first().innerText(), /\/mcp$/, 'the address to copy is the MCP one')
     assert.equal(await page.getByRole('button', { name: 'Connect a program', exact: true }).count(), 1)
     await noSidewaysScroll('first time')
     await capture('programs-first-time')
@@ -159,7 +168,7 @@ try {
     // Returning: the list leads, one action opens the flow, and the same steps follow it.
     await page.goto(`${fixture}?surface=security&tab=programs&programs=returning`)
     const returning = page.getByTestId('programs-returning')
-    await returning.getByRole('table').waitFor({ timeout: 120_000 })
+    await settled(returning.getByRole('table'))
     await returning.getByText('Claude Code', { exact: true }).waitFor()
     assert.equal(await page.getByTestId('programs-first-time').count(), 0)
     assert.equal(await page.getByRole('button', { name: 'Connect a program', exact: true }).count(), 1,
@@ -188,7 +197,7 @@ try {
     // The doorway on Apps names the home and opens it; it carries none of the flow.
     await page.goto(`${fixture}?surface=apps`)
     const doorway = page.getByTestId('apps-programs-doorway')
-    await doorway.waitFor({ timeout: 120_000 })
+    await settled(doorway)
     await doorway.scrollIntoViewIfNeeded()
     assert.equal(await doorway.getByRole('textbox').count(), 0)
     await noSidewaysScroll('apps doorway')
