@@ -19,8 +19,8 @@ const ADDRESSES = [
   { address: 'owner@example.com', kind: 'email' },
 ]
 const base = {
-  available: true, unavailableReason: null, enabled: true, inForce: true, enabledAt: '2026-11-11T09:00:00.000Z',
-  state: 'ready', stateAt: '2026-11-11T09:30:00.000Z', lastDeliveredAt: '2026-11-11T09:20:00.000Z', reachable: true,
+  available: true, unavailableReason: null, enabled: true, inForce: true, enabledAt: '2026-10-06T09:00:00.000Z',
+  state: 'ready', stateAt: '2026-10-06T11:50:00.000Z', lastDeliveredAt: '2026-10-06T11:40:00.000Z', reachable: true,
   addresses: ADDRESSES, address: '+447700900500', mode: 'clients', sendsFrom: null,
   commsEndpointId: '33333333-0000-4000-8000-000000000001',
 }

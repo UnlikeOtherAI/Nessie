@@ -86,7 +86,7 @@ export const ComputerIMessagePanel = ({ executorId, name, now = Date.now() }: Co
         />
       </div>
       {status.enabled ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <label className={FIELD}>{t('imessage.address')}
             <select className="admin-input" data-imessage-address
               disabled={change.isPending || status.addresses.length === 0}
