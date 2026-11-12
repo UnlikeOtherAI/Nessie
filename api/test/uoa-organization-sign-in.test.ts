@@ -14,7 +14,7 @@ test('tenant organization survives authorize, signed config, code exchange and s
     const configUrl = authorize.searchParams.get('config_url')!
     assert.equal(new URL(configUrl).searchParams.get('organizationId'), 'org-active')
     assert.deepEqual(decodeJwtPayload(buildConfigJwt(settings, 'nessie', 'org-active')).login_flow,
-      { email_code_enabled: true, team_selection: 'auto', organization_id: 'org-active' })
+      { email_code_enabled: true, team_selection: 'auto', invitation_return_target: true, organization_id: 'org-active' })
     assert.equal(ensureStoredConfigUrl(settings, configUrl), configUrl)
     await withTokenResponse({}, async () => {
       const session = await exchangeUoaSession({ code: 'code', codeVerifier: 'verifier',

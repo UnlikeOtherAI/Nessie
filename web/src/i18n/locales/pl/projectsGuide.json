@@ -17,7 +17,8 @@
   "before": {
     "title": "Zanim zaczniesz",
     "text": [
-      "Musisz być zalogowany do zespołu. Projekt należy do zespołu, w którym pracujesz, i nic z niego nie jest pokazywane innym zespołom."
+      "Musisz być zalogowany do zespołu. Projekt należy do zespołu, w którym pracujesz, i nic z niego nie jest pokazywane innym zespołom.",
+      "Otwórz e-mail z zaproszeniem, przyjmij zaproszenie i przejdź do Nessie. Zaloguj się, jeśli pojawi się taka prośba; Nessie otworzy zespół, który Cię zaprosił."
     ]
   },
   "create": {
