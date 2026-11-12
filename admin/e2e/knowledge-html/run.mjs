@@ -1,65 +1,23 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright-core'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL as adminUrl, API_URL as apiUrl, REPO_ROOT as root } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
-const root = resolve(import.meta.dirname, '..', '..', '..')
-const apiUrl = `http://localhost:${process.env.NESSIE_API_PORT ?? '5454'}`
-const adminUrl = `http://localhost:${process.env.NESSIE_ADMIN_PORT ?? '5455'}`
 const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-html', 'after.png')
 const capture = process.argv.includes('--capture')
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 
-const waitFor = async (url, ready) => {
-  const deadline = Date.now() + 120_000
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(url)
-      if (await ready(response)) return
-    } catch { /* poll */ }
-    await new Promise((done) => setTimeout(done, 250))
-  }
-  throw new Error(`${url} did not become ready`)
-}
-const start = (filter) => {
-  const windows = process.platform === 'win32'
-  return spawn(
-    windows ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm',
-    windows ? ['/d', '/s', '/c', `pnpm.cmd --filter ${filter} dev`] : ['--filter', filter, 'dev'],
-    {
-      cwd: root,
-      detached: !windows,
-      env: { ...process.env, DATABASE_URL: databaseUrl, NESSIE_DB_URL: databaseUrl },
-      stdio: 'ignore',
-      windowsHide: true,
-    },
-  )
-}
-const stop = async (child) => {
-  if (!child?.pid || child.exitCode !== null) return
-  if (process.platform === 'win32') {
-    await new Promise((done) => spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' }).once('exit', done))
-    return
-  }
-  await new Promise((done) => {
-    const timeout = setTimeout(() => {
-      try { process.kill(-child.pid, 'SIGKILL') } catch { child.kill('SIGKILL') }
-    }, 10_000)
-    child.once('exit', () => { clearTimeout(timeout); done() })
-    try { process.kill(-child.pid, 'SIGTERM') } catch { child.kill('SIGTERM') }
-  })
-}
 const main = async () => {
-  const api = start('@nessie/api'); const admin = start('@nessie/admin')
+  await assertFreshServersAvailable()
+  const api = await startApi({ reuseExisting: false })
+  let admin
   let browser
   try {
-    await Promise.all([
-      waitFor(`${apiUrl}/api/health`, async (response) => response.status === 200),
-      waitFor(adminUrl, async (response) => response.status === 200 && (await response.text()).includes('@vite/client')),
-    ])
+    admin = await startAdmin({ reuseExisting: false })
     const login = await (await fetch(`${apiUrl}/api/auth/dev-login`)).json()
     const token = login.data.token
     const call = async (path, init = {}) => {
@@ -86,7 +44,7 @@ const main = async () => {
     await upload(space.id, 'report.css', 'text/css', 'h1 { color: rgb(20, 100, 30); }', folder.id)
     const original = '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>'
     const html = await upload(space.id, 'report.html', 'text/html', original)
-    browser = await chromium.launch({ headless: true })
+    browser = await launchBrowser()
     const page = await browser.newPage({ viewport: { width: 1280, height: 665 } })
     await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
     await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}?pageId=${html.id}`, { waitUntil: 'domcontentloaded' })
@@ -123,8 +81,8 @@ const main = async () => {
     console.log('knowledge-html e2e: passed')
   } finally {
     await browser?.close()
-    await stop(admin)
-    await stop(api)
+    await stopProcess(admin)
+    await stopProcess(api)
   }
 }
 await main()

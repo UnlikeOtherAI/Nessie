@@ -59,6 +59,8 @@ exported isolated DATABASE_URL for package tests. No native inputs changed.
   HTML, Outreach, Outbox and telephone journeys capture no images by default.
   Their `--capture` option is for separately budgeted evidence; full Outreach
   and Outbox runs exceed this PR's 20-image limit, so keep it off for verification.
+  The HTML journey uses the shared isolated API/admin launcher and configured
+  Chromium path. It refuses occupied ports and needs no checkout `.env` file.
 - API telephone lifecycle and UOA telephone suites; schema public-contract tests.
 - Use the real Documents, Outreach, Browser, Outbox and Settings doorways manually.
   Verify delayed HTML assets, token rotation and concurrent save conflict; two-client
