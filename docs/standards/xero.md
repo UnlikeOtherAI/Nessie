@@ -84,7 +84,7 @@ function that calls `api.xero.com`. For every request it:
 3. when the explicitly named draft-update handler requests it, reads that
    invoice first (`GET Invoices?IDs=`) to preserve that tool contract;
 4. dials through `pinnedFetch`, which never follows a redirect, with
-   `Authorization: Bearer`, `xero-tenant-id`, `Accept: application/json`, and
+   `Authorization: Bearer`, `xero-tenant-id`, `Accept: application/json` (or `application/octet-stream` for attachment comparisons), and
    an `Idempotency-Key` when the caller gives one.
 
 A 401 throws `XeroAuthError`, which the first-party dispatch rethrows as
@@ -137,7 +137,7 @@ anything is sent. Named draft tools have no status or approval field: the builde
 
 - **One bill per purchase, once.** `bill_draft_create` sends its bills in
   `sourceKey` order and an `Idempotency-Key` derived from the organisation and
-  the `sourceKey`s (`billIdempotencyKey`), so a crash and a retry — or the
+  the `sourceKey`s (`billIdempotencyKey`, a JSON array containing version, tenant and sorted keys), so a crash and a retry — or the
   same batch reordered — get Xero's first answer instead of a second bill.
 - **A file goes from storage to Xero and nowhere else.** The worker supplies
   `bill_attach` a loader (`createRunAttachmentLoader`,
@@ -145,7 +145,17 @@ anything is sent. Named draft tools have no status or approval field: the builde
   access rule for the person the run acts for and refuses an oversized file
   from its row before reading it; the connector never reads storage, and the
   bytes never enter a model's context. A file already on the bill under the
-  same name and size is reported, not uploaded again.
+  same name and bytes is reported, not uploaded again. Equal length is only a prefilter: the sender reads at most 10 MB of remote content, with its normal tenant, pinned origin and timeout. Different or unreadable content keeps the existing filename conflict; it never reports a successful deduplication.
+
+## Idempotency version rollout
+
+Bill creation now hashes a version-2 JSON tuple. The old newline encoding could
+map one source key containing a newline to several bills. Never retry an
+uncertain version-1 create under a version-2 key automatically: the old key
+cannot identify which request won. Before rollout, let in-flight creates
+finish and reconcile unresolved results against Xero by supplier, reference,
+date and lines. Check unresolved legacy results before any new create after
+rollout. Do not send the ambiguous old key as a fallback.
 
 ## Limits
 

@@ -58,6 +58,6 @@ export const canonicalBillOrder = (bills: readonly DraftBill[]): DraftBill[] =>
  * send the same key and Xero answers the second with the first's result.
  */
 export const billIdempotencyKey = (tenantId: string, sourceKeys: readonly string[]): string => {
-  const material = ['nessie.xero.bill_draft_create.v1', tenantId, ...[...sourceKeys].sort()].join('\n')
+  const material = JSON.stringify(['nessie.xero.bill_draft_create.v2', tenantId, [...sourceKeys].sort()])
   return `nessie-bills-${createHash('sha256').update(material).digest('hex')}`
 }

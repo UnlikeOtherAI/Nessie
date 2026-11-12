@@ -66,6 +66,9 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.access.check} /></p>
       <p>{copy.access.protected}</p>
 
+      <h3 id="xero">{copy.access.xero.title}</h3>
+      <RichSteps items={copy.access.xero.steps} />
+
       <h3 id="email">{copy.email.title}</h3>
       <RichSteps items={copy.email.steps} />
       <p><Rich text={copy.email.note} /></p>

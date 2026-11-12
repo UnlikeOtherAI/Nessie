@@ -211,6 +211,7 @@ export const runAgentUpdateTool = async (
     const toTier = patch.modelTier !== undefined && patch.provider === undefined && patch.model === undefined
     const nextProvider = toTier ? null : patch.provider ?? stored?.provider ?? null
     const selection = await assertAgentModelSelection(context.prisma, {
+    sourceActor: member.actorContext,
       agentId,
       localInferenceBindingId: patch.localInferenceBindingId ?? stored?.localInferenceBindingId ?? null,
       subscriptionSecrets: context.subscriptionSecrets,

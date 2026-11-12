@@ -21,7 +21,8 @@ export const prepareModelReplacementAnswer = async (
   }
   try {
     return await prepareAgentModelReplacement(deps.prisma, {
-      actor: { userId: input.actorContext.actor.actorId, organizationId: input.card.organizationId,
+      actor: { sourceActor: input.actorContext, userId: input.actorContext.actor.actorId,
+        organizationId: input.card.organizationId,
         uoaIdentity: input.actorContext.actionContext.uoaIdentity },
       agentId: input.card.agentId, binding: binding.data, model: input.values.model,
       requestId: input.actorContext.actionContext.requestId,

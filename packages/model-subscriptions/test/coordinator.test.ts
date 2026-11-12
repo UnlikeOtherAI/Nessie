@@ -3,14 +3,12 @@ import { test } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import {
   createInMemorySubscriptionSecretStore,
-  disconnectSubscription,
   linkSubscription,
   loadSpendableSubscription,
   recordSubscriptionFailure,
   recordSubscriptionSuccess,
   resolveSubscriptionCredential,
   subscriptionSecretName,
-  sweepSubscriptionVaultTombstones,
 } from '../src/index.js'
 import { ModelSubscriptionError } from '../src/types.js'
 
@@ -80,7 +78,10 @@ const makeFake = (seed: {
         return row
       },
     },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: {
+      findFirst: async () => state.membership?.deactivatedAt === null ? state.membership : null,
       findUnique: async () => state.membership,
     },
   } as unknown as PrismaClient
@@ -100,8 +101,7 @@ const ACTIVE_SUBSCRIPTION = {
 }
 
 test('a deactivated owner cannot spend their subscription', async () => {
-  // The composite FK proves the membership row EXISTS; deactivated rows are
-  // retained deliberately, so liveness has to be re-derived on every read.
+  // An unbound installation must recheck its current local membership.
   const { prisma } = makeFake({
     membership: { deactivatedAt: new Date() },
     subscription: ACTIVE_SUBSCRIPTION,
@@ -208,32 +208,6 @@ test('linking without a configured vault refuses instead of storing in Postgres'
       error instanceof ModelSubscriptionError
       && error.code === 'MODEL_SUBSCRIPTION_VAULT_UNAVAILABLE',
   )
-})
-
-test('disconnect tombstones the vault secret and the sweep deletes it', async () => {
-  // Without the tombstone a cascade would strand a live refresh token that
-  // nothing in the database can address any more.
-  const store = createInMemorySubscriptionSecretStore()
-  const name = subscriptionSecretName(ACTIVE_SUBSCRIPTION.id)
-  await store.write({ bundle: { accessToken: 'key-live' }, name })
-  const { prisma, state } = makeFake({
-    credential: { vaultSecretName: name },
-    membership: { deactivatedAt: null },
-    subscription: ACTIVE_SUBSCRIPTION,
-  })
-
-  await disconnectSubscription(
-    { prisma, secretStore: store },
-    { organizationId: 'org-1', subscriptionId: ACTIVE_SUBSCRIPTION.id, userId: 'user-1' },
-  )
-  assert.equal(state.tombstones.length, 1)
-  assert.equal(store.entries.has(name), false)
-  assert.equal((state.subscription as Row).status, 'disconnected')
-
-  // Idempotent: an already-absent secret counts as deleted, so a retry after a
-  // partial failure converges rather than erroring forever.
-  const again = await sweepSubscriptionVaultTombstones({ prisma, secretStore: store })
-  assert.equal(again.deleted, 0)
 })
 
 test('a terminal provider rejection degrades subscription health to error', async () => {

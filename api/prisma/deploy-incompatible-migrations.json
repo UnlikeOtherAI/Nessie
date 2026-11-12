@@ -166,5 +166,9 @@
   {
     "migration": "20261112_comms_connections_oauth_binding",
     "reason": "Old API nodes mint and complete unbound outbound OAuth attempts, and old workers cannot consume the new versioned minimal webhook receipts. Drain old API and worker replicas before enabling original-client proof completion and authenticated routing receipts."
+  },
+  {
+    "migration": "20261112071000_billing_authority_generations",
+    "reason": "Subscription generation protocol: drain all old API and worker holders before migrating. Legacy refresh, relink and device writers reuse vault names and do not honor publication/deletion leases. They must not run beside generation cleanup or return during rollback."
   }
 ]

@@ -57,7 +57,7 @@ export const listTaskSetProcessors = async (
   // offered once however many tiers share it; a person's own plans as named.
   const [offers, subscriptions] = await Promise.allSettled([
     organisationTierModels(deps, actor),
-    listSubscriptionModelOptions(deps.prisma, {
+    listSubscriptionModelOptions(deps.prisma, { sourceActor: actor,
       subscriptionSecrets: deps.subscriptionSecrets, organizationId: actor.tenant.organizationId, userId,
     }),
   ])
@@ -136,6 +136,7 @@ export const resolveTaskSetProcessor = async (
         'That model is not offered to this team. Choose one of the models listed.')
     }
   } else await assertAgentModelSelection(deps.prisma, {
+    sourceActor: actor,
     subscriptionSecrets: deps.subscriptionSecrets,
     ...processor, actingUserId: userId, ownerUserId: userId,
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,

@@ -254,6 +254,7 @@ export const installAgentListing = async (
   const toolPolicy = await buildInstalledToolPolicy(prisma, place, version.config, apps, body)
   assertExactlyOneModelChoice(body)
   const selection = await assertAgentModelSelection(prisma, {
+    sourceActor: actor,
     ...await deps.modelCatalogue(actor),
     actingUserId: actor.actor.actorId,
     model: body.model,

@@ -19,7 +19,7 @@ export type RecordedRequest = {
   json: unknown
 }
 
-export type ScriptedAnswer = { status?: number; json?: unknown; headers?: Record<string, string> }
+export type ScriptedAnswer = { status?: number; bytes?: Uint8Array; json?: unknown; headers?: Record<string, string> }
 
 export type XeroDouble = {
   requests: RecordedRequest[]
@@ -57,7 +57,9 @@ export const createXeroDouble = (answer: (request: RecordedRequest) => ScriptedA
     }
     requests.push(request)
     const scripted = answer(request) ?? { status: 404, json: { Message: 'No such route in the double' } }
-    return new Response(scripted.json === undefined ? null : JSON.stringify(scripted.json), {
+    const responseBody = scripted.bytes ? Buffer.from(scripted.bytes)
+      : scripted.json === undefined ? null : JSON.stringify(scripted.json)
+    return new Response(responseBody, {
       status: scripted.status ?? 200,
       headers: { 'content-type': 'application/json', ...scripted.headers },
     })

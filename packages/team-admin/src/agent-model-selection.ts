@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   listUserSubscriptions,
@@ -41,6 +42,7 @@ export { AgentModelSelectionError }
 export type AgentModelSelectionInput = {
   agentId?: string
   localInferenceBindingId?: string | null
+  sourceActor?: AuthorizedActionContext
   subscriptionSecrets?: SubscriptionSecretStore | null
   /** The tier asked for, on the organisation's models. Never sent with a pair. */
   modelTier?: AgentModelTier | null | undefined
@@ -180,7 +182,7 @@ export const assertAgentModelSelection = async (
   }
 
   const subscriptions = await listUserSubscriptions(
-    { prisma, secretStore: null },
+    { prisma, secretStore: null, sourceActor: input.sourceActor },
     { organizationId: input.organizationId, userId: ownerUserId },
   )
   const forProvider = subscriptions.filter((row) => row.provider === providerKey)
@@ -194,7 +196,8 @@ export const assertAgentModelSelection = async (
   const assertSubscriptionModel = async (subscriptionId: string) => {
     let catalog
     try {
-      catalog = await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
+      catalog = await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null,
+        sourceActor: input.sourceActor }, {
         subscriptionId, organizationId: input.organizationId, expectedOwnerUserId: ownerUserId,
       })
     } catch {

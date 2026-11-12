@@ -1010,3 +1010,10 @@ Exact connection cards, shared Apps forms and browser/native original-client com
 
 Board webhook admission uses the existing `test:board-source-authority` Turbo gate;
 see [admission, fan-out and compatibility checks](board-webhook-admission.md).
+
+## Subscription credential lifecycle and billing composition
+
+The [credential lifecycle guide](subscription-credential-lifecycle.md) covers
+original owner authority, immutable vault generations, device confirmation
+and cleanup, assured model prices, and Xero attachment/batch idempotency.
+It lists the focused Turbo gates and the existing on-screen recovery paths.

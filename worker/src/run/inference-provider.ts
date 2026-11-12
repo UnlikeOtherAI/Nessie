@@ -152,7 +152,7 @@ export const resolveStageProviderConfig = async (
       ownerUserId: input.subscription.ownerUserId, pin: funding.pin, ownerAuthority: funding.ownerAuthority,
     })
     const resolved = await resolveSubscriptionCredential(
-      { prisma, secretStore: input.subscription.secretStore },
+      { prisma, secretStore: input.subscription.secretStore, ownerAuthority: funding?.ownerAuthority },
       {
         expectedOwnerUserId: input.subscription.ownerUserId,
         organizationId: input.organizationId,

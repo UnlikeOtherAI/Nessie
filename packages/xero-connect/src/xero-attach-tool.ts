@@ -8,7 +8,7 @@ import { failure, outcomeFailure, respond, type XeroToolContext, type XeroToolRe
  * `bill_attach`: one stored file onto one supplier bill. The bytes come
  * from the loader the worker supplies, for the person the run acts for, and
  * go to Xero and nowhere else — never into a model's context. A file already
- * attached under the same name and size is reported, not uploaded twice, so a
+ * attached with the same name and bytes is reported, not uploaded twice, so a
  * retried call attaches once.
  */
 
@@ -61,10 +61,17 @@ export const billAttach = async (input: BillAttachInput, context: XeroToolContex
   if (listed.kind !== 'ok') return outcomeFailure(listed)
   const existing = listOf(listed.data, 'Attachments').find((attachment) => attachment.FileName === fileName)
   if (existing && amount(existing.ContentLength) === file.bytes.byteLength) {
-    return respond(session, {
-      attached: { billId: input.billId, attachmentId: text(existing.AttachmentID), fileName },
-      note: 'This file was already attached to the bill; nothing was uploaded again.',
+    const remote = await sendXeroRequest(session, {
+      method: 'GET', attachmentBytes: true,
+      url: xeroAccountingUrl(`/Invoices/${input.billId}/Attachments/${encodeURIComponent(fileName)}`),
     })
+    if (remote.kind === 'ok' && remote.data instanceof Uint8Array
+      && Buffer.from(file.bytes).equals(remote.data)) {
+      return respond(session, {
+        attached: { billId: input.billId, attachmentId: text(existing.AttachmentID), fileName },
+        note: 'This file was already attached to the bill; nothing was uploaded again.',
+      })
+    }
   }
   if (existing) {
     return failure(`The bill already has a different file named ${fileName}. Give fileName to attach this one `

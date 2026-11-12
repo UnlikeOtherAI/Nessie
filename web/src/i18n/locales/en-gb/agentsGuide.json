@@ -92,7 +92,15 @@
     "check": "UnlikeOtherAI system administrators can open <strong>Check access</strong> from an account or the agent’s <strong>Access</strong> tab to see what the agent can reach and why. Nessie checks that authority each time; being an organisation owner or admin alone does not enable this diagnostic.",
     "protected": "Cloud browser, project and other protected tools are for an organisation owner or admin to grant.",
     "figureAlt": "An agent’s Access, opened from Advanced, with switches for its tools and connected apps",
-    "figureCaption": "Access: each switch saves as you press it."
+    "figureCaption": "Access: each switch saves as you press it.",
+    "xero": {
+      "title": "Receipts and draft bills in Xero",
+      "steps": [
+        "Open the <strong>App Store</strong>, choose <strong>Xero</strong> and connect the Xero organisation you want the agent to use. On the connected app, open <strong>Agents with access</strong> and grant the agent the tools it needs.",
+        "Send the agent a receipt or choose a stored file it may read, and ask it to attach that file to the relevant supplier bill. If the bill already has the same filename, Nessie compares the contents. An identical file is not uploaded again; a different or unreadable file gives a conflict, so choose another filename.",
+        "Ask the agent to create a draft bill for a purchase. Repeating the same batch in a different order keeps its retry identity. If the result is uncertain, ask it to inspect the existing bills before trying again; provider retry protection is time-limited."
+      ]
+    }
   },
   "email": {
     "title": "Give it an email address",
@@ -119,6 +127,7 @@
       "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how hard it thinks. When they change it, your agent uses the new model from its next run.",
       "The models behind the levels also depend on where your organisation lets its models run; see <residency>Where your organisation’s models run</residency>.",
       "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
+      "Open <strong>Your settings</strong> → <strong>Connected accounts</strong> → <strong>AI plans</strong> to connect or reconnect a plan. For Grok, open the sign-in link, enter the code and confirm that the account shown is yours. Cancel abandons the attempt; if it expires, start again. If a refresh cannot be confirmed, Nessie asks you to reconnect instead of retrying the old sign-in. Your organisation’s credits are not used as a substitute.",
       "If no model is set up for where your team’s models may run, the model field says so. Choose one of your own models, or ask an owner or admin to change where models run.",
       "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
     ],

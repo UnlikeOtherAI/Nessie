@@ -4,7 +4,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentModelTierConfig } from './agent-model-tier-admission.js'
 import type { AgentModelReplacement } from '@nessie/schemas'
 import { resolveSubscriptionModels, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveLiveEntitlements, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import { assertAgentFieldAuthority, type AgentEditActor } from './agent-edit-authority.js'
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
@@ -23,18 +23,18 @@ export const prepareAgentModelReplacement = async (prisma: PrismaClient, input: 
   if (actor.userId !== binding.ownerUserId) throw stale()
   // Fetch current options without clearing provider-refusal restrictions. An
   // explicit account refresh, unlike this verification, may clear those.
-  await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
+  await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null,
+        sourceActor: actor.sourceActor }, {
     organizationId: actor.organizationId, subscriptionId: binding.subscriptionId,
     expectedOwnerUserId: actor.userId, expectedEpoch: binding.epoch, refreshMetadata: true,
   })
   await assertAgentModelSelection(prisma, {
-    config: input.config, subscriptionSecrets: input.subscriptionSecrets,
+    sourceActor: actor.sourceActor, config: input.config, subscriptionSecrets: input.subscriptionSecrets,
     actingUserId: actor.userId, ownerUserId: actor.userId, organizationId: actor.organizationId,
     model: input.model, provider: binding.provider, modelSubscriptionId: binding.subscriptionId,
   })
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId: actor.organizationId, userId: actor.userId, uoaIdentity: actor.uoaIdentity,
-  })
+  const entitlements = actor.sourceActor ? await resolveOriginalActorEntitlements(prisma, actor.sourceActor)
+    : await resolveLiveEntitlements(prisma, { organizationId: actor.organizationId, userId: actor.userId })
   return async (tx) => {
     await acquireAgentToolPolicyLock(tx, input.agentId)
     const agent = await tx.agent.findFirst({

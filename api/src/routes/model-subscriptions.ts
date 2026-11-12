@@ -118,7 +118,8 @@ export const registerModelSubscriptionRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  const coordinator = (): SubscriptionCoordinatorDeps => ({
+  const coordinator = (sourceActor: SubscriptionCoordinatorDeps['sourceActor']): SubscriptionCoordinatorDeps => ({
+    sourceActor,
     prisma,
     secretStore: deps.subscriptionSecrets ?? null,
   })
@@ -145,19 +146,27 @@ export const registerModelSubscriptionRoutes = (
   app.get('/api/model-subscriptions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const rows = await listUserSubscriptions(coordinator(), {
-      activeOnly: false,
-      organizationId: actorContext.tenant.organizationId,
-      userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(await Promise.all(rows.map(async (row) => ({
-      ...serializeSubscription(row),
-      ...(row.status === 'active' && !subscriptionProviderDisplayName(row.provider) ? await readSubscriptionModels(coordinator(), {
-        organizationId: actorContext.tenant.organizationId, subscriptionId: row.id,
-        expectedOwnerUserId: actorContext.actor.actorId,
-      }) : { models: [], source: 'unavailable', checkedAt: null,
-        error: subscriptionProviderDisplayName(row.provider) ? SERVER_CODEX_RETIRED_REASON : 'Reconnect this account to check its models.' }),
-    }))))
+    try {
+      const rows = await listUserSubscriptions(coordinator(actorContext), {
+        activeOnly: false,
+        organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
+      })
+      return createApiResponse(await Promise.all(rows.map(async (row) => {
+        const retired = subscriptionProviderDisplayName(row.provider)
+        const models = row.status === 'active' && !retired
+          ? await readSubscriptionModels(coordinator(actorContext), {
+            organizationId: actorContext.tenant.organizationId, subscriptionId: row.id,
+            expectedOwnerUserId: actorContext.actor.actorId,
+          })
+          : { models: [], source: 'unavailable', checkedAt: null,
+            error: retired ? SERVER_CODEX_RETIRED_REASON : 'Reconnect this account to check its models.' }
+        return { ...serializeSubscription(row), ...models }
+      })))
+    } catch (error) {
+      if (sendSubscriptionError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.post('/api/model-subscriptions/:id/models/refresh', async (request, reply) => {
@@ -169,7 +178,7 @@ export const registerModelSubscriptionRoutes = (
       account: rateLimitFor(deps.config, 'subscriptionDeviceAccount'), accountIdentity: actorContext.actor.actorId,
     })) return reply
     try {
-      return createApiResponse(await resolveSubscriptionModels(coordinator(), {
+      return createApiResponse(await resolveSubscriptionModels(coordinator(actorContext), {
         organizationId: actorContext.tenant.organizationId, subscriptionId: params.id,
         expectedOwnerUserId: actorContext.actor.actorId, forceRefresh: true,
       }))
@@ -186,7 +195,7 @@ export const registerModelSubscriptionRoutes = (
     if (!body) return reply
 
     try {
-      const { created, subscription } = await linkSubscription(coordinator(), {
+      const { created, subscription } = await linkSubscription(coordinator(actorContext), {
         bundle: { accessToken: body.apiKey },
         organizationId: actorContext.tenant.organizationId,
         providerKey: body.provider,
@@ -207,7 +216,8 @@ export const registerModelSubscriptionRoutes = (
         resourceType: 'model_subscription',
       })
       return reply.code(created ? 201 : 200).send(
-        createApiResponse({ ...serializeSubscription(subscription), ...await readSubscriptionModels(coordinator(), {
+        createApiResponse({ ...serializeSubscription(subscription),
+          ...await readSubscriptionModels(coordinator(actorContext), {
           organizationId: actorContext.tenant.organizationId, subscriptionId: subscription.id,
           expectedOwnerUserId: actorContext.actor.actorId,
         }) }),
@@ -246,7 +256,7 @@ export const registerModelSubscriptionRoutes = (
     if (!(await guardDevice(request, reply, actorContext.actor.actorId))) return reply
 
     try {
-      const started = await startDeviceAuthorization(coordinator(), {
+      const started = await startDeviceAuthorization(coordinator(actorContext), {
         organizationId: actorContext.tenant.organizationId,
         providerKey: body.provider,
         ...(body.subscriptionId ? { subscriptionId: body.subscriptionId } : {}),
@@ -267,7 +277,7 @@ export const registerModelSubscriptionRoutes = (
     if (!(await guardDevice(request, reply, actorContext.actor.actorId))) return reply
 
     try {
-      const result = await pollDeviceAuthorization(coordinator(), {
+      const result = await pollDeviceAuthorization(coordinator(actorContext), {
         organizationId: actorContext.tenant.organizationId,
         stateToken: body.stateToken,
         userId: actorContext.actor.actorId,
@@ -289,7 +299,7 @@ export const registerModelSubscriptionRoutes = (
     if (!body) return reply
 
     try {
-      const { created, subscriptionId } = await confirmDeviceAuthorization(coordinator(), {
+      const { created, subscriptionId } = await confirmDeviceAuthorization(coordinator(actorContext), {
         organizationId: actorContext.tenant.organizationId,
         stateToken: body.stateToken,
         userId: actorContext.actor.actorId,
@@ -313,7 +323,7 @@ export const registerModelSubscriptionRoutes = (
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
     if (!body) return reply
-    await cancelDeviceAuthorization(coordinator(), {
+    await cancelDeviceAuthorization(coordinator(actorContext), {
       organizationId: actorContext.tenant.organizationId,
       stateToken: body.stateToken,
       userId: actorContext.actor.actorId,
@@ -332,7 +342,7 @@ export const registerModelSubscriptionRoutes = (
     if (!params) return reply
 
     try {
-      await disconnectSubscription(coordinator(), {
+      await disconnectSubscription(coordinator(actorContext), {
         organizationId: actorContext.tenant.organizationId,
         subscriptionId: params.id,
         // Scoped to the acting user, so one member can never disconnect
