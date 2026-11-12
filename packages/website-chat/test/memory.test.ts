@@ -32,3 +32,16 @@ describe('what the browser remembers', () => {
     assert.equal(read.consentText, null)
   })
 })
+
+it('retains visitor proof after ending and persists the exact first-start request across tabs and reload', () => {
+  const saved = storage(), first = createMemory(saved, 'proof'), second = createMemory(saved, 'proof')
+  const proof = first.read()
+  assert.equal(second.read().visitorToken, proof.visitorToken)
+  const pendingStart = { visitorId: proof.visitorId, visitorToken: proof.visitorToken!,
+    clientStartId: '0123456789abcdef', message: 'ahoj', pageUrl: 'https://example.test/', language: 'cs' }
+  first.save({ pendingStart })
+  assert.deepEqual(createMemory(saved, 'proof').read().pendingStart, pendingStart)
+  first.clearConversation()
+  assert.equal(createMemory(saved, 'proof').read().visitorToken, proof.visitorToken)
+  assert.equal(first.read().pendingStart, null)
+})

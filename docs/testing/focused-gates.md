@@ -963,3 +963,7 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Public web identity and consent
+
+The public-web security candidate, isolated database regressions and browser journeys are listed in [public web security](public-web-security-candidate.md). Package/runtime verification stays on Maxis; legacy newsletter rollout is held pending discussion.

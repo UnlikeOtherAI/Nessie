@@ -2,7 +2,8 @@
   "purpose": {
     "title": "What dashboards are for",
     "text": [
-      "A dashboard shows live numbers from the services a project connects and from the project's own tickets: crashes per day, open issues, how much work was finished each week. Connected data can refresh on a schedule, every widget says how old its numbers are, and everyone in the project reads the same dashboard, so nobody rebuilds a report to answer the same question twice."
+      "A dashboard shows live numbers from the services a project connects and from the project's own tickets: crashes per day, open issues, how much work was finished each week. Connected data can refresh on a schedule, every widget says how old its numbers are, and everyone in the project reads the same dashboard, so nobody rebuilds a report to answer the same question twice.",
+      "Sharing a dashboard shares its saved results. It does not give viewers access to the underlying HTTP source, its credentials or its probe. Source owners and people explicitly granted source access manage that access separately."
     ]
   },
   "where": {

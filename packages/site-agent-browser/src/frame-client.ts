@@ -22,7 +22,7 @@ export type SiteAgentFrameTransport = {
   dismiss: () => void
   dispose: () => void
 }
-const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
+const failed = (error: string): SiteAgentResult => ({ status: error === 'outcome_unknown' ? 'outcome_unknown' : 'failed', error })
 
 /** This module never reads frame DOM, storage, cookies, API headers or authentication state. */
 export const connectSiteAgentFrame = (options: {
@@ -47,7 +47,7 @@ export const connectSiteAgentFrame = (options: {
   let page: EmbedPage | null = null
   const listeners = new Set<(page: EmbedPage) => void>()
   const visibilityListeners = new Set<(visible: boolean) => void>()
-  const pending = new Map<string, { finish: (result: SiteAgentResult) => void; timer: ReturnType<typeof setTimeout> }>()
+  const pending = new Map<string, { finish: (result: SiteAgentResult) => void; timer: ReturnType<typeof setTimeout>; dispatched: boolean }>()
   const send = (payload: Record<string, unknown>) => {
     if (!port || !page || disposed) return
     port.postMessage({ protocol: SITE_AGENT_EMBED_PROTOCOL, channelId, instanceId: page.instanceId,
@@ -57,7 +57,7 @@ export const connectSiteAgentFrame = (options: {
   const resources = createFrameResources(send, () => ready && visible && !disposed)
   const clear = (reason: string) => {
     for (const [id, item] of pending) {
-      clearTimeout(item.timer); item.finish(failed(reason)); pending.delete(id)
+      clearTimeout(item.timer); item.finish(failed(item.dispatched ? 'outcome_unknown' : reason)); pending.delete(id)
     }
   }
   const dispose = () => {
@@ -86,10 +86,15 @@ export const connectSiteAgentFrame = (options: {
       const cancel = () => {
         send({ type: 'cancel', requestId })
         const item = pending.get(requestId)
-        if (item) { clearTimeout(item.timer); pending.delete(requestId); item.finish(failed('cancelled')) }
+        if (item) {
+          clearTimeout(item.timer); pending.delete(requestId)
+          item.finish(failed(item.dispatched ? 'outcome_unknown' : 'cancelled'))
+        }
       }
       const timer = setTimeout(cancel, 15_000)
-      pending.set(requestId, { timer, finish: (result) => { signal?.removeEventListener('abort', cancel); finish(result) } })
+      pending.set(requestId, { timer, dispatched: type === 'execute', finish: (result) => {
+        signal?.removeEventListener('abort', cancel); finish(result)
+      } })
       signal?.addEventListener('abort', cancel, { once: true })
       send({ type, requestId, ...(action ? action : {}) })
     })

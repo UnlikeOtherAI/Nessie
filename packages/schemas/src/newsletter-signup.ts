@@ -448,6 +448,7 @@ export const NewsletterSubscriberAlertAgentsResponseSchema = z.object({
  */
 export const NEWSLETTER_CONSENT_WRITE_TOPIC = 'newsletter.consent-write'
 export const NewsletterConsentWriteJobSchema = z.object({
+  attemptId: z.string().uuid().optional(),
   at: z.string().datetime(),
   /** Lowercased. */
   email: z.string().min(3).max(320),

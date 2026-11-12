@@ -58,6 +58,11 @@ const canUseOriginalSource = async (prisma: Db, source: DashboardDataSource,
   actor: AuthorizedActionContext, userId: string): Promise<boolean> => {
   if (!await resolveDashboardActor(prisma, { organizationId: source.organizationId,
     userId, sourceActor: actor, teamId: source.teamId })) return false
+  if (source.createdBy !== userId && !await prisma.dashboardGrant.count({ where: {
+    organizationId: source.organizationId, resourceType: 'dashboard_source', resourceId: source.id,
+    subjectType: 'user', subjectId: userId, revokedAt: null,
+    OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+  } })) return false
   // The explicit local adapter preserves the original refresh membership rule.
   return Boolean(actor.actionContext.uoaIdentity) || await prisma.team.count({ where: {
     id: source.teamId ?? '', project: { organizationId: source.organizationId },

@@ -33,7 +33,7 @@ import { probeDashboardSource, type DashboardProbeResult } from '../probe.js'
 import { captureDashboardSourceEpoch, prepareDashboardSourceAuthority, consumeDashboardSourceAuthority } from './dashboard-source-authority.js'
 import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
 import {
-  dashboardSourceWhere, selectedDashboardSourceTeam, canReadDashboardSourceBasis,
+  dashboardSourceWhere, selectedDashboardSourceTeam, canReadDashboardSourceBasis, canAccessHttpSource, assertHttpSourceAccess,
 } from './dashboard-source-access.js'
 
 export type CredentialStore = {
@@ -119,6 +119,7 @@ export const createDashboardSource = async (
         where: { ...dashboardSourceWhere(context), id: input.sourceId, kind: 'http' },
       })
       if (!current) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
+      await assertHttpSourceAccess(dashboardTransactionContext(context, tx), current, 'manage')
       // An explicit edit may retire an old secret, but cannot adopt its authority.
       const needsCredential = Boolean(current.credentialRef)
       const source = await tx.dashboardDataSource.update({ where: { id: current.id }, data: {
@@ -185,6 +186,7 @@ export const listDashboardSources = async (context: DashboardContext) => {
     // credentialRef is deliberately absent from every read path.
     select: {
       id: true,
+      createdBy: true,
       name: true,
       kind: true,
       origin: true,
@@ -201,8 +203,9 @@ export const listDashboardSources = async (context: DashboardContext) => {
       material: { select: { accessBasis: true } },
     },
   })
-  const readable = await Promise.all(sources.map(async ({ material, ...source }) =>
-    source.kind !== 'static' || await canReadDashboardSourceBasis(context, material?.accessBasis) ? source : null))
+  const readable = await Promise.all(sources.map(async ({ material, createdBy, ...source }) =>
+    (source.kind === 'http' ? await canAccessHttpSource(context, { ...source, createdBy })
+      : await canReadDashboardSourceBasis(context, material?.accessBasis)) ? source : null))
   return readable.filter((source): source is NonNullable<typeof source> => source !== null)
 }
 
@@ -234,6 +237,7 @@ export const probeSource = async (
     if (!source || source.kind !== 'http' || !source.origin || !source.path || !source.transform) {
       throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
     }
+    await assertHttpSourceAccess(context, source)
     if ((input.origin !== undefined && input.origin !== source.origin)
       || (input.path !== undefined && input.path !== source.path)
       || (input.queryParams !== undefined && !isDeepStrictEqual(input.queryParams, source.queryParams))
@@ -319,6 +323,7 @@ export const setSourceCredential = async (
   if (!source || source.kind !== 'http' || !source.origin || !source.path) {
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   }
+  await assertHttpSourceAccess(context, source, 'manage')
   if (input.mode === 'header' && !input.headerName) {
     throw new DashboardServiceError(
       400,
@@ -341,6 +346,7 @@ export const setSourceCredential = async (
       if (!current || current.updatedAt.getTime() !== source.updatedAt.getTime()) {
         throw new DashboardServiceError(409, 'SOURCE_CHANGED', 'Save the credential again for the current source.')
       }
+      await assertHttpSourceAccess(dashboardTransactionContext(context, tx), current, 'manage')
       const next = await tx.dashboardDataSource.update({ where: { id: source.id }, data: {
         credentialRef: ref, credentialMode: input.mode, credentialHeader: input.headerName ?? null,
       } })
@@ -375,6 +381,7 @@ export const updateSourceEndpoint = async (
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   }
 
+  await assertHttpSourceAccess(context, source, 'manage')
   const nextOrigin = input.origin ?? source.origin
   const nextPath = input.path ?? source.path
   buildSourceUrl({ origin: nextOrigin, path: nextPath }, policy)
@@ -386,6 +393,7 @@ export const updateSourceEndpoint = async (
     if (current.updatedAt.getTime() !== source.updatedAt.getTime()) {
       throw new DashboardServiceError(409, 'SOURCE_CHANGED', 'Save the current source again.')
     }
+    await assertHttpSourceAccess(dashboardTransactionContext(context, tx), current, 'manage')
     const next = await tx.dashboardDataSource.update({ where: { id: source.id }, data: {
       origin: nextOrigin, path: nextPath,
       ...(changed && source.credentialRef ? { currentAuthorityEpochId: null,

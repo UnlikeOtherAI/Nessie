@@ -129,6 +129,7 @@ export const subscribeToNewsletterForm = async (
   const recorded = await recordNewsletterSignup(deps.prisma, form, {
     email: reading.email, flags, values: reading.values, ...newsletterSubscribePage(input.headers, input.adminOrigin),
   }, async () => await within('newsletterSignupAddress', address) && within('newsletterSignupAddressDay', address))
+  if (recorded === 'held') return refused(form.id, language, 'notAccepting')
   if (recorded === 'bounced') return refused(form.id, language, 'email', NEWSLETTER_SIGNUP_EMAIL_TAG)
   if (recorded === 'tooMany') return refused(form.id, language, 'tooMany')
   return accepted(recorded === 'already', reading.email)

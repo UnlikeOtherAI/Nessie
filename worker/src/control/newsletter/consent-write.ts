@@ -57,6 +57,7 @@ export type ConsentAuthority = Prisma.CommsCrmAuthorityGetPayload<{
 }>
 
 type Signup = {
+  attemptId: string
   email: string
   fields: z.infer<typeof NewsletterSignupFieldsSchema>
   id: string
@@ -80,21 +81,22 @@ export const readConsentAuthority = (prisma: PrismaClient, teamId: string): Prom
 
 /** The signup the job settles, in the state the job expects; null when it is gone, another's, or moved on. */
 const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob): Promise<Signup | null> => {
-  if (!job.signupId) return null
+  if (!job.signupId || !job.attemptId) return null
   const expected = job.state === 'confirmed' ? 'confirmed' : 'pending'
   const row = await prisma.newsletterSignup.findUnique({
     where: { id: job.signupId },
     select: {
-      email: true, id: true, organizationId: true, state: true, teamId: true, values: true,
-      form: { select: { fields: true, listId: true } },
+      currentAttemptId: true, email: true, id: true, organizationId: true, state: true, teamId: true, values: true,
     },
   })
-  if (!row || row.teamId !== job.teamId || row.email !== job.email || row.state !== expected) return null
-  const fields = NewsletterSignupFieldsSchema.safeParse(row.form.fields)
+  if (!row || row.currentAttemptId !== job.attemptId || row.teamId !== job.teamId || row.email !== job.email || row.state !== expected) return null
+  const attempt = await prisma.newsletterSignupAttempt.findUnique({ where: { id: job.attemptId } })
+  if (!attempt || attempt.signupId !== row.id) return null
+  const fields = NewsletterSignupFieldsSchema.safeParse(attempt.fields)
   if (!fields.success) throw new Error(`Signup form fields of signup ${row.id} do not parse.`)
   const values = ValuesSchema.safeParse(row.values ?? {})
   return {
-    email: row.email, fields: fields.data, id: row.id, listId: row.form.listId,
+    attemptId: attempt.id, email: row.email, fields: fields.data, id: row.id, listId: attempt.listId,
     organizationId: row.organizationId, teamId: row.teamId, state: expected,
     values: values.success ? values.data : {},
   }
@@ -120,7 +122,7 @@ const blockSignup = async (
   ref: { authorityId?: string; providerRecordId?: string } = {},
 ): Promise<void> => {
   await prisma.newsletterSignup.updateMany({
-    where: { id: signup.id, state: signup.state },
+    where: { id: signup.id, currentAttemptId: signup.attemptId, state: signup.state },
     data: { blockedCode: code, state: 'blocked', ...ref },
   })
 }
@@ -146,7 +148,7 @@ const addSignup = async (
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     const moved = await tx.newsletterSignup.updateMany({
-      where: { id: signup.id, state: 'confirmed' },
+      where: { id: signup.id, currentAttemptId: signup.attemptId, state: 'confirmed' },
       data: {
         addedAt: new Date(), addedByUserId: null, authorityId, blockedCode: null, providerRecordId: recordId,
         state: 'added', values: Prisma.DbNull,
@@ -214,7 +216,7 @@ export const writeNewsletterConsent = async (
   if (!answer.recordId) return blockSignup(prisma, signup, 'invalid')
   if (signup.state === 'pending') {
     await prisma.newsletterSignup.updateMany({
-      where: { id: signup.id, state: 'pending' },
+      where: { id: signup.id, currentAttemptId: signup.attemptId, state: 'pending' },
       data: recordRef(authority.id, answer.recordId),
     })
     return

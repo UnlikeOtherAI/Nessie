@@ -1,3 +1,4 @@
+import { WebsiteChatStartInputSchema } from '@nessie/schemas'
 /*
  * What the browser remembers under `localStorage['nessie-chat:' + key]`: the
  * visitor id (so a new conversation is the same visitor), the conversation
@@ -9,6 +10,7 @@
 
 export type Memory = {
   visitorId: string
+  pendingStart: import('@nessie/schemas').WebsiteChatStartInput | null
   conversationId: string | null
   visitorToken: string | null
   name: string | null
@@ -48,7 +50,8 @@ const parse = (raw: string | null): Memory | null => {
   return {
     visitorId,
     conversationId: conversationId && visitorToken ? conversationId : null,
-    visitorToken: conversationId && visitorToken ? visitorToken : null,
+    visitorToken,
+    pendingStart: WebsiteChatStartInputSchema.safeParse(record.pendingStart).data ?? null,
     name: text(record, 'name'),
     email: text(record, 'email'),
     consentAcceptedAt: text(record, 'consentAcceptedAt'),
@@ -68,8 +71,9 @@ export const createMemory = (storage: Storage | false, key: string): MemoryStore
   const slot = memoryKey(key)
   const fresh = (): Memory => ({
     visitorId: randomId(),
+    pendingStart: null,
     conversationId: null,
-    visitorToken: null,
+    visitorToken: randomId() + randomId(),
     name: null,
     email: null,
     consentAcceptedAt: null,
@@ -77,8 +81,10 @@ export const createMemory = (storage: Storage | false, key: string): MemoryStore
   })
   let current: Memory | null = null
   const read = (): Memory => {
-    if (current) return current
-    current = (storage ? parse(storage.getItem(slot)) : null) ?? fresh()
+    let saved: Memory | null = null
+    try { saved = storage ? parse(storage.getItem(slot)) : null } catch { /* Storage may be blocked. */ }
+    current = saved ?? current ?? fresh()
+    try { if (storage) storage.setItem(slot, JSON.stringify(current)) } catch { /* Keep in-memory proof. */ }
     return current
   }
   const write = (memory: Memory): Memory => {
@@ -95,6 +101,6 @@ export const createMemory = (storage: Storage | false, key: string): MemoryStore
   return {
     read,
     save: (patch) => write({ ...read(), ...patch }),
-    clearConversation: () => write({ ...read(), conversationId: null, visitorToken: null }),
+    clearConversation: () => write({ ...read(), conversationId: null, pendingStart: null }),
   }
 }

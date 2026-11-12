@@ -3,7 +3,8 @@
     "title": "What it is for",
     "text": [
       "A newsletter is one designed email sent once to one contact list, from your own mailbox. You build it from blocks, test it in your own inbox, send or schedule it, and see who opened it, what they clicked and who left.",
-      "Signup forms and contact forms are how people get onto your lists from your website. An agent can prepare a campaign for you, but only a person sends it."
+      "Signup forms and contact forms are how people get onto your lists from your website. An agent can prepare a campaign for you, but only a person sends it.",
+      "A signup confirmation applies to the list and fields captured when the person submitted it. Editing the form does not move that attempt to another list, and submitting an expired attempt again does not reactivate its old confirmation link."
     ]
   },
   "where": {

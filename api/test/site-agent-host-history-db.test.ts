@@ -1,3 +1,4 @@
+import { configureSiteAgentHostIdentity } from '../src/services/site-agent-host-authority.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -272,4 +273,26 @@ dbTest('a first-submission retry that reaches creation after the winner returns 
     assert.equal(await f.prisma.siteAgentHostConversation.count({where:{installationId:f.installation.id}}),1)
     assert.equal(await f.prisma.siteAgentHostTurn.count({where:{clientTurnId:request.clientTurnId}}),1)
   } finally {release();await retry?.catch(()=>undefined);await f.close()}
+})
+
+dbTest('history survives same-tenant rotation but never a tenant rebind or ambiguous legacy attribution', async () => {
+  const f = await hostFixture()
+  try {
+    const a = await actorFor(f), instanceId = randomUUID()
+    const accepted = await startHostTurn(f.deps, a, { instanceId, clientTurnId: randomUUID(), text: 'Tenant A' })
+    await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,
+      { publicKey: f.publicKey, externalTenantRef: f.tenant, enabled: true })
+    const rotated = await actorFor(f)
+    assert.equal((await listHostConversations(f.deps, rotated)).conversations.length, 1)
+    await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,
+      { publicKey: f.publicKey, externalTenantRef: 'tenant_b', enabled: true })
+    const b = await actorFor(f, { tenant: 'tenant_b' })
+    assert.equal((await listHostConversations(f.deps, b)).conversations.length, 0)
+    await assert.rejects(readHostConversation(f.deps, b, { conversationId: accepted.conversationId, instanceId }))
+    await assert.rejects(startHostTurn(f.deps, b, { conversationId: accepted.conversationId,
+      instanceId, clientTurnId: randomUUID(), text: 'Continue A' }))
+    await f.prisma.siteAgentHostConversation.update({ where: { id: accepted.conversationId },
+      data: { identityNamespace: null } })
+    assert.equal((await listHostConversations(f.deps, b)).conversations.length, 0)
+  } finally { await f.close() }
 })

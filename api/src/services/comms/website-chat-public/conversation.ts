@@ -15,7 +15,7 @@ import type { ConversationSnapshot } from './responder.js'
  * address or an id other than the message's own.
  */
 
-const TOKEN = /^Bearer ([A-Za-z0-9_-]{43})$/
+const TOKEN = /^Bearer ([A-Za-z0-9_-]{43}|[a-f0-9]{64})$/
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CURSOR = /^(\d{1,19})\.(agent|person|waiting)\.(open|resolved)$/
 
