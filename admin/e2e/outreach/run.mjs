@@ -18,6 +18,7 @@ import { walkBatchFields } from './batch-fields-flow.mjs'
  * throws one for any request the contract would refuse.
  */
 const output = resolve(process.env.OUTREACH_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/outreach'))
+const capture = process.argv.includes('--capture')
 const FIXTURE = `${ADMIN_URL}/e2e/outreach/index.html`
 const page = (path, query = '') => `path=${encodeURIComponent(path)}${query ? `&${query}` : ''}`
 const batch = (serial) => `/comms/outreach/batches/40000000-0000-4000-8000-${String(serial).padStart(12, '0')}`
@@ -66,6 +67,7 @@ const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_UI_CATALOG_
 const browser = await launchBrowser()
 let shots = 0
 const shoot = async (tab, name, options = {}) => {
+  if (!capture) return
   await tab.waitForTimeout(400)
   await tab.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
   shots += 1
@@ -87,7 +89,7 @@ const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact:
 const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 300_000 })
 
 try {
-  await mkdir(output, { recursive: true })
+  if (capture) await mkdir(output, { recursive: true })
   for (const width of widths) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', timezoneId: 'Europe/London',
       viewport: { height: 900, width } })
@@ -201,7 +203,8 @@ try {
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
   }
-  console.log(`Outreach suite passed: ${shots} pictures in ${output}`)
+  console.log(capture ? `Outreach suite passed: ${shots} pictures in ${output}`
+    : 'Outreach suite passed: screenshot capture disabled')
 } catch (error) {
   console.error(admin.output().slice(-4000))
   throw error

@@ -19,6 +19,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * error. Run with `pnpm --filter @nessie/admin test:e2e:outbox`.
  */
 const output = resolve(process.env.OUTBOX_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/outbox'))
+const capture = process.argv.includes('--capture')
+let shots = 0
 const FIXTURE = `${ADMIN_URL}/e2e/outbox/index.html`
 const page = (path, query = '') => `path=${encodeURIComponent(path)}${query ? `&${query}` : ''}`
 // The fixture's stable ids (e2e/outbox/mock-data.ts → ID).
@@ -75,12 +77,14 @@ const assertMessageFirst = async (tab, width) => {
   }
 }
 const shoot = async (tab, name, fullPage = true) => {
+  if (!capture) return
   await tab.waitForTimeout(300)
   await tab.screenshot({ animations: 'disabled', fullPage, path: resolve(output, name) })
+  shots += 1
 }
 
 try {
-  await mkdir(output, { recursive: true })
+  if (capture) await mkdir(output, { recursive: true })
   for (const width of widths) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', timezoneId: 'Europe/London',
       viewport: { height: 900, width } })
@@ -203,7 +207,7 @@ try {
     await context.close()
   }
   if (errors.length > 0) throw new Error(`Page errors:\n${errors.join('\n')}`)
-  console.log(`outbox e2e: ${widths.length * (SCREENS.length + 8)} screenshots in ${output}`)
+  console.log(capture ? `outbox e2e: ${shots} screenshots in ${output}` : 'outbox e2e: screenshot capture disabled')
 } finally {
   await browser.close()
   await stopProcess(admin)

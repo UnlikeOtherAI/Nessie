@@ -9,6 +9,7 @@ const root = resolve(import.meta.dirname, '..', '..', '..')
 const apiUrl = `http://localhost:${process.env.NESSIE_API_PORT ?? '5454'}`
 const adminUrl = `http://localhost:${process.env.NESSIE_ADMIN_PORT ?? '5455'}`
 const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-html', 'after.png')
+const capture = process.argv.includes('--capture')
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 
@@ -115,8 +116,10 @@ const main = async () => {
     const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.match(bytes, /assets\/report\.css/, 'stylesheet link survives save')
     assert.match(bytes, /Edited visually/, 'edited body survives save')
-    await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
-    await page.screenshot({ path: screenshot })
+    if (capture) {
+      await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
+      await page.screenshot({ path: screenshot })
+    }
     console.log('knowledge-html e2e: passed')
   } finally {
     await browser?.close()

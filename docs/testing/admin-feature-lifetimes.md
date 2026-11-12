@@ -56,6 +56,9 @@ exported isolated DATABASE_URL for package tests. No native inputs changed.
   session replacement, denial, inactive canvases and every clickable remote key.
 - Existing admin journeys: test:e2e:knowledge-html, test:e2e:outreach,
   test:e2e:outbox, test:e2e:browser-cloud, test:e2e:telephone-profile.
+  HTML, Outreach, Outbox and telephone journeys capture no images by default.
+  Their `--capture` option is for separately budgeted evidence; full Outreach
+  and Outbox runs exceed this PR's 20-image limit, so keep it off for verification.
 - API telephone lifecycle and UOA telephone suites; schema public-contract tests.
 - Use the real Documents, Outreach, Browser, Outbox and Settings doorways manually.
   Verify delayed HTML assets, token rotation and concurrent save conflict; two-client

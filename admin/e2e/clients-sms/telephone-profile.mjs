@@ -8,7 +8,8 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
 const artifacts = process.env.SMS_SHOTS_DIR ?? join(homedir(), '.nessie/testing/clients-sms-admin')
-await mkdir(artifacts, { recursive: true })
+const capture = process.argv.includes('--capture')
+if (capture) await mkdir(artifacts, { recursive: true })
 const control = async (body) => {
   const response = await fetch('http://127.0.0.1:' + ports.api + '/__sms-review/control', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
@@ -52,7 +53,7 @@ try {
       .waitFor()
     assert.equal(await section.getByText('Your existing verified number stays active until this number is verified.')
       .count(), 0, 'A first number has no older verified number to preserve')
-    await section.screenshot({ path: join(artifacts, `telephone-no-sender-${width}.png`),
+    if (capture) await section.screenshot({ path: join(artifacts, `telephone-no-sender-${width}.png`),
       animations: 'disabled' })
 
     await control({ telephoneSenderReady: true })
@@ -81,7 +82,7 @@ try {
       'Profile fits the viewport')
     assert.ok(await section.evaluate((element) => element.scrollWidth <= element.clientWidth),
       'Telephone settings fit the viewport')
-    await section.screenshot({ path: join(artifacts, `telephone-verified-${width}.png`),
+    if (capture) await section.screenshot({ path: join(artifacts, `telephone-verified-${width}.png`),
       animations: 'disabled' })
     await control({ seedCall: true })
     await page.reload()
@@ -89,7 +90,7 @@ try {
     await page.getByRole('button', { name: 'Call history', exact: true }).click()
     await page.getByText('Hello, this is your assistant.', { exact: false }).waitFor()
     await section.evaluate((element) => element.scrollIntoView({ block: 'start' }))
-    await page.screenshot({ path: join(artifacts, `telephone-profile-history-${width}.png`),
+    if (capture) await page.screenshot({ path: join(artifacts, `telephone-profile-history-${width}.png`),
       fullPage: true, animations: 'disabled' })
     const calls = (await control({})).telephoneCalls
     assert.equal(calls.filter((call) => call.path.endsWith('/start')).length, 1)
@@ -107,7 +108,7 @@ try {
     console.error('Profile URL:', activePage.url())
     console.error('Visible content:', (await activePage.locator('body').innerText().catch(() => '')).slice(0, 1800))
     console.error('Browser errors:', errors)
-    await activePage.screenshot({ path: join(artifacts, 'telephone-profile-failure.png'),
+    if (capture) await activePage.screenshot({ path: join(artifacts, 'telephone-profile-failure.png'),
       fullPage: true }).catch(() => {})
   }
   throw error
