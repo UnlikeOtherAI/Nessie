@@ -64,7 +64,7 @@ dbTest('interrupted archive stages resume once; derived names retain the complet
     assert.equal(listing.some(row => row.id === folder.id), false)
     const found = await provider.searchPages({ organizationId: seed.organizationId, spaceId: seed.projectSpaceId,
       query: 'Secret folder', disclosureViewer: denied })
-    assert.equal(found.items.length, 0)
+    assert.equal(found.data.length, 0)
     assert.deepEqual(await extractKnowledgeArchive(deps, input), { folderId: folder.id, title: 'Still private' })
     await provider.archivePage(seed.organizationId, folder.id)
     await assert.rejects(extractKnowledgeArchive(deps, input), /Extracted folder is no longer available/)
