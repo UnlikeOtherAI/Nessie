@@ -473,7 +473,6 @@ export default [
       'packages/runtime/src/uoa-delegated-identity.ts', // (c) `fetchImpl?: typeof fetch` DI seam; production passes the pinned transport.
       'packages/runtime/src/ledger-identity.ts', // (c) `fetchImpl?: typeof fetch` DI seam; fixed Ledger host in production.
       'packages/runtime/src/deepsignal-mcp-identity.ts', // (c) `fetchImpl?: typeof fetch` DI seam awaiting the W3 migration batch.
-      'packages/runtime/src/inference/connectors/openai.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
       'packages/runtime/src/inference/connectors/codex.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
       'packages/client-core/src/pkce.ts', // (b) desktop/mobile shell → our own API's authorize-url endpoint.
       'packages/client-core/src/auth-session-api.ts', // (b) desktop/mobile shell session calls → our own configured API base URL.

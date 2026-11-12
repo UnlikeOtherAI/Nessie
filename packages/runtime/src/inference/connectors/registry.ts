@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL_BASE_URLS } from '@nessie/config'
 import type {
   ConnectorRegistry,
   ModelProviderConfig,
@@ -19,7 +20,7 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
     ['kimi', createKimiConnector],
     ['deepseek', (config) => createOpenAiLikeConnector('deepseek', {
       ...config,
-      baseUrl: config.baseUrl ?? 'https://api.deepseek.com/v1',
+      baseUrl: config.baseUrl ?? DEFAULT_MODEL_BASE_URLS.deepseek,
     })],
     ['openai', (config) => usesLedgerResponses(config)
       ? createLedgerOpenAiConnector(config)

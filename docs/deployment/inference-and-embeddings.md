@@ -33,6 +33,34 @@ production default does not route through OpenRouter. A rejected provider
 connection is repaired at its own service; Nessie never silently swaps a run
 onto another provider or funding lane.
 
+Provider requests do not follow HTTP redirects. Configure the final API base
+URL. Custom model and embedding URLs must resolve to public addresses when a
+request is sent; passing the provider form's URL check does not grant later
+access to a private or local address. Chat, streamed/raw completions, health
+checks and both embedding methods enforce the same destination boundary.
+The exact installation-owned Ledger origin retains its trusted network route.
+
+### Credentials belong to their destination
+
+For a custom chat endpoint, configure `NESSIE_MODEL_BASE_URL` and its explicit
+`NESSIE_MODEL_API_KEY` together (or `model.baseUrl` and `model.apiKey` in the
+installation configuration). The deployment URL takes precedence over an
+organisation provider's URL, including when it routes through Ledger.
+
+Legacy `OPENAI_CHAT_API_KEY` / `OPENAI_API_KEY`, `DEEPSEEK_API_KEY` and
+`KIMI_API_KEY` authenticate only their code-owned vendor origins. Setting a
+different model URL in the file, environment or CLI does not carry those keys
+there. An organisation provider URL also cannot inherit the installation's
+key by naming a compiled provider. Old environment-reference bindings are
+retired and are never dereferenced; the existing binding-create refusal stays
+in place. Custom routing is configured by the installation operator, not by
+creating another environment-reference binding.
+
+Before upgrading a custom-proxy installation, set its explicit URL/key pair
+and check it using the existing Models connection check and a conversation.
+A missing destination credential refuses the call before any network request;
+it does not try a different provider or funding lane.
+
 The base URL and credential are unchanged: the configured Ledger base URL has
 its path rewritten to the service id, and the same Ledger app key authenticates
 it. A person's own model (a personal plan, or a model on their computer) is
@@ -123,10 +151,13 @@ lexical-only` and carried on, so memory recall and knowledge-base search
 silently ran without vectors.
 Leave the block unset and embeddings follow chat exactly as they did before it
 existed. `NESSIE_EMBEDDING_BASE_URL` / `NESSIE_EMBEDDING_API_KEY` point
-embeddings at a different host entirely (a self-hosted inference box, say); a
-signed `X-Nessie-Context` / `X-UOA-Delegation` pair is **not** sent to a host
-that differs from the chat host, so a third-party embedding endpoint never
-receives a delegation assertion.
+embeddings at a different public host entirely. A different effective origin
+requires an explicit `NESSIE_EMBEDDING_API_KEY`; omitting it is a configuration
+error before dispatch, never permission to reuse the chat bearer. Origin means
+scheme, hostname and port. A provider-only override that changes the default
+origin also needs its own key. Adapter paths on the same Ledger origin can
+still share the Ledger key. A signed `X-Nessie-Context` / `X-UOA-Delegation`
+pair is withheld from a different origin, even when its explicit key is set.
 
 **The vector width is coupled to the schema.** `thoughts.embedding`,
 `thought_recalls.query_embedding`, and `knowledge_page_chunks.embedding` are

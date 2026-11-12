@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { ModelConfig, ModelProvider } from '@nessie/config'
-import { resolveStageApiKey } from './inference.js'
+import { resolveStageApiKey } from './inference-provider.js'
 
 const ledgerConfig = (provider: ModelProvider): ModelConfig => ({
   apiKey: 'nessie-ledger-app-api-key',
@@ -27,7 +27,6 @@ test('Ledger routing never forwards provider bindings or direct-provider keys', 
     for (const provider of ['openai', 'kimi', 'deepseek'] as const) {
       assert.equal(
         resolveStageApiKey({
-          authSecretRef: 'TEST_PROVIDER_BINDING',
           modelConfig: ledgerConfig(provider),
           runtimeProvider: provider,
         }),
@@ -51,7 +50,6 @@ test('Ledger routing never forwards provider bindings or direct-provider keys', 
 test('Ledger routing fails closed when Nessie\'s app API key is absent', () => {
   assert.equal(
     resolveStageApiKey({
-      authSecretRef: null,
       modelConfig: { ...ledgerConfig('openai'), apiKey: undefined },
       runtimeProvider: 'openai',
     }),
@@ -59,14 +57,13 @@ test('Ledger routing fails closed when Nessie\'s app API key is absent', () => {
   )
 })
 
-test('provider-record Ledger routing never substitutes its bound direct key', () => {
+test('a provider-record Ledger URL cannot claim a key without a deployment Ledger binding', () => {
   const previous = process.env.TEST_PROVIDER_BINDING
   process.env.TEST_PROVIDER_BINDING = 'bound-direct-secret'
 
   try {
     assert.equal(
       resolveStageApiKey({
-        authSecretRef: 'TEST_PROVIDER_BINDING',
         baseUrl: 'https://ledger.unlikeotherai.com/v1/kimi',
         modelConfig: {
           ...ledgerConfig('kimi'),
@@ -74,7 +71,7 @@ test('provider-record Ledger routing never substitutes its bound direct key', ()
         },
         runtimeProvider: 'kimi',
       }),
-      'nessie-ledger-app-api-key',
+      '',
     )
   } finally {
     if (previous === undefined) {

@@ -37,6 +37,7 @@ export const actorContext: AuthorizedActionContext = {
 
 export const modelConfig: ModelConfig = {
   apiKey: 'ledger-proxy-token',
+  baseUrl: 'https://ledger.unlikeotherai.com/v1',
   backends: [],
   maxTokens: 2048,
   modelName: 'gpt-5-mini',

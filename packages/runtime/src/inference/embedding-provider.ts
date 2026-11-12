@@ -1,4 +1,5 @@
 import type { ModelProviderConfig } from './types.js'
+import { defaultModelBaseUrl, sameModelOrigin } from '@nessie/config'
 import { DEFAULT_EMBEDDING_MODEL } from './connectors/openai-chat-protocol.js'
 
 /**
@@ -7,9 +8,8 @@ import { DEFAULT_EMBEDDING_MODEL } from './connectors/openai-chat-protocol.js'
  * Chat and embeddings are separate capabilities that happen to share a client.
  * A deployment routing chat at DeepSeek has no embeddings endpoint at all
  * (Ledger answers `embeddings is not allowed for deepseek`), so the embedding
- * destination has to be nameable on its own. Every field is optional: unset
- * fields inherit the chat provider, and an override with nothing set leaves the
- * embedding path exactly as it was.
+ * destination has to be nameable on its own. Credentials inherit only within
+ * the same authenticated origin; a different origin needs its own explicit key.
  */
 export type EmbeddingProviderOverride = {
   provider?: ModelProviderConfig['provider']
@@ -61,12 +61,22 @@ export const resolveEmbeddingProvider = (
     return { config: null, model }
   }
 
+  const effectiveProvider = provider ?? chat.provider
+  const effectiveBaseUrl = baseUrl ?? chat.baseUrl
+  const sameDestination = sameModelOrigin(
+    effectiveBaseUrl ?? defaultModelBaseUrl(effectiveProvider),
+    chat.baseUrl ?? defaultModelBaseUrl(chat.provider),
+  )
+  if (!apiKey && !sameDestination) {
+    throw new Error('A separate embedding destination requires NESSIE_EMBEDDING_API_KEY (embedding.apiKey).')
+  }
+
   return {
     config: {
       apiKey: apiKey ?? chat.apiKey,
-      baseUrl: baseUrl ?? chat.baseUrl,
+      baseUrl: effectiveBaseUrl,
       modelName: model,
-      provider: provider ?? chat.provider,
+      provider: effectiveProvider,
       serviceId: serviceId ?? provider ?? chat.serviceId ?? chat.provider,
     },
     model,
@@ -86,9 +96,5 @@ export const isSameInferenceHost = (
   right: string | undefined,
 ): boolean => {
   if (!left || !right) return !left && !right
-  try {
-    return new URL(left).origin === new URL(right).origin
-  } catch {
-    return false
-  }
+  return sameModelOrigin(left, right)
 }

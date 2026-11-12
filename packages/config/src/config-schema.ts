@@ -115,9 +115,8 @@ export type ModelConfig = z.infer<typeof ModelConfigSchema>
 // Embeddings do not have to come from the chat provider. Chat routes through
 // whichever model the deployment picked (DeepSeek, Kimi, …); embeddings need a
 // provider that actually serves an embeddings endpoint at the width
-// `EMBEDDING_DIMENSIONS` pins. Every field is optional and every unset field
-// falls back to the chat provider's, so a deployment that configures none of
-// these embeds exactly as it did before this block existed.
+// `EMBEDDING_DIMENSIONS` pins. Unset fields inherit chat; the runtime permits
+// credential inheritance only within the same effective authenticated origin.
 export const EmbeddingProviderSchema = z.enum([
   'openai',
   'kimi',

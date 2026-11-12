@@ -211,6 +211,7 @@ test('signed identity reaches a Ledger-routed embedding host', async () => {
       client.close()
 
       assert.equal(calls[0]!.headers.get('x-nessie-context'), 'signed-context')
+      assert.equal(calls[0]!.headers.get('authorization'), 'Bearer lk_test')
     },
   )
 })
@@ -238,8 +239,48 @@ test('signed identity is withheld from an embedding host that is not Ledger', as
         'https://embeddings.internal.example/v1/embeddings',
       )
       assert.equal(calls[0]!.headers.get('x-nessie-context'), null)
+      assert.equal(calls[0]!.headers.get('authorization'), 'Bearer local-key')
     },
   )
+})
+
+test('a separate embedding origin without its explicit key fails before any dispatch', async () => {
+  await withFetchStub(() => embeddingResponse('fixture'), async (calls) => {
+    for (const baseUrl of ['https://embedding.example/v1', 'http://ledger.unlikeotherai.com/v1/jina',
+      'https://ledger.unlikeotherai.com:444/v1/jina']) {
+      for (const apiKey of [undefined, '', '  ']) {
+        assert.throws(() => createModelClient(LEDGER_DEEPSEEK_CHAT, {
+          embedding: { ...JINA_OVERRIDE, baseUrl, apiKey },
+        }), /NESSIE_EMBEDDING_API_KEY/)
+      }
+    }
+    assert.deepEqual(calls, [])
+  })
+})
+
+test('embedding credential inheritance compares effective defaults when no base URLs are set', () => {
+  const chat: ModelProviderConfig = { provider: 'deepseek', apiKey: 'deepseek-sentinel' }
+  assert.throws(() => resolveEmbeddingProvider(chat, { provider: 'openai' }), /NESSIE_EMBEDDING_API_KEY/)
+  assert.throws(() => resolveEmbeddingProvider(chat, { provider: 'openai-compatible' }), /NESSIE_EMBEDDING_API_KEY/)
+  assert.equal(resolveEmbeddingProvider({ provider: 'openai', apiKey: 'openai-sentinel' }, {
+    baseUrl: 'https://api.openai.com:443/v1',
+  }).config?.apiKey, 'openai-sentinel')
+})
+
+test('a provider-only embedding switch uses its explicit key and withholds the chat signer', async () => {
+  await withFetchStub(() => embeddingResponse('fixture'), async (calls) => {
+    const client = createModelClient({ provider: 'deepseek', apiKey: 'deepseek-sentinel' }, {
+      embedding: { provider: 'openai', apiKey: 'embedding-sentinel' },
+      requestHeaders: async () => ({ 'X-Nessie-Context': 'chat-sentinel' }),
+      systemComponent: 'test-embedding-service',
+    })
+    try { await client.embed('Synthetic input.', { usage: LEDGER_ATTRIBUTION }) }
+    finally { client.close() }
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0]!.url, 'https://api.openai.com/v1/embeddings')
+    assert.equal(calls[0]!.headers.get('authorization'), 'Bearer embedding-sentinel')
+    assert.equal(calls[0]!.headers.get('x-nessie-context'), null)
+  })
 })
 
 test('two Ledger adapter paths are one host; a different origin is not', () => {

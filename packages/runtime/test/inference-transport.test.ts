@@ -77,29 +77,24 @@ test('a slow answer is waited for as long as the limit allows, and a silent one 
     (error.cause as { code?: string } | undefined)?.code === 'UND_ERR_BODY_TIMEOUT')
 })
 
-test('a provider chat request travels on the inference transport; a health check does not', async (t) => {
-  const sent: Array<{ dispatcher: unknown; url: string }> = []
-  t.mock.method(undici, 'fetch', async (url: string, init: { dispatcher?: unknown }) => {
-    sent.push({ dispatcher: init.dispatcher, url: String(url) })
+test('Ledger chat and health refuse redirects, retaining their separate transport clocks', async (t) => {
+  const sent: Array<{ dispatcher: unknown; redirect?: string; url: string }> = []
+  t.mock.method(undici, 'fetch', async (url: string, init: { dispatcher?: unknown; redirect?: string }) => {
+    sent.push({ dispatcher: init.dispatcher, redirect: init.redirect, url: String(url) })
     return Response.json({ choices: [{ finish_reason: 'stop', message: { content: 'Ahoj.' } }] })
   })
-  const checked: string[] = []
-  const realFetch = globalThis.fetch
-  globalThis.fetch = (async (url: string) => {
-    checked.push(String(url))
-    return Response.json({ data: [] })
-  }) as typeof fetch
-  t.after(() => { globalThis.fetch = realFetch })
 
   const connector = createOpenAiLikeConnector('openai', {
-    apiKey: 'fixture', baseUrl: 'https://ledger.example/v1', modelName: 'gpt-5-mini', provider: 'openai',
+    apiKey: 'fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1', modelName: 'gpt-5-mini', provider: 'openai',
   })
   const answer = await connector.fetchCompletion({ messages: [{ content: 'ahoj, jak se máš?', role: 'user' }] })
   assert.equal(answer.status, 200)
-  assert.deepEqual(sent.map((request) => request.url), ['https://ledger.example/v1/chat/completions'])
+  assert.deepEqual(sent.map((request) => request.url), ['https://ledger.unlikeotherai.com/v1/chat/completions'])
   assert.equal(sent[0]!.dispatcher, inferenceDispatcher(), 'on the idle-limit dispatcher')
 
   await connector.checkHealth()
-  assert.equal(sent.length, 1, 'a health check is not inference and keeps its own transport')
-  assert.deepEqual(checked, ['https://ledger.example/v1/models'])
+  assert.equal(sent.length, 2)
+  assert.equal(sent[1]!.url, 'https://ledger.unlikeotherai.com/v1/models')
+  assert.equal(sent[1]!.dispatcher, undefined, 'health retains ordinary transport clocks')
+  assert.ok(sent.every(request => request.redirect === 'manual'))
 })

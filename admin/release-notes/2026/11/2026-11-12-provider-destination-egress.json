@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep model requests on their configured destination",
+  "changes": [
+    "Model requests, connection checks and embeddings validate provider addresses at dispatch and refuse redirects.",
+    "Custom model destinations require an explicit deployment URL/key pair. A separate embedding origin requires its own key; neither can inherit a key meant for another destination."
+  ]
+}

@@ -1,4 +1,5 @@
 import type { ProviderReasoningEffort } from '@nessie/schemas'
+import { defaultModelBaseUrl } from '@nessie/config'
 import {
   isSameInferenceHost,
   resolveEmbeddingProvider,
@@ -173,8 +174,8 @@ export const createModelClient = (
   // posted to it. Same host (Ledger's `/v1/jina` beside `/v1/deepseek`) is the
   // same destination, so it signs exactly as chat does.
   const embeddingSigner = isSameInferenceHost(
-    embedding.config?.baseUrl ?? config.baseUrl,
-    config.baseUrl,
+    embedding.config?.baseUrl ?? config.baseUrl ?? defaultModelBaseUrl(embedding.config?.provider ?? config.provider),
+    config.baseUrl ?? defaultModelBaseUrl(config.provider),
   )
     ? requestHeaders
     : undefined

@@ -14,6 +14,7 @@ import {
 import { assertLocalOnlyCapability, FILESYSTEM_STORAGE } from './local-only.js'
 import { parseEncryptionKeyRingEnv } from './encryption-key-ring.js'
 import { parseOriginAllowlist } from './origin-allowlist.js'
+import { resolveDefaultModelApiKey } from './model-destination.js'
 
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
@@ -471,19 +472,8 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     setByPath(overrides, 'model.modelName', modelName)
   }
 
-  const modelApiKey =
-    firstNonEmpty(env.NESSIE_MODEL_API_KEY) ??
-    (modelProvider === 'kimi'
-      ? env.KIMI_API_KEY
-      : modelProvider === 'deepseek'
-          ? env.DEEPSEEK_API_KEY
-        : modelProvider === 'openai'
-          ? env.OPENAI_CHAT_API_KEY ?? env.OPENAI_API_KEY
-          : undefined)
-
-  if (modelApiKey !== undefined) {
-    setByPath(overrides, 'model.apiKey', modelApiKey)
-  }
+  const modelApiKey = firstNonEmpty(env.NESSIE_MODEL_API_KEY)
+  if (modelApiKey !== undefined) setByPath(overrides, 'model.apiKey', modelApiKey)
 
   // Parse comma-separated NESSIE_MODEL_BACKENDS into a string[] for model.backends
   if (env.NESSIE_MODEL_BACKENDS !== undefined) {
@@ -552,6 +542,9 @@ export const loadConfig = (options: LoadConfigOptions = {}): NessieConfig => {
   }
 
   const config = NessieConfigSchema.parse(merged)
+  // Resolve legacy vendor keys only after file, environment and CLI URLs have
+  // been merged. A custom destination must supply its own explicit key.
+  config.model.apiKey ??= resolveDefaultModelApiKey(config.model.provider, config.model.baseUrl, env)
 
   // Invariant 7 (docs/standards/horizontal-scaling/overview.md). This is the one
   // single-host capability that is configuration, and both the API and the

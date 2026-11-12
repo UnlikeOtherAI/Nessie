@@ -1,8 +1,9 @@
 import { serializeProviderWire } from './provider-wire.js'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import { DEFAULT_MODEL_BASE_URLS } from '@nessie/config'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
-import { safeFetch, type SafeFetchOptions } from '../../url-safety.js'
-import { inferenceDispatcherTimeouts, inferenceTransport } from '../inference-transport.js'
+import type { SafeFetchOptions } from '../../url-safety.js'
+import { inferenceTransport } from '../inference-transport.js'
 import type {
   ModelCapabilitySnapshot,
   ModelProviderConfig,
@@ -39,7 +40,7 @@ import { OpenAiProtocolError, OpenAiStreamTransportError } from './openai-tool-p
 import { applyReasoningDialect, resolveReasoningDialect } from './reasoning-dialect.js'
 import { applyVercelAnthropicContinuation } from './vercel-anthropic-messages.js'
 
-/** Internal test seam for the pinned direct-DeepSeek transport. */
+/** Internal test seam for the pinned provider transport. */
 export type OpenAiLikeConnectorOptions = {
   pinnedFetchOptions?: SafeFetchOptions
 }
@@ -53,7 +54,7 @@ export const createOpenAiLikeConnector = (
     throw new Error('OPENAI_API_KEY / OPENAI_CHAT_API_KEY is not set')
   }
 
-  const baseUrl = config.baseUrl ?? 'https://api.openai.com/v1'
+  const baseUrl = (config.baseUrl ?? DEFAULT_MODEL_BASE_URLS.openai).replace(/\/+$/, '')
   const ledgerRouted = isLedgerEndpoint(baseUrl)
   const headers = {
     ...(config.extraHeaders ?? {}),
@@ -68,10 +69,6 @@ export const createOpenAiLikeConnector = (
   // through Ledger — take inline image parts. DeepSeek's chat API is text-only
   // and rejects them, so its turns stay plain strings.
   const supportsVision = provider !== 'deepseek'
-  // A DeepSeek key that is not Ledger's is a person's own (the personal
-  // subscription lane) or a direct deployment; either way the egress is a
-  // caller-influenced vendor host and goes through the pinned dispatcher.
-  const pinnedTransport = provider === 'deepseek' && !ledgerRouted
   // Resolved once from code-owned facts. The dialect decides the thinking
   // switch, the output-cap field and whether an assistant turn's reasoning is
   // sent back, for `invoke`, `stream` and the raw `fetchCompletion` alike.
@@ -92,18 +89,7 @@ export const createOpenAiLikeConnector = (
     }
     // On the idle-limit transport either way: a slow model is cut off only by
     // the run's idle limit, never by the transport's five-minute default.
-    const response = pinnedTransport
-      ? await safeFetch(
-        new URL('chat/completions', `${baseUrl.replace(/\/+$/, '')}/`),
-        init,
-        {
-          ...options.pinnedFetchOptions,
-          credentialsPresent: true,
-          dispatcherTimeouts: inferenceDispatcherTimeouts(),
-          maxRedirects: 0,
-        },
-      )
-      : await inferenceTransport.fetch(`${baseUrl}/chat/completions`, init)
+    const response = await inferenceTransport.fetch(`${baseUrl}/chat/completions`, init, options)
 
     if (!response.ok) {
       throw await providerHttpError({
@@ -159,17 +145,9 @@ export const createOpenAiLikeConnector = (
           },
           method: 'GET',
         }
-        const response = pinnedTransport
-          ? await safeFetch(
-            new URL('/models', `${baseUrl.replace(/\/+$/, '')}/`),
-            init,
-            {
-              ...options.pinnedFetchOptions,
-              credentialsPresent: true,
-              maxRedirects: 0,
-            },
-          )
-          : await fetch(`${baseUrl}/models`, init)
+        const healthUrl = provider === 'deepseek' && !ledgerRouted
+          ? new URL('/models', baseUrl).toString() : `${baseUrl}/models`
+        const response = await inferenceTransport.fetch(healthUrl, init, { ...options, operation: 'health' })
 
         const latencyMs = Date.now() - startedAt
         if (response.ok) {
@@ -213,7 +191,7 @@ export const createOpenAiLikeConnector = (
       const model = request.model ?? DEFAULT_EMBEDDING_MODEL
 
       try {
-        const response = await fetch(`${baseUrl}/embeddings`, {
+        const response = await inferenceTransport.fetch(`${baseUrl}/embeddings`, {
           body: JSON.stringify({
             dimensions: EMBEDDING_DIMENSIONS,
             input: request.input.slice(0, 8000),
@@ -221,7 +199,7 @@ export const createOpenAiLikeConnector = (
           }),
           headers: { ...request.requestHeaders, ...headers },
           method: 'POST',
-        })
+        }, options)
 
         if (!response.ok) {
           throw await providerHttpError({
@@ -272,7 +250,7 @@ export const createOpenAiLikeConnector = (
       const model = request.model ?? DEFAULT_EMBEDDING_MODEL
 
       try {
-        const response = await fetch(`${baseUrl}/embeddings`, {
+        const response = await inferenceTransport.fetch(`${baseUrl}/embeddings`, {
           body: JSON.stringify({
             dimensions: EMBEDDING_DIMENSIONS,
             input: request.input.map((text) => text.slice(0, 8000)),
@@ -280,7 +258,7 @@ export const createOpenAiLikeConnector = (
           }),
           headers: { ...request.requestHeaders, ...headers },
           method: 'POST',
-        })
+        }, options)
 
         if (!response.ok) {
           throw await providerHttpError({

@@ -1,7 +1,10 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
-import type { ModelConfig, ModelProvider } from '@nessie/config'
-import { isLedgerEndpoint, resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
+import {
+  defaultModelBaseUrl, resolveDefaultModelApiKey, sameModelOrigin,
+  type ModelConfig, type ModelProvider,
+} from '@nessie/config'
+import { resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
 export { resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
 import {
   assertAgentModelFunding,
@@ -74,58 +77,23 @@ const isDeploymentProvider = (
   && provider !== 'codex-subscription'
   && provider !== 'grok-subscription'
 
-const resolveLegacyApiKey = (provider: ModelProvider, modelConfig: ModelConfig): string => {
-  if (provider === 'openai') {
-    return (
-      (modelConfig.provider === 'openai' ? modelConfig.apiKey : undefined) ??
-      process.env.OPENAI_CHAT_API_KEY ??
-      process.env.OPENAI_API_KEY ??
-      ''
-    )
-  }
-
-  if (provider === 'deepseek') {
-    return (
-      (modelConfig.provider === 'deepseek' ? modelConfig.apiKey : undefined) ??
-      process.env.DEEPSEEK_API_KEY ??
-      ''
-    )
-  }
-
-  if (provider === 'kimi') {
-    return (
-      (modelConfig.provider === 'kimi' ? modelConfig.apiKey : undefined) ??
-      process.env.KIMI_API_KEY ??
-      ''
-    )
-  }
-
-  return ''
-}
-
-const resolveBoundApiKey = (authSecretRef: string | null | undefined): string =>
-  authSecretRef ? process.env[authSecretRef] ?? '' : ''
-
 export const resolveStageApiKey = (input: {
-  authSecretRef?: string | null
   baseUrl?: string | null
   modelConfig: ModelConfig
   runtimeProvider: RunnableProvider | null
 }): string => {
-  // A Ledger base URL is a deployment chokepoint. Nessie's product-bound Ledger
-  // app API key is not an interchangeable provider credential, so never forward
-  // an org binding or a stale direct-provider environment secret to Ledger.
-  if (isLedgerEndpoint(input.baseUrl ?? input.modelConfig.baseUrl)) {
-    return input.modelConfig.apiKey ?? ''
+  const { modelConfig, runtimeProvider } = input
+  const destination = input.baseUrl ?? modelConfig.baseUrl
+    ?? defaultModelBaseUrl(runtimeProvider ?? '')
+  // A deployment URL/key pair owns its destination, including Ledger. Tenant
+  // URLs and legacy env-reference bindings cannot redirect either credential.
+  if (modelConfig.baseUrl) {
+    return sameModelOrigin(destination, modelConfig.baseUrl) ? modelConfig.apiKey ?? '' : ''
   }
-  return (
-    resolveBoundApiKey(input.authSecretRef)
-    || (
-      isDeploymentProvider(input.runtimeProvider)
-        ? resolveLegacyApiKey(input.runtimeProvider, input.modelConfig)
-        : ''
-    )
-  )
+  if (!isDeploymentProvider(runtimeProvider)
+    || !sameModelOrigin(destination, defaultModelBaseUrl(runtimeProvider))) return ''
+  return (runtimeProvider === modelConfig.provider ? modelConfig.apiKey : undefined)
+    ?? resolveDefaultModelApiKey(runtimeProvider, destination) ?? ''
 }
 
 export const resolveStageProviderConfig = async (
@@ -190,7 +158,6 @@ export const resolveStageProviderConfig = async (
   const runtimeProvider = resolveRuntimeProvider(input.providerKey)
   const providerRows = await prisma.$queryRaw<
     Array<{
-      authSecretRef: string | null
       baseUrl: string | null
       connectorKind: 'compiled' | 'openai_compatible'
       id: string
@@ -200,18 +167,8 @@ export const resolveStageProviderConfig = async (
       SELECT
         p.id,
         p.connector_kind::text AS "connectorKind",
-        p.base_url AS "baseUrl",
-        b.auth_secret_ref AS "authSecretRef"
+        p.base_url AS "baseUrl"
       FROM inference_providers p
-      -- A revoked binding is a withdrawn credential. The control plane detaches
-      -- one when it revokes it, and migration
-      -- 20260816090000_retire_grandfathered_inference_env_refs retired every
-      -- grandfathered env ref the same way; this join states the invariant on
-      -- the reading side too, so revocation can never be undone by a stray
-      -- active_credential_binding_id.
-      LEFT JOIN inference_credential_bindings b
-        ON b.id = p.active_credential_binding_id
-       AND b.revoked_at IS NULL
       WHERE p.organization_id = ${input.organizationId}::uuid
         AND p.provider_key = ${input.providerKey}
         AND p.enabled = true
@@ -232,7 +189,6 @@ export const resolveStageProviderConfig = async (
 
   const baseUrl = input.modelConfig.baseUrl ?? providerRecord?.baseUrl ?? undefined
   const apiKey = resolveStageApiKey({
-    authSecretRef: providerRecord?.authSecretRef,
     baseUrl,
     modelConfig: input.modelConfig,
     runtimeProvider,

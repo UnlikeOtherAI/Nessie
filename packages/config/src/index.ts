@@ -6,6 +6,7 @@ export * from './encryption-key-ring.js'
 export * from './origin-allowlist.js'
 export * from './internal-service.js'
 export * from './local-admin.js'
+export * from './model-destination.js'
 export {
   assertLocalOnlyCapability,
   DOCKER_EXECUTION_PROVIDER,

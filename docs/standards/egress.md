@@ -24,11 +24,27 @@ fetches or assertions that any rejection occurred.
 Current callers: MCP OAuth exchange/refresh/discovery/registration, the MCP
 SDK HTTP+SSE transports, FCM `token_uri`, `web_fetch` and `http_fetch`.
 Inference provider `baseUrl` is validated at write time as well as use time.
-A chat request to Ledger or a fixed vendor host travels on `inferenceTransport`
-(`packages/runtime/src/inference/inference-transport.ts`): undici's own fetch
-on one shared dispatcher whose header and body clocks are the run's idle limit
-(criterion (b) below, but not global `fetch`); a personal key's pinned request
-passes the same clocks through `safeFetch`'s `dispatcherTimeouts`.
+Chat, streamed chat, raw completions, health probes and single/batch embeddings
+use `inferenceTransport` (`packages/runtime/src/inference/inference-transport.ts`).
+It resolves and pins provider destinations on every dispatch. Only the exact
+Ledger origin recognised by `isLedgerEndpoint` (the code-owned default or the
+deployment's `LEDGER_PUBLIC_URL`) retains the fixed-host exception; a provider
+name or a tenant's saved URL does not grant one. Both paths disable redirects,
+so neither credentials nor prompts follow a provider's Location header.
+Inference keeps the run's idle-limit header/body clocks; health probes keep
+the ordinary transport clocks. The pinned path uses the shared cached Undici
+dispatchers, preserving connection reuse without reusing a stale DNS admission.
+The synthetic DNS, redirect and real HTTP regression gate is
+[`test:provider-egress`](../testing/focused-gates.md#provider-destination-egress).
+
+Network admission is separate from credential authority. A public tenant URL
+does not acquire a deployment key by naming its provider. Legacy vendor keys
+are bound to the shared code-owned defaults in `@nessie/config`; explicit
+deployment URL/key pairs own their configured origin and retain precedence.
+Retired environment-reference bindings are never dereferenced. Embedding
+overrides share the chat key and signer only at the same effective origin;
+a different origin requires its explicit key and receives no chat signer.
+See [operator configuration](../deployment/inference-and-embeddings.md#credentials-belong-to-their-destination).
 
 The gate is mechanical: the egress block in the root `eslint.config.js` bans
 global `fetch` (call, value, `globalThis`/`window`, `typeof fetch`) and raw
