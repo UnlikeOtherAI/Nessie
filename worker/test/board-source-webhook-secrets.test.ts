@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createHmac } from 'node:crypto'
+import { createHash, createHmac } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -36,7 +36,7 @@ const sourceRow = (over: Record<string, unknown> = {}) => ({
   containerKey: 'team-1',
   stateMapping: [],
   fieldMappings: [],
-  webhookTokenHash: null,
+  webhookTokenHash: createHash('sha256').update('callback-token').digest('hex'),
   webhookSecretCiphertext: null,
   connection: { externalTenantId: 'tenant-1' },
   ...over,
@@ -73,7 +73,14 @@ const stubAdapter = (seen: { secrets: unknown[] }): BoardSourceAdapter =>
 
 const buildDeps = (rows: ReturnType<typeof sourceRow>[]) => ({
   prisma: {
-    boardSource: { findMany: async () => rows },
+    boardSource: { findMany: async ({ where, take }: { where: {
+      provider: string; id: { in: string[] }; webhookTokenHash?: string; containerKey?: string;
+    }; take?: number }) => {
+      const selected = rows.filter(row => row.provider === where.provider && where.id.in.includes(row.id)
+        && (!where.webhookTokenHash || row.webhookTokenHash === where.webhookTokenHash)
+        && (!where.containerKey || row.containerKey === where.containerKey))
+      return take === undefined ? selected : selected.slice(0, take)
+    } },
     // Verification is what these tests read, and it happens before the
     // credential is loaded — so the connection is deliberately absent, which
     // stops the delivery one step later with CONNECTION_NOT_FOUND rather than
@@ -99,6 +106,7 @@ test('a delivery verifies against the secret this source’s own registration re
   ])
 
   await processBoardSourceWebhook(deps, {
+    sourceEpochs: { 'source-1': 'epoch-1' },
     provider: 'linear',
     headers: {
       'linear-signature': createHmac('sha256', 'minted-by-linear').update(rawBody).digest('hex'),
@@ -125,6 +133,7 @@ test('a source that never registered one is handed no secret to verify against',
   registerBoardSourceAdapter('linear', () => stubAdapter(seen))
 
   await processBoardSourceWebhook(buildDeps([sourceRow()]), {
+    sourceEpochs: { 'source-1': 'epoch-1' },
     provider: 'linear',
     headers: { 'linear-signature': 'anything' },
     rawBody: '{}',
@@ -164,8 +173,32 @@ test('forged explicit removal never reaches the removal transaction', async () =
   })])
   deps.prisma.$transaction = async () => { assert.fail('Unverified removal reached database mutation') }
   const result = await processBoardSourceWebhook(deps, {
+    sourceEpochs: { 'source-1': 'epoch-1' },
     provider: 'linear', headers: { 'linear-signature': 'forged' }, rawBody: '{"action":"remove"}',
   })
   assert.equal(result.applied, 0)
   clearBoardSourceAdapters()
+})
+
+test('delivery source selection uses captured ids and token before verification, without a first-twenty cap', async t => {
+  t.after(clearBoardSourceAdapters)
+  const rows = Array.from({ length: 25 }, (_, index) => sourceRow({ id: `source-${index}` }))
+  const seen: { secrets: unknown[] } = { secrets: [] }
+  const adapter = stubAdapter(seen)
+  adapter.parseWebhook = () => ({ deliveryId: 'shared', containerKey: null, externalIds: ['same-issue-id'] })
+  adapter.verifyWebhook = (_request, secrets) => { seen.secrets.push(secrets); return false }
+  registerBoardSourceAdapter('linear', () => adapter)
+  const job = { provider: 'linear' as const, headers: {}, rawBody: '{}', token: 'callback-token',
+    sourceEpochs: Object.fromEntries(rows.map(row => [row.id, 'original-epoch'])) }
+  await processBoardSourceWebhook(buildDeps(rows), job)
+  assert.equal(seen.secrets.length, 25)
+  seen.secrets.length = 0
+  await processBoardSourceWebhook(buildDeps(rows), { ...job, sourceEpochs: { 'source-24': 'original-epoch' } })
+  assert.equal(seen.secrets.length, 1)
+  seen.secrets.length = 0
+  for (const refused of [{ ...job, token: 'invalid-token' }, { ...job, sourceEpochs: undefined }]) {
+    const result = await processBoardSourceWebhook(buildDeps(rows), refused)
+    assert.equal(result.reason, 'no_source')
+  }
+  assert.equal(seen.secrets.length, 0)
 })

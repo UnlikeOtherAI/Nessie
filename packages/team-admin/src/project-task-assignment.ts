@@ -12,17 +12,9 @@ import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWriteBackError } from './board-source-writeback.js'
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
+import { prepareProjectRecipientAdmission } from './project-recipient-admission.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string | null }
-
-export const isOrganizationMember = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findUnique({
-  where: { organizationId_userId: { organizationId, userId }, deactivatedAt: null },
-  select: { id: true },
-}))
 
 export const listAssignableProjectTaskUsers = async (
   prisma: PrismaClient,
@@ -93,9 +85,10 @@ export const assignProjectTask = async (
   let link = await readLink()
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
-  if (userId && !(await isOrganizationMember(prisma, input.organizationId, userId))) {
-    if (clearLocalWorker) userId = null
-    else return { error: 'ASSIGNEE_NOT_MEMBER' }
+  const recipients = userId || clearLocalWorker ? await prepareProjectRecipientAdmission(prisma,
+    { ...input, projectId: existing.projectId }) : null
+  if (userId && !await prisma.$transaction(async tx => (await recipients!.consume(tx)).has(userId!))) {
+    return { error: 'ASSIGNEE_NOT_MEMBER' }
   }
   if (agentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, agentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (existing.assigneeUserId === userId && existing.assigneeAgentId === nextAgentId
@@ -150,6 +143,8 @@ export const assignProjectTask = async (
   let nextStatus: TaskStatus | undefined = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
   const task = await prisma.$transaction(async (tx) => {
     await lockTicketForWork(tx, input.taskId)
+    const liveUsers = recipients ? await recipients.consume(tx) : new Set<string>()
+    if (userId && !liveUsers.has(userId)) return { error: 'ASSIGNEE_NOT_MEMBER' as const }
     if (clearLocalWorker && link) {
       const identity = link.remoteAssigneeExternalId ? await tx.boardSourceIdentityLink.findFirst({
         where: {
@@ -159,10 +154,7 @@ export const assignProjectTask = async (
         select: { userId: true, agentId: true },
       }) : null
       userId = identity?.userId ?? null
-      if (userId && !await tx.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId: input.organizationId, userId }, deactivatedAt: null },
-        select: { id: true },
-      })) userId = null
+      if (userId && !liveUsers.has(userId)) userId = null
       nextAgentId = identity?.agentId ?? null
       if (nextAgentId && !await tx.agent.findFirst({
         where: { id: nextAgentId, organizationId: input.organizationId, deletedAt: null },
@@ -213,5 +205,6 @@ export const assignProjectTask = async (
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })
+  if (task && 'error' in task) return task
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
 }

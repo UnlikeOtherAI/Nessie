@@ -15,6 +15,8 @@ import { seedLocalBoardSourceAuthority } from './board-source-local-authority-fi
 
 import { applyInboundItem } from '../src/board-source-apply.js'
 import { createBoardSourceWriteBack } from '../src/board-source-writeback.js'
+import { updateProjectTask } from '../src/project-task-update.js'
+import { taskDetailSha256 } from '../src/task-event-dispatch.js'
 import { listBoards, moveProjectTaskToColumn } from '../src/index.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -180,6 +182,46 @@ const doneColumn = async (prisma: PrismaClient, projectId: string, organizationI
   assert.ok(column)
   return column
 }
+
+runDatabaseTest('ticket edits project normalized provider content and repair old fingerprint drift without duplicate events', async t => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma, 'read_write')
+  t.after(async () => { await cleanup(prisma, seeded); await prisma.$disconnect() })
+  const echo = item({ title: 'Normalized title', description: 'Normalized description', dueDate: '2026-12-05' })
+  const asked: Record<string, unknown>[] = []
+  const writeBack = createBoardSourceWriteBack({ prisma, encryptionSecret: 'test-secret',
+    humanAuthority: seeded.humanAuthority,
+    resolveAdapter: () => fakeAdapter({ echo, onApply: change => asked.push(change) }) })
+  const changed = await updateProjectTask(prisma, { taskId: seeded.taskId, organizationId: seeded.organizationId,
+    actorId: seeded.userId, fields: { title: 'Requested title', detail: 'Requested description',
+      dueDate: new Date('2026-12-04T00:00:00Z') } }, writeBack)
+  assert.ok(!('error' in changed))
+  assert.deepEqual(asked, [{ title: 'Requested title', description: 'Requested description', dueDate: '2026-12-04' }])
+  const assertContent = async () => {
+    const stored = await prisma.task.findUniqueOrThrow({ where: { id: seeded.taskId } })
+    assert.equal(stored.title, echo.title)
+    assert.equal(stored.detail, echo.description)
+    assert.equal(stored.dueDate?.toISOString(), '2026-12-05T00:00:00.000Z')
+    assert.equal(stored.status, 'inbox')
+  }
+  await assertContent()
+  const detailEvent = await prisma.taskEvent.findFirstOrThrow({
+    where: { taskId: seeded.taskId, eventType: 'detail_edited' }, orderBy: { createdAt: 'desc' } })
+  assert.equal((detailEvent.payload as { detailSha256: string }).detailSha256, taskDetailSha256(echo.description))
+  const events = await prisma.taskEvent.count({ where: { taskId: seeded.taskId } })
+  const source = await prisma.boardSource.findUniqueOrThrow({ where: { id: seeded.sourceId } })
+  const applyContext = { id: source.id, organizationId: source.organizationId, projectId: source.projectId,
+    provider: source.provider, stateMapping: [{ externalStateId: 'state-todo', externalStateName: 'Todo',
+      category: 'todo' as const, isDefaultForCategory: true }], fieldMappings: [], identityByExternalUserId: new Map() }
+  assert.equal((await applyInboundItem(prisma, applyContext, echo)).applied, 'echo')
+  await assertContent()
+  // Reproduce the old durable state: matching receipts, stale local content.
+  await prisma.task.update({ where: { id: seeded.taskId }, data: {
+    title: 'Old title', detail: 'Old description', dueDate: null } })
+  assert.equal((await applyInboundItem(prisma, applyContext, echo)).applied, 'echo')
+  await assertContent()
+  assert.equal(await prisma.taskEvent.count({ where: { taskId: seeded.taskId } }), events)
+})
 
 runDatabaseTest('a read-only source refuses a stage-changing move, in words', async () => {
   const prisma = new PrismaClient()

@@ -1,4 +1,3 @@
-import { withLockedInboundItem } from './board-source-item-lock.js'
 import { providerName } from './board-source-assignee-writeback.js'
 export { resolveOutboundAssignee } from './board-source-assignee-writeback.js'
 import { boardSourceResultAuthorityFor } from './board-source-result-authority.js'
@@ -9,7 +8,6 @@ import {
   type NormalisedItem,
   type OutboundChange,
   SourceRejectedError,
-  itemFingerprint,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
 import { parseLinearBoardConfig, type ColumnCategory } from '@nessie/schemas'
@@ -19,11 +17,8 @@ import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task
 
 import {
   applyInboundItem,
-  mappedFieldKeys,
-  mapsNativeLabels,
   parseFieldMappings,
   parseStateMapping,
-  syncTaskSourceLabels,
 } from './board-source-apply.js'
 import { loadStoredAssetUrls, rewriteForProvider } from './board-source-apply-activity.js'
 import {
@@ -204,16 +199,8 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
       }
     }
 
-    // Stamp the echo's fingerprint before applying it, so the webhook this
-    // write triggers is recognised as our own and writes no event.
-    await prisma.taskExternalLink.update({
-      where: { id: link.id },
-      data: {
-        outboundFingerprint: itemFingerprint(echo, mappedFieldKeys(fieldMappings)),
-        lastOutboundAt: new Date(),
-      },
-    })
-    await applyInboundItem(
+    // Projection and its receipt commit under the same item/authority locks.
+    const applied = await applyInboundItem(
       prisma,
       {
         id: source.id,
@@ -232,22 +219,8 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
       },
       echo,
     )
-    // The fingerprint stamped above makes that apply an `echo`, which writes
-    // nothing — right for fields the caller then writes itself, but labels are
-    // links the caller does not own. The source-owned subset is mirrored from
-    // what the provider actually stored, never from what was asked for.
-    if (mapsNativeLabels(fieldMappings)) {
-      await withLockedInboundItem(prisma, { id: source.id, organizationId: source.organizationId,
-        projectId: source.projectId, sourceAuthority: boardSourceResultAuthorityFor(context) }, echo,
-      async (tx, current, existing) => {
-        if (!current || current.healthState === 'paused' || current.board?.archivedAt
-          || !existing || existing.taskId !== taskId || existing.task.board?.archivedAt
-          || parseLinearBoardConfig(current.linearBoardConfig)
-          || !mapsNativeLabels(parseFieldMappings(current.fieldMappings))) return
-        await syncTaskSourceLabels(tx, current, { id: taskId, boardId: existing.task.boardId }, echo.labels,
-          { recordEvent: false })
-      }, async () => null)
-    }
+    if (applied.applied !== 'echo') return { error: 'SOURCE_UNAVAILABLE',
+      detail: 'The provider accepted the change, but this source could not reconcile it. Sync the source and retry.' }
     return { ok: true }
   },
 })

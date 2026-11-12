@@ -1,4 +1,5 @@
 import { ClientTaskClosedError, enqueueClientTaskReminder } from './client-task-reminders.js'
+import { prepareProjectRecipientAdmission } from './project-recipient-admission.js'
 import type { Prisma, PrismaClient, TaskPriority } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import { renumberTicketWorkQueuesForTaskInTransaction } from '@nessie/executor-manage'
@@ -148,6 +149,7 @@ export const updateProjectTask = async (
   // before anything is written, so the JSONB column cannot accumulate a key no
   // definition explains.
   const patch = input.fields.fieldValues
+  let validateRecipients: ((tx: Prisma.TransactionClient) => Promise<TaskFieldError | null>) | undefined
   if (patch && Object.keys(patch).length > 0) {
     if (!existing.projectId) return { error: 'FIELD_UNKNOWN', fieldId: Object.keys(patch)[0] ?? '' }
     const definitions = await listTaskFieldDefinitions(prisma, existing.projectId)
@@ -160,23 +162,13 @@ export const updateProjectTask = async (
     const userIds = Object.entries(patch)
       .filter(([fieldId, value]) => userFieldIds.has(fieldId) && typeof value === 'string')
       .map(([, value]) => value as string)
-    const activeMembers = new Set(
-      (
-        await prisma.organizationMember.findMany({
-          // Liveness is on the membership, not the user: a deactivated member
-          // keeps their row so an owner can reactivate them.
-          where: {
-            organizationId: input.organizationId,
-            userId: { in: userIds },
-            deactivatedAt: null,
-          },
-          select: { userId: true },
-        })
-      ).map((member) => member.userId),
-    )
-    const failure = validateFieldValuesPatch(definitions, patch, (userId) =>
-      activeMembers.has(userId),
-    )
+    const recipients = userIds.length ? await prepareProjectRecipientAdmission(prisma,
+      { ...input, projectId: existing.projectId }) : null
+    validateRecipients = async tx => {
+      const members = recipients ? await recipients.consume(tx) : new Set<string>()
+      return validateFieldValuesPatch(definitions, patch, userId => members.has(userId))
+    }
+    const failure = await prisma.$transaction(validateRecipients)
     if (failure) return failure
   }
 
@@ -228,6 +220,8 @@ export const updateProjectTask = async (
 
   const task = await catchTaskHierarchyRefusal(() =>
     catchTaskTypeOffBoard(fields.typeId, () => prisma.$transaction(async (tx) => {
+    const recipientRefusal = await validateRecipients?.(tx)
+    if (recipientRefusal) return recipientRefusal
     // The rows first, as every task write takes them — the ticket and an epic
     // it newly names, in id order. A move to another board holds the ticket's
     // row too, so the type is checked against the board the write lands on,
@@ -291,14 +285,17 @@ export const updateProjectTask = async (
     // now is still what this author wrote (`detailSha256`), and whether the
     // text its agent last saw is the one this edit changed
     // (`previousDetailSha256`), which is when a diff is this author's alone.
-    if (input.fields.detail !== undefined && (input.fields.detail ?? null) !== existing.detail) {
+    const savedDetail = input.fields.detail === undefined ? existing.detail : fields.detail !== undefined
+      ? fields.detail ?? null
+      : (await tx.task.findUniqueOrThrow({ where: { id: existing.id }, select: { detail: true } })).detail
+    if (input.fields.detail !== undefined && savedDetail !== existing.detail) {
       await recordTaskEvent(tx, {
         taskId: existing.id,
         eventType: 'detail_edited',
         payload: {
           by,
           origin,
-          detailSha256: taskDetailSha256(input.fields.detail ?? null),
+          detailSha256: taskDetailSha256(savedDetail),
           previousDetailSha256: taskDetailSha256(existing.detail),
         },
         scope,

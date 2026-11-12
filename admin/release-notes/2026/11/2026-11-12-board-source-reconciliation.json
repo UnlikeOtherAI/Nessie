@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Keep connected tickets and source credentials current",
+  "changes": [
+    "Connected ticket edits keep the title, description and deadline accepted by the provider. Sync also repairs older tickets whose content had fallen behind.",
+    "Assignments, ticket owners, person fields and project membership changes check current membership of the selected team.",
+    "Temporary credential refresh failures no longer require reconnecting a healthy source. Concurrent refreshes reuse the latest stored credential.",
+    "Jira callbacks find their source by its callback token, and shared callbacks retain every source page.",
+    "Attaching a source creates its custom fields and source together, so a failed attachment does not leave fields behind."
+  ]
+}

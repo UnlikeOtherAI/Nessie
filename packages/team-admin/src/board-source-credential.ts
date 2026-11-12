@@ -1,9 +1,9 @@
 import { attachBoardSourceResultAuthority } from './board-source-result-authority.js'
 import { randomUUID } from 'node:crypto'
 import { prepareBoardSourceAuthority, BoardSourceAuthorityError, type BoardSourceAuthorityDeps } from './board-source-authority.js'
-import type { PrismaClient } from '@prisma/client'
+import type { BoardSourceAuthorityEpoch, PrismaClient } from '@prisma/client'
 import type { ConnectionContext, CredentialBundle } from '@nessie/board-sources'
-import { resolveBoardSourceAdapter } from '@nessie/board-sources'
+import { resolveBoardSourceAdapter, SourceAuthError, SourceHttpError } from '@nessie/board-sources'
 import {
   AT_REST_SECRET_PURPOSE,
   openSecret,
@@ -40,6 +40,24 @@ export const isBoardSourceCredentialError = <T>(
 const needsRefresh = (expiresAt: Date | null): boolean =>
   expiresAt !== null && expiresAt.getTime() - Date.now() <= REFRESH_MARGIN_MS
 
+const decryptCredential = (
+  credential: BoardSourceAuthorityEpoch, scopes: unknown,
+  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+): CredentialBundle => ({
+  accessToken: openSecret(encryptionSecret, credential.accessTokenCiphertext, AT_REST_SECRET_PURPOSE.boardSourceCredential),
+  ...(credential.refreshTokenCiphertext ? { refreshToken: openSecret(encryptionSecret,
+    credential.refreshTokenCiphertext, AT_REST_SECRET_PURPOSE.boardSourceCredential) } : {}),
+  ...(credential.expiresAt ? { expiresAt: credential.expiresAt.toISOString() } : {}),
+  scopes: Array.isArray(scopes) ? scopes as string[] : [],
+})
+
+const rejectedRefreshGrant = (error: unknown): boolean => {
+  if (error instanceof SourceAuthError) return true
+  if (!(error instanceof SourceHttpError) || error.status !== 400) return false
+  try { return (JSON.parse(error.body) as { error?: unknown }).error === 'invalid_grant' }
+  catch { return false }
+}
+
 /**
  * The decrypted connection context an adapter call needs.
  *
@@ -69,28 +87,7 @@ export const loadBoardSourceConnectionContext = async (
   const assertCurrent = async (): Promise<void> => {
     await prisma.$transaction(tx => authority.consume(tx))
   }
-  let bundle: CredentialBundle = {
-    accessToken: openSecret(
-      encryptionSecret,
-      credential.accessTokenCiphertext,
-      AT_REST_SECRET_PURPOSE.boardSourceCredential,
-    ),
-    ...(credential.refreshTokenCiphertext
-      ? {
-          refreshToken: openSecret(
-            encryptionSecret,
-            credential.refreshTokenCiphertext,
-            AT_REST_SECRET_PURPOSE.boardSourceCredential,
-          ),
-        }
-      : {}),
-    ...(credential.expiresAt
-      ? { expiresAt: credential.expiresAt.toISOString() }
-      : {}),
-    scopes: Array.isArray(connection.grantedScopes)
-      ? (connection.grantedScopes as string[])
-      : [],
-  }
+  let bundle = decryptCredential(credential, connection.grantedScopes, encryptionSecret)
 
   // Only an OAuth grant can be refreshed, and only when the provider actually
   // issued a refresh token. A pasted API key that carries an expiry has nothing
@@ -101,7 +98,6 @@ export const loadBoardSourceConnectionContext = async (
       prisma,
       authority,
       connection.provider,
-      bundle,
       encryptionSecret,
     )
     if (isBoardSourceCredentialError(refreshed)) return refreshed
@@ -127,7 +123,6 @@ const refreshCredential = async (
   prisma: PrismaClient,
   authority: Awaited<ReturnType<typeof prepareBoardSourceAuthority>>,
   provider: ConnectionContext['provider'],
-  bundle: CredentialBundle,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<CredentialBundle | BoardSourceCredentialError> => {
   const connectionId = authority.connection.id
@@ -141,20 +136,32 @@ const refreshCredential = async (
     return { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
   }
   const claimId = randomUUID()
+  let claimedCredential: BoardSourceAuthorityEpoch | undefined
   try {
-    await prisma.$transaction(async tx => {
+    claimedCredential = await prisma.$transaction(async tx => {
+      // Serialize claim acquisition before taking the shared authority fence.
+      await tx.$queryRaw`SELECT c.id FROM board_source_connections c JOIN board_source_authority_epochs e
+        ON e.id = c.current_authority_epoch_id WHERE c.id = ${connectionId}::uuid
+        AND e.id = ${authority.epoch.id}::uuid FOR UPDATE OF c, e`
       await authority.consume(tx)
       const claimed = await tx.boardSourceAuthorityEpoch.updateMany({ where: {
         id: authority.epoch.id, revokedAt: null,
         OR: [{ refreshClaimId: null }, { refreshClaimExpiresAt: { lt: new Date() } }],
       }, data: { refreshClaimId: claimId, refreshClaimExpiresAt: new Date(Date.now() + 30_000) } })
       if (claimed.count !== 1) throw new BoardSourceAuthorityError('unavailable')
+      return tx.boardSourceAuthorityEpoch.findUniqueOrThrow({ where: { id: authority.epoch.id } })
     })
+    const bundle = decryptCredential(claimedCredential, authority.connection.grantedScopes, encryptionSecret)
+    // Another caller may have rotated while this caller was preparing authority.
+    if (!needsRefresh(claimedCredential.expiresAt) || !claimedCredential.refreshTokenCiphertext) return bundle
     const refreshed = await oauth.refresh(bundle)
     await prisma.$transaction(async tx => {
       await authority.consume(tx)
       const updated = await tx.boardSourceAuthorityEpoch.updateMany({
-      where: { id: authority.epoch.id, refreshClaimId: claimId },
+      where: { id: authority.epoch.id, refreshClaimId: claimId,
+        refreshClaimExpiresAt: { gt: new Date() },
+        accessTokenCiphertext: claimedCredential!.accessTokenCiphertext,
+        refreshTokenCiphertext: claimedCredential!.refreshTokenCiphertext },
       data: {
         accessTokenCiphertext: sealSecret(
           encryptionSecret,
@@ -177,16 +184,36 @@ const refreshCredential = async (
         keyVersion: toEncryptionKeyRing(encryptionSecret).activeVersion,
       },
     })
-      if (updated.count !== 1) throw new BoardSourceAuthorityError('denied')
+      if (updated.count !== 1) throw new BoardSourceAuthorityError('unavailable')
     })
-    return refreshed
+    return { ...refreshed, refreshToken: refreshed.refreshToken ?? bundle.refreshToken }
   } catch (error) {
     if (error instanceof BoardSourceAuthorityError) return { error: error.reason === 'unavailable'
       ? 'AUTHORITY_UNAVAILABLE' : 'CONNECTION_NEEDS_REAUTHORIZATION' }
-    await prisma.boardSourceConnection.updateMany({
-      where: { id: connectionId, currentAuthorityEpochId: authority.epoch.id },
-      data: { status: 'needs_reauthorization' },
-    })
+    // Transport errors, rate limits and provider failures retain the connection
+    // and propagate to the existing retry path. Only an explicit grant rejection
+    // can retire the still-current credential generation.
+    if (!rejectedRefreshGrant(error) || !claimedCredential) throw error
+    try {
+      await prisma.$transaction(async tx => {
+        await authority.consume(tx)
+        const owned = await tx.boardSourceAuthorityEpoch.updateMany({ where: {
+          id: authority.epoch.id, refreshClaimId: claimId, refreshClaimExpiresAt: { gt: new Date() },
+          accessTokenCiphertext: claimedCredential!.accessTokenCiphertext,
+          refreshTokenCiphertext: claimedCredential!.refreshTokenCiphertext,
+        }, data: { refreshClaimId: null, refreshClaimExpiresAt: null } })
+        if (owned.count !== 1) throw new BoardSourceAuthorityError('unavailable')
+        await tx.boardSourceConnection.updateMany({
+          where: { id: connectionId, currentAuthorityEpochId: authority.epoch.id },
+          data: { status: 'needs_reauthorization' },
+        })
+      })
+    } catch (retirementError) {
+      if (retirementError instanceof BoardSourceAuthorityError) return {
+        error: retirementError.reason === 'unavailable' ? 'AUTHORITY_UNAVAILABLE' : 'CONNECTION_NEEDS_REAUTHORIZATION',
+      }
+      throw retirementError
+    }
     return { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
   } finally {
     await prisma.boardSourceAuthorityEpoch.updateMany({ where: { id: authority.epoch.id, refreshClaimId: claimId },

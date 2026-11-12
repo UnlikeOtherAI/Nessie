@@ -94,21 +94,29 @@ export const registerBoardSourceWebhookRoutes = (
     try { containerKey = resolveBoardSourceAdapter(parsed.data).parseWebhook({ provider: parsed.data,
       headers, rawBody,
         ...(params.token ? { token: params.token } : {}) }).containerKey } catch { /* Worker verifies. */ }
-    const sources = await prisma.boardSource.findMany({ where: { provider: parsed.data,
-      healthState: { not: 'paused' }, ...(containerKey ? { containerKey } : {}) }, take: 20,
-      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
-    const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
-      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
-      payload: {
-        provider: parsed.data, sourceEpochs,
-        headers,
-        rawBody,
-        ...(params.token ? { token: params.token } : {}),
-      },
-      topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
-    })
+    const key = deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody)
+    // Freeze all pages at intake. The first page's unique queue receipt fences
+    // retries: they cannot capture new epochs or leave a partially queued fan-out.
+    await prisma.$transaction(async tx => {
+      let after: string | undefined
+      for (;;) {
+        const sources = await tx.boardSource.findMany({ where: { provider: parsed.data,
+          healthState: { not: 'paused' }, ...(containerKey ? { containerKey } : {}),
+          ...(params.token ? { webhookTokenHash: createHash('sha256').update(params.token).digest('hex') } : {}),
+          ...(after ? { id: { gt: after } } : {}) }, orderBy: { id: 'asc' }, take: 100,
+          select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
+        const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
+          ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
+        const enqueued = await enqueueQueueJob(tx, {
+          idempotencyKey: after ? `${key}:after:${after}` : key,
+          payload: { provider: parsed.data, sourceEpochs, headers, rawBody,
+            ...(params.token ? { token: params.token } : {}) },
+          topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
+        })
+        if (!enqueued || sources.length < 100) break
+        after = sources.at(-1)!.id
+      }
+    }, { isolationLevel: 'RepeatableRead', timeout: 30_000 })
     return reply.code(202).send()
   }
 
