@@ -7,7 +7,7 @@ import {
   ReactNodeViewRenderer,
   type ReactNodeViewProps,
 } from '@tiptap/react'
-import { AuthedAttachmentImage, isInlineAttachmentSrc } from '../AuthedAttachmentImage'
+import { MarkdownImage } from '../MarkdownImage'
 import {
   UPLOAD_PLACEHOLDER_NODE,
   type UploadProgressStore,
@@ -16,8 +16,8 @@ import {
 /**
  * The image as the editor shows it. An inline attachment (`/api/attachments/<id>`)
  * is fetched with the bearer token and shown from a `blob:` URL — the API path
- * never becomes an `<img src>`. Any other URL renders as a plain image, as it
- * would in chat.
+ * never becomes an `<img src>`. Other URLs use the reader's blocked-image
+ * policy: entering edit mode does not establish trusted authorship.
  */
 const AttachmentImageView = ({ node, selected }: ReactNodeViewProps) => {
   const src = typeof node.attrs.src === 'string' ? node.attrs.src : ''
@@ -28,9 +28,7 @@ const AttachmentImageView = ({ node, selected }: ReactNodeViewProps) => {
       data-drag-handle=""
       data-selected={selected ? 'true' : undefined}
     >
-      {isInlineAttachmentSrc(src)
-        ? <AuthedAttachmentImage alt={alt} src={src} />
-        : <img alt={alt ?? ''} src={src} />}
+      <MarkdownImage alt={alt} src={src} />
     </NodeViewWrapper>
   )
 }

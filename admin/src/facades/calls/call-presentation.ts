@@ -49,6 +49,12 @@ export const mapAcceptResponse = (code: string | undefined): AcceptResponsePrese
   return 'retry'
 }
 
+/** A rejected request without a structured code is never an accepted call. */
+export const mapCallFailure = (error: unknown): AcceptResponsePresentation => {
+  const code = error instanceof ApiClientError ? error.code : undefined
+  return code === undefined ? 'retry' : mapAcceptResponse(code)
+}
+
 const minutesSinceMidnight = (value: string): number => {
   const [hours = 0, minutes = 0] = value.split(':').map(Number)
   return hours * 60 + minutes

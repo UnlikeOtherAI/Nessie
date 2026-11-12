@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { normalizeMessageMarkdown } from '../../lib/message-markdown'
-import { AuthedAttachmentImage, isInlineAttachmentSrc } from './AuthedAttachmentImage'
+import { MarkdownImage } from './MarkdownImage'
 import { ExpandableTable } from './ExpandableTable'
 import { MessageLink } from './MessageLink'
 import { ProposedTeamDiagram } from './TeamDiagram'
@@ -62,24 +62,6 @@ const renderTextChildren = (
 // Channel content is stored as Markdown for both humans and agents. Text nodes
 // still pass through the channel mention renderer, while literal code stays
 // untouched so an @name or #channel inside a snippet is never made interactive.
-const ImagePlaceholder = ({ alt }: { alt?: string }) => {
-  const { t } = useTranslation('channels')
-  return (
-    <span
-      className={[
-        'my-1 inline-flex max-w-full items-center gap-1.5 rounded border border-dashed',
-        'border-[color:var(--sep)] px-2 py-1 text-xs text-[color:var(--tx3)]',
-      ].join(' ')}
-      data-testid="blocked-remote-image"
-    >
-      <span aria-hidden="true">🖼</span>
-      <span className="min-w-0 truncate">
-        {alt?.trim() || t('child.markdown.image')} {t('child.markdown.notLoaded')}
-      </span>
-    </span>
-  )
-}
-
 export const MessageMarkdown = ({
   allowRemoteImages = false,
   children,
@@ -95,20 +77,13 @@ export const MessageMarkdown = ({
     () => ({
       ...(renderImage
         ? { img: ({ src, alt }) => renderImage({ src, alt }) }
-        : resolveAttachmentImages
-        ? {
-            img: ({ node: _node, ...props }) => {
-              if (isInlineAttachmentSrc(props.src)) {
-                return <AuthedAttachmentImage alt={props.alt} src={props.src} />
-              }
-              return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
-            },
-          }
-        : allowRemoteImages
-          ? {}
-          : {
-              img: ({ alt }: { alt?: string }) => <ImagePlaceholder alt={alt} />,
-            }),
+        : { img: ({ node: _node, ...props }) => (
+          <MarkdownImage
+            {...props}
+            allowRemoteImages={allowRemoteImages}
+            resolveAttachmentImages={resolveAttachmentImages}
+          />
+        ) }),
       a: ({ children: linkChildren, node: _node, ...props }) => renderLink ? renderLink({
         href: props.href, children: linkChildren,
       }) : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>,

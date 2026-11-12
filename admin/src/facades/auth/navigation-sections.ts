@@ -1,16 +1,16 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
 import type { MeResponse, NavigationOrder } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useSessionQueryClient } from '../../providers/session-query-client'
 import { authKeys } from './keys'
 import { claimError } from '../../lib/claimed-errors'
 
 export const useNavigationSections = () => {
   const { me, applyMeResponse } = useAuthSession()
   const api = useApiClient()
-  const client = useQueryClient()
+  const client = useSessionQueryClient()
   const teamId = me?.context.teamId
   const context = useRef(me)
   context.current = me
@@ -25,7 +25,7 @@ export const useNavigationSections = () => {
       client.setQueryData(authKeys.me, response)
       await applyMeResponse(response)
     },
-  })
+  }, client)
   const saved = teamId ? me?.user.preferences?.navigationSections?.[teamId] : undefined
   return {
     order: mutation.isPending && mutation.variables?.teamId === teamId ? mutation.variables.order : saved,

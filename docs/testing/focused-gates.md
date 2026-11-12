@@ -291,6 +291,11 @@ focused Turbo gates, database requirements and local verification.
 
 ## Auth, sessions and tenancy
 
+Shared incoming-call fencing, native push cleanup, session preference ownership
+and Markdown/attachment images use `test:admin-foundations` and local-only
+`test:ui:admin-foundations` on admin. The bounded browser journey, four-image
+evidence budget and native/database follow-up are in [admin foundations](admin-foundations.md).
+
 See [auth, session and tenancy focused gates](auth-session-focused-gates.md) for
 UOA authority, live person display, session renewal, menu loading and tenant entry.
 

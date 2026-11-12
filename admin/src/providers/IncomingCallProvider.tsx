@@ -9,9 +9,8 @@ import {
 import { useLocation } from 'react-router-dom'
 import { useConsumedIntents } from '../navigation/intent'
 import { parseChannelId, parseUserId, type CallIncomingEvent } from '@nessie/schemas'
-import { ApiClientError } from '@nessie/client-core'
 import { IncomingCallDialog, type IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
-import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
+import { mapAcceptResponse, mapCallFailure, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
   initialIncomingCallState,
   liveIncomingCalls,
@@ -34,14 +33,18 @@ import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 import { useFocusMode } from './FocusModeProvider'
 import { useTeamContentContext } from './useTeamContentContext'
-import { isCurrentTeamContent } from '../lib/team-content-context'
+import { isCurrentTeamContent, type TeamContentContext } from '../lib/team-content-context'
+import { useIncomingCallOperation } from './useIncomingCallOperation'
 
 type ReducerAction =
-  | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
-  | { type: 'reset' }
+  | { type: 'event'; content: TeamContentContext; value: Parameters<typeof reduceIncomingCallEvent>[1] }
+  | { type: 'reset'; content: TeamContentContext }
 
-type PresentedCall = {
+type ScopedCall = {
+  content: TeamContentContext
   call: CallIncomingEvent
+}
+type PresentedCall = ScopedCall & {
   presentation: Exclude<IncomingCallPresentation, 'ringing'>
 }
 
@@ -49,11 +52,15 @@ type CallAcceptResponse = CallRecord & {
   code?: 'CALL_ALREADY_ACCEPTED'
 }
 
-const initialReducer = (): IncomingCallState => initialIncomingCallState()
+type ScopedCallState = { content: TeamContentContext; calls: IncomingCallState }
+const initialReducer = (content: TeamContentContext): ScopedCallState => ({
+  content, calls: initialIncomingCallState(),
+})
 
-const incomingCallReducer = (state: IncomingCallState, action: ReducerAction): IncomingCallState => {
-  if (action.type === 'reset') return initialIncomingCallState()
-  return reduceIncomingCallEvent(state, action.value)
+const incomingCallReducer = (state: ScopedCallState, action: ReducerAction): ScopedCallState => {
+  if (action.type === 'reset') return initialReducer(action.content)
+  const calls = state.content === action.content ? state.calls : initialIncomingCallState()
+  return { content: action.content, calls: reduceIncomingCallEvent(calls, action.value) }
 }
 
 const asIncomingCall = (call: CallRecord): CallIncomingEvent | null => {
@@ -141,12 +148,12 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const { focusModeEnabled } = useFocusMode()
   const location = useLocation()
   const currentUserId = me?.user.id ?? null
-  const [state, dispatch] = useReducer(incomingCallReducer, undefined, initialReducer)
+  const [state, dispatch] = useReducer(incomingCallReducer, content, initialReducer)
   const [now, setNow] = useState(Date.now())
-  const [deepLinkedCall, setDeepLinkedCall] = useState<CallIncomingEvent | null>(null)
+  const [deepLinkedCall, setDeepLinkedCall] = useState<ScopedCall | null>(null)
   const [presentedCall, setPresentedCall] = useState<PresentedCall | null>(null)
   const [dismissedCallIds, setDismissedCallIds] = useState<Set<string>>(() => new Set())
-  const [pending, setPending] = useState(false)
+  const { begin, cancel, pending } = useIncomingCallOperation()
   const [verifiedSoundCallId, setVerifiedSoundCallId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -155,27 +162,20 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   }, [])
 
   useEffect(() => {
-    dispatch({ type: 'reset' })
-    setDeepLinkedCall(null)
-    setPresentedCall(null)
+    dispatch({ type: 'reset', content })
     setDismissedCallIds(new Set())
-    setVerifiedSoundCallId(null)
-  }, [currentUserId])
-
-  useEffect(() => {
-    dispatch({ type: 'reset' })
     setVerifiedSoundCallId(null)
     setDeepLinkedCall(null)
     setPresentedCall(null)
   }, [content, currentUserId])
 
   const onFrame = useCallback((frame: SseFrame): void => {
-    if (!currentUserId || !frame.id) return
+    if (!currentUserId || !frame.id || !isCurrentTeamContent(content)) return
     const event = parseIncomingCallEvent(frame)
     if (!event) return
     const eventId = frame.id
     if (event.event !== 'call.incoming') {
-      dispatch({ type: 'event', value: { currentUserId, event, eventId, now: Date.now() } })
+      dispatch({ type: 'event', content, value: { currentUserId, event, eventId, now: Date.now() } })
       return
     }
     // Delivery is only a refresh hint. Every ring, including a cold live event,
@@ -183,7 +183,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     void readIncomingCallDetails(event.data, currentUserId,
       () => apiClient.get<unknown>(`/api/channels/${event.data.channelId}/call`)).then(incoming => {
       if (!isCurrentTeamContent(content) || !incoming) return
-      dispatch({ type: 'event', value: { currentUserId, eventId, now: Date.now(),
+      dispatch({ type: 'event', content, value: { currentUserId, eventId, now: Date.now(),
         event: { event: 'call.incoming', data: incoming } } })
       setVerifiedSoundCallId(incoming.callId)
     }).catch(() => {
@@ -193,10 +193,12 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
 
   useEventStream({ enabled: Boolean(token && currentUserId), onFrame })
 
-  const incomingCalls = liveIncomingCalls(state, now)
+  const incomingCalls = state.content === content ? liveIncomingCalls(state.calls, now) : []
   const currentIncomingCall = incomingCalls.find((call) => !dismissedCallIds.has(call.callId)) ?? null
-  const displayedCall = presentedCall?.call ?? deepLinkedCall ?? currentIncomingCall
-  const presentation: IncomingCallPresentation = presentedCall?.presentation ?? 'ringing'
+  const presented = presentedCall?.content === content ? presentedCall : null
+  const linked = deepLinkedCall?.content === content ? deepLinkedCall.call : null
+  const displayedCall = presented?.call ?? linked ?? currentIncomingCall
+  const presentation: IncomingCallPresentation = presented?.presentation ?? 'ringing'
   const quietHours = me?.user.preferences?.pushQuietHours
   const attentionMuted = focusModeEnabled
     || Boolean(quietHours && isWithinCallQuietHours(quietHours, new Date(now)))
@@ -209,6 +211,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   useRingtone(ringtoneEnabled)
 
   const closeDialog = () => {
+    cancel()
     if (displayedCall) {
       setDismissedCallIds((current) => new Set([...current, displayedCall.callId]))
     }
@@ -218,36 +221,38 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   }
 
   const acceptCall = () => {
-    if (!displayedCall || pending) return
+    if (!displayedCall || pending || !isCurrentTeamContent(content)) return
     const target = displayedCall
+    const operation = begin()
     if (isDesktopApp() || isReactNativeWebView()) {
       void openExternalUrl(target.meetingUri)
     }
-    setPending(true)
     void apiClient.post<CallAcceptResponse>(`/api/calls/${target.callId}/accept`, {}).then(
-      (result) => setPresentedCall({ call: target, presentation: mapAcceptResponse(result.code) }),
-      (error: unknown) => setPresentedCall({
-        call: target,
-        presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
-      }),
-    ).finally(() => setPending(false))
+      (result) => {
+        if (operation.isCurrent()) setPresentedCall({
+          content, call: target, presentation: mapAcceptResponse(result.code),
+        })
+      },
+      (error: unknown) => {
+        if (operation.isCurrent()) setPresentedCall({ content, call: target, presentation: mapCallFailure(error) })
+      },
+    ).finally(operation.finish)
   }
 
   const declineCall = () => {
-    if (!displayedCall || pending) return
+    if (!displayedCall || pending || !isCurrentTeamContent(content)) return
     const target = displayedCall
-    setPending(true)
+    const operation = begin()
     void apiClient.post<CallRecord>(`/api/calls/${target.callId}/decline`, {}).then(
-      () => closeDialog(),
-      (error: unknown) => setPresentedCall({
-        call: target,
-        presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
-      }),
-    ).finally(() => setPending(false))
+      () => { if (operation.isCurrent()) closeDialog() },
+      (error: unknown) => {
+        if (operation.isCurrent()) setPresentedCall({ content, call: target, presentation: mapCallFailure(error) })
+      },
+    ).finally(operation.finish)
   }
 
   const joinExternally = () => {
-    if (displayedCall && (isDesktopApp() || isReactNativeWebView())) {
+    if (displayedCall && isCurrentTeamContent(content) && (isDesktopApp() || isReactNativeWebView())) {
       void openExternalUrl(displayedCall.meetingUri)
     }
   }
@@ -260,38 +265,44 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     enabled: channelId !== null && currentUserId !== null,
   })
   const { acceptCall: acceptCallId, incomingCall: incomingCallId } = callIntent.values
+  const consumedCallSerial = useRef(0)
   useEffect(() => {
     const requestedCallId = acceptCallId ?? incomingCallId
-    if (!requestedCallId || !channelId || !currentUserId) return
+    if (!requestedCallId || !channelId || !currentUserId || consumedCallSerial.current === callIntent.serial) return
+    // The intent hook retains its captured value after stripping the URL.
+    // A token or team change must not replay that old notification as a new action.
+    consumedCallSerial.current = callIntent.serial
 
-    let cancelled = false
+    const operation = begin(false)
     const consumeUrlIntent = async () => {
       const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
-      if (cancelled || !call || call.id !== requestedCallId) return
+      if (!operation.isCurrent() || !call || call.id !== requestedCallId) return
       const incoming = asIncomingCall(call)
       if (!incoming) return
       if (acceptCallId) {
         try {
           const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${call.id}/accept`, {})
-          if (!cancelled) setPresentedCall({ call: incoming, presentation: mapAcceptResponse(result.code) })
+          if (operation.isCurrent()) setPresentedCall({
+            content, call: incoming, presentation: mapAcceptResponse(result.code),
+          })
         } catch (error) {
-          if (!cancelled) setPresentedCall({
+          if (operation.isCurrent()) setPresentedCall({
+            content,
             call: incoming,
-            presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
+            presentation: mapCallFailure(error),
           })
         }
-      } else if (isLiveInviteFor(call, currentUserId, Date.now()) && !cancelled) {
-        setDeepLinkedCall(incoming)
+      } else if (isLiveInviteFor(call, currentUserId, Date.now()) && operation.isCurrent()) {
+        setDeepLinkedCall({ content, call: incoming })
       }
     }
     void consumeUrlIntent().catch(() => {
       // The call lookup failed; the strip already happened and nothing rings.
     })
-    return () => {
-      cancelled = true
-    }
+    // A newer action, dismissal, content retirement or unmount invalidates
+    // this operation. Token rotation alone does not cancel an admitted action.
     // `callIntent.serial` re-runs this for a second link to the same call.
-  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, incomingCallId])
+  }, [acceptCallId, apiClient, begin, callIntent.serial, channelId, content, currentUserId, incomingCallId])
 
   return (
     <>

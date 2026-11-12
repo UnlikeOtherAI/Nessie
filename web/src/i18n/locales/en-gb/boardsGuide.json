@@ -113,6 +113,7 @@
       "Click a card to open it. Every field saves as you change it."
     ],
     "items": [
+      "<strong>Description</strong>: select the description to edit it, then choose <strong>Done</strong>. Images hosted elsewhere stay marked as not loaded, just as in the reader; editing does not contact those sites. Their links stay in the saved text. To show a picture in the ticket, use the editor’s <strong>Image</strong> button to upload it.",
       "<strong>Comments</strong>: write in the box at the bottom and choose <strong>Post</strong>. <strong>Attach</strong> adds a file, either as a document or as an attachment. Your own comments can be edited or deleted from their menu.",
       "<strong>Attachments</strong>: <strong>Upload file</strong>, or drop files onto the list. Removing a file marks it removed, with your name and an optional reason; it can still be downloaded.",
       "<strong>Documents</strong>: link a document or folder from the project's Docs, upload a file, or start a <strong>New note</strong> or <strong>New spreadsheet</strong> that belongs to the ticket.",

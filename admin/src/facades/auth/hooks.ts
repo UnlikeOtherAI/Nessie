@@ -11,6 +11,7 @@ import { uploadMyUoaAvatar } from '../../lib/uploads'
 import { authKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useSessionQueryClient } from '../../providers/session-query-client'
 
 const bumpMyAvatarRevision = (queryClient: QueryClient): void => {
   queryClient.setQueryData<number>(
@@ -54,6 +55,7 @@ export const useAuthProviders = ({ enabled = true }: { enabled?: boolean } = {})
  */
 export const useSessionMe = () => {
   const apiClient = useApiClient()
+  const queryClient = useSessionQueryClient()
   const { applyMeResponse, me } = useAuthSession()
 
   const query = useQuery<MeResponse>({
@@ -68,7 +70,7 @@ export const useSessionMe = () => {
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
     staleTime: 15_000,
-  })
+  }, queryClient)
 
   const { data } = query
   useEffect(() => {
@@ -80,7 +82,7 @@ export const useSessionMe = () => {
 
 export const useUpdatePreferences = () => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+  const queryClient = useSessionQueryClient()
   const { applyMeResponse } = useAuthSession()
 
   return useMutation<MeResponse, Error, UserPreferences>({
@@ -103,7 +105,7 @@ export const useUpdatePreferences = () => {
       queryClient.setQueryData(authKeys.me, me)
       await applyMeResponse(me)
     },
-  })
+  }, queryClient)
 }
 
 /**
