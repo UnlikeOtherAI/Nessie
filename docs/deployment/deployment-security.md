@@ -53,6 +53,17 @@ activation can use them; automated stage retention is outside this change.
 
 ## Durable live state
 
+Trigger signing-secret and MCP private-transport conversion runs after schema
+migration and before API/worker intake. The existing deployment lock protects
+`credential-conversion-pending` outside the checkout. It is synced before the
+drain and removed only after both converters succeed. A crash after Prisma has
+finished therefore repeats the stop proof and conversion on the next attempt.
+Do not remove this marker to bypass an incomplete conversion. Converters use
+the existing deployment encryption ring; trigger conversion requires zero
+plaintext rows and zero conflicts. Grant workers also drain for the new lease
+protocol. See [data lifecycle](../standards/data-lifecycle-recovery.md) and
+[MCP connection verification](../testing/mcp-connection-boundaries.md).
+
 `/var/lib/nessie-deployment/live-revision` contains
 `v1 <promoted-main-sha> <ci-image-source-sha>`. It is recorded only after rollout
 checks pass and the running API, worker, admin and web image tags and revision

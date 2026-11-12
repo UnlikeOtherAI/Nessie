@@ -101,3 +101,16 @@ Run applicable repository lint and the focused TypeScript fixture lint on Maxis.
 No standalone application typecheck/build, database behavior or browser/native
 verification is implied by passing the root fixture suites. Report the exact
 revision, target, passes, skips and remaining checks before integration.
+
+## Credential conversion restart
+
+Run `node --test scripts/deployment-secret-conversions.test.mjs` on the bounded
+Linux test target. It uses the actual deployment state writer and conversion
+functions with synthetic Compose responses: migration-complete retry after a
+failed converter, retained marker, live-holder refusal, fresh installation, and
+malformed-history refusal. The main deployment gate imports these tests.
+On Windows they explicitly skip; that is not Linux acceptance.
+
+The root trigger command delegates to its API-owned script so workspace package
+resolution uses API dependencies. Exercise both converters against the migrated
+isolated database and its test encryption ring before any real rollout.

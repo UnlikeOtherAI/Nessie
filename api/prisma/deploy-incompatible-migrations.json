@@ -178,5 +178,17 @@
   {
     "migration": "20261112091000_dashboard_result_authority",
     "reason": "Drain old dashboard API and worker readers/writers: they return raw datasets and do not capture original static authority or frozen presentation. Deploy matching admin renderers before admitting result-only reads; legacy static materials and snapshots remain held pending reviewed repair."
+  },
+  {
+    "migration": "20261112010000_data_lifecycle_grant_receipts",
+    "reason": "Stop old automatic-grant and reconciliation holders before admitting unique operation leases and fenced audit receipts. Old workers do not honor the new lease generation."
+  },
+  {
+    "migration": "20261112012000_data_lifecycle_trigger_credentials",
+    "reason": "Stop old trigger API/worker writers and complete the trigger signing-secret conversion with the existing encryption ring before intake resumes. A durable deployment marker repeats the drain after interrupted conversion."
+  },
+  {
+    "migration": "20261112000100_mcp_connection_private_metadata",
+    "reason": "Stop old MCP transport and OAuth writers before converting private transport bundles. Old binaries bypass connection-owned secret references. Run protect-mcp-transports with the existing encryption ring before resuming intake."
   }
 ]

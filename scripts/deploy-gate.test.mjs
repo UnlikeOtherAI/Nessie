@@ -5,6 +5,7 @@ import { parseDocument } from 'yaml'
 import { CI_WORKFLOW_NAME, decideDeployGate } from './deploy-gate.mjs'
 import './deploy-gate-request.test.mjs'
 import './deploy-live-state.test.mjs'
+import './deployment-secret-conversions.test.mjs'
 
 const repository = 'UnlikeOtherAI/Nessie'
 const olderSha = '1'.repeat(40)

@@ -193,6 +193,8 @@ if [ -n "$incompatible_migrations" ] && [ "$migration_history_exists" = t ]; the
   )"
 fi
 
+source infrastructure/compose/secret-conversions.sh
+prepare_secret_conversions
 enforce_credential_authority_cutover
 
 if [ "$incompatible_pending" = "t" ]; then
@@ -266,6 +268,7 @@ done
 
 echo "==> Applying database migrations"
 $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
+complete_secret_conversions
 
 # The App Store's first-party rows are seeded by migration, but their curated
 # copy, categories, trust and Featured flags — and the two curated connectors

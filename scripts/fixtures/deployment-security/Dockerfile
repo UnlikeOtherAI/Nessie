@@ -9,4 +9,4 @@ WORKDIR /work
 COPY scripts ./scripts
 COPY infrastructure/compose ./infrastructure/compose
 COPY .github/workflows/deploy.yml ./.github/workflows/deploy.yml
-CMD ["node", "--test", "scripts/deployment-transaction.test.mjs", "scripts/deployment-ssh.test.mjs", "scripts/credential-authority-cutover.test.mjs", "scripts/github-board-credentials.test.mjs"]
+CMD ["node", "--test", "scripts/deployment-transaction.test.mjs", "scripts/deployment-ssh.test.mjs", "scripts/credential-authority-cutover.test.mjs", "scripts/github-board-credentials.test.mjs", "scripts/deployment-secret-conversions.test.mjs"]
