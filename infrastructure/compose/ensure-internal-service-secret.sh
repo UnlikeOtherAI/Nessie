@@ -9,6 +9,7 @@
 set -euo pipefail
 
 ENV_FILE="${1:-.env}"
+source "$(dirname -- "${BASH_SOURCE[0]}")/deployment-env.sh"
 KEY_NAME="NESSIE_INTERNAL_SERVICE_SECRET"
 
 if [ ! -f "$ENV_FILE" ]; then
@@ -54,8 +55,7 @@ fi
   printf '# Bearer the standalone worker presents to every API replica on its\n'
   printf '# local-inference channel; the same value is read by both containers.\n'
   printf '%s=%s\n' "$KEY_NAME" "$secret"
-} >> "$ENV_FILE"
-chmod 600 "$ENV_FILE"
+} | replace_deployment_env "$ENV_FILE" "$KEY_NAME"
 unset secret
 
 echo "Internal service secret preflight generated the worker ↔ API channel secret."

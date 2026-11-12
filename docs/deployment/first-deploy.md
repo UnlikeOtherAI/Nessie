@@ -27,7 +27,10 @@ docker compose up -d --force-recreate caddy
 
 ## First deploy (from a dev machine)
 
-Requires SSH access to the host and the Cloudflare full-token env var.
+Requires independently verified SSH host trust and the Cloudflare full-token env
+var. These steps bootstrap an empty installation only. For an existing install,
+use the [locked deployment workflow](deployment-security.md); do not synchronize
+an active source tree outside its host lock.
 
 1. **DNS** — in the `nessie.works` Cloudflare zone, create DNS-only records:
    - `A nessie.works` → `178.105.82.46`
@@ -38,7 +41,7 @@ Requires SSH access to the host and the Cloudflare full-token env var.
 2. **Sync source** to the host build root:
    ```sh
    rsync -az --exclude '.git' --exclude '**/node_modules' --exclude '**/dist' \
-     --exclude '.worktrees' --exclude '*.png' \
+     --exclude '.worktrees' --exclude '*.png' --exclude '.env' --exclude '.env.*' \
      ./ root@178.105.82.46:/srv/nessie/
    ```
 
@@ -69,6 +72,12 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    ```
    The production Dockerfiles run package lint before building. A lint failure
    is a build failure.
+
+   Both Docker ignore policies exclude host environment files, including
+   `.env.infisical`, and temporary credential rewrites from image layers. Keep
+   runtime credentials in the host-only files. A local build does not establish
+   the durable automatic-promotion baseline; the first verified manual Deploy
+   workflow does so ([recovery](deployment-security.md#durable-live-state)).
 
    The `reconcile` step seeds each organisation's default policy rules and
    backfills the protected-MCP and Personal Assistant tool grants. The API used

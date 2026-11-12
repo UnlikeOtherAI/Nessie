@@ -150,14 +150,13 @@ test('trusted workflow installs versioned helpers over SSH without replacing exi
     fs.writeFileSync(path.join(f.state, 'compatibility-floor'), '1\n');
     const old = path.join(f.state, 'credential-authority-guard.sh');
     fs.writeFileSync(old, '# original protected helper\n');
-    fs.writeFileSync(path.join(f.dir, 'ssh-retry.sh'), [
+    fs.writeFileSync(path.join(f.bin, 'ssh'), [
       '#!/usr/bin/env bash', 'set -euo pipefail',
-      '[ "$1" = --stdin-var ]', 'input_name="$2"', 'shift 3',
-      'remote_command="${!#}"', 'printf "%s" "${!input_name}" | bash -c "$remote_command"', '',
-    ].join('\n'));
+      'remote_command="${!#}"', 'exec bash -c "$remote_command"', '',
+    ].join('\n'), { mode: 0o700 });
     const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
     const section = workflow.split('      - name: Install persistent promotion guard once\n')[1]
-      .split('\n      # This policy lives')[0].split('        run: |\n')[1];
+      .split('\n      - name: Stage the verified source')[0].split('        run: |\n')[1];
     const block = section.split('\n').map(line => line.startsWith('          ') ? line.slice(10) : line).join('\n')
       .replaceAll('/var/lib/nessie-deployment', f.state.replaceAll('\\', '/'))
       .replaceAll('/var/lock/nessie-redeploy.lock', path.join(f.dir, 'deploy.lock').replaceAll('\\', '/'));
@@ -245,8 +244,10 @@ test('deployment orders durable guard before mutation, reconciliation before adm
   assert.ok(deploy.indexOf('enforce_credential_authority_cutover') < deploy.indexOf('echo "==> Applying database migrations"'));
   assert.ok(deploy.indexOf('pnpm --filter @nessie/api reconcile') < deploy.indexOf('rollout nessie-api 240'));
   const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
-  assert.ok(workflow.indexOf('Enforce persistent host compatibility floor') < workflow.indexOf('Sync source to host'));
-  assert.ok(workflow.includes('bash /var/lib/nessie-deployment/promote-compatible-v2.sh /srv/nessie'));
+  assert.ok(workflow.includes('activate-deployment.sh'));
+  const activation = fs.readFileSync('infrastructure/compose/activate-deployment.sh', 'utf8');
+  assert.ok(activation.indexOf('check-source') < activation.indexOf('rsync -a'));
+  assert.ok(activation.indexOf('acquire_deployment_lock') < activation.indexOf('check-source'));
   const launcher = fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8');
   assert.ok(launcher.indexOf('check-source') < launcher.indexOf('bash "$release/infrastructure/compose/redeploy.sh"'));
   assert.ok(launcher.indexOf('check-image') < launcher.indexOf('bash "$release/infrastructure/compose/redeploy.sh"'));
@@ -310,7 +311,11 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
 
 function writeLockPrelude(file, lock) {
   const redeploy = fs.readFileSync('infrastructure/compose/redeploy.sh', 'utf8');
-  fs.writeFileSync(file, redeploy.slice(0, redeploy.indexOf('# Protected host authority'))
+  const directory = path.dirname(file);
+  fs.writeFileSync(path.join(directory, 'deployment-lock.sh'),
+    fs.readFileSync('infrastructure/compose/deployment-lock.sh', 'utf8')
+      .replaceAll('/var/lock/nessie-redeploy.lock', lock));
+  fs.writeFileSync(file, redeploy.slice(0, redeploy.indexOf('source infrastructure/compose/deployment-state.sh'))
     .replaceAll('/var/lock/nessie-redeploy.lock', lock));
 }
 

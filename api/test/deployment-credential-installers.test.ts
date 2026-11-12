@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { generateKeyPairSync } from 'node:crypto'
 import {
-  cpSync,
   mkdtempSync,
   readFileSync,
   statSync,
@@ -12,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { copyDeploymentShell } from './deployment-shell-fixture.js'
 
 const installerSource = new URL(
   '../../infrastructure/compose/set-ledger-app-key.sh',
@@ -52,9 +52,8 @@ const makeInstallerFixture = (
   source = installerSource,
 ) => {
   const directory = mkdtempSync(join(tmpdir(), 'nessie-ledger-key-'))
-  const installer = join(directory, 'set-ledger-app-key.sh')
+  const installer = copyDeploymentShell(fileURLToPath(source), directory)
   const envFile = join(directory, '.env')
-  cpSync(source, installer)
   execFileSync('chmod', ['700', installer])
   if (initialEnv) {
     execFileSync('bash', ['-c', 'umask 077; printf %s \"$1\" > .env', '_', initialEnv], {
@@ -92,7 +91,7 @@ const runUoaBillingValidator = (
 // Windows and the resulting mode wherever the filesystem supports it.
 const assertPrivateEnvFile = (fixture: { envFile: string; installer: string }): void => {
   if (process.platform === 'win32') {
-    assert.match(readFileSync(fixture.installer, 'utf8'), /\bchmod 600\b/u)
+    assert.match(readFileSync(join(fixture.installer, '../deployment-env.sh'), 'utf8'), /\bchmod 600\b/u)
     return
   }
   assert.equal(statSync(fixture.envFile).mode & 0o777, 0o600)
@@ -286,10 +285,9 @@ test('deployment supplies the dedicated Nessie Ledger key over SSH stdin', () =>
     workflow,
     /LEDGER_PROXY_TOKEN: \$\{\{ secrets\.LEDGER_PROXY_TOKEN \}\}/u,
   )
-  assert.match(
-    workflow,
-    /bash infrastructure\/compose\/set-ledger-app-key\.sh/u,
-  )
+  assert.match(workflow, /deployment-credentials\.mjs encode \|/u)
+  const transaction = readFileSync(new URL('../../infrastructure/compose/deployment-credentials.mjs', import.meta.url), 'utf8')
+  assert.match(transaction, /set-ledger-app-key\.sh/u)
   assert.doesNotMatch(
     workflow,
     /LEDGER_BILLING_READ_APP_KEY_NESSIE/u,
@@ -302,16 +300,12 @@ test('deployment supplies the dedicated Nessie Ledger key over SSH stdin', () =>
     workflow,
     /UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: \$\{\{ secrets\.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE \}\}/u,
   )
-  const validationPosition = workflow.indexOf(
-    'node infrastructure/compose/validate-uoa-billing-credentials.mjs',
-  )
-  const installationPosition = workflow.indexOf(
-    'bash infrastructure/compose/set-uoa-billing-credentials.sh',
-  )
+  const validationPosition = transaction.indexOf('execute(process.execPath, [billingValidator]')
+  const installationPosition = transaction.indexOf('for (const [file, keys, required] of installers)')
   assert.ok(validationPosition >= 0)
   assert.ok(validationPosition < installationPosition)
   assert.match(
-    workflow,
-    /bash infrastructure\/compose\/set-uoa-billing-credentials\.sh/u,
+    transaction,
+    /set-uoa-billing-credentials\.sh/u,
   )
 })

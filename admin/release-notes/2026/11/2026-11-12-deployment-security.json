@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Protect deployment credentials and live revision state",
+  "changes": [
+    "Deployment excludes host secrets from Docker build contexts, requires independently pinned SSH host keys, and serializes source and credential updates with promotion. Automatic promotion stops when the live revision cannot be verified. This is an internal deployment change with no product interface changes."
+  ]
+}

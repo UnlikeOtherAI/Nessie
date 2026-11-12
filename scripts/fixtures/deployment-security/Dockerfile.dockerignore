@@ -1,0 +1,12 @@
+# Bound the Linux fixture context to its synthetic tests and production scripts.
+**
+!scripts
+!scripts/*.mjs
+!scripts/setup-deploy-ssh.sh
+!infrastructure
+!infrastructure/compose
+!infrastructure/compose/*.sh
+!infrastructure/compose/*.mjs
+!.github
+!.github/workflows
+!.github/workflows/deploy.yml

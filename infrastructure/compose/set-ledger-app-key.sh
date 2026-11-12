@@ -5,6 +5,7 @@ KEY_NAMES=("LEDGER_PROXY_TOKEN" "NESSIE_MODEL_API_KEY")
 RETIRED_KEY_NAME="LEDGER_BILLING_READ_APP_KEY_NESSIE"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$SCRIPT_DIR/.env"
+source "$SCRIPT_DIR/deployment-env.sh"
 
 IFS= read -r app_key
 if [[ ! "$app_key" =~ ^lk_[A-Za-z0-9_-]{20,}$ ]]; then
@@ -38,24 +39,7 @@ if [[ -f "$ENV_FILE" ]]; then
   done < "$ENV_FILE"
 fi
 
-umask 077
-temp_file="$(mktemp "$SCRIPT_DIR/.env.tmp.XXXXXX")"
-trap 'rm -f -- "$temp_file"' EXIT HUP INT TERM
-
-if [[ -f "$ENV_FILE" ]]; then
-  sed \
-    -e "/^${KEY_NAMES[0]}=/d" \
-    -e "/^${KEY_NAMES[1]}=/d" \
-    -e "/^${RETIRED_KEY_NAME}=/d" \
-    "$ENV_FILE" > "$temp_file"
-fi
-if [[ -s "$temp_file" && -n "$(tail -c 1 "$temp_file")" ]]; then
-  printf '\n' >> "$temp_file"
-fi
-printf '%s=%s\n' "${KEY_NAMES[0]}" "$app_key" >> "$temp_file"
-printf '%s=%s\n' "${KEY_NAMES[1]}" "$app_key" >> "$temp_file"
-chmod 600 "$temp_file"
-mv -f -- "$temp_file" "$ENV_FILE"
-trap - EXIT HUP INT TERM
+printf '%s=%s\n' "${KEY_NAMES[0]}" "$app_key" "${KEY_NAMES[1]}" "$app_key" \
+  | replace_deployment_env "$ENV_FILE" "${KEY_NAMES[@]}" "$RETIRED_KEY_NAME"
 
 unset app_key

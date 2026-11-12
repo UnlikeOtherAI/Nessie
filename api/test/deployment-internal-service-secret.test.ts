@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { copyDeploymentShell } from './deployment-shell-fixture.js'
 
 /**
  * The standalone worker refuses to start without NESSIE_INTERNAL_SERVICE_SECRET
@@ -34,7 +35,9 @@ const bashPath = (path: string): string => path
   .replace(/^([A-Za-z]):/u, (_, drive: string) => `/mnt/${drive.toLowerCase()}/`)
   .replaceAll('\\', '/')
 
-const runPreflight = (envFile: string) => spawnSync('bash', [bashPath(preflight), bashPath(envFile)], {
+const runPreflight = (envFile: string) => spawnSync('bash', [
+  bashPath(copyDeploymentShell(preflight, dirname(envFile))), bashPath(envFile),
+], {
   encoding: 'utf8',
 })
 
@@ -94,7 +97,7 @@ test('redeploy runs the non-executable preflight through Bash and gates on the w
     'the secret is in place before migrations and before any replacement container starts')
   const workerStart = script.indexOf('up -d --no-deps nessie-worker')
   const workerGate = script.indexOf('verify_worker_running\n', workerStart)
-  const publicGate = script.indexOf('Verifying public endpoints')
+  const publicGate = script.indexOf('source infrastructure/compose/verify-deployment.sh')
   assert.ok(workerStart > 0 && workerGate > workerStart && workerGate < publicGate,
     'the worker gate runs after the worker is recreated and before the public-endpoint gate')
   assert.match(script, /RestartCount/u, 'a worker in a restart loop is a failed deploy')

@@ -12,18 +12,10 @@ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 # building while the other rolls containers) corrupts the deploy. The lock
 # lives OUTSIDE the synced tree: rsync --delete would replace the inode and
 # split the lock. Waits up to 30 min for the other run, then gives up loudly.
-if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
-  # The protected launcher retains fd 9 until this script exits. Verify the
-  # actual descriptor and lock rather than trusting an environment flag alone.
-  [[ /proc/self/fd/9 -ef /var/lock/nessie-redeploy.lock ]] && flock -n 9 \
-    || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
-else
-  exec 9>/var/lock/nessie-redeploy.lock
-  if ! flock -w 1800 9; then
-    echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
-    exit 1
-  fi
-fi
+source infrastructure/compose/deployment-lock.sh
+acquire_deployment_lock
+source infrastructure/compose/deployment-state.sh
+begin_deployment
 
 # Protected host authority is prepared before configuration or image mutations.
 source infrastructure/compose/credential-authority-cutover.sh
@@ -128,6 +120,10 @@ bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
 source infrastructure/compose/runtime-source-revision.sh
 NESSIE_SOURCE_REVISION="$(resolve_runtime_source_revision "$APP_IMAGE")"
 export NESSIE_SOURCE_REVISION
+if [ -n "${NESSIE_DEPLOY_SOURCE_SHA:-}" ] && [ "$NESSIE_SOURCE_REVISION" != "$NESSIE_DEPLOY_SOURCE_SHA" ]; then
+  echo 'Backend image revision differs from the verified CI source' >&2
+  exit 1
+fi
 
 # The migrate step runs with --no-deps, which bypasses the nessie-postgres
 # `depends_on: service_healthy` gate. A freshly (re)started Postgres can still be
@@ -438,61 +434,7 @@ verify_worker_running
 # failure this script used to have. Caddy's upstream discovery can briefly lag
 # the completed blue-green swap, so let that convergence settle before calling
 # a deploy failed. A persistent edge failure still fails the script loudly.
-verify_public_endpoint() {
-  local url="$1"
-  local attempts=5
-
-  for attempt in $(seq 1 "$attempts"); do
-    if curl -fsS --connect-timeout 5 --max-time 15 -o /dev/null "$url"; then
-      echo "    OK $url (attempt $attempt/$attempts)"
-      return 0
-    fi
-    if [ "$attempt" -lt "$attempts" ]; then
-      echo "    not ready $url (attempt $attempt/$attempts); retrying in 3s" >&2
-      sleep 3
-    fi
-  done
-
-  echo "    FAILED $url after $attempts attempts" >&2
-  return 1
-}
-
-echo "==> Verifying public endpoints through the edge proxy"
-for url in \
-  https://api.nessie.works/api/health \
-  https://nessie.works/login \
-  https://nessie.works/; do
-  verify_public_endpoint "$url"
-done
-
-# Memory is a capability nobody notices failing: an agent that cannot reach its
-# memory service still answers, it just learns and recalls nothing. So the
-# deploy asks, as Nessie itself and for no person, whether the two services are
-# paired (docs/standards/agent-memories.md → "The pairing check"). A broken
-# pairing is something a deploy can cause, and fails it. A memory service that
-# does not answer is not this deploy's doing and heals without one: it is
-# reported and the deploy stands.
-verify_memory_pairing() {
-  local check="packages/memory/dist/remember/pairing-check-cli.js"
-  if ! $COMPOSE exec -T nessie-worker test -f "$check"; then
-    echo "    this tree predates the memory pairing check; nothing to verify"
-    return 0
-  fi
-  local status=0
-  $COMPOSE exec -T nessie-worker node "$check" || status=$?
-  case "$status" in
-    0) return 0 ;;
-    2)
-      echo "::warning::The memory service did not answer the pairing check. Agents recall and learn nothing until it does; nothing in this deploy caused it."
-      return 0 ;;
-    *)
-      echo "    FAILED the memory service is not paired with this Nessie" >&2
-      return 1 ;;
-  esac
-}
-
-echo "==> Verifying the memory service pairing"
-verify_memory_pairing
+source infrastructure/compose/verify-deployment.sh
 
 # Post-swap reclaim: the previous release's images are now unreferenced. Each
 # deploy pulls a fresh SHA-tagged image, so without this the disk grows by an
@@ -516,6 +458,14 @@ echo "==> Status"
 docker ps --filter name=nessie --format 'table {{.Names}}\t{{.Status}}'
 echo "==> Host disk"
 df -h / | tail -1
+
+# Local unlabelled builds keep their existing manual entrypoint, but cannot
+# establish a trustworthy automatic-promotion baseline.
+if [[ "$NESSIE_IMAGE_TAG" =~ ^[0-9a-f]{40}$ && "$NESSIE_SOURCE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+  complete_deployment "$NESSIE_IMAGE_TAG" "$NESSIE_SOURCE_REVISION"
+else
+  echo 'Automatic promotion remains blocked until a verified SHA-tagged deployment records completion' >&2
+fi
 
 cat <<'NOTE'
 

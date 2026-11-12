@@ -1,6 +1,6 @@
 // Resolve the only SHA that production may build and promote. The workflow calls
-// this while holding deploy-production, before any job receives package or SSH
-// credentials. A successful CI event or a push to main is only a wake-up: what
+// this while holding deploy-production, after a pinned SSH live-state read and
+// before publication or application-credential delivery. A push is only a wake-up: what
 // gets promoted is the newest commit on main that CI has verified.
 //
 // It used to be the tip or nothing, and that stalled production outright.
@@ -26,6 +26,7 @@
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { githubRequest } from './deploy-gate-request.mjs'
+import { parseLiveDeployment } from './deploy-live-state.mjs'
 
 export const DEPLOY_BRANCH = 'main'
 export const CI_WORKFLOW_NAME = 'CI'
@@ -183,9 +184,15 @@ export function decideDeployGate({
   }
 
   const sha = candidates[behind]
-  if (eventName !== 'workflow_dispatch' && liveSha) {
+  if (eventName !== 'workflow_dispatch') {
+    if (!/^[0-9a-f]{40}$/.test(liveSha ?? '')) {
+      return { eligible: false, stalled: true, reason: 'live deployment state is unknown; automatic promotion is blocked' }
+    }
     const live = candidates.indexOf(liveSha)
-    if (live !== -1 && live <= behind) {
+    if (live === -1) {
+      return { eligible: false, stalled: true, reason: 'live deployment cannot be ordered in main history; automatic promotion is blocked' }
+    }
+    if (live <= behind) {
       return {
         eligible: false,
         reason: live === behind
@@ -212,9 +219,8 @@ export function decideDeployGate({
   }
 }
 
-// The tree route and the already-live check only ever narrow what ships or
-// add a verified candidate; if their lookups fail, the gate falls back to the
-// own-run rule alone.
+// Branch verification is optional. Live-state evidence is required and never
+// falls back to a finite window of successful workflow/no-op run names.
 const optional = async (what, read, fallback) => {
   try {
     return await read()
@@ -233,17 +239,6 @@ const runsWithAllImages = async (repository) => {
   return [...perImage[0]].filter((id) => perImage.every((ids) => ids.has(id)))
 }
 
-/** The commit the newest successful deploy shipped, from its deploy job's name. */
-const lastShippedSha = async (repository) => {
-  const { workflow_runs: runs = [] } = await githubRequest(`/repos/${repository}/actions/workflows/deploy.yml/runs?status=success&per_page=10`)
-  for (const run of runs) {
-    const { jobs = [] } = await githubRequest(`/repos/${repository}/actions/runs/${run.id}/jobs?per_page=20`)
-    const shipped = jobs.find((job) => job.conclusion === 'success' && /^Deploy [0-9a-f]{40} to Hetzner$/.test(job.name))
-    if (shipped) return shipped.name.split(' ')[1]
-  }
-  return undefined
-}
-
 const writeOutput = (key, value) => {
   process.stdout.write(`${key}=${value}\n`)
 }
@@ -258,17 +253,24 @@ const main = async () => {
   }
 
   const event = JSON.parse(await readFile(eventPath, 'utf8'))
+  // The workflow reads this under the host lock over pinned SSH before any
+  // publishing job starts. Missing state is not evidence of a first install.
+  const record = await readFile(process.env.DEPLOY_LIVE_STATE_FILE, 'utf8')
+  let liveSha
+  try { liveSha = parseLiveDeployment(record).sha } catch (error) {
+    if (eventName !== 'workflow_dispatch') throw error
+    console.error('deploy gate: explicit manual deployment will establish verified live state')
+  }
   // The commit page bounds how far back a promotion may reach: one page of
   // main's history against one page of completed CI runs. A verified commit
   // older than either page is not promoted — production waits for the next
   // green CI rather than reaching into the distant past.
-  const [branch, commits, runs, branchRuns, imageRunIds, liveSha] = await Promise.all([
+  const [branch, commits, runs, branchRuns, imageRunIds] = await Promise.all([
     githubRequest(`/repos/${repository}/branches/${DEPLOY_BRANCH}`),
     githubRequest(`/repos/${repository}/commits?sha=${DEPLOY_BRANCH}&per_page=100`),
     githubRequest(`/repos/${repository}/actions/workflows/ci.yml/runs?branch=${DEPLOY_BRANCH}&event=push&status=completed&per_page=100`),
     optional('branch CI runs', async () => (await githubRequest(`/repos/${repository}/actions/workflows/ci.yml/runs?event=push&status=success&per_page=100`)).workflow_runs ?? [], []),
     optional('production image artifacts', () => runsWithAllImages(repository), []),
-    optional('the last shipped commit', () => lastShippedSha(repository), undefined),
   ])
   const decision = decideDeployGate({
     branchRuns,
@@ -291,6 +293,7 @@ const main = async () => {
   writeOutput('eligible', String(decision.eligible))
   writeOutput('reason', decision.reason)
   writeOutput('stalled', String(decision.stalled === true))
+  writeOutput('live_sha', liveSha ?? 'unknown')
   if (decision.eligible) {
     writeOutput('behind', String(decision.behind))
     writeOutput('sha', decision.sha)
