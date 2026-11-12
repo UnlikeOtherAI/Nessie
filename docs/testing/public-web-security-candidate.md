@@ -37,4 +37,10 @@ Manually use Website Chat from its host page: first-response loss, Retry, reload
 
 Website Chat has clickable Send, Retry and New line controls. New line inserts at the caret or replaces the selection, retains focus and respects the 2,000-character limit. The existing Shift+Enter shortcut remains. Run `pnpm --filter @nessie/website-chat check:csp` on Maxis with `CHROMIUM_PATH` set: the local-only browser check exercises the installed widget at desktop and phone widths, including the line-break control and character limit. It captures no screenshots. Rendered evidence for the changed composer remains part of the single PR's 20-image limit.
 
+The widget imports runtime validation through `@nessie/schemas/website-chat`.
+The shared schema barrel initializes unrelated validators, including a dynamic
+code capability probe that browsers report as a CSP violation. Keep the
+standalone bundle on the narrow export; the strict-CSP journey must report
+zero violations without allowing `unsafe-eval`.
+
 HTTP source admission is request-local: dashboard delta preflight prepares original-author receipts before its transaction, then consumes them again inside it. A changed source or a transaction without prepared admission fails closed. Maxis must cover this preflight/consume path with UOA-backed delta and shared-result fixtures.

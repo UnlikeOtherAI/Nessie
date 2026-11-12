@@ -64,12 +64,12 @@ try {
     await page.addInitScript(() => {
       window.cspViolations = []
       document.addEventListener('securitypolicyviolation', (event) => {
-        window.cspViolations.push(`${event.violatedDirective} ${event.blockedURI}`)
+        window.cspViolations.push({ directive: event.violatedDirective, blocked: event.blockedURI,
+          source: event.sourceFile, line: event.lineNumber, column: event.columnNumber })
       })
     })
     await page.goto(origin)
-    // waitForFunction compiles its polling predicate in the page and itself
-    // violates this fixture's ban on eval. DOM locators need no page eval loop.
+    // Keep readiness polling in the browser driver's DOM locator machinery.
     await page.locator('nessie-chat .bubble').waitFor({ state: 'visible' })
     await page.locator('nessie-chat').getByRole('button', { name: 'Chat with us', exact: true }).click()
     await page.locator('nessie-chat .panel').waitFor({ state: 'visible' })

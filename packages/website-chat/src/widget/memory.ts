@@ -1,4 +1,4 @@
-import { WebsiteChatStartInputSchema } from '@nessie/schemas'
+import { WebsiteChatStartInputSchema } from '@nessie/schemas/website-chat'
 /*
  * What the browser remembers under `localStorage['nessie-chat:' + key]`: the
  * visitor id (so a new conversation is the same visitor), the conversation

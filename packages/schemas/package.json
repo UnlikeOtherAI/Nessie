@@ -11,6 +11,10 @@
     "./custom-theme": {
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
+    },
+    "./website-chat": {
+      "types": "./src/website-chat.ts",
+      "default": "./dist/website-chat.js"
     }
   },
   "scripts": {

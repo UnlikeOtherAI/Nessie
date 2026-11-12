@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep website chat compatible with strict security policies",
+  "changes": [
+    "Website Chat validates saved conversation requests without loading unrelated code that triggers strict website security policies."
+  ]
+}
