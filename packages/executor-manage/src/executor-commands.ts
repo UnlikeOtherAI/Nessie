@@ -40,6 +40,7 @@ export const createExecutorCommand = async (
     'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorCommand'
     | 'executorConversationLease' | 'executorStandingPolicy' | 'executorCodingSessionCloseRequest' | 'executorCodingSessionSource' | 'uoaAssuranceCredential'
     | 'executor' | 'executorIMessage' | 'executorTeamAccess' | 'executorProjectAccess' | 'executorPrivateAssignment'
+    | 'agent'
   >,
   input: ExecutorCommandCreateInput,
 ): Promise<void> => {

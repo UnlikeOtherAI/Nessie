@@ -67,7 +67,7 @@ dbTest('only the owner\'s Personal Assistant gets executor_imessage_send, and on
     const sendTool = (await ensureExecutorLogicalTools(prisma, world.organizationId)).get('imessage.send')!
     const assistant = await prisma.agent.create({ data: { name: 'Personal Assistant',
       organizationId: world.organizationId, agentKind: 'personal_assistant', systemManaged: true,
-      delegationMode: 'act_as_requesting_user', toolPolicy: { [sendTool]: true } } })
+      surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user', toolPolicy: { [sendTool]: true } } })
     const scout = await prisma.agent.create({ data: { name: 'Scout', organizationId: world.organizationId } })
     // The ordinary agent holds the send tool and, below, a direct grant: neither is enough.
     const cto = await prisma.agent.findUniqueOrThrow({ where: { id: world.agentId } })
