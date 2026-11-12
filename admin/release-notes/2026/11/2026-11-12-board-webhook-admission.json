@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Verify board callbacks before queueing updates",
+  "changes": [
+    "Board callbacks now verify before reserving delivery IDs or queueing source updates. Valid shared deliveries retain all targets and their captured authority. This server-side correction does not change the interface."
+  ]
+}

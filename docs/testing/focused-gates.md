@@ -963,3 +963,6 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+Board webhook admission uses the existing `test:board-source-authority` Turbo gate;
+see [admission, fan-out and compatibility checks](board-webhook-admission.md).

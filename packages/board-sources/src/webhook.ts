@@ -3,9 +3,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 /**
  * Webhook intake shapes and the signature comparisons adapters share.
  *
- * The intake route does nothing but enqueue; verification happens in the worker
- * with the deployment secret, so a forged delivery costs one queued job and
- * never reaches a provider call. Same split the comms connector uses.
+ * Intake verifies before reserving delivery IDs or queueing source pages.
+ * Workers verify again before consuming captured source authority.
  */
 
 export type WebhookRequest = {

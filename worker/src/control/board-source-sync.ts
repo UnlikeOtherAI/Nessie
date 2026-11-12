@@ -1,3 +1,4 @@
+import { webhookCallbackUrl } from '@nessie/team-admin'
 import { refreshBoardSourceWorkflow } from './board-source-workflow.js'
 import { handleSyncFailure, failSource } from './board-source-sync-health.js'
 import { mutateCurrentBoardSourceEpoch } from './board-source-attempt-state.js'
@@ -452,12 +453,7 @@ export const buildWebhookCallback = (
  * so verification rebuilds this from the delivery's own token — a second
  * spelling would verify against a URL the provider is not calling.
  */
-export const webhookCallbackUrl = (
-  publicApiUrl: string,
-  provider: string,
-  token: string,
-): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
-
+export { webhookCallbackUrl } from '@nessie/team-admin'
 
 /**
  * Claim the sources that are due. The conditional UPDATE on `claimedAt` is what
