@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { mergeAttributes, Node } from '@tiptap/core'
+import { mergeAttributes, Node, type Attributes } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import {
   NodeViewWrapper,
@@ -39,7 +39,7 @@ const AttachmentImageView = ({ node, selected }: ReactNodeViewProps) => {
  */
 export const AttachmentImage = Image.extend({
   addAttributes() {
-    const inherited = this.parent?.() ?? {}
+    const inherited: Attributes = this.parent?.() ?? {}
     return {
       ...inherited,
       src: {
