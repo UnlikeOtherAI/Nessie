@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
-import { executorHumanOrganizationRole } from '../src/executor-human-authority.js'
+import { AgentAccessUnavailableError, prepareActorHumanAuthority,
+  type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
+import { executorHumanOrganizationRole, executorHumanSharingScope } from '../src/executor-human-authority.js'
 import { prepareExecutorCommandAuthority } from '../src/executor-command-authority.js'
 import { prepareExecutorSharingPeople, readExecutorSharingPeople } from '../src/executor-sharing-people.js'
 import { captureHumanAuthorityReference, matchesCapturedHumanAuthority } from '@nessie/runtime'
@@ -29,10 +30,55 @@ test('bound computer access uses current consumed UOA role and never the local r
   }) as HumanAuthorityAdmission
   const prepared = (await prepareActorHumanAuthority(admission, actor)).actorContext!
   assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), 'member')
-  assert.equal(await executorHumanOrganizationRole(prisma, id, id, actor), null, 'bearer roles do not supply a receipt')
-  assert.equal(await executorHumanOrganizationRole(prisma, id, id, JSON.parse(JSON.stringify(prepared))), null)
+  await assert.rejects(executorHumanOrganizationRole(prisma, id, id, actor), AgentAccessUnavailableError,
+    'bearer roles do not supply a receipt')
+  await assert.rejects(executorHumanOrganizationRole(prisma, id, id, JSON.parse(JSON.stringify(prepared))),
+    AgentAccessUnavailableError)
   revoked = true
   assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), null)
+  assert.equal(localReads, 0)
+})
+
+test('Computer authority consumption distinguishes retry from revocation and recovers with the same original identity', async () => {
+  const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 30_000), entitlements: {
+    kind: 'uoa' as const, organizationId: id, organizationRole: 'member', teamIds: [id],
+    teamRoles: { team: 'admin' }, userId: id,
+  } }
+  let status: 'allowed' | 'unavailable' | 'expired' | 'denied' = 'allowed'
+  let localReads = 0
+  const prisma = { organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
+    team: { findFirst: async () => ({ externalTeamId: 'team' }) },
+    organizationMember: { findUnique: async () => { localReads++; return { role: 'owner' } } },
+  } as unknown as PrismaClient
+  const receipt = Object.freeze({}) as HumanAuthorityReceipt
+  const admission = Object.assign(async () => allowed, {
+    prepare: async (scope: { uoaIdentity?: unknown }) => {
+      assert.deepEqual(scope.uoaIdentity, actor.actionContext.uoaIdentity)
+      return { decision: allowed, receipt }
+    },
+    consume: async (_db: unknown, scope: { uoaIdentity?: unknown }, consumed: HumanAuthorityReceipt) => {
+      assert.equal(consumed, receipt)
+      assert.deepEqual(scope.uoaIdentity, actor.actionContext.uoaIdentity)
+      return status === 'allowed' ? allowed : status === 'denied'
+        ? { status, interactionRequired: true } : { status }
+    },
+  }) as HumanAuthorityAdmission
+  const prepare = async () => (await prepareActorHumanAuthority(admission, actor)).actorContext!
+  let prepared = await prepare()
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), 'member')
+  assert.deepEqual(await executorHumanSharingScope(prisma, prepared), { teamId: id, canManageTeam: true })
+  for (const failure of ['unavailable', 'expired'] as const) {
+    status = failure
+    await assert.rejects(executorHumanOrganizationRole(prisma, id, id, prepared), AgentAccessUnavailableError)
+    await assert.rejects(executorHumanSharingScope(prisma, prepared), AgentAccessUnavailableError)
+    status = 'allowed'
+    prepared = await prepare()
+    assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), 'member')
+  }
+  status = 'denied'
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), null)
+  assert.equal(await executorHumanSharingScope(prisma, prepared), undefined)
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id), null)
   assert.equal(localReads, 0)
 })
 

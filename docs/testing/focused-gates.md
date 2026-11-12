@@ -953,6 +953,10 @@ the real entry point, including Windows paths. Both checks are part of root lint
 
 ### Computer session authorization after a slow command
 
+Computer role/sharing receipt expiry and queued session-push retry use the
+[authority retry checks](computer-authority-retry.md), including the combined
+browser-session and notification candidates.
+
 Run `pnpm exec turbo run test:executor-cancellation --filter=@nessie/worker --concurrency=1`
 with an isolated migrated `DATABASE_URL` exported. This gate includes the
 60-second UOA receipt-expiry regression, original-source renewal, revoked and
