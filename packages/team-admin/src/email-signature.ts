@@ -4,6 +4,7 @@ import { htmlToText, sanitizeEmailHtml } from '@nessie/agent-mail'
 import { signatureTemplateKeys, signatureTokenKey, signatureTokenPattern,
   type MailboxSignatureSettings, type SignatureInlineImage } from '@nessie/schemas'
 import { readMailboxSignatureSettings, type SignatureMailboxKind } from './mailbox-signature-settings.js'
+import { renderEmailBody, type EmailBodyFormat } from './email-body.js'
 
 /**
  * The company email signature, rendered for one send
@@ -186,33 +187,38 @@ const escapeHtml = (value: string): string => value
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 /**
- * The message as it leaves: the body, then the signature — a `-- ` delimiter
- * line in the text part, and the body as escaped HTML beside it. Without a
- * signature the message stays plain text.
+ * The message as it leaves: the body (docs/standards/email-signatures.md →
+ * "The body"), then the signature — a `-- ` delimiter line in the text part,
+ * and the body's HTML beside it. A plain body with no signature stays plain
+ * text; a formatted one, or any signed one, also carries HTML.
  */
 export type SignedOutgoingMail = { text: string; html?: string; inlineImages?: SignatureInlineImage[] }
 
 export const appendEmailSignature = (
   body: string,
   signature: RenderedEmailSignature | null,
+  format: EmailBodyFormat = 'markdown',
 ): SignedOutgoingMail => {
-  if (!signature) return { text: body }
-  const bodyHtml = escapeHtml(body).replace(/\r?\n/g, '<br>\n')
+  const rendered = renderEmailBody(body, format)
+  if (!signature) return rendered.html ? { text: rendered.text, html: `<div>${rendered.html}</div>` } : { text: body }
+  const bodyHtml = rendered.html ?? escapeHtml(body).replace(/\r?\n/g, '<br>\n')
   return {
     html: `<div>${bodyHtml}</div>\n<br>\n<div class="nessie-email-signature">${signature.html}</div>`,
-    text: `${body.replace(/\s+$/, '')}\n\n-- \n${signature.text}`,
+    text: `${rendered.text.replace(/\s+$/, '')}\n\n-- \n${signature.text}`,
     // Absent rather than empty, so a send without inline pictures keeps its exact frozen shape.
     ...(signature.inlineImages.length ? { inlineImages: signature.inlineImages } : {}),
   }
 }
 
 /**
- * Whether a stored outgoing body is this request's body — as written, or with
- * the signature that was appended when it was first fixed. A retry of the
+ * Whether a stored outgoing text part is this request's body — as it left, or
+ * with the signature that was appended when it was first fixed. A retry of the
  * same send therefore matches even after the template has since changed.
  */
-export const isStoredBodyOf = (stored: string, body: string): boolean =>
-  stored === body || stored.startsWith(`${body.replace(/\s+$/, '')}\n\n-- \n`)
+export const isStoredBodyOf = (stored: string, body: string): boolean => {
+  const text = renderEmailBody(body).text
+  return stored === text || stored.startsWith(`${text.replace(/\s+$/, '')}\n\n-- \n`)
+}
 
 const userSignatureValues = async (
   db: Db, organizationId: string, userId: string,
@@ -311,9 +317,13 @@ export const resolveMailboxSendSignature = async (
     agentId: input.author.agentId, displayName, address: input.address, settings } })
 }
 
-/** The body as it will leave through one mailbox: signed when that send carries the signature. */
+/**
+ * The body as it will leave through one mailbox: signed when that send carries
+ * the signature, and read as Markdown unless the field it came from offers no
+ * formatting (`plain`).
+ */
 export const signOutgoingMail = async (
   db: Db,
-  input: Parameters<typeof resolveMailboxSendSignature>[1] & { body: string },
+  input: Parameters<typeof resolveMailboxSendSignature>[1] & { body: string; format?: EmailBodyFormat },
 ): Promise<SignedOutgoingMail> =>
-  appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input))
+  appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input), input.format)

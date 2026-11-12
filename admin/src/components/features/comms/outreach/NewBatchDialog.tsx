@@ -126,8 +126,8 @@ export const NewBatchDialog = ({ endpoints, initialListId, lists, onClose, onCre
             <option value="service">{t('purpose.service')}</option>
           </Select>
         </FormField>
-        <MessageFields channel={channel} errors={attempted} onChange={setMessage} templates={templates.data ?? []}
-          value={message} />
+        <MessageFields channel={channel} endpoint={endpoint} errors={attempted} onChange={setMessage}
+          templates={templates.data ?? []} value={message} />
         <FormError>{error}</FormError>
       </form>
     </Dialog>

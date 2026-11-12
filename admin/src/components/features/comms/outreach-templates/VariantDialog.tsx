@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  normalizeOutreachTokens,
   OUTREACH_BODY_LIMITS,
   OUTREACH_BUILTIN_MERGE_KEYS,
   OUTREACH_LIMITS,
@@ -12,8 +13,9 @@ import { useWriteOutreachVariant } from '../../../../facades/comms-outreach-temp
 import { Notice } from '../../../primitives/Notice'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
-import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
+import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
 import { CLIENT_LANGUAGE_CHOICES, languageName } from '../LanguagePicker'
 import { SmsSegmentEstimate } from '../SmsSegmentEstimate'
 import { useTemplateRefusal } from './template-errors'
@@ -46,6 +48,7 @@ export const VariantDialog = ({ canWrite, cell, channel, onClose, template }: {
   const withMeta = channel === 'whatsapp' && cell !== null && cell.current.approvalState !== 'draft'
   const fields = [...OUTREACH_BUILTIN_MERGE_KEYS, ...template.mergeFields.map((field) => field.key)]
   const ready = Boolean(body.trim()) && body.length <= limit && (channel !== 'email' || Boolean(subject.trim()))
+  const fieldsHelp = t('variant.fieldsHelp', { fields: fields.map((key) => `{{${key}}}`).join(', ') })
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -91,17 +94,22 @@ export const VariantDialog = ({ canWrite, cell, channel, onClose, template }: {
           </FormField>
         )}
         {channel === 'email' ? (
-          <FormField label={t('variant.subject')} required={canWrite}>
-            <Input maxLength={OUTREACH_LIMITS.subjectCharacters} onChange={(event) => setSubject(event.target.value)}
-              readOnly={!canWrite} value={subject} />
+          // The email's wording is written where every email is: subject and body in the one composer.
+          <EmailComposer
+            body={{ error: body.length > limit ? t('variant.tooLong', { max: limit }) : undefined,
+              help: fieldsHelp, label: t('variant.body'), normalize: normalizeOutreachTokens,
+              onChange: canWrite ? setBody : undefined, value: body }}
+            fields={[{ key: 'subject', label: t('variant.subject'), value: subject, required: true,
+              maxLength: OUTREACH_LIMITS.subjectCharacters, onChange: canWrite ? setSubject : undefined }]}
+            testId="outreach-variant-composer"
+          />
+        ) : (
+          <FormField error={body.length > limit ? t('variant.tooLong', { max: limit }) : undefined}
+            help={canWrite ? fieldsHelp : undefined} label={t('variant.body')} required={canWrite}>
+            <Textarea autoFocus onChange={(event) => setBody(event.target.value)} rows={5}
+              readOnly={!canWrite} value={body} />
           </FormField>
-        ) : null}
-        <FormField error={body.length > limit ? t('variant.tooLong', { max: limit }) : undefined}
-          help={canWrite ? t('variant.fieldsHelp', { fields: fields.map((key) => `{{${key}}}`).join(', ') }) : undefined}
-          label={t('variant.body')} required={canWrite}>
-          <Textarea autoFocus onChange={(event) => setBody(event.target.value)} rows={channel === 'email' ? 10 : 5}
-            readOnly={!canWrite} value={body} />
-        </FormField>
+        )}
         {channel === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
         <FormError>{error}</FormError>
       </form>

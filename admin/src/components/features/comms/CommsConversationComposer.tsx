@@ -19,6 +19,7 @@ import { CommsComposerSender } from './CommsComposerSender'
 import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
 import { providerSendsFiles } from './reply-files'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
+import { ComposerSignature } from '../email-signatures/ComposerSignature'
 import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
 import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyContext'
 import { languageName } from './LanguagePicker'
@@ -493,6 +494,8 @@ export const CommsConversationComposer = ({
       <CommsEmailDraftDialog draft={replyDraft} open={emailOpen && canReply}
         pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
         attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
+        signature={selectedEndpoint?.mailboxConnectionId ? <ComposerSignature
+          accountId={`mailbox:${selectedEndpoint.mailboxConnectionId}`} address={selectedEndpoint.address} /> : null}
         onClose={() => setEmailOpen(false)} onSend={(email) => void submit(undefined, email)} />
       {savedReplies ? (
         <>

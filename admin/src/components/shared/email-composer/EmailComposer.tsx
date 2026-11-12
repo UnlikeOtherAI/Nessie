@@ -1,0 +1,160 @@
+import { useId, useState, type ReactNode } from 'react'
+
+import { MarkdownEditor } from '../markdown-editor/MarkdownEditor'
+import { MessageMarkdown } from '../MessageMarkdown'
+
+/**
+ * One line of the letter's head: From, To, Cc, Bcc or the subject. With
+ * `onChange` it is a field; without, it is the value as text, so a frozen
+ * approval never shows a box that looks editable and is not.
+ */
+export type EmailComposerField = {
+  key: string
+  label: string
+  value: string
+  onChange?: (value: string) => void
+  /** A second, quieter line under a read-only value: the address under a name. */
+  detail?: string
+  error?: string
+  /** A control the row holds instead of its text field — the sender picker. */
+  control?: ReactNode
+  inputType?: 'email' | 'text'
+  maxLength?: number
+  required?: boolean
+}
+
+export type EmailComposerBody = {
+  value: string
+  /** Absent: the body is read, not edited. */
+  onChange?: (value: string) => void
+  /** The body's accessible name. */
+  label: string
+  /**
+   * `rich` writes Markdown with the formatting toolbar, and the server sends it
+   * as formatted email. `plain` is a text field, for a mailbox whose drafts
+   * carry plain text only (Gmail).
+   */
+  format?: 'rich' | 'plain'
+  placeholder?: string
+  maxLength?: number
+  error?: string
+  /** Help under the body: what the merge fields are, how much of the limit is used. */
+  help?: string
+  /**
+   * Puts the editor's Markdown into the caller's spelling before it is
+   * stored — outreach merge fields, which Markdown escapes. The editor keeps
+   * its own spelling meanwhile, so the caret never moves.
+   */
+  normalize?: (markdown: string) => string
+}
+
+/**
+ * The one email surface (docs/standards/email-composer.md): the address rows,
+ * the subject, the body and the company signature it will leave with, in one
+ * frame, wherever an email is written or reviewed — the Outbox, Mail, a
+ * Clients email, an outreach batch, a chat card. The body never starts
+ * shorter than a real email and grows with it.
+ */
+export const EmailComposer = ({
+  attachments, body, disabled = false, fields, signature, testId,
+}: {
+  /** Files going with the email, drawn inside the frame under the signature. */
+  attachments?: ReactNode
+  body: EmailComposerBody
+  disabled?: boolean
+  fields: readonly EmailComposerField[]
+  /** The signature block (`ComposerSignature`), drawn under the body as it will be sent. */
+  signature?: ReactNode
+  testId?: string
+}) => {
+  const id = useId()
+  const editable = Boolean(body.onChange)
+  const format = body.format ?? 'rich'
+  return (
+    <div className="email-composer" data-settled={editable ? undefined : 'true'} data-testid={testId}>
+      {fields.map((field) => (
+        <ComposerRow disabled={disabled} field={field} id={`${id}-${field.key}`} key={field.key} />
+      ))}
+      <div className="email-composer-body">
+        {!editable ? (
+          <div className="email-composer-read" aria-label={body.label} role="document">
+            {format === 'rich' && body.value.trim() ? (
+              <div className="kb-prose">
+                <MessageMarkdown renderInlineText={(text) => text}>{body.value}</MessageMarkdown>
+              </div>
+            ) : <p className="whitespace-pre-wrap">{body.value}</p>}
+          </div>
+        ) : format === 'rich' ? (
+          <RichBody body={body} disabled={disabled} />
+        ) : (
+          <textarea
+            aria-label={body.label}
+            className="email-composer-plain"
+            disabled={disabled}
+            maxLength={body.maxLength}
+            onChange={(event) => body.onChange?.(event.target.value)}
+            placeholder={body.placeholder}
+            value={body.value}
+          />
+        )}
+        {body.error ? <span className="email-composer-error px-3 pb-2" role="alert">{body.error}</span> : null}
+        {body.help && editable ? <span className="block px-3 pb-2 text-xs text-[color:var(--tx3)]">{body.help}</span> : null}
+      </div>
+      {signature ? <div className="email-composer-signature">{signature}</div> : null}
+      {attachments ? <div className="email-composer-attachments">{attachments}</div> : null}
+    </div>
+  )
+}
+
+const RichBody = ({ body, disabled }: { body: EmailComposerBody; disabled: boolean }) => {
+  const normalize = body.normalize
+  // What the editor last wrote, in its own spelling; shown while the stored value is still its normalized form.
+  const [written, setWritten] = useState(body.value)
+  const value = normalize && normalize(written) === body.value ? written : body.value
+  return (
+    <MarkdownEditor
+      ariaLabel={body.label}
+      disabled={disabled}
+      onChange={(markdown) => {
+        setWritten(markdown)
+        body.onChange?.(normalize ? normalize(markdown) : markdown)
+      }}
+      placeholder={body.placeholder}
+      value={value}
+    />
+  )
+}
+
+const ComposerRow = ({ disabled, field, id }: { disabled: boolean; field: EmailComposerField; id: string }) => {
+  const subject = field.key === 'subject'
+  return (
+    <div className={`email-composer-row${subject ? ' email-composer-subject' : ''}`}
+      data-invalid={field.error ? 'true' : undefined}>
+      <label className="email-composer-label" htmlFor={field.onChange && !field.control ? id : undefined}>
+        {field.label}{field.required && field.onChange ? ' *' : ''}
+      </label>
+      {field.control ? <div className="min-w-0 flex-1">{field.control}</div> : field.onChange ? (
+        <span className="flex min-w-0 flex-1 flex-col">
+          <input
+            aria-describedby={field.error ? `${id}-error` : undefined}
+            aria-invalid={field.error ? true : undefined}
+            className="email-composer-input"
+            disabled={disabled}
+            id={id}
+            maxLength={field.maxLength}
+            onChange={(event) => field.onChange?.(event.target.value)}
+            required={field.required}
+            type={field.inputType ?? 'text'}
+            value={field.value}
+          />
+          {field.error ? <span className="email-composer-error" id={`${id}-error`}>{field.error}</span> : null}
+        </span>
+      ) : (
+        <span className="email-composer-value">
+          {field.value}
+          {field.detail ? <span className="email-composer-value-detail">{field.detail}</span> : null}
+        </span>
+      )}
+    </div>
+  )
+}

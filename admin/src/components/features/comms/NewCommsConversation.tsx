@@ -14,6 +14,8 @@ import { Input, Select, Textarea } from '../../shared/FormControls'
 import { emptyReplyDraft, reviveReplyDraft, type ReplyDraft } from './reply-draft-state'
 import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
+import { EmailComposer } from '../../shared/email-composer/EmailComposer'
+import { ComposerSignature } from '../email-signatures/ComposerSignature'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { isSmsCreditRefusal } from '../../../facades/sms/errors'
 
@@ -99,27 +101,51 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
     setFieldErrors(errors)
     if (!Object.keys(errors).length) void send()
   }
+  const fix = (field: 'to' | 'subject' | 'body') => (value: string) => {
+    setFieldErrors((current) => ({ ...current, [field]: undefined }))
+    edit(field, value)
+  }
+  const senderControl = senders.length > 1 ? (
+    <Select aria-label={t(lane + '.from')} className={isEmail ? 'email-composer-input' : undefined} disabled={busy}
+      onChange={(event) => choose(event.target.value)} value={sender.id}>
+      {senders.map((row) => <option key={row.id} value={row.id}>{row.label} · {row.address}</option>)}
+    </Select>
+  ) : null
   return <form className="grid gap-4" noValidate onSubmit={submit}>
-    <FormField label={t(lane + '.from')} required>
-      {senders.length > 1 ? <Select disabled={busy} value={sender.id} onChange={(event) => choose(event.target.value)}>
-        {senders.map((row) => <option key={row.id} value={row.id}>{row.label} · {row.address}</option>)}
-      </Select> : <p>{sender.address}</p>}
-    </FormField>
-    <FormField error={fieldErrors.to} label={t(lane + '.to')} help={isEmail ? undefined : t('newSms.toHelp')} required>
-      <Input autoComplete={isEmail ? 'email' : 'tel'} disabled={busy} inputMode={isEmail ? 'email' : 'tel'}
-        maxLength={isEmail ? 320 : 32} onChange={(event) => { setFieldErrors((current) => ({ ...current, to: undefined })); edit('to', event.target.value) }}
-        required type={isEmail ? 'email' : 'tel'} value={draft.draft.to} />
-    </FormField>
-    {isEmail && <FormField error={fieldErrors.subject} label={t('newEmail.subject')} required>
-      <Input disabled={busy} maxLength={500} onChange={(event) => { setFieldErrors((current) => ({ ...current, subject: undefined })); edit('subject', event.target.value) }}
-        required value={draft.draft.subject} />
-    </FormField>}
-    <FormField error={fieldErrors.body} label={t(lane + '.message')} help={t(lane + '.messageHelp')} required>
-      <Textarea disabled={busy} maxLength={isEmail ? 100_000 : 1600}
-        onChange={(event) => { setFieldErrors((current) => ({ ...current, body: undefined })); edit('body', event.target.value) }} required rows={5} value={draft.draft.body} />
-    </FormField>
-    {isEmail && <><ComposerAttachments attachments={files} disabled={busy} />
-      <div><CommsAttachButton disabled={busy} files={files} /></div></>}
+    {isEmail ? <>
+      <EmailComposer
+        attachments={<ComposerAttachments attachments={files} disabled={busy} />}
+        body={{ error: fieldErrors.body, label: t('newEmail.message'), maxLength: 100_000, onChange: fix('body'),
+          value: draft.draft.body }}
+        disabled={busy}
+        fields={[
+          { key: 'from', label: t('newEmail.from'), value: sender.address, control: senderControl ?? undefined },
+          { key: 'to', label: mailT('compose.to'), value: draft.draft.to, onChange: fix('to'), error: fieldErrors.to,
+            inputType: 'email', maxLength: 320, required: true },
+          { key: 'subject', label: t('newEmail.subject'), value: draft.draft.subject, onChange: fix('subject'),
+            error: fieldErrors.subject, maxLength: 500, required: true },
+        ]}
+        signature={sender.mailboxConnectionId
+          ? <ComposerSignature accountId={`mailbox:${sender.mailboxConnectionId}`} address={sender.address} /> : null}
+        testId="new-email-composer"
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <CommsAttachButton disabled={busy} files={files} />
+        <span className="text-xs text-[color:var(--tx3)]">{t('newEmail.messageHelp')}</span>
+      </div>
+    </> : <>
+      <FormField label={t(lane + '.from')} required>
+        {senderControl ?? <p>{sender.address}</p>}
+      </FormField>
+      <FormField error={fieldErrors.to} label={t(lane + '.to')} help={t('newSms.toHelp')} required>
+        <Input autoComplete="tel" disabled={busy} inputMode="tel" maxLength={32}
+          onChange={(event) => fix('to')(event.target.value)} required type="tel" value={draft.draft.to} />
+      </FormField>
+      <FormField error={fieldErrors.body} label={t(lane + '.message')} help={t(lane + '.messageHelp')} required>
+        <Textarea disabled={busy} maxLength={1600}
+          onChange={(event) => fix('body')(event.target.value)} required rows={5} value={draft.draft.body} />
+      </FormField>
+    </>}
     {creditRefusal ? <BillingRecoveryNotice sms /> : <FormError>{start.error ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
       : isEmail && ['NOT_FOUND', 'FORBIDDEN', 'REPLY_UNAVAILABLE'].includes(code) ? 'newEmail.unavailable'
         : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>}
@@ -152,7 +178,8 @@ export const NewCommsConversation = ({ senders }: { senders: CommsEndpoint[] }) 
       disabled={!sender.canReply} title={sender.canReply ? label : t('newEmail.unavailable')} type="button">
       <MessageSquarePlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
     </button>
-    <Dialog dismissDisabled={busy} onClose={close} open={open} title={t(lane + '.title')}>
+    <Dialog dismissDisabled={busy} onClose={close} open={open} size={lane === 'newEmail' ? 'lg' : undefined}
+      title={t(lane + '.title')}>
       {open && <FirstMessageForm key={sender.id} sender={sender} senders={senders} choose={setEndpointId}
         close={close} busy={busy} onBusy={setBusy} />}
     </Dialog>

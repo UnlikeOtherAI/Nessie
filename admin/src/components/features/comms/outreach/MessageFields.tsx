@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
+  normalizeOutreachTokens,
   OUTREACH_BODY_LIMITS,
   OUTREACH_LIMITS,
   outreachMalformedTokens,
@@ -7,8 +8,10 @@ import {
   type OutreachChannel,
 } from '@nessie/schemas'
 
-import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
+import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
+import { CommsEndpointSignature } from '../CommsEndpointSignature'
 import { FIELD_EXAMPLE } from './outreach-model'
 
 /** What a batch says: one of the team's templates, or its own words (with a subject when it is an email). */
@@ -28,12 +31,15 @@ export const messageProblem = (value: MessageValue, channel: OutreachChannel | n
 /**
  * The message a batch sends, as a person writes it: pick a saved template, or
  * write it here with `{{first_name}}` and other fields that are filled in for
- * each person. A WhatsApp batch outside the 24-hour window may only send a
- * template Meta approved, so on WhatsApp there is no "write my own".
+ * each person. An email is the shared email composer, signed as the person who
+ * presses Send signs it. A WhatsApp batch outside the 24-hour window may only
+ * send a template Meta approved, so on WhatsApp there is no "write my own".
  */
-export const MessageFields = ({ channel, disabled = false, errors, onChange, templates, value }: {
+export const MessageFields = ({ channel, disabled = false, endpoint = null, errors, onChange, templates, value }: {
   channel: OutreachChannel | null
   disabled?: boolean
+  /** The account it leaves from, whose signature an email carries. */
+  endpoint?: { address: string; id: string } | null
   /** Shown once the person tried to go on: the field that holds them back says why. */
   errors: boolean
   onChange: (next: MessageValue) => void
@@ -45,6 +51,10 @@ export const MessageFields = ({ channel, disabled = false, errors, onChange, tem
   const problem = errors ? messageProblem(value, channel) : null
   const own = !value.templateId
   const limit = channel ? OUTREACH_BODY_LIMITS[channel] : OUTREACH_LIMITS.smsBodyCharacters
+  const bodyError = problem === 'body' ? common('required') : problem === 'braces'
+    ? t('message.braces', { ...FIELD_EXAMPLE, tokens: outreachMalformedTokens(value.body).join(', ') })
+    : undefined
+  const help = t('message.bodyHelp', { ...FIELD_EXAMPLE, limit, used: value.body.length })
   return (
     <div className="grid gap-4">
       <FormField error={problem === 'template' ? t('message.templateRequired') : undefined}
@@ -55,26 +65,23 @@ export const MessageFields = ({ channel, disabled = false, errors, onChange, tem
           {templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
         </Select>
       </FormField>
-      {own && channel !== 'whatsapp' ? (
-        <>
-          {channel === 'email' ? (
-            <FormField error={problem === 'subject' ? common('required') : undefined} label={t('message.subject')} required>
-              <Input disabled={disabled} maxLength={OUTREACH_LIMITS.subjectCharacters}
-                onChange={(event) => onChange({ ...value, subject: event.target.value })} value={value.subject} />
-            </FormField>
-          ) : null}
-          <FormField
-            error={problem === 'body' ? common('required') : problem === 'braces'
-              ? t('message.braces', { ...FIELD_EXAMPLE, tokens: outreachMalformedTokens(value.body).join(', ') })
-              : undefined}
-            help={t('message.bodyHelp', { ...FIELD_EXAMPLE, limit, used: value.body.length })}
-            label={t('message.body')}
-            required
-          >
-            <Textarea disabled={disabled} maxLength={limit}
-              onChange={(event) => onChange({ ...value, body: event.target.value })} placeholder={t('message.bodyPlaceholder', FIELD_EXAMPLE)} rows={5} value={value.body} />
-          </FormField>
-        </>
+      {own && channel === 'email' ? (
+        <EmailComposer
+          body={{ error: bodyError, help, label: t('message.body'), maxLength: limit, normalize: normalizeOutreachTokens,
+            onChange: (body) => onChange({ ...value, body }), placeholder: t('message.bodyPlaceholder', FIELD_EXAMPLE),
+            value: value.body }}
+          disabled={disabled}
+          fields={[{ key: 'subject', label: t('message.subject'), value: value.subject, required: true,
+            error: problem === 'subject' ? common('required') : undefined, maxLength: OUTREACH_LIMITS.subjectCharacters,
+            onChange: (subject) => onChange({ ...value, subject }) }]}
+          signature={endpoint ? <CommsEndpointSignature address={endpoint.address} endpointId={endpoint.id} /> : undefined}
+          testId="outreach-email-composer"
+        />
+      ) : own && channel !== 'whatsapp' ? (
+        <FormField error={bodyError} help={help} label={t('message.body')} required>
+          <Textarea disabled={disabled} maxLength={limit}
+            onChange={(event) => onChange({ ...value, body: event.target.value })} placeholder={t('message.bodyPlaceholder', FIELD_EXAMPLE)} rows={5} value={value.body} />
+        </FormField>
       ) : null}
     </div>
   )

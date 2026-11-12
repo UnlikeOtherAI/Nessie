@@ -59,7 +59,8 @@ test('shared editable email review cannot send during a reread or after its acce
     assert.equal(document.querySelector('h3'), null, 'The owning dialog supplies the only heading')
     if (state.failed) assert.doesNotMatch(html, /Retained editable|customer@example/)
     if (state.loading) {
-      assert.equal(document.querySelector('textarea')?.disabled, true)
+      assert.ok(document.querySelector('.admin-markdown-editor[data-disabled="true"]'),
+        'The body editor waits while the draft is reread')
       assert.match(html, /Retained editable reply context/,
         'A pending reread keeps previously authorized context visible')
     }
@@ -82,6 +83,7 @@ test('a successful frozen reread retains selected subjects and one reply target 
   const document = new JSDOM(`<body>${html}</body>`).window.document
   assert.equal(document.querySelectorAll('details li').length, 1)
   assert.match(document.querySelector('details li')?.textContent ?? '', /Reviewed selected subject/)
-  assert.equal(document.querySelector('textarea')?.disabled, true, 'The frozen body stays read-only')
+  assert.equal(document.querySelector('textarea, input, .admin-markdown-editor'), null, 'The frozen body stays read-only')
+  assert.equal(document.querySelector('[role="document"]')?.textContent, 'Reviewed body')
   assert.equal(document.querySelector('h3'), null, 'The owning dialog supplies the only heading')
 })
