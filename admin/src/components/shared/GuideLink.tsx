@@ -18,7 +18,7 @@ export const GuideLink = ({ children, href, testId }: {
 }) => {
   const { t } = useTranslation('common')
   return (
-    <a className="inline-flex items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" data-testid={testId}
+    <a className="inline-flex w-fit items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" data-testid={testId}
       href={href} rel="noreferrer" target="_blank">
       {children ?? t('helpRail.guide')}
       <Icon name="arrowUpRight" size="sm" />
