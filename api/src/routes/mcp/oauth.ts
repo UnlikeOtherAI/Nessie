@@ -1,3 +1,5 @@
+import { bindOAuthStateStore } from '../../services/outbound-oauth-state-store.js'
+import { registerBoundOAuthCallback } from '../outbound-oauth-callback.js'
 import { announceAppConnectionRequest } from '../../services/app-connection-announce.js'
 import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
@@ -66,7 +68,7 @@ const sanitizeOAuthErrorCode = (raw: unknown): OAuthCallbackErrorCode => {
  * OAuth handshake sub-registrar.
  *
  * `start` mints a cryptographically random state token (10-min TTL,
- * single-use, Postgres-backed so worker-minted flows complete here too) and
+ * single-use, Postgres-backed and bound to the initiating client) and
  * returns the authorization URL. Static catalog configs use the
  * pre-registered client; dynamic configs discover the server's OAuth metadata
  * and register a client on the fly (PKCE, RFC 8707 `resource`).
@@ -270,7 +272,7 @@ export const registerMcpOAuthRoutes = (
     try {
       const result = await startOAuth({
         prisma,
-        store: stateStore,
+        store: bindOAuthStateStore(stateStore, ctx, request, reply, actorContext),
         secretStore: oauthSecretStore,
         secretResolver: ctx.secretResolver,
         instanceId,
@@ -286,13 +288,7 @@ export const registerMcpOAuthRoutes = (
     }
   })
 
-  app.get('/api/mcp/oauth/callback', { config: { public: true } }, async (request, reply) => {
-    // Callback is open by design — the provider redirects the end-user's
-    // browser here with `code` + `state`. Authn lives in the state token
-    // itself (random, single-use, server-side stored). We do NOT require an
-    // actor context because the user's session may have rotated between
-    // `start` and the provider's redirect; the state record carries the
-    // original actor id.
+  registerBoundOAuthCallback(app, '/api/mcp/oauth/callback', ctx, async (request, reply, query, native) => {
     // Brute-force guard on the unauthenticated callback: caps state-guessing
     // sprays per IP before any upstream code exchange is attempted.
     if (
@@ -305,25 +301,17 @@ export const registerMcpOAuthRoutes = (
     ) {
       return reply
     }
-    const query = request.query as {
-      code?: string
-      state?: string
-      error?: string
-      error_description?: string
-    }
     if (query.error !== undefined) {
       // Never echo `query.error` or `query.error_description` back to the
       // client — both are attacker-controllable via the upstream provider URL.
       // Collapse to the RFC 6749 §4.1.2.1 enumeration. Provider text is never logged.
       const sanitized = sanitizeOAuthErrorCode(query.error)
-      const failureCode = query.error === 'access_denied' ? 'oauth_access_denied'
-        : query.error === 'unauthorized_client' && /redirect/i.test(query.error_description ?? '')
-          ? 'oauth_redirect_mismatch' : sanitized
+      const failureCode = query.error === 'access_denied' ? 'oauth_access_denied' : sanitized
       if (query.state) {
         let state: OAuthStateRecord | null
         try {
           state = await recordOAuthProviderFailure({ prisma, store: stateStore, state: query.state,
-            failureCode, humanAuthority: ctx.humanAuthority })
+            failureCode, humanAuthority: ctx.humanAuthority, secretResolver: ctx.secretResolver })
         } catch (error) {
           if (sendMcpError(reply, error)) return reply
           throw error
@@ -344,6 +332,7 @@ export const registerMcpOAuthRoutes = (
       // it gets the same constant page as success — carrying `ok: false` and
       // the sanitized code, which is what lets the opener show "Connection
       // cancelled" immediately instead of waiting out its poll timeout.
+      if (native) return createApiResponse({ completed: false, error: sanitized })
       if (wantsHtml(request)) {
         const page = buildOAuthCallbackPage(
           { ok: false, error: sanitized },
@@ -407,6 +396,7 @@ export const registerMcpOAuthRoutes = (
       }
       // The redirect lands in a bare browser tab — answer with a human page,
       // not JSON.
+      if (native) return createApiResponse({ completed: true })
       const page = buildOAuthCallbackPage({ ok: true }, resolveAdminOrigin(config))
       return reply
         .header('content-security-policy', page.csp)

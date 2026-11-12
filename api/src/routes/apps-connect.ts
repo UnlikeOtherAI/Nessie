@@ -1,3 +1,4 @@
+import { bindOAuthStateStore } from '../services/outbound-oauth-state-store.js'
 import { buildOAuthClientResolution } from '../lib/oauth-client-config.js'
 import {
   addCustomApp,
@@ -154,7 +155,8 @@ export const buildAppConnectContext = (
       oauth: {
         clientResolution: buildOAuthClientResolution({ apiPublicUrl: deps.config.api.publicUrl, env: process.env }),
         callbackUrl: buildOAuthCallbackUrl(request, deps.config),
-        stateStore: deps.oauthStateStore ?? createPgOAuthStateStore(deps.prisma),
+        stateStore: bindOAuthStateStore(deps.oauthStateStore ?? createPgOAuthStateStore(deps.prisma),
+          deps, request, reply, actorContext),
         secretStore: deps.oauthSecretStore ?? createPgSecretStore(deps.prisma, encryptionSecret),
         resolveHost: deps.oauthResolveHost,
       },

@@ -121,6 +121,7 @@ export const withMetaFixture = async (
     }
     await prisma.commsConversation.deleteMany({ where: { organizationId: { in: organizations } } })
     await prisma.commsEndpoint.deleteMany({ where: { organizationId: { in: organizations } } })
+    await prisma.outboundOAuthBinding.deleteMany({ where: { organizationId: { in: organizations } } })
     await prisma.organization.deleteMany({ where: { id: { in: organizations } } })
     await prisma.user.deleteMany({ where: { id: { in: users } } })
     await prisma.$disconnect()

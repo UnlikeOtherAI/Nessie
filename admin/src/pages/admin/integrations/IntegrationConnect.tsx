@@ -1,3 +1,4 @@
+import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 import type { AccountRecord, IntegrationSlug } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,7 +43,13 @@ const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
               setError(null)
               start.mutate(provider, {
                 onError: () => setError(t('integrations.connectFailed', { service: name })),
-                onSuccess: (result) => window.location.assign(result.authorizeUrl),
+                onSuccess: async (result) => {
+                  try {
+                    if (await openExternalAuthorizationUrl(result.authorizeUrl) === 'browser') {
+                      window.location.assign(result.authorizeUrl)
+                    }
+                  } catch { setError(t('integrations.connectFailed', { service: name })) }
+                },
               })
             }}
             type="button"

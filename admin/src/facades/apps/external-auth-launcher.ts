@@ -1,11 +1,16 @@
+import { isDesktopApp } from '../../lib/desktop'
+import { isReactNativeWebView } from '../../lib/native-shell'
+import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
+import { hasPendingOutboundOAuth } from '../../lib/outbound-oauth'
+
 /**
  * Where a provider sign-in is shown.
  *
  * One seam, because the answer differs per platform and the flow must not care:
  * the web opens a centred popup, and a native shell hands the URL to its system
- * browser. This is deliberately separate from the native login auth-session:
- * a connector returns to Nessie's HTTPS callback, not to an app deep link, so
- * the detail page has to stay alive underneath and observe its status on return.
+ * browser. Bound connector flows use the existing native auth-session return
+ * with a callback-only proof; the current detail page observes the connection
+ * after the initiating client finishes the authenticated exchange.
  *
  * The contract is deliberately small. `open` returns null when the sign-in could
  * not be shown, and every caller must have an answer for that — on the web it is
@@ -166,10 +171,10 @@ export const createNativeConnectorAuthorizationLauncher = (
     try {
       const bridge = host.ReactNativeWebView
       if (!bridge) return null
-      bridge.postMessage(JSON.stringify({
-        authorizationUrl,
-        type: 'nessie:connector-authorization',
-      }))
+      const state = new URL(authorizationUrl).searchParams.get('state')
+      bridge.postMessage(JSON.stringify(state && hasPendingOutboundOAuth(state)
+        ? { type: 'nessie:external-auth', url: authorizationUrl, state }
+        : { authorizationUrl, type: 'nessie:connector-authorization' }))
       // A system browser has no window handle for us to close or focus. It is
       // still an opened launcher: the pending flow polls when the app returns.
       return {
@@ -182,3 +187,22 @@ export const createNativeConnectorAuthorizationLauncher = (
     }
   },
 })
+
+type AppConnectAuthorizationHost = ExternalAuthHost & NativeConnectorAuthorizationHost
+
+/**
+ * Browsers keep the centred popup; native shells use their existing external
+ * authentication return, leaving the current detail page in place.
+ */
+export const createAppConnectAuthorizationLauncher = (
+  host: AppConnectAuthorizationHost,
+  nativeShell = isReactNativeWebView(),
+): ExternalAuthLauncher => {
+  if (nativeShell) return createNativeConnectorAuthorizationLauncher(host)
+  if (isDesktopApp()) return { open: (url) => {
+    let failed = false
+    void openExternalAuthorizationUrl(url).catch(() => { failed = true })
+    return { close: () => undefined, focus: () => undefined, isClosed: () => failed }
+  } }
+  return createWindowAuthLauncher(host)
+}

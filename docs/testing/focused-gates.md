@@ -985,3 +985,11 @@ event through the existing UI/intake to its ticket on the candidate revision.
 No native build or new browser-only interaction is introduced.
 
 Organisation/team creation recovery: [registration-bound retries and the existing Create doorway](organisation-creation-recovery.md), including test:creation-recovery and the local-only test:e2e:creation-recovery journey.
+
+## Comms connection boundaries
+
+`test:comms-boundaries` runs through Turbo for `@nessie/api`, `@nessie/team-admin`,
+`@nessie/worker` and `@nessie/admin`, with an exported `DATABASE_URL`. It covers
+client-bound OAuth callbacks, team ownership, canonical mail readers, credential
+generation races and authenticated webhook receipts. See the [flow and check
+contract](comms-connection-boundaries.md) for Maxis and native verification.

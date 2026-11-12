@@ -115,6 +115,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     return {
       context,
       mailActor: {
+        actorContext: context,
         organizationId: context.tenant.organizationId,
         teamId: selectedTeamIdOf(context.tenant),
         userId: context.actor.actorId,

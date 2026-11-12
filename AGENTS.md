@@ -789,7 +789,7 @@ when one changes, the same turn updates it, not this section.
   into a CommsEvent store through @nessie/comms-connect; the connector layer
   carries no reasoning logic.
   Read [`docs/standards/comms-connector.md`](docs/standards/comms-connector.md)
-  before writing code here.
+  before writing code here; it also defines the shared outbound OAuth client proof, including MCP callbacks.
 - **Google scopes, capabilities and send approvals.** A provider scope is a
   capability in one catalog and every check on it fails closed; an approval
   over provider content binds the content, not its handle.

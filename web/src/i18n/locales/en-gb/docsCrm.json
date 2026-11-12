@@ -27,7 +27,7 @@
     ],
     "steps": [
       "Under <strong>How</strong>, choose <strong>By hand</strong>, <strong>Import</strong> or <strong>Paste text</strong>.",
-      "For an import, choose where from: <strong>File</strong> takes a CSV or Excel file with one row per person and a header row; <strong>LinkedIn</strong> takes the Connections file from LinkedIn's data download, and the dialog shows how to get it. Where your Nessie offers them, you can also read a Mailchimp audience, or paste any text with people in it and press <strong>Find contacts</strong>.",
+      "For an import, choose where from: <strong>File</strong> takes a CSV or Excel file with one row per person and a header row; <strong>LinkedIn</strong> takes the Connections file from LinkedIn's data download, and the dialog shows how to get it. Where your Nessie offers them, you can also read a Mailchimp audience, or paste any text with people in it and press <strong>Find contacts</strong>. When a service asks you to sign in, finish in the same browser or Nessie app and keep the same team selected. If the attempt expires, start it again from the import dialog.",
       "Optionally put everyone into a list under <strong>Add to list</strong>.",
       "Check who was found and untick anyone you do not want. Nobody is messaged, and someone who is already a contact is not added twice.",
       "Press <strong>Add … contacts</strong>, then <strong>Done</strong>."

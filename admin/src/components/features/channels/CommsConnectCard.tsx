@@ -1,3 +1,4 @@
+import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import { useState } from 'react'
@@ -81,7 +82,9 @@ const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
     setError(null)
     try {
       const result = await start.mutateAsync(provider)
-      window.open(result.authorizeUrl, '_blank', 'noopener,noreferrer')
+      if (await openExternalAuthorizationUrl(result.authorizeUrl) === 'browser') {
+        window.open(result.authorizeUrl, '_blank', 'noopener,noreferrer')
+      }
     } catch {
       setError(t('commsConnect.startError'))
     }

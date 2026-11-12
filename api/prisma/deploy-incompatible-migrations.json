@@ -158,5 +158,13 @@
   {
     "migration": "20261112161000_provisioning_retry_origin",
     "reason": "Drain old API creation writers before enabling registration-bound retry. UOA creation recovery v1 must already serve on every upstream replica; old unkeyed intents cannot be given a later origin."
+  },
+  {
+    "migration": "20261112_comms_connections_credential_generation",
+    "reason": "Old API and worker credential writers omit generation rotation and can overwrite or disable a completed reconnect. Drain all old API and worker replicas before enabling generation-conditional refresh and rejection writes."
+  },
+  {
+    "migration": "20261112_comms_connections_oauth_binding",
+    "reason": "Old API nodes mint and complete unbound outbound OAuth attempts, and old workers cannot consume the new versioned minimal webhook receipts. Drain old API and worker replicas before enabling original-client proof completion and authenticated routing receipts."
   }
 ]

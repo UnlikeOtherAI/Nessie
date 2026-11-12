@@ -17,6 +17,8 @@ import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
+import { createApiClient, renewExpiredBearer } from '../lib/api-client'
+import { completeNativeConnectionCallback } from '../lib/outbound-oauth'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
 import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
 import {
@@ -32,7 +34,10 @@ type NativeCallbackWindow = Window & {
 type NoticeKey = Exclude<ExternalAuthCompletionResult, { outcome: 'completed' }>['messageKey']
 
 export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
-  const { addAccount, login, recoveryExchange, sessionState } = useAuthSession()
+  const auth = useAuthSession()
+  const { addAccount, login, recoveryExchange, sessionState } = auth
+  const authRef = useRef(auth)
+  authRef.current = auth
   const { t } = useTranslation('auth')
   const [notice, setNotice] = useState<NoticeKey | null>(null)
   const navigateRef = useRef<(path: string) => void>(() => undefined)
@@ -108,6 +113,19 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     }, completedExternalAuthCallbackCache, async () => {
       if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
+    }, async (url) => {
+      if (sessionStateRef.current === 'loading') {
+        await new Promise<AuthSessionState>((resolve) => sessionWaiters.current.push(resolve))
+      }
+      try {
+        const { token, admission, refreshAccessToken, sessionMode } = authRef.current
+        const renew = () => refreshAccessToken({ mode: sessionMode, token })
+        return await completeNativeConnectionCallback(url,
+          createApiClient(token, renew, admission, renewExpiredBearer(sessionMode, renew)).post)
+      } catch (error) {
+        setNotice('failed')
+        throw error
+      }
     })
   }, [])
 

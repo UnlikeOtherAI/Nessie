@@ -24,6 +24,7 @@ import {
   requireNewsletterTestable,
   type MailboxConnectionRow,
   type NewsletterScope,
+  type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 
 import { buildNewsletterSendContext, type NewsletterSendContextDeps } from './send-context.js'
@@ -55,7 +56,10 @@ const isMailFailure = (error: unknown): boolean =>
   || error instanceof MailDialError || error instanceof MailWireError
   || mailboxConnectionTestFailure(error) === 'server_unavailable'
 
-export type NewsletterTestDeps = NewsletterSendContextDeps & { deliver: NewsletterMailboxDeliver }
+export type NewsletterTestDeps = NewsletterSendContextDeps & {
+  deliver: NewsletterMailboxDeliver
+  personDisplays: LivePersonDisplayResolver
+}
 
 export const sendNewsletterTest = async (
   deps: NewsletterTestDeps,
@@ -67,7 +71,14 @@ export const sendNewsletterTest = async (
   const campaign = await loadNewsletterCampaign(prisma, scope, input.campaignId)
   const sender = await requireNewsletterTestable(prisma, scope, campaign)
   // The address the session's own person signs in as; a test never goes anywhere a request names.
-  const person = await prisma.user.findUnique({ where: { id: scope.userId }, select: { email: true } })
+  if (actor.actor.actorType !== 'user' || actor.actor.actorId !== scope.userId
+    || actor.tenant.organizationId !== scope.organizationId || actor.tenant.teamId !== scope.teamId) {
+    throw new NewsletterError('NEWSLETTER_TEST_NO_ADDRESS', 'Your account has no email address to send a test to')
+  }
+  const [person] = await deps.personDisplays.resolve(prisma, {
+    organizationId: scope.organizationId, teamId: scope.teamId, userIds: [scope.userId],
+    identity: actor.actionContext.uoaIdentity,
+  })
   const to = normalizeOutboundAddress(person?.email)
   if (!to) throw new NewsletterError('NEWSLETTER_TEST_NO_ADDRESS', 'Your account has no email address to send a test to')
 

@@ -37,7 +37,9 @@ const signIn = async (app: ReturnType<typeof metaApp>) => {
   assert.equal(started.statusCode, 200, started.body)
   const { authorizeUrl, sessionId } = started.json().data as { authorizeUrl: string; sessionId: string }
   const state = new URL(authorizeUrl).searchParams.get('state')!
+  const cookie = String(started.headers['set-cookie']).split(';')[0]!
   const callback = await app.inject({
+    headers: { cookie },
     method: 'GET', url: `/api/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
   })
   assert.equal(callback.statusCode, 302)
@@ -73,7 +75,7 @@ databaseTest('a connect session belongs to the person who started it, and expire
         method: 'GET',
         url: `/api/comms/meta/callback?code=x&state=${new URL(authorizeUrl).searchParams.get('state')}`,
       })
-      assert.ok(late.headers.location?.endsWith('?error=state_invalid'), 'an expired state is refused')
+      assert.equal(late.statusCode, 400, 'an unbound callback is refused')
     } finally {
       await app.close()
       await outsiderApp.close()
@@ -123,7 +125,7 @@ databaseTest('the callback claims its state once and shows the accounts without 
       const replay = await app.inject({
         method: 'GET', url: `/api/comms/meta/callback?code=one-time-code&state=${encodeURIComponent(state)}`,
       })
-      assert.ok(replay.headers.location?.endsWith('?error=state_invalid'))
+      assert.equal(replay.statusCode, 400)
       assert.equal(meta.callsTo('exchangeCode').length, 1, 'the code is exchanged once')
       assert.deepEqual(meta.callsTo('exchangeCode')[0]!.input, {
         code: 'one-time-code', redirectUri: 'https://api.example.test/api/comms/meta/callback',
@@ -162,7 +164,8 @@ databaseTest('a refused, empty or failed sign-in is read from the session', asyn
         const started = await app.inject(mutation('POST', '/api/comms/meta/connect'))
         const { authorizeUrl, sessionId } = started.json().data
         const state = new URL(authorizeUrl).searchParams.get('state')!
-        await app.inject({ method: 'GET', url: `/api/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
+        await app.inject({ method: 'GET', headers: { cookie: String(started.headers['set-cookie']).split(';')[0]! },
+          url: `/api/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
         return (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data
       } finally {
         await app.close()
@@ -319,5 +322,45 @@ databaseTest('reconnecting replaces the credential and returns a disconnected ch
     } finally {
       await app.close()
     }
+  })
+})
+
+databaseTest('a sibling team cannot reconnect an active or disconnected Page or its paired endpoint', async () => {
+  await withMetaFixture(async fixture => {
+    const project = await fixture.prisma.project.create({ data: { organizationId: fixture.organizationId, name: 'Sibling' } })
+    const sibling = await fixture.prisma.team.create({ data: { projectId: project.id, name: 'Sibling' } })
+    await fixture.prisma.teamMember.create({ data: { teamId: sibling.id, userId: fixture.memberId } })
+    const page = discoveredPage({ pageId: fixture.pageId, instagram: {
+      accountId: fixture.instagramAccountId, username: 'harbour.books', name: null,
+    } })
+    const meta = fakeMetaRuntime({ listPages: async () => [page],
+      grantedScopes: async () => ['pages_messaging', 'instagram_manage_messages'] })
+    const app = connectApp({ ...fixture, teamId: sibling.id }, fixture.memberId, meta)
+    const snapshot = () => fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({
+      where: { id: fixture.connectionId }, include: { credential: true,
+        endpoints: { include: { grants: true, activities: true }, orderBy: { id: 'asc' } } },
+    })
+    try {
+      for (const status of ['active', 'disconnected'] as const) {
+        await fixture.prisma.commsMetaPageConnection.update({ where: { id: fixture.connectionId }, data: { status } })
+        await fixture.prisma.commsEndpoint.updateMany({
+          where: { metaPageConnectionId: fixture.connectionId }, data: { status },
+        })
+        const before = await snapshot()
+        const { sessionId } = await signIn(app)
+        const session = (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data
+        for (const provider of ['facebook', 'instagram']) {
+          assert.equal(session.pages[0][provider].available, false)
+          assert.equal(session.pages[0][provider].endpointId, null)
+        }
+        const refused = await app.inject(mutation('POST', `/api/comms/meta/connect/${sessionId}/complete`, {
+          teamId: sibling.id, selections: [{ pageId: page.pageId, facebook: true, instagram: true }],
+          repliesEnabled: true,
+        }))
+        assert.equal(refused.statusCode, 409, refused.body)
+        assert.equal(meta.callsTo('subscribePage').length, 0)
+        assert.deepEqual(await snapshot(), before, 'connection, sealed token, endpoints, grants and activities are unchanged')
+      }
+    } finally { await app.close() }
   })
 })

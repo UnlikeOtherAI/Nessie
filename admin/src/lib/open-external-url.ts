@@ -1,3 +1,4 @@
+import { hasPendingOutboundOAuth } from './outbound-oauth'
 import { isDesktopApp } from './desktop'
 import { isReactNativeWebView, readNativeShellInfo } from './native-shell'
 
@@ -134,6 +135,11 @@ export const dispatchExternalAuthorizationUrl = async (
     return 'desktop'
   }
   if (deps.isMobile()) {
+    const state = new URL(authorizationUrl).searchParams.get('state')
+    if (state && hasPendingOutboundOAuth(state)) {
+      deps.postMobileMessage(JSON.stringify({ type: 'nessie:external-auth', url: authorizationUrl, state }))
+      return 'mobile'
+    }
     if (options.requireMobileAcknowledgement) {
       if (!deps.supportsNativeAuthorizationAcknowledgement?.()
         || !deps.prepareNativeAuthorizationAcknowledgement) {

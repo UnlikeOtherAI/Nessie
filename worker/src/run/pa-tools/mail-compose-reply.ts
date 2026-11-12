@@ -34,7 +34,8 @@ export const readComposeReplySource: ReadComposeReplySource = async (context, in
   }
   const userId = resolveEffectiveUserId(context)
   if (!userId) throw new Error('Reply all needs the account’s current requester.')
-  const actor = { userId, organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) }
+  const actor = { userId, organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
+    actorContext: context.actorContext }
   const account = (await listConnectedMailAccounts(context.prisma, actor))
     .find(item => item.source === 'gmail' && item.id === accountId && item.canRead)
   if (!account) throw new Error('That original email is not available to you.')

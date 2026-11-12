@@ -1,4 +1,5 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { randomUUID } from 'node:crypto'
 import { captureCommsSourceAuthority } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -121,6 +122,7 @@ export const persistConnectedAccount = async (
         scopeHash,
       },
       update: {
+        generation: randomUUID(),
         accessTokenCiphertext,
         ...(refreshTokenCiphertext ? { refreshTokenCiphertext } : {}),
         expiresAt,

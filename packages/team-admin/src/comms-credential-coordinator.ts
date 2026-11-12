@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
 import {
   capabilityIsGranted,
   GoogleCapabilityIdSchema,
@@ -19,6 +20,8 @@ import {
 type ConnectionWithCredential = Prisma.CommsConnectionGetPayload<{
   include: { credential: true }
 }>
+
+export type CoordinatedCommsCredential = ConnectorConnectionContext & { credentialGeneration: string }
 
 export type CommsCredentialCoordinatorErrorCode =
   | 'CONNECTION_NOT_FOUND'
@@ -52,12 +55,13 @@ const toStringArray = (value: Prisma.JsonValue): string[] =>
 export const buildCommsConnectorContext = (
   connection: ConnectionWithCredential,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
-): ConnectorConnectionContext => {
+): CoordinatedCommsCredential => {
   if (!connection.credential) {
     throw new CommsCredentialCoordinatorError('CREDENTIAL_MISSING')
   }
   return {
     id: connection.id,
+    credentialGeneration: connection.credential.generation,
     organizationId: connection.organizationId,
     ownerUserId: connection.ownerUserId,
     provider: connection.provider,
@@ -109,10 +113,10 @@ const persistedRefreshBundle = (
 })
 
 type LoadedCredential = {
-  context: ConnectorConnectionContext
+  context: CoordinatedCommsCredential
   expiresAt: Date | null
   /** The compare-and-swap token: the credential row as this reader saw it. */
-  seenAt: Date
+  generation: string
 }
 
 /**
@@ -133,13 +137,14 @@ const readConnectionCredential = async (
   if (current.status === 'needs_reauthorization') {
     throw new CommsCredentialCoordinatorError('NEEDS_REAUTHORIZATION')
   }
+  if (current.status !== 'active') throw new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
   if (!current.credential) {
     throw new CommsCredentialCoordinatorError('CREDENTIAL_MISSING')
   }
   return {
     context: buildCommsConnectorContext(current, input.encryptionSecret),
     expiresAt: current.credential.expiresAt,
-    seenAt: current.credential.updatedAt,
+    generation: current.credential.generation,
   }
 }
 
@@ -153,13 +158,15 @@ const storeRefreshedCredential = async (
     connectionId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
     refreshed: CredentialBundle
-    seenAt: Date
+    generation: string
   },
 ): Promise<boolean> =>
   prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${input.connectionId}::uuid FOR UPDATE`
     const swapped = await tx.commsConnectionCredential.updateMany({
-      where: { connectionId: input.connectionId, updatedAt: input.seenAt },
+      where: { connectionId: input.connectionId, generation: input.generation, connection: { status: 'active' } },
       data: {
+        generation: randomUUID(),
         accessTokenCiphertext: sealSecret(
           input.encryptionSecret,
           input.refreshed.accessToken,
@@ -199,8 +206,7 @@ const storeRefreshedCredential = async (
  * provider degraded everything.
  *
  * Mutual exclusion is replaced by a compare-and-swap on the credential row's
- * `updatedAt` — the pattern `packages/knowledge/src/native-provider.ts` uses for
- * page revisions. A `pg_advisory_xact_lock` would not help here: a
+ * random generation, rotated on every refresh and reconnect. A `pg_advisory_xact_lock` would not help here: a
  * transaction-scoped lock cannot span a call made outside a transaction, and a
  * session-scoped one would leak back into the pool still held.
  *
@@ -218,7 +224,7 @@ const refreshSelectedConnection = async (
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
     now: Date
   },
-): Promise<ConnectorConnectionContext> => {
+): Promise<CoordinatedCommsCredential> => {
   const loaded = await readConnectionCredential(prisma, input)
   if (!isExpired(loaded.expiresAt, input.now)) {
     return loaded.context
@@ -232,21 +238,20 @@ const refreshSelectedConnection = async (
     )
   } catch (error) {
     if (!isRejectedCredential(error)) throw error
-    await markCommsConnectionNeedsReauthorization(prisma, input.connectionId)
-    throw new CommsCredentialCoordinatorError('NEEDS_REAUTHORIZATION')
+    if (await markCommsConnectionNeedsReauthorization(prisma, input.connectionId, loaded.generation)) {
+      throw new CommsCredentialCoordinatorError('NEEDS_REAUTHORIZATION')
+    }
+    return (await readConnectionCredential(prisma, input)).context
   }
 
-  const stored = await storeRefreshedCredential(prisma, {
+  await storeRefreshedCredential(prisma, {
     connectionId: input.connectionId,
     encryptionSecret: input.encryptionSecret,
     refreshed,
-    seenAt: loaded.seenAt,
+    generation: loaded.generation,
   })
-  if (stored) {
-    return { ...loaded.context, credential: refreshed }
-  }
 
-  // Lost the swap: somebody stored a newer credential while ours was in flight.
+  // Read the persisted generation, whether this refresh or a concurrent reconnect won.
   // Read theirs — one query, and it refuses on its own if that writer also
   // marked the connection for reauthorization.
   return (await readConnectionCredential(prisma, input)).context
@@ -269,7 +274,7 @@ export const commsMailSyncEnabled = (connection: {
 export const loadCommsSyncCredential = async (
   prisma: PrismaClient,
   input: { connectionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
-): Promise<ConnectorConnectionContext> => {
+): Promise<CoordinatedCommsCredential> => {
   const loaded = await readConnectionCredential(prisma, input)
   return refreshSelectedConnection(prisma, {
     ...input, connector: resolveConnector(loaded.context.provider), now: new Date(),
@@ -433,14 +438,14 @@ export const selectUserGoogleConnection = async (
 
 /**
  * Load the one active Google account satisfying every required scope, decrypt
- * only that selected row, and serialize an expired-token refresh through a
- * database row lock so API and worker processes cannot rotate it concurrently.
+ * only that selected row, and compare-and-swap an expired-token refresh without
+ * keeping a transaction open over provider HTTP.
  * The selection is `selectUserGoogleConnection`'s.
  */
 export const loadUserGoogleCommsCredential = async (
   prisma: PrismaClient,
   input: LoadUserGoogleCredentialInput,
-): Promise<ConnectorConnectionContext> => {
+): Promise<CoordinatedCommsCredential> => {
   const selected = await selectUserGoogleConnection(prisma, input)
   const loaded = await prisma.commsConnection.findUnique({
     where: { id: selected.id },
@@ -448,6 +453,10 @@ export const loadUserGoogleCommsCredential = async (
   })
   if (!loaded) {
     throw new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
+  }
+  if (loaded.status !== 'active') {
+    throw new CommsCredentialCoordinatorError(loaded.status === 'needs_reauthorization'
+      ? 'NEEDS_REAUTHORIZATION' : 'CONNECTION_NOT_FOUND')
   }
   if (!loaded.credential) {
     throw new CommsCredentialCoordinatorError('CREDENTIAL_MISSING')
@@ -468,9 +477,14 @@ export const loadUserGoogleCommsCredential = async (
 export const markCommsConnectionNeedsReauthorization = async (
   prisma: PrismaClient,
   connectionId: string,
-): Promise<void> => {
-  await prisma.commsConnection.updateMany({
-    where: { id: connectionId, status: { not: 'disconnected' } },
-    data: { status: 'needs_reauthorization' },
+  generation: string,
+): Promise<boolean> => {
+  return prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${connectionId}::uuid FOR UPDATE`
+    const marked = await tx.commsConnection.updateMany({
+      where: { id: connectionId, status: 'active', credential: { generation } },
+      data: { status: 'needs_reauthorization' },
+    })
+    return marked.count === 1
   })
 }

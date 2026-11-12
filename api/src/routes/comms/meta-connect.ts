@@ -20,15 +20,20 @@ import {
   completeCommsMetaConnect,
   openCommsMetaDiscovery,
   sealCommsMetaDiscovery,
+  listTeamsForOrganization,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { PublicOriginConfigError, resolvePublicOrigin } from '../../lib/public-origin.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
+import { requestUoaReadOf } from '../../services/request-uoa-read.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
 import type { CommsMetaRuntime } from './meta-runtime.js'
+import { bindOutboundOAuth } from '../../services/outbound-oauth-binding.js'
+import { registerBoundOAuthCallback } from '../outbound-oauth-callback.js'
 import { commsAdminBaseUrl, generateOAuthStateToken } from './oauth-config.js'
 
 const SESSION_TTL_MS = 15 * 60 * 1000
@@ -46,18 +51,23 @@ const sessionView = async (
   actor: AuthorizedActionContext,
   session: SessionRow,
   encryptionSecret: EncryptionKeyRingInput,
+  rosterDeps: UoaRosterDeps,
 ): Promise<CommsMetaConnectSession> => {
   const open = session.status === 'pending' || session.status === 'authorized'
   const status = open && session.expiresAt <= new Date() ? 'expired' as const : session.status
   const discovery = status === 'authorized'
     ? openCommsMetaDiscovery(encryptionSecret, session.discoveryCiphertext) : null
   const availability = discovery
-    ? await commsMetaAccountAvailability(prisma, { organizationId: session.organizationId, discovery })
+    ? await commsMetaAccountAvailability(prisma, {
+      organizationId: session.organizationId, teamId: actor.tenant.teamId!, discovery,
+    })
     : []
   const teamIds = await visibleCommsTeamIds(prisma, actor)
-  const teams = teamIds.length === 0 ? [] : await prisma.team.findMany({
-    where: { id: { in: teamIds } }, select: { id: true, name: true }, orderBy: { name: 'asc' },
-  })
+  const teams = teamIds.length === 0 ? [] : (await listTeamsForOrganization(prisma, {
+    organizationId: actor.tenant.organizationId, selectedTeamId: teamIds[0]!,
+    viewerUserId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
+  }, { ...rosterDeps, uoaReadScope: requestUoaReadOf(actor) }))
+    .filter(team => teamIds.includes(team.id)).map(({ id, name }) => ({ id, name }))
   const failureCode = CommsMetaConnectFailureCodeSchema.safeParse(session.failureCode)
   return CommsMetaConnectSessionSchema.parse({
     id: session.id,
@@ -81,7 +91,7 @@ const sessionView = async (
 /**
  * Connecting a Facebook Page and its Instagram account
  * (docs/plans/2026-09-28-comms/meta-channels.md §7). The callback is public
- * and authenticated by the single-use state alone; every outcome lands on the
+ * and bound to the initiating client as well as single-use state; outcomes use the
  * admin's connect screen, which reads a failure from the session rather than
  * from the address.
  */
@@ -89,13 +99,15 @@ export const registerCommsMetaConnectRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   meta: CommsMetaRuntime | null,
+  rosterDeps: UoaRosterDeps = {},
 ): void => {
   const { config, encryptionKeyRing, prisma, requireActorContext, requireUserActor } = deps
   const connectScreen = `${commsAdminBaseUrl(config)}/comms/accounts/connect`
 
   const ownSession = (actor: AuthorizedActionContext, id: string) =>
     prisma.commsMetaConnectSession.findFirst({
-      where: { id, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
+      where: { id, organizationId: actor.tenant.organizationId,
+        userId: actor.actor.actorId, teamId: actor.tenant.teamId },
     })
 
   app.get('/api/comms/meta/status', async (request, reply) => {
@@ -128,8 +140,10 @@ export const registerCommsMetaConnectRoutes = (
         'The server cannot determine its public origin; set NESSIE_API_PUBLIC_URL')
     }
     const stateToken = generateOAuthStateToken()
+    await bindOutboundOAuth(deps, request, reply, actor, stateToken, new URL(redirectUri).pathname)
     const session = await prisma.commsMetaConnectSession.create({ data: {
       organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId,
       userId: actor.actor.actorId,
       stateToken,
       redirectUri,
@@ -141,10 +155,10 @@ export const registerCommsMetaConnectRoutes = (
     }))
   })
 
-  app.get('/api/comms/meta/callback', { config: { public: true } }, async (request, reply) => {
-    const query = request.query as Record<string, unknown>
+  registerBoundOAuthCallback(app, '/api/comms/meta/callback', deps, async (request, reply, query, native) => {
     const state = typeof query.state === 'string' ? query.state : null
-    const invalid = (): FastifyReply => reply.redirect(`${connectScreen}?error=state_invalid`)
+    const invalid = (): FastifyReply => native ? reply.send(createApiResponse({ completed: false }))
+      : reply.redirect(`${connectScreen}?error=state_invalid`)
     if (!meta || !state) return invalid()
     const session = await prisma.commsMetaConnectSession.findUnique({
       where: { stateToken: state }, select: { id: true, redirectUri: true },
@@ -155,7 +169,8 @@ export const registerCommsMetaConnectRoutes = (
       data: { status: 'authorized' },
     }) : { count: 0 }
     if (!session || claimed.count !== 1) return invalid()
-    const landing = (): FastifyReply => reply.redirect(`${connectScreen}?session=${session.id}`)
+    const landing = (): FastifyReply => native
+      ? reply.send(createApiResponse({ completed: true })) : reply.redirect(`${connectScreen}?session=${session.id}`)
     const fail = async (failureCode: CommsMetaConnectFailureCode): Promise<FastifyReply> => {
       await prisma.commsMetaConnectSession.update({
         where: { id: session.id },
@@ -195,7 +210,8 @@ export const registerCommsMetaConnectRoutes = (
     // An id must not confirm that somebody else's session exists.
     const session = await ownSession(actor, params.id)
     if (!session) return sendApiError(reply, 404, 'NOT_FOUND', 'Connect session not found')
-    return createApiResponse(await sessionView(prisma, actor, session, encryptionKeyRing))
+    return createApiResponse(await sessionView(prisma, actor, session, encryptionKeyRing,
+      { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }))
   })
 
   app.post('/api/comms/meta/connect/:id/complete', async (request, reply) => {

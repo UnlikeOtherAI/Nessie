@@ -28,6 +28,7 @@ const accessFor = async (
     source: 'gmail' | 'mailbox'
   },
 ) => resolveConnectedMailPresentationAccess(context.prisma, {
+  actorContext: context.actorContext,
   accountId: input.accountId,
   draftId: input.draftId,
   agentId: context.agentId,
