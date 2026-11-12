@@ -25,6 +25,11 @@ allow or refuse listing, discovery and spending. The existing unit fixtures
 cover the unbound local membership path. This does not substitute for a real
 UOA session and revocation exercise.
 
+API model-picker fixtures use explicit unbound local principals, or real
+encrypted UOA custody prepared by the canonical authority fixture with no
+copied memberships. The replacement-card HTTP fixture admits the original
+actor before the route consumes that authority under the model update lock.
+
 The worker subscription-lane regression checks original owner custody before
 and after the vault read and refuses dispatch when that read overlaps
 revocation. It does not depend on a fixed number of internal authority checks.

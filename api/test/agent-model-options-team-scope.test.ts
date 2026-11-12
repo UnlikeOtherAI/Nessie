@@ -32,8 +32,8 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
   const app = Fastify({ logger: false })
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
-    user: { findUnique: async () => ({ displayName: 'Person' }) },
+    organizationMember: { findFirst: async () => ({ id: 'active-local-member' }) },
+    user: { findUnique: async () => ({ uoaSub: null, displayName: 'Person' }) },
     team: { findFirst: async () => ({ name: 'Agent team' }) },
     modelSubscriptionAgentGrant: { findUnique: async () => null },
     agent: {

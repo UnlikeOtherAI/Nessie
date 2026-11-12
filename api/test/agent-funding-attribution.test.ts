@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { fundingDisplayNames, readAgentModelFunding } from '../src/services/agent-funding-presentation.js'
+import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 const localDeps: Parameters<typeof fundingDisplayNames>[3] = { personDisplays: {
   invalidateOrganization() {}, resolve: async () => { throw new Error('Unexpected UOA display read') },
 } }
@@ -29,8 +31,8 @@ test('funding attribution resolves the exact supplier once and maps the current 
   const organizationId = randomUUID(), userId = randomUUID(), subscriptionId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
-    user: { findUnique: async () => ({ displayName: 'Supplier' }) },
+    organizationMember: { findFirst: async () => ({ id: 'active-local-member' }) },
+    user: { findUnique: async () => ({ uoaSub: null, displayName: 'Supplier' }) },
     team: { findFirst: async () => ({ name: 'FullSend' }) },
     modelSubscription: { findMany: async ({ where }: { where: { userId: string } }) => {
       assert.equal(where.userId, userId, 'only the caller own catalogue is queried')
@@ -59,8 +61,8 @@ test("a built-in presents its shared tier beside the reader's obsolete private g
   const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
-    user: { findUnique: async () => ({ displayName: 'Full Send' }) },
+    organizationMember: { findFirst: async () => ({ id: 'active-local-member' }) },
+    user: { findUnique: async () => ({ uoaSub: null, displayName: 'Full Send' }) },
     modelSubscription: { findMany: async () => [] },
     modelSubscriptionAgentGrant: { findUnique: async ({ where }: { where: {
       organizationId_agentId_scopeUserId: { scopeUserId: string }
@@ -82,13 +84,29 @@ test("a built-in presents its shared tier beside the reader's obsolete private g
   assert.equal(result.currentTier, null)
 })
 
-test('a refused UOA name lookup still shows the reader their own local Personal Assistant choice', async () => {
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+databaseTest('a refused UOA name lookup still shows the admitted reader their own Personal Assistant choice', async t => {
+  const db = new PrismaClient()
   const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID(), bindingId = randomUUID()
+  const teamId = randomUUID(), externalOrgId = `funding-${randomUUID()}`, externalTeamId = `team-${randomUUID()}`
+  let canonical: Awaited<ReturnType<typeof createCanonicalUoaAuthorityFixture>> | undefined
+  t.after(async () => {
+    await canonical?.close()
+    await db.organization.deleteMany({ where: { id: organizationId } })
+    await db.user.deleteMany({ where: { id: userId } })
+    await db.$disconnect()
+  })
+  await db.organization.create({ data: { id: organizationId, externalOrgId } })
+  const project = await db.project.create({ data: { organizationId, name: 'Product scope' } })
+  await db.team.create({ data: { id: teamId, projectId: project.id, externalOrgId, externalTeamId } })
+  await db.user.create({ data: { id: userId, uoaSub: `uoa-${userId}` } })
+  canonical = await createCanonicalUoaAuthorityFixture(db,
+    { externalOrgId, teams: [{ externalTeamId, name: 'Canonical team' }] },
+    [{ id: userId, name: 'Canonical person', role: 'member' }])
   const hostId = randomUUID()
   const prisma = {
-    organization: { findUnique: async () => ({ externalOrgId: 'upstream-org' }) },
-    team: { findFirst: async () => ({ externalTeamId: 'upstream-team' }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organization: db.organization, team: db.team, user: db.user, organizationMember: db.organizationMember,
+    uoaAssuranceCredential: db.uoaAssuranceCredential, $queryRaw: db.$queryRaw.bind(db),
     modelSubscription: { findMany: async () => [] },
     modelSubscriptionAgentGrant: { findUnique: async () => ({ supplierUserId: userId, subscriptionId: null,
       localInferenceBindingId: bindingId, model: 'qwen3.8', provider: 'local/ollama', version: randomUUID() }) },
@@ -96,12 +114,16 @@ test('a refused UOA name lookup still shows the reader their own local Personal 
       modelName: 'qwen3.8', inferenceSource: null, capabilitySnapshot: { identitySource: 'owner_configuration' } }) },
     agent: { findUnique: async () => ({ modelTier: 'medium' }) },
   }
-  const actor = { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
-    actionContext: { uoaIdentity: { organizationId: 'upstream-org', teamId: 'upstream-team', subject: 's',
-      tokenVersion: 1 } } } as AuthorizedActionContext
+  const prepared = await canonical.prepare({ actor: { actorType: 'user', actorId: userId },
+    tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID(),
+      uoaIdentity: canonical.identityFor(userId, externalTeamId) } } as AuthorizedActionContext)
+  assert.equal(prepared.decision.status, 'allowed')
+  assert.ok(prepared.actorContext)
+  assert.equal(await db.organizationMember.count({ where: { organizationId } }), 0)
+  assert.equal(await db.teamMember.count({ where: { teamId } }), 0)
   const refused = async () => { throw new Error('UOA_SESSION_REQUIRED') }
-  const result = await readAgentModelFunding(prisma as never, actor, {
-    agentId, systemManaged: true, teamId: randomUUID(),
+  const result = await readAgentModelFunding(prisma as never, prepared.actorContext, {
+    agentId, systemManaged: true, teamId,
   }, { personDisplays: { invalidateOrganization() {}, resolve: refused }, readDirectory: refused })
   assert.equal(result.currentLocalBindingId, bindingId)
   assert.equal(result.current?.localInferenceHostId, hostId)
@@ -112,8 +134,8 @@ test("a built-in's private tier choice reads back as currentTier, never as a nam
   const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
-    user: { findUnique: async () => ({ displayName: 'Full Send' }) },
+    organizationMember: { findFirst: async () => ({ id: 'active-local-member' }) },
+    user: { findUnique: async () => ({ uoaSub: null, displayName: 'Full Send' }) },
     modelSubscription: { findMany: async () => [] },
     modelSubscriptionAgentGrant: { findUnique: async () => ({ supplierUserId: userId, subscriptionId: null,
       localInferenceBindingId: null, modelTier: 'xhigh', model: null, provider: null, version: randomUUID() }) },

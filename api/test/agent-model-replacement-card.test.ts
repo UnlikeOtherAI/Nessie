@@ -14,6 +14,7 @@ import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
 import { buildAgentModelReplacementCard, createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { RouteDeps } from '../src/routes/types.js'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -49,6 +50,7 @@ const seedCard = async (prisma: PrismaClient, suffix: string): Promise<Seed> => 
     data: { organizationId: organization.id, role: 'member', userId: user.id },
   })
   await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   await prisma.agent.update({ where: { id: agent.id }, data: { ownerUserId: user.id } })
   const subscription = await prisma.modelSubscription.create({ data: {
     organizationId: organization.id, userId: user.id, provider: 'kimi', status: 'active',
@@ -103,6 +105,13 @@ const press = async (
     tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
   } as unknown as AuthorizedActionContext
   const app = Fastify()
+  const humanAuthority = createUoaHumanAdmission(prisma, { uoaConfigured: false })
+  let admittedActor: AuthorizedActionContext | undefined
+  app.addHook('preHandler', async (_request, reply) => {
+    const prepared = await prepareActorHumanAuthority(humanAuthority, actorContext, { fresh: true })
+    if (!prepared.actorContext) return reply.code(403).send({ error: { code: 'FIXTURE_AUTHORITY_DENIED' } })
+    admittedActor = prepared.actorContext
+  })
   registerAgentCardRoutes(app, {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
     config: { model: ModelConfigSchema.parse({
@@ -114,7 +123,8 @@ const press = async (
     messageMemoryCaptureConfig: null,
     prisma,
     realtimeHub: { publishWs },
-    requireActorContext: () => actorContext,
+    humanAuthority,
+    requireActorContext: () => { assert.ok(admittedActor); return admittedActor },
   } as unknown as RouteDeps & { dashboardCredentials: unknown })
   const response = await app.inject({
     method: 'POST',
