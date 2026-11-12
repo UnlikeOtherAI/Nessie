@@ -1,12 +1,30 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { RateLimitWindowStore } from '@nessie/db'
 
 import {
+  awaitUpstreamSlot,
   DEFAULT_UPSTREAM_PACING,
   drawUpstreamCeilingMs,
   UPSTREAM_RATE_LIMITS,
   type UpstreamPacing,
 } from '../src/control/automatic-membership/rate-limit.js'
+
+test('lost grant lease refuses pacing before a slot can be consumed', async () => {
+  let storeCalls = 0
+  const unexpectedStoreCall = async () => {
+    storeCalls += 1
+    throw new Error('A withdrawn grant must not reach the pacing store')
+  }
+  const store = {
+    $queryRaw: unexpectedStoreCall, $executeRaw: unexpectedStoreCall,
+  } as unknown as RateLimitWindowStore
+  const leaseLost = new Error('Grant lease was replaced')
+  await assert.rejects(awaitUpstreamSlot(store, 'original-organisation', undefined, async () => {
+    throw leaseLost
+  }), error => error === leaseLost)
+  assert.equal(storeCalls, 0)
+})
 
 /**
  * The pacing policy itself, with no database in it.
