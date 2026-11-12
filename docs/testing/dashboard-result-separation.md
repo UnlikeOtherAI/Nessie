@@ -1,8 +1,9 @@
 # Dashboard results and private sources
 
-Candidate implementation on Minis; runtime verification has not run. Do not
-roll out until the Maxis checks, retained-row inventory and repair decisions
-below are complete.
+The focused regression gates passed on Maxis at `abb1cf4fe2`: dashboard 64,
+worker 11, API 4, schemas 24 and admin 9, with zero skips. Browser verification
+is still in progress. Do not roll out until the remaining checks, retained-row
+inventory and repair decisions below are complete.
 
 ## Contract
 
@@ -127,7 +128,9 @@ denial, layout versus filter changes, frozen filters, archived projects,
 unauthorised containers, cross-team denial, mid-read archival, zero-mirror UOA
 original custody and serialized/revoked receipt rejection. Existing independent
 HTTP-grant and parent attachment regressions remain in the same gate. These
-cases are authored, not reported passing.
+cases are included in the passing focused gates recorded above. Those gates
+use the isolated `nessie_sanitation_test_20261112` PostgreSQL database and real
+filesystem storage; they do not establish production migration readiness.
 
 Manually use the real project Dashboard doorway at desktop and phone sizes on
 base and candidate. Compare all eight kinds, zero/null/negative values, category
