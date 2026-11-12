@@ -44,7 +44,7 @@ try {
     const section = page.locator('section.settings-group').filter({
       has: page.getByRole('heading', { name: 'Telephone number', exact: true }),
     })
-    const number = page.getByRole('textbox', { name: 'Number', exact: true })
+    const number = section.getByRole('textbox', { name: /^Number\s*\*$/ })
     await number.fill('+447700900999')
     await page.getByRole('button', { name: 'Save number', exact: true }).click()
     await page.getByText('+447700900999', { exact: true }).waitFor()
@@ -60,10 +60,10 @@ try {
     await control({ telephoneSenderReady: true })
     await page.reload()
     await page.getByRole('button', { name: 'Verify my number', exact: true }).click()
-    await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('000000')
+    await section.getByRole('textbox', { name: /^Six-digit code\s*\*$/ }).fill('000000')
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await section.getByText('Could not verify the code. Check it or request a new one.').waitFor()
-    await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('123456')
+    await section.getByRole('textbox', { name: /^Six-digit code\s*\*$/ }).fill('123456')
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await page.getByText('Verified', { exact: true }).waitFor()
     assert.equal(await section.getByText('Could not verify the code. Check it or request a new one.').count(), 0)
@@ -97,6 +97,12 @@ try {
     assert.equal(calls.filter((call) => call.path.endsWith('/start')).length, 1)
     assert.equal(calls.filter((call) => call.path.endsWith('/verify')).length, 2)
     assert.equal(calls.filter((call) => call.path.endsWith('/visibility')).length, 1)
+    await section.getByRole('button', { name: 'Remove', exact: true }).click()
+    await section.getByText('Add number', { exact: true }).waitFor()
+    await page.reload()
+    await section.getByText('Add number', { exact: true }).waitFor()
+    assert.equal(await section.getByText('Verified', { exact: true }).count(), 0)
+    assert.equal((await control({})).telephoneCalls.filter((call) => call.method === 'DELETE').length, 1)
     await page.close()
   }
   const expectedConflict = 'Failed to load resource: the server responded with a status of 409 (Conflict)'
