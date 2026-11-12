@@ -1,7 +1,7 @@
 {
   "title": "Computers",
   "titlePersonal": "Your computers",
-  "description": "Your own Macs, PCs and Linux machines that agents may work on, with Nessie Computer installed.",
+  "description": "Macs, PCs and Linux machines with Nessie Computer installed that agents may work on: yours, and ones shared with you.",
   "appName": "Nessie Computer",
   "openApp": "Open Nessie Computer",
   "addComputer": "Add a computer",
@@ -13,7 +13,7 @@
   "copy": "Copy",
   "copied": "Copied",
   "copyAddress": "Copy {{address}}",
-  "othersSetUp": "You can use all of these; other people set them up. To add a computer of your own, start here:",
+  "othersSetUp": "Other people set these up and shared them with you. To add a computer of your own, start here:",
   "team": {
     "yours": "your team"
   },
@@ -121,10 +121,10 @@
     "syncing": "Keeps your documents in a folder"
   },
   "connectRow": {
-    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Connect a team</strong>. It shows an eight-digit code: press <strong>Open Nessie to finish</strong> there, or press Add a computer here and type it in.",
-    "serverAddress": "On your organization’s own Nessie server, its address is <addr/>.",
+    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Add another team</strong>. It shows an eight-digit code. Press <strong>Open Nessie to finish</strong> there, or press Add a computer below and type the code.",
     "then": "Then connect it",
-    "step2": "Step 2 · Connect it to Nessie"
+    "step2": "Step 2 · Connect it to Nessie",
+    "ownServer": "This Nessie runs on your organization’s own server: in Nessie Computer choose <strong>Own Nessie server</strong> and enter <addr/>."
   },
   "example": {
     "start": "start",
@@ -161,7 +161,7 @@
     "intro": {
       "lead": "An agent in Nessie has no computer of its own. To open files, run programs or use a website, it needs one of yours.",
       "app": "Install <strong>Nessie Computer</strong> on the Mac, PC or Linux machine the agent should use — every computer needs its own copy. It is a separate app from Nessie itself: look for the icon with the plus.",
-      "choose": "On that computer you choose its folders and websites. Apps from UnlikeOtherAI, Claude Code, Codex and T3 Code run by default; any other program asks you first."
+      "choose": "On that machine you choose which folders, programs and websites agents may use."
     },
     "phone": "On a phone? Do the install on the computer itself. Come back here afterwards to type in its code.",
     "anotherComputer": "Install on another computer",
@@ -176,36 +176,37 @@
     "title": "Add a computer",
     "steps": {
       "label": "Steps",
-      "installed": "Installed?",
       "code": "Get a code",
-      "enter": "Enter it",
-      "testing": "Testing",
-      "connected": "Connected",
-      "share": "Share"
+      "enter": "Enter code",
+      "share": "Share",
+      "install": "Install",
+      "connect": "Connect"
     },
     "installed": {
-      "title": "Have you installed Nessie Computer on the computer you want to add?",
-      "text": "Nessie Computer is a separate app from Nessie itself — the one with the plus. It has to be on the Mac, PC or Linux machine the agent should use, not in this browser.",
+      "title": "Have you installed Nessie Computer on your machine?",
+      "text": "Nessie Computer is a separate app from Nessie itself — the one with the plus. Install it on the Mac, PC or Linux machine agents should work on. It works as an app or from the command line.",
       "desktop": "You are in Nessie Desktop on this {{os}}. It already includes Nessie Computer.",
       "connecting": "Connecting…",
       "terminal": "Linux, or prefer the command line?",
       "notYet": "Not yet — show me how",
-      "yes": "Yes, it is installed"
+      "yes": "Yes, it is installed",
+      "guide": "Installation guide: app and command line"
     },
     "code": {
       "title": "Get a code from Nessie Computer",
-      "text": "On that computer, not here:",
+      "text": "On the machine you are adding:",
       "steps": {
         "open": "Open <strong>Nessie Computer</strong> — the icon with the plus.",
-        "addTeam": "Choose <strong>Connect a team</strong>. It shows an eight-digit code right away.",
-        "address": "This Nessie runs on your organization’s own server: choose <strong>Use your organization’s own Nessie server</strong> and enter <addr/>.",
-        "copy": "Press <strong>Open Nessie to finish</strong> there, or press <strong>Copy</strong> and type the code here."
+        "addTeam": "Choose <strong>Add another team</strong>. It shows an eight-digit code straight away.",
+        "address": "This Nessie runs on your organization’s own server: choose <strong>Own Nessie server</strong> and enter <addr/>.",
+        "copy": "Press <strong>Open Nessie to finish</strong> there, or press <strong>Copy</strong> and paste the code here."
       },
       "exampleCaption": "Example of what Nessie Computer shows. Your code will be different.",
-      "exampleLabel": "Your code",
-      "exampleCopy": "Copy code",
-      "cli": "On the command line, <code>nessie-computer connect</code> prints the same code.",
-      "next": "I have the code"
+      "exampleLabel": "Pairing code",
+      "exampleCopy": "Copy",
+      "cli": "In a terminal, <code>nessie-computer add</code> prints the same code.",
+      "next": "I have the code",
+      "openHere": "Adding this machine? Open Nessie Computer"
     },
     "enter": {
       "title": "Enter the code here",
@@ -222,7 +223,7 @@
     },
     "testing": {
       "title": "Testing the connection to {{machine}}…",
-      "text": "Nothing to do on the computer. This takes a few seconds.",
+      "text": "Nothing to do on the computer. This takes a few seconds, and carries on if you close this.",
       "waiting": "Waiting for {{machine}} to answer…",
       "slow": {
         "title": "{{machine}} has not answered yet",
@@ -230,17 +231,17 @@
         "stillOpen": "Nessie Computer is still open on {{machine}}.",
         "awake": "{{machine}} is awake and connected to the internet.",
         "wait": "Keep waiting",
-        "openComputer": "Open {{machine}}"
+        "openComputer": "Open {{machine}}’s page"
       },
       "cancelled": {
         "title": "{{machine}} stopped the connection",
-        "text": "Nessie Computer on {{machine}} removed this team before it finished connecting. Get a new code on the computer and try again.",
+        "text": "Someone canceled this in Nessie Computer on {{machine}} before it finished connecting. Get a new code there and try again.",
         "again": "Get a new code"
       }
     },
     "connected": {
       "title": "Computer connected",
-      "text": "{{machine}} · {{os}} · online now. Here is what it lets agents use, as set in Nessie Computer on it.",
+      "text": "{{machine}} · {{os}} · online now. This is what the agents you choose will be able to use, as set in Nessie Computer on it.",
       "folders": "Folders agents may use",
       "programs": "Programs agents may run",
       "none": "none yet",

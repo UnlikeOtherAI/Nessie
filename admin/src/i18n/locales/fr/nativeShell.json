@@ -12,6 +12,7 @@
     "title": "Mettre Nessie à jour ?",
     "description": "Une nouvelle version est disponible. Mettre à jour recharge Nessie. « Pas maintenant » conserve votre version actuelle.",
     "update": "Mettre à jour",
+    "menuAction": "Mettre à jour Nessie",
     "updating": "Mise à jour…",
     "failed": "La mise à jour n’a pas abouti. Votre version actuelle n’a pas changé. Réessayez ou choisissez Pas maintenant pour continuer à l’utiliser.",
     "notNow": "Pas maintenant",

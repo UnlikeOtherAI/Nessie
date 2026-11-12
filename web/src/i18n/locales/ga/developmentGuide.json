@@ -48,6 +48,7 @@
   "dev": {
     "title": "Breathnaigh agus freagair in Dev",
     "intro": "Liostálann <strong>Dev</strong> an obair chódaithe ar gach ríomhaire is féidir leat a shroicheadh: obair a thosaigh gníomhairí, agus obair a thosaigh tú féin. Oscail seisiún chun a chomhrá a fheiceáil agus, le haghaidh fuinneoige orduithe shimplí, a scáileán beo.",
+    "first": "Go dtí go mbeidh ríomhaire ceangailte, taispeánann Dev scáileán amháin a deir é sin, le cnaipe chuig <strong>Admin › Ríomhairí</strong>. Is ansin a shuiteálann tú Nessie Computer agus a chuireann tú do mheaisín leis.",
     "sections": "Tá ceithre chuid sa liosta. Taispeánann <strong>Ríomhairí</strong> gach meaisín agus cé mhéad de d’obair atá air; oscail ceann chun a léamha agus, ar do ríomhairí féin, teorainneacha Claude Code agus Codex. Is é <strong>Seisiúin ghníomhacha</strong> an rud atá ar siúl, agus an rud ar bith a theastaíonn tú uaidh ar dtús. Tosaíonn <strong>Seisiúin neamhghníomhacha</strong> agus <strong>Seisiúin chríochnaithe</strong> púicín.",
     "rollout": "Tá Dev ag teacht chuig foirne i gcéimeanna. Mura bhfeiceann tú é i do chliathán fós, oscail <strong>Admin › Ríomhairí</strong>, roghnaigh an ríomhaire, ansin <strong>Seisiúin → Faire</strong>: is é an leathanach céanna é, leis na cnaipí céanna."
   },

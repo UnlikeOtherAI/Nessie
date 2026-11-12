@@ -83,9 +83,9 @@ test('clearing takes every filter and page param, and nothing else', () => {
 })
 
 test('an entry’s doorways open the trail narrowed to one filter', () => {
-  assert.equal(auditLogPath({ actor: 'u1' }), '/admin/security?actor=u1')
-  assert.equal(auditLogPath({ action: 'team.member_added' }), '/admin/security?action=team.member_added')
-  assert.equal(auditLogPath({}), '/admin/security')
+  assert.equal(auditLogPath({ actor: 'u1' }), '/admin/security?tab=audit&actor=u1')
+  assert.equal(auditLogPath({ action: 'team.member_added' }), '/admin/security?tab=audit&action=team.member_added')
+  assert.equal(auditLogPath({}), '/admin/security?tab=audit')
 })
 
 test('an action code reads as words in the admin’s own vocabulary', () => {

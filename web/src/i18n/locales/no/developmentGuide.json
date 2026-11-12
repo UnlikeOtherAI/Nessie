@@ -48,6 +48,7 @@
   "dev": {
     "title": "Følg med og svar i Dev",
     "intro": "<strong>Dev</strong> lister kodearbeidet på hver maskin du kan nå: arbeid agenter startet, og arbeid du startet selv. Åpne en økt for å se samtalen, og for et rent kommandovindu, dets levende skjerm.",
+    "first": "Inntil en maskin er koblet til, viser Dev én skjerm som sier det, med en knapp til <strong>Admin › Maskiner</strong>. Der installerer du Nessie Computer og legger til maskinen din.",
     "sections": "Listen har fire deler. <strong>Maskiner</strong> viser hver maskin og hvor mye av arbeidet ditt som er på den; åpne en for avlesningene og, på dine egne maskiner, grensene for Claude Code og Codex. <strong>Aktive økter</strong> er det som kjører, med alt som trenger deg først. <strong>Inaktive økter</strong> og <strong>Avsluttede økter</strong> starter lukket.",
     "rollout": "Dev når team i etapper. Hvis du ikke ser den i sidemenyen ennå, åpner du <strong>Admin › Maskiner</strong>, velger maskinen, og deretter <strong>Økter → Følg med</strong>: det er samme side, med de samme knappene."
   },

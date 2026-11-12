@@ -17,7 +17,7 @@ export type NessieComputerSection = 'access' | 'ai' | 'documents' | 'overview' |
 /**
  * A link into Nessie Computer on this device: one of its sections, for one
  * team when the computer is known (the team's id there is this computer's id
- * here), or its Connect a team dialog. Links only navigate; they never change
+ * here), or its Add another team dialog. Links only navigate; they never change
  * anything on the computer.
  */
 export const nessieComputerLink = (
@@ -33,13 +33,16 @@ export const nessieComputerLink = (
  * button that takes them there. It opens the app only on a device that has
  * it, which is the device the sentence beside it asks them to be at.
  */
-export const OpenNessieComputer = (props: Parameters<typeof nessieComputerLink>[0]) => {
+export const OpenNessieComputer = ({ label, ...target }: Parameters<typeof nessieComputerLink>[0] & {
+  /** Said instead of "Open Nessie Computer" where the sentence beside it is about another machine. */
+  label?: string
+}) => {
   const { t } = useTranslation('computersHome')
   return (
     <a className="admin-button admin-button-secondary inline-flex items-center gap-1.5 self-start"
-      data-open-nessie-computer href={nessieComputerLink(props)}>
+      data-open-nessie-computer href={nessieComputerLink(target)}>
       <Icon name="arrowUpRight" size="sm" />
-      {t('openApp')}
+      {label ?? t('openApp')}
     </a>
   )
 }
