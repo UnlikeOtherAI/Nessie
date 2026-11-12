@@ -4,7 +4,7 @@ Status: automatic updates are not released. This document records the approved
 scope, verified source gates and remaining installed journeys.
 
 The public snapshot is reviewed in
-[`UnlikeOtherAI/nessie-executor` #1](https://github.com/UnlikeOtherAI/nessie-executor/pull/1).
+[`UnlikeOtherAI/nessie-computer` #1](https://github.com/UnlikeOtherAI/nessie-computer/pull/1).
 Its standalone CI, including native Windows/macOS/Linux checks, passed at
 `fd65dedc72129219d2d243b6dc32ed142f4e85be`. Nessie's pinned-source integration is
 reviewed in [#1575](https://github.com/UnlikeOtherAI/Nessie/pull/1575). Schema and
@@ -21,12 +21,12 @@ sign-in was required, and no credential was copied.
 Signed catalogue verification and durable local update-policy primitives are
 implemented and unit-tested. Automatic installation, its native helper, settings, popup,
 reminders and the first transition release are **not delivered**. The public
-[update implementation guide](https://github.com/UnlikeOtherAI/nessie-executor/blob/main/docs/automatic-updates.md)
+[update implementation guide](https://github.com/UnlikeOtherAI/nessie-computer/blob/main/docs/automatic-updates.md)
 records their ownership and release gates. Do not advertise automatic updating
 or publish an update channel from this source checkpoint.
 
 The executor's source, local controls, native custody helpers, sandbox tools,
-installers and releases belong to the public `UnlikeOtherAI/nessie-executor`
+installers and releases belong to the public `UnlikeOtherAI/nessie-computer`
 repository. Nessie's server and product source remain private. The public
 repository uses the existing FSL-1.1-ALv2 licence unchanged: competing commercial
 uses are restricted until each version's two-year Apache 2.0 conversion.
@@ -41,6 +41,13 @@ The private schema and runtime packages consume those implementations.
 Nessie pins the executor source as a Git submodule, including its public
 workspace packages. Updating that pin is a reviewed product dependency change.
 There is no independent editable executor implementation in the private tree.
+Computer releases may implement operations before the corresponding Nessie
+feature lands. The server tool registry exposes only server-supported operations:
+`imessage.send` remains excluded until its owner-only switch and Personal
+Assistant authority are implemented here. Advancing the submodule pin must not
+grant a new operation solely because the public protocol recognises it.
+The admin's operation labels use the same supported-operation boundary while
+retaining exhaustive labels for the operations Nessie offers.
 Public history begins with an audited source snapshot, retaining copyright and
 licence notices and recording the original source revision.
 

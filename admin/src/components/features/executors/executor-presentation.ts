@@ -24,7 +24,10 @@ export const executorProfilesLabel = (executor: ExecutorRecordResponse): string 
     connected_browser: i18n.t('list.profileBrowser', { ns: 'executors' }),
   })[profile]).join(', ') || i18n.t('list.waitingCapabilities', { ns: 'executors' })
 
-export const EXECUTOR_OPERATION_LABELS: Record<ImplementedExecutorOperationKey, string> = {
+// Match the server tool registry: iMessage has no server-owned feature yet.
+type ServerExecutorOperationKey = Exclude<ImplementedExecutorOperationKey, 'imessage.send'>
+
+export const EXECUTOR_OPERATION_LABELS: Record<ServerExecutorOperationKey, string> = {
   'file.list': 'Browse files',
   'file.read': 'Read files',
   'file.write': 'Edit draft copies',
@@ -45,7 +48,7 @@ export const EXECUTOR_OPERATION_LABELS: Record<ImplementedExecutorOperationKey, 
 }
 
 export const executorOperationLabel = (key: string): string =>
-  EXECUTOR_OPERATION_LABELS[key as ImplementedExecutorOperationKey] ?? key
+  EXECUTOR_OPERATION_LABELS[key as ServerExecutorOperationKey] ?? key
 
 /** The coding agents the built-in bridge runs, as a person names them. */
 export const EXECUTOR_CODING_AGENT_LABELS: Record<ExecutorCodingAgentName, string> = {

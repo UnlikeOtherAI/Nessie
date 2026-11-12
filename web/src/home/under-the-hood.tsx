@@ -102,7 +102,7 @@ export function UnderTheHood() {
                     role="tab"
                     type="button"
                   >
-                    {s.id}
+                    {s.id === 'executor' ? underTheHood.spec.executors.value : underTheHood.spec.api.label}
                   </button>
                 ))}
               </div>
