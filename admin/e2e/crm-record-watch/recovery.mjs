@@ -9,6 +9,7 @@ import { createWatchFixture } from './fixtures.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 const before = process.env.CRM_WATCH_BEFORE === '1'
+const capture = process.argv.includes('--capture')
 const shots = resolve(process.env.CRM_WATCH_SHOTS_DIR ?? '../tmp/crm-watch-recovery/screenshots')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
@@ -41,8 +42,8 @@ try {
     assert.equal(await dialog.getByRole('button', { name: 'Pause watch', exact: true }).isEnabled(), true)
     await settled(page)
     const file = `${before ? 'before' : 'after'}-${width}-retrying.png`
-    await page.screenshot({ path: resolve(shots, file), fullPage: true })
-    evidence.push({ width, height, state: 'temporary-check-failure', file, url: page.url() })
+    if (capture) await page.screenshot({ path: resolve(shots, file), fullPage: true })
+    evidence.push({ width, height, state: 'temporary-check-failure', file: capture ? file : null, url: page.url() })
     console.log(`${width}: retrying watch remains editable and pausable`)
     if (!before) {
       fixture.setHealth('ok')
@@ -59,6 +60,6 @@ try {
     await context.close()
   }
   await writeFile(resolve(shots, 'evidence.json'), JSON.stringify({
-    revision: process.env.CRM_WATCH_SOURCE_REVISION, before, evidence,
+    revision: process.env.CRM_WATCH_SOURCE_REVISION, before, capture, evidence,
   }, null, 2))
 } finally { await browser.close(); await admin.stop() }

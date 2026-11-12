@@ -22,6 +22,8 @@ through Turbo with the verification environment's `DATABASE_URL` exported.
 - Run `pnpm --filter @nessie/mobile test:e2e:native-admin-document` for the
   browser cache transport, and `test:e2e:connection-recovery` with its configured
   React Native Web fixture runtime. These are local headless checks, never CI.
+  Connection recovery captures no screenshots by default. `--capture` saves nine
+  images; count them against the PR's evidence allowance before enabling it.
 
 ## Android on umac
 

@@ -30,7 +30,8 @@ const server = createServer((_request, response) => {
 })
 await new Promise((done) => server.listen(0, '127.0.0.1', done))
 const artifacts = resolve(process.env.NESSIE_RECOVERY_ARTIFACTS ?? '/tmp/nessie-connection-recovery', String(Date.now()))
-await mkdir(artifacts, { recursive: true })
+const capture = process.argv.includes('--capture')
+if (capture) await mkdir(artifacts, { recursive: true })
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
 try {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 960 }]) {
@@ -48,7 +49,7 @@ try {
       assert.ok(bounds.height >= 44 && bounds.width >= 44)
       assert.ok(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2) < 2)
       assert.ok(bounds.y > viewport.height * 0.4 && bounds.y < viewport.height * 0.65)
-      await page.screenshot({ path: resolve(artifacts, `${viewport.width}-${theme}-unavailable.png`) })
+      if (capture) await page.screenshot({ path: resolve(artifacts, `${viewport.width}-${theme}-unavailable.png`) })
       // A failure followed by load-end must remain failed; it cannot silently remount.
       await page.clock.runFor(12000)
       assert.equal(await page.evaluate(() => window.recovery.webviewKey), 0)
@@ -63,7 +64,7 @@ try {
       }
       await retry.click()
       await page.getByRole('button', { name: 'Connecting…' }).waitFor()
-      await page.screenshot({ path: resolve(artifacts, `${viewport.width}-${theme}-retrying.png`) })
+      if (capture) await page.screenshot({ path: resolve(artifacts, `${viewport.width}-${theme}-retrying.png`) })
       await page.evaluate(() => window.recovery.noteLoadStart())
       await page.clock.runFor(31000)
       await retry.waitFor() // Hung navigation releases the button.
@@ -109,9 +110,9 @@ try {
   await page.waitForFunction(() => window.recovery)
   await page.evaluate(() => window.recovery.noteLoadFailure())
   await page.getByRole('button', { name: 'Erneut versuchen' }).waitFor()
-  await page.screenshot({ path: resolve(artifacts, '390-de-light.png') })
+  if (capture) await page.screenshot({ path: resolve(artifacts, '390-de-light.png') })
   await page.close()
-  console.log(`Connection recovery journeys passed. Screenshots: ${artifacts}`)
+  console.log(`Connection recovery journeys passed. Screenshots: ${capture ? artifacts : 'disabled'}`)
 } finally {
   await browser.close()
   await new Promise((done) => server.close(done))

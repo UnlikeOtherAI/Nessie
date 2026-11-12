@@ -57,5 +57,9 @@ English guide paragraphs at desktop/phone widths too. These browser checks are
 local only. A worker subscription drain with a stalled HTTP/2 peer, followed by
 a successful job, must confirm the actual queue slot is released.
 
+The CRM watch and recovery journeys capture no images by default, including
+failures. Pass `--capture` only when collecting approved screenshot evidence;
+the complete watch journey exceeds a single PR's default image allowance.
+
 No new keyboard-only controls or UI surfaces are introduced. Candidate source
 and regression additions are not evidence that these runtime checks passed.

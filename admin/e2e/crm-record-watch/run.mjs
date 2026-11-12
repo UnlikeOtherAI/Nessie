@@ -9,6 +9,7 @@ import { createWatchFixture } from './fixtures.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 const before = process.env.CRM_WATCH_BEFORE === '1'
+const capture = process.argv.includes('--capture')
 const shots = resolve(process.env.CRM_WATCH_SHOTS_DIR ?? '../tmp/crm-record-watch/screenshots')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
@@ -37,7 +38,8 @@ try {
           return rect.top >= 0 && rect.bottom <= innerHeight
         }), true, 'recovery action is visible on a short phone without another scroll')
       }
-      await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}${short ? '-short' : ''}-${name}.png`), fullPage: true })
+      if (capture) await page.screenshot({ path: resolve(shots,
+        `${before ? 'before' : 'after'}-${width}${short ? '-short' : ''}-${name}.png`), fullPage: true })
       evidence.push({ width, height, name, url: page.url() })
       console.log(`${width}: ${name}`)
     }
@@ -218,10 +220,10 @@ try {
     await context.close()
   }
   await writeFile(resolve(shots, 'evidence.json'), JSON.stringify({ revision: process.env.CRM_WATCH_SOURCE_REVISION,
-    before, evidence }, null, 2))
+    before, capture, evidence }, null, 2))
 } catch (error) {
   if (active && !active.isClosed()) {
-    await active.screenshot({ path: resolve(shots, 'failure.png'), fullPage: true })
+    if (capture) await active.screenshot({ path: resolve(shots, 'failure.png'), fullPage: true })
     console.error((await active.locator('body').innerText()).slice(-9000))
   }
   throw error
