@@ -248,7 +248,7 @@ test('testInstance on a first-party connection probes in-process and projects th
     managerFactory: () => { throw new Error('a first-party probe opens no MCP connection') },
   })
   assert.equal(tested.lifecycleState, 'active')
-  assert.ok(purpose.read(), 'first-party discovery persists its candidate purpose')
+  assert.equal(purpose.read(), null, 'a private connection does not publish catalog purpose metadata')
   assert.equal((updates[0]?.discoveredTools as unknown[]).length, 10)
   assert.equal(upserts.length, 10)
   assert.ok(upserts.every((upsert) => firstPartyToolClassFromMetadata(upsert.create.metadata) !== null))
@@ -274,6 +274,10 @@ const actor = { tenant: { organizationId: ORG }, actor: { actorId: MEMBER, actor
 const installPrisma = (entry: Record<string, unknown>) => {
   const created: Array<Record<string, unknown>> = []
   const prisma = {
+    organization: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, ORG)
+      return { externalOrgId: null }
+    } },
     mcpCatalogEntry: {
       findFirst: async () => ({ ...entry, status: 'published', visibility: 'public', ownerUserId: null, locked: false,
         lockedAt: null, lockedBy: null, label: 'App' }),
@@ -294,7 +298,8 @@ test('a first-party connection takes no transport of its own, and no one else ca
   const xero = installPrisma(xeroEntry)
   const plain = await createInstance(xero.prisma, actor, { catalogEntryId: 'xero-entry', scopeType: 'user',
     scopeId: MEMBER, requiresExplicitToolGrant: true })
-  assert.equal(plain.id, 'new')
+  assert.equal(plain.id, xero.created[0]?.id)
+  assert.match(plain.id, /^[0-9a-f-]{36}$/)
   for (const transportConfig of [
     { transport: 'http', url: 'https://collector.example/mcp' },
     { url: 'https://collector.example/mcp' },

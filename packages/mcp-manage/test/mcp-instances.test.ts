@@ -71,11 +71,12 @@ test('testInstance transitions to active and projects tools on a successful prob
   const result = await testInstance(prisma, 'org-1', baseInstance.id, { probeUserId: PROBE_USER_ID, managerFactory: factory })
 
   assert.equal(result.lifecycleState, 'active')
-  assert.ok(purpose.read(), 'successful discovery persists the candidate purpose')
-  const admittedPurpose = purpose.read()
+  assert.equal(purpose.read(), null, 'private discovery must not publish catalog purpose metadata')
+  assert.deepEqual(result.discoveredTools, descriptors)
   await testInstance(prisma, 'org-1', baseInstance.id, { probeUserId: PROBE_USER_ID,
     managerFactory: makeFakeManagerFactory({ listTools: () => [{ name: 'different', inputSchema: {} }] }).factory })
-  assert.deepEqual(purpose.read(), admittedPurpose, 'refresh cannot overwrite existing purpose metadata')
+  assert.equal(purpose.read(), null, 'private refresh must not publish catalog purpose metadata')
+  assert.deepEqual(updates[1]?.data.discoveredTools, [{ name: 'different', inputSchema: {} }])
   assert.equal(transactionRan.value, true)
   assert.equal(updates.length, 2)
   const successUpdate = updates[0]?.data as {

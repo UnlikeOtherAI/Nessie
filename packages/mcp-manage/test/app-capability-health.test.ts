@@ -7,6 +7,7 @@ import { captureConnectionCapabilities, persistAppCapabilities, type AppCapabili
   from '../src/apps/app-capabilities.js'
 import type { McpInstanceRow } from '../src/index.js'
 import { ENDPOINT, makeFakeManagerFactory, descriptors } from './app-capabilities.fixture.js'
+import { localOAuthStanding } from './oauth-local-authority-fixture.js'
 
 // ─── persistence ────────────────────────────────────────────────────────────
 
@@ -17,11 +18,12 @@ type HealthUpsert = {
 }
 
 type CatalogUpdate = { where: { id: string }; data: Record<string, unknown> }
+type InstanceUpdate = { where: Record<string, unknown>; data: { capabilitySnapshot: AppCapabilityDiscovery } }
 
 /**
- * The two writes a discovery makes, plus the two reads a capture makes on its
- * way there (the catalogue row it resolves a transport from, and the 7-level
- * credential chain). `catalogEntry: null` is a row that has gone.
+ * Public capture writes catalog health and counts; account capture writes only
+ * its bound instance snapshot. Keep both sinks visible to detect cross-writes.
+ * `catalogEntry: null` is a row that has gone.
  */
 const makeStubPrisma = (
   reads: { catalogEntry?: Record<string, unknown> | null } = {},
@@ -29,10 +31,13 @@ const makeStubPrisma = (
   prisma: PrismaClient
   healthUpserts: HealthUpsert[]
   catalogUpdates: CatalogUpdate[]
+  instanceUpdates: InstanceUpdate[]
 } => {
   const healthUpserts: HealthUpsert[] = []
   const catalogUpdates: CatalogUpdate[] = []
+  const instanceUpdates: InstanceUpdate[] = []
   const prisma = {
+    ...localOAuthStanding(ORG, MEMBER, TEAM),
     mcpServerHealth: {
       upsert: async (args: HealthUpsert) => {
         healthUpserts.push(args)
@@ -47,10 +52,18 @@ const makeStubPrisma = (
         return {}
       },
     },
-    mcpServerInstance: { findUnique: async () => instanceRow() },
+    mcpServerInstance: {
+      findUnique: async () => instanceRow(),
+      updateMany: async (args: InstanceUpdate) => {
+        assert.deepEqual(args.where, { id: 'instance-1', organizationId: ORG,
+          scopeType: 'user', scopeId: MEMBER, transportConfig: { equals: {} }, transportSecretRef: null })
+        instanceUpdates.push(args)
+        return { count: 1 }
+      },
+    },
     mcpServerCredentialOverride: { findUnique: async () => null },
   } as unknown as PrismaClient
-  return { prisma, healthUpserts, catalogUpdates }
+  return { prisma, healthUpserts, catalogUpdates, instanceUpdates }
 }
 
 const discovery = (
@@ -153,20 +166,18 @@ test('an unbounded upstream error is truncated before it reaches the health row'
 // ─── The call site ──────────────────────────────────────────────────────────
 
 /**
- * Discovery and persistence exist to be *called*: with no call site the cached
- * counts are never written (so the detail page's Resources and Prompts tiles
- * cannot render) and `mcp_server_health` stays empty (so `loadUnreachableAppIds`
- * always answers "everything is fine"). These pin that the connect flow's own
- * entry point does both.
+ * Account discovery must preserve its private counts and failure status on the
+ * connection without changing public catalog evidence or shared health.
  */
 
 const ORG = '00000000-0000-4000-8000-00000000000a'
 const MEMBER = '00000000-0000-4000-8000-0000000000c1'
+const TEAM = '00000000-0000-4000-8000-0000000000d1'
 
 const connectionContext = (prisma: PrismaClient) => ({
   prisma,
   actorContext: {
-    tenant: { organizationId: ORG },
+    tenant: { organizationId: ORG, teamId: TEAM },
     actor: { actorId: MEMBER, actorType: 'user', roles: [] },
     actionContext: {},
   } as unknown as AuthorizedActionContext,
@@ -201,8 +212,8 @@ const makeConnectionPrisma = () =>
     },
   })
 
-test('capturing a live connection writes its health row and caches its counts', async () => {
-  const { prisma, healthUpserts, catalogUpdates } = makeConnectionPrisma()
+test('capturing a live connection stores its counts without changing public catalog health', async () => {
+  const { prisma, healthUpserts, catalogUpdates, instanceUpdates } = makeConnectionPrisma()
   const { factory } = makeFakeManagerFactory({
     listTools: () => descriptors,
     advertised: { tools: true, resources: true, prompts: true },
@@ -216,16 +227,17 @@ test('capturing a live connection writes its health row and caches its counts', 
   )
 
   assert.equal(result?.toolCount, 2)
-  assert.equal(healthUpserts[0]?.update.reachable, true)
-  assert.deepEqual(catalogUpdates[0]?.data.toolCount, 2)
-  assert.deepEqual(catalogUpdates[0]?.data.resourceCount, 1)
-  assert.deepEqual(catalogUpdates[0]?.data.promptCount, 2)
+  const snapshot = instanceUpdates[0]?.data.capabilitySnapshot
+  assert.equal(snapshot?.reachable, true)
+  assert.equal(snapshot?.toolCount, 2)
+  assert.equal(snapshot?.resourceCount, 1)
+  assert.equal(snapshot?.promptCount, 2)
+  assert.deepEqual(healthUpserts, [])
+  assert.deepEqual(catalogUpdates, [])
 })
 
-test('an unreachable server is recorded as unavailable, and never thrown at the caller', async () => {
-  // This row is the only thing `loadUnreachableAppIds` reads, and the connect
-  // that discovered it must still succeed.
-  const { prisma, healthUpserts, catalogUpdates } = makeConnectionPrisma()
+test('an unreachable connection records its own failure without changing public catalog health', async () => {
+  const { prisma, healthUpserts, catalogUpdates, instanceUpdates } = makeConnectionPrisma()
   const { factory } = makeFakeManagerFactory({
     open: () => Promise.reject(new McpTransportError('connect ECONNREFUSED')),
   })
@@ -236,8 +248,8 @@ test('an unreachable server is recorded as unavailable, and never thrown at the 
   )
 
   assert.equal(result?.reachable, false)
-  assert.equal(healthUpserts[0]?.update.reachable, false)
-  // Nothing was learned, so no cached count is overwritten.
+  assert.equal(instanceUpdates[0]?.data.capabilitySnapshot.reachable, false)
+  assert.deepEqual(healthUpserts, [])
   assert.deepEqual(catalogUpdates, [])
 })
 

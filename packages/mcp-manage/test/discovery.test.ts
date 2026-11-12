@@ -117,7 +117,7 @@ test('a streamable HTTP 401 wins over a later legacy SSE auth probe', async () =
         resource: endpoint, authorization_servers: [issuer],
       })
       if (url === `${issuer}/.well-known/oauth-authorization-server`) {
-        return Response.json({ authorization_endpoint: `${issuer}/authorize`,
+        return Response.json({ issuer, authorization_endpoint: `${issuer}/authorize`,
           token_endpoint: `${issuer}/token`, registration_endpoint: `${issuer}/register` })
       }
       return new Response('', { status: 404 })
@@ -178,7 +178,7 @@ test('an OAuth HTTP endpoint stays HTTP when its legacy SSE GET returns 405', as
         resource: endpoint, authorization_servers: [BASE],
       })
       if (url === `${BASE}/.well-known/oauth-authorization-server`) {
-        return Response.json({ authorization_endpoint: `${BASE}/authorize`,
+        return Response.json({ issuer: BASE, authorization_endpoint: `${BASE}/authorize`,
           token_endpoint: `${BASE}/token`, registration_endpoint: `${BASE}/register` })
       }
       return new Response('', { status: 404 })

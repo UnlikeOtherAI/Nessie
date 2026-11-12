@@ -91,6 +91,10 @@ const makePrisma = (options: {
   const sameRow = (row: LockRow, where: { catalogEntryId: string; organizationId: string }) =>
     row.catalogEntryId === where.catalogEntryId && row.organizationId === where.organizationId
   const prisma = {
+    organization: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, ORG)
+      return { externalOrgId: null }
+    } },
     mcpCatalogEntry: {
       findFirst: async () => options.entry ?? lockedEntry,
       findMany: async (args: { where: unknown }) => {
@@ -354,8 +358,9 @@ test('createInstance lets owners/admins install a locked connector', async () =>
     scopeType: 'organization',
     scopeId: ORG,
   })
-  assert.equal(instance.id, 'new-instance')
   assert.equal(created.length, 1)
+  assert.equal(instance.id, created[0]?.id)
+  assert.match(instance.id, /^[0-9a-f-]{36}$/)
 })
 
 test('createInstance reserves first-party DeepWater for managed provisioning', async () => {
@@ -393,8 +398,9 @@ test('createInstance reserves first-party DeepWater for managed provisioning', a
     scopeId: MEMBER,
     managedProvision: true,
   })
-  assert.equal(provisioned.id, 'new-instance')
   assert.equal(created.length, 1)
+  assert.equal(provisioned.id, created[0]?.id)
+  assert.match(provisioned.id, /^[0-9a-f-]{36}$/)
 })
 
 test('findApplicableLock matches the same endpoint registered under another entry', async () => {

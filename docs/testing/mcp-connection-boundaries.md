@@ -82,6 +82,14 @@ dev API used for manual verification. No native source, packaging or toolchain
 was edited. Resolve the native dependency filter before deciding whether these
 shared-package edits require native checks; no native work ran on Minis.
 
+Connection-capture fixtures model current local authority and verify that
+private counts, templates and tool descriptors stay on their instance. Public
+catalog health and purpose metadata remain unchanged. OAuth discovery fixtures
+declare the exact issuer, and installation checks preserve the generated
+instance ID used to bind encrypted transport data. The owned-catalog database
+suite requires a dedicated database whose name includes `catalog`, `test` or
+`ci`; keep its safeguard and run ordinary local Turbo tests with `--force`.
+
 Relevant regression files:
 
 - `mcp-client/test/{complete-listings,http}.test.ts`: complete operational
