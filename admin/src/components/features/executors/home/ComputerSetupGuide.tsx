@@ -4,7 +4,7 @@ import { SetupStep } from '../../../shared/SetupStep'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
-import { MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
+import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { InstallTerminal } from './InstallTerminal'
 
 type ComputerSetupGuideProps = {
@@ -34,9 +34,12 @@ export const ComputerSetupGuide = ({
   const visitorOs = shell.kind === 'web' ? shell.visitorOs : shell.os
   const hasTerminal = publishedTerminalChannels(manifest).length > 0
   const downloads = (
-    <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
-      <MacDownloadTile target={manifest.macos} thisComputer={!inDesktop && visitorOs === 'macos'} />
-      <WindowsDownloadTile target={manifest.windows} thisComputer={!inDesktop && visitorOs === 'windows'} />
+    <div className="grid gap-4">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
+        <MacDownloadTile target={manifest.macos} thisComputer={!inDesktop && visitorOs === 'macos'} />
+        <WindowsDownloadTile target={manifest.windows} thisComputer={!inDesktop && visitorOs === 'windows'} />
+      </div>
+      <AllDownloadsLink />
     </div>
   )
   return (

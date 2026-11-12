@@ -13,7 +13,7 @@ import { NessieComputerIcon } from './computer-glyphs'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
-import { MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
+import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { ExampleScreen } from './ExampleScreen'
 import { NESSIE_COMPUTER_DEFAULT_SERVER, OpenNessieComputer } from './OpenNessieComputer'
 import { InstallTerminal } from './InstallTerminal'
@@ -192,6 +192,7 @@ const AddComputerFlow = ({
                   <MacDownloadTile compact target={manifest.macos} />
                   <WindowsDownloadTile compact target={manifest.windows} />
                 </div>
+                <AllDownloadsLink />
                 {hasTerminal ? (
                   <details className="group grid gap-3">
                     <summary className="cursor-pointer list-none text-sm text-[color:var(--lnk)] hover:underline">
