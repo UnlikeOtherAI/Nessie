@@ -103,7 +103,8 @@
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
     "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts",
-    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts"
+    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts",
+    "test:comms-boundaries": "node --test --test-concurrency=1 --import tsx test/account-reader-authority-postgres.test.ts test/call-links.test.ts test/comms-credential-coordinator.test.ts test/connected-mail.test.ts test/connected-mail-presentation.test.ts test/connected-mail-read-state.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

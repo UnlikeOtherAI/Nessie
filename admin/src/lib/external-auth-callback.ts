@@ -114,7 +114,7 @@ export type ExternalAuthCallbackReplayCache = {
 }
 
 type QueuedCallback = {
-  envelope: ExternalAuthCallbackEnvelope
+  deliver: () => Promise<void>
   reject: (error: unknown) => void
   resolve: () => void
 }
@@ -124,6 +124,7 @@ export const createExternalAuthCallbackHub = (
   onCallback: (envelope: ExternalAuthCallbackEnvelope) => Promise<boolean>,
   replayCache?: ExternalAuthCallbackReplayCache,
   onInvalidNativeCallback?: () => Promise<void>,
+  onConnectionCallback?: (url: string) => Promise<boolean>,
 ): ExternalAuthCallbackHub => {
   const queued: QueuedCallback[] = []
   const handled = new Map<string, true>()
@@ -144,33 +145,38 @@ export const createExternalAuthCallbackHub = (
       const delivery = queued.shift()
       if (!delivery) continue
       chain = chain.then(async () => {
-        const key = semanticKey(delivery.envelope)
-        if (
-          !handled.has(key)
-          && !replayCache?.has(key)
-          && await onCallback(delivery.envelope)
-        ) remember(key)
+        await delivery.deliver()
         delivery.resolve()
       }, () => undefined).catch((error: unknown) => {
         delivery.reject(error)
       })
     }
   }
-  const submit = (envelope: ExternalAuthCallbackEnvelope): Promise<void> => {
+  const enqueue = (deliver: () => Promise<void>): Promise<void> => {
     return new Promise<void>((resolve, reject) => {
       if (queued.length >= MAX_PENDING_CALLBACKS) {
         reject(new Error('The external-auth callback queue is full.'))
         return
       }
-      queued.push({ envelope, reject, resolve })
+      queued.push({ deliver, reject, resolve })
       flush()
     })
   }
+  const deliverEnvelope = async (envelope: ExternalAuthCallbackEnvelope): Promise<void> => {
+    const key = semanticKey(envelope)
+    if (!handled.has(key) && !replayCache?.has(key) && await onCallback(envelope)) remember(key)
+  }
+  const submit = (envelope: ExternalAuthCallbackEnvelope): Promise<void> => enqueue(() => deliverEnvelope(envelope))
   const handleNativeUrl = (url: string): Promise<void> => {
-    const callback = parseNativeAuthCallbackUrl(url)
-    return callback
-      ? submit({ callback, redirectUri: 'nessie://auth/callback' })
-      : onInvalidNativeCallback?.() ?? Promise.resolve()
+    if (!onConnectionCallback && !parseNativeAuthCallbackUrl(url)) {
+      return onInvalidNativeCallback?.() ?? Promise.resolve()
+    }
+    return enqueue(async () => {
+      if (await onConnectionCallback?.(url)) return
+      const callback = parseNativeAuthCallbackUrl(url)
+      if (callback) await deliverEnvelope({ callback, redirectUri: 'nessie://auth/callback' })
+      else await onInvalidNativeCallback?.()
+    })
   }
 
   return {

@@ -32,6 +32,8 @@ import {
   getCommsOAuthConfig,
   isCommsProviderConnectable,
 } from './oauth-config.js'
+import { bindOutboundOAuth } from '../../services/outbound-oauth-binding.js'
+import { registerBoundOAuthCallback } from '../outbound-oauth-callback.js'
 import { persistConnectedAccount } from './persist.js'
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
@@ -107,7 +109,9 @@ export const registerCommsOAuthRoutes = (
   const redirectToConnections = (
     reply: FastifyReply,
     params: Record<string, string>,
+    native = false,
   ): FastifyReply => {
+    if (native) return reply.send(createApiResponse({ completed: !params.error, error: params.error ?? null }))
     const query = new URLSearchParams(params).toString()
     reply.redirect(`${adminBaseUrl()}/settings/accounts?${query}`)
     return reply
@@ -303,6 +307,7 @@ export const registerCommsOAuthRoutes = (
       },
     })
 
+    await bindOutboundOAuth(deps, request, reply, actorContext, state, new URL(redirectUri).pathname)
     const authorizeUrl = buildAuthorizeUrl({
       config: oauthConfig,
       clientId,
@@ -327,30 +332,22 @@ export const registerCommsOAuthRoutes = (
   })
 
   // ── GET /api/comms/connections/:provider/callback (public) ────────────────
-  // Open by design and authenticated by the single-use state token, matching
-  // the MCP OAuth callback: the session may have rotated during the provider
-  // round-trip, so the state row (bound to user+org+provider) is the identity.
-  app.get(
-    '/api/comms/connections/:provider/callback',
-    { config: { public: true } },
-    async (request, reply) => {
+  registerBoundOAuthCallback(
+    app, '/api/comms/connections/:provider/callback', deps,
+    async (request, reply, query, native) => {
+      const redirect = (params: Record<string, string>) => redirectToConnections(reply, params, native)
       const provider = parseProviderParam(request)
-      const query = request.query as {
-        code?: string
-        state?: string
-        error?: string
-      }
       if (!provider) {
-        return redirectToConnections(reply, { error: 'unknown_provider' })
+        return redirect({ error: 'unknown_provider' })
       }
       if (query.error) {
-        return redirectToConnections(reply, {
+        return redirect({
           error: callbackQueryErrorCode(query.error),
           provider,
         })
       }
       if (!query.code || !query.state) {
-        return redirectToConnections(reply, { error: 'invalid_callback', provider })
+        return redirect({ error: 'invalid_callback', provider })
       }
 
       const stateRow = await prisma.commsOAuthState.findUnique({
@@ -369,19 +366,19 @@ export const registerCommsOAuthRoutes = (
           })
         : { count: 0 }
       if (!stateRow || stateRow.provider !== provider || consumed.count !== 1) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider })
+        return redirect({ error: 'state_invalid', provider })
       }
 
       const payload = (stateRow.payload ?? {}) as CommsOAuthStatePayload
       if (!payload.teamId) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider })
+        return redirect({ error: 'state_invalid', provider })
       }
       const original = await prepareSavedActorAuthority(prisma, {
         origin: payload.authorizationOrigin, organizationId: stateRow.organizationId,
         teamId: payload.teamId, userId: stateRow.userId,
       }, deps.humanAuthority)
       if (original.decision.status !== 'allowed') {
-        return redirectToConnections(reply, { error: 'reauthorization_required', provider })
+        return redirect({ error: 'reauthorization_required', provider })
       }
       const redirectUri =
         payload.redirectUri
@@ -392,7 +389,7 @@ export const registerCommsOAuthRoutes = (
         connector = resolveConnector(provider)
       } catch (error) {
         if (error instanceof ConnectorNotRegisteredError) {
-          return redirectToConnections(reply, {
+          return redirect({
             error: 'connector_unavailable',
             provider,
           })
@@ -418,7 +415,7 @@ export const registerCommsOAuthRoutes = (
           && result.providerAccountId
           && result.providerAccountId !== payload.expectedAccountId
         ) {
-          return redirectToConnections(reply, {
+          return redirect({
             error: 'account_mismatch',
             provider,
           })
@@ -449,13 +446,13 @@ export const registerCommsOAuthRoutes = (
           metadata: { provider },
           requestId: request.id,
         })
-        return redirectToConnections(reply, { connected: provider })
+        return redirect({ connected: provider })
       } catch (error) {
         request.log.error(
           { err: error, provider },
           'comms OAuth connect failed',
         )
-        return redirectToConnections(reply, {
+        return redirect({
           error: callbackErrorCode(error),
           provider,
         })

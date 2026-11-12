@@ -52,6 +52,8 @@ const makeContext = (
       agentId: IDS.agent, grantedByUserId: options.grantIssuer ?? IDS.user }],
   })
   const prisma: PrismaClient = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: IDS.team }) },
     $transaction: async (work: (tx: PrismaClient) => Promise<unknown>) => work(prisma),
     agentCard: { create: async (input: typeof cardCreates[number]) => {
       cardCreates.push(input); return { id: IDS.message }
@@ -466,7 +468,6 @@ test('mail presentation references carry canonical URLs but no mail copy', () =>
   assert.equal(output.includes('subject'), false)
   assert.equal(output.includes('recipient'), false)
 })
-
 
 test('unattended mail_present holds only an authorized pointer until the completion decision', async () => {
   const { context, events, messageCreates } = makeContext()

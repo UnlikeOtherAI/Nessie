@@ -1701,6 +1701,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  outboundOAuthBindings OutboundOAuthBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
@@ -10499,6 +10500,7 @@ model SendAuthorizationGrant {
 /// re-auth detect a scope change without decrypting.
 model CommsConnectionCredential {
   id                     String    @id @default(uuid()) @db.Uuid
+  generation             String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   connectionId           String    @unique @map("connection_id") @db.Uuid
   accessTokenCiphertext  String    @map("access_token_ciphertext")
   refreshTokenCiphertext String?   @map("refresh_token_ciphertext")
@@ -14324,6 +14326,7 @@ model CommsMetaComment {
 /// One attempt to connect: the OAuth state, then what Facebook returned, until
 /// the person confirms. Single use, 15 minutes.
 model CommsMetaConnectSession {
+  teamId String? @map("team_id") @db.Uuid
   id                  String   @id @default(uuid()) @db.Uuid
   organizationId      String   @map("organization_id") @db.Uuid
   userId              String   @map("user_id") @db.Uuid
@@ -16744,4 +16747,25 @@ model KelpiePresentation {
 
   @@index([requesterUserId, teamId, threadId, clientId, expiresAt], map: "kelpie_presentation_client_expiry")
   @@map("kelpie_presentations")
+}
+
+// Per-attempt proof; stores only identity references and an expiring encrypted callback.
+model OutboundOAuthBinding {
+  id                  String   @id
+  callbackPath        String   @map("callback_path")
+  organizationId      String   @map("organization_id") @db.Uuid
+  teamId              String   @map("team_id") @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  authorizationOrigin Json     @map("authorization_origin")
+  clientChallenge     String?  @map("client_challenge")
+  browserHash         String?  @map("browser_hash")
+  proofHash           String?  @map("proof_hash")
+  callbackCiphertext  String?  @map("callback_ciphertext")
+  expiresAt           DateTime @map("expires_at")
+  claimedAt           DateTime? @map("claimed_at")
+
+  @@index([expiresAt])
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("outbound_oauth_bindings")
 }

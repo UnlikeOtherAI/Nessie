@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { needsReauthorization, resolveConnector, type CommsProviderId } from '@nessie/comms-connect'
-import { commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { commsMailSyncEnabled, loadCommsSyncCredential, markCommsConnectionNeedsReauthorization } from '@nessie/team-admin'
 import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { enqueueQueueJob } from '@nessie/db'
 import { COMMS_SYNC_INCREMENTAL_TOPIC } from '@nessie/schemas'
@@ -32,11 +32,13 @@ export const renewCommsSubscriptions = async (
     if (!await authorizeCurrentCommsSync(deps, connection)) continue
     const claimId = await claimCommsSync(deps.prisma, connection.id)
     if (!claimId) continue
+    let generation: string | undefined
     try {
       const connector = resolveConnector(connection.provider as CommsProviderId)
       const context = await loadCommsSyncCredential(deps.prisma, {
         connectionId: connection.id, encryptionSecret: deps.encryptionSecret,
       })
+      generation = context.credentialGeneration
       await renewCommsSyncClaim(deps.prisma, connection.id, claimId)
       if (!await authorizeCurrentCommsSync(deps, connection)) continue
       const descriptors = await connector.renewSubscriptions({ ...context,
@@ -59,9 +61,9 @@ export const renewCommsSubscriptions = async (
         }, data: { status: 'expired' },
       })
     } catch (error) {
-      if (needsReauthorization(error)) await deps.prisma.commsConnection.updateMany({
-        where: { id: connection.id, status: 'active' }, data: { status: 'needs_reauthorization' },
-      })
+      if (needsReauthorization(error) && generation) {
+        await markCommsConnectionNeedsReauthorization(deps.prisma, connection.id, generation)
+      }
       console.warn(`[comms-sync] watch renewal unavailable for connection ${connection.id}`)
     } finally { await releaseCommsSync(deps.prisma, connection.id, claimId) }
   }

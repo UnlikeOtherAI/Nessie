@@ -27,13 +27,14 @@ const connection = () => ({
   provider: 'google' as const,
   externalTenantId: 'person@example.com',
   externalUserId: 'person@example.com',
-  status: 'active' as const,
+  status: 'active',
   grantedScopes: [REQUIRED_SCOPE],
   initialSyncCompletedAt: null,
   lastSuccessfulSyncAt: null,
   createdAt: new Date('2026-08-30T09:00:00.000Z'),
   updatedAt: new Date('2026-08-30T10:00:00.000Z'),
   credential: {
+    generation: '00000000-0000-4000-8000-000000000005',
     id: '00000000-0000-4000-8000-000000000004',
     connectionId: CONNECTION_ID,
     accessTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'old-access', 'comms.credential'),
@@ -64,7 +65,16 @@ const createPrisma = (options: { swapWins?: boolean } = {}) => {
   let reads = 0
   const row = connection()
   const transaction = {
+    $queryRaw: async () => [{ id: row.id }],
     commsConnection: {
+      updateMany: async (input: { where: { credential: { generation: string }; status: string };
+        data: { status: string } }) => {
+        if (row.credential.generation !== input.where.credential.generation
+          || row.status !== input.where.status) return { count: 0 }
+        connectionStatus = input.data.status
+        row.status = input.data.status
+        return { count: 1 }
+      },
       update: async (input: { data: Record<string, unknown> }) => {
         if (typeof input.data['status'] === 'string') {
           connectionStatus = input.data['status']
@@ -78,7 +88,8 @@ const createPrisma = (options: { swapWins?: boolean } = {}) => {
         where: Record<string, unknown>
       }) => {
         credentialSwapWhere = input.where
-        if (!swapWins) return { count: 0 }
+        if (!swapWins || input.where.generation !== row.credential.generation || row.status !== 'active') return { count: 0 }
+        Object.assign(row.credential, input.data)
         credentialUpdate = input.data
         return { count: 1 }
       },
@@ -121,7 +132,12 @@ const createPrisma = (options: { swapWins?: boolean } = {}) => {
     openTransactions: () => openTransactions,
     prisma,
     reads: () => reads,
-    seenUpdatedAt: () => row.credential.updatedAt,
+    generation: () => row.credential.generation,
+    rotate: () => {
+      row.credential.generation = '00000000-0000-4000-8000-000000000099'
+      row.credential.accessTokenCiphertext = sealSecret(ENCRYPTION_SECRET, 'reconnected-access', 'comms.credential')
+      row.credential.expiresAt = new Date('2030-01-01T00:00:00Z')
+    },
   }
 }
 
@@ -129,7 +145,7 @@ test('expired refresh preserves the stored refresh token when omitted', async ()
   const fake = createPrisma()
   const context = await loadUserGoogleCommsCredential(fake.prisma, {
     organizationId: ORGANIZATION_ID,
-    userId: USER_ID,
+    userId: USER_ID, teamId: ORGANIZATION_ID,
     requiredScopes: [REQUIRED_SCOPE],
     encryptionSecret: ENCRYPTION_SECRET,
     now: new Date('2026-08-30T11:00:00.000Z'),
@@ -157,7 +173,7 @@ test('the provider refresh runs with no transaction open', async () => {
   let openDuringRefresh = -1
   await loadUserGoogleCommsCredential(fake.prisma, {
     organizationId: ORGANIZATION_ID,
-    userId: USER_ID,
+    userId: USER_ID, teamId: ORGANIZATION_ID,
     requiredScopes: [REQUIRED_SCOPE],
     encryptionSecret: ENCRYPTION_SECRET,
     now: new Date('2026-08-30T11:00:00.000Z'),
@@ -175,7 +191,8 @@ test('the provider refresh runs with no transaction open', async () => {
   // The write that follows is conditional on the row nobody else has rotated.
   assert.deepEqual(fake.credentialSwapWhere(), {
     connectionId: CONNECTION_ID,
-    updatedAt: fake.seenUpdatedAt(),
+    generation: '00000000-0000-4000-8000-000000000005',
+    connection: { status: 'active' },
   })
 })
 
@@ -183,7 +200,7 @@ test('a lost compare-and-swap returns the winner rather than overwriting it', as
   const fake = createPrisma({ swapWins: false })
   const context = await loadUserGoogleCommsCredential(fake.prisma, {
     organizationId: ORGANIZATION_ID,
-    userId: USER_ID,
+    userId: USER_ID, teamId: ORGANIZATION_ID,
     requiredScopes: [REQUIRED_SCOPE],
     encryptionSecret: ENCRYPTION_SECRET,
     now: new Date('2026-08-30T11:00:00.000Z'),
@@ -205,7 +222,7 @@ test('a rejected refresh atomically marks reauthorization before refusing', asyn
   await assert.rejects(
     loadUserGoogleCommsCredential(fake.prisma, {
       organizationId: ORGANIZATION_ID,
-      userId: USER_ID,
+      userId: USER_ID, teamId: ORGANIZATION_ID,
       requiredScopes: [REQUIRED_SCOPE],
       encryptionSecret: ENCRYPTION_SECRET,
       now: new Date('2026-08-30T11:00:00.000Z'),
@@ -244,7 +261,7 @@ const prismaWithRows = (rows: FakeRow[]): PrismaClient => ({
 const load = (rows: FakeRow[], overrides: Record<string, unknown> = {}) =>
   loadUserGoogleCommsCredential(prismaWithRows(rows), {
     organizationId: ORGANIZATION_ID,
-    userId: USER_ID,
+    userId: USER_ID, teamId: ORGANIZATION_ID,
     requiredScopes: [REQUIRED_SCOPE],
     encryptionSecret: ENCRYPTION_SECRET,
     ...overrides,
@@ -353,7 +370,7 @@ test('selecting an account reads the rows and never opens a credential', async (
       capabilityId: 'meet.create',
       organizationId: ORGANIZATION_ID,
       requiredScopes: [REQUIRED_SCOPE],
-      userId: USER_ID,
+      userId: USER_ID, teamId: ORGANIZATION_ID,
     }),
     { id: CONNECTION_ID },
   )
@@ -361,7 +378,32 @@ test('selecting an account reads the rows and never opens a credential', async (
     selectUserGoogleConnection(prismaWithRows([
       row({ id: CONNECTION_ID }),
       row({ id: '00000000-0000-4000-8000-00000000000a' }),
-    ]), { organizationId: ORGANIZATION_ID, requiredScopes: [REQUIRED_SCOPE], userId: USER_ID }),
+    ]), { organizationId: ORGANIZATION_ID, teamId: ORGANIZATION_ID, requiredScopes: [REQUIRED_SCOPE], userId: USER_ID }),
     'AMBIGUOUS_ACCOUNT',
   )
+})
+
+
+test('a rejected refresh arriving after reconnect rereads the new generation without disabling it', async () => {
+  const fake = createPrisma()
+  let entered!: () => void
+  const atProvider = new Promise<void>(resolve => { entered = resolve })
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  const request = loadUserGoogleCommsCredential(fake.prisma, {
+    organizationId: ORGANIZATION_ID, teamId: ORGANIZATION_ID, userId: USER_ID,
+    requiredScopes: [REQUIRED_SCOPE], encryptionSecret: ENCRYPTION_SECRET,
+    now: new Date('2026-08-30T11:00:00.000Z'),
+    connector: connectorWithRefresh(async () => {
+      entered(); await held; throw { needsReauthorization: true }
+    }),
+  })
+  await atProvider
+  assert.equal(fake.openTransactions(), 0)
+  fake.rotate()
+  release()
+  const winner = await request
+  assert.equal(winner.credential.accessToken, 'reconnected-access')
+  assert.equal(winner.credentialGeneration, fake.generation())
+  assert.equal(fake.connectionStatus(), undefined)
 })

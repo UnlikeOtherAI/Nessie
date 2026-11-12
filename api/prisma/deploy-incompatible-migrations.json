@@ -152,7 +152,16 @@
     "reason": "Drops boards.style and BoardStyle, which the previous generated API and worker clients still select and write. Drain old replicas before migration to prevent P2022 failures on board reads and creation."
   },
   {
+<<<<<<< HEAD
     "migration": "20261110090000_model_tiers_and_residency",
     "reason": "Backfills model_subscription_agent_grants.provider and model to NULL after dropping NOT NULL. Previous generated API and worker clients require strings and old grant writers lack model-tier semantics, so drain every old replica before this backfill."
+=======
+    "migration": "20261112_comms_connections_credential_generation",
+    "reason": "Old API and worker credential writers omit generation rotation and can overwrite or disable a completed reconnect. Drain all old API and worker replicas before enabling generation-conditional refresh and rejection writes."
+  },
+  {
+    "migration": "20261112_comms_connections_oauth_binding",
+    "reason": "Old API nodes mint and complete unbound outbound OAuth attempts, and old workers cannot consume the new versioned minimal webhook receipts. Drain old API and worker replicas before enabling original-client proof completion and authenticated routing receipts."
+>>>>>>> 09f5ce57c5 (Harden comms connection authority (Minis candidate))
   }
 ]

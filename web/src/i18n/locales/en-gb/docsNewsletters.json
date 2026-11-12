@@ -30,7 +30,7 @@
       "The campaign page lists what is still needed under <strong>Check before sending</strong>. Choose the <strong>From</strong> address and write the <strong>Subject</strong> and <strong>Preview text</strong>.",
       "Press <strong>Write the email</strong>. The builder opens.",
       "Add blocks — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> and more — and set fonts and colours under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back.",
-      "Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
+      "Press <strong>Send a test to my inbox</strong> and read it as a recipient will. The test goes to the current email address on your own account. If Nessie cannot read that address, it asks you to try again; the test is not sent to the contact list.",
       "Press <strong>Send…</strong>. Nessie reads the list and tells you who is left out and why. Press <strong>Send to … people</strong>, or use <strong>Schedule…</strong> to pick a time."
     ],
     "after": [

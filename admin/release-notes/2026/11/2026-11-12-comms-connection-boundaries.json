@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep account connections with the person and team that started them",
+  "changes": [
+    "Account sign-ins finish only in the browser or native client that started them.",
+    "Reconnecting Facebook or Instagram cannot take over another team’s channel.",
+    "Mail reads and newsletter tests use current identity and team access.",
+    "Delayed provider errors cannot disable a newer connection; authenticated webhook deliveries wake account-authorized sync without storing message bodies."
+  ]
+}

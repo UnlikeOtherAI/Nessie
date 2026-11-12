@@ -1,4 +1,5 @@
 import { assertCurrentTeamContent, readTeamContentContext, runInTeamContent } from './team-content-context'
+import { withOutboundOAuthPost } from './outbound-oauth'
 import { accessTokenTiming } from './access-token-timing'
 import {
   createApiClient as createCoreApiClient,
@@ -111,11 +112,12 @@ export const createApiClient = (
       },
     } : undefined,
   })
+  const boundPost = withOutboundOAuthPost(client.post)
   return {
     get: (...args) => runInTeamContent(context, () => client.get(...args)),
     getPage: (...args) => runInTeamContent(context, () => client.getPage(...args)),
     postPage: (...args) => runInTeamContent(context, () => client.postPage(...args)),
-    post: (...args) => runInTeamContent(context, () => client.post(...args)),
+    post: (...args) => runInTeamContent(context, () => boundPost(...args)),
     patch: (...args) => runInTeamContent(context, () => client.patch(...args)),
     put: (...args) => runInTeamContent(context, () => client.put(...args)),
     delete: (...args) => runInTeamContent(context, () => client.delete(...args)),

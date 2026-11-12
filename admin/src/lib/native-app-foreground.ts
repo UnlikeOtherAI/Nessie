@@ -16,10 +16,12 @@ export const subscribeToAppForeground = (
 ): (() => void) => {
   const onReturn = () => { if (targets.document.visibilityState !== 'hidden') refresh() }
   const onNativeReturn = (event: Event) => { if (isNativeAppForegroundEvent(event)) refresh() }
+  targets.window.addEventListener('nessie:connection-oauth-complete', refresh)
   targets.window.addEventListener('focus', onReturn)
   targets.document.addEventListener('visibilitychange', onReturn)
   targets.window.addEventListener(NATIVE_APP_FOREGROUND_EVENT, onNativeReturn)
   return () => {
+    targets.window.removeEventListener('nessie:connection-oauth-complete', refresh)
     targets.window.removeEventListener('focus', onReturn)
     targets.document.removeEventListener('visibilitychange', onReturn)
     targets.window.removeEventListener(NATIVE_APP_FOREGROUND_EVENT, onNativeReturn)

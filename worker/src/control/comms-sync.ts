@@ -1,4 +1,4 @@
-import { commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { commsMailSyncEnabled, loadCommsSyncCredential, markCommsConnectionNeedsReauthorization } from '@nessie/team-admin'
 import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { claimCommsSync, releaseCommsSync, renewCommsSyncClaim } from './comms-sync-claim.js'
 import type { PgRealtimeTransport } from '@nessie/runtime'
@@ -191,10 +191,9 @@ const runSyncPhase = async (
     // same dead token: park the connection for re-authorization, fail the job,
     // and do not rethrow.
     if (needsReauthorization(error)) {
-      await prisma.commsConnection.update({
-        where: { id: connection.id },
-        data: { status: 'needs_reauthorization' },
-      })
+      const marked = await markCommsConnectionNeedsReauthorization(prisma, connection.id, context.credentialGeneration)
+      // A reconnect won while this provider call was in flight: retry with its credential.
+      if (!marked) throw error
       await prisma.commsSyncJob.update({
         where: { id: job.id },
         data: {

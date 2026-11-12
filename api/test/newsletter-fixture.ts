@@ -17,7 +17,7 @@ import {
   type NewsletterCampaign,
   type NewsletterEmailDocument,
 } from '@nessie/schemas'
-import { issueNewsletterRecipientToken } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, issueNewsletterRecipientToken } from '@nessie/team-admin'
 
 import { registerCommsNewsletterRoutes } from '../src/routes/comms/newsletter.js'
 import type { NewsletterRouteOptions } from '../src/routes/comms/newsletter-context.js'
@@ -85,7 +85,9 @@ export const newsletterWorld = async (t: test.TestContext) => {
   const storage = memoryStorage()
   const fileService = createFileService({ prisma, storage, maxUploadBytes: 10 * 1024 * 1024 })
   const delivered: Array<{ connectionId: string; email: Omit<OutboundEmail, 'fromAddress'> }> = []
+  const personDisplays = createLivePersonDisplayResolver()
   const world = {
+    resolveDisplays: personDisplays.resolve,
     /** What the mailbox does with a message; a test makes it refuse. */
     deliver: async (_connectionId: string, _email: Omit<OutboundEmail, 'fromAddress'>): Promise<void> => undefined,
     /** A request's reading, bounded so an audience takes several. */
@@ -99,6 +101,8 @@ export const newsletterWorld = async (t: test.TestContext) => {
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
     prisma,
+    personDisplays: { ...personDisplays,
+      resolve: (...args: Parameters<typeof personDisplays.resolve>) => world.resolveDisplays(...args) },
     humanAuthority: createUoaHumanAdmission(prisma),
     fileService,
     authSecret: AUTH_SECRET,

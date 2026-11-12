@@ -49,6 +49,7 @@ type ConnectionRow = {
   initialSyncCompletedAt: Date | null
   lastSuccessfulSyncAt: Date | null
   credential: {
+    generation: string
     accessTokenCiphertext: string
     refreshTokenCiphertext: string | null
     expiresAt: Date | null
@@ -69,6 +70,7 @@ const makeConnection = (lastSyncAt: Date | null): ConnectionRow => ({
   initialSyncCompletedAt: new Date(),
   lastSuccessfulSyncAt: lastSyncAt,
   credential: {
+    generation: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     accessTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'access-token', 'comms.credential'),
     refreshTokenCiphertext: sealSecret(ENCRYPTION_SECRET, 'refresh-token', 'comms.credential'),
     expiresAt: null,
@@ -95,11 +97,18 @@ const makeState = (lastSyncAt: Date | null): FakeState => ({
 
 const makeFakePrisma = (state: FakeState): PrismaClient =>
   ({
+    $queryRaw: () => Promise.resolve([]),
     $transaction: (write: (client: PrismaClient) => Promise<void>) => write(makeFakePrisma(state)),
     commsConnection: {
-      updateMany: ({ data }: { data: Partial<ConnectionRow> }) => {
+      updateMany: ({ data, where }: {
+        data: Partial<ConnectionRow>; where: { status?: string; credential?: { generation: string } }
+      }) => {
+        if ((where.status && where.status !== state.connection.status)
+          || (where.credential && where.credential.generation !== state.connection.credential.generation)) {
+          return Promise.resolve({ count: 0 })
+        }
         Object.assign(state.connection, data)
-        return Promise.resolve({ count: state.connection.status === 'active' ? 1 : 0 })
+        return Promise.resolve({ count: 1 })
       },
       findUnique: () => Promise.resolve(state.connection),
       update: ({ data }: { data: Partial<ConnectionRow> }) => {
@@ -444,4 +453,23 @@ test('a completed Graph history checkpoint continues delta rather than discardin
       { connectionId: CONNECTION_ID })
     assert.equal(state.job.phase, 'incremental')
   }
+})
+
+test('a provider rejection after reconnect retries without disabling the new credential', async () => {
+  const state = makeState(new Date())
+  const rejection = Object.assign(new Error('old token rejected'), { needsReauthorization: true })
+  registerConnector('slack', () => ({
+    ...throwingConnector(rejection),
+    runIncrementalSync: async () => {
+      state.connection.credential.generation = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+      state.connection.credential.accessTokenCiphertext = sealSecret(ENCRYPTION_SECRET, 'new-token', 'comms.credential')
+      throw rejection
+    },
+  }))
+  await assert.rejects(executeCommsIncrementalSyncJob(
+    { prisma: makeFakePrisma(state), encryptionSecret: ENCRYPTION_SECRET },
+    { connectionId: CONNECTION_ID },
+  ), error => error === rejection)
+  assert.equal(state.connection.status, 'active')
+  assert.equal(state.connection.credential.generation, 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')
 })
