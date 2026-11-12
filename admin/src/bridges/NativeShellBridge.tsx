@@ -1,16 +1,8 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  NATIVE_PUSH_TOKEN_EVENT,
-  NATIVE_PUSH_UNREGISTER_EVENT,
-  readNativePushRegistration,
-  shouldRegisterNativePush,
-} from '../lib/native-push-registration';
-import { registerNativePush } from '../lib/native-push-ownership';
+import { useNativePushRegistration } from './useNativePushRegistration';
 import { isReactNativeWebView, readNativePendingPushPath } from '../lib/native-shell';
-import { useApiClient } from '../providers/ApiClientProvider';
-import { useAuthSession } from '../providers/AuthSessionProvider';
 import { useShakeFeedback } from '../providers/ShakeFeedbackContext';
 
 type RnWindow = Window & {
@@ -52,13 +44,8 @@ const dataUriToFile = (dataUri: string, filename: string): File | null => {
 export const NativeShellBridge = () => {
   const navigate = useOpenRoute();
   const location = useLocation();
-  const apiClient = useApiClient();
-  const { sessionMode } = useAuthSession();
+  useNativePushRegistration();
   const { setScreenshot } = useShakeFeedback();
-  const registeredToken = useRef<string | null>(null);
-  const registeredApiClient = useRef<typeof apiClient | null>(null);
-  const pendingToken = useRef<string | null>(null);
-  const pendingRegistrations = useRef(new Set<Promise<void>>());
 
   useEffect(() => {
     if (!isReactNativeWebView()) {
@@ -74,66 +61,6 @@ export const NativeShellBridge = () => {
     navigateToCachedPushPath();
     return () => window.removeEventListener(NATIVE_PUSH_PATH_EVENT, navigateToCachedPushPath);
   }, [navigate]);
-
-  useEffect(() => {
-    if (!shouldRegisterNativePush(isReactNativeWebView(), sessionMode)) {
-      return undefined;
-    }
-    const register = (event: Event): void => {
-      const registration = readNativePushRegistration(event);
-      if (
-        !registration
-        || (
-          registeredToken.current === registration.token
-          && registeredApiClient.current === apiClient
-        )
-      ) {
-        return;
-      }
-      pendingToken.current = registration.token;
-      const registrationRequest: Promise<void> = registerNativePush(apiClient, registration)
-        .then(() => {
-          registeredToken.current = registration.token;
-          registeredApiClient.current = apiClient;
-        })
-        .catch(() => undefined);
-      pendingRegistrations.current.add(registrationRequest);
-      void registrationRequest.finally(() => pendingRegistrations.current.delete(registrationRequest));
-    };
-    const unregister = (event: Event): void => {
-      const complete = (event as CustomEvent<{ complete?: unknown }>).detail?.complete;
-      const finish: () => void = typeof complete === 'function'
-        ? (complete as () => void)
-        : () => undefined;
-      void (async () => {
-        // Do not let an earlier registration complete after this delete and
-        // recreate a signed-out user's device binding.
-        await Promise.all([...pendingRegistrations.current]);
-        const token = pendingToken.current ?? registeredToken.current;
-        pendingToken.current = null;
-        registeredToken.current = null;
-        registeredApiClient.current = null;
-        if (!token) {
-          finish();
-          return;
-        }
-        await apiClient.delete(`/api/devices/${encodeURIComponent(token)}`).catch(() => undefined);
-        finish();
-      })();
-    };
-    window.addEventListener(NATIVE_PUSH_TOKEN_EVENT, register);
-    window.addEventListener(NATIVE_PUSH_UNREGISTER_EVENT, unregister);
-    // Imported debug access is intentionally ephemeral and never reaches this
-    // branch. Renewable sessions ask the shell to repost its cached token after
-    // every API-client change, including a team switch.
-    (window as RnWindow).ReactNativeWebView?.postMessage(
-      JSON.stringify({ type: 'nessie:request-push-registration' }),
-    );
-    return () => {
-      window.removeEventListener(NATIVE_PUSH_TOKEN_EVENT, register);
-      window.removeEventListener(NATIVE_PUSH_UNREGISTER_EVENT, unregister);
-    };
-  }, [apiClient, sessionMode]);
 
   useEffect(() => {
     if (!isReactNativeWebView()) {

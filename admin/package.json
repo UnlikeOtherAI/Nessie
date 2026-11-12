@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:admin-foundations": "node scripts/run-tests.mjs unit test/call-failure-presentation.test.ts test/incoming-call-details.test.ts test/native-push-registration.test.ts test/auth-session-query-reset.test.ts",
+    "test:ui:admin-foundations": "node scripts/run-tests.mjs ui test/incoming-call-operation.test.ts test/incoming-call-lifecycle.test.ts test/native-push-logout-lifecycle.test.ts test/session-preference-ownership.test.ts test/authed-blob-consumers.test.ts test/authed-file-lifecycle.test.ts test/markdown-editor-image-policy.test.ts test/markdown-editor-roundtrip.test.ts test/message-markdown.test.ts test/message-markdown-attachment-images.test.ts",
+    "test:e2e:markdown-image-policy": "node e2e/task-dialog/image-policy-run.mjs",
     "test:e2e:sentry-webhooks": "node e2e/agent-triggers/sentry-run.mjs",
     "test:sentry-webhooks": "node --test --import tsx test/sentry-webhook-form.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/crm-record-autosave.test.ts test/crm-relationship-choices.test.ts test/comms-person-page.test.ts test/deep-crm-approval-view.test.ts",

@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 import { getBaseUrl } from '../lib/api-client'
-import {
-  blobCacheKey,
-  peekBlobUrl,
-  readBlobOnce,
-  releaseBlobUrl,
-  retainBlobUrl,
-  storeBlobUrl,
-} from '../lib/blob-cache'
+import { useAuthedBlobFromPath } from './useAuthedBlob'
 import { readTextPreview } from '../lib/bounded-text-preview'
 
 // Fetch a download path with the bearer token and expose it as an object URL so
@@ -34,80 +27,9 @@ export const useAuthedObjectUrlStateFromPath = (
   mimeOverride?: string,
   avatarOverrideOnly = false,
 ): { url: string | null; loading: boolean; error: boolean } => {
-  const cacheKey = path ? blobCacheKey(path, avatarOverrideOnly ? `${mimeOverride ?? ''}:avatar-override` : mimeOverride) : null
-  // The resolved URL carries the key it belongs to, so a key change reads as a
-  // miss on the very render it happens rather than one effect later — that gap
-  // is how an <img> ends up showing the previous path's bytes.
-  const [resolved, setResolved] = useState<{ key: string; url: string } | null>(null)
-  const [failureKey, setFailureKey] = useState<string | null>(null)
-  useEffect(() => {
-    setFailureKey(null)
-    if (!cacheKey || !path) {
-      setResolved(null)
-      return
-    }
-    const setUrl = (next: string | null) =>
-      setResolved(next === null ? null : { key: cacheKey, url: next })
-    const cached = retainBlobUrl(cacheKey)
-    if (cached) {
-      setUrl(cached)
-      return () => releaseBlobUrl(cacheKey)
-    }
-    const context = readTeamContentContext()
-    let cancelled = false
-    let held = false
-    const headers = new Headers()
-    if (token) headers.set('authorization', `Bearer ${token}`)
-    // Every mount that misses at once joins one read, and so does this effect
-    // re-running for a rotated token mid-read: the bytes do not depend on which
-    // live token fetched them. An anonymous read is kept apart from an
-    // authenticated one, so a token arriving never joins a read made without it.
-    readBlobOnce(`${cacheKey}:${token ? 'authed' : 'anonymous'}`, () =>
-      fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
-        .then((res) => {
-          if (!res.ok || (avatarOverrideOnly && res.headers.get('x-uoa-avatar-source') === 'generated')) {
-            throw new Error(String(res.status))
-          }
-          return res.blob()
-        }))
-      .then((blob) => {
-        // A blob: URL inherits the admin origin, so the blob's MIME type drives
-        // how an <iframe> renders it. The server echoes the upload's (attacker-
-        // controllable) content-type, so trusting it here would let an uploaded
-        // text/html file named "x.pdf" execute scripts in this session. When the
-        // caller knows the safe type, pin it (zero-copy re-type via slice).
-        const typed = mimeOverride ? blob.slice(0, blob.size, mimeOverride) : blob
-        // Store even when this hook has been torn down: the bytes are paid for,
-        // and the store's own reference is released immediately below so the
-        // entry is evictable.
-        if (!isCurrentTeamContent(context)) return
-        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(typed))
-        if (cancelled) {
-          releaseBlobUrl(cacheKey)
-          return
-        }
-        held = true
-        setUrl(shared)
-      })
-      .catch(() => {
-        if (!cancelled) { setUrl(null); setFailureKey(cacheKey) }
-      })
-    return () => {
-      cancelled = true
-      // The URL is not revoked here — the cache owns its lifetime and revokes
-      // on eviction. Clearing the state matters all the same: a dep change
-      // must not leave an <img> pointing at the previous path's bytes.
-      if (held) releaseBlobUrl(cacheKey)
-      setResolved(null)
-    }
-  }, [cacheKey, path, token, mimeOverride, avatarOverrideOnly])
-  // A hit is available before the effect runs, so the first paint already has
-  // it; the effect then takes the reference that keeps it alive.
-  const url = !cacheKey ? null : resolved?.key === cacheKey ? resolved.url : peekBlobUrl(cacheKey)
-  const error = Boolean(cacheKey && failureKey === cacheKey && !url)
-  return { url, error, loading: Boolean(cacheKey && !url && !error) }
+  const { status, url } = useAuthedBlobFromPath(path, token, mimeOverride, avatarOverrideOnly)
+  return { url, loading: status === 'loading', error: status === 'error' || status === 'missing' }
 }
-
 export type AuthedTextState = {
   text: string | null
   truncated: boolean

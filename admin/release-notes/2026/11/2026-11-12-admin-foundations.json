@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Keep calls, preferences and images with the right account",
+  "changes": [
+    "Delayed incoming-call actions no longer restore a call after switching team, switching account or signing out. Failed requests use the existing call failure message.",
+    "Native sign-out removes push registrations using the ending account, even after its local screen state has cleared.",
+    "Preference updates share the session's pending reads and write order, so an older background refresh cannot undo a saved choice.",
+    "The Markdown editor uses the reader's external-image policy. External images stay unloaded when you edit; uploaded attachments still display and saved image links are preserved.",
+    "Inline attachment images and previews share one authenticated download and cache lifecycle."
+  ]
+}

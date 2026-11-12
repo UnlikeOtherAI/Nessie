@@ -125,7 +125,7 @@ const task: TaskRecord = {
   commentCount: 3,
   createdAt: T0,
   createdByUserId: PERSON,
-  detail: [
+  detail: [...(params.has('imagePolicy') ? ['![Remote preview](https://image-policy.example/pixel.png)'] : []),
     '## Checkout slows down on large carts',
     '',
     'Carts with more than 50 lines take **8 seconds** to render. Steps:',

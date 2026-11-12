@@ -1,15 +1,6 @@
-import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { INLINE_ATTACHMENT_PATH } from '@nessie/schemas'
-import { getBaseUrl } from '../../lib/api-client'
-import {
-  blobCacheKey,
-  peekBlobUrl,
-  releaseBlobUrl,
-  retainBlobUrl,
-  storeBlobUrl,
-} from '../../lib/blob-cache'
+import { useAuthedBlobFromPath } from '../../hooks/useAuthedBlob'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 
 export type AuthedImageStatus = 'loading' | 'ready' | 'missing' | 'error'
@@ -18,76 +9,14 @@ export type AuthedImageStatus = 'loading' | 'ready' | 'missing' | 'error'
 export const isInlineAttachmentSrc = (src: string | null | undefined): src is string =>
   typeof src === 'string' && INLINE_ATTACHMENT_PATH.test(src)
 
-/**
- * `useAuthedObjectUrlFromPath` with the outcome kept.
- *
- * That hook answers `null` for "still loading" and for "failed" alike, which is
- * right for an avatar and wrong here: a description image whose file was
- * removed must say *Image removed*, not shimmer forever. Bytes go through the
- * same shared blob cache, under the same key, so an image already fetched by
- * the other hook (an attachment row's preview) paints on the first frame and
- * vice versa.
- */
+/** Preserve the inline image's missing/error presentation over the shared read. */
 export const useAuthedImage = (
   path: string | null,
   token: string | null,
 ): { status: AuthedImageStatus; url: string | null } => {
-  const cacheKey = path ? blobCacheKey(path) : null
-  const [state, setState] = useState<{ key: string; status: AuthedImageStatus; url: string | null } | null>(null)
-
-  useEffect(() => {
-    if (!cacheKey || !path) {
-      setState(null)
-      return undefined
-    }
-    const cached = retainBlobUrl(cacheKey)
-    if (cached) {
-      setState({ key: cacheKey, status: 'ready', url: cached })
-      return () => releaseBlobUrl(cacheKey)
-    }
-    const context = readTeamContentContext()
-    let cancelled = false
-    let held = false
-    const headers = new Headers()
-    if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
-      .then(async (response) => {
-        if (!response.ok) {
-          if (!cancelled) {
-            setState({
-              key: cacheKey,
-              status: response.status === 404 || response.status === 410 ? 'missing' : 'error',
-              url: null,
-            })
-          }
-          return
-        }
-        const blob = await response.blob()
-        if (!isCurrentTeamContent(context)) return
-        const shared = storeBlobUrl(cacheKey, URL.createObjectURL(blob))
-        if (cancelled) {
-          releaseBlobUrl(cacheKey)
-          return
-        }
-        held = true
-        setState({ key: cacheKey, status: 'ready', url: shared })
-      })
-      .catch(() => {
-        if (!cancelled) setState({ key: cacheKey, status: 'error', url: null })
-      })
-    return () => {
-      cancelled = true
-      if (held) releaseBlobUrl(cacheKey)
-      setState(null)
-    }
-  }, [cacheKey, path, token])
-
-  if (!cacheKey) return { status: 'error', url: null }
-  if (state?.key === cacheKey) return { status: state.status, url: state.url }
-  const peeked = peekBlobUrl(cacheKey)
-  return peeked ? { status: 'ready', url: peeked } : { status: 'loading', url: null }
+  const { status, url } = useAuthedBlobFromPath(path, token)
+  return { status: status === 'idle' ? 'error' : status, url }
 }
-
 type AuthedAttachmentImageProps = {
   alt?: string
   className?: string
