@@ -69,12 +69,12 @@ try {
     await shot('teams-cs')
     assert.ok(await noOverflow(page))
 
-    // The downloads the footer opens: Mac's two builds and More.
+    // The downloads the footer opens: one row per build, nothing to expand.
     await open('downloads')
-    await page.getByRole('button', { name: 'Mac', exact: true }).click()
-    await page.getByRole('link', { name: 'Apple silicon M1 and later' }).waitFor()
-    await page.locator('summary').click()
-    await page.getByRole('link', { name: 'Nessie Computer for Mac Apple silicon' }).waitFor()
+    await page.getByRole('link', { name: 'Mac Apple silicon · M1 and later' }).waitFor()
+    await page.getByRole('link', { name: 'Mac Intel processors' }).waitFor()
+    await page.getByRole('link', { name: 'Nessie Computer for Mac Apple silicon', exact: true }).waitFor()
+    assert.equal(await page.locator('.signin-downloads button, .signin-downloads summary').count(), 0)
     await shot('downloads')
     assert.ok(await noOverflow(page))
     assert.deepEqual(errors, [])
