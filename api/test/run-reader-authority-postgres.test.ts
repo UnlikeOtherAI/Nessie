@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { RunStatus } from '@prisma/client'
+import type { Prisma, RunStatus } from '@prisma/client'
 import { AgentAccessUnavailableError, invalidateUoaLiveCaches } from '@nessie/runtime'
 import { loadRunForActor } from '../src/services/run-access.js'
 import { listActiveRuns, listRestartableRuns, requestRunCancellation, requestRunPause, restartRun } from '../src/services/runs.js'
@@ -16,6 +16,7 @@ const makeRun = async (f: Fixture, status: RunStatus, threadId = f.thread.id, ag
     content: 'Check the saved work', role: 'user', threadId, userId: f.owner.id,
   } })
   return f.prisma.run.create({ data: { agentId, threadId, status, triggerMessageId: message.id,
+    authorizationOrigin: JSON.parse(JSON.stringify(await f.actorFor())) as Prisma.InputJsonValue,
     ...(status === 'failed' ? { finishedAt: new Date() } : {}) } })
 }
 
@@ -50,7 +51,8 @@ dbTest('original UOA private owner can list, pause, stop, restart and continue w
 })
 
 dbTest('run reader rejects copied, foreign-user, foreign-team and revoked UOA originals', async t => {
-  const f = await seedRunConversationAuthority(t, { privateAgent: true })
+  let clockOffset = 0
+  const f = await seedRunConversationAuthority(t, { privateAgent: true, clock: () => Date.now() + clockOffset })
   const actor = await f.actorFor()
   const run = await makeRun(f, 'running')
   const scope = { organizationId: f.organization.id, teamId: f.team.id, userId: f.owner.id }
@@ -65,11 +67,15 @@ dbTest('run reader rejects copied, foreign-user, foreign-team and revoked UOA or
   const fetch = f.authority.deps.fetchImpl
   f.authority.deps.fetchImpl = async () => { throw new Error('fixture authority outage') }
   invalidateUoaLiveCaches(f.organization.externalOrgId!)
+  // A valid request receipt deliberately avoids network I/O during consumption.
+  // Expire that receipt to exercise the reader's original-custody refresh path.
+  clockOffset = 61_000
   try {
     await assert.rejects(listActiveRuns(f.prisma, f.organization.id, f.owner.id, f.team.id, actor),
       AgentAccessUnavailableError)
   } finally {
     f.authority.deps.fetchImpl = fetch
+    clockOffset = 0
   }
   await f.prisma.uoaAssuranceCredential.update({ where: { id: actor.actionContext.uoaIdentity!.assuranceCredentialId },
     data: { revokedAt: new Date() } })
@@ -96,12 +102,16 @@ dbTest('both lists filter private rooms and system DMs before limits, including 
   await f.prisma.run.createMany({ data: Array.from({ length: 25 }, () => ({
     agentId: f.agent.id, threadId: f.thread.id, status: 'failed' as const, triggerMessageId: trigger.id, finishedAt: new Date(),
   })) })
-  const dm = await f.prisma.channel.create({ data: { organizationId: f.organization.id, teamId: f.team.id,
-    projectId: f.project.id, label: 'System DM', slug: randomUUID(), type: 'dm', visibility: 'public',
-    systemChannelType: 'personal_assistant', members: { create: { userId: f.owner.id } } } })
-  const dmThread = await f.prisma.thread.create({ data: { channelId: dm.id } })
-  await makeRun(f, 'running', dmThread.id)
-  await makeRun(f, 'failed', dmThread.id)
+  for (const system of [false, true]) {
+    const dm = await f.prisma.channel.create({ data: { organizationId: f.organization.id, teamId: f.team.id,
+      projectId: f.project.id, label: system ? 'System DM' : 'Public-flagged DM', slug: randomUUID(), type: 'dm',
+      visibility: system ? 'private' : 'public', members: { create: { userId: f.owner.id } },
+      ...(system ? { systemChannelType: 'personal_assistant', dmKey: `pa:${f.organization.id}:${f.owner.id}` } : {}),
+    } })
+    const dmThread = await f.prisma.thread.create({ data: { channelId: dm.id } })
+    await makeRun(f, 'running', dmThread.id)
+    await makeRun(f, 'failed', dmThread.id)
+  }
   const foreignChannel = await f.prisma.channel.create({ data: { organizationId: f.organization.id,
     teamId: f.otherTeam.id, projectId: f.project.id, label: 'Other team', slug: randomUUID(), visibility: 'public' } })
   const foreignThread = await f.prisma.thread.create({ data: { channelId: foreignChannel.id } })

@@ -12,7 +12,7 @@ type Person = { id: string; name: string; role: 'owner' | 'admin' | 'member'; te
 /** Canonical people and actual encrypted originals; local rows are references only. */
 export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
   scope: { externalOrgId: string; teams: readonly { externalTeamId: string; name: string }[] },
-  people: readonly Person[]) => {
+  people: readonly Person[], clock: () => number = Date.now) => {
   const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const settings = { authBaseUrl: 'https://uoa.canonical-fixture.example.test', clientSecret: 'isolated-product',
     configUrl: 'https://nessie.canonical-fixture.example.test/config', sourceDomain: 'nessie.canonical-fixture.example.test',
@@ -75,7 +75,7 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
       return transport.fetchImpl(url, init)
     }
     const deps = { settings, assuranceResolver, fetchImpl, resolveHost: async () => ['93.184.216.34'] }
-    const humanAuthority = createUoaHumanAdmission(prisma, deps)
+    const humanAuthority = createUoaHumanAdmission(prisma, deps, clock)
     const prepare = async (actor: AuthorizedActionContext) => {
       const prepared = await prepareActorHumanAuthority(humanAuthority, actor, { fresh: true })
       if (!prepared.actorContext || prepared.decision.status !== 'allowed') return prepared

@@ -6,7 +6,9 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createCanonicalUoaAuthorityFixture } from './canonical-uoa-authority.js'
 
 /** Product references only; every person and membership comes from the signed UOA fixture. */
-export const seedRunConversationAuthority = async (t: TestContext, options: { privateAgent?: boolean } = {}) => {
+export const seedRunConversationAuthority = async (
+  t: TestContext, options: { privateAgent?: boolean; clock?: () => number } = {},
+) => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
   const users = await Promise.all(['Owner', 'Colleague', 'Administrator', 'Other team'].map(async name => {
@@ -31,7 +33,7 @@ export const seedRunConversationAuthority = async (t: TestContext, options: { pr
       { externalTeamId: team.externalTeamId!, name: 'Selected team' },
       { externalTeamId: otherTeam.externalTeamId!, name: 'Other team' },
     ],
-  }, people)
+  }, people, options.clock)
   t.after(async () => {
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->'actorContext'->'tenant'->>'organizationId' = ${organization.id}`
     await authority.close()
