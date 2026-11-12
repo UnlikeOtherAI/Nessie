@@ -49,10 +49,15 @@ dbTest('private import publishes results, never raw data; filters freeze and lay
   await prisma.teamMember.createMany({ data: [owner, viewer].map(user => ({ teamId: team.id, userId: user.id })) })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
   t.after(async () => {
-    await prisma.dashboardGrant.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [owner.id, viewer.id] } } })
-    await prisma.$disconnect(); await storage.cleanup()
+    try {
+      // Restore this fixture's archive before cascading its synthetic rows.
+      await prisma.project.update({ where: { id: project.id }, data: { archivedAt: null } })
+      await prisma.dashboardGrant.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.deleteMany({ where: { id: { in: [owner.id, viewer.id] } } })
+    } finally {
+      await prisma.$disconnect(); await storage.cleanup()
+    }
   })
   const contextFor = async (userId: string, teamId = team.id) => {
     const actor = await resolveDashboardActor(prisma, { userId, organizationId: organization.id, teamId })
