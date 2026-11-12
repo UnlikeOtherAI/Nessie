@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bindChatExecutors } from '../src/index.js'
+import { bindChatExecutors, ensureExecutorLogicalTools } from '../src/index.js'
 import { createRun, jobFor, localAppsDescriptor, postMessage } from './lease-fixture.js'
 import { withChatMachines } from './chat-machine-fixture.js'
 
@@ -82,6 +82,11 @@ dbTest('iMessage is bound only on a Mac this person paired, never on someone els
           updatedByUserId: owner, authorizationRevision: 1 } },
       } })
     }
+    // Assigning an agent to a Mac grants the send tool with the rest of the suite.
+    const tools = await ensureExecutorLogicalTools(world.prisma, world.organizationId)
+    const agent = await world.prisma.agent.findUniqueOrThrow({ where: { id: world.agentId } })
+    await world.prisma.agent.update({ where: { id: world.agentId }, data: { toolPolicy: {
+      ...(agent.toolPolicy as Record<string, boolean>), [tools.get('imessage.send')!]: true } } })
     const own = await mac(world.holderId, [{ userId: world.holderId, role: 'admin' }])
     // Another person's Mac, which they let this person and their agent use.
     const theirs = await mac(world.adminId, [{ userId: world.adminId, role: 'admin' },
