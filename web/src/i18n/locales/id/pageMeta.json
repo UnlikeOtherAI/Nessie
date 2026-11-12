@@ -211,6 +211,11 @@
       "navLabel": "Model AI di komputer Anda",
       "title": "Model AI di komputer Anda sendiri",
       "summary": "Jalankan agen dengan Codex atau Claude Code melalui paket Anda sendiri, atau dengan model yang dihosting menggunakan Ollama atau server lain yang kompatibel dengan OpenAI."
+    },
+    "download": {
+      "navLabel": "Unduh",
+      "title": "Unduh Nessie",
+      "summary": "Aplikasi Nessie untuk Mac dan Windows, serta Nessie Computer, yang memungkinkan agen Anda bekerja di komputer yang Anda pilih."
     }
   }
 }

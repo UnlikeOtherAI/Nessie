@@ -1,8 +1,7 @@
-import { faAndroid } from '@fortawesome/free-brands-svg-icons'
-import { faPlay } from '@fortawesome/free-solid-svg-icons'
+import { faDownload, faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  androidDownloadUrl,
+  downloadUrl,
   footerColumns,
   legalLinks,
   contactUrl,
@@ -60,7 +59,7 @@ export function FinalCta() {
       <h2 className="n-h2">{finalCta.title}</h2>
       <div className="n-actions">
         <Button href={contactUrl} light>{finalCta.request}</Button>
-        <Button ghost href={androidDownloadUrl} icon={faAndroid} light>{finalCta.android}</Button>
+        <Button ghost href={downloadUrl} icon={faDownload} light>{finalCta.download}</Button>
       </div>
     </section>
   )

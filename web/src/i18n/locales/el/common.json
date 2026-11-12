@@ -74,7 +74,8 @@
     },
     "pricing": "Τιμές",
     "docs": "Τεκμηρίωση",
-    "why": "Γιατί το Nessie"
+    "why": "Γιατί το Nessie",
+    "download": "Λήψη"
   },
   "header": {
     "search": "Αναζήτηση",
@@ -107,7 +108,7 @@
       "people": "Οι άνθρωποί σας",
       "control": "Έλεγχος",
       "pricing": "Τιμές",
-      "android": "Εφαρμογή για Android"
+      "download": "Λήψη"
     },
     "solutions": {
       "title": "Λύσεις",

@@ -41,6 +41,7 @@
   "executors": "etasuorittimet",
   "executor-setup": "etasuorittimen-asennus",
   "local-models": "paikalliset-mallit",
+  "download": "lataa",
   "eu": "eu",
   "contact": "yhteys",
   "terms": "kayttoehdot",

@@ -1,0 +1,89 @@
+{
+  "download": "Stiahnuť",
+  "comingSoon": "Čoskoro",
+  "fileMeta": "Verzia {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Verzia {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone a iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Hľadáme najnovšiu verziu…",
+    "failed": "Zoznam súborov na stiahnutie sa nenačítal. Skontrolujte pripojenie a skúste to znova.",
+    "retry": "Skúsiť znova",
+    "downloadFor": "Stiahnuť Nessie pre {{platform}}",
+    "alsoFor": "Aj pre {{platform}}",
+    "notYet": "Nessie pre {{platform}} zatiaľ nevyšiel. Dovtedy môžete Nessie používať v prehliadači.",
+    "browser": "Otvoriť Nessie v prehliadači",
+    "linux": "Pre Linux aplikácia Nessie nie je. Nessie môžete používať v prehliadači a Nessie Computer sa nainštaluje z terminálu.",
+    "linuxGuide": "Ako nainštalovať Nessie Computer na Linux",
+    "phone": "Nessie pre iPhone, iPad a Android zatiaľ nevyšiel. Dovtedy môžete Nessie používať v prehliadači."
+  },
+  "desktop": {
+    "tag": "Aplikácia, v ktorej pracujete",
+    "text": "Konverzácie, agenti, dokumenty a nástenky vášho tímu v samostatnom okne. Môže tiež umožniť vašim agentom pracovať na počítači, kde je nainštalovaná, takže tento počítač nepotrebuje Nessie Computer.",
+    "msi": "MSI na inštaláciu v celej firme"
+  },
+  "computer": {
+    "tag": "Umožňuje vašim agentom pracovať na počítači",
+    "text": "Aplikácia pre ľubovoľný počítač, na ktorom chcete, aby agenti pracovali, aj pre počítač, pri ktorom nikto nesedí. Agenti na ňom môžu spúšťať príkazy, používať jeho aplikácie a súbory a spúšťať modely AI. Vy rozhodujete, ktoré tímy ho môžu používať, a kedykoľvek ho môžete pozastaviť.",
+    "linuxText": "Inštaluje sa z terminálu na systémoch Debian, Ubuntu, Fedora a podobných.",
+    "linuxGuide": "Návod na inštaláciu pre Linux",
+    "guide": "Ako nastaviť Nessie Computer"
+  },
+  "mobile": {
+    "title": "V telefóne alebo tablete",
+    "text": "Aplikácie pre iPhone, iPad a Android sú na ceste. Dovtedy sa do Nessie prihláste v prehliadači vo svojom telefóne."
+  },
+  "news": {
+    "title": "Čo sa zmenilo",
+    "releasedFor": "{{date}}, pre {{platforms}}",
+    "earlier": "Staršie verzie"
+  },
+  "guides": {
+    "title": "Čo robiť po inštalácii",
+    "items": {
+      "connect": {
+        "title": "Pripojte počítač k tímu",
+        "text": "Otvorte Nessie Computer, skopírujte jeho kód a zadajte ho do Nessie."
+      },
+      "computers": {
+        "title": "Počítače",
+        "text": "Čo môžu agenti na počítači robiť a ako nad ním máte kontrolu."
+      },
+      "models": {
+        "title": "Lokálne modely AI",
+        "text": "Spúšťajte agentov na modeloch AI nainštalovaných na vašom vlastnom počítači."
+      },
+      "development": {
+        "title": "Vývoj softvéru",
+        "text": "Agent CTO píše tikety a na vašich počítačoch ich aj realizuje."
+      },
+      "folderSync": {
+        "title": "Synchronizácia priečinkov",
+        "text": "Majte dokumenty svojho tímu v priečinku na počítači."
+      },
+      "hosting": {
+        "title": "Vlastné hostovanie Nessie",
+        "text": "Firemní zákazníci môžu celú platformu Nessie prevádzkovať na vlastných serveroch."
+      }
+    }
+  },
+  "verify": {
+    "title": "Overte stiahnutý súbor",
+    "windows": "Inštalátory pre Windows podpisuje UnlikeOtherAI s.r.o.",
+    "mac": "Aplikácie pre Mac podpisuje UnlikeOtherAI s.r.o. a notarizuje ich Apple.",
+    "checksum": "Súbor si môžete overiť sami: porovnajte jeho kontrolný súčet SHA-256 s tým, ktorý je uvedený tu.",
+    "show": "Všetky súbory a ich kontrolné súčty",
+    "file": "Súbor",
+    "size": "Veľkosť",
+    "sha256": "Kontrolný súčet SHA-256"
+  }
+}

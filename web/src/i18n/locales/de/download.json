@@ -1,0 +1,89 @@
+{
+  "download": "Herunterladen",
+  "comingSoon": "Demnächst verfügbar",
+  "fileMeta": "Version {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Version {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone und iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Neueste Version wird gesucht…",
+    "failed": "Die Liste der Downloads konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es dann erneut.",
+    "retry": "Erneut versuchen",
+    "downloadFor": "Nessie für {{platform}} herunterladen",
+    "alsoFor": "Auch für {{platform}}",
+    "notYet": "Nessie für {{platform}} ist noch nicht verfügbar. Bis dahin funktioniert Nessie im Browser.",
+    "browser": "Nessie im Browser öffnen",
+    "linux": "Es gibt keine Nessie-App für Linux. Nessie funktioniert im Browser, und Nessie Computer wird im Terminal installiert.",
+    "linuxGuide": "So installieren Sie Nessie Computer unter Linux",
+    "phone": "Nessie für iPhone, iPad und Android ist noch nicht verfügbar. Bis dahin funktioniert Nessie im Browser."
+  },
+  "desktop": {
+    "tag": "Die App, in der Sie arbeiten",
+    "text": "Die Unterhaltungen, Agenten, Dokumente und Boards Ihres Teams in einem eigenen Fenster. Die App kann Ihre Agenten auch auf dem Computer arbeiten lassen, auf dem sie installiert ist, sodass dafür Nessie Computer nicht nötig ist.",
+    "msi": "MSI für die Installation in einem Unternehmen"
+  },
+  "computer": {
+    "tag": "Lässt Ihre Agenten auf einem Computer arbeiten",
+    "text": "Eine App für jeden Computer, auf dem Ihre Agenten arbeiten sollen, auch für einen, an dem niemand sitzt. Agenten können Befehle ausführen, seine Apps und Dateien verwenden und KI-Modelle darauf betreiben. Sie entscheiden, welche Teams ihn nutzen dürfen, und können ihn jederzeit pausieren.",
+    "linuxText": "Wird im Terminal auf Debian, Ubuntu, Fedora und ähnlichen Systemen installiert.",
+    "linuxGuide": "Installationsanleitung für Linux",
+    "guide": "So richten Sie Nessie Computer ein"
+  },
+  "mobile": {
+    "title": "Auf dem Telefon oder Tablet",
+    "text": "Apps für iPhone, iPad und Android sind in Arbeit. Bis dahin melden Sie sich im Browser Ihres Telefons bei Nessie an."
+  },
+  "news": {
+    "title": "Was sich geändert hat",
+    "releasedFor": "{{date}}, für {{platforms}}",
+    "earlier": "Frühere Versionen"
+  },
+  "guides": {
+    "title": "Nach der Installation",
+    "items": {
+      "connect": {
+        "title": "Einen Computer mit Ihrem Team verbinden",
+        "text": "Öffnen Sie Nessie Computer, kopieren Sie den Code und geben Sie ihn in Nessie ein."
+      },
+      "computers": {
+        "title": "Computer",
+        "text": "Was Agenten auf einem Computer tun können und wie Sie die Kontrolle darüber behalten."
+      },
+      "models": {
+        "title": "Lokale KI-Modelle",
+        "text": "Lassen Sie Agenten auf KI-Modellen laufen, die auf Ihrem eigenen Computer installiert sind."
+      },
+      "development": {
+        "title": "Softwareentwicklung",
+        "text": "Ein CTO-Agent schreibt die Tickets und baut sie auf Ihren Computern."
+      },
+      "folderSync": {
+        "title": "Ordnersynchronisierung",
+        "text": "Halten Sie die Dokumente Ihres Teams in einem Ordner auf Ihrem Computer."
+      },
+      "hosting": {
+        "title": "Nessie selbst hosten",
+        "text": "Unternehmenskunden können die gesamte Nessie-Plattform auf eigenen Servern betreiben."
+      }
+    }
+  },
+  "verify": {
+    "title": "Einen Download prüfen",
+    "windows": "Die Windows-Installationsprogramme sind von UnlikeOtherAI s.r.o. signiert.",
+    "mac": "Die Mac-Apps sind von UnlikeOtherAI s.r.o. signiert und von Apple notariell beglaubigt.",
+    "checksum": "Um eine Datei selbst zu prüfen, vergleichen Sie ihre SHA-256-Prüfsumme mit der hier angegebenen.",
+    "show": "Alle Dateien und ihre Prüfsummen",
+    "file": "Datei",
+    "size": "Größe",
+    "sha256": "SHA-256-Prüfsumme"
+  }
+}

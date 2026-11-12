@@ -1,0 +1,89 @@
+{
+  "download": "Ladda ner",
+  "comingSoon": "Kommer snart",
+  "fileMeta": "Version {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Version {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone och iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Hittar den senaste versionen…",
+    "failed": "Listan med nedladdningar kunde inte laddas. Kontrollera din anslutning och försök igen.",
+    "retry": "Försök igen",
+    "downloadFor": "Ladda ner Nessie för {{platform}}",
+    "alsoFor": "Även för {{platform}}",
+    "notYet": "Nessie för {{platform}} har inte släppts än. Tills dess fungerar Nessie i din webbläsare.",
+    "browser": "Öppna Nessie i din webbläsare",
+    "linux": "Det finns ingen Nessie-app för Linux. Nessie fungerar i webbläsaren, och Nessie Computer installeras från terminalen.",
+    "linuxGuide": "Så installerar du Nessie Computer på Linux",
+    "phone": "Nessie för iPhone, iPad och Android har inte släppts än. Tills dess fungerar Nessie i din webbläsare."
+  },
+  "desktop": {
+    "tag": "Appen du arbetar i",
+    "text": "Ditt teams konversationer, agenter, dokument och tavlor i ett eget fönster. Appen kan också låta dina agenter arbeta på datorn där den är installerad, så den datorn behöver inte Nessie Computer.",
+    "msi": "MSI för installation i hela företaget"
+  },
+  "computer": {
+    "tag": "Låter dina agenter arbeta på en dator",
+    "text": "En app för vilken dator du vill att dina agenter ska arbeta på, även en som ingen sitter vid. Agenter kan köra kommandon, använda dess appar och filer och köra AI-modeller på den. Du bestämmer vilka team som får använda den, och du kan pausa den när du vill.",
+    "linuxText": "Installeras från terminalen på Debian, Ubuntu, Fedora och liknande system.",
+    "linuxGuide": "Installationsanvisningar för Linux",
+    "guide": "Så ställer du in Nessie Computer"
+  },
+  "mobile": {
+    "title": "På telefon eller surfplatta",
+    "text": "Appar för iPhone, iPad och Android är på väg. Tills dess loggar du in på Nessie i telefonens webbläsare."
+  },
+  "news": {
+    "title": "Vad som har ändrats",
+    "releasedFor": "{{date}}, för {{platforms}}",
+    "earlier": "Tidigare versioner"
+  },
+  "guides": {
+    "title": "Efter installationen",
+    "items": {
+      "connect": {
+        "title": "Anslut en dator till ditt team",
+        "text": "Öppna Nessie Computer, kopiera koden och skriv in den i Nessie."
+      },
+      "computers": {
+        "title": "Datorer",
+        "text": "Vad agenter kan göra på en dator och hur du behåller kontrollen över den."
+      },
+      "models": {
+        "title": "Lokala AI-modeller",
+        "text": "Kör agenter på AI-modeller som är installerade på din egen dator."
+      },
+      "development": {
+        "title": "Mjukvaruutveckling",
+        "text": "En CTO-agent skriver ärendena och bygger dem på dina datorer."
+      },
+      "folderSync": {
+        "title": "Mappsynk",
+        "text": "Håll ditt teams dokument i en mapp på din dator."
+      },
+      "hosting": {
+        "title": "Driftsätt Nessie själv",
+        "text": "Företagskunder kan köra hela Nessie-plattformen på egna servrar."
+      }
+    }
+  },
+  "verify": {
+    "title": "Kontrollera en nedladdning",
+    "windows": "Windows-installationsprogrammen är signerade av UnlikeOtherAI s.r.o.",
+    "mac": "Mac-apparna är signerade av UnlikeOtherAI s.r.o. och notariserade av Apple.",
+    "checksum": "Om du vill kontrollera en fil själv jämför du dess SHA-256-kontrollsumma med den som anges här.",
+    "show": "Alla filer och deras kontrollsummor",
+    "file": "Fil",
+    "size": "Storlek",
+    "sha256": "SHA-256-kontrollsumma"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "download": "İndir",
+  "comingSoon": "Yakında",
+  "fileMeta": "Sürüm {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Sürüm {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone ve iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "En son sürüm aranıyor…",
+    "failed": "İndirme listesi yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    "retry": "Yeniden deneyin",
+    "downloadFor": "{{platform}} için Nessie’yi indirin",
+    "alsoFor": "{{platform}} için de kullanılabilir",
+    "notYet": "{{platform}} için Nessie henüz yayımlanmadı. O zamana kadar Nessie tarayıcınızda çalışır.",
+    "browser": "Nessie’yi tarayıcınızda açın",
+    "linux": "Linux için Nessie uygulaması yok. Nessie tarayıcıda çalışır, Nessie Computer ise terminalden kurulur.",
+    "linuxGuide": "Linux’a Nessie Computer nasıl kurulur",
+    "phone": "iPhone, iPad ve Android için Nessie henüz yayımlanmadı. O zamana kadar Nessie tarayıcınızda çalışır."
+  },
+  "desktop": {
+    "tag": "Üzerinde çalıştığınız uygulama",
+    "text": "Ekibinizin konuşmaları, ajanları, belgeleri ve panoları kendi penceresinde. Ajanlarınızın kurulu olduğu bilgisayarda çalışmasına da izin verebilir; bu durumda o bilgisayarda Nessie Computer gerekmez.",
+    "msi": "Şirket genelinde kurulum için MSI"
+  },
+  "computer": {
+    "tag": "Ajanlarınızın bir bilgisayarda çalışmasını sağlar",
+    "text": "Ajanlarınızın çalışmasını istediğiniz her bilgisayar için bir uygulama; başında kimsenin oturmadığı bir bilgisayar için de. Ajanlar bilgisayarda komut çalıştırabilir, uygulamalarını ve dosyalarını kullanabilir ve üzerinde yapay zekâ modelleri çalıştırabilir. Hangi ekiplerin kullanabileceğine siz karar verirsiniz ve istediğiniz zaman duraklatabilirsiniz.",
+    "linuxText": "Debian, Ubuntu, Fedora ve benzeri sistemlerde terminalden kurulur.",
+    "linuxGuide": "Linux kurulum talimatları",
+    "guide": "Nessie Computer nasıl kurulur"
+  },
+  "mobile": {
+    "title": "Telefon veya tablette",
+    "text": "iPhone, iPad ve Android uygulamaları yolda. O zamana kadar telefonunuzun tarayıcısından Nessie’ye oturum açın."
+  },
+  "news": {
+    "title": "Neler değişti",
+    "releasedFor": "{{date}}, {{platforms}} için",
+    "earlier": "Önceki sürümler"
+  },
+  "guides": {
+    "title": "Kurulumdan sonra",
+    "items": {
+      "connect": {
+        "title": "Bir bilgisayarı ekibinize bağlayın",
+        "text": "Nessie Computer’ı açın, kodunu kopyalayın ve Nessie’ye yazın."
+      },
+      "computers": {
+        "title": "Bilgisayarlar",
+        "text": "Ajanların bir bilgisayarda neler yapabileceği ve onu nasıl kontrol altında tutacağınız."
+      },
+      "models": {
+        "title": "Yerel yapay zekâ modelleri",
+        "text": "Ajanları kendi bilgisayarınıza kurulu yapay zekâ modellerinde çalıştırın."
+      },
+      "development": {
+        "title": "Yazılım geliştirme",
+        "text": "Bir CTO ajanı biletleri yazar ve bilgisayarlarınızda hayata geçirir."
+      },
+      "folderSync": {
+        "title": "Klasör eşitleme",
+        "text": "Ekibinizin belgelerini bilgisayarınızdaki bir klasörde tutun."
+      },
+      "hosting": {
+        "title": "Nessie’yi kendiniz barındırın",
+        "text": "Kurumsal müşteriler tüm Nessie platformunu kendi sunucularında çalıştırabilir."
+      }
+    }
+  },
+  "verify": {
+    "title": "İndirmeyi doğrulayın",
+    "windows": "Windows kurulum dosyaları UnlikeOtherAI s.r.o. tarafından imzalanmıştır.",
+    "mac": "Mac uygulamaları UnlikeOtherAI s.r.o. tarafından imzalanmış ve Apple tarafından notarize edilmiştir.",
+    "checksum": "Bir dosyayı kendiniz doğrulamak için SHA-256 sağlama toplamını burada listelenenle karşılaştırın.",
+    "show": "Tüm dosyalar ve sağlama toplamları",
+    "file": "Dosya",
+    "size": "Boyut",
+    "sha256": "SHA-256 sağlama toplamı"
+  }
+}

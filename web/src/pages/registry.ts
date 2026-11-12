@@ -33,6 +33,7 @@ import { DevelopmentPage } from './development'
 import { DevelopmentGuidePage } from './development-guide'
 import { DocsHomePage } from './docs-home'
 import { DocumentsPage } from './documents'
+import { DownloadPage } from './download'
 import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
@@ -420,6 +421,16 @@ export const pages: Page[] = [
     group: 'why',
     namespaces: ['eu'],
     path: '/eu',
+  },
+  {
+    // The apps a person installs. Out of the menus: the header links it by
+    // name and the footer lists it under Product (`home/content.ts`).
+    Component: DownloadPage,
+    copy: pageMetaCopy('download'),
+    group: 'none',
+    namespaces: ['download'],
+    path: '/download',
+    wide: true,
   },
   {
     Component: ContactPage,

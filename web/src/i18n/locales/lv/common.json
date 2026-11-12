@@ -74,7 +74,8 @@
     },
     "pricing": "Cenas",
     "docs": "Dokumentācija",
-    "why": "Kāpēc Nessie"
+    "why": "Kāpēc Nessie",
+    "download": "Lejupielādes"
   },
   "header": {
     "search": "Meklēt",
@@ -107,7 +108,7 @@
       "people": "Jūsu cilvēki",
       "control": "Kontrole",
       "pricing": "Cenas",
-      "android": "Android lietotne"
+      "download": "Lejupielādes"
     },
     "solutions": {
       "title": "Risinājumi",

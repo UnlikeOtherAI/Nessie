@@ -211,6 +211,11 @@
       "navLabel": "AI models on your computers",
       "title": "AI models on your own computers",
       "summary": "Run an agent on Codex or Claude Code under your own plan, or on a model you host with Ollama or another OpenAI-compatible server."
+    },
+    "download": {
+      "navLabel": "Download",
+      "title": "Download Nessie",
+      "summary": "The Nessie app for Mac and Windows, and Nessie Computer, which lets your agents work on a computer you choose."
     }
   }
 }

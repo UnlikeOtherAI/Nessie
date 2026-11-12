@@ -1,0 +1,89 @@
+{
+  "download": "Télécharger",
+  "comingSoon": "Bientôt disponible",
+  "fileMeta": "Version {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Version {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone et iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Recherche de la dernière version…",
+    "failed": "La liste des téléchargements n’a pas pu se charger. Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "downloadFor": "Télécharger Nessie pour {{platform}}",
+    "alsoFor": "Disponible aussi pour {{platform}}",
+    "notYet": "Nessie pour {{platform}} n’est pas encore disponible. En attendant, Nessie fonctionne dans votre navigateur.",
+    "browser": "Ouvrir Nessie dans votre navigateur",
+    "linux": "Il n’existe pas d’application Nessie pour Linux. Nessie fonctionne dans votre navigateur, et Nessie Computer s’installe depuis le terminal.",
+    "linuxGuide": "Comment installer Nessie Computer sous Linux",
+    "phone": "Nessie pour iPhone, iPad et Android n’est pas encore disponible. En attendant, Nessie fonctionne dans votre navigateur."
+  },
+  "desktop": {
+    "tag": "L’application dans laquelle vous travaillez",
+    "text": "Les conversations, agents, documents et tableaux de votre équipe, dans une fenêtre dédiée. Elle peut aussi permettre à vos agents de travailler sur l’ordinateur où elle est installée, qui n’a alors pas besoin de Nessie Computer.",
+    "msi": "MSI pour une installation dans toute une entreprise"
+  },
+  "computer": {
+    "tag": "Permet à vos agents de travailler sur un ordinateur",
+    "text": "Une application pour tout ordinateur sur lequel vous voulez que vos agents travaillent, y compris un ordinateur devant lequel personne n’est assis. Les agents peuvent exécuter des commandes, utiliser ses applications et ses fichiers, et faire tourner des modèles d’IA dessus. Vous décidez quelles équipes peuvent l’utiliser, et vous pouvez le suspendre à tout moment.",
+    "linuxText": "S’installe depuis le terminal sur Debian, Ubuntu, Fedora et les systèmes similaires.",
+    "linuxGuide": "Instructions d’installation pour Linux",
+    "guide": "Comment configurer Nessie Computer"
+  },
+  "mobile": {
+    "title": "Sur téléphone ou tablette",
+    "text": "Les applications pour iPhone, iPad et Android arrivent bientôt. D’ici là, connectez-vous à Nessie depuis le navigateur de votre téléphone."
+  },
+  "news": {
+    "title": "Nouveautés",
+    "releasedFor": "{{date}}, pour {{platforms}}",
+    "earlier": "Versions précédentes"
+  },
+  "guides": {
+    "title": "Après l’installation",
+    "items": {
+      "connect": {
+        "title": "Connecter un ordinateur à votre équipe",
+        "text": "Ouvrez Nessie Computer, copiez son code et saisissez-le dans Nessie."
+      },
+      "computers": {
+        "title": "Ordinateurs",
+        "text": "Ce que les agents peuvent faire sur un ordinateur, et comment vous gardez le contrôle."
+      },
+      "models": {
+        "title": "Modèles d’IA locaux",
+        "text": "Faites tourner des agents sur des modèles d’IA installés sur votre propre ordinateur."
+      },
+      "development": {
+        "title": "Développement logiciel",
+        "text": "Un agent CTO rédige les tickets et les réalise sur vos ordinateurs."
+      },
+      "folderSync": {
+        "title": "Synchronisation de dossiers",
+        "text": "Gardez les documents de votre équipe dans un dossier de votre ordinateur."
+      },
+      "hosting": {
+        "title": "Héberger Nessie vous-même",
+        "text": "Les clients entreprises peuvent faire tourner toute la plateforme Nessie sur leurs propres serveurs."
+      }
+    }
+  },
+  "verify": {
+    "title": "Vérifier un téléchargement",
+    "windows": "Les installateurs Windows sont signés par UnlikeOtherAI s.r.o.",
+    "mac": "Les applications Mac sont signées par UnlikeOtherAI s.r.o. et notariées par Apple.",
+    "checksum": "Pour vérifier un fichier vous-même, comparez sa somme de contrôle SHA-256 à celle indiquée ici.",
+    "show": "Chaque fichier et sa somme de contrôle",
+    "file": "Fichier",
+    "size": "Taille",
+    "sha256": "Somme de contrôle SHA-256"
+  }
+}

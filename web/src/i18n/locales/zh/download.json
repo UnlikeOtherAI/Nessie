@@ -1,0 +1,89 @@
+{
+  "download": "下载",
+  "comingSoon": "即将推出",
+  "fileMeta": "版本 {{version}} · {{date}} · {{size}}",
+  "rowMeta": "版本 {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone 和 iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple 芯片",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "正在查找最新版本…",
+    "failed": "下载列表未能加载。请检查网络连接，然后重试。",
+    "retry": "重试",
+    "downloadFor": "下载适用于 {{platform}} 的 Nessie",
+    "alsoFor": "同时提供 {{platform}} 版本",
+    "notYet": "适用于 {{platform}} 的 Nessie 尚未推出。在此之前，您可以在浏览器中使用 Nessie。",
+    "browser": "在浏览器中打开 Nessie",
+    "linux": "Nessie 没有适用于 Linux 的应用。您可以在浏览器中使用 Nessie，Nessie Computer 则通过终端安装。",
+    "linuxGuide": "如何在 Linux 上安装 Nessie Computer",
+    "phone": "适用于 iPhone、iPad 和 Android 的 Nessie 尚未推出。在此之前，您可以在浏览器中使用 Nessie。"
+  },
+  "desktop": {
+    "tag": "您工作所用的应用",
+    "text": "团队的对话、智能体、文档和看板，各自在独立窗口中呈现。它还能让您的智能体在安装它的计算机上工作，因此该计算机无需 Nessie Computer。",
+    "msi": "用于在公司范围内安装的 MSI"
+  },
+  "computer": {
+    "tag": "让您的智能体在计算机上工作",
+    "text": "一款可安装在任何您希望智能体工作的计算机上的应用，即使是无人值守的计算机也可以。智能体可以运行命令、使用其中的应用和文件，并在其上运行 AI 模型。您决定哪些团队可以使用它，并可随时暂停。",
+    "linuxText": "在 Debian、Ubuntu、Fedora 及类似系统上通过终端安装。",
+    "linuxGuide": "Linux 安装说明",
+    "guide": "如何设置 Nessie Computer"
+  },
+  "mobile": {
+    "title": "手机或平板电脑上",
+    "text": "适用于 iPhone、iPad 和 Android 的应用即将推出。在此之前，请在手机浏览器中登录 Nessie。"
+  },
+  "news": {
+    "title": "更新内容",
+    "releasedFor": "{{date}}，适用于 {{platforms}}",
+    "earlier": "早期版本"
+  },
+  "guides": {
+    "title": "安装之后",
+    "items": {
+      "connect": {
+        "title": "将计算机连接到团队",
+        "text": "打开 Nessie Computer，复制其代码，然后输入到 Nessie 中。"
+      },
+      "computers": {
+        "title": "计算机",
+        "text": "智能体可以在计算机上做什么，以及您如何保持对它的控制。"
+      },
+      "models": {
+        "title": "本地 AI 模型",
+        "text": "在您自己计算机上安装的 AI 模型上运行智能体。"
+      },
+      "development": {
+        "title": "软件开发",
+        "text": "CTO 智能体编写工单，并在您的计算机上完成它们。"
+      },
+      "folderSync": {
+        "title": "文件夹同步",
+        "text": "将团队的文档保存在您计算机上的一个文件夹中。"
+      },
+      "hosting": {
+        "title": "自行托管 Nessie",
+        "text": "企业客户可以在自己的服务器上运行整个 Nessie 平台。"
+      }
+    }
+  },
+  "verify": {
+    "title": "验证下载文件",
+    "windows": "Windows 安装程序由 UnlikeOtherAI s.r.o. 签名。",
+    "mac": "Mac 应用由 UnlikeOtherAI s.r.o. 签名，并由 Apple 公证。",
+    "checksum": "如需自行检查文件，请将其 SHA-256 校验和与此处列出的校验和进行比对。",
+    "show": "所有文件及其校验和",
+    "file": "文件",
+    "size": "大小",
+    "sha256": "SHA-256 校验和"
+  }
+}

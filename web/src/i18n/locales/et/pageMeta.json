@@ -211,6 +211,11 @@
       "navLabel": "AI-mudelid teie arvutites",
       "title": "AI-mudelid teie arvutites",
       "summary": "Käitage agenti oma Codexi või Claude Code’i paketiga või mudeliga, mida majutate Ollama või muu OpenAIga ühilduva serveri abil."
+    },
+    "download": {
+      "navLabel": "Allalaadimine",
+      "title": "Laadige Nessie alla",
+      "summary": "Nessie rakendus Macile ja Windowsile ning Nessie Computer, mis lubab teie agentidel töötada valitud arvutis."
     }
   }
 }
