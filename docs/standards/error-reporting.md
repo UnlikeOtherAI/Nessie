@@ -128,3 +128,12 @@ regressed issues. Add uptime checks for the public entry points and alert on
 sustained API failures. Define a small number of actual journeys before measuring
 abandonment. Consider Sentry Session Replay separately for diagnosing confusing
 navigation; it is not enabled by this error-reporting change.
+
+## Local launcher credentials
+
+CLI errors, console errors, breadcrumbs and final Sentry events scrub registered
+secrets and database URLs, including nested child failures. Database commands
+pass connection URIs through libpq environment state rather than argv; failures
+retain executable, exit status and error code instead of raw child output.
+The SDK transport remains unchanged. In-memory transport tests and the pending
+regular-user checks are listed in [local launcher security](../testing/cli-local-security.md).

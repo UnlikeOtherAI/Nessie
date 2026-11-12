@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Protect local launcher secrets and keep uploads outside checkouts",
+  "changes": [
+    "The local launcher redacts database diagnostics and preserves configured upload paths. Generated configuration and logs stay in protected user storage outside the checkout.",
+    "Upload copies preserve originals and reject conflicting bytes. Reset preserves shared uploads and configured keys."
+  ]
+}

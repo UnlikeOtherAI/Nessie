@@ -102,3 +102,13 @@ owner account.
 anything under a `<checkout>/.nessie/storage` belongs in `~/.nessie/storage`
 now. Copy each one in; the keys are content paths, so merging several trees'
 stores is safe as long as nothing is overwritten.
+
+## Local launcher
+
+The launcher preserves the canonical storage configuration and protects generated
+config/logs under `~/.nessie/launchers/<checkout-path-hash>`. Reset preserves
+shared uploads and does not replace configured signing or encryption roots. `nessie local migrate-storage [source-directory]` copies
+legacy files with collision checks and preserves originals. `up` uses the same
+copy procedure for its old checkout store. See the [candidate verification and
+legacy activation hold](../testing/cli-local-security.md) before upgrading an
+existing installation. No legacy key retirement is implicit in this change.

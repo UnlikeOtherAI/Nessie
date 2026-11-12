@@ -122,6 +122,16 @@ checkComposeVolumes('infrastructure/compose/docker-compose.mail-agent-e2e.yml')
 checkVolumeNamesArePinned('infrastructure/compose/docker-compose.yml')
 checkStorageDefaults()
 
+// Launcher generation is a second writer of config; defaults alone cannot protect it.
+const launcher = read('cli/src/local-config.ts')
+if (!launcher || !/localPath: baseConfig\.storage\.localPath/.test(launcher)) {
+  problems.push('cli/src/local-config.ts must preserve the canonical configured storage.localPath.')
+}
+if (launcher && /dockerDataDir|storageDir:\s*resolve\(repoRoot/.test(launcher)) {
+  problems.push('The local launcher must not create checkout-owned database or upload directories.')
+}
+checked.push('cli/src/local-config.ts')
+
 if (problems.length > 0) {
   console.error('lint-local-state-paths: durable local state must live outside the checkout.')
   for (const problem of problems) console.error(`  - ${problem}`)

@@ -42,7 +42,7 @@
     "heading": "Running it on one machine, for development",
     "intro": "The repository ships a Compose file with just a database in it, which is all the local loop needs.",
     "afterInstall": "That container publishes Postgres on <code>55432</code> with the user, password and database all named <code>nessie</code>. Put the connection string in a <code>.env</code> at the repository root — the API’s dev script reads it — then apply the migrations and build the worker once, because in local mode the API loads the worker from its built <code>dist</code>:",
-    "afterEnv": "<code>pnpm dev</code> runs the API and the admin in parallel with hot reload, on 5454 and 5455. Check the API answered with <code>GET /api/health</code>."
+    "afterEnv": "<code>pnpm dev</code> runs the API and the admin in parallel with hot reload, on 5454 and 5455. Check the API answered with <code>GET /api/health</code>. For the local launcher, run <code>nessie local doctor</code> to check dependencies, then <code>nessie local up --docker</code> or <code>--no-docker</code>. Uploads use <code>~/.nessie/storage</code> unless <code>NESSIE_STORAGE_LOCAL_PATH</code> or your configuration selects another durable directory. The launcher copies old checkout uploads without deleting originals; conflicting files stop the copy. Use <code>nessie local migrate-storage /path/to/old/storage</code> to retry or copy another checkout. <code>nessie local reset --yes</code> resets the database and launcher state but preserves shared uploads and configured keys. Back up your configuration and encryption roots with the database."
   },
   "postgres": {
     "heading": "Postgres, and the pgvector requirement",

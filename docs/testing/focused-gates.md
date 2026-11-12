@@ -1089,3 +1089,9 @@ schedule-owner recovery, channel members, atomic cancellation and the real
 browser flows. Computer session, bell and push changes are excluded.
 
 Cloud-provider hostname checks and expired release-claim recovery follow [cloud browser release safety](cloud-browser-release-safety.md). Computer and local-cookie-import changes are excluded.
+## Local launcher security
+
+Run the `@nessie/cli` lint, typecheck and test tasks through Turbo. The
+redaction, SDK transport and upload-copy fixtures and the separate legacy
+activation/Maxis acceptance hold are in [local launcher security](cli-local-security.md).
+No native build is selected by these CLI-only source changes.
