@@ -122,8 +122,10 @@ test('chat and all browser callback families resume from their stable state with
       '/api/comms/connections/google/start', '/api/comms/connections/microsoft/start', '/api/comms/connections/slack/start',
       '/api/comms/meta/connect', '/api/comms/import-sources/mailchimp/connect', '/api/comms/import-sources/linkedin/connect']
     for (const [index, path] of paths.entries()) {
-      await withOutboundOAuthPost((async () => ({ authorizationUrl: 'https://provider.test/authorize?state=flow' + index }))
-        as ApiClient['post'])(path, {})
+      const post = (async () => ({
+        authorizationUrl: 'https://provider.test/authorize?state=flow' + index,
+      })) as ApiClient['post']
+      await withOutboundOAuthPost(post)(path, {})
     }
     assert.equal(Object.keys(f.records()).length, paths.length)
     assert.equal(await completePendingBrowserConnections((async () => ({ pending: true })) as ApiClient['post']), false)

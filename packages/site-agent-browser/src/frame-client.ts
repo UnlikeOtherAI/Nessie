@@ -47,7 +47,11 @@ export const connectSiteAgentFrame = (options: {
   let page: EmbedPage | null = null
   const listeners = new Set<(page: EmbedPage) => void>()
   const visibilityListeners = new Set<(visible: boolean) => void>()
-  const pending = new Map<string, { finish: (result: SiteAgentResult) => void; timer: ReturnType<typeof setTimeout>; dispatched: boolean }>()
+  const pending = new Map<string, {
+    finish: (result: SiteAgentResult) => void
+    timer: ReturnType<typeof setTimeout>
+    dispatched: boolean
+  }>()
   const send = (payload: Record<string, unknown>) => {
     if (!port || !page || disposed) return
     port.postMessage({ protocol: SITE_AGENT_EMBED_PROTOCOL, channelId, instanceId: page.instanceId,
