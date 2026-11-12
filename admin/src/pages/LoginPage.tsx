@@ -32,6 +32,7 @@ import { useTheme } from '../providers/ThemeProvider'
 import type { SignedOutReason } from '../providers/session-startup'
 import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
+import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
@@ -75,10 +76,11 @@ export const LoginPage = () => {
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
   const choosingTeam = new URLSearchParams(location.search).get('intent') === TEAM_CHOOSER_INTENT
+  const invitation = readInvitationTarget(location.search)
   // A program's sign-in link that sent a signed-out person here; signing in
   // returns them to its decision rather than to the home screen.
   const continuation = signInContinuationOf(location.state)
-  const afterSignIn = continuation ?? '/channels'
+  const afterSignIn = invitation ? invitationReturnPath(invitation) : continuation ?? '/channels'
   // The API refused the session that just ended (useAdmissionRecovery.ts).
   const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const { signInTheme } = useTheme()
@@ -122,10 +124,14 @@ export const LoginPage = () => {
         ssoIntent, ...(addingAccount ? { addAccount: true } : {}),
         ...(continuation ? { returnPath: continuation } : {}),
       })
+      : invitation
+      ? startExternalSignIn(providerId, signInTheme, {
+        organizationId: invitation.organizationId, teamHint: invitation.teamId, returnPath: afterSignIn,
+      })
       : addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
       : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation } : {}),
-    [addingAccount, continuation, refused, signInTheme, ssoIntent],
+    [addingAccount, afterSignIn, continuation, invitation, refused, signInTheme, ssoIntent],
   )
 
   useEffect(() => {

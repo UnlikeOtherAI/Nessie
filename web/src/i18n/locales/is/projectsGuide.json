@@ -17,7 +17,8 @@
   "before": {
     "title": "Áður en þú byrjar",
     "text": [
-      "Það þarf innskráningu í teymi. Verkefni tilheyrir teyminu sem þú vinnur í, og ekkert í því birtist öðrum teymum."
+      "Það þarf innskráningu í teymi. Verkefni tilheyrir teyminu sem þú vinnur í, og ekkert í því birtist öðrum teymum.",
+      "Opnaðu boðspóstinn, samþykktu boðið og haltu áfram í Nessie. Skráðu þig inn ef þess er óskað; Nessie opnar teymið sem bauð þér."
     ]
   },
   "create": {

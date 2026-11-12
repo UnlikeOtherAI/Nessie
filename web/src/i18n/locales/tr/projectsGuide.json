@@ -17,7 +17,8 @@
   "before": {
     "title": "Başlamadan önce",
     "text": [
-      "Bir ekibe oturum açmış olmanız gerekir. Bir proje, üzerinde çalıştığınız ekibe aittir ve içindeki hiçbir şey diğer ekiplere gösterilmez."
+      "Bir ekibe oturum açmış olmanız gerekir. Bir proje, üzerinde çalıştığınız ekibe aittir ve içindeki hiçbir şey diğer ekiplere gösterilmez.",
+      "Davet e-postasını açın, daveti kabul edin ve Nessie’ye devam edin. İstenirse giriş yapın; Nessie sizi davet eden ekibi açar."
     ]
   },
   "create": {

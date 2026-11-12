@@ -17,7 +17,8 @@
   "before": {
     "title": "Prije nego što počnete",
     "text": [
-      "Morate biti prijavljeni u tim. Projekt pripada timu u kojem radite i ništa u njemu se ne prikazuje drugim timovima."
+      "Morate biti prijavljeni u tim. Projekt pripada timu u kojem radite i ništa u njemu se ne prikazuje drugim timovima.",
+      "Otvorite e-poruku s pozivnicom, prihvatite je i nastavite u Nessie. Prijavite se ako se to zatraži; Nessie otvara tim koji vas je pozvao."
     ]
   },
   "create": {

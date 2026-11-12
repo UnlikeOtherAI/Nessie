@@ -17,7 +17,8 @@
   "before": {
     "title": "Predtým, než začnete",
     "text": [
-      "Musíte byť prihlásení do tímu. Projekt patrí tímu, v ktorom pracujete, a nič z neho sa nezobrazuje iným tímom."
+      "Musíte byť prihlásení do tímu. Projekt patrí tímu, v ktorom pracujete, a nič z neho sa nezobrazuje iným tímom.",
+      "Otvorte e-mail s pozvánkou, prijmite ju a pokračujte do Nessie. Ak sa zobrazí výzva, prihláste sa; Nessie otvorí tím, ktorý vás pozval."
     ]
   },
   "create": {
