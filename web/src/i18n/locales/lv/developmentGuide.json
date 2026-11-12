@@ -48,6 +48,7 @@
   "dev": {
     "title": "Vērojiet un atbildiet sadaļā Dev",
     "intro": "<strong>Dev</strong> uzskaita kodēšanas darbu katrā datorā, ko varat sasniegt: darbu, ko sākuši aģenti, un darbu, ko esat sācis pats. Atveriet sesiju, lai redzētu tās sarunu un, parastam komandu logam, tā tiešraides ekrānu.",
+    "first": "Kamēr nav pievienots neviens dators, Dev rāda vienu ekrānu, kurā tas pateikts, ar pogu uz <strong>Admin › Datori</strong>. Tur jūs instalējat Nessie Computer un pievienojat savu datoru.",
     "sections": "Sarakstam ir četras daļas. <strong>Datori</strong> rāda katru mašīnu un to, cik daudz jūsu darba tajā ir; atveriet vienu, lai redzētu tās rādījumus un, uz saviem datoriem, Claude Code un Codex ierobežojumus. <strong>Aktīvās sesijas</strong> ir tas, kas darbojas, ar visu, kam nepieciešams jūs vispirms. <strong>Dīkstāves sesijas</strong> un <strong>Pabeigtās sesijas</strong> sākumā ir salocītas.",
     "rollout": "Dev pakāpeniski sasniedz komandas. Ja to vēl neredzat sānjoslā, atveriet <strong>Admin › Datori</strong>, izvēlieties datoru un pēc tam <strong>Sesijas → Skatīt</strong>: tā ir tā pati lapa ar tām pašām pogām."
   },

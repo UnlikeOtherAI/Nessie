@@ -18,7 +18,7 @@ const SCREENS = [
   // What the app itself offers today, and the way to the Linux packages on the download page.
   { headline: 'Linux and all other downloads', name: 'home-install-live',
     query: 'state=first&os=windows&downloads=live' },
-  { headline: 'other people set them up', name: 'home-computers-first', query: 'state=first&tab=computers' },
+  { headline: 'Other people set these up', name: 'home-computers-first', query: 'state=first&tab=computers' },
   { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
   { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },
   { headline: 'Studio Mac', name: 'home-computers-help-open', query: 'state=some&help=1' },
@@ -90,6 +90,19 @@ try {
         assert.equal(await page.getByTestId('help-rail').count(), 1, 'one shared help rail is rendered')
         assert.doesNotMatch(await page.getByTestId('help-rail').locator('dl').innerText(), /—\s*—/,
           'the shared terms render one separator')
+      }
+      if (screen.query.includes('add=1')) {
+        // Every step fits the screen it is read on: three buttons once pushed a phone's first step off its right edge.
+        const fit = await surface.evaluate((dialog) => {
+          const frame = dialog.getBoundingClientRect()
+          const clipped = [...dialog.querySelectorAll('button, a, h3, p, li, ol')].filter((node) => {
+            const box = node.getBoundingClientRect()
+            return box.width > 0 && (box.right > frame.right + 1 || box.left < frame.left - 1)
+          }).map((node) => node.textContent?.trim().slice(0, 40))
+          return { clipped, left: frame.left, right: frame.right, viewport: window.innerWidth }
+        })
+        assert.ok(fit.left >= 0 && fit.right <= fit.viewport, `${screen.name}-${width}: the dialog fits the screen`)
+        assert.deepEqual(fit.clipped, [], `${screen.name}-${width}: nothing in the dialog is cut off`)
       }
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })

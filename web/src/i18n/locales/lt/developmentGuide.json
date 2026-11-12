@@ -48,6 +48,7 @@
   "dev": {
     "title": "Stebėkite ir atsakykite skiltyje Dev",
     "intro": "<strong>Dev</strong> išvardija kodavimo darbą kiekviename kompiuteryje, kurį galite pasiekti: darbą, kurį pradėjo agentai, ir darbą, kurį pradėjote patys. Atidarykite sesiją, kad pamatytumėte jos pokalbį, o paprastam komandų langui — jo gyvą ekraną.",
+    "first": "Kol neprijungtas joks kompiuteris, Dev rodo vieną ekraną, kuriame tai pasakyta, su mygtuku į <strong>Administravimas › Kompiuteriai</strong>. Ten įdiegiate Nessie Computer ir pridedate savo kompiuterį.",
     "sections": "Sąrašas turi keturias dalis. <strong>Kompiuteriai</strong> rodo kiekvieną mašiną ir kiek jūsų darbo joje yra; atidarykite vieną, kad pamatytumėte jos rodmenis ir, jūsų kompiuteriuose, Claude Code ir Codex ribas. <strong>Aktyvios sesijos</strong> — tai, kas vyksta, su viskuo, kas pirmiausia reikalauja jūsų. <strong>Neaktyvios sesijos</strong> ir <strong>Baigtos sesijos</strong> pradžioje suskleistos.",
     "rollout": "Dev pasiekia komandas etapais. Jei jos dar nematote šoniniame meniu, atidarykite <strong>Administravimas › Kompiuteriai</strong>, pasirinkite kompiuterį, tada <strong>Sesijos → Stebėti</strong>: tai tas pats puslapis su tais pačiais mygtukais."
   },

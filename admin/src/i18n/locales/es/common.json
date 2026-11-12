@@ -424,5 +424,8 @@
     "instructions": "Para reordenar un elemento, pulsa Espacio, usa las flechas arriba y abajo y vuelve a pulsar Espacio para soltarlo o Escape para cancelar.",
     "position": "{{name}}, posición {{position}} de {{count}}.",
     "cancelled": "Movimiento cancelado."
+  },
+  "setupDoorway": {
+    "action": "Configurar en {{place}}"
   }
 }

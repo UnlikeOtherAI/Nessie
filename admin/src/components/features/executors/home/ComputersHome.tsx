@@ -10,10 +10,9 @@ import { PageArrival } from '../../../shared/PageArrival'
 import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
 import { ComputersHelpRail } from './ComputersHelpRail'
 import { ComputersTable } from './ComputersTable'
+import { COMPUTER_GUIDE_URL } from './computer-downloads'
 import type { ComputersHomeData, ComputersShell, DownloadsManifest } from './computers-home-model'
 import { ComputerSetupGuide } from './ComputerSetupGuide'
-
-const GUIDE_HREF = 'https://nessie.works/docs/executors'
 
 export type ComputersHomeProps = {
   data: ComputersHomeData
@@ -71,7 +70,7 @@ export const ComputersHome = ({
     <HelpRailLayout
       onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
-      rail={<ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => help.setOpen(false)} />}
+      rail={<ComputersHelpRail guideHref={COMPUTER_GUIDE_URL} onClose={() => help.setOpen(false)} />}
       wide={help.wide}
     >
       <ScreenHeader
