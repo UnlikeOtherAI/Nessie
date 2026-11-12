@@ -89,7 +89,8 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
       currentAttemptId: true, email: true, id: true, organizationId: true, state: true, teamId: true, values: true,
     },
   })
-  if (!row || row.currentAttemptId !== job.attemptId || row.teamId !== job.teamId || row.email !== job.email || row.state !== expected) return null
+  if (!row || row.currentAttemptId !== job.attemptId || row.teamId !== job.teamId
+    || row.email !== job.email || row.state !== expected) return null
   const attempt = await prisma.newsletterSignupAttempt.findUnique({ where: { id: job.attemptId } })
   if (!attempt || attempt.signupId !== row.id) return null
   const fields = NewsletterSignupFieldsSchema.safeParse(attempt.fields)

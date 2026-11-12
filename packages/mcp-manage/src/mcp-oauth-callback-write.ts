@@ -11,7 +11,8 @@ import type { OAuthSecretInput, SecretStore } from './mcp-oauth.js'
 
 /** One callback's writes retain original source, connector scope and the exact newly stored credential. */
 export const createOAuthCallbackWriter = (prisma: PrismaClient, secretStore: SecretStore | undefined,
-  record: OAuthStateRecord, authority: PreparedSavedActorAuthority, initial: McpInstanceRow, resolver?: SecretResolver) => {
+  record: OAuthStateRecord, authority: PreparedSavedActorAuthority,
+  initial: McpInstanceRow, resolver?: SecretResolver) => {
   let committedRef: string | undefined
   const changed = (): never => { throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
     'This connection changed during authorization. Start a new authorization.') }

@@ -301,7 +301,8 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
   }
   return {
     outcome: 'stored' as const, organizationId: endpoint.organizationId, teamId: endpoint.teamId,
-    endpointId: endpoint.id, visitorRowId: visitor.id, visitorId: visitor.visitorId, streamId, conversationId: conversation.id, messageId,
+    endpointId: endpoint.id, visitorRowId: visitor.id, visitorId: visitor.visitorId,
+    streamId, conversationId: conversation.id, messageId,
   }
 }
 

@@ -31,7 +31,8 @@ const groupsOf = (events: CrmWatchEvent[]) => {
 const setHealth = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority, health: string, now: Date) => {
   if (health === 'unavailable') {
     await deps.prisma.commsCrmRecordWatch.updateMany({ where: { id: watch.id, revision: watch.revision },
-      data: { health, nextCheckAt: new Date(Math.max(now.getTime(), (deps.now?.() ?? new Date()).getTime()) + 60_000) } })
+      data: { health,
+        nextCheckAt: new Date(Math.max(now.getTime(), (deps.now?.() ?? new Date()).getTime()) + 60_000) } })
     return
   }
   await deps.prisma.$transaction(async tx => {

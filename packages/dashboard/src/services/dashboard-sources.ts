@@ -33,7 +33,8 @@ import { probeDashboardSource, type DashboardProbeResult } from '../probe.js'
 import { captureDashboardSourceEpoch, prepareDashboardSourceAuthority, consumeDashboardSourceAuthority } from './dashboard-source-authority.js'
 import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
 import {
-  dashboardSourceWhere, selectedDashboardSourceTeam, canReadDashboardSourceBasis, canAccessHttpSource, assertHttpSourceAccess,
+  dashboardSourceWhere, selectedDashboardSourceTeam, canReadDashboardSourceBasis,
+  canAccessHttpSource, assertHttpSourceAccess,
 } from './dashboard-source-access.js'
 
 export type CredentialStore = {

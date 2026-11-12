@@ -58,7 +58,8 @@ export const provisionOnce = async (
   prisma: PrismaClient,
   requestMeta: ProvisioningRequestMeta,
   input: ProvisioningInput,
-  create: (remember: (progress: ProvisioningProgress) => Promise<void>, operationKey: string) => Promise<UoaProvisionedTeam>,
+  create: (remember: (progress: ProvisioningProgress) => Promise<void>, operationKey: string)
+    => Promise<UoaProvisionedTeam>,
   recover?: (externalOrgId: string) => Promise<UoaProvisionedTeam>,
   recovery?: ProvisioningRecovery,
 ): Promise<UoaProvisionedTeam> => {

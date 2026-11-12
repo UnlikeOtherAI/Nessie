@@ -3,8 +3,10 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import type { ApiClient } from '@nessie/client-core'
 import { activateTeamContent, retireTeamContent, scopedContentStorageKey } from '../src/lib/team-content-context.js'
-import { browserConnectionCompletion, completePendingBrowserConnections, completeNativeConnectionCallback, hasPendingOutboundOAuth,
-  outboundOAuthCallbackPath, withOutboundOAuthPost } from '../src/lib/outbound-oauth.js'
+import {
+  browserConnectionCompletion, completePendingBrowserConnections, completeNativeConnectionCallback,
+  hasPendingOutboundOAuth, outboundOAuthCallbackPath, withOutboundOAuthPost,
+} from '../src/lib/outbound-oauth.js'
 
 const identity = { apiOrigin: 'https://api.example.test', organizationId: 'organization', teamId: 'team', userId: 'user' }
 const digest = (value: string) => createHash('sha256').update(value).digest('base64url')

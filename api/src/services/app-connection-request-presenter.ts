@@ -231,7 +231,8 @@ export const getAppConnectionRequestPresenter = async (
   })
   const authById = new Map(currentAuth.map((entry) => [entry.id, entry.authMethod]))
   if (request.mcpInstance?.catalogEntry && request.selectedCatalogEntryId) {
-    authById.set(request.selectedCatalogEntryId, connectionAuth(request.mcpInstance, request.mcpInstance.catalogEntry).authMethod)
+    authById.set(request.selectedCatalogEntryId,
+      connectionAuth(request.mcpInstance, request.mcpInstance.catalogEntry).authMethod)
   }
   const candidates = snapshot.data.candidates.map((candidate) => ({
     ...candidate,

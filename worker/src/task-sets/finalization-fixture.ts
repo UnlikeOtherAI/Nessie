@@ -74,7 +74,9 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
     },
     delete: async () => undefined,
   } as unknown as FileService
-  const deps = { prisma, fileService, humanAuthorityAdmission: undefined, uoaAssuranceResolver: undefined } as TaskSetProcessorDeps & { fileService: FileService }
+  const deps = {
+    prisma, fileService, humanAuthorityAdmission: undefined, uoaAssuranceResolver: undefined,
+  } as TaskSetProcessorDeps & { fileService: FileService }
   return { prisma, deps, set, disclosure, origin, org, user, agent, receiver, channel, thread, space,
     stored: () => stored, crashAfterReceipt: () => { failOpen = true } }
 }

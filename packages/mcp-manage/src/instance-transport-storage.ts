@@ -41,10 +41,13 @@ export const publicInstanceTransport = (value: unknown): PublicInstanceTransport
 
 // First-party organisation choices are display metadata, updated by the existing
 // authorised selection flow. They never change the transport's network endpoint.
-const transportBinding = (value: unknown): string => {
-  const { tenant: _tenant, resources: _resources, ...destination } = record(value)
-  return stableJsonStringify(destination)
+const withoutFirstPartySelection = (value: unknown): Record<string, unknown> => {
+  const config = { ...record(value) }
+  delete config.tenant
+  delete config.resources
+  return config
 }
+const transportBinding = (value: unknown): string => stableJsonStringify(withoutFirstPartySelection(value))
 
 type TransportOwner = {
   id: string; organizationId: string; transportConfig: unknown; transportSecretRef?: string | null
@@ -70,7 +73,7 @@ export const readInstanceTransportConfig = async (
   if (!bundle.success || bundle.data.instanceId !== instance.id
     || bundle.data.organizationId !== instance.organizationId
     || transportBinding(bundle.data.publicConfig) !== transportBinding(instance.transportConfig)) return unavailable()
-  const { tenant: _tenant, resources: _resources, ...config } = bundle.data.config
+  const config = withoutFirstPartySelection(bundle.data.config)
   const metadata = publicInstanceTransport(instance.transportConfig)
   return { ...config, ...(metadata.tenant ? { tenant: metadata.tenant } : {}),
     ...(metadata.resources ? { resources: metadata.resources } : {}) }

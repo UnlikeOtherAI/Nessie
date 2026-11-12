@@ -78,7 +78,9 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => {
     recordOutcome: (input: Parameters<typeof recordOutcome>[0]) =>
       recordOutcome(input, deps.pool),
 
-    recordRecallSignal: async (input: Parameters<typeof recordRecallSignal>[0] & { actorContext: AuthorizedActionContext }) => {
+    recordRecallSignal: async (
+      input: Parameters<typeof recordRecallSignal>[0] & { actorContext: AuthorizedActionContext },
+    ) => {
       const scopes = await readScopes(input.actorContext)
       return recordRecallSignal({ ...input, teamId: input.actorContext.tenant.teamId ?? null, scopes }, deps.pool)
     },

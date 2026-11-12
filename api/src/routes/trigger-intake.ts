@@ -203,7 +203,8 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       }
 
       const sentry = readSentryWebhookSettings(trigger.config)
-      if (!verifySignedWebhookRequest(request, openTriggerSigningSecret(trigger.signingSecretCiphertext), sentry !== null)) {
+      if (!verifySignedWebhookRequest(request,
+        openTriggerSigningSecret(trigger.signingSecretCiphertext), sentry !== null)) {
         sendApiError(reply, 401, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature is missing or invalid')
         return reply
       }

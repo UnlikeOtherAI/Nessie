@@ -22,8 +22,9 @@ export const sentryTriggerResumeRefusal = async (
     return 'Reauthorize this Sentry trigger as its original author in its original team before resuming.'
   }
   try {
-    await validateSentryWebhookSettings(prisma, { config, actorContext: actor, signingSecret: input.signingSecretCiphertext
-      ? openTriggerSigningSecret(input.signingSecretCiphertext) : null })
+    await validateSentryWebhookSettings(prisma, { config, actorContext: actor,
+      signingSecret: input.signingSecretCiphertext
+        ? openTriggerSigningSecret(input.signingSecretCiphertext) : null })
   } catch (error) {
     if (error instanceof TriggerConfigRefusalError) return error.message
     throw error

@@ -198,7 +198,8 @@ export const applyInboundItemInTransaction = async (
     existing = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: existing.id },
       include: { task: { include: { board: { select: { archivedAt: true } } } } } })
   }
-  const echo = confirmedOutbound || source.writeBackEcho || ownEcho || existing && fingerprint === existing.outboundFingerprint
+  const echo = confirmedOutbound || source.writeBackEcho || ownEcho
+    || existing && fingerprint === existing.outboundFingerprint
   const unchanged = existing && fingerprint === existing.inboundFingerprint
   const previousColumn = config && existing ? await tx.taskBoardPlacement.findUnique({ where: {
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
@@ -297,7 +298,8 @@ export const applyInboundItemInTransaction = async (
     if (deferWorkflow) localAgentAssignment = existing?.localAgentAssignment ?? false
     await tx.task.update({ where: { id }, data: deferWorkflow
       ? { ...taskData, title: base.title, detail: base.detail, dueDate: base.dueDate } : base })
-    if (!deferWorkflow && (item.archived || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
+    if (!deferWorkflow && (item.archived
+      || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
       || previous?.assigneeAgentId !== base.assigneeAgentId || previous?.assigneeUserId !== base.assigneeUserId)) {
       await applyTicketWorkAssignment(tx, {
         taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)

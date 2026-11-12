@@ -283,7 +283,8 @@ export const completeOAuth = async (
     const currentCatalog = await getCatalogEntry(
       input.prisma, record.organizationId, instance.catalogEntryId,
     )
-    const transport = currentCatalog ? await resolvePrivateInstanceTransport(instance, currentCatalog, input.secretResolver) : null
+    const transport = currentCatalog
+      ? await resolvePrivateInstanceTransport(instance, currentCatalog, input.secretResolver) : null
     if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
       || transport.url !== record.transportUrl) {
       throw new McpOAuthError(
@@ -362,7 +363,8 @@ export const completeOAuth = async (
     }
   }
 
-  const writer = createOAuthCallbackWriter(input.prisma, input.secretStore, record, authority, instance, input.secretResolver)
+  const writer = createOAuthCallbackWriter(input.prisma, input.secretStore,
+    record, authority, instance, input.secretResolver)
   let tokens: Awaited<ReturnType<TokenExchangeFn>>
   try {
     tokens = await tokenExchange(exchangeParams)

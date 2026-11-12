@@ -1,7 +1,9 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { canManageAppConnectionScope, EnvSecretResolver, protectInstanceTransport, readInstanceTransportConfig, reconnectAppConnection,
-  resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
+import {
+  canManageAppConnectionScope, EnvSecretResolver, protectInstanceTransport, readInstanceTransportConfig,
+  reconnectAppConnection, resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext,
+} from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 

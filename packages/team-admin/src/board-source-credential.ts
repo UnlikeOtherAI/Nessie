@@ -44,7 +44,8 @@ const decryptCredential = (
   credential: BoardSourceAuthorityEpoch, scopes: unknown,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
 ): CredentialBundle => ({
-  accessToken: openSecret(encryptionSecret, credential.accessTokenCiphertext, AT_REST_SECRET_PURPOSE.boardSourceCredential),
+  accessToken: openSecret(encryptionSecret, credential.accessTokenCiphertext,
+    AT_REST_SECRET_PURPOSE.boardSourceCredential),
   ...(credential.refreshTokenCiphertext ? { refreshToken: openSecret(encryptionSecret,
     credential.refreshTokenCiphertext, AT_REST_SECRET_PURPOSE.boardSourceCredential) } : {}),
   ...(credential.expiresAt ? { expiresAt: credential.expiresAt.toISOString() } : {}),

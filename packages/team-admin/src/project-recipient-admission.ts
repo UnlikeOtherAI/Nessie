@@ -29,7 +29,9 @@ export const prepareProjectRecipientAdmission = async (
       if (input.projectId && await projectOwningTeamId(tx, input.projectId) !== teamId) {
         throw new TeamMembershipSnapshotError('denied')
       }
-      if (snapshot) return new Set((await consumeTeamMembershipSnapshot(tx, snapshot, scope)).map(member => member.userId))
+      if (snapshot) {
+        return new Set((await consumeTeamMembershipSnapshot(tx, snapshot, scope)).map(member => member.userId))
+      }
       const current = await tx.organization.findUniqueOrThrow({ where: { id: input.organizationId },
         select: { externalOrgId: true } })
       if (current.externalOrgId) throw new TeamMembershipSnapshotError('denied')

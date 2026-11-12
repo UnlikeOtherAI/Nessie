@@ -201,7 +201,9 @@ export const registerCommsMetaConnectRoutes = (
     })
     return landing()
   }, async (_request, reply, query) => {
-    const session = await prisma.commsMetaConnectSession.findUnique({ where: { stateToken: query.state }, select: { id: true } })
+    const session = await prisma.commsMetaConnectSession.findUnique({
+      where: { stateToken: query.state }, select: { id: true },
+    })
     return reply.redirect(session ? `${connectScreen}?session=${session.id}` : connectScreen)
   })
 

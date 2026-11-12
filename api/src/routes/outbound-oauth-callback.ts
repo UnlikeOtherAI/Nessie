@@ -10,7 +10,8 @@ import { admitOutboundOAuthCallback, completeOutboundOAuthBinding, OAuthBindingE
 const Query = z.object({ state: z.string().min(1).max(512), code: z.string().min(1).max(8192).optional(),
   error: z.string().min(1).max(256).optional() }).refine(value => Boolean(value.code) !== Boolean(value.error))
 const Completion = z.object({
-  state: z.string().min(1).max(512), verifier: z.string().length(43).optional(), proof: z.string().length(43).optional(),
+  state: z.string().min(1).max(512),
+  verifier: z.string().length(43).optional(), proof: z.string().length(43).optional(),
 }).strict()
 export type BoundCallback = (request: FastifyRequest, reply: FastifyReply, query: OAuthCallbackQuery,
   native: boolean) => Promise<unknown>
@@ -21,7 +22,8 @@ export const registerBoundOAuthCallback = (
   deps: OAuthBindingDeps & {
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
   }, handler: BoundCallback,
-  browserReturn?: (request: FastifyRequest, reply: FastifyReply, query: OAuthCallbackQuery) => Promise<unknown> | unknown,
+  browserReturn?: (request: FastifyRequest, reply: FastifyReply, query: OAuthCallbackQuery)
+    => Promise<unknown> | unknown,
 ): void => {
   const refuse = (reply: FastifyReply) => sendApiError(reply, 400, 'OAUTH_CLIENT_MISMATCH',
     'This connection must finish in the client that started it.')

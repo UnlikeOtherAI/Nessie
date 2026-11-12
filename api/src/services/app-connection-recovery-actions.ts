@@ -45,7 +45,8 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
       context.actorContext.actor.actorId, teamId, role, context.actorContext)
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
       userId: context.actorContext.actor.actorId, access,
-      authMethod: connectionAuth(selected, selected.catalogEntry).authMethod, authConfig: connectionAuth(selected, selected.catalogEntry).authConfig, secret })
+      authMethod: connectionAuth(selected, selected.catalogEntry).authMethod,
+      authConfig: connectionAuth(selected, selected.catalogEntry).authConfig, secret })
     return { instance: selected, attemptRevision: request.connectAttemptRevision }
   })
   const probeOptions = { sourceActor: context.actorContext, secretResolver: context.secretResolver,

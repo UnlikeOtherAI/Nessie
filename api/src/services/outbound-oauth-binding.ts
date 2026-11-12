@@ -102,7 +102,9 @@ export const admitOutboundOAuthCallback = async (
   const secure = deps.config.mode !== 'local'
   if (!row.clientChallenge) {
     const secret = cookieValue(request, cookieName(row.id, secure))
-    if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) throw new OAuthBindingError()
+    if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) {
+      throw new OAuthBindingError()
+    }
   }
   if (!deps.encryptionKeyRing) throw new OAuthBindingError()
   let proof = randomBytes(32).toString('base64url')
@@ -138,11 +140,15 @@ export const completeOutboundOAuthBinding = async (
   const secure = deps.config.mode !== 'local'
   let proof = input.proof
   if (row.clientChallenge) {
-    if (!validSecret(input.verifier) || !same(bindingDigest(input.verifier), row.clientChallenge)) throw new OAuthBindingError()
+    if (!validSecret(input.verifier) || !same(bindingDigest(input.verifier), row.clientChallenge)) {
+      throw new OAuthBindingError()
+    }
   } else {
     if (!browser || input.verifier !== undefined || input.proof !== undefined) throw new OAuthBindingError()
     const secret = cookieValue(browser.request, cookieName(row.id, secure))
-    if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) throw new OAuthBindingError()
+    if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) {
+      throw new OAuthBindingError()
+    }
     // Polling before the provider returns is not completion and never consumes state.
     if (!row.callbackCiphertext && !row.proofHash) return null
     proof = cookieValue(browser.request, cookieName(row.id, secure) + '-result') ?? undefined

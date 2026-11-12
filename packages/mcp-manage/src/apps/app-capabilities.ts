@@ -382,7 +382,9 @@ export const captureConnectionCapabilities = async (
     // Account-derived metadata must never change the public catalog or its health.
     const access = await resolveMcpUserAccess(ctx.prisma, organizationId, ctx.actorContext.actor.actorId,
       ctx.actorContext.tenant.teamId, undefined, ctx.actorContext)
-    if (!canManageInstanceScope(access, ctx.actorContext.actor.actorId, instance.scopeType, instance.scopeId)) return null
+    if (!canManageInstanceScope(access, ctx.actorContext.actor.actorId, instance.scopeType, instance.scopeId)) {
+      return null
+    }
     await ctx.prisma.mcpServerInstance.updateMany({
       where: { id: instance.id, organizationId, scopeType: instance.scopeType, scopeId: instance.scopeId,
         transportConfig: { equals: instance.transportConfig as object },

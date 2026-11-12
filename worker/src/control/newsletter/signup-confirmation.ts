@@ -117,7 +117,8 @@ export const sendNewsletterSignupConfirmation = async (
   const signup = await prisma.newsletterSignup.findUnique({
     where: { id: job.signupId },
     select: {
-      currentAttemptId: true, confirmationCount: true, email: true, id: true, organizationId: true, state: true, teamId: true,
+      currentAttemptId: true, confirmationCount: true, email: true, id: true,
+      organizationId: true, state: true, teamId: true,
       form: { select: { language: true, organizationId: true, senderConnectionId: true, teamId: true, title: true } },
     },
   })
