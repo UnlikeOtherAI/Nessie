@@ -1,6 +1,6 @@
 import { type RefObject, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, Bug, CircleHelp, LogOut, MessageSquare, Newspaper, RefreshCw, Settings } from 'lucide-react'
+import { Bell, Bug, CircleHelp, Download, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
@@ -137,8 +137,8 @@ export const UserMenuPopover = ({
         onClick={() => { onClose(); showNativeAdminUpdate() }}
         type="button"
       >
-        <RefreshCw aria-hidden="true" strokeWidth={2} />
-        <span>{tNative('adminUpdate.update')}</span>
+        <Download aria-hidden="true" strokeWidth={2} />
+        <span>{tNative('adminUpdate.menuAction')}</span>
       </button> : null}
 
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings">

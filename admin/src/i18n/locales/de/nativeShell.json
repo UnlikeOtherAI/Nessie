@@ -12,6 +12,7 @@
     "title": "Nessie aktualisieren?",
     "description": "Eine neue Version ist verfügbar. Aktualisieren lädt Nessie neu. „Jetzt nicht“ behält Ihre aktuelle Version bei.",
     "update": "Aktualisieren",
+    "menuAction": "Nessie aktualisieren",
     "updating": "Wird aktualisiert…",
     "failed": "Die Aktualisierung wurde nicht abgeschlossen. Ihre aktuelle Version ist unverändert. Versuchen Sie es erneut oder wählen Sie Jetzt nicht, um sie weiterzuverwenden.",
     "notNow": "Jetzt nicht",
