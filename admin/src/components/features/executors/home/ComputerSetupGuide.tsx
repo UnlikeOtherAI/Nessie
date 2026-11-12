@@ -1,6 +1,8 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { Icon } from '../../../primitives/icons'
+import { GuideLink } from '../../../shared/GuideLink'
 import { SetupStep } from '../../../shared/SetupStep'
+import { COMPUTER_SETUP_GUIDE_URL } from './computer-downloads'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
@@ -40,7 +42,10 @@ export const ComputerSetupGuide = ({
         <MacDownloadTile target={manifest.macos} thisComputer={!inDesktop && visitorOs === 'macos'} />
         <WindowsDownloadTile target={manifest.windows} thisComputer={!inDesktop && visitorOs === 'windows'} />
       </div>
-      <AllDownloadsLink />
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <AllDownloadsLink />
+        <GuideLink href={COMPUTER_SETUP_GUIDE_URL} testId="computer-setup-guide-link">{t('add.installed.guide')}</GuideLink>
+      </div>
     </div>
   )
   return (
@@ -108,6 +113,10 @@ export const ComputerSetupGuide = ({
             />
           </p>
         )}
+        {/* The command ships with every install, so it is said wherever the code is asked for. */}
+        <p className="text-xs text-[color:var(--tx3)]">
+          <Trans components={{ code: <code className="font-mono" /> }} i18nKey="add.code.cli" ns="computersHome" />
+        </p>
         <div>
           <button className="admin-button admin-button-primary" onClick={onAddComputer} type="button">
             <Icon name="plus" size="sm" />
