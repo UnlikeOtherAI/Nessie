@@ -68,3 +68,7 @@ Nessie's package, database, browser and end-to-end consumer checks remain pendin
 until recorded against the integrated candidate. No native source changes or
 Computer fixes are part of this work. Screenshots are not captured by these
 checks; the final PR has a shared cap of 20 evidence images.
+
+The rendered dialog fixture disposes both its session cache and the shared theme
+cache after unmount. The latter otherwise leaves a 30-minute collection timer
+running even after every assertion passes.
