@@ -15,6 +15,9 @@ Pause, resume and schedule edits increment the revision and clear the claim.
 The forward migration also fences direct config, enabled, agent and destination
 updates, including off/on changes. Pre-migration exact-message retries have no
 revision proof and are refused rather than replayed under newer settings.
+An authority failure that disables the trigger also clears its scheduler claim.
+The invalidated worker cannot advance its retained cadence. After access is
+repaired, Resume rechecks admission and computes a fresh next occurrence.
 
 APNs collects byte chunks through response completion and settles decoder errors
 inside the request promise. Connection, absolute request and close deadlines are

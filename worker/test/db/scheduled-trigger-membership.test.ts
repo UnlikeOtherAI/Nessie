@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { buildNextScheduledRunAt } from '@nessie/runtime'
 
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import {
@@ -158,6 +157,9 @@ runDatabaseTest('a quiet schedule stops when its shared agent leaves the channel
         healthReason: true,
         lastFiredAt: true,
         nextRunAt: true,
+        scheduleRevision: true,
+        schedulerClaimId: true,
+        schedulerClaimedAt: true,
         status: true,
       },
     })
@@ -165,15 +167,11 @@ runDatabaseTest('a quiet schedule stops when its shared agent leaves the channel
     assert.equal(trigger.status, 'error')
     assert.equal(trigger.healthReason, 'agent_channel_access_lost')
     assert.equal(trigger.lastFiredAt, null)
-    assert.equal(
-      trigger.nextRunAt?.toISOString(),
-      buildNextScheduledRunAt({
-        config: seed.config,
-        from: seed.scheduledFor,
-        now,
-        type: 'interval',
-      })?.toISOString(),
-    )
+    assert.equal(trigger.scheduleRevision, 1, 'health disable invalidates the captured occurrence')
+    assert.equal(trigger.schedulerClaimId, null)
+    assert.equal(trigger.schedulerClaimedAt, null)
+    assert.equal(trigger.nextRunAt?.toISOString(), seed.scheduledFor.toISOString(),
+      'the invalidated scheduler cannot advance cadence; Resume rearms it from current time')
     const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({
       where: { triggerId: seed.triggerId },
       select: { nextRetryAt: true, status: true },
