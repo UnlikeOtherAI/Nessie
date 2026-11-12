@@ -14,7 +14,10 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
   `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
   checks the server registry against the public protocol after a pin update,
   including operations that require server authority before they can be offered.
-  Export `DATABASE_URL` for the invocation; this unit gate does not open a database.
+  `pnpm exec turbo run test:executor-descriptors --filter=@nessie/worker`
+  verifies model-facing schemas and deliberately withheld operations, including
+  iMessage until the server owns its switch and Personal Assistant authority.
+  Export `DATABASE_URL` for both invocations; these unit gates do not open a database.
 
 Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
 in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate

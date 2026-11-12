@@ -27,8 +27,9 @@ Homebrew, WinGet and `packages.nessie.works` are publication mechanisms describe
 below, not currently provisioned installation channels. Do not advertise their
 commands until the published manifests and actual installs have been verified.
 
-Linux targets Debian 12+, Ubuntu 22.04+, Fedora, Rocky Linux 9+ and AlmaLinux
-9+. The official Node 22 runtime has a glibc 2.28 baseline; the release
+Linux targets Debian 12+, Ubuntu 22.04+ and Fedora. Rocky Linux 9 and AlmaLinux
+9 lack the required `webkit2gtk4.1` dependency for local Settings and are not
+supported RPM targets. The official Node 22 runtime has a glibc 2.28 baseline; the release
 workflow builds the Rust helper with musl and Go guest tools with CGO disabled.
 The package declares glibc 2.31 or later. No Linux Homebrew formula is offered:
 the executor's Linux trust boundary requires administrator-owned files under
