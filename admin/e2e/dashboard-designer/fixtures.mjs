@@ -1,5 +1,5 @@
 import {
-  AgentRecordSchema, DashboardPresentationSchema, ThemeSettingsSchema, WidgetDefinitionSchema,
+  AgentRecordSchema, DashboardPresentationSchema, ThemeSettingsSchema, WidgetDefinitionSchema, projectDashboardResult,
 } from '@nessie/schemas'
 import { channels, createReadCacheFixtures, ids as sharedIds } from '../read-cache/fixtures.mjs'
 
@@ -94,7 +94,7 @@ export const createDashboardFixture = ({
       kind: widget.kind, state, definition: widget.spec, ...(state === 'loading' ? {} : { fetchedAt: timestamp }),
       ...(state === 'error' ? { errorCode: 'SOURCE_UNREACHABLE' } : {}), ...(dataset ? { dataset } : {}) }
   }
-  const projection = (widget) => designed ? designedProjection(widget) : ({
+  const sourceProjection = (widget) => designed ? designedProjection(widget) : ({
       widgetId: widget.id, dashboardId: ids.dashboard, projectId: ids.project,
       schemaVersion: 1, kind: widget.kind, state: 'fresh', definition: widget.spec, fetchedAt: timestamp,
       dataset: { schemaVersion: 1, fetchedAt: timestamp, columns: tableState ? [
@@ -111,6 +111,10 @@ export const createDashboardFixture = ({
           '/issues/123', 'http://localhost:5455/issues/456', 'https://user:secret@sentry.io/issues/123', '',
         ][index % 8] } : {}),
       })) : [{ value: dashboard.revision === 1 ? 24 : 31 }] } })
+  const projection = (widget) => {
+    const value = sourceProjection(widget)
+    return value.dataset ? { ...value, dataset: projectDashboardResult(widget.spec, value.dataset) } : value
+  }
   const respond = async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
