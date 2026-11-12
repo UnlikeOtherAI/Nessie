@@ -28,13 +28,11 @@ const RELEASE_CONFIRM_ATTEMPTS = 8
 const RELEASE_CONFIRM_DELAY_MS = 250
 
 /** Hosts a Browserbase-issued URL is allowed to point at. */
-const BROWSERBASE_HOST_SUFFIXES = ['.browserbase.com', 'browserbase.com'] as const
+const BROWSERBASE_HOST = 'browserbase.com'
 
 export const isBrowserbaseHost = (host: string): boolean => {
   const lowered = host.toLowerCase()
-  return BROWSERBASE_HOST_SUFFIXES.some(
-    (suffix) => lowered === suffix || lowered.endsWith(suffix),
-  )
+  return lowered === BROWSERBASE_HOST || lowered.endsWith(`.${BROWSERBASE_HOST}`)
 }
 
 /**
@@ -53,7 +51,7 @@ export const assertBrowserbaseUrl = (raw: string): URL => {
     )
   }
   const secure = url.protocol === 'https:' || url.protocol === 'wss:'
-  if (!secure || !isBrowserbaseHost(url.hostname)) {
+  if (!secure || url.username || url.password || !isBrowserbaseHost(url.hostname)) {
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.UNTRUSTED_ENDPOINT,
       'Browserbase returned a URL outside its own origin.',
@@ -266,16 +264,23 @@ export const createBrowserbaseClient = (
     },
 
     endSession: async (sessionId) => {
-      await request(
-        `/v1/sessions/${encodeURIComponent(sessionId)}`,
-        {
-          method: 'POST',
-          // The documented release body is `{status}` alone; the project was
-          // never needed here and is not sent even when one is stored.
-          body: { status: 'REQUEST_RELEASE' },
-        },
-        'releasing a browser session',
-      )
+      let releaseError: unknown
+      try {
+        await request(
+          `/v1/sessions/${encodeURIComponent(sessionId)}`,
+          {
+            method: 'POST',
+            // The documented release body is `{status}` alone; the project was
+            // never needed here and is not sent even when one is stored.
+            body: { status: 'REQUEST_RELEASE' },
+          },
+          'releasing a browser session',
+        )
+      } catch (error) {
+        // A prior claim may have stopped this same session before it crashed.
+        // Only an observed terminal state can turn a rejected retry into success.
+        releaseError = error
+      }
       for (let attempt = 0; attempt < releaseConfirmAttempts; attempt += 1) {
         const response = await request(
           `/v1/sessions/${encodeURIComponent(sessionId)}`,
@@ -286,6 +291,7 @@ export const createBrowserbaseClient = (
         if (typeof body.status === 'string' && TERMINAL_SESSION_STATUSES.has(body.status.toUpperCase())) {
           return
         }
+        if (releaseError) throw releaseError
         if (attempt + 1 < releaseConfirmAttempts) await sleep(releaseConfirmDelayMs)
       }
       throw new CloudBrowserError(

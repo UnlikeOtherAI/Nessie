@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Restore personal browser and coding-session access with UnlikeOtherAI",
+  "changes": [
+    "Personal browser selection and coding-session sharing use current UnlikeOtherAI team access without local membership copies. A personal browser never falls back to the team browser when access is unavailable.",
+    "Chrome sign-in imports stay in the selected team, expire automatically and report an unknown result after an interrupted upload without repeating it.",
+    "Interrupted cloud-browser stops can recover safely. Browserbase connection URLs must name Browserbase itself or one of its subdomains."
+  ]
+}

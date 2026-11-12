@@ -136,6 +136,7 @@ export { resumeAgentBrowser, type ResumeAgentBrowserInput } from './resume.js'
 
 export {
   isPrivateBrowserHome,
+  privateBrowserHomeTeam,
   type PrivateBrowserHome,
   type PrivateBrowserHomeDatabase,
 } from './private-browser-home.js'
@@ -166,6 +167,7 @@ export {
 } from './cookie-import.js'
 
 export type { PersonalBrowser } from './cookie-import.js'
+export { COOKIE_IMPORT_CLAIM_MS, reconcileBrowserCookieImports } from './cookie-import-recovery.js'
 
 export { listCloudBrowserConnectionMetadata } from './connection-directory.js'
 

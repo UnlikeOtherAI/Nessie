@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import {
   agentBrowserScope,
-  browserTeamForChannel,
   chooseBrowserSession,
   hasBrowserTeamMembership,
   hasActiveSessionControlClaim,
@@ -40,6 +39,7 @@ export const browserScopeFor = async (
     organizationId: string
     agentId: string
     viewerId: string
+    sourceActor?: AuthorizedActionContext
     teamId: string | null
     channelId: string
     threadId: string
@@ -52,6 +52,7 @@ export const browserScopeFor = async (
     channelId: input.channelId,
     threadId: input.threadId,
     personUserId: input.viewerId,
+    sourceActor: input.sourceActor,
   })
   if ('refused' in choice || choice.kind === 'private') return null
   const principalUserId = choice.kind === 'personal' ? choice.userId : null
@@ -78,19 +79,7 @@ export const browserScopeForAgentPage = async (
   return { where: agentBrowserScope({ teamId: input.teamId, principalUserId }), principalUserId }
 }
 
-/**
- * The team a browser request reads and writes: the request's selected team
- * (`tenant.teamId`). A thread whose channel belongs to another team answers
- * as missing, so a store of that team is never reached from here.
- */
-export const browserTeamForThread = async (
-  prisma: RouteDeps['prisma'],
-  input: { channelId: string; organizationId: string; selectedTeamId: string | null | undefined },
-): Promise<string | null> => {
-  if (!input.selectedTeamId) return null
-  const team = await browserTeamForChannel(prisma, input)
-  return team === input.selectedTeamId ? team : null
-}
+export { browserTeamForThread } from '../services/browser-thread-team.js'
 
 export const browserSessionIsShared = (input: {
   principalUserId?: string | null

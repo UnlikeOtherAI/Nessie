@@ -3,6 +3,7 @@ import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import test from 'node:test'
 
 import { canonicalExecutorPayload, type ExecutorDaemonControlType } from '@nessie/executor-manage'
+import type { HumanAuthorityAdmission, HumanAuthorityReceipt } from '@nessie/runtime'
 import { canonicalExecutorJson } from '@nessie/schemas'
 import Fastify from 'fastify'
 
@@ -14,7 +15,7 @@ const requestId = '22222222-2222-4222-8222-222222222222'
 const origin = 'https://example.test'
 const now = (): string => new Date().toISOString()
 
-type ImportState = 'pending' | 'importing' | 'imported'
+type ImportState = 'pending' | 'importing' | 'imported' | 'failed' | 'unknown'
 
 const protocolHarness = (connectionEpoch = '7') => {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
@@ -23,26 +24,34 @@ const protocolHarness = (connectionEpoch = '7') => {
   let authenticateCalls = 0
   let state: ImportState = 'pending'
   const row = {
-    actorId: 'user-1',
+    actorId: '33333333-3333-4333-8333-333333333333',
+    actorContext: { actor: { actorType: 'user', actorId: '33333333-3333-4333-8333-333333333333' }, tenant: { organizationId: '44444444-4444-4444-8444-444444444444', teamId: '55555555-5555-4555-8555-555555555555' },
+      actionContext: { requestId: 'cookie-protocol' } },
+    claimId: null as string | null, claimExpiresAt: null as Date | null,
     agent: { name: 'Private agent' },
     agentId: 'agent-1',
     createdAt: new Date(),
     executor: {
-      organizationId: 'org-1', pairingOwnerUserId: 'user-1', scopeKind: 'private',
+      organizationId: '44444444-4444-4444-8444-444444444444', pairingOwnerUserId: '33333333-3333-4333-8333-333333333333', scopeKind: 'private',
     },
     executorId,
     expiresAt: new Date(Date.now() + 60_000),
     id: requestId,
-    organizationId: 'org-1',
+    organizationId: '44444444-4444-4444-8444-444444444444',
     origins: [origin],
     // The personal store's team, recorded when the import was offered.
-    teamId: 'team-1',
+    teamId: '55555555-5555-4555-8555-555555555555',
     threadId: 'thread-1',
   }
   const prisma = {
     $executeRaw: async (): Promise<number> => 1,
     $transaction: async <Result>(action: (tx: unknown) => Promise<Result>): Promise<Result> => action(prisma),
+    team: { findFirst: async (input: { where: { id: string } }) =>
+      input.where.id === row.teamId ? { externalTeamId: null } : null },
     browserCookieImport: {
+      findMany: async () => [],
+      count: async (input: { where: { claimId?: string; state: ImportState } }) =>
+        input.where.state === state && (!input.where.claimId || input.where.claimId === row.claimId) ? 1 : 0,
       findFirst: async (input: { where: { id?: string; state: ImportState } }) => {
         if (input.where.id && input.where.id !== requestId) return null
         return input.where.state === state ? row : null
@@ -51,13 +60,26 @@ const protocolHarness = (connectionEpoch = '7') => {
         if (input.data.state) state = input.data.state
         return row
       },
-      updateMany: async (input: { data: { state?: ImportState }; where: { state: ImportState } }) => {
-        if (input.where.state !== state) return { count: 0 }
+      updateMany: async (input: {
+        data: { state?: ImportState; claimId?: string | null; claimExpiresAt?: Date | null }
+        where: { state: ImportState; claimId?: string }
+      }) => {
+        if (input.where.state !== state || (input.where.claimId && input.where.claimId !== row.claimId)) {
+          return { count: 0 }
+        }
+        Object.assign(row, input.data)
         if (input.data.state) state = input.data.state
         return { count: 1 }
       },
     },
     executor: {
+      findFirst: async (input: { where: { id: string; organizationId: string; pairingOwnerUserId: string;
+        activeConnectionEpoch: bigint; AND: Array<{ OR?: Array<{ pairingTeamId?: { in: string[] } }> }> } }) => {
+        const where = input.where
+        return where.id === executorId && where.organizationId === row.organizationId
+          && where.pairingOwnerUserId === row.actorId && where.activeConnectionEpoch === BigInt(connectionEpoch)
+          && where.AND[0]?.OR?.[0]?.pairingTeamId?.in.includes(row.teamId!) ? { id: executorId } : null
+      },
       findUnique: async () => ({
         activeConnectionEpoch: BigInt(connectionEpoch),
         id: executorId,
@@ -77,7 +99,12 @@ const protocolHarness = (connectionEpoch = '7') => {
     Buffer.from(canonicalExecutorPayload(`nessie.executor.daemon.${type}.v1`, payload)),
     privateKey,
   ).toString('base64url')
+  const decision = { status: 'allowed' as const, recheckBy: null, entitlements: {
+    kind: 'local' as const, organizationId: '44444444-4444-4444-8444-444444444444', userId: '33333333-3333-4333-8333-333333333333' } }
+  const admission = Object.assign(async () => decision, { prepare: async () => ({ decision,
+    receipt: {} as HumanAuthorityReceipt }), consume: async () => decision }) as HumanAuthorityAdmission
   return {
+    admission,
     app: Fastify(),
     imports: () => imports,
     prisma,
@@ -132,7 +159,8 @@ const appWithProtocol = async (harness: ReturnType<typeof protocolHarness>) => {
     authSecret: 'test-auth-secret-for-cookie-import-protocol',
     browserCookieImporter: harness.importer,
     prisma: harness.prisma,
-    privateImportTargetLoader: async () => ({ agentName: 'Private agent', agentOwnerUserId: 'user-1' }),
+    humanAuthority: harness.admission,
+    privateImportTargetLoader: async () => ({ agentName: 'Private agent', agentOwnerUserId: '33333333-3333-4333-8333-333333333333' }),
   } as never)
   await harness.app.ready()
   return harness.app

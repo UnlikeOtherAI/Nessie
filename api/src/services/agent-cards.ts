@@ -1,5 +1,5 @@
 import { clientsQuestionDelivery } from './clients-question-delivery.js'
-import { isPrivateBrowserHome } from '@nessie/browser-cloud'
+import { privateBrowserHomeTeam } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
@@ -269,7 +269,8 @@ export const presentAgentCard = async (
       ? await (async () => {
         const signIn = readBrowserSignIn(card.browserLogin)
         if (!signIn) return null
-        const here = await isPrivateBrowserHome(prisma, {
+        // Doorway placement only; browser routes independently consume the viewer's authority.
+        const here = await privateBrowserHomeTeam(prisma, {
           agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId, userId: viewerUserId,
         })
         return {

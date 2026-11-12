@@ -145,6 +145,7 @@ const answererRefusal = async (
     return { output: 'This is somebody else’s personal browser; only they can type its password.', success: false }
   }
   if (store.kind === 'team' && !(await isPrivateBrowserHome(tx, {
+    sourceActor: context.actorContext,
     agentId: context.agentId,
     organizationId: context.channel.organizationId,
     threadId: context.run.threadId,

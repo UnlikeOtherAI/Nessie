@@ -152,11 +152,16 @@ not classify prompts, infer completion or answer approvals with keyword rules.
 ## Sharing and relay boundary
 
 The pairing owner with current access can add an active user in the same
-organisation in **Share session**, or remove a viewer. The grant covers only
+selected team in **Share session**, or remove a viewer. The grant covers only
 that session's screen and metadata, including available scrollback. It grants
 no executor membership, input, close or reshare authority. Another machine
 administrator receives no output access just by managing the machine.
-Every list/read checks active membership and the explicit grant; revoked or
+Bound organisations consume the original prepared UOA actor and exact-team
+membership on every list/read and mutation. Share-by-email resolves an active
+recipient through the current exact-team UOA roster; display fields are hydrated
+through the existing person display reader and never persisted. Local membership
+and profile reads apply only to unbound installations. Every list/read checks
+the current authority and the explicit grant; revoked or
 removed executors cannot be viewed. Poll failures hide the previous screen.
 
 The daemon signs and epoch-fences outbound `/api/executor-daemon/session-views`

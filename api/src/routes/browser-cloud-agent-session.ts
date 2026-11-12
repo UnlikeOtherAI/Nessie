@@ -84,6 +84,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
     userId: actorContext.actor.actorId,
   })
   const scope = await browserScopeFor(prisma, {
+    sourceActor: actorContext,
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
@@ -183,6 +184,7 @@ app.post(
     // takes the same audience as watching it. A browser nobody signed in is
     // anyone's to open.
     const resumeScope = await browserScopeFor(prisma, {
+      sourceActor: actorContext,
       organizationId,
       agentId,
       viewerId: actorContext.actor.actorId,

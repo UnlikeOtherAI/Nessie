@@ -12137,6 +12137,9 @@ model CloudBrowser {
   /// The provider's truth. `releasing` and `unknown` still hold the store, so
   /// an uncertain stop cannot race a reopen or a reset.
   status               CloudBrowserSessionStatus @default(allocating)
+  /// A crashed releaser may be replaced after this deadline; every completion is claim-fenced.
+  releaseClaimId        String?                  @map("release_claim_id") @db.Uuid
+  releaseClaimExpiresAt DateTime?                @map("release_claim_expires_at")
 
   /// The sign-in flag, monotone: set the moment the browser is known to carry
   /// a human's authenticated state (cookie-bearing context at open, or any
@@ -12307,6 +12310,10 @@ model BrowserCookieImport {
   state          BrowserCookieImportState @default(pending)
   expiresAt      DateTime                 @map("expires_at")
   claimedAt      DateTime?                @map("claimed_at")
+  /// Original human scope and UOA credential reference, never a profile or a new sign-in lookup.
+  actorContext   Json?                    @map("actor_context")
+  claimId        String?                  @map("claim_id") @db.Uuid
+  claimExpiresAt DateTime?                @map("claim_expires_at")
   importedAt     DateTime?                @map("imported_at")
   errorCode      String?                  @map("error_code")
   createdAt      DateTime                 @default(now()) @map("created_at")
@@ -12322,6 +12329,8 @@ model BrowserCookieImport {
   @@index([organizationId, actorId, state])
   @@index([executorId, state, expiresAt])
   @@index([threadId, state])
+  @@index([state, expiresAt])
+  @@index([state, claimExpiresAt])
   @@map("browser_cookie_imports")
 }
 

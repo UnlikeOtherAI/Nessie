@@ -192,11 +192,14 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
   teamId: string
   threadId: string
   userId: string
+  /** Recheck the original admission and claim immediately before any provider work and cookie write. */
+  authorizeWrite?: () => Promise<void>
 }): Promise<void> => {
   if (input.cookies.length === 0) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED, 'Choose at least one site to import.')
   }
   const cdpCookies = prepareImportedCookies(input.cookies)
+  await input.authorizeWrite?.()
   const browser = await personalBrowserForImport(deps, input)
   const selectedSites = input.cookies.map(({ origin }) => new URL(origin).hostname).join(', ')
   // This must precede session admission: the tracked session is authenticated
@@ -221,6 +224,7 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
       userId: input.userId,
     })
     cdp = await (deps.connect ?? connectCdp)(session.connectUrl)
+    await input.authorizeWrite?.()
     writeAttempted = true
     // Storage.setCookies is defined for the browser endpoint. Unlike a
     // page-scoped Network call it does not require a target attachment, so the

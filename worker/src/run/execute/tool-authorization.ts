@@ -169,7 +169,7 @@ export const authorizeToolExecution = async (
   const browserTarget = toolName === 'kelpie_browser' || toolName === 'kelpie_collect'
     ? { kind: 'personal' as const, ownerUserId: toolActorContext.actor.actorType === 'user'
       ? toolActorContext.actor.actorId : toolActorContext.actionContext.effectiveUserId ?? null }
-    : await runBrowserWriteTarget(prisma, context, toolName, args)
+    : await runBrowserWriteTarget(prisma, context, toolName, args, toolActorContext)
   if (blocksPrivateConversationWrite({
     args,
     browserTarget,

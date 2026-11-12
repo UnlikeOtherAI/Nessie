@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { parseSystemHomeKey, privateAgentHomeKey } from '@nessie/schemas'
+import { parseSystemHomeKey, privateAgentHomeKey, type AuthorizedActionContext } from '@nessie/schemas'
+import { hasBrowserTeamMembership, type BrowserTeamMembershipDatabase } from './team-membership.js'
 
 /**
  * The only home surfaces that can carry a person's temporary browser state.
@@ -10,33 +11,27 @@ import { parseSystemHomeKey, privateAgentHomeKey } from '@nessie/schemas'
  */
 export type PrivateBrowserHomeDatabase = Pick<
   PrismaClient,
-  'agent' | 'agentBinding' | 'channelMember' | 'organizationMember' | 'thread'
->
+  'agent' | 'agentBinding' | 'channelMember' | 'thread'
+> & BrowserTeamMembershipDatabase
 
 export type PrivateBrowserHome = {
   agentId: string
   organizationId: string
   threadId: string
   userId: string
+  teamId?: string
+  sourceActor?: AuthorizedActionContext
 }
 
-
 /**
- * Rechecks live membership and the canonical one-person home at each personal
- * browser boundary. Shared DMs, PA presences, and team channels fail closed.
+ * Identifies the canonical one-person home without granting access. Shared
+ * DMs, PA presences, and team channels are not personal browser homes.
  */
-export const isPrivateBrowserHome = async (
+export const privateBrowserHomeTeam = async (
   prisma: PrivateBrowserHomeDatabase | Prisma.TransactionClient,
   input: PrivateBrowserHome,
-): Promise<boolean> => {
-  const [membership, thread, identity] = await Promise.all([
-    prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    }),
+): Promise<string | null> => {
+  const [thread, identity] = await Promise.all([
     prisma.thread.findFirst({
       where: { id: input.threadId, channel: { organizationId: input.organizationId } },
       select: {
@@ -58,8 +53,8 @@ export const isPrivateBrowserHome = async (
       select: { agentKind: true, ownerUserId: true, systemManaged: true, systemSlug: true, visibility: true },
     }),
   ])
-  if (membership !== 1 || !thread || thread.channel.type !== 'dm'
-    || thread.channel.visibility !== 'private' || thread.channel._count.members !== 1) return false
+  if (!thread || thread.channel.type !== 'dm' || !thread.channel.project?.teamId
+    || thread.channel.visibility !== 'private' || thread.channel._count.members !== 1) return null
 
   const [member, binding] = await Promise.all([
     prisma.channelMember.count({ where: { channelId: thread.channel.id, userId: input.userId } }),
@@ -67,24 +62,34 @@ export const isPrivateBrowserHome = async (
       where: { agentId: input.agentId, channelId: thread.channel.id, principalUserId: null },
     }),
   ])
-  if (member !== 1 || binding !== 1) return false
+  if (member !== 1 || binding !== 1) return null
 
-
-  if (!identity) return false
+  if (!identity) return null
   const channel = thread.channel
+  const teamId = thread.channel.project.teamId
   if (identity.visibility === 'private' && identity.ownerUserId === input.userId) {
     return channel.systemChannelType === null && channel.dmKey === privateAgentHomeKey({
       agentId: input.agentId, organizationId: input.organizationId, ownerUserId: input.userId,
-    })
+    }) ? teamId : null
   }
   // A system home is this person's in the team its channel root is in.
   const home = parseSystemHomeKey(channel.dmKey)
   if (!home || home.organizationId !== input.organizationId || home.userId !== input.userId
-    || home.teamId !== channel.project?.teamId) return false
+    || home.teamId !== teamId) return null
   if (identity.agentKind === 'personal_assistant') {
-    return channel.systemChannelType === 'personal_assistant' && home.kind === 'personal_assistant'
+    return channel.systemChannelType === 'personal_assistant' && home.kind === 'personal_assistant' ? teamId : null
   }
   return identity.systemManaged && identity.systemSlug !== null
     && channel.systemChannelType === 'system_agent'
-    && home.kind === 'global_agent' && home.slug === identity.systemSlug
+    && home.kind === 'global_agent' && home.slug === identity.systemSlug ? teamId : null
+}
+
+/** Canonical audience structure never substitutes for current exact-team authority. */
+export const isPrivateBrowserHome = async (
+  prisma: PrivateBrowserHomeDatabase | Prisma.TransactionClient,
+  input: PrivateBrowserHome,
+): Promise<boolean> => {
+  const teamId = await privateBrowserHomeTeam(prisma, input)
+  return teamId !== null && (!input.teamId || input.teamId === teamId)
+    && hasBrowserTeamMembership(prisma, { ...input, teamId })
 }

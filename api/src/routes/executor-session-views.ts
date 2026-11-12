@@ -14,10 +14,12 @@ import { z } from 'zod'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
+import { executorSessionSharePeople } from '../services/executor-session-share-people.js'
 
 const ParamsSchema = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 
 export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const people = executorSessionSharePeople(deps)
   app.get('/api/executor-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -38,7 +40,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     reply.header('Cache-Control', 'no-store')
     try {
       return createApiResponse(ExecutorSessionSharesSchema.parse(
-        await listExecutorSessionShares(deps.prisma, actor, params),
+        await listExecutorSessionShares(deps.prisma, actor, params, people),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -52,7 +54,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const body = parseInput(z.object({ email: z.string().email().max(320) }).strict(), request.body, reply)
     if (!params || !body) return reply
     try {
-      await changeExecutorSessionShare(deps.prisma, actor, params, body)
+      await changeExecutorSessionShare(deps.prisma, actor, params, body, people)
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

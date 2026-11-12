@@ -963,3 +963,6 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+Personal browser selection, signed Chrome imports, browser release recovery and
+coding-session UOA sharing follow [browser/session authority](browser-session-authority.md).

@@ -7,7 +7,7 @@ import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createUoaAssuranceFixture } from './uoa-assurance-fixture.js'
 
-type Person = { id: string; name: string; role: 'owner' | 'admin' | 'member'; teamIds?: readonly string[] }
+type Person = { id: string; name: string; email?: string; role: 'owner' | 'admin' | 'member'; teamIds?: readonly string[] }
 
 /** Canonical people and actual encrypted originals; local rows are references only. */
 export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
@@ -57,7 +57,7 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
           value.externalTeamId === team.externalTeamId) && (!requested || requested.includes(`uoa-${candidate.id}`)))
           .map(candidate => ({ subject: `uoa-${candidate.id}`, orgRole: candidate.role,
             teamRole: candidate.role === 'owner' ? 'admin' : candidate.role,
-            status: 'ACTIVE', displayName: candidate.name, email: null }))
+            status: 'ACTIVE', displayName: candidate.name, email: candidate.email ?? null }))
         return { ok: true, data: members, total: members.length, meta: { hasMore: false, nextCursor: null } }
       }))
     }

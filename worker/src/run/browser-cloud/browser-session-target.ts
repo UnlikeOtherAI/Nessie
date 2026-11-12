@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   chooseBrowserSession,
   findLiveSessionsForRun,
@@ -15,6 +16,7 @@ import { resolveBrowserPrincipal } from './browser-principal.js'
 
 /** What a run knows that decides its browser session. */
 export type RunBrowserFacts = {
+  actorContext?: AuthorizedActionContext
   agentId: string
   agentIdentity?: { visibility: 'team' | 'private'; ownerUserId: string | null }
   channel: { id: string; organizationId: string }
@@ -48,6 +50,7 @@ export const chooseRunBrowserSession = async (
     channelId: facts.channel.id,
     threadId: facts.run.threadId,
     personUserId: await resolveBrowserPrincipal(facts),
+    sourceActor: facts.actorContext,
     requested,
   })
 
@@ -85,9 +88,11 @@ export const runBrowserWriteTarget = async (
   context: RunContext,
   toolName: string,
   args: Record<string, unknown>,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<{ kind: BrowserSessionKind; ownerUserId: string | null } | null> =>
   isBrowserWriteTool(toolName, args) && context.consumedSources.privateConversationSources().length > 0
     ? browserWriteTarget({
+      actorContext: sourceActor,
       agentId: context.agent.id,
       agentIdentity: { visibility: context.agent.visibility ?? 'team', ownerUserId: context.agent.ownerUserId ?? null },
       channel: context.channel,

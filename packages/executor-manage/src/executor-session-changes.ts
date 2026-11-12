@@ -6,7 +6,7 @@ import {
   type ExecutorCodingSessionStatus, type ExecutorSessionPendingSummary, type WsScope,
 } from '@nessie/schemas'
 
-import { sessionPending, sessionWatcherWhere } from './executor-session-access.js'
+import { sessionPending, sessionCandidateWhere } from './executor-session-access.js'
 
 type Tx = Prisma.TransactionClient
 
@@ -94,7 +94,7 @@ type Client = PrismaClient | Prisma.TransactionClient
  * The local teams a computer is visible in: the one its pairing fixed (by its
  * local id or its UOA team id), or for an older connection its sharing team
  * or project's team — the same references `executorInSelectedTeamWhere` reads.
- * Each is still checked by `sessionWatcherWhere` before anyone is addressed.
+ * Each candidate must still pass original-human admission at delivery.
  */
 export const executorCandidateTeamIds = async (
   prisma: Client,
@@ -117,9 +117,9 @@ export const executorCandidateTeamIds = async (
 }
 
 /**
- * Who may watch one session, each in the team they would watch it from: the
- * pairing owner and the people it is shared with, filtered by exactly the
- * predicate every session read applies. Nobody else is ever addressed.
+ * Product recipients to consider for one session: its pairing owner and
+ * explicit share recipients, in the computer's team. These are candidates,
+ * not authority: each connection must pass canReadExecutorHostSession before delivery.
  */
 export const executorSessionAudience = async (
   prisma: Client, executorId: string, sessionId: string,
@@ -140,7 +140,7 @@ export const executorSessionAudience = async (
   const watchers: Array<{ userId: string; teamId: string }> = []
   for (const teamId of await executorCandidateTeamIds(prisma, executor)) {
     for (const userId of people) {
-      const where = await sessionWatcherWhere(prisma, { userId, organizationId: executor.organizationId, teamId })
+      const where = await sessionCandidateWhere(prisma, { userId, organizationId: executor.organizationId, teamId })
       if (await prisma.executorHostSession.count({ where: { AND: [where, { executorId, sessionId }] } })) {
         watchers.push({ userId, teamId })
       }
@@ -156,8 +156,8 @@ const SCOPES_PER_PUBLISH = 20
  * `executor.session.changed` to each person who may watch the session, on
  * their own user scope in the team they would watch it from. User scopes are
  * delivered live (never replayed): a page that reconnects reads the list again.
- * It carries no content, so a previous build that does not know the event
- * delivers it to the same addressed sockets, whose clients drop it unparsed.
+ * Delivery validates the event and rechecks the connection's original human
+ * custody and current product grant. Never use these scopes as admission.
  */
 export const publishExecutorSessionChanges = async (
   prisma: PrismaClient,

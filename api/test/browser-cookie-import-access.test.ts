@@ -54,10 +54,15 @@ const prismaFor = (access: AccessState) => ({
   },
   channelMember: { count: async () => 1 },
   cloudBrowserConnection: { count: async () => access.connection },
-  organizationMember: { count: async () => access.membership },
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: { findFirst: async () => access.membership ? { id: 'member' } : null },
+  teamMember: { count: async () => access.membership },
+  channel: { findFirst: async () => ({ teamId: 'team-1', project: { teamId: 'team-1' } }) },
   thread: {
     findFirst: async () => access.thread
       ? {
+        channelId: 'channel-1',
         channel: {
           _count: { members: 1 },
           dmKey: access.dmKey,
@@ -76,6 +81,7 @@ const prismaFor = (access: AccessState) => ({
 const targetFor = (access: AccessState) => loadFreshPrivateImportTarget(prismaFor(access) as never, {
   agentId: 'agent-1',
   organizationId: 'org-1',
+  teamId: 'team-1',
   threadId: 'thread-1',
   userId: 'user-1',
 })

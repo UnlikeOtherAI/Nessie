@@ -5,6 +5,8 @@ export * from './executor-daemon-socket.js'
 export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
+export { canReadExecutorHostSession } from './executor-session-access.js'
+export { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 export {
   canManagePrivateAssignments,

@@ -255,6 +255,7 @@ app.post('/api/threads/:threadId/agents/:agentId/browser/viewport', async (reque
   // The same scoping the tabs and the resume use, so a person can only size
   // the browser they can already open.
   const scope = await browserScopeFor(prisma, {
+    sourceActor: actorContext,
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,

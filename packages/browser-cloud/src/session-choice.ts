@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { isPrivateBrowserHome, type PrivateBrowserHomeDatabase } from './private-browser-home.js'
+import { isPrivateBrowserHome, privateBrowserHomeTeam, type PrivateBrowserHomeDatabase } from './private-browser-home.js'
+import { hasBrowserTeamMembership } from './team-membership.js'
 import { browserTeamForChannel } from './session-team.js'
 
 /**
@@ -41,19 +43,14 @@ export const BROWSER_SESSION_KINDS: readonly BrowserSessionKind[] = ['personal',
 export const isBrowserSessionKind = (value: unknown): value is BrowserSessionKind =>
   value === 'team' || value === 'personal' || value === 'private'
 
-type SessionChoiceDatabase = PrivateBrowserHomeDatabase & Pick<PrismaClient, 'teamMember'>
+type SessionChoiceDatabase = PrivateBrowserHomeDatabase
 
 /** Whether this agent, here, may open this person's personal session in this team. */
 export const personalSessionAllowed = async (
   prisma: SessionChoiceDatabase | Prisma.TransactionClient,
-  input: { agentId: string; organizationId: string; teamId: string; threadId: string; userId: string },
-): Promise<boolean> => {
-  const [home, member] = await Promise.all([
-    isPrivateBrowserHome(prisma, input),
-    prisma.teamMember.count({ where: { teamId: input.teamId, userId: input.userId } }),
-  ])
-  return home && member > 0
-}
+  input: { agentId: string; organizationId: string; teamId: string; threadId: string; userId: string;
+    sourceActor?: AuthorizedActionContext },
+): Promise<boolean> => isPrivateBrowserHome(prisma, input)
 
 export const chooseBrowserSession = async (
   prisma: SessionChoiceDatabase & Pick<PrismaClient, 'channel'>,
@@ -64,6 +61,7 @@ export const chooseBrowserSession = async (
     threadId: string
     /** The person the work is for: a run's requester or the home's one member; a viewer in the API. */
     personUserId: string | null
+    sourceActor?: AuthorizedActionContext
     /** What the call asked for; absent takes the default for this conversation. */
     requested?: BrowserSessionKind | null
   },
@@ -72,14 +70,20 @@ export const chooseBrowserSession = async (
   const teamId = await browserTeamForChannel(prisma, input)
   if (!teamId) return { refused: 'no_team' }
   if (input.requested === 'team') return { kind: 'team', teamId }
-  const personal = input.personUserId !== null && await personalSessionAllowed(prisma, {
+  const homeTeam = input.personUserId !== null ? await privateBrowserHomeTeam(prisma, {
     agentId: input.agentId,
     organizationId: input.organizationId,
     teamId,
     threadId: input.threadId,
     userId: input.personUserId,
-  })
-  if (personal && input.personUserId) return { kind: 'personal', teamId, userId: input.personUserId }
+  }) : null
+  if (homeTeam && input.personUserId) {
+    // Losing authority never changes an implicit personal request into a shared browser.
+    if (homeTeam !== teamId || !await hasBrowserTeamMembership(prisma, {
+      organizationId: input.organizationId, teamId, userId: input.personUserId, sourceActor: input.sourceActor,
+    })) return { refused: 'personal_not_here' }
+    return { kind: 'personal', teamId, userId: input.personUserId }
+  }
   if (input.requested === 'personal') return { refused: 'personal_not_here' }
   // The default: personal in the person's private conversation, team elsewhere.
   return { kind: 'team', teamId }

@@ -165,7 +165,7 @@
       "On <strong>Agents</strong>, switch on each agent that may use it."
     ],
     "who": "People who can use a computer can start any agent allowed on it, for their own work. An <strong>Admin</strong> also manages its agents, sharing and lifecycle. Sharing with the team or a project also lets the team’s administrators manage it. Using a computer does not open anyone else’s conversations on it.",
-    "drive": "Every session on a computer runs as the person who connected it. That person answers its requests, sends it input and closes it. People a session is shared with can read the conversation and the cards, without buttons."
+    "drive": "Every session on a computer runs as the person who connected it. That person answers its requests, sends it input and closes it. People a session is shared with can read the conversation and the cards, without buttons. To share a session, open it in Dev and press <strong>Share session</strong>. Enter the email address of an active person in the selected team and press <strong>Add viewer</strong>. They can open that session from its link or the sessions list. Press <strong>Remove</strong> beside their name to revoke access. Sessions started outside Nessie cannot be shared. Current UnlikeOtherAI team membership is required to read a shared session."
   },
   "pause": {
     "title": "Pause or turn off a computer",

@@ -6,7 +6,7 @@ import {
   type ExecutorSessionAlertReason,
 } from '@nessie/schemas'
 
-import { sessionWatcherWhere } from './executor-session-access.js'
+import { sessionCandidateWhere } from './executor-session-access.js'
 import { executorCandidateTeamIds, type ExecutorSessionTransition } from './executor-session-changes.js'
 
 type Tx = Prisma.TransactionClient
@@ -62,8 +62,9 @@ export const executorSessionAlertEventKey = (
  * One bell row for the session's owner per transition, and one push job for
  * it, in the intake transaction. `(user_id, event_key)` is unique, so a
  * report retried after a lost response writes nothing twice. The owner is
- * alerted only while they may still watch the session; nobody it is shared
- * with is, since only the owner can answer or act on it.
+ * a product recipient candidate, never an authority decision. Alert readers
+ * and push delivery must recheck original human custody and session access.
+ * Shared viewers receive no alert because only the owner can answer.
  */
 export const writeExecutorSessionAlerts = async (
   tx: Tx, executorId: string, transitions: readonly ExecutorSessionTransition[], now: Date,
@@ -89,7 +90,7 @@ export const writeExecutorSessionAlerts = async (
     } })) continue
     let teamId: string | null = null
     for (const candidate of await executorCandidateTeamIds(tx, executor)) {
-      const where = await sessionWatcherWhere(tx, {
+      const where = await sessionCandidateWhere(tx, {
         userId: ownerUserId, organizationId: executor.organizationId, teamId: candidate,
       })
       if (await tx.executorHostSession.count({ where: { AND: [where, { executorId, sessionId }] } })) {

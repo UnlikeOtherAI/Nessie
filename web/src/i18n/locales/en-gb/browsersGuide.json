@@ -62,21 +62,44 @@
     "title": "Sign-ins and passwords",
     "items": [
       "<strong>Sign in once.</strong> Open your conversation with yourself, press <strong>Browser</strong>, choose <strong>Team</strong> and sign in to the account the way you always do. Nessie asks you to confirm that the sign-in is shared with the whole team. From then on, agents with browser access work in that account.",
-      "<strong>Personal stays personal.</strong> Choose <strong>Personal</strong> for your own accounts. They are used only in your private conversations with your own agents.",
-      "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation."
+      "<strong>Personal stays personal.</strong> Choose <strong>Personal</strong> for your own accounts. They are used only in your private conversations with your own agents. In your private agent or Personal Assistant conversation, Personal is the default. If Nessie cannot confirm your access, it stops; it does not switch to the team’s browser.",
+      "<strong>Passwords stay with people.</strong> When a page needs a password or a code, the agent asks you for it with a card in the conversation. What you type goes straight into the field on that page; the agent never sees it, and it is not kept in the conversation.",
+      "<strong>Import selected Chrome sign-ins.</strong> In your private agent conversation, open <strong>Browser</strong> and <strong>Import selected Chrome sign-ins</strong>. Choose your computer connected to the current team, enter the exact HTTPS sites, then press <strong>Request Chrome import</strong>. Open the Chrome helper on that computer and approve the selected sites. An unused request expires after five minutes.",
+      "<strong>If an import is interrupted.</strong> The dialog stops waiting when the request or import expires. If it reports <code>BROWSER_COOKIE_IMPORT_UNKNOWN</code>, check the private browser before requesting another import: the sign-ins may already have arrived. Nessie does not repeat the upload automatically."
     ]
   },
   "words": {
     "title": "What the words mean",
     "note": "Ada stands for the agent’s name.",
     "items": [
-      { "term": "Ada has control", "meaning": "The agent is working in the browser. You can watch, or take control." },
-      { "term": "You have control", "meaning": "You are using the browser. The agent waits until you hand back." },
-      { "term": "You have control in another window", "meaning": "You took control in another window or tab. <strong>Take control here</strong> moves it to this one." },
-      { "term": "Someone else has control", "meaning": "Another person is using the browser. You can watch until they hand back." },
-      { "term": "No one has control", "meaning": "The browser is open and nobody is using it." },
-      { "term": "View only", "meaning": "You can watch this browser but not use it; only its private owner can." },
-      { "term": "Browser closed", "meaning": "The agent has finished with the browser. A window of its own closes by itself a moment later." }
+      {
+        "term": "Ada has control",
+        "meaning": "The agent is working in the browser. You can watch, or take control."
+      },
+      {
+        "term": "You have control",
+        "meaning": "You are using the browser. The agent waits until you hand back."
+      },
+      {
+        "term": "You have control in another window",
+        "meaning": "You took control in another window or tab. <strong>Take control here</strong> moves it to this one."
+      },
+      {
+        "term": "Someone else has control",
+        "meaning": "Another person is using the browser. You can watch until they hand back."
+      },
+      {
+        "term": "No one has control",
+        "meaning": "The browser is open and nobody is using it."
+      },
+      {
+        "term": "View only",
+        "meaning": "You can watch this browser but not use it; only its private owner can."
+      },
+      {
+        "term": "Browser closed",
+        "meaning": "The agent has finished with the browser. A window of its own closes by itself a moment later."
+      }
     ]
   },
   "good": {
@@ -86,7 +109,8 @@
       "The picture in the corner only watches. If you close the window you were working in, your control ends by itself and the agent can carry on.",
       "On a phone, or when the conversation is very narrow, there is no picture in the corner; use <strong>Browser</strong> in the conversation’s header.",
       "Screenshots and files the agent downloads are saved in Documents, where your team can see them.",
-      "Nessie Browser, the browser built into Nessie on your own computer, already opens as a window of its own. It does not show a picture in the conversation yet."
+      "Nessie Browser, the browser built into Nessie on your own computer, already opens as a window of its own. It does not show a picture in the conversation yet.",
+      "If a cloud browser is interrupted while closing, Nessie retries stopping that same browser and confirms that it has ended before freeing its saved session."
     ]
   }
 }

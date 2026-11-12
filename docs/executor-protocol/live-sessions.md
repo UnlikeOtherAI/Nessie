@@ -135,9 +135,13 @@ updatedAt }`, no content) after the transaction commits
 
 It is addressed to the session's watchers and nobody else: the pairing owner
 and the people it is shared with (a session found already open on the computer
-is never shared), each kept only if `sessionWatcherWhere` — the predicate
-`GET /api/executor-sessions` and every session read apply — admits them in that
-team. Each gets the event on their own `user` scope bound to the local team the
+is never shared), filtered by product ownership/share grants and computer placement.
+These are routing candidates, never human authority. At delivery,
+`canReadExecutorHostSession` uses the same `sessionWatcherWhere` as REST and
+consumes the connection’s original prepared human authority for that exact team.
+A missing evaluator, expired custody, unavailable authority or revoked grant
+refuses delivery. No local UOA membership/profile mirror or later sign-in can
+supply that authority. Each gets the event on their own `user` scope bound to the local team the
 computer is visible in, so a socket standing in another team never sees it.
 An organisation owner who administers the computer but neither paired it nor
 was given the session is not addressed. Scopes go twenty to a publish to stay
@@ -147,11 +151,10 @@ User scopes with a team are delivered live and never replayed, so a page that
 reconnects reads the list again. A failed publish is logged and never fails
 the report.
 
-**Mixed-version deploys.** The event rides the existing `ws` lane with a
-`scopes` array of `user` scopes, which the previous build's fan-out already
-handles: it delivers to the same addressed sockets, and the previous admin's
-`WsServerMessageSchema.safeParse` drops the unknown event. Nothing on the
-server side reads its payload, so no replica can crash on it.
+**Delivery compatibility.** The server validates the session event before
+asking the recipient’s exact-session entitlement. Malformed session identifiers
+and missing entitlement evaluators fail closed. A replica using the old
+address-only fan-out is not an authority-compatible delivery path.
 
 ## Alerts
 
