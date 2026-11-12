@@ -58,6 +58,13 @@ const describeGatedAction = (
   if (toolName === 'mailbox_send') {
     return { audience: mailboxSendAudience(args), headline: 'Send an email from a connected mailbox' }
   }
+  if (toolName === 'executor_imessage_send') {
+    const to = typeof args.to === 'string' ? args.to : null
+    return {
+      headline: to ? `Send an iMessage to ${to} as you` : 'Send an iMessage as you',
+      audience: 'Your first message to them from your Mac; later ones go without asking',
+    }
+  }
   return { headline: `Run ${toolName}`, audience: 'This acts on your account' }
 }
 

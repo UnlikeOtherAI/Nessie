@@ -515,3 +515,7 @@ export { ensureWireframeConversation, isWireframeConversation } from './wirefram
 export * from './task-document-links.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
+export * from './personal-imessage-inbox.js'
+export * from './comms-endpoint-owner.js'
+export * from './imessage-clients-channel.js'
+export * from './imessage-clients-reply.js'

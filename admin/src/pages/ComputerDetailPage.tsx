@@ -6,6 +6,7 @@ import { formatAccountId, type PreparedExecutorAccessChangeResponse } from '@nes
 import { ExecutorDesktopCompanionPanel } from '../components/features/executors/ExecutorDesktopCompanionPanel'
 import type { PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorLocalMcpPanel } from '../components/features/executors/ExecutorLocalMcpPanel'
+import { ComputerIMessagePanel } from '../components/features/executors/home/ComputerIMessagePanel'
 import {
   ExecutorAccessChangeDialog, ExecutorPromotionDialog,
 } from '../components/features/executors/ExecutorReviewDialogs'
@@ -140,9 +141,16 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
           activity: computer.canManage && data.record?.scope.kind === 'private'
             ? <ExecutorStandingAccessPanel executorId={executorId} /> : undefined,
           notice: <ComputerOwnerConfirmation executorId={executorId} owner={data.record?.pairedByViewer === true} />,
-          overview: computer.canManage && data.access
-            ? <ExecutorLocalMcpPanel descriptorRevisions={data.access.descriptorRevisions ?? []}
-              localMcp={data.access.localMcp} /> : undefined,
+          overview: (
+            <>
+              {computer.canManage && data.access
+                ? <ExecutorLocalMcpPanel descriptorRevisions={data.access.descriptorRevisions ?? []}
+                  localMcp={data.access.localMcp} /> : null}
+              {/* The owner's own messages: only the person who paired this Mac sees it. */}
+              {data.record?.pairedByViewer === true && computer.os === 'macos'
+                ? <ComputerIMessagePanel executorId={executorId} name={computer.name} /> : null}
+            </>
+          ),
           saveStatus: computer.canManage ? (
             <SaveStatus
               error={renaming.autosave.error ? formErrorMessage(renaming.autosave.error, t('errors.rename')) : null}

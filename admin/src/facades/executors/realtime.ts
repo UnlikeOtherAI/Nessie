@@ -86,6 +86,8 @@ export const applyExecutorRealtimeMessage = (queryClient: QueryClient, message: 
   }
   if (message.type !== 'event' || message.event !== 'executor.status.changed') return
   const update = message.data
+  // A heartbeat also carries what a Mac reports about iMessage.
+  void queryClient.invalidateQueries({ queryKey: executorKeys.imessage(update.executorId) })
   const current = queryClient.getQueryData<ExecutorComputerRecord[]>(executorKeys.all)
   if (current && !current.some((executor) => executor.id === update.executorId) && !update.removed) {
     void queryClient.invalidateQueries({ queryKey: executorKeys.all })

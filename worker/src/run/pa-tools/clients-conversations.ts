@@ -17,7 +17,7 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { websiteChatAnswerSpaceIds } from './knowledge-website-chat-scope.js'
 import { encodeClientsReplyToken } from '@nessie/team-admin'
-import { resolveRunTeamId } from './access.js'
+import { effectiveUserIdOfActor, resolveRunTeamId } from './access.js'
 
 /*
  * Reading Clients conversations for an agent
@@ -39,7 +39,7 @@ export const CLIENTS_CUSTOMER_TEXT_NOTICE = 'Text between the markers was writte
 const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
 const PROVIDER_NAMES = {
-  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat',
+  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat', imessage: 'iMessage',
 } as const
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {
@@ -82,8 +82,29 @@ export const agentClientChannels = async (context: BuiltinToolRuntimeContext): P
       if (!(error instanceof CommsSourceAuthorityError && error.status === 'denied')) throw error
     }
   }
+  channels.push(...await ownIMessageChannels(context))
   if (channels.length === 0) throw new Error(CLIENTS_NO_CHANNEL)
   return channels
+}
+
+/**
+ * The owner's own iMessage channel (docs/standards/imessage.md): read only by their
+ * Personal Assistant, acting for them, never granted to any other agent. Replies to
+ * it go out with `executor_imessage_send`, not `clients_reply`.
+ */
+const ownIMessageChannels = async (context: BuiltinToolRuntimeContext): Promise<AgentClientChannel[]> => {
+  const owner = context.agentKind === 'personal_assistant' ? effectiveUserIdOfActor(context.actorContext) : null
+  if (!owner) return []
+  const rows = await context.prisma.commsEndpoint.findMany({
+    where: { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context), provider: 'imessage',
+      ownerUserId: owner, status: { not: 'disconnected' } },
+    select: { id: true, organizationId: true, teamId: true, label: true, status: true },
+  })
+  return rows.map((row) => ({
+    endpointId: row.id, organizationId: row.organizationId, teamId: row.teamId, provider: 'imessage',
+    label: row.label, status: row.status === 'read_only' ? 'read_only' : 'active', mode: 'on_request',
+    grantedByUserId: owner, roomChannelId: null, monitorUserId: owner,
+  }))
 }
 
 /** The conversation this run's thread belongs to, which the tools default to. */

@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
+import {
+  commsEndpointVisibleTo, isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError,
+} from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import { listSelectedTeamPeople } from '../selected-team-people.js'
 
@@ -33,15 +35,20 @@ export const visibleCommsTeamIds = async (
   return member ? [teamId] : []
 }
 
-/** The Clients accounts a set of already-entitled teams owns. */
+/**
+ * The Clients accounts a set of already-entitled teams owns that this reader
+ * may see: every shared one, and their own owner-only ones (iMessage on their
+ * Mac), never somebody else's (docs/standards/imessage.md).
+ */
 export const commsEndpointsForTeams = async (
   prisma: PrismaClient,
   organizationId: string,
   teamIds: string[],
+  viewerUserId: string,
 ): Promise<Array<{ id: string; teamId: string }>> => {
   if (teamIds.length === 0) return []
   return prisma.commsEndpoint.findMany({
-    where: { organizationId, teamId: { in: teamIds } },
+    where: { organizationId, teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(viewerUserId)] },
     select: { id: true, teamId: true },
     orderBy: { id: 'asc' },
   })
@@ -52,7 +59,7 @@ export const visibleCommsEndpointIds = async (
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
-  const endpoints = await commsEndpointsForTeams(prisma, actor.tenant.organizationId, teamIds)
+  const endpoints = await commsEndpointsForTeams(prisma, actor.tenant.organizationId, teamIds, actor.actor.actorId)
   return endpoints.map((endpoint) => endpoint.id)
 }
 
@@ -80,6 +87,16 @@ export const eligibleCommsAssignees = async (
   return people.filter(person => !person.deactivatedAt)
     .map(person => ({ id: person.id, displayName: person.displayName }))
 }
+
+/** Who may hold a grant on an endpoint: its team, or only its owner on an owner-only channel (iMessage on a Mac). */
+export const eligibleEndpointGrantees = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  endpoint: { teamId: string; ownerUserId: string | null },
+  directory?: UoaIdentityDirectory,
+): Promise<Array<{ id: string; displayName: string | null }>> =>
+  (await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], directory))
+    .filter((user) => !endpoint.ownerUserId || user.id === endpoint.ownerUserId)
 
 /** Assignment also requires a response grant on every source stream. */
 export const eligibleCommsResponders = async (
@@ -145,6 +162,8 @@ export const loadCommsConversationAccess = async (
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
           : endpoint.provider === 'web'
             // A website chat has no provider credential: an active one sends.
+            // iMessage sends from its owner's Mac, which answers for itself at send time.
+            || endpoint.provider === 'imessage'
             || ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
               && endpoint.metaPageConnection?.status === 'active')))
   const permissions = {

@@ -114,7 +114,11 @@ export const setCommsEndpointAgentAccess = async (
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
-    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true } })
+    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true, ownerUserId: true } })
+  // An owner-only channel (iMessage on a Mac) takes no agent; removing one is still allowed.
+  if (input.mode !== null && channel?.ownerUserId) {
+    throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+  }
   if (input.mode !== null && channel?.provider === 'email' && channel.mailboxConnectionId
     && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId, input.readerAuthority) !== 'allowed') {
     throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
@@ -308,7 +312,8 @@ export const listCommsEndpointAgentCandidates = async (
   input: { organizationId: string; endpointId: string; teamId: string | null; viewerUserId: string },
 ): Promise<CommsEndpointAgentCandidates> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
-    where: { id: input.endpointId, organizationId: input.organizationId },
+    // An owner-only channel offers no agent at all.
+    where: { id: input.endpointId, organizationId: input.organizationId, ownerUserId: null },
     select: { provider: true, status: true, teamId: true,
       mailboxConnection: { select: { teamId: true, status: true } } },
   })

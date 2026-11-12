@@ -523,7 +523,8 @@
       "web": "Website visitor"
     },
     "sms": "SMS",
-    "web": "Website chat"
+    "web": "Website chat",
+    "imessage": "iMessage"
   },
   "sort": {
     "label": "Sort conversations",

@@ -8,16 +8,26 @@ export const personalSmsOwnerHome = async (tx: Pick<Prisma.TransactionClient, 'u
   organizationId: string; teamId: string; ownerSubject: string
 }) => {
   const owner = await tx.user.findUnique({ where: { uoaSub: input.ownerSubject }, select: { id: true } })
-  if (!owner) return null
+  return owner ? personalAssistantOwnerHome(tx, { ...input, userId: owner.id }) : null
+}
+
+/**
+ * A person's existing private Personal Assistant home in one team, with its
+ * one bound assistant: where passive personal texts (SMS, iMessage) land.
+ * Null when it does not exist; it is never created here.
+ */
+export const personalAssistantOwnerHome = async (tx: Pick<Prisma.TransactionClient, 'channel'>, input: {
+  organizationId: string; teamId: string; userId: string
+}) => {
   const home = await tx.channel.findFirst({ where: {
-    dmKey: personalAssistantHomeKey({ ...input, userId: owner.id }), organizationId: input.organizationId,
+    dmKey: personalAssistantHomeKey(input), organizationId: input.organizationId,
     teamId: input.teamId, systemChannelType: 'personal_assistant', visibility: 'private',
-    archivedAt: null, deletedAt: null, members: { some: { userId: owner.id }, every: { userId: owner.id } },
+    archivedAt: null, deletedAt: null, members: { some: { userId: input.userId }, every: { userId: input.userId } },
   }, select: { id: true, projectId: true, agentBindings: { where: {
     agent: { organizationId: input.organizationId, agentKind: 'personal_assistant',
       systemManaged: true, deletedAt: null },
   }, select: { agentId: true } } } })
-  return home?.agentBindings.length === 1 ? { ...home, ownerUserId: owner.id,
+  return home?.agentBindings.length === 1 ? { ...home, ownerUserId: input.userId,
     agentId: home.agentBindings[0]!.agentId } : null
 }
 

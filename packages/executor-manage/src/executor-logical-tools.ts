@@ -30,6 +30,7 @@ const logicalToolDetails = {
   'sandbox.stop': { label: 'Stop computer sandbox', description: 'Stop a sandbox or session on the computer.' },
   'mcp.tools': { label: 'List local MCP tools', description: 'List the tools of a program the computer\'s owner named in its reviewed policy: each tool\'s name and first sentence, or one tool\'s full input schema when you name the tool.' },
   'mcp.call': { label: 'Call local MCP tool', description: 'Call one tool of a program the computer\'s owner named in its reviewed policy, with arguments that match that tool\'s input schema.' },
+  'imessage.send': { label: 'Send iMessage', description: 'Send one iMessage from the owner\'s Mac, as the owner, to one phone number or email address. Only for the owner\'s own requests; a first message to somebody who has not written to them waits for the owner\'s approval. Fails at once when the Mac is off, asleep or paused.' },
 } satisfies Record<ImplementedExecutorOperationKey, Omit<ExecutorLogicalTool, 'key'>>
 
 const logicalTools: readonly ExecutorLogicalTool[] = IMPLEMENTED_EXECUTOR_OPERATION_KEYS.map((key) => ({

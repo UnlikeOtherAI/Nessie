@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { CommsEndpointProviderSchema } from './customer-comms.js'
 import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
+import { ExecutorIMessageAlertSummarySchema } from './executor-imessage-status.js'
 import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
@@ -101,6 +102,10 @@ export const UserAlertKindSchema = z.enum([
   // or a running session finished a turn, failed or closed. The bell shows a
   // wait only while the session still waits, and opens the session's page.
   'executor_session',
+  // iMessage on a Mac, for its pairing owner: the Mac started lacking a
+  // permission or sign-in (`imessage-health:<executor>:<revision>`). The bell
+  // shows it while the cause stands and opens the computer's Overview.
+  'executor_imessage',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -256,6 +261,8 @@ export const UserAlertRecordSchema = z.object({
   // what happened. Optional so the previous build's rows still parse.
   executorId: z.string().uuid().nullable().optional(),
   executorFolderSync: ExecutorFolderSyncAlertSummarySchema.nullable().optional(),
+  // Present only on an `executor_imessage` row: what the Mac lacks.
+  executorIMessage: ExecutorIMessageAlertSummarySchema.nullable().optional(),
   // Present only on an `executor_session` row; optional so the previous
   // build's rows still parse.
   executorSession: ExecutorSessionAlertSummarySchema.nullable().optional(),

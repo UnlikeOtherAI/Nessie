@@ -354,5 +354,32 @@
       "change": "Non è stato possibile fare questa modifica. Riprova.",
       "stale": "È cambiato mentre guardavi. La schermata ora mostra lo stato attuale; scegli di nuovo."
     }
+  },
+  "imessage": {
+    "title": "iMessage",
+    "description": "Gli iMessage che arrivano in Messaggi su {{name}} arrivano in Nessie, e tu o il tuo assistente personale potete inviare iMessage a tuo nome. Li vedi solo tu.",
+    "switch": "Porta iMessage da {{name}} in Nessie",
+    "notMac": "iMessage funziona solo su un Mac.",
+    "onlyYours": "iMessage funziona solo su un Mac che è solo tuo. Prima scegli «Solo io» in Persone.",
+    "suspendedShared": "In pausa: questo Mac ora è condiviso. Scegli «Solo io» in Persone per usare di nuovo iMessage.",
+    "needsFullDiskAccess": "Nessie Computer non può leggere Messaggi su {{name}}. Sul Mac apri Impostazioni di Sistema › Privacy e sicurezza › Accesso completo al disco e attiva Nessie Computer.",
+    "needsAutomation": "Nessie Computer non può inviare tramite Messaggi. Su {{name}} apri Impostazioni di Sistema › Privacy e sicurezza › Automazione e consenti a Nessie Computer di controllare Messaggi.",
+    "notSignedIn": "Messaggi su {{name}} non ha eseguito l’accesso a iMessage. Apri Messaggi sul Mac ed esegui l’accesso.",
+    "waiting": "In attesa di una risposta da {{name}}. Nessie Computer deve essere in esecuzione lì.",
+    "offline": "{{name}} è spento, in stop o in pausa. I messaggi aspettano sul Mac e arrivano quando torna; fino ad allora l’invio non riesce.",
+    "workingLast": "Funziona. L’ultimo messaggio è arrivato {{ago}}.",
+    "workingNone": "Funziona. Da quando l’hai attivato non è arrivato alcun messaggio.",
+    "sending": "Gli agenti assegnati a questo computer inviano iMessage solo quando glielo chiedi nella tua conversazione. Un primo messaggio a chi non ti ha scritto attende la tua approvazione.",
+    "saveFailed": "La modifica non è stata salvata. Riprova.",
+    "address": "Indirizzo",
+    "addressWaiting": "In attesa che il Mac elenchi i suoi indirizzi",
+    "addressPhone": "Telefono {{address}}",
+    "addressEmail": "E-mail {{address}}",
+    "where": "I messaggi vanno a",
+    "whereClients": "Clienti e il mio assistente personale",
+    "whereAssistant": "Solo il mio assistente personale",
+    "sendsFromOther": "Messaggi su questo Mac inizia le nuove conversazioni da {{from}}, non da {{chosen}}, quindi un invio non partirebbe da {{chosen}}. In Messaggi › Impostazioni › iMessage imposta «Inizia nuove conversazioni da» su {{chosen}}, oppure scegli {{from}} qui.",
+    "openClients": "Apri in Clienti",
+    "sendingClients": "Rispondi da Clienti, e il tuo assistente personale invia quando glielo chiedi. Un primo messaggio di un agente a chi non ti ha scritto attende la tua approvazione. Questo canale lo vedi solo tu."
   }
 }

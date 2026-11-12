@@ -15,6 +15,8 @@ import {
   CommsWebReplyError,
   sendCommsWebReply,
   type CommsWebReplyErrorCode,
+  IMessageReplyError,
+  sendCommsIMessageReply,
 } from '@nessie/team-admin'
 import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
@@ -280,6 +282,30 @@ export const sendHumanCommsReply = async (
   if (link && endpoint?.provider === 'web') {
     const result = await sendWebReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
     return rememberTranslationSource(prisma, conversationId, input, result)
+  }
+  // iMessage from the owner's Mac: words only, and refused before anything is claimed
+  // when the Mac cannot send now, so the draft stays (docs/standards/imessage.md).
+  if (link && endpoint?.provider === 'imessage') {
+    if (input.attachmentIds.length > 0) {
+      throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'iMessage from Nessie sends words only')
+    }
+    const replyingTo = await findReplyTarget(prisma, conversationId, input)
+    await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
+    try {
+      const result = await sendCommsIMessageReply(prisma, {
+        organizationId: actor.tenant.organizationId, conversationId, streamId: input.streamId,
+        idempotencyKey: input.idempotencyKey, body: input.body, expectedRevision: input.expectedRevision,
+        expectedSendFenceRevision: input.expectedSendFenceRevision, inReplyToMessageId: input.inReplyToMessageId,
+        author: { kind: 'person', userId: actor.actor.actorId },
+        authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory),
+      })
+      return rememberTranslationSource(prisma, conversationId, input, result)
+    } catch (error) {
+      if (error instanceof IMessageReplyError) {
+        throw new CommsReplyFailure(error.code === 'MESSAGE_TOO_LONG' ? 422 : 409, error.code, error.message)
+      }
+      throw error
+    }
   }
   const files = await loadFiles(deps, actor, input)
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {

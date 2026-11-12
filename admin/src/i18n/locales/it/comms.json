@@ -523,7 +523,8 @@
       "web": "Visitatore del sito web"
     },
     "sms": "SMS",
-    "web": "Chat del sito web"
+    "web": "Chat del sito web",
+    "imessage": "iMessage"
   },
   "sort": {
     "label": "Ordina le conversazioni",

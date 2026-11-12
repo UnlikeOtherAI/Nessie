@@ -18,6 +18,7 @@ export const authorizeCommsEndpointReader = async (
       organizationId: true,
       teamId: true,
       monitorUserId: true,
+      ownerUserId: true,
       status: true,
       mailboxConnection: { select: { status: true, teamId: true } },
       grants: {
@@ -28,6 +29,8 @@ export const authorizeCommsEndpointReader = async (
   })
   if (
     !endpoint
+    // An owner-only channel (iMessage on a Mac) is its owner's alone.
+    || (endpoint.ownerUserId && endpoint.ownerUserId !== userId)
     || (namedMonitor && endpoint.monitorUserId !== userId)
     || !['active', 'read_only'].includes(endpoint.status)
     || endpoint.mailboxConnection?.teamId !== endpoint.teamId

@@ -46,7 +46,8 @@ export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
       <path d="M4 7l8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ) : provider === 'sms' ? <Icon name="phone" size="sm" />
-    : provider === 'web' ? (
+    // iMessage on the owner's Mac draws the same message mark as a website chat; the name tells them apart.
+    : provider === 'web' || provider === 'imessage' ? (
       <span className="inline-flex shrink-0 text-[color:var(--tx3)]" data-provider={provider}>
         <Icon name="message" size={size >= 16 ? 'md' : 'sm'} />
       </span>

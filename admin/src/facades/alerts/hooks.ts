@@ -167,6 +167,10 @@ export const getAlertLink = (
     // it: a facade sits below the navigation layer and cannot import it.
     return { to: `/admin/computers/${encodeURIComponent(alert.executorId)}?tab=sync` }
   }
+  if (alert.kind === 'executor_imessage' && alert.executorId) {
+    // The Mac's Overview, where its iMessage section names what to grant.
+    return { to: `/admin/computers/${encodeURIComponent(alert.executorId)}` }
+  }
   if (alert.kind === 'executor_session') {
     // The session's own page, where what it asks is answered. A row whose
     // summary could not be read still opens Dev rather than nothing.

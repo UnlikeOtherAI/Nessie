@@ -300,3 +300,8 @@ export {
   resolveExecutorSessionStartCandidate,
   type ExecutorSessionStartOutcome,
 } from './executor-session-start.js'
+export * from './imessage-state.js'
+export * from './imessage-person.js'
+export * from './imessage-intake.js'
+export * from './imessage-command.js'
+export * from './imessage-outbox.js'

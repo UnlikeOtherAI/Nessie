@@ -94,6 +94,9 @@ export const getDisplayName = (
   const metadata = entry.metadata as Record<string, unknown> | null
   if (!entry.userId && !entry.agentId && metadata?.personalSmsPassive === true
     && typeof metadata.personalSmsSenderAddress === 'string') return metadata.personalSmsSenderAddress
+  // An iMessage from the owner's Mac (docs/standards/imessage.md), labelled the same way.
+  if (!entry.userId && !entry.agentId && metadata?.personalIMessagePassive === true
+    && typeof metadata.personalIMessageSenderAddress === 'string') return metadata.personalIMessageSenderAddress
   if (entry.role === 'assistant') {
     return personalAssistantDisplayName ?? messageAgent?.name ?? assistantFallbackName
   }

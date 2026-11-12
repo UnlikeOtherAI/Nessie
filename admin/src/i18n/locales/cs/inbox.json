@@ -135,6 +135,12 @@
       "computerOnly": "{{reason}}: relace programování na počítači {{computer}}",
       "unnamed": "{{reason}}: relace programování",
       "unknown": "Relace programování vyžaduje vaši pozornost"
+    },
+    "imessageHealth": {
+      "needs_full_disk_access": "iMessage na vašem Macu potřebuje pro Nessie Computer úplný přístup k disku",
+      "needs_automation": "iMessage na vašem Macu potřebuje povolení ovládat Zprávy",
+      "messages_not_signed_in": "Zprávy na vašem Macu nejsou přihlášené k iMessage",
+      "sends_from_other_address": "Zprávy na vašem Macu zahajují nové konverzace z jiné adresy, než jste zvolili"
     }
   }
 }

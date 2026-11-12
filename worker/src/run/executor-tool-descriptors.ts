@@ -203,6 +203,19 @@ const inputSchemaFor = (operationKey: string): Record<string, unknown> | null =>
       return { additionalProperties: false, properties: {}, type: 'object' }
     case 'sandbox.stop':
       return { additionalProperties: false, properties: {}, type: 'object' }
+    case 'imessage.send':
+      return {
+        additionalProperties: false,
+        properties: {
+          text: { maxLength: 4_000, minLength: 1, type: 'string' },
+          to: {
+            description: 'A phone number in international form (+447700900123) or an email address.',
+            maxLength: 254, minLength: 3, type: 'string',
+          },
+        },
+        required: ['to', 'text'],
+        type: 'object',
+      }
     default:
       // A descriptor alone cannot enable an operation. Add its hardened
       // companion backend and exact model schema before it is reachable.
