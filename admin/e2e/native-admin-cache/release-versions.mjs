@@ -145,6 +145,19 @@ for (const [device, options] of Object.entries({
     await popup().waitFor({ state: 'hidden' })
     await advanceCooldown()
 
+    if (!before) {
+      await page.goto(`${fixture.origin}/channels`)
+      await row().waitFor()
+      // Native avatars use the same production bridge to open the shared menu.
+      await page.evaluate(() => window.__nessieToggleAccountMenu())
+      const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
+      await menu.getByRole('button', { name: 'Update', exact: true }).click()
+      await popup().waitFor()
+      await popup().getByText('1.0.1', { exact: true }).waitFor()
+      await popup().getByRole('button', { name: decline, exact: true }).click()
+      await popup().waitFor({ state: 'hidden' })
+    }
+
     // Re-enter the conversation through the real sidebar after a full page reload.
     await page.goto(`${fixture.origin}/channels`)
     await row().waitFor()
