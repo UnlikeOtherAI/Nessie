@@ -94,7 +94,6 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const showMobileSessionImport = sessionState === 'unauthenticated' && !enterpriseEntry && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
   // Someone already inside the desktop or mobile shell has the app. That app is
@@ -262,11 +261,6 @@ export const LoginPage = () => {
     <>
       <SignInSurface
         aside={aside}
-        // Clear the floating session-import control in the mobile WebView so it
-        // never covers the last row of the column.
-        columnStyle={showMobileSessionImport ? {
-          paddingBottom: 'calc(3.5rem + env(safe-area-inset-bottom, 0px))',
-        } : undefined}
         footerLabel={t('footer.label')}
         // The mobile shell opens no outside page, so it has no link to offer.
         footerLinks={isReactNativeWebView() ? undefined : <LoginFooterLinks showDownloads={showDownloads} />}
@@ -284,6 +278,9 @@ export const LoginPage = () => {
           />
         )}
         productName="Nessie"
+        // The session import below floats in the bottom-right corner, over the
+        // footer's band: the footer ends before it, in a browser and in a shell.
+        reserveCornerControl={!enterpriseEntry}
         reserveWindowControls={isDesktopApp()}
         signInLabel={t('surface.signInRegion')}
         title={addingAccount ? t('accounts.addTitle') : t('surface.title')}

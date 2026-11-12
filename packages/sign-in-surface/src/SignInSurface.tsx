@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 export type SignInSurfaceProps = {
   /** The product mark, already sized: an `<img className="signin-wordmark-mark">`. */
@@ -23,7 +23,8 @@ export type SignInSurfaceProps = {
   languageControl?: ReactNode
   /** Keep the leading top lane clear for desktop window controls. */
   reserveWindowControls?: boolean
-  columnStyle?: CSSProperties
+  /** The host floats a round control in the bottom-right corner; keep the footer clear of it. */
+  reserveCornerControl?: boolean
   className?: string
 }
 
@@ -36,25 +37,26 @@ export const SignInSurface = ({
   aside,
   children,
   className,
-  columnStyle,
   footerLabel,
   footerLinks,
   languageControl,
   lede,
   logo,
   productName,
+  reserveCornerControl = false,
   reserveWindowControls = false,
   signInLabel = 'Sign in',
   title,
 }: SignInSurfaceProps) => (
   <main
     className={[
-      'signin-page', reserveWindowControls && 'signin-page-window-controls', className,
+      'signin-page', reserveWindowControls && 'signin-page-window-controls',
+      reserveCornerControl && 'signin-page-corner-control', className,
     ].filter(Boolean).join(' ')}
   >
     <div className={aside ? 'signin-stage signin-stage-with-aside' : 'signin-stage'}>
       <section aria-label={signInLabel} className="signin-auth">
-        <div className="signin-column" style={columnStyle}>
+        <div className="signin-column">
           <span className="signin-wordmark">
             {logo}
             <span>{productName}</span>
