@@ -113,7 +113,8 @@ const RememberedEntryIdentity = ({ basename }: { basename: string }) => {
   const teamAddress = host?.kind === 'team' || (host?.kind === 'organisation' && teamPath !== '')
   const [remembered] = useState(() => (teamAddress
     ? readEntryIdentity({ origin: window.location.origin, teamPath }) : null))
-  useEntryAddressIdentity(token || incomingEntry ? remembered : null)
+  // An entry that was refused is no longer arriving, and names nothing.
+  useEntryAddressIdentity(token || incomingEntry?.isPending() ? remembered : null)
   return null
 }
 

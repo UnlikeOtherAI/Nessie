@@ -8424,21 +8424,20 @@ select.admin-input.admin-input-compact {
   opacity: 1;
   transition: opacity 200ms ease;
   inset: 0;
-  /* What the stage covers is taken out of reach by `inert`
-     (layouts/entry/EntryStage.tsx), not by the stage: it takes no pointer
-     itself, so the undecorated desktop window's drag area and resize edges
-     still answer beneath it. Only the card does. */
-  pointer-events: none;
-}
-
-.entry-stage .team-opening__card {
-  pointer-events: auto;
 }
 
 /* Inside the undecorated desktop window the stage is the frame's own: clipped
-   to its silhouette, with the window's controls drawn above it. */
+   to its silhouette, with the window's controls drawn above it. There it takes
+   no pointer itself, so the frame's drag area and resize edges still answer
+   beneath it; what it covers is out of reach because it is `inert`
+   (layouts/entry/EntryStage.tsx). Only the card takes a click. */
 .desktop-window-frame .entry-stage {
   position: absolute;
+  pointer-events: none;
+}
+
+.desktop-window-frame .entry-stage .team-opening__card {
+  pointer-events: auto;
 }
 
 html[data-entry-stage] .desktop-window-frame-controls {
