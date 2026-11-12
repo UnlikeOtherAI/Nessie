@@ -82,7 +82,11 @@ changed account/team/assurance, matching completion, concurrent claims, replay
 and denial for every shared callback family. Existing native proof tests remain
 in the gate. The original-authority PostgreSQL suite uses real encrypted UOA
 assurance custody to verify renewal under the original reference succeeds and
-a healthy successor login cannot replace it. The browser journey clicks real card controls at 390 and 1280 px,
+a healthy successor login cannot replace it. Card reads use that same prepared
+authority with zero local organisation/team membership copies, then check the
+product conversation membership. Serialized actors, later-login substitution,
+withdrawn conversation access and revoked original custody cannot read the card.
+The browser journey clicks real card controls at 390 and 1280 px,
 including blocked popup, reload, retry, cancel, denied consent and ready state.
 Both journeys capture no screenshots by default. The recovery runner accepts
 `--capture` for planned evidence only; every captured image counts toward the

@@ -52,7 +52,6 @@ const requestRow = {
   failureCode: null,
   id: requestId,
   mcpInstance: null,
-  requestedByUser: { organizationMembers: [{ id: 'membership' }] },
   selectedCatalogEntryId: null,
   status: 'offered',
   thread: {
@@ -147,7 +146,7 @@ test('a completed sign-in with a failed MCP probe keeps its specific failure', a
   assert.equal(card?.candidates[0]?.authMethod, 'oauth2')
 })
 
-test('an active app is ready only while the Personal Assistant keeps its app access', async () => {
+test('an active team app is ready only while the Personal Assistant keeps its app access', async () => {
   const registryEntryId = '00000000-0000-4000-8000-000000000008'
   const tool = {
     description: 'Create a Linear issue.',
@@ -160,8 +159,10 @@ test('an active app is ready only while the Personal Assistant keeps its app acc
   }
   const connectedRow = {
     ...requestRow,
+    consentSnapshot: { ...requestRow.consentSnapshot,
+      scope: { label: 'Team', scopeType: 'team', scopeId: teamId } },
     agent: { ...requestRow.agent, toolPolicy: {} },
-    mcpInstance: { lifecycleState: 'active', toolRegistryEntries: [tool], scopeType: 'user', scopeId: userId },
+    mcpInstance: { lifecycleState: 'active', toolRegistryEntries: [tool], scopeType: 'team', scopeId: teamId },
     selectedCatalogEntryId: appId,
     status: 'awaiting_grant' as const,
   }

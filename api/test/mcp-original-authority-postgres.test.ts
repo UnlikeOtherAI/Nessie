@@ -11,6 +11,7 @@ import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 import { bindOutboundOAuth, bindingDigest } from '../src/services/outbound-oauth-binding.js'
 import { registerBoundOAuthCallback } from '../src/routes/outbound-oauth-callback.js'
 import { createApiResponse } from '../src/lib/api.js'
+import { getAppConnectionRequestPresenter } from '../src/services/app-connection-request-presenter.js'
 
 import { captureOAuthAuthority, prepareOAuthAuthority } from '../../packages/mcp-manage/src/mcp-oauth-authority.js'
 import { createOAuthCallbackWriter } from '../../packages/mcp-manage/src/mcp-oauth-callback-write.js'
@@ -159,6 +160,50 @@ databaseTest('browser completion retains real original assurance through renewal
       await app.close()
       await f.prisma.outboundOAuthBinding.deleteMany({ where: { organizationId: f.id } })
     }
+  })
+})
+
+databaseTest('chat cards consume original UOA authority without local membership copies', async () => {
+  await withAuthority(async f => {
+    const channel = await f.prisma.channel.create({ data: { organizationId: f.id, projectId: f.id,
+      teamId: f.id, slug: randomUUID(), label: 'Setup', members: { create: { userId: f.id } } } })
+    const thread = await f.prisma.thread.create({ data: { channelId: channel.id } })
+    const agent = await f.prisma.agent.create({ data: { organizationId: f.id, name: 'Assistant',
+      agentKind: 'shared', bindings: { create: { channelId: channel.id } } } })
+    const run = await f.prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    const message = await f.prisma.message.create({ data: { threadId: thread.id, agentId: agent.id,
+      role: 'assistant', content: 'Connect the fixture app.' } })
+    const request = await f.prisma.agentAppConnectionRequest.create({ data: {
+      organizationId: f.id, requestedByUserId: f.id, threadId: thread.id, agentId: agent.id,
+      originRunId: run.id, messageId: message.id, mcpInstanceId: f.instance.id,
+      selectedCatalogEntryId: f.instance.catalogEntryId, candidateCatalogEntryIds: [f.instance.catalogEntryId],
+      scopeType: 'team', scopeId: f.id, expiresAt: new Date(Date.now() + 60_000), offerCooldownUntil: new Date(),
+      resumeState: { actorContext: JSON.parse(JSON.stringify(f.original)) },
+      consentSnapshot: { agent: { id: agent.id, name: agent.name },
+        scope: { label: 'Team', scopeType: 'team', scopeId: f.id },
+        candidates: [{ catalogEntryId: f.instance.catalogEntryId, displayName: 'Fixture app', authMethod: 'oauth2',
+          capabilityCount: 0, iconUrl: null, shortDescription: '', trustLevel: 'unknown' }] },
+    } })
+    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.id } }), 0)
+    assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.id } }), 0)
+    const actor = await f.prepare()
+    assert.equal((await getAppConnectionRequestPresenter(f.prisma, actor, request.id))?.action, 'reconnect')
+    await assert.rejects(getAppConnectionRequestPresenter(f.prisma,
+      AuthorizedActionContextSchema.parse(JSON.parse(JSON.stringify(actor))), request.id),
+    error => (error as { authorityStatus?: string }).authorityStatus === 'unavailable')
+    const successor = await prepareActorHumanAuthority(f.admission, { ...f.original,
+      actionContext: { ...f.original.actionContext, uoaIdentity: await f.issueSuccessor() } }, { fresh: true })
+    assert.equal(successor.decision.status, 'allowed')
+    assert.equal(await getAppConnectionRequestPresenter(f.prisma, successor.actorContext!, request.id), null)
+    await f.prisma.channelMember.deleteMany({ where: { channelId: channel.id, userId: f.id } })
+    assert.equal(await getAppConnectionRequestPresenter(f.prisma, actor, request.id), null)
+    await f.prisma.channelMember.create({ data: { channelId: channel.id, userId: f.id } })
+    assert.ok(await getAppConnectionRequestPresenter(f.prisma, actor, request.id))
+    await f.prisma.uoaAssuranceCredential.update({ where: { id: f.custody.identity.assuranceCredentialId },
+      data: { revokedAt: new Date() } })
+    assert.equal(await getAppConnectionRequestPresenter(f.prisma, actor, request.id), null)
+    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.id } }), 0)
+    assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.id } }), 0)
   })
 })
 

@@ -47,7 +47,7 @@ databaseTest('connector tools post one exact chat card; browser proof, recipient
     tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   } as AuthorizedActionContext
   const catalog = await prisma.mcpCatalogEntry.create({ data: {
-    name: `chat-${randomUUID()}`, label: 'Calendar', protocol: 'http', authMethod: 'oauth2',
+    name: `chat-${randomUUID()}`, label: 'Calendar', description: 'Fixture calendar', protocol: 'http', authMethod: 'oauth2',
     authConfig: { method: 'oauth2', authorizationUrl: 'https://example.com/authorize',
       tokenUrl: 'https://example.com/token', clientId: 'test-client' },
     defaultTransportConfig: { transport: 'http', url: 'https://example.com/mcp' },

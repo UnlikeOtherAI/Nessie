@@ -158,14 +158,6 @@ export const getAppConnectionRequestPresenter = async (
           },
         },
       },
-      requestedByUser: {
-        select: {
-          organizationMembers: {
-            where: { organizationId, deactivatedAt: null },
-            select: { id: true },
-          },
-        },
-      },
       selectedCatalogEntryId: true,
       status: true,
       thread: {
@@ -193,8 +185,6 @@ export const getAppConnectionRequestPresenter = async (
       || stableJsonStringify(action.uoaIdentity ?? null)
         !== stableJsonStringify(actorContext.actionContext.uoaIdentity ?? null)) return null
   }
-  if (request.requestedByUser.organizationMembers.length !== 1) return null
-
   const snapshot = AppConnectionRequestConsentSnapshotSchema.safeParse(request.consentSnapshot)
   if (!snapshot.success || snapshot.data.agent.id !== request.agentId) return null
   if (
