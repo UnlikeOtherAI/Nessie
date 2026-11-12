@@ -12,6 +12,8 @@ least every 30 seconds; the caller renews again after pacing and after resolving
 the original authorizer's assurance, immediately before each upstream request.
 UOA requests remain bounded by the existing transport timeout. Losing the lease
 stops the attempt; a late failure cannot change its successor's grant or rule health.
+The pacer's renewal callback runs before each slot attempt; a renewal refusal
+propagates before the pacing store is consulted and never becomes a fail-open admission.
 
 A completed ledger row returns `replayed_grant`, not `granted`. New successful
 settlements save an audit intent and, for reconciliation, the originating run ID.

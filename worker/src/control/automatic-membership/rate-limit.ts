@@ -125,7 +125,6 @@ export const DEFAULT_UPSTREAM_PACING: UpstreamPacing = {
  */
 export const drawUpstreamCeilingMs = (
   pacing: UpstreamPacing = DEFAULT_UPSTREAM_PACING,
-  renewLease?: () => Promise<void>,
 ): number => {
   const spread = Math.max(0, pacing.maxCeilingMs - pacing.minCeilingMs)
   return pacing.minCeilingMs + Math.floor(Math.random() * spread)
@@ -334,6 +333,7 @@ export const awaitUpstreamSlot = async (
   store: RateLimitWindowStore,
   organizationId: string,
   pacing: UpstreamPacing = DEFAULT_UPSTREAM_PACING,
+  renewLease?: () => Promise<void>,
 ): Promise<UpstreamAdmission> => {
   const startedAt = Date.now()
   const ceilingMs = drawUpstreamCeilingMs(pacing)
