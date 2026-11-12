@@ -404,9 +404,15 @@ Consequences worth knowing:
   recorded reason) from the moment it lands until the swap completes. The rule
   is enforced, not aspirational:
   - `scripts/lint-migrations.mjs` fails any migration in the tree containing
-    `DROP COLUMN`, `DROP TABLE`, or `SET NOT NULL` that is not listed in
+    `DROP COLUMN`, `DROP TABLE`, `SET NOT NULL`, or a direct `NULL` backfill
+    of a column whose `NOT NULL` constraint it drops, unless it is listed in
     `api/prisma/deploy-incompatible-migrations.json` (comments and string
     literals are parsed out, so prose never trips it).
+    Making a required field nullable does not make old generated clients able
+    to read null values. The model-tier migration is listed for this reason:
+    it clears legacy provider/model fields before the new clients take over.
+    This gate recognizes direct top-level updates, not arbitrary SQL expressions
+    or function bodies; review other backfills for the same compatibility risk.
   - `redeploy.sh` reads that same manifest and, while **any** listed migration
     is still pending in `_prisma_migrations`, drains every current and
     pre-rename API/worker container before Prisma runs, verifies none remain,

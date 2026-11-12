@@ -150,5 +150,9 @@
   {
     "migration": "20261106160000_remove_board_style",
     "reason": "Drops boards.style and BoardStyle, which the previous generated API and worker clients still select and write. Drain old replicas before migration to prevent P2022 failures on board reads and creation."
+  },
+  {
+    "migration": "20261110090000_model_tiers_and_residency",
+    "reason": "Backfills model_subscription_agent_grants.provider and model to NULL after dropping NOT NULL. Previous generated API and worker clients require strings and old grant writers lack model-tier semantics, so drain every old replica before this backfill."
   }
 ]

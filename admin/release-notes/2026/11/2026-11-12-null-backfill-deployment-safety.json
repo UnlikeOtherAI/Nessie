@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Stop older servers before incompatible model-grant backfills",
+  "changes": [
+    "Deployment now stops older API and worker processes before the model-tier migration clears fields their database clients require. A migration check catches direct NULL backfills after dropping NOT NULL. This internal change does not alter app controls."
+  ]
+}

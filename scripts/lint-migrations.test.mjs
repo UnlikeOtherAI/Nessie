@@ -53,6 +53,53 @@ ALTER TABLE "notes" ADD COLUMN "body2" TEXT;
   assert.deepEqual(incompatibleClauses(sql), [])
 })
 
+test('relaxing nullability and backfilling the old required field requires a drain', () => {
+  const sql = `
+ALTER TABLE "public"."grants" ALTER COLUMN "provider" DROP NOT NULL;
+UPDATE grants g SET tier = COALESCE((SELECT tier FROM choices WHERE id = g.id), 'medium'),
+  provider = NULL WHERE subscription_id IS NULL;
+`
+  assert.deepEqual(incompatibleClauses(sql), ['NULL BACKFILL AFTER DROP NOT NULL'])
+  assert.ok(deployCompatibilityViolation('20990101000000_null_backfill', sql, new Set()))
+  assert.equal(deployCompatibilityViolation('20990101000000_null_backfill', sql,
+    new Set(['20990101000000_null_backfill'])), null)
+})
+
+test('nullable expansion and unrelated NULL writes do not imply an old-reader backfill', () => {
+  const expand = 'ALTER TABLE grants ALTER COLUMN provider DROP NOT NULL;'
+  for (const write of [
+    '',
+    'UPDATE other_grants SET provider = NULL;',
+    'UPDATE grants SET note = NULL;',
+    "UPDATE grants SET provider = 'NULL';",
+    'UPDATE grants SET tier = (SELECT tier, provider = NULL FROM choices);',
+    '-- UPDATE grants SET provider = NULL;',
+    'CREATE FUNCTION clear() RETURNS void AS $$ UPDATE grants SET provider = NULL; $$ LANGUAGE SQL;',
+  ]) assert.deepEqual(incompatibleClauses(`${expand}\n${write}`), [], write)
+})
+
+test('the shipped model-tier NULL backfill is detected and manifest-listed', () => {
+  const name = '20261110090000_model_tiers_and_residency'
+  const sql = readFileSync(join(migrationsDir, name, 'migration.sql'), 'utf8')
+  assert.ok(incompatibleClauses(sql).includes('NULL BACKFILL AFTER DROP NOT NULL'))
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  assert.ok(manifest.some((entry) => entry.migration === name))
+  assert.equal(deployCompatibilityViolation(name, sql, new Set(manifest.map((entry) => entry.migration))), null)
+})
+
+test('backfill detection preserves quoted identifiers and distinguishes schemas', () => {
+  assert.deepEqual(incompatibleClauses(`
+ALTER TABLE grants ALTER COLUMN "where,from" DROP NOT NULL;
+UPDATE grants SET "where,from" = NULL::text RETURNING id;
+`), ['NULL BACKFILL AFTER DROP NOT NULL'])
+  for (const table of ['other.grants', '"public.grants"', '"GRANTS"']) {
+    assert.deepEqual(incompatibleClauses(`
+ALTER TABLE grants ALTER COLUMN provider DROP NOT NULL;
+UPDATE ${table} SET provider = NULL;
+`), [], table)
+  }
+})
+
 test('splitting survives quoted semicolons and keeps quoted identifiers', () => {
   const statements = splitStatements(`
 INSERT INTO "notes" ("body") VALUES ('a;b');

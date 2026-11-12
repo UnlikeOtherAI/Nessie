@@ -17,7 +17,8 @@
 //
 // Hard fail: any migration in the tree whose statements are incompatible with
 // the previous release's Prisma clients (DROP COLUMN, DROP TABLE, SET NOT
-// NULL) must be listed in api/prisma/deploy-incompatible-migrations.json.
+// NULL, or a NULL backfill after dropping NOT NULL) must be listed in
+// api/prisma/deploy-incompatible-migrations.json.
 // `prisma migrate deploy` runs BEFORE the container swap, while the previous
 // build's API and worker replicas still serve; the generated client selects
 // every scalar column, so a dropped column fails every old replica with P2022
@@ -174,14 +175,84 @@ export function splitStatements(sql) {
   return statements;
 }
 
+const SQL_IDENTIFIER = '(?:"(?:[^"]|"")+"|[A-Za-z_][A-Za-z_0-9$]*)';
+const SQL_RELATION = `${SQL_IDENTIFIER}(?:\\s*\\.\\s*${SQL_IDENTIFIER})?`;
+
+function identifierKey(value) {
+  return value.match(new RegExp(SQL_IDENTIFIER, 'g')).map((part) =>
+    part.startsWith('"') ? part.slice(1, -1).replaceAll('""', '"') : part.toLowerCase()).join('.');
+}
+
+function relationKey(value) {
+  const parts = value.match(new RegExp(SQL_IDENTIFIER, 'g')).map(identifierKey);
+  if (parts.length === 2 && parts[0] === 'public') parts.shift();
+  return JSON.stringify(parts);
+}
+
+// Ignore nested expressions when finding top-level UPDATE assignments. A
+// comparison inside a subquery is not a write to the column it mentions.
+function topLevelSql(sql) {
+  let depth = 0;
+  let quoted = false;
+  let result = '';
+  for (let i = 0; i < sql.length; i += 1) {
+    const char = sql[i];
+    if (char === '"') quoted = !quoted;
+    if (!quoted && char === '(') depth += 1;
+    result += depth === 0 ? char : ' ';
+    if (!quoted && char === ')') depth -= 1;
+  }
+  return result;
+}
+
+function updateAssignments(sql) {
+  const flat = topLevelSql(sql);
+  const assignments = [];
+  let start = 0;
+  for (const match of flat.matchAll(/"(?:[^"]|"")*"|,|\b(?:FROM|WHERE|RETURNING)\b/gi)) {
+    if (match[0].startsWith('"')) continue;
+    assignments.push(flat.slice(start, match.index));
+    if (match[0] !== ',') return assignments;
+    start = match.index + 1;
+  }
+  assignments.push(flat.slice(start));
+  return assignments;
+}
+
+function hasNullabilityBackfill(statements) {
+  const relaxed = new Map();
+  for (const statement of statements) {
+    const table = new RegExp(`^\\s*ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?(${SQL_RELATION})`, 'i')
+      .exec(statement)?.[1];
+    if (!table) continue;
+    const columns = relaxed.get(relationKey(table)) ?? new Set();
+    const pattern = new RegExp(`\\bALTER\\s+(?:COLUMN\\s+)?(${SQL_IDENTIFIER})\\s+DROP\\s+NOT\\s+NULL\\b`, 'gi');
+    for (const match of statement.matchAll(pattern)) columns.add(identifierKey(match[1]));
+    relaxed.set(relationKey(table), columns);
+  }
+  for (const statement of statements) {
+    const update = new RegExp(`^\\s*UPDATE\\s+(?:ONLY\\s+)?(${SQL_RELATION})\\s+`
+      + `(?:(?:AS\\s+)?${SQL_IDENTIFIER}\\s+)?SET\\s+([\\s\\S]+)$`, 'i').exec(statement);
+    const columns = update && relaxed.get(relationKey(update[1]));
+    if (!columns?.size) continue;
+    for (const assignment of updateAssignments(update[2])) {
+      const column = new RegExp(`^\\s*(${SQL_IDENTIFIER})\\s*=\\s*NULL\\b`, 'i').exec(assignment)?.[1];
+      if (column && columns.has(identifierKey(column))) return true;
+    }
+  }
+  return false;
+}
+
 // The incompatible clauses a migration's SQL actually executes, deduped.
 export function incompatibleClauses(sql) {
   const found = new Set();
-  for (const statement of splitStatements(sql)) {
+  const statements = splitStatements(sql);
+  for (const statement of statements) {
     for (const { label, pattern } of INCOMPATIBLE_CLAUSES) {
       if (pattern.test(statement)) found.add(label);
     }
   }
+  if (hasNullabilityBackfill(statements)) found.add('NULL BACKFILL AFTER DROP NOT NULL');
   return [...found];
 }
 
@@ -302,7 +373,7 @@ function main() {
     console.error('lint-migrations: deploy-compatibility violations:');
     for (const violation of compatibilityViolations) console.error(`  error: ${violation}`);
     console.error(
-      '\nA migration that drops a column or table, or sets NOT NULL, runs while the previous\n'
+      '\nAn incompatible migration, including a required-field NULL backfill, runs while the previous\n'
       + 'release\'s API and worker replicas still serve; their generated clients fail against\n'
       + 'the new schema for the whole build+swap window. Either split the change into\n'
       + `expand/backfill/contract across two releases (see ${EXPAND_CONTRACT_EXAMPLE}), or add\n`
