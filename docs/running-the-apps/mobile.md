@@ -782,8 +782,9 @@ NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/tmp/recovery-web/node_modules" \
   pnpm --filter @nessie/mobile test:e2e:connection-recovery
 ```
 
-Screenshots are saved outside the worktree under `/tmp/nessie-connection-recovery`
-(`NESSIE_RECOVERY_ARTIFACTS` overrides it). Browser proof covers the screen and
+Screenshots are disabled by default. Pass `--capture` to save nine images under
+`/tmp/nessie-connection-recovery` (`NESSIE_RECOVERY_ARTIFACTS` overrides it);
+include them in the PR's screenshot budget. Browser proof covers the screen and
 JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
 physical-device offline/reconnect check remains distinct from this preview.
 Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.
