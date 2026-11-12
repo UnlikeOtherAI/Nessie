@@ -21,11 +21,15 @@ for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height
   page.setDefaultTimeout(30_000)
   const popup = page.getByRole('dialog', { name: 'Update Nessie?', exact: true })
   const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
-  const openMenu = async () => {
+  const toggleMenu = async () => {
     const avatar = page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first()
     if (await page.evaluate(() => typeof window.__nessieToggleAccountMenu === 'function')) {
       await page.evaluate(() => window.__nessieToggleAccountMenu())
     } else await avatar.click()
+  }
+  const openMenu = async () => {
+    if (await menu.isVisible()) return
+    await toggleMenu()
     await menu.waitFor()
   }
   try {
@@ -34,7 +38,8 @@ for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height
     await waitForNativeCache(page, original)
     await openMenu()
     assert.equal(await menu.getByRole('button', { name: 'Update', exact: true }).count(), 0)
-    await page.keyboard.press('Escape')
+    await toggleMenu()
+    await menu.waitFor({ state: 'hidden' })
     await writeFile(resolve(directory, 'native-cache-release.txt'), 'user menu update')
     await writeNativeAdminBundle(directory)
     const latest = JSON.parse(await readFile(pointer, 'utf8')).version
