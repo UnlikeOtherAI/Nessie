@@ -199,8 +199,7 @@
       "<strong>The rules live on the computer.</strong> Folders, programs, websites and local apps are set in Nessie Computer and nowhere else. Nessie decides which people and agents in the team may use the computer.",
       "<strong>Terminals are watched, not typed into.</strong> A plain command window shows its live screen in Nessie; nobody can type into it from Nessie.",
       "<strong>Each team stands alone.</strong> A computer connected to one team never appears in another, even for the same person.",
-      "<strong>Watching does not start anything.</strong> Opening a session only reads it. Only the person who connected the computer can press <strong>Close</strong>.",
-      "<strong>Temporary access checks can be retried.</strong> If Nessie cannot verify your access, wait and try again. This does not remove the computer or change who can use it."
+      "<strong>Watching does not start anything.</strong> Opening a session only reads it. Only the person who connected the computer can press <strong>Close</strong>."
     ],
     "more": "For how Nessie Computer keeps a machine safe, see <computers>Nessie Computer</computers>. To install it, see <setup>Set up Nessie Computer</setup>. For the bigger picture, read <article>Software development with Nessie</article>."
   },

@@ -1,7 +1,0 @@
-{
-  "schema": 1,
-  "title": "Keep temporary Computer access failures retryable",
-  "changes": [
-    "An expired or temporarily unavailable access check now asks for a retry instead of treating the person's Computer access as revoked. Revoked credentials and permissions remain refused."
-  ]
-}
