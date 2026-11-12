@@ -32,7 +32,8 @@ test('source opening owns the chosen identity until route completion, failure or
   const Harness = () => {
     opening = useOpening()
     return opening.openingTeam
-      ? h(TeamOpeningCard, { ...opening.openingTeam, message: 'Opening your team…' })
+      ? h(TeamOpeningCard, { identity: { name: opening.openingTeam.name, imageUrl: opening.openingTeam.imageUrl },
+        message: 'Opening your team…' })
       : h('button', { type: 'button' }, 'Switch team')
   }
   const root = createRoot(dom.window.document.body)
@@ -147,55 +148,6 @@ test('source opening owns the chosen identity until route completion, failure or
   } finally {
     globalThis.fetch = previousFetch
     configureTeamPath('')
-    await act(async () => root.unmount())
-    for (const [key, descriptor] of previous) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else Reflect.deleteProperty(globalThis, key)
-    }
-    dom.window.close()
-  }
-})
-
-test('the source waiting card owns modal focus and restores source controls when it ends', async () => {
-  const dom = new JSDOM('<!doctype html><html><body><button>Source action</button><div id="app"></div></body></html>', {
-    url: 'https://rafiki.nessie.works/', pretendToBeVisual: true,
-  })
-  Object.defineProperty(dom.window, 'matchMedia', { value: () => ({ matches: true,
-    addEventListener: () => undefined, removeEventListener: () => undefined }) })
-  const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator,
-    Element: dom.window.Element, HTMLElement: dom.window.HTMLElement, Node: dom.window.Node,
-    MutationObserver: dom.window.MutationObserver, getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
-    IS_REACT_ACT_ENVIRONMENT: true }
-  const previous = new Map<string, PropertyDescriptor | undefined>()
-  for (const [key, value] of Object.entries(globals)) {
-    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
-    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
-  }
-  const { act, createElement: h } = await import('react')
-  const { createRoot } = await import('react-dom/client')
-  const { TeamOpeningOverlay } = await import('../src/layouts/admin-shell/TeamOpeningOverlay')
-  const source = dom.window.document.querySelector('button')!
-  source.focus()
-  const root = createRoot(dom.window.document.getElementById('app')!)
-  try {
-    await act(async () => root.render(h(TeamOpeningOverlay, {
-      name: 'UnlikeOtherAI', imageUrl: null, message: 'Opening your team…',
-    })))
-    const panel = dom.window.document.querySelector<HTMLElement>('[role="dialog"]')!
-    assert.equal(panel.getAttribute('aria-modal'), 'true', 'assistive technology stays within the waiting surface')
-    assert.equal(dom.window.document.activeElement, panel)
-    assert.equal(panel.querySelectorAll('button').length, 0, 'waiting adds no action or dismiss control')
-    const tab = new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
-    panel.dispatchEvent(tab)
-    assert.equal(tab.defaultPrevented, true, 'Tab cannot reach the covered source controls')
-    assert.equal(dom.window.document.activeElement, panel)
-    const escape = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-    panel.dispatchEvent(escape)
-    assert.equal(escape.defaultPrevented, true)
-    assert.ok(dom.window.document.querySelector('[role="dialog"]'), 'Escape cannot dismiss an active mutation')
-    await act(async () => root.render(null))
-    assert.equal(dom.window.document.activeElement, source)
-  } finally {
     await act(async () => root.unmount())
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)

@@ -35,18 +35,34 @@ const EntryWaitingCard = ({ identity, landmark, children }: {
 }
 
 /**
- * Menus and dialogs are portalled beside the app's root, outside the content
- * the stage covers. While the stage is up they are covered too, so they are
- * taken out of reach with it and given back when it comes down.
+ * Menus, dialogs and toasts are portalled beside the app's root, outside the
+ * content the stage covers. While the stage is up they are covered too, so
+ * they are taken out of reach with it — one that opens during the wait as
+ * well — and given back when it comes down.
  */
 const coverPortals = (stage: HTMLElement): (() => void) => {
-  const covered: Element[] = []
-  for (const element of Array.from(document.body.children)) {
-    if (element.contains(stage) || element.hasAttribute('inert')) continue
+  const covered = new Set<Element>()
+  const cover = (element: Element): void => {
+    if (element.contains(stage) || element.hasAttribute('inert')) return
     element.setAttribute('inert', '')
-    covered.push(element)
+    element.setAttribute('data-entry-covered', '')
+    covered.add(element)
   }
-  return () => covered.forEach((element) => element.removeAttribute('inert'))
+  Array.from(document.body.children).forEach(cover)
+  const arrivals = typeof MutationObserver === 'undefined' ? null : new MutationObserver((records) => {
+    for (const record of records) record.addedNodes.forEach((node) => { if (node instanceof Element) cover(node) })
+  })
+  arrivals?.observe(document.body, { childList: true })
+  // The undecorated desktop window draws its controls above a stage that is up.
+  document.documentElement.setAttribute('data-entry-stage', '')
+  return () => {
+    arrivals?.disconnect()
+    document.documentElement.removeAttribute('data-entry-stage')
+    covered.forEach((element) => {
+      element.removeAttribute('inert')
+      element.removeAttribute('data-entry-covered')
+    })
+  }
 }
 
 const EntryStageSurface = ({ store }: { store: EntryStageStore }) => {
@@ -130,7 +146,10 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
     // A document restored from the page cache is showing again, not leaving.
     const restored = (event: PageTransitionEvent) => { if (event.persisted) store.arrive() }
     window.addEventListener('pageshow', restored)
-    return () => window.removeEventListener('pageshow', restored)
+    return () => {
+      window.removeEventListener('pageshow', restored)
+      store.dispose()
+    }
   }, [store])
   return (
     <EntryStageContext.Provider value={store}>
