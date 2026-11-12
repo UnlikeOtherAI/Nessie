@@ -367,6 +367,12 @@
   font-size: 14px;
 }
 
+/* The host's floating corner control (the admin's session import) is 44px
+   round, 16px from the corner: the footer ends before it. */
+.signin-page-corner-control .signin-footer {
+  padding-right: calc(env(safe-area-inset-right, 0px) + 72px);
+}
+
 .signin-footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -457,6 +463,15 @@
     padding-right: 20px;
     padding-left: 20px;
     font-size: 13px;
+  }
+
+  .signin-footer,
+  .signin-footer-links {
+    column-gap: 16px;
+  }
+
+  .signin-page-corner-control .signin-footer {
+    padding-right: calc(env(safe-area-inset-right, 0px) + 68px);
   }
 }
 
