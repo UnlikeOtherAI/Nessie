@@ -20,6 +20,7 @@ export interface WebPushFetchResponse {
 export type WebPushFetch = (
   url: string,
   init: {
+    signal?: AbortSignal
     method: string
     headers: Record<string, string>
     body: Buffer
@@ -28,6 +29,7 @@ export type WebPushFetch = (
 
 /** Per-send delivery options (RFC 8030 headers). */
 export interface WebPushSendOptions {
+  signal?: AbortSignal
   /** Seconds the push service should retain the message if the UA is offline. */
   ttlSeconds?: number
   /** RFC 8030 §5.3 urgency hint. */
@@ -99,7 +101,8 @@ export class WebPushClient {
     let status: number
     let text: string
     try {
-      const response = await this.fetchImpl(target.endpoint, { method: 'POST', headers, body })
+      options.signal?.throwIfAborted()
+      const response = await this.fetchImpl(target.endpoint, { method: 'POST', headers, body, signal: options.signal })
       status = response.status
       text = await response.text()
     } catch (cause) {

@@ -147,6 +147,13 @@ effect-bearing approval. Its effect calls `admitOutreachBatch` as the presser.
 
 ## Send
 
+The channel sender reserves `CommsMessage` while holding the origin batch and
+recipient row locks, in that order, and validating the current send key and
+authority epoch. Stale recovery takes those locks before reading the message
+in a separate statement. A retired claim cannot later reserve a send; a
+committed reservation remains potentially sent and never receives a new key
+on a guess. This boundary supplements the original person's live admission.
+
 `admitOutreachBatch` admits a draft or a proposed batch once, in one
 transaction:
 

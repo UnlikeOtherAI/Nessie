@@ -31,7 +31,7 @@ const groupsOf = (events: CrmWatchEvent[]) => {
 const setHealth = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority, health: string, now: Date) => {
   if (health === 'unavailable') {
     await deps.prisma.commsCrmRecordWatch.updateMany({ where: { id: watch.id, revision: watch.revision },
-      data: { health, nextCheckAt: new Date(now.getTime() + 60_000) } })
+      data: { health, nextCheckAt: new Date(Math.max(now.getTime(), (deps.now?.() ?? new Date()).getTime()) + 60_000) } })
     return
   }
   await deps.prisma.$transaction(async tx => {
@@ -77,12 +77,14 @@ const completeTail = async (read: (cursor: string) => Promise<Feed>, first: CrmW
 const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority,
   authority: PreparedSavedActorAuthority, actor: AuthorizedActionContext,
   input: { expectedCursor: string; cursor: string; events: CrmWatchEvent[]; match: boolean;
-    summary: string; recordLabel?: string; now: Date }): Promise<boolean> => deps.prisma.$transaction(async tx => {
+    summary: string; recordLabel?: string; now: Date }): Promise<string> => deps.prisma.$transaction(async tx => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`crm-watch:${watch.userId}:${watch.recordId}`}, 0))`
   const current = await tx.commsCrmRecordWatch.findFirst({ where: { id: watch.id,
     organizationId: watch.organizationId, teamId: watch.teamId, userId: watch.userId,
     enabled: true, revision: watch.revision, cursor: input.expectedCursor } })
-  if (!current || (await authority.consume(tx, current.authorizerOrigin)).status !== 'allowed') return false
+  if (!current) return 'changed'
+  const decision = await authority.consume(tx, current.authorizerOrigin)
+  if (decision.status !== 'allowed') return decision.status
   if (input.match && input.events.length) {
     const eventKey = `${watch.revision}:${groupKey(input.events[0]!)}`
     const existing = await tx.commsCrmWatchDelivery.findUnique({
@@ -99,14 +101,17 @@ const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthori
   }
   await tx.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: input.cursor,
     checkedAt: input.now, health: 'ok', ...(input.match ? { matchedAt: input.now } : {}) } })
-  return true
+  return 'persisted'
 })
 
 export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority): Promise<void> => {
   const now = deps.now?.() ?? new Date()
-  const authority = await (deps.prepareAuthority ?? prepareSavedActorAuthority)(deps.prisma,
+  const prepare = () => (deps.prepareAuthority ?? prepareSavedActorAuthority)(deps.prisma,
     { organizationId: watch.organizationId, teamId: watch.teamId, userId: watch.userId,
       origin: watch.authorizerOrigin }, deps.humanAuthorityAdmission, undefined, { fresh: true })
+  let authority: PreparedSavedActorAuthority
+  try { authority = await prepare() }
+  catch { await setHealth(deps, watch, 'unavailable', now); return }
   if (authority.decision.status !== 'allowed' || !authority.actorContext) {
     await setHealth(deps, watch, authority.decision.status === 'unavailable'
       || authority.decision.status === 'expired' ? 'unavailable' : 'needs_sign_in', now)
@@ -120,7 +125,29 @@ export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWa
     await setHealth(deps, watch, watch.target === 'agent' && !watch.agentId
       ? 'agent_unavailable' : 'criteria_unavailable', now); return
   }
-  const actor = authority.actorContext
+  let actor = authority.actorContext
+  const persist = async (input: Omit<Parameters<typeof persistGroup>[4], 'now'>): Promise<boolean> => {
+    // Keep the computed judgement while refreshing the exact saved source. No
+    // model work or external authority request runs under the persistence lock.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const at = deps.now?.() ?? new Date()
+      try { authority = await prepare() }
+      catch { await setHealth(deps, watch, 'unavailable', at); return false }
+      if (authority.decision.status !== 'allowed' || !authority.actorContext) {
+        await setHealth(deps, watch, authority.decision.status === 'denied' ? 'needs_sign_in' : 'unavailable', at)
+        return false
+      }
+      actor = authority.actorContext
+      const outcome = await persistGroup(deps, watch, authority, actor, { ...input, now: at })
+      if (outcome === 'persisted') return true
+      if (outcome === 'changed') return false
+      if (outcome === 'expired') continue
+      await setHealth(deps, watch, outcome === 'denied' ? 'needs_sign_in' : 'unavailable', at)
+      return false
+    }
+    await setHealth(deps, watch, 'unavailable', deps.now?.() ?? new Date())
+    return false
+  }
   const read = async (cursor: string) => {
     const page = await (deps.readFeed ?? readCrmWatchFeed)(deps.connection, watch, actor, cursor)
     let previous = BigInt(cursor)
@@ -169,8 +196,7 @@ export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWa
         recordLabel = current.changes.find(event => event.record?.id === watch.recordId)?.record?.display_name
           || watch.recordId
       }
-      if (!await persistGroup(deps, watch, authority, actor, { expectedCursor: cursor, cursor: next,
-        events, ...decision, recordLabel, now })) return
+      if (!await persist({ expectedCursor: cursor, cursor: next, events, ...decision, recordLabel })) return
     } catch (error) {
       await setHealth(deps, watch, error instanceof Error && error.message === 'CRM_WATCH_AGENT_UNAVAILABLE'
         ? 'agent_unavailable' : 'unavailable', now); return
@@ -178,10 +204,10 @@ export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWa
     cursor = next
   }
   const finalCursor = laterCursor(cursor, through)
-  if (!await persistGroup(deps, watch, authority, actor, { expectedCursor: cursor, cursor: finalCursor,
-    events: [], match: false, summary: '', now })) return
+  if (!await persist({ expectedCursor: cursor, cursor: finalCursor,
+    events: [], match: false, summary: '' })) return
   await deps.prisma.commsCrmRecordWatch.updateMany({ where: { id: watch.id, revision: watch.revision },
-    data: { nextCheckAt: new Date(now.getTime() + (more ? 1000 : 30_000)) } })
+    data: { nextCheckAt: new Date((deps.now?.() ?? new Date()).getTime() + (more ? 1000 : 30_000)) } })
 }
 
 export const runCrmRecordWatchSweep = (deps: CrmRecordWatchDeps) => withSweepLock(deps.pool,

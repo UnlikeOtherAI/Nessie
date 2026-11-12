@@ -110,12 +110,14 @@ export const sendOutboxClaim = async (
   prisma: PrismaClient, claim: OutboxSendClaim, senders: OutboxSenders,
 ): Promise<OutboxSendAnswer> => {
   const author = { kind: 'person' as const, userId: claim.byUserId }
+  const sendOrigin = { kind: 'outbox' as const, itemId: claim.itemId }
   try {
     if (claim.channel === 'sms') {
       if (!senders.sms) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
       const prepaid = await senders.sms.prepaid()
       if (!prepaid) return { code: 'PREPAID_UNAVAILABLE', kind: 'refused' }
       const send = { author, authorize: senders.authorize, body: claim.body, idempotencyKey: claim.sendKey,
+        sendOrigin,
         organizationId: claim.organizationId, prepaid }
       const sent = await sendCommsFirstSms(prisma, { ...send, endpointId: claim.endpointId, to: claim.to },
         smsReplyDependencies(senders.sms.runtime, send))
@@ -123,6 +125,7 @@ export const sendOutboxClaim = async (
     }
     if (!senders.email) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
     await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body,
+      sendOrigin,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.to }, senders.email)
     return { kind: 'sent' }
@@ -167,9 +170,13 @@ export type OutboxSettlement =
 export const settleOutboxSend = async (
   prisma: PrismaClient | Tx, claim: OutboxSendClaim, answer: OutboxSendAnswer, now: Date = new Date(),
 ): Promise<OutboxSettlement> => {
+  if ('$transaction' in prisma) return prisma.$transaction(tx => settleOutboxSend(tx, claim, answer, now))
+  await prisma.$queryRaw`SELECT id FROM outbox_items WHERE id = ${claim.itemId}::uuid FOR UPDATE`
+  const guard = { id: claim.itemId, sendKey: claim.sendKey, status: 'sending' }
+  if (!await prisma.outboxItem.findFirst({ where: guard, select: { id: true } })) return { status: 'stale' }
+  // Read after acquiring the origin lock, so a reservation that won the lock is visible.
   const message = await prisma.commsMessage.findUnique({ where: { clientRequestId: claim.sendKey },
     select: { conversationId: true, deliveryState: true, id: true } })
-  const guard = { id: claim.itemId, sendKey: claim.sendKey, status: 'sending' }
   if (message && message.deliveryState !== 'failed') {
     const moved = await prisma.outboxItem.updateMany({ where: guard, data: { ...OUTBOX_UNSCHEDULED, claimedAt: null,
       conversationId: message.conversationId, failedAt: null, failureCode: null, messageId: message.id,

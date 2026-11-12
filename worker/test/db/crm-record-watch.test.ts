@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { Pool } from 'pg'
-import { ProviderHttpError } from '@nessie/runtime'
+import { ProviderHttpError, prepareSavedActorAuthority } from '@nessie/runtime'
 import { captureActorAuthorityReference, type AuthorizedActionContext, type CrmWatchEvent } from '@nessie/schemas'
 import { checkCrmRecordWatch, runCrmRecordWatchSweep,
   type CrmRecordWatchDeps } from '../../src/control/crm-record-watch.js'
@@ -231,6 +231,71 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     now = new Date(now.getTime() + 30_000)
     await runCrmRecordWatchSweep(retryDeps)
     assert.equal(await count(), beforeRetry + 1, 'the recovered change is delivered exactly once')
+  }
+  // The real persistence transaction consumes each injected expiring receipt.
+  // Inference takes 61 seconds of fixture time, longer than its 60-second authority.
+  await resetCriterion()
+  events = [{ ...event('11'), group_id: randomUUID() }, { ...event('12'), group_id: randomUUID() }]
+  let judgements = 0, preparations = 0
+  const origins: unknown[] = []
+  const slowDeps: CrmRecordWatchDeps = { ...deps, pool, now: () => now,
+    prepareAuthority: async (...args) => {
+      preparations += 1
+      origins.push(args[1].origin)
+      const prepared = await prepareSavedActorAuthority(...args)
+      const expires = now.getTime() + 60_000
+      return { ...prepared, consume: (tx, current) => now.getTime() >= expires
+        ? Promise.resolve({ status: 'expired' as const }) : prepared.consume(tx, current) }
+    },
+    judge: async () => {
+      judgements += 1; now = new Date(now.getTime() + 61_000)
+      return { match: true, sufficientEvidence: true, summary: 'Název se změnil.' }
+    },
+  }
+  const beforeSlow = await count()
+  await runCrmRecordWatchSweep(slowDeps)
+  assert.equal(judgements, 2, 'each group is judged once despite expiry during and between groups')
+  assert.equal(preparations, 4, 'initial read, each group and quiet tail use fresh saved authority')
+  for (const saved of origins) assert.deepEqual(saved, origin)
+  assert.equal((await load()).cursor, '20')
+  assert.equal((await load()).health, 'ok')
+  assert.equal(await count(), beforeSlow + 2)
+  await runCrmRecordWatchSweep(slowDeps)
+  assert.equal(judgements, 2, 'the next due time starts after the slow work finishes')
+
+  for (const refresh of ['expired', 'unavailable', 'denied'] as const) {
+    await resetCriterion()
+    events = [{ ...event('11'), group_id: randomUUID() }]
+    let reads = 0, consumes = 0, calls = 0
+    const beforeRefresh = await count()
+    const refreshDeps: CrmRecordWatchDeps = { ...slowDeps,
+      prepareAuthority: async (...args) => {
+        reads += 1
+        const prepared = await prepareSavedActorAuthority(...args)
+        if (reads > 1 && refresh !== 'expired') {
+          const decision = refresh === 'denied' ? { status: 'denied' as const, interactionRequired: true }
+            : { status: 'unavailable' as const }
+          return { decision, consume: async () => decision }
+        }
+        return { ...prepared, consume: async (tx, current) => {
+          consumes += 1
+          // A lock wait can expire even the freshly prepared receipt.
+          return consumes === 1 ? { status: 'expired' as const } : prepared.consume(tx, current)
+        } }
+      },
+      judge: async () => { calls += 1; return { match: true, sufficientEvidence: true, summary: 'A change' } },
+    }
+    await runCrmRecordWatchSweep(refreshDeps)
+    assert.equal(calls, 1, 'refresh retains the computed decision instead of paying for it again')
+    const current = await load()
+    assert.equal(current.cursor, refresh === 'expired' ? '20' : '10')
+    assert.equal(current.health, refresh === 'expired' ? 'ok' : refresh === 'denied' ? 'needs_sign_in' : 'unavailable')
+    assert.equal(await count(), beforeRefresh + (refresh === 'unavailable' ? 0 : 1))
+    if (refresh === 'unavailable') {
+      assert.equal(current.nextCheckAt.getTime(), now.getTime() + 60_000)
+      await runCrmRecordWatchSweep(refreshDeps)
+      assert.equal(calls, 1, 'unavailable refresh postpones work without a tight paid loop')
+    }
   }
   for (const failure of [new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_TOO_LARGE'),
     new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_INSUFFICIENT'),

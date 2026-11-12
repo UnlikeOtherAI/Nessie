@@ -63,6 +63,7 @@ export const startCommsSmsConversation = async (
   const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: opened.conversationId },
     select: { revision: true, sendFenceRevision: true } })
   const sent = await sendCommsSmsReply(prisma, { organizationId: input.organizationId,
+    sendOrigin: input.sendOrigin,
     idempotencyKey: input.idempotencyKey, body: input.body, author: input.author, authorize: input.authorize,
     ...(input.prepaid ? { prepaid: input.prepaid } : {}), ...(input.limits ? { limits: input.limits } : {}),
     conversationId: opened.conversationId,
@@ -96,6 +97,7 @@ export const sendCommsFirstSms = async (
     return { conversationId: started.conversationId, kind: 'held' }
   }
   await sendCommsSmsReply(prisma, { author: input.author, authorize: input.authorize, body: input.body,
+    sendOrigin: input.sendOrigin,
     idempotencyKey: input.idempotencyKey, organizationId: input.organizationId,
     ...(input.prepaid ? { prepaid: input.prepaid } : {}), ...(input.limits ? { limits: input.limits } : {}),
     conversationId: started.conversationId,

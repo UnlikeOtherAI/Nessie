@@ -5770,6 +5770,7 @@ model AgentTrigger {
   targetChannelId          String?                   @map("target_channel_id") @db.Uuid
   targetThreadId           String?                   @map("target_thread_id") @db.Uuid
   schedulerClaimId         String?                   @map("scheduler_claim_id") @db.Uuid
+  scheduleRevision         Int                       @default(0) @map("schedule_revision")
   schedulerClaimedAt       DateTime?                 @map("scheduler_claimed_at")
   // Inbound webhook HMAC signing secret (sp-webhook). When set, the webhook
   // intake endpoint requires a valid X-Nessie-Signature instead of bearer key.

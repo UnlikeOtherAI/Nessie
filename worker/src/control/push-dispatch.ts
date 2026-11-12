@@ -66,6 +66,7 @@ export type PushDispatchPrisma = PushDeliveryPrisma &
     | 'user'>
 
 export type PushDispatchDeps = PushAuthorityDeps & {
+  signal?: AbortSignal
   prisma: PushDispatchPrisma
   /** Independently rotated key ring for stored APNs/FCM credentials. */
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
@@ -105,6 +106,7 @@ export const handlePushDispatch = async (
   deps: PushDispatchDeps,
   payload: PushDispatchJobPayload,
 ): Promise<PushDispatchSummary> => {
+  deps.signal?.throwIfAborted()
   const summary: PushDispatchSummary = { sent: 0, failed: 0, pruned: 0 }
   const retryDelayMs = deps.retryDelayMs ?? defaultPushRetryDelayMs
   const webPushEnabled = Boolean(deps.webPush)
@@ -319,8 +321,9 @@ export const handlePushDispatch = async (
         users.find((user) => user.id === userId)?.preferences,
       )
       return deliverToRecipients({
-    humanAuthorityAdmission: deps.humanAuthorityAdmission,
-    personDisplays: deps.personDisplays,
+        signal: deps.signal,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         prisma: deps.prisma,
         apnsCreds,
         fcmCreds,

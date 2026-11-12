@@ -1,5 +1,6 @@
 import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
 import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
+import type { CommsSendOrigin } from './comms-send-origin.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { CLIENTS_AGENT_REPLY_CAPS, ClientsEmailReplyCoverageSchema, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import { readCommsEmailCoverage, commsEmailCoverageEqual } from './comms-email-coverage.js'
@@ -24,6 +25,7 @@ export class CommsMailboxReplyError extends Error {
 }
 
 export type CommsMailboxReplyInput = {
+  sendOrigin?: CommsSendOrigin
   /** Server-owned application admission, never accepted from request JSON. */
   sourceAuthority?: CommsSourceAuthorityDeps
   expectedAuthority?: CommsEndpointAuthorityBinding | null

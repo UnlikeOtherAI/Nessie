@@ -114,7 +114,7 @@
       "Lists and contacts belong to the selected team. Another team in your organisation does not see them.",
       "Merging contacts takes a manager of every channel the contacts came through.",
       "An import never messages anyone. Marketing reaches people only once their consent is confirmed on their record.",
-      "A record watch uses your team's credits to check changes as they arrive."
+      "A record watch uses your team's credits to check changes as they arrive. A slow check renews its permission before delivering the result, without repeating that completed judgement during renewal. If permission cannot be checked, the watch waits and retries automatically; you do not need to save it again."
     ]
   }
 }

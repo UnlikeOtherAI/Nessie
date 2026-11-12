@@ -25,11 +25,12 @@ export const registerMessageDeliverySubscriptions = (
 // guard.
 subscribe(
   'push.dispatch',
-  async (job) => {
+  async (job, context) => {
     const payload = PushDispatchJobPayloadSchema.parse(job.payload)
     await handlePushDispatch(
       {
         prisma,
+        signal: context.signal,
         humanAuthorityAdmission: deps.humanAuthorityAdmission,
         personDisplays: deps.personDisplays,
         encryptionKeyRing,

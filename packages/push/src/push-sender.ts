@@ -47,18 +47,18 @@ export class PushSender {
     }
   }
 
-  sendApns(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+  sendApns(target: PushTarget, payload: PushPayload, signal?: AbortSignal): Promise<PushResult> {
     if (!this.apnsClient) {
       throw new Error('PushSender was constructed without APNs credentials')
     }
-    return this.apnsClient.send(target, payload)
+    return this.apnsClient.send(target, payload, signal)
   }
 
-  sendFcm(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+  sendFcm(target: PushTarget, payload: PushPayload, signal?: AbortSignal): Promise<PushResult> {
     if (!this.fcmClient) {
       throw new Error('PushSender was constructed without FCM credentials')
     }
-    return this.fcmClient.send(target, payload)
+    return this.fcmClient.send(target, payload, signal)
   }
 
   /** Tear down the APNs HTTP/2 session (FCM holds no session). */

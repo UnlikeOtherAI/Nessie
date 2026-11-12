@@ -1,6 +1,6 @@
 import { claimDueScheduledTriggers, finalizeScheduledTriggerClaim, deferScheduledTriggerClaim,
   deliveryOwnsScheduledOccurrence, settleDeliveryOwnedScheduledClaim, settleRecurringClaim } from './trigger-scheduler-claims.js'
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { isJsonRecord, type HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   emptySkipReferenceTime,
@@ -130,8 +130,12 @@ export const sweepDueScheduledTriggers = async (
       continue
     }
 
+    const exactMessage = isJsonRecord(trigger.config) && trigger.config.scheduledMessage !== undefined
     const dedupeKey = `scheduled:${trigger.id}:${trigger.nextRunAt.toISOString()}`
+      + (exactMessage ? `:revision:${trigger.scheduleRevision}` : '')
     const payload = {
+      ...(exactMessage ? { exactScheduledMessage: true } : {}),
+      scheduleRevision: trigger.scheduleRevision,
       scheduledFor: trigger.nextRunAt.toISOString(),
       triggerId: trigger.id,
     }
@@ -256,6 +260,7 @@ export const sweepDueScheduledTriggers = async (
       }
 
       await queueTriggerRun(prisma, {
+        schedulerClaimId: trigger.schedulerClaimId,
         humanAuthorityAdmission: input.humanAuthorityAdmission,
         admissionPolicy: 'scheduled_fail_closed',
         dedupeKey,

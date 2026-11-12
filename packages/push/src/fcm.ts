@@ -163,7 +163,7 @@ export class FcmClient {
     this.account = parseServiceAccount(creds.serviceAccountJson)
   }
 
-  private async accessToken(): Promise<string> {
+  private async accessToken(signal?: AbortSignal): Promise<string> {
     const current = this.now()
     if (this.cachedToken && current < this.cachedToken.expiresAtMs - TOKEN_EXPIRY_SKEW_MS) {
       return this.cachedToken.accessToken
@@ -176,6 +176,7 @@ export class FcmClient {
       Math.floor(current / 1000),
     )
     const response = await this.fetchImpl(this.account.tokenUri, {
+      signal,
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -201,10 +202,11 @@ export class FcmClient {
     return parsed.access_token
   }
 
-  async send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+  async send(target: PushTarget, payload: PushPayload, signal?: AbortSignal): Promise<PushResult> {
     let accessToken: string
     try {
-      accessToken = await this.accessToken()
+      signal?.throwIfAborted()
+      accessToken = await this.accessToken(signal)
     } catch (cause) {
       return {
         ok: false,
@@ -219,6 +221,7 @@ export class FcmClient {
     let body: string
     try {
       const response = await this.fetchImpl(url, {
+        signal,
         method: 'POST',
         headers: {
           authorization: `Bearer ${accessToken}`,
@@ -261,4 +264,5 @@ export const sendFcm = (
   target: PushTarget,
   payload: PushPayload,
   fetchImpl?: FetchLike,
-): Promise<PushResult> => new FcmClient(creds, fetchImpl).send(target, payload)
+  signal?: AbortSignal,
+): Promise<PushResult> => new FcmClient(creds, fetchImpl).send(target, payload, signal)

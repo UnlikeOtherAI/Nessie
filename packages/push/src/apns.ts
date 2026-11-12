@@ -100,7 +100,7 @@ export class ApnsClient {
     return this.transport
   }
 
-  async send(target: PushTarget, payload: PushPayload): Promise<PushResult> {
+  async send(target: PushTarget, payload: PushPayload, signal?: AbortSignal): Promise<PushResult> {
     const headers: Record<string, string> = {
       authorization: `bearer ${this.authToken()}`,
       'apns-topic': this.creds.topic,
@@ -118,6 +118,7 @@ export class ApnsClient {
     let body: string
     try {
       const response = await this.getTransport().send({
+        signal,
         method: 'POST',
         path: `/3/device/${target.token}`,
         headers,
@@ -163,10 +164,11 @@ export const sendApns = async (
   creds: ApnsCredentials,
   target: PushTarget,
   payload: PushPayload,
+  signal?: AbortSignal,
 ): Promise<PushResult> => {
   const client = new ApnsClient(creds)
   try {
-    return await client.send(target, payload)
+    return await client.send(target, payload, signal)
   } finally {
     await client.close()
   }

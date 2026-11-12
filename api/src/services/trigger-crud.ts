@@ -150,14 +150,15 @@ export const pauseAgentTrigger = async (
         ...agentTriggerScopeWhere(scope),
         status: { notIn: ['error', 'needs_reauthorization'] },
       },
-      data: { enabled: false, status: 'paused' },
+      data: { enabled: false, status: 'paused', scheduleRevision: { increment: 1 },
+        schedulerClaimId: null, schedulerClaimedAt: null },
     })
     await tx.agentTrigger.updateMany({
       where: {
         ...agentTriggerScopeWhere(scope),
         status: { in: ['error', 'needs_reauthorization'] },
       },
-      data: { enabled: false },
+      data: { enabled: false, scheduleRevision: { increment: 1 }, schedulerClaimId: null, schedulerClaimedAt: null },
     })
     const trigger = await tx.agentTrigger.findFirst({ where: agentTriggerScopeWhere(scope) })
     // A paused ticket trigger ends the work and the machine access it holds in
@@ -419,6 +420,7 @@ export const resumeAgentTrigger = async (
         ...(needsRearm ? { nextRunAt: rearmed } : {}),
         schedulerClaimedAt: null,
         schedulerClaimId: null,
+        scheduleRevision: { increment: 1 },
         status: 'active',
       },
       where: {

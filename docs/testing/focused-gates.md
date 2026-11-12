@@ -615,10 +615,14 @@ scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
 
 Exact agent-authored scheduled messages: `test:scheduled-messages` on
-`@nessie/worker`, with an exclusive migrated `DATABASE_URL` and `TZ=UTC`.
+`@nessie/worker` and then `@nessie/api`, with an exclusive migrated `DATABASE_URL` and `TZ=UTC`.
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
-message publishing outbox; no browser or native build is involved.
+message publishing outbox. The API case pauses, rearms and edits a claimed exact
+message through the services, then resumes its old dispatch and delivery retry;
+neither may publish or overwrite cadence. A newly claimed occurrence still sends.
+The revision/lock contract and remaining real-flow checks are in
+[durable delivery](durable-job-safety.md).
 
 ## Enterprise sign-in assurance
 
