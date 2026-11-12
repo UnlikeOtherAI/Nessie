@@ -35,7 +35,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   const { addAccount, login, recoveryExchange, sessionState } = useAuthSession()
   const { t } = useTranslation('auth')
   const [notice, setNotice] = useState<NoticeKey | null>(null)
-  const navigateRef = useRef<(path: string) => void>(() => undefined)
+  const navigateRef = useRef<((path: string) => void) | null>(null)
+  const pendingNavigationRef = useRef<string | null>(null)
+  const navigateWhenReady = useCallback((path: string): void => {
+    if (navigateRef.current) navigateRef.current(path)
+    else pendingNavigationRef.current = path
+  }, [])
   const sessionStateRef = useRef(sessionState)
   sessionStateRef.current = sessionState
   const sessionWaiters = useRef<Array<(state: AuthSessionState) => void>>([])
@@ -62,7 +67,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       window.dispatchEvent(new CustomEvent(NATIVE_EXTERNAL_AUTH_EVENT, {
         detail: cancelled ? { type: 'cancelled' } : { message, type: 'failed' },
       }))
-      navigateRef.current(returnPath)
+      navigateWhenReady(returnPath)
     }
 
     return createExternalAuthCallbackHub(async (envelope) => {
@@ -96,7 +101,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         forgetTenantReturn()
         window.location.replace(result.tenantHandoffUrl)
       } else if (result.outcome === 'completed') {
-        navigateRef.current(result.returnPath)
+        navigateWhenReady(result.returnPath)
       } else {
         publishTerminalResult(
           result.messageKey,
@@ -109,16 +114,22 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
     })
-  }, [])
+  }, [navigateWhenReady])
 
   const registerNavigate = useCallback((navigate: (path: string) => void): (() => void) => {
     navigateRef.current = navigate
+    // Applying a session can temporarily remove the router while appearance
+    // resolves. Its completed callback still owns a destination on remount.
+    const pending = pendingNavigationRef.current
+    pendingNavigationRef.current = null
+    if (pending) navigate(pending)
     hub.setReady(true)
     const native = window as NativeCallbackWindow
     native.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:external-auth-ready' }))
     return () => {
+      if (navigateRef.current !== navigate) return
       hub.setReady(false)
-      navigateRef.current = () => undefined
+      navigateRef.current = null
     }
   }, [hub])
 

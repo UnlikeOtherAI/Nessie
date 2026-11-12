@@ -519,6 +519,22 @@ locally and headless. Browser UI suites stay outside CI.
 
 ## Organisation continuity through hosted sign-in
 
+Email invitation acceptance uses UOA's opt-in `login_flow.invitation_return_target`
+contract. Its allowlisted browser continuation carries `uoa_invite_org` and
+`uoa_invite_team`, public stable references rather than authentication proof.
+`LoginRoute` holds that entry through live session restoration and the existing
+UOA team switch or exact-target reauthorization. An old tenant return cannot
+override it. Signed-out entry preserves the invitation in PKCE return state and
+scopes the chooser to its organisation and team hint. Cancellation or browser
+Back retains the destination for deliberate retry; malformed or refused targets
+never open the previous team. The switch remains one operation while the selected
+team's appearance remounts the entry view. A completed callback retains its
+navigation until the router is available after appearance resolution; it cannot
+consume the callback and lose its destination while that bridge is unmounted.
+
+The UOA provider change and this relying-party change must both be deployed.
+An older provider still emits a plain login URL with no recoverable destination.
+
 A tenant return is resolved anonymously at SSO launch, including a click before
 `TenantReturnHandoff` finishes validating it. The resolved stable UOA organisation
 ID travels with the pending PKCE exchange. The authorize and code-exchange calls

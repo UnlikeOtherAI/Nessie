@@ -9,6 +9,8 @@ import { createAdminProxy } from './admin-proxy.mjs'
 // destination's team read. Neither journey may ask /api/hosts/team,
 // /api/hosts/address or /api/auth/tenant-handoff.
 export const DIRECT_HANDOFF_SCENARIOS = [
+  'invitation-return', 'invitation-signed-out', 'invitation-cancel', 'invitation-back', 'invitation-reauthorize',
+  'invitation-refused', 'invitation-malformed',
   'first-paint', 'direct-handoff', 'direct-handoff-host-race', 'direct-handoff-path-mismatch', 'switch-handoff',
 ]
 
@@ -28,11 +30,13 @@ const TOKEN_SOURCE = token('source')
 const TOKEN_TARGET = token('target')
 
 export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
+  const invitation = scenario.startsWith('invitation-')
+  const signedOutInvitation = scenario === 'invitation-signed-out'
   const holdTenantHost = scenario === 'direct-handoff-host-race'
   const changedPath = scenario === 'direct-handoff-path-mismatch'
   if (holdTenantHost || changedPath) scenario = 'direct-handoff'
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
-  let serverTeam = scenario === 'switch-handoff' ? 'source' : 'target'
+  let serverTeam = scenario === 'switch-handoff' || invitation ? 'source' : 'target'
   const session = (me) => ({
     ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
     context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
@@ -59,16 +63,17 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const json = (route, data, status = 200) => route.fulfill({ status, json: { data }, headers: cors(route.request()) })
   const refused = (route) => route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'No session.' } },
     headers: cors(route.request()) })
-  if (scenario === 'switch-handoff') {
+  if (scenario === 'switch-handoff' || (invitation && !signedOutInvitation)) {
     await context.addCookies([{ name: `nessie_refresh_${SLOT}`, value: 'family-cookie', domain: 'api.nessie.test',
       path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
-    await context.addInitScript(({ app, value, slot }) => {
+    await context.addInitScript(({ app, value, slot, invitation }) => {
       if (location.origin !== app || sessionStorage.getItem('fixture-seeded')) return
       sessionStorage.setItem('fixture-seeded', '1')
+      if (invitation) sessionStorage.setItem('nessie.tenant-return', 'https://previous.nessie.test/old/channels')
       localStorage.setItem('nessie.admin.token', value)
       localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: value }))
       localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ token: value, slot }))
-    }, { app: APP, value: TOKEN_SOURCE, slot: SLOT })
+    }, { app: APP, value: TOKEN_SOURCE, slot: SLOT, invitation })
   }
   await context.route('**/*', async (route) => {
     const request = route.request()
@@ -81,6 +86,8 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
           ...options, headers: { ...options.headers, ...cors(request) } }) })
       }
+      if (path === '/api/themes') return json(route, { themes: [], organizationDefault: null,
+        teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
       if (path === '/api/auth/providers') return json(route, [
         { providerId: 'uoa', type: 'uoa', label: 'Continue with UOA', enabled: true, autoRedirect: false },
       ])
@@ -93,19 +100,29 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       if (path === '/api/auth/session') {
         counts.exchange += 1
         const body = request.postDataJSON()
-        assert.deepEqual(body.browserHandoff, { targetUrl: RETURN }, 'the exchange carries the validated return')
+        if (invitation) {
+          assert.equal(body.browserHandoff, undefined, 'an old tenant return never wins over an invitation')
+          serverTeam = 'target'
+        } else assert.deepEqual(body.browserHandoff, { targetUrl: RETURN }, 'the exchange carries the validated return')
         await exchangeGate
         const slot = (await request.allHeaders())['x-nessie-account-slot']
         exchangedSlot = slot
         await context.addCookies([{ name: `nessie_refresh_${slot}`, value: 'family-cookie', domain: 'api.nessie.test',
           path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
         return json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: slot,
-          tenantHandoff: { url: `${changedPath ? `${TENANT}/research/channels` : RETURN}#nessie-handoff=direct-proof` } })
+          ...(!invitation ? { tenantHandoff: { url: `${changedPath ? `${TENANT}/research/channels` : RETURN}#nessie-handoff=direct-proof` } } : {}) })
       }
       if (path === '/api/auth/uoa/team') {
         counts.switch += 1
         assert.deepEqual(request.postDataJSON(), { organizationId: TARGET.organizationId, teamId: TARGET.teamId,
           browserHandoff: true })
+        const reauthorization = scenario === 'invitation-cancel' || scenario === 'invitation-back'
+          || (scenario === 'invitation-reauthorize' && counts.switch === 1)
+        if (reauthorization || (scenario === 'invitation-refused' && counts.switch === 1)) {
+          return route.fulfill({ status: reauthorization ? 403 : 503,
+            json: { error: { code: reauthorization ? 'SSO_TEAM_REAUTH_REQUIRED' : 'UNAVAILABLE' } },
+            headers: cors(request) })
+        }
         await exchangeGate
         serverTeam = 'target'
         return json(route, { me: fixture.me(), token: TOKEN_TARGET,
@@ -116,7 +133,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         if (!body?.handoff) return refused(route)
         counts.redeem += 1
         assert.equal(request.headers().origin, TENANT)
-        assert.equal(body.handoff, scenario === 'switch-handoff' ? 'switch-proof' : 'direct-proof')
+        assert.equal(body.handoff, scenario === 'switch-handoff' || invitation ? 'switch-proof' : 'direct-proof')
         assert.equal(new URL(request.frame().url()).hash, '', 'the proof leaves the address before redemption')
         const answer = await json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: exchangedSlot,
           tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId }, tenantTeamPath: '/design' })
@@ -128,7 +145,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         if (scenario === 'direct-handoff' && request.headers().origin === APP
           && url.searchParams.get('host') === 'acme.nessie.test') await validation
         return json(route, url.searchParams.get('host') === 'nessie.test'
-          ? { kind: null }
+          ? { kind: null, ...(invitation ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
           : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme', iconUrl: null },
             signInOrigin: APP })
       }
@@ -147,8 +164,10 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     }
     if (url.origin === PROVIDER) {
       return route.fulfill({ contentType: 'text/html', body:
-        `<h1>Identity provider fixture</h1><a href="${APP}/login?code=fixture-code&state=${url.searchParams.get('state')}">Continue</a>` })
+        `<h1>Identity provider fixture</h1><a href="${APP}/login?error=access_denied&state=${url.searchParams.get('state')}">Cancel</a><a href="${APP}/login?code=fixture-code&state=${url.searchParams.get('state')}">Continue</a>` })
     }
+    if (url.origin === 'https://mail.nessie.test') return route.fulfill({ contentType: 'text/html', body:
+      `<h1>Invitation accepted</h1><a href="${APP}/login?uoa_invite_org=${TARGET.organizationId}${scenario === 'invitation-malformed' ? '' : `&uoa_invite_team=${TARGET.teamId}`}">Continue to Nessie</a>` })
     if (url.origin === APP || url.origin === TENANT) {
       // Before the bundle runs: the entry stylesheet without the app, as a
       // production first paint has it.
@@ -175,6 +194,50 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   page.setDefaultNavigationTimeout(300_000)
   const shot = (name) => page.screenshot({ path: resolve(shots, `${name}-${width}.png`) })
   try {
+    if (invitation) {
+      releaseExchange()
+      await page.goto('https://mail.nessie.test/accepted')
+      await page.getByRole('link', { name: 'Continue to Nessie', exact: true }).click()
+      if (signedOutInvitation) {
+        await page.getByRole('button', { name: 'Log in or sign up', exact: true }).click()
+        await page.getByRole('link', { name: 'Continue', exact: true }).click()
+      }
+      if (scenario === 'invitation-reauthorize') {
+        await page.getByRole('link', { name: 'Continue', exact: true }).click()
+      }
+      if (scenario === 'invitation-cancel' || scenario === 'invitation-back') {
+        if (scenario === 'invitation-back') {
+          await page.getByRole('link', { name: 'Cancel', exact: true }).waitFor()
+          await page.goBack()
+        } else await page.getByRole('link', { name: 'Cancel', exact: true }).click()
+        await page.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+        assert.equal(counts.authorize, 1, 'cancellation cannot relaunch sign-in')
+        assert.equal(await page.locator('.admin-shell').count(), 0)
+        assert.equal(new URL(page.url()).searchParams.get('uoa_invite_team'), TARGET.teamId)
+        return
+      }
+      if (scenario === 'invitation-malformed') {
+        await page.getByRole('alert').waitFor()
+        assert.equal(counts.switch, 0)
+        assert.equal(await page.locator('.admin-shell').count(), 0)
+        return
+      }
+      if (scenario === 'invitation-refused') {
+        await page.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+        assert.equal(await page.locator('.admin-shell').count(), 0, 'failure cannot open the previous team')
+        await page.getByRole('button', { name: 'Try again', exact: true }).click()
+      }
+      await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
+      await page.locator('.admin-shell').waitFor()
+      await page.getByText('Opening your team…', { exact: true }).waitFor({ state: 'hidden' })
+      assert.equal(counts.redeem, 1)
+      assert.equal(counts.switch, ['invitation-refused', 'invitation-reauthorize'].includes(scenario) ? 2 : 1)
+      assert.equal(counts.authorize, signedOutInvitation || scenario === 'invitation-reauthorize' ? 1 : 0)
+      assert.equal(counts.address, 0)
+      assert.ok(!documents.some(url => url.includes('previous.nessie.test')))
+      assert.equal(await page.evaluate(() => localStorage.getItem('nessie.admin.token')), TOKEN_TARGET)
+      return
+    }
     if (scenario === 'first-paint') {
       await page.goto(`${APP}/login`)
       await page.locator('#root .team-opening__card .team-opening__pending').waitFor()

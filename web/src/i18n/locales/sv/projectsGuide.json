@@ -17,7 +17,8 @@
   "before": {
     "title": "Innan du börjar",
     "text": [
-      "Du behöver vara inloggad i ett team. Ett projekt hör till det team du arbetar i, och inget i det visas för andra team."
+      "Du behöver vara inloggad i ett team. Ett projekt hör till det team du arbetar i, och inget i det visas för andra team.",
+      "Öppna inbjudningsmejlet, acceptera inbjudan och fortsätt till Nessie. Logga in om du blir ombedd; Nessie öppnar teamet som bjöd in dig."
     ]
   },
   "create": {

@@ -17,7 +17,8 @@
   "before": {
     "title": "Enne alustamist",
     "text": [
-      "Pead olema sisse logitud meeskonda. Projekt kuulub meeskonnale, kus töötad, ning midagi selles ei näidata teistele meeskondadele."
+      "Pead olema sisse logitud meeskonda. Projekt kuulub meeskonnale, kus töötad, ning midagi selles ei näidata teistele meeskondadele.",
+      "Avage kutsega e-kiri, võtke kutse vastu ja jätkake Nessiesse. Vajaduse korral logige sisse; Nessie avab teid kutsunud meeskonna."
     ]
   },
   "create": {
