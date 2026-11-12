@@ -11,8 +11,9 @@ import { SignedInAccountsChooser } from './SignedInAccountsChooser'
  * side — or null, which leaves the page as the doorway alone.
  *
  * The teams come first: the homepage's own list, each row opening its team.
- * Where that list cannot be read (a native shell, a local install) or holds
- * nothing, the accounts signed in on this device stand in, as before.
+ * Where that list may not be read (a native shell, a local install, a device
+ * that remembers a sign-out) or holds nothing, the accounts signed in on this
+ * device stand in, as before.
  */
 export const useSignedInAside = ({ accountsEnabled, hiddenSlot, teamsEnabled }: {
   accountsEnabled: boolean
@@ -21,11 +22,10 @@ export const useSignedInAside = ({ accountsEnabled, hiddenSlot, teamsEnabled }: 
   teamsEnabled: boolean
 }): ReactNode => {
   const { t } = useTranslation('auth')
-  const teams = useLandingTeams({ enabled: teamsEnabled })
+  const landing = useLandingTeams({ enabled: teamsEnabled })
   const accounts = useSignedInAccounts({ enabled: accountsEnabled })
 
-  const listedTeams = teamsEnabled ? teams.data ?? [] : []
-  if (listedTeams.length > 0) {
+  if (landing.teams.length > 0) {
     return (
       <div className="signin-aside-inner">
         <h2 className="signin-aside-title">{t('teams.title')}</h2>
@@ -35,7 +35,7 @@ export const useSignedInAside = ({ accountsEnabled, hiddenSlot, teamsEnabled }: 
             current: t('teams.current'),
             noAddressTitle: t('teams.noAddressTitle'),
           }}
-          teams={listedTeams}
+          teams={landing.teams}
         />
       </div>
     )
@@ -43,7 +43,7 @@ export const useSignedInAside = ({ accountsEnabled, hiddenSlot, teamsEnabled }: 
 
   // The accounts answer first; waiting for the teams keeps one list from
   // appearing and then being replaced by the other.
-  if (teamsEnabled && teams.isLoading) return null
+  if (landing.isLoading) return null
   const listedAccounts = accountsEnabled
     ? (accounts.data ?? []).filter((account) => hiddenSlot === undefined || account.slot !== hiddenSlot)
     : []
