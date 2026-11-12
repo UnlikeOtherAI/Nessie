@@ -39,6 +39,7 @@ dbTest('publish copies the bytes and type, settles the ledger, and unpublish is 
   await prisma.organization.createMany({ data: [{ id: organizationId, name: `pub-${organizationId}` },
     { id: foreignId, name: `pub-${foreignId}` }] })
   t.after(async () => {
+    await prisma.publicObjectPublication.deleteMany({ where: { organizationId } })
     await prisma.organization.deleteMany({ where: { id: { in: [organizationId, foreignId] } } })
     await prisma.$disconnect()
     await rm(directory, { recursive: true, force: true })
@@ -71,22 +72,28 @@ dbTest('publish copies the bytes and type, settles the ledger, and unpublish is 
   assert.equal(await publicUsage(), 0n)
 
   const published = await files.publishPublicObject(attachment.id, organizationId, key, attribution)
-  assert.deepEqual(published, { publicKey: key, mime: 'image/gif', bytesWritten: bytes.length })
-  assert.deepEqual(await readFile(join(directory, key)), bytes)
-  assert.equal(writes.at(-1)?.key, key)
+  assert.ok(published)
+  const actualKey = published.publicKey
+  assert.notEqual(actualKey, key)
+  assert.deepEqual(published, { publicKey: actualKey, mime: 'image/gif', bytesWritten: bytes.length })
+  assert.deepEqual(await readFile(join(directory, actualKey)), bytes)
+  assert.equal(writes.at(-1)?.key, actualKey)
   assert.equal(writes.at(-1)?.opts.mime, 'image/gif')
   assert.equal(writes.at(-1)?.opts.cacheControl, 'public, max-age=86400')
   assert.equal(await publicUsage(), BigInt(bytes.length))
 
-  // Publishing again overwrites the same object and counts nothing more.
-  await files.publishPublicObject(attachment.id, organizationId, key, attribution)
-  assert.equal(await publicUsage(), BigInt(bytes.length))
+  // Unreferenced preparations have distinct ownership and reserve distinct bytes.
+  const second = await files.publishPublicObject(attachment.id, organizationId, key, attribution)
+  assert.ok(second)
+  assert.notEqual(second.publicKey, actualKey)
+  assert.equal(await publicUsage(), 2n * BigInt(bytes.length))
+  await files.unpublishPublicObject(second.publicKey, organizationId, attribution)
 
-  await files.unpublishPublicObject(key, organizationId, attribution)
-  await assert.rejects(stat(join(directory, key)), { code: 'ENOENT' })
+  await files.unpublishPublicObject(actualKey, organizationId, attribution)
+  await assert.rejects(stat(join(directory, actualKey)), { code: 'ENOENT' })
   assert.equal(await publicUsage(), 0n)
   // A second unpublish is a no-op, and the original attachment is untouched.
-  await files.unpublishPublicObject(key, organizationId, attribution)
+  await files.unpublishPublicObject(actualKey, organizationId, attribution)
   assert.equal(await publicUsage(), 0n)
   const original = await files.openStream(attachment.id, organizationId)
   assert.ok(original)

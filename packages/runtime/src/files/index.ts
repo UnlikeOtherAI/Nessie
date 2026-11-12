@@ -36,6 +36,7 @@ import { createPublicObjectOps } from './public-objects.js'
 import { createMultipartStoreOps, sha256PassThrough } from './multipart-store.js'
 export { MultipartDigestMismatchError, MultipartPartMissingError, type MultipartStoreOps } from './multipart-store.js'
 export { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL, PublicObjectKeyError } from './public-objects.js'
+export { withSignaturePublicObjectReferences, reconcilePublicObjectAccounting } from './public-object-references.js'
 
 /**
  * The single chokepoint for blob file work. Everything that stores, streams,

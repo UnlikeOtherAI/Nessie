@@ -82,7 +82,7 @@ published, and sends each published one in one of three tiers:
 2. **Public object** — any other picture, when the deployment sets
    `NESSIE_STORAGE_PUBLIC_ASSET_URL` (`storage.publicAssetUrl`) and the picture
    has a public copy (`EmailSignatureImage.publicKey`), links
-   `<publicAssetUrl>/public/email-signature/<organizationId>/<attachmentId>.<ext>`
+   `<publicAssetUrl>/public/email-signature/<organizationId>/<generation>/<attachmentId>.<ext>`
    (`png`, `jpg`, `gif`, `webp`; `signaturePublicObjectKey`), read straight
    from the object store and never through the API. The store opens the
    bucket's `public/` prefix to anonymous GET and nothing else; the edge setup
@@ -100,47 +100,93 @@ override it.
 
 ### Public copy lifecycle
 
-`PUT /api/email-signature/template`, when `storage.publicAssetUrl` is set
-(`packages/team-admin/src/email-signature-admin.ts`):
+Save signature keeps its existing interaction: quota refusal returns 507;
+other copy or anonymous-probe failures save using the API mirror. The ordinary
+upload, Save and remove controls remain the home and doorways. No new control,
+layout or keyboard action is introduced. Publication still follows the route's
+read-access and relinkability checks, before any public write.
 
-- **Before the save**, every picture the template shows is copied to its key
-  with `FileService.publishPublicObject` — all of them, not only those over the
-  inline limit, because a small picture still goes out as a link once an
-  email's inline budget is spent. Re-publishing a key overwrites the same
-  object. Only a storage-quota refusal refuses the save
-  (`SIGNATURE_IMAGE_PUBLISH_FAILED`, 507, `details.unavailable` naming the
-  pictures).
-- **Then every copy is read back anonymously** at `publicAssetUrl/<key>`
-  (`unreadableSignaturePublicImages`, through `safeFetch`, the way a
-  recipient's mail app reads it) and is linked only if it answers `200` with an
-  image type and its exact size. Writing under `public/` proves nothing about
-  who may read it — that is the store's policy (MinIO's anonymous download,
-  S3's Block Public Access and bucket policy, a CDN's origin access) — so it is
-  measured, not assumed. When the store refuses a write for any other reason or
-  any copy is unreadable, the error is logged, the copies this call made are
-  removed, and **every picture falls back to the API mirror link**: the save
-  succeeds and no email ever links a picture a stranger cannot open.
-- **The save** records each picture's key on its `EmailSignatureImage` row in
-  the same transaction that publishes the set — or clears it (null) when the
-  picture fell back to the mirror. A kept picture saved while the variable is
-  unset keeps the key it had.
-- **After it commits**, every key that was held before and no published picture
-  holds now is removed with `FileService.unpublishPublicObject`. A removal that
-  fails is logged and the save stands: the object is only an unreferenced
-  copy.
+Runtime owns the lifecycle in `files/public-objects.ts`,
+`public-object-references.ts` and `public-object-cleanup.ts`:
 
-A public copy is a second object and is accounted like one: `store.public` and
-`delete.public` usage events at organisation scope, settled per key so
-publishing or unpublishing twice never counts a byte twice, and quota-gated.
-`FileService` refuses any key that is not under `public/` or does not name the
-organisation as a whole path segment.
+- Fingerprint the immutable source stream. Commit a `PublicObjectPublication`
+  intent binding its source key, attachment, organisation, MIME, SHA-256, size,
+  unique generation key and original accounting attribution **before PUT**.
+  The same transaction reserves the full copy size with a `store.public`
+  event under the organisation's storage admission lock. A quota refusal writes
+  neither an intent nor anonymous bytes. A currently referenced generation with
+  matching content can be reused without PUT or a second reservation.
+- PUT once to that generation's key. Verify the streamed digest and byte count,
+  then mark the exact intent ready. No recovery worker ever repeats PUT to the
+  same key. Failed or interrupted work keeps its durable intent. Ten minutes
+  without activation makes a preparing/ready generation eligible for retirement;
+  a late request cannot activate it and the save keeps the API mirror instead.
+- Probe the returned key anonymously as before. The template transaction uses
+  `withSignaturePublicObjectReferences` under that **same admission lock**.
+  It activates only ready, unexpired copies (or existing active keys), clears
+  unusable keys to the API mirror, and retires replaced active keys atomically
+  with the new reference set. A failed transaction leaves an expiring ready
+  intent, not an untracked object.
+- Immediate cleanup is an optimisation. `FileService.retryPublicObjectDeletions`
+  runs through API maintenance every minute, selecting at most 100 due rows in
+  oldest-due order. Each attempt moves its next check five minutes forward, so a
+  storage failure does not starve later rows. Under the reference lock it checks
+  current signature references, irreversibly retires unreferenced generations,
+  then deletes outside the transaction. A successful DELETE settles that key's
+  ledger to zero in a fresh transaction. A DB failure repeats DELETE and settlement
+  safely. No unrecorded key receives cleanup authority.
 
-A published picture's attachment cannot be discarded as a pending upload
-(`DELETE /api/attachments/:id` answers 404 while an `EmailSignatureImage` row
-names it), so neither the mirror nor a public copy loses its bytes underneath
-the template. An organisation's deletion cascades its rows away without
-removing its public copies; they stay readable until an operator removes
-`public/email-signature/<organizationId>/`.
+The requested stable key is a logical name; callers must use the returned key.
+An old save can never restore a retired generation. A delayed DELETE cannot
+reach a new generation, and a delayed PUT cannot overwrite it. Tombstones have
+no cascade to attachments or organisations and are retained indefinitely:
+expiry of a database lease cannot cancel a storage operation already dispatched.
+Even a successful DELETE is retried, because an abandoned PUT could finish later.
+A deleted organisation's tombstones still erase its objects; no new accounting
+rows can be attributed to a deleted organisation.
+
+Accounting is conservative during preparation and after a failed DELETE or
+settlement: reserved bytes remain charged. At quiescence, referenced anonymous
+bytes and net public-copy events agree after recovery. There is no distributed
+transaction with the provider: a late abandoned PUT can briefly restore orphan
+bytes after a successful delete/settlement, until the next tombstone sweep. The
+system does not claim instantaneous bucket/ledger equality during that window,
+or immediate revocation of previously cached recipient copies.
+
+### Legacy adoption and deployment
+
+`20261112113000_public_object_lifecycle` is additive and listed in the deploy
+incompatibility manifest because old writers use stable keys without the fence.
+Drain and stop **all** old API/worker writers and cleanup holders before migration,
+and confirm their dispatched legacy storage calls have settled. Process exit
+alone cannot fence a provider-side request already in flight. If provider
+quiescence cannot be established, hold deployment rather than claim legacy
+keys are protected from those old calls. Never restart old writers against the
+adopted state. The existing post-migrate reconcile
+job calls runtime's `reconcilePublicObjectAccounting` before the compatible
+binaries boot. It adds only missing ledger deltas for adopted live references;
+it does not delete or rewrite historical usage/audit events. If reconciliation
+fails, keep the rollout stopped and roll forward.
+
+The migration adopts saved signature keys as active and preserves their URLs.
+It also adopts keys found in historical public-copy ledger events as retired
+orphans when no saved reference holds them, including keys whose ledger net is
+zero. Maintenance protects current references and retries deletion of those
+known orphans. Saved legacy keys remain valid with public assets disabled. On an enabled save,
+runtime fingerprints their existing public bytes and reuses a matching active
+key without another PUT or reservation. A missing or mismatched copy needs a
+new generation. Removed legacy keys
+cannot be resurrected by a stale save.
+
+This is **not** bucket enumeration. Old writes which failed before recording
+any event and have no saved reference cannot be discovered from SQL. Their
+reconciliation requires provider-supported inventory, a scoped comparison with
+adopted keys and separate reviewed admission of cleanup intents; this change
+neither invents a provider listing API nor manually removes live objects. Do
+not purge tombstones or claim that all historical orphan bytes were found.
+
+Focused tests and remaining manual gates are in
+[public object lifecycle verification](../testing/public-object-lifecycle.md).
 
 ## Snapshot once, where the body is fixed
 

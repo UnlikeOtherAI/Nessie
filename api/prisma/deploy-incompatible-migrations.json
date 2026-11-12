@@ -170,5 +170,9 @@
   {
     "migration": "20261112071000_billing_authority_generations",
     "reason": "Subscription generation protocol: drain all old API and worker holders before migrating. Legacy refresh, relink and device writers reuse vault names and do not honor publication/deletion leases. They must not run beside generation cleanup or return during rollback."
+  },
+  {
+    "migration": "20261112113000_public_object_lifecycle",
+    "reason": "Drain all old API/worker stable-key public-object writers and cleanup holders and confirm dispatched legacy storage calls have settled before adopting signature references and ledger keys. Old writers bypass the reference fence and can overwrite or delete active bytes. Resume only lifecycle-aware binaries; do not roll back to stable-key writers."
   }
 ]

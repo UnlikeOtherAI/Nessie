@@ -851,7 +851,7 @@ previewable uploads own a thumbnail, and a run's context carries its messages'
 attachments through the same chokepoint; non-image content is read on demand
 through bounded `attachment_read` text ranges or PDF extraction. A chat file's
 viewer saves an accounted copy to Docs without moving its message attachment.
-Read [file storage](docs/standards/file-storage.md) and [document extraction](docs/standards/document-extraction.md)
+Read [file storage](docs/standards/file-storage.md), [signature public-object recovery and drain](docs/standards/email-signatures.md#public-copy-lifecycle), and [document extraction](docs/standards/document-extraction.md)
 before writing code here.
 
 ## DeepTest native adapters — local source and scoped execution

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import { QuotaExceededError, type FileService, type LedgerAttribution } from '@nessie/runtime'
+import { QuotaExceededError, withSignaturePublicObjectReferences,
+  type FileService, type LedgerAttribution } from '@nessie/runtime'
 import {
   SIGNATURE_BUILTIN_FIELD_KEYS,
   signatureFieldKeyFromLabel,
@@ -92,7 +93,7 @@ export const readSignatureOverview = async (
  * prefix — or null for a picture that must fall back to the API link because
  * the store would not serve its copy; a kept picture absent from it keeps the
  * key it had. Removing the public copies no picture holds any more is the
- * caller's step after commit.
+ * caller's fast path after commit; runtime journals retirement and retries it.
  */
 export const saveSignatureTemplate = async (
   prisma: PrismaClient,
@@ -101,7 +102,7 @@ export const saveSignatureTemplate = async (
     publicKeys?: ReadonlyMap<string, string | null> },
 ): Promise<SignatureOverview['template']> => {
   await ensureSignatureSeed(prisma, writer.organizationId)
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => withSignaturePublicObjectReferences(tx, writer.organizationId, async () => {
     const saved = await tx.emailSignatureTemplate.update({ where: { organizationId: writer.organizationId },
       data: { bodyMarkdown: input.bodyMarkdown, updatedById: writer.userId } })
     const keep = [...new Set(input.publishedAttachmentIds)]
@@ -116,7 +117,7 @@ export const saveSignatureTemplate = async (
     await audit(tx, writer, 'email.signature.template.updated', 'email_signature_template', writer.organizationId,
       { length: input.bodyMarkdown.length, publishedImages: keep.length })
     return { bodyMarkdown: saved.bodyMarkdown, updatedAt: saved.updatedAt.toISOString() }
-  })
+  }))
 }
 
 const assertUsableKey = (key: string) => {
@@ -215,7 +216,7 @@ export const writeSignatureValues = async (
  * The public copies of a template's pictures in the object store
  * (docs/standards/email-signatures.md → "Pictures"). When the deployment
  * publishes them (`storage.publicAssetUrl`), saving the template copies every
- * picture it shows to `public/email-signature/<org>/<attachment>.<ext>` before
+ * picture it shows to a generation key under `public/email-signature/<org>/` before
  * the save, and removes the copies of pictures it no longer shows after the
  * save commits. Every picture is published, not only those over the inline
  * limit: a small one still goes out as a link when an email's inline budget is
@@ -282,6 +283,8 @@ export const unpublishStaleSignaturePublicImages = async (
     onError: (publicKey: string, error: unknown) => void },
 ): Promise<string[]> => {
   if (!input.previousKeys.length) return []
+  // This snapshot only reduces work. FileService rechecks live references under
+  // the same fence as save and permanently retires a generation before DELETE.
   const current = new Set(await readSignaturePublicKeys(db, input.organizationId))
   const stale = [...new Set(input.previousKeys)].filter((key) => !current.has(key))
   for (const key of stale) {
