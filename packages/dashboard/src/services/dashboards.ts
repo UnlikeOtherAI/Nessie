@@ -10,6 +10,8 @@
  * datasets and snapshots, so a version can never resurrect stale numbers.
  */
 
+import { dashboardPresentationForReader } from './dashboard-presentation-read.js'
+import type { PreparedStaticSourceAuthority } from './dashboard-static-authority.js'
 import type { PreparedDashboardSourceAuthority } from './dashboard-source-authority.js'
 import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -45,6 +47,7 @@ export type DashboardContext = {
   actor: DashboardActor
   /** Request-local original-author admission prepared before entering a transaction. */
   sourceAuthorities?: Map<string, PreparedDashboardSourceAuthority>
+  staticSourceAuthorities?: Map<string, PreparedStaticSourceAuthority>
 }
 
 /** Retains external authority while database membership checks share the transaction. */
@@ -119,7 +122,8 @@ export const listDashboardsForActor = async (
     if (!dashboard) continue
     try {
       await assertDashboardContentReadable(context, dashboard)
-      readable.push(dashboard)
+      readable.push({ ...dashboard,
+        presentation: await dashboardPresentationForReader(context, dashboard.presentation) })
     } catch (error) {
       if (!(error instanceof DashboardServiceError)) throw error
     }
@@ -188,13 +192,16 @@ export const getDashboardWithWidgets = async (context: DashboardContext, dashboa
 
   const dashboard = await context.prisma.dashboard.findFirst({
     where: { id: dashboardId, organizationId: context.actor.organizationId },
-    include: { widgets: { orderBy: { createdAt: 'asc' } } },
+    include: { widgets: { orderBy: { createdAt: 'asc' }, select: {
+      id: true, organizationId: true, dashboardId: true, sourceId: true, kind: true, schemaVersion: true,
+      spec: true, lockedAt: true, createdAt: true, updatedAt: true,
+    } } },
   })
   if (!dashboard) {
     throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   }
   await assertDashboardContentReadable(context, dashboard)
-  return dashboard
+  return { ...dashboard, presentation: await dashboardPresentationForReader(context, dashboard.presentation) }
 }
 
 /** The parent read checks current and retained source history together. */
@@ -224,7 +231,10 @@ export const listDashboardVersions = async (
     context.prisma.dashboardVersion.findMany({ where: { AND: [where, boundary] }, take: limit + 1,
       orderBy: { versionNumber: backward ? 'asc' : 'desc' } }),
   ])
-  return buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  const projected = await Promise.all(rows.map(async row => ({ ...row,
+    presentation: await dashboardPresentationForReader(context, row.presentation),
+  })))
+  return buildPage({ rows: projected, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
 }
 
 /**

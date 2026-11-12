@@ -205,8 +205,10 @@ test('an authorized document attachment keeps its actual original bytes and sour
       delete: async () => undefined,
       update: async () => undefined,
     },
-    dashboardDataset: { create: async () => ({ id: 'dataset-id' }) },
+    dashboardDataset: {
+      findFirst: async () => null, create: async () => ({ id: 'dataset-id' }) },
     dashboardSourceMaterial: {
+      findFirst: async () => null,
       create: async (input: { data: Record<string, unknown> }) => {
         persistedMaterial = input.data
         return input.data
@@ -227,7 +229,7 @@ test('an authorized document attachment keeps its actual original bytes and sour
       canReadMessage: async () => true,
       isChannelMember: async () => false,
       isProjectMember: async () => false,
-      isTeamMember: async () => false,
+      isTeamMember: async () => true,
       subjectsForActor: async () => [],
     },
     prisma,

@@ -1054,3 +1054,8 @@ It lists the focused Turbo gates and the existing on-screen recovery paths.
 ## Public web identity and consent
 
 The public-web security candidate, isolated database regressions and browser journeys are listed in [public web security](public-web-security-candidate.md). Package/runtime verification stays on Maxis; legacy newsletter rollout is held pending discussion.
+
+Dashboard result privacy and original static-source authority use the existing
+`test:dashboard-authority` gate. The retained-row deployment holds, complete
+Maxis commands and desktop/phone flow checklist are in
+[dashboard result separation](dashboard-result-separation.md).

@@ -39,7 +39,7 @@ change here; reserve matching base/final evidence within the final PR budget.
 ## Candidate limits
 
 This candidate was prepared on Minis. The PostgreSQL, package and browser
-checks above have not run. Widget response minimisation and static dashboard
-result sharing are still separate, unfinished integration work: fixing the raw
-attachment door does not establish that widget responses contain only the
-displayed result. No native source or build inputs change in this focused diff.
+checks above have not run. The result/source separation candidate now projects widget output and captures
+original static authority. Its implementation, legacy inventory holds and exact
+Maxis checks are in [result separation](dashboard-result-separation.md). These
+changes have not established a passing runtime or browser result. No native source or build inputs change in this focused diff.

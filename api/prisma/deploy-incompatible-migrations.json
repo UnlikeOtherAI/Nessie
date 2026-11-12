@@ -174,5 +174,9 @@
   {
     "migration": "20261112113000_public_object_lifecycle",
     "reason": "Drain all old API/worker stable-key public-object writers and cleanup holders and confirm dispatched legacy storage calls have settled before adopting signature references and ledger keys. Old writers bypass the reference fence and can overwrite or delete active bytes. Resume only lifecycle-aware binaries; do not roll back to stable-key writers."
+  },
+  {
+    "migration": "20261112091000_dashboard_result_authority",
+    "reason": "Drain old dashboard API and worker readers/writers: they return raw datasets and do not capture original static authority or frozen presentation. Deploy matching admin renderers before admitting result-only reads; legacy static materials and snapshots remain held pending reviewed repair."
   }
 ]

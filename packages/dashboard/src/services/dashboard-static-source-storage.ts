@@ -5,14 +5,15 @@ import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { Prisma } from '@prisma/client'
 import { DASHBOARD_MAX_DATASET_BYTES } from '@nessie/schemas'
-import type { FileService } from '@nessie/runtime'
+import { captureHumanAuthorityReference, type FileService } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
   parseStaticDataset,
   staticSourceBytesFor,
   type DashboardStaticImportFormat,
 } from './dashboard-static-sources.js'
 import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
-import { selectedDashboardSourceTeam } from './dashboard-source-access.js'
+import { assertDashboardSourceReadable, canReadDashboardSourceBasis, selectedDashboardSourceTeam } from './dashboard-source-access.js'
 
 type OriginalSourceAttachment = {
   bytes: Buffer
@@ -48,6 +49,15 @@ const loadAuthorizedOriginalAttachment = async (
     throw new DashboardServiceError(404, 'SOURCE_ATTACHMENT_NOT_FOUND', 'source attachment is not available')
   }
 
+  // Retained dashboard attachments never inherit uploader or container fallbacks.
+  const retained = await context.prisma.dashboardDataset.findFirst({
+    where: { attachmentId }, select: { sourceId: true },
+  })
+    ?? await context.prisma.dashboardSourceMaterial.findFirst({
+      where: { originalAttachmentId: attachmentId }, select: { sourceId: true },
+    })
+  if (retained) await assertDashboardSourceReadable(context, retained.sourceId)
+
   const readableMessage = attachment.messageId
     ? await context.membership.canReadMessage(context.actor.userId, attachment.messageId)
     : false
@@ -60,7 +70,7 @@ const loadAuthorizedOriginalAttachment = async (
     : false
   const readableOwnUpload = attachment.uploaderId === context.actor.userId
     && !attachment.messageId && !attachment.knowledgePageId && !knowledgeVersion
-  if (!readableMessage && !readableKnowledge && !readableOwnUpload) {
+  if (!retained && !readableMessage && !readableKnowledge && !readableOwnUpload) {
     throw new DashboardServiceError(404, 'SOURCE_ATTACHMENT_NOT_FOUND', 'source attachment is not available')
   }
 
@@ -104,7 +114,13 @@ export const importStaticDashboardSource = async (
   fileService: FileService,
 ) => {
   const teamId = selectedDashboardSourceTeam(context)
+  const basis = input.accessBasis?.length ? input.accessBasis : [{ scopeId: context.actor.userId, scopeType: 'user' }]
   const admit = async (tx: Prisma.TransactionClient) => {
+    const scoped = dashboardTransactionContext(context, tx)
+    if (!await scoped.membership.isTeamMember(context.actor.userId, teamId)
+      || !await canReadDashboardSourceBasis(scoped, basis)) {
+      throw new DashboardServiceError(403, 'DASHBOARD_SCOPE_FORBIDDEN', 'source access required')
+    }
     await currentDashboardActor(tx, context.actor, teamId)
     const membership = dashboardTransactionContext(context, tx).membership
     for (const basis of input.accessBasis ?? []) {
@@ -216,6 +232,13 @@ export const importStaticDashboardSource = async (
           organizationId: context.actor.organizationId,
           sourceId: source.id,
           kind: input.format,
+          authorizerOrigin: captureHumanAuthorityReference(
+            context.actor.sourceActor ?? AuthorizedActionContextSchema.parse({
+              actor: { actorType: 'user', actorId: context.actor.userId },
+              tenant: { organizationId: context.actor.organizationId, teamId },
+              actionContext: { requestId: 'dashboard-static-import' },
+            }),
+          ),
           sourceReference: input.sourceReference ?? original?.reference ?? null,
           canonicalUrl: input.canonicalUrl ?? null,
           contentDigest: digest,

@@ -7,10 +7,11 @@
 
 import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { dashboardResultForView } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type {
   DashboardCell,
-  DashboardDataset,
+  DashboardResultDataset,
   StatWidgetSchema,
   StatusWidgetSchema,
   TableColumnBindingSchema,
@@ -30,30 +31,25 @@ type TableWidget = z.infer<typeof TableWidgetSchema>
 type StatusWidget = z.infer<typeof StatusWidgetSchema>
 type TableColumn = z.infer<typeof TableColumnBindingSchema>
 
-type IndexedDashboardRow = { values: DashboardDataset['rows'][number]; index: number }
+type IndexedDashboardRow = { values: DashboardResultDataset['rows'][number]; index: number }
 
 /** The newest row is the current value; a stat reads the tail of a series. */
-const latestRow = (dataset: DashboardDataset) => dataset.rows[dataset.rows.length - 1]
+const latestRow = (dataset: DashboardResultDataset) => dataset.rows[dataset.rows.length - 1]
 
 export const StatWidgetView = ({
   widget,
   dataset,
 }: {
   widget: StatWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { t } = useTranslation('dashboards')
   const row = latestRow(dataset)
   const value = typeof row?.[widget.binding.value] === 'number'
     ? (row[widget.binding.value] as number)
     : null
-  const previous = widget.binding.compareTo && typeof row?.[widget.binding.compareTo] === 'number'
-    ? (row[widget.binding.compareTo] as number)
-    : null
-
-  const delta = value !== null && previous !== null && previous !== 0
-    ? (value - previous) / Math.abs(previous)
-    : null
+  const delta = dataset.result?.delta ?? null
 
   // Direction-goodness, not raw sign: a fall in error rate is good news, and
   // painting it red would be actively misleading.
@@ -64,10 +60,7 @@ export const StatWidgetView = ({
       : delta <= 0
   const change = delta === null ? null : formatNumber(Math.abs(delta), { kind: 'percent', precision: 1 })
 
-  const sparkKey = widget.binding.spark
-  const trend = sparkKey
-    ? dataset.rows.flatMap((entry) => (typeof entry[sparkKey] === 'number' ? [entry[sparkKey] as number] : []))
-    : []
+  const trend = dataset.result?.trend ?? []
 
   return (
     <div className="dashboard-stat">
@@ -159,8 +152,9 @@ export const TableWidgetView = ({
   dataset,
 }: {
   widget: TableWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { t } = useTranslation('dashboards')
   const { binding } = widget
   // A datetime column renders as a readable date, not a raw ISO string. The
@@ -170,29 +164,10 @@ export const TableWidgetView = ({
     columnTypes.get(key) === 'datetime' && typeof value === 'string'
       ? formatTemporal(value)
       : formatCell(value, format)
-  const rows = [...dataset.rows]
-  if (binding.sort) {
-    const { key, direction } = binding.sort
-    rows.sort((left, right) => {
-      const a = left[key]
-      const b = right[key]
-      if (typeof a === 'number' && typeof b === 'number') {
-        return direction === 'asc' ? a - b : b - a
-      }
-      const result = String(a ?? '').localeCompare(String(b ?? ''))
-      return direction === 'asc' ? result : -result
-    })
-  }
-  const visible = rows.slice(0, binding.maxRows).map((values, index) => ({ values, index }))
-  // A bar is scaled to its column across every row, not just the visible ones,
-  // so scrolling or a narrower page never changes what a length means.
-  const columnMax = new Map(binding.columns.filter((column) => column.display === 'bar').map((column) => [
-    column.key,
-    rows.reduce((largest, row) => {
-      const cell = row[column.key]
-      return typeof cell === 'number' ? Math.max(largest, cell) : largest
-    }, 0),
-  ]))
+  const rows = dataset.rows
+  const visible = rows.map((values, index) => ({ values, index }))
+  const totalRows = dataset.result?.totalRows ?? rows.length
+  const columnMax = new Map(Object.entries(dataset.result?.columnMax ?? {}))
   const layout = tableColumnLayout(binding.columns.map((column) => ({
     label: column.label,
     texts: visible.map((row) => render(column.key, row.values[column.key] ?? null, column.format)),
@@ -228,9 +203,9 @@ export const TableWidgetView = ({
         rows={visible}
         viewportClassName="min-h-0 flex-1"
       />
-      {rows.length > visible.length ? (
+      {totalRows > visible.length ? (
         <div className="px-2 pt-1.5 text-[11px] text-[color:var(--tx3)]">
-          {t('moreRows', { count: rows.length - visible.length })}
+          {t('moreRows', { count: totalRows - visible.length })}
         </div>
       ) : null}
     </div>
@@ -249,16 +224,12 @@ export const StatusWidgetView = ({
   dataset,
 }: {
   widget: StatusWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { t } = useTranslation('dashboards')
   const row = latestRow(dataset)
-  const raw = row?.[widget.binding.state]
-  // Mapped through the author's declared vocabulary — a lookup, never a guess
-  // at what a value means.
-  const mapped = raw === null || raw === undefined
-    ? 'unknown'
-    : (widget.binding.stateMap[String(raw)] ?? 'unknown')
+  const mapped = dataset.result?.state ?? 'unknown'
   const tone = STATE_TONE[mapped]
   const since = widget.binding.since ? row?.[widget.binding.since] : null
 

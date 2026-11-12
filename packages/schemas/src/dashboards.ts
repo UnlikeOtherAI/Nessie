@@ -21,7 +21,10 @@
  */
 
 import { z } from 'zod'
-import { DASHBOARD_MAX_COLUMNS, ColumnKeySchema, DashboardOutputColumnsSchema, NumberFormatSchema } from './dashboard-columns.js'
+import { DashboardResultMetaSchema } from './dashboard-result.js'
+export * from './dashboard-result.js'
+import { DASHBOARD_MAX_COLUMNS, ColumnKeySchema, DashboardOutputColumnSchema,
+  DashboardOutputColumnsSchema, NumberFormatSchema } from './dashboard-columns.js'
 
 export { DASHBOARD_MAX_COLUMNS, ColumnKeySchema, DashboardColumnTypeSchema, DashboardOutputColumnSchema,
   DashboardOutputColumnsSchema, NumberFormatSchema } from './dashboard-columns.js'
@@ -358,7 +361,8 @@ export const DashboardWidgetProjectionSchema = z.object({
   kind: z.enum(['stat', 'timeseries', 'bar', 'donut', 'gauge', 'scatter', 'table', 'status']),
   schemaVersion: z.number().int(),
   definition: WidgetDefinitionSchema.optional(),
-  dataset: DashboardDatasetSchema.optional(),
+  dataset: DashboardDatasetSchema.extend({ columns: z.array(DashboardOutputColumnSchema).max(DASHBOARD_MAX_COLUMNS),
+    result: DashboardResultMetaSchema.optional() }).optional(),
   state: DashboardWidgetStateSchema,
   /** A stable code, never an upstream message. */
   errorCode: z.string().max(64).optional(),
