@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep dashboard source files under their own access rules",
+  "changes": [
+    "Viewing a dashboard does not grant permission to download its original source file or stored dataset. Source ownership, grants and selected-team membership are checked independently."
+  ]
+}

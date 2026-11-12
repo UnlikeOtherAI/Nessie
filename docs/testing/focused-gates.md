@@ -911,6 +911,10 @@ for native sessions, API gates, browser journeys and iOS cache probes.
 
 ### Dashboard source links
 
+Raw source attachment ownership, independent grants and original UOA custody
+use `test:dashboard-authority` on `@nessie/dashboard` with an isolated database;
+see [source attachment access](dashboard-source-attachments.md).
+
 Use the focused schema/admin `test:dashboard-links` Turbo task and the local
 headless `@nessie/admin test:e2e:dashboard-links` journey when changing table
 source navigation. See [dashboard link verification](dashboard-designer-e2e.md#table-source-links).

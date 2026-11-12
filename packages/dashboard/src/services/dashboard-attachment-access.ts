@@ -1,9 +1,8 @@
 /** Retained dashboard bytes inherit source ownership, never pending-upload access. */
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
-import { resolveDashboardAccess } from '../access.js'
 import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
-import { assertDashboardSourcesReadableForViewer, canReadDashboardSourceBasis } from './dashboard-source-access.js'
+import { assertDashboardSourceReadable } from './dashboard-source-access.js'
 import { DashboardServiceError } from './dashboards.js'
 
 export const canAccessDashboardSourceAttachment = async (
@@ -24,7 +23,7 @@ export const canAccessDashboardSourceAttachment = async (
   if (ids.length === 0) return null
   const sources = await prisma.dashboardDataSource.findMany({
     where: { id: { in: ids }, organizationId: input.organizationId, teamId: input.teamId, archivedAt: null },
-    select: { id: true, kind: true, material: { select: { accessBasis: true } } },
+    select: { id: true },
   })
   if (sources.length === 0) return false
   const actor = await resolveDashboardActor(prisma, input)
@@ -32,35 +31,15 @@ export const canAccessDashboardSourceAttachment = async (
   const context = { prisma, actor, membership: createDashboardMembership(prisma, { authority: {
     teamId: input.teamId, sourceActor: input.sourceActor,
   } }) }
+  if (!await context.membership.isTeamMember(actor.userId, input.teamId)) return false
   for (const source of sources) {
-    if (source.kind !== 'static' || await canReadDashboardSourceBasis(context, source.material?.accessBasis)) return true
-    // A dashboard view grant includes its validated source contents; it does
-    // not publish the source registry to everyone else in that team.
-    const owners = await prisma.dashboard.findMany({
-      where: { organizationId: input.organizationId, widgets: { some: { sourceId: source.id } } },
-      select: { id: true, organizationId: true, projectId: true },
-    })
-    const snapshots = await prisma.dashboardWidgetSnapshot.findMany({
-      where: { organizationId: input.organizationId, dataset: { sourceId: source.id } },
-      select: { dashboardId: true },
-    })
-    const frozenOwners = snapshots.length === 0 ? [] : await prisma.dashboard.findMany({
-      where: { id: { in: snapshots.map((row) => row.dashboardId) }, organizationId: input.organizationId },
-      select: { id: true, organizationId: true, projectId: true },
-    })
-    for (const dashboard of [...owners, ...frozenOwners]) {
-      const decision = await resolveDashboardAccess({
-        ...context, resource: { type: 'dashboard', id: dashboard.id }, capability: 'view',
-      })
-      if (!decision.allowed) continue
-      try {
-        await assertDashboardSourcesReadableForViewer(context, dashboard, [source.id])
-        return true
-      } catch (error) {
-        // A source whose original audience no longer fits never becomes a
-        // pending upload merely because its uploader can see this dashboard.
-        if (!(error instanceof DashboardServiceError)) throw error
-      }
+    try {
+      // Viewing a dashboard releases its results, never the retained source
+      // file or the complete dataset. Raw reads use the source's own grant.
+      await assertDashboardSourceReadable(context, source.id)
+      return true
+    } catch (error) {
+      if (!(error instanceof DashboardServiceError) || error.httpStatus >= 500) throw error
     }
   }
   return false

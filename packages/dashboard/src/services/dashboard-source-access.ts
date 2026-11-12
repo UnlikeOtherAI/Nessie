@@ -62,13 +62,34 @@ export const canReadDashboardSourceBasis = async (
   return true
 }
 
+/** Source grants never inherit a dashboard's audience or editor grant. */
+export const canAccessHttpSource = async (context: DashboardContext, source: { id: string; createdBy: string },
+  capability: 'use' | 'manage' = 'use'): Promise<boolean> => {
+  const actor = await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
+  if (source.createdBy === actor.userId) return true
+  const subjects = await context.membership.subjectsForActor(actor)
+  return await context.prisma.dashboardGrant.count({ where: {
+    organizationId: actor.organizationId, resourceType: 'dashboard_source', resourceId: source.id,
+    revokedAt: null, ...(capability === 'manage' ? { level: 'edit' } : {}),
+    AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      { OR: subjects.map((subject) => ({ subjectType: subject.type, subjectId: subject.id })) }],
+  } }) > 0
+}
+
+export const assertHttpSourceAccess = async (context: DashboardContext,
+  source: { id: string; createdBy: string }, capability: 'use' | 'manage' = 'use') => {
+  if (!await canAccessHttpSource(context, source, capability)) {
+    throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
+  }
+}
+
 export const assertDashboardSourceReadable = async (context: DashboardContext, sourceId: string): Promise<void> => {
   await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
   const source = await context.prisma.dashboardDataSource.findFirst({
     where: { ...dashboardSourceWhere(context), id: sourceId },
-    select: { kind: true, material: { select: { accessBasis: true } } },
+    select: { id: true, createdBy: true, kind: true, material: { select: { accessBasis: true } } },
   })
-  if (!source || (source.kind === 'static'
+  if (!source || (source.kind === 'http' && !await canAccessHttpSource(context, source)) || (source.kind === 'static'
     && !await canReadDashboardSourceBasis(context, source.material?.accessBasis))) {
     throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
   }

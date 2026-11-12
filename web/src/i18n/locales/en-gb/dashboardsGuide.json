@@ -115,7 +115,8 @@
     "text": [
       "Dashboard Designer can show a dashboard in a conversation of the dashboard's own project. Everyone reading sees a small live preview in the message, with the same widgets and the same numbers as the full dashboard.",
       "Choose the preview to open the dashboard at full size beside the conversation, which stays usable next to it. Under the dashboard, <strong>Source notes</strong> lists where the data came from. <strong>Close dashboard workspace</strong> closes it; on a phone, go back to return to the conversation.",
-      "Showing a dashboard gives nobody access they did not have. The preview loads the dashboard for each reader separately, so someone who cannot open the dashboard sees <strong>Dashboard unavailable — you may not have access to it any more.</strong> in its place, and none of its numbers."
+      "Showing a dashboard gives nobody access they did not have. The preview loads the dashboard for each reader separately, so someone who cannot open the dashboard sees <strong>Dashboard unavailable — you may not have access to it any more.</strong> in its place, and none of its numbers.",
+      "Access to a dashboard does not include permission to download its original imported file or stored source dataset. Those files keep the source's own access rules, even when you can see the dashboard."
     ]
   },
   "words": {
