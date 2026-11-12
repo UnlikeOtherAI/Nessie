@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { isAdminRole } from '@nessie/schemas'
 import {
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
@@ -185,8 +186,7 @@ export const canReadSpace = (space: SpaceAccessFacts, viewer: SpaceViewer): bool
     case 'project':
       // The root already admits organisation managers to these projects.
       // This is read access only; private spaces and writes keep their gates.
-      return viewer.projectIds.has(space.projectId)
-        || viewer.organizationRole === 'owner' || viewer.organizationRole === 'admin'
+      return viewer.projectIds.has(space.projectId) || isAdminRole(viewer.organizationRole)
     default:
       // private / channel / team → explicit members only
       return isMember(space, viewer)

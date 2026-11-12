@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { isAdminRole } from '@nessie/schemas'
 import { buildVisibleAgentWhere } from './agent-visibility.js'
 import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
 
@@ -46,7 +47,7 @@ export const visibleKnowledgeSpaceWhere = (
         { visibility: 'organization' },
         {
           visibility: 'project',
-          ...(input.organizationRole === 'owner' || input.organizationRole === 'admin'
+          ...(isAdminRole(input.organizationRole)
             ? {} : { project: { members: { some: { userId: input.userId } } } }),
         },
       ],
