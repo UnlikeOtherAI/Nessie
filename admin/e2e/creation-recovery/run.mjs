@@ -72,11 +72,19 @@ try {
       return base.respond(route)
     })
     const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
     page.setDefaultTimeout(45_000)
     page.setDefaultNavigationTimeout(120_000)
     await page.routeWebSocket('**/api/activity*', socket => socket.onMessage(() => {}))
     await page.goto(`${ADMIN_URL}/channels`)
-    await page.locator('button[aria-label="Switch team"]:visible').first().click()
+    try {
+      await page.locator('button[aria-label="Switch team"]:visible').first().click()
+    } catch (error) {
+      throw new Error(`Creation fixture did not reach the team menu (${width}, ${scope}).\n`
+        + `URL: ${page.url()}\n${errors.join('\n')}\n`
+        + (await page.locator('body').innerText()).slice(0, 4000), { cause: error })
+    }
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
     let dialog = page.getByRole('dialog')
     if (scope === 'organization') await dialog.getByRole('radio', { name: 'New organisation', exact: true }).click()
