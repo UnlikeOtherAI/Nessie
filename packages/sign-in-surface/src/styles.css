@@ -108,7 +108,7 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 420px;
+  max-width: 640px;
   min-width: 0;
   margin: auto;
   text-align: center;
@@ -146,6 +146,7 @@
 }
 
 .signin-lede {
+  max-width: 420px;
   margin: 12px 0 0;
   color: var(--tx2);
   font-size: 16px;
@@ -315,6 +316,15 @@
 /* Aside: the teams this browser is signed into. A list beside the doorway,
    never a second doorway: no frame of its own, only a rule between them. */
 
+/* Narrow: the doorway and the list are one group, centred together, so the
+   list follows the button instead of sitting half a screen below it. A group
+   taller than the screen starts at the top (`safe`; `start` where a browser
+   does not know it). */
+.signin-stage-with-aside {
+  align-content: start;
+  align-content: safe center;
+}
+
 .signin-aside {
   display: flex;
   min-width: 0;
@@ -413,6 +423,7 @@
 @media (min-width: 64rem) {
   .signin-stage-with-aside {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    align-content: stretch;
   }
 
   .signin-aside {
