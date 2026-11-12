@@ -95,3 +95,92 @@ index 7f5c24d6e2..b8285c434d 100644
    /**
     * When the initial load fails due to network connectivity issues,
     * [_webView reload] doesn't reload the webpage. Therefore, we must
+diff --git a/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java b/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
+index 0287e1c56b..93c3d4507e 100644
+--- a/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
++++ b/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
+@@ -74,11 +74,10 @@ public class RNCWebViewClient extends WebViewClient {
+     public void doUpdateVisitedHistory (WebView webView, String url, boolean isReload) {
+       super.doUpdateVisitedHistory(webView, url, isReload);
+
+-      ((RNCWebView) webView).dispatchEvent(
+-        webView,
+-        new TopLoadingStartEvent(
+-          RNCWebViewWrapper.getReactTagFromWebView(webView),
+-          createWebViewEvent(webView, url)));
++      final WritableMap event = createWebViewEvent(webView, url);
++      event.putBoolean("isDocumentStart", false);
++      ((RNCWebView) webView).dispatchEvent(webView, new TopLoadingStartEvent(
++          RNCWebViewWrapper.getReactTagFromWebView(webView), event));
+     }
+
+     @Override
+@@ -87,11 +86,20 @@ public class RNCWebViewClient extends WebViewClient {
+       mLastLoadFailed = false;
+
+       RNCWebView reactWebView = (RNCWebView) webView;
++      final WritableMap event = createWebViewEvent(webView, url);
++      event.putBoolean("isDocumentStart", true);
++      reactWebView.dispatchEvent(webView, new TopLoadingStartEvent(
++          RNCWebViewWrapper.getReactTagFromWebView(webView), event));
+       reactWebView.callInjectedJavaScriptBeforeContentLoaded();
+     }
+
+     @Override
+     public boolean shouldOverrideUrlLoading(WebView view, String url) {
++        // The legacy callback cannot identify a subframe.
++        return shouldOverrideUrlLoading(view, url, true);
++    }
++
++    private boolean shouldOverrideUrlLoading(WebView view, String url, boolean isTopFrame) {
+         final RNCWebView rncWebView = (RNCWebView) view;
+         final boolean isJsDebugging = rncWebView.getReactApplicationContext().getJavaScriptContextHolder().get() == 0;
+
+@@ -101,6 +109,7 @@ public class RNCWebViewClient extends WebViewClient {
+             final AtomicReference<RNCWebViewModuleImpl.ShouldOverrideUrlLoadingLock.ShouldOverrideCallbackState> lockObject = lock.second;
+
+             final WritableMap event = createWebViewEvent(view, url);
++            event.putBoolean("isTopFrame", isTopFrame);
+             event.putDouble("lockIdentifier", lockIdentifier);
+             rncWebView.dispatchDirectShouldStartLoadWithRequest(event);
+
+@@ -129,12 +138,17 @@ public class RNCWebViewClient extends WebViewClient {
+             return shouldOverride;
+         } else {
+             FLog.w(TAG, "Couldn't use blocking synchronous call for onShouldStartLoadWithRequest due to debugging or missing Catalyst instance, falling back to old event-and-load.");
++            // The legacy event-and-load fallback uses loadUrl(), which would promote
++            // an embedded frame into the main document. Preserve explicit subframes.
++            if (!isTopFrame) return false;
+             progressChangedFilter.setWaitingForCommandLoadUrl(true);
+
++            final WritableMap event = createWebViewEvent(view, url);
++            event.putBoolean("isTopFrame", true);
+             int reactTag = RNCWebViewWrapper.getReactTagFromWebView(view);
+             UIManagerHelper.getEventDispatcherForReactTag((ReactContext) view.getContext(), reactTag).dispatchEvent(new TopShouldStartLoadWithRequestEvent(
+                     reactTag,
+-                    createWebViewEvent(view, url)));
++                    event));
+             return true;
+         }
+     }
+@@ -143,7 +157,7 @@ public class RNCWebViewClient extends WebViewClient {
+     @Override
+     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+         final String url = request.getUrl().toString();
+-        return this.shouldOverrideUrlLoading(view, url);
++        return this.shouldOverrideUrlLoading(view, url, request.isForMainFrame());
+     }
+
+     @Override
+diff --git a/src/RNCWebViewNativeComponent.ts b/src/RNCWebViewNativeComponent.ts
+index 7f4e6c4f73..83438035e1 100644
+--- a/src/RNCWebViewNativeComponent.ts
++++ b/src/RNCWebViewNativeComponent.ts
+@@ -67,6 +67,7 @@ export type WebViewNativeProgressEvent = Readonly<{
+ }>;
+
+ export type WebViewNavigationEvent = Readonly<{
++  isDocumentStart?: boolean;
+   url: string;
+   loading: boolean;
+   title: string;

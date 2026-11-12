@@ -19,7 +19,9 @@ CEF inputs and -DNESSIE_KELPIE_TESTS=ON, build nessie_kelpie_account_test, and r
 ctest --test-dir <build> -R nessie_kelpie_ --output-on-failure. The local-session
 target checks grant-free profile selection, refusal of remote requests and
 wrong-owner grants, and retained profile references after deauthorization. The
-connect target reuses the SDK's real connection test, including foreground
+same target pauses queued authorization, in-flight verification and first owner
+publication across withdrawal; see [document and browser authority](../native-document-authority.md).
+The connect target reuses the SDK's real connection test, including foreground
 cancellation, hidden-command refusal and preservation of the person's Pause
 choice. The account target checks
 the real SDK host-session protocol, retirement fence and native transport scope.

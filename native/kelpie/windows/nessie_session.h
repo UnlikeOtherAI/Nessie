@@ -2,7 +2,9 @@
 #include "account_transport.h"
 #include "host_session.h"
 #include "pipe.h"
+#include "authority.h"
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -21,7 +23,9 @@ class HostSession : public std::enable_shared_from_this<HostSession> {
   HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce);
   static void VerifyOwner(const Grant& grant);
   std::shared_ptr<::kelpie::account::HostSession> Provider();
-  void Accept(Grant grant, const std::string& request);
+  using Verify = std::function<void(const Grant&)>;
+  void Accept(Grant grant, const std::string& request, Authority& authority, Authority::Epoch epoch,
+              const Verify& verify = VerifyOwner);
   void Reject(const std::string& request, int status);
   bool authorized() const;
   void Deauthorize();

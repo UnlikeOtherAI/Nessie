@@ -39,9 +39,7 @@ class Host {
   }
   void Retire() {
     retired = true;
-    std::shared_ptr<HostSession> current;
-    { std::lock_guard lock(owner_mutex); current = owner; }
-    if (current) current->Retire();
+    authority.Retire([&] { if (auto current = Owner()) current->Retire(); });
     changed.notify_all();
   }
   void Stop() {
@@ -76,10 +74,13 @@ class Host {
         if (nonce.empty()) nonce = supplied;
         if (supplied != nonce) throw Failure(401);
         const auto action = message.at("action").get<std::string>();
-        const std::size_t count = action == "retire" || action == "deauthorize" ? 5 : 6;
+        const std::size_t count = action == "retire" ? 5 : action == "deauthorize" ? 6 : 7;
         if (message.size() != count) throw Failure(400);
         if (action == "retire") { Retire(); Result(id, 0); break; }
-        if (action == "deauthorize") { if (auto current = Owner()) current->Deauthorize(); Result(id, 0); continue; }
+        if (!message.at("authorityGeneration").is_number_unsigned()) throw Failure(400);
+        const auto epoch = message.at("authorityGeneration").get<Authority::Epoch>();
+        if (!authority.Ingress(epoch, [&] { if (auto current = Owner()) current->Deauthorize(); })) throw Failure(409);
+        if (action == "deauthorize") { Result(id, 0); continue; }
         if (action != "open" && action != "openLocal" && action != "session" && action != "authorize" && action != "reject") throw Failure(400);
         { std::lock_guard lock(queue_mutex); if (commands.size() >= 8) throw Failure(429); commands.push_back(std::move(message)); }
         changed.notify_all();
@@ -98,7 +99,9 @@ class Host {
         message = std::move(commands.front()); commands.pop_front();
       }
       const auto id = message.at("requestId").get<std::string>();
+      const auto epoch = message.at("authorityGeneration").get<Authority::Epoch>();
       try {
+        if (!authority.WithCurrent(epoch, [] {})) throw Failure(409);
         auto current = Owner();
         const auto action = message.at("action").get<std::string>();
         if (action == "openLocal") {
@@ -113,21 +116,22 @@ class Host {
             if (current->subject() != subject || current->local_binding() != binding) throw Failure(401);
           } else {
             current = std::make_shared<HostSession>(subject, binding, pipe, nonce);
-            std::lock_guard lock(owner_mutex); if (retired) throw Failure(401); owner = current;
+            if (!authority.WithCurrent(epoch, [&] { std::lock_guard lock(owner_mutex); owner = current; })) throw Failure(409);
           }
           std::lock_guard lock(queue_mutex); opens.push_back(id); continue;
         } else if (action == "reject") {
           const auto status = message.at("status").get<int>();
           if (status < 400 || status > 599) throw Failure(400);
-          if (current) current->Reject(id, status);
+          if (!authority.WithCurrent(epoch, [&] { if (current) current->Reject(id, status); })) throw Failure(409);
         } else {
           auto grant = Grant::Decode(message.at("grant"));
-          if (current) current->Accept(std::move(grant), action == "session" ? id : "");
+          if (current) current->Accept(std::move(grant), action == "session" ? id : "", authority, epoch);
           else {
             if (action != "open") throw Failure(401);
-            HostSession::VerifyOwner(grant);
-            current = std::make_shared<HostSession>(std::move(grant), pipe, nonce);
-            { std::lock_guard lock(owner_mutex); if (retired) throw Failure(401); owner = current; }
+            if (!authority.VerifyAndPublish(epoch, [&] { HostSession::VerifyOwner(grant); }, [&] {
+              current = std::make_shared<HostSession>(std::move(grant), pipe, nonce);
+              std::lock_guard lock(owner_mutex); owner = current;
+            })) throw Failure(409);
           }
           if (retired) { current->Retire(); throw Failure(401); }
           if (action == "open") { std::lock_guard lock(queue_mutex); opens.push_back(id); continue; }
@@ -138,6 +142,7 @@ class Host {
     }
   }
   std::string nonce;
+  Authority authority;
   std::mutex queue_mutex, owner_mutex;
   std::condition_variable changed;
   std::deque<Json> commands;

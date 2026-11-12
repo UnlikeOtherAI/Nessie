@@ -1,5 +1,8 @@
 # Focused verification gates
 
+Mobile document authority and Windows browser withdrawal:
+[focused checks and platform flows](native-document-authority.md).
+
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables

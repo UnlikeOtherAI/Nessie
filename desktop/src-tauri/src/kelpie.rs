@@ -1,6 +1,8 @@
 use std::sync::Mutex;
 use tauri::webview::{PageLoadEvent, PageLoadPayload};
 use tauri::{Manager, WebviewWindow};
+#[cfg(any(windows, test))]
+mod authority;
 
 #[cfg(target_os = "macos")]
 mod apple;
@@ -18,6 +20,8 @@ pub struct KelpieState {
     helper: Mutex<Option<std::sync::Arc<windows::Helper>>>,
     #[cfg(windows)]
     generation: std::sync::atomic::AtomicU64,
+    #[cfg(windows)]
+    authority: authority::AuthorityGeneration,
 }
 
 impl KelpieState {
@@ -29,6 +33,8 @@ impl KelpieState {
             helper: Mutex::new(None),
             #[cfg(windows)]
             generation: std::sync::atomic::AtomicU64::new(0),
+            #[cfg(windows)]
+            authority: authority::AuthorityGeneration::default(),
         }
     }
 }

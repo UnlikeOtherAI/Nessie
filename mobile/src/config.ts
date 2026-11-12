@@ -5,6 +5,7 @@
 // Release build that still targets the LAN dev admin, avoiding a Metro
 // dependency). Keep this in sync with the desktop tauri.conf.json dev/prod URLs.
 const adminUrlOverride = process.env.EXPO_PUBLIC_ADMIN_URL
+const apiUrlOverride = process.env.EXPO_PUBLIC_API_URL
 const jitsiDomainOverride = process.env.EXPO_PUBLIC_JITSI_DOMAIN
 const releaseChannelOverride = process.env.EXPO_PUBLIC_RELEASE_CHANNEL
 
@@ -24,6 +25,10 @@ export const ADMIN_URL =
     : __DEV__
       ? 'http://192.168.1.229:5455'
       : 'https://app.nessie.works'
+
+// Native voice credentials never choose their destination from a page message.
+// Self-hosted builds set this alongside EXPO_PUBLIC_ADMIN_URL.
+export const API_URL = apiUrlOverride ?? 'https://api.nessie.works'
 
 // This is build-time shell configuration, not data accepted from the hosted
 // admin. Keep it aligned with NESSIE_JITSI_DOMAIN when a team self-hosts Jitsi.

@@ -61,15 +61,22 @@ std::shared_ptr<::kelpie::account::HostSession> HostSession::Provider() {
   provider->sign_out = [owner] { owner->Emit("signOut"); };
   return provider;
 }
-void HostSession::Accept(Grant grant, const std::string& request) {
+void HostSession::Accept(Grant grant, const std::string& request, Authority& authority, Authority::Epoch epoch,
+                         const Verify& verify) {
   unsigned attempt;
-  { std::lock_guard lock(mutex_); if (retired_ || grant.subject != subject_) throw Failure(401); attempt = generation_; }
-  VerifyOwner(grant);
-  std::lock_guard lock(mutex_);
-  if (retired_ || generation_ != attempt || (!request.empty() && pending_ != request)) throw Failure(401);
-  if (!grant_ || grant.session != grant_->session) ++generation_;
-  grant_ = std::move(grant);
-  pending_.clear(); rejected_ = 0; changed_.notify_all();
+  if (!authority.WithCurrent(epoch, [&] {
+    std::lock_guard lock(mutex_);
+    if (retired_ || grant.subject != subject_) throw Failure(401);
+    attempt = generation_;
+  })) throw Failure(409);
+  verify(grant);
+  if (!authority.WithCurrent(epoch, [&] {
+    std::lock_guard lock(mutex_);
+    if (retired_ || generation_ != attempt || (!request.empty() && pending_ != request)) throw Failure(401);
+    if (!grant_ || grant.session != grant_->session) ++generation_;
+    grant_ = std::move(grant);
+    pending_.clear(); rejected_ = 0; changed_.notify_all();
+  })) throw Failure(409);
 }
 void HostSession::Reject(const std::string& request, int status) {
   {

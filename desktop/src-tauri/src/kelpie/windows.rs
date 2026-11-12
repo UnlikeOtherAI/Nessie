@@ -36,7 +36,7 @@ pub fn prepare(window: WebviewWindow, nonce: String) {
 }
 
 pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(), String> {
-    let value: serde_json::Value =
+    let mut value: serde_json::Value =
         serde_json::from_str(&data).map_err(|_| "Invalid browser message")?;
     if value.get("action").and_then(|value| value.as_str()) == Some("retire") {
         if !super::document_is_current(app, &nonce) {
@@ -45,7 +45,24 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
         retire_nonce(app, Some(&nonce));
         return Ok(());
     }
-    let generation = app.state::<KelpieState>().generation.load(Ordering::SeqCst);
+    if !super::document_is_current(app, &nonce) {
+        return Err("Native browser document changed".into());
+    }
+    let action = value
+        .get("action")
+        .and_then(|value| value.as_str())
+        .ok_or("Invalid browser action")?;
+    if !matches!(
+        action,
+        "open" | "openLocal" | "session" | "authorize" | "reject" | "deauthorize"
+    ) {
+        return Err("Invalid browser action".into());
+    }
+    let state = app.state::<KelpieState>();
+    let generation = state.generation.load(Ordering::SeqCst);
+    let authority = state.authority.ingress(action == "deauthorize");
+    // This field is native-owned; a page cannot choose a generation.
+    value["authorityGeneration"] = authority.into();
     let app = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let action = value
@@ -81,6 +98,9 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
             if state.generation.load(Ordering::SeqCst) != generation {
                 return Err("Native browser document changed".into());
             }
+            if !state.authority.is_current(authority) {
+                return Err("Native browser authorization changed".into());
+            }
             if current.as_ref().is_some_and(|helper| {
                 helper.is_stopped()
                     || helper.generation != generation
@@ -93,6 +113,9 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
                 }
             }
             if current.is_none() {
+                if action == "deauthorize" {
+                    return Ok(());
+                }
                 if !opening {
                     return Err("Native browser is closed".into());
                 }
@@ -124,6 +147,9 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
             helper.stop();
             return Err("Native browser document changed".into());
         }
+        if !state.authority.is_current(authority) {
+            return Err("Native browser authorization changed".into());
+        }
         helper.request(value)
     })
     .await
@@ -138,6 +164,7 @@ fn retire_nonce(app: &AppHandle, nonce: Option<&str>) {
     if nonce.is_some_and(|nonce| !super::document_is_current(app, nonce)) {
         return;
     }
+    app.state::<KelpieState>().authority.ingress(true);
     let generation = app
         .state::<KelpieState>()
         .generation

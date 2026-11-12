@@ -63,6 +63,12 @@ not accepted from the hosted admin page. Other non-Nessie top-level origins are
 blocked rather than treated as generic external links, while embedded content
 continues to load normally.
 
+Native bridge messages and callbacks are bound to the current trusted admin
+document. For a self-hosted build, set `EXPO_PUBLIC_API_URL` to the API's HTTP(S)
+origin alongside `EXPO_PUBLIC_ADMIN_URL`; the API default remains
+`https://api.nessie.works`. Native voice provisioning cannot override that
+destination. See [the boundary and platform checks](../testing/native-document-authority.md).
+
 **Connector sign-in.** Connecting an OAuth app from the iPhone or iPad WebView
 does not use the native SSO `ASWebAuthenticationSession`: a connector provider
 returns to Nessie's HTTPS callback, not an app deep link. The hosted admin sends

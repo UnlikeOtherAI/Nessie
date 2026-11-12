@@ -1,3 +1,4 @@
+use super::super::authority::AuthorityFence;
 use super::super::{emit_request, nonce, KelpieState};
 use super::job::Job;
 use std::collections::HashMap;
@@ -17,7 +18,7 @@ pub struct Helper {
     pub subject: String,
     pub generation: u64,
     local_browser: bool,
-    fence: Mutex<String>,
+    fence: Mutex<AuthorityFence>,
     input: Mutex<ChildStdin>,
     process: Mutex<Child>,
     pending: Mutex<HashMap<String, mpsc::Sender<i32>>>,
@@ -84,7 +85,7 @@ impl Helper {
             subject,
             generation,
             local_browser,
-            fence: Mutex::new(fence),
+            fence: Mutex::new(AuthorityFence::new(fence)),
             input: Mutex::new(input),
             process: Mutex::new(process),
             pending: Mutex::new(HashMap::new()),
@@ -120,6 +121,17 @@ impl Helper {
             .and_then(|value| value.as_str())
             .ok_or("Invalid browser request")?
             .to_owned();
+        let authority = value
+            .get("authorityGeneration")
+            .and_then(|value| value.as_u64())
+            .ok_or("Invalid browser authority generation")?;
+        let session = if self.local_browser {
+            None
+        } else {
+            value
+                .pointer("/grant/session")
+                .and_then(|value| value.as_str())
+        };
         let (sender, receiver) = mpsc::channel();
         {
             let mut pending = self
@@ -129,17 +141,15 @@ impl Helper {
             if pending.len() >= 8 || pending.contains_key(&id) {
                 return Err("Native browser is busy".into());
             }
-            pending.insert(id.clone(), sender);
-        }
-        if !self.local_browser {
-            if let Some(fence) = value
-                .pointer("/grant/session")
-                .and_then(|value| value.as_str())
+            if !self
+                .fence
+                .lock()
+                .map_err(|_| "Native browser state unavailable")?
+                .advance(authority, session)
             {
-                if let Ok(mut current) = self.fence.lock() {
-                    *current = fence.to_owned();
-                }
+                return Err("Native browser authorization changed".into());
             }
+            pending.insert(id.clone(), sender);
         }
         if self.write(&value).is_err() {
             self.stop();
@@ -158,7 +168,8 @@ impl Helper {
                 value.get("action").and_then(|value| value.as_str()),
                 Some("authorize" | "session" | "deauthorize" | "reject")
             );
-            if !self.local_browser || !authority_only {
+            // A superseded command must not close the retained local browser.
+            if status != 409 && (!self.local_browser || !authority_only) {
                 self.stop();
             }
             Err(format!("Native browser request failed ({status})"))
@@ -201,7 +212,11 @@ impl Helper {
                     let Some(message) = value.get("message") else {
                         break;
                     };
-                    let fence = self.fence.lock().ok().map(|value| value.clone());
+                    let fence = self
+                        .fence
+                        .lock()
+                        .ok()
+                        .map(|value| value.session().to_owned());
                     if message.get("nonce").and_then(|value| value.as_str()) != Some(&self.nonce)
                         || message.get("session").and_then(|value| value.as_str())
                             != fence.as_deref()

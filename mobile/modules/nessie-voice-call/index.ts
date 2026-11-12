@@ -1,4 +1,6 @@
 import { requireOptionalNativeModule, type EventSubscription } from 'expo-modules-core'
+import { API_URL } from '../../src/config'
+import { bindNativeVoiceApi } from '../../src/lib/native-api-origin'
 
 import {
   IDLE_NATIVE_VOICE_CALL_STATE,
@@ -44,7 +46,7 @@ export const startNativeVoiceCall = async (
   provisioning: NativeVoiceCallProvisioning,
 ): Promise<void> => {
   if (!nativeModule) throw new Error('Native calling is not available in this build.')
-  await nativeModule.startCall(provisioning)
+  await nativeModule.startCall(bindNativeVoiceApi(provisioning, API_URL))
 }
 
 export const endNativeVoiceCall = async (): Promise<void> => {
