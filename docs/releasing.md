@@ -58,14 +58,122 @@ monorepo convention rather than one release of everything — is
 - `latest.json` — signed release metadata for desktop update checks and the
   direct Android APK handoff.
 
-The stable asset names power downloads under `/releases/latest/download/`.
+The stable asset names power downloads under `/releases/latest/download/` for
+people signed in to the repository, and name the public copies (below).
 Mac is two assets because its packaged Node executor runtime must match the
 processor architecture. Each Android release must increase `versionCode` and
 publish a signed `Nessie-Android.apk` before the shared download link is updated.
 
-The landing page opens a Mac download menu at a reliably detected Apple Silicon
-or Intel choice, while still exposing both installers. It deliberately shows
-both Mac downloads when browser signals are inconclusive.
+## Public downloads
+
+**Every release's installers go to Cloudflare.** This repository is private, so
+a file on its GitHub releases answers 404 to anyone signed out. The public copy
+is a Cloudflare R2 bucket, `nessie-downloads` (account
+`f663dc9a9088541e208e8145fcb74107`, Western Europe), served at
+`https://downloads.nessie.works`. The download page,
+[nessie.works/download](https://nessie.works/download), offers what that bucket's
+manifest lists and nothing else, so a build that is not published there does
+not exist for a visitor.
+
+### Layout
+
+| Address | What it is | Cached for |
+| --- | --- | --- |
+| `/desktop/<version>/<asset>` | One folder per Nessie Desktop version. A published version is never replaced: the publisher refuses a different file under a name that is already there. | A year, immutable |
+| `/desktop/<version>/<asset>.sha256` | The file's SHA-256, beside it. | A year, immutable |
+| `/desktop/latest/<asset>` | The newest published copy of each asset, for a link that must not change, such as one in a README. A browser may keep it for up to four hours. | Minutes at the edge |
+| `/releases.json` | The manifest. | One minute |
+
+Asset names are the stable names the release workflows stage
+(`Nessie-Windows-Setup.exe`, `Nessie-macOS-Apple-Silicon.dmg`, and so on).
+`scripts/downloads-manifest.mjs` lists them with the slot each one fills, and
+its test fails when a workflow renames one.
+
+### The manifest
+
+`releases.json` has one entry per product, `desktop` and `computer`:
+
+- **`downloads`**: one entry per file, with its `slot`, `version`,
+  `publishedAt`, `name`, `url`, `size` and `sha256`. A slot is a button on the
+  page: `mac-arm64`, `mac-x64`, `windows-x64`, `windows-x64-msi`,
+  `linux-x64-appimage`, `linux-x64-deb` or `linux-x64-rpm`. A file with no slot,
+  such as a localized MSI, is published and listed with its checksum but has no
+  button of its own.
+- **`releases`**: the ten newest releases, each with its `version`, `channel`,
+  `publishedAt`, `commit`, `platforms` and up to twelve plain lines of `notes`.
+
+Each slot holds the newest build published for it, so platforms move
+independently: a Windows edge build does not hide the Mac build of an earlier
+release. A release takes a slot only when nothing published later holds it, so
+re-running an old release changes nothing. The order is by publication time,
+not version number, because the first stable release follows edge builds whose
+build number is higher.
+
+The page offers a file only when its slot is present and says "Coming soon"
+for Mac or Windows otherwise. Publishing a platform's first build is what puts
+it on the page; no website release is involved. The page follows a manifest
+address only to this bucket and to Nessie Computer's public releases.
+
+Nessie Computer is released from its own public repository, so its files stay
+there. The manifest records the newest published release's stable-name assets
+at their versioned addresses, with the digest GitHub reports for each.
+
+Release notes come from what already exists. Nessie Desktop's are the titles of
+the release-note entries (`admin/release-notes/`) merged since the release the
+manifest already holds, from the merges that changed what the desktop is built
+from, by the same rule that decides an edge rebuild. Nessie Computer's are the
+opening paragraph of its GitHub release.
+
+### Publishing
+
+The **Publish Downloads** workflow (`.github/workflows/publish-downloads.yml`)
+runs `scripts/publish-downloads.mjs`:
+
+- **A `v*` release publishes itself.** `release.yml` calls the workflow once its
+  GitHub Release exists.
+- **An edge build is published on request**, because edge builds do not update
+  themselves and a person should decide when the public Windows download moves:
+  `gh workflow run publish-downloads.yml -f release_tag=desktop-edge`.
+- **Nessie Computer is recorded four times a day** and on any dispatch
+  (`gh workflow run publish-downloads.yml`). A run that finds nothing new writes
+  nothing.
+
+It needs the repository variable `CLOUDFLARE_ACCOUNT_ID` and the repository
+secrets `R2_DOWNLOADS_ACCESS_KEY_ID` and `R2_DOWNLOADS_SECRET_ACCESS_KEY`: the
+S3 key of a Cloudflare API token named "nessie-downloads publish (GitHub
+Actions)", which can read and write objects in the `nessie-downloads` bucket
+and nothing else. The key's id is the token's id and its secret is the SHA-256
+of the token's value. The script reaches the bucket at its S3 address with that
+key, because Cloudflare's own object API accepts only a permission over every
+bucket in the account.
+
+The same script publishes by hand, from a checkout with the installers in a
+folder:
+
+```sh
+gh release download desktop-edge -R UnlikeOtherAI/Nessie --dir assets
+node scripts/publish-downloads.mjs desktop --assets assets --version <version> \
+  --channel edge --commit <sha> --published-at <UTC instant> [--dry-run]
+node scripts/publish-downloads.mjs computer [--dry-run]
+```
+
+It reads `CLOUDFLARE_ACCOUNT_ID` from the environment with either the bucket's
+key (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) or an account credential
+(`CLOUDFLARE_API_TOKEN`, or `CLOUDFLARE_EMAIL` with `CLOUDFLARE_API_KEY`), and
+prints none of them. `--dry-run` needs no credential and prints the manifest it would
+write. It uploads each versioned file, checks that it answers publicly with the
+right size, moves `latest`, and writes the manifest last, so the manifest never
+names a file that is not there. Before publishing by hand, check what the
+workflows check: the source revision, each file's SHA-256 against the release's
+`.sha256`, and its Authenticode signature or notarization.
+
+The bucket answers `GET` and `HEAD` from any origin. The website's
+Content-Security-Policy (`infrastructure/docker/web-nginx.conf`) allows it to
+read the manifest. `downloads` is a reserved host label
+(`api/src/services/tenant-host-parser.ts`), since its DNS record sits in front
+of the tenant wildcard. The manifest rules are tested by
+`node --test scripts/downloads-manifest.test.mjs` in CI, and the page's by
+`web/test/download.test.ts`.
 
 ## Automatic updates
 

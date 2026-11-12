@@ -16,8 +16,10 @@
 //     on GitHub, where its repository is public.
 //
 // Credentials come from the environment and are never printed:
-// CLOUDFLARE_ACCOUNT_ID, and either CLOUDFLARE_API_TOKEN or CLOUDFLARE_EMAIL
-// with CLOUDFLARE_API_KEY. The contract and the runbook are docs/releasing.md.
+// CLOUDFLARE_ACCOUNT_ID, and either the bucket's own key (R2_ACCESS_KEY_ID with
+// R2_SECRET_ACCESS_KEY) or an account credential (CLOUDFLARE_API_TOKEN, or
+// CLOUDFLARE_EMAIL with CLOUDFLARE_API_KEY). The contract and the runbook are
+// docs/releasing.md.
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -30,6 +32,7 @@ import {
   computerReleaseFromGitHub, contentType, DEFAULT_BASE_URL, DEFAULT_BUCKET, DESKTOP_ASSETS, emptyManifest,
   latestKey, MANIFEST_KEY, manifestProblems, MAX_NOTES, recordRelease, versionKey,
 } from './downloads-manifest.mjs';
+import { signS3Request } from './s3-signature.mjs';
 
 const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const COMPUTER_REPOSITORY = 'UnlikeOtherAI/nessie-computer';
@@ -37,6 +40,9 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 /** An alias and the manifest change with each release, so nothing holds them for long. */
 const MOVING = 'public, max-age=300';
 const MANIFEST_CACHE = 'public, max-age=60';
+
+const NO_CREDENTIAL = 'Set CLOUDFLARE_ACCOUNT_ID with R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY, or with a Cloudflare credential;'
+  + ' or pass --dry-run.';
 
 const log = (line) => process.stderr.write(`${line}\n`);
 
@@ -73,32 +79,51 @@ function cloudflareHeaders(env) {
   return null;
 }
 
-/** The bucket, through Cloudflare's API: one object at a time, which is all a release needs. */
-function bucketClient(env) {
-  const headers = cloudflareHeaders(env);
+/**
+ * How a request reaches the bucket. A key that can reach this bucket and no
+ * other speaks to the bucket's S3 address, and that is all the workflow
+ * holds. Cloudflare's own API needs a credential over the whole account,
+ * which a person publishing by hand may have.
+ */
+function bucketTransport(env) {
   const account = env.CLOUDFLARE_ACCOUNT_ID;
-  if (!headers || !account) return null;
+  if (!account) return null;
   const bucket = env.NESSIE_DOWNLOADS_BUCKET ?? DEFAULT_BUCKET;
-  const address = (key) => `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${bucket}/objects/${
-    key.split('/').map(encodeURIComponent).join('/')}`;
+  const escaped = (key) => key.split('/').map(encodeURIComponent).join('/');
+  if (env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY) {
+    const host = `${account}.r2.cloudflarestorage.com`;
+    return (method, key, headers = {}, body = undefined) => {
+      const path = `/${bucket}/${escaped(key)}`;
+      return fetch(`https://${host}${path}`, { method, body, headers: signS3Request({
+        method, host, path, headers, region: 'auto', now: new Date(),
+        accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+      }) });
+    };
+  }
+  const credential = cloudflareHeaders(env);
+  if (!credential) return null;
+  const objects = `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${bucket}/objects`;
+  return (method, key, headers = {}, body = undefined) =>
+    fetch(`${objects}/${escaped(key)}`, { method, body, headers: { ...credential, ...headers } });
+}
+
+/** The bucket, one object at a time, which is all a release needs. */
+function bucketClient(env) {
+  const send = bucketTransport(env);
+  if (!send) return null;
   return {
     async get(key) {
-      const response = await fetch(address(key), { headers });
+      const response = await send('GET', key);
       if (response.status === 404) return null;
       if (!response.ok) throw new Error(`Reading ${key} from the bucket answered ${response.status}.`);
       return Buffer.from(await response.arrayBuffer());
     },
     async put(key, body, { type, cache, download = null }) {
-      const response = await fetch(address(key), {
-        method: 'PUT',
-        headers: {
-          ...headers,
-          'Content-Type': type,
-          'Cache-Control': cache,
-          ...(download ? { 'Content-Disposition': `attachment; filename="${download}"` } : {}),
-        },
-        body,
-      });
+      const response = await send('PUT', key, {
+        'Content-Type': type,
+        'Cache-Control': cache,
+        ...(download ? { 'Content-Disposition': `attachment; filename="${download}"` } : {}),
+      }, body);
       if (!response.ok) throw new Error(`Writing ${key} to the bucket answered ${response.status}.`);
     },
   };
@@ -172,7 +197,7 @@ async function publishDesktop(options, env) {
   }
   const baseUrl = env.NESSIE_DOWNLOADS_BASE_URL ?? DEFAULT_BASE_URL;
   const client = bucketClient(env);
-  if (!client && !options['dry-run']) throw new Error('Set CLOUDFLARE_ACCOUNT_ID and a Cloudflare credential, or pass --dry-run.');
+  if (!client && !options['dry-run']) throw new Error(NO_CREDENTIAL);
   const files = desktopFiles(resolve(assets));
   const before = await readManifest(client, baseUrl);
   const previous = before.products.desktop?.releases?.find((release) => release.commit && release.commit !== commit);
@@ -217,7 +242,7 @@ async function github(path, env) {
 async function publishComputer(options, env) {
   const baseUrl = env.NESSIE_DOWNLOADS_BASE_URL ?? DEFAULT_BASE_URL;
   const client = bucketClient(env);
-  if (!client && !options['dry-run']) throw new Error('Set CLOUDFLARE_ACCOUNT_ID and a Cloudflare credential, or pass --dry-run.');
+  if (!client && !options['dry-run']) throw new Error(NO_CREDENTIAL);
   const latest = await github(`/repos/${COMPUTER_REPOSITORY}/releases/latest`, env);
   if (!latest) {
     log('Nessie Computer has no published release yet; nothing to record.');
