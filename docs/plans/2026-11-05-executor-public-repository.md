@@ -46,6 +46,8 @@ feature lands. The server tool registry exposes only server-supported operations
 `imessage.send` remains excluded until its owner-only switch and Personal
 Assistant authority are implemented here. Advancing the submodule pin must not
 grant a new operation solely because the public protocol recognises it.
+The admin's operation labels use the same supported-operation boundary while
+retaining exhaustive labels for the operations Nessie offers.
 Public history begins with an audited source snapshot, retaining copyright and
 licence notices and recording the original source revision.
 
