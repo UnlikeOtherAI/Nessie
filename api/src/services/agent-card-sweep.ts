@@ -109,7 +109,7 @@ export const sweepExpiredAgentCards = async (deps: CardSweepDeps): Promise<strin
 /**
  * Cancelling a run cancels the card it was waiting on: the person can no
  * longer answer a run that will never read the answer. Mirrors
- * `expirePendingToolApprovalsForRun`. Returns the cards it closed, for the
+ * `expirePendingToolApprovalsForRunInTransaction`. Returns the cards it closed, for the
  * caller to announce once its own writes have committed.
  */
 export const cancelAgentCardsForRun = async (

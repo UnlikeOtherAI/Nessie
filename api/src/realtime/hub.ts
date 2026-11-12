@@ -75,6 +75,7 @@ export const createRealtimeHub = async (input: {
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
   const entitlements = createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority)
   const {
+    authorization,
     deliverNotification,
     documentConnections,
     subscribeDocumentEvents,
@@ -105,11 +106,7 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
-      canReadTeam: (connection) => connection.teamId
-        ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
-          selectedTeamId: connection.teamId, teamId: connection.teamId,
-          userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
-        : Promise.resolve(false),
+      authorization,
       threadSseConnections,
       transport,
       userSseConnections,

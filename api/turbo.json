@@ -4,6 +4,10 @@
   ],
   "tasks": {
     "test:connector-chat": {"dependsOn":["^build","@nessie/worker#build"],"cache":false,"env":["DATABASE_URL","TZ"]},
+    "test:run-conversation-authority": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
     "test:product-awareness": {
       "dependsOn": [

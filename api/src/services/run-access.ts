@@ -1,10 +1,9 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
-import { canReadDashboardConversation } from '@nessie/dashboard'
 import {
-  agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
+  NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
 } from '@nessie/db'
 import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
-import { buildAgentVisibilityWhere } from '@nessie/team-admin'
+import { prepareRunReaderWhere } from './run-reader.js'
 
 // Statuses a run can be in while it is still live — the set the status surface
 // lists and the only set from which a run can be cancelled.
@@ -74,20 +73,12 @@ export const loadRunForActor = async (
   runId: string,
   actor: { organizationId: string; teamId: string; userId: string; sourceActor?: AuthorizedActionContext },
 ): Promise<AccessibleRun | null> => {
+  const where = await prepareRunReaderWhere(prisma, actor)
+  if (!where) return null
   const run = await prisma.run.findFirst({
     where: {
+      ...where,
       id: runId,
-      agent: { AND: [agentWorkingInTeamWhere(actor.teamId), buildAgentVisibilityWhere(actor)] },
-      thread: {
-        channel: {
-          organizationId: actor.organizationId,
-          ...channelInTeamWhere(actor.teamId),
-          OR: [
-            { visibility: 'public' },
-            { members: { some: { userId: actor.userId } } },
-          ],
-        },
-      },
     },
     select: {
       id: true,
@@ -110,9 +101,6 @@ export const loadRunForActor = async (
     },
   })
   if (!run) return null
-  if (run.thread.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-    ...actor, dashboardId: run.thread.channel.dashboardId,
-  }))) return null
   return {
     id: run.id,
     agentId: run.agentId,

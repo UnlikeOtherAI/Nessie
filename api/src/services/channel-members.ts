@@ -2,6 +2,9 @@ import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, isGroupDm, loadTeamProjectScope } from '@nessie/team-admin'
+import { UoaRosterIdentityError } from '@nessie/team-admin'
+import type { UoaIdentityDirectory } from './uoa-identity-directory.js'
+import { listSelectedTeamPeople } from './selected-team-people.js'
 
 import { emitAuditEvent } from './audit.js'
 
@@ -120,6 +123,7 @@ export const addMemberToChannel = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: { channelId: string; userId: string },
+  identityDirectory?: UoaIdentityDirectory,
 ): Promise<ChannelMemberChange> => {
   const resolved = await resolveChannelForMemberChange(prisma, actorContext, input.channelId)
   if ('refusal' in resolved) return resolved.refusal
@@ -132,12 +136,24 @@ export const addMemberToChannel = async (
   )
   if (refusal) return refusal
 
-  // The channel is already proven to be in this organisation, so the target is
-  // checked against the same one: a cross-org user can never be added.
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: actorContext.tenant.organizationId, userId: input.userId },
-  })
-  if (!isOrgMember) return { kind: 'target_not_in_organization' }
+  const organizationId = actorContext.tenant.organizationId
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return { kind: 'target_not_in_organization' }
+  if (organization.externalOrgId) {
+    if (!identityDirectory) throw new UoaRosterIdentityError('The selected team directory is unavailable.')
+    const people = await listSelectedTeamPeople(prisma, {
+      organizationId, teamId, identity: actorContext.actionContext.uoaIdentity,
+    }, identityDirectory)
+    if (!people.some(person => person.id === input.userId)) return { kind: 'target_not_in_organization' }
+  } else {
+    const member = await prisma.organizationMember.count({ where: {
+      organizationId, userId: input.userId, deactivatedAt: null,
+      user: { uoaSub: null, teamMembers: { some: { teamId } } },
+    } })
+    if (!member) return { kind: 'target_not_in_organization' }
+  }
 
   await prisma.channelMember.upsert({
     where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },

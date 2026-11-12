@@ -1070,3 +1070,11 @@ Maxis commands and desktop/phone flow checklist are in
 [dashboard result separation](dashboard-result-separation.md).
 
 Admin HTML/Outreach draft lifetime, browser retirement and keyboard controls, Outbox read recovery and telephone facade checks follow [admin feature lifetimes](admin-feature-lifetimes.md).
+## Run and conversation authority
+
+Run `pnpm exec turbo run test:run-conversation-authority --filter=@nessie/api --concurrency=2`
+with a migrated isolated `DATABASE_URL`, `TZ=UTC` and the test encryption ring.
+The [run and conversation guide](run-conversation-authority.md) covers UOA run
+ownership, conversation filtering before list limits, live/replay delivery,
+schedule-owner recovery, channel members, atomic cancellation and the real
+browser flows. Computer session, bell and push changes are excluded.

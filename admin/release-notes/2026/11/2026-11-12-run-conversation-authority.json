@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep run controls and live updates within current conversation access",
+  "changes": [
+    "Private-agent owners signed in through UnlikeOtherAI can list and control their runs without retired local membership records. Run lists exclude conversations the reader cannot open, including when the reader administers the organisation.",
+    "Live updates, reconnect replay and buffered delivery recheck the original reader’s access.",
+    "Resuming a schedule checks its saved owner’s current authority. Adding someone to a channel checks the selected team’s current directory.",
+    "Stopping a queued or waiting run commits its cancelled status, pending approvals, cards and task together. Retrying can repair an earlier incomplete cancellation without duplicating its notice."
+  ]
+}

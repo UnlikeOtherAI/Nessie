@@ -58,6 +58,7 @@
     "items": [
       "<strong>Run now</strong> starts it at once. Press the trigger’s name to open its page, where the run appears under <strong>Recent deliveries</strong>.",
       "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. For an exact scheduled message, these actions also stop an older pending delivery from posting under the previous settings; they do not remove a message already posted.",
+      "<strong>Resume</strong> checks the original schedule owner’s current sign-in, team and channel access, even when an administrator presses it. Restore that access and the agent’s place in the channel before trying again. Signing in as someone else does not replace the saved owner; use <strong>Reauthorise</strong> when the schedule asks for a new authorisation.",
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
       "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",

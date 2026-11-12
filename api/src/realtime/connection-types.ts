@@ -37,7 +37,7 @@ export type ThreadSseConnection = {
    * The person the stream belongs to, so the channel behind the thread can be
    * re-authorized on every event the way the ws/user-sse branches already
    * re-authorize theirs. Null when the route registered the connection by
-   * thread id alone, in which case no recheck is possible for it.
+   * thread id alone, in which case delivery is refused.
    */
   viewer: { organizationId: string; teamId?: string; userId: string; uoaIdentity?: UoaSessionIdentity } | null
   /** Resolved once — a thread does not change channels. */
@@ -65,7 +65,7 @@ export type UserSseConnection = {
   hydrating: boolean
   lastEventId: bigint
   organizationId: string
-  pending: RealtimeReplayEvent[]
+  pending: Array<RealtimeReplayEvent & { scopes?: WsScope[] }>
   response: SseResponseSink
   scopes: WsScope[]
   /**

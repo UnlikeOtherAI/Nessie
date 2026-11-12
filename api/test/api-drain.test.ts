@@ -65,14 +65,19 @@ dbTest('drain ends every SSE stream with a shutdown frame and closes WebSockets 
   const threadId = randomUUID()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const channelId = randomUUID()
 
   const hub = await createRealtimeHub({
     databaseUrl: databaseUrl!,
     poolMax: 2,
     poolMin: 0,
-    // The hub uses prisma only for delivery entitlements, which this test's
-    // single unscoped thread stream never consults.
-    prisma: {} as unknown as PrismaClient,
+    // Keep admission explicit while this test exercises socket draining.
+    canAccessChannelEvent: async (scope) => scope.channelId === channelId && scope.userId === userId,
+    prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { count: async () => 1 },
+      thread: { findUnique: async () => ({ channelId }) },
+    } as unknown as PrismaClient,
   })
 
   const app = Fastify()
@@ -92,7 +97,7 @@ dbTest('drain ends every SSE stream with a shutdown frame and closes WebSockets 
     })
     reply.raw.write(': connected\n\n')
 
-    const connection = await hub.addSseConnection(threadId, reply.raw)
+    const connection = await hub.addSseConnection({ kind: 'thread', threadId, organizationId, userId }, reply.raw)
     request.raw.on('close', () => {
       hub.removeSseConnection(connection)
     })

@@ -102,16 +102,15 @@ test('a duplicate thread notification at the watermark is skipped and warned abo
   const written: string[] = []
   const connection = {
     kind: 'thread' as const,
-    // No viewer, so the delivery-time entitlement recheck is a no-op and this
-    // case is about the watermark alone.
-    channelId: null,
+    // Explicit viewer and resolved channel; this isolated case tests watermarks.
+    channelId: '00000000-0000-4000-8000-000000000005',
     hydrating: false,
     lastSequence: 0,
     pending: [],
     response: collectingResponse(written),
     saturated: false,
     threadId,
-    viewer: null,
+    viewer: { organizationId, userId },
   }
   threadSseConnections.add(connection)
 

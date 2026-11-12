@@ -37,6 +37,10 @@ import { parseAgentId, parseOrganizationId, parseRunId, parseUserId } from '@nes
 
 import { createRealtimeHub } from '../src/realtime/hub.js'
 
+const organizationId = parseOrganizationId(randomUUID())
+const userId = parseUserId(randomUUID())
+const channelId = randomUUID()
+
 const DATABASE_URL = 'postgresql://unused:unused@127.0.0.1:1/unused'
 
 type Recorder = {
@@ -139,7 +143,7 @@ const userEvent = (id: bigint): RealtimeReplayEvent => ({
   eventType: 'alert.created',
   id,
   payload: { data: {}, event: 'alert.created', ts: new Date().toISOString(), type: 'event' },
-  recipientUserId: null,
+  recipientUserId: userId,
 })
 
 const buildHub = async () =>
@@ -147,7 +151,13 @@ const buildHub = async () =>
     databaseUrl: DATABASE_URL,
     poolMax: 1,
     poolMin: 0,
-    prisma: {} as unknown as PrismaClient,
+    // Local admission is explicit; transport methods above remain the only recovery stubs.
+    canAccessChannelEvent: async () => true,
+    prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { count: async () => 1 },
+      thread: { findUnique: async () => ({ channelId }) },
+    } as unknown as PrismaClient,
   })
 
 test('a LISTEN reconnect re-reads the thread backlog for a connection already registered', async () => {
@@ -159,7 +169,7 @@ test('a LISTEN reconnect re-reads the thread backlog for a connection already re
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const connection = await hub.addSseConnection(threadId, recorder.sink)
+      const connection = await hub.addSseConnection({ kind: 'thread', threadId, organizationId, userId }, recorder.sink)
       assert.equal(recorder.frames().length, 1, 'the initial hydration writes the backlog it found')
       assert.equal(
         'lastSequence' in connection ? connection.lastSequence : -1,
@@ -219,9 +229,9 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId,
+          scopes: [{ kind: 'user', organizationId, userId }],
+          userId,
         },
         recorder.sink,
       )
@@ -257,7 +267,7 @@ test('the re-read is skipped for a connection that is still hydrating', async ()
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
-      const connection = await hub.addSseConnection(threadId, recorder.sink)
+      const connection = await hub.addSseConnection({ kind: 'thread', threadId, organizationId, userId }, recorder.sink)
       if ('hydrating' in connection) {
         connection.hydrating = true
       }
@@ -294,9 +304,9 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
         {
           kind: 'user',
           channelIds: [],
-          organizationId: parseOrganizationId(randomUUID()),
-          scopes: [],
-          userId: parseUserId(randomUUID()),
+          organizationId,
+          scopes: [{ kind: 'user', organizationId, userId }],
+          userId,
         },
         recorder.sink,
       )

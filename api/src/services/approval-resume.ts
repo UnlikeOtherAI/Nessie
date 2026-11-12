@@ -287,88 +287,76 @@ export const terminalizeExpiredToolApproval = async (
 ): Promise<boolean> => terminalizeWaitingApprovalRun(prisma, approvalId, 'expired')
 
 /** A cancelled suspended run must not leave an actionable approval behind. */
-export const expirePendingToolApprovalsForRun = async (
-  prisma: PrismaClient,
+export const expirePendingToolApprovalsForRunInTransaction = async (
+  tx: Prisma.TransactionClient,
   runId: string,
 ): Promise<void> => {
-  const approvals = await prisma.approvalRequest.findMany({
+  const approvals = await tx.approvalRequest.findMany({
     where: { action: { in: [...PARKED_RUN_APPROVAL_ACTIONS] }, runId, status: 'pending' },
     select: { agentId: true, id: true, organizationId: true, toolName: true },
   })
   if (approvals.length === 0) return
-  const run = await prisma.run.findUnique({
+  const run = await tx.run.findUnique({
     where: { id: runId },
     select: { agentId: true, principalUserId: true, replyRootMessageId: true, threadId: true },
   })
   if (!run) return
-  const expired = await prisma.$transaction(async (tx) => {
-    const basis = await tx.runBasisScope.findMany({
-      where: { runId },
-      select: { scopeId: true, scopeType: true },
-    })
-    const claimed: string[] = []
-    for (const approval of approvals) {
-      const update = await tx.approvalRequest.updateMany({
-        where: { id: approval.id, status: 'pending' },
-        data: { status: 'expired' },
-      })
-      if (update.count !== 1) continue
-      claimed.push(approval.id)
-      await updateApprovalCardsStatus(tx, {
-        approvalId: approval.id,
-        status: 'cancelled',
-      })
-      // Same follower decision as the rejected/expired notice above: the run's
-      // participants already follow, and the server adds nobody.
-      const cancelledInput = {
-        agentId: run.agentId,
-        content: `The run was cancelled before ${approval.toolName ?? 'this tool'} could be approved.`,
-        followedByUserIds: [],
-        metadata: {
-          approvalGate: {
-            approvalId: approval.id,
-            runId,
-            status: 'cancelled',
-            toolName: approval.toolName,
-          },
-        } as Prisma.InputJsonValue,
-        onBehalfOfUserId: run.principalUserId,
-        role: 'assistant' as const,
-        threadId: run.threadId,
-      }
-      const message = run.replyRootMessageId
-        ? (await createSystemAuthoredReply(tx, {
-          ...cancelledInput,
-          authorId: run.agentId,
-          rootMessageId: run.replyRootMessageId,
-        })).message
-        : await createSystemAuthoredMessage(tx, cancelledInput)
-      if (basis.length > 0) {
-        await tx.messageBasisScope.createMany({
-          data: basis.map((scope) => ({
-            messageId: message.id,
-            organizationId: approval.organizationId,
-            scopeId: scope.scopeId,
-            scopeType: scope.scopeType,
-          })),
-          skipDuplicates: true,
-        })
-      }
-      if (approval.agentId) {
-        await tx.agent.updateMany({
-          where: { id: approval.agentId, status: 'waiting_approval' },
-          data: { status: 'idle' },
-        })
-      }
-    }
-    return claimed
+  const basis = await tx.runBasisScope.findMany({
+    where: { runId },
+    select: { scopeId: true, scopeType: true },
   })
-  if (expired.length > 0) {
-    await drainPendingThreadMessagesBestEffort(prisma, {
-      agentId: run.agentId,
-      ...(run.principalUserId ? { principalUserId: run.principalUserId } : {}),
-      threadId: run.threadId,
+  for (const approval of approvals) {
+    const update = await tx.approvalRequest.updateMany({
+      where: { id: approval.id, status: 'pending' },
+      data: { status: 'expired' },
     })
+    if (update.count !== 1) continue
+    await updateApprovalCardsStatus(tx, {
+      approvalId: approval.id,
+      status: 'cancelled',
+    })
+    // Same follower decision as the rejected/expired notice above: the run's
+    // participants already follow, and the server adds nobody.
+    const cancelledInput = {
+      agentId: run.agentId,
+      content: `The run was cancelled before ${approval.toolName ?? 'this tool'} could be approved.`,
+      followedByUserIds: [],
+      metadata: {
+        approvalGate: {
+          approvalId: approval.id,
+          runId,
+          status: 'cancelled',
+          toolName: approval.toolName,
+        },
+      } as Prisma.InputJsonValue,
+      onBehalfOfUserId: run.principalUserId,
+      role: 'assistant' as const,
+      threadId: run.threadId,
+    }
+    const message = run.replyRootMessageId
+      ? (await createSystemAuthoredReply(tx, {
+        ...cancelledInput,
+        authorId: run.agentId,
+        rootMessageId: run.replyRootMessageId,
+      })).message
+      : await createSystemAuthoredMessage(tx, cancelledInput)
+    if (basis.length > 0) {
+      await tx.messageBasisScope.createMany({
+        data: basis.map((scope) => ({
+          messageId: message.id,
+          organizationId: approval.organizationId,
+          scopeId: scope.scopeId,
+          scopeType: scope.scopeType,
+        })),
+        skipDuplicates: true,
+      })
+    }
+    if (approval.agentId) {
+      await tx.agent.updateMany({
+        where: { id: approval.agentId, status: 'waiting_approval' },
+        data: { status: 'idle' },
+      })
+    }
   }
 }
 

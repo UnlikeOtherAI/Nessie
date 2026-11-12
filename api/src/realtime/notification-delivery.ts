@@ -1,3 +1,4 @@
+import { createConnectionAuthorization } from './connection-authorization.js'
 import {
   parseLastRealtimeEventId,
   type RealtimeNotificationPayload,
@@ -5,7 +6,6 @@ import {
 } from '@nessie/runtime'
 import { DirectoryUpdatedEventSchema, ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
-  createEntitlementGate,
   type RealtimeDeliveryEntitlements,
 } from './delivery-entitlements.js'
 import { createDocumentLane } from './document-lane.js'
@@ -17,7 +17,6 @@ import {
 
 import type { ThreadSseConnection, UserSseConnection, WsConnection } from './connection-types.js'
 import { writeThreadSseEvent, formatLiveUserSseEvent, formatUserSseEvent } from './sse-frames.js'
-import { shouldDeliverWsNotification } from './notification-scopes.js'
 export type { ThreadSseConnection, AddThreadSseConnectionInput, UserSseConnection, SseConnection,
   WsConnection, AddUserSseConnectionInput } from './connection-types.js'
 export type { DocumentSseConnection } from './document-lane.js'
@@ -83,143 +82,8 @@ export const createWsNotificationDelivery = (input: {
     ...(input.now ? { now: input.now } : {}),
   })
 
-  // One gate per connection: the cache is keyed inside the closure, so it dies
-  // with the connection and can never outlive the entitlement it caches.
-  //
-  // Every scope question now goes through here. Channel and dashboard did not:
-  // they ran a query *per event* on the user-SSE and WS lanes, while the same
-  // channel question on the thread lane was already gated. That is per-message
-  // work on the path a re-hydration burst hits hardest — a drained replica's
-  // clients land on the survivors and each one then paid a membership lookup
-  // per event it caught up on.
-  //
-  // Why caching a scope decision is safe, when the point of asking it at
-  // delivery time is that a revoked grant must stop a live stream:
-  //
-  // - It is the connection's own cache and it is TTL-bounded, not
-  //   life-of-connection. Keyed by the connection object in a WeakMap so it
-  //   dies with the socket; every entry expires after
-  //   `REALTIME_ENTITLEMENT_TTL_MS` (5 s). Caching for a connection's life is
-  //   the regression this file exists to prevent — a stream outliving a
-  //   revocation for hours — and is not what happens here: the window is what
-  //   is bought, never the re-check. Five seconds was already the agreed
-  //   exposure for the organization, agent and thread-channel questions, so
-  //   these two lanes stop being the odd ones out rather than gaining a risk.
-  // - Which scopes a connection *declared* is never cached: the subscription
-  //   match reads `connection.scopes` / `connection.channelIds` live on every
-  //   event, so an `unsubscribe` or `set_subscriptions` narrowing a WS
-  //   connection (`api/src/routes/activity.ts`) bites on the next event. The
-  //   gate answers the orthogonal "may this person still read channel X", and
-  //   `setWsScopes` cannot widen that — `filterAuthorizedScopes` authorizes a
-  //   subscription before it is stored.
-  // - A negative is cached too, so a grant *added* mid-connection can take a
-  //   window to be seen. That direction fails closed, and is the same bargain
-  //   the other gates already strike.
-  const connectionGates = new WeakMap<
-    object,
-    {
-      agent: (agentId: string) => Promise<boolean>
-      channel: (channelId: string) => Promise<boolean>
-      dashboard: (dashboardId: string) => Promise<boolean>
-      organization: (organizationId: string) => Promise<boolean>
-      team: (key: string) => Promise<boolean>
-    }
-  >()
-
-  /**
-   * `fallback` is what the lane answers when the hub was built without the
-   * production predicate — the thread lane has none to fall back to and says
-   * yes, the user/ws lanes fall back to the connection's own subscription set.
-   * It is read only when the gate is created, which is safe because a
-   * connection lives on exactly one lane for its whole life.
-   */
-  const gatesFor = (
-    connection: object,
-    identity: { organizationId: string; teamId?: string; userId: string;
-      uoaIdentity?: UoaSessionIdentity },
-    fallback: {
-      channel: (channelId: string) => boolean
-      dashboard: (dashboardId: string) => boolean
-    } = { channel: () => true, dashboard: () => false },
-  ) => {
-    const existing = connectionGates.get(connection)
-    if (existing) return existing
-    // UOA's factory owns the absolute deadline; an outer positive TTL must not extend it.
-    const clock = { ...(input.now ? { now: input.now } : {}), ...(identity.uoaIdentity ? { ttlMs: 0 } : {}) }
-    const organization = createEntitlementGate(
-      async (organizationId: string) =>
-        input.entitlements?.canAccessOrganizationEvent
-          ? input.entitlements.canAccessOrganizationEvent({
-              ...identity,
-              organizationId,
-            })
-          : true,
-      clock,
-    )
-    const gates = {
-      team: createEntitlementGate(async (key: string) => {
-        const [organizationId, teamId] = key.split(':')
-        if (!organizationId || !teamId || identity.teamId !== teamId) return false
-        return input.entitlements?.canAccessTeamEvent
-          ? input.entitlements.canAccessTeamEvent({ organizationId, teamId,
-              selectedTeamId: identity.teamId, userId: identity.userId,
-              uoaIdentity: identity.uoaIdentity })
-          : false
-      }, clock),
-      agent: createEntitlementGate(
-        async (agentId: string) =>
-          input.entitlements?.canAccessAgentEvent
-            ? await organization(identity.organizationId)
-              && input.entitlements.canAccessAgentEvent({ agentId, ...identity })
-            : true,
-        clock,
-      ),
-      // Deactivation leaves `ChannelMember` rows behind as history and the
-      // channel predicate asks only "public, or a member", so the channel lanes
-      // (ws, user SSE, and the thread stream, which asks this gate) must also
-      // require an active organisation membership. It goes through the same
-      // memoized organization gate, so it adds at most one membership query per
-      // TTL window per connection — never one per event.
-      channel: createEntitlementGate(
-        async (channelId: string) => {
-          if (!(await organization(identity.organizationId))) return false
-          return input.canAccessChannelEvent
-            ? input.canAccessChannelEvent({ channelId, ...identity })
-            : fallback.channel(channelId)
-        },
-        clock,
-      ),
-      dashboard: createEntitlementGate(
-        async (dashboardId: string) =>
-          input.canAccessDashboardEvent
-            ? await organization(identity.organizationId) && input.canAccessDashboardEvent({ dashboardId, ...identity })
-            : fallback.dashboard(dashboardId),
-        clock,
-      ),
-      organization,
-    }
-    connectionGates.set(connection, gates)
-    return gates
-  }
-
-  /**
-   * A thread stream is bound to one channel, and the person's access to that
-   * channel can be revoked mid-stream. This asks the same question the ws and
-   * user-sse branches ask, through a short-TTL gate so a token-by-token
-   * `stream.delta` burst costs one query rather than one per token.
-   */
-  const threadConnectionStillEntitled = async (
-    connection: ThreadSseConnection,
-  ): Promise<boolean> => {
-    const viewer = connection.viewer
-    if (!viewer) return true
-    if (connection.channelId === null) {
-      connection.channelId =
-        (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
-      if (connection.channelId === null) return false
-    }
-    return gatesFor(connection, viewer).channel(connection.channelId)
-  }
+  const authorization = createConnectionAuthorization(input)
+  const { threadConnectionStillEntitled, canDeliverUserEvent } = authorization
 
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
     const directory = notification.kind === 'ws' && notification.message.event === 'directory.updated'
@@ -364,26 +228,9 @@ export const createWsNotificationDelivery = (input: {
         continue
       }
 
-      const gates = gatesFor(
-        connection,
-        { organizationId: connection.organizationId, teamId: connection.teamId,
-          userId: connection.userId, uoaIdentity: connection.uoaIdentity },
-        {
-          channel: (channelId) => connection.channelIds.has(channelId),
-          dashboard: () => false,
-        },
-      )
-      const shouldDeliver = await shouldDeliverWsNotification({
-        connectionScopes: connection.scopes,
-        notificationScopes: notification.scopes,
-        canAccessAgent: gates.agent,
-        canAccessChannel: gates.channel,
-        canAccessDashboard: gates.dashboard,
-        canAccessOrganization: gates.organization,
-        canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
-      })
-
-      if (!shouldDeliver) continue
+      const deliveryEvent = { channelId: null, recipientUserId: null, scopes: notification.scopes,
+        eventType: notification.message.event, payload: notification.message }
+      if (!await canDeliverUserEvent(connection, deliveryEvent)) continue
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
@@ -403,7 +250,7 @@ export const createWsNotificationDelivery = (input: {
       }
 
       if (connection.hydrating) {
-        connection.pending.push(replayEvent)
+        connection.pending.push({ ...replayEvent, scopes: notification.scopes })
         continue
       }
 
@@ -420,32 +267,10 @@ export const createWsNotificationDelivery = (input: {
         connection.directoryPending?.push({ eventId: replayEventId, message: notification.message })
         continue
       }
-      const gates = gatesFor(
-        connection,
-        { organizationId: connection.organizationId, teamId: connection.teamId,
-          userId: connection.userId, uoaIdentity: connection.uoaIdentity },
-        {
-          // The declared-scope match in `shouldDeliverWsNotification` already
-          // reads `connection.scopes` live, so this fallback only answers the
-          // entitlement question for a hub built without the predicate.
-          channel: (channelId) =>
-            connection.scopes.some(
-              (scope) => scope.kind === 'channel' && scope.channelId === channelId,
-            ),
-          dashboard: () => false,
-        },
-      )
-      const shouldDeliver = await shouldDeliverWsNotification({
-        connectionScopes: connection.scopes,
-        notificationScopes: notification.scopes,
-        canAccessAgent: gates.agent,
-        canAccessChannel: gates.channel,
-        canAccessDashboard: gates.dashboard,
-        canAccessOrganization: gates.organization,
-        canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
-      })
-
-      if (!shouldDeliver) continue
+      if (!await canDeliverUserEvent(connection, {
+        channelId: null, recipientUserId: null, scopes: notification.scopes,
+        eventType: notification.message.event, payload: notification.message,
+      })) continue
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
           organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
@@ -465,6 +290,7 @@ export const createWsNotificationDelivery = (input: {
   }
 
   return {
+    authorization,
     deliverNotification,
     documentConnections: documentLane.documentConnections,
     subscribeDocumentEvents: documentLane.subscribeDocumentEvents,
