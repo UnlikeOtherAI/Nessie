@@ -5,8 +5,11 @@ import {
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
+import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { ExecutorError } from './executor-errors.js'
+import { isPersonalAssistantFor } from './imessage-assistant.js'
+import { IMESSAGE_EXECUTOR_SELECT, imessageInForce } from './imessage-state.js'
 
 /** Direct agent assignment is sufficient on the person's live private chat turn.
  * Availability and dispatch retain the same live access and machine checks as
@@ -53,13 +56,18 @@ export const bindChatExecutors = async (
     })
     if (batch.length !== new Set(job.batchMessageIds).size || !batch.every(ownMessage)) return false
   }
-  const bindBundle = async (operationKeys: ImplementedExecutorOperationKey[]): Promise<boolean> => {
+  const bindBundle = async (
+    operationKeys: ImplementedExecutorOperationKey[], machines?: ReadonlySet<string>,
+  ): Promise<boolean> => {
     const availability = await resolveExecutorAvailabilityCandidates(prisma, actor, {
       agentId: run.agentId, operationKeys, runId,
     })
     let bound = false
     for (const candidate of availability.candidates) {
       if (!operationKeys.every((key) => candidate.operationKeys.includes(key))) continue
+      if (machines && !machines.has((await prisma.executorAvailabilityCandidate.findUnique({
+        where: { handleDigest: executorCandidateHandleDigest(candidate.handle) }, select: { executorId: true },
+      }))?.executorId ?? '')) continue
       try {
         await prisma.$transaction((tx) => bindExecutorCandidateBundleInTransaction(tx, {
           actorContext: actor, actorUserId: userId, candidateHandle: candidate.handle, operationKeys, runId,
@@ -74,10 +82,18 @@ export const bindChatExecutors = async (
     return bound
   }
   const local = await bindBundle([...EXECUTOR_LOCAL_APPS_OPERATION_KEYS])
-  // iMessage only for a person who switched it on for a Mac of theirs
-  // (docs/standards/imessage.md); the command itself checks the rest.
-  const imessage = await prisma.executorIMessage.count({ where: {
+  // iMessage only for this person's own Personal Assistant, on a Mac they
+  // paired and switched it on for (docs/standards/imessage.md): never another
+  // agent, never somebody else's machine, so its approval card is always
+  // theirs. The command itself checks the rest.
+  if (!await isPersonalAssistantFor(prisma, run.agentId, userId)) return local
+  const switchedOn = await prisma.executorIMessage.findMany({ where: {
     ownerUserId: userId, organizationId: actor.tenant.organizationId, enabled: true,
-  } }) > 0 && await bindBundle(['imessage.send'])
+    executor: { pairingOwnerUserId: userId },
+  }, include: { executor: { select: IMESSAGE_EXECUTOR_SELECT } } })
+  // A Mac shared since is suspended: nothing is offered there until it is theirs alone again.
+  const ownMacs = new Set<string>()
+  for (const row of switchedOn) if (await imessageInForce(prisma, row.executor, row)) ownMacs.add(row.executorId)
+  const imessage = ownMacs.size > 0 && await bindBundle(['imessage.send'], ownMacs)
   return local || imessage
 }

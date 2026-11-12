@@ -3,7 +3,9 @@ import {
   executorTakesWork, IMESSAGE_EXECUTOR_SELECT, IMESSAGE_HANDED_TO_MAC, IMESSAGE_UNCOLLECTED_MS as UNCOLLECTED_MS,
   imessageAddressOf, imessageInForce,
 } from '@nessie/executor-manage'
-import { ExecutorIMessageHandleSchema, type ExecutorIMessageOutboxResult } from '@nessie/schemas'
+import {
+  ExecutorIMessageHandleSchema, ExecutorIMessageSendTextSchema, type ExecutorIMessageOutboxResult,
+} from '@nessie/schemas'
 
 import { claimCommsReply, type CommsReplyClaimInput } from './comms-reply-admission.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
@@ -19,7 +21,8 @@ import { settleCommsReply } from './comms-reply-settlement.js'
 const UNREPORTED_MS = 10 * 60_000
 
 export type IMessageReplyErrorCode = 'REPLY_UNAVAILABLE' | 'IMESSAGE_OFF' | 'IMESSAGE_MAC_OFFLINE'
-  | 'IMESSAGE_GROUP_REPLY' | 'MESSAGE_TOO_LONG' | 'CONVERSATION_CHANGED' | 'SEND_KEY_REUSED'
+  | 'IMESSAGE_GROUP_REPLY' | 'IMESSAGE_ASSISTANT_ONLY' | 'MESSAGE_TOO_LONG' | 'CONVERSATION_CHANGED'
+  | 'SEND_KEY_REUSED'
 
 export class IMessageReplyError extends Error {
   constructor(readonly code: IMessageReplyErrorCode, message: string) {
@@ -42,8 +45,9 @@ export const sendCommsIMessageReply = async (
     throw new IMessageReplyError('REPLY_UNAVAILABLE', 'Agents send iMessages with their own tool.')
   }
   const authorUserId = input.author.userId
-  if ([...input.body].length === 0 || [...input.body].length > 4_000) {
-    throw new IMessageReplyError('MESSAGE_TOO_LONG', 'An iMessage from Nessie is at most 4,000 characters.')
+  // The very schema the Mac checks, so nothing claimed here is refused there.
+  if (!ExecutorIMessageSendTextSchema.safeParse(input.body).success) {
+    throw new IMessageReplyError('MESSAGE_TOO_LONG', 'An iMessage from Nessie is 1 to 4,000 characters; an emoji counts as two.')
   }
   const stream = await prisma.commsStream.findFirst({
     where: { id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
@@ -59,6 +63,12 @@ export const sendCommsIMessageReply = async (
   }
   if (!ExecutorIMessageHandleSchema.safeParse(stream.customerAddress).success) {
     throw new IMessageReplyError('IMESSAGE_GROUP_REPLY', 'Replies from Nessie go to one person; answer this group in Messages.')
+  }
+  // The Mac collects Clients replies only in Clients mode (`executorIMessageOutboxInTransaction`).
+  if (row.mode !== 'clients') {
+    throw new IMessageReplyError('IMESSAGE_ASSISTANT_ONLY', 'iMessage on this Mac goes only to your Personal '
+      + 'Assistant now, so Clients cannot send it. Ask your Personal Assistant, or change where messages go '
+      + 'on the Mac\'s page.')
   }
   if (!await imessageInForce(prisma, row.executor, row)) {
     throw new IMessageReplyError('IMESSAGE_OFF', 'iMessage is off for this Mac, or the Mac is shared.')
@@ -92,6 +102,22 @@ export const sendCommsIMessageReply = async (
   return { messageId: message.id, deliveryState: 'dispatching' }
 }
 
+/**
+ * The Mac reads its own sent message back from chat.db, so its copy may be
+ * stored before the reply settles. The reply is the message: remove the copy
+ * first, as Meta's echo is (`comms-meta-reply.ts`), or the two would clash on
+ * the stream's provider id.
+ */
+const removeEcho = async (
+  tx: Prisma.TransactionClient, endpointId: string, streamId: string, guid: string,
+): Promise<void> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpointId}))`
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${streamId}))`
+  await tx.commsMessage.deleteMany({
+    where: { streamId, providerMessageId: guid, kind: 'outbound', clientRequestId: null },
+  })
+}
+
 /** The Mac's report on what it was handed. A sent reply keeps the address chat.db says it left from. */
 export const settleIMessageOutboxInTransaction = async (
   tx: Prisma.TransactionClient, commsEndpointId: string, results: readonly ExecutorIMessageOutboxResult[],
@@ -100,14 +126,18 @@ export const settleIMessageOutboxInTransaction = async (
   for (const result of results) {
     const message = await tx.commsMessage.findFirst({
       where: { id: result.id, stream: { endpointId: commsEndpointId }, providerDeliveryStatus: IMESSAGE_HANDED_TO_MAC },
-      select: { id: true, clientRequestId: true, deliveryState: true },
+      select: { id: true, clientRequestId: true, deliveryState: true, streamId: true },
     })
-    if (!message?.clientRequestId) continue
+    if (!message?.clientRequestId || !message.streamId) continue
     if (message.deliveryState === 'dispatching' || message.deliveryState === 'delivery_unknown') {
       if (result.outcome === 'sent') {
         if (result.from) await tx.commsMessage.update({ where: { id: message.id }, data: { authorLabel: result.from } })
+        if (result.messageGuid) await removeEcho(tx, commsEndpointId, message.streamId, result.messageGuid)
         await settleCommsReply(tx, { clientRequestId: message.clientRequestId, deliveryState: 'sent',
           ...(result.messageGuid ? { providerMessageId: result.messageGuid } : {}) })
+      } else if (result.outcome === 'unknown') {
+        // Messages never answered: it may have gone. Uncertain, never failed, never resent.
+        await settleCommsReply(tx, { clientRequestId: message.clientRequestId, deliveryState: 'delivery_unknown' })
       } else {
         await settleCommsReply(tx, { clientRequestId: message.clientRequestId, deliveryState: 'failed',
           deliveryErrorCode: result.code })

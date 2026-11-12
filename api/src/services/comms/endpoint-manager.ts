@@ -1,8 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { visibleCommsTeamIds } from './access.js'
-import { commsEndpointVisibleTo } from '@nessie/team-admin'
+import { commsEndpointsVisibleToActor, visibleCommsTeamIds } from './access.js'
 
 /**
  * The endpoint when this request's person manages it: an organisation
@@ -21,7 +20,7 @@ export const findManagedCommsEndpoint = async (
       id,
       organizationId: actor.tenant.organizationId,
       teamId: { in: teamIds },
-      AND: [commsEndpointVisibleTo(actor.actor.actorId)],
+      AND: [commsEndpointsVisibleToActor(actor)],
       grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
     },
     include: { mailboxConnection: true, metaPageConnection: true },

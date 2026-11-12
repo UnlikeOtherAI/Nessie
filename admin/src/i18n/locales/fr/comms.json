@@ -371,7 +371,11 @@
     "openChannel": "Ouvrir le canal",
     "filesUnavailable": "Un fichier n'est plus disponible pour l'envoi. Retirez-le et joignez-le à nouveau.",
     "filesTooLarge": "Ces fichiers sont trop volumineux pour être envoyés ensemble. Envoyez-en moins ou de plus petits.",
-    "filesUnsupported": "Ce canal n'envoie que du texte. Retirez les fichiers pour envoyer la réponse."
+    "filesUnsupported": "Ce canal n'envoie que du texte. Retirez les fichiers pour envoyer la réponse.",
+    "imessageMacOffline": "Votre Mac est éteint, en veille ou en pause, donc rien n’a été envoyé. Votre brouillon est conservé.",
+    "imessageOff": "iMessage est désactivé sur votre Mac, ou le Mac est maintenant partagé, donc rien n’a été envoyé. Votre brouillon est conservé.",
+    "imessageGroup": "Les réponses depuis Nessie vont à une seule personne. Répondez à ce groupe dans Messages sur votre Mac.",
+    "imessageAssistantOnly": "iMessage de votre Mac va maintenant uniquement à votre assistant personnel, donc il ne peut pas être envoyé depuis Clients. Demandez à votre assistant personnel, ou changez la destination des messages sur la page du Mac. Votre brouillon est conservé."
   },
   "messages": {
     "inbound": "Client",

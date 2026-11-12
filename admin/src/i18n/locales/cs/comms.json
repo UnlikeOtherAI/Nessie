@@ -375,7 +375,11 @@
     "openChannel": "Otevřít kanál",
     "filesUnavailable": "Jeden ze souborů už nelze odeslat. Odeberte ho a přiložte znovu.",
     "filesTooLarge": "Soubory jsou dohromady příliš velké. Pošlete jich méně nebo menší.",
-    "filesUnsupported": "Tento kanál posílá jen text. Odeberte soubory a odpověď odešlete."
+    "filesUnsupported": "Tento kanál posílá jen text. Odeberte soubory a odpověď odešlete.",
+    "imessageMacOffline": "Váš Mac je vypnutý, uspaný nebo pozastavený, takže se nic neodeslalo. Koncept zůstává.",
+    "imessageOff": "iMessage je na vašem Macu vypnutý nebo je Mac teď sdílený, takže se nic neodeslalo. Koncept zůstává.",
+    "imessageGroup": "Odpovědi z Nessie jdou jednomu člověku. Na tuto skupinu odpovězte ve Zprávách na Macu.",
+    "imessageAssistantOnly": "iMessage z vašeho Macu teď chodí jen vašemu osobnímu asistentovi, takže se z Klientů odeslat nedá. Požádejte osobního asistenta, nebo na stránce Macu změňte, kam zprávy chodí. Koncept zůstává."
   },
   "messages": {
     "inbound": "Zákazník",

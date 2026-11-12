@@ -1,19 +1,15 @@
-import {
-  executorAssignedAgentIds,
-  readExecutorIMessage,
-  setExecutorIMessage,
-} from '@nessie/executor-manage'
+import { readExecutorIMessage, setExecutorIMessage } from '@nessie/executor-manage'
 import {
   ExecutorIMessageStatusSchema,
   ExecutorIMessageSwitchRequestSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { ensureIMessageClientsChannelInTransaction } from '@nessie/team-admin'
+import { ensureIMessageClientsChannelInTransaction, setIMessageAssistantAccessInTransaction } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
+import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import type { RouteDeps } from './types.js'
@@ -62,22 +58,15 @@ export const registerExecutorIMessageRoutes = (app: FastifyInstance, deps: Route
     const body = parseInput(ExecutorIMessageSwitchRequestSchema, request.body, reply)
     if (!body) return reply
     try {
-      const changed = await setExecutorIMessage(prisma, actor, { executorId, ...body },
-        ensureIMessageClientsChannelInTransaction)
-      if (changed.turnedOn) {
-        // Access to a computer is everything on it: the agents already assigned
-        // here take the new operation through the Agents tab's own writer.
-        for (const agentId of await executorAssignedAgentIds(prisma, executorId)) {
-          await applyExecutorAgentAccessChange(deps, request.log, actor, { agentId, executorId, state: 'allowed' })
-            .catch((error: unknown) => {
-              request.log.warn({ err: error, executorId, agentId }, 'iMessage was not extended to an assigned agent')
-            })
-        }
-      }
+      const changed = await setExecutorIMessage(prisma, actor, { executorId, ...body }, {
+        ensureChannel: ensureIMessageClientsChannelInTransaction,
+        setAssistantAccess: setIMessageAssistantAccessInTransaction,
+      })
       await notifyExecutorStatus(deps, request.log, executorId, actor.tenant.organizationId)
       return createApiResponse(ExecutorIMessageStatusSchema.parse(changed.status))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
+      if (error instanceof AgentToolPolicyError) return sendApiError(reply, 409, error.code, error.message)
       throw error
     }
   })

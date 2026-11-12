@@ -371,7 +371,11 @@
     "openChannel": "Open channel",
     "filesUnavailable": "A file is no longer available to send. Remove it and attach it again.",
     "filesTooLarge": "These files are too large to send together. Send fewer or smaller files.",
-    "filesUnsupported": "This channel sends words only. Remove the files to send the reply."
+    "filesUnsupported": "This channel sends words only. Remove the files to send the reply.",
+    "imessageMacOffline": "Your Mac is off, asleep or paused, so nothing was sent. Your draft is kept.",
+    "imessageOff": "iMessage is off on your Mac, or the Mac is shared now, so nothing was sent. Your draft is kept.",
+    "imessageGroup": "Replies from Nessie go to one person. Answer this group in Messages on your Mac.",
+    "imessageAssistantOnly": "iMessage on your Mac now goes only to your Personal Assistant, so Clients can’t send it. Ask your Personal Assistant, or change where messages go on the Mac’s page. Your draft is kept."
   },
   "messages": {
     "inbound": "Customer",

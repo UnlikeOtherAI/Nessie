@@ -4,8 +4,13 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { canAccessAttachment } from '@nessie/dashboard'
+import { commsConversationAudience } from '@nessie/team-admin'
 
+import { clientsConversationTools } from '../src/mcp/tools/clients-conversations.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { countCommsAccountAttention } from '../src/services/comms/account-attention.js'
+import { enqueueConversationSuggestionReviews } from '../src/services/comms/crm-message-suggestions.js'
 import { loadCommsConversationAccess, visibleCommsEndpointIds } from '../src/services/comms/access.js'
 import { listClientsChannels } from '../src/services/comms/channels.js'
 import { commsConversationWhere, resolveCommsConversationScope } from '../src/services/comms/conversation-query.js'
@@ -14,16 +19,20 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
  * iMessage's owner-only Clients channel (docs/standards/imessage.md): the
- * owner lists, reads, counts and searches it; a teammate and an organisation
- * admin in the same team see none of it, while the team's shared channel
- * stays visible to all three.
+ * owner lists, reads, counts and searches it; a teammate, an organisation
+ * admin and the owner's own paired agent (an MCP client acting for them) see
+ * none of it, while the team's shared channel stays visible to all of them.
  */
-const actorOf = (organizationId: string, teamId: string, userId: string, role: 'member' | 'admin'):
-AuthorizedActionContext => ({
+const actorOf = (organizationId: string, teamId: string, userId: string, role: 'member' | 'admin',
+  agentCredentialId?: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: [role] },
   tenant: { organizationId, teamId: teamId as never },
-  actionContext: { requestId: randomUUID() },
+  actionContext: { requestId: randomUUID(), ...(agentCredentialId ? { agentCredentialId } : {}) },
 } as AuthorizedActionContext)
+
+const mcpGet = (prisma: PrismaClient, actor: AuthorizedActionContext, conversationId: string) =>
+  clientsConversationTools().find((tool) => tool.name === 'nessie_clients_conversation_get')!.run(
+    { actorContext: actor, prisma, scopes: ['clients_read'] } as unknown as McpToolContext, { conversationId })
 
 const createWorld = async (prisma: PrismaClient) => {
   const suffix = randomUUID()
@@ -37,7 +46,9 @@ const createWorld = async (prisma: PrismaClient) => {
   ] })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Work' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Everyone' } })
-  await prisma.teamMember.createMany({ data: [owner, mate, admin].map((person) => ({ teamId: team.id, userId: person.id })) })
+  await prisma.teamMember.createMany({
+    data: [owner, mate, admin].map((person) => ({ teamId: team.id, userId: person.id })),
+  })
   const endpoint = (provider: 'email' | 'imessage', ownerUserId: string | null) => prisma.commsEndpoint.create({ data: {
     organizationId: org.id, teamId: team.id, provider, label: `${provider}-${suffix}`, status: 'active',
     externalAccountId: `${provider}-${suffix}`, address: provider === 'email' ? `help-${suffix}@example.test` : '+447700900500',
@@ -79,10 +90,14 @@ databaseTest('only its owner lists, reads, counts and searches an owner-only iMe
   const prisma = new PrismaClient()
   const world = await createWorld(prisma)
   try {
+    const privateMessage = await prisma.commsMessage.findFirstOrThrow({
+      where: { conversationId: world.privateConversation }, select: { id: true } })
     const viewers = [
       { name: 'owner', actor: actorOf(world.org.id, world.team.id, world.owner.id, 'member'), sees: true },
       { name: 'teammate', actor: actorOf(world.org.id, world.team.id, world.mate.id, 'member'), sees: false },
       { name: 'organisation admin', actor: actorOf(world.org.id, world.team.id, world.admin.id, 'admin'), sees: false },
+      { name: 'the owner’s paired agent', sees: false,
+        actor: actorOf(world.org.id, world.team.id, world.owner.id, 'member', 'paired-credential') },
     ]
     for (const viewer of viewers) {
       const endpoints = await visibleCommsEndpointIds(prisma, viewer.actor)
@@ -107,7 +122,29 @@ databaseTest('only its owner lists, reads, counts and searches an owner-only iMe
 
       const attention = await countCommsAccountAttention(prisma, viewer.actor)
       assert.equal(attention.some((row) => row.endpointId === world.own.id), viewer.sees, `${viewer.name} unread count`)
+
+      const tool = await mcpGet(prisma, viewer.actor, world.privateConversation) as { code?: string }
+      assert.equal(tool.code === 'NOT_FOUND', !viewer.sees, `${viewer.name} through the MCP conversation tool`)
+
+      const userId = viewer.actor.actor.actorId
+      const file = await canAccessAttachment(prisma, { id: randomUUID(), organizationId: world.org.id,
+        commsMessageId: privateMessage.id, uploaderId: null } as never,
+      { organizationId: world.org.id, teamId: world.team.id, userId })
+      assert.equal(file, userId === world.owner.id, `${viewer.name} opening a file on the owner's channel`)
     }
+
+    // Nobody's view of it reaches a CRM model, and its changes are announced to its owner alone.
+    const owner = viewers[0]!.actor
+    assert.equal(await enqueueConversationSuggestionReviews(prisma, owner, {} as never, {} as never,
+      world.privateConversation, world.team.id), 'done')
+    const messages = await prisma.commsMessage.findMany({ where: { conversationId: world.privateConversation },
+      select: { id: true } })
+    assert.equal(await prisma.queueJob.count({ where: { OR: messages.map((message) => ({
+      idempotencyKey: { contains: message.id } })) } }), 0, 'no CRM suggestion review is queued')
+    assert.deepEqual(await commsConversationAudience(prisma, { organizationId: world.org.id, teamId: world.team.id,
+      conversationId: world.privateConversation }), { kind: 'user', organizationId: world.org.id, userId: world.owner.id })
+    assert.deepEqual(await commsConversationAudience(prisma, { organizationId: world.org.id, teamId: world.team.id,
+      conversationId: world.sharedConversation }), { kind: 'team', organizationId: world.org.id, teamId: world.team.id })
   } finally {
     await world.cleanup()
     await prisma.$disconnect()

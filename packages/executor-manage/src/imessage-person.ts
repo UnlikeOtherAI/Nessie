@@ -6,6 +6,7 @@ import {
   type ExecutorIMessageStatus,
 } from '@nessie/schemas'
 
+import { lockExecutorMutation } from './executor-access-mutations.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -75,6 +76,15 @@ export type IMessageChannelTarget = {
   commsEndpointId: string | null
 }
 export type IMessageChannelEnsurer = (tx: Prisma.TransactionClient, target: IMessageChannelTarget) => Promise<string>
+/**
+ * Gives (`allowed`) or takes back (`denied`) `imessage.send` for the owner's own
+ * Personal Assistant on this Mac, inside the switch's transaction
+ * (`setIMessageAssistantAccessInTransaction` in `@nessie/team-admin`).
+ */
+export type IMessageAssistantAccessSetter = (
+  tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  input: { executorId: string; ownerUserId: string; state: 'allowed' | 'denied' },
+) => Promise<void>
 
 export const readExecutorIMessage = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId: string,
@@ -85,17 +95,19 @@ export const readExecutorIMessage = async (
 
 /**
  * The switch. On: only on a Mac that is its owner's alone, recorded with the
- * team it belongs to and the moment, from which the Mac delivers. Off: the Mac
- * hears it at once (the row's trigger rings its heartbeat) and reads nothing
- * more. Answers the status and whether it was turned on just now, so the
- * route can extend the agents already on this computer to the new operation.
+ * team it belongs to and the moment, from which the Mac delivers, and the
+ * owner's Personal Assistant given `imessage.send` here — again on every
+ * change while on. Off: the Mac hears it at once (the row's trigger rings its
+ * heartbeat) and reads nothing more, and the assistant's send is taken back.
  */
 export const setExecutorIMessage = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { executorId: string; enabled?: boolean; address?: string; mode?: 'clients' | 'assistant' },
-  ensureChannel: IMessageChannelEnsurer,
+  effects: { ensureChannel: IMessageChannelEnsurer; setAssistantAccess: IMessageAssistantAccessSetter },
   now = new Date(),
 ): Promise<{ status: ExecutorIMessageStatus; turnedOn: boolean }> => prisma.$transaction(async (tx) => {
+  // The computer's own lock, held by every access writer the switch reaches.
+  await lockExecutorMutation(tx, input.executorId)
   const { executor, row, userId } = await loadOwned(tx, actor, input.executorId)
   if (!executorRunsMacos(executor.platformFacts)) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID, 'iMessage is only on a Mac.')
@@ -127,13 +139,18 @@ export const setExecutorIMessage = async (
   // Clients mode: the owner-only channel exists from the moment it is in force,
   // so its doorway works before the first message arrives.
   if (saved.enabled && saved.mode === 'clients' && await imessageInForce(tx, executor, saved)) {
-    const commsEndpointId = await ensureChannel(tx, {
+    const commsEndpointId = await effects.ensureChannel(tx, {
       executorId: executor.id, organizationId: executor.organizationId, teamId: saved.teamId,
       ownerUserId: saved.ownerUserId, address: imessageAddressOf(saved), commsEndpointId: saved.commsEndpointId,
     })
     if (commsEndpointId !== saved.commsEndpointId) {
       saved = await tx.executorIMessage.update({ where: { executorId: executor.id }, data: { commsEndpointId } })
     }
+  }
+  // The owner's Personal Assistant sends with no Agents-tab step; no other agent ever does.
+  if (saved.enabled || row?.enabled) {
+    await effects.setAssistantAccess(tx, actor, { executorId: executor.id, ownerUserId: userId,
+      state: saved.enabled ? 'allowed' : 'denied' })
   }
   await writeAuditEntryInTransaction(tx, {
     action: input.enabled === undefined ? 'executor.imessage.updated'
@@ -144,9 +161,3 @@ export const setExecutorIMessage = async (
   })
   return { status: await statusOf(tx, executor, saved), turnedOn }
 })
-
-/** The agents assigned to this computer now: switching iMessage on extends each to the new operation. */
-export const executorAssignedAgentIds = async (client: Client, executorId: string): Promise<string[]> =>
-  (await client.executorAgentOperationGrant.findMany({
-    where: { executorId, state: 'allowed' }, select: { agentId: true }, distinct: ['agentId'],
-  })).map((grant) => grant.agentId)

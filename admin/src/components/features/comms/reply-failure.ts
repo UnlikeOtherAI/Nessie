@@ -28,6 +28,10 @@ export type ReplyFailureMessage =
   | 'filesUnavailable'
   | 'filesTooLarge'
   | 'filesUnsupported'
+  | 'imessageMacOffline'
+  | 'imessageOff'
+  | 'imessageGroup'
+  | 'imessageAssistantOnly'
 
 export type ReplyFailure = {
   /** The sentence's key under `reader`. */
@@ -52,6 +56,11 @@ const byCode = new Map<string, ReplyFailure>([
   ['ATTACHMENTS_UNAVAILABLE', { message: 'filesUnavailable', draft: 'reset', channelLink: false }],
   ['ATTACHMENTS_TOO_LARGE', { message: 'filesTooLarge', draft: 'reset', channelLink: false }],
   ['ATTACHMENTS_UNSUPPORTED', { message: 'filesUnsupported', draft: 'reset', channelLink: false }],
+  // iMessage on the owner's Mac (docs/standards/imessage.md): each is refused before anything is sent.
+  ['IMESSAGE_MAC_OFFLINE', { message: 'imessageMacOffline', draft: 'reset', channelLink: false }],
+  ['IMESSAGE_OFF', { message: 'imessageOff', draft: 'reset', channelLink: false }],
+  ['IMESSAGE_GROUP_REPLY', { message: 'imessageGroup', draft: 'reset', channelLink: false }],
+  ['IMESSAGE_ASSISTANT_ONLY', { message: 'imessageAssistantOnly', draft: 'reset', channelLink: false }],
 ])
 
 export const classifyReplyFailure = (cause: unknown): ReplyFailure => {

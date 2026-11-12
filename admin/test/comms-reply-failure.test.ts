@@ -97,3 +97,19 @@ test('verified prepaid refusal preserves editable text and offers billing recove
   assert.equal(classifyReplyFailure(refusal('OTHER_PAYMENT_FAILURE', 402)).billingRecovery, undefined)
   assert.equal(classifyReplyFailure(refusal('BILLING_SMS_INSUFFICIENT_CREDITS', 503)).billingRecovery, undefined)
 })
+
+test('an iMessage refusal names its own reason and keeps the draft, never "the conversation changed"', () => {
+  const cases: Array<[string, string]> = [
+    ['IMESSAGE_MAC_OFFLINE', 'imessageMacOffline'],
+    ['IMESSAGE_OFF', 'imessageOff'],
+    ['IMESSAGE_GROUP_REPLY', 'imessageGroup'],
+    ['IMESSAGE_ASSISTANT_ONLY', 'imessageAssistantOnly'],
+  ]
+  for (const [code, message] of cases) {
+    const { draft, failure } = apply(code, 409)
+    assert.equal(failure.message, message, code)
+    assert.equal(failure.draft, 'reset', code)
+    assert.equal(draft.body, 'Your order ships on Friday.', `${code} keeps the words`)
+    assert.equal(typeof catalog.reader[message], 'string', `reader.${message} has a sentence`)
+  }
+})

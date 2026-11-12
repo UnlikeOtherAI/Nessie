@@ -102,7 +102,7 @@ export const runClientsListTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ListSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const channels = await agentClientChannels(context, { ownIMessage: true })
   const selected = args.endpointId
     ? channels.filter((channel) => channel.endpointId === args.endpointId)
     : channels
@@ -122,11 +122,11 @@ export const runClientsReadTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ReadSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const channels = await agentClientChannels(context, { ownIMessage: true })
   const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context),
     { messageId: args.messageId })
   // Before a byte of the conversation is read: a throw after this point still
-  // leaves the run knowing it consumed the channel's team.
+  // leaves the run knowing whose content it consumed.
   stampClientsRead(context, channels.filter((channel) =>
     target.conversation.streams.some(({ stream }) => stream.endpointId === channel.endpointId)))
   return {

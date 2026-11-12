@@ -1,12 +1,27 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
-  commsEndpointVisibleTo, isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError,
+  COMMS_SHARED_ENDPOINT, commsEndpointVisibleTo, isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError,
 } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import { listSelectedTeamPeople } from '../selected-team-people.js'
 
 const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user'
+
+/**
+ * The person whose owner-only channels (iMessage on their Mac) this request
+ * may see: the person reading, never a paired agent acting for them
+ * (`agentCredentialId`) — only their own Personal Assistant reads or sends on
+ * that channel (docs/standards/imessage.md). Null: shared channels only.
+ */
+export const commsOwnChannelViewer = (actor: AuthorizedActionContext): string | null =>
+  isHuman(actor) && !actor.actionContext.agentCredentialId ? actor.actor.actorId : null
+
+/** The Clients accounts this request may see by their owner: every shared one, and the reader's own. */
+export const commsEndpointsVisibleToActor = (actor: AuthorizedActionContext): Prisma.CommsEndpointWhereInput => {
+  const viewer = commsOwnChannelViewer(actor)
+  return viewer ? commsEndpointVisibleTo(viewer) : COMMS_SHARED_ENDPOINT
+}
 
 /**
  * The team this request reads Clients inside: its selected team
@@ -44,11 +59,11 @@ export const commsEndpointsForTeams = async (
   prisma: PrismaClient,
   organizationId: string,
   teamIds: string[],
-  viewerUserId: string,
+  actor: AuthorizedActionContext,
 ): Promise<Array<{ id: string; teamId: string }>> => {
   if (teamIds.length === 0) return []
   return prisma.commsEndpoint.findMany({
-    where: { organizationId, teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(viewerUserId)] },
+    where: { organizationId, teamId: { in: teamIds }, AND: [commsEndpointsVisibleToActor(actor)] },
     select: { id: true, teamId: true },
     orderBy: { id: 'asc' },
   })
@@ -59,7 +74,7 @@ export const visibleCommsEndpointIds = async (
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
-  const endpoints = await commsEndpointsForTeams(prisma, actor.tenant.organizationId, teamIds, actor.actor.actorId)
+  const endpoints = await commsEndpointsForTeams(prisma, actor.tenant.organizationId, teamIds, actor)
   return endpoints.map((endpoint) => endpoint.id)
 }
 
