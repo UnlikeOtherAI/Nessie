@@ -96,6 +96,8 @@ test('failed installation keeps the candidate available for retry', async () => 
   f.state.failAccept = true
   await f.api.acceptNativeAdminUpdate()
   assert.equal(f.api.nativeAdminUpdateSnapshot().failed, true)
+  await f.api.checkNativeAdminUpdate(true, false, true)
+  assert.equal(f.api.nativeAdminUpdateSnapshot().failed, true, 'API recovery must not erase the retry error')
   assert.equal(f.api.nativeAdminUpdateSnapshot().availableRelease.version, candidate.version)
   assert.equal(f.state.reloads, 0)
   f.state.failAccept = false

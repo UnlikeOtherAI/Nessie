@@ -186,6 +186,8 @@ export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual,
       if (captured !== epoch || snapshot.updating) return
       if (status.cacheable === false) return
       if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
+        // Discovery must not reset a decision or retry error already on screen.
+        if (snapshot.release?.version === release.version) return
         if (apiFailure && recoveryPrompts.has(release.version)) return
         if (apiFailure) recoveryPrompts.add(release.version)
         publish({ release, updating: false, failed: false, apiFailure })

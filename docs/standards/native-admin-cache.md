@@ -103,7 +103,8 @@ The avatar menu shows **Update Nessie** whenever a newer cached-admin release ha
 discovered, including a dismissed candidate rediscovered after restart. It reopens
 the same dialog without downloading or accepting the release. A failed discovery
 keeps the last known candidate; a successful check finding the current release
-removes the menu action. Ordinary browser freshness remains unchanged.
+removes the menu action. Rediscovery of the same candidate does not reset an
+open decision or erase its retry error. Ordinary browser freshness remains unchanged.
 
 - Not now persists dismissal of that candidate and keeps the accepted version
   across process restarts. A deliberate Full refresh or Cmd/Ctrl+R checks again
