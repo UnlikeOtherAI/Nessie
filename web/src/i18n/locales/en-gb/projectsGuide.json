@@ -42,7 +42,8 @@
   "people": {
     "title": "People and visibility",
     "text": [
-      "Members are the people working in the project. Any member, and any organisation owner or admin, can change the project: its settings, people, boards, columns and fields."
+      "Members are the people working in the project. Any member, and any organisation owner or admin, can change the project: its settings, people, boards, columns and fields.",
+      "People pickers use your selected team. Someone who also belongs to another team does not bring that team’s conversations into this directory. UnlikeOtherAI supplies the current names, pictures and membership."
     ]
   },
   "addPeople": {
@@ -85,7 +86,8 @@
   "general": {
     "title": "Name, description and picture",
     "text": [
-      "<strong>Settings</strong> → <strong>General</strong> holds the project's <strong>Name</strong>, <strong>Description</strong> and <strong>Project picture</strong>: an emoji or an uploaded photo. Changes save as you make them. Everyone in the organisation can read the name, description and members, even of a protected project."
+      "<strong>Settings</strong> → <strong>General</strong> holds the project's <strong>Name</strong>, <strong>Description</strong> and <strong>Project picture</strong>: an emoji or an uploaded photo. Changes save as you make them. People in the selected team can read the name, description and members, even of a protected project.",
+      "The organisation has a separate name under <strong>Organisation</strong> → <strong>Profile</strong>. An authorised administrator can edit it there; leaving the field or pressing Enter saves it to UnlikeOtherAI. Reloading shows the saved name. A refusal leaves the name unchanged; after an outage, use <strong>Retry</strong>."
     ]
   },
   "shortcut": {

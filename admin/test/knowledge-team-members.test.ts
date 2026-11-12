@@ -58,7 +58,7 @@ test('the sharing dialogs read the people out of the roster route’s answer', (
   // `gcTime: Infinity` keeps a cache entry from arming a timer that would hold
   // the shared test process open.
   const queries = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
-  queries.setQueryData(teamKeys.members, routeAnswer)
+  queries.setQueryData(teamKeys.members, routeAnswer.items)
   const markup = renderToStaticMarkup(
     createElement(
       QueryClientProvider,

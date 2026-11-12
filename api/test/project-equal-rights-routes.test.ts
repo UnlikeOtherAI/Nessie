@@ -1,197 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
-import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
-import { PrismaClient } from '@prisma/client'
-import { createLivePersonDisplayResolver } from '@nessie/team-admin'
-import {
-  parseOrganizationId,
-  parseTeamId,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
-
-import { sendApiError } from '../src/lib/api.js'
-import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { registerProjectRoutes } from '../src/routes/projects.js'
-import type { RouteDeps } from '../src/routes/types.js'
-
-/**
- * Who may create and change a project, through the real `/api/projects` routes
- * and the real entitlement helpers, against a real database.
- *
- * The model (`docs/standards/team-model.md` → "Who may change a project or a
- * channel"): any organisation member creates a project; every member of it has
- * equal rights, whatever `ProjectMember.role` says; only an organisation owner
- * or admin reaches a project they are not a member of. Somebody else cannot
- * see the project, so a refusal is the read's own 404.
- *
- * `requireProjectModifier` is a closure inside `createServerContext`, which
- * needs a whole server to build; the three lines below restate its reply
- * mapping and delegate the decision to the real `canActorModifyProject`.
- */
-
-const suite = 'e9a1'
-const orgId = `00000000-0000-4000-8000-${suite}00000001`
-const anchorProjectId = `00000000-0000-4000-8000-${suite}00000002`
-const teamId = `00000000-0000-4000-8000-${suite}00000003`
-
-const creatorUserId = `00000000-0000-4000-8000-${suite}00000010`
-const peerUserId = `00000000-0000-4000-8000-${suite}00000011`
-const outsiderUserId = `00000000-0000-4000-8000-${suite}00000012`
-const orgAdminUserId = `00000000-0000-4000-8000-${suite}00000013`
-const newcomerUserId = `00000000-0000-4000-8000-${suite}00000014`
-
-const userIds = [creatorUserId, peerUserId, outsiderUserId, orgAdminUserId, newcomerUserId]
-const roleOf = (userId: string) => (userId === orgAdminUserId ? 'admin' : 'member')
+import { suite, orgId, anchorProjectId, teamId, creatorUserId, peerUserId, outsiderUserId,
+  orgAdminUserId, newcomerUserId, call, withApp, createProjectWithPeer, isProjectMember,
+} from './project-equal-rights-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-const actorFor = (userId: string): AuthorizedActionContext => ({
-  actor: { actorType: 'user', actorId: userId, roles: [roleOf(userId)] },
-  tenant: { organizationId: parseOrganizationId(orgId), teamId: parseTeamId(teamId) },
-  actionContext: { requestId: `req-project-rights-${userId}`, teamId: parseTeamId(teamId) },
-})
-
-const MEMBERSHIP_ROLES = ['owner', 'admin', 'member', 'viewer'] as const
-
-const buildApp = async (prisma: PrismaClient) => {
-  const helpers = createRequestHelpers(prisma)
-  const app = Fastify()
-  app.addHook('preHandler', async (request) => {
-    const userId = request.headers['x-test-user']
-    if (typeof userId === 'string') {
-      ;(request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext =
-        actorFor(userId)
-    }
-  })
-  const deps = {
-    prisma,
-    personDisplays: createLivePersonDisplayResolver(),
-    MEMBERSHIP_ROLES,
-    isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
-    requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
-      const context = (request as FastifyRequest & { actorContext?: AuthorizedActionContext })
-        .actorContext
-      if (context) return context
-      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
-      return null
-    },
-    requireProjectModifier: async (
-      actorContext: AuthorizedActionContext,
-      projectId: string,
-      reply: FastifyReply,
-    ) => {
-      if (await helpers.canActorModifyProject(actorContext, projectId)) return true
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return false
-    },
-    resolveMembershipRole: (role: string | undefined) =>
-      role === undefined
-        ? 'member'
-        : (MEMBERSHIP_ROLES as readonly string[]).includes(role) ? role : null,
-  } as unknown as RouteDeps
-  registerProjectRoutes(app, deps)
-  await app.ready()
-  return app
-}
-
-type App = Awaited<ReturnType<typeof buildApp>>
-
-const call = (
-  app: App,
-  userId: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
-  url: string,
-  payload?: Record<string, unknown>,
-) =>
-  app.inject({
-    headers: { 'x-test-user': userId },
-    method,
-    url,
-    ...(payload ? { payload } : {}),
-  })
-
-const seed = async (prisma: PrismaClient) => {
-  await prisma.organization.create({ data: { id: orgId, name: `project-rights-${suite}` } })
-  await prisma.user.createMany({
-    data: userIds.map((id, index) => ({
-      displayName: `Project rights ${index}`,
-      email: `project-rights-${suite}-${index}@test.local`,
-      id,
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: userIds.map((userId) => ({ organizationId: orgId, role: roleOf(userId), userId })),
-  })
-  // The team every plain member stands in; the organisation admin is not in it.
-  await prisma.project.create({
-    data: { id: anchorProjectId, name: `anchor-${suite}`, organizationId: orgId },
-  })
-  await prisma.team.create({ data: { id: teamId, name: `team-${suite}`, projectId: anchorProjectId } })
-  await prisma.teamMember.createMany({
-    data: [creatorUserId, peerUserId, outsiderUserId, newcomerUserId].map((userId) => ({
-      role: 'member',
-      teamId,
-      userId,
-    })),
-  })
-}
-
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.auditLog.deleteMany({ where: { organizationId: orgId } })
-  const projects = await prisma.project.findMany({
-    where: { organizationId: orgId, id: { not: anchorProjectId } },
-    select: { id: true },
-  })
-  const projectIds = projects.map((project) => project.id)
-  await prisma.projectMember.deleteMany({ where: { projectId: { in: [...projectIds, anchorProjectId] } } })
-  await prisma.boardColumn.deleteMany({ where: { board: { projectId: { in: projectIds } } } })
-  await prisma.board.deleteMany({ where: { projectId: { in: projectIds } } })
-  await prisma.project.deleteMany({ where: { id: { in: projectIds } } })
-  await prisma.teamMember.deleteMany({ where: { teamId } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: anchorProjectId } })
-  await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-  await prisma.organization.deleteMany({ where: { id: orgId } })
-}
-
-// Binds the seeded organisation and team to UOA, as sign-in materialisation
-// leaves them. `externalTeamId` makes `anchorProjectId` that team's anchor.
-const bindToUoa = async (prisma: PrismaClient) => {
-  await prisma.organization.update({ where: { id: orgId }, data: { externalOrgId: `uoa-org-${suite}` } })
-  await prisma.team.update({ where: { id: teamId }, data: { externalTeamId: `uoa-team-${suite}` } })
-}
-
-const withApp = async (run: (app: App, prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  const app = await buildApp(prisma)
-  try {
-    await cleanup(prisma)
-    await seed(prisma)
-    await run(app, prisma)
-  } finally {
-    await app.close()
-    await cleanup(prisma)
-    await prisma.$disconnect()
-  }
-}
-
-// A project made the way a person makes one, with a second member who holds the
-// weakest project role there is.
-const createProjectWithPeer = async (app: App, prisma: PrismaClient): Promise<string> => {
-  const created = await call(app, creatorUserId, 'POST', '/api/projects', {
-    name: `Rights ${suite}`,
-    teamId,
-  })
-  assert.equal(created.statusCode, 201, created.body)
-  const projectId = (created.json() as { data: { id: string } }).data.id
-  await prisma.projectMember.create({ data: { projectId, role: 'viewer', userId: peerUserId } })
-  return projectId
-}
-
-const isProjectMember = async (prisma: PrismaClient, projectId: string, userId: string) =>
-  (await prisma.projectMember.count({ where: { projectId, userId } })) > 0
 
 // ─── Rule 1 ─────────────────────────────────────────────────────────────────
 
@@ -345,7 +158,6 @@ dbTest('an organisation admin outside the project sees it and changes it', async
 
 dbTest('in a UOA-bound organisation a project member still manages its members', async () => {
   await withApp(async (app, prisma) => {
-    await bindToUoa(prisma)
     const projectId = await createProjectWithPeer(app, prisma)
 
     const added = await call(app, peerUserId, 'POST', `/api/projects/${projectId}/members`, {
@@ -362,33 +174,27 @@ dbTest('in a UOA-bound organisation a project member still manages its members',
     )
     assert.equal(removed.statusCode, 200, removed.body)
     assert.equal(await isProjectMember(prisma, projectId, newcomerUserId), false)
-  })
+  }, true)
 })
 
-dbTest('the anchor project of a UOA-bound team keeps its projected members read-only', async () => {
+dbTest('the anchor project of a UOA-bound team cannot acquire local membership copies', async () => {
   await withApp(async (app, prisma) => {
-    await bindToUoa(prisma)
-    // Sign-in writes this row from the verified team membership.
-    await prisma.projectMember.create({
-      data: { projectId: anchorProjectId, role: 'member', userId: creatorUserId },
-    })
-
-    const added = await call(app, creatorUserId, 'POST', `/api/projects/${anchorProjectId}/members`, {
-      userId: orgAdminUserId,
+    const added = await call(app, orgAdminUserId, 'POST', `/api/projects/${anchorProjectId}/members`, {
+      userId: creatorUserId,
     })
     assert.equal(added.statusCode, 409, added.body)
     assert.equal(added.json().error.code, 'TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO')
 
     const removed = await call(
       app,
-      creatorUserId,
+      orgAdminUserId,
       'DELETE',
       `/api/projects/${anchorProjectId}/members/${creatorUserId}`,
     )
     assert.equal(removed.statusCode, 409, removed.body)
-    assert.equal(await isProjectMember(prisma, anchorProjectId, creatorUserId), true)
+    assert.equal(await isProjectMember(prisma, anchorProjectId, creatorUserId), false)
     assert.equal(await isProjectMember(prisma, anchorProjectId, orgAdminUserId), false)
-  })
+  }, true)
 })
 
 dbTest('a deactivated organisation member cannot be added to a project', async () => {

@@ -19,6 +19,9 @@ const id = (n: string) => `00000000-0000-4000-8000-${suite}${n}`
 const orgId = id('00000001')
 const projectId = id('00000002')
 const teamId = id('00000003')
+const siblingProjectId = id('00000004')
+const siblingTeamId = id('00000005')
+const siblingChannelId = id('00000025')
 const ownerId = id('00000010')
 const otherId = id('00000011')
 const channel = {
@@ -28,7 +31,7 @@ const channel = {
   general: id('00000023'),
   privateRoom: id('00000024'),
 }
-const emails = [`placement-a-${suite}@example.test`, `placement-b-${suite}@example.test`]
+const emails = ['a', 'b', 'refused'].map(name => `placement-${name}-${suite}@example.test`)
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -37,10 +40,10 @@ const cleanup = async (prisma: PrismaClient) => {
   const userIds = [ownerId, otherId, ...created.map((user) => user.id)]
   await prisma.channelMember.deleteMany({ where: { userId: { in: userIds } } })
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
-  await prisma.teamMember.deleteMany({ where: { teamId } })
-  await prisma.projectMember.deleteMany({ where: { projectId } })
-  await prisma.team.deleteMany({ where: { id: teamId } })
-  await prisma.project.deleteMany({ where: { id: projectId } })
+  await prisma.teamMember.deleteMany({ where: { teamId: { in: [teamId, siblingTeamId] } } })
+  await prisma.projectMember.deleteMany({ where: { projectId: { in: [projectId, siblingProjectId] } } })
+  await prisma.team.deleteMany({ where: { id: { in: [teamId, siblingTeamId] } } })
+  await prisma.project.deleteMany({ where: { id: { in: [projectId, siblingProjectId] } } })
   await prisma.organizationMember.deleteMany({ where: { organizationId: orgId } })
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
   await prisma.organization.deleteMany({ where: { id: orgId } })
@@ -58,6 +61,11 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.team.create({ data: { id: teamId, name: `team-${suite}`, projectId } })
   const common = { organizationId: orgId, projectId, teamId }
   const at = (seconds: number) => new Date(Date.UTC(2026, 8, 28, 9, 0, seconds))
+  await prisma.project.create({ data: { id: siblingProjectId, name: `sibling-${suite}`, organizationId: orgId } })
+  await prisma.team.create({ data: { id: siblingTeamId, name: `sibling-${suite}`, projectId: siblingProjectId } })
+  await prisma.channel.create({ data: { id: siblingChannelId, organizationId: orgId,
+    projectId: siblingProjectId, teamId: siblingTeamId, createdAt: at(0), label: 'Sibling oldest room',
+    slug: `sibling-${suite}`, visibility: 'private' } })
   // Created in this order, so the owner's assistant DM is the oldest channel.
   await prisma.channel.create({
     data: {
@@ -107,6 +115,13 @@ dbTest('a new member joins only standard rooms, however they were named', async 
 
   const input = { organizationId: orgId, projectId, role: 'member' as const, teamId }
 
+  // An explicit cross-team target rejects the entire creation, even mixed with
+  // a valid room. No user or latent channel grant is left behind.
+  await assert.rejects(createUserForOrganization(prisma, {
+    ...input, channelIds: [channel.general, siblingChannelId], displayName: 'Refused', email: emails[2]!,
+  }), /CHANNEL_NOT_IN_TEAM/)
+  assert.equal(await prisma.user.count({ where: { email: emails[2]! } }), 0)
+
   const named = await createUserForOrganization(prisma, {
     ...input,
     channelIds: Object.values(channel),
@@ -123,6 +138,8 @@ dbTest('a new member joins only standard rooms, however they were named', async 
     email: emails[1]!,
   })
   assert.deepEqual(await membershipsOf(prisma, unnamed.id), [channel.general])
+  assert.deepEqual(unnamed.channelIds, [channel.general])
+  assert.equal(await prisma.channelMember.count({ where: { channelId: siblingChannelId } }), 0)
 
   assert.deepEqual(await membershipsOf(prisma, ownerId), [channel.assistantDm, channel.personDm].sort())
   assert.equal(await prisma.channelMember.count({ where: { channelId: channel.assistantDm } }), 1)

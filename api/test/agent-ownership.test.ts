@@ -13,7 +13,6 @@ import {
   isAgentAccessibleToActor,
   listAgentsForUser,
   isAgentVisibleToUser,
-  resolveLocalUserIdsByUoaSub,
 } from '@nessie/team-admin'
 import { listChannelsForUser } from '../src/services/channels.js'
 import { updateAgentRecord } from '../src/services/agent-management.js'
@@ -475,23 +474,5 @@ dbTest('a local agent owner keeps their membership until the agent is removed', 
       organizationId_userId: { organizationId: orgId, userId: ownerUserId },
     } }))
     assert.equal(await prisma.organizationMember.count({ where: { organizationId: orgId, userId: ownerUserId } }), 1)
-  })
-})
-
-dbTest('uoaSub resolution is scoped to the calling organization', async () => {
-  await withDb(async (prisma) => {
-    const sub = `uoa-sub-${suite}`
-    // The stranger belongs to the OTHER organization and carries the subject.
-    await prisma.user.update({ data: { uoaSub: sub }, where: { id: strangerUserId } })
-
-    const inCallerOrg = await resolveLocalUserIdsByUoaSub(prisma, orgId, [sub])
-    assert.equal(
-      inCallerOrg.get(sub),
-      undefined,
-      'a subject whose only membership is elsewhere must not resolve here',
-    )
-
-    const inOwnOrg = await resolveLocalUserIdsByUoaSub(prisma, otherOrgId, [sub])
-    assert.equal(inOwnOrg.get(sub), strangerUserId)
   })
 })

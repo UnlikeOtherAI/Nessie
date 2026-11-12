@@ -9,12 +9,14 @@ import type { PinnedFetch } from '@nessie/runtime'
 import { withUoaEnv, actorContextFor as originalActor, originalTransport } from './uoa-organization-members-fixture.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerOrganizationRoutes } from '../src/routes/organizations.js'
+import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
+import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
+import { issueSessionToken } from '../src/auth/session.js'
 
 /**
- * Renaming a UOA-bound organisation is a write to UnlikeOtherAI, not to the
- * local mirror. Nessie used to write `Organization.name` and stop: the new name
- * showed in Nessie alone — UOA's own team chooser and every other product
- * kept the old one — and the next login's directory sync reverted the row.
+ * Organisation admission strips product context. Renames must use that
+ * original person's organisation authority, without a local identity mirror
+ * or a selected-team fallback.
  */
 
 const organizationId = '00000000-0000-4000-8000-0000000000d1'
@@ -31,12 +33,12 @@ const json = (payload: unknown, status = 200): Response =>
     headers: { 'content-type': 'application/json' },
   })
 
-const makeApp = (options: {
+const makeApp = async (options: {
   externalOrgId: string | null
   orgRole?: string
   uoaContextResponse?: () => Response
   respond?: (call: UpstreamCall) => Response
-  teamLinked?: boolean
+  realAdmission?: boolean
   withoutUoaIdentity?: boolean
 }) => {
   const calls: UpstreamCall[] = []
@@ -53,6 +55,8 @@ const makeApp = (options: {
   }
 
   const prisma = {
+    user: { findUnique: async () => ({ id: userId, tokenVersion: 0, uoaSub: 'usr_ada' }) },
+    refreshToken: { findFirst: async () => ({ id: 'active-refresh-token' }) },
     organization: {
       findUnique: async () => organization,
       update: async ({ data }: { data: Record<string, unknown> }) => {
@@ -64,22 +68,25 @@ const makeApp = (options: {
       findUnique: async () => ({ role: 'admin', deactivatedAt: null }),
     },
     team: {
-      findFirst: async () =>
-        options.teamLinked === false
-          ? { externalOrgId: null, externalTeamId: null }
-          : { externalOrgId, externalTeamId: externalTeamId },
+      findFirst: async () => {
+        assert.ok(options.realAdmission, 'the rename handler must never resolve a selected team')
+        return { id: teamId, externalOrgId, externalTeamId }
+      },
     },
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
   registerApiErrorHandler(app)
-  registerOrganizationRoutes(
-    app,
-    {
+  const routeDeps = {
       prisma,
       fileService: {},
-      requireActorContext: () =>
-        ({
+      requireActorContext: (request: import('fastify').FastifyRequest) => {
+        if (options.realAdmission) {
+          assert.deepEqual(request.actorContext?.tenant, { organizationId })
+          assert.equal(request.actorContext?.actionContext.teamId, undefined)
+          return request.actorContext
+        }
+        return ({
           actionContext: {
             requestId: 'request-organisation-rename',
             ...(options.withoutUoaIdentity
@@ -92,11 +99,12 @@ const makeApp = (options: {
               }),
           },
           actor: { actorId: userId, actorType: 'user', roles: ['admin'] },
-          tenant: { organizationId, teamId },
-        }) as unknown as AuthorizedActionContext,
+          tenant: { organizationId },
+        }) as unknown as AuthorizedActionContext
+      },
       requireUserActor: () => true,
-    } as unknown as Parameters<typeof registerOrganizationRoutes>[1],
-    originalTransport((async (url: URL, init) => {
+    } as unknown as Parameters<typeof registerOrganizationRoutes>[1]
+  const transport = originalTransport((async (url: URL, init) => {
         const headers = new Headers(init?.headers as HeadersInit)
         const call: UpstreamCall = {
           url: url.toString(),
@@ -115,17 +123,28 @@ const makeApp = (options: {
         const response = (options.respond ?? (() => json({ id: externalOrgId, name: 'UnlikeOtherAI' })))(call)
         if (response.ok && call.method === 'PUT') canonicalName = (await response.clone().json()).name
         return response
-      }) as PinnedFetch),
-  )
-  return { app, calls, updates }
+      }) as PinnedFetch)
+  let token: string | undefined
+  if (options.realAdmission) {
+    const secret = 'organization-rename-admission-test'
+    token = (await issueSessionToken({ org: organizationId, proj: teamId, team: teamId, sub: userId,
+      roles: ['admin'], tv: 0, providerId: 'uoa', providerType: 'uoa',
+      uoaIdentity: originalActor(['admin']).actionContext.uoaIdentity }, secret, 3600)).token
+    const admit = createRequestAdmission({ authSecret: secret, prisma, getAuthorizationToken,
+      isSessionRevokedById: async () => false,
+      authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, transport) })
+    app.addHook('preHandler', async (request, reply) => { await admit(request, reply) })
+  }
+  registerOrganizationRoutes(app, routeDeps, transport)
+  return { app, calls, updates, token }
 }
 
-const rename = (app: ReturnType<typeof makeApp>['app'], name = 'UnlikeOtherAI') =>
+const rename = (app: Awaited<ReturnType<typeof makeApp>>['app'], name = 'UnlikeOtherAI') =>
   app.inject({ method: 'PATCH', url: '/api/organizations/current', payload: { name } })
 
 test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({ externalOrgId })
+    const { app, calls, updates } = await makeApp({ externalOrgId })
     const response = await rename(app)
 
     assert.equal(response.statusCode, 200)
@@ -147,7 +166,7 @@ test('renaming a UOA-bound organisation writes to UnlikeOtherAI first', async ()
 
 test('a refusal from UnlikeOtherAI leaves the local name untouched', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({
+    const { app, calls, updates } = await makeApp({
       externalOrgId,
       respond: () => json({ code: 'INSUFFICIENT_ORG_ROLE' }, 403),
     })
@@ -162,7 +181,7 @@ test('a refusal from UnlikeOtherAI leaves the local name untouched', async () =>
 
 test('an unreachable UnlikeOtherAI leaves the local name untouched', async () => {
   await withUoaEnv(async () => {
-    const { app, updates } = makeApp({
+    const { app, updates } = await makeApp({
       externalOrgId,
       respond: () => json({ error: 'boom' }, 503),
     })
@@ -176,7 +195,7 @@ test('an unreachable UnlikeOtherAI leaves the local name untouched', async () =>
 
 test('a session with no UOA identity cannot rename a UOA-bound organisation', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({ externalOrgId, withoutUoaIdentity: true })
+    const { app, calls, updates } = await makeApp({ externalOrgId, withoutUoaIdentity: true })
     const response = await rename(app)
 
     assert.equal(response.statusCode, 403)
@@ -186,22 +205,27 @@ test('a session with no UOA identity cannot rename a UOA-bound organisation', as
   })
 })
 
-test('a team with no UOA mapping cannot rename a UOA-bound organisation', async () => {
+test('real organisation-only admission reaches rename without selected-team product context', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({ externalOrgId, teamLinked: false })
-    const response = await rename(app)
-
-    assert.equal(response.statusCode, 403)
-    assert.equal(response.json().error.code, 'UOA_SESSION_REQUIRED')
-    assert.equal(calls.length, 1)
-    assert.match(calls[0]?.url ?? '', /\/org\/me\?/)
-    assert.deepEqual(updates, [])
+    const { app, calls, updates, token } = await makeApp({ externalOrgId, realAdmission: true })
+    try {
+      const response = await app.inject({ method: 'PATCH', url: '/api/organizations/current',
+        headers: { authorization: `Bearer ${token}` }, payload: { name: 'UnlikeOtherAI' } })
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.name, 'UnlikeOtherAI')
+      assert.equal(calls.filter(call => call.method === 'PUT').length, 1)
+      assert.deepEqual(updates, [{}], 'the UOA name is never copied locally')
+      const reloaded = await app.inject({ url: '/api/organizations/current',
+        headers: { authorization: `Bearer ${token}` } })
+      assert.equal(reloaded.statusCode, 200, reloaded.body)
+      assert.equal(reloaded.json().data.name, 'UnlikeOtherAI')
+    } finally { await app.close() }
   })
 })
 
 test('a local-mode organisation still renames locally with no upstream call', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({ externalOrgId: null })
+    const { app, calls, updates } = await makeApp({ externalOrgId: null })
     const response = await rename(app, 'Nessie Works')
 
     assert.equal(response.statusCode, 200)
@@ -213,7 +237,7 @@ test('a local-mode organisation still renames locally with no upstream call', as
 
 test('a UOA member cannot rename an organisation even if the local projection says admin', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({ externalOrgId, orgRole: 'member' })
+    const { app, calls, updates } = await makeApp({ externalOrgId, orgRole: 'member' })
     const response = await rename(app)
 
     assert.equal(response.statusCode, 403)
@@ -226,8 +250,8 @@ test('a UOA member cannot rename an organisation even if the local projection sa
 
 test('the current-organisation response distinguishes UOA denial from an outage', async () => {
   await withUoaEnv(async () => {
-    const forbidden = makeApp({ externalOrgId, orgRole: 'member' })
-    const unavailable = makeApp({
+    const forbidden = await makeApp({ externalOrgId, orgRole: 'member' })
+    const unavailable = await makeApp({
       externalOrgId,
       uoaContextResponse: () => json({ error: 'unavailable' }, 503),
     })
@@ -250,7 +274,7 @@ test('the current-organisation response distinguishes UOA denial from an outage'
 
 test('a PATCH that changes no name still checks UOA administration but does not relay a rename', async () => {
   await withUoaEnv(async () => {
-    const { app, calls, updates } = makeApp({ externalOrgId })
+    const { app, calls, updates } = await makeApp({ externalOrgId })
     const response = await app.inject({
       method: 'PATCH',
       url: '/api/organizations/current',

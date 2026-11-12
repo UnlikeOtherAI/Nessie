@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { channelInTeamWhere } from '@nessie/db'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
@@ -67,12 +68,12 @@ export type SessionUserRecord = User & {
 }
 
 // Shared include so the list and single-member fetch hydrate identical
-// UserRecord shapes (channels in-org, the in-org membership role + deactivation,
+// UserRecord shapes (channels in-team, the in-org membership role + deactivation,
 // and active status).
-const buildOrganizationUserInclude = (organizationId: string) =>
+const buildOrganizationUserInclude = (organizationId: string, teamId: string) =>
   ({
     channelMembers: {
-      where: { channel: { organizationId } },
+      where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
       select: { channelId: true },
     },
     organizationMembers: {
@@ -90,10 +91,12 @@ const buildOrganizationUserInclude = (organizationId: string) =>
 export const listUsersForOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
-    where: { uoaSub:null,organizationMembers: { some: { organizationId } } },
-    include: buildOrganizationUserInclude(organizationId),
+    where: { uoaSub: null, organizationMembers: { some: { organizationId } },
+      teamMembers: { some: { teamId } } },
+    include: buildOrganizationUserInclude(organizationId, teamId),
     orderBy: { createdAt: 'asc' },
   })
 
@@ -152,6 +155,7 @@ export class UoaIdentityMappingError extends Error {
 export const listUoaUsersForOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
   directoryMembers: readonly TeamMemberRecord[],
 ): Promise<UserRecord[]> => {
   const subjects = [...new Set(directoryMembers.map(member => member.uoaSub))]
@@ -162,7 +166,7 @@ export const listUoaUsersForOrganization = async (
     where: { uoaSub: { in: subjects } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId } },
+        where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
         select: { channelId: true },
       },
       createdAt: true,
@@ -223,10 +227,11 @@ export const getOrganizationUserRecord = async (
   prisma: PrismaClient,
   organizationId: string,
   userId: string,
+  teamId: string,
 ): Promise<UserRecord | null> => {
   const user = await prisma.user.findFirst({
     where: { id: userId, organizationMembers: { some: { organizationId } } },
-    include: buildOrganizationUserInclude(organizationId),
+    include: buildOrganizationUserInclude(organizationId, teamId),
   })
 
   return user ? mapUserRecord(user) : null
@@ -282,13 +287,21 @@ export const createUserForOrganization = async (
   // membership is bootstrap-owned (`canModifyChannel` refuses all of them),
   // and whose one member a reply there treats as its whole audience
   // (`soleReaderOfChannel`). Without a request, the first such room.
-  const requestedChannelIds = input.channelIds ?? []
+  const requestedChannelIds = [...new Set(input.channelIds ?? [])]
+  if (requestedChannelIds.length > 0) {
+    const scopedChannels = await prisma.channel.count({ where: {
+      id: { in: requestedChannelIds }, organizationId: input.organizationId,
+      ...channelInTeamWhere(input.teamId),
+    } })
+    if (scopedChannels !== requestedChannelIds.length) throw new Error('CHANNEL_NOT_IN_TEAM')
+  }
   const channelIds = (
     await prisma.channel.findMany({
       where: {
         deletedAt: null,
         ...(requestedChannelIds.length > 0 ? { id: { in: requestedChannelIds } } : {}),
         organizationId: input.organizationId,
+        ...channelInTeamWhere(input.teamId),
         systemChannelType: null,
         type: 'standard',
       },
@@ -372,6 +385,7 @@ export const createUserForOrganization = async (
         where: {
           channel: {
             organizationId: input.organizationId,
+            ...channelInTeamWhere(input.teamId),
           },
         },
         select: { channelId: true },

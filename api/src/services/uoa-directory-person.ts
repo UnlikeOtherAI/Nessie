@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { UserRecord } from '../contracts/users-presence.js'
@@ -29,10 +30,10 @@ export const readUoaDirectoryPerson = async (
   const member = page.items[0]
   if (!member || member.status !== 'ACTIVE' || !member.orgRole) return null
   // Existing authority owner creates only a stable principal reference.
-  const record = (await listUoaUsersForOrganization(prisma, input.organizationId, [member]))[0]
+  const record = (await listUoaUsersForOrganization(prisma, input.organizationId, input.teamId, [member]))[0]
   if (!record) return null
   const channels = await prisma.channelMember.findMany({ where: { userId: record.id,
-    channel: { organizationId: input.organizationId, teamId: input.teamId,
+    channel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId),
       ...(input.isAdmin ? {} : { members: { some: { userId: input.viewerUserId } } }) } },
   select: { channelId: true } })
   const visible = new Set(channels.map((entry) => entry.channelId))

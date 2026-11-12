@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import { channelInTeamWhere } from '@nessie/db'
 import { UoaRosterIdentityError, UoaRosterRejectedError, UoaRosterUnavailableError,
   type UoaRosterDeps } from '@nessie/team-admin'
 import { readUoaDirectoryPerson } from '../src/services/uoa-directory-person.js'
@@ -42,7 +43,8 @@ const fixture = () => {
     },
     channelMember: { findMany: async (query: unknown) => {
       assert.deepEqual(query, { where: { userId, channel: { organizationId: input.organizationId,
-        teamId: input.teamId, members: { some: { userId: input.viewerUserId } } } }, select: { channelId: true } })
+        ...channelInTeamWhere(input.teamId), members: { some: { userId: input.viewerUserId } } } },
+      select: { channelId: true } })
       return [{ channelId }]
     } },
   }

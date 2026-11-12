@@ -1,9 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaRosterDeps } from './uoa-org-roster.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { listTeamMembers } from './uoa-org-roster-pages.js'
-import { resolveUoaRosterTeam, withUoaRosterSubjectAssertion } from './uoa-org-roster.js'
-import { resolveLocalUserIdsByUoaSub } from './roster-local-identity.js'
+import { resolveUoaRosterTeam } from './uoa-org-roster.js'
+import { listTeamMembersWithLocalReferences } from './roster-local-identity.js'
 
 /** Called only after the saved source owner's live entitlement has been verified. */
 export const readLinearSourceTeamUsers = async (
@@ -26,22 +25,22 @@ export const readLinearSourceTeamUsers = async (
   if (!identity?.assuranceCredentialId || !rosterDeps.assuranceResolver) {
     throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   }
-  const deps = await withUoaRosterSubjectAssertion(team, identity, rosterDeps)
-  const subjects = new Set<string>()
+  const userIds = new Set<string>()
   const cursors = new Set<string>()
   let cursor: string | undefined
   for (let page = 0; page < 50; page += 1) {
-    const rows = await listTeamMembers(team, { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) }, deps)
+    const rows = await listTeamMembersWithLocalReferences(prisma, {
+      team, identity, query: { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) },
+    }, rosterDeps)
     for (const person of rows.items) {
       if (person.orgRole === null) continue
       if (!person.orgRole || !['owner', 'admin', 'member'].includes(person.orgRole)) {
         throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
       }
-      subjects.add(person.uoaSub)
+      if (person.userId) userIds.add(person.userId)
     }
     if (!rows.meta.hasMore) {
-      const references = await resolveLocalUserIdsByUoaSub(prisma, input.organizationId, [...subjects])
-      return new Set(references.values())
+      return userIds
     }
     const next = rows.meta.nextCursor
     if (!next || cursors.has(next)) throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')

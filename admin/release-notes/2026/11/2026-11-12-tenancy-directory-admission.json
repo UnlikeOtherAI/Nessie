@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep people directories inside the selected team",
+  "changes": [
+    "People directories and initial room placement for local accounts stay inside the selected team, including for organisation administrators.",
+    "Sharing and signature pickers include later roster pages and use live UnlikeOtherAI membership to resolve existing Nessie references. Member avatars no longer depend on the first roster page.",
+    "Organisation renames work with organisation-only admission, and Check access uses the current UnlikeOtherAI system-administrator authority."
+  ]
+}

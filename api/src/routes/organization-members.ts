@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { listOrganisationMembersWithLocalReferences } from '@nessie/team-admin'
 import { z } from 'zod'
 import {
   CreateMemberInvitationRequestSchema,
@@ -13,11 +14,9 @@ import {
   createTeamInvitation,
   listMemberInvitationTargets,
   listOrganisationMemberInvitations,
-  listOrganisationMembers,
   listOrganisationMemberTeamAccess,
   removeTeamMember,
   resendTeamInvitation,
-  resolveLocalUserIdsByUoaSub,
   revokeTeamInvitation,
   setTeamMemberActivation,
   updateOrganisationMemberRole,
@@ -199,29 +198,16 @@ export const registerOrganizationMembersRoutes = (
 
   /**
    * Every member of the organisation, with each person's local principal id
-   * attached where one exists — same `resolveLocalUserIdsByUoaSub` join the
+   * attached where one exists — the same live scoped stable-reference join the
    * team roster uses, so this page can show a person beside the agents they
    * steward without Nessie storing a second copy of UOA's roster.
    */
   app.get('/api/organization/members', { config: { sessionAuthority: 'organization' } }, async (request, reply) =>
     relayPage(request, reply, async (orgId, actorContext, subjectDeps) => {
-      const page = await listOrganisationMembers(
-        orgId,
-        RosterQuerySchema.parse(request.query),
-        subjectDeps,
-      )
-      const localIdBySub = await resolveLocalUserIdsByUoaSub(
-        deps.prisma,
-        actorContext.tenant.organizationId,
-        page.items.map((member) => member.uoaSub),
-      )
-      return {
-        ...page,
-        items: page.items.map((member) => {
-          const userId = localIdBySub.get(member.uoaSub)
-          return userId ? { ...member, userId } : member
-        }),
-      }
+      return listOrganisationMembersWithLocalReferences(deps.prisma, {
+        externalOrgId: orgId, identity: actorContext.actionContext.uoaIdentity,
+        query: RosterQuerySchema.parse(request.query),
+      }, subjectDeps)
     }))
 
   app.get('/api/organization/member-invitation-targets', { config: { sessionAuthority: 'organization' } },

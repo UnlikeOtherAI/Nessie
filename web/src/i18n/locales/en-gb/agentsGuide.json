@@ -89,7 +89,7 @@
       "<strong>Email</strong> — gives the agent an email address of its own.",
       "<strong>Computers, apps and research</strong> — which computers it may work on is chosen on each computer’s <strong>Agents</strong> tab, which connected apps on each app’s <strong>Agents with access</strong>, and research on the research service’s page. Each line links there."
     ],
-    "check": "<strong>Check access</strong> explains in plain words what the agent can reach and why.",
+    "check": "UnlikeOtherAI system administrators can open <strong>Check access</strong> from an account or the agent’s <strong>Access</strong> tab to see what the agent can reach and why. Nessie checks that authority each time; being an organisation owner or admin alone does not enable this diagnostic.",
     "protected": "Cloud browser, project and other protected tools are for an organisation owner or admin to grant.",
     "figureAlt": "An agent’s Access, opened from Advanced, with switches for its tools and connected apps",
     "figureCaption": "Access: each switch saves as you press it."

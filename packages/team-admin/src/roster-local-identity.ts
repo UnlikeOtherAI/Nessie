@@ -1,43 +1,47 @@
 import type { PrismaClient } from '@prisma/client'
+import type { MemberRosterPermissions, TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
+import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
+import { listTeamMembers } from './uoa-org-roster-pages.js'
+import { withUoaRosterSubjectAssertion, type UoaRosterListQuery, type UoaRosterPage } from './uoa-org-roster.js'
+import type { UoaRosterDeps, UoaRosterTeam } from './uoa-org-request.js'
 
-/**
- * Resolve UOA subjects to the local Nessie principal ids **inside one
- * organization**.
- *
- * `User.uoaSub` is unique GLOBALLY, so the obvious query —
- * `user.findMany({ where: { uoaSub: { in: subs } } })` — returns a local user id
- * for somebody who signed into a *different* organization on the same instance
- * and holds no membership here. That hands this organization a Nessie principal
- * id for a stranger, and anything keyed on it (agent ownership, mentions,
- * direct messages) would then point across a tenant boundary.
- *
- * The membership predicate is therefore not an optimisation; it is the tenancy
- * boundary. A returned `userId` means "the local row **in this organization**,
- * when one exists" — never an identity claim about the subject.
- *
- * Deactivated members are still resolved: they are real principals in this
- * organization whose rows must still render (as departed) rather than vanish.
- * Callers that need liveness read it separately, the way ownership does.
- */
-export const resolveLocalUserIdsByUoaSub = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  uoaSubs: readonly string[],
-): Promise<Map<string, string>> => {
-  const subs = [...new Set(uoaSubs.filter((sub) => sub.length > 0))]
-  if (subs.length === 0) return new Map()
+type MemberPage = UoaRosterPage<TeamMemberRecord, MemberRosterPermissions>
 
+/** Only the live scoped readers below may join UOA's admitted subjects to product references. */
+const attachLocalReferences = async (prisma: PrismaClient, page: MemberPage): Promise<MemberPage> => {
+  const subjects = [...new Set(page.items.map(member => member.uoaSub))]
+  if (subjects.length === 0) return page
   const users = await prisma.user.findMany({
-    where: {
-      organizationMembers: { some: { organizationId } },
-      uoaSub: { in: subs },
-    },
+    where: { uoaSub: { in: subjects } },
     select: { id: true, uoaSub: true },
   })
-
-  return new Map(
-    users
-      .filter((user): user is { id: string; uoaSub: string } => user.uoaSub !== null)
-      .map((user) => [user.uoaSub, user.id]),
-  )
+  const ids = new Map(users.map(user => [user.uoaSub, user.id]))
+  return { ...page, items: page.items.map(member => {
+    const userId = ids.get(member.uoaSub)
+    return userId ? { ...member, userId } : member
+  }) }
 }
+
+/**
+ * Read one authorised page, then attach stable local references. The original
+ * caller's custody authorises the exact upstream scope; local membership rows
+ * are neither required nor an authority. Pagination and permissions remain UOA's.
+ * This is not a bare-subject resolver: an arbitrary subject cannot skip the read.
+ */
+export const listTeamMembersWithLocalReferences = async (
+  prisma: PrismaClient,
+  input: { team: UoaRosterTeam; identity: UoaSessionIdentity | undefined; query?: UoaRosterListQuery },
+  deps: UoaRosterDeps = {},
+): Promise<MemberPage> => attachLocalReferences(prisma, await listTeamMembers(
+  input.team, input.query ?? {}, await withUoaRosterSubjectAssertion(input.team, input.identity, deps),
+))
+
+/** Organisation administration is a separate live scope, never a product-team directory. */
+export const listOrganisationMembersWithLocalReferences = async (
+  prisma: PrismaClient,
+  input: { externalOrgId: string; identity: UoaSessionIdentity | undefined; query?: UoaRosterListQuery },
+  deps: UoaRosterDeps = {},
+): Promise<MemberPage> => attachLocalReferences(prisma, await listOrganisationMembers(
+  input.externalOrgId, input.query ?? {},
+  await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, deps),
+))

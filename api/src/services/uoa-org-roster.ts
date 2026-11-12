@@ -15,7 +15,6 @@ export {
   listTeamMembers,
   removeTeamMember,
   resendTeamInvitation,
-  resolveLocalUserIdsByUoaSub,
   resolveUoaOrgAddress,
   resolveUoaOrgHost,
   resolveUoaTeamAddress,
