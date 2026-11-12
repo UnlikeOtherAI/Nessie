@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Search the current team directory in chat",
+  "changes": [
+    "People search reads every page of the current team's directory and checks your original access on each request. An unavailable connected directory no longer falls back to local records."
+  ]
+}

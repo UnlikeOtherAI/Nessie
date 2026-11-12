@@ -1,13 +1,11 @@
 import { Prisma } from '@prisma/client'
 import { parseUserId, type TeamMemberRecord } from '@nessie/schemas'
 import {
-  listTeamMembers,
-  resolveLocalUserIdsByUoaSub,
+  listTeamMembersWithLocalReferences,
   resolveUoaRosterTeam,
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from '@nessie/team-admin'
@@ -18,47 +16,12 @@ import { clampLimit, formatSection } from './tool-output.js'
 /**
  * `people_search` mirrors what the Members page shows. On a UOA-linked team
  * the roster of record is UnlikeOtherAI's org API — the same
- * `listTeamMembers` read `GET /api/team/members` relays — and the
+ * scoped reader `GET /api/team/members` relays — and the
  * local user table answers only when the team is not UOA-linked (local mode).
  * A failed UOA read is reported in words, never silently answered from local
  * rows: a stale local list naming people UOA has removed is worse than an
  * honest error.
  */
-
-const ROSTER_CACHE_TTL_MS = 60_000
-const ROSTER_CACHE_MAX_ENTRIES = 50
-
-type RosterCacheEntry = {
-  expiresAt: number
-  members: TeamMemberRecord[]
-}
-
-// Agent runs ask repeatedly within one conversation; one short-lived roster
-// per (org, UOA org, UOA team) keeps that from becoming a UOA call per turn.
-const rosterCache = new Map<string, RosterCacheEntry>()
-
-export const clearPeopleSearchRosterCache = (): void => {
-  rosterCache.clear()
-}
-
-const readRosterCached = async (
-  organizationId: string,
-  team: UoaRosterTeam,
-  uoaSubject: string,
-  deps: UoaRosterDeps,
-): Promise<TeamMemberRecord[]> => {
-  const key = `${organizationId}:${team.externalOrgId}:${team.externalTeamId}:${uoaSubject}`
-  const cached = rosterCache.get(key)
-  if (cached && cached.expiresAt > Date.now()) return cached.members
-  const members = (await listTeamMembers(team, { limit: 100, status: 'ACTIVE' }, deps)).items
-  rosterCache.delete(key)
-  if (rosterCache.size >= ROSTER_CACHE_MAX_ENTRIES) {
-    const oldest = rosterCache.keys().next().value
-    if (oldest !== undefined) rosterCache.delete(oldest)
-  }
-  rosterCache.set(key, { expiresAt: Date.now() + ROSTER_CACHE_TTL_MS, members })
-  return members
-}
 
 const matchesQuery = (member: TeamMemberRecord, query: string): boolean =>
   (member.displayName ?? '').toLowerCase().includes(query)
@@ -73,19 +36,22 @@ const searchUoaRoster = async (
 ): Promise<ToolExecutionResult> => {
   let roster: TeamMemberRecord[]
   try {
-    const subjectDeps = await withUoaRosterSubjectAssertion(
-      team,
-      context.actorContext.actionContext.uoaIdentity,
-      deps,
-    )
-    const subject = context.actorContext.actionContext.uoaIdentity?.subject
-    if (!subject) throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
-    roster = await readRosterCached(
-      context.channel.organizationId,
-      team,
-      subject,
-      subjectDeps,
-    )
+    roster = []
+    const cursors = new Set<string>()
+    let cursor: string | undefined
+    for (let pageIndex = 0; ; pageIndex += 1) {
+      if (pageIndex >= 50) throw new UoaRosterUnavailableError('The team roster is incomplete.')
+      const page = await listTeamMembersWithLocalReferences(context.prisma, {
+        team, identity: context.actorContext.actionContext.uoaIdentity,
+        query: { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
+      }, { ...deps, assuranceResolver: deps.assuranceResolver ?? context.uoaAssuranceResolver })
+      roster.push(...page.items)
+      if (!page.meta.hasMore) break
+      const next = page.meta.nextCursor
+      if (!next || cursors.has(next)) throw new UoaRosterUnavailableError('The team roster is incomplete.')
+      cursors.add(next)
+      cursor = next
+    }
   } catch (error) {
     if (
       error instanceof UoaRosterUnavailableError
@@ -108,22 +74,10 @@ const searchUoaRoster = async (
       (a.displayName ?? a.uoaSub).localeCompare(b.displayName ?? b.uoaSub))
     .slice(0, take)
 
-  // Local rows keyed on the stable UOA subject (never email) so results carry
-  // the `userId` that `send_message` and mentions take, when a linked row
-  // exists — and so the caller's own row can say "(you)".
-  //
-  // Scoped to this organization by the shared resolver: `User.uoaSub` is
-  // globally unique, so an unscoped lookup would hand this team a local
-  // principal id for someone who only ever signed into a different one.
-  const localIdBySub = await resolveLocalUserIdsByUoaSub(
-    context.prisma,
-    context.channel.organizationId,
-    matched.map((member) => member.uoaSub),
-  )
   const actingUserId = matched.length > 0 ? requireActingUserId(context) : null
 
   const lines = matched.map((member, index) => {
-    const localUserId = localIdBySub.get(member.uoaSub)
+    const localUserId = member.userId
     const youLabel = localUserId === actingUserId ? ' (you)' : ''
     const parts = [
       `uoaSub=${member.uoaSub}`,
@@ -147,14 +101,16 @@ const searchUoaRoster = async (
 
 const searchLocalUsers = async (
   context: BuiltinToolRuntimeContext,
+  teamId: string,
   searchQuery: string,
   take: number,
 ): Promise<ToolExecutionResult> => {
   const people = await context.prisma.user.findMany({
     where: {
       organizationMembers: {
-        some: { organizationId: context.channel.organizationId },
+        some: { organizationId: context.channel.organizationId, deactivatedAt: null },
       },
+      teamMembers: { some: { teamId } },
       OR: [
         { displayName: { contains: searchQuery, mode: 'insensitive' } },
         { email: { contains: searchQuery, mode: 'insensitive' } },
@@ -201,10 +157,8 @@ export const runPeopleSearchTool = async (
   }
   const take = clampLimit(limit, 10)
 
-  // Same resolution as GET /api/team/members: the run's channel names the
-  // team, and only a team carrying both external ids on a deployment with UOA
-  // credentials is UOA-linked. Null means local mode — the one case where the
-  // local user table legitimately answers.
+  // The run's channel names the exact team. A failed binding/configuration
+  // resolution cannot turn a UOA-bound organisation into a local directory.
   const channel = await context.prisma.channel.findFirst({
     where: {
       id: context.channel.id,
@@ -212,6 +166,7 @@ export const runPeopleSearchTool = async (
     },
     select: { teamId: true },
   })
+  if (!channel?.teamId) throw new Error('A selected team is required to search people.')
   const team = await resolveUoaRosterTeam(context.prisma, {
     organizationId: context.channel.organizationId,
     teamId: channel?.teamId,
@@ -219,7 +174,13 @@ export const runPeopleSearchTool = async (
   if (team) {
     return searchUoaRoster(context, team, searchQuery, take, rosterDeps)
   }
-  return searchLocalUsers(context, searchQuery, take)
+  const organization = await context.prisma.organization.findUnique({
+    where: { id: context.channel.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization || organization.externalOrgId) {
+    throw new UoaRosterIdentityError('The selected team roster could not be resolved.')
+  }
+  return searchLocalUsers(context, channel.teamId, searchQuery, take)
 }
 
 export const runUpdatePreferencesTool = async (

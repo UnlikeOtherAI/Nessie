@@ -98,3 +98,16 @@ overlapping people. Record the exercised revision, host and outcomes.
 6. On an unbound local fixture, create a member in team A with team B's room
    older than A's rooms. Confirm default placement stays in A. Submit B's room
    explicitly and inspect that neither a user nor channel grant was created.
+
+## Worker people search
+
+The personal assistant uses the same original-custody scoped roster reader as
+the directory, joins only admitted stable subjects and completes bounded
+pagination before filtering. Each request refreshes the roster; a bound
+organisation cannot fall back to local records when configuration is missing.
+Local installs search active members of the selected team.
+
+Run `pnpm exec turbo run test:tenancy-identity --filter=@nessie/worker --concurrency=1`
+with `DATABASE_URL` exported. The controlled transport regressions cover later
+pages, cursor loops, original assurance forwarding and refusal after a prior
+success. They do not establish live UOA acceptance.

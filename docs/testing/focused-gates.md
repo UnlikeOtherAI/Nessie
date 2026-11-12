@@ -1095,3 +1095,8 @@ Run the `@nessie/cli` lint, typecheck and test tasks through Turbo. The
 redaction, SDK transport and upload-copy fixtures and the separate legacy
 activation/Maxis acceptance hold are in [local launcher security](cli-local-security.md).
 No native build is selected by these CLI-only source changes.
+
+The worker people-search consumer is also covered by `test:tenancy-identity`
+on `@nessie/worker`; see [directory verification](tenancy-directory.md#worker-people-search).
+Provider destination regressions use the runtime connector export, so worker
+builds do not compile source files belonging to a sibling package.

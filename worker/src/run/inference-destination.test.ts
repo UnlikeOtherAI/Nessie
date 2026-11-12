@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { DEFAULT_MODEL_BASE_URLS, type ModelConfig } from '@nessie/config'
-import { createOpenAiLikeConnector } from '../../../packages/runtime/src/inference/connectors/openai.js'
+import { createOpenAiLikeConnector } from '@nessie/runtime'
 import { resolveStageApiKey, resolveStageProviderConfig } from './inference-provider.js'
 
 const config: ModelConfig = {
@@ -63,7 +63,8 @@ test('provider-row resolution refuses tenant retargeting before dispatch and pre
         },
       },
     })
-    assert.equal((await connector.invoke({ messages: [{ role: 'user', content: 'Synthetic prompt.' }] })).outputText, 'ok')
+    assert.equal((await connector.invoke({ requestId: 'destination-fixture', model: 'fixture',
+      messages: [{ role: 'user', content: 'Synthetic prompt.' }] })).outputText, 'ok')
   }
   await assert.rejects(dispatch(config), /Missing API key/)
   assert.deepEqual(sent, [])
