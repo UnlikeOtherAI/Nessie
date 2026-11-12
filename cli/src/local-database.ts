@@ -1,6 +1,10 @@
 import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { registerDiagnosticSecret } from './diagnostics.js'
 import { wait } from './local-process.js'
+import { ensurePrivateDirectory } from './local-private-state.js'
 
 export const databaseUrl = (value: string): URL => {
   registerDiagnosticSecret(value)
@@ -28,17 +32,49 @@ export const parseDatabaseUrl = (value: string): { host: string; port: number } 
   return { host: url.hostname, port: Number(url.port || '5432') }
 }
 
-/** libpq accepts a connection URI in PGDATABASE; no credentials enter argv. */
+/** PGDATABASE is a name, not a URI parser. Keep credentials out of argv. */
 export const postgresEnvironment = (value: string): NodeJS.ProcessEnv => {
-  databaseUrl(value)
-  return { ...process.env, PGDATABASE: value, PGCONNECT_TIMEOUT: '5' }
+  const url = databaseUrl(value)
+  const env: NodeJS.ProcessEnv = { ...process.env, PGHOST: url.hostname.replace(/^\[|\]$/g, ''), PGPORT: url.port || '5432',
+    PGDATABASE: decodeURIComponent(url.pathname.slice(1)), PGCONNECT_TIMEOUT: '5' }
+  delete env.PGSERVICE
+  delete env.PGSERVICEFILE
+  delete env.PGHOSTADDR
+  if (url.username) env.PGUSER = decodeURIComponent(url.username)
+  if (url.password) env.PGPASSWORD = decodeURIComponent(url.password)
+  return env
 }
 
-const psql = (value: string, sql: string, args: string[] = []) => spawnSync(
-  process.platform === 'win32' ? 'psql.exe' : 'psql',
-  ['-X', '-w', '-A', '-t', '-v', 'ON_ERROR_STOP=1', ...args],
-  { input: sql, encoding: 'utf8', env: postgresEnvironment(value), stdio: 'pipe', windowsHide: true },
-)
+const psql = (value: string, sql: string, args: string[] = []) => {
+  const env = postgresEnvironment(value)
+  const parameters = [...databaseUrl(value).searchParams].filter(([key]) =>
+    !['schema', 'connection_limit', 'pool_timeout', 'pgbouncer', 'statement_cache_size'].includes(key))
+  // libpq options without environment equivalents (for example sslpassword)
+  // use its standard owner-protected service file, removed after the child exits.
+  for (const [key, parameter] of parameters) {
+    if (!/^[a-z_]+$/.test(key) || /[\r\n\0]/.test(parameter) || parameter !== parameter.trim()) {
+      throw new Error('Invalid Postgres connection option. Check DATABASE_URL.')
+    }
+  }
+  const directory = parameters.length ? mkdtempSync(join(tmpdir(), 'nessie-postgres-')) : null
+  let serviceFile: string | null = null
+  try {
+    if (directory) {
+      ensurePrivateDirectory(directory)
+      serviceFile = join(directory, 'connection.conf')
+      writeFileSync(serviceFile, '[nessie]\n' + parameters.map(([key, parameter]) => `${key}=${parameter}`).join('\n')
+        + '\nconnect_timeout=5\n', { mode: 0o600, flag: 'wx' })
+      env.PGSERVICEFILE = serviceFile
+      env.PGSERVICE = 'nessie'
+    }
+    return spawnSync(process.platform === 'win32' ? 'psql.exe' : 'psql',
+      ['-X', '-w', '-A', '-t', '-v', 'ON_ERROR_STOP=1', ...args],
+      { input: sql, encoding: 'utf8', env, stdio: 'pipe', windowsHide: true, timeout: 10_000 })
+  } finally {
+    if (serviceFile && existsSync(serviceFile)) unlinkSync(serviceFile)
+    if (directory) rmdirSync(directory)
+  }
+}
 
 export const canAuthenticateToDatabase = (value: string): boolean => {
   const result = psql(value, 'select 1;\n')

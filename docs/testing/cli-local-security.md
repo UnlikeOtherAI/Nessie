@@ -46,7 +46,11 @@ deletes only the launcher's fixed owned state, and preserves uploads and keys.
 It never recursively deletes a configured external path.
 
 Database diagnostics show host, port and database, not userinfo or query
-parameters. libpq gets the URI in `PGDATABASE`, not process arguments. Database
+parameters. libpq receives separate decoded host, port, database and credential
+environment variables: `PGDATABASE` does not expand a connection URI. Additional
+connection options use an owner-protected temporary libpq service file that is
+removed after psql exits; Prisma-only schema/pool settings do not enter libpq.
+Neither passwords nor private connection options enter process arguments. Database
 creation uses psql literal interpolation and PostgreSQL `format('%I', ...)`,
 with `ON_ERROR_STOP`; no identifier is pasted into SQL. Failed subprocesses
 report executable/status/code and suppress raw child stdout/stderr. Explicit

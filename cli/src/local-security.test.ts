@@ -8,7 +8,11 @@ test('database diagnostics and nested telemetry omit credentials, including malf
   const sentinel = 'SYNTHETIC_PASSWORD_SENTINEL'
   const value = `postgresql://private-user:${sentinel}@127.0.0.1:1/fixture?sslpassword=QUERY_SENTINEL`
   assert.equal(databaseIdentity(value), '127.0.0.1:1/fixture')
-  assert.equal(postgresEnvironment(value).PGDATABASE, value)
+  const environment = postgresEnvironment(value)
+  assert.equal(environment.PGDATABASE, 'fixture')
+  assert.equal(environment.PGHOST, '127.0.0.1')
+  assert.equal(environment.PGPORT, '1')
+  assert.equal(environment.PGPASSWORD, sentinel)
   await assert.rejects(waitForPostgresReady(value, 0), error => {
     assert.match(String(error), /127.0.0.1:1\/fixture/)
     assert.doesNotMatch(String(error), /SENTINEL|private-user/)
