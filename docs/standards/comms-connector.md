@@ -109,11 +109,16 @@ callback path for ten minutes. No copied identity profile is stored.
 Browser starts set a separate random HttpOnly, SameSite=Lax proof cookie. Outside
 local mode it is Secure, host-only and uses the `__Host-` prefix. Its name includes
 the state digest so parallel attempts remain independent. Only its digest is
-stored; no proof enters the provider URL. Callback admission consumes the
-original source authority and atomically claims the unexpired binding before
-any provider state, token exchange or connection write. A missing or wrong
-proof, route mismatch, expiry or replay is `400 OAUTH_CLIENT_MISMATCH` and
-cannot consume the attempt. Rotating the login session does not lose this proof.
+stored; no proof enters the provider URL. The public GET stages the encrypted
+provider result and sets an independent HttpOnly result-proof cookie. It cannot
+exchange tokens or apply a denial. The active authenticated browser posts
+`{state}` to the callback path with `/complete` appended. Completion requires
+both cookies, the exact original human, organisation, selected team and
+assurance reference, then consumes original authority and atomically claims
+the unexpired binding before the provider handler runs. Missing result delivery
+remains pending; wrong proofs, identity changes, route mismatch, expiry and
+replay cannot consume the attempt. Ordinary bearer renewal retains the
+original assurance reference and browser proofs.
 
 Native starts use the existing external-auth flow and current screens:
 
@@ -126,10 +131,13 @@ Native starts use the existing external-auth flow and current screens:
 3. That GET stages an encrypted minimal `{state, code? , error?}` result once.
    It exchanges nothing. It returns through the existing
    `nessie://auth/callback?kind=connection&state=…&proof=…` deep link. The proof
-   is a second independent random 32-byte value, stored only as a digest.
+   is a second independent random 32-byte value. Its digest checks admission;
+   an encrypted copy in staging lets an identical GET retry recover a lost
+   return without minting a replacement proof.
 4. The originating client posts `{state, verifier, proof}` to the same callback
    path with `/complete` appended. This requires the exact initiating human,
-   organisation and team, both proofs and the original source authority.
+   organisation, team and assurance reference, both proofs and the original
+   source authority.
    One atomic claim erases the staged result and proof digest before the
    existing provider handler runs. Duplicate callbacks cannot exchange twice.
 5. Connector completion shares the existing native readiness/serialization and
@@ -141,10 +149,13 @@ discovery, endpoint binding, protected credential consumption and secret
 storage remain the MCP service's single authority. Denied callbacks pass its
 `secretResolver` as well as `humanAuthority`.
 
-An agent-posted raw provider link cannot carry a client binding. Changing that
-doorway to the existing Apps detail page and its Sign in control requires the
-pending user decision. Until that seam is resolved, this candidate is held from
-deployment; it must not silently accept unbound attempts or ship a broken link.
+Chat setup uses the existing `AppSetupCard`, bound to the exact connection and
+requester. Its forms and Sign in control reuse the Apps components and bound
+launcher; the worker cannot mint a raw provider link. Cancel and Retry advance
+the request revision so an old callback cannot finish a superseded attempt.
+Browser return and reload recovery use the current authenticated client without
+restoring a saved bearer. The [connector chat verification plan](../testing/connector-chat-setup.md)
+records the shared callback contract and required recovery checks.
 
 ### Intake-authenticated webhook receipts
 

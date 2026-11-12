@@ -78,6 +78,7 @@ credential generations and client proofs, and old workers cannot consume new
 minimal receipts. The updated worker accepts existing queued raw deliveries and
 authenticates them against their saved arrival time.
 
-The agent-posted raw-provider-link doorway remains held pending the user's
-answer. Do not deploy the callback gate independently while that doorway still
-mints unbound links.
+The chat doorway uses the existing AppSetupCard and shared bound launcher;
+workers no longer mint raw provider links. Verify it together with the callback
+gate using [connector chat setup](connector-chat-setup.md), including current
+account/team/assurance checks and pending completion after return or reload.
