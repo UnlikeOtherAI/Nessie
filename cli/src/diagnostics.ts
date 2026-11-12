@@ -1,5 +1,6 @@
 /** Secrets registered from config are removed even from malformed driver errors. */
 const secrets = new Set<string>()
+const sensitive = /password|passwd|secret|authorization|cookie|token|database_?url|^(env|stdout|stderr|output|args)$/i
 
 export const registerDiagnosticSecret = (value: string | undefined): void => {
   if (!value) return
@@ -29,7 +30,6 @@ export const safeDiagnosticText = (value: string): string => {
 export const sanitizeDiagnostic = <T>(value: T): T => {
   const seen = new WeakSet<object>()
   const visit = (item: unknown, key = ''): unknown => {
-    const sensitive = /password|passwd|secret|authorization|cookie|token|database_?url|^(env|stdout|stderr|output|args)$/i
     if (sensitive.test(key)) {
       return '[redacted]'
     }
