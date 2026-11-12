@@ -83,9 +83,16 @@ function component(name) {
   return found;
 }
 
-export function buildVersion(name, cwd = repositoryDirectory) {
+/**
+ * The version a build of `revision` carries. Naming a revision other than
+ * HEAD reads that commit's manifest and history, which is how a build already
+ * published is given its version back without checking it out.
+ */
+export function buildVersion(name, cwd = repositoryDirectory, revision = 'HEAD') {
   const { manifest } = component(name);
-  const declared = JSON.parse(fs.readFileSync(resolve(cwd, manifest), 'utf8')).version;
+  const declared = JSON.parse(revision === 'HEAD'
+    ? fs.readFileSync(resolve(cwd, manifest), 'utf8')
+    : readRepositoryFile(revision, manifest, (args, directory = cwd) => git(args, directory), cwd)).version;
   const match = /^(\d+)\.(\d+)\.\d+$/.exec(String(declared));
   if (!match) {
     throw new Error(`${manifest} declares version ${declared}; a component version is MAJOR.MINOR.PATCH.`);
@@ -95,7 +102,7 @@ export function buildVersion(name, cwd = repositoryDirectory) {
   if (git(['rev-parse', '--is-shallow-repository'], cwd) === 'true') {
     throw new Error('Build numbers need the full history of main; check out with fetch-depth: 0.');
   }
-  const build = Number(git(['rev-list', '--count', '--first-parent', 'HEAD'], cwd));
+  const build = Number(git(['rev-list', '--count', '--first-parent', revision], cwd));
   const version = [Number(match[1]), Number(match[2]), build];
   version.forEach((part, index) => {
     if (part > MSI_LIMITS[index]) {
@@ -106,6 +113,23 @@ export function buildVersion(name, cwd = repositoryDirectory) {
 }
 
 /**
+ * The files of a component's inputs that differ between two commits, by the
+ * same rules that decide a rebuild. With no baseline, every input counts.
+ */
+export function changedInputs(name, baseline, head, cwd = repositoryDirectory) {
+  const { inputs } = component(name);
+  const run = (args, directory = cwd) => git(args, directory);
+  const paths = git(baseline ? ['diff', '--name-only', baseline, head, '--', 'executor', ...inputs]
+    : ['ls-tree', '-r', '--name-only', head, '--', 'executor', ...inputs], cwd)
+    .split('\n')
+    .filter(Boolean);
+  const candidates = baseline ? expandExecutorChanges(paths, baseline, head, run, cwd) : paths;
+  return filterNativeInputs(candidates,
+    (file) => baseline ? readRepositoryFile(baseline, file, run, cwd) : null,
+    (file) => readRepositoryFile(head, file, run, cwd), 'windows', true);
+}
+
+/**
  * Decides, per component, whether HEAD needs a new edge build. The edge tag is
  * moved to the commit each build came from, so it records what is published.
  * A tag HEAD does not contain means a newer build is already out — a re-run of
@@ -113,22 +137,14 @@ export function buildVersion(name, cwd = repositoryDirectory) {
  */
 export function edgeChanges(cwd = repositoryDirectory) {
   const head = git(['rev-parse', 'HEAD'], cwd);
-  const run = (args, directory = cwd) => git(args, directory);
-  return Object.fromEntries(Object.entries(COMPONENTS).map(([name, { edgeTag, inputs }]) => {
+  return Object.fromEntries(Object.entries(COMPONENTS).map(([name, { edgeTag }]) => {
     const published = tryGit(['rev-parse', '--verify', '--quiet', `refs/tags/${edgeTag}^{commit}`], cwd);
     if (published && tryGit(['merge-base', '--is-ancestor', published, head], cwd) === null) {
       return [name, { changed: false, reason: `${edgeTag} is at ${published}, which is not behind HEAD` }];
     }
     // An absent edge tag must not turn an API-only push into a first release.
     const baseline = published || tryGit(['rev-parse', '--verify', '--quiet', 'HEAD^'], cwd);
-    const paths = git(baseline ? ['diff', '--name-only', baseline, head, '--', 'executor', ...inputs]
-      : ['ls-tree', '-r', '--name-only', head, '--', 'executor', ...inputs], cwd)
-      .split('\n')
-      .filter(Boolean);
-    const candidates = baseline ? expandExecutorChanges(paths, baseline, head, run, cwd) : paths;
-    const changed = filterNativeInputs(candidates,
-      (file) => baseline ? readRepositoryFile(baseline, file, run, cwd) : null,
-      (file) => readRepositoryFile(head, file, run, cwd), 'windows', true);
+    const changed = changedInputs(name, baseline, head, cwd);
     return [name, changed.length > 0
       ? { changed: true, reason: `${changed.length} input file(s) changed since ${baseline ?? 'repository creation'}: ${changed.slice(0, 5).join(', ')}` }
       : { changed: false, reason: `no input changed since ${baseline}` }];
