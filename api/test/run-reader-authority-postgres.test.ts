@@ -17,6 +17,7 @@ const makeRun = async (f: Fixture, status: RunStatus, threadId = f.thread.id, ag
   } })
   return f.prisma.run.create({ data: { agentId, threadId, status, triggerMessageId: message.id,
     authorizationOrigin: JSON.parse(JSON.stringify(await f.actorFor())) as Prisma.InputJsonValue,
+    authorityCapturePending: false,
     ...(status === 'failed' ? { finishedAt: new Date() } : {}) } })
 }
 
