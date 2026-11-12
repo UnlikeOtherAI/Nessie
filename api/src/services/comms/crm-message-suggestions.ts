@@ -14,7 +14,7 @@ import { createCrmRecordService } from './crm-records/service.js'
 import { createCrmRelationService } from './crm-records/relations.js'
 import { createCrmAuthorityAccess } from './crm-records/access.js'
 import { viewerOrigin } from './contacts/suggestions.js'
-import { normaliseCrmEmail } from '@nessie/team-admin'
+import { COMMS_SHARED_ENDPOINT, normaliseCrmEmail } from '@nessie/team-admin'
 
 export type SuggestionCrmService = ReturnType<typeof createCrmRecordService>
 type SuggestionProfile = { relations: ReturnType<typeof createCrmRelationService>;
@@ -188,6 +188,8 @@ export const enqueueConversationSuggestionReviews = async (
 ): Promise<'pending' | 'done' | 'deferred'> => {
   const pending = await prisma.commsMessage.findMany({ where: {
     conversationId, ...(onlyMessageId ? { id: onlyMessageId } : {}),
+    // An owner-only channel's messages (iMessage on a Mac) are never reviewed for CRM suggestions.
+    stream: { endpoint: COMMS_SHARED_ENDPOINT },
     kind: { in: ['inbound', 'outbound'] },
     importedAt: null, providerDeletedAt: null,
     AND: [{ OR: [{ kind: 'inbound' }, { deliveryState: 'sent' }] },

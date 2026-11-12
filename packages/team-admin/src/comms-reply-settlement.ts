@@ -29,10 +29,12 @@ export const settleCommsReply = async (
     select: {
       id: true, conversationId: true, streamId: true, replyCoverage: true,
       deliveryState: true,
-      stream: { select: { endpointId: true } },
+      stream: { select: { endpointId: true, endpoint: { select: { ownerUserId: true } } } },
     },
   })
   if (!outbound?.streamId || !outbound.stream) return
+  // An owner-only channel's messages (iMessage on a Mac) never go to CRM suggestion review.
+  const reviewForCrm = !outbound.stream.endpoint?.ownerUserId
   // Intake, dispatch admission and recovery all acquire endpoint then stream.
   // Recheck after locking: a concurrent settlement may already be terminal.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.stream.endpointId}))`
@@ -99,7 +101,7 @@ export const settleCommsReply = async (
   if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
 
   if (input.deliveryState === 'sent') {
-    await queueCommsCrmSuggestionReview(tx, outbound.id)
+    if (reviewForCrm) await queueCommsCrmSuggestionReview(tx, outbound.id)
     await tx.commsMessage.updateMany({
       where: {
         kind: 'inbound',

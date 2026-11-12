@@ -116,6 +116,8 @@ export type AgentClientChannel = {
   grantedByUserId: string
   roomChannelId: string | null
   monitorUserId: string | null
+  /** The owner of an owner-only channel; what is read from it is disclosed to that person alone. */
+  ownerUserId?: string | null
 }
 
 const connectedChannel = (organizationId: string, teamId: string) => ({

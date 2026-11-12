@@ -368,7 +368,7 @@
     "switch": "Přenášet iMessage z {{name}} do Nessie",
     "notMac": "iMessage funguje jen na Macu.",
     "onlyYours": "iMessage funguje jen na Macu, který máte jen pro sebe. Nejdřív v části Lidé zvolte „Jen já“.",
-    "suspendedShared": "Pozastaveno: tento Mac je teď sdílený. Chcete-li iMessage znovu používat, zvolte v části Lidé „Jen já“.",
+    "suspendedShared": "Pozastaveno: tento Mac je teď sdílený. Chcete-li iMessage znovu používat, zvolte v části Lidé „Jen já“. Dokud tento Mac přes Nessie používají i další lidé, vypněte na Macu v Nastavení systému › Soukromí a zabezpečení Úplný přístup k disku pro Nessie Computer, aby nic spuštěné pro ně nemohlo číst vaše zprávy.",
     "needsFullDiskAccess": "Nessie Computer nemůže číst Zprávy na {{name}}. Na Macu otevřete Nastavení systému › Soukromí a zabezpečení › Úplný přístup k disku a zapněte Nessie Computer.",
     "needsAutomation": "Nessie Computer nesmí posílat přes Zprávy. Na {{name}} otevřete Nastavení systému › Soukromí a zabezpečení › Automatizace a povolte Nessie Computer ovládat Zprávy.",
     "notSignedIn": "Zprávy na {{name}} nejsou přihlášené k iMessage. Otevřete na Macu Zprávy a přihlaste se.",

@@ -64,7 +64,7 @@ export const resolveCommsConversationScope = async (
     organizationId,
     actorUserId: actor.actor.actorId,
     teamIds,
-    endpoints: await commsEndpointsForTeams(prisma, organizationId, teamIds, actor.actor.actorId),
+    endpoints: await commsEndpointsForTeams(prisma, organizationId, teamIds, actor),
   }
 }
 

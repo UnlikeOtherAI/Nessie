@@ -49,7 +49,11 @@ The owner sets two things beside the switch on the Mac's Overview.
   conversations from" in Messages › Settings › iMessage, or choose that address
   here). A send it predicts would leave from another address is refused before
   anything is sent (`IMESSAGE_SENDS_FROM_OTHER_ADDRESS`); a sent message reports
-  the address `chat.db` recorded, never the chosen one by assumption.
+  the address `chat.db` recorded, never the chosen one by assumption. It fails
+  closed: a send to somebody with no one-to-one chat history, on a Mac where
+  the owner never began a chat, has no evidence of its address and is refused
+  with the same code and remedy (start one conversation in Messages from the
+  chosen address); so is any send while no address is chosen.
 - **Where messages go.** **Clients and my Personal Assistant** (the default,
   because Ondrej asked for the number to "automatically become available for
   me personally in the client section") or **Only my Personal Assistant**.
@@ -70,7 +74,13 @@ to null): these are private messages read with Full Disk Access.
   activity rooms, the manager check, the reader check and the account
   attention count. Another member — an organisation owner or admin included —
   never sees the endpoint, its conversations, unread counts, search hits or
-  contacts derived from it.
+  contacts derived from it. The predicate is chosen per request
+  (`commsEndpointsVisibleToActor`): a paired agent acting for the owner
+  (`actionContext.agentCredentialId` — an MCP client, or a CLI agent on the
+  device grant) reads shared channels only, so every MCP Clients tool and the
+  REST API under an agent credential find nothing of it. Decision: the owner's
+  own Personal Assistant is the only agent that reads or sends on this channel.
+  The file check (`canAccessCommsMessageAttachment`) names the owner alone too.
 - **No team machinery.** There is no enrolment, no responder step and no agent
   grant: the owner holds the one manager grant and is assigned every
   conversation; grant candidates and grants name the owner alone
@@ -79,8 +89,13 @@ to null): these are private messages read with Full Disk Access.
   services, contact backfill and CRM suggestions never include `imessage`.
   Inbound never resolves a contact identity, so no team contact or CRM record
   learns who the owner talks to; showing a match against an existing team
-  contact is a read the Clients reader already makes. Realtime `comms.updated`
-  goes to the owner's user scope only.
+  contact is a read the Clients reader already makes. CRM suggestion review
+  never runs on it — the reply settlement skips its queue, the inbox's review
+  poll reads shared channels only, and the review job refuses an owner-only
+  message before any model is asked — so no message, the owner's own included,
+  reaches Jev or an extraction model. Realtime `comms.updated` for its
+  conversations goes to the owner's user scope only (`commsConversationAudience`,
+  used by every publisher that announces one conversation).
 - **Both directions.** In Clients mode the Mac also delivers the owner's own
   messages (`is_from_me`, written on the Mac, an iPhone or through Nessie) as
   outbound rows, so the thread mirrors the Messages chat. Messages' GUID is the
@@ -94,22 +109,46 @@ to null): these are private messages read with Full Disk Access.
   person pressing Send has neither; inventing a run would be a second authority
   path. Everything else is the same: the same Mac-side send with the same
   switch and address checks, and the same owner-only rule (only the channel's
-  owner, only while iMessage is in force). The checks that can fail — owner,
-  switch, a Mac that is off, asleep or paused (`IMESSAGE_MAC_OFFLINE`), a group
-  chat — run before the reply is claimed, so a refusal keeps the draft and
-  nothing is queued. A claimed reply is handed to the Mac once
+  owner, only while iMessage is in force). The checks that can fail — the text
+  (`ExecutorIMessageSendTextSchema`, the very schema the Mac checks: 1 to 4,000
+  UTF-16 code units, so an emoji counts as two), owner, a group chat,
+  "Only my Personal Assistant" mode (`IMESSAGE_ASSISTANT_ONLY`: the Mac collects
+  Clients replies in Clients mode only), switch, a Mac that is off, asleep or
+  paused (`IMESSAGE_MAC_OFFLINE`) — run before the reply is claimed, so a
+  refusal keeps the draft and nothing is queued; the composer names each one in
+  its own sentence. A claimed reply is handed to the Mac once
   (`providerDeliveryStatus = handed_to_mac`), sent, and settled from the Mac's
   signed report (`POST /api/executor-daemon/imessage/sent`, domain
   `nessie.executor.daemon.imessage_sent.v1`) with the address it left from. One
   the Mac never collects fails after two minutes; one it collected but never
   reported becomes `delivery_unknown` after ten. Nothing is resent.
+  - The hand-over takes the channel's lock, the one recovery holds while it
+    decides, and hands over only a reply still `dispatching`, so a reply the Mac
+    holds is never also failed as never collected.
+  - The heartbeat carries outbox items in a loose wire shape
+    (`ExecutorIMessageOutboxWireItemSchema`) so no reply's content can fail the
+    heartbeat; the Mac checks each item alone and reports one it cannot send as
+    refused. It reports each outcome on its own, on every heartbeat until
+    Nessie answers for it (20 attempts), so a report Nessie rejects holds back
+    nothing else.
+  - A send Messages never answered (the AppleScript timed out) is looked up in
+    `chat.db`: reported `sent` if it is there, otherwise `unknown`, which
+    settles as `delivery_unknown` — never `failed`, never resent.
+  - In Clients mode the Mac also reads its own sent message back, so that copy
+    can be stored before the report arrives. Settling the reply removes the copy
+    first (as Meta's echo is removed), so the two never clash on the stream's
+    provider id; a copy arriving after the reply settled adds nothing.
 - **The Personal Assistant** sends in both modes with `executor_imessage_send`
   and its first-message approval; in Clients mode what it sends comes back with
   the Mac's own messages, so it appears in that person's conversation. The
   owner's own Personal Assistant, acting for them, reads the channel through
-  the Clients tools; no other agent does, and a Clients reply as an agent is
-  refused in favour of `executor_imessage_send`. Nothing is copied into the PA
-  home.
+  `clients_list` and `clients_read` only; no other agent does. Every read is
+  stamped on the run as the owner's `user` scope, not the team's, so an answer
+  built from it is disclosed to the owner alone
+  ([disclosure boundaries](disclosure-boundaries.md)). No Clients action tool —
+  reply, outbox, outreach, a question to a colleague, a service request — sees
+  the channel at all; a read of it offers no reply token and points to
+  `executor_imessage_send`. Nothing is copied into the PA home.
 
 ## Who may have it
 
@@ -143,7 +182,11 @@ grant, pausing the team on the computer, or the Nessie switch itself.
 
 Full Disk Access applies to everything Nessie Computer runs, including the
 programs agents start on that Mac under its Access rules. This is why iMessage
-is offered only while nobody else can use the computer.
+is offered only while nobody else can use the computer. Sharing the Mac later
+suspends iMessage but cannot take back the macOS grant, which only a person at
+the Mac can do, so while it is suspended the Overview tells the owner to turn
+off Full Disk Access for Nessie Computer as long as other people use the Mac
+through Nessie.
 
 ## What the Mac reports
 
@@ -207,7 +250,10 @@ not paused).
   bounded to the last seven days, 50 per request and 2,000 rows per pass.
   Nessie deduplicates on Messages' GUID (`clientMessageId = imessage:<guid>`),
   so a lost answer replays harmlessly. The cursor moves only past a batch
-  Nessie stored in full.
+  Nessie stored in full, and never past a message Messages has not finished
+  writing — one with neither text nor an attachment yet, as a photo is before
+  its attachment row exists — while it is under two minutes old; the next pass
+  reads it again. One still empty after that is passed over.
 - **The switch reaches the Mac at once.** A trigger on `executor_imessages`
   rings the existing `heartbeat` doorbell topic; the heartbeat answer carries
   `{ enabled, since }`. No new topic: older daemons already route unknown
@@ -222,8 +268,9 @@ address, and up to 4,000 characters.
 - **Authority.** The existing binding and grant spine, no new path. A macOS
   daemon adds the operation to its descriptor (one new revision when an
   existing Mac first runs this version). The person's own live private chat
-  turn binds it alongside the local-apps pair, but only when that person has
-  iMessage switched on for a Mac of theirs. The command is refused when it is
+  turn binds it alongside the local-apps pair, and only on a Mac that person
+  paired and switched iMessage on for — never on another person's Mac they may
+  use, so the approval card is always theirs. The command is refused when it is
   created and again when the Mac collects it unless the binding's person is
   the Mac's pairing owner (`EXECUTOR_IMESSAGE_OWNER_ONLY`) and iMessage is in
   force (`EXECUTOR_IMESSAGE_OFF`). The person comes from the binding's
@@ -235,7 +282,8 @@ address, and up to 4,000 characters.
   gets it like any other operation.
 - **First message to somebody new waits for approval.** Decision: a message to
   an address that has written to the owner from this Mac since the switch
-  went on, or that an earlier agent-sent message reached, goes at once; the
+  went on — in their Personal Assistant home, or in Clients mode on their
+  iMessage channel — or that an earlier agent-sent message reached, goes at once; the
   first to anybody else asks the owner, in the conversation it came from, with
   the exact address and words (the structural gate, as Clients does for a
   first text). Approving it once makes the address known
@@ -252,7 +300,10 @@ address, and up to 4,000 characters.
   becomes AppleScript; an address never starts with `-`. The send is
   confirmed by finding the owner's new message to that address in `chat.db`
   within five seconds; its GUID is returned, or null when Messages accepted
-  it but it did not appear in time.
+  it but it did not appear in time. When AppleScript is stopped before it
+  answers (its 20-second timeout), `chat.db` decides: the message there is
+  `sent`; otherwise `IMESSAGE_SEND_UNCERTAIN` — it may or may not have gone,
+  and the agent is told not to send it again.
 
 ## Verification
 
@@ -260,9 +311,22 @@ Focused checks:
 
 - Executor: `node scripts/run-tests.mjs --test-concurrency=1 test/imessage-chat-database.test.ts test/imessage-bridge.test.ts`
   (in `executor/`): the reader against a fixture with Messages' schema, the
-  archived-body decoder, the bridge's cursor, pause, permissions and send,
-  AppleScript argv and the Mac-only operation.
-- Admin: `test/sms-inbox-label.test.ts` covers the feed label.
+  archived-body decoder, the bridge's cursor and unfinished messages, pause,
+  permissions, the sending-address evidence, sends Messages never answered,
+  the outbox's per-item checks and reports, AppleScript argv and the Mac-only
+  operation.
+- Database, with `DATABASE_URL` exported: `api/test/imessage-owner-only-postgres.test.ts`
+  (a teammate, an organisation admin and the owner's paired agent see nothing —
+  lists, inbox, search, read, counts, the MCP tool, files — no CRM review is
+  queued and its realtime audience is the owner),
+  `packages/team-admin/test/imessage-clients-db.test.ts` and
+  `imessage-clients-reply-db.test.ts` (the mirror, hand-over, the Mac's copy,
+  uncertain sends, recovery against a hand-over in progress, composer refusals),
+  `packages/executor-manage/test/executor-chat-binding.test.ts` (own Mac only),
+  `worker/test/comms-crm-suggestion-review.test.ts` and
+  `worker/test/db/clients-imessage-pa.test.ts` (the PA's stamped reads).
+- Unit: `worker/test/imessage-send-gate.test.ts`, admin
+  `test/comms-reply-failure.test.ts` and `test/sms-inbox-label.test.ts`.
 
 Real-Mac verification and its limits for this change are recorded in the pull
 request. A Mac needs Messages signed in, and the two macOS permissions granted

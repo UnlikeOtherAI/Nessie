@@ -371,7 +371,11 @@
     "openChannel": "Apri il canale",
     "filesUnavailable": "Un file non è più disponibile per l’invio. Rimuovilo e allegalo di nuovo.",
     "filesTooLarge": "Questi file sono troppo grandi per essere inviati insieme. Invia meno file o file più piccoli.",
-    "filesUnsupported": "Questo canale invia solo testo. Rimuovi i file per inviare la risposta."
+    "filesUnsupported": "Questo canale invia solo testo. Rimuovi i file per inviare la risposta.",
+    "imessageMacOffline": "Il tuo Mac è spento, in stop o in pausa, quindi non è stato inviato nulla. La bozza resta.",
+    "imessageOff": "iMessage è disattivato sul tuo Mac, oppure il Mac ora è condiviso, quindi non è stato inviato nulla. La bozza resta.",
+    "imessageGroup": "Le risposte da Nessie vanno a una sola persona. Rispondi a questo gruppo in Messaggi sul tuo Mac.",
+    "imessageAssistantOnly": "iMessage dal tuo Mac ora va solo al tuo assistente personale, quindi non può essere inviato da Clienti. Chiedi al tuo assistente personale, oppure cambia dove vanno i messaggi nella pagina del Mac. La bozza resta."
   },
   "messages": {
     "inbound": "Cliente",

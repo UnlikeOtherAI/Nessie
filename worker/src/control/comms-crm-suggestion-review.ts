@@ -10,7 +10,7 @@ import {
   ClientAddressSchema, CommsCrmSuggestionReviewJobPayloadSchema, EmailRecipientSchema,
   reasoningEffortForAgentEffort, type CommsContactJobOrigin,
 } from '@nessie/schemas'
-import { teamScope } from '@nessie/team-admin'
+import { commsConversationAudience } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { commsContactJobActorContext, commsContactJobAttribution } from './comms-contact-name-embed.js'
@@ -140,7 +140,7 @@ const extractCandidates = async (deps: ReviewDeps, input: {
 
 const publish = async (deps: ReviewDeps, scope: { organizationId: string; teamId: string;
   conversationId: string }): Promise<void> => {
-  await deps.realtime?.publishWs([teamScope(scope.organizationId, scope.teamId)], {
+  await deps.realtime?.publishWs([await commsConversationAudience(deps.prisma, scope)], {
     event: 'comms.updated', data: { conversationId: scope.conversationId },
   })
 }
@@ -153,6 +153,8 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
   if (!message || message.providerDeletedAt || message.importedAt
     || (message.kind !== 'inbound' && (message.kind !== 'outbound' || message.deliveryState !== 'sent'))
     || !message.stream?.endpoint.teamId) return
+  // An owner-only channel's messages (iMessage on a Mac) are never sent to a model for CRM suggestions.
+  if (message.stream.endpoint.ownerUserId) return
   const organizationId = message.conversation.organizationId
   const teamId = message.stream.endpoint.teamId
   if (message.stream.endpoint.organizationId !== organizationId) return

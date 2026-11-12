@@ -8,8 +8,7 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointReader, captureCommsSourceAuthority,
-  prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
-  claimCommsEndpointHealth, commsEndpointVisibleTo,
+  prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot, claimCommsEndpointHealth,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
@@ -19,7 +18,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { eligibleEndpointGrantees, visibleCommsTeamIds } from '../services/comms/access.js'
+import { commsEndpointsVisibleToActor, eligibleEndpointGrantees, visibleCommsTeamIds } from '../services/comms/access.js'
 import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
 import { commsEndpointRecord, commsEndpointRecordInclude } from '../services/comms/endpoint-record.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -68,7 +67,7 @@ export const registerCustomerCommsEndpointRoutes = (
     const endpoints = await prisma.commsEndpoint.findMany({
       where: {
         organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)],
+        teamId: { in: teamIds }, AND: [commsEndpointsVisibleToActor(actor)],
       },
       include: commsEndpointRecordInclude(actor.actor.actorId),
       orderBy: { label: 'asc' },
@@ -173,7 +172,7 @@ export const registerCustomerCommsEndpointRoutes = (
       where: {
         id: params.id,
         organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds }, AND: [commsEndpointVisibleTo(actor.actor.actorId)],
+        teamId: { in: teamIds }, AND: [commsEndpointsVisibleToActor(actor)],
       },
     })
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')

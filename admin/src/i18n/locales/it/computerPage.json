@@ -361,7 +361,7 @@
     "switch": "Porta iMessage da {{name}} in Nessie",
     "notMac": "iMessage funziona solo su un Mac.",
     "onlyYours": "iMessage funziona solo su un Mac che è solo tuo. Prima scegli «Solo io» in Persone.",
-    "suspendedShared": "In pausa: questo Mac ora è condiviso. Scegli «Solo io» in Persone per usare di nuovo iMessage.",
+    "suspendedShared": "In pausa: questo Mac ora è condiviso. Scegli «Solo io» in Persone per usare di nuovo iMessage. Finché altre persone usano questo Mac tramite Nessie, disattiva l’accesso completo al disco per Nessie Computer in Impostazioni di Sistema › Privacy e sicurezza sul Mac, così nulla di ciò che viene eseguito per loro può leggere i tuoi messaggi.",
     "needsFullDiskAccess": "Nessie Computer non può leggere Messaggi su {{name}}. Sul Mac apri Impostazioni di Sistema › Privacy e sicurezza › Accesso completo al disco e attiva Nessie Computer.",
     "needsAutomation": "Nessie Computer non può inviare tramite Messaggi. Su {{name}} apri Impostazioni di Sistema › Privacy e sicurezza › Automazione e consenti a Nessie Computer di controllare Messaggi.",
     "notSignedIn": "Messaggi su {{name}} non ha eseguito l’accesso a iMessage. Apri Messaggi sul Mac ed esegui l’accesso.",

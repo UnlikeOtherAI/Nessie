@@ -136,3 +136,42 @@ dbTest('a known communications-only CC still gets a CRM card and does not inheri
     assert.equal(arrivalReview.status, 'pending')
     assert.equal(arrivalReview.reviewedAt, null)
   })
+
+dbTest('an owner-only channel\'s message never reaches a CRM model, and nothing is announced', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const owner = await prisma.user.create({ data: { email: `imessage-crm-${suffix}@example.test` } })
+  const org = await prisma.organization.create({ data: { name: `iMessage CRM ${suffix}` } })
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Clients' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected' } })
+  const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: org.id, teamId: team.id,
+    provider: 'imessage', label: '+447700900500', externalAccountId: `executor:${suffix}`,
+    address: '+447700900500', ownerUserId: owner.id } })
+  const conversation = await prisma.commsConversation.create({ data: { organizationId: org.id,
+    topic: '+447700900123', state: 'needs_reply' } })
+  const stream = await prisma.commsStream.create({ data: { endpointId: endpoint.id,
+    externalStreamId: '+447700900123', customerAddress: '+447700900123',
+    conversations: { create: { conversationId: conversation.id } } } })
+  const message = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
+    streamId: stream.id, kind: 'inbound', body: 'Ahoj, tady Jana z firmy Kovo, moje kolegyně Petra se ozve.',
+    occurredAt: new Date() } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.delete({ where: { id: owner.id } })
+    await prisma.$disconnect()
+  })
+  const asked: string[] = []
+  const announced: unknown[] = []
+  await executeCommsCrmSuggestionReview({ prisma, ledgerSigningConfigured: false,
+    decisionClient: {} as never,
+    decide: async () => { asked.push('decide'); return { anythingNew: { choice: 'new' } } as never },
+    extract: async () => {
+      asked.push('extract')
+      return [{ kind: 'person', displayName: 'Petra', companyName: null, sourceText: 'Petra', values: { name: 'Petra' } }]
+    },
+    realtime: { publishWs: async (scopes) => { announced.push(scopes) } },
+  }, { messageId: message.id })
+  assert.deepEqual(asked, [], 'no model is asked about the owner\'s private messages')
+  assert.deepEqual(announced, [])
+  assert.equal(await prisma.commsCrmMessageSuggestion.count({ where: { messageId: message.id } }), 0)
+})

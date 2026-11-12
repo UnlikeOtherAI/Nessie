@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { bindChatExecutors } from '../src/index.js'
-import { createRun, jobFor, postMessage } from './lease-fixture.js'
+import { createRun, jobFor, localAppsDescriptor, postMessage } from './lease-fixture.js'
 import { withChatMachines } from './chat-machine-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -58,5 +58,49 @@ dbTest('unattended work, shared rooms and non-person messages do not gain chat m
     await world.prisma.message.update({ where: { id: message.id }, data: { metadata: {} } })
     assert.equal(await bindChatExecutors(world.prisma, input), false)
     assert.equal(await world.prisma.executorBinding.count({ where: { runId: run.id } }), 0)
+  })
+})
+
+dbTest('iMessage is bound only on a Mac this person paired, never on someone else\'s', async () => {
+  await withChatMachines(async (world) => {
+    const mac = (owner: string, people: Array<{ userId: string; role: 'admin' | 'use' }>) => {
+      const descriptor = { ...localAppsDescriptor(1, ['imessage.send']),
+        platform: { architecture: 'arm64' as const, os: 'macos' as const, osMajorVersion: 27 } }
+      return world.prisma.executor.create({ data: {
+        organizationId: world.organizationId, pairingOwnerUserId: owner,
+        pairingTeamId: world.holderContext.tenant.teamId, label: 'Mac', scopeKind: 'private', status: 'online',
+        lastSeenAt: new Date(), authorizationRevision: 1, profiles: ['workspace_sandbox'],
+        privateAssignments: { create: [
+          ...people.map((person) => ({ principalKind: 'user' as const, ...person })),
+          { principalKind: 'agent', agentId: world.agentId, role: 'use' },
+        ] },
+        capabilityRevisions: { create: {
+          revision: 1, descriptor, signature: 'test', localPolicyDigest: descriptor.localPolicyDigest,
+          reviewStatus: 'active', reviewedByUserId: owner,
+        } },
+        operationGrants: { create: { agentId: world.agentId, operationKey: 'imessage.send', state: 'allowed',
+          updatedByUserId: owner, authorizationRevision: 1 } },
+      } })
+    }
+    const own = await mac(world.holderId, [{ userId: world.holderId, role: 'admin' }])
+    // Another person's Mac, which they let this person and their agent use.
+    const theirs = await mac(world.adminId, [{ userId: world.adminId, role: 'admin' },
+      { userId: world.holderId, role: 'use' }])
+    try {
+      await world.prisma.executorIMessage.create({ data: { executorId: own.id, organizationId: world.organizationId,
+        teamId: world.holderContext.tenant.teamId, ownerUserId: world.holderId, enabled: true,
+        enabledAt: new Date(), address: '+447700900500' } })
+      const message = await postMessage(world, {})
+      const run = await createRun(world, { triggerMessageId: message.id })
+      await bindChatExecutors(world.prisma, {
+        runId: run.id, job: jobFor(world, { messageId: message.id, runId: run.id }),
+      })
+      const bound = await world.prisma.executorBinding.findMany({ where: { runId: run.id, operationKey: 'imessage.send' },
+        select: { executorId: true } })
+      assert.deepEqual(bound.map((binding) => binding.executorId), [own.id])
+    } finally {
+      await world.prisma.run.deleteMany({ where: { threadId: world.threadId } })
+      await world.prisma.executor.deleteMany({ where: { id: { in: [own.id, theirs.id] } } })
+    }
   })
 })

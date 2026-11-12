@@ -1,5 +1,5 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { teamScope } from '@nessie/team-admin'
+import { commsConversationAudience } from '@nessie/team-admin'
 import {
   CommsCrmSuggestionConfirmInputSchema,
   CommsCrmSuggestionDecisionInputSchema,
@@ -53,7 +53,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
     throw error
   }
   const publish = async (row: { organizationId: string; teamId: string; conversationId: string }) => {
-    await deps.realtimeHub.publishWs([teamScope(row.organizationId, row.teamId)], {
+    await deps.realtimeHub.publishWs([await commsConversationAudience(deps.prisma, row)], {
       event: 'comms.updated', data: { conversationId: row.conversationId },
     }).catch((error: unknown) => app.log.warn({ error }, 'CRM suggestion update broadcast failed'))
   }

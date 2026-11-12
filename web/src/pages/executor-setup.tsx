@@ -86,6 +86,7 @@ nessie-executor permissions --executor <executor-id> --allow "git *,pnpm *"`}</C
       <Prose text={copy.imessage.turnOn} />
       <Prose text={copy.imessage.receive} />
       <Prose text={copy.imessage.send} />
+      <Prose text={copy.imessage.safeguards} />
 
       <h2 id="startup-status-updates">{copy.startup.heading}</h2>
       <Prose text={copy.startup.autostart} />

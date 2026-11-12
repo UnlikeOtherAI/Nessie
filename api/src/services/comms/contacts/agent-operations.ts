@@ -5,7 +5,7 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { parseProjectId, ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { openSecret, sealSecret } from '@nessie/runtime'
-import { prepareCommsAgentEndpointAuthority, teamScope } from '@nessie/team-admin'
+import { commsConversationAudience, prepareCommsAgentEndpointAuthority } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
@@ -191,7 +191,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
   const publishSuggestion = async (row: { organizationId: string; teamId: string;
     conversationId: string }) => {
-    await deps.realtimeHub.publishWs([teamScope(row.organizationId, row.teamId)], {
+    await deps.realtimeHub.publishWs([await commsConversationAudience(deps.prisma, row)], {
       event: 'comms.updated', data: { conversationId: row.conversationId },
     }).catch(() => undefined) // A missed hint cannot undo a committed CRM decision.
   }

@@ -22,8 +22,9 @@ import { effectiveUserIdOfActor, resolveRunTeamId } from './access.js'
 /*
  * Reading Clients conversations for an agent
  * (docs/plans/2026-09-28-comms/meta-channel-agents.md §4 "Reading"). Every
- * read resolves the agent's access rows first, stamps the channel's team on
- * the run's consumed sources before any content enters the result — the
+ * read resolves the agent's access rows first, stamps the channel's audience
+ * — its team, or an owner-only channel's owner — on the run's consumed
+ * sources before any content enters the result — the
  * shared-mailbox precedent — and only then reads. A conversation on a channel
  * the agent was not added to is not found, in the same words as one that does
  * not exist. Nothing here reads what a message means: customer text is quoted
@@ -60,8 +61,15 @@ const customerName = (
   provider: AgentClientChannel['provider'],
 ): string => JSON.stringify(stream.customerDisplayName ?? `${PROVIDER_NAMES[provider]} customer`)
 
-/** The agent's connected channels, or the refusal that says it has none. */
-export const agentClientChannels = async (context: BuiltinToolRuntimeContext): Promise<AgentClientChannel[]> => {
+/**
+ * The agent's connected channels, or the refusal that says it has none.
+ * `ownIMessage`: also the Personal Assistant's owner's own iMessage channel —
+ * only for reading (`clients_list`, `clients_read`); no reply, outbox,
+ * outreach, question or service tool acts on it.
+ */
+export const agentClientChannels = async (
+  context: BuiltinToolRuntimeContext, options: { ownIMessage?: boolean } = {},
+): Promise<AgentClientChannel[]> => {
   const candidates = await listAgentClientChannels(context.prisma, {
     organizationId: context.channel.organizationId,
     teamId: resolveRunTeamId(context),
@@ -82,7 +90,7 @@ export const agentClientChannels = async (context: BuiltinToolRuntimeContext): P
       if (!(error instanceof CommsSourceAuthorityError && error.status === 'denied')) throw error
     }
   }
-  channels.push(...await ownIMessageChannels(context))
+  if (options.ownIMessage) channels.push(...await ownIMessageChannels(context))
   if (channels.length === 0) throw new Error(CLIENTS_NO_CHANNEL)
   return channels
 }
@@ -103,7 +111,7 @@ const ownIMessageChannels = async (context: BuiltinToolRuntimeContext): Promise<
   return rows.map((row) => ({
     endpointId: row.id, organizationId: row.organizationId, teamId: row.teamId, provider: 'imessage',
     label: row.label, status: row.status === 'read_only' ? 'read_only' : 'active', mode: 'on_request',
-    grantedByUserId: owner, roomChannelId: null, monitorUserId: owner,
+    grantedByUserId: owner, roomChannelId: null, monitorUserId: owner, ownerUserId: owner,
   }))
 }
 
@@ -183,12 +191,20 @@ export const agentConversation = async (
 
 export type AgentConversation = Awaited<ReturnType<typeof agentConversation>>
 
-/** Stamp the channel's team before any of its content enters the run. */
+/**
+ * Stamp each channel's audience before any of its content enters the run: the
+ * team, or for an owner-only channel (iMessage on a Mac) its owner alone, so an
+ * answer built from it is disclosed to nobody else.
+ */
 export const stampClientsRead = (
   context: BuiltinToolRuntimeContext,
-  channels: readonly Pick<AgentClientChannel, 'teamId'>[],
+  channels: readonly Pick<AgentClientChannel, 'teamId' | 'ownerUserId'>[],
 ): void => {
-  for (const channel of channels) context.consumedSources?.add({ scopeType: 'team', scopeId: channel.teamId })
+  for (const channel of channels) {
+    context.consumedSources?.add(channel.ownerUserId
+      ? { scopeType: 'user', scopeId: channel.ownerUserId }
+      : { scopeType: 'team', scopeId: channel.teamId })
+  }
 }
 
 /** The agent's window — 24 hours — as words. An agent never gets the 7-day one. */
@@ -347,7 +363,9 @@ export const renderClientsConversation = async (
     '',
     ...ordered.map((row) => renderMessage(row, { provider: channel.provider, names, marker })).join('\n\n').split('\n'),
     '',
-    latestInbound?.streamId
+    channel.provider === 'imessage'
+      ? 'replyToken: none — answer on iMessage with executor_imessage_send, as the owner asks.'
+      : latestInbound?.streamId
       ? `replyToken: ${encodeClientsReplyToken({
         c: conversation.id, s: latestInbound.streamId, m: latestInbound.id,
         r: replySource?.r ?? conversation.revision, f: replySource?.f ?? conversation.sendFenceRevision,
