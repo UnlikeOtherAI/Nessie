@@ -6,5 +6,6 @@
     "Nessie for Windows downloads from downloads.nessie.works. The app for Mac, iPhone, iPad and Android is marked Coming soon until it is published, and Nessie Computer on Linux links its install instructions.",
     "On Computers, the Mac and Windows buttons download Nessie Computer 1.1.0, and a link under them opens the download page for the Linux packages and every other file.",
     "The homepage’s Download Android links, which led to a missing file, now open the download page."
-  ]
+  ],
+  "pullRequest": 1728
 }
