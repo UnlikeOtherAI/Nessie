@@ -10,6 +10,7 @@
  * datasets and snapshots, so a version can never resurrect stale numbers.
  */
 
+import type { PreparedDashboardSourceAuthority } from './dashboard-source-authority.js'
 import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { DASHBOARD_DESIGNER_BLUEPRINT, ensureGlobalAgent, projectInTeamWhere } from '@nessie/team-admin'
@@ -42,6 +43,8 @@ export type DashboardContext = {
   prisma: DashboardPrisma
   membership: DashboardMembership
   actor: DashboardActor
+  /** Request-local original-author admission prepared before entering a transaction. */
+  sourceAuthorities?: Map<string, PreparedDashboardSourceAuthority>
 }
 
 /** Retains external authority while database membership checks share the transaction. */

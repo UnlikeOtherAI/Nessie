@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
@@ -51,6 +51,7 @@ export type CommsWebIntakeInput = {
     visitor: CommsWebVisitorFacts
     /** sha256 hex of the fresh bearer the visitor's browser will hold from now on. */
     tokenHash: string
+    clientStartId?: string
   }
   | {
     kind: 'message'
@@ -79,6 +80,7 @@ export type CommsWebIntakeStored = {
   teamId: string
   endpointId: string
   visitorRowId: string
+  visitorId?: string
   streamId: string
   conversationId: string
   messageId: string
@@ -125,16 +127,22 @@ const VISITOR_SELECT = { id: true, visitorId: true, name: true, email: true, crm
 
 /**
  * A known value is never blanked: a later conversation without the form keeps what the first one gave.
- * A start proves nothing about who sent it — the widget forgets its token when a conversation ends, so
- * a returning visitor starts without one — so a start never replaces an email the visitor already gave:
- * whoever learns a visitor id cannot point that visitor's contact, or the CRM capture, somewhere else.
+ * A returning start must prove the existing bearer; an unproved id gets a separate identity.
+ * Names and consent can be supplied again, but an established email is never replaced.
  * Called under the endpoint's lock, so the read and the write cannot interleave with another start.
  */
 const saveVisitor = async (tx: Tx, endpointId: string, input: Extract<CommsWebIntakeInput, { kind: 'start' }>,
   now: Date): Promise<Visitor> => {
-  const { visitor } = input
-  const where = { endpointId_visitorId: { endpointId, visitorId: visitor.visitorId } }
-  const known = await tx.commsWebsiteChatVisitor.findUnique({ where, select: { email: true } })
+  let visitor = input.visitor
+  let where = { endpointId_visitorId: { endpointId, visitorId: visitor.visitorId } }
+  let known = await tx.commsWebsiteChatVisitor.findUnique({ where, select: { id: true, email: true, tokenHash: true } })
+  if (known && known.tokenHash !== input.tokenHash) {
+    // Knowing a public visitor id is not proof. Isolate an unproved start; never rotate its bearer.
+    visitor = { ...visitor, visitorId: input.tokenHash }
+    where = { endpointId_visitorId: { endpointId, visitorId: visitor.visitorId } }
+    known = await tx.commsWebsiteChatVisitor.findUnique({ where, select: { id: true, email: true, tokenHash: true } })
+    if (known && known.tokenHash !== input.tokenHash) throw new Refused('NOT_FOUND')
+  }
   const given = {
     ...(visitor.name ? { name: visitor.name } : {}),
     ...(visitor.email && !known?.email ? { email: visitor.email } : {}),
@@ -143,7 +151,10 @@ const saveVisitor = async (tx: Tx, endpointId: string, input: Extract<CommsWebIn
       : {}),
   }
   if (known) {
-    return tx.commsWebsiteChatVisitor.update({ where, data: { tokenHash: input.tokenHash, ...given },
+    if (input.clientStartId && await tx.commsWebsiteChatStart.findUnique({ where: {
+      visitorRowId_clientStartId: { visitorRowId: known.id, clientStartId: input.clientStartId },
+    } })) return tx.commsWebsiteChatVisitor.findUniqueOrThrow({ where, select: VISITOR_SELECT })
+    return tx.commsWebsiteChatVisitor.update({ where, data: given,
       select: VISITOR_SELECT })
   }
   return tx.commsWebsiteChatVisitor.create({
@@ -243,6 +254,19 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
   const endpoint = await lockEndpoint(tx, input.endpointId)
   const visitor = await saveVisitor(tx, endpoint.id, input, now)
   const streamId = await openStream(tx, endpoint, visitor, now)
+  const inputDigest = createHash('sha256').update(JSON.stringify({ text: input.text,
+    visitor: input.visitor })).digest('hex')
+  if (input.clientStartId) {
+    const accepted = await tx.commsWebsiteChatStart.findUnique({ where: {
+      visitorRowId_clientStartId: { visitorRowId: visitor.id, clientStartId: input.clientStartId },
+    } })
+    if (accepted) {
+      if (accepted.inputDigest !== inputDigest) throw new Refused('CLIENT_ID_REUSED')
+      return { outcome: 'replayed' as const, organizationId: endpoint.organizationId, teamId: endpoint.teamId,
+        endpointId: endpoint.id, visitorRowId: visitor.id, visitorId: visitor.visitorId, streamId,
+        conversationId: accepted.conversationId, messageId: accepted.messageId }
+    }
+  }
   const open = await tx.commsConversationStream.count({
     where: { streamId, conversation: { state: { notIn: [...COMMS_WEB_CLOSED_STATES] } } },
   })
@@ -259,6 +283,10 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
     conversationId: conversation.id, streamId, providerMessageId: randomUUID(), text: input.text,
     authorLabel: visitor.name, now,
   })
+  if (input.clientStartId) await tx.commsWebsiteChatStart.create({ data: {
+    visitorRowId: visitor.id, clientStartId: input.clientStartId, inputDigest,
+    conversationId: conversation.id, messageId,
+  } })
   // The visitor becomes a person in the team's CRM once, by the worker, as the widget's CRM identity.
   if (input.visitor.email && endpoint.crmIdentityUserId && !visitor.crmCapturedAt) {
     await enqueueQueueJob(tx, {
@@ -273,7 +301,7 @@ const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start'
   }
   return {
     outcome: 'stored' as const, organizationId: endpoint.organizationId, teamId: endpoint.teamId,
-    endpointId: endpoint.id, visitorRowId: visitor.id, streamId, conversationId: conversation.id, messageId,
+    endpointId: endpoint.id, visitorRowId: visitor.id, visitorId: visitor.visitorId, streamId, conversationId: conversation.id, messageId,
   }
 }
 

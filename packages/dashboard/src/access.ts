@@ -3,7 +3,7 @@
  * (2026-08-13-live-data-dashboards plan §9, §11.5, §11.6).
  *
  * Every read path calls `resolveDashboardAccess`: list, get, widget data,
- * source reads, embed resolution, export, realtime delivery, and every agent
+ * rendered result reads, embed resolution, export, realtime delivery, and every agent
  * tool. One function, many callers — a second implementation of this decision
  * is the defect Rule zero §4 names, and here it would be a bypass.
  *
@@ -241,8 +241,8 @@ export const resolveDashboardAccess = async (
       return inHome || grantLevel ? DENIED : NOT_FOUND
     }
     case 'source_manage': {
-      // Credential operations are owner/admin only and were already returned
-      // above; an ordinary editor manages bindings, never secrets.
+      // This legacy dashboard capability never grants HTTP source access.
+      // Source ownership and explicit grants are checked in dashboard-source-access.
       return inHome || grantLevel ? DENIED : NOT_FOUND
     }
     default:

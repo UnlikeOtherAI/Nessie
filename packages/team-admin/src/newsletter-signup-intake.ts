@@ -109,13 +109,14 @@ export type NewsletterSignupIntake = {
  * (`tooMany`); or its mail bounced for good (`bounced`), so no email can
  * reach it.
  */
-export type NewsletterSignupRecorded = 'already' | 'bounced' | 'sent' | 'tooMany'
+export type NewsletterSignupRecorded = 'already' | 'bounced' | 'sent' | 'tooMany' | 'held'
 
 const DONE = new Set(['added', 'blocked', 'confirmed'])
 const REPEATED_MS = 24 * 60 * 60_000
 
 /** A signup's own act: they gave the address, and have not pressed the link yet. */
-const notConfirmed = (form: Pick<NewsletterSignupFormRow, 'id' | 'teamId'>, signupId: string, email: string) => ({
+const notConfirmed = (form: Pick<NewsletterSignupFormRow, 'id' | 'teamId'>, signupId: string, email: string, attemptId: string) => ({
+  attemptId,
   at: new Date().toISOString(),
   email,
   formId: form.id,
@@ -125,13 +126,27 @@ const notConfirmed = (form: Pick<NewsletterSignupFormRow, 'id' | 'teamId'>, sign
   teamId: form.teamId,
 })
 
+type ConsentForm = Pick<NewsletterSignupFormRow, 'id' | 'organizationId' | 'teamId' | 'listId'
+  | 'fields' | 'title' | 'description' | 'buttonLabel' | 'language'>
+
+const captureAttempt = async (tx: Prisma.TransactionClient, signupId: string, form: ConsentForm,
+  intake: NewsletterSignupIntake) => {
+  const attempt = await tx.newsletterSignupAttempt.create({ data: {
+    signupId, listId: form.listId, fields: form.fields as Prisma.InputJsonValue,
+    evidence: { title: form.title, description: form.description,
+      buttonLabel: form.buttonLabel, language: form.language, source: intake.source, pageOrigin: intake.pageOrigin },
+  } })
+  await tx.newsletterSignup.update({ where: { id: signupId }, data: { currentAttemptId: attempt.id } })
+  return attempt.id
+}
+
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 
 /**
  * Keeps a submit as the form's one row for the address. A new address is a
  * `pending` row, a confirmation email and a consent write saying they have
- * not confirmed yet; a `pending` one takes the new values and another email;
+ * not confirmed yet; a `pending` one keeps its evidence and resends the confirmation;
  * an `expired` one was forgotten and starts again as a new signup; anybody
  * past that is told they are already in, and nothing changes. `allowEmail` is
  * asked only when an email would go, and a "no" changes nothing. An address
@@ -140,7 +155,7 @@ const isUniqueViolation = (error: unknown): boolean =>
  */
 export const recordNewsletterSignup = async (
   prisma: PrismaClient,
-  form: Pick<NewsletterSignupFormRow, 'id' | 'organizationId' | 'teamId'>,
+  form: ConsentForm,
   intake: NewsletterSignupIntake,
   allowEmail: () => Promise<boolean>,
 ): Promise<NewsletterSignupRecorded> => {
@@ -177,8 +192,9 @@ export const recordNewsletterSignup = async (
           },
           select: { id: true },
         })
+        const attemptId = await captureAttempt(tx, row.id, form, intake)
         await enqueueNewsletterSignupConfirmation(tx, { count: 1, signupId: row.id })
-        await enqueueNewsletterConsentWrite(tx, notConfirmed(form, row.id, intake.email))
+        await enqueueNewsletterConsentWrite(tx, notConfirmed(form, row.id, intake.email, attemptId))
         return 'sent'
       })
     } catch (error) {
@@ -193,22 +209,25 @@ export const recordNewsletterSignup = async (
        FOR UPDATE
     `)
     if (!row || DONE.has(row.state)) return 'already'
+    const current = await tx.newsletterSignup.findUniqueOrThrow({ where: { id: row.id } })
+    // A reminder retains its evidence and values. Only an expired, proved attempt starts a new generation.
+    if (!current.currentAttemptId) return 'held'
+    const attemptId = row.state === 'expired'
+      ? await captureAttempt(tx, row.id, form, intake) : current.currentAttemptId
     const count = row.confirmationCount + 1
     await tx.newsletterSignup.update({
       where: { id: row.id },
       data: {
         confirmationCount: count,
         flags,
-        pageOrigin: intake.pageOrigin,
-        source: intake.source,
         state: 'pending',
-        values,
+        ...(row.state === 'expired' ? { values, pageOrigin: intake.pageOrigin, source: intake.source } : {}),
         // An expired signup was forgotten; signing up again starts a new one, with its own days to confirm.
         ...(row.state === 'expired' ? { claimedAt: null, confirmationSentAt: null, createdAt: new Date() } : {}),
       },
     })
     await enqueueNewsletterSignupConfirmation(tx, { count, signupId: row.id })
-    if (row.state === 'expired') await enqueueNewsletterConsentWrite(tx, notConfirmed(form, row.id, intake.email))
+    if (row.state === 'expired') await enqueueNewsletterConsentWrite(tx, notConfirmed(form, row.id, intake.email, attemptId))
     return 'sent'
   })
 }
@@ -230,6 +249,7 @@ type Held = {
   email: string
   formId: string
   id: string
+  attemptId: string
   listId: string | null
   redirectUrl: string | null
   state: string
@@ -239,10 +259,11 @@ type Held = {
 const holdSignup = async (db: NewsletterDb, signupId: string, lock: boolean): Promise<Held | null> => {
   const [row] = await db.$queryRaw<Held[]>(Prisma.sql`
     SELECT s.id, s.state, s.email, s.form_id AS "formId", s.team_id AS "teamId",
-           f.list_id AS "listId", f.redirect_url AS "redirectUrl"
+           a.id AS "attemptId", a.list_id AS "listId", f.redirect_url AS "redirectUrl"
       FROM newsletter_signups s
       JOIN newsletter_signup_forms f ON f.id = s.form_id
-     WHERE s.id = ${signupId}::uuid
+      JOIN newsletter_signup_attempts a ON a.id = s.current_attempt_id AND a.signup_id = s.id
+     WHERE a.id = ${signupId}::uuid
      ${lock ? Prisma.sql`FOR UPDATE OF s` : Prisma.empty}
   `)
   return row ?? null
@@ -291,6 +312,7 @@ export const confirmNewsletterSignup = (
     email: row.email,
     formId: row.formId,
     signupId: row.id,
+    attemptId: row.attemptId,
     source: 'signup_form',
     state: 'confirmed',
     teamId: row.teamId,

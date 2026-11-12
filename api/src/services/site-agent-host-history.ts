@@ -9,7 +9,7 @@ import { answerSiteAgent, type SiteAgentChatDeps } from './site-agent-chat.js'
 const HostCards = z.array(SiteAgentHostResourceReferenceSchema).min(1).max(4)
 type Deps = SiteAgentChatDeps
 type Tx = Prisma.TransactionClient
-type Scope = { installationId: string; externalSubjectRef: string }
+type Scope = { installationId: string; externalSubjectRef: string; identityNamespace: string }
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const conflict = (): never => { throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Open the conversation again before continuing.') }
 const cutoff = () => new Date(Date.now() - 120_000)
@@ -18,7 +18,11 @@ const scopeFor = async (deps: Deps, actor: AuthorizedActionContext): Promise<Sco
   if (!authority.scope.externalSubjectRef || !actor.actionContext.siteAgentHost) {
     throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'Use the authenticated product conversation.')
   }
-  return { installationId: authority.installation.id, externalSubjectRef: authority.scope.externalSubjectRef }
+  const marker = actor.actionContext.siteAgentHost
+  const grant = await deps.prisma.siteAgentHostAuthorization.findUnique({ where: { id: marker.authorizationId } })
+  if (!grant?.enabled || grant.revision !== marker.revision) return conflict()
+  return { installationId: authority.installation.id, externalSubjectRef: authority.scope.externalSubjectRef,
+    identityNamespace: grant.identityNamespace }
 }
 const ownedConversation = async (tx: Tx, scope: Scope, id: string) => {
   const found = await tx.siteAgentHostConversation.findFirst({ where: { ...scope, id } })

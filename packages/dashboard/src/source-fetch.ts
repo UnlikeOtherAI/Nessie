@@ -189,7 +189,7 @@ const buildHeaders = (request: DashboardSourceRequest): Headers => {
 }
 
 /** Counts bytes as they arrive: a Content-Length may be absent or dishonest. */
-const readCappedText = async (response: Response): Promise<string> => {
+const readCappedText = async (response: Response, signal: AbortSignal): Promise<string> => {
   const declared = response.headers.get('content-length')
   if (declared && Number(declared) > DASHBOARD_MAX_RESPONSE_BYTES) {
     await response.body?.cancel().catch(() => undefined)
@@ -200,11 +200,15 @@ const readCappedText = async (response: Response): Promise<string> => {
   if (!body) return ''
 
   const reader = body.getReader()
+  const abort = () => { void reader.cancel().catch(() => undefined) }
+  signal.addEventListener('abort', abort, { once: true })
+  if (signal.aborted) abort()
   const chunks: Uint8Array[] = []
   let total = 0
   try {
     for (;;) {
       const { done, value } = await reader.read()
+      if (signal.aborted) throw new DashboardFetchError('SOURCE_TIMEOUT')
       if (done) break
       if (!value) continue
       total += value.byteLength
@@ -215,6 +219,7 @@ const readCappedText = async (response: Response): Promise<string> => {
       chunks.push(value)
     }
   } finally {
+    signal.removeEventListener('abort', abort)
     reader.releaseLock?.()
   }
 
@@ -258,71 +263,76 @@ export const fetchDashboardSource = async (
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), DASHBOARD_FETCH_TIMEOUT_MS)
 
-  let response: Response
   try {
-    response = await run(
-      url,
-      { method: 'GET', headers, signal: controller.signal, redirect: 'manual' },
-      // Zero redirects whenever a secret rides along; still zero without one,
-      // so a source has exactly one predictable contract and the editor is
-      // forced to save the final endpoint.
-      { maxRedirects: 0 },
-    )
+    let response: Response
+    try {
+      response = await run(
+        url,
+        { method: 'GET', headers, signal: controller.signal, redirect: 'manual' },
+        // Zero redirects whenever a secret rides along; still zero without one,
+        // so a source has exactly one predictable contract and the editor is
+        // forced to save the final endpoint.
+        { maxRedirects: 0 },
+      )
+    } catch (error) {
+      if (controller.signal.aborted) throw new DashboardFetchError('SOURCE_TIMEOUT')
+      const name = error instanceof Error ? error.name : ''
+      if (name === 'UrlSafetyError') {
+        throw new DashboardFetchError('SOURCE_URL_REJECTED', 'blocked by the egress guard')
+      }
+      throw new DashboardFetchError('SOURCE_UNREACHABLE')
+    }
+
+    if (response.status === 304) {
+      await response.body?.cancel().catch(() => undefined)
+      return { status: 'not_modified' }
+    }
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel().catch(() => undefined)
+      throw new DashboardFetchError('SOURCE_REDIRECTED', 'the endpoint redirected; save the final URL')
+    }
+    if (response.status === 401 || response.status === 403) {
+      await response.body?.cancel().catch(() => undefined)
+      throw new DashboardFetchError('SOURCE_AUTH_REJECTED')
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined)
+      throw new DashboardFetchError('SOURCE_HTTP_ERROR', `status ${response.status}`)
+    }
+
+    const encoding = response.headers.get('content-encoding')
+    if (encoding && encoding.toLowerCase() !== 'identity') {
+      await response.body?.cancel().catch(() => undefined)
+      throw new DashboardFetchError('SOURCE_RESPONSE_ENCODED')
+    }
+
+    const contentType = (response.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase()
+    const isJson = contentType === 'application/json' || /^application\/[\w.+-]+\+json$/.test(contentType ?? '')
+    if (!isJson) {
+      await response.body?.cancel().catch(() => undefined)
+      throw new DashboardFetchError('SOURCE_NOT_JSON', `content-type ${contentType || 'absent'}`)
+    }
+
+    const text = await readCappedText(response, controller.signal)
+    let document: unknown
+    try {
+      document = JSON.parse(text)
+    } catch {
+      // Deliberately no parser message: it can quote the body back.
+      throw new DashboardFetchError('SOURCE_INVALID_JSON')
+    }
+    assertDepth(document)
+
+    return {
+      status: 'ok',
+      document,
+      etag: response.headers.get('etag'),
+      lastModified: response.headers.get('last-modified'),
+    }
   } catch (error) {
     if (controller.signal.aborted) throw new DashboardFetchError('SOURCE_TIMEOUT')
-    const name = error instanceof Error ? error.name : ''
-    if (name === 'UrlSafetyError') {
-      throw new DashboardFetchError('SOURCE_URL_REJECTED', 'blocked by the egress guard')
-    }
-    throw new DashboardFetchError('SOURCE_UNREACHABLE')
+    throw error
   } finally {
     clearTimeout(timer)
-  }
-
-  if (response.status === 304) {
-    await response.body?.cancel().catch(() => undefined)
-    return { status: 'not_modified' }
-  }
-  if (response.status >= 300 && response.status < 400) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new DashboardFetchError('SOURCE_REDIRECTED', 'the endpoint redirected; save the final URL')
-  }
-  if (response.status === 401 || response.status === 403) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new DashboardFetchError('SOURCE_AUTH_REJECTED')
-  }
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new DashboardFetchError('SOURCE_HTTP_ERROR', `status ${response.status}`)
-  }
-
-  const encoding = response.headers.get('content-encoding')
-  if (encoding && encoding.toLowerCase() !== 'identity') {
-    await response.body?.cancel().catch(() => undefined)
-    throw new DashboardFetchError('SOURCE_RESPONSE_ENCODED')
-  }
-
-  const contentType = (response.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase()
-  const isJson = contentType === 'application/json' || /^application\/[\w.+-]+\+json$/.test(contentType ?? '')
-  if (!isJson) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new DashboardFetchError('SOURCE_NOT_JSON', `content-type ${contentType || 'absent'}`)
-  }
-
-  const text = await readCappedText(response)
-  let document: unknown
-  try {
-    document = JSON.parse(text)
-  } catch {
-    // Deliberately no parser message: it can quote the body back.
-    throw new DashboardFetchError('SOURCE_INVALID_JSON')
-  }
-  assertDepth(document)
-
-  return {
-    status: 'ok',
-    document,
-    etag: response.headers.get('etag'),
-    lastModified: response.headers.get('last-modified'),
   }
 }

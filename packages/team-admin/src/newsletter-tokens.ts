@@ -82,8 +82,8 @@ export const verifyNewsletterAssetToken = (token: string, secret: string): strin
   verify('asset', token, secret)
 
 /**
- * The confirmation link's token. Pressing it confirms the signup it names and
- * nothing else, so it needs no expiry of its own: the signup expires instead.
+ * The confirmation token names an immutable attempt, never the reusable signup row.
+ * Only the current pending attempt can confirm; an expired attempt is never revived.
  */
 export const issueNewsletterSignupToken = (signupId: string, secret: string): string =>
   issue('signup', signupId, secret)

@@ -7,6 +7,7 @@
  * `resolveDashboardAccess` inside the services, so the HTTP and tool paths
  * cannot drift apart.
  */
+import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 import {
   importStaticDashboardSource,
@@ -14,6 +15,7 @@ import {
   listDashboardSources,
   probeSource,
   setSourceCredential,
+  setDashboardSourceGrant,
 } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { DashboardRouteDeps, DashboardRouteContext } from './dashboard-route-context.js'
@@ -30,6 +32,18 @@ export const registerDashboardSourcesRoutes = (
 ): void => {
   const { contextFor, sendDashboardError } = context
   const { egressPolicy, credentials } = deps
+
+  // Source-data access is explicit and independent from sharing rendered dashboards.
+  app.put('/api/dashboard-sources/:id/grants', async (request, reply) => {
+    const scoped = await contextFor(request, reply)
+    if (!scoped) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    const body = parseInput(z.object({ userId: z.string().uuid(), level: z.enum(['view', 'edit']).nullable() }).strict(),
+      request.body, reply, 'body')
+    if (!params || !body) return reply
+    try { return createApiResponse(await setDashboardSourceGrant(scoped, { sourceId: params.id, ...body })) }
+    catch (error) { if (sendDashboardError(reply, error)) return reply; throw error }
+  })
 
   app.get('/api/dashboard-sources', async (request, reply) => {
     const context = await contextFor(request, reply)

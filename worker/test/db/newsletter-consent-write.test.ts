@@ -66,7 +66,7 @@ const signupOf = async (
   overrides: Partial<Prisma.NewsletterSignupUncheckedCreateInput> = {},
 ) => {
   const email = `jana-${randomUUID().slice(0, 8)}@example.com`
-  return fixture.prisma.newsletterSignup.create({ data: {
+  const row = await fixture.prisma.newsletterSignup.create({ data: {
     confirmationCount: 1, email, formId, organizationId: fixture.organizationId, teamId: fixture.teamId,
     values: {
       COMPANY: ' Acme Coffee ', EMAIL: email, FNAME: 'Jana', LNAME: 'Nováková', TOPIC: 'beans',
@@ -75,6 +75,12 @@ const signupOf = async (
     },
     ...overrides,
   } })
+  const form = await fixture.prisma.newsletterSignupForm.findUniqueOrThrow({ where: { id: formId } })
+  const attempt = await fixture.prisma.newsletterSignupAttempt.create({ data: {
+    signupId: row.id, listId: form.listId, fields: form.fields as Prisma.InputJsonValue,
+    evidence: { title: form.title, language: form.language },
+  } })
+  return fixture.prisma.newsletterSignup.update({ where: { id: row.id }, data: { currentAttemptId: attempt.id } })
 }
 
 const rowOf = (fixture: NewsletterFixture, id: string) =>
@@ -127,7 +133,7 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
       record_id: 'person-1', state: 'not_confirmed', suppressed: false,
     }))
     const signedUp = jobOf(fixture, {
-      at: '2026-10-16T10:00:00.000Z', email: signup.email, formId: seeded.formId, signupId: signup.id,
+      at: '2026-10-16T10:00:00.000Z', email: signup.email, formId: seeded.formId, signupId: signup.id, attemptId: signup.currentAttemptId!,
       source: 'signup_form', state: 'not_confirmed',
     })
 
@@ -158,7 +164,7 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
     // They press the link: the API confirms the row and queues the confirmation's write.
     await fixture.prisma.newsletterSignup.update({ where: { id: signup.id }, data: { confirmedAt: new Date(), state: 'confirmed' } })
     const confirmed = jobOf(fixture, {
-      at: '2026-10-16T10:05:00.000Z', email: signup.email, formId: seeded.formId, signupId: signup.id,
+      at: '2026-10-16T10:05:00.000Z', email: signup.email, formId: seeded.formId, signupId: signup.id, attemptId: signup.currentAttemptId!,
       source: 'signup_form', state: 'confirmed',
     })
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), confirmed, { attempt: 1 })
@@ -191,7 +197,7 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
       confirmedAt: new Date(), state: 'confirmed',
     })
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
-      email: alreadyListed.email, formId: seeded.formId, signupId: alreadyListed.id,
+      email: alreadyListed.email, formId: seeded.formId, signupId: alreadyListed.id, attemptId: alreadyListed.currentAttemptId!,
       source: 'signup_form', state: 'confirmed',
     }), { attempt: 1 })
     assert.equal((await rowOf(fixture, alreadyListed.id)).state, 'added')
@@ -242,7 +248,7 @@ runDatabaseTest('each refusal the CRM gives blocks the signup under its own word
       const signup = await signupOf(fixture, seeded.formId, { confirmedAt: new Date(), state: 'confirmed' })
       const crm = deepCrm(() => answer)
       await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
-        email: signup.email, signupId: signup.id, source: 'signup_form', state: 'confirmed',
+        email: signup.email, signupId: signup.id, attemptId: signup.currentAttemptId!, source: 'signup_form', state: 'confirmed',
       }), { attempt: 1 })
       const row = await rowOf(fixture, signup.id)
       assert.deepEqual([row.state, row.blockedCode, row.providerRecordId], ['blocked', code, null], code)
@@ -250,7 +256,7 @@ runDatabaseTest('each refusal the CRM gives blocks the signup under its own word
     // A refusal of a signup's first write blocks it too; its confirmation then finds nothing to do.
     const early = await signupOf(fixture, seeded.formId)
     await writeNewsletterConsent(depsOf(fixture, deepCrm(() => refusedWith('POLICY_DENIED')).callFor), jobOf(fixture, {
-      email: early.email, signupId: early.id, source: 'signup_form', state: 'not_confirmed',
+      email: early.email, signupId: early.id, attemptId: early.currentAttemptId!, source: 'signup_form', state: 'not_confirmed',
     }), { attempt: 1 })
     assert.deepEqual([(await rowOf(fixture, early.id)).state, (await rowOf(fixture, early.id)).blockedCode],
       ['blocked', 'denied'])
@@ -264,7 +270,7 @@ runDatabaseTest('a form whose list is gone writes the consent and blocks the sig
     const signup = await signupOf(fixture, seeded.formId, { confirmedAt: new Date(), state: 'confirmed' })
     const crm = deepCrm(() => completed({ created: true, record_id: 'person-2', state: 'confirmed' }))
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
-      email: signup.email, signupId: signup.id, source: 'signup_form', state: 'confirmed',
+      email: signup.email, signupId: signup.id, attemptId: signup.currentAttemptId!, source: 'signup_form', state: 'confirmed',
     }), { attempt: 1 })
     const row = await rowOf(fixture, signup.id)
     assert.deepEqual([row.state, row.blockedCode, row.authorityId, row.providerRecordId],
@@ -277,7 +283,7 @@ runDatabaseTest('a CRM that does not answer is asked again, doubling, for a day;
   await withNewsletter(async (fixture) => {
     const seeded = await seedDeepCrm(fixture)
     const signup = await signupOf(fixture, seeded.formId, { confirmedAt: new Date(), state: 'confirmed' })
-    const job = jobOf(fixture, { email: signup.email, signupId: signup.id, source: 'signup_form', state: 'confirmed' })
+    const job = jobOf(fixture, { email: signup.email, signupId: signup.id, attemptId: signup.currentAttemptId!, source: 'signup_form', state: 'confirmed' })
     const silent = deepCrm(() => { throw new Error('DeepCRM timed out') })
 
     const first = await retryOf(writeNewsletterConsent(depsOf(fixture, silent.callFor), job, { attempt: 1 }))
@@ -310,7 +316,7 @@ runDatabaseTest('a team without a CRM writes nothing', async () => {
     const signup = await signupOf(fixture, formId)
     const crm = deepCrm(() => completed({ record_id: 'never' }))
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
-      email: signup.email, signupId: signup.id, source: 'signup_form', state: 'not_confirmed',
+      email: signup.email, signupId: signup.id, attemptId: signup.currentAttemptId!, source: 'signup_form', state: 'not_confirmed',
     }), { attempt: 1 })
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
       email: 'petr@example.com', source: 'unsubscribe', state: 'declined',
@@ -337,10 +343,29 @@ runDatabaseTest('legacy HubSpot authority cannot receive automated consent write
       resolveSecret: async () => { throw new Error('Legacy credentials must not be read') },
     })
     await retryOf(writeNewsletterConsent(deps, jobOf(fixture, {
-      at: '2026-10-16T10:00:00.000Z', email: signup.email, signupId: signup.id, source: 'signup_form', state: 'not_confirmed',
+      at: '2026-10-16T10:00:00.000Z', email: signup.email, signupId: signup.id, attemptId: signup.currentAttemptId!, source: 'signup_form', state: 'not_confirmed',
     }), { attempt: 1 }))
     const row = await rowOf(fixture, signup.id)
     assert.deepEqual([row.state, row.authorityId, row.providerRecordId], ['pending', null, null])
     assert.equal((await fixture.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).provider, 'hubspot')
+  })
+})
+
+runDatabaseTest('settlement uses the attempt fields and list after the form is edited', async () => {
+  await withNewsletter(async (fixture) => {
+    const seeded = await seedDeepCrm(fixture)
+    const signup = await signupOf(fixture, seeded.formId, { state: 'confirmed' })
+    await fixture.prisma.newsletterSignupForm.update({ where: { id: seeded.formId }, data: { fields: [], listId: null } })
+    const crm = deepCrm(() => completed({ record_id: 'original-consent', state: 'confirmed',
+      previous_state: null, created: true, suppressed: false, at: new Date().toISOString() }))
+    await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
+      email: signup.email, signupId: signup.id, attemptId: signup.currentAttemptId!, source: 'signup_form', state: 'confirmed',
+    }), { attempt: 1 })
+    assert.deepEqual(crm.calls[0]?.args.create, { data: { company: 'Acme Coffee',
+      name: { full: 'Jana Nováková' }, topic: 'beans' } })
+    assert.equal(await fixture.prisma.commsContactListMember.count({ where: {
+      listId: fixture.listId, providerRecordId: 'original-consent',
+    } }), 1)
+    assert.equal((await rowOf(fixture, signup.id)).state, 'added')
   })
 })

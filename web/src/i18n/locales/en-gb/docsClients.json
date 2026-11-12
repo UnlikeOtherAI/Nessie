@@ -2,7 +2,8 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
+      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back.",
+      "Website Chat remembers its visitor credential when a conversation ends. Retrying the first message recovers the accepted conversation; knowing a visitor ID alone does not open that visitor’s earlier conversations."
     ]
   },
   "where": {

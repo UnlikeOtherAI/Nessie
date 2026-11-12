@@ -30,6 +30,7 @@ import {
   isVisitorConversation,
   latestEventId,
   mintVisitorToken,
+  hashVisitorToken,
   readBearerToken,
   readConversationFacts,
   readVisitorMessages,
@@ -278,17 +279,19 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       if (limit.limited) return tooMany(reply, limit.retryAfterSeconds)
       const fromAddress = await countAddressMessage(rateLimiter, { endpointId: widget.endpointId, ip: request.ip })
       if (fromAddress.limited) return tooMany(reply, fromAddress.retryAfterSeconds)
-      const token = mintVisitorToken()
+      const token = input.visitorToken
+        ? { token: input.visitorToken, hash: hashVisitorToken(input.visitorToken) } : mintVisitorToken()
       const result = await intakeCommsWebMessage(prisma, {
         kind: 'start', endpointId: widget.endpointId, visitor: checked.facts, tokenHash: token.hash,
-        text: input.message, now,
+        text: input.message, now, ...(input.clientStartId ? { clientStartId: input.clientStartId } : {}),
       })
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
       const answer = await conversationAnswer(result.conversationId, token.token,
         await findAutoAgent(prisma, widget, { humanAuthority: deps.humanAuthority,
         assuranceResolver: deps.humanAuthority?.assuranceResolver }))
-      return answer ? reply.code(201).send(answer) : notFound(reply)
+      return answer ? reply.code(result.outcome === 'stored' ? 201 : 200)
+        .send({ ...answer, visitorId: result.visitorId }) : notFound(reply)
     })
 
     scope.get(`${BASE}/conversations/:id`, READ, async (request, reply) => {

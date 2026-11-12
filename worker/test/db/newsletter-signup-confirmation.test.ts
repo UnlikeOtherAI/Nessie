@@ -44,16 +44,22 @@ const formOf = (fixture: NewsletterFixture, overrides: Partial<Prisma.Newsletter
     title: 'Monthly roast notes', ...overrides,
   } })
 
-const signupOf = (
+const signupOf = async (
   fixture: NewsletterFixture,
   formId: string,
   overrides: Partial<Prisma.NewsletterSignupUncheckedCreateInput> = {},
 ) => {
   const email = `signup-${randomUUID().slice(0, 8)}@example.com`
-  return fixture.prisma.newsletterSignup.create({ data: {
+  const row = await fixture.prisma.newsletterSignup.create({ data: {
     confirmationCount: 1, email, formId, organizationId: fixture.organizationId, teamId: fixture.teamId,
     values: { EMAIL: email }, ...overrides,
   } })
+  const form = await fixture.prisma.newsletterSignupForm.findUniqueOrThrow({ where: { id: formId } })
+  const attempt = await fixture.prisma.newsletterSignupAttempt.create({ data: {
+    signupId: row.id, listId: form.listId, fields: form.fields as Prisma.InputJsonValue,
+    evidence: { title: form.title, language: form.language },
+  } })
+  return fixture.prisma.newsletterSignup.update({ where: { id: row.id }, data: { currentAttemptId: attempt.id } })
 }
 
 const rowOf = (fixture: NewsletterFixture, id: string) =>
@@ -151,7 +157,7 @@ runDatabaseTest('a pending signup gets one confirmation email through its form\'
     const link = confirmLinkOf(email)
     const prefix = `${NEWSLETTER_ORIGINS.api}/api/newsletter/subscribe/confirm/`
     assert.ok(link.startsWith(prefix), link)
-    assert.equal(verifyNewsletterSignupToken(link.slice(prefix.length), NEWSLETTER_SECRET), signup.id,
+    assert.equal(verifyNewsletterSignupToken(link.slice(prefix.length), NEWSLETTER_SECRET), signup.currentAttemptId,
       'the link names this signup, signed')
     assert.ok(email.text.includes(link), 'and the text carries the same link')
 

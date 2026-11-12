@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Protect website conversations, signup consent and dashboard sources",
+  "changes": [
+    "Website Chat keeps visitor credentials across conversations and recovers the first message after a lost response without creating another conversation.",
+    "Site Agent separates host history when an installation changes identity tenants and reports uncertain page actions without replaying them.",
+    "Newsletter confirmations retain their submitted list and field mapping. A new attempt cannot revive an expired link.",
+    "Dashboard sources require their own access grants, independently from shared results. HTTP response bodies remain subject to the ten-second deadline."
+  ]
+}
