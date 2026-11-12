@@ -372,6 +372,7 @@
         "chatgpt": "ChatGPT: Öffnen Sie <strong>Plugins</strong>, wählen Sie die Plus-Schaltfläche und dann <strong>Benutzerdefinierten MCP-Server hinzufügen</strong>. Fügen Sie die Adresse ein und wählen Sie <strong>OAuth</strong>.",
         "claude": "Claude: Öffnen Sie <strong>Anpassen › Konnektoren</strong> und dann <strong>Benutzerdefinierten Konnektor hinzufügen</strong>. Fügen Sie die Adresse ein und wählen Sie bei Nachfrage <strong>Automatisch registrieren</strong>.",
         "claudeCode": "Befehl für Claude Code",
+        "codex": "Befehl für Codex",
         "guide": "Schritt für Schritt für jedes Programm"
       },
       "allow": {

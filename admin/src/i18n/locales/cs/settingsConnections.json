@@ -372,6 +372,7 @@
         "chatgpt": "ChatGPT: otevřete <strong>Plugins</strong>, zvolte tlačítko plus a pak <strong>Add custom MCP server</strong>. Vložte adresu a zvolte <strong>OAuth</strong>.",
         "claude": "Claude: otevřete <strong>Customize › Connectors</strong> a pak <strong>Add custom connector</strong>. Vložte adresu, a pokud se Claude zeptá, zvolte <strong>Register automatically</strong>.",
         "claudeCode": "Příkaz pro Claude Code",
+        "codex": "Příkaz pro Codex",
         "guide": "Postup krok za krokem pro každý program"
       },
       "allow": {

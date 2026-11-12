@@ -57,6 +57,12 @@ export const ConnectProgramGuide = ({ onConnect }: {
           label={t('pairedAgents.guide.add.claudeCode')}
           value={`claude mcp add --transport http nessie ${address}`}
         />
+        {/* The lead names Codex, so its command is here too; what follows it is in the guide, as for Claude Code. */}
+        <CopyField
+          className="max-w-2xl"
+          label={t('pairedAgents.guide.add.codex')}
+          value={`codex mcp add nessie --url ${address}`}
+        />
         <p>
           <GuideLink href={CONNECT_PROGRAM_GUIDE_URL} testId="connect-program-guide-link">
             {t('pairedAgents.guide.add.guide')}

@@ -372,6 +372,7 @@
         "chatgpt": "ChatGPT : ouvrez <strong>Plugins</strong>, sélectionnez le bouton plus, puis <strong>Ajouter un serveur MCP personnalisé</strong>. Collez l’adresse et choisissez <strong>OAuth</strong>.",
         "claude": "Claude : ouvrez <strong>Personnaliser › Connecteurs</strong>, puis <strong>Ajouter un connecteur personnalisé</strong>. Collez l’adresse et, si on vous le demande, choisissez <strong>Enregistrer automatiquement</strong>.",
         "claudeCode": "Commande pour Claude Code",
+        "codex": "Commande pour Codex",
         "guide": "Pas à pas pour chaque programme"
       },
       "allow": {
