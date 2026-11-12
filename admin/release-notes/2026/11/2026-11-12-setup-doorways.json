@@ -7,5 +7,6 @@
     "Add a computer names the buttons Nessie Computer really has (Add another team, Own Nessie server, Open Nessie to finish) in every language, and the command nessie-computer add.",
     "Its first step asks about your machine, links the installation guide for the app and the command line, and the steps strip shows five steps instead of six.",
     "The Computers page shows a server address only where an organisation runs its own Nessie."
-  ]
+  ],
+  "pullRequest": 1731
 }
