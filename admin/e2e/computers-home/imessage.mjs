@@ -53,6 +53,10 @@ try {
       }
       await route.fulfill({ json: { data: current } })
     })
+    // Vite compiles the fixture on first load; on a busy machine that alone can take minutes.
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&imessage=1`,
+      { timeout: 600_000, waitUntil: 'domcontentloaded' })
+    await page.locator('[data-imessage-switch]').waitFor({ timeout: 600_000 })
     for (const [name, state] of Object.entries(STATES)) {
       current = state
       await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&imessage=1`, { timeout: 90_000 })
