@@ -5505,6 +5505,8 @@ model RunToolEffect {
   toolName     String    @map("tool_name")
   /// Canonical argument hash for receipt-backed CRM create dispatches only.
   argumentsHash String? @map("arguments_hash")
+  /// Normalized tool name and canonical arguments for exact operation replay.
+  operationIdentity String? @map("operation_identity")
   /// `dispatched` | `completed` | `failed` | `interrupted`. A string rather than
   /// an enum so the worker can add a state without a migration, exactly as
   /// `RunCheckpoint` treats its `reason` — `interrupted` was added that way.

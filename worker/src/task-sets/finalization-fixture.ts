@@ -3,7 +3,7 @@ import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
-import type { ExecutionDependencies } from '../run/execute/types.js'
+import type { TaskSetProcessorDeps } from './processor.js'
 
 export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
   const prisma = new PrismaClient()
@@ -21,6 +21,7 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const channel = await prisma.channel.create({ data: {
     organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Private', slug: 'private', visibility: 'private',
     members: { create: { userId: user.id } },
@@ -73,7 +74,8 @@ export const taskSetFinalizationFixture = async (t: TestContext, count = 1) => {
     },
     delete: async () => undefined,
   } as unknown as FileService
-  const deps = { prisma, fileService } as ExecutionDependencies & { fileService: FileService }
+  const deps = { prisma, fileService, humanAuthorityAdmission: undefined, uoaAssuranceResolver: undefined,
+    localInferenceFrames: undefined, pgListener: undefined } as TaskSetProcessorDeps & { fileService: FileService }
   return { prisma, deps, set, disclosure, origin, org, user, agent, receiver, channel, thread, space,
     stored: () => stored, crashAfterReceipt: () => { failOpen = true } }
 }

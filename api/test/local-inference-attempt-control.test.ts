@@ -8,7 +8,7 @@ const now = new Date('2026-09-20T12:00:00.000Z')
 test('revoked daemon authorization fences control before reading an attempt', async () => {
   let read = false
   const state = await controlLocalInferenceAttempt({
-    attemptId: 'attempt', dispatchFence: 1, hostId: 'host', now,
+    attemptId: 'attempt', dispatchFence: 1, hostId: 'host', hostEpoch: 1, now,
     stillAuthorized: async () => false,
     tx: { localInferenceAttempt: { findFirst: async () => { read = true } } } as never,
   })
@@ -19,13 +19,13 @@ test('revoked daemon authorization fences control before reading an attempt', as
 test('control accepts and renews a leased attempt', async () => {
   let update: unknown
   const state = await controlLocalInferenceAttempt({
-    attemptId: 'attempt', dispatchFence: 3, hostId: 'host', now,
+    attemptId: 'attempt', dispatchFence: 3, hostId: 'host', hostEpoch: 1, now,
     stillAuthorized: async () => true,
     tx: {
       $queryRaw: async () => [],
       run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
       localInferenceAttempt: {
-        findFirst: async () => ({ id: 'attempt', runId: 'run', leaseExpiresAt: new Date('2026-09-20T12:01:00.000Z'),
+        findFirst: async () => ({ id: 'attempt', runId: 'run', hostEpoch: 1, leaseExpiresAt: new Date('2026-09-20T12:01:00.000Z'),
           deadlineAt: new Date('2026-09-20T12:01:00.000Z'), dispatchFence: 3, state: 'leased' }),
         updateMany: async (input: unknown) => { update = input; return { count: 1 } },
       },
@@ -40,13 +40,13 @@ test('control accepts and renews a leased attempt', async () => {
 
 test('a terminal transition winning the renew CAS never reports active', async () => {
   const state = await controlLocalInferenceAttempt({
-    attemptId: 'attempt', dispatchFence: 3, hostId: 'host', now,
+    attemptId: 'attempt', dispatchFence: 3, hostId: 'host', hostEpoch: 1, now,
     stillAuthorized: async () => true,
     tx: {
       $queryRaw: async () => [],
       run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
       localInferenceAttempt: {
-        findFirst: async () => ({ id: 'attempt', runId: 'run', leaseExpiresAt: new Date('2026-09-20T12:01:00.000Z'),
+        findFirst: async () => ({ id: 'attempt', runId: 'run', hostEpoch: 1, leaseExpiresAt: new Date('2026-09-20T12:01:00.000Z'),
           deadlineAt: new Date('2026-09-20T12:01:00.000Z'), dispatchFence: 3, state: 'leased' }),
         updateMany: async () => ({ count: 0 }),
       },

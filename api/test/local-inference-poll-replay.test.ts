@@ -22,7 +22,8 @@ test('a claim replayed by request id settles identically, including a paused no-
     $queryRaw: async () => [],
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     localInferenceChallenge: { updateMany: async () => ({ count: 1 }) },
-    localInferenceHost: { findFirst: async () => paused ? null : host },
+    localInferenceHost: { findFirst: async ({ where }: { where: { pausedAt?: null } }) =>
+      paused && where.pausedAt === null ? null : host },
     localInferenceResource: { findUnique: async () => ({ pausedAt: paused ? new Date() : null, healthReason: null }) },
     inferenceResourceAdmission: { findUnique: async () => admission },
     localInferenceAttempt: {
@@ -31,8 +32,9 @@ test('a claim replayed by request id settles identically, including a paused no-
       findUnique: async ({ where }: { where: { pollRequestId: string } }) => {
         assert.equal(where.pollRequestId, requestId)
         return {
-          id: attemptId, hostId, resourceAdmissionId: admission.id, dispatchFence: 3,
-          encryptedRequest: sealLocalInferenceAttempt(KEY_RING, { attemptId, deadlineAt }),
+          id: attemptId, hostId, hostEpoch: 1, resourceAdmissionId: admission.id, dispatchFence: 3,
+          encryptedRequest: paused ? new Uint8Array([0]) : sealLocalInferenceAttempt(KEY_RING,
+            { attemptId, deadlineAt, messages: [{ role: 'user', content: 'private prompt' }] }),
         }
       },
       findMany: async () => { throw new Error('A replay must never select another queued attempt.') },
@@ -58,4 +60,6 @@ test('a claim replayed by request id settles identically, including a paused no-
   assert.equal((draining.data as { dispatchFence: null }).dispatchFence, null)
   const admissionOf = (answer: { data?: unknown }) => (answer.data as { admission: unknown }).admission
   assert.deepEqual(admissionOf(draining), admissionOf(first))
+  assert.deepEqual((draining.data as { attempt: unknown }).attempt, { attemptId },
+    'settlement replay must neither decrypt the invalid ciphertext nor return prompt fields')
 })

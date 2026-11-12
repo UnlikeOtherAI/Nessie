@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { captureHumanAuthorityReference } from '@nessie/runtime'
+import { captureHumanAuthorityReference, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { specialistAuthorityFixture } from '../../../packages/team-admin/test/specialist-authority-fixture.js'
 import { prepareDelegationAuthority, consumeDelegationAuthority } from '../../src/run/delegation/specialist-authority.js'
 import { revalidateSpecialist } from '../../src/run/delegation/dispatch.js'
@@ -56,4 +56,48 @@ dbTest('an authority outage holds the original queued assignment for a later suc
   assert.equal(recovered.status, 'working')
   assert.ok(recovered.targetRunId)
   assert.deepEqual(recovered.actorContext, f.record.actorContext)
+})
+
+dbTest('held assignments rotate past a full sweep batch without starving another tenant', async t => {
+  const held = await seed(t), healthy = await seed(t)
+  const ids = [held.record.id]
+  for (let index = 1; index < 32; index += 1) {
+    const record = await held.prisma.agentDelegation.create({ data: {
+      organizationId: held.org.id, rootRunId: held.record.rootRunId, parentRunId: held.record.parentRunId,
+      coordinatorAgentId: held.record.coordinatorAgentId, targetAgentId: held.record.targetAgentId,
+      requestingUserId: held.user.id, relationshipId: held.record.relationshipId,
+      kind: 'specialist', correlationKey: randomUUID(), depth: 1, brief: 'Review source',
+      actorContext: held.record.actorContext!, returnThreadId: held.record.returnThreadId,
+    } })
+    ids.push(record.id)
+    held.queuedKeys.push(`specialist-assignment:${record.id}`)
+  }
+  await held.prisma.agentDelegation.updateMany({ where: { id: { in: ids } },
+    data: { updatedAt: new Date('2020-01-01') } })
+  await healthy.prisma.agentDelegation.update({ where: { id: healthy.record.id },
+    data: { updatedAt: new Date('2020-01-02') } })
+  const admissionFor = (organizationId: string) => organizationId === held.org.id ? heldAdmission : healthy.admission
+  let heldAdmission = held.makeAdmission()
+  const prepare: HumanAuthorityAdmission['prepare'] = (scope, options) =>
+    admissionFor(scope.organizationId).prepare(scope, options)
+  const consume: HumanAuthorityAdmission['consume'] = (tx, scope, receipt) =>
+    admissionFor(scope.organizationId).consume(tx, scope, receipt)
+  const admission: HumanAuthorityAdmission = Object.assign(
+    ((scope) => admissionFor(scope.organizationId)(scope)) as HumanAuthorityAdmission,
+    { prepare, consume })
+  held.outage()
+  await Promise.all([held.prisma, healthy.prisma].map(prisma => sweepAgentDelegations(prisma, 32, admission)))
+  await sweepAgentDelegations(held.prisma, 32, admission)
+  const progressed = await healthy.prisma.agentDelegation.findUniqueOrThrow({ where: { id: healthy.record.id } })
+  assert.equal(progressed.status, 'working')
+  assert.ok(progressed.targetRunId)
+  const waiting = await held.prisma.agentDelegation.findMany({ where: { id: { in: ids } } })
+  assert.ok(waiting.every(row => row.status === 'queued' && row.targetRunId === null))
+  assert.ok(waiting.every(row => row.updatedAt > new Date('2020-01-02')))
+  held.outage(false)
+  heldAdmission = held.makeAdmission()
+  await sweepAgentDelegations(held.prisma, 33, admission)
+  const recovered = await held.prisma.agentDelegation.findUniqueOrThrow({ where: { id: held.record.id } })
+  assert.equal(recovered.status, 'working')
+  assert.deepEqual(recovered.actorContext, held.record.actorContext)
 })

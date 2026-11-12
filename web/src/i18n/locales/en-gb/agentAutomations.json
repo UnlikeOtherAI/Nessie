@@ -83,6 +83,8 @@
       "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
       "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",
       "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>.",
+      "For a list of items processed in order, open <strong>Batch jobs</strong>, or use <strong>Process with task set</strong> on a Documents file version. Open the set to choose its processor, inspect item results and use its Pause, Resume, Cancel, Retry or Skip buttons.",
+      "A task set keeps the permission of the person who started it, including when its processor runs on a paired computer. Restarting a worker or signing in again does not replace that original permission. If access is no longer valid, open the set and read its status before retrying.",
       "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
     ]
   },

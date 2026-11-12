@@ -12,7 +12,9 @@ import {
   type LocalInferenceSignedEnvelope,
 } from '@nessie/schemas'
 
-import type { LocalInferenceDaemonAuthorization } from './local-inference-daemon-auth.js'
+import { executorLocalInferenceDaemonStillAuthorized, refreshLocalInferenceDaemonAuthorization,
+  type LocalInferenceDaemonAuthorization }
+  from './local-inference-daemon-auth.js'
 import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from './local-inference-daemon-messages.js'
 import { answerLocalInferenceDaemonRequest, type LocalInferencePublicationReceipt } from './local-inference-daemon-requests.js'
 import type { LocalInferenceRelayHub } from './local-inference-wake.js'
@@ -44,8 +46,8 @@ export type LocalInferenceDaemonSocketDeps = {
 /**
  * One host's socket. Per-connection memory holds only the verified identity,
  * each purpose's sequence and the attempts live on this connection; every
- * durable fact stays in Postgres. A frame is verified and relayed here
- * without a database write; only the first frame of an attempt stamps it.
+ * durable fact stays in Postgres. Each frame rechecks current host and attempt
+ * fences; only the first frame of an attempt stamps it.
  */
 export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalInferenceDaemonSocketDeps): void => {
   let session: Session | null = null
@@ -116,7 +118,8 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     })
     // Attempts this host already holds stay relayable across a dropped socket.
     const live = await deps.prisma.localInferenceAttempt.findMany({
-      where: { hostId: authorization.host.id, state: { in: ['leased', 'accepted'] } },
+      where: { hostId: authorization.host.id, hostEpoch: authorization.host.connectionEpoch,
+        state: { in: ['leased', 'accepted'] } },
       select: { deadlineAt: true, dispatchFence: true, firstFrameAt: true, id: true },
     })
     if (closed) return
@@ -138,7 +141,8 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       connectionId: session.connectionId, serverTime: new Date().toISOString() })
   }
 
-  const relay = (message: Extract<LocalInferenceHostSocketMessage, { type: 'frame' }>): void => {
+  const relay = async (message: Extract<LocalInferenceHostSocketMessage, { type: 'frame' }>): Promise<void> => {
+    if (closed) return
     const { frame } = message
     const attempt = tracked.get(frame.attemptId)
     const now = Date.now()
@@ -147,14 +151,23 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       stop(frame.attemptId, attempt && attempt.deadlineAt <= now ? 'expired' : 'fenced')
       return
     }
-    if (!attempt.stamped && session) {
-      attempt.stamped = true
-      const hostId = session.authorization.host.id
-      void deps.prisma.localInferenceAttempt.updateMany({
-        where: { dispatchFence: frame.dispatchFence, firstFrameAt: null, hostId, id: frame.attemptId },
-        data: { firstFrameAt: new Date(now) },
-      }).catch(() => undefined)
-    }
+    const current = session
+    if (!current) return
+    const authorization = await refreshLocalInferenceDaemonAuthorization(deps.prisma, current.authorization, deps)
+    const allowed = await deps.prisma.$transaction(async tx => {
+      if (!authorization || !await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return false
+      const where = { id: frame.attemptId, hostId: current.authorization.host.id,
+        hostEpoch: current.authorization.host.connectionEpoch, dispatchFence: frame.dispatchFence,
+        state: { in: ['leased', 'accepted'] }, deadlineAt: { gt: new Date(now) },
+        leaseExpiresAt: { gt: new Date(now) }, run: { status: 'running' as const, cancelRequestedAt: null } }
+      if (!await tx.localInferenceAttempt.findFirst({ where, select: { id: true } })) return false
+      if (!attempt.stamped) await tx.localInferenceAttempt.updateMany({
+        where: { ...where, firstFrameAt: null }, data: { firstFrameAt: new Date(now) },
+      })
+      return true
+    })
+    if (!allowed || closed || attempt.stopped) { stop(frame.attemptId, 'fenced'); return }
+    attempt.stamped = true
     deps.hub.frames.publish({
       attemptId: frame.attemptId, data: frame.data, dispatchFence: frame.dispatchFence,
       final: frame.final, sequence: frame.sequence,
@@ -219,8 +232,12 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
       if (message.type === 'request') send({ type: 'error', id: message.id, code: 'LOCAL_HOST_UNAVAILABLE', status: 404 })
       return
     }
-    if (message.type === 'frame') relay(message)
-    else request(message)
+    if (message.type === 'frame') {
+      if (++pending > MAX_PENDING_REQUESTS) { close(1008, 'Too many pending frames.'); return }
+      inLane('frames', async () => {
+        try { await relay(message) } finally { pending -= 1 }
+      })
+    } else request(message)
   })
 
   // Liveness is the socket's own ping. A host generating on an accepted
@@ -237,13 +254,24 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
     const current = session
     const now = Date.now()
     for (const [attemptId, attempt] of tracked) if (attempt.deadlineAt <= now) tracked.delete(attemptId)
-    const live = [...tracked].filter(([, attempt]) => !attempt.stopped).map(([attemptId]) => attemptId)
+    const live = [...tracked].filter(([, attempt]) => !attempt.stopped)
+      .map(([id, attempt]) => ({ id, dispatchFence: attempt.dispatchFence }))
     if (!current || live.length === 0) return
-    void deps.prisma.localInferenceAttempt.updateMany({
-      where: { hostId: current.authorization.host.id, id: { in: live }, leaseExpiresAt: { gt: new Date(now) },
-        state: 'accepted' },
-      data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
-    }).catch(() => undefined)
+    inLane('lease', async () => {
+      const now = Date.now()
+      const authorization = await refreshLocalInferenceDaemonAuthorization(deps.prisma, current.authorization, deps)
+      const renewed = await deps.prisma.$transaction(async tx => {
+        if (!authorization || !await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return false
+        const renewed = await tx.localInferenceAttempt.updateMany({
+          where: { hostId: current.authorization.host.id, hostEpoch: current.authorization.host.connectionEpoch,
+            OR: live, leaseExpiresAt: { gt: new Date(now) }, deadlineAt: { gt: new Date(now) },
+            state: 'accepted', run: { status: 'running', cancelRequestedAt: null } },
+          data: { leaseExpiresAt: new Date(now + LEASE_RENEWAL_MS) },
+        })
+        return renewed.count > 0
+      })
+      if (!renewed) for (const { id } of live) stop(id, 'fenced')
+    })
   })
   socket.on('error', () => close(1011, 'Socket error.'))
   socket.on('close', () => {

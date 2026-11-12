@@ -72,25 +72,90 @@ const fixture = async (t: TestContext) => {
     await prisma.user.delete({ where: { id: user.id } })
     await Promise.all([prisma.$disconnect(), second.$disconnect()])
   })
-  const connect = async (hostId: string, key: string) => {
+  const connect = async (hostId: string, key: string, targetApp = app) => {
+    const { connectionEpoch } = await prisma.localInferenceHost.findUniqueOrThrow({ where: { id: hostId } })
     const challenge = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '')
     await prisma.localInferenceChallenge.create({ data: {
-      connectionEpoch: 1, digest: createHash('sha256').update(challenge).digest('hex'), expiresAt: new Date(Date.now() + 60_000),
+      connectionEpoch, digest: createHash('sha256').update(challenge).digest('hex'), expiresAt: new Date(Date.now() + 60_000),
       hostId, organizationId: org.id, purpose: 'daemon', subjectDigest: 'fixture',
     } })
-    return connectHost(app, { challenge, hostId, organizationId: org.id, privateKey: key })
+    return connectHost(targetApp, { challenge, hostId, connectionEpoch: String(connectionEpoch),
+      organizationId: org.id, privateKey: key })
   }
   const socket = await connect(host.id, privateKey)
   const requestId = randomUUID()
   const frame = () => socket.send(socket.frameMessage({ attemptId, dispatchFence: 1, final: false, sequence: 1,
     data: Buffer.from(JSON.stringify({ type: 'output_text.delta', text: 'late' })).toString('base64url') }))
-  return { prisma, second, run, request, resource, host, sibling, siblingKey, socket, connect, frame,
+  return { prisma, second, run, request, resource, host, sibling, siblingKey, privateKey, socket, connect, frame,
     poll: () => socket.request('claim', { requestId }),
     control: () => socket.request('accept', { attemptId, dispatchFence: 1 }),
     result: (value: LocalInferenceResult, dispatchFence = 1) => socket.request('result', { attemptId, dispatchFence, result: value }),
     attempt: () => prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attemptId } }),
   }
 }
+
+for (const change of ['replacement', 'revocation'] as const) {
+  databaseTest(`a retained socket cannot renew, receive or accept work after host ${change} on another replica`, async t => {
+    const f = await fixture(t)
+    await f.poll()
+    assert.equal(((await f.control()).data as { state: string }).state, 'active')
+    const lease = (await f.attempt()).leaseExpiresAt
+    const replica = await socketApp(t, { prisma: f.second })
+    await f.second.localInferenceHost.update({ where: { id: f.host.id }, data: change === 'replacement'
+      ? { connectionEpoch: { increment: 1 } } : { revokedAt: new Date() } })
+    if (change === 'replacement') {
+      const replacement = await f.connect(f.host.id, f.privateKey, replica.app)
+      assert.equal(((await replacement.request('claim', { requestId: randomUUID() })).data as { attempt: unknown }).attempt,
+        null, 'new host epoch cannot acquire an earlier epoch attempt')
+    }
+    // The old client never sends a heartbeat. A pong alone must not retain its lease.
+    f.socket.socket.pong()
+    const stop = await f.socket.box.next(message => message.type === 'control')
+    assert.equal(stop.state, 'fenced')
+    assert.deepEqual((await f.attempt()).leaseExpiresAt, lease)
+    assert.equal(((await f.poll()).data as { attempt: unknown }).attempt, null)
+    assert.equal(((await f.control()).data as { state: string }).state, 'fenced')
+    f.frame()
+    // A following response drains the frame lane's refusal without a timing assertion.
+    await f.poll()
+    assert.equal((await f.attempt()).firstFrameAt, null)
+    assert.equal((await f.prisma.inferenceResourceAdmission.findFirstOrThrow({
+      where: { resourceId: f.resource.id },
+    })).state, 'running', 'fencing alone never proves that the physical process stopped')
+  })
+}
+
+for (const fence of ['paused', 'cancelled', 'lease_expired'] as const) {
+  databaseTest(`a ${fence} poll replay returns only settlement identity without opening ciphertext`, async t => {
+    const f = await fixture(t)
+    const original = (await f.poll()).data as { admission: unknown }
+    await f.prisma.localInferenceAttempt.update({ where: { id: f.request.attemptId }, data: {
+      encryptedRequest: new Uint8Array([0]),
+      ...(fence === 'lease_expired' ? { leaseExpiresAt: new Date(Date.now() - 1000) } : {}),
+    } })
+    if (fence === 'paused') await f.prisma.localInferenceHost.update({ where: { id: f.host.id },
+      data: { pausedAt: new Date() } })
+    if (fence === 'cancelled') await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'cancelled' } })
+    assert.deepEqual((await f.poll()).data, {
+      admission: original.admission, attempt: { attemptId: f.request.attemptId }, dispatchFence: null,
+    })
+    assert.equal((await f.prisma.inferenceResourceAdmission.findFirstOrThrow({
+      where: { resourceId: f.resource.id },
+    })).state, 'running')
+  })
+}
+
+databaseTest('a pong cannot renew a replacement dispatch fence on the same host epoch', async t => {
+  const f = await fixture(t)
+  await f.poll()
+  await f.control()
+  const lease = (await f.attempt()).leaseExpiresAt
+  await f.second.localInferenceAttempt.update({ where: { id: f.request.attemptId },
+    data: { dispatchFence: { increment: 1 } } })
+  f.socket.socket.pong()
+  assert.equal((await f.socket.box.next(message => message.type === 'control')).state, 'fenced')
+  assert.deepEqual((await f.attempt()).leaseExpiresAt, lease)
+})
 
 const result = (): LocalInferenceResult => ({
   capability: { discoveredAt: new Date().toISOString(), model: 'fixture:local', provider: 'local_device', source: 'live',

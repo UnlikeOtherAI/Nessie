@@ -1,5 +1,5 @@
 import type { ProviderToolCall } from '@nessie/runtime'
-import type { RecordedToolResult } from './loop-resume.js'
+import { createToolExecutionRecorder, type RecordedToolResult } from './loop-resume.js'
 import type { ExecutedToolResult } from './tool-batch.js'
 import { summarizeToolInput } from './tool-util.js'
 
@@ -35,6 +35,22 @@ export const DISCOVERY_SAFETY_CEILING = 24
 const REVIEW_ALLOWANCE = 4
 const MAX_REVIEWS = 4
 const broad = (name: string): boolean => name === 'kb_search' || name === 'kb_list'
+
+/** Discovery refusals and dispatched tools share one operation-identity recorder. */
+export const recordDiscoveredToolExecutions = (
+  input: Parameters<typeof createToolExecutionRecorder>[0],
+  discovery: Pick<ReturnType<typeof createDiscoveryContinuation>, 'deferred'>,
+) => {
+  const { executeTool, prepareTool } = input
+  return createToolExecutionRecorder({ ...input,
+    executeTool: (name, args, id, signal) =>
+      Promise.resolve(discovery.deferred(name, args, id) ?? executeTool(name, args, id, signal)),
+    ...(prepareTool ? { prepareTool: async (name, args, id) => {
+      const deferred = discovery.deferred(name, args, id)
+      return deferred ? { kind: 'execute' as const, execute: async () => deferred } : prepareTool(name, args, id)
+    } } : {}),
+  })
+}
 
 export const createDiscoveryContinuation = (
   restored?: DiscoveryContinuationState,

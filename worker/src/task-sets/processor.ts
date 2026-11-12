@@ -1,4 +1,4 @@
-import { readRunAuthorityOrigin } from '@nessie/db'
+import { readRunAuthorityOrigin, resolveChannelOwningTeamId, validateRunExecutionOrigin } from '@nessie/db'
 import { createWorkerHumanAuthority } from '../run/human-authority.js'
 import type { TaskSet, TaskSetAttempt, TaskSetItem } from '@prisma/client'
 import { isDeepStrictEqual } from 'node:util'
@@ -37,6 +37,10 @@ export type TaskSetSearchTools = {
   call: (name: string, arguments_: Record<string, unknown>, callId: string) => Promise<string>
 }
 export type TaskSetProcessorDeps = ExecutionDependencies & {
+  humanAuthorityAdmission: ExecutionDependencies['humanAuthorityAdmission']
+  uoaAssuranceResolver: ExecutionDependencies['uoaAssuranceResolver']
+  localInferenceFrames: ExecutionDependencies['localInferenceFrames']
+  pgListener: ExecutionDependencies['pgListener']
   searchTools?: (claim: TaskSetClaim, context: RunContext) => Promise<TaskSetSearchTools>
 }
 
@@ -73,6 +77,12 @@ export const buildTaskSetRunContext = async (deps: ExecutionDependencies, claim:
   if (processor.localInferenceBindingId && agent.ownerUserId !== set.ownerUserId) {
     throw new TaskSetBlocked('processor_authorization_changed')
   }
+  await validateRunExecutionOrigin(deps.prisma, run.id, actor, {
+    agentId: agent.id, threadId: thread.id,
+  })
+  const owningTeamId = await resolveChannelOwningTeamId(deps.prisma, {
+    channelId: thread.channel.id, organizationId: set.organizationId,
+  })
   return {
     agent: {
       id: agent.id, name: agent.name, agentKind: agent.agentKind, effort: agent.effort,
@@ -83,7 +93,7 @@ export const buildTaskSetRunContext = async (deps: ExecutionDependencies, claim:
       modelSubscriptionId: processor.modelSubscriptionId ?? null,
       executionMode: 'inference', parentAgentId: null, systemPrompt: null,
     },
-    channel: thread.channel, boundAgentIds: [], consumedSources: createConsumedSourceSink(),
+    channel: { ...thread.channel, owningTeamId }, boundAgentIds: [], consumedSources: createConsumedSourceSink(),
     run: { id: run.id, threadId: run.threadId, createdAt: run.createdAt, replyPlacement: null },
     task: { id: attempt.taskId },
   }

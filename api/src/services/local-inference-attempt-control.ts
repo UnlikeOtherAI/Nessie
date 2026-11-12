@@ -10,6 +10,7 @@ export const controlLocalInferenceAttempt = async (input: {
   requiresPersonalAuthority?: boolean
   dispatchFence: number
   hostId: string
+  hostEpoch: number
   now?: Date
   stillAuthorized: () => Promise<boolean>
   tx: Prisma.TransactionClient
@@ -25,7 +26,7 @@ export const controlLocalInferenceAttempt = async (input: {
   if ((input.requiresPersonalAuthority || source.data.kind === 'chatgpt' || route.personalAuthority != null)
     && !await input.authorizePersonalAttempt?.()) return 'fenced'
   const { attempt, state } = await inspectLocalInferenceAttemptLifecycle(input.tx, input)
-  if (!attempt || attempt.dispatchFence !== input.dispatchFence) return 'fenced'
+  if (!attempt || attempt.dispatchFence !== input.dispatchFence || attempt.hostEpoch !== input.hostEpoch) return 'fenced'
   if (state !== 'active') return state === 'completed' ? 'fenced' : state
   if (!await input.stillAuthorized()) return 'fenced'
   const now = input.now ?? new Date()

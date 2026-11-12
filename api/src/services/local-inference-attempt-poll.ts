@@ -47,14 +47,14 @@ const openAdmittedRequest = (ring: EncryptionKeyRingInput, attempt: LocalInferen
  * stamped and announced in the transaction that grants it.
  */
 export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, input: {
-  hostId: string; requestId: string; encryptionKeyRing: EncryptionKeyRingInput;
+  hostId: string; hostEpoch: number; requestId: string; encryptionKeyRing: EncryptionKeyRingInput;
   inferenceSource?: ExecutorInferenceSource
   boardResearch?: PreparedBoardResearchAttempts
   authorizePersonalAttempt?: (attemptId: string) => Promise<boolean>
 }) => {
   const previous = await tx.localInferenceAttempt.findUnique({ where: { pollRequestId: input.requestId } })
   if (previous) {
-    if (previous.hostId !== input.hostId || !previous.encryptedRequest || !previous.resourceAdmissionId) return null
+    if (previous.hostId !== input.hostId || !previous.resourceAdmissionId) return null
     if (!await authorizeBoardResearchAttemptDelivery(tx, { hostId: input.hostId, attemptId: previous.id,
       prepared: input.boardResearch })) return null
     const source = ExecutorInferenceSourceSchema.parse(previous.inferenceSource ?? { kind: 'local_weights' })
@@ -64,23 +64,28 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     const admission = await tx.inferenceResourceAdmission.findUnique({ where: { id: previous.resourceAdmissionId } })
     if (!admission || admission.attemptId !== previous.id || admission.state !== 'running') return null
     const active = await tx.localInferenceHost.findFirst({
-      where: { id: input.hostId, pausedAt: null, revokedAt: null }, select: { id: true },
+      where: { id: input.hostId, connectionEpoch: input.hostEpoch, pausedAt: null, revokedAt: null },
+      select: { id: true },
     })
     const resource = await tx.localInferenceResource.findUnique({ where: { id: admission.resourceId } })
+    const dispatchFence = lifecycle.state === 'active' && previous.encryptedRequest && previous.hostEpoch === input.hostEpoch
+      && active && resource && !resource.pausedAt && !resource.healthReason
+      ? previous.dispatchFence : null
     return {
       admission: { ...(source.kind === 'chatgpt' ? { inferenceSource: source } : {}),
         admissionId: admission.id, fence: admission.fence, resourceId: admission.resourceId },
-      dispatchFence: lifecycle.state === 'active' && active && resource && !resource.pausedAt && !resource.healthReason
-        ? previous.dispatchFence : null,
-      request: openAdmittedRequest(input.encryptionKeyRing, previous),
+      dispatchFence,
+      request: dispatchFence === null ? { attemptId: previous.id }
+        : openAdmittedRequest(input.encryptionKeyRing, previous),
     }
   }
   const active = await tx.localInferenceHost.findFirst({
-    where: { id: input.hostId, pausedAt: null, revokedAt: null }, select: { inferenceResourceId: true },
+    where: { id: input.hostId, connectionEpoch: input.hostEpoch, pausedAt: null, revokedAt: null },
+    select: { inferenceResourceId: true },
   })
   if (!active?.inferenceResourceId) return null
   const candidates = await tx.localInferenceAttempt.findMany({
-    where: { hostId: input.hostId, state: { in: ['queued', 'leased'] } },
+    where: { hostId: input.hostId, hostEpoch: input.hostEpoch, state: { in: ['queued', 'leased'] } },
     orderBy: { createdAt: 'asc' }, select: { id: true }, take: 100,
   })
   for (const candidate of candidates) {
@@ -91,7 +96,8 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     const { state, attempt } = await inspectLocalInferenceAttemptLifecycle(tx, {
       attemptId: candidate.id, hostId: input.hostId,
     })
-    if (state !== 'active' || !attempt?.encryptedRequest || attempt.resourceAdmissionId) continue
+    if (state !== 'active' || !attempt?.encryptedRequest || attempt.hostEpoch !== input.hostEpoch
+      || attempt.resourceAdmissionId) continue
     const source = ExecutorInferenceSourceSchema.parse(attempt.inferenceSource ?? { kind: 'local_weights' })
     if (!sameExecutorInferenceSource(input.inferenceSource, source)) continue
     const admission = await claimLocalInferenceAttemptAdmission(tx, {

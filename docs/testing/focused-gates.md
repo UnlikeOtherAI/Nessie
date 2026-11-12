@@ -959,6 +959,13 @@ model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
 
 
+## Worker execution and local-model fences
+
+Worker execution and local-model fences use the package-local
+`test:execution-safety` gates and the real flows in
+[worker execution safety](worker-execution-safety.md). Run the worker and API
+legs sequentially with an exclusive migrated database.
+
 ## Sponsored serial board research
 
 Use the [focused verification guide](serial-board-research.md) for the database,

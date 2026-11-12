@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient, TaskSet, TaskSetItem, TaskSetAttempt } from '@prisma/client'
 import { lockTaskSet, taskSetJson } from '@nessie/team-admin'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import { reserveLocalInferenceResource } from '@nessie/runtime'
-import { TaskSetProcessorSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, TaskSetProcessorSchema } from '@nessie/schemas'
 import { lockTaskSetCapacity, TaskSetBlocked, TaskSetWait } from './state.js'
 
 type Claim = { set: TaskSet; item: TaskSetItem; attempt: TaskSetAttempt } | { blocked: 'blocked_dependency' } | null
@@ -65,6 +66,9 @@ export const claimTaskSetItem = async (
     id: runId, agentId: set.executionAgentId, threadId: set.executionThreadId,
     inferenceResourceAdmissionId: admissionId,
   } })
+  await captureRunAuthorityOrigin(tx, runId, AuthorizedActionContextSchema.parse(set.launchOrigin), {
+    agentId: set.executionAgentId, threadId: set.executionThreadId,
+  })
   const task = await tx.task.create({ data: {
     agentId: set.executionAgentId, organizationId: set.organizationId,
     runId, purpose: `Task set item ${item.sequence}`, status: 'inbox',

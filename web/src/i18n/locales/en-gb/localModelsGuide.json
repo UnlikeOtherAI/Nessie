@@ -180,6 +180,8 @@
       "Codex and Claude Code are not local models. They run in OpenAI's and Anthropic's cloud on your plan.",
       "A computer added to two organisations keeps separate model servers and permissions for each.",
       "Up to 32 model servers can be saved for each team on a computer.",
+      "To change a paired computer's model context, pause or disconnect its models, or change capacity, first select the team it belongs to. Owning another team's computer does not make its controls available in the current team. Pausing a shared physical model resource also pauses its other connections.",
+      "After a request is stopped, reconnecting can confirm that it ended without sending its prompt again. A replaced or disconnected computer connection cannot keep taking work by staying online.",
       "Changing a server's address or removing it means choosing the agent's model again; it never moves to another server by itself."
     ]
   }

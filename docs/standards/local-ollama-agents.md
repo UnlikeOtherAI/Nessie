@@ -518,3 +518,28 @@ needed for replay and reconciliation, even after an individual attempt is an
 hour old. Closed, settled work retains its receipts for one further hour. A
 purged historical receipt cannot be reconstructed from a released capacity slot;
 missing usage evidence remains blocked.
+
+## Retained sockets and settlement replay
+
+Every daemon write, streamed frame and pong-based delivery-lease renewal
+rechecks the retained host's current identity, key, connection epoch and
+revocation, plus its parent Computer's epoch/key where applicable. Attempt
+delivery, acceptance, frames and renewal also bind the attempt's host epoch.
+A live personal socket refreshes the same original delegation before consuming
+its authority; it cannot adopt a replacement identity. Historical personal
+receipts and withdrawn CLI receipts use their separate settlement paths.
+
+A replayed poll whose dispatch fence is null returns the original resource
+admission and `attempt: { attemptId }`. It never decrypts or returns the prompt,
+model parameters or input proof. This is settlement-only transport, not a new
+generation. A cancelled run, expired delivery lease or paused host does not
+release occupied physical capacity; confirmed termination still does that.
+
+Owner controls first admit the host through the selected team's existing
+Computer boundary and fresh human authority, then recheck inside the write
+transaction. Pausing a physical resource may still affect its sibling
+connections after that admission. Resource locks precede host locks for these
+fanouts. Hidden other-team host IDs cannot select a mutation target.
+
+See [worker execution safety](../testing/worker-execution-safety.md) for the
+focused gates and required installed flows.

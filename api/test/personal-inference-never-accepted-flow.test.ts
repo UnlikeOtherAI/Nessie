@@ -167,7 +167,7 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
       },
       claim: async poll => {
         const claimed = await prisma.$transaction(tx => pollLocalInferenceAttempt(tx, {
-          ...poll, hostId: host.id, encryptionKeyRing: ring,
+          ...poll, hostId: host.id, hostEpoch: host.connectionEpoch, encryptionKeyRing: ring,
           authorizePersonalAttempt: async () => true,
         }))
         return { admission: claimed?.admission ?? null,
@@ -179,7 +179,8 @@ for (const mode of ['failed', 'fenced'] as const) dbTest(`${mode} ACK disposes o
           await prisma.$transaction(tx => reconcilePersonalInferenceAttemptInterruption(tx, control.attemptId))
         }
         return { state: await prisma.$transaction(tx => controlLocalInferenceAttempt({ ...control,
-          hostId: host.id, tx, authorizePersonalAttempt: async () => true, stillAuthorized: async () => true })) }
+          hostId: host.id, hostEpoch: host.connectionEpoch, tx,
+          authorizePersonalAttempt: async () => true, stillAuthorized: async () => true })) }
       }, heartbeat: async () => ({ serverTime: new Date().toISOString() }), frame: () => undefined,
       result: receipt => deliver('result', receipt), terminate: termination => deliver('termination', termination),
     }

@@ -14,6 +14,7 @@ import type { ConversationWatermark } from './execute/conversation-watermark.js'
 import type { ExecuteToolFn, ExecutedToolResult, PrepareToolFn } from './tool-batch.js'
 import type { OutputFinalizationReason } from './output-finalization.js'
 import type { ToolImageRef } from './tool-images.js'
+import { toolOperationIdentity, toolOperationCollision } from './tool-operation-identity.js'
 
 export type { OutputFinalizationReason } from './output-finalization.js'
 
@@ -45,6 +46,8 @@ export class RunDrainedError extends Error {
 
 /** One tool call that already ran, so a resumed batch does not run it again. */
 export type RecordedToolResult = {
+  /** Absent on historical receipts, which cannot prove exact argument replay. */
+  operationIdentity?: string
   knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
   evidenceRef?: string
   /** Kept so a replayed result is accounted by the breaker as it was the first time. */
@@ -179,12 +182,21 @@ export type ToolExecutionRecorder = {
 
 export const createToolExecutionRecorder = (input: {
   executeTool: ExecuteToolFn
+  normalizeToolName?: (name: string) => string
   /** Persist the updated record; called after each real execution settles. */
   onRecorded: () => Promise<void>
   prepareTool?: PrepareToolFn
   restored?: Record<string, RecordedToolResult>
 }): ToolExecutionRecorder => {
   const results = new Map<string, RecordedToolResult>(Object.entries(input.restored ?? {}))
+  const identities = new Map([...results].map(([id, result]) => [id, result.operationIdentity]))
+  const pending = new Map<string, Promise<ExecutedToolResult>>()
+  const admit = (name: string, args: Record<string, unknown>, id: string): string | null => {
+    const identity = toolOperationIdentity(name, args, input.normalizeToolName)
+    if (identities.has(id) && identities.get(id) !== identity) return null
+    identities.set(id, identity)
+    return identity
+  }
 
   // Persists run one at a time, in the order the records were taken.
   //
@@ -210,12 +222,18 @@ export const createToolExecutionRecorder = (input: {
   const record = async (
     toolName: string,
     toolCallId: string,
+    operationIdentity: string,
     result: ExecutedToolResult,
   ): Promise<ExecutedToolResult> => {
     // A suspension is not an execution: the tool never ran, and recording it
     // would make the resumed run skip the approval it is waiting for.
     if (result.pendingApproval || result.pendingInput) return result
+    if (result.operationIdentityConflict) {
+      identities.delete(toolCallId)
+      return result
+    }
     results.set(toolCallId, {
+      operationIdentity,
       ...(result.knowledgeDiscovery ? { knowledgeDiscovery: result.knowledgeDiscovery } : {}),
       ...(result.correctable ? { correctable: true as const } : {}),
       ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
@@ -238,14 +256,28 @@ export const createToolExecutionRecorder = (input: {
     return result
   }
   const { prepareTool } = input
+  const executeOnce = (name: string, id: string, identity: string, signal: AbortSignal | undefined,
+    execute: () => Promise<ExecutedToolResult>): Promise<ExecutedToolResult> => {
+    const already = results.get(id)
+    if (already) return Promise.resolve({ ...already, toolCallId: id })
+    const running = pending.get(id)
+    if (running) return running
+    const work = Promise.resolve().then(execute).then(result => record(name, id, identity, settled(signal, result)))
+      .finally(() => { pending.delete(id) })
+    pending.set(id, work)
+    return work
+  }
   return {
     executeTool: async (toolName, args, toolCallId, signal) => {
-      const already = results.get(toolCallId)
-      if (already) return { ...already, toolCallId }
-      return record(toolName, toolCallId, settled(signal, await input.executeTool(toolName, args, toolCallId, signal)))
+      const identity = admit(toolName, args, toolCallId)
+      if (!identity) return toolOperationCollision(toolName, toolCallId)
+      return executeOnce(toolName, toolCallId, identity, signal,
+        () => input.executeTool(toolName, args, toolCallId, signal))
     },
     prepareTool: prepareTool
       ? async (toolName, args, toolCallId) => {
+        const identity = admit(toolName, args, toolCallId)
+        if (!identity) return { execute: async () => toolOperationCollision(toolName, toolCallId), kind: 'execute' }
         const already = results.get(toolCallId)
         if (already) {
           return { execute: async () => ({ ...already, toolCallId }), kind: 'execute' }
@@ -253,7 +285,7 @@ export const createToolExecutionRecorder = (input: {
         const prepared = await prepareTool(toolName, args, toolCallId)
         if (prepared.kind === 'suspend') return prepared
         return {
-          execute: async (signal) => record(toolName, toolCallId, settled(signal, await prepared.execute(signal))),
+          execute: (signal) => executeOnce(toolName, toolCallId, identity, signal, () => prepared.execute(signal)),
           kind: 'execute',
         }
       }

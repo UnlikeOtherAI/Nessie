@@ -5,9 +5,8 @@ import test, { type TestContext } from 'node:test'
 import { connectHost, connectWorker, machineKeys, socketApp } from './local-inference-socket-harness.js'
 
 /**
- * Frames never touch Postgres: a host's frame is verified in memory and handed
- * to the worker watching its attempt. Every database call is counted here, so
- * a row or a notification per frame fails these tests.
+ * Frames recheck durable authority, but never store their payload or emit a
+ * database notification. Only the first frame stamps the attempt.
  */
 const fixture = async (t: TestContext, options: { workerSecret?: string | null } = {}) => {
   const keys = machineKeys()
@@ -25,6 +24,10 @@ const fixture = async (t: TestContext, options: { workerSecret?: string | null }
     $executeRaw: count('$executeRaw')(0),
     localInferenceChallenge: { updateMany: count('challenge.updateMany')({ count: 1 }) },
     localInferenceHost: { findFirst: count('host.findFirst')({ id: hostId }) },
+    localInferenceAttempt: {
+      findFirst: count('attempt.findFirst')({ id: attemptId }),
+      updateMany: count('attempt.updateMany')({ count: 1 }),
+    },
   }
   const prisma = {
     $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => { calls.push('$transaction'); return callback(tx) },
@@ -66,8 +69,10 @@ test('a watched frame reaches the worker within 50 ms with no row and no notific
     assert.equal(relayed.data, f.frame(sequence).data, 'The frame is relayed exactly as the host sent it.')
     assert.equal(relayed.final, sequence === 5)
   }
-  // The first frame stamps the attempt once; nothing else, and never a notify.
-  assert.deepEqual(f.calls, ['attempt.updateMany'])
+  assert.equal(f.calls.filter(name => name === 'attempt.updateMany').length, 1)
+  assert.equal(f.calls.filter(name => name === 'attempt.findFirst').length, 5)
+  assert.equal(f.calls.filter(name => name === 'host.findFirst').length, 5)
+  assert.equal(f.calls.includes('$executeRaw'), false)
 })
 
 test('a frame nobody watches is dropped, and only its watcher hears its own attempt', async (t) => {

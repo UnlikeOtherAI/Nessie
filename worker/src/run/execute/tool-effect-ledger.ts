@@ -9,6 +9,7 @@ import type {
 } from '../tool-batch.js'
 import type { RecordedToolResult } from '../loop-resume.js'
 import { PREPARED_TOOL_CALL_ID_PREFIX } from './prepared-card-call.js'
+import { toolOperationIdentity, toolOperationCollision } from '../tool-operation-identity.js'
 import { claimDispatch, settleDispatch, loadEffect, TOOL_EFFECT_STATES, type EffectRow } from './tool-effect-store.js'
 export { TOOL_EFFECT_STATES } from './tool-effect-store.js'
 
@@ -117,7 +118,9 @@ const readRecordedResult = (row: EffectRow): RecordedToolResult | null => {
 const asRecorded = (
   toolName: string,
   result: ExecutedToolResult,
+  operationIdentity: string,
 ): RecordedToolResult => ({
+  operationIdentity,
   ...(result.correctable ? { correctable: true as const } : {}),
   // References only; `buildToolImagesMessage` re-checks their shape on replay.
   ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
@@ -149,6 +152,7 @@ const idCollision = (
   claimedToolName: string,
   toolCallId: string,
 ): ExecutedToolResult => ({
+  operationIdentityConflict: true,
   inputSummary: `${toolName} (tool-call id collision)`,
   output:
     `The tool-call id \`${toolCallId}\` was already used in this run for a call to `
@@ -290,14 +294,19 @@ export const createToolEffectLedger = (
     row: EffectRow,
     toolName: string,
     toolCallId: string,
+    args: Record<string, unknown>,
   ): ExecutedToolResult => {
     // The id guard, before any state is read. `(run_id, tool_call_id)` is
     // unique, so a stored name that is not this call's means the provider
     // reused an id: this row describes somebody else's call and answers
     // nothing about this one. An empty stored name is an older row this module
     // wrote before it recorded one, and is trusted as before.
-    if (row.toolName && row.toolName !== toolName) {
+    if (row.toolName && scope.normalizeToolName(row.toolName) !== scope.normalizeToolName(toolName)) {
       return idCollision(toolName, row.toolName, toolCallId)
+    }
+    if (!row.operationIdentity) return unknownOutcome(row.toolName || toolName, toolCallId)
+    if (row.operationIdentity !== toolOperationIdentity(toolName, args, scope.normalizeToolName)) {
+      return toolOperationCollision(toolName, toolCallId)
     }
     if (OBSERVED_STATES.has(row.state)) {
       const recorded = readRecordedResult(row)
@@ -331,9 +340,10 @@ export const createToolEffectLedger = (
         ? ClientsCrmRecordWriteInputSchema.safeParse(args) : null
       const argumentHash = recordWrite?.success ? clientsRecordCreateArgumentsHash({ ...recordWrite.data,
         record: decodeCrmRevisionFields(recordWrite.data.record) }) : null
-      if (await claimDispatch(prisma, scope.runId, toolCallId, toolName, argumentHash)) break
+      if (await claimDispatch(prisma, scope.runId, toolCallId, toolName, argumentHash,
+        toolOperationIdentity(toolName, args, scope.normalizeToolName))) break
       const row = await loadEffect(prisma, scope.runId, toolCallId)
-      if (row) return answerFromRow(row, toolName, toolCallId)
+      if (row) return answerFromRow(row, toolName, toolCallId, args)
     }
     let result: ExecutedToolResult
     try {
@@ -377,7 +387,7 @@ export const createToolEffectLedger = (
     // honest: `failed` is a failure the tool REPORTED, and is the only thing
     // that ever writes it.
     await settleDispatch(prisma, scope.runId, toolCallId, {
-      result: asRecorded(toolName, result),
+      result: asRecorded(toolName, result, toolOperationIdentity(toolName, args, scope.normalizeToolName)),
       state: result.success ? TOOL_EFFECT_STATES.completed : TOOL_EFFECT_STATES.failed,
     })
     return result
@@ -386,9 +396,10 @@ export const createToolEffectLedger = (
   const answerBeforeAuthorizing = async (
     toolName: string,
     toolCallId: string,
+    args: Record<string, unknown>,
   ): Promise<ExecutedToolResult | null> => {
     const row = await loadEffect(prisma, scope.runId, toolCallId)
-    return row ? answerFromRow(row, toolName, toolCallId) : null
+    return row ? answerFromRow(row, toolName, toolCallId, args) : null
   }
 
   /**
@@ -419,7 +430,7 @@ export const createToolEffectLedger = (
       if (!claimable(toolName, toolCallId)) {
         return seams.executeTool(toolName, args, toolCallId, signal)
       }
-      const answer = await answerBeforeAuthorizing(toolName, toolCallId)
+      const answer = await answerBeforeAuthorizing(toolName, toolCallId, args)
       if (answer) return answer
       return dispatch(toolName, toolCallId, args, () => seams.executeTool(toolName, args, toolCallId, signal))
     },
@@ -428,7 +439,7 @@ export const createToolEffectLedger = (
         if (!claimable(toolName, toolCallId)) {
           return prepareTool(toolName, args, toolCallId)
         }
-        const answer = await answerBeforeAuthorizing(toolName, toolCallId)
+        const answer = await answerBeforeAuthorizing(toolName, toolCallId, args)
         if (answer) return { execute: async () => answer, kind: 'execute' }
         const prepared = await prepareTool(toolName, args, toolCallId)
         if (prepared.kind === 'suspend') return prepared

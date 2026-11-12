@@ -41,7 +41,7 @@ export class LocalModelContextError extends Error {
  * report. Only a model the host currently reports without one can take it; a
  * reported context is the provider's and is never overridden here.
  */
-export const enterModelContext = async (prisma: PrismaClient, input: {
+export const enterModelContext = async (prisma: Db, input: {
   organizationId: string; custodianUserId: string; hostId: string; modelName: string; contextTokens: number
 }): Promise<void> => {
   const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,

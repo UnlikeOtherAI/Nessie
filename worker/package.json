@@ -100,6 +100,7 @@
     "test:credit-budget": "node --test --test-concurrency=1 --import tsx src/control/run-credit-budget.test.ts",
     "test:provider-admission": "node --test --test-concurrency=1 --import tsx src/run/error-classification.test.ts src/run/inference-retry.test.ts",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx \"src/task-sets/*.test.ts\"",
+    "test:execution-safety": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/loop-resume.test.ts src/run/execute/tool-replay-identity.test.ts src/run/execute/tool-effect-ledger.test.ts src/run/execute/explicit-goal-dispatch.test.ts test/db/specialist-original-authority.test.ts src/task-sets/recovery.test.ts src/task-sets/processor.test.ts",
     "test:website-chat-crm": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/website-chat-crm-capture.test.ts",
     "test:website-chat-agent": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/website-chat-run.test.ts test/db/website-chat-wake.test.ts",
     "test:db": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"test/db/*.test.ts\"",

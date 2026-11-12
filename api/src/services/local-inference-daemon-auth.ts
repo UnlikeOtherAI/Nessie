@@ -31,6 +31,19 @@ export type LocalInferenceDaemonAuthorization = {
   personalAuthority?: ExecutorPersonalDaemonAuthority | ExecutorPersonalReceiptAuthority
 }
 
+/** Renew a live personal proof for the retained socket identity, never a replacement host's identity. */
+export const refreshLocalInferenceDaemonAuthorization = async (
+  prisma: PrismaClient, authorization: LocalInferenceDaemonAuthorization,
+  options: { config?: NessieConfig; humanAuthority?: HumanAuthorityAdmission },
+): Promise<LocalInferenceDaemonAuthorization | null> => {
+  if (authorization.personalAuthority?.kind !== 'personal_live') return authorization
+  if (!options.config || !authorization.executorConnectionEpoch) return null
+  const personalAuthority = await authorizeExecutorPersonalDaemon(prisma, authorization.host,
+    { executorConnectionEpoch: authorization.executorConnectionEpoch }, options.config,
+    { humanAuthority: options.humanAuthority })
+  return personalAuthority ? { ...authorization, personalAuthority } : null
+}
+
 type ExecutorConnection = {
   activeConnectionEpoch: bigint
   id: string
@@ -127,7 +140,7 @@ export const authorizeLocalInferenceDaemon = async (
   }
 }
 
-/** Recheck the executor fence inside any local-inference write transaction. */
+/** Recheck the retained host identity as well as its parent inside every write transaction. */
 export const executorLocalInferenceDaemonStillAuthorized = async (
   tx: Prisma.TransactionClient,
   authorization: LocalInferenceDaemonAuthorization,
@@ -139,14 +152,18 @@ export const executorLocalInferenceDaemonStillAuthorized = async (
     }
     return executorPersonalDaemonStillAuthorized(tx, authorization.host, authorization.personalAuthority)
   }
-  if (authorization.executorConnectionEpoch === null) return true
+  const host = authorization.host
+  const receipt = host.role === 'local_cli' && (purpose === 'result' || purpose === 'termination')
+  const current = await tx.localInferenceHost.findFirst({ where: {
+    id: host.id, organizationId: host.organizationId, custodianUserId: host.custodianUserId,
+    transport: host.transport, role: host.role, executorId: host.executorId,
+    publicKey: host.publicKey, publicKeyFingerprint: host.publicKeyFingerprint, revokedAt: null,
+    ...(!receipt ? { connectionEpoch: host.connectionEpoch,
+      ...(host.role === 'local_cli' ? { cliWithdrawnAt: null } : {}) } : {}),
+  }, select: { id: true } })
+  if (!current) return false
+  if (host.transport === 'desktop') return authorization.executorConnectionEpoch === null
   const executor = await currentExecutor(tx, authorization.host)
-  if (executor === null || executor.activeConnectionEpoch.toString() !== authorization.executorConnectionEpoch) {
-    return false
-  }
-  // A withdrawn engine advanced its epoch: the socket of the old one takes no
-  // more work. Receipts of what it already ran still settle.
-  if (authorization.host.role !== 'local_cli' || purpose === 'result' || purpose === 'termination') return true
-  return await tx.localInferenceHost.count({ where: { id: authorization.host.id, revokedAt: null,
-    cliWithdrawnAt: null, connectionEpoch: authorization.host.connectionEpoch } }) === 1
+  return executor !== null && executor.activeConnectionEpoch.toString() === authorization.executorConnectionEpoch
+    && executor.machinePublicKey === authorization.machinePublicKey
 }

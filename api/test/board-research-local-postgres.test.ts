@@ -110,7 +110,7 @@ const accept = async (f: Awaited<ReturnType<typeof fixture>>, beforeControl?: ()
   const originalHost = await prepareLocalInferenceBindingActivation(f.prisma, f.source, { humanAuthority: f.authority.admission })
   const boardResearch = await prepareBoardResearchAttemptCandidates(f.prisma, { hostId: f.host.id,
     humanAuthority: f.authority.admission })
-  const lease = await f.prisma.$transaction(tx => pollLocalInferenceAttempt(tx, {
+  const lease = await f.prisma.$transaction(tx => pollLocalInferenceAttempt(tx, { hostEpoch: f.host.connectionEpoch,
     hostId: f.host.id, requestId: randomUUID(), encryptionKeyRing: ring, boardResearch }))
   assert.ok(lease?.dispatchFence)
   const request = lease.request as unknown as LocalInferenceAttemptRequest
@@ -125,7 +125,8 @@ const accept = async (f: Awaited<ReturnType<typeof fixture>>, beforeControl?: ()
   const controlAuthority = await prepareBoardResearchAttemptCandidates(f.prisma, { hostId: f.host.id,
     attemptId: request.attemptId, humanAuthority: f.authority.admission })
   await beforeControl?.()
-  assert.equal(await f.prisma.$transaction(tx => controlLocalInferenceAttempt({ tx, hostId: f.host.id,
+  assert.equal(await f.prisma.$transaction(tx => controlLocalInferenceAttempt({
+    tx, hostEpoch: f.host.connectionEpoch, hostId: f.host.id,
     attemptId: request.attemptId, dispatchFence: lease.dispatchFence!, stillAuthorized: stillAuthorized(tx),
     boardResearch: controlAuthority })), expected)
   return { request, lease, stillAuthorized }
@@ -225,7 +226,8 @@ test('a model receipt remains durable when the sponsor is revoked after acceptan
       attemptId: attempt.id, humanAuthority: f.authority.admission })
     // The supported fixture host may finish the accepted generation; it does not regain sponsor authority.
     await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: { enabled: false } })
-    assert.equal(await f.prisma.$transaction(tx => controlLocalInferenceAttempt({ tx, hostId: f.host.id,
+    assert.equal(await f.prisma.$transaction(tx => controlLocalInferenceAttempt({
+      tx, hostEpoch: f.host.connectionEpoch, hostId: f.host.id,
       attemptId: attempt.id, dispatchFence: accepted.lease.dispatchFence!, boardResearch: renewal,
       stillAuthorized: accepted.stillAuthorized(tx) })), 'fenced')
     await receipt(f, accepted)
@@ -247,7 +249,7 @@ test('revocation between original preparation and host pickup holds the queued i
     const boardResearch = await prepareBoardResearchAttemptCandidates(f.prisma, { hostId: f.host.id,
       humanAuthority: f.authority.admission })
     await f.prisma.agentTrigger.update({ where: { id: f.trigger.id }, data: { enabled: false } })
-    const poll = () => f.prisma.$transaction(tx => pollLocalInferenceAttempt(tx, {
+    const poll = () => f.prisma.$transaction(tx => pollLocalInferenceAttempt(tx, { hostEpoch: f.host.connectionEpoch,
       hostId: f.host.id, requestId: randomUUID(), encryptionKeyRing: ring, boardResearch }))
     assert.equal(await poll(), null)
     assert.equal(await poll(), null)
@@ -316,7 +318,8 @@ for (const change of ['content', 'foreign_team', 'unknown_private_author', 'know
         data: { connectionEpoch: { increment: 1 } } })
       if (change === 'binding_revision') await f.prisma.agentLocalInferenceBinding.update({ where: { id: f.binding.id },
         data: { revision: { increment: 1 } } })
-      assert.equal(await f.prisma.$transaction(tx => pollLocalInferenceAttempt(tx, { hostId: f.host.id,
+      assert.equal(await f.prisma.$transaction(tx => pollLocalInferenceAttempt(tx, {
+        hostEpoch: f.host.connectionEpoch, hostId: f.host.id,
         requestId: randomUUID(), encryptionKeyRing: ring, boardResearch })), null)
       const held = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attempt.id } })
       assert.equal(held.state, 'queued')

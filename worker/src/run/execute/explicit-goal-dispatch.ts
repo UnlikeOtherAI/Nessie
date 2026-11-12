@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { isLocalProgramInspection } from '../local-program-catalog.js'
 import type { createCatalogDispatch } from './catalog-dispatch.js'
 
 type Dispatch = ReturnType<typeof createCatalogDispatch>
@@ -23,8 +24,7 @@ export const gateExplicitGoalDispatch = (
     if (name === 'create_goal') return true
     // Catalogue metadata can clarify the request. A local-computers server
     // inspection can read external state, so it waits for the Goal binding.
-    if (name === TOOL_CATALOG_NAME && !(args['action'] === 'open'
-      && args['capabilityId'] === 'local-computers' && typeof args['server'] === 'string')) return true
+    if (name === TOOL_CATALOG_NAME && !isLocalProgramInspection(args)) return true
     const run = await prisma.run.findUnique({ where: { id: runId }, select: { goalOwnerId: true } })
     return Boolean(run?.goalOwnerId)
   }
