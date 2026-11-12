@@ -48,6 +48,7 @@
   "dev": {
     "title": "Følg med og svar i Dev",
     "intro": "<strong>Dev</strong> lister kodearbejdet på hver computer, du kan nå: arbejde agenter har startet, og arbejde du selv har startet. Åbn en session for at se dens samtale og, for et almindeligt kommandovindue, dets live-skærm.",
+    "first": "Indtil en computer er forbundet, viser Dev én skærm, der siger det, med en knap til <strong>Admin › Computere</strong>. Der installerer du Nessie Computer og tilføjer din maskine.",
     "sections": "Listen har fire dele. <strong>Computere</strong> viser hver maskine og hvor meget af dit arbejde der er på den; åbn en for dens aflæsninger og, på dine egne computere, Claude Code- og Codex-grænserne. <strong>Aktive sessioner</strong> er det, der kører, med alt, der kræver dig først. <strong>Inaktive sessioner</strong> og <strong>Færdige sessioner</strong> starter sammenfoldet.",
     "rollout": "Dev rulles ud til teams i etaper. Ser du den ikke i din sidemenu endnu, så åbn <strong>Admin › Computere</strong>, vælg computeren, og derefter <strong>Sessioner → Følg</strong>: det er samme side med samme knapper."
   },

@@ -48,6 +48,7 @@
   "dev": {
     "title": "Suivre et répondre dans Dev",
     "intro": "<strong>Dev</strong> liste le travail de code sur chaque ordinateur que vous pouvez atteindre : le travail lancé par les agents, et celui que vous avez lancé vous-même. Ouvrez une session pour voir sa conversation et, pour une simple fenêtre de commandes, son écran en direct.",
+    "first": "Tant qu’aucun ordinateur n’est connecté, Dev affiche un seul écran qui le dit, avec un bouton vers <strong>Admin › Ordinateurs</strong>. C’est là que vous installez Nessie Computer et ajoutez votre machine.",
     "sections": "La liste comporte quatre parties. <strong>Ordinateurs</strong> affiche chaque machine et la part de votre travail qui s’y trouve ; ouvrez-en une pour ses relevés et, sur vos propres ordinateurs, les limites de Claude Code et de Codex. <strong>Sessions actives</strong> montre ce qui tourne, avec ce qui a besoin de vous en premier. <strong>Sessions inactives</strong> et <strong>Sessions terminées</strong> sont repliées au départ.",
     "rollout": "Dev arrive progressivement dans les équipes. Si vous ne la voyez pas encore dans votre menu latéral, ouvrez <strong>Admin › Ordinateurs</strong>, choisissez l’ordinateur, puis <strong>Sessions → Suivre</strong> : c’est la même page, avec les mêmes boutons."
   },

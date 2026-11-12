@@ -48,6 +48,7 @@
   "dev": {
     "title": "Figyelés és válaszadás a Dev-ben",
     "intro": "A <strong>Dev</strong> felsorolja a kódolási munkát minden olyan számítógépen, amelyet elér: azt, amelyet az ügynökök indítottak, és azt, amelyet Ön maga indított. Nyisson meg egy munkamenetet, és lássa a beszélgetését, egy sima parancsablak esetén pedig az élő képernyőjét.",
+    "first": "Amíg nincs számítógép csatlakoztatva, a Dev egyetlen képernyőt mutat, amely ezt közli, egy gombbal, amely az <strong>Admin › Számítógépek</strong> menüponthoz visz. Ott telepítheti a Nessie Computert, és adhatja hozzá a gépét.",
     "sections": "A lista négy részből áll. A <strong>Számítógépek</strong> minden gépet mutat, és azt, mennyi az Ön munkája rajta; egyet megnyitva láthatja a mérőszámait, saját számítógépein pedig a Claude Code és a Codex korlátait. Az <strong>Aktív munkamenetek</strong> a futó munkákat mutatja, az Önre váró dolgokkal az élen. Az <strong>Inaktív munkamenetek</strong> és a <strong>Befejezett munkamenetek</strong> összecsukva indulnak.",
     "rollout": "A Dev fokozatosan jut el a csapatokhoz. Ha még nem látja az oldalsávban, nyissa meg az <strong>Admin › Számítógépek</strong> menüpontot, válassza ki a számítógépet, majd a <strong>Munkamenetek → Figyelés</strong> lehetőséget: ugyanez az oldal, ugyanazokkal a gombokkal."
   },

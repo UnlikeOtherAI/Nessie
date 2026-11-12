@@ -219,6 +219,21 @@ the header, so a hundred saved conversations cannot bury the two tasks that
 are running. An empty one is left out. Older work behind the page that was
 read is loaded from Finished, the section the oldest work belongs to.
 
+## Before a computer is connected
+
+A reader who can reach no computer — none of their own, none shared with them
+— has nothing to watch, so Dev does not pretend otherwise. The dashboard is
+the shared `SetupDoorway`: what Dev shows, that it needs a machine running
+Nessie Computer, one button named for the place that sets one up (“Set up in
+Admin › Computers”) and the guide. It opens the Computers home, whose
+first-time guide holds the install and connect steps; Dev repeats none of
+them. The menu keeps Computer dashboard and Failing CI, says that no computer
+is connected, and leaves the session sections out, because they could only
+say that nothing runs on computers the reader does not have. Failing CI still
+works: it reads the team's GitHub app, never a computer, and shows the same
+doorway to Admin › Apps and connections while GitHub is not connected. The
+rules are [setup flows](setup-flows.md).
+
 ## What a computer says about itself — not yet
 
 The Computers fold shows a machine's name, whether it is answering and how

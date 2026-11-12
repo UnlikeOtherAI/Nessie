@@ -97,6 +97,6 @@ an empty screen.
 
 - Draw every step in a fixture and photograph it at 1280 and 390 px
   ([UI design skill](../../skills/ui-design/SKILL.md) §6). The Computers flow
-  is `test:e2e:computers-home`; Dev's doorway is `test:e2e:computer-dashboard`.
+  is `test:e2e:computers-home`; the doorways are `test:e2e:setup-doorway`.
 - Read each quoted label against the shipped program before the change
   merges.
