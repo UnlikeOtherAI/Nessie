@@ -154,7 +154,7 @@ for (const [device, options] of Object.entries({
         await page.evaluate(() => window.__nessieToggleAccountMenu())
       } else await avatar.click()
       const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
-      await menu.getByRole('button', { name: 'Update', exact: true }).click()
+      await menu.getByRole('button', { name: 'Update Nessie', exact: true }).click()
       await popup().waitFor()
       await popup().getByText('1.0.1', { exact: true }).waitFor()
       await popup().getByRole('button', { name: decline, exact: true }).click()
