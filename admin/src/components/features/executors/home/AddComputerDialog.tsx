@@ -15,7 +15,7 @@ import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest 
 import { CopyAddress } from './CopyAddress'
 import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { ExampleScreen } from './ExampleScreen'
-import { NESSIE_COMPUTER_DEFAULT_SERVER, OpenNessieComputer } from './OpenNessieComputer'
+import { OpenNessieComputer, usesCustomNessieServer } from './OpenNessieComputer'
 import { InstallTerminal } from './InstallTerminal'
 
 export type { AddConnection, FoundComputer, ShareChoice } from './AddComputerConnectSteps'
@@ -220,11 +220,11 @@ const AddComputerFlow = ({
             <Heading text={t('add.code.text')} title={t('add.code.title')} />
             <ol className="grid gap-2 text-sm text-[color:var(--tx2)]">
               {/* Nessie Computer asks for Nessie's own server unless told otherwise; another is one step more. */}
-              {(nessieAddress === NESSIE_COMPUTER_DEFAULT_SERVER
+              {(!usesCustomNessieServer(nessieAddress)
                 ? ['open', 'addTeam', 'copy'] as const : ['open', 'addTeam', 'address', 'copy'] as const).map((key, index) => (
                 <li className="flex gap-2" key={key}>
                   <span className="font-semibold text-[color:var(--tx)]">{index + 1}.</span>
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <Trans components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
                       i18nKey={`add.code.steps.${key}`} ns="computersHome" />
                   </span>

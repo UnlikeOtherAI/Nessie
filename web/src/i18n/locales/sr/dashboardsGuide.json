@@ -8,7 +8,7 @@
   "where": {
     "title": "Gde ih pronaći",
     "items": [
-      "U <strong>Projekti</strong>, proširite projekat i izaberite <strong>Kontrolne table</strong>. Stranica navodi kontrolne table projekta, sa <strong>Pretraži kontrolne table</strong> iznad spiska.",
+      "U <strong>Projekti</strong>, proširite projekat i izaberite <strong>Kontrolne table</strong>. Stranica navodi kontrolne table projekta, sa <strong>Pretraži kontrolne table</strong> iznad spiska. Страница приказује прегледе уживо. Проширите контролне табле у менију пројекта да бисте директно отворили таблу.",
       "<strong>Pregled</strong> projekta ima pločicu <strong>Kontrolne table</strong> koja otvara isti spisak, i jednu živu pločicu za svaku kontrolnu tablu sa njenim imenom ispod. Izaberite pločicu da otvorite tu kontrolnu tablu.",
       "U razgovoru, kontrolna tabla koju agent prikaže pojavljuje se kao mali živi pregled u poruci. Izaberite pregled da otvorite kontrolnu tablu pored razgovora; pogledajte <share>Podelite jednu u razgovoru</share>.",
       "Na otvorenoj kontrolnoj tabli, <strong>Dizajner kontrolnih tabli</strong> otvara razgovor u kome se kontrolna tabla pravi i menja."

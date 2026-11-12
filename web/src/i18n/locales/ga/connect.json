@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Na nasca a chuir tú a fheiceáil agus a dhínascadh",
-    "body": "Liostáiltear gach aip nasctha in Nessie faoi <strong>Socruithe › Slándáil › Cláir logáilte isteach mar thú</strong>, leis an méid is féidir léi a dhéanamh, na foirne a shroicheann sí agus an uair a úsáideadh den chéad uair í. Cúlghairmeann Cealaigh ar an toirt é. Feiceann úinéir na heagraíochta gach nasc san eagraíocht, agus is féidir leis nascadh a chasadh as go hiomlán faoi <strong>Admin › Slándáil › Cláir logáilte isteach mar dhaoine</strong>."
+    "body": "Liostáiltear gach aip nasctha in Nessie faoi <strong>Socruithe › Slándáil › Nessie MCP</strong>, leis an méid is féidir léi a dhéanamh, na foirne a shroicheann sí agus an uair a úsáideadh den chéad uair í. Cúlghairmeann Cealaigh ar an toirt é. Feiceann úinéir na heagraíochta gach nasc san eagraíocht, agus is féidir leis nascadh a chasadh as go hiomlán faoi <strong>Admin › Slándáil › Nessie MCP</strong>. Tá na heochracha rochtana sa chéad chluaisín faoi Shlándáil."
   },
   "trouble": {
     "heading": "Má théann rud éigin mícheart",

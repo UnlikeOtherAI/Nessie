@@ -49,7 +49,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
     '/admin/agents', '/admin/agent-store', '/admin/site-agents', '/admin/apps', '/admin/computers', '/admin/automations',
     '/admin/overview', '/admin/people', '/admin/teams', '/admin/phone-numbers', '/admin/email-addresses',
     '/admin/organisation',
-    '/admin/models', '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing',
+    '/admin/models', '/admin/connections', '/admin/usage', '/admin/billing',
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/super-users',
     '/admin/advanced/access-rules', '/admin/advanced/skills',
     '/admin/advanced/pricing', '/admin/advanced/models', '/admin/advanced/model-profiles',

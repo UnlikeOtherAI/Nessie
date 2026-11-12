@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Seeing and disconnecting what you connected",
-    "body": "Every connected app is listed in Nessie under <strong>Settings › Security › Programs signed in as you</strong>, with what it may do, which teams it reaches and when it was last used. Revoke ends it at once. An organization owner sees every connection in the organization, and can turn connecting off entirely, under <strong>Admin › Security › Programs signed in as people</strong>."
+    "body": "Every connected app is listed in Nessie under <strong>Settings › Security › Nessie MCP</strong>, with what it may do, which teams it reaches and when it was last used. Revoke ends it at once. An organization owner sees every connection in the organization, and can turn connecting off entirely, under <strong>Admin › Security › Nessie MCP</strong>. Access keys are in the first Security tab."
   },
   "trouble": {
     "heading": "If something goes wrong",

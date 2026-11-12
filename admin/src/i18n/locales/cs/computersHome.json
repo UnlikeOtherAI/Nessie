@@ -124,7 +124,8 @@
     "syncing": "Drží vaše dokumenty ve složce"
   },
   "connectRow": {
-    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Připojit tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo tady stiskněte Přidat počítač a kód zadejte. Na vlastním serveru Nessie vaší organizace je jeho adresa <addr/>.",
+    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Připojit tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo tady stiskněte Přidat počítač a kód zadejte.",
+    "serverAddress": "Na vlastním serveru Nessie vaší organizace je jeho adresa <addr/>.",
     "then": "Pak ho připojte",
     "step2": "Krok 2 · Připojte ho k Nessie"
   },

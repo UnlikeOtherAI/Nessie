@@ -17,7 +17,7 @@
   "cli": "Öffnen Sie nach der Installation ein neues Terminal und prüfen Sie den Befehl.",
   "pair": {
     "heading": "Ein Team verbinden",
-    "intro": "Fügen Sie den Computer mit dem Code aus der App dem gewünschten Team in Nessie hinzu. Prüfen Sie die Zugriffsrechte, bevor Agenten arbeiten.",
+    "intro": "Fügen Sie den Computer mit dem Code aus der App dem gewünschten Team in Nessie hinzu. Prüfen Sie die Zugriffsrechte, bevor Agenten arbeiten. Kopieren Sie bei einem Unternehmensserver mit eigener Adresse die Adresse unter Administration › Computer.",
     "permissions": "Ein neues Team darf Apps von UnlikeOtherAI, Claude Code, Codex und T3 Code ausführen. Bei jedem anderen Programm fragt Nessie zuerst auf dem Computer nach. Dort können Sie „Einmal erlauben“, „Immer erlauben“ oder „Nicht erlauben“ wählen. Alle lokal installierten Apps sind verfügbar, bis Sie sie deaktivieren. Ordner, Programme, Websites und lokale Apps werden unter „Zugriff“ nur auf diesem Computer eingestellt. Nessie kann sie nicht ändern. Nessie bestimmt, welche Personen und Agenten im Team den Computer nutzen dürfen. Änderungen gelten sofort, ohne Neustart.",
     "next": "Geben Sie dem Computer als Nächstes eine Aufgabe: Unter <development>Entwicklung</development> erfahren Sie, wie ein Agent den Computer nutzt, Tickets dorthin sendet und Coding-Sitzungen beantwortet. Wie Sie Agenten mit Codex, Claude Code oder einem dort bereitgestellten Modell betreiben, erfahren Sie unter <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>."
   },

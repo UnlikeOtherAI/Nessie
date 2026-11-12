@@ -72,6 +72,13 @@ where it belongs and listed here so nothing hides:
   entries in `admin/test/navigation-gates.test.ts`: each is one conversion
   away from deletion, and the gate refuses new entries.
 
+## Search in the sidebar
+
+The rail omits its Search section when the web top bar or the native tablet
+toolbar already gives direct access to search. If neither is visible, the
+Search entry remains. The shared `/search` results page and phone navigation
+remain available; the top search field still opens full results.
+
 ## Clients configuration in Admin
 
 Channels (`/comms/accounts`, including details and the connect flow), Saved
@@ -86,7 +93,7 @@ The Admin sidebar starts directly with Agents, without a static Admin heading;
 its navigation landmark retains the accessible name Admin.
 
 Admin uses flat, direct content homes: Agents, Workflows, Computers, Usage + Billing,
-Security, Access keys, Apps and connections, Preferences, Appearance, People,
+Security, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins), Advanced and Super users. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
@@ -117,8 +124,10 @@ its own workspace without a Documents/Memories switch. The Agents header keeps
 New agent as its creation action. Workflows sits between Agents and Computers
 in the Admin menu, opens `/admin/automations?tab=workflows`, and carries the
 failed-workflow count. Schedules and triggers and Batch jobs remain available
-on that existing Automations surface. Security and key scope choices retain a
-labelled Personal/Organisation selector beside the page's own data tabs.
+on that existing Automations surface. Security retains its labelled Personal/Organisation selector. Its first tab
+is Access keys and its second is Nessie MCP; sessions or the audit log come
+last, with organisation SSO kept before the audit log. Existing key URLs
+redirect to the Access keys tab while preserving scope and status filters.
 Usage, customer billing and operational telemetry keep their existing
 separate routes, data and entitlement gates under the combined home.
 Computers is one shared Admin doorway because Admin and Your settings show the

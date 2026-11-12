@@ -74,8 +74,8 @@ export const TriggerDetailPage = () => {
     return (
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader backLabel={t('detail.backToAutomations')} onBack={backToList} title={t('detail.trigger')} />
-        <QueryState
-          className="flex flex-1 items-center justify-center"
+        <QueryState loadingVariant="detail"
+          className="p-6"
           emptyLabel={t('detail.notFound')}
           errorLabel={isOrganizationAdmin
             ? t('detail.loadFailed')

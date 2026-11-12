@@ -140,7 +140,7 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     // filtered trail is an address an entry's doorways can write.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['tab', 'actor', 'action', 'outcome', 'from', 'to', 'team', 'project'] },
+    intent: { state: ['tab', 'scope', 'status', 'actor', 'action', 'outcome', 'from', 'to', 'team', 'project'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/security$/,
     root: adminRoot,

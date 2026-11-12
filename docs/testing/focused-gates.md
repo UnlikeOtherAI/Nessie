@@ -958,3 +958,27 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Sidebar search visibility
+
+`node admin/e2e/navigation/sidebar-search.mjs` runs a local headless check of
+the real rail and top search control: the redundant rail entry is hidden only
+when search is directly visible, the top search field remains usable, and
+phone navigation stays separate.
+
+
+## Dashboard discovery and Security tabs
+
+`node admin/e2e/dashboard-designer/discovery.mjs` exercises the real SPA with
+fixture HTTP data at desktop and phone widths: dashboard previews, navigation,
+creation and tree discovery; Security tab order; saved-key redirects and filters;
+the personal add-key doorway; and computer detail's pending skeleton, failure
+and Retry. It captures no screenshots.
+
+
+## Skeleton loading states
+
+`DATABASE_URL=… pnpm exec turbo run test:ui:loading-states --filter=@nessie/admin`
+runs local component checks for QueryState's skeleton shapes, accessible loading
+labels, error/retry separation and PageArrival's existing handoff. UI checks do
+not run in CI. Computer detail uses the detail variant of the same loader.

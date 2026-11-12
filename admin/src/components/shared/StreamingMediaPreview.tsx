@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../primitives/Skeleton'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getBaseUrl } from '../../lib/api-client'
@@ -64,7 +65,9 @@ export const StreamingMediaPreview = ({ path, token, kind, filename, fallback }:
     }
   }, [attempt, path, token])
   if (failed) return <>{fallback}</>
-  if (!source) return <p className="w-full py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
+  if (!source) return <div aria-label={t('loadingPreview')} className="w-full py-4" role="status">
+    <SkeletonBlock className={kind === 'audio' ? 'h-12 w-full' : 'aspect-video w-full'} />
+  </div>
   return kind === 'audio'
     ? <audio aria-label={filename} className="mx-auto my-8 w-full max-w-md" controls preload="metadata"
         onError={event => mediaError(event.currentTarget)} onLoadedMetadata={event => mediaReady(event.currentTarget)}

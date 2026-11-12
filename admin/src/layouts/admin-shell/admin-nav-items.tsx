@@ -57,7 +57,7 @@ export type AdminNavItem = {
 };
 
 export type AdminNavGroupId =
-  | 'agents' | 'workflows' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
+  | 'agents' | 'workflows' | 'computers' | 'billing' | 'security' | 'connections'
   | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses'
   | 'advanced' | 'superUsers';
 
@@ -172,17 +172,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ({ canManageOrganization, isAdmin, isOwner }) => isOwner || isAdmin || canManageOrganization,
         leading: { icon: 'security' }, scopeHint: 'organisation',
       },
-    ],
-  },
-  {
-    id: 'keys',
-    heading: 'Access keys',
-    leading: { icon: 'lock' },
-    navigationMode: 'scope',
-    collapsedByDefault: true,
-    items: [
-      personalAdminItem('keys'),
-      { path: '/admin/keys', label: 'Keys', organizationAdminOnly: true, leading: { icon: 'lock' }, scopeHint: 'teamOrOrganisation' },
     ],
   },
   {

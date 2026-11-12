@@ -1,3 +1,4 @@
+import { Skeleton } from '../primitives/Skeleton'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createReleaseNotesReader, type ReleaseNote } from '../../lib/admin-release-notes'
@@ -35,7 +36,9 @@ export const AdminReleaseNotes = ({ current, target }: { current?: string | null
         </ul>
       </article>)}
     </div>
-    {state.loading ? <p className="mt-4 text-sm" role="status">{t('adminUpdate.notesLoading')}</p> : null}
+    {state.loading && !notes.length ? <div aria-label={t('adminUpdate.notesLoading')} className="mt-4" role="status">
+      <Skeleton variant="feed" />
+    </div> : null}
     {state.failed ? <p className="mt-4 text-sm text-[color:var(--danger)]" role="alert">{t('adminUpdate.notesFailed')}</p> : null}
     {!state.loading && !state.failed && !notes.length
       ? <p className="text-sm">{t(state.available ? 'adminUpdate.notesEmpty' : 'adminUpdate.notesUnavailable')}</p> : null}

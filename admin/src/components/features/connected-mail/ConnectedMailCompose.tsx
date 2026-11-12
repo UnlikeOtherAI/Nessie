@@ -1,3 +1,4 @@
+import { GmailDraftReadState } from './GmailDraftReadState'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -443,14 +444,8 @@ export const ConnectedMailCompose = ({
   // content must arrive first, and a late refetch may not replace words the
   // person has already started editing.
   if (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
-    if (providerDraft.isError) return (
-      <section className="px-[var(--page-gutter)] py-6">
-        <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('compose.gmailDraftLoadFailed')}</p>
-        <button className="mt-3 admin-button admin-button-secondary" onClick={() => void providerDraft.refetch()} type="button">{t('compose.retry')}</button>
-        {onOpenSettings ? <button className="ml-2 mt-3 admin-button admin-button-secondary" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : null}
-      </section>
-    )
-    return <p className="px-[var(--page-gutter)] py-6 text-sm text-[color:var(--tx2)]">{t('compose.loadingGmailDraft')}</p>
+    return <GmailDraftReadState failed={providerDraft.isError} onOpenSettings={onOpenSettings}
+      onRetry={() => void providerDraft.refetch()} />
   }
   if (unsupportedProviderDraft && providerDraft.data) return <GmailUnsupportedDraftPanel
     attachments={providerDraft.data.attachments} reason={providerDraft.data.unsupportedReason}

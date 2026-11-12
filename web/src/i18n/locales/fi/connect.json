@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Yhdistettyjen sovellusten näkeminen ja irrottaminen",
-    "body": "Jokainen yhdistetty sovellus on listattu Nessiessä kohdassa <strong>Asetukset › Turvallisuus › Ohjelmat, jotka kirjautuvat sinuna</strong>, ja siinä näkyy, mitä se saa tehdä, mihin tiimeihin se yltää ja milloin sitä käytettiin viimeksi. Peruuta lopettaa yhteyden heti. Organisaation omistaja näkee kaikki organisaation yhteydet ja voi kytkeä yhdistämisen kokonaan pois kohdassa <strong>Ylläpito › Turvallisuus › Ohjelmat, jotka kirjautuvat ihmisinä</strong>."
+    "body": "Jokainen yhdistetty sovellus on listattu Nessiessä kohdassa <strong>Asetukset › Turvallisuus › Nessie MCP</strong>, ja siinä näkyy, mitä se saa tehdä, mihin tiimeihin se yltää ja milloin sitä käytettiin viimeksi. Peruuta lopettaa yhteyden heti. Organisaation omistaja näkee kaikki organisaation yhteydet ja voi kytkeä yhdistämisen kokonaan pois kohdassa <strong>Ylläpito › Turvallisuus › Nessie MCP</strong>. Käyttöavaimet ovat Turvallisuus-osion ensimmäisellä välilehdellä."
   },
   "trouble": {
     "heading": "Jos jokin menee pieleen",

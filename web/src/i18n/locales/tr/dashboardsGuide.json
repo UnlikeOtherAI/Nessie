@@ -8,7 +8,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Gösterge panelleri</strong>’ni seçin. Sayfa, projenin gösterge panellerini listeler; listenin üstünde <strong>Gösterge panellerinde ara</strong> bulunur.",
+      "<strong>Projeler</strong> bölümünde bir projeyi genişletin ve <strong>Gösterge panelleri</strong>’ni seçin. Sayfa, projenin gösterge panellerini listeler; listenin üstünde <strong>Gösterge panellerinde ara</strong> bulunur. Sayfa canlı önizlemeler gösterir. Bir panoyu doğrudan açmak için proje menüsündeki Panolar bölümünü genişletin.",
       "Projenin <strong>Genel bakış</strong> sayfasında aynı listeyi açan bir <strong>Gösterge panelleri</strong> karosu ve her gösterge paneli için adının altında yazan canlı bir kare vardır. Bir gösterge panelini açmak için karoyu seçin.",
       "Bir sohbette, bir ajanın gösterdiği gösterge paneli iletide küçük bir canlı önizleme olarak görünür. Gösterge panelini sohbetin yanında açmak için önizlemeyi seçin; bkz. <share>Bir sohbette paylaşın</share>.",
       "Açık bir gösterge panelinde <strong>Dashboard Designer</strong>, gösterge panelinin oluşturulup değiştirildiği sohbeti açar."

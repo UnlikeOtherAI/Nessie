@@ -43,6 +43,7 @@ export const AuditEntryPage = () => {
         <PageBody>
           <QueryState
             errorLabel={t('audit.entryLoadFailed')}
+            loadingVariant="detail"
             loadingLabel={t('audit.entryLoading')}
             query={entry}
           >

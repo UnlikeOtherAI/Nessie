@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import type { AppDetailRecord } from '@nessie/schemas'
 
@@ -63,7 +64,7 @@ const TransportForm = ({ appId, current, url }: {
 export const AppTransportControl = ({ app }: { app: AppDetailRecord }) => {
   const transport = useCustomAppTransport(app.id, app.canEditTransport)
   if (!app.canEditTransport) return null
-  if (transport.isPending) return <p className="text-sm text-[color:var(--tx3)]">{appText('manage.transportLoading')}</p>
+  if (transport.isPending) return <Skeleton label={appText('manage.transportLoading')} variant="list" />
   if (!transport.data) {
     return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.transportLoadFailed')}</p>
   }

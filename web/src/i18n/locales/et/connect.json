@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Nägemine ja ühenduste katkestamine, mille ühendasid",
-    "body": "Iga ühendatud rakendus on Nessies loetletud jaotises <strong>Seaded › Turvalisus › Sinu nimel sisse logitud programmid</strong>, koos sellega, mida see tohib teha, milliste meeskondadeni see ulatub ja millal seda viimati kasutati. Tühista lõpetab selle kohe. Organisatsiooni omanik näeb kõiki organisatsiooni ühendusi ja saab ühendamise täielikult välja lülitada jaotises <strong>Admin › Turvalisus › Inimeste nimel sisse logitud programmid</strong>."
+    "body": "Iga ühendatud rakendus on Nessies loetletud jaotises <strong>Seaded › Turvalisus › Nessie MCP</strong>, koos sellega, mida see tohib teha, milliste meeskondadeni see ulatub ja millal seda viimati kasutati. Tühista lõpetab selle kohe. Organisatsiooni omanik näeb kõiki organisatsiooni ühendusi ja saab ühendamise täielikult välja lülitada jaotises <strong>Admin › Turvalisus › Nessie MCP</strong>. Pääsuvõtmed asuvad Turvalisuse esimesel vahekaardil."
   },
   "trouble": {
     "heading": "Kui midagi läheb valesti",

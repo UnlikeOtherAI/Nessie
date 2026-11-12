@@ -45,3 +45,8 @@ Add-a-computer look-up, **Connect** confirmation and `?create=1&code=` link
 are pictured by the local headless `@nessie/admin test:e2e:computers-home`
 journey; set `COMPUTERS_HOME_SCREENSHOTS` (relative to the repository root,
 for example `.artifacts/computers-home/after`) to keep a before/after pair apart.
+
+The setup-guide and Add-a-computer custom-server address check runs with
+`node admin/e2e/computers-home/server-address.mjs` (local headless Chromium,
+`CHROMIUM_PATH` when needed). It checks standard versus custom addresses,
+the setup button's doorway, clipboard copying, and desktop/phone widths.

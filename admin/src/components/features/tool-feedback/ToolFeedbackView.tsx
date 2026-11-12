@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import type { SystemToolFeedbackReport } from '@nessie/schemas'
 import { Icon } from '../../primitives/icons/Icon'
 import { DataTable } from '../../shared/DataTable'
@@ -106,7 +107,7 @@ export const ToolFeedbackDetailView = ({ words: w, report, onGroup, onBack, prev
       actions={permitted && report?.embeddingStatus === 'indexed'
         ? [{ id: 'group', label: w.showGroup, priority: 100, primary: true, onSelect: onGroup }] : []} />
     <PageBody>
-      {!permitted ? <p>{w.superusersOnly}</p> : loading ? <p>{w.loading}</p> : error ? <p role="alert">{w.loadError}</p>
+      {!permitted ? <p>{w.superusersOnly}</p> : loading ? <Skeleton label={w.loading} variant="detail" /> : error ? <p role="alert">{w.loadError}</p>
         : report ? <>
           <h2 className="text-lg font-medium">{report.title}</h2>
           <p className="text-sm text-[color:var(--tx3)]">{report.tools.join(', ')} · {w[report.embeddingStatus]}</p>

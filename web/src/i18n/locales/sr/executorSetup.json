@@ -17,7 +17,7 @@
   "cli": "Posle instalacije otvorite novi terminal i proverite komandu.",
   "pair": {
     "heading": "Povežite tim",
-    "intro": "Кодом из апликације додајте рачунар жељеном тиму у Nessie. Проверите дозволе пре него што агенти почну да раде.",
+    "intro": "Кодом из апликације додајте рачунар жељеном тиму у Nessie. Проверите дозволе пре него што агенти почну да раде. За пословни сервер са прилагођеном адресом копирајте адресу из Администрација › Рачунари.",
     "permissions": "Novi tim može da pokreće aplikacije iz UnlikeOtherAI, Claude Code, Codex i T3 Code; svaki drugi program prvo pita vas na računaru, gde odgovarate Dozvoli jednom, Uvek dozvoli ili Ne dozvoli. Svaka lokalna aplikacija instalirana na računaru može se koristiti dok je ne isključite. Fascikle, programi, sajtovi i lokalne aplikacije podešavaju se samo na ovom računaru, pod Pristup, i Nessie ih ne može promeniti. Nessie odlučuje koji ljudi i agenti u timu smeju da ga koriste. Promene se primenjuju odmah, bez ponovnog pokretanja.",
     "next": "Sledeće, dajte mu posao: <development>Razvoj</development> pokazuje kako agent koristi računar, šalje mu zadatke i odgovara na njegove sesije kodiranja. Za pokretanje agenata na Codex-u, Claude Code-u ili modelu koji tamo hostujete, pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>."
   },

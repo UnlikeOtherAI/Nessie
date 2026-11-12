@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useTaskDocumentLinks } from '../../../../facades/knowledge/task-document-links'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useRef, useState, type ChangeEvent } from 'react'
@@ -178,7 +179,7 @@ export const TaskDocuments = ({
       ) : null}
 
       {pagesQuery.isLoading ? (
-        <div className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDocuments.loading')}</div>
+        <Skeleton className="py-2" label={t('taskDocuments.loading')} variant="list" />
       ) : pagesQuery.isError ? (
         <div className="py-2 text-sm text-[color:var(--danger-text)]">
           {t('taskDocuments.loadError')}{' '}

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
@@ -82,7 +83,7 @@ export const HtmlFileViewer = ({
   }
 
   if (source.loading || (!prepared && !source.error && !source.truncated && !error)) {
-    return <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
+    return <Skeleton className="p-4" label={t('loadingPreview')} variant="detail" />
   }
   if (source.error || source.truncated || !prepared) {
     return <p className="py-12 text-center text-sm text-[color:var(--danger-text)]">{t('htmlLoadError')}</p>

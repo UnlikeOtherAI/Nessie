@@ -70,6 +70,7 @@ export const WorkflowRunDetail = ({
   return (
     <QueryState
       errorLabel={t('thisRunError')}
+      loadingVariant="detail"
       loadingLabel={t('loadingRun')}
       query={runQuery}
     >

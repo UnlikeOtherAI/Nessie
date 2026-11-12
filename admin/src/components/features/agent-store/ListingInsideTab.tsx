@@ -14,7 +14,7 @@ const ItemText = ({ item, slug }: { item: AgentListingItemSummary; slug: string 
   if (text.isError) {
     return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('listing.itemLoadError')}</p>
   }
-  if (!text.data) return <p className="text-sm text-[color:var(--tx3)]">{t('listing.itemLoading')}</p>
+  if (!text.data) return <Skeleton label={t('listing.itemLoading')} variant="detail" />
   return <ListingItemReader testId="listing-item-text" text={text.data.text} />
 }
 

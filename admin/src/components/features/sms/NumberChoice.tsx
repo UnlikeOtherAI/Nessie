@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checkbox } from '../../primitives/Checkbox'
@@ -11,7 +12,7 @@ type Available = SmsInventory['numbers']
 /**
  * The numbers to add, ticked from what the provider offers now, each ticked one with an optional name beside it;
  * left empty, the number is its own name. Each read is a different sample of the provider's numbers, so the
- * search button reads again — for the digits typed, or simply different numbers — and while it reads, a spinner
+ * search button reads again — for the digits typed, or simply different numbers — and while it reads, a skeleton
  * stands where the list was.
  */
 export const NumberChoice = ({ available, ticked, onTick, names, onName, digits, searched, onDigits, onShowOther,
@@ -42,9 +43,7 @@ export const NumberChoice = ({ available, ticked, onTick, names, onName, digits,
           {digits ? t('findNumbersWith', { digits }) : t('showDifferentNumbers')}</button>
       </div>
     </form>
-    {reading ? <div role="status" className="flex min-h-24 items-center justify-center gap-2 text-sm
-      text-[color:var(--tx2)]"><Icon name="loader" size="sm" className="motion-safe:animate-spin" />
-      {t('readingNumbers')}</div>
+    {reading ? <Skeleton label={t('readingNumbers')} variant="list" />
       : available.length === 0 ? <p role="status">{t(searched ? 'noNumbersWithDigits' : 'noInventory')}</p>
         : <div role="group" aria-labelledby="sms-available-numbers" className="grid gap-2">
           {available.map((row) => {
