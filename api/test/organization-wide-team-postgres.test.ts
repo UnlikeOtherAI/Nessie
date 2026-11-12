@@ -120,6 +120,7 @@ const switchTo = async (
     userId: string
   },
 ) => switchActorContext(prisma, {
+  authorizeUoaRequest: async () => { throw new Error('Local context switches must not call UOA') },
   buildSessionForUser: createSessionIssuers({
     authSecret: AUTH_SECRET,
     defaultProviderType: 'local-bootstrap',

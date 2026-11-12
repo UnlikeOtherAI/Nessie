@@ -47,11 +47,28 @@ UOA deadline, capped at sixty seconds from the read, and may not slide forward
 without a new authoritative read. UOA's server-owned minimum assurance version
 refuses legacy assertions lacking proof; a Nessie setting cannot downgrade it.
 
+Assurance validation uses the shared UOA refusal classifier: HTTP 408 and 429,
+and HTTP 400 with `CONFIG_FETCH_FAILED` or no diagnostic code, mean unavailable.
+Explicit authentication and policy refusals remain denied. During receipt or
+expired-feed reconciliation, an unavailable result leaves the whole batch's
+credential state and progress unchanged, including any preceding denials. The
+worker retries that same batch after recovery; temporary failures never become
+durable revocations. Focused database coverage is listed in
+[auth/session gates](../testing/auth-session-focused-gates.md).
+
 Explicit team switching obtains UOA's verified target successor before signing
 service-access confirmation with that target proof. Confirmation remains the
 ordinary product service-access operation, independent of custom SSO billing.
 A lost confirmation response preserves the pending intent so replay recovers the
 same upstream successor before any local successor is published.
+
+The generic `POST /api/auth/switch-context` route can change project context
+inside the session's existing UOA team. It passes the app-owned authorizer with
+original-custody access to `switchActorContext`; that dependency is required.
+The route and session mint both recheck current membership. Refused admission
+returns 401, unavailable admission returns 503, and another UOA team still needs
+the dedicated team-selection flow. Unbound local installs retain their local
+membership checks.
 
 ## Delivery state
 

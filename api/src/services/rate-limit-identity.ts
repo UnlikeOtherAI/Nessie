@@ -35,5 +35,14 @@ const expandIPv6Hextets = (ip: string): string[] => {
  */
 export const canonicalizeIpIdentity = (ip: string): string => {
   if (!isIPv6(ip)) return ip
-  return `${expandIPv6Hextets(ip).slice(0, 4).join(':')}::/64`
+  const hextets = expandIPv6Hextets(ip)
+  // Dual-stack sockets and trusted proxies may spell an IPv4 peer in IPv6
+  // form. These peers retain their individual IPv4 buckets, not the ::/64.
+  if (hextets.slice(0, 5).every(part => part === '0000') && hextets[5] === 'ffff') {
+    return hextets.slice(6).flatMap(part => {
+      const value = Number.parseInt(part, 16)
+      return [value >>> 8, value & 255]
+    }).join('.')
+  }
+  return `${hextets.slice(0, 4).join(':')}::/64`
 }

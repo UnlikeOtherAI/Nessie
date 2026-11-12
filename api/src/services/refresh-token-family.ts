@@ -120,12 +120,22 @@ export const readReplayDescendant = async (
     now: Date
     root: RefreshTokenRecord
     rootRawToken: string
+    /** Server-local snapshot from this request's live-token preflight, never client input. */
+    admission?: { presented: RefreshTokenRecord; at: Date }
   },
 ): Promise<ReplayResolution> => {
-  const { authSecret, now, root, rootRawToken } = input
+  const { authSecret, now, root, rootRawToken, admission } = input
+  const admittedLive = admission && !admission.presented.revokedAt && !admission.presented.replacedById
+    && admission.presented.id === root.id && admission.presented.tokenHash === root.tokenHash
+    && sameRotationFamily(admission.presented, root)
+    && admission.presented.expiresAt.getTime() === root.expiresAt.getTime()
+    && admission.presented.expiresAt.getTime() > admission.at.getTime()
+    && root.revokedAt && admission.at.getTime() <= root.revokedAt.getTime()
+  if (admission && !admittedLive) return { ok: false, reason: 'reuse' }
+  if (admittedLive && root.expiresAt.getTime() <= now.getTime()) return { ok: false, reason: 'expired' }
   if (
     !root.revokedAt
-    || now.getTime() - root.revokedAt.getTime() > REFRESH_TOKEN_REPLAY_GRACE_MS
+    || (!admittedLive && now.getTime() - root.revokedAt.getTime() > REFRESH_TOKEN_REPLAY_GRACE_MS)
   ) {
     return { ok: false, reason: 'reuse' }
   }

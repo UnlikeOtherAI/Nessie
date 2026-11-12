@@ -3,6 +3,7 @@ import { register } from 'node:module'
 import test from 'node:test'
 
 import type { RateLimitDecision, RateLimitRule } from '../src/services/rate-limit.js'
+import { canonicalizeIpIdentity } from '../src/services/rate-limit-identity.js'
 
 /**
  * Unit coverage for the Postgres-backed auth brute-force limiter (issue #211)
@@ -341,4 +342,25 @@ test('IPv6 identities share a /64 bucket; IPv4 stays per-address', async (t) => 
   assert.equal((await limiter.guard({ rules: v4Rules, ip: '203.0.113.1' })).allowed, true)
   assert.equal((await limiter.guard({ rules: v4Rules, ip: '203.0.113.2' })).allowed, true)
   assert.equal((await limiter.guard({ rules: v4Rules, ip: '203.0.113.1' })).allowed, false)
+})
+
+test('mapped IPv4 spellings retain native per-address identities', () => {
+  for (const address of ['::ffff:192.0.2.10', '::ffff:c000:20a', '0:0:0:0:0:FFFF:C000:020A']) {
+    assert.equal(canonicalizeIpIdentity(address), canonicalizeIpIdentity('192.0.2.10'))
+  }
+  assert.equal(canonicalizeIpIdentity('::ffff:c633:6414'), '198.51.100.20')
+  assert.notEqual(canonicalizeIpIdentity('::ffff:192.0.2.10'), canonicalizeIpIdentity('::ffff:198.51.100.20'))
+  assert.equal(canonicalizeIpIdentity('2001:db8:1234:5678::192.0.2.10'), '2001:0db8:1234:5678::/64')
+  assert.equal(canonicalizeIpIdentity('::192.0.2.10'), '0000:0000:0000:0000::/64')
+})
+
+test('mapped clients cannot exhaust each other but share their own native IPv4 bucket', async () => {
+  const limiter = await createLimiter(new FakeRateLimitStore())
+  const rules = { ip: { bucket: 'test.mapped.ip', rule: { max: 1, windowMs: 60_000 } } }
+  for (const ip of ['::ffff:192.0.2.10', '::ffff:c633:6414']) {
+    assert.equal((await limiter.guard({ rules, ip })).allowed, true)
+  }
+  for (const ip of ['192.0.2.10', '::ffff:c000:20a', '198.51.100.20', '::ffff:198.51.100.20']) {
+    assert.equal((await limiter.guard({ rules, ip })).allowed, false)
+  }
 })

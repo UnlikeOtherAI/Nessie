@@ -90,6 +90,19 @@ test('use-time admission preserves authoritative deadlines and rejects missing, 
   const failed = await validateUoaAssurance(settings, identity, { ...deps,
     fetchImpl: async () => new Response('', { status: 503 }) })
   assert.deepEqual(failed, { status: 'unavailable' })
+  for (const [status, code] of [[408, undefined], [429, undefined], [400, 'CONFIG_FETCH_FAILED'],
+    [400, undefined]] as const) {
+    const decision = await validateUoaAssurance(settings, identity, { ...deps,
+      fetchImpl: async () => new Response(JSON.stringify({ code }), { status }) })
+    assert.deepEqual(decision, { status: 'unavailable' }, `${status} ${code ?? 'redacted'}`)
+  }
+  for (const [status, code] of [[401, undefined], [403, 'ACCESS_DENIED'], [400, 'SUBJECT_REVOKED'],
+    [400, 'SSO_TEAM_REAUTH_REQUIRED']] as const) {
+    const decision = await validateUoaAssurance(settings, identity, { ...deps,
+      fetchImpl: async () => new Response(JSON.stringify({ code }), { status }) })
+    assert.deepEqual(decision, { status: 'denied',
+      interactionRequired: status === 401 || code === 'SSO_TEAM_REAUTH_REQUIRED' })
+  }
 })
 
 

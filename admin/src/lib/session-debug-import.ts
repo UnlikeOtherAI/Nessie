@@ -1,6 +1,6 @@
 import type { SessionPayload } from '@nessie/client-core'
 
-const MAX_DEBUG_JSON_LENGTH = 2048
+const MAX_DEBUG_JSON_LENGTH = 8192
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value))
 
@@ -41,7 +41,7 @@ export const parseSessionDebugImport = (raw: string, expectedUrl: string): Sessi
     } catch { throw new SessionDebugImportError('wrongServer', 'This code belongs to another app.') }
     token = parsed.token
   }
-  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+  if (token.length > 4096 || !/^(?:[A-Za-z0-9_-]{43}|nessie-login-v1\.[A-Za-z0-9_-]+)$/.test(token)) {
     throw new SessionDebugImportError('unusableToken', 'Invalid login code.')
   }
   return { token }

@@ -32,9 +32,10 @@ const setup = async (withProof = true) => {
   const token = await db.refreshToken.findUniqueOrThrow({ where: { tokenHash: hashRefreshToken(issued.rawToken) } })
   const familyId = token.familyId
   const rotate = (refresh: NonNullable<Parameters<typeof consumeRefreshToken>[1]['refreshUoaSession']>,
-    advance: NonNullable<Parameters<typeof consumeRefreshToken>[1]['advanceUoaSessionBinding']> = async () => {}) =>
+    advance: NonNullable<Parameters<typeof consumeRefreshToken>[1]['advanceUoaSessionBinding']> = async () => {},
+    clock?: () => Date) =>
     consumeRefreshToken(db, { rawToken: issued.rawToken, authSecret: encryption, encryption, ttlSeconds: 300,
-      advanceUoaSessionBinding: advance, refreshUoaSession: refresh })
+      advanceUoaSessionBinding: advance, refreshUoaSession: refresh, clock })
   const original = withProof ? await db.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: proof.id } }) : null
   const cleanup = async () => {
     await db.user.delete({ where: { id: user.id } })
@@ -48,6 +49,89 @@ const setup = async (withProof = true) => {
 const success = (input: UoaRefreshRequest) => ({
   accessToken: 'synthetic-access', identity: input.expectedIdentity, assurance: input.expectedAssurance,
   refreshToken: `${input.refreshToken}.next`, refreshTokenExpiresAt: new Date(Date.now() + 3_600_000),
+})
+
+const barrier = () => {
+  let release!: () => void
+  const ready = new Promise<void>(resolve => { release = resolve })
+  return { ready, release }
+}
+
+databaseTest('two admitted rotations converge after grace; a newly presented predecessor still revokes', async () => {
+  const f = await setup()
+  const entered = barrier()
+  const upstream = barrier()
+  let now = new Date()
+  const slow = f.rotate(async input => { entered.release(); await upstream.ready; return success(input) },
+    undefined, () => now)
+  try {
+    await entered.ready
+    now = new Date(now.getTime() + 1_000)
+    const first = await f.rotate(async input => success(input), undefined, () => now)
+    assert.ok(first.ok)
+    now = new Date(now.getTime() + 70_000)
+    upstream.release()
+    const second = await slow
+    assert.ok(second.ok)
+    assert.equal(second.rawToken, first.rawToken)
+    assert.equal(second.replayed, true)
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId, revokedAt: null } }), 1)
+    const credential = await f.db.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: f.issued.familyId } })
+    assert.equal(credential.generation, 1)
+    assert.equal(credential.assuranceCredentialId, f.proof.id)
+    assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
+
+    const late = await f.rotate(async () => { throw new Error('A late presentation must never reach UOA') },
+      undefined, () => now)
+    assert.deepEqual(late, { ok: false, reason: 'reuse' })
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId, revokedAt: null } }), 0)
+    assert.equal(await f.db.uoaSessionCredential.count({ where: { familyId: f.issued.familyId } }), 0)
+  } finally { upstream.release(); await Promise.allSettled([slow]); await f.cleanup() }
+})
+
+databaseTest('admitted convergence cannot return a successor after original custody is revoked', async () => {
+  const f = await setup()
+  const entered = barrier()
+  const upstream = barrier()
+  let now = new Date()
+  const slow = f.rotate(async input => { entered.release(); await upstream.ready; return success(input) },
+    undefined, () => now)
+  const refused = assert.rejects(slow, UoaRefreshBindingError)
+  try {
+    await entered.ready
+    assert.ok((await f.rotate(async input => success(input), undefined, () => now)).ok)
+    await f.db.uoaAssuranceCredential.update({ where: { id: f.proof.id }, data: { revokedAt: new Date() } })
+    now = new Date(now.getTime() + 70_000)
+    upstream.release()
+    await refused
+    const current = await f.db.refreshToken.findFirstOrThrow({
+      where: { familyId: f.issued.familyId, revokedAt: null } })
+    assert.equal(current.replayProtectedUntil, null, 'Refused convergence cannot publish a replay barrier')
+  } finally { upstream.release(); await Promise.allSettled([slow, refused]); await f.cleanup() }
+})
+
+databaseTest('admitted convergence retains successor expiry and cryptographic family checks', async t => {
+  for (const failure of ['expired', 'tampered', 'revoked'] as const) await t.test(failure, async () => {
+    const f = await setup()
+    const entered = barrier()
+    const upstream = barrier()
+    let now = new Date()
+    const slow = f.rotate(async input => { entered.release(); await upstream.ready; return success(input) },
+      undefined, () => now)
+    try {
+      await entered.ready
+      const first = await f.rotate(async input => success(input), undefined, () => now)
+      assert.ok(first.ok)
+      now = new Date(now.getTime() + 70_000)
+      await f.db.refreshToken.updateMany({ where: { familyId: f.issued.familyId, revokedAt: null }, data:
+        failure === 'expired' ? { expiresAt: new Date(now.getTime() - 1) }
+          : failure === 'tampered' ? { tokenHash: hashRefreshToken('not-the-derived-successor') } : { revokedAt: now } })
+      upstream.release()
+      assert.deepEqual(await slow, { ok: false, reason: failure === 'expired' ? 'expired' : 'reuse' })
+      assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId, revokedAt: null } }), 0)
+      assert.equal(await f.db.uoaSessionCredential.count({ where: { familyId: f.issued.familyId } }), 0)
+    } finally { upstream.release(); await Promise.allSettled([slow]); await f.cleanup() }
+  })
 })
 
 databaseTest('plain refresh preserves the exact encrypted original and caps the transport deadline', async () => {

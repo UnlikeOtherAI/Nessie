@@ -273,6 +273,19 @@ export const lockUoaRotationOriginal = async (
   if (id) await transaction.$queryRaw`SELECT id FROM uoa_assurance_credentials WHERE id=${id}::uuid FOR UPDATE`
 }
 
+/** Recheck the captured original for both successor publication and in-flight convergence. */
+export const assertUoaRotationOriginal = async (
+  transaction: Prisma.TransactionClient, rotated: RotatedUoaCredential, now = new Date(),
+): Promise<void> => {
+  try {
+    await fenceRefreshOriginal(transaction, { identity: rotated.identity, expected: rotated.assurance,
+      encryption: rotated.assuranceEncryption!, familyId: rotated.credential.familyId, now })
+  } catch (error) {
+    if (!(error instanceof UoaRefreshOriginalError)) throw error
+    throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof changed during refresh.')
+  }
+}
+
 export const persistUoaRotation = async (
   transaction: Prisma.TransactionClient,
   input: {
@@ -281,13 +294,7 @@ export const persistUoaRotation = async (
   },
 ): Promise<void> => {
   const { rotated } = input
-  try {
-    await fenceRefreshOriginal(transaction, { identity: rotated.identity, expected: rotated.assurance,
-      encryption: rotated.assuranceEncryption!, familyId: rotated.credential.familyId, now: new Date() })
-  } catch (error) {
-    if (!(error instanceof UoaRefreshOriginalError)) throw error
-    throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof changed during refresh.')
-  }
+  await assertUoaRotationOriginal(transaction, rotated)
   const updated = await transaction.uoaSessionCredential.updateMany({
     where: {
       familyId: rotated.credential.familyId,

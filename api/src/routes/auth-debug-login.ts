@@ -9,6 +9,7 @@ import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import { refreshTokenSelect } from '../services/refresh-token-family.js'
 import { prepareUoaRefresh } from '../services/refresh-token-uoa.js'
 import { issueUoaDebugLogin, redeemUoaDebugLogin } from '../services/uoa-debug-login.js'
+import { openDebugLoginCode, sealDebugLoginCode } from '../services/debug-login-code.js'
 import { issueSiteAgentSessionHandoff, readSiteAgentSessionHandoff } from '../services/site-agent-session-handoff.js'
 import { findSiteAgentInstallation, resolveSiteAgentHostOrigin } from '../services/site-agent-surface.js'
 import { resolveUoaLocalSessionContext } from '../services/uoa-session-context.js'
@@ -20,7 +21,7 @@ import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
-const code = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
+const code = z.string().min(43).max(4096)
 const siteAgent = z.object({ installationId: z.string().uuid(), hostOrigin: z.string().url() }).strict()
 const issueSchema = z.object({ previousToken: code.optional(), siteAgent: siteAgent.optional() }).strict()
 const redeemSchema = z.object({ token: z.string().min(43).max(4096), siteAgent: siteAgent.optional() }).strict()
@@ -72,8 +73,12 @@ export const registerAuthDebugLoginRoutes = (
         || !resolveSiteAgentHostOrigin(deps, installation, body.siteAgent.hostOrigin))) {
         return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'This website registration is unavailable.')
       }
+      const previous = body.previousToken ? openDebugLoginCode(body.previousToken, deps.authSecret) : undefined
+      if (previous === null || (previous?.configUrl && previous.configUrl !== prepared.credential.configUrl)) {
+        throw new Error('Login code renewal does not match the source configuration')
+      }
       const grant = await upstream.issue({ configUrl: prepared.credential.configUrl,
-        refreshToken: prepared.refreshToken, previousToken: body.previousToken })
+        refreshToken: prepared.refreshToken, previousToken: previous?.code })
       const url = process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
         ?? request.headers.origin
       if (!url || !['http:', 'https:'].includes(new URL(url).protocol)) {
@@ -82,7 +87,8 @@ export const registerAuthDebugLoginRoutes = (
       const token = body.siteAgent ? issueSiteAgentSessionHandoff({ ...body.siteAgent,
         subject: prepared.expectedIdentity.subject, organizationId: prepared.expectedIdentity.organizationId,
         teamId: prepared.expectedIdentity.teamId, code: grant.token, configUrl: prepared.credential.configUrl,
-      }, deps.authSecret) : grant.token
+      }, deps.authSecret) : sealDebugLoginCode({ code: grant.token,
+        configUrl: prepared.credential.configUrl }, deps.authSecret)
       return createApiResponse({ token, expiresIn: body.siteAgent ? 60 : grant.expiresIn, url: new URL(url).origin })
     } catch {
       return body.siteAgent
@@ -107,17 +113,18 @@ export const registerAuthDebugLoginRoutes = (
         return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Use the protected site agent frame.')
       }
       const handoff = body.siteAgent ? readSiteAgentSessionHandoff(body.token, body.siteAgent, deps.authSecret) : null
+      const ordinary = body.siteAgent ? null : openDebugLoginCode(body.token, deps.authSecret)
       if (body.siteAgent) {
         const installation = handoff && await findSiteAgentInstallation(deps.prisma,
           { publicId: handoff.installationId })
         if (!installation || !handoff || !resolveSiteAgentHostOrigin(deps, installation, handoff.hostOrigin)) {
           return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'The website context expired.')
         }
-      } else if (!code.safeParse(body.token).success) {
+      } else if (!ordinary) {
         return sendApiError(reply, 401, 'LOGIN_CODE_INVALID', 'This login code is invalid.')
       }
       stage = 'upstream'
-      const exchange = await upstream.redeem(handoff?.code ?? body.token, handoff?.configUrl)
+      const exchange = await upstream.redeem(handoff?.code ?? ordinary!.code, handoff?.configUrl ?? ordinary?.configUrl)
       const identity = exchange.identity
       const selected = resolveExternalTeamSelection(identity.team)
       const uoaIdentity = { subject: identity.externalSubject,

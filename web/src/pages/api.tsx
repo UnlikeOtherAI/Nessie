@@ -88,7 +88,12 @@ export const ApiPage = () => {
         </li>
       </ol>
 
-      <h3>{copy.auth.renewing.heading}</h3>
+      <h3 id="one-off-login-codes">{copy.auth.debugLogin.heading}</h3>
+      <p><Rich text={copy.auth.debugLogin.intro} /></p>
+      <ol>{copy.auth.debugLogin.steps.map(step => <li key={step}><Rich text={step} /></li>)}</ol>
+      <p><Rich text={copy.auth.debugLogin.limits} /></p>
+
+      <h3 id="renewing-a-session">{copy.auth.renewing.heading}</h3>
       <p><Rich text={copy.auth.renewing.cookie} /></p>
       <p>
         <Rich
@@ -97,6 +102,7 @@ export const ApiPage = () => {
         />
       </p>
       <p><Rich text={copy.auth.renewing.cookieJar} /></p>
+      <p><Rich text={copy.auth.renewing.recovery} /></p>
 
       <h3>{copy.auth.checked.heading}</h3>
       <p><Rich text={copy.auth.checked.body} /></p>

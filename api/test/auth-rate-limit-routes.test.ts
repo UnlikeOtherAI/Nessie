@@ -157,6 +157,24 @@ const login = (
     payload: JSON.stringify({ email, password: 'wrong-password' }),
   })
 
+test('trusted proxy HTTP requests preserve separate mapped IPv4 login limits', async t => {
+  const app = await buildLoginApp({ store: new FakeRateLimitStore(), trustedProxyHops: 1, loginIpMax: 1 })
+  t.after(() => app.close())
+  const base = await app.listen({ host: '127.0.0.1', port: 0 })
+  let attempt = 0
+  const send = async (ip: string) => {
+    const response = await fetch(`${base}/api/auth/session`, { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+      body: JSON.stringify({ email: `mapped-${attempt++}@example.com`, password: 'wrong-password' }) })
+    await response.text()
+    return response.status
+  }
+  assert.equal(await send('::ffff:192.0.2.10'), 401)
+  assert.equal(await send('::ffff:c633:6414'), 401)
+  assert.equal(await send('192.0.2.10'), 429)
+  assert.equal(await send('::ffff:198.51.100.20'), 429)
+})
+
 test('login limit trips: 429 + Retry-After once the per-IP counter exceeds max', async () => {
   const store = new FakeRateLimitStore()
   const app = await buildLoginApp({ store, trustedProxyHops: 0 })
