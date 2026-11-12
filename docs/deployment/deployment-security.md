@@ -33,7 +33,9 @@ so Compose project names, volumes and existing manual entrypoints stay stable.
 `activate-deployment.sh` holds `/var/lock/nessie-redeploy.lock` from its final
 live-state check through source sync, credentials, rollout and completion. It
 checks the candidate's authority capability and inherited-lock protocol before
-active writes. Automatic activation requires the live SHA still to match the
+active writes. Source sync compares file checksums, so equal sizes and timestamps
+cannot retain older content. Protected helper installation preserves the exact
+source bytes, including trailing newlines. Automatic activation requires the live SHA still to match the
 gate's baseline. A concurrent manual deployment therefore cannot be overwritten
 by a stale automatic decision. The UOA compatibility floor and holder-stop proof
 remain independent requirements; see [authority cutover](server-codex-retirement.md).

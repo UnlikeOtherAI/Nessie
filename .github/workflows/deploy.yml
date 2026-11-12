@@ -310,7 +310,7 @@ jobs:
             PROMOTION_HELPER_CONTENT="$(cat ".deployment-policy/infrastructure/compose/$source_helper" && printf .)"
             PROMOTION_HELPER_CONTENT="${PROMOTION_HELPER_CONTENT%.}"
             export PROMOTION_HELPER_CONTENT
-            printf '%s\n' "$PROMOTION_HELPER_CONTENT" | \
+            printf '%s' "$PROMOTION_HELPER_CONTENT" | \
               ssh -F "$RUNNER_TEMP/deploy-ssh/config" "$DEPLOY_USER@$DEPLOY_HOST" \
                 "set -e; install -d -m 700 /var/lib/nessie-deployment; exec 9>/var/lock/nessie-redeploy.lock; flock -w 1800 9; if [ ! -f /var/lib/nessie-deployment/$helper ]; then if [ '$helper' = credential-authority-guard-v2.sh ] && [ -e /var/lib/nessie-deployment/compatibility-floor ]; then if [ \"\$(cat /var/lib/nessie-deployment/compatibility-floor)\" != 1 ] || [ ! -f /var/lib/nessie-deployment/credential-authority-guard.sh ]; then echo 'Missing guard beside existing floor' >&2; exit 1; fi; fi; cat > /var/lib/nessie-deployment/$helper.pending; chmod 700 /var/lib/nessie-deployment/$helper.pending; sync -f /var/lib/nessie-deployment/$helper.pending; mv /var/lib/nessie-deployment/$helper.pending /var/lib/nessie-deployment/$helper; sync -f /var/lib/nessie-deployment; else cat > /dev/null; fi"
           done

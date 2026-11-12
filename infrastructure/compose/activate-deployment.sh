@@ -28,7 +28,7 @@ bash "$DEPLOYMENT_STATE/credential-authority-guard-v2.sh" check-source \
   < "$stage/source/infrastructure/compose/deployment-compatibility"
 # No source or credential mutation precedes this durable crash barrier.
 begin_deployment
-rsync -a --delete --exclude '.git' --exclude '.env' --exclude '.env.*' \
+rsync -a --checksum --delete --exclude '.git' --exclude '.env' --exclude '.env.*' \
   --exclude '.deployment-revision' "$stage/source/" "$release/"
 registry_directory="$(mktemp -d "$DEPLOYMENT_STATE/registry.XXXXXX")"
 trap 'rm -rf -- "$registry_directory"' EXIT

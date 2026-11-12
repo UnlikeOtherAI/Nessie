@@ -49,6 +49,7 @@ installers, atomic renames and state sync use their real supported interfaces.
 
 The suites cover a concurrent manual lock, blocked workflow sync, concurrent
 credential updates, stale baseline rejection, authority rejection before writes,
+equal-size/equal-timestamp source replacement, exact protected-helper bytes,
 rollout failure, failure after activation but before the durable record, explicit
 retry, mismatched runtime metadata, invalid inherited descriptors, and missing,
 unrelated, wrong and correct SSH pins. Require zero skips on this target.
