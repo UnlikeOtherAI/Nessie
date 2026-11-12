@@ -418,10 +418,8 @@ when one changes, the same turn updates it, not this section.
   merely discouraged. Resolving a hostname is a lookup that grants nothing — the
   team switch that follows is the authorization — and matching one is a
   label comparison, never a suffix test, or `evil-nessie.works` passes. On a
-  tenant hostname the tenant is the brand, palette included, which is the one
-  carve-out from "the sign-in screen is instance state"; a wait on the way in
-  is the neutral [one waiting surface](docs/standards/team-hosts.md#one-waiting-surface)
-  on every hostname. An organisation's own
+  tenant hostname the tenant is the brand, palette included (waits stay [neutral](docs/standards/team-hosts.md#one-waiting-surface)), which is the one
+  carve-out from "the sign-in screen is instance state". An organisation's own
   address opens the team of somebody with exactly one there — counted from
   their own directory, never the organisation's — and is the directory of their
   teams otherwise. Certificates for both kinds of address are issued on
