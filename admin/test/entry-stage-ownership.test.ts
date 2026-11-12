@@ -27,9 +27,11 @@ const source = (path: string): string => {
 const importing = (pattern: RegExp): string[] =>
   sources.filter(({ text }) => pattern.test(text)).map(({ path }) => path).sort()
 const styles = readFileSync(join(src, 'styles.css'), 'utf8')
-/** A rule that stands on its own: its selector is the whole selector, after a blank line. */
+/** A rule whose whole selector is `selector`: not the last of a comma-separated list. */
 const rule = (selector: string): string => {
-  const start = styles.indexOf(`\n\n${selector} {`)
+  const opening = `\n${selector} {`
+  let start = styles.indexOf(opening)
+  while (start > 0 && styles[start - 1] === ',') start = styles.indexOf(opening, start + 1)
   assert.ok(start >= 0, selector)
   return styles.slice(start, styles.indexOf('}', start))
 }
