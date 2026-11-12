@@ -51,10 +51,12 @@ export const SetupDoorway = ({ actionLabel, children, guide, home, mark, testId,
     <div className="mx-auto my-auto w-full max-w-[608px] px-5 py-8 text-center" data-setup-doorway data-testid={testId}>
       <EmptyState
         action={(
-          <button className="admin-button admin-button-primary inline-flex min-h-11 items-center gap-2" type="button"
+          // A place's name can be long ("Admin › Apps and connections"): it wraps inside the card on a phone.
+          <button className="admin-button admin-button-primary inline-flex min-h-11 max-w-full items-center gap-2 text-balance"
+            style={{ height: 'auto', paddingBlock: 8, whiteSpace: 'normal' }} type="button"
             onClick={() => openRoute(home.to)}>
             {actionLabel ?? t('setupDoorway.action', { place: home.place.join(' › ') })}
-            <Icon name="arrowRight" size="sm" />
+            <Icon className="shrink-0" name="arrowRight" size="sm" />
           </button>
         )}
         className="w-full"

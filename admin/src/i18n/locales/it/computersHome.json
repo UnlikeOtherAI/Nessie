@@ -1,7 +1,7 @@
 {
   "title": "Computer",
   "titlePersonal": "I tuoi computer",
-  "description": "I tuoi Mac, PC e macchine Linux con Nessie Computer installato, su cui gli agenti possono lavorare.",
+  "description": "Mac, PC e macchine Linux con Nessie Computer installato su cui gli agenti possono lavorare: i tuoi e quelli condivisi con te.",
   "appName": "Nessie Computer",
   "openApp": "Apri Nessie Computer",
   "addComputer": "Aggiungi un computer",
@@ -13,7 +13,7 @@
   "copy": "Copia",
   "copied": "Copiato",
   "copyAddress": "Copia {{address}}",
-  "othersSetUp": "Puoi usare tutti questi computer; li hanno configurati altre persone. Per aggiungere un computer tuo, inizia da qui:",
+  "othersSetUp": "Altre persone hanno configurato questi computer e li hanno condivisi con te. Per aggiungere un computer tuo, inizia da qui:",
   "team": {
     "yours": "il tuo team"
   },
@@ -121,7 +121,7 @@
     "syncing": "Tiene i tuoi documenti in una cartella"
   },
   "connectRow": {
-    "body": "Apri <strong>Nessie Computer</strong> su quella macchina e scegli <strong>Aggiungi un altro team</strong>. Mostra un codice di otto cifre: premi lì <strong>Completa in Nessie</strong>, oppure premi qui Aggiungi un computer e inseriscilo.",
+    "body": "Apri <strong>Nessie Computer</strong> su quella macchina e scegli <strong>Aggiungi un altro team</strong>. Mostra un codice di otto cifre. Premi lì <strong>Completa in Nessie</strong>, oppure premi qui sotto Aggiungi un computer e inserisci il codice.",
     "then": "Poi connettilo",
     "step2": "Passo 2 · Connettilo a Nessie",
     "ownServer": "Questo Nessie funziona sul server della tua organizzazione: in Nessie Computer scegli <strong>Server Nessie proprio</strong> e inserisci <addr/>."
@@ -161,7 +161,7 @@
     "intro": {
       "lead": "Un agente in Nessie non ha un computer suo. Per aprire file, eseguire programmi o usare un sito web, gliene serve uno dei tuoi.",
       "app": "Installa <strong>Nessie Computer</strong> sul Mac, sul PC o sulla macchina Linux che l’agente deve usare — ogni computer ha bisogno della sua copia. È un’app separata da Nessie: cerca l’icona con il più.",
-      "choose": "Su quel computer scegli le sue cartelle e i siti web. Le app di UnlikeOtherAI, Claude Code, Codex e T3 Code funzionano in modo predefinito; per qualsiasi altro programma ti chiede prima."
+      "choose": "Su quella macchina scegli quali cartelle, programmi e siti web possono usare gli agenti."
     },
     "phone": "Sei su un telefono? Fai l’installazione sul computer stesso. Poi torna qui per inserire il suo codice.",
     "anotherComputer": "Installa su un altro computer",
@@ -177,7 +177,7 @@
     "steps": {
       "label": "Passi",
       "code": "Ottieni un codice",
-      "enter": "Inseriscilo",
+      "enter": "Inserisci codice",
       "share": "Condividi",
       "install": "Installa",
       "connect": "Connetti"
@@ -194,18 +194,19 @@
     },
     "code": {
       "title": "Ottieni un codice da Nessie Computer",
-      "text": "Sulla macchina che stai aggiungendo, non qui:",
+      "text": "Sulla macchina che stai aggiungendo:",
       "steps": {
         "open": "Apri <strong>Nessie Computer</strong> — l’icona con il più.",
         "addTeam": "Scegli <strong>Aggiungi un altro team</strong>. Mostra subito un codice di otto cifre.",
         "address": "Questo Nessie funziona sul server della tua organizzazione: scegli <strong>Server Nessie proprio</strong> e inserisci <addr/>.",
-        "copy": "Premi lì <strong>Completa in Nessie</strong>, oppure premi <strong>Copia</strong> e inserisci qui il codice."
+        "copy": "Premi lì <strong>Completa in Nessie</strong>, oppure premi <strong>Copia</strong> e incolla qui il codice."
       },
       "exampleCaption": "Esempio di ciò che mostra Nessie Computer. Il tuo codice sarà diverso.",
       "exampleLabel": "Codice di abbinamento",
       "exampleCopy": "Copia",
       "cli": "In un terminale, <code>nessie-computer add</code> stampa lo stesso codice.",
-      "next": "Ho il codice"
+      "next": "Ho il codice",
+      "openHere": "Aggiungi questa macchina? Apri Nessie Computer"
     },
     "enter": {
       "title": "Inserisci il codice qui",
@@ -222,7 +223,7 @@
     },
     "testing": {
       "title": "Prova della connessione a {{machine}}…",
-      "text": "Non c’è niente da fare sul computer. Ci vogliono pochi secondi.",
+      "text": "Non c’è niente da fare sul computer. Ci vogliono pochi secondi e continua anche se chiudi questa finestra.",
       "waiting": "In attesa della risposta di {{machine}}…",
       "slow": {
         "title": "{{machine}} non ha ancora risposto",
@@ -230,17 +231,17 @@
         "stillOpen": "Nessie Computer è ancora aperto su {{machine}}.",
         "awake": "{{machine}} è acceso e connesso a internet.",
         "wait": "Continua ad aspettare",
-        "openComputer": "Apri {{machine}}"
+        "openComputer": "Apri la pagina di {{machine}}"
       },
       "cancelled": {
         "title": "{{machine}} ha interrotto la connessione",
-        "text": "Nessie Computer su {{machine}} ha rimosso questo team prima che la connessione finisse. Ottieni un nuovo codice sul computer e riprova.",
+        "text": "Qualcuno ha annullato l’operazione in Nessie Computer su {{machine}} prima che la connessione finisse. Ottieni lì un nuovo codice e riprova.",
         "again": "Ottieni un nuovo codice"
       }
     },
     "connected": {
       "title": "Computer connesso",
-      "text": "{{machine}} · {{os}} · online ora. Ecco cosa lascia usare agli agenti, come impostato in Nessie Computer su quella macchina.",
+      "text": "{{machine}} · {{os}} · online ora. Ecco cosa potranno usare gli agenti che sceglierai, come impostato in Nessie Computer su quella macchina.",
       "folders": "Cartelle che gli agenti possono usare",
       "programs": "Programmi che gli agenti possono eseguire",
       "none": "ancora nessuno",

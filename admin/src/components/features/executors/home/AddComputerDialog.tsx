@@ -199,7 +199,7 @@ const AddComputerFlow = ({
                 ) : null}
               </div>
             ) : null}
-            <FormActions>
+            <FormActions wrap>
               <button className={secondary} onClick={onClose} type="button">{t('cancel')}</button>
               {showInstall ? null : (
                 <button className={secondary} onClick={() => setShowInstall(true)} type="button">{t('add.installed.notYet')}</button>
@@ -227,13 +227,14 @@ const AddComputerFlow = ({
                 </li>
               ))}
             </ol>
-            <OpenNessieComputer connect />
+            {/* For somebody adding the machine this browser is on: the app is one press away. */}
+            <OpenNessieComputer connect label={t('add.code.openHere')} />
             <CodeExample />
             {/* Every install carries the command, whichever way it arrived. */}
             <p className="text-xs text-[color:var(--tx3)]">
               <Trans components={{ code: <code className="font-mono" /> }} i18nKey="add.code.cli" ns="computersHome" />
             </p>
-            <FormActions>
+            <FormActions wrap>
               <button className={secondary} onClick={() => setStep('installed')} type="button">{t('back')}</button>
               <button className={primary} onClick={() => setStep('enter')} type="button">{t('add.code.next')}</button>
             </FormActions>
@@ -255,7 +256,7 @@ const AddComputerFlow = ({
             <CodeInput groupSize={4} label={t('add.enter.label')} length={8} numeric
               onChange={(value) => { setCode(value); setRefusal(null) }} value={code} />
             <FormError>{refusal ? t(`add.refusal.${refusal}`) : null}</FormError>
-            <FormActions>
+            <FormActions wrap>
               <button className={secondary} disabled={busy} onClick={() => setStep('code')} type="button">{t('back')}</button>
               <button className={primary} disabled={busy || !/^\d{8}$/.test(code)} type="submit">
                 {busy ? t('add.enter.checking') : t('add.enter.next')}

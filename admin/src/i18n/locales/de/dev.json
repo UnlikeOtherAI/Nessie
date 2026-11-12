@@ -423,7 +423,7 @@
   },
   "doorway": {
     "title": "Verbinden Sie einen Computer, um Dev zu nutzen",
-    "body": "Dev zeigt die Programmierarbeit auf Ihren Rechnern: Claude Code, Codex und Terminalsitzungen, dazu die Auslastung jedes Rechners und das verbleibende Kontingent Ihrer KI-Tarife. Ein Rechner erscheint hier, sobald Nessie Computer darauf installiert und er mit diesem Team verbunden ist.",
+    "body": "Dev zeigt die Programmierarbeit auf Ihren Rechnern: Claude Code, Codex und Terminalsitzungen, dazu die Auslastung jedes Rechners und das verbleibende Kontingent Ihrer KI-Tarife. Damit ein Rechner hier erscheint, braucht er Nessie Computer: eine kleine App, die Sie auf Ihrem Mac, PC oder Linux-Rechner installieren und mit diesem Team verbinden.",
     "guide": "So funktioniert Nessie Computer"
   }
 }
