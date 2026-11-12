@@ -13,7 +13,6 @@ import {
   type CloudBrowserDeps,
 } from './session-foundation.js'
 import { closeOwnedTabs } from './tab-handles.js'
-import { reconcileBrowserCookieImports } from './cookie-import-recovery.js'
 
 export const BROWSER_RELEASE_CLAIM_MS = 120_000
 const releaseFence = (deps: CloudBrowserDeps, browserId: string, claimId: string) => ({
@@ -325,7 +324,6 @@ export const reapExpiredCloudBrowserSessions = async (
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
   const limit = options.limit ?? 20
-  await reconcileBrowserCookieImports(deps.prisma, { now, limit })
   let reaped = 0
   const owners = await deps.prisma.cloudBrowserSession.findMany({
     where: { status: { in: [...LIVE_SESSION_STATUSES] }, expiresAt: { lte: now } },

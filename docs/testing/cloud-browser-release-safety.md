@@ -23,4 +23,5 @@ Minis; runtime checks and the browser flow remain pending on the integrated head
 The original mixed candidate's Computer sessions, local browser cookie imports
 and their shared personal-browser authority changes are excluded. This isolated
 migration adds only cloud-provider release fields; it does not change Computer
-or cookie-import tables.
+or cookie-import tables. The reaper does not invoke the excluded cookie-import
+recovery module.
