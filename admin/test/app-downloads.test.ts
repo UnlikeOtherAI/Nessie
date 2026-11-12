@@ -14,11 +14,11 @@ import {
 } from '@nessie/sign-in-surface'
 
 /**
- * One list, two doorways: the admin sign-in renders this block and the
- * nessie.works landing reads the same module, so a renamed release asset changes
- * in one place. The Nessie Executor images joined it because a Mac that runs only
- * an executor needs a download of its own — and because two tiles both reading
- * "Mac" under one heading is how a person ends up with the wrong product.
+ * One list, two doorways: the sign-in page's Download dialog renders this block
+ * and the nessie.works landing reads the same module, so a renamed release asset
+ * changes in one place. Nessie Computer for Mac joined it because a Mac that
+ * agents only work on needs a download of its own — and because two tiles both
+ * reading "Mac" is how a person ends up with the wrong product.
  */
 
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
@@ -94,7 +94,7 @@ test('the executor downloads are on screen and labelled as the executor', async 
   }
   // Labelled as a different product from the chat app above it, and said once in
   // words rather than left to a person to infer from two identical tiles.
-  assert.match(html, /Mac executor/)
+  assert.match(html, /Nessie Computer for Mac/)
   assert.match(html, /only runs an executor/)
 })
 
