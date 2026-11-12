@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { deploymentFixture, linuxDeploymentTools, start, syntheticCredentials, waitForFile } from './deployment-test-fixture.mjs'
@@ -15,6 +15,11 @@ scoped('a manual lock excludes source sync, credential installation and activati
   const envFile = join(f.compose, '.env')
   writeFileSync(envFile, 'NESSIE_AUTH_SECRET=synthetic-authority-root\nPRESERVE=yes\n')
   writeFileSync(join(f.release, 'source-version'), b + '\n')
+  // Match metadata deliberately: source identity must depend on contents.
+  const timestamp = new Date('2026-01-01T00:00:00.000Z')
+  for (const file of [join(f.release, 'source-version'), join(candidate.path, 'source/source-version')]) {
+    utimesSync(file, timestamp, timestamp)
+  }
   const manual = start('bash', [join(f.policy, 'deployment-lock.sh'), 'bash', '-c', `
     set -euo pipefail
     touch "$TEST_DIRECTORY/manual-entered"
