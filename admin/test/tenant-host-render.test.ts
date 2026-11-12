@@ -79,7 +79,7 @@ test('a non-member gets the branded refusal, never the app and never a name', ()
 
 /**
  * A refused switch leaves the session on its old team, so "needed" stays true
- * forever. Waiting on it would be a curtain that never lifts; the refusal has
+ * forever. Waiting on it would be a wait that never ends; the refusal has
  * to win.
  */
 test('a refused switch refuses rather than waiting on the switch it still needs', () => {

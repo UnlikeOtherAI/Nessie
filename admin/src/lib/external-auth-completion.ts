@@ -1,7 +1,6 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
-import { readTenantHandoffUrl } from './browser-handoff'
+import { readTeamAddressHandoffUrl, readTenantHandoffUrl } from './browser-handoff'
 import { readInvitationTarget } from './invitation-return'
-import { openingTeamIdentity } from './opening-team'
 import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
   clearTeamAuthorizationRetry, readPendingExternalAuth, rememberTeamAuthorizationRetry } from './pkce'
 import type {
@@ -10,9 +9,7 @@ import type {
 
 export type ExternalAuthCompletionResult =
   | { claimed: true; messageKey: 'cancelled'; outcome: 'cancelled'; returnPath: string }
-  | { claimed: true; outcome: 'completed'; returnPath: string; tenantHandoffUrl?: string
-      /** The team the exchange signed into, for the wait while the browser leaves for its address. */
-      openingTeam?: { name: string; imageUrl: string | null } }
+  | { claimed: true; outcome: 'completed'; returnPath: string; tenantHandoffUrl?: string }
   | { claimed: true; messageKey: 'failed' | 'serviceAccessDenied' | 'serviceAccessUnavailable'; outcome: 'failed'; returnPath: string }
   | { claimed: false; messageKey: 'expired'; outcome: 'ignored'; returnPath: string }
   | { claimed: false; messageKey: 'verificationFailed'; outcome: 'state-mismatch'; returnPath: string }
@@ -67,12 +64,14 @@ export const completeExternalAuthCallback = async (input: {
    */
   browserHandoffTarget?: string | null
   /**
-   * This is the shared browser entry, which is never where a signed-in browser
-   * stays (layouts/tenant/HostedBrowserEntry.tsx). A sign-in that names no
+   * The domain team addresses live under, when this is the shared browser
+   * entry, which is never where a signed-in browser stays
+   * (layouts/tenant/HostedBrowserEntry.tsx). A sign-in there that names no
    * address and lands on the team landing asks the exchange for the address of
-   * the team it signs into, instead of asking for it afterwards.
+   * the team it signs into, instead of asking for it afterwards, and follows
+   * the answer only onto a host under this domain.
    */
-  sharedEntry?: boolean
+  sharedEntryTeamDomain?: string | null
   envelope: ExternalAuthCallbackEnvelope
   login: ExternalAuthExchange
   recoveryExchange: ExternalAuthRecoveryExchange
@@ -162,8 +161,9 @@ export const completeExternalAuthCallback = async (input: {
   const handoffTarget = carriesDestination ? input.browserHandoffTarget ?? null : null
   // Only the team landing: any other arrival is routed on this origin first,
   // where the router decides whether it is a team's screen at all.
-  const activeTeamHandoff = carriesDestination && !handoffTarget && Boolean(input.sharedEntry)
-    && successPath === DEFAULT_RETURN_PATH
+  const teamDomain = carriesDestination && !handoffTarget && successPath === DEFAULT_RETURN_PATH
+    ? input.sharedEntryTeamDomain || null : null
+  const activeTeamHandoff = teamDomain !== null
   const handoffInput = handoffTarget
     ? { ...exchangeInput, browserHandoff: { targetUrl: handoffTarget } }
     : activeTeamHandoff ? { ...exchangeInput, activeTeamHandoff: true as const } : exchangeInput
@@ -200,11 +200,9 @@ export const completeExternalAuthCallback = async (input: {
   // proof one request at a time (docs/standards/team-hosts.md).
   const tenantHandoffUrl = handoffTarget
     ? readTenantHandoffUrl(payload, new URL(handoffTarget).origin)
-    : activeTeamHandoff ? readTenantHandoffUrl(payload) : null
-  const openingTeam = tenantHandoffUrl && payload ? openingTeamIdentity({ me: payload.me }) : null
+    : teamDomain !== null ? readTeamAddressHandoffUrl(payload, teamDomain) : null
   return finish({
     claimed: true, outcome: 'completed', returnPath: successPath,
     ...(tenantHandoffUrl ? { tenantHandoffUrl } : {}),
-    ...(openingTeam ? { openingTeam } : {}),
   })
 }

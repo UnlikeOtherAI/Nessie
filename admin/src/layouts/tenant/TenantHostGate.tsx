@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -20,11 +20,11 @@ import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { EntryRefusal } from '../../components/primitives/EntryCard'
 import { createApiClient } from '../../lib/api-client'
-import { rememberEntryIdentity } from '../../lib/entry-identity-storage'
+import { openingTeamIdentity } from '../../lib/opening-team'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamArchiveReceiptBasename } from '../../lib/team-archive'
-import { EntryHold, useEntryAddressIdentity, useEntryDeparting, useEntryDeparture } from '../entry/EntryStage'
+import { EntryHold, useEntryDeparting, useEntryDeparture } from '../../providers/EntryStageProvider'
 
 /**
  * An organisation root is its portal; /<team> selects a membership-checked
@@ -36,9 +36,9 @@ import { EntryHold, useEntryAddressIdentity, useEntryDeparting, useEntryDepartur
  * person last opened here). A return visit with both remembered mounts at
  * once, and both reads still run behind it.
  *
- * While it waits it holds the entry stage (layouts/entry/EntryStage.tsx): the
- * one waiting card, which names the team once the session's directory does
- * and offers the tenant's sign-in only when the wait has run long.
+ * While it waits it holds the entry stage (providers/EntryStageProvider.tsx):
+ * the one waiting card, which names the team when this person's own directory
+ * does and offers the tenant's sign-in only when the wait has run long.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   // Re-evaluate at session retirement, before team admission can replace the
@@ -206,21 +206,16 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     return () => { abandoned = true }
   }, [data?.kind, depart, needsTeamPath, team, token])
 
-  // The team this address opens, as this person's own directory names it. The
-  // stage names it for every wait in this document, and the next visit to this
-  // address names it before the session is back (lib/entry-identity-storage.ts).
-  const directoryTeam = team ? me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
-    && entry.teamId === team.externalTeamId) : undefined
-  const teamName = directoryTeam?.label ?? null
-  const teamImageUrl = directoryTeam?.avatarImageUrl ?? null
-  const opening = teamName === null ? null : { name: teamName, imageUrl: teamImageUrl }
-  useEntryAddressIdentity(opening ?? (token ? undefined : null))
-  const admitted = render === 'app' && Boolean(data?.kind) && !needsTeamPath
-  useEffect(() => {
-    if (!admitted || teamName === null) return
-    rememberEntryIdentity({ origin: window.location.origin, teamPath: teamPrefix },
-      { name: teamName, imageUrl: teamImageUrl })
-  }, [admitted, teamImageUrl, teamName, teamPrefix])
+  // The team this address opens, as this person's own directory names it;
+  // nothing when it does not hold that team.
+  const opening = team
+    ? openingTeamIdentity({ me, target: { organizationId: team.externalOrgId, teamId: team.externalTeamId } })
+    : null
+  // A known tenant keeps its sign-in within reach of a wait that has run
+  // long, except while an arriving entry is still being redeemed.
+  const signInOrigin = data?.kind ? data.signInOrigin : undefined
+  const signIn = useMemo(() => (signInOrigin === undefined || arrivingWithHandoff
+    ? undefined : <TenantSignInButton signInOrigin={signInOrigin} />), [arrivingWithHandoff, signInOrigin])
 
   const waiting = render === 'resolving' || render === 'waiting'
   useEffect(() => {
@@ -236,7 +231,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     />
   )
   if (render === 'recovering') return null
-  if (render === 'resolving') return <EntryHold />
+  if (render === 'resolving') return <EntryHold wordless />
   if (render === 'unavailable' && !data?.kind) return <HostResolutionUnavailable />
   if (render === 'portal' && data?.kind === 'organisation') {
     return <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
@@ -255,13 +250,8 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
       return <TeamHostUnavailable organisation={data.organisation} signInOrigin={data.signInOrigin} />
     }
     // The app mounts only once the session is on this address's team; until
-    // then nothing of the team the session came from is drawn. A known tenant
-    // keeps its sign-in within reach of a wait that has run long, except while
-    // an arriving entry is still being redeemed.
-    if (render === 'waiting') {
-      return <EntryHold identity={opening} actions={arrivingWithHandoff ? undefined
-        : <TenantSignInButton signInOrigin={data.signInOrigin} />} />
-    }
+    // then nothing of the team the session came from is drawn.
+    if (render === 'waiting') return <EntryHold identity={opening} actions={signIn} />
     return <>{children}</>
   }
 
@@ -282,7 +272,8 @@ const HostResolutionUnavailable = ({ organisation, signInOrigin = null }: {
       identity={organisation ? { name: organisation.name, imageUrl: organisation.iconUrl } : undefined}
       detail={organisation ? window.location.hostname : undefined}>
       {organisation ? <TenantSignInButton signInOrigin={signInOrigin} /> : null}
-      <button className="admin-button admin-button-secondary" onClick={() => window.location.reload()} type="button">
+      <button className={organisation ? 'admin-button admin-button-secondary' : 'admin-button admin-button-primary'}
+        onClick={() => window.location.reload()} type="button">
         {t('tenantPortal.tryAgain')}
       </button>
     </EntryRefusal>
@@ -320,7 +311,8 @@ const TeamHostUnavailable = ({
           {t('tenantPortal.openNessie')}
         </a>
       ) : null}
-      <button className="admin-button admin-button-secondary" onClick={() => window.location.reload()} type="button">
+      <button className={signInOrigin ? 'admin-button admin-button-secondary' : 'admin-button admin-button-primary'}
+        onClick={() => window.location.reload()} type="button">
         {t('tenantPortal.tryAgain')}
       </button>
     </EntryRefusal>

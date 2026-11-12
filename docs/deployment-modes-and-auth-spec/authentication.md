@@ -444,7 +444,7 @@ For SSO providers, the flow is:
 1. frontend requests an authorize URL with PKCE and an explicit redirect URI
 2. web frontend navigates to the SSO provider and returns to `/login?code=...`,
    where the callback completes in place: `LoginRoute` holds the one waiting card
-   (the entry stage, `admin/src/layouts/entry/EntryStage.tsx`) instead of the form
+   (the entry stage, `admin/src/providers/EntryStageProvider.tsx`) instead of the form
    while the callback is in the address, and nothing redirects it to another
    route first
 3. Tauri desktop opens the authorize URL in the system browser and returns via

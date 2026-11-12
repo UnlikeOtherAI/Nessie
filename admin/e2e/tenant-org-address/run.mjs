@@ -211,10 +211,13 @@ SCENARIOS.push(
     name: 'public-host-wait-recovery', path: `/general/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [{ ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS, publicHostHang: true,
     check: async ({ page, world }) => {
-      await page.getByText('Opening your team…', { exact: true }).waitFor()
+      await page.locator('.entry-stage .team-opening__card').waitFor()
       await page.clock.fastForward(30_100)
       await page.getByRole('alert').waitFor()
       await page.getByRole('button', { name: 'Try again' }).waitFor()
+      // The refusal has replaced the wait: the card that covered it is gone.
+      await page.clock.fastForward(1_000)
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       assert.equal(await page.locator(SHELL).count(), 0, 'a stalled resolver cannot mount the previous team')
       assert.deepEqual(world.teamAsks, [])
       assert.equal(new URL(page.url()).search, '?task=fixture-ticket')

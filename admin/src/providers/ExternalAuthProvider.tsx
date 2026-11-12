@@ -19,7 +19,7 @@ import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
 import { useTenantHost } from '../facades/team/tenant-host'
-import { useEntryDeparture } from '../layouts/entry/EntryStage'
+import { useEntryDeparture } from './EntryStageProvider'
 import { isNativeShell } from '../lib/tenant-navigation'
 import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
 import {
@@ -57,8 +57,8 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   // The shared browser entry: the product's own origin on a deployment whose
   // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
   const { data: host } = useTenantHost()
-  const sharedEntryRef = useRef(false)
-  sharedEntryRef.current = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell()
+  const sharedEntryTeamDomain = useRef<string | null>(null)
+  sharedEntryTeamDomain.current = host?.kind === null && !isNativeShell() ? host.teamHostBaseDomain ?? null : null
 
   useEffect(() => {
     if (sessionState === 'loading') return
@@ -83,7 +83,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       const result = await completeExternalAuthCallback({
         addAccount: (value) => addAccountRef.current(value),
         browserHandoffTarget: browserHandoffTarget(),
-        sharedEntry: sharedEntryRef.current,
+        sharedEntryTeamDomain: sharedEntryTeamDomain.current,
         envelope,
         login: (value) => loginRef.current(value),
         recoveryExchange: (value, target, sourceUserId) => recoveryRef.current(value, target, sourceUserId),
@@ -106,10 +106,10 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (result.outcome === 'completed' && result.tenantHandoffUrl) {
         // The session already carries its verified destination. The return
         // is consumed here, once, and the spent callback URL is replaced so
-        // Back cannot land on it; the waiting card stays up, naming the team
-        // the exchange signed into, until the document leaves.
+        // Back cannot land on it; the waiting card stays up until the
+        // document leaves.
         forgetTenantReturn()
-        depart(result.tenantHandoffUrl, { replace: true, identity: result.openingTeam ?? null })
+        depart(result.tenantHandoffUrl, { replace: true })
       } else if (result.outcome === 'completed') {
         navigateWhenReady(result.returnPath)
       } else {

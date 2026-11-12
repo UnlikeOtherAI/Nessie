@@ -3,18 +3,20 @@ import { useTranslation } from 'react-i18next'
 
 import { EntryCardActions } from '../../components/primitives/EntryCard'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
-import { fetchTeamHostUrl, type TenantOrganisation } from '../../facades/team/tenant-host'
+import { fetchTeamHostUrl, useTenantHost, type TenantOrganisation } from '../../facades/team/tenant-host'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { createApiClient } from '../../lib/api-client'
-import { readTenantHandoffUrl, tenantHandoffNavigation } from '../../lib/browser-handoff'
+import { readTeamAddressHandoffUrl, tenantHandoffNavigation } from '../../lib/browser-handoff'
 import { identityInitials } from '../../lib/identity-shape'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { isNativeShell, resolveTeamSwitchDestination } from '../../lib/tenant-navigation'
-import { teamsFromMe, type Team } from '../../lib/teams'
+import { teamKey, teamsFromMe, type Team } from '../../lib/teams'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useEntryDeparture } from '../../providers/EntryStageProvider'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
-import { EntryHold, useEntryDeparture } from '../entry/EntryStage'
+import { useSharedTeamOpening } from '../admin-shell/TeamOpeningProvider'
+import type { TeamDeparture } from '../admin-shell/useTeamOpening'
 import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 
@@ -48,7 +50,12 @@ export const OrgPortal = ({
 }) => {
   const { t } = useTranslation('shell')
   const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { data: host } = useTenantHost()
   const depart = useEntryDeparture()
+  // The pick is owned above the appearance boundary: applying the switched
+  // session remounts this list before the browser has left, and the opening
+  // (and its waiting card) must outlive that (admin-shell/TeamOpeningProvider.tsx).
+  const { openingTeam, begin, complete, isCurrent } = useSharedTeamOpening()
 
   // Only this person's own memberships, and only those inside the organisation
   // whose address they opened.
@@ -59,7 +66,6 @@ export const OrgPortal = ({
   )
 
   const signedIn = sessionState === 'authenticated' && Boolean(me)
-  const [openingTeam, setOpeningTeam] = useState<Team | null>(null)
   const [needsCanonicalSignIn, setNeedsCanonicalSignIn] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -71,24 +77,27 @@ export const OrgPortal = ({
    * it last held.
    */
   const openTeam = async (team: Team) => {
-    if (openingTeam) return
     setError(null)
     setNeedsCanonicalSignIn(false)
-    setOpeningTeam(team)
-    const identity = { name: team.label, imageUrl: team.avatarImageUrl ?? null }
+    const attempt = begin(team)
+    if (attempt === null) return
+    let departure: TeamDeparture | undefined
     try {
       // From the organisation's root there is no cold link to resume, so the
       // switch answers with the team's address and its handoff, and landing
       // asks for neither (lib/browser-handoff.ts).
-      const atRoot = window.location.pathname === '/'
+      const teamDomain = window.location.pathname === '/' ? host?.teamHostBaseDomain : undefined
       let handoffUrl: string | null = null
       if (tenantTeamSwitchNeeded(me, { externalOrgId: team.organizationId, externalTeamId: team.teamId })) {
-        handoffUrl = readTenantHandoffUrl(await switchUoaTeam({
-          organizationId: team.organizationId, teamId: team.teamId, ...(atRoot ? { browserHandoff: true } : {}),
-        }))
+        const switched = await switchUoaTeam({
+          organizationId: team.organizationId, teamId: team.teamId, ...(teamDomain ? { browserHandoff: true } : {}),
+        })
+        handoffUrl = teamDomain ? readTeamAddressHandoffUrl(switched, teamDomain) : null
       }
+      if (!isCurrent(attempt)) return
       if (handoffUrl) {
-        depart(tenantHandoffNavigation(handoffUrl), { identity })
+        depart(tenantHandoffNavigation(handoffUrl))
+        departure = 'document'
         return
       }
       // Resolve the selected team's address before navigating. Its same-host
@@ -108,8 +117,12 @@ export const OrgPortal = ({
         fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), team.teamId, { throwOnError: true }),
         inNativeShell: isNativeShell(),
       })
+      if (!isCurrent(attempt)) return
       if (destination.kind === 'document') {
-        depart(await prepareTenantDocumentNavigation(destination.href, readCurrentToken()), { identity })
+        const href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken())
+        if (!isCurrent(attempt)) return
+        depart(href)
+        departure = 'document'
         return
       }
       if (destination.kind === 'none') {
@@ -120,18 +133,16 @@ export const OrgPortal = ({
     } catch (cause) {
       // Leave the portal up rather than a blank screen; the person can retry
       // or pick another team.
+      if (!isCurrent(attempt)) return
       setNeedsCanonicalSignIn(classifyTeamSwitchFailure(cause) === 'reauthorize' && Boolean(signInOrigin))
       setError(formErrorMessage(cause, t('tenantPortal.openFailed')))
     } finally {
-      setOpeningTeam(null)
+      complete(attempt, departure)
     }
   }
 
   return (
     <TenantBrandFrame organisation={organisation}>
-      {/* The one waiting card, naming the team that was picked, for as long as it is being opened. */}
-      {openingTeam ? <EntryHold
-        identity={{ name: openingTeam.label, imageUrl: openingTeam.avatarImageUrl ?? null }} /> : null}
       {!signedIn ? (
         <EntryCardActions><TenantSignInButton signInOrigin={signInOrigin} /></EntryCardActions>
       ) : teams.length === 0 ? (
@@ -149,7 +160,7 @@ export const OrgPortal = ({
                 <button
                   className="team-opening__team"
                   disabled={openingTeam !== null}
-                  aria-busy={openingTeam?.teamId === team.teamId}
+                  aria-busy={openingTeam?.key === teamKey(team)}
                   onClick={() => void openTeam(team)}
                   type="button"
                 >

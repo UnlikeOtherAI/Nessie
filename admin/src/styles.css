@@ -2,16 +2,51 @@
 @import './components/shared/site-agent-product.css';
 
 /* A neutral waiting surface while live account/team appearance is resolved.
-   Cached theme names never color startup or an account/team transition. */
-:root[data-appearance='pending'] {
+   Cached theme names never color startup or an account/team transition. The
+   one waiting card (`.entry-stage`, with the entry card styles below) wears
+   the same palette at all times, so a wait looks the same before the
+   appearance resolves, after it and on every origin. The palette follows the
+   system's light or dark setting, which is nobody's saved theme. */
+:root[data-appearance='pending'],
+.entry-stage {
   color-scheme: light;
   --rail: #f4f5f7 !important;
   --main: #f4f5f7 !important;
-  --panel: #f4f5f7 !important;
-  --tx: #606875 !important;
+  --panel: #ffffff !important;
+  --line: #dde1e7 !important;
+  --sep: #dde1e7 !important;
+  --tx: #2b303b !important;
   --tx2: #606875 !important;
+  --tx3: #606875 !important;
   --overlay: #dde1e7 !important;
-  --accent: #606875 !important;
+  --overlay-weak: rgba(43, 48, 59, 0.05) !important;
+  --scrim-weak: rgba(43, 48, 59, 0.08) !important;
+  --accent: #4b5563 !important;
+  --accent-soft: #e6e9ee !important;
+  --on-accent: #ffffff !important;
+  --danger-text: #b91c1c !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-appearance='pending'],
+  .entry-stage {
+    color-scheme: dark;
+    --rail: #15171c !important;
+    --main: #15171c !important;
+    --panel: #1e2128 !important;
+    --line: #30343d !important;
+    --sep: #30343d !important;
+    --tx: #e8eaee !important;
+    --tx2: #a6acb8 !important;
+    --tx3: #a6acb8 !important;
+    --overlay: #30343d !important;
+    --overlay-weak: rgba(232, 234, 238, 0.06) !important;
+    --scrim-weak: rgba(0, 0, 0, 0.3) !important;
+    --accent: #c5cad3 !important;
+    --accent-soft: #2a2e36 !important;
+    --on-accent: #15171c !important;
+    --danger-text: #fca5a5 !important;
+  }
 }
 
 /* The diagram shares the work surface palette, including organization themes.
@@ -196,6 +231,8 @@
   --layer-modal-popover: 75;
   --layer-native-popover: 76;
   --layer-blocking: 80;
+  /* The one waiting card on the way into a team, over everything else. */
+  --layer-entry-stage: 90;
 }
 
 /* A finger is not a cursor: on touch hardware the header keeps the geometry
@@ -8228,11 +8265,12 @@ select.admin-input.admin-input-compact {
    organisation's team list and a refusal (components/primitives/EntryCard.tsx).
    One shape, so nothing moves when one of them becomes another.
 
-   The wait is owned by the entry stage (layouts/entry/EntryStage.tsx), which
-   covers whatever is beneath it and paints in fixed neutral tokens: it looks
-   the same before the account's appearance resolves, after it, on either side
-   of a document load and on every origin. `index.html` draws the same markup
-   before the bundle runs. */
+   The wait is owned by the entry stage (providers/EntryStageProvider.tsx,
+   components/overlays/EntryStageSurface.tsx), which covers whatever is beneath
+   it and wears the neutral startup palette at the top of this file at all
+   times: it looks the same before the account's appearance resolves, after
+   it, on either side of a document load and on every origin. `index.html`
+   draws the same markup before the bundle runs. */
 
 .team-opening {
   box-sizing: border-box;
@@ -8392,12 +8430,20 @@ select.admin-input.admin-input-compact {
   list-style: none;
 }
 
+.team-opening__teams > li {
+  display: flex;
+  flex: 1 1 7rem;
+  min-width: 0;
+  max-width: 9rem;
+}
+
 .team-opening__team {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  width: 8.5rem;
+  min-width: 0;
   min-height: 44px;
   padding: 0.75rem;
   border: 1px solid var(--line);
@@ -8419,18 +8465,25 @@ select.admin-input.admin-input-compact {
 
 .entry-stage {
   position: fixed;
-  z-index: 9000;
+  z-index: var(--layer-entry-stage);
   overflow: auto;
+  background: var(--main);
   opacity: 1;
   transition: opacity 200ms ease;
   inset: 0;
+}
+
+.entry-stage[data-leaving='true'] {
+  opacity: 0;
+  /* The app beneath is ready and may take the next click. */
+  pointer-events: none;
 }
 
 /* Inside the undecorated desktop window the stage is the frame's own: clipped
    to its silhouette, with the window's controls drawn above it. There it takes
    no pointer itself, so the frame's drag area and resize edges still answer
    beneath it; what it covers is out of reach because it is `inert`
-   (layouts/entry/EntryStage.tsx). Only the card takes a click. */
+   (providers/EntryStageProvider.tsx). Only the card takes a click. */
 .desktop-window-frame .entry-stage {
   position: absolute;
   pointer-events: none;
@@ -8441,51 +8494,27 @@ select.admin-input.admin-input-compact {
 }
 
 html[data-entry-stage] .desktop-window-frame-controls {
-  z-index: 9001;
+  z-index: calc(var(--layer-entry-stage) + 1);
 }
 
-/* A menu or dialog the stage covers is not shown beneath it either, so it
-   reads as closed to everything that asks, and comes back with the screen. */
-[data-entry-covered] {
-  visibility: hidden !important;
-}
-
-/* The stage's own palette, and the same one for a card shown before the
-   account's appearance has resolved (a retry card, a refusal): the startup
-   palette at the top of this file makes the panel and the page one colour,
-   which would leave a card with no edge. */
-.entry-stage,
-:root[data-appearance='pending'] .team-opening {
-  color-scheme: light;
-  --main: #f4f5f7;
-  --panel: #ffffff;
-  --line: #dde1e7;
-  --sep: #dde1e7;
-  --tx: #2b303b;
-  --tx2: #606875;
-  --tx3: #606875;
-  --accent: #4b5563;
-  --accent-soft: #e6e9ee;
-  --on-accent: #ffffff;
-  --overlay-weak: rgba(43, 48, 59, 0.05);
-  --scrim-weak: rgba(43, 48, 59, 0.08);
-}
-
-.entry-stage[data-leaving='true'] {
-  opacity: 0;
-  /* The app beneath is ready and may take the next click. */
-  pointer-events: none;
+/* The blocking overlay that owns focus while a picked team is being opened
+   (layouts/admin-shell/TeamOpeningOverlay.tsx). It draws nothing: the stage
+   above it is what a person sees. */
+.team-opening-overlay {
+  position: fixed;
+  inset: 0;
 }
 
 /* The stage's job is to hide a change, so a person who has asked for less
-   motion still gets it — it stops animating and cuts instead. */
+   motion still gets it — it cuts instead of fading, and the progress line
+   stays a line instead of a mark that looks stuck part of the way along. */
 @media (prefers-reduced-motion: reduce) {
   .entry-stage {
     transition: none;
   }
 
   .team-opening__progress::after {
-    animation: none;
+    display: none;
   }
 }
 

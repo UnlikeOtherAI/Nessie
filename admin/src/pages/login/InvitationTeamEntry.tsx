@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
-import { EntryHold } from '../../layouts/entry/EntryStage'
+import { EntryHold } from '../../providers/EntryStageProvider'
 import { readTenantHandoffUrl } from '../../lib/browser-handoff'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import type { InvitationTarget } from '../../lib/invitation-return'

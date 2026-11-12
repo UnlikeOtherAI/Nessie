@@ -1,5 +1,7 @@
 import type { MeResponse } from '@nessie/schemas'
 
+import type { EntryIdentity } from './entry-stage-store'
+
 type TeamTarget = { organizationId: string; teamId: string }
 
 /**
@@ -13,7 +15,7 @@ export const openingTeamIdentity = (input: {
   me?: Pick<MeResponse, 'uoaTeams'> | null
   /** `null` names no team at all; omitted means the session's active team. */
   target?: TeamTarget | null
-}): { name: string; imageUrl: string | null } | null => {
+}): EntryIdentity | null => {
   const teams = input.me?.uoaTeams ?? []
   const entry = input.target === undefined
     ? teams.find((team) => team.active)

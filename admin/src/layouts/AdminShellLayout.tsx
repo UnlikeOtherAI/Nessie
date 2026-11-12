@@ -2,7 +2,7 @@ import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
-import { EntryHold, useEntryDeparting } from './entry/EntryStage'
+import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
@@ -103,7 +103,7 @@ export const AdminShellLayout = () => {
   const location = useLocation();
   const departing = useEntryDeparting();
 
-  // The document is leaving for a team's own address (layouts/entry/EntryStage.tsx).
+  // The document is leaving for a team's own address (providers/EntryStageProvider.tsx).
   // The session it leaves with is already the destination's, so mounting the
   // shell here would read a whole team's data for a page nobody will see.
   if (departing) return null;

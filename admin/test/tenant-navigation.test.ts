@@ -212,7 +212,7 @@ const assertUsesTeamSwitchDestination = (source: string, departures: number) => 
   assert.match(source,
     /prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)/)
   // A team's address is another document, and the document leaves through the
-  // entry stage (layouts/entry/EntryStage.tsx), which keeps the waiting card up
+  // entry stage (providers/EntryStageProvider.tsx), which keeps the waiting card up
   // until it has gone. The guarded departures are the only document navigations.
   assert.match(source, /const depart = useEntryDeparture\(\)/)
   const guarded = 'await prepareTenantDocumentNavigation(destination.href, readCurrentToken())'
@@ -257,7 +257,9 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
   // The switch's own verified handoff from the organisation's root, or the
   // resolved address everywhere else.
   assertUsesTeamSwitchDestination(portal, 2)
-  assert.match(portal, /depart\(tenantHandoffNavigation\(handoffUrl\), \{ identity \}\)/)
+  assert.match(portal, /depart\(tenantHandoffNavigation\(handoffUrl\)\)/)
+  // The pick is owned above the appearance boundary, like the switcher's.
+  assert.match(portal, /const \{ openingTeam, begin, complete, isCurrent \} = useSharedTeamOpening\(\)/)
   assert.match(portal, /currentHostServesApp: false/)
   assert.match(portal, /canonicalOrigin: signInOrigin/)
   assert.match(portal, /currentHostIsTenant: true/)
@@ -359,7 +361,7 @@ test('the host gate asks which team an organisation address opens, as it does fo
     + String.raw`!== 'expired' && data\?\.kind\),\s*me\?\.user\.id \?\? null,`))
   assert.doesNotMatch(gate, /sessionState === 'authenticated' && Boolean\(me\)/)
   // The portal is drawn only when the decision says so; everything else on a
-  // tenant host goes through the one curtained subtree.
+  // tenant host is the door, a refusal, the wait or the app.
   assert.match(gate, /if \(render === 'portal' && data\?\.kind === 'organisation'\)/)
   assert.match(gate, /if \(data\?\.kind\) \{/)
 })

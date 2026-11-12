@@ -8,8 +8,6 @@ const ACCOUNT_SLOT_KEY = 'nessie.admin.account-slot'
 export const SESSION_SNAPSHOT_KEY = 'nessie.admin.session-snapshot'
 /** Which team each tenant address opened for each person (lib/tenant-team-storage.ts). */
 export const TENANT_TEAM_ANSWERS_KEY = 'nessie.admin.tenant-teams'
-/** The name and picture each team address last opened with (lib/entry-identity-storage.ts). */
-export const ENTRY_IDENTITIES_KEY = 'nessie.admin.entry-identities'
 const COOKIE_PREFIX = 'nessie.admin.'
 const framePreferences = new Map<string, unknown>()
 const tokenMemory = new Map<string, string | null>()
@@ -74,7 +72,6 @@ export const clearStoredToken = (): void => {
   // paint a session, or open an address, from a sign-in that has ended.
   removeStoredJson(SESSION_SNAPSHOT_KEY)
   removeStoredJson(TENANT_TEAM_ANSWERS_KEY)
-  removeStoredJson(ENTRY_IDENTITIES_KEY)
 }
 
 /**

@@ -1,11 +1,8 @@
 import { RouterProvider } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
-import { EntryHold, EntryStageProvider, useEntryAddressIdentity } from '../layouts/entry/EntryStage'
+import { TenantRoutingUnavailable } from '../layouts/tenant/TenantRoutingUnavailable'
 import { TeamOpeningProvider } from '../layouts/admin-shell/TeamOpeningProvider'
-import { EntryRefusal } from '../components/primitives/EntryCard'
-import { readEntryIdentity } from '../lib/entry-identity-storage'
 import { DesktopWindowFrame } from '../layouts/DesktopWindowFrame'
 import { createAppRouter } from '../router'
 import { useTenantHost } from '../facades/team/tenant-host'
@@ -13,7 +10,8 @@ import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-pa
 import { isNativeShell } from '../lib/tenant-navigation'
 import { registerServiceWorker } from '../lib/web-push'
 import { ApiClientProvider } from './ApiClientProvider'
-import { AuthSessionProvider, useAuthSession } from './AuthSessionProvider'
+import { AuthSessionProvider } from './AuthSessionProvider'
+import { EntryHold, EntryStageProvider } from './EntryStageProvider'
 import { ExternalAuthProvider } from './ExternalAuthProvider'
 import { FontScaleProvider } from './FontScaleProvider'
 import { FocusModeProvider } from './FocusModeProvider'
@@ -41,7 +39,7 @@ type RouterSlot = { current: AppRouter | null }
  *
  * The entry stage sits above everything that can wait or remount: the host
  * lookup, the appearance boundary, the tenant gate and the shell all hold the
- * one waiting card it draws (layouts/entry/EntryStage.tsx).
+ * one waiting card it draws (EntryStageProvider.tsx).
  */
 export const AppProvider = () => {
   const router = useRef<AppRouter | null>(null)
@@ -81,41 +79,12 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
   if (host.isError || (host.isLoading && expired)) {
     return <TenantRoutingUnavailable retry={() => window.location.reload()} />
   }
-  if (host.isLoading) return <EntryHold />
+  // Nothing is known about the visitor yet, so the wait says nothing.
+  if (host.isLoading) return <EntryHold wordless />
   const segment = host.data?.kind === 'organisation' && !isNativeShell()
     ? teamPathSegment(window.location.pathname) : null
   return <RoutedProviders basename={segment ? `/${segment}` : '/'} entryOrigin={host.data?.signInOrigin ?? null}
     routerSlot={router} />
-}
-
-const TenantRoutingUnavailable = ({ retry }: { retry: () => void }) => {
-  const { t } = useTranslation('shell')
-  const { t: common } = useTranslation('common')
-  return (
-    <EntryRefusal message={common('forms.accessUnavailable')}>
-      <button className="admin-button admin-button-secondary" onClick={retry} type="button">
-        {t('tenantPortal.tryAgain')}
-      </button>
-    </EntryRefusal>
-  )
-}
-
-/**
- * The name and picture this team address last opened with on this device, for
- * the wait before the session that proves them is restored. Shown only while a
- * sign-in is present or arriving; the tenant gate replaces it with the live
- * directory's answer (layouts/tenant/TenantHostGate.tsx).
- */
-const RememberedEntryIdentity = ({ basename }: { basename: string }) => {
-  const { data: host } = useTenantHost()
-  const { incomingEntry, token } = useAuthSession()
-  const teamPath = basename === '/' ? '' : basename
-  const teamAddress = host?.kind === 'team' || (host?.kind === 'organisation' && teamPath !== '')
-  const [remembered] = useState(() => (teamAddress
-    ? readEntryIdentity({ origin: window.location.origin, teamPath }) : null))
-  // An entry that was refused is no longer arriving, and names nothing.
-  useEntryAddressIdentity(token || incomingEntry?.isPending() ? remembered : null)
-  return null
 }
 
 const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
@@ -135,7 +104,6 @@ const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
   return (
         <ExternalAuthProvider>
           <ApiClientProvider>
-            <RememberedEntryIdentity basename={basename} />
             {/* Above the appearance boundary: applying a switched session
                 remounts everything beneath it, and the attempt that still has
                 to land must outlive that (admin-shell/TeamOpeningProvider.tsx). */}
