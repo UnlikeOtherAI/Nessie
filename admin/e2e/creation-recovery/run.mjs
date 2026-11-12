@@ -45,6 +45,8 @@ try {
       const reply = data => route.fulfill({ json: { data } })
       if (path === '/api/hosts/resolve') return reply({ kind: null })
       if (path === '/api/auth/accounts') return reply({ accounts: [] })
+      if (path === '/api/themes') return reply({ themes: [], organizationDefault: null,
+        teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
       if (path === '/api/auth/me') return reply(me())
       if (path === '/api/auth/providers') return reply([{ providerId: 'uoa', type: 'uoa', enabled: true, label: 'UnlikeOtherAI' }])
       if (path === '/api/organizations/current') return reply({ id: ids.org, name: 'Fixture organisation',
