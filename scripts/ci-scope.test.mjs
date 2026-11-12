@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 
 import { isImageInput, isWindowsNative,
   scopesForFiles, verifiedBase } from './ci-scope.mjs';
@@ -190,6 +191,39 @@ test('component build inputs select their own image instead of every component',
   assert.equal(scope.image_admin, true);
   for (const key of ['image_app', 'image_web', 'desktop', 'windows_native', 'smoke']) {
     assert.equal(scope[key], false, key);
+  }
+});
+
+test('pinned T3 contract producer inputs reach every dependent image', () => {
+  for (const file of ['executor/LICENSE', 'executor/packages/t3-session-source/build.mjs',
+    'executor/packaging/session-engine/source.mjs', 'executor/packaging/session-engine/source-lock.json',
+    'executor/packaging/session-engine/snapshot.mjs', 'executor/packaging/session-engine/resolver.mjs',
+    'executor/packaging/session-engine/library.mjs', 'executor/packaging/session-engine/library-inputs.json',
+    'executor/packaging/session-engine/core/Engine.ts', 'executor/packaging/session-engine/pnpm-lock.yaml',
+    'executor/src/t3-session/requests/validate.ts',
+    'executor/patches/t3-session/requests/boundary-patches.json']) {
+    const scope = scopesForFiles([file]);
+    for (const image of ['image_app', 'image_admin', 'image_web']) assert.equal(scope[image], true, `${file}: ${image}`);
+  }
+});
+
+test('partial browser image contexts carry the shared session producer preparation closure', () => {
+  const { authoredInputs, clientAuthoredInputs } = JSON.parse(readFileSync(
+    new URL('../executor/packaging/session-engine/library-inputs.json', import.meta.url), 'utf8'));
+  for (const image of ['admin', 'web']) {
+    const dockerfile = readFileSync(new URL(`../infrastructure/docker/Dockerfile.${image}`, import.meta.url), 'utf8');
+    const copiedSources = [...dockerfile.matchAll(/^COPY (\S+) \S+$/gm)].map(match => match[1]);
+    for (const input of [...authoredInputs, ...clientAuthoredInputs]) {
+      const path = `executor/${input}`;
+      assert.ok(copiedSources.some(source => path === source || path.startsWith(source.endsWith('/') ? source : `${source}/`)),
+        `${image}: declared producer input ${path} is missing from its Docker context`);
+    }
+    for (const copy of [
+      'COPY executor/packages/ executor/packages/',
+      'COPY executor/packaging/session-engine/ executor/packaging/session-engine/',
+      'COPY executor/patches/t3-session/ executor/patches/t3-session/',
+      'COPY executor/LICENSE executor/pnpm-lock.yaml executor/',
+    ]) assert.ok(dockerfile.includes(copy), `${image}: ${copy}`);
   }
 });
 

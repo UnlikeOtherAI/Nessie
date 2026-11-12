@@ -127,7 +127,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, { initialEntries: ['/login'] }, h(LoginPage)))),
             ),
           ),
         ),
@@ -147,7 +147,15 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
     await settle(act)
 
     assert.equal(readPendingExternalAuth(), null)
-    assert.match(container.textContent ?? '', /Sign in with SSO/)
+    const signInButton = () => Array.from(container.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes(catalogs['en-GB'].auth.login.signInOrSignUp))
+    const recoveryDeadline = Date.now() + 2_000
+    while (!signInButton() && Date.now() < recoveryDeadline) {
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)) })
+    }
+    assert.ok(signInButton(), `browser Back must restore sign-in: ${container.textContent}`)
+    assert.equal(signInButton()?.disabled, false)
+    assert.equal(authorizeRequests, 1, 'recovery must not automatically launch another authorization')
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()
@@ -218,7 +226,7 @@ test('a native SSO launch releases the login button after posting to the shell',
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, { initialEntries: ['/login'] }, h(LoginPage)))),
             ),
           ),
         ),
@@ -227,7 +235,7 @@ test('a native SSO launch releases the login button after posting to the shell',
     await settle(act)
 
     const button = Array.from(container.querySelectorAll('button')).find(
-      (element) => element.textContent === 'Sign in with SSO',
+      (element) => element.textContent === catalogs['en-GB'].auth.login.signInOrSignUp,
     )
     assert.ok(button)
     await act(async () => {
@@ -237,7 +245,7 @@ test('a native SSO launch releases the login button after posting to the shell',
 
     const launches = posted.filter((message) => /"type":"nessie:external-auth"/.test(message))
     assert.equal(launches.length, 1)
-    assert.equal(button.textContent, 'Sign in with SSO')
+    assert.equal(button.textContent, catalogs['en-GB'].auth.login.signInOrSignUp)
     assert.equal(button.hasAttribute('disabled'), false)
   } finally {
     await act(async () => root.unmount())
@@ -452,7 +460,7 @@ test('a failed provider discovery explains the failure and lets the person retry
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, { initialEntries: ['/login'] }, h(LoginPage)))),
             ),
           ),
         ),
@@ -477,7 +485,7 @@ test('a failed provider discovery explains the failure and lets the person retry
     await settle(act)
 
     assert.equal(providerRequests, failedRequestCount + 1)
-    assert.match(container.textContent ?? '', /Sign in with SSO/)
+    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.signInOrSignUp))
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()

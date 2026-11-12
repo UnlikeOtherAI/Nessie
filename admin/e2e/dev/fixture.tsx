@@ -1,6 +1,7 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import {
-  summarizePendingRequests, type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
+  summarizePendingRequests, NativeSessionCatalogRowSchema,
+  type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
 } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -27,7 +28,8 @@ import { AttentionSession, answerAttention, attention, BellBar } from './attenti
 import { NotificationsPage } from '../../src/pages/settings/NotificationsPage'
 import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
-import { answerSessionStart } from './session-starts'
+import { answerSessionStart, STARTED_SESSION } from './session-starts'
+import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -133,7 +135,13 @@ const entry = params.get('page') === 'ci' ? '/dev/failing-ci' : params.get('page
   ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
 const entrySearch = new URLSearchParams()
 if (params.has('layout')) entrySearch.set('layout', params.get('layout')!)
+if (params.get('page') === 'watch' && params.has('detailSource')) entrySearch.set('source', params.get('detailSource')!)
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
+const viewedSession = (url: string) => {
+  const sessionId = url.split('/')[5]
+  return listed.find(row => row.sessionId === sessionId) ?? (sessionId === STARTED_SESSION
+    ? { ...watched, agent: 'codex', sessionId: STARTED_SESSION, title: 'Fix the failing pricing test' } : watched)
+}
 
 /**
  * What each session asks, as its computer last reported. The list's `pending`
@@ -248,6 +256,23 @@ const answer = (url: string, init?: RequestInit): unknown => {
     return { data: { id, state: delivery, code: delivery === 'failed' ? 'request_not_pending' : 'input_queued' } }
   }
   // `/api/executor-sessions` is not `/api/executors`: check the longer one first.
+  if (url.startsWith('/api/executor-sessions/catalog')) {
+    fixture.listReads += 1
+    const query = new URL(url, window.location.origin).searchParams
+    const source = query.get('source') ?? 'all'
+    const pageSource = query.get('pageSource')
+    const selected = pageSource ? [pageSource] : source === 'all' ? ['t3', 'codex', 'claude', 'terminal'] : [source]
+    return { data: { sections: selected.map(application => {
+      if (application === 't3') return { source: 't3', availability: 'unavailable', reason: 'required_retained_read_producers' }
+      const rows = tasks().filter(row => row.agent === application
+        && (!query.get('executorId') || row.executorId === query.get('executorId')))
+        .map(row => NativeSessionCatalogRowSchema.strip().parse({ ...row, source: application }))
+      const more = params.get('pages') === '2' && !query.has('cursor') && rows.length > 1
+      return { source: application, availability: 'reported',
+        rows: more ? rows.slice(0, 1) : query.has('cursor') ? rows.slice(1) : rows,
+        nextCursor: more ? `fixture-${application}` : null }
+    }) } }
+  }
   if (url.startsWith('/api/executor-sessions')) {
     fixture.listReads += 1
     const rows = tasks()
@@ -255,11 +280,17 @@ const answer = (url: string, init?: RequestInit): unknown => {
     return { data: params.get('pages') === '2' ? more ? rows.slice(0, 3) : rows.slice(3) : rows,
       meta: { hasMore: more, nextCursor: more ? 'saved' : null, prevCursor: null, total: rows.length } }
   }
+  if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/detail')) {
+    const viewed = viewedSession(url)
+    return { data: { state: 'native', identity: {
+      executorId: viewed.executorId, sessionId: viewed.sessionId, source: viewed.agent,
+    } } }
+  }
   if (url.includes('/coding-sessions/') && url.split('?')[0]!.endsWith('/view')) {
     // The watched session is the one the switches describe; any other is a
     // plain managed conversation, as a toast's Open session lands on.
     fixture.viewReads += 1
-    const viewed = listed.find((row) => row.sessionId === url.split('/')[5]) ?? watched
+    const viewed = viewedSession(url)
     const own = viewed === watched
     const viewMode = own ? mode : 'managed'
     const live = rowOf(viewed)
@@ -376,6 +407,10 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
 const noAction = () => undefined
 const monitorLayer = () => document.querySelector<HTMLElement>('main')
 const FIXTURE_USER = '33333333-0000-4000-8000-000000000001'
+if (!readTeamContentContext().key) activateTeamContent({
+  apiOrigin: window.location.origin, userId: FIXTURE_USER, organizationId: ORG,
+  teamId: `dev-fixture:${window.location.search}`,
+})
 
 /** The shell's live wiring for Dev — its executor subscription and its toasts — over the stub socket. */
 const LiveUpdates = () => {
@@ -391,13 +426,15 @@ const Fixture = () => {
   // section's root screen there, and a watched task is pushed over it.
   const watching = pathname !== '/dev'
   const ciPage = pathname === '/dev/failing-ci'
+  // A page that is one centred doorway needs the shell's fixed height to centre in.
+  const fixed = ciPage || (state === 'first' && (pathname === '/dev' || pathname === '/dev/dashboard'))
   return (
-    <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${ciPage
+    <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${fixed
       ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
       <div className={`${watching ? 'hidden md:block' : 'block'} w-full shrink-0 md:w-72 md:min-h-screen md:self-stretch`}>
         <DevSidebarNav pathname={pathname} />
       </div>
-      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} ${ciPage ? 'min-h-0' : 'min-h-screen'} min-w-0 flex-1 flex-col`}>
+      <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} ${fixed ? 'min-h-0' : 'min-h-screen'} min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevDashboardPage /></OverlayLayerProvider>}

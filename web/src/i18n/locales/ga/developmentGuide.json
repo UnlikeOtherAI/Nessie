@@ -48,6 +48,7 @@
   "dev": {
     "title": "Breathnaigh agus freagair in Dev",
     "intro": "Liostálann <strong>Dev</strong> an obair chódaithe ar gach ríomhaire is féidir leat a shroicheadh: obair a thosaigh gníomhairí, agus obair a thosaigh tú féin. Oscail seisiún chun a chomhrá a fheiceáil agus, le haghaidh fuinneoige orduithe shimplí, a scáileán beo.",
+    "first": "Go dtí go mbeidh ríomhaire ceangailte, taispeánann Dev scáileán amháin a deir é sin, le cnaipe chuig <strong>Admin › Ríomhairí</strong>. Is ansin a shuiteálann tú Nessie Computer agus a chuireann tú do mheaisín leis.",
     "sections": "Tá ceithre chuid sa liosta. Taispeánann <strong>Ríomhairí</strong> gach meaisín agus cé mhéad de d’obair atá air; oscail ceann chun a léamha agus, ar do ríomhairí féin, teorainneacha Claude Code agus Codex. Is é <strong>Seisiúin ghníomhacha</strong> an rud atá ar siúl, agus an rud ar bith a theastaíonn tú uaidh ar dtús. Tosaíonn <strong>Seisiúin neamhghníomhacha</strong> agus <strong>Seisiúin chríochnaithe</strong> púicín.",
     "rollout": "Tá Dev ag teacht chuig foirne i gcéimeanna. Mura bhfeiceann tú é i do chliathán fós, oscail <strong>Admin › Ríomhairí</strong>, roghnaigh an ríomhaire, ansin <strong>Seisiúin → Faire</strong>: is é an leathanach céanna é, leis na cnaipí céanna."
   },
@@ -62,7 +63,7 @@
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
     "assistant": "Léirítear d’iarratas i gcomhrá do Chúntóra Pearsanta mar do theachtaireacht féin, agus freagraíonn an cúntóir ann. Teastaíonn samhail atá ar fáil ón gcúntóir sula bhféadfaidh sé Codex a thosú; mura bhfreagraíonn an t-óstach áitiúil a roghnaigh sé, oscail Socruithe → Samhail an chúntóra chun an nasc a dheisiú. Má theastaíonn do cheadú ar dtús, deir an dialóg sin agus nascann sé leis an gcomhrá. Mura dtosaíonn Codex, insíonn an dialóg cén fáth, agus míníonn an cúntóir sa chomhrá é.",
-    "before": "Ní mór cead a bheith ag do Chúntóir Pearsanta ar an ríomhaire: ar leathanach an ríomhaire, oscail <strong>Gníomhairí</strong> agus cas air. Mura bhfuil <strong>Seisiún nua</strong> ann, insíonn an leathanach cén fáth ina ionad — mar shampla, tá an ríomhaire as líne nó curtha ar sos, nó níl Codex socraithe air."
+    "before": "Ní mór cead a bheith ag do Chúntóir Pearsanta ar an ríomhaire: ar leathanach an ríomhaire, oscail <strong>Gníomhairí</strong> agus cas air. Mura bhfuil <strong>Seisiún nua</strong> ann, insíonn an leathanach cén fáth ina ionad — mar shampla, tá an ríomhaire as líne nó curtha ar sos, nó níl Codex socraithe air. I gcás ríomhaire a ceanglaíodh roimhe seo, oscail Riarachán → Ríomhairí agus deimhnigh gur leatsa é má iarrtar ort. Cumasaíonn sé seo seisiúin chódaithe nua gan rochtain a thabhairt ar an stair atá coinnithe."
   },
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",

@@ -48,6 +48,7 @@
   "dev": {
     "title": "Ver y responder en Dev",
     "intro": "<strong>Dev</strong> enumera el trabajo de programación de cada ordenador al que puedes llegar: el trabajo que iniciaron los agentes y el que empezaste tú. Abre una sesión para ver su conversación y, en el caso de una ventana de comandos sencilla, su pantalla en vivo.",
+    "first": "Hasta que se conecta un ordenador, Dev muestra una sola pantalla que lo dice, con un botón a <strong>Admin › Ordenadores</strong>. Ahí instalas Nessie Computer y añades tu máquina.",
     "sections": "La lista tiene cuatro partes. <strong>Ordenadores</strong> muestra cada máquina y cuánto de tu trabajo hay en ella; ábrela para ver sus lecturas y, en tus propios ordenadores, los límites de Claude Code y Codex. <strong>Sesiones activas</strong> son las que se están ejecutando, con cualquier cosa que te necesite primero. <strong>Sesiones inactivas</strong> y <strong>Sesiones terminadas</strong> empiezan plegadas.",
     "rollout": "Dev está llegando a los equipos por fases. Si todavía no lo ves en tu barra lateral, abre <strong>Admin › Ordenadores</strong>, elige el ordenador y luego <strong>Sesiones → Ver</strong>: es la misma página, con los mismos botones."
   },
@@ -62,7 +63,7 @@
       "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."
     ],
     "assistant": "Tu solicitud aparece en la conversación de tu Personal Assistant como un mensaje tuyo, y el asistente responde allí. El asistente necesita un modelo disponible antes de poder iniciar Codex; si el equipo local que ha elegido está sin conexión, abre Ajustes → Modelo del asistente para reparar la conexión. Si antes necesita tu aprobación, el diálogo lo indica y enlaza con la conversación. Si Codex no se inició, el diálogo indica el motivo y el asistente lo explica en la conversación.",
-    "before": "Tu Personal Assistant debe tener permiso en el ordenador: en la página del ordenador, abre <strong>Agentes</strong> y actívalo. Si falta <strong>Nueva sesión</strong>, la página indica el motivo en su lugar —por ejemplo, que el ordenador está sin conexión o en pausa, o que Codex no está configurado en él—."
+    "before": "Tu Personal Assistant debe tener permiso en el ordenador: en la página del ordenador, abre <strong>Agentes</strong> y actívalo. Si falta <strong>Nueva sesión</strong>, la página indica el motivo en su lugar —por ejemplo, que el ordenador está sin conexión o en pausa, o que Codex no está configurado en él—. Si el ordenador se conectó anteriormente, abre Administración → Ordenadores y confirma que es tuyo cuando se te pida. Esto permite nuevas sesiones de programación sin dar acceso al historial conservado."
   },
   "answer": {
     "title": "Responde a lo que pregunta una sesión",

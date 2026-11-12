@@ -48,6 +48,7 @@
   "dev": {
     "title": "Sledujte a odpovedajte v Dev",
     "intro": "<strong>Dev</strong> vypisuje programátorskú prácu na každom počítači, ku ktorému máte prístup: prácu, ktorú agenti spustili, a prácu, ktorú ste spustili sami. Otvorte reláciu a uvidíte jej konverzáciu, a pri obyčajnom okne príkazov jeho živú obrazovku.",
+    "first": "Kým nie je pripojený žiadny počítač, Dev zobrazuje jedinú obrazovku, ktorá to hovorí, s tlačidlom do <strong>Admin › Počítače</strong>. Tam nainštalujete Nessie Computer a pridáte svoj stroj.",
     "sections": "Zoznam má štyri časti. <strong>Počítače</strong> ukazuje každý stroj a to, koľko vašej práce na ňom beží; otvorte ho a uvidíte jeho odčítania a na vlastných počítačoch aj limity Claude Code a Codex. <strong>Aktívne relácie</strong> sú to, čo beží, s čímkoľvek, čo potrebuje najprv vás. <strong>Nečinné relácie</strong> a <strong>Ukončené relácie</strong> sa spúšťajú zložené.",
     "rollout": "Dev sa postupne sprístupňuje tímom. Ak ho ešte nevidíte vo svojom bočnom paneli, otvorte <strong>Admin › Počítače</strong>, vyberte počítač a potom <strong>Relácie → Sledovať</strong>: je to tá istá stránka, s rovnakými tlačidlami."
   },
@@ -62,7 +63,7 @@
       "Dialóg zobrazí <strong>Spúšťa sa Codex na …</strong> a potom otvorí reláciu. Posielajte ďalšie správy, stlačte <strong>Prerušiť</strong> na zastavenie kroku a <strong>Zavrieť</strong> na ukončenie, ako pri každej relácii."
     ],
     "assistant": "Vaša požiadavka sa zobrazí v konverzácii s Osobným asistentom ako vaša vlastná správa a asistent tam odpovedá. Asistent potrebuje dostupný model, aby mohol spustiť Codex; ak je jeho vybraný lokálny hostiteľ offline, otvorte v asistentovi Nastavenia → Model a opravte pripojenie. Ak najprv potrebuje vaše schválenie, dialóg to povie a odkáže na konverzáciu. Ak sa Codex nespustil, dialóg povie prečo a asistent to vysvetlí v konverzácii.",
-    "before": "Váš Osobný asistent musí mať na počítači povolenie: na stránke počítača otvorte <strong>Agenti</strong> a zapnite ho. Ak chýba <strong>Nová relácia</strong>, stránka namiesto toho povie prečo — napríklad že počítač je offline alebo pozastavený, alebo že Codex na ňom nie je nastavený."
+    "before": "Váš Osobný asistent musí mať na počítači povolenie: na stránke počítača otvorte <strong>Agenti</strong> a zapnite ho. Ak chýba <strong>Nová relácia</strong>, stránka namiesto toho povie prečo — napríklad že počítač je offline alebo pozastavený, alebo že Codex na ňom nie je nastavený. Pri skôr pripojenom počítači otvorte Správa → Počítače a na výzvu potvrďte, že je váš. Tým povolíte nové programovacie relácie, ale nezískate prístup k uchovanej histórii."
   },
   "answer": {
     "title": "Odpovedajte na to, čo relácia pýta",

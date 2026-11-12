@@ -12,16 +12,16 @@ export const resolveExecutorSharedAccess = async (
   const sharing = await prisma.executorTeamAccess.findUnique({
     where: { executorId },
     include: {
-      team: { select: { id: true, externalOrgId: true, externalTeamId: true,
-        members: { where: { userId }, select: { role: true } } } },
+      team: { select: { id: true, externalOrgId: true, externalTeamId: true } },
       executor: { select: { projectAccess: { select: {
         projectId: true, project: { select: { members: { where: { userId }, select: { userId: true } } } },
       } } } },
     },
   })
   if (!sharing) return { use: false, admin: false }
-  let membership = sharing.team.members[0]
-  if (sharing.team.externalOrgId || sharing.team.externalTeamId) {
+  let membership: { role: string | null } | null = null
+  if (actorContext?.actionContext.uoaIdentity || sharing.team.externalOrgId !== null
+    || sharing.team.externalTeamId !== null) {
     const humanId = actorContext?.actor.actorType === 'user'
       ? actorContext.actor.actorId : actorContext?.actionContext.effectiveUserId
     if (!actorContext || humanId !== userId
@@ -31,7 +31,9 @@ export const resolveExecutorSharedAccess = async (
       || !decision.entitlements.teamIds.includes(sharing.team.id)) return { use: false, admin: false }
     const role = sharing.team.externalTeamId ? decision.entitlements.teamRoles[sharing.team.externalTeamId] : undefined
     membership = { role: role === 'owner' || role === 'admin' ? role : 'member' }
-  }
+  } else membership = await prisma.teamMember.findUnique({ where: { teamId_userId: {
+    teamId: sharing.team.id, userId,
+  } }, select: { role: true } })
   const projects = sharing.executor.projectAccess
   const admin = Boolean(membership && isAdminRole(membership.role) && (sharing.everyone || projects.length > 0))
   return {

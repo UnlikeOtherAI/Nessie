@@ -17,7 +17,7 @@ export type ApiResponseDataSchema<TData> = {
 export type ApiClient = {
   // `body` exists for the one DELETE that says why: removing a ticket file
   // carries an optional reason (`RemoveTaskAttachmentBody`).
-  delete: <TData>(path: string, body?: unknown) => Promise<TData>
+  delete: <TData>(path: string, body?: unknown, options?: { signal?: AbortSignal }) => Promise<TData>
   get: <TData>(path: string, schema?: ApiResponseDataSchema<TData>) => Promise<TData>
   /**
    * A GET that keeps the response envelope instead of unwrapping it, for a
@@ -49,9 +49,7 @@ export type ApiClient = {
     body?: unknown,
     headers?: Record<string, string>,
     schema?: ApiResponseDataSchema<TData>,
-    // Dictation is the one caller that must be able to abandon a POST in
-    // flight: a person who stops recording should not go on paying for the
-    // transcription of what they just cancelled.
+    // Preserve the caller lifetime across authentication renewal and dispatch.
     options?: { signal?: AbortSignal },
   ) =>
     Promise<TData>
@@ -191,6 +189,7 @@ export const createApiClient = ({
     schema?: ApiResponseDataSchema<TData>,
     retried = false,
   ): Promise<ApiResponse<TData>> => {
+    init?.signal?.throwIfAborted()
     const renewal = retried ? null : renewBeforeRequest?.(activeToken) ?? null
     if (renewal) {
       const renewedToken = await renewal
@@ -198,6 +197,7 @@ export const createApiClient = ({
     }
     // Other requests on this client may renew activeToken while this one is in flight.
     // Admission must judge only the bearer actually sent by this request.
+    init?.signal?.throwIfAborted()
     const requestToken = activeToken
     const headers = new Headers(init?.headers)
     if (!headers.has('content-type') && init?.body) {
@@ -257,10 +257,11 @@ export const createApiClient = ({
     postPage: (path, body, schema) => requestEnvelope(path, {
       method: 'POST', body: body === undefined ? undefined : JSON.stringify(body),
     }, schema),
-    delete: (path, body) =>
+    delete: (path, body, options) =>
       request(path, {
         method: 'DELETE',
         body: body === undefined ? undefined : JSON.stringify(body),
+        ...(options?.signal ? { signal: options.signal } : {}),
       }),
     get: (path, schema) => request(path, { method: 'GET' }, schema),
     patch: (path, body, headers, schema) =>

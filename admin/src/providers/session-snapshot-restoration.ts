@@ -61,7 +61,10 @@ export const restoreSessionSnapshot = async ({
   if (snapshot.kind === 'unauthenticated') {
     await withholdSelectedContext(expected.token)
     if (!isCurrent()) return
-    await refreshAccessToken(expected)
+    const refreshedToken = await refreshAccessToken(expected)
+    // The coordinator clears consecutive refusals once. A later pageshow
+    // still has to settle this read's loading state after another refresh 401.
+    if (refreshedToken === null && isCurrent()) setSessionState('unauthenticated')
     return
   }
   if (snapshot.kind === 'refused') {

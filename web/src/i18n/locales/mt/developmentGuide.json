@@ -48,6 +48,7 @@
   "dev": {
     "title": "Araw u wieġeb f’Dev",
     "intro": "<strong>Dev</strong> jelenka x-xogħol tal-kodifikazzjoni fuq kull kompjuter li tista’ tilħaq: ix-xogħol li l-aġenti bdew, u x-xogħol li int bdejt stess. Iftaħ sessjoni biex tara l-konversazzjoni tagħha u, għal tieqa tal-kmandi sempliċi, l-iskrin ħaj tagħha.",
+    "first": "Sakemm jiġi konness kompjuter, Dev juri skrin wieħed li jgħid dan, b’buttuna għal <strong>Amministrazzjoni › Kompjuters</strong>. Hemm tinstalla Nessie Computer u żżid il-magna tiegħek.",
     "sections": "Il-lista għandha erba’ partijiet. <strong>Kompjuters</strong> juri kull magna u kemm mix-xogħol tiegħek hemm; iftaħ waħda għall-qari tagħha u, fuq il-kompjuters tiegħek stess, il-limiti ta’ Claude Code u Codex. <strong>Sessjonijiet attivi</strong> huwa dak li qed jaħdem, b’kull ħaġa li teħtieġek l-ewwel. <strong>Sessjonijiet bla attività</strong> u <strong>Sessjonijiet lesti</strong> jibdew magħluqin.",
     "rollout": "Dev qed jasal lit-timijiet b’fażijiet. Jekk għadek ma tarhx fil-menu tax-xellug, iftaħ <strong>Amministrazzjoni › Kompjuters</strong>, agħżel il-kompjuter, imbagħad <strong>Sessjonijiet → Osserva</strong>: hija l-istess paġna, bl-istess buttuni."
   },
@@ -62,7 +63,7 @@
       "Id-djalogu juri <strong>Qed jibda Codex fuq …</strong>, imbagħad jiftaħ is-sessjoni. Ibgħat segwiti, agħfas <strong>Interrompi</strong> biex twaqqaf dawra, u <strong>Agħlaq</strong> biex tieqaf, bħal kull sessjoni oħra."
     ],
     "assistant": "It-talba tiegħek tidher fil-konversazzjoni tal-Personal Assistant tiegħek bħala messaġġ tiegħek stess, u l-assistent iwieġeb hemm. L-assistent jeħtieġ mudell disponibbli qabel ma jkun jista’ jibda Codex; jekk l-host lokali magħżul ikun offline, iftaħ Settings → Model tal-assistent biex tirrepara l-konnessjoni. Jekk jeħtieġ l-approvazzjoni tiegħek qabel, id-djalogu jgħid dan u jgħaqqad mal-konversazzjoni. Jekk Codex ma jibdiex, id-djalogu jgħid għaliex, u l-assistent jispjegah fil-konversazzjoni.",
-    "before": "Il-Personal Assistant tiegħek irid ikun permess fuq il-kompjuter: fuq il-paġna tal-kompjuter, iftaħ <strong>Aġenti</strong> u ixgħelu. Jekk <strong>Sessjoni ġdida</strong> ma jidhirx, il-paġna tgħid għaliex minflok — pereżempju, il-kompjuter huwa offline jew ipawżat, jew Codex mhux issettjat fuqu."
+    "before": "Il-Personal Assistant tiegħek irid ikun permess fuq il-kompjuter: fuq il-paġna tal-kompjuter, iftaħ <strong>Aġenti</strong> u ixgħelu. Jekk <strong>Sessjoni ġdida</strong> ma jidhirx, il-paġna tgħid għaliex minflok — pereżempju, il-kompjuter huwa offline jew ipawżat, jew Codex mhux issettjat fuqu. Għal kompjuter li kien konness qabel, iftaħ Amministrazzjoni → Kompjuters u kkonferma li hu tiegħek jekk tintalab. Dan jippermetti sessjonijiet ġodda ta’ programmar mingħajr ma jagħti aċċess għall-istorja miżmuma."
   },
   "answer": {
     "title": "Wieġeb dak li sessjoni tistaqsi",

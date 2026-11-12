@@ -48,6 +48,7 @@
   "dev": {
     "title": "Dev’de izleyin ve yanıtlayın",
     "intro": "<strong>Dev</strong>, erişebildiğiniz her bilgisayardaki kodlama işini listeler: ajanların başlattığı işler ve sizin kendiniz başlattığınız işler. Bir oturumu açarak sohbetini ve düz bir komut penceresi için canlı ekranını görün.",
+    "first": "Bir bilgisayar bağlanana kadar Dev, bunu söyleyen tek bir ekran gösterir; ekranda <strong>Yönetici › Bilgisayarlar</strong>’a giden bir düğme bulunur. Nessie Computer’ı orada kurar ve makinenizi eklersiniz.",
     "sections": "Liste dört bölümden oluşur. <strong>Bilgisayarlar</strong>, her makineyi ve işinizin ne kadarının orada olduğunu gösterir; birini açarak okumalarını ve kendi bilgisayarlarınızda Claude Code ve Codex sınırlarını görün. <strong>Etkin oturumlar</strong>, çalışanları ve önce sizi bekleyen her şeyi gösterir. <strong>Boşta oturumlar</strong> ve <strong>Tamamlanan oturumlar</strong> katlanmış olarak başlar.",
     "rollout": "Dev, ekiplere aşamalı olarak ulaşıyor. Kenar çubuğunuzda henüz görmüyorsanız, <strong>Yönetici › Bilgisayarlar</strong>’ı açın, bilgisayarı seçin, ardından <strong>Oturumlar → İzle</strong>: aynı sayfadır, aynı düğmelerle."
   },
@@ -62,7 +63,7 @@
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
     "assistant": "İsteğiniz, Kişisel Asistan’ınızın sohbetinde kendi iletiniz olarak görünür ve asistan orada yanıt verir. Asistanın Codex’i başlatabilmesi için kullanılabilir bir modele ihtiyacı var; seçilen yerel sunucu çevrimdışıysa, bağlantıyı onarmak için asistanın Ayarlar → Model bölümünü açın. Önce onayınıza ihtiyaç duyarsa, iletişim kutusu bunu söyler ve sohbete bağlanır. Codex başlamadıysa, iletişim kutusu nedenini söyler ve asistan sohbette açıklar.",
-    "before": "Kişisel Asistan’ınızın bilgisayarda izinli olması gerekir: bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve onu açın. <strong>Yeni oturum</strong> yoksa, sayfa bunun yerine nedenini söyler — örneğin bilgisayar çevrimdışı ya da duraklatılmış, ya da orada Codex kurulu değil."
+    "before": "Kişisel Asistan’ınızın bilgisayarda izinli olması gerekir: bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve onu açın. <strong>Yeni oturum</strong> yoksa, sayfa bunun yerine nedenini söyler — örneğin bilgisayar çevrimdışı ya da duraklatılmış, ya da orada Codex kurulu değil. Daha önce bağlanmış bir bilgisayar için Yönetim → Bilgisayarlar bölümünü açın ve istenirse bilgisayarın size ait olduğunu onaylayın. Bu işlem yeni kodlama oturumlarını etkinleştirir ancak saklanan geçmişe erişim vermez."
   },
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",

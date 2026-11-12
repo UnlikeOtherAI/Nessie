@@ -1,12 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto'
+import { captureHumanAuthorityReference, matchesCapturedHumanAuthority } from '@nessie/runtime'
+import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority,
+  prepareExecutorAssignmentActor } from './executor-private-assignment-authority.js'
+import type { PreparedExecutorSharingPeople } from './executor-sharing-people.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import {
-  ExecutorStandingPolicyAccessChangeSchema,
-  ImplementedExecutorOperationKeySchema,
-  type AuthorizedActionContext,
-  type ExecutorStandingPolicyAccessChange,
-  type ImplementedExecutorOperationKey,
-} from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   lockExecutorMutation,
@@ -26,165 +24,24 @@ import { listLiveExecutorLeaseRefs, type ExecutorLeaseRef } from './executor-con
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { closeExecutorReviewCards, type ClosedExecutorReviewCard } from './executor-review-cards.js'
 import { setExecutorAgentAccessInTransaction } from './executor-agent-access.js'
+import { requireExecutorLifecycleAuthority } from './executor-lifecycle-authority.js'
 import {
   reviewExecutorDescriptorInTransaction,
   transitionExecutorLifecycleInTransaction,
-  type ExecutorLifecycleAction,
 } from './executor-lifecycle.js'
 
-export type ExecutorAccessChange =
-  | { kind: 'agent_executor_access'; agentId: string; state: 'allowed' | 'denied' }
-  | {
-      kind: 'private_assignment'
-      action: 'set'
-      assignment:
-        | { principalKind: 'user'; userId: string; role: 'use' | 'admin' }
-        | { principalKind: 'agent'; agentId: string; role: 'use' }
-    }
-  | {
-      kind: 'private_assignment'
-      action: 'remove'
-      principal:
-        | { principalKind: 'user'; userId: string }
-        | { principalKind: 'agent'; agentId: string }
-    }
-  | {
-      kind: 'agent_operation_grant'
-      agentId: string
-      operationKey: ImplementedExecutorOperationKey
-      state: 'allowed' | 'denied'
-    }
-  | {
-      /**
-       * The whole suite this executor offers, in one prepared change.
-       *
-       * It names no operation key: "access to an executor" is access to
-       * everything on it, so the set is derived from the active capability
-       * revision when the change is applied, never picked by whoever prepared
-       * it.
-       */
-      kind: 'agent_executor_grant'
-      agentId: string
-      state: 'allowed' | 'denied'
-    }
-  | {
-      kind: 'lifecycle'
-      action: ExecutorLifecycleAction
-    }
-  | {
-      kind: 'descriptor_review'
-      revision: number
-      status: 'active' | 'disabled'
-    }
-  /**
-   * A trigger's standing machine access: one confirmation for every pool
-   * machine's assignment, grant and tool enablement and the policy itself
-   * (docs/standards/ticket-work.md). It is applied by the confirming
-   * service's `applyPolicy`, never by `applyChange`: the policy, its
-   * trigger and its ticket work are not this package's to write.
-   */
-  | ExecutorStandingPolicyAccessChange
-
-export type PreparedExecutorAccessChange = {
-  accessChangeId: string
-  confirmationToken: string
-  executorId: string
-  expiresAt: Date
-  requiresFreshVerification: boolean
-}
-
-type StoredAccessChange = {
-  authorizationRevision: number
-  change: ExecutorAccessChange
-  requiresFreshVerification: boolean
-}
-
-export const requiresFreshExecutorVerification = (change: ExecutorAccessChange): boolean =>
-  (change.kind === 'private_assignment' && (change.action === 'set'
-    ? change.assignment.principalKind === 'user' : change.principal.principalKind === 'user'))
-  // The machine's reviewed capabilities are verified once. Its administrator
-  // can add or remove agents inside that boundary with an ordinary confirmation.
-  // Disconnecting or deleting a machine is deliberately absent: it only takes
-  // access away, the daemon's next connection is refused, and the machine can
-  // pair again. A kill switch must never be harder to reach than what it stops.
-  || (change.kind === 'descriptor_review' && change.status === 'active')
-  // A standing policy lets colleagues start commands on the machine as its
-  // owner: the widest thing this door confirms.
-  || change.kind === 'standing_policy'
-
-const isPrincipal = (value: unknown): value is { principalKind: 'user'; userId: string } | {
-  principalKind: 'agent'
-  agentId: string
-} => {
-  if (typeof value !== 'object' || value === null) return false
-  const principal = value as Record<string, unknown>
-  return (principal.principalKind === 'user' && typeof principal.userId === 'string')
-    || (principal.principalKind === 'agent' && typeof principal.agentId === 'string')
-}
-
-const isAssignment = (value: unknown): value is
-  | { principalKind: 'user'; userId: string; role: 'use' | 'admin' }
-  | { principalKind: 'agent'; agentId: string; role: 'use' } => {
-  if (!isPrincipal(value)) return false
-  const assignment = value as Record<string, unknown>
-  return (assignment.principalKind === 'user'
-    && (assignment.role === 'use' || assignment.role === 'admin'))
-    || (assignment.principalKind === 'agent' && assignment.role === 'use')
-}
-
-const parseStoredAccessChange = (value: unknown): StoredAccessChange | null => {
-  if (typeof value !== 'object' || value === null) return null
-  const stored = value as Partial<StoredAccessChange>
-  if (!Number.isInteger(stored.authorizationRevision) || !stored.change) return null
-  const { change } = stored
-  if (change.kind === 'private_assignment') {
-    if (change.action === 'set' && isAssignment(change.assignment)) {
-      return stored as StoredAccessChange
-    }
-    if (change.action === 'remove' && isPrincipal(change.principal)) {
-      return stored as StoredAccessChange
-    }
-  }
-  if (
-    change.kind === 'agent_operation_grant'
-    && typeof change.agentId === 'string'
-    && ImplementedExecutorOperationKeySchema.safeParse(change.operationKey).success
-    && (change.state === 'allowed' || change.state === 'denied')
-  ) {
-    return stored as StoredAccessChange
-  }
-  if (
-    (change.kind === 'agent_executor_grant' || change.kind === 'agent_executor_access')
-    && typeof change.agentId === 'string'
-    && (change.state === 'allowed' || change.state === 'denied')
-  ) {
-    return stored as StoredAccessChange
-  }
-  if (
-    change.kind === 'lifecycle'
-    && ['pause', 'resume', 'drain', 'revoke', 'remove'].includes(change.action)
-  ) {
-    return stored as StoredAccessChange
-  }
-  if (change.kind === 'standing_policy' && ExecutorStandingPolicyAccessChangeSchema.safeParse(change).success) {
-    return stored as StoredAccessChange
-  }
-  if (
-    change.kind === 'descriptor_review'
-    && Number.isInteger(change.revision)
-    && change.revision > 0
-    && (change.status === 'active' || change.status === 'disabled')
-  ) {
-    return stored as StoredAccessChange
-  }
-  return null
-}
+import { parseStoredAccessChange, requiresFreshExecutorVerification,
+  type ExecutorAccessChange, type PreparedExecutorAccessChange, type StoredAccessChange,
+} from './executor-access-change-contract.js'
+export { requiresFreshExecutorVerification } from './executor-access-change-contract.js'
+export type { ExecutorAccessChange, PreparedExecutorAccessChange } from './executor-access-change-contract.js'
 
 const applyChange = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   executorId: string,
   change: ExecutorAccessChange,
+  preparedPeople?: PreparedExecutorSharingPeople,
 ): Promise<number> => {
   if (change.kind === 'agent_executor_access') {
     return setExecutorAgentAccessInTransaction(tx, actorContext, {
@@ -196,11 +53,11 @@ const applyChange = async (
       ? setPrivateAssignmentInTransaction(tx, actorContext, {
           executorId,
           assignment: change.assignment,
-        })
+        }, preparedPeople)
       : removePrivateAssignmentInTransaction(tx, actorContext, {
           executorId,
           principal: change.principal,
-        })
+        }, preparedPeople)
   }
   if (change.kind === 'agent_operation_grant') {
     return setExecutorAgentOperationGrantInTransaction(tx, actorContext, {
@@ -263,6 +120,8 @@ export const createExecutorAccessChangeContinuationInTransaction = async (
     change: ExecutorAccessChange
     executorId: string
     requiresFreshVerification: boolean
+    humanAuthority?: unknown
+    targetUoaSubject?: string | null
   },
 ): Promise<PreparedExecutorAccessChange> => {
   const confirmationToken = randomBytes(32).toString('base64url')
@@ -271,6 +130,8 @@ export const createExecutorAccessChangeContinuationInTransaction = async (
     authorizationRevision: input.authorizationRevision,
     change: input.change,
     requiresFreshVerification: input.requiresFreshVerification,
+    ...(input.humanAuthority ? { humanAuthority: input.humanAuthority } : {}),
+    ...(input.targetUoaSubject !== undefined ? { targetUoaSubject: input.targetUoaSubject } : {}),
   }
   const subjectDigest = executorContinuationSubjectDigest({
     actorUserId: input.actorUserId,
@@ -301,24 +162,37 @@ export const createExecutorAccessChangeContinuationInTransaction = async (
 
 export const prepareExecutorAccessChange = async (
   prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
+  source: AuthorizedActionContext,
   input: { executorId: string; change: ExecutorAccessChange },
-): Promise<PreparedExecutorAccessChange> => prisma.$transaction(async (tx) => {
+  preparedPeople?: PreparedExecutorSharingPeople,
+): Promise<PreparedExecutorAccessChange> => {
+  const actorContext = await prepareExecutorAssignmentActor(prisma, source)
+  return prisma.$transaction(async (tx) => {
   // A standing policy is prepared by its trigger's author through its own
   // door, which checks the trigger and every pool machine first.
   if (input.change.kind === 'standing_policy') {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_INVALID, 'Prepare machine access from its trigger.')
   }
   await lockExecutorMutation(tx, input.executorId)
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
+  const targetId = input.change.kind === 'private_assignment' && input.change.action === 'set'
+    && input.change.assignment.principalKind === 'user' ? input.change.assignment.userId : null
+  await lockExecutorAssignmentAuthority(tx, actorContext, targetId ? [targetId] : [])
+  const executor = input.change.kind === 'lifecycle'
+    ? await requireExecutorLifecycleAuthority(tx, actorContext, { executorId: input.executorId, ...input.change })
+    : await requireManagedExecutor(tx, actorContext, input.executorId)
+  const targetUoaSubject = targetId
+    ? await executorAssignmentTargetSubject(tx, actorContext, targetId, preparedPeople) : undefined
   return createExecutorAccessChangeContinuationInTransaction(tx, {
     actorUserId: actorContext.actor.actorId,
     authorizationRevision: executor.authorizationRevision,
     change: input.change,
     executorId: executor.id,
     requiresFreshVerification: requiresFreshExecutorVerification(input.change),
+    humanAuthority: captureHumanAuthorityReference(actorContext),
+    ...(targetUoaSubject !== undefined ? { targetUoaSubject } : {}),
   })
-})
+  })
+}
 
 export const getExecutorAccessChangeForUser = async (
   prisma: PrismaClient | Prisma.TransactionClient,
@@ -363,6 +237,7 @@ export const confirmExecutorAccessChangeInTransaction = async (
   applyPolicy?: (
     tx: Prisma.TransactionClient, input: { executorId: string; change: ExecutorAccessChange },
   ) => Promise<void>,
+  preparedPeople?: PreparedExecutorSharingPeople,
 ): Promise<{
   authorizationRevision: number
   closedReviewCards: ClosedExecutorReviewCard[]
@@ -417,6 +292,20 @@ export const confirmExecutorAccessChangeInTransaction = async (
     if (!executorContinuationValuesMatch(expectedDigest, continuation.subjectDigest)) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE, 'Access change is invalid.')
     }
+    const humanChange = stored.change.kind === 'private_assignment'
+      && (stored.change.action === 'set' ? stored.change.assignment.principalKind : stored.change.principal.principalKind) === 'user'
+    if (humanChange && actorContext.actionContext.uoaIdentity
+      && !matchesCapturedHumanAuthority(stored.humanAuthority, actorContext)) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE, 'Prepare this change with the original sign-in again.')
+    }
+    const targetId = stored.change.kind === 'private_assignment' && stored.change.action === 'set'
+      && stored.change.assignment.principalKind === 'user' ? stored.change.assignment.userId : null
+    await lockExecutorAssignmentAuthority(tx, actorContext, targetId ? [targetId] : [])
+    if (targetId && (actorContext.actionContext.uoaIdentity || stored.targetUoaSubject !== undefined)
+      && await executorAssignmentTargetSubject(tx, actorContext, targetId, preparedPeople)
+      !== stored.targetUoaSubject) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE, 'The original assignment target has changed.')
+    }
     if (
       stored.requiresFreshVerification
       && (!input.freshVerificationSatisfied || !continuation.verificationChallengeId)
@@ -426,7 +315,10 @@ export const confirmExecutorAccessChangeInTransaction = async (
         'Fresh verification is required to confirm this access change.',
       )
     }
-    const executor = await requireManagedExecutor(tx, actorContext, continuation.executorId)
+    const executor = stored.change.kind === 'lifecycle'
+      ? await requireExecutorLifecycleAuthority(tx, actorContext,
+        { executorId: continuation.executorId, ...stored.change })
+      : await requireManagedExecutor(tx, actorContext, continuation.executorId)
     if (executor.authorizationRevision !== stored.authorizationRevision) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE,
@@ -461,6 +353,7 @@ export const confirmExecutorAccessChangeInTransaction = async (
       actorContext,
       executor.id,
       stored.change,
+      preparedPeople,
     )
     const stillLive = new Set(
       liveLeases.length > 0 ? (await listLiveExecutorLeaseRefs(tx, executor.id)).map((lease) => lease.id) : [],
@@ -473,13 +366,17 @@ export const confirmExecutorAccessChangeInTransaction = async (
     }
   }
 
-export const confirmExecutorAccessChange = (
+export const confirmExecutorAccessChange = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: Parameters<typeof confirmExecutorAccessChangeInTransaction>[2],
   applyPolicy?: Parameters<typeof confirmExecutorAccessChangeInTransaction>[3],
-): ReturnType<typeof confirmExecutorAccessChangeInTransaction> => prisma.$transaction((tx) =>
-  confirmExecutorAccessChangeInTransaction(tx, actorContext, input, applyPolicy))
+  preparedPeople?: PreparedExecutorSharingPeople,
+): ReturnType<typeof confirmExecutorAccessChangeInTransaction> => {
+  const actor = await prepareExecutorAssignmentActor(prisma, actorContext)
+  return prisma.$transaction((tx) =>
+    confirmExecutorAccessChangeInTransaction(tx, actor, input, applyPolicy, preparedPeople))
+}
 
 export const rejectExecutorAccessChange = async (
   prisma: PrismaClient,

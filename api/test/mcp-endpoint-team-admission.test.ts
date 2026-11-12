@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
-import type { PrismaClient } from '@prisma/client'
+import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import { UoaAssuranceUnavailableError, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -32,9 +33,22 @@ const fixture = async (multipleTeams = false) => {
   const custodyReads: string[] = []
   const upstreamReads: string[] = []
   const admitted: AuthorizedActionContext[] = []
+  const catalogReads: unknown[] = []
+  const protectedLaunchAccess: string[] = []
+  const forbiddenLaunchAccess = (table: string) => async () => {
+    protectedLaunchAccess.push(table)
+    throw new Error('Unadmitted launch must not inspect persisted attempts or runtime')
+  }
+  let scopes: AgentAccessScope[] = ['boards_read']
   const teamRow = (id: string) => ({ id, externalOrgId: 'uoa-org', externalTeamId: identityFor(id).teamId,
     project: { deletedAt: null, organizationId: ORG } })
   const prisma = {
+    executorT3Relay: { findUnique: forbiddenLaunchAccess('relay') },
+    executorT3ExecutionInspection: { findUnique: forbiddenLaunchAccess('inspection') },
+    executorT3Delivery: { findUnique: forbiddenLaunchAccess('delivery') },
+    executorT3CommandReceipt: { findUnique: forbiddenLaunchAccess('receipt') },
+    executorT3Runtime: { findUnique: forbiddenLaunchAccess('runtime') },
+    executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
@@ -78,13 +92,22 @@ const fixture = async (multipleTeams = false) => {
     // The credential gate already admitted initialize/tools/list in the live failure.
     request.actorContext = actor
     request.agentCredential = { id: 'credential', projectId: PROJECT, teamId: HOME,
-      uoaIdentity: identityFor(HOME), scopes: ['boards_read'] } as never
+      uoaIdentity: identityFor(HOME), scopes } as never
   })
   registerMcpEndpointRoutes(app, {
-    prisma, authorizeUoa,
+    prisma, authorizeUoa, config: { mode: 'local', api: { publicUrl: 'https://nessie.test' } },
     isProjectAccessibleToActor: async context => { admitted.push(context); return false },
   } as RouteDeps)
   await app.ready()
+  const rpc = async (method: string, params: Record<string, unknown> = {}) => {
+    const response = await app.inject({ method: 'POST', url: '/mcp',
+      headers: { accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-06-18' },
+      payload: { jsonrpc: '2.0', id: 2, method, params } })
+    assert.equal(response.statusCode, 200, response.body)
+    const data = response.body.split('\n').find(line => line.startsWith('data: '))
+    assert.ok(data, response.body)
+    return JSON.parse(data.slice(6)).result
+  }
   const call = async (teamId?: string) => {
     const response = await app.inject({ method: 'POST', url: '/mcp',
       headers: { accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-06-18' },
@@ -98,7 +121,8 @@ const fixture = async (multipleTeams = false) => {
     const envelope = JSON.parse(data.slice(6))
     return JSON.parse(envelope.result.content[0].text) as { code?: string; error?: string }
   }
-  return { app, call, custodyReads, upstreamReads, admitted,
+  return { app, call, rpc, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
+    setScopes: (value: AgentAccessScope[]) => { scopes = value },
     setCustody: (value: typeof custody) => { custody = value } }
 }
 
@@ -122,6 +146,129 @@ test('MCP tool admission uses instance custody and recovers without reconnecting
   assert.equal(f.admitted.length, 1)
   assert.equal(f.upstreamReads.length, 1, 'Revoked custody cannot use the earlier successful admission')
   assert.equal(f.custodyReads.length, 3)
+})
+
+test('production MCP endpoint registers actual finite T3 gateway and rechecks scope and selected team', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string }> }
+  const names = listed.tools.filter(tool => tool.name.startsWith('nessie_t3_session_')).map(tool => tool.name)
+  assert.deepEqual(names.sort(), [
+    'getArchivedShellSnapshot', 'getOlderSettledThreads', 'getThreadFamily', 'getThreadProjection',
+    'getThreadTitles', 'searchThread', 'launchThread',
+  ].map(method => `nessie_t3_session_rpc_orchestration_${method}`).sort())
+  const name = 'nessie_t3_session_rpc_orchestration_getThreadTitles'
+  const schema = () => f.rpc('tools/call', { name: 'nessie_coding_session_schema_get',
+    arguments: { teamId: OTHER, toolName: name.slice('nessie_'.length) } })
+  assert.match(JSON.stringify(await schema()), /coding_sessions_read/)
+  f.setScopes(['coding_sessions_read'])
+  const projected = await schema()
+  assert.notEqual(projected.isError, true)
+  assert.match(JSON.stringify(projected), /getThreadTitles/,
+    'per-team context carries the same actual gateway as server registration')
+  const read = () => f.rpc('tools/call', { name, arguments: { teamId: OTHER, arguments: {
+    executorId: PROJECT, environmentId: 'environment:原本', input: { threadIds: ['thread:český'] },
+  } } })
+  const reply = await read()
+  assert.equal(reply.isError, true, 'no fabricated human/source/runtime producer makes this succeed')
+  assert.match(JSON.stringify(reply), /CODING_SESSION_READ_UNAVAILABLE/)
+  f.setScopes([])
+  assert.match(JSON.stringify(await schema()), /coding_sessions_read/)
+  assert.match(JSON.stringify(await read()), /coding_sessions_read/)
+  f.setScopes(['coding_sessions_execute'])
+  assert.match(JSON.stringify(await schema()), /coding_sessions_read/, 'execute cannot grant read')
+  assert.match(JSON.stringify(await read()), /coding_sessions_read/)
+  f.setScopes(['coding_sessions_read'])
+  f.setCustody('revoked')
+  assert.match(JSON.stringify(await schema()), /AGENT_TEAM_REVOKED/)
+  assert.match(JSON.stringify(await read()), /AGENT_TEAM_REVOKED/)
+  assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
+})
+
+test('production MCP launch uses execute scope and retains same-command uncertainty on retry', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const name = 'nessie_t3_session_rpc_orchestration_launchThread'
+  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
+  assert.equal(listed.tools.find(tool => tool.name === name)?.annotations?.readOnlyHint, false)
+  const schema = () => f.rpc('tools/call', { name: 'nessie_coding_session_schema_get',
+    arguments: { teamId: OTHER, toolName: name.slice('nessie_'.length) } })
+  const commandId = 'command:spustit/原文'
+  const args = { executorId: PROJECT, environmentId: 'prostředí/原文', commandId, input: {
+    commandId, projectId: 'project:原文', threadId: 'thread:原文', title: 'Původní vlákno',
+    modelSelection: { instanceId: 'codex', model: 'fixture-model' }, runtimeMode: 'full-access',
+    interactionMode: 'default', workspaceStrategy: { type: 'root' },
+  } }
+  const launch = (input: Record<string, unknown> = args) =>
+    f.rpc('tools/call', { name, arguments: { teamId: OTHER, arguments: input } })
+  f.setScopes(['coding_sessions_read'])
+  assert.match(JSON.stringify(await schema()), /coding_sessions_execute/)
+  assert.match(JSON.stringify(await launch()), /coding_sessions_execute/)
+  f.setScopes(['coding_sessions_execute'])
+  const contract = await schema()
+  assert.notEqual(contract.isError, true)
+  assert.match(JSON.stringify(contract), /durable-command-or-delivery/)
+  assert.match(JSON.stringify(contract), /workspaceStrategy/)
+  for (const injected of [{ retry: false }, { disposition: 'unrecorded' },
+    { correlationId: 'replacement' }, { readerId: HOME }, { runtimeGeneration: 'caller-route' }]) {
+    const rejected = await launch({ ...args, ...injected })
+    assert.equal(rejected.isError, true)
+    assert.match(JSON.stringify(rejected), /CODING_SESSION_INPUT_REJECTED/,
+      'only canonical persisted disposition can select first dispatch or reconciliation')
+  }
+  const first = await launch()
+  const second = await launch()
+  assert.equal(first.isError, true, 'actual gateway has no successful human/native authority fixture')
+  const outcome = JSON.parse(first.content[0].text)
+  assert.equal(outcome.error, 'CODING_SESSION_EXECUTION_UNAVAILABLE')
+  assert.equal(outcome.outcome, 'unknown')
+  assert.equal(outcome.commandId, commandId)
+  assert.equal(outcome.retry, 'reconcile_same_command')
+  assert.match(outcome.correlationId, /^t3-tool-launch:[0-9a-f]{64}$/u)
+  assert.deepEqual(JSON.parse(second.content[0].text), outcome)
+  assert.deepEqual(f.protectedLaunchAccess, [], 'fresh authority precedes recorded-attempt inspection and runtime')
+  f.setScopes([])
+  assert.match(JSON.stringify(await launch()), /coding_sessions_execute/)
+  f.setScopes(['coding_sessions_execute'])
+  f.setCustody('revoked')
+  assert.match(JSON.stringify(await launch()), /AGENT_TEAM_REVOKED/)
+  assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
+})
+
+test('production MCP catalog registration uses real read service and current scope/team admission', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
+  const tools = listed.tools.filter(tool => tool.name.startsWith('nessie_t3_catalog_'))
+  assert.deepEqual(tools.map(tool => tool.name).sort(), T3_CATALOG_TOOL_OPERATIONS.map(op => `nessie_${op.name}`).sort())
+  assert.ok(tools.every(tool => tool.annotations?.readOnlyHint === true))
+  const read = () => f.rpc('tools/call', { name: 'nessie_t3_catalog_http_orchestration_shellSnapshot',
+    arguments: { teamId: OTHER, query: { executorId: PROJECT, environmentId: 'prostředí/原文' } } })
+  for (const scope of [[], ['coding_sessions_execute']] as AgentAccessScope[][]) {
+    f.setScopes(scope)
+    assert.match(JSON.stringify(await read()), /coding_sessions_read/)
+    assert.equal(f.catalogReads.length, 0)
+  }
+  f.setScopes(['coding_sessions_read'])
+  assert.match(JSON.stringify(await read()), /denied/, 'actual producer refuses an absent source')
+  assert.deepEqual(f.catalogReads, [{ where: { executorId_environmentId: {
+    executorId: PROJECT, environmentId: 'prostředí/原文',
+  } }, select: { routeKey: true } }])
+  for (const operation of T3_CATALOG_TOOL_OPERATIONS.slice(1)) {
+    const query = { executorId: PROJECT, environmentId: 'prostředí/原文',
+      ...(operation.method === 'orchestration.getThreadFamily' ? { threadId: 'rodina/原文' } : {}),
+      ...(operation.method === 'orchestration.getOlderSettledThreads' ? { cursor: 'unchanged-cursor' } : {}) }
+    const result = await f.rpc('tools/call', { name: `nessie_${operation.name}`, arguments: { teamId: OTHER, query } })
+    assert.equal(result.isError, true)
+    assert.match(JSON.stringify(result), /denied|stale/)
+  }
+  f.setScopes([])
+  assert.match(JSON.stringify(await read()), /coding_sessions_read/)
+  f.setScopes(['coding_sessions_read'])
+  f.setCustody('revoked')
+  assert.match(JSON.stringify(await read()), /AGENT_TEAM_REVOKED/)
+  assert.equal(f.catalogReads.length, 3)
+  assert.ok(f.upstreamReads.every(team => team === identityFor(OTHER).teamId))
 })
 
 test('a multi-team MCP call resolves the selected team proof instead of borrowing the home team proof', async t => {

@@ -17,7 +17,7 @@ export const registerExecutorOwnerConfirmationRoute = (app: FastifyInstance, dep
     if (!params) return reply
     try {
       const result = await confirmExecutorOwner(deps.prisma, actor, params.executorId,
-        { assuranceResolver: deps.uoaAssuranceResolver })
+        { ...deps.executorAuthorityTransport, assuranceResolver: deps.uoaAssuranceResolver })
       await notifyExecutorStatus(deps, request.log, params.executorId, actor.tenant.organizationId)
       return createApiResponse(result)
     } catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }

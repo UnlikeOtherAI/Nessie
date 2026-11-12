@@ -48,6 +48,7 @@
   "dev": {
     "title": "Følg med og svar i Dev",
     "intro": "<strong>Dev</strong> lister kodearbejdet på hver computer, du kan nå: arbejde agenter har startet, og arbejde du selv har startet. Åbn en session for at se dens samtale og, for et almindeligt kommandovindue, dets live-skærm.",
+    "first": "Indtil en computer er forbundet, viser Dev én skærm, der siger det, med en knap til <strong>Admin › Computere</strong>. Der installerer du Nessie Computer og tilføjer din maskine.",
     "sections": "Listen har fire dele. <strong>Computere</strong> viser hver maskine og hvor meget af dit arbejde der er på den; åbn en for dens aflæsninger og, på dine egne computere, Claude Code- og Codex-grænserne. <strong>Aktive sessioner</strong> er det, der kører, med alt, der kræver dig først. <strong>Inaktive sessioner</strong> og <strong>Færdige sessioner</strong> starter sammenfoldet.",
     "rollout": "Dev rulles ud til teams i etaper. Ser du den ikke i din sidemenu endnu, så åbn <strong>Admin › Computere</strong>, vælg computeren, og derefter <strong>Sessioner → Følg</strong>: det er samme side med samme knapper."
   },
@@ -62,7 +63,7 @@
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."
     ],
     "assistant": "Din forespørgsel vises i din personlige assistents samtale som din egen besked, og assistenten svarer der. Assistenten har brug for en tilgængelig model, før den kan starte Codex; er den valgte lokale vært offline, åbner du assistentens Indstillinger → Model for at reparere forbindelsen. Har den brug for din godkendelse først, siger dialogen det og linker til samtalen. Starter Codex ikke, siger dialogen hvorfor, og assistenten forklarer det i samtalen.",
-    "before": "Din personlige assistent skal have lov til at bruge computeren: På computerens side åbner du <strong>Agenter</strong> og slår den til. Mangler <strong>Ny session</strong>, siger siden i stedet hvorfor — fx at computeren er offline eller sat på pause, eller at Codex ikke er sat op på den."
+    "before": "Din personlige assistent skal have lov til at bruge computeren: På computerens side åbner du <strong>Agenter</strong> og slår den til. Mangler <strong>Ny session</strong>, siger siden i stedet hvorfor — fx at computeren er offline eller sat på pause, eller at Codex ikke er sat op på den. For en tidligere tilsluttet computer skal du åbne Administration → Computere og bekræfte, at den er din, hvis du bliver bedt om det. Det giver mulighed for nye kodningssessioner uden at give adgang til gemt historik."
   },
   "answer": {
     "title": "Svar på det, en session spørger om",

@@ -42,11 +42,6 @@ const SCREENS = [
   { headline: 'not available', name: 'computer-missing', query: 'page=computer&computer=missing' },
   ...REQUEST_SCREENS,
 ]
-const openSection = async (scope, label) => {
-  const header = scope.locator('.sidebar-menu-header-press').filter({ hasText: label })
-  await header.waitFor({ timeout: 60_000 })
-  if (await header.getAttribute('aria-expanded') === 'false') await header.click()
-}
 const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
@@ -64,9 +59,7 @@ try {
       // is about rather than on whichever copy the DOM holds first.
       const surface = screen.name === 'home-empty' || /page=(watch|computer)/.test(screen.query)
         ? page.locator('main') : page.getByRole('navigation', { name: 'Dev' })
-      // Older work is behind the page that was read, so its button closes
-      // Finished, the section that starts folded.
-      if (screen.name === 'list-paged') await openSection(surface, 'Finished sessions')
+
       // A fold the picture is about is opened first.
       if (screen.open) await surface.getByText(screen.open, { exact: true }).click({ timeout: 60_000 })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
@@ -114,10 +107,7 @@ try {
   const nav = page.getByRole('navigation', { name: 'Dev' })
   await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').waitFor({ timeout: 30_000 })
   await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
-  assert.equal(await page.getByText('Email signature merge fields').count(), 0,
-    'finished work is folded away until it is asked for')
-  await page.getByRole('button', { name: /Finished sessions/ }).first().click()
-  await page.getByText('Email signature merge fields').first().waitFor({ timeout: 30_000 })
+  await nav.getByText('Email signature merge fields').waitFor()
   // A raw terminal is watched, never typed into. Two facts, both pinned
   // here: a session without a conversation has no composer, and the one text
   // field the terminal library creates for screen readers takes nothing — the
@@ -137,11 +127,11 @@ try {
   await page.keyboard.press('Enter')
   assert.equal(await terminal.innerText(), before, 'typing at the viewer changes nothing on screen')
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?pages=2`)
-  await openSection(page.getByRole('navigation', { name: 'Dev' }), 'Finished sessions')
-  await page.getByRole('button', { name: 'Load more sessions' }).click()
-  await page.locator('.sidebar-menu-header-press').filter({ hasText: 'Idle sessions' }).click()
-  await page.getByText('Email signature merge fields', { exact: true }).waitFor()
-  assert.equal(await page.getByRole('button', { name: 'Load more sessions' }).count(), 0)
+  const more = page.getByRole('navigation', { name: 'Dev' }).getByRole('button', { name: 'Load more sessions' })
+  await more.click()
+  await more.click()
+  await page.getByRole('navigation', { name: 'Dev' }).getByText('Email signature merge fields', { exact: true }).waitFor()
+  assert.equal(await more.count(), 0)
   // Computers opens the dedicated monitor and switches readings with the selected machine.
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some`)
   await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').click()
@@ -153,11 +143,10 @@ try {
   assert.equal(await page.locator('main').getByText('76%', { exact: true }).count(), 0)
   assert.equal(await page.getByText('Needs you', { exact: true }).count(), 0)
   assert.equal(await page.getByText('Showing the newest work.', { exact: false }).count(), 0)
-  // Four sections at one level, as Channels lists its own: Computers, then
-  // the sessions by how alive they are. Each folds on its own header.
+  // Sources retain their own order; the computer navigation keeps its fold.
   assert.deepEqual(await page.getByRole('navigation', { name: 'Dev' }).locator('[data-menu-item="header"]')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-menu-label'))),
-  ['Computers', 'Active sessions', 'Idle sessions', 'Finished sessions'])
+  ['Computers', 'T3', 'Codex', 'Claude', 'Terminal'])
   const header = page.locator('.sidebar-menu-header-press').filter({ hasText: 'Computers' })
   await header.click()
   assert.equal(await header.getAttribute('aria-expanded'), 'false')
@@ -202,10 +191,10 @@ try {
   assert.equal(ids[0], ids[1], 'retry reconciles the dispatched request instead of creating another input')
   await attempts.dispose()
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=first`)
-  await page.getByRole('button', { name: 'Connect a computer', exact: true }).click()
+  await page.getByRole('button', { name: 'Set up in Admin › Computers', exact: true }).click()
   await page.locator('main[data-fixture-path="/admin/computers"]').waitFor()
   assert.equal(await page.locator('main').getAttribute('data-fixture-path'), '/admin/computers')
-  assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '?create=private')
+  assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '')
   await context.close()
   await checkLiveSessions(browser, output)
   await checkAttention(browser, output)

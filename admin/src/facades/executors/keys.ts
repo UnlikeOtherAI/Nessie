@@ -28,6 +28,17 @@ export const executorKeys = {
   sessionStart: (executorId: string, id?: string) => ['executors', executorId, 'session-start', id ?? 'none'] as const,
   /** Dev's cross-machine list of the coding work this reader may watch. */
   devTasks: () => ['executors', 'dev-tasks'] as const,
+  catalogs: ['executors', 'session-catalog'] as const,
+  t3Catalog: (context: string, executorId: string, environmentId: string, view: string, threadId?: string) =>
+    ['executors', 'session-catalog', context, 't3', executorId, environmentId, view, threadId ?? 'all'] as const,
+  retained: (context: string, executorId: string) => ['executors', 'retained-import', context, executorId] as const,
+  executionIssuers: (context: string, executorId: string) => ['executors', 'execution-issuer', context, executorId] as const,
+  executionIssuer: (context: string, executorId: string, kind: string) =>
+    ['executors', 'execution-issuer', context, executorId, kind] as const,
+  retainedRead: (context: string, executorId: string, kind: string, id?: string) =>
+    ['executors', 'retained-import', context, executorId, kind, id ?? 'list'] as const,
+  catalog: (context: string, source: string, executorId?: string) =>
+    ['executors', 'session-catalog', context, source, executorId ?? 'all'] as const,
   /** The host sessions the viewer may open, on one machine or on every one. */
   hostSessions: (executorId?: string) => ['executors', 'host-sessions', executorId ?? 'all'] as const,
   /** Who a session's owner shared its view with. */

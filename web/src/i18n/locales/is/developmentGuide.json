@@ -48,6 +48,7 @@
   "dev": {
     "title": "Fylgstu með og svaraðu í Þróun",
     "intro": "<strong>Þróun</strong> listar forritunarvinnuna á hverri tölvu sem þú nærð til: vinnu sem umboðsmenn hafa ræst, og vinnu sem þú hefur ræst handvirkt. Opnaðu setu til að sjá samtal hennar og, fyrir venjulegan skipanagluggann, lifandi skjáinn hennar.",
+    "first": "Þar til tölva hefur verið tengd sýnir Þróun einn skjá sem segir það, með hnappi yfir í <strong>Stjórnun › Tölvur</strong>. Þar seturðu upp Nessie Computer og bætir vélinni þinni við.",
     "sections": "Listinn hefur fjóra hluta. <strong>Tölvur</strong> sýnir hverja vél og hversu mikið af vinnu þinni er á henni; opnaðu hana fyrir mælingar hennar og, á þínum eigin tölvum, mörk Claude Code og Codex. <strong>Virkar setur</strong> sýnir það sem er í gangi, með öllu sem þarfnast þín fyrst. <strong>Aðgerðalausar setur</strong> og <strong>Lokið setur</strong> byrja samanfelldar.",
     "rollout": "Þróun er að berast til teyma í áföngum. Ef þú sérð hana ekki í hliðarstikunni ennþá skaltu opna <strong>Stjórnun › Tölvur</strong>, velja tölvuna og síðan <strong>Setur → Fylgjast með</strong>: það er sama síðan, með sömu hnöppum."
   },
@@ -62,7 +63,7 @@
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."
     ],
     "assistant": "Beiðnin þín birtist í samtali Persónulega aðstoðarmannsins þíns sem þín eigin skilaboð, og aðstoðarmaðurinn svarar þar. Aðstoðarmaðurinn þarf tiltækt líkan áður en hann getur ræst Codex; ef valin staðbundin vél svarar ekki skaltu opna Stillingar → Gerð hjá aðstoðarmanninum og laga tenginguna. Ef hún þarfnast samþykkis þíns fyrst segir glugginn það og tengir á samtalið. Ef Codex fór ekki í gang segir glugginn hvers vegna, og aðstoðarmaðurinn útskýrir það í samtalinu.",
-    "before": "Persónulegi aðstoðarmaðurinn þinn þarf að vera leyfður á tölvunni: á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á honum. Ef <strong>Ný seta</strong> vantar segir síðan í staðinn hvers vegna — til dæmis að tölvan er ótengd eða í bið, eða að Codex er ekki sett upp á henni."
+    "before": "Persónulegi aðstoðarmaðurinn þinn þarf að vera leyfður á tölvunni: á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á honum. Ef <strong>Ný seta</strong> vantar segir síðan í staðinn hvers vegna — til dæmis að tölvan er ótengd eða í bið, eða að Codex er ekki sett upp á henni. Fyrir tölvu sem var tengd áður skaltu opna Stjórnun → Tölvur og staðfesta að hún sé þín ef beðið er um það. Þetta gerir nýjar forritunarlotur mögulegar án þess að veita aðgang að varðveittri sögu."
   },
   "answer": {
     "title": "Svaraðu því sem seta spyr um",

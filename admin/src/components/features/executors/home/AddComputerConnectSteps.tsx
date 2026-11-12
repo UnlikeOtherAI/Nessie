@@ -63,7 +63,7 @@ export const ConfirmStep = ({ busy, machine, onConnect, onOtherCode, os, teamNam
         </span>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">{t('add.confirm.notYours')}</p>
-      <FormActions>
+      <FormActions wrap>
         <button className={secondary} disabled={busy} onClick={onOtherCode} type="button">{t('add.confirm.otherCode')}</button>
         <button className={primary} disabled={busy} onClick={onConnect} type="button">
           {busy ? t('add.confirm.connecting') : t('add.confirm.connect')}
@@ -91,7 +91,7 @@ export const TestingStep = ({ connection, onClose, onKeepWaiting, onOpenComputer
     return (
       <div className="grid gap-4" role="status">
         <Heading text={t('add.testing.cancelled.text', { machine })} title={t('add.testing.cancelled.title', { machine })} />
-        <FormActions>
+        <FormActions wrap>
           <button className={secondary} onClick={onClose} type="button">{t('close')}</button>
           <button className={primary} onClick={onStartAgain} type="button">{t('add.testing.cancelled.again')}</button>
         </FormActions>
@@ -110,7 +110,7 @@ export const TestingStep = ({ connection, onClose, onKeepWaiting, onOpenComputer
             </li>
           ))}
         </ul>
-        <FormActions>
+        <FormActions wrap>
           <button className={secondary} onClick={onKeepWaiting} type="button">{t('add.testing.slow.wait')}</button>
           <button className={primary} onClick={onOpenComputer} type="button">{t('add.testing.slow.openComputer', { machine })}</button>
         </FormActions>
@@ -125,7 +125,7 @@ export const TestingStep = ({ connection, onClose, onKeepWaiting, onOpenComputer
         <Icon className="animate-spin text-[color:var(--tx3)]" name="loader" size="md" />
         {t('add.testing.waiting', { machine })}
       </div>
-      <FormActions>
+      <FormActions wrap>
         <button className={secondary} onClick={onClose} type="button">{t('close')}</button>
       </FormActions>
     </div>
@@ -172,7 +172,7 @@ export const ConnectedStep = ({ connection, onClose, onContinue }: {
           <p className="text-xs text-[color:var(--tx3)]">{t('add.connected.change', { machine })}</p>
         </>
       ) : null}
-      <FormActions>
+      <FormActions wrap>
         <button className={secondary} onClick={onClose} type="button">{t('close')}</button>
         <button className={primary} onClick={onContinue} type="button">{t('add.connected.continue')}</button>
       </FormActions>
@@ -218,7 +218,7 @@ export const ShareStep = ({ machineName, onFinished, onShare, teamName, users }:
       </div>
       <FormError>{failed ? t('add.share.failed') : null}</FormError>
       <p className="text-sm text-[color:var(--tx2)]">{t('add.share.next')}</p>
-      <FormActions>
+      <FormActions wrap>
         {chosen ? null : (
           <button className={secondary} onClick={() => onFinished('computer')} type="button">{t('add.share.onlyMe')}</button>
         )}

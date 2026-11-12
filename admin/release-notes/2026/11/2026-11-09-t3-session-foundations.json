@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "T3 session catalog and execution foundations",
+  "changes": [
+    "Computer Sessions and Dev share a source-aware catalog with retained T3 session browsing and access review.",
+    "Added authorization, transport and protected runtime foundations for T3 sessions on paired computers. Starting a T3 session remains unavailable until the Codex activation path is connected and verified."
+  ],
+  "pullRequest": 1670
+}

@@ -3,13 +3,13 @@ import { useMutation } from '../../providers/useContentMutation'
 import {
   ExecutorCodingSessionCloseAcceptedSchema,
   ExecutorCodingSessionListResponseSchema,
-  ExecutorSessionViewResponseSchema,
   type ExecutorCodingSessionCloseBody,
   type ExecutorCodingSessionListResponse,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
+import { createExecutorSessionTransport } from './session-transport'
 
 // The coding sessions open on one machine, listed in its Local apps section
 // (docs/executor-protocol/host-coding-sessions.md → "The executor page"). The
@@ -30,9 +30,7 @@ export const useExecutorSessionView = (executorId: string, sessionId: string) =>
   const apiClient = useApiClient()
   return useQuery({
     queryKey: executorKeys.sessionView(executorId, sessionId),
-    queryFn: () => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions/${sessionId}/view?conversation=1`, ExecutorSessionViewResponseSchema,
-    ),
+    queryFn: () => createExecutorSessionTransport(apiClient, executorId, sessionId).view(),
     enabled: Boolean(executorId && sessionId),
     placeholderData: undefined,
     gcTime: 0,

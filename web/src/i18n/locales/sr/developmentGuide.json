@@ -48,6 +48,7 @@
   "dev": {
     "title": "Pratite i odgovarajte u Dev-u",
     "intro": "<strong>Dev</strong> navodi kodiranje na svakom računaru do kojeg možete doći: posao koji su agenti pokrenuli i posao koji ste sami pokrenuli. Otvorite sesiju da vidite njen razgovor i, za običan prozor komandi, njen živi ekran.",
+    "first": "Dok se ne poveže računar, Dev prikazuje jedan ekran koji to kaže, sa dugmetom za <strong>Admin › Računari</strong>. Tamo instalirate Nessie Computer i dodajete svoju mašinu.",
     "sections": "Spisak ima četiri dela. <strong>Računari</strong> prikazuje svaku mašinu i koliko vašeg posla je na njoj; otvorite jednu za njena očitavanja i, na sopstvenim računarima, ograničenja za Claude Code i Codex. <strong>Aktivne sesije</strong> su ono što se izvršava, sa svim što prvo čeka vas. <strong>Neaktivne sesije</strong> i <strong>Završene sesije</strong> počinju sklopljene.",
     "rollout": "Dev dopire do timova u fazama. Ako ga još ne vidite u svojoj bočnoj traci, otvorite <strong>Admin › Računari</strong>, izaberite računar, pa <strong>Sesije → Prati</strong>: to je ista stranica, sa istim dugmadima."
   },
@@ -62,7 +63,7 @@
       "Dijalog prikazuje <strong>Pokretanje Codex-a na …</strong>, pa otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da je završite, kao i kod svake sesije."
     ],
     "assistant": "Vaš zahtev se pojavljuje u razgovoru vašeg ličnog asistenta kao vaša sopstvena poruka, i asistent odgovara tamo. Asistentu je potreban dostupan model pre nego što može da pokrene Codex; ako je izabrani lokalni host van mreže, otvorite Podešavanja → Model asistenta da popravite tu vezu. Ako mu prvo treba vaše odobrenje, dijalog to kaže i vodi do razgovora. Ako Codex nije pokrenut, dijalog kaže zašto, a asistent objašnjava u razgovoru.",
-    "before": "Vaš lični asistent mora biti dozvoljen na računaru: na stranici računara, otvorite <strong>Agenti</strong> i uključite ga. Ako <strong>Nova sesija</strong> nedostaje, stranica umesto toga kaže zašto — na primer, računar je van mreže ili pauziran, ili Codex na njemu nije podešen."
+    "before": "Vaš lični asistent mora biti dozvoljen na računaru: na stranici računara, otvorite <strong>Agenti</strong> i uključite ga. Ako <strong>Nova sesija</strong> nedostaje, stranica umesto toga kaže zašto — na primer, računar je van mreže ili pauziran, ili Codex na njemu nije podešen. Za ranije povezani računar otvorite Administracija → Računari i na zahtev potvrdite da je vaš. Time omogućavate nove sesije programiranja, ali ne i pristup sačuvanoj istoriji."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",

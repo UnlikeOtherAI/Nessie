@@ -131,6 +131,13 @@ dbTest('a start reads as starting, waiting, started or refused from its runs and
     const sessionId = randomUUID()
     await new Promise((resolve) => setTimeout(resolve, 5))
     await answer({ content: [{ type: 'text', text: JSON.stringify({ sessionId, status: 'starting' }) }] })
+    assert.deepEqual(await outcome(), { state: 'starting' }, 'the new page cannot resolve an unreported session yet')
+    await world.prisma.executorHostSession.create({ data: {
+      executorId: world.executorId, sessionId, ownerKey: executorCodingSessionOwnerKey(world.executorId,
+        { actorUserId: world.holderId, agentId: world.agentId }),
+      title: 'New session', agent: 'codex', root: 'nessie', status: 'working',
+      reportedAt: new Date(), firstObservedAt: new Date(), requestedUntil: new Date(0),
+    } })
     assert.deepEqual(await outcome(), { sessionId, state: 'started' }, 'the latest call is the one that counts')
     const ended = await launchLocalApps(world)
     assert.deepEqual(await readExecutorSessionStartOutcome(world.prisma, secret, ended.message.id),

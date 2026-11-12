@@ -150,5 +150,9 @@
   {
     "migration": "20261106160000_remove_board_style",
     "reason": "Drops boards.style and BoardStyle, which the previous generated API and worker clients still select and write. Drain old replicas before migration to prevent P2022 failures on board reads and creation."
+  },
+  {
+    "migration": "20261108003000_executor_private_assignment_subject_authority",
+    "reason": "Drain old API and worker replicas before replacing UUID-only private-computer assignment authority. Previous writers omit the required UOA subject pin and previous readers ignore invalidation, so both generations must not serve across the authority cutover."
   }
 ]

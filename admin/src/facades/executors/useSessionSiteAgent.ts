@@ -1,0 +1,44 @@
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { createSessionSiteAgentCapabilities } from './session-site-agent'
+import { sessionPageControlBlocked } from '../../lib/session-page-controls'
+import { createExecutorSessionTransport, type ExecutorSessionToolView } from './session-transport'
+import { executorKeys } from './keys'
+import { useSiteAgentCapabilities } from '../../hooks/useSiteAgentCapabilities'
+
+/** Both Dev and computer-detail routes mount this registration on their one shared session screen. */
+export const useSessionSiteAgent = (
+  root: RefObject<HTMLElement | null>, executorId: string, sessionId: string, view: ExecutorSessionToolView | undefined,
+) => {
+  const api = useApiClient()
+  const context = useTeamContentContext()
+  const queryClient = useQueryClient()
+  const latest = useRef(view)
+  useLayoutEffect(() => { latest.current = view })
+  const page = useMemo(() => {
+    const lifetime = { active: false }
+    const capabilities = createSessionSiteAgentCapabilities({
+      executorId, sessionId,
+      current: () => latest.current,
+      active: () => lifetime.active && Boolean(root.current?.isConnected)
+        && context.key !== null && isCurrentTeamContent(context),
+      blocked: (body) => sessionPageControlBlocked(root.current, body),
+      transport: createExecutorSessionTransport(api, executorId, sessionId),
+      changed: () => {
+        if (!isCurrentTeamContent(context)) return
+        void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(executorId, sessionId) })
+        void queryClient.invalidateQueries({ queryKey: executorKeys.devTasks() })
+      },
+    })
+    return { lifetime, capabilities }
+  }, [api, context, executorId, queryClient, root, sessionId])
+  useLayoutEffect(() => {
+    page.lifetime.active = true
+    return () => { page.lifetime.active = false }
+  }, [page])
+  useSiteAgentCapabilities(root, view ? page.capabilities.definitions(view) : [],
+    `${context.generation}:${executorId}:${sessionId}`)
+}

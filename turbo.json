@@ -16,6 +16,92 @@
     },
     "test:smoke-diagnostics": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:scoped-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/executor#test:session-local-pairing": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-control-source": { "dependsOn": [], "cache": false, "env": ["T3_SESSION_CONTROL_REFERENCE"] },
+    "@nessie/executor#test:t3-session-control": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-workspace-source": { "dependsOn": [], "cache": false, "env": ["T3_WORKSPACE_SOURCE_REPOSITORY"] },
+    "@nessie/executor#test:t3-session-workspace": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-physical-source": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-physical-source-installed": { "dependsOn": ["build"], "cache": false, "env": ["NESSIE_EXECUTOR_PACKAGED_CLI"] },
+    "@nessie/executor#test:t3-session-interactive": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-catalog": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-native-codex": { "dependsOn": ["build"], "cache": false },
+    "@nessie/executor#test:t3-session-broker": { "dependsOn": ["build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-session-client": { "dependsOn": ["build"], "cache": false },
+    "test:coding-session-mcp": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:build-declarations": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/api#test:t3-session-wire": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/admin#test:session-detail": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-environment-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/api#test:t3-environment-authority": {
+      "dependsOn": ["@nessie/executor-manage#build"], "cache": false, "env": ["DATABASE_URL", "TZ"],
+      "inputs": ["$TURBO_DEFAULT$", "../packages/executor-manage/test/t3-environment-fixture.ts",
+        "../packages/executor-manage/test/lease-fixture.ts"]
+    },
+    "test:t3-session-files": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
+    "@nessie/executor#test:t3-session-files": { "dependsOn": ["build"], "cache": false, "env": ["DATABASE_URL"] },
+    "test:t3-session-source": { "dependsOn": [], "cache": false },
+    "test:session-engine-source": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-session-import-source": { "dependsOn": [], "cache": false,
+      "env": ["T3_SESSION_IMPORT_REFERENCE"] },
+    "test:t3-session-import": { "dependsOn": ["build"], "cache": false },
+    "test:t3-session-runtime": { "dependsOn": ["build"], "cache": false,
+      "env": ["T3_RUNTIME_FIXTURE_ROOT"] },
+    "@nessie/executor#test:t3-session-lifecycle": { "dependsOn": ["build"], "cache": false,
+      "env": ["T3_RUNTIME_FIXTURE_ROOT", "DATABASE_URL"] },
+    "@nessie/api#test:t3-session-source-mapping": { "dependsOn": [], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "T3_SESSION_PSQL"] },
+    "test:t3-session-request-prepare": { "dependsOn": [], "cache": false,
+      "env": ["T3_REQUEST_PRIVACY_SOURCE_REPOSITORY", "T3_REQUEST_PRIVACY_SOURCE_ARCHIVE"] },
+    "test:t3-session-request-source": { "dependsOn": [], "cache": false,
+      "env": ["T3_REQUEST_PRIVACY_SOURCE_REPOSITORY", "T3_REQUEST_PRIVACY_SOURCE_ARCHIVE"] },
+    "test:t3-session-request-fixtures": { "dependsOn": ["test:t3-session-request-prepare"], "cache": false,
+      "env": ["T3_REQUEST_PRIVACY_SOURCE_REPOSITORY", "T3_REQUEST_PRIVACY_SOURCE_ARCHIVE"] },
+    "test:t3-session-requests": { "dependsOn": ["test:t3-session-request-prepare"], "cache": false,
+      "env": ["T3_REQUEST_PRIVACY_SOURCE_REPOSITORY", "T3_REQUEST_PRIVACY_SOURCE_ARCHIVE"] },
+    "test:t3-session-engine-plugins": { "dependsOn": [], "cache": false },
+    "@nessie/api#test:secret-vault-authority": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:secret-session": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:secret-uoa-subject-authority": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-session-contracts": { "dependsOn": ["build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-session-client-connection": { "dependsOn": [], "cache": false,
+      "env": ["T3_CLIENT_CONNECTION_SOURCE_REPOSITORY", "T3_CLIENT_CONNECTION_SOURCE_ARCHIVE"] },
+    "test:t3-session-client-http-auth": { "dependsOn": [], "cache": false,
+      "env": ["T3_CLIENT_CONNECTION_SOURCE_REPOSITORY", "T3_CLIENT_CONNECTION_SOURCE_ARCHIVE",
+        "T3_CLIENT_CONNECTION_DEPENDENCY_DIRECTORY"] },
+    "test:t3-session-foundation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:t3-session-broker": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/api#test:t3-session-foundation": {
+      "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/t3-session-source#build": {
+      "dependsOn": ["^build", "prepare:engine"],
+      "inputs": ["$TURBO_DEFAULT$", "../../LICENSE", "../../pnpm-lock.yaml",
+        "../../packaging/session-engine/**", "../../patches/t3-session/**",
+        "../../src/t3-session/requests/**",
+        "!../../packaging/session-engine/node_modules/**", "!../../packaging/session-engine/.artifacts/**"],
+      "outputs": ["dist/**"]
+    },
+    "prepare:engine": { "dependsOn": [], "cache": false },
+    "@nessie/t3-session-source#typecheck": { "dependsOn": ["build", "^build", "^typecheck", "prepare:engine"],
+      "inputs": ["$TURBO_DEFAULT$", "../../pnpm-lock.yaml",
+        "../../packaging/session-engine/**", "../../patches/t3-session/**",
+        "../../src/t3-session/requests/**",
+        "!../../packaging/session-engine/node_modules/**", "!../../packaging/session-engine/.artifacts/**"] },
+    "test:t3-session-engine": { "dependsOn": ["build"], "cache": false },
+    "test:t3-session-claude-sdk": { "dependsOn": ["build"], "cache": false },
+    "test:t3-session-declarations": { "dependsOn": ["prepare:engine"], "cache": false },
+    "test:t3-session-engine-browser": { "dependsOn": ["build"], "cache": false,
+      "env": ["T3_SESSION_BROWSER_EXECUTABLE"] },
+    "@nessie/t3-session-source#test": { "dependsOn": ["build"], "cache": false },
     "test:github-ci": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:local-cli-engines": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:super-users": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -32,7 +118,6 @@
     "@nessie/admin#test:native-admin-cache": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
-    "test:build-declarations": { "dependsOn": ["^build"], "cache": false },
     "test:thread-stream": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:wireframe-packages": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-link-share": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -80,6 +165,28 @@
     "test:calls": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:deepcrm-display": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:executor-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:executor-session-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/api#test:executor-session-effects": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:executor-private-assignments": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/api#test:executor-private-assignments": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:retained-t3-owner": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/api#test:executor-session-authority": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"],
+      "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:refresh-original": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:authority-cutover": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:push-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -104,6 +211,8 @@
     "test:site-agent-language": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:site-agents": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:ui:page-assistants": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:t3-catalog": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:execution-issuer": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:your-guy": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -648,12 +757,24 @@
       "dependsOn": ["^typecheck", "^build"],
       "outputs": []
     },
-    "typecheck": {
-      "dependsOn": ["^typecheck"],
+    "@nessie/worker#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
       "outputs": []
     },
-    "@nessie/api#typecheck": {
-      "dependsOn": ["^typecheck", "^build"],
+    "@nessie/team-admin#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "@nessie/mcp-manage#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "@nessie/dashboard#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "@nessie/admin#typecheck": {
+      "dependsOn": ["^typecheck", "^build"], "outputs": []
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
       "outputs": []
     },
     "test:dashboard-links": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -1060,8 +1181,14 @@
     "test:conversation-control": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
+    "test:executor-session-starts": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:computer-data": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
+    },
+    "test:session-catalog": {
+      "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
     "test:terminal": {
       "dependsOn": ["^build"],

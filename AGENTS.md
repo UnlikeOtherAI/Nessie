@@ -1,8 +1,13 @@
 # Nessie Agent Standards
 
-Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md). T3 architecture, authority, source composition and qualification follow [the integration guide](docs/plans/2026-11-07-t3-coding-sessions/integration.md); bounded source-producer and derived privacy checks follow [the focused gates](docs/testing/focused-gates/t3-sessions.md). Shared T3 source build/typecheck ordering follows [the package contract](executor/docs/session-engine-package.md). Production MCP registration, fenced catalog tools, persisted launch reconciliation and per-call grants follow [coding-session tools](docs/plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
-When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
+When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md); anything a person connects to Nessie (a computer, an AI app, an account) follows [setup flows](docs/standards/setup-flows.md).
+
+Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
+Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
+
+MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md) for all copy and composition.
 The local app is **Nessie Computer** ("Computers" in navigation): user-visible copy never says executor, while identifiers, routes and tables keep it ([vocabulary](executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)). Installation copy distinguishes Nessie Computer on a person's machine from enterprise hosting of the Nessie platform.
@@ -117,7 +122,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build and typecheck read every workspace dependency through its built declarations after Turbo’s `^build` prerequisite; typecheck also retains `^typecheck`, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
+- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). API and worker builds and typechecks share the workspace declaration boundary after Turbo’s `^build` prerequisite; typecheck also retains `^typecheck`, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
@@ -127,7 +132,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**. Dependency patch/build steps stay serialized through `childConcurrency: 1`; see [installation races](docs/standards/build-and-release.md#private-git-dependencies).
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
-- Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials.
+- Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials. Lifecycle-disabled local installs use [scoped pinned-source preparation](docs/testing/private-git-preparation.md).
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
@@ -162,8 +167,7 @@ before changing a port, a resolver or a dev script.
 - Installed SIWC verification uses the separate mock-provider Linux candidate in [package distribution](docs/releasing-executor-packages.md#build-candidates-without-publishing), never a runtime authentication override or a published release.
 - macOS personal custody uses the native helper, immutable release and Developer ID signed app-bundled helper described in [menu bar builds](docs/running-the-apps/executor-menu-bar-macos.md); unsigned candidates never enable credentials.
 - The opt-in `dev:chatgpt-installed-fixture` companion runs the real API/worker and installed CLI through private pipes; its isolated database/account and public controls are in [the installed Linux journey](docs/testing/executor-chatgpt-installed-linux.md).
-- Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
-
+- Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility. Executor build/test jobs use Node 24; staging probes actual SQLite authorization under [runtime requirements](executor/docs/automatic-updates.md#runtime-requirements).
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
   (`dist/`) with Brotli/gzip copies and fails over its entry-size budget
@@ -798,7 +802,7 @@ when one changes, the same turn updates it, not this section.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
 - **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.
-- Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it. The computer's owner's pause there is presence **Paused on the computer** and availability `owner_paused` ([owner pause](docs/executor-protocol/owner-pause.md)); it reads its teams' names person-free through the signed `POST /api/executor-daemon/teams` ([team names](docs/executor-protocol/team-names.md)).
+- Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) and [original session custody](docs/standards/executor-original-session-custody.md) before changing it. The computer's owner's pause there is presence **Paused on the computer** and availability `owner_paused` ([owner pause](docs/executor-protocol/owner-pause.md)); it reads its teams' names person-free through the signed `POST /api/executor-daemon/teams` ([team names](docs/executor-protocol/team-names.md)).
 - Folder sync mirrors every document a private computer's owner can read in its team, sensitive and restricted included, to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the
   existing executor authorization and one default-on local disable switch; see
@@ -898,14 +902,9 @@ before changing these contracts.
 
 ## Settings — one cascade, and a lock a person can see
 
-A setting that exists at more than one level resolves through `ScopedSetting`
-(`@nessie/runtime` `scoped-settings.ts`): organisation → team → person, most
-specific wins, stopping at the first level marked `locked`. A lock may carry no
-value, pinning whatever resolved above it, and the level that locked it comes
-back with the answer so the surface greys the control and names it rather than
-accepting an edit the server would refuse.
-Read [`docs/standards/scoped-settings.md`](docs/standards/scoped-settings.md)
-before writing code here.
+Use the single `ScopedSetting` organisation → team → person cascade, including
+value-free locks and visible lock ownership; read [scoped settings](docs/standards/scoped-settings.md)
+before changing this boundary.
 
 ## Message reply threads (#233)
 

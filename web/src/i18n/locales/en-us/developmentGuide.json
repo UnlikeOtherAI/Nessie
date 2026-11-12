@@ -48,6 +48,7 @@
   "dev": {
     "title": "Watch and answer in Dev",
     "intro": "<strong>Dev</strong> lists the coding work on every computer you can reach: work agents started, and work you started yourself. Open a session to see its conversation and, for a plain command window, its live screen.",
+    "first": "Until a computer is connected, Dev shows one screen that says so, with a button to <strong>Admin › Computers</strong>. That is where you install Nessie Computer and add your machine.",
     "sections": "The list has four parts. <strong>Computers</strong> shows each machine and how much of your work is on it; open one for its readings and, on your own computers, the Claude Code and Codex limits. <strong>Active sessions</strong> is what is running, with anything that needs you first. <strong>Idle sessions</strong> and <strong>Finished sessions</strong> start folded.",
     "rollout": "Dev is reaching teams in stages. If you do not see it in your sidebar yet, open <strong>Admin › Computers</strong>, pick the computer, then <strong>Sessions → Watch</strong>: it is the same page, with the same buttons."
   },
@@ -62,7 +63,7 @@
       "The dialog shows <strong>Starting Codex on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it, as with any session."
     ],
     "assistant": "Your request appears in your Personal Assistant’s conversation as your own message, and the assistant replies there. The assistant needs an available model before it can start Codex; if its selected local host is offline, open the assistant’s Settings → Model to repair that connection. If it needs your approval first, the dialog says so and links to the conversation. If Codex didn’t start, the dialog says why, and the assistant explains in the conversation.",
-    "before": "Your Personal Assistant needs to be allowed on the computer: on the computer’s page, open <strong>Agents</strong> and switch it on. If <strong>New session</strong> is missing, the page says why instead — for example, the computer is offline or paused, or Codex isn’t set up on it."
+    "before": "Your Personal Assistant needs to be allowed on the computer: on the computer’s page, open <strong>Agents</strong> and switch it on. If <strong>New session</strong> is missing, the page says why instead — for example, the computer is offline or paused, or Codex isn’t set up on it. For an older computer, open Admin → Computers and use Confirm it’s mine if prompted. This enables new coding sessions without granting access to retained history."
   },
   "answer": {
     "title": "Answer what a session asks",

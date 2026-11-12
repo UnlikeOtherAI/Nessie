@@ -48,6 +48,7 @@
   "dev": {
     "title": "Urmăriți și răspundeți în Dezvoltare",
     "intro": "<strong>Dezvoltare</strong> listează lucrul de programare de pe fiecare computer la care aveți acces: lucrul pornit de agenți și lucrul pe care l-ați pornit singur. Deschideți o sesiune ca să vedeți conversația și, pentru o fereastră simplă de comandă, ecranul ei live.",
+    "first": "Până când este conectat un computer, Dezvoltare afișează un singur ecran care spune acest lucru, cu un buton către <strong>Admin › Computere</strong>. Acolo instalați Nessie Computer și adăugați mașina dvs.",
     "sections": "Lista are patru părți. <strong>Computere</strong> arată fiecare mașină și cât din lucrul dvs. se află pe ea; deschideți una pentru citirile ei și, pe computerele dvs., pentru limitele Claude Code și Codex. <strong>Sesiuni active</strong> este ce rulează, cu tot ce are nevoie de dumneavoastră primul. <strong>Sesiuni inactive</strong> și <strong>Sesiuni încheiate</strong> pornesc strânse.",
     "rollout": "Dezvoltare ajunge la echipe pe etape. Dacă nu îl vedeți încă în bara laterală, deschideți <strong>Admin › Computere</strong>, alegeți computerul, apoi <strong>Sesiuni → Watch</strong>: este aceeași pagină, cu aceleași butoane."
   },
@@ -62,7 +63,7 @@
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
     "assistant": "Cererea dumneavoastră apare în conversația asistentului dvs. personal ca mesaj al dumneavoastră, iar asistentul răspunde acolo. Asistentul are nevoie de un model disponibil înainte să poată porni Codex; dacă gazda locală selectată este offline, deschideți Setări → Model ale asistentului ca să reparați conexiunea. Dacă are nevoie mai întâi de aprobarea dumneavoastră, dialogul o spune și trimite la conversație. Dacă Codex nu a pornit, dialogul spune de ce, iar asistentul explică în conversație.",
-    "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el."
+    "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el. Pentru un computer conectat anterior, deschide Administrare → Computere și confirmă că îți aparține, dacă ți se cere. Aceasta permite sesiuni noi de programare fără a acorda acces la istoricul păstrat."
   },
   "answer": {
     "title": "Răspundeți la ce cere o sesiune",

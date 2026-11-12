@@ -40,10 +40,7 @@
     "pickBody": "Pick one in the list to watch it happen.",
     "nothing": "Nothing is running right now",
     "nothingBody": "Work appears here as soon as an agent starts Claude Code, Codex or a command window on a computer you can reach — and so does work you start yourself on one of them.",
-    "browse": "Choose a session",
-    "connect": "Connect a computer",
-    "connectTitle": "Connect a computer",
-    "connectBody": "See Claude Code, Codex and terminal work from a computer you connect."
+    "browse": "Choose a session"
   },
   "watch": {
     "back": "Back to Dev",
@@ -275,6 +272,44 @@
     "earlier_one": "{{count}} earlier request",
     "earlier_other": "{{count}} earlier requests"
   },
+  "detail": {
+    "checkDelivery": "Check delivery",
+    "draftNotSaved": "The message was not sent because its recovery copy could not be saved. Allow site storage and keep secrets in their dedicated fields.",
+    "activity": "Activity",
+    "inherited": "From earlier work",
+    "loading": "Loading…",
+    "loadItem": "Load full item",
+    "earlier": "Load earlier activity",
+    "historyFailed": "This history could not be loaded. Try again.",
+    "historyUnavailable": "Earlier history is not available through this connection.",
+    "bodyUnavailable": "The full item is not available through this connection.",
+    "requestUnavailable": "You cannot answer this T3 request through this connection.",
+    "viewerUnavailable": "This item needs a supported viewer.",
+    "step": {
+      "pending": "Pending",
+      "running": "In progress",
+      "completed": "Completed"
+    },
+    "unavailable": {
+      "source_conflict": "This T3 session cannot be read through this connection yet.",
+      "source_unavailable": "This T3 session cannot be read through this connection yet.",
+      "capture_incomplete": "This T3 session cannot be read through this connection yet.",
+      "retained_read_unbound": "This T3 session cannot be read through this connection yet.",
+      "client_unbound": "This T3 session cannot be read through this connection yet.",
+      "gateway_unbound": "This T3 session cannot be read through this connection yet.",
+      "offline": "This computer is offline. Retry when it reconnects.",
+      "authority_expired": "Access to this T3 session expired. Retry to check access again."
+    },
+    "readOnly": "Reading this T3 session is available. Changes and replies are not available through this connection.",
+    "state": {
+      "empty": "Waiting for T3 history…",
+      "cached": "Showing saved T3 history while reconnecting.",
+      "synchronizing": "Connecting to T3…",
+      "live": "Following T3 activity.",
+      "deleted": "This T3 session is no longer available."
+    },
+    "loadWork": "Load work details"
+  },
   "notice": {
     "approval": "{{program}} needs your approval",
     "question": "{{program}} has a question for you",
@@ -336,7 +371,6 @@
       "autoPercentUsed": "Cursor models",
       "apiPercentUsed": "Other models"
     },
-    "connectBody": "See each computer’s CPU, memory and disk, and how much of your Claude, Codex and other AI plans is left.",
     "accessDenied": "You don’t have access to readings from {{computers}}.",
     "readingsFailed": "Couldn’t load computer readings from {{computers}}.",
     "accountsDenied": "You don’t have access to these account readings.",
@@ -349,12 +383,10 @@
     "accountUnnamed": "Account name unavailable",
     "accountUnknown": "Account unknown · shown per computer",
     "windowResetsIn": "{{window}} · reset in",
-    "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again.",
-    "connectTitle": "Connect a computer to see its readings"
+    "accountReadFailed": "{{program}} limits couldn’t be read on {{computer}}. Sign in there to try again."
   },
   "ciPage": {
     "connectTitle": "Follow your GitHub checks",
-    "connect": "Just connect to GitHub",
     "connectDescription": "Connect GitHub for this team, then choose the repositories you want to follow.",
     "manageConnection": "Manage GitHub connection",
     "reconnect": "Reconnect GitHub for this team to see pull requests with failing checks.",
@@ -426,5 +458,10 @@
       "not_started": "Codex didn’t start. Your Personal Assistant says why in its conversation.",
       "other": "Codex didn’t start. Your Personal Assistant says why in its conversation."
     }
+  },
+  "doorway": {
+    "title": "Connect a computer to use Dev",
+    "body": "Dev shows the coding work running on your machines: Claude Code, Codex and terminal sessions, with how busy each machine is and how much of your AI plans is left. To show up here, a machine needs Nessie Computer: a small app you install on your Mac, PC or Linux machine and connect to this team.",
+    "guide": "How Nessie Computer works"
   }
 }

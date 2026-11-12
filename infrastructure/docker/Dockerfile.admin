@@ -36,6 +36,11 @@ COPY executor/packages/ executor/packages/
 COPY executor/scripts/compile.mjs executor/scripts/compile.mjs
 COPY executor/scripts/native-lockfile.mjs executor/scripts/native-lockfile.mjs
 COPY executor/tsconfig.base.json executor/tsconfig.base.json
+# Contracts and engine share the frozen producer and ordered source patch families.
+COPY executor/packaging/session-engine/ executor/packaging/session-engine/
+COPY executor/patches/t3-session/ executor/patches/t3-session/
+COPY executor/src/t3-session/requests/ executor/src/t3-session/requests/
+COPY executor/LICENSE executor/pnpm-lock.yaml executor/
 COPY admin/ admin/
 COPY api/package.json api/package.json
 COPY api/prisma/ api/prisma/

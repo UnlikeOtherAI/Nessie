@@ -1,3 +1,4 @@
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import { channelInTeamWhere } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma } from '@prisma/client'
@@ -203,6 +204,7 @@ export const assertExecutorCommandBindingCurrent = async (
         select: { state: true },
       },
       privateAssignments: {
+            where: { OR: [{ principalKind: 'agent' }, executorHumanAssignmentWhere(candidate.actorUserId, options.actorContext)] },
         select: { agentId: true, principalKind: true, role: true, userId: true },
       },
     },

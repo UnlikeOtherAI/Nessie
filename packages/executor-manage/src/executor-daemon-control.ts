@@ -14,6 +14,8 @@ import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
 import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
   type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
 
+import { prepareExecutorSessionStartAdmission } from './executor-private-session-admission.js'
+
 type DaemonControlIdentity = {
   connectionEpoch: string
   executorId: string
@@ -90,26 +92,19 @@ export const recordAuthorizedExecutorCommandReceipt = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   input: DaemonReceiptInput,
   now = new Date(),
-): Promise<void> => authorizeExecutorDaemonControlCall(
-  prisma,
-  {
-    connectionEpoch: input.connectionEpoch,
-    executorId: input.executorId,
+  deps: ExecutorCommandAuthorityDeps = {},
+): Promise<void> => {
+  const control = {
+    connectionEpoch: input.connectionEpoch, executorId: input.executorId,
     observedAt: input.receipt.occurredAt,
-    payload: {
-      connectionEpoch: input.connectionEpoch,
-      executorId: input.executorId,
-      receipt: input.receipt,
-    },
-    signature: input.signature,
-    type: 'receipt',
-  },
-  (tx) => recordExecutorCommandReceiptInTransaction(
-    tx,
-    encryptionSecret,
-    input.executorId,
-    input.receipt,
-    input.result,
-  ),
-  now,
-)
+    payload: { connectionEpoch: input.connectionEpoch, executorId: input.executorId, receipt: input.receipt },
+    signature: input.signature, type: 'receipt' as const,
+  }
+  await authorizeExecutorDaemonControlCall(prisma, control, async () => undefined, now)
+  const prepared = input.receipt.state === 'result_acknowledged'
+    ? await prepareExecutorSessionStartAdmission(
+      prisma, input.executorId, input.receipt.commandId, deps.humanAuthority) : null
+  await authorizeExecutorDaemonControlCall(prisma, control,
+    tx => recordExecutorCommandReceiptInTransaction(tx, encryptionSecret, input.executorId,
+      input.receipt, input.result, prepared), now)
+}

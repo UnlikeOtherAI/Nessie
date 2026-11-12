@@ -42,10 +42,7 @@
     "pickBody": "Vyberte jednu v seznamu a sledujte ji naživo.",
     "nothing": "Právě teď nic neběží",
     "nothingBody": "Práce se tu objeví, jakmile agent spustí Claude Code, Codex nebo příkazové okno na počítači, ke kterému máte přístup — a stejně tak práce, kterou na něm spustíte vy.",
-    "browse": "Vyberte relaci",
-    "connect": "Připojit počítač",
-    "connectTitle": "Připojit počítač",
-    "connectBody": "Sledujte práci v Claude Code, Codexu a terminálu na připojeném počítači."
+    "browse": "Vyberte relaci"
   },
   "watch": {
     "back": "Zpět na Vývoj",
@@ -280,6 +277,44 @@
     "earlier_few": "{{count}} starší žádosti",
     "earlier_other": "{{count}} starších žádostí"
   },
+  "detail": {
+    "checkDelivery": "Ověřit doručení",
+    "draftNotSaved": "Zpráva nebyla odeslána, protože se nepodařilo uložit kopii pro obnovení. Povolte úložiště webu a tajné údaje zadávejte do samostatných polí.",
+    "activity": "Aktivita",
+    "inherited": "Z předchozí práce",
+    "loading": "Načítání…",
+    "loadItem": "Načíst celou položku",
+    "earlier": "Načíst starší aktivitu",
+    "historyFailed": "Historii se nepodařilo načíst. Zkuste to znovu.",
+    "historyUnavailable": "Starší historie není přes toto připojení dostupná.",
+    "bodyUnavailable": "Celá položka není přes toto připojení dostupná.",
+    "requestUnavailable": "Na tento požadavek T3 nelze přes toto připojení odpovědět.",
+    "viewerUnavailable": "Tato položka vyžaduje podporovaný prohlížeč.",
+    "step": {
+      "pending": "Čeká",
+      "running": "Probíhá",
+      "completed": "Dokončeno"
+    },
+    "unavailable": {
+      "source_conflict": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "source_unavailable": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "capture_incomplete": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "retained_read_unbound": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "client_unbound": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "gateway_unbound": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "offline": "Tento počítač je offline. Zkuste to znovu, až se připojí.",
+      "authority_expired": "Přístup k této relaci T3 vypršel. Zkuste znovu ověřit přístup."
+    },
+    "readOnly": "Tuto relaci T3 můžete číst. Změny a odpovědi nejsou přes toto připojení dostupné.",
+    "state": {
+      "empty": "Čekání na historii T3…",
+      "cached": "Během opětovného připojování se zobrazuje uložená historie T3.",
+      "synchronizing": "Připojování k T3…",
+      "live": "Sledování aktivity T3.",
+      "deleted": "Tato relace T3 již není dostupná."
+    },
+    "loadWork": "Načíst podrobnosti práce"
+  },
   "notice": {
     "approval": "{{program}} čeká na vaše schválení",
     "question": "{{program}} má pro vás otázku",
@@ -341,7 +376,6 @@
       "autoPercentUsed": "Modely Cursor",
       "apiPercentUsed": "Ostatní modely"
     },
-    "connectBody": "Sledujte CPU, paměť a disk každého počítače i zbývající limity tarifů Claude, Codex a dalších AI služeb.",
     "accessDenied": "Nemáte přístup k údajům z počítačů {{computers}}.",
     "readingsFailed": "Údaje z počítačů {{computers}} se nepodařilo načíst.",
     "accountsDenied": "Nemáte přístup k těmto údajům o účtech.",
@@ -354,12 +388,10 @@
     "accountUnnamed": "Název účtu není dostupný",
     "accountUnknown": "Účet není známý · zobrazeno pro každý počítač zvlášť",
     "windowResetsIn": "{{window}} · obnova za",
-    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu.",
-    "connectTitle": "Připojte počítač a sledujte jeho údaje"
+    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu."
   },
   "ciPage": {
     "connectTitle": "Sledujte kontroly na GitHubu",
-    "connect": "Stačí připojit GitHub",
     "connectDescription": "Připojte GitHub pro tento tým a vyberte repozitáře, které chcete sledovat.",
     "manageConnection": "Spravovat připojení GitHubu",
     "reconnect": "Znovu připojte GitHub pro tento tým a zobrazte pull requesty s neúspěšnými kontrolami.",
@@ -431,5 +463,10 @@
       "not_started": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč.",
       "other": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč."
     }
+  },
+  "doorway": {
+    "title": "Pro Vývoj připojte počítač",
+    "body": "Vývoj ukazuje programátorskou práci běžící na vašich strojích: relace Claude Code, Codex a terminálu, vytížení každého stroje a kolik zbývá z vašich tarifů AI. Aby se tu stroj objevil, potřebuje Nessie Computer: malou aplikaci, kterou nainstalujete na svůj Mac, PC nebo linuxový stroj a připojíte k tomuto týmu.",
+    "guide": "Jak Nessie Computer funguje"
   }
 }

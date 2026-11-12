@@ -1,3 +1,4 @@
+import { useExecutors } from '../../../../facades/executors/hooks'
 import { useComputerNavigation } from '../../../../facades/executors/navigation'
 import { monitorAccessDenied, useExecutorMonitors } from '../../../../facades/executors/monitor'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
@@ -19,4 +20,14 @@ export const useComputerReadings = (computerId?: string): DashboardReading[] => 
     subscriptionsVisible: monitors[index]?.data?.subscriptionsVisible ?? false,
     retry: () => { void monitors[index]?.refetch() },
   }))
+}
+
+/**
+ * True once the inventory has answered and holds no computer this reader can
+ * reach. Dev then has nothing to show, and says how to connect one.
+ */
+export const useNoComputersYet = (): boolean => {
+  const computers = useComputerNavigation()
+  const inventory = useExecutors()
+  return !computers.isPending && !inventory.isError && (computers.data ?? []).length === 0
 }
