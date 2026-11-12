@@ -285,7 +285,7 @@ const run = async (browser, scenario, width) => {
       if (!before) {
         const waitingUrl = page.url()
         await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        await page.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
         assert.equal(new URL(page.url()).searchParams.get('return'), waitingUrl)
         await openWaitingEntry(new URL(waitingUrl).pathname)
       }
@@ -319,10 +319,10 @@ const run = async (browser, scenario, width) => {
         assert.equal(ordinaryRefreshes, 1, 'the tenant settles after one refused renewal')
       }
       await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-login-${width}.png`) })
       if (!entryFailure) assert.equal(ordinaryRefreshes, 2, 'canonical restoration also settles after one refusal')
-      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).click()
+      await page.getByRole('button', { name: 'Get in', exact: true }).click()
       await page.waitForURL((url) => url.origin === PROVIDER)
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-provider-${width}.png`) })
       const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')

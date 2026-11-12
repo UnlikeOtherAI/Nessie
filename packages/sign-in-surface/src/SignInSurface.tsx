@@ -1,96 +1,76 @@
-import { faLock } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { CSSProperties, ReactNode } from 'react'
-
-/**
- * The words both doorways share. The admin login and the public landing say
- * the same thing about the product because they are the same screen; a change
- * here is a change to both.
- */
-export const SIGN_IN_COPY = {
-  badge: 'Private beta · invite only',
-  lede: 'Your team and its agents in the same channels, threads and DMs.',
-  title: 'The European Slack alternative for an AI world',
-} as const
 
 export type SignInSurfaceProps = {
   /** The product mark, already sized: an `<img className="signin-wordmark-mark">`. */
   logo: ReactNode
   productName: string
-  languageControl?: ReactNode
-  badge?: ReactNode | null
-  title?: ReactNode
+  /** The one line above the action. */
+  title: ReactNode
+  /** A second line, only where the screen has to explain itself (adding an account). */
   lede?: ReactNode
   signInLabel?: string
-  /** The sign-in controls: buttons, errors, the local-development form. */
+  /** The sign-in controls: the button, errors, the local-development form. */
   children: ReactNode
-  /** Everything after the controls — typically {@link AppDownloads}. */
-  after?: ReactNode
-  /** The right-hand panel on wide viewports — typically {@link SignInShowcase}. */
-  showcase?: ReactNode
   /**
-   * Let the document scroll past the hero: the page is at least the viewport
-   * instead of exactly it, and the column stops scrolling inside the hero, so
-   * a host with content after the doorway (the landing) reads as one page.
-   * The admin, whose body never scrolls, leaves it off.
+   * What this browser is already signed into — typically {@link SignedInTeamsList}
+   * under a heading. Beside the doorway on a wide screen, under it on a narrow
+   * one; without it the page is the doorway alone.
    */
-  flow?: boolean
-  /** Leave the leading brand-bar lane clear for desktop window controls. */
+  aside?: ReactNode
+  /** The footer's few links, as `<a className="signin-footer-link">` or buttons of that class. */
+  footerLinks?: ReactNode
+  footerLabel?: string
+  languageControl?: ReactNode
+  /** Keep the leading top lane clear for desktop window controls. */
   reserveWindowControls?: boolean
   columnStyle?: CSSProperties
   className?: string
 }
 
-/** Shared doorway: brand and language above the primary sign-in action. */
+/**
+ * The doorway: the product's mark, one line, the sign-in action, and nothing
+ * that competes with it. A quiet footer carries the few links a person may
+ * want before signing in.
+ */
 export const SignInSurface = ({
-  after,
-  badge = SIGN_IN_COPY.badge,
+  aside,
   children,
   className,
   columnStyle,
-  flow = false,
-  lede = SIGN_IN_COPY.lede,
-  logo,
+  footerLabel,
+  footerLinks,
   languageControl,
+  lede,
+  logo,
   productName,
   reserveWindowControls = false,
-  showcase,
   signInLabel = 'Sign in',
-  title = SIGN_IN_COPY.title,
+  title,
 }: SignInSurfaceProps) => (
   <main
     className={[
-      'signin-page', flow && 'signin-page-flow',
-      reserveWindowControls && 'signin-page-window-controls', className,
+      'signin-page', reserveWindowControls && 'signin-page-window-controls', className,
     ].filter(Boolean).join(' ')}
   >
-    <div className="signin-topbar">
-      <div className="signin-topbar-inner">
-        <span className="signin-wordmark">
-          {logo}
-          <span>{productName}</span>
-        </span>
-        {languageControl}
-      </div>
-    </div>
-    <div className={showcase ? 'signin-hero signin-hero-with-showcase' : 'signin-hero'}>
+    <div className={aside ? 'signin-stage signin-stage-with-aside' : 'signin-stage'}>
       <section aria-label={signInLabel} className="signin-auth">
-        <div className="signin-auth-scroll">
-          <div className="signin-column" style={columnStyle}>
-            <h1 className="signin-title">{title}</h1>
-            <p className="signin-lede">{lede}</p>
-            <div className="signin-actions">{children}</div>
-            {badge ? (
-              <p className="signin-beta-note">
-                <FontAwesomeIcon aria-hidden="true" icon={faLock} />
-                {badge}
-              </p>
-            ) : null}
-            {after}
-          </div>
+        <div className="signin-column" style={columnStyle}>
+          <span className="signin-wordmark">
+            {logo}
+            <span>{productName}</span>
+          </span>
+          <h1 className="signin-title">{title}</h1>
+          {lede ? <p className="signin-lede">{lede}</p> : null}
+          <div className="signin-actions">{children}</div>
         </div>
       </section>
-      {showcase ? <aside className="signin-showcase">{showcase}</aside> : null}
+      {aside ? <aside className="signin-aside">{aside}</aside> : null}
     </div>
+    {footerLinks || languageControl ? (
+      <footer className="signin-footer">
+        {footerLinks ? <nav aria-label={footerLabel} className="signin-footer-links">{footerLinks}</nav> : null}
+        {languageControl}
+      </footer>
+    ) : null}
   </main>
 )

@@ -1,18 +1,7 @@
-/* Downloads are secondary to signing in, including on phones. */
+/* The app downloads: opened from the sign-in page's footer, never beside the
+   sign-in action. */
 .signin-downloads {
   width: 100%;
-  margin-top: 36px;
-  padding-top: 24px;
-  border-top: 1px solid var(--sep);
-}
-
-.signin-divider {
-  margin-bottom: 16px;
-  color: var(--tx2);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .signin-apps {
