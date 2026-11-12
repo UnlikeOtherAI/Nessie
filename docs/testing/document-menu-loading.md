@@ -64,6 +64,16 @@ Writable empty folders name the actual translated New action.
 
 ## Verification
 
+Organisation owners and admins can read project-visible folders of the selected
+team even without a project membership. The root, direct space read, paginated
+space listing and search use the same live-role entitlement. This does not grant
+write access, reveal private spaces or agent homes, or cross the selected team.
+The `test:menu-loading` gate includes `project-documents-access.test.ts` and
+`project-documents-access-db.test.ts`: a non-member manager opens a folder that
+the root lists, list/search agree, and demotion or revoked proof removes access.
+The PostgreSQL fixture also checks sibling-team/private exclusions and confirms
+that reading creates no project membership.
+
 Browser reload now restores narrow Documents navigation projections before live
 root, space, project Docs, agent Docs, Latest and Shared reads finish. Canonical permissions,
 memberships, versions and bodies remain live. Cached trees cannot enable write

@@ -36,7 +36,7 @@
         "<strong>Legutóbbi</strong> — amit Ön és csapata legutoljára szerkesztett, a legújabb elöl.",
         "<strong>Velem megosztva</strong> — dokumentumok, amelyeket mások közvetlenül Önnel osztottak meg. Mellette a szám ezeket számolja.",
         "<strong>Saját dokumentumok</strong> — az Ön saját dokumentumai. Csak Ön látja őket, és azok, akikkel megosztja.",
-        "<strong>Projektek</strong> — minden projektnek egy mappa, amelyben Ön van. A projekt minden tagja látja.",
+        "<strong>Projektek</strong> — minden projektnek egy mappa, amelyben Ön van. A projekt minden tagja látja. A szervezet tulajdonosai és rendszergazdái a kiválasztott csapat projektmappáit a projekthez való csatlakozás nélkül is olvashatják.",
         "<strong>Ügynökök</strong> — az egyes ügynökök által tartott dokumentumok. Akik láthatják az ügynököt, olvashatják őket.",
         "<strong>Terek</strong> — megosztott mappák egy csoport számára, például egy az egész cég számára."
       ]

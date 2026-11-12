@@ -36,7 +36,7 @@
         "<strong>Recentes</strong> — o que você e a sua equipa editaram mais recentemente, do mais novo para o mais antigo.",
         "<strong>Partilhados comigo</strong> — documentos que outras pessoas partilharam diretamente consigo. O número ao lado conta-os.",
         "<strong>Os meus documentos</strong> — os seus próprios documentos. Só você os vê, e quem você indicar.",
-        "<strong>Projetos</strong> — uma pasta para cada projeto em que está. Todos no projeto a veem.",
+        "<strong>Projetos</strong> — uma pasta para cada projeto em que está. Todos no projeto a veem. Os proprietários e administradores da organização também podem ler as pastas dos projetos da equipa selecionada sem aderir ao projeto.",
         "<strong>Agentes</strong> — os documentos que cada agente guarda. Quem pode ver o agente pode lê-los.",
         "<strong>Espaços</strong> — pastas partilhadas de um grupo de pessoas, como uma para a empresa inteira."
       ]

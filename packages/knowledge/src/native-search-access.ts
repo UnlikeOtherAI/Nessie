@@ -16,7 +16,10 @@ export const readableSpaceIdsSql = (
     throw new Error('readableSpaceIdsSql requires a non-bypass viewer with a userId')
   }
   const userId = viewer.userId
-  const projectIds = Array.from(viewer.projectIds)
+  const projectIds = Array.from(
+    viewer.organizationRole === 'owner' || viewer.organizationRole === 'admin'
+      ? viewer.team?.projectIds ?? [] : viewer.projectIds,
+  )
   const visibleAgentIds = Array.from(viewer.visibleAgentIds)
   return Prisma.sql`
     SELECT s.id

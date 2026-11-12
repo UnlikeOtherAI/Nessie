@@ -36,7 +36,7 @@
         "<strong>Recenti</strong> — ciò che tu e il tuo team avete modificato più di recente, dal più nuovo.",
         "<strong>Condivisi con me</strong> — documenti che altre persone hanno condiviso direttamente con te. Il numero accanto li conta.",
         "<strong>I miei Documenti</strong> — i tuoi documenti. Li vedi solo tu, e chiunque tu li condivida.",
-        "<strong>Progetti</strong> — una cartella per ciascun progetto a cui partecipi. Tutti nel progetto la vedono.",
+        "<strong>Progetti</strong> — una cartella per ciascun progetto a cui partecipi. Tutti nel progetto la vedono. I proprietari e gli amministratori dell’organizzazione possono anche leggere le cartelle dei progetti del team selezionato senza aderire al progetto.",
         "<strong>Agenti</strong> — i documenti che ciascun agente conserva. Chi può vedere l’agente può leggerli.",
         "<strong>Spazi</strong> — cartelle condivise per un gruppo di persone, come una per l’intera azienda."
       ]

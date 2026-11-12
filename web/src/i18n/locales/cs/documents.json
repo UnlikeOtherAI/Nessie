@@ -36,7 +36,7 @@
         "<strong>Naposledy upravené</strong> — co vy a váš tým upravovali naposledy, nejnovější nahoře.",
         "<strong>Sdíleno se mnou</strong> — dokumenty, které s vámi přímo sdíleli jiní lidé. Číslo vedle nich je počítá.",
         "<strong>Moje dokumenty</strong> — vaše vlastní dokumenty. Vidíte je jen vy a ti, se kterými je sdílíte.",
-        "<strong>Projekty</strong> — jedna složka pro každý projekt, ve kterém jste. Vidí ji všichni v projektu.",
+        "<strong>Projekty</strong> — jedna složka pro každý projekt, ve kterém jste. Vidí ji všichni v projektu. Vlastníci a správci organizace mohou číst také složky projektů ve vybraném týmu, aniž by do projektu vstoupili.",
         "<strong>Agenti</strong> — dokumenty, které si každý agent uchovává. Lidé, kteří agenta vidí, je mohou číst.",
         "<strong>Prostory</strong> — sdílené složky pro skupinu lidí, například pro celou firmu."
       ]

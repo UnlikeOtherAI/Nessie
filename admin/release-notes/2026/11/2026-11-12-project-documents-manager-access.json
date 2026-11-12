@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open project documents as an organisation administrator",
+  "changes": [
+    "Fixed project folders showing a load error in Docs when an organisation owner or administrator had not joined the project. Read access stays within the selected team; private folders and write permissions keep their existing rules."
+  ]
+}
