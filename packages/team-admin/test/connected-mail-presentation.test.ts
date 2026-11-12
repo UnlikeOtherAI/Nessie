@@ -17,6 +17,18 @@ const IDS = {
   user: 'a5',
 }
 
+test('mail presentation explains a missing requester before reading any account', async () => {
+  const prisma = new Proxy({} as PrismaClient, {
+    get: () => assert.fail('a missing requester must refuse before any account lookup'),
+  })
+  for (const source of ['mailbox', 'gmail'] as const) {
+    await assert.rejects(resolveConnectedMailPresentationAccess(prisma, {
+      accountId: IDS.account, agentId: IDS.agent, effectiveUserId: null, mode: 'account',
+      organizationId: IDS.organization, source, teamId: IDS.team,
+    }), /person who is asking right now/)
+  }
+})
+
 const sharedConnection = {
   id: IDS.account,
   label: 'Support',

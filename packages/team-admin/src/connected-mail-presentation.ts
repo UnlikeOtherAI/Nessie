@@ -89,18 +89,12 @@ const resolveMailboxPresentationAccess = async (
   input: {
     accountId?: string
     agentId: string
-    effectiveUserId: string | null
+    effectiveUserId: string
     organizationId: string
     teamId: string
     readableTeamIds: string[]
   },
 ): Promise<ConnectedMailPresentationAccess> => {
-  if (!input.effectiveUserId) {
-    throw new MailboxAccessError(
-      'NO_MAILBOX',
-      'I can only open a connected mailbox for the person who is asking right now.',
-    )
-  }
   const mailbox = await resolvePresentationMailbox(prisma, {
     agentId: input.agentId,
     accountId: input.accountId,
@@ -121,17 +115,12 @@ const resolveGmailPresentationAccess = async (
   input: {
     accountId: string
     draftId?: string
-    effectiveUserId: string | null
+    effectiveUserId: string
     mode: MailSurfaceDoorwayMode
     organizationId: string
     teamId: string
   },
 ): Promise<ConnectedMailPresentationAccess> => {
-  if (!input.effectiveUserId) {
-    throw new ConnectedMailPresentationError(
-      'I can only open a Google mail account for the person who is asking right now.',
-    )
-  }
   const connection = await prisma.commsConnection.findFirst({
     select: { disabledCapabilities: true, grantedScopes: true, id: true, ownerUserId: true },
     where: {
@@ -194,7 +183,15 @@ export const resolveConnectedMailPresentationAccess = async (
   },
 ): Promise<ConnectedMailPresentationAccess> => {
   if (!input.effectiveUserId) {
-    throw new ConnectedMailPresentationError('That mail account is not available to you.')
+    if (input.source === 'mailbox') {
+      throw new MailboxAccessError(
+        'NO_MAILBOX',
+        'I can only open a connected mailbox for the person who is asking right now.',
+      )
+    }
+    throw new ConnectedMailPresentationError(
+      'I can only open a Google mail account for the person who is asking right now.',
+    )
   }
   const authority = await resolveAccountReaderAuthority(prisma, {
     organizationId: input.organizationId, teamId: input.teamId, userId: input.effectiveUserId,
@@ -204,7 +201,9 @@ export const resolveConnectedMailPresentationAccess = async (
     throw new ConnectedMailPresentationError('That mail account is not available to you.')
   }
   if (input.source === 'mailbox') {
-    return resolveMailboxPresentationAccess(prisma, { ...input, readableTeamIds: authority.teamIds })
+    return resolveMailboxPresentationAccess(prisma, {
+      ...input, effectiveUserId: input.effectiveUserId, readableTeamIds: authority.teamIds,
+    })
   }
   if (!authority.teamIds.includes(input.teamId)) {
     throw new ConnectedMailPresentationError('That mail account is not available to you.')
