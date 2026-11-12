@@ -34,7 +34,8 @@ test('the waiting card keeps the same places whether or not the team and the wor
   assert.match(known, /width:56px;height:56px/)
   assert.match(known, /<p class="team-opening__message" aria-hidden="true">Opening your team…<\/p>/)
   for (const html of [blank, known]) {
-    assert.match(html, /^<div class="team-opening">/, 'the card covers a page that has its own main landmark')
+    assert.ok(html.includes('<div class="team-opening"><section class="team-opening__card">'))
+    assert.doesNotMatch(html, /<main/, 'the card covers a page that has its own main landmark')
     assert.doesNotMatch(html, /aria-busy|role="status"|<button/)
   }
 })

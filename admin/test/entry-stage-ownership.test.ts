@@ -27,8 +27,9 @@ const source = (path: string): string => {
 const importing = (pattern: RegExp): string[] =>
   sources.filter(({ text }) => pattern.test(text)).map(({ path }) => path).sort()
 const styles = readFileSync(join(src, 'styles.css'), 'utf8')
+/** A rule that stands on its own: its selector is the whole selector, after a blank line. */
 const rule = (selector: string): string => {
-  const start = styles.indexOf(`\n${selector} {`)
+  const start = styles.indexOf(`\n\n${selector} {`)
   assert.ok(start >= 0, selector)
   return styles.slice(start, styles.indexOf('}', start))
 }

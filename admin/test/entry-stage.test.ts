@@ -302,6 +302,9 @@ test('the undecorated desktop window keeps its own controls outside what the sta
     metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } },
     invoke: async () => false, transformCallback: () => 1, unregisterCallback: () => undefined,
   } })
+  Object.defineProperty(dom.window, '__TAURI_EVENT_PLUGIN_INTERNALS__', { configurable: true, value: {
+    unregisterListener: () => undefined,
+  } })
   const { DesktopWindowFrame } = await import('../src/layouts/DesktopWindowFrame.js')
   const adapter = {
     isFullscreen: async () => false, isMaximized: async () => false, onResized: async () => () => undefined,

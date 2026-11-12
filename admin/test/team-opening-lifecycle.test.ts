@@ -201,7 +201,7 @@ test('a picked team owns modal focus over the screen it was picked on, and gives
     const panel = dom.window.document.querySelector<HTMLElement>('[role="dialog"]')!
     assert.equal(panel.getAttribute('aria-modal'), 'true', 'assistive technology stays with the wait')
     assert.equal(panel.getAttribute('aria-label'), 'Opening your team…')
-    assert.equal(panel.childElementCount, 0)
+    assert.equal(panel.textContent, '', 'the stage is what a person sees')
     assert.equal(panel.closest('[inert]'), null)
     assert.equal(dom.window.document.activeElement, panel)
     const tab = new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
