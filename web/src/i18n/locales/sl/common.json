@@ -74,7 +74,8 @@
     },
     "pricing": "Cene",
     "docs": "Dokumentacija",
-    "why": "Zakaj Nessie"
+    "why": "Zakaj Nessie",
+    "download": "Prenos"
   },
   "header": {
     "search": "Iskanje",
@@ -107,7 +108,7 @@
       "people": "Vaši sodelavci",
       "control": "Nadzor",
       "pricing": "Cene",
-      "android": "Aplikacija za Android"
+      "download": "Prenos"
     },
     "solutions": {
       "title": "Rešitve",

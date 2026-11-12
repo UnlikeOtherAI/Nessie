@@ -211,6 +211,11 @@
       "navLabel": "DI modeliai jūsų kompiuteriuose",
       "title": "DI modeliai jūsų kompiuteriuose",
       "summary": "Naudokite agentą su Codex ar Claude Code pagal savo planą arba su modeliu, kurį talpinate per Ollama ar kitą su OpenAI suderinamą serverį."
+    },
+    "download": {
+      "navLabel": "Atsisiuntimai",
+      "title": "Atsisiųsti Nessie",
+      "summary": "Nessie programa, skirta Mac ir Windows, ir Nessie Computer, leidžianti jūsų agentams dirbti jūsų pasirinktame kompiuteryje."
     }
   }
 }

@@ -1,0 +1,89 @@
+{
+  "download": "Download",
+  "comingSoon": "Coming soon",
+  "fileMeta": "Version {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Version {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone and iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Finding the latest version…",
+    "failed": "The list of downloads did not load. Check your connection, then try again.",
+    "retry": "Try again",
+    "downloadFor": "Download Nessie for {{platform}}",
+    "alsoFor": "Also for {{platform}}",
+    "notYet": "Nessie for {{platform}} is not out yet. Until it is, Nessie works in your browser.",
+    "browser": "Open Nessie in your browser",
+    "linux": "There is no Nessie app for Linux. Nessie works in your browser, and Nessie Computer installs from the terminal.",
+    "linuxGuide": "How to install Nessie Computer on Linux",
+    "phone": "Nessie for iPhone, iPad and Android is not out yet. Until it is, Nessie works in your browser."
+  },
+  "desktop": {
+    "tag": "The app you work in",
+    "text": "Your team's conversations, agents, documents and boards in a window of their own. It can also let your agents work on the computer it is installed on, so that computer does not need Nessie Computer.",
+    "msi": "MSI for installing across a company"
+  },
+  "computer": {
+    "tag": "Lets your agents work on a computer",
+    "text": "An app for any computer you want your agents to work on, even one that nobody sits at. Agents can run commands, use its apps and files, and run AI models on it. You decide which teams may use it, and you can pause it whenever you like.",
+    "linuxText": "Installs from the terminal on Debian, Ubuntu, Fedora and similar systems.",
+    "linuxGuide": "Linux install instructions",
+    "guide": "How to set up Nessie Computer"
+  },
+  "mobile": {
+    "title": "On a phone or tablet",
+    "text": "Apps for iPhone, iPad and Android are on the way. Until then, sign in to Nessie in your phone's browser."
+  },
+  "news": {
+    "title": "What changed",
+    "releasedFor": "{{date}}, for {{platforms}}",
+    "earlier": "Earlier versions"
+  },
+  "guides": {
+    "title": "After you install",
+    "items": {
+      "connect": {
+        "title": "Connect a computer to your team",
+        "text": "Open Nessie Computer, copy its code and type it into Nessie."
+      },
+      "computers": {
+        "title": "Computers",
+        "text": "What agents can do on a computer, and how you stay in control of it."
+      },
+      "models": {
+        "title": "Local AI models",
+        "text": "Run agents on AI models installed on your own computer."
+      },
+      "development": {
+        "title": "Software development",
+        "text": "A CTO agent writes the tickets and builds them on your computers."
+      },
+      "folderSync": {
+        "title": "Folder sync",
+        "text": "Keep your team's documents in a folder on your computer."
+      },
+      "hosting": {
+        "title": "Hosting Nessie yourself",
+        "text": "Enterprise customers can run the whole Nessie platform on their own servers."
+      }
+    }
+  },
+  "verify": {
+    "title": "Check a download",
+    "windows": "The Windows installers are signed by UnlikeOtherAI s.r.o.",
+    "mac": "The Mac apps are signed by UnlikeOtherAI s.r.o. and notarized by Apple.",
+    "checksum": "To check a file yourself, compare its SHA-256 checksum with the one listed here.",
+    "show": "Every file and its checksum",
+    "file": "File",
+    "size": "Size",
+    "sha256": "SHA-256 checksum"
+  }
+}

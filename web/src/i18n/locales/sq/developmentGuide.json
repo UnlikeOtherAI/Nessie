@@ -48,6 +48,7 @@
   "dev": {
     "title": "Shikoni dhe përgjigjuni në Zhvillimi",
     "intro": "<strong>Zhvillimi</strong> liston punën e kodimit në çdo kompjuter që mund t’i arrini: punën që nisën agjentët, dhe punën që nisët vetë. Hapni një seancë për të parë bisedën e saj dhe, për një dritare të thjeshtë komandash, ekranin e drejtpërdrejtë.",
+    "first": "Derisa të lidhet një kompjuter, Zhvillimi shfaq një ekran të vetëm që e thotë këtë, me një buton për te <strong>Admin › Kompjuterët</strong>. Aty instaloni Nessie Computer dhe shtoni makinën tuaj.",
     "sections": "Lista ka katër pjesë. <strong>Kompjuterët</strong> shfaq çdo makinë dhe sa nga puna juaj është aty; hapni një për leximet e saj dhe, në kompjuterat tuaj, kufijtë e Claude Code dhe Codex. <strong>Seancat aktive</strong> janë ato që po ekzekutohen, me çdo gjë që ju duhet së pari. <strong>Seancat joaktive</strong> dhe <strong>Seancat e përfunduara</strong> nisin të palosura.",
     "rollout": "Zhvillimi po arrin ekipet në faza. Nëse nuk e shihni ende në shiritin anësor, hapni <strong>Admin › Kompjuterët</strong>, zgjidhni kompjuterin, pastaj <strong>Seancat → Shiko</strong>: është e njëjta faqe, me të njëjtat butona."
   },

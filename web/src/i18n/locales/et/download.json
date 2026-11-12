@@ -1,0 +1,89 @@
+{
+  "download": "Laadi alla",
+  "comingSoon": "Varsti saadaval",
+  "fileMeta": "Versioon {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versioon {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone ja iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Otsime viimast versiooni…",
+    "failed": "Allalaadimiste loend ei laadinud. Kontrollige ühendust ja proovige uuesti.",
+    "retry": "Proovi uuesti",
+    "downloadFor": "Laadi alla Nessie – {{platform}}",
+    "alsoFor": "Saadaval ka: {{platform}}",
+    "notYet": "Nessie ({{platform}}) ei ole veel saadaval. Seni töötab Nessie teie brauseris.",
+    "browser": "Avage Nessie brauseris",
+    "linux": "Linuxi jaoks ei ole Nessie rakendust. Nessie töötab brauseris ja Nessie Computeri saab paigaldada terminalist.",
+    "linuxGuide": "Kuidas Nessie Computerit Linuxis paigaldada",
+    "phone": "Nessie iPhone’ile, iPadile ja Androidile ei ole veel saadaval. Seni töötab Nessie brauseris."
+  },
+  "desktop": {
+    "tag": "Rakendus, milles töötate",
+    "text": "Teie meeskonna vestlused, agendid, dokumendid ja tahvlid omaette aknas. Rakendus võib lasta agentidel töötada ka selles arvutis, kuhu see on paigaldatud, ja siis pole selles arvutis Nessie Computerit vaja.",
+    "msi": "MSI paigaldamiseks kogu ettevõttes"
+  },
+  "computer": {
+    "tag": "Võimaldab agentidel töötada arvutis",
+    "text": "Rakendus iga arvuti jaoks, millel soovite, et agendid töötaksid, sealhulgas arvuti, mille juures keegi ei istu. Agendid saavad selles käivitada käske, kasutada selle rakendusi ja faile ning käitada tehisintellekti mudeleid. Teie otsustate, millised meeskonnad seda kasutada tohivad, ning saate selle igal ajal peatada.",
+    "linuxText": "Paigaldub terminalist Debiani, Ubuntu, Fedora ja sarnaste süsteemide jaoks.",
+    "linuxGuide": "Paigaldusjuhised Linuxi jaoks",
+    "guide": "Kuidas Nessie Computerit seadistada"
+  },
+  "mobile": {
+    "title": "Telefonis või tahvelarvutis",
+    "text": "Rakendused iPhone’ile, iPadile ja Androidile on tulekul. Seni logige Nessiesse sisse oma telefoni brauseris."
+  },
+  "news": {
+    "title": "Mis muutus",
+    "releasedFor": "Välja antud {{date}}, {{platforms}}",
+    "earlier": "Varasemad versioonid"
+  },
+  "guides": {
+    "title": "Pärast paigaldamist",
+    "items": {
+      "connect": {
+        "title": "Ühendage arvuti meeskonnaga",
+        "text": "Avage Nessie Computer, kopeerige selle kood ja sisestage see Nessiesse."
+      },
+      "computers": {
+        "title": "Arvutid",
+        "text": "Mida agendid arvutis teha saavad ja kuidas te nende üle kontrolli hoiate."
+      },
+      "models": {
+        "title": "Kohalikud tehisintellekti mudelid",
+        "text": "Käitage agendeid oma arvutisse paigaldatud tehisintellekti mudelitel."
+      },
+      "development": {
+        "title": "Tarkvaraarendus",
+        "text": "CTO-agent kirjutab piletid ja ehitab need teie arvutites."
+      },
+      "folderSync": {
+        "title": "Kaustasünkroon",
+        "text": "Hoidke meeskonna dokumente arvuti kaustas."
+      },
+      "hosting": {
+        "title": "Nessie majutamine enda juures",
+        "text": "Ettevõttekliendid saavad kogu Nessie platvormi käitada oma serverites."
+      }
+    }
+  },
+  "verify": {
+    "title": "Kontrollige allalaadimist",
+    "windows": "Windowsi paigaldusprogrammid on allkirjastanud UnlikeOtherAI s.r.o.",
+    "mac": "Mac-rakendused on allkirjastanud UnlikeOtherAI s.r.o. ning Apple on need notariseerinud.",
+    "checksum": "Faili ise kontrollimiseks võrrelge selle SHA-256 kontrollsummat siin toodud summaga.",
+    "show": "Kõik failid ja nende kontrollsummad",
+    "file": "Fail",
+    "size": "Suurus",
+    "sha256": "SHA-256 kontrollsumma"
+  }
+}

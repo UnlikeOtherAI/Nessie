@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Reopen available updates from your user menu",
+  "changes": ["The Nessie app’s user menu shows Update when a newer interface release is available, including after choosing Not now. Open it to review release notes and choose when to update."]
+}

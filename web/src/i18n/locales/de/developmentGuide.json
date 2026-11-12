@@ -48,6 +48,7 @@
   "dev": {
     "title": "In Dev beobachten und antworten",
     "intro": "<strong>Dev</strong> listet die Coding-Arbeit auf jedem Computer, den Sie erreichen können: Arbeit, die Agenten gestartet haben, und Arbeit, die Sie selbst gestartet haben. Öffnen Sie eine Sitzung, um ihre Unterhaltung zu sehen und bei einem einfachen Befehlsfenster den Live-Bildschirm.",
+    "first": "Bis ein Computer verbunden ist, zeigt Dev einen einzigen Bildschirm, der das sagt, mit einer Schaltfläche zu <strong>Admin › Computer</strong>. Dort installieren Sie Nessie Computer und fügen Ihren Rechner hinzu.",
     "sections": "Die Liste hat vier Teile. <strong>Computer</strong> zeigt jeden Rechner und wie viel Ihrer Arbeit darauf liegt; öffnen Sie einen, um seine Messwerte und auf Ihren eigenen Computern die Grenzen von Claude Code und Codex zu sehen. <strong>Aktive Sitzungen</strong> zeigt, was läuft, mit allem, das zuerst Sie braucht. <strong>Inaktive Sitzungen</strong> und <strong>Beendete Sitzungen</strong> starten eingeklappt.",
     "rollout": "Dev erreicht Teams schrittweise. Sehen Sie es noch nicht in Ihrer Seitenleiste, öffnen Sie <strong>Admin › Computer</strong>, wählen Sie den Computer und dann <strong>Sitzungen → Beobachten</strong>: Es ist dieselbe Seite mit denselben Schaltflächen."
   },

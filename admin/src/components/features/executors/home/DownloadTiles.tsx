@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../../../primitives/Pill'
+import { GuideLink } from '../../../shared/GuideLink'
+import { DOWNLOAD_PAGE_URL } from './computer-downloads'
 import { OsGlyph } from './computer-glyphs'
 import { useComputerWords } from './computer-presentation'
 import type { ComputerOs, DownloadTarget } from './computers-home-model'
@@ -62,4 +64,14 @@ export const WindowsDownloadTile = (props: TileProps) => {
   return (
     <PlatformCard {...props} caption={t('download.windows.requirement')} label={t('download.windows.label')} os="windows" />
   )
+}
+
+/**
+ * The way to everything the two tiles do not hold: the Linux packages and how
+ * to install them, and each file's version and checksum, on the public
+ * download page. Drawn under the tiles wherever they are.
+ */
+export const AllDownloadsLink = () => {
+  const { t } = useTranslation('computersHome')
+  return <GuideLink href={DOWNLOAD_PAGE_URL} testId="all-downloads-link">{t('download.page')}</GuideLink>
 }

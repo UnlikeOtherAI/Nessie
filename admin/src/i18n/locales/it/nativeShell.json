@@ -12,6 +12,7 @@
     "title": "Aggiornare Nessie?",
     "description": "È disponibile una nuova versione. Aggiorna ricarica Nessie. «Non ora» mantiene la versione attuale.",
     "update": "Aggiorna",
+    "menuAction": "Aggiorna Nessie",
     "updating": "Aggiornamento…",
     "failed": "L’aggiornamento non è stato completato. La versione attuale non è cambiata. Riprova oppure scegli Non ora per continuare a usarla.",
     "notNow": "Non ora",
