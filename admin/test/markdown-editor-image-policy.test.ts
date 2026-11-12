@@ -62,5 +62,12 @@ test('the mounted editor shares the reader image policy without changing stored 
     await act(async () => { editor!.commands.setContent(saved, { contentType: 'markdown' }); await settle() })
     assert.equal(serializeEditorMarkdown(editor), saved)
     assert.equal(doc.querySelectorAll('.tiptap [data-testid="blocked-remote-image"]').length, 2)
-  } finally { await view.close(); clearBlobCache(); retireTeamContent() }
+  } finally {
+    const editor = holder.editor
+    const destroyed = editor && !editor.isDestroyed
+      ? new Promise<void>(resolve => editor.on('destroy', () => resolve())) : Promise.resolve()
+    await act(async () => { view.root.render(null) })
+    await destroyed
+    await view.close(); clearBlobCache(); retireTeamContent()
+  }
 })
