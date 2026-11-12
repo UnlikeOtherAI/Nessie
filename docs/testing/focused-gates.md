@@ -420,6 +420,7 @@ See [executor focused gates](executor-focused-gates.md) and [Computers menu and 
 including the scoped saved-read `test:menu-loading` gate and local headless
 `test:e2e:computer-cache` reload/reconciliation journey.
 Dev's New session follows [Dev New session checks](focused-gates/dev-new-session.md).
+Dev before a computer is connected, and Failing CI before GitHub is, follow [setup flows](../standards/setup-flows.md): run the local headless `@nessie/admin test:e2e:setup-doorway` journey ([dashboard guide](computer-dashboard.md)).
 
 ## Folder sync
 

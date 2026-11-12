@@ -48,6 +48,7 @@
   "dev": {
     "title": "Obserwuj i odpowiadaj w Dev",
     "intro": "<strong>Dev</strong> wylicza pracę programistyczną na każdym komputerze, do którego masz dostęp: pracę, którą uruchomili agenci, i pracę, którą sam rozpocząłeś. Otwórz sesję, by zobaczyć jej rozmowę, a w przypadku zwykłego okna poleceń — jego ekran na żywo.",
+    "first": "Dopóki żaden komputer nie jest połączony, Dev pokazuje jeden ekran, który o tym mówi, z przyciskiem do <strong>Administracja › Komputery</strong>. Tam instalujesz Nessie Computer i dodajesz swoją maszynę.",
     "sections": "Lista ma cztery części. <strong>Komputery</strong> pokazuje każdą maszynę i to, ile twojej pracy na niej jest; otwórz ją, by zobaczyć jej odczyty, a na własnych komputerach także limity Claude Code i Codex. <strong>Aktywne sesje</strong> to to, co działa, z tym, co wymaga ciebie najpierw. <strong>Nieaktywne sesje</strong> i <strong>Zakończone sesje</strong> zaczynają się zwinięte.",
     "rollout": "Dev trafia do zespołów etapami. Jeśli jeszcze nie widzisz go w pasku bocznym, otwórz <strong>Administracja › Komputery</strong>, wybierz komputer, a potem <strong>Sesje → Obserwuj</strong>: to ta sama strona, z tymi samymi przyciskami."
   },
