@@ -110,7 +110,7 @@
   "ticketDetails": {
     "title": "Comments, files, documents and labels",
     "text": [
-      "Click a card to open it. Every field saves as you change it."
+      "Click a card to open it. Fields save as you change them; the title saves when you leave it or press Enter. You can also choose <strong>Save</strong> at the bottom to save your pending text."
     ],
     "items": [
       "<strong>Description</strong>: select the description to edit it, then choose <strong>Done</strong>. Images hosted elsewhere stay marked as not loaded, just as in the reader; editing does not contact those sites. Their links stay in the saved text. To show a picture in the ticket, use the editor’s <strong>Image</strong> button to upload it.",

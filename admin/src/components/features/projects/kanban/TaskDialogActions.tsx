@@ -12,6 +12,7 @@ type TaskDialogActionsProps = {
   onCancel: () => void
   onClose: () => void
   onRestore: () => void
+  onSave: () => void
   onUnarchive: () => void
   /** An open ticket's save line, beside Close: its fields save as they change. */
   saveStatus?: ReactNode
@@ -20,7 +21,7 @@ type TaskDialogActionsProps = {
 
 /**
  * The task dialog's footer: its lifecycle action, then Close — and, for a new
- * ticket, Create task. An open ticket has nothing to submit, only its save line.
+ * ticket, Create task. Save commits an open ticket's pending text through autosave.
  */
 export const TaskDialogActions = ({
   readOnly = false,
@@ -30,11 +31,13 @@ export const TaskDialogActions = ({
   onCancel,
   onClose,
   onRestore,
+  onSave,
   onUnarchive,
   saveStatus,
   task,
 }: TaskDialogActionsProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   return <FormActions
     className="md:col-span-2"
     destructive={
@@ -68,6 +71,11 @@ export const TaskDialogActions = ({
     }
   >
     {saveStatus}
+    {task && !readOnly ? (
+      <button className="admin-button admin-button-primary" onClick={onSave} type="button">
+        {commonT('save')}
+      </button>
+    ) : null}
     <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
       {t('taskDialog.close')}
     </button>

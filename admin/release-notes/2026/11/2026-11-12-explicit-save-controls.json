@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Save names and ticket edits with a button",
+  "changes": [
+    "Organisation Profile and ticket details now offer Save buttons alongside their existing automatic saving."
+  ]
+}

@@ -90,8 +90,8 @@ overlapping people. Record the exercised revision, host and outcomes.
    fixture, reload after the existing private image cache expires, and confirm
    the server refuses the image. Repeat with a sibling-team subject.
 4. Open **Organisation → Profile**, rename, then reload. Exercise UOA refusal
-   and retry after an outage. The existing name field saves on blur or Enter;
-   its lack of a dedicated Save button is a separate interaction follow-up.
+   and retry after an outage. Use the Save button and also check blur/Enter;
+   clicking Save while leaving the input must issue one rename, not two.
 5. As a UOA system administrator, use **Check access** from an account or the
    agent's Access tab. Revoke that authority in the fixture: the next capability
    read hides the control and the direct diagnostic request is refused.

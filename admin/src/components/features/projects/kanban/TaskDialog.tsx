@@ -465,6 +465,7 @@ const TaskDialogEditor = ({
           onCancel={() => setCancelConfirmOpen(true)}
           onClose={handleClose}
           onRestore={() => void handleStatus('inbox')}
+          onSave={autosave.finish}
           onUnarchive={() => void handleUnarchive()}
           saveStatus={isEdit ? (
             <SaveStatus error={autosave.status.error} onRetry={autosave.status.onRetry} state={autosave.status.state} />

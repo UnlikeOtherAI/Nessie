@@ -2,13 +2,15 @@
 
 For the team and organisation profile forms, run the local headless
 `pnpm --filter @nessie/admin test:e2e:team-organization-profile` with
-`PROFILE_SCREENSHOTS` set to an absolute directory outside the worktree and
 `CHROMIUM_PATH` set to the installed browser. It starts its own hot-reload
 admin on the configured worktree port, using the UI catalog source aliases.
 Managed, local and refused-save states run at 1280 and 390 pixels. The journey
 checks visible labels above inputs, card bounds, horizontal overflow, name
-autosave and explicit address confirmation. `--before` captures the same
-fixture without the new geometry assertions. It never contacts UOA or runs in CI.
+autosave, the organisation's explicit Save button and explicit address confirmation.
+It captures no images by default. `--capture` requires `PROFILE_SCREENSHOTS`
+outside the worktree and captures twelve images; count them against the PR cap
+before opting in. `--before --capture` uses the same fixture without the new
+geometry assertions. It never contacts UOA or runs in CI.
 
 ## Team rename backend
 

@@ -154,7 +154,7 @@
         "family": "Mail"
       },
       "organisation": {
-        "covers": "Tenant, team and membership administration, including invitations.",
+        "covers": "Tenant, team and membership administration, including invitations. To rename the organisation in Nessie, open <strong>Organisation → Profile</strong>, edit <strong>Organisation name</strong> and choose <strong>Save</strong>. Leaving the field or pressing Enter also saves it.",
         "family": "Organisation and teams"
       },
       "projects": {

@@ -36,7 +36,10 @@ menu; Shift+F10/ContextMenu has row menus, context menus or visible action bars.
 Workflow tools have Select/Hand controls and node removal menus; spreadsheet
 Find and full screen have existing controls. Search, dictation, thread opening,
 submission and modal dismissal have buttons. Standard caret movement, focus
-navigation and autosave-on-blur are not separate commands needing Save buttons.
+navigation remain ordinary text-input behavior. Organisation Profile and the
+ticket dialog also expose Save through their existing autosave writers. The
+profile journey and `node admin/e2e/task-dialog/delegated-run.mjs` check clickable
+saving; neither captures images unless `--capture` is explicitly supplied.
 Link apply/cancel and inline rename/new-folder cancellation were keyboard-only;
 they now have buttons. Browser special keys use the expandable Browser keyboard control. Both full-screen
 and floating browser address forms now have Go buttons for the existing submit

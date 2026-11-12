@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCurrentOrganization, useUpdateOrganization } from '../../../facades/organization/hooks'
 import { FormField } from '../../../components/shared/FormField'
@@ -21,6 +21,7 @@ import { toFormErrors } from '../../../facades/forms/form-errors'
  */
 export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('settings')
+  const { t: commonT } = useTranslation('common')
   const { data: organization, isLoading } = useCurrentOrganization()
   const updateOrganization = useUpdateOrganization()
 
@@ -28,6 +29,8 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
   // A refusal about the name itself, said under the field; any other is the status line's.
   const [nameError, setNameError] = useState<string | undefined>(undefined)
   const [refusal, setRefusal] = useState<string | null>(null)
+  const confirmedName = useRef(organization?.name)
+  useEffect(() => { confirmedName.current = organization?.name }, [organization?.id, organization?.name])
 
   // Seed the input from the loaded org once per org id. Keying on id (not the
   // whole object) avoids a background refetch — e.g. after a logo save, which
@@ -41,10 +44,16 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organizationId])
 
-  // The name saves when it is left or on Enter — once per commit, never per
+  // Save, leaving the field and Enter share one writer — never per
   // key, because a managed name is relayed to UnlikeOtherAI.
   const autosave = useAutosave<{ name: string }>(
-    (patch) => updateOrganization.mutateAsync(patch),
+    async (patch) => {
+      // Clicking Save also blurs the input. The serial queue sends that value once.
+      if (patch.name === confirmedName.current) return false
+      const saved = await updateOrganization.mutateAsync(patch)
+      confirmedName.current = saved.name
+      return saved
+    },
     (_patch, error) => {
       const { fieldErrors, formError } = toFormErrors(error)
       setNameError(fieldErrors.name)
@@ -90,6 +99,10 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
                 value={name}
               />
             </FormField>
+            <button className="admin-button admin-button-secondary justify-self-start"
+              disabled={isLoading} onClick={commit} type="button">
+              {commonT('save')}
+            </button>
             <SaveStatus error={refusal} onRetry={nameError ? undefined : autosave.retry} state={autosave.state} />
           </div>
         </SettingsGroup>

@@ -6,11 +6,14 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const output = process.env.PROFILE_SCREENSHOTS
-assert(output && path.isAbsolute(output), 'Set PROFILE_SCREENSHOTS to an external absolute directory')
-assert(!path.resolve(output).startsWith(path.resolve(import.meta.dirname, '../../..') + path.sep))
+const capture = process.argv.includes('--capture')
+if (capture) {
+  assert(output && path.isAbsolute(output), 'Set PROFILE_SCREENSHOTS to an external absolute directory')
+  assert(!path.resolve(output).startsWith(path.resolve(import.meta.dirname, '../../..') + path.sep))
+  await mkdir(output, { recursive: true })
+}
 assert(process.env.NAV_E2E_HEADED !== '1', 'Profile verification runs headless')
 const before = process.argv.includes('--before')
-await mkdir(output, { recursive: true })
 // Reuse the catalog's workspace-source aliases; no production bundle is needed.
 process.env.NESSIE_UI_CATALOG_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
@@ -55,11 +58,12 @@ try {
           await page.getByRole('alert').waitFor()
           if (!before) await assertFields(page)
         }
-        await page.screenshot({ path: path.join(output,
+        if (capture) await page.screenshot({ path: path.join(output,
           `${before ? 'before' : 'after'}-${surface}-${state}-${width}.png`), fullPage: true })
         if (!before && state !== 'refused') {
           await name.fill('New studio name')
-          await name.press('Tab')
+          if (surface === 'organization') await page.getByRole('button', { name: 'Save', exact: true }).click()
+          else await name.press('Tab')
           await page.waitForFunction(() => window.profileFixture.writes.length === 1)
           assert.deepEqual(await page.evaluate(() => window.profileFixture.writes[0].body), { name: 'New studio name' })
           if (surface === 'team' && state === 'managed') {
