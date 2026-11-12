@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Protect local launcher secrets and keep uploads outside checkouts",
+  "changes": [
+    "The local launcher creates persistent independent signing and encryption roots in protected user storage, redacts database diagnostics and preserves configured upload paths. Legacy encryption roots remain readable pending verified rotation; legacy sign-in upgrade verification is still required.",
+    "Upload copies preserve originals and reject conflicting bytes. Reset preserves shared uploads and install keys."
+  ]
+}

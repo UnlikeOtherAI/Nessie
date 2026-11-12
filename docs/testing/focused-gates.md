@@ -970,3 +970,10 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Local launcher security
+
+Run the `@nessie/cli` lint, typecheck and test tasks through Turbo. The key,
+redaction, SDK transport and upload-copy fixtures and the separate legacy
+activation/Maxis acceptance hold are in [local launcher security](cli-local-security.md).
+No native build is selected by these CLI-only source changes.
