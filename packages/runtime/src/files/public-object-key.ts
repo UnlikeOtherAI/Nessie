@@ -23,5 +23,3 @@ export const assertPublicObjectKey = (publicKey: string, organizationId: string)
     throw new PublicObjectKeyError(publicKey)
   }
 }
-
-
