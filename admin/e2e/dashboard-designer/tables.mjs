@@ -8,6 +8,8 @@ import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, htmlId } from '../document-reader/fixtures.mjs'
 
+const capture = process.argv.includes('--capture')
+
 const evidenceDir = process.env.NESSIE_TABLE_EVIDENCE_DIR
 assert.ok(evidenceDir && isAbsolute(evidenceDir), 'NESSIE_TABLE_EVIDENCE_DIR must be an absolute external path')
 const output = resolve(evidenceDir)
@@ -57,7 +59,7 @@ try {
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
         const table = page.locator('table').filter({ has: page.getByRole('columnheader', { name: 'Tickets', exact: true }) }).last()
         await table.waitFor().catch(async (error) => {
-          await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${host}-${tableState}-failure.png`) })
+          if (capture) await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${width}-${host}-${tableState}-failure.png`) })
           console.error(await page.locator('body').innerText(), errors, fixture.requests)
           throw error
         })
@@ -70,7 +72,7 @@ try {
           assert.match(await table.locator('tbody td').nth(1).textContent(), /\bOct\b/)
         }
         const name = `${width}-${host}-${tableState}`
-        await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-inline.png`) })
+        if (capture) await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-inline.png`) })
         await writeFile(resolve(output, `${name}-geometry.json`), JSON.stringify(await table.evaluate((element) => {
           const measure = () => [...element.querySelectorAll('caption, th, td')].map((cell) => {
             const rect = cell.getBoundingClientRect()
@@ -83,7 +85,7 @@ try {
         }), null, 2))
         if (tableState === 'populated') {
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: viewport.scrollHeight, left: viewport.scrollWidth }))
-          await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-scrolled.png`) })
+          if (capture) await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-scrolled.png`) })
           await table.locator('..').evaluate((viewport) => viewport.scrollTo({ top: 0, left: 0 }))
         }
         await page.getByRole('button', { name: 'Expand Delivery evidence', exact: true }).last().click()
@@ -93,7 +95,7 @@ try {
           await Promise.all(element.getAnimations({ subtree: true })
             .map((animation) => animation.finished.catch(() => undefined)))
         })
-        await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-expanded.png`) })
+        if (capture) await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}-expanded.png`) })
         await page.keyboard.press('Escape')
         await dialog.waitFor({ state: 'hidden' })
         assert.deepEqual(errors, [])

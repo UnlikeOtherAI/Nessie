@@ -138,5 +138,8 @@ downloads. Check shared conversations and historical views after revocation,
 source deletion and dashboard/container access changes. Review the changed
 `/docs/dashboards` paragraph under English and another locale header.
 
-Browser verification and screenshots are held for the parent. No screenshots
-were captured here. UI suites remain local-only; no native build is requested.
+The four browser journeys above capture screenshots only with `--capture`;
+ordinary checks retain their assertions without spending the PR image budget.
+Table geometry reports still use the configured external evidence directory.
+No screenshots were captured for this candidate. UI suites remain local-only;
+no native build is requested.

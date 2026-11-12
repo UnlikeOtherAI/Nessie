@@ -9,6 +9,8 @@ import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createDashboardFixture, dashboardPath, ids } from './fixtures.mjs'
 import { installShell, nativeAction, nativeBack } from './shell.mjs'
 
+const capture = process.argv.includes('--capture')
+
 const selectTab = async (page, drawer, label) => {
   const tab = drawer.getByRole('tab', { name: label, exact: true })
   if (await tab.isVisible()) await tab.click()
@@ -52,7 +54,7 @@ const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
   assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
-  await mkdir(output, { recursive: true })
+  if (capture) await mkdir(output, { recursive: true })
   browser = await launchBrowser()
   for (const [name, width, height, mode] of [
     ['desktop', 1680, 1000, 'column'], ['small-desktop', 1100, 820, 'overlay'],
@@ -152,7 +154,7 @@ try {
             && target.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1
         }))
       }
-      await page.screenshot({ path: resolve(output, `${name}-designer.png`) })
+      if (capture) await page.screenshot({ path: resolve(output, `${name}-designer.png`) })
       if (nativePhone) await nativeBack(page, name)
       else await page.goBack()
       await waitForStackSettled(page)
@@ -184,11 +186,11 @@ try {
         await waitUntil(() => fixture.layoutSaves.length === 1, 'the drag saved the arrangement')
         assert.equal(fixture.layoutSaves[0].ifMatch, String(revisionBefore), 'the save names the revision it read')
         await page.getByText('Saved', { exact: true }).filter({ visible: true }).first().waitFor()
-        await page.screenshot({ path: resolve(output, `${name}-layout-autosaved.png`) })
+        if (capture) await page.screenshot({ path: resolve(output, `${name}-layout-autosaved.png`) })
         await headerAction(page, 'dashboard-done', 'Done')
         await waitUntil(() => fixture.seals.length === 1, 'Done sealed the arrangement')
         assert.equal(fixture.layoutSaves.length, 1, 'Done saves nothing of its own')
-        await page.screenshot({ path: resolve(output, `${name}-layout-done.png`) })
+        if (capture) await page.screenshot({ path: resolve(output, `${name}-layout-done.png`) })
         console.log(`${name}: a drag autosaved with If-Match and Done sealed it`)
         await headerAction(page, 'dashboard-edit', 'Edit')
         await headerAction(page, 'dashboard-delete', 'Delete dashboard')
@@ -198,7 +200,7 @@ try {
         fixture.failNextDeletion()
         await page.getByTestId('confirm-dialog-confirm').click()
         await page.getByText('Could not delete the dashboard. Try again.', { exact: true }).waitFor()
-        await page.screenshot({ path: resolve(output, `${name}-delete-retry.png`) })
+        if (capture) await page.screenshot({ path: resolve(output, `${name}-delete-retry.png`) })
         await page.getByTestId('confirm-dialog-confirm').click()
         await page.waitForURL((url) => url.pathname === `/projects/${ids.project}/dashboards`)
         await page.getByTestId('project-dashboards-empty').waitFor()
@@ -206,7 +208,7 @@ try {
         console.log(`${name}: dashboard deletion Cancel, failure, retry and return to empty list passed`)
       }
     } catch (error) {
-      await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
+      if (capture) await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
       console.error('Browser errors:', errors)
       console.error('Browser console:', consoleErrors)
       console.error('Dashboard scroll state:', await page.locator('[data-testid="dashboard-scroll"]').evaluateAll((nodes) => nodes.map((node) => ({
@@ -217,7 +219,8 @@ try {
       throw error
     } finally { await context.close() }
   }
-  console.log(`Dashboard evidence: ${output}; fixture dashboard ${ids.dashboard}`)
+  console.log(capture ? `Dashboard evidence: ${output}; fixture dashboard ${ids.dashboard}`
+    : 'Dashboard journey passed; screenshot capture disabled')
 } finally {
   await browser?.close()
   await stopProcess(server)

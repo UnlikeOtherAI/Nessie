@@ -7,12 +7,14 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createDashboardFixture, dashboardPath } from './fixtures.mjs'
 
+const capture = process.argv.includes('--capture')
+
 const before = process.env.NESSIE_TABLE_LINKS_PHASE === 'before'
 const output = resolve(process.env.NESSIE_TABLE_EVIDENCE_DIR ?? '')
 assert.ok(process.env.NESSIE_TABLE_EVIDENCE_DIR && isAbsolute(process.env.NESSIE_TABLE_EVIDENCE_DIR))
 const outside = relative(REPO_ROOT, output)
 assert.ok(outside === '..' || outside.startsWith('..' + sep) || isAbsolute(outside))
-await mkdir(output, { recursive: true })
+if (capture) await mkdir(output, { recursive: true })
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
@@ -41,7 +43,7 @@ try {
     await page.goto(ADMIN_URL + dashboardPath, { waitUntil: 'domcontentloaded' })
     const table = page.getByRole('table', { name: 'Delivery evidence', exact: true })
     await table.waitFor().catch(async error => {
-      await page.screenshot({ path: resolve(output, width + '-failure.png') })
+      if (capture) await page.screenshot({ path: resolve(output, width + '-failure.png') })
       console.error(await page.locator('body').innerText(), fixture.requests)
       throw error
     })
@@ -61,7 +63,7 @@ try {
         assert.equal(await link.evaluate(element => element === document.activeElement), true)
       }
       await scope.getByRole('columnheader', { name: 'Delivery', exact: true }).click()
-      await page.screenshot({ animations: 'disabled', caret: 'hide',
+      if (capture) await page.screenshot({ animations: 'disabled', caret: 'hide',
         path: resolve(output, width + '-' + state + '.png') })
     }
     await inspect(table, 'inline')

@@ -16,6 +16,8 @@ import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createDashboardFixture, dashboardPath } from './fixtures.mjs'
 import { VISUAL_DESIGNS } from './visual-designs.mjs'
 
+const capture = process.argv.includes('--capture')
+
 const evidenceDir = process.env.NESSIE_DASHBOARD_VISUALS_DIR
 assert.ok(evidenceDir && isAbsolute(evidenceDir), 'NESSIE_DASHBOARD_VISUALS_DIR must be an absolute external path')
 const output = resolve(evidenceDir)
@@ -39,7 +41,7 @@ const server = await startAdmin()
 let browser
 try {
   assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
-  await mkdir(output, { recursive: true })
+  if (capture) await mkdir(output, { recursive: true })
   browser = await launchBrowser()
   for (const [designName, design] of Object.entries(VISUAL_DESIGNS)) {
     for (const theme of THEMES) {
@@ -117,7 +119,7 @@ try {
           check(card.plotHeight === null || card.plotHeight >= 96,
             `${name}: "${card.title}" has a readable plot (${card.plotHeight}px)`)
         }
-        await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}.png`) })
+        if (capture) await page.screenshot({ animations: 'disabled', caret: 'hide', path: resolve(output, `${name}.png`) })
         check(errors.length === 0, `${name}: page errors ${JSON.stringify(errors)}`)
         await context.close()
         console.log(`${failures.length === before ? 'ok' : 'FAILED'} ${name}`)
