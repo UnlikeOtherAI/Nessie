@@ -121,8 +121,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
       actorContext: actor, organizationId: actor.tenant.organizationId, createdByUserId: actor.actor.actorId,
       ...(projectId ? { projectId } : {}),
       teamId: actor.tenant.teamId!, dueDate: new Date(input.dueDate),
-      remindAt: input.remindAt ? new Date(input.remindAt) : null, origin,
-      assignmentMember: async id => teamPeople.some(person => person.id === id) }) }
+      remindAt: input.remindAt ? new Date(input.remindAt) : null, origin }) }
     catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         const saved = await deps.prisma.task.findUnique({ where: { id: requestId }, select: { createdByUserId: true } })

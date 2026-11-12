@@ -1,4 +1,5 @@
 import { QueueRetryAfterError } from '@nessie/runtime'
+import { createHash } from 'node:crypto'
 import { boardSourceResultAuthorityFor } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -240,9 +241,11 @@ const findSourcesForDelivery = async (
   prisma.boardSource.findMany({
     where: {
       provider: job.provider,
+      id: { in: Object.keys(job.sourceEpochs ?? {}) },
       healthState: { not: 'paused' },
+      ...(job.token ? { webhookTokenHash: createHash('sha256').update(job.token).digest('hex') } : {}),
       ...(containerKey ? { containerKey } : {}),
     },
     include: { connection: { select: { externalTenantId: true } } },
-    take: 20,
+    orderBy: { id: 'asc' },
   })
