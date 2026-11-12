@@ -205,6 +205,16 @@ const computerItems = (input: DevMenuInput): SidebarMenuItem[] => {
   return input.computers.map((computer) => computerRow(computer, input))
 }
 
+/**
+ * No computer and no work: the session sections would only say that nothing
+ * runs on computers the reader does not have, so the column is the two pages
+ * and the one fact. Loading or failed reads keep their sections, because then
+ * nobody knows yet.
+ */
+const nothingConnected = (input: DevMenuInput): boolean =>
+  input.computersState.status === 'ready' && !input.computers.length && input.state.status === 'ready'
+  && !input.more && Object.values(input.tasks).every((rows) => rows.length === 0)
+
 export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => ({
   frame: 'aside',
   groups: [
@@ -220,13 +230,15 @@ export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => ({
             leading: { icon: 'code' }, to: '/dev/failing-ci', testId: 'dev-failing-ci',
             selection: input.ciCurrent ? 'current' : undefined }, ...computerItems(input)], status: 'ready' },
     },
-    {
-      header: { label: input.t('sections.active') },
-      id: DEV_ACTIVE_GROUP,
-      items: sessionChildren(input, () => activeItems(input)),
-    },
-    ...parkedGroup('idle', input),
-    ...parkedGroup('finished', input),
+    ...(nothingConnected(input) ? [] : [
+      {
+        header: { label: input.t('sections.active') },
+        id: DEV_ACTIVE_GROUP,
+        items: sessionChildren(input, () => activeItems(input)),
+      },
+      ...parkedGroup('idle', input),
+      ...parkedGroup('finished', input),
+    ]),
   ],
   id: 'dev',
   label: input.t('title'),

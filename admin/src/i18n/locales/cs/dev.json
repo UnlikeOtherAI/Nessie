@@ -42,10 +42,7 @@
     "pickBody": "Vyberte jednu v seznamu a sledujte ji naživo.",
     "nothing": "Právě teď nic neběží",
     "nothingBody": "Práce se tu objeví, jakmile agent spustí Claude Code, Codex nebo příkazové okno na počítači, ke kterému máte přístup — a stejně tak práce, kterou na něm spustíte vy.",
-    "browse": "Vyberte relaci",
-    "connect": "Připojit počítač",
-    "connectTitle": "Připojit počítač",
-    "connectBody": "Sledujte práci v Claude Code, Codexu a terminálu na připojeném počítači."
+    "browse": "Vyberte relaci"
   },
   "watch": {
     "back": "Zpět na Vývoj",
@@ -341,7 +338,6 @@
       "autoPercentUsed": "Modely Cursor",
       "apiPercentUsed": "Ostatní modely"
     },
-    "connectBody": "Sledujte CPU, paměť a disk každého počítače i zbývající limity tarifů Claude, Codex a dalších AI služeb.",
     "accessDenied": "Nemáte přístup k údajům z počítačů {{computers}}.",
     "readingsFailed": "Údaje z počítačů {{computers}} se nepodařilo načíst.",
     "accountsDenied": "Nemáte přístup k těmto údajům o účtech.",
@@ -354,12 +350,10 @@
     "accountUnnamed": "Název účtu není dostupný",
     "accountUnknown": "Účet není známý · zobrazeno pro každý počítač zvlášť",
     "windowResetsIn": "{{window}} · obnova za",
-    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu.",
-    "connectTitle": "Připojte počítač a sledujte jeho údaje"
+    "accountReadFailed": "Limity {{program}} na {{computer}} se nepodařilo načíst. Přihlaste se tam a zkuste to znovu."
   },
   "ciPage": {
     "connectTitle": "Sledujte kontroly na GitHubu",
-    "connect": "Stačí připojit GitHub",
     "connectDescription": "Připojte GitHub pro tento tým a vyberte repozitáře, které chcete sledovat.",
     "manageConnection": "Spravovat připojení GitHubu",
     "reconnect": "Znovu připojte GitHub pro tento tým a zobrazte pull requesty s neúspěšnými kontrolami.",
@@ -431,5 +425,10 @@
       "not_started": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč.",
       "other": "Codex se nespustil. Váš osobní asistent v konverzaci vysvětlí proč."
     }
+  },
+  "doorway": {
+    "title": "Pro Vývoj připojte počítač",
+    "body": "Vývoj ukazuje programátorskou práci běžící na vašich strojích: relace Claude Code, Codex a terminálu, zatížení každého stroje a kolik zbývá z vašich tarifů AI. Stroj se tu objeví, jakmile na něj nainstalujete Nessie Computer a připojíte ho k tomuto týmu.",
+    "guide": "Jak Nessie Computer funguje"
   }
 }

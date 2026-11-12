@@ -124,9 +124,10 @@
     "syncing": "Drží vaše dokumenty ve složce"
   },
   "connectRow": {
-    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Připojit tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo tady stiskněte Přidat počítač a kód zadejte. Na vlastním serveru Nessie vaší organizace je jeho adresa <addr/>.",
+    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Přidat další tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Dokončit v Nessie</strong>, nebo tady stiskněte Přidat počítač a kód zadejte.",
     "then": "Pak ho připojte",
-    "step2": "Krok 2 · Připojte ho k Nessie"
+    "step2": "Krok 2 · Připojte ho k Nessie",
+    "ownServer": "Tento Nessie běží na vlastním serveru vaší organizace: v Nessie Computer zvolte <strong>Vlastní server Nessie</strong> a zadejte <addr/>."
   },
   "example": {
     "start": "start",
@@ -178,35 +179,35 @@
     "title": "Přidat počítač",
     "steps": {
       "label": "Kroky",
-      "installed": "Nainstalováno?",
       "code": "Získat kód",
       "enter": "Zadat ho",
-      "testing": "Zkouška",
-      "connected": "Připojeno",
-      "share": "Sdílet"
+      "share": "Sdílet",
+      "install": "Instalace",
+      "connect": "Připojení"
     },
     "installed": {
-      "title": "Nainstalovali jste Nessie Computer na počítač, který chcete přidat?",
-      "text": "Nessie Computer je samostatná aplikace, ne Nessie samotné — ta s plusem. Musí být na Macu, PC nebo linuxovém stroji, který má agent používat, ne v tomto prohlížeči.",
+      "title": "Nainstalovali jste Nessie Computer na svůj stroj?",
+      "text": "Nessie Computer je samostatná aplikace, ne Nessie samotné — ta s plusem. Nainstalujte ji na Mac, PC nebo linuxový stroj, na kterém mají agenti pracovat. Funguje jako aplikace i z příkazového řádku.",
       "desktop": "Jste v Nessie Desktop na tomto počítači ({{os}}). Ten už obsahuje Nessie Computer.",
       "connecting": "Připojování…",
       "terminal": "Linux, nebo raději příkazový řádek?",
       "notYet": "Ještě ne — ukažte mi jak",
-      "yes": "Ano, je nainstalovaný"
+      "yes": "Ano, je nainstalovaný",
+      "guide": "Průvodce instalací: aplikace a příkazový řádek"
     },
     "code": {
       "title": "Získejte kód z Nessie Computer",
-      "text": "Na tom počítači, ne tady:",
+      "text": "Na stroji, který přidáváte, ne tady:",
       "steps": {
         "open": "Otevřete <strong>Nessie Computer</strong> — ikonu s plusem.",
-        "addTeam": "Zvolte <strong>Připojit tým</strong>. Hned zobrazí osmimístný kód.",
-        "address": "Tento Nessie běží na vlastním serveru vaší organizace: zvolte <strong>Použít vlastní server Nessie vaší organizace</strong> a zadejte <addr/>.",
-        "copy": "Tam stiskněte <strong>Otevřít Nessie a dokončit</strong>, nebo stiskněte <strong>Kopírovat</strong> a kód zadejte tady."
+        "addTeam": "Zvolte <strong>Přidat další tým</strong>. Hned zobrazí osmimístný kód.",
+        "address": "Tento Nessie běží na vlastním serveru vaší organizace: zvolte <strong>Vlastní server Nessie</strong> a zadejte <addr/>.",
+        "copy": "Tam stiskněte <strong>Dokončit v Nessie</strong>, nebo stiskněte <strong>Kopírovat</strong> a kód zadejte tady."
       },
       "exampleCaption": "Příklad toho, co Nessie Computer zobrazí. Váš kód bude jiný.",
-      "exampleLabel": "Váš kód",
-      "exampleCopy": "Kopírovat kód",
-      "cli": "Na příkazovém řádku vypíše stejný kód příkaz <code>nessie-computer connect</code>.",
+      "exampleLabel": "Párovací kód",
+      "exampleCopy": "Kopírovat",
+      "cli": "V terminálu vypíše stejný kód příkaz <code>nessie-computer add</code>.",
       "next": "Mám kód"
     },
     "enter": {

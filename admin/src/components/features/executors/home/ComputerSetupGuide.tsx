@@ -6,6 +6,7 @@ import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest 
 import { CopyAddress } from './CopyAddress'
 import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { InstallTerminal } from './InstallTerminal'
+import { NESSIE_COMPUTER_DEFAULT_SERVER } from './OpenNessieComputer'
 
 type ComputerSetupGuideProps = {
   manifest: DownloadsManifest
@@ -94,13 +95,19 @@ export const ComputerSetupGuide = ({
       </SetupStep>
 
       <SetupStep number={2} testId="computer-setup-step-2" title={t('steps.connect')}>
-        <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]">
-          <Trans
-            components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
-            i18nKey="connectRow.body"
-            ns="computersHome"
-          />
+        <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
+          <Trans components={{ strong }} i18nKey="connectRow.body" ns="computersHome" />
         </p>
+        {/* Nessie Computer asks Nessie's own server unless told otherwise; only another server needs typing. */}
+        {nessieAddress === NESSIE_COMPUTER_DEFAULT_SERVER ? null : (
+          <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]" data-testid="computer-setup-own-server">
+            <Trans
+              components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
+              i18nKey="connectRow.ownServer"
+              ns="computersHome"
+            />
+          </p>
+        )}
         <div>
           <button className="admin-button admin-button-primary" onClick={onAddComputer} type="button">
             <Icon name="plus" size="sm" />

@@ -5,11 +5,14 @@ import { CodeInput } from '../../../primitives/CodeInput'
 import { Icon } from '../../../primitives/icons'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
+import { GuideLink } from '../../../shared/GuideLink'
+import { StepStrip } from '../../../shared/StepStrip'
 import {
   ConfirmStep, ConnectedStep, Heading, ShareStep, TestingStep, type AddConnection, type FoundComputer,
   type ShareChoice,
 } from './AddComputerConnectSteps'
 import { NessieComputerIcon } from './computer-glyphs'
+import { COMPUTER_SETUP_GUIDE_URL } from './computer-downloads'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
@@ -61,30 +64,20 @@ export type AddComputerDialogProps = {
   users: UserRecord[]
 }
 
-const StepStrip = ({ current }: { current: AddStep }) => {
+/**
+ * What the strip shows for each step. Waiting for the computer and seeing it
+ * connected are one moment to a person, so they share a mark.
+ */
+const STRIP = ['install', 'code', 'enter', 'connect', 'share'] as const
+const STRIP_STEP: Record<AddStep, (typeof STRIP)[number]> = {
+  code: 'code', connected: 'connect', enter: 'enter', installed: 'install', share: 'share', testing: 'connect',
+}
+
+const AddSteps = ({ current }: { current: AddStep }) => {
   const { t } = useTranslation('computersHome')
-  const index = ADD_STEPS.indexOf(current)
   return (
-    <ol aria-label={t('add.steps.label')} className="grid grid-cols-6 gap-1 text-xs">
-      {ADD_STEPS.map((step, position) => {
-        const state = position < index ? 'done' : position === index ? 'current' : 'later'
-        const ring = state === 'current' ? 'bg-[color:var(--accent)] text-[color:var(--on-accent)]'
-          : state === 'done' ? 'bg-[color:var(--success-soft)] text-[color:var(--success-text)]'
-            : 'bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]'
-        return (
-          <li aria-current={state === 'current' ? 'step' : undefined} className="grid justify-items-center gap-1.5 text-center"
-            key={step}>
-            <span className={`flex h-7 w-7 items-center justify-center rounded-full font-semibold ${ring}`}>
-              {state === 'done' ? <Icon name="check" size="sm" /> : position + 1}
-            </span>
-            {/* On a phone only the current step is named; six names do not fit beside each other. */}
-            <span className={state === 'current' ? 'font-medium text-[color:var(--tx)]' : 'hidden text-[color:var(--tx3)] sm:block'}>
-              {t(`add.steps.${step}`)}
-            </span>
-          </li>
-        )
-      })}
-    </ol>
+    <StepStrip current={STRIP_STEP[current]} label={t('add.steps.label')}
+      steps={STRIP.map((id) => ({ id, label: t(`add.steps.${id}`) }))} />
   )
 }
 
@@ -168,13 +161,16 @@ const AddComputerFlow = ({
   return (
     <Dialog dismissDisabled={busy} onClose={onClose} open size="lg" title={t('add.title')}>
       <div className="grid gap-6">
-        <StepStrip current={step} />
+        <AddSteps current={step} />
 
         {step === 'installed' ? (
           <div className="grid gap-4">
             <div className="flex items-start gap-4">
               <span className="shrink-0"><NessieComputerIcon size={48} /></span>
-              <Heading text={t('add.installed.text')} title={t('add.installed.title')} />
+              <div className="grid gap-2">
+                <Heading text={t('add.installed.text')} title={t('add.installed.title')} />
+                <GuideLink href={COMPUTER_SETUP_GUIDE_URL} testId="add-computer-guide">{t('add.installed.guide')}</GuideLink>
+              </div>
             </div>
             {shell.kind === 'desktop' && onConnectThisComputer ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--accent)]
@@ -233,11 +229,10 @@ const AddComputerFlow = ({
             </ol>
             <OpenNessieComputer connect />
             <CodeExample />
-            {hasTerminal ? (
-              <p className="text-xs text-[color:var(--tx3)]">
-                <Trans components={{ code: <code className="font-mono" /> }} i18nKey="add.code.cli" ns="computersHome" />
-              </p>
-            ) : null}
+            {/* Every install carries the command, whichever way it arrived. */}
+            <p className="text-xs text-[color:var(--tx3)]">
+              <Trans components={{ code: <code className="font-mono" /> }} i18nKey="add.code.cli" ns="computersHome" />
+            </p>
             <FormActions>
               <button className={secondary} onClick={() => setStep('installed')} type="button">{t('back')}</button>
               <button className={primary} onClick={() => setStep('enter')} type="button">{t('add.code.next')}</button>
