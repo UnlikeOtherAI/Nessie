@@ -182,3 +182,30 @@ test('the page and the publisher agree on the slots a download can take', () => 
   assert.ok(declared, 'the download page declares the slots it draws');
   assert.deepEqual(declared[1].split(',').map((entry) => entry.trim().replace(/'/g, '')).filter(Boolean), SLOTS);
 });
+
+// AWS's own worked example for S3 ("GET Object", Signature Version 4): the
+// bucket's key is checked by this signature and nothing else.
+test('a request to the bucket\'s S3 address carries the signature S3 expects', async () => {
+  const { signS3Request } = await import('./s3-signature.mjs');
+  const headers = signS3Request({
+    method: 'GET',
+    host: 'examplebucket.s3.amazonaws.com',
+    path: '/test.txt',
+    headers: { Range: 'bytes=0-9' },
+    accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
+    secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+    region: 'us-east-1',
+    now: new Date('2013-05-24T00:00:00Z'),
+    payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  });
+  assert.equal(headers['x-amz-date'], '20130524T000000Z');
+  assert.equal(headers.Range, 'bytes=0-9');
+  assert.equal(headers.Authorization, 'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, '
+    + 'SignedHeaders=host;range;x-amz-content-sha256;x-amz-date, '
+    + 'Signature=f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41');
+  // An installer is sent without hashing it first.
+  const upload = signS3Request({ method: 'PUT', host: 'a.r2.cloudflarestorage.com', path: '/b/k', accessKeyId: 'id',
+    secretAccessKey: 'secret', region: 'auto', now: new Date('2026-11-12T20:00:00Z') });
+  assert.equal(upload['x-amz-content-sha256'], 'UNSIGNED-PAYLOAD');
+  assert.match(upload.Authorization, /Credential=id\/20261112\/auto\/s3\/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, /);
+});

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Download Nessie and Nessie Computer from one page",
+  "changes": [
+    "nessie.works/download offers the Nessie app and Nessie Computer for the computer you are on: a Mac leads with the Mac build and a Windows PC with the Windows one, with the other platforms beside it. It shows each version, its size and what changed, links the guides for setting up Nessie Computer, and lists every file with its SHA-256 checksum. It is in the top menu and the footer of every page of the website, in all 41 languages.",
+    "Nessie for Windows downloads from downloads.nessie.works. The app for Mac, iPhone, iPad and Android is marked Coming soon until it is published, and Nessie Computer on Linux links its install instructions.",
+    "On Computers, the Mac and Windows buttons download Nessie Computer 1.1.0, and a link under them opens the download page for the Linux packages and every other file.",
+    "The homepage’s Download Android links, which led to a missing file, now open the download page."
+  ]
+}

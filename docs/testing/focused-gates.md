@@ -153,6 +153,18 @@ card's pointer targets, hover, click/tap destinations and keyboard navigation
 across desktop, tall desktop, tablet and phone viewports. This browser command
 never runs in CI. See [homepage team links](home-team-links/README.md).
 
+## Download page
+
+The website's download page offers what the public manifest lists. Its three
+decisions (which computer the visitor is on, what a manifest may say, what the
+top of the page offers) are in `web/test/download.test.ts`, run by
+`pnpm exec turbo run test --filter=@nessie/web`. The manifest's own rules and
+its agreement with the release workflows' asset names are
+`node --test scripts/downloads-manifest.test.mjs`, which CI runs. Look at the
+page locally at 1280 and 390 px as a Mac, a Windows, a Linux and a phone
+visitor; the user agent decides which it leads with. See
+[public downloads](../releasing.md#public-downloads).
+
 ## Protected credential-authority promotion
 
 GitHub board sources: [deployment credentials, issue workflow and history-import gates](github-board-sources.md)
