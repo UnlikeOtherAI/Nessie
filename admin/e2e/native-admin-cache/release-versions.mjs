@@ -149,7 +149,9 @@ for (const [device, options] of Object.entries({
       await page.goto(`${fixture.origin}/channels`)
       await row().waitFor()
       // Native avatars use the same production bridge to open the shared menu.
-      await page.evaluate(() => window.__nessieToggleAccountMenu())
+      const avatar = page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first()
+      if (await avatar.count()) await avatar.click()
+      else await page.evaluate(() => window.__nessieToggleAccountMenu())
       const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
       await menu.getByRole('button', { name: 'Update', exact: true }).click()
       await popup().waitFor()
