@@ -30,7 +30,7 @@ export const migrateLocalStorage = (source: string, destination: string): number
   destination = resolve(destination)
   assertPlainPath(source)
   assertPlainPath(destination)
-  for (const [parent, child] of [[source, destination], [destination, source]]) {
+  for (const [parent, child] of [[source, destination], [destination, source]] as const) {
     const subpath = relative(parent, child)
     if (!subpath || (!subpath.startsWith('..') && !isAbsolute(subpath))) {
       throw new Error('Source and destination storage directories must not overlap.')
