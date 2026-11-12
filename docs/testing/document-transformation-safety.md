@@ -6,6 +6,11 @@ doorways are **View archive contents → Unarchive**, **Open as spreadsheet**,
 **Save to Docs**. Spreadsheet **Find and replace** has an on-screen toolbar
 button as well as its shortcut. This change adds no control or separate surface.
 
+The archive, attachment Save to Docs, document context-menu and spreadsheet
+browser runners capture no screenshots by default. Pass `--capture` only for
+planned evidence within the PR's image budget; flow assertions still run without
+capture. Context-menu capture also requires `DOCUMENTS_CONTEXT_MENU_EVIDENCE_DIR`.
+
 ## Source and folder ownership
 
 Archive extraction and file conversion admit the exact source version before
@@ -49,6 +54,12 @@ transaction creates the entire tree and finalizes the receipt. Interrupted or
 concurrent requests reuse stored members and return one result. Pending members
 idle for an hour are retired through FileService; the receipt identity remains
 available for a later retry.
+
+Completion clears the receipt's staging marker even for versionless folders at
+revision zero. Concurrent retries return the same folder and its current title;
+archiving that folder cannot turn its completed receipt into a new extraction.
+Conversion rejects non-file sources with the existing invalid-request response
+after source and destination admission, before looking for an attachment version.
 
 Spreadsheet upload, page, head, creation receipt and parse job commit together.
 The worker commits the import journal marker, saved version and head together.

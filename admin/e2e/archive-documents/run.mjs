@@ -7,8 +7,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { archiveId, extractedFileId, extractedFolderId, folderId, installDocumentFixtures,
   nestedId, spaceId } from '../document-reader/fixtures.mjs'
 
+const capture = process.argv.includes('--capture')
 const artifacts = resolve(process.env.NESSIE_ARCHIVE_ARTIFACTS_DIR ?? 'e2e/screenshots/archive-documents')
-await mkdir(artifacts, { recursive: true })
+if (capture) await mkdir(artifacts, { recursive: true })
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
@@ -49,7 +50,7 @@ try {
       await dialog.getByText('hello').waitFor()
       await dialog.getByRole('button', { name: 'Preview notes.txt' }).click()
       assert.equal(new URL(page.url()).pathname, beforePath, 'archive opens over the folder')
-      await page.screenshot({ path: resolve(artifacts, `after-archive-${width}.png`), animations: 'disabled' })
+      if (capture) await page.screenshot({ path: resolve(artifacts, `after-archive-${width}.png`), animations: 'disabled' })
       if (width === 1280) {
         await dialog.getByRole('button', { name: 'Close' }).last().click()
         await row(archiveId).click({ button: 'right' })
@@ -73,7 +74,7 @@ try {
         assert.equal(await row(archiveId).getAttribute('aria-selected'), 'false')
         assert.equal(await row(extractedFolderId).getAttribute('aria-selected'), 'true')
       }
-      await page.screenshot({ path: resolve(artifacts, `after-unarchive-${width}.png`), animations: 'disabled' })
+      if (capture) await page.screenshot({ path: resolve(artifacts, `after-unarchive-${width}.png`), animations: 'disabled' })
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=columns`)
       await row(folderId).click()
       await row(nestedId).click()
@@ -86,7 +87,7 @@ try {
       assert.deepEqual(fixture.unhandled.filter((call) => call.pathname !== '/api/site-agent/pilot'), [])
       console.log(`Archive Documents ${width}px: dialog and unarchive passed`)
     } catch (error) {
-      await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })
+      if (capture) await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })
       console.error({ url: page.url(), errors, consoleErrors, unhandled: fixture.unhandled,
         body: (await page.locator('body').innerText()).slice(0, 1200) })
       throw error
@@ -106,7 +107,7 @@ try {
     const dialog = page.getByRole('dialog', { name: 'Photos.tar.gz' })
     await dialog.getByText('Only people who can edit this folder').waitFor()
     assert.equal(await dialog.getByRole('button', { name: /Unarchive/ }).count(), 0)
-    await page.screenshot({ path: resolve(artifacts, 'read-only-390.png'), animations: 'disabled' })
+    if (capture) await page.screenshot({ path: resolve(artifacts, 'read-only-390.png'), animations: 'disabled' })
   } finally {
     await readOnly.close()
   }

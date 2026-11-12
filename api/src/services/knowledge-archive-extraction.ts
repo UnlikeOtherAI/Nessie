@@ -7,7 +7,7 @@ import { lockKnowledgeCreation, knowledgeTransformationKey, lockKnowledgeTransfo
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { archiveExtractionPlan, type readArchive } from '../lib/archive.js'
 import { createKnowledgePageWithReceiptInTransaction, knowledgeCreationHashes,
-  knowledgeCreationScope } from './knowledge-page-creations.js'
+  knowledgeCreationScope, isKnowledgeCreationStaging } from './knowledge-page-creations.js'
 
 type Member = { path: string; attachmentId: string }
 export const stagedArchiveMembers = (value: Prisma.JsonValue | null): Member[] => {
@@ -56,7 +56,7 @@ export const extractKnowledgeArchive = async (deps: {
   for (const entry of plan.files) {
     const receipt = await prisma.knowledgePageCreationReceipt.findFirstOrThrow({ where: scope })
     const staged = stagedArchiveMembers(receipt.stagedAttachments)
-    if (receipt.createdRevision > 0 || staged.some(m => m.path === entry.name)) continue
+    if (!isKnowledgeCreationStaging(receipt) || staged.some(m => m.path === entry.name)) continue
     const bytes = input.unpacked.files.get(entry.name)
     if (!bytes) throw new Error('Missing archive member')
     try {
@@ -68,7 +68,7 @@ export const extractKnowledgeArchive = async (deps: {
           const current = await checkReceipt(tx)
           if (!current) throw new Error('Archive receipt missing')
           const members = stagedArchiveMembers(current.stagedAttachments)
-          if (current.createdRevision > 0 || members.some(m => m.path === entry.name)) throw new StagedElsewhere()
+          if (!isKnowledgeCreationStaging(current) || members.some(m => m.path === entry.name)) throw new StagedElsewhere()
           await tx.knowledgePageCreationReceipt.update({ where: { id: current.id }, data: {
             stagedAttachments: [...members, { path: entry.name, attachmentId: attachment.id }], stagedAt: new Date(),
           } })
@@ -83,7 +83,7 @@ export const extractKnowledgeArchive = async (deps: {
     if (!receipt) throw new Error('Archive receipt missing')
     await lockKnowledgeTransformationSource(tx, scope.organizationId, source)
     await input.revalidate()
-    if (receipt.createdRevision > 0) {
+    if (!isKnowledgeCreationStaging(receipt)) {
       const root = receipt.pageId ? await tx.knowledgePage.findFirst({ where: {
         id: receipt.pageId, organizationId: scope.organizationId, deletedAt: null, status: { not: 'archived' },
         spaceId: scope.spaceId,
@@ -133,7 +133,7 @@ export const sweepArchiveStaging = async (prisma: PrismaClient, files: FileServi
       actorType: candidate.actorType, spaceId: candidate.spaceId, key: candidate.key }
     await lockKnowledgeCreation(tx, scope)
     const row = await tx.knowledgePageCreationReceipt.findUniqueOrThrow({ where: { id: candidate.id } })
-    if (row.createdRevision > 0 || !row.stagedAt || row.stagedAt.getTime() >= Date.now() - 3_600_000) return
+    if (!isKnowledgeCreationStaging(row) || !row.stagedAt || row.stagedAt.getTime() >= Date.now() - 3_600_000) return
     for (const member of stagedArchiveMembers(row.stagedAttachments)) {
       await files.retireUnreferencedFileInTransaction(tx, member.attachmentId, row.organizationId, {
         organizationId: row.organizationId, actorId: row.actorId, actorType: 'service',

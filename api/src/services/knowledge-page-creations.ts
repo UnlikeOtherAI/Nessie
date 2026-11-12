@@ -35,6 +35,11 @@ export type KnowledgeCreationResult = {
   kind: 'created' | 'replayed' | 'conflict'
 }
 
+/** Versionless folders complete at revision zero; clearing staging is the durable completion marker. */
+export const isKnowledgeCreationStaging = (
+  receipt: Pick<KnowledgePageCreationReceipt, 'createdRevision' | 'stagedAttachments'>,
+): boolean => receipt.createdRevision === 0 && receipt.stagedAttachments !== null
+
 /** Also used when FileService owns the transaction that stores a file and its initial document version. */
 export const createKnowledgePageWithReceiptInTransaction = async (
   tx: Prisma.TransactionClient,
@@ -49,9 +54,11 @@ export const createKnowledgePageWithReceiptInTransaction = async (
   const hashes = knowledgeCreationHashes(body)
   await lockCreationScope(tx, scope)
   const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
-  if (existing && (existing.createdRevision > 0 || existing.inputHash !== hashes.inputHash
-    || existing.stagedAttachments === null)) return { receipt: existing, page: null,
-    kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' }
+  if (existing && (!isKnowledgeCreationStaging(existing) || existing.inputHash !== hashes.inputHash)) {
+    return {
+      receipt: existing, page: null, kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict',
+    }
+  }
   const page = await provider.createPageInTransaction(tx, input)
   const data = {
     ...scope, ...hashes, pageId: page.id, parentPageId: page.parentPageId,

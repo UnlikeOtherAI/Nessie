@@ -9,9 +9,10 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installDocumentFixtures, spaceId, folderId, nestedId, plainId, htmlId, projectId }
   from '../document-reader/fixtures.mjs'
 
+const capture = process.argv.includes('--capture')
 const output = process.env.DOCUMENTS_CONTEXT_MENU_EVIDENCE_DIR
-if (!output) throw new Error('Set DOCUMENTS_CONTEXT_MENU_EVIDENCE_DIR outside the checkout')
-await mkdir(output, { recursive: true })
+if (capture && !output) throw new Error('Set DOCUMENTS_CONTEXT_MENU_EVIDENCE_DIR outside the checkout')
+if (capture) await mkdir(output, { recursive: true })
 
 const emptyFolderId = '00000000-0000-4000-8000-000000000181'
 const oneItemFolderId = '00000000-0000-4000-8000-000000000182'
@@ -109,13 +110,13 @@ try {
     const items = await menu.getByRole('menuitem').allInnerTexts()
     assert.ok(items.some(label => label.startsWith('Move to')), `document menu offers Move to: ${items}`)
     assert.ok(items.some(label => label.startsWith('Delete')), `document menu offers Delete: ${items}`)
-    await page.screenshot({ path: shot('document-menu'), animations: 'disabled' })
+    if (capture) await page.screenshot({ path: shot('document-menu'), animations: 'disabled' })
     if (width === 1280) {
       await page.keyboard.press('Escape')
       menu = await rowMenu(page, page.locator('[data-sidebar-menu="documents"]'), 'Researcher')
       assert.deepEqual((await menu.getByRole('menuitem').allInnerTexts()).map(label => label.split('\n')[0]),
         ['Open', 'Open agent', 'Get Info', 'Sharing…'])
-      await page.screenshot({ path: shot('agent-menu'), animations: 'disabled' })
+      if (capture) await page.screenshot({ path: shot('agent-menu'), animations: 'disabled' })
       await page.keyboard.press('Escape')
       menu = await rowMenu(page, page.locator('[data-sidebar-menu="documents"]'), 'Markdown notes')
     }
@@ -142,7 +143,7 @@ try {
     const order = (await tree.locator('[data-move-target]').allInnerTexts()).map(text => text.split(/\n/)[0].trim())
     assert.ok(order.indexOf('Archive 2025') < order.indexOf('Contracts')
       && order.indexOf('Contracts') < order.indexOf('Laundry'), `menu order: ${order}`)
-    await page.screenshot({ path: shot('move-tree'), animations: 'disabled' })
+    if (capture) await page.screenshot({ path: shot('move-tree'), animations: 'disabled' })
     // One root folder is open at a time, as in the menu.
     await tree.getByRole('button', { name: 'Expand Researcher' }).click()
     await tree.getByRole('button', { name: 'Collapse Researcher' }).waitFor()
@@ -160,7 +161,7 @@ try {
     await menu.getByRole('menuitem', { name: /^Delete/ }).click()
     let confirm = dialogNamed(page, 'Delete “Rich text notes”?')
     await confirm.getByText('Are you sure you want to delete this document?', { exact: false }).waitFor()
-    await page.screenshot({ path: shot('delete-document'), animations: 'disabled' })
+    if (capture) await page.screenshot({ path: shot('delete-document'), animations: 'disabled' })
     await confirm.getByRole('button', { name: 'Delete', exact: true }).click()
     await confirm.waitFor({ state: 'hidden' })
     assert.deepEqual(deletes, [htmlId])
@@ -180,7 +181,9 @@ try {
       await menu.getByRole('menuitem', { name: /^Delete/ }).click()
       confirm = dialogNamed(page, `Delete “${title}”?`)
       await confirm.getByText(line, { exact: false }).waitFor()
-      if (id === oneItemFolderId) await page.screenshot({ path: shot('delete-folder-one-item'), animations: 'disabled' })
+      if (capture && id === oneItemFolderId) {
+        await page.screenshot({ path: shot('delete-folder-one-item'), animations: 'disabled' })
+      }
       await confirm.getByRole('button', { name: 'Delete', exact: true }).click()
       await confirm.waitFor({ state: 'hidden' })
       assert.equal(deletes.at(-1), id)
@@ -192,7 +195,7 @@ try {
     await menu.getByRole('menuitem', { name: /^Delete/ }).click()
     confirm = dialogNamed(page, 'Delete “Laundry”?')
     await confirm.getByText('It contains 2 items, which will be deleted too.', { exact: false }).waitFor()
-    await page.screenshot({ path: shot('delete-folder-first'), animations: 'disabled' })
+    if (capture) await page.screenshot({ path: shot('delete-folder-first'), animations: 'disabled' })
     await confirm.getByRole('button', { name: 'Yes, continue', exact: true }).click()
     let final = dialogNamed(page, 'Are you really, really sure?')
     await final.waitFor()
@@ -200,7 +203,7 @@ try {
     assert.equal(await final.getByRole('button', { name: 'Yes, delete everything' }).isDisabled(), true)
     await final.getByText('You are deleting everything, for everyone: “Laundry” and the 2 items inside it.',
       { exact: false }).waitFor()
-    await page.screenshot({ path: shot('delete-folder-final'), animations: 'disabled' })
+    if (capture) await page.screenshot({ path: shot('delete-folder-final'), animations: 'disabled' })
     await final.getByRole('button', { name: 'Cancel', exact: true }).click()
     await final.waitFor({ state: 'hidden' })
     assert.equal(deletes.length, before, 'Cancel on the second question deletes nothing')
@@ -237,7 +240,7 @@ try {
   const tree = move.locator('[data-move-to-tree]')
   await tree.getByRole('heading', { name: 'Projects' }).waitFor()
   await tree.getByText('Hotel operations', { exact: true }).first().waitFor()
-  await page.screenshot({ path: resolve(output, '1280-project-move-tree.png'), animations: 'disabled' })
+  if (capture) await page.screenshot({ path: resolve(output, '1280-project-move-tree.png'), animations: 'disabled' })
   await tree.locator(`[data-move-target="${spaceId}"]`).click()
   await move.getByRole('button', { name: 'Move', exact: true }).click()
   await move.waitFor({ state: 'hidden' })

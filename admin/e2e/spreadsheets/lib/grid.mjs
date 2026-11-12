@@ -21,6 +21,7 @@ import { ADMIN_URL, REPO_ROOT } from '../../navigation/lib/config.mjs'
 export const SCREENSHOT_DIR = resolve(REPO_ROOT, 'e2e', 'screenshots', 'spreadsheets')
 
 export const shot = async (page, name) => {
+  if (!process.argv.includes('--capture')) return null
   await mkdir(SCREENSHOT_DIR, { recursive: true })
   const path = resolve(SCREENSHOT_DIR, `${name}.png`)
   await page.screenshot({ path })

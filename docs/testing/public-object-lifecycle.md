@@ -42,6 +42,8 @@ Confirm only quota refusal blocks Save, the API mirror works otherwise, and
 maintenance removes unreferenced generations after a restart. Do not capture
 screenshots: this change has no visible layout/control changes. Preserve the
 parent's `/docs/customer-channels#company-signature` guide.
+The email-signatures browser runner captures no images by default; `--capture`
+enables evidence explicitly while layout and flow assertions always run.
 
 Record the exercised revision, database and actual outcomes in the verification
 report. This subsystem changes no native application source or packaging behavior;

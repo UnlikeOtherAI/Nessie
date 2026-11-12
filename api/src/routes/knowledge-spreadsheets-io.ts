@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import {
   SPREADSHEET_IMPORT_LIMITS,
+  invalidRequest,
   pinKnowledgeTransformationSource,
   exportSpreadsheet,
   stageFileConversion,
@@ -194,6 +195,9 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     ) return reply
 
     try {
+      if (source.kind !== 'file') {
+        throw invalidRequest('Only an uploaded file can be opened as a spreadsheet', { pageId })
+      }
       const history = await access.provider.listVersions(actorContext.tenant.organizationId, pageId)
       const version = history.find(row => row.id === source.latestVersion?.id)
       if (!version?.attachmentId || !access.canReadVersion(viewer, version)) {

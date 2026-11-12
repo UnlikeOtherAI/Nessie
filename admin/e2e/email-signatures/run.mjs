@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 process.env.NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE = '1'
+const capture = process.argv.includes('--capture')
 const stamp = '2026-10-21T12:00:00.000Z'
 const template = 'Kind regards,\n\n**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}\n{EMAIL} · acme.example'
 const fields = [
@@ -121,7 +122,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   return active
 }
 const screenshot = async (page, name) => {
-  await page.screenshot({ path: resolve(output, `${name}.png`), fullPage: true })
+  if (capture) await page.screenshot({ path: resolve(output, `${name}.png`), fullPage: true })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false,
     'no horizontal page overflow')
 }
@@ -130,7 +131,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   assert.ok((await fetch(ADMIN_URL).then((r) => r.text())).includes('@vite/client'))
-  await mkdir(output, { recursive: true })
+  if (capture) await mkdir(output, { recursive: true })
   for (const width of [1280, 390]) {
     // The company template: editor, raw mode, insert field, fields manager, preview.
     const panel = await open(browser, width)
@@ -245,7 +246,8 @@ try {
     await screenshot(empty.page, `template-empty-${width}`)
     await empty.context.close()
   }
-  console.log(`Email signatures journey passed; screenshots: ${output}`)
+  console.log(capture ? `Email signatures journey passed; screenshots: ${output}`
+    : 'Email signatures journey passed; screenshot capture disabled')
 } catch (error) {
   console.error(active?.errors, active?.unexpected, active?.state.writes.slice(-6))
   console.error(await active?.page.locator('body').innerText().catch(() => ''))

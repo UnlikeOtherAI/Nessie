@@ -193,7 +193,8 @@ const main = async () => {
     await stopProcess(api)
   }
 
-  console.log(`spreadsheets e2e: screenshots in ${SCREENSHOT_DIR}`)
+  console.log(process.argv.includes('--capture') ? `spreadsheets e2e: screenshots in ${SCREENSHOT_DIR}`
+    : 'spreadsheets e2e: screenshot capture disabled')
   const failed = results.filter((result) => !result.passed)
   if (failed.length > 0) {
     throw new Error(`spreadsheets e2e: ${failed.map((result) => result.name).join(', ')} failed`)

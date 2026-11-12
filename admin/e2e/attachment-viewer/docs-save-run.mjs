@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
+const capture = process.argv.includes('--capture')
 const evidence = resolve(process.env.ATTACHMENT_DOCS_EVIDENCE_DIR || 'e2e/screenshots/attachment-docs')
 const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const personal = { spaceId: id(1), name: 'My Documents', canWrite: true, canManageAccess: true,
@@ -21,7 +22,7 @@ process.env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  await mkdir(evidence, { recursive: true })
+  if (capture) await mkdir(evidence, { recursive: true })
   for (const width of [1280, 768, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width !== 1280 })
     let mode = 'retry'
@@ -66,7 +67,7 @@ try {
     const picker = page.getByRole('dialog', { name: 'Choose a Docs folder', exact: true })
     await picker.getByRole('button', { name: 'Expand My Documents', exact: true }).click()
     await picker.getByRole('button', { name: 'Code notes', exact: true }).click()
-    await page.screenshot({ path: resolve(evidence, `${width}-folder.png`) })
+    if (capture) await page.screenshot({ path: resolve(evidence, `${width}-folder.png`) })
     await picker.getByRole('button', { name: 'Save here', exact: true }).click()
     await picker.getByRole('alert').getByText('Could not save this file. Try again.', { exact: true }).waitFor()
     await picker.getByRole('button', { name: 'Cancel', exact: true }).click()
@@ -83,7 +84,7 @@ try {
     assert.equal(posts[0].parentPageId, folder.id)
     assert.equal('content' in posts[0], false)
     assert.equal(await viewer.locator('pre').count(), 1, 'saving keeps the chat viewer open')
-    await page.screenshot({ path: resolve(evidence, `${width}-saved.png`) })
+    if (capture) await page.screenshot({ path: resolve(evidence, `${width}-saved.png`) })
     await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
     mode = 'empty'
     await page.reload()
@@ -91,7 +92,7 @@ try {
     await action.click()
     await picker.getByText('No folders you can save to.', { exact: true }).waitFor()
     assert.equal(await picker.getByRole('button', { name: 'Save here', exact: true }).isDisabled(), true)
-    await page.screenshot({ path: resolve(evidence, `${width}-empty.png`) })
+    if (capture) await page.screenshot({ path: resolve(evidence, `${width}-empty.png`) })
     await page.keyboard.press('Escape')
     assert.equal(await viewer.count(), 1, 'Escape closes the folder picker before the file viewer')
     await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
@@ -102,5 +103,5 @@ try {
     await context.close()
     console.log(`PASS Save to Docs ${width}: shared picker, nested destination, retry identity, empty writer list, Docs exclusion`)
   }
-  console.log(`Evidence: ${evidence}`)
+  console.log(capture ? `Evidence: ${evidence}` : 'Screenshot capture disabled')
 } finally { await browser.close(); await stopProcess(server) }

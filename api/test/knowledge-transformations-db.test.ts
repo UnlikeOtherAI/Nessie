@@ -43,6 +43,12 @@ dbTest('interrupted archive stages resume once; derived names retain the complet
     ])
     assert.equal(first.folderId, second.folderId)
     assert.equal(await seed.prisma.attachment.count({ where: { organizationId: seed.organizationId } }), 3)
+    const receipt = await seed.prisma.knowledgePageCreationReceipt.findFirstOrThrow({ where: {
+      organizationId: seed.organizationId, pageId: first.folderId,
+    } })
+    assert.equal(receipt.createdRevision, 0, 'folders complete without a version')
+    assert.equal(receipt.stagedAttachments, null)
+    assert.equal(receipt.stagedAt, null)
     const folder = await provider.getPage(seed.organizationId, first.folderId)
     assert.ok(folder)
     const denied = { kind: 'user' as const, userId: seed.outsiderId, scopes: [] }
@@ -59,6 +65,11 @@ dbTest('interrupted archive stages resume once; derived names retain the complet
     const found = await provider.searchPages({ organizationId: seed.organizationId, spaceId: seed.projectSpaceId,
       query: 'Secret folder', disclosureViewer: denied })
     assert.equal(found.items.length, 0)
+    assert.deepEqual(await extractKnowledgeArchive(deps, input), { folderId: folder.id, title: 'Still private' })
+    await provider.archivePage(seed.organizationId, folder.id)
+    await assert.rejects(extractKnowledgeArchive(deps, input), /Extracted folder is no longer available/)
+    assert.equal(await seed.prisma.attachment.count({ where: { organizationId: seed.organizationId } }), 3)
+    assert.equal(await seed.prisma.knowledgePage.count({ where: { spaceId: seed.projectSpaceId } }), 5)
   } finally { await teardownTransferWorld(seed) }
 })
 
