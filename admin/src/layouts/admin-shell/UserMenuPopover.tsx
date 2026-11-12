@@ -133,6 +133,7 @@ export const UserMenuPopover = ({
         aria-haspopup="dialog"
         className="admin-account-menu-row"
         disabled={update.updating}
+        style={{ minHeight: 44 }}
         onClick={() => { onClose(); showNativeAdminUpdate() }}
         type="button"
       >
