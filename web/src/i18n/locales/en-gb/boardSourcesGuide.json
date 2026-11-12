@@ -29,7 +29,8 @@
       "Choose <strong>Add source</strong>. The first sync starts, and the work appears on the board."
     ],
     "after": [
-      "A board can have more than one source, and its own Nessie tickets stay on it alongside them."
+      "A board can have more than one source, and its own Nessie tickets stay on it alongside them.",
+      "The source and any new custom fields are added together. If attachment fails, you can retry without removing leftover fields."
     ]
   },
   "mapping": {
@@ -47,7 +48,8 @@
   "sync": {
     "title": "Keep it up to date",
     "text": [
-      "Each source says how it stays current: <strong>Live updates</strong>, <strong>Checks every</strong> few minutes, or <strong>Manual sync only</strong>. <strong>Sync now</strong> fetches changes at once. If something goes wrong, the source says what and offers the fix beside it: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> or <strong>Retry now</strong>. <strong>Pause</strong> and <strong>Resume</strong> stop and restart syncing."
+      "Each source says how it stays current: <strong>Live updates</strong>, <strong>Checks every</strong> few minutes, or <strong>Manual sync only</strong>. <strong>Sync now</strong> fetches changes at once. If something goes wrong, the source says what and offers the fix beside it: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> or <strong>Retry now</strong>. <strong>Pause</strong> and <strong>Resume</strong> stop and restart syncing.",
+      "A temporary provider outage or rate limit does not require signing in again. Use <strong>Retry now</strong> when the provider recovers. Reconnect when the provider has stopped accepting the account's credentials."
     ]
   },
   "watchers": {
@@ -83,6 +85,7 @@
     "title": "Good to know",
     "items": [
       "A connected ticket shows the provider's key and a link back to the issue.",
+      "In <strong>Read & write</strong> mode, open a connected ticket to edit its title, description or deadline. Nessie saves the values the provider accepts, including any adjustments it makes. <strong>Sync now</strong> also brings older ticket content back into line with the provider.",
       "In read-only mode the provider owns a ticket's status, assignee and title. Comments written in Nessie stay in Nessie.",
       "Priority and custom fields are not written back to the provider.",
       "GitHub Projects boards are read only.",

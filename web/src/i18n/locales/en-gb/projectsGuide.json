@@ -53,7 +53,8 @@
       "To take someone out, choose <strong>Remove from project</strong> beside their name."
     ],
     "after": [
-      "If the project mirrors a team from your sign-in provider, its people are managed there, and the list says so."
+      "If the project mirrors a team from your sign-in provider, its people are managed there, and the list says so.",
+      "People added to a project must still belong to your selected team when you save. If someone has left the team, choose a current member. If membership cannot be checked, try again when the sign-in service is available."
     ]
   },
   "visibility": {

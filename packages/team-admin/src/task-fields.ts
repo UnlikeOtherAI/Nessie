@@ -57,7 +57,7 @@ const mapDefinition = (definition: {
 })
 
 export const listTaskFieldDefinitions = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   projectId: string,
 ): Promise<TaskFieldDefinitionRecord[]> => {
   const definitions = await prisma.taskFieldDefinition.findMany({
@@ -68,7 +68,7 @@ export const listTaskFieldDefinitions = async (
 }
 
 export const createTaskFieldDefinition = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   project: { id: string; organizationId: string },
   input: {
     name: string

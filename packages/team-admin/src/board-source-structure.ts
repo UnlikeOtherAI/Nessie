@@ -1,4 +1,5 @@
 import { isGitHubRepositorySource, seedGitHubRepositoryWorkflow } from './github-repository-workflow.js'
+import { createSourceFieldTargets } from './board-source-attachment-fields.js'
 import { sourceInclude, mapBoardSource } from './board-source-records.js'
 export { mapBoardSource, listBoardSources, getBoardSourceDetail } from './board-source-records.js'
 import { consumeBoardSourceMutation } from './board-source-mutation-authority.js'
@@ -76,9 +77,9 @@ export const createBoardSource = async (
     name: string
     createdByUserId: string
     description: ContainerDescription
-    /** Definition ids created for this source's external fields, by field key. */
     actorContext?: AuthorizedActionContext
     sourceAuthority?: PreparedBoardSourceAuthority
+    /** Explicit mappings; remaining provider definitions are created atomically. */
     fieldTargets: Record<string, string>
   },
 ): Promise<BoardSourceRecord | BoardSourceError> => {
@@ -115,7 +116,6 @@ export const createBoardSource = async (
   if (clash > 0) return { error: 'CONTAINER_ALREADY_ATTACHED' }
 
   const stateMapping = seedStateMapping(input.description)
-  const fieldMappings = seedFieldMappings(input.description, input.fieldTargets)
 
   // The people the container already names, resolved before the source exists —
   // so a board that syncs a minute from now shows colleagues by their Nessie
@@ -146,6 +146,14 @@ export const createBoardSource = async (
       connectionId: input.connectionId, actorUserId: input.createdByUserId, actorContext: input.actorContext,
       authority: input.sourceAuthority })
     await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR UPDATE`
+    if (!await tx.board.findFirst({ where: { id: board.id, projectId: input.projectId, archivedAt: null },
+      select: { id: true } })) return { error: 'BOARD_NOT_FOUND' as const }
+    if (await tx.boardSource.count({ where: { projectId: input.projectId, provider: input.provider,
+      containerKey: input.containerKey } })) return { error: 'CONTAINER_ALREADY_ATTACHED' as const }
+    const fieldTargets = await createSourceFieldTargets(tx,
+      { id: input.projectId, organizationId: input.organizationId },
+      input.description, input.fieldTargets, input.createdByUserId)
+    const fieldMappings = seedFieldMappings(input.description, fieldTargets)
     const created = await tx.boardSource.create({
     data: {
       boardId: board.id,
@@ -169,7 +177,7 @@ export const createBoardSource = async (
     if (isGitHubRepositorySource(created)) await seedGitHubRepositoryWorkflow(tx, created, stateMapping)
     return created
   })
-  return mapBoardSource(source)
+  return isBoardSourceError(source) ? source : mapBoardSource(source)
 }
 
 export const updateBoardSource = async (

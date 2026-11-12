@@ -21,14 +21,12 @@ import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import {
   boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority,
   createBoardSource,
-  createTaskFieldDefinition,
   deleteBoardSource,
   getBoardSourceDetail,
   findBoard,
   isBoardSourceError,
   listBoardSources,
   listBoardSourceIds,
-  listTaskFieldDefinitions,
   loadBoardSourceConnectionContext,
   isBoardSourceCredentialError,
   putBoardSourceMappings,
@@ -202,27 +200,6 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
           { key: 'labels', label: 'Labels', type: 'multi_select' as const },
         ],
       }
-
-    // The adapter's other fields become custom fields of the project, reusing
-    // an existing definition of the same name rather than making a duplicate.
-    const existing = await listTaskFieldDefinitions(prisma, project.id)
-    for (const field of description.fields) {
-      if (field.key === 'labels') continue
-      const match = existing.find(
-        (definition) => definition.name === field.label && definition.type === field.type,
-      )
-      if (match) {
-        fieldTargets[field.key] = `field:${match.id}`
-        continue
-      }
-      const created = await createTaskFieldDefinition(prisma, project, {
-        name: field.label,
-        type: field.type,
-        ...(field.options ? { options: field.options } : {}),
-        createdByUserId: actorContext.actor.actorId,
-      })
-      if ('id' in created) fieldTargets[field.key] = `field:${created.id}`
-    }
 
     const sourceContext = await loadBoardSourceConnectionContext(prisma, connection.id, encryptionKeyRing,
       { humanAuthority: deps.humanAuthority, projectId: project.id, organizationId: actorContext.tenant.organizationId,

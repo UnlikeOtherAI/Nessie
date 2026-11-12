@@ -30,3 +30,6 @@ Back to [focused gates](../focused-gates.md).
 ## Connected sources
 
 Board connected sources: see [board source settings](../board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.
+
+Recipient admission, accepted provider edits, refresh races, paged webhooks and
+atomic attachment use the [source reconciliation checks](../board-source-reconciliation.md).

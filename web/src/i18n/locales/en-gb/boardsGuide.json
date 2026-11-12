@@ -97,7 +97,8 @@
   "assign": {
     "title": "Assign it to a person or an agent",
     "text": [
-      "Open the ticket and choose the <strong>Assignee</strong>. The list holds both people and agents. A person sees the ticket in <strong>Your work</strong> on the project's overview, and the <strong>Boards</strong> entry counts it. An agent starts on a ticket when the board has a workflow for it; see <agents>Agents on the board</agents>."
+      "Open the ticket and choose the <strong>Assignee</strong>. The list holds both people and agents. A person sees the ticket in <strong>Your work</strong> on the project's overview, and the <strong>Boards</strong> entry counts it. An agent starts on a ticket when the board has a workflow for it; see <agents>Agents on the board</agents>.",
+      "Human assignees, ticket owners and person fields must name current members of the selected team. If a person left the team while the ticket was open, choose someone else; if membership cannot be checked, the change waits for you to retry."
     ]
   },
   "moveTicket": {

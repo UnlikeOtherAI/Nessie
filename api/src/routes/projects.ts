@@ -7,6 +7,7 @@ import {
   mapProjectRecord,
   projectCountsInclude,
   ProjectValidationError,
+  prepareProjectRecipientAdmission,
 } from '@nessie/team-admin'
 
 import {
@@ -335,28 +336,19 @@ export const registerProjectRoutes = (
       return reply
     }
 
-    // `userId` is raw request body. Confirm it is an active member of this
-    // organisation so a foreign-tenant or deactivated id cannot be written into
-    // the membership table.
-    const targetIsOrgMember = await prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: actorContext.tenant.organizationId,
-        userId: body.userId,
-      },
+    const recipients = await prepareProjectRecipientAdmission(prisma, {
+      organizationId: actorContext.tenant.organizationId, projectId, actorContext,
     })
-    if (targetIsOrgMember === 0) {
+    const targetUserId = body.userId
+    const added = await prisma.$transaction(async tx => {
+      if (!(await recipients.consume(tx)).has(targetUserId)) return false
+      await tx.projectMember.create({ data: { projectId, userId: targetUserId, role } })
+      return true
+    })
+    if (!added) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'User is not a member of this organization')
       return reply
     }
-
-    await prisma.projectMember.create({
-      data: {
-        projectId,
-        userId: body.userId,
-        role,
-      },
-    })
 
     return reply.code(201).send(createApiResponse({ ok: true }))
   })

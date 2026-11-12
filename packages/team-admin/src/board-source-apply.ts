@@ -198,44 +198,14 @@ export const applyInboundItemInTransaction = async (
     existing = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: existing.id },
       include: { task: { include: { board: { select: { archivedAt: true } } } } } })
   }
-  const echo = confirmedOutbound || ownEcho || existing && fingerprint === existing.outboundFingerprint
+  const echo = confirmedOutbound || source.writeBackEcho || ownEcho || existing && fingerprint === existing.outboundFingerprint
   const unchanged = existing && fingerprint === existing.inboundFingerprint
   const previousColumn = config && existing ? await tx.taskBoardPlacement.findUnique({ where: {
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
   if (existing?.task.board?.archivedAt) return { applied: 'paused' }
 
-  const mappedCategory = source.stateMapping.find(row => row.externalStateId === item.stateId)?.category
-  const stateCurrent = existing && mappedCategory && existing.task.status === statusForItem(
-    item.archived ? 'archived' : mappedCategory,
-    Boolean(existing.task.assigneeUserId || existing.task.assigneeAgentId),
-  )
-  // Repair old projection drift even when the provider fingerprint is unchanged.
-  // Our own write coming back, or nothing we can see having changed. Either
-  // way the item is current: advance the clock and write no event.
-  if (
-    !config && existing && (stateCurrent || source.writeBackEcho)
-    && (fingerprint === existing.outboundFingerprint
-      || fingerprint === existing.inboundFingerprint)
-  ) {
-    await tx.taskExternalLink.update({
-      where: { id: existing.id },
-      data: {
-        inboundFingerprint: fingerprint,
-        externalUpdatedAt: new Date(item.updatedAt),
-        lastInboundAt: new Date(),
-        remoteStateId: item.stateId,
-        remoteStateName: item.stateName,
-        ...(item.externalProjectId !== undefined
-      ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
-        remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
-      },
-    })
-    return {
-      applied: fingerprint === existing.outboundFingerprint ? 'echo' : 'unchanged',
-      taskId: existing.taskId,
-    }
-  }
-
+  // Fingerprints suppress duplicate activity, never projection. Older receipts
+  // may describe an accepted provider write whose local content was not saved.
   const stateRow = source.stateMapping.find(
     (entry) => entry.externalStateId === item.stateId,
   )
@@ -276,6 +246,7 @@ export const applyInboundItemInTransaction = async (
   const base = {
     title: item.title,
     detail: item.description,
+    dueDate: item.dueDate ? new Date(`${item.dueDate.slice(0, 10)}T00:00:00Z`) : null,
     status,
     assigneeUserId: identity?.userId ?? null,
     assigneeAgentId: identity?.agentId ?? null,
@@ -320,9 +291,14 @@ export const applyInboundItemInTransaction = async (
       status = statusForItem(category, true)
       base.status = status
     }
-    await tx.task.update({ where: { id }, data: base })
-    if (item.archived || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
-      || previous?.assigneeAgentId !== base.assigneeAgentId || previous?.assigneeUserId !== base.assigneeUserId) {
+    // Move/assignment callers own their guarded workflow write after this echo.
+    // Content and mapped fields always come from the provider's accepted values.
+    const deferWorkflow = !config && source.writeBackEcho
+    if (deferWorkflow) localAgentAssignment = existing?.localAgentAssignment ?? false
+    await tx.task.update({ where: { id }, data: deferWorkflow
+      ? { ...taskData, title: base.title, detail: base.detail, dueDate: base.dueDate } : base })
+    if (!deferWorkflow && (item.archived || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
+      || previous?.assigneeAgentId !== base.assigneeAgentId || previous?.assigneeUserId !== base.assigneeUserId)) {
       await applyTicketWorkAssignment(tx, {
         taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
           ? null : base.assigneeAgentId,
@@ -397,6 +373,7 @@ export const applyInboundItemInTransaction = async (
     localAgentAssignment,
     remoteDeletedAt: providerArchived ? new Date() : null,
     inboundFingerprint: fingerprint,
+    ...(source.writeBackEcho ? { outboundFingerprint: fingerprint, lastOutboundAt: new Date() } : {}),
     ...(!config && !echo ? { outboundFingerprint: null } : {}),
     lastInboundAt: new Date(),
   }

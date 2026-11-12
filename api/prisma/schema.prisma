@@ -2714,6 +2714,9 @@ model BoardSource {
   placements TaskBoardPlacement[]
 
   @@unique([projectId, provider, containerKey])
+  @@index([provider, webhookTokenHash, id])
+  @@index([provider, containerKey, id])
+  @@index([provider, id])
   @@index([nextRunAt, claimedAt])
   @@index([organizationId, healthState])
   @@index([connectionId])

@@ -49,7 +49,9 @@ import {
   resolveTaskHomeBoard,
 } from './board-placement.js'
 
-import { isOrganizationMember, type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
+import { type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
+import { prepareProjectRecipientAdmission } from './project-recipient-admission.js'
+export { prepareProjectRecipientAdmission } from './project-recipient-admission.js'
 export { assignProjectTask, listAssignableProjectTaskUsers, type AssignableProjectTaskUser,
   type ProjectTaskAssignmentAttention, type ProjectTaskAssignError } from './project-task-assignment.js'
 
@@ -145,8 +147,6 @@ export type CreateProjectTaskInput = {
   priority?: TaskPriority
   clientReference?: ClientTaskReference
   remindAt?: Date | null
-  /** Current selected-team people, resolved by the authenticated caller. */
-  assignmentMember?: (userId: string) => Promise<boolean>
   dueDate?: Date | null
   assigneeUserId?: string
   assigneeAgentId?: string
@@ -203,10 +203,18 @@ export const createProjectTask = async (
     projectId: input.projectId ?? null, boardId: input.boardId ?? null })
   if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
     select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
-  if (input.assigneeUserId && !(await (input.assignmentMember ? input.assignmentMember(input.assigneeUserId)
-    : isOrganizationMember(prisma, input.organizationId, input.assigneeUserId)))) return { error: 'ASSIGNEE_NOT_MEMBER' }
+  const recipients = input.assigneeUserId || input.ownerUserId
+    ? await prepareProjectRecipientAdmission(prisma, input) : null
+  const recipientRefusal = async (tx: Prisma.TransactionClient): Promise<ProjectTaskCreateError | null> => {
+    if (!recipients) return null
+    const users = await recipients.consume(tx)
+    if (input.assigneeUserId && !users.has(input.assigneeUserId)) return { error: 'ASSIGNEE_NOT_MEMBER' }
+    if (input.ownerUserId && !users.has(input.ownerUserId)) return { error: 'OWNER_NOT_MEMBER' }
+    return null
+  }
+  const refused = recipients ? await prisma.$transaction(recipientRefusal) : null
+  if (refused) return refused
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
-  if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
   const labelIds = [...new Set(input.labelIds ?? [])]
   if (labelIds.length > 0) {
     // A new ticket is native, so every label is local; it only has to be a
@@ -259,6 +267,8 @@ export const createProjectTask = async (
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
   const task = await catchTaskHierarchyRefusal(() =>
     catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
+    const refused = await recipientRefusal(tx)
+    if (refused) return refused
     // The project row before the insert, and the epic judged again under it.
     if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
     if (input.projectId) {
