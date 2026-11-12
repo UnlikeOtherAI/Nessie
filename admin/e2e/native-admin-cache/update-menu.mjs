@@ -52,7 +52,10 @@ for (const [device, viewport] of Object.entries(viewports)) {
     const button = menu.getByRole('button', { name: 'Update Nessie', exact: true })
     if (!before) await button.waitFor()
     assert.equal(await button.count(), before ? 0 : 1)
-    await page.screenshot({ path: resolve(output, `${device}-menu.png`) })
+    await menu.getByText('Reader', { exact: true }).waitFor()
+    // Let the shared popover's entrance transition settle before capturing evidence.
+    await page.waitForTimeout(500)
+    await page.screenshot({ path: resolve(output, `${device}-menu.png`), animations: 'disabled' })
     if (!before) {
       await button.click()
       await popup.waitFor()
