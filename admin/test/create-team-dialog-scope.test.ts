@@ -37,6 +37,7 @@ const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query
 const { MemoryRouter } = await import('react-router-dom')
 const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
 const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
+const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
 const { CreateTeamDialog } = await import('../src/layouts/admin-shell/CreateTeamDialog.js')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -92,12 +93,12 @@ const openDialog = async (canCreateTeam: boolean) => {
             h(
               MemoryRouter,
               { initialEntries: ['/channels'] },
-              h(CreateTeamDialog, {
+              h(ThemeProvider, null, h(CreateTeamDialog, {
                 canCreateTeam,
                 onClose: () => undefined,
                 open: true,
                 organizationName: 'Alpha Team',
-              }),
+              })),
             ),
           ),
         ),
