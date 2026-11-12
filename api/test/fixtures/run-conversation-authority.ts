@@ -21,9 +21,11 @@ export const seedRunConversationAuthority = async (
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Product project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: null,
     externalOrgId: organization.externalOrgId, externalTeamId: randomUUID() } })
-  const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: null,
+  const otherProject = await prisma.project.create({ data: { organizationId: organization.id, name: 'Other project' } })
+  const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: null,
     externalOrgId: organization.externalOrgId, externalTeamId: randomUUID() } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
   const people = users.map(user => ({ id: user.id, name: user.name,
     role: user.id === admin.id ? 'admin' as const : 'member' as const,
     teamIds: [user.id === foreign.id ? otherTeam.externalTeamId! : team.externalTeamId!],
@@ -59,6 +61,6 @@ export const seedRunConversationAuthority = async (
     visibility: 'private', members: { create: { userId: owner.id } } } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
-  return { prisma, organization, project, team, otherTeam, owner, colleague, admin, foreign,
+  return { prisma, organization, project, otherProject, team, otherTeam, owner, colleague, admin, foreign,
     authority, actorFor, channel, thread, agent, people }
 }

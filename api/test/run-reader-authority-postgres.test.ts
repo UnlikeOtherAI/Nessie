@@ -114,7 +114,7 @@ dbTest('both lists filter private rooms and system DMs before limits, including 
     await makeRun(f, 'failed', dmThread.id)
   }
   const foreignChannel = await f.prisma.channel.create({ data: { organizationId: f.organization.id,
-    teamId: f.otherTeam.id, projectId: f.project.id, label: 'Other team', slug: randomUUID(), visibility: 'public' } })
+    teamId: f.otherTeam.id, projectId: f.otherProject.id, label: 'Other team', slug: randomUUID(), visibility: 'public' } })
   const foreignThread = await f.prisma.thread.create({ data: { channelId: foreignChannel.id } })
   await makeRun(f, 'running', foreignThread.id)
   await makeRun(f, 'failed', foreignThread.id)
