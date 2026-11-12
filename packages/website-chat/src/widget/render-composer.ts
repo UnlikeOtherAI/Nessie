@@ -4,7 +4,7 @@ import { SEND_MARK_PATH } from './marks.js'
 
 /*
  * The composer: a textarea that grows to five lines, Enter sends and
- * Shift+Enter breaks a line, the round send button in the accent, a counter
+ * Shift+Enter or New line breaks a line, the round send button in the accent, a counter
  * from 1800 characters, and "Couldn't send · Retry" under the field when a
  * send fails (the text stays). The field refuses more than 2000 characters,
  * the server's `WEBSITE_CHAT_FIXED_LIMITS.messageMaxChars`.
@@ -43,16 +43,18 @@ export const createComposer = (ctx: RenderContext, onSubmit: () => void): Compos
     svgMark(doc, SEND_MARK_PATH, 20),
   ])
   const retry = h(doc, 'button', { type: 'button' }, [words.retry])
+  const newLine = h(doc, 'button', { class: 'new-line', type: 'button' }, [words.newLine])
   const failed = h(doc, 'span', { class: 'failed', hidden: true }, [`${words.sendFailed} · `, retry])
   const counter = h(doc, 'span', { class: 'counter', hidden: true })
   const meta = h(doc, 'div', { class: 'meta' }, [failed, counter])
-  const block = h(doc, 'div', {}, [h(doc, 'div', { class: 'composer' }, [textarea, send]), meta])
+  const block = h(doc, 'div', {}, [h(doc, 'div', { class: 'composer' }, [textarea, send]), newLine, meta])
 
   let sending = false
 
   const refresh = (): void => {
     const length = textarea.value.length
     send.disabled = sending || textarea.value.trim().length === 0
+    newLine.disabled = length >= MESSAGE_MAX_CHARS && textarea.selectionStart === textarea.selectionEnd
     counter.hidden = length < COUNTER_FROM
     counter.textContent = `${length} / ${MESSAGE_MAX_CHARS}`
     textarea.style.height = 'auto'
@@ -61,6 +63,13 @@ export const createComposer = (ctx: RenderContext, onSubmit: () => void): Compos
   }
 
   textarea.addEventListener('input', refresh)
+  textarea.addEventListener('select', refresh)
+  newLine.addEventListener('click', () => {
+    if (newLine.disabled) return
+    textarea.focus()
+    textarea.setRangeText('\n', textarea.selectionStart, textarea.selectionEnd, 'end')
+    refresh()
+  })
   textarea.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
     event.preventDefault()

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Write several lines in website chat",
+  "changes": [
+    "Website Chat has a New line button, so visitors can add line breaks without a keyboard shortcut."
+  ]
+}

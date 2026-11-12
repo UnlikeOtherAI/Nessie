@@ -16,6 +16,7 @@ export const WORDS_LANGUAGES: readonly WordsLanguage[] = ['en-GB', 'en-US', 'cs'
 export type Words = {
   placeholder: string
   send: string
+  newLine: string
   startChatting: string
   closeChat: string
   name: string
@@ -55,6 +56,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   'en-GB': {
     placeholder: 'Write a message…',
     send: 'Send',
+    newLine: 'New line',
     startChatting: 'Start chatting',
     closeChat: 'Close chat',
     name: 'Name',
@@ -85,6 +87,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   'en-US': {
     placeholder: 'Write a message…',
     send: 'Send',
+    newLine: 'New line',
     startChatting: 'Start chatting',
     closeChat: 'Close chat',
     name: 'Name',
@@ -115,6 +118,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   cs: {
     placeholder: 'Napište zprávu…',
     send: 'Odeslat',
+    newLine: 'Nový řádek',
     startChatting: 'Začít chat',
     closeChat: 'Zavřít chat',
     name: 'Jméno',
@@ -145,6 +149,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   de: {
     placeholder: 'Nachricht schreiben…',
     send: 'Senden',
+    newLine: 'Neue Zeile',
     startChatting: 'Chat starten',
     closeChat: 'Chat schließen',
     name: 'Name',
@@ -175,6 +180,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   fr: {
     placeholder: 'Écrivez un message…',
     send: 'Envoyer',
+    newLine: 'Nouvelle ligne',
     startChatting: 'Commencer la discussion',
     closeChat: 'Fermer le chat',
     name: 'Nom',
@@ -205,6 +211,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   it: {
     placeholder: 'Scrivi un messaggio…',
     send: 'Invia',
+    newLine: 'Nuova riga',
     startChatting: 'Inizia a chattare',
     closeChat: 'Chiudi la chat',
     name: 'Nome',
@@ -235,6 +242,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
   es: {
     placeholder: 'Escribe un mensaje…',
     send: 'Enviar',
+    newLine: 'Nueva línea',
     startChatting: 'Empezar a chatear',
     closeChat: 'Cerrar el chat',
     name: 'Nombre',

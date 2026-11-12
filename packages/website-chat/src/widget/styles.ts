@@ -135,6 +135,11 @@ export const WIDGET_STYLES = `
   transition: opacity 160ms ease; }
 .send:disabled { opacity: 0.4; cursor: default; }
 .send:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px var(--ring); }
+.new-line { min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.new-line:hover { background: var(--team); }
+.new-line:disabled { opacity: 0.4; cursor: default; }
+.new-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
 .meta:empty { display: none; }
 .counter { margin-left: auto; }
