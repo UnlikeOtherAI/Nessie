@@ -132,7 +132,9 @@ export const sweepDueScheduledTriggers = async (
 
     const exactMessage = isJsonRecord(trigger.config) && trigger.config.scheduledMessage !== undefined
     const dedupeKey = `scheduled:${trigger.id}:${trigger.nextRunAt.toISOString()}`
-      + (exactMessage ? `:revision:${trigger.scheduleRevision}` : '')
+      // Revision zero retains receipts written before the migration, including
+      // a completed delivery whose worker died before advancing its cadence.
+      + (exactMessage && trigger.scheduleRevision > 0 ? `:revision:${trigger.scheduleRevision}` : '')
     const payload = {
       ...(exactMessage ? { exactScheduledMessage: true } : {}),
       scheduleRevision: trigger.scheduleRevision,

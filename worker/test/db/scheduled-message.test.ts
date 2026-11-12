@@ -88,4 +88,22 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `push:${quietId}` } }), 0)
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `scheduled-message:${quietId}` } }), 1)
   assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: quietId } })).content, 'Quiet update')
+
+  // A pre-migration worker committed the exact message, then died before
+  // cadence settlement. Revision zero must still find that original receipt.
+  const legacy = await prisma.agentTrigger.create({ data: {
+    agentId: agent.id, type: 'scheduled', targetChannelId: channel.id, targetThreadId: thread.id,
+    nextRunAt: now, config: { createdViaTool: true, mode: 'once', at: now.toISOString(),
+      scheduledMessage: { content: 'Already posted', basis: [], privateSources: [] } },
+  } })
+  const legacyReceipt = await prisma.agentTriggerDelivery.create({ data: { triggerId: legacy.id,
+    dedupeKey: `scheduled:${legacy.id}:${now.toISOString()}` } })
+  await prisma.$transaction(tx => deliverScheduledMessage(tx, { ...input,
+    trigger: { ...input.trigger, id: legacy.id }, deliveryId: legacyReceipt.id,
+    message: { content: 'Already posted', basis: [], privateSources: [] } }))
+  const beforeRecovery = await prisma.message.count({ where: { threadId: thread.id } })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: new Date(now.getTime() + 1000) })
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), beforeRecovery)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: legacy.id } }), 1)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: legacy.id } })).nextRunAt, null)
 })
