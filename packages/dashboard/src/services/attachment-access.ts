@@ -107,7 +107,10 @@ export const canAccessMessageAttachment = async (
   if (!message) return false
   const mailbox = message.thread.channel.agentMailbox
   const mailThread = message.thread.channel.systemChannelType === 'agent_email' || message.thread.emailConversation
-  if (mailbox && mailThread && !await canReadAgentMailbox(prisma, { ...input, mailboxId: mailbox.id })) return false
+  if (mailbox && mailThread && !await canReadAgentMailbox(prisma, {
+    ...input, mailboxId: mailbox.id,
+    uoaIdentity: input.uoaIdentity ?? input.sourceActor?.actionContext.uoaIdentity,
+  }, { actorContext: input.sourceActor, liveEntitlements: input.liveEntitlements })) return false
   // Explicit fresh proof wins; otherwise the request's own admitted authority.
   // Without either, a UOA organisation rebuilds the read from bare identity
   // fields, which production refuses, and every agent file built on a source
@@ -148,6 +151,7 @@ export const canAccessEmailAttachment = async (
     teamId: string
     userId: string
     sourceActor?: AuthorizedActionContext
+    liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
@@ -161,7 +165,10 @@ export const canAccessEmailAttachment = async (
     select: { mailboxId: true },
   })
   if (!email) return false
-  return canReadAgentMailbox(prisma, { ...input, mailboxId: email.mailboxId })
+  return canReadAgentMailbox(prisma, {
+    ...input, mailboxId: email.mailboxId,
+    uoaIdentity: input.uoaIdentity ?? input.sourceActor?.actionContext.uoaIdentity,
+  }, { actorContext: input.sourceActor, liveEntitlements: input.liveEntitlements })
 }
 
 /**
@@ -377,6 +384,8 @@ export const canAccessAttachment = async (
   if (attachment.emailMessageId) {
     return canAccessEmailAttachment(prisma, {
       emailMessageId: attachment.emailMessageId,
+      sourceActor: input.sourceActor,
+      liveEntitlements: input.liveEntitlements,
       uoaIdentity: input.uoaIdentity,
       teamId: input.teamId,
       organizationId: input.organizationId,

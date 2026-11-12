@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
-import { canAccessAttachment } from '@nessie/dashboard'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
 import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
 import {
@@ -105,16 +105,18 @@ export const registerEmailSignatureRoutes = (
     const body = parseInput(UpdateSignatureTemplateBodySchema, request.body, reply)
     if (!body) return reply
     // Saving publishes every picture the template shows, so each must be a
-    // picture of this organisation that the saving admin may open themselves.
+    // picture of this organisation that the saving admin may read and publish.
     const ids = signatureTemplateAttachmentIds(body.bodyMarkdown)
     const attachments = ids.length ? await prisma.attachment.findMany({ where: { id: { in: ids },
       organizationId: actor.tenant.organizationId } }) : []
     const unavailable: string[] = []
     for (const id of ids) {
       const attachment = attachments.find((row) => row.id === id)
-      if (!attachment || !isSignatureImageMime(attachment.mime) || !await canAccessAttachment(prisma, attachment, {
+      if (!attachment || !isSignatureImageMime(attachment.mime)
+        || !await isRelinkableAttachment(prisma, attachment) || !await canAccessAttachment(prisma, attachment, {
         organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
         userId: actor.actor.actorId, isOrganizationAdmin: true,
+        sourceActor: actor,
         uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,
       })) unavailable.push(id)
     }

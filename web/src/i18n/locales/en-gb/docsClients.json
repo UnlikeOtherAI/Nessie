@@ -113,7 +113,8 @@
       "Administrators connect channels; everyone on the team can answer, assign and resolve.",
       "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
       "Facebook and Instagram allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
-      "Mailboxes connected as yourself are under <strong>Mailboxes</strong> in the same menu. They are your own mail, not the team's inbox."
+      "Mailboxes connected as yourself are under <strong>Mailboxes</strong> in the same menu. They are your own mail, not the team's inbox.",
+      "An attachment in an agent's mailbox follows your current access to that mailbox. Open the message and select its file to view or download it. Switching teams, losing access or retiring the mailbox also closes access to its files."
     ]
   }
 }

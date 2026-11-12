@@ -63,6 +63,17 @@
       "On email, an agent prepares replies and a person always presses Send."
     ]
   },
+  "signature": {
+    "title": "Use a company email signature",
+    "steps": [
+      "An organisation owner or admin opens <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong>.",
+      "Write the sign-off, use <strong>Insert field</strong> for each sender's details, and upload a logo you intend email recipients to see. Check the preview and press <strong>Save signature</strong>.",
+      "On an email account, turn on <strong>Use the company signature</strong>. Fill in your personal signature fields under <strong>Your settings</strong> › <strong>Profile</strong>."
+    ],
+    "after": [
+      "Saved signature pictures can be opened without signing in. Images received in Clients conversations and screenshots returned by Computers or tools cannot be reused as signature pictures; upload your intended public logo separately."
+    ]
+  },
   "sms": {
     "title": "Add a mobile number",
     "text": [

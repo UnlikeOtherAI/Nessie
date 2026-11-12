@@ -523,7 +523,10 @@ disabled. For paired captures, apply the fixture and runner changes to the
 with `--before`, then run it on the final branch without that flag. The
 unfiltered fixture also tests unrelated news, security and backlog flows.
 Billing-cycle/invoice and routed tool-feedback journeys cover the other moved
-facades. The composer-send-recovery
+facades. Hosted-mail attachment authority and signature publication admission
+use `test:email-attachments` on API, including real UOA custody without local
+membership copies; see [attachment authority](attachment-publication-authority.md).
+The composer-send-recovery
 journey verifies uploaded attachment persistence/retry; the connected-mail
 journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
 reload and send without unrelated mail workflows. Contextual menu history uses

@@ -35,6 +35,13 @@ address. The signature previews apply the same empty-name rule as the sender.
 
 ## Rendering (`packages/team-admin/src/email-signature.ts`)
 
+Saving a template requires both read access and `isRelinkableAttachment` for
+every image before any publication row or public object is created. Clients
+message images, Computer command images and retained tool images cannot become
+signature images merely because the editor may read them. Ordinary logo uploads
+use the existing Save signature flow. Attachment reads retain the request's
+original admitted actor; identity fields alone do not recreate UOA authority.
+
 - Markdown in, sanitized HTML (`sanitizeEmailHtml`, keeping Nessie's own
   pictures) plus a plain-text part out. Merge fields are matched with
   `signatureTokenPattern()`, which also accepts the editor's escaped spelling

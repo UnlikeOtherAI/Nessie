@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep mailbox files private and signature images publishable",
+  "changes": [
+    "Agent mailbox attachments retain the signed-in reader's current authority, including through the message file list. Access closes when the original credential is revoked or the mailbox is retired.",
+    "Company signatures refuse Clients conversation images and Computer or tool screenshots that cannot be published. Uploaded signature logos keep the existing Save flow."
+  ]
+}

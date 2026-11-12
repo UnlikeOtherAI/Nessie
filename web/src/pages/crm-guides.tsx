@@ -70,6 +70,7 @@ const channelSections: GuideSectionSpec<Keys<'docsChannels'>>[] = [
   { figure: shot('website-chat', 1280, 800), id: 'website-chat', key: 'websiteChat' },
   { id: 'facebook-and-instagram', key: 'meta' },
   { id: 'shared-email', key: 'email' },
+  { id: 'company-signature', key: 'signature' },
   { id: 'mobile-number', key: 'sms' },
   { figure: shot('channel-agents', 1280, 800), id: 'who-answers', key: 'agents' },
   { id: 'services', key: 'services' },
