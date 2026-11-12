@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { after } from 'node:test'
 
 import { JSDOM } from 'jsdom'
 
@@ -22,6 +22,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   url: 'http://localhost:5455/channels',
 })
 stubResizeObserver(dom.window as unknown as Window & typeof globalThis)
+after(() => dom.window.close())
 
 const legacyInputPrototype = dom.window.HTMLInputElement.prototype as HTMLInputElement & {
   attachEvent?: () => void
@@ -74,7 +75,9 @@ const openDialog = async (canCreateTeam: boolean) => {
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   globalThis.fetch = unauthenticated
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = new QueryClient({ defaultOptions: {
+    queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity },
+  } })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
