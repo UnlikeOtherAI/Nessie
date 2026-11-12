@@ -135,6 +135,16 @@ Keep a recoverable offline backup of the signing key. Never commit it or copy
 it into a package artifact. Only production candidates may use it; verification
 runs generate and delete their own one-day key.
 
+The owner approved a new Linux publisher before general distribution on
+12 November 2026 after Maxis could no longer decrypt the old key's saved
+passphrase. Its fingerprint is `18C55D26575E8B13AB9C4D98818563E10A787D82`.
+Each development computer keeps an owner-only private export and persistent
+environment variables naming its keyring, private export and fingerprint.
+Recovery imports another machine's export; it does not depend on Windows
+DPAPI. The production workflow proves signing against the embedded public key
+before compiling. Follow the public
+[publisher and recovery guide](../executor/packaging/linux/keys/README.md).
+
 The Apple jobs use `.github/actions/setup-apple-signing` and a
 `direct-download-release` environment in their owning repository. The public
 repository needs its own main-only environment before receiving signing
