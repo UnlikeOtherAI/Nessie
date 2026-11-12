@@ -18,7 +18,6 @@ import {
   faVideo,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
-import { APP_DOWNLOADS, downloadUrl } from '@nessie/sign-in-surface'
 import type { DemoSpec } from '../demos'
 import { useCopy } from '../i18n/catalog'
 
@@ -32,7 +31,8 @@ import { useCopy } from '../i18n/catalog'
 export const signInUrl = 'https://nessie.works/login?launch=sso'
 /** Where the top bar sends someone who is already signed in. */
 export const accountUrl = 'https://nessie.works/settings/profile'
-export const androidDownloadUrl = downloadUrl(APP_DOWNLOADS.android)
+/** The download page: every app, for the computer the visitor is on. */
+export const downloadUrl = '/download'
 /** The address people write to; the Contact us page offers it beside the form. */
 export const contactEmail = 'hello@nessie.works'
 
@@ -83,6 +83,7 @@ export const navItems = [
   { href: '#pricing', key: 'pricing', menu: 'none' },
   { href: '/docs', key: 'docs', menu: 'resources' },
   { href: '/eu', key: 'why', menu: 'why' },
+  { href: downloadUrl, key: 'download', menu: 'none' },
 ] as const
 
 // What each section says lives in `locales/<language>/home.json`; what it
@@ -278,7 +279,7 @@ export const footerColumns = [
       { href: '#people', key: 'people' },
       { href: '#control', key: 'control' },
       { href: '#pricing', key: 'pricing' },
-      { href: androidDownloadUrl, key: 'android' },
+      { href: downloadUrl, key: 'download' },
     ],
   },
   {

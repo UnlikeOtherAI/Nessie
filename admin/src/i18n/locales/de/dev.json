@@ -40,10 +40,7 @@
     "pickBody": "Wählen Sie eine in der Liste, um ihr live zuzusehen.",
     "nothing": "Gerade läuft nichts",
     "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten.",
-    "browse": "Sitzung auswählen",
-    "connect": "Computer verbinden",
-    "connectTitle": "Computer verbinden",
-    "connectBody": "Sehen Sie Claude-Code-, Codex- und Terminalarbeit auf einem verbundenen Computer."
+    "browse": "Sitzung auswählen"
   },
   "watch": {
     "back": "Zurück zu Dev",
@@ -336,7 +333,6 @@
       "autoPercentUsed": "Cursor-Modelle",
       "apiPercentUsed": "Andere Modelle"
     },
-    "connectBody": "Sehen Sie CPU, Arbeitsspeicher und Festplatte jedes Computers sowie die verbleibenden Kontingente Ihrer Claude-, Codex- und anderen KI-Tarife.",
     "accessDenied": "Sie haben keinen Zugriff auf Messwerte von {{computers}}.",
     "readingsFailed": "Messwerte von {{computers}} konnten nicht geladen werden.",
     "accountsDenied": "Sie haben keinen Zugriff auf diese Kontodaten.",
@@ -349,12 +345,10 @@
     "accountUnnamed": "Kontoname nicht verfügbar",
     "accountUnknown": "Konto unbekannt · separat pro Computer angezeigt",
     "windowResetsIn": "{{window}} · Zurücksetzung in",
-    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut.",
-    "connectTitle": "Verbinden Sie einen Computer, um seine Messwerte zu sehen"
+    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut."
   },
   "ciPage": {
     "connectTitle": "GitHub-Prüfungen im Blick behalten",
-    "connect": "Einfach GitHub verbinden",
     "connectDescription": "Verbinde GitHub für dieses Team und wähle die Repositorys aus, denen du folgen möchtest.",
     "manageConnection": "GitHub-Verbindung verwalten",
     "reconnect": "Verbinden Sie GitHub für dieses Team erneut, um Pull Requests mit fehlgeschlagenen Prüfungen zu sehen.",
@@ -426,5 +420,10 @@
       "not_started": "Codex ist nicht gestartet. Ihr persönlicher Assistent erklärt in seiner Unterhaltung, warum.",
       "other": "Codex ist nicht gestartet. Ihr persönlicher Assistent erklärt in seiner Unterhaltung, warum."
     }
+  },
+  "doorway": {
+    "title": "Verbinden Sie einen Computer, um Dev zu nutzen",
+    "body": "Dev zeigt die Programmierarbeit auf Ihren Rechnern: Claude Code, Codex und Terminalsitzungen, dazu die Auslastung jedes Rechners und das verbleibende Kontingent Ihrer KI-Tarife. Damit ein Rechner hier erscheint, braucht er Nessie Computer: eine kleine App, die Sie auf Ihrem Mac, PC oder Linux-Rechner installieren und mit diesem Team verbinden.",
+    "guide": "So funktioniert Nessie Computer"
   }
 }

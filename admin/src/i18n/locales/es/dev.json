@@ -40,10 +40,7 @@
     "pickBody": "Elige uno de la lista para verlo en directo.",
     "nothing": "Ahora mismo no hay nada en marcha",
     "nothingBody": "El trabajo aparece aquí en cuanto un agente arranca Claude Code, Codex o una ventana de comandos en un ordenador al que llegas — y lo mismo con el que arranques tú.",
-    "browse": "Elige una sesión",
-    "connect": "Conectar un ordenador",
-    "connectTitle": "Conectar un ordenador",
-    "connectBody": "Consulta el trabajo de Claude Code, Codex y la terminal en un ordenador conectado."
+    "browse": "Elige una sesión"
   },
   "watch": {
     "back": "Volver a Dev",
@@ -336,7 +333,6 @@
       "autoPercentUsed": "Modelos de Cursor",
       "apiPercentUsed": "Otros modelos"
     },
-    "connectBody": "Consulta la CPU, la memoria y el disco de cada ordenador, y los límites restantes de tus planes de Claude, Codex y otros servicios de IA.",
     "accessDenied": "No tienes acceso a las lecturas de {{computers}}.",
     "readingsFailed": "No se pudieron cargar las lecturas de {{computers}}.",
     "accountsDenied": "No tienes acceso a estos datos de cuentas.",
@@ -349,12 +345,10 @@
     "accountUnnamed": "Nombre de cuenta no disponible",
     "accountUnknown": "Cuenta desconocida · mostrada por ordenador",
     "windowResetsIn": "{{window}} · se restablece en",
-    "accountReadFailed": "No se pudieron leer los límites de {{program}} en {{computer}}. Inicia sesión allí e inténtalo de nuevo.",
-    "connectTitle": "Conecta un ordenador para ver sus lecturas"
+    "accountReadFailed": "No se pudieron leer los límites de {{program}} en {{computer}}. Inicia sesión allí e inténtalo de nuevo."
   },
   "ciPage": {
     "connectTitle": "Sigue tus comprobaciones de GitHub",
-    "connect": "Solo tienes que conectar GitHub",
     "connectDescription": "Conecta GitHub para este equipo y elige los repositorios que quieres seguir.",
     "manageConnection": "Gestionar conexión de GitHub",
     "reconnect": "Vuelve a conectar GitHub para este equipo para ver las pull requests con comprobaciones fallidas.",
@@ -426,5 +420,10 @@
       "not_started": "Codex no se inició. Tu asistente personal explica por qué en su conversación.",
       "other": "Codex no se inició. Tu asistente personal explica por qué en su conversación."
     }
+  },
+  "doorway": {
+    "title": "Conecta un ordenador para usar Dev",
+    "body": "Dev muestra el trabajo de programación que se ejecuta en tus ordenadores: sesiones de Claude Code, Codex y terminal, con lo ocupado que está cada ordenador y lo que queda de tus planes de IA. Para aparecer aquí, un ordenador necesita Nessie Computer: una pequeña aplicación que instalas en tu Mac, PC o máquina Linux y conectas a este equipo.",
+    "guide": "Cómo funciona Nessie Computer"
   }
 }

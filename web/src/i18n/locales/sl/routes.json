@@ -41,6 +41,7 @@
   "executors": "izvajalci",
   "executor-setup": "namestitev-izvajalca",
   "local-models": "lokalni-modeli",
+  "download": "prenos",
   "eu": "eu",
   "contact": "stik",
   "terms": "pogoji",

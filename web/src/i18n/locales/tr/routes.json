@@ -41,6 +41,7 @@
   "executors": "executorlar",
   "executor-setup": "executor-kurulumu",
   "local-models": "yerel-modeller",
+  "download": "indirme",
   "eu": "ab",
   "contact": "iletisim",
   "terms": "kullanim-kosullari",

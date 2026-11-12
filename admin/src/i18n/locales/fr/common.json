@@ -424,5 +424,8 @@
     "instructions": "Pour déplacer un élément, appuyez sur Espace, utilisez les flèches haut et bas, puis appuyez à nouveau sur Espace pour le déposer ou sur Échap pour annuler.",
     "position": "{{name}}, position {{position}} sur {{count}}.",
     "cancelled": "Déplacement annulé."
+  },
+  "setupDoorway": {
+    "action": "Configurer dans {{place}}"
   }
 }

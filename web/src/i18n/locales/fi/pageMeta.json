@@ -211,6 +211,11 @@
       "navLabel": "Tekoälymallit tietokoneillasi",
       "title": "Tekoälymallit omilla tietokoneillasi",
       "summary": "Käytä agenttia omalla Codex- tai Claude Code -tilauksellasi tai Ollammalla tai muulla OpenAI-yhteensopivalla palvelimella."
+    },
+    "download": {
+      "navLabel": "Lataa",
+      "title": "Lataa Nessie",
+      "summary": "Nessie-sovellus Macille ja Windowsille sekä Nessie Computer, jonka avulla agenttisi voivat työskennellä tietokoneella, jonka valitset."
     }
   }
 }

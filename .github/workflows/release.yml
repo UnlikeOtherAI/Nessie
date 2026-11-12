@@ -682,3 +682,13 @@ jobs:
               --title "Nessie $GITHUB_REF_NAME" \
               --notes-file release-notes.md
           fi
+
+  # This repository is private, so the release above is reachable only by
+  # people signed in to it. The download page offers the copy this makes.
+  downloads:
+    name: Publish to downloads.nessie.works
+    needs: [preflight, publish]
+    uses: ./.github/workflows/publish-downloads.yml
+    with:
+      release_tag: ${{ needs.preflight.outputs.tag }}
+    secrets: inherit

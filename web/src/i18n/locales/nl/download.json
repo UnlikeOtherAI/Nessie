@@ -1,0 +1,89 @@
+{
+  "download": "Downloaden",
+  "comingSoon": "Binnenkort beschikbaar",
+  "fileMeta": "Versie {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versie {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone en iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Laatste versie zoeken…",
+    "failed": "De lijst met downloads kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
+    "retry": "Opnieuw proberen",
+    "downloadFor": "Nessie voor {{platform}} downloaden",
+    "alsoFor": "Ook voor {{platform}}",
+    "notYet": "Nessie voor {{platform}} is nog niet beschikbaar. Tot die tijd werkt Nessie in je browser.",
+    "browser": "Nessie openen in je browser",
+    "linux": "Er is geen Nessie-app voor Linux. Nessie werkt in je browser, en Nessie Computer installeer je via de terminal.",
+    "linuxGuide": "Zo installeer je Nessie Computer op Linux",
+    "phone": "Nessie voor iPhone, iPad en Android is nog niet beschikbaar. Tot die tijd werkt Nessie in je browser."
+  },
+  "desktop": {
+    "tag": "De app waarin je werkt",
+    "text": "De gesprekken, agents, documenten en borden van je team in een eigen venster. De app kan je agents ook laten werken op de computer waarop ze is geïnstalleerd, zodat die computer geen Nessie Computer nodig heeft.",
+    "msi": "MSI voor installatie in een hele organisatie"
+  },
+  "computer": {
+    "tag": "Laat je agents op een computer werken",
+    "text": "Een app voor elke computer waarop je agents moeten werken, ook een computer waar niemand aan zit. Agents kunnen opdrachten uitvoeren, de apps en bestanden gebruiken en AI-modellen erop draaien. Jij bepaalt welke teams hem mogen gebruiken, en je kunt hem altijd pauzeren.",
+    "linuxText": "Installeert via de terminal op Debian, Ubuntu, Fedora en vergelijkbare systemen.",
+    "linuxGuide": "Installatie-instructies voor Linux",
+    "guide": "Zo stel je Nessie Computer in"
+  },
+  "mobile": {
+    "title": "Op een telefoon of tablet",
+    "text": "Apps voor iPhone, iPad en Android komen eraan. Tot die tijd log je in op Nessie in de browser van je telefoon."
+  },
+  "news": {
+    "title": "Wat er veranderd is",
+    "releasedFor": "{{date}}, voor {{platforms}}",
+    "earlier": "Eerdere versies"
+  },
+  "guides": {
+    "title": "Na de installatie",
+    "items": {
+      "connect": {
+        "title": "Een computer koppelen aan je team",
+        "text": "Open Nessie Computer, kopieer de code en typ die in Nessie."
+      },
+      "computers": {
+        "title": "Computers",
+        "text": "Wat agents op een computer kunnen doen en hoe jij de controle houdt."
+      },
+      "models": {
+        "title": "Lokale AI-modellen",
+        "text": "Laat agents draaien op AI-modellen die op je eigen computer zijn geïnstalleerd."
+      },
+      "development": {
+        "title": "Softwareontwikkeling",
+        "text": "Een CTO-agent schrijft de tickets en bouwt ze op je computers."
+      },
+      "folderSync": {
+        "title": "Mapsynchronisatie",
+        "text": "Houd de documenten van je team bij in een map op je computer."
+      },
+      "hosting": {
+        "title": "Nessie zelf hosten",
+        "text": "Zakelijke klanten kunnen het volledige Nessie-platform op hun eigen servers draaien."
+      }
+    }
+  },
+  "verify": {
+    "title": "Een download controleren",
+    "windows": "De Windows-installers zijn ondertekend door UnlikeOtherAI s.r.o.",
+    "mac": "De Mac-apps zijn ondertekend door UnlikeOtherAI s.r.o. en door Apple genotariseerd.",
+    "checksum": "Om een bestand zelf te controleren, vergelijk je de SHA-256-checksum met de checksum die hier staat.",
+    "show": "Elk bestand en de checksum ervan",
+    "file": "Bestand",
+    "size": "Grootte",
+    "sha256": "SHA-256-checksum"
+  }
+}

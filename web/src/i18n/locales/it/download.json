@@ -1,0 +1,89 @@
+{
+  "download": "Scarica",
+  "comingSoon": "Disponibile a breve",
+  "fileMeta": "Versione {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versione {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone e iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Ricerca dell’ultima versione in corso…",
+    "failed": "Non è stato possibile caricare l’elenco dei download. Controlla la connessione, poi riprova.",
+    "retry": "Riprova",
+    "downloadFor": "Scarica Nessie per {{platform}}",
+    "alsoFor": "Disponibile anche per {{platform}}",
+    "notYet": "Nessie per {{platform}} non è ancora disponibile. Nel frattempo Nessie funziona nel tuo browser.",
+    "browser": "Apri Nessie nel tuo browser",
+    "linux": "Non esiste un’app Nessie per Linux. Nessie funziona nel tuo browser e Nessie Computer si installa dal terminale.",
+    "linuxGuide": "Come installare Nessie Computer su Linux",
+    "phone": "Nessie per iPhone, iPad e Android non è ancora disponibile. Nel frattempo Nessie funziona nel tuo browser."
+  },
+  "desktop": {
+    "tag": "L’app in cui lavori",
+    "text": "Conversazioni, agenti, documenti e bacheche del tuo team in una finestra tutta sua. Può anche permettere ai tuoi agenti di lavorare sul computer su cui è installata, quindi quel computer non ha bisogno di Nessie Computer.",
+    "msi": "MSI per l’installazione in un’intera azienda"
+  },
+  "computer": {
+    "tag": "Permette ai tuoi agenti di lavorare su un computer",
+    "text": "Un’app per qualsiasi computer su cui vuoi che lavorino i tuoi agenti, anche uno davanti al quale non siede nessuno. Gli agenti possono eseguire comandi, usare le sue app e i suoi file ed eseguire modelli di IA. Decidi quali team possono usarlo e puoi metterlo in pausa quando vuoi.",
+    "linuxText": "Si installa dal terminale su Debian, Ubuntu, Fedora e sistemi simili.",
+    "linuxGuide": "Istruzioni di installazione per Linux",
+    "guide": "Come configurare Nessie Computer"
+  },
+  "mobile": {
+    "title": "Su telefono o tablet",
+    "text": "Le app per iPhone, iPad e Android sono in arrivo. Nel frattempo accedi a Nessie dal browser del telefono."
+  },
+  "news": {
+    "title": "Novità",
+    "releasedFor": "{{date}}, per {{platforms}}",
+    "earlier": "Versioni precedenti"
+  },
+  "guides": {
+    "title": "Dopo l’installazione",
+    "items": {
+      "connect": {
+        "title": "Collega un computer al tuo team",
+        "text": "Apri Nessie Computer, copia il codice e inseriscilo in Nessie."
+      },
+      "computers": {
+        "title": "Computer",
+        "text": "Cosa possono fare gli agenti su un computer e come resti in controllo."
+      },
+      "models": {
+        "title": "Modelli di IA locali",
+        "text": "Esegui agenti sui modelli di IA installati sul tuo computer."
+      },
+      "development": {
+        "title": "Sviluppo software",
+        "text": "Un agente CTO scrive i ticket e li sviluppa sui tuoi computer."
+      },
+      "folderSync": {
+        "title": "Sincronizzazione cartelle",
+        "text": "Tieni i documenti del tuo team in una cartella sul tuo computer."
+      },
+      "hosting": {
+        "title": "Ospitare Nessie da soli",
+        "text": "I clienti enterprise possono eseguire l’intera piattaforma Nessie sui propri server."
+      }
+    }
+  },
+  "verify": {
+    "title": "Verifica un download",
+    "windows": "I programmi di installazione per Windows sono firmati da UnlikeOtherAI s.r.o.",
+    "mac": "Le app per Mac sono firmate da UnlikeOtherAI s.r.o. e notarizzate da Apple.",
+    "checksum": "Per verificare tu stesso un file, confronta il suo checksum SHA-256 con quello indicato qui.",
+    "show": "Ogni file e il suo checksum",
+    "file": "File",
+    "size": "Dimensione",
+    "sha256": "Checksum SHA-256"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "download": "Shkarko",
+  "comingSoon": "Së shpejti",
+  "fileMeta": "Versioni {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versioni {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone dhe iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Po gjejmë versionin më të fundit…",
+    "failed": "Lista e shkarkimeve nuk u ngarkua. Kontrolloni lidhjen tuaj, pastaj provoni përsëri.",
+    "retry": "Provo përsëri",
+    "downloadFor": "Shkarkoni Nessie për {{platform}}",
+    "alsoFor": "Gjithashtu për {{platform}}",
+    "notYet": "Nessie për {{platform}} nuk është ende i disponueshëm. Deri atëherë, Nessie funksionon në shfletuesin tuaj.",
+    "browser": "Hapni Nessie në shfletuesin tuaj",
+    "linux": "Nuk ka aplikacion Nessie për Linux. Nessie funksionon në shfletues, dhe Nessie Computer instalohet nga terminali.",
+    "linuxGuide": "Si të instalohet Nessie Computer në Linux",
+    "phone": "Nessie për iPhone, iPad dhe Android nuk është ende i disponueshëm. Deri atëherë, Nessie funksionon në shfletuesin tuaj."
+  },
+  "desktop": {
+    "tag": "Aplikacioni ku punoni",
+    "text": "Bisedat, agjentët, dokumentet dhe tabelat e ekipit tuaj në një dritare të vetën. Ai mund t’i lejojë gjithashtu agjentët tuaj të punojnë në kompjuterin ku është instaluar, kështu që ai kompjuter nuk ka nevojë për Nessie Computer.",
+    "msi": "MSI për instalim në të gjithë kompaninë"
+  },
+  "computer": {
+    "tag": "I lejon agjentët tuaj të punojnë në një kompjuter",
+    "text": "Një aplikacion për çdo kompjuter ku doni që agjentët tuaj të punojnë, madje edhe një ku nuk është ulur askush përpara tij. Agjentët mund të ekzekutojnë komanda, të përdorin aplikacionet dhe skedarët e tij, dhe të ekzekutojnë modele AI në të. Ju vendosni cilat ekipe mund ta përdorin, dhe mund ta pezulloni kur të dëshironi.",
+    "linuxText": "Instalohet nga terminali në Debian, Ubuntu, Fedora dhe sisteme të ngjashme.",
+    "linuxGuide": "Udhëzimet e instalimit për Linux",
+    "guide": "Si të konfigurohet Nessie Computer"
+  },
+  "mobile": {
+    "title": "Në telefon ose tablet",
+    "text": "Aplikacionet për iPhone, iPad dhe Android janë në rrugë. Deri atëherë, hyni në Nessie nga shfletuesi i telefonit tuaj."
+  },
+  "news": {
+    "title": "Çfarë ndryshoi",
+    "releasedFor": "{{date}}, për {{platforms}}",
+    "earlier": "Versionet e mëparshme"
+  },
+  "guides": {
+    "title": "Pas instalimit",
+    "items": {
+      "connect": {
+        "title": "Lidhni një kompjuter me ekipin tuaj",
+        "text": "Hapni Nessie Computer, kopjoni kodin e tij dhe shkruajeni në Nessie."
+      },
+      "computers": {
+        "title": "Kompjuterët",
+        "text": "Çfarë mund të bëjnë agjentët në një kompjuter, dhe si e mbani kontrollin mbi të."
+      },
+      "models": {
+        "title": "Modelet lokale të AI",
+        "text": "Ekzekutoni agjentë në modelet AI të instaluara në kompjuterin tuaj."
+      },
+      "development": {
+        "title": "Zhvillimi i softuerit",
+        "text": "Një agjent CTO shkruan biletat dhe i ndërton ato në kompjuterët tuaj."
+      },
+      "folderSync": {
+        "title": "Sinkronizimi i dosjeve",
+        "text": "Mbani dokumentet e ekipit tuaj në një dosje në kompjuterin tuaj."
+      },
+      "hosting": {
+        "title": "Hostimi i Nessie vetë",
+        "text": "Klientët e ndërmarrjeve mund ta ekzekutojnë të gjithë platformën Nessie në serverët e tyre."
+      }
+    }
+  },
+  "verify": {
+    "title": "Kontrolloni një shkarkim",
+    "windows": "Instaluesit për Windows janë nënshkruar nga UnlikeOtherAI s.r.o.",
+    "mac": "Aplikacionet për Mac janë nënshkruar nga UnlikeOtherAI s.r.o. dhe noterizuar nga Apple.",
+    "checksum": "Për të kontrolluar vetë një skedar, krahasoni checksum-in e tij SHA-256 me atë të listuar këtu.",
+    "show": "Çdo skedar dhe checksum-i i tij",
+    "file": "Skedari",
+    "size": "Madhësia",
+    "sha256": "Checksum-i SHA-256"
+  }
+}

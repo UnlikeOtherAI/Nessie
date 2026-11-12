@@ -211,6 +211,11 @@
       "navLabel": "आपके कंप्यूटरों पर AI मॉडल",
       "title": "अपने कंप्यूटरों पर AI मॉडल",
       "summary": "अपनी योजना के तहत Codex या Claude Code पर, या Ollama अथवा किसी अन्य OpenAI-संगत सर्वर पर होस्ट किए मॉडल से एजेंट चलाएँ।"
+    },
+    "download": {
+      "navLabel": "डाउनलोड",
+      "title": "Nessie डाउनलोड कीजिए",
+      "summary": "Mac और Windows के लिए Nessie ऐप, और Nessie Computer, जिससे आपके एजेंट आपके चुने हुए कंप्यूटर पर काम कर सकें।"
     }
   }
 }

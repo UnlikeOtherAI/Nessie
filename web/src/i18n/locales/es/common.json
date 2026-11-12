@@ -74,7 +74,8 @@
     },
     "pricing": "Precios",
     "docs": "Documentación",
-    "why": "Por qué Nessie"
+    "why": "Por qué Nessie",
+    "download": "Descargar"
   },
   "header": {
     "search": "Buscar",
@@ -107,7 +108,7 @@
       "people": "Tu gente",
       "control": "Control",
       "pricing": "Precios",
-      "android": "App para Android"
+      "download": "Descargar"
     },
     "solutions": {
       "title": "Soluciones",

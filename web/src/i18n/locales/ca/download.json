@@ -1,0 +1,89 @@
+{
+  "download": "Descarrega",
+  "comingSoon": "Properament",
+  "fileMeta": "Versió {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versió {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone i iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Cercant la darrera versió…",
+    "failed": "La llista de descàrregues no s’ha carregat. Comprova la connexió i torna-ho a provar.",
+    "retry": "Torna-ho a provar",
+    "downloadFor": "Descarrega Nessie per a {{platform}}",
+    "alsoFor": "També per a {{platform}}",
+    "notYet": "Nessie per a {{platform}} encara no és disponible. Mentrestant, Nessie funciona al teu navegador.",
+    "browser": "Obre Nessie al teu navegador",
+    "linux": "No hi ha cap aplicació de Nessie per a Linux. Nessie funciona al teu navegador, i Nessie Computer s’instal·la des del terminal.",
+    "linuxGuide": "Com instal·lar Nessie Computer a Linux",
+    "phone": "Nessie per a iPhone, iPad i Android encara no és disponible. Mentrestant, Nessie funciona al teu navegador."
+  },
+  "desktop": {
+    "tag": "L’aplicació on treballes",
+    "text": "Les converses, els agents, els documents i els taulers del teu equip en una finestra pròpia. També pot permetre que els teus agents treballin a l’ordinador on està instal·lada, de manera que aquell ordinador no necessita Nessie Computer.",
+    "msi": "MSI per instal·lar a tota una empresa"
+  },
+  "computer": {
+    "tag": "Permet que els teus agents treballin en un ordinador",
+    "text": "Una aplicació per a qualsevol ordinador on vulguis que treballin els teus agents, fins i tot un davant del qual no hi ha ningú. Els agents poden executar ordres, fer servir les seves aplicacions i fitxers, i executar models d’IA. Tu decideixes quins equips el poden fer servir i el pots aturar quan vulguis.",
+    "linuxText": "S’instal·la des del terminal a Debian, Ubuntu, Fedora i sistemes semblants.",
+    "linuxGuide": "Instruccions d’instal·lació per a Linux",
+    "guide": "Com configurar Nessie Computer"
+  },
+  "mobile": {
+    "title": "En un mòbil o una tauleta",
+    "text": "Les aplicacions per a iPhone, iPad i Android estan en camí. Mentrestant, inicia la sessió a Nessie des del navegador del mòbil."
+  },
+  "news": {
+    "title": "Què ha canviat",
+    "releasedFor": "{{date}}, per a {{platforms}}",
+    "earlier": "Versions anteriors"
+  },
+  "guides": {
+    "title": "Després d’instal·lar",
+    "items": {
+      "connect": {
+        "title": "Connecta un ordinador al teu equip",
+        "text": "Obre Nessie Computer, copia’n el codi i escriu-lo a Nessie."
+      },
+      "computers": {
+        "title": "Ordinadors",
+        "text": "Què poden fer els agents en un ordinador i com mantens el control."
+      },
+      "models": {
+        "title": "Models d’IA locals",
+        "text": "Fes funcionar agents amb models d’IA instal·lats al teu propi ordinador."
+      },
+      "development": {
+        "title": "Desenvolupament de programari",
+        "text": "Un agent CTO escriu els tiquets i els desenvolupa als teus ordinadors."
+      },
+      "folderSync": {
+        "title": "Sincronització de carpetes",
+        "text": "Guarda els documents del teu equip en una carpeta del teu ordinador."
+      },
+      "hosting": {
+        "title": "Allotjar Nessie tu mateix",
+        "text": "Els clients empresarials poden executar tota la plataforma Nessie als seus propis servidors."
+      }
+    }
+  },
+  "verify": {
+    "title": "Comprova una descàrrega",
+    "windows": "Els instal·ladors de Windows estan signats per UnlikeOtherAI s.r.o.",
+    "mac": "Les aplicacions de Mac estan signades per UnlikeOtherAI s.r.o. i notaritzades per Apple.",
+    "checksum": "Per comprovar un fitxer tu mateix, compara’n la suma de verificació SHA-256 amb la que apareix aquí.",
+    "show": "Cada fitxer i la seva suma de verificació",
+    "file": "Fitxer",
+    "size": "Mida",
+    "sha256": "Suma de verificació SHA-256"
+  }
+}

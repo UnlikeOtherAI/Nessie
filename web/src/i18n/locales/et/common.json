@@ -74,7 +74,8 @@
     },
     "pricing": "Hinnad",
     "docs": "Dokumentatsioon",
-    "why": "Miks Nessie"
+    "why": "Miks Nessie",
+    "download": "Allalaadimine"
   },
   "header": {
     "search": "Otsi",
@@ -107,7 +108,7 @@
       "people": "Teie inimesed",
       "control": "Kontroll",
       "pricing": "Hinnad",
-      "android": "Android-rakendus"
+      "download": "Allalaadimine"
     },
     "solutions": {
       "title": "Lahendused",

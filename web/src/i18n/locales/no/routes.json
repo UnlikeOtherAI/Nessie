@@ -41,6 +41,7 @@
   "executors": "executorer",
   "executor-setup": "executor-oppsett",
   "local-models": "lokale-modeller",
+  "download": "last-ned",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "vilkar",

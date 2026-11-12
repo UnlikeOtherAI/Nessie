@@ -211,6 +211,11 @@
       "navLabel": "Models d’IA als teus ordinadors",
       "title": "Models d’IA als teus ordinadors",
       "summary": "Executa un agent amb Codex o Claude Code amb el teu propi pla, o amb un model allotjat amb Ollama o un altre servidor compatible amb OpenAI."
+    },
+    "download": {
+      "navLabel": "Descarrega",
+      "title": "Descarrega Nessie",
+      "summary": "L’aplicació Nessie per a Mac i Windows, i Nessie Computer, que permet que els teus agents treballin en un ordinador que tu triïs."
     }
   }
 }

@@ -1,0 +1,89 @@
+{
+  "download": "Unduh",
+  "comingSoon": "Segera hadir",
+  "fileMeta": "Versi {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versi {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone dan iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Mencari versi terbaru…",
+    "failed": "Daftar unduhan tidak dapat dimuat. Periksa koneksi Anda, lalu coba lagi.",
+    "retry": "Coba lagi",
+    "downloadFor": "Unduh Nessie untuk {{platform}}",
+    "alsoFor": "Juga untuk {{platform}}",
+    "notYet": "Nessie untuk {{platform}} belum tersedia. Sementara itu, Nessie dapat digunakan di browser Anda.",
+    "browser": "Buka Nessie di browser Anda",
+    "linux": "Tidak ada aplikasi Nessie untuk Linux. Nessie dapat digunakan di browser, dan Nessie Computer dipasang lewat terminal.",
+    "linuxGuide": "Cara memasang Nessie Computer di Linux",
+    "phone": "Nessie untuk iPhone, iPad, dan Android belum tersedia. Sementara itu, Nessie dapat digunakan di browser Anda."
+  },
+  "desktop": {
+    "tag": "Aplikasi tempat Anda bekerja",
+    "text": "Percakapan, agen, dokumen, dan papan tim Anda dalam jendela tersendiri. Aplikasi ini juga dapat membuat agen Anda bekerja di komputer tempat aplikasi ini dipasang, sehingga komputer itu tidak perlu Nessie Computer.",
+    "msi": "MSI untuk pemasangan di seluruh perusahaan"
+  },
+  "computer": {
+    "tag": "Membuat agen Anda bisa bekerja di komputer",
+    "text": "Aplikasi untuk komputer mana pun yang ingin Anda gunakan agar agen Anda bekerja, termasuk komputer yang tidak dijaga siapa pun. Agen dapat menjalankan perintah, menggunakan aplikasi dan berkas di komputer itu, serta menjalankan model AI di sana. Anda memutuskan tim mana yang boleh menggunakannya, dan Anda dapat menjedanya kapan saja.",
+    "linuxText": "Dipasang lewat terminal di Debian, Ubuntu, Fedora, dan sistem sejenis.",
+    "linuxGuide": "Petunjuk pemasangan untuk Linux",
+    "guide": "Cara menyiapkan Nessie Computer"
+  },
+  "mobile": {
+    "title": "Di ponsel atau tablet",
+    "text": "Aplikasi untuk iPhone, iPad, dan Android segera hadir. Sementara itu, masuklah ke Nessie lewat browser di ponsel Anda."
+  },
+  "news": {
+    "title": "Yang berubah",
+    "releasedFor": "{{date}}, untuk {{platforms}}",
+    "earlier": "Versi sebelumnya"
+  },
+  "guides": {
+    "title": "Setelah Anda memasang",
+    "items": {
+      "connect": {
+        "title": "Hubungkan komputer ke tim Anda",
+        "text": "Buka Nessie Computer, salin kodenya, lalu ketik di Nessie."
+      },
+      "computers": {
+        "title": "Komputer",
+        "text": "Apa yang dapat dilakukan agen di komputer, dan bagaimana Anda tetap mengendalikannya."
+      },
+      "models": {
+        "title": "Model AI lokal",
+        "text": "Jalankan agen di model AI yang terpasang di komputer Anda sendiri."
+      },
+      "development": {
+        "title": "Pengembangan perangkat lunak",
+        "text": "Agen CTO menulis tiket dan membangunnya di komputer Anda."
+      },
+      "folderSync": {
+        "title": "Sinkronisasi folder",
+        "text": "Simpan dokumen tim Anda dalam sebuah folder di komputer Anda."
+      },
+      "hosting": {
+        "title": "Menjalankan Nessie sendiri",
+        "text": "Pelanggan enterprise dapat menjalankan seluruh platform Nessie di server mereka sendiri."
+      }
+    }
+  },
+  "verify": {
+    "title": "Periksa unduhan",
+    "windows": "Pemasang Windows ditandatangani oleh UnlikeOtherAI s.r.o.",
+    "mac": "Aplikasi Mac ditandatangani oleh UnlikeOtherAI s.r.o. dan dinotarisasi oleh Apple.",
+    "checksum": "Untuk memeriksa berkas sendiri, bandingkan checksum SHA-256-nya dengan yang tercantum di sini.",
+    "show": "Setiap berkas dan checksumnya",
+    "file": "Berkas",
+    "size": "Ukuran",
+    "sha256": "Checksum SHA-256"
+  }
+}

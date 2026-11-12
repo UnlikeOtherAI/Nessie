@@ -4,8 +4,6 @@ import { formatRelativeTime } from '../../../../i18n/formatters'
 import { useComputerNavigation } from '../../../../facades/executors/navigation'
 import { useExecutors } from '../../../../facades/executors/hooks'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { COMPUTERS_PATH } from '../../../../navigation/computers'
 import { TabBar } from '../../../primitives/TabBar'
 import { DASHBOARD_LAYOUTS, type DashboardLayout } from './dashboard-model'
 import { MachinePanel } from './MachinePanel'
@@ -24,12 +22,15 @@ const savedLayout = (): DashboardLayout => {
   } catch { return '1a' }
 }
 
-/** Fleet monitoring has one home; the phone doorway and desktop root reuse it. */
+/**
+ * Fleet monitoring has one home; the phone doorway and desktop root reuse it.
+ * A reader with no computer never gets here: the page shows the way to connect
+ * one instead (`DevComputerDoorway`).
+ */
 export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
   const { i18n, t } = useTranslation('dev')
   const computers = useComputerNavigation()
   const inventory = useExecutors()
-  const openRoute = useOpenRoute()
   const [fallback] = useState(savedLayout)
   const [layout, selectLayout] = useTabParam('layout', DASHBOARD_LAYOUTS, fallback)
   const readings = useComputerReadings(computerId)
@@ -68,12 +69,7 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
       </div> : null}
       {inventory.isError ? <div className="monitor-inventory-error" role="alert"><p>{t('list.error')}</p>
         <button className="admin-button" type="button" onClick={() => { void inventory.refetch() }}>{t('monitor.retry')}</button></div> : null}
-      {!readings.length && !inventory.isError ? <div className="monitor-first">
-        <h2>{t('dashboard.connectTitle')}</h2>
-        <p>{t('dashboard.connectBody')}</p>
-          <button className="admin-button admin-button-primary" type="button"
-            onClick={() => openRoute(`${COMPUTERS_PATH}?create=private`)}>{t('home.connect')}</button>
-      </div> : readings.length ? <div className="monitor-board">
+      {readings.length ? <div className="monitor-board">
         <section aria-label={t('sections.computers')} className="monitor-machines">
           {!computerId ? readings.filter(reading => !reading.loading && !reading.error && !reading.online)
             .map(reading => (

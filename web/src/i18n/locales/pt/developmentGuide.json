@@ -48,6 +48,7 @@
   "dev": {
     "title": "Acompanhe e responda no Dev",
     "intro": "O <strong>Dev</strong> lista o trabalho de programação em cada computador a que consegue chegar: o trabalho que os agentes iniciaram e o trabalho que iniciou você mesmo. Abra uma sessão para ver a sua conversa e, numa janela de comandos simples, o seu ecrã em direto.",
+    "first": "Até que um computador esteja ligado, o Dev mostra um único ecrã que o diz, com um botão para <strong>Admin › Computadores</strong>. É aí que instala o Nessie Computer e adiciona a sua máquina.",
     "sections": "A lista tem quatro partes. <strong>Computadores</strong> mostra cada máquina e quanto do seu trabalho lá está; abra uma para ver as suas leituras e, nos seus próprios computadores, os limites do Claude Code e do Codex. <strong>Sessões ativas</strong> é o que está a correr, com o que precisa de si em primeiro lugar. <strong>Sessões inativas</strong> e <strong>Sessões terminadas</strong> começam dobradas.",
     "rollout": "O Dev está a chegar às equipas por fases. Se ainda não o vê na barra lateral, abra <strong>Admin › Computadores</strong>, escolha o computador e depois <strong>Sessões → Acompanhar</strong>: é a mesma página, com os mesmos botões."
   },

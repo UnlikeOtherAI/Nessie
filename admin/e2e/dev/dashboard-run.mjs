@@ -115,16 +115,21 @@ try {
       ['offline', 'page=computer&computer=11111111-0000-4000-8000-000000000003'],
     ]) {
       const page = await open(width, query)
+      // A reader with no computer gets the way to Admin › Computers, never an empty monitor.
+      const setUp = page.getByRole('button', { name: 'Set up in Admin › Computers', exact: true })
       if (name === 'first') {
         await page.getByTestId('dev-dashboard').waitFor()
-        if (width === 1280) await page.getByRole('button', { name: 'Connect a computer', exact: true }).waitFor()
+        if (width === 1280) await setUp.waitFor()
         await capture(page, `first-root-${width}`)
         await page.getByTestId('dev-dashboard').click()
+        await page.getByTestId('dev-setup-doorway').waitFor()
+        await setUp.waitFor()
+        assert.equal(await page.getByTestId('computers-dashboard').count(), 0)
+        assert.equal(await page.locator('.monitor-toolbar').count(), 0)
+      } else {
+        await page.getByTestId('computers-dashboard').waitFor()
+        await page.waitForFunction(() => !document.querySelector('.monitor-machine[data-state="connecting"]'))
       }
-      await page.getByTestId('computers-dashboard').waitFor()
-      await page.waitForFunction(() => !document.querySelector('.monitor-machine[data-state="connecting"]'))
-      if (name === 'first') await page.getByRole('button', { name: 'Connect a computer', exact: true }).waitFor()
-      if (name === 'first') assert.equal(await page.locator('.monitor-toolbar').count(), 0)
       if (name === 'private') assert.equal(await page.getByTestId('dashboard-account').count(), 0)
       if (name === 'stale') assert.equal(await page.locator('.monitor-account[data-stale="true"]').count(), 0,
         'fresh quota readings do not inherit stale CPU status')
@@ -133,9 +138,10 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await capture(page, `${name}-${width}`)
       if (name === 'first') {
-        await page.getByRole('button', { name: 'Connect a computer', exact: true }).click()
+        await setUp.click()
         await page.waitForFunction(() => document.querySelector('main')?.dataset.fixturePath === '/admin/computers')
-        assert.match(await page.locator('main').getAttribute('data-fixture-search'), /create=private/)
+        // The doorway opens the Computers home, whose first-time guide has the steps; it opens no dialog of its own.
+        assert.equal(await page.locator('main').getAttribute('data-fixture-search'), '')
       }
       await page.close()
     }

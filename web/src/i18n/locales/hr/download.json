@@ -1,0 +1,89 @@
+{
+  "download": "Preuzmi",
+  "comingSoon": "Uskoro",
+  "fileMeta": "Verzija {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Verzija {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone i iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Tražimo najnoviju verziju…",
+    "failed": "Popis preuzimanja nije se učitao. Provjerite vezu i pokušajte ponovno.",
+    "retry": "Pokušajte ponovno",
+    "downloadFor": "Preuzmite Nessie za {{platform}}",
+    "alsoFor": "Također za {{platform}}",
+    "notYet": "Nessie za {{platform}} još nije dostupan. Dok ne bude, Nessie radi u vašem pregledniku.",
+    "browser": "Otvorite Nessie u pregledniku",
+    "linux": "Ne postoji aplikacija Nessie za Linux. Nessie radi u pregledniku, a Nessie Computer instalira se iz terminala.",
+    "linuxGuide": "Kako instalirati Nessie Computer na Linux",
+    "phone": "Nessie za iPhone, iPad i Android još nije dostupan. Dok ne bude, Nessie radi u vašem pregledniku."
+  },
+  "desktop": {
+    "tag": "Aplikacija u kojoj radite",
+    "text": "Razgovori, agenti, dokumenti i ploče vašeg tima u vlastitom prozoru. Može i omogućiti vašim agentima rad na računalu na kojem je instalirana, pa ono ne treba Nessie Computer.",
+    "msi": "MSI za instalaciju u cijeloj tvrtki"
+  },
+  "computer": {
+    "tag": "Omogućuje vašim agentima rad na računalu",
+    "text": "Aplikacija za svako računalo na kojem želite da vaši agenti rade, uključujući ono pred kojim nitko ne sjedi. Agenti mogu izvršavati naredbe, koristiti njegove aplikacije i datoteke te pokretati AI modele na njemu. Vi odlučujete koji timovi ga smiju koristiti, a možete ga pauzirati kad god želite.",
+    "linuxText": "Instalira se iz terminala na Debian, Ubuntu, Fedora i slične sustave.",
+    "linuxGuide": "Upute za instalaciju na Linuxu",
+    "guide": "Kako postaviti Nessie Computer"
+  },
+  "mobile": {
+    "title": "Na telefonu ili tabletu",
+    "text": "Aplikacije za iPhone, iPad i Android su na putu. Dok ne budu gotove, prijavite se u Nessie putem preglednika na telefonu."
+  },
+  "news": {
+    "title": "Što se promijenilo",
+    "releasedFor": "{{date}}, za {{platforms}}",
+    "earlier": "Ranije verzije"
+  },
+  "guides": {
+    "title": "Nakon instalacije",
+    "items": {
+      "connect": {
+        "title": "Povežite računalo sa svojim timom",
+        "text": "Otvorite Nessie Computer, kopirajte njegov kod i upišite ga u Nessie."
+      },
+      "computers": {
+        "title": "Računala",
+        "text": "Što agenti mogu raditi na računalu i kako ostajete u kontroli nad njim."
+      },
+      "models": {
+        "title": "Lokalni AI modeli",
+        "text": "Pokrećite agente na AI modelima instaliranima na vlastitom računalu."
+      },
+      "development": {
+        "title": "Razvoj softvera",
+        "text": "CTO agent piše zadatke i izrađuje ih na vašim računalima."
+      },
+      "folderSync": {
+        "title": "Sinkronizacija mapa",
+        "text": "Čuvajte dokumente svog tima u mapi na svom računalu."
+      },
+      "hosting": {
+        "title": "Vlastiti hosting za Nessie",
+        "text": "Korporativni korisnici mogu pokrenuti cijelu platformu Nessie na vlastitim poslužiteljima."
+      }
+    }
+  },
+  "verify": {
+    "title": "Provjerite preuzimanje",
+    "windows": "Instalacijske datoteke za Windows potpisao je UnlikeOtherAI s.r.o.",
+    "mac": "Aplikacije za Mac potpisao je UnlikeOtherAI s.r.o., a notarizirao Apple.",
+    "checksum": "Da sami provjerite datoteku, usporedite njezin SHA-256 kontrolni zbroj s onim navedenim ovdje.",
+    "show": "Svaka datoteka i njezin kontrolni zbroj",
+    "file": "Datoteka",
+    "size": "Veličina",
+    "sha256": "SHA-256 kontrolni zbroj"
+  }
+}
