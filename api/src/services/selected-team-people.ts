@@ -19,9 +19,7 @@ export const listSelectedTeamPeople = async (
       || input.identity.teamId !== team.externalTeamId) throw new UoaRosterIdentityError('Select a current UOA team.')
     const members = await directory.listCurrent({externalOrgId:org.externalOrgId,externalTeamId:team.externalTeamId,
       identity:input.identity})
-    return listUoaUsersForOrganization(prisma,input.organizationId,members)
+    return listUoaUsersForOrganization(prisma,input.organizationId,input.teamId,members)
   }
-  const members = await prisma.teamMember.findMany({where:{teamId:input.teamId},select:{userId:true}})
-  const ids = new Set(members.map(member=>member.userId))
-  return (await listUsersForOrganization(prisma,input.organizationId)).filter(person=>ids.has(person.id))
+  return listUsersForOrganization(prisma,input.organizationId,input.teamId)
 }

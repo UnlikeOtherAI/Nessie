@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { channelInTeamWhere } from '@nessie/db'
 import { z } from 'zod'
 import { UserRecordSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -23,10 +24,10 @@ export const registerLocalUserDirectoryRoute = (
       user: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null } } } },
     select: { userId: true } })
     if (!member) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
-    const person = await getOrganizationUserRecord(deps.prisma, organizationId, member.userId)
+    const person = await getOrganizationUserRecord(deps.prisma, organizationId, member.userId, teamId)
     if (!person) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
     const channels = await deps.prisma.channelMember.findMany({ where: { userId: member.userId,
-      channel: { organizationId, teamId, members: { some: { userId: actor.actor.actorId } } } },
+      channel: { organizationId, ...channelInTeamWhere(teamId), members: { some: { userId: actor.actor.actorId } } } },
     select: { channelId: true } })
     const visible = new Set(channels.map((channel) => channel.channelId))
     return createApiResponse(UserRecordSchema.parse({ ...person,

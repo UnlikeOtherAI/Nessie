@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { listTeamMembersWithLocalReferences } from '@nessie/team-admin'
 import { z } from 'zod'
 import {
   CreateMemberInvitationRequestSchema,
@@ -10,20 +11,17 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { AVATAR_CACHE_CONTROL, sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import {
-  fetchUoaUserAvatar,
+  fetchUoaTeamPersonAvatar,
   UoaAvatarUnavailableError,
   type UoaAvatarImage,
 } from '../services/uoa-avatar.js'
-import { isTeamRosterSubject } from '../services/uoa-roster-subjects.js'
 import {
   addTeamMember,
   createTeamInvitation,
   findTeamMemberCandidates,
   listTeamInvitations,
-  listTeamMembers,
   removeTeamMember,
   resendTeamInvitation,
-  resolveLocalUserIdsByUoaSub,
   resolveUoaRosterTeam,
   revokeTeamInvitation,
   reviewTeamInvitation,
@@ -238,25 +236,15 @@ export const registerTeamMembersRoutes = (
 
   /**
    * The roster, with each person's local principal id attached where one
-   * exists. The id is resolved org-scoped (`resolveLocalUserIdsByUoaSub`) and
+   * exists. The live exact-team roster authorises the stable-reference join and
    * is what lets the Members page show each person beside the agents they
    * steward, without Nessie storing any second copy of UOA's roster.
    */
   app.get('/api/team/members', async (request, reply) =>
     relayPage(request, reply, async (team, actorContext, subjectDeps) => {
-      const page = await listTeamMembers(team, RosterQuerySchema.parse(request.query), subjectDeps)
-      const localIdBySub = await resolveLocalUserIdsByUoaSub(
-        deps.prisma,
-        actorContext.tenant.organizationId,
-        page.items.map((member) => member.uoaSub),
-      )
-      return {
-        ...page,
-        items: page.items.map((member) => {
-          const userId = localIdBySub.get(member.uoaSub)
-          return userId ? { ...member, userId } : member
-        }),
-      }
+      return listTeamMembersWithLocalReferences(deps.prisma, {
+        team, identity: actorContext.actionContext.uoaIdentity, query: RosterQuerySchema.parse(request.query),
+      }, subjectDeps)
     }))
 
   app.get('/api/team/members/candidates', async (request, reply) =>
@@ -291,11 +279,9 @@ export const registerTeamMembersRoutes = (
    * so `GET /api/users/:userId/avatar` (keyed by a Nessie user id) cannot serve
    * people who have no local row.
    *
-   * The roster-membership check is load-bearing, not a formality: UOA's
-   * `/domain/users/:sub/avatar` answers for **any** subject the domain hash can
-   * see, so relaying without it would hand any member the picture of anybody in
-   * the whole UOA domain, one guessed subject at a time. It reuses the roster
-   * read the Members page is served from, briefly cached per team.
+   * UOA authorises the exact team/person read using the original caller's
+   * subject assertion. No partial roster or second membership cache grants
+   * avatar access, including for people beyond the first roster page.
    */
   app.get<{ Params: { uoaSub: string } }>(
     '/api/team/members/:uoaSub/avatar',
@@ -311,12 +297,8 @@ export const registerTeamMembersRoutes = (
       const { uoaSub } = request.params
       let image: UoaAvatarImage | null = null
       try {
-        if (!(await isTeamRosterSubject(team, uoaSub, rosterDeps))) {
-          // Deliberately the same answer as "this person has no picture": a
-          // caller learns nothing about subjects outside their team.
-          return sendAvatarNotFound(reply, NOT_IN_TEAM_MESSAGE)
-        }
-        image = await fetchUoaUserAvatar(uoaSub, rosterDeps)
+        image = await fetchUoaTeamPersonAvatar({ ...team, subject: uoaSub },
+          await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps))
       } catch (error) {
         if (sendMemberManagementError(request, reply, error, 'team')) return reply
         if (error instanceof UoaAvatarUnavailableError) {

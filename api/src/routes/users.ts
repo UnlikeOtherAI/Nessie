@@ -56,7 +56,7 @@ export const registerUserRoutes = (
   } = deps
 
   /**
-   * The organisation's people directory. Any authenticated member may read it,
+   * The selected team's people directory. Any authenticated member may read it,
    * because every doorway that addresses a person — the DM `+` picker, the
    * sidebar, search, @mentions, project and watcher pickers — is built on it.
    * The response is shaped by the caller's role: an owner or admin receives the
@@ -112,7 +112,7 @@ export const registerUserRoutes = (
       }
     }
 
-    const users = await listUsersForOrganization(prisma, organizationId)
+    const users = await listUsersForOrganization(prisma, organizationId, selectedTeamIdOf(actorContext.tenant))
     return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
   })
 
@@ -209,6 +209,10 @@ export const registerUserRoutes = (
 
       return reply.code(201).send(createApiResponse(UserRecordSchema.parse(user)))
     } catch (error) {
+      if (error instanceof Error && error.message === 'CHANNEL_NOT_IN_TEAM') {
+        sendApiError(reply, 400, 'CHANNEL_NOT_IN_TEAM', 'Select channels in the current team.')
+        return reply
+      }
       if (error instanceof Error && error.message === 'USER_ALREADY_EXISTS') {
         sendApiError(reply, 409, 'USER_ALREADY_EXISTS', 'A user with that email already exists')
         return reply
@@ -257,7 +261,9 @@ export const registerUserRoutes = (
       if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
-    const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
+    const updated = await getOrganizationUserRecord(
+      prisma, organizationId, userId, selectedTeamIdOf(actorContext.tenant),
+    )
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 
@@ -295,7 +301,9 @@ export const registerUserRoutes = (
       if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
-    const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
+    const updated = await getOrganizationUserRecord(
+      prisma, organizationId, userId, selectedTeamIdOf(actorContext.tenant),
+    )
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 
@@ -322,7 +330,9 @@ export const registerUserRoutes = (
       requestId: actorContext.actionContext.requestId,
       userId,
     })
-    const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
+    const updated = await getOrganizationUserRecord(
+      prisma, organizationId, userId, selectedTeamIdOf(actorContext.tenant),
+    )
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 

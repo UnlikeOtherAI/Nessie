@@ -1,5 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
-import { listTeamsForOrganization, readUoaOrganizationTeam } from '@nessie/team-admin'
+import { listTeamsForOrganization, readUoaOrganizationTeam,
+  listTeamMembersWithLocalReferences, listOrganisationMembersWithLocalReferences } from '@nessie/team-admin'
 import { isAdminActor, isOwnerActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
@@ -8,7 +9,6 @@ import {
   type LocalRosterPermissions,
   type PeopleQuery,
   type PersonTeam,
-  type ProviderPerson,
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -21,10 +21,6 @@ import {
   type OrganizationTeam,
 } from '../services/people-roster.js'
 import {
-  listOrganisationMembers,
-  listTeamMembers,
-  resolveLocalUserIdsByUoaSub,
-  withUoaOrgRosterSubjectAssertion,
   withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
@@ -104,17 +100,6 @@ export const registerPeopleRoutes = (
     // Admission already read this person's `/org/me` for this request; the
     // administration check and the team directory reuse that one fresh read.
     const readDeps: UoaRosterDeps = { ...rosterDeps, uoaReadScope: requestUoaReadOf(actorContext) }
-    const withLocalIds = async (items: ProviderPerson[]): Promise<ProviderPerson[]> => {
-      const localIdBySub = await resolveLocalUserIdsByUoaSub(
-        prisma,
-        organizationId,
-        items.map((member) => member.uoaSub),
-      )
-      return items.map((member) => {
-        const userId = localIdBySub.get(member.uoaSub)
-        return userId ? { ...member, userId } : member
-      })
-    }
 
     if (team) {
       if (!team.externalTeamId || team.externalOrgId !== externalOrgId) {
@@ -124,11 +109,13 @@ export const registerPeopleRoutes = (
       const target = { externalOrgId, externalTeamId: team.externalTeamId }
       const proof = await withUoaRosterSubjectAssertion(target, identity, rosterDeps)
       const [page, liveTeam] = await Promise.all([
-        listTeamMembers(target, { status, ...pageQuery(query) }, proof),
+        listTeamMembersWithLocalReferences(prisma, {
+          team: target, identity, query: { status, ...pageQuery(query) },
+        }, proof),
         readUoaOrganizationTeam(target, proof),
       ])
       return createApiResponse({
-        items: await withLocalIds(page.items),
+        items: page.items,
         permissions: page.permissions,
         source: 'provider' as const,
         team: { id: team.id, name: liveTeam.name },
@@ -154,16 +141,13 @@ export const registerPeopleRoutes = (
       return memberships.membershipsBySubject({ externalOrgId, identity, rosterDeps, teams })
     }
     const [page, teamsBySubject] = await Promise.all([
-      (async () => listOrganisationMembers(
-        externalOrgId,
-        { status, ...pageQuery(query) },
-        await withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps),
-      ))(),
+      listOrganisationMembersWithLocalReferences(prisma, {
+        externalOrgId, identity, query: { status, ...pageQuery(query) },
+      }, rosterDeps),
       teamsOfEachPerson(),
     ])
-    const items = await withLocalIds(page.items)
     return createApiResponse({
-      items: items.map((member) => ({ ...member, teams: teamsBySubject.get(member.uoaSub) ?? [] })),
+      items: page.items.map((member) => ({ ...member, teams: teamsBySubject.get(member.uoaSub) ?? [] })),
       permissions: page.permissions,
       source: 'provider' as const,
     }, page.meta)

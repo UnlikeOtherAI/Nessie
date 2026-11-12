@@ -15,11 +15,10 @@ import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   renameUoaOrganization,
-  resolveUoaRosterTeam,
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion,
+  withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 import {
@@ -67,30 +66,14 @@ export const registerOrganizationRoutes = (
     })
     if (!organization?.externalOrgId) return input.name
 
-    // The assertion UOA verifies names the caller's active org AND team, so the
-    // relay needs the session team's UOA mapping — and it must be a mapping of
-    // *this* organisation, never a team the session drifted onto.
-    const team = await resolveUoaRosterTeam(prisma, {
-      organizationId: input.organizationId,
-      teamId: input.actorContext.tenant.teamId ?? input.actorContext.actionContext.teamId,
-    })
-    if (!team || team.externalOrgId !== organization.externalOrgId) {
-      sendApiError(
-        reply,
-        403,
-        'UOA_SESSION_REQUIRED',
-        'This organisation is managed by UnlikeOtherAI. Sign in with UnlikeOtherAI and select '
-          + 'this team to rename it.',
-      )
-      return null
-    }
-
+    // Organisation admission deliberately removes selected product context.
+    // Bind the original caller to this exact organisation, without a team fallback.
     try {
       return await renameUoaOrganization(
-        team,
+        { externalOrgId: organization.externalOrgId },
         input.name,
-        await withUoaRosterSubjectAssertion(
-          team,
+        await withUoaOrgRosterSubjectAssertion(
+          organization.externalOrgId,
           input.actorContext.actionContext.uoaIdentity,
           rosterDeps,
         ),
@@ -265,12 +248,9 @@ export const registerOrganizationRoutes = (
     }
 
     // A rename of a UOA-bound organisation is UOA's write, not ours. It is
-    // relayed BEFORE the local row is touched: `Organization.name` is a mirror
-    // of UOA's `orgName`, and a local-only write both left every other product
-    // (UOA's own team chooser included) on the old name and was reverted
-    // by the next login's directory sync. A refusal or outage upstream
-    // therefore changes nothing locally.
-    let mirroredName = body.name
+    // relayed before local product settings are touched. Its name remains live
+    // UOA data; a refusal or outage leaves local settings unchanged.
+    let localName = body.name
     if (body.name !== undefined) {
       const relayed = await renameOnUnlikeOtherAI(request, reply, {
         actorContext,
@@ -278,7 +258,7 @@ export const registerOrganizationRoutes = (
         organizationId,
       })
       if (relayed === null) return reply
-      mirroredName = relayed
+      localName = relayed
     }
 
     // Each field is optional; only apply what was sent so a name-only PATCH
@@ -286,7 +266,7 @@ export const registerOrganizationRoutes = (
     const organization = await prisma.organization.update({
       where: { id: organizationId },
       data: {
-        ...(!organizationBinding.externalOrgId && mirroredName !== undefined ? { name: mirroredName } : {}),
+        ...(!organizationBinding.externalOrgId && localName !== undefined ? { name: localName } : {}),
         ...(body.logoAttachmentId !== undefined ? { logoAttachmentId: body.logoAttachmentId } : {}),
         ...(body.stripImageMetadata !== undefined
           ? { stripImageMetadata: body.stripImageMetadata }

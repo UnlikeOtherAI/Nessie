@@ -627,6 +627,12 @@ cover original proof, reviewed cleanup, canonical readers and refresh custody.
 
 ## Live identity reader projection
 
+Selected-team directory joins, stable-reference roster readers, complete sharing
+selectors, scoped person avatars, organisation-only rename admission and default
+Check access custody wiring use `test:tenancy-identity` on API and admin through
+Turbo. See [tenancy directory verification](tenancy-directory.md) for the database,
+browser doorways and remaining manual checks.
+
 Canonical person readers and saved-action gates are listed in
 [UOA authority gates](uoa-authority-gates.md#live-identity-reader-projection).
 

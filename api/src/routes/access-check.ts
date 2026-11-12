@@ -10,6 +10,7 @@ import {
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -41,11 +42,14 @@ const NOT_FOUND = {
 
 export type SystemAdminAuthority = (actor: AuthorizedActionContext) => Promise<boolean>
 
-const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
+const liveSystemAdminAuthority = (
+  deps: RouteDeps, transport: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>,
+): SystemAdminAuthority => async (actor) => {
   if (!actor.actionContext.uoaIdentity) return false
   try {
     return await readUoaSystemAdminCapability(
       actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity,
+      { ...transport, assuranceResolver: deps.uoaAssuranceResolver },
     )
   } catch (error) {
     if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) return false
@@ -56,8 +60,10 @@ const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
 export const registerAccessCheckRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  authorizeSystemAdmin: SystemAdminAuthority = liveSystemAdminAuthority,
+  authority?: SystemAdminAuthority,
+  transport: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'> = {},
 ): void => {
+  const authorizeSystemAdmin = authority ?? liveSystemAdminAuthority(deps, transport)
   app.get('/api/accounts/access-check-capability', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

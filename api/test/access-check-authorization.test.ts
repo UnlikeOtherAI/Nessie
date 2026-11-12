@@ -6,6 +6,7 @@ import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import { registerAccessCheckRoutes, type SystemAdminAuthority } from '../src/routes/access-check.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { actorContextFor, externalOrgId, json, rosterDeps, withUoaEnv } from './uoa-team-members-fixture.js'
 
 const harness = async (roles: string[], authority?: SystemAdminAuthority) => {
   const app = Fastify()
@@ -67,4 +68,47 @@ test('an unavailable UOA authority fails closed with a retryable error', async (
     assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
     assert.doesNotMatch(response.body, /private upstream detail/)
   }
+})
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('the default authorizer uses application custody and rechecks live platform authority', async () => {
+  await withUoaEnv(async () => {
+    let allowed = true
+    let unavailable = false
+    let reads = 0
+    const transport = rosterDeps([], call => {
+      assert.equal(new URL(call.url).pathname, '/org/me')
+      reads += 1
+      return unavailable ? json({ error: 'unavailable' }, 503)
+        : json({ org: { org_id: externalOrgId }, system_admin: allowed })
+    })
+    const app = Fastify()
+    registerAccessCheckRoutes(app, {
+      requireActorContext: () => actorContextFor(['member']),
+      requireUserActor: () => true,
+      uoaAssuranceResolver: transport.assuranceResolver,
+    } as unknown as RouteDeps, undefined, {
+      fetchImpl: transport.fetchImpl, resolveHost: transport.resolveHost,
+    })
+    try {
+      const capability = '/api/accounts/access-check-capability'
+      const granted = await app.inject({ url: capability })
+      assert.equal(granted.statusCode, 200, granted.body)
+      assert.deepEqual(granted.json().data, { allowed: true })
+      const diagnostic = await app.inject({ url })
+      assert.equal(diagnostic.statusCode, 404, diagnostic.body)
+      assert.equal(diagnostic.json().error.code, 'ACCOUNT_NOT_FOUND')
+      assert.equal(reads, 2, 'the default path asks UOA again for the diagnostic')
+      allowed = false
+      assert.deepEqual((await app.inject({ url: capability })).json().data, { allowed: false })
+      assert.equal((await app.inject({ url })).statusCode, 403)
+      unavailable = true
+      for (const path of [url, capability]) {
+        const response = await app.inject({ url: path })
+        assert.equal(response.statusCode, 503, response.body)
+        assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+      }
+    } finally { await app.close() }
+  })
 })

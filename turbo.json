@@ -9,6 +9,7 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js",
     "executor/scripts/compile.mjs", "executor/tsconfig.base.json"],
   "tasks": {
+    "test:tenancy-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:smoke-diagnostics": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:scoped-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:github-ci": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

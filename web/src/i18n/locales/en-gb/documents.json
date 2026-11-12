@@ -146,7 +146,7 @@
       "title": "Share a document from My Documents",
       "steps": [
         "Right-click the document, file or folder and choose <strong>Sharing…</strong>.",
-        "Choose a person in <strong>Add a person…</strong>.",
+        "Choose a person from your current team in <strong>Add a person…</strong>. The picker loads the complete active team list, including people on later pages of the People roster.",
         "Choose <strong>Can view</strong> to let them read and download it, or <strong>Can edit</strong> to let them change it too.",
         "Press <strong>Done</strong>. They see it straight away under <strong>Shared with me</strong>; nobody has to approve it."
       ],
