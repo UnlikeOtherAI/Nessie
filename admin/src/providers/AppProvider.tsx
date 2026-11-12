@@ -24,10 +24,10 @@ import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
 import { teamArchiveReceiptBasename } from '../lib/team-archive'
 
-// DesktopWindowFrame wraps the router rather than a layout: on the frameless
-// Windows and Linux shells the window controls and the resize border have to
-// exist on the sign-in screen too, and every route the shell can land on. It
-// renders `children` untouched on macOS and on the web.
+// DesktopWindowFrame wraps everything the app draws, the entry stage included:
+// on the frameless Windows and Linux shells the window controls, the drag area
+// and the resize border have to exist on every screen the shell can show, and
+// a wait is one of them. It renders `children` untouched on macOS and on the web.
 type AppRouter = ReturnType<typeof createAppRouter>
 type RouterSlot = { current: AppRouter | null }
 
@@ -56,9 +56,11 @@ export const AppProvider = () => {
     <ShellEnvironmentProvider>
       <QueryProvider>
         <AuthSessionProvider onHandoffConsumed={consumeTenantHandoff}>
-          <EntryStageProvider>
-            <TenantRouterBootstrap router={router} />
-          </EntryStageProvider>
+          <DesktopWindowFrame>
+            <EntryStageProvider>
+              <TenantRouterBootstrap router={router} />
+            </EntryStageProvider>
+          </DesktopWindowFrame>
         </AuthSessionProvider>
       </QueryProvider>
     </ShellEnvironmentProvider>
@@ -141,11 +143,9 @@ const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
                 <LocalizationProvider pending={<AppearancePending />}>
                   <FontScaleProvider>
                     <FocusModeProvider>
-                      <DesktopWindowFrame>
-                        <TenantHostGate>
-                          <RouterProvider router={router} />
-                        </TenantHostGate>
-                      </DesktopWindowFrame>
+                      <TenantHostGate>
+                        <RouterProvider router={router} />
+                      </TenantHostGate>
                     </FocusModeProvider>
                   </FontScaleProvider>
                 </LocalizationProvider>

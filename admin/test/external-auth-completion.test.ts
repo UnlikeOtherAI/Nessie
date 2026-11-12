@@ -379,3 +379,117 @@ test('replacement during source restoration keeps the newer attempt and does not
   assert.equal(recoveries, 0)
   assert.deepEqual(readPendingExternalAuth(), newer)
 })
+
+const ACTIVE_HANDOFF = 'https://acme.nessie.example/design/channels#nessie-handoff=proof'
+const signedInto = (label: string): SessionPayload => ({
+  ...payload(),
+  me: { uoaTeams: [
+    { organizationId: 'org', teamId: 'other', label: 'Other team', active: false },
+    { organizationId: 'org', teamId: 'design', label, active: true, avatarImageUrl: 'https://images.example/design.png' },
+  ] } as unknown as SessionPayload['me'],
+  tenantHandoff: { url: ACTIVE_HANDOFF },
+})
+
+test('a sign-in on the shared entry asks for the address of the team it signs into and leaves for it', async () => {
+  const state = await seedPending({})
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntry: true,
+    callback: envelope('code', state).callback,
+    login: async (value) => {
+      sent.push(value)
+      return signedInto('Design')
+    },
+  })
+  assert.deepEqual(sent.map((value) => [value.activeTeamHandoff, value.browserHandoff]), [[true, undefined]])
+  assert.deepEqual(result, {
+    claimed: true, outcome: 'completed', returnPath: '/channels', tenantHandoffUrl: ACTIVE_HANDOFF,
+    openingTeam: { name: 'Design', imageUrl: 'https://images.example/design.png' },
+  })
+})
+
+test('a named team address wins over the shared entry, and names the team the exchange signed into', async () => {
+  const state = await seedPending({})
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntry: true,
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+    login: async (value) => {
+      sent.push(value)
+      return { ...signedInto('Design'), tenantHandoff: { url: HANDOFF } }
+    },
+  })
+  assert.deepEqual(sent.map((value) => [value.activeTeamHandoff, value.browserHandoff]),
+    [[undefined, { targetUrl: TENANT_RETURN }]])
+  assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : null, HANDOFF)
+  assert.deepEqual(result.outcome === 'completed' ? result.openingTeam : null,
+    { name: 'Design', imageUrl: 'https://images.example/design.png' })
+})
+
+test('the active team is asked for only by a plain sign-in that lands on the team landing', async () => {
+  // A local install or a native shell is not the shared entry.
+  for (const sharedEntry of [false, undefined]) {
+    const state = await seedPending({})
+    const sent: Record<string, unknown>[] = []
+    const result = await complete({
+      ...(sharedEntry === undefined ? {} : { sharedEntry }),
+      callback: envelope('code', state).callback,
+      login: async (value) => { sent.push(value); return signedInto('Design') },
+    })
+    assert.equal(sent[0]?.activeTeamHandoff, undefined)
+    assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' },
+      'an unrequested handoff is never followed')
+  }
+  // Any other arrival is routed on this origin first.
+  for (const pending of [{ returnPath: '/settings/security' }, { successPath: '/billing/region' }]) {
+    const state = await seedPending(pending)
+    const sent: Record<string, unknown>[] = []
+    const result = await complete({
+      sharedEntry: true,
+      callback: envelope('code', state).callback,
+      login: async (value) => { sent.push(value); return signedInto('Design') },
+    })
+    assert.equal(sent[0]?.activeTeamHandoff, undefined, JSON.stringify(pending))
+    assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : 'none', undefined)
+    assert.equal(result.outcome === 'completed' ? result.openingTeam : 'none', undefined)
+  }
+})
+
+test('an added account never asks for a team address', async () => {
+  const state = await seedPending({ addAccount: true })
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntry: true,
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+    addAccount: async (value) => { sent.push(value) },
+  })
+  assert.deepEqual(sent.map((value) => [value.activeTeamHandoff, value.browserHandoff]), [[undefined, undefined]])
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
+})
+
+test('a team reauthorisation on the shared entry asks for the active team too', async () => {
+  const state = await seedPending({ targetTeam: { organizationId: 'org', teamId: 'design' } })
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntry: true,
+    callback: envelope('code', state).callback,
+    recovery: async (value) => { sent.push(value); return signedInto('Design') },
+  })
+  assert.equal(sent[0]?.activeTeamHandoff, true)
+  assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : null, ACTIVE_HANDOFF)
+})
+
+test('an answer that is not a handoff the browser may follow keeps the sign-in on this origin', async () => {
+  for (const tenantHandoff of [undefined, { url: 'http://acme.nessie.example/design/channels#nessie-handoff=proof' },
+    { url: 'https://acme.nessie.example/design/channels' }, { url: 'not a url' }]) {
+    const state = await seedPending({})
+    const result = await complete({
+      sharedEntry: true,
+      callback: envelope('code', state).callback,
+      login: async () => ({ ...signedInto('Design'), tenantHandoff } as SessionPayload),
+    })
+    assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' }, JSON.stringify(tenantHandoff))
+  }
+})

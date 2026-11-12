@@ -131,9 +131,7 @@ export const createEntryStageStore = (options: { releaseMs?: number } = {}) => {
       named = null
       publish()
     },
-    dispose: (): void => {
-      stopReleaseTimer()
-      listeners.clear()
-    },
+    /** Stops the departure clock. Holds and subscribers are their owners' to release. */
+    dispose: stopReleaseTimer,
   }
 }
