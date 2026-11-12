@@ -48,6 +48,7 @@
   "dev": {
     "title": "Dev’de izleyin ve yanıtlayın",
     "intro": "<strong>Dev</strong>, erişebildiğiniz her bilgisayardaki kodlama işini listeler: ajanların başlattığı işler ve sizin kendiniz başlattığınız işler. Bir oturumu açarak sohbetini ve düz bir komut penceresi için canlı ekranını görün.",
+    "first": "Bir bilgisayar bağlanana kadar Dev, bunu söyleyen tek bir ekran gösterir; ekranda <strong>Yönetici › Bilgisayarlar</strong>’a giden bir düğme bulunur. Nessie Computer’ı orada kurar ve makinenizi eklersiniz.",
     "sections": "Liste dört bölümden oluşur. <strong>Bilgisayarlar</strong>, her makineyi ve işinizin ne kadarının orada olduğunu gösterir; birini açarak okumalarını ve kendi bilgisayarlarınızda Claude Code ve Codex sınırlarını görün. <strong>Etkin oturumlar</strong>, çalışanları ve önce sizi bekleyen her şeyi gösterir. <strong>Boşta oturumlar</strong> ve <strong>Tamamlanan oturumlar</strong> katlanmış olarak başlar.",
     "rollout": "Dev, ekiplere aşamalı olarak ulaşıyor. Kenar çubuğunuzda henüz görmüyorsanız, <strong>Yönetici › Bilgisayarlar</strong>’ı açın, bilgisayarı seçin, ardından <strong>Oturumlar → İzle</strong>: aynı sayfadır, aynı düğmelerle."
   },

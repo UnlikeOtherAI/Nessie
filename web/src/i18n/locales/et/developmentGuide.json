@@ -48,6 +48,7 @@
   "dev": {
     "title": "Jälgi ja vasta jaotises Dev",
     "intro": "<strong>Dev</strong> loetleb kodeerimistöö igas arvutis, millele sul on ligipääs: töö, mille agendid alustasid, ja töö, mille sa ise alustasid. Ava seanss, et näha selle vestlust ja tavalise käsuaknal selle elavat ekraani.",
+    "first": "Kuni ükski arvuti pole ühendatud, näitab Dev üht ekraani, mis seda ütleb, koos nupuga, mis viib jaotisse <strong>Admin › Arvutid</strong>. Seal paigaldad Nessie Computeri ja lisad oma masina.",
     "sections": "Loend koosneb neljast osast. <strong>Arvutid</strong> näitab iga masinat ja seda, kui palju sinu tööst on selles; ava üks, et näha selle näite ja sinu enda arvutitel Claude Code'i ja Codexi piire. <strong>Aktiivsed seansid</strong> on see, mis töötab, koos kõigega, mis vajab sind esimesena. <strong>Passiivsed seansid</strong> ja <strong>Lõpetatud seansid</strong> algavad kokkuvoldituna.",
     "rollout": "Dev jõuab meeskondadeni etappide kaupa. Kui seda sinu külgribal veel ei ole, ava <strong>Admin › Arvutid</strong>, vali arvuti ja seejärel <strong>Seansid → Jälgi</strong>: see on sama leht, samade nuppudega."
   },

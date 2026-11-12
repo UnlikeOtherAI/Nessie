@@ -18,3 +18,10 @@ Release-note coverage includes lazy reads, combined PR entries, paging, failure
 and retry, English content with translated controls, and the centred 80% viewport
 cap with scrollable content and reachable decision buttons.
 Browser suites remain outside CI. See [admin release versions](../../standards/admin-releases.md).
+
+Run `node --test scripts/native-admin-update-menu.test.mjs` for update discovery,
+dismissal, restart, offline reopening and install retry. The test uses the actual
+cache client with an isolated worker transport. Run `pnpm --filter @nessie/admin test:e2e:update-menu` with the same environment
+variables for current-version hiding, dismissal, restart, menu reopening, failed
+installation and retry at desktop and phone widths. `NATIVE_ADMIN_CACHE_BEFORE=1`
+captures the base menu. The release-version journey also checks menu reopening.

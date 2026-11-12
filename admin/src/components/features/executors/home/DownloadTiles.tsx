@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
+import { GuideLink } from '../../../shared/GuideLink'
 import { DOWNLOAD_PAGE_URL } from './computer-downloads'
 import { OsGlyph } from './computer-glyphs'
 import { useComputerWords } from './computer-presentation'
@@ -73,11 +73,5 @@ export const WindowsDownloadTile = (props: TileProps) => {
  */
 export const AllDownloadsLink = () => {
   const { t } = useTranslation('computersHome')
-  return (
-    <a className="inline-flex w-fit items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline"
-      data-testid="all-downloads-link" href={DOWNLOAD_PAGE_URL} rel="noreferrer" target="_blank">
-      {t('download.page')}
-      <Icon name="arrowUpRight" size="sm" />
-    </a>
-  )
+  return <GuideLink href={DOWNLOAD_PAGE_URL} testId="all-downloads-link">{t('download.page')}</GuideLink>
 }

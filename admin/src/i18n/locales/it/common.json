@@ -424,5 +424,8 @@
     "instructions": "Per riordinare un elemento, premi Spazio, usa le frecce su e giù, quindi premi di nuovo Spazio per rilasciarlo o Esc per annullare.",
     "position": "{{name}}, posizione {{position}} di {{count}}.",
     "cancelled": "Spostamento annullato."
+  },
+  "setupDoorway": {
+    "action": "Configura in {{place}}"
   }
 }

@@ -66,11 +66,12 @@ test('all existing Admin destinations appear once in the new content groups', ()
 test('nested personal pages preserve their sidebar through links, cold starts and Back', () => {
   for (const nested of ['google/comms:one', 'accounts/mailbox:one', 'status/one', 'security/programs/one']) {
     const page = nested.split('/')[0]
+    const parent = page === 'security' ? 'security?tab=programs' : page
     const standalone = '/settings/' + nested
     const admin = personalSettingsPath(standalone, '/admin/personal/profile')
-    assert.equal(surfaceParent(admin)?.pathname, '/admin/personal/' + page)
-    assert.deepEqual(surfaceSeedChain(admin), ['/admin/personal/' + page, '/admin'])
-    assert.equal(surfaceParent(standalone)?.pathname, '/settings/' + page)
+    assert.equal(surfaceParent(admin)?.pathname, '/admin/personal/' + parent)
+    assert.deepEqual(surfaceSeedChain(admin), ['/admin/personal/' + parent, '/admin'])
+    assert.equal(surfaceParent(standalone)?.pathname, '/settings/' + parent)
     assert.equal(personalSettingsPath(standalone, '/settings/profile'), standalone)
     assert.equal(activeNavSection(standalone), null)
   }

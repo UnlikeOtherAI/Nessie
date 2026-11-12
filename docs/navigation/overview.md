@@ -128,6 +128,8 @@ on that existing Automations surface. Security retains its labelled Personal/Org
 is Access keys and its second is Nessie MCP; sessions or the audit log come
 last, with organisation SSO kept before the audit log. Existing key URLs
 redirect to the Access keys tab while preserving scope and status filters.
+Audit-entry links select `tab=audit` with their actor or action filter. Cold
+Back targets from audit entries and MCP credentials select their owning tab.
 Usage, customer billing and operational telemetry keep their existing
 separate routes, data and entitlement gates under the combined home.
 Computers is one shared Admin doorway because Admin and Your settings show the

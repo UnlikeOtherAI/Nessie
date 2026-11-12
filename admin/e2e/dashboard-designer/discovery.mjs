@@ -16,12 +16,25 @@ try {
       localStorage.setItem('nessie.theme.choice', 'nebula')
       localStorage.setItem('nessie.theme.applied', 'nebula')
     })
+    const auditEntry = {
+      id: 'audit-entry', actorId: ids.user, actorType: 'user', action: 'team.member_added',
+      createdAt: '2026-11-12T09:00:00.000Z', channelId: null, ipAddress: null, metadata: null,
+      outcome: 'success', projectId: ids.project, reason: null, requestId: 'audit-request',
+      resourceId: ids.team, resourceType: 'team', teamId: ids.team, userAgent: null,
+    }
     let added
     let failPreview = true
     await context.route('**/api/**', async route => {
       const request = route.request()
       const path = new URL(request.url()).pathname
-      if (path === '/api/secrets' || path === '/api/auth/sessions' || path.includes('/agent-access/credentials')) {
+      if (path === '/api/audit-log/audit-entry') return route.fulfill({ json: { data: auditEntry } })
+      if (path === '/api/audit-log') return route.fulfill({ json: { data: [auditEntry] } })
+      if (path === '/api/audit-log/summary') {
+        const groupBy = new URL(request.url()).searchParams.get('groupBy')
+        return route.fulfill({ json: { data: { groupBy, entries: [{ count: 1,
+          key: groupBy === 'actorId' ? ids.user : auditEntry.action }] } } })
+      }
+      if (path === '/api/secrets'  || path === '/api/auth/sessions' || path.includes('/agent-access/credentials')) {
         return route.fulfill({ json: { data: [] } })
       }
       if (path === `/api/dashboards/${ids.dashboard}` && failPreview) {
@@ -117,6 +130,25 @@ try {
       await page.getByRole('button', { name: 'Add a key', exact: true }).click()
       await page.getByRole('dialog').waitFor()
       await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    }
+    for (const [linkName, filter, value, apiFilter] of [
+      [/^Everything .* did$/, 'actor', ids.user, 'actorId'],
+      [/^Every .* entry$/, 'action', auditEntry.action, 'action'],
+    ]) {
+      await page.goto(`${ADMIN_URL}/admin/security/audit/audit-entry`)
+      const link = page.getByRole('link', { name: linkName })
+      await link.waitFor()
+      await Promise.all([
+        page.waitForResponse(response => {
+          const url = new URL(response.url())
+          return url.pathname === '/api/audit-log' && url.searchParams.get(apiFilter) === value
+        }),
+        link.click(),
+      ])
+      const destination = new URL(page.url())
+      assert.equal(destination.searchParams.get('tab'), 'audit')
+      assert.equal(destination.searchParams.get(filter), value)
+      assert.equal(await page.getByRole('button', { name: 'Add a key', exact: true }).count(), 0)
     }
     let releaseComputer
     let accessReads = 0

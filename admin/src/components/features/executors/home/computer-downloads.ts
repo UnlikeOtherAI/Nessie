@@ -15,6 +15,12 @@ const LATEST = 'https://github.com/UnlikeOtherAI/nessie-computer/releases/latest
  */
 export const DOWNLOAD_PAGE_URL = 'https://nessie.works/download#computer'
 
+/** What Nessie Computer is and how agents use a computer: the guide a help rail and a doorway link. */
+export const COMPUTER_GUIDE_URL = 'https://nessie.works/docs/executors'
+
+/** Installing Nessie Computer and adding the machine to a team, app and command line: the guide the flow links. */
+export const COMPUTER_SETUP_GUIDE_URL = 'https://nessie.works/docs/executor-setup'
+
 /**
  * Where Nessie Computer can be downloaded from, as the Computers screens offer
  * it. There is no endpoint for this: it changes with a release, so it lives

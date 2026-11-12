@@ -40,10 +40,7 @@
     "pickBody": "Choisissez-en un dans la liste pour le suivre en direct.",
     "nothing": "Rien ne tourne pour l'instant",
     "nothingBody": "Le travail apparaît ici dès qu'un agent lance Claude Code, Codex ou une fenêtre de commande sur un ordinateur que vous pouvez atteindre — et de même pour le travail que vous y lancez vous-même.",
-    "browse": "Choisir une session",
-    "connect": "Connecter un ordinateur",
-    "connectTitle": "Connecter un ordinateur",
-    "connectBody": "Consultez le travail de Claude Code, Codex et du terminal sur un ordinateur connecté."
+    "browse": "Choisir une session"
   },
   "watch": {
     "back": "Retour à Dev",
@@ -336,7 +333,6 @@
       "autoPercentUsed": "Modèles Cursor",
       "apiPercentUsed": "Autres modèles"
     },
-    "connectBody": "Consultez le CPU, la mémoire et le disque de chaque ordinateur, ainsi que les quotas restants de vos forfaits Claude, Codex et autres services d’IA.",
     "accessDenied": "Vous n’avez pas accès aux mesures de {{computers}}.",
     "readingsFailed": "Impossible de charger les mesures de {{computers}}.",
     "accountsDenied": "Vous n’avez pas accès à ces données de compte.",
@@ -349,12 +345,10 @@
     "accountUnnamed": "Nom du compte indisponible",
     "accountUnknown": "Compte inconnu · affiché par ordinateur",
     "windowResetsIn": "{{window}} · réinitialisation dans",
-    "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez.",
-    "connectTitle": "Connectez un ordinateur pour voir ses mesures"
+    "accountReadFailed": "Impossible de lire les limites de {{program}} sur {{computer}}. Connectez-vous sur cet ordinateur et réessayez."
   },
   "ciPage": {
     "connectTitle": "Suivez vos vérifications GitHub",
-    "connect": "Connectez simplement GitHub",
     "connectDescription": "Connectez GitHub pour cette équipe, puis choisissez les dépôts à suivre.",
     "manageConnection": "Gérer la connexion GitHub",
     "reconnect": "Reconnectez GitHub pour cette équipe afin de voir les pull requests dont les vérifications ont échoué.",
@@ -426,5 +420,10 @@
       "not_started": "Codex n’a pas démarré. Votre assistant personnel explique pourquoi dans sa conversation.",
       "other": "Codex n’a pas démarré. Votre assistant personnel explique pourquoi dans sa conversation."
     }
+  },
+  "doorway": {
+    "title": "Connectez un ordinateur pour utiliser Dev",
+    "body": "Dev montre le travail de programmation en cours sur vos machines : sessions Claude Code, Codex et terminal, avec la charge de chaque machine et ce qu’il reste de vos forfaits d’IA. Pour apparaître ici, une machine a besoin de Nessie Computer : une petite application que vous installez sur votre Mac, votre PC ou votre machine Linux et que vous connectez à cette équipe.",
+    "guide": "Comment fonctionne Nessie Computer"
   }
 }

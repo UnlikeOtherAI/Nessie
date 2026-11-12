@@ -12,6 +12,7 @@
     "title": "Aktualizovat Nessie?",
     "description": "Je dostupná nová verze. Aktualizace znovu načte Nessie. Volba Teď ne ponechá současnou verzi.",
     "update": "Aktualizovat",
+    "menuAction": "Aktualizovat Nessie",
     "updating": "Aktualizuje se…",
     "failed": "Aktualizace se nedokončila. Vaše současná verze se nezměnila. Zkuste to znovu, nebo zvolte Teď ne a pokračujte v jejím používání.",
     "notNow": "Teď ne",

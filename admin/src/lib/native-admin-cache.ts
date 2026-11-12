@@ -9,7 +9,7 @@ type CacheStatus = {
   pinnedVersion?: string | null; cacheable?: boolean
 }
 type UpdateState = {
-  release: Release | null; updating: boolean; failed: boolean
+  release: Release | null; availableRelease?: Release | null; updating: boolean; failed: boolean
   currentVersion?: string | null; currentReleaseVersion?: string | null; apiFailure?: boolean
 }
 type Command = {
@@ -42,7 +42,7 @@ class CacheError extends Error {
   constructor(readonly code: string) { super(code) }
 }
 const publish = (next: UpdateState): void => {
-  snapshot = { ...next, currentVersion, currentReleaseVersion,
+  snapshot = { ...next, availableRelease: next.availableRelease ?? next.release, currentVersion, currentReleaseVersion,
     apiFailure: next.apiFailure ?? (next.release?.version === snapshot.release?.version && snapshot.apiFailure) }
   listeners.forEach((listener) => listener())
 }
@@ -186,10 +186,16 @@ export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual,
       if (captured !== epoch || snapshot.updating) return
       if (status.cacheable === false) return
       if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
+        // Discovery must not reset a decision or retry error already on screen.
+        if (snapshot.release?.version === release.version) return
         if (apiFailure && recoveryPrompts.has(release.version)) return
         if (apiFailure) recoveryPrompts.add(release.version)
         publish({ release, updating: false, failed: false, apiFailure })
-      } else if (reloadIfCurrent) window.location.reload()
+      } else {
+        if (release.version === currentVersion) publish(EMPTY)
+        else if (snapshot.release?.version !== release.version) publish({ ...EMPTY, availableRelease: release })
+        if (reloadIfCurrent) window.location.reload()
+      }
     } catch { if (captured === epoch && reloadIfCurrent) window.location.reload() }
   })()
   const check = { epoch: captured, manual, apiFailure, promise: work }
@@ -208,8 +214,14 @@ export const dismissNativeAdminUpdate = async (): Promise<void> => {
   const captured = ++epoch
   try {
     await command({ action: 'dismiss', version: release.version })
-    if (epoch === captured) publish(EMPTY)
+    if (epoch === captured) publish({ ...EMPTY, availableRelease: release })
   } catch { if (epoch === captured) publish({ release, updating: false, failed: true }) }
+}
+/** Reopen the known candidate without requiring another successful network check. */
+export const showNativeAdminUpdate = (): void => {
+  if (!snapshot.availableRelease || snapshot.updating) return
+  ++epoch
+  publish({ release: snapshot.availableRelease, updating: false, failed: false })
 }
 export const acceptNativeAdminUpdate = async (): Promise<void> => {
   const release = snapshot.release
