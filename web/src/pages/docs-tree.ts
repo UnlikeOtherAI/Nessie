@@ -52,6 +52,16 @@ export const docsHomePage = (): Page => build().home
 export const docsCategoryCopy = (get: CopyGetter, category: DocsCategory) =>
   get('pageMeta').docs.categories[category]
 
+/**
+ * A page outside the docs that a category's section on the docs home leads
+ * with. The Computers guides all begin with installing an app, and the
+ * download page is where that is done.
+ */
+const DOORWAYS: Partial<Record<DocsCategory, string>> = { computers: '/download' }
+
+export const docsDoorway = (category: DocsCategory): Page | null =>
+  pages.find((page) => page.path === DOORWAYS[category]) ?? null
+
 /** The docs home's section for a category, so a category is a place a link can land. */
 export const docsCategoryHref = (category: DocsCategory) => `/docs#docs-${category}`
 

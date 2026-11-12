@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 import { useCopy, type Catalogs } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
+import { DownloadCard } from './docs-card'
 
 type Installation = Catalogs['installation']
 
@@ -147,6 +148,8 @@ export const InstallationPage = () => {
           text={copy.needs.intro}
         />
       </p>
+      {/* The apps a person installs are not this guide's subject; this is where they are. */}
+      <DownloadCard />
       <ul>
         {copy.needs.items.map((item) => (
           <li key={item}><Rich text={item} /></li>

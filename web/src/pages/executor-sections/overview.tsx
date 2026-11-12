@@ -2,6 +2,7 @@
 import { Fragment } from 'react'
 
 import { useCopy } from '../../i18n/catalog'
+import { DownloadCard } from '../docs-card'
 import { Para, Table } from './parts'
 
 /** Operation names are protocol identifiers; the catalog keys the words about each. */
@@ -24,6 +25,7 @@ export const ExecutorOverview = () => {
       <h2 id="what-it-is">{what.heading}</h2>
       <Para text={what.agentHasNoComputer} />
       <Para text={what.daemon} />
+      <DownloadCard />
       <Para text={what.isNot} />
       <Para text={what.development} />
 
