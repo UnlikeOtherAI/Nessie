@@ -218,8 +218,9 @@ $COMPOSE up -d`}</Sample>
 
       <Domain copy={copy.domain} />
 
-      <h2>{copy.upgrading.heading}</h2>
+      <h2 id="upgrading">{copy.upgrading.heading}</h2>
       <p><Rich text={copy.upgrading.steps} /></p>
+      <p><Rich text={copy.upgrading.appUpdate} /></p>
       <p><Rich text={copy.upgrading.tested} /></p>
       <p><Rich text={copy.upgrading.parked} /></p>
       <p className="n-placeholder">{copy.upgrading.backupGap}</p>

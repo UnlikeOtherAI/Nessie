@@ -12,6 +12,7 @@
     "title": "Update Nessie?",
     "description": "A new version is available. Update reloads Nessie. Not now keeps your current version.",
     "update": "Update",
+    "menuAction": "Update Nessie",
     "updating": "Updating…",
     "failed": "The update did not finish. Your current version has not changed. Try again, or choose Not now to keep using it.",
     "notNow": "Not now",
