@@ -6,7 +6,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createCanonicalUoaAuthorityFixture } from './canonical-uoa-authority.js'
 
 /** Product references only; every person and membership comes from the signed UOA fixture. */
-export const seedRunConversationAuthority = async (t: TestContext) => {
+export const seedRunConversationAuthority = async (t: TestContext, options: { privateAgent?: boolean } = {}) => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
   const users = await Promise.all(['Owner', 'Colleague', 'Administrator', 'Other team'].map(async name => {
@@ -49,12 +49,13 @@ export const seedRunConversationAuthority = async (t: TestContext) => {
     assert.ok(prepared.actorContext)
     return prepared.actorContext
   }
+  const agent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    name: 'Scoped helper', visibility: options.privateAgent ? 'private' : 'team', ownerUserId: owner.id } })
   const channel = await prisma.channel.create({ data: { organizationId: organization.id,
     projectId: project.id, teamId: team.id, label: 'Private work', slug: `private-${randomUUID()}`,
+    ...(options.privateAgent ? { type: 'dm', dmKey: `agent:${organization.id}:${owner.id}:${agent.id}` } : {}),
     visibility: 'private', members: { create: { userId: owner.id } } } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
-    name: 'Private helper', visibility: 'private', ownerUserId: owner.id } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   return { prisma, organization, project, team, otherTeam, owner, colleague, admin, foreign,
     authority, actorFor, channel, thread, agent, people }

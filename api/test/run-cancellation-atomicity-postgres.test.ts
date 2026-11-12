@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { requestRunCancellation } from '../src/services/runs.js'
 import { cleanupWaitingCard, seedWaitingCard } from './agent-card-waiting-fixture.js'
@@ -19,6 +20,7 @@ for (const failure of ['ApprovalRequest', 'AgentCard', 'Task', 'TaskEvent', null
       teamId: seed.team.id, channelId: seed.channel.id, agentId: seed.agent.id, runId: seed.run.id,
       action: 'tool.invoke', toolName: 'message_send', requesterId: seed.agent.id,
       reason: 'Awaiting a decision', context: {},
+      continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
     } })
     const input = { organizationId: seed.organization.id, teamId: seed.team.id, runId: seed.run.id,
       cancelledByUserId: seed.user.id, sourceActor: seed.actorContext }

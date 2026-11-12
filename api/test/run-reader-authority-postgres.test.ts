@@ -20,7 +20,7 @@ const makeRun = async (f: Fixture, status: RunStatus, threadId = f.thread.id, ag
 }
 
 dbTest('original UOA private owner can list, pause, stop, restart and continue without membership mirrors', async t => {
-  const f = await seedRunConversationAuthority(t)
+  const f = await seedRunConversationAuthority(t, { privateAgent: true })
   const { prisma, organization, team, owner } = f
   const actor = await f.actorFor()
   const running = await makeRun(f, 'running')
@@ -50,7 +50,7 @@ dbTest('original UOA private owner can list, pause, stop, restart and continue w
 })
 
 dbTest('run reader rejects copied, foreign-user, foreign-team and revoked UOA originals', async t => {
-  const f = await seedRunConversationAuthority(t)
+  const f = await seedRunConversationAuthority(t, { privateAgent: true })
   const actor = await f.actorFor()
   const run = await makeRun(f, 'running')
   const scope = { organizationId: f.organization.id, teamId: f.team.id, userId: f.owner.id }
