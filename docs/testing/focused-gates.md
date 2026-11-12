@@ -963,3 +963,15 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Run and conversation authority
+
+Run `pnpm exec turbo run test:run-conversation-authority --filter=@nessie/api --concurrency=2`
+with a migrated isolated `DATABASE_URL`, `TZ=UTC` and the test encryption ring.
+The [run and conversation guide](run-conversation-authority.md) covers UOA run
+ownership, conversation filtering before list limits, live/replay delivery,
+schedule-owner recovery, channel members, atomic cancellation and the real
+browser flows. The coding-session delivery evaluator is supplied at composition.
+Run `pnpm exec turbo run test:push-authority --filter=@nessie/worker --concurrency=2`
+for the original-endpoint session push and retry regressions. The API gate also
+covers session bell lists, totals, unread counts and read updates.

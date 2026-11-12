@@ -174,11 +174,15 @@ exchange the moment a request opens or settles, so that takes both inside one
 exchange. Nobody else is alerted: only the owner can act on a session. A session found
 already open on the computer belongs to its own app, where its owner is sitting,
 so it never alerts; a session first seen in a report alerts only for a wait.
-The owner is alerted only while they may still watch the session, and the row
-records the team they watch it from (`metadata.teamId`).
+The row is a product-grant candidate and records its selected team
+(`metadata.teamId`). Reading or delivering it must still admit the original
+human and exact session.
 
-**The bell.** `visibleUserAlertWhere` shows a row to the computer's pairing
-owner while the computer is theirs, private, not removed or revoked. A `waiting`
+**The bell.** `visibleUserAlertWhere` selects candidate rows for the computer's
+pairing owner while the computer is theirs, private, not removed or revoked.
+`codingSessionAlertWhere` also applies `canReadExecutorHostSession` with the
+request's existing original actor before lists, totals, unread counts and read
+updates. Candidate rows never replace current human and exact-session access. A `waiting`
 row shows only while the session still waits on something answerable, so
 answering it — from Nessie or at the computer — clears it with nothing to
 delete; the others are history and stay. The team arm matches
@@ -190,9 +194,12 @@ the names read when the bell is. The row opens `/dev/:executorId/:sessionId`.
 row's event key as its idempotency key. The worker
 (`handleExecutorSessionAlertPush`) re-reads the row — a wait answered before the
 job ran rings nothing — and rings the owner's devices through the shared push
-delivery, admitted per endpoint against the computer
-(`authorityTarget: { kind: 'executor_session' }`: the pairing owner, in the
-alert's team) and claimed per device under `push:<eventKey>`. The copy is
+delivery, admitted per endpoint against the exact computer and session
+(`authorityTarget: { kind: 'executor_session', executorId, sessionId, teamId }`).
+Each provider attempt, including a retry, prepares the receiving endpoint's
+captured original custody and checks current session access. A later login
+cannot supply replacement authority. The job must match its alert's computer,
+session and reason, and is claimed per device under `push:<eventKey>`. The copy is
 generic — "A coding session needs your answer", "…finished its turn",
 "…failed", "…ended" — because it reaches a lock screen. Global push off, focus
 mode and quiet hours apply, and so does the person's own switch,

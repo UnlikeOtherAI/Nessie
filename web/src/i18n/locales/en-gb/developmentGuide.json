@@ -99,7 +99,7 @@
         "answer": "Paste it into its own field and save it. It goes straight to the computer, never appears in the conversation, and Nessie does not keep it"
       }
     ],
-    "alerts": "You hear about it when you are elsewhere: a notice with <strong>Open session</strong> while Nessie is open, and an entry in your bell when a session on your computer waits for you, finishes its turn, fails or closes. <strong>Settings › Notifications › Coding sessions</strong> turns the push notifications on your devices on or off."
+    "alerts": "You hear about it when you are elsewhere: a notice with <strong>Open session</strong> while Nessie is open, and an entry in your bell when a session on your computer waits for you, finishes its turn, fails or closes. Open the bell to return to the session. These notices appear only while you can still view that session in the selected team; queued device notifications check your access again before sending. <strong>Settings › Notifications › Coding sessions</strong> turns the push notifications on your devices on or off."
   },
   "words": {
     "title": "What the words mean",

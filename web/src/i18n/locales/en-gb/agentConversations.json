@@ -24,6 +24,7 @@
     "title": "Agents in a channel",
     "items": [
       "Add a shared agent to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>. Private agents work only in their owner’s private conversation.",
+      "To include a colleague, open the channel’s <strong>Members</strong>, find them under <strong>Add to channel</strong> and press <strong>Add</strong>. They must belong to your selected team. Adding them lets them read the channel’s history; it does not add them to another team.",
       "Mention the agent with <strong>@</strong> to ask it something. In a channel with other people, it answers in the reply thread under your message, so the main chat stays readable; in a conversation with only you, it answers in the main chat.",
       "While it is working from a message, that message carries a 👀 reaction.",
       "Without a mention, Jev, Nessie’s decision model, judges whether a message needs an agent at all. <strong>Details</strong> → <strong>How agents respond</strong> sets those choices for the channel: which reactions agents may use, and which decisions lead to follow-up work."
@@ -31,7 +32,7 @@
   },
   "watch": {
     "title": "Watch it work",
-    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>.",
+    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>. Run lists show only work in conversations you can read in the selected team. Owning an agent or administering the organisation does not reveal another person’s private conversation.",
     "figureAlt": "Two agents at work: each bubble shows the agent’s name, its latest thought, and pause and stop buttons",
     "figureCaption": "A working agent’s bubble, with pause and stop."
   },
@@ -52,6 +53,7 @@
     "steps": [
       "Press the stop button on the agent’s bubble in the conversation or the reply thread, or on its status on the agent’s page. The bubble also has a pause button.",
       "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action.",
+      "If it is queued or waiting for your answer or approval, Stop cancels that run and closes its pending cards. If the request fails, try Stop again; repeating it does not repeat the cancellation notice.",
       "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped."
     ],
     "document": "When an agent is writing a document live, the document has its own <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> keeps it writing in the background."

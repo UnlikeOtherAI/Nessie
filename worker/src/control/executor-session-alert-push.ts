@@ -61,11 +61,13 @@ const standingAlert = async (prisma: PrismaClient, payload: ExecutorSessionAlert
   const alert = await prisma.userAlert.findUnique({
     where: { userId_eventKey: { userId: payload.userId, eventKey: payload.eventKey } },
     select: { readAt: true, metadata: true, organizationId: true, kind: true,
+      executorId: true, executorSessionId: true,
       executorHostSession: { select: { pendingKind: true, pendingAnswerable: true } } },
   })
-  if (!alert || alert.kind !== 'executor_session' || alert.organizationId !== payload.organizationId) return null
+  if (!alert || alert.kind !== 'executor_session' || alert.organizationId !== payload.organizationId
+    || alert.executorId !== payload.executorId || alert.executorSessionId !== payload.sessionId) return null
   const metadata = ExecutorSessionAlertMetadataSchema.safeParse(alert.metadata)
-  if (!metadata.success) return null
+  if (!metadata.success || metadata.data.reason !== payload.reason) return null
   if (metadata.data.reason === 'waiting' && (alert.readAt
     || !alert.executorHostSession?.pendingKind || !alert.executorHostSession.pendingAnswerable)) return null
   return metadata.data
@@ -103,7 +105,8 @@ export const handleExecutorSessionAlertPush = async (
     notificationKey: `push:${payload.eventKey}`,
     // No push surface names a session page; the surface below is never read.
     bypassSurfaceSuppression: true,
-    authorityTarget: { kind: 'executor_session', executorId: payload.executorId, teamId: metadata.teamId },
+    authorityTarget: { kind: 'executor_session', executorId: payload.executorId,
+      sessionId: payload.sessionId, teamId: metadata.teamId },
     surface: { kind: 'ops_usage' },
     now: deps.now ?? (() => new Date()),
   })

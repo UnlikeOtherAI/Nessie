@@ -161,7 +161,7 @@ test(`a ${uoaIdentity ? 'UOA' : 'local'} member receives live replies until revo
   try {
     // The regression this guards: registering by thread id alone (a bare
     // string) leaves `viewer: null`, and `threadConnectionStillEntitled`
-    // treats a null viewer as "no recheck possible" — inert by construction.
+    // refuses delivery without that original viewer.
     assert.deepEqual(capturedAddSseInput, {
       kind: 'thread',
       organizationId: ORGANIZATION_ID,

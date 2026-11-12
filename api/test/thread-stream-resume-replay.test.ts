@@ -67,7 +67,7 @@ const createRecorder = (): Recorder => {
   }
 }
 
-type Seed = { agentId: string; organizationId: string; runId: string; threadId: string }
+type Seed = { agentId: string; channelId: string; organizationId: string; runId: string; threadId: string }
 
 // A thread needs its whole tenancy chain: `thread_stream_events` carries an FK
 // to `threads`, and the replay query reads the row back by thread id.
@@ -76,11 +76,12 @@ const seedThread = async (
 ): Promise<Seed> => {
   const seed: Seed = {
     agentId: randomUUID(),
+    channelId: randomUUID(),
     organizationId: randomUUID(),
     runId: randomUUID(),
     threadId: randomUUID(),
   }
-  const channelId = randomUUID()
+  const { channelId } = seed
   const projectId = randomUUID()
   const teamId = randomUUID()
   await query(
@@ -112,16 +113,23 @@ const seedThread = async (
 
 dbTest('a resumed thread stream replays every durable event above its watermark, skipping the live-only ones',
   async () => {
+    const userId = randomUUID()
+    let channelId = ''
     const hub = await createRealtimeHub({
       databaseUrl: databaseUrl!,
       poolMax: 3,
       poolMin: 0,
-      // Only consulted for a connection that carries a viewer; this one
-      // registers by thread id, exactly like `api-drain.test.ts`.
-      prisma: {} as unknown as PrismaClient,
+      // Admission is stubbed; persistence and LISTEN use the real database.
+      canAccessChannelEvent: async (scope) => scope.channelId === channelId && scope.userId === userId,
+      prisma: {
+        organization: { findUnique: async () => ({ externalOrgId: null }) },
+        organizationMember: { count: async () => 1 },
+        thread: { findUnique: async () => ({ channelId }) },
+      } as unknown as PrismaClient,
     })
     const query = (text: string, values: unknown[]) => hub.pool.query(text, values)
     const seed = await seedThread(query)
+    channelId = seed.channelId
 
     try {
       const runId = parseRunId(seed.runId)
@@ -162,7 +170,7 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       // The client saw the marker and the opener live, then its replica died.
       const recorder = createRecorder()
       const connection = await hub.addSseConnection(
-        seed.threadId,
+        { kind: 'thread', threadId: seed.threadId, organizationId: seed.organizationId, userId },
         recorder.sink,
         String(started.sequence),
       )

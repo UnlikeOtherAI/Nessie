@@ -27,6 +27,9 @@ export type RealtimeDeliveryEntitlements = {
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessExecutorEvent?: (input: DocumentDeliveryIdentity & { executorId: string }) => Promise<boolean>
+  canAccessCodingSessionEvent?: (input: DocumentDeliveryIdentity & {
+    executorId: string; sessionId: string
+  }) => Promise<boolean>
   canAccessAgentEvent: (input: {
     agentId: string
     organizationId: string

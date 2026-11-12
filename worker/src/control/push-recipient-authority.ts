@@ -1,9 +1,12 @@
 import { readPushSource, type PushAuthorityTarget } from './push-source-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId, resolveKnowledgeSpaceTeamId, projectOwningTeamId } from '@nessie/db'
-import { isAdminRole, UoaSessionIdentitySchema, type UoaSessionIdentity } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, isAdminRole, UoaSessionIdentitySchema,
+  type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision, canUserReadDisclosureBasis,
-  resolveDisclosureViewer, type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
+  resolveDisclosureViewer, prepareActorHumanAuthority, AgentAccessUnavailableError,
+  type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
+import { canReadExecutorHostSession } from '@nessie/executor-manage'
 import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -129,6 +132,7 @@ export const admitPushRecipient = async (
   let entitlements: PushRecipientContext['entitlements']
   let organizationRole: string
   let recheckBy: Date | null = null
+  let actorContext: AuthorizedActionContext | undefined
   if (organization.externalOrgId) {
     if (!identity?.assuranceCredentialId || identity.organizationId !== organization.externalOrgId) return deny()
     const team = await input.prisma.team.findFirst({ where: { externalOrgId: organization.externalOrgId,
@@ -137,10 +141,22 @@ export const admitPushRecipient = async (
     if (!team || teamId && team.id !== teamId) return deny()
     teamId = team.id
     if (!input.humanAuthorityAdmission) throw new HumanAuthorityDeferredError('unavailable')
-    const decision = await input.humanAuthorityAdmission({ organizationId: input.organizationId,
-      teamId, userId: endpoint.userId, uoaIdentity: identity })
-    if (decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+    const original = { organizationId: input.organizationId, teamId, userId: endpoint.userId, uoaIdentity: identity }
+    // Session access consumes a prepared actor. Prepare this endpoint once,
+    // instead of reconstructing authority from the alert author or a later login.
+    const prepared = input.authorityTarget?.kind === 'executor_session'
+      ? await prepareActorHumanAuthority(input.humanAuthorityAdmission, AuthorizedActionContextSchema.parse({
+        actor: { actorType: 'user', actorId: endpoint.userId },
+        tenant: { organizationId: input.organizationId, teamId },
+        actionContext: { requestId: `session-alert-push:${endpoint.id}`, uoaIdentity: identity },
+      }), { fresh: true }) : undefined
+    const decision = prepared?.decision ?? await input.humanAuthorityAdmission(original)
+    actorContext = prepared?.actorContext
+    if (decision.status === 'unavailable') {
+      throw new HumanAuthorityDeferredError('unavailable')
+    }
     if (decision.status !== 'allowed') return deny()
+    if (input.authorityTarget?.kind === 'executor_session' && !actorContext) return deny()
     if (!decision.recheckBy || decision.recheckBy.getTime() <= Date.now()) {
       throw new HumanAuthorityDeferredError('unavailable')
     }
@@ -166,6 +182,17 @@ export const admitPushRecipient = async (
     organizationRole = membership.role
   }
   if (source?.requiresAdmin && !isAdminRole(organizationRole)) return deny()
+  if (input.authorityTarget?.kind === 'executor_session') {
+    try {
+      if (!teamId || !await canReadExecutorHostSession(input.prisma, {
+        organizationId: input.organizationId, userId: endpoint.userId, teamId,
+        executorId: input.authorityTarget.executorId, sessionId: input.authorityTarget.sessionId, actorContext,
+      })) return deny()
+    } catch (error) {
+      if (error instanceof AgentAccessUnavailableError) throw new HumanAuthorityDeferredError('unavailable')
+      throw error
+    }
+  }
   const context: PushRecipientContext = { actionSource: endpoint.actionSource,
     organizationId: input.organizationId, userId: endpoint.userId,
     teamId, entitlements, organizationRole, recheckBy, ...(identity ? { uoaIdentity: identity } : {}),

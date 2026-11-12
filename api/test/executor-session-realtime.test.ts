@@ -32,9 +32,15 @@ const notification = (data: unknown): RealtimeNotificationPayload => ({
   message: { type: 'event', event: 'executor.session.changed', data, ts: new Date().toISOString() },
 })
 
-test('a session change reaches its watcher in the team it was addressed to, and nobody else', async () => {
+test('a session change needs both its addressed team and current resource admission', async () => {
+  let entitled = true
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
-    entitlements: { canAccessTeamEvent: async () => true },
+    entitlements: { canAccessTeamEvent: async () => true,
+      canAccessCodingSessionEvent: async input => {
+        assert.equal(input.userId, ownerId)
+        assert.equal(input.teamId, teamId)
+        return entitled
+      } },
   })
   const [owner, ownerElsewhere, stranger] = [[], [], []] as WsEventMessage[][]
   wsConnections.add(connection(ownerId, teamId, owner!))
@@ -52,17 +58,22 @@ test('a session change reaches its watcher in the team it was addressed to, and 
   assert.deepEqual(owner![0]!.data, data)
   assert.equal(ownerElsewhere!.length, 0, 'a socket standing in another team never sees it')
   assert.equal(stranger!.length, 0)
+  entitled = false
+  await deliverNotification(payload)
+  assert.equal(owner!.length, 1, 'an addressed recipient whose resource grant was revoked gets nothing')
 })
 
-test('the fan-out never reads the payload, so a build that does not know the event cannot crash on it', async () => {
+test('malformed and unknown session events fail closed without throwing', async () => {
+  let admissionCalls = 0
   const { deliverNotification, wsConnections } = createWsNotificationDelivery({
-    entitlements: { canAccessTeamEvent: async () => true },
+    entitlements: { canAccessTeamEvent: async () => true,
+      canAccessCodingSessionEvent: async () => { admissionCalls++; return true } },
   })
   const owner: WsEventMessage[] = []
   wsConnections.add(connection(ownerId, teamId, owner))
-  // Any data at all, as an older build's schema would see an unknown event.
   await deliverNotification(notification('opaque to an older build'))
   await deliverNotification({ ...notification({}), message: { ...notification({}).message,
     event: 'executor.session.changed.v2' } } as never)
-  assert.equal(owner.length, 2, 'delivered by address alone; the client decides what it understands')
+  assert.equal(owner.length, 0, 'a recipient address never substitutes for a validated resource event')
+  assert.equal(admissionCalls, 0)
 })

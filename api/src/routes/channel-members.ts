@@ -89,7 +89,7 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
     const result = await addMemberToChannel(prisma, actorContext, {
       channelId,
       userId: body.userId,
-    })
+    }, deps.uoaIdentityDirectory)
     if (result.kind !== 'changed') {
       sendChannelMemberRefusal(reply, result)
       return reply

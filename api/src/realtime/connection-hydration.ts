@@ -1,3 +1,4 @@
+import type { createConnectionAuthorization } from './connection-authorization.js'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 
 import {
@@ -41,178 +42,117 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
   'stream.document.delta',
 ])
 
-/**
- * Write whatever arrived while the backlog read was in flight, then open the
- * connection to live delivery again.
- *
- * Every path that ends a hydration calls this, including the resync's failure
- * arm — the one path that does not is a first registration that failed, where
- * the connection is dropped from the registry instead. A connection left
- * `hydrating` in the registry receives nothing and grows `pending` without
- * bound, which is a worse outcome than the gap the re-read was closing.
- */
-const finishThreadHydration = (connection: ThreadSseConnection): void => {
-  while (connection.pending.length > 0) {
-    const batch = connection.pending
-    connection.pending = []
-    batch.sort((left, right) => left.sequence - right.sequence)
-
-    for (const notification of batch) {
-      if (notification.sequence <= connection.lastSequence) {
-        continue
-      }
-
-      connection.response.write(formatSseEvent(notification))
-      connection.lastSequence = notification.sequence
-    }
-  }
-  connection.hydrating = false
-}
-
-const finishUserHydration = (connection: UserSseConnection): void => {
-  while (connection.pending.length > 0) {
-    const batch = connection.pending
-    connection.pending = []
-    batch.sort((left, right) => (left.id < right.id ? -1 : 1))
-
-    for (const event of batch) {
-      if (event.id <= connection.lastEventId) {
-        continue
-      }
-
-      connection.response.write(formatUserSseEvent(event))
-      connection.lastEventId = event.id
-    }
-  }
-  connection.hydrating = false
-}
-
 export const createConnectionHydration = (input: {
   logger?: RealtimeFanOutLogger
-  canReadTeam?: (connection: UserSseConnection) => Promise<boolean>
+  authorization: Pick<ReturnType<typeof createConnectionAuthorization>,
+    'threadConnectionStillEntitled' | 'userConnectionStillEntitled' | 'canDeliverUserEvent'>
   threadSseConnections: Set<ThreadSseConnection>
   transport: Pick<PgRealtimeTransport, 'listRealtimeEventsAfter' | 'listThreadEvents'>
   userSseConnections: Set<UserSseConnection>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
+  const gate = input.authorization
+  const close = (connection: ThreadSseConnection | UserSseConnection): void => {
+    connection.pending = []
+    connection.hydrating = false
+    if (connection.kind === 'thread') input.threadSseConnections.delete(connection)
+    else input.userSseConnections.delete(connection)
+    connection.response.end?.()
+  }
+  const threadEntitled = async (connection: ThreadSseConnection): Promise<boolean> => {
+    if (await gate.threadConnectionStillEntitled(connection)) return true
+    close(connection)
+    return false
+  }
+  const userEntitled = async (connection: UserSseConnection): Promise<boolean> => {
+    if (await gate.userConnectionStillEntitled(connection)) return true
+    close(connection)
+    return false
+  }
 
-  /** Caller sets `hydrating` before calling and owns the error. */
-  const hydrateThreadConnection = async (connection: ThreadSseConnection): Promise<void> => {
-    const backlog = await input.transport.listThreadEvents(
-      connection.threadId,
-      connection.lastSequence,
-    )
-    for (const event of backlog) {
-      if (event.sequence <= connection.lastSequence) {
-        continue
-      }
-
-      if (LIVE_ONLY_THREAD_EVENTS.has(event.event)) {
-        // The watermark still advances across them, so the stream carries on
-        // from the real head of the log.
+  // Buffered events retain their original audience. A permission may have
+  // expired while the backlog read was in flight, including on its error path.
+  const finishThreadHydration = async (connection: ThreadSseConnection): Promise<void> => {
+    while (connection.pending.length > 0) {
+      const batch = connection.pending
+      connection.pending = []
+      batch.sort((left, right) => left.sequence - right.sequence)
+      for (const event of batch) {
+        if (event.sequence <= connection.lastSequence) continue
+        if (!await threadEntitled(connection)) return
+        connection.response.write(formatSseEvent(event))
         connection.lastSequence = event.sequence
-        continue
       }
+    }
+    connection.hydrating = false
+  }
+  const finishUserHydration = async (connection: UserSseConnection): Promise<void> => {
+    while (connection.pending.length > 0) {
+      const batch = connection.pending
+      connection.pending = []
+      batch.sort((left, right) => left.id < right.id ? -1 : 1)
+      for (const event of batch) {
+        if (event.id <= connection.lastEventId) continue
+        if (!await userEntitled(connection)) return
+        if (await gate.canDeliverUserEvent(connection, event)) connection.response.write(formatUserSseEvent(event))
+        connection.lastEventId = event.id
+      }
+    }
+    connection.hydrating = false
+  }
 
-      connection.response.write(formatSseEvent({ kind: 'sse', ...event }))
+  const hydrateThreadConnection = async (connection: ThreadSseConnection): Promise<void> => {
+    if (!await threadEntitled(connection)) return
+    const backlog = await input.transport.listThreadEvents(connection.threadId, connection.lastSequence)
+    for (const event of backlog) {
+      if (event.sequence <= connection.lastSequence) continue
+      if (!await threadEntitled(connection)) return
+      if (!LIVE_ONLY_THREAD_EVENTS.has(event.event)) {
+        connection.response.write(formatSseEvent({ kind: 'sse', ...event }))
+      }
       connection.lastSequence = event.sequence
     }
-
-    finishThreadHydration(connection)
+    await finishThreadHydration(connection)
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
+    if (!await userEntitled(connection)) return
     const backlog = await input.transport.listRealtimeEventsAfter({
-      afterEventId: connection.lastEventId,
-      channelIds: [...connection.channelIds],
-      organizationId: connection.organizationId,
-      userId: connection.userId,
-      teamId: connection.teamId,
+      afterEventId: connection.lastEventId, channelIds: [...connection.channelIds],
+      organizationId: connection.organizationId, userId: connection.userId, teamId: connection.teamId,
     })
-    if (connection.teamId && input.canReadTeam && !(await input.canReadTeam(connection))) {
-      connection.pending = []
-      connection.hydrating = false
-      input.userSseConnections.delete(connection)
-      connection.response.end?.()
-      return
-    }
     for (const event of backlog.events) {
-      if (event.id <= connection.lastEventId) {
-        continue
-      }
-
-      connection.response.write(formatUserSseEvent(event))
+      if (event.id <= connection.lastEventId) continue
+      if (!await userEntitled(connection)) return
+      if (await gate.canDeliverUserEvent(connection, event)) connection.response.write(formatUserSseEvent(event))
       connection.lastEventId = event.id
     }
-
-    if (backlog.truncated) {
-      // The replay cap cut this one short, so the client is behind by an
-      // unknown amount and cannot find out on its own: its `Last-Event-ID` now
-      // points at the last row it received, and every live event that follows
-      // carries the watermark further past what the cap withheld. Replay is
-      // `id > watermark`, so a later reconnect will not return them either.
-      // The frame carries no `id:` — it is not an event and must not move that
-      // watermark — and the client answers it by re-reading over REST.
-      connection.response.write(formatRealtimeGapEvent())
-    }
-
-    finishUserHydration(connection)
+    if (!await userEntitled(connection)) return
+    if (backlog.truncated) connection.response.write(formatRealtimeGapEvent())
+    await finishUserHydration(connection)
   }
 
-  /**
-   * Re-read the backlog for every connection this replica already holds.
-   *
-   * Run when the LISTEN connection comes back. Sockets are kept alive by
-   * keepalives, so a client whose events were swallowed by the gap has no way
-   * to know and no reason to reconnect; the watermark each connection carries is
-   * what makes the gap recoverable from this side.
-   *
-   * A connection that is *still* hydrating is skipped rather than hydrated
-   * twice, and that is not a hole: this runs after the `LISTEN` has been
-   * re-issued, so such a connection's own in-flight read is guaranteed to
-   * observe the log at or after the moment live delivery resumed, and anything
-   * published from that moment on is already queued in its `pending`.
-   *
-   * WebSocket connections carry no watermark — they are live-only by
-   * construction, with no replay and no `Last-Event-ID` — so there is nothing to
-   * re-read for them and they are deliberately not touched here.
-   */
+  /** Recover registered sockets without weakening the gate on a failed read. */
   const resyncRegisteredConnections = async (): Promise<void> => {
-    for (const connection of [...input.threadSseConnections]) {
-      if (connection.hydrating) {
-        continue
-      }
+    for (const connection of [...input.threadSseConnections, ...input.userSseConnections]) {
+      if (connection.hydrating) continue
       connection.hydrating = true
       try {
-        await hydrateThreadConnection(connection)
+        if (connection.kind === 'thread') await hydrateThreadConnection(connection)
+        else await hydrateUserConnection(connection)
       } catch (error) {
-        // Never rethrow: one unreadable connection must not cost the rest of
-        // the replica its recovery. Live delivery is restored for this one
-        // either way, leaving it exactly as behind as it was before the attempt.
-        finishThreadHydration(connection)
-        logger.warn(
-          { err: String(error), lane: 'thread', threadId: connection.threadId },
-          'realtime backlog re-read after LISTEN recovery failed for a connection',
-        )
-      }
-    }
-
-    for (const connection of [...input.userSseConnections]) {
-      if (connection.hydrating) {
-        continue
-      }
-      connection.hydrating = true
-      try {
-        await hydrateUserConnection(connection)
-      } catch (error) {
-        finishUserHydration(connection)
-        logger.warn(
-          { err: String(error), lane: 'user', userId: connection.userId },
-          'realtime backlog re-read after LISTEN recovery failed for a connection',
-        )
+        try {
+          if (connection.kind === 'thread') await finishThreadHydration(connection)
+          else await finishUserHydration(connection)
+        } catch {
+          // An unavailable authority grants no buffered delivery. A new socket
+          // can replay from the client's last delivered watermark after recovery.
+          close(connection)
+        }
+        logger.warn({ err: String(error), lane: connection.kind },
+          'realtime backlog re-read after LISTEN recovery failed for a connection')
       }
     }
   }
-
   return { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections }
 }

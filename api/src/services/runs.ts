@@ -13,14 +13,14 @@ import {
 } from '@nessie/schemas'
 
 import {
-  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy,
+  enqueueRunExecution, isThreadRunSlotBusy,
   selectedTeamIdOf,
 } from '@nessie/db'
-import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
+import { cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
+import { prepareRunReaderWhere } from './run-reader.js'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import type { ClosedAgentCard } from './agent-card-closed-announce.js'
-import { cancelAgentCardsForRun } from './agent-card-sweep.js'
-import { expirePendingToolApprovalsForRun } from './approval-resume.js'
+import { settleImmediateRunCancellation } from './run-cancellation.js'
 import {
   ACTIVE_RUN_STATUSES,
   RESTARTABLE_RUN_STATUSES,
@@ -48,12 +48,14 @@ export const listActiveRuns = async (
   userId: string,
   /** The selected team: another team's runs are not listed. */
   teamId: string,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<ActiveRunSummary[]> => {
+  const where = await prepareRunReaderWhere(prisma, { organizationId, userId, teamId, sourceActor })
+  if (!where) return []
   const runs = await prisma.run.findMany({
     where: {
-      agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
+      ...where,
       status: { in: ACTIVE_RUN_STATUSES },
-      thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
     },
     orderBy: { createdAt: 'desc' },
     take: 100,
@@ -111,12 +113,14 @@ export const listRestartableRuns = async (
   userId: string,
   /** The selected team: another team's runs are not listed. */
   teamId: string,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<RestartableRunSummary[]> => {
+  const where = await prepareRunReaderWhere(prisma, { organizationId, userId, teamId, sourceActor })
+  if (!where) return []
   const runs = await prisma.run.findMany({
     where: {
-      agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
+      ...where,
       status: { in: RESTARTABLE_RUN_STATUSES },
-      thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
       triggerMessageId: { not: null },
     },
     orderBy: { finishedAt: 'desc' },
@@ -204,32 +208,9 @@ export const requestRunCancellation = async (
 
   const now = new Date()
 
-  // Queued or approval-suspended: cancel immediately in one atomic statement so
-  // the (never-executed) run is skipped by the worker's terminal-state guard.
-  const immediate = await prisma.run.updateMany({
-    where: { id: run.id, status: { in: ['pending', 'waiting_approval', 'waiting_input'] } },
-    data: { status: 'cancelled', finishedAt: now, cancelRequestedAt: now, cancelRequestedByUserId: input.cancelledByUserId },
-  })
-  if (immediate.count === 1) {
-    await expirePendingToolApprovalsForRun(prisma, run.id)
-    const closedCards = await cancelAgentCardsForRun(prisma, run.id)
-    await prisma.task.updateMany({ where: { runId: run.id }, data: { status: 'cancelled' } })
-    const task = await prisma.task.findFirst({ where: { runId: run.id }, select: { id: true } })
-    if (task) {
-      await prisma.taskEvent.create({
-        data: {
-          eventType: 'run.cancelled',
-          payload: {
-            cancelRequestedAt: now.toISOString(),
-            cancelledByUserId: input.cancelledByUserId,
-            hadPartialText: false,
-            stage: 'queued',
-          },
-          taskId: task.id,
-        },
-      })
-    }
-    return { kind: 'cancelled', agentId: run.agentId, channelId: run.channelId, closedCards }
+  const immediate = await settleImmediateRunCancellation(prisma, run.id, input.cancelledByUserId)
+  if (immediate) {
+    return { kind: 'cancelled', agentId: run.agentId, channelId: run.channelId, closedCards: immediate.closedCards }
   }
 
   // Running: set the cooperative cancel flag; the agentic loop observes it and

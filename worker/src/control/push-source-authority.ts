@@ -6,7 +6,7 @@ export type PushAuthorityTarget =
   | { kind: 'workflow'; installationId: string }
   | { kind: 'trigger'; triggerId: string }
   | { kind: 'budget'; scopeType: string; scopeId: string }
-  | { kind: 'executor_session'; executorId: string; teamId: string }
+  | { kind: 'executor_session'; executorId: string; sessionId: string; teamId: string }
 
 type Source = { teamId: string | null; allowed: boolean; requiresAdmin: boolean }
 
@@ -25,8 +25,8 @@ export const readPushSource = async (
   }
   if (target.kind === 'executor_session') {
     // A coding session acts as its computer's pairing owner and rings nobody
-    // else; the team is the one the alert was written in, still checked
-    // against the receiving endpoint's own selected team.
+    // else; this only selects a candidate. Final session admission uses the
+    // receiving endpoint's original proof and this exact team.
     const executor = await prisma.executor.findFirst({
       where: { id: target.executorId, organizationId, removedAt: null, scopeKind: 'private',
         status: { not: 'revoked' } },
