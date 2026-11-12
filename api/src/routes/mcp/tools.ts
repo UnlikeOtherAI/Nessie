@@ -212,7 +212,7 @@ export const registerMcpToolsRoutes = (
       ensureExecutorLogicalTools(prisma, actorContext.tenant.organizationId),
     ])
 
-    const tools = await listToolRegistry(prisma, actorContext.tenant.organizationId, {
+    const tools = await listToolRegistry(prisma, actorContext, {
       status: statusParsed?.success ? statusParsed.data : undefined,
       source: sourceParsed?.success ? sourceParsed.data : undefined,
       scopeKey: query.scopeKey,
@@ -258,6 +258,7 @@ export const registerMcpToolsRoutes = (
 
     try {
       const result = await setToolRegistryEntriesStatus(prisma, {
+        actorContext,
         organizationId: actorContext.tenant.organizationId,
         status: body.status,
         toolRegistryEntryIds: body.toolRegistryEntryIds,

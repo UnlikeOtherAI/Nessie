@@ -1,5 +1,6 @@
 import {
-  buildAuthorizedTransport,
+  buildStoredInstanceTransport,
+  connectionAuth,
   loadMcpRunScopeContext,
   EnvSecretResolver,
   isMcpRegistryRowExposed,
@@ -248,8 +249,8 @@ export const buildMcpToolset = async (
     if (
       !deepWater
       && mcpAuthRequiresCredential(
-        row.mcpInstance.catalogEntry.authMethod,
-        row.mcpInstance.catalogEntry.authConfig,
+        connectionAuth(row.mcpInstance, row.mcpInstance.catalogEntry).authMethod,
+        connectionAuth(row.mcpInstance, row.mcpInstance.catalogEntry).authConfig,
       )
       && !secret
     ) {
@@ -262,12 +263,9 @@ export const buildMcpToolset = async (
     try {
       // Merge + parse + apply auth once here so probe (API), the toolset, and
       // the external driver share the exact same header semantics.
-      buildAuthorizedTransport({
-        catalogDefaultTransportConfig: row.mcpInstance.catalogEntry.defaultTransportConfig,
-        instanceTransportConfig: row.mcpInstance.transportConfig,
-        authConfig: row.mcpInstance.catalogEntry.authConfig,
-        secret,
-      })
+      await buildStoredInstanceTransport(
+        { ...row.mcpInstance, id: row.mcpInstanceId, organizationId },
+        row.mcpInstance.catalogEntry, secret, secretResolver)
     } catch {
       // Skip malformed transport configs rather than failing the whole sub-agent.
       continue
@@ -385,8 +383,8 @@ export const buildMcpToolset = async (
         await credentialRecovery.admit({ instanceId: target.instanceId, credentialRef: usedCredentialRef })
       }
       if (!target.deepWater && mcpAuthRequiresCredential(
-        fresh.mcpInstance.catalogEntry.authMethod,
-        fresh.mcpInstance.catalogEntry.authConfig,
+        connectionAuth(fresh.mcpInstance, fresh.mcpInstance.catalogEntry).authMethod,
+        connectionAuth(fresh.mcpInstance, fresh.mcpInstance.catalogEntry).authConfig,
       ) && !secret) {
         return { inputSummary, output: 'This connected operation needs a current credential.', success: false }
       }
@@ -400,11 +398,9 @@ export const buildMcpToolset = async (
       }
       sourceScope = { scopeType: fresh.mcpInstance.scopeType, scopeId: fresh.mcpInstance.scopeId }
       const freshInstanceTransport = fresh.mcpInstance.transportConfig
-      const currentTransport = buildAuthorizedTransport({
-        catalogDefaultTransportConfig: fresh.mcpInstance.catalogEntry.defaultTransportConfig,
-        instanceTransportConfig: fresh.mcpInstance.transportConfig,
-        authConfig: fresh.mcpInstance.catalogEntry.authConfig, secret,
-      })
+      const currentTransport = await buildStoredInstanceTransport(
+        { ...fresh.mcpInstance, id: target.instanceId, organizationId },
+        fresh.mcpInstance.catalogEntry, secret, secretResolver)
       const dispatchTarget = async (
         stableToolCallId = toolCallId ?? '',
         stableArgs = args,

@@ -1,3 +1,4 @@
+import { canManageInstanceScope, resolveMcpUserAccess } from '../mcp-user-access.js'
 import { McpClientManager, McpError } from '@nessie/mcp-client'
 import type { McpConnectionId, McpToolDescriptor } from '@nessie/mcp-client'
 import type { AuthorizedActionContext, McpTransportConfig } from '@nessie/schemas'
@@ -367,7 +368,7 @@ export const captureConnectionCapabilities = async (
     if (!entry) return null
     const credentialRef = await resolveCredentialRef(ctx.prisma, instance.id, {
       userId: ctx.actorContext.actor.actorId,
-      organizationId,
+      organizationId, teamId: ctx.actorContext.tenant.teamId,
     })
     const transport = await resolveProbeTransport(
       { ...instance, credentialRef },
@@ -378,7 +379,16 @@ export const captureConnectionCapabilities = async (
       managerFactory: ctx.managerFactory,
       refreshResourceTemplates: Array.isArray(toJsonRecord(entry.contentCapabilitySnapshot).resourceTemplates),
     })
-    await persistAppCapabilities(ctx.prisma, instance.catalogEntryId, discovery)
+    // Account-derived metadata must never change the public catalog or its health.
+    const access = await resolveMcpUserAccess(ctx.prisma, organizationId, ctx.actorContext.actor.actorId,
+      ctx.actorContext.tenant.teamId, undefined, ctx.actorContext)
+    if (!canManageInstanceScope(access, ctx.actorContext.actor.actorId, instance.scopeType, instance.scopeId)) return null
+    await ctx.prisma.mcpServerInstance.updateMany({
+      where: { id: instance.id, organizationId, scopeType: instance.scopeType, scopeId: instance.scopeId,
+        transportConfig: { equals: instance.transportConfig as object },
+        transportSecretRef: instance.transportSecretRef ?? null },
+      data: { capabilitySnapshot: JSON.parse(JSON.stringify(discovery)) as object },
+    })
     return discovery
   } catch {
     // Credential resolution, transport assembly and the two writes are the only

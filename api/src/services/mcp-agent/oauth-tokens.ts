@@ -9,6 +9,7 @@ import {
   type MintedAgentCredential,
 } from './agent-credential.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 
 /**
  * The token endpoint's two answers after the code exchange: a refresh, and a
@@ -50,6 +51,7 @@ export type RefreshResult =
 export const refreshAgentAccessCredential = async (
   prisma: PrismaClient,
   input: { client: AgentOAuthClient; refreshToken: string; scope: unknown },
+  authorize = authorizeUoaRequest,
 ): Promise<RefreshResult> => {
   const presentedHash = hashAgentCredential(input.refreshToken)
   const credential = await prisma.agentAccessCredential.findUnique({
@@ -68,7 +70,7 @@ export const refreshAgentAccessCredential = async (
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
-  })
+  }, authorize)
   if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
   if (authority.status !== 'allowed') return { kind: 'invalid_grant' }
 

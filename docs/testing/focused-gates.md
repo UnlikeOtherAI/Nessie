@@ -246,6 +246,9 @@ attachment viewer's separate headless journey verifies its web doorway.
 
 ## MCP endpoint sign-in
 
+Connection-private discovery, transport encryption, selected-team tool review and
+atomic code redemption follow [MCP connection boundaries](mcp-connection-boundaries.md).
+
 OAuth, discovery, consent and per-tool team admission checks follow
 [the MCP endpoint gate](mcp-endpoint.md).
 

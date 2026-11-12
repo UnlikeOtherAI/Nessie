@@ -30,6 +30,8 @@ export type RegistryRow = {
   grants: Array<{ agentId: string | null; config: unknown; state: string }>
   mcpInstanceId: string | null
   mcpInstance: {
+    transportSecretRef?: string | null
+    discoveredAuth?: unknown
     credentialRef: string | null
     scopeType: string
     scopeId: string
@@ -93,6 +95,7 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstanceId: true,
   mcpInstance: {
     select: {
+      transportSecretRef: true, discoveredAuth: true,
       credentialRef: true, scopeType: true, scopeId: true, transportConfig: true, catalogueRevision: true,
       catalogEntry: { select: { label: true, name: true, organizationId: true, visibility: true,
         purposeDescriptor: true,

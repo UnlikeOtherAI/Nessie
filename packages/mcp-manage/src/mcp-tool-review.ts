@@ -1,4 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { mcpRegistryVisibilityWhere } from './mcp-registry-visibility.js'
+export { mcpRegistryVisibilityWhere } from './mcp-registry-visibility.js'
 
 import {
   MCP_INSTANCE_ERROR_CODES,
@@ -40,6 +43,7 @@ export class McpToolReviewError extends Error {
 
 export type SetToolRegistryEntriesStatusInput = {
   organizationId: string
+  actorContext: AuthorizedActionContext
   status: 'active' | 'disabled'
   toolRegistryEntryIds: string[]
 }
@@ -56,56 +60,67 @@ export const setToolRegistryEntriesStatus = async (
   input: SetToolRegistryEntriesStatusInput,
 ): Promise<{ status: 'active' | 'disabled'; updatedIds: string[] }> => {
   const requestedIds = Array.from(new Set(input.toolRegistryEntryIds))
-
-  const entries = await prisma.toolRegistryEntry.findMany({
-    select: { id: true, mcpInstanceId: true },
-    where: {
-      handlerKind: 'mcp',
-      id: { in: requestedIds },
-      organizationId: input.organizationId,
-    },
-  })
-
-  if (entries.length !== requestedIds.length) {
-    throw new McpToolReviewError(
-      TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE,
-      'Every id must reference an MCP tool in this organization',
-    )
+  if (input.actorContext.tenant.organizationId !== input.organizationId) {
+    throw new McpToolReviewError(TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE, 'Tools are outside this scope')
   }
+  return prisma.$transaction(async tx => {
+    const visibility = await mcpRegistryVisibilityWhere(tx as PrismaClient, input.actorContext, true)
 
-  // First-party products (DeepWater, DeepSignal) own their projections through
-  // team enablement and the explicit-grant bundle, which reads the registry row's
-  // enabled+active state as its readiness signal. Letting the generic review
-  // route flip those rows would let an owner silently break a bundle the
-  // integration still counts as complete — the same reason generic instance
-  // test/refresh/delete already refuse them.
-  const instanceIds = Array.from(
-    new Set(
-      entries
-        .map((entry) => entry.mcpInstanceId)
-        .filter((id): id is string => id !== null),
-    ),
-  )
-  const managed = await Promise.all(
-    instanceIds.map((instanceId) =>
-      isManagedIntegrationInstance(prisma, input.organizationId, instanceId),
-    ),
-  )
-  if (managed.some(Boolean)) {
-    throw new McpInstanceError(
-      MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION,
-      'These tools belong to a first-party integration and are managed by that product.',
+    const entries = await tx.toolRegistryEntry.findMany({
+      select: { id: true, mcpInstanceId: true },
+      where: {
+        handlerKind: 'mcp',
+        id: { in: requestedIds },
+        organizationId: input.organizationId,
+        AND: [visibility],
+      },
+    })
+
+    if (entries.length !== requestedIds.length) {
+      throw new McpToolReviewError(
+        TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE,
+        'Every id must reference an MCP tool in this organization',
+      )
+    }
+
+    // First-party products (DeepWater, DeepSignal) own their projections through
+    // team enablement and the explicit-grant bundle, which reads the registry row's
+    // enabled+active state as its readiness signal. Letting the generic review
+    // route flip those rows would let an owner silently break a bundle the
+    // integration still counts as complete — the same reason generic instance
+    // test/refresh/delete already refuse them.
+    const instanceIds = Array.from(
+      new Set(
+        entries
+          .map((entry) => entry.mcpInstanceId)
+          .filter((id): id is string => id !== null),
+      ),
     )
-  }
+    const managed = await Promise.all(
+      instanceIds.map((instanceId) =>
+        isManagedIntegrationInstance(tx as PrismaClient, input.organizationId, instanceId),
+      ),
+    )
+    if (managed.some(Boolean)) {
+      throw new McpInstanceError(
+        MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION,
+        'These tools belong to a first-party integration and are managed by that product.',
+      )
+    }
 
-  await prisma.toolRegistryEntry.updateMany({
-    data: { status: input.status },
-    where: {
-      handlerKind: 'mcp',
-      id: { in: requestedIds },
-      organizationId: input.organizationId,
-    },
+    const updated = await tx.toolRegistryEntry.updateMany({
+      data: { status: input.status },
+      where: {
+        handlerKind: 'mcp',
+        id: { in: requestedIds },
+        organizationId: input.organizationId,
+        AND: [visibility],
+      },
+    })
+    if (updated.count !== requestedIds.length) {
+      throw new McpToolReviewError(TOOL_REVIEW_ERROR_CODES.NOT_REVIEWABLE, 'Tools changed during review')
+    }
+
+    return { status: input.status, updatedIds: requestedIds }
   })
-
-  return { status: input.status, updatedIds: requestedIds }
 }

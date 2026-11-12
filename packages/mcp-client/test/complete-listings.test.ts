@@ -83,3 +83,23 @@ test('ordinary template refresh follows every bounded page without fetching othe
   assert.deepEqual(calls, [], 'tools, resources and prompts are outside this ordinary template refresh')
   await assert.rejects(boundedResourceTemplates(client, request, { maxPages: 1 }), /budget/)
 })
+
+test('operational discovery consumes every tools page without reading other collections', async () => {
+  const { client, calls } = fixture()
+  const result = await completeMcpMetadata(client, request, { toolsOnly: true })
+  assert.equal(result.complete, true)
+  assert.deepEqual(result.tools.map(tool => tool.name), ['first', 'second'])
+  assert.deepEqual(calls, [['tools', undefined], ['tools', 'second']])
+})
+
+test('operational discovery refuses page exhaustion and a failure after its first page', async () => {
+  const budget = await completeMcpMetadata(fixture().client, request, { toolsOnly: true, maxPages: 1 })
+  assert.equal(budget.complete, false)
+  const { client } = fixture({ listTools: async (input?: { cursor: string }) => {
+    if (input?.cursor) throw new Error('Second page unavailable')
+    return { tools: [tool('first')], nextCursor: 'second' }
+  } })
+  const failed = await completeMcpMetadata(client, request, { toolsOnly: true })
+  assert.equal(failed.complete, false)
+  assert.deepEqual(failed.tools, [], 'partial pages cannot be mistaken for a complete snapshot')
+})

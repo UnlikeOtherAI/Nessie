@@ -306,13 +306,14 @@ test('a failed registry probe discovers OAuth through its catalog endpoint', asy
       return new Response('', { status: 401, headers: { 'www-authenticate': 'Bearer' } })
     }
     if (url === 'https://mcp.linear.app/.well-known/oauth-protected-resource/mcp') {
-      return new Response(JSON.stringify({ authorization_servers: [authorizationServer] }), {
+      return new Response(JSON.stringify({ resource: endpoint, authorization_servers: [authorizationServer] }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       })
     }
     if (url === 'https://auth.linear.test/.well-known/oauth-authorization-server') {
       return new Response(JSON.stringify({
+        issuer: authorizationServer,
         authorization_endpoint: `${authorizationServer}/authorize`,
         token_endpoint: `${authorizationServer}/token`,
         registration_endpoint: `${authorizationServer}/register`,
@@ -327,7 +328,7 @@ test('a failed registry probe discovers OAuth through its catalog endpoint', asy
     }
     return new Response('not found', { status: 404 })
   }) as typeof fetch
-  const { ctx, catalogWrites, discoveryUrls } = makeAppConnectStub({
+  const { ctx, catalogWrites, discoveryUrls, connection } = makeAppConnectStub({
     entry: catalogEntry({ defaultTransportConfig: { transport: 'http', url: endpoint } }),
     appSource: 'mcp_registry',
     discoverAuthMethod: 'oauth2',
@@ -344,11 +345,12 @@ test('a failed registry probe discovers OAuth through its catalog endpoint', asy
   }, instanceRow())
   assert.equal(outcome.status, 'authorize')
   assert.deepEqual(discoveryUrls, [endpoint])
-  assert.deepEqual(catalogWrites, [{ authConfig: { method: 'oauth2' }, authMethod: 'oauth2' }])
+  assert.deepEqual(catalogWrites, [])
+  assert.equal((connection()?.discoveredAuth as { method: string }).method, 'oauth2')
 })
 
 test('a server that wants a bearer token persists that before opening the key panel', async () => {
-  const { ctx, catalogWrites } = makeAppConnectStub({
+  const { ctx, catalogWrites, connection } = makeAppConnectStub({
     appSource: 'mcp_registry',
     discoverAuthMethod: 'bearer',
     probe: { failWith: 'connect ECONNREFUSED https://acme.example/mcp' },
@@ -362,9 +364,9 @@ test('a server that wants a bearer token persists that before opening the key pa
     ),
     { status: 'needs_secret', connectionId: 'instance-1' },
   )
-  // The next Connect loads this catalogue row again. It must therefore know to
-  // inject the saved token into the probe, instead of retrying anonymously.
-  assert.deepEqual(catalogWrites, [{ authConfig: { method: 'bearer' }, authMethod: 'bearer' }])
+  // Only this connection remembers the discovered authentication method.
+  assert.deepEqual(catalogWrites, [])
+  assert.equal((connection()?.discoveredAuth as { method: string }).method, 'bearer')
 })
 
 test('a human-authored row is never re-derived, and a dead listing still reads as one', async () => {

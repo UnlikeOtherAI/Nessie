@@ -102,3 +102,27 @@ test('the transport refuses a private address when no fetch override is given', 
     await fake.close()
   }
 })
+
+test('http: complete paginated refresh preserves tools and never caches a failed later page', async () => {
+  let reverse = false, fail = false, calls = 0
+  const tool = (name: string) => ({ name, inputSchema: { type: 'object' as const } })
+  const fake = await startHttpFake({ toolPage: cursor => {
+    calls += 1
+    if (cursor && fail) throw new Error('Page two failed')
+    return cursor ? { tools: [tool(reverse ? 'first' : 'second')] }
+      : { tools: [tool(reverse ? 'second' : 'first')], nextCursor: 'page-two' }
+  } })
+  const manager = new McpClientManager()
+  try {
+    const id = await manager.open({ transport: 'http', url: fake.url, fetchImpl: globalThis.fetch })
+    assert.deepEqual((await manager.listTools(id)).map(tool => tool.name), ['first', 'second'])
+    reverse = true
+    const reordered = await manager.refresh(id)
+    assert.deepEqual(reordered.map(tool => tool.name), ['second', 'first'])
+    fail = true
+    await assert.rejects(manager.refresh(id), /Page two failed/)
+    const before = calls
+    assert.deepEqual((await manager.listTools(id)).map(tool => tool.name), ['second', 'first'])
+    assert.equal(calls, before, 'the last complete cache survives a failed refresh')
+  } finally { await manager.closeAll(); await fake.close() }
+})

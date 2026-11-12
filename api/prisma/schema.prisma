@@ -7226,6 +7226,9 @@ model McpServerInstance {
   scopeId                   String                  @map("scope_id") @db.Uuid
   credentialRef             String?                 @map("credential_ref")
   transportConfig           Json                    @default("{}") @map("transport_config")
+  transportSecretRef        String?                 @map("transport_secret_ref")
+  discoveredAuth            Json?                   @map("discovered_auth")
+  capabilitySnapshot        Json?                   @map("capability_snapshot")
   discoveredTools           Json                    @default("[]") @map("discovered_tools")
   catalogueRevision         String?                 @map("catalogue_revision")
   /// This connection's tools are default-OFF and need an explicit per-agent

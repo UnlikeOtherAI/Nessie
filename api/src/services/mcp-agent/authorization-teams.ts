@@ -1,3 +1,4 @@
+import { agentTeamLabels } from './team-labels.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
@@ -61,14 +62,11 @@ export const authorizationTeamsProgress = async (
   })
   if (!request?.approvedTeamId) return null
   const ids = [request.approvedTeamId, ...request.teams.map(({ teamId }) => teamId)]
-  const names = new Map((await prisma.team.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: ids } },
-  })).map((team) => [team.id, team.name]))
+  const names = await agentTeamLabels(prisma, ids)
   const homeUoaTeam = replayableUoaIdentity(request.approvedUoaIdentity)?.teamId
   return {
     homeTeamRefs: [request.approvedTeamId, ...(homeUoaTeam ? [homeUoaTeam] : [])],
-    recorded: ids.map((id) => ({ id, name: names.get(id) ?? '' })),
+    recorded: ids.flatMap((id) => names.has(id) ? [{ id, name: names.get(id)! }] : []),
     remaining: pendingTeamsOf(request.pendingTeams),
   }
 }

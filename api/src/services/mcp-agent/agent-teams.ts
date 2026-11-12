@@ -1,3 +1,4 @@
+import { agentTeamLabels } from './team-labels.js'
 import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
 import {
   AuthorizedActionContextSchema,
@@ -56,10 +57,7 @@ export const agentConnectionTeams = async (
       .filter(({ teamId }) => teamId !== credential.teamId)
       .map((team) => ({ home: false, ...team })),
   ]
-  const names = new Map((await prisma.team.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: listed.map(({ teamId }) => teamId) } },
-  })).map((team) => [team.id, team.name]))
+  const names = await agentTeamLabels(prisma, listed.map(({ teamId }) => teamId))
   return listed
     // A deleted team has no data left to reach; it drops out of the list.
     .filter(({ teamId }) => names.has(teamId))
@@ -175,10 +173,7 @@ export const connectionTeamNames = async (
     const ids = teamIds.get(row.credentialId)
     if (ids && !ids.includes(row.teamId)) ids.push(row.teamId)
   }
-  const names = new Map((await prisma.team.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: [...new Set([...teamIds.values()].flat())] } },
-  })).map((team) => [team.id, team.name]))
+  const names = await agentTeamLabels(prisma, [...new Set([...teamIds.values()].flat())])
   return new Map([...teamIds].map(([credentialId, ids]) => [
     credentialId,
     ids.flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)! }] : [])),

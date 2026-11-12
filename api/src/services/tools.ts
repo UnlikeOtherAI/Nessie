@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseOrganizationId } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { mcpRegistryVisibilityWhere } from '@nessie/mcp-manage'
 import { PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS, SYSTEM_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
 export { ensureBuiltinToolsRegistered } from '@nessie/team-admin'
@@ -97,17 +99,16 @@ const toToolDescriptor = (entry: ToolRegistryEntry): ToolDescriptor => ({
 
 export const listToolRegistryEntries = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actorContext: AuthorizedActionContext,
 ): Promise<ToolRegistryEntry[]> => {
+  const organizationId = actorContext.tenant.organizationId
   await Promise.all([
     ensureBuiltinToolsRegistered(prisma, organizationId),
     ensureExecutorLogicalTools(prisma, organizationId),
   ])
 
   const entries = await prisma.toolRegistryEntry.findMany({
-    where: {
-      organizationId,
-    },
+    where: await mcpRegistryVisibilityWhere(prisma, actorContext),
     orderBy: [{ builtin: 'desc' }, { label: 'asc' }],
   })
 
@@ -116,9 +117,9 @@ export const listToolRegistryEntries = async (
 
 export const listAvailableTools = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actorContext: AuthorizedActionContext,
 ): Promise<ToolDescriptor[]> => {
-  const entries = await listToolRegistryEntries(prisma, organizationId)
+  const entries = await listToolRegistryEntries(prisma, actorContext)
   return entries.filter((entry) => entry.enabled).map(toToolDescriptor)
 }
 

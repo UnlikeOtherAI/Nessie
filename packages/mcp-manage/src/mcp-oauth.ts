@@ -1,3 +1,6 @@
+import { readInstanceTransportConfig } from './instance-transport-storage.js'
+import { connectionAuth } from './connection-auth.js'
+import { EnvSecretResolver } from './secret-resolver.js'
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
 import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -9,7 +12,7 @@ import type {
 import { getCatalogEntry, ensureAuthConfigMatchesMethod } from './mcp-catalog.js'
 import { getInstance, type McpInstanceRow } from './mcp-instances.js'
 import { isManagedIntegrationCatalogEntry } from './managed-products.js'
-import { resolveInstanceTransport } from './mcp-instance-probe.js'
+import { resolvePrivateInstanceTransport, resolveInstanceTransport } from './mcp-instance-probe.js'
 import {
   assertMcpAuthUrlsSafe,
   assertMcpUrlSafe,
@@ -327,11 +330,12 @@ export const startOAuth = async (
       `MCP server instance ${instanceId} not found`,
     )
   }
-  const catalogEntry = await getCatalogEntry(
+  const declaredCatalog = await getCatalogEntry(
     prisma,
     organizationId,
     instance.catalogEntryId,
   )
+  const catalogEntry = declaredCatalog ? connectionAuth(instance, declaredCatalog) : null
   if (!catalogEntry) {
     throw new McpOAuthError(
       MCP_OAUTH_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
@@ -370,13 +374,14 @@ export const startOAuth = async (
     }
 
     const { clientId, clientSecretRef } = await resolveFixedOAuthClient({
-      config: parsed, tokenUrl: parsed.tokenUrl, transportConfig: instance.transportConfig,
+      config: parsed, tokenUrl: parsed.tokenUrl,
+      transportConfig: await readInstanceTransportConfig(instance, input.secretResolver ?? new EnvSecretResolver()),
       clientResolution: input.clientResolution, secretStore: input.secretStore, secretResolver: input.secretResolver,
     })
 
     const pkce = generatePkcePair()
     const resource = parsed.resourceIndicator === false ? undefined : staticResourceIndicator(instance, catalogEntry)
-    const transport = resolveInstanceTransport(instance, catalogEntry)
+    const transport = await resolvePrivateInstanceTransport(instance, catalogEntry, input.secretResolver)
     const transportUrl = transport.transport === 'http' || transport.transport === 'sse'
       ? transport.url : undefined
 
@@ -413,7 +418,7 @@ export const startOAuth = async (
   }
 
   // ── Dynamic mode: discover metadata from the instance's endpoint. ────────
-  const transport = resolveInstanceTransport(instance, catalogEntry)
+  const transport = await resolvePrivateInstanceTransport(instance, catalogEntry, input.secretResolver)
   if (transport.transport !== 'http' && transport.transport !== 'sse') {
     throw new McpOAuthError(
       MCP_OAUTH_ERROR_CODES.DISCOVERY_FAILED,
