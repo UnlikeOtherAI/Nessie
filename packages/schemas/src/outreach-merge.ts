@@ -75,6 +75,17 @@ export const outreachMalformedTokens = (text: string): string[] => {
   return malformed
 }
 
+/**
+ * A message written in the rich email editor comes back as Markdown, which
+ * escapes the underscore in `{{first_name}}` (`{{first\_name}}`); this puts
+ * every field that is a key once unescaped back to its one spelling.
+ */
+export const normalizeOutreachTokens = (text: string): string =>
+  text.replace(ANY_TOKEN, (match, inner: string) => {
+    const key = inner.replace(/\\(?=[_*])/gu, '').trim()
+    return OUTREACH_MERGE_KEY_PATTERN.test(key) ? `{{${key}}}` : match
+  })
+
 /** Whether two texts name exactly the same fields: a translation must keep every one and invent none. */
 export const sameOutreachMergeKeys = (left: string, right: string): boolean => {
   const a = [...outreachMergeKeys(left)].sort()

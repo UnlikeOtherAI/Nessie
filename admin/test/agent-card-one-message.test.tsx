@@ -151,8 +151,11 @@ test('frozen Clients email form shares optional-recipient visibility', () => {
       onSend: () => undefined, onCancel: () => undefined,
     })))
     const doc = new JSDOM(`<body>${html}</body>`).window.document
-    assert.equal(doc.querySelectorAll('input[value="team@example.test"]').length, populated ? 1 : 0)
-    assert.equal(doc.querySelectorAll('input[value="audit@example.test"]').length, populated ? 1 : 0)
+    // A frozen draft's addresses are its text, never a field that looks editable.
+    const values = [...doc.querySelectorAll('.email-composer-value')].map(value => value.textContent)
+    assert.equal(doc.querySelectorAll('input').length, 0)
+    assert.equal(values.filter(value => value === 'team@example.test').length, populated ? 1 : 0)
+    assert.equal(values.filter(value => value === 'audit@example.test').length, populated ? 1 : 0)
     assert.equal([...doc.querySelectorAll('label')].filter(label => ['Cc', 'Bcc'].includes(label.textContent ?? '')).length,
       populated ? 2 : 0)
   }

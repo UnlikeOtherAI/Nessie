@@ -52,6 +52,19 @@
       "Carregue em <strong>Assumir</strong> para responder você mesmo; o agente deixa de responder nessa conversa. Carregue em <strong>Retomar respostas automáticas</strong> para lha devolver, ou em <strong>Retomar a redação</strong> no email. Um rascunho à sua espera tem <strong>Rever</strong>. A <strong>Atividade do agente</strong> mostra tudo o que o agente fez no canal."
     ]
   },
+  "email": {
+    "title": "Escrever um email",
+    "text": [
+      "Cada email que escreve ou revê abre no mesmo editor: um email novo, <strong>Redigir com IA</strong>, a <strong>Caixa de saída</strong>, um lote de prospeção e o Correio. Mostra o remetente e o destinatário, o assunto, a mensagem e a assinatura com que termina."
+    ],
+    "steps": [
+      "Escreva a mensagem. A barra de ferramentas acrescenta negrito, itálico, títulos, listas, citações e ligações, e o email chega formatado. Uma conta Gmail envia texto simples, por isso o seu editor não tem barra de ferramentas.",
+      "Confirme a assinatura por baixo da mensagem. É a assinatura da empresa com os seus dados, tal como será enviada. No Correio, o interruptor por cima tira-a de um único email."
+    ],
+    "after": [
+      "Um proprietário ou administrador da organização escreve a assinatura da empresa, com imagem incluída, em <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinatura da empresa</strong> e ativa <strong>Usar a assinatura da empresa</strong> para cada endereço. Os seus próprios dados preenche-os em <strong>As suas definições</strong> › <strong>Perfil</strong>."
+    ]
+  },
   "translate": {
     "title": "Ler e responder em qualquer língua",
     "text": [

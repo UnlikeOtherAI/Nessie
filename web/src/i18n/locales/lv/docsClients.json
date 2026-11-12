@@ -52,6 +52,19 @@
       "Nospiediet <strong>Pārņemt</strong>, lai atbildētu pats; aģents šajā sarunā pārtrauc atbildēt. Nospiediet <strong>Atsākt automātiskās atbildes</strong>, lai to atdotu atpakaļ, vai e-pastā <strong>Atsākt melnrakstus</strong>. Melnraksts, kas gaida jūs, ir ar <strong>Pārskatīt</strong>. <strong>Aģenta aktivitāte</strong> rāda visu, ko aģents darījis kanālā."
     ]
   },
+  "email": {
+    "title": "Uzrakstīt e-pastu",
+    "text": [
+      "Katrs e-pasts, ko rakstāt vai pārbaudāt, atveras tajā pašā redaktorā: jauns e-pasts, <strong>Melnraksts ar MI</strong>, <strong>Izejošās ziņas</strong>, sazināšanās izsūtne un Pasts. Tajā redzams sūtītājs un saņēmējs, temats, ziņa un paraksts, ar ko tā beidzas."
+    ],
+    "steps": [
+      "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites, un e-pasts pienāk formatēts. Gmail konts sūta vienkāršu tekstu, tāpēc tā redaktoram nav rīkjoslas.",
+      "Pārbaudiet parakstu zem ziņas. Tas ir uzņēmuma paraksts ar jūsu datiem tieši tāds, kāds tiks nosūtīts. Pastā slēdzis virs tā izņem to no viena e-pasta."
+    ],
+    "after": [
+      "Organizācijas īpašnieks vai administrators uzraksta uzņēmuma parakstu, arī ar attēlu, sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>Uzņēmuma paraksts</strong> un katrai adresei ieslēdz <strong>Lietot uzņēmuma parakstu</strong>. Savus datus aizpildāt sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>."
+    ]
+  },
   "translate": {
     "title": "Lasiet un atbildiet jebkurā valodā",
     "text": [

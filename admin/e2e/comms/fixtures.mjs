@@ -227,6 +227,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/sms/status' && method === 'GET') {
       return json(route, { configured: false, quotation: 'unavailable', hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
     }
+    // The Support mailbox signs its emails; the template and Alex's details are the mail shell's.
+    if (pathname === `/api/accounts/mailbox%3A${ids.endpoint}/signature` && method === 'GET') return json(route, {
+      enabled: true, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null,
+    })
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
@@ -489,6 +493,14 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/comms/contact-assignments' && method === 'GET') {
       return json(route, { identities: [] })
     }
+    // The Clients menu's Outbox counts: nothing waiting.
+    if (pathname === '/api/comms/outbox/summary' && method === 'GET') return json(route, {
+      counts: { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 }, requests: [],
+    })
+    if (pathname === '/api/comms/outbox/items' && method === 'GET') return json(route, { items: [], truncated: false })
+    if (pathname === '/api/comms/outreach/batches' && method === 'GET') return json(route, {
+      meta: { hasMore: false, nextCursor: null, prevCursor: null }, rows: [],
+    })
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }
   const setEnrolledHealth = (code) => {

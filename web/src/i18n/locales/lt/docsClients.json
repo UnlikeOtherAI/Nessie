@@ -52,6 +52,19 @@
       "Paspauskite <strong>Perimti</strong>, kad atsakytumėte patys; agentas tame pokalbyje nebeatsako. Paspauskite <strong>Tęsti automatinius atsakymus</strong>, kad grąžintumėte jam, arba <strong>Tęsti rengimą</strong> el. paštu. Juodraštis, laukiantis jūsų, turi <strong>Peržiūrėti</strong>. <strong>Agento veikla</strong> rodo viską, ką agentas padarė kanale."
     ]
   },
+  "email": {
+    "title": "Parašyti el. laišką",
+    "text": [
+      "Kiekvienas el. laiškas, kurį rašote ar tikrinate, atsidaro tame pačiame redaktoriuje: naujas laiškas, <strong>Rašyti su DI</strong>, <strong>Siuntimo dėžutė</strong>, siuntimo paketas ir Paštas. Jame matyti siuntėjas ir gavėjas, tema, žinutė ir parašas, kuriuo ji baigiasi."
+    ],
+    "steps": [
+      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas, o laiškas pasiekia gavėją suformatuotas. Gmail paskyra siunčia paprastą tekstą, todėl jos redaktoriuje įrankių juostos nėra.",
+      "Patikrinkite parašą po žinute. Tai įmonės parašas su jūsų duomenimis, tiksliai toks, koks bus išsiųstas. Pašte jungiklis virš jo pašalina jį iš vieno laiško."
+    ],
+    "after": [
+      "Organizacijos savininkas ar administratorius parašo įmonės parašą, ir su paveikslėliu, skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>Įmonės parašas</strong> ir kiekvienam adresui įjungia <strong>Naudoti įmonės parašą</strong>. Savo duomenis įrašote skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>."
+    ]
+  },
   "translate": {
     "title": "Skaitykite ir atsakykite bet kuria kalba",
     "text": [

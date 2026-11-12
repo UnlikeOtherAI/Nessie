@@ -1,51 +1,77 @@
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
-import type { PresentedAgentCardBlock } from '@nessie/schemas'
-import { AgentCardBlocks, type AgentCardFieldValue } from './AgentCardBlocks'
 import { ChatCardShell } from '../../shared/ChatCardShell'
+import { EmailComposer, type EmailComposerField } from '../../shared/email-composer/EmailComposer'
 import { FormError } from '../../shared/FormActions'
 
 type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; text: string }
 
-/** The chat email card's fields, shared by frozen approvals and editable Clients replies. */
+/** The `-- ` line a sent text part puts before its signature (RFC 3676). */
+const SIGNATURE_DELIMITER = '\n-- \n'
+
+/**
+ * A frozen draft's text already carries the signature it will leave with;
+ * the composer draws the body and the signature apart, as it does while one is
+ * written.
+ */
+export const splitSignedText = (text: string): { body: string; signature: string | null } => {
+  const at = text.lastIndexOf(SIGNATURE_DELIMITER)
+  if (at < 0) return { body: text, signature: null }
+  return { body: text.slice(0, at).replace(/\s+$/, ''), signature: text.slice(at + SIGNATURE_DELIMITER.length).trim() || null }
+}
+
+/**
+ * The chat email card, shared by frozen approvals and editable Clients
+ * replies: the one email composer inside a chat card. An editable body is the
+ * composer's rich editor with its signature (`signature`); a frozen one is the
+ * text exactly as it will leave, its signature under it.
+ */
 export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange,
-  attachments, replyContext, showHeading = true }: {
+  attachments, replyContext, showHeading = true, signature }: {
   draft?: Draft; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void; onBodyChange?: (body: string) => void
   attachments?: ReactNode; replyContext?: ReactNode
   showHeading?: boolean
+  /** The signature an editable draft will carry (`ComposerSignature`). */
+  signature?: ReactNode
 }) => {
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
   const { t: mail } = useTranslation('mailConnections')
   const reviewedDraft = failed ? undefined : draft
-  const values: Record<string, AgentCardFieldValue> = reviewedDraft ? {
-    from: reviewedDraft.mailboxAddress, to: reviewedDraft.to.join(', '),
-    cc: reviewedDraft.cc?.join(', ') ?? '', bcc: reviewedDraft.bcc?.join(', ') ?? '',
-    subject: reviewedDraft.subject, body: reviewedDraft.text } : {}
-  const headers: PresentedAgentCardBlock[] = [
-    { type: 'input', input: 'text', key: 'from', label: t('child.from') },
-    { type: 'input', input: 'text', key: 'to', label: t('child.to') },
-    ...(reviewedDraft?.cc?.length ? [{ type: 'input' as const, input: 'text' as const, key: 'cc', label: t('child.cc') }] : []),
-    ...(reviewedDraft?.bcc?.length ? [{ type: 'input' as const, input: 'text' as const, key: 'bcc', label: t('child.bcc') }] : []),
-    { type: 'input', input: 'text', key: 'subject', label: t('child.subject') },
-  ]
-  const body: PresentedAgentCardBlock[] = [
-    { type: 'input', input: 'textarea', key: 'body', label: mail('compose.message'), maxLength: 100_000 },
-  ]
-  const shared = { agentName: '', settled: false, values, ownAnswers: {}, secrets: {}, providedSecretKeys: [],
-    quickChoiceKey: null, onChoiceChange: () => undefined, onQuickAnswer: () => undefined,
-    onSecretChange: () => undefined }
+  const frozen = reviewedDraft && !onBodyChange ? splitSignedText(reviewedDraft.text) : null
+  const fields: EmailComposerField[] = reviewedDraft ? [
+    { key: 'from', label: t('child.from'), value: reviewedDraft.mailboxAddress },
+    { key: 'to', label: t('child.to'), value: reviewedDraft.to.join(', ') },
+    ...(reviewedDraft.cc?.length ? [{ key: 'cc', label: t('child.cc'), value: reviewedDraft.cc.join(', ') }] : []),
+    ...(reviewedDraft.bcc?.length ? [{ key: 'bcc', label: t('child.bcc'), value: reviewedDraft.bcc.join(', ') }] : []),
+    { key: 'subject', label: t('child.subject'), value: reviewedDraft.subject },
+  ] : []
   return <ChatCardShell testId="mail-draft-form" className="agent-card">
     {showHeading ? <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header> : null}
     <div className="agent-card-body">
       {reviewedDraft ? <>
         {replyContext}
-        <AgentCardBlocks {...shared} blocks={headers} disabled onValueChange={() => undefined} />
-        <AgentCardBlocks {...shared} blocks={body} disabled={pending || loading || !onBodyChange}
-          onValueChange={(_key, value) => onBodyChange?.(String(value))} />
+        <EmailComposer
+          attachments={attachments}
+          body={{
+            label: mail('compose.message'),
+            maxLength: 100_000,
+            // A frozen draft is its text part as it leaves, so it reads as text.
+            format: frozen ? 'plain' : 'rich',
+            onChange: frozen ? undefined : onBodyChange,
+            value: frozen ? frozen.body : reviewedDraft.text,
+          }}
+          disabled={pending || loading}
+          fields={fields}
+          signature={frozen ? frozen.signature ? (
+            <div className="text-sm text-[color:var(--tx2)]">
+              <p aria-hidden="true" className="mb-1 text-[color:var(--tx3)]">--</p>
+              <p className="whitespace-pre-wrap">{frozen.signature}</p>
+            </div>
+          ) : undefined : signature}
+        />
       </> : null}
-      {reviewedDraft ? attachments : null}
       {loading ? <p role="status">{t('child.approvalGate.loadingFullEmail')}</p> : null}
       {failed ? <FormError>{t('child.approvalGate.emailUnavailable')}</FormError> : null}
       <FormError>{error}</FormError>

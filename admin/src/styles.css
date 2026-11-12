@@ -6817,6 +6817,22 @@ select.admin-input.admin-input-compact {
   color: var(--danger-text);
 }
 
+/* The second tier: an action that matters more than its secondary neighbours
+   but is not the screen's one primary — the Outbox's Send back to agent. The
+   accent tints the ground and the border; the text mixes the accent with the
+   theme's own text colour so it reads on light and dark grounds alike. */
+.admin-button.admin-button-tinted {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 72%, var(--tx));
+}
+
+.admin-button.admin-button-tinted:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 1;
+}
+
 /* A danger-tone header action tints only its icon on hover. */
 .page-header-action-danger:hover:not(:disabled) svg {
   color: var(--danger);
@@ -8664,6 +8680,141 @@ select.admin-input.admin-input-compact {
 .admin-markdown-editor[data-compact='true'] .admin-markdown-editor-content .ProseMirror {
   min-height: 3.2rem;
   max-height: 40vh;
+}
+
+/* EmailComposer (components/shared/email-composer). One letter: the address
+   rows, the subject, the body and the signature in one frame, the rows divided
+   by rules. The body is never shorter than a real email needs and grows with
+   it; the page scrolls, never a box inside it. */
+.email-composer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--sep);
+  border-radius: var(--control-radius, 8px);
+  background: var(--panel);
+}
+
+.email-composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.email-composer-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
+}
+
+.email-composer-row[data-invalid='true'] {
+  background: var(--danger-soft);
+}
+
+.email-composer-label {
+  flex: none;
+  width: 4.5rem;
+  color: var(--tx3);
+  font-size: 0.8125rem;
+}
+
+.email-composer-value {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.email-composer-value-detail {
+  display: block;
+  color: var(--tx3);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+input.email-composer-input,
+select.email-composer-input {
+  min-width: 0;
+  flex: 1;
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--tx);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.email-composer-error {
+  display: block;
+  color: var(--danger-text);
+  font-size: 0.75rem;
+}
+
+.email-composer-subject .email-composer-input,
+.email-composer-subject .email-composer-value {
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.email-composer .admin-markdown-editor {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.email-composer .admin-markdown-editor-content {
+  padding: 0.75rem;
+}
+
+.email-composer .admin-markdown-editor-content .ProseMirror,
+.email-composer-plain,
+.email-composer-read {
+  min-height: var(--email-composer-body-min, 16rem);
+}
+
+.email-composer .admin-markdown-editor-content .ProseMirror {
+  max-height: none;
+  overflow-y: visible;
+}
+
+textarea.email-composer-plain {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  padding: 0.75rem;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  outline: none;
+  field-sizing: content;
+}
+
+.email-composer-read {
+  padding: 0.75rem;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.email-composer[data-settled='true'] .email-composer-read {
+  min-height: 0;
+}
+
+.email-composer-signature {
+  border-top: 1px dashed var(--sep);
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.email-composer-attachments:not(:empty) {
+  border-top: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
 }
 
 .admin-markdown-editor-image {

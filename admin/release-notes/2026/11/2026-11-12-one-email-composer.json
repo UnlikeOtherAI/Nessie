@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Write every email in one editor, with formatting and the signature it ends with",
+  "changes": [
+    "A new email, Draft with AI, the Outbox, Mail, a new Clients email, outreach batches and outreach email templates now use the same email editor: who it is from and to, the subject, the message, and the company signature under it as it will be sent.",
+    "The message editor has a formatting toolbar for bold, italics, headings, lists, quotes and links, and is never shorter than a real email. The formatting is sent as formatting; the plain-text copy reads the same words without the markup. A Gmail account keeps a plain text editor, because Gmail drafts here carry plain text only.",
+    "An email an agent prepared for approval shows its exact text and signature, read-only, in the same frame.",
+    "In the Outbox, Send back to agent is now a tinted button, stronger than Skip and Schedule and quieter than Send."
+  ]
+}

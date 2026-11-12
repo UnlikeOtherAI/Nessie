@@ -52,6 +52,19 @@
       "Agħfas <strong>Ħu l-kontroll</strong> biex twieġeb int stess; l-aġent jieqaf jwieġeb f’dik il-konversazzjoni. Agħfas <strong>Erġa’ tibda t-tweġibiet awtomatiċi</strong> biex tagħtih lura, jew <strong>Erġa’ tibda l-abbozzar</strong> fuq l-email. Abbozz li jistenna lilek għandu <strong>Irrevedi</strong>. <strong>Attività tal-aġent</strong> juri kull ma għamel l-aġent fuq il-kanal."
     ]
   },
+  "email": {
+    "title": "Ikteb email",
+    "text": [
+      "Kull email li tikteb jew tiċċekkja jinfetaħ fl-istess editur: email ġdida, <strong>Abbozza bl-IA</strong>, l-<strong>Outbox</strong>, batch ta’ outreach u l-Mail. Juri mingħand min u lil min, is-suġġett, il-messaġġ u l-firma li biha tispiċċa."
+    ],
+    "steps": [
+      "Ikteb il-messaġġ. Il-barra tal-għodod iżżid tipa grassa, korsiv, intestaturi, listi, kwotazzjonijiet u links, u l-email tasal ifformattjata. Kont Gmail jibgħat test sempliċi, għalhekk l-editur tiegħu m’għandux barra tal-għodod.",
+      "Iċċekkja l-firma taħt il-messaġġ. Hija l-firma tal-kumpanija bid-dettalji tiegħek, eżatt kif se tintbagħat. Fil-Mail, is-swiċċ fuqha jneħħiha minn email waħda."
+    ],
+    "after": [
+      "Sid jew amministratur tal-organizzazzjoni jikteb il-firma tal-kumpanija, anki bi stampa, f’<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> › <strong>Firma tal-kumpanija</strong> u jixgħel <strong>Uża l-firma tal-kumpanija</strong> għal kull indirizz. Id-dettalji tiegħek timlihom f’<strong>Is-settings tiegħek</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Aqra u wieġeb b’kwalunkwe lingwa",
     "text": [

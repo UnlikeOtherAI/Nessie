@@ -52,6 +52,19 @@
       "Pritisnite <strong>Preuzmi razgovor</strong> da sami odgovorite; agent prestaje odgovarati u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da ga vratite, ili <strong>Nastavi s nacrtima</strong> kod e-pošte. Nacrt koji čeka vas ima <strong>Pregled</strong>. <strong>Aktivnost agenta</strong> prikazuje sve što je agent učinio na kanalu."
     ]
   },
+  "email": {
+    "title": "Napišite e-poruku",
+    "text": [
+      "Svaka e-poruka koju pišete ili provjeravate otvara se u istom uređivaču: nova e-poruka, <strong>Napiši nacrt s AI-jem</strong>, <strong>Odlazna pošta</strong>, izlazna serija i Pošta. Prikazuje pošiljatelja i primatelja, predmet, poruku i potpis kojim završava."
+    ],
+    "steps": [
+      "Napišite poruku. Alatna traka dodaje podebljano, kurziv, naslove, popise, citate i poveznice, a e-poruka stiže oblikovana. Gmail račun šalje običan tekst, pa njegov uređivač nema alatnu traku.",
+      "Provjerite potpis ispod poruke. To je potpis tvrtke s vašim podacima, točno onakav kakav će biti poslan. U Pošti ga prekidač iznad njega isključuje za jednu e-poruku."
+    ],
+    "after": [
+      "Vlasnik ili administrator organizacije piše potpis tvrtke, i sa slikom, u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpis tvrtke</strong> i uključuje <strong>Koristi potpis tvrtke</strong> za svaku adresu. Svoje podatke upisujete u <strong>Vaše postavke</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Čitajte i odgovarajte na bilo kojem jeziku",
     "text": [

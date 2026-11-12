@@ -109,8 +109,10 @@ try {
           } else {
             await page.waitForFunction(() => [...document.querySelectorAll('button')]
               .some(button => button.textContent === 'Send email' && !button.disabled))
-            assert.equal(await page.locator('textarea').inputValue(), 'Thanks Casey. Here is the reviewed reply.')
-            assert.equal(await page.locator('textarea').isDisabled(), true)
+            // A frozen draft is the email as it leaves: its words, never a field that looks editable.
+            const body = page.getByTestId('mail-draft-form').getByRole('document', { name: 'Message' })
+            assert.equal((await body.innerText()).trim(), 'Thanks Casey. Here is the reviewed reply.')
+            assert.equal(await page.getByTestId('mail-draft-form').locator('textarea, input, [contenteditable]').count(), 0)
           }
           assert.doesNotMatch(await page.locator('body').innerText(), /PREAMBLE|clients_reply/)
           await page.screenshot({ path: join(shots, `${scenario}-pending-${width}.png`), fullPage: true })
