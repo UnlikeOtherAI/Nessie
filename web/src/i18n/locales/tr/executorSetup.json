@@ -12,7 +12,7 @@
   },
   "linux": "Sürümler sayfasından uygun Linux paketini indirin, ardından komutu paketi kaydettiğiniz klasörden çalıştırın.",
   "debianHeading": "Debian ve Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux ve AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux arka plan hizmetleri systemd gerektirir. Paketler çalışma zamanını içerir; APT ya da DNF, Git ve tmux’u bağımlılık olarak kurar.",
   "cli": "Kurulumdan sonra yeni bir terminal açın ve komutu kontrol edin.",
   "pair": {

@@ -12,7 +12,7 @@
   },
   "linux": "リリースページから対応する Linux パッケージをダウンロードし、保存先のフォルダーでコマンドを実行してください。",
   "debianHeading": "DebianとUbuntu",
-  "fedoraHeading": "Fedora、Rocky Linux、AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linuxのバックグラウンドサービスには、systemdが必要です。パッケージにはランタイムが含まれます。APTまたはDNFは、依存関係としてGitとtmuxもインストールします。",
   "cli": "インストール後、新しいターミナルを開いてコマンドを確認してください。",
   "pair": {

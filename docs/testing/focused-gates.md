@@ -11,6 +11,10 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+  `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
+  checks the server registry against the public protocol after a pin update,
+  including operations that require server authority before they can be offered.
+  Export `DATABASE_URL` for the invocation; this unit gate does not open a database.
 
 Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
 in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate

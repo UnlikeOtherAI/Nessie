@@ -41,6 +41,11 @@ The private schema and runtime packages consume those implementations.
 Nessie pins the executor source as a Git submodule, including its public
 workspace packages. Updating that pin is a reviewed product dependency change.
 There is no independent editable executor implementation in the private tree.
+Computer releases may implement operations before the corresponding Nessie
+feature lands. The server tool registry exposes only server-supported operations:
+`imessage.send` remains excluded until its owner-only switch and Personal
+Assistant authority are implemented here. Advancing the submodule pin must not
+grant a new operation solely because the public protocol recognises it.
 Public history begins with an audited source snapshot, retaining copyright and
 licence notices and recording the original source revision.
 

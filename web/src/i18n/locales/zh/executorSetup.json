@@ -12,7 +12,7 @@
   },
   "linux": "从发布页面下载对应的 Linux 软件包，然后在保存软件包的文件夹中运行命令。",
   "debianHeading": "Debian 与 Ubuntu",
-  "fedoraHeading": "Fedora、Rocky Linux 与 AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux 后台服务需要 systemd。软件包内含运行时；APT 或 DNF 会将 Git 和 tmux 作为依赖一并安装。",
   "cli": "安装后，打开新的终端并检查命令。",
   "pair": {

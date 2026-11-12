@@ -12,7 +12,7 @@
   },
   "linux": "Descărcați pachetul Linux potrivit de pe pagina de versiuni și executați comanda din dosarul în care l-ați salvat.",
   "debianHeading": "Debian și Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux și AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Serviciile de fundal Linux necesită systemd. Pachetele includ runtime-ul; APT sau DNF instalează Git și tmux ca dependențe.",
   "cli": "După instalare, deschideți un terminal nou și verificați comanda.",
   "pair": {

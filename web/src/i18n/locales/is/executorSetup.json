@@ -12,7 +12,7 @@
   },
   "linux": "Sæktu viðeigandi Linux-pakka af útgáfusíðunni og keyrðu skipunina í möppunni þar sem þú vistaðir hann.",
   "debianHeading": "Debian og Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux og AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Bakgrunnsþjónustur á Linux krefjast systemd. Pakkarnir innihalda keyrsluumhverfið; APT eða DNF setur upp Git og tmux sem undirpakka.",
   "cli": "Opnaðu nýjan skjáhermi eftir uppsetningu og prófaðu skipunina.",
   "pair": {

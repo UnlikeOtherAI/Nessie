@@ -12,7 +12,7 @@
   },
   "linux": "Pobierz odpowiedni pakiet dla Linuksa ze strony wydań, a następnie uruchom polecenie w folderze, w którym go zapisano.",
   "debianHeading": "Debian i Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux i AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Usługi działające w tle w Linuksie wymagają systemd. Pakiety zawierają środowisko uruchomieniowe; APT lub DNF instaluje Git i tmux jako zależności.",
   "cli": "Po instalacji otwórz nowy terminal i sprawdź polecenie.",
   "pair": {

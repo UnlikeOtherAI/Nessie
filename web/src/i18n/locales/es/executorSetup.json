@@ -12,7 +12,7 @@
   },
   "linux": "Descarga el paquete de Linux correspondiente de la página de versiones y ejecuta el comando desde la carpeta donde lo guardaste.",
   "debianHeading": "Debian y Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux y AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Los servicios de segundo plano de Linux requieren systemd. Los paquetes incluyen el entorno de ejecución; APT o DNF instalan Git y tmux como dependencias.",
   "cli": "Tras la instalación, abre un terminal nuevo y comprueba el comando.",
   "pair": {

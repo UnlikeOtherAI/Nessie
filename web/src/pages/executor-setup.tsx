@@ -32,13 +32,13 @@ export const ExecutorSetupPage = () => {
 
       <h2 id="debian-ubuntu">{copy.debianHeading}</h2>
       <p>{copy.linux}</p>
-      <p><a href={releases}>nessie-executor_1.1.0_amd64.deb</a></p>
-      <Command>sudo apt install ./nessie-executor_1.1.0_amd64.deb</Command>
+      <p><a href={`${releases}/latest/download/Nessie-Computer-Linux-x64.deb`}>Nessie-Computer-Linux-x64.deb</a></p>
+      <Command>sudo apt install ./Nessie-Computer-Linux-x64.deb</Command>
 
       <h2 id="fedora-rocky-alma">{copy.fedoraHeading}</h2>
       <p>{copy.linuxServices}</p>
-      <p><a href={releases}>nessie-executor_1.1.0_x86_64.rpm</a></p>
-      <Command>sudo dnf install ./nessie-executor_1.1.0_x86_64.rpm</Command>
+      <p><a href={`${releases}/latest/download/Nessie-Computer-Linux-x64.rpm`}>Nessie-Computer-Linux-x64.rpm</a></p>
+      <Command>sudo dnf install ./Nessie-Computer-Linux-x64.rpm</Command>
 
       <h2 id="command-line"><code>nessie-computer</code></h2>
       <p>{copy.cli}</p>

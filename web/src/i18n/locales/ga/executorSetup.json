@@ -12,7 +12,7 @@
   },
   "linux": "Íoslódáil an pacáiste cuí Linux ón leathanach eisiúintí agus rith an t-ordú ón bhfillteán inar shábháil tú é.",
   "debianHeading": "Debian agus Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux agus AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Teastaíonn systemd ó sheirbhísí cúlra Linux. Cuimsíonn na pacáistí an rith-am; suiteálann APT nó DNF Git agus tmux mar spleáchais.",
   "cli": "Tar éis na suiteála, oscail teirminéal nua agus seiceáil an t-ordú.",
   "pair": {

@@ -12,7 +12,7 @@
   },
   "linux": "Niżżel il-pakkett Linux xieraq mill-paġna tar-rilaxxi, imbagħad ħaddem il-kmand mill-fowlder fejn issejvjajtu.",
   "debianHeading": "Debian u Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux u AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Is-servizzi tal-isfond ta’ Linux jeħtieġu systemd. Il-pakketti jinkludu r-runtime; APT jew DNF jinstallaw Git u tmux bħala dipendenzi.",
   "cli": "Wara l-installazzjoni, iftaħ terminal ġdid u ċċekkja l-kmand.",
   "pair": {

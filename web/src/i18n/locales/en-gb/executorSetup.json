@@ -12,7 +12,7 @@
   },
   "linux": "Download the matching Linux package from the releases page, then run the command from the folder where you saved it.",
   "debianHeading": "Debian and Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux and AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux background services require systemd. The packages include the runtime; APT or DNF installs Git and tmux as dependencies.",
   "cli": "After installation, open a new terminal and check the command.",
   "pair": {

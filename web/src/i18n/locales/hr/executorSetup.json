@@ -12,7 +12,7 @@
   },
   "linux": "Preuzmite odgovarajući paket za Linux sa stranice izdanja i pokrenite naredbu iz mape u koju ste ga spremili.",
   "debianHeading": "Debian i Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux i AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux pozadinske usluge zahtijevaju systemd. Paketi uključuju izvršno okruženje; APT ili DNF instaliraju Git i tmux kao ovisnosti.",
   "cli": "Nakon instalacije otvorite novi terminal i provjerite naredbu.",
   "pair": {

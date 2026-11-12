@@ -12,7 +12,7 @@
   },
   "linux": "Download het passende Linux-pakket van de releasepagina en voer het commando uit in de map waarin je het hebt opgeslagen.",
   "debianHeading": "Debian en Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux en AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux-achtergrondservices vereisen systemd. De pakketten bevatten de runtime; APT of DNF installeert Git en tmux als afhankelijkheden.",
   "cli": "Open na de installatie een nieuwe terminal en controleer het commando.",
   "pair": {

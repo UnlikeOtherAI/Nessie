@@ -12,7 +12,7 @@
   },
   "linux": "Lataa sopiva Linux-paketti julkaisusivulta ja suorita komento kansiossa, johon tallensit sen.",
   "debianHeading": "Debian ja Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux ja AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linuxin taustapalvelut vaativat systemd:n. Paketit sisältävät ajonaikaisen ympäristön; APT tai DNF asentaa Gitin ja tmuxin riippuvuuksina.",
   "cli": "Avaa asennuksen jälkeen uusi pääte ja tarkista komento.",
   "pair": {

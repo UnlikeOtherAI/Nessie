@@ -12,7 +12,7 @@
   },
   "linux": "نزّل حزمة Linux المناسبة من صفحة الإصدارات، ثم شغّل الأمر من المجلد الذي حفظتها فيه.",
   "debianHeading": "Debian وUbuntu",
-  "fedoraHeading": "Fedora وRocky Linux وAlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "تتطلب خدمات Linux الخلفية systemd. تتضمن الحزم بيئة التشغيل، ويثبّت APT أو DNF برنامجي Git وtmux بوصفهما تبعيات.",
   "cli": "افتح نافذة طرفية جديدة بعد التثبيت، ثم تحقق من الأمر.",
   "pair": {

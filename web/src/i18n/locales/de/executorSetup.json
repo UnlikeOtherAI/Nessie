@@ -12,7 +12,7 @@
   },
   "linux": "Laden Sie das passende Linux-Paket von der Release-Seite herunter und führen Sie den Befehl in dem Ordner aus, in dem Sie es gespeichert haben.",
   "debianHeading": "Debian und Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux und AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux-Hintergrunddienste benötigen systemd. Die Pakete enthalten die Laufzeitumgebung; APT oder DNF installiert Git und tmux als Abhängigkeiten.",
   "cli": "Öffnen Sie nach der Installation ein neues Terminal und prüfen Sie den Befehl.",
   "pair": {

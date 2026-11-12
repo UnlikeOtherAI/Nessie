@@ -12,7 +12,7 @@
   },
   "linux": "Преземете го соодветниот пакет за Linux од страницата со изданија и извршете ја командата од папката каде што го зачувавте.",
   "debianHeading": "Debian и Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux и AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Позадинските услуги на Linux бараат systemd. Пакетите го содржат извршувачкото окружување; APT или DNF ги инсталираат Git и tmux како зависности.",
   "cli": "По инсталацијата, отворете нов терминал и проверете ја командата.",
   "pair": {

@@ -12,7 +12,7 @@
   },
   "linux": "रिलीज़ पेज से उपयुक्त Linux पैकेज डाउनलोड करें, फिर जिस फ़ोल्डर में उसे सहेजा है, वहाँ से कमांड चलाएँ।",
   "debianHeading": "Debian और Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux और AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux की पृष्ठभूमि सेवाओं के लिए systemd चाहिए। पैकेज रनटाइम साथ लाते हैं; APT या DNF Git और tmux को निर्भरता के रूप में इंस्टॉल करते हैं।",
   "cli": "इंस्टॉल करने के बाद नया टर्मिनल खोलें और कमांड जाँचें।",
   "pair": {

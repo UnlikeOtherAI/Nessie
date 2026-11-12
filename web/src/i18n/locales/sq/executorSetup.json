@@ -12,7 +12,7 @@
   },
   "linux": "Shkarkoni paketën e duhur për Linux nga faqja e versioneve dhe ekzekutoni komandën nga dosja ku e ruajtët.",
   "debianHeading": "Debian dhe Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux dhe AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Shërbimet e sfondit në Linux kërkojnë systemd. Paketat përfshijnë ekzekutimin; APT ose DNF instalon Git dhe tmux si varësi.",
   "cli": "Pas instalimit, hapni një terminal të ri dhe kontrolloni komandën.",
   "pair": {

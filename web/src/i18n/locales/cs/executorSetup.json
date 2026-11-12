@@ -12,7 +12,7 @@
   },
   "linux": "Stáhněte odpovídající balíček pro Linux ze stránky vydání a spusťte příkaz ze složky, kam jste jej uložili.",
   "debianHeading": "Debian a Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux a AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linuxové služby na pozadí vyžadují systemd. Balíčky obsahují běhové prostředí; APT nebo DNF nainstalují Git a tmux jako závislosti.",
   "cli": "Po instalaci otevřete nový terminál a ověřte příkaz.",
   "pair": {

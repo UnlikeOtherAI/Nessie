@@ -12,7 +12,7 @@
   },
   "linux": "Unduh paket Linux yang sesuai dari halaman rilis, lalu jalankan perintah dari folder tempat Anda menyimpannya.",
   "debianHeading": "Debian dan Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux, dan AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Layanan latar belakang Linux memerlukan systemd. Paket menyertakan runtime; APT atau DNF memasang Git dan tmux sebagai dependensi.",
   "cli": "Setelah instalasi, buka terminal baru dan periksa perintahnya.",
   "pair": {

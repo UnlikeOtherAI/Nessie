@@ -12,7 +12,7 @@
   },
   "linux": "Завантажте відповідний пакет Linux зі сторінки випусків і виконайте команду з папки, у якій його зберегли.",
   "debianHeading": "Debian і Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux і AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Фонові служби Linux потребують systemd. Пакети містять середовище виконання; APT або DNF встановлює Git і tmux як залежності.",
   "cli": "Після встановлення відкрийте новий термінал і перевірте команду.",
   "pair": {

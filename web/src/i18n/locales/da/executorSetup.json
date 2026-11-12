@@ -12,7 +12,7 @@
   },
   "linux": "Hent den relevante Linux-pakke fra udgivelsessiden, og kør kommandoen fra den mappe, hvor du gemte den.",
   "debianHeading": "Debian og Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux og AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux-baggrundstjenester kræver systemd. Pakkerne indeholder runtimen; APT eller DNF installerer Git og tmux som afhængigheder.",
   "cli": "Åbn en ny terminal efter installationen, og kontrollér kommandoen.",
   "pair": {

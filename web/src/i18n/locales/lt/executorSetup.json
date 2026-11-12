@@ -12,7 +12,7 @@
   },
   "linux": "Iš leidimų puslapio atsisiųskite tinkamą „Linux“ paketą ir paleiskite komandą aplanke, kuriame jį išsaugojote.",
   "debianHeading": "Debian ir Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux ir AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux fono paslaugoms reikia systemd. Paketuose yra vykdymo aplinka; APT ar DNF įdiegia Git ir tmux kaip priklausomybes.",
   "cli": "Įdiegę atidarykite naują terminalą ir patikrinkite komandą.",
   "pair": {

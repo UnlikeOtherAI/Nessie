@@ -12,7 +12,7 @@
   },
   "linux": "Last ned riktig Linux-pakke fra utgivelsessiden og kjør kommandoen fra mappen der du lagret den.",
   "debianHeading": "Debian og Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux og AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Bakgrunnstjenester på Linux krever systemd. Pakkene inneholder kjøretiden; APT eller DNF installerer Git og tmux som avhengigheter.",
   "cli": "Åpne en ny terminal etter installasjonen og kontroller kommandoen.",
   "pair": {

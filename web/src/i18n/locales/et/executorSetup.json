@@ -12,7 +12,7 @@
   },
   "linux": "Laadi väljalasete lehelt alla sobiv Linuxi pakett ja käivita käsk kaustas, kuhu selle salvestasid.",
   "debianHeading": "Debian ja Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux ja AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linuxi taustateenused vajavad systemd-d. Paketid sisaldavad käitusaega; APT või DNF paigaldab sõltuvustena Gitti ja tmuxi.",
   "cli": "Pärast paigaldamist ava uus terminal ja kontrolli käsku.",
   "pair": {

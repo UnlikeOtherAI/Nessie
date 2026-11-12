@@ -12,7 +12,7 @@
   },
   "linux": "Κατεβάστε το κατάλληλο πακέτο Linux από τη σελίδα εκδόσεων και εκτελέστε την εντολή από τον φάκελο όπου το αποθηκεύσατε.",
   "debianHeading": "Debian και Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux και AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Οι υπηρεσίες παρασκηνίου Linux απαιτούν systemd. Τα πακέτα περιλαμβάνουν το runtime· το APT ή το DNF εγκαθιστά το Git και το tmux ως εξαρτήσεις.",
   "cli": "Μετά την εγκατάσταση, ανοίξτε ένα νέο τερματικό και ελέγξτε την εντολή.",
   "pair": {

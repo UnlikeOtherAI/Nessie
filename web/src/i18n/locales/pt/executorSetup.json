@@ -12,7 +12,7 @@
   },
   "linux": "Descarregue o pacote Linux adequado da página de versões e execute o comando a partir da pasta onde o guardou.",
   "debianHeading": "Debian e Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux e AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Os serviços de fundo em Linux requerem systemd. Os pacotes incluem o runtime; o APT ou o DNF instalam o Git e o tmux como dependências.",
   "cli": "Após a instalação, abra um novo terminal e verifique o comando.",
   "pair": {

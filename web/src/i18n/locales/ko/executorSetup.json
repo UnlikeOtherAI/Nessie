@@ -12,7 +12,7 @@
   },
   "linux": "릴리스 페이지에서 적절한 Linux 패키지를 다운로드한 다음 저장한 폴더에서 명령을 실행하세요.",
   "debianHeading": "Debian과 Ubuntu",
-  "fedoraHeading": "Fedora, Rocky Linux, AlmaLinux",
+  "fedoraHeading": "Fedora",
   "linuxServices": "Linux 백그라운드 서비스에는 systemd가 필요합니다. 패키지에는 런타임이 포함되며, APT 또는 DNF가 Git과 tmux를 종속 항목으로 함께 설치합니다.",
   "cli": "설치 후 새 터미널을 열어 명령을 확인하세요.",
   "pair": {
