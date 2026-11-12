@@ -17,7 +17,8 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "text": [
-      "Sie müssen bei einem Team angemeldet sein. Ein Projekt gehört zu dem Team, in dem Sie arbeiten, und nichts darin wird anderen Teams angezeigt."
+      "Sie müssen bei einem Team angemeldet sein. Ein Projekt gehört zu dem Team, in dem Sie arbeiten, und nichts darin wird anderen Teams angezeigt.",
+      "Öffnen Sie die Einladungs-E-Mail, nehmen Sie die Einladung an und gehen Sie weiter zu Nessie. Melden Sie sich an, falls Sie dazu aufgefordert werden; Nessie öffnet das Team, das Sie eingeladen hat."
     ]
   },
   "create": {

@@ -307,6 +307,7 @@ export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organiza
     login_flow: {
       email_code_enabled: true,
       team_selection: 'auto',
+      invitation_return_target: true,
       ...(organizationId ? { organization_id: organizationId } : {}),
     },
     jwks_url: settings.jwksUrl,

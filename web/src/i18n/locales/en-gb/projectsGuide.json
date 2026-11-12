@@ -17,7 +17,8 @@
   "before": {
     "title": "Before you start",
     "text": [
-      "You need to be signed in to a team. A project belongs to the team you are working in, and nothing in it is shown to other teams."
+      "You need to be signed in to a team. A project belongs to the team you are working in, and nothing in it is shown to other teams.",
+      "Open your invitation email, accept the invitation and continue to Nessie. Sign in if asked; Nessie opens the team that invited you."
     ]
   },
   "create": {

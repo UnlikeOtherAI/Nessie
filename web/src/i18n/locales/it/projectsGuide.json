@@ -17,7 +17,8 @@
   "before": {
     "title": "Prima di iniziare",
     "text": [
-      "Devi aver effettuato l’accesso a un team. Un progetto appartiene al team in cui lavori, e nulla al suo interno viene mostrato agli altri team."
+      "Devi aver effettuato l’accesso a un team. Un progetto appartiene al team in cui lavori, e nulla al suo interno viene mostrato agli altri team.",
+      "Apri l’e-mail di invito, accetta l’invito e prosegui su Nessie. Accedi se richiesto; Nessie apre il team che ti ha invitato."
     ]
   },
   "create": {

@@ -17,7 +17,8 @@
   "before": {
     "title": "Sula dtosaíonn tú",
     "text": [
-      "Teastaíonn logáil isteach i bhfoireann uait. Baineann tionscadal leis an bhfoireann a bhfuil tú ag obair inti, agus ní thaispeántar aon rud ann do fhoirne eile."
+      "Teastaíonn logáil isteach i bhfoireann uait. Baineann tionscadal leis an bhfoireann a bhfuil tú ag obair inti, agus ní thaispeántar aon rud ann do fhoirne eile.",
+      "Oscail an ríomhphost cuiridh, glac leis an gcuireadh agus lean ar aghaidh chuig Nessie. Sínigh isteach má iarrtar ort; osclaíonn Nessie an fhoireann a thug cuireadh duit."
     ]
   },
   "create": {

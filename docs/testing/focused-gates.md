@@ -173,6 +173,16 @@ Shared field errors, invitations and Comms validation follow
 
 ## People invitations
 
+Email acceptance returns are covered by the admin `test:tenant-organization`
+gate (`invitation-return.test.ts`, `external-auth-completion.test.ts` and
+`external-auth-callback-replay.test.ts`). Run
+`pnpm --filter @nessie/admin test:e2e:tenant-handoff` with
+`NESSIE_TENANT_HANDOFF_SCENARIOS=invitation-return,invitation-signed-out,invitation-reauthorize,invitation-cancel,invitation-back,invitation-refused,invitation-malformed`
+for a restored previous team, signed-out sign-in, exact-team reauthorization,
+stale tenant return, cancellation, browser Back, malformed target and a failed switch followed
+by an explicit retry. The provider's allowlist and accepted-target tests live in
+UnlikeOtherAuthenticator; both deployments are needed for the email doorway.
+
 Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
 invitation dialog. It checks the organisation form has no team picker or paging,
 the request names the current team even when UOA's active team ID differs from

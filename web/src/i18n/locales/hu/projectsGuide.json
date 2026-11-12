@@ -17,7 +17,8 @@
   "before": {
     "title": "Mielőtt elkezdi",
     "text": [
-      "Egy csapatba kell bejelentkeznie. Egy projekt ahhoz a csapathoz tartozik, amelyben dolgozik, és semmi sem látszik belőle más csapatoknak."
+      "Egy csapatba kell bejelentkeznie. Egy projekt ahhoz a csapathoz tartozik, amelyben dolgozik, és semmi sem látszik belőle más csapatoknak.",
+      "Nyissa meg a meghívó e-mailt, fogadja el a meghívást, majd lépjen tovább a Nessie-be. Jelentkezzen be, ha szükséges; a Nessie megnyitja azt a csapatot, amely meghívta Önt."
     ]
   },
   "create": {
