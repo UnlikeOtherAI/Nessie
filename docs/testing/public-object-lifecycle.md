@@ -23,6 +23,8 @@ legacy reference preservation and missing-accounting reconciliation. Assertions
 inspect actual generation paths, bytes, current references and ledger totals.
 API tests retain publication authority, anonymous probing, quota and mirror
 behavior. Renderer tests retain old-key compatibility.
+The inline SMTP fixture supplies exact current local organisation/team admission
+before exercising signature MIME assembly; it does not bypass the mail reader.
 
 Before delivery, also run affected runtime/team-admin/API lint, typecheck and
 build checks through Turbo; Prisma generation/validation; migration immutability,
@@ -41,11 +43,6 @@ maintenance removes unreferenced generations after a restart. Do not capture
 screenshots: this change has no visible layout/control changes. Preserve the
 parent's `/docs/customer-channels#company-signature` guide.
 
-Prepared on Minis from `8b9af6067a12337b8374f9dddfa17848d4d15c55`.
-Package, database, migration-execution, browser and manual checks are **unrun**
-in this candidate: Maxis verification is blocked by provider quota pending the
-coordinator's routing decision. Syntax/root-script checks are reported separately
-in the handoff; they do not establish functional acceptance. No native application
-source or packaging behavior changes. The repository's input resolver returns
-`desktop: false` and `windows_native: false` for this candidate diff; rerun scope
-selection on the integrated diff before claiming native skips.
+Record the exercised revision, database and actual outcomes in the verification
+report. This subsystem changes no native application source or packaging behavior;
+resolve native input scope from the full task diff before selecting native checks.

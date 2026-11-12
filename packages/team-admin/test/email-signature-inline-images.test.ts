@@ -95,12 +95,24 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     smtpHost: '127.0.0.1', smtpPort: 1, smtpSecurity: 'tls', username: 'ada@acme.test',
   }
   const prisma = {
+    organization: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, ORGANIZATION_ID)
+      return { externalOrgId: null }
+    } },
+    teamMember: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where, { teamId: TEAM_ID, userId: USER_ID,
+        team: { project: { organizationId: ORGANIZATION_ID } } })
+      return { teamId: TEAM_ID }
+    } },
     mailboxConnection: { findFirst: async () => connection },
     mailboxSignatureSetting: { findUnique: async () => ({ enabled: true, agentIdentity: 'agent',
       agentSubtitle: null, contactUserId: null }) },
     emailSignatureTemplate: { findUnique: async () => ({
       bodyMarkdown: `![Logo](/api/attachments/${LOGO})\n**{FULL_NAME}**` }) },
-    organizationMember: { findFirst: async () => ({ organization: { externalOrgId: null },
+    organizationMember: { findUnique: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where, { organizationId_userId: { organizationId: ORGANIZATION_ID, userId: USER_ID } })
+      return { deactivatedAt: null }
+    }, findFirst: async () => ({ organization: { externalOrgId: null },
       user: { displayName: 'Ada' } }) },
     emailSignatureValue: { findMany: async () => [] },
     emailSignatureImage: { findMany: async () => [{ id: 'pub', attachmentId: LOGO,
