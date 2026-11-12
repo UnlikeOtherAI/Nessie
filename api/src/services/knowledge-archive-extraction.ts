@@ -68,7 +68,9 @@ export const extractKnowledgeArchive = async (deps: {
           const current = await checkReceipt(tx)
           if (!current) throw new Error('Archive receipt missing')
           const members = stagedArchiveMembers(current.stagedAttachments)
-          if (!isKnowledgeCreationStaging(current) || members.some(m => m.path === entry.name)) throw new StagedElsewhere()
+          if (!isKnowledgeCreationStaging(current) || members.some(m => m.path === entry.name)) {
+            throw new StagedElsewhere()
+          }
           await tx.knowledgePageCreationReceipt.update({ where: { id: current.id }, data: {
             stagedAttachments: [...members, { path: entry.name, attachmentId: attachment.id }], stagedAt: new Date(),
           } })
