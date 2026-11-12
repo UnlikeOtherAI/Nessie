@@ -9008,6 +9008,8 @@ model KnowledgePage {
   title        String
   summary      String?
   metadata     Json?
+  // Immutable source restrictions on names and other unversioned metadata.
+  metadataDisclosure Json? @map("metadata_disclosure")
   // Instruction authority is assigned here by a service operation. A rename,
   // upload or free-form metadata edit cannot promote a page into the core.
   documentRole KnowledgeDocumentRole @default(knowledge) @map("document_role")
@@ -9131,11 +9133,36 @@ model KnowledgePageCreationReceipt {
   parentPageId     String?  @map("parent_page_id") @db.Uuid
   createdRevision  Int      @map("created_revision")
   createdVersionId String?  @map("created_version_id") @db.Uuid
+  // Pending archive members; cleared atomically when the complete tree becomes visible.
+  stagedAttachments Json? @map("staged_attachments")
+  stagedAt DateTime? @map("staged_at")
   createdAt        DateTime @default(now()) @map("created_at")
   page             KnowledgePage? @relation(fields: [pageId], references: [id], onDelete: SetNull, map: "knowledge_creation_page_fk")
 
   @@unique([organizationId, teamId, actorType, actorId, spaceId, key], map: "knowledge_creation_scope_key")
   @@map("knowledge_page_creation_receipts")
+}
+
+/// FileService owns these immutable keys after retiring their attachment row.
+/// No attachment FK: recovery must survive metadata deletion and process restart.
+model AttachmentDeletionReceipt {
+  attachmentId String @id @map("attachment_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  storageKey String @map("storage_key")
+  thumbnailKey String? @map("thumbnail_key")
+  sizeBytes BigInt @map("size_bytes")
+  thumbnailSizeBytes BigInt @default(0) @map("thumbnail_size_bytes")
+  scope Json
+  attribution Json
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until")
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at")
+  attempts Int @default(0)
+  completedAt DateTime? @map("completed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([completedAt, nextAttemptAt], map: "attachment_deletion_pending_idx")
+  @@map("attachment_deletion_receipts")
 }
 
 /// Per spreadsheet page: the live head and the hot snapshot. The canonical

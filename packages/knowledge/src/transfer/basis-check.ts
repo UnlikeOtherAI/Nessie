@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 
 import type { TransferSpaceScope } from './collect.js'
+import { metadataDisclosureOf } from '../page-metadata-disclosure.js'
 
 /**
  * The widening rule (transfer.md §4.1).
@@ -114,6 +115,20 @@ export const findTransferBasisRefusal = async (
   },
 ): Promise<TransferBasisRefusal | null> => {
   if (input.pageIds.length === 0) return null
+  const metadataPages = await tx.knowledgePage.findMany({ where: {
+    id: { in: [...input.pageIds] }, organizationId: input.organizationId,
+  }, select: { id: true, title: true, metadataDisclosure: true } })
+  for (const page of metadataPages) {
+    const disclosure = metadataDisclosureOf(page.metadataDisclosure)
+    const unknown = disclosure.disclosureSources.some(source => source.sourceAuthorUserId === null)
+    const basis = [...disclosure.basisScopes, ...disclosure.disclosureSources.map(source =>
+      ({ scopeType: 'channel', scopeId: source.sourceChannelId }))]
+    const destination = destinationScopeForSpace(input.targetSpace)
+    if (unknown || basis.some(scope => !basisSatisfied(scope, destination, input.targetSpace))) {
+      return { pageId: page.id, title: page.title, versionId: page.id,
+        reason: unknown ? 'unknown_author' : 'basis_scope' }
+    }
+  }
   const pageIdArray = Prisma.sql`ARRAY[${Prisma.join(
     input.pageIds.map((id) => Prisma.sql`${id}::uuid`),
   )}]`

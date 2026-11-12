@@ -10,7 +10,8 @@ export const memoryFileService = (prisma: PrismaClient): FileService => {
       const chunks: Buffer[] = []
       for await (const chunk of input.body) chunks.push(Buffer.from(chunk as Buffer))
       const body = Buffer.concat(chunks)
-      const attachment = await prisma.attachment.create({
+      const attachment = await prisma.$transaction(async tx => {
+        const stored = await tx.attachment.create({
         data: {
           organizationId: input.organizationId,
           uploaderId: input.uploaderId ?? null,
@@ -21,6 +22,9 @@ export const memoryFileService = (prisma: PrismaClient): FileService => {
           sizeBytes: BigInt(body.byteLength),
           storageKey: `memory/${randomUUID()}`,
         },
+      })
+        await input.onStored?.(tx, stored, {})
+        return stored
       })
       bytes.set(attachment.id, body)
       return { attachment, bytesWritten: body.byteLength }
@@ -40,6 +44,7 @@ export const memoryFileService = (prisma: PrismaClient): FileService => {
       return true
     },
     purgeKnowledgePageFiles: async () => undefined,
+    scheduleKnowledgePageFileCleanup: async () => undefined,
     purgeEmailMessageFiles: async () => undefined,
     checkQuota: async () => ({ allowed: true }),
     currentUsage: async () => ({ usedBytes: 0n, limitBytes: null }),

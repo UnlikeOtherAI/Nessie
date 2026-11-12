@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { fileDeletionFixture, type StoredUsageRow as UsageRow } from './file-deletion-fixture.js'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -32,15 +33,6 @@ const makeStorage = (): Storage & { blobs: Map<string, Buffer> } => {
   }
 }
 
-type UsageRow = {
-  organizationId: string
-  projectId: string | null
-  teamId: string | null
-  spaceId: string | null
-  uploaderId: string | null
-  deltaBytes: bigint
-}
-
 type BudgetRow = { scopeType: string; scopeId: string; storageLimitBytes: bigint | null }
 
 // Minimal in-memory Prisma surface covering exactly what FileService touches.
@@ -55,9 +47,15 @@ const makePrisma = (budgets: BudgetRow[] = []) => {
   // advisory lock (packages/runtime/src/storage-quota.ts). The fake runs the
   // callback against itself: there is no concurrency here, so a real
   // transaction would add nothing these assertions could see.
+  const deletion = fileDeletionFixture(attachments, usage)
   const client = {
+    ...deletion,
     $executeRaw: async () => 0,
     attachment: {
+      findFirst: async ({ where }: { where: { id: string; organizationId: string } }) => {
+        const row = attachments.get(where.id)
+        return row?.organizationId === where.organizationId ? row : null
+      },
       create: async ({ data }: { data: Record<string, unknown> }) => {
         seq += 1
         const row = {
@@ -102,6 +100,12 @@ const makePrisma = (budgets: BudgetRow[] = []) => {
       },
     },
     storageUsageEvent: {
+      findFirst: async ({ where }: { where: { attachmentId: string; organizationId: string } }) => {
+        const event = [...usage].reverse().find(row => row.attachmentId === where.attachmentId
+          && row.organizationId === where.organizationId && ['store', 'move.in'].includes(String(row.operation)))
+        return event ? { organizationId: event.organizationId, projectId: event.projectId ?? null,
+          teamId: event.teamId ?? null, spaceId: event.spaceId ?? null, uploaderId: event.uploaderId ?? null } : null
+      },
       create: async ({ data }: { data: UsageRow }) => {
         usage.push(data)
         return data
@@ -113,6 +117,7 @@ const makePrisma = (budgets: BudgetRow[] = []) => {
         return { _sum: { deltaBytes: sum } }
       },
     },
+    organization: { count: async () => 1 },
     budget: {
       findMany: async () => budgets,
     },
@@ -122,7 +127,8 @@ const makePrisma = (budgets: BudgetRow[] = []) => {
   }
   const prisma = {
     ...client,
-    $transaction: async <T>(run: (tx: typeof client) => Promise<T>): Promise<T> => run(client),
+    $transaction: async <T>(run: (tx: typeof client) => Promise<T>): Promise<T> =>
+      deletion.transaction(() => run(client)),
   }
   return prisma as unknown as PrismaClient
 }

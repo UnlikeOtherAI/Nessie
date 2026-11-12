@@ -37,6 +37,11 @@ dbTest('a saved workbook version keeps the admitted head writer through worker-s
     fileService: seed.files,
     cache: createSpreadsheetModelCache(),
     createPage: provider.createPage,
+    createPageInTransaction: provider.createPageInTransaction,
+    addSpreadsheetVersionInTransaction: async (tx, input) => {
+      captured.push(input.inferenceOrigin)
+      return provider.addSpreadsheetVersionInTransaction(tx, input)
+    },
     addFileVersion: async (input) => {
       captured.push(input.inferenceOrigin)
       return provider.addFileVersion(input)

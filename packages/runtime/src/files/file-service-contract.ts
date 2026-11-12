@@ -11,6 +11,7 @@ import type { AttachmentDownload } from './download.js'
 import type { Attachment } from '@prisma/client'
 import type { LedgerAttribution } from '../ledger.js'
 import type { AdmissionPrismaClient } from '../admission-lock.js'
+import type { FileDeletionOps } from './deletion.js'
 
 export class QuotaExceededError extends Error {
   constructor(
@@ -107,7 +108,7 @@ export type StoredFileDigest = { contentDigest?: string }
 // in ./public-objects.ts and is part of this service.
 // `MultipartStoreOps` (a file stored from numbered parts) lives in
 // ./multipart-store.ts and is part of this service too.
-export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & MultipartStoreOps & {
+export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & MultipartStoreOps & FileDeletionOps & {
   store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number } & StoredFileDigest>
   /** Optional inclusive byte bounds reach storage only after the attachment's tenancy check. */
   openStream(
@@ -132,7 +133,7 @@ export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & Mul
     attachmentId: string,
     organizationId: string,
   ): Promise<AttachmentDownload | null>
-  /** Object deletion failures reject; attachment keys and usage survive until the transaction commits. */
+  /** Retires metadata durably before byte deletion; cleanup failures retain keys and usage for retry. */
   delete(
     attachmentId: string,
     organizationId: string,

@@ -8,6 +8,7 @@ import { resolveLinksToPage } from './native-links.js'
 import { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 export { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
+import { metadataDisclosureOf } from './page-metadata-disclosure.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
 import { fetchPage } from './native-page-read.js'
@@ -397,6 +398,9 @@ export const updatePageInTransaction = async (
     data: {
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.summary !== undefined ? { summary: input.summary } : {}),
+      ...(existing.kind === 'folder' ? { metadataDisclosure:
+        mergeVersionDisclosure(metadataDisclosureOf(existing.metadataDisclosure), input) as Prisma.InputJsonValue,
+      } : {}),
       ...(input.metadata !== undefined ? { metadata: input.metadata as Prisma.InputJsonValue } : {}),
       ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
       ...(input.sensitivityTier !== undefined ? { sensitivityTier: input.sensitivityTier } : {}),

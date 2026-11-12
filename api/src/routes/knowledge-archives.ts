@@ -1,12 +1,12 @@
-import { Readable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
-import { attributionFromActorContext } from '@nessie/runtime'
+import { supportsKnowledgeCreationReceipts } from '@nessie/knowledge'
+import { extractKnowledgeArchive, ArchiveSiblingExists } from '../services/knowledge-archive-extraction.js'
 import { archiveFolderName } from '@nessie/schemas'
 import { z } from 'zod'
-import { ARCHIVE_MAX_BYTES, archiveKind, archiveExtractionPlan, readArchive } from '../lib/archive.js'
+import { ARCHIVE_MAX_BYTES, archiveKind, readArchive } from '../lib/archive.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { actorAuthorType, createKnowledgeAccess, requireKnowledgePolicy,
+import { createKnowledgeAccess, requireKnowledgePolicy,
   type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
 const EntryQuery = z.object({ path: z.string().min(1).max(4096) })
@@ -29,8 +29,8 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     }
     const viewer = await buildViewer(actor)
     if (!(await accessPageSpace(actor, page, viewer, write ? 'write' : 'read', reply))) return null
-    const version = (await provider.listVersions(actor.tenant.organizationId, pageId))
-      .find((row) => row.id === versionId && canReadVersion(viewer, row))
+    const history = await provider.listVersions(actor.tenant.organizationId, pageId)
+    const version = history.find((row) => row.id === versionId && canReadVersion(viewer, row))
     if (!version?.attachmentId) {
       sendApiError(reply, 404, 'ARCHIVE_VERSION_NOT_FOUND', 'Archive version not found')
       return null
@@ -45,7 +45,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
       sendApiError(reply, 413, 'ARCHIVE_TOO_LARGE', 'Archive exceeds the browse limit')
       return null
     }
-    return { actor, bytes, page, viewer }
+    return { actor, bytes, page, viewer, version, history }
   }
 
   app.get('/api/knowledge-base/pages/:pageId/versions/:versionId/archive', async (request, reply) => {
@@ -84,63 +84,35 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     const space = await accessSpaceForPageCreate(actor, page.spaceId, viewer, page.parentPageId, reply)
     if (!space) return reply
     const title = archiveFolderName(page.title)
-    const existing = await prisma.knowledgePage.findFirst({ where: {
-      organizationId: actor.tenant.organizationId, spaceId: page.spaceId,
-      parentPageId: page.parentPageId, title, deletedAt: null, status: { not: 'archived' },
-    }, select: { id: true } })
-    if (existing) return sendApiError(reply, 409, 'ARCHIVE_FOLDER_EXISTS', 'A sibling with this name already exists')
     let unpacked
     try {
       unpacked = await readArchive(page.title, item.bytes, true)
     } catch {
       return sendApiError(reply, 400, 'ARCHIVE_UNREADABLE', 'Archive cannot be extracted')
     }
-    const { files, folders: paths } = archiveExtractionPlan(unpacked.entries)
-    if (files.length === 0) return sendApiError(reply, 400, 'ARCHIVE_UNREADABLE', 'Archive cannot be extracted')
-    const createdPages: string[] = []
-    const createdAttachments: string[] = []
-    const base = { organizationId: actor.tenant.organizationId, projectId: space.projectId,
-      spaceId: space.id, authorId: actor.actor.actorId,
-      authorType: actorAuthorType(actor), createdBy: actor.actor.actorId }
+    if (!supportsKnowledgeCreationReceipts(provider)) throw new Error('Archive extraction requires transactional creation')
+    const key = request.headers['idempotency-key']
+    if (key !== undefined && !z.string().uuid().safeParse(key).success) {
+      return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid creation key')
+    }
     try {
-      const root = await provider.createPage({ ...base, kind: 'folder', title,
-        parentPageId: page.parentPageId })
-      createdPages.push(root.id)
-      const folders = new Map<string, string>([['', root.id]])
-      for (const path of paths) {
-        const parts = path.split('/')
-        const parent = parts.slice(0, -1).join('/')
-        const folder = await provider.createPage({ ...base, kind: 'folder', title: parts.at(-1) ?? path,
-          parentPageId: folders.get(parent) ?? root.id })
-        createdPages.push(folder.id)
-        folders.set(path, folder.id)
+      const result = await extractKnowledgeArchive({ prisma, fileService, provider }, {
+        ...item, title, unpacked, key: typeof key === 'string' ? key : undefined,
+        revalidate: async () => {
+          const fresh = await buildViewer(actor)
+          if (!await accessPageSpace(actor, page, fresh, 'write', reply)
+            || !await accessSpaceForPageCreate(actor, page.spaceId, fresh, page.parentPageId, reply)) {
+            throw new Error('Archive access changed')
+          }
+        },
+      })
+      return reply.code(201).send(createApiResponse(result))
+    } catch (error) {
+      if (reply.sent) return reply
+      if (error instanceof ArchiveSiblingExists) {
+        return sendApiError(reply, 409, 'ARCHIVE_FOLDER_EXISTS', 'A sibling with this name already exists')
       }
-      for (const entry of files) {
-        const parts = entry.name.split('/')
-        const filename = parts.at(-1) ?? entry.name
-        const bytes = unpacked.files.get(entry.name)
-        if (!bytes) throw new Error('Missing archive member')
-        const stored = await fileService.store({
-          attribution: attributionFromActorContext(actor), organizationId: actor.tenant.organizationId,
-          uploaderId: actor.actor.actorId, filename, mime: 'application/octet-stream',
-          body: Readable.from([bytes]),
-          scope: { projectId: space.projectId, teamId: space.teamId, spaceId: space.id },
-        })
-        createdAttachments.push(stored.attachment.id)
-        const file = await provider.createPage({ ...base, kind: 'file', title: filename,
-          parentPageId: folders.get(parts.slice(0, -1).join('/')) ?? root.id,
-          attachmentId: stored.attachment.id })
-        createdPages.push(file.id)
-      }
-      return reply.code(201).send(createApiResponse({ folderId: root.id, title }))
-    } catch {
-      for (const id of createdAttachments.reverse()) {
-        await fileService.delete(id, actor.tenant.organizationId,
-          attributionFromActorContext(actor)).catch(() => undefined)
-      }
-      await prisma.knowledgePage.deleteMany({ where: {
-        id: { in: createdPages }, organizationId: actor.tenant.organizationId,
-      } })
+      request.log.warn({ err: error }, 'Archive extraction retained for retry')
       return sendApiError(reply, 500, 'ARCHIVE_EXTRACTION_FAILED', 'Archive could not be extracted')
     }
   })

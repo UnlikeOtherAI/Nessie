@@ -163,6 +163,8 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
 }
 
 export const teardownTransferWorld = async (seeded: TransferSeed): Promise<void> => {
+  await seeded.prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'organizationId' = ${seeded.organizationId}`
+  await seeded.prisma.attachmentDeletionReceipt.deleteMany({ where: { organizationId: seeded.organizationId } })
   await seeded.prisma.organization.delete({ where: { id: seeded.organizationId } })
   await seeded.prisma.user.deleteMany({
     where: { id: { in: [seeded.ownerId, seeded.outsiderId] } },
@@ -205,7 +207,11 @@ export const buildTransferApp = (seeded: TransferSeed): FastifyInstance => {
     knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
     requireActorContext: (request: { headers: Record<string, unknown> }) => {
       const actor = request.headers['x-transfer-actor']
-      return typeof actor === 'string' ? actors.get(actor) : undefined
+      const selected = typeof actor === 'string' ? actors.get(actor) : undefined
+      const team = request.headers['x-test-team']
+      return selected && typeof team === 'string' ? { ...selected,
+        tenant: { ...selected.tenant, teamId: team },
+        actionContext: { ...selected.actionContext, teamId: team } } : selected
     },
   } as unknown as Parameters<typeof registerKnowledgeTransferRoutes>[1])
   return app

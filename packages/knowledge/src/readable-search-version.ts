@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
+import { readablePageMetadataSql } from './page-metadata-disclosure.js'
 
 /** The SQL counterpart of the version reader, with `v` bound by the caller. */
 const versionReadable = (viewer?: DisclosureViewer): Prisma.Sql => {
@@ -34,11 +35,11 @@ export const readableSearchVersionJoin = (
   )`
   return Prisma.sql`
     JOIN LATERAL (
-      SELECT (${fullAccess}) AS full_access
+      SELECT ((${fullAccess}) AND ${readablePageMetadataSql(viewer)}) AS full_access
     ) access ON TRUE
     LEFT JOIN LATERAL (
       SELECT v.id, v.body, v.created_at FROM knowledge_page_versions v
-      WHERE v.page_id = p.id AND (${publishedReadable})
+      WHERE v.page_id = p.id AND ${readablePageMetadataSql(viewer)} AND (${publishedReadable})
         AND (access.full_access OR (p.kind IN ('document'::"KnowledgePageKind"
           ${publishedOnly ? Prisma.sql`, 'file'::"KnowledgePageKind"` : Prisma.empty}) AND v.id = p.published_version_id))
       ORDER BY v.version_number DESC LIMIT 1

@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
 
 import type { Attachment, PrismaClient } from '@prisma/client'
 
@@ -14,7 +13,7 @@ import {
   checkStorageQuota,
   withStorageAdmission,
 } from '../storage-quota.js'
-import { FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
+import { FileTooLargeError, QuotaExceededError, kindFromMime,
   type FileScope, type FileService, type StoreFileInput } from './file-service-contract.js'
 export { FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
   type FileScope, type StoreFileInput, type FileService } from './file-service-contract.js'
@@ -32,6 +31,7 @@ import {
 import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadata.js'
 import type { GeneratedThumbnail } from './thumbnail.js'
 import { createFileTransferOps } from './transfer.js'
+import { createFileDeletionOps } from './deletion.js'
 import { createPublicObjectOps } from './public-objects.js'
 import { createMultipartStoreOps, sha256PassThrough } from './multipart-store.js'
 export { MultipartDigestMismatchError, MultipartPartMissingError, type MultipartStoreOps } from './multipart-store.js'
@@ -359,80 +359,7 @@ export const createFileService = (deps: {
     })
   }
 
-  const deleteFile: FileService['delete'] = async (
-    attachmentId,
-    organizationId,
-    attribution,
-    scope,
-    options,
-  ) => {
-    const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
-    if (!attachment || attachment.organizationId !== organizationId) {
-      return false
-    }
-    // Keep removal and accounting uncommitted until both objects are gone.
-    // A storage failure or interrupted transaction retains the keys for retry.
-    return prisma.$transaction(async tx => {
-      if (options?.onlyUnreferenced) {
-        const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
-        if (!locked) return false
-        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
-          throw new ReferencedAttachmentError()
-        }
-      }
-      const removed = await tx.attachment.delete({ where: { id: attachment.id } })
-      const usageScope = await deriveScope(removed, scope)
-      await storage.delete(removed.storageKey)
-      if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)
-      await recordStorageStored(tx, {
-        attribution,
-        scope: usageScope,
-        deltaBytes: -removed.sizeBytes,
-        operation: 'delete',
-        attachmentId: removed.id,
-      })
-      if (removed.thumbnailKey && removed.thumbnailSizeBytes) {
-        await recordStorageStored(tx, {
-          attribution,
-          scope: usageScope,
-          deltaBytes: -removed.thumbnailSizeBytes,
-          operation: 'delete.thumbnail',
-          attachmentId: removed.id,
-        })
-      }
-      return true
-    }, { timeout: 30_000 })
-  }
-
-  const purgeKnowledgePageFiles: FileService['purgeKnowledgePageFiles'] = async (
-    pageId,
-    organizationId,
-    attribution,
-  ) => {
-    const page = await prisma.knowledgePage.findUnique({
-      where: { id: pageId },
-      select: { projectId: true, teamId: true, spaceId: true },
-    })
-    const scope: FileScope | undefined = page
-      ? { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId }
-      : undefined
-    const pageAttachments = await prisma.attachment.findMany({
-      where: { knowledgePageId: pageId, organizationId },
-      select: { id: true },
-    })
-    for (const attachment of pageAttachments) {
-      await deleteFile(attachment.id, organizationId, attribution, scope)
-    }
-    const versions = await prisma.knowledgePageVersion.findMany({
-      where: { pageId, attachmentId: { not: null } },
-      select: { attachmentId: true },
-    })
-    for (const version of versions) {
-      if (version.attachmentId) {
-        await deleteFile(version.attachmentId, organizationId, attribution, scope)
-      }
-    }
-  }
+  const deletion = createFileDeletionOps({ prisma, storage, deriveScope })
 
   const purgeEmailMessageFiles: FileService['purgeEmailMessageFiles'] = async (
     emailMessageId,
@@ -446,7 +373,7 @@ export const createFileService = (deps: {
       select: { id: true },
     })
     for (const attachment of attachments) {
-      await deleteFile(attachment.id, organizationId, attribution)
+      await deletion.delete(attachment.id, organizationId, attribution)
     }
   }
 
@@ -469,9 +396,8 @@ export const createFileService = (deps: {
     store: (input) => storeFile(input),
     openDownload,
     openStream,
-    delete: deleteFile,
+    ...deletion,
     purgeEmailMessageFiles,
-    purgeKnowledgePageFiles,
     checkQuota: (scope, addBytes) => checkStorageQuota(prisma, scope, addBytes),
     currentUsage: async (scope) => {
       const decision = await checkStorageQuota(prisma, scope, 0)

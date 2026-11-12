@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { fileDeletionFixture, type StoredUsageRow } from './file-deletion-fixture.js'
 
 import type { PrismaClient } from '@prisma/client'
 import sharp from 'sharp'
@@ -48,15 +49,22 @@ const makeStorage = (): Storage & { blobs: Map<string, Buffer> } => {
 // plus the organization row for the strip opt-out flag.
 const makePrisma = (stripImageMetadata = true) => {
   const attachments = new Map<string, Record<string, unknown>>()
-  const usage: { deltaBytes: bigint; operation: string }[] = []
+  const usage: StoredUsageRow[] = []
   let seq = 0
 
+  const deletion = fileDeletionFixture(attachments, usage)
   const client = {
+    ...deletion,
     $executeRaw: async () => 0,
     organization: {
+      count: async () => 1,
       findUnique: async () => ({ stripImageMetadata }),
     },
     attachment: {
+      findFirst: async ({ where }: { where: { id: string; organizationId: string } }) => {
+        const row = attachments.get(where.id)
+        return row?.organizationId === where.organizationId ? row : null
+      },
       create: async ({ data }: { data: Record<string, unknown> }) => {
         seq += 1
         const row = {
@@ -85,7 +93,13 @@ const makePrisma = (stripImageMetadata = true) => {
       },
     },
     storageUsageEvent: {
-      create: async ({ data }: { data: { deltaBytes: bigint; operation: string } }) => {
+      findFirst: async ({ where }: { where: { attachmentId: string; organizationId: string } }) => {
+        const event = [...usage].reverse().find(row => row.attachmentId === where.attachmentId
+          && row.organizationId === where.organizationId && ['store', 'move.in'].includes(String(row.operation)))
+        return event ? { organizationId: event.organizationId, projectId: event.projectId ?? null,
+          teamId: event.teamId ?? null, spaceId: event.spaceId ?? null, uploaderId: event.uploaderId ?? null } : null
+      },
+      create: async ({ data }: { data: StoredUsageRow }) => {
         usage.push(data)
         return data
       },
@@ -102,7 +116,8 @@ const makePrisma = (stripImageMetadata = true) => {
   }
   const prisma = {
     ...client,
-    $transaction: async <T>(run: (tx: typeof client) => Promise<T>): Promise<T> => run(client),
+    $transaction: async <T>(run: (tx: typeof client) => Promise<T>): Promise<T> =>
+      deletion.transaction(() => run(client)),
   }
   return Object.assign(prisma as unknown as PrismaClient, { __usage: usage })
 }

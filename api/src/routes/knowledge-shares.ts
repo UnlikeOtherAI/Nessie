@@ -1,4 +1,5 @@
-import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
+import { loadKnowledgeShareTarget } from './knowledge-share-target.js'
+import type { FastifyBaseLogger, FastifyInstance } from 'fastify'
 import {
   canReadSpace,
   listPageShares,
@@ -27,7 +28,6 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
-  canManageKnowledgeSpaceAccess,
   createKnowledgeAccess,
   requireKnowledgePolicy,
   requestIds,
@@ -195,67 +195,9 @@ export const registerKnowledgeShareRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { prisma, requireActorContext } = deps
-  const { provider, buildViewer, canReadPageVersionsWithViewer } = createKnowledgeAccess(deps)
+  const access = createKnowledgeAccess(deps)
+  const { canReadPageVersionsWithViewer } = access
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer
-
-  /**
-   * Every share route starts here: the page, its space, and the two facts that
-   * decide who may act — is this the sharer's own personal documents, and is the
-   * caller the sharer (or the organisation's owner)?
-   *
-   * The personal-space rule is what stops a project member handing a project
-   * document to somebody outside the project: a project's audience is its
-   * membership, read out rather than granted.
-   */
-  const loadShareTarget = async (
-    actorContext: AuthorizedActionContext,
-    pageId: string,
-    reply: FastifyReply,
-  ): Promise<{
-    page: KnowledgePageRecord
-    spaceId: string
-    viewer: SpaceViewer
-    isOwner: boolean
-    mayManage: boolean
-  } | null> => {
-    if (actorContext.actor.actorType !== 'user') {
-      sendApiError(reply, 403, 'ACTOR_TYPE_NOT_ALLOWED', 'Only a person can share a document')
-      return null
-    }
-    const { organizationId } = actorContext.tenant
-    const page = await provider.getPage(organizationId, pageId)
-    if (!page) {
-      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-      return null
-    }
-    const space = await provider.getSpace(organizationId, page.spaceId)
-    // Personal documents are the only pages a person may hand to another
-    // person. Whose personal documents they are decides who may act, below;
-    // that a project's or a shared folder's page is not shareable at all is
-    // decided here, and is the same answer for everybody.
-    const personal = space !== null
-      && space.metadata !== null
-      && space.metadata.personal === true
-    if (!space || !personal) {
-      sendApiError(
-        reply,
-        403,
-        'SHARE_NOT_PERSONAL',
-        'Only documents in My Documents can be shared with a person',
-      )
-      return null
-    }
-    const viewer = await buildViewer(actorContext)
-    return {
-      page,
-      spaceId: space.id,
-      viewer,
-      isOwner: space.userId === actorContext.actor.actorId,
-      // For a personal space this reads exactly "the sharer, or the
-      // organisation's owner": the space's creator is the person it belongs to.
-      mayManage: canManageKnowledgeSpaceAccess(space, actorContext, viewer),
-    }
-  }
 
   app.get('/api/knowledge-base/pages/:pageId/shares', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -263,7 +205,7 @@ export const registerKnowledgeShareRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
     const { pageId } = request.params as { pageId: string }
-    const target = await loadShareTarget(actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
       sendApiError(
@@ -289,7 +231,7 @@ export const registerKnowledgeShareRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
     const { pageId } = request.params as { pageId: string }
-    const target = await loadShareTarget(actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
     if (!target) return reply
     // Creating a share is the owner's act alone. Reading the list and changing a
     // level are open to the organisation's owner as well; minting a new audience
@@ -397,7 +339,7 @@ export const registerKnowledgeShareRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
     const { pageId, granteeUserId } = request.params as { pageId: string; granteeUserId: string }
-    const target = await loadShareTarget(actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
       sendApiError(
@@ -457,10 +399,10 @@ export const registerKnowledgeShareRoutes = (
     // in the owner's space, so it resolves before the personal-space check that
     // would refuse them.
     const leaving = granteeUserId === actorContext.actor.actorId
-    let spaceId: string | null = null
+    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
+    if (!target) return reply
+    const spaceId = target.spaceId
     if (!leaving) {
-      const target = await loadShareTarget(actorContext, pageId, reply)
-      if (!target) return reply
       if (!target.mayManage) {
         sendApiError(
           reply,
@@ -470,7 +412,6 @@ export const registerKnowledgeShareRoutes = (
         )
         return reply
       }
-      spaceId = target.spaceId
     }
     const removed = await removePageShare(prisma, { organizationId, pageId, granteeUserId })
     if (!removed) {

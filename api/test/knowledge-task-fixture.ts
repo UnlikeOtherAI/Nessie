@@ -243,6 +243,7 @@ export const makeApp = (options: MakeAppOptions = {}) => {
     delete: options.fileServiceOverrides?.delete ?? (async () => true),
     openStream: async () => null,
     purgeKnowledgePageFiles: async () => undefined,
+    scheduleKnowledgePageFileCleanup: async () => undefined,
     checkQuota: async () => ({ allowed: true }),
     currentUsage: async () => ({ usedBytes: 0n, limitBytes: null }),
     usageForScope: async () => 0n,

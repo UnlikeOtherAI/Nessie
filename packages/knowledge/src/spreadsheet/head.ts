@@ -88,7 +88,9 @@ export const modelAtHead = async (
   let from: number
 
   if (cached && cached.engineVersion === head.engineVersion && cached.seq <= headSeq) {
-    workbook = cached.workbook
+    // The cached model is a committed snapshot, never a transaction's mutable
+    // workspace. Journal, audit and COMMIT can still fail after engine edits.
+    workbook = loadWorkbook(cached.workbook.model.toBytes())
     from = cached.seq
   } else {
     if (cached) deps.cache.evict(head.pageId)
@@ -134,7 +136,7 @@ export const modelAtHead = async (
   }
 
   deps.cache.set(head.pageId, {
-    workbook,
+    workbook: loadWorkbook(workbook.model.toBytes()),
     seq: headSeq,
     engineVersion: head.engineVersion,
     bytes: cached?.bytes ?? head.hotSnapshot.byteLength,

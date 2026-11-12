@@ -6,6 +6,8 @@ import {
   pageInclude,
   searchNativePagesHybrid,
   readableKnowledgePage,
+  canReadPageMetadata,
+  metadataDisclosureOf,
   readablePageTree,
   knowledgeVersionCaption,
   sliceDocumentRevision,
@@ -62,6 +64,7 @@ export const canReadPageVersions = async (
 ): Promise<boolean> => {
   if (!emailReplyKnowledgePageAllowed(context, page)) return false
   const viewer = disclosureViewer ?? await resolveKnowledgeDisclosureViewer(context)
+  if (!canReadPageMetadata(page, viewer)) return false
   const versions = await context.prisma.knowledgePageVersion.findMany({
     where: { pageId: page.id },
     select: {
@@ -77,6 +80,7 @@ export const recordPageVersionRead = async (
   context: BuiltinToolRuntimeContext,
   page: KnowledgePageRecord,
 ): Promise<void> => {
+  recordKnowledgeVersionRead(context, metadataDisclosureOf(page.metadataDisclosure))
   const versions = page.publishedReadOnly ? [page.publishedVersion]
     : await createNativeKnowledgeProvider(context.prisma).listVersions(page.organizationId, page.id)
   for (const version of versions) {

@@ -1,3 +1,4 @@
+import { sweepArchiveStaging } from './knowledge-archive-extraction.js'
 import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
 import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
@@ -57,6 +58,14 @@ const runApprovalSweep = async (
     await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, async () => {
       await sweepExpiredApprovals(prisma)
       await sweepExpiredCrmCreateChallenges(prisma)
+      if (fileService) {
+        try { await sweepArchiveStaging(prisma, fileService) } catch {
+          console.error('[document-cleanup] Failed to retire expired archive staging')
+        }
+        try { await fileService.retryFileDeletions() } catch {
+          console.error('[document-cleanup] Failed to retry attachment deletion')
+        }
+      }
       if (fileService) await cleanupTicketCommentPublications(prisma, fileService, new Date(), realtime?.realtimeHub)
     })
   } catch {

@@ -4,6 +4,7 @@ import {
   SpreadsheetServiceError,
   canWriteSpace,
   createSpreadsheetService,
+  supportsKnowledgeCreationReceipts,
   toCollabParticipant,
   type KnowledgePageRecord,
   type SpreadsheetServiceDeps,
@@ -45,9 +46,12 @@ export const createSpreadsheetRouteContext = (
   deps: KnowledgeRouteDeps,
 ): SpreadsheetRouteContext => {
   const access = createKnowledgeAccess(deps)
+  const transactional = supportsKnowledgeCreationReceipts(access.provider) ? access.provider : null
   const service = createSpreadsheetService({
     prisma: deps.prisma,
     fileService: deps.fileService,
+    createPageInTransaction: transactional
+      ? (tx, input) => transactional.createPageInTransaction(tx, input) : undefined,
     createPage: (input) => access.provider.createPage(input),
     addFileVersion: (input) => access.provider.addFileVersion(input),
     // Each process publishes through its own transport; the worker hands in

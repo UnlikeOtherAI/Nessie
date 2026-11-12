@@ -10,7 +10,6 @@ import {
 import {
   cellA1,
   describe,
-  findInWorkbook,
   usedRange,
   type FindOptions,
   type SpreadsheetCellStyle,
@@ -19,6 +18,7 @@ import {
 
 import { invalidRequest, tooLarge } from './errors.js'
 import { loadHead, lockSpreadsheetPage, modelAtHead, type SpreadsheetHeadRow } from './head.js'
+import { findInWorkbookBounded } from './isolated-find.js'
 import { parseFilters } from './filter-model.js'
 import type { SpreadsheetWorkbook } from './engine.js'
 import type { SpreadsheetServiceDeps } from './deps.js'
@@ -320,7 +320,7 @@ export const readSpreadsheetGrid = async (
   deps: SpreadsheetServiceDeps,
   input: ReadGridInput,
 ): Promise<SpreadsheetGridRead> =>
-  withSpreadsheetAtHead(deps, input, (workbook) => {
+  withSpreadsheetAtHead(deps, input, async (workbook) => {
     const model = workbook.model
     const sheet = resolveSheetIndexByName(model, input.sheet)
     const range = resolveRangeArgument(model, sheet, input.range)
@@ -419,9 +419,9 @@ export const findSpreadsheetMatches = async (
   deps: SpreadsheetServiceDeps,
   input: FindInput,
 ): Promise<{ matches: FindMatch[]; total: number; truncated: boolean; scanned: number }> =>
-  withSpreadsheetAtHead(deps, input, (workbook) => {
+  withSpreadsheetAtHead(deps, input, async (workbook) => {
     const model = workbook.model
-    const result = findInWorkbook(model, {
+    const result = await findInWorkbookBounded(model, {
       query: input.query,
       scope: findScopeOf(model, input),
       matchCase: input.matchCase === true,

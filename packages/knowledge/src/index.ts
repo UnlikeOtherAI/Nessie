@@ -402,3 +402,7 @@ export type { OriginalWorkbook, WorkbookRowProgress } from './annotated-workbook
 export { readWorkbookProgress, WORKBOOK_PROGRESS_FIELDS } from './workbook-progress.js'
 
 export { getSpace as readNativeKnowledgeSpace } from './native-space-operations.js'
+
+export { knowledgeCreationHashes, knowledgeTransformationKey, lockKnowledgeCreation } from './creation-receipt.js'
+export { pinKnowledgeTransformationSource, lockKnowledgeTransformationSource } from './transformation-source.js'
+export { canReadPageMetadata, metadataDisclosureOf } from './page-metadata-disclosure.js'

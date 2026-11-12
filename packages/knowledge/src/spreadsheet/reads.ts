@@ -10,7 +10,8 @@ import {
 import { catchUpExpired, invalidRequest } from './errors.js'
 import { loadHead, lockSpreadsheetPage, modelAtHead } from './head.js'
 import { parseFilters, type SpreadsheetFilters } from './filter-model.js'
-import { findInWorkbook, type FindOptions, type FindResult } from '@nessie/spreadsheet'
+import { type FindOptions, type FindResult } from '@nessie/spreadsheet'
+import { findInWorkbookBounded } from './isolated-find.js'
 import {
   toAppliedBatch,
   toCollabParticipant,
@@ -216,5 +217,5 @@ export const findInSpreadsheet = async (
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
     const workbook = await modelAtHead(deps, tx as never, head)
-    return findInWorkbook(workbook.model, input)
+    return findInWorkbookBounded(workbook.model, input)
   })

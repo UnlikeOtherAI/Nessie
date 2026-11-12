@@ -27,6 +27,9 @@ the captured bearer and absence of the chat signer at the separate origin.
 Inspect the installation guide's Configuring inference section at desktop and
 phone widths. Package fixtures alone do not claim those user flows verified.
 
+Document transformations, folder metadata disclosure, deletion recovery and bounded
+spreadsheet operations: [ownership, focused gates and browser flows](document-transformation-safety.md).
+
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables

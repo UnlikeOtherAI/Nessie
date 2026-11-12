@@ -111,7 +111,10 @@ export type SpreadsheetServiceDeps = {
    * `knowledge.embed` enqueue — exactly as every other page kind's does. No
    * new indexing code: the body is the text projection and the rest is shared.
    */
+  createPageInTransaction?: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
+  addSpreadsheetVersionInTransaction?: (tx: Prisma.TransactionClient, input: AddFileVersionInput)
+    => Promise<KnowledgePageVersionRecord | null>
   addFileVersion: (input: AddFileVersionInput) => Promise<KnowledgePageVersionRecord | null>
   publish?: SpreadsheetPublish
   enqueueCompaction?: SpreadsheetEnqueueCompaction
