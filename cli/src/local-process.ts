@@ -14,15 +14,28 @@ export const isProcessAlive = (pid: number): boolean => {
   }
 }
 
-export const getPnpmCommand = (): string =>
-  process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+const pnpmOperations = {
+  version: ['--version'],
+  deploy: ['--filter', '@nessie/api', 'prisma:migrate:deploy'],
+  reset: ['--filter', '@nessie/api', 'exec', 'prisma', 'migrate', 'reset', '--force',
+    '--skip-generate', '--schema', 'prisma/schema.prisma'],
+} as const
+
+export const pnpmInvocation = (operation: keyof typeof pnpmOperations): { command: string; args: string[] } => {
+  const args = [...pnpmOperations[operation]]
+  // Windows cannot execute .cmd through CreateProcess. Only these fixed tokens
+  // enter the shell; paths, credentials and user arguments remain outside it.
+  return process.platform === 'win32'
+    ? { command: process.env.ComSpec ?? 'cmd.exe', args: ['/d', '/s', '/c', `pnpm.cmd ${args.join(' ')}`] }
+    : { command: 'pnpm', args }
+}
 
 export const resolveLocalBin = (cwd: string, name: 'tsx' | 'vite'): string =>
   resolve(
     cwd,
     'node_modules',
-    '.bin',
-    process.platform === 'win32' ? `${name}.cmd` : name,
+    name,
+    name === 'tsx' ? 'dist/cli.mjs' : 'bin/vite.js',
   )
 
 export const runChecked = (
@@ -167,6 +180,7 @@ export const spawnDetachedService = (
   const child = spawn(command, args, {
     cwd,
     detached: true,
+    windowsHide: true,
     env,
     stdio: ['ignore', logHandle, logHandle],
   })

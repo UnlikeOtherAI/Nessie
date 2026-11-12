@@ -8,7 +8,7 @@ import { API_PORT, ADMIN_PORT, LAN_BIND_HOST, DOCKER_POSTGRES_PORT, DOCKER_DB_UR
   STATE_VERSION, paths, repoRoot, resolveEnv, ensureDirectories, readState,
   writeState, removeState, createGeneratedConfig,
   type LocalState, type DoctorSummary, type LaunchMode, type ServiceName } from './local-config.js'
-import { getPnpmCommand, runChecked, isProcessAlive, stopProcessGroup, resolveLocalBin,
+import { pnpmInvocation, runChecked, isProcessAlive, stopProcessGroup, resolveLocalBin,
   spawnDetachedService, canReachTcpPort, waitForTcpPort, waitForHttp,
   waitForLogMatch, tailLogFile, streamCommandLogs } from './local-process.js'
 import { canReachPostgresServer, parseDatabaseUrl, ensureLocalDatabase,
@@ -65,8 +65,9 @@ export const renderDoctor = (summary: DoctorSummary): void => {
 
 const collectDoctorSummary = async (): Promise<DoctorSummary> => {
   const env = resolveEnv()
+  const pnpm = pnpmInvocation('version')
   const pnpmAvailable =
-    spawnSync(getPnpmCommand(), ['--version'], { stdio: 'ignore' }).status === 0
+    spawnSync(pnpm.command, pnpm.args, { stdio: 'ignore', windowsHide: true }).status === 0
   const dockerAvailable =
     spawnSync(
       process.platform === 'win32' ? 'docker.exe' : 'docker',
@@ -226,11 +227,8 @@ const upLocalStack = async (args: string[]): Promise<void> => {
       ensureLocalDatabase(config.database.url)
     }
 
-    runChecked(
-      getPnpmCommand(),
-      ['--filter', '@nessie/api', 'prisma:migrate:deploy'],
-      { env: childEnv },
-    )
+    const migration = pnpmInvocation('deploy')
+    runChecked(migration.command, migration.args, { env: childEnv })
   } catch (error) {
     if (dockerStarted) {
       runDockerCompose(['down', '--remove-orphans'], childEnv)
@@ -242,22 +240,22 @@ const upLocalStack = async (args: string[]): Promise<void> => {
     admin: spawnDetachedService(
       'admin',
       paths.adminRoot,
-      resolveLocalBin(paths.adminRoot, 'vite'),
-      ['--host', LAN_BIND_HOST, '--port', String(ADMIN_PORT)],
+      process.execPath,
+      [resolveLocalBin(paths.adminRoot, 'vite'), '--host', LAN_BIND_HOST, '--port', String(ADMIN_PORT)],
       childEnv,
     ),
     api: spawnDetachedService(
       'api',
       paths.apiRoot,
-      resolveLocalBin(repoRoot, 'tsx'),
-      ['src/index.ts'],
+      process.execPath,
+      [resolveLocalBin(repoRoot, 'tsx'), 'src/index.ts'],
       childEnv,
     ),
     worker: spawnDetachedService(
       'worker',
       paths.workerRoot,
-      resolveLocalBin(repoRoot, 'tsx'),
-      ['src/index.ts'],
+      process.execPath,
+      [resolveLocalBin(repoRoot, 'tsx'), 'src/index.ts'],
       childEnv,
     ),
   }
@@ -328,22 +326,8 @@ const resetLocalData = async (args: string[]): Promise<void> => {
   }
 
   if (mode === 'no-docker') {
-    runChecked(
-      getPnpmCommand(),
-      [
-        '--filter',
-        '@nessie/api',
-        'exec',
-        'prisma',
-        'migrate',
-        'reset',
-        '--force',
-        '--skip-generate',
-        '--schema',
-        'prisma/schema.prisma',
-      ],
-      { env: childEnv },
-    )
+    const reset = pnpmInvocation('reset')
+    runChecked(reset.command, reset.args, { env: childEnv })
   } else {
     runDockerCompose(['down', '--remove-orphans', '--volumes'], childEnv)
   }

@@ -52,6 +52,12 @@ with `ON_ERROR_STOP`; no identifier is pasted into SQL. Failed subprocesses
 report executable/status/code and suppress raw child stdout/stderr. Explicit
 log viewing streams sanitised lines. Protected service log files may still
 contain service-generated secrets and are not public diagnostic attachments.
+Windows invokes only the fixed pnpm version/deploy/reset operations through
+`cmd.exe`; no user arguments, paths or credentials enter its command text.
+Vite and tsx use their Node entry points directly, so checkout paths containing
+spaces or shell punctuation do not pass through a command shim. The portable
+CLI gate exercises installed tool versions and literal detached-service argv.
+
 Sentry retains SDK event processing with secret scrubbing at exception,
 breadcrumb and final-event boundaries. Tests use an in-memory transport.
 
