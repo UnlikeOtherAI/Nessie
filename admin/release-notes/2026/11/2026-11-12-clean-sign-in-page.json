@@ -6,5 +6,6 @@
     "A footer holds Download, Documentation and the language picker. Download opens the nessie.works download page, which offers the app for your device.",
     "If this browser is already signed in to Nessie, your teams are listed on the right of the sign-in page (under the button on a phone), the same list the nessie.works homepage shows. Pick one to open it.",
     "The page is translated into every language the app supports."
-  ]
+  ],
+  "pullRequest": 1733
 }
