@@ -52,6 +52,8 @@ dbTest('private import publishes results, never raw data; filters freeze and lay
     try {
       // Restore this fixture's archive before cascading its synthetic rows.
       await prisma.project.update({ where: { id: project.id }, data: { archivedAt: null } })
+      await prisma.dashboardWidget.updateMany({ where: { organizationId: organization.id },
+        data: { archivedProjectDatasetId: null } })
       await prisma.dashboardGrant.deleteMany({ where: { organizationId: organization.id } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [owner.id, viewer.id] } } })
