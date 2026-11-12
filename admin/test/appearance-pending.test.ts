@@ -57,8 +57,9 @@ const pendingDocument = async (hostname: string, host: unknown) => {
         h(AuthSessionContext.Provider, { value: session as AuthSessionContextValue },
           h(EntryStageProvider, null, h(AppearancePending, props)))))),
     wait: async () => {
-      const due = timers.filter((timer) => timer.at <= now + ENTRY_STAGE_SLOW_MS).sort((left, right) => left.at - right.at)
-      now += ENTRY_STAGE_SLOW_MS
+      const until = now + ENTRY_STAGE_SLOW_MS
+      const due = timers.filter((timer) => timer.at <= until).sort((left, right) => left.at - right.at)
+      now = until
       for (const timer of due) {
         timers = timers.filter((candidate) => candidate !== timer)
         await act(async () => timer.callback())
