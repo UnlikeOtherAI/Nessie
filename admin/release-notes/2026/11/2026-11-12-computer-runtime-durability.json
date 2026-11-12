@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep Computer recovery state through interrupted requests",
+  "changes": [
+    "Windows Computer service connections have bounded lifetimes and separate capacity for runtime admission and team controls.",
+    "Personal inference checks guard capacity before saving new admissions or credentials, retaining unresolved protection during recovery.",
+    "Older Windows service pairing retries keep the original request and Windows account through interrupted replies and restarts.",
+    "Fenced inference replays settle the original admission without sending the prompt again. Physical capacity remains reserved until termination is acknowledged."
+  ]
+}
