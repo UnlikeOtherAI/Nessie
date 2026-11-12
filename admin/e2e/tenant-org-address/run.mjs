@@ -211,7 +211,7 @@ SCENARIOS.push(
     name: 'public-host-wait-recovery', path: `/general/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [{ ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS, publicHostHang: true,
     check: async ({ page, world }) => {
-      await page.getByText('Loading team…', { exact: true }).waitFor()
+      await page.getByText('Opening your team…', { exact: true }).waitFor()
       await page.clock.fastForward(30_100)
       await page.getByRole('alert').waitFor()
       await page.getByRole('button', { name: 'Try again' }).waitFor()

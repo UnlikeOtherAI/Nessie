@@ -42,14 +42,17 @@ const sameIdentity = (left: EntryIdentity | null, right: EntryIdentity | null): 
  * the team replaces a blank, and a wait that does not leaves the name another
  * wait supplied. That name is forgotten once the stage has come down. With no
  * wait naming a team, the stage names the one this address opens, when the
- * document knows it.
+ * document knows it. A departure that names where the document is going wins
+ * over both for as long as the document is leaving.
  */
 export const createEntryStageStore = (options: { releaseMs?: number } = {}) => {
   const holds = new Map<number, EntryHoldOptions>()
   const listeners = new Set<() => void>()
   let nextHold = 1
-  /** Named by a wait or a departure; forgotten when the stage comes down. */
+  /** Named by a wait; forgotten when the stage comes down. */
   let named: EntryIdentity | null = null
+  /** Where a departing document is going, when the departure said. */
+  let leavingFor: EntryIdentity | null = null
   /** The team this document's address opens, once known. */
   let address: EntryIdentity | null = null
   let departing = false
@@ -58,11 +61,13 @@ export const createEntryStageStore = (options: { releaseMs?: number } = {}) => {
 
   const publish = (): void => {
     let actions: ReactNode = null
+    let fromHolds: EntryIdentity | null = null
     for (const hold of holds.values()) {
-      if (hold.identity) named = hold.identity
+      if (hold.identity) fromHolds = hold.identity
       if (hold.actions) actions = hold.actions
     }
-    const identity = named ?? address
+    if (fromHolds) named = fromHolds
+    const identity = leavingFor ?? named ?? address
     const held = holds.size > 0 || departing
     if (held === snapshot.held && departing === snapshot.departing
       && actions === snapshot.actions && sameIdentity(identity, snapshot.identity)) return
@@ -82,6 +87,7 @@ export const createEntryStageStore = (options: { releaseMs?: number } = {}) => {
     stopReleaseTimer()
     if (!departing) return
     departing = false
+    leavingFor = null
     publish()
   }
 
@@ -116,8 +122,8 @@ export const createEntryStageStore = (options: { releaseMs?: number } = {}) => {
      * The document is leaving. The stage stays up over whatever renders beneath
      * until the browser goes, comes back from its page cache, or never leaves.
      */
-    depart: (leavingFor?: EntryIdentity | null): void => {
-      if (leavingFor) named = leavingFor
+    depart: (destination?: EntryIdentity | null): void => {
+      leavingFor = destination ?? null
       departing = true
       stopReleaseTimer()
       releaseTimer = setTimeout(arrive, options.releaseMs ?? DEPARTURE_RELEASE_MS)

@@ -332,7 +332,7 @@ const run = async (browser, scenario, width) => {
       releaseExchange()
       await page.waitForURL(`${TENANT}${recoveryPath}`)
       await page.locator('.admin-shell').waitFor()
-      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       if (scenario === 'entry-stalled') await page.waitForURL(`${TENANT}${channelLanding}`)
       else await page.getByText('To do', { exact: true }).waitFor()
       assert.equal(authorizations, 1)
@@ -343,11 +343,11 @@ const run = async (browser, scenario, width) => {
       if (entryFailure) {
         await page.reload()
         await page.locator('.admin-shell').waitFor()
-        await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+        await page.locator('.entry-stage').waitFor({ state: 'detached' })
         assert.equal(new URL(page.url()).pathname, scenario === 'entry-stalled' ? channelLanding : recoveryPath)
         await page.goto(TENANT)
         await page.locator('.admin-shell').waitFor()
-        await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+        await page.locator('.entry-stage').waitFor({ state: 'detached' })
         await page.waitForURL(`${TENANT}${channelLanding}`)
         assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
         assert.equal(authorizations, 1, 'reopening the tenant needs no further sign-in')
@@ -453,7 +453,7 @@ const run = async (browser, scenario, width) => {
       assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
     }
     assert.equal(await page.locator('.admin-shell').count(), scenario === 'invalid' ? 0 : 1)
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-${width}.png`), fullPage: true })
   } catch (error) {
     await page.screenshot({ path: resolve(SHOTS, `${scenario}-failed-${width}.png`) }).catch(() => undefined)

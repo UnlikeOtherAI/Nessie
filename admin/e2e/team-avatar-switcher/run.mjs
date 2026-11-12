@@ -116,8 +116,9 @@ const run = async (browser, scenario, width) => {
     await page.screenshot({ path: resolve(OUTPUT, `${scenario.name}-${width}.png`), animations: 'disabled' })
     const targetSource = await imageSource(otherRow)
     await otherRow.click()
-    const opening = page.getByRole('dialog', { name: 'Opening your team…', exact: true })
-    await opening.waitFor()
+    // The one waiting card, on the entry stage.
+    const opening = page.locator('.entry-stage')
+    await opening.getByText('Opening your team…', { exact: true }).waitFor()
     assert.equal(await imageSource(opening), targetSource, 'the loading card keeps the selected row image')
     await page.waitForFunction((src) => [...document.images].some((img) =>
       img.src === src && img.complete && img.naturalWidth > 0), targetSource)

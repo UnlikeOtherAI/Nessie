@@ -443,20 +443,23 @@ below is unaffected and is the only way into a hosted or self-hosted install.
 For SSO providers, the flow is:
 1. frontend requests an authorize URL with PKCE and an explicit redirect URI
 2. web frontend navigates to the SSO provider and returns to `/login?code=...`,
-   where the callback completes in place: `LoginRoute` shows the one waiting card
-   (`TeamOpeningCard`) instead of the form while the callback is in the address,
-   and nothing redirects it to another route first
+   where the callback completes in place: `LoginRoute` holds the one waiting card
+   (the entry stage, `admin/src/layouts/entry/EntryStage.tsx`) instead of the form
+   while the callback is in the address, and nothing redirects it to another
+   route first
 3. Tauri desktop opens the authorize URL in the system browser and returns via
    `nessie://auth/callback?code=...`
 4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`,
-   plus `browserHandoff: { targetUrl }` when a browser is returning to a team address
+   plus `browserHandoff: { targetUrl }` when a browser is returning to a team address,
+   or `activeTeamHandoff: true` when a browser on the shared entry names none
 5. API exchanges code for user info, creates or matches the user, issues JWT
 6. for a UOA exchange with `browserHandoff`, when the exchanged directory holds
    the team the address names, the response also carries
    `tenantHandoff: { url }` — the address with a handoff proof for the family
-   the exchange just issued — and the browser leaves for it directly. Otherwise
-   the field is absent and the browser resolves the address, switches team and
-   requests a handoff as before. The field never refuses a sign-in; the
+   the exchange just issued — and the browser leaves for it directly. With
+   `activeTeamHandoff` the address is that of the team the exchange signed
+   into. Otherwise the field is absent and the browser resolves the address,
+   switches team and requests a handoff as before. The field never refuses a sign-in; the
    `expectedTeam` recovery exchange answers it the same way.
    [Team hostnames](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins)
    owns the rules.

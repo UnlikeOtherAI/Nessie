@@ -88,7 +88,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     const assertSourceOpening = async () => {
       await assertCenteredOpening()
       if (before || automatic) return
-      await page.locator('.team-opening-overlay .team-opening__card').waitFor()
+      await page.locator('.entry-stage .team-opening__card').waitFor()
       await page.getByRole('heading', { name: TARGET.label, exact: true }).waitFor()
       assert.equal(await page.getByRole('menu').isVisible(), false, 'opening hides the source picker')
     }
@@ -96,7 +96,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     await page.bringToFront()
     if (!automatic) {
       await page.locator('.admin-shell').waitFor()
-      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       await assertSource()
       await shot('source-app')
       await page.getByRole('button', { name: 'Switch team', exact: true }).click()
@@ -110,7 +110,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     if (scenario === 'tenant-switch-address-null') {
       await page.getByRole('alert').waitFor()
       if (!before) {
-        await page.locator('.team-opening-overlay').waitFor({ state: 'detached' })
+        await page.locator('.entry-stage').waitFor({ state: 'detached' })
         await page.getByRole('menu').waitFor()
         assert.equal(await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).isEnabled(), true)
       }
@@ -231,7 +231,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     await shot('destination-opening-team')
     fixture.gates.target.finish.release()
     await page.locator('.admin-shell').waitFor()
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     const teamButton = page.getByRole('button', { name: 'Switch team', exact: true })
     assert.equal(await teamButton.getAttribute('title'), `Team: ${TARGET.label}`)
     await assertSource()
@@ -247,7 +247,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assert.equal(fixture.counters.prematureTargetHandoffs, 0)
     await page.reload()
     await page.locator('.admin-shell').waitFor()
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     assert.equal(await teamButton.getAttribute('title'), `Team: ${TARGET.label}`)
     await assertSource()
     await assertTargetScope()
