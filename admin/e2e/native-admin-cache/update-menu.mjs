@@ -23,8 +23,9 @@ for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height
   const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
   const openMenu = async () => {
     const avatar = page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first()
-    if (await avatar.count()) await avatar.click()
-    else await page.evaluate(() => window.__nessieToggleAccountMenu())
+    if (await page.evaluate(() => typeof window.__nessieToggleAccountMenu === 'function')) {
+      await page.evaluate(() => window.__nessieToggleAccountMenu())
+    } else await avatar.click()
     await menu.waitFor()
   }
   try {
@@ -43,6 +44,7 @@ for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height
     await popup.waitFor({ state: 'hidden' })
     await openMenu()
     const button = menu.getByRole('button', { name: 'Update', exact: true })
+    if (!before) await button.waitFor()
     assert.equal(await button.count(), before ? 0 : 1)
     await page.screenshot({ path: resolve(output, `${device}-menu.png`) })
     if (!before) {
@@ -69,6 +71,9 @@ for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height
       assert.equal(await button.count(), 0)
     }
     process.stdout.write(`PASS ${device} ${before ? 'base' : 'updated'} user menu\n`)
+  } catch (error) {
+    await writeFile(resolve(output, `${device}-failure.txt`), await page.locator('body').innerText())
+    throw error
   } finally {
     await context.close()
     await fixture.close()
