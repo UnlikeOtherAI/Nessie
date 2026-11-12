@@ -121,9 +121,10 @@
     "syncing": "Guarda tus documentos en una carpeta"
   },
   "connectRow": {
-    "body": "Abre <strong>Nessie Computer</strong> en ese equipo y elige <strong>Conectar un equipo</strong>. Muestra un código de ocho dígitos: pulsa allí <strong>Abrir Nessie para terminar</strong>, o pulsa aquí Añadir un ordenador e introdúcelo. En el servidor de Nessie de tu organización, su dirección es <addr/>.",
+    "body": "Abre <strong>Nessie Computer</strong> en esa máquina y elige <strong>Añadir otro equipo</strong>. Muestra un código de ocho dígitos: pulsa allí <strong>Terminar en Nessie</strong>, o pulsa aquí Añadir un ordenador e introdúcelo.",
     "then": "Después, conéctalo",
-    "step2": "Paso 2 · Conéctalo a Nessie"
+    "step2": "Paso 2 · Conéctalo a Nessie",
+    "ownServer": "Este Nessie funciona en el servidor de tu organización: en Nessie Computer elige <strong>Servidor Nessie propio</strong> e introduce <addr/>."
   },
   "example": {
     "start": "inicio",
@@ -175,35 +176,35 @@
     "title": "Añadir un ordenador",
     "steps": {
       "label": "Pasos",
-      "installed": "¿Instalado?",
       "code": "Obtener código",
       "enter": "Introducirlo",
-      "testing": "Prueba",
-      "connected": "Conectado",
-      "share": "Compartir"
+      "share": "Compartir",
+      "install": "Instalar",
+      "connect": "Conectar"
     },
     "installed": {
-      "title": "¿Has instalado Nessie Computer en el ordenador que quieres añadir?",
-      "text": "Nessie Computer es una aplicación distinta de Nessie — la del más. Tiene que estar en el Mac, PC o equipo Linux que deba usar el agente, no en este navegador.",
+      "title": "¿Has instalado Nessie Computer en tu máquina?",
+      "text": "Nessie Computer es una aplicación distinta de Nessie — la del más. Instálala en el Mac, PC o máquina Linux donde deban trabajar los agentes. Funciona como aplicación o desde la línea de comandos.",
       "desktop": "Estás en Nessie Desktop en este ordenador ({{os}}). Ya incluye Nessie Computer.",
       "connecting": "Conectando…",
       "terminal": "¿Linux, o prefieres la línea de comandos?",
       "notYet": "Todavía no — enséñame cómo",
-      "yes": "Sí, está instalado"
+      "yes": "Sí, está instalado",
+      "guide": "Guía de instalación: aplicación y línea de comandos"
     },
     "code": {
       "title": "Obtén un código de Nessie Computer",
-      "text": "En ese ordenador, no aquí:",
+      "text": "En la máquina que estás añadiendo, no aquí:",
       "steps": {
         "open": "Abre <strong>Nessie Computer</strong> — el icono con el más.",
-        "addTeam": "Elige <strong>Conectar un equipo</strong>. Muestra al momento un código de ocho dígitos.",
-        "address": "Este Nessie funciona en el servidor de tu organización: elige <strong>Usar el servidor de Nessie de tu organización</strong> e introduce <addr/>.",
-        "copy": "Pulsa allí <strong>Abrir Nessie para terminar</strong>, o pulsa <strong>Copiar</strong> e introduce el código aquí."
+        "addTeam": "Elige <strong>Añadir otro equipo</strong>. Muestra al momento un código de ocho dígitos.",
+        "address": "Este Nessie funciona en el servidor de tu organización: elige <strong>Servidor Nessie propio</strong> e introduce <addr/>.",
+        "copy": "Pulsa allí <strong>Terminar en Nessie</strong>, o pulsa <strong>Copiar</strong> e introduce el código aquí."
       },
       "exampleCaption": "Ejemplo de lo que muestra Nessie Computer. Tu código será distinto.",
-      "exampleLabel": "Tu código",
-      "exampleCopy": "Copiar código",
-      "cli": "En la línea de comandos, <code>nessie-computer connect</code> muestra el mismo código.",
+      "exampleLabel": "Código de emparejamiento",
+      "exampleCopy": "Copiar",
+      "cli": "En un terminal, <code>nessie-computer add</code> muestra el mismo código.",
       "next": "Tengo el código"
     },
     "enter": {
@@ -214,7 +215,7 @@
       "next": "Continuar"
     },
     "refusal": {
-      "invalid": "Ese código no ha funcionado. Un código dura diez minutos y sirve una sola vez: elige Obtener un código nuevo en el ordenador.",
+      "invalid": "Ese código no ha funcionado. Un código dura diez minutos y sirve una sola vez: elige Obtener otro código en el ordenador.",
       "tooMany": "Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.",
       "noTeam": "Elige primero un equipo en Nessie y después añádele el ordenador.",
       "unavailable": "Nessie no ha podido comprobar el código ahora mismo. Vuelve a intentarlo."

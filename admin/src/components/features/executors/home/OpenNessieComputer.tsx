@@ -10,7 +10,7 @@ export type NessieComputerSection = 'access' | 'ai' | 'documents' | 'overview' |
 /**
  * A link into Nessie Computer on this device: one of its sections, for one
  * team when the computer is known (the team's id there is this computer's id
- * here), or its Connect a team dialog. Links only navigate; they never change
+ * here), or its Add another team dialog. Links only navigate; they never change
  * anything on the computer.
  */
 export const nessieComputerLink = (

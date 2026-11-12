@@ -121,9 +121,10 @@
     "syncing": "Hält Ihre Dokumente in einem Ordner"
   },
   "connectRow": {
-    "body": "Öffnen Sie <strong>Nessie Computer</strong> auf diesem Rechner und wählen Sie <strong>Team verbinden</strong>. Es erscheint ein achtstelliger Code: Drücken Sie dort <strong>Zum Abschließen Nessie öffnen</strong> oder hier Computer hinzufügen und geben Sie ihn ein. Auf dem eigenen Nessie-Server Ihrer Organisation lautet seine Adresse <addr/>.",
+    "body": "Öffnen Sie <strong>Nessie Computer</strong> auf diesem Rechner und wählen Sie <strong>Weiteres Team hinzufügen</strong>. Es erscheint ein achtstelliger Code: Drücken Sie dort <strong>In Nessie abschließen</strong> oder hier Computer hinzufügen und geben Sie ihn ein.",
     "then": "Dann verbinden",
-    "step2": "Schritt 2 · Mit Nessie verbinden"
+    "step2": "Schritt 2 · Mit Nessie verbinden",
+    "ownServer": "Dieses Nessie läuft auf dem eigenen Server Ihrer Organisation: Wählen Sie in Nessie Computer <strong>Eigener Nessie-Server</strong> und geben Sie <addr/> ein."
   },
   "example": {
     "start": "Start",
@@ -175,35 +176,35 @@
     "title": "Computer hinzufügen",
     "steps": {
       "label": "Schritte",
-      "installed": "Installiert?",
       "code": "Code holen",
       "enter": "Eingeben",
-      "testing": "Testen",
-      "connected": "Verbunden",
-      "share": "Teilen"
+      "share": "Teilen",
+      "install": "Installieren",
+      "connect": "Verbinden"
     },
     "installed": {
-      "title": "Haben Sie Nessie Computer auf dem Computer installiert, den Sie hinzufügen möchten?",
-      "text": "Nessie Computer ist eine eigene App, nicht Nessie selbst — die mit dem Plus. Sie muss auf dem Mac, PC oder Linux-Rechner sein, den der Agent nutzen soll, nicht in diesem Browser.",
+      "title": "Haben Sie Nessie Computer auf Ihrem Rechner installiert?",
+      "text": "Nessie Computer ist eine eigene App, nicht Nessie selbst — die mit dem Plus. Installieren Sie sie auf dem Mac, PC oder Linux-Rechner, auf dem Agenten arbeiten sollen. Sie funktioniert als App oder über die Befehlszeile.",
       "desktop": "Sie sind in Nessie Desktop auf diesem Computer ({{os}}). Nessie Computer ist bereits enthalten.",
       "connecting": "Verbinden…",
       "terminal": "Linux, oder lieber die Befehlszeile?",
       "notYet": "Noch nicht — zeigen Sie mir, wie",
-      "yes": "Ja, es ist installiert"
+      "yes": "Ja, es ist installiert",
+      "guide": "Installationsanleitung: App und Befehlszeile"
     },
     "code": {
       "title": "Einen Code von Nessie Computer holen",
-      "text": "Auf diesem Computer, nicht hier:",
+      "text": "Auf dem Rechner, den Sie hinzufügen, nicht hier:",
       "steps": {
         "open": "Öffnen Sie <strong>Nessie Computer</strong> — das Symbol mit dem Plus.",
-        "addTeam": "Wählen Sie <strong>Team verbinden</strong>. Es zeigt sofort einen achtstelligen Code.",
-        "address": "Dieses Nessie läuft auf dem eigenen Server Ihrer Organisation: Wählen Sie <strong>Eigenen Nessie-Server Ihrer Organisation verwenden</strong> und geben Sie <addr/> ein.",
-        "copy": "Drücken Sie dort <strong>Zum Abschließen Nessie öffnen</strong>, oder drücken Sie <strong>Kopieren</strong> und geben Sie den Code hier ein."
+        "addTeam": "Wählen Sie <strong>Weiteres Team hinzufügen</strong>. Es zeigt sofort einen achtstelligen Code.",
+        "address": "Dieses Nessie läuft auf dem eigenen Server Ihrer Organisation: Wählen Sie <strong>Eigener Nessie-Server</strong> und geben Sie <addr/> ein.",
+        "copy": "Drücken Sie dort <strong>In Nessie abschließen</strong>, oder drücken Sie <strong>Kopieren</strong> und geben Sie den Code hier ein."
       },
       "exampleCaption": "Beispiel dafür, was Nessie Computer anzeigt. Ihr Code wird ein anderer sein.",
-      "exampleLabel": "Ihr Code",
-      "exampleCopy": "Code kopieren",
-      "cli": "In der Befehlszeile gibt <code>nessie-computer connect</code> denselben Code aus.",
+      "exampleLabel": "Kopplungscode",
+      "exampleCopy": "Kopieren",
+      "cli": "Im Terminal gibt <code>nessie-computer add</code> denselben Code aus.",
       "next": "Ich habe den Code"
     },
     "enter": {

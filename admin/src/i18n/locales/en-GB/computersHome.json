@@ -121,9 +121,10 @@
     "syncing": "Keeps your documents in a folder"
   },
   "connectRow": {
-    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Connect a team</strong>. It shows an eight-digit code: press <strong>Open Nessie to finish</strong> there, or press Add a computer here and type it in. On your organisation’s own Nessie server, its address is <addr/>.",
+    "body": "Open <strong>Nessie Computer</strong> on that machine and choose <strong>Add another team</strong>. It shows an eight-digit code: press <strong>Open Nessie to finish</strong> there, or press Add a computer here and type it in.",
     "then": "Then connect it",
-    "step2": "Step 2 · Connect it to Nessie"
+    "step2": "Step 2 · Connect it to Nessie",
+    "ownServer": "This Nessie runs on your organisation’s own server: in Nessie Computer choose <strong>Own Nessie server</strong> and enter <addr/>."
   },
   "example": {
     "start": "start",
@@ -175,35 +176,35 @@
     "title": "Add a computer",
     "steps": {
       "label": "Steps",
-      "installed": "Installed?",
       "code": "Get a code",
       "enter": "Enter it",
-      "testing": "Testing",
-      "connected": "Connected",
-      "share": "Share"
+      "share": "Share",
+      "install": "Install",
+      "connect": "Connect"
     },
     "installed": {
-      "title": "Have you installed Nessie Computer on the computer you want to add?",
-      "text": "Nessie Computer is a separate app from Nessie itself — the one with the plus. It has to be on the Mac, PC or Linux machine the agent should use, not in this browser.",
+      "title": "Have you installed Nessie Computer on your machine?",
+      "text": "Nessie Computer is a separate app from Nessie itself — the one with the plus. Install it on the Mac, PC or Linux machine agents should work on. It works as an app or from the command line.",
       "desktop": "You are in Nessie Desktop on this {{os}}. It already includes Nessie Computer.",
       "connecting": "Connecting…",
       "terminal": "Linux, or prefer the command line?",
       "notYet": "Not yet — show me how",
-      "yes": "Yes, it is installed"
+      "yes": "Yes, it is installed",
+      "guide": "Installation guide: app and command line"
     },
     "code": {
       "title": "Get a code from Nessie Computer",
-      "text": "On that computer, not here:",
+      "text": "On the machine you are adding, not here:",
       "steps": {
         "open": "Open <strong>Nessie Computer</strong> — the icon with the plus.",
-        "addTeam": "Choose <strong>Connect a team</strong>. It shows an eight-digit code straight away.",
-        "address": "This Nessie runs on your organisation’s own server: choose <strong>Use your organisation’s own Nessie server</strong> and enter <addr/>.",
+        "addTeam": "Choose <strong>Add another team</strong>. It shows an eight-digit code straight away.",
+        "address": "This Nessie runs on your organisation’s own server: choose <strong>Own Nessie server</strong> and enter <addr/>.",
         "copy": "Press <strong>Open Nessie to finish</strong> there, or press <strong>Copy</strong> and type the code here."
       },
       "exampleCaption": "Example of what Nessie Computer shows. Your code will be different.",
-      "exampleLabel": "Your code",
-      "exampleCopy": "Copy code",
-      "cli": "On the command line, <code>nessie-computer connect</code> prints the same code.",
+      "exampleLabel": "Pairing code",
+      "exampleCopy": "Copy",
+      "cli": "In a terminal, <code>nessie-computer add</code> prints the same code.",
       "next": "I have the code"
     },
     "enter": {
