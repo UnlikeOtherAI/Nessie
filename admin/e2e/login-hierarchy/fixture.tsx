@@ -27,7 +27,9 @@ function Fixture() {
   const [language, setLanguage] = useState('en')
   const copy = language === 'cs' ? cs : en
   if (state === 'downloads') {
-    return <div style={{ margin: '24px auto', maxWidth: 440, padding: 24 }}><AppDownloads copy={copy.downloads} /></div>
+    // The dialog that holds these is the admin's; the page class stands in for its theme.
+    return <div className="signin-page"><div style={{ margin: '0 auto', maxWidth: 440, padding: 24 }}>
+      <AppDownloads copy={copy.downloads} /></div></div>
   }
   const adding = state === 'adding'
   return <SignInSurface productName="Nessie" signInLabel={copy.surface.signInRegion}
