@@ -276,6 +276,11 @@ const run = async (browser, scenario, width) => {
           : null
         await page.goto(`${TENANT}${path}`)
         await page.getByText('Opening your team…', { exact: true }).waitFor()
+        if (!before) {
+          // An ordinary wait shows no button; the tenant's sign-in appears once it has run long.
+          assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
+          await page.screenshot({ path: resolve(SHOTS, `${scenario}-opening-${width}.png`) })
+        }
         if (throttled) await throttled
         if (!before) await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       }
