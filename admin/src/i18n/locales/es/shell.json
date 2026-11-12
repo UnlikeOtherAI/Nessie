@@ -1,5 +1,4 @@
 {
-  "loadingTeam": "Cargando el equipo…",
   "tenantPortal": {
     "noTeams": "No tienes equipos disponibles en {{name}}. Si administras esta organización, crea un equipo para continuar.",
     "openingTeam": "Abriendo tu equipo…",

@@ -18,6 +18,9 @@ import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
+import { useTenantHost } from '../facades/team/tenant-host'
+import { useEntryDeparture } from '../layouts/entry/EntryStage'
+import { isNativeShell } from '../lib/tenant-navigation'
 import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
 import {
   ExternalAuthNavigationContext,
@@ -50,6 +53,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   loginRef.current = login
   const recoveryRef = useRef(recoveryExchange)
   recoveryRef.current = recoveryExchange
+  const depart = useEntryDeparture()
+  // The shared browser entry: the product's own origin on a deployment whose
+  // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
+  const { data: host } = useTenantHost()
+  const sharedEntryRef = useRef(false)
+  sharedEntryRef.current = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell()
 
   useEffect(() => {
     if (sessionState === 'loading') return
@@ -74,6 +83,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       const result = await completeExternalAuthCallback({
         addAccount: (value) => addAccountRef.current(value),
         browserHandoffTarget: browserHandoffTarget(),
+        sharedEntry: sharedEntryRef.current,
         envelope,
         login: (value) => loginRef.current(value),
         recoveryExchange: (value, target, sourceUserId) => recoveryRef.current(value, target, sourceUserId),
@@ -96,10 +106,10 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (result.outcome === 'completed' && result.tenantHandoffUrl) {
         // The session already carries its verified destination. The return
         // is consumed here, once, and the spent callback URL is replaced so
-        // Back cannot land on it; the waiting card stays up until the
-        // document leaves.
+        // Back cannot land on it; the waiting card stays up, naming the team
+        // the exchange signed into, until the document leaves.
         forgetTenantReturn()
-        window.location.replace(result.tenantHandoffUrl)
+        depart(result.tenantHandoffUrl, { replace: true, identity: result.openingTeam ?? null })
       } else if (result.outcome === 'completed') {
         navigateWhenReady(result.returnPath)
       } else {
@@ -114,7 +124,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
     })
-  }, [navigateWhenReady])
+  }, [depart, navigateWhenReady])
 
   const registerNavigate = useCallback((navigate: (path: string) => void): (() => void) => {
     navigateRef.current = navigate

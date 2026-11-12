@@ -1,3 +1,4 @@
+import { EntryCardActions } from '../../components/primitives/EntryCard'
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
 
@@ -23,6 +24,6 @@ export const TeamHostSignIn = ({
   signInOrigin: string | null
 }) => (
   <TenantBrandFrame organisation={organisation}>
-    <TenantSignInButton signInOrigin={signInOrigin} />
+    <EntryCardActions><TenantSignInButton signInOrigin={signInOrigin} /></EntryCardActions>
   </TenantBrandFrame>
 )

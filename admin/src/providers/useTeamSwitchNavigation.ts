@@ -13,6 +13,7 @@ import {
 } from '../lib/tenant-navigation'
 import { useAuthSession } from './AuthSessionProvider'
 import { currentTeamPath } from '../lib/team-path'
+import { useEntryDeparture } from '../layouts/entry/EntryStage'
 
 /**
  * Every in-app team switch uses this policy after the server has switched.
@@ -23,6 +24,11 @@ import { currentTeamPath } from '../lib/team-path'
  * (lib/browser-handoff.ts) is followed as it stands: the server resolved the
  * address and minted the proof with the switch, so neither is asked for again.
  * On the same origin the proof is not needed and is left off.
+ *
+ * A team's address is another document, so landing there is a departure
+ * (layouts/entry/EntryStage.tsx): the waiting card stays up until the browser
+ * goes, and the shell this document was showing does not start again under
+ * the switched session.
  */
 export const useTeamSwitchNavigation = (): (
   (teamId: string, landingPath?: string, isCurrent?: () => boolean, tenantHandoffUrl?: string | null)
@@ -36,6 +42,7 @@ export const useTeamSwitchNavigation = (): (
   // Which hostname this is. A tenant host serves the app, but only for its own
   // team, so a switch to any other team has to leave it.
   const { data: tenantHost } = useTenantHost()
+  const depart = useEntryDeparture()
 
   return useCallback(async (teamId: string, landingPath = TEAM_LANDING_PATH, isCurrent = () => true,
     tenantHandoffUrl: string | null = null): Promise<'document' | 'route' | undefined> => {
@@ -63,7 +70,7 @@ export const useTeamSwitchNavigation = (): (
       href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken())
       if (!isCurrent()) return
     }
-    window.location.assign(href)
+    depart(href)
     return 'document'
-  }, [navigate, readCurrentToken, tenantHost])
+  }, [depart, navigate, readCurrentToken, tenantHost])
 }
