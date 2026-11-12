@@ -150,8 +150,9 @@ for (const [device, options] of Object.entries({
       await row().waitFor()
       // Native avatars use the same production bridge to open the shared menu.
       const avatar = page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first()
-      if (await avatar.count()) await avatar.click()
-      else await page.evaluate(() => window.__nessieToggleAccountMenu())
+      if (await page.evaluate(() => typeof window.__nessieToggleAccountMenu === 'function')) {
+        await page.evaluate(() => window.__nessieToggleAccountMenu())
+      } else await avatar.click()
       const menu = page.getByRole('menu', { name: 'Account menu', exact: true })
       await menu.getByRole('button', { name: 'Update', exact: true }).click()
       await popup().waitFor()
