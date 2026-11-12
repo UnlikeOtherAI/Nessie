@@ -61,7 +61,7 @@ export const verifyEmptyTeamRecovery = async ({ browser, device, width, output }
       if (role === 'owner') await captureBillingState(page, resolve(output, `${device}-empty-team.png`))
       await doorway.click()
       await page.waitForURL(`${app}/login?**`)
-      const signIn = page.getByRole('button', { name: 'Log in or sign up', exact: true })
+      const signIn = page.getByRole('button', { name: 'Get in', exact: true })
       await signIn.waitFor()
       assert.equal(new URL(page.url()).searchParams.get('intent'), 'choose-team')
       if (role === 'owner') await captureBillingState(page, resolve(output, `${device}-empty-team-sign-in.png`))

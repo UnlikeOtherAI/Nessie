@@ -12,7 +12,6 @@ import '@fontsource-variable/source-serif-4/wght.css'
 import './styles.css'
 import './providers/notifications.css'
 import '@nessie/sign-in-surface/styles.css'
-import '@nessie/sign-in-surface/story.css'
 
 // Webview-shell behaviours (no-ops in regular browsers): Cmd/Ctrl+R refresh and
 // locking out pinch/keyboard zoom.

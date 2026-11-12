@@ -2,17 +2,15 @@
    host's theme fonts or on a Google Fonts request. Geist is the marketing
    homepage's face: the doorway and the homepage are one design. */
 @import '@fontsource-variable/geist/index.css';
-@import './downloads.css';
-@import './showcase.css';
+@import './teams.css';
 
-/* The sign-in surface, shared by the admin login (/login) and the nessie.works
-   landing. Geometry, type and motion live here; every colour is a token the
-   host provides — the admin through its themes in admin/src/styles.css, the
-   landing through ./tokens.css. No hex, no host-specific class names. */
+/* The sign-in surface: the admin login (/login), which production serves at
+   nessie.works/login. Geometry and type live here; every colour is a token the
+   surface pins on `.signin-page`. No host-specific class names. */
 
 /* The page is exactly the live viewport and never scrolls itself: the admin
-   body is overflow hidden (the navigation stack owns scroll), so the column
-   scrolls inside the hero instead, and the landing behaves the same way. */
+   body is overflow hidden (the navigation stack owns scroll), so the stage
+   scrolls inside the page and the footer stays at its bottom edge. */
 .signin-page {
   display: flex;
   flex-direction: column;
@@ -54,12 +52,6 @@
   --danger-border: rgba(214, 59, 59, 0.28);
   --danger-text: #c23232;
   --signin-stage: #0b172a;
-  --signin-on-stage: #ffffff;
-  --signin-stage-card: #ffffff;
-  --signin-stage-card-fg: #0b172a;
-  /* A white header and hero keep the blue sign-in action dominant. */
-  --signin-bar: #ffffff;
-  --signin-on-bar: #1d1c1d;
   --signin-wash: #eaf3ff;
   color-scheme: light;
   background: var(--panel);
@@ -81,56 +73,53 @@
   color: var(--tx);
 }
 
-/* Flow: a host with content after the doorway (the landing) lets the document
-   scroll past the hero. The page is at least the viewport rather than exactly
-   it, the hero grows with its column, and the column no longer scrolls inside
-   the hero — one page, one scroll. The admin never sets this. */
-.signin-page-flow {
-  height: auto;
-  min-height: var(--app-live-height, 100dvh);
-  overflow: visible;
+/* Stage: the doorway, and beside it the list of what this browser is already
+   signed into, when there is one. It is the page's one scroller. */
+
+.signin-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
-.signin-page-flow .signin-auth-scroll {
-  overflow: visible;
-  overscroll-behavior: auto;
-}
-
-/* Brand bar */
-
-.signin-topbar {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  background: var(--signin-bar);
-  color: var(--signin-on-bar);
-}
-
-.signin-topbar-inner {
+.signin-auth {
   display: flex;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  height: 88px;
-  margin: 0 auto;
-  padding: 0 clamp(20px, 4vw, 40px);
-  padding-top: env(safe-area-inset-top, 0px);
+  min-width: 0;
+  padding: clamp(32px, 6vh, 72px) clamp(20px, 5vw, 64px);
+  padding-top: max(clamp(32px, 6vh, 72px), env(safe-area-inset-top, 0px));
 }
 
-/* macOS overlays its native traffic lights; Windows and Linux put the shared
-   frame controls in the same leading lane. Keep the entire wordmark beyond
-   their hit targets, including at the desktop window's minimum width. */
-.signin-page-window-controls .signin-topbar-inner {
-  padding-left: 100px;
+/* macOS overlays its native traffic lights and Windows and Linux draw the
+   shared frame controls in the same leading lane. A short window scrolls the
+   column up to the top edge, so keep that lane clear of it. */
+.signin-page-window-controls .signin-auth {
+  padding-top: max(56px, clamp(32px, 6vh, 72px));
+}
+
+/* `margin: auto` centres the column and still lets a tall one scroll from its
+   first line, which `justify-content: center` would clip. */
+.signin-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+  margin: auto;
+  text-align: center;
 }
 
 .signin-wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--signin-on-bar);
+  gap: 12px;
+  color: var(--tx);
   font-family: var(--signin-font-display);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -138,119 +127,42 @@
 
 .signin-wordmark-mark {
   display: block;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   object-fit: cover;
 }
 
-/* Hero */
-
-.signin-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--panel);
-}
-
-.signin-auth {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.signin-auth-scroll {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  padding: clamp(40px, 6vh, 76px) clamp(20px, 5vw, 64px);
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.signin-column {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
-  max-width: 560px;
-  min-width: 0;
-  margin: auto;
-  text-align: left;
-}
-
-.signin-beta-note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0 0;
-  color: var(--tx2);
-  font-size: 14px;
-}
-
-.signin-language {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin-left: auto;
-  color: var(--tx2);
-}
-
-.signin-language-select {
-  min-height: 44px;
-  max-width: 100%;
-  padding: 8px 4px;
-  border: 0;
-  background: var(--panel);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.signin-language-select:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .signin-title {
-  margin: 0;
+  margin: 28px 0 0;
   color: var(--tx);
   font-family: var(--signin-font-display);
-  font-size: clamp(38px, 3.8vw, 60px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.06;
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 .signin-lede {
-  max-width: 520px;
-  margin: 20px 0 0;
+  max-width: 420px;
+  margin: 12px 0 0;
   color: var(--tx2);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
   text-wrap: pretty;
 }
 
-/* Full-width sign-in controls lead the quieter download options. */
+/* The action leads; whatever a state adds (a notice, an error, the local
+   form) stacks under it at the same width. */
 .signin-actions {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 14px;
   width: 100%;
-  margin-top: 40px;
+  max-width: 340px;
+  margin-top: 36px;
 }
 
 /* The primary action has one shape for buttons and links. */
@@ -286,9 +198,8 @@
 }
 
 .signin-cta:focus-visible,
-.signin-app:focus-visible,
-.signin-dot:focus-visible,
-.signin-link:focus-visible {
+.signin-link:focus-visible,
+.signin-footer-link:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -378,15 +289,10 @@
   display: grid;
   gap: 14px;
   width: 100%;
-  margin-top: 28px;
+  margin-top: 14px;
   padding-top: 24px;
   border-top: 1px solid var(--sep);
   text-align: left;
-}
-
-/* A control in a grid stretches; the doorway's buttons never do. */
-.signin-section > .signin-cta {
-  justify-self: start;
 }
 
 .signin-section-title {
@@ -401,94 +307,184 @@
 .signin-field {
   display: grid;
   gap: 6px;
-  max-width: 340px;
   color: var(--tx);
   font-size: 14px;
 }
 
-/* Wide: the showcase joins the hero, copy on the left as on the homepage. */
+/* Aside: the teams this browser is signed into. A list beside the doorway,
+   never a second doorway: no frame of its own, only a rule between them. */
+
+/* Narrow: the doorway and the list are one group, centred together, so the
+   list follows the button instead of sitting half a screen below it. A group
+   taller than the screen starts at the top (`safe`; `start` where a browser
+   does not know it). */
+.signin-stage-with-aside {
+  align-content: start;
+  align-content: safe center;
+}
+
+.signin-aside {
+  display: flex;
+  min-width: 0;
+  padding: 28px clamp(20px, 5vw, 64px) 40px;
+  border-top: 1px solid var(--sep);
+}
+
+.signin-aside-inner {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+
+.signin-aside-title {
+  margin: 0;
+  color: var(--tx);
+  font-family: var(--signin-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Footer: the few links a person may want before signing in, and the
+   language. Quiet on purpose — nothing here competes with the action. */
+
+.signin-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  min-height: 56px;
+  padding: 6px clamp(20px, 4vw, 40px);
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  color: var(--tx2);
+  font-size: 14px;
+}
+
+/* The host's floating corner control (the admin's session import) is 44px
+   round, 16px from the corner: the footer ends before it. */
+.signin-page-corner-control .signin-footer {
+  padding-right: calc(env(safe-area-inset-right, 0px) + 72px);
+}
+
+.signin-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+
+.signin-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.signin-footer-link:hover {
+  color: var(--tx);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.signin-language {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+  color: var(--tx2);
+}
+
+.signin-language-select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.signin-language-select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Wide: the list sits to the right of the doorway. */
 @media (min-width: 64rem) {
-  .signin-hero-with-showcase {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  /* Each side scrolls on its own, so a long list of teams never carries the
+     button off the screen. */
+  .signin-stage-with-aside {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    overflow: hidden;
   }
 
-  .signin-auth-scroll {
-    padding-right: clamp(20px, 3vw, 40px);
+  .signin-stage-with-aside > .signin-auth,
+  .signin-stage-with-aside > .signin-aside {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
   }
 
-  .signin-column {
-    margin-right: 0;
-    margin-left: auto;
-  }
-
-  .signin-showcase {
-    display: block;
+  .signin-aside {
+    padding: clamp(32px, 6vh, 72px) clamp(24px, 3vw, 40px);
+    border-top: 0;
+    border-left: 1px solid var(--sep);
   }
 }
 
-/* Short windows (a 900px-high laptop): tighten the vertical rhythm so the
-   whole column, download tiles included, fits without scrolling. */
-@media (min-width: 64rem) and (max-height: 60rem) {
-  .signin-topbar-inner {
-    height: 60px;
+/* Phone: the same column, closer to the edges. */
+@media (max-width: 40rem) {
+  .signin-auth {
+    padding: 32px 20px;
+    padding-top: max(32px, env(safe-area-inset-top, 0px));
   }
 
-  .signin-auth-scroll {
-    padding-top: 32px;
-    padding-bottom: 32px;
+  .signin-wordmark {
+    font-size: 26px;
   }
 
-  .signin-title {
-    font-size: clamp(36px, 3.5vw, 52px);
-  }
-
-  .signin-lede {
-    margin-top: 14px;
-    font-size: 16px;
+  .signin-wordmark-mark {
+    width: 40px;
+    height: 40px;
   }
 
   .signin-actions {
-    margin-top: 24px;
+    margin-top: 28px;
   }
 
-  .signin-section {
-    margin-top: 22px;
-    padding-top: 18px;
+  .signin-footer {
+    padding-right: 20px;
+    padding-left: 20px;
+    font-size: 13px;
   }
 
-
-}
-
-/* Phone: keep the language and brand readable above the large title. */
-@media (max-width: 40rem) {
-  .signin-topbar-inner {
-    height: 60px;
+  .signin-footer,
+  .signin-footer-links {
+    column-gap: 16px;
   }
 
-  .signin-auth-scroll {
-    padding: 36px 20px 32px;
+  .signin-page-corner-control .signin-footer {
+    padding-right: calc(env(safe-area-inset-right, 0px) + 68px);
   }
-
-  .signin-title {
-    font-size: 38px;
-  }
-
-  .signin-lede {
-    font-size: 16px;
-  }
-
-  .signin-wordmark { font-size: 23px; flex-shrink: 0; }
-
-  .signin-language { font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signin-scene,
-  .signin-dot,
-  .signin-cta,
-  .signin-app,
-  .signin-app-chevron {
-    animation: none;
+  .signin-cta {
     transition: none;
   }
 }

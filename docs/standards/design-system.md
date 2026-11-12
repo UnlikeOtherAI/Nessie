@@ -631,41 +631,37 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   row restacks on the column's width rather than the window's — the same
   dashboard is narrow behind a chat shell on a desktop and wide on a phone in
   landscape.
-- **One sign-in surface, and it is the homepage's doorway.** The admin login
-  (`/login`) and the public landing (`nessie.works`) are the same screen:
-  `packages/sign-in-surface` owns the layout (`SignInSurface`), the showcase
-  panel, the app-download tiles and the shared copy. A change to the sign-in
-  doorway is made in the package, never by restyling one host; the landing
-  imports the package's `tokens.css` for the page *around* the doorway.
+- **The sign-in page is one line, one button and a footer.** `/login`, which
+  production serves at `nessie.works/login`, is the product mark, the line
+  "Are you ready to own the world?" and the **Get in** button, centred, on
+  white. Nothing moves and nothing competes with the button: no showcase, no
+  badge, no download tiles. `packages/sign-in-surface` owns the layout
+  (`SignInSurface`); change the doorway there, never by restyling the host.
+  **The footer** carries Download, Documentation and the language picker.
+  Download goes to the website's download page, the one home for the apps; the
+  sign-in page offers no build of its own. A desktop shell shows Documentation
+  only and opens it in the system browser; the mobile shell, which opens no
+  outside page, shows no links. A footer link is added only for a page that
+  exists.
+  **A browser that is already signed in gets its teams on the right** (under
+  the button on a narrow screen): `SignedInTeamsList`, the rows the homepage's
+  "You're signed in" band draws, read through the same `fetchLandingTeams`. The
+  host only titles the rows and lays them out; where the list cannot be read
+  or is empty, the accounts signed in on this device stand in
+  ([team hosts](team-hosts.md#the-landing-lists-the-teams-you-are-signed-into)).
+  Whatever a state adds (a refusal notice, an organisation's sign-in link, the
+  local-development form) stacks under the button at the same width.
   **The doorway's colours are brand, not chrome, and the package pins them.**
   `styles.css` redeclares the host's colour token names on `.signin-page` with
-  the marketing site's deep-water values, so every `.signin-*` rule — and every
-  admin control the login mounts inside itself — resolves to the brand, and the
-  theme resumes at the first element outside. The front door is the same door
-  for everyone: it opens before there is a signed-in person to have a
-  preference, and letting a personal pick through repainted it (Sandstone gave
-  a brown bar and brown buttons where the website has navy and blue). Geometry,
-  motion and the body face still come from the host.
-  The sign-in doorway uses a white header with the existing product mark and
-  wordmark on the left and the language picker on the right. The headline and
-  short description lead to a full-width blue sign-in button; the private-beta
-  note follows the action. Desktop, Linux and Android downloads use compact
-  neutral buttons below a divider. Mac architecture choices expand inline;
-  More discloses the separate Mac executor and release archive. Unavailable
-  platforms are omitted. These download and disclosure controls remain in
-  `AppDownloads`, shared by every consumer, with geometry in `downloads.css`.
-  The navy showcase remains on wide screens (`showcase.css`). Desktop hosts
-  preserve `reserveWindowControls` and its 100 CSS pixel leading clearance.
-  The display face is the package's self-hosted Geist. The signed-out surface
-  retains its brand palette independently of the signed-in app theme.
+  the marketing site's deep-water values, so every `.signin-*` rule and every
+  admin control the login mounts resolves to the brand, and the theme resumes
+  at the first element outside. A personal theme once repainted the doorway
+  (Sandstone gave brown buttons where the website has blue). The display face
+  is the package's self-hosted Geist. Desktop hosts pass
+  `reserveWindowControls`, which keeps the top lane clear of window controls.
   The landing's sign-in link is `/login?launch=sso`: the PKCE verifier is
-  minted on the admin origin. The landing hands off to the admin sign-in
-  screen, where a person can choose a language before opening the provider.
-  The landing has content after the doorway, so it renders the surface with
-  `flow`: the document scrolls past the card (the page is at least the
-  viewport, not exactly it, and the column no longer scrolls inside the card).
-  Those sections are the landing's own and live in `web/`, set in the same
-  tokens. The admin, whose body never scrolls, never sets `flow`.
+  minted on the admin origin. The package also carries the homepage tour's
+  scenes (`story.css`), which only the website plays.
 
 Clients' Records row uses the shared sidebar row's right-hand disclosure, starts
 collapsed, and owns the lifecycle stage children directly. Default CRM stage
