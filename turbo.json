@@ -9,6 +9,8 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js",
     "executor/scripts/compile.mjs", "executor/tsconfig.base.json"],
   "tasks": {
+    "test:ui:creation-recovery": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:creation-recovery": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:data-lifecycle": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:smoke-diagnostics": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:scoped-settings": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

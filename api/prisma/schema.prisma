@@ -16762,6 +16762,7 @@ model UoaProvisioningOperation {
   action String
   idempotencyKey String @map("idempotency_key")
   requestDigest String @map("request_digest")
+  recoveryOrigin Json? @map("recovery_origin")
   externalOrgId String? @map("external_org_id")
   externalTeamId String? @map("external_team_id")
   auditDeliveredAt DateTime? @map("audit_delivered_at")

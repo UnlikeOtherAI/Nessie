@@ -1,9 +1,10 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { toFormErrors } from '../../facades/forms/form-errors'
 import {
   newIdempotencyKey,
+  pendingCreation,
   useCreateOrganization,
   useCreateTeamTeam,
 } from '../../facades/team/provisioning'
@@ -18,6 +19,9 @@ import { useDetectedBillingRegion, type BillingRegionV1 } from '../../facades/bi
 import { BillingRegionChoice } from '../../components/features/billing/BillingRegionChoice'
 import { TeamAddressField } from './TeamAddressField'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { isCurrentTeamContent } from '../../lib/team-content-context'
+import { creationInputRefused } from '../../facades/team/creation-recovery'
 
 /**
  * Creating an organisation, or a team inside the current one, in place.
@@ -60,6 +64,8 @@ export const CreateTeamDialog = ({
 }: CreateTeamDialogProps) => {
   const { t } = useTranslation('shell')
   const { me } = useAuthSession()
+  const creationContext = useTeamContentContext()
+  const resumed = useRef<string | null>(null)
   // The chosen tab, or `null` for "whatever this person's authority defaults
   // to". Not seeded into state at mount: `canCreateTeam` depends on a
   // permissions read that can still be in flight when the shell first renders
@@ -92,7 +98,29 @@ export const CreateTeamDialog = ({
   const createOrganization = useCreateOrganization()
   const createTeam = useCreateTeamTeam()
   const active = scope === 'organization' ? createOrganization : createTeam
-  const pending = active.isPending
+  const pending = createOrganization.isPending || createTeam.isPending
+  const resumeOrganization = createOrganization.mutateAsync
+  const resumeTeam = createTeam.mutateAsync
+  useEffect(() => {
+    if (!open) { resumed.current = null; return }
+    const saved = pendingCreation(creationContext)
+    if (!saved) return
+    const key = `${creationContext.generation}:${saved.input.idempotencyKey}`
+    if (resumed.current === key) return
+    resumed.current = key
+    const isOrganization = saved.path === '/api/teams/organizations'
+    setChosenScope(isOrganization ? 'organization' : 'team')
+    setName(saved.input.name)
+    setSlug(saved.input.slug ?? '')
+    setChosenRegion(saved.input.region ?? null)
+    setOrganizationWide(saved.input.organizationWide ?? false)
+    idempotencyKey.current = saved.input.idempotencyKey
+    const resume = isOrganization ? resumeOrganization : resumeTeam
+    void resume(saved.input).then(onClose, (error: unknown) => {
+      if (creationInputRefused(error)) idempotencyKey.current = newIdempotencyKey()
+      if (isCurrentTeamContent(creationContext)) setFormError(toFormErrors(error).formError ?? t('teams.createFailed'))
+    })
+  }, [creationContext, onClose, open, resumeOrganization, resumeTeam, t])
 
   const handleClose = () => {
     if (pending) return
@@ -134,6 +162,8 @@ export const CreateTeamDialog = ({
       idempotencyKey.current = newIdempotencyKey()
       onClose()
     } catch (error) {
+      if (!isCurrentTeamContent(creationContext)) return
+      if (creationInputRefused(error)) idempotencyKey.current = newIdempotencyKey()
       setFormError(
         toFormErrors(error).formError
           ?? t('teams.createFailed'),
@@ -179,6 +209,7 @@ export const CreateTeamDialog = ({
         <FormField error={nameError} label={t('teams.name')} required>
           <Input
             autoComplete="off"
+            disabled={pending}
             onChange={(event) => {
               setName(event.target.value)
               if (nameError) setNameError(undefined)

@@ -1,4 +1,7 @@
 import { isUoaAuthorizationUnavailableRejection } from '@nessie/runtime'
+import { uoaCreationHeaders, type UoaCreationBinding } from './uoa-org-creation-recovery.js'
+export { discoverUoaCreationContract, lookupUoaCreation,
+  type UoaCreationContract, type UoaCreationBinding } from './uoa-org-creation-recovery.js'
 import {
   orgPath,
   requireSettings,
@@ -131,6 +134,7 @@ export const createUoaOrganisation = async (
   input: { name: string; slug?: string; ownerUoaSub: string },
   deps: UoaRosterDeps = {},
   remember?: (progress: { externalOrgId: string; externalTeamId?: string }) => Promise<void>,
+  creation?: UoaCreationBinding,
 ): Promise<UoaProvisionedTeam> => {
   const settings = requireSettings()
   const backendMode: UoaRosterDeps = { ...deps, subjectAssertion: undefined }
@@ -140,6 +144,7 @@ export const createUoaOrganisation = async (
     '/org/organisations',
     {
       method: 'POST',
+      ...(creation ? { creation: uoaCreationHeaders(creation) } : {}),
       // `slug` omitted lets UOA derive the address from the name; supplied, UOA
       // validates it and refuses with a reason. Nessie stores neither.
       body: {
@@ -194,12 +199,14 @@ export const createUoaTeamTeam = async (
   input: { name: string; slug?: string },
   deps: UoaRosterDeps = {},
   remember?: (progress: UoaProvisionedTeam) => Promise<void>,
+  creation?: UoaCreationBinding,
 ): Promise<UoaProvisionedTeam> => {
   const payload = await rosterRequest(
     requireSettings(),
     `${orgPath(team)}/teams`,
     {
       method: 'POST',
+      ...(creation ? { creation: uoaCreationHeaders(creation) } : {}),
       // Put the caller in the team they are creating, as its owner, in
       // UOA's own transaction. Without it UOA writes the team row alone, and
       // every entry check — including the service-access confirm the switch

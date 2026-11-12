@@ -8,7 +8,11 @@ import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
-import { BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1 } from '../billing/region'
+import { BILLING_REGION_UNSET_PATH, postBillingRegion } from '../billing/region'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { creationInputRefused, finishCreation, recoverCreation, retainCreation, runCreationOnce,
+  type CreateInput } from './creation-recovery'
+export { pendingCreation, type PendingCreation } from './creation-recovery'
 
 /**
  * Creating an organisation or a team without leaving Nessie.
@@ -43,16 +47,6 @@ export type ProvisionedTeam = {
  */
 export const newIdempotencyKey = (): string =>
   globalThis.crypto?.randomUUID?.() ?? `k-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
-
-type CreateInput = {
-  name: string
-  slug?: string
-  idempotencyKey: string
-  /** A team only: everyone in the organisation is in it (owners and admins only). */
-  organizationWide?: boolean
-  /** An organisation only: its billing region, set once UOA has created it. */
-  region?: BillingRegionV1
-}
 
 /** Why UOA will not accept an address, in UOA's own vocabulary. */
 export type SlugUnavailableReason =
@@ -106,7 +100,7 @@ export const useSlugAvailability = (input: {
   })
 }
 
-const useProvisionAndSwitch = (path: string) => {
+const useProvisionAndSwitch = (path: '/api/teams/organizations' | '/api/teams/teams') => {
   const apiClient = useApiClient()
   const landInTeam = useTeamSwitchNavigation()
   const { me, readCurrentToken, switchUoaTeam } = useAuthSession()
@@ -114,48 +108,61 @@ const useProvisionAndSwitch = (path: string) => {
 
   return useMutation({
     mutationFn: async ({ region, ...input }: CreateInput) => {
-      const created = await apiClient.post<ProvisionedTeam>(path, input)
-      const target = {
-        organizationId: created.externalOrgId,
-        teamId: created.externalTeamId,
-      }
-      // The local Organization/Team/Project/#general are born here, inside the
-      // switch — never in the create call above, except for an
-      // organisation-wide team, whose flag the create call writes. See the
-      // route's own note.
-      try {
-        await switchUoaTeam(target)
-      } catch (error) {
-        const providerId = me?.auth.providerId
-        const sourceUserId = me?.user.id
-        if (
-          classifyTeamSwitchFailure(error) !== 'reauthorize' || !providerId || !sourceUserId
-        ) throw error
-        // UOA kept the current session and asked for target-bound
-        // authorization; this leaves the page, so nothing below it runs. The
-        // region is therefore still unset, which is what
-        // `BILLING_REGION_UNSET_PATH` exists to answer: the person arrives on
-        // Credits and billing, which asks for the region and says why.
-        await startTeamSwitchReauthorization({
-          providerId,
-          sourceUserId,
-          ...(region === undefined ? {} : { successPath: BILLING_REGION_UNSET_PATH }),
-          targetTeam: target,
-          theme: signInTheme,
+      const context = readTeamContentContext()
+      retainCreation(context, { version: 1, path, input: { ...input, ...(region ? { region } : {}) }, createdAt: Date.now() })
+      return runCreationOnce(context, input.idempotencyKey, async () => {
+        const created = await recoverCreation(context, () => apiClient.post<ProvisionedTeam>(path, input)).catch(error => {
+          if (creationInputRefused(error)) finishCreation(context, input.idempotencyKey)
+          throw error
         })
+        const target = {
+          organizationId: created.externalOrgId,
+          teamId: created.externalTeamId,
+        }
+        // The local Organization/Team/Project/#general are born here, inside the
+        // switch — never in the create call above, except for an
+        // organisation-wide team, whose flag the create call writes. See the
+        // route's own note.
+        try {
+          await switchUoaTeam(target)
+        } catch (error) {
+          const providerId = me?.auth.providerId
+          const sourceUserId = me?.user.id
+          if (
+            classifyTeamSwitchFailure(error) !== 'reauthorize' || !providerId || !sourceUserId
+          ) throw error
+          // UOA kept the current session and asked for target-bound
+          // authorization; this leaves the page, so nothing below it runs. The
+          // region is therefore still unset, which is what
+          // `BILLING_REGION_UNSET_PATH` exists to answer: the person arrives on
+          // Credits and billing, which asks for the region and says why.
+          await startTeamSwitchReauthorization({
+            providerId,
+            sourceUserId,
+            isCurrent: () => isCurrentTeamContent(context),
+            ...(region === undefined ? {} : { successPath: BILLING_REGION_UNSET_PATH }),
+            targetTeam: target,
+            theme: signInTheme,
+          })
+          // The existing target-bound authorization now owns recovery.
+          finishCreation(context, input.idempotencyKey)
+          return created
+        }
+        // Keep the original intent if switching failed; a retry recovers its
+        // confirmed IDs instead of starting another organisation or team.
+        finishCreation(context, input.idempotencyKey)
+        // A new organisation's billing region is set as its owner, so with the
+        // bearer the switch produced rather than the one this render holds. UOA
+        // has created the organisation either way: a refused set rolls nothing
+        // back, and the person lands on Credits and billing, which asks for the
+        // region and says why, instead of in the team.
+        const regionUnset = region !== undefined && !await postBillingRegion(
+          createApiClient(readCurrentToken()), region).then(() => true, () => false)
+        // The new team may have an address of its own, and on a tenant host the
+        // current one is certainly wrong (providers/useTeamSwitchNavigation.ts).
+        await landInTeam(created.externalTeamId, regionUnset ? BILLING_REGION_UNSET_PATH : undefined)
         return created
-      }
-      // A new organisation's billing region is set as its owner, so with the
-      // bearer the switch produced rather than the one this render holds. UOA
-      // has created the organisation either way: a refused set rolls nothing
-      // back, and the person lands on Credits and billing, which asks for the
-      // region and says why, instead of in the team.
-      const regionUnset = region !== undefined && !await postBillingRegion(
-        createApiClient(readCurrentToken()), region).then(() => true, () => false)
-      // The new team may have an address of its own, and on a tenant host the
-      // current one is certainly wrong (providers/useTeamSwitchNavigation.ts).
-      await landInTeam(created.externalTeamId, regionUnset ? BILLING_REGION_UNSET_PATH : undefined)
-      return created
+      })
     },
   })
 }

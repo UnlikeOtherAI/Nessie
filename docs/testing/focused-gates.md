@@ -983,3 +983,5 @@ for rollout prerequisites and the unresolved upstream idempotency contract.
 Also exercise Create → Retry, sign-in/reconciliation overlap, and a signed Sentry
 event through the existing UI/intake to its ticket on the candidate revision.
 No native build or new browser-only interaction is introduced.
+
+Organisation/team creation recovery: [registration-bound retries and the existing Create doorway](organisation-creation-recovery.md), including test:creation-recovery and the local-only test:e2e:creation-recovery journey.

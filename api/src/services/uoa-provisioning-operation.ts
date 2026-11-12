@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
-import { UoaRosterUnavailableError, type UoaProvisionedTeam } from '@nessie/team-admin'
+import { UoaRosterRejectedError, UoaRosterUnavailableError, type UoaProvisionedTeam } from '@nessie/team-admin'
+import type { UoaCreationContract } from '@nessie/team-admin/uoa-org-provisioning'
 
 export type ProvisioningRequestMeta = {
   requestId: string
@@ -19,6 +20,10 @@ type ProvisioningInput = {
   resourceType: string
 }
 export type ProvisioningProgress = { externalOrgId: string; externalTeamId?: string }
+export type ProvisioningRecovery = {
+  origin: UoaCreationContract & { actorDigest: string }
+  lookup: (operationKey: string) => Promise<UoaProvisionedTeam | null>
+}
 
 export const lockUserProvisioning = async (tx: Prisma.TransactionClient, userId: string): Promise<void> => {
   await tx.$executeRaw(Prisma.sql`
@@ -41,19 +46,21 @@ export const findPriorProvisioning = async (
     ? { externalOrgId: metadata.externalOrgId, externalTeamId: metadata.externalTeamId } : null
 }
 
-const unresolved = () => new UoaRosterUnavailableError('[uoa] provisioning outcome requires reconciliation')
+const unresolved = () => new UoaRosterRejectedError('[uoa] provisioning outcome requires reconciliation',
+  409, 'CREATION_LEGACY_UNRESOLVED')
 
 /**
- * Persist dispatch intent before UOA. Until UOA supplies a verified replay/lookup
- * contract, an unknown result must never cause another POST for the same key.
- * Known IDs survive default-team reads, receipt delivery and audit failures.
+ * Persist dispatch intent and the verified original contract before UOA. A
+ * contract-bound operation can recover or replay only its original key. Older
+ * uncertain operations retain the read-only recovery path for known IDs.
  */
 export const provisionOnce = async (
   prisma: PrismaClient,
   requestMeta: ProvisioningRequestMeta,
   input: ProvisioningInput,
-  create: (remember: (progress: ProvisioningProgress) => Promise<void>) => Promise<UoaProvisionedTeam>,
+  create: (remember: (progress: ProvisioningProgress) => Promise<void>, operationKey: string) => Promise<UoaProvisionedTeam>,
   recover?: (externalOrgId: string) => Promise<UoaProvisionedTeam>,
+  recovery?: ProvisioningRecovery,
 ): Promise<UoaProvisionedTeam> => {
   const requestDigest = createHash('sha256').update(JSON.stringify({
     name: input.name, slug: input.slug ?? null, resourceType: input.resourceType,
@@ -66,12 +73,19 @@ export const provisionOnce = async (
       where: { organizationId_userId_action_idempotencyKey: key },
     })
     if (prior) {
-      if (prior.requestDigest !== requestDigest) throw unresolved()
+      if (prior.requestDigest !== requestDigest) {
+        throw new UoaRosterRejectedError('[uoa] creation input changed', 409, 'CREATION_KEY_CONFLICT')
+      }
+      if (prior.recoveryOrigin && (!recovery || Object.entries(recovery.origin)
+        .some(([field, value]) => (prior.recoveryOrigin as Record<string, unknown>)[field] !== value))) {
+        throw new UoaRosterRejectedError('[uoa] creation origin changed', 409, 'CREATION_REGISTRATION_CHANGED')
+      }
       return { operation: prior, dispatch: false, legacy: null }
     }
     const legacy = await findPriorProvisioning(tx, input)
     if (legacy) return { operation: null, dispatch: false, legacy }
-    const operation = await tx.uoaProvisioningOperation.create({ data: { ...key, requestDigest } })
+    const operation = await tx.uoaProvisioningOperation.create({ data: { ...key, requestDigest,
+      ...(recovery ? { recoveryOrigin: recovery.origin } : {}) } })
     return { operation, dispatch: true, legacy: null }
   })
   if (claimed.legacy) return claimed.legacy
@@ -80,8 +94,21 @@ export const provisionOnce = async (
     await prisma.uoaProvisioningOperation.update({ where: { id: operation.id }, data: progress })
   }
   let team: UoaProvisionedTeam
-  if (claimed.dispatch) {
-    team = await create(remember)
+  if (operation.recoveryOrigin && recovery) {
+    const confirmed = await recovery.lookup(operation.id)
+    if (confirmed) team = confirmed
+    else {
+      try { team = await create(remember, operation.id) }
+      catch (error) {
+        if (!(error instanceof UoaRosterUnavailableError)) throw error
+        const recovered = await recovery.lookup(operation.id)
+        if (!recovered) throw error
+        team = recovered
+      }
+    }
+    await remember(team)
+  } else if (claimed.dispatch) {
+    team = await create(remember, operation.id)
     await remember(team)
   } else if (operation.externalOrgId && operation.externalTeamId) {
     team = { externalOrgId: operation.externalOrgId, externalTeamId: operation.externalTeamId }

@@ -154,5 +154,9 @@
   {
     "migration": "20261110090000_model_tiers_and_residency",
     "reason": "Backfills model_subscription_agent_grants.provider and model to NULL after dropping NOT NULL. Previous generated API and worker clients require strings and old grant writers lack model-tier semantics, so drain every old replica before this backfill."
+  },
+  {
+    "migration": "20261112161000_provisioning_retry_origin",
+    "reason": "Drain old API creation writers before enabling registration-bound retry. UOA creation recovery v1 must already serve on every upstream replica; old unkeyed intents cannot be given a later origin."
   }
 ]

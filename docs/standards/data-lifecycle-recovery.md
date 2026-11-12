@@ -21,7 +21,7 @@ membership write. Reconciliation counts its own successful receipts; sign-in
 grants and other runs' grants are not new grants for that run. Historical rows
 retain a migration baseline for existing reconciliation totals, have no invented intent and do not generate new success events on replay.
 
-## Provisioning intent and the unresolved upstream contract
+## Recoverable organisation and team creation
 
 `uoa_provisioning_operations` records a scoped operation key and request digest
 before the create POST. It stores only product-operation metadata and returned
@@ -34,24 +34,35 @@ It saves a team ID before local audit delivery. Retries with both IDs only finis
 the audit. Retries with a known organisation ID repeat the default-team GET.
 Concurrent audit deliveries append one success entry.
 
-There is **no verified upstream idempotency guarantee** in this implementation.
-An intent with no returned IDs blocks another POST for that key, including after
-response loss or process death. A process death between local intent and dispatch
-can therefore also require reconciliation. This is a safety boundary, not full
-automatic recovery of an unknown remote result. Never infer identity by matching
-a name or slug, clear the intent to retry, or substitute a new request key.
+New operations require the authenticated UOA `org_creation_recovery_v1`
+contract. Nessie records its registration ID, endpoint/config references and a
+digest of the original actor and assurance before dispatch. Each attempt
+rechecks that original authority. The durable operation ID is the upstream key;
+it never changes after a timeout, process interruption or audit failure.
 
-The upstream requirement is an authenticated create-operation contract for both
-organisation and team POSTs: a caller-supplied stable key scoped to the product,
-actor and parent organisation; atomic binding of the key to request digest and
-created IDs; deterministic mismatch rejection; replay of the original IDs after
-response loss; and a read-only operation lookup with documented retention and
-authorization. Confirm and test that contract before forwarding keys or enabling
-unknown-outcome retries. No upstream capability is assumed or configured here.
+UOA atomically commits the resource, default team, membership, audit and permanent
+operation receipt. Status reads return those IDs. Only authenticated
+`CREATION_OPERATION_NOT_FOUND` permits sending the original POST again. Matching
+concurrent requests converge; changed input, registration, actor or parent is
+refused. A deleted or revoked result cannot be recreated through its old key.
+Discovery, status and POST all use the existing pinned UOA transport.
 
-The existing ambiguous-success route copy is held for user interaction review.
-Implementation must not be described as fully delivered until that copy decision,
-upstream limitation and real Create/Retry flow have been reviewed.
+The existing Add a team dialog retains each pending input on the person's device,
+scoped to API origin, user and selected organisation/team. Transient errors retry
+with pacing up to 30 seconds; reload resumes the same request. No bearer is
+stored. An account/team change stops the active attempt and removes its form
+from view. Server admission still requires the original assurance, so a new login
+cannot adopt a pending operation. Confirmed creation continues through the existing
+team-switch and target-bound sign-in recovery.
+
+Rollout requires the UOA contract on every serving replica before Nessie's new
+API starts. Drain old Nessie creation writers before applying
+`20261112161000_provisioning_retry_origin`. The new origin is immutable, including
+NULL on old rows. Historical unknown outcomes cannot gain a fabricated replay
+guarantee: retain them for read-only reconciliation using recorded IDs and
+upstream evidence. Never infer a result from its name/slug, clear an intent or
+substitute a new request key. Verification and the remaining legacy limitation
+are in [creation recovery](../testing/organisation-creation-recovery.md).
 
 ## Trigger signing credential migration
 

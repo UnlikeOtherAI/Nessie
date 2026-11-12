@@ -24,6 +24,8 @@ import { CreateTeamDialog } from './CreateTeamDialog'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
 import { useTransientMenu } from './TransientMenuContext'
+import { pendingCreation } from '../../facades/team/provisioning'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
 type NativeTeamWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
@@ -61,6 +63,10 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
   const [nativeAnchorLeft, setNativeAnchorLeft] = useState(8)
   const [createOpen, setCreateOpen] = useState(false)
+  const creationContext = useTeamContentContext()
+  useEffect(() => {
+    setCreateOpen(Boolean(pendingCreation(creationContext)))
+  }, [creationContext])
   const refreshedForOpenRef = useRef(false)
   const activeTeamId = me?.context.teamId ?? null
   const {
@@ -317,6 +323,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         placement={nativeTablet ? 'bottom-start' : 'right'}
       />
       <CreateTeamDialog
+        key={creationContext.generation}
         canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
         onClose={() => setCreateOpen(false)}
         open={createOpen}

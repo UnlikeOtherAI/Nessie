@@ -56,6 +56,8 @@ export type UoaOrgRequestDeps = {
 
 export type UoaOrgRequestInit = {
   body?: unknown
+  /** Original, durable operation binding for UOA's versioned creation contract. */
+  creation?: { key: string; registrationId: string }
   /** An earlier caller deadline can shorten, but never extend, the ten-second request budget. */
   deadlineAt?: number
   /** Domain-only OAuth endpoints do not accept the org API's config discovery query. */
@@ -161,6 +163,8 @@ export const requestUoaOrganization = async (
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${clientHash(settings)}`,
+        ...(init.creation ? { 'Idempotency-Key': init.creation.key,
+          'X-UOA-Creation-Registration': init.creation.registrationId } : {}),
         ...(deps.subjectAssertion
           ? { 'X-UOA-Subject-Assertion': deps.subjectAssertion }
           : {}),

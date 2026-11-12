@@ -16,12 +16,12 @@ import {
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 import { registerTenantHostRoutes } from './tenant-hosts.js'
+import { prepareProvisioningRecovery } from '../services/uoa-provisioning-recovery.js'
 
 
 // Shared by both routes: an organisation's address and a team's address are
@@ -81,12 +81,12 @@ const sendProvisioningError = (
   if (error instanceof UoaRosterRejectedError) {
     // UOA never suffixes an organisation's address: a taken one is refused so
     // the person picks another name instead of landing on `acme-k4f2`.
-    if (error.upstreamCode === 'ORG_SLUG_TAKEN') {
+    if (error.upstreamCode === 'ORG_SLUG_TAKEN' || error.upstreamCode === 'TEAM_SLUG_TAKEN') {
       sendApiError(
         reply,
         409,
-        'ORG_SLUG_TAKEN',
-        'An organisation with this address already exists. Pick another name or address.',
+        error.upstreamCode,
+        'This address is already in use. Pick another name or address.',
       )
       return true
     }
@@ -96,8 +96,9 @@ const sendProvisioningError = (
       || error.upstreamCode === 'OWNER_NOT_ALLOWED'
     sendApiError(
       reply,
-      error.statusCode === 429 ? 429 : missingOwner ? 409 : 400,
-      error.statusCode === 429 ? 'UOA_RATE_LIMITED' : 'UOA_PROVISIONING_REJECTED',
+      error.statusCode === 429 ? 429 : missingOwner || error.statusCode === 409 ? 409 : 400,
+      error.statusCode === 429 ? 'UOA_RATE_LIMITED' : error.upstreamCode?.startsWith('CREATION_')
+        ? error.upstreamCode : 'UOA_PROVISIONING_REJECTED',
       error.statusCode === 429
         ? 'UnlikeOtherAI is rate-limiting new organisations for this deployment. Try again shortly.'
         : missingOwner
@@ -116,7 +117,7 @@ const sendProvisioningError = (
       reply,
       502,
       'UOA_DIRECTORY_UNAVAILABLE',
-      'UnlikeOtherAI is temporarily unavailable. Nothing was changed; try again.',
+      'UnlikeOtherAI is temporarily unavailable. The same creation request can be retried safely.',
     )
     return true
   }
@@ -160,6 +161,7 @@ export const registerTeamProvisioningRoutes = (
     if (!ownerUoaSub) return reply
 
     try {
+      const recovery = await prepareProvisioningRecovery(actorContext, 'organization', deps, rosterDeps)
       const team = await provisionOnce(
         prisma,
         auditRequestFields(request),
@@ -172,8 +174,10 @@ export const registerTeamProvisioningRoutes = (
           slug: body.slug,
           resourceType: 'organization',
         },
-        (remember) => createUoaOrganisation({ name: body.name, slug: body.slug, ownerUoaSub }, rosterDeps, remember),
+        async (remember, key) => createUoaOrganisation({ name: body.name, slug: body.slug, ownerUoaSub },
+          await recovery.currentDeps(), remember, { key, contract: recovery.contract }),
         (externalOrgId) => recoverUoaOrganisation(externalOrgId, rosterDeps),
+        recovery.recovery,
       )
       return createApiResponse(team)
     } catch (error) {
@@ -247,6 +251,7 @@ export const registerTeamProvisioningRoutes = (
     }
 
     try {
+      const recovery = await prepareProvisioningRecovery(actorContext, 'team', deps, rosterDeps)
       const created = await provisionOnce(
         prisma,
         auditRequestFields(request),
@@ -259,16 +264,15 @@ export const registerTeamProvisioningRoutes = (
           slug: body.slug,
           resourceType: 'team',
         },
-        async (remember) => createUoaTeamTeam(
+        async (remember, key) => createUoaTeamTeam(
           team,
           { name: body.name, slug: body.slug },
-          await withUoaRosterSubjectAssertion(
-            team,
-            actorContext.actionContext.uoaIdentity,
-            rosterDeps,
-          ),
+          await recovery.currentDeps(),
           remember,
+          { key, contract: recovery.contract },
         ),
+        undefined,
+        recovery.recovery,
       )
       return createApiResponse({ ...created, organizationWide: false })
     } catch (error) {

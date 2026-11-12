@@ -8,6 +8,7 @@ import {
   type ResolveHost,
   type UoaOrgMeRequestScope,
   type UoaAssuranceResolver,
+  type UoaOrgRequestInit,
 } from '@nessie/runtime'
 
 import { isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-settings.js'
@@ -88,7 +89,7 @@ export const toRosterError = (error: unknown): unknown => {
 export const rosterRequest = async (
   settings: UoaSettings,
   path: string,
-  init: { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; query?: Record<string, string> },
+  init: UoaOrgRequestInit,
   deps: UoaRosterDeps,
 ): Promise<unknown> => {
   try {

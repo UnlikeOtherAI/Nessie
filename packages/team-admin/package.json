@@ -46,6 +46,7 @@
     }
   },
   "scripts": {
+    "test:creation-recovery": "node --test --test-concurrency=1 --import tsx test/uoa-org-creation-recovery.test.ts test/uoa-org-provisioning.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",
     "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/uoa-org-provisioning.test.ts",

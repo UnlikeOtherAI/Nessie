@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Recover interrupted organisation and team creation",
+  "changes": [
+    "Resume an interrupted creation request after a lost response or reload, using the same request to prevent duplicates.",
+    "Keep creation recovery bound to the original account, team and sign-in authority."
+  ]
+}

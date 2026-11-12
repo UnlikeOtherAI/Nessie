@@ -53,7 +53,7 @@ dbTest('provisioning preserves intent and IDs across ambiguous success and faile
     }), /audit database/)
     assert.deepEqual(await provisionOnce(prisma, meta, auditFailure, unknown), target)
     assert.equal(creates, 3, 'failed audit delivery reuses the receipt')
-    await assert.rejects(provisionOnce(prisma, meta, { ...auditFailure, name: 'different' }, unknown), /reconciliation/)
+    await assert.rejects(provisionOnce(prisma, meta, { ...auditFailure, name: 'different' }, unknown), /creation input changed/)
   } finally {
     await prisma.uoaProvisioningOperation.deleteMany({ where: { organizationId: organization.id } })
     await prisma.auditLog.deleteMany({ where: { organizationId: organization.id } })
