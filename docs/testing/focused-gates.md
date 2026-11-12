@@ -1085,3 +1085,5 @@ The [run and conversation guide](run-conversation-authority.md) covers UOA run
 ownership, conversation filtering before list limits, live/replay delivery,
 schedule-owner recovery, channel members, atomic cancellation and the real
 browser flows. Computer session, bell and push changes are excluded.
+
+Cloud-provider hostname checks and expired release-claim recovery follow [cloud browser release safety](cloud-browser-release-safety.md). Computer and local-cookie-import changes are excluded.

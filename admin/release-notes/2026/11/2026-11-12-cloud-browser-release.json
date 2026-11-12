@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Recover interrupted cloud browser stops",
+  "changes": [
+    "An interrupted cloud browser stop can be retried after its worker loses the claim. Older responses cannot overwrite the recovered result.",
+    "Browserbase connection addresses are checked against the provider's exact hostname."
+  ]
+}

@@ -14,7 +14,8 @@
     "steps": [
       "Connect a cloud browser account. Your own goes under <strong>Connected accounts</strong> in your settings; an organisation owner or admin connects the company’s or a team’s under <strong>Company connections</strong>. Nessie runs cloud browsers on Browserbase.",
       "Switch on <strong>Browser</strong> on the agent’s <strong>Access</strong> tab. An agent without it never opens a browser.",
-      "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>."
+      "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>.",
+      "If closing a cloud browser is interrupted, Nessie retries the stop before allowing that browser to reopen. An uncertain provider response does not mean the browser has stopped."
     ]
   },
   "watch": {
@@ -71,13 +72,34 @@
     "title": "What the words mean",
     "note": "Ada stands for the agent’s name.",
     "items": [
-      { "term": "Ada has control", "meaning": "The agent is working in the browser. You can watch, or take control." },
-      { "term": "You have control", "meaning": "You are using the browser. The agent waits until you hand back." },
-      { "term": "You have control in another window", "meaning": "You took control in another window or tab. <strong>Take control here</strong> moves it to this one." },
-      { "term": "Someone else has control", "meaning": "Another person is using the browser. You can watch until they hand back." },
-      { "term": "No one has control", "meaning": "The browser is open and nobody is using it." },
-      { "term": "View only", "meaning": "You can watch this browser but not use it; only its private owner can." },
-      { "term": "Browser closed", "meaning": "The agent has finished with the browser. A window of its own closes by itself a moment later." }
+      {
+        "term": "Ada has control",
+        "meaning": "The agent is working in the browser. You can watch, or take control."
+      },
+      {
+        "term": "You have control",
+        "meaning": "You are using the browser. The agent waits until you hand back."
+      },
+      {
+        "term": "You have control in another window",
+        "meaning": "You took control in another window or tab. <strong>Take control here</strong> moves it to this one."
+      },
+      {
+        "term": "Someone else has control",
+        "meaning": "Another person is using the browser. You can watch until they hand back."
+      },
+      {
+        "term": "No one has control",
+        "meaning": "The browser is open and nobody is using it."
+      },
+      {
+        "term": "View only",
+        "meaning": "You can watch this browser but not use it; only its private owner can."
+      },
+      {
+        "term": "Browser closed",
+        "meaning": "The agent has finished with the browser. A window of its own closes by itself a moment later."
+      }
     ]
   },
   "good": {
