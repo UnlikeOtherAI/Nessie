@@ -55,7 +55,9 @@ for (const [device, viewport] of Object.entries(viewports)) {
     await menu.getByText('Reader', { exact: true }).waitFor()
     // Let the shared popover's entrance transition settle before capturing evidence.
     await page.waitForTimeout(500)
-    await page.screenshot({ path: resolve(output, `${device}-menu.png`), animations: 'disabled' })
+    if (process.env.NATIVE_ADMIN_CACHE_SCREENSHOTS !== '0') {
+      await page.screenshot({ path: resolve(output, `${device}-menu.png`), animations: 'disabled' })
+    }
     if (!before) {
       await button.click()
       await popup.waitFor()
