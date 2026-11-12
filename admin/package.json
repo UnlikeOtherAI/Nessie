@@ -20,6 +20,7 @@
     "test:e2e:channel-history-loading": "node e2e/channel-doc-cache/history-layout.mjs",
     "test:ui:channel-history": "node scripts/run-tests.mjs ui test/chat-history-scroll.test.ts test/virtual-transcript-memory.test.ts",
     "test:native-admin-cache": "node scripts/run-tests.mjs unit test/stale-build-recovery.test.ts test/service-worker-call-push.test.ts test/native-admin-api-recovery.test.ts test/admin-release-notes.test.ts && node --test scripts/native-admin-bundle.test.mjs scripts/native-admin-archive.test.mjs scripts/admin-release-number.test.mjs",
+    "test:e2e:update-menu": "node e2e/native-admin-cache/update-menu.mjs",
     "test:e2e:admin-release-versions": "node e2e/native-admin-cache/release-versions.mjs",
     "test:agent-mentions": "node scripts/run-tests.mjs unit test/form-errors.test.ts test/channel-composer-invite-buttons.test.ts",
     "test:e2e:agent-memories": "node e2e/agent-setup/memories.mjs",
