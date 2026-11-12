@@ -50,7 +50,7 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.organizationMember.createMany({
     data: [
       { organizationId: organization.id, role: 'owner', userId: owner.id },
-      { organizationId: organization.id, role: 'owner', userId: outsider.id },
+      { organizationId: organization.id, role: 'member', userId: outsider.id },
       { organizationId: organization.id, role: 'member', userId: stranger.id },
     ],
   })
@@ -195,6 +195,36 @@ runDatabaseTest('a document trigger resolves its space on the server and stores 
   assert.deepEqual([after.spaceId, after.folderPageId, after.labels, after.fireOn], [s.techId, s.specsId, ['Spec'], 'publish'])
 })
 
+runDatabaseTest('organisation managers can configure project document triggers without project membership', async (t) => {
+  localIdentity(t)
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+
+  for (const role of ['owner', 'admin'] as const) {
+    await prisma.organizationMember.updateMany({
+      where: { organizationId: s.organizationId, userId: s.outsiderId }, data: { role },
+    })
+    const named = await create(prisma, s, { spaceId: s.techId }, {}, s.outsiderId)
+    const implied = await create(prisma, s, {}, {}, s.outsiderId)
+    assert.ok(named && implied, `${role} can read named and project Documents spaces`)
+    const stored = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: implied.id } })
+    assert.equal(DocumentChangedStoredConfigSchema.parse(stored.config).spaceId, s.docsId)
+    assert.ok(await updateAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: named.id },
+      { config: { labels: ['Spec'] } }, { editor: { userId: s.outsiderId } }))
+    const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: named.id }, include: { agent: true } })
+    assert.equal(await documentTriggerResumeRefusal(prisma, row, { userId: s.outsiderId }), null)
+    assert.deepEqual(await refusalsOf(create(prisma, s, { spaceId: s.strangerSpaceId }, {}, s.outsiderId)), [
+      'spaceId: no such document space in this organisation',
+    ])
+    await prisma.organizationMember.updateMany({
+      where: { organizationId: s.organizationId, userId: s.outsiderId }, data: { role: 'member' },
+    })
+    assert.match(await documentTriggerResumeRefusal(prisma, row, { userId: s.outsiderId }) ?? '',
+      /spaceId: no such document space in this organisation/)
+  }
+})
+
 runDatabaseTest('every wrong field is refused on its own path, naming what is wrong', async (t) => {
   localIdentity(t)
   const prisma = new PrismaClient()
@@ -247,7 +277,7 @@ runDatabaseTest('every wrong field is refused on its own path, naming what is wr
     'targetThreadId: a document trigger opens one review thread per document in its channel; give targetChannelId only',
     'nextRunAt: a document trigger runs when a document changes, not on a schedule',
   ])
-  // The person setting it up must be able to read the space: an owner outside
+  // The person setting it up must be able to read the space: a member outside
   // the project cannot, and is told of no space at all.
   assert.deepEqual(await refusalsOf(create(prisma, s, { spaceId: s.techId }, {}, s.outsiderId)), [
     'spaceId: no such document space in this organisation',

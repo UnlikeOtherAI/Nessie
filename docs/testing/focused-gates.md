@@ -71,6 +71,10 @@ Required instruction repair and same-run recovery: see the
 
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
+Document-trigger configuration and live reader permissions use
+`turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
+`DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules).
+
 Whole-file preparation, research, source access, indexing recovery and bulk document actions use
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
