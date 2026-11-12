@@ -82,9 +82,9 @@ the real flow; source inspection alone is not a rendered-flow pass.
 
 ## Integration and deployment
 
-Pass `assuranceResolver: uoaAssuranceResolver` to the inference model catalogue
-route helper. Pass the API's `deps.subscriptionSecrets ?? null` as the seventh
-argument to `startApiMaintenance`. The existing recovery sweep runs at most
+The API supplies `assuranceResolver: uoaAssuranceResolver` to the inference
+model catalogue route helper and `deps.subscriptionSecrets ?? null` as the
+seventh argument to `startApiMaintenance`. The existing recovery sweep runs at most
 50 rows in each subscription stage every minute; it owns no new poller.
 
 Drain every old API and worker before the generation migration, as required

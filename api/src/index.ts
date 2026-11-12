@@ -352,6 +352,7 @@ export const buildApp = async (
   // gate as the control plane above; separate module because the source of the
   // list is Ledger rather than the local rows.
   registerInferenceModelCatalogRoutes(app, {
+    assuranceResolver: uoaAssuranceResolver,
     authorize: serverContext.authorizeUoa,
     config: { ...config.model, apiKey: modelApiKey },
     ledgerIdentity,
@@ -410,7 +411,7 @@ export const buildApp = async (
     realtimeHub,
   }, fileService, deps.humanAuthority,
   // An approved outreach batch whose Send did not finish is admitted by the sweep, as its presser.
-  { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }) })
+  { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }) }, deps.subscriptionSecrets ?? null)
   app.addHook('onClose', async () => {
     await stopApiMaintenance()
   })
