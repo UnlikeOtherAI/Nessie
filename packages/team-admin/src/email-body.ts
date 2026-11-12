@@ -96,7 +96,8 @@ const markdownText = (tokens: readonly Token[]): string => {
       }
       case 'blockquote_open': quote += 1; break
       case 'blockquote_close': quote -= 1; break
-      case 'hr': push('---'); break
+      // The rule as its author drew it: a marketing footer's `----------` stays ten dashes.
+      case 'hr': push(token.markup || '---'); break
       case 'fence': case 'code_block': push(token.content.replace(/\n$/, '')); break
       case 'inline': push(inlineText(token.children ?? [])); break
       default: break

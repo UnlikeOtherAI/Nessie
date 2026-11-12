@@ -46,6 +46,15 @@ test('formatting becomes HTML and the text part reads without the markup', () =>
     + '> quoted line\n\nRead the menu (https://example.com/menu) or write to l.gabel@email.cz')
 })
 
+test("a marketing footer's rule leaves as written, so the text part starts with the body", () => {
+  const body = 'Hallo Jana, diesen Samstag gibt es 20 % Rabatt.\n\n----------\n\nAlle Newsletter abbestellen: …'
+  const rendered = renderEmailBody(body)
+  assert.match(rendered.html ?? '', /<hr ?\/?>/)
+  assert.equal(rendered.text, body)
+  assert.ok(appendEmailSignature(body, signature).text.startsWith(body))
+  assert.equal(isStoredBodyOf(`${body}\n\n-- \nAda`, body), true)
+})
+
 test('nested lists keep their markers, indented under their parent', () => {
   assert.equal(renderEmailBody('- parent\n  - child\n- sibling').text, '- parent\n   - child\n- sibling')
   assert.equal(renderEmailBody('3. third\n4. fourth').text, '3. third\n4. fourth')
