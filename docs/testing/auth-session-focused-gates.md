@@ -57,8 +57,8 @@ local membership behavior. Only unrelated agent bootstrap is stubbed.
 `test:enterprise-sso` on `@nessie/runtime` includes
 `uoa-revocation-transient-postgres.test.ts`. Real signed assurance requests
 receive 408, 429, named and redacted configuration failures. A prior denial in
-the same batch must not change proof, browser-session, refresh or personal
-Computer custody, nor advance a receipt/feed cursor. Recovery retries the same
+the same batch must not change proof, browser-session or refresh credentials,
+nor advance a receipt/feed cursor. Recovery retries the same
 batch and commits only definitive denials. Export a migrated `DATABASE_URL`,
 `TZ=UTC` and the hosted test encryption ring for these gates.
 
@@ -70,7 +70,8 @@ checks dotted, hexadecimal and native IPv4 representations.
 The manual checks remain: overlapping browser renewals with delayed upstream
 responses; Session debug Create/Copy/Renew and signed-out import on another
 browser; `/api/auth/switch-context` through its supported HTTP interface; and
-sign-in plus personal Computer custody during simulated UOA failure/recovery.
+sign-in during simulated UOA failure/recovery. Computer-specific changes and
+verification are excluded from this sanitation.
 The Session debug account-menu/settings doorways and signed-out import button,
 Create code, Copy to clipboard, Renew, Sign in, Cancel and Close are clickable.
 No new keyboard-only control is introduced. Native build scope follows actual

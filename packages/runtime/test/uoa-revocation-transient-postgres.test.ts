@@ -27,8 +27,6 @@ const fixture = async (t: TestContext, status: number, code: string | undefined)
   const proofIds = [randomUUID(), randomUUID()].sort()
   const expiresAt = new Date(Date.now() + 600_000)
   t.after(async () => {
-    await db.localInferenceHost.deleteMany({ where: { organizationId: organization.id } })
-    await db.executorPersonalInferenceDelegation.deleteMany({ where: { ownerUserId: user.id } })
     await db.uoaRevocationReceipt.deleteMany({ where: { clientDomain: domain } })
     await db.uoaRevocationFeedState.deleteMany({ where: { clientDomain: domain } })
     await db.uoaAssuranceCredential.deleteMany({ where: { clientDomain: domain } })
@@ -51,16 +49,6 @@ const fixture = async (t: TestContext, status: number, code: string | undefined)
     configUrl: `https://${domain}/config`, refreshTokenHash: randomUUID(), refreshTokenCiphertext: sealed.ciphertext,
     refreshTokenIv: sealed.iv, refreshTokenAuthTag: sealed.authTag, refreshTokenExpiresAt: expiresAt,
     lastLocalTokenId: token.id } })
-  const delegation = await db.executorPersonalInferenceDelegation.create({ data: {
-    executorId: randomUUID(), profileId: randomUUID(), organizationId: organization.id, teamId,
-    ownerUserId: user.id, ownerSubject: user.uoaSub!, identityIssuer: 'https://auth.example',
-    serverOrigin: `https://${domain}`, publicKey: 'retained-public-key', publicKeyFingerprint: randomUUID(),
-    parentConnectionEpoch: 1n, expiresAt, uoaIdentity: identity,
-  } })
-  const host = await db.localInferenceHost.create({ data: { organizationId: organization.id,
-    custodianUserId: user.id, transport: 'executor', executorId: delegation.executorId,
-    role: 'chatgpt', personalDelegationId: delegation.id, personalProfileId: delegation.profileId,
-    personalTeamId: teamId, displayLabel: 'Fixture Computer', lastSeenAt: new Date() } })
   const settings = { sourceDomain: domain, authBaseUrl: 'https://auth.example', clientSecret: 'test-only',
     configUrl: `https://${domain}/config`, kid: 'test', privateKeyPem,
     assuranceResolver: createUoaAssuranceResolver(db, encryption) }
@@ -89,14 +77,12 @@ const fixture = async (t: TestContext, status: number, code: string | undefined)
     db.authSession.findUniqueOrThrow({ where: { id: session.id } }),
     db.refreshToken.findUniqueOrThrow({ where: { id: token.id } }),
     db.uoaSessionCredential.findUniqueOrThrow({ where: { familyId } }),
-    db.executorPersonalInferenceDelegation.findUniqueOrThrow({ where: { id: delegation.id } }),
-    db.localInferenceHost.findUniqueOrThrow({ where: { id: host.id } }),
   ])
   const assertRecovered = async (before: Awaited<ReturnType<typeof snapshot>>) => {
     const after = await snapshot()
     assert.ok(after[0][0]!.revokedAt, 'Definitive refusal still revokes the first proof after recovery')
     assert.deepEqual(after[0][1], before[0][1])
-    assert.deepEqual(after.slice(1), before.slice(1), 'Valid session and Computer custody survive reconciliation')
+    assert.deepEqual(after.slice(1), before.slice(1), 'Valid session and refresh credentials survive reconciliation')
   }
   return { db, domain, subject: user.uoaSub!, settings, validate, snapshot, assertRecovered,
     recover: () => { recovering = true } }
