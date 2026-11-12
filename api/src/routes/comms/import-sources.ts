@@ -32,6 +32,8 @@ import {
 } from '../../services/comms/import-sources/sessions.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
+import { bindOutboundOAuth } from '../../services/outbound-oauth-binding.js'
+import { registerBoundOAuthCallback } from '../outbound-oauth-callback.js'
 import { generateOAuthStateToken } from './oauth-config.js'
 
 /**
@@ -127,6 +129,7 @@ export const registerCommsImportSourceRoutes = (
         'The server cannot determine its public origin; set NESSIE_API_PUBLIC_URL')
     }
     const stateToken = generateOAuthStateToken()
+    await bindOutboundOAuth(deps, request, reply, person.actor, stateToken, new URL(redirectUri).pathname)
     const session = await startImportSourceSession(prisma, {
       actor: person.actor, teamId: person.teamId, provider: params.provider, stateToken, redirectUri,
     })
@@ -137,12 +140,12 @@ export const registerCommsImportSourceRoutes = (
     }))
   })
 
-  // Public, and authenticated by the single-use state alone: the person's
-  // session may have rotated while they were signing in elsewhere.
-  app.get('/api/comms/import-sources/:provider/callback', { config: { public: true } }, async (request, reply) => {
-    const page = (): FastifyReply => reply.header('Cache-Control', 'no-store').type('text/html').send(CALLBACK_PAGE)
+  // Public return; the shared boundary proves the initiating client before
+  // any state is consumed, including declined consent.
+  registerBoundOAuthCallback(app, '/api/comms/import-sources/:provider/callback', deps, async (request, reply, query, native) => {
+    const page = (): FastifyReply => native ? reply.send(createApiResponse({ completed: true }))
+      : reply.header('Cache-Control', 'no-store').type('text/html').send(CALLBACK_PAGE)
     const params = ProviderParams.safeParse(request.params)
-    const query = request.query as Record<string, unknown>
     const registered = params.success ? apps[params.data.provider] : null
     if (!params.success || !registered || typeof query.state !== 'string') return page()
     const { provider } = params.data

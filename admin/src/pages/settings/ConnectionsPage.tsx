@@ -1,3 +1,4 @@
+import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
@@ -88,7 +89,7 @@ const ConnectedAccounts = () => {
   const connectSlack = async () => {
     try {
       const result = await start.mutateAsync('slack')
-      window.location.assign(result.authorizeUrl)
+      if (await openExternalAuthorizationUrl(result.authorizeUrl) === 'browser') window.location.assign(result.authorizeUrl)
     } catch {
       showNotice({ message: t('page.slackConnectFailed'), tab: 'chat' })
     }

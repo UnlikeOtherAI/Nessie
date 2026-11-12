@@ -3,10 +3,9 @@ import { readGmailMailAttachment, GmailApiError } from '@nessie/comms-google'
 import { readMailboxMailConversation, readMailboxMessageParts } from '@nessie/agent-mail'
 import { MESSAGE_UPLOAD_MAX_BYTES, type ConnectedMailSource } from '@nessie/schemas'
 
-import { ConnectedMailError, gmailCredential, gmailFetch, mailboxForActor,
+import { ConnectedMailError, gmailCredential, gmailFetch, mailboxForActor, readConnectedGmail,
   type Actor, type ConnectedMailDeps } from './connected-mail.js'
 import { mailboxDialOptions, mailboxEndpointsFor, MailboxCredentialMissingError } from './mailbox-connection-endpoints.js'
-import { markCommsConnectionNeedsReauthorization } from './comms-credential-coordinator.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
@@ -19,14 +18,11 @@ export const readConnectedMailAttachment = async (
     attachmentIndex: number; folder?: string },
   deps: ConnectedMailDeps,
 ): Promise<{ content: Buffer; filename: string; contentType: string }> => {
-  let googleConnectionId: string | undefined
   let mailboxConnection: Awaited<ReturnType<typeof mailboxForActor>> | undefined
   try {
     if (input.source === 'gmail') {
-      const credential = await gmailCredential(prisma, actor, input.accountId, deps)
-      googleConnectionId = credential.id
-      const file = await readGmailMailAttachment(gmailFetch(deps), credential.credential.accessToken,
-        { ...input, maxBytes: MESSAGE_UPLOAD_MAX_BYTES })
+      const file = await readConnectedGmail(prisma, actor, input.accountId, deps, accessToken =>
+        readGmailMailAttachment(gmailFetch(deps), accessToken, { ...input, maxBytes: MESSAGE_UPLOAD_MAX_BYTES }))
       if (!file) throw new ConnectedMailError('NOT_FOUND')
       // Revalidate ownership and provider capability after the network boundary.
       await gmailCredential(prisma, actor, input.accountId, deps)
@@ -52,10 +48,6 @@ export const readConnectedMailAttachment = async (
     return { content: part.content, filename: attachment.filename, contentType: attachment.contentType }
   } catch (error) {
     if (error instanceof ConnectedMailError) throw error
-    if (error instanceof GmailApiError && error.status === 401 && googleConnectionId) {
-      await markCommsConnectionNeedsReauthorization(prisma, googleConnectionId)
-      throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-    }
     if (error instanceof GmailApiError && error.scopeMissing) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
     if (mailboxConnection && (error instanceof MailboxCredentialMissingError
       || mailboxConnectionTestFailure(error) === 'credential_rejected')) {

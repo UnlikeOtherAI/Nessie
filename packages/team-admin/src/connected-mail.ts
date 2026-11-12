@@ -1,4 +1,6 @@
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
+import { resolveAccountReaderAuthority, type AccountReader } from './account-reader-authority.js'
+export { resolveAccountReaderAuthority } from './account-reader-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   listGmailMailThreads,
@@ -81,7 +83,7 @@ export type ConnectedMailDeps = {
  * The person reading and the team they stand in: a shared mailbox is read only
  * from its own team (docs/standards/team-model.md).
  */
-export type Actor = { organizationId: string; teamId: string; userId: string }
+export type Actor = AccountReader
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
@@ -113,13 +115,16 @@ export const mailboxForActor = async (
   id: string,
   authorizeSharedMailboxRead?: () => Promise<boolean>,
 ) => {
+  // Enrolled Clients sync has its own saved-source/monitor receipt and lease
+  // boundary. It may open only the exact team's shared mailbox, never a private one.
+  const authority = authorizeSharedMailboxRead ? null : await resolveAccountReaderAuthority(prisma, actor)
+  if (authority && !authority.organizationAllowed) throw new ConnectedMailError('NOT_FOUND')
   const row = await prisma.mailboxConnection.findFirst({
     where: {
       id,
       organizationId: actor.organizationId,
       OR: [
-        { ownerUserId: actor.userId },
-        { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
+        ...(authority ? [{ ownerUserId: actor.userId }, { teamId: { in: authority.teamIds } }] : []),
         ...(authorizeSharedMailboxRead ? [{ teamId: actor.teamId }] : []),
       ],
     },
@@ -141,6 +146,8 @@ export const gmailCredential = async (
   connectionId: string,
   deps: ConnectedMailDeps,
 ) => {
+  const authority = await resolveAccountReaderAuthority(prisma, actor)
+  if (!authority.teamIds.includes(actor.teamId)) throw new ConnectedMailError('NOT_FOUND')
   try {
     return await loadUserGoogleCommsCredential(prisma, {
       capabilityId: 'gmail.read',
@@ -156,14 +163,40 @@ export const gmailCredential = async (
   }
 }
 
+/** A rejected old read may retry once with the credential that won a reconnect/refresh. */
+export const readConnectedGmail = async <T>(
+  prisma: PrismaClient, actor: Actor, accountId: string, deps: ConnectedMailDeps,
+  read: (accessToken: string) => Promise<T>,
+): Promise<T> => {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const credential = await gmailCredential(prisma, actor, accountId, deps)
+    try { return await read(credential.credential.accessToken) } catch (error) {
+      if (error instanceof GmailApiError && error.status === 401) {
+        if (await markCommsConnectionNeedsReauthorization(prisma, credential.id, credential.credentialGeneration)) {
+          throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
+        }
+        continue
+      }
+      if (error instanceof ConnectedMailError) throw error
+      if (error instanceof GmailApiError && error.status === 404) throw new ConnectedMailError('NOT_FOUND')
+      if (error instanceof GmailApiError && error.scopeMissing) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+      throw new ConnectedMailError('PROVIDER_FAILED')
+    }
+  }
+  throw new ConnectedMailError('PROVIDER_FAILED')
+}
+
 /** Every account this person can read now; stale team membership drops out live. */
 export const listConnectedMailAccounts = async (
   prisma: PrismaClient,
   actor: Actor,
   changed?: { id: string; source: ConnectedMailSource },
 ): Promise<ConnectedMailAccountRecord[]> => {
+  const authority = await resolveAccountReaderAuthority(prisma, actor)
+  if (!authority.organizationAllowed) return []
   const [gmail, mailboxes] = await Promise.all([
-    changed?.source === 'mailbox' ? Promise.resolve([]) : prisma.commsConnection.findMany({
+    changed?.source === 'mailbox' || !authority.teamIds.includes(actor.teamId)
+      ? Promise.resolve([]) : prisma.commsConnection.findMany({
       where: {
         ...(changed ? { id: changed.id } : {}),
         organizationId: actor.organizationId,
@@ -186,7 +219,7 @@ export const listConnectedMailAccounts = async (
         organizationId: actor.organizationId,
         OR: [
           { ownerUserId: actor.userId },
-          { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
+          { teamId: { in: authority.teamIds } },
         ],
       },
     }),
@@ -265,20 +298,10 @@ export const listConnectedMailThreads = async (
   deps: ConnectedMailDeps,
 ) => {
   if (input.source === 'gmail') {
-    const credential = await gmailCredential(prisma, actor, input.accountId, deps)
-    try {
-      const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, input)
+    return readConnectedGmail(prisma, actor, input.accountId, deps, async accessToken => {
+      const page = await listGmailMailThreads(gmailFetch(deps), accessToken, input)
       return validatedPage({ ...page, items: mapThreads(page.items) })
-    } catch (error) {
-      if (error instanceof GmailApiError && error.status === 401) {
-        await markCommsConnectionNeedsReauthorization(prisma, credential.id)
-        throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-      }
-      if (error instanceof GmailApiError && error.scopeMissing) {
-        throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-      }
-      throw new ConnectedMailError('PROVIDER_FAILED')
-    }
+    })
   }
   const connection = await mailboxForActor(
     prisma, actor, input.accountId, deps.authorizeSharedMailboxRead,
@@ -312,25 +335,12 @@ export const readConnectedMailConversation = async (
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailConversation> => {
   if (input.source === 'gmail') {
-    const credential = await gmailCredential(prisma, actor, input.accountId, deps)
-    try {
+    return readConnectedGmail(prisma, actor, input.accountId, deps, async accessToken => {
       const conversation = await readGmailMailThread(
-        gmailFetch(deps), credential.credential.accessToken, input.threadId,
+        gmailFetch(deps), accessToken, input.threadId,
       )
       return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
-    } catch (error) {
-      if (error instanceof GmailApiError && error.status === 401) {
-        await markCommsConnectionNeedsReauthorization(prisma, credential.id)
-        throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-      }
-      if (error instanceof GmailApiError && error.status === 404) {
-        throw new ConnectedMailError('NOT_FOUND')
-      }
-      if (error instanceof GmailApiError && error.scopeMissing) {
-        throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-      }
-      throw new ConnectedMailError('PROVIDER_FAILED')
-    }
+    })
   }
   const connection = await mailboxForActor(
     prisma, actor, input.accountId, deps.authorizeSharedMailboxRead,

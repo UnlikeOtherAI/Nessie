@@ -113,21 +113,32 @@ export type CommsSubscriptionsRenewJobPayload = z.infer<
 >
 
 /**
- * `comms.webhook.process` — a raw inbound provider webhook delivery handed off
- * from the public API webhook route to the worker. The route answers the HTTP
- * request fast (200) and enqueues this; the worker resolves the connector,
- * verifies + normalizes the delivery via `processWebhook`, persists events, and
- * enqueues an incremental sync for the affected connection(s). Headers are
- * lower-cased and the exact bytes are carried as `rawBody` because providers
- * sign the raw payload.
+ * `comms.webhook.process` carries an intake-authenticated receipt containing
+ * only routing and deduplication hints. Provider message content and bearer
+ * proofs stay out of new jobs. The worker schedules token-authorized sync;
+ * retained legacy deliveries are rechecked at their saved arrival time.
  */
-export const CommsWebhookProcessJobPayloadSchema = z.object({
+export const CommsWebhookReceiptSchema = z.discriminatedUnion('provider', [
+  z.object({ version: z.literal(1), provider: z.literal('slack'), receivedAt: z.string().datetime(),
+    deliveryId: z.string(), externalTenantId: z.string() }),
+  z.object({ version: z.literal(1), provider: z.literal('google'), receivedAt: z.string().datetime(),
+    deliveryId: z.string(), emailAddress: z.string(), historyId: z.string() }),
+  z.object({ version: z.literal(1), provider: z.literal('microsoft'), receivedAt: z.string().datetime(),
+    deliveryId: z.string(), subscriptions: z.array(z.object({
+      id: z.string().uuid(), connectionId: z.string().uuid(), clientStateHash: z.string(),
+      lifecycleEvent: z.enum(['reauthorizationRequired', 'subscriptionRemoved', 'missed']).optional(),
+    })).max(1000) }),
+])
+
+// Pending pre-upgrade jobs retain raw proofs. They must authenticate at their saved arrival time.
+const LegacyCommsWebhookPayloadSchema = z.object({
   provider: z.enum(['slack', 'google', 'microsoft']),
   headers: z.record(z.string()),
   query: z.record(z.string()).optional(),
   rawBody: z.string(),
   receivedAt: z.string(),
 })
+export const CommsWebhookProcessJobPayloadSchema = z.union([CommsWebhookReceiptSchema, LegacyCommsWebhookPayloadSchema])
 export type CommsWebhookProcessJobPayload = z.infer<
   typeof CommsWebhookProcessJobPayloadSchema
 >

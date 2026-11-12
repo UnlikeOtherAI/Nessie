@@ -98,4 +98,6 @@ export const registerCommsConnectorsFromEnv = (
   return registered
 }
 
+export { verifySlackSignature } from '@nessie/comms-slack'
+
 export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from '@nessie/comms-microsoft'

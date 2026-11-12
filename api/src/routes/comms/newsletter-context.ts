@@ -4,6 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { sendApiError } from '../../lib/api.js'
+import { sendPersonDisplayError } from '../../lib/person-display-errors.js'
 import { PublicOriginConfigError, resolvePublicOrigin } from '../../lib/public-origin.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { ContactActionError } from '../../services/comms/contacts/errors.js'
@@ -100,6 +101,7 @@ export const createNewsletterRouteContext = (
       ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
     }),
     fail: (reply, error) => {
+      if (sendPersonDisplayError(reply, error)) return reply
       if (error instanceof NewsletterError) {
         return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
       }
@@ -131,6 +133,7 @@ export const createNewsletterRouteContext = (
       return scope
     },
     sending: {
+      personDisplays: deps.personDisplays,
       authSecret: deps.authSecret,
       deliver: options.deliver ?? createNewsletterMailboxDeliver(prisma, deps.encryptionKeyRing),
       // The logo is the team's picture as UOA holds it, read as the person sending (`GET /api/team/avatar`).

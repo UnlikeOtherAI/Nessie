@@ -163,3 +163,19 @@ test('queue overflow rejects the incoming delivery without acknowledging queued 
   await Promise.all(queued)
   assert.deepEqual(completed, ['one', 'two', 'three', 'four'])
 })
+
+test('connector proof callbacks wait for readiness and complete without entering login', async () => {
+  const callbacks: string[] = []
+  const url = 'nessie://auth/callback?kind=connection&state=s&proof=p'
+  const hub = createExternalAuthCallbackHub(async () => assert.fail('connector must not enter login'),
+    undefined, async () => assert.fail('connector proof is a valid native return'), async received => {
+      callbacks.push(received)
+      return true
+    })
+  const pending = hub.handleNativeUrl(url)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(callbacks, [])
+  hub.setReady(true)
+  await pending
+  assert.deepEqual(callbacks, [url], 'the native query reaches the connector unchanged')
+})

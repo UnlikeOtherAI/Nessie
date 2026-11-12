@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AccountKind, AccountListScope, AccountRecord } from '@nessie/schemas'
-import { consumeActorHumanAuthority } from '@nessie/runtime'
-import { UoaRosterUnavailableError } from '@nessie/team-admin'
+
+import { resolveAccountReaderAuthority } from '@nessie/team-admin'
 
 import {
   readAiPlanAccounts,
@@ -80,30 +80,8 @@ export const listCompanyAccounts = async (
  * `listMailboxConnectionsForUser` has it). Never another team's, whatever
  * else the person belongs to.
  */
-export const viewerTeamIds = async (prisma: PrismaClient, viewer: AccountViewer): Promise<string[]> => {
-  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
-    select: { externalOrgId: true } })
-  if (!organization) return []
-  if (organization.externalOrgId) {
-    if (!viewer.actorContext) throw new UoaRosterUnavailableError('The original request admission is unavailable.')
-    const decision = await consumeActorHumanAuthority(prisma, viewer.actorContext)
-    if (decision.status === 'unavailable' || decision.status === 'expired') {
-      throw new UoaRosterUnavailableError('The original request admission needs to be refreshed.')
-    }
-    return decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
-      && decision.entitlements.teamIds.includes(viewer.teamId) ? [viewer.teamId] : []
-  }
-  if (viewer.isManager) return [viewer.teamId]
-  const membership = await prisma.teamMember.findFirst({
-    select: { teamId: true },
-    where: {
-      teamId: viewer.teamId,
-      team: { project: { organizationId: viewer.organizationId } },
-      userId: viewer.userId,
-    },
-  })
-  return membership ? [membership.teamId] : []
-}
+export const viewerTeamIds = async (prisma: PrismaClient, viewer: AccountViewer): Promise<string[]> =>
+  (await resolveAccountReaderAuthority(prisma, viewer)).teamIds
 
 /**
  * One account, or null when the viewer may not see it — a refusal the route

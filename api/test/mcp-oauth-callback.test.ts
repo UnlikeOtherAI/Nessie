@@ -105,7 +105,7 @@ test('global authentication hook leaves only the OAuth callback public', async (
   await app.close()
 })
 
-test('OAuth callback collapses HTML/script payload in `error` to invalid_request', async () => {
+test('unbound callback rejects HTML/script payload without reflecting provider input', async () => {
   const app = makeApp()
   // Classic reflected-XSS payload smuggled via ?error=…
   const malicious = '<htmltag>"><script>alert(1)</script>'
@@ -118,7 +118,7 @@ test('OAuth callback collapses HTML/script payload in `error` to invalid_request
   const body = JSON.parse(response.body) as {
     error?: { code?: string; message?: string }
   }
-  assert.equal(body.error?.code, 'MCP_OAUTH_PROVIDER_ERROR')
+  assert.equal(body.error?.code, 'OAUTH_CLIENT_MISMATCH')
   // The malicious payload must NOT appear anywhere in the response body —
   // not the raw value, not the description, not URL-encoded.
   assert.equal(
@@ -136,15 +136,11 @@ test('OAuth callback collapses HTML/script payload in `error` to invalid_request
     false,
     `raw error echoed: ${response.body}`,
   )
-  // The sanitized fallback IS expected to appear in the message body.
-  assert.ok(
-    body.error?.message?.includes('invalid_request'),
-    `expected sanitized invalid_request, got: ${body.error?.message}`,
-  )
+  assert.ok(body.error?.message?.includes('client that started it'))
   await app.close()
 })
 
-test('OAuth callback echoes a whitelisted RFC 6749 error code verbatim', async () => {
+test('unbound callback refuses even a whitelisted provider error', async () => {
   const app = makeApp()
   const response = await app.inject({
     method: 'GET',
@@ -154,14 +150,8 @@ test('OAuth callback echoes a whitelisted RFC 6749 error code verbatim', async (
   const body = JSON.parse(response.body) as {
     error?: { code?: string; message?: string }
   }
-  assert.equal(body.error?.code, 'MCP_OAUTH_PROVIDER_ERROR')
-  // `access_denied` is a member of the RFC 6749 §4.1.2.1 enumeration so it
-  // is safe to surface to the client (the message must reflect it back
-  // unchanged for debuggability).
-  assert.ok(
-    body.error?.message?.includes('access_denied'),
-    `expected access_denied passed through, got: ${body.error?.message}`,
-  )
+  assert.equal(body.error?.code, 'OAUTH_CLIENT_MISMATCH')
+  assert.ok(body.error?.message?.includes('client that started it'))
   await app.close()
 })
 
@@ -329,8 +319,8 @@ test('callback HTML takes its origin from config, never from request input', asy
       },
     })
     assert.equal(response.statusCode, 400)
-    assert.equal(response.headers['content-type']?.includes('text/html'), true)
-    assert.equal(postMessageTarget(response.body), '"https://admin.example.test"')
+    assert.equal(response.headers['content-type']?.includes('application/json'), true)
+    assert.equal(postMessageTarget(response.body), null)
     assert.equal(
       response.body.includes('evil.example'),
       false,
@@ -369,8 +359,8 @@ test('callback HTML still collapses a hostile ?error payload', async () => {
       `raw error echoed: ${response.body}`,
     )
     assert.ok(
-      response.body.includes('"error":"invalid_request"'),
-      `expected the sanitized code in the payload: ${response.body}`,
+      response.body.includes('OAUTH_CLIENT_MISMATCH'),
+      `expected the client proof refusal: ${response.body}`,
     )
     await app.close()
   })
@@ -385,7 +375,7 @@ test('callback keeps the JSON error contract for non-browser callers', async () 
     })
     assert.equal(response.statusCode, 400)
     const body = JSON.parse(response.body) as { error?: { code?: string } }
-    assert.equal(body.error?.code, 'MCP_OAUTH_PROVIDER_ERROR')
+    assert.equal(body.error?.code, 'OAUTH_CLIENT_MISMATCH')
     assert.equal(response.body.includes('postMessage'), false)
     await app.close()
   })

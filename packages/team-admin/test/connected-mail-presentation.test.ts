@@ -39,6 +39,7 @@ const mailboxPrisma = (options: {
   visibleTeamIds?: string[]
 } = {}) =>
   ({
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: {
       findMany: async () => options.access === false ? [] : options.connections ?? [sharedConnection],
@@ -47,9 +48,9 @@ const mailboxPrisma = (options: {
       findUnique: async () => ({ deactivatedAt: null, role: options.role ?? 'member' }),
     },
     teamMember: {
-      findUnique: async (args: { where: { teamId_userId: { teamId: string } } }) =>
+      findFirst: async (args: { where: { teamId: string } }) =>
         options.teamMember === false || (options.visibleTeamIds
-          && !options.visibleTeamIds.includes(args.where.teamId_userId.teamId))
+          && !options.visibleTeamIds.includes(args.where.teamId))
           ? null
           : { id: 'membership' },
     },
@@ -144,6 +145,8 @@ test('an entitled private owner mailbox remains reachable under its user scope i
 
 test('mail presentation refuses a personal mailbox after its owner loses live membership', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: IDS.team }) },
     agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: {
       findMany: async () => [{
@@ -172,6 +175,8 @@ test('mail presentation refuses a personal mailbox after its owner loses live me
 
 test('mail presentation proves that the current user owns the Google connection', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: IDS.team }) },
     commsConnection: {
       findFirst: async () => gmailConnection('gmail.read'),
     },
@@ -194,6 +199,8 @@ test('mail presentation proves that the current user owns the Google connection'
 test('mail presentation binds a Gmail compose doorway to the current owner draft', async () => {
   const calls: unknown[] = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: IDS.team }) },
     commsConnection: { findFirst: async () => gmailConnection('gmail.compose') },
     gmailDraftAction: { findFirst: async (args: unknown) => { calls.push(args); return null } },
     organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
@@ -217,6 +224,8 @@ test('mail presentation binds a Gmail compose doorway to the current owner draft
 
 test('a Gmail account or thread doorway requires the Gmail read capability', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: IDS.team }) },
     commsConnection: { findFirst: async () => gmailConnection('gmail.compose') },
     organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
   } as unknown as PrismaClient
@@ -236,6 +245,8 @@ test('a Gmail account or thread doorway requires the Gmail read capability', asy
 
 test('a Gmail compose doorway requires an enabled Gmail compose capability', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: IDS.team }) },
     commsConnection: {
       findFirst: async () => ({
         ...gmailConnection('gmail.compose'),

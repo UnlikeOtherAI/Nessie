@@ -108,6 +108,7 @@ const makeApp = async (
   // managed-product lookup (a `findFirst` filtered on `name`) returns null;
   // the rate limiter reads an always-under-the-limit row.
   const prisma = {
+    outboundOAuthBinding: { deleteMany: async () => ({ count: 0 }), create: async () => ({}) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null }) },
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },

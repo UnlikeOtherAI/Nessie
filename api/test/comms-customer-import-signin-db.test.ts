@@ -29,7 +29,10 @@ const TOKEN = 'mc-access-token-kept-out-of-every-row'
 const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: false }) => {
   const prisma = new PrismaClient()
   const seed = await seedContacts(prisma)
-  t.after(async () => { await seed.cleanup(); await prisma.$disconnect() })
+  t.after(async () => {
+    await prisma.outboundOAuthBinding.deleteMany({ where: { organizationId: seed.organizationId } })
+    await seed.cleanup(); await prisma.$disconnect()
+  })
   const calls: string[] = []
   const service = { tokenStatus: 200 }
   const fetchImpl = (async (url: URL) => {
@@ -58,15 +61,19 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
     apps: { mailchimp: apps.mailchimp ? app1 : null, linkedin: apps.linkedin ? app1 : null }, fetchImpl,
   })
   const get = (url: string) => app.inject({ method: 'GET', url })
+  const cookies = new Map<string, string>()
   const connect = async (provider = 'mailchimp') => {
     const started = await app.inject({ method: 'POST', url: `/api/comms/import-sources/${provider}/connect`, headers: { origin: ORIGIN } })
     assert.equal(started.statusCode, 200, started.body)
     const start = CommsImportSourceStartSchema.parse(started.json().data)
-    return { ...start, state: new URL(start.authorizeUrl).searchParams.get('state')! }
+    const state = new URL(start.authorizeUrl).searchParams.get('state')!
+    cookies.set(state, String(started.headers['set-cookie']).split(';')[0]!)
+    return { ...start, state }
   }
   const session = async (id: string) => CommsImportSourceSessionSchema.parse((await get(`/api/comms/import-sources/sessions/${id}`)).json().data)
   const callback = (provider: string, query: Record<string, string>) =>
-    get(`/api/comms/import-sources/${provider}/callback?${new URLSearchParams(query)}`)
+    app.inject({ method: 'GET', url: `/api/comms/import-sources/${provider}/callback?${new URLSearchParams(query)}`,
+      headers: { cookie: cookies.get(query.state ?? '') ?? '' } })
   const remoteSourceFor = createRemoteSourceFor({ prisma, encryptionKeyRing: KEY as never,
     secretResolver: createMcpSecretResolver(prisma, KEY), fetchImpl })
   // The sweep is instance-wide; a test on a shared database sweeps its own organisation only.
@@ -103,7 +110,7 @@ dbTest('a sign-in is one person’s, single-use, and keeps its token only in the
 
   // A guessed state, or the right state at another service's address, changes nothing.
   for (const reply of [await f.callback('mailchimp', { state: 'guess', code: 'c' }), await f.callback('linkedin', { state: start.state, code: 'c' })]) {
-    assert.equal(reply.statusCode, 200); assert.match(reply.headers['content-type'] as string, /text\/html/)
+    assert.equal(reply.statusCode, 400); assert.equal(reply.json().error.code, 'OAUTH_CLIENT_MISMATCH')
   }
   assert.equal(f.calls.length, 0)
   assert.equal((await f.session(start.sessionId)).status, 'pending')
@@ -168,7 +175,7 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   assert.equal((await f.session(broken.sessionId)).failure, 'provider_error')
   const codeless = await f.connect()
   await f.callback('mailchimp', { state: codeless.state })
-  assert.equal((await f.session(codeless.sessionId)).failure, 'provider_error')
+  assert.equal((await f.session(codeless.sessionId)).status, 'pending', 'malformed callbacks consume nothing')
   const refused = await f.connect()
   f.service.tokenStatus = 400
   await f.callback('mailchimp', { state: refused.state, code: 'spent' })

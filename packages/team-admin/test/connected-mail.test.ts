@@ -20,11 +20,17 @@ const USER_ID = '22222222-2222-4222-8222-222222222222'
 const TEAM_ID = '44444444-4444-4444-8444-444444444444'
 const CONNECTION_ID = '33333333-3333-4333-8333-333333333333'
 const OTHER_USER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const localAuthority = {
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+  teamMember: { findFirst: async () => ({ teamId: TEAM_ID }) },
+}
 const READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
 test('account listing asks only for the person’s own Google and live team mailbox rows', async () => {
   const seen: unknown[] = []
   const prisma = {
+    ...localAuthority,
     commsConnection: { findMany: async (args: unknown) => {
       seen.push(args)
       return []
@@ -39,12 +45,13 @@ test('account listing asks only for the person’s own Google and live team mail
   }), [])
   assert.match(JSON.stringify(seen[0]), new RegExp(`"ownerUserId":"${USER_ID}"`))
   assert.match(JSON.stringify(seen[0]), new RegExp(`"organizationId":"${ORGANIZATION_ID}"`))
-  assert.match(JSON.stringify(seen[1]), new RegExp(`"members":\{"some":\{"userId":"${USER_ID}"`))
-  assert.match(JSON.stringify(seen[1]), new RegExp(`"teamId":"${TEAM_ID}"`))
+  assert.ok(!JSON.stringify(seen[1]).includes('members'))
+  assert.match(JSON.stringify(seen[1]), new RegExp(TEAM_ID))
 })
 
 test('account listing classifies non-active mailbox credentials without exposing an unknown state', async () => {
   const prisma = {
+    ...localAuthority,
     commsConnection: { findMany: async () => [] },
     mailboxConnection: { findMany: async () => [{
       address: 'support@example.test', id: CONNECTION_ID, label: 'Support', ownerUserId: null,
@@ -63,12 +70,19 @@ test('account listing classifies non-active mailbox credentials without exposing
 test('a Gmail 401 transitions the selected live connection to reauthorization', async () => {
   const updates: unknown[] = []
   const prisma = {
+    ...localAuthority,
+    $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation({
+      $queryRaw: async () => [], commsConnection: {
+        updateMany: async (args: unknown) => { updates.push(args); return { count: 1 } },
+      },
+    }),
     commsConnection: {
       findMany: async () => [{
         disabledCapabilities: [], grantedScopes: [READ_SCOPE], id: CONNECTION_ID, status: 'active',
       }],
       findUnique: async () => ({
         credential: {
+          generation: CONNECTION_ID,
           accessTokenCiphertext: sealSecret('test-secret', 'access-token', 'comms.credential'),
           expiresAt: null,
           refreshTokenCiphertext: null,
@@ -94,7 +108,7 @@ test('a Gmail 401 transitions the selected live connection to reauthorization', 
   )
   assert.deepEqual(updates, [{
     data: { status: 'needs_reauthorization' },
-    where: { id: CONNECTION_ID, status: { not: 'disconnected' } },
+    where: { id: CONNECTION_ID, status: 'active', credential: { generation: CONNECTION_ID } },
   }])
 })
 
@@ -108,6 +122,7 @@ test('an SMTP failure is delivery_unknown and the same idempotency key never dia
     smtpHost: '127.0.0.1', smtpPort: 1, smtpSecurity: 'tls', username: 'owner@example.test',
   }
   const prisma = {
+    ...localAuthority,
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
@@ -164,6 +179,7 @@ test('a known sent SMTP action replays before a revoked credential is loaded', a
     smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', username: 'owner@example.test',
   }
   const prisma = {
+    ...localAuthority,
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
@@ -192,6 +208,7 @@ test('a live SMTP replay reports dispatching without a second dial or terminal t
     smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', username: 'owner@example.test',
   }
   const prisma = {
+    ...localAuthority,
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
@@ -220,6 +237,7 @@ test('an SMTP action cannot be replayed by a different owner', async () => {
     smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', username: 'support@example.test',
   }
   const prisma = {
+    ...localAuthority,
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
@@ -253,6 +271,7 @@ test('an invalid SMTP recipient is refused before credentials or a transport dia
     smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls', username: 'owner@example.test',
   }
   const prisma = {
+    ...localAuthority,
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
@@ -274,6 +293,7 @@ test('an invalid SMTP recipient is refused before credentials or a transport dia
 test('a stale SMTP dispatch becomes terminal delivery_unknown', async () => {
   const updates: unknown[] = []
   const prisma = {
+    ...localAuthority,
     mailboxSendAction: {
       findMany: async () => [{
         connectionId: CONNECTION_ID, id: '44444444-4444-4444-8444-444444444444',
@@ -295,6 +315,7 @@ test('SMTP action status requires both mailbox entitlement and action ownership'
     id: CONNECTION_ID, organizationId: ORGANIZATION_ID, ownerUserId: USER_ID, status: 'active',
   }
   const prisma = {
+    ...localAuthority,
     mailboxConnection: { findFirst: async () => connection },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },

@@ -366,6 +366,7 @@ export const buildApp = async (
   // instead of dropping it. `registerMcpRoutes` still enforces the production
   // guard — a deploy without this store fails loud at startup.
   registerMcpRoutes(app, {
+    encryptionKeyRing,
     humanAuthority: serverContext.humanAuthority,
     prisma,
     realtimeHub,

@@ -67,6 +67,7 @@ export const registerMcpRoutes = (
   const ctx: McpSubRegistrarContext = {
     prisma: helpers.prisma,
     humanAuthority: helpers.humanAuthority,
+    encryptionKeyRing: helpers.encryptionKeyRing,
     realtimeHub: helpers.realtimeHub,
     config: helpers.config ?? loadConfig(),
     rateLimiter: helpers.rateLimiter

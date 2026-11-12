@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { ConnectorConnectionContext } from '@nessie/comms-connect'
+import type { CoordinatedCommsCredential } from '../src/comms-credential-coordinator.js'
 
 import {
   CallLinkError,
@@ -15,7 +15,8 @@ const TEAM_ID = '00000000-0000-4000-8000-000000000001'
 const USER_ID = '00000000-0000-4000-8000-000000000002'
 const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000003'
 
-const googleCredential: ConnectorConnectionContext = {
+const googleCredential: CoordinatedCommsCredential = {
+  credentialGeneration: '00000000-0000-4000-8000-000000000005',
   id: '00000000-0000-4000-8000-000000000004',
   organizationId: ORGANIZATION_ID,
   ownerUserId: USER_ID,

@@ -963,3 +963,11 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Comms connection boundaries
+
+`test:comms-boundaries` runs through Turbo for `@nessie/api`, `@nessie/team-admin`,
+`@nessie/worker` and `@nessie/admin`, with an exported `DATABASE_URL`. It covers
+client-bound OAuth callbacks, team ownership, canonical mail readers, credential
+generation races and authenticated webhook receipts. See the [flow and check
+contract](comms-connection-boundaries.md) for Maxis and native verification.

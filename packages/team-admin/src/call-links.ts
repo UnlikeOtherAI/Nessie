@@ -249,8 +249,10 @@ export const createCallLinkForTeamUser = async (
   } catch (error) {
     if (error instanceof CallAuthorityError) throw error
     if (error instanceof GoogleMeetApiError && error.status === 401) {
-      await markCommsConnectionNeedsReauthorization(prisma, credential.id)
-      throw new CallLinkError('GOOGLE_REAUTH_REQUIRED')
+      const marked = await markCommsConnectionNeedsReauthorization(
+        prisma, credential.id, credential.credentialGeneration,
+      )
+      throw new CallLinkError(marked ? 'GOOGLE_REAUTH_REQUIRED' : 'MEET_LINK_FAILED')
     }
     throw new CallLinkError('MEET_LINK_FAILED')
   }

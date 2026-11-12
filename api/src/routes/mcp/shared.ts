@@ -1,4 +1,4 @@
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
@@ -41,6 +41,7 @@ import {
 export type McpRouteHelpers = {
   prisma: PrismaClient
   humanAuthority?: HumanAuthorityAdmission
+  encryptionKeyRing?: EncryptionKeyRingInput
   /** Optional for isolated MCP route tests; production publishes policy edits. */
   realtimeHub?: RealtimeHub
   /** Test seam: DNS resolution override for OAuth URL safety checks. */
@@ -93,6 +94,7 @@ export type McpRouteHelpers = {
 export type McpSubRegistrarContext = {
   prisma: PrismaClient
   humanAuthority?: HumanAuthorityAdmission
+  encryptionKeyRing?: EncryptionKeyRingInput
   realtimeHub?: RealtimeHub
   config: AppConfig
   rateLimiter: RateLimiter

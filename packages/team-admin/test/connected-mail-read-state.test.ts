@@ -12,7 +12,11 @@ const scopes = ['https://www.googleapis.com/auth/gmail.readonly', 'https://www.g
 const message = (id: string) => ({ id, threadId: 'thread', internalDate: '0', labelIds: ['UNREAD'],
   payload: { headers: [{ name: 'From', value: 'sender@example.com' }, { name: 'Subject', value: 'Subject' }],
     mimeType: 'text/plain', body: { data: Buffer.from('Body').toString('base64url') } } })
-const prisma = { commsConnection: {
+const prisma = {
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+  teamMember: { findFirst: async () => ({ teamId: team }) },
+  commsConnection: {
   findMany: async () => [{ id: account, grantedScopes: scopes, disabledCapabilities: [], status: 'active' }],
   findUnique: async () => ({ id: account, organizationId: org, ownerUserId: user, teamId: team,
     provider: 'google', externalTenantId: 'google', externalUserId: 'owner@example.com',

@@ -21,22 +21,19 @@ import {
   type ConnectState,
 } from './connect-flow'
 import {
-  createNativeConnectorAuthorizationLauncher,
-  createWindowAuthLauncher,
+  createAppConnectAuthorizationLauncher,
   type AuthHandle,
   type ExternalAuthLauncher,
-  type ExternalAuthHost,
-  type NativeConnectorAuthorizationHost,
 } from './external-auth-launcher'
 import { getBaseUrl } from '../../lib/api-client'
 import {
   isNativeAppForegroundEvent,
   NATIVE_APP_FOREGROUND_EVENT,
 } from '../../lib/native-app-foreground'
-import { isReactNativeWebView } from '../../lib/native-shell'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
 import { useReconnectAppConnection } from './connection-hooks'
+export { createAppConnectAuthorizationLauncher } from './external-auth-launcher'
 
 /**
  * Driving the universal Connect flow.
@@ -92,19 +89,6 @@ const POPUP_WATCH_INTERVAL_MS = 700
 /** Status reads while verifying, and the gap between them. */
 const VERIFY_ATTEMPTS = 5
 const VERIFY_INTERVAL_MS = 900
-
-type AppConnectAuthorizationHost = ExternalAuthHost & NativeConnectorAuthorizationHost
-
-/**
- * Browser web keeps the centred popup. Only the React Native WebView uses its
- * connector-specific bridge, leaving the hosted page on the Nessie admin URL.
- */
-export const createAppConnectAuthorizationLauncher = (
-  host: AppConnectAuthorizationHost,
-  nativeShell = isReactNativeWebView(),
-): ExternalAuthLauncher => nativeShell
-  ? createNativeConnectorAuthorizationLauncher(host)
-  : createWindowAuthLauncher(host)
 
 const readMarker = (key: string | null, now: number) => {
   try {
@@ -368,6 +352,7 @@ export const useAppConnectFlow = (input: {
       if (isNativeAppForegroundEvent(event)) void probeStatus(connectionId)
     }
 
+    window.addEventListener('nessie:connection-oauth-complete', onReturn)
     window.addEventListener('message', onMessage)
     window.addEventListener('focus', onReturn)
     document.addEventListener('visibilitychange', onReturn)
@@ -397,6 +382,7 @@ export const useAppConnectFlow = (input: {
     void probeStatus(connectionId)
 
     return () => {
+      window.removeEventListener('nessie:connection-oauth-complete', onReturn)
       window.removeEventListener('message', onMessage)
       window.removeEventListener('focus', onReturn)
       document.removeEventListener('visibilitychange', onReturn)
