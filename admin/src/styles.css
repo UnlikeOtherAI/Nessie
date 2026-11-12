@@ -8223,11 +8223,16 @@ select.admin-input.admin-input-compact {
   margin-inline: 0;
   padding-inline: 0;
 }
-/* ------------------------------------------------ team switch curtain ---
-   Covers the gap between arriving at a team's address and the session
-   actually being on that team. It paints in the tenant's own colours because
-   the alternative it replaced was the *previous* organisation's workspace,
-   drawn in full and then swapped out. */
+/* ---------------------------------------------- entry card and stage ---
+   Every way into a team is drawn on one card: the wait, a tenant's door, the
+   organisation's team list and a refusal (components/primitives/EntryCard.tsx).
+   One shape, so nothing moves when one of them becomes another.
+
+   The wait is owned by the entry stage (layouts/entry/EntryStage.tsx), which
+   covers whatever is beneath it and paints in fixed neutral tokens: it looks
+   the same before the account's appearance resolves, after it, on either side
+   of a document load and on every origin. `index.html` draws the same markup
+   before the bundle runs. */
 
 .team-opening {
   box-sizing: border-box;
@@ -8255,58 +8260,208 @@ select.admin-input.admin-input-compact {
   text-align: center;
 }
 
+/* The picture's place before the picture is known: the size and corner of the
+   56px identity tile that replaces it (lib/identity-shape.ts). */
+.team-opening__mark {
+  display: block;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--line);
+}
+
+/* One line, always: a long name is cut rather than wrapped, so the card is
+   the same height with a name as with the bar that stands in for it. */
 .team-opening__name {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 1.6875rem;
   margin: 0;
+  overflow: hidden;
   color: var(--tx);
   font-size: 1.125rem;
   font-weight: var(--font-weight-semibold);
+  line-height: 1.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-opening__detail {
+  max-width: 100%;
+  margin: -0.625rem 0 0;
+  color: var(--tx3);
+  font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
 .team-opening__message {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: calc(var(--font-size-base) * 1.5);
   margin: 0;
   color: var(--tx3);
   font-size: var(--font-size-base);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-/* The static first-paint card in index.html stands in for the message line
-   until the bundle knows the person's language. Same line box, so mounting
-   the real card does not move anything. */
+/* A bar standing in for a line of text that is not known yet: the team's
+   name, or the message before the bundle knows the person's language. It
+   keeps the line's box and draws a thinner bar inside it. */
 .team-opening__pending {
+  display: flex;
+  align-items: center;
+  width: 9rem;
+}
+
+.team-opening__pending::before {
+  width: 100%;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--line);
+  content: '';
+}
+
+/* Something is happening. The only moving part of the card. */
+.team-opening__progress {
+  position: relative;
   display: block;
   width: 9rem;
   max-width: 100%;
-  height: calc(var(--font-size-base) * 1.5);
+  height: 2px;
+  overflow: hidden;
   border-radius: 999px;
   background: var(--line);
 }
 
-.team-switch-curtain,
-.team-opening-overlay {
+.team-opening__progress::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--tx3);
+  animation: team-opening-progress 1.2s ease-in-out infinite;
+  content: '';
+}
+
+@keyframes team-opening-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.team-opening__message--danger {
+  color: var(--danger-text);
+}
+
+.team-opening__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+/* A finger arrives here on a phone, so the card's buttons take the full
+   44px target on every width rather than the admin's 36px form control. */
+.team-opening__actions .admin-button {
+  min-width: 9rem;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 1.25rem;
+}
+
+/* A second, quieter action under the main one. */
+.team-opening__link {
+  color: var(--tx2);
+  font-size: var(--font-size-base);
+  text-decoration: underline;
+}
+
+/* The teams one person holds in an organisation, chosen from its door. */
+.team-opening__teams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-opening__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 8.5rem;
+  min-height: 44px;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--tx);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium, 500);
+  overflow-wrap: anywhere;
+}
+
+.team-opening__team:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.team-opening__team:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.entry-stage {
   position: fixed;
   z-index: 9000;
   overflow: auto;
-  background: var(--main);
+  opacity: 1;
+  transition: opacity 200ms ease;
   inset: 0;
 }
 
-.team-switch-curtain {
-  opacity: 1;
-  transition: opacity 300ms ease;
+/* The stage's own palette, and the same one for a card shown before the
+   account's appearance has resolved (a retry card, a refusal): the startup
+   palette at the top of this file makes the panel and the page one colour,
+   which would leave a card with no edge. */
+.entry-stage,
+:root[data-appearance='pending'] .team-opening {
+  color-scheme: light;
+  --main: #f4f5f7;
+  --panel: #ffffff;
+  --line: #dde1e7;
+  --sep: #dde1e7;
+  --tx: #2b303b;
+  --tx2: #606875;
+  --tx3: #606875;
+  --accent: #4b5563;
+  --accent-soft: #e6e9ee;
+  --on-accent: #ffffff;
+  --overlay-weak: rgba(43, 48, 59, 0.05);
+  --scrim-weak: rgba(43, 48, 59, 0.08);
 }
 
-.team-switch-curtain[data-fading='true'] {
+.entry-stage[data-leaving='true'] {
   opacity: 0;
-  /* The app beneath is admitted and may take the next click. */
+  /* The app beneath is ready and may take the next click. */
   pointer-events: none;
 }
 
-/* The curtain's job is to hide a change, so a person who has asked for less
-   motion still gets it — it simply stops animating and cuts instead. */
+/* The stage's job is to hide a change, so a person who has asked for less
+   motion still gets it — it stops animating and cuts instead. */
 @media (prefers-reduced-motion: reduce) {
-  .team-switch-curtain {
+  .entry-stage {
     transition: none;
+  }
+
+  .team-opening__progress::after {
+    animation: none;
   }
 }
 

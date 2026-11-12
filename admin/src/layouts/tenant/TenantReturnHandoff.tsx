@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 
 import { createApiClient } from '@nessie/client-core'
 import { getBaseUrl, createApiClient as createSessionClient } from '../../lib/api-client'
 import { useTheme } from '../../providers/ThemeProvider'
-import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
+import { EntryHold, useEntryDeparture } from '../entry/EntryStage'
 import { startExternalSignIn } from '../../lib/external-auth'
 import { hasWebExternalAuthCallback } from '../../lib/external-auth-callback'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
@@ -68,9 +67,9 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
   const [checkedReturn, setCheckedReturn] = useState<string | null>(null)
   const leaving = useRef<string | null>(null)
-  const [openingTeam, setOpeningTeam] = useState<{ name?: string; imageUrl?: string } | null>(null)
+  const [openingTeam, setOpeningTeam] = useState<{ name: string; imageUrl: string | null } | null>(null)
   const [failed, setFailed] = useState(false)
-  const { t } = useTranslation('shell')
+  const depart = useEntryDeparture()
   const parameters = new URLSearchParams(location.search)
   const invitationReturn = hasInvitationReturn(location.search)
   const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT || invitationReturn
@@ -168,7 +167,8 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       }
       const directoryTeam = team && me?.uoaTeams?.find((entry) => entry.organizationId === team.externalOrgId
         && entry.teamId === team.externalTeamId)
-      setOpeningTeam({ name: directoryTeam?.label, imageUrl: directoryTeam?.avatarImageUrl })
+      setOpeningTeam(directoryTeam
+        ? { name: directoryTeam.label, imageUrl: directoryTeam.avatarImageUrl ?? null } : null)
       if (team && tenantTeamSwitchNeeded(me, team)) {
         const reauthorize = async () => {
           if (!me?.auth.providerId || !isCurrent()) return
@@ -205,13 +205,13 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
       forgetTenantReturn()
       return destination
     })()
-      .then((target) => { if (target && isCurrent()) window.location.assign(target) })
+      .then((target) => { if (target && isCurrent()) depart(target) })
       .catch(() => {
         // Keep the return for retry; never substitute an unsigned redirect or
         // leave the shared entry waiting indefinitely after a refused handoff.
         if (isCurrent()) setFailed(true)
       })
-  }, [location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken,
+  }, [depart, location.search, me, readCurrentAccountSlot, readCurrentUserId, readCurrentToken,
     sessionState, signInTheme, switchUoaTeam, validatedReturn,
     checkingReturn, navigationKey, arrivingWithSession, candidate, choosingTeam])
 
@@ -229,7 +229,6 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const holdsEntry = sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession)
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
     && !hasWebExternalAuthCallback(location.search) && holdsEntry
-  if (!choosingTeam && ((checkingReturn && holdsEntry) || returning)) return <TeamOpeningCard name={openingTeam?.name}
-    imageUrl={openingTeam?.imageUrl} message={t('tenantPortal.openingTeam')} />
+  if (!choosingTeam && ((checkingReturn && holdsEntry) || returning)) return <EntryHold identity={openingTeam} />
   return <>{children}</>
 }

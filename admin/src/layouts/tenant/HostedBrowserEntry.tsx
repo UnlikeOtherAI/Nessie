@@ -8,8 +8,9 @@ import { readTenantReturn } from '../../lib/tenant-return'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
+import { EntryRefusal } from '../../components/primitives/EntryCard'
 import { openingTeamIdentity } from '../../lib/opening-team'
+import { EntryHold, useEntryDeparture } from '../entry/EntryStage'
 
 /** Shared browser entry never becomes a second home for a hosted team. */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
@@ -20,6 +21,10 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
   const attempt = useRef<{ key: string; result: Promise<string> } | null>(null)
+  const depart = useEntryDeparture()
+  const opening = openingTeamIdentity({ me })
+  const openingName = opening?.name ?? null
+  const openingImageUrl = opening?.imageUrl ?? null
   const shared = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell()
   const teamId = me?.uoaTeams?.find((entry) => entry.active)?.teamId
   const route = `${location.pathname}${location.search}${location.hash}`
@@ -41,25 +46,26 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
         )
       })() }
     void attempt.current.result
-      .then((href) => { if (!abandoned) window.location.replace(href) })
+      .then((href) => {
+        if (abandoned) return
+        depart(href, { replace: true,
+          identity: openingName === null ? null : { name: openingName, imageUrl: openingImageUrl } })
+      })
       .catch(() => { if (!abandoned) setFailed(true) })
     return () => { abandoned = true }
-  }, [shared, teamId, token, returnPending, route, retry])
+  }, [depart, openingImageUrl, openingName, shared, teamId, token, returnPending, route, retry])
   if (!shared) return <>{children}</>
-  if (!failed && teamId) {
-    const opening = openingTeamIdentity({ me })
-    return <TeamOpeningCard name={opening.name} imageUrl={opening.imageUrl} message={t('tenantPortal.openingTeam')} />
-  }
+  if (!failed && teamId) return <EntryHold identity={opening} />
   // An unavailable address is a recovery state, not a waiting one.
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-      <p role="alert">{t('tenantPortal.addressUnavailable')}</p>
-      {failed ? <button className="underline" onClick={() => setRetry((value) => value + 1)} type="button">
+    <EntryRefusal message={t('tenantPortal.addressUnavailable')}>
+      {failed ? <button className="admin-button admin-button-primary" onClick={() => setRetry((value) => value + 1)}
+        type="button">
         {t('tenantPortal.tryAgain')}
       </button> : null}
-      <a className="underline" href={host?.signInOrigin ?? '/'}>
+      <a className="team-opening__link" href={host?.signInOrigin ?? '/'}>
         {t('tenantPortal.openNessie')}
       </a>
-    </main>
+    </EntryRefusal>
   )
 }

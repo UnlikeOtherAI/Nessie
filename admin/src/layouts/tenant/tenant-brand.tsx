@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EntryCard } from '../../components/primitives/EntryCard'
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 import { ADD_ACCOUNT_LOGIN_PATH } from '../../lib/signed-in-accounts'
 import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-return'
@@ -8,45 +9,13 @@ import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-retur
 /**
  * The tenant's own face, shared by every page served on a tenant hostname.
  *
- * Both the organisation portal and a team address show the same thing above the
- * fold — the customer's mark, their name, and the address the visitor typed —
- * because on those hostnames the product is not the brand; the tenant is. What
- * differs is only what sits underneath, so that part is a child.
+ * The organisation portal, a team address's door and a refusal all show the
+ * same thing — the customer's mark, their name, and the address the visitor
+ * typed — because on those hostnames the product is not the brand; the tenant
+ * is. It is the entry card (components/primitives/EntryCard.tsx), the same
+ * one the wait is drawn on, so arriving at a door moves nothing. What differs
+ * is only what sits underneath, so that part is a child.
  */
-
-export const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('') || '?'
-
-export const OrgMark = ({ org, size }: { org: TenantOrganisation; size: number }) => {
-  if (org.iconUrl) {
-    return (
-      <img
-        alt=""
-        className="rounded-[var(--radius-lg)] object-cover"
-        height={size}
-        src={org.iconUrl}
-        width={size}
-      />
-    )
-  }
-  return (
-    <div
-      aria-hidden
-      className={[
-        'flex items-center justify-center rounded-[var(--radius-lg)]',
-        'bg-[color:var(--accent)] font-semibold text-[color:var(--accent-tx)]',
-      ].join(' ')}
-      style={{ height: size, width: size, fontSize: Math.round(size / 2.6) }}
-    >
-      {initialsOf(org.name)}
-    </div>
-  )
-}
 
 /**
  * Send somebody to sign in, and bring them back to the address they opened.
@@ -83,21 +52,10 @@ export const TenantBrandFrame = ({
   organisation: TenantOrganisation
   children: ReactNode
 }) => (
-  <main
-    className={[
-      'flex min-h-screen flex-col items-center justify-center gap-6',
-      'bg-[color:var(--main)] px-6 py-12 text-[color:var(--tx)]',
-    ].join(' ')}
-  >
-    <div className="flex flex-col items-center gap-4 text-center">
-      <OrgMark org={organisation} size={72} />
-      <div>
-        <h1 className="text-xl font-semibold">{organisation.name}</h1>
-        <p className="mt-1 text-sm text-[color:var(--tx3)]">{window.location.hostname}</p>
-      </div>
-    </div>
+  <EntryCard identity={{ name: organisation.name, imageUrl: organisation.iconUrl }}
+    detail={window.location.hostname}>
     {children}
-  </main>
+  </EntryCard>
 )
 
 export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, chooseTeam = false }: {
@@ -108,11 +66,7 @@ export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, choose
   const { t } = useTranslation('shell')
   return (
     <button
-      className={[
-        'rounded-[var(--radius-md)] bg-[color:var(--accent)] px-5 py-2.5',
-        'text-sm font-medium text-[color:var(--accent-tx)]',
-        chooseTeam ? 'min-h-11' : '',
-      ].join(' ')}
+      className="admin-button admin-button-primary"
       onClick={() => startTenantSignIn(signInOrigin, returnToTenant, chooseTeam)}
       type="button"
     >

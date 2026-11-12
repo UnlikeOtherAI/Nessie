@@ -50,6 +50,11 @@ export type ExternalLoginInput = {
    * absent and the caller takes its existing path.
    */
   browserHandoff?: { targetUrl: string }
+  /**
+   * For a browser that names no address: answer the address of the team this
+   * exchange signs into as `tenantHandoff`, when that team has one.
+   */
+  activeTeamHandoff?: true
 }
 
 export type LoginInput =
@@ -80,6 +85,7 @@ export type RecoverTeamSessionInput = {
   organizationId?: string
   theme?: string
   browserHandoff?: { targetUrl: string }
+  activeTeamHandoff?: true
 }
 
 // Persists the bearer token across reloads. On web this is backed by

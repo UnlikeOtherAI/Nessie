@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
+import { EntryHold } from '../../layouts/entry/EntryStage'
 import { readTenantHandoffUrl } from '../../lib/browser-handoff'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import type { InvitationTarget } from '../../lib/invitation-return'
@@ -21,7 +20,6 @@ let invitationAttempt: InvitationAttempt | null = null
 
 /** The accepted team owns entry until live membership and its destination are verified. */
 export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | null }) => {
-  const { t } = useTranslation('shell')
   const { me, sessionState, startupSettled,
     readCurrentUserId, readCurrentAccountSlot, switchUoaTeam } = useAuthSession()
   const { signInTheme } = useTheme()
@@ -109,6 +107,5 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
     setRetry((value) => value + 1)
   } : undefined} />
   if (sessionState === 'unauthenticated') return <LoginPage />
-  const opening = openingTeamIdentity({ me, target })
-  return <TeamOpeningCard name={opening.name} imageUrl={opening.imageUrl} message={t('tenantPortal.openingTeam')} />
+  return <EntryHold identity={openingTeamIdentity({ me, target })} />
 }

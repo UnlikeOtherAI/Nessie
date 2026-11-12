@@ -1,7 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { AppProvider } from './providers/AppProvider'
-import { TeamOpeningCard } from './components/primitives/TeamOpeningCard'
 import { initializeLocalization } from './i18n/i18n'
 import { installBuildFreshnessCheck } from './lib/build-freshness'
 import { installNativeAdminCache } from './lib/native-admin-cache'
@@ -37,6 +36,6 @@ ReactDOM.createRoot(document.getElementById('root')!, {
   onRecoverableError: (error) => reportError(error, 'react'),
 }).render(
   <React.StrictMode>
-    <AppProvider renderTeamOpening={(message) => <TeamOpeningCard message={message} />} />
+    <AppProvider />
   </React.StrictMode>,
 )
