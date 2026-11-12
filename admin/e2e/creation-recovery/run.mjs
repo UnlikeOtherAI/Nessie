@@ -28,7 +28,7 @@ try {
       auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
       context: { bootstrapMode: false, organizationId: selected === ids.team ? ids.org : target.externalOrgId,
         projectId: ids.project, teamId: selected },
-      session: { issuedAt: new Date().toISOString(), sessionId: 'fixture-creation-session' },
+      session: { issuedAt: new Date().toISOString(), sessionId: '22222222-2222-4222-8222-000000000003' },
       user: { id: ids.user, displayName: 'Fixture Owner', email: 'owner@example.test',
         roleIds: ['owner'], preferences: { navigationStyle: 'classic' } },
       uoaTeams: [{ active: true, teamId: selected, organizationId: selected === ids.team ? ids.org : target.externalOrgId,
@@ -43,10 +43,13 @@ try {
     await context.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname
       const reply = data => route.fulfill({ json: { data } })
+      if (path === '/api/hosts/resolve') return reply({ kind: null })
+      if (path === '/api/auth/accounts') return reply({ accounts: [] })
       if (path === '/api/auth/me') return reply(me())
       if (path === '/api/auth/providers') return reply([{ providerId: 'uoa', type: 'uoa', enabled: true, label: 'UnlikeOtherAI' }])
       if (path === '/api/organizations/current') return reply({ id: ids.org, name: 'Fixture organisation',
-        role: 'owner', administration: { status: 'allowed' }, theme: null, logoAttachmentId: null })
+        role: 'owner', administration: { status: 'allowed' }, theme: null, logoAttachmentId: null,
+        stripImageMetadata: true, nameManagedExternally: true })
       if (path === '/api/teams/slug-available') return reply({ available: true })
       if (path === '/api/teams/organizations' || path === '/api/teams/teams') {
         attempts += 1
