@@ -144,11 +144,11 @@ const run = async (browser, scenario, width) => {
       assert.equal(fixture.counters.exchanges, 0)
       await destination.getByRole('button', { name: 'Sign in', exact: true }).click()
       await destination.waitForURL(url => url.origin === APP && url.pathname === '/login')
-      await destination.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
+      await destination.getByRole('button', { name: 'Get in', exact: true }).waitFor()
       assert.equal(new URL(destination.url()).searchParams.get('return'), DESTINATION)
       assert.equal(fixture.counters.handoffs, 0)
       await shot('shared-sign-in')
-      await destination.getByRole('button', { name: 'Log in or sign up', exact: true }).click()
+      await destination.getByRole('button', { name: 'Get in', exact: true }).click()
       await destination.waitForURL(url => url.origin === PROVIDER)
       await shot('provider')
       await destination.getByRole('link', { name: 'Continue', exact: true }).click()
@@ -187,13 +187,13 @@ const run = async (browser, scenario, width) => {
       return { scenario, width, before, documents, counters: fixture.counters }
     }
     if (scenario === 'ended') {
-      await destination.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
+      await destination.getByRole('button', { name: 'Get in', exact: true }).waitFor()
       assert.equal(fixture.counters.ordinaryRefreshes, 0)
       assert.equal(fixture.counters.unrelatedReads, 0)
       assert.equal(fixture.counters.handoffs, 0)
       await shot('result')
       await destination.reload()
-      await destination.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
+      await destination.getByRole('button', { name: 'Get in', exact: true }).waitFor()
       assert.equal(fixture.counters.ordinaryRefreshes, 0, 'failed entry remains fenced after reload')
       await shot('reload')
       return { scenario, width, documents, counters: fixture.counters }

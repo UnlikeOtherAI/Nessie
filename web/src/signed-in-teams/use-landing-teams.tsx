@@ -12,9 +12,8 @@
 // visitors are the overwhelming majority of this site's traffic and their page
 // must not flash, so `settled` starts false and nothing that depends on the
 // answer draws until it is true.
+import { fetchLandingTeams, type LandingTeam } from '@nessie/sign-in-surface'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-
-import { fetchLandingTeams, type LandingTeam } from './landing-teams'
 
 export type LandingTeamsState = {
   teams: readonly LandingTeam[]
@@ -36,7 +35,7 @@ export const LandingTeamsProvider = ({ apiOrigin, children }: {
 
   useEffect(() => {
     const controller = new AbortController()
-    void fetchLandingTeams({ apiOrigin, signal: controller.signal }).then((teams) => {
+    void fetchLandingTeams({ apiOrigin, fetchImpl: fetch, signal: controller.signal }).then((teams) => {
       if (controller.signal.aborted) return
       setState({ settled: true, signedIn: teams.length > 0, teams })
     })

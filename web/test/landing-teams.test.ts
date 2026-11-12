@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fetchLandingTeams, LANDING_TEAMS_PATH } from '../src/signed-in-teams/landing-teams'
+import { fetchLandingTeams, LANDING_TEAMS_PATH } from '@nessie/sign-in-surface'
 
 const design = {
   label: 'Design',

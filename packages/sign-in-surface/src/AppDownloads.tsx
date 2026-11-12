@@ -17,7 +17,6 @@ const Description = ({ detail, label }: { detail: string; label: string }) => (
 )
 
 export type AppDownloadsCopy = {
-  heading: string
   more: string
   androidDetail: string
   comingSoon: string
@@ -33,7 +32,6 @@ export type AppDownloadsCopy = {
 }
 
 const DEFAULT_COPY: AppDownloadsCopy = {
-  heading: 'Desktop & mobile apps',
   more: 'More',
   androidDetail: APP_DOWNLOADS.android.detail,
   comingSoon: 'Coming soon',
@@ -48,14 +46,16 @@ const DEFAULT_COPY: AppDownloadsCopy = {
   releases: 'Checksums and earlier releases on GitHub',
 }
 
-/** Compact platform downloads; architecture choices and secondary tools expand inline. */
+/**
+ * Compact platform downloads; architecture choices and secondary tools expand
+ * inline. The host titles them: the sign-in page opens them from its footer.
+ */
 export const AppDownloads = ({ copy = DEFAULT_COPY }: { copy?: AppDownloadsCopy }) => {
   const [macOpen, setMacOpen] = useState(false)
   const macChoicesId = useId()
 
   return (
     <div className="signin-downloads">
-      <div className="signin-divider">{copy.heading}</div>
       <div className="signin-apps signin-apps-desktop">
         <button
           aria-controls={macChoicesId}
