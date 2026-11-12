@@ -36,7 +36,7 @@
         "<strong>Senaste</strong> — vad du och ditt team redigerade senast, nyast först.",
         "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem.",
         "<strong>Mina dokument</strong> — dina egna dokument. Bara du ser dem, och de du delar dem med.",
-        "<strong>Projekt</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den.",
+        "<strong>Projekt</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den. Organisationens ägare och administratörer kan också läsa projektmappar i det valda teamet utan att gå med i projektet.",
         "<strong>Agenter</strong> — dokumenten varje agent sparar. Personer som kan se agenten kan läsa dem.",
         "<strong>Utrymmen</strong> — delade mappar för en grupp personer, till exempel en för hela företaget."
       ]

@@ -8,6 +8,8 @@ export type VisibleKnowledgeSpaceWhereInput = {
   teamId: string | null
   /** UOA has freshly proved the user's org membership for this request. */
   uoaMembershipVerified?: boolean
+  /** Current role from the caller's live organisation proof, never a cached profile. */
+  organizationRole?: string | null
   userId: string
 }
 
@@ -44,7 +46,8 @@ export const visibleKnowledgeSpaceWhere = (
         { visibility: 'organization' },
         {
           visibility: 'project',
-          project: { members: { some: { userId: input.userId } } },
+          ...(input.organizationRole === 'owner' || input.organizationRole === 'admin'
+            ? {} : { project: { members: { some: { userId: input.userId } } } }),
         },
       ],
     },
