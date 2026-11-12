@@ -5,6 +5,7 @@ APP_KEY_NAME="UOA_BILLING_APP_KEY_NESSIE"
 ACTOR_KEY_NAME="UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="$SCRIPT_DIR/.env"
+source "$SCRIPT_DIR/deployment-env.sh"
 
 IFS= read -r app_key
 IFS= read -r actor_private_jwk
@@ -23,23 +24,7 @@ if IFS= read -r _unexpected_input; then
   exit 1
 fi
 
-umask 077
-temp_file="$(mktemp "$SCRIPT_DIR/.env.tmp.XXXXXX")"
-trap 'rm -f -- "$temp_file"' EXIT HUP INT TERM
-
-if [[ -f "$ENV_FILE" ]]; then
-  sed \
-    -e "/^${APP_KEY_NAME}=/d" \
-    -e "/^${ACTOR_KEY_NAME}=/d" \
-    "$ENV_FILE" > "$temp_file"
-fi
-if [[ -s "$temp_file" && -n "$(tail -c 1 "$temp_file")" ]]; then
-  printf '\n' >> "$temp_file"
-fi
-printf '%s=%s\n' "$APP_KEY_NAME" "$app_key" >> "$temp_file"
-printf '%s=%s\n' "$ACTOR_KEY_NAME" "$actor_private_jwk" >> "$temp_file"
-chmod 600 "$temp_file"
-mv -f -- "$temp_file" "$ENV_FILE"
-trap - EXIT HUP INT TERM
+printf '%s=%s\n' "$APP_KEY_NAME" "$app_key" "$ACTOR_KEY_NAME" "$actor_private_jwk" \
+  | replace_deployment_env "$ENV_FILE" "$APP_KEY_NAME" "$ACTOR_KEY_NAME"
 
 unset app_key actor_private_jwk ACTOR_PRIVATE_JWK

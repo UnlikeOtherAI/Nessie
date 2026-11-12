@@ -45,3 +45,20 @@ memory
 /admin/*.png
 *.log
 **/.DS_Store
+# Host configuration is supplied at runtime or through BuildKit secret mounts.
+# Keep example templates, never active environment files or temporary rewrites.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/.ssh
+**/.aws
+**/.azure
+**/.docker
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+# This is the synthetic Keynote document exercised by check-document-readers.
+!worker/test/fixtures/documents/sample.key
+.deployment-policy

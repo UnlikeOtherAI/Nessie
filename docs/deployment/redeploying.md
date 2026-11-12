@@ -42,7 +42,7 @@ that setting. See [error reporting](../standards/error-reporting.md).
 
 **Automatic (default):** a push to `main` or a completed `CI` run for `main`
 wakes `.github/workflows/deploy.yml`. Before the build job receives
-package-write permission or the deploy job receives SSH secrets, its read-only
+package-write permission or application credentials are sent, its read-only
 gate picks the **newest commit on `main` that CI has verified** — the tip when
 the tip is verified, otherwise the newest verified ancestor under it. It then
 checks out that SHA, downloads its images from the selected successful CI run,
@@ -72,11 +72,17 @@ under the `main` SHA; their OCI revision label still names the branch commit
 that built them.
 
 An automatic wake-up never ships the commit that is already live, nor anything
-older: the gate reads the SHA the newest successful deploy job shipped (its
-job name, `Deploy <sha> to Hetzner`) and declines a candidate at or below it on
-`main`, so a tree-verified merge is not redeployed when its own CI completes,
-and a delayed older event never rolls production back. A manual dispatch
-always ships.
+older. Before publication, the gate reads the durable host record over pinned
+SSH under the deployment lock and checks it against all running API, worker,
+admin and web containers. The record keeps the promoted main SHA separate from
+the image's CI source SHA, including identical-tree branch builds. Successful
+no-op workflow runs cannot displace that record. The gate declines a candidate
+at or below the live SHA on main's first-parent history.
+
+Missing, pending, malformed, mismatched or unorderable live state blocks automatic
+publication. It is never treated as evidence of a first install. A manual
+dispatch retains the existing CI/ancestry gate and can establish or recover the
+record; see [deployment security and recovery](deployment-security.md).
 
 The candidate list is one page of `main`'s history against one page of
 completed CI runs (100 each), so a verified commit older than either page is
@@ -148,11 +154,15 @@ failed/cancelled CI run; unlike an automatic wake-up it ships even when the
 commit is already live. Routine production promotion must not use direct host
 commands.
 
-After the gate, the workflow rsyncs the proven tree to `/srv/nessie` and runs
-`infrastructure/compose/redeploy.sh` over SSH. The workflow authenticates with
+After the gate, the workflow stages the proven tree and trusted activation policy
+in a unique host directory outside `/srv/nessie`. One host lock covers the second
+live-state check, active source synchronization, credential updates, promotion
+and durable completion. It then runs `infrastructure/compose/redeploy.sh`.
+The workflow authenticates with
 the `DEPLOY_SSH_KEY` repo secret (a dedicated key in the host's
 `~/.ssh/authorized_keys`); host/user come from the `DEPLOY_HOST` / `DEPLOY_USER`
-secrets. The dedicated `LEDGER_PROXY_TOKEN` and `DEEPSIGNAL_MCP_APP_KEY`
+secrets. `DEPLOY_SSH_KNOWN_HOSTS` must hold independently verified host keys;
+strict checking applies to SSH and rsync. The dedicated `LEDGER_PROXY_TOKEN` and `DEEPSIGNAL_MCP_APP_KEY`
 Actions secrets are sent only over SSH standard input to the matching
 `infrastructure/compose/set-*-app-key.sh` validator. Each validator atomically
 updates the host-only Compose `.env`; neither secret enters the synced tree,
@@ -324,29 +334,19 @@ images are never *dangling*, the post-deploy reclaim explicitly removes Nessie
 release images other than the one just deployed — otherwise the shared disk
 grows by a full image per deploy.
 
-### The deploy's SSH connections retry, its remote commands never do
+### SSH failures and recovery
 
-Every `ssh` and the `rsync` in the Deploy job go through a retry helper the
-job's "Set up SSH" step writes to `$RUNNER_TEMP` — in the workflow file, not
-in the checkout, because the job checks out the gate's verified SHA, which
-can be older than the commit carrying the workflow. It retries only exit 255 — ssh's own code for a
-connection-level failure — with a growing pause, and returns any other code
-at once, so a `redeploy.sh` that ran and failed is never run a second time.
-A secret piped into a remote command is re-piped on every attempt
-(`--stdin-var`), because a piped stdin is consumed by the first one.
+Host trust comes from protected `DEPLOY_SSH_KNOWN_HOSTS`, never `ssh-keyscan`.
+The runner validates the pin and authenticates the endpoint before sending any
+application credential bytes. Both SSH and rsync use the same strict config.
 
-The reason is the production host's sshd. On 2026-09-22 a brute-force wave
-kept ten to fifteen unauthenticated connections pending against the default
-`MaxStartups 10:30:100`, so sshd random-early-dropped new connections —
-`kex_exchange_identification: read: Connection reset by peer` — and two
-deploys in a row failed on their second connection with the images already
-built. The host now runs `/etc/ssh/sshd_config.d/10-nessie-startups.conf`
-(`MaxStartups 100:30:300`, `PerSourceMaxStartups 5`, `LoginGraceTime 30`);
-the retry is what keeps a deploy alive when the wave outgrows that too. A
-deploy that still fails this way is re-run with
-`gh workflow run deploy.yml --ref main`, which uses the same exact-SHA gate.
-Do not hold interactive SSH sessions to the host while a deploy is running:
-they compete for the same startup slots.
+A mutating SSH command is not replayed after exit 255: the remote command may
+have started before the connection was lost. Activation writes a durable pending
+marker before its first mutation. A disconnect, failed rollout or failed success
+record leaves automatic promotion blocked until a verified manual retry finishes.
+Do not delete the marker or fabricate a live revision. The recovery doorway is
+**Actions → Deploy → Run workflow**, from `main`; see
+[deployment security and recovery](deployment-security.md).
 
 ### Zero-downtime rollout (health-gated blue-green swap)
 
@@ -386,7 +386,8 @@ Consequences worth knowing:
   `nessie-postgres`, `nessie-minio`, and `nessie-worker` keep their fixed names
   — they are never blue-greened (the worker is recreated in place; queued work
   waits out the gap).
-- `redeploy.sh` takes a host-wide `flock` on `/var/lock/nessie-redeploy.lock`
+- Source activation, all credential installers and `redeploy.sh` take the same
+  host-wide `flock` on `/var/lock/nessie-redeploy.lock`
   (30-min wait), so an out-of-band manual run cannot interleave with a Deploy
   workflow run. The protected launcher passes its held descriptor to the release
   script, which verifies the descriptor's file identity and lock. This accepts

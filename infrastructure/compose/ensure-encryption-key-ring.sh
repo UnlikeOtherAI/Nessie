@@ -4,6 +4,7 @@
 set -euo pipefail
 
 ENV_FILE="${1:-.env}"
+source "$(dirname -- "${BASH_SOURCE[0]}")/deployment-env.sh"
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "Encryption preflight requires the host Compose .env file." >&2
@@ -116,7 +117,7 @@ fi
   printf 'NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION=%s\n' "$active_version"
   printf 'NESSIE_ENCRYPTION_KEY_RING={"%s":"%s"}\n' "$active_version" "$new_root"
   printf 'NESSIE_ENCRYPTION_LEGACY_KEY=%s\n' "$auth_secret"
-} >> "$ENV_FILE"
-chmod 600 "$ENV_FILE"
+} | replace_deployment_env "$ENV_FILE" NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION \
+  NESSIE_ENCRYPTION_KEY_RING NESSIE_ENCRYPTION_LEGACY_KEY
 
 echo "Encryption preflight staged a dedicated at-rest key ring and retained the legacy root for rotation."

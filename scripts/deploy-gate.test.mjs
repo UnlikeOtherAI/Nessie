@@ -4,15 +4,17 @@ import test from 'node:test'
 import { parseDocument } from 'yaml'
 import { CI_WORKFLOW_NAME, decideDeployGate } from './deploy-gate.mjs'
 import './deploy-gate-request.test.mjs'
+import './deploy-live-state.test.mjs'
 
 const repository = 'UnlikeOtherAI/Nessie'
 const olderSha = '1'.repeat(40)
 const mainSha = '2'.repeat(40)
 const middleSha = '3'.repeat(40)
 const foreignSha = '4'.repeat(40)
+const initialSha = '0'.repeat(40)
 
 // main, newest first: the tip, one commit under it, then the oldest.
-const mainCommits = [mainSha, middleSha, olderSha]
+const mainCommits = [mainSha, middleSha, olderSha, initialSha]
 
 const successfulRun = (sha = mainSha, overrides = {}) => ({
   id: 123,
@@ -30,6 +32,7 @@ const successfulRun = (sha = mainSha, overrides = {}) => ({
 const decide = (overrides = {}) => decideDeployGate({
   eventName: 'workflow_run',
   mainCommits,
+  liveSha: initialSha,
   mainSha,
   ref: 'refs/heads/main',
   repository,
@@ -155,9 +158,9 @@ test('never promotes a verified commit that is not on main', () => {
   })
 })
 
-test('an unreadable commit list degrades to the tip alone, never wider', () => {
+test('an unreadable commit list cannot prove automatic progress over the live revision', () => {
   for (const commits of [[], undefined]) {
-    assert.equal(decide({ mainCommits: commits }).sha, mainSha)
+    assert.equal(decide({ mainCommits: commits }).eligible, false)
     assert.equal(
       decide({
         mainCommits: commits,
@@ -248,7 +251,7 @@ test('concurrency supersession still promotes the newer verified main tip', () =
 test('the workflow fails the run on a stall and publishes the decision', () => {
   const gate = workflow.get('jobs').get('gate')
   const outputs = gate.get('outputs')
-  for (const key of ['behind', 'ci_run_id', 'eligible', 'reason', 'sha', 'stalled']) {
+  for (const key of ['behind', 'ci_run_id', 'eligible', 'live_sha', 'reason', 'sha', 'stalled']) {
     assert.ok(outputs.get(key), `the gate job must expose the '${key}' output`)
   }
 
@@ -259,6 +262,23 @@ test('the workflow fails the run on a stall and publishes the decision', () => {
 
   const summary = steps.find((step) => String(step.run ?? '').includes('GITHUB_STEP_SUMMARY'))
   assert.ok(summary, 'the gate must write its decision to the run summary')
+})
+
+test('the workflow reads pinned host state before publication and passes the baseline to locked activation', () => {
+  const jobs = workflow.get('jobs').toJSON()
+  const gateSteps = jobs.gate.steps
+  const liveRead = gateSteps.findIndex(step => step.name === 'Read verified live state over pinned SSH')
+  const resolve = gateSteps.findIndex(step => step.id === 'resolve')
+  assert.ok(liveRead >= 0 && liveRead < resolve)
+  assert.match(gateSteps[liveRead].env.DEPLOY_SSH_KNOWN_HOSTS, /secrets\.DEPLOY_SSH_KNOWN_HOSTS/)
+  assert.match(gateSteps[resolve].env.DEPLOY_LIVE_STATE_FILE, /live-state/)
+  assert.equal(jobs.build.needs, 'gate')
+  assert.match(jobs.build.if, /needs\.gate\.outputs\.eligible == 'true'/)
+  const activation = jobs.deploy.steps.find(step => step.name.startsWith('Activate source,'))
+  assert.match(activation.env.LIVE_SHA, /needs\.gate\.outputs\.live_sha/)
+  assert.match(activation.run, /ssh -F "\$RUNNER_TEMP\/deploy-ssh\/config"/)
+  assert.match(activation.run, /activate-deployment\.sh/)
+  for (const step of [...gateSteps, ...jobs.deploy.steps]) assert.doesNotMatch(step.run ?? '', /ssh-keyscan/)
 })
 
 test('the actual workflow concurrency expression keeps eligible runs together and ignores others', () => {
@@ -296,7 +316,8 @@ const lineage = [
   { sha: mainSha, tree, parents: [middleSha, branchSha] },
   { sha: branchSha, tree, parents: [olderSha] },
   { sha: middleSha, tree: 'e'.repeat(40), parents: [olderSha] },
-  { sha: olderSha, tree: 'd'.repeat(40), parents: [] },
+  { sha: olderSha, tree: 'd'.repeat(40), parents: [initialSha] },
+  { sha: initialSha, tree: 'c'.repeat(40), parents: [] },
 ]
 const branchRun = (overrides = {}) => ({
   ...successfulRun(branchSha, { head_branch: 'feat/x', id: 900 }),
@@ -408,6 +429,6 @@ test('an automatic wake-up never rolls production back', () => {
 test('a newer verified commit ships over the live one, and a manual dispatch always ships', () => {
   assert.equal(decide({ liveSha: middleSha }).sha, mainSha)
   assert.equal(decide({ eventName: 'workflow_dispatch', liveSha: mainSha, workflowRun: undefined }).sha, mainSha)
-  // A live commit outside main's page cannot be ordered, so it does not block.
-  assert.equal(decide({ liveSha: foreignSha }).sha, mainSha)
+  // Unorderable live state cannot grant automatic rollback authority.
+  assert.equal(decide({ liveSha: foreignSha }).eligible, false)
 })

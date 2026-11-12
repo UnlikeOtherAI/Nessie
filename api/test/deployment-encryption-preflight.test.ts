@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { copyDeploymentShell } from './deployment-shell-fixture.js'
 
 const preflight = fileURLToPath(new URL(
   '../../infrastructure/compose/ensure-encryption-key-ring.sh',
@@ -27,7 +28,9 @@ const bashPath = (path: string): string => path
   .replace(/^([A-Za-z]):/u, (_, drive: string) => `/mnt/${drive.toLowerCase()}/`)
   .replaceAll('\\', '/')
 
-const runPreflight = (envFile: string) => spawnSync('bash', [bashPath(preflight), bashPath(envFile)], {
+const runPreflight = (envFile: string) => spawnSync('bash', [
+  bashPath(copyDeploymentShell(preflight, dirname(envFile))), bashPath(envFile),
+], {
   encoding: 'utf8',
 })
 

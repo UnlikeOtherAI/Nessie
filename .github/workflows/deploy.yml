@@ -34,8 +34,8 @@ on:
   workflow_dispatch:
 
 # One deploy at a time, and a running deploy is never killed. This group is
-# load-bearing: it is what stops one run's rsync from rewriting /srv/nessie
-# while another run's build/redeploy is still reading it. GitHub keeps only the
+# load-bearing: it orders gate decisions and publication; the host lock also
+# serializes manual operations with source/configuration activation. GitHub keeps only the
 # newest PENDING run per group, so under heavy merge traffic intermediate
 # queued deploys show as "cancelled" — that is subsumption, not lost work: the
 # newer run deploys a tree that already contains their commits. Failed,
@@ -64,6 +64,15 @@ concurrency:
 
 jobs:
   gate:
+    if: >-
+      ${{
+        ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main')
+        || (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'CI'
+          && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.head_branch == 'main'
+          && github.event.workflow_run.repository.full_name == github.repository
+          && github.event.workflow_run.head_repository.full_name == github.repository)
+      }}
     name: Resolve verified main SHA
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -74,14 +83,14 @@ jobs:
       behind: ${{ steps.resolve.outputs.behind }}
       ci_run_id: ${{ steps.resolve.outputs.ci_run_id }}
       eligible: ${{ steps.resolve.outputs.eligible }}
+      live_sha: ${{ steps.resolve.outputs.live_sha }}
       reason: ${{ steps.resolve.outputs.reason }}
       sha: ${{ steps.resolve.outputs.sha }}
       source_sha: ${{ steps.resolve.outputs.source_sha }}
       stalled: ${{ steps.resolve.outputs.stalled }}
       verified_by: ${{ steps.resolve.outputs.verified_by }}
     steps:
-      # This checkout carries no deploy credentials. The gate script comes from
-      # the trusted main branch rather than an event-provided revision.
+      # Gate and host-read policy come from trusted main, never an event-provided candidate.
       - name: Checkout gate policy
         uses: actions/checkout@v4
         with:
@@ -89,9 +98,23 @@ jobs:
           persist-credentials: false
           ref: main
 
+      - name: Read verified live state over pinned SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          bash scripts/setup-deploy-ssh.sh
+          {
+            cat infrastructure/compose/deployment-lock.sh infrastructure/compose/deployment-state.sh
+            printf '%s\n' 'acquire_deployment_lock' 'if ! read_live_deployment; then echo unknown; fi'
+          } | ssh -F "$RUNNER_TEMP/deploy-ssh/config" "$DEPLOY_USER@$DEPLOY_HOST" 'bash -seu' > "$RUNNER_TEMP/live-state"
+
       - name: Resolve current verified main SHA
         id: resolve
         env:
+          DEPLOY_LIVE_STATE_FILE: ${{ runner.temp }}/live-state
           DEPLOY_EVENT_NAME: ${{ github.event_name }}
           DEPLOY_REF: ${{ github.ref }}
           DEPLOY_REPOSITORY: ${{ github.repository }}
@@ -267,75 +290,18 @@ jobs:
           submodules: recursive
           ref: ${{ needs.gate.outputs.sha }}
 
-      - name: Set up SSH
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          # Keepalives so a silently dropped connection fails the step in ~2
-          # minutes instead of hanging until the job timeout. Applies to every
-          # ssh below and to rsync's ssh transport.
-          {
-            echo 'Host *'
-            echo '  ServerAliveInterval 15'
-            echo '  ServerAliveCountMax 8'
-          } >> ~/.ssh/config
-          # The connection-retry helper every ssh and the rsync below go
-          # through. It lives here, in the workflow, and not in the checkout:
-          # this job checks out the gate's verified SHA, which can be older
-          # than the commit carrying this file, so a helper in `scripts/`
-          # was missing from the tree on 2026-09-22 and failed the deploy.
-          #
-          # It retries only exit 255 — ssh's code for a connection-level
-          # failure (rsync reports the same for its ssh transport) — with a
-          # growing pause, and returns any other code at once, so a redeploy
-          # that ran and failed is never run twice. `--stdin-var NAME`
-          # re-pipes the named variable's value on every attempt, because a
-          # piped stdin is consumed by the first one.
-          cat > "$RUNNER_TEMP/ssh-retry.sh" <<'RETRY'
-          set -u
-          stdin_var=""
-          if [ "${1:-}" = "--stdin-var" ]; then
-            stdin_var="$2"
-            shift 2
-          fi
-          if [ "${1:-}" = "--" ]; then
-            shift
-          fi
-          attempts="${SSH_RETRY_ATTEMPTS:-5}"
-          for attempt in $(seq 1 "$attempts"); do
-            if [ -n "$stdin_var" ]; then
-              printf '%s\n' "${!stdin_var}" | "$@"
-              code=$?
-            else
-              "$@"
-              code=$?
-            fi
-            if [ "$code" -ne 255 ]; then
-              exit "$code"
-            fi
-            if [ "$attempt" -eq "$attempts" ]; then
-              echo "ssh: connection failed on every attempt ($attempts)" >&2
-              exit 255
-            fi
-            delay=$((attempt * 5))
-            echo "ssh: connection failed (exit 255); retrying in ${delay}s (attempt $attempt of $attempts)" >&2
-            sleep "$delay"
-          done
-          RETRY
-          bash -n "$RUNNER_TEMP/ssh-retry.sh"
-
-      # The selected ancestor can predate these helpers. Install from the
-      # current trusted workflow revision, never from candidate release files.
       - name: Checkout protected promotion policy
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          persist-credentials: false
           ref: ${{ github.workflow_sha }}
           path: .deployment-policy
+
+      - name: Set up pinned SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: bash .deployment-policy/scripts/setup-deploy-ssh.sh
 
       - name: Install persistent promotion guard once
         run: |
@@ -344,189 +310,58 @@ jobs:
             PROMOTION_HELPER_CONTENT="$(cat ".deployment-policy/infrastructure/compose/$source_helper" && printf .)"
             PROMOTION_HELPER_CONTENT="${PROMOTION_HELPER_CONTENT%.}"
             export PROMOTION_HELPER_CONTENT
-            bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var PROMOTION_HELPER_CONTENT -- \
-              ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-                "set -e; install -d -m 700 /var/lib/nessie-deployment; exec 9>/var/lock/nessie-redeploy.lock; flock -w 1800 9; if [ ! -f /var/lib/nessie-deployment/$helper ]; then if [ '$helper' = credential-authority-guard-v2.sh ] && [ -e /var/lib/nessie-deployment/compatibility-floor ]; then if [ \"\$(cat /var/lib/nessie-deployment/compatibility-floor)\" != 1 ] || [ ! -f /var/lib/nessie-deployment/credential-authority-guard.sh ]; then echo 'Missing guard beside existing floor' >&2; exit 1; fi; fi; cat > /var/lib/nessie-deployment/$helper.pending; chmod 700 /var/lib/nessie-deployment/$helper.pending; sync -f /var/lib/nessie-deployment/$helper.pending; mv /var/lib/nessie-deployment/$helper.pending /var/lib/nessie-deployment/$helper; sync -f /var/lib/nessie-deployment; else cat > /dev/null; fi" \
-              </dev/null
+            printf '%s\n' "$PROMOTION_HELPER_CONTENT" | \
+              ssh -F "$RUNNER_TEMP/deploy-ssh/config" "$DEPLOY_USER@$DEPLOY_HOST" \
+                "set -e; install -d -m 700 /var/lib/nessie-deployment; exec 9>/var/lock/nessie-redeploy.lock; flock -w 1800 9; if [ ! -f /var/lib/nessie-deployment/$helper ]; then if [ '$helper' = credential-authority-guard-v2.sh ] && [ -e /var/lib/nessie-deployment/compatibility-floor ]; then if [ \"\$(cat /var/lib/nessie-deployment/compatibility-floor)\" != 1 ] || [ ! -f /var/lib/nessie-deployment/credential-authority-guard.sh ]; then echo 'Missing guard beside existing floor' >&2; exit 1; fi; fi; cat > /var/lib/nessie-deployment/$helper.pending; chmod 700 /var/lib/nessie-deployment/$helper.pending; sync -f /var/lib/nessie-deployment/$helper.pending; mv /var/lib/nessie-deployment/$helper.pending /var/lib/nessie-deployment/$helper; sync -f /var/lib/nessie-deployment; else cat > /dev/null; fi"
           done
 
-      # This policy lives in the CURRENT workflow, before checking out/syncing
-      # any older candidate's deployment scripts. The host guard is protected
-      # outside releases and refuses pre-retirement source on every promotion.
-      - name: Enforce persistent host compatibility floor
-        run: |
-          version=0
-          if [ -f infrastructure/compose/deployment-compatibility ]; then
-            version="$(cat infrastructure/compose/deployment-compatibility)"
-          fi
-          printf '%s\n' "$version" | bash "$RUNNER_TEMP/ssh-retry.sh" -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'if [ -f /var/lib/nessie-deployment/credential-authority-guard-v2.sh ]; then bash /var/lib/nessie-deployment/credential-authority-guard-v2.sh check-source; elif [ -e /var/lib/nessie-deployment/compatibility-floor ]; then echo "Missing persistent compatibility guard" >&2; exit 1; fi'
-
-      - name: Sync source to host
-        # Mirror the tree with --delete so files REMOVED from the repo don't
-        # linger on the host and get compiled into the image. Without it, the
-        # mcp-manage extraction left stale api/src/services/mcp-*.ts on the host,
-        # which broke every Docker build (tsc errors in files no longer in git).
-        # rsync never deletes excluded paths, so the host-only Nessie and
-        # Infisical environment files are safe. Postgres/MinIO data live in
-        # named Docker volumes outside this tree.
-        run: |
-          bash "$RUNNER_TEMP/ssh-retry.sh" -- rsync -az --delete \
-            --exclude '.git' \
-            --exclude '**/node_modules' \
-            --exclude '**/dist' \
-            --exclude '.worktrees' \
-            --exclude '.deployment-policy' \
-            --exclude '.turbo' \
-            --exclude '*.tsbuildinfo' \
-            --exclude '/*.png' \
-            --exclude '/admin/*.png' \
-            --exclude '.env' \
-            --exclude 'infrastructure/compose/.env' \
-            --exclude 'infrastructure/compose/.env.infisical' \
-            -e "ssh -i ~/.ssh/id_ed25519" \
-            ./ "$DEPLOY_USER@$DEPLOY_HOST:/srv/nessie/"
-
-      - name: Configure Nessie Ledger application key
+      - name: Stage the verified source and trusted policy
         env:
+          REVISION: ${{ needs.gate.outputs.sha }}
+        run: |
+          stage="/var/lib/nessie-deployment/staging/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$REVISION"
+          echo "DEPLOY_STAGE=$stage.ready" >> "$GITHUB_ENV"
+          ssh -F "$RUNNER_TEMP/deploy-ssh/config" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "set -e; umask 077; mkdir -p /var/lib/nessie-deployment/staging; test ! -e '$stage.ready'; mkdir '$stage.incoming'"
+          printf '%s\n' "$REVISION" > .deployment-revision
+          rsync -az --delete \
+            --exclude '.git' --exclude '**/node_modules' --exclude '**/dist' \
+            --exclude '.worktrees' --exclude '.deployment-policy' --exclude '.turbo' \
+            --exclude '*.tsbuildinfo' --exclude '/*.png' --exclude '/admin/*.png' \
+            --exclude '.env' --exclude '.env.*' --exclude '.ssh' --exclude '.aws' --exclude '.azure' \
+            -e "ssh -F $RUNNER_TEMP/deploy-ssh/config" \
+            ./ "$DEPLOY_USER@$DEPLOY_HOST:$stage.incoming/source/"
+          rsync -az -e "ssh -F $RUNNER_TEMP/deploy-ssh/config" \
+            .deployment-policy/infrastructure/compose/ "$DEPLOY_USER@$DEPLOY_HOST:$stage.incoming/policy/"
+          # Seal this attempt. No later step writes into the ready directory.
+          ssh -F "$RUNNER_TEMP/deploy-ssh/config" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "mv -T '$stage.incoming' '$stage.ready'"
+
+      - name: Activate source, credentials and prebuilt images under one host lock
+        env:
+          DEPLOY_EVENT_NAME: ${{ github.event_name }}
+          LIVE_SHA: ${{ needs.gate.outputs.live_sha }}
+          IMAGE_TAG: ${{ needs.gate.outputs.sha }}
+          SOURCE_SHA: ${{ needs.gate.outputs.source_sha }}
+          IMAGE_OWNER: ${{ github.repository_owner }}
           LEDGER_PROXY_TOKEN: ${{ secrets.LEDGER_PROXY_TOKEN }}
-        run: |
-          test -n "$LEDGER_PROXY_TOKEN"
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var LEDGER_PROXY_TOKEN -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && bash infrastructure/compose/set-ledger-app-key.sh'
-
-      - name: Configure Nessie UOA billing credentials
-        env:
           UOA_BILLING_APP_KEY_NESSIE: ${{ secrets.UOA_BILLING_APP_KEY_NESSIE }}
           UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: ${{ secrets.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE }}
-        run: |
-          test -n "$UOA_BILLING_APP_KEY_NESSIE"
-          test -n "$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
-          node infrastructure/compose/validate-uoa-billing-credentials.mjs
-          UOA_BILLING_STDIN="$UOA_BILLING_APP_KEY_NESSIE"$'\n'"$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
-          export UOA_BILLING_STDIN
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var UOA_BILLING_STDIN -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && bash infrastructure/compose/set-uoa-billing-credentials.sh'
-
-      - name: Configure Nessie DeepSignal application key
-        env:
           DEEPSIGNAL_MCP_APP_KEY: ${{ secrets.DEEPSIGNAL_MCP_APP_KEY }}
-        run: |
-          test -n "$DEEPSIGNAL_MCP_APP_KEY"
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var DEEPSIGNAL_MCP_APP_KEY -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && bash infrastructure/compose/set-deepsignal-app-key.sh'
-
-      - name: Configure the memory service secret
-        # The secret this Nessie shares with its memory service; remember.ninja
-        # holds the same value (docs/standards/agent-memories.md, "Pairing").
-        # Required: the memory service's address is pinned in
-        # docker-compose.prod.yml, and an API or worker that has the address
-        # without the secret does not start. The gate can promote a verified
-        # tree older than this pairing, which has no installer and reads no
-        # such secret: there is nothing to configure then, and the step says so.
-        env:
           NESSIE_REMEMBER_SECRET: ${{ secrets.NESSIE_REMEMBER_SECRET }}
-        run: |
-          if [ ! -f infrastructure/compose/set-remember-secret.sh ]; then
-            echo "::notice::This verified tree predates the memory service pairing; no secret to install."
-            exit 0
-          fi
-          test -n "$NESSIE_REMEMBER_SECRET"
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_REMEMBER_SECRET -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && bash infrastructure/compose/set-remember-secret.sh'
-
-      - name: Configure DeepWater research events key
-        # Optional, unlike the keys above: DeepWater pushes research status
-        # straight to Nessie's signed receiver (docs/standards/deepwater.md,
-        # "Research events from DeepWater"). With the secret set it is
-        # installed; without it the host key is removed, so the receiver
-        # answers 503, DeepWater keeps retrying and the watch through Ledger
-        # serves alone. An absent secret never fails the deploy; a malformed
-        # one does, in the validator. The gate can promote a verified tree
-        # older than the receiver, which has neither the receiver nor its
-        # installer: there is nothing to configure then, and the step says so.
-        env:
           DEEPWATER_EVENTS_SECRET: ${{ secrets.DEEPWATER_EVENTS_SECRET }}
-        run: |
-          if [ ! -f infrastructure/compose/set-deepwater-events-secret.sh ]; then
-            echo "::notice::This tree predates the DeepWater research event receiver; no key to install."
-            exit 0
-          fi
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var DEEPWATER_EVENTS_SECRET -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && bash infrastructure/compose/set-deepwater-events-secret.sh'
-
-      - name: Configure server error reporting
-        env:
           NESSIE_SERVER_SENTRY_DSN: ${{ secrets.NESSIE_SERVER_SENTRY_DSN }}
-        run: |
-          if [ ! -f infrastructure/compose/set-sentry-dsn.mjs ]; then
-            echo "::notice::This verified tree predates server error reporting configuration."
-            exit 0
-          fi
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_SERVER_SENTRY_DSN -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && node infrastructure/compose/set-sentry-dsn.mjs'
-
-      - name: Configure GitHub board-source credentials
-        env:
           NESSIE_BOARD_GITHUB_CLIENT_ID: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_ID }}
           NESSIE_BOARD_GITHUB_CLIENT_SECRET: ${{ secrets.NESSIE_BOARD_GITHUB_CLIENT_SECRET }}
-        run: |
-          if [ ! -f infrastructure/compose/set-github-board-credentials.mjs ]; then
-            echo "::notice::This verified tree predates GitHub board credential installation."
-            exit 0
-          fi
-          GITHUB_BOARD_CREDENTIALS="$NESSIE_BOARD_GITHUB_CLIENT_ID"$'\n'"$NESSIE_BOARD_GITHUB_CLIENT_SECRET"
-          export GITHUB_BOARD_CREDENTIALS
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var GITHUB_BOARD_CREDENTIALS -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && node infrastructure/compose/set-github-board-credentials.mjs'
-
-      - name: Configure Companies House API key
-        # Optional, like the DeepWater key above: Nessie reads the UK company
-        # register with it to prefill a number application's legal name and
-        # registered office (docs/deployment/configuration.md, "Business
-        # registers"). With the secret set it is installed; without it the host
-        # key is removed and UK registration numbers are simply not looked up.
-        # An absent secret never fails the deploy; a malformed one does, in the
-        # validator. A verified tree older than the lookup has no installer, and
-        # the step says so.
-        env:
           NESSIE_COMPANIES_HOUSE_API_KEY: ${{ secrets.NESSIE_COMPANIES_HOUSE_API_KEY }}
-        run: |
-          if [ ! -f infrastructure/compose/set-companies-house-api-key.sh ]; then
-            echo "::notice::This tree predates the business register lookup; no Companies House key to install."
-            exit 0
-          fi
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_COMPANIES_HOUSE_API_KEY -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              'cd /srv/nessie && bash infrastructure/compose/set-companies-house-api-key.sh'
-
-      - name: Deploy prebuilt images
-        env:
-          # Short-lived, repo-scoped, and valid only for this job: the host
-          # uses it to pull from ghcr and nothing else. No long-lived registry
-          # credential is stored on the box.
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGISTRY_USER: ${{ github.actor }}
-          IMAGE_TAG: ${{ needs.gate.outputs.sha }}
-          IMAGE_OWNER: ${{ github.repository_owner }}
         run: |
-          IMAGE_REPO="ghcr.io/$(echo "$IMAGE_OWNER" | tr '[:upper:]' '[:lower:]')/nessie"
-          # Every ssh here retries a connection-level failure (exit 255) and
-          # nothing else: on 2026-09-22 the host's sshd, under a brute-force
-          # wave, reset the second connection of two consecutive runs and the
-          # deploy failed with the images already built. A redeploy that ran
-          # and failed is never re-run.
-          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var REGISTRY_TOKEN -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              "docker login ghcr.io -u '$REGISTRY_USER' --password-stdin"
-          bash "$RUNNER_TEMP/ssh-retry.sh" -- \
-            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              "set -e; export NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG'; bash /var/lib/nessie-deployment/promote-compatible-v2.sh /srv/nessie"
+          mode=automatic
+          if [ "$DEPLOY_EVENT_NAME" = workflow_dispatch ]; then mode=manual; fi
+          IMAGE_REPO="ghcr.io/$(printf '%s' "$IMAGE_OWNER" | tr '[:upper:]' '[:lower:]')/nessie"
+          # Never retry a mutating SSH command after exit 255: the remote side
+          # may already have activated. Its durable pending record fails closed.
+          node .deployment-policy/infrastructure/compose/deployment-credentials.mjs encode | \
+            ssh -F "$RUNNER_TEMP/deploy-ssh/config" "$DEPLOY_USER@$DEPLOY_HOST" \
+              "bash '$DEPLOY_STAGE/policy/activate-deployment.sh' '$DEPLOY_STAGE' '$mode' '$LIVE_SHA' '$IMAGE_TAG' '$SOURCE_SHA' '$IMAGE_REPO'"

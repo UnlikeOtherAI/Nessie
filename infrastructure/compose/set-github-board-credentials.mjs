@@ -1,7 +1,6 @@
-import { readFile, writeFile, rename, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { replaceDeploymentEnv } from './deployment-env.mjs'
 
 // The deploy sends two lines over SSH stdin, never command arguments or logs.
 // Both missing disables GitHub; a partial or malformed pair preserves the file.
@@ -22,26 +21,5 @@ if (enabled && (!/^[A-Za-z0-9_-]{8,256}$/.test(clientId)
   throw new Error('GitHub board credentials must be a complete, URL-safe client ID and secret pair')
 }
 
-let existing
-try {
-  existing = await readFile(envFile, 'utf8')
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error
-  if (!enabled) {
-    console.log('GitHub board source: no credentials configured')
-    process.exit(0)
-  }
-  existing = ''
-}
-const kept = existing.split('\n').filter(line => !names.some(name => line.startsWith(`${name}=`)))
-let content = kept.join('\n')
-if (content && !content.endsWith('\n')) content += '\n'
-if (enabled) content += `${names[0]}=${clientId}\n${names[1]}=${clientSecret}\n`
-const temporary = join(directory, `.env.tmp.${randomUUID()}`)
-try {
-  await writeFile(temporary, content, { flag: 'wx', mode: 0o600 })
-  await rename(temporary, envFile)
-} finally {
-  await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error })
-}
+replaceDeploymentEnv(envFile, { [names[0]]: clientId, [names[1]]: clientSecret })
 console.log(`GitHub board source: credentials ${enabled ? 'installed' : 'removed'}`)
