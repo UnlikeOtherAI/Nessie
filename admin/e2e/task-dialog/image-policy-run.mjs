@@ -41,6 +41,13 @@ try {
       }
     })
     const page = await context.newPage()
+    const network = await context.newCDPSession(page)
+    await network.send('Network.enable')
+    network.on('Network.requestWillBeSent', event => {
+      if (event.request.url.startsWith(remoteOrigin)) {
+        console.log('Remote image request initiator:', JSON.stringify(event.initiator))
+      }
+    })
     await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?scenario=details&imagePolicy=1&theme=light`)
     await page.locator('[data-ready="true"]').waitFor()
     await page.getByTestId('task-description-read').click()
@@ -60,6 +67,7 @@ try {
     await editor.press('ControlOrMeta+End')
     await editor.press('Enter')
     await editor.pressSequentially('Saved image policy check.')
+    if (!before) assert.deepEqual(foreignRequests, [], 'editing cannot start a remote image request')
     await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.waitForFunction(() => window.taskDialogCalls.some(call => call.method === 'PATCH'
       && typeof call.body?.detail === 'string' && call.body.detail.includes('Saved image policy check.')))
@@ -67,6 +75,7 @@ try {
       && typeof call.body?.detail === 'string').at(-1).body.detail)
     assert.ok(saved.includes('https://image-policy.example/pixel.png'))
     assert.ok(saved.includes('/api/attachments/40000000-0000-4000-8000-000000000001'))
+    if (!before) assert.deepEqual(foreignRequests, [], 'closing the editor cannot start a remote image request')
     await page.getByTestId('task-description-read').click()
     if (!before) {
       await editor.getByTestId('blocked-remote-image').waitFor()
