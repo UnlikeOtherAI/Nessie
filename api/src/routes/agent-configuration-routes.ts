@@ -112,6 +112,7 @@ export const registerAgentConfigurationRoutes = (
         const toTier = body.modelTier !== undefined && !namesPair
         const nextProvider = toTier ? null : body.provider ?? existingAgent.provider
         const selection = await assertAgentModelSelection(prisma, {
+    sourceActor: actorContext,
           agentId: existingAgent.id,
           localInferenceBindingId: body.localInferenceBindingId ?? existingAgent.localInferenceBindingId,
           subscriptionSecrets: deps.subscriptionSecrets,

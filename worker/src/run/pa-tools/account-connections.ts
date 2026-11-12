@@ -26,7 +26,7 @@ export const runAccountConnectionsListTool = async (
       uoaIdentity: member.actorContext.actionContext.uoaIdentity,
       sourceActor: member.actorContext,
     }),
-    area === 'browser' ? Promise.resolve(null) : listUserSubscriptions({ prisma: context.prisma, secretStore: null }, {
+    area === 'browser' ? Promise.resolve(null) : listUserSubscriptions({ sourceActor: member.actorContext, prisma: context.prisma, secretStore: null }, {
       organizationId: member.organizationId,
       userId: member.userId,
       activeOnly: false,
@@ -48,7 +48,7 @@ export const runAccountConnectionsListTool = async (
           const displayName = subscriptionProviderDisplayName(row.provider)
       ?? requireSubscriptionAdapter(row.provider).displayName
           const catalog = row.status === 'active' ? await readSubscriptionModels({
-            prisma: context.prisma, secretStore: context.subscriptionSecrets ?? null,
+            sourceActor: member.actorContext, prisma: context.prisma, secretStore: context.subscriptionSecrets ?? null,
           }, { subscriptionId: row.id, organizationId: member.organizationId,
             expectedOwnerUserId: member.userId }) : null
           return `- ${displayName}: status=${row.status}; health=${row.healthReason}; `

@@ -351,10 +351,10 @@ test('bill_attach uploads a stored file to a draft bill, once', async () => {
   const already = call('bill_attach', { billId: BILL_ID, attachmentId: ATTACHMENT_ID, fileName: 'receipt.pdf' },
     (request) => routeOf(request).path.endsWith('/Attachments')
       ? { json: { Attachments: [{ AttachmentID: ATTACHMENT_ID, FileName: 'receipt.pdf', ContentLength: pdf.length }] } }
-      : undefined,
+      : { bytes: pdf },
     { loadAttachment: loaderOf({ kind: 'file', file: { bytes: pdf, fileName: 'x.pdf', mime: 'application/pdf' } }) })
   assert.match((await already.result).output, /already attached/)
-  assert.deepEqual(already.double.requests.map((request) => request.method), ['GET'])
+  assert.deepEqual(already.double.requests.map((request) => request.method), ['GET', 'GET'])
 })
 
 test('bill_attach validates stored files and accepts an authorised bill', async () => {

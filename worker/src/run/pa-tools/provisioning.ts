@@ -194,6 +194,7 @@ export const runAgentCreateTool = async (
   let modelTier: AgentModelTier | undefined
   if (args.model !== undefined || args.provider !== undefined || args.modelTier !== undefined) {
     const selection = await assertAgentModelSelection(context.prisma, {
+    sourceActor: member.actorContext,
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
       config: loadConfig().model,

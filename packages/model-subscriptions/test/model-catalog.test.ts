@@ -21,7 +21,9 @@ const fixture = async () => {
   const membership = { deactivatedAt: null as Date | null }
   const prisma = {
     modelSubscription: { findFirst: async () => row, findUnique: async () => row },
-    organizationMember: { findUnique: async () => membership },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findFirst: async () => membership.deactivatedAt === null ? membership : null },
     modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-bundle' }) },
     modelSubscriptionModelRestriction: {
       findMany: async ({ where }: { where: { epoch: number } }) => restrictions.filter((r) => r.epoch === where.epoch),

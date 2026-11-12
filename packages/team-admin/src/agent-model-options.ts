@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { AgentModelOption } from '@nessie/schemas'
 import {
@@ -17,11 +18,11 @@ import {
 export const listSubscriptionModelOptions = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string | null | undefined;
-    subscriptionSecrets?: SubscriptionSecretStore | null; cachedOnly?: boolean },
+    sourceActor?: AuthorizedActionContext; subscriptionSecrets?: SubscriptionSecretStore | null; cachedOnly?: boolean },
 ): Promise<AgentModelOption[]> => {
   if (!input.userId) return []
   const subscriptions = await listUserSubscriptions(
-    { prisma, secretStore: null },
+    { prisma, secretStore: null, sourceActor: input.sourceActor },
     { organizationId: input.organizationId, userId: input.userId },
   )
   const perProviderCount = new Map<string, number>()
@@ -34,7 +35,8 @@ export const listSubscriptionModelOptions = async (
     // The account label only earns its place when a person actually has two
     // accounts at one provider; otherwise it is noise beside every row.
     const showAccount = (perProviderCount.get(subscription.provider) ?? 0) > 1
-    const catalog = await readSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
+    const catalog = await readSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null,
+        sourceActor: input.sourceActor }, {
       organizationId: input.organizationId, subscriptionId: subscription.id, expectedOwnerUserId: input.userId,
       cacheOnly: input.cachedOnly,
     })

@@ -11545,10 +11545,9 @@ model ModelSubscription {
   /// transition is applied only when the FAILING epoch is still current, so a
   /// delayed 401 carrying a pre-relink token cannot kill a fresh link.
   credentialEpoch   Int                           @default(1) @map("credential_epoch")
-  /// Set while one process holds the refresh claim. The claim is short and
-  /// released before the provider call, so no transaction is held open across
-  /// the network; a stale claim is reclaimable after the lease expires.
+  /// The claim survives provider I/O through publication. Expiry requires reauthorization.
   refreshClaimedAt  DateTime?                     @map("refresh_claimed_at")
+  refreshClaimId    String?                       @map("refresh_claim_id") @db.Uuid
   healthReason      ModelSubscriptionHealthReason @default(ok) @map("health_reason")
   healthDetail      String?                       @map("health_detail")
   /// Bumped on every health transition so an alert fires exactly once per
@@ -11563,9 +11562,8 @@ model ModelSubscription {
   agents       Agent[]
   runs         Run[]
   organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, exactly as `Agent.ownerUserId` does it:
-  /// the owner must be a member of THIS organization. It does not prove the
-  /// membership is live — every read re-derives `deactivatedAt: null`.
+  /// Stable subject reference only. Live UOA admission owns membership;
+  /// unbound installations use their own current local membership.
   owner User? @relation("ModelSubscriptionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model_subscriptions_user_id_fkey")
 
   @@unique([organizationId, id, userId])
@@ -11618,6 +11616,10 @@ model ModelSubscriptionVaultTombstone {
   organizationId  String    @map("organization_id") @db.Uuid
   userId          String    @map("user_id") @db.Uuid
   vaultSecretName String    @map("vault_secret_name")
+  /// Staging journal: only this deadline permits publishing the immutable name.
+  publishUntil    DateTime? @map("publish_until")
+  deleteAfter     DateTime @default(now()) @map("delete_after")
+  deletionClaimId String? @map("deletion_claim_id") @db.Uuid
   attempts        Int       @default(0)
   lastError       String?   @map("last_error")
   deletedAt       DateTime? @map("deleted_at")
@@ -11625,6 +11627,7 @@ model ModelSubscriptionVaultTombstone {
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
   @@index([deletedAt, createdAt])
+  @@index([deletedAt, deleteAfter])
   @@map("model_subscription_vault_tombstones")
 }
 
@@ -11638,6 +11641,8 @@ model ModelSubscriptionAuthState {
   userId         String                    @map("user_id") @db.Uuid
   provider       ModelSubscriptionProvider
   payload        Json
+  leaseId        String? @map("lease_id") @db.Uuid
+  leaseKind      String? @map("lease_kind")
   pollLeaseUntil DateTime?                 @map("poll_lease_until")
   nextPollAt     DateTime?                 @map("next_poll_at")
   expiresAt      DateTime                  @map("expires_at")

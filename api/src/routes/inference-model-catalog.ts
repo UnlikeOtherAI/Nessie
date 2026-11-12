@@ -29,7 +29,7 @@ import {
 } from '../services/inference-model-catalog.js'
 import { runInferenceModelTest } from '../services/inference-model-test.js'
 import type { PrismaClient as WidenedPrismaClient } from '../services/inference-control-plane-core.js'
-import { createUoaBillingClient, UoaBillingError } from '../services/uoa-billing-client.js'
+import { createUoaBillingClient, UoaBillingError, type UoaBillingClientDeps } from '../services/uoa-billing-client.js'
 import { readModelCustomerPrices } from '../services/model-customer-pricing.js'
 import { registerToolGroupEvaluationRoutes } from './tool-group-evaluation.js'
 import type { ToolGroupEvaluationDeps } from '../services/tool-group-evaluation.js'
@@ -48,6 +48,7 @@ import { getCompiledToolGroupEvaluationSuites } from '../services/tool-group-eva
 
 export type InferenceModelCatalogRouteHelpers = {
   config: ModelConfig
+  assuranceResolver?: UoaBillingClientDeps['assuranceResolver']
   ledgerIdentity: LedgerIdentityService | null
   authorize: ToolGroupEvaluationDeps['authorize']
   prisma: PrismaClient
@@ -103,7 +104,8 @@ export const registerInferenceModelCatalogRoutes = (
     if (!body) return reply
     try {
       const prices = await readModelCustomerPrices(await catalogueInput(actorContext),
-        await createUoaBillingClient(prisma, actorContext), body.models)
+        await createUoaBillingClient(prisma, actorContext, { assuranceResolver: helpers.assuranceResolver }),
+        body.models)
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(ModelCustomerPricesSchema.parse(prices))
     } catch (error) {

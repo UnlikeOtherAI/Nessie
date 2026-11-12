@@ -119,7 +119,7 @@ export const checkAiPlan = async (
           return entitlements.kind === 'denied' ? { status: 'denied' } : { status: 'allowed', entitlements }
         },
       })
-      await loadSpendableSubscription({ prisma, secretStore: null }, {
+      await loadSpendableSubscription({ prisma, secretStore: null, sourceActor: viewer.actorContext }, {
         expectedOwnerUserId: viewer.userId,
         organizationId: viewer.organizationId,
         subscriptionId: id,

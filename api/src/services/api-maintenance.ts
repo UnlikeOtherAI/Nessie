@@ -5,6 +5,9 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService, HumanAuthorityAdmission } from '@nessie/runtime'
 import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
+import { fenceExpiredSubscriptionRefreshes, sweepSubscriptionVaultTombstones,
+  type SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { sweepExpiredSubscriptionDeviceStates } from './model-subscription-device-state.js'
 
 import { sweepExpiredAgentCards } from './agent-card-sweep.js'
 import { sweepApprovalEffects } from './approval-effect-delivery.js'
@@ -63,13 +66,20 @@ const runApprovalSweep = async (
 
 /** Recovery holds a different lock/timer, so failed effects never delay expiry. */
 const runRecoverySweep = async (prisma: PrismaClient, lockPool: SweepLockPool,
-  humanAuthority?: HumanAuthorityAdmission, effects?: ApprovalEffectServices): Promise<void> => {
+  humanAuthority?: HumanAuthorityAdmission, effects?: ApprovalEffectServices,
+  subscriptionSecrets: SubscriptionSecretStore | null = null): Promise<void> => {
   try {
     await withSweepLock(lockPool, RECOVERY_SWEEP_LOCK, async () => {
       const sweeps: Array<readonly [string, () => Promise<void>]> = [
         ['workflow queue', () => sweepQueuedWorkflowRuns(prisma)],
         ['workflow identity', () => sweepWorkflowExecutionIdentityFailures(prisma)],
         ['approval effects', () => sweepApprovalEffects(prisma, humanAuthority, effects)],
+        ['personal subscriptions', async () => {
+          const deps = { prisma, secretStore: subscriptionSecrets }
+          await fenceExpiredSubscriptionRefreshes(deps, 50)
+          await sweepExpiredSubscriptionDeviceStates(deps, 50)
+          await sweepSubscriptionVaultTombstones(deps, { limit: 50 })
+        }],
       ]
       for (const [label, sweep] of sweeps) {
         try { await sweep() } catch { console.error('[recovery-sweep] failed', label) }
@@ -172,10 +182,11 @@ export const startApiMaintenance = (
   fileService?: FileService,
   humanAuthority?: HumanAuthorityAdmission,
   effects?: ApprovalEffectServices,
+  subscriptionSecrets: SubscriptionSecretStore | null = null,
 ): (() => Promise<void>) => {
   const timers = createMaintenanceTimers()
   timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
-  timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects))
+  timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects, subscriptionSecrets))
   timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
   timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))

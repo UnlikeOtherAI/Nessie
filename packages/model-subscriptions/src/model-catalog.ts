@@ -37,12 +37,8 @@ export const resolveSubscriptionModels = async (
     if (!deps.secretStore) throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE,
       'Models cannot be checked without the subscription credential store.')
     const credential = await resolveSubscriptionCredential(deps, input)
-    const pointer = await deps.prisma.modelSubscriptionCredential.findUnique({
-      where: { subscriptionId: subscription.id },
-    })
-    if (!pointer) throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING, 'Reconnect this subscription.')
-    // OAuth discovery needs the full bundle for code-owned transport headers.
-    const bundle = await deps.secretStore.read(pointer.vaultSecretName)
+    // Discovery reads the exact immutable generation resolved above.
+    const bundle = await deps.secretStore.read(credential.vaultSecretName)
     let models: SubscriptionModelOption[]
     try { models = await adapter.discoverModels(bundle) } catch {
       // Do not persist provider bodies or credential-bearing error text.

@@ -19,6 +19,12 @@ export {
   type DeviceAuthorizationStart,
 } from './device-auth.js'
 export {
+  assertSubscriptionOwner,
+  prepareSubscriptionLink,
+  stageSubscriptionSecret,
+  publishSubscriptionSecret,
+  retireSubscriptionSecret,
+  fenceExpiredSubscriptionRefreshes,
   disconnectSubscription,
   linkSubscription,
   listUserSubscriptions,

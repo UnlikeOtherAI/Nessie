@@ -96,7 +96,7 @@ export const loadGlobalAgentCatalogueBlock = async (
       }).catch(() => ({})),
       teamId: input.actorContext.tenant.teamId ?? null,
     }).catch(() => null),
-    listSubscriptionModelOptions(prisma, {
+    listSubscriptionModelOptions(prisma, { sourceActor: input.actorContext,
       organizationId: context.channel.organizationId,
       subscriptionSecrets: input.subscriptionSecrets,
       userId: writeSurface === 'agent_tools' ? requesterUserId : null,

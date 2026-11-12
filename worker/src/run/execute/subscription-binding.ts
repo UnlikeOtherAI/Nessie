@@ -114,7 +114,7 @@ export const resolveRunSubscriptionBinding = async (
     await assertAgentModelFunding(deps.prisma, { organizationId, subscriptionId, ownerUserId, pin: fundingPin,
       ownerAuthority })
     const subscription = await loadSpendableSubscription(
-      { prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null },
+      { ownerAuthority, prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null },
       {
         expectedOwnerUserId: ownerUserId,
         organizationId: context.channel.organizationId,
@@ -133,7 +133,7 @@ export const resolveRunSubscriptionBinding = async (
     }
     const adapter = requireSubscriptionAdapter(subscription.provider)
     const credential = deps.subscriptionSecrets ? await resolveSubscriptionCredential(
-      { prisma: deps.prisma, secretStore: deps.subscriptionSecrets }, {
+      { ownerAuthority, prisma: deps.prisma, secretStore: deps.subscriptionSecrets }, {
         subscriptionId, organizationId: context.channel.organizationId, expectedOwnerUserId: ownerUserId,
       }) : null
     const epoch = credential?.epoch ?? subscription.credentialEpoch
@@ -141,7 +141,7 @@ export const resolveRunSubscriptionBinding = async (
       return { kind: 'unavailable', reason: 'This run’s personal subscription changed. Start a new run after reconnecting' }
     }
     const catalog = await resolveSubscriptionModels({
-      prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null,
+      ownerAuthority, prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null,
     }, {
       subscriptionId, organizationId: context.channel.organizationId,
       expectedOwnerUserId: ownerUserId, expectedEpoch: epoch,

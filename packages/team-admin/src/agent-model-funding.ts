@@ -81,6 +81,7 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
     })
   } else if (named && !localSelection) await assertAgentModelSelection(prisma, {
+    sourceActor: input.actor,
     ...named, modelSubscriptionId: named.subscriptionId,
     organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,

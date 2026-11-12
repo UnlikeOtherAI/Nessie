@@ -68,7 +68,8 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
-    listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
+    listSubscriptionModelOptions(prisma, { sourceActor: actor, organizationId, userId,
+      subscriptionSecrets: input.subscriptionSecrets }),
     optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
     input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
       select: { modelTier: true } }) : null,

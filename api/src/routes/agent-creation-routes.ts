@@ -83,6 +83,7 @@ export const registerAgentCreationRoutes = (
       if (!body.executorModelSelection && (body.model !== undefined || body.provider !== undefined
         || body.modelSubscriptionId !== undefined || body.modelTier !== undefined)) {
         const selection = await assertAgentModelSelection(prisma, {
+    sourceActor: actorContext,
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
           config: deps.config.model,

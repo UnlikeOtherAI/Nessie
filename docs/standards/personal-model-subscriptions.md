@@ -57,7 +57,7 @@ instead of the organization's Ledger credits. Rules that must not drift:
   Deleting a pointer tombstones the vault secret in the same transaction, or a
   cascade strands a live refresh token nothing can address.
 - **The lane is pinned at run admission and never falls back.**
-  `resolveRunSubscriptionBinding` re-derives entitlement from live rows and
+  `resolveRunSubscriptionBinding` consumes its captured funding owner’s live authority and
   persists the subscription plus its credential epoch on the `Run`, so a
   mid-run relink cannot switch accounts and a continuation whose binding died
   fails closed. Anything that merely *looks* like a subscription — unknown
@@ -95,15 +95,46 @@ instead of the organization's Ledger credits. Rules that must not drift:
   `agent_create` tool; ownership transfer and clone strip the selection,
   because a subscription is not transferable. Write-time validation is UX; the
   run-time gate is the security boundary.
-- **Refresh discipline:** a short locked claim, the network call outside any
+- **Refresh discipline:** an owned claim held through publication, the network call outside any
   transaction, compare-and-swap on the epoch, never a transport-failure retry
   of a refresh grant, a 5-minute proactive margin, and failure transitions
   applied only while the failing epoch is still current. Only adapter-defined
-  authentication codes reach `needs_reauthorization` — 403 is also entitlement,
+  authentication codes and indeterminate refresh outcomes reach `needs_reauthorization` — 403 is also entitlement,
   policy and quota, which a relink button cannot fix.
 
 Rationale, field lessons and phasing:
 [docs/plans/2026-09-02-personal-model-subscriptions.md](../plans/2026-09-02-personal-model-subscriptions.md).
+
+## Authority and credential generations
+
+Listing, discovery, selection and spending consume the original admitted actor
+or the run’s live funding-owner reader. UOA-bound organisations never consult
+a local membership mirror. Unbound installations still read their current
+local membership; missing proof and outages never grant access.
+
+Every vault write has a unique generation name and a durable staging journal
+recorded before I/O. A transaction publishes its pointer only while its staging
+deadline and owned subscription epoch or device lease remain valid. Replacing
+or removing a pointer records cleanup in that same transaction. Readers wait
+for refresh publication; a losing writer never returns its staged token.
+An uncertain refresh, failed publication or expired refresh claim retires the
+old pointer and requires the existing reconnect flow. Claims are never stolen
+to retry one-shot tokens.
+
+Device polling holds an attempt ID until its interval or pending grant is
+published. Confirmation owns a separate lease and consumes the state in the
+same transaction that publishes the subscription. Cancel and expiry clear the
+state and record cleanup together. The API recovery sweep handles at most 50
+expired refreshes, 50 expired device attempts and 50 deletion intents per pass,
+under its existing lock and timer. Failed deletions remain durable and retry;
+legacy tombstones pointing at active or unconsumed credentials are deferred.
+
+The generation migration requires stopping all previous API and worker
+holders before migration and starting only the new writers. The drain
+manifest records this semantic incompatibility despite additive columns.
+Do not roll back to legacy stable-name writers while generation cleanup runs.
+See [lifecycle verification](../testing/subscription-credential-lifecycle.md)
+for the focused tests and manual recovery paths.
 
 ## Detail
 

@@ -10,6 +10,7 @@ import {
   type XeroStoredInvoice,
 } from './xero-request-policy.js'
 import { describeXeroFailure } from './xero-responses.js'
+import { readXeroAttachment } from './xero-attachment-content.js'
 
 /** One sender with pinned credential origin, tenant headers and provider error recovery. */
 
@@ -75,6 +76,8 @@ export type XeroSendInput = {
   /** Only explicitly draft-named handlers request this preflight. */
   draftBillIds?: readonly string[]
   idempotencyKey?: string
+  /** Read attachment bytes through the same origin, tenant and timeout boundary. */
+  attachmentBytes?: boolean
 }
 
 const REQUEST_TIMEOUT_MS = 30_000
@@ -148,7 +151,7 @@ const readJson = async (response: Response): Promise<unknown> => {
 
 const requestHeaders = (session: XeroSession, input: XeroSendInput, json: boolean): Record<string, string> => {
   const headers: Record<string, string> = {
-    Accept: 'application/json',
+    Accept: input.attachmentBytes ? 'application/octet-stream' : 'application/json',
     Authorization: `Bearer ${session.accessToken}`,
   }
   if (session.tenantId && isAccountingUrl(input.url)) headers['xero-tenant-id'] = session.tenantId
@@ -172,6 +175,7 @@ const requestHeaders = (session: XeroSession, input: XeroSendInput, json: boolea
  * built from Xero's own validation messages, never headers or a raw body.
  */
 export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput): Promise<XeroOutcome> => {
+  if (input.attachmentBytes && input.method !== 'GET') throw new Error('XERO_ATTACHMENT_READ_REQUIRED')
   if (input.json !== undefined && input.file !== undefined) throw new Error('XERO_REQUEST_HAS_TWO_BODIES')
   if (isAccountingUrl(input.url) && !session.tenantId) {
     return { kind: 'failed', status: 0, message: 'No Xero organisation is chosen for this connection yet.' }
@@ -215,6 +219,11 @@ export const sendXeroRequest = async (session: XeroSession, input: XeroSendInput
         continue
       }
       return { kind: 'throttled', retryAfterSeconds, limit: response.headers.get('x-rate-limit-problem') }
+    }
+    if (input.attachmentBytes && response.ok) {
+      const bytes = await readXeroAttachment(response)
+      return bytes ? { kind: 'ok', status: response.status, data: bytes }
+        : { kind: 'failed', status: 0, message: 'The existing Xero attachment could not be compared.' }
     }
     const data = await readJson(response)
     if (response.status >= 200 && response.status < 300) return { kind: 'ok', status: response.status, data }

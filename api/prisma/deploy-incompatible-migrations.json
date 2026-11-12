@@ -150,5 +150,9 @@
   {
     "migration": "20261106160000_remove_board_style",
     "reason": "Drops boards.style and BoardStyle, which the previous generated API and worker clients still select and write. Drain old replicas before migration to prevent P2022 failures on board reads and creation."
+  },
+  {
+    "migration": "20261112071000_billing_authority_generations",
+    "reason": "Subscription generation protocol: drain all old API and worker holders before migrating. Legacy refresh, relink and device writers reuse vault names and do not honor publication/deletion leases. They must not run beside generation cleanup or return during rollback."
   }
 ]

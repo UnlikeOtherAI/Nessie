@@ -34,7 +34,7 @@ export const registerAgentModelCatalogRoutes = (
         listLocalInferenceModelOptions(prisma, { config: deps.config, humanAuthority: deps.humanAuthority,
           privateCreate: true,
           organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId }),
-        listSubscriptionModelOptions(prisma, { cachedOnly: true,
+        listSubscriptionModelOptions(prisma, { sourceActor: actorContext, cachedOnly: true,
           organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId }),
       ])
       const available = [...executor, ...subscriptions]
@@ -46,7 +46,7 @@ export const registerAgentModelCatalogRoutes = (
     // (`GET /api/inference/tiers`), never listed here as models.
     const effectiveUserId = actorContext.actionContext.effectiveUserId ?? actorContext.actor.actorId
     const [subscriptions, localOptions] = await Promise.all([
-      listSubscriptionModelOptions(prisma, {
+      listSubscriptionModelOptions(prisma, { sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         subscriptionSecrets: deps.subscriptionSecrets,
         userId: effectiveUserId,
