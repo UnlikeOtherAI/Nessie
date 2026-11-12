@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { canModifyProject, findAccessibleTask } from '@nessie/team-admin'
 import { createTaskActivityGate } from './task-activity-gate.js'
-import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
+import { canReadSpace, canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
   KNOWLEDGE_TRANSFER_TOPIC,
@@ -65,6 +65,11 @@ const LenientTransferBodySchema = TransferPagesBodySchema
   .extend({ acknowledged: z.boolean().optional() })
 
 const TransferParamsSchema = z.object({ transferId: z.string().uuid() })
+const TransferStatusScopeSchema = z.object({
+  organizationId: z.string().uuid(), teamId: z.string().uuid(), sourceSpaceId: z.string().uuid(),
+  actor: z.object({ actorId: z.string(), actorType: z.enum(['user', 'agent']) }),
+  pageIds: z.array(z.string().uuid()).min(1), target: z.object({ spaceId: z.string().uuid() }),
+})
 
 type JobStatusRow = {
   status: string
@@ -111,7 +116,7 @@ export const registerKnowledgeTransferRoutes = (
 ): void => {
   const { prisma, requireActorContext, fileService } = deps
   const taskGate = createTaskActivityGate(deps)
-  const { provider, buildViewer, accessPageSpace } = createKnowledgeAccess(deps)
+  const { provider, buildViewer, accessPageSpace, canReadPageVersionsWithViewer } = createKnowledgeAccess(deps)
 
   // A copied published document is chunked inside the copy's own transaction
   // and must enqueue its embed pass there too, exactly as an ordinary save
@@ -271,6 +276,8 @@ export const registerKnowledgeTransferRoutes = (
         maxAttempts: 1,
         payload: {
           organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          sourceSpaceId: sourceSpace.id,
           transferId,
           operation: body.operation,
           pageIds,
@@ -340,18 +347,23 @@ export const registerKnowledgeTransferRoutes = (
       LIMIT 1
     `)
     const row = rows[0]
-    const payloadOrg = row
-      && row.payload
-      && typeof row.payload === 'object'
-      && !Array.isArray(row.payload)
-      ? (row.payload as Record<string, unknown>)['organizationId']
-      : undefined
-    // A transfer belonging to another tenant is indistinguishable here from one
-    // that never existed.
-    if (!row || payloadOrg !== actorContext.tenant.organizationId) {
+    const parsed = TransferStatusScopeSchema.safeParse(row?.payload)
+    const scope = parsed.success ? parsed.data : null
+    if (!row || !scope || scope.organizationId !== actorContext.tenant.organizationId
+      || scope.teamId !== selectedTeamIdOf(actorContext.tenant)
+      || scope.actor.actorId !== actorContext.actor.actorId || scope.actor.actorType !== actorContext.actor.actorType) {
       sendApiError(reply, 404, 'TRANSFER_NOT_FOUND', 'Transfer not found')
       return reply
     }
+    const viewer = await buildViewer(actorContext)
+    const spaces = await Promise.all([scope.sourceSpaceId, scope.target.spaceId]
+      .map(id => provider.getSpace(scope.organizationId, id)))
+    const pages = await Promise.all(scope.pageIds.map(id => provider.getPage(scope.organizationId, id)))
+    const allowed = spaces.every(space => space && isSpaceInViewerTeam(space, viewer) && canReadSpace(space, viewer))
+      && (await Promise.all(pages.map(async page => page !== null
+        && spaces.some(space => space?.id === page.spaceId)
+        && await canReadPageVersionsWithViewer(page, viewer.disclosureViewer ?? null)))).every(Boolean)
+    if (!allowed) return sendApiError(reply, 404, 'TRANSFER_NOT_FOUND', 'Transfer not found')
     const progress = readJobProgress(row.payload)
     return createApiResponse(TransferStatusSchema.parse({
       transferId: params.transferId,

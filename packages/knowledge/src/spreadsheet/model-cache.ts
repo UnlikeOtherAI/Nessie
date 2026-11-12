@@ -83,6 +83,9 @@ export const createSpreadsheetModelCache = (
     set: (pageId, entry) => {
       const at = now()
       dropIdle(at)
+      // A previous transaction's post-COMMIT continuation may run after a
+      // later reader/writer has already published the newer committed head.
+      if ((entries.get(pageId)?.seq ?? -1) > entry.seq) return
       entries.delete(pageId)
       entries.set(pageId, { ...entry, lastUsedAt: at })
       dropOverBudget()

@@ -7,6 +7,7 @@ import {
   resolveRangeArgument,
   resolveSheetIndexByName,
   stageSpreadsheetImport,
+  readSpreadsheetImportBytes,
   toSheetToolRefusal,
   runSheetPageTool,
   spreadsheetClientOpId,
@@ -14,7 +15,6 @@ import {
   type SheetToolId,
   type SpreadsheetEditActor,
 } from '@nessie/knowledge'
-import { enqueueQueueJob } from '@nessie/db'
 import type { SpreadsheetSelection } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
@@ -52,7 +52,6 @@ import { truncate } from './tool-output.js'
  */
 
 /** The topic the API route publishes too; the worker job is its only consumer. */
-const SPREADSHEET_IMPORT_TOPIC = 'spreadsheet.import'
 
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -257,8 +256,7 @@ const importSpreadsheet = async (
   const files = fileServiceFor(context.prisma)
   const opened = await files.openStream(input.attachmentId, input.organizationId)
   if (!opened) throw new Error('That attachment could not be read.')
-  const chunks: Buffer[] = []
-  for await (const chunk of opened.stream) chunks.push(Buffer.from(chunk as Buffer))
+  const bytes = await readSpreadsheetImportBytes(opened.stream, opened.attachment.sizeBytes)
   const filename = opened.attachment?.filename ?? 'upload.xlsx'
 
   const staged = await stageSpreadsheetImport(input.service, {
@@ -267,25 +265,12 @@ const importSpreadsheet = async (
     projectId: input.space.projectId,
     title: input.title,
     filename,
-    bytes: Buffer.concat(chunks),
+    bytes,
     parentPageId: input.parentPageId,
     taskId: input.taskId,
     actor: input.who.actor,
     attribution: input.who.attribution,
     createdBy: input.who.actor.id,
-  })
-
-  await enqueueQueueJob(context.prisma, {
-    idempotencyKey: `sheet-import:${staged.page.id}:${staged.attachmentId}`,
-    topic: SPREADSHEET_IMPORT_TOPIC,
-    payload: {
-      organizationId: input.organizationId,
-      pageId: staged.page.id,
-      attachmentId: staged.attachmentId,
-      filename,
-      actorId: input.who.actor.id,
-      actorType: 'agent',
-    },
   })
 
   return {

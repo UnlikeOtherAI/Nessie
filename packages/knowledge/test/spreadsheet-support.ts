@@ -54,7 +54,8 @@ export const createFakeFileService = (prisma: PrismaClient): FakeFileService => 
       const chunks: Buffer[] = []
       for await (const chunk of input.body) chunks.push(Buffer.from(chunk as Buffer))
       const body = Buffer.concat(chunks)
-      const attachment = await prisma.attachment.create({
+      const attachment = await prisma.$transaction(async tx => {
+        const stored = await tx.attachment.create({
         data: {
           organizationId: input.organizationId,
           uploaderId: input.uploaderId ?? null,
@@ -65,6 +66,9 @@ export const createFakeFileService = (prisma: PrismaClient): FakeFileService => 
           sizeBytes: BigInt(body.byteLength),
           storageKey: `memory/${randomUUID()}`,
         },
+      })
+        await input.onStored?.(tx, stored, {})
+        return stored
       })
       bytes.set(attachment.id, body)
       return { attachment, bytesWritten: body.byteLength }
@@ -139,6 +143,8 @@ export const seedSpreadsheetFixture = async (label: string): Promise<Spreadsheet
       { projectId: project.id, userId: otherUserId, role: 'member' },
     ],
   })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: `${label} team` } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const space = await prisma.knowledgeSpace.create({
     data: {
       organizationId,
@@ -158,6 +164,7 @@ export const seedSpreadsheetFixture = async (label: string): Promise<Spreadsheet
     otherUserId,
     files: createFakeFileService(prisma),
     teardown: async () => {
+      await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'organizationId' = ${organizationId}`
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: { in: [userId, otherUserId] } } })
       await prisma.$disconnect()
@@ -186,6 +193,8 @@ export const createTestService = (
     prisma: seed.prisma,
     fileService: seed.files,
     cache: options.cache ?? createSpreadsheetModelCache(),
+    createPageInTransaction: (tx, input) => provider.createPageInTransaction(tx, input),
+    addSpreadsheetVersionInTransaction: provider.addSpreadsheetVersionInTransaction,
     createPage: (input) => provider.createPage(input),
     addFileVersion: (input) => provider.addFileVersion(input),
     publish: async (event, input) => {

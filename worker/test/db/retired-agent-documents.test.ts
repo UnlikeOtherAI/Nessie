@@ -14,6 +14,7 @@ runDatabaseTest('retired document cleanup releases real bytes, resumes failure a
   const directory = await mkdtemp(join(tmpdir(), 'nessie-retired-docs-'))
   const organization = await prisma.organization.create({ data: { name: `retired-docs-${randomUUID()}` } })
   t.after(async () => {
+    await prisma.attachmentDeletionReceipt.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
     await rm(directory, { force: true, recursive: true })
@@ -71,17 +72,25 @@ runDatabaseTest('retired document cleanup releases real bytes, resumes failure a
     await removeBytes(key)
   }
   const retained = async () => {
-    assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: target.page.id } })).deletedAt, null)
-    assert.ok(await prisma.attachment.findUnique({ where: { id: target.attachment.id } }), 'retry keeps storage keys')
+    assert.ok((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: target.page.id } })).deletedAt)
+    assert.equal(await prisma.attachment.findUnique({ where: { id: target.attachment.id } }), null)
+    const receipt = await prisma.attachmentDeletionReceipt.findUniqueOrThrow({
+      where: { attachmentId: target.attachment.id },
+    })
+    assert.equal(receipt.completedAt, null)
+    assert.equal(receipt.storageKey, target.attachment.storageKey, 'the receipt owns retry keys after retirement')
     assert.equal(await prisma.storageUsageEvent.count({ where: {
       organizationId: organization.id, attachmentId: target.attachment.id, operation: { startsWith: 'delete' },
     } }), 0, 'failed cleanup does not release accounting')
   }
+  const retryDue = () => prisma.attachmentDeletionReceipt.updateMany({ where: { organizationId: organization.id,
+    completedAt: null }, data: { nextAttemptAt: new Date(0) } })
   assert.ok(await read(target.attachment.storageKey))
-  assert.equal(await sweepRetiredAgentDocuments({ prisma, files }, 50, scope), 0)
+  assert.equal(await sweepRetiredAgentDocuments({ prisma, files }, 50, scope), 1)
   await retained()
   assert.ok(await read(target.attachment.storageKey))
   refusedKey = thumbnailKey
+  await retryDue()
   assert.equal(await sweepRetiredAgentDocuments({ prisma, files }, 50, scope), 0)
   await retained()
   assert.equal(await read(target.attachment.storageKey), null, 'main bytes can finish before thumbnail failure')
@@ -95,10 +104,12 @@ runDatabaseTest('retired document cleanup releases real bytes, resumes failure a
     },
   } } })
   const interrupted = createFileService({ prisma: accountingFailure as unknown as PrismaClient, storage, maxUploadBytes: 1024 })
+  await retryDue()
   assert.equal(await sweepRetiredAgentDocuments({ prisma, files: interrupted }, 50, scope), 0)
   await retained()
   assert.equal(await read(thumbnailKey), null, 'accounting can fail after both objects are gone')
-  assert.equal(await sweepRetiredAgentDocuments({ prisma, files }, 50, scope), 1)
+  await retryDue()
+  assert.equal(await sweepRetiredAgentDocuments({ prisma, files }, 50, scope), 0)
   assert.equal(await read(target.attachment.storageKey), null)
   assert.equal(await prisma.attachment.count({ where: { id: target.attachment.id } }), 0)
   assert.ok((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: target.page.id } })).deletedAt)

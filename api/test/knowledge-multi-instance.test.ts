@@ -82,6 +82,7 @@ const inertFileService = {
   openDownload: async () => null,
   delete: async () => true,
   purgeKnowledgePageFiles: async () => undefined,
+    scheduleKnowledgePageFileCleanup: async () => undefined,
   purgeEmailMessageFiles: async () => undefined,
   checkQuota: async () => ({ allowed: true }),
   currentUsage: async () => ({ usedBytes: 0n, limitBytes: null }),

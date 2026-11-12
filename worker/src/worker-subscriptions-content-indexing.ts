@@ -131,6 +131,7 @@ export const registerContentIndexingSubscriptions = (
     realtime: realtimeTransport,
     createPage: spreadsheetProvider.createPage,
     addFileVersion: spreadsheetProvider.addFileVersion,
+    addSpreadsheetVersionInTransaction: spreadsheetProvider.addSpreadsheetVersionInTransaction,
   }
 
   subscribe(

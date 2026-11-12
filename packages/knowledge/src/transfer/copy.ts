@@ -154,7 +154,7 @@ export const planTransferCopy = async (
     const source = await tx.knowledgePage.findUnique({
       where: { id: node.id },
       select: {
-        title: true, summary: true, metadata: true, kind: true, status: true,
+        title: true, summary: true, metadata: true, metadataDisclosure: true, kind: true, status: true,
         position: true, labels: { select: { name: true, normalizedName: true } },
       },
     })
@@ -183,6 +183,7 @@ export const planTransferCopy = async (
         title: source.title,
         summary: source.summary,
         metadata: copiedMetadata(source.metadata) ?? Prisma.DbNull,
+        metadataDisclosure: source.metadataDisclosure ?? Prisma.DbNull,
         kind: source.kind,
         status: source.status,
         parentPageId,

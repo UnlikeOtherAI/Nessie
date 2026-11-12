@@ -208,3 +208,5 @@ export {
   type SpreadsheetAction,
   type SpreadsheetReplaceResult,
 } from './writes.js'
+
+export { readSpreadsheetImportBytes } from './import-bytes.js'

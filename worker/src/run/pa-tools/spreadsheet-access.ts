@@ -63,6 +63,7 @@ export const spreadsheetServiceFor = (
     fileService: fileServiceFor(context.prisma),
     // The run's own provider, so a version an agent's edit produces carries the
     // run's disclosure basis and is indexed exactly as any other page's is.
+    createPageInTransaction: (tx, input) => provider.createPageInTransaction(tx, input),
     createPage: (input) => provider.createPage(input),
     addFileVersion: (input) => provider.addFileVersion(input),
     publish: async (event, input) => {

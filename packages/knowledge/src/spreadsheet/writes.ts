@@ -11,7 +11,6 @@ import {
   formatRange,
   manageTabs,
   remapFilters,
-  replaceInWorkbook,
   restructure,
   sortRange,
   writeRange,
@@ -27,6 +26,7 @@ import {
   type WriteRangeInput,
 } from '@nessie/spreadsheet'
 import type { LedgerAttribution } from '@nessie/runtime'
+import { replaceInWorkbookBounded } from './isolated-find.js'
 import type { Prisma } from '@prisma/client'
 
 import { applySpreadsheetBatch, type ApplySpreadsheetBatchResult } from './apply.js'
@@ -309,9 +309,7 @@ export const replaceInSpreadsheet = async (
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
     const workbook = await modelAtHead(deps, tx as never, head)
-    // Performed on the cached model; its diffs are discarded with the send
-    // queue when the write door flushes at head. The counts are what matters.
-    return replaceInWorkbook(workbook.model, input.options)
+    return replaceInWorkbookBounded(workbook.model, input.options)
   })
 
   if (preview.replaced.length === 0) {
@@ -342,8 +340,8 @@ export const replaceInSpreadsheet = async (
       attribution: input.attribution,
       source: {
         kind: 'server',
-        mutate: (model) => {
-          outcome = replaceInWorkbook(model, input.options)
+        mutate: async (model) => {
+          outcome = await replaceInWorkbookBounded(model, input.options)
           return outcome.summary
         },
       },

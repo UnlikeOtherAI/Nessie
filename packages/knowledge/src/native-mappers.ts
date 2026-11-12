@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { metadataDisclosureOf } from './page-metadata-disclosure.js'
 import type {
   KnowledgePageRecord,
   KnowledgePageVersionRecord,
@@ -124,6 +125,7 @@ export const mapSpace = (space: SpaceRow): KnowledgeSpaceRecord => ({
 })
 
 export const mapPage = (page: PageMappingRow): KnowledgePageRecord => ({
+  metadataDisclosure: metadataDisclosureOf(page.metadataDisclosure),
   id: page.id,
   spaceId: page.spaceId,
   title: page.title,

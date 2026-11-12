@@ -13,6 +13,7 @@ import { searchNativePages } from './native-search.js'
 import { searchNativePagesHybrid } from './native-search-hybrid.js'
 import {
   addFileVersion,
+  addFileVersionInTransaction,
   createPage,
   fetchPage,
   getMutablePage,
@@ -39,6 +40,8 @@ import type {
   KnowledgePageTreeNode,
   KnowledgeProvider,
   CreatePageInput,
+  AddFileVersionInput,
+  KnowledgePageVersionRecord,
   KnowledgePageRecord,
   ListPagesInput,
   MovePageInput,
@@ -258,6 +261,8 @@ const publishPage = async (
   })
 
 export type NativeKnowledgeProvider = KnowledgeProvider & {
+  addSpreadsheetVersionInTransaction: (tx: Prisma.TransactionClient, input: AddFileVersionInput)
+    => Promise<KnowledgePageVersionRecord | null>
   createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
   /** Undo one archive operation (`native-page-archive.ts`). */
   restoreArchivedPage: (
@@ -281,6 +286,12 @@ export const createNativeKnowledgeProvider = (
     archivePage(prisma, organizationId, pageId, archiveOptions),
   archiveSpace: (organizationId, spaceId, spaceOptions) => archiveSpace(prisma, organizationId, spaceId, spaceOptions),
   createPage: (input) => createPage(prisma, options, input),
+  addSpreadsheetVersionInTransaction: async (tx, input) => {
+    const page = await tx.knowledgePage.findFirst({ where: { id: input.pageId,
+      organizationId: input.organizationId, kind: 'spreadsheet' }, select: { id: true } })
+    if (!page) throw new KnowledgeConflictError('Spreadsheet not found')
+    return addFileVersionInTransaction(tx, options, input, null)
+  },
   createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
   createSpace: (input) => createSpace(prisma, input),
   getPage: fetchPage.bind(null, prisma),

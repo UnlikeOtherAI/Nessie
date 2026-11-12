@@ -2,9 +2,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import type { FileService } from '@nessie/runtime'
 
-/** Deleted homes are durable work: only completed file cleanup tombstones a page. */
+/** Deleted homes retain work until their page is archived and exact attachment cleanup has been recorded. */
 export const sweepRetiredAgentDocuments = async (deps: {
-  prisma: PrismaClient; files: Pick<FileService, 'purgeKnowledgePageFiles'>;
+  prisma: PrismaClient; files: Pick<FileService, 'scheduleKnowledgePageFileCleanup' | 'retryFileDeletions'>;
 }, limit = 50, scope?: { organizationId: string; agentId: string }): Promise<number> => {
   const pages = await deps.prisma.$queryRaw<{ id: string; organizationId: string; agentId: string }[]>(Prisma.sql`
     SELECT p.id, p.organization_id AS "organizationId", s.owner_agent_id AS "agentId"
@@ -24,21 +24,27 @@ export const sweepRetiredAgentDocuments = async (deps: {
   let completed = 0
   for (const page of pages) {
     try {
-      await deps.files.purgeKnowledgePageFiles(page.id, page.organizationId, {
-        actorType: 'service', actorId: page.agentId, agentId: page.agentId,
-        organizationId: page.organizationId, systemComponent: 'agent-document-retirement',
+      const retired = await deps.prisma.$transaction(async tx => {
+        const changed = await tx.knowledgePage.updateMany({
+          where: { id: page.id, organizationId: page.organizationId,
+            space: { deletedAt: { not: null }, ownerAgentId: page.agentId, ownerAgent: { deletedAt: { not: null } } } },
+          data: { deletedAt: new Date(), status: 'archived' },
+        })
+        if (!changed.count) return false
+        await deps.files.scheduleKnowledgePageFileCleanup(tx, [page.id], page.organizationId, {
+          actorType: 'service', actorId: page.agentId, agentId: page.agentId,
+          organizationId: page.organizationId, systemComponent: 'agent-document-retirement',
+        })
+        return true
       })
-      await deps.prisma.knowledgePage.updateMany({
-        where: { id: page.id, organizationId: page.organizationId,
-          space: { deletedAt: { not: null }, ownerAgentId: page.agentId, ownerAgent: { deletedAt: { not: null } } } },
-        data: { deletedAt: new Date(), status: 'archived' },
-      })
+      if (!retired) continue
       completed++
     } catch {
       // The next sweep retries the same page. Never clear work on failure.
       console.warn('[agent-documents] file cleanup pending', { pageId: page.id })
     }
   }
+  await deps.files.retryFileDeletions()
   return completed
 }
 

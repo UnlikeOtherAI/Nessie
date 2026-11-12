@@ -2,14 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, ensureMyDocsSpace } from '@nessie/knowledge'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
-import { registerKnowledgeShareRoutes } from '../src/routes/knowledge-shares.js'
-import { registerKnowledgeSharedWithMeRoutes } from '../src/routes/knowledge-shared-with-me.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { seed, teardown, buildApp, dataOf, errorCode } from './knowledge-shares-support.js'
 
 /**
  * Person-to-person sharing, against a real database with three actors: the
@@ -28,126 +22,33 @@ import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type Seed = {
-  granteeId: string
-  organizationId: string
-  ownerId: string
-  personalSpaceId: string
-  prisma: PrismaClient
-  projectId: string
-  teamId: string
-  projectSpaceId: string
-  strangerId: string
-  userIds: string[]
-}
-
-const seed = async (): Promise<Seed> => {
-  const prisma = new PrismaClient()
-  const organizationId = randomUUID()
-  const ownerId = randomUUID()
-  const granteeId = randomUUID()
-  const strangerId = randomUUID()
-  const userIds = [ownerId, granteeId, strangerId]
-
-  await prisma.organization.create({ data: { id: organizationId, name: `kb-shares-${organizationId}` } })
-  await prisma.user.createMany({
-    data: userIds.map((id, index) => ({
-      id,
-      email: `${id}@kb-shares.test`,
-      displayName: ['Olivia Owner', 'Greta Grantee', 'Sam Stranger'][index],
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId, userId: ownerId, role: 'owner' },
-      { organizationId, userId: granteeId, role: 'member' },
-      { organizationId, userId: strangerId, role: 'member' },
-    ],
-  })
-  const project = await prisma.project.create({ data: { organizationId, name: 'Shares' } })
-  const team = await prisma.team.create({ data: { name: 'Shares', projectId: project.id } })
-  await prisma.projectMember.createMany({
-    data: userIds.map((userId) => ({ projectId: project.id, userId, role: 'member' as const })),
-  })
-  await seedDefaultPolicies(prisma, organizationId, ownerId)
-
-  const personal = await ensureMyDocsSpace(prisma, {
-    organizationId,
-    projectId: project.id,
-    teamId: team.id,
-    userId: ownerId,
-  })
-  const projectSpace = await prisma.knowledgeSpace.create({
-    data: {
-      name: 'Project documents',
-      organizationId,
-      projectId: project.id,
-      visibility: 'project',
-      createdBy: ownerId,
-      metadata: { projectDocuments: true },
-    },
-    select: { id: true },
-  })
-
-  return {
-    granteeId,
-    organizationId,
-    ownerId,
-    personalSpaceId: personal.spaceId,
-    prisma,
-    projectId: project.id,
-    projectSpaceId: projectSpace.id,
-    strangerId,
-    teamId: team.id,
-    userIds,
-  }
-}
-
-const teardown = async (seeded: Seed): Promise<void> => {
-  await seeded.prisma.organization.deleteMany({ where: { id: seeded.organizationId } })
-  await seeded.prisma.user.deleteMany({ where: { id: { in: seeded.userIds } } })
-  await seeded.prisma.$disconnect()
-}
-
-type ActorName = 'owner' | 'grantee' | 'stranger'
-
-const buildApp = (seeded: Seed) => {
-  const contextFor = (userId: string, role: 'member' | 'owner'): AuthorizedActionContext => ({
-    actionContext: { requestId: `kb-shares-${userId}` },
-    actor: { actorId: userId, actorType: 'user', roles: [role] },
-    tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId },
-  }) as AuthorizedActionContext
-
-  const actors = new Map<string, AuthorizedActionContext>([
-    ['owner', contextFor(seeded.ownerId, 'owner')],
-    ['grantee', contextFor(seeded.granteeId, 'member')],
-    ['stranger', contextFor(seeded.strangerId, 'member')],
-  ])
-  const app = Fastify({ logger: false })
-  const deps = {
-    prisma: seeded.prisma,
-    knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
-    // Archiving purges the page's stored files first; no test page has any.
-    fileService: { purgeKnowledgePageFiles: async () => undefined },
-    requireActorContext: (request: { headers: Record<string, unknown> }) => {
-      const actor = request.headers['x-kb-shares-actor']
-      return typeof actor === 'string' ? actors.get(actor) : undefined
-    },
-  } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1]
-  registerKnowledgeBaseRoutes(app, deps)
-  registerKnowledgeShareRoutes(app, deps)
-  registerKnowledgeSharedWithMeRoutes(app, deps)
-
-  const as = (actor: ActorName, input: Parameters<typeof app.inject>[0]) => app.inject({
-    ...input,
-    headers: { ...input.headers, 'x-kb-shares-actor': actor },
-  })
-  return { app, as }
-}
-
-const dataOf = <T>(response: { json: () => unknown }): T => (response.json() as { data: T }).data
-const errorCode = (response: { json: () => unknown }): string =>
-  (response.json() as { error: { code: string } }).error.code
+dbTest('share management and self-removal cannot cross the selected team', async () => {
+  const seeded = await seed()
+  const { app, as } = buildApp(seeded)
+  try {
+    const otherProject = await seeded.prisma.project.create({ data: { organizationId: seeded.organizationId, name: 'Other' } })
+    const otherTeam = await seeded.prisma.team.create({ data: { projectId: otherProject.id, name: 'Other' } })
+    const provider = createNativeKnowledgeProvider(seeded.prisma)
+    const page = await provider.createPage({ organizationId: seeded.organizationId, spaceId: seeded.personalSpaceId,
+      title: 'Private', body: 'Owner document', authorId: seeded.ownerId, authorType: 'user', createdBy: seeded.ownerId })
+    const url = `/api/knowledge-base/pages/${page.id}/shares`
+    const shared = await as('owner', { method: 'POST', url, payload: { granteeUserId: seeded.granteeId } })
+    assert.equal(shared.statusCode, 201, shared.body)
+    for (const actor of ['owner', 'grantee', 'stranger'] as const) {
+      for (const method of ['GET', 'POST', 'PATCH', 'DELETE'] as const) {
+        const response = await as(actor, { method,
+          url: method === 'PATCH' || method === 'DELETE' ? `${url}/${seeded.granteeId}` : url,
+          headers: { 'x-test-team': otherTeam.id },
+          ...(method === 'POST' ? { payload: { granteeUserId: seeded.strangerId } } : {}),
+          ...(method === 'PATCH' ? { payload: { access: 'edit' } } : {}),
+        })
+        assert.equal(response.statusCode, 404, `${actor} ${method}: ${response.body}`)
+      }
+    }
+    const legitimate = await as('owner', { method: 'GET', url })
+    assert.equal(legitimate.statusCode, 200, legitimate.body)
+  } finally { await app.close(); await teardown(seeded) }
+})
 
 dbTest('a page share reaches one subtree, for one person, and never becomes a space grant', async () => {
   const seeded = await seed()

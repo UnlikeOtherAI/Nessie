@@ -1,5 +1,8 @@
 # Focused verification gates
 
+Document transformations, folder metadata disclosure, deletion recovery and bounded
+spreadsheet operations: [ownership, focused gates and browser flows](document-transformation-safety.md).
+
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables

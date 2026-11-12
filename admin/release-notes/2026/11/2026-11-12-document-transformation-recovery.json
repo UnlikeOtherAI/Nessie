@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep document transformations private and recover interrupted file work",
+  "changes": [
+    "Extracted files, folders and converted spreadsheets retain their source access restrictions. Sharing and transfer status respect the selected team.",
+    "Archive extraction and spreadsheet imports resume without duplicating results. Deleted document files retain cleanup work until storage and accounting finish.",
+    "Spreadsheet regular-expression searches have an execution limit, and failed edits leave the last committed workbook intact."
+  ]
+}

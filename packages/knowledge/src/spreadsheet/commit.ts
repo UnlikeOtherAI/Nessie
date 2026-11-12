@@ -56,6 +56,7 @@ export type SpreadsheetBatchSource =
        * around them (a nested resume would evaluate mid-batch).
        */
       mutate: (model: SpreadsheetEngineModel) => SpreadsheetBatchSummary | void
+        | Promise<SpreadsheetBatchSummary | void>
     }
 
 export type CommitBatchInput = {
@@ -211,7 +212,7 @@ export const commitSpreadsheetBatch = async (
         // Drain anything a previous caller left behind so this batch carries
         // only its own work.
         workbook.native.flushSendQueue()
-        const produced = input.source.mutate(workbook.model)
+        const produced = await input.source.mutate(workbook.model)
         if (produced) effective = produced
         diffs = workbook.native.flushSendQueue()
       }
@@ -315,16 +316,19 @@ export const commitSpreadsheetBatch = async (
       headSeq: seq,
       sheetNames,
       snapshotBytes,
+      workbook,
+      engineVersion: head.engineVersion,
     }
   }, SPREADSHEET_TRANSACTION_OPTIONS)
 
   // After COMMIT, outside the lock: the cached model now stands at this seq.
-  if (!committed.replayed && !committed.noop) {
-    deps.cache.commit(
-      input.pageId,
-      committed.headSeq,
-      committed.snapshotBytes?.byteLength,
-    )
+  if ('workbook' in committed && committed.workbook) {
+    deps.cache.set(input.pageId, {
+      workbook: committed.workbook,
+      seq: committed.headSeq,
+      engineVersion: committed.engineVersion,
+      bytes: committed.snapshotBytes?.byteLength ?? committed.workbook.model.toBytes().byteLength,
+    })
   }
 
   return {

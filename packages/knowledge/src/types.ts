@@ -1,7 +1,8 @@
+import type { CreatePageInput, AddFileVersionInput } from './page-creation-inputs.js'
+export type { CreatePageInput, AddFileVersionInput } from './page-creation-inputs.js'
 import type {
   KnowledgeIndexingState,
   KnowledgePageKind,
-  KnowledgeInferenceOrigin,
   KnowledgePageTransferState,
 } from '@nessie/schemas'
 
@@ -153,6 +154,8 @@ export type KnowledgeSpaceRecord = KnowledgeScopeInput & {
 }
 
 export type KnowledgePageRecord = KnowledgeScopeInput & {
+  /** Immutable lineage for names/metadata, including folders with no versions. */
+  metadataDisclosure?: KnowledgePageVersionDisclosureInput | null
   /** Readable published content only; newer metadata/history and mutations are not admitted. */
   publishedReadOnly?: boolean
   id: string
@@ -342,73 +345,6 @@ export type UpdateSpaceInput = Partial<{
   writeRestricted: boolean
 }>
 
-export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosureInput & {
-  /** Internal explicit indexing choice. Null retains deterministic projection but enqueues no AI indexing. */
-  inferenceOrigin?: KnowledgeInferenceOrigin | null
-  /** Internal durable-effect identity. Routes never accept a caller-selected page id. */
-  id?: string
-  authorId: string
-  authorType: KnowledgeAuthorType
-  body?: string | null
-  bodyRef?: string | null
-  documentRole?: KnowledgeDocumentRole
-  // For file nodes: kind = 'file' and the v1 version is backed by this attachment.
-  kind?: KnowledgePageKind
-  attachmentId?: string | null
-  changeComment?: string | null
-  origin?: KnowledgeDocumentOrigin
-  trust?: KnowledgeDocumentTrust
-  createdBy: string
-  labels?: string[]
-  metadata?: Record<string, unknown> | null
-  parentPageId?: string | null
-  position?: number
-  spaceId: string
-  summary?: string | null
-  title: string
-  // Binds the created page to a ticket (Task.id). Loose envelope column, no FK.
-  taskId?: string | null
-  /** The computer whose folder sync made this write: the change journal's echo key. */
-  actorExecutorId?: string | null
-}
-
-// Add a new version to a file node, backed by a freshly stored attachment.
-export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
-  /** Internal captured spreadsheet saving admission; not a tool/wire argument. */
-  /** Null means a spreadsheet's saved head had no admitted origin. */
-  inferenceOrigin?: KnowledgeInferenceOrigin | null
-  organizationId: string
-  pageId: string
-  attachmentId: string
-  authorId: string
-  authorType: KnowledgeAuthorType
-  changeComment?: string | null
-  origin?: KnowledgeDocumentOrigin
-  trust?: KnowledgeDocumentTrust
-  // A downloaded Markdown editor pins the file version it edited. Ordinary
-  // upload remains append-only without this optional compare-and-swap fence.
-  expectedLatestVersionId?: string
-  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
-  versionIntent?: VersionIntent
-  /**
-   * The searchable projection of the attachment, and its content identity.
-   *
-   * **Honoured only for a `spreadsheet` page**, and refused for every other
-   * kind. FileService bytes are the authority for a file node's body, which is
-   * why the provider derives the Markdown projection itself rather than
-   * trusting caller text next to an attachment id. A spreadsheet has no such
-   * path: its body is a projection of the *engine's* workbook, which nothing
-   * downstream of the stored xlsx can reproduce, and its identity is the
-   * canonical projection's hash rather than a hash of the bytes — `toBytes()`
-   * is not byte-deterministic, so an unchanged workbook would hash differently
-   * on every save (decisions.md §"Spike A").
-   */
-  body?: string | null
-  sourceContentHash?: string | null
-  /** The computer whose folder sync made this write: the change journal's echo key. */
-  actorExecutorId?: string | null
-}
-
 /**
  * The page's file version after the save, and bytes no version names any
  * more — the open version's when an autosave replaced it, or the upload's own
@@ -483,13 +419,15 @@ export type PublishPageInput = {
 }
 
 /**
- * How a page is archived. `purgeFiles` (default true) frees the subtree's
- * stored bytes now — through `purgePageFiles` when given; the Documents delete
- * route purges them itself before archiving. Folder sync archives with
+ * How a page is archived. `scheduleFileCleanup` records the exact locked
+ * subtree's cleanup in the archive transaction; storage deletes bytes later.
+ * The optional legacy purge callback only runs after commit. Folder sync uses
  * `purgeFiles: false` so the bytes outlive the archive for the retention
  * window (plan D-3) and a sweep purges them later.
  */
 export type ArchivePageOptions = {
+  /** Durable cleanup intent for the exact locked archive set, before COMMIT. */
+  scheduleFileCleanup?: (tx: import('@prisma/client').Prisma.TransactionClient, pageIds: readonly string[]) => Promise<void>
   actor?: KnowledgeChangeActor
   /** Names this archive operation (stamped on every page it archives); a fresh id when absent. */
   operationId?: string

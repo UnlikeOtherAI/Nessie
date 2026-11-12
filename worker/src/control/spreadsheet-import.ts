@@ -44,6 +44,7 @@ export type SpreadsheetImportDeps = {
   cache: SpreadsheetModelCache
   realtime?: PgRealtimeTransport
   createPage: Parameters<typeof createSpreadsheetService>[0]['createPage']
+  addSpreadsheetVersionInTransaction: Parameters<typeof createSpreadsheetService>[0]['addSpreadsheetVersionInTransaction']
   addFileVersion: Parameters<typeof createSpreadsheetService>[0]['addFileVersion']
 }
 
@@ -60,10 +61,9 @@ export const executeSpreadsheetImportJob = async (
     where: { pageId: payload.pageId, organizationId: payload.organizationId },
     select: { headSeq: true },
   })
-  // The page was deleted, or a retry arrived after the import already landed.
-  // `headSeq > 0` means a batch is on the journal, and the only batch a staged
-  // page can have is this import's own.
-  if (!head || Number(head.headSeq) > 0) return { versionId: null }
+  // A landed journal batch may still need its durable version after interruption.
+  // The import service resumes by its own client operation id.
+  if (!head) return { versionId: null }
 
   const actor = await resolveActor(deps.prisma, payload)
   const service = createSpreadsheetService({
@@ -72,6 +72,7 @@ export const executeSpreadsheetImportJob = async (
     cache: deps.cache,
     createPage: deps.createPage,
     addFileVersion: deps.addFileVersion,
+    addSpreadsheetVersionInTransaction: deps.addSpreadsheetVersionInTransaction,
     ...(deps.realtime
       ? {
           publish: async (event, input) => {

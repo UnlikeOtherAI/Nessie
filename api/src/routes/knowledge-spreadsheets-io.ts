@@ -1,12 +1,12 @@
 import type { FastifyInstance } from 'fastify'
 import {
   SPREADSHEET_IMPORT_LIMITS,
+  pinKnowledgeTransformationSource,
   exportSpreadsheet,
   stageFileConversion,
   stageSpreadsheetImport,
   type XlsxImportWarning,
 } from '@nessie/knowledge'
-import { enqueueQueueJob } from '@nessie/db'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -47,10 +47,12 @@ import {
  */
 
 /**
- * The worker topic the parse rides. Declared here beside its only publisher;
+ * The worker topic the parse rides. The transactional staging service publishes it;
  * `worker/src/control/spreadsheet-import.ts` is its only consumer.
  */
 export const SPREADSHEET_IMPORT_TOPIC = 'spreadsheet.import'
+
+const CreationKeySchema = z.string().uuid().optional()
 
 const ImportQuerySchema = z.object({
   title: z.string().min(1).max(512).optional(),
@@ -77,34 +79,11 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
   const { service, access } = context
   const { buildViewer, accessPageSpace, accessSpaceForPageCreate } = access
 
-  /**
-   * Hand the parse to the worker. Enqueued *after* the page and the upload
-   * committed, so a job can never name a page that does not exist; a failed
-   * enqueue leaves an empty spreadsheet and a stored upload, which the retry
-   * (or a second convert) finishes — never a half-parsed workbook.
-   */
-  const enqueueImport = async (
-    actorContext: Parameters<typeof spreadsheetActorFor>[1],
-    staged: { page: { id: string }; attachmentId: string },
-    filename: string,
-  ): Promise<void> => {
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: `sheet-import:${staged.page.id}:${staged.attachmentId}`,
-      topic: SPREADSHEET_IMPORT_TOPIC,
-      payload: {
-        organizationId: actorContext.tenant.organizationId,
-        pageId: staged.page.id,
-        attachmentId: staged.attachmentId,
-        filename,
-        actorId: actorContext.actor.actorId,
-        actorType: actorContext.actor.actorType === 'agent' ? 'agent' : 'user',
-      },
-    })
-  }
-
   app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const creationKey = CreationKeySchema.safeParse(request.headers['idempotency-key'])
+    if (!creationKey.success) return sendApiError(reply, 400, 'INVALID_REQUEST', 'Invalid creation key')
     const query = parseInput(ImportQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
@@ -143,8 +122,14 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         actor: await spreadsheetActorFor(deps, actorContext),
         attribution: spreadsheetAttribution(actorContext),
         createdBy: actorContext.actor.actorId,
+        creationKey: creationKey.data,
+        revalidate: async () => {
+          const fresh = await buildViewer(actorContext)
+          if (!await accessSpaceForPageCreate(actorContext, spaceId, fresh, query.parentPageId ?? null, reply)) {
+            throw new Error('Import destination access changed')
+          }
+        },
       })
-      await enqueueImport(actorContext, staged, filename)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'kb.spreadsheet.imported',
@@ -170,6 +155,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         }),
       )
     } catch (error) {
+      if (reply.sent) return reply
       return sendSpreadsheetError(reply, error)
     }
   })
@@ -177,6 +163,8 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
   app.post('/api/knowledge-base/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const creationKey = CreationKeySchema.safeParse(request.headers['idempotency-key'])
+    if (!creationKey.success) return sendApiError(reply, 400, 'INVALID_REQUEST', 'Invalid creation key')
     const body = parseInput(ConvertBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
@@ -206,14 +194,27 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     ) return reply
 
     try {
+      const history = await access.provider.listVersions(actorContext.tenant.organizationId, pageId)
+      const version = history.find(row => row.id === source.latestVersion?.id)
+      if (!version?.attachmentId || !access.canReadVersion(viewer, version)) {
+        return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Source version not found')
+      }
       const staged = await stageFileConversion(service, {
+        source: pinKnowledgeTransformationSource(source, version, history),
+        creationKey: creationKey.data,
+        revalidate: async () => {
+          const fresh = await buildViewer(actorContext)
+          if (!await accessPageSpace(actorContext, source, fresh, 'write', reply)
+            || !await accessSpaceForPageCreate(actorContext, source.spaceId, fresh, source.parentPageId, reply)) {
+            throw new Error('Conversion access changed')
+          }
+        },
         organizationId: actorContext.tenant.organizationId,
         pageId,
         actor: await spreadsheetActorFor(deps, actorContext),
         attribution: spreadsheetAttribution(actorContext),
         ...(body.title ? { title: body.title } : {}),
       })
-      await enqueueImport(actorContext, staged, staged.filename)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'kb.spreadsheet.imported',
@@ -235,6 +236,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         }),
       )
     } catch (error) {
+      if (reply.sent) return reply
       return sendSpreadsheetError(reply, error)
     }
   })
@@ -271,6 +273,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         )
         .send(rendition.bytes)
     } catch (error) {
+      if (reply.sent) return reply
       return sendSpreadsheetError(reply, error)
     }
   })

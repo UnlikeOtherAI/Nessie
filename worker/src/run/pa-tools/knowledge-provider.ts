@@ -3,7 +3,7 @@ import {
   knowledgeEmbeddingJobKey,
   mergeVersionDisclosure,
   type KnowledgePageVersionDisclosureInput,
-  type KnowledgeProvider,
+  type NativeKnowledgeProvider,
 } from '@nessie/knowledge'
 import {
   KNOWLEDGE_EMBED_TOPIC,
@@ -65,7 +65,7 @@ export const mergeCurrentWorkerVersionDisclosure = (
 export const createWorkerKnowledgeProvider = (
   context: BuiltinToolRuntimeContext,
   operation?: { boardResearchDossier: BoardResearchDossierOperation },
-): KnowledgeProvider => {
+): NativeKnowledgeProvider => {
   const native = createNativeKnowledgeProvider(context.prisma, {
     onPackageChanged: async event => {
       await context.realtimeTransport.publishDocumentEphemeral(event.pageId, event.organizationId, 'package.changed', {
@@ -116,6 +116,9 @@ export const createWorkerKnowledgeProvider = (
   return {
     ...native,
     addFileVersion: (input) => native.addFileVersion({ ...input, ...withRunDisclosure(input) }),
+    createPageInTransaction: (tx, input) => native.createPageInTransaction(tx, {
+      ...input, ...withRunDisclosure(input),
+    }),
     createPage: (input) => native.createPage({ ...input, ...withRunDisclosure(input) }),
     restoreVersion: (input) => native.restoreVersion({ ...input, ...withRunDisclosure(input) }),
     updatePage: (pageId, input) => native.updatePage(pageId, {

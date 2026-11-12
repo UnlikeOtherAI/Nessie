@@ -95,10 +95,16 @@ export const archivePage = async (
   // left its documents live under a parent nobody could open — still found by
   // search, Latest and the agents' tools, and still holding storage.
   const planned = await archivablePageIds(prisma, organizationId, pageId)
-  if (options.purgeFiles !== false && options.purgePageFiles) {
-    for (const id of planned) await options.purgePageFiles(id)
+  const archived = await prisma.$transaction(async tx => {
+    const result = await archiveLockedSubtree(tx, organizationId, pageId, planned, options)
+    if (result && options.purgeFiles !== false) {
+      await options.scheduleFileCleanup?.(tx, result.archivedPageIds)
+    }
+    return result
+  })
+  if (archived && options.purgeFiles !== false && options.purgePageFiles) {
+    for (const id of archived.archivedPageIds) await options.purgePageFiles(id)
   }
-  await prisma.$transaction((tx) => archiveLockedSubtree(tx, organizationId, pageId, planned, options))
   return fetchPage(prisma, organizationId, pageId)
 }
 
@@ -110,7 +116,7 @@ export class KnowledgeArchiveSubtreeChangedError extends Error {
   }
 }
 
-export type ArchivePageInTransactionOptions = Omit<ArchivePageOptions, 'purgeFiles' | 'purgePageFiles'> & {
+export type ArchivePageInTransactionOptions = Omit<ArchivePageOptions, 'purgeFiles' | 'purgePageFiles' | 'scheduleFileCleanup'> & {
   /**
    * The live descendants the caller planned on. Counted again under the tree
    * lock; a difference throws `KnowledgeArchiveSubtreeChangedError` and the

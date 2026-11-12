@@ -43,6 +43,7 @@ export const getMutablePage = async (
       openVersionId: true,
       revision: true,
       summary: true,
+      metadataDisclosure: true,
       kind: true,
       taskId: true,
       title: true,

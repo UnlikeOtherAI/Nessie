@@ -1,17 +1,9 @@
-import { createHash } from 'node:crypto'
-import type { Prisma, PrismaClient, KnowledgePageCreationReceipt } from '@prisma/client'
+import { Prisma, type PrismaClient, type KnowledgePageCreationReceipt } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import { canonicalExecutorJson, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AuthorizedActionContext } from '@nessie/schemas'
+import { knowledgeCreationHashes, lockKnowledgeCreation as lockCreationScope } from '@nessie/knowledge'
+export { knowledgeCreationHashes } from '@nessie/knowledge'
 import type { CreatePageInput, KnowledgePageRecord, NativeKnowledgeProvider } from '@nessie/knowledge'
-
-export const knowledgeCreationHashes = (body: Record<string, unknown>) => {
-  const parsed = JSON.parse(JSON.stringify(body)) as Record<string, unknown>
-  const content = { ...parsed }
-  delete content.parentPageId
-  delete content.position
-  const hash = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
-  return { inputHash: hash(parsed), contentHash: hash(content) }
-}
 
 export const knowledgeCreationScope = (actor: AuthorizedActionContext, spaceId: string, key: string) => ({
   organizationId: actor.tenant.organizationId.toLowerCase(), teamId: selectedTeamIdOf(actor.tenant).toLowerCase(),
@@ -27,12 +19,6 @@ export const knowledgeCreationEnvelope = (receipt: KnowledgePageCreationReceipt)
 export const findKnowledgeCreationReceipt = (
   prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext, spaceId: string, key: string,
 ) => prisma.knowledgePageCreationReceipt.findFirst({ where: knowledgeCreationScope(actor, spaceId, key) })
-
-const lockCreationScope = async (
-  tx: Prisma.TransactionClient, scope: ReturnType<typeof knowledgeCreationScope>,
-): Promise<void> => {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${canonicalExecutorJson(scope)}, 0))`
-}
 
 /** An unknown outcome waits behind the original write before reporting absence. */
 export const readKnowledgeCreationReceipt = (
@@ -63,13 +49,18 @@ export const createKnowledgePageWithReceiptInTransaction = async (
   const hashes = knowledgeCreationHashes(body)
   await lockCreationScope(tx, scope)
   const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
-  if (existing) return { receipt: existing, page: null,
+  if (existing && (existing.createdRevision > 0 || existing.inputHash !== hashes.inputHash
+    || existing.stagedAttachments === null)) return { receipt: existing, page: null,
     kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' }
   const page = await provider.createPageInTransaction(tx, input)
-  const receipt = await tx.knowledgePageCreationReceipt.create({ data: {
+  const data = {
     ...scope, ...hashes, pageId: page.id, parentPageId: page.parentPageId,
     createdRevision: page.revision, createdVersionId: page.latestVersion?.id ?? null,
-  } })
+  }
+  const receipt = existing
+    ? await tx.knowledgePageCreationReceipt.update({ where: { id: existing.id },
+        data: { ...data, stagedAttachments: Prisma.DbNull, stagedAt: null } })
+    : await tx.knowledgePageCreationReceipt.create({ data })
   await onCreated(tx, page)
   return { receipt, page, kind: 'created' }
 }

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { createNativeKnowledgeProvider, ensureMyDocsSpace } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
@@ -12,9 +12,8 @@ import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 /**
  * The Finder's folder doorways, against the routes they call: "New folder
  * inside" is `POST /spaces/:id/pages` with the folder as `parentPageId`, and
- * Delete is `DELETE /pages/:id`. Delete promises "Everything inside it will
- * be deleted too. Uploaded files are removed from storage straight away", so
- * the route must archive and purge the whole subtree, not the folder row.
+ * Delete is `DELETE /pages/:id`. The route archives the entire subtree and
+ * records its durable file cleanup in the same transaction.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -46,7 +45,11 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
   registerKnowledgeBaseRoutes(app, {
     prisma,
     knowledgeProvider: createNativeKnowledgeProvider(prisma),
-    fileService: { purgeKnowledgePageFiles: async (pageId: string) => { purged.push(pageId) } },
+    fileService: { scheduleKnowledgePageFileCleanup: async (tx: Prisma.TransactionClient, pageIds: string[]) => {
+      const pending = await tx.knowledgePage.count({ where: { id: { in: pageIds }, status: { not: 'archived' } } })
+      assert.equal(pending, 0, 'archive commits with cleanup intent; storage cannot delete live files')
+      purged.push(...pageIds)
+    } },
     requireActorContext: () => actor,
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   t.after(() => app.close())

@@ -3,6 +3,7 @@ import type { DisclosureViewer } from '@nessie/runtime'
 import { mapPage, mapVersion } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
+import { canReadPageMetadata } from './page-metadata-disclosure.js'
 import { publishedPageProjection } from './published-page-projection.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { readablePageTree } from './readable-page-tree.js'
@@ -102,6 +103,7 @@ export const listNativePageSummaries = async (
   })
   const publishedById = new Map(captions.map(version => [version.id, mapVersion(version)]))
   const readable = await Promise.all(pages.map(async page => {
+    if (!canReadPageMetadata(page, input.disclosureViewer ?? null)) return null
     if (!restricted.has(page.id)) return page
     if (input.publishedProjection === false || !input.disclosureViewer) return null
     const published = page.publishedVersionId ? publishedById.get(page.publishedVersionId) : undefined

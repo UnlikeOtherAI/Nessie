@@ -7,7 +7,8 @@ import { replaceLabels } from './native-labels.js'
 import { versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
 import { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
-import { persistVersionDisclosure } from './version-disclosure.js'
+import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
+import { metadataDisclosureOf } from './page-metadata-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
 import { fetchPage } from './native-page-read.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
@@ -56,17 +57,21 @@ export const createPageInTransaction = async (
   }
   const space = await admitCreationSpace(tx, input)
   await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
+  let metadataDisclosure = mergeVersionDisclosure(isFolder ? input : undefined, input.metadataDisclosure)
+  let disclosure = mergeVersionDisclosure(metadataDisclosure, input)
+  await lockKnowledgeTreeMoves(tx, input.spaceId)
   if (input.parentPageId) {
     const parent = await tx.knowledgePage.findFirst({
       where: {
         id: input.parentPageId, organizationId: input.organizationId, spaceId: input.spaceId,
         deletedAt: null, status: { not: 'archived' }, kind: 'folder',
       },
-      select: { id: true },
+      select: { id: true, metadataDisclosure: true },
     })
     if (!parent) throw new KnowledgeConflictError('Parent must be a folder')
+    metadataDisclosure = mergeVersionDisclosure(metadataDisclosureOf(parent.metadataDisclosure), metadataDisclosure)
+    disclosure = mergeVersionDisclosure(metadataDisclosure, disclosure)
   }
-  await lockKnowledgeTreeMoves(tx, input.spaceId)
   const position = input.position ?? await nextKnowledgeSiblingPosition(tx, input.spaceId, input.parentPageId)
   const page = await tx.knowledgePage.create({
     data: {
@@ -74,6 +79,8 @@ export const createPageInTransaction = async (
       title: input.title,
       summary: input.summary ?? null,
       metadata: input.metadata as Prisma.InputJsonValue,
+      ...(metadataDisclosure.basisScopes.length || metadataDisclosure.disclosureSources.length
+        ? { metadataDisclosure: metadataDisclosure as Prisma.InputJsonValue } : {}),
       documentRole: input.documentRole ?? 'knowledge',
       kind: input.kind ?? 'document',
       // Folders have no publish step; spreadsheets are live workbooks whose
@@ -123,7 +130,7 @@ export const createPageInTransaction = async (
       include: versionInclude,
     })
     await persistVersionDisclosure(tx, {
-      disclosure: input,
+      disclosure,
       organizationId: input.organizationId,
       versionId: version.id,
     })

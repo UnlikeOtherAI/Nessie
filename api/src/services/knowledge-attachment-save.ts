@@ -57,6 +57,7 @@ export const saveChatAttachmentToDocs = async (
       organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
       isOrganizationAdmin: isAdminActor(actor), uoaIdentity: actor.actionContext.uoaIdentity,
       uoaTeamRoles: actor.actionContext.uoaTeamRoles,
+      sourceActor: actor,
     }))) {
     throw new KnowledgeAttachmentSaveError('SOURCE_NOT_FOUND', 'Chat attachment not found')
   }
