@@ -20,7 +20,7 @@ import { routeInferenceTo } from './inference-transport.fixture.js'
 // fake provider in for `globalThis.fetch`.
 beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
-test('provider-record Ledger URL signs complete identity after route resolution', async () => {
+test('a deployment-bound Ledger route signs complete identity after provider resolution', async () => {
   let queryCount = 0
   const prisma = {
     $queryRaw: async () => {
@@ -315,8 +315,8 @@ test('a Ledger catalog service without a compiled connector uses its chat-comple
 })
 
 // The composition that matters most for a signing deployment: an organization
-// provider record introduces the Ledger route (so the URL is only known after
-// route resolution) AND the originating user has no linked UOA identity. Signing
+// provider record selects the deployment-bound Ledger route AND the originating
+// user has no linked UOA identity. Signing
 // must fail closed — the request must never reach the wire on the bearer alone,
 // because falling back there is exactly the downgrade the split forbids.
 test('a signing deployment fails closed on an org-routed Ledger call with no UOA identity', async () => {

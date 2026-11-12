@@ -632,6 +632,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:provider-egress": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []

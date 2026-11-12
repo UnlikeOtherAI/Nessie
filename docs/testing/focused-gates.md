@@ -1,5 +1,32 @@
 # Focused verification gates
 
+## Provider destination egress
+
+With `DATABASE_URL` exported, run `pnpm exec turbo run test:provider-egress
+--filter=@nessie/config --filter=@nessie/runtime --filter=@nessie/worker
+--concurrency=1` on Maxis. This gate uses synthetic
+credentials and DNS, with a local HTTP wire fixture; it contacts no provider.
+It exercises OpenAI, compatible and DeepSeek chat, streaming, raw completion,
+health, and single/batch embeddings. It verifies dispatch-time DNS admission,
+pinned connection lookup, refusal of private/public/same-origin redirects,
+the real Undici handler exchange and preserved Ledger routing/idle clocks.
+It also covers credential selection after file/env/CLI overrides, compiled
+provider URL retargeting, explicit deployment URL/key pairs, the subscription
+authority seam, cross-origin embedding refusal and same-origin Ledger adapters.
+Provider-row unit fixtures do not prove PostgreSQL approval or admission.
+
+Use the existing Models configuration and conversation doorways on an isolated
+direct-provider installation for manual acceptance: check the provider, send a
+message, then repeat after a synthetic DNS refusal or redirect. Inspect the
+fixture's received requests and verify recovery after restoring its route.
+With a dummy installation key and no deployment URL, save and approve a custom
+compiled-provider URL; confirm a conversation refuses it before dispatch. Then
+configure the explicit deployment URL/key pair and confirm success only there.
+Try a separate embedding origin without and with its explicit key, inspecting
+the captured bearer and absence of the chat signer at the separate origin.
+Inspect the installation guide's Configuring inference section at desktop and
+phone widths. Package fixtures alone do not claim those user flows verified.
+
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables

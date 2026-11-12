@@ -10,5 +10,7 @@ import { inferenceTransport } from '../src/inference/inference-transport.js'
  */
 export const mockInferenceTransport = (context: TestContext | SuiteContext): void => {
   if (!('mock' in context)) throw new Error('mockInferenceTransport runs before each test, not a suite')
-  context.mock.method(inferenceTransport, 'fetch', (url: string, init: RequestInit) => globalThis.fetch(url, init))
+  const original = inferenceTransport.fetch
+  context.mock.method(inferenceTransport, 'fetch', (...args: Parameters<typeof original>) =>
+    args[2]?.pinnedFetchOptions ? original(...args) : globalThis.fetch(args[0], args[1]))
 }

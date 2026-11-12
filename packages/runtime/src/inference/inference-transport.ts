@@ -1,5 +1,7 @@
 import undici, { Agent, type RequestInit as UndiciRequestInit } from 'undici'
 
+import { isLedgerEndpoint } from '../ledger-identity.js'
+import { safeFetch, type SafeFetchOptions } from '../url-safety.js'
 import { resolveWorkIdleLimitMs } from '../work-idle-limit.js'
 
 /**
@@ -30,17 +32,37 @@ export const inferenceDispatcher = (): Agent => {
   return sharedDispatcher
 }
 
+export type InferenceTransportOptions = {
+  /** Health probes retain the transport's ordinary clocks. */
+  operation?: 'inference' | 'health'
+  /** Internal DNS/wire injection for synthetic transport fixtures. */
+  pinnedFetchOptions?: SafeFetchOptions
+}
+
 /**
- * A provider inference request to a fixed host — an inference vendor's base
- * URL or Ledger's (docs/standards/egress.md, criterion (b)) — on the
- * idle-limit transport. Undici's own `fetch` with its own dispatcher: Node's
- * bundled `fetch` cannot take this package's dispatcher. A host a person or
- * the model can name goes through `safeFetch` with `inferenceDispatcherTimeouts`
- * instead. One object, read at every call, so a test stands its own wire in
- * for it as it does for `undici.fetch` (`t.mock.method`).
+ * Provider URLs are resolved and pinned at dispatch, including embeddings and
+ * health probes. Only the exact code/deployment-owned Ledger origin uses the
+ * shared fixed-host dispatcher. Neither transport follows redirects: a new
+ * destination must never inherit a bearer, signed identity, or request body.
  */
 export const inferenceTransport = {
-  fetch: (url: string, init: RequestInit): Promise<Response> => undici.fetch(
-    url, { ...init, dispatcher: inferenceDispatcher() } as UndiciRequestInit,
-  ) as unknown as Promise<Response>,
+  fetch: (
+    url: string, init: RequestInit, options: InferenceTransportOptions = {},
+  ): Promise<Response> => {
+    const inference = options.operation !== 'health'
+    if (isLedgerEndpoint(url)) {
+      return undici.fetch(url, {
+        ...init,
+        ...(inference ? { dispatcher: inferenceDispatcher() } : {}),
+        redirect: 'manual',
+      } as UndiciRequestInit) as unknown as Promise<Response>
+    }
+    return safeFetch(url, init, {
+      ...options.pinnedFetchOptions,
+      credentialsPresent: true,
+      dispatcherTimeouts: inference ? inferenceDispatcherTimeouts() : undefined,
+      maxRedirects: 0,
+      redirectPolicy: 'none',
+    })
+  },
 }

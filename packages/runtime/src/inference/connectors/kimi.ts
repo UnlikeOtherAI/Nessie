@@ -1,4 +1,5 @@
 import { serializeProviderWire } from './provider-wire.js'
+import { DEFAULT_MODEL_BASE_URLS } from '@nessie/config'
 import { fetchKimiModelList, kimiModelCapacity } from './kimi-model-catalog.js'
 import type {
   ModelCapabilitySnapshot,
@@ -28,7 +29,6 @@ import { isLedgerEndpoint } from '../../ledger-identity.js'
 import { inferenceTransport } from '../inference-transport.js'
 
 const DEFAULT_KIMI_MODEL = 'kimi-for-coding'
-const DEFAULT_KIMI_BASE_URL = 'https://api.kimi.com/coding'
 
 const nativeToolChoice = (request: ProviderInvocationRequest): Record<string, unknown> => {
   if (!request.tools?.length || !request.toolChoice) return {}
@@ -45,7 +45,7 @@ export const createKimiConnector = (
     throw new Error('KIMI_API_KEY is not set')
   }
 
-  const baseUrl = config.baseUrl ?? DEFAULT_KIMI_BASE_URL
+  const baseUrl = config.baseUrl ?? DEFAULT_MODEL_BASE_URLS.kimi
   const ledgerRouted = isLedgerEndpoint(baseUrl)
   const headers: Record<string, string> = ledgerRouted
     ? {
