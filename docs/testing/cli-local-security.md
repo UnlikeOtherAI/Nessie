@@ -60,6 +60,10 @@ CLI gate exercises installed tool versions and literal detached-service argv.
 Module resolution follows workspace hoisting. Upload migration flushes its
 staged copy through a writable handle, which Windows requires; it never opens
 the retained original for writing.
+Protected state publication exercises both first-write and replacement paths.
+Windows directory ACLs use the installed Windows PowerShell framework directly,
+so a PowerShell 7 module path cannot prevent startup. The regression inspects
+the actual protected DACL and checks that only the current SID has access.
 
 Sentry retains SDK event processing with secret scrubbing at exception,
 breadcrumb and final-event boundaries. Tests use an in-memory transport.

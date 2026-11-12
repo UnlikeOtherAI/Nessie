@@ -31,7 +31,9 @@ export const ensurePrivateDirectory = (path: string): void => {
     + '$acl.SetOwner($sid); $acl.SetAccessRuleProtection($true,$false); '
     + '$rule=[System.Security.AccessControl.FileSystemAccessRule]::new('
     + '$sid,"FullControl","ContainerInherit,ObjectInherit","None","Allow"); '
-    + '$acl.AddAccessRule($rule); Set-Acl -LiteralPath $p -AclObject $acl -ErrorAction Stop'
+    // Windows PowerShell can inherit an incompatible PSModulePath from pwsh.
+    // Its framework API needs no ambient module discovery to publish this DACL.
+    + '$acl.AddAccessRule($rule); [System.IO.Directory]::SetAccessControl($p,$acl)'
   const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
     env: { ...process.env, NESSIE_PRIVATE_DIRECTORY: path }, stdio: 'pipe', windowsHide: true,
   })
@@ -55,5 +57,5 @@ export const writePrivateFile = (path: string, contents: string, exclusive = fal
       const directory = openSync(dirname(path), 'r')
       try { fsyncSync(directory) } finally { closeSync(directory) }
     }
-  } finally { unlinkSync(temporary) }
+  } finally { if (existsSync(temporary)) unlinkSync(temporary) }
 }
