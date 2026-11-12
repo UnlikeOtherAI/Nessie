@@ -252,7 +252,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 Failing CI uses the selected team’s GitHub app, with device-local repository choices and limits; routes and focused checks follow [GitHub CI](docs/testing/github-ci.md). Computers never collect GitHub checks. MCP discovery, private transport migration and selected-team tool review follow [connection boundaries](docs/testing/mcp-connection-boundaries.md).
 
-The per-feature focused Turbo gates and headless journeys are catalogued in
+Connector chat setup and staged browser OAuth completion follow [connector chat setup](docs/testing/connector-chat-setup.md). The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.

@@ -605,8 +605,8 @@
       "chooseResources": "Choisir les éléments à connecter",
       "superseded": "Remplacée par une nouvelle demande",
       "offeredDetail": "Choisissez une application pour {{name}}. La portée {{scope}} reste visible avant la connexion.",
-      "expiredDetail": "Cette demande a expiré avant la sélection d’une application.",
-      "failedDetail": "La connexion n’a pas abouti. Consultez les applications disponibles.",
+      "expiredDetail": "Cette demande de connexion a expiré. Connectez-vous à nouveau depuis cette carte.",
+      "failedDetail": "La connexion n’a pas abouti. Réessayez dans cette carte.",
       "readyDetail": "{{name}} peut maintenant utiliser l’accès approuvé à l’application.",
       "updatingDetail": "Cette demande de connexion est en cours de mise à jour.",
       "unavailable": "Détails de connexion indisponibles.",
@@ -652,7 +652,14 @@
         "oauth_access_denied": "La connexion a été annulée dans {{app}}.",
         "oauth_no_organisation": "Aucune organisation n’a été choisie dans {{app}}.",
         "oauth_probe_failed": "La connexion au compte est terminée, mais {{app}} n’a pas pu vérifier l’accès. Vérifiez la configuration et les autorisations du compte auprès du fournisseur, puis réessayez."
-      }
+      },
+      "scope": {
+        "user": "Vous uniquement",
+        "organization": "Organisation",
+        "team": "Équipe",
+        "channel": "Conversation"
+      },
+      "signIn": "Se connecter"
     },
     "restrictedWithheld": "Cette réponse utilise des sources auxquelles vous n’avez pas accès ; elle n’est donc pas affichée.",
     "restrictedShared": "Cette réponse utilise des sources qui ne sont pas accessibles à tous les membres de ce canal.",

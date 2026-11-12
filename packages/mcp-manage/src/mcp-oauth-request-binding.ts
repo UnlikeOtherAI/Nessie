@@ -13,6 +13,7 @@ export const oauthRequestWhere = (
   } : { mcpInstanceId: record.instanceId }),
   organizationId: record.organizationId,
   requestedByUserId: record.actorId,
+  OR: [{ mcpInstanceId: null }, { mcpInstanceId: record.instanceId }],
 })
 
 export const connectingOAuthRequestWhere = (
@@ -33,6 +34,8 @@ export const assertCurrentOAuthRequest = async (
       AND organization_id = ${record.organizationId}::uuid
       AND requested_by_user_id = ${record.actorId}::uuid
       AND connect_attempt_revision = ${record.requestBinding.attemptRevision}
+      AND (mcp_instance_id IS NULL OR mcp_instance_id = ${record.instanceId}::uuid)
+      AND expires_at > NOW()
       AND status = 'connecting' FOR UPDATE`
   if (rows.length !== 1) {
     throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,

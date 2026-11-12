@@ -1,6 +1,6 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { EnvSecretResolver, protectInstanceTransport, readInstanceTransportConfig, reconnectAppConnection,
+import { canManageAppConnectionScope, EnvSecretResolver, protectInstanceTransport, readInstanceTransportConfig, reconnectAppConnection,
   resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
@@ -23,7 +23,9 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
     if (!row.mcpInstanceId || !context.oauth.secretStore?.putInTransaction) refuse()
     const instance = await tx.mcpServerInstance.findFirstOrThrow({ where: { id: row.mcpInstanceId,
-      organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId } })
+      organizationId: context.actorContext.tenant.organizationId } })
+    if (!await canManageAppConnectionScope({ ...context, prisma: tx as unknown as PrismaClient },
+      instance.scopeType, instance.scopeId)) refuse()
     const config = await readInstanceTransportConfig(instance, context.secretResolver ?? new EnvSecretResolver())
     const oauthClientRef = await context.oauth.secretStore.putInTransaction(tx, { accessToken: JSON.stringify(client) })
     const data = await protectInstanceTransport(tx, instance, { ...config, oauthClientRef }, context.oauth.secretStore)
@@ -53,6 +55,8 @@ export const selectAppConnectionResource = async (prisma: PrismaClient, context:
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
     if (!row.mcpInstanceId) refuse()
     const instance = await tx.mcpServerInstance.findUniqueOrThrow({ where: { id: row.mcpInstanceId } })
+    if (!await canManageAppConnectionScope({ ...context, prisma: tx as unknown as PrismaClient },
+      instance.scopeType, instance.scopeId)) refuse()
     const config = instance.transportConfig as { resources?: { id: string; name: string }[] }
     const tenant = config.resources?.find((item) => item.id === resourceId)
     if (!tenant) refuse()

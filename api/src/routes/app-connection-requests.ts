@@ -1,3 +1,4 @@
+import { interruptAppConnectionRequest } from '../services/app-connection-request-interruption.js'
 import { announceAppConnectionRequest } from '../services/app-connection-announce.js'
 import { buildOAuthCallbackUrl } from './mcp/oauth.js'
 import { submitAppConnectionClient, selectAppConnectionResource } from '../services/app-connection-client-actions.js'
@@ -80,7 +81,7 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
     })
   }
 
-  for (const action of ['secret', 'resume'] as const) {
+  for (const action of ['secret', 'resume', 'cancel', 'retry'] as const) {
     app.post(`/api/agent-app-connection-requests/:id/${action}`, async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext || !requireUserActor(actorContext, reply)) return reply
@@ -92,6 +93,10 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       const context = buildAppConnectContext(request, reply, actorContext, deps)
       if (!context) return reply
       try {
+        if (action === 'cancel' || action === 'retry') {
+          await interruptAppConnectionRequest(prisma, actorContext, params.id, action)
+          return createApiResponse({ updated: true })
+        }
         if (secret) {
           await submitAppConnectionRequestSecret(prisma, context, params.id, secret.secret)
           return createApiResponse({ submitted: true })

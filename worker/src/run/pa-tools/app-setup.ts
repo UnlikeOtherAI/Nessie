@@ -13,12 +13,15 @@ import {
   type AppSummaryRecord,
 } from '@nessie/schemas'
 import {
+  canStartOAuthForInstance,
+  mcpRoleFromRoles,
   catalogOpenForOrganizationWhere,
   listStoreApps,
   presentAppSummary,
   STORE_CATALOG_SELECT,
   storeCatalogWhere,
   type StoreCatalogRow,
+  type McpInstanceRow,
 } from '@nessie/mcp-manage'
 
 import { createAgentMessage } from '../execute/agent-message.js'
@@ -70,7 +73,7 @@ const presentCandidate = (row: StoreCatalogRow): AppStoreSafePresentation =>
     serverUnreachable: false,
   }))
 
-const requireLiveOfferContext = (
+export const requireLiveOfferContext = (
   context: BuiltinToolRuntimeContext,
 ): string => {
   const userId = requireActingUserId(context)
@@ -197,6 +200,7 @@ export const runAppSearchTool = async (
 export const runAppConnectRequestTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  connection?: McpInstanceRow,
 ): Promise<ToolExecutionResult> => {
   const args = AppConnectRequestToolInputSchema.parse(input)
   requireUniqueCandidates(args.candidateCatalogEntryIds)
@@ -215,6 +219,11 @@ export const runAppConnectRequestTool = async (
       )
     `
     const member = await resolveLiveOfferContext(tx, context, userId, preparedMember)
+    if (connection && (!await canStartOAuthForInstance(tx as unknown as typeof context.prisma,
+      member.actorContext.tenant.organizationId, userId, connection, resolveRunTeamId(context),
+      mcpRoleFromRoles([member.role]), member.actorContext))) {
+      throw new Error('You do not have access to this connection.')
+    }
     const candidates = await loadVisibleCandidates(
       tx,
       member,
@@ -226,13 +235,15 @@ export const runAppConnectRequestTool = async (
         agentId: context.agentId,
         requestedByUserId: userId,
         recoveryCredentialRef: null,
-        status: { in: [...SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES] },
+        ...(connection ? { mcpInstanceId: connection.id } : {}),
+        status: { in: connection ? ['offered', 'connecting', 'needs_secret', 'needs_client', 'selecting_resources']
+          : [...SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES] },
         threadId: context.run.threadId,
       },
       orderBy: { createdAt: 'desc' },
       select: { id: true, offerCooldownUntil: true },
     })
-    if (activeRequest && activeRequest.offerCooldownUntil > now) {
+    if (activeRequest && (connection || activeRequest.offerCooldownUntil > now)) {
       if (args.wait) await tx.agentAppConnectionRequest.update({ where: { id: activeRequest.id }, data: {
         originRunId: context.run.id, originTriggerMessageId: context.run.messageId,
         resumeState: { wait: true, actorContext: context.actorContext,
@@ -250,7 +261,8 @@ export const runAppConnectRequestTool = async (
     const snapshot = AppConnectionRequestConsentSnapshotSchema.parse({
       agent: { id: context.agentId, name: runContext.agent.name },
       candidates,
-      scope: { label: 'Only you', scopeId: userId, scopeType: 'user' },
+      scope: connection ? { label: connection.scopeType, scopeId: connection.scopeId, scopeType: connection.scopeType }
+        : { label: 'Only you', scopeId: userId, scopeType: 'user' },
     })
     const card = AppSetupCardSchema.parse({
       card: { kind: 'app_connect_request', requestId, schemaVersion: 1 },
@@ -284,8 +296,10 @@ export const runAppConnectRequestTool = async (
         } as Prisma.InputJsonValue,
         originTriggerMessageId: context.run.messageId,
         requestedByUserId: userId,
-        scopeId: userId,
-        scopeType: 'user',
+        scopeId: snapshot.scope.scopeId,
+        scopeType: snapshot.scope.scopeType,
+        ...(connection ? { mcpInstanceId: connection.id, connectionBackend: 'mcp' as const,
+          selectedCatalogEntryId: connection.catalogEntryId } : {}),
         threadId: context.run.threadId,
       },
     })

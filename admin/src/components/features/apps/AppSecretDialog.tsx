@@ -1,12 +1,11 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { AppSecretForm } from './AppSecretForm'
+import { useRef, useState } from 'react'
 
 import { useSetAppConnectionSecret } from '../../../facades/apps/connect-hooks'
 import { toFormErrors, type FormErrors } from '../../../facades/forms/form-errors'
 import { TabBar } from '../../primitives/TabBar'
 import { Dialog } from '../../shared/Dialog'
-import { FormField } from '../../shared/FormField'
-import { Input } from '../../shared/FormControls'
-import { FormActions, FormError } from '../../shared/FormActions'
+import { FormError } from '../../shared/FormActions'
 import { appText } from '../../../i18n/apps'
 
 type AppSecretDialogProps = {
@@ -21,7 +20,7 @@ const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
 /** Collects a pending app connection's key without exposing it after submit. */
 export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: AppSecretDialogProps) => {
   const setSecret = useSetAppConnectionSecret()
-  const [secret, setSecretValue] = useState('')
+  const initialFieldRef = useRef<HTMLInputElement>(null)
   // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab
   // hosts"): this strip is a field of a form inside a modal, not a section of
   // a screen. Its value is answered once and submitted, so putting it in the
@@ -33,14 +32,11 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
   const close = () => {
     if (setSecret.isPending) return
     setErrors(EMPTY_ERRORS)
-    setSecretValue('')
     setCredentialScope('personal')
     onClose()
   }
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const value = secret.trim()
+  const submit = async (value: string) => {
     if (!connectionId || !value) {
       setErrors({ fieldErrors: { secret: appText('secret.enterKey') }, formError: undefined })
       return
@@ -48,7 +44,6 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
 
     // Clear the only plaintext copy before the request can resolve or fail.
     setErrors(EMPTY_ERRORS)
-    setSecretValue('')
     try {
       await setSecret.mutateAsync({
         connectionId,
@@ -66,15 +61,6 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
     }
   }
 
-  /**
-   * Opens on the first field rather than on the shell's close cross, which
-   * precedes the form in the DOM. Each of these dialogs pinned focus before
-   * its form moved to `FormField`; the ref was dropped because the field no
-   * longer had a fixed id to target, so the dialog began opening on Close and
-   * a person had to tab out of it to start typing.
-   */
-  const initialFieldRef = useRef<HTMLInputElement>(null)
-
   return (
     <Dialog
       initialFocusRef={initialFieldRef}
@@ -84,7 +70,7 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
       open={connectionId !== null}
       title={appText('secret.title')}
     >
-      <form className="grid gap-4" onSubmit={submit}>
+      <AppSecretForm inputRef={initialFieldRef} serverError={errors.fieldErrors.secret} key={connectionId} pending={setSecret.isPending} onSubmit={submit} onCancel={close}>
         {canShare ? (
           <fieldset className="grid gap-1.5">
             <legend className="text-sm font-medium text-[color:var(--tx)]">{appText('secret.audience')}</legend>
@@ -110,25 +96,8 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
             {appText('secret.personalOnly')}
           </p>
         )}
-        <FormField error={errors.fieldErrors.secret} label={appText('secret.keyLabel')}>
-          <Input
-            autoComplete="new-password"
-            onChange={(event) => setSecretValue(event.target.value)}
-            type="password"
-            value={secret}
-            ref={initialFieldRef}
-          />
-        </FormField>
         <FormError>{errors.formError}</FormError>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={setSecret.isPending} onClick={close} type="button">
-            {appText('connect.cancel')}
-          </button>
-          <button className="admin-button admin-button-primary" disabled={setSecret.isPending} type="submit">
-            {setSecret.isPending ? appText('secret.saving') : appText('secret.save')}
-          </button>
-        </FormActions>
-      </form>
+      </AppSecretForm>
     </Dialog>
   )
 }

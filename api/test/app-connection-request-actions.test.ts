@@ -138,7 +138,7 @@ test('begin claims one candidate before returning its immediate-only OAuth URL',
   assert.equal(state.row.selectedCatalogEntryId, appId)
   assert.equal(state.row.status, 'connecting')
   assert.deepEqual(state.updates, [
-    { scopeId: userId, scopeType: 'user', selectedCatalogEntryId: appId,
+    { expiresAt: state.updates[0]!.expiresAt, failureCode: null, selectedCatalogEntryId: appId,
       status: 'connecting', connectAttemptRevision: { increment: 1 } },
     { connectionBackend: 'mcp', mcpInstanceId: connectionId, status: 'connecting' },
   ])

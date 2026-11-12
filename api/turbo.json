@@ -3,6 +3,7 @@
     "//"
   ],
   "tasks": {
+    "test:connector-chat": {"dependsOn":["^build","@nessie/worker#build"],"cache":false,"env":["DATABASE_URL","TZ"]},
     "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
     "test:product-awareness": {
       "dependsOn": [

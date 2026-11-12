@@ -1,6 +1,7 @@
 {
   "extends": ["//"],
   "tasks": {
+    "test:connector-chat": {"dependsOn":["^build"],"cache":false},
     "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false }
   }
 }

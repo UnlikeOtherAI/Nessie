@@ -1,17 +1,13 @@
-import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   canManageInstanceScope,
   canStartOAuthForInstance,
   createCatalogEntry,
   createInstance,
-  createPgOAuthStateStore,
   getCatalogEntry,
   MCP_CATALOG_ERROR_CODES,
   McpCatalogError,
   McpInstanceError,
-  McpOAuthError,
-  startOAuth,
   type CreateCatalogEntryInput,
   type McpInstanceRow,
 } from '@nessie/mcp-manage'
@@ -19,11 +15,9 @@ import {
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildConnectorContext,
-  describeAuth,
-  runTestAndDescribe,
   type ConnectorToolContext,
 } from './connector-runtime.js'
-import { truncate } from './tool-output.js'
+import { requireLiveOfferContext, runAppConnectRequestTool } from './app-setup.js'
 
 type InstallInput = {
   catalogEntryId?: string
@@ -129,30 +123,11 @@ const registerCatalogEntry = async (
   throw new Error(`Could not find a free catalog name for "${baseName}".`)
 }
 
-const mintAuthorizeUrl = async (
-  context: BuiltinToolRuntimeContext,
-  ctx: ConnectorToolContext,
-  instanceId: string,
-): Promise<string> => {
-  const callbackUrl = context.mcpSecrets?.oauthCallbackUrl
-  if (!callbackUrl) {
-    throw new Error('OAuth is not configured on this worker (no public API URL).')
-  }
-  const result = await startOAuth({
-    prisma: context.prisma,
-    store: createPgOAuthStateStore(context.prisma),
-    secretStore: context.mcpSecrets?.store,
-    instanceId,
-    actorContext: ctx.actorContext,
-    callbackUrl,
-  })
-  return result.authorizationUrl
-}
-
 export const runConnectorInstallTool = async (
   context: BuiltinToolRuntimeContext,
   input: InstallInput,
 ): Promise<ToolExecutionResult> => {
+  requireLiveOfferContext(context)
   const ctx = await buildConnectorContext(context)
   const { scopeType, scopeId } = resolveInstallScope(context, ctx, input)
 
@@ -199,7 +174,10 @@ export const runConnectorInstallTool = async (
 
   let instance: McpInstanceRow
   try {
-    instance = await createInstance(context.prisma, ctx.actorContext, {
+    const existing = await context.prisma.mcpServerInstance.findFirst({ where: {
+      organizationId: ctx.organizationId, catalogEntryId: entry.id, scopeType, scopeId,
+    } })
+    instance = existing ?? await createInstance(context.prisma, ctx.actorContext, {
       catalogEntryId: entry.id,
       scopeType,
       scopeId,
@@ -225,38 +203,10 @@ export const runConnectorInstallTool = async (
     throw error
   }
 
-  let testSummary: string
-  if (entry.authMethod === 'oauth2') {
-    // Sign-in based: mint the authorization link right away so the user can
-    // approve access in one step.
-    try {
-      const url = await mintAuthorizeUrl(context, ctx, instance.id)
-      testSummary =
-        'This connector uses OAuth sign-in. Share this link with the user to '
-        + `open in their browser: ${url}\n`
-        + 'When they confirm they have approved access, call connector_test '
-        + `(instanceId=${instance.id}) to finish setup. The link expires in 10 minutes.`
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      testSummary =
-        `This connector uses OAuth sign-in, but the flow could not be started: ${
-          truncate(message, 200)
-        } You can retry with connector_authorize (instanceId=${instance.id}).`
-    }
-  } else if (entry.authMethod !== 'none') {
-    testSummary =
-      `This connector ${describeAuth(entry.authMethod, null)} (instanceId=${instance.id}). `
-      + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
-  } else {
-    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id,
-      ctx.userId, ctx.access.selectedTeamId ?? '', ctx.actorContext)
-  }
-
+  await runAppConnectRequestTool(context, { candidateCatalogEntryIds: [entry.id], reason: 'Finish this connection setup.' }, instance)
   return {
     inputSummary: `label=${entry.label} scope=${scopeType}`,
-    outputPreview:
-      `Installed "${entry.label}" at ${scopeType} scope (instanceId=${instance.id}). `
-      + testSummary,
+    outputPreview: 'Use the connection card in this conversation to finish setup.',
     toolName: 'connector_install',
   }
 }
@@ -293,29 +243,10 @@ export const runConnectorAuthorizeTool = async (
       toolName: 'connector_authorize',
     }
   }
-  try {
-    const url = await mintAuthorizeUrl(context, ctx, instance.id)
-    return {
-      inputSummary,
-      outputPreview:
-        'Share this sign-in link with the user (it is for them to open in '
-        + `their browser): ${url}\n`
-        + 'After they approve access, they should tell you — then call '
-        + `connector_test (instanceId=${instance.id}) to finish setup. `
-        + 'The link expires in 10 minutes.',
-      toolName: 'connector_authorize',
-    }
-  } catch (error) {
-    const message =
-      error instanceof McpOAuthError || error instanceof Error
-        ? error.message
-        : String(error)
-    return {
-      inputSummary,
-      outputPreview:
-        `Could not start the sign-in flow: ${truncate(message, 240)} `
-        + 'Retry provider consent or check the connector’s authentication requirements; do not substitute another credential type.',
-      toolName: 'connector_authorize',
-    }
+  await runAppConnectRequestTool(context, { candidateCatalogEntryIds: [instance.catalogEntryId], reason: 'Sign in to this connection.' }, instance)
+  return {
+    inputSummary,
+    outputPreview: 'Use the connection card in this conversation to sign in.',
+    toolName: 'connector_authorize',
   }
 }

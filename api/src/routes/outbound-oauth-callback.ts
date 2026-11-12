@@ -1,14 +1,16 @@
+import { buildOAuthCallbackPage } from './outbound-oauth-page.js'
+import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
-import { sendApiError } from '../lib/api.js'
+import { createApiResponse, sendApiError } from '../lib/api.js'
 import { admitOutboundOAuthCallback, completeOutboundOAuthBinding, OAuthBindingError,
   type OAuthBindingDeps, type OAuthCallbackQuery } from '../services/outbound-oauth-binding.js'
 
 const Query = z.object({ state: z.string().min(1).max(512), code: z.string().min(1).max(8192).optional(),
   error: z.string().min(1).max(256).optional() }).refine(value => Boolean(value.code) !== Boolean(value.error))
 const Completion = z.object({
-  state: z.string().min(1).max(512), verifier: z.string().length(43), proof: z.string().length(43),
+  state: z.string().min(1).max(512), verifier: z.string().length(43).optional(), proof: z.string().length(43).optional(),
 }).strict()
 export type BoundCallback = (request: FastifyRequest, reply: FastifyReply, query: OAuthCallbackQuery,
   native: boolean) => Promise<unknown>
@@ -19,6 +21,7 @@ export const registerBoundOAuthCallback = (
   deps: OAuthBindingDeps & {
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
   }, handler: BoundCallback,
+  browserReturn?: (request: FastifyRequest, reply: FastifyReply, query: OAuthCallbackQuery) => Promise<unknown> | unknown,
 ): void => {
   const refuse = (reply: FastifyReply) => sendApiError(reply, 400, 'OAUTH_CLIENT_MISMATCH',
     'This connection must finish in the client that started it.')
@@ -29,7 +32,9 @@ export const registerBoundOAuthCallback = (
     try {
       const nativeReturn = await admitOutboundOAuthCallback(deps, request, reply, request.url.split('?')[0]!, parsed.data)
       if (nativeReturn) return reply.redirect(nativeReturn)
-      return await handler(request, reply, parsed.data, false)
+      if (browserReturn) return await browserReturn(request, reply, parsed.data)
+      const page = buildOAuthCallbackPage({ ok: true }, resolveAdminOrigin(deps.config), true)
+      return reply.header('Content-Security-Policy', page.csp).type('text/html').send(page.html)
     } catch (error) {
       if (error instanceof OAuthBindingError) return refuse(reply)
       throw error
@@ -43,7 +48,8 @@ export const registerBoundOAuthCallback = (
     if (!parsed.success) return refuse(reply)
     try {
       const path = request.url.split('?')[0]!.replace(/\/complete$/, '')
-      const query = await completeOutboundOAuthBinding(deps, actor, path, parsed.data)
+      const query = await completeOutboundOAuthBinding(deps, actor, path, parsed.data, { request, reply })
+      if (!query) return createApiResponse({ pending: true })
       return await handler(request, reply, query, true)
     } catch (error) {
       if (error instanceof OAuthBindingError) return refuse(reply)

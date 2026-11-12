@@ -458,5 +458,6 @@ export const registerCommsOAuthRoutes = (
         })
       }
     },
+    (_request, reply) => redirectToConnections(reply, {}),
   )
 }

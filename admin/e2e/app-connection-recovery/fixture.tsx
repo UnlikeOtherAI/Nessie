@@ -19,8 +19,21 @@ let card: AppSetupCardPresenter = {
   expiresAt: '2030-01-01T00:00:00.000Z', detail: null, failureCode: null,
   recovery: { failedAt: '2026-09-30T08:05:00.000Z', pausedRoutineCount: 3, resumedAt: null },
 }
+const setup = new URLSearchParams(location.search).has('setup')
+if (setup) {
+  card = { ...card, recovery: undefined, selectedCatalogEntryId: catalogEntryId,
+    candidates: [{ ...card.candidates[0]!, authMethod: 'oauth2' }] }
+  const saved = sessionStorage.getItem('chat-setup-card')
+  if (saved) card = JSON.parse(saved) as AppSetupCardPresenter
+}
+const save = () => { if (setup) sessionStorage.setItem('chat-setup-card', JSON.stringify(card)) }
 const fixture = { calls: [] as string[], failResume: false, failSecret: false,
   unavailable: false, secretWasReceived: false,
+  finish: (failed = false) => {
+    card = { ...card, status: failed ? 'failed' : 'ready', action: failed ? 'reconnect' : 'none',
+      failureCode: failed ? 'oauth_access_denied' : null }
+    save(); void queryClient.invalidateQueries()
+  },
   showOAuthProbeFailure: () => {
     card = { ...card, action: 'reconnect', status: 'failed', failureCode: 'oauth_probe_failed',
       selectedCatalogEntryId: catalogEntryId, recovery: undefined,
@@ -33,6 +46,14 @@ const apiClient = {
   get: async () => { if (fixture.unavailable) throw new Error('not found'); return structuredClone(card) },
   post: async (path: string, body: { secret?: string }) => {
     fixture.calls.push(path)
+    if (path.endsWith('/cancel') || path.endsWith('/retry')) {
+      card = { ...card, action: 'reconnect', status: path.endsWith('/cancel') ? 'cancelled' : 'offered' }
+      save(); return { updated: true }
+    }
+    if (path.endsWith('/begin') && setup) {
+      card = { ...card, action: 'none', status: 'connecting', failureCode: null }
+      save(); return { status: 'authorize', authorizationUrl: 'https://provider.example.test/authorize?state=fixture-only' }
+    }
     if (path.endsWith('/begin')) {
       card = { ...card, action: 'none', status: 'needs_secret' }
       return { status: 'needs_secret', connectionId: 'fixture' }

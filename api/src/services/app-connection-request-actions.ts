@@ -64,6 +64,7 @@ export const beginAppConnectionRequest = async (
   }
   if (
     !['begin', 'reconnect'].includes(presenter.action)
+    || Boolean(presenter.selectedCatalogEntryId && presenter.selectedCatalogEntryId !== catalogEntryId)
     || !presenter.candidates.some((candidate) => candidate.catalogEntryId === catalogEntryId)
   ) {
     throw new AppConnectionRequestActionError(
@@ -90,6 +91,7 @@ export const beginAppConnectionRequest = async (
     if (
       !current
       || !['begin', 'reconnect'].includes(current.action)
+      || Boolean(current.selectedCatalogEntryId && current.selectedCatalogEntryId !== catalogEntryId)
       || !current.candidates.some((candidate) => candidate.catalogEntryId === catalogEntryId)
     ) {
       return null
@@ -114,16 +116,17 @@ export const beginAppConnectionRequest = async (
     if (!liveEntry) return null
     const updated = await tx.agentAppConnectionRequest.updateMany({
       where: {
-        ...(current.recovery ? {} : { expiresAt: { gt: new Date() } }),
         id: requestId,
         organizationId: actorContext.tenant.organizationId,
         requestedByUserId: actorContext.actor.actorId,
-        ...(current.action === 'begin' ? { selectedCatalogEntryId: null, status: 'offered' }
-          : { status: { in: ['offered', 'failed', 'expired', 'ready'] } }),
+        ...(current.status === 'expired' ? { expiresAt: { lte: new Date() },
+          status: { in: ['offered', 'connecting', 'needs_secret', 'needs_client', 'expired'] } }
+          : current.action === 'begin' ? { selectedCatalogEntryId: null, status: 'offered' }
+          : { status: { in: ['offered', 'failed', 'expired', 'cancelled', 'ready'] } }),
       },
       data: {
-        scopeId: actorContext.actor.actorId,
-        scopeType: 'user',
+        expiresAt: new Date(Date.now() + 30 * 60_000),
+        failureCode: null,
         selectedCatalogEntryId: catalogEntryId,
         status: 'connecting',
         connectAttemptRevision: { increment: 1 },
@@ -147,13 +150,10 @@ export const beginAppConnectionRequest = async (
       ...context,
       oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: claimed } },
     }
-    const recovery = presenter.recovery ? await prisma.agentAppConnectionRequest.findUnique({
-      where: { id: requestId }, select: { mcpInstanceId: true, recoveryCredentialRef: true },
-    }) : null
-    const saved = presenter.action === 'reconnect' ? await prisma.agentAppConnectionRequest.findUnique({
+    const saved = await prisma.agentAppConnectionRequest.findUniqueOrThrow({
       where: { id: requestId }, select: { mcpInstanceId: true },
-    }) : recovery
-    const outcome = (recovery?.recoveryCredentialRef || presenter.action === 'reconnect') && saved?.mcpInstanceId
+    })
+    const outcome = saved.mcpInstanceId
       ? await reconnectAppConnection(boundContext, saved.mcpInstanceId)
       : (await runConnect(boundContext, { identifier: catalogEntryId,
           scopeId: actorContext.actor.actorId, scopeType: 'user' })).outcome

@@ -2,11 +2,15 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import Fastify from 'fastify'
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { announceDeepCrmToolsSynced, canAccessInstanceScope, completeOAuth, createPgOAuthStateStore,
   createPgSecretStore, createPgSecretResolver, recordOAuthProviderFailure, resolveMcpUserAccess, startOAuth, type ManagerFactory } from '@nessie/mcp-manage'
 import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
+import { bindOutboundOAuth, bindingDigest } from '../src/services/outbound-oauth-binding.js'
+import { registerBoundOAuthCallback } from '../src/routes/outbound-oauth-callback.js'
+import { createApiResponse } from '../src/lib/api.js'
 
 import { captureOAuthAuthority, prepareOAuthAuthority } from '../../packages/mcp-manage/src/mcp-oauth-authority.js'
 import { createOAuthCallbackWriter } from '../../packages/mcp-manage/src/mcp-oauth-callback-write.js'
@@ -104,6 +108,59 @@ const seed = async () => {
       await prisma.$disconnect()
     } }
 }
+
+databaseTest('browser completion retains real original assurance through renewal and refuses a healthy later login', async () => {
+  await withAuthority(async f => {
+    const app = Fastify()
+    let activeActor = await f.prepare()
+    const deps = { prisma: f.prisma, humanAuthority: f.admission, config: { mode: 'local' },
+      encryptionKeyRing: 'isolated-browser-callback-key', requireActorContext: () => activeActor }
+    const path = '/api/mcp/oauth/callback'
+    const state = randomUUID()
+    let exchanges = 0
+    app.post('/start', async (request, reply) => {
+      await bindOutboundOAuth(deps, request, reply, activeActor, state, path)
+      return { state }
+    })
+    registerBoundOAuthCallback(app, path, deps, async () => {
+      exchanges += 1
+      return createApiResponse({ completed: true })
+    })
+    const cookies = (value: unknown) => (Array.isArray(value) ? value : [value])
+      .map(item => String(item).split(';')[0]).join('; ')
+    try {
+      const start = await app.inject({ method: 'POST', url: '/start' })
+      assert.equal(start.statusCode, 200, start.body)
+      const initialCookie = cookies(start.headers['set-cookie'])
+      const staged = await app.inject({ method: 'GET', url: path + '?state=' + state + '&code=provider-code',
+        headers: { cookie: initialCookie } })
+      assert.equal(staged.statusCode, 200, staged.body)
+      assert.equal(exchanges, 0)
+      const headers = { cookie: initialCookie + '; ' + cookies(staged.headers['set-cookie']) }
+      const complete = () => app.inject({ method: 'POST', url: path + '/complete', payload: { state }, headers })
+      const successor = await prepareActorHumanAuthority(f.admission, { ...f.original,
+        actionContext: { requestId: randomUUID(), uoaIdentity: await f.issueSuccessor() } }, { fresh: true })
+      assert.equal(successor.decision.status, 'allowed')
+      activeActor = successor.actorContext!
+      assert.equal((await complete()).statusCode, 400)
+      assert.equal(exchanges, 0, 'a valid later login never substitutes for original custody')
+      const renewed = await prepareActorHumanAuthority(f.admission, { ...f.original,
+        actionContext: { ...f.original.actionContext, requestId: randomUUID() } }, { fresh: true })
+      assert.equal(renewed.decision.status, 'allowed')
+      activeActor = renewed.actorContext!
+      assert.equal((await complete()).statusCode, 200)
+      assert.equal(exchanges, 1)
+      const saved = await f.prisma.outboundOAuthBinding.findUniqueOrThrow({ where: { id: bindingDigest(state) } })
+      assert.deepEqual(AuthorizedActionContextSchema.parse(saved.authorizationOrigin).actionContext.uoaIdentity,
+        f.custody.identity)
+      assert.equal((await complete()).statusCode, 400)
+      assert.equal(exchanges, 1)
+    } finally {
+      await app.close()
+      await f.prisma.outboundOAuthBinding.deleteMany({ where: { organizationId: f.id } })
+    }
+  })
+})
 
 databaseTest('MCP canonical access uses the original carried proof with zero membership/profile copies', async () => {
   await withAuthority(async f => {

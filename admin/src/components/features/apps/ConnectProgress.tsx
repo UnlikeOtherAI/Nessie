@@ -1,3 +1,4 @@
+import { AppAuthorizationLink } from './AppAuthorizationLink'
 import { Notice } from '../../primitives/Notice'
 import { connectErrorPresentation } from '../../../facades/apps/connect-error-copy'
 import { appText } from '../../../i18n/apps'
@@ -78,18 +79,6 @@ const TechnicalDetails = ({ code, detail }: { code: string; detail: string | nul
   </details>
 )
 
-const AuthorizationLink = ({ onFollow, url }: { onFollow?: () => boolean; url: string }) => (
-  <a
-    className="admin-button admin-button-secondary admin-button-compact"
-    href={url}
-    onClick={onFollow ? (event) => { if (!onFollow()) event.preventDefault() } : undefined}
-    rel="noopener noreferrer"
-    target="_blank"
-  >
-    {appText('connect.openSignIn')}
-  </a>
-)
-
 export const ConnectProgress = ({
   appName,
   onAddSecret,
@@ -129,7 +118,7 @@ export const ConnectProgress = ({
                 {presentation.retryLabel}
               </button>
             ) : null}
-            {recoveryUrl ? <AuthorizationLink onFollow={onFollowAuthorization} url={recoveryUrl} /> : null}
+            {recoveryUrl ? <AppAuthorizationLink onFollow={onFollowAuthorization} url={recoveryUrl} /> : null}
           </div>
         ) : null}
         <TechnicalDetails code={state.error.code} detail={state.error.detail} />
@@ -189,7 +178,7 @@ export const ConnectProgress = ({
               type="button"
             >
               {appText('connect.reopenSignIn')}
-            </button> : state.authorizationUrl ? <AuthorizationLink url={state.authorizationUrl} /> : null}
+            </button> : state.authorizationUrl ? <AppAuthorizationLink url={state.authorizationUrl} /> : null}
             {onDismiss ? (
               <button
                 className="text-xs text-[color:var(--tx3)] underline"
@@ -217,7 +206,7 @@ export const ConnectProgress = ({
           </p>
           {/* A direct gesture keeps the provider's origin visible and leaves
               this page alive to read the same connection when it returns. */}
-          <div className="mt-2"><AuthorizationLink url={state.authorizationUrl} /></div>
+          <div className="mt-2"><AppAuthorizationLink url={state.authorizationUrl} /></div>
         </div>
       ) : null}
     </div>

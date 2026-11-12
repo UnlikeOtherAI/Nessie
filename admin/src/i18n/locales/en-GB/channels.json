@@ -605,8 +605,8 @@
       "chooseResources": "Choose what to connect",
       "superseded": "Replaced by a newer request",
       "offeredDetail": "Choose an app for {{name}}. {{scope}} stays visible before you connect.",
-      "expiredDetail": "This connection request expired before an app was selected.",
-      "failedDetail": "The connection did not finish. Open Apps to review the available connection.",
+      "expiredDetail": "This connection request expired. Sign in again from this card.",
+      "failedDetail": "The connection did not finish. Try again in this card.",
       "readyDetail": "{{name}} can now use the approved app access.",
       "updatingDetail": "This connection request is being updated.",
       "unavailable": "App connection details are unavailable.",
@@ -652,7 +652,14 @@
         "oauth_access_denied": "The connection was cancelled in {{app}}.",
         "oauth_no_organisation": "No organisation was chosen in {{app}}.",
         "oauth_probe_failed": "Sign-in finished, but {{app}} could not verify the connection. Check the account’s setup and permissions with the provider, then try again."
-      }
+      },
+      "scope": {
+        "user": "Only you",
+        "organization": "Organisation",
+        "team": "Team",
+        "channel": "Conversation"
+      },
+      "signIn": "Sign in"
     },
     "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
     "restrictedShared": "This reply used sources that aren’t available to everyone who can read this channel.",

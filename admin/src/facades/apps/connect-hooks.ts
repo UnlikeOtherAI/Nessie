@@ -1,3 +1,4 @@
+import { browserConnectionCompletion } from '../../lib/outbound-oauth'
 import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
@@ -234,6 +235,12 @@ export const useAppConnectFlow = (input: {
    */
   const probeStatus = useCallback(
     async (connectionId: string): Promise<boolean> => {
+      const completion = browserConnectionCompletion(connectionId)
+      if (completion === 'pending') return false
+      if (completion === 'failed') {
+        dispatch({ code: 'AUTH_FAILED', detail: null, type: 'failed' })
+        return false
+      }
       try {
         const detail = await apiClient.get<AppDetailRecord>(
           `/api/apps/${encodeURIComponent(slug)}`,
@@ -337,7 +344,7 @@ export const useAppConnectFlow = (input: {
 
     const onMessage = (event: MessageEvent<unknown>) => {
       // Origin first: a payload can be forged, an origin cannot.
-      if (event.origin !== apiOrigin) return
+      if (event.origin !== apiOrigin || browserConnectionCompletion(connectionId) === 'pending') return
       const message = parseConnectCompletionMessage(event.data)
       if (!message) return
       dispatch({ ok: message.ok, type: 'authorization_reported' })
@@ -361,7 +368,7 @@ export const useAppConnectFlow = (input: {
     const watch = window.setInterval(() => {
       // Only a window we actually opened can be observed closing; a native or
       // resumed flow simply has nothing to watch and relies on the reads above.
-      if (handleRef.current?.isClosed() === true) {
+      if (handleRef.current?.isClosed() === true && browserConnectionCompletion(connectionId) !== 'pending') {
         handleRef.current = null
         dispatch({ type: 'authorization_closed' })
       }

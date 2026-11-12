@@ -44,6 +44,10 @@ const signIn = async (app: ReturnType<typeof metaApp>) => {
   })
   assert.equal(callback.statusCode, 302)
   assert.ok(callback.headers.location?.endsWith(`/comms/accounts/connect?session=${sessionId}`))
+  const resultCookie = String(callback.headers['set-cookie']).split(';')[0]!
+  const completed = await app.inject({ method: 'POST', url: '/api/comms/meta/callback/complete',
+    headers: { cookie: cookie + '; ' + resultCookie }, payload: { state } })
+  assert.equal(completed.statusCode, 200, completed.body)
   return { sessionId, state }
 }
 
@@ -164,8 +168,11 @@ databaseTest('a refused, empty or failed sign-in is read from the session', asyn
         const started = await app.inject(mutation('POST', '/api/comms/meta/connect'))
         const { authorizeUrl, sessionId } = started.json().data
         const state = new URL(authorizeUrl).searchParams.get('state')!
-        await app.inject({ method: 'GET', headers: { cookie: String(started.headers['set-cookie']).split(';')[0]! },
+        const staged = await app.inject({ method: 'GET', headers: { cookie: String(started.headers['set-cookie']).split(';')[0]! },
           url: `/api/comms/meta/callback?state=${encodeURIComponent(state)}&${query}` })
+        await app.inject({ method: 'POST', url: '/api/comms/meta/callback/complete', payload: { state }, headers: {
+          cookie: String(started.headers['set-cookie']).split(';')[0] + '; ' + String(staged.headers['set-cookie']).split(';')[0],
+        } })
         return (await app.inject({ method: 'GET', url: `/api/comms/meta/connect/${sessionId}` })).json().data
       } finally {
         await app.close()
