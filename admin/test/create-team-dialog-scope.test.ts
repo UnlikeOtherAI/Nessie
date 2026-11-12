@@ -39,6 +39,7 @@ const { MemoryRouter } = await import('react-router-dom')
 const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
 const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
 const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
+const { adminQueryClient } = await import('../src/providers/QueryProvider.js')
 const { CreateTeamDialog } = await import('../src/layouts/admin-shell/CreateTeamDialog.js')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -120,6 +121,8 @@ const openDialog = async (canCreateTeam: boolean) => {
       await act(async () => root.unmount())
       container.remove()
       queryClient.clear()
+      // Theme settings use the shell's shared cache, outside this fixture client.
+      adminQueryClient.clear()
       dom.window.localStorage.clear()
       globalThis.fetch = previousFetch
       restoreDom()
