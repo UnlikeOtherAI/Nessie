@@ -110,6 +110,10 @@ creation. Avatar requests must reject a sibling-team original before egress;
 the separate organisation People administration surface can still request
 another team's live roster.
 
+Run `test:tenancy-identity` through Turbo with `--filter=@nessie/team-admin`
+and the same isolated database to cover local project creation, its default
+board/channel, refused placement and cross-team operations as well.
+
 ## Worker people search
 
 The personal assistant uses the same original-custody scoped roster reader as

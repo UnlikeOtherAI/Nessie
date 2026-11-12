@@ -46,6 +46,7 @@
     }
   },
   "scripts": {
+    "test:tenancy-identity": "node --test --test-concurrency=1 --import tsx test/project-structure-db.test.ts test/team-boundary-db.test.ts",
     "test:creation-recovery": "node --test --test-concurrency=1 --import tsx test/uoa-org-creation-recovery.test.ts test/uoa-org-provisioning.test.ts",
 
     "test:public-object-lifecycle": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/email-signature.test.ts test/email-signature-public-images.test.ts test/email-signature-public-check.test.ts test/email-signature-inline-images.test.ts",
