@@ -6,6 +6,10 @@ import {
 
 const EXECUTOR_TOOL_SCOPE_KEY = 'executor'
 
+// Computer releases can add operations before Nessie's owning feature lands.
+// iMessage needs the server's owner-only switch and Personal Assistant authority.
+type ServerExecutorOperationKey = Exclude<ImplementedExecutorOperationKey, 'imessage.send'>
+
 type ExecutorLogicalTool = {
   description: string
   key: ImplementedExecutorOperationKey
@@ -30,9 +34,12 @@ const logicalToolDetails = {
   'sandbox.stop': { label: 'Stop computer sandbox', description: 'Stop a sandbox or session on the computer.' },
   'mcp.tools': { label: 'List local MCP tools', description: 'List the tools of a program the computer\'s owner named in its reviewed policy: each tool\'s name and first sentence, or one tool\'s full input schema when you name the tool.' },
   'mcp.call': { label: 'Call local MCP tool', description: 'Call one tool of a program the computer\'s owner named in its reviewed policy, with arguments that match that tool\'s input schema.' },
-} satisfies Record<ImplementedExecutorOperationKey, Omit<ExecutorLogicalTool, 'key'>>
+} satisfies Record<ServerExecutorOperationKey, Omit<ExecutorLogicalTool, 'key'>>
 
-const logicalTools: readonly ExecutorLogicalTool[] = IMPLEMENTED_EXECUTOR_OPERATION_KEYS.map((key) => ({
+const serverOperationKeys = IMPLEMENTED_EXECUTOR_OPERATION_KEYS.filter(
+  (key): key is ServerExecutorOperationKey => key !== 'imessage.send',
+)
+const logicalTools: readonly ExecutorLogicalTool[] = serverOperationKeys.map((key) => ({
   key,
   ...logicalToolDetails[key],
 }))

@@ -17,7 +17,8 @@
   "before": {
     "title": "Pirms sākat",
     "text": [
-      "Jums jābūt pieteiktam komandā. Projekts pieder komandai, kurā strādājat, un nekas tajā netiek rādīts citām komandām."
+      "Jums jābūt pieteiktam komandā. Projekts pieder komandai, kurā strādājat, un nekas tajā netiek rādīts citām komandām.",
+      "Atveriet uzaicinājuma e-pastu, pieņemiet uzaicinājumu un turpiniet uz Nessie. Ja tiek prasīts, pierakstieties; Nessie atvērs komandu, kas jūs uzaicināja."
     ]
   },
   "create": {

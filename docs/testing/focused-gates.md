@@ -11,6 +11,13 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+  `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
+  checks the server registry against the public protocol after a pin update,
+  including operations that require server authority before they can be offered.
+  `pnpm exec turbo run test:executor-descriptors --filter=@nessie/worker`
+  verifies model-facing schemas and deliberately withheld operations, including
+  iMessage until the server owns its switch and Personal Assistant authority.
+  Export `DATABASE_URL` for both invocations; these unit gates do not open a database.
 
 Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
 in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
@@ -184,6 +191,16 @@ Shared field errors, invitations and Comms validation follow
 [admin form validation](focused-gates/admin-form-validation.md).
 
 ## People invitations
+
+Email acceptance returns are covered by the admin `test:tenant-organization`
+gate (`invitation-return.test.ts`, `external-auth-completion.test.ts` and
+`external-auth-callback-replay.test.ts`). Run
+`pnpm --filter @nessie/admin test:e2e:tenant-handoff` with
+`NESSIE_TENANT_HANDOFF_SCENARIOS=invitation-return,invitation-signed-out,invitation-reauthorize,invitation-cancel,invitation-back,invitation-refused,invitation-malformed`
+for a restored previous team, signed-out sign-in, exact-team reauthorization,
+stale tenant return, cancellation, browser Back, malformed target and a failed switch followed
+by an explicit retry. The provider's allowlist and accepted-target tests live in
+UnlikeOtherAuthenticator; both deployments are needed for the email doorway.
 
 Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
 invitation dialog. It checks the organisation form has no team picker or paging,

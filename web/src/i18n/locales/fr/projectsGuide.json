@@ -17,7 +17,8 @@
   "before": {
     "title": "Avant de commencer",
     "text": [
-      "Vous devez être connecté à une équipe. Un projet appartient à l’équipe dans laquelle vous travaillez, et rien de ce qu’il contient n’est affiché aux autres équipes."
+      "Vous devez être connecté à une équipe. Un projet appartient à l’équipe dans laquelle vous travaillez, et rien de ce qu’il contient n’est affiché aux autres équipes.",
+      "Ouvrez l’e-mail d’invitation, acceptez l’invitation et continuez vers Nessie. Connectez-vous si nécessaire ; Nessie ouvre l’équipe qui vous a invité."
     ]
   },
   "create": {

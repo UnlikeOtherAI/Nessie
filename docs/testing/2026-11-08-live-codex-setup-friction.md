@@ -107,7 +107,7 @@ agent completion remain pending.
 
 ### AI controls verification and remaining delivery
 
-Executor PR: https://github.com/UnlikeOtherAI/nessie-executor/pull/22.
+Executor PR: https://github.com/UnlikeOtherAI/nessie-computer/pull/22.
 The public source now has the AI tab, named ChatGPT profiles and multiple local
 or LAN OpenAI-compatible endpoints. The inference servers need no executor;
 the selected connected computer owns their routing and credentials.

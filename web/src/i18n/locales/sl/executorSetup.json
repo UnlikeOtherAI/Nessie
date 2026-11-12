@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer poveže računalnik, ki ga nadzirate, z Nessie. Namestite ga pod računom operacijskega sistema, katerega datoteke in programe naj uporablja. Ne potrebujete Node.js ali izvorne kopije.",
+  "downloads": "Prenosi",
+  "guide": "Namestitev Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "CLI zahteva macOS 15 ali novejši na Apple Silicon:",
-    "apps": "Za celotno namizno aplikacijo Nessie ali Nessie Computer samostojno:",
-    "choose": "Izberite vmesnik, ki ga želite uporabljati. V Nessie Computer <strong>Nastavitve → Odpri Nessie Computer ob prijavi</strong> nadzira samodejni zagon."
-  },
-  "debian": {
-    "heading": "Debian in Ubuntu",
-    "intro": "Uporabite podpisani repozitorij APT na x86_64 Debian 12+ ali Ubuntu 22.04+:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux in AlmaLinux",
-    "intro": "Uporabite podpisani repozitorij RPM na x86_64 Fedora ali Rocky Linux / AlmaLinux 9+:",
-    "services": "Linux storitve v ozadju zahtevajo systemd. Paketi vsebujejo izvajalno okolje; APT ali DNF namestita Git in tmux kot odvisnosti."
+    "body": "Zahteva Apple silicon in macOS 15 ali novejši. Odprite DMG, povlecite Nessie Computer v Applications in ga odprite. Ko ste pozvani, v sistemskih nastavitvah dovolite pomožno storitev v ozadju."
   },
   "windows": {
     "heading": "Nessie Computer za Windows",
-    "intro": "Podpisani Nessie Computer namestite z WinGet:",
-    "open": "Odprite <strong>Nessie Computer</strong> iz Start ali območja z obvestili. Ekipe, ki jih povežete, tečejo pod vašim prijavljenim računom Windows. Interaktivni terminalski programi tečejo samo v vaši lastni seji, kjer so na voljo njihove prijave."
+    "body": "Zahteva Windows 10 22H2 ali novejši, x64. Odprite MSI, odobrite namestitev in odprite Nessie Computer iz menija Start. Ikona je lahko med skritimi ikonami območja za obvestila."
   },
+  "linux": "Prenesite ustrezen paket za Linux s strani izdaj in zaženite ukaz iz mape, v katero ste ga shranili.",
+  "debianHeading": "Debian in Ubuntu",
+  "fedoraHeading": "Fedora",
+  "linuxServices": "Linux storitve v ozadju zahtevajo systemd. Paketi vsebujejo izvajalno okolje; APT ali DNF namestita Git in tmux kot odvisnosti.",
+  "cli": "Po namestitvi odprite nov terminal in preverite ukaz.",
   "pair": {
     "heading": "Povežite ekipo",
-    "intro": "V Nessie Computer izberite <strong>Poveži ekipo</strong>. V ukazni vrstici ga zaženite pod svojim običajnim računom, brez sudo:",
-    "ownServer": "Za lasten strežnik Nessie vaše organizacije zamenjajte <code>nessie</code> z njegovim naslovom API HTTPS; v aplikaciji izberite <strong>Uporabi lasten strežnik Nessie vaše organizacije</strong>.",
-    "steps": [
-      "Nessie Computer takoj prikaže osemmestno kodo za seznanitev.",
-      "Pritisnite <strong>Odpri Nessie za dokončanje</strong> ali v Nessie odprite <strong>Admin › Računalniki › Dodaj računalnik</strong> in vnesite kodo.",
-      "Nessie prikaže ime računalnika in sistem. Pritisnite <strong>Poveži</strong>, če je vaš.",
-      "Preverite, da je računalnik na spletu, nato na njegovi strani izberite, kateri agenti in osebe ga smejo uporabljati."
-    ],
-    "next": "Nato mu dajte delo: <development>Razvoj</development> prikazuje, kako agentu omogočiti uporabo računalnika, mu poslati naloge in odgovarjati na njegove seje kodiranja. Za zagon agentov na Codexu, Claude Codeu ali modelu, ki ga gostite tam, glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
-    "another": "Kode potečejo po desetih minutah in delujejo enkrat. Izberite <strong>Poveži ekipo</strong> znova ali ponovite <code>login</code>, da povežete drugo ekipo. Vsaka ekipa ima svoj ključ računalnika, mape, pravila programov in storitev zagona.",
+    "intro": "S kodo iz aplikacije dodajte računalnik želeni ekipi v Nessie. Preden agenti začnejo delati, preverite dovoljenja.",
     "permissions": "Nova ekipa lahko zažene aplikacije UnlikeOtherAI, Claude Code, Codex in T3 Code; vsak drug program vas najprej vpraša na računalniku, kjer odgovorite Dovoli enkrat, Vedno dovoli ali Ne dovoli. Vsaka lokalna aplikacija, nameščena na računalniku, je uporabna, dokler je ne izklopite. Mape, programi, spletna mesta in lokalne aplikacije se nastavijo samo na tem računalniku, pod Dostop, Nessie pa jih ne more spremeniti. Nessie odloča, kateri ljudje in agenti v ekipi ga smejo uporabljati. Spremembe začnejo veljati takoj, brez ponovnega zagona.",
-    "terminal": "Agenti lahko na tem računalniku v interaktivnem terminalu zaženejo tudi Codex, Claude Code, lupino ali kateri koli drug nameščen program, kolikor to dovolijo pravila programa. Taki programi morajo biti že nameščeni in prijavljeni pod istim računom, macOS in Linux pa potrebujeta tmux. Terminalski program ima dostop računa operacijskega sistema, njegova mapa pa ni peskovnik. Peskovniški <code>command.run</code> posebej zahteva <executors>izvajalno okolje gosta</executors>."
+    "next": "Nato mu dajte delo: <development>Razvoj</development> prikazuje, kako agentu omogočiti uporabo računalnika, mu poslati naloge in odgovarjati na njegove seje kodiranja. Za zagon agentov na Codexu, Claude Codeu ali modelu, ki ga gostite tam, glejte <localModels>modele UI na lastnih računalnikih</localModels>."
   },
-  "startup": {
-    "heading": "Zagon, stanje in posodobitve",
-    "autostart": "Interaktivni <code>login</code> vklopi samodejni zagon, ko je ekipa povezana. Na macOS launchd agent zažene to ekipo, ko se prijavite. Na Linuxu uporabniška storitev systemd in trajnost ohranjata povezavo čez odjavo in ponovni zagon. <strong>Začasno ustavi</strong> ustavi uporabo računalnika za agente, dokler ne nadaljujete, in ostane začasno ustavljeno tudi čez ponovne zagone.",
-    "foreground": "<code>disable</code> ustavi storitev, ne da bi odstranil ekipo ali njena dovoljenja. Za sejo v ospredju najprej onemogočite njeno storitev, nato uporabite <daemonCommand/>. Ekipe, povezane z izrecnim <code>--state-dir</code>, tečejo v ospredju.",
-    "logs": "Dnevniki CLI na Macu so v <macLog/>. Dnevniki Linuxa so na voljo z <linuxLog/>.",
-    "upgrade": "Posodobite z upraviteljem paketov:",
-    "windowsUpgrade": "Na Windows uporabite <wingetUpgrade/>. Po posodobitvi znova zaženite vsako storitev CLI z <code>disable</code>, ki ji sledi <code>enable</code>. Ključi računalnika CLI in lokalna dovoljenja so v <stateDir/>. Namizne aplikacije hranijo svoje stanje v imeniku podatkov aplikacij računa. Oboje je zunaj nameščenega paketa, zato ga posodobitve ohranijo.",
-    "remove": "Za odstranitev programske opreme onemogočite vsako storitev CLI ali izklopite nastavitev prijave aplikacije in jo zaprite, nato odstranite z istim upraviteljem paketov. Odstranitev ohrani lokalno stanje povezave. <strong>Prekini povezavo</strong> ali <strong>Izbriši</strong> računalnik v Nessie, da prekličete dostop; brisanje samih lokalnih datotek ne prekliče zapisa na strežniku.",
-    "details": "Za podrobnosti o lokalni konfiguraciji glejte <executors>lokalne kontrolnike</executors>."
-  }
+  "startupHeading": "Zagon, stanje in posodobitve"
 }

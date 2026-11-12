@@ -57,7 +57,7 @@ shared allowance without supplying an account name, as with OpenCode Go. A card
 says the name is unavailable; truly unidentified accounts stay per computer.
 Quota freshness follows its own timestamp, independently of CPU readings.
 
-[Public collector sources](https://github.com/UnlikeOtherAI/nessie-executor/blob/main/docs/provider-quotas.md) document Claude,
+[Public collector sources](https://github.com/UnlikeOtherAI/nessie-computer/blob/main/docs/provider-quotas.md) document Claude,
 Codex, Cursor, Antigravity, OpenCode Go, Grok Build, Kimi, CLIProxyAPI pools and the
 existing local SysMon Grok website bridge. Nessie does not initiate a
 Grok browser sign-in, rewrite another CLI's credential files, infer usage, or publish

@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer ansluter en dator som du styr till Nessie. Installera den under det operativsystemkonto vars filer och program den ska använda. Du behöver varken Node.js eller en källkodskopia.",
+  "downloads": "Hämtningar",
+  "guide": "Installera Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "Kommandoradsverktyget kräver macOS 15 eller senare på Apple Silicon:",
-    "apps": "För den fullständiga Nessie-skrivbordsappen, eller Nessie Computer på egen hand:",
-    "choose": "Välj det gränssnitt du vill använda. I Nessie Computer styr <strong>Inställningar → Öppna Nessie Computer när jag loggar in</strong> den automatiska starten."
-  },
-  "debian": {
-    "heading": "Debian och Ubuntu",
-    "intro": "Använd det signerade APT-förrådet på x86_64 Debian 12+ eller Ubuntu 22.04+:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux och AlmaLinux",
-    "intro": "Använd det signerade RPM-förrådet på x86_64 Fedora eller Rocky Linux / AlmaLinux 9+:",
-    "services": "Linux-bakgrundstjänster kräver systemd. Paketen innehåller körmiljön; APT eller DNF installerar Git och tmux som beroenden."
+    "body": "Kräver Apple silicon och macOS 15 eller senare. Öppna DMG-filen, dra Nessie Computer till Program och öppna appen. Tillåt bakgrundshjälpen i Systeminställningar när du blir tillfrågad."
   },
   "windows": {
     "heading": "Nessie Computer för Windows",
-    "intro": "Installera den signerade Nessie Computer med WinGet:",
-    "open": "Öppna <strong>Nessie Computer</strong> från Start eller aviseringsytan. Team du ansluter körs som ditt inloggade Windows-konto. Interaktiva terminalprogram körs bara i din egen session, där deras inloggningar finns."
+    "body": "Kräver Windows 10 22H2 eller senare, x64. Öppna MSI-filen, godkänn installationen och öppna Nessie Computer från Start. Ikonen kan finnas bland de dolda ikonerna i meddelandefältet."
   },
+  "linux": "Hämta rätt Linux-paket från utgåvesidan och kör kommandot från mappen där du sparade det.",
+  "debianHeading": "Debian och Ubuntu",
+  "fedoraHeading": "Fedora",
+  "linuxServices": "Linux-bakgrundstjänster kräver systemd. Paketen innehåller körmiljön; APT eller DNF installerar Git och tmux som beroenden.",
+  "cli": "Öppna en ny terminal efter installationen och kontrollera kommandot.",
   "pair": {
     "heading": "Anslut ett team",
-    "intro": "I Nessie Computer väljer du <strong>Anslut ett team</strong>. På kommandoraden kör du det med ditt vanliga konto, utan sudo:",
-    "ownServer": "För din organisations egen Nessie-server, ersätt <code>nessie</code> med dess HTTPS-API-adress; i appen väljer du <strong>Använd din organisations egna Nessie-server</strong>.",
-    "steps": [
-      "Nessie Computer visar en parkopplingskod med åtta siffror direkt.",
-      "Tryck på <strong>Öppna Nessie för att slutföra</strong>, eller öppna i Nessie <strong>Admin › Datorer › Lägg till en dator</strong> och skriv in koden.",
-      "Nessie visar datorns namn och system. Tryck på <strong>Anslut</strong> om den är din.",
-      "Kontrollera att datorn är online, och välj sedan på dess sida vilka agenter och personer som får använda den."
-    ],
-    "next": "Ge den arbete härnäst: <development>Utveckling</development> visar hur du låter en agent använda datorn, skicka den ärenden och svara på dess kodsessioner. För att köra agenter på Codex, Claude Code eller en modell du är värd för där, se <localModels>AI-modeller på dina egna datorer</localModels>.",
-    "another": "Koder går ut efter tio minuter och fungerar en gång. Välj <strong>Anslut ett team</strong> igen, eller upprepa <code>login</code>, för att ansluta ett annat team. Varje team har sin egen maskinnyckel, sina egna mappar, programregler och sin egen startjänst.",
+    "intro": "Använd koden från appen för att lägga till datorn i önskat team i Nessie. Granska åtkomstbehörigheterna innan agenterna arbetar.",
     "permissions": "Ett nytt team får köra appar från UnlikeOtherAI, Claude Code, Codex och T3 Code; alla andra program frågar dig på datorn först, där du svarar Tillåt en gång, Tillåt alltid eller Tillåt inte. Varje lokal app som är installerad på datorn kan användas om du inte stänger av den. Mappar, program, webbplatser och lokala appar ställs bara in på den här datorn, under Åtkomst, och Nessie kan inte ändra dem. Nessie avgör vilka personer och agenter i teamet som får använda den. Ändringar gäller direkt, utan omstart.",
-    "terminal": "Agenter kan också starta Codex, Claude Code, ett skal eller något annat installerat program i en interaktiv terminal på den här datorn, i den mån dess programregler tillåter. Sådana program måste redan vara installerade och inloggade under samma konto, och macOS och Linux behöver tmux. Ett terminalprogram har operativsystemkontots åtkomst, och dess mapp är ingen sandlåda. Sandlådad <code>command.run</code> kräver separat <executors>gästkörmiljön</executors>."
+    "next": "Ge den arbete härnäst: <development>Utveckling</development> visar hur du låter en agent använda datorn, skicka den ärenden och svara på dess kodsessioner. För att köra agenter på Codex, Claude Code eller en modell du är värd för där, se <localModels>AI-modeller på dina egna datorer</localModels>."
   },
-  "startup": {
-    "heading": "Start, status och uppdateringar",
-    "autostart": "Interaktiv <code>login</code> slår på automatisk start när teamet är anslutet. På macOS startar en launchd-agent det teamet när du loggar in. På Linux håller en systemd-användartjänst och lingering det anslutet över utloggning och omstart. <strong>Pausa</strong> stoppar agenter från att använda datorn tills du återupptar den, och den förblir pausad över omstarter.",
-    "foreground": "<code>disable</code> stoppar tjänsten utan att ta bort teamet eller dess behörigheter. För en förgrundssession, inaktivera först dess tjänst, och använd sedan <daemonCommand/>. Team som anslutits med en uttrycklig <code>--state-dir</code> körs i förgrunden.",
-    "logs": "Loggarna för Mac-kommandoradsverktyget finns i <macLog/>. Linux-loggarna nås med <linuxLog/>.",
-    "upgrade": "Uppgradera med din pakethanterare:",
-    "windowsUpgrade": "På Windows använder du <wingetUpgrade/>. Starta om varje kommandoradstjänst med <code>disable</code> följt av <code>enable</code> efter uppgraderingen. Kommandoradens maskinnycklar och lokala behörigheter finns i <stateDir/>. Skrivbordsappar behåller sitt tillstånd i kontots katalog för appdata. Båda ligger utanför det installerade paketet, så uppgraderingar behåller dem.",
-    "remove": "För att ta bort programvaran, inaktivera varje kommandoradstjänst eller stäng av appens inloggningsinställning och avsluta den, och avinstallera sedan via samma pakethanterare. Avinstallation behåller anslutningens lokala tillstånd. <strong>Koppla bort</strong> eller <strong>Ta bort</strong> datorn i Nessie för att återkalla åtkomsten; att bara ta bort lokala filer återkallar inte serverposten.",
-    "details": "För detaljer om lokal konfiguration, se <executors>lokala kontroller</executors>."
-  }
+  "startupHeading": "Start, status och uppdateringar"
 }

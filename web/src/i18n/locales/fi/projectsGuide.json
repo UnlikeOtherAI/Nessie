@@ -17,7 +17,8 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "text": [
-      "Sinun pitää olla kirjautunut tiimiin. Projekti kuuluu tiimiin, jossa työskentelet, eikä mitään siinä näytetä muille tiimeille."
+      "Sinun pitää olla kirjautunut tiimiin. Projekti kuuluu tiimiin, jossa työskentelet, eikä mitään siinä näytetä muille tiimeille.",
+      "Avaa kutsusähköposti, hyväksy kutsu ja jatka Nessieen. Kirjaudu sisään pyydettäessä; Nessie avaa sinut kutsuneen tiimin."
     ]
   },
   "create": {

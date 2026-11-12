@@ -17,7 +17,8 @@
   "before": {
     "title": "Înainte de a începe",
     "text": [
-      "Trebuie să fiți autentificat într-o echipă. Un proiect aparține echipei în care lucrați, iar nimic din el nu se arată altor echipe."
+      "Trebuie să fiți autentificat într-o echipă. Un proiect aparține echipei în care lucrați, iar nimic din el nu se arată altor echipe.",
+      "Deschide e-mailul de invitație, acceptă invitația și continuă în Nessie. Autentifică-te dacă ți se cere; Nessie deschide echipa care te-a invitat."
     ]
   },
   "create": {

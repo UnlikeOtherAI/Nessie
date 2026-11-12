@@ -17,7 +17,8 @@
   "before": {
     "title": "Antes de começar",
     "text": [
-      "Precisa de ter sessão iniciada numa equipa. Um projeto pertence à equipa em que está a trabalhar, e nada dele é mostrado a outras equipas."
+      "Precisa de ter sessão iniciada numa equipa. Um projeto pertence à equipa em que está a trabalhar, e nada dele é mostrado a outras equipas.",
+      "Abra o e-mail de convite, aceite o convite e continue para o Nessie. Inicie sessão se lhe for pedido; o Nessie abre a equipa que o convidou."
     ]
   },
   "create": {
