@@ -16,4 +16,6 @@ export const authKeys = {
     ['auth', 'team-archive-access', userId ?? null, organizationId ?? null, teamId ?? null] as const,
   // Every account this device is signed into, read from its refresh cookies.
   signedInAccounts: ['auth', 'signed-in-accounts'] as const,
+  // The teams those accounts are in, as the website's homepage lists them.
+  landingTeams: ['auth', 'landing-teams'] as const,
 }

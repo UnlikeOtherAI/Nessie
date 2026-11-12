@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import * as ReactNamespace from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import './support/catalogs'
 import { SignedInTeams, SignedInTeamsSection } from '../src/signed-in-teams/SignedInTeams'
 import { LandingTeamsProvider } from '../src/signed-in-teams/use-landing-teams'
+
+// The rows are the shared package's, which this runner compiles outside the
+// website's tsconfig with the classic JSX runtime: that needs React in scope.
+;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
 
 const design = {
   label: 'Design',

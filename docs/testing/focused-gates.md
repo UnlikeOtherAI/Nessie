@@ -821,13 +821,18 @@ The run-billing origin gate and its checks: [conversation billing scope](focused
 
 Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
 with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
-`SignInSurface`, `AppDownloads` and the showcase directly, without an API or
-production bundle. It captures English and Czech at 1280 and 390 pixels and
-checks Mac architecture choices, More, runtime errors and horizontal overflow.
+`SignInSurface` and `SignedInTeamsList` directly, without an API or production
+bundle, one state per `?state=`: plain, teams, notice and adding. At 1280 and
+390 pixels it checks that the button is centred and nothing animates, where the
+footer's two links go, that the teams sit to the right of the button when wide
+and under it when narrow, that a team without an address is not a link, Czech,
+runtime errors and horizontal overflow.
 `LOGIN_HIERARCHY_SCREENSHOTS` selects the output directory; `CHROMIUM_PATH`
 selects an installed browser. This browser suite never runs in CI.
 For shared source changes also run Turbo lint/typecheck for
-`@nessie/sign-in-surface`, changed admin source ESLint and `pnpm lint:translations`.
+`@nessie/sign-in-surface`, the website's tests (`@nessie/web`, which own the
+shared team reader and list), changed admin source ESLint and
+`pnpm lint:translations`.
 
 ### Team rename from General settings
 
