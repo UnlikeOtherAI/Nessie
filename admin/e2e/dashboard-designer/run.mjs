@@ -79,13 +79,21 @@ try {
     })
     await page.exposeFunction('recordDashboardInteraction', value => interactions.push(value))
     await page.addInitScript(() => {
-      for (const type of ['pointerdown', 'pointerup', 'click']) document.addEventListener(type, event => {
+      for (const type of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) document.addEventListener(type, event => {
         const button = event.target.closest?.('button')
-        if (button?.getAttribute('aria-label') !== 'Reply in thread') return
+        if (!button?.closest('[data-message-id]')) return
         void window.recordDashboardInteraction({ type, trusted: event.isTrusted,
+          button: button.getAttribute('aria-label') ?? button.getAttribute('title'),
           layer: button.closest('[data-phone-navigation-layer]')?.dataset.phoneNavigationLayer,
           message: button.closest('[data-message-id]')?.dataset.messageId })
       }, true)
+      const prevent = Event.prototype.preventDefault
+      Event.prototype.preventDefault = function () {
+        if (this.target?.closest?.('button[aria-label="Reply in thread"]')) {
+          void window.recordDashboardInteraction({ prevented: this.type, stack: new Error().stack })
+        }
+        return prevent.call(this)
+      }
     })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
@@ -150,7 +158,7 @@ try {
       const reply = rootMessage.getByRole('button', { name: 'Reply in thread', exact: true })
       if (touch) await reply.tap()
       else await reply.click()
-      await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer/replies/${ids.root}`)
+      await page.waitForURL((url) => url.pathname === `${dashboardPath}/designer/replies/${ids.root}`, { timeout: 20_000 })
       await drawer.getByTestId('thread-panel-replies').getByText('Track our weekly deliveries here.', { exact: true }).waitFor()
       if (nativePhone) await nativeBack(page, name)
       else await page.goBack()
