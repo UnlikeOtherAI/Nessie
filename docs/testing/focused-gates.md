@@ -693,92 +693,16 @@ cover Board, Dashboard, Clients, native withdrawal and worker continuations.
 
 ## Live directory rows
 
-Channels/Documents cache restoration and recovery use admin
-`test:channel-doc-cache` (unit), `test:ui:channel-doc-cache` (local component
-rendering), and local headless `test:e2e:channel-doc-cache`. The first two run
-through Turbo with `--filter=@nessie/admin`. The browser fixture runs on the
-assigned worktree ports and exercises 1280/390 px plus iOS/Android bridge touch
-refresh. No database, native build or production access is needed for this
-client-only gate. See [Documents menu loading](document-menu-loading.md) and
-[screenshot evidence](../evidence/channel-doc-cache/README.md). UI tasks never
-run in CI.
-
-`test:live-directory` through Turbo on `@nessie/admin` and `@nessie/api`, with
-`DATABASE_URL` exported, covers one-row agent cache replacement, entitlement
-refusal, late results after a team switch, coalesced subscribers, edits during
-an in-flight read, and team-scoped post-commit rename publication. It also checks
-targeted channel and project menu updates; [project archives](project-archives.md) covers archive and restore. `task-identity-directory.test.ts`
-verifies live board/detail/epic labels, preserved assignments and delegated
-private-worker identities, and exclusion of profile fields from saved cards. Realtime scope, revocation, single
-publication and SSE framing regressions cover the shared delivery boundary,
-including JSON key reordering after PostgreSQL storage and channel-only replay with no team audience. Canonical person selectors and HTTP rosters retain their stable UOA subject while reading profile fields only from the live directory. The headless
-`@nessie/admin test:e2e:live-directory` journey drives the real admin against
-controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
-its evidence directory must live outside the worktree. No native build is needed.
+See [the focused checks](focused-gates/live-directory.md#live-directory-rows).
 
 ### Documents live directory
 
-`test:live-directory` on API and admin includes knowledge metadata rollback,
-PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
-regressions. Project emoji/image projection uses knowledge `test:menu-loading` and API `test:live-directory`; the local headless admin `test:e2e:docs-project-avatars` covers both views at 1280/390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
-`@nessie/worker` covers injected spreadsheet human labels and selected-team
-mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
-The API leg also covers private-room invite previews against the current team
-roster, retaining the original identity and refusing local-mirror fallback on
-an upstream outage.
-`@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
-with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
-outside the checkout. It captures Documents and project Docs rename, addition,
-move, deletion, Get Info access loss, standalone document, Latest, Shared and
-root-name states at 1280 and 390 px. Each deletion journey starts with its victim
-loaded on both revisions; no remount follows the deletion event. For matching base-revision
-captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
-PostgreSQL and real entitlement proof belong to the API leg. Native apps and
-production delivery are outside this gate.
-`@nessie/admin test:e2e:knowledge-identity` drives the real spreadsheet and project
-access readout at 1280 and 390 px with controlled HTTP, activity WebSocket and an
-open document SSE stream. Two initial peer frames are followed only by directory
-events: person/agent rename, null person name and removed identities must update
-both stationary cursor tags and presence tiles. It also covers nullable and
-renamed project members in the access readout. Set
-`KNOWLEDGE_IDENTITY_EVIDENCE_DIR` outside the checkout; use
-`KNOWLEDGE_IDENTITY_BASELINE=1` for base-revision stale states. This is rendered
-client proof, not an upstream provider or real producer proof.
-
-The worker gate also covers durable completion-followup mention recovery with explicit local organisation/team membership.
-
-The API live-directory gate also runs the spreadsheet route, sharing, I/O and summary-advisory regressions. Their local-install fixture supplies the same application-owned live person-display resolver and explicit selected-team memberships; private space and page-share grants remain independently tested.
+See [the focused checks](focused-gates/live-directory.md#documents-live-directory).
 
 ### Clients metadata directory
 
-`test:live-directory` includes `admin/test/clients-directory.test.ts` and
-`api/test/clients-directory-db.test.ts`: exact-row cache replacement, insertion,
-removal, coalescing, selected-team fences, stage names, transactional rollback
-and the exact contact-list/endpoint/mail/stage presenter boundaries. Include
-`@nessie/runtime` for the owner/team non-durable replay regression. Export
-`DATABASE_URL` and run through Turbo, with the Clients directory migrations applied.
-`@nessie/admin test:e2e:clients-directory` drives the real admin shell at 1280
-and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
-`CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
-`CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states. It
-covers the Clients menu, contact-list title, mailbox listing and header, Channels
-list, Add channel catalogue and live mailbox selector, lifecycle dashboard and
-Inbox stage chips. It checks metadata hints cause no collection reads.
-UOA reference-only webhook authentication/team mapping and exact-person reads
-use the API `test:live-directory` gate, including
-`uoa-directory-webhook.test.ts` and `uoa-directory-person.test.ts`, with an exported
-`DATABASE_URL`. Reviewed profile/hierarchy cleanup uses the separate API
-`test:authority-cutover` gate, which verifies digest binding, conflicts, local
-account preservation and unchanged product grants. The provider contract and rollout order are in
-[UOA directory events](../standards/uoa-directory-events.md).
+See [the focused checks](focused-gates/live-directory.md#clients-metadata-directory).
 
-`test:refresh-original` on `@nessie/api` runs the refresh-family unit and PostgreSQL
-race suites plus the confidential original-proof wire fixtures. Export
-`DATABASE_URL` and `TZ=UTC`, then run `pnpm exec turbo run test:refresh-original
---filter=@nessie/api --concurrency=1`. It covers reference/deadline/client/connection
-substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
-exact ordinary selected scope/version, stable custody IDs and interaction-required
-source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
 ## Document editing through agents
 
 The focused Turbo gates and desktop/phone journeys are in [document agent gates](focused-gates/document-agents.md).
@@ -1021,82 +945,36 @@ computer's installed coding programs.
 
 ## Worker authority and tool replay
 
-Run the worker package’s `test:execution-safety` and `test:task-sets` gates
-sequentially with an isolated `DATABASE_URL`. The [verification guide](worker-execution-safety.md)
-covers original launch authority, specialist recovery and tool replay.
-Computer/local-model fixes and their API gates are excluded.
+See [the focused checks](focused-gates/authority-and-recovery.md#worker-authority-and-tool-replay).
 
 ## Sponsored serial board research
 
-Use the [focused verification guide](serial-board-research.md) for the database,
-authority, serial-pickup, handoff and browser checks for sponsored board research.
+See [the focused checks](focused-gates/authority-and-recovery.md#sponsored-serial-board-research).
 
 ## Identity operation and trigger credential recovery
 
-With a dedicated migrated PostgreSQL DATABASE_URL, TZ=UTC and the hosted test
-NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION / NESSIE_ENCRYPTION_KEY_RING, run
-`pnpm exec turbo run test:data-lifecycle --filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/worker --concurrency=2`.
-This covers overlapping grant leases, audit replay, provisioning response/audit
-failure, archive-safe cleanup, credential migration/rotation and signed intake.
-See [the lifecycle recovery contract](../standards/data-lifecycle-recovery.md)
-for rollout prerequisites, including the UOA creation recovery contract that
-must be deployed before Nessie enables registration-bound creation retries.
-Also exercise automatic creation recovery, sign-in/reconciliation overlap, and a signed Sentry
-event through the existing UI/intake to its ticket on the candidate revision.
-No native build or new browser-only interaction is introduced.
-
-Organisation/team creation recovery: [registration-bound retries and the existing Create doorway](organisation-creation-recovery.md), including test:creation-recovery and the local-only test:e2e:creation-recovery journey.
+See [the focused checks](focused-gates/authority-and-recovery.md#identity-operation-and-trigger-credential-recovery).
 
 ## Comms connection boundaries
 
-`test:comms-boundaries` runs through Turbo for `@nessie/api`, `@nessie/team-admin`,
-`@nessie/worker` and `@nessie/admin`, with an exported `DATABASE_URL`. It covers
-client-bound OAuth callbacks, team ownership, canonical mail readers, credential
-generation races and authenticated webhook receipts. See the [flow and check
-contract](comms-connection-boundaries.md) for Maxis and native verification.
+See [the focused checks](focused-gates/authority-and-recovery.md#comms-connection-boundaries).
 
 ## Connector setup in chat
 
-Exact connection cards, shared Apps forms and browser/native original-client completion follow [connector chat setup](connector-chat-setup.md). The Maxis-only candidate commands and unrun manual flows are recorded there.
-
-Board webhook admission uses the existing `test:board-source-authority` Turbo gate;
-see [admission, fan-out and compatibility checks](board-webhook-admission.md).
+See [the focused checks](focused-gates/authority-and-recovery.md#connector-setup-in-chat).
 
 ## Subscription credential lifecycle and billing composition
 
-The [credential lifecycle guide](subscription-credential-lifecycle.md) covers
-original owner authority, immutable vault generations, device confirmation
-and cleanup, assured model prices, and Xero attachment/batch idempotency.
-It lists the focused Turbo gates and the existing on-screen recovery paths.
+See [the focused checks](focused-gates/authority-and-recovery.md#subscription-credential-lifecycle-and-billing-composition).
 
 ## Public web identity and consent
 
-The public-web security candidate, isolated database regressions and browser journeys are listed in [public web security](public-web-security-candidate.md). Package/runtime verification stays on Maxis; legacy newsletter rollout is held pending discussion.
+See [the focused checks](focused-gates/authority-and-recovery.md#public-web-identity-and-consent).
 
-Dashboard result privacy and original static-source authority use the existing
-`test:dashboard-authority` gate. The retained-row deployment holds, complete
-Maxis commands and desktop/phone flow checklist are in
-[dashboard result separation](dashboard-result-separation.md).
-
-Admin HTML/Outreach draft lifetime, browser retirement and keyboard controls, Outbox read recovery and telephone facade checks follow [admin feature lifetimes](admin-feature-lifetimes.md).
 ## Run and conversation authority
 
-Run `pnpm exec turbo run test:run-conversation-authority --filter=@nessie/api --concurrency=2`
-with a migrated isolated `DATABASE_URL`, `TZ=UTC` and the test encryption ring.
-The [run and conversation guide](run-conversation-authority.md) covers UOA run
-ownership, conversation filtering before list limits, live/replay delivery,
-schedule-owner recovery, channel members, atomic cancellation and the real
-browser flows. Computer session, bell and push changes are excluded.
+See [the focused checks](focused-gates/authority-and-recovery.md#run-and-conversation-authority).
 
-Cloud-provider hostname checks and expired release-claim recovery follow [cloud browser release safety](cloud-browser-release-safety.md). Computer and local-cookie-import changes are excluded.
 ## Local launcher security
 
-Run the `@nessie/cli` lint, typecheck and test tasks through Turbo. The
-redaction, SDK transport and upload-copy fixtures and the separate legacy
-activation/Maxis acceptance hold are in [local launcher security](cli-local-security.md).
-No native build is selected by these CLI-only source changes.
-
-The worker people-search consumer is also covered by `test:tenancy-identity`
-on `@nessie/worker`; see [directory verification](tenancy-directory.md#worker-people-search).
-Provider destination regressions use the runtime connector export, so worker
-builds do not compile source files belonging to a sibling package.
+See [the focused checks](focused-gates/authority-and-recovery.md#local-launcher-security).
