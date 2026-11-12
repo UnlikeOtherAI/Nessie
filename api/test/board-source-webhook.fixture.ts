@@ -33,7 +33,8 @@ export const fixture = async (t: TestContext, count: number, provider: BoardSour
     ownerUserId: user.id, authorizerOrigin: captureActorAuthorityReference(actor),
     keyVersion: 'fixture', accessTokenCiphertext: 'never-decrypted-by-intake' }
   const epoch = await prisma.boardSourceAuthorityEpoch.create({ data: epochData })
-  await prisma.boardSourceConnection.update({ where: { id: connection.id }, data: { currentAuthorityEpochId: epoch.id } })
+  await prisma.boardSourceConnection.update({ where: { id: connection.id },
+    data: { currentAuthorityEpochId: epoch.id } })
   const tokens = Array.from({ length: count }, () => randomUUID())
   const ids = Array.from({ length: count }, () => randomUUID()).sort()
   const containerKey = provider === 'github' ? `repo:${org.id}/repo` : org.id
