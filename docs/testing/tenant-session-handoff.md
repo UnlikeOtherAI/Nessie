@@ -204,8 +204,14 @@ or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
 
 The `first-paint`, `direct-handoff`, `direct-handoff-host-race`,
-`direct-handoff-path-mismatch` and `switch-handoff` cases
+`direct-handoff-path-mismatch`, `switch-handoff` and `shared-sign-in` cases
 (`direct-handoff-flow.mjs`) cover the sign-in chain carrying its destination.
+`shared-sign-in` signs in at `/login` with no return: the exchange must send
+`activeTeamHandoff: true`, the answered `tenantHandoff` must produce exactly one
+document navigation straight to the team, and the shared entry must ask for no
+address or proof and read nothing of the shell on its way out. With
+`NESSIE_TENANT_RECOVERY_BEFORE=1` it follows the base client's path, which asks
+for both.
 `first-paint` serves the entry stylesheet without the app and checks the static
 card in `index.html`. `direct-handoff` starts signed out at
 `/login?return=<team address>`, holds the return's validation and requires the
@@ -234,7 +240,7 @@ cases in the headless Chromium runner; `NESSIE_TENANT_HANDOFF_WIDTHS=1280` or
 
 The `entry-stalled` case opens an organisation root with a pending `/me`;
 `entry-throttled` opens a team project link with a `429` renewal and a ten-minute
-`Retry-After`. Both expose Sign in immediately and after the 30-second timeout,
+`Retry-After`. Both expose Sign in once the wait has run eight seconds and after the 30-second timeout,
 keep the previous team unmounted, and finish canonical sign-in with the same
 organisation and destination. Reloading the destination and reopening the
 tenant root then need no further sign-in. The same before-mode flag captures

@@ -29,7 +29,9 @@ test('only the entry stage draws the waiting card', () => {
 test('every document that leaves for a team address leaves through the stage', () => {
   // A bare assign or replace would let the card come down, and the shell start
   // again under the switched session, before the browser has gone.
-  const leaving = sources.filter(({ path }) => /^(layouts\/(tenant|admin-shell)\/|providers\/(ExternalAuthProvider|useTeamSwitchNavigation)|pages\/login\/)/.test(path))
+  const departing = ['layouts/tenant/', 'layouts/admin-shell/', 'providers/ExternalAuthProvider',
+    'providers/useTeamSwitchNavigation', 'pages/login/']
+  const leaving = sources.filter(({ path }) => departing.some((prefix) => path.startsWith(prefix)))
   const bare = leaving
     .filter(({ text }) => /window\.location\.(assign|replace)\(/.test(text))
     .map(({ path }) => path)
@@ -56,7 +58,9 @@ test('the stage sits above every boundary that remounts what waits beneath it', 
 
 test('a document that is leaving neither mounts the shell nor pulls its session back', () => {
   const shell = sources.find(({ path }) => path === 'layouts/AdminShellLayout.tsx')!.text
-  assert.match(shell, /const departing = useEntryDeparting\(\);[\s\S]*?if \(departing\) return null;[\s\S]*?sessionState === 'bootstrap'/)
+  assert.match(shell, /const departing = useEntryDeparting\(\);[\s\S]*?if \(departing\) return null;/)
+  // Before anything else the shell decides, first-run setup included.
+  assert.ok(shell.indexOf('if (departing) return null;') < shell.indexOf('sessionState === \'bootstrap\''))
   const gate = sources.find(({ path }) => path === 'layouts/tenant/TenantHostGate.tsx')!.text
   assert.match(gate, /if \(departing\) return\n\s+if \(recoveryHref \|\| !team\) return/)
 })
