@@ -128,8 +128,10 @@ export const useUnarchive = () => {
       apiClient.post<{ folderId: string; title: string }>(
         `/api/knowledge-base/pages/${pageId}/versions/${versionId}/unarchive`, {},
       ),
-    onSuccess: (result, input) => {
-      void refreshWrittenKnowledgePage(queryClient, apiClient, { id: result.folderId, spaceId: input.spaceId })
+    onSuccess: async (result, input) => {
+      await refreshWrittenKnowledgePage(queryClient, apiClient, { id: result.folderId, spaceId: input.spaceId })
+      // Extraction creates a tree; refreshing only its root leaves the new children out of loaded folder lists.
+      await queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(input.spaceId) }).catch(() => undefined)
     },
   })
 }

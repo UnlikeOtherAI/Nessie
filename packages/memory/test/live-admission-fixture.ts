@@ -11,7 +11,7 @@ export const memoryAdmissionFixture = async () => {
   await pool.query(`INSERT INTO organizations (id, name, created_at, updated_at)
     VALUES ($1, 'Memory admission fixture', now(), now())`, [ids.organization])
   await pool.query(`INSERT INTO users (id, uoa_sub, created_at, updated_at)
-    VALUES ($1, $1::text, now(), now()), ($2, $2::text, now(), now())`, [ids.user, ids.other])
+    VALUES ($1::uuid, $1::uuid::text, now(), now()), ($2::uuid, $2::uuid::text, now(), now())`, [ids.user, ids.other])
   await pool.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
     VALUES ($1, 'Memory project', $2, now(), now())`, [ids.project, ids.organization])
   await pool.query(`INSERT INTO teams (id, name, project_id, created_at, updated_at)
@@ -20,8 +20,8 @@ export const memoryAdmissionFixture = async () => {
   await pool.query('UPDATE projects SET team_id = $1 WHERE id = $2', [ids.team, ids.project])
   await pool.query(`INSERT INTO channels
     (id, label, slug, type, visibility, organization_id, project_id, team_id, created_at, updated_at)
-    VALUES ($1, 'Public room', $1::text, 'standard', 'public', $3, $4, $5, now(), now()),
-      ($2, 'System room', $2::text, 'standard', 'public', $3, $4, $5, now(), now())`,
+    VALUES ($1::uuid, 'Public room', $1::uuid::text, 'standard', 'public', $3, $4, $5, now(), now()),
+      ($2::uuid, 'System room', $2::uuid::text, 'standard', 'public', $3, $4, $5, now(), now())`,
   [ids.channel, ids.system, ids.organization, ids.project, ids.team])
   await pool.query("UPDATE channels SET system_channel_type = 'agent_email' WHERE id = $1", [ids.system])
   const model = { embeddingModel: 'memory-test-v1',

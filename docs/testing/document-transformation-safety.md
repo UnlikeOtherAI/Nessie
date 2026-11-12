@@ -60,6 +60,8 @@ revision zero. Concurrent retries return the same folder and its current title;
 archiving that folder cannot turn its completed receipt into a new extraction.
 The archive browser journey checks repeated extraction returns the same folder,
 then separately injects the existing sibling-name conflict response.
+After extraction, Documents refreshes the space's loaded folder lists as well as
+the root metadata, so new descendants appear without a reload or realtime event.
 Conversion rejects non-file sources with the existing invalid-request response
 after source and destination admission, before looking for an attachment version.
 
