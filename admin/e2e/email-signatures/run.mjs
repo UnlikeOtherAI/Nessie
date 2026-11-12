@@ -52,7 +52,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
-    const respond = (data) => route.fulfill({ json: { data } })
+    const respond = (data, meta) => route.fulfill({ json: { data, ...(meta ? { meta } : {}) } })
     if (path === '/api/email-signature' && method === 'GET') return respond({
       template: { bodyMarkdown: state.template, updatedAt: state.template ? stamp : null },
       fields: state.fields, canManage: mode !== 'reader',
@@ -107,7 +107,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
     if (path === '/api/team/members') return respond({ items: users.map((user, index) => ({
       userId: user.id, uoaSub: `subject-${index}`, displayName: index === 0 ? null : user.displayName,
       email: null, status: 'ACTIVE', orgRole: 'member', teams: [],
-    })), permissions: {} })
+    })), permissions: {} }, { hasMore: false, nextCursor: null, prevCursor: null })
     // Avatars fall back to initials; the picture bytes are not this suite's subject.
     if (/^\/api\/users\/[^/]+\/avatar/.test(path)) return errorResponse(route, 404)
     if (path.startsWith('/api/auth/')) return errorResponse(route, 401)

@@ -66,6 +66,8 @@ precedence, Linear expiry, Trello callback URL binding, exact raw bytes, 105-sou
 fan-out, duplicate receipts, legacy epoch retention, and second-page insertion
 failure followed by ordinary retry. Fault injection wraps actual PostgreSQL
 transactions; failed fixtures are retained for diagnosis.
+The fan-out fixture places the shared container in separate projects of one team,
+preserving the unique project/provider/container constraint.
 
 For manual machine-interface verification, start the test API on coordinator-
 reserved Maxis ports, check its health, send signed synthetic HTTP callbacks to

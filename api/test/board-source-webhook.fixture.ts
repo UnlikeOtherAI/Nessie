@@ -37,9 +37,14 @@ export const fixture = async (t: TestContext, count: number, provider: BoardSour
     data: { currentAuthorityEpochId: epoch.id } })
   const tokens = Array.from({ length: count }, () => randomUUID())
   const ids = Array.from({ length: count }, () => randomUUID()).sort()
+  // One provider container is unique within a project; shared callbacks span projects in the same team.
+  const projectIds = [project.id, ...Array.from({ length: count - 1 }, () => randomUUID())]
+  if (projectIds.length > 1) await prisma.project.createMany({ data: projectIds.slice(1).map((id, index) => ({
+    id, organizationId: org.id, teamId: team.id, name: `Webhook target ${index + 2}`,
+  })) })
   const containerKey = provider === 'github' ? `repo:${org.id}/repo` : org.id
   await prisma.boardSource.createMany({ data: ids.map((id, index) => ({ id, organizationId: org.id,
-    projectId: project.id, connectionId: connection.id, provider, name: 'Synthetic source', createdByUserId: user.id,
+    projectId: projectIds[index]!, connectionId: connection.id, provider, name: 'Synthetic source', createdByUserId: user.id,
     container: {}, containerKey, webhookTokenHash: hash(tokens[index]!),
     webhookSecretCiphertext: ['github', 'linear'].includes(provider)
       ? sealSecret(encryptionSecret, secret, 'board-source.webhook') : null })) })
