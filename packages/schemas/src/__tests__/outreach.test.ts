@@ -7,6 +7,7 @@ import { emptyOutreachSkipped, OUTREACH_PACING, OutreachBatchCreateSchema } from
 import { outreachBatchCardBlocks, type OutreachBatchPreview } from '../outreach-card.js'
 import {
   mergeOutreachText,
+  normalizeOutreachTokens,
   outreachMalformedTokens,
   outreachMergeKeys,
   sameOutreachMergeKeys,
@@ -23,6 +24,12 @@ test('merge fields are found by their braces, in any language around them', () =
   assert.deepEqual(outreachMalformedTokens('yo {{First Name}} ur {{}} table {{slot}}'), ['{{First Name}}', '{{}}'])
   assert.ok(sameOutreachMergeKeys('Hi {{first_name}} at {{slot}}', 'Ahoj {{slot}}, {{first_name}}'))
   assert.equal(sameOutreachMergeKeys('Hi {{first_name}}', 'Hallo!'), false)
+})
+
+test('a field the rich email editor escaped is put back to its one spelling', () => {
+  assert.equal(normalizeOutreachTokens('Hi {{first\\_name}}, **{{company\\_name}}** at {{ slot }}'),
+    'Hi {{first_name}}, **{{company_name}}** at {{slot}}')
+  assert.equal(normalizeOutreachTokens('yo {{First Name}} and 5 \\* 3'), 'yo {{First Name}} and 5 \\* 3')
 })
 
 test('a merge with every value fills each field; a blank one fails the message', () => {

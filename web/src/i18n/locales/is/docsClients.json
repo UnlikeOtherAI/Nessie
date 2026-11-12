@@ -52,6 +52,19 @@
       "Ýttu á <strong>Taka yfir</strong> til að svara í eigin persónu; umboðsmaðurinn hættir þá að svara í því samtali. Ýttu á <strong>Halda áfram sjálfvirkum svörum</strong> til að skila því, eða <strong>Halda áfram að semja drög</strong> á tölvupósti. Drög sem bíða þín hafa <strong>Yfirfara</strong>. <strong>Virkni umboðsmanns</strong> sýnir allt sem umboðsmaðurinn gerði á rásinni."
     ]
   },
+  "email": {
+    "title": "Skrifa tölvupóst",
+    "text": [
+      "Allur tölvupóstur sem þú skrifar eða yfirferð opnast í sama ritlinum: nýr póstur, <strong>Semja með gervigreind</strong>, <strong>Útsendingarhólf</strong>, útsendingarhópur og Póstur. Þar sést sendandi og viðtakandi, efni, skilaboðin og undirskriftin sem þau enda á."
+    ],
+    "steps": [
+      "Skrifaðu skilaboðin. Tækjastikan bætir við feitletrun, skáletrun, fyrirsögnum, listum, tilvitnunum og tenglum, og pósturinn berst sniðinn. Gmail-reikningur sendir hreinan texta, svo ritill hans er án tækjastiku.",
+      "Athugaðu undirskriftina undir skilaboðunum. Það er undirskrift fyrirtækisins með þínum upplýsingum, nákvæmlega eins og hún verður send. Í Pósti tekur rofinn fyrir ofan hana út úr einum pósti."
+    ],
+    "after": [
+      "Eigandi eða stjórnandi fyrirtækisins skrifar undirskrift fyrirtækisins, líka með mynd, í <strong>Stjórnun</strong> › <strong>Netföng</strong> › <strong>Undirskrift fyrirtækis</strong> og kveikir á <strong>Nota undirskrift fyrirtækisins</strong> fyrir hvert netfang. Þínar eigin upplýsingar fyllir þú út í <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>."
+    ]
+  },
   "translate": {
     "title": "Lestu og svaraðu á hvaða tungumáli sem er",
     "text": [

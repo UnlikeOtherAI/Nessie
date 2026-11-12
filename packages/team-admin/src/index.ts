@@ -468,6 +468,7 @@ export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 export { mailAutomationSettings } from './mail-automation-settings.js'
 
 export { mailSyncSettings } from './mail-sync-settings.js'
+export * from './email-body.js'
 export * from './email-signature.js'
 export * from './email-signature-admin.js'
 export * from './email-signature-inline-images.js'

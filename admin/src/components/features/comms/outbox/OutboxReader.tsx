@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -37,8 +37,10 @@ export type OutboxReaderActions = {
  * and can be sent now or taken back; an answered one says what happened.
  */
 export const OutboxReader = ({
-  actions, busy = false, item, justSent, now, othersWaiting, problem,
+  actions, busy = false, item, justSent, now, othersWaiting, problem, signature,
 }: {
+  /** The company signature the email will leave with, drawn under its body while it waits. */
+  signature?: ReactNode
   actions: OutboxReaderActions
   /** An answer is on its way; the buttons wait for it. */
   busy?: boolean
@@ -136,7 +138,8 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
-        <OutboxMessageEditor editable={waiting && !busy} item={item} onChange={actions.onChange} />
+        <OutboxMessageEditor editable={waiting && !busy} item={item} onChange={actions.onChange}
+          signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
       {waiting || item.status === 'scheduled' ? (
@@ -146,7 +149,8 @@ export const OutboxReader = ({
               <button className="admin-button admin-button-secondary" disabled={busy} onClick={actions.onSkip} type="button">
                 {t('actions.skip')}
               </button>
-              <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => setDialog('sendBack')}
+              {/* The answer a reviewer reaches for when the words are nearly right: above Skip, below Send. */}
+              <button className="admin-button admin-button-tinted" disabled={busy} onClick={() => setDialog('sendBack')}
                 type="button">
                 {t('actions.sendBack')}
               </button>

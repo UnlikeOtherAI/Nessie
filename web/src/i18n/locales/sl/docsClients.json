@@ -52,6 +52,19 @@
       "Pritisnite <strong>Prevzemi</strong>, če želite odgovoriti sami; agent v tem pogovoru preneha odgovarjati. Pritisnite <strong>Nadaljuj samodejne odgovore</strong>, da mu ga vrnete, ali <strong>Nadaljuj pripravljanje</strong> pri e-pošti. Osnutek, ki čaka na vas, ima <strong>Pregled</strong>. <strong>Dejavnost agenta</strong> prikazuje vse, kar je agent naredil na kanalu."
     ]
   },
+  "email": {
+    "title": "Napišite e-pošto",
+    "text": [
+      "Vsako e-sporočilo, ki ga pišete ali preverjate, se odpre v istem urejevalniku: novo e-sporočilo, <strong>Osnutek z UI</strong>, <strong>Odhodni nabiralnik</strong>, serija obveščanja in Pošta. Prikazuje pošiljatelja in prejemnika, zadevo, sporočilo in podpis, s katerim se konča."
+    ],
+    "steps": [
+      "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave, e-sporočilo pa prispe oblikovano. Račun Gmail pošilja navadno besedilo, zato njegov urejevalnik nima orodne vrstice.",
+      "Preverite podpis pod sporočilom. To je podpis podjetja z vašimi podatki, natanko tak, kot bo poslan. V Pošti ga stikalo nad njim izklopi za eno e-sporočilo."
+    ],
+    "after": [
+      "Lastnik ali skrbnik organizacije napiše podpis podjetja, tudi s sliko, v <strong>Admin</strong> › <strong>E-poštni naslovi</strong> › <strong>Podpis podjetja</strong> in za vsak naslov vklopi <strong>Uporabi podpis podjetja</strong>. Svoje podatke vnesete v <strong>Vaše nastavitve</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Berite in odgovarjajte v katerem koli jeziku",
     "text": [

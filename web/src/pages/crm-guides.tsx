@@ -35,6 +35,7 @@ const clientsSections: GuideSectionSpec<Keys<'docsClients'>>[] = [
   { id: 'dashboard', key: 'dashboard' },
   { figure: shot('inbox-conversation', 1280, 800, phone('inbox-conversation')), id: 'answer-a-conversation', key: 'reply' },
   { id: 'agents-in-a-conversation', key: 'agents' },
+  { id: 'write-an-email', key: 'email' },
   { id: 'translation', key: 'translate' },
   { id: 'saved-replies', key: 'savedReplies' },
   { id: 'tasks', key: 'tasks' },

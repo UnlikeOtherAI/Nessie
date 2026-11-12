@@ -53,6 +53,29 @@ address. The signature previews apply the same empty-name rule as the sender.
   `multipart/alternative` — wrapped in `multipart/related` when the signature
   shows inline pictures, and inside `multipart/mixed` with attachments.
 
+## The body
+
+Every email is written in [the email composer](email-composer.md), whose body
+is Markdown. `renderEmailBody` (`packages/team-admin/src/email-body.ts`) turns
+it into both parts, and `appendEmailSignature` / `signOutgoingMail` call it for
+every send above:
+
+- **Plain stays plain.** A body that is only paragraphs of text and line
+  breaks, with no escape or entity (`isPlainEmailBody`), leaves exactly as
+  written — no HTML part without a signature, and the escaped-text HTML beside
+  one — so an agent's plain email is byte-for-byte what it was.
+- **Formatting becomes HTML.** Any other body is rendered by `markdown-it`
+  (raw HTML off, sanitized with `sanitizeEmailHtml`) into the HTML part, even
+  without a signature. Indented code and underlined (setext) headings are off,
+  because plain prose trips them; tables and images are off, because the editor
+  offers neither and a recipient cannot open an attachment link.
+- **The text part reads without markup.** Paragraphs, list markers, `>`
+  quotes and `label (url)` links are kept; emphasis marks and escapes are
+  dropped. A Clients message stores this text part, and `isStoredBodyOf`
+  compares a retry against it.
+- **Gmail drafts are plain.** `signGmailDraftMessage` passes
+  `format: 'plain'`: what was typed in Gmail's plain text field is what goes.
+
 ## Pictures: inline when small, a public object when big, the API mirror otherwise
 
 A template's pictures are `/api/attachments/<id>` uploads, which a recipient's

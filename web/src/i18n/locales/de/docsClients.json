@@ -52,6 +52,19 @@
       "Drücken Sie <strong>Übernehmen</strong>, um selbst zu antworten; der Agent antwortet dann in dieser Unterhaltung nicht mehr. Drücken Sie <strong>Automatische Antworten fortsetzen</strong>, um sie zurückzugeben, oder bei E-Mail <strong>Entwürfe fortsetzen</strong>. Ein Entwurf, der auf Sie wartet, hat <strong>Prüfen</strong>. <strong>Agentenaktivität</strong> zeigt alles, was der Agent auf dem Kanal getan hat."
     ]
   },
+  "email": {
+    "title": "Eine E-Mail schreiben",
+    "text": [
+      "Jede E-Mail, die Sie schreiben oder prüfen, öffnet sich im selben Editor: eine neue E-Mail, <strong>Mit KI entwerfen</strong>, die <strong>Outbox</strong>, ein Outreach-Stapel und Mail. Er zeigt Absender und Empfänger, den Betreff, die Nachricht und die Signatur, mit der sie endet."
+    ],
+    "steps": [
+      "Schreiben Sie die Nachricht. Die Werkzeugleiste fügt Fett, Kursiv, Überschriften, Listen, Zitate und Links hinzu, und die E-Mail kommt formatiert an. Ein Gmail-Konto sendet reinen Text, deshalb hat sein Editor keine Werkzeugleiste.",
+      "Prüfen Sie die Signatur unter der Nachricht. Es ist die Firmensignatur mit Ihren Angaben, genau so, wie sie gesendet wird. In Mail lässt der Schalter darüber sie bei einer E-Mail weg."
+    ],
+    "after": [
+      "Ein Inhaber oder Admin der Organisation schreibt die Firmensignatur, auch mit Bild, unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> › <strong>Firmensignatur</strong> und schaltet <strong>Firmensignatur verwenden</strong> für jede Adresse ein. Ihre eigenen Angaben tragen Sie unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein."
+    ]
+  },
   "translate": {
     "title": "In jeder Sprache lesen und antworten",
     "text": [

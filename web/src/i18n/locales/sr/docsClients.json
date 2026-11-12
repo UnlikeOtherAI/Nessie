@@ -52,6 +52,19 @@
       "Pritisnite <strong>Preuzmi razgovor</strong> da odgovorite sami; agent prestaje da odgovara u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da mu ga vratite, ili <strong>Nastavi pripremanje</strong> za imejl. Nacrt koji čeka vas ima <strong>Pregled</strong>. <strong>Aktivnost agenta</strong> prikazuje sve što je agent uradio na kanalu."
     ]
   },
+  "email": {
+    "title": "Napišite imejl",
+    "text": [
+      "Svaki imejl koji pišete ili proveravate otvara se u istom uređivaču: novi imejl, <strong>Napiši uz AI</strong>, <strong>Odlazna pošta</strong>, serija masovnih poruka i Pošta. Prikazuje od koga je i kome je, naslov, poruku i potpis kojim se završava."
+    ],
+    "steps": [
+      "Napišite poruku. Traka sa alatkama dodaje podebljano, kurziv, naslove, liste, citate i linkove, a imejl stiže formatiran. Gmail nalog šalje običan tekst, pa njegov uređivač nema traku sa alatkama.",
+      "Proverite potpis ispod poruke. To je potpis kompanije sa vašim podacima, tačno onakav kakav će biti poslat. U Pošti ga prekidač iznad njega isključuje za jedan imejl."
+    ],
+    "after": [
+      "Vlasnik ili administrator organizacije piše potpis kompanije, i sa slikom, u <strong>Admin</strong> › <strong>Imejl adrese</strong> › <strong>Potpis kompanije</strong> i uključuje <strong>Koristi potpis kompanije</strong> za svaku adresu. Svoje podatke unosite u <strong>Vaša podešavanja</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Čitajte i odgovarajte na bilo kom jeziku",
     "text": [

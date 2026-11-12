@@ -11,11 +11,10 @@ import {
 } from '@nessie/schemas'
 
 import { draftKey, useDraft } from '../../../navigation/useDraft'
-import { FormField } from '../../shared/FormField'
-import { Input } from '../../shared/FormControls'
+import { EmailComposer } from '../../shared/email-composer/EmailComposer'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { ComposerAttachButton } from '../channels/DraftComposerAttachments'
-import { MailComposeSignatureRow } from '../email-signatures/MailComposeSignatureRow'
+import { ComposerSignature } from '../email-signatures/ComposerSignature'
 import {
   type ConnectedMailDraftResult,
   type MailAddress,
@@ -460,20 +459,33 @@ export const ConnectedMailCompose = ({
   return (
     <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" noValidate
       onSubmit={(event) => { event.preventDefault(); void submit() }}>
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.from')}
-        <input aria-label={t('compose.from')} className="admin-input" disabled value={account.address} />
-      </label>
-      <MailField error={recipientErrors.to} label={t('compose.to')} onChange={(to) => updateRecipient('to', to)} required value={draft.draft.to} />
-      <MailField error={recipientErrors.cc} label={t('compose.cc')} onChange={(cc) => updateRecipient('cc', cc)} value={draft.draft.cc} />
-      <MailField error={recipientErrors.bcc} label={t('compose.bcc')} onChange={(bcc) => updateRecipient('bcc', bcc)} value={draft.draft.bcc} />
-      <MailField label={t('compose.subject')} onChange={(subject) => updateComposeDraft((value) => ({ ...value, subject }))} value={draft.draft.subject} />
-      <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.message')}
-        <textarea aria-label={t('compose.message')} className="admin-input min-h-44 resize-y" onChange={(event) => updateComposeDraft((value) => ({ ...value, body: event.target.value }))} value={draft.draft.body} />
-      </label>
-      <MailComposeSignatureRow
-        accountId={`${address.source === 'mailbox' ? 'mailbox' : 'comms'}:${address.accountId}`}
-        onChange={(includeSignature) => updateComposeDraft((value) => ({ ...value, includeSignature }))}
-        value={draft.draft.includeSignature ?? null}
+      <EmailComposer
+        attachments={<ComposerAttachments attachments={files} disabled={composerLocked} />}
+        body={{
+          // Gmail drafts are plain text both ways; a connected mailbox sends the formatting.
+          format: address.source === 'gmail' ? 'plain' : 'rich',
+          label: t('compose.message'),
+          onChange: (body) => updateComposeDraft((value) => ({ ...value, body })),
+          value: draft.draft.body,
+        }}
+        fields={[
+          { key: 'from', label: t('compose.from'), value: account.address },
+          { key: 'to', label: t('compose.to'), value: draft.draft.to, onChange: (to) => updateRecipient('to', to),
+            error: recipientErrors.to, required: true },
+          { key: 'cc', label: t('compose.cc'), value: draft.draft.cc, onChange: (cc) => updateRecipient('cc', cc),
+            error: recipientErrors.cc },
+          { key: 'bcc', label: t('compose.bcc'), value: draft.draft.bcc, onChange: (bcc) => updateRecipient('bcc', bcc),
+            error: recipientErrors.bcc },
+          { key: 'subject', label: t('compose.subject'), value: draft.draft.subject,
+            onChange: (subject) => updateComposeDraft((value) => ({ ...value, subject })) },
+        ]}
+        signature={<ComposerSignature
+          accountId={`${address.source === 'mailbox' ? 'mailbox' : 'comms'}:${address.accountId}`}
+          address={account.address}
+          onChange={(includeSignature) => updateComposeDraft((value) => ({ ...value, includeSignature }))}
+          value={draft.draft.includeSignature ?? null}
+        />}
+        testId="mail-compose"
       />
       {replyTo ? <p className="text-xs text-[color:var(--tx3)]">{t('compose.replyingTo', { sender: replyTo.from ?? t('compose.thisMessage') })}</p> : null}
       {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">{t('compose.deliveryCheck')} <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">{t('compose.retry')}</button></p> : null}
@@ -481,7 +493,6 @@ export const ConnectedMailCompose = ({
       {error ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{error}</p> : null}
       {recreateGmailDraft ? <button className="admin-button admin-button-secondary" onClick={startNewGmailDraft} type="button">{t('compose.newGmailDraft')}</button> : null}
       {!account.canSend ? <p className="text-sm text-[color:var(--tx2)]">{t('compose.cannotSend')} {onOpenSettings ? <button className="font-semibold text-[color:var(--accent)]" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : t('compose.checkSettings')}</p> : null}
-      <ComposerAttachments attachments={files} disabled={composerLocked} />
       <div className="flex items-center gap-3">
         <ComposerAttachButton disabled={composerLocked} files={files} testId="mail-compose-file-input" />
         <button className="admin-button admin-button-primary" disabled={composerLocked
@@ -492,14 +503,3 @@ export const ConnectedMailCompose = ({
     </form>
   )
 }
-const MailField = ({ error, label, onChange, required = false, value }: {
-  error?: string
-  label: string
-  onChange: (value: string) => void
-  required?: boolean
-  value: string
-}) => (
-  <FormField error={error} label={label} required={required}>
-    <Input aria-label={label} onChange={(event) => onChange(event.target.value)} value={value} />
-  </FormField>
-)

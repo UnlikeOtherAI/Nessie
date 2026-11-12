@@ -99,6 +99,8 @@ const newPage = async (browser, fixture, { height, name, width }) => {
     window.WebSocket = QuietWebSocket
   })
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
+  // Product-usage beacons leave the fixture's boundary; answered quietly, as the appearance suites do.
+  await context.route('https://unlikeotherai.com/_metrics/**', (route) => route.fulfill({ status: 204 }))
   const trackerRequests = []
   await context.route('https://tracker.example/**', (route) => {
     trackerRequests.push(route.request().url())
@@ -259,12 +261,17 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.getByRole('button', { name: 'Reply' }).click()
     await page.getByRole('heading', { name: 'Compose email' }).waitFor()
     await assertSiteAgentCoverage(page, 'connected-mail-reply-compose')
-    const from = page.getByRole('textbox', { name: 'From', exact: true })
-    assert(await from.isDisabled(), 'From must be pinned by the account')
-    assert(await from.inputValue() === 'alex@example.com', 'From must display the selected account')
+    // The account pins From: the composer shows it as text, never a field.
+    const from = page.getByTestId('mail-compose').locator('.email-composer-row').filter({ hasText: 'From' })
+    assert(await from.getByRole('textbox').count() === 0, 'From must be pinned by the account')
+    assert((await from.textContent())?.includes('alex@example.com'), 'From must display the selected account')
     await siteAgentFill(page, 'To', 'casey@acme.example')
     await siteAgentFill(page, 'Subject', 'Re: Launch checklist')
     await siteAgentFill(page, 'Message', 'Thanks — I will take this from here.')
+    // A Gmail draft is plain text both ways: the composer offers no formatting toolbar for it.
+    assert(await page.getByTestId('mail-compose').locator('.admin-markdown-editor').count() === 0,
+      'a Gmail draft offered formatting it cannot send')
+    await shot(page, 'desktop-gmail-compose')
     await page.getByRole('button', { name: 'Send email' }).click()
     await page.getByTestId('connected-mail-sent').waitFor()
     await page.getByText('Your email is queued to send.').waitFor()
@@ -371,6 +378,10 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.getByRole('textbox', { name: 'To', exact: true }).fill('Operations <inbox@team.example>')
     await page.getByRole('textbox', { name: 'Subject', exact: true }).fill('Operations update')
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Thanks — I will take this from here.')
+    // A team mailbox sends formatting, and its company signature shows under the body as it will leave.
+    await page.getByTestId('mail-compose').locator('.admin-markdown-editor-toolbar').waitFor()
+    await page.getByTestId('composer-signature').getByText('Operations lead').waitFor()
+    await shot(page, 'desktop-mailbox-compose')
     await page.getByRole('button', { name: 'Send email' }).click()
     await page.getByRole('alert').filter({ hasText: 'Recipients must be bare email addresses.' }).waitFor()
     assert(await page.getByRole('textbox', { name: 'To', exact: true }).getAttribute('aria-invalid') === 'true', 'invalid recipients must be associated with their field error')

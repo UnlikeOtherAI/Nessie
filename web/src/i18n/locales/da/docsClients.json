@@ -52,6 +52,19 @@
       "Tryk på <strong>Overtag</strong> for at svare selv; agenten holder op med at svare i den samtale. Tryk på <strong>Genoptag automatiske svar</strong> for at give den tilbage, eller <strong>Genoptag udkast</strong> på mail. Et udkast, der venter på dig, har <strong>Gennemgå</strong>. <strong>Agentaktivitet</strong> viser alt, agenten har gjort på kanalen."
     ]
   },
+  "email": {
+    "title": "Skriv en e-mail",
+    "text": [
+      "Alle e-mails, du skriver eller tjekker, åbner i den samme editor: en ny e-mail, <strong>Udkast med AI</strong>, <strong>Udbakke</strong>, en outreach-batch og Mail. Den viser afsender og modtager, emnet, beskeden og den signatur, den slutter med."
+    ],
+    "steps": [
+      "Skriv beskeden. Værktøjslinjen tilføjer fed, kursiv, overskrifter, lister, citater og links, og e-mailen kommer frem formateret. En Gmail-konto sender ren tekst, så dens editor har ingen værktøjslinje.",
+      "Tjek signaturen under beskeden. Det er firmaets signatur med dine oplysninger, præcis som den bliver sendt. I Mail fjerner kontakten over den signaturen fra én e-mail."
+    ],
+    "after": [
+      "En ejer eller administrator af organisationen skriver firmaets signatur, også med billede, under <strong>Admin</strong> › <strong>E-mailadresser</strong> › <strong>Firmasignatur</strong> og slår <strong>Brug firmasignaturen</strong> til for hver adresse. Dine egne oplysninger udfylder du under <strong>Dine indstillinger</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Læs og svar på alle sprog",
     "text": [

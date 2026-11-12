@@ -52,6 +52,19 @@
       "Appuyez sur <strong>Prendre le relais</strong> pour répondre vous-même ; l’agent cesse de répondre dans cette conversation. Appuyez sur <strong>Reprendre les réponses automatiques</strong> pour la lui rendre, ou sur <strong>Reprendre la rédaction</strong> pour l’e-mail. Un brouillon qui vous attend porte la mention <strong>Relire</strong>. <strong>Activité de l’agent</strong> affiche tout ce que l’agent a fait sur le canal."
     ]
   },
+  "email": {
+    "title": "Écrire un e-mail",
+    "text": [
+      "Chaque e-mail que vous écrivez ou vérifiez s’ouvre dans le même éditeur : un nouvel e-mail, <strong>Rédiger avec l’IA</strong>, la <strong>Boîte d’envoi</strong>, un lot de prospection et Mail. Il montre l’expéditeur et le destinataire, l’objet, le message et la signature qui le termine."
+    ],
+    "steps": [
+      "Écrivez le message. La barre d’outils ajoute gras, italique, titres, listes, citations et liens, et l’e-mail arrive mis en forme. Un compte Gmail envoie du texte brut, son éditeur n’a donc pas de barre d’outils.",
+      "Vérifiez la signature sous le message. C’est la signature d’entreprise avec vos coordonnées, telle qu’elle partira. Dans Mail, l’interrupteur au-dessus la retire pour un seul e-mail."
+    ],
+    "after": [
+      "Un propriétaire ou administrateur de l’organisation rédige la signature d’entreprise, image comprise, dans <strong>Admin</strong> › <strong>Adresses e-mail</strong> › <strong>Signature d'entreprise</strong> et active <strong>Utiliser la signature d'entreprise</strong> pour chaque adresse. Vous remplissez vos propres coordonnées dans <strong>Vos paramètres</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Lire et répondre dans toutes les langues",
     "text": [
