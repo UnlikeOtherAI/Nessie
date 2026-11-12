@@ -211,6 +211,11 @@
       "navLabel": "نماذج الذكاء الاصطناعي على أجهزتك",
       "title": "نماذج الذكاء الاصطناعي على أجهزتك",
       "summary": "شغّل وكيلاً باستخدام Codex أو Claude Code ضمن خطتك، أو باستخدام نموذج تستضيفه عبر Ollama أو خادم آخر متوافق مع OpenAI."
+    },
+    "download": {
+      "navLabel": "التنزيل",
+      "title": "تنزيل Nessie",
+      "summary": "تطبيق Nessie لأجهزة Mac وWindows، وNessie Computer الذي يتيح لوكلائك العمل على حاسوب تختاره."
     }
   }
 }

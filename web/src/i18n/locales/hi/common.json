@@ -74,7 +74,8 @@
     },
     "pricing": "कीमत",
     "docs": "दस्तावेज़",
-    "why": "Nessie क्यों"
+    "why": "Nessie क्यों",
+    "download": "डाउनलोड"
   },
   "header": {
     "search": "खोजें",
@@ -107,7 +108,7 @@
       "people": "आपके लोग",
       "control": "नियंत्रण",
       "pricing": "कीमत",
-      "android": "Android ऐप"
+      "download": "डाउनलोड"
     },
     "solutions": {
       "title": "समाधान",

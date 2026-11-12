@@ -190,7 +190,7 @@ test('the product\'s own hostnames are never a tenant', async () => {
   const calls: string[] = []
   const app = buildApp({ calls })
   try {
-    for (const label of ['app', 'api', 'admin', 'www', 'vault', 'status']) {
+    for (const label of ['app', 'api', 'admin', 'www', 'vault', 'status', 'downloads']) {
       assert.equal((await ask(app, `domain=${label}.${BASE}`)).statusCode, 404, label)
     }
     assert.deepEqual(calls, [], 'a reserved label must not even be asked about')

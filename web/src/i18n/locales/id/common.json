@@ -74,7 +74,8 @@
     },
     "pricing": "Harga",
     "docs": "Dokumentasi",
-    "why": "Mengapa Nessie"
+    "why": "Mengapa Nessie",
+    "download": "Unduh"
   },
   "header": {
     "search": "Cari",
@@ -107,7 +108,7 @@
       "people": "Orang-orang Anda",
       "control": "Kendali",
       "pricing": "Harga",
-      "android": "Aplikasi Android"
+      "download": "Unduh"
     },
     "solutions": {
       "title": "Solusi",

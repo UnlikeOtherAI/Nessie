@@ -74,7 +74,8 @@
     },
     "pricing": "Ceník",
     "docs": "Dokumentace",
-    "why": "Proč Nessie"
+    "why": "Proč Nessie",
+    "download": "Stáhnout"
   },
   "header": {
     "search": "Hledat",
@@ -107,7 +108,7 @@
       "people": "Vaši lidé",
       "control": "Kontrola",
       "pricing": "Ceník",
-      "android": "Aplikace pro Android"
+      "download": "Stáhnout"
     },
     "solutions": {
       "title": "Řešení",

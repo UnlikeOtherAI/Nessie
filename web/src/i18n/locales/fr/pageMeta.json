@@ -211,6 +211,11 @@
       "navLabel": "Modèles d’IA sur vos ordinateurs",
       "title": "Modèles d’IA sur vos ordinateurs",
       "summary": "Utilisez Codex ou Claude Code avec votre propre abonnement, ou un modèle hébergé avec Ollama ou un autre serveur compatible avec OpenAI."
+    },
+    "download": {
+      "navLabel": "Télécharger",
+      "title": "Télécharger Nessie",
+      "summary": "L’application Nessie pour Mac et Windows, et Nessie Computer, qui permet à vos agents de travailler sur un ordinateur de votre choix."
     }
   }
 }

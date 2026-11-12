@@ -1,0 +1,89 @@
+{
+  "download": "Lataa",
+  "comingSoon": "Tulossa pian",
+  "fileMeta": "Versio {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versio {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone ja iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Haetaan uusinta versiota…",
+    "failed": "Latauslistan lataaminen epäonnistui. Tarkista yhteytesi ja yritä uudelleen.",
+    "retry": "Yritä uudelleen",
+    "downloadFor": "Lataa Nessie – {{platform}}",
+    "alsoFor": "Saatavilla myös: {{platform}}",
+    "notYet": "Nessie ({{platform}}) ei ole vielä julkaistu. Siihen asti Nessie toimii selaimessasi.",
+    "browser": "Avaa Nessie selaimessa",
+    "linux": "Linuxille ei ole Nessie-sovellusta. Nessie toimii selaimessa, ja Nessie Computer asennetaan päätteestä.",
+    "linuxGuide": "Näin asennat Nessie Computerin Linuxiin",
+    "phone": "Nessie iPhonelle, iPadille ja Androidille ei ole vielä julkaistu. Siihen asti Nessie toimii selaimessa."
+  },
+  "desktop": {
+    "tag": "Sovellus, jolla työskentelet",
+    "text": "Tiimisi keskustelut, agentit, asiakirjat ja taulut omassa ikkunassaan. Sovellus voi myös antaa agenttiesi työskennellä siinä tietokoneessa, johon se on asennettu, jolloin kyseinen tietokone ei tarvitse Nessie Computeria.",
+    "msi": "MSI-paketti yrityksen laajaan asennukseen"
+  },
+  "computer": {
+    "tag": "Antaa agenttiesi työskennellä tietokoneella",
+    "text": "Sovellus kaikille tietokoneille, joilla haluat agenttiesi työskentelevän, myös sellaisille, joiden ääressä ei istu kukaan. Agentit voivat suorittaa komentoja, käyttää koneen sovelluksia ja tiedostoja sekä ajaa tekoälymalleja siinä. Sinä päätät, mitkä tiimit saavat käyttää konetta, ja voit keskeyttää sen milloin tahansa.",
+    "linuxText": "Asentuu päätteestä Debianiin, Ubuntuun, Fedoraan ja vastaaviin järjestelmiin.",
+    "linuxGuide": "Asennusohjeet Linuxille",
+    "guide": "Näin otat Nessie Computerin käyttöön"
+  },
+  "mobile": {
+    "title": "Puhelimella tai tabletilla",
+    "text": "Sovellukset iPhonelle, iPadille ja Androidille ovat tulossa. Siihen asti kirjaudu Nessieen puhelimesi selaimella."
+  },
+  "news": {
+    "title": "Mitä muuttui",
+    "releasedFor": "Julkaistu {{date}}, {{platforms}}",
+    "earlier": "Aiemmat versiot"
+  },
+  "guides": {
+    "title": "Asennuksen jälkeen",
+    "items": {
+      "connect": {
+        "title": "Yhdistä tietokone tiimiisi",
+        "text": "Avaa Nessie Computer, kopioi sen koodi ja kirjoita se Nessieen."
+      },
+      "computers": {
+        "title": "Tietokoneet",
+        "text": "Mitä agentit voivat tehdä tietokoneella ja miten pidät sen hallinnassa."
+      },
+      "models": {
+        "title": "Paikalliset tekoälymallit",
+        "text": "Aja agentteja tietokoneellesi asennetuilla tekoälymalleilla."
+      },
+      "development": {
+        "title": "Ohjelmistokehitys",
+        "text": "CTO-agentti kirjoittaa tiketit ja rakentaa ne tietokoneillasi."
+      },
+      "folderSync": {
+        "title": "Kansiosynkronointi",
+        "text": "Pidä tiimisi asiakirjat kansiossa tietokoneellasi."
+      },
+      "hosting": {
+        "title": "Nessien ylläpitäminen itse",
+        "text": "Yritysasiakkaat voivat ajaa koko Nessie-alustan omilla palvelimillaan."
+      }
+    }
+  },
+  "verify": {
+    "title": "Tarkista lataus",
+    "windows": "Windows-asennusohjelmat on allekirjoittanut UnlikeOtherAI s.r.o.",
+    "mac": "Mac-sovellukset on allekirjoittanut UnlikeOtherAI s.r.o., ja Apple on tarkistanut ne.",
+    "checksum": "Voit tarkistaa tiedoston itse vertaamalla sen SHA-256-tarkistesummaa tässä ilmoitettuun.",
+    "show": "Kaikki tiedostot ja niiden tarkistesummat",
+    "file": "Tiedosto",
+    "size": "Koko",
+    "sha256": "SHA-256-tarkistesumma"
+  }
+}

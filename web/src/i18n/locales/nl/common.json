@@ -74,7 +74,8 @@
     },
     "pricing": "Prijzen",
     "docs": "Documentatie",
-    "why": "Waarom Nessie"
+    "why": "Waarom Nessie",
+    "download": "Download"
   },
   "header": {
     "search": "Zoeken",
@@ -107,7 +108,7 @@
       "people": "Je mensen",
       "control": "Controle",
       "pricing": "Prijzen",
-      "android": "Android-app"
+      "download": "Download"
     },
     "solutions": {
       "title": "Oplossingen",

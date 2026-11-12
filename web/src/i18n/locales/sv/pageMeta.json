@@ -71,6 +71,11 @@
     "developmentGuide": { "navLabel": "Utveckling", "title": "Utveckling", "summary": "Konfigurera CTO-agenten, skicka ärenden till dina datorer och följ kodsessionerna i Dev och svara på frågor." },
     "localAi": { "navLabel": "Dina egna AI-modeller", "title": "Kör agenterna med AI du redan har", "summary": "Använd din egen Codex- eller Claude Code-plan, eller en modell som körs på din egen maskinvara, för valfri agent du äger." },
     "salesAgentGuide": { "navLabel": "Agent för säljarbete", "title": "Konfigurera en agent för säljarbete", "summary": "Ge en agent din lista över företag, låt den undersöka varje företag och spara resultaten i CRM-systemet, och granska alla meddelanden den förbereder." },
-    "localModelsGuide": { "navLabel": "AI-modeller på dina datorer", "title": "AI-modeller på dina egna datorer", "summary": "Kör en agent med Codex eller Claude Code via din egen plan, eller med en modell du är värd för med Ollama eller en annan OpenAI-kompatibel server." }
+    "localModelsGuide": { "navLabel": "AI-modeller på dina datorer", "title": "AI-modeller på dina egna datorer", "summary": "Kör en agent med Codex eller Claude Code via din egen plan, eller med en modell du är värd för med Ollama eller en annan OpenAI-kompatibel server." },
+    "download": {
+      "navLabel": "Ladda ner",
+      "title": "Ladda ner Nessie",
+      "summary": "Nessie-appen för Mac och Windows, och Nessie Computer, som låter dina agenter arbeta på en dator du väljer."
+    }
   }
 }

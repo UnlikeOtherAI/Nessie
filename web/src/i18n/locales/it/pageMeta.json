@@ -211,6 +211,11 @@
       "navLabel": "Modelli di IA sui tuoi computer",
       "title": "Modelli di IA sui tuoi computer",
       "summary": "Esegui un agente su Codex o Claude Code con il tuo piano, oppure su un modello ospitato con Ollama o un altro server compatibile con OpenAI."
+    },
+    "download": {
+      "navLabel": "Scarica",
+      "title": "Scarica Nessie",
+      "summary": "L’app Nessie per Mac e Windows, e Nessie Computer, che permette ai tuoi agenti di lavorare su un computer a tua scelta."
     }
   }
 }

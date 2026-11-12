@@ -1,0 +1,89 @@
+{
+  "download": "Descargar",
+  "comingSoon": "Próximamente",
+  "fileMeta": "Versión {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versión {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone y iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Buscando la última versión…",
+    "failed": "No se ha cargado la lista de descargas. Comprueba tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "downloadFor": "Descarga Nessie para {{platform}}",
+    "alsoFor": "También para {{platform}}",
+    "notYet": "Nessie para {{platform}} todavía no está disponible. Mientras tanto, Nessie funciona en tu navegador.",
+    "browser": "Abre Nessie en tu navegador",
+    "linux": "No hay una aplicación de Nessie para Linux. Nessie funciona en tu navegador, y Nessie Computer se instala desde la terminal.",
+    "linuxGuide": "Cómo instalar Nessie Computer en Linux",
+    "phone": "Nessie para iPhone, iPad y Android todavía no está disponible. Mientras tanto, Nessie funciona en tu navegador."
+  },
+  "desktop": {
+    "tag": "La aplicación en la que trabajas",
+    "text": "Las conversaciones, agentes, documentos y tableros de tu equipo, en una ventana propia. También puede permitir que tus agentes trabajen en el ordenador donde está instalada, así que ese ordenador no necesita Nessie Computer.",
+    "msi": "MSI para instalar en toda una empresa"
+  },
+  "computer": {
+    "tag": "Permite que tus agentes trabajen en un ordenador",
+    "text": "Una aplicación para cualquier ordenador en el que quieras que trabajen tus agentes, incluso uno que nadie tiene delante. Los agentes pueden ejecutar comandos, usar sus aplicaciones y archivos, y ejecutar modelos de IA en él. Decides qué equipos pueden usarlo, y puedes pausarlo cuando quieras.",
+    "linuxText": "Se instala desde la terminal en Debian, Ubuntu, Fedora y sistemas similares.",
+    "linuxGuide": "Instrucciones de instalación para Linux",
+    "guide": "Cómo configurar Nessie Computer"
+  },
+  "mobile": {
+    "title": "En el móvil o la tableta",
+    "text": "Las aplicaciones para iPhone, iPad y Android están en camino. Mientras tanto, inicia sesión en Nessie desde el navegador de tu teléfono."
+  },
+  "news": {
+    "title": "Novedades",
+    "releasedFor": "{{date}}, para {{platforms}}",
+    "earlier": "Versiones anteriores"
+  },
+  "guides": {
+    "title": "Después de instalar",
+    "items": {
+      "connect": {
+        "title": "Conecta un ordenador a tu equipo",
+        "text": "Abre Nessie Computer, copia su código y escríbelo en Nessie."
+      },
+      "computers": {
+        "title": "Ordenadores",
+        "text": "Lo que los agentes pueden hacer en un ordenador y cómo mantienes el control."
+      },
+      "models": {
+        "title": "Modelos de IA locales",
+        "text": "Ejecuta agentes con modelos de IA instalados en tu propio ordenador."
+      },
+      "development": {
+        "title": "Desarrollo de software",
+        "text": "Un agente CTO escribe los tickets y los desarrolla en tus ordenadores."
+      },
+      "folderSync": {
+        "title": "Sincronización de carpetas",
+        "text": "Guarda los documentos de tu equipo en una carpeta de tu ordenador."
+      },
+      "hosting": {
+        "title": "Alojar Nessie tú mismo",
+        "text": "Los clientes empresariales pueden ejecutar toda la plataforma Nessie en sus propios servidores."
+      }
+    }
+  },
+  "verify": {
+    "title": "Comprobar una descarga",
+    "windows": "Los instaladores de Windows están firmados por UnlikeOtherAI s.r.o.",
+    "mac": "Las aplicaciones de Mac están firmadas por UnlikeOtherAI s.r.o. y notarizadas por Apple.",
+    "checksum": "Para comprobar un archivo tú mismo, compara su suma de verificación SHA-256 con la que aparece aquí.",
+    "show": "Cada archivo y su suma de verificación",
+    "file": "Archivo",
+    "size": "Tamaño",
+    "sha256": "Suma de verificación SHA-256"
+  }
+}

@@ -74,7 +74,8 @@
     },
     "pricing": "Hinnat",
     "docs": "Dokumentaatio",
-    "why": "Miksi Nessie"
+    "why": "Miksi Nessie",
+    "download": "Lataa"
   },
   "header": {
     "search": "Hae",
@@ -107,7 +108,7 @@
       "people": "Tiimisi ihmiset",
       "control": "Hallinta",
       "pricing": "Hinnat",
-      "android": "Android-sovellus"
+      "download": "Lataa"
     },
     "solutions": {
       "title": "Ratkaisut",

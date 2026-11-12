@@ -74,7 +74,8 @@
     },
     "pricing": "Preus",
     "docs": "Documentació",
-    "why": "Per què Nessie"
+    "why": "Per què Nessie",
+    "download": "Descarrega"
   },
   "header": {
     "search": "Cerca",
@@ -107,7 +108,7 @@
       "people": "La teva gent",
       "control": "Control",
       "pricing": "Preus",
-      "android": "Aplicació per a Android"
+      "download": "Descarrega"
     },
     "solutions": {
       "title": "Solucions",

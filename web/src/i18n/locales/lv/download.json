@@ -1,0 +1,89 @@
+{
+  "download": "Lejupielādēt",
+  "comingSoon": "Drīzumā",
+  "fileMeta": "Versija {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versija {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone un iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Meklējam jaunāko versiju…",
+    "failed": "Lejupielāžu saraksts neielādējās. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "downloadFor": "Lejupielādēt Nessie – {{platform}}",
+    "alsoFor": "Pieejams arī: {{platform}}",
+    "notYet": "Nessie ({{platform}}) vēl nav pieejams. Līdz tam Nessie darbojas jūsu pārlūkprogrammā.",
+    "browser": "Atvērt Nessie pārlūkprogrammā",
+    "linux": "Linux nav Nessie lietotnes. Nessie darbojas pārlūkprogrammā, bet Nessie Computer instalē no termināļa.",
+    "linuxGuide": "Kā instalēt Nessie Computer Linux",
+    "phone": "Nessie iPhone, iPad un Android ierīcēm vēl nav pieejams. Līdz tam Nessie darbojas pārlūkprogrammā."
+  },
+  "desktop": {
+    "tag": "Lietotne, kurā strādājat",
+    "text": "Jūsu komandas sarunas, aģenti, dokumenti un dēļi atsevišķā logā. Lietotne var arī ļaut aģentiem strādāt datorā, kurā tā ir instalēta, tādēļ šajā datorā Nessie Computer nav vajadzīgs.",
+    "msi": "MSI uzstādīšanai visā uzņēmumā"
+  },
+  "computer": {
+    "tag": "Ļauj aģentiem strādāt datorā",
+    "text": "Lietotne jebkuram datoram, kurā vēlaties, lai aģenti strādā, arī datoram, pie kura neviens nesēž. Aģenti var izpildīt komandas, izmantot tajā instalētās lietotnes un failus un palaist tajā MI modeļus. Jūs izlemjat, kuras komandas drīkst to izmantot, un jebkurā brīdī varat to apturēt.",
+    "linuxText": "Instalējas no termināļa Debian, Ubuntu, Fedora un līdzīgās sistēmās.",
+    "linuxGuide": "Instalēšanas norādījumi Linux",
+    "guide": "Kā iestatīt Nessie Computer"
+  },
+  "mobile": {
+    "title": "Tālrunī vai planšetdatorā",
+    "text": "Lietotnes iPhone, iPad un Android ierīcēm ir tuvu. Līdz tam pierakstieties Nessie savā tālruņa pārlūkprogrammā."
+  },
+  "news": {
+    "title": "Kas mainījies",
+    "releasedFor": "Izlaists {{date}}, {{platforms}}",
+    "earlier": "Iepriekšējās versijas"
+  },
+  "guides": {
+    "title": "Pēc instalēšanas",
+    "items": {
+      "connect": {
+        "title": "Savienojiet datoru ar komandu",
+        "text": "Atveriet Nessie Computer, nokopējiet tā kodu un ievadiet to Nessie."
+      },
+      "computers": {
+        "title": "Datori",
+        "text": "Ko aģenti var darīt datorā un kā jūs to kontrolējat."
+      },
+      "models": {
+        "title": "Lokālie MI modeļi",
+        "text": "Palaidiet aģentus MI modeļos, kas instalēti jūsu datorā."
+      },
+      "development": {
+        "title": "Programmatūras izstrāde",
+        "text": "CTO aģents raksta uzdevumus un izstrādā tos jūsu datoros."
+      },
+      "folderSync": {
+        "title": "Mapju sinhronizācija",
+        "text": "Glabājiet komandas dokumentus datora mapē."
+      },
+      "hosting": {
+        "title": "Nessie pašmitināšana",
+        "text": "Uzņēmumu klienti var palaist visu Nessie platformu savos serveros."
+      }
+    }
+  },
+  "verify": {
+    "title": "Pārbaudiet lejupielādi",
+    "windows": "Windows instalētājus parakstījis UnlikeOtherAI s.r.o.",
+    "mac": "Mac lietotnes parakstījis UnlikeOtherAI s.r.o., un Apple tās ir notarizējis.",
+    "checksum": "Lai pats pārbaudītu failu, salīdziniet tā SHA-256 kontrolsummu ar šeit norādīto.",
+    "show": "Visi faili un to kontrolsummas",
+    "file": "Fails",
+    "size": "Izmērs",
+    "sha256": "SHA-256 kontrolsumma"
+  }
+}

@@ -51,6 +51,11 @@
     "developmentGuide": { "navLabel": "Vývoj", "title": "Vývoj", "summary": "Nastavte agenta CTO, posielajte úlohy do svojich počítačov a sledujte programovacie relácie v sekcii Dev aj na ne odpovedajte." },
     "localAi": { "navLabel": "Vaše vlastné modely AI", "title": "Spúšťajte agentov na AI, ktorú už máte", "summary": "Pre ľubovoľného agenta, ktorého vlastníte, použite svoj plán Codex alebo Claude Code, prípadne model na vlastnom hardvéri." },
     "salesAgentGuide": { "navLabel": "Agent na obchodný prieskum", "title": "Nastavenie agenta na obchodný prieskum", "summary": "Dajte agentovi zoznam firiem, nechajte ho každú preskúmať a uložiť zistenia do CRM. Pred odoslaním skontrolujte každú pripravenú správu." },
-    "localModelsGuide": { "navLabel": "Modely AI na vašich počítačoch", "title": "Modely AI na vlastných počítačoch", "summary": "Spustite agenta v Codexe alebo Claude Code pod vlastným plánom, prípadne na modeli hostovanom cez Ollama alebo iný server kompatibilný s OpenAI." }
+    "localModelsGuide": { "navLabel": "Modely AI na vašich počítačoch", "title": "Modely AI na vlastných počítačoch", "summary": "Spustite agenta v Codexe alebo Claude Code pod vlastným plánom, prípadne na modeli hostovanom cez Ollama alebo iný server kompatibilný s OpenAI." },
+    "download": {
+      "navLabel": "Stiahnuť",
+      "title": "Stiahnuť Nessie",
+      "summary": "Aplikácia Nessie pre Mac a Windows a Nessie Computer, ktorý vašim agentom umožní pracovať na počítači podľa vášho výberu."
+    }
   }
 }

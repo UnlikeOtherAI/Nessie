@@ -74,7 +74,8 @@
     },
     "pricing": "Prețuri",
     "docs": "Documentație",
-    "why": "De ce Nessie"
+    "why": "De ce Nessie",
+    "download": "Descărcare"
   },
   "header": {
     "search": "Caută",
@@ -107,7 +108,7 @@
       "people": "Oamenii dvs.",
       "control": "Control",
       "pricing": "Prețuri",
-      "android": "Aplicația pentru Android"
+      "download": "Descărcare"
     },
     "solutions": {
       "title": "Soluții",
