@@ -1,5 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useDecideAgentAuthorization,
@@ -39,6 +39,19 @@ type Decided = { granted: AgentAccessScope[]; name: string; outcome: 'allowed' |
 const secondary = 'admin-button admin-button-secondary'
 const primary = 'admin-button admin-button-primary'
 
+/** A link's code as the input holds it; the server normalises either shape. */
+const linkedLookup = (initialCode: string | undefined): Lookup | null => {
+  const code = initialCode?.toUpperCase().replace(/[^A-Z0-9]/g, '') ?? ''
+  return code ? { code, linked: true } : null
+}
+
+/**
+ * Mounted only while open, so every opening starts from its own code: a
+ * link's, or none.
+ */
+export const ConnectProgramDialog = (props: ConnectProgramDialogProps) =>
+  (props.open ? <ConnectProgramFlow {...props} /> : null)
+
 /**
  * Connect a program that shows a code, as the steps a person would say out
  * loud: type the code the program shows, choose what it may do, and see that
@@ -47,16 +60,21 @@ const primary = 'admin-button admin-button-primary'
  * The code is looked up only when it is whole and the person presses
  * Continue, so a mistyped one is corrected where it was typed. The program's
  * own link carries its code, so arriving from it opens on the decision with
- * the first step already behind.
+ * the first step already behind: the code is taken when the flow mounts, never
+ * in an effect, or the first step would be drawn and focused for a frame.
  */
-export const ConnectProgramDialog = ({ initialCode, onClose, open }: ConnectProgramDialogProps) => {
+const ConnectProgramFlow = ({ initialCode, onClose }: ConnectProgramDialogProps) => {
   const { t } = useTranslation('settings')
   const { t: common } = useTranslation('common')
   const formId = useId()
   // Held compact (no dash): the input renders the grouping, and the server
   // normalises either shape.
-  const [code, setCode] = useState('')
-  const [lookup, setLookup] = useState<Lookup | null>(null)
+  const [code, setCode] = useState(() => linkedLookup(initialCode)?.code ?? '')
+  // A link's code is looked up at once when it is whole; a broken one is left on the first step to correct.
+  const [lookup, setLookup] = useState<Lookup | null>(() => {
+    const linked = linkedLookup(initialCode)
+    return linked && CODE_SHAPE.test(linked.code) ? linked : null
+  })
   const [decided, setDecided] = useState<Decided | null>(null)
   // A failed decision has to be visible: silently leaving a program able to
   // work as somebody is the one outcome a person must never be left guessing at.
@@ -64,22 +82,13 @@ export const ConnectProgramDialog = ({ initialCode, onClose, open }: ConnectProg
   const firstInput = useRef<HTMLInputElement | null>(null)
   const complete = CODE_SHAPE.test(code)
 
-  const pending = usePendingAgentAuthorization(open && lookup && !decided ? lookup.code : '')
+  const pending = usePendingAgentAuthorization(lookup && !decided ? lookup.code : '')
   const decide = useDecideAgentAuthorization()
   const found = lookup && !pending.isError ? pending.data : undefined
   const checking = Boolean(lookup) && pending.isFetching
 
   const requested = useMemo(() => found?.requestedScopes ?? [], [found?.requestedScopes])
   const [granted, setGranted] = useGrantedScopes(requested)
-
-  // The program prints a `verification_uri_complete` carrying the code, so
-  // arriving from it lands on the decision, not on a form to retype it.
-  useEffect(() => {
-    if (!open || !initialCode) return
-    const linked = initialCode.toUpperCase().replace(/[^A-Z0-9]/g, '')
-    setCode(linked)
-    if (CODE_SHAPE.test(linked)) setLookup({ code: linked, linked: true })
-  }, [initialCode, open])
 
   const tenantReady = usePairingTenantReady()
   // A link's code is checked on the second step; a refused one comes back to
@@ -92,14 +101,6 @@ export const ConnectProgramDialog = ({ initialCode, onClose, open }: ConnectProg
     error instanceof ApiClientError && (error.status === 404 || error.status === 409)
       ? t('pairedAgents.invalidCode')
       : formErrorMessage(error, fallback)
-
-  const close = () => {
-    setCode('')
-    setLookup(null)
-    setDecided(null)
-    setActionError(null)
-    onClose()
-  }
 
   const lookUp = () => {
     if (!complete || checking) return
@@ -129,7 +130,7 @@ export const ConnectProgramDialog = ({ initialCode, onClose, open }: ConnectProg
       footer={(
         <FormActions>
           {step === 'done' ? (
-            <button className={primary} onClick={close} type="button">{t('pairedAgents.done')}</button>
+            <button className={primary} onClick={onClose} type="button">{t('pairedAgents.done')}</button>
           ) : step === 'decide' && found ? (
             <>
               <button className={secondary} disabled={decide.isPending} onClick={() => submit(false)} type="button">
@@ -142,7 +143,7 @@ export const ConnectProgramDialog = ({ initialCode, onClose, open }: ConnectProg
             </>
           ) : (
             <>
-              <button className={secondary} onClick={close} type="button">{common('cancel')}</button>
+              <button className={secondary} onClick={onClose} type="button">{common('cancel')}</button>
               {step === 'code' ? (
                 <button className={primary} disabled={!complete || checking} form={formId} type="submit">
                   {checking ? t('pairedAgents.codeStep.checking') : t('pairedAgents.codeStep.continue')}
@@ -152,8 +153,8 @@ export const ConnectProgramDialog = ({ initialCode, onClose, open }: ConnectProg
           )}
         </FormActions>
       )}
-      onClose={close}
-      open={open}
+      onClose={onClose}
+      open
       size="lg"
       title={t('pairedAgents.connectTitle')}
     >

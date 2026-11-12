@@ -27,7 +27,11 @@ try {
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    const capture = (state) => page.screenshot({ path: resolve(artifacts, `${state}-${width}.png`) })
+    // A picture is taken once the frame after a change has been painted.
+    const capture = async (state) => {
+      await page.waitForTimeout(300)
+      await page.screenshot({ path: resolve(artifacts, `${state}-${width}.png`) })
+    }
     const lookups = () => page.evaluate(() => window.formsFixture.calls
       .filter((call) => typeof call === 'string' && call.startsWith('/api/mcp/agent-access/pending?')).length)
     const decisions = () => page.evaluate(() => window.formsFixture.calls
