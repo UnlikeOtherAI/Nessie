@@ -11,7 +11,7 @@ import { promisify } from 'node:util'
 import { PrismaClient } from '@prisma/client'
 
 import { API_URL } from '../../navigation/lib/config.mjs'
-import { readBootstrapToken } from '../../navigation/lib/servers.mjs'
+import { signInLocalOwner } from '../../navigation/lib/local-owner.mjs'
 
 const scrypt = promisify(nodeScrypt)
 
@@ -37,22 +37,11 @@ export const raw = async (path, token) => {
   return response.text()
 }
 
-const signInOwner = async (apiServer) => {
-  const bootstrapToken = readBootstrapToken(apiServer)
-  if (bootstrapToken) {
-    const result = await call('/api/auth/bootstrap', {
-      body: {
-        bootstrapToken,
-        displayName: 'Spreadsheets E2E Owner',
-        email: 'spreadsheets-e2e@example.com',
-        password: 'spreadsheets-e2e-password',
-      },
-      method: 'POST',
-    })
-    return result.token
-  }
-  return (await call('/api/auth/dev-login')).token
-}
+const signInOwner = async (apiServer) => (await signInLocalOwner(apiServer, {
+  displayName: 'Spreadsheets E2E Owner',
+  email: 'spreadsheets-e2e@example.com',
+  password: 'spreadsheets-e2e-password',
+})).token
 
 const passwordHash = async (password) => {
   const salt = randomBytes(16).toString('hex')

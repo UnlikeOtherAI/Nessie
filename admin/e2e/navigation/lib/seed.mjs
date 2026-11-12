@@ -5,7 +5,7 @@
 import { API_URL } from './config.mjs'
 import { randomBytes, scrypt as nodeScrypt } from 'node:crypto'
 import { promisify } from 'node:util'
-import { readBootstrapToken } from './servers.mjs'
+import { signInLocalOwner } from './local-owner.mjs'
 import { PrismaClient } from '@prisma/client'
 
 const CHANNEL_LABELS = ['Design Review', 'Release Notes']
@@ -38,23 +38,11 @@ export const call = async (path, options) => (await request(path, options))?.dat
 // Two ways in, both already in the product: the one-time owner bootstrap on
 // a fresh database, and the localhost-only dev-login on a database that
 // already has an owner (a developer's own dev database).
-const signIn = async (apiServer) => {
-  const bootstrapToken = readBootstrapToken(apiServer)
-  if (bootstrapToken) {
-    const result = await call('/api/auth/bootstrap', {
-      body: {
-        bootstrapToken,
-        displayName: 'Navigation E2E',
-        email: 'navigation-e2e@example.com',
-        password: 'navigation-e2e-password',
-      },
-      method: 'POST',
-    })
-    return { origin: 'bootstrap', token: result.token }
-  }
-  const result = await call('/api/auth/dev-login')
-  return { origin: 'dev-login', token: result.token }
-}
+const signIn = (apiServer) => signInLocalOwner(apiServer, {
+  displayName: 'Navigation E2E',
+  email: 'navigation-e2e@example.com',
+  password: 'navigation-e2e-password',
+})
 
 const ensureChannels = async (token) => {
   const existing = await call('/api/channels', { token })

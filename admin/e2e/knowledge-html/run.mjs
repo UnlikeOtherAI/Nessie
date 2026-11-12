@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { signInLocalOwner } from '../navigation/lib/local-owner.mjs'
 import { ADMIN_URL as adminUrl, API_URL as apiUrl, REPO_ROOT as root } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
@@ -18,8 +19,9 @@ const main = async () => {
   let browser
   try {
     admin = await startAdmin({ reuseExisting: false })
-    const login = await (await fetch(`${apiUrl}/api/auth/dev-login`)).json()
-    const token = login.data.token
+    const { token } = await signInLocalOwner(api, {
+      displayName: 'HTML Documents E2E', email: 'html-documents@example.com', password: 'html-documents-e2e-password',
+    })
     const call = async (path, init = {}) => {
       const response = await fetch(`${apiUrl}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers } })
       const payload = await response.json()
