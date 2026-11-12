@@ -27,7 +27,7 @@ const assistantOf = (tx: Prisma.TransactionClient, organizationId: string, owner
 export const setIMessageAssistantAccessInTransaction: IMessageAssistantAccessSetter = async (tx, actor, input) => {
   const assistant = await assistantOf(tx, actor.tenant.organizationId, input.ownerUserId)
   if (!assistant) return
-  const grant = { executorId: input.executorId, agentId: assistant.id, operationKey: IMESSAGE_SEND_OPERATION }
+  const grant = { executorId: input.executorId, agentId: assistant.id, operationKey: IMESSAGE_SEND_OPERATION } as const
   if (input.state === 'denied' && !await tx.executorAgentOperationGrant.count({
     where: { ...grant, state: 'allowed' } })) return
   if (input.state === 'allowed') {

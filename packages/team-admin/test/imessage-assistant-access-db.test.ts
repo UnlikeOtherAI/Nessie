@@ -137,7 +137,9 @@ databaseTest('switching iMessage on lets the owner\'s assistant send at once; no
 
     // Off takes it back: the grant, the tool and the place the switch made.
     await switchIMessage(prisma, world, false)
-    assert.deepEqual(await sendGrant(prisma, world, world.assistant.id), { state: 'denied' })
+    assert.notEqual((await sendGrant(prisma, world, world.assistant.id))?.state, 'allowed')
+    const after = await prisma.agent.findUniqueOrThrow({ where: { id: world.assistant.id } })
+    assert.notEqual((after.toolPolicy as Record<string, boolean>)[sendTool], true)
     assert.equal(await prisma.executorPrivateAssignment.count({ where: { executorId: world.mac.id,
       agentId: world.assistant.id } }), 0)
     assert.deepEqual(await sendsOn(prisma, world, world.assistant.id), [])

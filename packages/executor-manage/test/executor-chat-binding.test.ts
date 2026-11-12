@@ -81,6 +81,7 @@ dbTest('only the owner\'s Personal Assistant gets executor_imessage_send, and on
         organizationId: world.organizationId, pairingOwnerUserId: owner,
         pairingTeamId: world.holderContext.tenant.teamId, label: 'Mac', scopeKind: 'private', status: 'online',
         lastSeenAt: new Date(), authorizationRevision: 1, profiles: ['workspace_sandbox'],
+        platformFacts: { platform: descriptor.platform, sandboxBackend: 'none', supervisor: 'service' },
         privateAssignments: { create: [
           ...people.map((person) => ({ principalKind: 'user' as const, ...person })),
           ...agents.map((agentId) => ({ principalKind: 'agent' as const, agentId, role: 'use' as const })),
