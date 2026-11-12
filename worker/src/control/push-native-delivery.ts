@@ -115,12 +115,11 @@ const sendConfiguredToken = async (
         provider: 'apns',
         signal: input.signal,
         retryDelayMs: input.retryDelayMs,
-        send: async () => input.senders.sendApns(
-          apnsCreds,
-          { token: input.token.token },
-          await input.payload(),
-          input.signal,
-        ),
+        send: async () => {
+          const payload = await input.payload()
+          input.signal?.throwIfAborted()
+          return input.senders.sendApns(apnsCreds, { token: input.token.token }, payload, input.signal)
+        },
       })),
     }
   }
@@ -133,12 +132,11 @@ const sendConfiguredToken = async (
         provider: 'fcm',
         signal: input.signal,
         retryDelayMs: input.retryDelayMs,
-        send: async () => input.senders.sendFcm(
-          fcmCreds,
-          { token: input.token.token },
-          await input.payload(),
-          input.signal,
-        ),
+        send: async () => {
+          const payload = await input.payload()
+          input.signal?.throwIfAborted()
+          return input.senders.sendFcm(fcmCreds, { token: input.token.token }, payload, input.signal)
+        },
       })),
     }
   }

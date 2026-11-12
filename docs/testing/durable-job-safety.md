@@ -23,7 +23,9 @@ APNs collects byte chunks through response completion and settles decoder errors
 inside the request promise. Connection, absolute request and close deadlines are
 10 seconds, 15 seconds and 1 second. Stalled sessions are destroyed. Per-job abort
 signals flow from `push.dispatch` through native/browser push delivery, FCM token
-requests, pinned HTTP fetches and retry delays. APNs timeout/status-zero failures
+requests, pinned HTTP fetches and retry delays. Native dispatch checks cancellation
+again after asynchronous recipient preparation, before invoking either provider;
+parallel recipient preparation cannot start another send after a drain. APNs timeout/status-zero failures
 still receive no immediate retry; existing best-effort push claims and unknown
 outbound email/SMS semantics are unchanged.
 

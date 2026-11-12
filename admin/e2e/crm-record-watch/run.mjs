@@ -110,7 +110,8 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Pause watch', exact: true }).isEnabled(), false)
     await take('changed-elsewhere')
     await page.getByRole('button', { name: 'Reload latest settings', exact: true }).click()
-    await page.waitForFunction(() => document.querySelector('select')?.value === 'structure')
+    await dialog.getByLabel('Which changes?', { exact: true })
+      .locator('option[value="structure"]:checked').waitFor({ state: 'attached' })
     for (const kind of ['schema', 'authority']) {
       fixture.driftMetadata(kind)
       await page.getByRole('button', { name: 'Save watch', exact: true }).click()

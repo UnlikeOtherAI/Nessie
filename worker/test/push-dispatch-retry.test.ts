@@ -239,21 +239,24 @@ test('APNs timeout is not retried immediately and the next notification can comp
   assert.deepEqual(await dispatch(state, senders), { sent: 1, failed: 0, pruned: 0 })
 })
 
-test('dispatch forwards job cancellation and stops before sending another recipient', async () => {
+for (const platform of ['ios', 'android'] as const) test(
+  `${platform} dispatch stops after cancellation during parallel recipient preparation`, async () => {
   const state = baseState([
-    { id: 'ios-1', userId: crypto.randomUUID(), token: 'apns-1', platform: 'ios' },
-    { id: 'ios-2', userId: crypto.randomUUID(), token: 'apns-2', platform: 'ios' },
+    { id: 'device-1', userId: crypto.randomUUID(), token: 'token-1', platform },
+    { id: 'device-2', userId: crypto.randomUUID(), token: 'token-2', platform },
   ])
   const controller = new AbortController()
   let attempts = 0
+  const send = async (
+    _creds: ApnsCredentials | FcmCredentials, _target: PushTarget, _payload: PushPayload, signal?: AbortSignal,
+  ): Promise<PushResult> => {
+    attempts += 1
+    assert.equal(signal, controller.signal)
+    controller.abort(new Error('worker drain'))
+    return { ok: false, status: 0, deadToken: false, error: 'aborted' }
+  }
   await assert.rejects(handlePushDispatch({ prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING,
-    signal: controller.signal, senders: { sendFcm: async () => OK,
-      sendApns: async (_creds, _target, _payload, signal) => {
-        attempts += 1
-        assert.equal(signal, controller.signal)
-        controller.abort(new Error('worker drain'))
-        return { ok: false, status: 0, deadToken: false, error: 'aborted' }
-      } },
+    signal: controller.signal, senders: { sendFcm: send, sendApns: send },
   }, payload()), /worker drain/)
   assert.equal(attempts, 1)
   assert.deepEqual(state.deleted, [], 'cancellation is not evidence of an invalid token')
