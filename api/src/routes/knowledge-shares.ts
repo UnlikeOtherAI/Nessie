@@ -195,8 +195,8 @@ export const registerKnowledgeShareRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { prisma, requireActorContext } = deps
-  const access = createKnowledgeAccess(deps)
-  const { canReadPageVersionsWithViewer } = access
+  const knowledgeAccess = createKnowledgeAccess(deps)
+  const { canReadPageVersionsWithViewer } = knowledgeAccess
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer
 
   app.get('/api/knowledge-base/pages/:pageId/shares', async (request, reply) => {
@@ -205,7 +205,7 @@ export const registerKnowledgeShareRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
     const { pageId } = request.params as { pageId: string }
-    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(knowledgeAccess, actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
       sendApiError(
@@ -231,7 +231,7 @@ export const registerKnowledgeShareRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
     const { pageId } = request.params as { pageId: string }
-    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(knowledgeAccess, actorContext, pageId, reply)
     if (!target) return reply
     // Creating a share is the owner's act alone. Reading the list and changing a
     // level are open to the organisation's owner as well; minting a new audience
@@ -339,7 +339,7 @@ export const registerKnowledgeShareRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
     const { pageId, granteeUserId } = request.params as { pageId: string; granteeUserId: string }
-    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(knowledgeAccess, actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
       sendApiError(
@@ -399,7 +399,7 @@ export const registerKnowledgeShareRoutes = (
     // in the owner's space, so it resolves before the personal-space check that
     // would refuse them.
     const leaving = granteeUserId === actorContext.actor.actorId
-    const target = await loadKnowledgeShareTarget(access, actorContext, pageId, reply)
+    const target = await loadKnowledgeShareTarget(knowledgeAccess, actorContext, pageId, reply)
     if (!target) return reply
     const spaceId = target.spaceId
     if (!leaving) {

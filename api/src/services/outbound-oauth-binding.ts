@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { PrismaClient, Prisma } from '@prisma/client'
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NessieConfig } from '@nessie/config'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import { captureSavedActorAuthority, prepareSavedActorAuthority, openSecret, sealSecret, stableJsonStringify,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -25,7 +26,7 @@ export type OAuthBindingDeps = {
   prisma: PrismaClient
   encryptionKeyRing?: EncryptionKeyRingInput
   humanAuthority?: HumanAuthorityAdmission
-  config: { mode: string }
+  config: Pick<NessieConfig, 'mode'>
 }
 export class OAuthBindingError extends Error {
   constructor() { super('This connection must finish in the client that started it.'); this.name = 'OAuthBindingError' }

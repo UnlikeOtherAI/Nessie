@@ -82,7 +82,8 @@ databaseTest('connector tools post one exact chat card; browser proof, recipient
   const headers: Record<string, unknown> = {}
   const reply = { getHeader: (key: string) => headers[key], header: (key: string, value: unknown) => { headers[key] = value } } as unknown as FastifyReply
   const browser = { headers: {} } as FastifyRequest
-  const deps = { prisma, config: { mode: 'local' }, encryptionKeyRing: { activeVersion: 'test', keys: { test: 'chat-setup-test-only-key' } } }
+  const deps = { prisma, config: { mode: 'local' as const },
+    encryptionKeyRing: { activeVersion: 'test', keys: { test: 'chat-setup-test-only-key' } } }
   const stateStore = createInMemoryStateStore()
   const context: AppConnectContext = { prisma, actorContext: actor, oauth: {
     callbackUrl: 'https://api.example.com/api/mcp/oauth/callback',
