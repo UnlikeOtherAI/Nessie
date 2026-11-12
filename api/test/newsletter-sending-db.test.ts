@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { SmtpError } from '@nessie/agent-mail'
+import { archivePage } from '@nessie/knowledge'
 import {
   NEWSLETTER_SEND_TOPIC,
   NewsletterCampaignSchema,
@@ -283,8 +284,15 @@ dbTest('pictures and the logo are copied when a send is admitted, and a sent ema
   assert.ok(assets[0]?.sourceKey.startsWith('logo:'))
   assert.equal(assets[1]?.sourceKey, `page:${documents.picture.pageId}:${documents.picture.versionId}`)
   assert.ok(assets.every((asset) => asset.mime === 'image/png' && asset.attachmentId !== documents.picture.attachmentId))
-  await f.fileService.delete(documents.picture.attachmentId, f.seed.organizationId,
-    { actorId: f.seed.manager.id, organizationId: f.seed.organizationId })
+  const attribution = { actorId: f.seed.manager.id, organizationId: f.seed.organizationId }
+  await assert.rejects(f.fileService.delete(documents.picture.attachmentId, f.seed.organizationId, attribution),
+    { name: 'ReferencedAttachmentError' })
+  await archivePage(f.prisma, f.seed.organizationId, documents.picture.pageId, {
+    scheduleFileCleanup: (tx, pageIds) => f.fileService.scheduleKnowledgePageFileCleanup(
+      tx, pageIds, f.seed.organizationId, attribution),
+    purgePageFiles: pageId => f.fileService.purgeKnowledgePageFiles(pageId, f.seed.organizationId, attribution),
+  })
+  assert.equal(await f.prisma.attachment.findUnique({ where: { id: documents.picture.attachmentId } }), null)
   const served = await f.app.inject({ method: 'GET', url: address.slice(API_ORIGIN.length) })
   assert.equal(served.statusCode, 200)
   assert.equal(served.headers['content-type'], 'image/png'); assert.equal(served.headers['x-content-type-options'], 'nosniff')

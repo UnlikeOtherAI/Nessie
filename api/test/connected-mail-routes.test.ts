@@ -62,6 +62,16 @@ const makeApp = (input: {
 } = {}) => {
   const seen = { comms: [] as unknown[], mailboxes: [] as unknown[] }
   const prisma = {
+    organization: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === ORGANIZATION_ID ? { externalOrgId: null } : null },
+    organizationMember: { findUnique: async ({ where }: {
+      where: { organizationId_userId: { organizationId: string; userId: string } }
+    }) => where.organizationId_userId.organizationId === ORGANIZATION_ID
+      && where.organizationId_userId.userId === USER_ID ? { deactivatedAt: null } : null },
+    teamMember: { findFirst: async ({ where }: {
+      where: { teamId: string; userId: string; team: { project: { organizationId: string } } }
+    }) => where.teamId === TEAM_ID && where.userId === USER_ID
+      && where.team.project.organizationId === ORGANIZATION_ID ? { teamId: TEAM_ID } : null },
     commsConnection: {
       findMany: async (args: unknown) => {
         seen.comms.push(args)

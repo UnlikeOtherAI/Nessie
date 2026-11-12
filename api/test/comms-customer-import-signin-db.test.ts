@@ -71,9 +71,21 @@ const setup = async (t: test.TestContext, apps = { mailchimp: true, linkedin: fa
     return { ...start, state }
   }
   const session = async (id: string) => CommsImportSourceSessionSchema.parse((await get(`/api/comms/import-sources/sessions/${id}`)).json().data)
-  const callback = (provider: string, query: Record<string, string>) =>
-    app.inject({ method: 'GET', url: `/api/comms/import-sources/${provider}/callback?${new URLSearchParams(query)}`,
-      headers: { cookie: cookies.get(query.state ?? '') ?? '' } })
+  const callback = async (provider: string, query: Record<string, string>) => {
+    const path = `/api/comms/import-sources/${provider}/callback`
+    const initialCookie = cookies.get(query.state ?? '') ?? ''
+    const before = calls.length
+    const returned = await app.inject({ method: 'GET', url: `${path}?${new URLSearchParams(query)}`,
+      headers: { cookie: initialCookie } })
+    assert.equal(calls.length, before, 'the provider return only stages the result')
+    if (returned.statusCode === 200) {
+      const resultCookie = String(returned.headers['set-cookie']).split(';')[0]!
+      const completed = await app.inject({ method: 'POST', url: path + '/complete', payload: { state: query.state },
+        headers: { cookie: initialCookie + '; ' + resultCookie } })
+      assert.equal(completed.statusCode, 200, completed.body)
+    }
+    return returned
+  }
   const remoteSourceFor = createRemoteSourceFor({ prisma, encryptionKeyRing: KEY as never,
     secretResolver: createMcpSecretResolver(prisma, KEY), fetchImpl })
   // The sweep is instance-wide; a test on a shared database sweeps its own organisation only.

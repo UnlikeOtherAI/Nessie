@@ -14,6 +14,11 @@ legacy deliveries, zero/one/multiple Slack connections, subscription replacement
 credential refresh races, canonical mail-reader admissions without copied
 memberships, newsletter requester address resolution, and native callback
 readiness, duplicate completion and concurrent pending native flows.
+Import fixtures stage the provider GET and finish through authenticated POST;
+mail-route fixtures model exact local organisation/team membership. Newsletter
+asset coverage archives the source through the canonical document service and
+checks that the sent copy survives. The API declares its direct Google webhook
+decoder dependency so the intake route loads in the installed package graph.
 API/worker/team-admin/admin lint, typecheck and builds remain required;
 run the schema, comms-provider and website checks selected by the task diff too.
 
