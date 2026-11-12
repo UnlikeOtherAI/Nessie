@@ -1050,3 +1050,7 @@ The [credential lifecycle guide](subscription-credential-lifecycle.md) covers
 original owner authority, immutable vault generations, device confirmation
 and cleanup, assured model prices, and Xero attachment/batch idempotency.
 It lists the focused Turbo gates and the existing on-screen recovery paths.
+
+## Public web identity and consent
+
+The public-web security candidate, isolated database regressions and browser journeys are listed in [public web security](public-web-security-candidate.md). Package/runtime verification stays on Maxis; legacy newsletter rollout is held pending discussion.

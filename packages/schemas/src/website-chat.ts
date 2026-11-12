@@ -281,6 +281,8 @@ export type WebsiteChatConversationState = z.infer<typeof WebsiteChatConversatio
 
 /** A visitor's first message starts the conversation; there is no empty conversation. */
 export const WebsiteChatStartInputSchema = z.object({
+  visitorToken: z.string().regex(/^(?:[A-Za-z0-9_-]{43}|[a-f0-9]{64})$/).optional(),
+  clientStartId: z.string().min(16).max(64).optional(),
   /** A random id the widget keeps in the browser, so a reload finds the same conversation. */
   visitorId: z.string().min(8).max(64),
   name: z.string().trim().min(1).max(80).optional(),
@@ -301,6 +303,7 @@ export const WebsiteChatStartInputSchema = z.object({
 export type WebsiteChatStartInput = z.infer<typeof WebsiteChatStartInputSchema>
 
 export const WebsiteChatConversationSchema = z.object({
+  visitorId: z.string().optional(),
   conversationId: z.string().uuid(),
   /** Sent with every later call for this conversation; bound to the visitor id. */
   visitorToken: z.string().min(1),

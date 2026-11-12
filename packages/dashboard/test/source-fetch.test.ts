@@ -262,3 +262,20 @@ test('passes a 304 straight through as not_modified', async () => {
   })
   assert.equal(outcome.status, 'not_modified')
 })
+
+for (const trickles of [false, true]) test('the absolute deadline cancels a ' + (trickles ? 'trickling' : 'stalled') + ' body', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let cancelled = false, stream!: ReadableStreamDefaultController<Uint8Array>
+  const body = new ReadableStream<Uint8Array>({ start(controller) { stream = controller }, cancel() { cancelled = true } })
+  const result = fetchDashboardSource(base, policy, { fetchImpl: (async () =>
+    new Response(body, { headers: { 'content-type': 'application/json' } })) as never })
+  const rejected = assert.rejects(result, (error: DashboardFetchError) => error.code === 'SOURCE_TIMEOUT')
+  await Promise.resolve()
+  for (let second = 0; second < 10; second++) {
+    if (trickles) stream.enqueue(new TextEncoder().encode(' '))
+    await Promise.resolve()
+    t.mock.timers.tick(1000)
+  }
+  await rejected
+  assert.equal(cancelled, true)
+})

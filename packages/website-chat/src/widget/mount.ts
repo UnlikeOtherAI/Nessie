@@ -139,8 +139,10 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     const errors = validateIntake(ctx.config.intake, offline, values, ctx.words)
     view.intake.showErrors(errors)
     if (Object.keys(errors).length > 0) return
-    const input: WebsiteChatStartInput = {
+    let input: WebsiteChatStartInput = {
       visitorId: memory.read().visitorId,
+      visitorToken: memory.read().visitorToken ?? randomId() + randomId(),
+      clientStartId: randomId(),
       pageUrl: options.pageUrl,
       language: ctx.language,
       message: text,
@@ -156,11 +158,16 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       input.consentAcceptedAt = new Date().toISOString()
       input.consentText = agreedTo
     }
+    // Persist before dispatch: a lost response or reload must recover the same acceptance.
+    input = memory.read().pendingStart ?? input
+    memory.save({ visitorToken: input.visitorToken ?? null, pendingStart: input })
     dispatch({ type: 'sending' })
     try {
       const conversation = await transport.start(input)
       if (destroyed) return
       memory.save({
+        visitorId: conversation.visitorId ?? input.visitorId,
+        pendingStart: null,
         conversationId: conversation.conversationId,
         visitorToken: conversation.visitorToken,
         name: input.name ?? null,
@@ -176,6 +183,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       if (destroyed) return
       emit({ type: 'error', detail })
       if (detail instanceof Error && detail.message === 'CONSENT_CHANGED') {
+        memory.save({ pendingStart: null })
         await askConsentAgain()
         return
       }

@@ -117,12 +117,16 @@ export const sendNewsletterSignupConfirmation = async (
   const signup = await prisma.newsletterSignup.findUnique({
     where: { id: job.signupId },
     select: {
-      confirmationCount: true, email: true, id: true, organizationId: true, state: true, teamId: true,
+      currentAttemptId: true, confirmationCount: true, email: true, id: true, organizationId: true, state: true, teamId: true,
       form: { select: { language: true, organizationId: true, senderConnectionId: true, teamId: true, title: true } },
     },
   })
   // Confirmed, added, expired or gone; or an older twin of a resend, which the resend's own job answers.
-  if (!signup || signup.state !== 'pending' || signup.confirmationCount > job.count) return
+  if (!signup || !signup.currentAttemptId || signup.state !== 'pending' || signup.confirmationCount > job.count) return
+  const attempt = await prisma.newsletterSignupAttempt.findUnique({ where: { id: signup.currentAttemptId } })
+  if (!attempt || attempt.signupId !== signup.id || !attempt.evidence || typeof attempt.evidence !== 'object'
+    || Array.isArray(attempt.evidence) || typeof attempt.evidence.title !== 'string') return
+  const title = attempt.evidence.title
   const to = normalizeOutboundAddress(signup.email)
   if (!to) {
     console.warn(`[worker.newsletter] signup ${signup.id}: its address cannot be written to`)
@@ -139,13 +143,13 @@ export const sendNewsletterSignupConfirmation = async (
     select: { postalAddress: true },
   })
   // A From name is one header line.
-  const teamName = signup.form.title.replace(/\s+/g, ' ').trim()
-  const token = issueNewsletterSignupToken(signup.id, deps.secret)
+  const teamName = title.replace(/\s+/g, ' ').trim()
+  const token = issueNewsletterSignupToken(signup.currentAttemptId, deps.secret)
   const rendered = renderNewsletterSignupConfirmationEmail({
     confirmUrl: `${origins.api}${NEWSLETTER_SIGNUP_PUBLIC_PATHS.confirm(token)}`,
     email: to,
-    formTitle: signup.form.title,
-    language: UiLanguageSchema.parse(signup.form.language),
+    formTitle: title,
+    language: UiLanguageSchema.parse(attempt.evidence.language),
     postalAddress: settings?.postalAddress ?? '',
     teamName,
   })

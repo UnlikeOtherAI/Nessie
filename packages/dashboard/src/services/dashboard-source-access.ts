@@ -3,7 +3,8 @@ import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma } from '@prisma/client'
 import { DashboardPresentationSchema, WidgetDefinitionSchema } from '@nessie/schemas'
 import { projectOwningTeamId } from '@nessie/team-admin'
-import { DashboardServiceError, type DashboardContext } from './dashboards.js'
+import { prepareDashboardSourceAuthority, consumeDashboardSourceAuthority } from './dashboard-source-authority.js'
+import { DashboardServiceError, dashboardTransactionContext, type DashboardContext } from './dashboards.js'
 
 export const selectedDashboardSourceTeam = (context: DashboardContext): string => {
   const teamId = context.membership.selectedTeamId
@@ -111,6 +112,7 @@ export const assertDashboardSourcesFitAudience = async (
     projectId: string
   },
   sourceIds: string[],
+  authoring = true,
 ) => {
   if (dashboard.organizationId !== context.actor.organizationId
     || !await context.membership.isProjectInSelectedTeam(dashboard.projectId)) {
@@ -120,12 +122,13 @@ export const assertDashboardSourcesFitAudience = async (
   for (const sourceId of sourceIds) {
     const source = await tx.dashboardDataSource.findFirst({
       where: { ...dashboardSourceWhere(context), id: sourceId },
-      select: { kind: true, material: { select: { id: true } } },
+      select: { id: true, createdBy: true, kind: true, material: { select: { id: true } } },
     })
     if (!source || (source.kind === 'static' && !source.material)) {
       throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
     }
   }
+  if (authoring) for (const sourceId of sourceIds) await assertDashboardSourceReadable(context, sourceId)
   const materials = await tx.dashboardSourceMaterial.findMany({
     where: { sourceId: { in: sourceIds }, organizationId: dashboard.organizationId },
     select: { accessBasis: true, sourceId: true },
@@ -198,12 +201,23 @@ export const assertDashboardSourcesReadableForViewer = async (
   dashboard: { id: string; projectId: string; organizationId: string },
   sourceIds: string[],
 ): Promise<void> => {
-  await assertDashboardSourcesFitAudience(context, dashboard, sourceIds)
+  await assertDashboardSourcesFitAudience(context, dashboard, sourceIds, false)
   for (const sourceId of sourceIds) {
     const source = await context.prisma.dashboardDataSource.findFirst({
       where: { ...dashboardSourceWhere(context), id: sourceId },
-      select: { kind: true, material: { select: { accessBasis: true } } },
+      include: { material: { select: { accessBasis: true } } },
     })
+    if (source?.kind === 'http') {
+      let prepared = context.sourceAuthorities?.get(source.id)
+      if (!prepared) {
+        if (!('$transaction' in context.prisma)) {
+          throw new DashboardServiceError(409, 'SOURCE_CHANGED', 'Read the current dashboard before changing it.')
+        }
+        prepared = await prepareDashboardSourceAuthority(context.prisma, source, { reader: context.actor.sourceActor })
+        context.sourceAuthorities?.set(source.id, prepared)
+      }
+      await consumeDashboardSourceAuthority(context.prisma, prepared)
+    }
     if (!source || (source.kind === 'static'
       && !await canReadDashboardSourceBasis(context, source.material?.accessBasis, dashboard.id))) {
       throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
@@ -257,4 +271,30 @@ export const assertDashboardContentReadable = async (
     if (versions.length < batchSize) break
     beforeVersion = versions[versions.length - 1]!.versionNumber
   }
+}
+
+/** Machine-only source grant management; dashboard result sharing never calls this. */
+export const setDashboardSourceGrant = async (context: DashboardContext, input: {
+  sourceId: string; userId: string; level: 'view' | 'edit' | null
+}) => {
+  const save = async (tx: Prisma.TransactionClient) => {
+    const scoped = dashboardTransactionContext(context, tx)
+    await tx.$queryRaw`SELECT id FROM dashboard_data_sources WHERE id = ${input.sourceId}::uuid FOR UPDATE`
+    const source = await tx.dashboardDataSource.findFirst({ where: {
+      ...dashboardSourceWhere(scoped), id: input.sourceId, kind: 'http',
+    } })
+    if (!source) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
+    await assertHttpSourceAccess(scoped, source, 'manage')
+    // This is a product grant to a stable reference. Every use independently admits current selected-team membership.
+    const where = { organizationId: context.actor.organizationId, resourceType: 'dashboard_source',
+      resourceId: source.id, subjectType: 'user', subjectId: input.userId }
+    await tx.dashboardGrant.updateMany({ where: { ...where, revokedAt: null }, data: { revokedAt: new Date() } })
+    if (input.level) await tx.dashboardGrant.upsert({ where: { resourceType_resourceId_subjectType_subjectId: {
+      resourceType: where.resourceType, resourceId: where.resourceId,
+      subjectType: where.subjectType, subjectId: where.subjectId,
+    } }, create: { ...where, level: input.level, createdBy: context.actor.userId },
+    update: { level: input.level, revokedAt: null, expiresAt: null, createdBy: context.actor.userId } })
+    return { updated: true }
+  }
+  return '$transaction' in context.prisma ? context.prisma.$transaction(save) : save(context.prisma)
 }

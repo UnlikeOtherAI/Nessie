@@ -145,9 +145,15 @@ export const applyDashboardDelta = async (
     throw new DashboardServiceError(500, 'DASHBOARD_TRANSACTION_REQUIRED', 'dashboard mutations need a root database client')
   }
   const prisma = context.prisma
+  const admittedContext: DashboardContext = { ...context, sourceAuthorities: new Map() }
+  const current = await prisma.dashboard.findFirst({ where: {
+    id: dashboardId, organizationId: context.actor.organizationId,
+  } })
+  if (!current) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
+  await assertDashboardContentReadable(admittedContext, current)
 
   return prisma.$transaction(async (tx) => {
-    const transactionContext = dashboardTransactionContext(context, tx)
+    const transactionContext = dashboardTransactionContext(admittedContext, tx)
     const replay = await tx.dashboardDelta.findUnique({
       where: { dashboardId_mutationId: { dashboardId, mutationId: delta.mutationId } },
       select: { operations: true, revision: true },

@@ -61,9 +61,9 @@ dbTest('a message is stored once per client id, and only in its own conversation
     conversation.revision)
   assert.equal(f.published.length, 2)
 
-  // A second conversation gives the browser a new token; the first one's is retired with it.
-  const second = await f.started({ visitorId })
-  assert.equal((await send(f, first, 'still me?')).statusCode, 401)
+  // A proved returning visitor keeps its bearer across conversations.
+  const second = await f.started({ visitorId, visitorToken: first.visitorToken })
+  assert.equal((await send(f, first, 'still me?')).statusCode, 201)
   const mine = { conversationId: first.conversationId, visitorToken: second.visitorToken }
   assert.equal((await send(f, mine, 'Back to the first one')).statusCode, 201)
   const reused = await send(f, second, 'Same id elsewhere', clientId)
@@ -99,8 +99,10 @@ dbTest('a finished conversation takes no more messages; the widget offers a new 
 dbTest('a visitor keeps at most three conversations open', async (t) => {
   const f = await websiteChatWorld(t)
   const visitorId = `browser-${randomUUID()}`
-  const open = [await f.started({ visitorId }), await f.started({ visitorId }), await f.started({ visitorId })]
-  const { response } = await f.start({ visitorId })
+  const first = await f.started({ visitorId })
+  const proof = { visitorId, visitorToken: first.visitorToken }
+  const open = [first, await f.started(proof), await f.started(proof)]
+  const { response } = await f.start(proof)
   assert.equal(response.statusCode, 409)
   assert.equal(response.json().error.code, 'TOO_MANY_OPEN_CONVERSATIONS')
   // The refused start wrote nothing: not a fourth conversation, and not a new token.
@@ -108,7 +110,7 @@ dbTest('a visitor keeps at most three conversations open', async (t) => {
   assert.equal((await send(f, open[2]!, 'Still here')).statusCode, 201)
 
   await f.prisma.commsConversation.update({ where: { id: open[0]!.conversationId }, data: { state: 'resolved' } })
-  assert.equal((await f.start({ visitorId })).response.statusCode, 201)
+  assert.equal((await f.start(proof)).response.statusCode, 201)
 })
 
 dbTest('ten messages a minute in one conversation, then 429 with a Retry-After', async (t) => {
@@ -170,4 +172,27 @@ dbTest('twenty new conversations an hour from one address on one widget, then 42
   assert.equal((await f.start({}, '192.0.2.44')).response.statusCode, 201)
   const other = await websiteChatWorld(t)
   assert.equal((await other.start({}, address)).response.statusCode, 201)
+})
+
+dbTest('known visitor IDs do not replace credentials; identical first starts recover after capacity is reached', async (t) => {
+  const f = await websiteChatWorld(t)
+  const visitorId = randomUUID(), visitorToken = (randomUUID() + randomUUID()).replaceAll('-', ''), clientStartId = randomUUID()
+  const input = { visitorId, visitorToken, clientStartId }
+  const first = await f.started(input)
+  const stolen = await f.started({ visitorId })
+  assert.notEqual(stolen.visitorId, visitorId)
+  assert.equal((await f.call('GET', '/conversations/' + first.conversationId,
+    { token: stolen.visitorToken })).statusCode, 404)
+  assert.equal((await f.call('GET', '/conversations/' + first.conversationId, { token: visitorToken })).statusCode, 200)
+  await f.started({ visitorId, visitorToken })
+  await f.started({ visitorId, visitorToken })
+  const retries = await Promise.all([f.start(input), f.start(input)])
+  for (const retry of retries) {
+    assert.equal(retry.response.statusCode, 200)
+    assert.equal(retry.response.json().conversationId, first.conversationId)
+  }
+  assert.equal(await inbound(f, first.conversationId), 1)
+  const changed = await f.start({ ...input, message: 'Different first message' })
+  assert.equal(changed.response.statusCode, 409)
+  assert.equal(changed.response.json().error.code, 'CLIENT_ID_REUSED')
 })

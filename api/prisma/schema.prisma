@@ -13659,11 +13659,11 @@ model CommsWebsiteChatWidget {
 /// endpoint's `CommsStream` whose `externalStreamId` is `visitorId`; the token
 /// that browser holds is stored hashed.
 model CommsWebsiteChatVisitor {
+  starts CommsWebsiteChatStart[]
   id                String    @id @default(uuid()) @db.Uuid
   endpointId        String    @map("endpoint_id") @db.Uuid
   visitorId         String    @map("visitor_id")
-  /// sha256 hex of the bearer the visitor's browser holds, replaced each time
-  /// it starts a conversation. Unique: a token names one visitor, found by index.
+  /// sha256 hex of the persistent bearer the visitor's browser proves on each conversation. Unique: a token names one visitor, found by index.
   tokenHash         String    @unique @map("token_hash")
   name              String?
   email             String?
@@ -15886,6 +15886,8 @@ model NewsletterSignupForm {
 /// the record is the person and `values` is cleared. One row per address per
 /// form: a second submit re-sends the confirmation or answers "already".
 model NewsletterSignup {
+  attempts NewsletterSignupAttempt[]
+  currentAttemptId String? @map("current_attempt_id") @db.Uuid
   id                 String    @id @default(uuid()) @db.Uuid
   formId             String    @map("form_id") @db.Uuid
   organizationId     String    @map("organization_id") @db.Uuid
@@ -16643,6 +16645,7 @@ model MailboxSignatureSetting {
 
 /// Product authorization metadata only. The sponsor remains a UOA-backed human; visitors are not Nessie users.
 model SiteAgentHostAuthorization {
+  identityNamespace String @default(uuid()) @map("identity_namespace") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   installationId String @unique @map("installation_id") @db.Uuid
   revision Int @default(1)
@@ -16677,6 +16680,7 @@ model SiteAgentHostHandoff {
 
 /// Visitor conversations belong to an installation and opaque product subject, never a Nessie human.
 model SiteAgentHostConversation {
+  identityNamespace String? @map("identity_namespace") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
   installationId String @map("installation_id") @db.Uuid
   externalSubjectRef String @map("external_subject_ref")
@@ -16876,4 +16880,29 @@ model OutboundOAuthBinding {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@map("outbound_oauth_bindings")
+}
+
+/// First-message receipts are immutable, scoped to a proved visitor credential.
+model CommsWebsiteChatStart {
+  visitor CommsWebsiteChatVisitor @relation(fields: [visitorRowId], references: [id], onDelete: Cascade)
+  visitorRowId String @map("visitor_row_id") @db.Uuid
+  clientStartId String @map("client_start_id")
+  inputDigest String @map("input_digest")
+  conversationId String @map("conversation_id") @db.Uuid
+  messageId String @map("message_id") @db.Uuid
+  @@id([visitorRowId, clientStartId])
+  @@map("comms_website_chat_starts")
+}
+
+/// Immutable evidence of one consent attempt. No inferred backfill of legacy consent.
+model NewsletterSignupAttempt {
+  signup NewsletterSignup @relation(fields: [signupId], references: [id], onDelete: Cascade)
+  id String @id @default(uuid()) @db.Uuid
+  signupId String @map("signup_id") @db.Uuid
+  listId String? @map("list_id") @db.Uuid
+  fields Json
+  evidence Json
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([signupId])
+  @@map("newsletter_signup_attempts")
 }

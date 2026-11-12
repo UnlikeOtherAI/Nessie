@@ -41,7 +41,10 @@ export const configureSiteAgentHostIdentity = async (prisma: PrismaClient,
       deletedAt: null, state: 'draft', agent: { deletedAt: null } } })
     if (!installation) return hostIdentityDenied()
     await consumeSiteAgentSponsor(tx, sponsor)
-    const data = { issuer: installation.frontendOrigin, externalTenantRef: input.externalTenantRef,
+    const previous = await tx.siteAgentHostAuthorization.findUnique({ where: { installationId } })
+    const identityNamespace = previous && previous.issuer === installation.frontendOrigin
+      && previous.externalTenantRef === input.externalTenantRef ? previous.identityNamespace : randomUUID()
+    const data = { identityNamespace, issuer: installation.frontendOrigin, externalTenantRef: input.externalTenantRef,
       publicKey: input.publicKey, enabled: input.enabled, sponsorOrigin: captureHumanAuthorityReference(sponsor) }
     const grant = await tx.siteAgentHostAuthorization.upsert({ where: { installationId },
       create: { id: randomUUID(), installationId, ...data }, update: { ...data, revision: { increment: 1 } } })
