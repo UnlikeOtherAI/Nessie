@@ -15,7 +15,7 @@ import {
  *
  * This is the write half of `uoa-org-roster.ts` and shares its one `/org/*`
  * seam. Nothing here writes a local row: UOA is the authority for the
- * hierarchy, and the local mirror is materialized later, from what UOA proved
+ * hierarchy, and local product bindings are materialized from what UOA proved
  * in an authenticated switch response (`materializeUoaTeam`). A function
  * in this file therefore returns UOA ids and nothing else — there is
  * deliberately no place to put a local organisation.
@@ -130,6 +130,7 @@ const resolveDefaultTeamId = async (
 export const createUoaOrganisation = async (
   input: { name: string; slug?: string; ownerUoaSub: string },
   deps: UoaRosterDeps = {},
+  remember?: (progress: { externalOrgId: string; externalTeamId?: string }) => Promise<void>,
 ): Promise<UoaProvisionedTeam> => {
   const settings = requireSettings()
   const backendMode: UoaRosterDeps = { ...deps, subjectAssertion: undefined }
@@ -157,11 +158,19 @@ export const createUoaOrganisation = async (
     )
   }
 
+  await remember?.({ externalOrgId, externalTeamId: parseDefaultTeamId(payload) })
   return {
     externalOrgId,
     externalTeamId: await resolveDefaultTeamId(externalOrgId, payload, backendMode),
   }
 }
+
+/** Read-only recovery for a create whose organisation ID was durably recorded. */
+export const recoverUoaOrganisation = async (
+  externalOrgId: string, deps: UoaRosterDeps = {},
+): Promise<UoaProvisionedTeam> => ({ externalOrgId,
+  externalTeamId: await resolveDefaultTeamId(externalOrgId, null, { ...deps, subjectAssertion: undefined }),
+})
 
 /**
  * Create a further team (UOA team) inside an organisation the caller
@@ -184,6 +193,7 @@ export const createUoaTeamTeam = async (
   team: UoaRosterTeam,
   input: { name: string; slug?: string },
   deps: UoaRosterDeps = {},
+  remember?: (progress: UoaProvisionedTeam) => Promise<void>,
 ): Promise<UoaProvisionedTeam> => {
   const payload = await rosterRequest(
     requireSettings(),
@@ -206,7 +216,9 @@ export const createUoaTeamTeam = async (
       '[uoa] the org API accepted the team but returned no id',
     )
   }
-  return { externalOrgId: team.externalOrgId, externalTeamId }
+  const created = { externalOrgId: team.externalOrgId, externalTeamId }
+  await remember?.(created)
+  return created
 }
 
 /**

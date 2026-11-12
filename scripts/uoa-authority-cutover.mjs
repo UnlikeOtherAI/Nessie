@@ -1,6 +1,7 @@
 import { personDmParticipantIds, personDmKey, legacySelfDmKey, isGroupDmKey, parsePrivateAgentHomeKey,
   parseSharedAgentDmKey, parseSystemHomeKey, externalAgentProductSlugOf } from '../packages/schemas/dist/index.js'
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { writeAuditEntryInTransaction } from '../packages/db/dist/index.js'
 import { pathToFileURL } from 'node:url'
 import { PrismaClient, Prisma } from '@prisma/client'
 import { inventoryUoaSavedAuthorities } from './uoa-authority-source-inventory.mjs'
@@ -9,6 +10,7 @@ import { inventoryUoaSavedAuthorities } from './uoa-authority-source-inventory.m
 export const UOA_AUTHORITY_READER_VERSION = 1
 const ownKeys = ['teamIds', 'teamRoles', 'orgRole']
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const textDigest = value => createHash('sha256').update(value).digest('hex')
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
 /** Structural room keys only; never inspect a participant's profile or the old label. */
@@ -145,13 +147,13 @@ export const inventoryUoaAuthority = async (db, scope) => {
       hasRole: row.role !== null })),
     directMessages: directMessages.flatMap(row => {
       const label = genericHumanDmLabel(row)
-      return label ? [{ id: row.id, label, needsNormalization: row.label !== label }] : []
+      return label ? [{ id: row.id, label, labelDigest: textDigest(row.label), needsNormalization: row.label !== label }] : []
     }),
     callEvents: callEvents.map(row => ({ id: String(row.id), organizationId: row.organizationId,
       eventType: row.eventType, copiedFieldsPresent: (row.eventType === 'call.incoming'
         ? ['caller', 'channelName', 'meetingUri', 'expiresAt'] : ['meetingUri'])
         .filter(key => row.payload?.data && Object.hasOwn(row.payload.data, key)) })),
-    missedCalls: missedCalls.map(row => ({ id: row.id, needsNormalization: row.content !== 'Missed call' })),
+    missedCalls: missedCalls.map(row => ({ id: row.id, contentDigest: textDigest(row.content), needsNormalization: row.content !== 'Missed call' })),
     boardIdentityLinks: boardIdentityLinks.map(row => ({ id: row.id,
       hasCopiedDisplayName: row.externalDisplayName !== null })),
     commsAuthorLabels: commsAuthorLabels.map(row => ({ id: row.id, userId: row.userId,
@@ -187,8 +189,8 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
     await db.organization.updateMany({ where: { id: { in: orgIds }, externalOrgId: { not: null } }, data: { name: null } })
     await db.team.updateMany({ where: { id: { in: teamIds } }, data: { name: null, organizationWide: false } })
     for (const row of before.directMessages.filter(item => item.needsNormalization)) {
-      await db.channel.updateMany({ where: { id: row.id, organizationId: { in: orgIds }, type: 'dm',
-        systemChannelType: null, organization: { externalOrgId: { not: null } } }, data: { label: row.label } })
+      await db.$executeRaw`SELECT normalize_uoa_copied_label('channels', ${row.id}::uuid,
+        ${row.labelDigest}, ${row.label}, ${reviewedDigest})`
     }
     await db.teamMember.deleteMany({ where: { team: { project: { organizationId: { in: orgIds } } } } })
     await db.organizationMember.deleteMany({ where: { organizationId: { in: orgIds } } })
@@ -215,9 +217,10 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       `)
     }
     const missedIds = before.missedCalls.filter(row => row.needsNormalization).map(row => row.id)
-    if (missedIds.length) await db.message.updateMany({ where: { id: { in: missedIds },
-      thread: { channel: { organizationId: { in: orgIds } } }, metadata: { path: ['kind'], equals: 'call_missed' } },
-      data: { content: 'Missed call' } })
+    for (const row of before.missedCalls.filter(item => item.needsNormalization)) {
+      await db.$executeRaw`SELECT normalize_uoa_copied_label('messages', ${row.id}::uuid,
+        ${row.contentDigest}, 'Missed call', ${reviewedDigest})`
+    }
     const approvalIds = before.deepCrmApprovals.filter(row => row.copiedFieldsPresent.length).map(row => row.id)
     if (approvalIds.length) await db.$executeRaw(Prisma.sql`
       UPDATE approval_requests SET context = jsonb_set(jsonb_set(context,
@@ -232,6 +235,14 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
     `)
     const after = await inventoryUoaAuthority(db, scope)
     if (JSON.stringify(before.preserve) !== JSON.stringify(after.preserve)) throw new Error('PRODUCT_GRANTS_CHANGED')
+    if (missedIds.length || before.directMessages.some(row => row.needsNormalization)) {
+      for (const organizationId of orgIds) await writeAuditEntryInTransaction(db, {
+        organizationId, actorType: 'system', actorId: 'uoa-authority-cutover',
+        action: 'organization.identity_labels_normalized', resourceType: 'uoa_authority_cutover',
+        resourceId: organizationId, outcome: 'success', requestId: randomUUID(),
+        metadata: { reviewedDigest, afterDigest: after.digest },
+      })
+    }
     return { beforeDigest: before.digest, afterDigest: after.digest, scope: after.scope,
       counts: { principals: userIds.length, organizations: orgIds.length, teams: teamIds.length,
         organisationMembershipCopiesRemoved: before.tenancyReferences.length,

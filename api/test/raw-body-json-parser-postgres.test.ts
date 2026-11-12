@@ -1,3 +1,4 @@
+import { sealTriggerSigningSecret } from '@nessie/team-admin/trigger-signing-secret'
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -52,7 +53,7 @@ const seedSignedWebhookTrigger = async (prisma: PrismaClient): Promise<string> =
       agentId: agent.id,
       type: 'webhook',
       config: {},
-      signingSecret: SIGNING_SECRET,
+      signingSecretCiphertext: sealTriggerSigningSecret(SIGNING_SECRET),
     },
   })
   return trigger.id

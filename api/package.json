@@ -199,7 +199,8 @@
     "test:local-inference-retention": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/local-inference-transport-sweep.test.ts test/local-inference-retention-db.test.ts test/local-inference-run-lifecycle-db.test.ts",
     "test:local-inference-reconnect": "node --test --test-concurrency=1 --import tsx test/local-inference-daemon-claim.test.ts",
     "test:local-inference-enrollment": "node --test --test-concurrency=1 --import tsx test/local-inference-organisation-enrollment-db.test.ts test/local-inference-resource-postgres.test.ts test/executor-personal-principal.test.ts test/personal-inference-resource.test.ts test/local-inference-team-share-db.test.ts test/local-inference-binding-team-boundary-db.test.ts test/local-inference-enrollment-migration.test.ts test/local-inference-wake-isolation.test.ts test/local-inference-enrollment-uoa-db.test.ts test/executor-personal-daemon-auth.test.ts",
-    "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/board-research-local-postgres.test.ts test/personal-inference-admission.test.ts test/deepcrm-agent-tools-postgres.test.ts test/trigger-config-identity.test.ts test/trigger-config-refusal-routes.test.ts"
+    "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/board-research-local-postgres.test.ts test/personal-inference-admission.test.ts test/deepcrm-agent-tools-postgres.test.ts test/trigger-config-identity.test.ts test/trigger-config-refusal-routes.test.ts",
+    "test:data-lifecycle": "node --test --test-concurrency=1 --import tsx test/uoa-provisioning-operation.test.ts test/uoa-authority-cutover.test.mjs test/at-rest-secret-rotation.test.ts test/sentry-webhook-intake.test.ts test/sentry-webhook-recovery.test.ts test/raw-body-json-parser-postgres.test.ts test/trigger-webhook-key-lookup-postgres.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",

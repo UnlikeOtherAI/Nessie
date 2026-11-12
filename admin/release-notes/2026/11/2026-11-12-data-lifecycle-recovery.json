@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Protect webhook credentials and identity operation receipts",
+  "changes": [
+    "Store webhook signing credentials encrypted and include them in encryption-key rotation.",
+    "Prevent expired automatic-membership attempts from overwriting later results, and avoid counting completed grants again on replay.",
+    "Retain organisation and team creation receipts across local failures, and prevent another create request when the original result is unknown.",
+    "Allow reviewed identity-label cleanup in archived projects while retaining their archive protection."
+  ]
+}

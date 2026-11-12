@@ -1,3 +1,4 @@
+import { recoverUoaOrganisation } from '@nessie/team-admin/uoa-org-provisioning'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
@@ -171,7 +172,8 @@ export const registerTeamProvisioningRoutes = (
           slug: body.slug,
           resourceType: 'organization',
         },
-        () => createUoaOrganisation({ name: body.name, slug: body.slug, ownerUoaSub }, rosterDeps),
+        (remember) => createUoaOrganisation({ name: body.name, slug: body.slug, ownerUoaSub }, rosterDeps, remember),
+        (externalOrgId) => recoverUoaOrganisation(externalOrgId, rosterDeps),
       )
       return createApiResponse(team)
     } catch (error) {
@@ -257,7 +259,7 @@ export const registerTeamProvisioningRoutes = (
           slug: body.slug,
           resourceType: 'team',
         },
-        async () => createUoaTeamTeam(
+        async (remember) => createUoaTeamTeam(
           team,
           { name: body.name, slug: body.slug },
           await withUoaRosterSubjectAssertion(
@@ -265,6 +267,7 @@ export const registerTeamProvisioningRoutes = (
             actorContext.actionContext.uoaIdentity,
             rosterDeps,
           ),
+          remember,
         ),
       )
       return createApiResponse({ ...created, organizationWide: false })

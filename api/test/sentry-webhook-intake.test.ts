@@ -1,3 +1,4 @@
+import { sealTriggerSigningSecret } from '@nessie/team-admin/trigger-signing-secret'
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -23,8 +24,11 @@ runDatabaseTest('signed Sentry intake refuses bypasses, strips private fields an
   const settings = { organizationSlug: 'unlikeotherai', mode: 'new_issues', projectId: project.id,
     boardId: randomUUID(), bugTypeId: randomUUID(), routes: [{ projectSlug: 'nessie-server', epicId: randomUUID() }] }
   const trigger = await prisma.agentTrigger.create({ data: { type: 'webhook', agentId: agent.id,
-    targetChannelId: channel.id, targetThreadId: thread.id, signingSecret: secret,
+    targetChannelId: channel.id, targetThreadId: thread.id, signingSecretCiphertext: sealTriggerSigningSecret(secret),
     config: { apiKey: key, sentry: settings } } })
+  assert.equal(trigger.signingSecret, null)
+  assert.ok(trigger.signingSecretCiphertext)
+  assert.ok(!JSON.stringify(trigger).includes(secret))
   const app = Fastify()
   app.removeContentTypeParser('application/json')
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (request, raw, done) => {

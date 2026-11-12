@@ -1,3 +1,4 @@
+import { sealTriggerSigningSecret } from '@nessie/team-admin/trigger-signing-secret'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -45,7 +46,7 @@ const seedWebhookTrigger = async (
       agentId: agent.id,
       type: 'webhook',
       config: input.apiKey ? { apiKey: input.apiKey } : {},
-      ...(input.signingSecret ? { signingSecret: input.signingSecret } : {}),
+      ...(input.signingSecret ? { signingSecretCiphertext: sealTriggerSigningSecret(input.signingSecret) } : {}),
     },
   })
   return trigger.id

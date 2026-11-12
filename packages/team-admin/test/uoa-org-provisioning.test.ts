@@ -6,6 +6,7 @@ import type { PinnedFetch } from '@nessie/runtime'
 import {
   createUoaOrganisation,
   createUoaTeamTeam,
+  recoverUoaOrganisation,
   resolveUoaOrgAddress,
   resolveUoaTeamAddress,
 } from '../src/uoa-org-provisioning.js'
@@ -280,5 +281,21 @@ test('a transient create failure never retries the organisation or team mutation
       assert.equal(calls.length, 1)
       assert.equal(calls[0]?.method, 'POST')
     }
+  })
+})
+
+test('records the created organisation before a failed default-team read, then recovers with GET only', async () => {
+  await withUoaEnv(async () => {
+    const calls: StubCall[] = []
+    const progress: Array<{ externalOrgId: string; externalTeamId?: string }> = []
+    await assert.rejects(createUoaOrganisation({ name: 'Example', ownerUoaSub: 'owner' },
+      deps(calls, [() => json({ id: 'known-org' }), () => json({}, 503)]),
+      async receipt => { progress.push(receipt) }), /uoa/i)
+    assert.equal(progress[0]?.externalOrgId, 'known-org')
+    const recoveryCalls: StubCall[] = []
+    assert.deepEqual(await recoverUoaOrganisation('known-org',
+      deps(recoveryCalls, [() => json({ data: [{ id: 'known-team', isDefault: true }] })])),
+      { externalOrgId: 'known-org', externalTeamId: 'known-team' })
+    assert.deepEqual(recoveryCalls.map(call => call.method), ['GET'])
   })
 })

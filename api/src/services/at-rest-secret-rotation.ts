@@ -1,6 +1,7 @@
+import { rotateTriggerSigningSecrets } from '@nessie/team-admin/trigger-signing-secret'
 import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
 import { packedReplacement, rotatePages, countsFor,
-  type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
+  AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 import type { PrismaClient } from '@prisma/client'
 import { withMcpOAuthSecretLock } from '@nessie/mcp-manage'
@@ -425,5 +426,10 @@ export const rotateDurableAtRestSecrets = async (
       return changed.count === 1
     }, countsFor(result, 'kelpie_jobs'),
   )
+  try {
+    result.agent_trigger_signing_secrets = await rotateTriggerSigningSecrets(prisma, encryption, batchSize)
+  } catch (error) {
+    throw new AtRestSecretRotationError('agent_trigger_signing_secrets', error)
+  }
   return result
 }

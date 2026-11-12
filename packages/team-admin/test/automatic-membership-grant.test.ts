@@ -32,6 +32,10 @@ const { UoaRosterRejectedError, UoaRosterUnavailableError } = await import(
 )
 
 type GrantRow = {
+  id?: string
+  leaseToken?: string | null
+  auditIntent?: unknown
+  reconciliationId?: string | null
   ruleId: string
   uoaSub: string
   outcome: string
@@ -71,8 +75,9 @@ const fakePrisma = {
       if (grants.some((row) => key(row.ruleId, row.uoaSub) === key(data.ruleId, data.uoaSub))) {
         throw Object.assign(new Error('unique violation'), { code: 'P2002' })
       }
-      grants.push({ failureReason: null, leaseExpiresAt: null, ...data })
-      return data
+      const row = { ...data, id: 'grant-' + grants.length, failureReason: null }
+      grants.push(row)
+      return row
     },
     findUnique: async ({ where }: { where: { ruleId_uoaSub: { ruleId: string; uoaSub: string } } }) =>
       grants.find((row) =>
@@ -93,9 +98,13 @@ const fakePrisma = {
       const row = grants.find((entry) =>
         entry.ruleId === where.ruleId && entry.uoaSub === where.uoaSub)
       if (!row) return { count: 0 }
+      if (typeof where.outcome === 'string' && where.outcome !== row.outcome) return { count: 0 }
       const allowed = (where.outcome as { in: string[] } | undefined)?.in
       if (allowed && !allowed.includes(row.outcome)) return { count: 0 }
-      if (row.leaseExpiresAt && row.leaseExpiresAt > new Date()) return { count: 0 }
+      if (where.leaseToken !== undefined && row.leaseToken !== where.leaseToken) return { count: 0 }
+      const after = (where.leaseExpiresAt as { gt?: Date } | undefined)?.gt
+      if (after && (!row.leaseExpiresAt || row.leaseExpiresAt <= after)) return { count: 0 }
+      if (where.OR && row.leaseExpiresAt && row.leaseExpiresAt > new Date()) return { count: 0 }
       const increment = (data.attempts as { increment?: number } | undefined)?.increment
       Object.assign(row, {
         ...data,
@@ -182,7 +191,8 @@ test('a team the rule points at that UOA does not offer is skipped, not failed',
 test('replaying a completed grant makes no second upstream call', async () => {
   await grant('person-1')
   const replay = await grant('person-1', 'reconcile')
-  assert.equal(replay.outcome, 'granted')
+  assert.equal(replay.outcome, 'replayed_grant')
+  assert.equal(replay.grantId, grants[0]?.id)
   assert.equal(addCalls.length, 1, 'the ledger, not the queue, is the idempotency mechanism')
 })
 
@@ -340,4 +350,58 @@ test('revocation during pacing prevents the subsequent membership write', async 
   assert.equal(paced, 2)
   assert.equal(addCalls.length, 0)
   assert.equal(rules[0]?.healthState, 'needs_reauthorization')
+})
+
+test('pacing can renew beyond the original lease before both upstream requests', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  const result = await grantAutomaticMembership(fakePrisma, RULE, 'paced-person', 'reconcile', proofDeps, {
+    ...upstream!, pace: async (renew) => {
+      for (let index = 0; index < 5; index += 1) {
+        t.mock.timers.tick(50_000)
+        await renew()
+      }
+    },
+  }, 'reconciliation-1')
+  assert.equal(result.outcome, 'granted')
+  assert.equal(addCalls.length, 1)
+  assert.equal(grants[0]?.reconciliationId, 'reconciliation-1')
+  assert.equal(grants[0]?.leaseToken, null)
+  assert.deepEqual(grants[0]?.auditIntent, {
+    authorizedByUoaSub: RULE.authorizedByUoaSub, teamId: RULE.teamId, source: 'reconcile', uoaSub: 'paced-person',
+  })
+})
+
+for (const waitingCall of [1, 2]) {
+  test(`lost lease at pacing call ${waitingCall} prevents the old worker from writing`, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+    let paced = 0
+    const result = await grantAutomaticMembership(fakePrisma, RULE, 'overlap', 'signin', proofDeps, {
+      ...upstream!, pace: async () => {
+        paced += 1
+        if (paced !== waitingCall) return
+        t.mock.timers.tick(121_000)
+        const successor = await grant('overlap', 'reconcile')
+        assert.equal(successor.outcome, 'granted')
+      },
+    })
+    assert.equal(result.outcome, 'in_flight')
+    assert.equal(addCalls.length, 1, 'only the successor may perform the write')
+    assert.equal(grants[0]?.outcome, 'granted')
+    assert.equal(grants[0]?.source, 'reconcile')
+  })
+}
+
+test('a stale failure after successor success cannot clear the receipt or change rule health', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  const result = await grantAutomaticMembership(fakePrisma, RULE, 'stale-failure', 'signin', proofDeps, {
+    ...upstream!, addTeamMember: async () => {
+      t.mock.timers.tick(121_000)
+      assert.equal((await grant('stale-failure', 'reconcile')).outcome, 'granted')
+      throw new UoaRosterRejectedError('late response', 403)
+    },
+  })
+  assert.equal(result.outcome, 'in_flight')
+  assert.equal(grants[0]?.outcome, 'granted')
+  assert.equal(grants[0]?.failureReason, null)
+  assert.equal(rules[0]?.healthState, 'ok')
 })

@@ -40,7 +40,7 @@ import {
   type UoaRosterDeps,
 } from '@nessie/team-admin'
 
-import { writeAutomaticMembershipAudit } from './audit.js'
+import { deliverAutomaticGrantAudit, writeAutomaticMembershipAudit } from './audit.js'
 import { alertAutomaticMembershipHealth } from './health-alert.js'
 import { awaitUpstreamSlot } from './rate-limit.js'
 import type { AutomaticMembershipDeps } from './provision.js'
@@ -139,6 +139,7 @@ export const executeAutomaticMembershipReconcileJob = async (
       domainId: true,
       failed: true,
       granted: true,
+      grantReceiptBaseline: true,
       matched: true,
       ruleIds: true,
       scanned: true,
@@ -252,7 +253,7 @@ export const executeAutomaticMembershipReconcileJob = async (
     matched += 1
 
     for (const rule of rules) {
-        const result = await grantAutomaticMembership(
+      const result = await grantAutomaticMembership(
         prisma,
         rule,
         member.uoaSub,
@@ -262,31 +263,19 @@ export const executeAutomaticMembershipReconcileJob = async (
           ...defaultAutomaticGrantUpstream,
           // `pace` only has to block; how the call was let through is the
           // limiter's own log, not this caller's business.
-          pace: async () => { await awaitUpstreamSlot(prisma, run.domain.organizationId) },
+          pace: async (renew) => { await awaitUpstreamSlot(prisma, run.domain.organizationId, undefined, renew) },
         },
+        payload.reconciliationId,
       )
-      if (result.outcome === 'granted') {
-        granted += 1
-        await writeAutomaticMembershipAudit(prisma, {
-          action: 'organization.automatic_membership.grant_issued',
-          metadata: {
-            authorizedByUoaSub: rule.authorizedByUoaSub,
-            source: 'reconcile',
-            teamId: rule.teamId,
-            uoaSub: member.uoaSub,
-          },
-          organizationId: run.domain.organizationId,
-          outcome: 'success',
-          resourceId: rule.id,
-          resourceType: 'automatic_membership_rule',
-        })
-      }
-      else if (
-        result.outcome === 'skipped_existing'
-        || result.outcome === 'skipped_no_such_team'
-        || result.outcome === 'in_flight'
-      ) skipped += 1
-      else failed += 1
+      if (result.grantId) await deliverAutomaticGrantAudit(prisma, result.grantId)
+      // Count receipts owned by this run, including recovery after a lost page checkpoint.
+      granted = run.grantReceiptBaseline + await prisma.automaticMembershipGrant.count({
+        where: { reconciliationId: payload.reconciliationId, outcome: 'granted' },
+      })
+      if (result.outcome === 'skipped_existing' || result.outcome === 'skipped_no_such_team'
+        || result.outcome === 'in_flight' || (result.outcome === 'replayed_grant'
+          && result.grantReconciliationId !== payload.reconciliationId)) skipped += 1
+      else if (result.outcome !== 'granted' && result.outcome !== 'replayed_grant') failed += 1
 
       if (result.outcome === 'unauthorized') {
         // The run's principal no longer holds access. Stop the whole run rather

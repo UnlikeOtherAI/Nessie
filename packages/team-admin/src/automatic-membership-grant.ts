@@ -34,8 +34,8 @@ import {
   type UoaRosterDeps,
 } from './uoa-org-roster.js'
 
-/** How long one in-flight upstream call may hold a ledger row. */
-const GRANT_LEASE_MS = 2 * 60 * 1000
+import { AutomaticGrantLeaseLost, claimAutomaticGrant, renewAutomaticGrant, settleAutomaticGrant }
+  from './automatic-membership-lease.js'
 
 /**
  * The two UOA calls a grant makes, injectable so tests can drive every branch
@@ -50,7 +50,7 @@ export type AutomaticGrantUpstream = {
    * per-subject pre-read and the add — so pacing once per grant would let
    * through twice the intended rate.
    */
-  pace?: () => Promise<void>
+  pace?: (renewLease: () => Promise<void>) => Promise<void>
 }
 
 export const defaultAutomaticGrantUpstream: AutomaticGrantUpstream = {
@@ -60,6 +60,7 @@ export const defaultAutomaticGrantUpstream: AutomaticGrantUpstream = {
 
 export type AutomaticGrantOutcome =
   | 'granted'
+  | 'replayed_grant'
   | 'skipped_existing'
   | 'skipped_no_such_team'
   | 'in_flight'
@@ -87,6 +88,8 @@ export type AutomaticGrantRule = {
 }
 
 export type AutomaticGrantResult = {
+  grantId?: string
+  grantReconciliationId?: string | null
   outcome: AutomaticGrantOutcome
   reason?: string
   /**
@@ -132,85 +135,6 @@ const isAuthorizationLoss = (error: unknown): boolean =>
   && (error.statusCode === 401 || error.statusCode === 403)
 
 /**
- * Claim the ledger row for this (rule, person) and COMMIT before the upstream
- * call. Revision 1 of the plan held a transaction open across a 10-second
- * roster request, which parks a connection and — worse — makes a second worker
- * *block* on the unique index rather than skip, because an uncommitted insert
- * raises no conflict. A committed row with a lease is what lets a peer skip.
- */
-const claimGrant = async (
-  prisma: AutomaticGrantPrisma,
-  ruleId: string,
-  uoaSub: string,
-  source: AutomaticGrantSource,
-): Promise<'claimed' | 'in_flight' | AutomaticGrantOutcome> => {
-  const now = new Date()
-  const existing = await prisma.automaticMembershipGrant.findUnique({
-    where: { ruleId_uoaSub: { ruleId, uoaSub } },
-    select: { outcome: true, leaseExpiresAt: true },
-  })
-
-  if (existing) {
-    if (existing.outcome === 'granted') return 'granted'
-    if (existing.outcome === 'skipped_existing') return 'skipped_existing'
-    if (existing.outcome === 'skipped_no_such_team') return 'skipped_no_such_team'
-    if (
-      existing.outcome === 'attempted'
-      && existing.leaseExpiresAt
-      && existing.leaseExpiresAt > now
-    ) {
-      return 'in_flight'
-    }
-  }
-
-  // A conditional update on the lease, so two workers racing an expired lease
-  // resolve to exactly one claimer.
-  const lease = new Date(now.getTime() + GRANT_LEASE_MS)
-  if (existing) {
-    const claimed = await prisma.automaticMembershipGrant.updateMany({
-      where: {
-        ruleId,
-        uoaSub,
-        outcome: { in: ['attempted', 'failed'] },
-        OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lte: now } }],
-      },
-      data: { attempts: { increment: 1 }, leaseExpiresAt: lease, outcome: 'attempted', source },
-    })
-    return claimed.count === 1 ? 'claimed' : 'in_flight'
-  }
-
-  try {
-    await prisma.automaticMembershipGrant.create({
-      data: { attempts: 1, leaseExpiresAt: lease, outcome: 'attempted', ruleId, source, uoaSub },
-    })
-    return 'claimed'
-  } catch (error) {
-    // Only a unique violation means a peer won the race. Anything else — a
-    // dropped connection, a constraint fault — must not be reported as
-    // somebody else's lease, or the job would "succeed" having done nothing.
-    if ((error as { code?: string }).code === 'P2002') return 'in_flight'
-    throw error
-  }
-}
-
-const settleGrant = async (
-  prisma: AutomaticGrantPrisma,
-  ruleId: string,
-  uoaSub: string,
-  outcome: AutomaticGrantOutcome,
-  reason?: string,
-): Promise<void> => {
-  await prisma.automaticMembershipGrant.update({
-    where: { ruleId_uoaSub: { ruleId, uoaSub } },
-    data: {
-      failureReason: reason ?? null,
-      leaseExpiresAt: null,
-      outcome: outcome === 'in_flight' || outcome === 'unauthorized' ? 'failed' : outcome,
-    },
-  })
-}
-
-/**
  * Move a rule to the state that names its remedy, per
  * docs/standards/capability-health-alerts.md. The revision bump is what makes
  * the alert exactly-once per transition; a rule already in the state is left
@@ -254,72 +178,56 @@ export const grantAutomaticMembership = async (
   source: AutomaticGrantSource,
   deps: UoaRosterDeps = {},
   upstream: AutomaticGrantUpstream = defaultAutomaticGrantUpstream,
+  reconciliationId?: string,
 ): Promise<AutomaticGrantResult> => {
-  const claim = await claimGrant(prisma, rule.id, uoaSub, source)
-  if (claim !== 'claimed') {
-    return { outcome: claim as AutomaticGrantOutcome }
+  const claim = await claimAutomaticGrant(prisma, rule.id, uoaSub, source)
+  if (!('lease' in claim)) return claim
+  const renew = () => renewAutomaticGrant(prisma, claim.lease)
+  const settle = (outcome: string, reason?: string) => settleAutomaticGrant(prisma, claim.lease,
+    { outcome, failureReason: reason?.slice(0, 500) ?? null })
+  const beforeRequest = async () => {
+    await renew()
+    await upstream.pace?.(renew)
+    await renew()
+    const asserted = await assertionDepsFor(rule, deps)
+    await renew()
+    return asserted
   }
 
   try {
-    await upstream.pace?.()
-    const assertionDeps = await assertionDepsFor(rule, deps)
-    const access = await upstream.listTeamAccess(
-      rule.externalOrgId,
-      uoaSub,
-      assertionDeps,
-    )
+    const access = await upstream.listTeamAccess(rule.externalOrgId, uoaSub, await beforeRequest())
     const target = access.items.find((team) => team.id === rule.externalTeamId)
-
     if (!target) {
-      // Deliberately NOT terminal. `listOrganisationMemberTeamAccess`
-      // answers within the authorizer's own authority and drops rows missing a
-      // field, so a temporary scope reduction or a partial response would
-      // otherwise burn this (rule, person) pair permanently. The lease is
-      // released instead, so the next pass re-asks.
-      await prisma.automaticMembershipGrant.update({
-        where: { ruleId_uoaSub: { ruleId: rule.id, uoaSub } },
-        data: {
-          failureReason: 'UnlikeOtherAI did not offer this team for this person.',
-          leaseExpiresAt: null,
-          outcome: 'attempted',
-        },
-      })
+      await settle('attempted', 'UnlikeOtherAI did not offer this team for this person.')
       return { outcome: 'skipped_no_such_team' }
     }
     if (target.hasAccess) {
-      // Already on the team. Their existing role — which may be owner or admin
-      // — is left exactly as it is; this is the branch that preserves it.
-      await settleGrant(prisma, rule.id, uoaSub, 'skipped_existing')
+      await settle('skipped_existing')
       return { outcome: 'skipped_existing' }
     }
-
-    // No `teamRole`: see the header. An ordinary member is what UOA's own
-    // default produces, and naming a role here is what would demote someone.
-    await upstream.pace?.()
+    // UOA chooses the ordinary role; an upsert must never demote an owner.
     await upstream.addTeamMember(
       { externalOrgId: rule.externalOrgId, externalTeamId: rule.externalTeamId },
-      { uoaSub },
-      await assertionDepsFor(rule, deps),
+      { uoaSub }, await beforeRequest(),
     )
-    await settleGrant(prisma, rule.id, uoaSub, 'granted')
-    return { outcome: 'granted' }
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : 'unknown error'
-    if (isAuthorizationLoss(error)) {
-      await settleGrant(prisma, rule.id, uoaSub, 'unauthorized', reason)
-      const transition = await markRuleNeedsReauthorization(prisma, rule.id, reason)
-      return {
-        outcome: 'unauthorized',
-        reason,
-        ...(transition ? { healthTransition: transition } : {}),
-      }
-    }
-    // Transport or 5xx: release the lease so the next pass retries rather than
-    // burning the person's only chance at this rule.
-    await prisma.automaticMembershipGrant.update({
-      where: { ruleId_uoaSub: { ruleId: rule.id, uoaSub } },
-      data: { failureReason: reason.slice(0, 500), leaseExpiresAt: null, outcome: 'attempted' },
+    await settleAutomaticGrant(prisma, claim.lease, {
+      outcome: 'granted', reconciliationId: reconciliationId ?? null,
+      auditIntent: { authorizedByUoaSub: rule.authorizedByUoaSub, teamId: rule.teamId, source, uoaSub },
     })
+    return { outcome: 'granted', grantId: claim.grantId }
+  } catch (error) {
+    if (error instanceof AutomaticGrantLeaseLost) return { outcome: 'in_flight' }
+    const reason = error instanceof Error ? error.message : 'unknown error'
+    try {
+      await settle(isAuthorizationLoss(error) ? 'failed' : 'attempted', reason)
+    } catch (settlementError) {
+      if (settlementError instanceof AutomaticGrantLeaseLost) return { outcome: 'in_flight' }
+      throw settlementError
+    }
+    if (isAuthorizationLoss(error)) {
+      const transition = await markRuleNeedsReauthorization(prisma, rule.id, reason)
+      return { outcome: 'unauthorized', reason, ...(transition ? { healthTransition: transition } : {}) }
+    }
     return { outcome: 'failed', reason }
   }
 }

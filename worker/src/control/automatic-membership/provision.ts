@@ -17,7 +17,7 @@ import {
   type UoaRosterDeps,
 } from '@nessie/team-admin'
 
-import { writeAutomaticMembershipAudit } from './audit.js'
+import { deliverAutomaticGrantAudit, writeAutomaticMembershipAudit } from './audit.js'
 import { alertAutomaticMembershipHealth } from './health-alert.js'
 import { awaitUpstreamSlot } from './rate-limit.js'
 
@@ -62,28 +62,12 @@ export const executeAutomaticMembershipProvisionJob = async (
         ...defaultAutomaticGrantUpstream,
         // `pace` only has to block; how the call was let through is the
         // limiter's own log, not this caller's business.
-        pace: async () => { await awaitUpstreamSlot(prisma, payload.organizationId) },
+        pace: async (renew) => { await awaitUpstreamSlot(prisma, payload.organizationId, undefined, renew) },
       },
     )
 
-    // `grant_issued` is written only when a grant actually happened. Auditing a
-    // skip under that name would claim membership changed when it did not.
-    if (result.outcome === 'granted') {
-      await writeAutomaticMembershipAudit(prisma, {
-        action: 'organization.automatic_membership.grant_issued',
-        metadata: {
-          authorizedByUoaSub: rule.authorizedByUoaSub,
-          source: 'signin',
-          teamId: rule.teamId,
-          uoaSub: payload.uoaSub,
-        },
-        organizationId: payload.organizationId,
-        outcome: 'success',
-        resourceId: rule.id,
-        resourceType: 'automatic_membership_rule',
-      })
-      continue
-    }
+    if (result.grantId) await deliverAutomaticGrantAudit(prisma, result.grantId)
+    if (result.outcome === 'granted' || result.outcome === 'replayed_grant') continue
     if (result.outcome === 'skipped_existing') continue
 
     if (result.outcome === 'unauthorized') {

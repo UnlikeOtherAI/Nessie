@@ -1,3 +1,4 @@
+import { sealTriggerSigningSecret } from './trigger-signing-secret.js'
 import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization } from './board-research-authority.js'
@@ -267,7 +268,8 @@ export const createAgentTrigger = async (
         name: input.name,
         description: input.description,
         config: normalizedConfig as Prisma.InputJsonValue,
-        signingSecret: input.webhookSigningSecret,
+        signingSecretCiphertext: input.webhookSigningSecret === undefined
+          ? undefined : sealTriggerSigningSecret(input.webhookSigningSecret),
         nextRunAt: normalizedNextRunAt ?? undefined,
         targetChannelId: target.channelId,
         targetThreadId: target.threadId,
