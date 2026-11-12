@@ -378,3 +378,14 @@ export const VoiceDeviceTokenSchema = z.object({
   refreshAfter: z.string().min(1),
 })
 export type VoiceDeviceToken = z.infer<typeof VoiceDeviceTokenSchema>
+
+/** Public personal telephone contract. UOA delivery digits are never part of these responses. */
+export const TelephoneProfileSchema = z.object({ phone: z.object({
+  number: z.string().regex(/^\+[1-9][0-9]{6,14}$/).nullable(),
+  pendingNumber: z.string().regex(/^\+[1-9][0-9]{6,14}$/).nullable(),
+  verifiedAt: z.string().datetime().nullable(), visibility: z.enum(['private', 'team']),
+}).nullable() }).strict()
+export const TelephoneProfileReadSchema = TelephoneProfileSchema.extend({ canVerify: z.boolean() }).strict()
+export const TelephoneProfileChallengeSchema = z.object({
+  challengeId: z.string().uuid(), expiresAt: z.string().datetime(),
+}).strict()

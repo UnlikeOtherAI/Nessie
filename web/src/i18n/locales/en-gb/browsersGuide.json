@@ -52,6 +52,7 @@
     "steps": [
       "Press <strong>Take control</strong> — on the picture in the corner, in the Browser column or in the window. From the corner, the browser opens full screen.",
       "The line now says <strong>You have control</strong>, and a green outline round the window shows the page is yours. Click, scroll and type as you would in your own browser; a larger window also gives you the address, the tabs, and Back, Forward and Reload.",
+      "While you have control, open <strong>Browser keyboard</strong> on the picture for clickable Enter, Tab, Escape, arrow and other special keys. They act on the remote page just like the corresponding keyboard keys. To open an address, type it in the address field and press <strong>Go</strong>.",
       "The agent waits: whatever it tries in the browser is refused until you hand back. It still reads the conversation, so tell it what you changed.",
       "Press <strong>Hand back to Ada</strong>. The agent carries on from the page as you left it."
     ],
@@ -82,6 +83,7 @@
   "good": {
     "title": "Good to know",
     "items": [
+      "Switching browsers or ending the live view clears the previous picture and tabs. A reconnect waits for the current browser; it never repeats an input whose outcome was uncertain.",
       "The picture in the corner updates every second and a half; the Browser column and a window of its own update more often.",
       "The picture in the corner only watches. If you close the window you were working in, your control ends by itself and the agent can carry on.",
       "On a phone, or when the conversation is very narrow, there is no picture in the corner; use <strong>Browser</strong> in the conversation’s header.",

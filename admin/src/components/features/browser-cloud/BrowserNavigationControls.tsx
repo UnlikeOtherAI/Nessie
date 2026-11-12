@@ -72,9 +72,14 @@ export const BrowserNavigationControls = ({
         {tabs.map((tab) => <option key={tab.id} value={tab.id}>{tab.title || tab.url || t('navigation.newTab')}</option>)}
       </select>
     ) : null}
-    <form className="min-w-[12rem] flex-1" noValidate onSubmit={submitAddress}>
+    <form className="min-w-[12rem] flex-1" noValidate onSubmit={submitAddress}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onAddressBlur() }}>
       <label className="sr-only" htmlFor="browser-address">{t('navigation.address')}</label>
-      <input aria-describedby={addressError ? 'browser-address-error' : undefined} aria-invalid={addressError ? true : undefined} className="admin-input admin-input-sm w-full" disabled={!canDrive} id="browser-address" inputMode="url" onBlur={onAddressBlur} onChange={(event) => { onAddressChange(event.target.value); setAddressError(undefined) }} onFocus={onAddressFocus} placeholder="https://" type="text" value={address} />
+      <div className="flex items-center gap-1">
+      <input aria-describedby={addressError ? 'browser-address-error' : undefined} aria-invalid={addressError ? true : undefined} className="admin-input admin-input-sm w-full" disabled={!canDrive} id="browser-address" inputMode="url" onChange={(event) => { onAddressChange(event.target.value); setAddressError(undefined) }} onFocus={onAddressFocus} placeholder="https://" type="text" value={address} />
+      <button className="admin-button admin-button-secondary admin-button-compact" disabled={!canDrive}
+        onMouseDown={event => event.preventDefault()} type="submit">{t('navigation.go')}</button>
+      </div>
       {renderFieldError('browser-address', addressError)}
     </form>
     <label className="sr-only" htmlFor="browser-viewport">{t('navigation.windowSize')}</label>

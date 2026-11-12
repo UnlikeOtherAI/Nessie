@@ -141,7 +141,8 @@
       "tablet": "Tablette",
       "phone": "Téléphone"
     },
-    "invalidAddress": "Saisissez une adresse HTTPS valide."
+    "invalidAddress": "Saisissez une adresse HTTPS valide.",
+    "go": "Aller"
   },
   "viewer": {
     "status": {
@@ -308,5 +309,22 @@
     "tabs": "Onglets",
     "openOwn": "Ouvrir votre navigateur",
     "restoreOwn": "Afficher votre navigateur"
+  },
+  "keys": {
+    "Space": "Espace",
+    "Alt": "Alt",
+    "ArrowDown": "Bas",
+    "ArrowLeft": "Gauche",
+    "ArrowRight": "Droite",
+    "ArrowUp": "Haut",
+    "Backspace": "Retour arrière",
+    "Delete": "Supprimer",
+    "End": "Fin",
+    "Enter": "Entrée",
+    "Escape": "Échap",
+    "Home": "Début",
+    "PageDown": "Page suivante",
+    "PageUp": "Page précédente",
+    "Tab": "Tab"
   }
 }

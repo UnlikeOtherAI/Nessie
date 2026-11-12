@@ -36,7 +36,7 @@ export const registerTelephoneProfileRoutes = (
     const actor = actorFor(request, reply)
     if (!actor) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await readTelephoneProfile(deps.prisma, sms, actor)) }
+    try { return createApiResponse(await readTelephoneProfile(deps.prisma, sms, actor, deps.uoaAssuranceResolver)) }
     catch (error) { return profileError(reply, error) }
   })
   app.post('/api/voice/telephone/profile/start', async (request, reply) => {
@@ -50,7 +50,8 @@ export const registerTelephoneProfileRoutes = (
         accountIdentity: actor.actor.actorId, auditContext: actor,
       })) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await startTelephoneVerification(deps.prisma, sms, actor, body.number)) }
+    try { return createApiResponse(await startTelephoneVerification(
+      deps.prisma, sms, actor, body.number, deps.uoaAssuranceResolver)) }
     catch (error) { return profileError(reply, error) }
   })
   app.post('/api/voice/telephone/profile', async (request, reply) => {
@@ -60,7 +61,7 @@ export const registerTelephoneProfileRoutes = (
     if (!body) return reply
     reply.header('cache-control', 'private, no-store')
     try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
-      { action: 'set', number: body.number })) }
+      { action: 'set', number: body.number }, deps.uoaAssuranceResolver)) }
     catch (error) { return profileError(reply, error) }
   })
   app.post('/api/voice/telephone/profile/verify', async (request, reply) => {
@@ -75,7 +76,7 @@ export const registerTelephoneProfileRoutes = (
       })) return reply
     reply.header('cache-control', 'private, no-store')
     try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
-      { action: 'verify', ...body })) }
+      { action: 'verify', ...body }, deps.uoaAssuranceResolver)) }
     catch (error) { return profileError(reply, error) }
   })
   app.post('/api/voice/telephone/profile/visibility', async (request, reply) => {
@@ -85,14 +86,14 @@ export const registerTelephoneProfileRoutes = (
     if (!body) return reply
     reply.header('cache-control', 'private, no-store')
     try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
-      { action: 'visibility', ...body })) }
+      { action: 'visibility', ...body }, deps.uoaAssuranceResolver)) }
     catch (error) { return profileError(reply, error) }
   })
   app.delete('/api/voice/telephone/profile', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor, { action: 'remove' })) }
+    try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor, { action: 'remove' }, deps.uoaAssuranceResolver)) }
     catch (error) { return profileError(reply, error) }
   })
 }

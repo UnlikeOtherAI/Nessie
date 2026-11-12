@@ -48,6 +48,7 @@ export const registerPhoneCallLifecycleRoutes = (
     if (!sms) return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'Calling unavailable')
     try {
       const transfer = await requestPhoneTransfer({ prisma: deps.prisma, sms, actor, call,
+        assuranceResolver: deps.uoaAssuranceResolver,
         to: body.to, idempotencyKey: body.idempotencyKey })
       return publicPhoneTransfer(transfer)
     } catch (error) {

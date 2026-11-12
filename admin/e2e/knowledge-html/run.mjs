@@ -98,6 +98,12 @@ const main = async () => {
     await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
     await page.getByRole('button', { name: 'Edit HTML' }).click()
     await detail.locator('p').fill('Edited visually')
+    const siblingResponse = page.waitForResponse(response => response.url().includes('/pages')
+      && response.request().method() === 'GET')
+    await upload(space.id, 'sibling.txt', 'text/plain', 'Another client uploaded this')
+    await siblingResponse
+    assert.equal(await detail.locator('p').textContent(), 'Edited visually', 'sibling refresh retains the draft')
+    assert.equal(await detail.locator('body').getAttribute('contenteditable'), 'true', 'refresh retains editability')
     await page.getByRole('button', { name: 'Save version' }).click()
     let saved
     for (let attempt = 0; attempt < 40; attempt += 1) {

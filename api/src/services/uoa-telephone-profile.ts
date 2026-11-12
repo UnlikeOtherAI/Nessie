@@ -1,15 +1,11 @@
 import { z } from 'zod'
+import { TelephoneProfileSchema as Profile, TelephoneProfileChallengeSchema } from '@nessie/schemas'
 import {
   createUoaBillingSubjectBody, invalidUoaBillingResponse, type UoaBillingClient,
 } from './uoa-billing-client.js'
 
 const E164 = z.string().regex(/^\+[1-9][0-9]{6,14}$/)
-const Profile = z.object({ phone: z.object({
-  number: E164.nullable(), pendingNumber: E164.nullable(),
-  verifiedAt: z.string().datetime().nullable(), visibility: z.enum(['private', 'team']),
-}).nullable() }).strict()
-const Challenge = z.object({
-  challengeId: z.string().uuid(), expiresAt: z.string().datetime(),
+const Challenge = TelephoneProfileChallengeSchema.extend({
   delivery: z.object({ number: E164, code: z.string().regex(/^[0-9]{6}$/) }).strict(),
 }).strict()
 

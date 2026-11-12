@@ -57,16 +57,44 @@ export const messagePatch = (message: MessageValue, email: boolean): Patch => (m
 export const useBatchDraft = (batch: OutreachBatch) => {
   const update = useUpdateOutreachBatch()
   const [draft, setDraft] = useState(() => draftOf(batch))
-  const revision = useRef(batch.revision)
-  if (batch.revision > revision.current) revision.current = batch.revision
+  const acknowledged = useRef(batch)
+  const currentDraft = useRef(draft)
+  const inFlight = useRef(false)
+  const refusedRevision = useRef<number | null>(null)
+  // Content and revision are one acknowledgement. Dirty editors keep their base.
+  if (!inFlight.current && batch.revision > acknowledged.current.revision
+    && draftMatches(currentDraft.current, acknowledged.current)) {
+    acknowledged.current = batch
+    currentDraft.current = draftOf(batch)
+    setDraft(currentDraft.current)
+  }
   const autosave = useAutosave<Patch>(async (patch) => {
-    const saved = await update.mutateAsync({ id: batch.id, patch: { ...patch, expectedRevision: revision.current } })
-    revision.current = saved.revision
-  }, () => setDraft(draftOf(batch)))
+    inFlight.current = true
+    const expectedRevision = refusedRevision.current ?? acknowledged.current.revision
+    try {
+      const saved = await update.mutateAsync({ id: batch.id,
+        patch: { ...patch, expectedRevision } })
+      acknowledged.current = saved
+      refusedRevision.current = null
+      if (draftMatches(currentDraft.current, saved)) {
+        currentDraft.current = draftOf(saved)
+        setDraft(currentDraft.current)
+      }
+    } catch (error) {
+      refusedRevision.current = expectedRevision
+      throw error
+    } finally { inFlight.current = false }
+  }, () => {
+    if (batch.revision > acknowledged.current.revision) acknowledged.current = batch
+    currentDraft.current = draftOf(acknowledged.current)
+    setDraft(currentDraft.current)
+  })
   const change = (next: Partial<BatchDraft>, patch: Patch, rest = false) => {
-    setDraft((previous) => ({ ...previous, ...next }))
+    refusedRevision.current = null
+    currentDraft.current = { ...currentDraft.current, ...next }
+    setDraft(currentDraft.current)
     if (rest) autosave.saveAfterRest(patch)
     else autosave.save(patch)
   }
-  return { autosave, change, draft, dirty: !draftMatches(draft, batch) }
+  return { autosave, change, draft, dirty: !draftMatches(draft, acknowledged.current) }
 }

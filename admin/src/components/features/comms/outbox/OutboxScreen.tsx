@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
@@ -20,8 +20,11 @@ import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest
  */
 export const OutboxScreen = ({
   actionsFor, busyId, criteria, items, justSent, loading = false, now, onBack, onClearRequest, problem, requests,
-  selectedId, totalCount, truncated = false,
+  selectedId, totalCount, truncated = false, listState, detailState, summaryState,
 }: {
+  listState?: ReactNode
+  detailState?: ReactNode
+  summaryState?: ReactNode
   actionsFor: (item: OutboxItem) => OutboxReaderActions
   /** The message an answer is on its way for; its buttons wait. */
   busyId?: string
@@ -51,8 +54,8 @@ export const OutboxScreen = ({
   const adjacentReader = layout === 'split' && columnFit.fits === true
   const widths = inboxColumnWidths({ available: columnFit.width ?? 0, context: null, queue: queueWidth })
   const selected = items.find((item) => item.id === selectedId)
-  const showQueue = !selected || adjacentReader
-  const readerOnly = Boolean(selected && !adjacentReader)
+  const showQueue = !selectedId || adjacentReader
+  const readerOnly = Boolean(selectedId && !adjacentReader)
   const othersWaiting = selected
     ? outboxItemsIn(items, { view: 'to_review', request: selected.requestId }).filter((item) => item.id !== selected.id).length
     : 0
@@ -63,11 +66,12 @@ export const OutboxScreen = ({
         onBack={readerOnly ? onBack : undefined}
         title={readerOnly ? t('reader.title') : t('title')}
       />
+      {summaryState}
       <div className="relative flex min-h-0 flex-1">
-        {showQueue ? (
+        {showQueue ? (listState ? <div className="flex-1">{listState}</div> :
           <OutboxQueue
             criteria={criteria}
-            firstTime={!loading && (totalCount ?? items.length) === 0}
+            firstTime={!loading && !summaryState && totalCount === 0}
             items={items}
             loading={loading}
             now={now}
@@ -86,7 +90,7 @@ export const OutboxScreen = ({
             truncated={truncated}
           />
         ) : null}
-        {selected ? (
+        {detailState ? <div className="flex-1">{detailState}</div> : selected ? (
           <OutboxReader
             actions={actionsFor(selected)}
             busy={busyId === selected.id}
