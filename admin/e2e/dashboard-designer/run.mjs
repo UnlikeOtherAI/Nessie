@@ -87,13 +87,6 @@ try {
           layer: button.closest('[data-phone-navigation-layer]')?.dataset.phoneNavigationLayer,
           message: button.closest('[data-message-id]')?.dataset.messageId })
       }, true)
-      const prevent = Event.prototype.preventDefault
-      Event.prototype.preventDefault = function () {
-        if (this.target?.closest?.('button[aria-label="Reply in thread"]')) {
-          void window.recordDashboardInteraction({ prevented: this.type, stack: new Error().stack })
-        }
-        return prevent.call(this)
-      }
     })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
@@ -155,6 +148,8 @@ try {
       const touch = mode === 'page' || name === 'tablet' || name === 'ipad'
       if (touch) await rootMessage.tap()
       else await rootMessage.hover()
+      assert.equal(await page.getByRole('menu', { name: 'Add emoji reaction', exact: true }).count(), 0,
+        'revealing message actions must not activate the emoji picker under the same finger')
       const reply = rootMessage.getByRole('button', { name: 'Reply in thread', exact: true })
       if (touch) await reply.tap()
       else await reply.click()

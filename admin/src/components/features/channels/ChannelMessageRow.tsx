@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
   type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
@@ -103,6 +103,7 @@ export const ChannelMessageRow = ({
   const touchActionsOpen = activeActionMessageId === message.id
   const [actionsFading, setActionsFading] = useState(false)
   const [actionInteraction, setActionInteraction] = useState(0)
+  const touchPress = useRef(false)
 
   useEffect(() => {
     if (!touchActionsOpen) return
@@ -224,6 +225,7 @@ export const ChannelMessageRow = ({
       data-nessie-site-agent-gestures="context"
       onClickCapture={recordActionInteraction}
       onContextMenu={(event) => {
+        touchPress.current = false
         if ((event.target as Element).closest(
           'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
         )) return
@@ -236,14 +238,19 @@ export const ChannelMessageRow = ({
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
       onPointerDown={(event) => {
-        // A file, link or control owns its tap. Opening the row toolbar here
-        // can move that control before pointerup and swallow the intended click.
+        touchPress.current = event.pointerType === 'touch' || event.pointerType === 'pen'
+      }}
+      onPointerCancel={() => { touchPress.current = false }}
+      onClick={(event) => {
+        const wasTouch = touchPress.current
+        touchPress.current = false
+        if (!wasTouch || event.detail === 0) return
+        // Reveal only after the tap has completed: a toolbar appearing under
+        // the finger before release can receive that same tap as an action.
         const target = event.target as Element
         if (target.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]')) return
-        if (event.pointerType !== 'mouse') {
-          setActionsFading(false)
-          setActiveActionMessageId((current) => (current === message.id ? null : message.id))
-        }
+        setActionsFading(false)
+        setActiveActionMessageId((current) => (current === message.id ? null : message.id))
       }}
       tabIndex={0}
     >

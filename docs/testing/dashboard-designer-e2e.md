@@ -12,7 +12,7 @@ pnpm --filter @nessie/admin test:e2e:dashboard-designer
 It starts and verifies this worktree's Vite server using the shared port resolver.
 Set `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` before the run if the default pair is
 occupied; the pair remains fixed throughout. `CHROMIUM_PATH` can select installed
-Chrome. Screenshots default to the user's durable
+Chrome. Screenshots are disabled unless `--capture` is passed. When enabled, they use the user's durable
 `.local/share/nessie/testing/dashboard-designer/<timestamp>` directory, outside
 the checkout. `NESSIE_DASHBOARD_EVIDENCE_DIR` can specify another absolute directory.
 
@@ -25,6 +25,12 @@ live revision following, unsent draft restoration, browser Forward/reload and
 revoked dashboard access. Visual inspection is required alongside assertions.
 The shell-contract cases are Chromium evaluations, not installed native-binary
 or real-device certification. Browser and DeepWater providers are not contacted.
+
+Touch cases reveal the shared message toolbar with a completed tap, assert
+that this does not also open its emoji picker, and then tap Reply. The row must
+not reveal controls at pointerdown: moving a button under the finger before
+release can turn the opening tap into an unintended button action. Mouse hover
+and keyboard access retain their existing paths.
 
 Backend coverage is separate and requires the real migrated disposable databases
 and Turbo build ordering in [the testing standard](../standards/testing.md):
