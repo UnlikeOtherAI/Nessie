@@ -25,8 +25,8 @@ then listed under Programs, where you can open it and revoke it at any time.
 
 Until you have connected a program, that Programs tab shows these same two
 steps in place of a list: add Nessie to the program with the address it
-shows, then allow it. Admin › Apps and connections links to it under **Use
-Nessie from ChatGPT, Claude or a coding agent**.
+shows, then allow it. Admin › Apps and connections links to it at the top of the page, under **Use
+Nessie from ChatGPT, Claude, Claude Code or Codex**.
 
 The authorization server behind this is described in
 [the paired-agents standard](standards/paired-agents.md) → "Two ways in, one

@@ -544,7 +544,7 @@
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
   },
   "programsDoorway": {
-    "title": "Utiliser Nessie depuis ChatGPT, Claude ou un agent de programmation",
+    "title": "Utiliser Nessie depuis ChatGPT, Claude, Claude Code ou Codex",
     "body": "Un programme d’IA que vous utilisez déjà peut travailler dans Nessie en votre nom : lire vos tableaux et vos documents, créer des tâches, rédiger des brouillons. Vous le connectez dans vos propres paramètres, pas sur cette page.",
     "guide": "Comment connecter un programme"
   }

@@ -32,7 +32,7 @@ export const StepStrip = <Id extends string>({ current, label, steps }: {
             </span>
             {/* On a phone only the current step is named; the others do not fit beside each other. */}
             <span className={state === 'current'
-              ? 'font-medium text-[color:var(--tx)]' : 'hidden text-[color:var(--tx3)] sm:block'}>
+              ? 'text-balance font-medium text-[color:var(--tx)]' : 'hidden text-balance text-[color:var(--tx3)] sm:block'}>
               {step.label}
             </span>
           </li>

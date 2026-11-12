@@ -79,8 +79,8 @@ typed again, so it cannot drift from the menu in any language.
 | GitHub checks for a team | Admin › Apps and connections, the GitHub app | The app's own Connect | — |
 
 Doorways today: Dev's dashboard and Failing CI (a computer), and Admin › Apps
-and connections' **Use Nessie from ChatGPT, Claude or a coding agent** (an AI
-app). Add a row here when a new
+and connections' **Use Nessie from ChatGPT, Claude, Claude Code or Codex**, at
+the top of the page (an AI app). Add a row here when a new
 thing can be connected, and a doorway wherever a person would otherwise meet
 an empty screen.
 

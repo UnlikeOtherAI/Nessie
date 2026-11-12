@@ -545,7 +545,7 @@
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   },
   "programsDoorway": {
-    "title": "Používejte Nessie z ChatGPT, Claude nebo programovacího agenta",
+    "title": "Používejte Nessie z ChatGPT, Claude, Claude Code nebo Codexu",
     "body": "AI program, který už používáte, může v Nessie pracovat vaším jménem: číst vaše nástěnky a dokumenty, vytvářet úkoly, psát koncepty. Připojíte ho ve svém vlastním nastavení, ne na této stránce.",
     "guide": "Jak připojit program"
   }

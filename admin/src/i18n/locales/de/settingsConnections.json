@@ -376,8 +376,8 @@
         "guide": "Schritt für Schritt für jedes Programm"
       },
       "allow": {
-        "title": "Hier erlauben",
-        "text": "Die meisten Programme öffnen Nessie dann selbst, auf einem Bildschirm, der fragt, was das Programm darf. Wählen Sie aus und drücken Sie <strong>Erlauben</strong>. Zeigt Ihr Programm stattdessen einen Code, drücken Sie <strong>Programm verbinden</strong> und geben Sie ihn ein."
+        "title": "In Nessie erlauben",
+        "text": "Die meisten Programme öffnen Nessie dann selbst, auf einem Bildschirm, der auflistet, was das Programm darf. Entfernen Sie die Häkchen bei allem, was Sie nicht möchten, und drücken Sie <strong>Erlauben</strong>. Zeigt Ihr Programm stattdessen einen Code, drücken Sie <strong>Programm verbinden</strong> und geben Sie ihn ein."
       }
     }
   },

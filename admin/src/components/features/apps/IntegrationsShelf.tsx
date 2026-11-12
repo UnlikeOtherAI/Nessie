@@ -67,6 +67,10 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
       <span className="flex shrink-0 text-[color:var(--success-text)]"><Icon aria-hidden="true" name="shieldCheck" size="md" /></span>
       {appText('integrations.verifiedLead')}
     </p>
+    {/* The other direction: an AI program working in Nessie is connected in the person's own
+        settings. People come to Apps looking for it, so the way there leads the page; under the
+        last card nobody scrolled far enough to find it. */}
+    <ProgramsDoorway />
     {INTEGRATION_GROUPS.map((group) => (
       <Section key={group.id} title={integrationGroupText(group.id)}>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid={`integrations-${group.id}`}>
@@ -93,9 +97,6 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
         </ul>
       </Section>
     ))}
-    {/* The other direction: an AI program working in Nessie is connected in
-        the person's own settings, and this is the way there. */}
-    <ProgramsDoorway />
     <p className="text-sm text-[color:var(--tx2)]">
       {appText('integrations.footerLead')}{' '}
       <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">

@@ -544,7 +544,7 @@
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
   },
   "programsDoorway": {
-    "title": "Usa Nessie da ChatGPT, Claude o un agente di programmazione",
+    "title": "Usa Nessie da ChatGPT, Claude, Claude Code o Codex",
     "body": "Un programma di IA che usi già può lavorare in Nessie a tuo nome: leggere le tue board e i tuoi documenti, creare attività, scrivere bozze. Lo colleghi nelle tue impostazioni, non in questa pagina.",
     "guide": "Come collegare un programma"
   }

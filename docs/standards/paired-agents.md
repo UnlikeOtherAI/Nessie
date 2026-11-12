@@ -423,10 +423,11 @@ configured origins of this same server and nothing else.
     A lead names the products (ChatGPT, Claude, Claude Code, Codex) and says
     the program works as the person. Step 1, **Add Nessie to the program**,
     carries the MCP address to copy, a line each for ChatGPT and Claude, the
-    Claude Code command and the one link to `nessie.works/docs/connect`, which
-    discovery's `resource_documentation` names. Step 2, **Allow it here**,
-    says most programs open the decision themselves and ends in **Connect a
-    program** for one that shows a code instead.
+    Claude Code and Codex commands and the one link to
+    `nessie.works/docs/connect`, which discovery's `resource_documentation`
+    names. Step 2, **Allow it in Nessie**, says most programs open the
+    decision themselves and ends in **Connect a program** for one that shows
+    a code instead.
   - **Returning**: the list leads, **Connect a program** is the section's one
     action, and the same two steps follow the list without repeating that
     button. Each program opens `/settings/security/programs/:id`; its Back
@@ -449,10 +450,12 @@ configured origins of this same server and nothing else.
   account each works as, and the switch that lets people connect programs;
   each opens `/admin/security/programs/:id`. It has no way to connect one:
   that is the person's own act.
-- `/admin/apps` — a doorway, not a second home. Below the verified
-  integrations, **Use Nessie from ChatGPT, Claude or a coding agent** says what
-  this is and opens Your settings › Security on the Programs tab. It carries
-  no address, step or code field.
+- `/admin/apps` — a doorway, not a second home. Above the verified
+  integrations, **Use Nessie from ChatGPT, Claude, Claude Code or Codex** says
+  what this is and opens Your settings › Security on the Programs tab. It
+  leads the page because people come to Apps looking for it and did not
+  scroll past the last card to find it. It carries no address, step or code
+  field.
 
 **Do not call either of these "agent access".** Four other surfaces in the admin
 use "agent access" / "agents with access" to mean *which of Nessie's own agents
@@ -473,7 +476,9 @@ with a `StepHeading`: enter the code, choose what it may do, done. The first
 step says where a code comes from, says that ChatGPT, Claude and Claude Code
 never show one, and links the written guide. The second is the shared decision
 (`DecisionHeading` over `PairingDecision`), with the warning that the program's
-name is whatever it calls itself. The third names the program, says it carries
+name is whatever it calls itself. It shows the code the decision is for, so a
+person who arrived from the program's link, and never typed it, can read it
+against the one the program shows. The third names the program, says it carries
 on by itself and where it will be listed, and repeats what it may do; a refusal
 says the program was told to stop asking. A link's `?code=` opens on the second
 step with the first ticked, and a link whose code is refused comes back to the

@@ -376,8 +376,8 @@
         "guide": "Postup krok za krokem pro každý program"
       },
       "allow": {
-        "title": "Povolte ho tady",
-        "text": "Většina programů pak sama otevře Nessie na obrazovce, která se ptá, co program smí dělat. Vyberte a stiskněte <strong>Povolit</strong>. Pokud váš program místo toho ukáže kód, stiskněte <strong>Připojit program</strong> a kód zadejte."
+        "title": "Povolte ho v Nessie",
+        "text": "Většina programů pak sama otevře Nessie na obrazovce se seznamem toho, co program smí dělat. Zrušte zaškrtnutí u všeho, co nechcete, a stiskněte <strong>Povolit</strong>. Pokud váš program místo toho ukáže kód, stiskněte <strong>Připojit program</strong> a kód zadejte."
       }
     }
   },

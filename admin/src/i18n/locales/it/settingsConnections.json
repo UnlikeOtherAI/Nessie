@@ -376,8 +376,8 @@
         "guide": "Passo per passo per ogni programma"
       },
       "allow": {
-        "title": "Consentilo qui",
-        "text": "Poi la maggior parte dei programmi apre Nessie da sola, su una schermata che chiede cosa può fare il programma. Scegli e premi <strong>Consenti</strong>. Se il tuo mostra invece un codice, premi <strong>Collega un programma</strong> e inseriscilo."
+        "title": "Consentilo in Nessie",
+        "text": "Poi la maggior parte dei programmi apre Nessie da sola, su una schermata che elenca cosa può fare il programma. Deseleziona ciò che non vuoi e premi <strong>Consenti</strong>. Se il tuo mostra invece un codice, premi <strong>Collega un programma</strong> e inseriscilo."
       }
     }
   },

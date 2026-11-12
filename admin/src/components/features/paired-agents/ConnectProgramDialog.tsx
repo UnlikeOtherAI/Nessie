@@ -206,6 +206,16 @@ const ConnectProgramFlow = ({ initialCode, onClose }: ConnectProgramDialogProps)
               <p className="text-sm text-[color:var(--tx3)]">{t('pairedAgents.chooseContext')}</p>
             ) : null}
             <FormError>{actionError}</FormError>
+            {/* The code this decision is for, so it can be read against the one the program shows:
+                somebody who arrived from the program's link never typed it. */}
+            {lookup ? (
+              <p className="text-sm text-[color:var(--tx2)]" data-connect-program-code>
+                {t('pairedAgents.code')}:{' '}
+                <span className="font-mono font-semibold tracking-[0.12em] text-[color:var(--tx)]">
+                  {`${lookup.code.slice(0, 4)}-${lookup.code.slice(4)}`}
+                </span>
+              </p>
+            ) : null}
             <PairingDecision
               clientName={found.clientName}
               credentialExpiresAt={found.credentialExpiresAt}

@@ -376,8 +376,8 @@
         "guide": "Step-by-step for every program"
       },
       "allow": {
-        "title": "Allow it here",
-        "text": "Most programs then open Nessie by themselves, on a screen that asks what the program may do. Choose, and press <strong>Allow</strong>. If yours shows a code instead, press <strong>Connect a program</strong> and type it in."
+        "title": "Allow it in Nessie",
+        "text": "Most programs then open Nessie by themselves, on a screen that lists what the program may do. Uncheck anything you don’t want and press <strong>Allow</strong>. If yours shows a code instead, press <strong>Connect a program</strong> and type it in."
       }
     }
   },

@@ -65,7 +65,7 @@ try {
     const firstTime = page.getByTestId('programs-first-time')
     await settled(firstTime)
     await firstTime.getByRole('heading', { name: 'Add Nessie to the program', exact: true }).waitFor()
-    await firstTime.getByRole('heading', { name: 'Allow it here', exact: true }).waitFor()
+    await firstTime.getByRole('heading', { name: 'Allow it in Nessie', exact: true }).waitFor()
     assert.equal(await page.getByRole('table').count(), 0, 'no empty table stands where the steps are')
     assert.equal(await firstTime.getByTestId('connect-program-guide-link').getAttribute('href'),
       'https://nessie.works/docs/connect')

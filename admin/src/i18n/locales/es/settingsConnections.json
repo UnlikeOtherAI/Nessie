@@ -376,8 +376,8 @@
         "guide": "Paso a paso para cada programa"
       },
       "allow": {
-        "title": "Permítelo aquí",
-        "text": "Después, la mayoría de los programas abren Nessie por sí solos, en una pantalla que pregunta qué puede hacer el programa. Elige y pulsa <strong>Permitir</strong>. Si el tuyo muestra un código, pulsa <strong>Conectar un programa</strong> y escríbelo."
+        "title": "Permítelo en Nessie",
+        "text": "Después, la mayoría de los programas abren Nessie por sí solos, en una pantalla que enumera lo que puede hacer el programa. Desmarca lo que no quieras y pulsa <strong>Permitir</strong>. Si el tuyo muestra un código, pulsa <strong>Conectar un programa</strong> y escríbelo."
       }
     }
   },

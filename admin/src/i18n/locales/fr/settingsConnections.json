@@ -376,8 +376,8 @@
         "guide": "Pas à pas pour chaque programme"
       },
       "allow": {
-        "title": "Autorisez-le ici",
-        "text": "La plupart des programmes ouvrent ensuite Nessie d’eux-mêmes, sur un écran qui demande ce que le programme peut faire. Choisissez, puis appuyez sur <strong>Autoriser</strong>. Si le vôtre affiche un code, appuyez sur <strong>Connecter un programme</strong> et saisissez-le."
+        "title": "Autorisez-le dans Nessie",
+        "text": "La plupart des programmes ouvrent ensuite Nessie d’eux-mêmes, sur un écran qui liste ce que le programme peut faire. Décochez ce que vous ne voulez pas, puis appuyez sur <strong>Autoriser</strong>. Si le vôtre affiche un code, appuyez sur <strong>Connecter un programme</strong> et saisissez-le."
       }
     }
   },

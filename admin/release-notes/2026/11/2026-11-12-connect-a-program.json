@@ -1,13 +1,14 @@
 {
   "schema": 1,
-  "title": "Connect ChatGPT, Claude or a coding agent to Nessie in two numbered steps",
+  "title": "Connect ChatGPT, Claude, Claude Code or Codex to Nessie in two numbered steps",
   "changes": [
     "Your settings › Security › Programs now opens on two numbered steps when you have connected nothing yet: add Nessie to the program with the address shown, then allow it on the screen the program opens in Nessie. The steps replace the empty table.",
+    "The first step has a command to copy for Codex as well as for Claude Code.",
     "Once you have connected a program, the list comes first, Connect a program opens the flow, and the same two steps follow the list.",
-    "Connect a program is now a dialog of three steps: enter the code the program shows, choose what it may do, and see that it is connected. The first step says where a code comes from and that ChatGPT, Claude and Claude Code never show one. A link from the program opens on the second step.",
+    "Connect a program is now a dialog of three steps: enter the code the program shows, choose what it may do, and see that it is connected. The first step says where a code comes from and that ChatGPT, Claude and Claude Code never show one. A link from the program opens on the second step, which shows the code so you can read it against the one the program shows.",
     "A code that did not work says so where you typed it, and says to ask the program for a new one. A check that failed for another reason says to try again.",
     "The screen ChatGPT or Claude opens asks the same question in the same words as the code dialog.",
-    "Admin › Apps and connections has a new entry, Use Nessie from ChatGPT, Claude or a coding agent, which opens Your settings › Security.",
+    "Admin › Apps and connections opens with a new entry, Use Nessie from ChatGPT, Claude, Claude Code or Codex, which opens Your settings › Security.",
     "The pages say connect, program and code throughout; pair, paired agent and credential are gone, including on Admin › Security › Programs signed in as people.",
     "Back from a program's page returns to the Programs tab instead of Devices."
   ]
