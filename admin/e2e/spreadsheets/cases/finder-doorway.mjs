@@ -203,7 +203,7 @@ export const run = async ({ contextFor, browser, seed }) => {
         after.filter((row) => row.kind === 'spreadsheet').length >= 2,
         JSON.stringify(after.map((row) => `${row.kind}:${row.title}`)))
       await shot(page, 'finder-doorway-9-converted')
-      await page.getByRole('button', { name: /^Back from / }).click()
+      await page.getByRole('button', { name: 'Back from Uploaded book.xlsx', exact: true }).click()
       await page.getByRole('button', { name: 'New', exact: true }).waitFor({ timeout: 15_000 })
     }
 
