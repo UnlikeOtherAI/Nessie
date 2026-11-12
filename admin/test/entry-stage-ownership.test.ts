@@ -64,3 +64,19 @@ test('a document that is leaving neither mounts the shell nor pulls its session 
   const gate = sources.find(({ path }) => path === 'layouts/tenant/TenantHostGate.tsx')!.text
   assert.match(gate, /if \(departing\) return\n\s+if \(recoveryHref \|\| !team\) return/)
 })
+
+test('the stage leaves the undecorated desktop window its own frame', () => {
+  const styles = readFileSync(fileURLToPath(new URL('../src/styles.css', import.meta.url)), 'utf8')
+  const rule = (selector: string): string => {
+    const start = styles.indexOf(`\n${selector} {`)
+    assert.ok(start >= 0, selector)
+    return styles.slice(start, styles.indexOf('}', start))
+  }
+  // On the web and on phones the stage itself takes the pointer.
+  assert.doesNotMatch(rule('.entry-stage'), /pointer-events/)
+  // Inside the frame it does not, so the drag area and resize edges beneath it answer.
+  assert.match(rule('.desktop-window-frame .entry-stage'), /position: absolute;[\s\S]*pointer-events: none;/)
+  assert.match(rule('.desktop-window-frame .entry-stage .team-opening__card'), /pointer-events: auto;/)
+  assert.match(rule('html[data-entry-stage] .desktop-window-frame-controls'), /z-index: 9001;/)
+  assert.match(rule('.entry-stage[data-leaving=\'true\']'), /pointer-events: none;/)
+})

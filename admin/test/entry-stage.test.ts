@@ -308,3 +308,33 @@ test('the team an address opens names a wait that does not name one', async () =
     assert.equal(page.card()?.querySelector('h1'), null, 'a signed-out address names no team')
   } finally { await page.close() }
 })
+
+test('the undecorated desktop window keeps its own controls outside what the stage covers', async () => {
+  const page = await stageDocument()
+  const { act, dom, h, stage } = page
+  // The window controls ask the shell about its window when they mount.
+  Object.defineProperty(dom.window, '__TAURI_INTERNALS__', { configurable: true, value: {
+    metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } },
+    invoke: async () => false, transformCallback: () => 1, unregisterCallback: () => undefined,
+  } })
+  const { DesktopWindowFrame } = await import('../src/layouts/DesktopWindowFrame.js')
+  const adapter = {
+    isFullscreen: async () => false, isMaximized: async () => false, onResized: async () => () => undefined,
+    startResizeDragging: async () => undefined, toggleMaximize: async () => undefined,
+  }
+  try {
+    await act(async () => page.root.render(h(DesktopWindowFrame, { adapter, platform: 'windows' },
+      h(stage.EntryStageProvider, null, h('button', { id: 'app', type: 'button' }, 'App'), h(stage.EntryHold)))))
+    const frame = dom.window.document.querySelector('.desktop-window-frame')
+    assert.ok(frame)
+    assert.equal(dom.window.document.getElementById('app')?.parentElement?.hasAttribute('inert'), true)
+    for (const chrome of ['.desktop-window-frame-drag', '.desktop-window-frame-controls',
+      '.desktop-window-frame-resize']) {
+      const part = frame.querySelector(chrome)
+      assert.ok(part, chrome)
+      assert.equal(part.closest('[inert]'), null, `${chrome} stays within reach during a wait`)
+    }
+    assert.ok(frame.contains(page.card()), 'the stage is drawn inside the frame, clipped to its silhouette')
+    assert.equal(dom.window.document.documentElement.hasAttribute('data-entry-stage'), true)
+  } finally { await page.close() }
+})
