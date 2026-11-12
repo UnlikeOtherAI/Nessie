@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer pripája počítač, ktorý ovládate, k Nessie. Nainštalujte ho pod účtom operačného systému, ktorého súbory a programy má používať. Nepotrebujete Node.js ani zdrojový kód.",
+  "downloads": "Na stiahnutie",
+  "guide": "Inštalácia Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "CLI vyžaduje macOS 15 alebo novší na Apple Silicon:",
-    "apps": "Pre celú desktopovú aplikáciu Nessie alebo samostatný Nessie Computer:",
-    "choose": "Vyberte rozhranie, ktoré chcete používať. V Nessie Computer <strong>Nastavenia → Otvoriť Nessie Computer pri prihlásení</strong> ovláda automatické spustenie."
-  },
-  "debian": {
-    "heading": "Debian a Ubuntu",
-    "intro": "Použite podpísaný repozitár APT na x86_64 Debian 12+ alebo Ubuntu 22.04+:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux a AlmaLinux",
-    "intro": "Použite podpísaný repozitár RPM na x86_64 Fedora alebo Rocky Linux / AlmaLinux 9+:",
-    "services": "Služby na pozadí v Linuxe vyžadujú systemd. Balíčky obsahujú runtime; APT alebo DNF nainštaluje Git a tmux ako závislosti."
+    "body": "Vyžaduje Apple silicon a macOS 15 alebo novší. Otvorte DMG, presuňte Nessie Computer do Aplikácií a spustite ho. Po výzve povoľte pomocnú službu na pozadí v systémových nastaveniach."
   },
   "windows": {
     "heading": "Nessie Computer pre Windows",
-    "intro": "Nainštalujte podpísaný Nessie Computer pomocou WinGet:",
-    "open": "Otvorte <strong>Nessie Computer</strong> zo Štartu alebo z oblasti upozornení. Pripojené tímy bežia pod vaším prihláseným účtom Windows. Interaktívne terminálové programy bežia iba vo vašej vlastnej relácii, kde sú dostupné ich prihlásenia."
+    "body": "Vyžaduje Windows 10 22H2 alebo novší, x64. Otvorte MSI, povoľte inštaláciu a spustite Nessie Computer z ponuky Štart. Ikona môže byť medzi skrytými ikonami oblasti oznámení."
   },
+  "linux": "Stiahnite zodpovedajúci balíček pre Linux zo stránky vydaní a spustite príkaz z priečinka, do ktorého ste ho uložili.",
+  "debianHeading": "Debian a Ubuntu",
+  "fedoraHeading": "Fedora",
+  "linuxServices": "Služby na pozadí v Linuxe vyžadujú systemd. Balíčky obsahujú runtime; APT alebo DNF nainštaluje Git a tmux ako závislosti.",
+  "cli": "Po inštalácii otvorte nový terminál a overte príkaz.",
   "pair": {
     "heading": "Pripojte tím",
-    "intro": "V Nessie Computer vyberte <strong>Pripojiť tím</strong>. Na príkazovom riadku ho spustite pod svojím bežným účtom, bez sudo:",
-    "ownServer": "Pre vlastný server Nessie vašej organizácie nahraďte <code>nessie</code> jeho adresou API cez HTTPS; v aplikácii vyberte <strong>Použiť vlastný server Nessie vašej organizácie</strong>.",
-    "steps": [
-      "Nessie Computer hneď zobrazí osemmiestny párovací kód.",
-      "Stlačte <strong>Otvoriť Nessie na dokončenie</strong>, alebo v Nessie otvorte <strong>Admin › Počítače › Pridať počítač</strong> a zadajte kód.",
-      "Nessie zobrazí názov počítača a jeho systém. Ak je váš, stlačte <strong>Pripojiť</strong>.",
-      "Skontrolujte, že je počítač online, a potom na jeho stránke vyberte, ktorí agenti a ľudia ho môžu používať."
-    ],
-    "next": "Ďalej mu zadajte prácu: <development>Vývoj</development> ukazuje, ako nechať agenta používať počítač, posielať mu tikety a odpovedať na jeho programátorské relácie. Ak chcete na ňom spúšťať agentov cez Codex, Claude Code alebo model, ktorý tam hostujete, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
-    "another": "Kódy vypršia po desiatich minútach a fungujú raz. Ak chcete pripojiť ďalší tím, vyberte <strong>Pripojiť tím</strong> znova alebo zopakujte <code>login</code>. Každý tím má vlastný strojový kľúč, vlastné priečinky, pravidlá programov a vlastnú službu spustenia.",
+    "intro": "Pomocou kódu z aplikácie pridajte počítač do požadovaného tímu v Nessie. Pred prácou agentov skontrolujte oprávnenia.",
     "permissions": "Nový tím môže spúšťať aplikácie od UnlikeOtherAI, Claude Code, Codex a T3 Code; každý iný program sa najprv opýta vás na počítači, kde odpoviete Povoliť raz, Vždy povoliť alebo Nepovoliť. Každá lokálna aplikácia nainštalovaná na počítači je použiteľná, kým ju nevypnete. Priečinky, programy, webové stránky a lokálne aplikácie nastavujete iba na tomto počítači, v časti Prístup, a Nessie ich nemôže zmeniť. Nessie rozhoduje, ktorí ľudia a agenti v tíme ho môžu používať. Zmeny platia hneď, bez reštartu.",
-    "terminal": "Agenti môžu tiež spustiť Codex, Claude Code, shell alebo ľubovoľný iný nainštalovaný program v interaktívnom termináli na tomto počítači, v rozsahu, ktorý dovoľujú pravidlá jeho programu. Takéto programy musia byť už nainštalované a prihlásené pod tým istým účtom; macOS a Linux potrebujú tmux. Terminálový program má prístup účtu operačného systému a jeho priečinok nie je sandbox. Sandboxovaný <code>command.run</code> samostatne vyžaduje <executors>hosťovský runtime</executors>."
+    "next": "Ďalej mu zadajte prácu: <development>Vývoj</development> ukazuje, ako nechať agenta používať počítač, posielať mu tikety a odpovedať na jeho programátorské relácie. Ak chcete na ňom spúšťať agentov cez Codex, Claude Code alebo model, ktorý tam hostujete, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>."
   },
-  "startup": {
-    "heading": "Spustenie, stav a aktualizácie",
-    "autostart": "Interaktívny <code>login</code> zapne automatické spustenie, keď je tím pripojený. Na macOS launchd agent spustí tento tím pri vašom prihlásení. Na Linuxe používateľská služba systemd a trvalé prihlásenie ho udržia pripojeného aj po odhlásení a reštarte. <strong>Pozastaviť</strong> zastaví používanie počítača agentmi, kým ho neobnovíte, a zostáva pozastavené aj po reštartoch.",
-    "foreground": "<code>disable</code> zastaví službu bez odstránenia tímu alebo jeho oprávnení. Pre reláciu na popredí najprv vypnite jej službu a potom použite <daemonCommand/>. Tímy pripojené s explicitným <code>--state-dir</code> bežia na popredí.",
-    "logs": "Logy CLI na Macu sú v <macLog/>. Logy v Linuxe sú dostupné cez <linuxLog/>.",
-    "upgrade": "Aktualizujte cez svojho správcu balíčkov:",
-    "windowsUpgrade": "Vo Windows použite <wingetUpgrade/>. Po aktualizácii reštartujte každú službu CLI pomocou <code>disable</code> a potom <code>enable</code>. Strojové kľúče CLI a lokálne oprávnenia sú v <stateDir/>. Desktopové aplikácie uchovávajú svoj stav v adresári dát aplikácií účtu. Oba sú mimo nainštalovaného balíčka, takže aktualizácie ich zachovajú.",
-    "remove": "Ak chcete softvér odstrániť, vypnite každú službu CLI alebo vypnite nastavenie prihlásenia aplikácie a ukončite ju, potom odinštalujte cez rovnakého správcu balíčkov. Odinštalovanie zachová lokálny stav pripojenia. <strong>Odpojiť</strong> alebo <strong>Odstrániť</strong> počítač v Nessie, aby ste odvolali prístup; samotné vymazanie lokálnych súborov neodvolá záznam na serveri.",
-    "details": "Podrobnosti o lokálnej konfigurácii pozri v <executors>lokálnych ovládacích prvkoch</executors>."
-  }
+  "startupHeading": "Spustenie, stav a aktualizácie"
 }

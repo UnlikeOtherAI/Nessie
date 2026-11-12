@@ -1,5 +1,6 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
 import { readTenantHandoffUrl } from './browser-handoff'
+import { readInvitationTarget } from './invitation-return'
 import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
   clearTeamAuthorizationRetry, readPendingExternalAuth, rememberTeamAuthorizationRetry } from './pkce'
 import type {
@@ -89,10 +90,11 @@ export const completeExternalAuthCallback = async (input: {
   // only ever be a route this app owns, and it must resolve in any team for the
   // same reason `/channels` is the default.
   const capturedPath = safeReturnPath(claim.pending.returnPath, DEFAULT_RETURN_PATH)
+  const invitationReturn = readInvitationTarget(new URL(capturedPath, 'https://nessie.invalid').search)
   const leavesCurrentPlace = Boolean(claim.pending.targetTeam || claim.pending.addAccount)
-  const arrivalPath = leavesCurrentPlace ? DEFAULT_RETURN_PATH : capturedPath
+  const arrivalPath = leavesCurrentPlace && !invitationReturn ? DEFAULT_RETURN_PATH : capturedPath
   const successPath = safeReturnPath(claim.pending.successPath, arrivalPath)
-  const failurePath = leavesCurrentPlace ? capturedPath : LOGIN_PATH
+  const failurePath = leavesCurrentPlace || invitationReturn ? capturedPath : LOGIN_PATH
   if (claim.kind === 'state-mismatch') {
     return {
       claimed: false,
@@ -111,6 +113,10 @@ export const completeExternalAuthCallback = async (input: {
     if (claim.pending.targetTeam) {
       if (result.outcome === 'completed') clearTeamAuthorizationRetry(claim.pending)
       else rememberTeamAuthorizationRetry(claim.pending)
+    } else if (invitationReturn) {
+      const intent = { providerId: claim.pending.providerId, targetTeam: invitationReturn }
+      if (result.outcome === 'completed') clearTeamAuthorizationRetry(intent)
+      else rememberTeamAuthorizationRetry(intent)
     }
     return result
   }
@@ -139,7 +145,7 @@ export const completeExternalAuthCallback = async (input: {
     ...(pending.theme && !pending.ssoIntent ? { theme: pending.theme } : {}),
   }
 
-  const handoffTarget = pending.addAccount ? null : input.browserHandoffTarget ?? null
+  const handoffTarget = pending.addAccount || invitationReturn ? null : input.browserHandoffTarget ?? null
   const handoffInput = handoffTarget
     ? { ...exchangeInput, browserHandoff: { targetUrl: handoffTarget } }
     : exchangeInput

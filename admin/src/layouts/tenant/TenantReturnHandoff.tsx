@@ -6,6 +6,7 @@ import { createApiClient } from '@nessie/client-core'
 import { getBaseUrl, createApiClient as createSessionClient } from '../../lib/api-client'
 import { useTheme } from '../../providers/ThemeProvider'
 import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
+import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
 import { startExternalSignIn } from '../../lib/external-auth'
 import { hasWebExternalAuthCallback } from '../../lib/external-auth-callback'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
@@ -24,6 +25,7 @@ import {
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
+import { hasInvitationReturn } from '../../lib/invitation-return'
 
 /**
  * The two ends of the tenant sign-in round trip. A signed-in session is held
@@ -70,8 +72,9 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const [failed, setFailed] = useState(false)
   const { t } = useTranslation('shell')
   const parameters = new URLSearchParams(location.search)
-  const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT
-  const candidate = parameters.get('intent') === 'add-account' ? null
+  const invitationReturn = hasInvitationReturn(location.search)
+  const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT || invitationReturn
+  const candidate = parameters.get('intent') === 'add-account' || invitationReturn ? null
     : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
   const checkingReturn = Boolean(candidate && checkedReturn !== candidate)
   const navigationKey = JSON.stringify([location.pathname, location.search, validatedReturn, sessionState, me?.user.id])
@@ -84,7 +87,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     const parameters = new URLSearchParams(location.search)
-    if (parameters.get('intent') === 'add-account') {
+    if (parameters.get('intent') === 'add-account' || hasInvitationReturn(location.search)) {
       forgetTenantReturn()
       setValidatedReturn(null)
       return undefined
@@ -214,14 +217,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
 
   // A signed-out visitor keeps the form: nothing has to leave yet, and a
   // launch re-resolves the return itself.
-  if (failed && sessionState !== 'unauthenticated') return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
-      <p role="alert">{t('tenantPortal.addressUnavailable')}</p>
-      <button className="underline" type="button" onClick={() => window.location.reload()}>
-        {t('tenantPortal.tryAgain')}
-      </button>
-    </main>
-  )
+  if (failed && sessionState !== 'unauthenticated') return <TeamEntryFailure onRetry={() => window.location.reload()} />
   // The requested destination owns entry through account restoration, team
   // admission and handoff minting. Do not mount LoginPage or the generic
   // active-team redirect between these phases. Only an explicit incoming

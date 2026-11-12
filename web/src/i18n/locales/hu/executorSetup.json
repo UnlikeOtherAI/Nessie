@@ -1,48 +1,25 @@
 {
   "intro": "A Nessie Computer összeköti Önnél lévő számítógépét a Nessie-vel. Telepítse abban az operációs rendszer-fiókban, amelynek fájljait és programjait használnia kell. Nincs szükség Node.js-re vagy forrástár-másolatra.",
+  "downloads": "Letöltések",
+  "guide": "A Nessie Computer telepítése",
   "macos": {
     "heading": "macOS",
-    "cli": "A parancssori eszköz macOS 15 vagy újabb verziót igényel Apple Silicon-on:",
-    "apps": "A teljes Nessie asztali alkalmazáshoz, vagy a Nessie Computerhez önállóan:",
-    "choose": "Válassza ki a használni kívánt felületet. A Nessie Computerben a <strong>Beállítások → Nessie Computer megnyitása bejelentkezéskor</strong> szabályozza az automatikus indítást."
-  },
-  "debian": {
-    "heading": "Debian és Ubuntu",
-    "intro": "Használja az aláírt APT-tárolót x86_64 architektúrájú Debian 12+ vagy Ubuntu 22.04+ rendszeren:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux és AlmaLinux",
-    "intro": "Használja az aláírt RPM-tárolót x86_64 architektúrájú Fedora, illetve Rocky Linux / AlmaLinux 9+ rendszeren:",
-    "services": "A Linux háttérszolgáltatásokhoz systemd szükséges. A csomagok tartalmazzák a futtatókörnyezetet; az APT vagy a DNF a Gitet és a tmuxot függőségként telepíti."
+    "body": "Apple silicon és macOS 15 vagy újabb szükséges. Nyissa meg a DMG-fájlt, húzza a Nessie Computert az Alkalmazások mappába, majd nyissa meg. Kérésre engedélyezze a háttérszolgáltatást a Rendszerbeállításokban."
   },
   "windows": {
     "heading": "Nessie Computer Windowsra",
-    "intro": "Telepítse az aláírt Nessie Computert a WinGet segítségével:",
-    "open": "Nyissa meg a <strong>Nessie Computert</strong> a Start menüből vagy az értesítési területről. Az Ön által csatlakoztatott csapatok a bejelentkezett Windows-fiókja alatt futnak. Az interaktív terminálprogramok csak a saját munkamenetében futnak, ahol a bejelentkezéseik elérhetők."
+    "body": "Windows 10 22H2 vagy újabb, x64 szükséges. Nyissa meg az MSI-fájlt, engedélyezze a telepítést, majd indítsa el a Nessie Computert a Start menüből. Az ikon az értesítési terület rejtett ikonjai között lehet."
   },
+  "linux": "Töltse le a megfelelő Linux-csomagot a kiadások oldaláról, majd futtassa a parancsot abból a mappából, ahová mentette.",
+  "debianHeading": "Debian és Ubuntu",
+  "fedoraHeading": "Fedora",
+  "linuxServices": "A Linux háttérszolgáltatásokhoz systemd szükséges. A csomagok tartalmazzák a futtatókörnyezetet; az APT vagy a DNF a Gitet és a tmuxot függőségként telepíti.",
+  "cli": "A telepítés után nyisson új terminált, és ellenőrizze a parancsot.",
   "pair": {
     "heading": "Csapat csatlakoztatása",
-    "intro": "A Nessie Computerben válassza a <strong>Csapat csatlakoztatása</strong> lehetőséget. Parancssorból a szokásos fiókjával futtassa, sudo nélkül:",
-    "ownServer": "A szervezete saját Nessie-szerveréhez cserélje le a <code>nessie</code> részt annak HTTPS API-címére; az alkalmazásban válassza az <strong>A szervezet saját Nessie-szerverének használata</strong> lehetőséget.",
-    "steps": [
-      "A Nessie Computer azonnal megjelenít egy nyolcjegyű párosítókódot.",
-      "Nyomja meg a <strong>Nessie megnyitása a befejezéshez</strong> gombot, vagy a Nessie-ben nyissa meg az <strong>Admin › Számítógépek › Számítógép hozzáadása</strong> menüpontot, és írja be a kódot.",
-      "A Nessie megjeleníti a számítógép nevét és rendszerét. Ha az Öné, nyomja meg a <strong>Csatlakozás</strong> gombot.",
-      "Ellenőrizze, hogy a számítógép elérhető-e, majd az oldalán válassza ki, mely ügynökök és személyek használhatják."
-    ],
-    "next": "Ezután adjon neki munkát: a <development>Fejlesztés</development> megmutatja, hogyan engedheti meg egy ügynöknek a számítógép használatát, hogyan küldhet neki jegyeket, és hogyan válaszolhat a kódolási munkameneteire. Ügynökök futtatásához Codexen, Claude Code-on vagy az ott üzemeltetett modelleken lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
-    "another": "A kódok tíz perc után lejárnak, és egyszer használhatók. Egy másik csapat csatlakoztatásához válassza újra a <strong>Csapat csatlakoztatása</strong> lehetőséget, vagy ismételje meg a <code>login</code> parancsot. Minden csapatnak saját gépkulcsa, mappái, programszabályai és indítási szolgáltatása van.",
+    "intro": "Az alkalmazásban látható kóddal adja hozzá a számítógépet a kívánt Nessie-csapathoz. Az ügynökök munkája előtt ellenőrizze a jogosultságokat.",
     "permissions": "Egy új csapat futtathat az UnlikeOtherAI, a Claude Code, a Codex és a T3 Code alkalmazásait; minden más program először a számítógépen kérdez Öntől, ahol egyszer engedélyezheti, mindig engedélyezheti, vagy megtagadhatja. A számítógépre telepített minden helyi alkalmazás használható, hacsak ki nem kapcsolja. A mappákat, programokat, weboldalakat és helyi alkalmazásokat csak ezen a számítógépen, a Hozzáférés alatt lehet beállítani, és a Nessie nem változtathatja meg őket. A Nessie dönti el, mely személyek és ügynökök használhatják a csapaton belül. A módosítások újraindítás nélkül azonnal érvényesek.",
-    "terminal": "Az ügynökök a program-szabályaik szerint egy interaktív terminálban is indíthatnak Codexet, Claude Code-ot, shellt vagy bármely más telepített programot ezen a számítógépen. Az ilyen programoknak már telepítve kell lenniük és be kell lenniük jelentkezve ugyanazon a fiókon, a macOS és a Linux pedig tmuxot igényel. Egy terminálprogram az operációs rendszer fiókjának jogosultságaival fut, és a mappája nem homokozó. A homokozott <code>command.run</code> külön igényli a <executors>vendégfutásidőt</executors>."
+    "next": "Ezután adjon neki munkát: a <development>Fejlesztés</development> megmutatja, hogyan engedheti meg egy ügynöknek a számítógép használatát, hogyan küldhet neki jegyeket, és hogyan válaszolhat a kódolási munkameneteire. Ügynökök futtatásához Codexen, Claude Code-on vagy az ott üzemeltetett modelleken lásd: <localModels>MI-modellek a saját számítógépeken</localModels>."
   },
-  "startup": {
-    "heading": "Indítás, állapot és frissítések",
-    "autostart": "Az interaktív <code>login</code> a csapat csatlakoztatása után bekapcsolja az automatikus indítást. macOS-en egy launchd-ügynök indítja el a csapatot bejelentkezéskor. Linuxon egy systemd-felhasználói szolgáltatás és a folyamatos futás (lingering) a kijelentkezés és újraindítás után is csatlakoztatva tartja. A <strong>Szüneteltetés</strong> megállítja, hogy az ügynökök használják a számítógépet, amíg nem folytatja, és újraindítások után is szüneteltetve marad.",
-    "foreground": "A <code>disable</code> leállítja a szolgáltatást a csapat vagy a jogosultságai eltávolítása nélkül. Előtérben futó munkamenethez előbb tiltsa le a szolgáltatását, majd használja a <daemonCommand/> parancsot. Az explicit <code>--state-dir</code> beállítással csatlakoztatott csapatok előtérben futnak.",
-    "logs": "A Mac-es parancssori naplók itt találhatók: <macLog/>. A Linux-naplók a <linuxLog/> paranccsal érhetők el.",
-    "upgrade": "Frissítsen a csomagkezelőjével:",
-    "windowsUpgrade": "Windowson használja a <wingetUpgrade/> parancsot. Frissítés után indítsa újra az egyes parancssori szolgáltatásokat a <code>disable</code>, majd az <code>enable</code> paranccsal. A parancssori gépkulcsok és a helyi jogosultságok a <stateDir/> alatt vannak. Az asztali alkalmazások állapota a fiók alkalmazásadat-könyvtárában van. Mindkettő a telepített csomagon kívül esik, így a frissítések megtartják őket.",
-    "remove": "A szoftver eltávolításához tiltsa le a parancssori szolgáltatások mindegyikét, vagy kapcsolja ki az alkalmazás bejelentkezési beállítását és lépjen ki belőle, majd távolítsa el ugyanazzal a csomagkezelővel. Az eltávolítás megtartja a kapcsolat helyi állapotát. A szerveroldali hozzáférés visszavonásához a Nessie-ben <strong>Leválasztsa</strong> vagy <strong>Törölje</strong> a számítógépet; a helyi fájlok puszta törlése nem vonja vissza a szerveren lévő bejegyzést.",
-    "details": "A helyi konfigurációs részletekért lásd: <executors>helyi vezérlők</executors>."
-  }
+  "startupHeading": "Indítás, állapot és frissítések"
 }

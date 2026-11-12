@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Install Nessie Computer from its public repository",
+  "changes": [
+    "Installation guides in all 41 website languages use the Nessie Computer repository and current command names.",
+    "Download instructions replace package-manager channels that were not available."
+  ]
+}

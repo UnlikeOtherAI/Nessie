@@ -29,6 +29,8 @@ export const externalAuthRedirectUri = (): string =>
     : `${window.location.origin}/login`
 
 export type ExternalSignInOptions = {
+  // An invitation's organisation scopes the chooser; it grants no membership.
+  organizationId?: string
   // Sign another account in beside the current one; the provider shows its
   // account chooser instead of reusing the account it is signed into.
   addAccount?: boolean
@@ -117,6 +119,7 @@ export const startExternalSignIn = async (
   const redirectUri = externalAuthRedirectUri()
   const organizationId = providerId === 'uoa' && !options.ssoIntent
     ? options.targetTeam?.organizationId
+      ?? options.organizationId
       ?? (!isDesktopApp() && !isReactNativeWebView() ? await resolveTenantSignInOrganization() : undefined)
     : undefined
   // A fresh press is an explicit request to restart. Retire only the state we

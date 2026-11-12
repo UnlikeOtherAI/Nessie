@@ -234,10 +234,10 @@ export const terminalSessions: TerminalSession[] = [
   {
     id: 'executor',
     lines: [
-      '$ nessie-executor status',
-      ' EXECUTOR      TEAM            STATE    LINGER',
-      ' office-mac    UnlikeOtherAI   online   on',
-      ' build-linux   Smart Gate      online   on',
+      '$ nessie-computer status',
+      ' Nessie Computer 1.1.0 — working for 2 teams',
+      '  Engineering · UnlikeOtherAI  Working',
+      '  Sales · Smart Gate           Working',
       '$ systemctl --user status nessie-executor@build-linux',
       ' ● nessie-executor@build-linux.service — active (running)',
     ],

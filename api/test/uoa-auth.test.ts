@@ -216,6 +216,7 @@ test('buildConfigJwt requests UOA team features', async () => {
     assert.deepEqual(payload.login_flow, {
       email_code_enabled: true,
       team_selection: 'auto',
+      invitation_return_target: true,
     })
   })
 })

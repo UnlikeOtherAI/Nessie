@@ -8,6 +8,8 @@ import { openingTeamIdentity } from '../lib/opening-team'
 import { readPendingExternalAuth } from '../lib/pkce'
 import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
 import { LoginPage } from './LoginPage'
+import { hasInvitationReturn, readInvitationTarget } from '../lib/invitation-return'
+import { InvitationTeamEntry } from './login/InvitationTeamEntry'
 
 /**
  * The provider returns to /login because that exact URI is bound into its
@@ -20,6 +22,9 @@ import { LoginPage } from './LoginPage'
 export const LoginRoute = () => {
   const location = useLocation()
   if (hasWebExternalAuthCallback(location.search)) return <ExternalAuthCallbackWaiting />
+  if (hasInvitationReturn(location.search)) {
+    return <InvitationTeamEntry target={readInvitationTarget(location.search)} />
+  }
   return <LoginPage />
 }
 

@@ -17,7 +17,8 @@
   "before": {
     "title": "Antes de empezar",
     "text": [
-      "Necesitas tener sesión iniciada en un equipo. Un proyecto pertenece al equipo en el que trabajas, y nada de lo que contiene se muestra a otros equipos."
+      "Necesitas tener sesión iniciada en un equipo. Un proyecto pertenece al equipo en el que trabajas, y nada de lo que contiene se muestra a otros equipos.",
+      "Abre el correo de invitación, acepta la invitación y continúa a Nessie. Inicia sesión si se te pide; Nessie abre el equipo que te ha invitado."
     ]
   },
   "create": {

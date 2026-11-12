@@ -228,7 +228,7 @@ is working, and the row is built to carry that the moment it can.
 That reading — processor, memory, each graphics card and its video memory — is
 the executor's to take, so its wire contract belongs in
 `@nessie/executor-protocol` in the
-[public executor repository](https://github.com/UnlikeOtherAI/nessie-executor),
+[public executor repository](https://github.com/UnlikeOtherAI/nessie-computer),
 which `executor/` is a submodule of. A sampler written against that contract,
 and verified on real hardware, is described in
 [the handover on the pull request](https://github.com/UnlikeOtherAI/Nessie/pull/1570);

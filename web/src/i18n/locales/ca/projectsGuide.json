@@ -17,7 +17,8 @@
   "before": {
     "title": "Abans de començar",
     "text": [
-      "Necessites haver iniciat sessió en un equip. Un projecte pertany a l'equip en què estàs treballant, i res del que conté no es mostra als altres equips."
+      "Necessites haver iniciat sessió en un equip. Un projecte pertany a l'equip en què estàs treballant, i res del que conté no es mostra als altres equips.",
+      "Obre el correu d’invitació, accepta la invitació i continua a Nessie. Inicia la sessió si se’t demana; Nessie obre l’equip que t’ha convidat."
     ]
   },
   "create": {

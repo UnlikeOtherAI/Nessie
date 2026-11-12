@@ -1,48 +1,25 @@
 {
   "intro": "„Nessie Computer“ prijungia jūsų valdomą kompiuterį prie „Nessie“. Įdiekite jį pagal tos OS paskyros, kurios failus ir programas jis turi naudoti. Node.js ar šaltinio kodo kopijuoti nereikia.",
+  "downloads": "Atsisiuntimai",
+  "guide": "Įdiegti Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "CLI reikalauja macOS 15 ar naujesnės versijos su Apple Silicon:",
-    "apps": "Pilnai „Nessie“ darbalaukio programai arba atskirai „Nessie Computer“:",
-    "choose": "Pasirinkite sąsają, kurią norite naudoti. „Nessie Computer“ <strong>Nustatymai → Atidaryti Nessie Computer, kai prisijungiu</strong> valdo automatinį paleidimą."
-  },
-  "debian": {
-    "heading": "Debian ir Ubuntu",
-    "intro": "Naudokite pasirašytą APT saugyklą x86_64 Debian 12+ ar Ubuntu 22.04+ sistemoje:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux ir AlmaLinux",
-    "intro": "Naudokite pasirašytą RPM saugyklą x86_64 Fedora ar Rocky Linux / AlmaLinux 9+ sistemoje:",
-    "services": "Linux fono paslaugoms reikia systemd. Paketuose yra vykdymo aplinka; APT ar DNF įdiegia Git ir tmux kaip priklausomybes."
+    "body": "Reikia Apple silicon ir macOS 15 arba naujesnės versijos. Atidarykite DMG, nutempkite Nessie Computer į Applications ir paleiskite. Kai prašoma, sistemos nustatymuose leiskite foninę pagalbinę tarnybą."
   },
   "windows": {
     "heading": "„Nessie Computer“ Windows",
-    "intro": "Įdiekite pasirašytą „Nessie Computer“ naudodami WinGet:",
-    "open": "Atidarykite <strong>Nessie Computer</strong> iš Start meniu ar pranešimų srities. Prijungtos komandos veikia jūsų prisijungusios Windows paskyros vardu. Interaktyvios terminalo programos veikia tik jūsų pačių sesijoje, kur pasiekiami jų prisijungimai."
+    "body": "Reikia Windows 10 22H2 arba naujesnės versijos, x64. Atidarykite MSI, patvirtinkite diegimą ir paleiskite Nessie Computer iš meniu Pradėti. Piktograma gali būti tarp paslėptų pranešimų srities piktogramų."
   },
+  "linux": "Iš leidimų puslapio atsisiųskite tinkamą „Linux“ paketą ir paleiskite komandą aplanke, kuriame jį išsaugojote.",
+  "debianHeading": "Debian ir Ubuntu",
+  "fedoraHeading": "Fedora",
+  "linuxServices": "Linux fono paslaugoms reikia systemd. Paketuose yra vykdymo aplinka; APT ar DNF įdiegia Git ir tmux kaip priklausomybes.",
+  "cli": "Įdiegę atidarykite naują terminalą ir patikrinkite komandą.",
   "pair": {
     "heading": "Prijunkite komandą",
-    "intro": "„Nessie Computer“ pasirinkite <strong>Prijungti komandą</strong>. Komandinėje eilutėje vykdykite ją kaip įprastą paskyrą, be sudo:",
-    "ownServer": "Savo organizacijos „Nessie“ serveriui vietoj <code>nessie</code> įrašykite jo HTTPS API adresą; programėlėje pasirinkite <strong>Naudoti savo organizacijos „Nessie“ serverį</strong>.",
-    "steps": [
-      "„Nessie Computer“ iš karto parodo aštuonženklį susiejimo kodą.",
-      "Paspauskite <strong>Atverti Nessie, kad baigtumėte</strong>, arba „Nessie“ atidarykite <strong>Administravimas › Kompiuteriai › Pridėti kompiuterį</strong> ir įveskite kodą.",
-      "„Nessie“ parodo kompiuterio pavadinimą ir sistemą. Jei kompiuteris jūsų, paspauskite <strong>Prijungti</strong>.",
-      "Patikrinkite, ar kompiuteris prisijungęs, tada jo puslapyje pasirinkite, kurie agentai ir žmonės gali jį naudoti."
-    ],
-    "next": "Toliau suteikite jam darbo: <development>Programinės įrangos kūrimas</development> parodo, kaip leisti agentui naudoti kompiuterį, siųsti jam užduotis ir atsakyti į jo kodavimo sesijas. Norėdami paleisti agentus su Codex, Claude Code ar jūsų ten talpinamu modeliu, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
-    "another": "Kodai galioja dešimt minučių ir veikia vieną kartą. Norėdami prijungti kitą komandą, pasirinkite <strong>Prijungti komandą</strong> iš naujo arba pakartokite <code>login</code>. Kiekviena komanda turi savo mašinos raktą, aplankus, programų taisykles ir paleidimo paslaugą.",
+    "intro": "Programoje rodomu kodu pridėkite kompiuterį prie norimos Nessie komandos. Prieš agentams pradedant darbą patikrinkite prieigos leidimus.",
     "permissions": "Nauja komanda gali paleisti UnlikeOtherAI, Claude Code, Codex ir T3 Code programėles; bet kuri kita programa kompiuteryje pirmiausia klausia jūsų, kur atsakote Leisti vieną kartą, Visada leisti arba Neleisti. Kiekviena kompiuteryje įdiegta vietinė programėlė naudojama, nebent ją išjungiate. Aplankai, programos, svetainės ir vietinės programėlės nustatomi tik šiame kompiuteryje, skiltyje Prieiga, ir „Nessie“ negali jų pakeisti. „Nessie“ nusprendžia, kurie komandos žmonės ir agentai gali ją naudoti. Pakeitimai įsigalioja iš karto, be paleidimo iš naujo.",
-    "terminal": "Agentai taip pat gali paleisti Codex, Claude Code, apvalkalą ar bet kurią kitą įdiegtą programą interaktyviame šio kompiuterio terminale, kiek leidžia jos programų taisyklės. Tokios programos turi jau būti įdiegtos ir prisijungusios su ta pačia paskyra, o macOS ir Linux reikia tmux. Terminalo programa turi OS paskyros prieigą, ir jos aplankas nėra smėlio dėžė. Atskirai <code>command.run</code> smėlio dėžėje reikia <executors>svečio vykdymo aplinkos</executors>."
+    "next": "Toliau suteikite jam darbo: <development>Programinės įrangos kūrimas</development> parodo, kaip leisti agentui naudoti kompiuterį, siųsti jam užduotis ir atsakyti į jo kodavimo sesijas. Norėdami paleisti agentus su Codex, Claude Code ar jūsų ten talpinamu modeliu, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>."
   },
-  "startup": {
-    "heading": "Paleidimas, būsena ir atnaujinimai",
-    "autostart": "Interaktyvus <code>login</code> įjungia automatinį paleidimą, kai komanda prijungta. macOS sistemoje launchd agentas paleidžia tą komandą, kai prisijungiate. Linux sistemoje systemd naudotojo paslauga ir užsilikimas laiko ją prisijungusią po atsijungimo ir perkrovimo. <strong>Pristabdyti</strong> sustabdo agentų naudojimą kompiuteryje, kol jį atnaujinate, ir išlieka pristabdytas po perkrovimų.",
-    "foreground": "<code>disable</code> sustabdo paslaugą, nepašalindamas komandos ar jos leidimų. Priekinės sesijos atveju pirmiausia išjunkite jos paslaugą, tada naudokite <daemonCommand/>. Komandos, prijungtos su aiškiu <code>--state-dir</code>, veikia priekinėje sesijoje.",
-    "logs": "Mac CLI žurnalai yra <macLog/>. Linux žurnalai pasiekiami su <linuxLog/>.",
-    "upgrade": "Atnaujinkite su savo paketų tvarkykle:",
-    "windowsUpgrade": "Windows sistemoje naudokite <wingetUpgrade/>. Atnaujinę iš naujo paleiskite kiekvieną CLI paslaugą su <code>disable</code>, o po to <code>enable</code>. CLI mašinos raktai ir vietiniai leidimai laikomi <stateDir/>. Darbalaukio programos savo būseną laiko paskyros programų duomenų aplanke. Abu yra už įdiegto paketo ribų, todėl atnaujinimai jų nepaliečia.",
-    "remove": "Norėdami pašalinti programinę įrangą, išjunkite kiekvieną CLI paslaugą arba išjunkite programos prisijungimo nustatymą ir ją uždarykite, tada pašalinkite per tą pačią paketų tvarkyklę. Pašalinimas palieka prisijungimo vietinę būseną. Norėdami panaikinti prieigą, „Nessie“ <strong>Atjunkite</strong> arba <strong>Ištrinkite</strong> kompiuterį; vien vietinių failų ištrynimas serverio įrašo nepanaikina.",
-    "details": "Vietinės konfigūracijos detales žr. <executors>vietinių valdiklių</executors> skiltyje."
-  }
+  "startupHeading": "Paleidimas, būsena ir atnaujinimai"
 }

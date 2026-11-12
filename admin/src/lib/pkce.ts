@@ -52,7 +52,7 @@ const readTeamAuthorizationRetry = (): TeamAuthorizationRetry | null => {
   } catch { return null }
 }
 
-const matchesRetry = (intent: TeamAuthorizationIntent): boolean => {
+export const matchesRetry = (intent: TeamAuthorizationIntent): boolean => {
   const retry = readTeamAuthorizationRetry()
   return Boolean(retry && intent.targetTeam && retry.providerId === intent.providerId
     && retry.targetTeam.organizationId === intent.targetTeam.organizationId
