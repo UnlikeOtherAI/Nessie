@@ -1,4 +1,5 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import { resolveOriginalActorEntitlements } from '@nessie/runtime'
 import { channelInTeamWhere, isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { PrismaClient } from '@prisma/client'
@@ -33,6 +34,9 @@ export const checkThoughtAudienceAccess = async (
   // worker with its own resolved scopes.
   if (actorContext.actor.actorType !== 'user') return null
   if (!isSelectedTeam(teamId)) return 'AUDIENCE_FORBIDDEN'
+  const live = await resolveOriginalActorEntitlements(prisma, actorContext)
+  if (live.kind === 'denied' || live.organizationId !== organizationId || live.userId !== userId
+    || (live.kind === 'uoa' && !live.teamIds.includes(teamId))) return 'AUDIENCE_FORBIDDEN'
   if (placement.projectId) {
     const filed = await prisma.project.count({
       where: { id: placement.projectId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)] },
@@ -40,7 +44,7 @@ export const checkThoughtAudienceAccess = async (
     if (filed === 0) return 'AUDIENCE_FORBIDDEN'
   }
   // An org owner reaches every scope of the selected team, and no other team's.
-  const isAdmin = isAdminActor(actorContext)
+  const isAdmin = live.kind === 'uoa' ? isAdminRole(live.organizationRole) : isAdminActor(actorContext)
 
   switch (audience.audienceType) {
     case 'user':
@@ -53,19 +57,25 @@ export const checkThoughtAudienceAccess = async (
         where: {
           id: audience.audienceId,
           organizationId,
+          deletedAt: null,
           AND: [
             channelInTeamWhere(teamId),
+            { OR: [{ projectId: null }, { project: { is: { deletedAt: null } } }] },
             // Clients owns these rooms; arbitrary channel-memory capture must
             // not bypass its account-bound disclosure and write authority.
             { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
           ],
-          ...(isAdmin ? {} : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
+          OR: [
+            { type: 'standard', systemChannelType: null, ...(isAdmin ? {} : { visibility: 'public' as const }) },
+            { members: { some: { userId } } },
+          ],
         },
       })
       return channel > 0 ? null : 'AUDIENCE_FORBIDDEN'
     }
     case 'team': {
       if (audience.audienceId !== teamId) return 'AUDIENCE_FORBIDDEN'
+      if (live.kind === 'uoa') return null
       if (isAdmin) return null
       const team = await prisma.teamMember.count({
         where: {

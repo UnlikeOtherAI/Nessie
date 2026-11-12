@@ -1,47 +1,18 @@
-import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
 import {
   searchThoughtCandidates,
   searchThoughtCandidatesInScopes,
   type ThoughtSearchRow,
 } from '@nessie/retrieval'
-import type { ThoughtAudienceType, ThoughtSearchMode } from '@nessie/schemas'
+import type { ThoughtSearchMode } from '@nessie/schemas'
 import type { Pool } from 'pg'
 import { logRecalls, type LoggedRecall, type RecallLogEntry } from './recalls.js'
 import { getEmbedding } from './embed.js'
+import type { SearchThoughtsInput, SearchThoughtsInScopesInput, SearchResult,
+  SearchThoughtsOutput, SearchConfig, SearchExecutionConfig } from './search-types.js'
+export type { SearchThoughtsInput, SearchThoughtsInScopesInput, SearchResult,
+  SearchThoughtsOutput, SearchConfig, SearchExecutionConfig } from './search-types.js'
 
 type Queryable = Pick<Pool, 'query'>
-
-export type SearchThoughtsInput = {
-  query: string
-  /**
-   * A caller may supply the already-resolved query vector so several search
-   * providers can share one inference. `null` deliberately means inference was
-   * unavailable; hybrid retrieval still runs its lexical arm.
-   */
-  queryEmbedding?: number[] | null
-  organizationId: string
-  userId: string
-  outputAudienceType: ThoughtAudienceType
-  outputAudienceId: string
-  threshold?: number
-  limit?: number
-  includeReasoning?: boolean
-  mode?: ThoughtSearchMode
-  sessionId?: string
-  channelId?: string
-  projectId?: string | null
-  teamId?: string | null
-  threadId?: string | null
-  taskId?: string | null
-  runId?: string | null
-  agentId?: string | null
-  agentKind?: 'personal_assistant' | 'shared' | null
-  actorId?: string
-  actorType?: 'user' | 'agent' | 'service' | 'system' | null
-  requestId?: string | null
-  correlationId?: string | null
-  systemComponent?: string | null
-}
 
 type ReasoningRow = {
   thought_id: string
@@ -52,50 +23,6 @@ type ReasoningRow = {
   reasoning: string
   outcome: string
   outcome_notes: string | null
-}
-
-export type SearchResult = {
-  relevanceSimilarity?: number | null
-  id: string
-  content: string
-  /** Stored type when the scoped projection carries it; never inferred from the text. */
-  memoryType?: string
-  ownerType: string
-  visibility: string
-  importance: number
-  metadata: unknown
-  similarity: number
-  createdAt: string
-  rankPosition: number
-  retrievalMode: ThoughtSearchMode
-  recallId?: string
-  reasoning?: {
-    reasoningType: string
-    alternatives: unknown
-    criteria: unknown
-    confidence: number
-    reasoning: string
-    outcome: string
-    outcomeNotes: string | null
-  }[]
-}
-
-export type SearchThoughtsOutput = {
-  results: SearchResult[]
-  recalls: RecallLogEntry[]
-}
-
-export type SearchConfig = {
-  /** An explicitly selected lexical lane uses the same scoped SQL and lineage gate without an embedding. */
-  lexicalOnly?: boolean
-  pool: Queryable
-  modelClient: ModelClient
-}
-
-export type SearchExecutionConfig = {
-  lexicalOnly?: boolean
-  pool: Pool
-  modelClient: ModelClient
 }
 
 export class SearchEmbeddingError extends Error {
@@ -257,17 +184,20 @@ export const searchThoughts = async (
     }
   }
 
+  const scopes = await input.resolveScopes?.()
+  if (!scopes || !input.teamId) return { results: [], recalls: [] }
   const thoughts = await searchThoughtCandidates(
     {
+      audienceTypes: scopes.audienceTypes,
+      audienceIds: scopes.audienceIds,
+      teamId: input.teamId,
+      embeddingModel: config.modelClient.embeddingModel,
       limit: input.limit,
       mode,
       organizationId: input.organizationId,
-      outputAudienceId: input.outputAudienceId,
-      outputAudienceType: input.outputAudienceType,
       query: input.query,
       queryEmbedding,
       threshold: input.threshold,
-      userId: input.userId,
     },
     config.pool,
   )
@@ -295,42 +225,6 @@ export const searchThoughts = async (
     })),
     recalls,
   }
-}
-
-export type SearchThoughtsInScopesInput = {
-  query: string
-  organizationId: string
-  // Null for autonomous runs with no requesting user.
-  userId: string | null
-  runningAgentId: string
-  audienceTypes: string[]
-  audienceIds: string[]
-  threshold?: number
-  limit?: number
-  includeReasoning?: boolean
-  sessionId?: string
-  channelId?: string
-  projectId?: string | null
-  teamId?: string | null
-  threadId?: string | null
-  taskId?: string | null
-  runId?: string | null
-  agentId?: string | null
-  agentKind?: 'personal_assistant' | 'shared' | null
-  actorId?: string
-  actorType?: 'user' | 'agent' | 'service' | 'system' | null
-  requestId?: string | null
-  correlationId?: string | null
-  /** The session's UOA identity; a signing Ledger refuses the embed without it. */
-  uoaIdentity?: LedgerAttribution['uoaIdentity']
-  /**
-   * Who the found memories are for. The room (`channel:<channelId>`) by
-   * default; a search the person asking requested is for that person
-   * (`user:<id>`), because what they fetch is theirs to share (rule 4 of
-   * docs/standards/disclosure-boundaries.md). Every memory must be visible to
-   * all of it (`thought_audience_compatible_with_output`).
-   */
-  outputAudience?: { audienceId: string; audienceType: ThoughtAudienceType }
 }
 
 const IN_SCOPES_MODE: ThoughtSearchMode = 'hybrid'
@@ -376,12 +270,13 @@ const rankThoughtsInScopes = async (
     )
   }
 
+  const scopes = input.resolveScopes ? await input.resolveScopes() : input
   const thoughts = await searchThoughtCandidatesInScopes(
     {
-      audienceIds: input.audienceIds,
-      audienceTypes: input.audienceTypes,
-      currentAudienceId: input.outputAudience?.audienceId ?? input.channelId,
-      currentAudienceType: input.outputAudience?.audienceType ?? 'channel',
+      audienceIds: scopes.audienceIds,
+      audienceTypes: scopes.audienceTypes,
+      teamId: input.teamId ?? null,
+      embeddingModel: config.modelClient.embeddingModel,
       limit: input.limit,
       organizationId: input.organizationId,
       query: input.query,

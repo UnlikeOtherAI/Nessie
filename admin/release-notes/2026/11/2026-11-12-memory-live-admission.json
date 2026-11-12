@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep memory recall within current access",
+  "changes": [
+    "Memory search applies the selected team and current source access before ranking results. Deleted rooms and participant-only system rooms no longer grant access through retained memberships.",
+    "Locally forgotten or quarantined memories stay out of agent context even when the memory service still returns their card entries or personal slots.",
+    "Memory consolidation excludes recalled descriptions whose restrictions cannot be preserved, and commits replacement memories together with retirement of their earlier versions.",
+    "Semantic recall compares vectors from the same embedding model. Older memories remain available through text search."
+  ]
+}

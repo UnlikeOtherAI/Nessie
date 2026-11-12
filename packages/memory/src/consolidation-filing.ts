@@ -190,26 +190,36 @@ export const decideMemoryMerge = async (
     kind: MemoryKind
     organizationId: string
     teamId: string
+    privateToAgentId?: string | null
     supersedes?: readonly string[]
   },
 ): Promise<MemoryMerge> => {
   if (input.supersedes?.length) {
-    const named = await db.query(`SELECT id FROM thoughts
-      WHERE id = ANY($1::uuid[]) AND organization_id = $2::uuid AND team_id = $3::uuid
-        AND audience_type = $4::"ThoughtAudienceType" AND audience_id = $5::uuid AND deleted_at IS NULL
-      ORDER BY id LIMIT 1`,
-    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId])
+    const named = await db.query(`WITH RECURSIVE replacements(id) AS (
+      SELECT id FROM thoughts WHERE id = ANY($1::uuid[]) AND organization_id = $2::uuid AND team_id = $3::uuid
+        AND audience_type = $4::"ThoughtAudienceType" AND audience_id = $5::uuid
+        AND private_to_agent_id IS NOT DISTINCT FROM $6::uuid
+      UNION
+      SELECT successor.id FROM replacements r JOIN thoughts previous ON previous.id = r.id
+        JOIN thoughts successor ON successor.id::text = previous.metadata->>'superseded_by'
+      WHERE successor.organization_id = $2::uuid AND successor.team_id = $3::uuid
+        AND successor.audience_type = $4::"ThoughtAudienceType" AND successor.audience_id = $5::uuid
+        AND successor.private_to_agent_id IS NOT DISTINCT FROM $6::uuid
+    ) SELECT t.id FROM thoughts t JOIN replacements r ON r.id = t.id
+      WHERE memory_thought_is_active(t) ORDER BY t.id LIMIT 1`,
+    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId, input.privateToAgentId ?? null])
     const held = named.rows[0] as { id: string } | undefined
     if (held) return { action: 'supersede', thoughtId: held.id }
   }
   if (input.cardSlot) {
     const slot = await db.query(
-      `SELECT id FROM thoughts
+      `SELECT id FROM thoughts t
        WHERE organization_id = $1::uuid AND team_id = $2::uuid AND deleted_at IS NULL
          AND audience_type = $3::"ThoughtAudienceType" AND audience_id = $4::uuid
-         AND metadata->>'card_slot' = $5
+         AND metadata->>'card_slot' = $5 AND memory_thought_is_active(t)
+         AND private_to_agent_id IS NOT DISTINCT FROM $6::uuid
        ORDER BY created_at DESC LIMIT 1`,
-      [input.organizationId, input.teamId, input.audienceType, input.audienceId, input.cardSlot],
+      [input.organizationId, input.teamId, input.audienceType, input.audienceId, input.cardSlot, input.privateToAgentId ?? null],
     )
     const held = slot.rows[0] as { id: string } | undefined
     if (held) return { action: 'supersede', thoughtId: held.id }
@@ -217,14 +227,15 @@ export const decideMemoryMerge = async (
   if (!input.embedding || input.embedding.length === 0) return { action: 'insert' }
   const nearest = await db.query(
     `SELECT id, metadata, 1 - (embedding <=> $5::vector) AS similarity
-     FROM thoughts
+     FROM thoughts t
      WHERE organization_id = $1::uuid AND team_id = $2::uuid AND deleted_at IS NULL
        AND audience_type = $3::"ThoughtAudienceType" AND audience_id = $4::uuid
-       AND embedding IS NOT NULL AND embedding_model = $6
+       AND embedding IS NOT NULL AND embedding_model = $6 AND memory_thought_is_active(t)
+       AND private_to_agent_id IS NOT DISTINCT FROM $7::uuid
      ORDER BY embedding <=> $5::vector
      LIMIT 1`,
     [input.organizationId, input.teamId, input.audienceType, input.audienceId,
-      `[${input.embedding.join(',')}]`, input.embeddingModel],
+      `[${input.embedding.join(',')}]`, input.embeddingModel, input.privateToAgentId ?? null],
   )
   type Nearest = { id: string; metadata: Record<string, unknown> | null; similarity: number }
   const row = nearest.rows[0] as Nearest | undefined

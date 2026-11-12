@@ -157,16 +157,7 @@ export const loadThoughtDisclosureLineage = async (
        t.user_id AS "userId",
        t.owner_type::text AS "ownerType",
        t.owner_id AS "ownerId",
-       CASE t.audience_type::text
-         WHEN 'channel' THEN EXISTS (
-           SELECT 1 FROM channels c WHERE c.id = t.audience_id AND c.deleted_at IS NULL)
-         WHEN 'project' THEN EXISTS (
-           SELECT 1 FROM projects p WHERE p.id = t.audience_id AND p.deleted_at IS NULL)
-         WHEN 'team' THEN EXISTS (SELECT 1 FROM teams tm WHERE tm.id = t.audience_id)
-         WHEN 'organization' THEN t.audience_id = t.organization_id
-         WHEN 'user' THEN t.audience_id IS NOT NULL
-         ELSE false
-       END AS "sourcePresent",
+       memory_source_present(t) AS "sourcePresent",
        tds.source_channel_id AS "sourceChannelId",
        tds.source_author_user_id AS "sourceAuthorUserId"
      FROM thoughts t

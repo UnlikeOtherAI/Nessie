@@ -27,6 +27,7 @@ const siblingPrivateChannelId = '00000000-0000-4000-8000-000000000010'
 // ones, which belong to a sibling team of the same organisation.
 const actorCtx = (actorId: string, roles: string[] = []): AuthorizedActionContext =>
   ({
+    actionContext: { requestId: 'thought-audience-test' },
     actor: { actorType: 'user', actorId, roles },
     tenant: { organizationId, teamId: memberTeamId },
   }) as unknown as AuthorizedActionContext
@@ -42,7 +43,7 @@ const ordinaryChannels = [
   { id: publicChannelId, projectId: memberProjectId, visibility: 'public', members: [] },
   { id: siblingTeamChannelId, projectId: siblingTeamProjectId, visibility: 'public', members: [memberId] },
   { id: siblingPrivateChannelId, projectId: siblingTeamProjectId, visibility: 'private', members: [memberId] },
-].map((channel) => ({ ...channel, organizationId, teamId: null, systemChannelType: null }))
+].map((channel) => ({ ...channel, organizationId, teamId: null, type: 'standard', systemChannelType: null }))
 const channels = [
   ...ordinaryChannels,
   // Public and joined deliberately: neither visibility nor stale membership
@@ -50,7 +51,7 @@ const channels = [
   ...[null, memberProjectId].map((projectId, index) => ({
     id: index === 0 ? clientsChannelId : legacyClientsChannelId,
     organizationId, teamId: memberTeamId, projectId,
-    systemChannelType: 'client_channel', visibility: 'public', members: [memberId],
+    type: 'standard', systemChannelType: 'client_channel', visibility: 'public', members: [memberId],
   })),
 ]
 const teamMembers = [{ teamId: memberTeamId, userId: memberId }, { teamId: foreignTeamId, userId: memberId }]
@@ -83,6 +84,8 @@ const matchesChannel = (channel: ChannelFixture, where: Prisma.ChannelWhereInput
       case 'organizationId': return channel.organizationId === value
       case 'projectId': return channel.projectId === value
       case 'teamId': return channel.teamId === value
+      case 'deletedAt': return value === null
+      case 'type': return channel.type === value
       case 'visibility': return channel.visibility === value
       case 'members': return channel.members.includes((value as { some: { userId: string } }).some.userId)
       case 'systemChannelType': {
@@ -104,6 +107,9 @@ const matchesChannel = (channel: ChannelFixture, where: Prisma.ChannelWhereInput
   })
 
 const prisma = {
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: { findFirst: async () => ({ id: 'local-membership' }) },
   channel: {
     count: async ({ where }: { where: Prisma.ChannelWhereInput }) =>
       channels.filter((channel) => matchesChannel(channel, where)).length,
