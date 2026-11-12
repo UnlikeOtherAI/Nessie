@@ -86,6 +86,8 @@ try {
       await row(extractedFolderId).waitFor()
       assert.equal(fixture.documentFixture.listedPages.filter(entry => entry.id === extractedFolderId).length, 1)
       fixture.documentFixture.archiveConflict = true
+      // Extraction opens the result; reload its parent before testing a separate name collision.
+      await page.goto(`${ADMIN_URL}${beforePath}?view=columns`)
       await row(archiveId).click()
       await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
       await dialog.getByText('A folder called “Photos” already exists here.').waitFor()
