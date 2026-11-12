@@ -376,7 +376,7 @@
     "offline": "{{name}} je vypnutý, uspaný nebo pozastavený. Zprávy počkají na Macu a dorazí, až bude zpět; odesílání do té doby selže.",
     "workingLast": "Funguje. Poslední zpráva dorazila {{ago}}.",
     "workingNone": "Funguje. Od zapnutí nedorazila žádná zpráva.",
-    "sending": "Agenti přiřazení k tomuto počítači posílají iMessage jen tehdy, když je o to požádáte ve vlastní konverzaci. První zpráva někomu, kdo vám nenapsal, čeká na vaše schválení.",
+    "sending": "Vaše iMessage čte a posílá jen váš osobní asistent; žádný jiný agent to nemůže, ať o to žádá kdokoli. Posílá jen tehdy, když ho o to požádáte ve vlastní konverzaci, a jen dokud je k tomuto Macu přidaný v části Agenti. První zpráva někomu, kdo vám nenapsal, čeká na vaše schválení.",
     "saveFailed": "Změna se neuložila. Zkuste to znovu.",
     "address": "Adresa",
     "addressWaiting": "Čeká se, až Mac vypíše své adresy",
@@ -387,6 +387,6 @@
     "whereAssistant": "Jen mého osobního asistenta",
     "sendsFromOther": "Zprávy na tomto Macu zahajují nové konverzace z {{from}}, ne z {{chosen}}, takže odeslání by nepřišlo z {{chosen}}. Ve Zprávách › Nastavení › iMessage nastavte „Zahajovat nové konverzace z“ na {{chosen}}, nebo zde zvolte {{from}}.",
     "openClients": "Otevřít v Klientech",
-    "sendingClients": "Odpovídáte z Klientů a váš osobní asistent posílá, když ho o to požádáte. První zpráva od agenta někomu, kdo vám nenapsal, čeká na vaše schválení. Tento kanál vidíte jen vy."
+    "sendingClients": "Odpovídáte z Klientů. Vaše iMessage čte a posílá jen váš osobní asistent; žádný jiný agent to nemůže, ať o to žádá kdokoli. Posílá, když ho o to požádáte ve vlastní konverzaci, a jen dokud je k tomuto Macu přidaný v části Agenti. První zpráva někomu, kdo vám nenapsal, čeká na vaše schválení. Tento kanál vidíte jen vy."
   }
 }

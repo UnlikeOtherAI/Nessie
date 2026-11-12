@@ -369,7 +369,7 @@
     "offline": "{{name}} ist aus, im Ruhezustand oder pausiert. Nachrichten warten auf dem Mac und kommen an, sobald er zurück ist; Senden schlägt bis dahin fehl.",
     "workingLast": "Funktioniert. Die letzte Nachricht kam {{ago}} an.",
     "workingNone": "Funktioniert. Seit dem Einschalten ist keine Nachricht angekommen.",
-    "sending": "Agenten, die diesem Computer zugewiesen sind, senden iMessages nur, wenn Sie sie in Ihrer eigenen Unterhaltung darum bitten. Eine erste Nachricht an jemanden, der Ihnen nicht geschrieben hat, wartet auf Ihre Freigabe.",
+    "sending": "Nur Ihr persönlicher Assistent liest und sendet Ihre iMessages; kein anderer Agent kann das, egal wer darum bittet. Er sendet nur, wenn Sie ihn in Ihrer eigenen Unterhaltung darum bitten, und nur, solange er diesem Mac unter Agenten hinzugefügt ist. Eine erste Nachricht an jemanden, der Ihnen nicht geschrieben hat, wartet auf Ihre Freigabe.",
     "saveFailed": "Die Änderung wurde nicht gespeichert. Versuchen Sie es erneut.",
     "address": "Adresse",
     "addressWaiting": "Warten, bis der Mac seine Adressen meldet",
@@ -380,6 +380,6 @@
     "whereAssistant": "Nur meinen persönlichen Assistenten",
     "sendsFromOther": "Nachrichten auf diesem Mac beginnt neue Unterhaltungen mit {{from}}, nicht mit {{chosen}}; gesendet würde also nicht von {{chosen}}. Stellen Sie in Nachrichten › Einstellungen › iMessage „Neue Unterhaltungen beginnen mit“ auf {{chosen}}, oder wählen Sie hier {{from}}.",
     "openClients": "In Kunden öffnen",
-    "sendingClients": "Sie antworten in Kunden, und Ihr persönlicher Assistent sendet, wenn Sie ihn darum bitten. Eine erste Nachricht eines Agenten an jemanden, der Ihnen nicht geschrieben hat, wartet auf Ihre Freigabe. Nur Sie sehen diesen Kanal."
+    "sendingClients": "Sie antworten in Kunden. Nur Ihr persönlicher Assistent liest und sendet Ihre iMessages; kein anderer Agent kann das, egal wer darum bittet. Er sendet, wenn Sie ihn in Ihrer eigenen Unterhaltung darum bitten, solange er diesem Mac unter Agenten hinzugefügt ist. Eine erste Nachricht an jemanden, der Ihnen nicht geschrieben hat, wartet auf Ihre Freigabe. Nur Sie sehen diesen Kanal."
   }
 }

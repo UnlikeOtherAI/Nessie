@@ -138,8 +138,9 @@ to null): these are private messages read with Full Disk Access.
     can be stored before the report arrives. Settling the reply removes the copy
     first (as Meta's echo is removed), so the two never clash on the stream's
     provider id; a copy arriving after the reply settled adds nothing.
-- **The Personal Assistant** sends in both modes with `executor_imessage_send`
-  and its first-message approval; in Clients mode what it sends comes back with
+- **The Personal Assistant** — the only agent that reads or sends iMessages
+  (see "Only the Personal Assistant" under Sending) — sends in both modes with
+  `executor_imessage_send` and its first-message approval; in Clients mode what it sends comes back with
   the Mac's own messages, so it appears in that person's conversation. The
   owner's own Personal Assistant, acting for them, reads the channel through
   `clients_list` and `clients_read` only; no other agent does. Every read is
@@ -265,21 +266,29 @@ not paused).
 to the model), taking `{ to, text }`: an E.164 phone number or an email
 address, and up to 4,000 characters.
 
+- **Only the Personal Assistant.** Decision: the person's own system-managed
+  Personal Assistant is the only agent that reads or sends their iMessages. No
+  other agent assigned to the Mac gets `executor_imessage_send`, whoever asks,
+  even on the owner's own turn. One rule (`imessage-assistant.ts` in
+  `@nessie/executor-manage`) answers it everywhere: the whole-suite grant of
+  the Mac's Agents tab and a single operation grant leave `imessage.send` out
+  for any other agent, and its tool out of that agent's policy; the chat turn
+  binds it only for the Personal Assistant; and the command is refused for any
+  other agent. The Personal Assistant gets it with the rest of the Mac's suite
+  when it is added to the Mac on its Agents tab. Switching iMessage on changes
+  no assignment.
 - **Authority.** The existing binding and grant spine, no new path. A macOS
   daemon adds the operation to its descriptor (one new revision when an
-  existing Mac first runs this version). The person's own live private chat
-  turn binds it alongside the local-apps pair, and only on a Mac that person
-  paired and switched iMessage on for — never on another person's Mac they may
-  use, so the approval card is always theirs. The command is refused when it is
-  created and again when the Mac collects it unless the binding's person is
-  the Mac's pairing owner (`EXECUTOR_IMESSAGE_OWNER_ONLY`) and iMessage is in
-  force (`EXECUTOR_IMESSAGE_OFF`). The person comes from the binding's
-  consumed candidate, never from the model.
-- **Agents.** Access to a computer is the whole suite, so switching iMessage on
-  re-applies the existing assignment of every agent already on that Mac
-  through the Agents tab's own writer (`applyExecutorAgentAccessChange`),
-  which adds the new operation and its tool policy. An agent assigned later
-  gets it like any other operation.
+  existing Mac first runs this version), and the availability candidates'
+  operation-key CHECK admits it. The person's own live private chat turn binds
+  it alongside the local-apps pair — only for their Personal Assistant, and
+  only on a Mac that person paired and switched iMessage on for, never on
+  another person's Mac they may use, so the approval card is always theirs.
+  The command is refused when it is created and again when the Mac collects
+  it unless the binding's person is the Mac's pairing owner and its agent is
+  their Personal Assistant (`EXECUTOR_IMESSAGE_OWNER_ONLY`) and iMessage is in
+  force (`EXECUTOR_IMESSAGE_OFF`). The person and the agent come from the
+  binding's consumed candidate, never from the model.
 - **First message to somebody new waits for approval.** Decision: a message to
   an address that has written to the owner from this Mac since the switch
   went on — in their Personal Assistant home, or in Clients mode on their
@@ -322,7 +331,8 @@ Focused checks:
   `packages/team-admin/test/imessage-clients-db.test.ts` and
   `imessage-clients-reply-db.test.ts` (the mirror, hand-over, the Mac's copy,
   uncertain sends, recovery against a hand-over in progress, composer refusals),
-  `packages/executor-manage/test/executor-chat-binding.test.ts` (own Mac only),
+  `packages/executor-manage/test/executor-chat-binding.test.ts` (the Personal
+  Assistant alone, on its owner's Mac alone; no other agent is granted the send),
   `worker/test/comms-crm-suggestion-review.test.ts` and
   `worker/test/db/clients-imessage-pa.test.ts` (the PA's stamped reads).
 - Unit: `worker/test/imessage-send-gate.test.ts`, admin

@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
   ensureExecutorLogicalTools, executorGrantedOperationKeys, executorOperationKeysHeldElsewhere,
-  resolveExecutorWholeSuiteOperationKeys, type ExecutorAccessChange,
+  operationKeysForAgent, resolveExecutorWholeSuiteOperationKeys, type ExecutorAccessChange,
 } from '@nessie/executor-manage'
 import { ImplementedExecutorOperationKeySchema, type ImplementedExecutorOperationKey } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, mergeAgentToolPolicy } from './agent-tool-policy-core.js'
@@ -22,11 +22,18 @@ export const applyExecutorAgentPolicyChange = async (
   // Serialize the held-elsewhere read with grants on this agent's other
   // executors. Locking only at the final policy write would use a stale read.
   await acquireAgentToolPolicyLock(prisma, change.agentId)
-  const keys = change.kind === 'agent_operation_grant'
+  const requested = change.kind === 'agent_operation_grant'
     ? [ImplementedExecutorOperationKeySchema.parse(change.operationKey)]
     : change.state === 'allowed'
       ? await resolveExecutorWholeSuiteOperationKeys(prisma, executorId)
       : await executorGrantedOperationKeys(prisma, executorId, change.agentId)
+  // `imessage.send` is the owner's Personal Assistant's alone: no other agent's policy gains its tool.
+  const owner = change.state === 'allowed' && requested.includes('imessage.send')
+    ? await prisma.executor.findUnique({ where: { id: executorId }, select: { pairingOwnerUserId: true } }) : null
+  const keys = owner
+    ? await operationKeysForAgent(prisma, { agentId: change.agentId, ownerUserId: owner.pairingOwnerUserId,
+      keys: requested })
+    : requested.filter((key) => change.state !== 'allowed' || key !== 'imessage.send')
   if (keys.length === 0) return
   const tools = await ensureExecutorLogicalTools(prisma, organizationId)
   const heldElsewhere = change.state === 'allowed'

@@ -144,9 +144,3 @@ export const setExecutorIMessage = async (
   })
   return { status: await statusOf(tx, executor, saved), turnedOn }
 })
-
-/** The agents assigned to this computer now: switching iMessage on extends each to the new operation. */
-export const executorAssignedAgentIds = async (client: Client, executorId: string): Promise<string[]> =>
-  (await client.executorAgentOperationGrant.findMany({
-    where: { executorId, state: 'allowed' }, select: { agentId: true }, distinct: ['agentId'],
-  })).map((grant) => grant.agentId)

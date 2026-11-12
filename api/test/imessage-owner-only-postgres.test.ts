@@ -46,7 +46,9 @@ const createWorld = async (prisma: PrismaClient) => {
   ] })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Work' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Everyone' } })
-  await prisma.teamMember.createMany({ data: [owner, mate, admin].map((person) => ({ teamId: team.id, userId: person.id })) })
+  await prisma.teamMember.createMany({
+    data: [owner, mate, admin].map((person) => ({ teamId: team.id, userId: person.id })),
+  })
   const endpoint = (provider: 'email' | 'imessage', ownerUserId: string | null) => prisma.commsEndpoint.create({ data: {
     organizationId: org.id, teamId: team.id, provider, label: `${provider}-${suffix}`, status: 'active',
     externalAccountId: `${provider}-${suffix}`, address: provider === 'email' ? `help-${suffix}@example.test` : '+447700900500',

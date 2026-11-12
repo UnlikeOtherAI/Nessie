@@ -369,7 +369,7 @@
     "offline": "{{name}} è spento, in stop o in pausa. I messaggi aspettano sul Mac e arrivano quando torna; fino ad allora l’invio non riesce.",
     "workingLast": "Funziona. L’ultimo messaggio è arrivato {{ago}}.",
     "workingNone": "Funziona. Da quando l’hai attivato non è arrivato alcun messaggio.",
-    "sending": "Gli agenti assegnati a questo computer inviano iMessage solo quando glielo chiedi nella tua conversazione. Un primo messaggio a chi non ti ha scritto attende la tua approvazione.",
+    "sending": "Solo il tuo assistente personale legge e invia i tuoi iMessage; nessun altro agente può farlo, chiunque lo chieda. Invia solo quando glielo chiedi nella tua conversazione, e solo finché è aggiunto a questo Mac in Agenti. Un primo messaggio a chi non ti ha scritto attende la tua approvazione.",
     "saveFailed": "La modifica non è stata salvata. Riprova.",
     "address": "Indirizzo",
     "addressWaiting": "In attesa che il Mac elenchi i suoi indirizzi",
@@ -380,6 +380,6 @@
     "whereAssistant": "Solo il mio assistente personale",
     "sendsFromOther": "Messaggi su questo Mac inizia le nuove conversazioni da {{from}}, non da {{chosen}}, quindi un invio non partirebbe da {{chosen}}. In Messaggi › Impostazioni › iMessage imposta «Inizia nuove conversazioni da» su {{chosen}}, oppure scegli {{from}} qui.",
     "openClients": "Apri in Clienti",
-    "sendingClients": "Rispondi da Clienti, e il tuo assistente personale invia quando glielo chiedi. Un primo messaggio di un agente a chi non ti ha scritto attende la tua approvazione. Questo canale lo vedi solo tu."
+    "sendingClients": "Rispondi da Clienti. Solo il tuo assistente personale legge e invia i tuoi iMessage; nessun altro agente può farlo, chiunque lo chieda. Invia quando glielo chiedi nella tua conversazione, finché è aggiunto a questo Mac in Agenti. Un primo messaggio a chi non ti ha scritto attende la tua approvazione. Questo canale lo vedi solo tu."
   }
 }

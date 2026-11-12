@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bindChatExecutors, ensureExecutorLogicalTools } from '../src/index.js'
+import { bindChatExecutors, ensureExecutorLogicalTools, setExecutorAgentAccess } from '../src/index.js'
 import { createRun, jobFor, localAppsDescriptor, postMessage } from './lease-fixture.js'
 import { withChatMachines } from './chat-machine-fixture.js'
 
@@ -61,51 +61,73 @@ dbTest('unattended work, shared rooms and non-person messages do not gain chat m
   })
 })
 
-dbTest('iMessage is bound only on a Mac this person paired, never on someone else\'s', async () => {
+dbTest('only the owner\'s Personal Assistant gets executor_imessage_send, and only on a Mac they paired', async () => {
   await withChatMachines(async (world) => {
-    const mac = (owner: string, people: Array<{ userId: string; role: 'admin' | 'use' }>) => {
-      const descriptor = { ...localAppsDescriptor(1, ['imessage.send']),
+    const { prisma } = world
+    const sendTool = (await ensureExecutorLogicalTools(prisma, world.organizationId)).get('imessage.send')!
+    const assistant = await prisma.agent.create({ data: { name: 'Personal Assistant',
+      organizationId: world.organizationId, agentKind: 'personal_assistant', systemManaged: true,
+      delegationMode: 'act_as_requesting_user', toolPolicy: { [sendTool]: true } } })
+    const scout = await prisma.agent.create({ data: { name: 'Scout', organizationId: world.organizationId } })
+    // The ordinary agent holds the send tool and, below, a direct grant: neither is enough.
+    const cto = await prisma.agent.findUniqueOrThrow({ where: { id: world.agentId } })
+    await prisma.agent.update({ where: { id: world.agentId }, data: {
+      toolPolicy: { ...(cto.toolPolicy as Record<string, boolean>), [sendTool]: true } } })
+    const agents = [world.agentId, assistant.id, scout.id]
+    const mac = (owner: string, people: Array<{ userId: string; role: 'admin' | 'use' }>, granted: string[]) => {
+      const descriptor = { ...localAppsDescriptor(1, ['mcp.tools', 'mcp.call', 'imessage.send']),
         platform: { architecture: 'arm64' as const, os: 'macos' as const, osMajorVersion: 27 } }
-      return world.prisma.executor.create({ data: {
+      return prisma.executor.create({ data: {
         organizationId: world.organizationId, pairingOwnerUserId: owner,
         pairingTeamId: world.holderContext.tenant.teamId, label: 'Mac', scopeKind: 'private', status: 'online',
         lastSeenAt: new Date(), authorizationRevision: 1, profiles: ['workspace_sandbox'],
         privateAssignments: { create: [
           ...people.map((person) => ({ principalKind: 'user' as const, ...person })),
-          { principalKind: 'agent', agentId: world.agentId, role: 'use' },
+          ...agents.map((agentId) => ({ principalKind: 'agent' as const, agentId, role: 'use' as const })),
         ] },
         capabilityRevisions: { create: {
           revision: 1, descriptor, signature: 'test', localPolicyDigest: descriptor.localPolicyDigest,
           reviewStatus: 'active', reviewedByUserId: owner,
         } },
-        operationGrants: { create: { agentId: world.agentId, operationKey: 'imessage.send', state: 'allowed',
-          updatedByUserId: owner, authorizationRevision: 1 } },
+        operationGrants: { create: granted.map((agentId) => ({ agentId, operationKey: 'imessage.send',
+          state: 'allowed' as const, updatedByUserId: owner, authorizationRevision: 1 })) },
       } })
     }
-    // Assigning an agent to a Mac grants the send tool with the rest of the suite.
-    const tools = await ensureExecutorLogicalTools(world.prisma, world.organizationId)
-    const agent = await world.prisma.agent.findUniqueOrThrow({ where: { id: world.agentId } })
-    await world.prisma.agent.update({ where: { id: world.agentId }, data: { toolPolicy: {
-      ...(agent.toolPolicy as Record<string, boolean>), [tools.get('imessage.send')!]: true } } })
-    const own = await mac(world.holderId, [{ userId: world.holderId, role: 'admin' }])
-    // Another person's Mac, which they let this person and their agent use.
+    const own = await mac(world.holderId, [{ userId: world.holderId, role: 'admin' }], [world.agentId])
+    // Another person's Mac, which they let this person and the assistant use.
     const theirs = await mac(world.adminId, [{ userId: world.adminId, role: 'admin' },
-      { userId: world.holderId, role: 'use' }])
+      { userId: world.holderId, role: 'use' }], [assistant.id])
     try {
-      await world.prisma.executorIMessage.create({ data: { executorId: own.id, organizationId: world.organizationId,
+      await prisma.executorIMessage.create({ data: { executorId: own.id, organizationId: world.organizationId,
         teamId: world.holderContext.tenant.teamId, ownerUserId: world.holderId, enabled: true,
         enabledAt: new Date(), address: '+447700900500' } })
-      const message = await postMessage(world, {})
-      const run = await createRun(world, { triggerMessageId: message.id })
-      await bindChatExecutors(world.prisma, {
-        runId: run.id, job: jobFor(world, { messageId: message.id, runId: run.id }),
-      })
-      const bound = await world.prisma.executorBinding.findMany({ where: { runId: run.id, operationKey: 'imessage.send' },
-        select: { executorId: true } })
-      assert.deepEqual(bound.map((binding) => binding.executorId), [own.id])
+      // Assigning an agent grants everything the Mac offers but the send, which only the assistant receives.
+      for (const agentId of [scout.id, assistant.id]) {
+        await setExecutorAgentAccess(prisma, world.holderContext, { executorId: own.id, agentId, state: 'allowed' },
+          async () => undefined)
+      }
+      const granted = async (agentId: string) => (await prisma.executorAgentOperationGrant.findMany({
+        where: { executorId: own.id, agentId, state: 'allowed' }, select: { operationKey: true },
+        orderBy: { operationKey: 'asc' } })).map((grant) => grant.operationKey)
+      assert.deepEqual(await granted(scout.id), ['mcp.call', 'mcp.tools'])
+      assert.deepEqual(await granted(assistant.id), ['imessage.send', 'mcp.call', 'mcp.tools'])
+
+      const sendsOn = async (agentId: string) => {
+        const message = await postMessage(world, {})
+        const run = await prisma.run.create({ data: { agentId, status: 'running', threadId: world.threadId,
+          triggerMessageId: message.id } })
+        await bindChatExecutors(prisma, {
+          runId: run.id, job: jobFor(world, { messageId: message.id, runId: run.id }),
+        })
+        return (await prisma.executorBinding.findMany({ where: { runId: run.id, operationKey: 'imessage.send' },
+          select: { executorId: true } })).map((binding) => binding.executorId)
+      }
+      assert.deepEqual(await sendsOn(world.agentId), [], 'an ordinary agent, on the owner\'s own turn')
+      assert.deepEqual(await sendsOn(assistant.id), [own.id], 'the owner\'s assistant, on the owner\'s Mac alone')
     } finally {
-      await world.prisma.run.deleteMany({ where: { threadId: world.threadId } })
-      await world.prisma.executor.deleteMany({ where: { id: { in: [own.id, theirs.id] } } })
+      await prisma.run.deleteMany({ where: { threadId: world.threadId } })
+      await prisma.executor.deleteMany({ where: { id: { in: [own.id, theirs.id] } } })
+      await prisma.agent.deleteMany({ where: { id: { in: [assistant.id, scout.id] } } })
     }
   })
 })

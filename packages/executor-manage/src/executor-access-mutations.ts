@@ -21,12 +21,14 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { assertOperationGrantable, operationKeysForAgent } from './imessage-assistant.js'
 
 export type ExecutorMutationClient = PrismaClient | Prisma.TransactionClient
 
 type ManagedExecutor = {
   id: string
   organizationId: string
+  pairingOwnerUserId: string
   projectId: string | null
   scopeKind: 'private' | 'project' | 'organization'
   authorizationRevision: number
@@ -55,6 +57,7 @@ export const requireManagedExecutor = async (
           authorizationRevision: true,
           id: true,
           organizationId: true,
+          pairingOwnerUserId: true,
           projectId: true,
           scopeKind: true,
         },
@@ -329,6 +332,9 @@ export const setExecutorAgentOperationGrantInTransaction = async (
   if (executor.scopeKind === 'private' && input.state === 'allowed') {
     await assertPrivateExecutorAgentAssignment(tx, executor, input.agentId)
   }
+  if (input.state === 'allowed') {
+    await assertOperationGrantable(tx, { ...input, ownerUserId: executor.pairingOwnerUserId })
+  }
   const authorizationRevision = await nextAuthorizationRevision(tx, executor.id)
   await tx.executorAgentOperationGrant.upsert({
     where: {
@@ -523,7 +529,8 @@ export const setExecutorAgentWholeSuiteGrantInTransaction = async (
     await assertPrivateExecutorAgentAssignment(tx, executor, input.agentId)
   }
   const operationKeys = input.state === 'allowed'
-    ? await resolveExecutorWholeSuiteOperationKeys(tx, executor.id)
+    ? await operationKeysForAgent(tx, { agentId: input.agentId, ownerUserId: executor.pairingOwnerUserId,
+      keys: await resolveExecutorWholeSuiteOperationKeys(tx, executor.id) })
     : await executorGrantedOperationKeys(tx, executor.id, input.agentId)
   if (operationKeys.length === 0) {
     if (input.state === 'allowed') {

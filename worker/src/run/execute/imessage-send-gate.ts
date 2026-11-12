@@ -3,7 +3,7 @@ import { executorIMessageRecipientKnown, normalizeIMessageHandle } from '@nessie
 import { IMESSAGE_SEND_TOOL_ID } from '@nessie/runtime'
 import { personalIMessageConversationExists } from '@nessie/team-admin'
 
-export const IMESSAGE_FIRST_MESSAGE_REASON = 'An agent is sending your first iMessage to somebody who has not written '
+export const IMESSAGE_FIRST_MESSAGE_REASON = 'Your Personal Assistant is sending your first iMessage to somebody who has not written '
   + 'to you from this Mac, so you approve it first.'
 
 /**
