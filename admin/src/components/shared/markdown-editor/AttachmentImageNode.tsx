@@ -54,7 +54,8 @@ export const AttachmentImage = Image.extend({
   renderHTML({ HTMLAttributes }) {
     // EditorContent removes React node views before unmounting. Its fallback
     // DOM, including clipboard HTML, must never load the stored URL directly.
-    const { src, srcset: _srcset, ...attributes } = mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)
+    const { src, ...attributes } = mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)
+    delete attributes.srcset
     return ['img', { ...attributes, 'data-markdown-image-src': src }]
   },
   addNodeView() {
