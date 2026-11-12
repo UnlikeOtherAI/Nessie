@@ -84,8 +84,9 @@ in the gate. The original-authority PostgreSQL suite uses real encrypted UOA
 assurance custody to verify renewal under the original reference succeeds and
 a healthy successor login cannot replace it. The browser journey clicks real card controls at 390 and 1280 px,
 including blocked popup, reload, retry, cancel, denied consent and ready state.
-It captures no screenshots. The older recovery journey captures eight; the
-coordinator must include those in the user's final evidence cap of twenty.
+Both journeys capture no screenshots by default. The recovery runner accepts
+`--capture` for planned evidence only; every captured image counts toward the
+user's final cap of twenty.
 
 Also manually exercise real chat → Sign in → provider consent → same card ready,
 and account/team/assurance switch before returning, on Maxis. Verify the API-key,
