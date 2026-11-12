@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer jgħaqqad kompjuter li int tikkontrolla ma’ Nessie. Installah taħt il-kont tal-OS li l-fajls u l-programmi tiegħu għandhom jintużaw. M’intix meħtieġ Node.js jew checkout tas-sorsa.",
+  "downloads": "Tniżżil",
+  "guide": "Installa Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "Il-CLI jeħtieġ macOS 15 jew aktar tard fuq Apple Silicon:",
-    "apps": "Għall-app sħiħa tad-desktop ta’ Nessie, jew Nessie Computer waħdu:",
-    "choose": "Agħżel l-interface li tixtieq tuża. F’Nessie Computer, <strong>Impostazzjonijiet → Iftaħ Nessie Computer meta nidħol</strong> jikkontrolla t-tnedija awtomatika."
-  },
-  "debian": {
-    "heading": "Debian u Ubuntu",
-    "intro": "Uża r-repożitorju APT iffirmat fuq x86_64 Debian 12+ jew Ubuntu 22.04+:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux u AlmaLinux",
-    "intro": "Uża r-repożitorju RPM iffirmat fuq x86_64 Fedora jew Rocky Linux / AlmaLinux 9+:",
-    "services": "Is-servizzi tal-isfond ta’ Linux jeħtieġu systemd. Il-pakketti jinkludu r-runtime; APT jew DNF jinstallaw Git u tmux bħala dipendenzi."
+    "body": "Jeħtieġ Apple silicon u macOS 15 jew aktar ġdid. Iftaħ id-DMG, ġib Nessie Computer f’Applications u iftħu. Meta tintalab, ippermetti s-servizz ta’ għajnuna fl-isfond fis-settings tas-sistema."
   },
   "windows": {
     "heading": "Nessie Computer għal Windows",
-    "intro": "Installa Nessie Computer iffirmat bl-użu ta’ WinGet:",
-    "open": "Iftaħ <strong>Nessie Computer</strong> mill-Start jew mill-area tan-notifiki. It-timijiet li tikkonnettja jaħdmu bħala l-kont tiegħek ta’ Windows li daħħalt bih. Programmi terminali interattivi jaħdmu biss fis-sessjoni tiegħek stess, fejn id-dħul tagħhom huwa disponibbli."
+    "body": "Jeħtieġ Windows 10 22H2 jew aktar ġdid, x64. Iftaħ l-MSI, approva l-installazzjoni u iftaħ Nessie Computer minn Start. L-ikona tista’ tkun fost l-ikoni moħbija fiż-żona tan-notifiki."
   },
+  "linux": "Niżżel il-pakkett Linux xieraq mill-paġna tar-rilaxxi, imbagħad ħaddem il-kmand mill-fowlder fejn issejvjajtu.",
+  "debianHeading": "Debian u Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux u AlmaLinux",
+  "linuxServices": "Is-servizzi tal-isfond ta’ Linux jeħtieġu systemd. Il-pakketti jinkludu r-runtime; APT jew DNF jinstallaw Git u tmux bħala dipendenzi.",
+  "cli": "Wara l-installazzjoni, iftaħ terminal ġdid u ċċekkja l-kmand.",
   "pair": {
     "heading": "Ikkonnettja tim",
-    "intro": "Fi Nessie Computer, agħżel <strong>Ikkonnetti tim</strong>. Fuq il-linja tal-kmandi, mexxih bil-kont ordinarju tiegħek, mingħajr sudo:",
-    "ownServer": "Għas-server Nessie tal-organizzazzjoni tiegħek stess, ibdel <code>nessie</code> bl-indirizz HTTPS tal-API tiegħu; fl-app, agħżel <strong>Uża s-server Nessie tal-organizzazzjoni tiegħek stess</strong>.",
-    "steps": [
-      "Nessie Computer juri kodiċi ta’ pairing ta’ tmien ċifri minnufih.",
-      "Agħfas <strong>Iftaħ Nessie biex tlesti</strong>, jew f’Nessie iftaħ <strong>Amministrazzjoni › Kompjuters › Żid kompjuter</strong> u ikteb il-kodiċi.",
-      "Nessie juri l-isem tal-kompjuter u s-sistema tiegħu. Agħfas <strong>Ikkonnetti</strong> jekk huwa tiegħek.",
-      "Iċċekkja li l-kompjuter huwa online, imbagħad agħżel fuq il-paġna tiegħu liema aġenti u persuni jistgħu jużawh."
-    ],
-    "next": "Sussegwentement, agħtih xogħol: <development>Development</development> juri kif tħalli aġent juża l-kompjuter, tibgħatlu biljetti u twieġeb is-sessjonijiet tal-kodifikazzjoni tiegħu. Biex taħdem aġenti fuq Codex, Claude Code jew mudell li tospita hemm, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
-    "another": "Il-kodiċijiet jiskadu wara għaxar minuti u jaħdmu darba biss. Agħżel <strong>Ikkonnetti tim</strong> mill-ġdid, jew irrepeti <code>login</code>, biex tikkonnettja tim ieħor. Kull tim għandu ċ-ċavetta tal-magna tiegħu, il-folders tiegħu, ir-regoli tal-programmi tiegħu u s-servizz tat-tnedija tiegħu.",
+    "intro": "Uża l-kodiċi fl-app biex iżżid il-kompjuter mat-tim mixtieq f’Nessie. Iċċekkja l-permessi qabel ma l-aġenti jibdew jaħdmu.",
     "permissions": "Tim ġdid jista’ jmexxi apps minn UnlikeOtherAI, Claude Code, Codex u T3 Code; kull programm ieħor jistaqsik fuq il-kompjuter qabel, fejn tweġibu b’Ippermetti darba biss, Ippermetti dejjem jew Tippermettix. Kull app lokali installata fuq il-kompjuter tista’ tintuża sakemm ma titfiex. Il-folders, il-programmi, il-websajts u l-apps lokali jiġu settjati biss fuq dan il-kompjuter, taħt Aċċess, u Nessie ma jistax jibdilhom. Nessie jiddeċiedi liema persuni u aġenti fit-tim jistgħu juża. Il-bidliet japplikaw minnufih, mingħajr ma terġa’ tibda.",
-    "terminal": "Aġenti jistgħu wkoll jibdew Codex, Claude Code, shell jew kwalunkwe programm installat ieħor f’terminal interattiv fuq dan il-kompjuter, sa fejn jippermettu r-regoli tal-programm. Dawn il-programmi trid ikunu diġà installati u mdaħħla taħt l-istess kont, u macOS u Linux jeħtieġu tmux. Programm terminali għandu l-aċċess tal-kont tal-OS, u l-folder tiegħu mhuwiex sandbox. <code>command.run</code> b’sandbox jeħtieġ separatament l-<executors>guest runtime</executors>."
+    "next": "Sussegwentement, agħtih xogħol: <development>Development</development> juri kif tħalli aġent juża l-kompjuter, tibgħatlu biljetti u twieġeb is-sessjonijiet tal-kodifikazzjoni tiegħu. Biex taħdem aġenti fuq Codex, Claude Code jew mudell li tospita hemm, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>."
   },
-  "startup": {
-    "heading": "Tnedija, status u aġġornamenti",
-    "autostart": "<code>login</code> interattiv jixgħel it-tnedija awtomatika ladarba t-tim ikun konness. Fuq macOS, aġent launchd jibda dak it-tim meta tidħol. Fuq Linux, servizz tal-utent systemd u lingering iżommu l-konnessjoni matul il-logout u r-restart. <strong>Ipawża</strong> iwaqqaf l-aġenti milli jużaw il-kompjuter sakemm terġa’ tkompli, u jibqa’ pawżat matul ir-restarts.",
-    "foreground": "<code>disable</code> iwaqqaf is-servizz mingħajr ma jneħħi t-tim jew il-permessi tiegħu. Għal sessjoni foreground, itfi s-servizz tagħha l-ewwel, imbagħad uża <daemonCommand/>. Timijiet konnessi b’<code>--state-dir</code> espliċitu jaħdmu foreground.",
-    "logs": "Il-logs tal-CLI tal-Mac jinsabu f’<macLog/>. Il-logs ta’ Linux huma disponibbli b’<linuxLog/>.",
-    "upgrade": "Aġġorna bil-package manager tiegħek:",
-    "windowsUpgrade": "Fuq Windows, uża <wingetUpgrade/>. Erġa’ tibda kull servizz tal-CLI b’<code>disable</code> segwit minn <code>enable</code> wara l-aġġornament. Iċ-ċwievet tal-magni tal-CLI u d-drittijiet lokali jinsabu f’<stateDir/>. L-app tad-desktop iżommu l-istat tagħhom fid-direttorju tad-dejta tal-applikazzjoni tal-kont. It-tnejn huma barra mill-pakkett installat, għalhekk l-aġġornamenti jżommuhom.",
-    "remove": "Biex titneħħa s-software, itfi kull servizz tal-CLI jew itfi l-issettjar tad-dħul tal-app u agħlaq, imbagħad ħassarha permezz tal-istess package manager. It-tneħħija żżomm l-istat lokali tal-konnessjoni. <strong>Diskonnetti</strong> jew <strong>Ħassar</strong> il-kompjuter f’Nessie biex tirrevoka l-aċċess; it-tħassir ta’ fajls lokali waħedhom ma jirrevokax ir-rekord tas-server.",
-    "details": "Għad-dettalji tal-konfigurazzjoni lokali, ara <executors>local controls</executors>."
-  }
+  "startupHeading": "Tnedija, status u aġġornamenti"
 }

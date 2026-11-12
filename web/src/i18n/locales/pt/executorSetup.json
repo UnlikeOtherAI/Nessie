@@ -1,48 +1,25 @@
 {
   "intro": "O Nessie Computer liga um computador que controla ao Nessie. Instale-o na conta do sistema operativo cujos ficheiros e programas deve usar. Não precisa de Node.js nem de um checkout do código-fonte.",
+  "downloads": "Transferências",
+  "guide": "Instalar o Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "A CLI requer macOS 15 ou posterior em Apple Silicon:",
-    "apps": "Para a aplicação de ambiente de trabalho completa do Nessie, ou o Nessie Computer por si só:",
-    "choose": "Escolha a interface que quer usar. No Nessie Computer, <strong>Definições → Abrir o Nessie Computer ao iniciar sessão</strong> controla o arranque automático."
-  },
-  "debian": {
-    "heading": "Debian e Ubuntu",
-    "intro": "Use o repositório APT assinado em Debian 12+ ou Ubuntu 22.04+ x86_64:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux e AlmaLinux",
-    "intro": "Use o repositório RPM assinado em Fedora ou Rocky Linux / AlmaLinux 9+ x86_64:",
-    "services": "Os serviços de fundo em Linux requerem systemd. Os pacotes incluem o runtime; o APT ou o DNF instalam o Git e o tmux como dependências."
+    "body": "Requer Apple silicon e macOS 15 ou posterior. Abra o DMG, arraste o Nessie Computer para Aplicações e abra-o. Quando solicitado, permita o serviço auxiliar em segundo plano nas Definições do Sistema."
   },
   "windows": {
     "heading": "Nessie Computer para Windows",
-    "intro": "Instale o Nessie Computer assinado com o WinGet:",
-    "open": "Abra o <strong>Nessie Computer</strong> a partir do Iniciar ou da área de notificações. As equipas que liga são executadas com a sua conta Windows com sessão iniciada. Os programas de terminal interativos só são executados na sua própria sessão, onde os seus inícios de sessão estão disponíveis."
+    "body": "Requer Windows 10 22H2 ou posterior, x64. Abra o MSI, autorize a instalação e abra o Nessie Computer no menu Iniciar. O ícone pode estar entre os ícones ocultos da área de notificação."
   },
+  "linux": "Descarregue o pacote Linux adequado da página de versões e execute o comando a partir da pasta onde o guardou.",
+  "debianHeading": "Debian e Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux e AlmaLinux",
+  "linuxServices": "Os serviços de fundo em Linux requerem systemd. Os pacotes incluem o runtime; o APT ou o DNF instalam o Git e o tmux como dependências.",
+  "cli": "Após a instalação, abra um novo terminal e verifique o comando.",
   "pair": {
     "heading": "Ligar uma equipa",
-    "intro": "No Nessie Computer, escolha <strong>Ligar uma equipa</strong>. Na linha de comandos, execute-o com a sua conta normal, sem sudo:",
-    "ownServer": "Para o servidor Nessie próprio da sua organização, substitua <code>nessie</code> pelo seu endereço da API HTTPS; na aplicação, escolha <strong>Usar o servidor Nessie próprio da sua organização</strong>.",
-    "steps": [
-      "O Nessie Computer mostra de imediato um código de emparelhamento de oito dígitos.",
-      "Carregue em <strong>Abrir o Nessie para terminar</strong>, ou, no Nessie, abra <strong>Admin › Computadores › Adicionar um computador</strong> e escreva o código.",
-      "O Nessie mostra o nome e o sistema do computador. Carregue em <strong>Ligar</strong> se for seu.",
-      "Confirme que o computador está online e depois escolha, na sua página, que agentes e pessoas o podem usar."
-    ],
-    "next": "A seguir, dê-lhe trabalho: o <development>Desenvolvimento</development> mostra como permitir que um agente use o computador, lhe envie tickets e responda às suas sessões de programação. Para executar agentes no Codex, no Claude Code ou num modelo que aloja aí, veja <localModels>modelos de IA nos seus próprios computadores</localModels>.",
-    "another": "Os códigos expiram ao fim de dez minutos e só funcionam uma vez. Escolha <strong>Ligar uma equipa</strong> de novo, ou repita <code>login</code>, para ligar outra equipa. Cada equipa tem a sua própria chave de máquina, as suas pastas, as suas regras de programas e o seu serviço de arranque.",
+    "intro": "Use o código da aplicação para adicionar o computador à equipa pretendida no Nessie. Reveja as permissões antes de os agentes trabalharem.",
     "permissions": "Uma equipa nova pode executar aplicações da UnlikeOtherAI, o Claude Code, o Codex e o T3 Code; qualquer outro programa pergunta-lhe primeiro, no computador, onde responde Permitir uma vez, Permitir sempre ou Não permitir. Toda a aplicação local instalada no computador pode ser usada, a menos que a desative. As pastas, os programas, os sites e as aplicações locais são definidos apenas neste computador, em Acesso, e o Nessie não os pode alterar. O Nessie decide que pessoas e agentes da equipa o podem usar. As alterações aplicam-se de imediato, sem reiniciar.",
-    "terminal": "Os agentes também podem iniciar o Codex, o Claude Code, uma shell ou qualquer outro programa instalado num terminal interativo neste computador, na medida em que as regras de programas o permitam. Esses programas têm de já estar instalados e com sessão iniciada na mesma conta, e o macOS e o Linux precisam de tmux. Um programa de terminal tem o acesso da conta do sistema operativo, e a sua pasta não é uma sandbox. O <code>command.run</code> em sandbox requer, à parte, o <executors>runtime convidado</executors>."
+    "next": "A seguir, dê-lhe trabalho: o <development>Desenvolvimento</development> mostra como permitir que um agente use o computador, lhe envie tickets e responda às suas sessões de programação. Para executar agentes no Codex, no Claude Code ou num modelo que aloja aí, veja <localModels>modelos de IA nos seus próprios computadores</localModels>."
   },
-  "startup": {
-    "heading": "Arranque, estado e atualizações",
-    "autostart": "O <code>login</code> interativo ativa o arranque automático depois de a equipa estar ligada. No macOS, um agente do launchd inicia essa equipa quando inicia sessão. No Linux, um serviço de utilizador do systemd e o lingering mantêm-na ligada após terminar a sessão e reiniciar. <strong>Pausar</strong> impede os agentes de usar o computador até o retomar, e mantém-se depois de reinícios.",
-    "foreground": "<code>disable</code> para o serviço sem remover a equipa nem as suas permissões. Para uma sessão em primeiro plano, desative primeiro o seu serviço e depois use <daemonCommand/>. As equipas ligadas com um <code>--state-dir</code> explícito são executadas em primeiro plano.",
-    "logs": "Os registos da CLI no Mac estão em <macLog/>. Os registos do Linux estão disponíveis com <linuxLog/>.",
-    "upgrade": "Atualize com o seu gestor de pacotes:",
-    "windowsUpgrade": "No Windows, use <wingetUpgrade/>. Reinicie cada serviço da CLI com <code>disable</code> seguido de <code>enable</code> depois de atualizar. As chaves de máquina da CLI e as permissões locais ficam em <stateDir/>. As aplicações de ambiente de trabalho guardam o seu estado no diretório de dados de aplicação da conta. Ambos estão fora do pacote instalado, por isso as atualizações mantêm-nos.",
-    "remove": "Para remover o software, desative todos os serviços da CLI ou desligue a definição de início de sessão da aplicação e saia dela, depois desinstale através do mesmo gestor de pacotes. Desinstalar mantém o estado local da ligação. <strong>Desligar</strong> ou <strong>Eliminar</strong> o computador no Nessie para revogar o acesso; eliminar apenas os ficheiros locais não revoga o registo no servidor.",
-    "details": "Para os detalhes da configuração local, veja <executors>controlos locais</executors>."
-  }
+  "startupHeading": "Arranque, estado e atualizações"
 }

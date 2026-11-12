@@ -1,32 +1,25 @@
 {
   "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, auf dessen Dateien und Programme es zugreifen soll. Node.js oder einen Quellcode-Checkout benötigen Sie nicht.",
-  "macos": { "heading": "macOS", "cli": "Die CLI erfordert macOS 15 oder neuer auf einem Apple-Chip:", "apps": "Für die vollständige Nessie-Desktop-App oder Nessie Computer allein:", "choose": "Wählen Sie die gewünschte Oberfläche. In Nessie Computer steuert <strong>Einstellungen → Nessie Computer beim Anmelden öffnen</strong> den automatischen Start." },
-  "debian": { "heading": "Debian und Ubuntu", "intro": "Verwenden Sie das signierte APT-Repository unter x86_64 mit Debian 12+ oder Ubuntu 22.04+:" },
-  "fedora": { "heading": "Fedora, Rocky Linux und AlmaLinux", "intro": "Verwenden Sie das signierte RPM-Repository unter x86_64 mit Fedora, Rocky Linux oder AlmaLinux 9+:", "services": "Linux-Hintergrunddienste benötigen systemd. Die Pakete enthalten die Laufzeitumgebung; APT oder DNF installiert Git und tmux als Abhängigkeiten." },
-  "windows": { "heading": "Nessie Computer für Windows", "intro": "Installieren Sie Nessie Computer mit gültiger Signatur über WinGet:", "open": "Öffnen Sie <strong>Nessie Computer</strong> über das Startmenü oder den Infobereich. Verbundene Teams laufen unter Ihrem angemeldeten Windows-Konto. Interaktive Terminalprogramme laufen nur in Ihrer eigenen Sitzung, in der ihre Anmeldungen verfügbar sind." },
+  "downloads": "Downloads",
+  "guide": "Nessie Computer installieren",
+  "macos": {
+    "heading": "macOS",
+    "body": "Erfordert Apple silicon und macOS 15 oder neuer. Öffnen Sie die DMG-Datei, ziehen Sie Nessie Computer in Programme und öffnen Sie die App. Erlauben Sie bei Aufforderung den Hintergrunddienst in den Systemeinstellungen."
+  },
+  "windows": {
+    "heading": "Nessie Computer für Windows",
+    "body": "Erfordert Windows 10 22H2 oder neuer, x64. Öffnen Sie die MSI-Datei, bestätigen Sie die Installation und öffnen Sie Nessie Computer über Start. Das Symbol kann bei den ausgeblendeten Symbolen im Infobereich liegen."
+  },
+  "linux": "Laden Sie das passende Linux-Paket von der Release-Seite herunter und führen Sie den Befehl in dem Ordner aus, in dem Sie es gespeichert haben.",
+  "debianHeading": "Debian und Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux und AlmaLinux",
+  "linuxServices": "Linux-Hintergrunddienste benötigen systemd. Die Pakete enthalten die Laufzeitumgebung; APT oder DNF installiert Git und tmux als Abhängigkeiten.",
+  "cli": "Öffnen Sie nach der Installation ein neues Terminal und prüfen Sie den Befehl.",
   "pair": {
     "heading": "Ein Team verbinden",
-    "intro": "Wählen Sie in Nessie Computer <strong>Team verbinden</strong>. Führen Sie den Befehl in der Kommandozeile als normales Benutzerkonto aus, ohne sudo:",
-    "ownServer": "Für den eigenen Nessie-Server Ihrer Organisation ersetzen Sie <code>nessie</code> durch dessen HTTPS-API-Adresse. Wählen Sie in der App <strong>Den eigenen Nessie-Server Ihrer Organisation verwenden</strong>.",
-    "steps": [
-      "Nessie Computer zeigt sofort einen achtstelligen Kopplungscode an.",
-      "Klicken Sie auf <strong>Nessie öffnen und fortfahren</strong> oder öffnen Sie in Nessie <strong>Admin › Computer › Computer hinzufügen</strong> und geben Sie den Code ein.",
-      "Nessie zeigt Name und System des Computers an. Klicken Sie auf <strong>Verbinden</strong>, wenn es Ihr Computer ist.",
-      "Prüfen Sie, ob der Computer online ist. Legen Sie dann auf seiner Seite fest, welche Agenten und Personen ihn verwenden dürfen."
-    ],
-    "next": "Geben Sie dem Computer als Nächstes eine Aufgabe: Unter <development>Entwicklung</development> erfahren Sie, wie ein Agent den Computer nutzt, Tickets dorthin sendet und Coding-Sitzungen beantwortet. Wie Sie Agenten mit Codex, Claude Code oder einem dort bereitgestellten Modell betreiben, erfahren Sie unter <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
-    "another": "Codes laufen nach zehn Minuten ab und sind nur einmal gültig. Wählen Sie erneut <strong>Team verbinden</strong> oder führen Sie <code>login</code> noch einmal aus, um ein weiteres Team zu verbinden. Jedes Team hat einen eigenen Computerschlüssel, eigene Ordner und Programmregeln sowie einen eigenen Startdienst.",
+    "intro": "Fügen Sie den Computer mit dem Code aus der App dem gewünschten Team in Nessie hinzu. Prüfen Sie die Zugriffsrechte, bevor Agenten arbeiten.",
     "permissions": "Ein neues Team darf Apps von UnlikeOtherAI, Claude Code, Codex und T3 Code ausführen. Bei jedem anderen Programm fragt Nessie zuerst auf dem Computer nach. Dort können Sie „Einmal erlauben“, „Immer erlauben“ oder „Nicht erlauben“ wählen. Alle lokal installierten Apps sind verfügbar, bis Sie sie deaktivieren. Ordner, Programme, Websites und lokale Apps werden unter „Zugriff“ nur auf diesem Computer eingestellt. Nessie kann sie nicht ändern. Nessie bestimmt, welche Personen und Agenten im Team den Computer nutzen dürfen. Änderungen gelten sofort, ohne Neustart.",
-    "terminal": "Agenten können außerdem Codex, Claude Code, eine Shell oder jedes andere installierte Programm in einem interaktiven Terminal auf diesem Computer starten, sofern die Programmregeln es erlauben. Diese Programme müssen bereits installiert und unter demselben Konto angemeldet sein. Unter macOS und Linux wird tmux benötigt. Ein Terminalprogramm hat die Zugriffsrechte des Betriebssystemkontos; sein Ordner ist keine Sandbox. Für die Sandbox von <code>command.run</code> ist zusätzlich die <executors>Gastlaufzeit</executors> erforderlich."
+    "next": "Geben Sie dem Computer als Nächstes eine Aufgabe: Unter <development>Entwicklung</development> erfahren Sie, wie ein Agent den Computer nutzt, Tickets dorthin sendet und Coding-Sitzungen beantwortet. Wie Sie Agenten mit Codex, Claude Code oder einem dort bereitgestellten Modell betreiben, erfahren Sie unter <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>."
   },
-  "startup": {
-    "heading": "Start, Status und Updates",
-    "autostart": "Der interaktive Befehl <code>login</code> aktiviert den automatischen Start, sobald das Team verbunden ist. Unter macOS startet ein launchd-Agent das Team bei Ihrer Anmeldung. Unter Linux halten ein systemd-Benutzerdienst und Lingering die Verbindung auch nach Abmeldung und Neustart aufrecht. <strong>Pause</strong> stoppt Agenten, die den Computer nutzen, bis Sie fortfahren. Die Pause bleibt nach Neustarts bestehen.",
-    "foreground": "<code>disable</code> stoppt den Dienst, ohne das Team oder seine Berechtigungen zu entfernen. Für eine Sitzung im Vordergrund deaktivieren Sie zuerst den Dienst und verwenden dann <daemonCommand/>. Teams, die mit einem expliziten <code>--state-dir</code> verbunden werden, laufen im Vordergrund.",
-    "logs": "Die CLI-Protokolle auf dem Mac finden Sie unter <macLog/>. Linux-Protokolle sind über <linuxLog/> verfügbar.",
-    "upgrade": "Aktualisieren Sie mit Ihrem Paketmanager:",
-    "windowsUpgrade": "Verwenden Sie unter Windows <wingetUpgrade/>. Starten Sie jeden CLI-Dienst nach dem Update mit <code>disable</code> und anschließend <code>enable</code> neu. CLI-Computerschlüssel und lokale Berechtigungen liegen unter <stateDir/>. Desktop-Apps speichern ihren Zustand im Anwendungsdatenordner des Kontos. Beides liegt außerhalb des installierten Pakets und bleibt bei Updates erhalten.",
-    "remove": "Um die Software zu entfernen, deaktivieren Sie jeden CLI-Dienst oder schalten Sie in der App den automatischen Start aus und beenden Sie sie. Deinstallieren Sie die Software anschließend mit demselben Paketmanager. Der lokale Verbindungszustand bleibt bei der Deinstallation erhalten. Wählen Sie in Nessie beim Computer <strong>Trennen</strong> oder <strong>Löschen</strong>, um den Zugriff zu widerrufen. Lokale Dateien zu löschen, entfernt den Serverdatensatz nicht.",
-    "details": "Details zur lokalen Konfiguration finden Sie unter <executors>Lokale Steuerung</executors>."
-  }
+  "startupHeading": "Start, Status und Updates"
 }

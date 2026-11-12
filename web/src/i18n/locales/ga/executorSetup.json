@@ -1,48 +1,25 @@
 {
   "intro": "Nascann Nessie Computer ríomhaire a rialaíonn tú le Nessie. Suiteáil faoin gcuntas OS a bhfuil a chomhaid agus a chláir le húsáid aige. Ní theastaíonn Node.js ná seiceáil foinse uait.",
+  "downloads": "Íoslódálacha",
+  "guide": "Suiteáil Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "Teastaíonn macOS 15 nó níos déanaí ar Apple Silicon don CLI:",
-    "apps": "Don aip iomlán deisce Nessie, nó Nessie Computer ina aonar:",
-    "choose": "Roghnaigh an comhéadan ba mhaith leat a úsáid. In Nessie Computer, rialaíonn <strong>Socruithe → Oscail Nessie Computer nuair a logálaim isteach</strong> an tosú uathoibríoch."
-  },
-  "debian": {
-    "heading": "Debian agus Ubuntu",
-    "intro": "Úsáid an stór APT sínithe ar x86_64 Debian 12+ nó Ubuntu 22.04+:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux agus AlmaLinux",
-    "intro": "Úsáid an stór RPM sínithe ar x86_64 Fedora nó Rocky Linux / AlmaLinux 9+:",
-    "services": "Teastaíonn systemd ó sheirbhísí cúlra Linux. Cuimsíonn na pacáistí an rith-am; suiteálann APT nó DNF Git agus tmux mar spleáchais."
+    "body": "Teastaíonn Apple silicon agus macOS 15 nó níos nuaí. Oscail an DMG, tarraing Nessie Computer chuig Applications agus oscail é. Ceadaigh an tseirbhís chúnta sa chúlra i Socruithe an Chórais nuair a iarrtar ort."
   },
   "windows": {
     "heading": "Nessie Computer do Windows",
-    "intro": "Suiteáil an Nessie Computer sínithe le WinGet:",
-    "open": "Oscail <strong>Nessie Computer</strong> ó Tosaigh nó ón limistéar fógraí. Ritheann foirne a nascann tú faoin gcuntas Windows ina bhfuil tú logáilte isteach. Ritheann cláir teirminéil idirghníomhacha i do sheisiún féin amháin, áit a bhfuil a logálacha isteach ar fáil."
+    "body": "Teastaíonn Windows 10 22H2 nó níos nuaí, x64. Oscail an MSI, ceadaigh an tsuiteáil agus oscail Nessie Computer ó Start. D’fhéadfadh an deilbhín a bheith i measc dheilbhíní folaithe an limistéir fógraí."
   },
+  "linux": "Íoslódáil an pacáiste cuí Linux ón leathanach eisiúintí agus rith an t-ordú ón bhfillteán inar shábháil tú é.",
+  "debianHeading": "Debian agus Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux agus AlmaLinux",
+  "linuxServices": "Teastaíonn systemd ó sheirbhísí cúlra Linux. Cuimsíonn na pacáistí an rith-am; suiteálann APT nó DNF Git agus tmux mar spleáchais.",
+  "cli": "Tar éis na suiteála, oscail teirminéal nua agus seiceáil an t-ordú.",
   "pair": {
     "heading": "Nasc foireann",
-    "intro": "In Nessie Computer, roghnaigh <strong>Nasc foireann</strong>. Ar an líne ordaithe, rith é faoi do chuntas gnáthach, gan sudo:",
-    "ownServer": "Le haghaidh fhreastalaí Nessie aonair d’eagraíochta, cuir a sheoladh API HTTPS in ionad <code>nessie</code>; san aip, roghnaigh <strong>Úsáid freastalaí Nessie aonair d’eagraíochta</strong>.",
-    "steps": [
-      "Taispeánann Nessie Computer cód péireála ocht ndigit láithreach.",
-      "Brúigh <strong>Oscail Nessie chun críche a chur air</strong>, nó in Nessie oscail <strong>Admin › Ríomhairí › Cuir ríomhaire leis</strong> agus clóscríobh an cód.",
-      "Taispeánann Nessie ainm agus córas an ríomhaire. Brúigh <strong>Nasc</strong> má tá sé leatsa.",
-      "Seiceáil go bhfuil an ríomhaire ar líne, ansin roghnaigh ar a leathanach cé na gníomhairí agus na daoine a fhéadfaidh é a úsáid."
-    ],
-    "next": "Ansin, tabhair obair dó: taispeánann <development>Forbairt</development> conas gníomhaire a ligean an ríomhaire a úsáid, ticéid a sheoladh chuige agus a seisiúin chódaithe a fhreagairt. Chun gníomhairí a rith ar Codex, Claude Code nó samhail a óstálann tú ansiúd, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
-    "another": "Imíonn cóid as feidhm tar éis deich nóiméad agus oibríonn siad uair amháin. Roghnaigh <strong>Nasc foireann</strong> arís, nó rith <code>login</code> arís, chun foireann eile a nascadh. Tá eochair mheaisín, fillteáin, rialacha cláir agus seirbhís tosaithe féin ag gach foireann.",
+    "intro": "Úsáid an cód san aip chun an ríomhaire a chur leis an bhfoireann atá uait in Nessie. Seiceáil na ceadanna sula dtosaíonn na gníomhairí ag obair.",
     "permissions": "Féadfaidh foireann nua aipeanna ó UnlikeOtherAI, Claude Code, Codex agus T3 Code a reáchtáil; fiafraíonn aon chlár eile díot ar an ríomhaire ar dtús, áit a bhfreagraíonn tú Ceadaigh uair amháin, Ceadaigh i gcónaí nó Ná ceadaigh. Is féidir gach aip áitiúil a shuiteáiltear ar an ríomhaire a úsáid mura gcasann tú as é. Ní socraítear fillteáin, cláir, suíomhanna gréasáin agus aipeanna áitiúla ach ar an ríomhaire seo, faoi Rochtain, agus ní féidir le Nessie iad a athrú. Cinneann Nessie cé na daoine agus na gníomhairí san fhoireann a fhéadfaidh é a úsáid. Tagann athruithe i bhfeidhm láithreach, gan atosú.",
-    "terminal": "Is féidir le gníomhairí Codex, Claude Code, sliogán nó clár suiteáilte eile a thosú i dteirminéal idirghníomhach ar an ríomhaire seo freisin, a mhéid a cheadaíonn rialacha a gcláir. Ní mór do na cláir sin a bheith suiteáilte agus logáilte isteach cheana faoin gcuntas céanna, agus teastaíonn tmux ó macOS agus Linux. Tá rochtain cuntais OS ag clár teirminéil, agus ní bosca ghainimh é a fhillteán. Sa bhosca gainimh, teastaíonn <code>command.run</code> ar leith ón <executors>rith-am aíonna</executors>."
+    "next": "Ansin, tabhair obair dó: taispeánann <development>Forbairt</development> conas gníomhaire a ligean an ríomhaire a úsáid, ticéid a sheoladh chuige agus a seisiúin chódaithe a fhreagairt. Chun gníomhairí a rith ar Codex, Claude Code nó samhail a óstálann tú ansiúd, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>."
   },
-  "startup": {
-    "heading": "Tosú, stádas agus nuashonruithe",
-    "autostart": "Casann <code>login</code> idirghníomhach tosú uathoibríoch air nuair a bheidh an fhoireann nasctha. Ar macOS, tosaíonn gníomhaire launchd an fhoireann sin nuair a logálann tú isteach. Ar Linux, coinníonn seirbhís úsáideora systemd agus lingering é nasctha ar fud logáil amach agus atosú. Stopann <strong>Cuir ar sos</strong> gníomhairí ag úsáid an ríomhaire go dtí go atosaíonn tú é, agus fanann sé curtha ar sos ar fud atosuithe.",
-    "foreground": "Stopann <code>disable</code> an tseirbhís gan an fhoireann nó a cuid ceadanna a bhaint. Le haghaidh seisiúin tosaigh, cas as a seirbhís ar dtús, ansin úsáid <daemonCommand/>. Rithfidh foirne a nasctar le <code>--state-dir</code> follasach sa tosaigh.",
-    "logs": "Tá logálacha CLI Mac i <macLog/>. Tá logálacha Linux ar fáil le <linuxLog/>.",
-    "upgrade": "Uasghrádaigh le do bhainisteoir pacáistí:",
-    "windowsUpgrade": "Ar Windows, úsáid <wingetUpgrade/>. Atosaigh gach seirbhís CLI le <code>disable</code> agus ansin <code>enable</code> tar éis uasghrádaithe. Tá eochracha meaisín CLI agus ceadanna áitiúla ag <stateDir/>. Coinníonn aipeanna deisce a stát i eolaire sonraí feidhmchláir an chuntais. Tá an dá cheann lasmuigh den phacáiste suiteáilte, mar sin coinníonn uasghráduithe iad.",
-    "remove": "Chun an bogearraí a bhaint, cas as gach seirbhís CLI nó cas as socrú logála isteach na haipe agus scoir di, ansin dí-shuiteáil tríd an mbainisteoir pacáistí céanna. Coinníonn dí-shuiteáil stát áitiúil an nasc. <strong>Dínasc</strong> nó <strong>Scrios</strong> an ríomhaire in Nessie chun rochtain a chúlghairm; ní chúlghairmeann comhaid áitiúla a scriosadh ina n-aonar taifead an fhreastalaí.",
-    "details": "Maidir le sonraí cumraithe áitiúla, féach <executors>rialuithe áitiúla</executors>."
-  }
+  "startupHeading": "Tosú, stádas agus nuashonruithe"
 }

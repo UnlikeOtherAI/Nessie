@@ -1,14 +1,14 @@
 # Executor package distribution
 
 Standalone source and candidate builds now live in
-[`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
+[`UnlikeOtherAI/nessie-computer`](https://github.com/UnlikeOtherAI/nessie-computer).
 Nessie's `executor/` directory is a pinned submodule. Initialize it before a
 build; make standalone changes and release candidates in the public repository.
 The instructions below describe existing package formats; the extraction and
 automatic-update rollout remains in progress under
 [the migration plan](plans/2026-11-05-executor-public-repository.md).
 
-The public installation home is [Install an executor](https://nessie.works/docs/executor-setup),
+The public installation home is [Install Nessie Computer](https://nessie.works/docs/executor-setup),
 linked from the website's documentation navigation and executor guide.
 The [README](../README.md) links there and to the
 [repository installation guide](running-the-apps/executor-cli.md).
@@ -16,13 +16,16 @@ Those pages use the final package names and commands.
 
 ## Package contract
 
-| Package | Delivery | Runtime |
-| --- | --- | --- |
-| `nessie-executor` CLI | `UnlikeOtherAI/homebrew-tap`, formula `nessie-executor` | macOS 15+, Apple Silicon |
-| Nessie desktop app | Same tap, cask `nessie` | macOS 15+, Apple Silicon |
-| Nessie executor app | Same tap, cask `nessie-executor-app` | macOS 15+, Apple Silicon |
-| `nessie-executor` CLI | Signed APT and RPM repositories at `packages.nessie.works` | Linux x86_64 with systemd |
-| Nessie Windows executor | WinGet `UnlikeOtherAI.NessieExecutor` | Signed x64 WiX MSI |
+The public installation instructions use downloadable packages from
+[`nessie-computer` Releases](https://github.com/UnlikeOtherAI/nessie-computer/releases).
+Mac DMGs install the menu bar app and, after helper approval, the
+`nessie-computer` command. Windows MSIs install the tray app and command.
+Linux DEB/RPM packages include that command and systemd user services.
+`nessie-executor` remains an installed compatibility alias and package identifier.
+
+Homebrew, WinGet and `packages.nessie.works` are publication mechanisms described
+below, not currently provisioned installation channels. Do not advertise their
+commands until the published manifests and actual installs have been verified.
 
 Linux targets Debian 12+, Ubuntu 22.04+, Fedora, Rocky Linux 9+ and AlmaLinux
 9+. The official Node 22 runtime has a glibc 2.28 baseline; the release
@@ -49,14 +52,14 @@ SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
 
 ## Build candidates without publishing
 
-**Build Executor CLI** (`UnlikeOtherAI/nessie-executor` → `.github/workflows/executor-cli.yml`) is manually
+**Build Executor CLI** (`UnlikeOtherAI/nessie-computer` → `.github/workflows/executor-cli.yml`) is manually
 dispatched with a stable three-part version. Its default builds Linux with a
 temporary verification key. `macos=true` includes the signed Mac CLI;
 `release_signing=true` selects the production Linux repository key.
 The workflow has read-only repository permission and uploads artifacts only.
 
 ```sh
-gh workflow run executor-cli.yml --repo UnlikeOtherAI/nessie-executor --ref main -f version=1.0.0
+gh workflow run executor-cli.yml --repo UnlikeOtherAI/nessie-computer --ref main -f version=1.0.0
 ```
 
 It produces DEB, RPM, a repository archive and candidate provenance. The Mac
@@ -229,3 +232,13 @@ directory through a PR to `microsoft/winget-pkgs`; Microsoft validates and
 reviews that submission. Run `winget validate --manifest <directory>` and test
 installation/upgrade/uninstall before submitting. No manifest is submitted
 automatically, and all pairing state survives ordinary uninstall.
+
+## Permanent public download links
+
+For the website and README, each stable GitHub release also carries identical-byte
+`Nessie-Computer-macOS-Apple-Silicon.dmg` and `Nessie-Computer-Windows-x64.msi` assets
+and matching `.sha256` files. Mark a verified, non-prerelease version as latest
+only after uploading and checking those aliases. Human download links use
+`https://github.com/UnlikeOtherAI/nessie-computer/releases/latest/download/<name>`.
+GitHub redirects to a versioned release. Updaters and package-manager manifests
+keep immutable versioned URLs and hashes. Never replace an existing release asset.

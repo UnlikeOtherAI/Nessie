@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer ühendab sinu kontrollitava arvuti Nessiega. Paigalda see selle operatsioonisüsteemi konto all, mille failid ja programmid see peaks kasutama. Node.js-i ega lähtekoodi repositooriumi ei vaja.",
+  "downloads": "Allalaadimised",
+  "guide": "Nessie Computeri paigaldamine",
   "macos": {
     "heading": "macOS",
-    "cli": "Käsurea tööriist nõuab Apple Silicon-iga macOS 15 või uuemat:",
-    "apps": "Täieliku Nessie töölaua rakenduse või eraldiseisva Nessie Computeri jaoks:",
-    "choose": "Vali liides, mida soovid kasutada. Nessie Computeris reguleerib automaatset käivitamist <strong>Seaded → Ava Nessie Computer, kui ma sisse login</strong>."
-  },
-  "debian": {
-    "heading": "Debian ja Ubuntu",
-    "intro": "Kasuta allkirjastatud APT-hoidlat x86_64 Debian 12+ või Ubuntu 22.04+ peal:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux ja AlmaLinux",
-    "intro": "Kasuta allkirjastatud RPM-hoidlat x86_64 Fedora või Rocky Linux / AlmaLinux 9+ peal:",
-    "services": "Linuxi taustateenused vajavad systemd-d. Paketid sisaldavad käitusaega; APT või DNF paigaldab sõltuvustena Gitti ja tmuxi."
+    "body": "Vajab Apple siliconi ja macOS 15 või uuemat. Avage DMG, lohistage Nessie Computer kausta Applications ja avage rakendus. Küsimise korral lubage taustal töötav abiteenus süsteemiseadetes."
   },
   "windows": {
     "heading": "Nessie Computer Windowsile",
-    "intro": "Paigalda allkirjastatud Nessie Computer WinGet-iga:",
-    "open": "Ava <strong>Nessie Computer</strong> menüüst Start või teavitusalalt. Meeskonnad, mille ühendad, töötavad sinu sisselogitud Windowsi kontol. Interaktiivsed terminaliprogrammid töötavad ainult sinu enda seansis, kus nende sisselogimised on saadaval."
+    "body": "Vajab Windows 10 22H2 või uuemat, x64. Avage MSI, kinnitage paigaldus ja avage Nessie Computer menüüst Start. Ikoon võib olla teavitusala peidetud ikoonide seas."
   },
+  "linux": "Laadi väljalasete lehelt alla sobiv Linuxi pakett ja käivita käsk kaustas, kuhu selle salvestasid.",
+  "debianHeading": "Debian ja Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux ja AlmaLinux",
+  "linuxServices": "Linuxi taustateenused vajavad systemd-d. Paketid sisaldavad käitusaega; APT või DNF paigaldab sõltuvustena Gitti ja tmuxi.",
+  "cli": "Pärast paigaldamist ava uus terminal ja kontrolli käsku.",
   "pair": {
     "heading": "Ühenda meeskond",
-    "intro": "Nessie Computeris vali <strong>Ühenda meeskond</strong>. Käsurealt käivita see oma tavalise kontoga, ilma sudo-ta:",
-    "ownServer": "Oma organisatsiooni Nessie serveri jaoks asenda <code>nessie</code> selle HTTPS API aadressiga; rakenduses vali <strong>Kasuta oma organisatsiooni Nessie serverit</strong>.",
-    "steps": [
-      "Nessie Computer näitab kohe kaheksanumbrilist sidumiskoodi.",
-      "Vajuta <strong>Ava Nessie lõpetamiseks</strong> või ava Nessies <strong>Admin › Arvutid › Lisa arvuti</strong> ja sisesta kood.",
-      "Nessie näitab arvuti nime ja süsteemi. Kui see on sinu oma, vajuta <strong>Ühenda</strong>.",
-      "Kontrolli, et arvuti on võrgus, ning vali seejärel selle lehel, millised agendid ja inimesed seda kasutada tohivad."
-    ],
-    "next": "Järgmiseks anna sellele tööd: <development>Arendus</development> näitab, kuidas lasta agendil arvutit kasutada, saata sellele pileteid ja vastata selle kodeerimise seanssidele. Agentide käitamiseks Codexil, Claude Code'il või seal majutataval mudelil vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
-    "another": "Koodid aeguvad kümne minuti pärast ja töötavad ainult üks kord. Teise meeskonna ühendamiseks vali uuesti <strong>Ühenda meeskond</strong> või käivita <code>login</code>. Igal meeskonnal on oma masinavõti, kaustad, programmireeglid ja käivitusteenus.",
+    "intro": "Lisage arvuti rakenduses kuvatud koodi abil soovitud Nessie meeskonda. Kontrollige õigusi enne agentide töö alustamist.",
     "permissions": "Uus meeskond võib käivitada UnlikeOtherAI, Claude Code'i, Codexi ja T3 Code'i rakendusi; iga muu programm küsib sinult enne arvutis, kus vastad Luba üks kord, Luba alati või Ära luba. Iga arvutisse paigaldatud kohalik rakendus on kasutatav, kui sa seda välja ei lülita. Kaustad, programmid, veebilehed ja kohalikud rakendused seatakse ainult selles arvutis, jaotises Ligipääs, ega saa Nessie neid muuta. Nessie otsustab, millised inimesed ja agendid meeskonnas seda kasutada tohivad. Muudatused jõustuvad kohe, ilma taaskäivitamata.",
-    "terminal": "Agendid saavad selles arvutis käivitada ka Codexi, Claude Code'i, käsukesta või mõne muu paigaldatud programmi interaktiivses terminalis, niivõrd kuivõrd selle programmireeglid lubavad. Sellised programmid peavad olema juba paigaldatud ja sisse logitud sama konto all, ning macOS ja Linux vajavad tmuxi. Terminaliprogrammil on operatsioonisüsteemi konto ligipääs ja selle kaust ei ole liivakast. Liivakastis <code>command.run</code> nõuab eraldi <executors>külalisajaga</executors>."
+    "next": "Järgmiseks anna sellele tööd: <development>Arendus</development> näitab, kuidas lasta agendil arvutit kasutada, saata sellele pileteid ja vastata selle kodeerimise seanssidele. Agentide käitamiseks Codexil, Claude Code'il või seal majutataval mudelil vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>."
   },
-  "startup": {
-    "heading": "Käivitamine, olek ja uuendused",
-    "autostart": "Interaktiivne <code>login</code> lülitab automaatse käivitamise sisse, kui meeskond on ühendatud. macOS-is käivitab launchd agent selle meeskonna, kui logid sisse. Linuxis hoiab systemd kasutajateenus ja püsiv seanss ühenduse ka välja logimisel ja taaskäivitusel. <strong>Peata</strong> takistab agentidel arvuti kasutamist, kuni jätkad, ja jääb peatatuks ka taaskäivitustel.",
-    "foreground": "<code>disable</code> peatab teenuse ilma meeskonda või selle lubasid eemaldamata. Esiplaani seansi puhul lülita enne teenus välja ja kasuta seejärel <daemonCommand/>. Meeskonnad, mis on ühendatud selge <code>--state-dir</code>-iga, töötavad esiplaanil.",
-    "logs": "Mac CLI logid asuvad <macLog/>-is. Linuxi logid on kättesaadavad käsuga <linuxLog/>.",
-    "upgrade": "Uuenda oma paketihaldurit kasutades:",
-    "windowsUpgrade": "Windowsis kasuta <wingetUpgrade/>. Pärast uuendamist taaskäivita iga CLI teenus käskudega <code>disable</code> ja seejärel <code>enable</code>. CLI masinavõtmed ja kohalikud load asuvad <stateDir/>-is. Töölaua rakendused hoiavad oma olekut konto rakenduste andmekataloogis. Mõlemad asuvad paigaldatud paketist väljaspool, seega uuendused neid ei kustuta.",
-    "remove": "Tarkvara eemaldamiseks lülita välja kõik CLI teenused või lülita rakenduse sisselogimise seade välja ja sulge see, seejärel desinstalli sama paketihalduri kaudu. Desinstallimine jätab ühenduse kohaliku oleku alles. <strong>Katkesta ühendus</strong> või <strong>Kustuta</strong> arvuti Nessies, et ligipääs tühistada; ainult kohalike failide kustutamine ei tühista serveri kirjet.",
-    "details": "Kohaliku konfiguratsiooni üksikasjad vaata <executors>kohalikud juhtnupud</executors>."
-  }
+  "startupHeading": "Käivitamine, olek ja uuendused"
 }

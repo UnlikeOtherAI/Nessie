@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer yhdistää hallitsemasi tietokoneen Nessieen. Asenna se sen käyttöjärjestelmätilin alle, jonka tiedostoja ja ohjelmia sen pitää käyttää. Et tarvitse Node.js:ää tai lähdekoodikopiota.",
+  "downloads": "Lataukset",
+  "guide": "Asenna Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "Komentorivityökalu vaatii macOS 15:n tai uudemman Apple Silicon -koneella:",
-    "apps": "Täyttä Nessie-työpöytäsovellusta varten tai Nessie Computer erikseen:",
-    "choose": "Valitse käyttöliittymä, jota haluat käyttää. Nessie Computerissa <strong>Asetukset → Avaa Nessie Computer kirjautuessani</strong> säätelee automaattista käynnistystä."
-  },
-  "debian": {
-    "heading": "Debian ja Ubuntu",
-    "intro": "Käytä allekirjoitettua APT-tietovarastoa x86_64-arkkitehtuurin Debian 12+:ssa tai Ubuntu 22.04+:ssa:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux ja AlmaLinux",
-    "intro": "Käytä allekirjoitettua RPM-tietovarastoa x86_64-arkkitehtuurin Fedorassa tai Rocky Linux / AlmaLinux 9+:ssa:",
-    "services": "Linuxin taustapalvelut vaativat systemd:n. Paketit sisältävät ajonaikaisen ympäristön; APT tai DNF asentaa Gitin ja tmuxin riippuvuuksina."
+    "body": "Vaatii Apple siliconin ja macOS 15:n tai uudemman. Avaa DMG, vedä Nessie Computer Ohjelmat-kansioon ja avaa se. Salli taustalla toimiva apupalvelu Järjestelmäasetuksissa pyydettäessä."
   },
   "windows": {
     "heading": "Nessie Computer Windowsille",
-    "intro": "Asenna allekirjoitettu Nessie Computer WinGetillä:",
-    "open": "Avaa <strong>Nessie Computer</strong> Käynnistä-valikosta tai ilmoitusalueelta. Yhdistämäsi tiimit toimivat sisäänkirjautuneen Windows-tilisi nimissä. Interaktiiviset pääteohjelmat toimivat vain omassa istunnossasi, jossa niiden kirjautumiset ovat käytettävissä."
+    "body": "Vaatii Windows 10 22H2:n tai uudemman, x64. Avaa MSI, hyväksy asennus ja avaa Nessie Computer Käynnistä-valikosta. Kuvake voi olla ilmaisinalueen piilotettujen kuvakkeiden joukossa."
   },
+  "linux": "Lataa sopiva Linux-paketti julkaisusivulta ja suorita komento kansiossa, johon tallensit sen.",
+  "debianHeading": "Debian ja Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux ja AlmaLinux",
+  "linuxServices": "Linuxin taustapalvelut vaativat systemd:n. Paketit sisältävät ajonaikaisen ympäristön; APT tai DNF asentaa Gitin ja tmuxin riippuvuuksina.",
+  "cli": "Avaa asennuksen jälkeen uusi pääte ja tarkista komento.",
   "pair": {
     "heading": "Yhdistä tiimi",
-    "intro": "Valitse Nessie Computerissa <strong>Yhdistä tiimi</strong>. Komentoriviltä aja se tavallisena käyttäjänä ilman sudoa:",
-    "ownServer": "Organisaatiosi omalle Nessie-palvelimelle korvaa <code>nessie</code> sen HTTPS-API-osoitteella; sovelluksessa valitse <strong>Käytä organisaatiosi omaa Nessie-palvelinta</strong>.",
-    "steps": [
-      "Nessie Computer näyttää kahdeksanmerkkisen yhdistämiskoodin heti.",
-      "Paina <strong>Avaa Nessie viimeistelläksesi</strong>, tai avaa Nessiessä <strong>Ylläpito › Koneet › Lisää kone</strong> ja kirjoita koodi.",
-      "Nessie näyttää koneen nimen ja järjestelmän. Paina <strong>Yhdistä</strong>, jos kone on sinun.",
-      "Tarkista, että kone on verkossa, ja valitse sitten sen sivulla, mitkä agentit ja henkilöt saavat käyttää sitä."
-    ],
-    "next": "Anna sille seuraavaksi työtä: <development>Kehitys</development> näyttää, miten annat agentin käyttää konetta, lähetät sille tikettejä ja vastaat sen koodaussessioihin. Jos haluat ajaa agentteja siellä Codexilla, Claude Codella tai itse ylläpitämälläsi mallilla, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
-    "another": "Koodit vanhenevat kymmenessä minuutissa ja toimivat kerran. Valitse <strong>Yhdistä tiimi</strong> uudelleen tai aja <code>login</code> uudelleen yhdistääksesi toisen tiimin. Jokaisella tiimillä on oma koneavaimensa, kansionsa, ohjelmasääntönsä ja käynnistyspalvelunsa.",
+    "intro": "Lisää tietokone haluamaasi Nessie-tiimiin sovelluksen näyttämällä koodilla. Tarkista käyttöoikeudet ennen agenttien työskentelyä.",
     "permissions": "Uusi tiimi saa ajaa UnlikeOtherAI:n, Claude Coden, Codexin ja T3 Coden sovelluksia; mikä tahansa muu ohjelma kysyy sinulta ensin koneella, jossa vastaat Salli kerran, Salli aina tai Älä salli. Jokainen koneelle asennettu paikallinen sovellus on käytettävissä, ellet kytke sitä pois. Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan vain tällä koneella kohdassa Käyttöoikeudet, eikä Nessie voi muuttaa niitä. Nessie päättää, mitkä tiimin henkilöt ja agentit saavat käyttää konetta. Muutokset astuvat voimaan heti ilman uudelleenkäynnistystä.",
-    "terminal": "Agentit voivat myös käynnistää Codexin, Claude Coden, komentotulkin tai minkä tahansa muun asennetun ohjelman interaktiivisessa päätteessä tällä koneella, siltä osin kuin ohjelmasäännöt sallivat. Tällaisten ohjelmien on oltava jo asennettuja ja kirjauduttuina samalla tilillä, ja macOS ja Linux tarvitsevat tmuxin. Pääteohjelmalla on käyttöjärjestelmätilin oikeudet, eikä sen kansio ole hiekkalaatikko. Hiekkalaatikossa toimiva <code>command.run</code> vaatii erikseen <executors>vierasajoympäristön</executors>."
+    "next": "Anna sille seuraavaksi työtä: <development>Kehitys</development> näyttää, miten annat agentin käyttää konetta, lähetät sille tikettejä ja vastaat sen koodaussessioihin. Jos haluat ajaa agentteja siellä Codexilla, Claude Codella tai itse ylläpitämälläsi mallilla, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>."
   },
-  "startup": {
-    "heading": "Käynnistys, tila ja päivitykset",
-    "autostart": "Interaktiivinen <code>login</code> kytkee automaattisen käynnistyksen päälle, kun tiimi on yhdistetty. macOS:ssä launchd-agentti käynnistää tiimin kirjautuessasi sisään. Linuxissa systemd-käyttäjäpalvelu ja lingering pitävät yhteyden yllä uloskirjautumisen ja uudelleenkäynnistyksen yli. <strong>Keskeytä</strong> pysäyttää agenttien käytön koneella, kunnes jatkat, ja pysyy keskeytettynä uudelleenkäynnistysten yli.",
-    "foreground": "<code>disable</code> pysäyttää palvelun poistamatta tiimiä tai sen käyttöoikeuksia. Etualan istuntoa varten poista ensin sen palvelu käytöstä ja käytä sitten komentoa <daemonCommand/>. Tiimit, jotka on yhdistetty eksplisiittisellä <code>--state-dir</code>-asetuksella, toimivat etualalla.",
-    "logs": "Mac-komentorivityökalun lokit ovat kohdassa <macLog/>. Linuxin lokit saa komennolla <linuxLog/>.",
-    "upgrade": "Päivitä paketinhallinnallasi:",
-    "windowsUpgrade": "Windowsissa käytä komentoa <wingetUpgrade/>. Käynnistä jokainen komentorivipalvelu uudelleen ajamalla <code>disable</code> ja sen jälkeen <code>enable</code> päivityksen jälkeen. Komentorivin koneavaimet ja paikalliset käyttöoikeudet ovat kohdassa <stateDir/>. Työpöytäsovellukset säilyttävät tilansa tilin sovellustietokansiossa. Molemmat ovat asennetun paketin ulkopuolella, joten päivitykset säilyttävät ne.",
-    "remove": "Poistaaksesi ohjelmiston poista käytöstä jokainen komentorivipalvelu tai kytke sovelluksen kirjautumisasetus pois ja sulje se, ja poista sitten sama paketinhallinnan kautta. Poisto säilyttää yhteyden paikalliset tiedot. Peruaksesi käyttöoikeuden <strong>Katkaise yhteys</strong> tai <strong>Poista</strong> kone Nessiessä; pelkkä paikallisten tiedostojen poisto ei peru palvelimen tietuetta.",
-    "details": "Paikallisten asetusten yksityiskohdista katso <executors>paikalliset ohjaimet</executors>."
-  }
+  "startupHeading": "Käynnistys, tila ja päivitykset"
 }

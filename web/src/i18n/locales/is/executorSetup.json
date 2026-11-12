@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer tengir tölvu sem þú stjórnar við Nessie. Settu það upp undir stýrikerfisreikningnum sem skrár hennar og forrit á að nota. Þú þarft hvorki Node.js né afrit af frumkóðanum.",
+  "downloads": "Niðurhal",
+  "guide": "Setja upp Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "Skipanalínuviðmótið krefst macOS 15 eða nýrra á Apple Silicon:",
-    "apps": "Fyrir allt Nessie-skjáforritið, eða Nessie Computer á eigin spýtur:",
-    "choose": "Veldu það viðmót sem þú vilt nota. Í Nessie Computer stýrir <strong>Stillingar → Opna Nessie Computer þegar ég skrái mig inn</strong> sjálfvirkri ræsingu."
-  },
-  "debian": {
-    "heading": "Debian og Ubuntu",
-    "intro": "Notaðu undirritaða APT-geymslu á x86_64 Debian 12+ eða Ubuntu 22.04+:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux og AlmaLinux",
-    "intro": "Notaðu undirritaða RPM-geymslu á x86_64 Fedora eða Rocky Linux / AlmaLinux 9+:",
-    "services": "Bakgrunnsþjónustur á Linux krefjast systemd. Pakkarnir innihalda keyrsluumhverfið; APT eða DNF setur upp Git og tmux sem undirpakka."
+    "body": "Krefst Apple silicon og macOS 15 eða nýrra. Opnaðu DMG-skrána, dragðu Nessie Computer í Applications og opnaðu forritið. Leyfðu hjálparþjónustunni að keyra í bakgrunni í kerfisstillingum þegar beðið er um það."
   },
   "windows": {
     "heading": "Nessie Computer fyrir Windows",
-    "intro": "Settu upp undirritaða Nessie Computer með WinGet:",
-    "open": "Opnaðu <strong>Nessie Computer</strong> úr Start eða tilkynningasvæðinu. Teymi sem þú tengir keyra undir Windows-reikningnum sem er skráður inn. Gagnvirk skautsforrit keyra aðeins í þinni eigin setu, þar sem innskráningar þeirra eru tiltækar."
+    "body": "Krefst Windows 10 22H2 eða nýrra, x64. Opnaðu MSI-skrána, samþykktu uppsetningu og opnaðu Nessie Computer úr Start. Táknið gæti verið meðal falinna tákna á tilkynningasvæðinu."
   },
+  "linux": "Sæktu viðeigandi Linux-pakka af útgáfusíðunni og keyrðu skipunina í möppunni þar sem þú vistaðir hann.",
+  "debianHeading": "Debian og Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux og AlmaLinux",
+  "linuxServices": "Bakgrunnsþjónustur á Linux krefjast systemd. Pakkarnir innihalda keyrsluumhverfið; APT eða DNF setur upp Git og tmux sem undirpakka.",
+  "cli": "Opnaðu nýjan skjáhermi eftir uppsetningu og prófaðu skipunina.",
   "pair": {
     "heading": "Tengdu teymi",
-    "intro": "Í Nessie Computer velurðu <strong>Tengja teymi</strong>. Á skipanalínunni keyrirðu það undir venjulega reikningnum þínum, án sudo:",
-    "ownServer": "Fyrir eigin Nessie-þjón fyrirtækisins þíns skaltu skipta <code>nessie</code> út fyrir API-vistfang hans með HTTPS; í forritinu velurðu <strong>Nota eigin Nessie-þjón fyrirtækisins</strong>.",
-    "steps": [
-      "Nessie Computer birtir átta stafa parkóða strax.",
-      "Ýttu á <strong>Opna Nessie til að ljúka</strong>, eða opnaðu <strong>Stjórnun › Tölvur › Bæta við tölvu</strong> í Nessie og skrifaðu kóðann inn.",
-      "Nessie sýnir heiti tölvunnar og stýrikerfi hennar. Ýttu á <strong>Tengja</strong> ef hún er þín.",
-      "Athugaðu að tölvan sé á netinu og veldu síðan á síðu hennar hvaða umboðsmenn og fólk mega nota hana."
-    ],
-    "next": "Næst þarftu að gefa henni verk: <development>Þróun</development> sýnir hvernig þú leyfir umboðsmanni að nota tölvuna, senda henni verkmiða og svara forritunarsetum hennar. Til að keyra umboðsmenn á Codex, Claude Code eða líkani sem þú hýsir þar, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
-    "another": "Kóðar renna út eftir tíu mínútur og virka einu sinni. Veldu <strong>Tengja teymi</strong> aftur, eða keyrðu <code>login</code> aftur, til að tengja annað teymi. Hvert teymi hefur sinn eigin vélarlykil, möppur, reglur fyrir forrit og ræsiþjónustu.",
+    "intro": "Notaðu kóðann úr forritinu til að bæta tölvunni við rétt teymi í Nessie. Farðu yfir aðgangsheimildir áður en fulltrúarnir vinna.",
     "permissions": "Nýtt teymi mega keyra forrit frá UnlikeOtherAI, Claude Code, Codex og T3 Code; öll önnur forrit spyrja þig á tölvunni fyrst, þar sem þú svarar Leyfa einu sinni, Leyfa alltaf eða Ekki leyfa. Sérhvert staðbundið forrit sem sett er upp á tölvunni er nothæft nema þú slökkvir á því. Möppur, forrit, vefsíður og staðbundin forrit eru stillt aðeins á þessari tölvu, undir Aðgangur, og Nessie getur ekki breytt þeim. Nessie ákveður hvaða fólk og umboðsmenn í teyminu mega nota hana. Breytingar taka gildi strax, án endurræsingar.",
-    "terminal": "Umboðsmenn geta líka ræst Codex, Claude Code, skel eða annað uppsett forrit í gagnvirkum skautsglugga á þessari tölvu, að því marki sem reglur forritsins leyfa. Slík forrit verða að vera þegar uppsett og innskráð undir sama reikningi, og macOS og Linux þurfa tmux. Skautsforrit hefur aðgang stýrikerfisreikningsins og mappa þess er ekki sandkassi. Sandkassaður <code>command.run</code> krefst sérstaklega <executors>gestakeyrsluumhverfisins</executors>."
+    "next": "Næst þarftu að gefa henni verk: <development>Þróun</development> sýnir hvernig þú leyfir umboðsmanni að nota tölvuna, senda henni verkmiða og svara forritunarsetum hennar. Til að keyra umboðsmenn á Codex, Claude Code eða líkani sem þú hýsir þar, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>."
   },
-  "startup": {
-    "heading": "Ræsing, staða og uppfærslur",
-    "autostart": "Gagnvirk <code>login</code> kveikir á sjálfvirkri ræsingu þegar teymið er tengt. Á macOS ræsir launchd-umboðsmaður það teymi þegar þú skráir þig inn. Á Linux heldur systemd-notandaþjónusta og lingering tengingunni yfir útskráningu og endurræsingu. <strong>Gera hlé</strong> stöðvar umboðsmenn í að nota tölvuna þar til þú heldur áfram, og helst í bið yfir endurræsingar.",
-    "foreground": "<code>disable</code> stöðvar þjónustuna án þess að fjarlægja teymið eða heimildir þess. Fyrir setu í forgrunni skaltu fyrst slökkva á þjónustunni hennar, og nota síðan <daemonCommand/>. Teymi sem tengd eru með skýrum <code>--state-dir</code> keyra í forgrunni.",
-    "logs": "Skrár CLI á Mac eru í <macLog/>. Linux-skrár eru aðgengilegar með <linuxLog/>.",
-    "upgrade": "Uppfærðu með pakkastjóranum þínum:",
-    "windowsUpgrade": "Á Windows notarðu <wingetUpgrade/>. Endurræstu hverja CLI-þjónustu með <code>disable</code> og síðan <code>enable</code> eftir uppfærslu. Vélarlyklar CLI og staðbundnar heimildir eru í <stateDir/>. Skjáforrit geyma stöðu sína í gagnamöppu forritanna á reikningnum. Hvort tveggja er utan uppsetta pakkans, þannig að uppfærslur halda þeim.",
-    "remove": "Til að fjarlægja hugbúnaðinn slekkurðu á hverri CLI-þjónustu eða slekkur á innskráningarstillingu forritsins og hættir því, og fjarlægir síðan í gegnum sama pakkastjóra. Fjarlæging heldur staðbundinni stöðu tengingarinnar. <strong>Aftengja</strong> eða <strong>Eyða</strong> tölvunni í Nessie til að afturkalla aðgang; það að eyða staðbundnum skrám eingöngu afturkallar ekki skrána á þjóninum.",
-    "details": "Fyrir upplýsingar um staðbundnar stillingar, sjá <executors>staðbundnar stýringar</executors>."
-  }
+  "startupHeading": "Ræsing, staða og uppfærslur"
 }

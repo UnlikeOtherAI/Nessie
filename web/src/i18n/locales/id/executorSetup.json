@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer menghubungkan komputer yang Anda kendalikan ke Nessie. Pasang di bawah akun OS yang berkas dan programnya harus digunakan. Anda tidak memerlukan Node.js atau salinan sumber kode.",
+  "downloads": "Unduhan",
+  "guide": "Instal Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "CLI memerlukan macOS 15 atau yang lebih baru pada Apple Silicon:",
-    "apps": "Untuk aplikasi desktop Nessie lengkap, atau Nessie Computer sendiri:",
-    "choose": "Pilih antarmuka yang ingin Anda gunakan. Di Nessie Computer, <strong>Pengaturan → Buka Nessie Computer saat saya masuk</strong> mengatur peluncuran otomatis."
-  },
-  "debian": {
-    "heading": "Debian dan Ubuntu",
-    "intro": "Gunakan repositori APT yang ditandatangani pada Debian 12+ atau Ubuntu 22.04+ x86_64:"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux, dan AlmaLinux",
-    "intro": "Gunakan repositori RPM yang ditandatangani pada Fedora atau Rocky Linux / AlmaLinux 9+ x86_64:",
-    "services": "Layanan latar belakang Linux memerlukan systemd. Paket menyertakan runtime; APT atau DNF memasang Git dan tmux sebagai dependensi."
+    "body": "Memerlukan Apple silicon dan macOS 15 atau lebih baru. Buka DMG, seret Nessie Computer ke Applications, lalu buka. Izinkan layanan pembantu di latar belakang melalui Pengaturan Sistem saat diminta."
   },
   "windows": {
     "heading": "Nessie Computer untuk Windows",
-    "intro": "Pasang Nessie Computer yang ditandatangani menggunakan WinGet:",
-    "open": "Buka <strong>Nessie Computer</strong> dari Start atau area notifikasi. Tim yang Anda hubungkan berjalan sebagai akun Windows yang sudah Anda masuki. Program terminal interaktif hanya berjalan di sesi Anda sendiri, tempat masuk mereka tersedia."
+    "body": "Memerlukan Windows 10 22H2 atau lebih baru, x64. Buka MSI, setujui instalasi, lalu buka Nessie Computer dari Start. Ikonnya mungkin berada di antara ikon tersembunyi di area notifikasi."
   },
+  "linux": "Unduh paket Linux yang sesuai dari halaman rilis, lalu jalankan perintah dari folder tempat Anda menyimpannya.",
+  "debianHeading": "Debian dan Ubuntu",
+  "fedoraHeading": "Fedora, Rocky Linux, dan AlmaLinux",
+  "linuxServices": "Layanan latar belakang Linux memerlukan systemd. Paket menyertakan runtime; APT atau DNF memasang Git dan tmux sebagai dependensi.",
+  "cli": "Setelah instalasi, buka terminal baru dan periksa perintahnya.",
   "pair": {
     "heading": "Hubungkan sebuah tim",
-    "intro": "Di Nessie Computer, pilih <strong>Hubungkan sebuah tim</strong>. Di baris perintah, jalankan sebagai akun biasa Anda, tanpa sudo:",
-    "ownServer": "Untuk server Nessie milik organisasi Anda sendiri, ganti <code>nessie</code> dengan alamat API HTTPS-nya; di aplikasi, pilih <strong>Gunakan server Nessie milik organisasi Anda</strong>.",
-    "steps": [
-      "Nessie Computer langsung menampilkan kode pemasangan delapan digit.",
-      "Tekan <strong>Buka Nessie untuk menyelesaikan</strong>, atau di Nessie buka <strong>Admin › Komputer › Tambah komputer</strong> dan ketik kodenya.",
-      "Nessie menampilkan nama dan sistem komputer. Tekan <strong>Hubungkan</strong> jika itu milik Anda.",
-      "Pastikan komputer daring, lalu pilih di halamannya agen dan orang mana yang boleh menggunakannya."
-    ],
-    "next": "Selanjutnya, berikan pekerjaan: <development>Pengembangan</development> menunjukkan cara membiarkan agen menggunakan komputer, mengirimkan tiket, dan menjawab sesi pengodeannya. Untuk menjalankan agen dengan Codex, Claude Code, atau model yang Anda host di sana, lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
-    "another": "Kode kedaluwarsa setelah sepuluh menit dan hanya berlaku sekali. Pilih <strong>Hubungkan sebuah tim</strong> lagi, atau jalankan ulang <code>login</code>, untuk menghubungkan tim lain. Setiap tim memiliki kunci mesin, folder, aturan program, dan layanan peluncurannya sendiri.",
+    "intro": "Gunakan kode di aplikasi untuk menambahkan komputer ke tim yang diinginkan di Nessie. Tinjau izin akses sebelum agen bekerja.",
     "permissions": "Tim baru boleh menjalankan aplikasi dari UnlikeOtherAI, Claude Code, Codex, dan T3 Code; program lain akan bertanya kepada Anda di komputer terlebih dahulu, tempat Anda menjawab Izinkan sekali, Selalu izinkan, atau Jangan izinkan. Setiap aplikasi lokal yang terpasang di komputer dapat digunakan kecuali Anda mematikannya. Folder, program, situs web, dan aplikasi lokal hanya diatur di komputer ini, di bawah Akses, dan Nessie tidak dapat mengubahnya. Nessie memutuskan orang dan agen mana di tim yang boleh menggunakannya. Perubahan berlaku seketika, tanpa perlu memulai ulang.",
-    "terminal": "Agen juga dapat memulai Codex, Claude Code, shell, atau program terpasang lainnya di terminal interaktif pada komputer ini, sejauh aturan program mengizinkannya. Program seperti itu harus sudah terpasang dan masuk di bawah akun yang sama, dan macOS serta Linux memerlukan tmux. Program terminal memiliki akses akun OS, dan folder-nya bukan sandbox. <code>command.run</code> dalam sandbox secara terpisah memerlukan <executors>runtime tamu</executors>."
+    "next": "Selanjutnya, berikan pekerjaan: <development>Pengembangan</development> menunjukkan cara membiarkan agen menggunakan komputer, mengirimkan tiket, dan menjawab sesi pengodeannya. Untuk menjalankan agen dengan Codex, Claude Code, atau model yang Anda host di sana, lihat <localModels>model AI di komputer Anda sendiri</localModels>."
   },
-  "startup": {
-    "heading": "Peluncuran, status, dan pembaruan",
-    "autostart": "<code>login</code> interaktif menyalakan peluncuran otomatis setelah tim terhubung. Di macOS, agen launchd memulai tim itu saat Anda masuk. Di Linux, layanan pengguna systemd dan lingering menjaganya tetap terhubung melewati keluar dan mulai ulang. <strong>Jeda</strong> menghentikan agen menggunakan komputer sampai Anda melanjutkan, dan tetap dijeda melewati mulai ulang.",
-    "foreground": "<code>disable</code> menghentikan layanan tanpa menghapus tim atau izinnya. Untuk sesi latar depan, nonaktifkan layanannya terlebih dahulu, lalu gunakan <daemonCommand/>. Tim yang dihubungkan dengan <code>--state-dir</code> eksplisit berjalan di latar depan.",
-    "logs": "Log CLI Mac berada di <macLog/>. Log Linux tersedia dengan <linuxLog/>.",
-    "upgrade": "Tingkatkan dengan manajer paket Anda:",
-    "windowsUpgrade": "Di Windows, gunakan <wingetUpgrade/>. Mulai ulang setiap layanan CLI dengan <code>disable</code> lalu <code>enable</code> setelah meningkatkan. Kunci mesin CLI dan izin lokal berada di <stateDir/>. Aplikasi desktop menyimpan statusnya di direktori data aplikasi akun. Keduanya berada di luar paket yang dipasang, sehingga peningkatan tidak menghapusnya.",
-    "remove": "Untuk menghapus perangkat lunak, nonaktifkan setiap layanan CLI atau matikan pengaturan masuk aplikasi dan keluar darinya, lalu copot pemasangan melalui manajer paket yang sama. Mencopot pemasangan mempertahankan status lokal koneksi. <strong>Putuskan</strong> atau <strong>Hapus</strong> komputer di Nessie untuk mencabut akses; menghapus berkas lokal saja tidak mencabut catatan server.",
-    "details": "Untuk detail konfigurasi lokal, lihat <executors>kontrol lokal</executors>."
-  }
+  "startupHeading": "Peluncuran, status, dan pembaruan"
 }

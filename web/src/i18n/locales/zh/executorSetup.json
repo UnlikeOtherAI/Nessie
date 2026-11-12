@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer 可将你控制的电脑连接到 Nessie。请在应使用其文件和程序的操作系统账户下安装它。你无需 Node.js，也无需源代码检出。",
+  "downloads": "下载",
+  "guide": "安装 Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "CLI 要求 Apple Silicon 上的 macOS 15 或更高版本：",
-    "apps": "若要使用完整的 Nessie 桌面应用，或单独使用 Nessie Computer：",
-    "choose": "选择你想要使用的界面。在 Nessie Computer 中，<strong>设置 → 登录时打开 Nessie Computer</strong>控制是否自动启动。"
-  },
-  "debian": {
-    "heading": "Debian 与 Ubuntu",
-    "intro": "在 x86_64 架构的 Debian 12+ 或 Ubuntu 22.04+ 上，使用已签名的 APT 软件源："
-  },
-  "fedora": {
-    "heading": "Fedora、Rocky Linux 与 AlmaLinux",
-    "intro": "在 x86_64 架构的 Fedora 或 Rocky Linux / AlmaLinux 9+ 上，使用已签名的 RPM 软件源：",
-    "services": "Linux 后台服务需要 systemd。软件包内含运行时；APT 或 DNF 会将 Git 和 tmux 作为依赖一并安装。"
+    "body": "需要 Apple silicon 和 macOS 15 或更高版本。打开 DMG，将 Nessie Computer 拖入“应用程序”，然后打开。出现提示时，请在系统设置中允许后台辅助服务。"
   },
   "windows": {
     "heading": "适用于 Windows 的 Nessie Computer",
-    "intro": "使用 WinGet 安装已签名的 Nessie Computer：",
-    "open": "从开始菜单或通知区域打开 <strong>Nessie Computer</strong>。你连接的团队会以你登录的 Windows 账户运行。交互式终端程序只在你自己的会话中运行，这样它们便能使用其登录状态。"
+    "body": "需要 Windows 10 22H2 或更高版本，x64。打开 MSI，批准安装，然后从开始菜单打开 Nessie Computer。图标可能位于通知区域的隐藏图标中。"
   },
+  "linux": "从发布页面下载对应的 Linux 软件包，然后在保存软件包的文件夹中运行命令。",
+  "debianHeading": "Debian 与 Ubuntu",
+  "fedoraHeading": "Fedora、Rocky Linux 与 AlmaLinux",
+  "linuxServices": "Linux 后台服务需要 systemd。软件包内含运行时；APT 或 DNF 会将 Git 和 tmux 作为依赖一并安装。",
+  "cli": "安装后，打开新的终端并检查命令。",
   "pair": {
     "heading": "连接团队",
-    "intro": "在 Nessie Computer 中，选择<strong>连接团队</strong>。在命令行中，请以你的普通账户运行它，不要使用 sudo：",
-    "ownServer": "若使用你组织自己的 Nessie 服务器，请将 <code>nessie</code> 替换为其 HTTPS API 地址；在应用中，请选择<strong>使用你组织自己的 Nessie 服务器</strong>。",
-    "steps": [
-      "Nessie Computer 会立即显示一个八位数的配对码。",
-      "按下<strong>打开 Nessie 完成设置</strong>，或在 Nessie 中打开<strong>管理后台 › 电脑 › 添加电脑</strong>并输入该代码。",
-      "Nessie 会显示电脑的名称和系统。如果这台电脑属于你，请按下<strong>连接</strong>。",
-      "确认电脑处于在线状态，然后在其页面上选择哪些智能体和人员可以使用它。"
-    ],
-    "next": "接下来，为它分配工作：<development>开发</development>说明了如何让智能体使用该电脑、向它发送工单，以及回答其编程会话。若要在那里借助 Codex、Claude Code 或你托管的模型运行智能体，请参阅<localModels>你自己电脑上的 AI 模型</localModels>。",
-    "another": "配对码十分钟后失效，且只能使用一次。若要连接另一个团队，请再次选择<strong>连接团队</strong>，或重新运行 <code>login</code>。每个团队都有自己的机器密钥、文件夹、程序规则和启动服务。",
+    "intro": "使用应用中显示的代码，将此电脑添加到 Nessie 中所需的团队。让智能体开始工作前，请检查访问权限。",
     "permissions": "新团队可以运行来自 UnlikeOtherAI 的应用、Claude Code、Codex 和 T3 Code；任何其他程序都会先在电脑上询问你，你可以在那里选择允许一次、始终允许或不允许。除非你将其关闭，否则电脑上安装的每个本地应用都可以使用。文件夹、程序、网站和本地应用只能在这台电脑上、在“权限”下设置，Nessie 无法更改它们。Nessie 决定团队中哪些人员和智能体可以使用它。更改会立即生效，无需重新启动。",
-    "terminal": "在程序规则允许的范围内，智能体也可以在这台电脑上的交互式终端中启动 Codex、Claude Code、Shell 或任何其他已安装的程序。这些程序必须已经安装，并以同一账户登录；macOS 和 Linux 还需要 tmux。终端程序拥有该操作系统账户的访问权限，其文件夹并非沙盒。沙盒化的 <code>command.run</code> 另外需要<executors>访客运行时</executors>。"
+    "next": "接下来，为它分配工作：<development>开发</development>说明了如何让智能体使用该电脑、向它发送工单，以及回答其编程会话。若要在那里借助 Codex、Claude Code 或你托管的模型运行智能体，请参阅<localModels>你自己电脑上的 AI 模型</localModels>。"
   },
-  "startup": {
-    "heading": "启动、状态与更新",
-    "autostart": "交互式 <code>login</code> 会在团队连接后开启自动启动。在 macOS 上，launchd 代理会在你登录时启动该团队。在 Linux 上，systemd 用户服务和持久化设置会使其在注销和重启后仍保持连接。<strong>暂停</strong>会使智能体在你恢复之前停止使用该电脑，并且在重启后仍保持暂停状态。",
-    "foreground": "<code>disable</code> 会停止服务，但不会移除团队或其权限。对于前台会话，请先禁用其服务，然后使用 <daemonCommand/>。使用显式 <code>--state-dir</code> 连接的团队会在前台运行。",
-    "logs": "Mac CLI 的日志位于 <macLog/>。Linux 的日志可通过 <linuxLog/> 查看。",
-    "upgrade": "使用你的软件包管理器进行升级：",
-    "windowsUpgrade": "在 Windows 上，请使用 <wingetUpgrade/>。升级之后，依次执行 <code>disable</code> 和 <code>enable</code>，以重新启动每个 CLI 服务。CLI 机器密钥和本地权限位于 <stateDir/>。桌面应用则将其状态保存在该账户的应用数据目录中。两者都位于已安装的软件包之外，因此升级时会予以保留。",
-    "remove": "若要移除该软件，请先禁用每个 CLI 服务，或关闭应用的登录设置并退出，然后通过同一软件包管理器卸载。卸载会保留该连接的本地状态。若要撤销访问权限，请在 Nessie 中<strong>断开连接</strong>或<strong>删除</strong>该电脑；仅删除本地文件并不会撤销服务器上的记录。",
-    "details": "有关本地配置的详细信息，请参阅<executors>本地控制</executors>。"
-  }
+  "startupHeading": "启动、状态与更新"
 }
