@@ -95,7 +95,7 @@ test('the executor downloads are on screen and labelled as the executor', async 
   // Labelled as a different product from the chat app above it, and said once in
   // words rather than left to a person to infer from two identical tiles.
   assert.match(html, /Nessie Computer for Mac/)
-  assert.match(html, /only runs an executor/)
+  assert.match(html, /agents only work on/)
 })
 
 test('the chat app downloads are untouched beside them', async () => {

@@ -427,9 +427,19 @@
 
 /* Wide: the list sits to the right of the doorway. */
 @media (min-width: 64rem) {
+  /* Each side scrolls on its own, so a long list of teams never carries the
+     button off the screen. */
   .signin-stage-with-aside {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-rows: minmax(0, 1fr);
     align-content: stretch;
+    overflow: hidden;
+  }
+
+  .signin-stage-with-aside > .signin-auth,
+  .signin-stage-with-aside > .signin-aside {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
   }
 
   .signin-aside {

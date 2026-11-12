@@ -12,8 +12,8 @@ import { useLocalization } from '../../providers/LocalizationProvider'
 
 /**
  * The sign-in page's footer links: the apps and the documentation, and nothing
- * else. Download opens the platform choices in a dialog so they never sit
- * beside the sign-in action; a desktop shell, which already is the app, shows
+ * else. Download opens the builds in a dialog so they never sit beside the
+ * sign-in action; a desktop shell, which already is the app, shows
  * the documentation only and opens it in the system browser.
  */
 export const LoginFooterLinks = ({ showDownloads }: { showDownloads: boolean }) => {
@@ -21,12 +21,8 @@ export const LoginFooterLinks = ({ showDownloads }: { showDownloads: boolean }) 
   const [downloadsOpen, setDownloadsOpen] = useState(false)
 
   const downloadCopy: AppDownloadsCopy = {
-    more: t('downloads.more'),
     androidDetail: t('downloads.androidDetail'),
-    comingSoon: t('downloads.comingSoon'),
-    iphoneAndIpad: t('downloads.iphoneAndIpad'),
     appleSilicon: t('downloads.appleSilicon'),
-    intel: t('downloads.intel'),
     windowsDetail: t('downloads.windowsDetail'),
     macM1AndLater: t('downloads.macM1AndLater'),
     intelProcessors: t('downloads.intelProcessors'),

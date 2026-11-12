@@ -41,6 +41,21 @@
   border-color: var(--accent);
 }
 
+/* A team with no address is listed, not offered: its frame is dashed and its
+   words step back. */
+.signin-team[aria-disabled='true'] {
+  border-style: dashed;
+  cursor: default;
+}
+
+.signin-team[aria-disabled='true'] .signin-team-label {
+  color: var(--tx2);
+}
+
+.signin-team[aria-disabled='true'] .signin-team-avatar {
+  opacity: 0.45;
+}
+
 .signin-team-avatar {
   width: 36px;
   height: 36px;

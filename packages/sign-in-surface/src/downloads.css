@@ -1,23 +1,23 @@
 /* The app downloads: opened from the sign-in page's footer, never beside the
-   sign-in action. */
+   sign-in action. One row per build; Nessie Computer for Mac sits apart under
+   the note that says who needs it. */
 .signin-downloads {
   width: 100%;
 }
 
 .signin-apps {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 8px;
   width: 100%;
 }
 
 .signin-app {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   min-width: 0;
-  min-height: 44px;
-  padding: 10px 14px;
+  min-height: 52px;
+  padding: 8px 14px;
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--main-hover);
@@ -33,34 +33,25 @@
   background: var(--scrim-weak);
 }
 
-.signin-app-icon { width: 20px; font-size: 20px; }
+.signin-app-icon { width: 20px; flex: none; font-size: 20px; }
+.signin-app-text { display: flex; min-width: 0; flex-direction: column; }
 .signin-app-label { font-size: 15px; font-weight: 500; }
-.signin-app-chevron { font-size: 10px; }
-.signin-app[aria-expanded='true'] .signin-app-chevron { transform: rotate(180deg); }
-.signin-app-text { display: flex; flex-direction: column; }
 .signin-app-detail { color: var(--tx2); font-size: 12px; }
-.signin-app-choices { margin-top: 10px; }
-.signin-app-choices[hidden] { display: none; }
-.signin-downloads-more { margin-top: 12px; color: var(--tx2); }
 
-.signin-downloads-more summary {
-  width: fit-content;
+.signin-app-note {
+  margin: 20px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sep);
+  color: var(--tx2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.signin-app-releases {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 10px;
-  cursor: pointer;
-}
-
-.signin-downloads-more summary:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.signin-app-note { margin: 12px 0; font-size: 13px; }
-.signin-app-releases { display: inline-block; padding: 14px 0; color: var(--tx2); font-size: 13px; }
-
-@media (max-width: 40rem) {
-  .signin-apps-desktop {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  margin-top: 6px;
+  color: var(--tx2);
+  font-size: 13px;
 }
