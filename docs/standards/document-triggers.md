@@ -433,7 +433,9 @@ another channel.
   its version; a folder, a metadata-only edit, a `legacy_migration` version
   and a transfer copy announce none.
 - `packages/team-admin/test/trigger-document-config-db.test.ts`: resolution
-  (Documents space, folder-implied space, one-key edit), every field-level
+  (Documents space, folder-implied space, one-key edit), owner/admin creation,
+  editing and resumption without direct project membership, denial after
+  demotion to a member without project access, and every field-level
   refusal (a private channel, another project's space, a private or
   restricted space, a non-folder, a foreign page, a kind mismatch, missing
   instructions, a thread or schedule, an author who cannot read the space, no
