@@ -1,5 +1,5 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
-import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import { KnowledgeDirectoryPageSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 
 const { ids } = createMailFixtures()
 
@@ -94,7 +94,7 @@ export const installDocumentFixtures = async (
   } }
   const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
   const scopedSpaces = structuredClone(spaces)
-  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null }
+  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null, archiveConflict: false }
   const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
   if (projectDocuments) Object.assign(visibleSpace, {
     name: 'Hotel operations — Documents', metadata: { projectDocuments: true },
@@ -127,17 +127,21 @@ export const installDocumentFixtures = async (
     }
     if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/unarchive`
       && request.method() === 'POST') {
-      if (listedPages.some((entry) => entry.id === extractedFolderId)) {
+      if (documentFixture.archiveConflict) {
         return route.fulfill({ status: 409, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'ARCHIVE_FOLDER_EXISTS', message: 'Folder exists' } }) })
       }
-      listedPages.push(page(extractedFolderId, 'Photos', 'folder', nestedId))
-      listedPages.push(page(extractedFileId, 'notes.txt', 'file', extractedFolderId))
+      if (!listedPages.some((entry) => entry.id === extractedFolderId)) {
+        listedPages.push(page(extractedFolderId, 'Photos', 'folder', nestedId))
+        listedPages.push(page(extractedFileId, 'notes.txt', 'file', extractedFolderId))
+      }
       return route.fulfill({ status: 201, contentType: 'application/json',
         body: JSON.stringify({ data: { folderId: extractedFolderId, title: 'Photos' } }) })
     }
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
+    if (path === '/api/agents/retired-identities') return json([])
+    if (path === '/api/executors/folder-sync') return json({ computers: [] })
     if (path === '/api/knowledge-base/root') return json({
       myDocuments: personalSpace, projects: projectDocuments ? [{
         projectId, projectName: 'Hotel operations', space: visibleSpace,
@@ -163,7 +167,24 @@ export const installDocumentFixtures = async (
     if (path === `/api/knowledge-base/spaces/${otherSpaceId}/page-summaries`) return json(documentListing([otherPage]))
     if (path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) return json(documentListing([agentPage]))
     if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
-    const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
+    const allPages = [...listedPages, otherPage, agentPage]
+    const directoryPage = allPages.find(entry => path === `/api/knowledge-base/directory/pages/${entry.id}`)
+    if (directoryPage) {
+      const homeSpace = [visibleSpace, personalSpace, ...scopedSpaces.slice(1)]
+        .find(entry => entry.id === directoryPage.spaceId)
+      const parentPath = []
+      let parent = allPages.find(entry => entry.id === directoryPage.parentPageId)
+      while (parent) {
+        parentPath.unshift({ id: parent.id, title: parent.title })
+        parent = allPages.find(entry => entry.id === parent.parentPageId)
+      }
+      return json(KnowledgeDirectoryPageSchema.parse({ page: documentListing([directoryPage])[0], shared: null,
+        listInSpace: true, home: { spaceId: homeSpace.id, spaceName: homeSpace.name,
+          projectId: homeSpace.projectId, projectName: homeSpace.projectName, ownerAgentId: homeSpace.ownerAgentId,
+          rootKind: homeSpace.ownerAgentId ? 'agent' : homeSpace.metadata?.personal ? 'personal'
+            : homeSpace.metadata?.projectDocuments ? 'project' : 'shared', parentPath } }))
+    }
+    const found = allPages.find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
     if (path.endsWith('/document-triggers')) return json({
       projectId, viewerCanCreateTriggers: false, reviews: [],

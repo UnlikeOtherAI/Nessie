@@ -58,6 +58,8 @@ available for a later retry.
 Completion clears the receipt's staging marker even for versionless folders at
 revision zero. Concurrent retries return the same folder and its current title;
 archiving that folder cannot turn its completed receipt into a new extraction.
+The archive browser journey checks repeated extraction returns the same folder,
+then separately injects the existing sibling-name conflict response.
 Conversion rejects non-file sources with the existing invalid-request response
 after source and destination admission, before looking for an attachment version.
 

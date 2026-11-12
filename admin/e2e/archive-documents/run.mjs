@@ -82,6 +82,12 @@ try {
       await row(extractedFolderId).waitFor()
       await row(archiveId).click()
       await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      await row(extractedFolderId).waitFor()
+      assert.equal(fixture.documentFixture.listedPages.filter(entry => entry.id === extractedFolderId).length, 1)
+      fixture.documentFixture.archiveConflict = true
+      await row(archiveId).click()
+      await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
       await dialog.getByText('A folder called “Photos” already exists here.').waitFor()
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled.filter((call) => call.pathname !== '/api/site-agent/pilot'), [])
