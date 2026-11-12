@@ -694,8 +694,10 @@ rules.
   `--border-strong`, focus is an `--accent` border with a 3px `--accent-soft`
   ring, on every field.
 - **Buttons** are `.admin-button`: primary is the `--accent` fill, secondary
-  is the page's own `--panel` with a `--sep` border and `--tx` text. Header
-  actions (`.admin-page-action-*`) match them.
+  is the page's own `--panel` with a `--sep` border and `--tx` text;
+  `.admin-button-tinted` (`--accent-soft` ground, accent text) is the tier
+  between, for an action stronger than its neighbours but not the primary.
+  Header actions (`.admin-page-action-*`) match them.
 - **Framed surfaces** — `.admin-card`, `.record-list-frame` (`RowList`),
   `.admin-table-frame` (`DataTable`), `.admin-form-surface`,
   `.settings-group-rows` and `.admin-empty-state` (`EmptyState`) — share

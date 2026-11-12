@@ -52,6 +52,19 @@
       "Prem <strong>Pren el control</strong> per respondre tu mateix; l'agent deixa de respondre en aquella conversa. Prem <strong>Reprèn les respostes automàtiques</strong> per tornar-la-hi, o <strong>Reprèn la redacció</strong> al correu. Un esborrany que t'espera té <strong>Revisa</strong>. <strong>Activitat de l'agent</strong> mostra tot el que ha fet l'agent al canal."
     ]
   },
+  "email": {
+    "title": "Escriure un correu",
+    "text": [
+      "Cada correu que escrius o revises s’obre al mateix editor: un correu nou, <strong>Redacta amb IA</strong>, la <strong>Safata de sortida</strong>, un lot de contacte i Correu. Mostra de qui és i per a qui, l’assumpte, el missatge i la signatura amb què acaba."
+    ],
+    "steps": [
+      "Escriu el missatge. La barra d’eines afegeix negreta, cursiva, títols, llistes, cites i enllaços, i el correu arriba amb format. Un compte de Gmail envia text sense format, per això el seu editor no té barra d’eines.",
+      "Comprova la signatura sota el missatge. És la signatura de l’empresa amb les teves dades, tal com s’enviarà. A Correu, l’interruptor de sobre la treu d’un sol correu."
+    ],
+    "after": [
+      "Un propietari o administrador de l’organització escriu la signatura de l’empresa, amb imatge inclosa, a <strong>Admin</strong> › <strong>Adreces de correu</strong> › <strong>Signatura de l’empresa</strong> i activa <strong>Fes servir la signatura de l’empresa</strong> per a cada adreça. Les teves dades les omples a <strong>La teva configuració</strong> › <strong>Perfil</strong>."
+    ]
+  },
   "translate": {
     "title": "Llegeix i respon en qualsevol llengua",
     "text": [

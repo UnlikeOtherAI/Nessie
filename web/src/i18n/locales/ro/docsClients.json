@@ -52,6 +52,19 @@
       "Apăsați <strong>Preia</strong> ca să răspundeți singur; agentul încetează să mai răspundă în acea conversație. Apăsați <strong>Reia răspunsurile automate</strong> ca să i-o predați înapoi sau <strong>Reia redactarea</strong> la e-mail. O ciornă care vă așteaptă are <strong>Revizuire</strong>. <strong>Activitatea agentului</strong> arată tot ce a făcut agentul pe canal."
     ]
   },
+  "email": {
+    "title": "Scrieți un e-mail",
+    "text": [
+      "Fiecare e-mail pe care îl scrieți sau îl verificați se deschide în același editor: un e-mail nou, <strong>Redactează cu AI</strong>, <strong>Cutia de ieșire</strong>, un lot de outreach și Mail. Arată expeditorul și destinatarul, subiectul, mesajul și semnătura cu care se încheie."
+    ],
+    "steps": [
+      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri, iar e-mailul ajunge formatat. Un cont Gmail trimite text simplu, așa că editorul lui nu are bară de instrumente.",
+      "Verificați semnătura de sub mesaj. Este semnătura companiei cu datele dvs., exact cum va fi trimisă. În Mail, comutatorul de deasupra o scoate dintr-un singur e-mail."
+    ],
+    "after": [
+      "Un proprietar sau administrator al organizației scrie semnătura companiei, inclusiv cu imagine, în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnătura companiei</strong> și activează <strong>Folosește semnătura companiei</strong> pentru fiecare adresă. Datele proprii le completați în <strong>Setările dvs.</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Citiți și răspundeți în orice limbă",
     "text": [

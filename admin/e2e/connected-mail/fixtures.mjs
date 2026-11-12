@@ -218,18 +218,29 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/site-agent/pilot' && method === 'GET') return json({ enabled: false, canTeach: false })
+    // A company signature the composer draws under the body: on for the team mailbox, off for the rest.
     if (pathname === '/api/email-signature' && method === 'GET') return json({
-      template: { bodyMarkdown: '', updatedAt: null }, fields: [], canManage: false,
+      template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\n{EMAIL}', updatedAt: null },
+      fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }], canManage: false,
     })
     if (method === 'GET' && ['comms%3Agmail-1', 'mailbox%3Amailbox-1', 'mailbox%3Amailbox-2']
       .some((account) => pathname === `/api/accounts/${account}/signature`)) return json({
-      enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null,
+      enabled: pathname.includes('mailbox%3Amailbox-1'), agentIdentity: 'agent', contactUserId: null,
+      agentSubtitle: null,
+    })
+    if (pathname === `/api/email-signature/values/${ids.user}` && method === 'GET') return json({
+      userId: ids.user, values: { POSITION: 'Operations lead' },
     })
     if (pathname === '/api/team/avatar' && method === 'GET') return route.fulfill({
       status: 404, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'AVATAR_NOT_FOUND', message: 'This team has no avatar' } }),
     })
     if (pathname === '/api/organizations/current') return json(null)
+    // The Clients menu's Outbox counts and the avatars' retired-agent list: nothing in either here.
+    if (pathname === '/api/comms/outbox/summary' && method === 'GET') return json({
+      counts: { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 }, requests: [],
+    })
+    if (pathname === '/api/agents/retired-identities' && method === 'GET') return json([])
     if (pathname === '/api/presence') return json([])
     if (pathname === '/api/tasks/assignees') return json([])
     if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})

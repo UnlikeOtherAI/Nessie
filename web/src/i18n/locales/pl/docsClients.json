@@ -52,6 +52,19 @@
       "Naciśnij <strong>Przejmij</strong>, by odpowiedzieć samemu; agent przestaje odpowiadać w tej rozmowie. Naciśnij <strong>Wznów automatyczne odpowiedzi</strong>, by oddać ją agentowi, albo <strong>Wznów przygotowywanie szkiców</strong> w przypadku e-maila. Szkic czekający na ciebie ma przycisk <strong>Przejrzyj</strong>. <strong>Aktywność agenta</strong> pokazuje wszystko, co agent zrobił na kanale."
     ]
   },
+  "email": {
+    "title": "Napisz e-mail",
+    "text": [
+      "Każdy e-mail, który piszesz lub sprawdzasz, otwiera się w tym samym edytorze: nowy e-mail, <strong>Napisz szkic z AI</strong>, <strong>Skrzynka wychodząca</strong>, partia wysyłkowa i Poczta. Pokazuje nadawcę i odbiorcę, temat, wiadomość i podpis, którym się kończy."
+    ],
+    "steps": [
+      "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki, a e-mail dociera sformatowany. Konto Gmail wysyła zwykły tekst, więc jego edytor nie ma paska narzędzi.",
+      "Sprawdź podpis pod wiadomością. To podpis firmowy z twoimi danymi, dokładnie taki, jaki zostanie wysłany. W Poczcie przełącznik nad nim usuwa go z jednego e-maila."
+    ],
+    "after": [
+      "Właściciel lub administrator organizacji pisze podpis firmowy, także z obrazkiem, w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpis firmowy</strong> i włącza <strong>Używaj podpisu firmowego</strong> dla każdego adresu. Swoje dane uzupełniasz w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Czytaj i odpowiadaj w dowolnym języku",
     "text": [

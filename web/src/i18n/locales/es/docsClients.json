@@ -52,6 +52,19 @@
       "Pulsa <strong>Tomar el control</strong> para responder tú; el agente deja de responder en esa conversación. Pulsa <strong>Reanudar respuestas automáticas</strong> para devolvérsela, o <strong>Reanudar la redacción</strong> en el correo. Un borrador que te espera tiene <strong>Revisar</strong>. <strong>Actividad del agente</strong> muestra todo lo que ha hecho el agente en el canal."
     ]
   },
+  "email": {
+    "title": "Escribir un correo",
+    "text": [
+      "Cada correo que escribes o revisas se abre en el mismo editor: un correo nuevo, <strong>Redactar con IA</strong>, la <strong>Bandeja de salida</strong>, un lote de envío masivo y Correo. Muestra de quién es y para quién, el asunto, el mensaje y la firma con la que termina."
+    ],
+    "steps": [
+      "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces, y el correo llega con formato. Una cuenta de Gmail envía texto sin formato, así que su editor no tiene barra de herramientas.",
+      "Comprueba la firma bajo el mensaje. Es la firma de la empresa con tus datos, tal como se enviará. En Correo, el interruptor de encima la quita de un solo correo."
+    ],
+    "after": [
+      "Un propietario o administrador de la organización escribe la firma de la empresa, con imagen incluida, en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firma de la empresa</strong> y activa <strong>Usar la firma de la empresa</strong> en cada dirección. Tus propios datos los rellenas en <strong>Tus ajustes</strong> › <strong>Perfil</strong>."
+    ]
+  },
   "translate": {
     "title": "Lee y responde en cualquier idioma",
     "text": [

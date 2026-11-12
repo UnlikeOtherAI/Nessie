@@ -43,7 +43,12 @@ export const walkTemplateAndApproval = async ({ open, shoot, tab, width }) => {
     await picture(`template-${channel.toLowerCase()}-reader`)
     await tab.getByText('English', { exact: true }).click()
     await dialog.getByRole('heading', { name: `${channel} · English`, exact: true }).waitFor()
-    assert.equal(await dialog.getByRole('textbox', { name: 'Message', exact: true }).isEditable(), false)
+    const message = dialog.getByRole('textbox', { name: 'Message', exact: true })
+    if (channel === 'Email') {
+      // An email's wording is read in the email composer, as the words that leave, never a locked field.
+      assert.equal(await message.count(), 0)
+      await dialog.getByRole('document', { name: 'Message' }).waitFor()
+    } else assert.equal(await message.isEditable(), false)
     assert.equal(await dialog.getByRole('button', { name: 'Save', exact: true }).count(), 0)
     await picture(`template-${channel.toLowerCase()}-read-wording`)
     await tab.keyboard.press('Escape')

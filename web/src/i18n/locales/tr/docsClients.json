@@ -52,6 +52,19 @@
       "Kendiniz yanıtlamak için <strong>Devral</strong>’a basın; ajan o konuşmada yanıt vermeyi durdurur. Geri vermek için <strong>Otomatik yanıtları sürdür</strong>’e, e-postada ise <strong>Taslak hazırlamayı sürdür</strong>’e basın. Sizi bekleyen bir taslakta <strong>İncele</strong> yazar. <strong>Ajan etkinliği</strong>, ajanın kanalda yaptığı her şeyi gösterir."
     ]
   },
+  "email": {
+    "title": "E-posta yazma",
+    "text": [
+      "Yazdığınız ya da kontrol ettiğiniz her e-posta aynı düzenleyicide açılır: yeni e-posta, <strong>Yapay zekâ ile taslak yaz</strong>, <strong>Outbox</strong>, toplu iletişim grubu ve Posta. Gönderen ve alıcıyı, konuyu, mesajı ve sonundaki imzayı gösterir."
+    ],
+    "steps": [
+      "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler; e-posta biçimlendirilmiş olarak ulaşır. Gmail hesabı düz metin gönderir, bu yüzden düzenleyicisinde araç çubuğu yoktur.",
+      "Mesajın altındaki imzayı kontrol edin. Bilgilerinizle birlikte şirket imzasıdır, tam gönderileceği gibi görünür. Posta’da üstündeki anahtar onu tek bir e-postadan kaldırır."
+    ],
+    "after": [
+      "Kuruluşun sahibi ya da yöneticisi şirket imzasını, görsel dahil, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>Şirket imzası</strong> bölümünde yazar ve her adres için <strong>Şirket imzasını kullan</strong> seçeneğini açar. Kendi bilgilerinizi <strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde doldurursunuz."
+    ]
+  },
   "translate": {
     "title": "Her dilde okuyun ve yanıtlayın",
     "text": [

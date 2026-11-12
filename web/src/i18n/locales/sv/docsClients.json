@@ -52,6 +52,19 @@
       "Tryck på <strong>Ta över</strong> för att svara själv; agenten slutar svara i den konversationen. Tryck på <strong>Återuppta automatiska svar</strong> för att lämna tillbaka den, eller <strong>Återuppta utkast</strong> på e-post. Ett utkast som väntar på dig har <strong>Granska</strong>. <strong>Agentaktivitet</strong> visar allt agenten gjorde på kanalen."
     ]
   },
+  "email": {
+    "title": "Skriv ett mejl",
+    "text": [
+      "Varje mejl du skriver eller granskar öppnas i samma redigerare: ett nytt mejl, <strong>Skriv utkast med AI</strong>, <strong>Utkorg</strong>, en utskicksbatch och E-post. Den visar avsändare och mottagare, ämnet, meddelandet och signaturen det slutar med."
+    ],
+    "steps": [
+      "Skriv meddelandet. Verktygsfältet lägger till fetstil, kursiv, rubriker, listor, citat och länkar, och mejlet kommer fram formaterat. Ett Gmail-konto skickar ren text, så dess redigerare har inget verktygsfält.",
+      "Kontrollera signaturen under meddelandet. Det är företagets signatur med dina uppgifter, exakt som den skickas. I E-post tar reglaget ovanför bort den från ett mejl."
+    ],
+    "after": [
+      "En ägare eller administratör i organisationen skriver företagets signatur, även med bild, under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Företagssignatur</strong> och slår på <strong>Använd företagets signatur</strong> för varje adress. Dina egna uppgifter fyller du i under <strong>Dina inställningar</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Läs och svara på vilket språk som helst",
     "text": [

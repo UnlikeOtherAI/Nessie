@@ -659,8 +659,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here; its scope and verification section links the product contract and inbox journey.
 - **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
-- **One company email signature, appended once where a send's body is fixed.** Read
-  [email signatures](docs/standards/email-signatures.md) before touching the template, merge fields, mailbox signature settings or any outbound send path.
+- **One company email signature, appended once where a send's body is fixed; every email is written in one `EmailComposer`.** Read
+  [email signatures](docs/standards/email-signatures.md) and [the email composer](docs/standards/email-composer.md) before touching the template, an email form, body rendering or any outbound send path.
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send

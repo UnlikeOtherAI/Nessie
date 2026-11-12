@@ -52,6 +52,19 @@
       "Shtypni <strong>Merr përsipër</strong> për t’u përgjigjur vetë; agjenti ndalon së përgjigjuri në atë bisedë. Shtypni <strong>Rifillo përgjigjet automatike</strong> për ta kthyer, ose <strong>Rifillo hartimin</strong> te emaili. Një draft që pret ju ka <strong>Shqyrto</strong>. <strong>Aktiviteti i agjentit</strong> shfaq gjithçka që ka bërë agjenti në kanal."
     ]
   },
+  "email": {
+    "title": "Shkruani një email",
+    "text": [
+      "Çdo email që shkruani ose kontrolloni hapet në të njëjtin redaktor: email i ri, <strong>Harto me IA</strong>, <strong>Kutia e daljes</strong>, një grup përhapjeje dhe Posta. Tregon dërguesin dhe marrësin, subjektin, mesazhin dhe nënshkrimin me të cilin mbaron."
+    ],
+    "steps": [
+      "Shkruani mesazhin. Shiriti i veglave shton shkronja të trasha, të pjerrëta, tituj, lista, citate dhe lidhje, dhe emaili mbërrin i formatuar. Një llogari Gmail dërgon tekst të thjeshtë, prandaj redaktori i saj nuk ka shirit veglash.",
+      "Kontrolloni nënshkrimin nën mesazh. Është nënshkrimi i kompanisë me të dhënat tuaja, saktësisht siç do të dërgohet. Te Posta, çelësi sipër tij e heq nga një email i vetëm."
+    ],
+    "after": [
+      "Një pronar ose administrator i organizatës shkruan nënshkrimin e kompanisë, edhe me figurë, te <strong>Admin</strong> › <strong>Adresat e email-it</strong> › <strong>Nënshkrimi i kompanisë</strong> dhe aktivizon <strong>Përdor nënshkrimin e kompanisë</strong> për çdo adresë. Të dhënat tuaja i plotësoni te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>."
+    ]
+  },
   "translate": {
     "title": "Lexoni dhe përgjigjuni në çdo gjuhë",
     "text": [

@@ -35,9 +35,10 @@ export const ComposerSignature = ({
   const { t } = useTranslation('emailSignatures')
   const { me } = useAuthSession()
   const overview = useSignatureOverview()
-  const settings = useMailboxSignatureSettings(accountId)
-  const myValues = useSignatureValues(me?.user.id ?? null)
   const template = overview.data?.template.bodyMarkdown ?? ''
+  // Nothing to sign with until the company has a template; only then are this person's details read.
+  const settings = useMailboxSignatureSettings(template.trim() ? accountId : null)
+  const myValues = useSignatureValues(template.trim() ? me?.user.id ?? null : null)
   if (!me || !template.trim() || !settings.data) return null
   const included = value ?? settings.data.enabled
   if (!included && !onChange) return null

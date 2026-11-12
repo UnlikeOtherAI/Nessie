@@ -52,6 +52,19 @@
       "Tekan <strong>Ambil alih</strong> untuk menjawab sendiri; agen berhenti membalas dalam percakapan itu. Tekan <strong>Lanjutkan balasan otomatis</strong> untuk mengembalikannya, atau <strong>Lanjutkan penyusunan</strong> pada email. Draf yang menunggu Anda memiliki <strong>Tinjau</strong>. <strong>Aktivitas agen</strong> menampilkan semua yang dilakukan agen di saluran."
     ]
   },
+  "email": {
+    "title": "Menulis email",
+    "text": [
+      "Setiap email yang Anda tulis atau periksa terbuka di editor yang sama: email baru, <strong>Susun dengan AI</strong>, <strong>Kotak Keluar</strong>, kumpulan penjangkauan, dan Mail. Editor menampilkan pengirim dan penerima, subjek, pesan, dan tanda tangan di akhirnya."
+    ],
+    "steps": [
+      "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan, dan email tiba dengan format tersebut. Akun Gmail mengirim teks biasa, jadi editornya tidak punya bilah alat.",
+      "Periksa tanda tangan di bawah pesan. Itulah tanda tangan perusahaan dengan data Anda, persis seperti yang akan dikirim. Di Mail, sakelar di atasnya menghapusnya dari satu email."
+    ],
+    "after": [
+      "Pemilik atau admin organisasi menulis tanda tangan perusahaan, termasuk gambar, di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan perusahaan</strong> dan menyalakan <strong>Gunakan tanda tangan perusahaan</strong> untuk setiap alamat. Data Anda sendiri diisi di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Baca dan balas dalam bahasa apa pun",
     "text": [
