@@ -1,8 +1,9 @@
 # Focused verification gates
 
-Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
-exercises the Security doorway, code entry/correction and decision recovery at
-desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
+Connecting a program: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
+exercises the Programs tab's first-time steps and returning list, the code
+dialog's three steps with correction and decision recovery, the OAuth decision
+screen and the Apps doorway at desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
 `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` source aliases only in its own dev server;
 it does not add a production entry point. See [the dialog contract](../standards/paired-agents.md#personal-security-navigation).
 

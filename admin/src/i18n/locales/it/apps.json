@@ -542,5 +542,10 @@
     },
     "incompleteHelp": "Questo editor richiede metadati pubblici completi di strumenti e risorse, senza accesso a un account o modelli di prompt irrisolti. Chiedi all’editore un endpoint pubblico supportato nelle impostazioni di trasporto, poi verifica di nuovo. Le modifiche salvate restano disponibili; la classificazione può cambiare se il testo resta invariato.",
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
+  },
+  "programsDoorway": {
+    "title": "Usa Nessie da ChatGPT, Claude o un agente di programmazione",
+    "body": "Un programma di IA che usi già può lavorare in Nessie a tuo nome: leggere le tue board e i tuoi documenti, creare attività, scrivere bozze. Lo colleghi nelle tue impostazioni, non in questa pagina.",
+    "guide": "Come collegare un programma"
   }
 }

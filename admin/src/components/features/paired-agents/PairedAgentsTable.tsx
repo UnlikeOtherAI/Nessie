@@ -11,9 +11,9 @@ import {
 } from './paired-agent-presentation'
 
 /**
- * The fields both paired-agent lists share. The organisation view adds the
- * person whose account a credential borrows; the personal one does not, because
- * there the answer is always "you".
+ * The fields both lists of connected programs share. The organisation view
+ * adds the person whose account a program works as; the personal one does not,
+ * because there the answer is always "you".
  */
 export type PairedAgentRow = {
   createdAt: string
@@ -30,7 +30,8 @@ export type PairedAgentRow = {
 
 type PairedAgentsTableProps = {
   credentials: PairedAgentRow[]
-  emptyMessage: string
+  /** What an empty list says. The personal list is never drawn empty: its first-time steps stand there instead. */
+  emptyMessage?: string
   isLoading: boolean
   onOpen: (credentialId: string) => void
   onRevoke: (credentialId: string) => void

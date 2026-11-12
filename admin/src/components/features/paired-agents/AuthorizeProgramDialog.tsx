@@ -12,15 +12,15 @@ import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { otherTeamsInOrganization } from './authorization-team-steps'
-import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
+import { DecisionHeading, PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
 import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
 
 /**
  * A program signing in through OAuth — ChatGPT, Claude, Claude Code — lands
  * here with `?authorize=<request>`, sent by Nessie's authorize endpoint.
  *
- * The same decision the device dialog asks, on the same panel; what differs is
- * where the person goes next. Allow or Don't allow, the browser leaves for the
+ * The same decision the code dialog asks, under the same heading and on the
+ * same panel; what differs is where the person goes next. Allow or Don't allow, the browser leaves for the
  * program's own address with the answer on it, because the program is waiting
  * there and nothing on this page would tell it otherwise. The address's host
  * is named before the choice: the program's name is whatever it calls itself,
@@ -105,16 +105,11 @@ export const AuthorizeProgramDialog = ({
 
   return (
     <Dialog
-      // Nothing is asking any more when the request is gone, so nothing is
-      // described; the error says what happened instead.
-      // Described once there is a request to decide: a resumed approval
-      // loading after a team switch is not one.
-      {...(pending.data && !stepping ? { description: t('pairedAgents.authorizeDescription') } : {})}
       dismissDisabled={busy}
       onClose={onClose}
       open
       size="lg"
-      title={t('pairedAgents.authorizeTitle')}
+      title={t('pairedAgents.connectTitle')}
     >
       <div className="grid gap-4">
         {/* While stepping through teams the request is refreshed as each is
@@ -123,6 +118,11 @@ export const AuthorizeProgramDialog = ({
         {pending.isError && !leaving && !stepping ? (
           <FormError>{t('pairedAgents.invalidAuthorization')}</FormError>
         ) : null}
+
+        {/* Asked only while there is a request to decide: a resumed approval
+            loading after a team switch is not one, and a request that is gone
+            is explained by its error instead. */}
+        {pending.data && !progress && !leaving ? <DecisionHeading /> : null}
 
         {pending.data && !tenantReady ? (
           <p className="text-sm text-[color:var(--tx3)]">

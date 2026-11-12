@@ -4,10 +4,12 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useNavigate } from 'react-router-dom'
 import { ProjectBacklogTab } from '../../src/pages/project/ProjectBacklogTab'
 import { CustomAppDialog } from '../../src/components/features/apps/CustomAppDialog'
+import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
 import { PricingDialog } from '../../src/components/features/usage/PricingDialog'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { FooterSurface, footerClient } from './footer-surfaces'
 import { FocusSurfaces } from './focus-surfaces'
+import { OAUTH_REQUEST, programCredentials, programsIdentity } from './programs-fixture'
 import { PolicyPage } from '../../src/pages/PolicyPage'
 import { AnnouncementsPage } from '../../src/pages/AnnouncementsPage'
 import { CommsSavedRepliesPage } from '../../src/pages/comms/CommsSavedRepliesPage'
@@ -20,6 +22,8 @@ import '../../src/styles.css'
 
 await initializeLocalization()
 const surface = new URLSearchParams(location.search).get('surface') ?? 'policy'
+// Read once: the page strips its one-shot intents from the address after it loads.
+const programs = programCredentials(location.search)
 const stamp = '2026-10-02T10:00:00Z'
 const id = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`
 let failed = true
@@ -66,7 +70,8 @@ const client = {
       return { clientName: 'Fixture pairing program', credentialExpiresAt: '2027-01-01T10:00:00Z',
         requestedScopes: ['boards_read', 'boards_write', 'documents_read', 'documents_write'] }
     }
-    if (path === '/api/mcp/agent-access/credentials') return { credentials: [] }
+    if (path.startsWith('/api/mcp/agent-access/authorization?')) return OAUTH_REQUEST
+    if (path === '/api/mcp/agent-access/credentials') return { credentials: programs }
     throw new Error(`Unhandled ${path}`)
   },
   postPage: async (path: string, body: { spaceId: string; cursor?: string }) => {
@@ -118,7 +123,9 @@ const client = {
     throw new Error(`Unhandled ${path}`)
   },
 } as unknown as ApiClient
-const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], superAdmin: true },
+// Security names the account and the team a program would work in; the other surfaces need neither.
+const identity = surface === 'security' ? programsIdentity : { user: {} }
+const session = { token: null, me: { ...identity, user: { id: id(900), roleIds: ['owner'], superAdmin: true, ...identity.user },
   auth: { providerType: 'local-bootstrap' },
   context: { organizationId: id(901), projectId: id(801), teamId: id(902) } } } as never
 Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
@@ -135,6 +142,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter><TrackLocation /><LocalBackProvider><ShakeFeedbackProvider>
       <div className="admin-frame" style={{ height: '100dvh' }}>
         {['contacts', 'todos', 'workflow'].includes(surface) ? <FooterSurface surface={surface} /> : surface === 'backlog' ? <ProjectBacklogTab projectId={id(801)} /> : surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
+          : surface === 'apps' ? <div className="flex h-full flex-col"><IntegrationsShelf onBrowseAll={() => undefined} /></div>
           : surface === 'custom-app' ? <CustomAppDialog onAdded={() => undefined} onClose={() => undefined} open />
             : surface === 'pricing' ? <PricingDialog onClose={() => undefined} open replacing={null} serial={1} />
           : surface === 'focus' ? <FocusSurfaces />

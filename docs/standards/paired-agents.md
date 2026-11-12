@@ -157,7 +157,7 @@ The separately approved `website_tools` scope exposes the registered Site Agent'
 nine native WebMCP page tools as `nessie_site_<page-tool-name>`. `nessie_site_tools_describe`
 returns their shared argument schemas; `nessie_site_session_list` lists active hosted
 browsers the approving person may control in the selected team. The scope starts
-unticked in Settings → Security → Paired agents. It can read and operate a signed-in
+unticked on the decision screen (Your settings › Security › Programs). It can read and operate a signed-in
 website, including destructive page actions, but grants neither a browser nor a login.
 
 Open the hosted browser through the existing Browser surface or an agent's
@@ -414,67 +414,111 @@ configured origins of this same server and nothing else.
 
 ## The surface
 
-- `/settings/security`, its **Programs signed in as you** section — a
-  person's own. Leads with what a paired agent *is* and names the products
-  (Claude Code, Codex); the code entry is the fallback path, because most
-  arrivals come through `verification_uri_complete` with the code already in
-  the query, which the section reads and strips. Each program opens
-  `/settings/security/programs/:id`.
+- `/settings/security`, its **Programs signed in as you** tab — a person's
+  own, and the one home of this setup flow
+  ([setup flows](setup-flows.md)). It has two states:
 
-  `verification_uri` is the admin origin's `/settings/security`, and
-  `verification_uri_complete` is `/settings/security?code=<user_code>`
-  (`api/src/routes/mcp-agent-auth.ts`); an OAuth sign-in arrives as
-  `/settings/security?authorize=<request>` (`api/src/routes/mcp-agent-oauth.ts`),
-  and the same section ends with how to connect ChatGPT, Claude and Claude
-  Code: the MCP address to copy and a link to `nessie.works/docs/connect`,
-  which discovery's `resource_documentation` names. No older address forwards
-  here: a URI an agent printed before the page moved no longer resolves, and
-  that pairing is simply started again.
+  - **First time** (the list was read and holds no program of theirs): two
+    numbered steps stand where the table would be, with no table and no pager.
+    A lead names the products (ChatGPT, Claude, Claude Code, Codex) and says
+    the program works as the person. Step 1, **Add Nessie to the program**,
+    carries the MCP address to copy, a line each for ChatGPT and Claude, the
+    Claude Code command and the one link to `nessie.works/docs/connect`, which
+    discovery's `resource_documentation` names. Step 2, **Allow it here**,
+    says most programs open the decision themselves and ends in **Connect a
+    program** for one that shows a code instead.
+  - **Returning**: the list leads, **Connect a program** is the section's one
+    action, and the same two steps follow the list without repeating that
+    button. Each program opens `/settings/security/programs/:id`; its Back
+    returns to this tab.
+
+  A failed read of the list is not an empty list: it shows the error, never
+  the first-time steps.
+
+  The code entry is the fallback path, because most arrivals come through
+  `verification_uri_complete` with the code already in the query, which the
+  tab reads and strips. `verification_uri` is the admin origin's
+  `/settings/security`, and `verification_uri_complete` is
+  `/settings/security?code=<user_code>` (`api/src/routes/mcp-agent-auth.ts`);
+  an OAuth sign-in arrives as `/settings/security?authorize=<request>`
+  (`api/src/routes/mcp-agent-oauth.ts`). No older address forwards here: a
+  URI a program printed before the page moved no longer resolves, and that
+  connection is simply started again.
 - `/admin/security?tab=programs` (**Programs signed in as people**) — owner
-  and organisation admin. Every credential in the organisation, whose account
-  each borrows, and the pairing switch; each opens
-  `/admin/security/programs/:id`.
+  and organisation admin. Every program connected in the organisation, whose
+  account each works as, and the switch that lets people connect programs;
+  each opens `/admin/security/programs/:id`. It has no way to connect one:
+  that is the person's own act.
+- `/admin/apps` — a doorway, not a second home. Below the verified
+  integrations, **Use Nessie from ChatGPT, Claude or a coding agent** says what
+  this is and opens Your settings › Security on the Programs tab. It carries
+  no address, step or code field.
 
 **Do not call either of these "agent access".** Four other surfaces in the admin
 use "agent access" / "agents with access" to mean *which of Nessie's own agents
 may reach this resource* — the knowledge space dialog, the mailbox panel, the
 workflow-tool panel, the app detail view. This is the inverse, and the collision
 is not theoretical: it is what made the page unreadable to the person who owns
-the product. The vocabulary here is **pair**, **paired agent**, and
-**Allow / Don't allow** — never "approve", which belongs to `ApprovalRequest`.
+the product. The words a person reads here are **connect**, **program**,
+**code**, **Revoke** and **Allow / Don't allow** — never "approve" for this
+decision, which belongs to `ApprovalRequest`, and never pair, paired agent or
+credential, which are jargon to somebody doing this for the first time
+([setup flows](setup-flows.md) → "Words"). Identifiers, routes, tables, test
+ids and this standard's own prose keep the older names.
 
 ### Personal Security navigation
 
-The device-code dialog uses the shared `CodeInput`: typing converts lowercase
+**Connect a program** is a dialog of three steps under one `StepStrip`, each
+with a `StepHeading`: enter the code, choose what it may do, done. The first
+step says where a code comes from, says that ChatGPT, Claude and Claude Code
+never show one, and links the written guide. The second is the shared decision
+(`DecisionHeading` over `PairingDecision`), with the warning that the program's
+name is whatever it calls itself. The third names the program, says it carries
+on by itself and where it will be listed, and repeats what it may do; a refusal
+says the program was told to stop asking. A link's `?code=` opens on the second
+step with the first ticked, and a link whose code is refused comes back to the
+first step with the reason.
+
+The code step uses the shared `CodeInput`: typing converts lowercase
 letters to uppercase and advances one position; tapping a filled position
 selects it for replacement. Backspace, Delete and native keyboard deletion
 clear that position without moving later characters. Pasting a whole code
 works from any position, with or without the separator. Mobile autofill may
-deliver the whole code in one input event. The larger pairing fields fit in
+deliver the whole code in one input event. The larger code fields fit in
 two rows on a phone and one grouped row on a wider screen.
 
-An incomplete code makes no authorization lookup. Allow and Don't allow appear
-after a complete code resolves to a pending request, with the program and
-permissions available to review. Invalid and expired codes show an error;
-failed decisions preserve the code for retry. The shared dialog keeps the
-decision buttons outside its scrolling body. Closing before a request is
-loaded simply dismisses the dialog; it does not refuse an unknown request.
+A code is looked up only when it is whole and the person presses **Continue**
+(or Enter); typing makes no lookup. Allow and Don't allow appear on the second
+step, once the code resolved to a pending request, with the program and
+permissions available to review. An unknown, used or expired code says so
+under the boxes and what to do next; a check that failed for another reason
+says to try again; changing the code clears either. Failed decisions stay on
+the decision and keep the code for the retry. The shared dialog keeps its
+buttons outside its scrolling body. Closing before a request is loaded simply
+dismisses the dialog; it does not refuse an unknown request.
 
-Run the local headless `@nessie/admin test:e2e:agent-pairing` journey for
-desktop, tablet and phone typing, correction, paste, invalid-code recovery,
-decision failure/retry, Allow and Don't allow. Add `--webkit` to exercise
-WebKit. `NESSIE_PAIRING_ARTIFACTS_DIR` selects a durable screenshot directory;
-`--before` captures the same states against the base revision. This fixture
-uses the real Security entry point and controlled API responses; live client
-redemption remains a separate check. A device request appears in Programs only
+Run the local headless `@nessie/admin test:e2e:agent-pairing` journey at
+desktop, tablet and phone widths. It covers the first-time steps, the
+returning list and its single action, typing, correction, paste, a refused
+code, decision failure and retry, Allow, Don't allow, a linked code, the OAuth
+decision screen and the Apps doorway, and photographs each state. Add
+`--webkit` to exercise WebKit. `NESSIE_PAIRING_ARTIFACTS_DIR` selects a
+durable screenshot directory. The fixture's query switches are
+`programs=returning` (a list of three programs; without it the list is
+empty), `code=` and `authorize=` (the two arrivals) and `surface=apps` (the
+doorway); they are documented in
+`admin/e2e/navigation-forms/programs-fixture.ts`. This fixture uses the real
+Security entry point and controlled API responses; live client redemption
+remains a separate check. A device request appears in Programs only
 after its originating client redeems the approved device code before expiry.
 The runner enables `NESSIE_AGENT_PAIRING_E2E_FIXTURE=1` for source aliases in
 its own hot-reload server; ordinary production bundles keep their normal inputs.
 
 The personal Security page owns Devices and Programs tabs, including its
-`/admin/personal` mirror. Programs retains the self-only list and pairing
-review; `?code=` and `?authorize=` select Programs before their consumed
-intents open the device review or the OAuth consent Dialog, which share one
-decision panel (`PairingDecision`). Each active tab has one bottom pager. Local password changes
+`/admin/personal` mirror. Programs retains the self-only list and the
+decision; `?code=` and `?authorize=` select Programs before their consumed
+intents open the code dialog or the OAuth decision Dialog, which share one
+heading and one decision panel (`DecisionHeading`, `PairingDecision`).
+Devices has one bottom pager; Programs has one once it lists a program. Local password changes
 use the shared Dialog from the Security header; SSO passwords remain with the
 identity provider.

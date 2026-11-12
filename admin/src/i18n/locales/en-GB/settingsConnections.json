@@ -353,32 +353,31 @@
     "custom": "Custom provider"
   },
   "pairedAgents": {
-    "allowPairing": "Allow pairing",
-    "saveFailed": "That setting could not be saved. Nothing changed.",
-    "organisation": "Organisation",
-    "nothingPaired": "Nothing paired",
     "range": "{{start}}–{{end}} of {{total}}",
-    "description": "Pairing lets a member connect an outside agent — Claude Code, Codex, any MCP client — to their own account, which the agent then works as for ninety days.",
-    "allowed": "Members may pair outside agents today.",
-    "blocked": "Nobody can complete a new pairing. Credentials already issued keep working until they are revoked or expire — revoke them below if that is not what you want.",
-    "title": "Paired agents",
-    "empty": "Nothing paired. No member of this organisation has paired an outside agent.",
-    "revokeFailed": "That credential could not be revoked. It is still live.",
-    "programsTable": "Programs table",
+    "revokeFailed": "That program could not be revoked. It can still work as you. Try again.",
     "program": "Program",
     "status": "Status",
-    "pairAgent": "Pair an agent",
     "programsSignedInAsYou": "Programs signed in as you",
-    "pairDescription": "Claude Code, Codex and other programs, working in Nessie as you. A program reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here.",
-    "nothingPairedDescription": "Nothing paired yet. No program is holding a credential for your account.",
-    "connectApps": {
-      "title": "Connect ChatGPT or Claude",
-      "description": "An AI app needs only this address. It opens Nessie, where you choose what it may do and which teams it reaches, and then it is listed above.",
-      "address": "MCP server address",
-      "chatgpt": "ChatGPT: open Plugins, select +, then Add custom MCP server. Paste the address and choose OAuth.",
-      "claude": "Claude: open Customize › Connectors, then Add custom connector. Paste the address, and choose Register automatically if asked.",
-      "claudeCode": "Claude Code",
-      "guide": "Step-by-step for every app"
+    "loadFailed": "Your programs could not be loaded. Reload the page to try again.",
+    "connectProgram": "Connect a program",
+    "listDescription": "Each program works in Nessie as you and reaches only what you can reach. Open one to see what it may do. Revoke ends it at once.",
+    "guide": {
+      "lead": "You can use Nessie from ChatGPT, Claude, Claude Code, Codex or any other AI program that supports MCP, the standard such programs use to connect to other products.",
+      "worksAsYou": "A program you connect works in Nessie as you. It reaches only what you can reach, and it cannot publish a document by itself: that comes back to you to approve.",
+      "another": "Connect another program",
+      "add": {
+        "title": "Add Nessie to the program",
+        "text": "The program needs only this address. You never copy a key or a password.",
+        "address": "MCP server address",
+        "chatgpt": "ChatGPT: open <strong>Plugins</strong>, select the plus button, then <strong>Add custom MCP server</strong>. Paste the address and choose <strong>OAuth</strong>.",
+        "claude": "Claude: open <strong>Customize › Connectors</strong>, then <strong>Add custom connector</strong>. Paste the address, and choose <strong>Register automatically</strong> if asked.",
+        "claudeCode": "Claude Code command",
+        "guide": "Step-by-step for every program"
+      },
+      "allow": {
+        "title": "Allow it here",
+        "text": "Most programs then open Nessie by themselves, on a screen that asks what the program may do. Choose, and press <strong>Allow</strong>. If yours shows a code instead, press <strong>Connect a program</strong> and type it in."
+      }
     }
   },
   "models": {

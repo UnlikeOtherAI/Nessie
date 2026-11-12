@@ -353,32 +353,31 @@
     "custom": "Benutzerdefinierter Anbieter"
   },
   "pairedAgents": {
-    "allowPairing": "Kopplung zulassen",
-    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Es hat sich nichts geändert.",
-    "organisation": "Organisation",
-    "nothingPaired": "Nichts gepaart",
     "range": "{{start}}–{{end}} von {{total}}",
-    "description": "Durch die Kopplung kann ein Mitglied einen externen Agenten — Claude Code, Codex oder einen beliebigen MCP-Client — mit dem eigenen Konto verbinden. Der Agent handelt dann neunzig Tage lang im Namen des Mitglieds.",
-    "allowed": "Mitglieder können heute externe Agenten koppeln.",
-    "blocked": "Niemand kann eine neue Kopplung abschließen. Bereits ausgestellte Zugangsdaten bleiben aktiv, bis sie widerrufen werden oder ablaufen. Wenn Sie das verhindern möchten, widerrufen Sie sie unten.",
-    "title": "Gepaarte Agenten",
-    "empty": "Nichts gepaart. Kein Mitglied dieser Organisation hat einen externen Agenten gepaart.",
-    "revokeFailed": "Diese Berechtigung konnte nicht widerrufen werden. Es ist immer noch live.",
-    "programsTable": "Programmtabelle",
+    "revokeFailed": "Das Programm konnte nicht widerrufen werden. Es kann weiterhin in Ihrem Namen arbeiten. Versuchen Sie es erneut.",
     "program": "Programm",
     "status": "Status",
-    "pairAgent": "Agent koppeln",
     "programsSignedInAsYou": "Als Sie angemeldete Programme",
-    "pairDescription": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr, und kann kein Dokument selbst veröffentlichen — dafür ist Ihre Genehmigung nötig. Hier gewährte Zugriffe können Sie hier jederzeit entziehen.",
-    "nothingPairedDescription": "Noch ist nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto.",
-    "connectApps": {
-      "title": "ChatGPT oder Claude verbinden",
-      "description": "Eine KI-App braucht nur diese Adresse. Sie öffnet Nessie, wo Sie festlegen, was sie darf und welche Teams sie erreicht; danach steht sie in der Liste oben.",
-      "address": "Adresse des MCP-Servers",
-      "chatgpt": "ChatGPT: Fügen Sie unter Plugins einen eigenen MCP-Server hinzu, fügen Sie die Adresse ein und wählen Sie OAuth.",
-      "claude": "Claude: Fügen Sie unter Konnektoren einen eigenen Konnektor hinzu und fügen Sie die Adresse ein. Wählen Sie bei Nachfrage die automatische Registrierung.",
-      "claudeCode": "Claude Code",
-      "guide": "Schritt für Schritt für jede App"
+    "loadFailed": "Ihre Programme konnten nicht geladen werden. Laden Sie die Seite neu.",
+    "connectProgram": "Programm verbinden",
+    "listDescription": "Jedes Programm arbeitet in Nessie in Ihrem Namen und erreicht nur, was Sie erreichen. Öffnen Sie eines, um zu sehen, was es darf. Widerrufen beendet es sofort.",
+    "guide": {
+      "lead": "Sie können Nessie aus ChatGPT, Claude, Claude Code, Codex oder jedem anderen KI-Programm nutzen, das MCP unterstützt, den Standard, über den sich solche Programme mit anderen Produkten verbinden.",
+      "worksAsYou": "Ein Programm, das Sie verbinden, arbeitet in Nessie in Ihrem Namen. Es erreicht nur, was Sie erreichen, und kann kein Dokument selbst veröffentlichen: Das kommt zur Freigabe zu Ihnen zurück.",
+      "another": "Weiteres Programm verbinden",
+      "add": {
+        "title": "Nessie zum Programm hinzufügen",
+        "text": "Das Programm braucht nur diese Adresse. Sie kopieren nie einen Schlüssel oder ein Passwort.",
+        "address": "Adresse des MCP-Servers",
+        "chatgpt": "ChatGPT: Öffnen Sie <strong>Plugins</strong>, wählen Sie die Plus-Schaltfläche und dann <strong>Benutzerdefinierten MCP-Server hinzufügen</strong>. Fügen Sie die Adresse ein und wählen Sie <strong>OAuth</strong>.",
+        "claude": "Claude: Öffnen Sie <strong>Anpassen › Konnektoren</strong> und dann <strong>Benutzerdefinierten Konnektor hinzufügen</strong>. Fügen Sie die Adresse ein und wählen Sie bei Nachfrage <strong>Automatisch registrieren</strong>.",
+        "claudeCode": "Befehl für Claude Code",
+        "guide": "Schritt für Schritt für jedes Programm"
+      },
+      "allow": {
+        "title": "Hier erlauben",
+        "text": "Die meisten Programme öffnen Nessie dann selbst, auf einem Bildschirm, der fragt, was das Programm darf. Wählen Sie aus und drücken Sie <strong>Erlauben</strong>. Zeigt Ihr Programm stattdessen einen Code, drücken Sie <strong>Programm verbinden</strong> und geben Sie ihn ein."
+      }
     }
   },
   "models": {
