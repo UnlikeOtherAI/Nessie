@@ -52,6 +52,9 @@ use today's filters or latest source dataset. Archived-project reads retain
 their pinned dataset and frozen source presentation. Reads recheck after
 storage yields; snapshot capture rechecks the widget and presentation under
 the dashboard/widget locks.
+Snapshot reads also recheck the recipient and current container after a storage
+failure. A revoked recipient receives no frozen definition or error projection;
+an admitted recipient still receives the existing unreadable-dataset state.
 
 ## Legacy inventory and deployment hold
 

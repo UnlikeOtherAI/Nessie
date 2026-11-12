@@ -18,6 +18,7 @@ import { canAccessAttachment } from '../src/services/attachment-access.js'
 import { applyDashboardDelta } from '../src/services/dashboard-deltas.js'
 import { prepareStaticSourceAuthority, consumeStaticSourceAuthority } from '../src/services/dashboard-static-authority.js'
 import { dashboardTransactionContext } from '../src/services/dashboards.js'
+import { DashboardAccessError } from '../src/access.js'
 import { fixture as uoaFixture } from './dashboard-authority-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -92,7 +93,8 @@ dbTest('private import publishes results, never raw data; filters freeze and lay
       { organizationId: organization.id, teamId: team.id, userId: viewer.id }), false)
   }
   await assert.rejects(addWidget(reader, { dashboardId: dashboard.id, definition }))
-  await applyDashboardDelta(reader, { dashboardId: dashboard.id, schemaVersion: 1, mutationId: randomUUID(), baseRevision: dashboard.revision,
+  await applyDashboardDelta(reader, { dashboardId: dashboard.id, schemaVersion: 1,
+    mutationId: randomUUID(), baseRevision: dashboard.revision,
     operations: [{ type: 'set_layout', layout: { lg: [], md: [], sm: [] } }] })
   const latest = await prisma.dashboard.findUniqueOrThrow({ where: { id: dashboard.id } })
   await assert.rejects(applyDashboardDelta(reader, { dashboardId: dashboard.id, schemaVersion: 1, mutationId: randomUUID(),
@@ -102,6 +104,23 @@ dbTest('private import publishes results, never raw data; filters freeze and lay
   assert.deepEqual((await loadSnapshotProjection(reader, snapshot.id, loadDataset)).dataset?.rows, [{ category: 'A', value: 30 }])
   assert.deepEqual((await loadWidgetProjection(reader, { widgetId: widget.id, loadDataset })).dataset?.rows,
     [{ category: 'B', value: 99 }])
+  for (const storageFails of [false, true]) {
+    await assert.rejects(loadSnapshotProjection(reader, snapshot.id, async id => {
+      const data = await loadDataset(id)
+      await prisma.dashboardGrant.updateMany({ where: { organizationId: organization.id,
+        resourceType: 'dashboard', resourceId: dashboard.id, subjectType: 'user', subjectId: viewer.id,
+      }, data: { revokedAt: new Date() } })
+      if (storageFails) throw new Error('fixture storage failure after recipient revocation')
+      return data
+    }), DashboardAccessError)
+    await grantDashboardAccess(author, { dashboardId: dashboard.id,
+      subjectType: 'user', subjectId: viewer.id, level: 'edit' })
+    assert.deepEqual((await loadSnapshotProjection(reader, snapshot.id, loadDataset)).dataset?.rows,
+      [{ category: 'A', value: 30 }])
+  }
+  assert.equal((await loadSnapshotProjection(reader, snapshot.id, async () => {
+    throw new Error('fixture storage failure while still authorised')
+  })).errorCode, 'DATASET_UNREADABLE')
   const placement = await prisma.dashboardEmbedPlacement.create({ data: { organizationId: organization.id,
     mode: 'static', widgetSnapshotId: snapshot.id, targetType: 'message', targetId: randomUUID(), createdBy: owner.id } })
   assert.deepEqual(await resolveEmbedForViewer(reader, { embedId: placement.id }), { visible: false })

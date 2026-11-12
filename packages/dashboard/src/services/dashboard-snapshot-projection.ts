@@ -75,20 +75,33 @@ export const loadSnapshotProjection = async (
   const definition = readStoredWidgetSpec(snapshot.spec)
   if (!definition || definition.sourceId !== datasetOwner.sourceId) return { ...base, state: 'unsupported' }
 
+  let raw: ReturnType<typeof DashboardDatasetSchema.parse> | null = null
   try {
-    const raw = DashboardDatasetSchema.parse(await loadDataset(snapshot.dataset.attachmentId))
-    await assertDashboardSourcesReadableForViewer(context, {
-      id: snapshot.dashboardId, organizationId: context.actor.organizationId, projectId: owner.projectId,
-    }, [datasetOwner.sourceId])
-    const dataset = applyPresentationFilters(raw, definition.sourceId, frozenPresentation.data)
-    return {
-      ...base,
-      definition,
-      dataset: projectDashboardResult(definition, dataset),
-      state: dataset.rows.length === 0 ? 'empty' : 'fresh',
-      fetchedAt: dataset.fetchedAt,
-    }
+    raw = DashboardDatasetSchema.parse(await loadDataset(snapshot.dataset.attachmentId))
   } catch {
-    return { ...base, definition, state: 'error', errorCode: 'DATASET_UNREADABLE' }
+    // Storage failure does not bypass the final permission check below.
+  }
+  // Storage can yield while the recipient's grant, container or selected team changes.
+  // Keep admission outside the storage catch: denial must not disclose even the frozen spec.
+  await assertDashboardAccess({ ...context, resource: { type: 'widget_snapshot', id: snapshotId }, capability: 'view' })
+  const currentOwner = await context.prisma.dashboard.findFirst({
+    where: { id: snapshot.dashboardId, organizationId: context.actor.organizationId },
+    select: { projectId: true, presentation: true },
+  })
+  if (!currentOwner) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
+  await assertDashboardContentReadable(context, {
+    id: snapshot.dashboardId, organizationId: context.actor.organizationId, ...currentOwner,
+  })
+  await assertDashboardSourcesReadableForViewer(context, {
+    id: snapshot.dashboardId, organizationId: context.actor.organizationId, projectId: currentOwner.projectId,
+  }, [datasetOwner.sourceId])
+  if (!raw) return { ...base, definition, state: 'error', errorCode: 'DATASET_UNREADABLE' }
+  const dataset = applyPresentationFilters(raw, definition.sourceId, frozenPresentation.data)
+  return {
+    ...base,
+    definition,
+    dataset: projectDashboardResult(definition, dataset),
+    state: dataset.rows.length === 0 ? 'empty' : 'fresh',
+    fetchedAt: dataset.fetchedAt,
   }
 }
