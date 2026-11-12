@@ -27,7 +27,8 @@ import { agentPairingAllowed } from '@nessie/schemas'
 const orgPairedAgentsListStore = createListPageStore()
 
 /**
- * Every paired agent in the organisation, and whether pairing happens at all.
+ * Every program connected in the organisation, and whether connecting one
+ * happens at all.
  *
  * This surface exists because the personal one is deliberately self-only, and
  * that left a real hole: any member could hand a ninety-day credential that
@@ -35,10 +36,12 @@ const orgPairedAgentsListStore = createListPageStore()
  * organisation had a list of those, a way to end one, or a way to say no. A
  * product that ships an Audit log and a Policy page cannot also ship that.
  *
- * It is a governance view, not a management one. It shows that a credential
- * exists, whose account it borrows, what it can reach and whether it is live —
- * and it can revoke. It deliberately does not show token prefixes: an owner
- * needs to end somebody's credential, not to tell two of them apart.
+ * It is a governance view, not a management one. It shows that a program is
+ * connected, whose account it works as, what it can reach and whether it is
+ * live, and it can revoke. It deliberately does not show token prefixes: an
+ * owner needs to end somebody's connection, not to tell two of them apart.
+ * Connecting a program is the person's own act, on their Security page
+ * (docs/standards/setup-flows.md), so this page has no way to add one.
  */
 const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('settings')
@@ -95,7 +98,8 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
         <PaginationFooter
           canNext={page < totalPages - 1}
           canPrevious={page > 0}
-          label={rows.length === 0 ? t('pairedAgents.nothingPaired') : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, total: rows.length })}
+          label={rows.length === 0 ? t('pairedAgents.nothingPaired')
+            : t('pairedAgents.range', { start: rangeStart, end: rangeEnd, count: rows.length })}
           onPageChange={setRequestedPage}
           onPageSizeChange={(next) => {
             setPageSize(next)

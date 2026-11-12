@@ -353,32 +353,31 @@
     "custom": "Fornitore personalizzato"
   },
   "pairedAgents": {
-    "allowPairing": "Consenti l'accoppiamento",
-    "saveFailed": "Impossibile salvare l'impostazione. Niente è cambiato.",
-    "organisation": "Organizzazione",
-    "nothingPaired": "Niente accoppiato",
     "range": "{{start}}–{{end}} di {{total}}",
-    "description": "L’associazione consente a un membro di collegare un agente esterno — Claude Code, Codex o qualsiasi client MCP — al proprio account. L’agente può agire a suo nome per novanta giorni.",
-    "allowed": "I membri possono accoppiare agenti esterni oggi.",
-    "blocked": "Nessuno può completare una nuova associazione. Le credenziali già rilasciate restano attive finché non vengono revocate o scadono. Per disattivarle, revocale qui sotto.",
-    "title": "Agenti accoppiati",
-    "empty": "Niente accoppiato. Nessun membro di questa organizzazione ha accoppiato un agente esterno.",
-    "revokeFailed": "Quella credenziale non poteva essere revocata. È ancora in diretta.",
-    "programsTable": "Tabella dei programmi",
+    "revokeFailed": "Impossibile revocare il programma. Può ancora lavorare a tuo nome. Riprova.",
     "program": "Programma",
     "status": "Stato",
-    "pairAgent": "Abbina un agente",
     "programsSignedInAsYou": "Programmi connessi come te",
-    "pairDescription": "Claude Code, Codex e altri programmi usano Nessie per tuo conto. Un programma ha esattamente i tuoi stessi accessi, mai di più, e non può pubblicare un documento da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
-    "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account.",
-    "connectApps": {
-      "title": "Collegare ChatGPT o Claude",
-      "description": "A un’app di IA basta questo indirizzo. Apre Nessie, dove scegli cosa può fare e quali team raggiunge, e poi compare nell’elenco qui sopra.",
-      "address": "Indirizzo del server MCP",
-      "chatgpt": "ChatGPT: in Plugin aggiungi un server MCP personalizzato, incolla l’indirizzo e scegli OAuth.",
-      "claude": "Claude: in Connettori aggiungi un connettore personalizzato e incolla l’indirizzo. Se te lo chiede, scegli la registrazione automatica.",
-      "claudeCode": "Claude Code",
-      "guide": "Passo per passo per ogni app"
+    "loadFailed": "Impossibile caricare i tuoi programmi. Ricarica la pagina.",
+    "connectProgram": "Collega un programma",
+    "listDescription": "Ogni programma lavora in Nessie a tuo nome e raggiunge solo ciò che raggiungi tu. Aprine uno per vedere cosa può fare. Revoca lo termina subito.",
+    "guide": {
+      "lead": "Puoi usare Nessie da ChatGPT, Claude, Claude Code, Codex o qualsiasi altro programma di IA che supporta MCP, lo standard con cui questi programmi si collegano ad altri prodotti.",
+      "worksAsYou": "Un programma che colleghi lavora in Nessie a tuo nome. Raggiunge solo ciò che raggiungi tu e non può pubblicare un documento da solo: la pubblicazione torna a te per l’approvazione.",
+      "another": "Collega un altro programma",
+      "add": {
+        "title": "Aggiungi Nessie al programma",
+        "text": "Al programma serve solo questo indirizzo. Non copi mai una chiave né una password.",
+        "address": "Indirizzo del server MCP",
+        "chatgpt": "ChatGPT: apri <strong>Plugin</strong>, seleziona il pulsante più, poi <strong>Aggiungi server MCP personalizzato</strong>. Incolla l’indirizzo e scegli <strong>OAuth</strong>.",
+        "claude": "Claude: apri <strong>Personalizza › Connettori</strong>, poi <strong>Aggiungi connettore personalizzato</strong>. Incolla l’indirizzo e, se te lo chiede, scegli <strong>Registra automaticamente</strong>.",
+        "claudeCode": "Comando per Claude Code",
+        "guide": "Passo per passo per ogni programma"
+      },
+      "allow": {
+        "title": "Consentilo qui",
+        "text": "Poi la maggior parte dei programmi apre Nessie da sola, su una schermata che chiede cosa può fare il programma. Scegli e premi <strong>Consenti</strong>. Se il tuo mostra invece un codice, premi <strong>Collega un programma</strong> e inseriscilo."
+      }
     }
   },
   "models": {

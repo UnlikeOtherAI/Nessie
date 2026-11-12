@@ -20,6 +20,7 @@ import { Icon } from '../../primitives/icons'
 import { PageBody, Section } from '../../shared/PageBody'
 import type { IntegrationSlug } from '@nessie/schemas'
 import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
+import { ProgramsDoorway } from './ProgramsDoorway'
 import { appText } from '../../../i18n/apps'
 
 const integrationGroupText = (group: string): string => appText(`integrations.groups.${group}`)
@@ -92,6 +93,9 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
         </ul>
       </Section>
     ))}
+    {/* The other direction: an AI program working in Nessie is connected in
+        the person's own settings, and this is the way there. */}
+    <ProgramsDoorway />
     <p className="text-sm text-[color:var(--tx2)]">
       {appText('integrations.footerLead')}{' '}
       <button className="text-[color:var(--lnk)] hover:underline" onClick={onBrowseAll} type="button">

@@ -542,5 +542,10 @@
     },
     "incompleteHelp": "Cet éditeur exige des métadonnées publiques complètes sur les outils et ressources, sans accès à un compte ni modèles de prompt non résolus. Demandez à l’éditeur un point d’accès public pris en charge dans les paramètres de transport, puis vérifiez à nouveau. Les modifications enregistrées restent disponibles ; le classement peut changer si le texte reste identique.",
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
+  },
+  "programsDoorway": {
+    "title": "Utiliser Nessie depuis ChatGPT, Claude ou un agent de programmation",
+    "body": "Un programme d’IA que vous utilisez déjà peut travailler dans Nessie en votre nom : lire vos tableaux et vos documents, créer des tâches, rédiger des brouillons. Vous le connectez dans vos propres paramètres, pas sur cette page.",
+    "guide": "Comment connecter un programme"
   }
 }

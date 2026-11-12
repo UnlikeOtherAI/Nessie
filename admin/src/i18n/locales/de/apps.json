@@ -542,5 +542,10 @@
     },
     "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
+  },
+  "programsDoorway": {
+    "title": "Nessie aus ChatGPT, Claude oder einem Coding-Agenten nutzen",
+    "body": "Ein KI-Programm, das Sie bereits nutzen, kann in Nessie in Ihrem Namen arbeiten: Ihre Boards und Dokumente lesen, Aufgaben anlegen, Entwürfe schreiben. Sie verbinden es in Ihren eigenen Einstellungen, nicht auf dieser Seite.",
+    "guide": "So verbinden Sie ein Programm"
   }
 }

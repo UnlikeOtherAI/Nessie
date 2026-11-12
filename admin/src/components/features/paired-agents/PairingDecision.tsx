@@ -5,6 +5,7 @@ import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Checkbox } from '../../primitives/Checkbox'
+import { StepHeading } from '../../shared/StepHeading'
 import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
 
 /**
@@ -24,9 +25,10 @@ export const useGrantedScopes = (requested: AgentAccessScope[]) => {
 }
 
 /**
- * The server refuses a pairing with no active project and team, and it used to
- * do so only after the click. Saying it up front costs a person nothing;
- * finding out by pressing Allow costs them the guess about what went wrong.
+ * The server refuses to connect a program with no active project and team, and
+ * it used to do so only after the click. Saying it up front costs a person
+ * nothing; finding out by pressing Allow costs them the guess about what went
+ * wrong.
  */
 export const usePairingTenantReady = (): boolean => {
   const { me } = useAuthSession()
@@ -34,12 +36,22 @@ export const usePairingTenantReady = (): boolean => {
 }
 
 /**
+ * What the decision asks, above its panel. Both ways a program arrives read
+ * it, so the code dialog's second step and the screen ChatGPT or Claude opens
+ * are the same question in the same words.
+ */
+export const DecisionHeading = () => {
+  const { t } = useTranslation('settings')
+  return <StepHeading text={t('pairedAgents.decide.text')} title={t('pairedAgents.decide.title')} />
+}
+
+/**
  * What a person decides when a program asks to work as them: who is asking,
  * until when, and which of the asked-for permissions to grant.
  *
- * One panel for both ways a program asks — a device code typed on the Programs
- * page, or ChatGPT or Claude sending the browser here to sign in — because it
- * is one decision. `note` is the one line that differs: what the person can
+ * One panel for both ways a program asks — a code typed on the Programs page,
+ * or ChatGPT or Claude sending the browser here to sign in — because it is one
+ * decision. `note` is the one line that differs: what the person can
  * check that the program's own name cannot tell them, so it comes first.
  */
 export const PairingDecision = ({

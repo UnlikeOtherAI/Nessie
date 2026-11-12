@@ -542,5 +542,10 @@
     },
     "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
+  },
+  "programsDoorway": {
+    "title": "Use Nessie from ChatGPT, Claude or a coding agent",
+    "body": "An AI program you already use can work in Nessie as you: read your boards and documents, create tasks, write drafts. You connect it in your own settings, not on this page.",
+    "guide": "How to connect a program"
   }
 }

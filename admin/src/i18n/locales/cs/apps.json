@@ -543,5 +543,10 @@
     },
     "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
+  },
+  "programsDoorway": {
+    "title": "Používejte Nessie z ChatGPT, Claude nebo programovacího agenta",
+    "body": "AI program, který už používáte, může v Nessie pracovat vaším jménem: číst vaše nástěnky a dokumenty, vytvářet úkoly, psát koncepty. Připojíte ho ve svém vlastním nastavení, ne na této stránce.",
+    "guide": "Jak připojit program"
   }
 }
