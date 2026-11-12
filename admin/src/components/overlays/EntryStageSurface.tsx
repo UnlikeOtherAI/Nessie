@@ -33,7 +33,7 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
   actions: ReactNode
   /** The document was told to leave. If it never does, the card offers a reload. */
   departing: boolean
-  /** The card has come down. */
+  /** No gate took the wait up within the grace: it is over, and the card is coming down. */
   onSettled: () => void
 }) => {
   const { t } = useTranslation('shell')
@@ -49,14 +49,16 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
 
   useEffect(() => {
     if (phase === 'grace') {
-      const timer = window.setTimeout(() => setPhase('fade'), ENTRY_STAGE_GRACE_MS)
+      const timer = window.setTimeout(() => {
+        onSettled()
+        setPhase('fade')
+      }, ENTRY_STAGE_GRACE_MS)
       return () => window.clearTimeout(timer)
     }
     if (phase === 'fade') {
       const timer = window.setTimeout(() => setPhase('hidden'), ENTRY_STAGE_FADE_MS)
       return () => window.clearTimeout(timer)
     }
-    if (phase === 'hidden') onSettled()
     return undefined
   }, [onSettled, phase])
 
@@ -82,7 +84,7 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
   const message = worded ? t('tenantPortal.openingTeam') : null
   const wayOut = slow && phase === 'shown'
     ? actions ?? (departing ? (
-        <button className="admin-button admin-button-secondary" onClick={() => window.location.reload()} type="button">
+        <button className="admin-button admin-button-primary" onClick={() => window.location.reload()} type="button">
           {t('tenantPortal.tryAgain')}
         </button>
       ) : null)

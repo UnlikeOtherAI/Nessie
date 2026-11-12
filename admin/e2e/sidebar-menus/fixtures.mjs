@@ -347,6 +347,12 @@ export const createSidebarMenuFixtures = ({
     if (path === '/api/auth/providers' || path === '/api/presence') return []
     if (path === '/api/auth/accounts') return { accounts: [] }
     if (path === '/api/organizations/current') return null
+    // The startup appearance gate refuses anything but a whole answer, and
+    // without one no screen mounts.
+    if (path === '/api/themes') {
+      return { themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie',
+        canManageOrganization: false, canManageTeam: false }
+    }
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
     if (path === '/api/channels') return channelList

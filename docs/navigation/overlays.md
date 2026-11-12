@@ -52,10 +52,14 @@ is `inert` through its provider. It owns no Back and is never dismissed.
 A wait that covers a screen somebody was using — a team picked in the switcher
 or on an organisation's root — also opens a `blocking` overlay through
 `useOverlay` (`layouts/admin-shell/TeamOpeningOverlay.tsx`). That overlay
-draws nothing; it is what traps focus, refuses Back and Escape while the
-switch is in flight, and returns focus to the picker if it is refused. On the
-undecorated desktop window the frame's controls are drawn one above the
-stage, so the window can be moved and closed during a wait.
+draws nothing; it is what traps focus, refuses Escape while the switch is in
+flight, and returns focus to the picker if it is refused. It registers no
+Back: it sits above the router, and the screen whose Back it would guard is
+inert beneath the stage. It closes once the document is leaving, so the
+stage's late Try again is within reach of the keyboard. On the undecorated
+desktop window the frame's controls are drawn at
+`calc(var(--layer-entry-stage) + 1)`, the one value derived from the scale
+rather than named on it, so the window can be moved and closed during a wait.
 
 ### Every overlay leaves the page tree
 

@@ -350,7 +350,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     const switching = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/uoa/team')
     await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).click()
     await switching
-    await page.locator('.entry-stage .team-opening__card').waitFor()
+    await page.locator('.entry-stage [role="status"]').waitFor({ state: 'attached' })
     await shot('switch-handoff-opening')
     const switchDocument = documents.length
     releaseExchange()

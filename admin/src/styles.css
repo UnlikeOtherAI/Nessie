@@ -8432,9 +8432,9 @@ select.admin-input.admin-input-compact {
 
 .team-opening__teams > li {
   display: flex;
-  flex: 1 1 7rem;
+  /* Two to a row in the card at phone width, and every row the same. */
+  flex: 0 1 8.25rem;
   min-width: 0;
-  max-width: 9rem;
 }
 
 .team-opening__team {

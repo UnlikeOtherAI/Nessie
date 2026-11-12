@@ -1,10 +1,9 @@
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EntryRefusal } from '../components/primitives/EntryCard'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
 import { EntryHold } from '../providers/EntryStageProvider'
-import { TenantSignInButton } from './tenant/tenant-brand'
+import { useTenantWaitSignIn } from './tenant/tenant-brand'
 
 /**
  * What the appearance providers show in place of screens whose theme or
@@ -22,9 +21,7 @@ export const AppearancePending = ({ error = false, onRetry }: { error?: boolean;
   const { t } = useTranslation(['common', 'shell'])
   const { data: host } = useTenantHost()
   const arriving = Boolean(useOptionalAuthSession()?.incomingEntry?.isPending())
-  const signInOrigin = host?.kind ? host.signInOrigin : undefined
-  const signIn = useMemo(() => (signInOrigin === undefined || arriving
-    ? undefined : <TenantSignInButton signInOrigin={signInOrigin} />), [arriving, signInOrigin])
+  const signIn = useTenantWaitSignIn(host?.kind ? host.signInOrigin : undefined, arriving)
   if (!error) return <EntryHold wordless actions={signIn} />
   return (
     <EntryRefusal message={t('forms.serviceUnavailable', { ns: 'common' })}>

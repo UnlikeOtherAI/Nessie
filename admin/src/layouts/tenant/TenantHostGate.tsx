@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -14,7 +14,7 @@ import { useTheme } from '../../providers/ThemeProvider'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
-import { TenantSignInButton } from './tenant-brand'
+import { TenantSignInButton, useTenantWaitSignIn } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
@@ -213,9 +213,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     : null
   // A known tenant keeps its sign-in within reach of a wait that has run
   // long, except while an arriving entry is still being redeemed.
-  const signInOrigin = data?.kind ? data.signInOrigin : undefined
-  const signIn = useMemo(() => (signInOrigin === undefined || arrivingWithHandoff
-    ? undefined : <TenantSignInButton signInOrigin={signInOrigin} />), [arrivingWithHandoff, signInOrigin])
+  const signIn = useTenantWaitSignIn(data?.kind ? data.signInOrigin : undefined, arrivingWithHandoff)
 
   const waiting = render === 'resolving' || render === 'waiting'
   useEffect(() => {

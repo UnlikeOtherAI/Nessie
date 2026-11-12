@@ -131,18 +131,43 @@ test('gates that hand over to one another share one card, which fades off the ap
   } finally { await page.close() }
 })
 
-test('a hold raised during the fade brings the same card straight back', async () => {
+test('a hold raised during the fade brings the same card straight back, for a wait of its own', async () => {
   const page = await stageDocument()
   const { h, render, stage, surface } = page
   try {
-    await render(h(stage.EntryHold))
+    await render(h(stage.EntryHold, { identity: DESIGN }))
     const card = page.card()
     await render(null)
     await page.advance(surface.ENTRY_STAGE_GRACE_MS)
     assert.equal(card?.getAttribute('data-leaving'), 'true')
-    await render(h(stage.EntryHold))
+    assert.equal(card?.querySelector('h1')?.textContent, 'Design', 'the card fades saying what it said')
+    // Somebody picks another team before the card has gone.
+    await render(h(stage.EntryHold, { identity: SALES }))
     assert.equal(page.card(), card)
     assert.equal(card?.getAttribute('data-leaving'), null)
+    assert.equal(card?.querySelector('h1')?.textContent, 'Sales', 'the wait that is over does not name the next')
+  } finally { await page.close() }
+})
+
+test('a wait that ends gives the screen back before anything that closes with it returns focus', async () => {
+  const page = await stageDocument()
+  const { dom, h, render, stage } = page
+  const { useEffect } = await import('react')
+  const covered = () => dom.window.document.getElementById('switch')!.closest('[inert]') !== null
+  const seen: boolean[] = []
+  // An overlay returns focus in its effect cleanup (hooks/useModalA11y.ts),
+  // and a browser refuses to focus anything that is still inert.
+  const Closing = () => {
+    useEffect(() => () => { seen.push(covered()) }, [])
+    return null
+  }
+  const app = (waiting: boolean) => [h('button', { id: 'switch', key: 'app', type: 'button' }, 'Switch team'),
+    waiting ? h(stage.EntryHold, { key: 'hold' }) : null, waiting ? h(Closing, { key: 'closing' }) : null]
+  try {
+    await render(app(true))
+    assert.equal(covered(), true)
+    await render(app(false))
+    assert.deepEqual(seen, [false])
   } finally { await page.close() }
 })
 

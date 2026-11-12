@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 
-import { EntryHold } from '../../providers/EntryStageProvider'
+import { EntryHold, useEntryDeparting } from '../../providers/EntryStageProvider'
 import { TeamOpeningOverlay } from './TeamOpeningOverlay'
 import { useTeamOpening } from './useTeamOpening'
 
@@ -20,15 +20,20 @@ const TeamOpeningContext = createContext<TeamOpening | null>(null)
  * that, so the attempt lives here and not in the picker. For as long as it
  * runs it holds the entry stage, naming the team that was picked, and owns
  * focus over the screen the card covers.
+ *
+ * Once the document is leaving, that screen is gone and the focus owner goes
+ * with it: if the browser never leaves, the card's own Try again has to be
+ * within reach of the keyboard.
  */
 export const TeamOpeningProvider = ({ children }: { children: ReactNode }) => {
-  const opening = useTeamOpening()
+  const departing = useEntryDeparting()
+  const opening = useTeamOpening(departing)
   return (
     <TeamOpeningContext.Provider value={opening}>
       {children}
       {opening.openingTeam ? <>
         <EntryHold identity={{ name: opening.openingTeam.name, imageUrl: opening.openingTeam.imageUrl }} />
-        <TeamOpeningOverlay />
+        {departing ? null : <TeamOpeningOverlay />}
       </> : null}
     </TeamOpeningContext.Provider>
   )
