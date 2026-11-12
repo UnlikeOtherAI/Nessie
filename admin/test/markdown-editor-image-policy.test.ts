@@ -50,6 +50,15 @@ test('the mounted editor shares the reader image policy without changing stored 
     assert.ok(saved.includes(`![Unknown author](${remote})`))
     assert.ok(saved.includes(`![Agent picture](${remote}?agent=1)`))
     assert.ok(saved.includes(`![Uploaded](${attachment})`))
+    const clipboard = new view.dom.window.DOMParser().parseFromString(editor.getHTML(), 'text/html')
+    const copiedImages = [...clipboard.querySelectorAll('img')]
+    assert.equal(copiedImages.length, 3)
+    assert.deepEqual(copiedImages.map(image => image.getAttribute('data-markdown-image-src')),
+      [remote, remote + '?agent=1', attachment])
+    assert.ok(copiedImages.every(image => !image.hasAttribute('src') && !image.hasAttribute('srcset')),
+      'fallback and clipboard HTML cannot bypass the React image policy')
+    await act(async () => { editor.commands.setContent(editor.getHTML()); await settle() })
+    assert.equal(serializeEditorMarkdown(editor), saved, 'pasting the inert HTML retains each original URL')
     await act(async () => { editor!.commands.setContent(saved, { contentType: 'markdown' }); await settle() })
     assert.equal(serializeEditorMarkdown(editor), saved)
     assert.equal(doc.querySelectorAll('.tiptap [data-testid="blocked-remote-image"]').length, 2)

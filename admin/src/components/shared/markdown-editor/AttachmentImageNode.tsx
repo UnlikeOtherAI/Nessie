@@ -38,6 +38,25 @@ const AttachmentImageView = ({ node, selected }: ReactNodeViewProps) => {
  * (`![alt](src)` both ways) are the package's own and are kept unchanged.
  */
 export const AttachmentImage = Image.extend({
+  addAttributes() {
+    const inherited = this.parent?.() ?? {}
+    return {
+      ...inherited,
+      src: {
+        ...inherited.src,
+        parseHTML: element => element.getAttribute('data-markdown-image-src') ?? element.getAttribute('src'),
+      },
+    }
+  },
+  parseHTML() {
+    return [{ tag: 'img[data-markdown-image-src]' }, ...(this.parent?.() ?? [])]
+  },
+  renderHTML({ HTMLAttributes }) {
+    // EditorContent removes React node views before unmounting. Its fallback
+    // DOM, including clipboard HTML, must never load the stored URL directly.
+    const { src, srcset: _srcset, ...attributes } = mergeAttributes(this.options.HTMLAttributes, HTMLAttributes)
+    return ['img', { ...attributes, 'data-markdown-image-src': src }]
+  },
   addNodeView() {
     return ReactNodeViewRenderer(AttachmentImageView)
   },

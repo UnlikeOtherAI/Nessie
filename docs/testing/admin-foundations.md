@@ -32,6 +32,10 @@ generated-avatar refusal.
 human-authored reader content may still opt in to remote images. Opening an editor
 does not establish that authorship. Uploaded attachments keep authenticated loading;
 blocked remote image nodes keep their original URLs and alt text in saved Markdown.
+The editor's fallback DOM and clipboard HTML store URLs in inert data attributes.
+Tiptap removes React node views during teardown, so its HTML serializer must
+preserve the same no-request rule when Done closes the editor. Pasting that HTML
+back into the editor restores the original image nodes without fetching their URLs.
 The home is the shared Markdown field; the ticket doorway is **Project → Board →
 ticket → Description**. The existing **Done** and **Image** buttons stay available.
 

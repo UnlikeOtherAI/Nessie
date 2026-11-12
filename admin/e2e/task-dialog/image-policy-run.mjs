@@ -41,13 +41,6 @@ try {
       }
     })
     const page = await context.newPage()
-    const network = await context.newCDPSession(page)
-    await network.send('Network.enable')
-    network.on('Network.requestWillBeSent', event => {
-      if (event.request.url.startsWith(remoteOrigin)) {
-        console.log('Remote image request initiator:', JSON.stringify(event.initiator))
-      }
-    })
     await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?scenario=details&imagePolicy=1&theme=light`)
     await page.locator('[data-ready="true"]').waitFor()
     await page.getByTestId('task-description-read').click()
