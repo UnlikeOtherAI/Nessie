@@ -38,6 +38,7 @@ try {
       }
     })
     page.setDefaultTimeout(20000)
+    page.setDefaultNavigationTimeout(90000)
     await page.goto(origin + '/settings/profile')
     await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
     const section = page.locator('section.settings-group').filter({

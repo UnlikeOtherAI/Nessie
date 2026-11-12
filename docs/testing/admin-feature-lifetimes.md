@@ -63,6 +63,8 @@ exported isolated DATABASE_URL for package tests. No native inputs changed.
   Chromium path. It refuses occupied ports and needs no checkout `.env` file.
   HTML, navigation and spreadsheet fixtures share local-owner sign-in: a fresh
   isolated database uses the one-time bootstrap; subsequent runs use dev-login.
+  Telephone navigation allows the SMS fixture's existing 90-second cold-start
+  budget; individual control checks retain their 20-second deadline.
 - API telephone lifecycle and UOA telephone suites; schema public-contract tests.
 - Use the real Documents, Outreach, Browser, Outbox and Settings doorways manually.
   Verify delayed HTML assets, token rotation and concurrent save conflict; two-client
