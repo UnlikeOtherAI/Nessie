@@ -15,9 +15,19 @@ import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const secret = 'session-view-test-encryption'
 
+async function sessionViewWorld(prisma: Parameters<typeof seedLeaseWorld>[0]) {
+  const world = await seedLeaseWorld(prisma, { codingSessions: true, pairingOwner: 'holder', scope: 'private' })
+  // This is an unbound local installation. Saved view demand consumes actual
+  // local team membership; an organisation role alone is insufficient.
+  await prisma.teamMember.createMany({ data: [world.holderId, world.adminId, world.memberId].map(userId => ({
+    teamId: world.holderContext.tenant.teamId!, userId, role: 'member' as const,
+  })) })
+  return world
+}
+
 dbTest('session screens are owner-only, encrypted, independently relayed, and epoch fenced', async () => {
   const prisma = leaseTestPrisma()
-  const world = await seedLeaseWorld(prisma, { codingSessions: true, pairingOwner: 'holder', scope: 'private' })
+  const world = await sessionViewWorld(prisma)
   const now = new Date()
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
   const ownerKey = `sha256:${'a'.repeat(64)}`
@@ -131,7 +141,7 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
 
 dbTest('external native sessions remain pairing-owner private even when an old share row exists', async () => {
   const prisma = leaseTestPrisma()
-  const world = await seedLeaseWorld(prisma, { codingSessions: true, pairingOwner: 'holder', scope: 'private' })
+  const world = await sessionViewWorld(prisma)
   const sessionId = randomUUID()
   const input = { executorId: world.executorId, sessionId }
   try {

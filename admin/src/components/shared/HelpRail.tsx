@@ -11,6 +11,7 @@ import { Sheet } from '../overlays/Sheet'
 import { siteAgentRailMode, useSiteAgentDrawer, type SiteAgentMode } from '../../providers/site-agent-context'
 import { useTabParam } from '../../navigation/useTabParam'
 import { PageAssistantSurface, usePageAssistantContribution, type PageAssistantDefinition } from './PageAssistantSurface'
+import { GuideLink } from './GuideLink'
 import { HelpRailHeaderContext } from './HelpRailHeaderContext'
 import { SiteAgentChatSurface } from './SiteAgentChatSurface'
 
@@ -154,16 +155,7 @@ export const HelpRailTerms = ({ terms }: { terms: ReadonlyArray<{ meaning: strin
 )
 
 /** The rail's closing link to the written guide. */
-export const HelpRailGuideLink = ({ href }: { href: string }) => {
-  const { t } = useTranslation('common')
-  return (
-    <a className="inline-flex items-center gap-1.5 text-sm text-[color:var(--lnk)] hover:underline" href={href}
-      rel="noreferrer" target="_blank">
-      {t('helpRail.guide')}
-      <Icon name="arrowUpRight" size="sm" />
-    </a>
-  )
-}
+export const HelpRailGuideLink = ({ href }: { href: string }) => <GuideLink href={href} />
 
 type HelpRailLayoutProps = {
   children: ReactNode

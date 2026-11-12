@@ -40,10 +40,7 @@
     "pickBody": "Wählen Sie eine in der Liste, um ihr live zuzusehen.",
     "nothing": "Gerade läuft nichts",
     "nothingBody": "Arbeit erscheint hier, sobald ein Agent Claude Code, Codex oder ein Befehlsfenster auf einem Computer startet, den Sie erreichen — und ebenso Arbeit, die Sie selbst dort starten.",
-    "browse": "Sitzung auswählen",
-    "connect": "Computer verbinden",
-    "connectTitle": "Computer verbinden",
-    "connectBody": "Sehen Sie Claude-Code-, Codex- und Terminalarbeit auf einem verbundenen Computer."
+    "browse": "Sitzung auswählen"
   },
   "watch": {
     "back": "Zurück zu Dev",
@@ -275,6 +272,44 @@
     "earlier_one": "{{count}} frühere Anfrage",
     "earlier_other": "{{count}} frühere Anfragen"
   },
+  "detail": {
+    "checkDelivery": "Zustellung prüfen",
+    "draftNotSaved": "Die Nachricht wurde nicht gesendet, weil ihre Kopie zur Wiederherstellung nicht gespeichert werden konnte. Erlauben Sie den Website-Speicher und geben Sie Geheimnisse nur in die dafür vorgesehenen Felder ein.",
+    "activity": "Aktivität",
+    "inherited": "Aus früherer Arbeit",
+    "loading": "Wird geladen…",
+    "loadItem": "Vollständigen Eintrag laden",
+    "earlier": "Frühere Aktivitäten laden",
+    "historyFailed": "Dieser Verlauf konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "historyUnavailable": "Der frühere Verlauf ist über diese Verbindung nicht verfügbar.",
+    "bodyUnavailable": "Der vollständige Eintrag ist über diese Verbindung nicht verfügbar.",
+    "requestUnavailable": "Sie können diese T3-Anfrage über diese Verbindung nicht beantworten.",
+    "viewerUnavailable": "Dieser Eintrag benötigt eine unterstützte Ansicht.",
+    "step": {
+      "pending": "Ausstehend",
+      "running": "In Bearbeitung",
+      "completed": "Abgeschlossen"
+    },
+    "unavailable": {
+      "source_conflict": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "source_unavailable": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "capture_incomplete": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "retained_read_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "client_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "gateway_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "offline": "Dieser Computer ist offline. Versuchen Sie es erneut, sobald er verbunden ist.",
+      "authority_expired": "Der Zugriff auf diese T3-Sitzung ist abgelaufen. Versuchen Sie es erneut, um den Zugriff zu prüfen."
+    },
+    "readOnly": "Sie können diese T3-Sitzung lesen. Änderungen und Antworten sind über diese Verbindung nicht verfügbar.",
+    "state": {
+      "empty": "Warten auf den T3-Verlauf…",
+      "cached": "Während der erneuten Verbindung wird der gespeicherte T3-Verlauf angezeigt.",
+      "synchronizing": "Verbindung mit T3 wird hergestellt…",
+      "live": "T3-Aktivität wird verfolgt.",
+      "deleted": "Diese T3-Sitzung ist nicht mehr verfügbar."
+    },
+    "loadWork": "Arbeitsdetails laden"
+  },
   "notice": {
     "approval": "{{program}} braucht Ihre Freigabe",
     "question": "{{program}} hat eine Frage an Sie",
@@ -336,7 +371,6 @@
       "autoPercentUsed": "Cursor-Modelle",
       "apiPercentUsed": "Andere Modelle"
     },
-    "connectBody": "Sehen Sie CPU, Arbeitsspeicher und Festplatte jedes Computers sowie die verbleibenden Kontingente Ihrer Claude-, Codex- und anderen KI-Tarife.",
     "accessDenied": "Sie haben keinen Zugriff auf Messwerte von {{computers}}.",
     "readingsFailed": "Messwerte von {{computers}} konnten nicht geladen werden.",
     "accountsDenied": "Sie haben keinen Zugriff auf diese Kontodaten.",
@@ -349,12 +383,10 @@
     "accountUnnamed": "Kontoname nicht verfügbar",
     "accountUnknown": "Konto unbekannt · separat pro Computer angezeigt",
     "windowResetsIn": "{{window}} · Zurücksetzung in",
-    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut.",
-    "connectTitle": "Verbinden Sie einen Computer, um seine Messwerte zu sehen"
+    "accountReadFailed": "Die Limits von {{program}} auf {{computer}} konnten nicht gelesen werden. Melden Sie sich dort an und versuchen Sie es erneut."
   },
   "ciPage": {
     "connectTitle": "GitHub-Prüfungen im Blick behalten",
-    "connect": "Einfach GitHub verbinden",
     "connectDescription": "Verbinde GitHub für dieses Team und wähle die Repositorys aus, denen du folgen möchtest.",
     "manageConnection": "GitHub-Verbindung verwalten",
     "reconnect": "Verbinden Sie GitHub für dieses Team erneut, um Pull Requests mit fehlgeschlagenen Prüfungen zu sehen.",
@@ -426,5 +458,10 @@
       "not_started": "Codex ist nicht gestartet. Ihr persönlicher Assistent erklärt in seiner Unterhaltung, warum.",
       "other": "Codex ist nicht gestartet. Ihr persönlicher Assistent erklärt in seiner Unterhaltung, warum."
     }
+  },
+  "doorway": {
+    "title": "Verbinden Sie einen Computer, um Dev zu nutzen",
+    "body": "Dev zeigt die Programmierarbeit auf Ihren Rechnern: Claude Code, Codex und Terminalsitzungen, dazu die Auslastung jedes Rechners und das verbleibende Kontingent Ihrer KI-Tarife. Damit ein Rechner hier erscheint, braucht er Nessie Computer: eine kleine App, die Sie auf Ihrem Mac, PC oder Linux-Rechner installieren und mit diesem Team verbinden.",
+    "guide": "So funktioniert Nessie Computer"
   }
 }

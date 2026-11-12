@@ -1,10 +1,16 @@
 export * from './executor-status-realtime.js'
 export { executorAccessVerificationBinding } from './executor-access-verification.js'
 export * from './executor-session-views.js'
+export * from './t3-session/files/index.js'
 export * from './executor-daemon-socket.js'
 export * from './executor-session-changes.js'
 export * from './executor-session-alerts.js'
 export * from './executor-session-shares.js'
+export * from './executor-session-catalog.js'
+export { readExecutorT3Catalog, readExecutorT3CatalogForTool } from './t3-session/catalog.js'
+export { callT3CatalogTool, type T3CatalogToolServices } from './t3-catalog-tools.js'
+export { canReadExecutorSession } from './executor-session-access.js'
+export { readExecutorSessionMetadata } from './executor-session-metadata.js'
 
 export {
   canManagePrivateAssignments,
@@ -66,6 +72,10 @@ export {
   reviewedCodingSessionsServer,
   type ExecutorCodingSessionOwner,
 } from './executor-coding-session-owner.js'
+export { prepareExecutorPrivateSessionOwner, consumeExecutorPrivateSessionOwner,
+  executorPrivateSessionOwnerScope, originalExecutorOwnerEvidence,
+  type PreparedExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
+export { assertExecutorOwnerRenewal, renewExecutorOwnerInTransaction } from './executor-owner-renewal.js'
 export {
   EXECUTOR_CODING_SESSION_CLOSE_TTL_MS,
   executorCodingSessionOwnerAgentIds,
@@ -157,6 +167,9 @@ export {
   type PrivateAssignmentMutation,
   type PrivateAssignmentRemoval,
 } from './executor-access-mutations.js'
+export { prepareExecutorAssignmentActor, executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
+export { executorHumanOrganizationRole } from './executor-human-authority.js'
+export { executorInSelectedTeamWhere } from './executor-team-scope.js'
 export {
   buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,
@@ -245,7 +258,8 @@ export { bindTicketExecutors } from './executor-ticket-binding.js'
 
 export { listExecutorIndex } from './executor-index.js'
 export * from './executor-command-cancellation.js'
-export { prepareExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
+export { prepareExecutorSharingPeople, readExecutorSharingPeople,
+  type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
 
 export * from './executor-binding-authority.js'
 
@@ -284,6 +298,78 @@ export {
 } from './folder-sync-person.js'
 export { runFolderSyncSweeps } from './folder-sync-sweeps.js'
 export { readExecutorMonitor } from './executor-monitor.js'
+export * from './t3-session/environments/index.js'
+export { T3ExecutionIssuerEnrollmentInputSchema, T3ExecutionIssuerApproveInputSchema,
+  listT3ExecutionIssuerOffers, listT3ExecutionIssuerEnrollments,
+  consumeT3ExecutionIssuerOffer, pendingT3ExecutionIssuerChallenges, consumeT3ExecutionIssuerProof,
+  createT3ExecutionIssuerEnrollment, readT3ExecutionIssuerEnrollment, startT3ExecutionIssuerVerification,
+  approveT3ExecutionIssuerEnrollment,
+  revokeT3ExecutionIssuerEnrollment } from './t3-session/authorization/native-execution-issuer.js'
+export { createT3NativeExecutionInspection, pendingT3NativeExecutionInspections,
+  readT3NativeExecutionInspection, refreshT3NativeExecutionInspection, captureT3NativeExecutionInspection,
+  consumeT3NativeExecutionInspectionInitiator,
+  type T3NativeExecutionInspection,
+  type T3NativeInspectionInput } from './t3-session/authorization/native-execution-inspection.js'
+export { consumeT3NativeExecutionGraph } from './t3-session/authorization/native-execution-graph.js'
+export { T3NativeExecutionPhaseInputSchema, consumeT3NativeExecutionAdmission,
+  captureT3NativeExecutionAdmission, consumeT3NativeExecutionReceipt,
+  type T3NativeExecutionPhaseInput,
+  type T3NativeExecutionAdmission } from './t3-session/authorization/native-execution-admission.js'
+export { consumeVerifiedT3NativeAssociation } from './t3-session/authorization/native-execution-association.js'
+export { consumeT3LaunchReceiptAuthority } from './t3-session/authorization/launch-receipt-authority.js'
+export { T3NativeExecutionFrameInputSchema, consumeT3NativeExecutionFrameAdmission,
+  captureT3NativeExecutionFrameAdmission, type T3NativeExecutionFrameInput,
+  type T3NativeExecutionFrameAdmission } from './t3-session/authorization/native-execution-frames.js'
+export { T3NativeExecutionSecretReadInputSchema, consumeT3NativeExecutionSecretReadAdmission,
+  captureT3NativeExecutionSecretReadAdmission, type T3NativeExecutionSecretReadInput,
+  type T3NativeExecutionSecretReadAdmission } from './t3-session/authorization/native-execution-secret-reads.js'
+export { T3NativeExecutionPreclaimInputSchema, consumeT3NativeExecutionPreclaimAdmission,
+  captureT3NativeExecutionPreclaimAdmission, type T3NativeExecutionPreclaimInput,
+  type T3NativeExecutionPreclaimAdmission } from './t3-session/authorization/native-execution-preclaims.js'
+export { recordT3ExecutorReceipt } from './t3-session/receipts/intake.js'
+export { expireT3Deliveries } from './t3-session/receipts/expiry.js'
+export { recordT3SourceUnavailable } from './t3-session/source-index/observation.js'
+export { T3BrokerError } from './t3-session/broker/validation.js'
+export { exchangeExecutorT3Operations, type T3BrokerDeps } from './t3-session/broker/exchange.js'
+export { executeT3Operation, openT3Subscription, exchangeT3Resource,
+  type T3BrokerContext } from './t3-session/broker/operations.js'
+export { reconcileT3LaunchOperation } from './t3-session/broker/launch-reconciliation.js'
+export { reconcileT3LaunchToolOperation,
+  type T3LaunchReconciliationServices } from './t3-session/broker/launch-tool-reconciliation.js'
+export type { T3LaunchRequest, T3LaunchReply, T3LaunchReceiptEvidence, T3LaunchReconciliation,
+  T3LaunchAttemptDisposition } from './t3-session/broker/launch-reconciliation-types.js'
+export { sweepT3Broker } from './t3-session/broker/sweep.js'
+export type { T3BrokerAuthorization } from './t3-session/broker/authority.js'
+export { createT3BrokerAuthorization } from './t3-session/broker/authority.js'
+export { checkT3EffectAuthority } from './t3-session/broker/effect-authority.js'
+export { exchangeT3NativeExecution, type T3NativeExecutionDeps } from './t3-session/broker/native-execution.js'
+export { createT3BrokerBinding, createT3GatewayBinding, type T3BrokerLease } from './t3-session/broker/binding.js'
+export { createT3CodingSessionToolGateway, createT3FiniteReadGateway,
+  type T3CodingSessionToolGatewayServices } from './t3-session/broker/tool-gateway.js'
+export { recordT3CatalogPublication } from './t3-session/source-index/publication-intake.js'
+export { readT3CatalogPageInTransaction } from './t3-session/source-index/publication-read.js'
+export { inspectRetainedT3ReadAdmission, type RetainedT3ReadAdmission,
+  type RetainedT3ReadTarget } from './t3-session/ownership/retained-read-admission.js'
+export { createRetainedImportChallenge, commitRetainedImportConsent, revokeRetainedImportGrant,
+  readRetainedImportGrant, prepareRetainedImportGrantActor, listRetainedImportGrants } from './t3-session/ownership/import-grants.js'
+export { createRetainedIssuerEnrollment, readRetainedIssuerEnrollment, discoverRetainedImportIssuers,
+  revokeRetainedIssuerEnrollment, reportRetainedIssuerOffer,
+  pendingRetainedIssuerActions } from './t3-session/ownership/import-issuers.js'
+export { reportRetainedIssuerPossession, startRetainedIssuerVerification,
+  approveRetainedIssuerEnrollment } from './t3-session/ownership/import-issuer-approval.js'
+export { issueRetainedImportVerification, withdrawRetainedImportLocally } from './t3-session/ownership/import-verification.js'
+export { createRetainedImportReadLease, checkRetainedImportReadLease } from './t3-session/ownership/import-leases.js'
+export { consumeT3OperationCatalogLeases,
+  consumeT3OperationCatalogLeaseReplay } from './t3-session/ownership/import-operation-leases.js'
+export { consumeT3CatalogPublication, consumeT3CatalogCaptureTransition, admitRetainedT3SessionMapping,
+  type T3CatalogPublicationAdmission } from './t3-session/ownership/import-publication.js'
+export { consumeRetainedT3ReadGrant, type RetainedT3ReadGrantInput } from './t3-session/ownership/import-read-grant.js'
+export { resolveRetainedT3ReadGrants } from './t3-session/ownership/import-resolution.js'
+export { retainedImportSessionAccessWhere } from './t3-session/ownership/import-session-access.js'
+export { selectEntitledRetainedImportThreads } from './t3-session/ownership/import-authority.js'
+export { executeRetainedImportTool } from './retained-import-tools.js'
+export { consumeCodingSessionActorGrant, readCodingSessionActorGrantStatus,
+  type CodingSessionActorGrantInput } from './coding-session-actor-grants.js'
 
 export {
   expireSessionActionSecrets, requestExecutorSessionAction, readExecutorSessionAction,
@@ -300,3 +386,4 @@ export {
   resolveExecutorSessionStartCandidate,
   type ExecutorSessionStartOutcome,
 } from './executor-session-start.js'
+export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'

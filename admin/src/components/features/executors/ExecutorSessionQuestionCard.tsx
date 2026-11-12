@@ -7,7 +7,7 @@ import { AgentCardSecret } from '../channels/AgentCardSecret'
 import { useTrackedSessionAction } from '../../../facades/executors/session-actions'
 import {
   EMPTY_DRAFT, questionAnswer, questionAnswered, type QuestionDraft,
-} from './executor-session-requests'
+} from '../../../lib/executor-session-requests'
 import {
   ExecutorSessionRequestFrame, requestButtonClass, type SessionRequestContext,
 } from './ExecutorSessionRequestFrame'

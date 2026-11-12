@@ -98,6 +98,16 @@ test('durable grant captures omit roles and cannot borrow a later sign-in', () =
   assert.equal(matchesCapturedHumanAuthority(null, actor), false)
 })
 
+test('a session-sharing roster expires from the start of its read, without a stale grant fallback', async t => {
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const prepared = await prepareExecutorSharingPeople(actor, async () => {
+    t.mock.timers.setTime(now + 30_001)
+    return [{ userId: id, name: 'Current person' }]
+  })
+  assert.throws(() => readExecutorSharingPeople(prepared, actor), { code: 'EXECUTOR_FRESH_VERIFICATION_REQUIRED' })
+})
+
 
 test('standing policy author preserves original custody without a local membership projection', async () => {
   const { prepareStandingPolicyAuthor } = await import('../src/executor-standing-policy-binding-checks.js')

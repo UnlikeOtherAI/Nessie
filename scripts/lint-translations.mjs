@@ -255,11 +255,17 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
         if (!target.has(key)) errors.push(`${locale}/${namespace}.json: missing key ${key}`);
       }
       for (const key of target.keys()) {
-        // Czech has a distinct plural form for counts two through four.
-        const czechFew = locale === 'cs' && key.endsWith('_few')
-          && source.has(`${key.slice(0, -4)}_one`)
-          && source.has(`${key.slice(0, -4)}_other`);
-        if (!source.has(key) && !czechFew) errors.push(`${locale}/${namespace}.json: unexpected key ${key}`);
+        const plural = key.match(/^(.*)_(zero|one|two|few|many|other)$/);
+        const localPlural = plural && new Intl.PluralRules(locale).resolvedOptions().pluralCategories.includes(plural[2])
+          && source.has(`${plural[1]}_one`) && source.has(`${plural[1]}_other`);
+        if (!source.has(key) && !localPlural) errors.push(`${locale}/${namespace}.json: unexpected key ${key}`);
+        if (advanced && !source.has(key) && localPlural) {
+          const expected = interpolationTokens(source.get(`${plural[1]}_other`));
+          const actual = interpolationTokens(target.get(key));
+          if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+            errors.push(`${locale}/${namespace}.json: ${key} interpolation tokens differ (expected ${expected.join(', ') || 'none'}; found ${actual.join(', ') || 'none'})`);
+          }
+        }
       }
       if (!advanced) continue;
       for (const [key, sourceValue] of source) {

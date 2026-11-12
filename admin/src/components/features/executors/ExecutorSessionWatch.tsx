@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
@@ -15,6 +15,9 @@ import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
 import { ExecutorSessionSharing } from './ExecutorSessionSharing'
 import { ExecutorConversation } from './ExecutorConversation'
 import { ExecutorTerminalScreen } from './ExecutorTerminalScreen'
+import { useSessionSiteAgent } from '../../../facades/executors/useSessionSiteAgent'
+import { useSessionDetail } from '../../../facades/executors/t3-session/use-detail'
+import { T3SessionDetail } from './session/T3SessionDetail'
 
 /**
  * One piece of coding work, watched. This is the whole screen, and both
@@ -37,7 +40,7 @@ type ExecutorSessionWatchProps = {
   onClosed?: () => void
 }
 
-export const ExecutorSessionWatch = ({
+const NativeExecutorSessionWatch = ({
   backLabel, executorId, onBack, onClosed, sessionId,
 }: ExecutorSessionWatchProps) => {
   const { t } = useTranslation('executors')
@@ -45,6 +48,8 @@ export const ExecutorSessionWatch = ({
   const [sharing, setSharing] = useState(false)
   const [closeFailed, setCloseFailed] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
+  const toolRoot = useRef<HTMLDivElement>(null)
+  useSessionSiteAgent(toolRoot, executorId, sessionId, view.isError ? undefined : view.data)
   const session = view.data?.session
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
   // Who may close is the computer's own answer, and only its administrators
@@ -73,7 +78,7 @@ export const ExecutorSessionWatch = ({
   const status = session ? sessionStatusSentence(session.status) : null
   const external = session?.origin === 'external'
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" ref={toolRoot}>
       <ScreenHeader
         actions={[
           ...(closable ? [{
@@ -124,9 +129,6 @@ export const ExecutorSessionWatch = ({
                     program: EXECUTOR_CODING_AGENT_LABELS[session.agent],
                   })}
                   {external ? ` · ${dev('watch.existing')}` : ''}
-                  {typeof session.turn === 'number' ? ` · ${dev('watch.turns', { count: session.turn })}` : ''}
-                  {typeof session.totalCostUsd === 'number'
-                    ? ` · ${dev('watch.cost', { amount: session.totalCostUsd.toFixed(2) })}` : ''}
                 </p>
               ) : null}
               {record?.ticketWork?.ticket ? (
@@ -141,7 +143,8 @@ export const ExecutorSessionWatch = ({
                 </p>
               ) : null}
               {view.data.conversation && session?.agent !== 'terminal' ? <ExecutorConversation
-                key={sessionId} conversation={view.data.conversation} canInteract={view.data.canInteract === true}
+                key={JSON.stringify([executorId, sessionId, view.data.canInteract === true])}
+                conversation={view.data.conversation} canInteract={view.data.canInteract === true}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
                 computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
               /> : view.data.screen ? <>
@@ -165,4 +168,25 @@ export const ExecutorSessionWatch = ({
       ) : null}
     </div>
   )
+}
+
+/** Both entry points resolve source from canonical server admission before mounting any source reader. */
+export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
+  const [query] = useSearchParams()
+  const detail = useSessionDetail(props.executorId, props.sessionId, query.get('source'))
+  const { t } = useTranslation('executors')
+  const { t: common } = useTranslation('common')
+  if (detail.result?.state === 'native') return <NativeExecutorSessionWatch key={detail.key} {...props} />
+  return <div className="flex h-full min-h-0 flex-col">
+    <ScreenHeader backLabel={props.backLabel} onBack={props.onBack} title={t('session.title')} />
+    <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
+      {detail.result ? <T3SessionDetail key={detail.key} detail={detail} /> : detail.failed ? <>
+        <Notice role="alert" tone="danger">{t('session.error')}</Notice>
+        <button className="admin-button admin-button-secondary min-h-11 justify-self-start"
+          onClick={detail.retry} type="button">
+          {common('retry')}
+        </button>
+      </> : <p role="status">{t('session.loading')}</p>}
+    </div>
+  </div>
 }

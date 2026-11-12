@@ -151,6 +151,13 @@ A blocked result must never be recorded as a passing journey.
 
 ## Computer monitoring
 
+The shared session source filter and the monitor's `?view=sessions` doorway
+follow [session source catalog](../testing/session-source-catalog.md). The
+catalog replaces status shelves with source sections; native detail addresses
+stay unchanged and carry `?source=`. T3 unavailability is explicit until the
+original admitted catalog is bound. This source tranche has not passed its
+rendered navigation journey.
+
 The rail entry formerly labelled Dev is Computers (the stable root remains
 `/dev`). Its large Computers heading folds the whole menu. COMPUTERS and
 SESSIONS fold independently; live sessions have no additional status headings,

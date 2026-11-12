@@ -69,6 +69,10 @@ export const WsEventNameSchema = z.enum([
 ])
 
 export const WsScopeSchema = z.union([
+  // Publish-only session routing: older replicas cannot match it to a socket.
+  // A current replica still admits the recipient's own human/session authority.
+  z.object({ kind: z.literal('executor_session'), organizationId: OrganizationIdSchema,
+    teamId: TeamIdSchema, userId: UserIdSchema }),
   z.object({ kind: z.literal('executor_inventory'), organizationId: OrganizationIdSchema }),
   z.object({
     kind: z.literal('organization'),

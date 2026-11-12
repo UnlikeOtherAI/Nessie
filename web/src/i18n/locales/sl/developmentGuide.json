@@ -48,6 +48,7 @@
   "dev": {
     "title": "Spremljajte in odgovarjajte v Razvoju",
     "intro": "<strong>Razvoj</strong> našteje delo kodiranja na vsakem računalniku, do katerega imate dostop: delo, ki so ga začeli agenti, in delo, ki ste ga začeli sami. Odprite sejo in vidite njen pogovor, za navadno okno ukazov pa še njen živi zaslon.",
+    "first": "Dokler ni povezan noben računalnik, Razvoj prikazuje en zaslon, ki to pove, z gumbom do <strong>Admin › Računalniki</strong>. Tam namestite Nessie Computer in dodate svojo napravo.",
     "sections": "Seznam ima štiri dele. <strong>Računalniki</strong> prikaže vsak stroj in koliko vašega dela je na njem; odprite enega za njegove meritve in na lastnih računalnikih še omejitve Claude Codea in Codexa. <strong>Aktivne seje</strong> so tiste, ki tečejo, z vsem, kar najprej potrebuje vas. <strong>Nedejavne seje</strong> in <strong>Končane seje</strong> se začnejo zložene.",
     "rollout": "Razvoj se postopoma uvaja ekipam. Če ga še ne vidite v stranski vrstici, odprite <strong>Admin › Računalniki</strong>, izberite računalnik, nato <strong>Seje → Spremljaj</strong>: to je ista stran z istimi gumbi."
   },
@@ -62,7 +63,7 @@
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
     "assistant": "Vaša zahteva se prikaže v pogovoru z osebnim pomočnikom kot vaše lastno sporočilo, pomočnik pa tam odgovori. Pomočnik potrebuje na voljo model, preden lahko zažene Codex; če je izbrani lokalni gostitelj nedosegljiv, odprite Nastavitve → Model pomočnika in popravite povezavo. Če najprej potrebuje vašo odobritev, pogovorno okno to pove in povezuje do pogovora. Če se Codex ni zagnal, pogovorno okno pove zakaj, pomočnik pa razloži v pogovoru.",
-    "before": "Vaš osebni pomočnik mora imeti na računalniku dovoljenje: na strani računalnika odprite <strong>Agenti</strong> in ga vklopite. Če manjka <strong>Nova seja</strong>, stran namesto tega pove, zakaj – na primer, računalnik je brez povezave ali začasno ustavljen ali Codex na njem ni nastavljen."
+    "before": "Vaš osebni pomočnik mora imeti na računalniku dovoljenje: na strani računalnika odprite <strong>Agenti</strong> in ga vklopite. Če manjka <strong>Nova seja</strong>, stran namesto tega pove, zakaj – na primer, računalnik je brez povezave ali začasno ustavljen ali Codex na njem ni nastavljen. Za prej povezan računalnik odprite Skrbništvo → Računalniki in na zahtevo potrdite, da je vaš. S tem omogočite nove seje programiranja, ne pa tudi dostopa do ohranjene zgodovine."
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",

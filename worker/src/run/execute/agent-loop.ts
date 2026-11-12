@@ -66,6 +66,7 @@ export const runExecutionAgentLoop = async (
     input.resolvedToolIds.has(definition.id),
   )
   const catalog = createRunToolCatalog({
+    codingSessions: input.executorToolset.t3Tools?.catalog,
     builtins: allowedBuiltinDefinitions,
     mcpToolset: input.mcpToolset,
     executorDescriptors: input.executorToolset.descriptors,

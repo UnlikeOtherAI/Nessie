@@ -11,11 +11,36 @@
     "./custom-theme": {
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
+    },
+    "./t3-session": {
+      "types": "./src/t3-session/index.ts",
+      "default": "./dist/t3-session/index.js"
+    },
+    "./t3-session/detail": {
+      "types": "./src/t3-session/detail.ts",
+      "default": "./dist/t3-session/detail.js"
+    },
+    "./t3-session/catalog": {
+      "types": "./src/t3-session/catalog.ts",
+      "default": "./dist/t3-session/catalog.js"
+    },
+    "./t3-session/execution-issuer": {
+      "types": "./src/t3-session/execution-issuer.ts",
+      "default": "./dist/t3-session/execution-issuer.js"
+    },
+    "./t3-session/finite-read": {
+      "types": "./src/t3-session/finite-read.ts",
+      "default": "./dist/t3-session/finite-read.js"
+    },
+    "./t3-session/server": {
+      "types": "./src/t3-session/receipts.ts",
+      "default": "./dist/t3-session/receipts.js"
     }
   },
   "scripts": {
     "test:issue-triage": "node --test --import tsx src/__tests__/internal-events.test.ts src/__tests__/trigger-configs.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx src/__tests__/comms-crm-lifecycle.test.ts",
+    "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx src/__tests__/t3-catalog-tools.test.ts",
     "test:folder-sync": "node --test --import tsx src/__tests__/executor-folder-sync.test.ts src/__tests__/executor-folder-sync-wire.test.ts src/__tests__/executor-folder-sync-receipts.test.ts",
     "test:executor-identity": "node --test --import tsx src/__tests__/executor-coding-sessions.test.ts",
     "test:run-authority": "node --test --import tsx src/__tests__/authority-reference.test.ts src/__tests__/push-dispatch-payload.test.ts src/__tests__/ticket-work-jobs.test.ts",
@@ -40,9 +65,12 @@
     "test:contact-forms": "node --test --import tsx src/__tests__/contact-form-render.test.ts src/__tests__/contact-form-email.test.ts",
     "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
     "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/collaboration-presence.test.ts",
-    "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts"
+    "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
+    "test:t3-session-foundation": "node --test --import tsx src/__tests__/t3-session-receipts.test.ts src/__tests__/t3-finite-read.test.ts",
+    "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts"
   },
   "dependencies": {
+    "@nessie/t3-session-source": "workspace:*",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
     "zod": "^3.25.76",

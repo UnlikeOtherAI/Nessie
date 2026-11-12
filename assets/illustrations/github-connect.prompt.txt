@@ -29,4 +29,3 @@ Generate one transparent PNG illustration for Nessie’s GitHub connection empty
       <path d="M48 70V90M38 80H58" stroke="#10b981"></path>
       <circle cx="66" cy="132" r="5" fill="#0a5cff" stroke="none"></circle>
     </svg>
-

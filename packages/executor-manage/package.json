@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./coding-session-tools": {
+      "types": "./dist/coding-session-tool-adapter.d.ts",
+      "default": "./dist/coding-session-tool-adapter.js"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
@@ -11,6 +15,13 @@
   },
   "scripts": {
     "test:logical-tools": "node --test --import tsx test/executor-logical-tools.test.ts",
+    "test:t3-environment-authority": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-environment-public-url.test.ts test/t3-environment-authority-postgres.test.ts test/t3-environment-proof.test.ts test/t3-environment-credential-store-postgres.test.ts test/t3-environment-operation-admission.test.ts test/t3-environment-read-projection.test.ts test/t3-native-execution-crypto.test.ts test/t3-native-execution-storage-postgres.test.ts test/t3-native-execution-admission.test.ts test/t3-native-secret-read.test.ts test/t3-native-secret-read-postgres.test.ts test/t3-native-preclaim.test.ts test/t3-native-preclaim-postgres.test.ts test/t3-native-legacy-shell.test.ts test/t3-native-legacy-shell-postgres.test.ts test/t3-native-shutdown.test.ts test/t3-native-shutdown-postgres.test.ts",
+    "test:executor-private-assignments": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/executor-private-assignment-postgres.test.ts test/executor-continuation-reference-postgres.test.ts test/executor-lifecycle-authority-postgres.test.ts test/executor-original-custody-postgres.test.ts test/executor-original-session-paths-postgres.test.ts test/executor-private-reference-postgres.test.ts test/executor-session-boundary-postgres.test.ts test/executor-access.test.ts test/executor-access-changes.test.ts test/executor-access-verification.test.ts",
+    "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/coding-session-tool-adapter.test.ts test/t3-tool-gateway.test.ts test/t3-catalog-tools.test.ts test/retained-import-tools.test.ts test/coding-session-actor-grants.test.ts test/coding-session-actor-grants-postgres.test.ts",
+    "test:t3-session-files": "node --max-old-space-size=512 --experimental-test-isolation=none --test --test-concurrency=1 --import tsx test/t3-session-files.test.ts",
+    "test:t3-session-broker": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-broker-postgres.test.ts test/t3-source-currentness-postgres.test.ts test/t3-catalog-publication-postgres.test.ts test/t3-lane-postgres.test.ts test/t3-native-list-isolation-postgres.test.ts test/t3-tool-gateway.test.ts test/t3-native-execution-intake.test.ts test/t3-finite-fragments.test.ts test/t3-finite-fragments-postgres.test.ts test/t3-launch-reconciliation.test.ts test/t3-launch-reconciliation-postgres.test.ts test/t3-inspection-routing-postgres.test.ts",
+    "test:retained-t3-owner": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/retained-t3-read-admission.test.ts test/retained-import-proof.test.ts test/retained-import-fences-postgres.test.ts test/retained-import-operation-leases.test.ts",
+    "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-authority-postgres.test.ts test/executor-original-session-migration-postgres.test.ts test/executor-operation-grant-authority-postgres.test.ts test/executor-session-views.test.ts test/executor-session-pagination.test.ts test/executor-human-authority.test.ts test/executor-team-boundary.test.ts",
     "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/native-withdrawal-postgres.test.ts test/executor-coding-session-owner.test.ts test/executor-coding-session-closes.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-binding-authority.test.ts",
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/executor-viewer-access.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-control-atomicity.test.ts test/executor-proof-revocation-postgres.test.ts test/executor-binding-authority.test.ts test/executor-lease-carry.test.ts",
     "test:executor-pairing": "node --test --test-concurrency=1 --import tsx test/executor-code-pairing.test.ts test/executor-code-expiry.test.ts test/executor-code-recovery.test.ts",
@@ -20,15 +31,21 @@
     "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:terminal": "node --test --import tsx test/executor-session-views.test.ts",
+    "test:session-catalog": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/executor-session-catalog.test.ts",
     "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/folder-sync-*.test.ts",
-    "test:computer-data": "node --test --test-concurrency=1 --import tsx test/executor-computer-data.test.ts test/executor-session-views.test.ts test/executor-live-sessions.test.ts test/executor-live-session-answers.test.ts test/executor-session-alert-reasons.test.ts"
+    "test:computer-data": "node --test --test-concurrency=1 --import tsx test/executor-computer-data.test.ts test/executor-session-views.test.ts test/executor-live-sessions.test.ts test/executor-live-session-answers.test.ts test/executor-session-alert-reasons.test.ts",
+    "test:executor-session-starts": "node --test --test-concurrency=1 --import tsx test/executor-session-start.test.ts"
   },
   "dependencies": {
     "@nessie/db": "workspace:*",
     "@nessie/knowledge": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1"
+    "@nessie/t3-session-source": "workspace:*",
+    "effect": "4.1.2",
+    "jose": "6.2.3",
+    "@prisma/client": "^6.17.1",
+    "@nessie/executor-protocol": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.19.24"

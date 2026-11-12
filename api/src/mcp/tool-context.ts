@@ -56,6 +56,8 @@ export type McpToolContext = {
    * signing material.
    */
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
+  /** Same admitted gateway as the session routes. Absent until that owner is integrated. */
+  codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway
   encryptionKeyRing: EncryptionKeyRingInput
   /**
    * What the Clients tools are built with (`McpClientsRuntime`). Optional for
@@ -156,6 +158,8 @@ export type KnowledgeAccess = {
 export type McpToolEffect = 'read' | 'write' | 'delete'
 
 export type McpToolDefinition = {
+  /** A bounded canonical result whose error/receipt semantics survive the MCP adapter. */
+  returnsMcpResult?: true
   /** This tool can reach a registered external website. */
   openWorld?: boolean
   description: string

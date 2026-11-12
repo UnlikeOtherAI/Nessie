@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import type { ExecutorViewerAccess } from '@nessie/schemas'
 
 type ProjectFacts = {
@@ -21,7 +23,7 @@ export type ExecutorViewerAccessRow = {
 }
 
 /** The include that fills an ExecutorViewerAccessRow for one reader. */
-export const executorViewerAccessInclude = (userId: string) => {
+export const executorViewerAccessInclude = (userId: string, actor?: AuthorizedActionContext) => {
   const project = {
     select: {
       id: true, name: true, visibility: true,
@@ -30,7 +32,7 @@ export const executorViewerAccessInclude = (userId: string) => {
   }
   return {
     pairingOwner: { select: { id: true, displayName: true, uoaSub: true } },
-    privateAssignments: { where: { principalKind: 'user' as const, userId }, select: { role: true } },
+    privateAssignments: { where: executorHumanAssignmentWhere(userId, actor), select: { role: true } },
     projectAccess: { select: { project } },
     project,
   }

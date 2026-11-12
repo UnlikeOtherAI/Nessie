@@ -48,6 +48,7 @@
   "dev": {
     "title": "Mira i respon a Dev",
     "intro": "<strong>Dev</strong> enumera la feina de programació de cada ordinador al qual arribes: la feina que han iniciat els agents, i la que has iniciat tu mateix. Obre una sessió per veure'n la conversa i, per a una finestra de comandes simple, la seva pantalla en directe.",
+    "first": "Fins que no es connecta un ordinador, Dev mostra una sola pantalla que ho diu, amb un botó cap a <strong>Admin › Ordinadors</strong>. Allà instal·les Nessie Computer i hi afegeixes la teva màquina.",
     "sections": "La llista té quatre parts. <strong>Ordinadors</strong> mostra cada màquina i quanta de la teva feina hi ha; obre'n una per veure'n les lectures i, als teus propis ordinadors, els límits de Claude Code i Codex. <strong>Sessions actives</strong> és el que s'està executant, amb qualsevol cosa que et necessiti primer. <strong>Sessions inactives</strong> i <strong>Sessions acabades</strong> s'obren plegades.",
     "rollout": "Dev arriba als equips per etapes. Si encara no el veus a la barra lateral, obre <strong>Admin › Ordinadors</strong>, tria l'ordinador i després <strong>Sessions → Segueix</strong>: és la mateixa pàgina, amb els mateixos botons."
   },
@@ -62,7 +63,7 @@
       "El diàleg mostra <strong>S'està iniciant Codex a …</strong>, i després obre la sessió. Envia seguiments, prem <strong>Interromp</strong> per aturar un torn, i <strong>Tanca</strong> per acabar-la, com en qualsevol sessió."
     ],
     "assistant": "La teva petició apareix a la conversa del teu Assistent personal com a missatge teu, i l'assistent hi respon. L'assistent necessita un model disponible abans de poder iniciar Codex; si l'ordinador local que ha escollit està fora de línia, obre Configuració → Model de l'assistent per reparar la connexió. Si primer necessita la teva aprovació, el diàleg ho indica i enllaça la conversa. Si Codex no ha iniciat, el diàleg explica per què, i l'assistent ho explica a la conversa.",
-    "before": "El teu Assistent personal ha de tenir permís a l'ordinador: a la pàgina de l'ordinador, obre <strong>Agents</strong> i activa'l. Si <strong>Sessió nova</strong> no hi és, la pàgina diu per què —per exemple, l'ordinador és fora de línia o en pausa, o Codex no està configurat."
+    "before": "El teu Assistent personal ha de tenir permís a l'ordinador: a la pàgina de l'ordinador, obre <strong>Agents</strong> i activa'l. Si <strong>Sessió nova</strong> no hi és, la pàgina diu per què —per exemple, l'ordinador és fora de línia o en pausa, o Codex no està configurat. Si l’ordinador es va connectar anteriorment, obre Administració → Ordinadors i confirma que és teu quan se’t demani. Això permet noves sessions de programació sense donar accés a l’historial conservat."
   },
   "answer": {
     "title": "Respon el que demana una sessió",

@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import { ExecutorSessionActionStatusSchema, type ExecutorSessionActionBody } from '@nessie/schemas'
+import type { ExecutorSessionActionBody } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
+import type { NativeComposerAttempt } from './t3-session/composer-draft'
+import { createExecutorSessionTransport } from './session-transport'
 
 /**
  * The error code of an action the server refused outright. Nothing was
@@ -20,9 +22,9 @@ export const actionRefusal = (error: unknown): string | null => (
 export const useExecutorSessionAction = (executorId: string, sessionId: string, id?: string) => {
   const api = useApiClient()
   const queryClient = useQueryClient()
-  const path = `/api/executors/${executorId}/coding-sessions/${sessionId}/actions`
+  const transport = createExecutorSessionTransport(api, executorId, sessionId)
   const change = useMutation({
-    mutationFn: (body: ExecutorSessionActionBody) => api.post(path, body, undefined, ExecutorSessionActionStatusSchema),
+    mutationFn: (body: ExecutorSessionActionBody) => transport.submit(body),
     // Every failure is said beside the action (`ExecutorSessionDelivery`), not
     // in the app-wide toast. A refusal also means the page's picture of the
     // session was wrong — the request was answered, the computer went quiet —
@@ -36,7 +38,7 @@ export const useExecutorSessionAction = (executorId: string, sessionId: string, 
   })
   const status = useQuery({
     queryKey: executorKeys.sessionAction(executorId, sessionId, id),
-    queryFn: () => api.get(`${path}/${id}`, ExecutorSessionActionStatusSchema),
+    queryFn: () => transport.status(id!),
     enabled: Boolean(id), gcTime: 0, retry: false,
     refetchInterval: (query) => query.state.data?.state === 'pending' ? 1_000 : false,
   })
@@ -76,10 +78,20 @@ export const useTrackedSessionAction = (
   executorId: string, sessionId: string,
   /** Told which action was refused, once its refusal is known. */
   onRefused?: (body: ExecutorSessionActionBody) => void,
+  /** Restored native composer only; sensitive request answers are never persisted. */
+  recovery?: NativeComposerAttempt,
+  onRecoveredReceived?: () => void,
 ) => {
   const [submitted, setSubmitted] = useState<ExecutorSessionActionBody>()
   const [tracked, setTracked] = useState<string>()
   const [refused, setRefused] = useState<string>()
+  const restored = useRef(false)
+  useEffect(() => {
+    if (restored.current || !recovery || submitted) return
+    restored.current = true
+    setSubmitted(recovery.body)
+    if (recovery.received) setTracked(recovery.body.id)
+  }, [recovery, submitted])
   // What the page does once the server has the action — clear the composer —
   // applies as much to a retry of the same action as to the first attempt.
   const received = useRef<(() => void) | undefined>(undefined)
@@ -104,14 +116,16 @@ export const useTrackedSessionAction = (
           setSubmitted(kept)
           action.change.reset()
         }
-        received.current?.()
+        if (received.current) received.current()
+        else onRecoveredReceived?.()
       },
     })
   }
   return {
     busy,
     /** The server did not confirm it has the action; Retry repeats the same id. */
-    unconfirmed: action.change.isError,
+    unconfirmed: !refused && (action.change.isError || Boolean(submitted && !tracked
+      && !action.change.isPending && !action.change.data)),
     /** The error code the server refused the action with; nothing was stored. */
     refused,
     outcome,

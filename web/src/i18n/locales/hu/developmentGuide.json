@@ -48,6 +48,7 @@
   "dev": {
     "title": "Figyelés és válaszadás a Dev-ben",
     "intro": "A <strong>Dev</strong> felsorolja a kódolási munkát minden olyan számítógépen, amelyet elér: azt, amelyet az ügynökök indítottak, és azt, amelyet Ön maga indított. Nyisson meg egy munkamenetet, és lássa a beszélgetését, egy sima parancsablak esetén pedig az élő képernyőjét.",
+    "first": "Amíg nincs számítógép csatlakoztatva, a Dev egyetlen képernyőt mutat, amely ezt közli, egy gombbal, amely az <strong>Admin › Számítógépek</strong> menüponthoz visz. Ott telepítheti a Nessie Computert, és adhatja hozzá a gépét.",
     "sections": "A lista négy részből áll. A <strong>Számítógépek</strong> minden gépet mutat, és azt, mennyi az Ön munkája rajta; egyet megnyitva láthatja a mérőszámait, saját számítógépein pedig a Claude Code és a Codex korlátait. Az <strong>Aktív munkamenetek</strong> a futó munkákat mutatja, az Önre váró dolgokkal az élen. Az <strong>Inaktív munkamenetek</strong> és a <strong>Befejezett munkamenetek</strong> összecsukva indulnak.",
     "rollout": "A Dev fokozatosan jut el a csapatokhoz. Ha még nem látja az oldalsávban, nyissa meg az <strong>Admin › Számítógépek</strong> menüpontot, válassza ki a számítógépet, majd a <strong>Munkamenetek → Figyelés</strong> lehetőséget: ugyanez az oldal, ugyanazokkal a gombokkal."
   },
@@ -62,7 +63,7 @@
       "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."
     ],
     "assistant": "A kérése a Személyi asszisztense beszélgetésében az Ön saját üzeneteként jelenik meg, és az asszisztens ott válaszol. A Codex indításához az asszisztensnek elérhető modellre van szüksége; ha a kiválasztott helyi gép nem válaszol, nyissa meg az asszisztens Beállítások → Modell részét, és javítsa a kapcsolatot. Ha előbb a jóváhagyására van szüksége, a párbeszédablak ezt mondja, és a beszélgetéshez vezet. Ha a Codex nem indult el, a párbeszédablak megmondja, miért, az asszisztens pedig a beszélgetésben magyarázza el.",
-    "before": "A Személyi asszisztensének engedélyezve kell lennie a számítógépen: a számítógép oldalán nyissa meg az <strong>Ügynökök</strong> lapot, és kapcsolja be. Ha az <strong>Új munkamenet</strong> hiányzik, az oldal ehelyett megmondja, miért — például a számítógép nincs fent vagy szüneteltetve van, vagy a Codex nincs rajta beállítva."
+    "before": "A Személyi asszisztensének engedélyezve kell lennie a számítógépen: a számítógép oldalán nyissa meg az <strong>Ügynökök</strong> lapot, és kapcsolja be. Ha az <strong>Új munkamenet</strong> hiányzik, az oldal ehelyett megmondja, miért — például a számítógép nincs fent vagy szüneteltetve van, vagy a Codex nincs rajta beállítva. Korábban csatlakoztatott számítógépnél nyissa meg az Adminisztráció → Számítógépek menüt, és kérésre erősítse meg, hogy a gép az Öné. Ez új programozási munkameneteket engedélyez, de nem ad hozzáférést a megőrzött előzményekhez."
   },
   "answer": {
     "title": "Válaszoljon arra, amit a munkamenet kér",

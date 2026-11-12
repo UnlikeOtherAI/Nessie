@@ -48,6 +48,7 @@
   "dev": {
     "title": "Sledujte a odpovídejte v Dev",
     "intro": "<strong>Dev</strong> vypisuje programátorskou práci na každém počítači, ke kterému máte přístup: práci, kterou spustili agenti, i práci, kterou jste spustili sami. Otevřete relaci a uvidíte její konverzaci a u prostého příkazového okna i jeho živou obrazovku.",
+    "first": "Dokud není připojen žádný počítač, Dev zobrazuje jedinou obrazovku, která to říká, s tlačítkem do <strong>Admin › Počítače</strong>. Tam nainstalujete Nessie Computer a přidáte svůj stroj.",
     "sections": "Seznam má čtyři části. <strong>Počítače</strong> ukazuje každý stroj a to, kolik vaší práce na něm je; otevřete jej a uvidíte jeho údaje a u vlastních počítačů limity Claude Code a Codexu. <strong>Aktivní relace</strong> ukazují, co běží, a nahoře to, co čeká na vás. <strong>Nečinné relace</strong> a <strong>Dokončené relace</strong> jsou na začátku sbalené.",
     "rollout": "Dev se postupně zpřístupňuje týmům. Pokud ho ještě nevidíte v postranním panelu, otevřete <strong>Admin › Počítače</strong>, vyberte počítač a pak <strong>Relace → Sledovat</strong>: je to stejná stránka se stejnými tlačítky."
   },
@@ -62,7 +63,7 @@
       "Dialog ukáže <strong>Spouštím Codex v …</strong> a pak otevře relaci. Posílejte navazující zprávy, stiskem <strong>Přerušit</strong> zastavíte jedno kolo a stiskem <strong>Zavřít</strong> relaci ukončíte, jako u kterékoli jiné relace."
     ],
     "assistant": "Vaše žádost se objeví v konverzaci s Osobním asistentem jako vaše vlastní zpráva a asistent tam odpoví. Než může spustit Codex, asistent potřebuje dostupný model; pokud je jeho vybraný místní hostitel offline, otevřete Nastavení → Model asistenta a opravte připojení. Pokud nejdřív potřebuje vaše schválení, dialog to řekne a odkáže na konverzaci. Pokud se Codex nespustil, dialog uvede proč a asistent to vysvětlí v konverzaci.",
-    "before": "Váš Osobní asistent musí být na počítači povolen: na stránce počítače otevřete <strong>Agenti</strong> a zapněte ho. Pokud <strong>Nová relace</strong> chybí, stránka místo toho uvede proč — například počítač je offline nebo pozastavený, nebo na něm Codex není nastavený."
+    "before": "Váš Osobní asistent musí být na počítači povolen: na stránce počítače otevřete <strong>Agenti</strong> a zapněte ho. Pokud <strong>Nová relace</strong> chybí, stránka místo toho uvede proč — například počítač je offline nebo pozastavený, nebo na něm Codex není nastavený. U dříve připojeného počítače otevřete Správa → Počítače a na výzvu potvrďte, že je váš. Tím povolíte nové programovací relace, ale nezískáte přístup k uchované historii."
   },
   "answer": {
     "title": "Odpovězte na to, na co se relace ptá",

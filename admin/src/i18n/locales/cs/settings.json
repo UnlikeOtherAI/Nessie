@@ -746,7 +746,9 @@
       "clientsWrite": "Pracovat v Klientech",
       "clientsSend": "Psát zákazníkům",
       "separator": ", ",
-      "websiteTools": "nástroje webů"
+      "websiteTools": "nástroje webů",
+      "codingSessionsRead": "Číst konverzace o programování",
+      "codingSessionsExecute": "Řídit programátorskou práci"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -829,6 +831,14 @@
       "website_tools": {
         "label": "Používat nástroje webů",
         "detail": "Číst a ovládat registrované weby prostřednictvím hostovaných prohlížečů, které smíte ovládat. Akce na stránce mohou změnit nebo smazat data webu. Toto oprávnění neposkytuje prohlížeč ani přihlášení."
+      },
+      "coding_sessions_read": {
+        "label": "Číst konverzace o programování",
+        "detail": "Číst konverzace o programování a povolené soubory na připojených počítačích. Přístup ke každé konverzaci se ověřuje samostatně."
+      },
+      "coding_sessions_execute": {
+        "label": "Řídit programátorskou práci",
+        "detail": "Vytvářet konverzace o programování, zadávat pokyny a řídit práci, ke které máte oprávnění. Může to měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje samostatné oprávnění."
       }
     },
     "revokedAt": "odvoláno {{date}}",

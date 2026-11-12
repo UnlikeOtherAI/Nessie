@@ -20,8 +20,6 @@ import { useComputerSyncActions } from '../components/features/executors/home/us
 import { LocalInferenceHostStatus } from '../components/features/local-inference/LocalInferenceHostStatus'
 import { PersonalChatgptSection } from '../components/features/local-inference/PersonalChatgptSection'
 import { Dialog } from '../components/shared/Dialog'
-import { PageFooter } from '../components/shared/PageBody'
-import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { SaveStatus } from '../components/shared/SaveStatus'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -117,7 +115,6 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   }
   const pending = [prepare, preparePromotion, setAgent, share, closeSession, endLease]
     .some((mutation) => mutation.isPending)
-  const list = data.hostSessions
   if (!data.computer) return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('back')} onBack={onBack} title={t('fallbackTitle')} />
@@ -149,11 +146,6 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
               onRetry={renaming.autosave.retry}
               state={renaming.autosave.state}
             />
-          ) : undefined,
-          sessionsFooter: list.pageCount > 1 ? (
-            <PageFooter><PaginationFooter canNext={list.canNext} canPrevious={list.canPrevious} label={list.label}
-              onPageChange={list.onPageChange} onPageSizeChange={list.onPageSizeChange} page={list.page}
-              pageCount={list.pageCount} pageSize={list.pageSize} /></PageFooter>
           ) : undefined,
         }}
         teamName={teamName}

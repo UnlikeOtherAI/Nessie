@@ -309,7 +309,7 @@ described as an installer. macOS will refuse to open the app inside it. The
 release workflow cannot produce this build, and its publish step fails if a file
 with that marker reaches it.
 
-The build host's Node is the Node that ships, so build on Node 22 — the version
+The build host's Node is the Node that ships, so build on Node 24 — the version
 the bundle targets — or the packaged runtime will pin a different one.
 
 The app now bundles the native custody helper. Runtime preparation requires

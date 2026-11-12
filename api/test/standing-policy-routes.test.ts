@@ -227,7 +227,18 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
   })
   const sessions = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
     `/api/executors/${s.minis}/coding-sessions`)
-  assert.deepEqual(sessions.body.data.sessions.map((session) => [session.ownerAgentName, session.ticketWork]), [[
+  assert.deepEqual(sessions.body.data.sessions, [], 'an unindexed report grants no coding-session metadata')
+  const unindexedAccess = await get<{ localMcp: Array<{ available: boolean; server: string }> }>(
+    `/api/executors/${s.minis}/access`)
+  assert.deepEqual(unindexedAccess.body.data.localMcp.map(row => [row.server, row.available]),
+    [['coding-sessions', true]], 'ordinary MCP availability survives an unindexed coding summary')
+  await prisma.executorHostSession.create({ data: {
+    executorId: s.minis, sessionId, ownerKey, agent: 'claude', root: 'nessie',
+    status: 'working', title: 'Fix login redirect', reportedAt: new Date(), requestedUntil: new Date(0),
+  } })
+  const indexed = await get<{ sessions: Array<{ ownerAgentName: string | null; ticketWork?: unknown }> }>(
+    `/api/executors/${s.minis}/coding-sessions`)
+  assert.deepEqual(indexed.body.data.sessions.map((session) => [session.ownerAgentName, session.ticketWork]), [[
     'CTO',
     { authorName: 'Ondrej', ticket: { projectId: trigger.scopeProjectId, taskId: task.id, title: 'Fix login redirect' } },
   ]])

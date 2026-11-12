@@ -1,5 +1,12 @@
 # Dev — the coding work running on your computers
 
+The source-list implementation now uses the shared
+[session source catalog](../testing/session-source-catalog.md) for Dev and
+computer Sessions. That document supersedes the status-shelf and flat-index
+descriptions below and records the exact verification limits. Native reports
+remain readable through canonical authority; original T3 catalog integration
+is unbound. This source change is not a claim of delivered three-source parity.
+
 Dev is a top-level section, below Projects in the rail, that lists every piece
 of coding work running on the computers this reader can reach, lets them
 watch one as it happens, and lets its owner answer what it asks. It is the human-facing surface over a machinery that
@@ -12,6 +19,15 @@ home but no doorway on the screen where the question arises. "What is the CTO
 actually doing right now" is a question people ask about their work, not about
 their hardware, so the answer now lives beside Projects rather than inside the
 settings for a laptop.
+
+The planned full T3 coding-session experience, executor-owned runtime and shared
+client contract are specified in [the implementation plan](../plans/2026-11-07-t3-coding-sessions/overview.md).
+That plan records acceptance gaps; it does not change the shipped behavior described here.
+
+The [detail recovery checkpoint](../testing/session-detail.md) adds computer-scoped
+native drafts and exact action recovery across reloads, removes detail cost/turn
+totals, and records the still-unbound original T3 client presentation. Its functional
+and browser qualification remains pending; it does not establish three-source parity.
 
 ## What it is: a window the owner can answer through
 
@@ -189,7 +205,8 @@ launch the composer's Run on executor makes (`launchExecutorRun`):
 - `GET …/coding-sessions/starts/:id` says where it stands, read from the run
   the message started and the runs that continue it: `starting`,
   `waiting_approval`, `started` with the session id (from the start call's
-  own command result, read with the worker's parser), or `refused` with the
+  own command result, read with the worker's parser, after the daemon has
+  indexed that session), or `refused` with the
   bridge's or the lane's code, or `not_started` when the run ended without a
   call. The page polls it, opens the session once it exists, and otherwise
   says why with a link to the conversation, where the assistant's reply
@@ -218,6 +235,21 @@ is running.
 the header, so a hundred saved conversations cannot bury the two tasks that
 are running. An empty one is left out. Older work behind the page that was
 read is loaded from Finished, the section the oldest work belongs to.
+
+## Before a computer is connected
+
+A reader who can reach no computer — none of their own, none shared with them
+— has nothing to watch, so Dev does not pretend otherwise. The dashboard is
+the shared `SetupDoorway`: what Dev shows, that it needs a machine running
+Nessie Computer, one button named for the place that sets one up (“Set up in
+Admin › Computers”) and the guide. It opens the Computers home, whose
+first-time guide holds the install and connect steps; Dev repeats none of
+them. The menu keeps Computer dashboard and Failing CI, says that no computer
+is connected, and leaves the session sections out, because they could only
+say that nothing runs on computers the reader does not have. Failing CI still
+works: it reads the team's GitHub app, never a computer, and shows the same
+doorway to Admin › Apps and connections while GitHub is not connected. The
+rules are [setup flows](setup-flows.md).
 
 ## What a computer says about itself — not yet
 

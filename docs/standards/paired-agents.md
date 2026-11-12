@@ -10,6 +10,42 @@ program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
 `POST /mcp`, holding a credential a person deliberately lent it. How a person
 connects each client is in [connecting MCP clients](../connecting-mcp-clients.md).
 
+## Coding conversation permissions
+
+`coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
+in the existing Programs consent panel. A client must explicitly request each
+one and a person must select it. Both start unchecked. OAuth requests with no
+recognized scope keep the previous defaults; neither coding permission is added.
+The additive enum migration changes no existing request or credential. Approval
+cannot add an unrequested scope, and token refresh cannot widen the approved set.
+
+Read permits only conversations and files the person may read. Execute permits
+only work the person may operate, potentially changing files or running commands;
+it does not imply unrestricted history access or the read scope. Scope consent
+does not establish original-human continuity, source access, provider custody or
+operation authority. Those are checked by the canonical operation on every call.
+The consent labels and credential summaries keep read and execute independent.
+The registered adapters and currently unbound production prerequisites are in
+[coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
+
+The eight retained issuer/import MCP tools call the same canonical services as
+the computer Sessions review panel. Read/list needs `coding_sessions_read`;
+request/revoke needs `coding_sessions_execute`. Every call refreshes human and
+selected-team admission. Results contain safe review metadata and reconciliation
+IDs, never challenges, recipient details, nonces, keys or lease tokens. There is
+no approval, verification or local-confirmation tool. In-house agents, including
+the PA, require each exact protected tool grant and a live private requester;
+the dispatcher re-reads that policy on every call. Human enrollment approval and
+native source-owner confirmation remain separate affirmative actions.
+
+Internal coding-session dispatch consumes the exact named operation grant and
+the independently selected read/execute grant from protected `Agent.toolPolicy`.
+Both have real registry Access entries and are never callable blanket tools.
+Consumption shares the mutation transaction lock; source-held lease checks
+perform an unlocked negative/liveness read of the same predicate. Every later
+dispatch or pull consumes again, including when the boolean policy has no
+intrinsic expiry. See the transaction grant ABI in the coding-session guide.
+
 ## The invariants
 
 - **The credential is never an identity.** It names a human and every tool call

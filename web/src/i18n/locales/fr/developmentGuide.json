@@ -48,6 +48,7 @@
   "dev": {
     "title": "Suivre et répondre dans Dev",
     "intro": "<strong>Dev</strong> liste le travail de code sur chaque ordinateur que vous pouvez atteindre : le travail lancé par les agents, et celui que vous avez lancé vous-même. Ouvrez une session pour voir sa conversation et, pour une simple fenêtre de commandes, son écran en direct.",
+    "first": "Tant qu’aucun ordinateur n’est connecté, Dev affiche un seul écran qui le dit, avec un bouton vers <strong>Admin › Ordinateurs</strong>. C’est là que vous installez Nessie Computer et ajoutez votre machine.",
     "sections": "La liste comporte quatre parties. <strong>Ordinateurs</strong> affiche chaque machine et la part de votre travail qui s’y trouve ; ouvrez-en une pour ses relevés et, sur vos propres ordinateurs, les limites de Claude Code et de Codex. <strong>Sessions actives</strong> montre ce qui tourne, avec ce qui a besoin de vous en premier. <strong>Sessions inactives</strong> et <strong>Sessions terminées</strong> sont repliées au départ.",
     "rollout": "Dev arrive progressivement dans les équipes. Si vous ne la voyez pas encore dans votre menu latéral, ouvrez <strong>Admin › Ordinateurs</strong>, choisissez l’ordinateur, puis <strong>Sessions → Suivre</strong> : c’est la même page, avec les mêmes boutons."
   },
@@ -62,7 +63,7 @@
       "La fenêtre affiche <strong>Démarrage de Codex sur …</strong>, puis ouvre la session. Envoyez des messages de suivi, appuyez sur <strong>Interrompre</strong> pour arrêter un tour, et sur <strong>Fermer</strong> pour terminer la session, comme pour toute autre session."
     ],
     "assistant": "Votre demande apparaît dans la conversation de votre assistant personnel comme un message de votre part, et l’assistant y répond. L’assistant a besoin d’un modèle disponible avant de pouvoir lancer Codex ; si l’hôte local sélectionné ne répond pas, ouvrez les Paramètres → Modèle de l’assistant pour rétablir la connexion. Si elle nécessite d’abord votre approbation, la fenêtre l’indique et renvoie vers la conversation. Si Codex ne démarre pas, la fenêtre en indique la raison, et l’assistant l’explique dans la conversation.",
-    "before": "Votre assistant personnel doit être autorisé sur l’ordinateur : sur la page de l’ordinateur, ouvrez <strong>Agents</strong> et activez-le. Si <strong>Nouvelle session</strong> est absent, la page indique plutôt pourquoi — par exemple, l’ordinateur est hors ligne ou en pause, ou Codex n’y est pas configuré."
+    "before": "Votre assistant personnel doit être autorisé sur l’ordinateur : sur la page de l’ordinateur, ouvrez <strong>Agents</strong> et activez-le. Si <strong>Nouvelle session</strong> est absent, la page indique plutôt pourquoi — par exemple, l’ordinateur est hors ligne ou en pause, ou Codex n’y est pas configuré. Pour un ordinateur connecté auparavant, ouvrez Admin → Ordinateurs et confirmez qu’il vous appartient si cela vous est demandé. Cela permet de nouvelles sessions de programmation sans donner accès à l’historique conservé."
   },
   "answer": {
     "title": "Répondre à ce qu’une session demande",
