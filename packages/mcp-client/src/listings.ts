@@ -108,7 +108,7 @@ export const completeMcpToolList = async (client: Client, request: Request,
   let firstPage = true
   const result = await completeMcpMetadata(client, async (operation, send, remaining) => {
     const raw = await request(operation, send, remaining)
-    if (firstPage) { meta = resultMeta(raw); firstPage = false }
+    if (firstPage) { meta = resultMeta(raw) ?? undefined; firstPage = false }
     return raw
   }, { ...options, toolsOnly: true, throwOnFailure: true })
   if (!result.complete) throw new McpProtocolError(result.error ?? 'Tool discovery is incomplete')
