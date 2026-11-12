@@ -8,7 +8,8 @@ import { writeNativeAdminBundle } from '../../scripts/native-admin-bundle.mjs'
 const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE)
 const before = process.env.NATIVE_ADMIN_CACHE_BEFORE === '1'
 await mkdir(output, { recursive: true })
-for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 844 } })) {
+const viewports = { desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 844 } }
+for (const [device, viewport] of Object.entries(viewports)) {
   const directory = resolve(output, device, 'server')
   await cp(resolve(process.env.NATIVE_ADMIN_CACHE_DIST), directory, { recursive: true })
   const pointer = resolve(directory, '.nessie-native-admin-version.json')
