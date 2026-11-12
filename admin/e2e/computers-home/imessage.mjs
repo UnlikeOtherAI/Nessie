@@ -84,6 +84,11 @@ try {
     current = STATES['sends-from-other']
     await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&imessage=1`, { timeout: 90_000 })
     await page.getByText('starts new conversations from +447700900501', { exact: false }).waitFor({ timeout: 60_000 })
+    // Off on a Mac that is the owner's alone: the switch and nothing else, no pause notice.
+    current = STATES.off
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&imessage=1`, { timeout: 90_000 })
+    await page.locator('[data-imessage-switch]').waitFor({ timeout: 60_000 })
+    assert.equal(await page.getByText('Paused', { exact: false }).count(), 0, 'an off switch is not a paused one')
     assert.deepEqual(errors, [])
     await context.close()
   }

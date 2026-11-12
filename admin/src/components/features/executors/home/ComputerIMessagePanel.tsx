@@ -12,15 +12,20 @@ import { useComputerWords } from './computer-presentation'
 
 type ComputerIMessagePanelProps = { executorId: string; name: string; now?: number }
 
-/** The one line under the controls that says what holds now and, when something is missing, the remedy. */
-const useStateLine = (status: ExecutorIMessageStatus, name: string, now: number): {
-  text: string; tone: 'muted' | 'warning'
-} => {
+type StateLine = { text: string; tone: 'muted' | 'warning' }
+
+/**
+ * The one line under the controls that says what holds now and, when something
+ * is missing, the remedy. None while the switch is simply off on a Mac that can have it.
+ */
+const useStateLine = (status: ExecutorIMessageStatus | undefined, name: string, now: number): StateLine | null => {
   const { t } = useTranslation('computerPage')
   const words = useComputerWords()
+  if (!status) return null
   if (!status.available && !status.enabled) {
     return { text: t(status.unavailableReason === 'shared' ? 'imessage.onlyYours' : 'imessage.notMac'), tone: 'muted' }
   }
+  if (!status.enabled) return null
   if (!status.inForce) return { text: t('imessage.suspendedShared'), tone: 'warning' }
   if (status.state === 'needs_full_disk_access') return { text: t('imessage.needsFullDiskAccess', { name }), tone: 'warning' }
   if (status.state === 'needs_automation') return { text: t('imessage.needsAutomation', { name }), tone: 'warning' }
@@ -39,14 +44,10 @@ const useStateLine = (status: ExecutorIMessageStatus, name: string, now: number)
   }
 }
 
-type IMessageStateProps = { id: string; name: string; now: number; status: ExecutorIMessageStatus }
-
-const IMessageState = ({ id, name, now, status }: IMessageStateProps) => {
-  const line = useStateLine(status, name, now)
-  return line.tone === 'warning'
+const IMessageState = ({ id, line }: { id: string; line: StateLine }) =>
+  line.tone === 'warning'
     ? <div id={id}><Notice tone="warning">{line.text}</Notice></div>
     : <p className="text-sm text-[color:var(--tx2)]" id={id}>{line.text}</p>
-}
 
 const FIELD = 'grid min-w-0 gap-1 text-xs font-medium text-[color:var(--tx2)]'
 
@@ -64,6 +65,7 @@ export const ComputerIMessagePanel = ({ executorId, name, now = Date.now() }: Co
   const query = useExecutorIMessage(executorId, true)
   const change = useExecutorIMessageSwitch(executorId)
   const status = query.data
+  const line = useStateLine(status, name, now)
   if (!status) return null
   const pending: ExecutorIMessageSwitchRequest = change.isPending && change.variables ? change.variables : {}
   const enabled = pending.enabled ?? status.enabled
@@ -79,7 +81,7 @@ export const ComputerIMessagePanel = ({ executorId, name, now = Date.now() }: Co
         <span className="text-sm font-medium text-[color:var(--tx)]">{t('imessage.switch', { name })}</span>
         <Switch
           checked={enabled}
-          describedBy={stateId}
+          describedBy={line ? stateId : undefined}
           disabled={change.isPending || (!status.available && !status.enabled)}
           label={t('imessage.switch', { name })}
           onChange={(next) => save({ enabled: next })}
@@ -110,7 +112,7 @@ export const ComputerIMessagePanel = ({ executorId, name, now = Date.now() }: Co
           </label>
         </div>
       ) : null}
-      <IMessageState id={stateId} name={name} now={now} status={status} />
+      {line ? <IMessageState id={stateId} line={line} /> : null}
       {change.isError ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">
           {formErrorMessage(change.error, t('imessage.saveFailed'))}
