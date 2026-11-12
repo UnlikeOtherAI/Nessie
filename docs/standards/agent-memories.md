@@ -585,3 +585,7 @@ The guide asks for focused memory_search when a procedure, decision or preferenc
 is missing from the index. Batch independent questions in one tool turn (limit 3);
 skip self-contained requests. No classifier/planner call, boolean or type enum is added.
 An authorized index may offer memory_read. A read receipt proves retrieval only.
+
+## Live admission and replacement
+
+Recall consumes the original request authority and filters the selected team before ranking or accounting. Deleted sources and participant-only system rooms cannot grant access through retained memberships. Remember card entries and personal slots obey local retirement and quarantine. Consolidation omits restricted recalled descriptors before extraction and commits successor publication with predecessor retirement. See [the admission contract and focused checks](../testing/memory-live-admission.md).

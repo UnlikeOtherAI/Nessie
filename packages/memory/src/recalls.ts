@@ -45,6 +45,8 @@ export type LoggedRecall = {
 }
 
 export type RecordRecallSignalInput = {
+  teamId?: string | null
+  scopes?: { audienceTypes: string[]; audienceIds: string[] }
   recallId: string
   organizationId: string
   requesterUserId: string
@@ -97,90 +99,15 @@ export const recordRecallSignal = async (
        AND tr.thought_id = t.id
        AND t.organization_id = $3
        AND (tr.requester_user_id IS NULL OR tr.requester_user_id = $4::uuid)
-       AND thought_requester_has_access(
-         $4::uuid,
-         resolve_thought_audience_type(
-           t.audience_type,
-           t.visibility,
-           t.owner_type,
-           t.owner_id,
-           t.user_id,
-           t.organization_id,
-           t.project_id,
-           t.team_id,
-           t.channel_id
-         ),
-         resolve_thought_audience_id(
-           t.audience_id,
-           resolve_thought_audience_type(
-             t.audience_type,
-             t.visibility,
-             t.owner_type,
-             t.owner_id,
-             t.user_id,
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id
-           ),
-           t.organization_id,
-           t.project_id,
-           t.team_id,
-           t.channel_id,
-           t.user_id,
-           t.owner_type,
-           t.owner_id
-         ),
-         t.organization_id
-       )
-       AND (
-         tr.output_audience_type IS NULL
-         OR tr.output_audience_id IS NULL
-         OR thought_audience_compatible_with_output(
-           resolve_thought_audience_type(
-             t.audience_type,
-             t.visibility,
-             t.owner_type,
-             t.owner_id,
-             t.user_id,
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id
-           ),
-           resolve_thought_audience_id(
-             t.audience_id,
-             resolve_thought_audience_type(
-               t.audience_type,
-               t.visibility,
-               t.owner_type,
-               t.owner_id,
-               t.user_id,
-               t.organization_id,
-               t.project_id,
-               t.team_id,
-               t.channel_id
-             ),
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id,
-             t.user_id,
-             t.owner_type,
-             t.owner_id
-           ),
-           tr.output_audience_type,
-           tr.output_audience_id,
-           t.organization_id
-         )
-       )
-       AND t.deleted_at IS NULL
+       AND t.id IN (SELECT id FROM admitted_thought_candidates(
+         $3::uuid, $5::uuid, $6::text[], $7::uuid[], NULL))
      RETURNING tr.id`,
     [
       input.userSignal,
       input.recallId,
       input.organizationId,
       input.requesterUserId,
+      input.teamId ?? null, input.scopes?.audienceTypes ?? [], input.scopes?.audienceIds ?? [],
     ],
   )
 

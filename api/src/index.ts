@@ -207,6 +207,7 @@ export const buildApp = async (
     : null
   const thoughtService = messageMemoryCaptureConfig
     ? createThoughtService({
+      prisma,
       pool: memoryPool,
       captureConfig: messageMemoryCaptureConfig,
       searchConfig: { pool: memoryPool, modelClient: messageMemoryCaptureConfig.modelClient },

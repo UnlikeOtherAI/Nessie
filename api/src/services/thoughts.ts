@@ -1,7 +1,11 @@
 import type { Pool } from 'pg'
-import type { ThoughtAudienceType } from '@nessie/schemas'
+import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
+import { resolveOriginalActorEntitlements } from '@nessie/runtime'
 import {
   captureThought,
+  resolveAccessibleScopes,
+  constrainScopesToDestination,
   searchAndLogThoughts,
   recordRecallSignal,
   recordRecallOutcome,
@@ -14,12 +18,14 @@ import {
 } from '@nessie/memory'
 
 export type ThoughtServiceDeps = {
+  prisma: PrismaClient
   pool: Pool
   captureConfig: CaptureConfig
   searchConfig: SearchExecutionConfig
 }
 
 type VerifyThoughtAccessInput = {
+  actorContext: AuthorizedActionContext
   thoughtId: string
   organizationId: string
   requesterUserId: string
@@ -29,126 +35,61 @@ type VerifyThoughtAccessInput = {
   teamId: string | null
 }
 
-export const createThoughtService = (deps: ThoughtServiceDeps) => ({
-  capture: (input: Parameters<typeof captureThought>[0]) =>
-    captureThought(input, deps.captureConfig),
+/** Resolve as the original admitted actor; never reconstruct an actor from UOA identity fields. */
+export const createThoughtService = (deps: ThoughtServiceDeps) => {
+  const readScopes = async (actor: AuthorizedActionContext) => {
+    const teamId = actor.tenant.teamId ?? null
+    const scopes = await resolveAccessibleScopes({
+      organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      teamId, agentId: '', mode: 'personal_assistant',
+      entitlements: await resolveOriginalActorEntitlements(deps.prisma, actor),
+    }, deps.pool)
+    const channelId = actor.actionContext.channelId ?? actor.tenant.channelId
+    if (!channelId) return scopes
+    if (!scopes.channelIds.includes(channelId) || !teamId) {
+      return { audienceIds: [], audienceTypes: [], channelIds: [] }
+    }
+    const channel = await deps.prisma.channel.findUnique({
+      where: { id: channelId }, select: { projectId: true },
+    })
+    return channel ? constrainScopesToDestination(scopes, {
+      channelId, organizationId: actor.tenant.organizationId, projectId: channel.projectId, teamId,
+    }) : { audienceIds: [], audienceTypes: [], channelIds: [] }
+  }
+  return {
+    capture: (input: Parameters<typeof captureThought>[0]) =>
+      captureThought(input, deps.captureConfig),
 
-  search: (input: Parameters<typeof searchAndLogThoughts>[0]) =>
-    searchAndLogThoughts(input, deps.searchConfig),
+    search: (input: Parameters<typeof searchAndLogThoughts>[0] & { actorContext: AuthorizedActionContext }) =>
+      searchAndLogThoughts({ ...input, resolveScopes: () => readScopes(input.actorContext) }, deps.searchConfig),
 
-  thoughtIdsInTeam: (thoughtIds: readonly string[], teamId: string | null) =>
-    thoughtIdsInTeam(deps.pool, thoughtIds, teamId),
+    thoughtIdsInTeam: (thoughtIds: readonly string[], teamId: string | null) =>
+      thoughtIdsInTeam(deps.pool, thoughtIds, teamId),
 
-  verifyAccess: async (input: VerifyThoughtAccessInput) => {
-    const result = await deps.pool.query(
-      `SELECT t.id
-       FROM thoughts AS t
-       WHERE t.id = $1
-         AND t.organization_id = $2
-         AND t.deleted_at IS NULL
-         AND thought_requester_has_access(
-           $3::uuid,
-           $4::"ThoughtAudienceType",
-           $5::uuid,
-           t.organization_id
-         )
-         AND thought_requester_has_access(
-           $3::uuid,
-           resolve_thought_audience_type(
-             t.audience_type,
-             t.visibility,
-             t.owner_type,
-             t.owner_id,
-             t.user_id,
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id
-           ),
-           resolve_thought_audience_id(
-             t.audience_id,
-             resolve_thought_audience_type(
-               t.audience_type,
-               t.visibility,
-               t.owner_type,
-               t.owner_id,
-               t.user_id,
-               t.organization_id,
-               t.project_id,
-               t.team_id,
-               t.channel_id
-             ),
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id,
-             t.user_id,
-             t.owner_type,
-             t.owner_id
-           ),
-           t.organization_id
-         )
-         AND thought_audience_compatible_with_output(
-           resolve_thought_audience_type(
-             t.audience_type,
-             t.visibility,
-             t.owner_type,
-             t.owner_id,
-             t.user_id,
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id
-           ),
-           resolve_thought_audience_id(
-             t.audience_id,
-             resolve_thought_audience_type(
-               t.audience_type,
-               t.visibility,
-               t.owner_type,
-               t.owner_id,
-               t.user_id,
-               t.organization_id,
-               t.project_id,
-               t.team_id,
-               t.channel_id
-             ),
-             t.organization_id,
-             t.project_id,
-             t.team_id,
-             t.channel_id,
-             t.user_id,
-             t.owner_type,
-             t.owner_id
-           ),
-           $4::"ThoughtAudienceType",
-           $5::uuid,
-           t.organization_id
-         )`,
-      [
-        input.thoughtId,
-        input.organizationId,
-        input.requesterUserId,
-        input.outputAudienceType,
-        input.outputAudienceId,
-      ],
-    )
-    if (result.rowCount === null || result.rowCount === 0) return false
-    return (await thoughtIdsInTeam(deps.pool, [input.thoughtId], input.teamId)).has(input.thoughtId)
-  },
+    verifyAccess: async (input: VerifyThoughtAccessInput) => {
+      const scopes = await readScopes(input.actorContext)
+      const result = await deps.pool.query(
+        'SELECT id FROM admitted_thought_candidates($1::uuid, $2::uuid, $3::text[], $4::uuid[], NULL) WHERE id = $5::uuid',
+        [input.organizationId, input.teamId, scopes.audienceTypes, scopes.audienceIds, input.thoughtId],
+      )
+      return result.rows.length > 0
+    },
 
-  recordOutcome: (input: Parameters<typeof recordOutcome>[0]) =>
-    recordOutcome(input, deps.pool),
+    recordOutcome: (input: Parameters<typeof recordOutcome>[0]) =>
+      recordOutcome(input, deps.pool),
 
-  recordRecallSignal: (input: Parameters<typeof recordRecallSignal>[0]) =>
-    recordRecallSignal(input, deps.pool),
+    recordRecallSignal: async (input: Parameters<typeof recordRecallSignal>[0] & { actorContext: AuthorizedActionContext }) => {
+      const scopes = await readScopes(input.actorContext)
+      return recordRecallSignal({ ...input, teamId: input.actorContext.tenant.teamId ?? null, scopes }, deps.pool)
+    },
 
-  recordRecallOutcome: (input: Parameters<typeof recordRecallOutcome>[0]) =>
-    recordRecallOutcome(input, deps.pool),
+    recordRecallOutcome: (input: Parameters<typeof recordRecallOutcome>[0]) =>
+      recordRecallOutcome(input, deps.pool),
 
-  link: (input: Parameters<typeof linkThoughts>[0]) =>
-    linkThoughts(input, deps.pool),
+    link: (input: Parameters<typeof linkThoughts>[0]) =>
+      linkThoughts(input, deps.pool),
 
-  experienceStats: (organizationId: string, actorId: string | null, teamId: string) =>
-    getExperienceStats(organizationId, actorId, teamId, deps.pool),
-})
+    experienceStats: (organizationId: string, actorId: string | null, teamId: string) =>
+      getExperienceStats(organizationId, actorId, teamId, deps.pool),
+  }
+}

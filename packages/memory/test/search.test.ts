@@ -32,7 +32,7 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
       return { rows: [] }
     }
 
-    if (sql.includes('match_thoughts_hybrid')) {
+    if (sql.includes('match_admitted_thoughts')) {
       return {
         rows: [
           {
@@ -74,6 +74,9 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
   const results = await searchAndLogThoughts(
     {
       organizationId: '33333333-3333-3333-3333-333333333333',
+      teamId: '33333333-3333-4333-8333-333333333335',
+      resolveScopes: async () => ({ audienceTypes: ['organization'],
+        audienceIds: ['33333333-3333-3333-3333-333333333333'], channelIds: [] }),
       outputAudienceId: '66666666-6666-6666-6666-666666666666',
       outputAudienceType: 'channel',
       query: 'Why do we require phone verification?',
@@ -96,9 +99,9 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
   assert.ok(
     queries.some(
       (query) =>
-        query.sql.includes('match_thoughts_hybrid')
-        && query.params?.[4] === 'channel'
-        && query.params?.[5] === '66666666-6666-6666-6666-666666666666',
+        query.sql.includes('match_admitted_thoughts')
+        && query.params?.[4] === '33333333-3333-3333-3333-333333333333'
+        && query.params?.[5] === '33333333-3333-4333-8333-333333333335',
     ),
   )
   assert.ok(
@@ -126,7 +129,7 @@ test('searchAndLogThoughtsInScopes queries the multi-scope function and logs sco
       return { rows: [] }
     }
 
-    if (sql.includes('match_thoughts_in_scopes')) {
+    if (sql.includes('match_admitted_thoughts')) {
       return {
         rows: [
           {
@@ -221,14 +224,13 @@ test('searchAndLogThoughtsInScopes queries the multi-scope function and logs sco
   assert.ok(
     queries.some(
       (query) =>
-        query.sql.includes('match_thoughts_in_scopes')
-        && Array.isArray(query.params?.[3])
-        && (query.params?.[3] as string[])[0] === 'channel'
-        && Array.isArray(query.params?.[4])
-        && (query.params?.[4] as string[])[1] === '88888888-8888-8888-8888-888888888888'
-        && query.params?.[5] === 'channel'
-        && query.params?.[6] === '66666666-6666-6666-6666-666666666666'
-        && query.params?.[7] === '99999999-9999-9999-9999-999999999999',
+        query.sql.includes('match_admitted_thoughts')
+        && Array.isArray(query.params?.[6])
+        && (query.params?.[6] as string[])[0] === 'channel'
+        && Array.isArray(query.params?.[7])
+        && (query.params?.[7] as string[])[1] === '88888888-8888-8888-8888-888888888888'
+        && query.params?.[5] === '33333333-3333-4333-8333-333333333335'
+        && query.params?.[8] === '99999999-9999-9999-9999-999999999999',
     ),
   )
 
@@ -263,7 +265,7 @@ test('searchAndLogThoughtsInScopes marks accessed and logs only what retain keep
   const pool = createPoolStub((sql, params) => {
     queries.push({ params, sql })
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') return { rows: [] }
-    if (sql.includes('match_thoughts_in_scopes')) return { rows: [row(DROPPED, 0.9), row(KEPT, 0.8)] }
+    if (sql.includes('match_admitted_thoughts')) return { rows: [row(DROPPED, 0.9), row(KEPT, 0.8)] }
     if (sql.includes('UPDATE thoughts')) return { rowCount: 1, rows: [] }
     if (sql.includes('INSERT INTO thought_recalls')) {
       return {
@@ -343,7 +345,7 @@ test('searchAndLogThoughts skips embeddings for lexical mode', async () => {
       return { rows: [] }
     }
 
-    if (sql.includes('match_thoughts_lexical')) {
+    if (sql.includes('match_admitted_thoughts')) {
       return {
         rows: [
           {
@@ -386,6 +388,9 @@ test('searchAndLogThoughts skips embeddings for lexical mode', async () => {
     {
       mode: 'lexical',
       organizationId: '33333333-3333-3333-3333-333333333333',
+      teamId: '33333333-3333-4333-8333-333333333335',
+      resolveScopes: async () => ({ audienceTypes: ['organization'],
+        audienceIds: ['33333333-3333-3333-3333-333333333333'], channelIds: [] }),
       outputAudienceId: '77777777-7777-7777-7777-777777777777',
       outputAudienceType: 'user',
       query: 'deploy pipeline actions',
@@ -408,8 +413,8 @@ test('searchAndLogThoughts skips embeddings for lexical mode', async () => {
   assert.ok(
     queries.some(
       (query) =>
-        query.sql.includes('match_thoughts_lexical')
-        && query.params?.[5] === 0.55,
+        query.sql.includes('match_admitted_thoughts')
+        && query.params?.[9] === 0.55,
     ),
   )
 })
@@ -418,7 +423,7 @@ test('searchAndLogThoughts reuses a supplied query embedding', async () => {
   let embedCalled = false
   const pool = createPoolStub((sql, params) => {
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') return { rows: [] }
-    if (sql.includes('match_thoughts_hybrid')) {
+    if (sql.includes('match_admitted_thoughts')) {
       assert.equal(params?.[0], '[0.25,0.5,0.75]')
       return { rows: [] }
     }
@@ -429,6 +434,9 @@ test('searchAndLogThoughts reuses a supplied query embedding', async () => {
     {
       mode: 'hybrid',
       organizationId: '33333333-3333-3333-3333-333333333333',
+      teamId: '33333333-3333-4333-8333-333333333335',
+      resolveScopes: async () => ({ audienceTypes: ['organization'],
+        audienceIds: ['33333333-3333-3333-3333-333333333333'], channelIds: [] }),
       outputAudienceId: '77777777-7777-7777-7777-777777777777',
       outputAudienceType: 'user',
       query: 'shared global search query',
@@ -454,7 +462,7 @@ test('searchAndLogThoughts keeps hybrid lexical search when inference is unavail
   let embedCalled = false
   const pool = createPoolStub((sql, params) => {
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') return { rows: [] }
-    if (sql.includes('match_thoughts_hybrid')) {
+    if (sql.includes('match_admitted_thoughts')) {
       assert.equal(params?.[0], null)
       return { rows: [] }
     }
@@ -465,6 +473,9 @@ test('searchAndLogThoughts keeps hybrid lexical search when inference is unavail
     {
       mode: 'hybrid',
       organizationId: '33333333-3333-3333-3333-333333333333',
+      teamId: '33333333-3333-4333-8333-333333333335',
+      resolveScopes: async () => ({ audienceTypes: ['organization'],
+        audienceIds: ['33333333-3333-3333-3333-333333333333'], channelIds: [] }),
       outputAudienceId: '77777777-7777-7777-7777-777777777777',
       outputAudienceType: 'user',
       query: 'lexical fallback',

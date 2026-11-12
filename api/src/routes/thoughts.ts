@@ -144,6 +144,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
             }),
           )
       const results = await ts.search({
+        actorContext,
         query: body.query,
         ...(queryEmbedding !== undefined ? { queryEmbedding } : {}),
         organizationId: actorContext.tenant.organizationId,
@@ -171,12 +172,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         correlationId: actorContext.actionContext.correlationId ?? null,
         systemComponent: 'memory-search',
       })
-      // Only the selected team's memories, whatever their audience.
-      const inTeam = await ts.thoughtIdsInTeam(
-        results.map((result) => result.id),
-        actorContext.tenant.teamId ?? null,
-      )
-      return createApiResponse(results.filter((result) => inTeam.has(result.id)))
+      return createApiResponse(results)
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Search failed'
       return sendApiError(reply, 502, 'SEARCH_FAILED', msg)
@@ -208,6 +204,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const hasAccess = await ts.verifyAccess({
+      actorContext,
       thoughtId: id,
       organizationId: actorContext.tenant.organizationId,
       requesterUserId: actorContext.actor.actorId,
@@ -251,6 +248,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     const { id } = request.params as { id: string }
     const updated = await ts.recordRecallSignal({
+      actorContext,
       recallId: id,
       organizationId: actorContext.tenant.organizationId,
       requesterUserId: actorContext.actor.actorId,
@@ -320,6 +318,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // Verify both source and target are readable in the caller's current audience.
     const [sourceOk, targetOk] = await Promise.all([
       ts.verifyAccess({
+        actorContext,
         thoughtId: id,
         organizationId: actorContext.tenant.organizationId,
         requesterUserId: actorContext.actor.actorId,
@@ -328,6 +327,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         teamId: actorContext.tenant.teamId ?? null,
       }),
       ts.verifyAccess({
+        actorContext,
         thoughtId: body.targetId,
         organizationId: actorContext.tenant.organizationId,
         requesterUserId: actorContext.actor.actorId,

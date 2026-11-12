@@ -18,6 +18,7 @@
     }
   },
   "scripts": {
+    "test:memory-admission": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/remember-local-lifecycle.test.ts",
     "test:organisation-model": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/organisation-model-run.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/sentry-webhook.test.ts test/db/trigger-webhook-dispatch.test.ts test/scheduled-pa-origin.test.ts test/db/sentry-triage-tools.test.ts src/run/execute/run-setup.test.ts",
     "test:tool-results": "node --test --test-concurrency=1 --import tsx src/run/tool-util.test.ts src/run/tool-original-output.test.ts src/run/builtin-handlers/http-fetch.test.ts src/run/agentic-loop.test.ts",

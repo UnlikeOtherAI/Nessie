@@ -1,8 +1,8 @@
-import type { ThoughtAudienceType, ThoughtSearchMode } from '@nessie/schemas'
+import type { ThoughtSearchMode } from '@nessie/schemas'
 import type { Queryable } from './query.js'
 import { toVectorLiteral } from './query.js'
 
-// Thought retrieval ranking lives in the `match_thoughts_*` SQL functions:
+// Thought retrieval ranking lives in `match_admitted_thoughts`:
 // reciprocal-rank fusion (k=60) of a semantic and a lexical rank, scaled by
 // bounded recency and outcome priors of at most 5% each. These helpers are the
 // TypeScript invocation layer over those functions. ./fusion.ts fuses other
@@ -37,118 +37,43 @@ export type ThoughtSearchRow = {
 }
 
 export type SearchThoughtCandidatesInput = {
+  teamId: string | null
+  embeddingModel: string | null
+  /** Request-owned live scopes, already constrained to the destination when required. */
+  audienceTypes: string[]
+  audienceIds: string[]
+  runningAgentId?: string | null
   mode: ThoughtSearchMode
   query: string
   queryEmbedding: number[] | null
   organizationId: string
-  userId: string
-  outputAudienceType: ThoughtAudienceType
-  outputAudienceId: string
   threshold?: number
   limit?: number
 }
 
-export type SearchThoughtCandidatesInScopesInput = {
-  query: string
-  queryEmbedding: number[] | null
-  organizationId: string
-  audienceTypes: string[]
-  audienceIds: string[]
-  currentAudienceType: string
-  currentAudienceId: string
-  runningAgentId: string
-  threshold?: number
-  limit?: number
-}
+export type SearchThoughtCandidatesInScopesInput = Omit<SearchThoughtCandidatesInput, 'mode'> & { runningAgentId: string }
 
 const buildThoughtSearchQuery = (
   input: SearchThoughtCandidatesInput,
-): SearchQuerySpec => {
-  const threshold = input.threshold ?? 0.3
-  const limit = input.limit ?? 10
-  const embeddingStr = toVectorLiteral(input.queryEmbedding)
-
-  if (input.mode === 'semantic') {
-    return {
-      params: [
-        embeddingStr,
-        input.organizationId,
-        input.userId,
-        input.outputAudienceType,
-        input.outputAudienceId,
-        threshold,
-        limit,
-      ],
-      sql: 'SELECT * FROM match_thoughts_scoped($1::vector, $2::uuid, $3::uuid, $4::"ThoughtAudienceType", $5::uuid, $6, $7)',
-    }
-  }
-
-  if (input.mode === 'lexical') {
-    return {
-      params: [
-        input.query,
-        input.organizationId,
-        input.userId,
-        input.outputAudienceType,
-        input.outputAudienceId,
-        threshold,
-        limit,
-      ],
-      sql: 'SELECT * FROM match_thoughts_lexical($1, $2::uuid, $3::uuid, $4::"ThoughtAudienceType", $5::uuid, $6, $7)',
-    }
-  }
-
-  return {
-    params: [
-      embeddingStr,
-      input.query,
-      input.organizationId,
-      input.userId,
-      input.outputAudienceType,
-      input.outputAudienceId,
-      threshold,
-      limit,
-    ],
-    sql: 'SELECT * FROM match_thoughts_hybrid($1::vector, $2, $3::uuid, $4::uuid, $5::"ThoughtAudienceType", $6::uuid, $7, $8)',
-  }
-}
+): SearchQuerySpec => ({
+  sql: 'SELECT * FROM match_admitted_thoughts($1::vector, $2, $3, $4, '
+    + '$5::uuid, $6::uuid, $7::text[], $8::uuid[], $9::uuid, $10, $11)',
+  params: [toVectorLiteral(input.queryEmbedding), input.embeddingModel ?? null, input.query, input.mode,
+    input.organizationId, input.teamId, input.audienceTypes, input.audienceIds,
+    input.runningAgentId ?? null, input.threshold ?? 0.3, input.limit ?? 10],
+})
 
 export const searchThoughtCandidates = async (
   input: SearchThoughtCandidatesInput,
   db: Queryable,
 ): Promise<ThoughtSearchRow[]> => {
-  const searchQuery = buildThoughtSearchQuery(input)
-  const results = await db.query(searchQuery.sql, searchQuery.params)
-
-  return results.rows as ThoughtSearchRow[]
+  const query = buildThoughtSearchQuery(input)
+  return (await db.query(query.sql, query.params)).rows as ThoughtSearchRow[]
 }
 
 export const searchThoughtCandidatesInScopes = async (
   input: SearchThoughtCandidatesInScopesInput,
   db: Queryable,
-): Promise<ThoughtSearchRow[]> => {
-  const threshold = input.threshold ?? 0.3
-  const limit = input.limit ?? 10
-  const results = await db.query(
-    `SELECT matched.*, t.memory_type, 1 - (t.embedding <=> $1::vector) AS relevance_similarity
-     FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[],
-       $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10) matched
-     JOIN thoughts t ON t.id = matched.id
-     -- The join does not keep the function's order, and recall keeps the first rows it is given.
-     ORDER BY matched.similarity DESC, matched.created_at DESC`,
-    [
-      toVectorLiteral(input.queryEmbedding),
-      input.query,
-      input.organizationId,
-      input.audienceTypes,
-      input.audienceIds,
-      input.currentAudienceType,
-      input.currentAudienceId,
-      input.runningAgentId,
-      threshold,
-      limit,
-    ],
-  )
-
-  return results.rows as ThoughtSearchRow[]
-}
+): Promise<ThoughtSearchRow[]> => searchThoughtCandidates({
+  ...input, mode: 'hybrid',
+}, db)

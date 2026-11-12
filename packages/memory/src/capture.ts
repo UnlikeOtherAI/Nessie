@@ -1,7 +1,7 @@
 import type { DecisionModelClient, LedgerAttribution, ModelClient, PersonDisplayNameReader } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
-import type { ThoughtAudienceType, ThoughtVisibility } from '@nessie/schemas'
-import type { Pool } from 'pg'
+import type { ThoughtAudienceType } from '@nessie/schemas'
+import type { Pool, PoolClient } from 'pg'
 import {
   insertThoughtDisclosureSources,
   type PrivateConversationSource,
@@ -12,6 +12,7 @@ import { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 import { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
 import { gateExtraction } from './extraction-gate.js'
 import { withTransaction } from './transaction.js'
+import { resolveAudience, VISIBILITY_BY_AUDIENCE_TYPE } from './capture-audience.js'
 
 export type CaptureThoughtInput = {
   content: string
@@ -90,27 +91,12 @@ export type CaptureConfig = {
   /** Request-owned UOA display projection; never a durable SSO profile fallback. */
   personNames?: PersonDisplayNameReader
   pool: Pool
+  /** Existing transaction for an atomic consolidation publication. */
+  transaction?: PoolClient
   modelClient: ModelClient
   /** Jev, asked whether each extraction is worth generating; absent off Ledger. */
   decisionClient?: DecisionModelClient
 }
-
-const AUDIENCE_TYPE_BY_VISIBILITY: Record<ThoughtVisibility, ThoughtAudienceType> = {
-  private: 'user',
-  channel: 'channel',
-  team: 'team',
-  project: 'project',
-  organization: 'organization',
-}
-
-const VISIBILITY_BY_AUDIENCE_TYPE: Record<ThoughtAudienceType, ThoughtVisibility> = {
-  user: 'private',
-  channel: 'channel',
-  team: 'team',
-  project: 'project',
-  organization: 'organization',
-}
-
 
 const CATEGORY_BY_METADATA_TYPE: Record<ThoughtMetadata['type'], ThoughtMemoryCategory> = {
   constraint: 'constraint',
@@ -130,92 +116,15 @@ const resolveMemoryCategory = (
     metadata ? CATEGORY_BY_METADATA_TYPE[metadata.type] ?? 'fact' : 'fact'
   )
 
-const resolveCanonicalAudienceId = (
-  explicitAudienceId: string | undefined,
-  canonicalAudienceId: string | undefined,
-  label: string,
-): string => {
-  if (canonicalAudienceId && explicitAudienceId && canonicalAudienceId !== explicitAudienceId) {
-    throw new Error(`${label} memory received conflicting audience identifiers`)
-  }
-
-  const audienceId = canonicalAudienceId ?? explicitAudienceId
-  if (!audienceId) {
-    throw new Error(`${label} memory requires a concrete audience ID`)
-  }
-
-  return audienceId
-}
-
-const resolveAudience = (
-  input: CaptureThoughtInput,
-): { audienceId: string; audienceType: ThoughtAudienceType; userId: string | null } => {
-  const audienceType = input.audienceType
-    ?? AUDIENCE_TYPE_BY_VISIBILITY[input.visibility ?? 'private']
-
-  switch (audienceType) {
-    case 'user': {
-      const userId = resolveCanonicalAudienceId(
-        input.audienceId,
-        input.userId ?? (input.ownerType === 'user' ? input.ownerId : undefined),
-        'User-scoped',
-      )
-
-      return {
-        audienceType,
-        audienceId: userId,
-        userId,
-      }
-    }
-    case 'channel': {
-      const audienceId = resolveCanonicalAudienceId(
-        input.audienceId,
-        input.channelId,
-        'Channel-scoped',
-      )
-
-      return { audienceType, audienceId, userId: null }
-    }
-    case 'team': {
-      const audienceId = resolveCanonicalAudienceId(
-        input.audienceId,
-        input.teamId,
-        'Team-scoped',
-      )
-
-      return { audienceType, audienceId, userId: null }
-    }
-    case 'project': {
-      const audienceId = resolveCanonicalAudienceId(
-        input.audienceId,
-        input.projectId,
-        'Project-scoped',
-      )
-
-      return { audienceType, audienceId, userId: null }
-    }
-    case 'organization':
-      return {
-        audienceType,
-        audienceId: resolveCanonicalAudienceId(
-          input.audienceId,
-          input.organizationId,
-          'Organization-scoped',
-        ),
-        userId: null,
-      }
-  }
-}
-
 const preserveLegacyPrivateAudienceSource = async (
-  pool: Pool,
+  config: CaptureConfig,
   input: CaptureThoughtInput,
   sources: readonly PrivateConversationSource[],
   thoughtId: string,
 ): Promise<void> => {
   if (sources.length === 0) return
 
-  await withTransaction(pool, async (client) => {
+  await inCaptureTransaction(config, async (client) => {
     const thoughtResult = await client.query(
       `SELECT
          t.audience_type AS "audienceType",
@@ -264,7 +173,7 @@ const preserveLegacyPrivateAudienceSource = async (
 }
 
 const sourcesForCapture = async (
-  pool: Pool,
+  pool: Pick<Pool, 'query'>,
   input: CaptureThoughtInput,
 ): Promise<PrivateConversationSource[]> => {
   const sources = input.privateConversationSources
@@ -311,6 +220,9 @@ const buildCaptureAttribution = (input: CaptureThoughtInput): LedgerAttribution 
     ...(input.toolCallId ? { toolCallId: input.toolCallId } : {}),
   })
 
+const inCaptureTransaction = <T>(config: CaptureConfig, work: (client: PoolClient) => Promise<T>): Promise<T> =>
+  config.transaction ? work(config.transaction) : withTransaction(config.pool, work)
+
 export const captureThought = async (
   input: CaptureThoughtInput,
   config: CaptureConfig,
@@ -318,10 +230,10 @@ export const captureThought = async (
   const contentHash = computeFingerprint(input.content)
   const resolvedAudience = resolveAudience(input)
   const visibility = VISIBILITY_BY_AUDIENCE_TYPE[resolvedAudience.audienceType]
-  const sources = await sourcesForCapture(config.pool, input)
+  const sources = await sourcesForCapture(config.transaction ?? config.pool, input)
 
   // Check for duplicate
-  const dupCheck = await config.pool.query(
+  const dupCheck = await (config.transaction ?? config.pool).query(
     `SELECT id, metadata FROM thoughts
      WHERE content_hash = $1
        AND organization_id = $2
@@ -379,7 +291,7 @@ export const captureThought = async (
 
   const dupRow = dupCheck.rows[0] as { id: string; metadata: unknown } | undefined
   if (dupRow) {
-    await preserveLegacyPrivateAudienceSource(config.pool, input, sources, dupRow.id)
+    await preserveLegacyPrivateAudienceSource(config, input, sources, dupRow.id)
     const existingMetadata = dupRow.metadata as ThoughtMetadata | null
     const memoryType = input.memoryType ?? 'semantic'
     const memoryCategory = resolveMemoryCategory(input, existingMetadata)
@@ -433,7 +345,7 @@ export const captureThought = async (
   const memoryCategory = resolveMemoryCategory(input, mergedMetadata)
   const importance = input.importance ?? 0.5
 
-  return withTransaction(config.pool, async (client) => {
+  return inCaptureTransaction(config, async (client) => {
     const insertResult = await client.query(
       `INSERT INTO thoughts (
         id, content, content_hash, embedding, owner_id, owner_type,

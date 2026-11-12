@@ -6,7 +6,7 @@ import type {
   ThoughtMemoryCategory,
   ThoughtMemoryType,
 } from './capture.js'
-import { captureThought } from './capture.js'
+import { commitConsolidatedMemory } from './consolidation-commit.js'
 import {
   extractConsolidationCandidates,
   normalizeConsolidationCandidateKey,
@@ -14,12 +14,9 @@ import {
   type ExtractedConsolidationCandidate,
 } from './consolidation-candidates.js'
 import {
-  decideMemoryMerge,
   filingForKind,
   mentionsPrivateSource,
   privateSourceIdentifiers,
-  refreshRepeatedMemory,
-  supersedeMemory,
   teamShareableText,
 } from './consolidation-filing.js'
 import { attachConsolidationDisclosureSources } from './consolidation-disclosure-sources.js'
@@ -227,7 +224,7 @@ const loadRunContext = async (
        ON team.id = channel.team_id
      JOIN projects AS channel_project
        ON channel_project.id = channel.project_id
-     WHERE r.id = $1::uuid
+     WHERE r.id = $1::uuid AND channel.deleted_at IS NULL AND channel_project.deleted_at IS NULL
      LIMIT 1`,
     [input.runId, input.taskId],
   )
@@ -340,7 +337,9 @@ export const consolidateRunMemories = async (
     : selectConsolidationCandidates(run, messages, await extractConsolidationCandidates({
       classify: shared,
       extract: config.extractCandidates,
-      evidence: await loadLearningCaptureEvidence(config.pool, run.run_id),
+      evidence: await loadLearningCaptureEvidence(config.pool, run.run_id, {
+        organizationId: run.organization_id, teamId: run.owning_team_id ?? run.team_id,
+      }),
       messages,
     }))
   const candidates = config.learnedDocumentsEnabled === false
@@ -389,30 +388,21 @@ export const consolidateRunMemories = async (
     }
     const audience = audienceOf(write, run, teamId)
     const embedding = embeddings[index] ?? null
-    const merge = await decideMemoryMerge(config.pool, {
-      about: write.candidate.about,
-      audienceId: audience.audienceId,
-      audienceType: audience.audienceType,
-      cardSlot: audience.cardSlot,
-      embedding,
-      embeddingModel: config.modelClient.embeddingModel,
-      kind: write.candidate.kind,
-      organizationId: run.organization_id,
-      supersedes: write.candidate.replaces ?? [],
-      teamId,
-    })
-    if (merge.action === 'update') {
-      await refreshRepeatedMemory(config.pool, {
-        importance: write.candidate.importance,
-        runId: payload.runId,
-        thoughtId: merge.thoughtId,
-      })
-      repeatsUpdated += 1
-      continue
-    }
-
-    const thought = await captureThought(
-      {
+    const committed = await commitConsolidatedMemory(config, {
+      runId: payload.runId,
+      merge: {
+        about: write.candidate.about,
+        audienceId: audience.audienceId,
+        audienceType: audience.audienceType,
+        cardSlot: audience.cardSlot,
+        embedding,
+        embeddingModel: config.modelClient.embeddingModel,
+        kind: write.candidate.kind,
+        organizationId: run.organization_id,
+        supersedes: write.candidate.replaces ?? [],
+        teamId,
+        },
+      capture: {
         ...audience.capture,
         channelId: run.channel_id,
         content: write.text,
@@ -424,7 +414,7 @@ export const consolidateRunMemories = async (
           admitAs: config.admitAs ?? null,
           run,
           runId: payload.runId,
-          supersedes: merge.action === 'supersede' ? merge.thoughtId : null,
+          supersedes: null,
           taskId: payload.taskId,
         }),
         inferenceAttribution: origin,
@@ -440,26 +430,12 @@ export const consolidateRunMemories = async (
         teamId,
         threadId: run.thread_id,
       },
-      config,
-    )
-
-    if (thought.isDuplicate) {
-      duplicateCount += 1
-    } else if (merge.action === 'supersede' && merge.thoughtId !== thought.id) {
-      await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: merge.thoughtId })
-      supersededCount += 1
-    }
-    if (!thought.isDuplicate) for (const id of write.candidate.replaces ?? []) {
-      if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
-      const named = await decideMemoryMerge(config.pool, { about: write.candidate.about,
-        audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
-        embedding: null, embeddingModel: config.modelClient.embeddingModel, kind: write.candidate.kind,
-        organizationId: run.organization_id, teamId, supersedes: [id] })
-      if (named.action === 'supersede') {
-        await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: named.thoughtId })
-        supersededCount += 1
-      }
-    }
+    })
+    supersededCount += committed.superseded
+    if (committed.repeated) repeatsUpdated += 1
+    const thought = committed.thought
+    if (!thought) continue
+    if (thought.isDuplicate) duplicateCount += 1
     if (write.target.kind === 'team') teamShared += 1
 
     captured.push({
