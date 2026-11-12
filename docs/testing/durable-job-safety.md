@@ -1,7 +1,10 @@
 # Durable delivery verification
 
 Exact scheduled messages carry `AgentTrigger.scheduleRevision` in their payload
-and dedupe key and the scheduler's claim token on first dispatch. Under the trigger
+and the scheduler's claim token on first dispatch. Revision zero preserves the
+pre-migration dedupe key, so a delivered message whose cadence settlement was
+interrupted cannot post twice after upgrading. Later revisions append their
+revision to that key. Under the trigger
 row lock, dispatch checks the current enabled state, revision, destination and
 claim before creating the delivery, message and push/publishing jobs. Delivery
 retries retain the occurrence revision and recheck their failed receipt under
