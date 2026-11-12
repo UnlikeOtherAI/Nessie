@@ -19,9 +19,14 @@ normally ([paired agents](standards/paired-agents.md) → "Discovery"). A
 self-hosted deployment's address is its own API origin's `/mcp`.
 
 Every client below signs in the same way. It opens Nessie in your browser, you
-see **Connect a program** on your Security page (Settings › Security ›
+see **Connect a program** on your Security page (Your settings › Security ›
 Programs), you choose what it may do, and you press **Allow**. The program is
 then listed under Programs, where you can open it and revoke it at any time.
+
+Until you have connected a program, that Programs tab shows these same two
+steps in place of a list: add Nessie to the program with the address it
+shows, then allow it. Admin › Apps and connections links to it under **Use
+Nessie from ChatGPT, Claude or a coding agent**.
 
 The authorization server behind this is described in
 [the paired-agents standard](standards/paired-agents.md) → "Two ways in, one
@@ -92,8 +97,10 @@ codex mcp login nessie
 ## Agents with no browser
 
 A CLI agent that cannot open a browser uses the device grant instead: it calls
-`POST /mcp/auth/device`, prints a link and a short code, and you allow it on
-the same Programs page. The protected-resource document at
+`POST /mcp/auth/device`, and prints a link and an eight-character code. Open
+the link, or press **Connect a program** on the same Programs tab and type the
+code; either way you then choose what it may do and press **Allow**. A code
+lasts ten minutes and works once. The protected-resource document at
 `/.well-known/oauth-protected-resource` names those endpoints under
 `x-nessie-device-authorization`.
 

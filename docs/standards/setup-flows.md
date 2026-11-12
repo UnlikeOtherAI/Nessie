@@ -75,10 +75,12 @@ typed again, so it cannot drift from the menu in any language.
 | Thing | Home | Flow opens with | Guide |
 | --- | --- | --- | --- |
 | A computer (Nessie Computer) | Admin › Computers, `/admin/computers` | **Add a computer**, or `?create=1` | `https://nessie.works/docs/executor-setup` |
-| An AI app working as you (ChatGPT, Claude, Claude Code, Codex, any MCP client) | Your settings › Security › Programs | **Connect a program** | `https://nessie.works/docs/connect` |
+| An AI app working as you (ChatGPT, Claude, Claude Code, Codex, any MCP client) | Your settings › Security › Programs, `/settings/security?tab=programs` | **Connect a program**, or the app's own `?authorize=` or `?code=` link | `https://nessie.works/docs/connect` |
 | GitHub checks for a team | Admin › Apps and connections, the GitHub app | The app's own Connect | — |
 
-Doorways today: Dev's dashboard and Failing CI. Add a row here when a new
+Doorways today: Dev's dashboard and Failing CI (a computer), and Admin › Apps
+and connections' **Use Nessie from ChatGPT, Claude or a coding agent** (an AI
+app). Add a row here when a new
 thing can be connected, and a doorway wherever a person would otherwise meet
 an empty screen.
 
