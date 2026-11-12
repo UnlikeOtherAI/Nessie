@@ -64,7 +64,8 @@ test('a door and a refusal are the same card, with their subject and their ways 
   assert.deepEqual(shape(door), ['team-opening', 'team-opening__card', 'team-opening__name', 'team-opening__detail'])
   assert.match(door, /^<main class="team-opening">/, 'a door is the page, and is not waiting')
   assert.doesNotMatch(door, /aria-busy/)
-  assert.match(door, /<h1 class="team-opening__name">Acme<\/h1><p class="team-opening__detail">acme.nessie.example<\/p>/)
+  assert.match(door, /<h1 class="team-opening__name">Acme<\/h1>/)
+  assert.match(door, /<\/h1><p class="team-opening__detail">acme.nessie.example<\/p>/)
 
   const refusal = renderToStaticMarkup(h(EntryRefusal, { message: 'This address could not be opened.' },
     h('button', { type: 'button' }, 'Try again')))

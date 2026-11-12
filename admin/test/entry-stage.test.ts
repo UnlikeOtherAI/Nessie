@@ -61,6 +61,10 @@ const stageDocument = async (url = 'https://acme.nessie.example/design/channels'
       now = until
     },
     card: () => dom.window.document.querySelector<HTMLElement>('.entry-stage'),
+    /** Render beneath the stage, as the app does. */
+    render: (children: unknown) => act(async () => {
+      root.render(React.createElement(stage.EntryStageProvider, null, children as never))
+    }),
     close: async () => {
       await act(async () => root.unmount())
       for (const [key, descriptor] of previous) {
@@ -76,9 +80,8 @@ const DESIGN = { name: 'Design', imageUrl: 'https://images.example/design.png' }
 
 test('gates that hand over to one another share one card, which fades off the app once the last lets go', async () => {
   const page = await stageDocument()
-  const { act, h, stage } = page
-  const { EntryHold, EntryStageProvider, ENTRY_STAGE_FADE_MS, ENTRY_STAGE_GRACE_MS } = stage
-  const render = (children: unknown) => act(async () => page.root.render(h(EntryStageProvider, null, children as never)))
+  const { h, render, stage } = page
+  const { EntryHold, ENTRY_STAGE_FADE_MS, ENTRY_STAGE_GRACE_MS } = stage
   try {
     await render(h(EntryHold))
     const first = page.card()
@@ -122,9 +125,8 @@ test('gates that hand over to one another share one card, which fades off the ap
 
 test('a hold raised during the fade brings the same card straight back', async () => {
   const page = await stageDocument()
-  const { act, h, stage } = page
-  const { EntryHold, EntryStageProvider, ENTRY_STAGE_GRACE_MS } = stage
-  const render = (children: unknown) => act(async () => page.root.render(h(EntryStageProvider, null, children as never)))
+  const { h, render, stage } = page
+  const { EntryHold, ENTRY_STAGE_GRACE_MS } = stage
   try {
     await render(h(EntryHold))
     const card = page.card()
@@ -139,10 +141,9 @@ test('a hold raised during the fade brings the same card straight back', async (
 
 test('a way out appears only once the wait has run long, and only while it is still a wait', async () => {
   const page = await stageDocument()
-  const { act, h, stage } = page
-  const { EntryHold, EntryStageProvider, ENTRY_STAGE_SLOW_MS } = stage
+  const { h, render, stage } = page
+  const { EntryHold, ENTRY_STAGE_SLOW_MS } = stage
   const signIn = h('button', { type: 'button' }, 'Sign in')
-  const render = (children: unknown) => act(async () => page.root.render(h(EntryStageProvider, null, children as never)))
   try {
     await render(h(EntryHold, { actions: signIn }))
     assert.equal(page.card()?.querySelector('button'), null, 'an ordinary wait shows no button')

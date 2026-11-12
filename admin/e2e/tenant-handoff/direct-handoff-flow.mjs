@@ -8,10 +8,18 @@ import { createAdminProxy } from './admin-proxy.mjs'
 // address at once, and the redeemed proof's `tenantTeam` answers the
 // destination's team read. Neither journey may ask /api/hosts/team,
 // /api/hosts/address or /api/auth/tenant-handoff.
+//
+// `shared-sign-in` signs in at the product's own address with no return. The
+// exchange must ask for the address of the team it signs into
+// (`activeTeamHandoff`) and leave for it at once: no shell on the shared
+// entry, no address read and no proof minted afterwards. With
+// NESSIE_TENANT_RECOVERY_BEFORE=1 it runs the base client's path instead, which
+// asks for both, so the two can be compared.
 export const DIRECT_HANDOFF_SCENARIOS = [
   'invitation-return', 'invitation-signed-out', 'invitation-cancel', 'invitation-back', 'invitation-reauthorize',
   'invitation-refused', 'invitation-malformed',
   'first-paint', 'direct-handoff', 'direct-handoff-host-race', 'direct-handoff-path-mismatch', 'switch-handoff',
+  'shared-sign-in',
 ]
 
 const APP = 'https://nessie.test'
@@ -35,6 +43,11 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const holdTenantHost = scenario === 'direct-handoff-host-race'
   const changedPath = scenario === 'direct-handoff-path-mismatch'
   if (holdTenantHost || changedPath) scenario = 'direct-handoff'
+  const sharedEntry = scenario === 'shared-sign-in'
+  const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
+  // What the shared entry asked the API for after the exchange answered.
+  const sharedEntryReads = []
+  let exchangeAnswered = false
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   let serverTeam = scenario === 'switch-handoff' || invitation ? 'source' : 'target'
   const session = (me) => ({
@@ -81,6 +94,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     if (url.origin === API) {
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
       const path = url.pathname
+      if (sharedEntry && exchangeAnswered && request.headers().origin === APP) sharedEntryReads.push(path)
       if (path === '/api/auth/me') {
         if (!(await request.allHeaders()).authorization) return refused(route)
         return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
@@ -94,7 +108,8 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       if (path === '/api/auth/providers/uoa/authorize') {
         counts.authorize += 1
         assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
-        assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
+        // A sign-in with no return names no organisation: the person chooses at the provider.
+        assert.equal(url.searchParams.get('organizationId'), sharedEntry ? null : TARGET.organizationId)
         return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
       }
       if (path === '/api/auth/session') {
@@ -102,15 +117,26 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         const body = request.postDataJSON()
         if (invitation) {
           assert.equal(body.browserHandoff, undefined, 'an old tenant return never wins over an invitation')
+          assert.equal(body.activeTeamHandoff, undefined, 'an invitation opens the invited team, not the active one')
           serverTeam = 'target'
-        } else assert.deepEqual(body.browserHandoff, { targetUrl: RETURN }, 'the exchange carries the validated return')
+        } else if (sharedEntry) {
+          assert.equal(body.browserHandoff, undefined, 'a sign-in with no return names no address')
+          assert.equal(body.activeTeamHandoff, before ? undefined : true,
+            'the shared entry asks for the address of the team it signs into')
+        } else {
+          assert.deepEqual(body.browserHandoff, { targetUrl: RETURN }, 'the exchange carries the validated return')
+          assert.equal(body.activeTeamHandoff, undefined, 'a named address is the only request')
+        }
         await exchangeGate
         const slot = (await request.allHeaders())['x-nessie-account-slot']
         exchangedSlot = slot
         await context.addCookies([{ name: `nessie_refresh_${slot}`, value: 'family-cookie', domain: 'api.nessie.test',
           path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
+        exchangeAnswered = true
+        // A server that was not asked for the active team answers none.
+        const answersHandoff = !invitation && !(sharedEntry && before)
         return json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: slot,
-          ...(!invitation ? { tenantHandoff: { url: `${changedPath ? `${TENANT}/research/channels` : RETURN}#nessie-handoff=direct-proof` } } : {}) })
+          ...(answersHandoff ? { tenantHandoff: { url: `${changedPath ? `${TENANT}/research/channels` : RETURN}#nessie-handoff=direct-proof` } } : {}) })
       }
       if (path === '/api/auth/uoa/team') {
         counts.switch += 1
@@ -145,7 +171,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         if (scenario === 'direct-handoff' && request.headers().origin === APP
           && url.searchParams.get('host') === 'acme.nessie.test') await validation
         return json(route, url.searchParams.get('host') === 'nessie.test'
-          ? { kind: null, ...(invitation ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
+          ? { kind: null, ...(invitation || sharedEntry ? { teamHostBaseDomain: 'nessie.test', signInOrigin: APP } : {}) }
           : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme', iconUrl: null },
             signInOrigin: APP })
       }
@@ -156,6 +182,9 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       }
       if (path === '/api/hosts/address') counts.address += 1
       if (path === '/api/auth/tenant-handoff') counts.mint += 1
+      // The base client's path from the shared entry: the address, then a proof.
+      if (sharedEntry && before && path === '/api/hosts/address') return json(route, { url: `${TENANT}/design` })
+      if (sharedEntry && before && path === '/api/auth/tenant-handoff') return json(route, { proof: 'direct-proof' })
       if (['/api/hosts/team', '/api/hosts/address', '/api/auth/tenant-handoff'].includes(path)) {
         return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED' } }, headers: cors(request) })
       }
@@ -243,6 +272,34 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await page.locator('#root .entry-stage .team-opening__mark').waitFor()
       assert.equal(await page.locator('.team-opening[aria-busy="true"]').count(), 1)
       await shot('first-paint')
+      return
+    }
+    if (sharedEntry) {
+      await page.goto(`${APP}/login`)
+      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).click()
+      await page.waitForURL((url) => url.origin === PROVIDER)
+      const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
+      await page.getByRole('link', { name: 'Continue', exact: true }).click()
+      await exchanging
+      assert.equal(new URL(page.url()).pathname, '/login', 'the callback completes in place')
+      await page.getByText('Opening your team…', { exact: true }).waitFor()
+      await shot('shared-sign-in-callback')
+      const callbackDocument = documents.length
+      releaseExchange()
+      await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
+      await page.locator('.admin-shell').waitFor()
+      if (!before) await page.locator('.entry-stage').waitFor({ state: 'detached' })
+      assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
+      const shell = /^\/api\/(channels|projects|agents|threads|alerts|attention)/
+      const shellReads = sharedEntryReads.filter((path) => shell.test(path))
+      console.log(JSON.stringify({ scenario, before, width, counts, sharedEntryReads }))
+      if (before) {
+        assert.deepEqual([counts.address, counts.mint], [1, 1], 'the base client asks for the address and a proof')
+      } else {
+        assert.deepEqual(counts, { authorize: 1, exchange: 1, switch: 0, redeem: 1, teamRead: 0, address: 0, mint: 0 })
+        assert.deepEqual(shellReads, [], 'the shared entry does not mount the shell on its way out')
+      }
+      await page.screenshot({ path: resolve(shots, `shared-sign-in-destination-${width}.png`), fullPage: true })
       return
     }
     if (scenario === 'direct-handoff') {

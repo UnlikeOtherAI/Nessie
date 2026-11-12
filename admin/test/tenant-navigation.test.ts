@@ -215,7 +215,8 @@ const assertUsesTeamSwitchDestination = (source: string, departures: number) => 
   // entry stage (layouts/entry/EntryStage.tsx), which keeps the waiting card up
   // until it has gone. The guarded departures are the only document navigations.
   assert.match(source, /const depart = useEntryDeparture\(\)/)
-  assert.match(source, /depart\((?:await prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)|href)/)
+  const guarded = 'await prepareTenantDocumentNavigation(destination.href, readCurrentToken())'
+  assert.ok(source.includes(`depart(${guarded}`) || source.includes('depart(href)'))
   assert.equal(source.match(/\bdepart\(/g)?.length, departures)
   assert.doesNotMatch(source, /window\.location\.(?:assign|replace)\(|window\.location\.href =/)
 }
