@@ -64,9 +64,16 @@ export const BrowserCanvasSurface = ({ canDrive, label, picture, send, viewport 
     if (textTimer.current !== null) window.clearTimeout(textTimer.current)
     textTimer.current = window.setTimeout(flushText, 80)
   }
-  useEffect(() => () => {
-    if (textTimer.current !== null) window.clearTimeout(textTimer.current)
-  }, [])
+  useEffect(() => {
+    if (!canDrive) {
+      if (textTimer.current !== null) window.clearTimeout(textTimer.current)
+      textTimer.current = null
+      textBuffer.current = ''
+    }
+    return () => {
+      if (textTimer.current !== null) window.clearTimeout(textTimer.current)
+    }
+  }, [canDrive])
 
   const onClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (suppressTouchClick.current) {
@@ -145,6 +152,14 @@ export const BrowserCanvasSurface = ({ canDrive, label, picture, send, viewport 
       >
         <img alt={t('navigation.currentScreen')} className="h-full w-full select-none object-contain" draggable={false} src={picture} />
       </div>
+      {canDrive ? <details className="absolute bottom-2 right-2 max-w-[90%] rounded bg-[color:var(--panel)] p-2">
+        <summary className="cursor-pointer text-sm">{t('navigation.keyboard')}</summary>
+        <div className="mt-2 flex max-w-80 flex-wrap gap-1">
+          {Object.values(SPECIAL_KEYS).map(key => <button key={key} type="button"
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => { flushText(); submit({ type: 'key', key }) }}>{t(`keys.${key}`)}</button>)}
+        </div>
+      </details> : null}
       <textarea
         aria-label={t('navigation.keyboard')}
         className="absolute bottom-0 left-0 h-px w-px resize-none border-0 bg-transparent p-0 opacity-0"

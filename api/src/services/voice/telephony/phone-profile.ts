@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { sendProfileVerificationSms, smsDestinationCountry, smsReplyDependencies,
@@ -41,8 +42,8 @@ export const telephoneVerificationSender = async (prisma: PrismaClient, sms: Com
 
 /** The profile belongs to UOA; the availability bit is selected-team Nessie telephony state. */
 export const readTelephoneProfile = async (prisma: PrismaClient, sms: CommsSmsRuntime | null,
-  actor: AuthorizedActionContext) => {
-  const client = await createUoaBillingClient(prisma, actor)
+  actor: AuthorizedActionContext, assuranceResolver: UoaAssuranceResolver) => {
+  const client = await createUoaBillingClient(prisma, actor, { assuranceResolver })
   const phone = await uoaTelephoneProfile(client).read()
   const candidate = phone.phone?.pendingNumber ?? phone.phone?.number
   const country = candidate && sms
@@ -55,13 +56,13 @@ export const readTelephoneProfile = async (prisma: PrismaClient, sms: CommsSmsRu
 
 /** Never expose the issued six digits to the browser, a Clients conversation, or an agent. */
 export const startTelephoneVerification = async (prisma: PrismaClient, sms: CommsSmsRuntime | null,
-  actor: AuthorizedActionContext, number: string) => {
+  actor: AuthorizedActionContext, number: string, assuranceResolver: UoaAssuranceResolver) => {
   const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
   if (!sms || !teamId) throw new TelephoneProfileError('TELEPHONE_SENDER_UNAVAILABLE', 409)
   const sender = await telephoneVerificationSender(prisma, sms,
     actor.tenant.organizationId, teamId, number)
-  const prepaid = await humanSmsPrepaid(prisma, sms, actor, teamId)
-  const profile = uoaTelephoneProfile(await createUoaBillingClient(prisma, actor))
+  const prepaid = await humanSmsPrepaid(prisma, sms, actor, teamId, assuranceResolver)
+  const profile = uoaTelephoneProfile(await createUoaBillingClient(prisma, actor, { assuranceResolver }))
   const challenge = await profile.start(number)
   await sendProfileVerificationSms({ prisma, provider: sms.provider, prepaid,
     organizationId: actor.tenant.organizationId, teamId,
@@ -77,8 +78,8 @@ export const changeTelephoneProfile = async (prisma: PrismaClient, actor: Author
   input: { action: 'set'; number: string }
     | { action: 'verify'; challengeId: string; code: string }
     | { action: 'visibility'; visibility: 'private' | 'team' }
-    | { action: 'remove' }) => {
-  const profile = uoaTelephoneProfile(await createUoaBillingClient(prisma, actor))
+    | { action: 'remove' }, assuranceResolver: UoaAssuranceResolver) => {
+  const profile = uoaTelephoneProfile(await createUoaBillingClient(prisma, actor, { assuranceResolver }))
   switch (input.action) {
     case 'set': return profile.set(input.number)
     case 'verify': return profile.verify(input.challengeId, input.code)

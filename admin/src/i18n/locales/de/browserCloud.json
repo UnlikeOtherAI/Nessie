@@ -141,7 +141,8 @@
       "tablet": "Tablet",
       "phone": "Smartphone"
     },
-    "invalidAddress": "Gib eine gültige HTTPS-Adresse ein."
+    "invalidAddress": "Gib eine gültige HTTPS-Adresse ein.",
+    "go": "Los"
   },
   "viewer": {
     "status": {
@@ -308,5 +309,22 @@
     "tabs": "Tabs",
     "openOwn": "Deinen Browser öffnen",
     "restoreOwn": "Deinen Browser anzeigen"
+  },
+  "keys": {
+    "Space": "Leertaste",
+    "Alt": "Alt",
+    "ArrowDown": "Abwärts",
+    "ArrowLeft": "Links",
+    "ArrowRight": "Rechts",
+    "ArrowUp": "Aufwärts",
+    "Backspace": "Rücktaste",
+    "Delete": "Entfernen",
+    "End": "Ende",
+    "Enter": "Eingabe",
+    "Escape": "Escape",
+    "Home": "Pos1",
+    "PageDown": "Bild ab",
+    "PageUp": "Bild auf",
+    "Tab": "Tab"
   }
 }

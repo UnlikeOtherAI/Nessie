@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep edits intact and make recovery reachable",
+  "changes": [
+    "HTML edits retain their original version, head and relative assets during background refreshes. Outreach refreshes wording and its revision together.",
+    "Browser views clear retired pictures and tabs. While controlling a browser, open Keyboard for clickable special keys.",
+    "Outbox read failures show an error and Retry. Document renaming, new folders and the link editor offer explicit completion and cancellation buttons.",
+    "Telephone profile operations use the voice facade and shared public contract; billing admission uses the instance assurance resolver."
+  ]
+}

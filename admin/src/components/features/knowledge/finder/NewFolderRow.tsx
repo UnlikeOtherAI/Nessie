@@ -22,6 +22,7 @@ export const NewFolderRow = ({
   pending: boolean
 }) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: common } = useTranslation('common')
   const [name, setName] = useState('')
   const doneRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -53,7 +54,9 @@ export const NewFolderRow = ({
         aria-label={t('folderName')}
         className="min-w-0 flex-1"
         disabled={pending}
-        onBlur={submit}
+        onBlur={(event) => {
+          if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) submit()
+        }}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
@@ -69,6 +72,10 @@ export const NewFolderRow = ({
         size="compact"
         value={name}
       />
+      <button className="admin-button admin-button-secondary admin-button-compact" disabled={pending}
+        onMouseDown={event => event.preventDefault()} onClick={() => finish(onCancel)} type="button">{t('cancel')}</button>
+      <button className="admin-button admin-button-primary admin-button-compact" disabled={pending}
+        onMouseDown={event => event.preventDefault()} onClick={submit} type="button">{common('save')}</button>
     </div>
   )
 }

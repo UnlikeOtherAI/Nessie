@@ -113,7 +113,9 @@ test('an uncertain transfer retry never obtains another provider or billing disp
     phoneCallTransfer: { findUnique: async () => transfer },
   } as unknown as PrismaClient
   const actor = { actionContext: { uoaIdentity: { subject: 'owner' } } } as unknown as AuthorizedActionContext
-  const input = { prisma, actor, sms: {} as CommsSmsRuntime,
+  const input = { prisma, actor, assuranceResolver: async () => {
+    throw new Error('An uncertain transfer must not reacquire authority')
+  }, sms: {} as CommsSmsRuntime,
     call: { id, allocationId: id } as PhoneCall, to, idempotencyKey: id }
   assert.equal(await requestPhoneTransfer(input), transfer)
   await assert.rejects(requestPhoneTransfer({ ...input, to: '+447700900999' }),

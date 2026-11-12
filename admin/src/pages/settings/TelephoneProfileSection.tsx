@@ -1,9 +1,5 @@
 import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
@@ -11,52 +7,19 @@ import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Switch } from '../../components/primitives/Switch'
+import { CodeSendAfterSaveError, useTelephoneProfile } from '../../facades/voice/telephone-profile'
 import { TelephoneProfileCalls } from './TelephoneProfileCalls'
-
-const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pendingNumber: z.string().nullable(),
-  verifiedAt: z.string().nullable(), visibility: z.enum(['private', 'team']) }).nullable() }).strict()
-const Read = Profile.extend({ canVerify: z.boolean() }).strict()
-const Challenge = z.object({ challengeId: z.string().uuid(), expiresAt: z.string() }).strict()
-const path = '/api/voice/telephone/profile'
-class CodeSendAfterSaveError extends Error {}
 
 /** UOA is the only profile store; verification digits stay in this form and are never placed in Clients. */
 export const TelephoneProfileSection = () => {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
-  const api = useApiClient()
-  const cache = useQueryClient()
   const [number, setNumber] = useState('')
   const [code, setCode] = useState('')
   const [numberError, setNumberError] = useState<string>()
   const [codeError, setCodeError] = useState<string>()
   const [challengeId, setChallengeId] = useState<string | null>(null)
-  const key = ['telephone-profile', me?.context.organizationId, me?.context.teamId]
-  const query = useQuery({ enabled: me?.auth.providerType === 'uoa', queryKey: key,
-    queryFn: async () => Read.parse(await api.get(path)), retry: false })
-  const refresh = () => cache.invalidateQueries({ queryKey: key })
-  const save = useMutation({ mutationFn: async (value: string) => {
-    Profile.parse(await api.post(path, { number: value }))
-    const current = Read.parse(await api.get(path))
-    if (!current.canVerify) return null
-    try { return Challenge.parse(await api.post(path + '/start', { number: value })) }
-    catch { throw new CodeSendAfterSaveError() }
-  }, onSuccess: (challenge) => {
-    setNumber('')
-    setCode('')
-    setChallengeId(challenge?.challengeId ?? null)
-  }, onSettled: refresh })
-  const send = useMutation({ mutationFn: (value: string) =>
-    api.post(path + '/start', { number: value }).then((result) => Challenge.parse(result)),
-  onSuccess: (challenge) => { setCode(''); setCodeError(undefined); setChallengeId(challenge.challengeId) }, onSettled: refresh })
-  const verify = useMutation({ mutationFn: () => api.post(path + '/verify', { challengeId, code })
-    .then((result) => Profile.parse(result)),
-  onSuccess: () => { setChallengeId(null); setCode(''); setCodeError(undefined) }, onSettled: refresh })
-  const visibility = useMutation({ mutationFn: (shown: boolean) => api.post(path + '/visibility', {
-    visibility: shown ? 'team' : 'private',
-  }).then((result) => Profile.parse(result)), onSettled: refresh })
-  const remove = useMutation({ mutationFn: () => api.delete(path).then((result) => Profile.parse(result)),
-    onSuccess: () => { setChallengeId(null); setCode('') }, onSettled: refresh })
+  const { query, save, send, verify, visibility, remove } = useTelephoneProfile(me?.auth.providerType === 'uoa')
   const phone = query.data?.phone
   const needsVerification = Boolean(phone && (!phone.verifiedAt || (phone.pendingNumber
     && phone.pendingNumber !== phone.number)))
@@ -95,7 +58,9 @@ export const TelephoneProfileSection = () => {
         if (!number.trim()) { setNumberError(t('telephone.numberRequired')); return }
         if (!/^\+[1-9][0-9]{6,14}$/.test(number)) { setNumberError(t('telephone.numberInvalid')); return }
         setNumberError(undefined)
-        save.mutate(number)
+        save.mutate(number, { onSuccess: challenge => {
+          setNumber(''); setCode(''); setChallengeId(challenge?.challengeId ?? null)
+        } })
       }}>
         <FormField error={numberError} label={t('telephone.number')} required>
           <Input
@@ -111,7 +76,7 @@ export const TelephoneProfileSection = () => {
           disabled={busy}>{t('telephone.save')}</button>
       </form>
       {phone?.number || phone?.pendingNumber ? <button className="admin-button admin-button-secondary mt-2"
-        type="button" disabled={busy} onClick={() => remove.mutate()}>{t('common.remove')}</button> : null}
+        type="button" disabled={busy} onClick={() => remove.mutate(undefined, { onSuccess: () => { setChallengeId(null); setCode('') } })}>{t('common.remove')}</button> : null}
     </SettingsRow>
     {phone?.number ? <SettingsRow title={t('telephone.colleagueVisibility')}>
       <Switch checked={phone.visibility === 'team'} disabled={busy}
@@ -122,7 +87,9 @@ export const TelephoneProfileSection = () => {
         {query.data?.canVerify ? <button className="admin-button admin-button-secondary" type="button"
           disabled={busy} onClick={() => {
             const target = phone?.pendingNumber ?? phone?.number
-            if (target) send.mutate(target)
+            if (target) send.mutate(target, { onSuccess: challenge => {
+              setCode(''); setCodeError(undefined); setChallengeId(challenge.challengeId)
+            } })
           }}>
           {t('telephone.verifyButton')}</button> : <span className="text-sm text-[color:var(--tx2)]">
             {t('telephone.noSender')}</span>}
@@ -133,7 +100,9 @@ export const TelephoneProfileSection = () => {
         event.preventDefault()
         if (!/^[0-9]{6}$/.test(code)) { setCodeError(t('telephone.codeInvalid')); return }
         setCodeError(undefined)
-        verify.mutate()
+        if (challengeId) verify.mutate({ challengeId, code }, { onSuccess: () => {
+          setChallengeId(null); setCode(''); setCodeError(undefined)
+        } })
       }}><FormField error={codeError} label={t('telephone.code')} required><Input
         autoComplete="one-time-code"
         inputMode="numeric"

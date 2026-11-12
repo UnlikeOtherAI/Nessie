@@ -152,6 +152,12 @@ const LinkToolbarButton = ({ editor, shortcut }: { editor: Editor; shortcut: boo
           ref={inputRef}
           value={draft}
         />
+        <div className="mt-2 flex justify-end gap-2">
+          <button className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setOpen(false)} type="button">{t('cancel')}</button>
+          <button className="admin-button admin-button-primary admin-button-compact"
+            onClick={apply} type="button">{t('save')}</button>
+        </div>
       </Popover>
     </>
   )

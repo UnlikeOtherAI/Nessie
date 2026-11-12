@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { PhoneCall, PhoneCallTransfer, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -49,8 +50,9 @@ export const checkPhoneTransferBinding = async (prisma: PrismaClient, sms: Comms
  * Claiming the redirect is permanent: a lost provider response never authorizes another dial.
  */
 export const requestPhoneTransfer = async (input: { prisma: PrismaClient; sms: CommsSmsRuntime;
-  actor: AuthorizedActionContext; call: PhoneCall; to: string; idempotencyKey: string }) => {
-  const { prisma, sms, actor, call, to, idempotencyKey } = input
+  assuranceResolver: UoaAssuranceResolver; actor: AuthorizedActionContext;
+  call: PhoneCall; to: string; idempotencyKey: string }) => {
+  const { prisma, sms, actor, call, to, idempotencyKey, assuranceResolver } = input
   const subject = actor.actionContext.uoaIdentity?.subject
   if (!subject) throw new SmsDomainError('VOICE_TRANSFER_IDENTITY_REQUIRED', 403)
   const allocation = await prisma.smsAllocation.findUniqueOrThrow({ where: { id: call.allocationId } })
@@ -90,7 +92,7 @@ export const requestPhoneTransfer = async (input: { prisma: PrismaClient; sms: C
   const acquired = await prisma.smsOperation.findFirst({ where: { numberId: live.allocation.numberId,
     kind: 'acquire', state: 'succeeded' } })
   if (!acquired) throw new SmsDomainError('VOICE_BILLING_UNAVAILABLE', 503)
-  const human = await createUoaBillingClient(prisma, actor)
+  const human = await createUoaBillingClient(prisma, actor, { assuranceResolver })
   const grant = VoiceGrantSchema.parse(await human.post(BILLING_VOICE_PATHS.grant, {
     ...createUoaBillingSubjectBody(human.subject), idempotency_key: transfer.id,
     number_id: acquired.id, allocation_id: call.allocationId, delegate_id: call.agentId!,

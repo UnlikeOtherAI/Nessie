@@ -141,7 +141,8 @@
       "tablet": "Tablet",
       "phone": "Telefon"
     },
-    "invalidAddress": "Zadejte platnou adresu HTTPS."
+    "invalidAddress": "Zadejte platnou adresu HTTPS.",
+    "go": "Přejít"
   },
   "viewer": {
     "status": {
@@ -308,5 +309,22 @@
     "tabs": "Karty",
     "openOwn": "Otevřít váš prohlížeč",
     "restoreOwn": "Zobrazit váš prohlížeč"
+  },
+  "keys": {
+    "Space": "Mezerník",
+    "Alt": "Alt",
+    "ArrowDown": "Dolů",
+    "ArrowLeft": "Vlevo",
+    "ArrowRight": "Vpravo",
+    "ArrowUp": "Nahoru",
+    "Backspace": "Zpět",
+    "Delete": "Delete",
+    "End": "End",
+    "Enter": "Enter",
+    "Escape": "Escape",
+    "Home": "Home",
+    "PageDown": "O stránku dolů",
+    "PageUp": "O stránku nahoru",
+    "Tab": "Tab"
   }
 }

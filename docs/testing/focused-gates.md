@@ -1064,3 +1064,5 @@ Dashboard result privacy and original static-source authority use the existing
 `test:dashboard-authority` gate. The retained-row deployment holds, complete
 Maxis commands and desktop/phone flow checklist are in
 [dashboard result separation](dashboard-result-separation.md).
+
+Admin HTML/Outreach draft lifetime, browser retirement and keyboard controls, Outbox read recovery and telephone facade checks follow [admin feature lifetimes](admin-feature-lifetimes.md).

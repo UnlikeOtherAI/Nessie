@@ -95,7 +95,7 @@
       "items": [
         "<strong>Previews.</strong> PDFs, images, video, audio and text files open in Documents. Office files, books and other long files open as a readable text preview you can search; download the file for its original layout.",
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. For a file already in Documents, choose <strong>Open as spreadsheet</strong> from its menu. The new spreadsheet keeps the source’s access restrictions. See <spreadsheets>Spreadsheets</spreadsheets>.",
-        "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>.",
+        "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>. While editing HTML, background folder updates keep your words and the version you opened. <strong>Save version</strong> checks that version; if somebody changed it, your edit stays open with an error.",
         "<strong>A new version of a file.</strong> Choose <strong>Upload new version…</strong> from the file’s menu. The older versions stay in its history.",
         "<strong>Archives.</strong> A .zip or other archive shows its contents with <strong>View archive contents</strong>. <strong>Unarchive</strong> puts them in a new folder beside it. If extraction is interrupted, retry it: the complete folder appears once. Extracted files and folder names keep the source’s access restrictions."
       ],
@@ -166,7 +166,7 @@
         "Right-click any document or folder — or press its <strong>⋯</strong> button, or hold it on a touch screen — for its menu."
       ],
       "items": [
-        "<strong>Rename</strong> (F2) changes its name in place.",
+        "<strong>Rename</strong> in the row menu (or F2) changes its name in place. Press <strong>Save</strong> to keep it or <strong>Cancel</strong> to leave the name unchanged. The new-folder row has the same buttons.",
         "<strong>Move to…</strong> opens a folder picker. You can also drag items onto a folder. If the move would change who can see it, Nessie tells you who will see it afterwards and asks first.",
         "<strong>Delete</strong> asks once for a single document or a small folder. Deleting a folder with more inside, or several items at once, asks a second time, because it deletes everything inside for everyone. Deleting cannot be undone. The items disappear when deletion is accepted; storage cleanup retries automatically if it cannot finish immediately."
       ]

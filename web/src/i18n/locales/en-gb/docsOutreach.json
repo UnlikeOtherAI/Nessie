@@ -38,7 +38,8 @@
       "Press <strong>Send to … people</strong>, or <strong>Schedule for … people</strong> if you chose a time."
     ],
     "after": [
-      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from."
+      "Messages go out a few a minute, and you can leave the page. Each one is an ordinary conversation, so a reply lands in the Clients inbox, marked with the batch it came from.",
+      "When another person changes an untouched batch, its wording refreshes together. While you are editing, your changes keep the version you started from; a newer revision cannot silently replace your save baseline."
     ],
     "figure": {
       "alt": "The Review and send dialog for a batch, with its channel, recipients, the people left out and a sample message in each language.",
@@ -73,7 +74,8 @@
       "Open a message. The message comes first, with who it is to and who it is from. Below it, <strong>Why this message</strong> shows why the agent chose them, what it found and the evidence.",
       "Done with a part of the reasoning? Press its heading to fold it. It stays folded for every message you open on this device; press it again to open it.",
       "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back.",
-      "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
+      "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens.",
+      "If a list or message cannot load, press Retry beside its error. A message error does not hide a healthy list. A failed read is not an empty Outbox."
     ],
     "after": [
       "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note, which can apply to every message from the same request. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back.",

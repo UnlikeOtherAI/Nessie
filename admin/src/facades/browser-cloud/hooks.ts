@@ -110,7 +110,6 @@ export const useCloudBrowserScreenshot = (sessionId: string | null, enabled: boo
     enabled: sessionId !== null && enabled,
     refetchInterval: 2_000,
     staleTime: 0,
-    placeholderData: keepPreviousData,
   })
 }
 

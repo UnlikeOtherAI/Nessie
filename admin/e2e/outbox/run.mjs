@@ -188,6 +188,18 @@ try {
       await see(tab, 'Why Rush Sales chose them')
       if (await subject.inputValue() !== 'Saved on the way out') throw new Error('The edit made before leaving was lost')
     }
+    // Failed reads recover through their own Retry without inventing an empty inbox.
+    for (const failure of ['list', 'summary', 'detail500', 'detail403', 'detail404']) {
+      const target = failure.startsWith('detail') ? item('plough') : '/comms/outbox'
+      await tab.goto(FIXTURE + '?' + page(target, 'readFailure=' + failure))
+      const retry = tab.locator('main').getByRole('button', { name: 'Retry', exact: true })
+      await retry.waitFor()
+      await tab.evaluate(() => window.dispatchEvent(new Event('fixture:recover-outbox')))
+      await retry.click()
+      await retry.waitFor({ state: 'detached' })
+      if (failure.startsWith('detail')) await see(tab, 'suggests sending it')
+      else await tab.locator('main').getByText('The Plough Inn', { exact: true }).first().waitFor()
+    }
     await context.close()
   }
   if (errors.length > 0) throw new Error(`Page errors:\n${errors.join('\n')}`)

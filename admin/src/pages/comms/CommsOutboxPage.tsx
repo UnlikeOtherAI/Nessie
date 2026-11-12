@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
 
+import { QueryState } from '../../components/shared/QueryState'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
 import {
   nextOutboxItem, outboxCriteria, outboxItemPath, outboxPath,
@@ -52,6 +53,7 @@ const requestsOf = (items: readonly OutboxItem[], waiting: readonly OutboxReques
  */
 export const CommsOutboxPage = () => {
   const { t } = useTranslation('commsOutbox')
+  const { t: common } = useTranslation('common')
   const navigate = useOpenRoute()
   const { itemId } = useParams()
   const { search } = useLocation()
@@ -142,6 +144,13 @@ export const CommsOutboxPage = () => {
       items={items}
       justSent={justSent && justSent.forId === itemId ? justSent.name : undefined}
       loading={list.isPending}
+      listState={list.isError ? <QueryState query={list} errorLabel={t('problem.generic')}
+        loadingLabel={common('loading')}>{() => null}</QueryState> : undefined}
+      summaryState={summary.isError ? <QueryState query={summary} errorLabel={t('problem.generic')}
+        loadingLabel={common('loading')}>{() => null}</QueryState> : undefined}
+      detailState={itemId && !listed.some(item => item.id === itemId) && (opened.isPending || opened.isError)
+        ? <QueryState query={opened} errorLabel={t('problem.generic')}
+          loadingLabel={common('loading')}>{() => null}</QueryState> : undefined}
       now={Date.now()}
       onBack={() => void navigate(outboxPath(criteria))}
       onClearRequest={() => void navigate(outboxPath({ view: criteria.view }))}

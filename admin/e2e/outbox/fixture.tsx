@@ -39,7 +39,7 @@ import '../../src/styles.css'
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state')
 installOutboxApi(state === 'empty' ? [] : ITEMS,
-  { changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved' })
+  { readFailure: params.get('readFailure') ?? undefined, changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved' })
 
 /** The admin's Clients column beside the page, so the Outbox is seen where it lives: above the Inbox. */
 const Shell = ({ children }: { children: ReactNode }) => {

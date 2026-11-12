@@ -141,7 +141,8 @@
       "tablet": "Tablet",
       "phone": "Telefono"
     },
-    "invalidAddress": "Inserisci un indirizzo HTTPS valido."
+    "invalidAddress": "Inserisci un indirizzo HTTPS valido.",
+    "go": "Vai"
   },
   "viewer": {
     "status": {
@@ -308,5 +309,22 @@
     "tabs": "Schede",
     "openOwn": "Apri il tuo browser",
     "restoreOwn": "Mostra il tuo browser"
+  },
+  "keys": {
+    "Space": "Spazio",
+    "Alt": "Alt",
+    "ArrowDown": "Giù",
+    "ArrowLeft": "Sinistra",
+    "ArrowRight": "Destra",
+    "ArrowUp": "Su",
+    "Backspace": "Backspace",
+    "Delete": "Canc",
+    "End": "Fine",
+    "Enter": "Invio",
+    "Escape": "Esc",
+    "Home": "Inizio",
+    "PageDown": "Pagina giù",
+    "PageUp": "Pagina su",
+    "Tab": "Tab"
   }
 }

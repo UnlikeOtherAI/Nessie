@@ -117,18 +117,36 @@ export const useBrowserCanvas = (
   const [pageUrl, setPageUrl] = useState<string | null>(null)
   const [retry, setRetry] = useState(0)
   const [inputStopped, setInputStopped] = useState(false)
+  const [stoppedIdentity, setStoppedIdentity] = useState<string | null>(null)
   const socketRef = useRef<WebSocket | null>(null)
+  const socketIdentity = useRef<string | null>(null)
   const closedRef = useRef(onClosed)
   closedRef.current = onClosed
-  const fallback = useCloudBrowserScreenshot(sessionId, live && visible && !connected)
+  const identity = JSON.stringify([sessionId, token, mode, retry, live, visible])
+  const [renderedIdentity, setRenderedIdentity] = useState<string | null>(null)
+  const [deniedIdentity, setDeniedIdentity] = useState<string | null>(null)
+  const active = live && visible && Boolean(token) && isCurrentTeamContent(context) && deniedIdentity !== identity
+  const current = active && renderedIdentity === identity
+  const fallback = useCloudBrowserScreenshot(sessionId, active && !(current && connected))
 
   useEffect(() => {
     if (!isCurrentTeamContent(context) || !live || !visible || !token) return undefined
     const socket = new WebSocket(canvasUrl(sessionId, token, mode))
     socketRef.current = socket
+    socketIdentity.current = identity
     let retryTimer: number | null = null
     const retire = (): void => {
-      if (socketRef.current === socket) socketRef.current = null
+      if (socketRef.current === socket) {
+        socketRef.current = null
+        socketIdentity.current = null
+        setRenderedIdentity(null)
+        setConnected(false)
+        setFrame(null)
+        setViewport(null)
+        setTabs([])
+        setPageUrl(null)
+        setInputStopped(false)
+      }
       socket.close()
     }
     context.signal.addEventListener('abort', retire, { once: true })
@@ -137,6 +155,7 @@ export const useBrowserCanvas = (
       try {
         const payload = JSON.parse(event.data) as FramePayload
         if (payload.type !== 'frame' || typeof payload.imageDataUrl !== 'string') return
+        setRenderedIdentity(identity)
         setFrame(payload.imageDataUrl)
         if (typeof payload.pageUrl === 'string') setPageUrl(payload.pageUrl)
         if (typeof payload.viewport?.width === 'number' && typeof payload.viewport.height === 'number') {
@@ -149,14 +168,15 @@ export const useBrowserCanvas = (
     })
     socket.addEventListener('close', (event) => {
       if (!isCurrentTeamContent(context) || socketRef.current !== socket) return
-      socketRef.current = null
+      retire()
+      if (event.code === 4003) setDeniedIdentity(identity)
       setConnected(false)
       setFrame(null)
       setViewport(null)
       setTabs([])
       // A CDP failure is ambiguous. Stop the local gesture sequence and let the
       // HTTP preview be a picture only until a fresh socket reconnects.
-      if (event.code !== 1000) setInputStopped(true)
+      if (event.code !== 1000) { setStoppedIdentity(identity); setInputStopped(true) }
       if (event.code !== 4003) {
         retryTimer = window.setTimeout(() => {
           if (isCurrentTeamContent(context)) setRetry((attempt) => attempt + 1)
@@ -170,10 +190,10 @@ export const useBrowserCanvas = (
       context.signal.removeEventListener('abort', retire)
       retire()
     }
-  }, [context, live, mode, retry, sessionId, token, visible])
+  }, [context, identity, live, mode, retry, sessionId, token, visible])
 
   const send = useCallback((input: HumanBrowserInput): void => {
-    if (!isCurrentTeamContent(context)) return
+    if (!active || !current || socketIdentity.current !== identity || !isCurrentTeamContent(context)) return
     const socket = socketRef.current
     if (socket?.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({ type: 'input', input }))
@@ -181,8 +201,9 @@ export const useBrowserCanvas = (
     }
     // Never replay through HTTP. A socket that died after accepting a frame is
     // ambiguous, so a fresh control connection starts a new sequence.
+    setStoppedIdentity(identity)
     setInputStopped(true)
-  }, [context])
+  }, [active, context, current, identity])
   const reconnect = useCallback(() => {
     setInputStopped(false)
     setRetry((attempt) => attempt + 1)
@@ -190,15 +211,15 @@ export const useBrowserCanvas = (
   const resumeInput = useCallback(() => setInputStopped(false), [])
 
   return {
-    connected,
-    inputStopped,
-    pageUrl,
-    picture: frame ?? fallback.data?.imageDataUrl ?? null,
-    pictureFailed: fallback.isError,
+    connected: current && connected,
+    inputStopped: active && stoppedIdentity === identity && inputStopped,
+    pageUrl: current ? pageUrl : null,
+    picture: active ? (current ? frame : null) ?? fallback.data?.imageDataUrl ?? null : null,
+    pictureFailed: active && fallback.isError,
     reconnect,
     resumeInput,
     send,
-    tabs,
-    viewport,
+    tabs: current ? tabs : [],
+    viewport: current ? viewport : null,
   }
 }

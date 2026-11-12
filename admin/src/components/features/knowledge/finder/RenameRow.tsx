@@ -45,6 +45,7 @@ export const RenameRow = ({
   title,
 }: FinderRowRename & { icon?: LucideIcon; iconTone?: string; title: string }) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: common } = useTranslation('common')
   const [name, setName] = useState(title)
   const doneRef = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -85,7 +86,9 @@ export const RenameRow = ({
           aria-label={t('name')}
           className="min-w-0 flex-1"
           disabled={pending}
-          onBlur={submit}
+          onBlur={(event) => {
+          if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) submit()
+        }}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             // The column's key table is listening above this field; a rename
@@ -103,6 +106,10 @@ export const RenameRow = ({
           size="compact"
           value={name}
         />
+        <button className="admin-button admin-button-secondary admin-button-compact" disabled={pending}
+          onMouseDown={event => event.preventDefault()} onClick={() => finish(onCancel)} type="button">{t('cancel')}</button>
+        <button className="admin-button admin-button-primary admin-button-compact" disabled={pending}
+          onMouseDown={event => event.preventDefault()} onClick={submit} type="button">{common('save')}</button>
       </div>
     </li>
   )

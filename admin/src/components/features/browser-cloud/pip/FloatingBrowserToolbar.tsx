@@ -73,14 +73,14 @@ export const FloatingBrowserToolbar = ({ canDrive, pageUrl, send }: FloatingBrow
         </button>
       </div>
       {editing ? (
-        <form className="fb-address" data-invalid={invalid ? 'true' : 'false'} noValidate onSubmit={submit}>
+        <form className="fb-address" data-invalid={invalid ? 'true' : 'false'} noValidate onSubmit={submit}
+          onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEditing(false) }}>
           <label className="sr-only" htmlFor="floating-browser-address">{t('navigation.address')}</label>
           <input
             aria-invalid={invalid || undefined}
             className="fb-address-input"
             id="floating-browser-address"
             inputMode="url"
-            onBlur={() => setEditing(false)}
             onChange={(event) => {
               setDraft(event.target.value)
               setInvalid(false)
@@ -94,6 +94,10 @@ export const FloatingBrowserToolbar = ({ canDrive, pageUrl, send }: FloatingBrow
             type="text"
             value={draft}
           />
+          <button className="fb-icon-button" aria-label={t('navigation.go')} title={t('navigation.go')}
+            disabled={!canDrive} onMouseDown={event => event.preventDefault()} type="submit">
+            <Icon name="arrowRight" size="md" />
+          </button>
           {invalid ? <span className="sr-only" role="alert">{t('navigation.invalidAddress')}</span> : null}
         </form>
       ) : (

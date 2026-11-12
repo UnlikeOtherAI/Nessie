@@ -5,6 +5,7 @@
 
 export const voiceKeys = {
   all: ['voice'] as const,
+  telephoneProfile: (generation: string) => ['voice', 'telephone-profile', generation] as const,
   capability: ['voice', 'capability'] as const,
   telephoneCalls: (generation: string) => ['voice', 'telephone-calls', generation] as const,
   telephoneUsage: (generation: string, month: string) =>

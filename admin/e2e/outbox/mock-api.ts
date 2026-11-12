@@ -59,9 +59,11 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 }
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
-  options: { changed?: boolean; held?: boolean; unsaved?: boolean } = {}): void => {
+  options: { changed?: boolean; held?: boolean; unsaved?: boolean; readFailure?: string } = {}): void => {
   let items = seed.map((item) => ({ ...item }))
   let changedByOther = false
+  let readsFailed = Boolean(options.readFailure)
+  window.addEventListener('fixture:recover-outbox', () => { readsFailed = false })
   const at = () => new Date().toISOString()
   const find = (id: string): OutboxItem => {
     const found = items.find((item) => item.id === id)
@@ -90,7 +92,8 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       const conversationId = query.get('conversationId')
       const view = query.get('view') as OutboxView | null
       const request = query.get('request')
-      return { items: items.filter((item) => (conversationId ? item.sent?.conversationId === conversationId
+      return { items: items.filter((item) => (!options.readFailure?.startsWith('detail') || item.id !== ID.plough)
+        && (conversationId ? item.sent?.conversationId === conversationId
         : outboxViewOfStatus(item.status) === (view ?? 'to_review')) && (!request || item.requestId === request)),
       truncated: false }
     } },
@@ -173,6 +176,13 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       return json({ code: 'NOT_FOUND', message: 'Unknown Outbox route' }, 404)
     }
     try {
+      const failure = options.readFailure
+      if (readsFailed && method === 'GET' && ((failure === 'list' && path === '/items')
+        || (failure === 'summary' && path === '/summary')
+        || (failure?.startsWith('detail') && path === '/items/' + ID.plough))) {
+        const status = failure?.endsWith('403') ? 403 : failure?.endsWith('404') ? 404 : 500
+        throw new Refusal(status, status === 404 ? 'NOT_FOUND' : 'INTERNAL_ERROR')
+      }
       const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
       return json(route.handle(path.match(route.pattern)!, body, url.searchParams))
     } catch (error) {
