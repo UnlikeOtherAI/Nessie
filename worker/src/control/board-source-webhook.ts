@@ -7,7 +7,7 @@ import {
   type BoardSourceProvider,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
+import { boardSourceWebhookSecrets } from '@nessie/team-admin'
 import {
   createInboundItemApplier,
   autoMatchItemAssignees,
@@ -26,20 +26,12 @@ import {
   applyPageActivity,
   finishActivity,
   refreshSourceLabels,
-  webhookCallbackUrl,
   type BoardSourceSyncDeps,
 } from './board-source-sync.js'
 
 import { notifyBoardWatchers } from './board-watch-notify.js'
 
-/**
- * A vendor webhook delivery.
- *
- * The intake route does nothing but enqueue: verification happens here, with
- * the deployment secret and the source's own token hash, so a forged delivery
- * costs one queued job and never reaches a provider call. Same split the
- * communications connector uses, for the same reason.
- */
+/** Reverify admitted deliveries with current secrets and captured authority epochs. */
 
 export type BoardSourceWebhookJob = {
   sourceEpochs?: Record<string, string>
@@ -75,7 +67,7 @@ export const processBoardSourceWebhook = async (
 
   let applied = 0
   for (const source of sources) {
-    if (!adapter.verifyWebhook(request, webhookSecrets(deps, source, job))) {
+    if (!adapter.verifyWebhook(request, boardSourceWebhookSecrets(deps, source, job))) {
       // Not an error worth a health state: an unverifiable delivery is either a
       // forgery or a stale registration, and neither means the source is broken.
       continue
@@ -198,35 +190,6 @@ export const processBoardSourceWebhook = async (
   }
   return { applied }
 }
-
-/**
- * What this source's deliveries are signed against.
- *
- * The signing secret is the one its own registration returned, so a deployment
- * with no app-level webhook configured still verifies — that is the point of
- * registering per source. The callback URL is rebuilt from the delivery's token
- * rather than stored, because Trello signs `body + callbackURL` and a stored
- * second spelling could drift from the URL Trello is actually calling.
- */
-const webhookSecrets = (
-  deps: BoardSourceSyncDeps,
-  source: { webhookTokenHash: string | null; webhookSecretCiphertext: string | null },
-  job: BoardSourceWebhookJob,
-) => ({
-  ...(source.webhookTokenHash ? { tokenHash: source.webhookTokenHash } : {}),
-  ...(source.webhookSecretCiphertext
-    ? {
-      signingSecret: openSecret(
-        deps.encryptionSecret,
-        source.webhookSecretCiphertext,
-        AT_REST_SECRET_PURPOSE.boardSourceWebhook,
-      ),
-    }
-    : {}),
-  ...(deps.publicApiUrl && job.token
-    ? { callbackUrl: webhookCallbackUrl(deps.publicApiUrl, job.provider, job.token) }
-    : {}),
-})
 
 /**
  * Which sources a delivery belongs to. A container key narrows it to the

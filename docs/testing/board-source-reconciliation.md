@@ -26,7 +26,8 @@ changes retain those controls and their existing layout.
   refresh tokens retain the old token. Transport errors, rate limits and provider
   server failures propagate to retry; only an authentication rejection or OAuth
   `invalid_grant` requires reauthorization.
-- Callback token SHA-256 and provider narrow source lookup before epochs are
+- Webhook admission now verifies before queueing; see [admission and compatibility](board-webhook-admission.md).
+  Callback token SHA-256 and provider narrow source lookup before epochs are
   captured. Shared deliveries persist stable pages of 100 sources in one
   repeatable-read transaction. The first page's idempotency receipt prevents a
   retry from capturing newer epochs or adding a second fan-out. Failure rolls

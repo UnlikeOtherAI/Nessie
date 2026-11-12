@@ -515,3 +515,5 @@ export { ensureWireframeConversation, isWireframeConversation } from './wirefram
 export * from './task-document-links.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'
+
+export { boardSourceWebhookSecrets, webhookCallbackUrl } from './board-source-webhook-secrets.js'

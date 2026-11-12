@@ -1,125 +1,96 @@
 import { createHash } from 'node:crypto'
-
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-
 import { BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC, BoardSourceProviderSchema } from '@nessie/schemas'
-import { type BoardSourceProvider, resolveBoardSourceAdapter } from '@nessie/board-sources'
+import { AdapterNotRegisteredError, resolveBoardSourceAdapter } from '@nessie/board-sources'
 import { enqueueQueueJob } from '@nessie/db'
-
+import { boardSourceWebhookSecrets } from '@nessie/team-admin'
 import type { RequestWithRawBody } from '../../lib/server-context.js'
-
 import type { RouteDeps } from '../types.js'
+import { legacyWebhookEpochs } from './webhook-legacy.js'
 
-/**
- * Vendor webhook intake.
- *
- * Public and deliberately dumb: it enqueues and answers 202. Verification —
- * signature, timestamp window, per-source token — happens in the worker with
- * the deployment secret, so a forged delivery costs one queued job and never
- * reaches a provider call or a database write. Same split the communications
- * connector uses.
- *
- * The one thing it does read is the delivery id, because the queue is where a
- * provider retry has to collapse: `applyInboundItem` serialises two appliers of
- * one item, but two jobs still cost two full re-reads of the provider's API
- * (audit 9.1, docs/standards/horizontal-scaling/overview.md § 3).
- */
-
-/**
- * The idempotency key for one delivery.
- *
- * The provider's own delivery id when it has one, and otherwise a hash of the
- * body — a retry repeats the bytes, so the hash collapses it. Both are scoped
- * by the callback token, because Trello sends *one* action id to every webhook
- * watching that board: keying on the id alone would drop the delivery meant for
- * the second source, whose token is the only thing that verifies it.
- */
-const deliveryIdempotencyKey = (
-  provider: BoardSourceProvider,
-  token: string | undefined,
-  headers: Record<string, string>,
-  rawBody: string,
-): string => {
-  const scope = `board-source-webhook:${provider}:${token ?? '-'}`
-  let deliveryId: string | null = null
-  try {
-    deliveryId = resolveBoardSourceAdapter(provider).parseWebhook({
-      provider,
-      headers,
-      rawBody,
-      ...(token ? { token } : {}),
-    }).deliveryId
-  } catch {
-    // An unregistered provider or a body that is not the JSON this adapter
-    // expects. Neither is worth a 4xx from a route that answers 202 to
-    // everything; the body hash still dedupes the retry.
-  }
-  if (deliveryId) return `${scope}:${deliveryId}`
-  return `${scope}:body:${createHash('sha256').update(rawBody).digest('hex')}`
-}
-
-export const registerBoardSourceWebhookRoutes = (
-  app: FastifyInstance,
-  deps: RouteDeps,
-): void => {
+/** Public intake authenticates before reserving an ID or persisting any fan-out. */
+export const registerBoardSourceWebhookRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
-
-  // Trello sends a HEAD to prove the callback exists before it will register.
+  // Trello probes its callback before registration.
   app.head('/api/board-sources/webhooks/:provider/:token', { config: { public: true } }, async (_request, reply) =>
-    reply.code(200).send(),
-  )
+    reply.code(200).send())
   app.head('/api/board-sources/webhooks/:provider', { config: { public: true } }, async (_request, reply) =>
-    reply.code(200).send(),
-  )
+    reply.code(200).send())
 
   const handle = async (request: FastifyRequest, reply: FastifyReply) => {
     const params = request.params as { provider: string; token?: string }
     const parsed = BoardSourceProviderSchema.safeParse(params.provider)
-    // A 202 either way: telling an unauthenticated caller which providers this
-    // deployment runs is information it has no reason to have.
     if (!parsed.success) return reply.code(202).send()
-
+    let adapter
+    try { adapter = resolveBoardSourceAdapter(parsed.data) } catch (cause) {
+      if (cause instanceof AdapterNotRegisteredError) return reply.code(202).send()
+      throw cause
+    }
     const headers: Record<string, string> = {}
     for (const [name, value] of Object.entries(request.headers)) {
       if (typeof value === 'string') headers[name.toLowerCase()] = value
     }
-
-    // The raw body, byte for byte: every provider signs bytes, and a
-    // re-serialised object would not verify.
     const bytes = (request as RequestWithRawBody).rawBody
     if (!bytes) throw new Error('Board webhook requires the raw-body JSON parser')
-    const rawBody = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-
-    let containerKey: string | null = null
-    try { containerKey = resolveBoardSourceAdapter(parsed.data).parseWebhook({ provider: parsed.data,
-      headers, rawBody,
-        ...(params.token ? { token: params.token } : {}) }).containerKey } catch { /* Worker verifies. */ }
-    const key = deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody)
-    // Freeze all pages at intake. The first page's unique queue receipt fences
-    // retries: they cannot capture new epochs or leave a partially queued fan-out.
+    let rawBody: string
+    let delivery
+    try {
+      // Preserve even a UTF-8 BOM: a signature covers every original byte.
+      rawBody = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+      delivery = adapter.parseWebhook({ provider: parsed.data, headers, rawBody,
+        ...(params.token ? { token: params.token } : {}) })
+    } catch { return reply.code(202).send() }
+    const webhook = { provider: parsed.data, headers, rawBody, ...(params.token ? { token: params.token } : {}) }
+    // Shared callbacks use the deployment secret. Source registrations use an
+    // indexed, unguessable callback token. Never scan provider inventory to
+    // discover a signing secret for an unauthenticated tokenless request.
+    if (!params.token && !adapter.verifyWebhook(webhook, {})) return reply.code(202).send()
+    const hash = (value: string) => createHash('sha256').update(value).digest('hex')
+    const identity = delivery.deliveryId ?? `body:${hash(rawBody)}`
+    const legacyKey = `board-source-webhook:${parsed.data}:${params.token ?? '-'}:${identity}`
+    // Old unauthenticated receipts cannot poison the authenticated namespace.
+    const key = `board-source-webhook:verified:${hash(JSON.stringify([parsed.data, params.token ?? null, identity]))}`
+    const secretsDeps = { encryptionSecret: deps.encryptionKeyRing, publicApiUrl: deps.config.api.publicUrl ?? null }
     await prisma.$transaction(async tx => {
+      if (await tx.queueJob.findUnique({ where: { idempotencyKey: key }, select: { id: true } })) return
       let after: string | undefined
+      let queued = false
+      let originalEpochs: Record<string, string> | null | undefined
       for (;;) {
         const sources = await tx.boardSource.findMany({ where: { provider: parsed.data,
-          healthState: { not: 'paused' }, ...(containerKey ? { containerKey } : {}),
-          ...(params.token ? { webhookTokenHash: createHash('sha256').update(params.token).digest('hex') } : {}),
+          healthState: { not: 'paused' }, ...(delivery.containerKey ? { containerKey: delivery.containerKey } : {}),
+          ...(params.token ? { webhookTokenHash: hash(params.token) } : {}),
           ...(after ? { id: { gt: after } } : {}) }, orderBy: { id: 'asc' }, take: 100,
-          select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
-        const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
-          ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
-        const enqueued = await enqueueQueueJob(tx, {
-          idempotencyKey: after ? `${key}:after:${after}` : key,
-          payload: { provider: parsed.data, sourceEpochs, headers, rawBody,
-            ...(params.token ? { token: params.token } : {}) },
-          topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
-        })
-        if (!enqueued || sources.length < 100) break
+          select: { id: true, webhookTokenHash: true, webhookSecretCiphertext: true,
+            connection: { select: { currentAuthorityEpochId: true } } } })
+        const verified = sources.filter(source => adapter.verifyWebhook(webhook,
+          boardSourceWebhookSecrets(secretsDeps, source, webhook)))
+        if (verified.length > 0) {
+          // Identical legacy bytes retain original epochs, including absent captures.
+          if (originalEpochs === undefined) originalEpochs = await legacyWebhookEpochs(tx, legacyKey, webhook)
+          const sourceEpochs = Object.fromEntries(verified.flatMap(source => {
+            const epoch = originalEpochs === null
+              ? source.connection.currentAuthorityEpochId : originalEpochs?.[source.id]
+            return epoch ? [[source.id, epoch]] : []
+          }))
+          if (Object.keys(sourceEpochs).length > 0) {
+            const enqueued = await enqueueQueueJob(tx, {
+              idempotencyKey: queued ? `${key}:after:${after}` : key,
+              payload: { ...webhook, sourceEpochs }, topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC,
+            })
+            if (!enqueued) {
+              if (queued) throw new Error('Board webhook page receipt conflict; retry the complete delivery')
+              return
+            }
+            queued = true
+          }
+        }
+        if (sources.length < 100) break
         after = sources.at(-1)!.id
       }
     }, { isolationLevel: 'RepeatableRead', timeout: 30_000 })
     return reply.code(202).send()
   }
-
   app.post('/api/board-sources/webhooks/:provider/:token', { config: { public: true } }, handle)
   app.post('/api/board-sources/webhooks/:provider', { config: { public: true } }, handle)
 }

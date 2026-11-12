@@ -1007,3 +1007,6 @@ contract](comms-connection-boundaries.md) for Maxis and native verification.
 ## Connector setup in chat
 
 Exact connection cards, shared Apps forms and browser/native original-client completion follow [connector chat setup](connector-chat-setup.md). The Maxis-only candidate commands and unrun manual flows are recorded there.
+
+Board webhook admission uses the existing `test:board-source-authority` Turbo gate;
+see [admission, fan-out and compatibility checks](board-webhook-admission.md).

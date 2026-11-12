@@ -1,144 +1,60 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { enqueueQueueJob } from '@nessie/db'
+import { BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC } from '@nessie/schemas'
+import { fixture } from './board-source-webhook.fixture.js'
 
-import { PrismaClient } from '@prisma/client'
-import Fastify from 'fastify'
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
-
-import { registerBoardSourceWebhookRoutes } from '../src/routes/board-sources/webhooks.js'
-import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import type { RouteDeps } from '../src/routes/types.js'
-
-/**
- * The intake route is the only place a provider retry can be collapsed.
- *
- * `applyInboundItem` serialises two appliers of one item, but two jobs still
- * mean two full re-reads of the provider's API and two chances to interleave,
- * so the enqueue carries the delivery id as its idempotency key — and where a
- * provider gives none, a hash of the body it re-sent (audit 9.1,
- * docs/standards/horizontal-scaling/overview.md § 3).
- *
- * DB-backed because the coalescing lives in `queue_jobs`' unique index on
- * `idempotency_key`: a stub would only prove we passed an argument. Every
- * assertion names an exact key, because this database is shared and a prefix
- * count would be a global count.
- */
-const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
-
-const buildApp = async (prisma: PrismaClient) => {
-  const app = Fastify()
-  registerRawBodyJsonParser(app)
-  registerBoardSourceWebhookRoutes(app, { prisma } as unknown as RouteDeps)
-  try {
-    await app.ready()
-    return app
-  } catch (error) {
-    await app.close()
-    throw error
-  }
-}
-
-const jobsWithKey = (prisma: PrismaClient, key: string) =>
-  prisma.queueJob.count({ where: { idempotencyKey: key } })
-
-runDatabaseTest('a redelivered webhook with the same delivery id is one job', async (t) => {
-  // Linear registers unconditionally — its adapter always offers a personal
-  // API key — so this exercises the real `parseWebhook`, not a stand-in.
-  registerBoardSourceAdaptersFromEnv({})
-  const prisma = new PrismaClient()
-  t.after(() => prisma.$disconnect())
-  const app = await buildApp(prisma)
-  t.after(() => app.close())
-  const suffix = randomUUID()
-  const [tokenA, tokenB] = [`a-${suffix}`, `b-${suffix}`]
-  const webhookId = `wh-${suffix}`
-  const payload = {
-    action: 'update',
-    webhookId,
-    webhookTimestamp: 1_757_000_000_000,
-    data: { id: 'issue-1', teamId: 'team-1' },
-  }
-  const delivery = `${webhookId}:issue-1:1757000000000`
-  const keyA = `board-source-webhook:linear:${tokenA}:${delivery}`
-  const keyB = `board-source-webhook:linear:${tokenB}:${delivery}`
-  let successful = false
-  try {
-    for (const attempt of [1, 2, 3]) {
-      const response = await app.inject({
-        method: 'POST',
-        url: `/api/board-sources/webhooks/linear/${tokenA}`,
-        payload,
-      })
-      assert.equal(response.statusCode, 202, `attempt ${attempt}`)
-    }
-
-    assert.equal(
-      await jobsWithKey(prisma, keyA),
-      1,
-      'three deliveries of one webhook are one job, keyed on the provider’s own '
-        + 'delivery identity rather than a clock reading',
-    )
-
-    // The same action delivered to a *second* source's callback must still
-    // enqueue: Trello sends one action id to every webhook watching a board,
-    // and only the token says which source can verify it.
-    const scoped = await app.inject({
-      method: 'POST',
-      url: `/api/board-sources/webhooks/linear/${tokenB}`,
-      payload,
-    })
-    assert.equal(scoped.statusCode, 202)
-    assert.equal(await jobsWithKey(prisma, keyB), 1, 'a second callback token is a second job')
-    successful = true
-  } finally {
-    if (successful) await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [keyA, keyB] } } })
-    else t.diagnostic(`Retained synthetic webhook fixture keys: ${JSON.stringify([keyA, keyB])}`)
-  }
+databaseTest('bad signature cannot reserve a delivery ID ahead of its valid delivery', async t => {
+  const s = await fixture(t, 1)
+  const token = s.tokens[0]!
+  assert.equal((await s.send(token, s.rawBody, s.headersFor(s.rawBody, token, 'invalid'))).statusCode, 202)
+  assert.equal((await s.read(s.rawBody, token)).length, 0)
+  assert.equal((await s.send(token)).statusCode, 202)
+  const jobs = await s.read(s.rawBody, token)
+  assert.equal(jobs.length, 1)
+  await s.send(token)
+  assert.deepEqual(await s.read(s.rawBody, token), jobs)
+  s.done()
 })
 
-runDatabaseTest('a provider with no delivery id falls back to the body hash', async (t) => {
-  const prisma = new PrismaClient()
-  t.after(() => prisma.$disconnect())
-  const app = await buildApp(prisma)
-  t.after(() => app.close())
-  const token = `site-${randomUUID()}`
-  // Jira sends no delivery id at all, so the bytes it re-sent are the identity.
-  const payload = {
-    webhookEvent: 'jira:issue_updated',
-    timestamp: 1_757_000_000_000,
-    issue: { id: randomUUID() },
+databaseTest('Jira body hashes separate events and tokens isolate identical issue IDs', async t => {
+  const s = await fixture(t, 2, 'jira')
+  for (const token of s.tokens) {
+    assert.equal((await s.send(token)).statusCode, 202)
+    await s.send(token)
+    const jobs = await s.read(s.rawBody, token)
+    assert.equal(jobs.length, 1)
+    assert.deepEqual((jobs[0]!.payload as { sourceEpochs: object }).sourceEpochs,
+      { [s.ids[s.tokens.indexOf(token)]!]: s.epoch.id })
   }
-  const later = { ...payload, timestamp: 1_757_000_000_001 }
-  const keyFor = (body: unknown) =>
-    `board-source-webhook:jira:${token}:body:${
-      createHash('sha256').update(JSON.stringify(body)).digest('hex')
-    }`
-  let successful = false
-  try {
-    for (const attempt of [1, 2]) {
-      const response = await app.inject({
-        method: 'POST',
-        url: `/api/board-sources/webhooks/jira/${token}`,
-        payload,
-      })
-      assert.equal(response.statusCode, 202, `attempt ${attempt}`)
-    }
-    assert.equal(await jobsWithKey(prisma, keyFor(payload)), 1, 'a repeated body is one delivery')
-
-    // A genuinely different event on the same source is a different job.
-    const other = await app.inject({
-      method: 'POST',
-      url: `/api/board-sources/webhooks/jira/${token}`,
-      payload: later,
-    })
-    assert.equal(other.statusCode, 202)
-    assert.equal(await jobsWithKey(prisma, keyFor(later)), 1)
-    successful = true
-  } finally {
-    const keys = [keyFor(payload), keyFor(later)]
-    if (successful) await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: keys } } })
-    else t.diagnostic(`Retained synthetic webhook fixture keys: ${JSON.stringify(keys)}`)
-  }
+  const later = s.rawBody.replace('jira:issue_updated', 'jira:issue_deleted')
+  assert.equal((await s.send(s.tokens[0], later)).statusCode, 202)
+  assert.equal((await s.read(later, s.tokens[0])).length, 1)
+  s.done()
 })
+
+for (const validLegacy of [false, true]) databaseTest(
+  `legacy ${validLegacy ? 'valid' : 'forged'} receipt retains original epochs without blocking authenticated admission`, async t => {
+    const s = await fixture(t, 105)
+    const key = s.legacyKeyFor()
+    for (const [index, ids] of [s.ids.slice(0, 100), s.ids.slice(100)].entries()) {
+      const pageKey = index ? `${key}:after:${s.ids[99]}` : key
+      s.keys.add(pageKey)
+      await enqueueQueueJob(s.prisma, { topic: BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC, idempotencyKey: pageKey,
+        payload: { provider: 'github', rawBody: s.rawBody, headers: s.headersFor(s.rawBody, undefined,
+          validLegacy ? s.secret : 'forged'), sourceEpochs: Object.fromEntries(ids.map(id => [id, s.epoch.id])) } })
+    }
+    const next = await s.prisma.boardSourceAuthorityEpoch.create({ data: s.epochData })
+    await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id },
+      data: { currentAuthorityEpochId: next.id } })
+    assert.equal((await s.send()).statusCode, 202)
+    const jobs = await s.read()
+    assert.equal(jobs.length, 2)
+    assert.deepEqual(Object.assign({}, ...jobs.map(job => (job.payload as { sourceEpochs: object }).sourceEpochs)),
+      Object.fromEntries(s.ids.map(id => [id, s.epoch.id])), 'never borrow the reconnected epoch')
+    assert.equal(await s.prisma.queueJob.count({ where: { idempotencyKey: { in: [...s.keys] } } }), 4,
+      'legacy jobs and receipts remain intact')
+    s.done()
+  })
