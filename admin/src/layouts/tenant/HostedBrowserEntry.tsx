@@ -23,8 +23,6 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const attempt = useRef<{ key: string; result: Promise<string> } | null>(null)
   const depart = useEntryDeparture()
   const opening = openingTeamIdentity({ me })
-  const openingName = opening?.name ?? null
-  const openingImageUrl = opening?.imageUrl ?? null
   const shared = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell()
   const teamId = me?.uoaTeams?.find((entry) => entry.active)?.teamId
   const route = `${location.pathname}${location.search}${location.hash}`
@@ -46,14 +44,11 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
         )
       })() }
     void attempt.current.result
-      .then((href) => {
-        if (abandoned) return
-        depart(href, { replace: true,
-          identity: openingName === null ? null : { name: openingName, imageUrl: openingImageUrl } })
-      })
+      // The wait below already names the team; the departure keeps that name.
+      .then((href) => { if (!abandoned) depart(href, { replace: true }) })
       .catch(() => { if (!abandoned) setFailed(true) })
     return () => { abandoned = true }
-  }, [depart, openingImageUrl, openingName, shared, teamId, token, returnPending, route, retry])
+  }, [depart, shared, teamId, token, returnPending, route, retry])
   if (!shared) return <>{children}</>
   if (!failed && teamId) return <EntryHold identity={opening} />
   // An unavailable address is a recovery state, not a waiting one.
