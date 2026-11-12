@@ -423,7 +423,7 @@
   },
   "doorway": {
     "title": "Conecta un ordenador para usar Dev",
-    "body": "Dev muestra el trabajo de programación que se ejecuta en tus ordenadores: sesiones de Claude Code, Codex y terminal, con la carga de cada ordenador y lo que queda de tus planes de IA. Un ordenador aparece aquí cuando tiene Nessie Computer instalado y está conectado a este equipo.",
+    "body": "Dev muestra el trabajo de programación que se ejecuta en tus ordenadores: sesiones de Claude Code, Codex y terminal, con lo ocupado que está cada ordenador y lo que queda de tus planes de IA. Para aparecer aquí, un ordenador necesita Nessie Computer: una pequeña aplicación que instalas en tu Mac, PC o máquina Linux y conectas a este equipo.",
     "guide": "Cómo funciona Nessie Computer"
   }
 }

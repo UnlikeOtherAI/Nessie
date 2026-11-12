@@ -1,7 +1,7 @@
 {
   "title": "Počítače",
   "titlePersonal": "Vaše počítače",
-  "description": "Vaše vlastní Macy, PC a linuxové stroje s nainstalovaným Nessie Computer, na kterých mohou pracovat agenti.",
+  "description": "Macy, PC a linuxové stroje s nainstalovaným Nessie Computer, na kterých mohou pracovat agenti: vaše i ty, které s vámi někdo sdílí.",
   "appName": "Nessie Computer",
   "openApp": "Otevřít Nessie Computer",
   "addComputer": "Přidat počítač",
@@ -13,7 +13,7 @@
   "copy": "Kopírovat",
   "copied": "Zkopírováno",
   "copyAddress": "Kopírovat {{address}}",
-  "othersSetUp": "Všechny tyto počítače můžete používat; nastavili je jiní lidé. Chcete-li přidat vlastní počítač, začněte tady:",
+  "othersSetUp": "Tyto počítače nastavili jiní lidé a sdíleli je s vámi. Chcete-li přidat vlastní počítač, začněte tady:",
   "team": {
     "yours": "váš tým"
   },
@@ -124,7 +124,7 @@
     "syncing": "Drží vaše dokumenty ve složce"
   },
   "connectRow": {
-    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Přidat další tým</strong>. Zobrazí osmimístný kód: tam stiskněte <strong>Dokončit v Nessie</strong>, nebo tady stiskněte Přidat počítač a kód zadejte.",
+    "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Přidat další tým</strong>. Zobrazí osmimístný kód. Tam stiskněte <strong>Dokončit v Nessie</strong>, nebo níže stiskněte Přidat počítač a kód zadejte.",
     "then": "Pak ho připojte",
     "step2": "Krok 2 · Připojte ho k Nessie",
     "ownServer": "Tento Nessie běží na vlastním serveru vaší organizace: v Nessie Computer zvolte <strong>Vlastní server Nessie</strong> a zadejte <addr/>."
@@ -164,7 +164,7 @@
     "intro": {
       "lead": "Agent v Nessie nemá vlastní počítač. Aby mohl otevírat soubory, spouštět programy nebo používat web, potřebuje jeden z vašich.",
       "app": "Nainstalujte <strong>Nessie Computer</strong> na Mac, PC nebo linuxový stroj, který má agent používat — každý počítač potřebuje vlastní kopii. Je to samostatná aplikace, ne Nessie samotné: hledejte ikonu s plusem.",
-      "choose": "Na tom počítači volíte jeho složky a weby. Aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code běží automaticky; u jiného programu se vás nejdřív zeptá."
+      "choose": "Na tom stroji volíte, které složky, programy a weby smějí agenti používat."
     },
     "phone": "Jste na telefonu? Instalaci proveďte přímo na počítači. Pak se sem vraťte a zadejte jeho kód.",
     "anotherComputer": "Instalovat na jiný počítač",
@@ -180,7 +180,7 @@
     "steps": {
       "label": "Kroky",
       "code": "Získat kód",
-      "enter": "Zadat ho",
+      "enter": "Zadat kód",
       "share": "Sdílet",
       "install": "Instalace",
       "connect": "Připojení"
@@ -197,18 +197,19 @@
     },
     "code": {
       "title": "Získejte kód z Nessie Computer",
-      "text": "Na stroji, který přidáváte, ne tady:",
+      "text": "Na stroji, který přidáváte:",
       "steps": {
         "open": "Otevřete <strong>Nessie Computer</strong> — ikonu s plusem.",
         "addTeam": "Zvolte <strong>Přidat další tým</strong>. Hned zobrazí osmimístný kód.",
         "address": "Tento Nessie běží na vlastním serveru vaší organizace: zvolte <strong>Vlastní server Nessie</strong> a zadejte <addr/>.",
-        "copy": "Tam stiskněte <strong>Dokončit v Nessie</strong>, nebo stiskněte <strong>Kopírovat</strong> a kód zadejte tady."
+        "copy": "Tam stiskněte <strong>Dokončit v Nessie</strong>, nebo stiskněte <strong>Kopírovat</strong> a kód vložte tady."
       },
       "exampleCaption": "Příklad toho, co Nessie Computer zobrazí. Váš kód bude jiný.",
       "exampleLabel": "Párovací kód",
       "exampleCopy": "Kopírovat",
       "cli": "V terminálu vypíše stejný kód příkaz <code>nessie-computer add</code>.",
-      "next": "Mám kód"
+      "next": "Mám kód",
+      "openHere": "Přidáváte tento stroj? Otevřít Nessie Computer"
     },
     "enter": {
       "title": "Zadejte kód sem",
@@ -225,7 +226,7 @@
     },
     "testing": {
       "title": "Zkouška připojení k počítači {{machine}}…",
-      "text": "Na počítači nemusíte nic dělat. Trvá to pár sekund.",
+      "text": "Na počítači nemusíte nic dělat. Trvá to pár sekund a pokračuje to, i když toto okno zavřete.",
       "waiting": "Čekání na odpověď počítače {{machine}}…",
       "slow": {
         "title": "{{machine}} zatím neodpověděl",
@@ -233,17 +234,17 @@
         "stillOpen": "Na počítači {{machine}} je stále otevřený Nessie Computer.",
         "awake": "{{machine}} je zapnutý a připojený k internetu.",
         "wait": "Čekat dál",
-        "openComputer": "Otevřít {{machine}}"
+        "openComputer": "Otevřít stránku počítače {{machine}}"
       },
       "cancelled": {
         "title": "{{machine}} připojení ukončil",
-        "text": "Nessie Computer na počítači {{machine}} odebral tento tým dřív, než se připojení dokončilo. Získejte na počítači nový kód a zkuste to znovu.",
+        "text": "Někdo to v Nessie Computer na počítači {{machine}} zrušil dřív, než se připojení dokončilo. Získejte tam nový kód a zkuste to znovu.",
         "again": "Získat nový kód"
       }
     },
     "connected": {
       "title": "Počítač připojen",
-      "text": "{{machine}} · {{os}} · teď online. Toto agentům dovoluje používat, jak je nastaveno v Nessie Computer na něm.",
+      "text": "{{machine}} · {{os}} · teď online. Toto budou moci používat agenti, které vyberete, jak je nastaveno v Nessie Computer na něm.",
       "folders": "Složky, které agenti smějí používat",
       "programs": "Programy, které agenti smějí spouštět",
       "none": "zatím žádné",

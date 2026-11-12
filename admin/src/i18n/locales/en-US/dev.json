@@ -423,7 +423,7 @@
   },
   "doorway": {
     "title": "Connect a computer to use Dev",
-    "body": "Dev shows the coding work running on your machines: Claude Code, Codex and terminal sessions, with each machine’s load and how much of your AI plans is left. A machine appears here once Nessie Computer is installed on it and it is connected to this team.",
+    "body": "Dev shows the coding work running on your machines: Claude Code, Codex and terminal sessions, with how busy each machine is and how much of your AI plans is left. To show up here, a machine needs Nessie Computer: a small app you install on your Mac, PC or Linux machine and connect to this team.",
     "guide": "How Nessie Computer works"
   }
 }

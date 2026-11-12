@@ -428,7 +428,7 @@
   },
   "doorway": {
     "title": "Pro Vývoj připojte počítač",
-    "body": "Vývoj ukazuje programátorskou práci běžící na vašich strojích: relace Claude Code, Codex a terminálu, zatížení každého stroje a kolik zbývá z vašich tarifů AI. Stroj se tu objeví, jakmile na něj nainstalujete Nessie Computer a připojíte ho k tomuto týmu.",
+    "body": "Vývoj ukazuje programátorskou práci běžící na vašich strojích: relace Claude Code, Codex a terminálu, vytížení každého stroje a kolik zbývá z vašich tarifů AI. Aby se tu stroj objevil, potřebuje Nessie Computer: malou aplikaci, kterou nainstalujete na svůj Mac, PC nebo linuxový stroj a připojíte k tomuto týmu.",
     "guide": "Jak Nessie Computer funguje"
   }
 }
