@@ -13,7 +13,7 @@ import {
 } from '../lib/tenant-navigation'
 import { useAuthSession } from './AuthSessionProvider'
 import { currentTeamPath } from '../lib/team-path'
-import { useEntryDeparture } from '../layouts/entry/EntryStage'
+import { useEntryDeparture } from './EntryStageProvider'
 
 /**
  * Every in-app team switch uses this policy after the server has switched.
@@ -26,7 +26,7 @@ import { useEntryDeparture } from '../layouts/entry/EntryStage'
  * On the same origin the proof is not needed and is left off.
  *
  * A team's address is another document, so landing there is a departure
- * (layouts/entry/EntryStage.tsx): the waiting card stays up until the browser
+ * (EntryStageProvider.tsx): the waiting card stays up until the browser
  * goes, and the shell this document was showing does not start again under
  * the switched session.
  */

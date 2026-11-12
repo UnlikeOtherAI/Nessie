@@ -37,6 +37,7 @@ test('a web callback completes on /login behind the one waiting card', async () 
   const { createRoot } = await import('react-dom/client')
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
   const { LoginRoute } = await import('../src/pages/LoginRoute.js')
+  const { EntryStageProvider } = await import('../src/providers/EntryStageProvider.js')
   const { beginExternalAuth, clearPendingExternalAuth } = await import('../src/lib/pkce.js')
   clearPendingExternalAuth()
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -60,7 +61,8 @@ test('a web callback completes on /login behind the one waiting card', async () 
       { organizationId: 'acme', teamId: 'design', label: 'Design', active: false },
     ] } } as AuthSessionContextValue
     await act(async () => root.render(
-      h(AuthSessionContext.Provider, { value: session }, h(RouterProvider, { router })),
+      h(AuthSessionContext.Provider, { value: session },
+        h(EntryStageProvider, null, h(RouterProvider, { router }))),
     ))
     await settle(act)
 

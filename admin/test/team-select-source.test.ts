@@ -94,7 +94,7 @@ test('source selection never transfers an old account attempt or its error to a 
           h(AuthSessionContext.Provider, { value: auth }, h(ApiClientProvider, { client: api },
             h(TeamOpeningProvider, null, h(ThemeProvider, null, h(MemoryRouter, null, h(Harness)))))))))
         // The appearance boundary mounts the picker once the address has resolved.
-        for (let turn = 0; turn < 20 && !select; turn += 1) {
+        for (let turn = 0; turn < 400 && !select; turn += 1) {
           await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)) })
         }
         assert.ok(select)

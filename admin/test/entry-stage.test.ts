@@ -17,7 +17,7 @@ const stageDocument = async (url = 'https://acme.nessie.example/design/channels'
   const errors: string[] = []
   const console = new VirtualConsole()
   console.on('jsdomError', (error) => errors.push(error.message))
-  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div><div id="menu"><button>Menu</button></div></body></html>',
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>',
     { pretendToBeVisual: true, url, virtualConsole: console })
   let now = 0
   let nextId = 1
@@ -32,8 +32,7 @@ const stageDocument = async (url = 'https://acme.nessie.example/design/channels'
   }) as unknown as typeof dom.window.clearTimeout
   const values = {
     document: dom.window.document, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement,
-    IS_REACT_ACT_ENVIRONMENT: true, MutationObserver: dom.window.MutationObserver,
-    navigator: dom.window.navigator, window: dom.window,
+    IS_REACT_ACT_ENVIRONMENT: true, navigator: dom.window.navigator, window: dom.window,
   }
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(values)) {
@@ -43,11 +42,12 @@ const stageDocument = async (url = 'https://acme.nessie.example/design/channels'
   const React = await import('react')
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   const { createRoot } = await import('react-dom/client')
-  const stage = await import('../src/layouts/entry/EntryStage.js')
+  const stage = await import('../src/providers/EntryStageProvider.js')
+  const surface = await import('../src/components/overlays/EntryStageSurface.js')
   const root = createRoot(dom.window.document.getElementById('root')!)
   const { act } = React
   return {
-    act, dom, errors, h: React.createElement, React, root, stage,
+    act, dom, errors, h: React.createElement, root, stage, surface,
     /** Run every timer due within the next `ms`, in order, as React would see them. */
     advance: async (ms: number) => {
       const until = now + ms
@@ -77,38 +77,45 @@ const stageDocument = async (url = 'https://acme.nessie.example/design/channels'
 }
 
 const DESIGN = { name: 'Design', imageUrl: 'https://images.example/design.png' }
+const SALES = { name: 'Sales', imageUrl: null }
 
 test('gates that hand over to one another share one card, which fades off the app once the last lets go', async () => {
   const page = await stageDocument()
-  const { h, render, stage } = page
-  const { EntryHold, ENTRY_STAGE_FADE_MS, ENTRY_STAGE_GRACE_MS } = stage
+  const { h, render, stage, surface } = page
+  const { EntryHold } = stage
+  const { ENTRY_STAGE_FADE_MS, ENTRY_STAGE_GRACE_MS } = surface
   try {
-    await render(h(EntryHold))
+    // The host lookup: nothing is known about the visitor.
+    await render(h(EntryHold, { wordless: true }))
     const first = page.card()
-    assert.ok(first, 'the first hold raises the stage before anything is painted')
+    assert.ok(first, 'the first hold raises the stage in the commit that mounts it')
     assert.equal(first.getAttribute('data-leaving'), null)
-    assert.match(first.textContent ?? '', /Opening your team…/)
     assert.equal(first.querySelector('h1'), null, 'a wait that does not know the team invents none')
     assert.ok(first.querySelector('.team-opening__mark'), 'the picture keeps its place while it is not known')
-    assert.equal(first.querySelectorAll('[role="status"]').length, 1)
+    assert.ok(first.querySelector('.team-opening__message.team-opening__pending'), 'and so do the words')
+    assert.doesNotMatch(first.textContent ?? '', /Opening your team/, 'a visitor nobody knows is not opening a team')
     assert.equal(first.querySelector('main'), null, 'the stage covers a page that has its own main landmark')
 
-    // The host lookup hands over to the session's wait, which knows the team.
+    // It hands over to the session's wait, which knows the team and says so.
     await render(h('div', null, h(EntryHold, { identity: DESIGN })))
     assert.equal(page.card(), first, 'one element from the first hold onwards: nothing remounts')
     assert.equal(first.querySelector('h1')?.textContent, 'Design')
     assert.equal(first.querySelector('img')?.getAttribute('src'), DESIGN.imageUrl)
     assert.equal(first.querySelector('.team-opening__mark'), null)
+    assert.equal(first.querySelector('p.team-opening__message')?.textContent, 'Opening your team…')
 
     // A gate lets go one commit before the next one holds: the stage does not blink.
     await render(h('p', null, 'Appearance resolved'))
     assert.equal(page.card(), first)
     assert.equal(first.getAttribute('data-leaving'), null)
     await page.advance(ENTRY_STAGE_GRACE_MS - 1)
-    await render(h(EntryHold))
+    // The address's own gate waits next, and knows a different team.
+    await render(h(EntryHold, { identity: SALES, wordless: true }))
     await page.advance(ENTRY_STAGE_GRACE_MS + ENTRY_STAGE_FADE_MS)
     assert.equal(page.card(), first, 'a hold inside the grace keeps the same card up')
-    assert.equal(first.querySelector('h1')?.textContent, 'Design', 'and it keeps the name it already had')
+    assert.equal(first.querySelector('h1')?.textContent, 'Design', 'the first name is not replaced')
+    assert.equal(first.querySelector('p.team-opening__message')?.textContent, 'Opening your team…',
+      'and words that were said are not taken back')
 
     // The app is ready.
     await render(h('p', null, 'Channels'))
@@ -117,32 +124,52 @@ test('gates that hand over to one another share one card, which fades off the ap
     await page.advance(ENTRY_STAGE_FADE_MS)
     assert.equal(page.card(), null)
 
-    // The next wait in this document starts without the last one's name.
-    await render(h(EntryHold))
+    // The next wait in this document starts with nothing said.
+    await render(h(EntryHold, { wordless: true }))
     assert.equal(page.card()?.querySelector('h1'), null)
+    assert.ok(page.card()?.querySelector('.team-opening__message.team-opening__pending'))
   } finally { await page.close() }
 })
 
 test('a hold raised during the fade brings the same card straight back', async () => {
   const page = await stageDocument()
-  const { h, render, stage } = page
-  const { EntryHold, ENTRY_STAGE_GRACE_MS } = stage
+  const { h, render, stage, surface } = page
   try {
-    await render(h(EntryHold))
+    await render(h(stage.EntryHold))
     const card = page.card()
     await render(null)
-    await page.advance(ENTRY_STAGE_GRACE_MS)
+    await page.advance(surface.ENTRY_STAGE_GRACE_MS)
     assert.equal(card?.getAttribute('data-leaving'), 'true')
-    await render(h(EntryHold))
+    await render(h(stage.EntryHold))
     assert.equal(page.card(), card)
     assert.equal(card?.getAttribute('data-leaving'), null)
   } finally { await page.close() }
 })
 
-test('a way out appears only once the wait has run long, and only while it is still a wait', async () => {
+test('the words reach a screen reader from a live region outside anything hidden', async () => {
   const page = await stageDocument()
   const { h, render, stage } = page
-  const { EntryHold, ENTRY_STAGE_SLOW_MS } = stage
+  try {
+    await render(h(stage.EntryHold, { identity: DESIGN }))
+    const region = page.card()?.querySelector('[role="status"]')
+    assert.ok(region)
+    assert.equal(region.getAttribute('aria-live'), 'polite')
+    assert.equal(region.textContent, 'Opening your team…')
+    assert.equal(region.closest('[aria-hidden="true"], [aria-busy="true"], [inert]'), null)
+    assert.equal(page.card()?.querySelectorAll('[role="status"]').length, 1)
+    // A wait with no words announces none.
+    await render(null)
+    await page.advance(1_000)
+    await render(h(stage.EntryHold, { wordless: true }))
+    assert.equal(page.card()?.querySelector('[role="status"]')?.textContent, '')
+  } finally { await page.close() }
+})
+
+test('a way out appears only once the wait has run long, and only while it is still a wait', async () => {
+  const page = await stageDocument()
+  const { h, render, stage, surface } = page
+  const { EntryHold } = stage
+  const { ENTRY_STAGE_SLOW_MS } = surface
   const signIn = h('button', { type: 'button' }, 'Sign in')
   try {
     await render(h(EntryHold, { actions: signIn }))
@@ -162,78 +189,34 @@ test('a way out appears only once the wait has run long, and only while it is st
   } finally { await page.close() }
 })
 
-test('what the stage covers is out of reach, portalled menus included, and focus comes back to a wait that ends where it began', async () => {
+test('what the stage covers is out of reach for as long as it is held', async () => {
   const page = await stageDocument()
-  const { act, dom, h, stage } = page
-  const { EntryHold, EntryStageProvider } = stage
-  const App = ({ waiting }: { waiting: boolean }) => h(EntryStageProvider, null,
-    h('button', { id: 'switch', type: 'button' }, 'Switch team'), waiting ? h(EntryHold, { identity: DESIGN }) : null)
+  const { dom, h, render, stage } = page
+  const { EntryHold } = stage
+  const app = (waiting: boolean) => [h('button', { id: 'switch', key: 'app', type: 'button' }, 'Switch team'),
+    waiting ? h(EntryHold, { identity: DESIGN, key: 'hold' }) : null]
   try {
-    await act(async () => page.root.render(h(App, { waiting: false })))
-    const source = dom.window.document.getElementById('switch')!
-    const content = source.parentElement!
-    const menu = dom.window.document.getElementById('menu')!
-    source.focus()
+    await render(app(false))
+    const content = dom.window.document.getElementById('switch')!.parentElement!
     assert.equal(content.hasAttribute('inert'), false)
-
-    await act(async () => page.root.render(h(App, { waiting: true })))
-    assert.equal(content.hasAttribute('inert'), true, 'no pointer, no keyboard and no screen reader beneath the card')
-    assert.equal(menu.hasAttribute('inert'), true, 'a menu portalled beside the app is covered with it')
-    assert.equal(page.card()?.hasAttribute('inert'), false)
-    assert.equal(dom.window.document.getElementById('root')?.hasAttribute('inert'), false)
-    assert.equal(dom.window.document.documentElement.hasAttribute('data-entry-stage'), true)
-    // A toast that opens during the wait is covered as well.
-    const toast = dom.window.document.createElement('div')
-    await act(async () => {
-      dom.window.document.body.appendChild(toast)
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
-    assert.equal(toast.hasAttribute('inert'), true)
-    // A browser drops focus from covered content; jsdom leaves that to the test.
-    source.blur()
-
-    // The switch was refused: the wait ends on the screen it began on.
-    await act(async () => page.root.render(h(App, { waiting: false })))
-    assert.equal(content.hasAttribute('inert'), false, 'the app takes the next click while the card fades')
-    assert.equal(menu.hasAttribute('inert'), false)
-    assert.equal(toast.hasAttribute('inert'), false)
     assert.equal(dom.window.document.documentElement.hasAttribute('data-entry-stage'), false)
-    assert.equal(dom.window.document.activeElement, source)
-  } finally { await page.close() }
-})
 
-test('something already out of reach is left exactly as it was', async () => {
-  const page = await stageDocument()
-  const { act, dom, h, stage } = page
-  const { EntryHold, EntryStageProvider } = stage
-  try {
-    const menu = dom.window.document.getElementById('menu')!
-    menu.setAttribute('inert', '')
-    await act(async () => page.root.render(h(EntryStageProvider, null, h(EntryHold))))
-    await act(async () => page.root.render(h(EntryStageProvider, null, null)))
-    assert.equal(menu.hasAttribute('inert'), true)
-  } finally { await page.close() }
-})
+    await render(app(true))
+    assert.equal(content.hasAttribute('inert'), true, 'no pointer, no keyboard and no screen reader beneath the card')
+    assert.equal(page.card()?.closest('[inert]'), null)
+    assert.equal(dom.window.document.documentElement.hasAttribute('data-entry-stage'), true)
 
-test('a wait with no stage above it draws the same card in place', async () => {
-  const page = await stageDocument()
-  const { act, dom, h, stage } = page
-  try {
-    await act(async () => page.root.render(h(stage.EntryHold, { identity: DESIGN })))
-    assert.equal(page.card(), null)
-    const card = dom.window.document.querySelector('main.team-opening')
-    assert.ok(card, 'an isolated wait is the page')
-    assert.equal(card.getAttribute('aria-busy'), 'true')
-    assert.equal(card.querySelector('h1')?.textContent, 'Design')
-    assert.match(card.textContent ?? '', /Opening your team…/)
+    // The wait ends on the screen it began on.
+    await render(app(false))
+    assert.equal(content.hasAttribute('inert'), false, 'the app takes the next click while the card fades')
   } finally { await page.close() }
 })
 
 test('a departure keeps the card up over whatever renders beneath, until the page comes back', async () => {
   const page = await stageDocument()
-  const { act, dom, h, stage } = page
-  const { EntryHold, EntryStageProvider, useEntryDeparting, useEntryDeparture,
-    ENTRY_STAGE_FADE_MS, ENTRY_STAGE_GRACE_MS } = stage
+  const { act, dom, h, stage, surface } = page
+  const { EntryHold, EntryStageProvider, useEntryDeparting, useEntryDeparture } = stage
+  const { ENTRY_STAGE_FADE_MS, ENTRY_STAGE_GRACE_MS, ENTRY_STAGE_SLOW_MS } = surface
   let depart: ReturnType<typeof useEntryDeparture> | undefined
   const Shell = () => {
     depart = useEntryDeparture()
@@ -241,25 +224,28 @@ test('a departure keeps the card up over whatever renders beneath, until the pag
     return departing ? null : h('p', { id: 'shell' }, 'Channels')
   }
   const App = ({ opening }: { opening: boolean }) => h(EntryStageProvider, null, h(Shell),
-    opening ? h(EntryHold, { identity: DESIGN }) : null)
+    opening ? h(EntryHold, { identity: SALES }) : null)
   try {
     await act(async () => page.root.render(h(App, { opening: true })))
     // The switch landed: the document is sent to the team's own address.
-    await act(async () => depart!('https://beta.nessie.example/sales/channels#nessie-handoff=proof',
-      { identity: { name: 'Sales', imageUrl: null } }))
+    await act(async () => depart!('https://beta.nessie.example/sales/channels#nessie-handoff=proof'))
     assert.equal(dom.window.document.getElementById('shell'), null, 'the shell does not start again on the way out')
-    assert.equal(page.card()?.querySelector('h1')?.textContent, 'Sales', 'the card names where the document is going')
-    // The attempt that started it is gone with its screen; the card is not.
+    // The attempt that started it is gone with its screen; the card and its name are not.
     await act(async () => page.root.render(h(App, { opening: false })))
     await page.advance(ENTRY_STAGE_GRACE_MS + ENTRY_STAGE_FADE_MS)
-    assert.ok(page.card())
     assert.equal(page.card()?.getAttribute('data-leaving'), null)
+    assert.equal(page.card()?.querySelector('h1')?.textContent, 'Sales')
+    assert.equal(page.card()?.querySelector('button'), null)
 
-    // Back restored this document from the page cache.
+    // The browser never left: the card offers a reload rather than a dead end.
+    await page.advance(ENTRY_STAGE_SLOW_MS)
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.PageTransitionEvent('pageshow', { persisted: false }))
     })
     assert.equal(dom.window.document.getElementById('shell'), null, 'an ordinary pageshow is not a return')
+    // Back restored this document from the page cache.
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.PageTransitionEvent('pageshow', { persisted: true }))
     })
@@ -271,8 +257,8 @@ test('a departure keeps the card up over whatever renders beneath, until the pag
 
 test('a change of fragment alone is not a departure', async () => {
   const page = await stageDocument('https://acme.nessie.example/design/channels?view=all')
-  const { act, dom, h, stage } = page
-  const { EntryStageProvider, useEntryDeparting, useEntryDeparture } = stage
+  const { act, dom, h, render, stage } = page
+  const { useEntryDeparting, useEntryDeparture } = stage
   let depart: ReturnType<typeof useEntryDeparture> | undefined
   let departing = true
   const Probe = () => {
@@ -281,7 +267,7 @@ test('a change of fragment alone is not a departure', async () => {
     return null
   }
   try {
-    await act(async () => page.root.render(h(EntryStageProvider, null, h(Probe))))
+    await render(h(Probe))
     await act(async () => depart!('https://acme.nessie.example/design/channels?view=all#thread-4'))
     assert.equal(departing, false)
     assert.equal(page.card(), null)
@@ -289,23 +275,22 @@ test('a change of fragment alone is not a departure', async () => {
   } finally { await page.close() }
 })
 
-test('the team an address opens names a wait that does not name one', async () => {
+test('a wait rendered with no stage above it leaves and holds nothing', async () => {
   const page = await stageDocument()
-  const { act, h, stage } = page
-  const { EntryHold, EntryStageProvider, useEntryAddressIdentity } = stage
-  const Address = ({ team }: { team: typeof DESIGN | null | undefined }) => {
-    useEntryAddressIdentity(team)
-    return null
+  const { act, dom, h, stage } = page
+  const { EntryHold, useEntryDeparting, useEntryDeparture } = stage
+  let depart: ReturnType<typeof useEntryDeparture> | undefined
+  let departing = true
+  const Probe = () => {
+    depart = useEntryDeparture()
+    departing = useEntryDeparting()
+    return h(EntryHold, { identity: DESIGN })
   }
-  const render = (team: typeof DESIGN | null | undefined) => act(async () => page.root.render(
-    h(EntryStageProvider, null, h(Address, { team }), h(EntryHold))))
   try {
-    await render(DESIGN)
-    assert.equal(page.card()?.querySelector('h1')?.textContent, 'Design')
-    await render(undefined)
-    assert.equal(page.card()?.querySelector('h1')?.textContent, 'Design', 'not knowing yet leaves what is known')
-    await render(null)
-    assert.equal(page.card()?.querySelector('h1'), null, 'a signed-out address names no team')
+    await act(async () => page.root.render(h(Probe)))
+    assert.equal(dom.window.document.getElementById('root')?.innerHTML, '')
+    await act(async () => depart!('https://acme.nessie.example/design/channels#thread-4'))
+    assert.equal(departing, false)
   } finally { await page.close() }
 })
 

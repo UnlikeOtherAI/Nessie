@@ -45,9 +45,11 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   if (holdTenantHost || changedPath) scenario = 'direct-handoff'
   const sharedEntry = scenario === 'shared-sign-in'
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
-  // What the shared entry asked the API for after the exchange answered.
+  // What the shared entry asked the API for after the exchange answered, and
+  // whether it ever mounted the app's shell.
   const sharedEntryReads = []
   let exchangeAnswered = false
+  let sharedEntryShell = false
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   let serverTeam = scenario === 'switch-handoff' || invitation ? 'source' : 'target'
   const session = (me) => ({
@@ -211,6 +213,15 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     return route.abort()
   })
   const page = await context.newPage()
+  if (sharedEntry) {
+    await page.exposeFunction('reportSharedEntryShell', () => { sharedEntryShell = true })
+    await page.addInitScript((app) => {
+      if (location.origin !== app) return
+      new MutationObserver(() => {
+        if (document.querySelector('.admin-shell')) window.reportSharedEntryShell()
+      }).observe(document, { childList: true, subtree: true })
+    }, APP)
+  }
   await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
   page.on('request', (request) => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
@@ -258,7 +269,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       }
       await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
       await page.locator('.admin-shell').waitFor()
-      await page.getByText('Opening your team…', { exact: true }).waitFor({ state: 'hidden' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       assert.equal(counts.redeem, 1)
       assert.equal(counts.switch, ['invitation-refused', 'invitation-reauthorize'].includes(scenario) ? 2 : 1)
       assert.equal(counts.authorize, signedOutInvitation || scenario === 'invitation-reauthorize' ? 1 : 0)
@@ -270,7 +281,9 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     if (scenario === 'first-paint') {
       await page.goto(`${APP}/login`)
       await page.locator('#root .entry-stage .team-opening__mark').waitFor()
-      assert.equal(await page.locator('.team-opening[aria-busy="true"]').count(), 1)
+      assert.equal(await page.locator('#root .entry-stage .team-opening__card').count(), 1)
+      assert.equal(await page.locator('#root .team-opening__message.team-opening__pending').count(), 1,
+        'no words before the language is known')
       await shot('first-paint')
       return
     }
@@ -282,7 +295,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await page.getByRole('link', { name: 'Continue', exact: true }).click()
       await exchanging
       assert.equal(new URL(page.url()).pathname, '/login', 'the callback completes in place')
-      await page.getByText('Opening your team…', { exact: true }).waitFor()
+      await page.locator('.entry-stage p.team-opening__message', { hasText: 'Opening your team…' }).waitFor()
       await shot('shared-sign-in-callback')
       const callbackDocument = documents.length
       releaseExchange()
@@ -290,14 +303,12 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await page.locator('.admin-shell').waitFor()
       if (!before) await page.locator('.entry-stage').waitFor({ state: 'detached' })
       assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
-      const shell = /^\/api\/(channels|projects|agents|threads|alerts|attention)/
-      const shellReads = sharedEntryReads.filter((path) => shell.test(path))
-      console.log(JSON.stringify({ scenario, before, width, counts, sharedEntryReads }))
+      console.log(JSON.stringify({ scenario, before, width, counts, sharedEntryReads, sharedEntryShell }))
       if (before) {
         assert.deepEqual([counts.address, counts.mint], [1, 1], 'the base client asks for the address and a proof')
       } else {
         assert.deepEqual(counts, { authorize: 1, exchange: 1, switch: 0, redeem: 1, teamRead: 0, address: 0, mint: 0 })
-        assert.deepEqual(shellReads, [], 'the shared entry does not mount the shell on its way out')
+        assert.equal(sharedEntryShell, false, 'the shared entry does not mount the shell on its way out')
       }
       await page.screenshot({ path: resolve(shots, `shared-sign-in-destination-${width}.png`), fullPage: true })
       return
@@ -314,7 +325,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await page.getByRole('link', { name: 'Continue', exact: true }).click()
       await exchanging
       assert.equal(new URL(page.url()).pathname, '/login', 'the callback completes in place')
-      await page.getByText('Opening your team…', { exact: true }).waitFor()
+      await page.locator('.entry-stage p.team-opening__message', { hasText: 'Opening your team…' }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Log in or sign up' }).count(), 0, 'no form during the callback')
       await shot('direct-handoff-callback')
       const callbackDocument = documents.length

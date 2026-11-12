@@ -4,8 +4,9 @@ A pending session read or a rate-limited renewal can keep a tenant on
 “Opening your team…”. The old curtain offered no action, and its 30-second
 timeout offered only a reload. Reloading could repeat the same wait.
 
-The curtain now includes the shared tenant Sign in action. The timeout retains
-the organisation's branding and offers the same action beside Try again.
+The wait offers the shared tenant Sign in action once it has run eight
+seconds. The timeout retains the organisation's branding and offers the same
+action beside Try again.
 Automatic restoration and server cooldowns continue. No session is cleared by
 showing the action, and no team content mounts until admission succeeds.
 

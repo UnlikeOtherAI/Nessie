@@ -587,6 +587,22 @@ See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 
+## Waiting surface and departures
+
+The one waiting card, the holds that raise it and the departures that keep it
+up follow [one waiting surface](../standards/team-hosts.md#one-waiting-surface).
+`pnpm exec turbo run test:entry-stage --filter=@nessie/admin` runs the store,
+the ownership and layer rules, the sign-in completion rule for
+`activeTeamHandoff` and the departure call sites; it is part of the ordinary
+unit suite. Local-only `test:ui:entry-stage` renders the stage, the card and
+its `index.html` twin, the appearance boundary's wait, a picked team's modal
+focus and the sign-in callback. `@nessie/api` `test/auth-login-browser-handoff.test.ts`
+covers the exchange's answer. The headless journeys are
+`test:e2e:tenant-handoff` (its `shared-sign-in`, `first-paint`,
+`switch-handoff`, `entry-stalled` and `organisation-root` cases in particular),
+`test:e2e:landing-entry`, `test:e2e:startup-snapshot` and
+`test:e2e:tenant-org-address`.
+
 ## Return-visit startup
 
 Startup snapshot bindings, restoration, renewal and local browser verification

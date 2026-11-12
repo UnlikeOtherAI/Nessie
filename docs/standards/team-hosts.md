@@ -58,10 +58,10 @@ the complete original URL through shared sign-in and handoff. Unknown refusals,
 network failures, `429` and `5xx` remain retryable; a failed explicit team switch
 retains its source session.
 
-A known tenant offers Sign in once “Opening your team…” has waited eight
-seconds for session restoration or admission (`ENTRY_STAGE_SLOW_MS`); an
-ordinary wait shows no button, and an arriving handoff or landing entry offers
-none while it is being redeemed. After 30 seconds, the branded timeout retains
+A known tenant offers Sign in once the wait for session restoration or
+admission has run eight seconds (`ENTRY_STAGE_SLOW_MS`); an ordinary wait
+shows no button, and an arriving handoff or landing entry offers none while it
+is being redeemed. After 30 seconds, the branded timeout retains
 that action alongside Try again. Automatic restoration continues, including
 `Retry-After`; displaying the action does not clear a session or start
 authorization. Choosing it uses the same shared sign-in and original-URL return
@@ -189,28 +189,30 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
   the field, `TenantReturnHandoff`'s leaving step runs as before.
 - With no stored return, a sign-in on the shared entry that lands on the team
   landing (`/channels`) sends `activeTeamHandoff: true` and follows the answer
-  the same way. It no longer routes to `/channels` on the shared entry first,
-  where `HostedBrowserEntry` asked `/api/hosts/address` and
-  `/api/auth/tenant-handoff` one after the other. An added account, an
-  invitation return and any other arrival path do not ask; without an answer
-  `HostedBrowserEntry` forwards as before.
+  the same way, onto a host under the deployment's team domain only. The
+  shared entry routes nothing and mounts no shell in between. An added
+  account, an invitation return and any other arrival path do not ask; without
+  an answer the browser routes to its arrival path and `HostedBrowserEntry`
+  forwards it with `/api/hosts/address` and `/api/auth/tenant-handoff`.
 - A switcher pick (`useTeamSelect`) and a pick on an organisation's root
   (`OrgPortal`) send `browserHandoff: true` and land on the returned URL,
   skipping `/api/hosts/address` and `/api/auth/tenant-handoff`; on the same
-  origin the proof is dropped and the clean path is loaded. Other callers of
-  `switchUoaTeam` do not ask for one. The attempt belongs to
-  `TeamOpeningProvider`, above the appearance boundary and the shell's content
-  fence: applying the switched session re-resolves the appearance and retires
-  the old team's content, which unmounts the shell, so a switcher-owned attempt
-  would be cancelled before it could leave and the new team would render under
-  the old address.
+  origin the proof is dropped and the clean path is loaded. A pick on any other
+  path of an organisation's address resolves the team's address, so a cold
+  link is resumed. Other callers of `switchUoaTeam` do not ask for a handoff.
+  Both picks belong to `TeamOpeningProvider`, above the appearance boundary
+  and the shell's content fence: applying the switched session re-resolves the
+  appearance and retires the old team's content, which unmounts the picker, so
+  a picker-owned attempt would be cancelled before it could leave and the new
+  team would render under the old address.
 - Every one of these leaves through `useEntryDeparture`
-  (`admin/src/layouts/entry/EntryStage.tsx`). The waiting card stays up until
-  the document goes. Until then the shell does not mount again under the
+  (`admin/src/providers/EntryStageProvider.tsx`). The waiting card stays up
+  until the document goes. Until then the shell does not mount again under the
   session the document leaves with, and `TenantHostGate` starts no team switch,
   so regaining focus on the way out cannot pull the session back onto the
-  address being left. A document restored from the page cache, or one the
-  browser never left within 30 seconds, carries on as it was.
+  address being left. A document restored from the page cache carries on as
+  it was. One the browser has not left after eight seconds offers Try again,
+  and after 30 seconds carries on as it was.
 - A redeemed proof's `tenantTeam` is written into
   `tenantHostKeys.team(hostname, teamPath)` before the session applies, so the
   gate's `useTenantTeam` is already answered. A portal redemption carries none
@@ -505,41 +507,57 @@ never changes it. An explicit user theme choice continues to take precedence.
 ## One waiting surface
 
 Every wait on the way into a team is one card, drawn by one owner: the entry
-stage (`admin/src/layouts/entry/EntryStage.tsx`), mounted above the host
+stage (`admin/src/providers/EntryStageProvider.tsx`, drawn by
+`admin/src/components/overlays/EntryStageSurface.tsx`), mounted above the host
 lookup, the appearance boundary, the tenant gate and the shell. A gate that is
 not ready renders `EntryHold` in place of what it guards and draws nothing
 itself. The stage is up while any hold remains and fades off the app when the
 last one lets go, after a short grace so that one gate handing over to the
 next never lowers it. `admin/test/entry-stage-ownership.test.ts` fails a
-screen that draws its own waiting card or leaves for a team's address without
-the stage.
+screen that draws its own waiting card and a gate that leaves for a team's
+address without the stage. [Overlays](../navigation/overlays.md#the-entry-stage)
+records where it sits on the layer scale.
 
 - **One shape.** The card always has a place for the team's picture, its name
-  and one line of status. The places are unfilled while the team is not known,
-  so learning it moves nothing. `index.html` paints the same markup before the
+  and one line of status. A place is unfilled while it is not known, so
+  learning it moves nothing. `index.html` paints the same markup before the
   bundle runs.
-- **One palette.** The stage uses fixed neutral colours on every origin and in
-  every phase: before the account's appearance resolves
+- **One palette.** The stage wears the neutral startup palette on every origin
+  and in every phase: before the account's appearance resolves
   ([startup appearance](../testing/startup-appearance.md)), after it, and across
-  a document load. It is not the tenant's palette; a wait is not a tenant page.
-- **The team, or nothing.** The card names the team being opened once a wait
-  knows it — the row that was picked, the team an exchange signed into, the
-  session directory's entry for this address — and never the organisation as a
-  stand-in. Once named, the name stays until the stage comes down. A team
-  address also remembers the name and picture it last opened with on this
-  device (`admin/src/lib/entry-identity-storage.ts`), shown only while a sign-in
-  is present or arriving, replaced by the live directory, and cleared with the
-  sign-in. A signed-out visitor is never told which team an address opens.
-- **Out of reach beneath.** What the stage covers is inert, menus and toasts
-  portalled beside the app included. The undecorated desktop window's frame
-  wraps the stage, so its drag area, controls and resize edges keep working.
+  a document load. The palette is light or dark with the system's setting and
+  is nobody's saved theme. It is not the tenant's palette; a wait is not a
+  tenant page.
+- **The team, or nothing.** The card names the team being opened when a wait
+  knows it from the person's own directory — the row that was picked, the
+  target of a reauthorisation or an invitation, the team this address opens —
+  and never the organisation as a stand-in. The first name stays until the
+  stage comes down: a later wait cannot replace the team somebody picked with
+  the address they are leaving. Nothing is remembered between documents or
+  between people, so a signed-out visitor is never told which team an address
+  opens, and a team's own address shows its name only once the session that
+  proves it has been restored.
+- **Words when there is someone to tell.** “Opening your team…” appears once a
+  wait below the appearance boundary holds the stage: the sign-in callback, a
+  picked team, the tenant gate, the shell. The host lookup and the appearance
+  boundary hold it without words, because the visitor may be signed out and
+  their language is still being resolved. Words that were shown stay until
+  the stage comes down. A screen reader hears them from the stage's own live
+  region.
+- **Out of reach beneath.** What the stage covers is inert. A picked team also
+  opens the blocking overlay that owns focus over the screen it was picked on
+  and returns focus there if the switch is refused
+  (`admin/src/layouts/admin-shell/TeamOpeningOverlay.tsx`). The undecorated
+  desktop window's frame wraps the stage, so its drag area, controls and
+  resize edges keep working.
 - **One way out, late.** A wait shows no button for eight seconds. After that a
-  known tenant's wait offers Sign in; the 30-second timeouts replace the wait
-  with the refusal card, which carries Try again.
+  known tenant's wait offers Sign in and a departure the browser has not made
+  offers Try again; the 30-second timeouts replace the wait with the refusal
+  card, which carries Try again.
 
-Doors and refusals are pages, not waits. They use the same card in the
-current palette, so arriving at one from a wait moves nothing but the colours
-of a tenant's own page.
+Doors and refusals are pages, not waits. They use the same card, in the same
+place, in the current palette: what a wait ends in changes what the card
+holds, and on a tenant's own page its colours.
 
 ## The landing lists the teams you are signed into
 

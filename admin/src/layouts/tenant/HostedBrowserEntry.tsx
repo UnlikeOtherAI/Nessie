@@ -10,7 +10,7 @@ import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { EntryRefusal } from '../../components/primitives/EntryCard'
 import { openingTeamIdentity } from '../../lib/opening-team'
-import { EntryHold, useEntryDeparture } from '../entry/EntryStage'
+import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
 
 /** Shared browser entry never becomes a second home for a hosted team. */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {

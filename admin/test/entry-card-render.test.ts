@@ -4,57 +4,68 @@ import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import test from 'node:test'
 
+import { EntryStageSurface } from '../src/components/overlays/EntryStageSurface'
 import { EntryCard, EntryRefusal } from '../src/components/primitives/EntryCard'
 import { TeamOpeningCard } from '../src/components/primitives/TeamOpeningCard'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 /** Class names in document order: the card's shape, without its words or pictures. */
 const shape = (html: string): string[] =>
   [...html.matchAll(/class="([^"]*team-opening[^"]*)"/g)].map((match) => match[1]!
     .split(/\s+/).filter((name) => name.startsWith('team-opening')).join(' '))
 
-test('the waiting card keeps the same places whether or not the team is known', () => {
-  const unknown = renderToStaticMarkup(h(TeamOpeningCard, { identity: null, message: 'Opening your team…' }))
+const WAITING = 'Opening your team…'
+
+test('the waiting card keeps the same places whether or not the team and the words are known', () => {
+  const blank = renderToStaticMarkup(h(TeamOpeningCard, { identity: null, message: null }))
   const known = renderToStaticMarkup(h(TeamOpeningCard, {
-    identity: { name: 'Design', imageUrl: 'https://images.example/design.png' }, message: 'Opening your team…',
+    identity: { name: 'Design', imageUrl: 'https://images.example/design.png' }, message: WAITING,
   }))
-  // Unknown: the picture's place and the name's place are held, unfilled.
-  assert.deepEqual(shape(unknown), ['team-opening', 'team-opening__card', 'team-opening__mark',
-    'team-opening__name team-opening__pending', 'team-opening__message', 'team-opening__progress'])
-  assert.doesNotMatch(unknown, /<h1|<img|<button/)
-  assert.match(unknown, /role="status" aria-live="polite">Opening your team…/)
-  assert.match(unknown, /aria-busy="true"/)
+  // Nothing known: the picture, the name and the words keep their places, unfilled.
+  assert.deepEqual(shape(blank), ['team-opening', 'team-opening__card', 'team-opening__mark',
+    'team-opening__name team-opening__pending', 'team-opening__message team-opening__pending',
+    'team-opening__progress'])
+  assert.doesNotMatch(blank, /<h1|<img|<button|<p/)
   // Known: the same places, filled.
   assert.deepEqual(shape(known), ['team-opening', 'team-opening__card', 'team-opening__name',
     'team-opening__message', 'team-opening__progress'])
-  assert.match(known, /<h1 class="team-opening__name">Design<\/h1>/)
+  assert.match(known, /<h1 class="team-opening__name" title="Design">Design<\/h1>/)
   assert.match(known, /src="https:\/\/images.example\/design.png"/)
   assert.match(known, /width:56px;height:56px/)
-  assert.doesNotMatch(known, /<button/)
+  assert.match(known, /<p class="team-opening__message" aria-hidden="true">Opening your team…<\/p>/)
+  for (const html of [blank, known]) {
+    assert.match(html, /^<div class="team-opening">/, 'the card covers a page that has its own main landmark')
+    assert.doesNotMatch(html, /aria-busy|role="status"|<button/)
+  }
 })
 
-test('a team with no picture is drawn with its initials, and a long name stays complete and escaped', () => {
+test('a team with no picture is drawn with its initials, and a long name stays whole and escaped', () => {
   const name = 'A very long team name <Design & Research>'
-  const html = renderToStaticMarkup(h(TeamOpeningCard, { identity: { name, imageUrl: null }, message: 'Opening your team…' },
+  const html = renderToStaticMarkup(h(TeamOpeningCard, { identity: { name, imageUrl: null }, message: WAITING },
     h('button', { type: 'button' }, 'Sign in')))
-  assert.match(html, /A very long team name &lt;Design &amp; Research&gt;/)
+  assert.match(html, /title="A very long team name &lt;Design &amp; Research&gt;"/)
+  assert.match(html, />A very long team name &lt;Design &amp; Research&gt;<\/h1>/)
   assert.match(html, /<span>AV<\/span>/)
   assert.doesNotMatch(html, /<img/)
   assert.equal((html.match(/<button/g) ?? []).length, 1, 'only the supplied way out')
   assert.match(html, /class="team-opening__actions"><button/)
 })
 
-test('the first paint in index.html is the waiting card the stage draws', () => {
+test('the stage arrives with an empty live region and draws the first paint of index.html', async () => {
+  await initializeTestLocalization()
+  const stage = (worded: boolean): string => renderToStaticMarkup(h(EntryStageSurface, {
+    held: true, identity: null, worded, actions: null, departing: false, onSettled: () => undefined,
+  }))
+  // Filling a live region is what a screen reader reads out; one that arrives
+  // holding its text is not. Effects do not run here, so this is the arrival.
+  assert.match(stage(true), /<p class="sr-only" role="status" aria-live="polite"><\/p><\/div>$/)
+  assert.match(stage(true), /aria-hidden="true">Opening your team…<\/p>/)
+
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
   const root = /<div id="root">(.*)<\/div>\s*<script type="module"/s.exec(page)?.[1]
   assert.ok(root, 'the root holds static markup')
-  assert.match(root, /^<div class="entry-stage">/)
-  const live = renderToStaticMarkup(h(TeamOpeningCard, { identity: null, message: 'Opening your team…' }))
-  // Before the bundle runs the language is not known, so the message is a bar
-  // in the message's own line box. Everything else is the same markup.
-  assert.deepEqual(shape(root), shape(live).map((name) =>
-    name === 'team-opening__message' ? 'team-opening__message team-opening__pending' : name))
-  assert.match(root, /class="team-opening" aria-busy="true"/)
-  assert.doesNotMatch(root, /[A-Za-z]{3,}(?![^<]*>)/, 'no words before the language is known')
+  // Before the bundle runs nothing is known, which is the stage's wordless wait.
+  assert.equal(root, stage(false).replace('<p class="sr-only" role="status" aria-live="polite"></p>', ''))
 })
 
 test('a door and a refusal are the same card, with their subject and their ways on', () => {
@@ -62,9 +73,8 @@ test('a door and a refusal are the same card, with their subject and their ways 
     identity: { name: 'Acme', imageUrl: null }, detail: 'acme.nessie.example',
   }, h('button', { type: 'button' }, 'Sign in')))
   assert.deepEqual(shape(door), ['team-opening', 'team-opening__card', 'team-opening__name', 'team-opening__detail'])
-  assert.match(door, /^<main class="team-opening">/, 'a door is the page, and is not waiting')
-  assert.doesNotMatch(door, /aria-busy/)
-  assert.match(door, /<h1 class="team-opening__name">Acme<\/h1>/)
+  assert.match(door, /^<main class="team-opening">/, 'a door is the page')
+  assert.match(door, /<h1 class="team-opening__name" title="Acme">Acme<\/h1>/)
   assert.match(door, /<\/h1><p class="team-opening__detail">acme.nessie.example<\/p>/)
 
   const refusal = renderToStaticMarkup(h(EntryRefusal, { message: 'This address could not be opened.' },
