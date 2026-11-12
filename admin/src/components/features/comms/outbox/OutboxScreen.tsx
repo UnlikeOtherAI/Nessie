@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
@@ -20,9 +20,11 @@ import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest
  */
 export const OutboxScreen = ({
   actionsFor, busyId, criteria, items, justSent, loading = false, now, onBack, onClearRequest, problem, requests,
-  selectedId, totalCount, truncated = false,
+  selectedId, signatureFor, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
+  /** The company signature a waiting email will leave with, under its body. */
+  signatureFor?: (item: OutboxItem) => ReactNode
   /** The message an answer is on its way for; its buttons wait. */
   busyId?: string
   criteria: OutboxCriteria
@@ -96,6 +98,7 @@ export const OutboxScreen = ({
             now={now}
             othersWaiting={othersWaiting}
             problem={problem}
+            signature={signatureFor?.(selected)}
           />
         ) : adjacentReader && outboxItemsIn(items, criteria).length > 0 ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('reader.select')}</div>

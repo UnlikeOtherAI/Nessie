@@ -89,6 +89,11 @@ const mount = async (container: HTMLElement, open: OutboxItem) => {
   })
   return root
 }
+/** Unmount, then give the rich email editor its moment to destroy itself while the DOM is still here. */
+const unmount = async (root: { unmount: () => void }) => {
+  await act(async () => root.unmount())
+  await new Promise((resolve) => setTimeout(resolve, 20))
+}
 const fold = (container: HTMLElement, name: string) => {
   const details = container.querySelector<HTMLDetailsElement>(`[data-testid="outbox-fold-${name}"]`)
   assert.ok(details, `the ${name} fold is drawn`)
@@ -118,8 +123,15 @@ test('the message comes before the reasoning, addressed, with every part open', 
     assert.deepEqual(openFolds(container), ['reason', 'findings', 'evidence'])
     // The fold is a native disclosure: its summary is the keyboard-reachable control.
     assert.equal(fold(container, 'findings').querySelector('summary')?.textContent, 'What it found')
+    // The email is the shared composer; Send back to agent is the tier between Skip and Send.
+    assert.ok(container.querySelector('[data-testid="outbox-email"] .admin-markdown-editor'))
+    const buttons = [...container.querySelectorAll('button')]
+    const named = (label: string) => buttons.find((button) => button.textContent === label)
+    assert.match(named('Send back to agent…')?.className ?? '', /admin-button-tinted/)
+    assert.match(named('Skip')?.className ?? '', /admin-button-secondary/)
+    assert.match(named('Send email')?.className ?? '', /admin-button-primary/)
   } finally {
-    await act(async () => root.unmount())
+    await unmount(root)
     container.remove()
   }
 })
@@ -139,7 +151,7 @@ test('a part folded on one message stays folded on the next and after a reload',
     assert.deepEqual(openFolds(container), ['reason', 'evidence'])
     assert.deepEqual(JSON.parse(dom.window.localStorage.getItem(OUTBOX_FOLDS_KEY) ?? 'null'), ['findings'])
 
-    await act(async () => root.unmount())
+    await unmount(root)
     root = await mount(container, item('forge', 'Tom Hale'))
     assert.match(container.textContent ?? '', /forge@pub\.example/u)
     assert.deepEqual(openFolds(container), ['reason', 'evidence'], 'the next message keeps the fold')
@@ -151,7 +163,7 @@ test('a part folded on one message stays folded on the next and after a reload',
     })
     assert.deepEqual(JSON.parse(dom.window.localStorage.getItem(OUTBOX_FOLDS_KEY) ?? 'null'), [])
   } finally {
-    await act(async () => root.unmount())
+    await unmount(root)
     container.remove()
   }
 })
@@ -170,7 +182,7 @@ test('storage that refuses every call opens every part and still folds in place'
     })
     assert.deepEqual(openFolds(container), ['reason', 'findings'])
   } finally {
-    await act(async () => root.unmount())
+    await unmount(root)
     container.remove()
   }
 })

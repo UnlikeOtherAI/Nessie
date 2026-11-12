@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
 
+import { CommsEndpointSignature } from '../../components/features/comms/CommsEndpointSignature'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
 import {
   nextOutboxItem, outboxCriteria, outboxItemPath, outboxPath,
@@ -148,6 +149,9 @@ export const CommsOutboxPage = () => {
       problem={problem && problem.id === itemId ? t(problem.key) : undefined}
       requests={requestsOf(items, summary.data?.requests ?? [])}
       selectedId={itemId}
+      // The person pressing Send signs the email, through the account's mailbox.
+      signatureFor={(item) => item.channel === 'email'
+        ? <CommsEndpointSignature address={item.from} endpointId={item.endpointId} /> : null}
       totalCount={summary.data ? Object.values(summary.data.counts).reduce((sum, count) => sum + count, 0) : undefined}
       truncated={list.data?.truncated === true}
     />

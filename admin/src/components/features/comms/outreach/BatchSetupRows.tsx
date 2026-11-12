@@ -80,7 +80,7 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
       </SettingsRow>
       <SettingsRow description={t('setup.messageHelp')} layout="stacked" title={t('setup.message')}>
         <div className="w-full max-w-2xl" onBlur={editor.autosave.flush}>
-          <MessageFields channel={batch.channel} disabled={locked} errors={attempted}
+          <MessageFields channel={batch.channel} disabled={locked} endpoint={batch.endpoint} errors={attempted}
             onChange={(message) => change({ message }, messagePatch(message, batch.channel === 'email'),
               message.templateId === draft.message.templateId)}
             templates={templates} value={draft.message} />

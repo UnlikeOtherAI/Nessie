@@ -11,7 +11,11 @@ import {
   type OutboxViewCounts,
 } from '@nessie/schemas'
 
-import { CONVERSATION_ID, ID, REQUESTS, REVIEWER } from './mock-data'
+import { CONVERSATION_ID, ENDPOINT_ID, ID, REQUESTS, REVIEWER } from './mock-data'
+
+// The Sales account's mailbox and team, as the endpoints list names them.
+const MAILBOX_ID = '00000000-0000-4000-8000-0000000000f2'
+const TEAM_ID = '00000000-0000-4000-8000-0000000000f3'
 
 /**
  * The fixture's API: `fetch` answered in the browser, in the contract's own
@@ -51,6 +55,34 @@ const parse = <Output>(schema: Parser<Output>, value: unknown, what: string): Ou
 
 const json = (data: unknown, status = 200): Response => new Response(JSON.stringify(status < 400 ? { data }
   : { error: data }), { headers: { 'content-type': 'application/json' }, status })
+
+/**
+ * What the email composer reads to draw the company signature under a waiting
+ * email: the team's email account and its mailbox, the template, the mailbox's
+ * switch and the reviewer's own details (docs/standards/email-signatures.md).
+ */
+const signatureRead = (path: string): unknown => {
+  if (path === '/api/comms/endpoints') {
+    return { availableMailboxes: [], endpoints: [{
+      activatedAt: '2026-11-01T09:00:00.000Z', address: 'sales@rush.example', canDisconnect: false, canManage: true,
+      canManageAgents: false, canRead: true, canReply: true, canSync: true, commentsAllowed: false, connection: null,
+      health: 'healthy', historyComplete: true, historyTruncated: false, id: ENDPOINT_ID, label: 'Sales',
+      lastSyncAttemptAt: null, lastSyncedAt: null, mailboxConnectionId: MAILBOX_ID, provider: 'email',
+      repliesEnabled: true, roomChannelId: null, status: 'active', syncHealthCode: 'healthy', teamId: TEAM_ID,
+    }] }
+  }
+  if (path === '/api/email-signature') {
+    return { canManage: false, fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }],
+      template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
+  }
+  if (path === `/api/accounts/mailbox:${MAILBOX_ID}/signature`) {
+    return { agentIdentity: 'agent', agentSubtitle: null, contactUserId: null, enabled: true }
+  }
+  if (path.startsWith('/api/email-signature/values/')) {
+    return { userId: path.slice('/api/email-signature/values/'.length), values: { POSITION: 'Head of sales' } }
+  }
+  return undefined
+}
 
 const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
   const counts: OutboxViewCounts = { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 }
@@ -162,6 +194,8 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     const href = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const url = new URL(href, window.location.href)
     if (!url.pathname.startsWith('/api/')) return network(input, init)
+    const signature = signatureRead(decodeURIComponent(url.pathname))
+    if (signature !== undefined) return json(signature)
     if (!url.pathname.startsWith(ROOT)) {
       return json({ code: 'NOT_FOUND', message: 'The Outbox fixture has no such API.' }, 404)
     }

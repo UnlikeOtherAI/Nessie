@@ -27,6 +27,8 @@ export const signGmailDraftMessage = async (
   const author = input.author ?? { kind: 'person' }
   const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: 'comms',
     mailboxId: input.connectionId, address: connection.externalUserId, body: input.message.body,
-    author: author.kind === 'agent' ? author : { kind: 'person', userId: input.userId, include: author.include } })
+    author: author.kind === 'agent' ? author : { kind: 'person', userId: input.userId, include: author.include },
+    // A Gmail draft is plain text both ways, so what was typed is what goes.
+    format: 'plain' })
   return { ...input.message, body: signed.text }
 }
