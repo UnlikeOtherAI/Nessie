@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -64,4 +64,23 @@ test('completed automatic migration never resurrects subsequently deleted upload
     assert.equal(migrateLegacyStorageOnce(source, destination, receipts), 0)
     assert.equal(existsSync(join(destination, 'upload')), false)
   } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('read-only originals remain read-only after a flushed copy', () => {
+  const root = mkdtempSync(join(tmpdir(), 'nessie-cli-readonly-'))
+  const source = join(root, 'source')
+  const destination = join(root, 'destination')
+  const original = join(source, 'upload')
+  mkdirSync(source)
+  writeFileSync(original, 'read-only original')
+  chmodSync(original, 0o444)
+  try {
+    assert.equal(migrateLocalStorage(source, destination), 1)
+    assert.equal(readFileSync(join(destination, 'upload'), 'utf8'), 'read-only original')
+    assert.equal(readFileSync(original, 'utf8'), 'read-only original')
+    assert.equal(statSync(original).mode & 0o200, 0)
+  } finally {
+    chmodSync(original, 0o600)
+    rmSync(root, { recursive: true, force: true })
+  }
 })

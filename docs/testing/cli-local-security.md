@@ -57,6 +57,9 @@ Windows invokes only the fixed pnpm version/deploy/reset operations through
 Vite and tsx use their Node entry points directly, so checkout paths containing
 spaces or shell punctuation do not pass through a command shim. The portable
 CLI gate exercises installed tool versions and literal detached-service argv.
+Module resolution follows workspace hoisting. Upload migration flushes its
+staged copy through a writable handle, which Windows requires; it never opens
+the retained original for writing.
 
 Sentry retains SDK event processing with secret scrubbing at exception,
 breadcrumb and final-event boundaries. Tests use an in-memory transport.

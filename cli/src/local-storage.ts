@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { closeSync, copyFileSync, existsSync, fsyncSync, linkSync, lstatSync,
+import { chmodSync, closeSync, copyFileSync, existsSync, fsyncSync, linkSync, lstatSync,
   mkdirSync, openSync, readdirSync, readSync, unlinkSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { homedir } from 'node:os'
@@ -61,7 +61,11 @@ export const migrateLocalStorage = (source: string, destination: string): number
       const temporary = resolve(stageDir, randomBytes(16).toString('hex'))
       try {
         copyFileSync(from, temporary, 1)
-        const fd = openSync(temporary, 'r')
+        // Windows flushes require a writable handle. This opens only our staged
+        // copy, never the retained original. Clear an inherited read-only bit
+        // on that copy without changing source permissions or truncating bytes.
+        if (process.platform === 'win32') chmodSync(temporary, 0o600)
+        const fd = openSync(temporary, process.platform === 'win32' ? 'r+' : 'r')
         try { fsyncSync(fd) } finally { closeSync(fd) }
         if (hashFile(temporary) !== sourceHash || hashFile(from) !== sourceHash) {
           throw new Error('A source upload changed during migration. Stop the writer and retry.')

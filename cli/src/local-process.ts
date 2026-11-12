@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { closeSync, existsSync, openSync, readFileSync, rmSync, watch } from 'node:fs'
 import { safeDiagnosticText, registerDiagnosticSecret } from './diagnostics.js'
-import { basename, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
+import { createRequire } from 'node:module'
 import { paths, repoRoot, type ServiceName } from './local-config.js'
 import { createInterface } from 'node:readline'
 export const LOG_TAIL_BYTES = 16_384
@@ -30,13 +31,11 @@ export const pnpmInvocation = (operation: keyof typeof pnpmOperations): { comman
     : { command: 'pnpm', args }
 }
 
-export const resolveLocalBin = (cwd: string, name: 'tsx' | 'vite'): string =>
-  resolve(
-    cwd,
-    'node_modules',
-    name,
-    name === 'tsx' ? 'dist/cli.mjs' : 'bin/vite.js',
-  )
+export const resolveLocalBin = (cwd: string, name: 'tsx' | 'vite'): string => {
+  const require = createRequire(resolve(cwd, 'package.json'))
+  return resolve(dirname(require.resolve(`${name}/package.json`)),
+    name === 'tsx' ? 'dist/cli.mjs' : 'bin/vite.js')
+}
 
 export const runChecked = (
   command: string,
