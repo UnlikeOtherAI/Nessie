@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
-import { AgentAccessScope, type AgentOAuthClient, type PrismaClient } from '@prisma/client'
+import { AgentAccessScope, Prisma, type AgentOAuthClient, type PrismaClient } from '@prisma/client'
 
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
 import { hashAuthorizationCode } from './authorization-decision.js'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
+import { DelegatedCredentialAuthorityError } from '../uoa-delegated-credential-authority.js'
 
 /**
  * The OAuth 2.1 authorization-code grant with PKCE — how ChatGPT, Claude and
@@ -218,7 +220,7 @@ export const decisionRedirect = async (
 
 export type CodeExchangeResult =
   | { credential: MintedAgentCredential; kind: 'issued' }
-  | { description: string; kind: 'invalid_grant' | 'invalid_request' | 'invalid_target' }
+  | { description: string; kind: 'invalid_grant' | 'invalid_request' | 'invalid_target' | 'temporarily_unavailable' }
 
 const s256 = (verifier: string): string =>
   createHash('sha256').update(verifier).digest('base64url')
@@ -241,6 +243,7 @@ export const exchangeAuthorizationCode = async (
     resource: unknown
     resourceOrigins: readonly string[]
   },
+  authorize = authorizeUoaRequest,
 ): Promise<CodeExchangeResult> => {
   const invalid = (description: string): CodeExchangeResult => ({ description, kind: 'invalid_grant' })
 
@@ -284,15 +287,7 @@ export const exchangeAuthorizationCode = async (
     return invalid('The authorization code is not valid.')
   }
 
-  // Claim before minting, so two exchanges racing with one code produce one
-  // credential, and the loser reads as a replay.
-  const claimed = await prisma.agentAuthorizationRequest.updateMany({
-    data: { redeemedAt: new Date() },
-    where: { id: request.id, redeemedAt: null, status: 'approved' },
-  })
-  if (claimed.count !== 1) return invalid('The authorization code was already used.')
-
-  const credential = await mintAgentAccessCredential(prisma, {
+  const grant = {
     label: request.clientName,
     oauthClientId: input.client.id,
     organizationId: request.approvedOrganizationId,
@@ -301,24 +296,43 @@ export const exchangeAuthorizationCode = async (
     teamId: request.approvedTeamId,
     uoaIdentity: request.approvedUoaIdentity,
     userId: request.approvedByUserId,
-  })
-  await prisma.agentAuthorizationRequest.update({
-    data: { credentialId: credential.credential.id },
-    where: { id: request.id },
-  })
-  // The further teams the approver recorded, each with its own project and
-  // UOA identity, become the credential's.
-  const teams = await prisma.agentAuthorizationTeam.findMany({ where: { requestId: request.id } })
-  if (teams.length > 0) {
-    await prisma.agentAccessCredentialTeam.createMany({
-      data: teams.map((team) => ({
-        credentialId: credential.credential.id,
-        projectId: team.projectId,
-        teamId: team.teamId,
-        ...(team.uoaIdentity === null ? {} : { uoaIdentity: team.uoaIdentity as never }),
-      })),
-      skipDuplicates: true,
-    })
   }
-  return { credential, kind: 'issued' }
+  try {
+    // Claim, captured-authority admission, credential and team links commit together.
+    return await prisma.$transaction(async (tx): Promise<CodeExchangeResult> => {
+      const claimed = await tx.agentAuthorizationRequest.updateMany({
+        data: { redeemedAt: new Date() },
+        where: { id: request.id, redeemedAt: null, status: 'approved',
+          authorizationCodeExpiresAt: { gt: new Date() } },
+      })
+      if (claimed.count !== 1) return invalid('The authorization code was already used.')
+      const credential = await mintAgentAccessCredential(tx, grant, authorize)
+      await tx.agentAuthorizationRequest.update({
+        data: { credentialId: credential.credential.id }, where: { id: request.id },
+      })
+      const teams = await tx.agentAuthorizationTeam.findMany({ where: { requestId: request.id } })
+      if (teams.length > 0) {
+        await tx.agentAccessCredentialTeam.createMany({
+          data: teams.map((team) => ({
+            credentialId: credential.credential.id, projectId: team.projectId, teamId: team.teamId,
+            ...(team.uoaIdentity === null ? {} : { uoaIdentity: team.uoaIdentity as never }),
+          })),
+          skipDuplicates: true,
+        })
+      }
+      return { credential, kind: 'issued' }
+    }, { timeout: 30_000 })
+  } catch (error) {
+    if (error instanceof DelegatedCredentialAuthorityError) {
+      return error.code === 'UOA_AUTHORIZATION_UNAVAILABLE'
+        ? { kind: 'temporarily_unavailable', description: 'Access verification is unavailable. Retry this exchange.' }
+        : invalid('The approving person no longer has access.')
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError
+      || error instanceof Prisma.PrismaClientUnknownRequestError
+      || error instanceof Prisma.PrismaClientInitializationError) {
+      return { kind: 'temporarily_unavailable', description: 'Token issuance is unavailable. Retry this exchange.' }
+    }
+    throw error
+  }
 }

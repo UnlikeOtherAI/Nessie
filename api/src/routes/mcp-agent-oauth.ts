@@ -22,6 +22,7 @@ import {
 } from '../services/mcp-agent/oauth-tokens.js'
 import { renderAgentAuthorizationErrorPage } from './mcp-agent-oauth-page.js'
 import type { RouteDeps } from './types.js'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 /**
  * The MCP endpoint's OAuth 2.1 authorization server, as the MCP authorization
@@ -64,6 +65,8 @@ const bodyOf = (request: FastifyRequest): Record<string, unknown> =>
 
 export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { config, prisma } = deps
+  const authorize: typeof authorizeUoaRequest = (organizationId, identity) =>
+    authorizeUoaRequest(organizationId, identity, { assuranceResolver: deps.uoaAssuranceResolver })
 
   // The form parser is this scope's alone: RFC 6749 token and RFC 7009
   // revocation requests are form-encoded, and nothing else here is.
@@ -116,9 +119,10 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
             redirectUri: body.redirect_uri,
             resource: body.resource,
             resourceOrigins: mcpResourceOrigins(request, config),
-          })
+          }, authorize)
           if (exchanged.kind !== 'issued') {
-            return oauthError(reply, 400, exchanged.kind, exchanged.description)
+            return oauthError(reply, exchanged.kind === 'temporarily_unavailable' ? 503 : 400,
+              exchanged.kind, exchanged.description)
           }
           return reply.code(200).send(tokenResponse(exchanged.credential))
         }
@@ -131,7 +135,7 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
             client,
             refreshToken: body.refresh_token,
             scope: body.scope,
-          })
+          }, authorize)
           if (refreshed.kind !== 'issued') {
             return oauthError(
               reply,

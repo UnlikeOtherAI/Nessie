@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { SetToolRegistryStatusRequestSchema } from '@nessie/schemas'
+import { SetToolRegistryStatusRequestSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   MCP_INSTANCE_ERROR_CODES,
   setToolRegistryEntriesStatus,
@@ -19,6 +19,11 @@ import {
  * (`worker/src/run/mcp-toolset.ts`), so an approval is only "done" here if it
  * would really reach an agent.
  */
+
+const actorContext: AuthorizedActionContext = {
+  actor: { actorId: 'person-a', actorType: 'user', roles: ['owner'] },
+  tenant: { organizationId: 'org-A', teamId: 'team-a' }, actionContext: { requestId: 'review' },
+}
 
 type Row = {
   id: string
@@ -38,6 +43,19 @@ const selectedByWorker = (row: Row, organizationId: string): boolean =>
 
 const makePrisma = (rows: Row[], managedInstanceIds: string[] = []) => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    teamMember: { findMany: async () => [{ teamId: 'team-a' }] },
+    projectMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
+    team: { findMany: async () => [{ id: 'team-a' }] },
+    project: { findMany: async () => [] }, channel: { findMany: async () => [] },
+    $transaction: async <T>(work: (tx: PrismaClient) => Promise<T>) => {
+      const before = structuredClone(rows)
+      try { return await work(prisma) } catch (error) {
+        rows.forEach((row, i) => Object.assign(row, before[i])); throw error
+      }
+    },
     mcpServerInstance: {
       findFirst: async (args: { where: { id: string } }) =>
         managedInstanceIds.includes(args.where.id)
@@ -103,6 +121,7 @@ test('approval is what makes a shared-scope tool reachable by the worker', async
   assert.equal(selectedByWorker(rows[0]!, 'org-A'), false)
 
   const result = await setToolRegistryEntriesStatus(prisma, {
+    actorContext,
     organizationId: 'org-A',
     status: 'active',
     toolRegistryEntryIds: [rows[0]!.id],
@@ -118,6 +137,7 @@ test('disabling takes a tool back out of the worker toolset', async () => {
   const prisma = makePrisma(rows)
 
   await setToolRegistryEntriesStatus(prisma, {
+    actorContext,
     organizationId: 'org-A',
     status: 'disabled',
     toolRegistryEntryIds: [rows[0]!.id],
@@ -135,6 +155,7 @@ test('a connector\'s tools approve as one batch', async () => {
   const prisma = makePrisma(rows)
 
   const result = await setToolRegistryEntriesStatus(prisma, {
+    actorContext,
     organizationId: 'org-A',
     status: 'active',
     toolRegistryEntryIds: rows.map((row) => row.id),
@@ -150,6 +171,7 @@ test('an unapproved tool stays unapproved when it is not in the batch', async ()
   const prisma = makePrisma([approved, skipped])
 
   await setToolRegistryEntriesStatus(prisma, {
+    actorContext,
     organizationId: 'org-A',
     status: 'active',
     toolRegistryEntryIds: [approved.id],
@@ -171,6 +193,7 @@ test('ids from another organization are refused for the whole set', async () => 
   await assert.rejects(
     () =>
       setToolRegistryEntriesStatus(prisma, {
+    actorContext,
         organizationId: 'org-A',
         status: 'active',
         toolRegistryEntryIds: [mine.id, theirs.id],
@@ -188,6 +211,7 @@ test('first-party integration projections are refused', async () => {
   await assert.rejects(
     () =>
       setToolRegistryEntriesStatus(prisma, {
+    actorContext,
         organizationId: 'org-A',
         status: 'active',
         toolRegistryEntryIds: [row.id],

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep connected app credentials and tools within their scope",
+  "changes": [
+    "Tool lists and review actions respect the selected team and personal connection owner, including for organisation administrators.",
+    "Connected apps keep discovered authentication and account-specific capability data private. Transport headers and URL credentials are encrypted and omitted from instance responses.",
+    "OAuth discovery rejects a different resource or issuer. Temporary token-issuance failures leave authorization codes retryable, and UOA team names come from the current directory.",
+    "Capability refresh reads every tool-list page within a bounded budget, and Basic-auth connections use their credentials for both probes and calls."
+  ]
+}

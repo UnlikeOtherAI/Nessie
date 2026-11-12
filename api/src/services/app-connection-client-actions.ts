@@ -1,6 +1,7 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { reconnectAppConnection, resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
+import { EnvSecretResolver, protectInstanceTransport, readInstanceTransportConfig, reconnectAppConnection,
+  resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 
@@ -20,15 +21,13 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     if (!card || new Date(card.expiresAt) <= new Date()
       || card.status !== 'needs_client' && !(card.status === 'failed' && card.failureCode === 'oauth_invalid_client')) refuse()
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
-    if (!row.mcpInstanceId || !context.oauth.secretStore) refuse()
+    if (!row.mcpInstanceId || !context.oauth.secretStore?.putInTransaction) refuse()
     const instance = await tx.mcpServerInstance.findFirstOrThrow({ where: { id: row.mcpInstanceId,
       organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId } })
-    const oauthClientRef = context.oauth.secretStore.putInTransaction
-      ? await context.oauth.secretStore.putInTransaction(tx, { accessToken: JSON.stringify(client) })
-      : await context.oauth.secretStore.put({ accessToken: JSON.stringify(client) })
-    await tx.mcpServerInstance.update({ where: { id: instance.id }, data: {
-      transportConfig: { ...(instance.transportConfig as Record<string, string>), oauthClientRef },
-    } })
+    const config = await readInstanceTransportConfig(instance, context.secretResolver ?? new EnvSecretResolver())
+    const oauthClientRef = await context.oauth.secretStore.putInTransaction(tx, { accessToken: JSON.stringify(client) })
+    const data = await protectInstanceTransport(tx, instance, { ...config, oauthClientRef }, context.oauth.secretStore)
+    await tx.mcpServerInstance.update({ where: { id: instance.id }, data })
     const attempt = await tx.agentAppConnectionRequest.update({ where: { id: requestId },
       data: { status: 'connecting', failureCode: null, connectAttemptRevision: { increment: 1 } },
       select: { connectAttemptRevision: true },

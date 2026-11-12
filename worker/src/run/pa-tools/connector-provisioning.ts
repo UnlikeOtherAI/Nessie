@@ -213,7 +213,7 @@ export const runConnectorInstallTool = async (
             },
           }
         : {}),
-    })
+    }, context.mcpSecrets?.store)
   } catch (error) {
     if (error instanceof McpInstanceError) {
       return {

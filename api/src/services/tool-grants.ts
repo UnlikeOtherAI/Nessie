@@ -1,3 +1,5 @@
+import { mcpRegistryVisibilityWhere } from '@nessie/mcp-manage'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   ToolGrantSource,
@@ -165,7 +167,7 @@ const toToolRegistryRow = (row: NonNullable<PrismaToolRegistryRow>): ToolRegistr
 
 export const listToolRegistry = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actorContext: AuthorizedActionContext,
   filters: ToolListFilters = {},
 ): Promise<ToolRegistryRow[]> => {
   const rows = await prisma.toolRegistryEntry.findMany({
@@ -184,7 +186,7 @@ export const listToolRegistry = async (
       },
     },
     where: {
-      OR: [{ organizationId: null }, { organizationId }],
+      ...await mcpRegistryVisibilityWhere(prisma, actorContext),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.source ? { source: toPrismaToolRegistrySource(filters.source) as never } : {}),
       ...(filters.scopeKey ? { scopeKey: filters.scopeKey } : {}),
