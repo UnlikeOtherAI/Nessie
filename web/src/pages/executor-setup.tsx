@@ -4,6 +4,7 @@ import { useCopy } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
+import { DownloadCard } from './docs-card'
 
 const repository = 'https://github.com/UnlikeOtherAI/nessie-computer'
 const releases = `${repository}/releases`
@@ -20,6 +21,7 @@ export const ExecutorSetupPage = () => {
   return (
     <>
       <p>{copy.intro}</p>
+      <DownloadCard />
       <p><a href={releases}>{copy.downloads}</a> · <a href={guide}>{copy.guide}</a></p>
 
       <h2 id="macos">{copy.macos.heading}</h2>

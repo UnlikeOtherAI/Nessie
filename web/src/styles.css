@@ -4831,6 +4831,12 @@ button {
   margin: 0;
 }
 
+/* One card inside a guide's text: wide enough to read, and close to its paragraph. */
+.n-prose .n-docs-cards-single {
+  grid-template-columns: minmax(0, 440px);
+  margin: 16px 0 24px;
+}
+
 .n-prose a.n-docs-card {
   box-sizing: border-box;
   display: grid;

@@ -172,6 +172,12 @@ page locally at 1280 and 390 px as a Mac, a Windows, a Linux and a phone
 visitor; the user agent decides which it leads with. See
 [public downloads](../releasing.md#public-downloads).
 
+The guides that begin with installing an app (`/docs/executors`,
+`/docs/executor-setup`, `/docs/installation`) and the docs home's Computers
+section lead to the page with one card, drawn from the page registry
+(`web/src/pages/docs-card.tsx`). `web/test/download-doorways.test.tsx` renders
+them; run it locally with `pnpm --filter @nessie/web test:ui`.
+
 ## Protected credential-authority promotion
 
 GitHub board sources: [deployment credentials, issue workflow and history-import gates](github-board-sources.md)
