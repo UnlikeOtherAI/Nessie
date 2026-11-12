@@ -41,6 +41,7 @@
   "executors": "fjernudfoerere",
   "executor-setup": "installer-fjernudfoerer",
   "local-models": "lokale-modeller",
+  "download": "hent",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "vilkaar",

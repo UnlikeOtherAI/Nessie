@@ -1,0 +1,89 @@
+{
+  "download": "Letöltés",
+  "comingSoon": "Hamarosan elérhető",
+  "fileMeta": "Verzió {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Verzió {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone és iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "A legújabb verzió keresése…",
+    "failed": "A letöltések listája nem töltődött be. Ellenőrizze a kapcsolatot, majd próbálja újra.",
+    "retry": "Újrapróbálkozás",
+    "downloadFor": "Nessie letöltése: {{platform}}",
+    "alsoFor": "Elérhető: {{platform}}",
+    "notYet": "A Nessie {{platform}} verziója még nem érhető el. Addig a Nessie a böngészőjében működik.",
+    "browser": "Nessie megnyitása a böngészőben",
+    "linux": "A Nessie-nek nincs Linux-alkalmazása. A Nessie a böngészőben működik, a Nessie Computer pedig terminálból telepíthető.",
+    "linuxGuide": "A Nessie Computer telepítése Linuxra",
+    "phone": "Az iPhone-, iPad- és Android-alkalmazások még nem érhetők el. Addig a Nessie a böngészőjében működik."
+  },
+  "desktop": {
+    "tag": "Az alkalmazás, amelyben dolgozik",
+    "text": "Csapata beszélgetései, ügynökei, dokumentumai és táblái saját ablakban. Azt is engedélyezheti, hogy ügynökei azon a számítógépen dolgozzanak, ahová telepítve van, így ehhez nincs szükség Nessie Computerre.",
+    "msi": "MSI vállalati telepítéshez"
+  },
+  "computer": {
+    "tag": "Lehetővé teszi, hogy ügynökei számítógépen dolgozzanak",
+    "text": "Alkalmazás bármely számítógépre, amelyen azt szeretné, hogy ügynökei dolgozzanak, akár olyanra is, amelynél senki sem ül. Az ügynökök parancsokat futtathatnak, használhatják a rajta lévő programokat és fájlokat, és MI-modelleket futtathatnak rajta. Ön dönti el, mely csapatok használhatják, és bármikor szüneteltetheti.",
+    "linuxText": "Terminálból telepíthető Debian, Ubuntu, Fedora és hasonló rendszereken.",
+    "linuxGuide": "Linux telepítési útmutató",
+    "guide": "Hogyan állítsa be a Nessie Computert"
+  },
+  "mobile": {
+    "title": "Telefonon vagy táblagépen",
+    "text": "Az iPhone-, iPad- és Android-alkalmazások hamarosan érkeznek. Addig jelentkezzen be a Nessie-be telefonja böngészőjében."
+  },
+  "news": {
+    "title": "Mi változott",
+    "releasedFor": "{{date}}, ezekre: {{platforms}}",
+    "earlier": "Korábbi verziók"
+  },
+  "guides": {
+    "title": "Telepítés után",
+    "items": {
+      "connect": {
+        "title": "Számítógép csatlakoztatása a csapatához",
+        "text": "Nyissa meg a Nessie Computert, másolja ki a kódját, és írja be a Nessie-be."
+      },
+      "computers": {
+        "title": "Számítógépek",
+        "text": "Mit tehetnek az ügynökök egy számítógépen, és hogyan tarthatja kézben az irányítást felette."
+      },
+      "models": {
+        "title": "Helyi MI-modellek",
+        "text": "Futtasson ügynököket az Ön számítógépén telepített MI-modelleken."
+      },
+      "development": {
+        "title": "Szoftverfejlesztés",
+        "text": "Egy CTO-ügynök írja a jegyeket, és az Ön számítógépein építi meg őket."
+      },
+      "folderSync": {
+        "title": "Mappaszinkronizálás",
+        "text": "Csapata dokumentumait egy mappában tartja a számítógépén."
+      },
+      "hosting": {
+        "title": "A Nessie saját üzemeltetése",
+        "text": "A vállalati ügyfelek a teljes Nessie-platformot saját szervereiken futtathatják."
+      }
+    }
+  },
+  "verify": {
+    "title": "Letöltés ellenőrzése",
+    "windows": "A Windows-os telepítőket az UnlikeOtherAI s.r.o. írta alá.",
+    "mac": "A Mac-alkalmazásokat az UnlikeOtherAI s.r.o. írta alá, az Apple pedig hitelesítette őket.",
+    "checksum": "Ha a fájlt saját maga szeretné ellenőrizni, hasonlítsa össze SHA-256 ellenőrző összegét az itt megadottal.",
+    "show": "Minden fájl és ellenőrző összege",
+    "file": "Fájl",
+    "size": "Méret",
+    "sha256": "SHA-256 ellenőrző összeg"
+  }
+}

@@ -211,6 +211,11 @@
       "navLabel": "AI-modellen op je computers",
       "title": "AI-modellen op je eigen computers",
       "summary": "Laat een agent werken met Codex of Claude Code onder je eigen abonnement, of met een model dat je host via Ollama of een andere OpenAI-compatibele server."
+    },
+    "download": {
+      "navLabel": "Download",
+      "title": "Nessie downloaden",
+      "summary": "De Nessie-app voor Mac en Windows, en Nessie Computer, waarmee je agents op een computer naar keuze kunnen werken."
     }
   }
 }

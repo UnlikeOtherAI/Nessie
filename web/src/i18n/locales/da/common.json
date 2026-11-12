@@ -74,7 +74,8 @@
     },
     "pricing": "Priser",
     "docs": "Dokumentation",
-    "why": "Hvorfor Nessie"
+    "why": "Hvorfor Nessie",
+    "download": "Hent"
   },
   "header": {
     "search": "Søg",
@@ -107,7 +108,7 @@
       "people": "Dine folk",
       "control": "Kontrol",
       "pricing": "Priser",
-      "android": "Android-app"
+      "download": "Hent"
     },
     "solutions": {
       "title": "Løsninger",

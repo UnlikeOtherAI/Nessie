@@ -1,8 +1,7 @@
-import { faAndroid } from '@fortawesome/free-brands-svg-icons'
-import { faCheck } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
-import { androidDownloadUrl, contactUrl } from './content'
+import { contactUrl, downloadUrl } from './content'
 import {
   ComplianceScene,
   CtoScene,
@@ -238,7 +237,7 @@ function HeroTour({ apiOrigin }: { apiOrigin: string }) {
             <p className="n-hero-text">{words.text}</p>
             <div className="n-actions">
               <Button href={contactUrl}>{words.requestInvitation}</Button>
-              <Button ghost href={androidDownloadUrl} icon={faAndroid}>{words.downloadAndroid}</Button>
+              <Button ghost href={downloadUrl} icon={faDownload}>{words.download}</Button>
             </div>
             {stacked && <div className="n-tour-inline"><CtoScene playing /></div>}
           </div>

@@ -211,6 +211,11 @@
       "navLabel": "コンピューター上のAIモデル",
       "title": "自分のコンピューター上のAIモデル",
       "summary": "契約済みのCodexやClaude Code、またはOllamaなどのOpenAI互換サーバーでホストするモデルでエージェントを実行します。"
+    },
+    "download": {
+      "navLabel": "ダウンロード",
+      "title": "Nessieをダウンロード",
+      "summary": "Mac と Windows 向けの Nessie アプリと、選んだコンピューターでエージェントに作業させられる Nessie Computer です。"
     }
   }
 }

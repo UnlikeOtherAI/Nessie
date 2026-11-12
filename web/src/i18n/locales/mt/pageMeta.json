@@ -211,6 +211,11 @@
       "navLabel": "Mudelli tal-AI fuq il-kompjuters tiegħek",
       "title": "Mudelli tal-AI fuq il-kompjuters tiegħek",
       "summary": "Ħaddem aġent fuq Codex jew Claude Code bil-pjan tiegħek, jew fuq mudell li tospita b’Ollama jew server ieħor kompatibbli ma’ OpenAI."
+    },
+    "download": {
+      "navLabel": "Niżżel",
+      "title": "Niżżel Nessie",
+      "summary": "L-app ta’ Nessie għal Mac u Windows, u Nessie Computer, li jippermetti lill-aġenti tiegħek jaħdmu fuq kompjuter li tagħżel int."
     }
   }
 }

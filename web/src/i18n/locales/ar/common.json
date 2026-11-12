@@ -74,7 +74,8 @@
     },
     "pricing": "الأسعار",
     "docs": "الوثائق",
-    "why": "لماذا Nessie"
+    "why": "لماذا Nessie",
+    "download": "التنزيل"
   },
   "header": {
     "search": "بحث",
@@ -107,7 +108,7 @@
       "people": "موظفوك",
       "control": "التحكم",
       "pricing": "الأسعار",
-      "android": "تطبيق Android"
+      "download": "التنزيل"
     },
     "solutions": {
       "title": "الحلول",

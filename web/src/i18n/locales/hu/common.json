@@ -74,7 +74,8 @@
     },
     "pricing": "Árak",
     "docs": "Dokumentáció",
-    "why": "Miért a Nessie?"
+    "why": "Miért a Nessie?",
+    "download": "Letöltés"
   },
   "header": {
     "search": "Keresés",
@@ -107,7 +108,7 @@
       "people": "Az embereid",
       "control": "Irányítás",
       "pricing": "Árak",
-      "android": "Android-alkalmazás"
+      "download": "Letöltés"
     },
     "solutions": {
       "title": "Megoldások",

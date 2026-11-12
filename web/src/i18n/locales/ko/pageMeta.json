@@ -211,6 +211,11 @@
       "navLabel": "내 컴퓨터의 AI 모델",
       "title": "내 컴퓨터의 AI 모델",
       "summary": "자신의 Codex 또는 Claude Code 요금제나 Ollama 또는 다른 OpenAI 호환 서버에서 호스팅하는 모델로 에이전트를 실행합니다."
+    },
+    "download": {
+      "navLabel": "다운로드",
+      "title": "Nessie 다운로드",
+      "summary": "Mac과 Windows용 Nessie 앱, 그리고 에이전트가 선택한 컴퓨터에서 작업할 수 있게 해 주는 Nessie Computer입니다."
     }
   }
 }

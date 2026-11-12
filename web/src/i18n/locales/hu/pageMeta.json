@@ -211,6 +211,11 @@
       "navLabel": "AI-modellek a számítógépein",
       "title": "AI-modellek a saját számítógépein",
       "summary": "Futtasson ügynököt Codexen vagy Claude Code-on a saját előfizetésével, vagy egy Ollamával vagy más OpenAI-kompatibilis kiszolgálóval üzemeltetett modellen."
+    },
+    "download": {
+      "navLabel": "Letöltés",
+      "title": "Nessie letöltése",
+      "summary": "A Nessie alkalmazás Mac és Windows rendszerre, valamint a Nessie Computer, amellyel ügynökei a kiválasztott számítógépen dolgozhatnak."
     }
   }
 }
