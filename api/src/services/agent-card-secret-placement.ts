@@ -9,6 +9,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   canManageInstanceScope,
+  connectionAuth,
   getCatalogEntry,
   getInstance,
   isManagedIntegrationInstance,
@@ -312,8 +313,8 @@ export const resolveAgentCardSecretPlacements = async (
         )
       }
       connector.push({
-        authConfig: catalogEntry.authConfig,
-        authMethod: catalogEntry.authMethod,
+        authConfig: connectionAuth(instance, catalogEntry).authConfig,
+        authMethod: connectionAuth(instance, catalogEntry).authMethod,
         instance,
         key: block.key,
         shared: block.destination.shared,
@@ -445,8 +446,8 @@ export const storeAgentCardSecrets = async (
     }
     const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
       OR: [{ organizationId: null }, { organizationId: input.organizationId }] } })
-    if (!catalog || catalog.authMethod !== placement.authMethod
-      || JSON.stringify(catalog.authConfig) !== JSON.stringify(placement.authConfig)) {
+    if (!catalog || connectionAuth(current, catalog).authMethod !== placement.authMethod
+      || JSON.stringify(connectionAuth(current, catalog).authConfig) !== JSON.stringify(placement.authConfig)) {
       throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED', 'That connector changed. Try again.')
     }
     const actor = input.sourceActor

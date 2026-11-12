@@ -6,8 +6,8 @@ import {
   GetTaskResultSchema,
 } from '@modelcontextprotocol/sdk/types.js'
 import { Backoff, sleep } from './backoff.js'
-import { DiscoveryCache, normaliseTools } from './discovery.js'
-import { boundedResourceTemplates, collectionPage, completeMcpMetadata } from './listings.js'
+import { DiscoveryCache } from './discovery.js'
+import { boundedResourceTemplates, collectionPage, completeMcpMetadata, completeMcpToolList } from './listings.js'
 import {
   McpNotConnectedError,
   McpTimeoutError,
@@ -19,7 +19,6 @@ import {
   normalisePromptGet,
   normaliseResourceRead,
   normaliseTask,
-  resultMeta,
 } from './results.js'
 import { createHttpTransport, MCP_CLIENT_CAPABILITIES } from './transport/http.js'
 import { createSseTransport } from './transport/sse.js'
@@ -55,10 +54,8 @@ export type ConnectionListener = {
 }
 
 /**
- * Single MCP connection. Wraps the official `Client`, owns its transport, and
- * exposes only the operations the manager needs. All public surface goes
- * through the manager — this class is intentionally not exported from the
- * package barrel.
+ * Single MCP connection. Wraps the official Client and owns its transport.
+ * Public operations go through the manager, not the package barrel.
  */
 export class McpConnection {
   private client: Client | null = null
@@ -142,16 +139,10 @@ export class McpConnection {
     abort: AbortSignal | undefined,
   ): Promise<McpToolList> {
     try {
-      const raw = await this.withTimeoutAndAbort(
-        (signal) => client.listTools(undefined, { signal, timeout: timeoutMs }),
-        timeoutMs,
-        abort,
-        'tools/list',
-      )
-      const tools = normaliseTools(raw)
-      this.cache.set(this.id, tools)
-      const meta = resultMeta(raw)
-      return meta ? { tools, meta } : { tools }
+      const result = await completeMcpToolList(client, (operation, send, remaining) =>
+        this.withTimeoutAndAbort((signal) => send(signal, remaining), remaining, abort, operation), { timeoutMs })
+      this.cache.set(this.id, result.tools)
+      return result
     } catch (err) {
       throw classifyError(err)
     }
@@ -178,7 +169,7 @@ export class McpConnection {
   }
 
   /**
-   * `resources/list`, one page — the same single round trip `listTools` makes.
+   * `resources/list`, one page.
    * Uncached on purpose: these are read once per capability discovery, so a
    * cache would only ever serve a stale count.
    */

@@ -145,7 +145,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     mcpCatalogEntry: {
       findFirst: async (args: { where?: { name?: unknown } }) =>
         args.where?.name === undefined ? entry : null,
-      findUnique: async () => ({ appSource: options.appSource ?? 'nessie' }),
+      findUnique: async () => ({ ...entry, appSource: options.appSource ?? 'nessie' }),
       update: async (args: { data: Record<string, unknown> }) => {
         catalogWrites.push(args.data)
         entry = { ...entry, ...args.data } as McpCatalogEntryRow
@@ -163,6 +163,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
         return { ...instanceRow(), ...args.data, id: 'instance-new' }
       },
       update: async (args: { data: Record<string, unknown> }) => applyUpdate(args.data),
+      updateMany: async (args: { data: Record<string, unknown> }) => { applyUpdate(args.data); return { count: 1 } },
       delete: async (args: { where: { id: string } }) => {
         deleted.push(args.where.id)
         return current

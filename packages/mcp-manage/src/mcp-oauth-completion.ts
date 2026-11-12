@@ -13,7 +13,7 @@ import {
 } from './mcp-catalog.js'
 import { getInstance } from './mcp-instances.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
-import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
+import { resolvePrivateInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
 import {
   assertMcpAuthUrlsSafe,
@@ -283,7 +283,7 @@ export const completeOAuth = async (
     const currentCatalog = await getCatalogEntry(
       input.prisma, record.organizationId, instance.catalogEntryId,
     )
-    const transport = currentCatalog ? resolveInstanceTransport(instance, currentCatalog) : null
+    const transport = currentCatalog ? await resolvePrivateInstanceTransport(instance, currentCatalog, input.secretResolver) : null
     if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
       || transport.url !== record.transportUrl) {
       throw new McpOAuthError(
@@ -362,7 +362,7 @@ export const completeOAuth = async (
     }
   }
 
-  const writer = createOAuthCallbackWriter(input.prisma, input.secretStore, record, authority, instance)
+  const writer = createOAuthCallbackWriter(input.prisma, input.secretStore, record, authority, instance, input.secretResolver)
   let tokens: Awaited<ReturnType<TokenExchangeFn>>
   try {
     tokens = await tokenExchange(exchangeParams)
@@ -439,6 +439,7 @@ export { canStartOAuthForInstance } from './mcp-user-access.js'
 export const recordOAuthProviderFailure = async (input: {
   prisma: PrismaClient; store: OAuthStateStore; state: string; failureCode: string
   humanAuthority?: HumanAuthorityAdmission
+  secretResolver?: SecretResolver
 }): Promise<import('./mcp-oauth-state.js').OAuthStateRecord | null> => {
   const pending = await input.store.peek(input.state)
   if (!pending) return null
@@ -450,7 +451,7 @@ export const recordOAuthProviderFailure = async (input: {
   if (!record.requestBinding) return record
   const instance = await getInstance(input.prisma, record.organizationId, record.instanceId)
   if (!instance) throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.INSTANCE_NOT_FOUND, 'The connection is unavailable.')
-  const writer = createOAuthCallbackWriter(input.prisma, undefined, record, source, instance)
+  const writer = createOAuthCallbackWriter(input.prisma, undefined, record, source, instance, input.secretResolver)
   await writer.write(tx => tx.agentAppConnectionRequest.updateMany({
     where: connectingOAuthRequestWhere(record), data: { status: 'failed', failureCode: input.failureCode },
   }))

@@ -1,3 +1,5 @@
+import { readInstanceTransportConfig } from './instance-transport-storage.js'
+import { connectionAuth } from './connection-auth.js'
 import { McpAuthError, McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
 import {
   McpTransportConfigSchema,
@@ -11,7 +13,7 @@ import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 
 export const resolveInstanceTransport = (
-  instance: McpInstanceRow,
+  instance: Pick<McpInstanceRow, 'transportConfig'>,
   catalogEntry: { defaultTransportConfig: unknown },
 ): McpTransportConfig => {
   const toRecord = (value: unknown): Record<string, unknown> =>
@@ -86,24 +88,30 @@ const defaultSecretResolver = new EnvSecretResolver()
 const stringifyError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error)
 
-const CREDENTIALED_AUTH_METHODS = new Set(['bearer', 'api_key', 'oauth2'])
+type StoredTransport = Pick<McpInstanceRow, 'id' | 'organizationId' | 'transportConfig'
+  | 'transportSecretRef' | 'discoveredAuth'>
+type TransportCatalog = { authMethod: string; authConfig?: unknown; defaultTransportConfig: unknown }
+
+export const resolvePrivateInstanceTransport = async (
+  instance: StoredTransport, catalogEntry: { defaultTransportConfig: unknown },
+  resolver: SecretResolver = defaultSecretResolver,
+): Promise<McpTransportConfig> => resolveInstanceTransport({
+  transportConfig: await readInstanceTransportConfig(instance, resolver),
+}, catalogEntry)
+
+export const buildStoredInstanceTransport = async (
+  instance: StoredTransport, catalogEntry: TransportCatalog, secret: string | null,
+  resolver: SecretResolver = defaultSecretResolver,
+): Promise<McpTransportConfig> => applyAuthSecretToTransport(
+  await resolvePrivateInstanceTransport(instance, catalogEntry, resolver),
+  connectionAuth(instance, catalogEntry).authConfig, secret,
+)
 
 export const resolveProbeTransport = async (
-  instance: McpInstanceRow,
-  catalogEntry: {
-    authMethod: string
-    authConfig?: unknown
-    defaultTransportConfig: unknown
-  },
+  instance: McpInstanceRow, catalogEntry: TransportCatalog,
   secretResolver: SecretResolver = defaultSecretResolver,
-): Promise<McpTransportConfig> => {
-  const transport = resolveInstanceTransport(instance, catalogEntry)
-  if (!CREDENTIALED_AUTH_METHODS.has(catalogEntry.authMethod) || !instance.credentialRef) {
-    return transport
-  }
-  const secret = await secretResolver.resolve(instance.credentialRef)
-  return applyAuthSecretToTransport(transport, catalogEntry.authConfig, secret)
-}
+): Promise<McpTransportConfig> => buildStoredInstanceTransport(instance, catalogEntry,
+  instance.credentialRef ? await secretResolver.resolve(instance.credentialRef) : null, secretResolver)
 
 /**
  * Structured outcome of a single probe attempt. Returned from `probeConnection`

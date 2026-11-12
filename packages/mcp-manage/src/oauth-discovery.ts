@@ -169,7 +169,12 @@ const loadAuthServerMetadata = async (
     const payload = await safeFetchJson(candidate, options)
     if (!payload) continue
     const parsed = AuthServerMetadataSchema.safeParse(payload)
-    if (parsed.success) return parsed.data
+    if (parsed.success) {
+      if (!parsed.data.issuer || !sameOAuthIdentifier(parsed.data.issuer, issuer)) {
+        throw new OAuthDiscoveryError('Authorization server issuer does not match discovery')
+      }
+      return parsed.data
+    }
   }
   return null
 }
@@ -184,6 +189,15 @@ export const canonicalResource = (serverUrl: string): string => {
   url.hash = ''
   url.search = ''
   return url.toString().replace(/\/$/, '')
+}
+
+/** Metadata cannot delegate the requested resource or issuer to another identifier. */
+const sameOAuthIdentifier = (actual: string, expected: string): boolean => {
+  try {
+    const url = new URL(actual)
+    return !url.username && !url.password && !url.search && !url.hash
+      && url.href === new URL(expected).href
+  } catch { return false }
 }
 
 /**
@@ -211,7 +225,7 @@ export const discoverOAuthServerConfig = async (
     `${server.origin}/.well-known/oauth-protected-resource`,
   ]
 
-  let resource = canonicalResource(serverUrl)
+  const resource = canonicalResource(serverUrl)
   let issuers: string[] = []
   let prmScopes: string[] = []
   for (const candidate of prmCandidates) {
@@ -219,9 +233,11 @@ export const discoverOAuthServerConfig = async (
     if (!payload) continue
     const parsed = ProtectedResourceMetadataSchema.safeParse(payload)
     if (!parsed.success) continue
+    if (!parsed.data.resource || !sameOAuthIdentifier(parsed.data.resource, resource)) {
+      throw new OAuthDiscoveryError('Protected resource does not match the MCP endpoint')
+    }
     if (parsed.data.authorization_servers?.length) {
       issuers = parsed.data.authorization_servers
-      if (parsed.data.resource) resource = parsed.data.resource
       prmScopes = parsed.data.scopes_supported ?? []
       break
     }

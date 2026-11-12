@@ -91,11 +91,12 @@ test('discoverOAuthServerConfig falls back to well-known PRM locations without a
     [`POST ${SERVER}`]: { status: 401, headers: { 'www-authenticate': 'Bearer' } },
     ['GET https://93.184.216.34/.well-known/oauth-protected-resource/mcp']: {
       status: 200,
-      json: { authorization_servers: [AS] },
+      json: { resource: SERVER, authorization_servers: [AS] },
     },
     [`GET ${AS}/.well-known/oauth-authorization-server`]: {
       status: 200,
       json: {
+        issuer: AS,
         authorization_endpoint: `${AS}/a`,
         token_endpoint: `${AS}/t`,
       },
@@ -176,3 +177,24 @@ test('generatePkcePair produces an S256 challenge of the verifier', () => {
   assert.ok(verifier.length >= 43)
   assert.notEqual(generatePkcePair().verifier, verifier)
 })
+
+for (const mismatch of ['resource', 'issuer'] as const) {
+  test('discovery refuses a mismatched ' + mismatch + ' before any registration or token request', async () => {
+    const fetchImpl = scriptedFetch({
+      ['POST ' + SERVER]: { status: 401, headers: { 'www-authenticate': 'Bearer' } },
+      ['GET https://93.184.216.34/.well-known/oauth-protected-resource/mcp']: {
+        status: 200, json: { resource: mismatch === 'resource' ? AS + '/victim' : SERVER,
+          authorization_servers: [AS] },
+      },
+      ['GET ' + AS + '/.well-known/oauth-authorization-server']: {
+        status: 200, json: { issuer: mismatch === 'issuer' ? 'https://93.184.216.36' : AS,
+          authorization_endpoint: AS + '/authorize', token_endpoint: AS + '/token',
+          registration_endpoint: AS + '/register' },
+      },
+    })
+    await assert.rejects(discoverOAuthServerConfig(SERVER, { fetchImpl }), OAuthDiscoveryError)
+    const calls = (fetchImpl as unknown as { calls: string[] }).calls
+    assert.equal(calls.some(url => url.endsWith('/register') || url.endsWith('/token')), false)
+    if (mismatch === 'resource') assert.equal(calls.some(url => url.startsWith('GET ' + AS)), false)
+  })
+}

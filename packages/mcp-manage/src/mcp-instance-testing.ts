@@ -1,7 +1,8 @@
+import { connectionAuth } from './connection-auth.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canAccessInstanceScope, canManageInstanceScope, resolveMcpUserAccess } from './mcp-user-access.js'
-import { Prisma, type PrismaClient } from '@prisma/client'
-import { preparePurposeCandidate, purposeCatalogueRevision } from '@nessie/runtime'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { purposeCatalogueRevision } from '@nessie/runtime'
 
 import {
   ensureAuthConfigMatchesMethod,
@@ -14,14 +15,13 @@ import {
 } from './mcp-instance-errors.js'
 import {
   probeConnection,
-  resolveInstanceTransport,
+  resolvePrivateInstanceTransport,
   resolveProbeTransport,
   type ManagerFactory,
   type McpProbeResult,
 } from './mcp-instance-probe.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 import { projectMcpToolDescriptors } from './mcp-tool-registry-projection.js'
-import { invalidateChangedAppCapabilities } from './apps/app-curation-invalidation.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
 import {
@@ -160,7 +160,8 @@ export const healthcheckInstance = async (
       `Catalog entry ${instance.catalogEntryId} not found`,
     )
   }
-  ensureAuthConfigMatchesMethod(catalogEntry.authMethod, catalogEntry.authConfig)
+  ensureAuthConfigMatchesMethod(connectionAuth(instance, catalogEntry).authMethod,
+      connectionAuth(instance, catalogEntry).authConfig)
   const credentialRef = await resolveProbeCredentialRef(
     prisma,
     organizationId,
@@ -245,14 +246,15 @@ export const testInstance = async (
     const credentialRef = await resolveProbeCredentialRef(
       tx, organizationId, instance, options.probeUserId, options.probeTeamId,
     )
-    const endpoint = resolveInstanceTransport(instance, catalogEntry)
+    const endpoint = await resolvePrivateInstanceTransport(instance, catalogEntry, options.secretResolver)
     // Updated timestamps catch reseed and other connection/catalog mutations
     // even when a transport override still resolves to the old URL.
     const signature = JSON.stringify({
       instanceId: instance.id, catalogEntryId: instance.catalogEntryId,
       organizationId: instance.organizationId, scopeType: instance.scopeType,
       scopeId: instance.scopeId, instanceUpdatedAt: instance.updatedAt,
-      transportConfig: instance.transportConfig,
+      transportConfig: instance.transportConfig, transportSecretRef: instance.transportSecretRef,
+      discoveredAuth: instance.discoveredAuth,
       catalogUpdatedAt: catalogEntry.updatedAt,
       defaultTransportConfig: catalogEntry.defaultTransportConfig,
       authMethod: catalogEntry.authMethod, authConfig: catalogEntry.authConfig,
@@ -311,11 +313,6 @@ export const testInstance = async (
         healthLastCheckedAt: now, lastError: null,
       },
     })
-    // Imported integrations retain a factual candidate until a maintainer validates outcomes.
-    if (probe.descriptors?.length) await tx.mcpCatalogEntry.updateMany({
-      where: { id: live.instance.catalogEntryId, purposeDescriptor: { equals: Prisma.DbNull } },
-      data: { purposeDescriptor: preparePurposeCandidate(probe.descriptors) as Prisma.InputJsonValue },
-    })
     // A first-party connector's tools are its manifest, projected with their classes.
     const provider = firstPartyProviderOf(live.catalogEntry.defaultTransportConfig)
     if (provider) {
@@ -325,9 +322,6 @@ export const testInstance = async (
         organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
       })
     }
-    await invalidateChangedAppCapabilities(tx, live.instance.catalogEntryId, {
-      descriptors: probe.descriptors ?? [], resources: null, prompts: null,
-    })
     return result
   })
   if (!probe.ok) {

@@ -20,7 +20,7 @@ export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const tools = await listAvailableTools(prisma, actorContext.tenant.organizationId)
+    const tools = await listAvailableTools(prisma, actorContext)
     return createApiResponse(ToolDescriptorSchema.array().parse(tools))
   })
 
@@ -34,7 +34,7 @@ export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const entries = await listToolRegistryEntries(prisma, actorContext.tenant.organizationId)
+    const entries = await listToolRegistryEntries(prisma, actorContext)
     return createApiResponse(ToolRegistryEntrySchema.array().parse(entries))
   })
 

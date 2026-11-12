@@ -1,3 +1,4 @@
+import { connectionAuth, connectionAuthBinding } from '../connection-auth.js'
 import type { McpServerScopeType } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -12,7 +13,7 @@ import {
   getInstance,
   type McpInstanceRow,
 } from '../mcp-instances.js'
-import { resolveInstanceTransport } from '../mcp-instance-probe.js'
+import { resolvePrivateInstanceTransport } from '../mcp-instance-probe.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import { McpOAuthError, startOAuth } from '../mcp-oauth.js'
 import { discoverMcpEndpoint } from '../discovery.js'
@@ -106,6 +107,7 @@ const resolveCallerCredential = async (
  */
 type ConnectCatalogEntry = Pick<McpCatalogEntryRow, 'id' | 'label' | 'authMethod'> & {
   /** Present on catalogue rows; optional for focused callers of this exported helper. */
+  authConfig?: unknown
   defaultTransportConfig?: unknown
 }
 
@@ -114,14 +116,15 @@ type ConnectCatalogEntry = Pick<McpCatalogEntryRow, 'id' | 'label' | 'authMethod
  * transport is local. This deliberately follows `resolveInstanceTransport`,
  * so an App Store instance with no override retains its catalogue default.
  */
-const instanceEndpointUrl = (
+const instanceEndpointUrl = async (
   instance: McpInstanceRow,
   catalogEntry: Pick<ConnectCatalogEntry, 'defaultTransportConfig'>,
-): string | null => {
+  secretResolver?: AppConnectContext['secretResolver'],
+): Promise<string | null> => {
   try {
-    const transport = resolveInstanceTransport(instance, {
+    const transport = await resolvePrivateInstanceTransport(instance, {
       defaultTransportConfig: catalogEntry.defaultTransportConfig ?? {},
-    })
+    }, secretResolver)
     return transport.transport === 'http' || transport.transport === 'sse'
       ? transport.url
       : null
@@ -152,20 +155,21 @@ const instanceEndpointUrl = (
  */
 const learnAuthFromServer = async (
   ctx: AppConnectContext,
-  entry: Pick<ConnectCatalogEntry, 'id' | 'authMethod' | 'defaultTransportConfig'>,
+  entry: ConnectCatalogEntry,
   instance: McpInstanceRow,
 ): Promise<'oauth2' | 'secret' | null> => {
   // A human-authored entry already states its auth; only a defaulted one is
-  // worth re-deriving, and only that one may be overwritten below. `appSource`
+  // worth re-deriving. Only the connection receives the discovered method. `appSource`
   // is read here rather than widened into `McpCatalogEntryRow`, which flows
   // through every catalogue caller for a field only this decision needs.
   if (entry.authMethod !== 'none') return null
   const row = await ctx.prisma.mcpCatalogEntry.findUnique({
-    select: { appSource: true },
     where: { id: entry.id },
   })
-  if (row?.appSource !== 'mcp_registry' && row?.appSource !== 'nessie_catalog') return null
-  const endpoint = instanceEndpointUrl(instance, entry)
+  if (!row || (row.appSource !== 'mcp_registry' && row.appSource !== 'nessie_catalog')) return null
+  if (row.authMethod !== 'none') return null
+  entry = row
+  const endpoint = await instanceEndpointUrl(instance, entry, ctx.secretResolver)
   if (!endpoint) return null
 
   // Injected so a unit test never dials a real host; production takes the
@@ -173,26 +177,21 @@ const learnAuthFromServer = async (
   const discover = ctx.discoverEndpoint ?? discoverMcpEndpoint
   const discovered = await discover(endpoint).catch(() => null)
   const method = discovered?.proposal?.authMethod ?? null
-  if (method === 'oauth2') {
-    // Persist what the server said, so the next person sees "Connecting opens
-    // a sign-in window" before clicking and `startOAuth`'s own guard passes.
-    // `{ method: 'oauth2' }` with no static client is exactly the dynamic
-    // shape: discovery, DCR, then PKCE.
-    await ctx.prisma.mcpCatalogEntry.update({
-      data: { authConfig: { method: 'oauth2' }, authMethod: 'oauth2' },
-      where: { id: entry.id },
+  if (method === 'oauth2' || method === 'bearer') {
+    if (!await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId)) {
+      forbidden('You do not have permission to verify this connected account')
+    }
+    const saved = await ctx.prisma.mcpServerInstance.updateMany({
+      where: { id: instance.id, organizationId: ctx.actorContext.tenant.organizationId,
+        catalogEntryId: entry.id, scopeType: instance.scopeType, scopeId: instance.scopeId,
+        transportConfig: { equals: instance.transportConfig as object },
+        transportSecretRef: instance.transportSecretRef ?? null,
+        catalogEntry: { authMethod: 'none', authConfig: { equals: entry.authConfig as object },
+          defaultTransportConfig: { equals: entry.defaultTransportConfig as object } } },
+      data: { discoveredAuth: { method, binding: connectionAuthBinding(instance, entry) } },
     })
-    return 'oauth2'
-  }
-  if (method === 'bearer') {
-    // Bearer discovery is just as durable a fact as OAuth discovery. Without
-    // this write the first probe sends the person to the key panel, but the
-    // retry still treats the server as unauthenticated and omits their key.
-    await ctx.prisma.mcpCatalogEntry.update({
-      data: { authConfig: { method: 'bearer' }, authMethod: 'bearer' },
-      where: { id: entry.id },
-    })
-    return 'secret'
+    if (saved.count !== 1) return null
+    return method === 'oauth2' ? 'oauth2' : 'secret'
   }
   // Discovery can establish that a key is needed, but not which header an
   // arbitrary API-key server expects. Keep that uncertainty in the temporary
@@ -206,6 +205,7 @@ export const runConnectHandshake = async (
   instance: McpInstanceRow,
   options: { reauthorize?: boolean } = {},
 ): Promise<AppConnectOutcome> => {
+  entry = connectionAuth(instance, entry)
   const credentialRef = await resolveCallerCredential(ctx, instance)
   const step = chooseConnectStep(
     entry.authMethod,

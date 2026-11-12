@@ -1,5 +1,7 @@
+import { publicInstance } from './instance-response.js'
 import {
   canManageInstanceScope,
+  connectionAuth,
   createInstance,
   deleteInstance,
   getCatalogEntry,
@@ -53,13 +55,6 @@ const SetSecretBodySchema = z.object({
   shared: z.boolean().optional(),
 }).strict()
 
-const publicInstance = <T extends { credentialRef: string | null }>(
-  instance: T,
-): Omit<T, 'credentialRef'> => {
-  const safe = { ...instance } as Record<string, unknown>
-  delete safe.credentialRef
-  return safe as Omit<T, 'credentialRef'>
-}
 
 /**
  * How many of each instance's projected tools are still awaiting owner review.
@@ -211,7 +206,7 @@ export const registerMcpInstanceRoutes = (
     }
 
     try {
-      const instance = await createInstance(prisma, actorContext, body)
+      const instance = await createInstance(prisma, actorContext, body, ctx.mcpSecretStore)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'mcp.instance.created',
@@ -399,8 +394,8 @@ export const registerMcpInstanceRoutes = (
         instance,
         userId: actorContext.actor.actorId,
         access,
-        authMethod: catalogEntry.authMethod,
-        authConfig: catalogEntry.authConfig,
+        authMethod: connectionAuth(instance, catalogEntry).authMethod,
+        authConfig: connectionAuth(instance, catalogEntry).authConfig,
         secret: body.secret,
         shared: body.shared,
       })

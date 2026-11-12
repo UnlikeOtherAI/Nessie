@@ -1,3 +1,4 @@
+import { connectionAuth } from './connection-auth.js'
 import {
   McpClientManager,
   type McpConnectionId,
@@ -11,7 +12,7 @@ import { applyAuthSecretToTransport, mcpAuthRequiresCredential } from './auth-ap
 import { resolveCredentialRef, type CredentialResolutionContext } from './mcp-credentials.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { assertMcpTransportSafe } from './mcp-security.js'
-import { transportToConnectionSpec, type ManagerFactory } from './mcp-instance-probe.js'
+import { buildStoredInstanceTransport, transportToConnectionSpec, type ManagerFactory } from './mcp-instance-probe.js'
 import type { SecretResolver } from './secret-resolver.js'
 
 /**
@@ -81,6 +82,7 @@ export const resolveInstanceMcpTransport = async (
   const instance = await prisma.mcpServerInstance.findUnique({
     where: { id: instanceId },
     select: {
+      id: true, organizationId: true, transportSecretRef: true, discoveredAuth: true,
       transportConfig: true,
       lifecycleState: true,
       catalogEntry: {
@@ -92,6 +94,7 @@ export const resolveInstanceMcpTransport = async (
     return null
   }
 
+  const catalog = connectionAuth(instance, instance.catalogEntry)
   const credentialRef = await resolveCredentialRef(prisma, instanceId, credentialContext)
   const secret = credentialRef ? await secretResolver.resolve(credentialRef) : null
 
@@ -101,12 +104,12 @@ export const resolveInstanceMcpTransport = async (
   // state before opening a transport. Other auth-requiring instances fail
   // closed when their caller has no usable plaintext secret.
   const pendingOAuth =
-    instance.catalogEntry.authMethod === 'oauth2'
+    catalog.authMethod === 'oauth2'
     && instance.lifecycleState !== 'active'
   if (
     mcpAuthRequiresCredential(
-      instance.catalogEntry.authMethod,
-      instance.catalogEntry.authConfig,
+      catalog.authMethod,
+      catalog.authConfig,
     )
     && !secret
     && !pendingOAuth
@@ -115,14 +118,9 @@ export const resolveInstanceMcpTransport = async (
   }
 
   return {
-    transport: buildAuthorizedTransport({
-      catalogDefaultTransportConfig: instance.catalogEntry.defaultTransportConfig,
-      instanceTransportConfig: instance.transportConfig,
-      authConfig: instance.catalogEntry.authConfig,
-      secret,
-    }),
+    transport: await buildStoredInstanceTransport(instance, catalog, secret, secretResolver),
     lifecycleState: instance.lifecycleState,
-    authMethod: instance.catalogEntry.authMethod,
+    authMethod: catalog.authMethod,
   }
 }
 

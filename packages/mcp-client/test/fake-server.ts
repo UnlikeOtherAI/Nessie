@@ -20,10 +20,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
+import { ListToolsRequestSchema, type ListToolsResult } from '@modelcontextprotocol/sdk/types.js'
 
 export type FakeServerOptions = {
   /** Optional per-call delay applied to the `echo` tool, in milliseconds. */
   echoDelayMs?: number
+  toolPage?: (cursor?: string) => ListToolsResult
   /** If provided, the server requires this exact bearer token. */
   requireBearer?: string
   /** If provided, the server requires this exact API key header. */
@@ -56,6 +58,8 @@ export function buildFakeMcpServer(opts: FakeServerOptions = {}): McpServer {
       content: [{ type: 'text', text: String(args.a + args.b) }],
     }),
   )
+  if (opts.toolPage) server.server.setRequestHandler(ListToolsRequestSchema, async request =>
+    opts.toolPage!(request.params?.cursor))
   return server
 }
 

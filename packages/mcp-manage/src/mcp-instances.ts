@@ -1,8 +1,14 @@
+import { randomUUID } from 'node:crypto'
+import { protectInstanceTransport } from './instance-transport-storage.js'
+import type { SecretStore } from './mcp-oauth.js'
+export { publicInstanceTransport, protectInstanceTransport, protectLegacyInstanceTransports,
+  readInstanceTransportConfig } from './instance-transport-storage.js'
+export { connectionAuth } from './connection-auth.js'
 import { resolveMcpUserAccess, type McpUserAccess } from './mcp-user-access.js'
 import { isAdminActor } from '@nessie/schemas'
 import { mcpInstanceReachWhere } from '@nessie/db'
 
-import { type PrismaClient } from '@prisma/client'
+import { type Prisma, type PrismaClient } from '@prisma/client'
 import {
   type AuthorizedActionContext,
   type McpServerLifecycleState,
@@ -36,6 +42,8 @@ export {
 export {
   probeConnection,
   resolveInstanceTransport,
+  resolvePrivateInstanceTransport,
+  buildStoredInstanceTransport,
 } from './mcp-instance-probe.js'
 export type {
   ManagerFactory,
@@ -72,7 +80,11 @@ export type McpInstanceRow = {
   scopeType: McpServerScopeType
   scopeId: string
   credentialRef: string | null
+  transportSecretRef?: string | null
+  discoveredAuth?: unknown
   transportConfig: unknown
+  catalogueRevision?: string | null
+  requiresExplicitToolGrant?: boolean
   discoveredTools: unknown
   lifecycleState: McpServerLifecycleState
   healthLastCheckedAt: Date | null
@@ -190,6 +202,7 @@ const assertScopeIdInOrganization = async (
   organizationId: string,
   scopeType: McpServerScopeType,
   scopeId: string,
+  actorContext: AuthorizedActionContext,
 ): Promise<void> => {
   const fail = (): never => {
     throw new McpInstanceError(
@@ -228,6 +241,18 @@ const assertScopeIdInOrganization = async (
       return
     }
     case 'user': {
+      const organization = await prisma.organization.findUnique({
+        where: { id: organizationId }, select: { externalOrgId: true },
+      })
+      if (organization?.externalOrgId) {
+        const userId = actorContext.actor.actorType === 'user'
+          ? actorContext.actor.actorId : actorContext.actionContext.effectiveUserId
+        if (scopeId !== userId) fail()
+        const access = await resolveMcpUserAccess(prisma, organizationId, scopeId,
+          actorContext.tenant.teamId ?? actorContext.actionContext.teamId, undefined, actorContext)
+        if (!access.organizationAuthorized) fail()
+        return
+      }
       const row = await prisma.organizationMember.findUnique({
         where: { organizationId_userId: { organizationId, userId: scopeId } },
         select: { id: true },
@@ -246,6 +271,7 @@ export const createInstance = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   input: CreateInstanceInput,
+  secretStore?: SecretStore,
 ): Promise<McpInstanceRow> => {
   const organizationId = actorContext.tenant.organizationId
   const catalogEntry = await getAccessibleCatalogEntry(
@@ -304,7 +330,7 @@ export const createInstance = async (
     }
   }
 
-  await assertScopeIdInOrganization(prisma, organizationId, input.scopeType, input.scopeId)
+  await assertScopeIdInOrganization(prisma, organizationId, input.scopeType, input.scopeId, actorContext)
 
   try {
     // A first-party entry's transport is Nessie's own seed, not a person's,
@@ -320,21 +346,28 @@ export const createInstance = async (
   }
 
   try {
-    return await prisma.mcpServerInstance.create({
-      data: {
-        catalogEntryId: input.catalogEntryId,
-        organizationId,
-        scopeType: input.scopeType,
-        scopeId: input.scopeId,
-        credentialRef: input.credentialRef ?? null,
-        transportConfig: toRecord(input.transportConfig) as object,
-        discoveredTools: [] as object,
-        lifecycleState: 'pending_setup',
-        healthFailureCount: 0,
-        requiresExplicitToolGrant: input.requiresExplicitToolGrant ?? false,
-        installedBy: actorContext.actor.actorId,
-      },
-    })
+    const id = randomUUID()
+    const create = async (tx: Prisma.TransactionClient) => {
+      const transport = await protectInstanceTransport(tx, { id, organizationId },
+        toRecord(input.transportConfig), secretStore)
+      return tx.mcpServerInstance.create({
+        data: {
+          id,
+          catalogEntryId: input.catalogEntryId,
+          organizationId,
+          scopeType: input.scopeType,
+          scopeId: input.scopeId,
+          credentialRef: input.credentialRef ?? null,
+          ...transport,
+          discoveredTools: [] as object,
+          lifecycleState: 'pending_setup',
+          healthFailureCount: 0,
+          requiresExplicitToolGrant: input.requiresExplicitToolGrant ?? false,
+          installedBy: actorContext.actor.actorId,
+        },
+      })
+    }
+    return await (Object.keys(toRecord(input.transportConfig)).length ? prisma.$transaction(create) : create(prisma))
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new McpInstanceError(

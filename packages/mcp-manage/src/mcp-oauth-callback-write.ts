@@ -1,8 +1,9 @@
+import type { SecretResolver } from './secret-resolver.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { PreparedSavedActorAuthority } from '@nessie/runtime'
 import { consumeOAuthAuthority } from './mcp-oauth-authority.js'
 import { assertCurrentOAuthRequest } from './mcp-oauth-request-binding.js'
-import { resolveInstanceTransport } from './mcp-instance-probe.js'
+import { resolvePrivateInstanceTransport } from './mcp-instance-probe.js'
 import { McpOAuthError, MCP_OAUTH_ERROR_CODES } from './mcp-oauth-errors.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 import type { OAuthStateRecord } from './mcp-oauth-state.js'
@@ -10,7 +11,7 @@ import type { OAuthSecretInput, SecretStore } from './mcp-oauth.js'
 
 /** One callback's writes retain original source, connector scope and the exact newly stored credential. */
 export const createOAuthCallbackWriter = (prisma: PrismaClient, secretStore: SecretStore | undefined,
-  record: OAuthStateRecord, authority: PreparedSavedActorAuthority, initial: McpInstanceRow) => {
+  record: OAuthStateRecord, authority: PreparedSavedActorAuthority, initial: McpInstanceRow, resolver?: SecretResolver) => {
   let committedRef: string | undefined
   const changed = (): never => { throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.STATE_INVALID,
     'This connection changed during authorization. Start a new authorization.') }
@@ -24,7 +25,7 @@ export const createOAuthCallbackWriter = (prisma: PrismaClient, secretStore: Sec
     if (record.transportUrl) {
       const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
         OR: [{ organizationId: null }, { organizationId: record.organizationId }] } })
-      const transport = catalog ? resolveInstanceTransport(current, catalog) : null
+      const transport = catalog ? await resolvePrivateInstanceTransport(current, catalog, resolver) : null
       if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
         || transport.url !== record.transportUrl) changed()
     }

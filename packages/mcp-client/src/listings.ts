@@ -1,7 +1,8 @@
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { normaliseTools } from './discovery.js'
 import { McpProtocolError } from './errors.js'
-import type { McpContentDiscovery } from './types.js'
+import { resultMeta } from './results.js'
+import type { McpContentDiscovery, McpToolList } from './types.js'
 
 export const collectionPage = (raw: Record<string, unknown>, key: string, operation: string): unknown[] => {
   if (!Array.isArray(raw[key])) throw new McpProtocolError(`${operation} response was not an array`)
@@ -12,6 +13,7 @@ type Request = (operation: string, send: (signal: AbortSignal, timeout: number) 
   timeout: number) => Promise<Record<string, unknown>>
 type Options = {
   timeoutMs?: number; maxPages?: number; maxEntries?: number; maxBytes?: number; resourceTemplatesOnly?: boolean
+  toolsOnly?: boolean; throwOnFailure?: boolean
 }
 
 /** One deadline and finite evidence budget cover every page and every advertised collection. */
@@ -64,8 +66,8 @@ export const completeMcpMetadata = async (client: Client, request: Request,
   }
   try {
     const advertised = client.getServerCapabilities()
-    if (!advertised) throw new McpProtocolError('Server advertisement is unavailable')
-    if (!options.resourceTemplatesOnly && advertised.tools !== undefined) {
+    if (!advertised && !options.toolsOnly) throw new McpProtocolError('Server advertisement is unavailable')
+    if (!options.resourceTemplatesOnly && (options.toolsOnly || advertised?.tools !== undefined)) {
       const tools = await read('tools/list', 'tools', (cursor, signal, timeout) =>
         client.listTools(cursor ? { cursor } : undefined, { signal, timeout }), 'name')
       if (tools.some((tool) => !(tool as Record<string, unknown>).inputSchema)) {
@@ -73,16 +75,21 @@ export const completeMcpMetadata = async (client: Client, request: Request,
       }
       result.tools = normaliseTools({ tools: tools as Record<string, unknown>[] })
     }
-    if (advertised.resources !== undefined) {
+    if (!options.toolsOnly && advertised?.resources !== undefined) {
       if (!options.resourceTemplatesOnly) result.resources = await read('resources/list', 'resources',
         (cursor, signal, timeout) => client.listResources(cursor ? { cursor } : undefined, { signal, timeout }), 'uri')
       result.resourceTemplates = await read('resources/templates/list', 'resourceTemplates', (cursor, signal, timeout) =>
         client.listResourceTemplates(cursor ? { cursor } : undefined, { signal, timeout }), 'uriTemplate')
     }
-    if (!options.resourceTemplatesOnly && advertised.prompts !== undefined) result.prompts = await read('prompts/list', 'prompts',
+    if (!options.toolsOnly && !options.resourceTemplatesOnly && advertised?.prompts !== undefined) {
+      result.prompts = await read('prompts/list', 'prompts',
       (cursor, signal, timeout) => client.listPrompts(cursor ? { cursor } : undefined, { signal, timeout }), 'name')
+    }
     result.complete = true
-  } catch (error) { result.error = error instanceof Error ? error.message : String(error) }
+  } catch (error) {
+    if (options.throwOnFailure) throw error
+    result.error = error instanceof Error ? error.message : String(error)
+  }
   return result
 }
 
@@ -92,4 +99,18 @@ export const boundedResourceTemplates = async (client: Client, request: Request,
   const result = await completeMcpMetadata(client, request, { ...options, resourceTemplatesOnly: true })
   if (!result.complete) throw new McpProtocolError(result.error ?? 'Resource templates are unavailable')
   return result.resourceTemplates
+}
+
+/** Operational listing preserves first-page metadata and rejects incomplete snapshots before caching. */
+export const completeMcpToolList = async (client: Client, request: Request,
+  options: Options = {}): Promise<McpToolList> => {
+  let meta: McpToolList['meta']
+  let firstPage = true
+  const result = await completeMcpMetadata(client, async (operation, send, remaining) => {
+    const raw = await request(operation, send, remaining)
+    if (firstPage) { meta = resultMeta(raw); firstPage = false }
+    return raw
+  }, { ...options, toolsOnly: true, throwOnFailure: true })
+  if (!result.complete) throw new McpProtocolError(result.error ?? 'Tool discovery is incomplete')
+  return meta ? { tools: result.tools, meta } : { tools: result.tools }
 }
