@@ -24,7 +24,10 @@ export const canReadLandingTeams = (pageOrigin: string): boolean => pageOrigin =
 export const useLandingTeams = ({ enabled }: { enabled: boolean }) =>
   useQuery<LandingTeam[]>({
     queryKey: authKeys.landingTeams,
-    queryFn: ({ signal }) => fetchLandingTeams({ apiOrigin: getBaseUrl(), fetchImpl: fetch, signal }),
+    // A build without its own API address reaches the API through this origin.
+    queryFn: ({ signal }) => fetchLandingTeams({
+      apiOrigin: getBaseUrl() || window.location.origin, fetchImpl: fetch, signal,
+    }),
     enabled: enabled && canReadLandingTeams(window.location.origin),
     staleTime: 30_000,
   })
