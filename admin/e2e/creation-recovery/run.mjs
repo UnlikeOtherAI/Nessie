@@ -100,6 +100,7 @@ try {
     await page.reload()
     dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: 'Creating…', exact: true }).waitFor()
+    assert.equal(await dialog.count(), 1, 'header and rail share one recovery dialog')
     assert.equal(await dialog.getByRole('textbox', { name: /^Name\s*\*?$/ }).inputValue(), 'Recovered creation')
     available = true
     await dialog.waitFor({ state: 'hidden' })

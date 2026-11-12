@@ -72,3 +72,8 @@ checks; the final PR has a shared cap of 20 evidence images.
 The rendered dialog fixture disposes both its session cache and the shared theme
 cache after unmount. The latter otherwise leaves a 30-minute collection timer
 running even after every assertion passes.
+
+The shell owns one `TeamCreationProvider` and one existing creation dialog.
+Rail, phone-header and native-menu triggers open that same surface; retained
+intent recovery therefore opens one dialog after reload. The browser journey
+asserts a single dialog as well as a single creation and context switch.

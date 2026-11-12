@@ -3,11 +3,10 @@ import { useNativeTabletSidebarApp, usePhoneLayout } from '../../navigation/mobi
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { isAdminRole, type UoaPendingTeamInvite } from '@nessie/schemas'
+import { type UoaPendingTeamInvite } from '@nessie/schemas'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { useAuthProviders } from '../../facades/auth/hooks'
-import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { teamsAcrossAccounts, teamsFromMe } from '../../lib/teams'
 import { useTeamAvatarRevision } from '../../facades/team/hooks'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
@@ -20,12 +19,10 @@ import { useTheme } from '../../providers/ThemeProvider'
 import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { identityRingRadius } from '../../lib/identity-shape'
-import { CreateTeamDialog } from './CreateTeamDialog'
+import { useOpenTeamCreation } from './TeamCreationProvider'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
 import { useTransientMenu } from './TransientMenuContext'
-import { pendingCreation } from '../../facades/team/provisioning'
-import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
 type NativeTeamWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
@@ -53,7 +50,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const tabletSidebar = useNativeTabletSidebarApp()
   const nativeTablet = variant === 'native-bridge' && (tabletSidebar || !phoneLayout)
   const { me, refreshSession, sessionMode, token } = useAuthSession()
-  const { data: organization } = useCurrentOrganization()
   const avatarRevision = useTeamAvatarRevision()
   const { signInTheme, brand } = useTheme()
   const acceptInvitation = useAcceptTeamInvitation()
@@ -62,11 +58,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { close, isOpen: open, toggle } = useTransientMenu()
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
   const [nativeAnchorLeft, setNativeAnchorLeft] = useState(8)
-  const [createOpen, setCreateOpen] = useState(false)
-  const creationContext = useTeamContentContext()
-  useEffect(() => {
-    setCreateOpen(Boolean(pendingCreation(creationContext)))
-  }, [creationContext])
+  const openCreation = useOpenTeamCreation()
   const refreshedForOpenRef = useRef(false)
   const activeTeamId = me?.context.teamId ?? null
   const {
@@ -109,13 +101,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   // spends. Any other session still takes the provider redirect, which is the
   // only way it can end up holding one.
   const isUoaSession = me?.auth.providerType === 'uoa'
-  // Adding a team writes into the current organisation, so UOA gates it on
-  // owner/admin and the route mirrors that. Offering the tab to a member would
-  // be offering a form that can only 403. Founding an organisation carries no
-  // such condition — it creates a separate tenancy — so the dialog itself is
-  // never withheld.
-  const canCreateTeam = isAdminRole(organization?.role)
-
   // Memoised because the native-bridge effect below installs it on `window`:
   // the effect depends on this identity rather than re-deriving which pieces
   // of busy state the closure happens to read.
@@ -158,7 +143,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const handleAddTeam = (providerId: string): void => {
     close()
     if (isUoaSession) {
-      setCreateOpen(true)
+      openCreation()
       return
     }
     void startExternalSignIn(providerId, signInTheme)
@@ -321,13 +306,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         token={token}
         teams={teams}
         placement={nativeTablet ? 'bottom-start' : 'right'}
-      />
-      <CreateTeamDialog
-        key={creationContext.generation}
-        canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
-        onClose={() => setCreateOpen(false)}
-        open={createOpen}
-        organizationName={active?.orgName ?? null}
       />
     </>
   )

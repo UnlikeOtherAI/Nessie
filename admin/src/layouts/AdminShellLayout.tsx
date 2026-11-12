@@ -4,6 +4,7 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
 import { TeamOpeningProvider } from './admin-shell/TeamOpeningProvider'
+import { TeamCreationProvider } from './admin-shell/TeamCreationProvider'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
@@ -397,7 +398,7 @@ const AuthenticatedAdminShellLayout = () => {
         <NewsNotificationBridge />
         {sectionFeatures.enabled('dev') ? <DevSessionNotificationBridge /> : null}
         <MessageNotificationBridge>
-          <TransientMenuProvider>
+          <TransientMenuProvider><TeamCreationProvider>
             <ShellStateProvider value={shellState}>
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
@@ -476,7 +477,7 @@ const AuthenticatedAdminShellLayout = () => {
                   onClose={shell.closeAgentDrawer}
                 />
             </ShellStateProvider>
-          </TransientMenuProvider>
+          </TeamCreationProvider></TransientMenuProvider>
         </MessageNotificationBridge>
       </ToastProvider>
     </PresenceProvider>
