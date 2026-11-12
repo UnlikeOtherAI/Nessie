@@ -30,6 +30,9 @@ export const createWatchFixture = () => {
     setHealth: health => { watches.set(companyId, { ...current(), health }) },
     async respond(route, request) {
       const path = new URL(request.url()).pathname
+      if (path === '/api/comms/outbox/summary' && request.method() === 'GET') return json(route, {
+        counts: { to_review: 0, with_agent: 0, scheduled: 0, sent: 0, skipped: 0 }, requests: [],
+      })
       const nativeRead = request.method() === 'GET' && (path.startsWith('/api/comms/crm-records/')
         || path.startsWith('/api/comms/customers/') || path.endsWith('/catalog'))
       if (nativeRead && recordGate) await recordGate
