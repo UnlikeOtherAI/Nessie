@@ -25,6 +25,10 @@ allow or refuse listing, discovery and spending. The existing unit fixtures
 cover the unbound local membership path. This does not substitute for a real
 UOA session and revocation exercise.
 
+The worker subscription-lane regression checks original owner custody before
+and after the vault read and refuses dispatch when that read overlaps
+revocation. It does not depend on a fixed number of internal authority checks.
+
 `model-subscription-device-postgres.test.ts` starts the supported Grok device
 flow against a controlled HTTP endpoint beneath pinned transport. It covers
 two pollers, two confirmers, cancel during exchange and confirmation, expiry,

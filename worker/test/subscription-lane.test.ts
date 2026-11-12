@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
+import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter,
+  SUBSCRIPTION_ERROR_CODES } from '@nessie/model-subscriptions'
 import { ProviderHttpError, type HumanAuthorityAdmission, type HumanAuthorityScope } from '@nessie/runtime'
 import { HumanAuthorityDeferredError } from '../src/run/human-authority.js'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
@@ -423,14 +424,38 @@ test('in a UOA organisation the plan owner’s own run proves their standing wit
   assert.deepEqual(scopes[0], { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1',
     uoaIdentity: ownerIdentity })
   if (resolution.kind !== 'subscription') return
-  // Every dispatch rechecks the same proof around the credential read.
+  // Funding and credential admission must preserve custody across the vault wait.
   const before = scopes.length
-  await resolveStageProviderConfig(deps.prisma, { modelConfig: {} as never, organizationId: 'org-1',
+  const store = deps.subscriptionSecrets!
+  const read = store.read.bind(store)
+  let scopesAtRead = before
+  let revokeAtRead = false
+  let revoked = false
+  const admission = deps.humanAuthorityAdmission!
+  deps.humanAuthorityAdmission = async scope => {
+    const allowed = await admission(scope)
+    return revoked ? { status: 'denied', interactionRequired: true } : allowed
+  }
+  store.read = async name => {
+    const bundle = await read(name)
+    scopesAtRead = scopes.length
+    revoked = revokeAtRead
+    return bundle
+  }
+  const dispatch = () => resolveStageProviderConfig(deps.prisma, {
+    modelConfig: {} as never, organizationId: 'org-1',
     providerKey: 'subscription/glm', requestedModel: 'glm-4.6', routeSource: 'direct',
     subscription: { subscriptionId: resolution.binding.subscriptionId, ownerUserId: 'user-1', epoch: 2,
-      secretStore: deps.subscriptionSecrets ?? null,
+      secretStore: store,
       funding: { pin: resolution.binding.fundingPin, ownerAuthority: resolution.binding.ownerAuthority } } })
-  assert.equal(scopes.length, before + 2)
+  await dispatch()
+  assert.ok(scopesAtRead > before, 'owner admission precedes the vault read')
+  assert.ok(scopes.length > scopesAtRead, 'owner admission follows the vault read')
+  revokeAtRead = true
+  await assert.rejects(dispatch(), { code: SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE })
+  for (const scope of scopes.slice(before)) assert.deepEqual(scope, {
+    organizationId: 'org-1', teamId: 'team-1', userId: 'user-1', uoaIdentity: ownerIdentity,
+  })
 })
 
 test('a run somebody else started cannot stand in for the plan owner, and says who can fix it', async (t) => {
