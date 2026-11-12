@@ -25,7 +25,7 @@ export const ExecutorMechanism = () => {
       <h3 id="pairing">{how.pairing.heading}</h3>
       <p>{how.pairing.twoSided}</p>
       <Para text={how.pairing.machine} />
-      <p>{how.pairing.confirm}</p>
+      <Para text={how.pairing.confirm} />
       <p>{how.pairing.lostKey}</p>
 
       <h3 id="descriptor">{how.descriptor.heading}</h3>
