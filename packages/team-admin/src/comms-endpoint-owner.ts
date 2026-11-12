@@ -17,4 +17,4 @@ export const COMMS_SHARED_ENDPOINT = { ownerUserId: null } as const satisfies Pr
 
 /** Whether a reader may see one endpoint row they already hold. */
 export const commsEndpointOwnerAllows = (endpoint: { ownerUserId: string | null }, userId: string | null): boolean =>
-  endpoint.ownerUserId === null || endpoint.ownerUserId === userId
+  !endpoint.ownerUserId || endpoint.ownerUserId === userId

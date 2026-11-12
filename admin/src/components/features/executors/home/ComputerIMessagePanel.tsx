@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ExecutorIMessageStatus, ExecutorIMessageSwitchRequest } from '@nessie/schemas'
 
 import { useExecutorIMessage, useExecutorIMessageSwitch } from '../../../../facades/executors/imessage'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
@@ -111,7 +112,9 @@ export const ComputerIMessagePanel = ({ executorId, name, now = Date.now() }: Co
       ) : null}
       <IMessageState id={stateId} name={name} now={now} status={status} />
       {change.isError ? (
-        <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('imessage.saveFailed')}</p>
+        <p className="text-sm text-[color:var(--danger-text)]" role="alert">
+          {formErrorMessage(change.error, t('imessage.saveFailed'))}
+        </p>
       ) : null}
       {status.enabled && mode === 'clients' && clientsPath ? (
         <button className="justify-self-start text-sm text-[color:var(--lnk)] hover:underline"

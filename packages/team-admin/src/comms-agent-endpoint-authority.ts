@@ -30,7 +30,7 @@ export const prepareCommsAgentEndpointAuthority = async (
   ])
   // An owner-only channel (iMessage on a Mac) is never an agent's.
   if (!endpoint || !role || endpoint.organizationId !== input.organizationId || endpoint.teamId !== input.teamId
-    || endpoint.ownerUserId !== null || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
+    || Boolean(endpoint.ownerUserId) || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
 
   const grantorUserId = role.grantorUserId
   const emailAuthority = endpoint.provider === 'email'
