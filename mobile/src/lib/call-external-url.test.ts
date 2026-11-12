@@ -10,6 +10,16 @@ import {
 
 const config = { jitsiDomain: 'calls.nessie.example' }
 
+test('Android navigation without frame metadata follows the main-document policy', () => {
+  const navigation = { ...config, adminUrl: 'https://app.nessie.example' }
+  for (const url of ['https://outside.example', 'blob:https://app.nessie.example/file', 'data:text/html,hello']) {
+    assert.equal(webViewNavigationDisposition({ url }, navigation), 'block')
+  }
+  assert.equal(webViewNavigationDisposition({ url: 'https://meet.google.com/room' }, navigation), 'externalize')
+  assert.equal(webViewNavigationDisposition({ url: 'https://app.nessie.example/channels' }, navigation), 'allow')
+  assert.equal(webViewNavigationDisposition({ url: 'https://embedded.example', isTopFrame: false }, navigation), 'allow')
+})
+
 test('allows only exact HTTPS call-provider origins', () => {
   assert.equal(isAllowedCallExternalUrl('https://meet.google.com/abc-defg-hij', config), true)
   assert.equal(isAllowedCallExternalUrl('https://meet.google.com:443/abc-defg-hij', config), true)

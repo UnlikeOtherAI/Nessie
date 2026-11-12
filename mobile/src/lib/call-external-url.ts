@@ -5,7 +5,7 @@ type CallExternalUrlConfig = {
 }
 
 type WebViewNavigation = {
-  isTopFrame: boolean
+  isTopFrame?: boolean
   url: string
 }
 
@@ -56,7 +56,8 @@ export const isAllowedCallExternalUrl = (
 
 const isAdminUrl = (value: string, adminUrl: string): boolean => {
   try {
-    return new URL(value).origin === new URL(adminUrl).origin
+    const url = new URL(value)
+    return !url.username && !url.password && url.origin === new URL(adminUrl).origin
   } catch {
     return false
   }
@@ -86,7 +87,9 @@ export const webViewNavigationDisposition = (
   request: WebViewNavigation,
   config: CallExternalUrlConfig & { adminUrl: string },
 ): WebViewNavigationDisposition => {
-  if (!request.isTopFrame) return 'allow'
+  // Only an explicit native subframe classification may bypass the main-document policy.
+  // Android's legacy navigation callback has no frame metadata.
+  if (request.isTopFrame === false) return 'allow'
   if (isPageCreatedDocument(request.url)) return 'block'
   if (isAllowedCallExternalUrl(request.url, config)) return 'externalize'
   return isAdminUrl(request.url, config.adminUrl) ? 'allow' : 'block'

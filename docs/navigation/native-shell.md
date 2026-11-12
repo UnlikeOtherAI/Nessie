@@ -6,6 +6,40 @@ attention, haptics, the back gesture — and who owns each decision.
 
 ## 10. Native shell contract — **built** (step 9 and the bridge pieces)
 
+### Mobile document authority
+
+The mobile WebView installs its bridge only in the top-level HTTP(S) document
+at the configured admin origin. Every incoming message, including cache, route,
+push, OAuth, call, export and Kelpie messages, requires an envelope with the
+current document id and a native-generated UUID nonce. Early messages wait in
+the wrapper until that binding arrives. The document id addresses the injection;
+it is not an authority token. The native URL is also checked, but cannot replace
+the nonce: Android's legacy message interface can report the main URL for a
+message sent by an embedded frame.
+
+Every outbound injection checks the origin, top frame and nonce again when it
+executes. Per-request replies capture their requesting document; navigation and
+process termination retire its binding. OAuth results remain in the existing
+bounded queue for delivery to a newly bound Nessie document after reload. Their
+query strings, including connection state and proof parameters, are preserved.
+Only an admitted acknowledgement consumes a queued result. Sign-in interactions
+and callback parsing are unchanged.
+
+Android's pinned WebView adapter supplies `WebResourceRequest.isForMainFrame()`
+to the navigation policy. Only explicit `false` permits the embedded-frame
+exception; missing classification follows the main-document policy. The legacy
+event-and-load fallback leaves explicit subframes alone rather than replaying
+them as a top-level `loadUrl()` call.
+Its load event also distinguishes a new document from a history-only update;
+`pushState` and `replaceState` retain the active bridge. Load completion waits
+for the nonce acknowledgement before publishing native state or capability.
+
+Native voice provisioning accepts only the HTTP(S) API origin bound at build
+time by `EXPO_PUBLIC_API_URL` (default `https://api.nessie.works`). Credentials,
+paths, queries, fragments and different schemes, hosts or ports are refused.
+Self-hosted builds set both admin and API configuration; there is no new
+sign-in screen. See [verification](../testing/native-document-authority.md).
+
 ### File export
 
 The shared attachment download action fetches authenticated bytes in the web

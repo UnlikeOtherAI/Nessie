@@ -8,17 +8,18 @@ import type {
   WebViewMessageEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { INJECTED } from '../lib/webview-inject'
+import { nativeDocumentBootstrap, type NativeDocumentBridge } from '../lib/native-document-bridge'
 import {
   nativeAppForegroundScript,
   nativeShellInfoScript,
   type NativeShellInfo,
-  wrapNativeWebViewScript,
 } from '../lib/native-shell'
 import { isNativeVoiceCallAvailable } from '../../modules/nessie-voice-call'
 import { isNativeFileExportAvailable } from '../lib/native-file-storage'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
 
 type Props = {
+  documentBridge: NativeDocumentBridge
   appIcon: NativeShellInfo['appIcon']
   backgroundColor: string
   bottomInset: number
@@ -45,6 +46,7 @@ type Props = {
 
 /** The persistent admin WebView and the native safety boundary around its navigation. */
 export const MobileAdminWebView = ({
+  documentBridge,
   appIcon,
   backgroundColor,
   bottomInset,
@@ -70,6 +72,8 @@ export const MobileAdminWebView = ({
 }: Props): React.JSX.Element | null => {
   const cachePhase = useRef<'loading' | 'ready' | 'failed'>('loading')
   const loadCompleted = useRef(false)
+  const documentBound = useRef(false)
+  const loadEnded = useRef(false)
   if (!initialPushPathResolved) return null
   const shellInfo = {
     appIcon,
@@ -87,7 +91,8 @@ export const MobileAdminWebView = ({
 
   const cachedDocument = platform === 'ios' ? nativeAdminDocumentSource(sourceUri) : null
   const endLoad = (): void => {
-    if (cachedDocument && (cachePhase.current !== 'ready' || loadCompleted.current)) return
+    if (!documentBound.current || loadCompleted.current) return
+    if (cachedDocument ? cachePhase.current !== 'ready' : !loadEnded.current) return
     loadCompleted.current = true
     runScript(nativeAppForegroundScript(nativeAppForeground.current))
     onLoadEnd()
@@ -105,8 +110,10 @@ export const MobileAdminWebView = ({
       // chat composer has no fields to step between, so it is only a band of
       // lost height on the iPhone and the iPad.
       hideKeyboardAccessoryView
-      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(beforeLoad)}
-      injectedJavaScript={wrapNativeWebViewScript(`${bootstrapScript}\n${INJECTED}`)}
+      injectedJavaScriptBeforeContentLoaded={nativeDocumentBootstrap(sourceUri, beforeLoad)}
+      injectedJavaScriptBeforeContentLoadedForMainFrameOnly
+      injectedJavaScript={nativeDocumentBootstrap(sourceUri, `${bootstrapScript}\n${INJECTED}`)}
+      injectedJavaScriptForMainFrameOnly
       key={webviewKey}
       // Calling the Personal Assistant captures audio in the WebView. Without
       // this the capture request is refused even once the OS has granted the
@@ -115,25 +122,37 @@ export const MobileAdminWebView = ({
       // navigation away from the admin must not inherit the microphone.
       mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
       mediaPlaybackRequiresUserAction={false}
-      onContentProcessDidTerminate={() => webRef.current?.reload()}
+      onContentProcessDidTerminate={() => { documentBridge.retire(); webRef.current?.reload() }}
       onError={onError}
       onHttpError={onHttpError}
-      onLoadEnd={endLoad}
+      onLoadEnd={() => { loadEnded.current = true; endLoad() }}
       onLoadStart={(event) => {
+        // Android also emits this event for pushState/replaceState. Those keep
+        // the same document and must not retire its native capabilities.
+        if (platform === 'android' && 'isDocumentStart' in event.nativeEvent
+          && event.nativeEvent.isDocumentStart === false) return
+        documentBridge.retire()
+        documentBound.current = false; loadEnded.current = false
         cachePhase.current = 'loading'; loadCompleted.current = false
         onLoadStart(event.nativeEvent.url)
       }}
       onMessage={(event) => {
+        const payload = documentBridge.receive(event.nativeEvent)
+        if (!payload || typeof payload !== 'object') return
+        if ('type' in payload && payload.type === 'nessie:document-bound') {
+          documentBound.current = true; endLoad(); return
+        }
+        const admitted = { ...event, nativeEvent: { ...event.nativeEvent, data: JSON.stringify(payload) } }
         const phase = cachedDocument && nativeAdminCacheMessage(
-          event.nativeEvent.data, event.nativeEvent.url, sourceUri,
+          admitted.nativeEvent.data, admitted.nativeEvent.url, sourceUri,
         )
-        if (!phase) { onMessage(event); return }
+        if (!phase) { onMessage(admitted); return }
         if (cachePhase.current !== 'loading') return
         if (phase === 'preparing') onCachePreparing()
         else if (phase === 'failed') { cachePhase.current = 'failed'; onCacheFailure() }
         else { cachePhase.current = 'ready'; endLoad() }
       }}
-      onRenderProcessGone={onRenderProcessGone}
+      onRenderProcessGone={() => { documentBridge.retire(); onRenderProcessGone() }}
       onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
       originWhitelist={['*']}
       // Pull-to-refresh is the web's (docs/navigation/overview.md §13): the WebView's

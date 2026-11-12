@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep mobile actions bound to Nessie",
+  "changes": [
+    "Android keeps external pages out of the app's main WebView while preserving embedded content and meeting links that open in the system browser.",
+    "Mobile native actions and callbacks are bound to the current Nessie document. Self-hosted app builds bind native voice credentials to their configured API origin."
+  ]
+}

@@ -31,6 +31,8 @@ Document transformations, folder metadata disclosure, deletion recovery and boun
 spreadsheet operations: [ownership, focused gates and browser flows](document-transformation-safety.md).
 
 Signature public-object lifecycle: [generation fencing, recovery, legacy adoption and manual flows](public-object-lifecycle.md).
+Mobile document authority:
+[focused checks and platform flows](native-document-authority.md).
 
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at

@@ -1,4 +1,6 @@
 import { reportShellFailure } from './src/lib/error-reporting'
+import { uuid } from 'expo-modules-core'
+import { createNativeDocumentBridge } from './src/lib/native-document-bridge'
 import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
@@ -63,7 +65,6 @@ import {
   nativeAppForegroundScript,
   nativePushPathScript,
   nativeShellInfoScript,
-  wrapNativeWebViewScript,
 } from './src/lib/native-shell'
 import {
   DEFAULT_LAST_KNOWN_SCREEN,
@@ -139,9 +140,10 @@ const Shell = (): React.JSX.Element => {
   const nativePushRegistrationPromise = useRef<Promise<NativePushRegistration | null> | null>(null)
   const externalAuthDeliveries = useRef(createNativeExternalAuthDeliveryQueue())
 
-  const runScript = useCallback((script: string): void => {
-    webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
-  }, [])
+  const documentBridge = useMemo(() => createNativeDocumentBridge(
+    ADMIN_URL, () => uuid.v4(), (script) => webRef.current?.injectJavaScript(script),
+  ), [])
+  const runScript = documentBridge.send
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
@@ -368,7 +370,7 @@ const Shell = (): React.JSX.Element => {
       replayPendingPushPath,
       endNativeVoiceCall: () => void endNativeVoiceCall().catch(() => undefined),
       runExternalAuth,
-      runScript,
+      runScript: documentBridge.sender(),
       setAppIcon: changeAppIcon,
       setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted).catch(() => undefined),
       startNativeVoiceCall: (provisioning) => void startNativeVoiceCall(provisioning)
@@ -421,6 +423,7 @@ const Shell = (): React.JSX.Element => {
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
         <MobileAdminWebView
+          documentBridge={documentBridge}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}
@@ -440,6 +443,7 @@ const Shell = (): React.JSX.Element => {
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
           onLoadEnd={() => {
+            runScript(nativeVoiceCallStateScript(getActiveNativeVoiceCallState()))
             void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
@@ -448,6 +452,7 @@ const Shell = (): React.JSX.Element => {
             fileExporter.retire()
             linkSharer.retire()
             loadingUrl.current = url
+            currentPathRef.current = null
             phoneBack.noteTransientMenu(false)
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
