@@ -14,7 +14,8 @@ HTTP source data access is independent from dashboard results. The creator and e
 
 ## Legacy newsletter rollout hold
 
-No live query has run. Before rollout, an authorized operator can count rows without exposing addresses:
+Before rollout, record deployment-specific counts from a read-only query without
+exposing addresses. Keep pending rows intact while their disposition is held:
 
 ```sql
 SELECT state, count(*) FROM newsletter_signups

@@ -68,8 +68,11 @@ incorrect stat comparisons, donut Other totals and table scales. This candidate
 does not add a client-version negotiation framework; verify the existing admin
 update/compatibility mechanism before rollout, including cached native web views.
 
-Run these read-only inventories on the actual deployment database. No database
-was accessed on Minis, so counts are **unknown**, not zero:
+Run these read-only inventories on the actual deployment database and record
+the counts in deployment evidence. An empty fixture database does not establish
+that a deployment has no legacy rows. These queries require the additive
+columns; before migration, every existing material and snapshot is legacy,
+so omit the corresponding `IS NULL` predicate.
 
 ```sql
 SELECT s.organization_id, s.team_id, count(*) AS held_static_sources
