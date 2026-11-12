@@ -94,9 +94,15 @@ test('notes are plain bounded lines without repeats', () => {
   assert.ok(notes[1].endsWith('…'));
 });
 
-test('a GitHub release body gives its bullet lines as plain text', () => {
-  const body = 'Nessie Computer 1.1.0.\n\n- macOS: **Apple silicon**, `macOS 15` or later.\n* [Guides](https://example.com/a) in 41 languages\n\nDraft: do not publish.';
-  assert.deepEqual(notesFromMarkdown(body), ['macOS: Apple silicon, macOS 15 or later.', 'Guides in 41 languages']);
+test('a GitHub release says what changed in its opening paragraph, one line per sentence', () => {
+  const body = 'Nessie Computer 1.1.0 includes the **native app** and `nessie-computer` CLI. The older command\nremains available.\r\n\r\n'
+    + 'Download links:\n\n- [macOS](https://example.com/a) — signed.\n\n| Package | SHA-256 |\n| --- | --- |';
+  assert.deepEqual(notesFromMarkdown(body),
+    ['Nessie Computer 1.1.0 includes the native app and nessie-computer CLI.', 'The older command remains available.']);
+  // A body that opens with a list or a table says nothing in prose, and an empty one says nothing at all.
+  assert.deepEqual(notesFromMarkdown('- [macOS](https://example.com/a)\n- Windows'), []);
+  assert.deepEqual(notesFromMarkdown('| Package | SHA-256 |'), []);
+  assert.deepEqual(notesFromMarkdown(null), []);
 });
 
 test('a manifest that would mislead a visitor is refused, with every reason', () => {
@@ -117,21 +123,28 @@ test('a published Nessie Computer release maps its stable names to slots', () =>
   });
   const release = computerReleaseFromGitHub({
     tag_name: 'executor-v1.1.0', draft: false, prerelease: false, published_at: '2026-11-13T09:30:00Z',
-    body: '- Mac: Apple silicon.\n- Windows: x64.',
+    body: 'Adds the native app on Mac and Windows. Upgrades keep their teams.\n\n- [macOS](https://example.com/mac)',
     assets: [
+      // GitHub lists a release's assets by name, so a versioned package can come before the stable one.
+      asset('nessie-executor_1.1.0_x86_64.rpm', `sha256:${sha('4')}`),
+      asset('Nessie-Computer-Linux-x64.rpm', `sha256:${sha('4')}`),
       asset('Nessie-Computer-macOS-Apple-Silicon.dmg', `sha256:${sha('1')}`),
       asset('NessieExecutor_1.1.0_arm64.dmg', `sha256:${sha('1')}`),
       asset('Nessie-Computer-Windows-x64.msi', null),
       asset('Nessie-Computer-Windows-x64.msi.sha256', null),
       asset('nessie-executor_1.1.0_amd64.deb', `sha256:${sha('3')}`),
-      asset('nessie-executor_1.1.0_x86_64.rpm', `sha256:${sha('4')}`),
     ],
   }, { 'Nessie-Computer-Windows-x64.msi': sha('2') });
   assert.equal(release.version, '1.1.0');
   assert.equal(release.publishedAt, '2026-11-13T09:30:00Z');
-  assert.deepEqual(release.files.map(({ slot, sha256 }) => [slot, sha256[0]]),
-    [['mac-arm64', '1'], ['windows-x64', '2'], ['linux-x64-deb', '3'], ['linux-x64-rpm', '4']]);
-  assert.deepEqual(release.notes, ['Mac: Apple silicon.', 'Windows: x64.']);
+  // The name that never changes wins; a versioned package stands in where there is none.
+  assert.deepEqual(release.files.map(({ slot, name, sha256 }) => [slot, name, sha256[0]]), [
+    ['mac-arm64', 'Nessie-Computer-macOS-Apple-Silicon.dmg', '1'],
+    ['windows-x64', 'Nessie-Computer-Windows-x64.msi', '2'],
+    ['linux-x64-rpm', 'Nessie-Computer-Linux-x64.rpm', '4'],
+    ['linux-x64-deb', 'nessie-executor_1.1.0_amd64.deb', '3'],
+  ]);
+  assert.deepEqual(release.notes, ['Adds the native app on Mac and Windows.', 'Upgrades keep their teams.']);
   assert.deepEqual(manifestProblems(recordRelease(emptyManifest(), release, now).manifest), []);
 });
 

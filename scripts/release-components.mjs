@@ -9,9 +9,9 @@
 // that did not change keep its last build instead of being re-released with
 // nothing new in it. docs/plans/2026-09-26-component-releases.md is the model.
 //
-//   node scripts/release-components.mjs version <component>
+//   node scripts/release-components.mjs version <component> [revision]
 //     MAJOR.MINOR from the component's manifest, and main's first-parent commit
-//     count as the build number: every build of a later main commit installs
+//     count as the build number, at HEAD or at the revision named: every build of a later main commit installs
 //     over the one before it, which Windows Installer requires and the Tauri
 //     updater's SemVer ordering agrees with.
 //
@@ -151,9 +151,9 @@ export function edgeChanges(cwd = repositoryDirectory) {
   }));
 }
 
-function run([command, name]) {
+function run([command, name, revision]) {
   if (command === 'version') {
-    process.stdout.write(`${buildVersion(name)}\n`);
+    process.stdout.write(`${buildVersion(name, repositoryDirectory, revision ?? 'HEAD')}\n`);
     return;
   }
   if (command === 'edge-changes') {
@@ -169,7 +169,7 @@ function run([command, name]) {
     }
     return;
   }
-  throw new Error('Usage: release-components.mjs version <component> | edge-changes');
+  throw new Error('Usage: release-components.mjs version <component> [revision] | edge-changes');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
