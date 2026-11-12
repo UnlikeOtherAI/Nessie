@@ -46,10 +46,17 @@ export const DESKTOP_ASSETS = {
   'Nessie-Windows-it-IT.msi': null,
 };
 
-/** Nessie Computer's assets on its public GitHub release, stable names first. */
+/**
+ * Nessie Computer's assets on its public GitHub release. Each stable release
+ * carries one file per platform under a name that never changes; the first
+ * pattern a slot has is that name, and a versioned package name stands in for
+ * a release made before the stable Linux names existed.
+ */
 const COMPUTER_ASSETS = [
   [/^Nessie-Computer-macOS-Apple-Silicon\.dmg$/, 'mac-arm64'],
   [/^Nessie-Computer-Windows-x64\.msi$/, 'windows-x64'],
+  [/^Nessie-Computer-Linux-x64\.deb$/, 'linux-x64-deb'],
+  [/^Nessie-Computer-Linux-x64\.rpm$/, 'linux-x64-rpm'],
   [/^nessie-(?:computer|executor)_[\d.]+_amd64\.deb$/, 'linux-x64-deb'],
   [/^nessie-(?:computer|executor)_[\d.]+_x86_64\.rpm$/, 'linux-x64-rpm'],
 ];
@@ -89,15 +96,21 @@ export function cleanNotes(notes) {
   return lines;
 }
 
-/** The bullet lines of a GitHub release body, as plain text. */
+/**
+ * What a GitHub release says changed: its opening paragraph, one line per
+ * sentence, as plain text. The rest of a release body is for somebody
+ * installing it — download links, checksums, how it was verified — and the
+ * download page already shows those.
+ */
 export function notesFromMarkdown(body) {
-  const bullets = String(body ?? '').split(/\r?\n/)
-    .map((line) => /^\s*[-*]\s+(.*)$/.exec(line)?.[1])
-    .filter(Boolean)
-    .map((line) => line
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/[*_`]+/g, ''));
-  return cleanNotes(bullets);
+  const opening = String(body ?? '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/)[0] ?? '';
+  // A body that opens with a list, a heading or a table says nothing in prose.
+  if (/^\s*(?:[-*#|>]|\d+\.)\s/.test(opening)) return [];
+  const plain = opening
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`]+/g, '')
+    .replace(/\s+/g, ' ');
+  return cleanNotes(plain.split(/(?<=[.!?])\s+(?=\p{Lu})/u));
 }
 
 /** The platform a slot belongs to, for a release's "available for" line. */
@@ -192,9 +205,9 @@ export function computerReleaseFromGitHub(release, checksums = {}) {
   const version = /(\d+\.\d+\.\d+(?:[-+][\w.]+)?)$/.exec(release.tag_name ?? '')?.[1];
   if (!version) throw new Error(`Release tag ${release.tag_name} names no version.`);
   const files = [];
-  for (const asset of release.assets ?? []) {
-    const slot = COMPUTER_ASSETS.find(([pattern]) => pattern.test(asset.name))?.[1];
-    if (!slot || files.some((file) => file.slot === slot)) continue;
+  for (const [pattern, slot] of COMPUTER_ASSETS) {
+    const asset = (release.assets ?? []).find(({ name }) => pattern.test(name));
+    if (!asset || files.some((file) => file.slot === slot)) continue;
     const sha256 = /^sha256:([a-f0-9]{64})$/.exec(asset.digest ?? '')?.[1] ?? checksums[asset.name];
     if (!sha256) throw new Error(`${asset.name} has no SHA-256: GitHub reported none and no .sha256 asset sits beside it.`);
     files.push({ slot, name: asset.name, url: asset.browser_download_url, size: asset.size, sha256 });

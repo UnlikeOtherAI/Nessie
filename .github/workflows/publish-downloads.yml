@@ -1,0 +1,130 @@
+name: Publish Downloads
+
+# Puts a release where a visitor can reach it. This repository is private, so
+# the installers on its GitHub releases answer 404 to anyone signed out; the
+# bucket behind https://downloads.nessie.works is public. This workflow copies
+# a release's Nessie Desktop installers there (an immutable folder per version,
+# and `latest`), and records them in releases.json, the manifest the download
+# page reads. It also records the newest published Nessie Computer release,
+# whose files stay on its own public repository.
+#
+# A release tag publishes itself: release.yml calls this once its GitHub
+# release exists. An edge build is published by hand, by dispatching this with
+# `desktop-edge`. The contract and the runbook are docs/releasing.md →
+# "Public downloads".
+on:
+  workflow_call:
+    inputs:
+      release_tag:
+        description: The GitHub release whose Nessie Desktop installers to publish
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub release to publish (a v* tag, or desktop-edge). Empty records Nessie Computer only.
+        type: string
+        default: ""
+  # Nessie Computer is released from its own repository, which cannot call
+  # this one. Looking four times a day records a new release without anybody
+  # remembering to; a run that finds nothing new writes nothing.
+  schedule:
+    - cron: "41 */6 * * *"
+
+# One writer of the manifest at a time, and never cancelled part-way through
+# an upload.
+concurrency:
+  group: publish-downloads
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  desktop:
+    name: Nessie Desktop
+    if: ${{ inputs.release_tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      # Full history with tags: an edge build's version is its commit's place
+      # on main, and the release notes are read from the merges since the
+      # release published before it. The submodule holds the component rules.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download the release's installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$RELEASE_TAG" --dir assets --pattern 'Nessie-*' --pattern 'latest.json'
+
+      # A v* release carries latest.json, which names the desktop version it
+      # ships; an edge release does not, and its version is recomputed from the
+      # commit its tag points at, exactly as the build that made it did.
+      - name: Publish to downloads.nessie.works
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DOWNLOADS_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "The CLOUDFLARE_DOWNLOADS_API_TOKEN secret is not set." >&2; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "The CLOUDFLARE_ACCOUNT_ID variable is not set." >&2; exit 1; }
+          commit="$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")"
+          published="$(gh release view "$RELEASE_TAG" --json assets --jq '[.assets[].updatedAt] | max')"
+          if [ -f assets/latest.json ]; then
+            channel=stable
+            version="$(jq -er .version assets/latest.json)"
+          else
+            channel=edge
+            version="$(node scripts/release-components.mjs version desktop "$commit")"
+          fi
+          node scripts/publish-downloads.mjs desktop --assets assets --version "$version" --channel "$channel" \
+            --commit "$commit" --published-at "$published"
+          echo "- **Nessie Desktop** $version ($channel) → https://downloads.nessie.works/desktop/$version/" >> "$GITHUB_STEP_SUMMARY"
+
+  # After the desktop job, never beside it: both write the one manifest.
+  computer:
+    name: Nessie Computer
+    needs: desktop
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the publisher
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/publish-downloads.mjs
+            scripts/downloads-manifest.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Record the newest published release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DOWNLOADS_API_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "The CLOUDFLARE_DOWNLOADS_API_TOKEN secret is not set." >&2; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "The CLOUDFLARE_ACCOUNT_ID variable is not set." >&2; exit 1; }
+          node scripts/publish-downloads.mjs computer
