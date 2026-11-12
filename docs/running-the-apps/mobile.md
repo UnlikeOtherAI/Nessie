@@ -69,18 +69,26 @@ origin alongside `EXPO_PUBLIC_ADMIN_URL`; the API default remains
 `https://api.nessie.works`. Native voice provisioning cannot override that
 destination. See [the boundary and platform checks](../testing/native-document-authority.md).
 
-**Connector sign-in.** Connecting an OAuth app from the iPhone or iPad WebView
-does not use the native SSO `ASWebAuthenticationSession`: a connector provider
-returns to Nessie's HTTPS callback, not an app deep link. The hosted admin sends
-only the pending connector's authorization URL through the typed
-`nessie:connector-authorization` bridge. Before calling `Linking.openURL`, the
-native shell accepts only an absolute HTTPS URL with a host and no embedded
-credentials; this dynamic authorization capability is separate from the fixed
-allowlist for call links. The WebView remains on the configured Nessie admin
-origin while the operating system browser shows the provider. On app foreground,
-the shell explicitly notifies the pending Connect flow to re-fetch the app
-status, so the dialog renders **Connected** once Nessie's callback has finished.
-Browser web keeps its normal centred `window.open` connector popup.
+**Connector sign-in.** Apps and the reusable setup card in chat start the same
+bound authorization flow. The iPhone or iPad WebView uses the typed
+`nessie:connector-authorization` bridge to open the provider in the operating
+system browser; it does not use SSO's `ASWebAuthenticationSession`. Before
+`Linking.openURL`, the native shell requires an absolute HTTPS URL with a host
+and no embedded credentials. The WebView stays on the configured admin origin.
+
+The provider returns to Nessie's HTTPS callback, which stages its encrypted
+result without exchanging credentials. Nessie then returns a one-time proof
+through `nessie://auth/callback?kind=connection`. The initiating client combines
+that proof with its independently retained verifier and completes the attempt
+through an authenticated request. The account, selected team and original
+assurance must still match. Provider results and proofs never enter the chat.
+
+On foreground, the shell also asks the pending flow to refresh its status.
+Returning alone never means **Connected**; authenticated completion and the
+server's status determine the result. Browser web retains its centred
+`window.open` popup and uses the same completion boundary with HttpOnly proofs.
+Pending browser attempts recover after reload or return, as described in
+[connector setup](../testing/connector-chat-setup.md#original-client-completion).
 
 Personal → Google uses that same authorization bridge for first connection,
 all or selected permissions, individual grants, and reauthorization. The hosted
