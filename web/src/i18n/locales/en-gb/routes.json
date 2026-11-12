@@ -43,6 +43,7 @@
   "executors": "executors",
   "executor-setup": "executor-setup",
   "local-models": "local-models",
+  "download": "download",
   "eu": "eu",
   "contact": "contact",
   "terms": "terms",

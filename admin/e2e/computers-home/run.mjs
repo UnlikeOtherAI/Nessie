@@ -15,7 +15,9 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 const output = resolve(REPO_ROOT, process.env.COMPUTERS_HOME_SCREENSHOTS ?? 'e2e/screenshots/computers-home')
 const SCREENS = [
   { headline: 'An agent in Nessie has no computer', name: 'home-install-first', query: 'state=first&os=mac' },
-  { headline: 'coming soon', name: 'home-install-live', query: 'state=first&os=windows&downloads=live' },
+  // What the app itself offers today, and the way to the Linux packages on the download page.
+  { headline: 'Linux and all other downloads', name: 'home-install-live',
+    query: 'state=first&os=windows&downloads=live' },
   { headline: 'other people set them up', name: 'home-computers-first', query: 'state=first&tab=computers' },
   { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
   { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },

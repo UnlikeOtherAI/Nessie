@@ -74,7 +74,8 @@
     },
     "pricing": "Ціни",
     "docs": "Документація",
-    "why": "Чому Nessie"
+    "why": "Чому Nessie",
+    "download": "Завантажити"
   },
   "header": {
     "search": "Пошук",
@@ -107,7 +108,7 @@
       "people": "Ваші люди",
       "control": "Контроль",
       "pricing": "Ціни",
-      "android": "Застосунок для Android"
+      "download": "Завантажити"
     },
     "solutions": {
       "title": "Рішення",

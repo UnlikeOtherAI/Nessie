@@ -211,6 +211,11 @@
       "navLabel": "Modelet AI në kompjuterët tuaj",
       "title": "Modelet AI në kompjuterët tuaj",
       "summary": "Përdorni një agjent me Codex ose Claude Code sipas planit tuaj, ose me një model që hostoni me Ollama apo një server tjetër të pajtueshëm me OpenAI."
+    },
+    "download": {
+      "navLabel": "Shkarko",
+      "title": "Shkarko Nessie",
+      "summary": "Aplikacioni Nessie për Mac dhe Windows, dhe Nessie Computer, që lejon agjentët tuaj të punojnë në një kompjuter që zgjidhni ju."
     }
   }
 }

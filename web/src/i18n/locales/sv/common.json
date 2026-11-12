@@ -74,7 +74,8 @@
     },
     "pricing": "Priser",
     "docs": "Dokumentation",
-    "why": "Varför Nessie"
+    "why": "Varför Nessie",
+    "download": "Ladda ner"
   },
   "header": {
     "search": "Sök",
@@ -107,7 +108,7 @@
       "people": "Dina medarbetare",
       "control": "Kontroll",
       "pricing": "Priser",
-      "android": "Android-app"
+      "download": "Ladda ner"
     },
     "solutions": {
       "title": "Lösningar",

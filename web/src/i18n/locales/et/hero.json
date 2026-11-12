@@ -4,7 +4,7 @@
   "euTitle": "Teie meeskond. Uued AI-töötajad. Loodud Euroopas",
   "text": "Nessie annab teile AI-töötajad, kellel on nimi, e-posti aadress, telefoninumber ja koht teie kanalites. Nad teevad ära müügi jalatöö, vastavad teie klientidele nende keeles, viivad läbi kampaaniaid ja jälgivad laoseisu — ning küsivad enne, kui midagi loeb. Teie inimesed keskenduvad klientidele ja ideedele. Kellelgi ei tule tööd kaotada.",
   "requestInvitation": "Taotlege kutset",
-  "downloadAndroid": "Laadige alla Androidile",
+  "download": "Laadige rakendused alla",
   "steps": {
     "compliance": {
       "kicker": "Uurimine",

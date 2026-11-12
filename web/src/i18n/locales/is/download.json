@@ -1,0 +1,89 @@
+{
+  "download": "Sækja",
+  "comingSoon": "Væntanlegt",
+  "fileMeta": "Útgáfa {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Útgáfa {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone og iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Leitum að nýjustu útgáfunni…",
+    "failed": "Listinn yfir niðurhal hlóðst ekki. Athugaðu tenginguna og reyndu aftur.",
+    "retry": "Reyna aftur",
+    "downloadFor": "Sækja Nessie – {{platform}}",
+    "alsoFor": "Einnig fyrir: {{platform}}",
+    "notYet": "Nessie ({{platform}}) er ekki komið út enn. Þangað til virkar Nessie í vafranum þínum.",
+    "browser": "Opna Nessie í vafranum",
+    "linux": "Það er ekkert Nessie-forrit fyrir Linux. Nessie virkar í vafranum og Nessie Computer er sett upp úr skipanalínu.",
+    "linuxGuide": "Hvernig setur þú Nessie Computer upp á Linux",
+    "phone": "Nessie fyrir iPhone, iPad og Android er ekki komið út enn. Þangað til virkar Nessie í vafranum þínum."
+  },
+  "desktop": {
+    "tag": "Forritið sem þú vinnur í",
+    "text": "Samtöl, umboðsmenn, skjöl og borð teymisins í eigin glugga. Forritið getur líka leyft umboðsmönnum þínum að vinna í tölvunni sem það er sett upp á, þannig að sú tölva þarfnast ekki Nessie Computer.",
+    "msi": "MSI til uppsetningar í öllu fyrirtækinu"
+  },
+  "computer": {
+    "tag": "Lætur umboðsmenn þína vinna í tölvu",
+    "text": "Forrit fyrir hvaða tölvu sem þú vilt að umboðsmenn vinni í, líka tölvu sem enginn situr við. Umboðsmenn geta keyrt skipanir, notað forrit og skrár hennar og keyrt gervigreindarlíkön á henni. Þú ákveður hvaða teymi mega nota hana og getur gert hlé á henni hvenær sem er.",
+    "linuxText": "Sett upp úr skipanalínu á Debian, Ubuntu, Fedora og sambærilegum kerfum.",
+    "linuxGuide": "Uppsetningarleiðbeiningar fyrir Linux",
+    "guide": "Hvernig setur þú Nessie Computer upp"
+  },
+  "mobile": {
+    "title": "Í síma eða spjaldtölvu",
+    "text": "Forrit fyrir iPhone, iPad og Android eru á leiðinni. Þangað til skaltu skrá þig inn í Nessie í vafra símans."
+  },
+  "news": {
+    "title": "Hvað breyttist",
+    "releasedFor": "Gefið út {{date}}, {{platforms}}",
+    "earlier": "Eldri útgáfur"
+  },
+  "guides": {
+    "title": "Eftir uppsetningu",
+    "items": {
+      "connect": {
+        "title": "Tengdu tölvu við teymið þitt",
+        "text": "Opnaðu Nessie Computer, afritaðu kóðann þess og sláðu hann inn í Nessie."
+      },
+      "computers": {
+        "title": "Tölvur",
+        "text": "Hvað umboðsmenn geta gert í tölvu og hvernig þú heldur stjórn á henni."
+      },
+      "models": {
+        "title": "Staðbundin gervigreindarlíkön",
+        "text": "Keyrðu umboðsmenn á gervigreindarlíkönum sem eru uppsett í þinni eigin tölvu."
+      },
+      "development": {
+        "title": "Hugbúnaðarþróun",
+        "text": "CTO-umboðsmaður skrifar verkmiðana og smíðar þá á tölvunum þínum."
+      },
+      "folderSync": {
+        "title": "Möppusamstilling",
+        "text": "Geymdu skjöl teymisins í möppu á tölvunni þinni."
+      },
+      "hosting": {
+        "title": "Hýsing Nessie á eigin vegum",
+        "text": "Fyrirtækjaviðskiptavinir geta keyrt allan Nessie-vettvanginn á eigin þjónum."
+      }
+    }
+  },
+  "verify": {
+    "title": "Athugaðu niðurhalið",
+    "windows": "Uppsetningarforrit fyrir Windows eru undirrituð af UnlikeOtherAI s.r.o.",
+    "mac": "Mac-forritin eru undirrituð af UnlikeOtherAI s.r.o. og staðfest af Apple.",
+    "checksum": "Til að athuga skrá sjálf(ur) skaltu bera SHA-256-gátsummu hennar saman við þá sem er skráð hér.",
+    "show": "Allar skrár og gátsummur þeirra",
+    "file": "Skrá",
+    "size": "Stærð",
+    "sha256": "SHA-256 gátsumma"
+  }
+}

@@ -25,6 +25,10 @@
 - [Agents with browsers](https://nessie.works/browsers): a person signs an account in once and agents work in any website the business uses, connector or not; in the cloud or on a computer of the team's.
 - Industry pages at https://nessie.works/industries/<id>: escape-rooms, restaurants, architects, builders, breweries, shops, hotels, estate-agents, clinics, accountants, recruiters, charities.
 
+## Downloads
+
+- [Download Nessie](https://nessie.works/download): the Nessie app for Mac and Windows, and Nessie Computer for Mac, Windows and Linux. Each file's version, size, address and SHA-256 checksum is in https://downloads.nessie.works/releases.json.
+
 ## Documentation
 
 - [Installing Nessie](https://nessie.works/docs/installation): running Nessie on infrastructure you choose.

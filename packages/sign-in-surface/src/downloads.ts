@@ -1,7 +1,8 @@
 /**
- * The published desktop and mobile builds. One list, read by the admin login
- * and the nessie.works landing, so a renamed release asset changes in one
- * place and both doorways keep pointing at a file that exists.
+ * The desktop and mobile builds the admin login offers, by their release
+ * asset names. The website no longer reads this list: its download page
+ * (`web/src/pages/download.tsx`) offers what the public downloads manifest
+ * says is published.
  */
 export const LATEST_RELEASE_DOWNLOAD_BASE =
   'https://github.com/UnlikeOtherAI/Nessie/releases/latest/download'

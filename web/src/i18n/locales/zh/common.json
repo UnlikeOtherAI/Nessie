@@ -74,7 +74,8 @@
     },
     "pricing": "定价",
     "docs": "文档",
-    "why": "为什么选择 Nessie"
+    "why": "为什么选择 Nessie",
+    "download": "下载"
   },
   "header": {
     "search": "搜索",
@@ -107,7 +108,7 @@
       "people": "你的同事",
       "control": "掌控",
       "pricing": "定价",
-      "android": "Android 应用"
+      "download": "下载"
     },
     "solutions": {
       "title": "解决方案",

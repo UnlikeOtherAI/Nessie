@@ -211,6 +211,11 @@
       "navLabel": "AI modeli na vašim računarima",
       "title": "AI modeli na vašim računarima",
       "summary": "Pokrenite agenta na Codexu ili Claude Codeu u okviru svog plana ili na modelu koji hostujete pomoću Ollame ili drugog servera kompatibilnog sa OpenAI-jem."
+    },
+    "download": {
+      "navLabel": "Preuzmi",
+      "title": "Preuzmite Nessie",
+      "summary": "Aplikacija Nessie za Mac i Windows i Nessie Computer, koji omogućava vašim agentima da rade na računaru po vašem izboru."
     }
   }
 }
