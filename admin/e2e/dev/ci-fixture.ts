@@ -1,7 +1,7 @@
 import type { GitHubCiConnection, GitHubCiQuery, GitHubCiReport } from '@nessie/schemas'
 
 const params = new URLSearchParams(window.location.search)
-const repositories = ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor', 'UnlikeOtherAI/nessie-skills']
+const repositories = ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-computer', 'UnlikeOtherAI/nessie-skills']
 export const githubCiFixture = { reads: [] as { path: string; body: unknown }[], error: 0,
   disconnected: false }
 Object.assign(window, { githubCiFixture })

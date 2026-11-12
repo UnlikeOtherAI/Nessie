@@ -69,13 +69,13 @@ try {
     await capture(page, 'ci-choose-' + width)
     assert.equal(await page.evaluate(() => window.githubCiFixture.reads
       .filter(read => read.path.endsWith('/pull-requests')).length), 0)
-    const dialog = await follow(page, ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor'])
+    const dialog = await follow(page, ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-computer'])
     await capture(page, 'ci-picker-' + width)
     await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 6)
     assert.equal(await page.getByLabel('Pull requests per repository', { exact: true }).inputValue(), '3')
     assert((await page.locator('.ci-pull-link').allTextContents()).every(text =>
-      text.includes('UnlikeOtherAI/Nessie') || text.includes('UnlikeOtherAI/nessie-executor')))
+      text.includes('UnlikeOtherAI/Nessie') || text.includes('UnlikeOtherAI/nessie-computer')))
     assert.equal(await page.evaluate(() => window.devFixture.monitorReads), 0)
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await capture(page, 'ci-connected-' + width)
@@ -106,7 +106,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.ci-pull-link').length === 2)
     await page.getByRole('button', { name: /Choose repositories/ }).click()
     const picker = page.getByRole('dialog', { name: 'Repositories', exact: true })
-    for (const name of ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-executor']) {
+    for (const name of ['UnlikeOtherAI/Nessie', 'UnlikeOtherAI/nessie-computer']) {
       await picker.getByRole('checkbox', { name, exact: true }).click()
       assert.equal(await picker.getByRole('checkbox', { name, exact: true }).count(), 0)
     }

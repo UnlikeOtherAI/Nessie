@@ -1,48 +1,25 @@
 {
   "intro": "Nessie Computer relie à Nessie un ordinateur que vous contrôlez. Installez-le sous le compte du système d’exploitation dont il doit utiliser les fichiers et les programmes. Vous n’avez besoin ni de Node.js ni d’une copie des sources.",
+  "downloads": "Téléchargements",
+  "guide": "Installer Nessie Computer",
   "macos": {
     "heading": "macOS",
-    "cli": "L’interface en ligne de commande exige macOS 15 ou une version ultérieure sur Apple Silicon :",
-    "apps": "Pour l’application de bureau Nessie complète, ou Nessie Computer seul :",
-    "choose": "Choisissez l’interface que vous souhaitez utiliser. Dans Nessie Computer, <strong>Réglages → Ouvrir Nessie Computer à ma connexion</strong> contrôle le démarrage automatique."
-  },
-  "debian": {
-    "heading": "Debian et Ubuntu",
-    "intro": "Utilisez le dépôt APT signé sur Debian 12+ ou Ubuntu 22.04+ en x86_64 :"
-  },
-  "fedora": {
-    "heading": "Fedora, Rocky Linux et AlmaLinux",
-    "intro": "Utilisez le dépôt RPM signé sur Fedora en x86_64, ou Rocky Linux / AlmaLinux 9+ :",
-    "services": "Les services d’arrière-plan Linux exigent systemd. Les paquets incluent l’environnement d’exécution ; APT ou DNF installent Git et tmux comme dépendances."
+    "body": "Nécessite une puce Apple et macOS 15 ou ultérieur. Ouvrez le DMG, glissez Nessie Computer dans Applications, puis ouvrez l’application. Autorisez le service en arrière-plan dans Réglages Système si cela vous est demandé."
   },
   "windows": {
     "heading": "Nessie Computer pour Windows",
-    "intro": "Installez Nessie Computer signé avec WinGet :",
-    "open": "Ouvrez <strong>Nessie Computer</strong> depuis le menu Démarrer ou la zone de notification. Les équipes que vous connectez s’exécutent sous votre compte Windows connecté. Les programmes de terminal interactifs ne s’exécutent que dans votre propre session, où leurs connexions sont disponibles."
+    "body": "Nécessite Windows 10 22H2 ou ultérieur, x64. Ouvrez le MSI, autorisez l’installation, puis ouvrez Nessie Computer depuis Démarrer. Son icône peut se trouver parmi les icônes masquées de la zone de notification."
   },
+  "linux": "Téléchargez le paquet Linux adapté depuis la page des versions, puis exécutez la commande dans le dossier où vous l’avez enregistré.",
+  "debianHeading": "Debian et Ubuntu",
+  "fedoraHeading": "Fedora",
+  "linuxServices": "Les services d’arrière-plan Linux exigent systemd. Les paquets incluent l’environnement d’exécution ; APT ou DNF installent Git et tmux comme dépendances.",
+  "cli": "Après l’installation, ouvrez un nouveau terminal et vérifiez la commande.",
   "pair": {
     "heading": "Connecter une équipe",
-    "intro": "Dans Nessie Computer, choisissez <strong>Connecter une équipe</strong>. En ligne de commande, exécutez-le sous votre compte ordinaire, sans sudo :",
-    "ownServer": "Pour le serveur Nessie propre à votre organisation, remplacez <code>nessie</code> par son adresse d’API HTTPS ; dans l’application, choisissez <strong>Utiliser le serveur Nessie de votre organisation</strong>.",
-    "steps": [
-      "Nessie Computer affiche aussitôt un code d’appairage à huit chiffres.",
-      "Appuyez sur <strong>Ouvrir Nessie pour terminer</strong>, ou, dans Nessie, ouvrez <strong>Admin › Ordinateurs › Ajouter un ordinateur</strong> et saisissez le code.",
-      "Nessie affiche le nom et le système de l’ordinateur. Appuyez sur <strong>Connecter</strong> s’il vous appartient.",
-      "Vérifiez que l’ordinateur est en ligne, puis choisissez sur sa page les agents et les personnes qui peuvent l’utiliser."
-    ],
-    "next": "Ensuite, confiez-lui du travail : <development>Développement</development> montre comment permettre à un agent d’utiliser l’ordinateur, de lui envoyer des tickets et de répondre à ses sessions de code. Pour faire fonctionner des agents avec Codex, Claude Code ou un modèle que vous hébergez sur cet ordinateur, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
-    "another": "Les codes expirent au bout de dix minutes et ne fonctionnent qu’une fois. Choisissez de nouveau <strong>Connecter une équipe</strong>, ou relancez <code>login</code>, pour connecter une autre équipe. Chaque équipe a sa propre clé de machine, ses propres dossiers, ses propres règles de programmes et son propre service de démarrage.",
+    "intro": "Utilisez le code affiché dans l’application pour ajouter cet ordinateur à l’équipe souhaitée dans Nessie. Vérifiez les autorisations avant de laisser travailler les agents.",
     "permissions": "Une nouvelle équipe peut exécuter des applications d’UnlikeOtherAI, Claude Code, Codex et T3 Code ; tout autre programme vous demande d’abord son accord sur l’ordinateur, où vous répondez Autoriser une fois, Toujours autoriser ou Ne pas autoriser. Chaque application locale installée sur l’ordinateur est utilisable, sauf si vous la désactivez. Les dossiers, programmes, sites web et applications locales se règlent uniquement sur cet ordinateur, sous Accès, et Nessie ne peut pas les modifier. Nessie décide quelles personnes et quels agents de l’équipe peuvent l’utiliser. Les modifications s’appliquent aussitôt, sans redémarrage.",
-    "terminal": "Les agents peuvent aussi lancer Codex, Claude Code, un shell ou tout autre programme installé dans un terminal interactif sur cet ordinateur, dans la mesure où les règles de ce programme le permettent. Ces programmes doivent déjà être installés et connectés sous le même compte, et macOS et Linux exigent tmux. Un programme de terminal dispose des accès du compte du système d’exploitation, et son dossier n’est pas un bac à sable. Le <code>command.run</code> isolé exige séparément le <executors>runtime invité</executors>."
+    "next": "Ensuite, confiez-lui du travail : <development>Développement</development> montre comment permettre à un agent d’utiliser l’ordinateur, de lui envoyer des tickets et de répondre à ses sessions de code. Pour faire fonctionner des agents avec Codex, Claude Code ou un modèle que vous hébergez sur cet ordinateur, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>."
   },
-  "startup": {
-    "heading": "Démarrage, état et mises à jour",
-    "autostart": "La commande <code>login</code> interactive active le démarrage automatique une fois l’équipe connectée. Sous macOS, un agent launchd démarre cette équipe lorsque vous vous connectez. Sous Linux, un service utilisateur systemd et la persistance de session la maintiennent connectée après la déconnexion et le redémarrage. <strong>Pause</strong> empêche les agents d’utiliser l’ordinateur jusqu’à ce que vous repreniez, et la pause persiste après les redémarrages.",
-    "foreground": "<code>disable</code> arrête le service sans retirer l’équipe ni ses autorisations. Pour une session au premier plan, désactivez d’abord son service, puis utilisez <daemonCommand/>. Les équipes connectées avec un <code>--state-dir</code> explicite s’exécutent au premier plan.",
-    "logs": "Les journaux de la CLI macOS se trouvent dans <macLog/>. Les journaux Linux sont disponibles avec <linuxLog/>.",
-    "upgrade": "Mettez à jour avec votre gestionnaire de paquets :",
-    "windowsUpgrade": "Sous Windows, utilisez <wingetUpgrade/>. Redémarrez chaque service de la CLI avec <code>disable</code> suivi de <code>enable</code> après la mise à jour. Les clés de machine de la CLI et les autorisations locales se trouvent dans <stateDir/>. Les applications de bureau conservent leur état dans le répertoire de données d’application du compte. Les deux sont situés hors du paquet installé ; les mises à jour les conservent donc.",
-    "remove": "Pour supprimer le logiciel, désactivez chaque service de la CLI ou désactivez le réglage de connexion de l’application puis quittez-la, puis désinstallez-le avec le même gestionnaire de paquets. La désinstallation conserve l’état local de la connexion. <strong>Déconnectez</strong> ou <strong>Supprimez</strong> l’ordinateur dans Nessie pour révoquer l’accès ; supprimer les fichiers locaux seuls ne révoque pas l’enregistrement sur le serveur.",
-    "details": "Pour les détails de configuration locale, voir <executors>commandes locales</executors>."
-  }
+  "startupHeading": "Démarrage, état et mises à jour"
 }

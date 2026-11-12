@@ -12,8 +12,8 @@ export const ExecutorOperating = () => {
       <h3 id="health">{health.heading}</h3>
       <p>{health.liveness}</p>
       <p>{health.noEndpoint}</p>
-      <Code>{`nessie-executor status                # every paired executor, plus linger state
-nessie-executor status <executorId>
+      <Code>{`nessie-computer status
+nessie-computer teams
 systemctl --user status nessie-executor@<executorId>`}</Code>
       <Para text={health.where} />
 
@@ -34,7 +34,7 @@ systemctl --user status nessie-executor@<executorId>`}</Code>
       <h3 id="removing">{removing.heading}</h3>
       <Para text={removing.stopping} />
       <p>{removing.linux}</p>
-      <Code>{`nessie-executor disable <executorId>   # stops and disables the service
+      <Code>{`nessie-computer disable <executorId>
 sudo apt remove nessie-executor
 loginctl disable-linger                # only if your user manager should stop running at boot too`}</Code>
       <Para text={removing.windows} />
