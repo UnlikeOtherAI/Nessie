@@ -53,18 +53,14 @@ the UOA HTTP boundary. They do not establish production UOA behaviour.
 The project equal-rights route fixture seeds bound principals without copied
 organisation, team or anchor-project memberships and prepares real original
 actor receipts, preserving the original identity and assurance credential.
-For this candidate, validation requires worker06's
-`origin/t3/board-crm-safety-fixes` at
-`fa2b8696c03ba3c5d2f49933a13cc3c0610b48e2` plus the coordinator's route transport
-overlay. The overlay adds the optional third argument
+The integrated route accepts the optional third argument
 `Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>` to `registerProjectRoutes`
 and passes it into `prepareProjectRecipientAdmission`. The canonical fixture
 supplies its transport there, its admission authority for request preparation,
 its assurance resolver and its person display resolver. The existing bounded
 custody fixture sets and restores UOA configuration. No transport is intercepted
 globally, and production keeps its default pinned transport and actor-derived
-resolver. This fixture change leaves the production snapshot checks unchanged;
-the old route on this branch does not yet accept that third argument.
+resolver. This fixture change leaves the production snapshot checks unchanged.
 
 Also run scoped API, team-admin, admin and web lint/typecheck/build checks,
 `pnpm lint:translations`, and the local-only rendered facade test:

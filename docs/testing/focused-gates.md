@@ -988,8 +988,9 @@ NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION / NESSIE_ENCRYPTION_KEY_RING, run
 This covers overlapping grant leases, audit replay, provisioning response/audit
 failure, archive-safe cleanup, credential migration/rotation and signed intake.
 See [the lifecycle recovery contract](../standards/data-lifecycle-recovery.md)
-for rollout prerequisites and the unresolved upstream idempotency contract.
-Also exercise Create → Retry, sign-in/reconciliation overlap, and a signed Sentry
+for rollout prerequisites, including the UOA creation recovery contract that
+must be deployed before Nessie enables registration-bound creation retries.
+Also exercise automatic creation recovery, sign-in/reconciliation overlap, and a signed Sentry
 event through the existing UI/intake to its ticket on the candidate revision.
 No native build or new browser-only interaction is introduced.
 

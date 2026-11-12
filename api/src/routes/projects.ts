@@ -8,6 +8,7 @@ import {
   projectCountsInclude,
   ProjectValidationError,
   prepareProjectRecipientAdmission,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 
 import {
@@ -60,6 +61,7 @@ const sendTeamProjectedRefusal = (reply: Parameters<typeof sendApiError>[0]): vo
 export const registerProjectRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
+  rosterTransport: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'> = {},
 ): void => {
   const {
     prisma,
@@ -338,7 +340,7 @@ export const registerProjectRoutes = (
 
     const recipients = await prepareProjectRecipientAdmission(prisma, {
       organizationId: actorContext.tenant.organizationId, projectId, actorContext,
-    })
+    }, rosterTransport)
     const targetUserId = body.userId
     const added = await prisma.$transaction(async tx => {
       if (!(await recipients.consume(tx)).has(targetUserId)) return false
