@@ -73,6 +73,20 @@ try {
     const page = await context.newPage()
     const errors = []
     const consoleErrors = []
+    const interactions = []
+    page.on('framenavigated', frame => {
+      if (frame === page.mainFrame()) interactions.push({ route: new URL(frame.url()).pathname })
+    })
+    await page.exposeFunction('recordDashboardInteraction', value => interactions.push(value))
+    await page.addInitScript(() => {
+      for (const type of ['pointerdown', 'pointerup', 'click']) document.addEventListener(type, event => {
+        const button = event.target.closest?.('button')
+        if (button?.getAttribute('aria-label') !== 'Reply in thread') return
+        void window.recordDashboardInteraction({ type, trusted: event.isTrusted,
+          layer: button.closest('[data-phone-navigation-layer]')?.dataset.phoneNavigationLayer,
+          message: button.closest('[data-message-id]')?.dataset.messageId })
+      }, true)
+    })
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.setDefaultTimeout(30_000)
@@ -213,6 +227,7 @@ try {
     } catch (error) {
       if (capture) await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
       console.error('Dashboard route at failure:', name, page.url())
+      console.error('Dashboard interactions:', JSON.stringify(interactions.slice(-20)))
       console.error('Browser errors:', errors)
       console.error('Browser console:', consoleErrors)
       console.error('Dashboard scroll state:', await page.locator('[data-testid="dashboard-scroll"]').evaluateAll((nodes) => nodes.map((node) => ({
