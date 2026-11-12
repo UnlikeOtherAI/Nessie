@@ -70,7 +70,8 @@ export const AppSecretDialog = ({ canShare, connectionId, onClose, onSaved }: Ap
       open={connectionId !== null}
       title={appText('secret.title')}
     >
-      <AppSecretForm inputRef={initialFieldRef} serverError={errors.fieldErrors.secret} key={connectionId} pending={setSecret.isPending} onSubmit={submit} onCancel={close}>
+      <AppSecretForm inputRef={initialFieldRef} serverError={errors.fieldErrors.secret}
+        key={connectionId} pending={setSecret.isPending} onSubmit={submit} onCancel={close}>
         {canShare ? (
           <fieldset className="grid gap-1.5">
             <legend className="text-sm font-medium text-[color:var(--tx)]">{appText('secret.audience')}</legend>

@@ -54,8 +54,8 @@ test('Outreach adopts clean refreshes but sends dirty edits against the acknowle
   const api = { patch: async (_path: string, patch: OutreachBatchUpdate) => {
     patches.push(patch)
     if (hold) await new Promise<void>(resolve => { release = resolve })
-    assert.equal(patch.expectedRevision, stored.revision)
-    const { expectedRevision: _revision, ...changes } = patch
+    const { expectedRevision, ...changes } = patch
+    assert.equal(expectedRevision, stored.revision)
     stored = { ...stored, ...changes, revision: stored.revision + 1 }
     return stored
   } } as unknown as ApiClient

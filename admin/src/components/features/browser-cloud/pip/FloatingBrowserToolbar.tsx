@@ -74,7 +74,9 @@ export const FloatingBrowserToolbar = ({ canDrive, pageUrl, send }: FloatingBrow
       </div>
       {editing ? (
         <form className="fb-address" data-invalid={invalid ? 'true' : 'false'} noValidate onSubmit={submit}
-          onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEditing(false) }}>
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEditing(false)
+          }}>
           <label className="sr-only" htmlFor="floating-browser-address">{t('navigation.address')}</label>
           <input
             aria-invalid={invalid || undefined}

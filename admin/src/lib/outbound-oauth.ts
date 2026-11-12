@@ -5,7 +5,10 @@ import { assertCurrentTeamContent, readTeamContentContext, scopedContentStorageK
 
 const TTL = 10 * 60_000
 const KEY = 'outbound-oauth'
-type Pending = { browser?: boolean; failed?: boolean; connectionId?: string; verifier: string; callbackPath: string; expiresAt: number }
+type Pending = {
+  browser?: boolean; failed?: boolean; connectionId?: string
+  verifier: string; callbackPath: string; expiresAt: number
+}
 const base64url = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes))
   .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 
@@ -143,6 +146,7 @@ export const completePendingBrowserConnections = async (post: ApiClient['post'])
 /** An old connected account is not proof that this browser's current consent attempt completed. */
 export const browserConnectionCompletion = (connectionId: string): 'pending' | 'failed' | null => {
   const key = scopedContentStorageKey(KEY)
-  const latest = key ? Object.values(pendingRecords(key)).filter(record => record.connectionId === connectionId).at(-1) : undefined
+  const latest = key
+    ? Object.values(pendingRecords(key)).filter(record => record.connectionId === connectionId).at(-1) : undefined
   return latest?.browser ? 'pending' : latest?.failed ? 'failed' : null
 }

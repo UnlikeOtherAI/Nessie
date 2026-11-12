@@ -109,9 +109,12 @@ const useProvisionAndSwitch = (path: '/api/teams/organizations' | '/api/teams/te
   return useMutation({
     mutationFn: async ({ region, ...input }: CreateInput) => {
       const context = readTeamContentContext()
-      retainCreation(context, { version: 1, path, input: { ...input, ...(region ? { region } : {}) }, createdAt: Date.now() })
+      retainCreation(context, {
+        version: 1, path, input: { ...input, ...(region ? { region } : {}) }, createdAt: Date.now(),
+      })
       return runCreationOnce(context, input.idempotencyKey, async () => {
-        const created = await recoverCreation(context, () => apiClient.post<ProvisionedTeam>(path, input)).catch(error => {
+        const created = await recoverCreation(context,
+          () => apiClient.post<ProvisionedTeam>(path, input)).catch(error => {
           if (creationInputRefused(error)) finishCreation(context, input.idempotencyKey)
           throw error
         })

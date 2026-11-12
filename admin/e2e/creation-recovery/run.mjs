@@ -32,7 +32,8 @@ try {
       session: { issuedAt: new Date().toISOString(), sessionId: '22222222-2222-4222-8222-000000000003' },
       user: { id: ids.user, displayName: 'Fixture Owner', email: 'owner@example.test',
         roleIds: ['owner'], preferences: { navigationStyle: 'classic' } },
-      uoaTeams: [{ active: true, teamId: selected, organizationId: selected === ids.team ? ids.org : target.externalOrgId,
+      uoaTeams: [{ active: true, teamId: selected,
+        organizationId: selected === ids.team ? ids.org : target.externalOrgId,
         label: 'Creation fixture',
         orgName: 'Fixture organisation', role: 'owner', orgRole: 'owner' }],
     })

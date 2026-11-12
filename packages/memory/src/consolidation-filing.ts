@@ -207,7 +207,8 @@ export const decideMemoryMerge = async (
         AND successor.private_to_agent_id IS NOT DISTINCT FROM $6::uuid
     ) SELECT t.id FROM thoughts t JOIN replacements r ON r.id = t.id
       WHERE memory_thought_is_active(t) ORDER BY t.id LIMIT 1`,
-    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId, input.privateToAgentId ?? null])
+    [input.supersedes, input.organizationId, input.teamId,
+      input.audienceType, input.audienceId, input.privateToAgentId ?? null])
     const held = named.rows[0] as { id: string } | undefined
     if (held) return { action: 'supersede', thoughtId: held.id }
   }
@@ -219,7 +220,8 @@ export const decideMemoryMerge = async (
          AND metadata->>'card_slot' = $5 AND memory_thought_is_active(t)
          AND private_to_agent_id IS NOT DISTINCT FROM $6::uuid
        ORDER BY created_at DESC LIMIT 1`,
-      [input.organizationId, input.teamId, input.audienceType, input.audienceId, input.cardSlot, input.privateToAgentId ?? null],
+      [input.organizationId, input.teamId, input.audienceType,
+        input.audienceId, input.cardSlot, input.privateToAgentId ?? null],
     )
     const held = slot.rows[0] as { id: string } | undefined
     if (held) return { action: 'supersede', thoughtId: held.id }

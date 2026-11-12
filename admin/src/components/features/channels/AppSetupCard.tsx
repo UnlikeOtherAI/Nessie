@@ -84,7 +84,9 @@ export const AppSetupCard = ({
     if (!requestId) return
     setBlockedAuthorizationUrl(null)
     setBeginFailed(false)
-    begin.mutate({ catalogEntryId, requestId }, { onError: () => setBeginFailed(true), onSuccess: openSignIn, onSettled: () => begin.reset() })
+    begin.mutate({ catalogEntryId, requestId }, {
+      onError: () => setBeginFailed(true), onSuccess: openSignIn, onSettled: () => begin.reset(),
+    })
   }
 
   return (

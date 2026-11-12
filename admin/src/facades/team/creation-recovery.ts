@@ -63,7 +63,9 @@ export const finishCreation = (context: TeamContentContext, id: string): void =>
 
 const inFlight = new Map<string, Promise<unknown>>()
 /** The rail and phone header can mount the same recovery doorway together. */
-export const runCreationOnce = async <T>(context: TeamContentContext, id: string, work: () => Promise<T>): Promise<T> => {
+export const runCreationOnce = async <T>(
+  context: TeamContentContext, id: string, work: () => Promise<T>,
+): Promise<T> => {
   const key = `${context.generation}:${id}`
   const existing = inFlight.get(key)
   if (existing) return existing as Promise<T>
