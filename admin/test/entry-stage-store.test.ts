@@ -111,6 +111,17 @@ test('a departure without a named team keeps the name the stage already has', ()
   store.dispose()
 })
 
+test('a departure that names its team wins over a wait that is still holding, until the page comes back', () => {
+  const store = createEntryStageStore()
+  store.nameAddress(DESIGN)
+  store.hold({ identity: DESIGN })
+  store.depart(SALES)
+  assert.deepEqual(store.getSnapshot().identity, SALES, 'the card names where the document is going')
+  store.arrive()
+  assert.deepEqual(store.getSnapshot().identity, DESIGN, 'a page that came back is this address again')
+  store.dispose()
+})
+
 test('a departure that never happens lets go by itself', async () => {
   const store = createEntryStageStore({ releaseMs: 10 })
   store.depart()

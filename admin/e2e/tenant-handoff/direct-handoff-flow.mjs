@@ -240,7 +240,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     }
     if (scenario === 'first-paint') {
       await page.goto(`${APP}/login`)
-      await page.locator('#root .team-opening__card .team-opening__pending').waitFor()
+      await page.locator('#root .entry-stage .team-opening__mark').waitFor()
       assert.equal(await page.locator('.team-opening[aria-busy="true"]').count(), 1)
       await shot('first-paint')
       return
@@ -271,7 +271,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         return
       }
       await page.locator('.admin-shell').waitFor()
-      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
       assert.deepEqual(counts, { authorize: 1, exchange: 1, switch: 0, redeem: 1, teamRead: 0, address: 0, mint: 0 })
       await page.screenshot({ path: resolve(shots, `direct-handoff-destination-${width}.png`), fullPage: true })
@@ -282,13 +282,13 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     const switching = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/uoa/team')
     await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).click()
     await switching
-    await page.locator('.team-opening-overlay .team-opening__card').waitFor()
+    await page.locator('.entry-stage .team-opening__card').waitFor()
     await shot('switch-handoff-opening')
     const switchDocument = documents.length
     releaseExchange()
     await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
     await page.locator('.admin-shell').waitFor()
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     assert.deepEqual(documents.slice(switchDocument), [`${TENANT}/design/channels`])
     assert.deepEqual(counts, { authorize: 0, exchange: 0, switch: 1, redeem: 1, teamRead: 0, address: 0, mint: 0 })
     await page.screenshot({ path: resolve(shots, `switch-handoff-destination-${width}.png`), fullPage: true })
