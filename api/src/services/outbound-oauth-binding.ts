@@ -5,7 +5,7 @@ import { AuthorizedActionContextSchema, captureActorAuthorityReference, type Aut
 import { captureSavedActorAuthority, prepareSavedActorAuthority, openSecret, sealSecret, stableJsonStringify,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 
-const PURPOSE = 'outbound-oauth-callback'
+const PURPOSE = 'outbound-oauth-callback-v2'
 export const OAUTH_BINDING_TTL_MS = 10 * 60_000
 export const bindingDigest = (value: string): string => createHash('sha256').update(value).digest('base64url')
 const validSecret = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value)
@@ -59,12 +59,20 @@ export const bindOutboundOAuth = async (
 }
 
 export type OAuthCallbackQuery = { state: string; code?: string; error?: string }
+type StagedCallback = { query: OAuthCallbackQuery; proof: string }
 const load = async (deps: OAuthBindingDeps, state: string, callbackPath: string) => {
   const row = await deps.prisma.outboundOAuthBinding.findUnique({ where: { id: bindingDigest(state) } })
   if (!row || row.callbackPath !== callbackPath || row.claimedAt || row.expiresAt <= new Date()) {
     throw new OAuthBindingError()
   }
   return row
+}
+const readStaged = (deps: OAuthBindingDeps, row: Awaited<ReturnType<typeof load>>, state: string): StagedCallback => {
+  if (!row.callbackCiphertext || !row.proofHash || !deps.encryptionKeyRing) throw new OAuthBindingError()
+  const value = JSON.parse(openSecret(deps.encryptionKeyRing, row.callbackCiphertext, PURPOSE)) as StagedCallback
+  if (value.query?.state !== state || !validSecret(value.proof)
+    || !same(bindingDigest(value.proof), row.proofHash)) throw new OAuthBindingError()
+  return value
 }
 const requireOriginal = async (deps: OAuthBindingDeps, row: Awaited<ReturnType<typeof load>>) => {
   const authority = await prepareSavedActorAuthority(deps.prisma, { organizationId: row.organizationId,
@@ -96,12 +104,19 @@ export const admitOutboundOAuthCallback = async (
     if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) throw new OAuthBindingError()
   }
   if (!deps.encryptionKeyRing) throw new OAuthBindingError()
-  const proof = randomBytes(32).toString('base64url')
+  let proof = randomBytes(32).toString('base64url')
   const saved = await deps.prisma.outboundOAuthBinding.updateMany({
     where: { id: row.id, claimedAt: null, proofHash: null, expiresAt: { gt: new Date() } },
-    data: { proofHash: bindingDigest(proof), callbackCiphertext: sealSecret(deps.encryptionKeyRing, JSON.stringify(query), PURPOSE) },
+    data: { proofHash: bindingDigest(proof),
+      callbackCiphertext: sealSecret(deps.encryptionKeyRing, JSON.stringify({ query, proof }), PURPOSE) },
   })
-  if (saved.count !== 1) throw new OAuthBindingError()
+  if (saved.count !== 1) {
+    // A lost GET response must be able to deliver its original result cookie or
+    // native return again. It cannot replace a result or reopen a claimed flow.
+    const staged = readStaged(deps, await load(deps, query.state, callbackPath), query.state)
+    if (stableJsonStringify(staged.query) !== stableJsonStringify(query)) throw new OAuthBindingError()
+    proof = staged.proof
+  }
   if (row.clientChallenge) return 'nessie://auth/callback?' + new URLSearchParams({ kind: 'connection', state: query.state, proof }).toString()
   setProofCookie(reply, cookieName(row.id, secure) + '-result', proof, secure, OAUTH_BINDING_TTL_MS / 1000)
   return null
@@ -135,7 +150,7 @@ export const completeOutboundOAuthBinding = async (
   }
   if (!validSecret(proof) || !row.proofHash || !same(bindingDigest(proof), row.proofHash)
     || !row.callbackCiphertext || !deps.encryptionKeyRing) throw new OAuthBindingError()
-  const query = JSON.parse(openSecret(deps.encryptionKeyRing, row.callbackCiphertext, PURPOSE)) as OAuthCallbackQuery
+  const { query } = readStaged(deps, row, input.state)
   await claim(deps, row)
   if (!row.clientChallenge && browser) {
     setProofCookie(browser.reply, cookieName(row.id, secure), '', secure, 0)

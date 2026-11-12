@@ -66,6 +66,8 @@ dbTest('native callbacks defer exchange until exact original actor presents both
       assert.equal(returned.pathname, '/callback')
       assert.equal(meta.callsTo('exchangeCode').length, 0)
       const proof = returned.searchParams.get('proof')!
+      const repeated = await app.inject({ method: 'GET', url: '/api/comms/meta/callback?code=native-code&state=' + state })
+      assert.equal(String(repeated.headers.location), returned.toString(), 'a lost native return keeps the same proof')
       const payload = { state, verifier, proof }
       const url = '/api/comms/meta/callback/complete'
       for (const bad of [other.inject({ method: 'POST', url, payload }),

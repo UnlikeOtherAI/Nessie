@@ -40,6 +40,9 @@ status reads. Pending responses retain the attempt; one poll runs at a time,
 at most every two seconds (including focus events), bounded by the ten-minute
 expiry. A poll racing delivery of the GET result cookie also stays pending.
 Concurrent tabs cannot overwrite a successful claim with the loser's refusal.
+If the GET response carrying the result cookie or native return is lost,
+repeating that exact callback restores its original proof from encrypted staging.
+A different result, expired binding or already claimed flow cannot replace it.
 Ordinary bearer renewal
 does not change the saved identity or assurance. No bearer is persisted in
 these records. Apps reconnect does not treat an old active credential as

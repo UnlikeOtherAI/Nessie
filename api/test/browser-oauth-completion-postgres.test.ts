@@ -58,9 +58,22 @@ for (const path of ['/api/mcp/oauth/callback', '/api/comms/connections/google/ca
           assert.equal(exchanges, denied ? 1 : 0, 'GET never reaches the provider exchange')
           assert.equal(denials, 0, 'denial is staged too')
           const cookie = initialCookie + '; ' + cookies(staged.headers['set-cookie'])
+          // Discarded GET response: only the initiating cookie remains. A
+          // repeated identical callback restores the same result proof.
+          const repeats = await Promise.all([0, 1].map(() => app.inject({
+            method: 'GET', url: path + '?' + query, headers: { cookie: initialCookie },
+          })))
+          for (const repeated of repeats) {
+            assert.equal(repeated.statusCode, 200)
+            assert.equal(cookies(repeated.headers['set-cookie']), cookies(staged.headers['set-cookie']))
+          }
+          const replaced = new URLSearchParams({ state, code: 'replacement-result' })
+          assert.equal((await app.inject({ method: 'GET', url: path + '?' + replaced,
+            headers: { cookie: initialCookie } })).statusCode, 400)
           const before = await fixture.prisma.outboundOAuthBinding.findUniqueOrThrow({ where: { id: bindingDigest(state) } })
           assert.ok(before.callbackCiphertext)
           assert.ok(!before.callbackCiphertext.includes('provider-result'))
+          assert.ok(!before.callbackCiphertext.includes(cookies(staged.headers['set-cookie']).split('=')[1]!))
           assert.equal(before.claimedAt, null)
           for (const switched of ['account', 'team', 'assurance'] as const) {
             mode = switched
