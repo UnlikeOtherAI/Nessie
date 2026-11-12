@@ -48,6 +48,7 @@
   "dev": {
     "title": "Seuraa ja vastaa Devissä",
     "intro": "<strong>Dev</strong> listaa koodaustyön jokaisella koneella, johon pääset: agenttien aloittamat työt ja ne, jotka aloitit itse. Avaa sessio nähdäksesi sen keskustelun ja tavallisen komentoikkunan osalta sen elävän näkymän.",
+    "first": "Kunnes kone on yhdistetty, Dev näyttää yhden näkymän, joka kertoo sen, ja painikkeen kohtaan <strong>Ylläpito › Koneet</strong>. Siellä asennat Nessie Computerin ja lisäät koneesi.",
     "sections": "Listassa on neljä osaa. <strong>Koneet</strong> näyttää jokaisen koneen ja sen, kuinka suuri osa työstäsi on siinä; avaa yksi nähdäksesi sen lukemat ja omilla koneillasi Claude Coden ja Codexin rajat. <strong>Aktiiviset sessiot</strong> on se, mikä käy, ja siellä ensin kaikki, mikä tarvitsee sinua. <strong>Lepäävät sessiot</strong> ja <strong>Päättyneet sessiot</strong> alkavat taitettuina.",
     "rollout": "Dev tavoittaa tiimejä vaiheittain. Jos et vielä näe sitä sivupalkissasi, avaa <strong>Ylläpito › Koneet</strong>, valitse kone ja sitten <strong>Sessiot → Seuraa</strong>: se on sama sivu samoilla painikkeilla."
   },

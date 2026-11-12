@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Dev says how to connect a computer, and Add a computer matches the app",
+  "changes": [
+    "Dev shows one screen when no computer is connected: what Dev is for, that it needs a machine running Nessie Computer, and a button to Admin › Computers. It replaces an empty monitor drawn in the wrong typeface.",
+    "The Dev menu leaves out session sections until a computer is connected. Failing CI shows the same kind of screen, with a button to Admin › Apps and connections, while GitHub is not connected.",
+    "Add a computer names the buttons Nessie Computer really has (Add another team, Own Nessie server, Open Nessie to finish) in every language, and the command nessie-computer add.",
+    "Its first step asks about your machine, links the installation guide for the app and the command line, and the steps strip shows five steps instead of six.",
+    "The Computers page shows a server address only where an organisation runs its own Nessie."
+  ]
+}

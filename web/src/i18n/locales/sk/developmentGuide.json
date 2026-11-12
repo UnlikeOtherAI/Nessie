@@ -48,6 +48,7 @@
   "dev": {
     "title": "Sledujte a odpovedajte v Dev",
     "intro": "<strong>Dev</strong> vypisuje programátorskú prácu na každom počítači, ku ktorému máte prístup: prácu, ktorú agenti spustili, a prácu, ktorú ste spustili sami. Otvorte reláciu a uvidíte jej konverzáciu, a pri obyčajnom okne príkazov jeho živú obrazovku.",
+    "first": "Kým nie je pripojený žiadny počítač, Dev zobrazuje jedinú obrazovku, ktorá to hovorí, s tlačidlom do <strong>Admin › Počítače</strong>. Tam nainštalujete Nessie Computer a pridáte svoj stroj.",
     "sections": "Zoznam má štyri časti. <strong>Počítače</strong> ukazuje každý stroj a to, koľko vašej práce na ňom beží; otvorte ho a uvidíte jeho odčítania a na vlastných počítačoch aj limity Claude Code a Codex. <strong>Aktívne relácie</strong> sú to, čo beží, s čímkoľvek, čo potrebuje najprv vás. <strong>Nečinné relácie</strong> a <strong>Ukončené relácie</strong> sa spúšťajú zložené.",
     "rollout": "Dev sa postupne sprístupňuje tímom. Ak ho ešte nevidíte vo svojom bočnom paneli, otvorte <strong>Admin › Počítače</strong>, vyberte počítač a potom <strong>Relácie → Sledovať</strong>: je to tá istá stránka, s rovnakými tlačidlami."
   },

@@ -48,6 +48,7 @@
   "dev": {
     "title": "Pratite i odgovarajte u Dev",
     "intro": "<strong>Dev</strong> prikazuje posao programiranja na svakom računalu do kojeg dopirete: poslove koje su pokrenuli agenti i poslove koje ste sami pokrenuli. Otvorite sesiju da vidite njezin razgovor i, za običan prozor naredbi, njezin zaslon uživo.",
+    "first": "Dok se ne poveže računalo, Dev prikazuje jedan zaslon koji to kaže, s gumbom za <strong>Administracija › Računala</strong>. Ondje instalirate Nessie Computer i dodajete svoj stroj.",
     "sections": "Popis ima četiri dijela. <strong>Računala</strong> prikazuje svaki stroj i koliki je dio vašeg posla na njemu; otvorite jedan za njegova očitanja i, na vlastitim računalima, ograničenja Claude Codea i Codexa. <strong>Aktivne sesije</strong> su ono što radi, s onim što prvo treba vas. <strong>Neaktivne sesije</strong> i <strong>Završene sesije</strong> počinju sklopljene.",
     "rollout": "Dev se uvodi timovima u fazama. Ako ga još ne vidite u bočnoj traci, otvorite <strong>Administracija › Računala</strong>, odaberite računalo, zatim <strong>Sesije → Prati</strong>: to je ista stranica, s istim gumbima."
   },
