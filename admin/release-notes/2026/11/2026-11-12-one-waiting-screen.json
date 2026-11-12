@@ -3,12 +3,11 @@
   "title": "One waiting screen on the way into a team, and a shorter sign-in",
   "changes": [
     "Signing in and switching team now show one waiting screen from start to finish. The card keeps one shape: the team’s picture, its name and the status line each have a place before they are known, and fill in once they are. It no longer swaps the organisation’s picture for the team’s, shows a Sign in button during an ordinary wait, or says “Opening your team…” to a visitor who is not signed in.",
-    "Picking a team names that team on the waiting screen, and the name stays until the browser leaves. It no longer flips to the team you are leaving.",
     "Signing in from nessie.works/login goes to your team’s own address as soon as sign-in finishes. The shared address no longer loads the app first and then asks for the team’s address and a pass to it.",
     "Once the browser has been sent to a team’s address, the page it is leaving stops loading that team’s data in the background.",
     "A tenant’s sign-in door, an organisation’s list of your teams and the pages that say an address could not be opened use the same card as the waiting screen.",
     "If a wait runs longer than eight seconds on a tenant address, Sign in appears on the waiting screen. After thirty seconds the page says what happened and offers Try again, as before.",
     "The waiting screen follows your system’s light or dark setting, so a dark desktop no longer flashes white while a team opens.",
-    "On the Windows and Linux desktop apps the window’s drag area, controls and resize edges stay within reach on every waiting screen."
+    "On the Windows and Linux desktop apps the window’s drag area, controls and resize edges stay within reach while the waiting screen is up, once the app has loaded."
   ]
 }

@@ -4,8 +4,12 @@ import { teamKey, type Team } from '../../lib/teams'
 
 export type TeamDeparture = 'document' | 'route'
 
-/** The selected row owns this card until navigation, failure or browser Back. */
-export const useTeamOpening = () => {
+/**
+ * The selected row owns this card until navigation, failure or browser Back.
+ * `departing` is whether the document has been told to leave: a departure the
+ * browser never made ends the opening, so the screen comes back.
+ */
+export const useTeamOpening = (departing = false) => {
   const [openingTeam, setOpeningTeam] = useState<{ key: string; name: string; imageUrl: string | null } | null>(null)
   const pending = useRef(false)
   const generation = useRef(0)
@@ -39,5 +43,10 @@ export const useTeamOpening = () => {
       generation.current += 1
     }
   }, [clear])
+  const wasDeparting = useRef(false)
+  useEffect(() => {
+    if (wasDeparting.current && !departing) clear()
+    wasDeparting.current = departing
+  }, [clear, departing])
   return { openingTeam, begin, complete, isCurrent }
 }

@@ -53,7 +53,8 @@ const sameIdentity = (left: EntryIdentity | null, right: EntryIdentity | null): 
  * to name a team names it for all of them: the row somebody picked is not
  * replaced by the address they are leaving. Once a wait has put the status
  * into words they stay. A wait with nothing to add takes nothing away. Both
- * are forgotten once the stage has come down.
+ * are forgotten once the stage starts to come down, so a wait that begins
+ * while the card is still fading is a new one.
  */
 export const createEntryStageStore = <Actions>(options: { releaseMs?: number } = {}) => {
   const holds = new Map<number, EntryHoldOptions<Actions>>()
@@ -129,12 +130,15 @@ export const createEntryStageStore = <Actions>(options: { releaseMs?: number } =
     },
     /** The document is showing again: a restored page, or a departure that never happened. */
     arrive,
-    /** The stage has come down; the next wait starts with nothing said. */
+    /**
+     * No wait took the stage up again and it is coming down: the next wait
+     * starts with nothing said. The snapshot is left alone, so the card fades
+     * saying what it said.
+     */
     settle: (): void => {
-      if (snapshot.held || (!named && !worded)) return
+      if (holds.size > 0 || departing) return
       named = null
       worded = false
-      publish()
     },
     /** Stops the departure clock. Holds and subscribers are their owners' to release. */
     dispose: stopReleaseTimer,

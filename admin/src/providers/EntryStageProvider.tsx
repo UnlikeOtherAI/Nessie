@@ -34,6 +34,17 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
   useLayoutEffect(() => {
     if (store.getSnapshot() !== snapshot) resync()
   })
+  // Whatever is beneath a held stage cannot be seen, so it cannot be used: no
+  // pointer, no keyboard focus, nothing for a screen reader to find. Set as
+  // the store changes rather than a render later: an overlay that closes with
+  // a wait hands focus back in that commit's effects, and the screen it hands
+  // it to must already take it.
+  const covered = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const cover = () => { covered.current?.toggleAttribute('inert', store.getSnapshot().held) }
+    cover()
+    return store.subscribe(cover)
+  }, [store])
   useEffect(() => {
     // A document restored from the page cache is showing again, not leaving.
     const restored = (event: PageTransitionEvent) => { if (event.persisted) store.arrive() }
@@ -45,9 +56,7 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
   }, [store])
   return (
     <EntryStageContext.Provider value={store}>
-      {/* Whatever is beneath a held stage cannot be seen, so it cannot be used:
-          no pointer, no keyboard focus, nothing for a screen reader to find. */}
-      <div className="contents" inert={snapshot.held}>{children}</div>
+      <div className="contents" ref={covered}>{children}</div>
       <EntryStageSurface held={snapshot.held} identity={snapshot.identity} worded={snapshot.worded}
         actions={snapshot.actions} departing={snapshot.departing} onSettled={store.settle} />
     </EntryStageContext.Provider>

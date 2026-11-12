@@ -146,9 +146,12 @@ reload may authorize again automatically. Every case rejects session revocation
 requests, including logout and `DELETE /api/auth/*`, and asserts zero attempts.
 
 Successful journeys hold the incoming tenant redemption long enough to capture
-`tenant-opening` at both widths. The known handoff shows “Opening your team…”
-without a Sign in button, a completion message or a mounted app. Targeted provider
-completion uses the same opening text. These holds cover the canonical entry,
+`tenant-opening` at both widths. The known handoff shows the waiting card
+without words, a Sign in button, a completion message or a mounted app: the
+session is still being restored, above the appearance boundary. Targeted
+provider completion says “Opening your team…” on the same card. The journeys
+wait for the card's status region, which only the app draws; `index.html`'s
+first paint has the card without it. These holds cover the canonical entry,
 provider exchange where required, admitted handoff and destination redemption;
 the final app and reload are captured after the holds release.
 

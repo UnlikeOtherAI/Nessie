@@ -212,7 +212,8 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
   so regaining focus on the way out cannot pull the session back onto the
   address being left. A document restored from the page cache carries on as
   it was. One the browser has not left after eight seconds offers Try again,
-  and after 30 seconds carries on as it was.
+  and after 30 seconds carries on as it was: the picked team's opening ends
+  with the departure, so the screen comes back.
 - A redeemed proof's `tenantTeam` is written into
   `tenantHostKeys.team(hostname, teamPath)` before the session applies, so the
   gate's `useTenantTeam` is already answered. A portal redemption carries none
@@ -532,8 +533,9 @@ records where it sits on the layer scale.
   knows it from the person's own directory — the row that was picked, the
   target of a reauthorisation or an invitation, the team this address opens —
   and never the organisation as a stand-in. The first name stays until the
-  stage comes down: a later wait cannot replace the team somebody picked with
-  the address they are leaving. Nothing is remembered between documents or
+  stage starts to come down: a later wait cannot replace the team somebody
+  picked with the address they are leaving, and a wait that begins while the
+  card is still fading is a new one. Nothing is remembered between documents or
   between people, so a signed-out visitor is never told which team an address
   opens, and a team's own address shows its name only once the session that
   proves it has been restored.
@@ -542,12 +544,15 @@ records where it sits on the layer scale.
   picked team, the tenant gate, the shell. The host lookup and the appearance
   boundary hold it without words, because the visitor may be signed out and
   their language is still being resolved. Words that were shown stay until
-  the stage comes down. A screen reader hears them from the stage's own live
-  region.
-- **Out of reach beneath.** What the stage covers is inert. A picked team also
-  opens the blocking overlay that owns focus over the screen it was picked on
-  and returns focus there if the switch is refused
-  (`admin/src/layouts/admin-shell/TeamOpeningOverlay.tsx`). The undecorated
+  the stage starts to come down. A screen reader hears them from the stage's
+  own live region.
+- **Out of reach beneath.** What the stage covers is inert, from the moment a
+  wait holds it to the moment the last one lets go. A picked team also opens
+  the blocking overlay that owns focus over the screen it was picked on and
+  returns focus there if the switch is refused
+  (`admin/src/layouts/admin-shell/TeamOpeningOverlay.tsx`). That overlay
+  closes once the document is leaving, so the card's Try again is within
+  reach of the keyboard if the browser never goes. The undecorated
   desktop window's frame wraps the stage, so its drag area, controls and
   resize edges keep working.
 - **One way out, late.** A wait shows no button for eight seconds. After that a
@@ -555,9 +560,9 @@ records where it sits on the layer scale.
   offers Try again; the 30-second timeouts replace the wait with the refusal
   card, which carries Try again.
 
-Doors and refusals are pages, not waits. They use the same card, in the same
-place, in the current palette: what a wait ends in changes what the card
-holds, and on a tenant's own page its colours.
+Doors and refusals are pages, not waits. They use the same card in the
+current palette: what a wait ends in changes what the card holds, and on a
+tenant's own page its colours.
 
 ## The landing lists the teams you are signed into
 

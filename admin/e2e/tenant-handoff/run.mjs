@@ -276,7 +276,7 @@ const run = async (browser, scenario, width) => {
           : null
         await page.goto(`${TENANT}${path}`)
         // Restoration is still running, so the wait has no words yet: the card is what is up.
-        await page.locator('.entry-stage .team-opening__card').waitFor()
+        await page.locator('.entry-stage [role="status"]').waitFor({ state: 'attached' })
         if (!before) {
           // An ordinary wait shows no button; the tenant's sign-in appears once it has run long.
           assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)

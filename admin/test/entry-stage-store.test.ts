@@ -36,11 +36,14 @@ test('the first wait to name a team names it until the stage has come down', () 
   switcher.release()
   assert.deepEqual(store.getSnapshot().identity, SALES, 'the name outlives the wait that supplied it')
   gate.release()
-  assert.deepEqual(store.getSnapshot().identity, SALES, 'and stays through the fade')
+  assert.deepEqual(store.getSnapshot().identity, SALES, 'and stays through the grace')
+  const fading = store.getSnapshot()
   store.settle()
+  assert.equal(store.getSnapshot(), fading, 'the card fades saying what it said')
+  // A wait that begins while it fades is a new one, and starts unnamed.
+  const next = store.hold()
   assert.equal(store.getSnapshot().identity, null)
-  // The next wait in the same document starts unnamed.
-  store.hold({ identity: DESIGN })
+  next.update({ identity: DESIGN })
   assert.deepEqual(store.getSnapshot().identity, DESIGN)
 })
 
@@ -64,15 +67,28 @@ test('the status is put into words once a wait has words for it, and then stays'
   assert.equal(store.getSnapshot().worded, true, 'a wordless wait takes nothing away')
   lookup.release()
   store.settle()
-  assert.equal(store.getSnapshot().worded, false)
+  store.hold({ wordless: true })
+  assert.equal(store.getSnapshot().worded, false, 'the next wait has to find its own words')
 })
 
-test('settling a stage that is still held changes nothing', () => {
+test('a stage that is still held, or leaving, does not settle', () => {
   const store = newStore()
-  store.hold({ identity: DESIGN })
+  const picked = store.hold({ identity: DESIGN })
+  // A grace that ran out just as the next gate took the wait up.
   store.settle()
+  store.hold({ identity: SALES, wordless: true })
   assert.deepEqual(store.getSnapshot().identity, DESIGN)
   assert.equal(store.getSnapshot().worded, true)
+
+  const leaving = newStore()
+  const row = leaving.hold({ identity: SALES })
+  leaving.depart()
+  row.release()
+  leaving.settle()
+  leaving.hold({ identity: DESIGN })
+  assert.deepEqual(leaving.getSnapshot().identity, SALES, 'a departure keeps the team it is leaving for')
+  picked.release()
+  leaving.dispose()
 })
 
 test('only the newest wait that offers a way out supplies it', () => {
