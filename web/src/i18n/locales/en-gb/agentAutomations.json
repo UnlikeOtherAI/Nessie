@@ -97,7 +97,7 @@
       "In Nessie <strong>Apps</strong>, connect a project-shared read-only Sentry integration token and grant the agent its reviewed read tools. In the agent’s <strong>Access</strong> tab, enable <strong>Read Ticket</strong> and <strong>Update Ticket</strong>. Use a channel of the destination project and tell the agent to preserve the existing description when appending findings."
     ],
     "limits": "Each Sentry issue gets one ticket and initial analysis. Repeat events update its receipt without another model run; regressions allow one follow-up per issue per UTC day. Human changes to the ticket stay in place. Many distinct issues can still cause many analyses, so use your agent and team spending controls where needed.",
-    "recovery": "Check delivery history on the trigger if a ticket does not appear. Restore access or repair its destination and the saved delivery can retry. Test from Sentry; Run now is unavailable. To rotate the secret, paste the replacement and press Save client secret. The saved secret is never shown again."
+    "recovery": "Check delivery history on the trigger if a ticket does not appear. Restore access or repair its destination and the saved delivery can retry. Test from Sentry; Run now is unavailable. To rotate the secret, paste the replacement and press Save client secret. The saved secret is encrypted in storage and is never shown again."
   },
   "boardResearch": {
     "title": "Research one company at a time from a board",

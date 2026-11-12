@@ -125,6 +125,7 @@ export const DEFAULT_UPSTREAM_PACING: UpstreamPacing = {
  */
 export const drawUpstreamCeilingMs = (
   pacing: UpstreamPacing = DEFAULT_UPSTREAM_PACING,
+  renewLease?: () => Promise<void>,
 ): number => {
   const spread = Math.max(0, pacing.maxCeilingMs - pacing.minCeilingMs)
   return pacing.minCeilingMs + Math.floor(Math.random() * spread)
@@ -340,6 +341,7 @@ export const awaitUpstreamSlot = async (
   const hardCeilingAt = startedAt + ceilingMs * pacing.hardCeilingMultiple
   let announcedCeiling = false
   for (;;) {
+    await renewLease?.()
     const slot = await tryUpstreamSlot(store, organizationId)
     if (slot.admitted) {
       return {
@@ -351,7 +353,7 @@ export const awaitUpstreamSlot = async (
 
     const beforeCeiling = Date.now()
     if (beforeCeiling < ceilingAt) {
-      await sleep(Math.min(slot.retryInMs, ceilingAt - beforeCeiling))
+      await sleep(Math.min(slot.retryInMs, ceilingAt - beforeCeiling, 30_000))
       continue
     }
 
@@ -382,7 +384,7 @@ export const awaitUpstreamSlot = async (
       )
       return { mode: 'hard-ceiling', waitedMs: afterOvershoot - startedAt, windowStartMs: null }
     }
-    await sleep(Math.min(overshoot.retryInMs, hardCeilingAt - afterOvershoot))
+    await sleep(Math.min(overshoot.retryInMs, hardCeilingAt - afterOvershoot, 30_000))
   }
 }
 

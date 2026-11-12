@@ -1,3 +1,4 @@
+import { openTriggerSigningSecret } from '@nessie/team-admin/trigger-signing-secret'
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -20,7 +21,7 @@ import { resolveTriggerFireReadiness } from '../services/trigger-shared.js'
 import type { RouteDeps } from './types.js'
 
 // --- sp-webhook: HMAC signature verification ---------------------------------
-// When a webhook trigger carries a `signingSecret`, the intake endpoint requires
+// When a webhook trigger carries a signing credential, the intake endpoint requires
 // a valid `X-Nessie-Signature` over the RAW request body (HMAC-SHA256) instead
 // of the bearer-key check. A `sha256=` prefix is accepted (GitHub-compatible).
 // The comparison itself is `@nessie/runtime`'s shared verifier — this used to
@@ -158,13 +159,14 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     // `@nessie/team-admin` own, so the lookup is an equality on that JSON path
     // served by the partial expression index added in
     // `20260907120000_agent_trigger_webhook_key_index`. A trigger holding a
-    // `signingSecret` is excluded here exactly as before: it MUST use the
+    // signing credential (legacy or encrypted) is excluded here: it MUST use the
     // HMAC-signed endpoint below and bearer-key auth is never accepted for it.
     const matched = await prisma.$queryRaw<Array<{ id: string }>>`
       SELECT "id"
       FROM "agent_triggers"
       WHERE "type" = 'webhook'::"AgentTriggerType"
         AND "signing_secret" IS NULL
+        AND "signing_secret_ciphertext" IS NULL
         AND "config" ->> 'apiKey' = ${apiKey}
       LIMIT 1
     `
@@ -179,7 +181,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
   })
 
   // sp-webhook: HMAC-signed intake. The trigger is identified by path so its
-  // `signingSecret` can be resolved and the signature verified against it.
+  // signing credential can be decrypted and the signature verified against it.
   app.post(
     '/api/triggers/:triggerId/webhook',
     { config: { public: true } },
@@ -192,16 +194,16 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       const { triggerId } = request.params as { triggerId: string }
       const trigger = await prisma.agentTrigger.findFirst({
         where: { id: triggerId, type: 'webhook' },
-        select: { id: true, signingSecret: true, config: true },
+        select: { id: true, signingSecretCiphertext: true, config: true },
       })
 
-      if (!trigger || !trigger.signingSecret) {
+      if (!trigger || !trigger.signingSecretCiphertext) {
         sendApiError(reply, 404, 'WEBHOOK_TRIGGER_NOT_FOUND', 'Signed webhook trigger not found')
         return reply
       }
 
       const sentry = readSentryWebhookSettings(trigger.config)
-      if (!verifySignedWebhookRequest(request, trigger.signingSecret, sentry !== null)) {
+      if (!verifySignedWebhookRequest(request, openTriggerSigningSecret(trigger.signingSecretCiphertext), sentry !== null)) {
         sendApiError(reply, 401, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature is missing or invalid')
         return reply
       }

@@ -14,8 +14,28 @@
  */
 
 import { randomUUID } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntry } from '@nessie/db'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
+
+/** The receipt and chain entry commit together, so replay can repair failed delivery. */
+export const deliverAutomaticGrantAudit = async (prisma: PrismaClient, grantId: string): Promise<void> => {
+  await prisma.$transaction(async (tx) => {
+    const claimed = await tx.automaticMembershipGrant.updateMany({
+      where: { id: grantId, outcome: 'granted', auditDeliveredAt: null, auditIntent: { not: Prisma.DbNull } },
+      data: { auditDeliveredAt: new Date() },
+    })
+    if (claimed.count !== 1) return
+    const grant = await tx.automaticMembershipGrant.findUniqueOrThrow({
+      where: { id: grantId }, include: { rule: { include: { domain: { select: { organizationId: true } } } } },
+    })
+    await writeAuditEntryInTransaction(tx, {
+      action: 'organization.automatic_membership.grant_issued', actorId: 'automatic-membership',
+      actorType: 'system', organizationId: grant.rule.domain.organizationId, outcome: 'success',
+      requestId: grant.id, resourceId: grant.ruleId, resourceType: 'automatic_membership_rule',
+      metadata: grant.auditIntent as Prisma.InputJsonValue,
+    })
+  })
+}
 
 export type AutomaticMembershipAuditAction =
   | 'organization.automatic_membership.dns_checked'

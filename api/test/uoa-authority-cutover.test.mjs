@@ -115,6 +115,10 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     const nonCrm = await prisma.productTeamEnablement.create({ data: {
       organizationId: organization.id, teamId: team.id, productSlug: 'deep-water', metadata: crmMetadata,
     } })
+    const archivedAt = new Date()
+    await prisma.project.update({ where: { id: project.id }, data: { archivedAt } })
+    await assert.rejects(prisma.message.update({ where: { id: missed.id }, data: { content: 'Ordinary edit' } }),
+      /PROJECT_ARCHIVED/)
     const scope = { organizationIds: [organization.id] }
     let report = await inventoryUoaAuthority(prisma, scope)
     assert.equal(JSON.stringify(report).includes(originalProofId), false)
@@ -177,6 +181,14 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.ok(report.directMessages.every(row => row.needsNormalization))
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 0 }), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
+    await assert.rejects(prisma.$executeRaw`SELECT normalize_uoa_copied_label('messages', ${missed.id}::uuid,
+      ${'0'.repeat(64)}, 'Missed call', ${report.digest})`, /UOA_CLEANUP_ROW_CHANGED/)
+    await assert.rejects(prisma.$transaction(async tx => {
+      await tx.uoaArchiveCleanupReceipt.create({ data: { relationName: 'messages', rowId: missed.id,
+        beforeDigest: report.missedCalls.find(row => row.id === missed.id).contentDigest,
+        reviewedDigest: report.digest, normalizedValue: 'Missed call' } })
+      await tx.message.update({ where: { id: missed.id }, data: { content: 'Missed call', metadata: { unrelated: true } } })
+    }), /PROJECT_ARCHIVED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest)
     assert.deepEqual((await prisma.productTeamEnablement.findUniqueOrThrow({ where: { id: crm.id } })).metadata, crmMetadata)
     assert.deepEqual((await prisma.productIntegrationRun.findUniqueOrThrow({
@@ -238,6 +250,18 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.deepEqual(after.principals[0].ownedFieldsPresent, [])
     const repeated = await applyUoaAuthorityCutover(prisma, scope, after.digest, { readerVersion: 1 })
     assert.equal(repeated.beforeDigest, repeated.afterDigest)
+    assert.equal((await prisma.project.findUniqueOrThrow({ where: { id: project.id } })).archivedAt.getTime(),
+      archivedAt.getTime(), 'cleanup leaves archive state untouched')
+    await assert.rejects(prisma.message.update({ where: { id: missed.id }, data: { content: 'Ordinary edit' } }),
+      /PROJECT_ARCHIVED/)
+    await assert.rejects(prisma.channel.update({ where: { id: direct.id }, data: { label: 'Ordinary rename' } }),
+      /PROJECT_ARCHIVED/)
+    const receipts = await prisma.uoaArchiveCleanupReceipt.findMany({ where: {
+      rowId: { in: [missed.id, direct.id, group.id, legacySelf.id] } } })
+    assert.equal(receipts.length, 4)
+    assert.ok(receipts.every(row => row.consumed))
+    assert.equal(receipts.find(row => row.rowId === missed.id).reviewedDigest, report.digest)
+    await prisma.project.update({ where: { id: project.id }, data: { archivedAt: null } })
     const unknown = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
       projectId: project.id, type: 'dm', label: 'Private person', members: { create: { userId: user.id } } } })
     const unclassified = await inventoryUoaAuthority(prisma, scope)
@@ -249,6 +273,11 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.ok(conflict.conflicts.some(row => row.code === 'LOCAL_CREDENTIAL_ON_UOA_PRINCIPAL'))
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, conflict.digest, { readerVersion: 1 }), /INVENTORY_CONFLICTS/)
   } finally {
+    await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { archivedAt: null } })
+    const channels = await prisma.channel.findMany({ where: { organizationId: organization.id }, select: { id: true } })
+    const messages = await prisma.message.findMany({ where: { thread: { channel: { organizationId: organization.id } } },
+      select: { id: true } })
+    await prisma.uoaArchiveCleanupReceipt.deleteMany({ where: { rowId: { in: [...channels, ...messages].map(row => row.id) } } })
     await prisma.queueJob.deleteMany({ where: {
       payload: { path: ['organizationId'], equals: organization.id },
       topic: { in: ['deep_water.brief.action', 'unrelated.fixture'] },

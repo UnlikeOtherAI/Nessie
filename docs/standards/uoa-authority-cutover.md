@@ -284,3 +284,5 @@ target authorization creates its own family and original. Legacy no-proof switch
 mechanics do not issue original authority or lend a newer login's proof.
 
 Proof-bearing token exchanges require the explicit `assurance_version: 1` claim before any directory read or custody publication. Missing or unsupported versions fail closed; proof-free legacy exchanges remain proof-free. Database availability and transaction failures while reading or fencing original custody remain retryable and do not become definitive session revocations.
+
+Reviewed normalization of copied missed-call text and human-DM labels in archived projects uses the single-use maintenance receipts in [identity lifecycle recovery](data-lifecycle-recovery.md#archive-safe-reviewed-cleanup); archive status and ordinary write protection remain intact.

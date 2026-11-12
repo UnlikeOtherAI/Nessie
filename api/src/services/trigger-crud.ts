@@ -313,7 +313,7 @@ export const resumeAgentTrigger = async (
       healthReason: true,
       healthRevision: true,
       id: true,
-      signingSecret: true,
+      signingSecretCiphertext: true,
       scopeBoardId: true,
       scopeKind: true,
       scopeRef: true,

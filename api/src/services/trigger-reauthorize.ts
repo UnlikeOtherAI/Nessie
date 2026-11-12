@@ -80,7 +80,7 @@ export const reauthorizeAgentTrigger = async (
     where: { id: input.triggerId },
     select: {
       agentId: true,
-      signingSecret: true,
+      signingSecretCiphertext: true,
       targetThreadId: true,
       config: true,
       enabled: true,

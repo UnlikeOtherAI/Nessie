@@ -1,3 +1,4 @@
+import { openTriggerSigningSecret } from './trigger-signing-secret.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -8,7 +9,7 @@ import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 /** Explicit recovery proves the original human and resolves every destination again. */
 export const sentryTriggerResumeRefusal = async (
   prisma: PrismaClient,
-  input: { agentId: string | null; config: unknown; organizationId: string; signingSecret: string | null;
+  input: { agentId: string | null; config: unknown; organizationId: string; signingSecretCiphertext: string | null;
     targetChannelId: string | null; targetThreadId: string | null; actorContext?: AuthorizedActionContext },
 ): Promise<string | null> => {
   const config = isJsonRecord(input.config) ? input.config : {}
@@ -21,7 +22,8 @@ export const sentryTriggerResumeRefusal = async (
     return 'Reauthorize this Sentry trigger as its original author in its original team before resuming.'
   }
   try {
-    await validateSentryWebhookSettings(prisma, { config, actorContext: actor, signingSecret: input.signingSecret })
+    await validateSentryWebhookSettings(prisma, { config, actorContext: actor, signingSecret: input.signingSecretCiphertext
+      ? openTriggerSigningSecret(input.signingSecretCiphertext) : null })
   } catch (error) {
     if (error instanceof TriggerConfigRefusalError) return error.message
     throw error

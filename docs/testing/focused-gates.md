@@ -970,3 +970,16 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Identity operation and trigger credential recovery
+
+With a dedicated migrated PostgreSQL DATABASE_URL, TZ=UTC and the hosted test
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION / NESSIE_ENCRYPTION_KEY_RING, run
+`pnpm exec turbo run test:data-lifecycle --filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/worker --concurrency=2`.
+This covers overlapping grant leases, audit replay, provisioning response/audit
+failure, archive-safe cleanup, credential migration/rotation and signed intake.
+See [the lifecycle recovery contract](../standards/data-lifecycle-recovery.md)
+for rollout prerequisites and the unresolved upstream idempotency contract.
+Also exercise Create → Retry, sign-in/reconciliation overlap, and a signed Sentry
+event through the existing UI/intake to its ticket on the candidate revision.
+No native build or new browser-only interaction is introduced.

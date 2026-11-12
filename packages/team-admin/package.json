@@ -35,6 +35,14 @@
     "./uoa-billing": {
       "types": "./src/uoa-billing.ts",
       "default": "./dist/uoa-billing.js"
+    },
+    "./trigger-signing-secret": {
+      "types": "./src/trigger-signing-secret.ts",
+      "default": "./dist/trigger-signing-secret.js"
+    },
+    "./uoa-org-provisioning": {
+      "types": "./src/uoa-org-provisioning.ts",
+      "default": "./dist/uoa-org-provisioning.js"
     }
   },
   "scripts": {
@@ -103,7 +111,8 @@
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
     "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts",
-    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts"
+    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts",
+    "test:data-lifecycle": "node --test --test-concurrency=1 --import tsx test/automatic-membership-grant.test.ts test/uoa-org-provisioning.test.ts test/trigger-signing-secret.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
