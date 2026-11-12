@@ -10880,6 +10880,7 @@ model DashboardDataset {
 /// The normalized dataset is retained through DashboardDataset; this row keeps
 /// its origin auditable even if the original upload or article later changes.
 model DashboardSourceMaterial {
+  authorizerOrigin Json? @map("authorizer_origin")
   id                   String   @id @default(uuid()) @db.Uuid
   organizationId       String   @map("organization_id") @db.Uuid
   sourceId             String   @unique @map("source_id") @db.Uuid
@@ -10935,6 +10936,7 @@ model DashboardWidget {
 /// `widgetId` is a loose column deliberately — a snapshot outlives the widget
 /// it came from, because it has already been quoted into a message or a page.
 model DashboardWidgetSnapshot {
+  presentation Json?
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   widgetId       String @map("widget_id") @db.Uuid

@@ -19,7 +19,9 @@ import {
   type DashboardWidgetKind,
 } from '@nessie/schemas'
 import { assertDashboardAccess } from '../access.js'
-import { dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardContentReadable } from './dashboard-source-access.js'
+import { dashboardSourceWhere, assertDashboardSourcesFitAudience, assertDashboardContentReadable,
+  assertDashboardSourceReadable, assertDashboardSourcesReadableForViewer } from './dashboard-source-access.js'
+import { dashboardPresentationForReader } from './dashboard-presentation-read.js'
 import { recordLayoutAutosaveVersion } from './dashboard-layout-versions.js'
 import {
   dashboardTransactionContext,
@@ -62,6 +64,7 @@ const sourceColumns = async (
   context: DashboardContext,
   sourceId: string,
 ) => {
+  await assertDashboardSourceReadable(dashboardTransactionContext(context, tx), sourceId)
   const source = await tx.dashboardDataSource.findFirst({
     where: { ...dashboardSourceWhere(context), id: sourceId },
     select: { outputColumns: true },
@@ -145,12 +148,21 @@ export const applyDashboardDelta = async (
     throw new DashboardServiceError(500, 'DASHBOARD_TRANSACTION_REQUIRED', 'dashboard mutations need a root database client')
   }
   const prisma = context.prisma
-  const admittedContext: DashboardContext = { ...context, sourceAuthorities: new Map() }
+  const admittedContext: DashboardContext = {
+    ...context, sourceAuthorities: new Map(), staticSourceAuthorities: new Map(),
+  }
   const current = await prisma.dashboard.findFirst({ where: {
     id: dashboardId, organizationId: context.actor.organizationId,
   } })
   if (!current) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   await assertDashboardContentReadable(admittedContext, current)
+  const changedSources = delta.operations.flatMap((operation) =>
+    operation.type === 'add_widget' || operation.type === 'update_widget' ? [operation.definition.sourceId]
+      : operation.type === 'set_presentation' ? [
+        ...operation.presentation.filters.map((filter) => filter.sourceId),
+        ...operation.presentation.attributions.map((attribution) => attribution.sourceId),
+      ] : [])
+  await assertDashboardSourcesReadableForViewer(admittedContext, current, [...new Set(changedSources)])
 
   return prisma.$transaction(async (tx) => {
     const transactionContext = dashboardTransactionContext(admittedContext, tx)
@@ -174,7 +186,9 @@ export const applyDashboardDelta = async (
       if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
       await assertDashboardContentReadable(transactionContext, dashboard)
       return { dashboard: { id: dashboard.id, title: dashboard.title, revision: dashboard.revision,
-        layout: dashboard.layout, presentation: dashboard.presentation }, replayed: true }
+        layout: dashboard.layout,
+        presentation: await dashboardPresentationForReader(transactionContext, dashboard.presentation),
+      }, replayed: true }
     }
 
     const before = await tx.dashboard.findFirst({
@@ -289,6 +303,12 @@ export const applyDashboardDelta = async (
           layout = operation.layout
           break
         case 'set_presentation':
+          // Removing a predicate widens a result just as changing its values does.
+          if (canonicalize(presentation.filters) !== canonicalize(operation.presentation.filters)) {
+            for (const filter of presentation.filters) {
+              await assertDashboardSourceReadable(transactionContext, filter.sourceId)
+            }
+          }
           presentation = await assertPresentation(tx, context, operation.presentation)
           break
       }
@@ -318,7 +338,10 @@ export const applyDashboardDelta = async (
         ...presentation.filters.map((filter) => filter.sourceId),
         ...presentation.attributions.map((attribution) => attribution.sourceId),
       ])],
+      false,
     )
+    await assertDashboardSourcesReadableForViewer(transactionContext, before,
+      [...new Set([...widgets.values()].map((widget) => widget.sourceId))])
     const revision = delta.baseRevision + 1
     // Only a person's pure rearrangement collapses; every other write is its own version.
     const autosave = options.versionIntent === 'autosave' && options.authorType === 'user'
@@ -381,7 +404,9 @@ export const applyDashboardDelta = async (
         summary,
       })
       await tx.dashboard.update({ where: { id: dashboardId }, data: { openVersionId }, select: { id: true } })
-      return { dashboard, replayed: false }
+      return { dashboard: { ...dashboard,
+      presentation: await dashboardPresentationForReader(transactionContext, dashboard.presentation),
+      }, replayed: false }
     }
     await tx.dashboardVersion.create({
       data: {
@@ -397,6 +422,8 @@ export const applyDashboardDelta = async (
         summary,
       },
     })
-    return { dashboard, replayed: false }
+    return { dashboard: { ...dashboard,
+        presentation: await dashboardPresentationForReader(transactionContext, dashboard.presentation),
+      }, replayed: false }
   })
 }

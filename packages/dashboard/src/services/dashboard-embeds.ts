@@ -12,72 +12,18 @@
  * but the right to read that quotation is re-resolved live on every view.
  */
 
+import { projectOwningTeamId } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
 import { assertDashboardAccess, resolveDashboardAccess } from '../access.js'
 import type { DashboardContext } from './dashboards.js'
 import { DashboardServiceError } from './dashboards.js'
 import {
-  assertDashboardSourcesReadableForViewer, assertDashboardContentReadable, publicProjectInSelectedTeam,
+  assertDashboardContentReadable,
 } from './dashboard-source-access.js'
 
 export type EmbedMode = 'live' | 'static'
 
-/**
- * Freezes a widget: its validated spec plus the exact dataset behind it, copied
- * so later edits and retention cannot change what was quoted.
- */
-export const freezeWidgetSnapshot = async (
-  context: DashboardContext,
-  input: { widgetId: string; byAgent?: boolean },
-) => {
-  const { prisma, actor } = context
-  await assertDashboardAccess({
-    prisma,
-    membership: context.membership,
-    actor,
-    resource: { type: 'widget', id: input.widgetId },
-    capability: 'view',
-  })
-
-  const widget = await prisma.dashboardWidget.findFirst({
-    where: { id: input.widgetId, organizationId: actor.organizationId },
-    include: {
-      source: { select: { latestDatasetId: true, authorityUserId: true } },
-      dashboard: { select: { projectId: true, presentation: true } },
-    },
-  })
-  if (!widget) {
-    throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
-  }
-  if (!widget.source.latestDatasetId) {
-    throw new DashboardServiceError(
-      409,
-      'DASHBOARD_NO_DATA_TO_FREEZE',
-      'this widget has no data yet, so there is no moment to freeze',
-    )
-  }
-  await assertDashboardContentReadable(context, {
-    id: widget.dashboardId, organizationId: actor.organizationId, ...widget.dashboard,
-  })
-  await assertDashboardSourcesReadableForViewer(context, {
-    id: widget.dashboardId, organizationId: actor.organizationId, projectId: widget.dashboard.projectId,
-  }, [widget.sourceId])
-
-  return prisma.dashboardWidgetSnapshot.create({
-    data: {
-      organizationId: actor.organizationId,
-      widgetId: widget.id,
-      dashboardId: widget.dashboardId,
-      kind: widget.kind,
-      schemaVersion: widget.schemaVersion,
-      spec: widget.spec as Prisma.InputJsonValue,
-      datasetId: widget.source.latestDatasetId,
-      takenByType: input.byAgent ? 'agent' : 'user',
-      takenById: actor.userId,
-      authorityLabel: null,
-    },
-  })
-}
+export { freezeWidgetSnapshot } from './dashboard-snapshot-capture.js'
 
 /**
  * Creates a placement, after proving the actor may both read the resource and
@@ -290,9 +236,13 @@ export const assertDashboardAudienceForChannel = async (
   })
   if (!dashboard) throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
   const channel = await context.prisma.channel.findFirst({
-    where: { id: input.channelId, organizationId: context.actor.organizationId },
+    where: { id: input.channelId, organizationId: context.actor.organizationId, deletedAt: null },
     select: { projectId: true },
   })
+  if (!channel?.projectId || await projectOwningTeamId(context.prisma, channel.projectId)
+    !== context.membership.selectedTeamId) {
+    throw new DashboardServiceError(404, 'DASHBOARD_EMBED_TARGET_FORBIDDEN', 'conversation not found')
+  }
   // Two ways presenting reaches nobody new:
   //
   //   - the room is inside the dashboard's own project, so its readers are
@@ -327,45 +277,8 @@ export const assertDashboardAudienceForChannel = async (
     )
   }
 
-  const materials = await context.prisma.dashboardSourceMaterial.findMany({
-    where: {
-      organizationId: context.actor.organizationId,
-      source: { widgets: { some: { dashboardId: input.dashboardId } } },
-    },
-    select: { accessBasis: true },
-  })
-  for (const material of materials) {
-    const basis = Array.isArray(material.accessBasis) ? material.accessBasis : null
-    if (!basis || basis.length === 0) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        'the source has no verified audience basis',
-      )
-    }
-    // Every consumed source must cover this audience. One broad scope never
-    // declassifies another private scope carried by the same material.
-    const checks = await Promise.all(basis.map(async (scope) => {
-      if (!scope || typeof scope !== 'object') return false
-      const value = scope as { scopeType?: unknown; scopeId?: unknown }
-      return (value.scopeType === 'organization' && value.scopeId === context.actor.organizationId)
-        || (value.scopeType === 'channel' && value.scopeId === input.channelId)
-        || (value.scopeType === 'team' && value.scopeId === context.membership.selectedTeamId
-          && (input.allowOwnerPersonalDm === true || (channel?.projectId
-            && await context.membership.isProjectInSelectedTeam(channel.projectId))))
-        || (value.scopeType === 'project' && typeof value.scopeId === 'string'
-          && (value.scopeId === channel?.projectId || await publicProjectInSelectedTeam(context, value.scopeId)))
-        || (input.allowOwnerPersonalDm === true
-          && value.scopeType === 'user' && value.scopeId === context.actor.userId)
-    }))
-    if (!checks.every(Boolean)) {
-      throw new DashboardServiceError(
-        409,
-        'DASHBOARD_SOURCE_AUDIENCE_MISMATCH',
-        'this conversation is not entitled to every source used by the dashboard',
-      )
-    }
-  }
+  const current = await context.prisma.dashboard.findFirstOrThrow({ where: { id: input.dashboardId } })
+  await assertDashboardContentReadable(context, current)
 }
 
 /**

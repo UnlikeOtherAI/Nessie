@@ -39,34 +39,6 @@ import { runDashboardPresentTool } from './dashboard-presentation.js'
 import { runDashboardTicketDataTool } from './dashboard-ticket-data.js'
 
 
-const recordMaterialBasis = async (
-  runContext: BuiltinToolRuntimeContext,
-  services: DashboardToolServices,
-  sourceIds: string[],
-) => {
-  if (!runContext.consumedSources || sourceIds.length === 0) return
-  const materials = await services.prisma.dashboardSourceMaterial.findMany({
-    where: { sourceId: { in: sourceIds } },
-    select: { accessBasis: true },
-  })
-  for (const material of materials) {
-    if (!Array.isArray(material.accessBasis)) continue
-    for (const scope of material.accessBasis) {
-      if (
-        scope
-        && typeof scope === 'object'
-        && typeof (scope as { scopeId?: unknown }).scopeId === 'string'
-        && typeof (scope as { scopeType?: unknown }).scopeType === 'string'
-      ) {
-        runContext.consumedSources.add({
-          scopeId: (scope as { scopeId: string }).scopeId,
-          scopeType: (scope as { scopeType: string }).scopeType,
-        })
-      }
-    }
-  }
-}
-
 export const runDashboardListTool = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
@@ -266,8 +238,10 @@ export const runDashboardReadTool = async (
     const dashboardContext = await buildDashboardContext(context, services)
     const dashboardId = String(args.dashboardId ?? '')
     const dashboard = await services.getDashboardWithWidgets(dashboardContext, dashboardId)
-    await recordMaterialBasis(context, services, dashboard.widgets.map((widget) => widget.sourceId))
     const conversation = await readDashboardConversationAddress(services, dashboard.id)
+    // Published results belong to the dashboard conversation, not its private source.
+    if (!conversation) throw new Error('Dashboard conversation is unavailable')
+    context.consumedSources?.add({ scopeType: 'channel', scopeId: conversation.channelId })
 
     // The size a person sees, so a model can reason about it without doing
     // grid arithmetic: each widget's large rect and its height in px.
@@ -289,6 +263,7 @@ export const runDashboardReadTool = async (
       if (projection.dataset && projection.dataset.rows.length > 0) {
         const sample = projection.dataset.rows.slice(-3)
         lines.push(`  latest: ${JSON.stringify(sample)}`)
+        lines.push(`  displayed result: ${JSON.stringify(projection.dataset.result)}`)
       }
     }
 

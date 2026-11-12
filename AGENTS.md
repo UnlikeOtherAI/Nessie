@@ -135,6 +135,8 @@ Frontend-only Finance mock screens and their source coverage follow [Finance moc
 
 Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage).
 
+Dashboard result/source separation, frozen filters and legacy original-authority holds follow [result verification](docs/testing/dashboard-result-separation.md).
+
 ## Ports
 
 **Defaults: API `5454`, admin `5455`; a worktree may take its own pair with

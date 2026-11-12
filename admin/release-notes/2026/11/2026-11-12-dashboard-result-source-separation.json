@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Share dashboard results without sharing source data",
+  "changes": [
+    "Dashboard viewers receive the selected chart values and table rows. Hidden source columns and undisplayed records stay private.",
+    "Sharing a dashboard does not grant source queries, credentials or raw downloads. Editors need source access to change data bindings or filters; layout changes keep their existing access rules.",
+    "New frozen widget snapshots retain the filters used when they were captured."
+  ]
+}

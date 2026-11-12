@@ -5,6 +5,11 @@ is `packages/schemas/src/dashboards.ts`; the authoring guide is
 [Dashboard Designer](../dashboard-designer.md). Colour tokens and shared
 primitives follow [the design system](design-system.md).
 
+The server and fixture renderers share the result computation in
+`packages/schemas/src/dashboard-result.ts`. Production responses contain only
+published values, selected rows and the aggregates needed by the existing UI;
+see [result/source separation](../testing/dashboard-result-separation.md).
+
 One card frame (`WidgetFrame`) and one renderer per widget kind draw every
 dashboard widget on every surface: the dashboard page, the scaled preview in a
 conversation and an embedded widget. A second card or a per-surface chart is a

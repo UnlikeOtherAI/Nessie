@@ -11,6 +11,7 @@
  * renderer-owned props and components (`widget-chart-chrome.tsx`).
  */
 
+import { dashboardResultForView } from '@nessie/schemas'
 import { useId } from 'react'
 import {
   Area,
@@ -27,11 +28,10 @@ import {
 } from 'recharts'
 import type {
   BarWidgetSchema,
-  DashboardDataset,
+  DashboardResultDataset,
   TimeseriesWidgetSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
-import { aggregateCategories, sortCategories } from './dashboard-chart-data'
 import { RankedBars } from './WidgetRankedBars'
 import {
   AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter, axisTicks,
@@ -68,8 +68,9 @@ export const TimeseriesWidgetView = ({
   dataset,
 }: {
   widget: TimeseriesWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { binding, options, presentation, format } = widget
   const gradient = useId().replace(/[^a-zA-Z0-9]/g, '')
   const rows = dataset.rows.map((row) => ({
@@ -181,19 +182,14 @@ export const BarWidgetView = ({
   dataset,
 }: {
   widget: BarWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { binding, options, presentation, format } = widget
   const primary = binding.series[0]
   const keys = binding.series.map((series) => series.key)
 
-  // Plotting one bar per input ROW would repeat a category as many times as it
-  // appears in the source. Aggregation is shared with the donut renderer.
-  const grouped = aggregateCategories(dataset, binding.category, keys)
-  const sorted = primary
-    ? sortCategories(grouped, binding.category, primary.key, binding.sort)
-    : grouped
-  const rows = sorted.slice(0, binding.limit)
+  const rows = dataset.rows as Record<string, number | string>[]
   const horizontal = options.orientation === 'horizontal'
   const single = binding.series.length === 1
 

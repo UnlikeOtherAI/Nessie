@@ -8,10 +8,11 @@
  * carrying only server-authored copy — rather than being guessed at.
  */
 
+import { applyPresentationFilters } from './dashboard-result-filters.js'
 import type { Prisma } from '@prisma/client'
 import {
   DashboardDatasetSchema,
-  DashboardPresentationSchema,
+  projectDashboardResult,
   DASHBOARD_MAX_COMPACT_ROWS,
   WidgetDefinitionSchema,
   assertWidgetBinding,
@@ -104,6 +105,7 @@ export const addWidget = async (
   assertBindableWidget(definition, source.outputColumns as unknown as DashboardOutputColumn[])
   const owner = await prisma.dashboard.findFirstOrThrow({ where: { id: input.dashboardId } })
   await assertDashboardSourcesFitAudience(context, owner, [definition.sourceId])
+  await assertDashboardSourcesReadableForViewer(context, owner, [definition.sourceId])
 
   return prisma.dashboardWidget.create({
     data: {
@@ -223,25 +225,6 @@ export type ProjectionOptions = {
 
 type DatasetLoader = (attachmentId: string) => Promise<unknown>
 
-const applyPresentationFilters = (
-  dataset: import('@nessie/schemas').DashboardDataset,
-  sourceId: string,
-  presentation: unknown,
-) => {
-  const parsed = DashboardPresentationSchema.safeParse(presentation)
-  if (!parsed.success) return dataset
-  const filters = parsed.data.filters.filter((filter) => filter.sourceId === sourceId)
-  if (filters.length === 0) return dataset
-  // Values are scalar cells validated in the delta. Exact comparison avoids
-  // implicit parsing ("01" never becomes 1) and makes a filter auditable.
-  return {
-    ...dataset,
-    rows: dataset.rows.filter((row) => filters.every((filter) =>
-      filter.values.some((value) => Object.is(row[filter.column], value)),
-    )),
-  }
-}
-
 /**
  * Builds what the browser renders.
  *
@@ -341,7 +324,7 @@ export const buildWidgetProjection = async (
   return {
     ...base,
     definition,
-    dataset,
+    dataset: projectDashboardResult(definition, dataset),
     state,
     fetchedAt: dataset.fetchedAt,
     // A failed latest refresh is surfaced alongside the last good data, so a
@@ -355,6 +338,7 @@ export const loadWidgetProjection = async (
   input: { widgetId: string; loadDataset: DatasetLoader },
   options: ProjectionOptions = {},
 ): Promise<DashboardWidgetProjection> => {
+  context = { ...context, sourceAuthorities: new Map(), staticSourceAuthorities: new Map() }
   await assertDashboardAccess({
     prisma: context.prisma,
     membership: context.membership,
@@ -371,6 +355,9 @@ export const loadWidgetProjection = async (
   })
   if (!widget) {
     throw new DashboardServiceError(404, 'DASHBOARD_WIDGET_NOT_FOUND', 'widget not found')
+  }
+  if (readStoredWidgetSpec(widget.spec)?.sourceId !== widget.sourceId) {
+    throw new DashboardServiceError(409, 'DASHBOARD_WIDGET_BINDING_INVALID', 'stored source binding is invalid')
   }
 
   await assertDashboardContentReadable(context, {
@@ -403,7 +390,7 @@ export const loadWidgetProjection = async (
     ...(frozen ? { outputColumns: frozen.outputColumns, lastErrorCode: frozen.lastErrorCode,
       refreshMode: frozen.refreshMode, intervalMinutes: frozen.intervalMinutes, kind: frozen.kind,
       lastValidatedAt: frozen.lastValidatedAt ? new Date(frozen.lastValidatedAt) : null } : {}) }
-  return buildWidgetProjection(
+  const projection = await buildWidgetProjection(
     {
       widget,
       projectId: widget.dashboard.projectId,
@@ -414,84 +401,20 @@ export const loadWidgetProjection = async (
     },
     { ...options, ...(widget.dashboard.project.archivedAt ? { now: widget.dashboard.project.archivedAt } : {}) },
   )
+  // Storage can yield while a source, widget or dashboard is changed or revoked.
+  await assertDashboardAccess({ ...context, resource: { type: 'widget', id: input.widgetId }, capability: 'view' })
+  const current = await context.prisma.dashboardWidget.findUnique({
+    where: { id: input.widgetId }, include: { dashboard: true },
+  })
+  if (!current || current.sourceId !== widget.sourceId || JSON.stringify(current.spec) !== JSON.stringify(widget.spec)
+    || current.dashboard.projectId !== widget.dashboard.projectId
+    || JSON.stringify(current.dashboard.presentation) !== JSON.stringify(widget.dashboard.presentation)) {
+    throw new DashboardServiceError(409, 'DASHBOARD_CHANGED', 'Read the current dashboard again.')
+  }
+  await assertDashboardContentReadable(context, current.dashboard)
+  return projection
 }
 
 export type { WidgetDefinition }
 
-/**
- * Renders a frozen snapshot.
- *
- * A snapshot never fetches and never follows later widget edits — that is the
- * whole point of freezing one. It is always `fresh` relative to the moment it
- * captured, and carries that moment so the reader knows what they are looking
- * at rather than mistaking it for live data.
- */
-export const loadSnapshotProjection = async (
-  context: DashboardContext,
-  snapshotId: string,
-  loadDataset: (attachmentId: string) => Promise<unknown>,
-): Promise<DashboardWidgetProjection> => {
-  await assertDashboardAccess({
-    prisma: context.prisma,
-    membership: context.membership,
-    actor: context.actor,
-    resource: { type: 'widget_snapshot', id: snapshotId },
-    capability: 'view',
-  })
-
-  const snapshot = await context.prisma.dashboardWidgetSnapshot.findFirst({
-    where: { id: snapshotId, organizationId: context.actor.organizationId },
-    include: { dataset: { select: { attachmentId: true, fetchedAt: true } } },
-  })
-  if (!snapshot) {
-    throw new DashboardServiceError(404, 'DASHBOARD_SNAPSHOT_NOT_FOUND', 'snapshot not found')
-  }
-  const datasetOwner = await context.prisma.dashboardDataset.findFirst({
-    where: { id: snapshot.datasetId, organizationId: context.actor.organizationId },
-    select: { sourceId: true },
-  })
-  if (!datasetOwner) throw new DashboardServiceError(404, 'DASHBOARD_SOURCE_NOT_FOUND', 'data source not found')
-  // A snapshot carries a dashboard id, not a relation, so the project is a
-  // second read. The frozen data is the snapshot's; the *address* is the
-  // dashboard's, and a dashboard can move between projects after a freeze —
-  // so this reads the dashboard now rather than trusting a copy taken then.
-  const owner = await context.prisma.dashboard.findFirst({
-    where: { id: snapshot.dashboardId, organizationId: context.actor.organizationId },
-    select: { projectId: true, presentation: true },
-  })
-  if (!owner) {
-    throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
-  }
-  await assertDashboardContentReadable(context, {
-    id: snapshot.dashboardId, organizationId: context.actor.organizationId, ...owner,
-  })
-  await assertDashboardSourcesReadableForViewer(context, {
-    id: snapshot.dashboardId, organizationId: context.actor.organizationId, projectId: owner.projectId,
-  }, [datasetOwner.sourceId])
-
-  const base = {
-    widgetId: snapshot.widgetId,
-    dashboardId: snapshot.dashboardId,
-    projectId: owner.projectId,
-    kind: snapshot.kind as DashboardWidgetProjection['kind'],
-    schemaVersion: snapshot.schemaVersion,
-    snapshotId: snapshot.id,
-    ...(snapshot.authorityLabel ? { authorityLabel: snapshot.authorityLabel } : {}),
-  }
-
-  const definition = readStoredWidgetSpec(snapshot.spec)
-  if (!definition) return { ...base, state: 'unsupported' }
-
-  try {
-    const dataset = DashboardDatasetSchema.parse(await loadDataset(snapshot.dataset.attachmentId))
-    return {
-      ...base,
-      definition,
-      dataset,
-      state: dataset.rows.length === 0 ? 'empty' : 'fresh',
-      fetchedAt: dataset.fetchedAt,
-    }
-  } catch {
-    return { ...base, definition, state: 'error', errorCode: 'DATASET_UNREADABLE' }
-  }
-}
+export { loadSnapshotProjection } from './dashboard-snapshot-projection.js'

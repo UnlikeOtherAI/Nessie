@@ -4,6 +4,7 @@
  * only—never a chart-library configuration written by a dashboard author.
  */
 
+import { dashboardResultForView } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import {
   CartesianGrid,
@@ -18,18 +19,16 @@ import {
   YAxis,
 } from 'recharts'
 import type {
-  DashboardDataset,
+  DashboardResultDataset,
   DonutWidgetSchema,
   GaugeWidgetSchema,
   ScatterWidgetSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
-import { aggregateCategories, sortCategories } from './dashboard-chart-data'
 import {
   AXIS_TICK, CHART_MARGIN, ChartLayout, GRID_STROKE, SeriesLegend, WidgetTooltip, allIntegers, axisGutter, axisTicks,
 } from './widget-chart-chrome'
 import {
-  SERIES_COLOR_COUNT,
   formatAxisNumber,
   formatNumber,
   markColor,
@@ -47,18 +46,12 @@ export const DonutWidgetView = ({
   dataset,
 }: {
   widget: DonutWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { t } = useTranslation('dashboards')
   const { binding, presentation, format } = widget
-  const ranked = sortCategories(
-    aggregateCategories(dataset, binding.category, [binding.value]),
-    binding.category,
-    binding.value,
-    binding.sort,
-  )
-    .filter((row) => Number(row[binding.value] ?? 0) > 0)
-    .slice(0, binding.limit)
+  const ranked = dataset.rows
 
   if (ranked.length === 0) {
     return (
@@ -73,8 +66,8 @@ export const DonutWidgetView = ({
 
   // The palette has a fixed number of colours and a ninth is never invented:
   // past it the smallest slices fold into one neutral "Other".
-  const kept = ranked.length > SERIES_COLOR_COUNT ? ranked.slice(0, SERIES_COLOR_COUNT - 1) : ranked
-  const folded = ranked.slice(kept.length).reduce((sum, row) => sum + Number(row[binding.value] ?? 0), 0)
+  const kept = ranked
+  const folded = dataset.result?.other ?? 0
   const slices = [
     ...kept.map((row, index) => ({
       label: String(row[binding.category] ?? '—'), value: Number(row[binding.value] ?? 0), color: seriesColor(index),
@@ -131,15 +124,16 @@ export const DonutWidgetView = ({
 }
 
 /** The newest row is the current measurement, as it is for a stat card. */
-const latestRow = (dataset: DashboardDataset) => dataset.rows[dataset.rows.length - 1]
+const latestRow = (dataset: DashboardResultDataset) => dataset.rows[dataset.rows.length - 1]
 
 export const GaugeWidgetView = ({
   widget,
   dataset,
 }: {
   widget: GaugeWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const { t } = useTranslation('dashboards')
   const row = latestRow(dataset)
   const value = typeof row?.[widget.binding.value] === 'number'
@@ -207,8 +201,9 @@ export const ScatterWidgetView = ({
   dataset,
 }: {
   widget: ScatterWidget
-  dataset: DashboardDataset
+  dataset: DashboardResultDataset
 }) => {
+  dataset = dashboardResultForView(widget, dataset)
   const rows = dataset.rows.flatMap((row, index) => {
     const x = row[widget.binding.x]
     const y = row[widget.binding.y]

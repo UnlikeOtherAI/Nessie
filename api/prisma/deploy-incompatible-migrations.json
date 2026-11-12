@@ -154,5 +154,9 @@
   {
     "migration": "20261110090000_model_tiers_and_residency",
     "reason": "Backfills model_subscription_agent_grants.provider and model to NULL after dropping NOT NULL. Previous generated API and worker clients require strings and old grant writers lack model-tier semantics, so drain every old replica before this backfill."
+  },
+  {
+    "migration": "20261112091000_dashboard_result_authority",
+    "reason": "Drain old dashboard API and worker readers/writers: they return raw datasets and do not capture original static authority or frozen presentation. Deploy matching admin renderers before admitting result-only reads; legacy static materials and snapshots remain held pending reviewed repair."
   }
 ]

@@ -8,6 +8,7 @@
  * percentages and durations that read correctly in the viewer's locale.
  */
 
+import { DASHBOARD_SERIES_COLORS } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 import type { DashboardCell, DashboardTone, NumberFormat } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
@@ -50,10 +51,7 @@ export const toneTextClass: Record<DashboardTone, string> = {
  * series' colour is its position in the author's list, so it is stable across
  * refreshes and themes; status tones are never borrowed for "series four".
  */
-const SERIES_COLORS = [
-  'var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)',
-  'var(--chart-5)', 'var(--chart-6)', 'var(--chart-7)', 'var(--chart-8)',
-] as const
+const SERIES_COLORS = Array.from({ length: DASHBOARD_SERIES_COLORS }, (_, index) => `var(--chart-${index + 1})`)
 export const SERIES_COLOR_COUNT = SERIES_COLORS.length
 export const seriesColor = (index: number): string => SERIES_COLORS[index % SERIES_COLORS.length] ?? 'var(--chart-1)'
 
@@ -205,12 +203,4 @@ export const formatRelative = (iso: string | undefined, locale?: string): string
   return new Intl.DateTimeFormat(activeLocale(locale), { month: 'short', day: 'numeric' }).format(then)
 }
 
-/** Only explicitly bound, credential-free web destinations can become links. */
-export const tableLinkHref = (value: DashboardCell): string | null => {
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value)
-    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
-    return url.href
-  } catch { return null }
-}
+export { dashboardTableLink as tableLinkHref } from '@nessie/schemas'

@@ -76,9 +76,7 @@ export type DashboardSourceNote = {
   lastValidatedAt: string | null
   sourceReference: string | null
   canonicalUrl: string | null
-  parser: string | null
   contentDigest: string | null
-  originalAttachmentId: string | null
 }
 
 /**

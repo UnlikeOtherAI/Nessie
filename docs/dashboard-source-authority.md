@@ -40,9 +40,11 @@ endpoint retires credential placement, even when only its path changes.
 Migration 656 is additive. Legacy HTTP rows get no original authority or secret
 adoption. They stay held until this explicit repair; old queued claims cannot
 adopt the new epoch. An authority outage leaves the old claim retryable and the
-last good dataset intact. Static imports keep their independent product grants
-and receive no HTTP authority epoch. They consume the current actor at import
-and storage admission, then retain their original product audience.
+last good dataset intact. Static imports keep their independent product grants and receive no HTTP epoch.
+New imports retain the actual original actor reference on their immutable material
+row. Result readers re-admit that original and consume its current custody and
+product access; they do not need the private source basis themselves. Existing
+imports without an original remain held; see [result separation](testing/dashboard-result-separation.md).
 
 The epoch's encrypted credential reference remains historical custody; reads
 never return it. A source edit does not delete dataset history or product grants.

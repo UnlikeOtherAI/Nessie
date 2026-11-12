@@ -1,7 +1,7 @@
 /** Bounded JSON/CSV import for self-contained dashboards. */
 
 import { Readable } from 'node:stream'
-import { assertDashboardContentReadable, assertDashboardSourcesReadableForViewer } from './dashboard-source-access.js'
+import { assertDashboardContentReadable, assertDashboardSourcesReadableForViewer, assertDashboardSourceReadable } from './dashboard-source-access.js'
 import ExcelJS from 'exceljs'
 import {
   ColumnKeySchema,
@@ -11,6 +11,7 @@ import {
   DASHBOARD_MAX_ROWS,
   DASHBOARD_MAX_STRING_CODE_POINTS,
   DashboardDatasetSchema,
+  DashboardPresentationSchema,
   type DashboardCell,
   type DashboardDataset,
   type DashboardOutputColumn,
@@ -342,9 +343,7 @@ export const listDashboardSourceNotes = async (context: DashboardContext, dashbo
             select: {
               sourceReference: true,
               canonicalUrl: true,
-              parser: true,
               contentDigest: true,
-              originalAttachmentId: true,
             },
           },
         },
@@ -355,15 +354,29 @@ export const listDashboardSourceNotes = async (context: DashboardContext, dashbo
   const dashboard = await context.prisma.dashboard.findFirstOrThrow({ where: { id: dashboardId } })
   await assertDashboardContentReadable(context, dashboard)
   await assertDashboardSourcesReadableForViewer(context, dashboard, [...unique.keys()])
-  return [...unique.values()].map((source) => ({
-    id: source.id,
-    name: source.name,
-    kind: source.kind,
-    lastValidatedAt: source.lastValidatedAt,
-    sourceReference: source.material?.sourceReference ?? null,
-    canonicalUrl: source.material?.canonicalUrl ?? null,
-    parser: source.material?.parser ?? null,
-    contentDigest: source.material?.contentDigest ?? null,
-    originalAttachmentId: source.material?.originalAttachmentId ?? null,
-  }))
+  const notes = []
+  const presentation = DashboardPresentationSchema.parse(dashboard.presentation)
+  for (const source of unique.values()) {
+    try {
+      await assertDashboardSourceReadable(context, source.id)
+    } catch (error) {
+      if (!(error instanceof DashboardServiceError) || error.httpStatus !== 404) throw error
+      // Only an explicitly published attribution names a private source to a result reader.
+      const attribution = presentation.attributions.find((entry) => entry.sourceId === source.id && entry.visible)
+      if (attribution?.label) notes.push({ id: source.id, name: attribution.label, kind: source.kind,
+        lastValidatedAt: source.lastValidatedAt, sourceReference: null, canonicalUrl: null,
+        contentDigest: null })
+      continue
+    }
+    notes.push({
+      id: source.id,
+      name: source.name,
+      kind: source.kind,
+      lastValidatedAt: source.lastValidatedAt,
+      sourceReference: source.material?.sourceReference ?? null,
+      canonicalUrl: source.material?.canonicalUrl ?? null,
+      contentDigest: source.material?.contentDigest ?? null,
+    })
+  }
+  return notes
 }
