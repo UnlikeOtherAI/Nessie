@@ -103,7 +103,9 @@ test('canvas retires A before B renders, clears inactive and denied frames, and 
         pageUrl: 'https://' + name, tabs: [{ id: name, title: name, url: name }], viewport: { width: 800, height: 600 } }) }))
     }
   }
-  t.mock.method(globalThis, 'WebSocket', Socket as unknown as typeof WebSocket)
+  const originalSocket = Object.getOwnPropertyDescriptor(globalThis, 'WebSocket')!
+  Object.defineProperty(globalThis, 'WebSocket', { configurable: true, writable: true, value: Socket })
+  t.after(() => Object.defineProperty(globalThis, 'WebSocket', originalSocket))
   const env = harness({ get: async () => ({ imageDataUrl: null }) } as unknown as ApiClient)
   let canvas: ReturnType<typeof useBrowserCanvas>
   const Capture = ({ id, live = true }: { id: string; live?: boolean }) => {
