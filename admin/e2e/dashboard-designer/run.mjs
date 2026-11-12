@@ -209,6 +209,7 @@ try {
       }
     } catch (error) {
       if (capture) await page.screenshot({ path: resolve(output, `${name}-failure.png`), fullPage: true })
+      console.error('Dashboard route at failure:', name, page.url())
       console.error('Browser errors:', errors)
       console.error('Browser console:', consoleErrors)
       console.error('Dashboard scroll state:', await page.locator('[data-testid="dashboard-scroll"]').evaluateAll((nodes) => nodes.map((node) => ({
