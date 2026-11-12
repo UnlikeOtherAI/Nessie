@@ -13,6 +13,16 @@ revocation, identity epoch and team access when redeeming it. Redemption creates
 an independent UOA refresh family and an independent Nessie session/account
 cookie slot. Source credentials, claims, storage and cookies are never exported.
 
+Ordinary codes use a purpose-bound, authenticated encrypted envelope containing
+the UOA grant and the source family's verified `configUrl`. Both JSON and
+bare-code paste carry this opaque envelope unchanged. Redemption validates the
+recovered URL against the configured endpoint before contacting UOA, preserving
+organisation query parameters without accepting a caller-selected destination.
+Renew opens the previous envelope and passes only its UOA grant upstream; a
+different source configuration or invalid envelope is refused before transport.
+Previously issued raw grants still redeem against the configured default URL.
+UOA remains the one-use, expiry and source-revocation authority for every grant.
+
 Issuance requires a current UOA human session and its matching refresh cookie.
 Unbound local installations and machine/API credentials cannot issue codes.
 Redemption resolves the existing stable UOA subject binding and selected team;
@@ -75,6 +85,12 @@ The authenticated shell has no floating debug issuer. Its account menu opens
 the shared controlled dialog, including on phones. Signed-out login keeps its
 import button because there is no account menu there. The browser evaluation
 checks both doorways on desktop and mobile.
+The fixture supplies opaque envelope-shaped codes larger than the former 2 KiB
+paste limit, exercises JSON and bare-envelope imports plus legacy raw codes,
+and checks clickable Create, Copy, Renew, Sign in and Cancel controls. Envelope
+authentication and configuration binding are exercised by the API tests, not
+the frontend transport fixture. Set `DEBUG_LOGIN_CAPTURE_SCREENSHOTS=0` for
+behavior-only verification without collecting unchanged-screen evidence.
 
 The embedded site-agent sign-in popup reuses this same UOA grant authority.
 Normal SSO and explicit selected-team choice happen in a service-origin popup.

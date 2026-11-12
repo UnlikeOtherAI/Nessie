@@ -25,11 +25,22 @@
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, with <code>codeChallenge</code>, <code>redirectUri</code> and <code>state</code> as query parameters, answers with <code>{{authorizeResponse}}</code>. Send the person there.",
       "exchange": "The provider returns them to your <code>redirectUri</code> with a code. Post that back as <code>POST /api/auth/session</code> with <code>{{sessionBody}}</code> — all four are required together, and an incomplete set is a <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
     },
+    "debugLogin": {
+      "heading": "Using a one-off login code",
+      "intro": "App-wide super users signed in with UnlikeOtherAI can create a code to sign in on another device. Open the account menu and choose <strong>One-off login code</strong>, or go to <strong>Advanced → Super users → Session debug</strong>.",
+      "steps": [
+        "Press <strong>Create code</strong>, then <strong>Copy to clipboard</strong>.",
+        "On the other device, open the same Nessie server's sign-in screen and press the <strong>One-off login code</strong> button at the bottom right.",
+        "Paste the copied JSON or the code itself, then press <strong>Sign in</strong>. The new device gets its own session."
+      ],
+      "limits": "A code works once and lasts at most 30 minutes; it can expire sooner with the issuing sign-in. <strong>Renew</strong> invalidates the previous code. Signing out of the source session invalidates its unused codes. The code retains the organisation sign-in configuration automatically: copy it unchanged. If it is expired, renewed or already used, create a new one."
+    },
     "renewing": {
       "heading": "Renewing a session",
       "cookie": "The renewal token is never in a response body. It is set as an HTTP-only cookie named <code>nessie_refresh</code>, scoped to the <code>/api/auth</code> path, with a thirty-day lifetime by default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Calling <code>POST /api/auth/refresh</code> with that cookie consumes it, issues a fresh access token and sets a new cookie in its place — the tokens rotate, so a stolen one is good only until the real client next refreshes.",
       "slots": "A browser signed into several accounts keeps one such cookie per sign-in, named <slotCookie/>, and names the one a request is about with the <code>x-nessie-account-slot</code> header. A client that sends no such header is about <code>nessie_refresh</code>, which is all a command-line client needs.",
-      "cookieJar": "A command-line client therefore needs a cookie jar. With <code>curl</code> that is <code>--cookie-jar</code> on the sign-in call and <code>--cookie</code> on the refresh, as in the worked example below."
+      "cookieJar": "A command-line client therefore needs a cookie jar. With <code>curl</code> that is <code>--cookie-jar</code> on the sign-in call and <code>--cookie</code> on the refresh, as in the worked example below.",
+      "recovery": "If two renewals start with the same live cookie, a slow response can still recover the successor issued by the other request. A new request that first presents an old cookie after the replay deadline still ends that session family. Temporary UnlikeOtherAI timeouts, rate limits and configuration failures refuse access with <code>503</code> while retaining valid credentials for retry; they do not permanently revoke your sign-in or personal Computer access."
     },
     "checked": {
       "heading": "What is checked on every request",

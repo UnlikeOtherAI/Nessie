@@ -13,6 +13,7 @@ import { buildMeResponse } from '../src/services/auth.js'
 import { registerAuthDebugLoginRoutes } from '../src/routes/auth-debug-login.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { readSiteAgentSessionHandoff } from '../src/services/site-agent-session-handoff.js'
+import { openDebugLoginCode } from '../src/services/debug-login-code.js'
 
 const token = 'a'.repeat(43)
 const config = { mode: 'local', api: { rateLimit: { loginIp: { max: 100, windowMs: 60_000 } } } }
@@ -152,7 +153,7 @@ test('admin issue requires the live platform flag and exact source binding; pers
     const success = await issue()
     assert.equal(success.statusCode, 200, success.body)
     assert.equal(success.json().data.expiresIn, 1800)
-    assert.equal(success.json().data.token, token)
+    assert.deepEqual(openDebugLoginCode(success.json().data.token, 'fixture-secret'), { code: token, configUrl: scopedConfig })
     assert.equal(success.headers['set-cookie'], undefined)
     assert.deepEqual(relays, [{ configUrl: scopedConfig,
       refreshToken: 'source-upstream-refresh', previousToken: token }])

@@ -2,7 +2,7 @@ import type { UoaRefreshRequest } from './uoa-refresh-original.js'
 import type { UoaAssuranceInput } from './uoa-assurance.js'
 import { randomUUID } from 'node:crypto'
 
-import { type Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import type { SessionClientType, UoaSessionIdentity } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
@@ -17,8 +17,7 @@ import {
   type RefreshTokenRecord,
 } from './refresh-token-family.js'
 import {
-  identityFromCredential,
-  loadBoundUoaCredential,
+  assertUoaRotationOriginal,
   lockUoaRotationOriginal,
   prepareUoaRefresh,
   UoaRefreshBindingError,
@@ -37,7 +36,7 @@ import {
 import type { UoaTeamSwitchTarget } from './uoa-session.js'
 import type { ExternalAuthTeam } from './identity-display.js'
 import type { UoaTeamDirectory } from './uoa-team-directory.js'
-import type { ConsumeRefreshTokenResult } from './refresh-token-result.js'
+import { refreshSuccessResult as successResult, type ConsumeRefreshTokenResult } from './refresh-token-result.js'
 import {
   assertTeamSwitchSource,
   clearRefusedTeamSwitchIntent,
@@ -96,39 +95,12 @@ type RefreshPreflight =
   | {
       kind: 'rotate'
       presented: RefreshTokenRecord
+      admittedAt: Date
       uoa: (Awaited<ReturnType<typeof prepareUoaRefresh>> & {
         intent: UoaTeamSwitchIntentRecord | null
         intentWasPending: boolean
       }) | null
     }
-
-type RefreshCredentialStore = Pick<
-  Prisma.TransactionClient,
-  'uoaSessionCredential' | 'uoaTeamSwitchIntent'
->
-
-const successResult = async (
-  prisma: RefreshCredentialStore,
-  record: RefreshTokenRecord,
-  rawToken: string,
-  replayed: boolean,
-): Promise<ConsumeRefreshTokenResult> => {
-  const uoaIdentity = record.providerType === 'uoa'
-    ? identityFromCredential(await loadBoundUoaCredential(prisma, record))
-    : undefined
-  return {
-    ok: true,
-    expiresAt: record.expiresAt,
-    familyId: record.familyId,
-    rawToken,
-    replayed,
-    sessionId: record.sessionId,
-    userId: record.userId,
-    providerId: record.providerId,
-    providerType: record.providerType,
-    ...(uoaIdentity ? { uoaIdentity } : {}),
-  }
-}
 
 // Consume an active refresh token and create its deterministic successor. UOA
 // renewal runs between two short family-locked transactions: its refresh-token
@@ -233,7 +205,7 @@ export const consumeRefreshToken = async (
           result: await successResult(tx, presented, input.rawToken, true),
         }
       }
-      return { kind: 'rotate', presented, uoa: null }
+      return { kind: 'rotate', presented, admittedAt: requestTime, uoa: null }
     }
     if (!input.refreshUoaSession || !input.advanceUoaSessionBinding) {
       throw new UoaRefreshBindingError(
@@ -281,6 +253,7 @@ export const consumeRefreshToken = async (
     return {
       kind: 'rotate',
       presented,
+      admittedAt: requestTime,
       uoa: { ...prepared, intent, intentWasPending: Boolean(pendingIntent) },
     }
   }, AUTH_LOCK_TRANSACTION_OPTIONS)
@@ -369,11 +342,14 @@ export const consumeRefreshToken = async (
     // grace period before its deterministic successor is committed.
     const commitTime = readClock()
     if (presented.revokedAt || presented.replacedById) {
+      await lockUoaRotationOriginal(tx, rotatedUoa)
+      if (rotatedUoa) await assertUoaRotationOriginal(tx, rotatedUoa, commitTime)
       const replay = await resolveReplayDescendant(tx, {
         authSecret: input.authSecret,
         now: commitTime,
         root: presented,
         rootRawToken: input.rawToken,
+        admission: { presented: preflight.presented, at: preflight.admittedAt },
       })
       const result = replay.ok
         ? await successResult(tx, replay.record, replay.rawToken, true)

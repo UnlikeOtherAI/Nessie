@@ -1,7 +1,8 @@
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { signUoaSubjectAssertion, type UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
-import { requestUoaOrganization, UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
+import { isUoaAuthorizationUnavailableRejection, requestUoaOrganization,
+  UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps } from './uoa-org-request.js'
 
 export type UoaAssuranceDecision =
@@ -45,8 +46,11 @@ export const validateUoaAssurance = async (
     }
   } catch (error) {
     if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
-    if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied',
-      interactionRequired: error.upstreamCode === 'SSO_TEAM_REAUTH_REQUIRED' || error.statusCode === 401 }
+    if (error instanceof UoaOrgRequestRejectedError) {
+      if (isUoaAuthorizationUnavailableRejection(error)) return { status: 'unavailable' }
+      return { status: 'denied',
+        interactionRequired: error.upstreamCode === 'SSO_TEAM_REAUTH_REQUIRED' || error.statusCode === 401 }
+    }
     throw error
   }
 }

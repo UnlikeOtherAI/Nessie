@@ -221,6 +221,7 @@ export const registerAuthSecurityRoutes = (
     let switched: Awaited<ReturnType<typeof switchActorContext>>
     try {
       switched = await switchActorContext(prisma, {
+        authorizeUoaRequest: deps.authorizeUoa,
         buildSessionForUser,
         currentClaims: currentVerification.claims,
         organizationId: body.organizationId,

@@ -22,6 +22,9 @@ const browser = await chromium.launch({ headless: true,
   executablePath: process.env.CHROMIUM_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })
 await mkdir(shots, { recursive: true })
 let serial = 0
+// The server envelope is opaque here; API tests exercise its authenticated bytes.
+// Exceed the former 2 KiB import cap so both paste paths cover the new format.
+const fixtureCode = () => `nessie-login-v1.${Buffer.alloc(1800, ++serial).toString('base64url')}`
 const grants = new Map()
 const slots = []
 const pageErrors = []
@@ -63,7 +66,7 @@ const setup = async (authenticated, signedOutEarlier = false, holdRedemption = f
     if (path === '/api/auth/debug-login/admin-issue') {
       const body = req.postDataJSON()
       if (body.previousToken) grants.delete(body.previousToken)
-      const token = Buffer.alloc(32, ++serial).toString('base64url')
+      const token = fixtureCode()
       grants.set(token,true)
       return reply({ url: canonicalOrigin, token, expiresIn: 1800 })
     }
@@ -131,7 +134,8 @@ try {
   await openIssuer(source.page)
   assert.equal(await source.page.getByRole('dialog').getByRole('textbox').inputValue(), '')
   await source.context.close()
-  for (const raw of [expectCanonicalRejection ? grant.token : json, Buffer.alloc(32, ++serial).toString('base64url')]) {
+  for (const raw of [expectCanonicalRejection ? grant.token : json, fixtureCode(),
+    Buffer.alloc(32, ++serial).toString('base64url')]) {
     if (!raw.startsWith('{')) grants.set(raw,true)
     const recipient = await setup(false, true)
     await recipient.page.goto(`${origin}/e2e/debug-login/fixture.html`, { waitUntil: 'domcontentloaded' })
@@ -174,7 +178,7 @@ try {
     const form = recipient.page.getByRole('dialog')
     await form.waitFor()
     if (captureScreenshots) await recipient.page.screenshot({ path: `${shots}/canonical-empty-${width}.png` })
-    const token = Buffer.alloc(32, ++serial).toString('base64url')
+    const token = fixtureCode()
     grants.set(token, true)
     await form.getByRole('textbox').fill(JSON.stringify({ url: 'https://foreign.example', token }, null, 2))
     await form.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -232,7 +236,7 @@ try {
     proofTier: 'Hot-reload frontend with deterministic HTTP/WebSocket fixtures; no live UOA or database',
     widths: [390, 1280], authenticatedFloatingIssuerCount: 0,
     actualAccountMenuIssuesCode: true, advancedPagePreserved: true,
-    signedOutLoginImportPreserved: true, jsonAndBareCodeImport: true,
+    signedOutLoginImportPreserved: true, jsonAndBareCodeImport: true, opaqueEnvelopeAndLegacyCodeImport: true,
     renewalInvalidatesPreviousCode: true, copiedJsonHasOnlyUrlAndToken: true,
     recipientSlotsIndependent: true, replayRefused: true, accountSwitchClearsCode: true,
     canonicalOrigin, canonicalOriginAccepted: !expectCanonicalRejection,

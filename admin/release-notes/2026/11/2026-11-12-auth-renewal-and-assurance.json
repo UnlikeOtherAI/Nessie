@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Keep valid sign-ins through delayed renewal and temporary identity outages",
+  "changes": [
+    "Overlapping session renewals can finish after a slow response without ending the healthy session. New late reuse of an old token still ends its session family.",
+    "One-off login codes retain the organisation configuration used when they were created. Copy, paste and Renew keep the same controls.",
+    "Context switching uses the application's original sign-in proof to check current team access.",
+    "Temporary identity-provider timeouts, rate limits and configuration failures leave credential reconciliation pending for retry instead of permanently revoking valid sessions and personal Computer access.",
+    "IPv4 clients reported in IPv6-mapped form keep separate rate-limit counters."
+  ]
+}

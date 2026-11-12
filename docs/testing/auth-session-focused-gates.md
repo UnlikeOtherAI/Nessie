@@ -42,6 +42,40 @@ UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
+For delayed admitted rotations, also run `test:refresh-original` on
+`@nessie/api`; the controlled-clock database cases are described in
+[renewal recovery](uoa-session-refresh-recovery.md). `test:debug-login` includes
+ordinary issue → redeem and Renew with default and organisation-scoped
+configurations, tampered envelopes, expiry and source revocation.
+
+`test:selected-team-admission` on `@nessie/api` includes the HTTP
+`auth-switch-context-route.test.ts` gate: the production route and session mint
+use the app-owned original-proof resolver, preserve the UOA session id and
+cookie, refuse denied/revoked proof, recover after unavailable UOA, and retain
+local membership behavior. Only unrelated agent bootstrap is stubbed.
+
+`test:enterprise-sso` on `@nessie/runtime` includes
+`uoa-revocation-transient-postgres.test.ts`. Real signed assurance requests
+receive 408, 429, named and redacted configuration failures. A prior denial in
+the same batch must not change proof, browser-session, refresh or personal
+Computer custody, nor advance a receipt/feed cursor. Recovery retries the same
+batch and commits only definitive denials. Export a migrated `DATABASE_URL`,
+`TZ=UTC` and the hosted test encryption ring for these gates.
+
+Mapped IPv4 normalization and per-client buckets are covered by API
+`auth-rate-limit.test.ts` and `auth-rate-limit-routes.test.ts` in `test:context-integration`.
+The latter starts a loopback HTTP listener with a trusted-proxy fixture and
+checks dotted, hexadecimal and native IPv4 representations.
+
+The manual checks remain: overlapping browser renewals with delayed upstream
+responses; Session debug Create/Copy/Renew and signed-out import on another
+browser; `/api/auth/switch-context` through its supported HTTP interface; and
+sign-in plus personal Computer custody during simulated UOA failure/recovery.
+The Session debug account-menu/settings doorways and signed-out import button,
+Create code, Copy to clipboard, Renew, Sign in, Cancel and Close are clickable.
+No new keyboard-only control is introduced. Native build scope follows actual
+native dependency inputs, not this checklist.
+
 The team switcher's shared public image version, selected/inactive/loading-card consistency and explicit upload relay use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey covers the renewal cases in headless Chromium.

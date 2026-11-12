@@ -20,7 +20,14 @@ from configuration discovery is transient: only explicit `INVALID_REFRESH_TOKEN`
 or authentication `401`/`403` ends an ordinary renewal's family. Subject, epoch,
 team-switch and token-reuse checks remain enforced by the session parser and
 refresh-family finalizer; a transport retry grants no additional authority.
-The 60-second local cookie replay barrier is unchanged.
+The 60-second local cookie replay barrier is unchanged for a request first
+presenting an already-rotated token. A request admitted while its predecessor
+was live captures that row and admission time in server-local memory. If a
+concurrent renewal wins during upstream I/O, the admitted request may converge
+after 60 seconds under the family lock. It must still prove the deterministic
+successor chain, unchanged family binding, unexpired predecessor and successor,
+and live original assurance custody. This exception is never client input and
+does not admit a new late replay; that replay still revokes the family.
 
 ## Production incident, 2026-10-13
 
@@ -59,3 +66,10 @@ refusals and redirects. Existing session tests verify subject/epoch/team gates;
 the PostgreSQL suite verifies concurrent family rotation and user revocation.
 The error suite covers named and production-redacted configuration failures;
 authorization tests verify that the next live UOA read can recover after them.
+
+`test:refresh-original` on `@nessie/api` also runs
+`uoa-refresh-original-postgres.test.ts`: two requests pass live preflight, one
+commits, and a controlled clock advances 70 seconds before the other completes.
+The suite checks convergence and retained custody, then a new late replay's
+revocation, plus revoked original proof and expired, tampered or revoked
+successors. Run it with the same database and timezone requirements.

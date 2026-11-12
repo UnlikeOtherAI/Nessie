@@ -55,7 +55,8 @@ export const switchActorContext = async (
     projectId: string
     teamId: string
     userId: string
-    authorizeUoaRequest?: typeof authorizeUoaRequest
+    /** App-owned authorizer with the original assurance custody resolver. */
+    authorizeUoaRequest: typeof authorizeUoaRequest
   },
 ): Promise<ActorContextSwitchResult> => {
   const { currentClaims, organizationId, projectId, teamId, userId } = input
