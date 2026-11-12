@@ -44,3 +44,9 @@ test('the docs home starts its Computers section with the download page, and no 
   assert.ok(computers.indexOf(card) < computers.indexOf('href="/docs/executors"'))
   assert.ok(summary.length > 0 && computers.includes('Nessie Computer'))
 })
+
+test('the Nessie Computer guide shows emphasis as emphasis, never as its markup', () => {
+  const html = render(<ExecutorsPage />)
+  assert.ok(!html.includes('&lt;strong&gt;'), 'a catalog tag reached the page as text')
+  assert.ok(html.includes('<strong>People</strong>'))
+})

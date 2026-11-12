@@ -30,7 +30,7 @@ export const ExecutorOverview = () => {
       <Para text={what.development} />
 
       <h3 id="who-can-use-it">{owner.heading}</h3>
-      <p>{owner.intro}</p>
+      <Para text={owner.intro} />
       <Table
         headers={[owner.headers.scope, owner.headers.invoke, owner.headers.manage]}
         rows={owner.rows.map((row) => [row.scope, row.invoke, row.manage])}
