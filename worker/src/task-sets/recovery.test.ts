@@ -6,8 +6,30 @@ import { claimTaskSetItem } from './admission.js'
 import { taskSetJournalStep } from './journal.js'
 import { changeTaskSetHealth, TaskSetBlocked, TaskSetWait } from './state.js'
 import { claimRunForExecution, RunFencedError, withRunExecutorFence } from '../run/execute/lifecycle.js'
+import { readRunAuthorityOrigin, validateRunExecutionOrigin } from '@nessie/db'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('a fresh task-set attempt captures its launch actor and restart retains exactly that origin', async t => {
+  const f = await seed(t)
+  const set = await f.create()
+  const claim = await claimTaskSetItem(f.prisma, set.id)
+  assert.ok(claim && !('blocked' in claim))
+  const input = { runId: claim.attempt.runId, organizationId: f.organization.id }
+  const original = await readRunAuthorityOrigin(f.prisma, input)
+  assert.ok(original)
+  assert.equal(original.actor.actorId, f.user.id)
+  assert.equal(original.tenant.teamId, f.team.id)
+  assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: input.runId } })).authorityCapturePending, false)
+  const restarted = await claimTaskSetItem(f.second, set.id)
+  assert.ok(restarted && !('blocked' in restarted))
+  assert.equal(restarted.attempt.runId, input.runId)
+  assert.deepEqual(await readRunAuthorityOrigin(f.second, input), original)
+  await assert.rejects(validateRunExecutionOrigin(f.prisma, input.runId,
+    { ...f.actor, actor: { ...f.actor.actor, actorId: randomUUID() } }))
+  await assert.rejects(validateRunExecutionOrigin(f.prisma, input.runId,
+    { ...f.actor, tenant: { ...f.actor.tenant, teamId: randomUUID() as typeof f.actor.tenant.teamId } }))
+})
 databaseTest('two workers claim one sequential item; provider receipts replay and stale commits are fenced', async (t) => {
   const { prisma, second, create } = await seed(t)
   const set = await create()

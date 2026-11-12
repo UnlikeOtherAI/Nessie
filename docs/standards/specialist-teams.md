@@ -216,5 +216,9 @@ proof reference at the first explicit approval. That source is immutable after a
 A legacy bound approval with no captured source needs a new explicit setup revision and
 approval; the requester, run owner or a healthy replacement proof cannot backfill it.
 Temporary authority outages leave queued assignments available for retry.
+Each inspected assignment still rotates its scheduling timestamp under the
+root lock while authority is unavailable. A full batch of held work cannot
+starve newer work in other teams or organisations. Rotation preserves the
+original actor, status and target run; recovery uses those same assignments.
 
 Erasing an approving person preserves the approval source and timestamp in history and clears its person reference. That historical approval cannot authorize another invocation or adopt a replacement approver. A new explicit revision and approval are required.

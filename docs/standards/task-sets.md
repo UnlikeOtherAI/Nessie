@@ -32,6 +32,13 @@ step-journal and result commits. Result, provenance, item status, cursor,
 counts and the next queued wakeup commit in one transaction. A bounded sweep
 recovers stranded work; it never imports a whole dataset into queue payloads.
 
+Fresh attempts capture the set's validated `launchOrigin` on their Run, bound
+to the execution agent and thread. A restart validates that retained origin;
+it never substitutes the latest login or repairs a historical missing proof.
+The registered queue handler supplies the same human admission, UOA assurance
+resolver, local frame channel and PostgreSQL listener as ordinary runs.
+Run context uses the channel's canonical owning team for private-source checks.
+
 The step journal saves model and tool results. A completed step replays its
 receipt. Local generation is additionally idempotent by its durable invocation
 identity. A hosted call or executor search whose outcome was lost after

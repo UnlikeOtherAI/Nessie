@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep agent work bound to its original permission and operation",
+  "changes": [
+    "Task-set attempts retain the permission captured when the set started. A temporary permission-service outage no longer prevents other specialist assignments from being inspected.",
+    "Repeated tool-call IDs can replay only the same tool and arguments. External program inspection waits until an explicit goal has been saved."
+  ]
+}

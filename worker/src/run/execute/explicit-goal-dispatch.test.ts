@@ -4,6 +4,34 @@ import type { PrismaClient } from '@prisma/client'
 import type { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 
+test('external open and search wait for goal binding through execute and prepare; inert browsing stays available', async () => {
+  let goalOwnerId: string | null = null
+  let calls = 0
+  const execute = async () => { calls += 1; return { inputSummary: '', output: 'done', success: true } }
+  const gate = gateExplicitGoalDispatch({ run: { findUnique: async () => ({ goalOwnerId }) } } as never,
+    'run', { executeTool: execute, prepareTool: async () => ({ kind: 'execute', execute }) } as never,
+    name => name.replace(/^functions\./, ''))
+  for (const action of ['open', 'search']) {
+    for (const server of ['reviewed-program', '', '   ', undefined]) {
+      const args = { action, capabilityId: 'local-computers', server }
+      const external = server === 'reviewed-program'
+      const before = calls
+      assert.equal((await gate.executeTool('functions.tool_catalog', args, 'call')).success, !external)
+      const prepared = await gate.prepareTool('functions.tool_catalog', args, 'call')
+      assert.equal(prepared.kind, 'execute')
+      if (prepared.kind === 'execute') assert.equal((await prepared.execute()).success, !external)
+      assert.equal(calls - before, external ? 0 : 2)
+    }
+  }
+  goalOwnerId = 'bound-goal'
+  for (const action of ['open', 'search']) {
+    const args = { action, capabilityId: 'local-computers', server: 'reviewed-program' }
+    assert.equal((await gate.executeTool('tool_catalog', args, 'call')).success, true)
+    const prepared = await gate.prepareTool('tool_catalog', args, 'call')
+    if (prepared.kind === 'execute') assert.equal((await prepared.execute()).success, true)
+  }
+})
+
 test('catalogue and create_goal remain callable; ordinary tools wait for persisted binding', async () => {
   let goalOwnerId: string | null = null
   const calls: string[] = []

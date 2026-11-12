@@ -17,6 +17,7 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
   humanAuthority?: HumanAuthorityAdmission): Promise<void> => {
   let prepared: PreparedDelegationAuthority | undefined
   let unavailable: string | null = null
+  let authorityHeld = false
   const completedTarget = candidate.targetRunId ? await prisma.run.findUnique({
     where: { id: candidate.targetRunId }, select: { status: true },
   }) : null
@@ -37,8 +38,10 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
         }
       }
     } catch (error) {
-      if (specialistAuthorityUnavailable(error)) return
-      unavailable = 'This assignment is no longer authorized. Check the specialist relationship and requester access.'
+      if (specialistAuthorityUnavailable(error)) {
+        authorityHeld = true
+        prepared = undefined
+      } else unavailable = 'This assignment is no longer authorized. Check the specialist relationship and requester access.'
     }
   }
   await prisma.$transaction(async (tx) => {
@@ -51,6 +54,7 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
     if (record.deliveredAt) return
     // Rotate inspected rows; long-running jobs must not starve newly queued jobs.
     await tx.agentDelegation.update({ where: { id: record.id }, data: { updatedAt: new Date() } })
+    if (authorityHeld) return
     if (['completed', 'failed', 'cancelled'].includes(record.status)) return
     const target = record.targetRunId ? await tx.run.findUnique({
       where: { id: record.targetRunId }, select: { status: true },
@@ -122,12 +126,23 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
       finishedAt: new Date(),
     } })
   }, { timeout: 30_000 }).catch(async (error: unknown) => {
+    if (specialistAuthorityUnavailable(error)) {
+      authorityHeld = true
+      await prisma.$transaction(async tx => {
+        await lockDelegationJob(tx, candidate.rootRunId)
+        await tx.agentDelegation.updateMany({
+          where: { id: candidate.id, deliveredAt: null, updatedAt: candidate.updatedAt },
+          data: { updatedAt: new Date() },
+        })
+      })
+      return
+    }
     if (!(error instanceof InvalidDelegationTargetError)) throw error
     await prisma.agentDelegation.updateMany({ where: { id: candidate.id, status: 'queued' }, data: {
       status: 'failed', error: error.message, finishedAt: new Date(),
     } })
   })
-  await returnDelegationResults(prisma, candidate, { humanAuthority })
+  if (!authorityHeld) await returnDelegationResults(prisma, candidate, { humanAuthority })
 }
 
 /** Bounded durable recovery runs beside mailbox delivery, including after a restart. */

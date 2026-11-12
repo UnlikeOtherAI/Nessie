@@ -1017,6 +1017,13 @@ model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
 
 
+## Worker authority and tool replay
+
+Run the worker package’s `test:execution-safety` and `test:task-sets` gates
+sequentially with an isolated `DATABASE_URL`. The [verification guide](worker-execution-safety.md)
+covers original launch authority, specialist recovery and tool replay.
+Computer/local-model fixes and their API gates are excluded.
+
 ## Sponsored serial board research
 
 Use the [focused verification guide](serial-board-research.md) for the database,

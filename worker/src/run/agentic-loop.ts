@@ -1,4 +1,4 @@
-import { createDiscoveryContinuation } from './discovery-continuation.js'
+import { createDiscoveryContinuation, recordDiscoveredToolExecutions } from './discovery-continuation.js'
 import { providerInputAdapterOf } from './execute/provenanced-provider-input.js'
 import { buildLoopResult } from './loop-result.js'
 import type { InvocationRecord, ProviderToolCall } from '@nessie/runtime'
@@ -10,7 +10,6 @@ import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTrans
   from './loop-working-context.js'
 import {
   createDrainGate,
-  createToolExecutionRecorder,
   restoreCompactionGovernor,
   type DrainGate,
   type LoopResumeState,
@@ -153,23 +152,15 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   // Tool results this run has already recorded, so a re-entered batch answers
   // them from the record instead of dispatching them a second time.
   //
-  // Deliberately weaker than "a tool runs at most once per run". A result only
-  // suppresses a re-execution once its record reached storage, and this loop is
-  // never told whether it did: `onCheckpoint` may persist nothing at all (a
-  // delegate sub-agent supplies no sink), and where it does, the write can be
-  // skipped, fenced out or fail. The exact scope, and the window that stays
-  // open even when every write lands, are stated once at
-  // `createToolExecutionRecorder` in ./loop-resume.ts.
-  const toolRecorder = createToolExecutionRecorder({
-    executeTool: (name, args, id, signal) =>
-      Promise.resolve(discovery.deferred(name, args, id) ?? executeTool(name, args, id, signal)),
+  // Only a persisted checkpoint suppresses dispatch across worker restarts.
+  // Some callers supply no sink; the durability limits live with the recorder
+  // in loop-resume.ts. Discovery refusals share its operation-identity checks.
+  const toolRecorder = recordDiscoveredToolExecutions({
+    normalizeToolName: input.normalizeToolName,
+    executeTool, prepareTool,
     onRecorded: () => checkpoint(),
-    ...(prepareTool ? { prepareTool: async (name, args, id) => {
-      const deferred = discovery.deferred(name, args, id)
-      return deferred ? { kind: 'execute' as const, execute: async () => deferred } : prepareTool(name, args, id)
-    } } : {}),
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
-  })
+  }, discovery)
 
   let inputAllowanceDenied = false
   // Every exit saves the admitted working transcript and physical totals.

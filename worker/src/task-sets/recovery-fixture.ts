@@ -13,6 +13,7 @@ export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
   const project = await prisma.project.create({ data: { name: 'Fixture', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Fixture', projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const channel = await prisma.channel.create({ data: {
     organizationId: organization.id, projectId: project.id, teamId: team.id, label: 'Fixture', slug: randomUUID(),
   } })
@@ -21,7 +22,7 @@ export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
     organizationId: organization.id, ownerUserId: user.id, name: 'Fixture',
   } })
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: user.id }, tenant: { organizationId: organization.id },
+    actor: { actorType: 'user', actorId: user.id }, tenant: { organizationId: organization.id, teamId: team.id },
     actionContext: { requestId: randomUUID(), effectiveUserId: user.id },
   })
   const sets: string[] = []
