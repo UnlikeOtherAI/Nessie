@@ -14,6 +14,7 @@ import { getAppConnectionRequestPresenter } from '../src/services/app-connection
 import { bindOAuthStateStore } from '../src/services/outbound-oauth-state-store.js'
 import { admitOutboundOAuthCallback } from '../src/services/outbound-oauth-binding.js'
 import { assertCurrentOAuthRequest } from '../../packages/mcp-manage/src/mcp-oauth-request-binding.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -43,9 +44,10 @@ databaseTest('connector tools post one exact chat card; browser proof, recipient
   const agent = await prisma.agent.create({ data: { name: 'Assistant', organizationId: organization.id, agentKind: 'shared' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
-  const actor = { actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
+  const actor = await createLocalHumanAuthorityFixture(prisma).prepare({
+    actor: { actorType: 'user', actorId: userId, roles: ['owner'] },
     tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
-  } as AuthorizedActionContext
+  } as AuthorizedActionContext)
   const catalog = await prisma.mcpCatalogEntry.create({ data: {
     name: `chat-${randomUUID()}`, label: 'Calendar', description: 'Fixture calendar', protocol: 'http', authMethod: 'oauth2',
     authConfig: { method: 'oauth2', authorizationUrl: 'https://example.com/authorize',
