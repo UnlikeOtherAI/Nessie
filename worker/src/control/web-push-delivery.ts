@@ -50,6 +50,7 @@ export type WebPushSender = (
   creds: WebPushCredentials,
   target: WebPushTarget,
   payload: PushPayload,
+  signal?: AbortSignal,
 ) => Promise<PushResult>
 
 export type WebPushDeliverySummary = {
@@ -59,6 +60,7 @@ export type WebPushDeliverySummary = {
 }
 
 export type DeliverWebPushInput = {
+  signal?: AbortSignal
   prepareRecipient: (endpoint: PushEndpointReference, payload: PushPayload) => Promise<PushPayload>
   prisma: WebPushDeliveryPrisma
   creds: WebPushCredentials
@@ -134,13 +136,13 @@ const buildWebPayload = (payload: PushPayload, deepLinkUrl: string, recipientUse
 const safeWebPushFetch = (options?: SafeFetchOptions): WebPushFetch => (url, init) =>
   safeFetch(
     url,
-    { method: init.method, headers: init.headers, body: init.body },
+    { method: init.method, headers: init.headers, body: init.body, signal: init.signal },
     { ...options, maxRedirects: 0 },
   ).then((response) => ({ status: response.status, text: () => response.text() }))
 
 const defaultWebPushSender = (options?: SafeFetchOptions): WebPushSender =>
-  (creds, target, payload) =>
-    new WebPushClient(creds, safeWebPushFetch(options)).send(target, payload)
+  (creds, target, payload, signal) =>
+    new WebPushClient(creds, safeWebPushFetch(options)).send(target, payload, { signal })
 
 const readCurrentSubscription = async (prisma: WebPushDeliveryPrisma, original: WebPushSubscription) => {
   const current = await prisma.webPushSubscription.findUnique({ where: { id: original.id } })
@@ -171,6 +173,7 @@ export const deliverWebPush = async (
   const deadSubscriptions: WebPushSubscription[] = []
 
   for (const subscription of subscriptions) {
+    input.signal?.throwIfAborted()
     // The duplicate gate: claimed before the credentialed POST, so a
     // redelivered job loses the claim and skips this endpoint instead of
     // showing the same notification twice. A loser is not a failure.
@@ -205,8 +208,13 @@ export const deliverWebPush = async (
           input.deepLinkUrl,
           subscription.userId,
         ),
+        input.signal,
       )
     } catch (err) {
+      if (input.signal?.aborted) {
+        await releasePushSendClaim(input.prisma, claimRef)
+        input.signal.throwIfAborted()
+      }
       if (err instanceof PushRecipientDeniedError || err instanceof HumanAuthorityDeferredError) {
         await releasePushSendClaim(input.prisma, claimRef)
         if (err instanceof HumanAuthorityDeferredError) throw err
@@ -235,6 +243,7 @@ export const deliverWebPush = async (
       // releasing cannot resurrect a dead endpoint.
       await releasePushSendClaim(input.prisma, claimRef)
     }
+    input.signal?.throwIfAborted()
     if (result.deadToken) {
       deadSubscriptions.push(subscription)
     }

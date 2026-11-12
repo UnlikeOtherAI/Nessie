@@ -11,6 +11,7 @@
     "test:document-safety": "node --test --test-concurrency=1 --import tsx test/knowledge-transformations-db.test.ts test/knowledge-transfer-status-scope.test.ts test/knowledge-shares.test.ts test/knowledge-folder-delete.test.ts test/knowledge-archive-folders.test.ts test/knowledge-attachment-save.test.ts test/spreadsheet-io.test.ts test/spreadsheet-sharing.test.ts test/knowledge-transfers-refusals.test.ts test/knowledge-transfers-copy.test.ts",
 
     "test:public-object-lifecycle": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/email-signature-routes.test.ts test/email-signature-publication-authority.test.ts",
+    "test:scheduled-messages": "node --test --test-concurrency=1 --import tsx test/scheduled-message-occurrence-db.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/internal-events-contracts-migration.test.ts test/trigger-internal-event-routes.test.ts test/board-source-sources-routes.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-intake.test.ts test/sentry-webhook-recovery.test.ts test/app-connection-recovery.test.ts test/trigger-membership-recovery.test.ts test/trigger-webhook-intake-enqueue.test.ts test/trigger-config-identity.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/comms-crm-records-providers.test.ts test/comms-crm-records-db.test.ts test/comms-crm-journal.test.ts test/crm-create-recovery-postgres.test.ts",

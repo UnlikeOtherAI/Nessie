@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import type { DeviceToken } from '@prisma/client'
 import { PushRecipientDeniedError, type PushEndpointReference } from './push-recipient-authority.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -10,15 +11,6 @@ import type { PushDeliveryPrisma, PushDispatchSummary, PushSenders } from './pus
 
 const errorMessageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error)
-
-const delay = async (milliseconds: number): Promise<void> => {
-  if (milliseconds <= 0) {
-    return
-  }
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, milliseconds)
-  })
-}
 
 const resultFromError = (error: unknown): PushResult => ({
   ok: false,
@@ -47,21 +39,25 @@ const sendWithRetry = async (
   input: {
     provider: PushRetryProvider
     send: () => Promise<PushResult>
+    signal?: AbortSignal
     retryDelayMs: (completedAttempt: number) => number
   },
 ): Promise<{ attempts: number; result: PushResult }> => {
   let attempts = 0
 
   while (attempts < PUSH_MAX_SEND_ATTEMPTS) {
+    input.signal?.throwIfAborted()
     attempts += 1
     const result = await input.send().catch(error => {
+      input.signal?.throwIfAborted()
       if (error instanceof PushRecipientDeniedError || error instanceof HumanAuthorityDeferredError) throw error
       return resultFromError(error)
     })
+    if (!result.ok) input.signal?.throwIfAborted()
     if (!shouldRetryPushFailure(input.provider, result, attempts)) {
       return { attempts, result }
     }
-    await delay(input.retryDelayMs(attempts))
+    await delay(input.retryDelayMs(attempts), undefined, { signal: input.signal })
   }
 
   throw new Error('push retry loop exhausted without a final result')
@@ -106,6 +102,7 @@ const sendConfiguredToken = async (
     retryDelayMs: (completedAttempt: number) => number
     senders: PushSenders
     token: PushDeviceTokenForSend
+    signal?: AbortSignal
   },
 ): Promise<PushSendOutcome | null> => {
   if (input.token.platform === 'ios' && input.apnsCreds) {
@@ -116,11 +113,13 @@ const sendConfiguredToken = async (
       provider: 'apns',
       ...(await sendWithRetry({
         provider: 'apns',
+        signal: input.signal,
         retryDelayMs: input.retryDelayMs,
         send: async () => input.senders.sendApns(
           apnsCreds,
           { token: input.token.token },
           await input.payload(),
+          input.signal,
         ),
       })),
     }
@@ -132,11 +131,13 @@ const sendConfiguredToken = async (
       provider: 'fcm',
       ...(await sendWithRetry({
         provider: 'fcm',
+        signal: input.signal,
         retryDelayMs: input.retryDelayMs,
         send: async () => input.senders.sendFcm(
           fcmCreds,
           { token: input.token.token },
           await input.payload(),
+          input.signal,
         ),
       })),
     }
@@ -157,6 +158,7 @@ const readCurrentToken = async (prisma: Pick<PushDeliveryPrisma, 'deviceToken'>,
 }
 
 export type NativeDeliveryInput = {
+  signal?: AbortSignal
   prepareRecipient: (endpoint: PushEndpointReference, payload: PushPayload) => Promise<PushPayload>
   prisma: Pick<
     PushDeliveryPrisma,
@@ -207,6 +209,7 @@ export const deliverNativeTokens = async (
   const checkedRecipients = new Set<string>()
   const recipientsViewingTarget = new Set<string>()
   for (const token of tokens) {
+    input.signal?.throwIfAborted()
     if (!input.bypassSurfaceSuppression && !checkedRecipients.has(token.userId)) {
       checkedRecipients.add(token.userId)
       const viewers = await findRecipientsViewingPushSurface(input.prisma, {
@@ -251,6 +254,7 @@ export const deliverNativeTokens = async (
     let outcome: PushSendOutcome | null = null
     try {
       outcome = await sendConfiguredToken({
+        signal: input.signal,
         apnsCreds: input.apnsCreds,
         fcmCreds: input.fcmCreds,
         payload: async () => {
@@ -265,6 +269,10 @@ export const deliverNativeTokens = async (
         token,
       })
     } catch (err) {
+      if (input.signal?.aborted) {
+        await releasePushSendClaim(input.prisma, claimRef)
+        input.signal.throwIfAborted()
+      }
       if (err instanceof PushRecipientDeniedError || err instanceof HumanAuthorityDeferredError) {
         await releasePushSendClaim(input.prisma, claimRef)
         if (err instanceof HumanAuthorityDeferredError) throw err

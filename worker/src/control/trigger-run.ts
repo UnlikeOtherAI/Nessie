@@ -1,4 +1,6 @@
 import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
+import { lockScheduledMessageOccurrence } from './scheduled-message-occurrence.js'
+import { findExistingDelivery, occurrenceAlreadyHandled } from './trigger-delivery-identity.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   prepareScheduledAgentTodoTrigger,
@@ -126,31 +128,6 @@ export const normalizePayload = (payload: unknown): Prisma.InputJsonValue => {
   return {}
 }
 
-const findExistingDelivery = async (
-  prisma: PrismaClient,
-  input: { dedupeKey?: string; triggerId: string },
-): Promise<{ id: string; status: string } | null> =>
-  input.dedupeKey
-    ? prisma.agentTriggerDelivery.findFirst({
-        where: {
-          dedupeKey: input.dedupeKey,
-          triggerId: input.triggerId,
-        },
-        select: { id: true, status: true },
-      })
-    : null
-
-const occurrenceAlreadyHandled = (
-  delivery: { id: string; status: string } | null,
-  retry: RetryContext | undefined,
-): boolean => {
-  if (!delivery) return false
-  return !(
-    retry?.reuseDeliveryId === delivery.id
-    && delivery.status === 'failed'
-  )
-}
-
 /**
  * A dispatch that threw: a retryable failed delivery (outside the rolled-back
  * transaction), plus the trigger's health when the failure is a classified
@@ -261,6 +238,7 @@ export const queueTriggerRun = async (
   prisma: PrismaClient,
   input: {
     humanAuthorityAdmission?: HumanAuthorityAdmission
+    schedulerClaimId?: string
     emailArrivalReadDeps?: EmailArrivalReadDeps
     admissionPolicy?: TriggerRunAdmissionPolicy
     dedupeKey?: string
@@ -352,6 +330,9 @@ export const queueTriggerRun = async (
     })
 
     await prisma.$transaction(async (tx) => {
+      const savedMessage = readScheduledMessage(input.trigger.config)
+      if ((savedMessage || isJsonRecord(input.payload) && input.payload.exactScheduledMessage === true)
+        && !await lockScheduledMessageOccurrence(tx, input)) return
       const delivery = await upsertDelivery(tx, {
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
@@ -360,7 +341,6 @@ export const queueTriggerRun = async (
         triggerId: input.trigger.id,
       })
 
-      const savedMessage = readScheduledMessage(input.trigger.config)
       if (savedMessage) {
         await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
           message: savedMessage, organizationId: executionOrigin.organizationId })

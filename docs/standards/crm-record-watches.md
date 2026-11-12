@@ -36,6 +36,14 @@ commit together, after reconsuming the current source and checking that the
 configuration revision is unchanged. Native failures retry without advancing.
 Changes to settings fence in-flight work, including an off/on sequence.
 
+After feed/model work, persistence prepares fresh authority from the same saved
+origin, never from a later login. It retains the computed judgement while doing
+so. If the receipt expires waiting for the transaction lock, one further refresh
+reuses that result. Revision/cursor changes discard stale work; revocation uses
+the existing sign-in health state. An unavailable refresh or repeated expiry
+sets `unavailable` and a retry at least 60 seconds after the failure, preserving
+the cursor. Successful checks schedule their next pass from completion time.
+
 Any change matches factual events directly. Structure matches link/unlink,
 merge/unmerge, delete/restore/erase and schema kinds. Links to notes, activities
 and follow-up tasks are excluded from the structural level. Significant/custom meaning

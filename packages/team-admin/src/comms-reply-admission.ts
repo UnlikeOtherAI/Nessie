@@ -3,6 +3,7 @@ import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import { readCommsEmailCoverage } from './comms-email-coverage.js'
+import { lockCommsSendOrigin, type CommsSendOrigin } from './comms-send-origin.js'
 
 /** Who a Clients reply is sent as: a person, or an agent acting on its own. */
 export type CommsReplyAuthor =
@@ -10,6 +11,7 @@ export type CommsReplyAuthor =
   | { kind: 'agent'; agentId: string }
 
 export type CommsReplyClaimInput = {
+  sendOrigin?: CommsSendOrigin
   /** Server-owned application admission, never accepted from request JSON. */
   sourceAuthority?: CommsSourceAuthorityDeps
   expectedAuthority?: CommsEndpointAuthorityBinding | null
@@ -131,6 +133,7 @@ export const claimCommsReply = async (
   prisma: PrismaClient,
   input: CommsReplyClaimInput,
 ): Promise<'claimed' | 'changed' | 'limit'> => prisma.$transaction(async (tx) => {
+  if (!await lockCommsSendOrigin(tx, input)) return 'changed'
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
   const streams = [...new Set([input.streamId, ...input.replyCoverage?.sources.map((source) => source.s) ?? []])].sort()
   for (const id of streams) await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`

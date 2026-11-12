@@ -7,6 +7,12 @@ optimistic revisions, outage-safe pausing, resume cursors, mutation-group dedupl
 message/push outbox atomicity, transient recovery, configuration races, structural
 filters and revoked-source notices. Re-run `test:crm-journal` for the shared anchor read.
 
+The worker database case also advances the judgement clock beyond a 60-second
+receipt, across two mutation groups. It checks one judgement per group, refresh
+from the original saved source, expiry during lock acquisition, revoked refresh
+and unavailable refresh with a future retry. A fresh receipt must be consumed
+by the real persistence transaction before any matching message is written.
+
 Run `pnpm --filter @nessie/admin test:e2e:crm-record-watch` headless on this
 worktree’s exclusive dev ports. It clicks the real person/business headers at
 1280×900 and 390×900, saves/reloads watches, chooses custom criteria and an agent,

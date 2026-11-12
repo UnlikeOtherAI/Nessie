@@ -11,6 +11,7 @@ type ClaimedScheduledTrigger = {
   id: string
   nextRunAt: Date
   schedulerClaimId: string
+  scheduleRevision: number
   targetChannelId: string | null
   targetThreadId: string | null
   type: AgentTriggerType
@@ -59,6 +60,7 @@ export const claimDueScheduledTriggers = async (
         at."id",
         at."next_run_at" AS "nextRunAt",
         at."scheduler_claim_id" AS "schedulerClaimId",
+        at."schedule_revision" AS "scheduleRevision",
         at."target_channel_id" AS "targetChannelId",
         at."target_thread_id" AS "targetThreadId",
         at."type",

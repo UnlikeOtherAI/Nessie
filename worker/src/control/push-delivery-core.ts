@@ -70,11 +70,13 @@ export type PushSenders = {
     creds: ApnsCredentials,
     target: PushTarget,
     payload: PushPayload,
+    signal?: AbortSignal,
   ) => Promise<PushResult>
   sendFcm: (
     creds: FcmCredentials,
     target: PushTarget,
     payload: PushPayload,
+    signal?: AbortSignal,
   ) => Promise<PushResult>
 }
 
@@ -85,13 +87,13 @@ export type PushSenders = {
 const safeFcmFetch: FetchLike = (url, init) =>
   safeFetch(
     url,
-    { method: init.method, headers: init.headers, body: init.body },
+    { method: init.method, headers: init.headers, body: init.body, signal: init.signal },
     { maxRedirects: 0 },
   ).then((response) => ({ status: response.status, text: () => response.text() }))
 
 export const defaultPushSenders: PushSenders = {
   sendApns,
-  sendFcm: (creds, target, payload) => sendFcm(creds, target, payload, safeFcmFetch),
+  sendFcm: (creds, target, payload, signal) => sendFcm(creds, target, payload, safeFcmFetch, signal),
 }
 
 export type PushDispatchSummary = {
@@ -101,6 +103,7 @@ export type PushDispatchSummary = {
 }
 
 export type DeliverToRecipientsInput = PushAuthorityDeps & {
+  signal?: AbortSignal
   authorityTeamId?: string | null
   authorityTarget?: PushAuthorityTarget
   knowledgePageId?: string | null
@@ -152,6 +155,7 @@ export type DeliverToRecipientsInput = PushAuthorityDeps & {
 export const deliverToRecipients = async (
   input: DeliverToRecipientsInput,
 ): Promise<PushDispatchSummary> => {
+  input.signal?.throwIfAborted()
   const summary: PushDispatchSummary = { sent: 0, failed: 0, pruned: 0 }
   if (input.recipientIds.length === 0) {
     return summary
@@ -205,6 +209,7 @@ export const deliverToRecipients = async (
 
   if (input.apnsCreds || input.fcmCreds) {
     const native = await deliverNativeTokens({
+      signal: input.signal,
       prepareRecipient,
       prisma: input.prisma,
       apnsCreds: input.apnsCreds,
@@ -227,6 +232,7 @@ export const deliverToRecipients = async (
   }
 
   if (input.webPush) {
+    input.signal?.throwIfAborted()
     const recipientsViewingTarget = input.bypassSurfaceSuppression
       ? new Set<string>()
       : await findRecipientsViewingPushSurface(input.prisma, {
@@ -240,6 +246,7 @@ export const deliverToRecipients = async (
       return summary
     }
     const web = await deliverWebPush({
+      signal: input.signal,
       prepareRecipient,
       prisma: input.prisma,
       creds: input.webPush,

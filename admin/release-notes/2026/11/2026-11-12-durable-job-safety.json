@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Keep recovered messages and delayed notifications safe",
+  "changes": [
+    "Outbox and outreach recovery prevent a delayed sender from sending again after its claim was replaced.",
+    "Pausing, rearming or editing an exact scheduled message invalidates work already claimed under its old settings.",
+    "CRM watches refresh the original person's authority after a slow check without repeating the completed judgement during that refresh.",
+    "Apple push delivery handles error responses and stops stalled connections within a deadline so later notifications can proceed."
+  ]
+}

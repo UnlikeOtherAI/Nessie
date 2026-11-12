@@ -96,3 +96,9 @@ or skips) follows [the Outbox standard](../../standards/clients-outbox.md#verifi
 (an exclusive migrated database). The headless `@nessie/admin test:e2e:outbox`
 journey drives the real page over a mocked API at 1280 and 390 px; it runs
 locally only, never in CI.
+
+The worker's `outbox-send-reservation` and `outreach-send-reservation` database
+cases hold the real email sender after conversation creation and before message
+reservation. Natural stale recovery runs, a replacement sends, then the old
+sender resumes. They assert one provider submission and no message for the
+retired key; SMTP is the replaced external boundary.

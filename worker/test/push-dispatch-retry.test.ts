@@ -228,3 +228,33 @@ test('records one delivery row for each final token outcome', async () => {
   assert.equal(state.deliveries.length, 3)
   assert.equal(new Set(state.deliveries.map((delivery) => delivery.organizationId)).size, 1)
 })
+
+test('APNs timeout is not retried immediately and the next notification can complete', async () => {
+  const state = baseState([{ id: 'ios-1', userId: crypto.randomUUID(), token: 'apns-1', platform: 'ios' }])
+  const { calls, senders } = sequenceSenders({ 'apns-1': [
+    { ok: false, status: 0, deadToken: false, error: 'APNs request timed out' }, OK,
+  ] })
+  assert.deepEqual(await dispatch(state, senders), { sent: 0, failed: 1, pruned: 0 })
+  assert.equal(calls.get('apns-1'), 1)
+  assert.deepEqual(await dispatch(state, senders), { sent: 1, failed: 0, pruned: 0 })
+})
+
+test('dispatch forwards job cancellation and stops before sending another recipient', async () => {
+  const state = baseState([
+    { id: 'ios-1', userId: crypto.randomUUID(), token: 'apns-1', platform: 'ios' },
+    { id: 'ios-2', userId: crypto.randomUUID(), token: 'apns-2', platform: 'ios' },
+  ])
+  const controller = new AbortController()
+  let attempts = 0
+  await assert.rejects(handlePushDispatch({ prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING,
+    signal: controller.signal, senders: { sendFcm: async () => OK,
+      sendApns: async (_creds, _target, _payload, signal) => {
+        attempts += 1
+        assert.equal(signal, controller.signal)
+        controller.abort(new Error('worker drain'))
+        return { ok: false, status: 0, deadToken: false, error: 'aborted' }
+      } },
+  }, payload()), /worker drain/)
+  assert.equal(attempts, 1)
+  assert.deepEqual(state.deleted, [], 'cancellation is not evidence of an invalid token')
+})

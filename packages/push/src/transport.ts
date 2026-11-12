@@ -8,6 +8,7 @@
 
 /** A single APNs request over an HTTP/2 session. */
 export interface Http2Request {
+  signal?: AbortSignal
   method: 'POST'
   path: string
   headers: Record<string, string>
@@ -45,6 +46,7 @@ export interface FetchLikeResponse {
 export type FetchLike = (
   url: string,
   init: {
+    signal?: AbortSignal
     method: string
     headers: Record<string, string>
     body: string

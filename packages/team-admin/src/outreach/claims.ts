@@ -138,14 +138,21 @@ export const releaseOutreachClaims = async (
  */
 export const settleStaleOutreachClaims = async (
   prisma: PrismaClient, batchId: string,
-): Promise<{ released: number; unknown: number }> => {
-  const rows = await prisma.$queryRaw<Array<{ released: number; unknown: number }>>(Prisma.sql`
+): Promise<{ released: number; unknown: number }> => prisma.$transaction(async tx => {
+  await tx.$queryRaw`SELECT id FROM outreach_batches WHERE id = ${batchId}::uuid FOR UPDATE`
+  // Sender reservation uses this same batch -> recipient order. Read messages
+  // in the following statement, after any winning reservation has committed.
+  const locked = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT id FROM outreach_recipients WHERE batch_id = ${batchId}::uuid AND state = 'sending'
+      AND claimed_at < now() - (${OUTREACH_LIMITS.staleClaimMs} * interval '1 millisecond')
+    FOR UPDATE SKIP LOCKED
+  `)
+  if (!locked.length) return { released: 0, unknown: 0 }
+  const rows = await tx.$queryRaw<Array<{ released: number; unknown: number }>>(Prisma.sql`
     WITH stale AS (
       SELECT r.id, m.id AS message_id, m.conversation_id FROM outreach_recipients r
         LEFT JOIN comms_messages m ON r.send_key IS NOT NULL AND m.client_request_id = r.send_key
-       WHERE r.batch_id = ${batchId}::uuid AND r.state = 'sending'
-         AND r.claimed_at < now() - (${OUTREACH_LIMITS.staleClaimMs} * interval '1 millisecond')
-       FOR UPDATE OF r SKIP LOCKED
+       WHERE r.id = ANY(${locked.map(row => row.id)}::uuid[])
     ), lost AS (
       UPDATE outreach_recipients r SET state = 'unknown', claimed_at = NULL, sent_at = now(),
         failure = ${OUTREACH_UNKNOWN_OUTCOME}, message_id = stale.message_id, conversation_id = stale.conversation_id
@@ -170,4 +177,4 @@ export const settleStaleOutreachClaims = async (
     SELECT counted.unknown, counted.released FROM counted
   `)
   return rows[0] ?? { released: 0, unknown: 0 }
-}
+})

@@ -433,8 +433,18 @@ export const updateAgentTrigger = async (
   const recompute = input.nextRunAt === undefined && input.config !== undefined
     && timingKeys.some(key => previousConfig[key] !== configRecord[key])
   const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
-  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { ...(input.webhookSigningSecret === undefined ? {} : { signingSecret: null,
-    signingSecretCiphertext: sealTriggerSigningSecret(input.webhookSigningSecret) }), name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
+  const invalidate = (existing.type === 'scheduled' || existing.type === 'interval')
+    && (input.config !== undefined || targetChanged || input.nextRunAt !== undefined || status !== undefined)
+  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({
+    where: { id: existing.id }, data: {
+      ...(input.webhookSigningSecret === undefined ? {} : { signingSecret: null,
+        signingSecretCiphertext: sealTriggerSigningSecret(input.webhookSigningSecret) }), name: input.name,
+      description: input.description, enabled: status === 'paused' ? false : input.enabled, status,
+      config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined,
+      ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}),
+      ...(invalidate ? { scheduleRevision: { increment: 1 }, schedulerClaimId: null, schedulerClaimedAt: null } : {}),
+      nextRunAt },
+  })
   if (sharedMailDestination && agentId) {
     const updated = await withMailRoutingDestination(prisma, { triggerId: existing.id, agentId,
       organizationId: scope.organizationId, config: existing.config, actorContext: options.actorContext,

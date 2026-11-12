@@ -89,6 +89,9 @@ const smsAuthor = (message: OutreachChannelMessage): CommsReplyAuthor =>
   message.batch.proposedByAgentId ? { agentId: message.batch.proposedByAgentId, kind: 'agent' }
     : { kind: 'person', userId: message.epoch.userId }
 
+const sendOrigin = (message: OutreachChannelMessage) => ({ kind: 'outreach' as const,
+  batchId: message.batch.id, recipientId: message.recipient.id, authorityEpochId: message.epoch.id })
+
 const sendSms = async (deps: OutreachChannelSendDeps, message: OutreachChannelMessage):
 Promise<OutreachChannelAnswer> => {
   const runtime = deps.smsRuntime !== undefined ? deps.smsRuntime
@@ -107,6 +110,7 @@ Promise<OutreachChannelAnswer> => {
     : await personPrepaid({ actor: message.actorContext!, runtime, teamId: message.batch.teamId })
   if (!prepaid) return { code: 'PREPAID_UNAVAILABLE', kind: 'refused' }
   const send = {
+    sendOrigin: sendOrigin(message),
     author, authorize: message.authorize, body: message.body, idempotencyKey: message.sendKey,
     limits: { perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay,
       perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour },
@@ -130,6 +134,7 @@ Promise<OutreachChannelAnswer> => {
       recipient: message.recipient })
     : null
   await startCommsEmailConversation(deps.prisma, {
+    sendOrigin: sendOrigin(message),
     author: { kind: 'person', userId: message.epoch.userId }, authorize: message.authorize,
     body: compliance ? `${message.body}\n\n${compliance.footer}` : message.body,
     endpointId: message.batch.endpointId, idempotencyKey: message.sendKey,

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { CommsSendOrigin } from './comms-send-origin.js'
 
 import { startCommsMailboxConversation } from './comms-mailbox-start.js'
 import { CommsMailboxReplyError } from './comms-mailbox-reply.js'
@@ -6,6 +7,7 @@ import type { CommsReplyFile } from './comms-reply-admission.js'
 import type { ConnectedMailDeps } from './connected-mail.js'
 
 export type CommsEmailStartInput = {
+  sendOrigin?: CommsSendOrigin
   organizationId: string
   /** The selected team: the channel must be one of its own. */
   teamId: string

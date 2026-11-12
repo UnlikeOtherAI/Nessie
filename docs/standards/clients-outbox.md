@@ -99,6 +99,14 @@ a scheduled send (worker) (`packages/team-admin/src/outbox/deliver.ts`):
    a failed one, means nothing left: the item goes back with the reason.
    Nothing is sent twice on a guess.
 
+Sender reservation locks the Outbox item and validates its current `sendKey`
+inside the transaction creating `CommsMessage`. Settlement and stale recovery
+take the same row lock before reading the message in a later statement. If
+recovery returns an unreserved item to review, the delayed sender cannot reserve
+its retired key. If reservation commits first, recovery sees the message and
+preserves its potentially unknown outcome. The person's channel admission still
+runs through the existing sender; this claim fence grants no authority.
+
 | Sender answer | Failure the reader sees |
 | --- | --- |
 | `BILLING_SMS_INSUFFICIENT_CREDITS` | `credits` |
