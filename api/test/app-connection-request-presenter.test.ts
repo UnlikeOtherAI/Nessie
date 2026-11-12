@@ -161,9 +161,9 @@ test('an active app is ready only while the Personal Assistant keeps its app acc
   const connectedRow = {
     ...requestRow,
     agent: { ...requestRow.agent, toolPolicy: {} },
-    mcpInstance: { lifecycleState: 'active', toolRegistryEntries: [tool] },
+    mcpInstance: { lifecycleState: 'active', toolRegistryEntries: [tool], scopeType: 'user', scopeId: userId },
     selectedCatalogEntryId: appId,
-    status: 'connecting' as const,
+    status: 'awaiting_grant' as const,
   }
   const descriptorFingerprint = fingerprintMcpToolDescriptor({
     annotations: {},
@@ -213,4 +213,36 @@ test('ordinary and global agents offer cards in their member-accessible conversa
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(revoked), actorContextFor(userId), requestId), null)
   const unbound = { ...ordinary, agent: { ...ordinary.agent, bindings: [] } }
   assert.equal(await getAppConnectionRequestPresenter(makePrisma(unbound), actorContextFor(userId), requestId), null)
+})
+
+
+test('an offered existing connection reconnects the exact request, while an active old credential cannot complete a new attempt', async () => {
+  const existing = { ...requestRow, mcpInstanceId: '00000000-0000-4000-8000-000000000010',
+    selectedCatalogEntryId: appId, mcpInstance: { lifecycleState: 'active', toolRegistryEntries: [],
+      transportConfig: {}, scopeType: 'user', scopeId: userId } }
+  assert.equal((await getAppConnectionRequestPresenter(makePrisma(existing), actorContextFor(userId), requestId))?.action,
+    'reconnect')
+  const pending = await getAppConnectionRequestPresenter(makePrisma({ ...existing, status: 'connecting' }),
+    actorContextFor(userId), requestId)
+  assert.equal(pending?.status, 'connecting')
+})
+
+test('saved chat identity refuses a new account, selected team or assurance credential', async () => {
+  const original = actorContextFor(userId)
+  const row = { ...requestRow, resumeState: { actorContext: original } }
+  const changedTeam = { ...original, tenant: { ...original.tenant, teamId: agentId } }
+  assert.equal(await getAppConnectionRequestPresenter(makePrisma(row), changedTeam, requestId), null)
+  assert.equal(await getAppConnectionRequestPresenter(makePrisma(row), actorContextFor(agentId), requestId), null)
+  const newerIdentity = { ...row, resumeState: { actorContext: { ...original,
+    actionContext: { ...original.actionContext, uoaIdentity: { subject: 'original', assuranceCredentialId: agentId } } } } }
+  assert.equal(await getAppConnectionRequestPresenter(makePrisma(newerIdentity), original, requestId), null)
+})
+
+test('cancelled and expired cards offer a new explicit attempt without changing their app choice', async () => {
+  for (const status of ['cancelled', 'expired'] as const) {
+    const card = await getAppConnectionRequestPresenter(makePrisma({ ...requestRow, status }),
+      actorContextFor(userId), requestId)
+    assert.equal(card?.status, status)
+    assert.equal(card?.action, 'reconnect')
+  }
 })

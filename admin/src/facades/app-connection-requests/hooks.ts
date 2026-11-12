@@ -19,6 +19,7 @@ export const useAppConnectionRequestCard = (requestId: string | undefined) => {
     // Each pointer resolves a private consent decision. Another request's card
     // must never provide its app choice or actions while this one is loading.
     placeholderData: undefined,
+    refetchInterval: query => query.state.data?.status === 'connecting' ? 2000 : false,
   })
 }
 
@@ -28,6 +29,7 @@ export const useBeginAppConnectionRequest = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    gcTime: 0,
     mutationFn: (input: { catalogEntryId: string; requestId: string }) =>
       apiClient.post<BeginAppConnectionRequestResponse>(
         `/api/agent-app-connection-requests/${input.requestId}/begin`,
@@ -45,7 +47,7 @@ export const useAppConnectionRecoveryAction = () => {
   const queryClient = useQueryClient()
   return useMutation({
     gcTime: 0,
-    mutationFn: (input: { requestId: string; action: 'resume' | 'secret'; secret?: string }) =>
+    mutationFn: (input: { requestId: string; action: 'resume' | 'secret' | 'cancel' | 'retry'; secret?: string }) =>
       apiClient.post(`/api/agent-app-connection-requests/${input.requestId}/${input.action}`,
         input.action === 'secret' ? { secret: input.secret } : {}),
     onSettled: (_result, _error, input) => {

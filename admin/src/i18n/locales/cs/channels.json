@@ -607,8 +607,8 @@
       "chooseResources": "Vyberte, co připojit",
       "superseded": "Nahrazeno novou žádostí",
       "offeredDetail": "Vyberte aplikaci pro {{name}}. Rozsah {{scope}} se zobrazí před připojením.",
-      "expiredDetail": "Platnost žádosti o připojení vypršela před výběrem aplikace.",
-      "failedDetail": "Připojení nebylo dokončeno. Dostupné možnosti najdete v Aplikacích.",
+      "expiredDetail": "Platnost žádosti o připojení vypršela. Přihlaste se znovu na této kartě.",
+      "failedDetail": "Připojení se nepodařilo dokončit. Zkuste to znovu na této kartě.",
       "readyDetail": "{{name}} nyní může používat schválený přístup k aplikaci.",
       "updatingDetail": "Tato žádost o připojení se aktualizuje.",
       "unavailable": "Podrobnosti o připojení aplikace nejsou dostupné.",
@@ -654,7 +654,14 @@
         "oauth_access_denied": "Připojení bylo ve službě {{app}} zrušeno.",
         "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace.",
         "oauth_probe_failed": "Přihlášení proběhlo, ale {{app}} nemohla ověřit připojení. Zkontrolujte nastavení účtu a oprávnění u poskytovatele a zkuste to znovu."
-      }
+      },
+      "scope": {
+        "user": "Jen vy",
+        "organization": "Organizace",
+        "team": "Tým",
+        "channel": "Konverzace"
+      },
+      "signIn": "Přihlásit se"
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",
     "restrictedShared": "Tato odpověď využila zdroje, které nejsou dostupné všem čtenářům tohoto kanálu.",

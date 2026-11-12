@@ -5,7 +5,7 @@ import { assertCurrentTeamContent, readTeamContentContext, scopedContentStorageK
 
 const TTL = 10 * 60_000
 const KEY = 'outbound-oauth'
-type Pending = { verifier: string; callbackPath: string; expiresAt: number }
+type Pending = { browser?: boolean; failed?: boolean; connectionId?: string; verifier: string; callbackPath: string; expiresAt: number }
 const base64url = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes))
   .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 
@@ -40,25 +40,26 @@ export const withOutboundOAuthPost = (post: ApiClient['post']): ApiClient['post'
   schema?: ApiResponseDataSchema<T>, options?: Parameters<ApiClient['post']>[4],
 ): Promise<T> => {
   const callbackPath = outboundOAuthCallbackPath(startPath)
-  if (!callbackPath || (!isDesktopApp() && !isReactNativeWebView())) {
+  if (!callbackPath) {
     return post(startPath, body, headers, schema, options) as Promise<T>
   }
   const context = readTeamContentContext()
   const key = scopedContentStorageKey(KEY, context)
   if (!key) throw new Error('Choose a team before connecting an account.')
+  const native = isDesktopApp() || isReactNativeWebView()
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)))
   const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))))
   assertCurrentTeamContent(context)
-  const result = await post<T>(startPath, body, { ...headers, 'X-Nessie-OAuth-Challenge': challenge }, schema, options)
+  const result = await post<T>(startPath, body, native ? { ...headers, 'X-Nessie-OAuth-Challenge': challenge } : headers, schema, options)
   assertCurrentTeamContent(context)
-  const value = result as { authorizeUrl?: string; authorizationUrl?: string }
+  const value = result as { authorizeUrl?: string; authorizationUrl?: string; connectionId?: string }
   const url = value?.authorizeUrl ?? value?.authorizationUrl
   if (url) {
     const state = new URL(url).searchParams.get('state')
     if (!state) throw new Error('The connection did not return its sign-in state.')
     const records = pendingRecords(key)
-    if (Object.values(records).filter(record => record.verifier).length >= 16) throw new Error('Finish a pending connection before starting another.')
-    records[state] = { callbackPath, verifier, expiresAt: Date.now() + TTL }
+    if (Object.values(records).filter(record => record.verifier || record.browser).length >= 16) throw new Error('Finish a pending connection before starting another.')
+    records[state] = { callbackPath, verifier: native ? verifier : '', browser: !native, connectionId: value.connectionId, expiresAt: Date.now() + TTL }
     localStorage.setItem(key, JSON.stringify(records))
   }
   return result
@@ -102,4 +103,46 @@ export const completeNativeConnectionCallback = async (value: string, post: ApiC
 export const hasPendingOutboundOAuth = (state: string): boolean => {
   const key = scopedContentStorageKey(KEY)
   return Boolean(key && pendingRecords(key)[state]?.verifier)
+}
+
+/** Browser return uses HttpOnly proofs; only state and the callback route are kept on the client. */
+export const completePendingBrowserConnections = async (post: ApiClient['post']): Promise<boolean> => {
+  if (isDesktopApp() || isReactNativeWebView()) return false
+  const context = readTeamContentContext()
+  const key = scopedContentStorageKey(KEY, context)
+  if (!key) return false
+  let settled = false
+  for (const [state, pending] of Object.entries(pendingRecords(key))) {
+    if (!pending.browser) continue
+    assertCurrentTeamContent(context)
+    let failed = false
+    try {
+      const result = await post<{ pending?: boolean; completed?: boolean }>(pending.callbackPath + '/complete', { state })
+      assertCurrentTeamContent(context)
+      if (result.pending) continue
+      failed = result.completed !== true
+    } catch (error) {
+      assertCurrentTeamContent(context)
+      // A mismatch or already-claimed attempt needs a new explicit sign-in. Transient failures keep the pending record.
+      if (!(error && typeof error === 'object' && 'code' in error && error.code === 'OAUTH_CLIENT_MISMATCH')) continue
+      failed = true
+    }
+    const records = pendingRecords(key)
+    // A losing claim in another tab must not overwrite the successful claimant.
+    // Conversely, the winner may replace a refusal that arrived before its response.
+    if (failed && !records[state]?.browser) continue
+    if (pending.connectionId && records[state]) records[state] = { ...pending, browser: false, failed }
+    else delete records[state]
+    localStorage.setItem(key, JSON.stringify(records))
+    settled = true
+    window.dispatchEvent(new CustomEvent('nessie:connection-oauth-complete'))
+  }
+  return settled
+}
+
+/** An old connected account is not proof that this browser's current consent attempt completed. */
+export const browserConnectionCompletion = (connectionId: string): 'pending' | 'failed' | null => {
+  const key = scopedContentStorageKey(KEY)
+  const latest = key ? Object.values(pendingRecords(key)).filter(record => record.connectionId === connectionId).at(-1) : undefined
+  return latest?.browser ? 'pending' : latest?.failed ? 'failed' : null
 }

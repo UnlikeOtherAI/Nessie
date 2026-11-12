@@ -1,7 +1,8 @@
 import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import { consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { stableJsonStringify, consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
+  connectionAuth,
   mcpRegistryDescriptorName,
   mcpRegistryDescriptorFingerprint,
   isMcpOperationAllowed,
@@ -128,6 +129,7 @@ export const getAppConnectionRequestPresenter = async (
       mcpInstanceId: true,
       recoveryCredentialRef: true,
       recoveryResumedAt: true,
+      resumeState: true,
       candidateCatalogEntryIds: true,
       consentSnapshot: true,
       expiresAt: true,
@@ -136,6 +138,9 @@ export const getAppConnectionRequestPresenter = async (
       mcpInstance: {
         select: {
           lifecycleState: true,
+          discoveredAuth: true,
+          transportSecretRef: true,
+          catalogEntry: { select: { authMethod: true, authConfig: true, defaultTransportConfig: true } },
           transportConfig: true,
           scopeType: true,
           scopeId: true,
@@ -179,6 +184,15 @@ export const getAppConnectionRequestPresenter = async (
   })
 
   if (!request) return null
+  // Reopening a card does not replace the initiator's identity or assurance.
+  const original = record(record(request.resumeState).actorContext)
+  if (Object.keys(original).length) {
+    const tenant = record(original.tenant)
+    const action = record(original.actionContext)
+    if (tenant.organizationId !== organizationId || tenant.teamId !== selectedTeamIdOf(actorContext.tenant)
+      || stableJsonStringify(action.uoaIdentity ?? null)
+        !== stableJsonStringify(actorContext.actionContext.uoaIdentity ?? null)) return null
+  }
   if (request.requestedByUser.organizationMembers.length !== 1) return null
 
   const snapshot = AppConnectionRequestConsentSnapshotSchema.safeParse(request.consentSnapshot)
@@ -191,6 +205,10 @@ export const getAppConnectionRequestPresenter = async (
   ) {
     return null
   }
+
+  if (request.mcpInstance && !request.recoveryCredentialRef
+    && (request.mcpInstance.scopeType !== snapshot.data.scope.scopeType
+      || request.mcpInstance.scopeId !== snapshot.data.scope.scopeId)) return null
 
   const channel = request.thread.channel
   const hasLiveConversationAccess =
@@ -212,6 +230,9 @@ export const getAppConnectionRequestPresenter = async (
     select: { id: true, authMethod: true },
   })
   const authById = new Map(currentAuth.map((entry) => [entry.id, entry.authMethod]))
+  if (request.mcpInstance?.catalogEntry && request.selectedCatalogEntryId) {
+    authById.set(request.selectedCatalogEntryId, connectionAuth(request.mcpInstance, request.mcpInstance.catalogEntry).authMethod)
+  }
   const candidates = snapshot.data.candidates.map((candidate) => ({
     ...candidate,
     authMethod: authById.get(candidate.catalogEntryId) ?? candidate.authMethod,
@@ -243,10 +264,10 @@ export const getAppConnectionRequestPresenter = async (
     : request.mcpInstance?.lifecycleState === 'error'
       ? 'failed'
       : null
-  const baseStatus = expired && request.status === 'offered'
+  const baseStatus = expired && ['offered', 'connecting', 'needs_client', 'needs_secret'].includes(request.status)
     ? 'expired'
     : completedConnectionStatus
-      && ['connecting', 'awaiting_grant', 'ready'].includes(request.status)
+      && ['awaiting_grant', 'ready'].includes(request.status)
       ? completedConnectionStatus
       : request.status
   const status = recoveryState
@@ -263,7 +284,8 @@ export const getAppConnectionRequestPresenter = async (
     ? request.recoveryResumedAt ? 'none' : recoveryState.recovered
       ? status === 'ready' && recoveryState.recovery.pausedRoutineCount > 0 ? 'resume' : 'none'
       : status === 'connecting' || status === 'needs_secret' ? 'none' : 'reconnect'
-    : status === 'offered' ? 'begin' : status === 'failed' ? 'reconnect' : 'none'
+    : status === 'offered' ? request.mcpInstanceId ? 'reconnect' : 'begin'
+      : ['failed', 'cancelled', 'expired'].includes(status) ? 'reconnect' : 'none'
 
   return AppSetupCardPresenterSchema.parse({
     action,

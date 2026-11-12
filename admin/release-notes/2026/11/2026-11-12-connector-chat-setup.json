@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Finish app connections in chat",
+  "changes": [
+    "An assistant's connection request now stays in its chat card, with Sign in, API-key entry, status, retry and cancellation. Reconnecting keeps the existing installation and scope.",
+    "Provider returns are completed only by the initiating account and team in the original browser or Nessie app. Switching accounts, teams or sign-in assurance cannot complete the old attempt."
+  ]
+}

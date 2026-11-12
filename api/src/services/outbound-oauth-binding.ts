@@ -1,8 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { PrismaClient, Prisma } from '@prisma/client'
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import { captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
-import { captureSavedActorAuthority, prepareSavedActorAuthority, openSecret, sealSecret,
+import { AuthorizedActionContextSchema, captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
+import { captureSavedActorAuthority, prepareSavedActorAuthority, openSecret, sealSecret, stableJsonStringify,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 
 const PURPOSE = 'outbound-oauth-callback'
@@ -85,44 +85,61 @@ const claim = async (deps: OAuthBindingDeps, row: Awaited<ReturnType<typeof load
   })
 }
 
-/** Returns a deep link for native; browser callbacks claim only with their HttpOnly proof. */
+/** GET stages an encrypted result only. Neither browser nor native GET may exchange credentials. */
 export const admitOutboundOAuthCallback = async (
   deps: OAuthBindingDeps, request: FastifyRequest, reply: FastifyReply, callbackPath: string, query: OAuthCallbackQuery,
 ): Promise<string | null> => {
   const row = await load(deps, query.state, callbackPath)
-  if (row.clientChallenge) {
-    if (!deps.encryptionKeyRing) throw new OAuthBindingError()
-    const proof = randomBytes(32).toString('base64url')
-    const saved = await deps.prisma.outboundOAuthBinding.updateMany({
-      where: { id: row.id, claimedAt: null, proofHash: null, expiresAt: { gt: new Date() } },
-      data: { proofHash: bindingDigest(proof),
-        callbackCiphertext: sealSecret(deps.encryptionKeyRing, JSON.stringify(query), PURPOSE) },
-    })
-    if (saved.count !== 1) throw new OAuthBindingError()
-    return 'nessie://auth/callback?' + new URLSearchParams({ kind: 'connection', state: query.state, proof }).toString()
-  }
   const secure = deps.config.mode !== 'local'
-  const secret = cookieValue(request, cookieName(row.id, secure))
-  if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) {
-    throw new OAuthBindingError()
+  if (!row.clientChallenge) {
+    const secret = cookieValue(request, cookieName(row.id, secure))
+    if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) throw new OAuthBindingError()
   }
-  await claim(deps, row)
-  setProofCookie(reply, cookieName(row.id, secure), '', secure, 0)
+  if (!deps.encryptionKeyRing) throw new OAuthBindingError()
+  const proof = randomBytes(32).toString('base64url')
+  const saved = await deps.prisma.outboundOAuthBinding.updateMany({
+    where: { id: row.id, claimedAt: null, proofHash: null, expiresAt: { gt: new Date() } },
+    data: { proofHash: bindingDigest(proof), callbackCiphertext: sealSecret(deps.encryptionKeyRing, JSON.stringify(query), PURPOSE) },
+  })
+  if (saved.count !== 1) throw new OAuthBindingError()
+  if (row.clientChallenge) return 'nessie://auth/callback?' + new URLSearchParams({ kind: 'connection', state: query.state, proof }).toString()
+  setProofCookie(reply, cookieName(row.id, secure) + '-result', proof, secure, OAUTH_BINDING_TTL_MS / 1000)
   return null
 }
 
+/** Authenticated completion shares the same atomic claim for both original-client proof formats. */
 export const completeOutboundOAuthBinding = async (
   deps: OAuthBindingDeps, actor: AuthorizedActionContext, callbackPath: string,
-  input: { state: string; verifier: string; proof: string },
-): Promise<OAuthCallbackQuery> => {
+  input: { state: string; verifier?: string; proof?: string },
+  browser?: { request: FastifyRequest; reply: FastifyReply },
+): Promise<OAuthCallbackQuery | null> => {
   const row = await load(deps, input.state, callbackPath)
+  const origin = AuthorizedActionContextSchema.safeParse(row.authorizationOrigin)
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== row.userId
     || actor.tenant.organizationId !== row.organizationId || actor.tenant.teamId !== row.teamId
-    || !validSecret(input.verifier) || !validSecret(input.proof) || !row.clientChallenge || !row.proofHash
-    || !same(bindingDigest(input.verifier), row.clientChallenge) || !same(bindingDigest(input.proof), row.proofHash)
-    || !row.callbackCiphertext) throw new OAuthBindingError()
-  if (!deps.encryptionKeyRing) throw new OAuthBindingError()
+    || !origin.success || stableJsonStringify(origin.data.actionContext.uoaIdentity ?? null)
+      !== stableJsonStringify(actor.actionContext.uoaIdentity ?? null)) throw new OAuthBindingError()
+  const secure = deps.config.mode !== 'local'
+  let proof = input.proof
+  if (row.clientChallenge) {
+    if (!validSecret(input.verifier) || !same(bindingDigest(input.verifier), row.clientChallenge)) throw new OAuthBindingError()
+  } else {
+    if (!browser || input.verifier !== undefined || input.proof !== undefined) throw new OAuthBindingError()
+    const secret = cookieValue(browser.request, cookieName(row.id, secure))
+    if (!validSecret(secret) || !row.browserHash || !same(bindingDigest(secret), row.browserHash)) throw new OAuthBindingError()
+    // Polling before the provider returns is not completion and never consumes state.
+    if (!row.callbackCiphertext && !row.proofHash) return null
+    proof = cookieValue(browser.request, cookieName(row.id, secure) + '-result') ?? undefined
+    // A poll can race the GET response that delivers the HttpOnly result cookie.
+    if (proof === undefined) return null
+  }
+  if (!validSecret(proof) || !row.proofHash || !same(bindingDigest(proof), row.proofHash)
+    || !row.callbackCiphertext || !deps.encryptionKeyRing) throw new OAuthBindingError()
   const query = JSON.parse(openSecret(deps.encryptionKeyRing, row.callbackCiphertext, PURPOSE)) as OAuthCallbackQuery
   await claim(deps, row)
+  if (!row.clientChallenge && browser) {
+    setProofCookie(browser.reply, cookieName(row.id, secure), '', secure, 0)
+    setProofCookie(browser.reply, cookieName(row.id, secure) + '-result', '', secure, 0)
+  }
   return query
 }

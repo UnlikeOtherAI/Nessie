@@ -605,8 +605,8 @@
       "chooseResources": "Elige qué conectar",
       "superseded": "Sustituida por una solicitud nueva",
       "offeredDetail": "Elige una aplicación para {{name}}. El ámbito {{scope}} seguirá visible antes de conectar.",
-      "expiredDetail": "La solicitud de conexión caducó antes de elegir una aplicación.",
-      "failedDetail": "La conexión no se completó. Abre Aplicaciones para revisar las conexiones disponibles.",
+      "expiredDetail": "Esta solicitud de conexión ha caducado. Vuelve a iniciar sesión desde esta tarjeta.",
+      "failedDetail": "No se completó la conexión. Inténtalo de nuevo en esta tarjeta.",
       "readyDetail": "{{name}} ya puede usar el acceso aprobado a la aplicación.",
       "updatingDetail": "Se está actualizando esta solicitud de conexión.",
       "unavailable": "Los detalles de conexión no están disponibles.",
@@ -652,7 +652,14 @@
         "oauth_access_denied": "La conexión se canceló en {{app}}.",
         "oauth_no_organisation": "No se eligió ninguna organización en {{app}}.",
         "oauth_probe_failed": "Se completó el inicio de sesión, pero {{app}} no pudo verificar la conexión. Revisa la configuración y los permisos de la cuenta con el proveedor y vuelve a intentarlo."
-      }
+      },
+      "scope": {
+        "user": "Solo tú",
+        "organization": "Organización",
+        "team": "Equipo",
+        "channel": "Conversación"
+      },
+      "signIn": "Iniciar sesión"
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",
     "restrictedShared": "Esta respuesta usó fuentes que no están disponibles para todas las personas que leen este canal.",

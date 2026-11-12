@@ -141,7 +141,7 @@ export const AppConnectionRequestConsentSnapshotSchema = z.object({
   scope: z.object({
     label: NonEmptyStringSchema,
     scopeId: z.string().uuid(),
-    scopeType: z.literal('user'),
+    scopeType: AppConnectionRequestScopeTypeSchema,
   }).strict(),
 }).strict()
 export type AppConnectionRequestConsentSnapshot = z.infer<

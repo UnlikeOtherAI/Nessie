@@ -31,6 +31,10 @@ dbTest('forwarded provider URLs cannot claim state or exchange; browser binding 
       // No session bearer at callback: the separate proof survives a rotating login session.
       const valid = await app.inject({ method: 'GET', url, headers: { cookie: cookie(start) } })
       assert.equal(valid.statusCode, 302, valid.body)
+      assert.equal(meta.callsTo('exchangeCode').length, 0, 'GET stages without exchange')
+      const completed = await app.inject({ method: 'POST', url: '/api/comms/meta/callback/complete', payload: { state },
+        headers: { cookie: cookie(start) + '; ' + cookie(valid) } })
+      assert.equal(completed.statusCode, 200, completed.body)
       assert.equal(meta.callsTo('exchangeCode').length, 1)
       assert.equal((await app.inject({ method: 'GET', url, headers: { cookie: cookie(start) } })).statusCode, 400)
       assert.equal(meta.callsTo('exchangeCode').length, 1)

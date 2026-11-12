@@ -981,3 +981,7 @@ authority, serial-pickup, handoff and browser checks for sponsored board researc
 client-bound OAuth callbacks, team ownership, canonical mail readers, credential
 generation races and authenticated webhook receipts. See the [flow and check
 contract](comms-connection-boundaries.md) for Maxis and native verification.
+
+## Connector setup in chat
+
+Exact connection cards, shared Apps forms and browser/native original-client completion follow [connector chat setup](connector-chat-setup.md). The Maxis-only candidate commands and unrun manual flows are recorded there.

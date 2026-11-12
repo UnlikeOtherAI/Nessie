@@ -200,6 +200,9 @@ export const registerCommsMetaConnectRoutes = (
       data: { discoveryCiphertext: sealed.ciphertext, keyVersion: sealed.keyVersion },
     })
     return landing()
+  }, async (_request, reply, query) => {
+    const session = await prisma.commsMetaConnectSession.findUnique({ where: { stateToken: query.state }, select: { id: true } })
+    return reply.redirect(session ? `${connectScreen}?session=${session.id}` : connectScreen)
   })
 
   app.get('/api/comms/meta/connect/:id', async (request, reply) => {
