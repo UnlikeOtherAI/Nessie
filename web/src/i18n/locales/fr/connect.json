@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Voir et déconnecter ce que vous avez connecté",
-    "body": "Chaque application connectée est listée dans Nessie sous <strong>Réglages › Sécurité › Programmes connectés en votre nom</strong>, avec ce qu’elle peut faire, les équipes qu’elle atteint et sa dernière utilisation. Révoquer y met fin immédiatement. Un propriétaire de l’organisation voit toutes les connexions de l’organisation et peut désactiver entièrement les connexions, sous <strong>Admin › Sécurité › Programmes connectés au nom de personnes</strong>."
+    "body": "Chaque application connectée est listée dans Nessie sous <strong>Réglages › Sécurité › Nessie MCP</strong>, avec ce qu’elle peut faire, les équipes qu’elle atteint et sa dernière utilisation. Révoquer y met fin immédiatement. Un propriétaire de l’organisation voit toutes les connexions de l’organisation et peut désactiver entièrement les connexions, sous <strong>Admin › Sécurité › Nessie MCP</strong>. Les clés d’accès se trouvent dans le premier onglet de Sécurité."
   },
   "trouble": {
     "heading": "En cas de problème",

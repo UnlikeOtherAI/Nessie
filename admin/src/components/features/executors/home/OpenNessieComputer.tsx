@@ -1,8 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../primitives/icons'
 
-/** The server Nessie Computer asks for a code from unless its owner picks their organisation's own. */
-export const NESSIE_COMPUTER_DEFAULT_SERVER = 'https://api.nessie.works'
+/** Whether connection instructions need an enterprise server address. */
+export const usesCustomNessieServer = (address: string): boolean => {
+  try {
+    const hostname = new URL(address).hostname.toLowerCase().replace(/\.$/, '')
+    return hostname !== 'nessie.works' && !hostname.endsWith('.nessie.works')
+  } catch {
+    return false
+  }
+}
 
 /** The window's sections a link may open (`nessie-computer://open?section=`). */
 export type NessieComputerSection = 'access' | 'ai' | 'documents' | 'overview' | 'settings'

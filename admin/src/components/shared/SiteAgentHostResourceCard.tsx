@@ -1,3 +1,4 @@
+import { Skeleton } from '../primitives/Skeleton'
 import type { SiteAgentFrameTransport, SiteAgentHostResourceReference,
   SiteAgentHostResourcePresenter } from '@nessie/site-agent-browser'
 import { useEffect, useRef, useState } from 'react'
@@ -56,7 +57,8 @@ export const SiteAgentHostResourceCard = ({ reference, transport }: {
           .finally(()=> { if(!controller.signal.aborted) setOpening(false) })
         }}>{presenter.action.label}</button> : null}
     </> : <div className="grid gap-2">
-      <p role={failed?'status':undefined}>{t(failed?'siteAgent.cardUnavailable':'siteAgent.cardLoading')}</p>
+      {failed ? <p role="status">{t('siteAgent.cardUnavailable')}</p>
+        : <div aria-label={t('siteAgent.cardLoading')} role="status"><Skeleton count={2} variant="list" /></div>}
       {failed ? <button type="button" className="admin-button admin-button-secondary min-h-11"
         onClick={()=>setAttempt((value)=>value+1)}>{t('siteAgent.retry')}</button> : null}
     </div>}

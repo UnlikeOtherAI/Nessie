@@ -121,7 +121,8 @@
     "syncing": "Garde vos documents dans un dossier"
   },
   "connectRow": {
-    "body": "Ouvrez <strong>Nessie Computer</strong> sur cette machine et choisissez <strong>Connecter une équipe</strong>. Il affiche un code à huit chiffres : appuyez là-bas sur <strong>Ouvrir Nessie pour terminer</strong>, ou ici sur Ajouter un ordinateur et saisissez-le. Sur le serveur Nessie de votre organisation, son adresse est <addr/>.",
+    "body": "Ouvrez <strong>Nessie Computer</strong> sur cette machine et choisissez <strong>Connecter une équipe</strong>. Il affiche un code à huit chiffres : appuyez là-bas sur <strong>Ouvrir Nessie pour terminer</strong>, ou ici sur Ajouter un ordinateur et saisissez-le.",
+    "serverAddress": "Sur le serveur Nessie de votre organisation, son adresse est <addr/>.",
     "then": "Puis connectez-le",
     "step2": "Étape 2 · Le connecter à Nessie"
   },

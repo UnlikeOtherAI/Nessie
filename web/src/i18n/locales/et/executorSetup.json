@@ -17,7 +17,7 @@
   "cli": "Pärast paigaldamist ava uus terminal ja kontrolli käsku.",
   "pair": {
     "heading": "Ühenda meeskond",
-    "intro": "Lisage arvuti rakenduses kuvatud koodi abil soovitud Nessie meeskonda. Kontrollige õigusi enne agentide töö alustamist.",
+    "intro": "Lisage arvuti rakenduses kuvatud koodi abil soovitud Nessie meeskonda. Kontrollige õigusi enne agentide töö alustamist. Kohandatud aadressiga ettevõtteserveri puhul kopeerige aadress jaotisest Haldus › Arvutid.",
     "permissions": "Uus meeskond võib käivitada UnlikeOtherAI, Claude Code'i, Codexi ja T3 Code'i rakendusi; iga muu programm küsib sinult enne arvutis, kus vastad Luba üks kord, Luba alati või Ära luba. Iga arvutisse paigaldatud kohalik rakendus on kasutatav, kui sa seda välja ei lülita. Kaustad, programmid, veebilehed ja kohalikud rakendused seatakse ainult selles arvutis, jaotises Ligipääs, ega saa Nessie neid muuta. Nessie otsustab, millised inimesed ja agendid meeskonnas seda kasutada tohivad. Muudatused jõustuvad kohe, ilma taaskäivitamata.",
     "next": "Järgmiseks anna sellele tööd: <development>Arendus</development> näitab, kuidas lasta agendil arvutit kasutada, saata sellele pileteid ja vastata selle kodeerimise seanssidele. Agentide käitamiseks Codexil, Claude Code'il või seal majutataval mudelil vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>."
   },

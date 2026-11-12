@@ -231,7 +231,7 @@ const Fixture = () => {
             data={data}
             {...(params.get('help') === '0' ? { initialHelpOpen: false } : params.get('help') === '1' ? { initialHelpOpen: true } : {})}
             manifest={manifest}
-            nessieAddress="https://api.nessie.works"
+            nessieAddress={params.get('server') ?? 'https://api.nessie.works'}
             now={NOW}
             onAddComputer={() => setAdding(true)}
             onConnectThisComputer={() => setAdding(true)}
@@ -253,7 +253,7 @@ const Fixture = () => {
           initialShowInstall={params.get('how') === '1'}
           initialStep={step}
           manifest={manifest}
-          nessieAddress="https://api.nessie.works"
+          nessieAddress={params.get('server') ?? 'https://api.nessie.works'}
           onClose={() => setAdding(false)}
           onConnect={async () => ({ ok: true })}
           onConnectThisComputer={async () => ({ ok: true })}

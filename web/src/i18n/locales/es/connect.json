@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Ver y desconectar lo que conectaste",
-    "body": "Cada aplicación conectada aparece en Nessie en <strong>Ajustes › Seguridad › Programas con sesión iniciada como tú</strong>, con lo que puede hacer, a qué equipos llega y cuándo se usó por última vez. Revocar la termina de inmediato. Un propietario de la organización ve cada conexión de la organización, y puede desactivar por completo la conexión, en <strong>Admin › Seguridad › Programas con sesión iniciada como personas</strong>."
+    "body": "Cada aplicación conectada aparece en Nessie en <strong>Ajustes › Seguridad › Nessie MCP</strong>, con lo que puede hacer, a qué equipos llega y cuándo se usó por última vez. Revocar la termina de inmediato. Un propietario de la organización ve cada conexión de la organización, y puede desactivar por completo la conexión, en <strong>Admin › Seguridad › Nessie MCP</strong>. Las claves de acceso están en la primera pestaña de Seguridad."
   },
   "trouble": {
     "heading": "Si algo sale mal",

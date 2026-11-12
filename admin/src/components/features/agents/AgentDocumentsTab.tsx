@@ -3,6 +3,7 @@ import { KnowledgeWorkspace } from '../knowledge/KnowledgeWorkspace'
 import { useAgentDocuments } from '../../../facades/agents/hooks'
 import type { AgentRecord } from '../../../lib/api-client'
 import { Notice } from '../../primitives/Notice'
+import { Skeleton } from '../../primitives/Skeleton'
 import { Pill } from '../../primitives/Pill'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
@@ -52,9 +53,7 @@ const AgentDocumentsTeam = ({
   }
   if (!spacesLoaded || !selectedSpace) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-[color:var(--tx3)]">
-        {t('documents.loading')}
-      </div>
+      <Skeleton className="p-4" label={t('documents.loading')} variant="list" />
     )
   }
 
@@ -86,7 +85,7 @@ const AgentDocumentsContent = ({ agent }: { agent: AgentRecord }) => {
 
   return (
     <QueryState
-      className="flex h-full items-center justify-center"
+      className="p-4"
       errorLabel={t('documents.loadFailed')}
       loadingLabel={t('documents.loading')}
       query={documentsQuery}

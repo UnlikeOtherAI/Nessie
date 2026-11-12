@@ -15,8 +15,9 @@ export const ProjectsIndexPage = () => {
   const first = projects.find((project) => !project.archivedAt) ?? projects[0]
 
   return (
-    <div className="flex h-full items-center justify-center p-8">
+    <div className="h-full p-8">
       <QueryState
+        className="py-0"
         errorLabel={t('index.loadFailed')}
         loadingLabel={t('index.loading')}
         query={projectsQuery}

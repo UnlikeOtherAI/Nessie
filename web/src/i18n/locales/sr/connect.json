@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Pregled i prekidanje onoga što ste povezali",
-    "body": "Svaka povezana aplikacija navedena je u Nessie-ju pod <strong>Podešavanja › Bezbednost › Programi prijavljeni kao vi</strong>, sa tim šta sme da radi, kojim timovima pristupa i kada je poslednji put korišćena. Opozovite je i ona se odmah prekida. Vlasnik organizacije vidi svaku vezu u organizaciji i može da isključi povezivanje u potpunosti, pod <strong>Admin › Bezbednost › Programi prijavljeni kao ljudi</strong>."
+    "body": "Svaka povezana aplikacija navedena je u Nessie-ju pod <strong>Podešavanja › Bezbednost › Nessie MCP</strong>, sa tim šta sme da radi, kojim timovima pristupa i kada je poslednji put korišćena. Opozovite je i ona se odmah prekida. Vlasnik organizacije vidi svaku vezu u organizaciji i može da isključi povezivanje u potpunosti, pod <strong>Admin › Bezbednost › Nessie MCP</strong>. Приступни кључеви су на првој картици одељка Безбедност."
   },
   "trouble": {
     "heading": "Ako nešto pođe po zlu",

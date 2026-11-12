@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde ich nájdete",
     "items": [
-      "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Dashboardy</strong>. Stránka vypisuje dashboardy projektu, nad zoznamom je <strong>Hľadať dashboardy</strong>.",
+      "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Dashboardy</strong>. Stránka vypisuje dashboardy projektu, nad zoznamom je <strong>Hľadať dashboardy</strong>. Stránka zobrazuje živé náhľady. Rozbaľte Prehľady v ponuke projektu a otvorte konkrétny prehľad priamo.",
       "<strong>Prehľad</strong> projektu má dlaždicu <strong>Dashboardy</strong>, ktorá otvorí ten istý zoznam, a jednu živú dlaždicu pre každý dashboard s jeho názvom pod ňou. Vyberte dlaždicu a otvorte daný dashboard.",
       "V konverzácii sa dashboard, ktorý agent zobrazí, objaví ako malý živý náhľad v správe. Vyberte náhľad a dashboard sa otvorí vedľa konverzácie; pozri <share>Zdieľanie v konverzácii</share>.",
       "Na otvorenom dashboarde otvorí <strong>Dizajnér dashboardov</strong> konverzáciu, v ktorej sa dashboard vytvára a mení."

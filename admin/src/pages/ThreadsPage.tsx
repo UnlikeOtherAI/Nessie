@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import { userDisplayLabel } from '../lib/user-display-label'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
@@ -43,7 +44,7 @@ export const ThreadsPage = () => {
       <section className="flex h-full min-h-0 flex-col">
         <ScreenHeader actions={headerActions} title={t('threads.title')} />
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {activity.isLoading ? <div className="py-8 text-center text-[color:var(--tx3)]">{t('threads.loading')}</div> : null}
+          {activity.isLoading ? <Skeleton className="py-8" label={t('threads.loading')} variant="feed" /> : null}
           {activity.isError ? <div className="py-8 text-center text-[color:var(--danger-text)]">{t('threads.loadError')}</div> : null}
           {!activity.isLoading && !activity.isError && items.length === 0 ? (
             <div className="py-8 text-center text-[color:var(--tx3)]">

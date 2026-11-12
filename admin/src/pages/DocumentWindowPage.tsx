@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useEffect } from 'react'
@@ -101,7 +102,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
           <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={selectedSpace.name} />
         </NestedStage>
       ) : (
-      <QueryState
+      <QueryState loadingVariant="detail"
         className="py-16"
         // A document that has been deleted, archived out of view, or was
         // never in this space is a different fact from a fetch that failed,
@@ -151,8 +152,8 @@ export const DocumentWindowPage = () => {
 
   if (sessionState === 'loading' || (sessionState === 'authenticated' && !context.key)) {
     return (
-      <main className="flex h-screen items-center justify-center bg-[color:var(--main)] px-6 text-sm text-[color:var(--tx3)]">
-          {t('loading')}
+      <main className="h-screen bg-[color:var(--main)] p-6">
+        <Skeleton label={t('loading')} variant="detail" />
       </main>
     )
   }

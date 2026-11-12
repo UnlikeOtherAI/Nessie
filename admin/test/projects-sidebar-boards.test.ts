@@ -41,8 +41,8 @@ test('expanded project state removes deleted projects before persisting', () => 
 })
 
 test('every open/closed state of the Projects menu is written to a store that outlives the tab', () => {
-  // Three id sets of its own — which projects have their sections open, and
-  // which have the boards inside Board, or the documents inside Docs, *closed*
+  // Four id sets of its own — which projects have their sections open, and
+  // which have the boards inside Board, dashboards or documents inside Docs, *closed*
   // — plus Starred's fold, which is the shell's starredCollapsed. The Projects
   // title does not fold.
   assert.match(expansion, /EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'/)
@@ -51,14 +51,14 @@ test('every open/closed state of the Projects menu is written to a store that ou
   assert.match(expansion, /if \(id === groupExpansionId\('starred'\)\) return !starredCollapsed/)
   assert.doesNotMatch(expansion, /projectsNavCollapsed-|groupExpansionId\('projects'\)/)
   for (const cookie of [
-    'EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE', 'COLLAPSED_DOCS_PROJECT_IDS_COOKIE',
+    'EXPANDED_PROJECT_IDS_COOKIE', 'COLLAPSED_BOARD_PROJECT_IDS_COOKIE', 'COLLAPSED_DOCS_PROJECT_IDS_COOKIE', 'COLLAPSED_DASHBOARD_PROJECT_IDS_COOKIE',
   ]) {
     assert.match(expansion, new RegExp(`getCookie\\(${cookie}\\)`), `${cookie} is read at mount`)
     assert.match(expansion, new RegExp(`setCookie\\(\\s*${cookie}`), `${cookie} is written on change`)
   }
   // Every set is pruned against the live project list, so no store grows
   // without bound as projects come and go.
-  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 3)
+  assert.equal((expansion.match(/retainExpandedProjectIds\(current, projects\)/g) ?? []).length, 4)
   // The menu asks the store; it keeps nothing of its own about what is open.
   assert.match(sidebar, /<SidebarMenu expansion=\{controller\} model=\{model\} \/>/)
 })

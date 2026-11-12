@@ -46,8 +46,8 @@ export const AgentDetailPage = () => {
     return (
       <div className="flex h-full flex-col">
         <ScreenHeader backLabel={t('detail.backToAgents')} onBack={onBack} title={t('detail.title')} />
-        <QueryState
-          className="flex flex-1 items-center justify-center"
+        <QueryState loadingVariant="detail"
+          className="p-6"
           emptyLabel={t('detail.notFound')}
           errorLabel={t('detail.loadFailed')}
           isEmpty

@@ -59,7 +59,8 @@ export const TeamPage = () => {
 
   if (!canManage && me?.context.teamId !== teamId) {
     return (
-      <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
+      <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host}
+        pending={teams.isLoading} title={operationsT('adminPages.team')}>
         <p className="text-sm text-[color:var(--tx2)]">
           {operationsT('adminPages.teamsRefusal')}
         </p>
@@ -72,7 +73,7 @@ export const TeamPage = () => {
     // of this screen, under its own header, never a fall-back to another team.
     return (
       <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
-        <QueryState
+        <QueryState loadingVariant="detail"
           className="py-12"
           emptyLabel={operationsT('adminPages.teamUnavailable')}
           errorLabel={operationsT('adminPages.teamsLoadFailed')}

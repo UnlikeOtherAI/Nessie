@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../components/primitives/Skeleton'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { faArrowRight, faGlobe } from '@fortawesome/free-solid-svg-icons'
@@ -377,13 +378,9 @@ export const LoginPage = () => {
               {t('login.retryOptions')}
             </button>
           </div>
-        ) : (
-          <p className="signin-note">
-            {providersPending
-              ? t('login.loadingOptions')
-              : t('login.noProviders')}
-          </p>
-        )}
+        ) : providersPending ? (
+          <div aria-label={t('login.loadingOptions')} role="status"><SkeletonBlock className="h-12 w-full" /></div>
+        ) : <p className="signin-note">{t('login.noProviders')}</p>}
         {error ? <p className="signin-alert" role="alert">{error}</p> : null}
         {isSubmitting ? (
           <p className="signin-note">

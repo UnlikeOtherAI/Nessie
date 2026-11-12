@@ -8,7 +8,7 @@
   "where": {
     "title": "Waar je ze vindt",
     "items": [
-      "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Dashboards</strong>. De pagina toont de dashboards van het project, met <strong>Dashboards zoeken</strong> boven de lijst.",
+      "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Dashboards</strong>. De pagina toont de dashboards van het project, met <strong>Dashboards zoeken</strong> boven de lijst. De pagina toont livevoorbeelden. Klap Dashboards in het projectmenu uit om een dashboard rechtstreeks te openen.",
       "Het <strong>Overzicht</strong> van het project heeft een tegel <strong>Dashboards</strong> die dezelfde lijst opent, en één live tegel per dashboard met de naam eronder. Kies een tegel om dat dashboard te openen.",
       "In een gesprek verschijnt een dashboard dat een agent toont als een kleine live voorbeeldweergave in het bericht. Kies de voorbeeldweergave om het dashboard naast het gesprek te openen; zie <share>Een dashboard delen in een gesprek</share>.",
       "Op een geopend dashboard opent <strong>Dashboard Designer</strong> het gesprek waarin het dashboard wordt gebouwd en gewijzigd."

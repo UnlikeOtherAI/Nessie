@@ -3,6 +3,7 @@ import { Icon } from '../../../primitives/icons'
 import { SetupStep } from '../../../shared/SetupStep'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
+import { usesCustomNessieServer } from './OpenNessieComputer'
 import { CopyAddress } from './CopyAddress'
 import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { InstallTerminal } from './InstallTerminal'
@@ -95,11 +96,14 @@ export const ComputerSetupGuide = ({
 
       <SetupStep number={2} testId="computer-setup-step-2" title={t('steps.connect')}>
         <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]">
-          <Trans
-            components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
-            i18nKey="connectRow.body"
-            ns="computersHome"
-          />
+          <Trans components={{ strong }} i18nKey="connectRow.body" ns="computersHome" />
+          {usesCustomNessieServer(nessieAddress) ? (
+            <>
+              {' '}
+              <Trans components={{ addr: <CopyAddress address={nessieAddress} /> }}
+                i18nKey="connectRow.serverAddress" ns="computersHome" />
+            </>
+          ) : null}
         </p>
         <div>
           <button className="admin-button admin-button-primary" onClick={onAddComputer} type="button">

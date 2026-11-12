@@ -21,7 +21,7 @@ export const ReadableFilePreview = ({ controller, fallback }: {
   const { result, selection, patch } = controller
   if (result.unsupported) return <>{fallback}</>
   if (result.tooLarge) return <EmptyState>{t('readablePreview.tooLarge', { limit: DOCUMENT_SOURCE_MAX_BYTES / 1024 / 1024 })}</EmptyState>
-  return <QueryState query={{ ...result, refetch: controller.retry }}
+  return <QueryState loadingVariant="detail" query={{ ...result, refetch: controller.retry }}
     errorLabel={t('readablePreview.loadFailed')} loadingLabel={t('loadingPreview')}>
     {() => {
       const contents = result.data!

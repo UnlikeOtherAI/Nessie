@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "@nessie/admin#test:ui:loading-states": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/worker#test:executor-descriptors": {
       "dependsOn": ["@nessie/executor-manage#build"], "cache": false, "env": ["DATABASE_URL"]
     },

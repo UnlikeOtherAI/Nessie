@@ -10,12 +10,9 @@
  * depending on which screen you landed on. The shimmer lives here and nowhere
  * else; `admin/test/skeleton.test.ts` pins that.
  *
- * A skeleton is the exception, not the default: the content kit's
- * `QueryState` single loading line is what an ordinary list shows. Reach for a
- * skeleton only where the layout is already known and stable enough that
- * drawing it empty is more honest than a sentence — a table with fixed
- * columns, a grid of cards. A skeleton over a surface whose shape depends on
- * the response is a lie about what is coming.
+ * Initial content loading uses these shared shapes. QueryState defaults to a
+ * list; a detail, conversation or board surface selects the matching variant.
+ * Mutation progress and explicit long-running jobs retain their status text.
  *
  * A variant is a *page type*, not a component: `list` for a column of rows,
  * `detail` for one entity's header and prose, `feed` for a conversation,
@@ -27,6 +24,8 @@ export type SkeletonVariant = 'board' | 'detail' | 'feed' | 'list'
 
 type SkeletonProps = {
   className?: string
+  /** Accessible progress label; never rendered as visible placeholder text. */
+  label?: string
   /** Rows for `list`/`feed`, cards for `board`. Ignored by `detail`. */
   count?: number
   variant: SkeletonVariant
@@ -39,8 +38,8 @@ const PULSE = 'animate-pulse rounded bg-[color:var(--overlay-weak)]'
  * are a single shape rather than a page — a dashboard tile holding its grid
  * cell open, a pill standing in for a count.
  */
-export const SkeletonBlock = ({ className = '' }: { className?: string }) => (
-  <div aria-hidden="true" className={`${PULSE} ${className}`.trim()} />
+export const SkeletonBlock = ({ as: Component = 'div', className = '' }: { as?: 'div' | 'span'; className?: string }) => (
+  <Component aria-hidden="true" className={`${PULSE} ${className}`.trim()} />
 )
 
 const keys = (count: number) => Array.from({ length: count }, (_, index) => index)
@@ -78,8 +77,8 @@ const DetailShell = () => (
     <div className="flex gap-4">
       <SkeletonBlock className="h-16 w-16" />
       <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
-        <SkeletonBlock className="h-6 w-56" />
-        <SkeletonBlock className="h-3 w-72" />
+        <SkeletonBlock className="h-6 w-56 max-w-full" />
+        <SkeletonBlock className="h-3 w-72 max-w-full" />
       </div>
     </div>
     <div className="flex flex-col gap-2">
@@ -121,17 +120,18 @@ const DEFAULT_COUNT: Record<SkeletonVariant, number> = {
   list: 3,
 }
 
-export const Skeleton = ({ className, count, variant }: SkeletonProps) => {
+export const Skeleton = ({ className, count, label, variant }: SkeletonProps) => {
   const items = count ?? DEFAULT_COUNT[variant]
 
   return (
     <div
       aria-busy="true"
+      aria-label={label}
       className={className}
       data-skeleton={variant}
       // A skeleton is a placeholder for content that has not arrived; a screen
       // reader is told the region is busy and given nothing to read out.
-      role="presentation"
+      role={label ? 'status' : 'presentation'}
     >
       {variant === 'board' ? <BoardCards count={items} /> : null}
       {variant === 'detail' ? <DetailShell /> : null}

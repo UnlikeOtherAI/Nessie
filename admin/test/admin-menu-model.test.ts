@@ -79,7 +79,7 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.equal(model.label, 'Admin')
   assert.equal(model.groups[0]?.header, undefined)
   assert.deepEqual(rows(group(model, 'admin-homes')).map((held) => held.label), [
-    'Agents', 'Workflows', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+    'Agents', 'Workflows', 'Computers', 'Usage + Billing', 'Security',
     'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
     'Clients', 'Phone numbers', 'Email addresses', 'Advanced',
   ])
@@ -88,7 +88,7 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.deepEqual(current.leading, { icon: 'person' })
   assert.equal(row(model, 'admin-homes', '/admin/computers').selection, undefined)
   const keys = rows(group(model, 'admin-homes')).find((item) => item.id === 'admin-home-keys')
-  assert.equal(keys?.leading?.icon, 'lock')
+  assert.equal(keys, undefined)
 })
 
 test('Phone numbers is its own Admin row for the people who manage them, lit on every page beneath it', () => {
@@ -206,7 +206,7 @@ test('Your settings is one list under a title that does not fold', () => {
   assert.deepEqual(listed.map((held) => held.to), [
     '/settings/profile', '/settings/notifications', '/settings/appearance', '/settings/status',
     '/settings/google', '/settings/accounts', '/settings/computers',
-    '/settings/keys', '/settings/security',
+    '/settings/security',
   ])
   assert.deepEqual(listed.filter((held) => held.selection).map((held) => held.id), ['/settings/profile'])
   // A provider's own mark says whose something is: a picture, not a name.
@@ -254,7 +254,7 @@ test('Admin route groups use vertical home doorways and preserve only true scope
     { ...member, isSuperAdmin: true, isAdmin: true, canManageOrganization: true },
   ]
   assert.deepEqual(ADMIN_NAV.filter((group) => group.navigationMode === 'scope').map((group) => group.id),
-    ['security', 'keys'])
+    ['security'])
 
   for (const viewer of viewers) {
     const model = admin({ viewer })

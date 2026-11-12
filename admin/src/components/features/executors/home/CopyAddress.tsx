@@ -14,10 +14,10 @@ export const CopyAddress = ({ address }: { address: string }) => {
     } catch { setCopied(false) }
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] py-0.5
-      pl-2 pr-1 align-middle font-mono text-[13px] text-[color:var(--tx)]">
-      {address}
-      <button aria-label={t('copyAddress', { address })} className="admin-button admin-button-secondary !px-1.5 !py-1"
+    <span className="inline-flex w-full min-w-0 max-w-xl items-center gap-3 rounded-md border border-[color:var(--sep)]
+      bg-[color:var(--panel)] py-0.5 pl-2 pr-1 align-middle font-mono text-[13px] text-[color:var(--tx)]">
+      <span className="min-w-0 flex-1 break-all">{address}</span>
+      <button aria-label={t('copyAddress', { address })} className="admin-button admin-button-secondary shrink-0 !px-1.5 !py-1"
         onClick={() => void copy()} type="button">
         <Icon name={copied ? 'check' : 'copy'} size="sm" />
       </button>

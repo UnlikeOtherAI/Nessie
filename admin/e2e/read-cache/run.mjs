@@ -273,7 +273,7 @@ try {
       assert.equal(await visible(page, profileName).count(), 0)
       assert.equal(await page.getByRole('button', { name: /Reorder Saved delivery ticket/u }).count(), 0)
       assert.equal(await visible(page, 'Untitled task').count(), 0, 'unresolved epic titles are not declared untitled')
-      await page.locator('[data-kanban-epic]').getByText('Loading…', { exact: true }).waitFor()
+      await page.locator('[data-kanban-epic]').getByRole('status', { name: 'Loading…', exact: true }).waitFor()
       await shot('board-cards-restored-held')
       const detailRequested = page.waitForRequest((request) =>
         new URL(request.url()).pathname === `/api/tasks/${task.id}`)

@@ -26,6 +26,8 @@ type SidebarRailProps = {
   pathname: string;
   /** Native tablet chrome owns team, Focus and account controls. */
   showIdentityControls?: boolean;
+  /** Another persistent control already gives direct access to search. */
+  searchVisible?: boolean;
 };
 
 export const SidebarRail = ({
@@ -37,8 +39,9 @@ export const SidebarRail = ({
   onLogout,
   pathname,
   showIdentityControls = true,
+  searchVisible = false,
 }: SidebarRailProps) => {
-  const SIDEBAR_RAIL_ITEMS = useMainNavigation();
+  const SIDEBAR_RAIL_ITEMS = useMainNavigation().filter((item) => !searchVisible || item.id !== 'search');
   const navigation = usePhoneNavigation();
   const { focusModeEnabled, toggleFocusMode, updating } = useFocusMode();
   const { t } = useTranslation('shell');

@@ -77,7 +77,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
     ?? detail?.replyTargets[0]?.endpointId
   const name = detail?.sources[0]?.streams[0]?.customerAddress ?? ''
   return <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
-    <QueryState errorLabel={t('reader.error')} loadingLabel={t('reader.loading')} query={query}>
+    <QueryState loadingVariant="feed" errorLabel={t('reader.error')} loadingLabel={t('reader.loading')} query={query}>
       {() => detail ? <>
         {detail.activities.map((activity) => <CommsSenderActivity key={activity.threadId}
           threadId={activity.threadId} report={reportActivity} />)}
