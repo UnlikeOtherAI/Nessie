@@ -1,6 +1,6 @@
-import { type RefObject } from 'react'
+import { type RefObject, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, Bug, CircleHelp, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
+import { Bell, Bug, CircleHelp, Download, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
@@ -16,6 +16,8 @@ import { LanguageSelect } from '../../components/shared/LanguageSelect'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { useTranslation } from 'react-i18next'
 import { isReactNativeWebView } from '../../lib/native-shell'
+
+import { nativeAdminUpdateSnapshot, showNativeAdminUpdate, subscribeNativeAdminUpdate } from '../../lib/native-admin-cache'
 
 export type UserMenuPopoverPlacement = 'rail' | 'topbar'
 
@@ -64,6 +66,8 @@ export const UserMenuPopover = ({
   const { language, setLanguage } = useLocalization()
   const { t } = useTranslation('accountMenu')
   const { t: tCommon } = useTranslation('common')
+  const { t: tNative } = useTranslation('nativeShell')
+  const update = useSyncExternalStore(subscribeNativeAdminUpdate, nativeAdminUpdateSnapshot, nativeAdminUpdateSnapshot)
   const { me } = useAuthSession()
   // Signing out of one of several accounts continues as the next one, so the
   // row says which account it ends.
@@ -124,6 +128,18 @@ export const UserMenuPopover = ({
             className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
         ) : null}
       </button>
+
+      {update.availableRelease ? <button
+        aria-haspopup="dialog"
+        className="admin-account-menu-row"
+        disabled={update.updating}
+        style={{ minHeight: 44 }}
+        onClick={() => { onClose(); showNativeAdminUpdate() }}
+        type="button"
+      >
+        <Download aria-hidden="true" strokeWidth={2} />
+        <span>{tNative('adminUpdate.menuAction')}</span>
+      </button> : null}
 
       <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
         <Settings aria-hidden="true" strokeWidth={2} />
