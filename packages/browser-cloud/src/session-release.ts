@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 import { connectCdp, type CdpClient } from './cdp-client.js'
@@ -12,6 +13,13 @@ import {
   type CloudBrowserDeps,
 } from './session-foundation.js'
 import { closeOwnedTabs } from './tab-handles.js'
+import { reconcileBrowserCookieImports } from './cookie-import-recovery.js'
+
+export const BROWSER_RELEASE_CLAIM_MS = 120_000
+const releaseFence = (deps: CloudBrowserDeps, browserId: string, claimId: string) => ({
+  id: browserId, status: 'releasing' as const, releaseClaimId: claimId,
+  releaseClaimExpiresAt: { gt: deps.now?.() ?? new Date() },
+})
 
 /**
  * Leaving a shared live browser, and stopping it.
@@ -74,23 +82,26 @@ const tidyOwnerTabs = async (
  */
 const stopBrowser = async (
   deps: CloudBrowserDeps,
-  input: { browserId: string; releasedBy: string },
+  input: { browserId: string; releasedBy: string; claimId: string },
 ): Promise<boolean> => {
-  const row = await deps.prisma.cloudBrowser.findUnique({
-    where: { id: input.browserId },
+  const row = await deps.prisma.cloudBrowser.findFirst({
+    where: releaseFence(deps, input.browserId, input.claimId),
     select: {
       browserbaseSessionId: true,
       connection: { select: { id: true, projectId: true, apiKeyRef: true, scope: true } },
     },
   })
-  if (!row?.browserbaseSessionId) {
+  if (!row) return false
+  const completed = () => ({ endedAt: deps.now?.() ?? new Date(), releasedBy: input.releasedBy,
+    releaseClaimId: null, releaseClaimExpiresAt: null })
+  if (!row.browserbaseSessionId) {
     // Nothing was ever created remotely (or the create never returned an id):
     // the reconciler owns that case, not this path.
-    await deps.prisma.cloudBrowser.updateMany({
-      where: { id: input.browserId },
-      data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy },
+    const result = await deps.prisma.cloudBrowser.updateMany({
+      where: releaseFence(deps, input.browserId, input.claimId),
+      data: { ...completed(), status: 'released' },
     })
-    return true
+    return result.count === 1
   }
   try {
     const client = await loadClient(deps, {
@@ -99,19 +110,20 @@ const stopBrowser = async (
       projectId: row.connection.projectId,
       apiKeyRef: row.connection.apiKeyRef,
     })
+    const current = await deps.prisma.cloudBrowser.count({ where: releaseFence(deps, input.browserId, input.claimId) })
+    if (!current) return false
     await client.endSession(row.browserbaseSessionId)
-    await deps.prisma.cloudBrowser.updateMany({
-      where: { id: input.browserId },
-      data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy },
+    const result = await deps.prisma.cloudBrowser.updateMany({
+      where: releaseFence(deps, input.browserId, input.claimId),
+      data: { ...completed(), status: 'released', lastError: null },
     })
-    return true
+    return result.count === 1
   } catch (error) {
     await deps.prisma.cloudBrowser.updateMany({
-      where: { id: input.browserId },
+      where: releaseFence(deps, input.browserId, input.claimId),
       data: {
+        ...completed(),
         status: 'unknown',
-        endedAt: new Date(),
-        releasedBy: input.releasedBy,
         lastError: (error as Error).message.slice(0, 500),
       },
     })
@@ -124,23 +136,27 @@ const lockBrowser = (tx: Prisma.TransactionClient, browserId: string) =>
 
 /**
  * Claim a browser for stopping and end its owners, under its lock.
- * `releasing` is deliberately NOT claimable: three writers can race here (the
- * tool, the terminal transition, the reaper) and including it let two of them
- * both call Browserbase, with the loser's failure path then overwriting the
- * winner's `released` row.
+ * A live claim excludes other releasers. An expired claim can be replaced;
+ * its old writer cannot complete or undo the new claim's result.
  */
 const claimBrowserStop = async (
   tx: Prisma.TransactionClient,
   input: { browserId: string; releasedBy: string },
-): Promise<boolean> => {
+  now: Date,
+): Promise<string | null> => {
+  const claimId = randomUUID()
   const claimed = await tx.cloudBrowser.updateMany({
-    where: { id: input.browserId, status: { in: ['allocating', 'active', 'unknown'] } },
+    where: { id: input.browserId, OR: [
+      { status: { in: ['allocating', 'active', 'unknown'] } },
+      { status: 'releasing', OR: [{ releaseClaimExpiresAt: null }, { releaseClaimExpiresAt: { lte: now } }] },
+    ] },
     // The capability dies with the claim, not with the remote stop: from here
     // the browser is not drivable by anyone, and a sealed connect URL sitting
     // in a released row is a bearer token with no browser to bound it.
-    data: { status: 'releasing', connectCapabilityCiphertext: null },
+    data: { status: 'releasing', connectCapabilityCiphertext: null, releaseClaimId: claimId,
+      releaseClaimExpiresAt: new Date(now.getTime() + BROWSER_RELEASE_CLAIM_MS) },
   })
-  if (claimed.count !== 1) return false
+  if (claimed.count !== 1) return null
   // Every owner still in it ends here, and what was entered into them with them.
   const ending = await tx.cloudBrowserSession.findMany({
     where: { browserId: input.browserId, status: { in: [...LIVE_SESSION_STATUSES] } },
@@ -154,7 +170,7 @@ const claimBrowserStop = async (
       originGate: Prisma.DbNull, controlledByUserId: null, controlClaimedAt: null,
     },
   })
-  return true
+  return claimId
 }
 
 /**
@@ -220,7 +236,7 @@ export const releaseCloudBrowserSession = async (
         originGate: Prisma.DbNull, controlledByUserId: null, controlClaimedAt: null,
       },
     })
-    if (left.count !== 1) return { left: false, stop: false }
+    if (left.count !== 1) return { left: false, stop: null }
     // A password entered into this owner's pages is not kept a moment past
     // them (secure-entry.ts): the release that ends the session ends it.
     await forgetSecureEntries(tx, [input.sessionId])
@@ -228,11 +244,15 @@ export const releaseCloudBrowserSession = async (
     const remaining = await tx.cloudBrowserSession.count({
       where: { browserId: owner.browserId, status: { in: [...LIVE_SESSION_STATUSES] } },
     })
-    if (remaining > 0) return { left: true, stop: false }
-    const stop = await claimBrowserStop(tx, { browserId: owner.browserId, releasedBy: input.releasedBy })
+    if (remaining > 0) return { left: true, stop: null }
+    const stop = await claimBrowserStop(tx, {
+      browserId: owner.browserId, releasedBy: input.releasedBy,
+    }, deps.now?.() ?? new Date())
     return { left: true, stop }
   })
-  if (outcome.stop) return stopBrowser(deps, { browserId: owner.browserId, releasedBy: input.releasedBy })
+  if (outcome.stop) return stopBrowser(deps, {
+    browserId: owner.browserId, releasedBy: input.releasedBy, claimId: outcome.stop,
+  })
   return outcome.left
 }
 
@@ -256,15 +276,15 @@ export const releaseCloudBrowser = async (
       released = await releaseCloudBrowserSession(deps, { sessionId: row.id, releasedBy: input.releasedBy }) || released
     }
     const still = await deps.prisma.cloudBrowser.count({
-      where: { id: input.browserId, status: { in: ['allocating', 'active', 'unknown'] } },
+      where: { id: input.browserId, status: { in: [...BLOCKING_SESSION_STATUSES] } },
     })
     if (still === 0) return released
   }
   const claimed = await deps.prisma.$transaction(async (tx) => {
     await lockBrowser(tx, input.browserId)
-    return claimBrowserStop(tx, input)
+    return claimBrowserStop(tx, input, deps.now?.() ?? new Date())
   })
-  return claimed ? stopBrowser(deps, input) : false
+  return claimed ? stopBrowser(deps, { ...input, claimId: claimed }) : false
 }
 
 /**
@@ -305,6 +325,7 @@ export const reapExpiredCloudBrowserSessions = async (
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
   const limit = options.limit ?? 20
+  await reconcileBrowserCookieImports(deps.prisma, { now, limit })
   let reaped = 0
   const owners = await deps.prisma.cloudBrowserSession.findMany({
     where: { status: { in: [...LIVE_SESSION_STATUSES] }, expiresAt: { lte: now } },
@@ -318,6 +339,7 @@ export const reapExpiredCloudBrowserSessions = async (
   const browsers = await deps.prisma.cloudBrowser.findMany({
     where: {
       OR: [
+        { status: 'releasing', OR: [{ releaseClaimExpiresAt: null }, { releaseClaimExpiresAt: { lte: now } }] },
         // `unknown` is included on purpose: it is the state a failed remote
         // stop leaves behind, and it is exactly the row most likely to still
         // be costing money.

@@ -69,3 +69,20 @@ test('context deletion sends no empty JSON body or content type', async () => {
     apiKey: 'key',
   }])
 })
+
+
+test('a rejected repeated stop succeeds only with terminal provider evidence', async () => {
+  for (const status of ['COMPLETED', 'RUNNING']) {
+    const methods: string[] = []
+    const client = createBrowserbaseClient({ apiKey: 'key' }, {
+      fetchImpl: (async (_url: string, init?: { method?: string }) => {
+        methods.push(init?.method ?? 'GET')
+        return init?.method === 'POST' ? new Response('{}', { status: 409 })
+          : new Response(JSON.stringify({ status }), { status: 200 })
+      }) as never,
+    })
+    if (status === 'COMPLETED') await client.endSession('same-session')
+    else await assert.rejects(client.endSession('same-session'))
+    assert.deepEqual(methods, ['POST', 'GET'])
+  }
+})
