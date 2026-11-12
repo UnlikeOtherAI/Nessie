@@ -272,8 +272,9 @@ test('a team the session is not working in is read as that team, and named', asy
     const body = res.json() as Body
     assert.deepEqual(body.data.team, { id: SALES_ID, name: 'Sales' })
     assert.equal(body.data.items[0]?.teamRole, 'admin')
-    const [read] = calls
-    assert.equal(new URL(read?.url ?? 'x:').pathname, `/org/organisations/${externalOrgId}/teams/team_sales/members`)
+    const teamPath = `/org/organisations/${externalOrgId}/teams/team_sales`
+    assert.deepEqual(paths(calls), [teamPath, `${teamPath}/members`])
+    const read = calls.find(call => new URL(call.url).pathname === `${teamPath}/members`)
     assert.equal(new URL(read?.url ?? 'x:').searchParams.get('status'), 'DEACTIVATED')
     // The provider decides who may read a team; no organisation check stands in front.
     assert.equal(paths(calls).includes('/org/me'), false)

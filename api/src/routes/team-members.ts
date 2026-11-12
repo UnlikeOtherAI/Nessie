@@ -28,6 +28,7 @@ import {
   setTeamMemberActivation,
   updateTeamMemberRole,
   withUoaRosterSubjectAssertion,
+  UoaRosterIdentityError,
   type UoaRosterDeps,
   type UoaRosterPage,
   type UoaRosterTeam,
@@ -297,6 +298,9 @@ export const registerTeamMembersRoutes = (
       const { uoaSub } = request.params
       let image: UoaAvatarImage | null = null
       try {
+        if (actorContext.actionContext.uoaIdentity?.teamId !== team.externalTeamId) {
+          throw new UoaRosterIdentityError('A current UnlikeOtherAI session for this team is required.')
+        }
         image = await fetchUoaTeamPersonAvatar({ ...team, subject: uoaSub },
           await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps))
       } catch (error) {

@@ -6,15 +6,19 @@ import {
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
+  type AuthorizedActionContext,
   type ProjectRecord,
   type TeamRecord,
 } from '@nessie/schemas'
 
 import { seedDefaultBoard } from './board-structure.js'
+import { requireProjectCreationAuthority } from './project-creation-authority.js'
 import {
   createTeamEnvironmentInTransaction,
   projectOrganizationIntoTeam,
 } from './organization-wide-teams.js'
+
+export { ProjectCreationAccessError } from './project-creation-authority.js'
 
 /**
  * Project and team structure: the reads that resolve a name to an id, and the
@@ -28,7 +32,7 @@ import {
  *
  * Any active organisation member may create a project, in a team they are a
  * member of — `createProjectForUser` checks that placement itself (an
- * organisation owner or admin may place one in any team). Creating a team is
+ * organisation owner or admin still has to select that team). Creating a team is
  * still an organisation-owner operation: `POST /api/teams` gates with
  * `requireOrgAdmin` and `team_create` with `requireOrganizationAdminMember`, deliberately
  * outside `createTeamForUser` because bootstrap and team provisioning create
@@ -279,6 +283,7 @@ export const createProjectForUser = async (
     selectedTeamId: string
     teamId: string
     userId: string
+    sourceActor?: AuthorizedActionContext
     visibility?: 'public' | 'protected'
   },
 ): Promise<ProjectRecord> => {
@@ -292,29 +297,13 @@ export const createProjectForUser = async (
   // The legacy Team.projectId still exists for rows that have not passed the
   // audited inversion backfill. It establishes the team's tenant here; this
   // write itself uses the canonical Project.teamId relation.
-  const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { id: true },
-  })
-  if (!team) throw new ProjectValidationError('Team not found in this organization')
-  const [teamMember, organizationMember] = await Promise.all([
-    prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: team.id, userId: input.userId } },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-      select: { deactivatedAt: true, role: true },
-    }),
-  ])
-  if (
-    !organizationMember
-    || organizationMember.deactivatedAt
-    || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')
-  ) {
-    throw new ProjectValidationError('You are not allowed to create a project in that team')
-  }
   const project = await prisma.$transaction(async (tx) => {
+    const team = await tx.team.findFirst({
+      where: { id: input.teamId, project: { organizationId: input.organizationId } },
+      select: { id: true },
+    })
+    if (!team) throw new ProjectValidationError('Team not found in this organization')
+    await requireProjectCreationAuthority(tx, input)
     const created = await tx.project.create({
       data: {
         name,

@@ -99,6 +99,17 @@ overlapping people. Record the exercised revision, host and outcomes.
    older than A's rooms. Confirm default placement stays in A. Submit B's room
    explicitly and inspect that neither a user nor channel grant was created.
 
+## Project creation and selected-team avatars
+
+Project creation regressions use a UOA-bound organisation with no copied
+organisation, team or anchor-project memberships. The API and chat service
+consume the creator's original receipt in the creation transaction. The API
+gate covers successful creation and member management, missing or serialized
+authority, another human's receipt, and revocation between preparation and
+creation. Avatar requests must reject a sibling-team original before egress;
+the separate organisation People administration surface can still request
+another team's live roster.
+
 ## Worker people search
 
 The personal assistant uses the same original-custody scoped roster reader as

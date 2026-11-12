@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createProjectForUser, ProjectCreationAccessError } from '@nessie/team-admin'
 import { suite, orgId, anchorProjectId, teamId, creatorUserId, peerUserId, outsiderUserId,
-  orgAdminUserId, newcomerUserId, call, withApp, createProjectWithPeer, isProjectMember,
+  orgAdminUserId, newcomerUserId, actorFor, call, withApp, createProjectWithPeer, isProjectMember,
 } from './project-equal-rights-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -155,6 +156,28 @@ dbTest('an organisation admin outside the project sees it and changes it', async
 })
 
 // ─── Project membership is Nessie-owned ─────────────────────────────────────
+
+dbTest('bound project creation requires the exact original receipt and rechecks revocation before writing', async () => {
+  await withApp(async (_app, prisma, authority) => {
+    assert.ok(authority)
+    const prepared = await authority.prepare(actorFor(creatorUserId, authority))
+    assert.ok(prepared.actorContext)
+    const input = { name: `Refused ${suite}`, organizationId: orgId, selectedTeamId: teamId,
+      teamId, userId: creatorUserId }
+    const denied = (error: unknown) => error instanceof ProjectCreationAccessError && error.status === 'denied'
+    await assert.rejects(createProjectForUser(prisma, input), denied)
+    await assert.rejects(createProjectForUser(prisma,
+      { ...input, sourceActor: JSON.parse(JSON.stringify(prepared.actorContext)) }),
+    (error: unknown) => error instanceof ProjectCreationAccessError && error.status === 'unavailable')
+    await assert.rejects(createProjectForUser(prisma,
+      { ...input, userId: peerUserId, sourceActor: prepared.actorContext }), denied)
+    const credentialId = prepared.actorContext.actionContext.uoaIdentity?.assuranceCredentialId
+    assert.ok(credentialId)
+    await prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
+    await assert.rejects(createProjectForUser(prisma, { ...input, sourceActor: prepared.actorContext }), denied)
+    assert.equal(await prisma.project.count({ where: { organizationId: orgId, id: { not: anchorProjectId } } }), 0)
+  }, true)
+})
 
 dbTest('in a UOA-bound organisation a project member still manages its members', async () => {
   await withApp(async (app, prisma) => {

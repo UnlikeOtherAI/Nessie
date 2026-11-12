@@ -7,6 +7,7 @@ import {
   mapProjectRecord,
   projectCountsInclude,
   ProjectValidationError,
+  ProjectCreationAccessError,
   prepareProjectRecipientAdmission,
   type UoaRosterDeps,
 } from '@nessie/team-admin'
@@ -33,13 +34,10 @@ const toProjectRecord = mapProjectRecord
  * `requireUnboundMembershipManagement` does not gate these routes.
  *
  * One kind of project is not Nessie's: the anchor project `createTeamEnvironment`
- * fabricates for a UOA-bound team (`Team.projectId`). Sign-in writes its
- * `ProjectMember` rows from the verified team membership
- * (`ensureTeamMemberships`), re-projects their role (`projectUoaRoles`) and
- * removes them when UOA withdraws the team (`reconcileUoaMembershipProjection`).
- * A local write there would fight that projection — a removal undone at the next
- * login, an addition surviving as a second authority UOA never granted — so it
- * is refused, and the team's membership is the place to change it.
+ * retains for a UOA-bound team (`Team.projectId`). Its audience comes from
+ * live UOA team authority, without local membership copies. A local grant
+ * there would become a second authority, so it is refused; change the team's
+ * membership through UOA instead.
  */
 const projectMembershipSelect = {
   id: true,
@@ -117,8 +115,8 @@ export const registerProjectRoutes = (
   })
 
   // Any member of the organisation may create a project. What has to be earned
-  // is the placement — the team named in the body — and `createProjectForUser`
-  // decides that: a member of that team, or an organisation owner or admin.
+  // is the placement in the selected team. `createProjectForUser` consumes the
+  // original prepared authority there; local installs use their own memberships.
   app.post('/api/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -139,11 +137,17 @@ export const registerProjectRoutes = (
         selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         teamId: body.data.teamId,
         userId: actorContext.actor.actorId,
+        sourceActor: actorContext,
         // Defaulting is `createProjectForUser`'s, not the route's, so the
         // Agent Designer's `project_create` tool lands on the same `public`.
         ...(body.data.visibility === undefined ? {} : { visibility: body.data.visibility }),
       })
     } catch (error) {
+      if (error instanceof ProjectCreationAccessError) {
+        sendApiError(reply, error.statusCode, error.status === 'unavailable'
+          ? 'PROJECT_ACCESS_UNAVAILABLE' : 'PROJECT_CREATE_FORBIDDEN', error.message)
+        return reply
+      }
       if (error instanceof ProjectValidationError) {
         sendApiError(reply, 400, 'NAME_REQUIRED', error.message)
         return reply

@@ -47,7 +47,7 @@ const externalOrgId = `uoa-org-${suite}`
 const externalTeamId = `uoa-team-${suite}`
 type CanonicalAuthority = Awaited<ReturnType<typeof createCanonicalUoaAuthorityFixture>>
 
-const actorFor = (userId: string, authority?: CanonicalAuthority): AuthorizedActionContext => ({
+export const actorFor = (userId: string, authority?: CanonicalAuthority): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: [roleOf(userId)] },
   tenant: { organizationId: parseOrganizationId(orgId), teamId: parseTeamId(teamId) },
   actionContext: { requestId: `req-project-rights-${userId}`, teamId: parseTeamId(teamId),
@@ -173,7 +173,9 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.organization.deleteMany({ where: { id: orgId } })
 }
 
-export const withApp = async (run: (app: App, prisma: PrismaClient) => Promise<void>, bound = false) => {
+export const withApp = async (
+  run: (app: App, prisma: PrismaClient, authority?: CanonicalAuthority) => Promise<void>, bound = false,
+) => {
   const prisma = new PrismaClient()
   let authority: CanonicalAuthority | undefined
   let app: App | undefined
@@ -187,7 +189,7 @@ export const withApp = async (run: (app: App, prisma: PrismaClient) => Promise<v
         userIds.map((id, index) => ({ id, name: `Project rights ${index}`, role: roleOf(id) })))
     }
     app = await buildApp(prisma, authority)
-    await run(app, prisma)
+    await run(app, prisma, authority)
     if (bound) {
       assert.equal(await prisma.organizationMember.count({ where: { organizationId: orgId } }), 0)
       assert.equal(await prisma.teamMember.count({ where: { teamId } }), 0)

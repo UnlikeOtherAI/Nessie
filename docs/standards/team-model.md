@@ -387,6 +387,11 @@ service and assistant tool asks —
    channel lands in the selected team's channel root. An
    organisation owner or admin may place either in any project of the selected
    team; another team is a team switch first.
+   For a UOA-bound organisation, project creation consumes the initiating
+   person's prepared authority inside the creation transaction. Both the API
+   and chat tool forward that original actor; copied memberships, serialized
+   receipts and a different person's session cannot authorize creation.
+   Unbound local installs continue to use their own active memberships.
 2. **Inside a project or a channel, every member of it has equal rights** —
    rename it and edit its settings, add and remove its members, archive or
    delete it, and change a project's shape (boards, columns, custom fields,
