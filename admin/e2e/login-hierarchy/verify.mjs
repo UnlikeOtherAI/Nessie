@@ -40,7 +40,9 @@ try {
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
     const footer = await box(page.locator('.signin-footer'))
     assert.ok(footer.y + footer.height <= 900 && footer.y > button.y + button.height, 'the footer closes the page')
-    await page.getByRole('link', { name: 'Documentation' }).waitFor()
+    const hrefOf = name => page.getByRole('link', { name, exact: true }).getAttribute('href')
+    assert.equal(await hrefOf('Download'), 'https://nessie.works/download')
+    assert.equal(await hrefOf('Documentation'), 'https://nessie.works/docs')
     await shot('plain')
     assert.ok(await noOverflow(page))
 
@@ -69,16 +71,8 @@ try {
     await shot('teams-cs')
     assert.ok(await noOverflow(page))
 
-    // The downloads the footer opens: one row per build, nothing to expand.
-    await open('downloads')
-    await page.getByRole('link', { name: 'Mac Apple silicon · M1 and later' }).waitFor()
-    await page.getByRole('link', { name: 'Mac Intel processors' }).waitFor()
-    await page.getByRole('link', { name: 'Nessie Computer for Mac Apple silicon', exact: true }).waitFor()
-    assert.equal(await page.locator('.signin-downloads button, .signin-downloads summary').count(), 0)
-    await shot('downloads')
-    assert.ok(await noOverflow(page))
     assert.deepEqual(errors, [])
-    console.log(`${width}px: plain, teams, notice, adding, Czech and downloads passed`)
+    console.log(`${width}px: plain, teams, notice, adding and Czech passed`)
     await page.close()
   }
 } finally { await browser.close(); await server.close() }

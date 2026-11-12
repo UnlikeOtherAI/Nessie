@@ -7,3 +7,6 @@ export const NESSIE_WEBSITE_ORIGIN = 'https://nessie.works'
 
 /** Where the documentation starts. */
 export const NESSIE_DOCS_URL = `${NESSIE_WEBSITE_ORIGIN}/docs`
+
+/** The page that offers every published app, for the visitor's own device first. */
+export const NESSIE_DOWNLOAD_URL = `${NESSIE_WEBSITE_ORIGIN}/download`

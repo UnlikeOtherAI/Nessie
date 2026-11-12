@@ -638,10 +638,11 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   badge, no download tiles. `packages/sign-in-surface` owns the layout
   (`SignInSurface`); change the doorway there, never by restyling the host.
   **The footer** carries Download, Documentation and the language picker.
-  Download opens the app choices (`AppDownloads`, `downloads.css`) in the shared
-  `Dialog`. A desktop shell shows Documentation only and opens it in the system
-  browser; the mobile shell, which opens no outside page, shows no links. A
-  footer link is added only for a page that exists.
+  Download goes to the website's download page, the one home for the apps; the
+  sign-in page offers no build of its own. A desktop shell shows Documentation
+  only and opens it in the system browser; the mobile shell, which opens no
+  outside page, shows no links. A footer link is added only for a page that
+  exists.
   **A browser that is already signed in gets its teams on the right** (under
   the button on a narrow screen): `SignedInTeamsList`, the rows the homepage's
   "You're signed in" band draws, read through the same `fetchLandingTeams`. The
