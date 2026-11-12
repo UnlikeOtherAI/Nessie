@@ -52,6 +52,19 @@
       "Press <strong>Take over</strong> to answer yourself; the agent stops replying in that conversation. Press <strong>Resume auto replies</strong> to hand it back, or <strong>Resume drafting</strong> on email. A draft waiting for you has <strong>Review</strong>. <strong>Agent activity</strong> shows everything the agent did on the channel."
     ]
   },
+  "email": {
+    "title": "Write an email",
+    "text": [
+      "Every email you write or check opens in the same editor: a new email, <strong>Draft with AI</strong>, the <strong>Outbox</strong>, an outreach batch and Mail. It shows who the email is from and to, the subject, the message and the signature it ends with."
+    ],
+    "steps": [
+      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links, and the email arrives formatted. A Gmail account sends plain text, so its editor has no toolbar.",
+      "Check the signature under the message. It is the company signature with your details, exactly as it will be sent. In Mail, the switch above it leaves it off one email."
+    ],
+    "after": [
+      "An organisation owner or admin writes the company signature, picture included, in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong> and turns on <strong>Use the company signature</strong> for each address. You fill in your own details in <strong>Your settings</strong> › <strong>Profile</strong>."
+    ]
+  },
   "translate": {
     "title": "Read and reply in any language",
     "text": [

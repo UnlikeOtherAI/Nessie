@@ -74,7 +74,8 @@ export const MessageFields = ({ channel, disabled = false, endpoint = null, erro
           fields={[{ key: 'subject', label: t('message.subject'), value: value.subject, required: true,
             error: problem === 'subject' ? common('required') : undefined, maxLength: OUTREACH_LIMITS.subjectCharacters,
             onChange: (subject) => onChange({ ...value, subject }) }]}
-          signature={endpoint ? <CommsEndpointSignature address={endpoint.address} endpointId={endpoint.id} /> : undefined}
+          signature={endpoint
+            ? <CommsEndpointSignature address={endpoint.address} endpointId={endpoint.id} /> : undefined}
           testId="outreach-email-composer"
         />
       ) : own && channel !== 'whatsapp' ? (

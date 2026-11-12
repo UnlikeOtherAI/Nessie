@@ -52,6 +52,19 @@
       "Trykk på <strong>Ta over</strong> for å svare selv; agenten slutter å svare i den samtalen. Trykk på <strong>Gjenoppta automatiske svar</strong> for å gi den tilbake, eller <strong>Gjenoppta utkast</strong> på e-post. Et utkast som venter på deg, har <strong>Gjennomgå</strong>. <strong>Agentaktivitet</strong> viser alt agenten har gjort på kanalen."
     ]
   },
+  "email": {
+    "title": "Skriv en e-post",
+    "text": [
+      "All e-post du skriver eller sjekker, åpnes i samme redigeringsprogram: en ny e-post, <strong>Lag utkast med KI</strong>, <strong>Utboks</strong>, en utsendelse og E-post. Den viser avsender og mottaker, emnet, meldingen og signaturen den slutter med."
+    ],
+    "steps": [
+      "Skriv meldingen. Verktøylinjen legger til fet og kursiv skrift, overskrifter, lister, sitater og lenker, og e-posten kommer frem formatert. En Gmail-konto sender ren tekst, så redigeringsprogrammet har ingen verktøylinje der.",
+      "Sjekk signaturen under meldingen. Det er firmasignaturen med opplysningene dine, akkurat slik den blir sendt. I E-post fjerner bryteren over den signaturen fra én e-post."
+    ],
+    "after": [
+      "En eier eller administrator i organisasjonen skriver firmasignaturen, også med bilde, under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Firmasignatur</strong> og slår på <strong>Bruk firmasignaturen</strong> for hver adresse. Dine egne opplysninger fyller du inn under <strong>Dine innstillinger</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Les og svar på alle språk",
     "text": [

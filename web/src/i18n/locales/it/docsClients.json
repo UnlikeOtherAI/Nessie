@@ -52,6 +52,19 @@
       "Premi <strong>Prendi in carico</strong> per rispondere tu; l’agente smette di rispondere in quella conversazione. Premi <strong>Riprendi risposte automatiche</strong> per restituirla, oppure <strong>Riprendi la redazione</strong> per l’email. Una bozza che ti attende ha <strong>Rivedi</strong>. <strong>Attività dell’agente</strong> mostra tutto ciò che l’agente ha fatto sul canale."
     ]
   },
+  "email": {
+    "title": "Scrivere un’email",
+    "text": [
+      "Ogni email che scrivi o controlli si apre nello stesso editor: una nuova email, <strong>Redigi con l’IA</strong>, l’<strong>Outbox</strong>, un lotto di outreach e Posta. Mostra mittente e destinatario, l’oggetto, il messaggio e la firma con cui termina."
+    ],
+    "steps": [
+      "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link, e l’email arriva formattata. Un account Gmail invia testo semplice, quindi il suo editor non ha la barra degli strumenti.",
+      "Controlla la firma sotto il messaggio. È la firma aziendale con i tuoi dati, esattamente come verrà inviata. In Posta, l’interruttore sopra la toglie da una sola email."
+    ],
+    "after": [
+      "Un proprietario o amministratore dell’organizzazione scrive la firma aziendale, immagine compresa, in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firma aziendale</strong> e attiva <strong>Usa la firma aziendale</strong> per ogni indirizzo. I tuoi dati li inserisci in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>."
+    ]
+  },
   "translate": {
     "title": "Leggere e rispondere in ogni lingua",
     "text": [

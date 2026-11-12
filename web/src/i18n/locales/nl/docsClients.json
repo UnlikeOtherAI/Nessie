@@ -52,6 +52,19 @@
       "Druk op <strong>Overnemen</strong> om zelf te antwoorden; de agent stopt dan met antwoorden in dat gesprek. Druk op <strong>Automatisch antwoorden hervatten</strong> om het terug te geven, of op <strong>Concepten opstellen hervatten</strong> bij e-mail. Een concept dat op jou wacht, heeft <strong>Beoordelen</strong>. <strong>Activiteit van agent</strong> toont alles wat de agent op het kanaal heeft gedaan."
     ]
   },
+  "email": {
+    "title": "Een e-mail schrijven",
+    "text": [
+      "Elke e-mail die je schrijft of controleert, opent in dezelfde editor: een nieuwe e-mail, <strong>Met AI concipiëren</strong>, de <strong>Outbox</strong>, een outreachbatch en Mail. Je ziet afzender en ontvanger, het onderwerp, het bericht en de handtekening waarmee het eindigt."
+    ],
+    "steps": [
+      "Schrijf het bericht. De werkbalk voegt vet, cursief, koppen, lijsten, citaten en links toe, en de e-mail komt opgemaakt aan. Een Gmail-account verstuurt platte tekst, dus de editor heeft daar geen werkbalk.",
+      "Controleer de handtekening onder het bericht. Het is de bedrijfshandtekening met jouw gegevens, precies zoals die verstuurd wordt. In Mail laat de schakelaar erboven hem weg bij één e-mail."
+    ],
+    "after": [
+      "Een eigenaar of beheerder van de organisatie schrijft de bedrijfshandtekening, ook met afbeelding, in <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>Bedrijfshandtekening</strong> en zet <strong>Bedrijfshandtekening gebruiken</strong> aan voor elk adres. Je eigen gegevens vul je in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>."
+    ]
+  },
   "translate": {
     "title": "Lezen en antwoorden in elke taal",
     "text": [

@@ -52,6 +52,19 @@
       "Stlačte <strong>Prevziať</strong>, ak chcete odpovedať sami; agent v tej konverzácii prestane odpovedať. Stlačte <strong>Obnoviť automatické odpovede</strong>, aby ste mu ju vrátili, alebo pri e-maile <strong>Obnoviť pripravovanie</strong>. Koncept, ktorý čaká na vás, má <strong>Kontrolu</strong>. <strong>Aktivita agenta</strong> ukazuje všetko, čo agent na kanáli urobil."
     ]
   },
+  "email": {
+    "title": "Napísať e-mail",
+    "text": [
+      "Každý e-mail, ktorý píšete alebo kontrolujete, sa otvorí v rovnakom editore: nový e-mail, <strong>Napísať s AI</strong>, <strong>Odchádzajúce</strong>, dávka oslovenia aj Pošta. Ukazuje, od koho a komu je, predmet, správu a podpis, ktorým končí."
+    ],
+    "steps": [
+      "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy a e-mail príde naformátovaný. Účet Gmail posiela obyčajný text, preto jeho editor panel nástrojov nemá.",
+      "Skontrolujte podpis pod správou. Je to firemný podpis s vašimi údajmi, presne tak, ako odíde. V Pošte ho prepínač nad ním pri jednom e-maile vypne."
+    ],
+    "after": [
+      "Vlastník alebo správca organizácie napíše firemný podpis, aj s obrázkom, v <strong>Admin</strong> › <strong>E-mailové adresy</strong> › <strong>Firemný podpis</strong> a pri každej adrese zapne <strong>Používať firemný podpis</strong>. Svoje údaje vyplníte vo <strong>Vaše nastavenia</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Čítajte a odpovedajte v akomkoľvek jazyku",
     "text": [

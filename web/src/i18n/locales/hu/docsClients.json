@@ -52,6 +52,19 @@
       "Nyomja meg az <strong>Átvétel</strong> gombot, ha maga szeretne válaszolni; az ügynök ebben a beszélgetésben nem válaszol tovább. Az <strong>Automatikus válaszok folytatása</strong> gombbal adja vissza, e-mailnél pedig a <strong>Piszkozatok folytatása</strong> gombbal. A Önre váró piszkozat mellett a <strong>Felülvizsgálat</strong> áll. Az <strong>Ügynök tevékenysége</strong> mutatja mindent, amit az ügynök a csatornán tett."
     ]
   },
+  "email": {
+    "title": "E-mail írása",
+    "text": [
+      "Minden e-mail, amelyet ír vagy ellenőriz, ugyanabban a szerkesztőben nyílik meg: új e-mail, <strong>Piszkozat MI-vel</strong>, a <strong>Kimenő üzenetek</strong>, egy megkeresési köteg és a Levelezés. Mutatja a feladót és a címzettet, a tárgyat, az üzenetet és az aláírást, amellyel végződik."
+    ],
+    "steps": [
+      "Írja meg az üzenetet. Az eszköztár félkövér, dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá, és az e-mail formázva érkezik meg. A Gmail-fiók egyszerű szöveget küld, ezért a szerkesztőjében nincs eszköztár.",
+      "Ellenőrizze az aláírást az üzenet alatt. Ez a céges aláírás az Ön adataival, pontosan úgy, ahogy elküldik. A Levelezésben a fölötte lévő kapcsoló egy e-mailből kihagyja."
+    ],
+    "after": [
+      "A szervezet tulajdonosa vagy adminisztrátora a céges aláírást, képpel együtt, itt írja meg: <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>Céges aláírás</strong>, és minden címnél bekapcsolja a <strong>Céges aláírás használata</strong> lehetőséget. A saját adatait itt tölti ki: <strong>Beállításai</strong> › <strong>Profil</strong>."
+    ]
+  },
   "translate": {
     "title": "Olvasás és válaszadás bármely nyelven",
     "text": [

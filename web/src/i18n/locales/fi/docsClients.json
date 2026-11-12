@@ -52,6 +52,19 @@
       "Paina <strong>Ota haltuun</strong> vastataksesi itse; agentti lakkaa vastaamasta siinä keskustelussa. Paina <strong>Jatka automaattisia vastauksia</strong> antaaksesi sen takaisin, tai sähköpostissa <strong>Jatka luonnostelua</strong>. Sinulle odottava luonnos on merkitty <strong>Tarkista</strong>. <strong>Agentin toiminta</strong> näyttää kaiken, minkä agentti teki kanavalla."
     ]
   },
+  "email": {
+    "title": "Kirjoita sähköposti",
+    "text": [
+      "Jokainen sähköposti, jonka kirjoitat tai tarkistat, avautuu samaan editoriin: uusi sähköposti, <strong>Luonnostele tekoälyllä</strong>, <strong>Lähtevät</strong>, tavoitteluerä ja Posti. Siinä näkyvät lähettäjä ja vastaanottaja, aihe, viesti ja allekirjoitus, johon viesti päättyy."
+    ],
+    "steps": [
+      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit, ja sähköposti saapuu muotoiltuna. Gmail-tili lähettää pelkkää tekstiä, joten sen editorissa ei ole työkaluriviä.",
+      "Tarkista allekirjoitus viestin alla. Se on yrityksen allekirjoitus sinun tiedoillasi täsmälleen sellaisena kuin se lähtee. Postissa sen yläpuolella oleva kytkin jättää sen pois yhdestä sähköpostista."
+    ],
+    "after": [
+      "Organisaation omistaja tai ylläpitäjä kirjoittaa yrityksen allekirjoituksen, myös kuvan kanssa, kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Yrityksen allekirjoitus</strong> ja ottaa käyttöön <strong>Käytä yrityksen allekirjoitusta</strong> jokaiselle osoitteelle. Omat tietosi täytät kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>."
+    ]
+  },
   "translate": {
     "title": "Lue ja vastaa millä tahansa kielellä",
     "text": [

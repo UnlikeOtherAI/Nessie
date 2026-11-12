@@ -52,6 +52,19 @@
       "Brúigh <strong>Tóg seilbh</strong> chun freagairt tú féin; stopann an gníomhaire ag freagairt sa chomhrá sin. Brúigh <strong>Atosaigh freagraí uathoibríocha</strong> chun é a thabhairt ar ais, nó <strong>Atosaigh dréachtú</strong> ar ríomhphost. Tá <strong>Athbhreithnigh</strong> ar dhréacht a fhanann leat. Taispeánann <strong>Gníomhaíocht gníomhaire</strong> gach rud a rinne an gníomhaire ar an gcainéal."
     ]
   },
+  "email": {
+    "title": "Scríobh ríomhphost",
+    "text": [
+      "Osclaítear gach ríomhphost a scríobhann tú nó a sheiceálann tú san eagarthóir céanna: ríomhphost nua, <strong>Dréachtaigh le AI</strong>, an <strong>Bosca Amach</strong>, baisc chur chun cinn agus Ríomhphost. Taispeánann sé cé uaidh agus cé chuige, an t-ábhar, an teachtaireacht agus an síniú a chríochnaíonn é."
+    ],
+    "steps": [
+      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis, agus sroicheann an ríomhphost formáidithe. Seolann cuntas Gmail gnáth-théacs, mar sin níl barra uirlisí ina eagarthóir.",
+      "Seiceáil an síniú faoin teachtaireacht. Is é síniú na cuideachta é le do shonraí, díreach mar a sheolfar é. In Ríomhphost, fágann an lasc os a chionn as ríomhphost amháin é."
+    ],
+    "after": [
+      "Scríobhann úinéir nó riarthóir na heagraíochta síniú na cuideachta, pictiúr san áireamh, in <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> › <strong>Síniú na cuideachta</strong> agus casann sé <strong>Úsáid síniú na cuideachta</strong> air do gach seoladh. Líonann tú do shonraí féin in <strong>Do shocruithe</strong> › <strong>Próifíl</strong>."
+    ]
+  },
   "translate": {
     "title": "Léigh agus freagair i ngach teanga",
     "text": [

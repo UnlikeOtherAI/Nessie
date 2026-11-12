@@ -30,6 +30,8 @@ test('a field with onChange is an input under its label; one without is its text
   assert.equal(inputs[0]?.type, 'email')
   assert.equal(inputs[0]?.getAttribute('aria-invalid'), 'true')
   assert.equal(doc.querySelector(`label[for="${inputs[0]?.id}"]`)?.textContent, 'To *')
+  assert.equal(inputs[0]?.getAttribute('aria-required'), 'true')
+  assert.equal(inputs[0]?.required, false, 'each form validates when it is sent')
   assert.match(doc.body.textContent ?? '', /Enter an address/)
   assert.equal(doc.querySelector('.email-composer-value')?.textContent, 'sales@rush.example')
   assert.ok(doc.querySelector('.email-composer-subject input'), 'the subject row is marked as the subject')

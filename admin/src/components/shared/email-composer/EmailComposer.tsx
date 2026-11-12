@@ -131,7 +131,7 @@ const ComposerRow = ({ disabled, field, id }: { disabled: boolean; field: EmailC
     <div className={`email-composer-row${subject ? ' email-composer-subject' : ''}`}
       data-invalid={field.error ? 'true' : undefined}>
       <label className="email-composer-label" htmlFor={field.onChange && !field.control ? id : undefined}>
-        {field.label}{field.required && field.onChange ? ' *' : ''}
+        {field.label}{field.required && field.onChange ? <span aria-hidden="true"> *</span> : null}
       </label>
       {field.control ? <div className="min-w-0 flex-1">{field.control}</div> : field.onChange ? (
         <span className="flex min-w-0 flex-1 flex-col">
@@ -143,11 +143,12 @@ const ComposerRow = ({ disabled, field, id }: { disabled: boolean; field: EmailC
             id={id}
             maxLength={field.maxLength}
             onChange={(event) => field.onChange?.(event.target.value)}
-            required={field.required}
+            // Required is said, never enforced by the browser: each form validates when it is sent.
+            aria-required={field.required || undefined}
             type={field.inputType ?? 'text'}
             value={field.value}
           />
-          {field.error ? <span className="email-composer-error" id={`${id}-error`}>{field.error}</span> : null}
+          {field.error ? <span className="email-composer-error" id={`${id}-error`} role="alert">{field.error}</span> : null}
         </span>
       ) : (
         <span className="email-composer-value">

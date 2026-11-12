@@ -52,6 +52,19 @@
       "Vajuta <strong>Võta üle</strong>, et vastata ise; agent lõpetab vastamise selles vestluses. Vajuta <strong>Jätka automaatseid vastuseid</strong>, et see talle tagasi anda, või e-posti puhul <strong>Jätka mustandite koostamist</strong>. Sinu oodatav mustand on märgitud <strong>Vaata üle</strong>. <strong>Agendi tegevus</strong> näitab kõike, mida agent kanalil tegi."
     ]
   },
+  "email": {
+    "title": "Kirjuta e-kiri",
+    "text": [
+      "Iga e-kiri, mida kirjutad või üle vaatad, avaneb samas redaktoris: uus e-kiri, <strong>Koosta tehisintellektiga</strong>, <strong>Väljuv kast</strong>, väljuv sõnumipartii ja Post. See näitab saatjat ja saajat, teemat, sõnumit ja allkirja, millega kiri lõpeb."
+    ],
+    "steps": [
+      "Kirjuta sõnum. Tööriistariba lisab paksu ja kaldkirja, pealkirjad, loendid, tsitaadid ja lingid ning e-kiri jõuab kohale vormindatuna. Gmaili konto saadab lihtteksti, seega pole selle redaktoris tööriistariba.",
+      "Kontrolli allkirja sõnumi all. See on ettevõtte allkiri sinu andmetega, täpselt nii, nagu see saadetakse. Postis jätab selle kohal olev lüliti allkirja ühest e-kirjast välja."
+    ],
+    "after": [
+      "Organisatsiooni omanik või administraator kirjutab ettevõtte allkirja, ka pildiga, jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Ettevõtte allkiri</strong> ja lülitab iga aadressi jaoks sisse <strong>Kasuta ettevõtte allkirja</strong>. Oma andmed täidad jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>."
+    ]
+  },
   "translate": {
     "title": "Loe ja vasta igas keeles",
     "text": [

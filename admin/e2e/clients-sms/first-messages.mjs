@@ -72,13 +72,13 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     if (expectInlineValidation) await emailSend.click()
     else assert.equal(await emailSend.isDisabled(), true, `${width}px: empty email send should remain disabled`)
     if (expectInlineValidation) {
-      assert.equal(await dialog.getByLabel(/^Email address/).getAttribute('aria-invalid'), 'true',
+      assert.equal(await dialog.getByLabel(/^To/).getAttribute('aria-invalid'), 'true',
         `${width}px: empty email address did not show an inline error`)
       await dialog.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
     }
     await page.screenshot({ path: join(artifacts, 'first-email-empty-validation-' + width + '.png'),
       fullPage: true, animations: 'disabled' })
-    await dialog.getByLabel(/^Email address/).fill('customer@example.test')
+    await dialog.getByLabel(/^To/).fill('customer@example.test')
     await dialog.getByLabel(/^Subject/).fill('Nabídka')
     await dialog.getByLabel(/^Message/).fill('Ahoj, mám nabídku.')
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
@@ -86,7 +86,8 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.getByRole('button', { name: 'New email', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Email a customer', exact: true })
     assert.equal(await dialog.getByLabel(/^Subject/).inputValue(), 'Nabídka')
-    assert.equal(await dialog.getByLabel(/^Message/).inputValue(), 'Ahoj, mám nabídku.')
+    // An email body is the rich email editor: its words, not a field value.
+    assert.equal((await dialog.getByRole('textbox', { name: 'Message' }).innerText()).trim(), 'Ahoj, mám nabídku.')
     assert.ok(await dialog.getByText(account.address, { exact: true }).isVisible())
     assert.ok(await dialog.getByRole('button', { name: 'Attach files', exact: true }).isVisible())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
