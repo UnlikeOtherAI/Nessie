@@ -3,14 +3,14 @@ import { useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faArrowRight, faGlobe } from '@fortawesome/free-solid-svg-icons'
 import {
-  AppDownloads, NESSIE_DOCS_URL, SignedInTeamsList, SignInSurface, type LandingTeam,
+  NESSIE_DOCS_URL, NESSIE_DOWNLOAD_URL, SignedInTeamsList, SignInSurface, type LandingTeam,
 } from '@nessie/sign-in-surface'
 import '@nessie/sign-in-surface/styles.css'
 import en from '../../src/i18n/locales/en-GB/auth.json'
 import cs from '../../src/i18n/locales/cs/auth.json'
 
 // The sign-in surface over demo data, one state per `?state=`:
-// plain (default), teams, notice, adding, downloads.
+// plain (default), teams, notice, adding.
 const state = new URLSearchParams(window.location.search).get('state') ?? 'plain'
 
 const entry = (team: string) =>
@@ -26,11 +26,6 @@ const teams: LandingTeam[] = [
 function Fixture() {
   const [language, setLanguage] = useState('en')
   const copy = language === 'cs' ? cs : en
-  if (state === 'downloads') {
-    // The dialog that holds these is the admin's; the page class stands in for its theme.
-    return <div className="signin-page"><div style={{ margin: '0 auto', maxWidth: 440, padding: 24 }}>
-      <AppDownloads copy={copy.downloads} /></div></div>
-  }
   const adding = state === 'adding'
   return <SignInSurface productName="Nessie" signInLabel={copy.surface.signInRegion}
     logo={<img alt="" className="signin-wordmark-mark" src="/icon-1024.png" />}
@@ -42,7 +37,7 @@ function Fixture() {
     </div> : undefined}
     footerLabel={copy.footer.label}
     footerLinks={<>
-      <button className="signin-footer-link" type="button">{copy.footer.download}</button>
+      <a className="signin-footer-link" href={NESSIE_DOWNLOAD_URL}>{copy.footer.download}</a>
       <a className="signin-footer-link" href={NESSIE_DOCS_URL}>{copy.footer.documentation}</a>
     </>}
     languageControl={<label className="signin-language"><FontAwesomeIcon icon={faGlobe} />

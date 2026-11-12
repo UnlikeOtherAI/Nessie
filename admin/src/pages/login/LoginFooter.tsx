@@ -1,35 +1,21 @@
-import { useState, type MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
 import { faGlobe } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
-import { AppDownloads, NESSIE_DOCS_URL, type AppDownloadsCopy } from '@nessie/sign-in-surface'
+import { NESSIE_DOCS_URL, NESSIE_DOWNLOAD_URL } from '@nessie/sign-in-surface'
 
-import { Dialog } from '../../components/shared/Dialog'
 import { LANGUAGES, type Language } from '../../i18n/languages'
 import { isDesktopApp } from '../../lib/desktop'
 import { openExternalUrl } from '../../lib/open-external-url'
 import { useLocalization } from '../../providers/LocalizationProvider'
 
 /**
- * The sign-in page's footer links: the apps and the documentation, and nothing
- * else. Download opens the builds in a dialog so they never sit beside the
- * sign-in action; a desktop shell, which already is the app, shows
- * the documentation only and opens it in the system browser.
+ * The sign-in page's footer links: the website's download page and the
+ * documentation, and nothing else. A desktop shell, which already is the app,
+ * shows the documentation only and opens it in the system browser.
  */
 export const LoginFooterLinks = ({ showDownloads }: { showDownloads: boolean }) => {
   const { t } = useTranslation('auth')
-  const [downloadsOpen, setDownloadsOpen] = useState(false)
-
-  const downloadCopy: AppDownloadsCopy = {
-    androidDetail: t('downloads.androidDetail'),
-    appleSilicon: t('downloads.appleSilicon'),
-    windowsDetail: t('downloads.windowsDetail'),
-    macM1AndLater: t('downloads.macM1AndLater'),
-    intelProcessors: t('downloads.intelProcessors'),
-    executorLabel: t('downloads.executorLabel'),
-    executorNote: t('downloads.executorNote'),
-    releases: t('downloads.releases'),
-  }
 
   const openDocumentation = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (!isDesktopApp()) return
@@ -40,9 +26,9 @@ export const LoginFooterLinks = ({ showDownloads }: { showDownloads: boolean }) 
   return (
     <>
       {showDownloads ? (
-        <button className="signin-footer-link" onClick={() => setDownloadsOpen(true)} type="button">
+        <a className="signin-footer-link" href={NESSIE_DOWNLOAD_URL} rel="noreferrer" target="_blank">
           {t('footer.download')}
-        </button>
+        </a>
       ) : null}
       <a
         className="signin-footer-link"
@@ -53,11 +39,6 @@ export const LoginFooterLinks = ({ showDownloads }: { showDownloads: boolean }) 
       >
         {t('footer.documentation')}
       </a>
-      {showDownloads ? (
-        <Dialog onClose={() => setDownloadsOpen(false)} open={downloadsOpen} title={t('downloads.heading')}>
-          <AppDownloads copy={downloadCopy} />
-        </Dialog>
-      ) : null}
     </>
   )
 }

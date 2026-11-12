@@ -1,16 +1,6 @@
 export { SignInSurface } from './SignInSurface'
 export type { SignInSurfaceProps } from './SignInSurface'
-export { AppDownloads } from './AppDownloads'
-export type { AppDownloadsCopy } from './AppDownloads'
-export {
-  APP_DOWNLOADS,
-  EXECUTOR_DOWNLOADS,
-  LATEST_RELEASE_DOWNLOAD_BASE,
-  RELEASES_PAGE,
-  downloadUrl,
-} from './downloads'
-export type { AppDownload } from './downloads'
-export { NESSIE_DOCS_URL, NESSIE_WEBSITE_ORIGIN } from './website'
+export { NESSIE_DOCS_URL, NESSIE_DOWNLOAD_URL, NESSIE_WEBSITE_ORIGIN } from './website'
 
 // The teams a browser is signed into: one read and one list, shared by the
 // homepage's "You're signed in" band and the sign-in page.

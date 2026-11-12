@@ -2,7 +2,6 @@
    host's theme fonts or on a Google Fonts request. Geist is the marketing
    homepage's face: the doorway and the homepage are one design. */
 @import '@fontsource-variable/geist/index.css';
-@import './downloads.css';
 @import './teams.css';
 
 /* The sign-in surface: the admin login (/login), which production serves at
@@ -199,7 +198,6 @@
 }
 
 .signin-cta:focus-visible,
-.signin-app:focus-visible,
 .signin-link:focus-visible,
 .signin-footer-link:focus-visible {
   outline: 3px solid var(--accent);
@@ -486,8 +484,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signin-cta,
-  .signin-app {
+  .signin-cta {
     transition: none;
   }
 }
