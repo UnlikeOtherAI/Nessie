@@ -55,6 +55,7 @@ databaseTest('a readable Clients image cannot be published through the company s
       assert.equal(publication.attachmentId, normal.id)
       assert.equal((await app.inject({ url: `/api/email-signature/images/${publication.id}` })).statusCode, 200)
     } finally {
+      await prisma.publicObjectPublication.deleteMany({ where: { organizationId } })
       await app.close()
       await rm(directory, { recursive: true, force: true })
     }

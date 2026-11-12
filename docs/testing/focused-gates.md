@@ -1,5 +1,7 @@
 # Focused verification gates
 
+Signature public-object lifecycle: [generation fencing, recovery, legacy adoption and manual flows](public-object-lifecycle.md).
+
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables

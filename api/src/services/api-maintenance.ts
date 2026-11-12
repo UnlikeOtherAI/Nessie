@@ -176,6 +176,12 @@ export const startApiMaintenance = (
   const timers = createMaintenanceTimers()
   timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
   timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects))
+  if (fileService) timers.every(60_000, async () => {
+    try {
+      await withSweepLock(lockPool, 'api-maintenance:public-object-cleanup', () =>
+        fileService.retryPublicObjectDeletions())
+    } catch { console.error('[public-object-cleanup] Sweep failed') }
+  })
   timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
   timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))

@@ -38,6 +38,7 @@
     }
   },
   "scripts": {
+    "test:public-object-lifecycle": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/email-signature.test.ts test/email-signature-public-images.test.ts test/email-signature-public-check.test.ts test/email-signature-inline-images.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",
     "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/uoa-org-provisioning.test.ts",

@@ -1,146 +1,118 @@
+import { createHash, randomUUID } from 'node:crypto'
+import type { Readable } from 'node:stream'
 import type { PrismaClient } from '@prisma/client'
 
-import { acquireAdmissionLock, type AdmissionPrismaClient } from '../admission-lock.js'
 import type { LedgerAttribution } from '../ledger.js'
 import { checkStorageQuota } from '../storage-quota.js'
-import { recordStorageStored } from '../storage-usage-ledger.js'
 import type { Storage } from '../storage/index.js'
 import { QuotaExceededError } from './file-service-contract.js'
+import { sha256PassThrough } from './multipart-store.js'
+import { createPublicObjectCleanup } from './public-object-cleanup.js'
+import { lockPublicObjects, reconcileLegacyPublicAccounting, settlePublicObject } from './public-object-references.js'
 
-/**
- * Public copies of attachments: an object under the bucket's `public/` prefix
- * that the store serves anonymously when the deployment opened that prefix
- * (`storage.publicAssetUrl`, `mc anonymous set download …/public`). Declared
- * apart from `./index.ts` only because that file is at its size limit; it is
- * part of the same service and the same chokepoint.
- *
- * A public copy is a second object, so it is stored bytes like any other: a
- * `store.public` event when it is written and a `delete.public` event when it
- * is removed, at organisation scope (a public object belongs to no project or
- * space), each naming the key in its metadata. Both writers settle the key's
- * net to exactly the bytes now stored there, so re-publishing or unpublishing
- * twice never counts a byte twice.
- */
 export type PublicObjectOps = {
-  /**
-   * Copy one attachment's bytes, with its type, to `publicKey`, overwriting
-   * whatever was there. The same tenancy check as `openStream`: null when the
-   * attachment is not this organisation's or its bytes are gone. Quota-gated;
-   * a refused copy is removed again and `QuotaExceededError` thrown.
-   */
-  publishPublicObject(
-    attachmentId: string,
-    organizationId: string,
-    publicKey: string,
-    attribution: LedgerAttribution,
-  ): Promise<{ publicKey: string; mime: string; bytesWritten: number } | null>
-  /** Remove a public object. Idempotent: a key that holds nothing is a no-op. */
-  unpublishPublicObject(
-    publicKey: string,
-    organizationId: string,
-    attribution: LedgerAttribution,
-  ): Promise<void>
+  /** The requested key is a logical name. Always use the returned generation key. */
+  publishPublicObject(attachmentId: string, organizationId: string, publicKey: string,
+    attribution: LedgerAttribution): Promise<{ publicKey: string; mime: string; bytesWritten: number } | null>
+  /** Refuses active references; retires only known operation-owned keys. */
+  unpublishPublicObject(publicKey: string, organizationId: string, attribution: LedgerAttribution): Promise<void>
+  retryPublicObjectDeletions(): Promise<void>
 }
 
-export class PublicObjectKeyError extends Error {
-  constructor(readonly publicKey: string) {
-    super(`A public object key must sit under public/ and name its organisation: ${publicKey}`)
-    this.name = 'PublicObjectKeyError'
+export { assertPublicObjectKey, PublicObjectKeyError, PUBLIC_OBJECT_CACHE_CONTROL } from './public-object-key.js'
+import { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL } from './public-object-key.js'
+
+const PREPARATION_MS = 10 * 60_000
+
+const fingerprint = async (source: Readable): Promise<{ size: bigint; sha256: string }> => {
+  const hash = createHash('sha256')
+  let size = 0n
+  for await (const chunk of source) {
+    const bytes = Buffer.from(chunk as Uint8Array)
+    hash.update(bytes)
+    size += BigInt(bytes.length)
   }
+  return { size, sha256: hash.digest('hex') }
 }
 
-/** Long-lived on purpose: a key names immutable attachment bytes, and an unpublished one is gone anyway. */
-export const PUBLIC_OBJECT_CACHE_CONTROL = 'public, max-age=86400'
-
-const SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/
-
-/**
- * `public/<…>/<organizationId>/<…>`: the prefix the store opens, no empty,
- * dot-led or traversing segment, and the organisation as one whole segment so
- * one organisation can never publish over — or unpublish — another's object.
- */
-export const assertPublicObjectKey = (publicKey: string, organizationId: string): void => {
-  const segments = publicKey.split('/')
-  if (segments[0] !== 'public' || segments.length < 3
-    || !segments.slice(1).every((segment) => SEGMENT.test(segment))
-    || !segments.slice(1, -1).includes(organizationId)) {
-    throw new PublicObjectKeyError(publicKey)
-  }
-}
-
-const PUBLIC_OPERATIONS = ['store.public', 'delete.public']
-
-const netBytesAt = async (
-  tx: AdmissionPrismaClient, organizationId: string, publicKey: string,
-): Promise<bigint> => {
-  const sum = await tx.storageUsageEvent.aggregate({
-    _sum: { deltaBytes: true },
-    where: { organizationId, operation: { in: PUBLIC_OPERATIONS },
-      metadata: { path: ['publicKey'], equals: publicKey } },
-  })
-  return sum._sum.deltaBytes ?? 0n
-}
-
-export const createPublicObjectOps = (deps: {
-  prisma: PrismaClient
-  storage: Storage
-}): PublicObjectOps => {
+export const createPublicObjectOps = (deps: { prisma: PrismaClient; storage: Storage }): PublicObjectOps => {
   const { prisma, storage } = deps
-
+  const { clean, retryPublicObjectDeletions } = createPublicObjectCleanup(prisma, storage)
   const publishPublicObject: PublicObjectOps['publishPublicObject'] = async (
-    attachmentId, organizationId, publicKey, attribution,
+    attachmentId, organizationId, logicalKey, attribution,
   ) => {
-    assertPublicObjectKey(publicKey, organizationId)
+    assertPublicObjectKey(logicalKey, organizationId)
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!attachment || attachment.organizationId !== organizationId) return null
     const source = await storage.getStream(attachment.storageKey)
     if (!source) return null
-    // Object I/O first, outside the admission transaction, exactly as `store`
-    // does; the ledger then settles the key to the bytes written.
-    const { bytesWritten } = await storage.putStream(publicKey, source,
-      { mime: attachment.mime, cacheControl: PUBLIC_OBJECT_CACHE_CONTROL })
-    const settled = await prisma.$transaction(async (tx) => {
-      await acquireAdmissionLock(tx, `storage:organization:${organizationId}`)
-      const delta = BigInt(bytesWritten) - await netBytesAt(tx, organizationId, publicKey)
-      if (delta === 0n) return { admitted: true as const, delta }
-      const decision = await checkStorageQuota(tx, { organizationId }, delta > 0n ? delta : 0n)
-      if (!decision.allowed) return { admitted: false as const, decision, delta }
-      await recordStorageStored(tx, {
-        attribution,
-        scope: { organizationId },
-        deltaBytes: delta,
-        operation: delta > 0n ? 'store.public' : 'delete.public',
-        attachmentId: attachment.id,
-        metadata: { publicKey },
-      })
-      return { admitted: true as const, delta }
+    // Fingerprint immutable source bytes without buffering files. Persist the
+    // exact source, digest, size and operation before dispatching any public PUT.
+    const { size, sha256 } = await fingerprint(source)
+    if (size !== attachment.sizeBytes) throw new Error('Public object source size changed')
+    // Adopted stable keys are never PUT again. Verify their bytes once so a
+    // normal Save can keep them without needing space for a second copy.
+    const legacy = await prisma.publicObjectPublication.findFirst({ where: {
+      organizationId, attachmentId, logicalKey, state: 'active', legacy: true, sha256: null,
+    } })
+    const legacyStream = legacy && await storage.getStream(legacy.publicKey)
+    const legacyBytes = legacyStream ? await fingerprint(legacyStream) : null
+    const verifiedLegacy = legacyBytes?.sha256 === sha256 && legacyBytes.size === size ? legacy : null
+    const id = randomUUID()
+    const slash = logicalKey.lastIndexOf('/')
+    const publicKey = logicalKey.slice(0, slash) + '/' + id + logicalKey.slice(slash)
+    const intent = await prisma.$transaction(async (tx) => {
+      await lockPublicObjects(tx, organizationId)
+      await reconcileLegacyPublicAccounting(tx, organizationId)
+      if (verifiedLegacy) await tx.publicObjectPublication.updateMany({ where: {
+        id: verifiedLegacy.id, state: 'active',
+      }, data: { sha256, sourceKey: attachment.storageKey, mime: attachment.mime, sizeBytes: size } })
+      const existing = await tx.publicObjectPublication.findFirst({ where: {
+        organizationId, attachmentId, logicalKey, sha256, state: 'active',
+        sourceKey: attachment.storageKey, mime: attachment.mime, sizeBytes: size,
+      } })
+      if (existing && await tx.emailSignatureImage.findFirst({ where: { organizationId,
+        attachmentId, publicKey: existing.publicKey } })) return { row: existing, reused: true }
+      const decision = await checkStorageQuota(tx, { organizationId }, size)
+      if (!decision.allowed) throw new QuotaExceededError(decision.reason, decision.usedBytes, decision.limitBytes)
+      const row = await tx.publicObjectPublication.create({ data: {
+        id, organizationId, attachmentId, logicalKey, publicKey, sourceKey: attachment.storageKey,
+        sha256, mime: attachment.mime, sizeBytes: size, state: 'preparing',
+        actorId: attribution.actorId, actorType: attribution.actorType, requestId: attribution.requestId,
+        correlationId: attribution.correlationId, expiresAt: new Date(Date.now() + PREPARATION_MS),
+      } })
+      // Reservation is charged before PUT, so concurrent uploads see it too.
+      await settlePublicObject(tx, row, size)
+      return { row, reused: false }
     })
-    if (!settled.admitted) {
-      await storage.delete(publicKey).catch(() => undefined)
-      throw new QuotaExceededError(settled.decision.reason, settled.decision.usedBytes,
-        settled.decision.limitBytes)
+    if (intent.reused) return { publicKey: intent.row.publicKey, mime: attachment.mime, bytesWritten: Number(size) }
+    try {
+      const body = await storage.getStream(attachment.storageKey)
+      if (!body) throw new Error('Public object source disappeared')
+      const checked = sha256PassThrough(body)
+      const result = await storage.putStream(publicKey, checked.stream, {
+        mime: attachment.mime, cacheControl: PUBLIC_OBJECT_CACHE_CONTROL,
+      }).finally(() => { body.destroy(); checked.stream.destroy() })
+      if (BigInt(result.bytesWritten) !== size || checked.digest() !== `sha256:${sha256}`) {
+        throw new Error('Public object source changed during copy')
+      }
+      const ready = await prisma.$transaction(async (tx) => {
+        await lockPublicObjects(tx, organizationId)
+        return tx.publicObjectPublication.updateMany({ where: { id, state: 'preparing',
+          expiresAt: { gt: new Date() } }, data: { state: 'ready' } })
+      })
+      if (ready.count !== 1) throw new Error('Public object preparation expired')
+      return { publicKey, mime: attachment.mime, bytesWritten: result.bytesWritten }
+    } catch (error) {
+      // This is only the fast path. The committed intent survives failed DB
+      // access, failed DELETE, and process death before this catch can run.
+      await clean(publicKey, organizationId, true).catch(() => undefined)
+      throw error
     }
-    return { publicKey, mime: attachment.mime, bytesWritten }
   }
-
-  const unpublishPublicObject: PublicObjectOps['unpublishPublicObject'] = async (
-    publicKey, organizationId, attribution,
-  ) => {
-    assertPublicObjectKey(publicKey, organizationId)
-    await storage.delete(publicKey)
-    await prisma.$transaction(async (tx) => {
-      await acquireAdmissionLock(tx, `storage:organization:${organizationId}`)
-      const net = await netBytesAt(tx, organizationId, publicKey)
-      if (net === 0n) return
-      await recordStorageStored(tx, {
-        attribution,
-        scope: { organizationId },
-        deltaBytes: -net,
-        operation: 'delete.public',
-        metadata: { publicKey },
-      })
-    })
-  }
-
-  return { publishPublicObject, unpublishPublicObject }
+  return { publishPublicObject, retryPublicObjectDeletions,
+    unpublishPublicObject: async (publicKey, organizationId) => {
+      assertPublicObjectKey(publicKey, organizationId)
+      await clean(publicKey, organizationId, true)
+    } }
 }

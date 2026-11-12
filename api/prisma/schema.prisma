@@ -16523,13 +16523,41 @@ model EmailSignatureValue {
   @@map("email_signature_values")
 }
 
+/// Durable public-copy intent and permanent retired-key tombstone. No cascading FK:
+/// cleanup must survive deletion of its source attachment or organisation.
+model PublicObjectPublication {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  attachmentId String? @map("attachment_id") @db.Uuid
+  logicalKey String @map("logical_key")
+  publicKey String @unique @map("public_key")
+  sourceKey String? @map("source_key")
+  sha256 String?
+  mime String?
+  sizeBytes BigInt @map("size_bytes")
+  state String
+  legacy Boolean @default(false)
+  accountingPending Boolean @default(false) @map("accounting_pending")
+  actorId String @map("actor_id")
+  actorType AuditActorType? @map("actor_type")
+  requestId String? @map("request_id")
+  correlationId String? @map("correlation_id")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@index([nextAttemptAt, id])
+  @@index([accountingPending, organizationId], map: "public_object_accounting_pending_idx")
+  @@index([organizationId, state])
+  @@map("public_object_publications")
+}
+
 /// A picture the saved template shows, published under an unguessable id so a
 /// recipient's mail app can load it without a session. Rows follow the template.
 model EmailSignatureImage {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   attachmentId   String   @map("attachment_id") @db.Uuid
-  /// The store key of this picture's public copy (`public/email-signature/<org>/<attachment>.<ext>`),
+  /// The actual generation key of this picture's public copy (or an adopted legacy key),
   /// set when the template was saved with `storage.publicAssetUrl` configured; null keeps the API mirror.
   publicKey      String?  @map("public_key")
   createdAt      DateTime @default(now()) @map("created_at")

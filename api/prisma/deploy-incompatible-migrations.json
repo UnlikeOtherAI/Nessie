@@ -154,5 +154,9 @@
   {
     "migration": "20261110090000_model_tiers_and_residency",
     "reason": "Backfills model_subscription_agent_grants.provider and model to NULL after dropping NOT NULL. Previous generated API and worker clients require strings and old grant writers lack model-tier semantics, so drain every old replica before this backfill."
+  },
+  {
+    "migration": "20261112113000_public_object_lifecycle",
+    "reason": "Drain all old API/worker stable-key public-object writers and cleanup holders and confirm dispatched legacy storage calls have settled before adopting signature references and ledger keys. Old writers bypass the reference fence and can overwrite or delete active bytes. Resume only lifecycle-aware binaries; do not roll back to stable-key writers."
   }
 ]

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Recover interrupted signature image publication",
+  "changes": [
+    "Signature image copies now have durable publication and cleanup records. Delayed cleanup cannot delete a newer saved copy, and interrupted work is retried automatically.",
+    "Save signature keeps its existing quota refusal and API image fallback. Existing saved image addresses remain valid during migration."
+  ]
+}

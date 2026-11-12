@@ -164,6 +164,7 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
       registerUploadRoutes(app, { ...deps, fileService: real, config })
     })
     t.after(async () => {
+      await prisma.publicObjectPublication.deleteMany({ where: { organizationId: h.ids.organizationId } })
       await h.close(); await prisma.$disconnect(); await rm(directory, { recursive: true, force: true })
     })
     h.as('admin')
@@ -172,13 +173,23 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
       filename, mime: 'image/gif', body: Readable.from(Buffer.from(`GIF89a-${filename}`)),
       attribution: { organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' } })).attachment
     const [logo, banner] = [await store('logo.gif'), await store('banner.gif')]
-    const keyOf = (id: string) => `public/email-signature/${organizationId}/${id}.gif`
+    const keys = new Map<string, string>()
+    const keyOf = (id: string) => keys.get(id)!
+    const captureKeys = async () => {
+      for (const row of await prisma.emailSignatureImage.findMany({ where: { organizationId } })) {
+        assert.ok(row.publicKey)
+        assert.match(row.publicKey, new RegExp('^public/email-signature/' + organizationId
+          + '/[0-9a-f-]{36}/' + row.attachmentId + '[.]gif$'))
+        keys.set(row.attachmentId, row.publicKey)
+      }
+    }
     const save = (bodyMarkdown: string) => h.app.inject({ method: 'PUT', url: '/api/email-signature/template',
       payload: { bodyMarkdown } })
     const publicKeys = async () => (await prisma.emailSignatureImage.findMany({ where: { organizationId },
       orderBy: { attachmentId: 'asc' } })).map((row) => [row.attachmentId, row.publicKey])
 
     assert.equal((await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)).statusCode, 200)
+    await captureKeys()
     assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
       .sort((a, b) => a[0]!.localeCompare(b[0]!)))
     assert.deepEqual(await readFile(join(directory, keyOf(banner.id))), Buffer.from('GIF89a-banner.gif'))
@@ -206,6 +217,7 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
 
     // Once the store works again a save publishes and links both copies.
     assert.equal((await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)).statusCode, 200)
+    await captureKeys()
     assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
       .sort((a, b) => a[0]!.localeCompare(b[0]!)))
 
