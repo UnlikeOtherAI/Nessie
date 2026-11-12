@@ -39,6 +39,13 @@ export const createPersonFixture = () => {
     setRefuseWrite: value => { refuseWrite = value }, setConfirmation: value => { confirmation = value },
     async respond(route, request) {
       const url = new URL(request.url())
+      if (url.pathname === `/api/comms/customers/deepcrm/${base.ids.team}/record-1`
+        && request.method() === 'GET') return json(route, {
+        key: { provider: 'deepcrm', orgId: 'org-1', teamId: 'external-team', recordId: 'record-1' },
+        displayName: base.records.contacts.displayName, companyLabel: company.displayName,
+        sourceVersion: base.records.contacts.version, fetchedAt: '2026-11-04T10:00:00Z',
+        emails: base.records.contacts.values.emails, phones: [],
+      })
       if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
         return json(route, { provider: 'deepcrm', teamId: base.ids.team, authorityId: 'fixture-authority',
           authorityVersion: base.records.contacts.version, schemaVersion: base.records.contacts.version,

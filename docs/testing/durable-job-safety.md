@@ -62,6 +62,8 @@ a successful job, must confirm the actual queue slot is released.
 The CRM watch and recovery journeys capture no images by default, including
 failures. Pass `--capture` only when collecting approved screenshot evidence;
 the complete watch journey exceeds a single PR's default image allowance.
+Their person fixture also serves the current DeepCRM customer summary used
+while a cold record recovers, rather than falling through to the HubSpot fixture.
 
 No new keyboard-only controls or UI surfaces are introduced. Candidate source
 and regression additions are not evidence that these runtime checks passed.
