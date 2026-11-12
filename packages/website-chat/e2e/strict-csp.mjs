@@ -68,11 +68,11 @@ try {
       })
     })
     await page.goto(origin)
-    await page.waitForFunction(() => document.querySelector('nessie-chat')?.shadowRoot?.querySelector('.bubble'))
+    // waitForFunction compiles its polling predicate in the page and itself
+    // violates this fixture's ban on eval. DOM locators need no page eval loop.
+    await page.locator('nessie-chat .bubble').waitFor({ state: 'visible' })
     await page.locator('nessie-chat').getByRole('button', { name: 'Chat with us', exact: true }).click()
-    await page.waitForFunction(() => getComputedStyle(
-      document.querySelector('nessie-chat').shadowRoot.querySelector('.panel'),
-    ).visibility === 'visible')
+    await page.locator('nessie-chat .panel').waitFor({ state: 'visible' })
     const drawn = await page.evaluate(() => {
       const root = document.querySelector('nessie-chat').shadowRoot
       const bubble = getComputedStyle(root.querySelector('.bubble'))

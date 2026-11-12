@@ -12,6 +12,7 @@ const browser = await launchBrowser()
 try {
   assert.ok((await fetch(ADMIN_URL).then(response => response.text())).includes('@vite/client'))
   for (const width of [1280, 390]) for (const scope of ['team', 'organization']) {
+    console.log(`Creation recovery: ${width}px ${scope}`)
     const context = await browser.newContext({ viewport: { width, height: 844 } })
     const base = createReadCacheFixtures({ navigationStyle: 'classic' })
     const target = { externalOrgId: scope === 'team' ? ids.org : '22222222-2222-4222-8222-000000000001',
@@ -92,7 +93,14 @@ try {
     }
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
     let dialog = page.getByRole('dialog')
-    if (scope === 'organization') await dialog.getByRole('radio', { name: 'New organisation', exact: true }).click()
+    if (scope === 'organization') {
+      const choice = dialog.getByRole('radio', { name: 'New organisation', exact: true })
+      if (await choice.count()) await choice.click()
+      else {
+        await dialog.getByRole('button', { name: 'What to create', exact: true }).click()
+        await page.getByRole('listbox').getByRole('option', { name: 'New organisation', exact: true }).click()
+      }
+    }
     await dialog.getByRole('textbox', { name: /^Name\s*\*?$/ }).fill('Recovered creation')
     await dialog.getByRole('button', { name: scope === 'team' ? 'Create team' : 'Create organisation', exact: true }).click()
     await page.waitForFunction(() => Object.keys(localStorage).some(key => key.includes('creation%3A') || key.includes('creation:v1:')))
