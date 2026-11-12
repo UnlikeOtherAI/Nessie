@@ -369,7 +369,7 @@
     "offline": "{{name}} está apagado, en reposo o en pausa. Los mensajes esperan en el Mac y llegan cuando vuelva; hasta entonces el envío falla.",
     "workingLast": "Funciona. El último mensaje llegó {{ago}}.",
     "workingNone": "Funciona. No ha llegado ningún mensaje desde que lo activaste.",
-    "sending": "Solo tu asistente personal lee y envía tus iMessages; ningún otro agente puede, lo pida quien lo pida. Solo envía cuando se lo pides en tu propia conversación, y solo mientras esté añadido a este Mac en Agentes. Un primer mensaje a alguien que no te ha escrito espera tu aprobación.",
+    "sending": "Solo tu asistente personal lee y envía tus iMessages; ningún otro agente puede, lo pida quien lo pida. Solo envía cuando se lo pides en tu propia conversación. Un primer mensaje a alguien que no te ha escrito espera tu aprobación.",
     "saveFailed": "El cambio no se guardó. Inténtalo de nuevo.",
     "address": "Dirección",
     "addressWaiting": "Esperando a que el Mac indique sus direcciones",
@@ -380,6 +380,6 @@
     "whereAssistant": "Solo mi asistente personal",
     "sendsFromOther": "Mensajes en este Mac inicia las conversaciones nuevas desde {{from}}, no desde {{chosen}}, así que un envío no saldría de {{chosen}}. En Mensajes › Ajustes › iMessage, pon «Iniciar conversaciones nuevas desde» en {{chosen}}, o elige {{from}} aquí.",
     "openClients": "Abrir en Clientes",
-    "sendingClients": "Respondes desde Clientes. Solo tu asistente personal lee y envía tus iMessages; ningún otro agente puede, lo pida quien lo pida. Envía cuando se lo pides en tu propia conversación, mientras esté añadido a este Mac en Agentes. Un primer mensaje a alguien que no te ha escrito espera tu aprobación. Solo tú ves este canal."
+    "sendingClients": "Respondes desde Clientes. Solo tu asistente personal lee y envía tus iMessages; ningún otro agente puede, lo pida quien lo pida. Envía cuando se lo pides en tu propia conversación. Un primer mensaje a alguien que no te ha escrito espera tu aprobación. Solo tú ves este canal."
   }
 }

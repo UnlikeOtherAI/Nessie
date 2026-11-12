@@ -369,7 +369,7 @@
     "offline": "{{name}} is off, asleep or paused. Messages wait on the Mac and arrive when it is back; sending fails until then.",
     "workingLast": "Working. The last message arrived {{ago}}.",
     "workingNone": "Working. No message has arrived since you switched it on.",
-    "sending": "Only your Personal Assistant reads and sends your iMessages; no other agent can, whoever asks. It sends only when you ask it in your own conversation, while it is added to this Mac under Agents. A first message to somebody who has not written to you waits for your approval.",
+    "sending": "Only your Personal Assistant reads and sends your iMessages; no other agent can, whoever asks. It sends only when you ask it in your own conversation. A first message to somebody who has not written to you waits for your approval.",
     "saveFailed": "The change was not saved. Try again.",
     "address": "Address",
     "addressWaiting": "Waiting for the Mac to list its addresses",
@@ -380,6 +380,6 @@
     "whereAssistant": "Only my Personal Assistant",
     "sendsFromOther": "Messages on this Mac starts new conversations from {{from}}, not {{chosen}}, so sending would not come from {{chosen}}. In Messages › Settings › iMessage, set “Start new conversations from” to {{chosen}}, or choose {{from}} here.",
     "openClients": "Open in Clients",
-    "sendingClients": "You reply from Clients. Only your Personal Assistant reads and sends your iMessages; no other agent can, whoever asks. It sends when you ask it in your own conversation, while it is added to this Mac under Agents. A first message to somebody who has not written to you waits for your approval. Only you see this channel."
+    "sendingClients": "You reply from Clients. Only your Personal Assistant reads and sends your iMessages; no other agent can, whoever asks. It sends when you ask it in your own conversation. A first message to somebody who has not written to you waits for your approval. Only you see this channel."
   }
 }

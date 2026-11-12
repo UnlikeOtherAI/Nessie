@@ -518,4 +518,5 @@ export { providerInputSourceReceiptsAreAuthorized } from './provider-input-sourc
 export * from './personal-imessage-inbox.js'
 export * from './comms-endpoint-owner.js'
 export * from './imessage-clients-channel.js'
+export * from './imessage-assistant-access.js'
 export * from './imessage-clients-reply.js'

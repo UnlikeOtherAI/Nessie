@@ -9,6 +9,7 @@ import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { ExecutorError } from './executor-errors.js'
 import { isPersonalAssistantFor } from './imessage-assistant.js'
+import { IMESSAGE_EXECUTOR_SELECT, imessageInForce } from './imessage-state.js'
 
 /** Direct agent assignment is sufficient on the person's live private chat turn.
  * Availability and dispatch retain the same live access and machine checks as
@@ -86,10 +87,13 @@ export const bindChatExecutors = async (
   // agent, never somebody else's machine, so its approval card is always
   // theirs. The command itself checks the rest.
   if (!await isPersonalAssistantFor(prisma, run.agentId, userId)) return local
-  const ownMacs = new Set((await prisma.executorIMessage.findMany({ where: {
+  const switchedOn = await prisma.executorIMessage.findMany({ where: {
     ownerUserId: userId, organizationId: actor.tenant.organizationId, enabled: true,
     executor: { pairingOwnerUserId: userId },
-  }, select: { executorId: true } })).map((row) => row.executorId))
+  }, include: { executor: { select: IMESSAGE_EXECUTOR_SELECT } } })
+  // A Mac shared since is suspended: nothing is offered there until it is theirs alone again.
+  const ownMacs = new Set<string>()
+  for (const row of switchedOn) if (await imessageInForce(prisma, row.executor, row)) ownMacs.add(row.executorId)
   const imessage = ownMacs.size > 0 && await bindBundle(['imessage.send'], ownMacs)
   return local || imessage
 }

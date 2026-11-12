@@ -274,15 +274,26 @@ address, and up to 4,000 characters.
   the Mac's Agents tab and a single operation grant leave `imessage.send` out
   for any other agent, and its tool out of that agent's policy; the chat turn
   binds it only for the Personal Assistant; and the command is refused for any
-  other agent. The Personal Assistant gets it with the rest of the Mac's suite
-  when it is added to the Mac on its Agents tab. Switching iMessage on changes
-  no assignment.
+  other agent.
+- **The switch gives it, with no Agents-tab step.** Decision: Ondrej asked for
+  iMessage to be his Personal Assistant's with nothing else to do. Switching
+  iMessage on, and every change to its mode or address while on, gives the
+  owner's own system-managed Personal Assistant `imessage.send` on that Mac
+  inside the switch's transaction (`setIMessageAssistantAccessInTransaction` in
+  `@nessie/team-admin`): the private assignment a grant on a private computer
+  needs, the grant and its tool, through the computer's own writers and the
+  rule above. Switching off takes the grant and the tool back, and the
+  assignment too when it held nothing else. While the Mac is shared, iMessage
+  is suspended, so the chat turn offers no send and the command is refused
+  until the Mac is the owner's alone again. Holding that grant, the assistant
+  shows as an agent on the Mac's Agents tab with the one operation; removing
+  it there takes the send away until iMessage is next switched on or changed.
 - **Authority.** The existing binding and grant spine, no new path. A macOS
   daemon adds the operation to its descriptor (one new revision when an
   existing Mac first runs this version), and the availability candidates'
   operation-key CHECK admits it. The person's own live private chat turn binds
   it alongside the local-apps pair — only for their Personal Assistant, and
-  only on a Mac that person paired and switched iMessage on for, never on
+  only on a Mac that person paired with iMessage in force, never on
   another person's Mac they may use, so the approval card is always theirs.
   The command is refused when it is created and again when the Mac collects
   it unless the binding's person is the Mac's pairing owner and its agent is
@@ -333,6 +344,9 @@ Focused checks:
   uncertain sends, recovery against a hand-over in progress, composer refusals),
   `packages/executor-manage/test/executor-chat-binding.test.ts` (the Personal
   Assistant alone, on its owner's Mac alone; no other agent is granted the send),
+  `packages/team-admin/test/imessage-assistant-access-db.test.ts` (switching on
+  lets the assistant send with no Agents-tab step, switching off takes it back,
+  an ordinary agent on the same Mac never can),
   `worker/test/comms-crm-suggestion-review.test.ts` and
   `worker/test/db/clients-imessage-pa.test.ts` (the PA's stamped reads).
 - Unit: `worker/test/imessage-send-gate.test.ts`, admin

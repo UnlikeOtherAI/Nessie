@@ -369,7 +369,7 @@
     "offline": "{{name}} est éteint, en veille ou en pause. Les messages attendent sur le Mac et arrivent à son retour ; l’envoi échoue d’ici là.",
     "workingLast": "Fonctionne. Le dernier message est arrivé {{ago}}.",
     "workingNone": "Fonctionne. Aucun message n’est arrivé depuis l’activation.",
-    "sending": "Seul votre assistant personnel lit et envoie vos iMessages ; aucun autre agent ne le peut, quel que soit le demandeur. Il n’envoie que lorsque vous le lui demandez dans votre propre conversation, et seulement tant qu’il est ajouté à ce Mac dans Agents. Un premier message à quelqu’un qui ne vous a pas écrit attend votre accord.",
+    "sending": "Seul votre assistant personnel lit et envoie vos iMessages ; aucun autre agent ne le peut, quel que soit le demandeur. Il n’envoie que lorsque vous le lui demandez dans votre propre conversation. Un premier message à quelqu’un qui ne vous a pas écrit attend votre accord.",
     "saveFailed": "La modification n’a pas été enregistrée. Réessayez.",
     "address": "Adresse",
     "addressWaiting": "En attente de la liste des adresses du Mac",
@@ -380,6 +380,6 @@
     "whereAssistant": "Seulement mon assistant personnel",
     "sendsFromOther": "Messages sur ce Mac commence les nouvelles conversations depuis {{from}}, pas {{chosen}} : un envoi ne viendrait donc pas de {{chosen}}. Dans Messages › Réglages › iMessage, réglez « Commencer les nouvelles conversations depuis » sur {{chosen}}, ou choisissez {{from}} ici.",
     "openClients": "Ouvrir dans Clients",
-    "sendingClients": "Vous répondez depuis Clients. Seul votre assistant personnel lit et envoie vos iMessages ; aucun autre agent ne le peut, quel que soit le demandeur. Il envoie quand vous le lui demandez dans votre propre conversation, tant qu’il est ajouté à ce Mac dans Agents. Un premier message à quelqu’un qui ne vous a pas écrit attend votre accord. Vous seul voyez ce canal."
+    "sendingClients": "Vous répondez depuis Clients. Seul votre assistant personnel lit et envoie vos iMessages ; aucun autre agent ne le peut, quel que soit le demandeur. Il envoie quand vous le lui demandez dans votre propre conversation. Un premier message à quelqu’un qui ne vous a pas écrit attend votre accord. Vous seul voyez ce canal."
   }
 }
