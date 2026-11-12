@@ -8503,6 +8503,7 @@ html[data-entry-stage] .desktop-window-frame-controls {
 .team-opening-overlay {
   position: fixed;
   inset: 0;
+  pointer-events: none;
 }
 
 /* The stage's job is to hide a change, so a person who has asked for less

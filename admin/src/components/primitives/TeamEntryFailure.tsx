@@ -7,7 +7,7 @@ export const TeamEntryFailure = ({ onRetry }: { onRetry?: () => void }) => {
   const { t } = useTranslation('shell')
   return (
     <EntryRefusal message={t('tenantPortal.addressUnavailable')}>
-      {onRetry ? <button className="admin-button admin-button-secondary" type="button" onClick={onRetry}>
+      {onRetry ? <button className="admin-button admin-button-primary" type="button" onClick={onRetry}>
         {t('tenantPortal.tryAgain')}
       </button> : null}
     </EntryRefusal>
