@@ -1,0 +1,87 @@
+//! Agent-run real-model smoke; never prints credentials or accepts private audio.
+use base64::{engine::general_purpose::STANDARD, Engine};
+use nessie_dictation::Dictation;
+use std::{
+    path::PathBuf,
+    thread,
+    time::{Duration, Instant},
+};
+
+fn main() {
+    let directory = PathBuf::from(std::env::args().nth(1).expect("isolated model directory"));
+    let model = Dictation::new(directory);
+    model.download().expect("begin download");
+    let deadline = Instant::now() + Duration::from_secs(1800);
+    loop {
+        let status = model.status();
+        assert!(Instant::now() < deadline, "model readiness deadline");
+        assert!(
+            !matches!(status.phase.as_str(), "error" | "unsupported"),
+            "model failed: {:?}",
+            status.error
+        );
+        if status.phase == "ready" {
+            break;
+        }
+        println!(
+            "{} {}/{}",
+            status.phase, status.downloaded_bytes, status.total_bytes
+        );
+        thread::sleep(Duration::from_secs(10));
+    }
+    // Public upstream sample, never a person's microphone recording.
+    let wav = reqwest::blocking::get("https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/main/test_wavs/0.wav")
+        .expect("sample request").error_for_status().expect("sample status").bytes().expect("sample bytes");
+    assert_eq!(&wav[0..4], b"RIFF");
+    let mut offset = 12;
+    let mut pcm = None;
+    while offset + 8 <= wav.len() {
+        let size = u32::from_le_bytes(wav[offset + 4..offset + 8].try_into().unwrap()) as usize;
+        if &wav[offset..offset + 4] == b"data" {
+            pcm = Some(&wav[offset + 8..offset + 8 + size]);
+            break;
+        }
+        offset += 8 + size + size % 2;
+    }
+    let audio = STANDARD.encode(pcm.expect("wave data"));
+    let started = Instant::now();
+    let text = model.transcribe(&audio).expect("transcription");
+    assert!(
+        text.to_lowercase().contains("phoebe"),
+        "public sample transcript mismatch: {text}"
+    );
+    println!(
+        "Recognized public sample in {:?}: {text}",
+        started.elapsed()
+    );
+    let service = model.set_service(true).expect("enable service");
+    let client = reqwest::blocking::Client::new();
+    let endpoint = service.service_url.unwrap();
+    assert_eq!(client.post(&endpoint).send().unwrap().status(), 401);
+    let token = model.service_token().unwrap();
+    assert_eq!(
+        client
+            .post(&endpoint)
+            .bearer_auth(&token)
+            .header("Origin", "https://example.com")
+            .send()
+            .unwrap()
+            .status(),
+        403
+    );
+    let body = serde_json::json!({"audioBase64": audio}).to_string();
+    let response = client
+        .post(&endpoint)
+        .bearer_auth(&token)
+        .header("Content-Type", "application/json")
+        .body(body)
+        .send()
+        .unwrap();
+    assert!(response.status().is_success());
+    assert!(response.text().unwrap().to_lowercase().contains("phoebe"));
+    model.set_service(false).unwrap();
+    model.set_enabled(false).unwrap();
+    assert!(model.transcribe(&audio).is_err());
+    model.set_enabled(true).unwrap();
+    println!("Local API: authorized transcription, unauthorized/origin refusal and disabled-model refusal passed.");
+}

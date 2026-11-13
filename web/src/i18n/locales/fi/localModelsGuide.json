@@ -203,5 +203,12 @@
       "Mallivalinta koskee yksityisiä agenttejasi, jotka jo käyttävät tätä yhteyttä, mukaan lukien omat Personal Assistant- ja Designer-valintasi. Jos tehtävä käyttää yhteyttä, odota, että se valmistuu, ja valitse uudelleen. Yhteys ilman mallivalintaa säilyttää agenttikohtaiset valinnat.",
       "Pääset samaan mallin asetukseen kohdasta <strong>Ylläpito</strong> › <strong>Tietokoneet</strong>: avaa tietokone ja sen ChatGPT-tilaukset. Tilisi tunnukset ja OpenAI-pyynnöt pysyvät Nessie Computerissa, kun vaihdat mallin Nessiessä."
     ]
+  },
+  "dictation": {
+    "title": "Paikallinen englanninkielinen sanelu",
+    "text": [
+      "Avaa Nessie-sovelluksessa Hallinta → Tekoälymallit ja lataa tuettuun laitteeseen ilmainen 663 Mt:n englanninkielinen malli. Tallenteet käsitellään laitteessa ilman käyttömaksuja.",
+      "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa voit sallia muiden sovellusten käyttää paikallista palvelua käyttöoikeustunnuksella; palvelu pysähtyy, kun suljet Nessien."
+    ]
   }
 }

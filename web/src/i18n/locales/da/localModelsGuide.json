@@ -203,5 +203,12 @@
       "Modelvalget gælder for dine private agenter, der allerede bruger denne forbindelse, herunder dine egne valg for Personal Assistant og Designer. Hvis en opgave bruger forbindelsen, skal du vente, til den er færdig, og vælge igen. En forbindelse uden modelvalg beholder de eksisterende valg pr. agent.",
       "Du kan nå den samme modelindstilling fra <strong>Admin</strong> › <strong>Computere</strong>: åbn computeren og dens ChatGPT-planer. Dine kontolegitimationsoplysninger og OpenAI-forespørgsler bliver på Nessie Computer, når du ændrer modellen i Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Lokal diktering på engelsk",
+    "text": [
+      "Åbn Administration → AI-modeller i Nessie-appen for at hente en gratis engelsk model på 663 MB til en understøttet enhed. Optagelser behandles på enheden uden brugsgebyrer.",
+      "Tryk på mikrofonen for at diktere. Download fortsætter, når du lukker vinduet, så længe Nessie er åben. På Mac og Windows kan du give andre apps adgang til den lokale tjeneste med et adgangstoken; tjenesten stopper, når du afslutter Nessie."
+    ]
   }
 }

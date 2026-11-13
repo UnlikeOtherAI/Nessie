@@ -203,5 +203,12 @@
       "La scelta del modello si applica ai tuoi agenti privati che già usano questa connessione, comprese le tue scelte per Personal Assistant e Designer. Se un’attività sta usando la connessione, attendi che finisca e scegli di nuovo. Una connessione senza scelta del modello mantiene le scelte esistenti per ciascun agente.",
       "Puoi raggiungere lo stesso controllo del modello da <strong>Amministrazione</strong> › <strong>Computer</strong>: apri il computer e i suoi piani ChatGPT. Le credenziali del tuo account e le richieste a OpenAI restano in Nessie Computer quando cambi il modello in Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Trascrizione locale in inglese",
+    "text": [
+      "Gestisci la dettatura in Modelli IA oppure scarica un modello inglese gratuito per questo dispositivo. Detta in inglese senza costi di utilizzo. Scarica 663 MB una sola volta: il modello funziona su questo dispositivo e la registrazione rimane qui. Solo su questo dispositivo. Queste impostazioni non modificano i modelli del tuo team.",
+      "Puoi chiudere questa finestra. Il download continua finché Nessie è aperta. Pronto per dettare in inglese. Tocca il microfono per iniziare. Consenti alle altre app su questo computer di trascrivere audio. Il servizio richiede un token di accesso e si interrompe quando chiudi Nessie. L’attivazione crea un nuovo token."
+    ]
   }
 }

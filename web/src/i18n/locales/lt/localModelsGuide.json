@@ -203,5 +203,12 @@
       "Modelio pasirinkimas taikomas jūsų privatiems agentams, jau naudojantiems šį ryšį, įskaitant jūsų Personal Assistant ir Designer pasirinkimus. Jei užduotis naudoja ryšį, palaukite, kol ji baigsis, ir pasirinkite iš naujo. Ryšys be modelio pasirinkimo išlaiko esamus kiekvieno agento pasirinkimus.",
       "Tą patį modelio valdymą rasite skiltyje <strong>Admin</strong> › <strong>Kompiuteriai</strong>: atidarykite kompiuterį ir jo ChatGPT planus. Jūsų paskyros prisijungimo duomenys ir OpenAI užklausos lieka Nessie Computer, kai Nessie keičiate modelį."
     ]
+  },
+  "dictation": {
+    "title": "Vietinis diktavimas anglų kalba",
+    "text": [
+      "Nessie programoje atverkite Administravimas → DI modeliai ir atsisiųskite nemokamą 663 MB anglų kalbos modelį į palaikomą įrenginį. Įrašai apdorojami įrenginyje be naudojimo mokesčių.",
+      "Norėdami diktuoti, palieskite mikrofoną. Uždarius langą siuntimas tęsiamas, kol Nessie veikia. Mac ir Windows galite leisti kitoms programoms naudoti vietinę paslaugą su prieigos žetonu; paslauga sustoja uždarius Nessie."
+    ]
   }
 }

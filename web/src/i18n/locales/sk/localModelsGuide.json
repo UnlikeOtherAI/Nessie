@@ -203,5 +203,12 @@
       "Voľba modelu platí pre vaše súkromné agenty, ktoré už toto pripojenie používajú, vrátane vašich volieb pre Personal Assistant a Designer. Ak úloha pripojenie používa, počkajte, kým sa skončí, a vyberte znova. Pripojenie bez voľby modelu si ponechá existujúce voľby pre jednotlivých agentov.",
       "Rovnakú kontrolu modelu nájdete v <strong>Admin</strong> › <strong>Počítače</strong>: otvorte počítač a jeho plány ChatGPT. Vaše prihlasovacie údaje a žiadosti na OpenAI zostávajú v Nessie Computer, keď model zmeníte v Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Miestne diktovanie v angličtine",
+    "text": [
+      "V aplikácii Nessie otvorte Správa → Modely AI a stiahnite si bezplatný anglický model s veľkosťou 663 MB na podporované zariadenie. Nahrávky sa spracúvajú v zariadení bez poplatkov za používanie.",
+      "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového tokenu; služba sa zastaví po ukončení Nessie."
+    ]
   }
 }

@@ -64,7 +64,7 @@ const DOCS_SUFFIXES = ['.md'];
 // frontend from https://app.nessie.works, not from a local admin build, so
 // admin/api/worker changes cannot affect it. The Rust crate does pull in
 // executor/windows-provenance through a Cargo path dependency.
-const DESKTOP_PREFIXES = ['desktop/', 'executor/windows-provenance/'];
+const DESKTOP_PREFIXES = ['native/dictation/', 'desktop/', 'executor/windows-provenance/'];
 const DESKTOP_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
   'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json'];
 const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
@@ -75,7 +75,7 @@ const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
-const WINDOWS_NATIVE_PREFIXES = [...KELPIE_WINDOWS_INPUTS, 'desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
+const WINDOWS_NATIVE_PREFIXES = ['native/dictation/', ...KELPIE_WINDOWS_INPUTS, 'desktop/', 'executor/', 'executor/packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
 const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];

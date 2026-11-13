@@ -203,5 +203,12 @@
       "L'elecció de model s'aplica als teus agents privats que ja fan servir aquesta connexió, incloses les teves pròpies eleccions per a l'Assistent personal i el Dissenyador. Si una tasca fa servir la connexió, espera que acabi i tria de nou. Una connexió sense elecció de model manté les eleccions existents de cada agent.",
       "Pots arribar al mateix control de model des de <strong>Admin</strong> › <strong>Ordinadors</strong>: obre l'ordinador i els seus plans de ChatGPT. Les credencials del teu compte i les peticions a OpenAI continuen a Nessie Computer quan canvies el model a Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dictat local en anglès",
+    "text": [
+      "A l’aplicació Nessie, obre Administració → Models d’IA per baixar un model gratuït en anglès de 663 MB en un dispositiu compatible. Les gravacions es processen al dispositiu sense costos d’ús.",
+      "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb un testimoni d’accés; el servei s’atura en sortir de Nessie."
+    ]
   }
 }

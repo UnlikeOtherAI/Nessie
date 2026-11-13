@@ -203,5 +203,12 @@
       "Izbira modela velja za vaše zasebne agente, ki že uporabljajo to povezavo, vključno z vašimi izbirami za Personal Assistant in Designer. Če opravilo uporablja povezavo, počakajte, da se konča, in izberite znova. Povezava brez izbire modela ohrani obstoječe izbire za posamezne agente.",
       "Isti nadzor modela najdete pod <strong>Admin</strong> › <strong>Računalniki</strong>: odprite računalnik in njegove načrte ChatGPT. Vaše poverilnice računa in zahteve do OpenAI ostanejo v Nessie Computer, ko spremenite model v Nessieju."
     ]
+  },
+  "dictation": {
+    "title": "Lokalno narekovanje v angleščini",
+    "text": [
+      "V aplikaciji Nessie odprite Upravljanje → Modeli UI in prenesite brezplačni angleški model velikosti 663 MB na podprto napravo. Posnetki se obdelujejo v napravi brez stroškov uporabe.",
+      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z žetonom za dostop; storitev se ustavi, ko zaprete Nessie."
+    ]
   }
 }

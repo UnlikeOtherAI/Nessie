@@ -203,5 +203,12 @@
       "Volba modelu se použije na vaše soukromé agenty, kteří už toto připojení používají, včetně vašich voleb pro Personal Assistant a Designer. Pokud úloha připojení právě používá, počkejte, až skončí, a zvolte znovu. Připojení bez volby modelu si ponechá své stávající volby pro jednotlivé agenty.",
       "Stejné nastavení modelu najdete také v <strong>Admin</strong> › <strong>Počítače</strong>: otevřete počítač a jeho tarify ChatGPT. Přihlašovací údaje k účtu a požadavky na OpenAI zůstávají v Nessie Computer, i když model změníte v Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Místní přepis angličtiny",
+    "text": [
+      "Diktování můžete spravovat v Modelech AI nebo si stáhnout bezplatný anglický model pro toto zařízení. Diktujte anglicky bez poplatků za používání. Jednou stáhnete 663 MB; model běží na tomto zařízení a nahrávka ho neopustí. Pouze na tomto zařízení. Tato nastavení nemění modely vašeho týmu.",
+      "Toto okno můžete zavřít. Stahování pokračuje, dokud je Nessie otevřená. Připraveno na diktování v angličtině. Začněte klepnutím na mikrofon. Umožněte dalším aplikacím na tomto počítači přepisovat zvuk. Služba vyžaduje přístupový token a po ukončení Nessie se zastaví. Zapnutím vytvoříte nový token."
+    ]
   }
 }

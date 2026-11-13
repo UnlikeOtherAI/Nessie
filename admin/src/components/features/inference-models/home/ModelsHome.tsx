@@ -1,3 +1,4 @@
+import { LocalDictationSection } from '../../channels/LocalDictationSetup'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { AGENT_MODEL_TIERS, type ModelResidencySettings } from '@nessie/schemas'
 import type { ReactNode } from 'react'
@@ -207,6 +208,7 @@ export const ModelsHome = ({
             </Section>
 
             {settings ? <LevelsInForce settings={settings} /> : null}
+            <LocalDictationSection />
 
             {/* Set once, revisited rarely: the row says where it stands and carries its own switch. */}
             <RowList label={t('rows.label')}>

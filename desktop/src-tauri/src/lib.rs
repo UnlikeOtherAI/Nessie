@@ -11,6 +11,7 @@ mod executor_companion;
 #[cfg(any(target_os = "macos", windows))]
 mod kelpie;
 mod local_inference;
+mod dictation;
 mod native_i18n;
 mod owned_window;
 mod shell;
@@ -90,7 +91,9 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(executor_companion::ExecutorCompanionState::default())
         .manage(local_inference::LocalInferenceState::default())
+        .manage(dictation::DictationState::default())
         .invoke_handler(tauri::generate_handler![
+            dictation::desktop_dictation,
             executor_companion::executor_companion_forget,
             executor_companion::executor_companion_open_menu_bar_app,
             executor_companion::executor_companion_pair,

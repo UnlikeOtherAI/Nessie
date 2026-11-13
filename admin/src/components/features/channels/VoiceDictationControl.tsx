@@ -12,6 +12,9 @@ import {
   type VoiceDictationState,
 } from './voice-dictation-state'
 
+import { hasLocalDictation, readLocalDictation, transcribeLocally } from '../../../facades/voice/local-dictation'
+import { LocalDictationSetup } from './LocalDictationSetup'
+
 let activeOwner: symbol | null = null
 
 type Props = {
@@ -29,6 +32,9 @@ type Props = {
 export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, onStateChange }: Props) => {
   const { t } = useTranslation('channels')
   const apiClient = useApiClient()
+  const [setupOpen, setSetupOpen] = useState(false)
+  const localRecording = useRef(false)
+  const starting = useRef(false)
   const owner = useRef(Symbol('voice-dictation'))
   const capture = useRef<VoiceCapture | null>(null)
   const frames = useRef<Int16Array[]>([])
@@ -100,7 +106,9 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     const controller = new AbortController()
     transcriptionAbort.current = controller
     try {
-      const response = await apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
+      const response = localRecording.current
+        ? await transcribeLocally(encodePcmFrame(pcm))
+        : await apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
         audioBase64: encodePcmFrame(pcm),
         idempotencyKey: crypto.randomUUID(),
         locale: Intl.getCanonicalLocales(navigator.language)[0] ?? 'en-GB',
@@ -126,6 +134,24 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
 
   const start = useCallback(async () => {
     if (disabled || (state !== 'idle' && state !== 'error')) return
+    if (starting.current) return
+    starting.current = true
+    setError(null)
+    try {
+      localRecording.current = false
+      if (hasLocalDictation()) {
+        const local = await readLocalDictation()
+        if (local.phase === 'ready' && local.enabled) localRecording.current = true
+        else if (local.phase === 'downloading' || local.phase === 'checking') { setSetupOpen(true); return }
+      }
+      if (!localRecording.current) {
+        const capability = await apiClient.get<{ available: boolean }>('/api/voice/capability')
+        if (!capability.available) { setSetupOpen(true); return }
+      }
+    } catch {
+      setError(t('child.voice.local.failed'))
+      return
+    } finally { starting.current = false }
     if (activeOwner && activeOwner !== owner.current) {
       setError(t('child.voice.alreadyRecording'))
       setVoiceState('error')
@@ -175,7 +201,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       setError(formErrorMessage(caught, t('child.voice.micPermission')))
       setVoiceState('error')
     }
-  }, [disabled, setVoiceState, state, stopAndTranscribe, t])
+  }, [apiClient, disabled, setVoiceState, state, stopAndTranscribe, t])
 
   useEffect(() => () => {
     transcriptionGeneration.current += 1
@@ -212,6 +238,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       <button aria-label={t('child.voice.recordMessage')} className="voice-dictation-button" disabled={disabled} onClick={() => void start()} title={t('child.voice.recordMessage')} type="button">
         <svg aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect height="11" rx="5.5" width="7" x="8.5" y="2" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" strokeLinecap="round" /></svg>
       </button>
+      {setupOpen ? <LocalDictationSetup open onClose={() => setSetupOpen(false)} /> : null}
       {error ? <span className="voice-dictation-error" role="alert">{error}</span> : null}
     </span>
   )

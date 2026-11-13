@@ -203,5 +203,12 @@
       "Izbor modela važi za vaše privatne agente koji već koriste ovu vezu, uključujući vaše izbore za Personal Assistant i Designer. Ako zadatak koristi vezu, sačekajte da završi i izaberite ponovo. Veza bez izbora modela zadržava postojeće izbore za pojedinog agenta.",
       "Istu kontrolu modela pronaći ćete pod <strong>Admin</strong> › <strong>Računari</strong>: otvorite računar i njegove ChatGPT planove. Vaši podaci o nalogu i zahtjevi prema OpenAI ostaju u Nessie Computeru kad promijenite model u Nessieju."
     ]
+  },
+  "dictation": {
+    "title": "Lokalno diktiranje na engleskom",
+    "text": [
+      "U aplikaciji Nessie otvorite Administracija → AI modeli i preuzmite besplatni engleski model od 663 MB na podržani uređaj. Snimci se obrađuju na uređaju bez naknade za korištenje.",
+      "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dozvoliti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog tokena; usluga se zaustavlja kada zatvorite Nessie."
+    ]
   }
 }
