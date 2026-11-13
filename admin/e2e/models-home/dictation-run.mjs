@@ -116,6 +116,28 @@ try {
       await page.getByRole('button', { name: 'Share with other apps', exact: true }).waitFor()
       assert.equal(await page.getByText('fixture-token-not-a-credential', { exact: true }).count(), 0)
     }
+    if (width === 1280) {
+      const shortcut = page.getByLabel('Global shortcut', { exact: true })
+      assert.equal(await shortcut.inputValue(), 'Control+Shift+Space')
+      await shortcut.fill('Control+Shift')
+      await page.getByRole('button', { name: 'Save shortcut', exact: true }).click()
+      await page.getByRole('alert').filter({ hasText: 'That shortcut could not be registered.' }).waitFor()
+      await shortcut.fill('Control+Shift+D')
+      await page.getByRole('button', { name: 'Save shortcut', exact: true }).click()
+      await page.getByRole('alert').waitFor({ state: 'hidden' })
+      await selectTab('Models')
+      await selectTab('Voice and audio')
+      await page.waitForFunction(() => document.querySelector('#dictation-shortcut')?.value === 'Control+Shift+D')
+    } else assert.equal(await page.getByLabel('Global shortcut', { exact: true }).count(), 0)
+    await page.getByRole('button', { name: 'Open dictation and history', exact: true }).click()
+    await page.waitForFunction(() => document.documentElement.dataset.dictationOpened === '1')
+    await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=home&tab=audio&dictation=ready&nativeOpenError=1`
+      + `&help=0&desktop=${width === 1280 ? 1 : 0}`)
+    await page.getByRole('button', { name: 'Open dictation and history', exact: true }).click()
+    await page.getByRole('alert').filter({ hasText: 'Could not open or read dictation settings.' }).waitFor()
+    await page.getByRole('button', { name: 'Open dictation and history', exact: true }).click()
+    await page.waitForFunction(() => document.documentElement.dataset.dictationOpened === '2')
+    await page.getByRole('alert').waitFor({ state: 'hidden' })
     // The popup doorway opens the device tab; neither tab unmounting nor
     // organisation scope changes own the native download's lifetime.
     await open('missing')
@@ -139,7 +161,7 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
-  console.log('Dictation UI: setup, progress after dismissal and tab changes, insertion, eligibility, sharing and deep links passed.')
+  console.log('Dictation UI: setup, persistent progress, insertion, eligibility, sharing, shortcuts, native open recovery and deep links passed.')
 } finally {
   await browser.close()
   await stopProcess(server)

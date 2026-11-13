@@ -3295,6 +3295,7 @@ dependencies = [
  "sherpa-onnx",
  "sysinfo",
  "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

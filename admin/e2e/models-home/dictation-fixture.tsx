@@ -14,6 +14,8 @@ export const installDictationFixture = () => {
   }
   let started = 0
   let failedOnce = false
+  let shortcut = 'Control+Shift+Space'
+  let openAttempts = 0
   const fetchOriginal = window.fetch.bind(window)
   window.fetch = (input, init) => {
     if (String(input).includes('/api/voice/capability')) {
@@ -24,6 +26,18 @@ export const installDictationFixture = () => {
     return fetchOriginal(input, init)
   }
   const request = (message: DictationRequest) => {
+      if (message.action === 'settings') return { shortcut, retainHistory: true }
+      if (message.action === 'shortcut') {
+        if (!message.shortcut || message.shortcut === 'Control+Shift') throw new Error('shortcut')
+        shortcut = message.shortcut
+        return { shortcut, retainHistory: true }
+      }
+      if (message.action === 'open') {
+        openAttempts++
+        if (params.has('nativeOpenError') && openAttempts === 1) throw new Error('window')
+        document.documentElement.dataset.dictationOpened = String(openAttempts)
+        return {}
+      }
       if (message.action === 'download') { started = Date.now(); status.phase = 'downloading' }
       if (message.action === 'enable') {
         status.enabled = message.enabled === true
@@ -54,11 +68,14 @@ export const installDictationFixture = () => {
   })
   Object.assign(window, {
     __nessieLocalDictation: true,
+    __nessieNativeDictationControls: true,
     ReactNativeWebView: { postMessage: (raw: string) => {
       const message = JSON.parse(raw) as DictationRequest & { type: string; id: string }
       if (message.type !== 'nessie:dictation') return
-      const value = request(message)
-      window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail: { id: message.id, value } }))
+      let detail
+      try { detail = { id: message.id, value: request(message) } }
+      catch { detail = { id: message.id, error: 'runtime' } }
+      window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail }))
     } },
   })
 }

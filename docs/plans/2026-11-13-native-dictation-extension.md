@@ -67,6 +67,22 @@ custom keyboard. With retention disabled, the app still copies the result, but
 the keyboard hides saved suggestions and explains the return-and-Paste flow;
 no hidden transcript transfer table is retained. Keyboard results are never automatically inserted on reload.
 
+## Building the independent apps
+
+Desktop lives in `native/dictation-app`; `pnpm exec tauri build` from that folder
+bundles its local surface and shared controller. The separate identifier is
+`com.unlikeotherai.dictation.desktop`. Follow the existing native signing guide;
+there is no new publisher or signing identity.
+
+Mobile lives in `native/dictation-mobile`. Run `pnpm exec expo prebuild` in that
+folder, then its `ios` or `android` script for a development candidate. Its app
+identifier is `com.unlikeotherai.dictation`; iOS embeds the `.dictation-keyboard`
+extension and shares only its application group. Release Android builds use the
+same protected signing environment/plugin as Nessie and fail closed when that
+configuration is missing, rather than silently using Expo's debug keystore.
+iOS device distribution needs the matching app/keyboard provisioning profiles
+from the existing UnlikeOtherAI team. Neither target is a published download.
+
 ## Qualification and remaining acceptance
 
 A build is not a release. Each target needs compilation, fresh setup, microphone
@@ -91,3 +107,27 @@ and the overall twenty-image limit.
 - [Microsoft RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey): virtual key, modifiers and conflicts.
 - [Android input methods](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method): IME and input connection contract.
 - [Android background microphone restrictions](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start): while-in-use permissions are not a blanket background recording grant.
+
+## Implementation qualification, 13 November 2026
+
+| Environment | Revision / scope | Observed result |
+| --- | --- | --- |
+| Maxis, Windows 11 | `448a6ab12b`, C++ CTest and Rust tests | Passed SQLite concurrency, retention, session invalidation and late callback success/failure regressions. |
+| Maxis, Windows 11 | `448a6ab12b`, real public model | Fresh immutable mirror download and recognition passed (284 ms for the public sample). Local API authentication, origin/host, PCM/body limits and disabled-model refusal passed. |
+| Maxis, Windows 11 | `feb148cdc1`, standalone build/controller and DOM fixture | Standalone executable compiled. Native controller test passed for a controlled microphone failure; bundled UI fixture showed 35% then 75% download progress and persistent failure feedback. These are controlled tests, not Windows UI acceptance. |
+| Maxis, Windows 11 | `9f5bdf5ff0`, TypeScript and production JS | All 36 selected admin/mobile/standalone typecheck and capture tasks passed, including five async capture fixtures. Standalone Android production Hermes export passed (642 modules, about 2 MB). |
+| dictator, macOS | Core and standalone desktop | CTest and Rust checks passed. The actual public model/API path passed before session-token changes (about 0.9 seconds for the public sample); Windows above separately exercised the token-aware core. |
+| dictator, macOS | `9f5bdf5ff0`, standalone iOS simulator app and embedded keyboard | `xcodebuild` passed with the shared C++/SQLite module and keyboard extension. No physical phone inference or keyboard insertion was tested. |
+| umac, Android build host | `feb148cdc1`, standalone arm64 app and IME | Gradle `:app:assembleDebug` passed. This is a debug APK candidate, not installed-device or release-signing acceptance. |
+| dictator, macOS | Nessie desktop wrapper | Cargo check passed using a compile-only Tauri config that omits unstaged executor bundle resources. No full Nessie package/install claim follows from this check. |
+| dictator, macOS | Developer ID signed standalone candidate | Native UI model download/readiness, shortcut validation/save and enable/disable were exercised. The candidate was not notarized or published. |
+
+CUA explicitly refused access to `com.apple.UserNotificationCenter` at the
+microphone permission prompt. That restriction was preserved. Later controlled
+CUA shortcut presses did not deliver a global callback; no physical hotkey,
+microphone-to-target insertion or global-error UI acceptance is claimed. Windows
+GUI, physical iOS/Android microphones, keyboard app handoff/return/insertion,
+retention-off clipboard return and offline device restart remain acceptance
+items. The earlier disabled T3 device tools were not bypassed. No installed app
+was overwritten, no signing identity was changed and no installer download link
+was added. The parent owns final visual review and release qualification.

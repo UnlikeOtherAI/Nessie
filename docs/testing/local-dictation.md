@@ -30,6 +30,11 @@ publisher; credentials never enter the app or repository.
 
 ## Ownership and eligibility
 
+The browser fixture also exercises desktop shortcut rejection/save and native
+window-open failure/retry through the real admin controls at desktop and phone
+widths. It proves bridge dispatch and feedback; actual OS shortcut delivery and
+the native window remain separate device checks.
+
 The shared C++ core owns recognition admission, session tokens, cancellation,
 SQLite settings and history. Desktop Rust supplies verified model downloads,
 the CPU recognizer and the optional local HTTP listener. Mobile supplies the
@@ -165,3 +170,11 @@ Metro explicitly watches the shared native manifest and UI dictionaries for both
 mobile entries; those files are outside Expo's package-only watch list. Generated
 Rust/CMake outputs are excluded. Standalone Android JS export is a separate gate
 from an Android debug APK build, which otherwise relies on a development server.
+
+The standalone candidate workflow runs the core concurrency regression, the Rust
+controller's controlled microphone-error recovery, and a bundled-UI DOM fixture
+that polls 35% then 75% download progress and the persisted shortcut error. These
+gates establish adapter/renderer behavior; CUA synthetic key presses on dictator
+did not produce a global callback, so physical shortcut delivery still needs
+qualification. The OS microphone permission prompt remains inaccessible to CUA
+and was not bypassed.
