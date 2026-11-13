@@ -8,7 +8,7 @@
   "where": {
     "title": "Slik finner du dem",
     "items": [
-      "Under <strong>Prosjekter</strong> utvider du et prosjekt og velger <strong>Dashbord</strong>. Siden lister prosjektets dashbord, med <strong>Søk i dashbord</strong> over listen. Siden viser direkte forhåndsvisninger. Utvid Dashbord i prosjektmenyen for å åpne et dashbord direkte.",
+      "Under <strong>Prosjekter</strong> utvider du et prosjekt og velger <strong>Dashbord</strong>. Siden lister prosjektets dashbord, med <strong>Søk i dashbord</strong> over listen. Siden viser direkte forhåndsvisninger. Utvid Dashbord i prosjektmenyen for å åpne et dashbord direkte. Hvis menyen er tom, velger du <strong>Nytt dashbord</strong> med plussikonet for å opprette og åpne et dashbord.",
       "Prosjektets <strong>Oversikt</strong> har en flis for <strong>Dashbord</strong> som åpner den samme listen, og én levende flis for hvert dashbord med navnet under. Velg en flis for å åpne det dashbordet.",
       "I en samtale vises et dashbord en agent viser, som en liten levende forhåndsvisning i meldingen. Velg forhåndsvisningen for å åpne dashbordet ved siden av samtalen; se <share>Del ett i en samtale</share>.",
       "På et åpent dashbord åpner <strong>Dashboard Designer</strong> samtalen der dashbordet bygges og endres."
