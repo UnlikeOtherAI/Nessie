@@ -55,6 +55,10 @@ try {
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await page.getByText(/Downloading ·/u).waitFor()
     assert.ok(Number(await page.locator('progress').getAttribute('value')) >= Number(before))
+    await page.waitForFunction(() => {
+      const progress = document.querySelector('progress')
+      return progress && progress.value / progress.max >= 0.1
+    })
     await capture('downloading')
     await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
     await capture('ready')
