@@ -35,6 +35,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   const [setupOpen, setSetupOpen] = useState(false)
   const localRecording = useRef(false)
   const starting = useRef(false)
+  const mounted = useRef(true)
   const owner = useRef(Symbol('voice-dictation'))
   const capture = useRef<VoiceCapture | null>(null)
   const frames = useRef<Int16Array[]>([])
@@ -152,6 +153,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       setError(t('child.voice.local.failed'))
       return
     } finally { starting.current = false }
+    if (!mounted.current) return
     if (activeOwner && activeOwner !== owner.current) {
       setError(t('child.voice.alreadyRecording'))
       setVoiceState('error')
@@ -203,11 +205,17 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     }
   }, [apiClient, disabled, setVoiceState, state, stopAndTranscribe, t])
 
-  useEffect(() => () => {
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+    mounted.current = false
+    stopped.current = true
+    captureAttempt.current += 1
     transcriptionGeneration.current += 1
     transcriptionAbort.current?.abort()
     transcriptionAbort.current = null
     void releaseCapture()
+    }
   }, [releaseCapture])
 
   useEffect(() => {
