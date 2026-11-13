@@ -38,7 +38,10 @@ test("a team address signed out shows the tenant's brand and a way in", () => {
   assert.match(html, /design\.acme\.nessie\.works/)
   assert.match(html, /Sign in/)
   assert.match(html, /class="signin-page"/)
-  assert.match(html, /Are you ready to own the world/)
+  const copy = JSON.parse(readSource('../src/i18n/locales/en-GB/auth.json'))
+  assert.ok(Object.values(copy.surface.headlines).some(text => html.includes(
+    renderToStaticMarkup(createElement('h1', { className: 'signin-title' }, String(text))),
+  )))
   assert.ok(html.includes('src="/icon-1024.png"'))
 })
 

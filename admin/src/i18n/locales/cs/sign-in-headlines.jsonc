@@ -1,0 +1,55 @@
+// Approved sign-in copy: 50 stable slots, one local message per slot.
+// Edit this source, then run node admin/scripts/sync-sign-in-headlines.mjs --write.
+// Preserve the adaptation comments; local jokes deliberately differ from English.
+[
+  "Ta porada mohla být zpráva.", // 01
+  "Pojďme vytvořit něco jiného než pozvánky do kalendáře.", // 02
+  "Trochu méně „jen se připomínám“.", // 03: Jen se připomínám is a natural office follow-up formula. The literal English circling metaphor does not carry the email cliché.
+  "Tvůj příští nápad nepotřebuje řídicí výbor.", // 04
+  "Ať je „rychlý dotaz“ opravdu rychlý.", // 05
+  "Dnešní program: méně porad.", // 06: The literal repetition of agendas sounds stiff in Czech. Fewer meetings keeps the agenda joke clear and short.
+  "I mezi poradami se dá něco dobrého stihnout.", // 07: Uses stihnout to make the small window between meetings feel natural in Czech, rather than a literal things-happen formulation.
+  "Ten seznam úkolů už se tu nějak zabydlel.", // 08: Uses the Czech image of something settling in. Preserves the revised comfortable-list joke without sounding like an error notice.
+  "Pokrok. Bez porady o pokroku.", // 09
+  "Nejdřív hotovo. Pak tabulka.", // 10: Shortens the make-it-happen imperative into a dry contrast between finishing work and recording it.
+  "Nový začátek. Bez úvodní porady.", // 11
+  "Tvůj nápad je připravený. Zasedačka je volitelná.", // 12
+  "Přesuňme to z kolonky „probereme později“.", // 13
+  "Něco, co stojí za zmínku v týdenním přehledu.", // 14
+  "Ať je pondělí o trochu méně pondělní.", // 15
+  "Méně „kdo to řeší?“ Více „je to hotové“.", // 16
+  "I ve verzi finalni_FINALNI je dobrý nápad.", // 17: The fictional final_FINAL filename is localised so the repeated final-version joke works. It is not a real file path or a code identifier; do not restore English for technical consistency.
+  "Dopřejme té otevřené kartě šťastný konec.", // 18
+  "O jednu urgenci méně.", // 19: Urgence is a familiar office reminder or chase-up. A literal follow-up construction is longer and less natural here.
+  "Nejlepší na seznamu úkolů je odškrtávání.", // 20
+  "Velká prezentace počká na velký výsledek.", // 21: Makes the presentation wait rather than issuing an order to the reader. Keeps the result-before-slide-deck joke.
+  "Méně bodů k řešení. Více vyřešených věcí.", // 22: Rebuilds the action-items/actual-action wordplay using Czech řešení/vyřešených; do not translate the English pun literally.
+  "Změňme „měli bychom“ na „máme hotovo“.", // 23
+  "Druhé kafe. Tentokrát i s výsledkem.", // 24: Uses conversational Czech kafe and a short punchline, rather than making the reader justify a coffee break.
+  "Malé vítězství před další upomínkou z kalendáře.", // 25
+  "Stav „čeká“ by si tu neměl zvykat.", // 26: Replaces the unnatural career metaphor with a status getting too used to staying put.
+  "Méně předávání úkolů. Více předávání výsledků.", // 27: Uses a parallel Czech phrase about passing tasks versus delivering results. Literal handover/here-you-go wordplay is weak.
+  "Ideální den poslat provizorní řešení do důchodu.", // 28
+  "Tvoje nejlepší práce nejspíš není zpráva o postupu.", // 29
+  "Dobrý nápad. Bez 47 slajdů na úvod.", // 30: Uses the conversational office word slajdy instead of the more formal snímky; keeps the arbitrary comic number.
+  "Méně „kde je ten soubor?“ Více hotové práce.", // 31: Turns the vague English doing-the-thing phrase into a familiar file-search complaint and a clear outcome.
+  "Než projekt přejmenujeme, pojďme něco dokončit.", // 32
+  "Úkol čeká. Firemní žargon může počkat déle.", // 33
+  "Trochu méně procesů kolem procesů.", // 34
+  "Přesuňme něco do sloupce „hotovo“.", // 35
+  "Vlákno „odpovědět všem“ se bez tebe chvíli obejde.", // 36: The reply-all command is rendered as local email-interface wording. The joke is the noisy email chain, not a suggestion to ignore required work.
+  "Aktualizace, která není jen nové datum.", // 37: Makes the vague update joke concrete: a status document where only the date changes. It is not an application-update notification.
+  "Tvůj nápad si zaslouží víc než palec nahoru.", // 38
+  "Ať je „skoro hotovo“ jen dočasný stav.", // 39
+  "Práce jde dopředu. I bez porady „jen na sladění“.", // 40: Replaces touching base with a Czech workplace euphemism for an alignment meeting; a literal contact/base metaphor would not work.
+  "Někde se právě schyluje ke zjednodušení tabulky.", // 41
+  "Hotovo. Bez zbytečného haló.", // 42: Uses idiomatic Czech haló for unnecessary fuss. Keeps the understated praise instead of literal musical fanfares.
+  "Začněme, než někdo založí pracovní skupinu.", // 43: Uses a familiar bureaucratic working-group joke instead of the English workshop reference. This local replacement is intentional.
+  "Udělejme rozhodnutí, které přežije příští poradu.", // 44
+  "Něco užitečného, zatímco tiskárna přemýšlí.", // 45: Keeps the printer personification but removes the stiff noun phrase about completing its thinking.
+  "Malé vítězství. Bez velké prezentace.", // 46: Uses a compact small/big contrast; the literal speculative sentence is too wordy for a Czech headline.
+  "Čas vytáhnout ten nápad z kolonky „na potom“.", // 47: Kolonka na potom replaces the English parking-lot metaphor with an immediately clear place for deferred ideas.
+  "Méně cinkání. Více možností.", // 48: Uses the local notification word or sound rather than treating English ping as a technical network command. Preserve the everyday office meaning.
+  "Pojďme udělat to, o čem je ten dokument.", // 49
+  "Statistika nuda je 🪩" // 50: Svěrák/Uhlíř: a familiar Czech film-song joke about statistics, matching the spreadsheet theme. Keep the Czech reference. https://decko.ceskatelevize.cz/video/i586388
+]

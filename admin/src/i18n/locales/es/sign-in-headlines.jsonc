@@ -1,0 +1,55 @@
+// Approved sign-in copy: 50 stable slots, one local message per slot.
+// Edit this source, then run node admin/scripts/sync-sign-in-headlines.mjs --write.
+// Preserve the adaptation comments; local jokes deliberately differ from English.
+[
+  "Esa reunión podría haber sido un mensaje.", // 01
+  "Creemos algo que no sea una invitación a una reunión.", // 02
+  "Un poco menos de «retomo el hilo».", // 03: Uses a natural Spanish email-thread phrase in place of circling back; literal circular movement would lose the joke.
+  "Tu próxima idea no necesita un comité.", // 04: Drops the steering qualifier: comité de dirección can read as the company leadership itself. The intended target is unnecessary bureaucracy, not particular people.
+  "Que una «pregunta rápida» sea de verdad rápida.", // 05
+  "En el orden del día: menos órdenes del día.", // 06: Orden del día makes the meeting meaning explicit; agenda alone can suggest a diary or schedule. Keep the repeated phrase.
+  "Entre reunión y reunión también pueden pasar cosas buenas.", // 07
+  "La lista de tareas se está poniendo demasiado cómoda.", // 08: Personifies the task list using a natural Spanish construction; follows the revised comfortable-list joke.
+  "Avances. Sin reunión de seguimiento.", // 09
+  "Hagámoslo. La hoja de cálculo puede esperar.", // 10: Uses a collaborative invitation and lets the reporting wait, rather than a bossy imperative.
+  "Un nuevo comienzo. Sin reunión de arranque.", // 11
+  "Tu idea está lista. La sala de reuniones es opcional.", // 12
+  "Saquemos esto de la categoría «lo hablamos luego».", // 13
+  "Algo que merezca aparecer en el resumen semanal.", // 14
+  "Hagamos que el lunes sea un poco menos lunes.", // 15
+  "Menos «¿quién lleva esto?». Más «ya está».", // 16
+  "Hay una buena idea en version_final_DEFINITIVA.", // 17: The fictional final_FINAL filename is localised so the repeated final-version joke works. It is not a real file path or a code identifier; do not restore English for technical consistency.
+  "Démosle un final feliz a esa pestaña abierta.", // 18
+  "Un correo menos para preguntar cómo va.", // 19: Makes follow-up concrete as a status-chasing email rather than using a stiff seguimiento noun.
+  "Lo mejor de una lista de tareas es ir tachándolas.", // 20
+  "Reserva la gran presentación para el gran resultado.", // 21
+  "Menos puntos pendientes. Más puntos resueltos.", // 22: Recreates the action-items/action contrast with matching Spanish pendientes/resueltos wording.
+  "Pasemos de «deberíamos» a «lo hemos hecho».", // 23
+  "Un pequeño logro para acompañar ese segundo café.", // 24: Pairs a small win with the coffee instead of making the reader justify having one.
+  "Una pequeña victoria antes del próximo aviso del calendario.", // 25
+  "Que «pendiente» dure menos que la reunión.", // 26: Replaces the awkward career metaphor with an office comparison that is immediately clear in Spanish.
+  "Menos «te lo reenvío». Más «aquí lo tienes».", // 27: Uses a familiar email-forwarding formula in place of handovers, keeping the contrast with delivering the result.
+  "Un buen día para jubilar una solución provisional.", // 28
+  "Tu mejor trabajo no suele ser el informe sobre tu trabajo.", // 29: Uses natural repetition of trabajo rather than the more abstract informe de progreso.
+  "Una buena idea. Sin 47 diapositivas de introducción.", // 30
+  "Menos «¿dónde está el archivo?». Más «ya está hecho».", // 31: Uses recognisable quoted office speech instead of the vague literal doing-the-thing wording.
+  "Terminemos algo antes de cambiarle el nombre al proyecto.", // 32
+  "La tarea espera. La jerga puede esperar un poco más.", // 33
+  "Un poco menos de procesos sobre los procesos.", // 34
+  "Pongamos algo en la columna de «hecho».", // 35
+  "La cadena de «responder a todos» puede pasar un rato sin ti.", // 36: The reply-all command is rendered as local email-interface wording. The joke is the noisy email chain, not a suggestion to ignore required work.
+  "Una actualización que cambie algo más que la fecha.", // 37: Makes the joke about a status report where only the date changes, not a real application-update announcement.
+  "Tu idea merece más que una reacción de pulgar arriba.", // 38
+  "Hagamos de «casi terminado» un estado temporal.", // 39
+  "Trabajo que avanza. Incluso sin «ponernos al día».", // 40: Ponernos al día is the local catch-up expression; a literal touching-base image would lose the office meaning.
+  "En algún lugar, una hoja de cálculo está a punto de simplificarse.", // 41
+  "Buen trabajo. Sin tanto bombo.", // 42: Uses the idiomatic sin tanto bombo for understated praise rather than the formal, musical fanfarria.
+  "Empecemos antes de que alguien convoque la reunión previa.", // 43: Replaces workshop with the familiar office absurdity of holding a meeting before the actual meeting. Keep this deliberate local substitute.
+  "Tomemos una decisión que sobreviva a la próxima reunión.", // 44
+  "Algo útil que hacer mientras la impresora piensa.", // 45
+  "Una pequeña victoria. Sin preparar una presentación.", // 46: Shortens the English speculative sentence into a readable headline while preserving the slide-deck joke.
+  "Hora de sacar esa idea del cajón de «para luego».", // 47: Uses the image of a drawer for postponed ideas; a literal parking lot would suggest a physical car park.
+  "Menos notificaciones. Más posibilidades.", // 48: Uses the local notification word or sound rather than treating English ping as a technical network command. Preserve the everyday office meaning.
+  "Hagamos eso de lo que habla el documento.", // 49
+  "No me puedo levantar 🪩" // 50: Mecano: a recognisable short fragment about being unable to get up; a playful start-of-workday reference. Keep it local, not translated from English. https://www.youtube.com/watch?v=zStE005_IwQ
+]

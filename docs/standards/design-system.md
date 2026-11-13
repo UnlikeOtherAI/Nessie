@@ -632,11 +632,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   dashboard is narrow behind a chat shell on a desktop and wide on a phone in
   landscape.
 - **The sign-in page is one line, one button and a footer.** `/login`, which
-  production serves at `nessie.works/login`, is the product mark, the line
-  "Are you ready to own the world?" and the **Get in** button, centred, on
+  production serves at `nessie.works/login`, is the product mark, one of 50 localized headlines and the **Get in** button, centred, on
   white. Nothing moves and nothing competes with the button: no showcase, no
   badge, no download tiles. `packages/sign-in-surface` owns the layout
   (`SignInSurface`); change the doorway there, never by restyling the host.
+  `SignInHeadline` picks once per document; language changes and remounts retain the slot.
+  Copy and deliberate local adaptations live in `admin/src/i18n/locales/*/sign-in-headlines.jsonc`.
+  Run `node admin/scripts/sync-sign-in-headlines.mjs --write` after editing them; admin lint
+  rejects missing entries or drift from the generated `auth.surface.headlines` catalogs.
+  Adding an account keeps its task-specific title. Song snippets use the disco-ball emoji.
   **The footer** carries Download, Documentation and the language picker.
   Download goes to the website's download page, the one home for the apps; the
   sign-in page offers no build of its own. A desktop shell shows Documentation

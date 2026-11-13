@@ -19,7 +19,7 @@
 // from the directory opens at its path below the organisation's subdomain.
 
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { chromium } from 'playwright-core'
@@ -27,6 +27,7 @@ import { ADMIN_PORT, ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/li
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
+const copy = JSON.parse(await readFile(resolve(REPO_ROOT, 'admin/src/i18n/locales/en-GB/auth.json'), 'utf8'))
 const HOST = 'acme.localhost'
 const ORIGIN = `http://${HOST}:${ADMIN_PORT}`
 const OUTPUT = resolve(process.env.NESSIE_TENANT_PATH_EVIDENCE ?? resolve(REPO_ROOT, 'tmp', 'tenant-path-ui'))
@@ -67,7 +68,8 @@ const SCENARIOS = [
     check: async ({ page, world }) => {
       await signIn(page).waitFor()
       await page.locator('.signin-page').waitFor()
-      await page.getByRole('heading', { name: 'Are you ready to own the world?' }).waitFor()
+      const headline = await page.locator('h1.signin-title').innerText()
+      assert.ok(Object.values(copy.surface.headlines).includes(headline), 'the title is approved local copy')
       assert.equal(await page.locator('.signin-page').evaluate(node => getComputedStyle(node).backgroundColor),
         'rgb(255, 255, 255)')
       assert.equal(await page.locator('.signin-wordmark img').getAttribute('src'), '/icon-1024.png')
@@ -274,8 +276,11 @@ SCENARIOS.push(
     teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
     addressFailure: true, addresses: { [DESIGN.teamId]: DESIGN_ORIGIN },
     check: async ({ page, world }) => {
+      await tile(page, 'Design').waitFor()
+      const headline = await page.locator('h1.signin-title').innerText()
       await tile(page, 'Design').click()
       await page.getByRole('alert').waitFor()
+      assert.equal(await page.locator('h1.signin-title').innerText(), headline, 'an appearance remount keeps the headline')
       assert.equal(page.url(), `${ORIGIN}/`, 'failed lookup must not open the canonical origin’s stale team')
       assert.equal(await page.locator(SHELL).count(), 0)
       await page.screenshot({ path: resolve(OUTPUT, `address-failure-${page.viewportSize().width}.png`) })

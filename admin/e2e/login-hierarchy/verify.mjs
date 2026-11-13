@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +12,10 @@ const server = await createServer({ configFile: resolve(directory, 'vite.config.
 await server.listen()
 await mkdir(output, { recursive: true })
 assert.ok((await fetch(`${base}/fixture.html`).then(r => r.text())).includes('@vite/client'))
+const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+const catalogs = Object.fromEntries(await Promise.all(locales.map(async locale => [locale,
+  JSON.parse(await readFile(resolve(directory, '../../src/i18n/locales', locale, 'auth.json'), 'utf8')),
+])))
 const browser = await launchBrowser()
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
 const box = async locator => {
@@ -22,10 +26,15 @@ const box = async locator => {
 try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 })
+    await page.addInitScript(() => {
+      const sample = new URL(window.location.href).searchParams.get('sample')
+      if (sample !== null) Math.random = () => Number(sample)
+    })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    const open = async (state) => {
-      await page.goto(`${base}/fixture.html?state=${state}`)
+    const open = async (state, language = 'en-GB', key) => {
+      const sample = key ? '&sample=' + ((Number(key) - 0.5) / 50) : ''
+      await page.goto(`${base}/fixture.html?state=${state}&language=${language}${sample}`)
       await page.evaluate(() => document.fonts.ready)
     }
     const shot = name => page.screenshot({ path: `${output}/${width}-${name}.png` })
@@ -33,7 +42,8 @@ try {
 
     // Plain: the mark, one line and the button in the middle; nothing moves.
     await open('plain')
-    await page.getByRole('heading', { name: 'Are you ready to own the world?' }).waitFor()
+    await page.locator('h1.signin-title').waitFor()
+    assert.ok(Object.values(catalogs['en-GB'].surface.headlines).includes(await page.locator('h1').innerText()))
     const button = await box(getIn)
     assert.ok(Math.abs(button.x + button.width / 2 - width / 2) <= 1, 'the button is centred')
     assert.equal(await page.locator('.signin-aside').count(), 0)
@@ -65,14 +75,38 @@ try {
     }
 
     await open('teams')
+    const original = await page.locator('h1.signin-title').innerText()
+    const selected = Object.entries(catalogs['en-GB'].surface.headlines).find(([, text]) => text === original)?.[0]
+    assert.ok(selected)
     await page.getByLabel('Language').selectOption('cs')
     await page.getByRole('button', { name: 'Vstoupit' }).waitFor()
     await page.getByRole('heading', { name: 'Vaše týmy' }).waitFor()
+    assert.equal(await page.locator('h1').innerText(), catalogs.cs.surface.headlines[selected],
+      'changing language and re-rendering retains the selected message slot')
     await shot('teams-cs')
     assert.ok(await noOverflow(page))
 
+    // Both selection boundaries, a local song and the longest heading in each language.
+    // Sampling is injected only into this isolated fixture, never into production.
+    for (const locale of locales) {
+      const headlines = catalogs[locale].surface.headlines
+      const longest = Object.keys(headlines).reduce((a, b) => headlines[a].length >= headlines[b].length ? a : b)
+      for (const key of new Set(['01', '50', longest])) {
+        await open('plain', locale, key)
+        await page.getByRole('heading', { name: headlines[key], exact: true }).waitFor()
+        const title = await box(page.locator('h1.signin-title'))
+        const cta = await box(page.locator('.signin-cta'))
+        assert.ok(title.y + title.height <= cta.y, 'headline does not cover the sign-in action')
+        assert.ok(await noOverflow(page), locale + ' headline stays within the viewport')
+        assert.equal(await page.locator('h1').evaluate(node => node.scrollWidth <= node.clientWidth), true)
+        if (locale === 'cs' && key === '50') await shot('song-cs')
+      }
+    }
+    await open('adding', 'en-GB', '50')
+    await page.getByRole('heading', { name: catalogs['en-GB'].accounts.addTitle, exact: true }).waitFor()
+
     assert.deepEqual(errors, [])
-    console.log(`${width}px: plain, teams, notice, adding and Czech passed`)
+    console.log(`${width}px: plain, teams, notice, adding, stable language switching and seven-language headlines passed`)
     await page.close()
   }
 } finally { await browser.close(); await server.close() }

@@ -829,8 +829,8 @@ The run-billing origin gate and its checks: [conversation billing scope](focused
 
 ## Sign-in action hierarchy
 
-Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
-with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
+Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless with a free `NESSIE_ADMIN_PORT`.
+Headline checks cover all seven locales, selection boundaries, local songs, longest copy and language stability. The isolated Vite fixture renders
 `SignInSurface` and `SignedInTeamsList` directly, without an API or production
 bundle, one state per `?state=`: plain, teams, notice and adding. At 1280 and
 390 pixels it checks that the button is centred and nothing animates, where the

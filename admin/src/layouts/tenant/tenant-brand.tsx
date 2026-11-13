@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SignInSurface } from '@nessie/sign-in-surface'
+import { SignInHeadline } from '../../components/primitives/SignInHeadline'
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
@@ -48,7 +49,7 @@ export const TenantBrandFrame = ({
   const { t: authT } = useTranslation('auth')
   const fallback = <img alt="" className="signin-wordmark-mark" src="/icon-1024.png" />
   return (
-    <SignInSurface productName={organisation.name} title={authT('surface.title')}
+    <SignInSurface productName={organisation.name} title={<SignInHeadline />}
       signInLabel={authT('surface.signInRegion')} lede={window.location.hostname}
       logo={<IdentityTile size={44}
         imageUrl={teamDirectoryImageUrl(organisation.iconUrl ?? undefined) ?? '/icon-1024.png'}
