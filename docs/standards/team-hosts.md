@@ -212,8 +212,10 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
   so regaining focus on the way out cannot pull the session back onto the
   address being left. A document restored from the page cache carries on as
   it was. One the browser has not left after eight seconds offers Try again,
-  and after 30 seconds carries on as it was: the picked team's opening ends
-  with the departure, so the screen comes back.
+  which sends it to the same address again, and keeps offering it. The
+  document is never handed back on a clock: the session it held has moved on,
+  and a sign-in callback's code is spent, so nothing beneath the card could
+  carry on.
 - A redeemed proof's `tenantTeam` is written into
   `tenantHostKeys.team(hostname, teamPath)` before the session applies, so the
   gate's `useTenantTeam` is already answered. A portal redemption carries none
@@ -551,14 +553,16 @@ records where it sits on the layer scale.
   the blocking overlay that owns focus over the screen it was picked on and
   returns focus there if the switch is refused
   (`admin/src/layouts/admin-shell/TeamOpeningOverlay.tsx`). That overlay
-  closes once the document is leaving, so the card's Try again is within
-  reach of the keyboard if the browser never goes. The undecorated
+  closes once the card offers a way out, so the keyboard can reach it. The
+  undecorated
   desktop window's frame wraps the stage, so its drag area, controls and
   resize edges keep working.
 - **One way out, late.** A wait shows no button for eight seconds. After that a
-  known tenant's wait offers Sign in and a departure the browser has not made
-  offers Try again; the 30-second timeouts replace the wait with the refusal
-  card, which carries Try again.
+  known tenant's wait offers Sign in, and a sign-in callback offers Try again,
+  which is the sign-in address without its spent code. A departure the browser
+  has not made offers Try again in their place, which leaves again, for as
+  long as the document stays. The gates' 30-second timeouts replace their
+  wait with the refusal card, which carries Try again.
 
 Doors and refusals are pages, not waits. They use the same card in the
 current palette: what a wait ends in changes what the card holds, and on a

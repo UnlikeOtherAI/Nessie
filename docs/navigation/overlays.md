@@ -55,8 +55,8 @@ or on an organisation's root — also opens a `blocking` overlay through
 draws nothing; it is what traps focus, refuses Escape while the switch is in
 flight, and returns focus to the picker if it is refused. It registers no
 Back: it sits above the router, and the screen whose Back it would guard is
-inert beneath the stage. It closes once the document is leaving, so the
-stage's late Try again is within reach of the keyboard. On the undecorated
+inert beneath the stage. It closes once the card offers a way out
+(`useEntryWayOut`), so the keyboard can reach it. On the undecorated
 desktop window the frame's controls are drawn at
 `calc(var(--layer-entry-stage) + 1)`, the one value derived from the scale
 rather than named on it, so the window can be moved and closed during a wait.

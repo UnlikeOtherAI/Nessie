@@ -36,9 +36,6 @@ export type EntryStageSnapshot<Actions> = {
 
 export type EntryStageStore<Actions> = ReturnType<typeof createEntryStageStore<Actions>>
 
-/** How long a departure holds the stage when the browser never leaves. */
-export const DEPARTURE_RELEASE_MS = 30_000
-
 const sameIdentity = (left: EntryIdentity | null, right: EntryIdentity | null): boolean =>
   left === right || (left !== null && right !== null && left.name === right.name && left.imageUrl === right.imageUrl)
 
@@ -56,14 +53,14 @@ const sameIdentity = (left: EntryIdentity | null, right: EntryIdentity | null): 
  * are forgotten once the stage starts to come down, so a wait that begins
  * while the card is still fading is a new one.
  */
-export const createEntryStageStore = <Actions>(options: { releaseMs?: number } = {}) => {
+export const createEntryStageStore = <Actions>() => {
   const holds = new Map<number, EntryHoldOptions<Actions>>()
   const listeners = new Set<() => void>()
   let nextHold = 1
   let named: EntryIdentity | null = null
   let worded = false
   let departing = false
-  let releaseTimer: ReturnType<typeof setTimeout> | null = null
+  let departure: (() => void) | null = null
   let snapshot: EntryStageSnapshot<Actions> = {
     held: false, identity: null, worded: false, actions: null, departing: false,
   }
@@ -83,18 +80,6 @@ export const createEntryStageStore = <Actions>(options: { releaseMs?: number } =
       identity: sameIdentity(named, snapshot.identity) ? snapshot.identity : named,
     }
     listeners.forEach((listener) => listener())
-  }
-
-  const stopReleaseTimer = (): void => {
-    if (releaseTimer) clearTimeout(releaseTimer)
-    releaseTimer = null
-  }
-
-  const arrive = (): void => {
-    stopReleaseTimer()
-    if (!departing) return
-    departing = false
-    publish()
   }
 
   return {
@@ -119,17 +104,30 @@ export const createEntryStageStore = <Actions>(options: { releaseMs?: number } =
       }
     },
     /**
-     * The document is leaving. The stage stays up over whatever renders beneath
-     * until the browser goes, comes back from its page cache, or never leaves.
+     * The document is leaving, by `leave`. The stage stays up over whatever
+     * renders beneath until the browser goes or brings the document back from
+     * its page cache. It is never let go on a clock: the session this document
+     * held has moved on, so a departure the browser does not make ends in
+     * leaving again, not in a screen that carries on beneath a wait nobody
+     * can end.
      */
-    depart: (): void => {
-      departing = true
-      stopReleaseTimer()
-      releaseTimer = setTimeout(arrive, options.releaseMs ?? DEPARTURE_RELEASE_MS)
+    depart: (leave: () => void): void => {
+      departure = leave
+      if (!departing) {
+        departing = true
+        publish()
+      }
+      leave()
+    },
+    /** Leave again: the way out of a departure the browser has not made. */
+    retry: (): void => { departure?.() },
+    /** The browser's page cache brought the document back: it is showing again, not leaving. */
+    arrive: (): void => {
+      departure = null
+      if (!departing) return
+      departing = false
       publish()
     },
-    /** The document is showing again: a restored page, or a departure that never happened. */
-    arrive,
     /**
      * No wait took the stage up again and it is coming down: the next wait
      * starts with nothing said. The snapshot is left alone, so the card fades
@@ -140,7 +138,5 @@ export const createEntryStageStore = <Actions>(options: { releaseMs?: number } =
       named = null
       worded = false
     },
-    /** Stops the departure clock. Holds and subscribers are their owners' to release. */
-    dispose: stopReleaseTimer,
   }
 }

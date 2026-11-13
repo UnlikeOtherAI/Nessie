@@ -24,17 +24,25 @@ type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
  * a team picked in the switcher — also opens the blocking overlay that owns
  * focus for it (layouts/admin-shell/TeamOpeningOverlay.tsx).
  */
-export const EntryStageSurface = ({ held, identity, worded, actions, departing, onSettled }: {
+export const EntryStageSurface = ({ held, identity, worded, actions, departing, onRetry, onSettled, onWayOut }: {
   held: boolean
   identity: EntryIdentity | null
   /** A team is being opened and the person's language is settled: say so. */
   worded: boolean
   /** The current wait's way out, shown once it has run long. */
   actions: ReactNode
-  /** The document was told to leave. If it never does, the card offers a reload. */
+  /**
+   * The document was told to leave. If it has not gone once the wait has run
+   * long, the card offers Try again in place of any wait's own way out, for
+   * as long as it has not gone.
+   */
   departing: boolean
+  /** Leave again. */
+  onRetry: () => void
   /** No gate took the wait up within the grace: it is over, and the card is coming down. */
   onSettled: () => void
+  /** Whether the card is offering a way out, so that whatever owns focus over the screen can give it up. */
+  onWayOut: (offered: boolean) => void
 }) => {
   const { t } = useTranslation('shell')
   const [phase, setPhase] = useState<Phase>(held ? 'shown' : 'hidden')
@@ -80,15 +88,18 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
     return () => document.documentElement.removeAttribute('data-entry-stage')
   }, [visible])
 
+  const offered = slow && phase === 'shown' && (departing || (actions !== null && actions !== undefined))
+  useEffect(() => {
+    onWayOut(offered)
+  }, [offered, onWayOut])
+
   if (!visible) return null
   const message = worded ? t('tenantPortal.openingTeam') : null
-  const wayOut = slow && phase === 'shown'
-    ? actions ?? (departing ? (
-        <button className="admin-button admin-button-primary" onClick={() => window.location.reload()} type="button">
-          {t('tenantPortal.tryAgain')}
-        </button>
-      ) : null)
-    : null
+  const wayOut = !offered ? null : departing ? (
+    <button className="admin-button admin-button-primary" onClick={onRetry} type="button">
+      {t('tenantPortal.tryAgain')}
+    </button>
+  ) : actions
   return (
     <div className="entry-stage" data-leaving={phase === 'fade' ? 'true' : undefined}>
       <TeamOpeningCard identity={identity} message={message}>{wayOut}</TeamOpeningCard>
