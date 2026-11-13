@@ -117,7 +117,7 @@ try {
       assert.equal(await page.getByText('fixture-token-not-a-credential', { exact: true }).count(), 0)
     }
     if (width === 1280) {
-      const shortcut = page.getByLabel('Global shortcut', { exact: true })
+      const shortcut = page.getByLabel('Shortcut to dictate from any app', { exact: true })
       assert.equal(await shortcut.inputValue(), 'Control+Shift+Space')
       await shortcut.fill('Control+Shift')
       await page.getByRole('button', { name: 'Save shortcut', exact: true }).click()
@@ -128,7 +128,7 @@ try {
       await selectTab('Models')
       await selectTab('Voice and audio')
       await page.waitForFunction(() => document.querySelector('#dictation-shortcut')?.value === 'Control+Shift+D')
-    } else assert.equal(await page.getByLabel('Global shortcut', { exact: true }).count(), 0)
+    } else assert.equal(await page.getByLabel('Shortcut to dictate from any app', { exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Open dictation and history', exact: true }).click()
     await page.waitForFunction(() => document.documentElement.dataset.dictationOpened === '1')
     await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=home&tab=audio&dictation=ready&nativeOpenError=1`

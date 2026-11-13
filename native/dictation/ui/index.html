@@ -1,11 +1,22 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nessie Dictation</title>
 <style>
-:root{color-scheme:light dark;font:16px system-ui}body{margin:24px;max-width:640px}button,input{font:inherit;min-height:44px;border-radius:8px;padding:8px 12px}button{cursor:pointer}section{margin:24px 0}h1{font-size:26px}h2{font-size:18px}#history{display:grid;gap:8px}#history button{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;margin:12px 0}#error{color:light-dark(#a61b1b,#ffb4b4)}p{line-height:1.5}input[type=text]{width:90%}
+:root{color-scheme:light dark;font:16px system-ui;--panel:Canvas;--tx:CanvasText;--accent:Highlight;--on-accent:HighlightText;--sep:color-mix(in srgb,CanvasText 25%,Canvas)}
+body{margin:24px;max-width:640px;background:var(--panel);color:var(--tx)}
+button,input[type=text]{box-sizing:border-box;font:inherit;min-height:44px;border:1px solid var(--sep);border-radius:8px;padding:8px 12px;background:var(--panel);color:var(--tx)}
+button{cursor:pointer;font-weight:500}button:disabled{opacity:.5;cursor:default}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#download,#record{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+section{margin:24px 0;border-top:1px solid var(--sep);padding-top:16px}h1{font-size:26px}h2{font-size:18px}
+#history{display:grid;gap:8px;margin-top:12px}#history button{text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;margin:12px 0}label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+#error{color:light-dark(#a61b1b,#ffb4b4)}p{line-height:1.5}input[type=text]{width:100%}
 </style></head><body>
 <h1>Nessie Dictation</h1><p id="intro"></p><p id="requirements"></p><p id="status" role="status"></p><p id="error" role="alert"></p>
 <button id="download"></button> <button id="record"></button> <button id="cancel"></button>
 <p id="paste"></p><p id="insertionHelp"></p><section><h2 id="settingsTitle"></h2><label><input type="checkbox" id="enabled"> <span id="enabledLabel"></span></label>
-<label id="shortcutLabel" for="shortcut"></label><input id="shortcut" type="text" autocomplete="off" spellcheck="false"><button id="save"></button><p id="shortcutHelp"></p>
+<label id="shortcutLabel" for="shortcut"></label><input id="shortcut" type="text" autocomplete="off" spellcheck="false" aria-describedby="shortcutHelp"><p id="shortcutHelp"></p><button id="save"></button>
 <label><input type="checkbox" id="retain"> <span id="retainLabel"></span></label></section>
 <section><p id="serviceHelp"></p><button id="service"></button><p id="endpoint"></p><button id="reveal"></button><code id="token" data-private="true"></code></section>
 <section><h2 id="historyTitle"></h2><p id="historyHelp"></p><button id="clear"></button><div id="history" data-private="true"></div></section>
@@ -15,20 +26,21 @@ const t=translations[navigator.language.split('-')[0]]||translations.en;
 const el=id=>document.getElementById(id);
 for(const [id,i] of Object.entries({intro:0,download:1,record:2,cancel:4,paste:5,settingsTitle:6,enabledLabel:7,shortcutLabel:8,save:9,shortcutHelp:10,retainLabel:11,historyTitle:12,historyHelp:13,clear:14,serviceHelp:22,reveal:25,insertionHelp:26,requirements:27}))el(id).textContent=t[i];
 const invoke=(action,args={})=>window.__TAURI__.core.invoke('dictation_local',{action,...args});
-const act=async(action,args)=>{el('error').textContent='';try{await invoke(action,args);await refresh()}catch{el('error').textContent=t[18]}};
+const act=async(action,args)=>{copied=false;el('error').textContent='';try{await invoke(action,args);await refresh();return true}catch{el('error').textContent=t[action==='shortcut'?28:18];return false}};
 el('download').onclick=()=>act('download');el('record').onclick=()=>act('record');el('cancel').onclick=()=>act('cancel');
 el('enabled').onchange=()=>act('enable',{enabled:el('enabled').checked});el('retain').onchange=()=>act('retainHistory',{enabled:el('retain').checked});
 el('save').onclick=()=>act('shortcut',{shortcut:el('shortcut').value});el('clear').onclick=()=>act('clearHistory');
-let loaded=false,lastHistory='',serviceOn=false;
+let loaded=false,lastHistory='',serviceOn=false,copied=false;
 el('service').onclick=()=>{el('token').textContent='';return act('service',{enabled:!serviceOn})};
 el('reveal').onclick=async()=>{try{el('token').textContent=(await invoke('token')).token}catch{el('error').textContent=t[18]}};
 async function refresh(){const [s,p,h]=await Promise.all([invoke('status'),invoke('settings'),invoke('history')]);
- el('status').textContent=t[p.processing?17:p.recording?16:s.phase==='ready'?15:s.phase==='downloading'?19:20]+(s.phase==='downloading'?' '+Math.floor(100*s.downloadedBytes/Math.max(1,s.totalBytes))+'%':'');
+ el('status').textContent=t[p.processing?17:p.recording?16:s.phase==='ready'?(copied?21:15):s.phase==='downloading'?19:20]+(s.phase==='downloading'?' '+Math.floor(100*s.downloadedBytes/Math.max(1,s.totalBytes))+'%':'');
  el('download').hidden=!['missing','error'].includes(s.phase);el('record').disabled=!s.enabled||p.processing;el('record').textContent=t[p.recording?3:2];el('cancel').hidden=!p.recording;
  serviceOn=!!s.serviceUrl;el('service').textContent=t[serviceOn?24:23];el('service').disabled=!s.enabled;el('endpoint').textContent=s.serviceUrl||'';el('reveal').hidden=!serviceOn;
  el('enabled').checked=s.enabled;el('enabled').disabled=s.phase!=='ready';el('retain').checked=p.retainHistory;
- if(!loaded){el('shortcut').value=p.shortcut;loaded=true}if(p.shortcutConflict||p.captureError)el('error').textContent=t[18];
- const key=JSON.stringify(h);if(key!==lastHistory){lastHistory=key;el('history').replaceChildren(...h.map(row=>{const b=document.createElement('button');b.textContent=row.text;b.onclick=async()=>{await act('copy',{text:row.text});el('status').textContent=t[21]};return b}))}
+ el('clear').disabled=h.length===0;el('historyHelp').textContent=t[h.length?13:29];
+ if(!loaded){el('shortcut').value=p.shortcut;loaded=true}if(p.shortcutConflict||p.captureError)el('error').textContent=t[p.shortcutConflict?28:18];
+ const key=JSON.stringify(h);if(key!==lastHistory){lastHistory=key;el('history').replaceChildren(...h.map(row=>{const b=document.createElement('button');b.textContent=row.text;b.onclick=async()=>{if(await act('copy',{text:row.text})){copied=true;el('status').textContent=t[21]}};return b}))}
 }
 async function poll(){try{await refresh()}catch{el('error').textContent=t[18]}setTimeout(poll,800)}poll();
 </script></body></html>

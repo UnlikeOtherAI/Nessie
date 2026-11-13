@@ -8,7 +8,7 @@
     "Paste the copied text into your app. Audio is never saved.",
     "Settings",
     "Enable dictation",
-    "Global shortcut",
+    "Shortcut to dictate from any app",
     "Save shortcut",
     "Include a letter, number or Space with modifiers. Control+Shift alone is not supported.",
     "Keep up to 200 transcripts on this device",
@@ -27,7 +27,9 @@
     "Stop sharing",
     "Show access key",
     "Focus the destination text field before using the shortcut. On Mac, pasting into another app needs Accessibility permission. If insertion is blocked, paste the copied text yourself.",
-    "Requires a 64-bit device with 8 GB of memory and 2 GB of free storage. English only."
+    "Requires a 64-bit device with 8 GB of memory and 2 GB of free storage. English only.",
+    "This shortcut is unavailable. Choose another combination and save it.",
+    "No transcripts yet."
   ],
   "cs": [
     "Bezplatný přepis angličtiny v tomto zařízení. Model stáhněte jednou; bez účtu a poplatků za používání.",
@@ -38,7 +40,7 @@
     "Vložte zkopírovaný text do své aplikace. Zvuk se nikdy neukládá.",
     "Nastavení",
     "Povolit diktování",
-    "Globální zkratka",
+    "Zkratka pro diktování z libovolné aplikace",
     "Uložit zkratku",
     "K modifikátorům přidejte písmeno, číslo nebo mezerník. Samotné Control+Shift není podporováno.",
     "Uchovávat až 200 přepisů v tomto zařízení",
@@ -57,7 +59,9 @@
     "Zastavit sdílení",
     "Zobrazit přístupový klíč",
     "Před použitím zkratky vyberte cílové textové pole. Na Macu vyžaduje vložení do jiné aplikace oprávnění Zpřístupnění. Pokud vložení nefunguje, vložte zkopírovaný text ručně.",
-    "Vyžaduje 64bitové zařízení s 8 GB paměti a 2 GB volného úložiště. Pouze angličtina."
+    "Vyžaduje 64bitové zařízení s 8 GB paměti a 2 GB volného úložiště. Pouze angličtina.",
+    "Tato zkratka není dostupná. Vyberte jinou kombinaci a uložte ji.",
+    "Zatím žádné přepisy."
   ],
   "de": [
     "Kostenlose englische Transkription auf diesem Gerät. Modell einmal herunterladen; ohne Konto oder Nutzungsgebühren.",
@@ -68,7 +72,7 @@
     "Fügen Sie den kopierten Text in Ihre App ein. Audio wird nie gespeichert.",
     "Einstellungen",
     "Diktieren aktivieren",
-    "Globales Tastenkürzel",
+    "Tastenkürzel zum Diktieren aus jeder App",
     "Tastenkürzel speichern",
     "Ergänzen Sie einen Buchstaben, eine Zahl oder die Leertaste. Control+Shift allein wird nicht unterstützt.",
     "Bis zu 200 Transkripte auf diesem Gerät speichern",
@@ -87,7 +91,9 @@
     "Freigabe beenden",
     "Zugriffsschlüssel anzeigen",
     "Wählen Sie vor dem Tastenkürzel das Zieltextfeld aus. Auf dem Mac benötigt das Einfügen in andere Apps die Berechtigung Bedienungshilfen. Falls es blockiert wird, fügen Sie den kopierten Text selbst ein.",
-    "Erfordert ein 64-Bit-Gerät mit 8 GB Arbeitsspeicher und 2 GB freiem Speicherplatz. Nur Englisch."
+    "Erfordert ein 64-Bit-Gerät mit 8 GB Arbeitsspeicher und 2 GB freiem Speicherplatz. Nur Englisch.",
+    "Dieses Tastenkürzel ist nicht verfügbar. Wählen Sie eine andere Kombination und speichern Sie sie.",
+    "Noch keine Transkripte."
   ],
   "fr": [
     "Transcription gratuite en anglais sur cet appareil. Téléchargez le modèle une fois, sans compte ni frais d’utilisation.",
@@ -98,7 +104,7 @@
     "Collez le texte copié dans votre application. L’audio n’est jamais conservé.",
     "Réglages",
     "Activer la dictée",
-    "Raccourci global",
+    "Raccourci pour dicter depuis toute application",
     "Enregistrer le raccourci",
     "Ajoutez une lettre, un chiffre ou Espace aux modificateurs. Control+Shift seul n’est pas pris en charge.",
     "Conserver jusqu’à 200 transcriptions sur cet appareil",
@@ -117,7 +123,9 @@
     "Arrêter le partage",
     "Afficher la clé d’accès",
     "Sélectionnez le champ de destination avant le raccourci. Sur Mac, le collage dans une autre app nécessite l’autorisation Accessibilité. Si l’insertion est bloquée, collez le texte vous-même.",
-    "Nécessite un appareil 64 bits avec 8 Go de mémoire et 2 Go de stockage libre. Anglais uniquement."
+    "Nécessite un appareil 64 bits avec 8 Go de mémoire et 2 Go de stockage libre. Anglais uniquement.",
+    "Ce raccourci n’est pas disponible. Choisissez une autre combinaison et enregistrez-la.",
+    "Aucune transcription pour le moment."
   ],
   "it": [
     "Trascrizione inglese gratuita su questo dispositivo. Scarica il modello una volta, senza account né costi di utilizzo.",
@@ -128,7 +136,7 @@
     "Incolla il testo copiato nella tua app. L’audio non viene mai salvato.",
     "Impostazioni",
     "Abilita dettatura",
-    "Scorciatoia globale",
+    "Scorciatoia per dettare da qualsiasi app",
     "Salva scorciatoia",
     "Aggiungi una lettera, un numero o Spazio ai modificatori. Control+Shift da solo non è supportato.",
     "Conserva fino a 200 trascrizioni su questo dispositivo",
@@ -147,7 +155,9 @@
     "Interrompi condivisione",
     "Mostra chiave di accesso",
     "Seleziona il campo di destinazione prima di usare la scorciatoia. Su Mac, incollare in un’altra app richiede il permesso Accessibilità. Se l’inserimento è bloccato, incolla il testo manualmente.",
-    "Richiede un dispositivo a 64 bit con 8 GB di memoria e 2 GB di spazio libero. Solo inglese."
+    "Richiede un dispositivo a 64 bit con 8 GB di memoria e 2 GB di spazio libero. Solo inglese.",
+    "Questa scorciatoia non è disponibile. Scegli un’altra combinazione e salvala.",
+    "Nessuna trascrizione ancora."
   ],
   "es": [
     "Transcripción gratuita en inglés en este dispositivo. Descarga el modelo una vez, sin cuenta ni tarifas de uso.",
@@ -158,7 +168,7 @@
     "Pega el texto copiado en tu aplicación. El audio nunca se guarda.",
     "Ajustes",
     "Activar dictado",
-    "Atajo global",
+    "Atajo para dictar desde cualquier aplicación",
     "Guardar atajo",
     "Añade una letra, un número o Espacio a los modificadores. Control+Shift solo no es compatible.",
     "Guardar hasta 200 transcripciones en este dispositivo",
@@ -177,6 +187,8 @@
     "Dejar de compartir",
     "Mostrar clave de acceso",
     "Selecciona el campo de destino antes de usar el atajo. En Mac, pegar en otra app requiere permiso de Accesibilidad. Si la inserción está bloqueada, pega el texto manualmente.",
-    "Requiere un dispositivo de 64 bits con 8 GB de memoria y 2 GB de almacenamiento libre. Solo inglés."
+    "Requiere un dispositivo de 64 bits con 8 GB de memoria y 2 GB de almacenamiento libre. Solo inglés.",
+    "Este atajo no está disponible. Elige otra combinación y guárdala.",
+    "Aún no hay transcripciones."
   ]
 }

@@ -896,7 +896,7 @@
         "endpointLabel": "Apps senden Audio an:",
         "done": "Fertig",
         "openNative": "Diktieren und Verlauf öffnen",
-        "shortcut": "Globales Tastenkürzel",
+        "shortcut": "Tastenkürzel zum Diktieren aus jeder App",
         "saveShortcut": "Tastenkürzel speichern",
         "shortcutHelp": "Ergänzen Sie einen Buchstaben, eine Zahl oder die Leertaste. Control+Shift allein wird nicht unterstützt.",
         "shortcutFailed": "Dieses Tastenkürzel konnte nicht registriert werden. Verwenden Sie einen Buchstaben, eine Zahl oder die Leertaste und eine Kombination, die keine andere App verwendet.",
