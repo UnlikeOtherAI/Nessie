@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Dezvoltați-vă echipa cu angajați AI",
-    "homeDescription": "Nessie oferă echipei dvs. angajați AI cu adrese de e-mail și numere de telefon proprii: un departament de vânzări care se ocupă de pregătirea activităților, un CRM cu toate canalele clienților, campanii, asistență în orice limbă și angajați digitali în aplicațiile pe care le folosiți deja. O alternativă europeană la Slack, cu găzduirea platformei pentru clienții business. Instalați Nessie Computer pentru a vă conecta propriul computer.",
+    "homeDescription": "Nessie oferă echipei dvs. angajați AI cu adrese de e-mail și numere de telefon proprii: un departament de vânzări care se ocupă de pregătirea activităților, un CRM cu toate canalele clienților, campanii, asistență în orice limbă și angajați digitali în aplicațiile pe care le folosiți deja. O alternativă europeană la Slack; clienții business o pot rula și pe propria infrastructură, cu sprijinul nostru. Instalați Nessie Computer pentru a vă conecta propriul computer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Realizat în UE și rezidența datelor",
       "title": "Realizat în UE și locul unde se află datele dvs.",
-      "summary": "Unde este construit Nessie, unde se află datele dvs. și ce controlați atunci când îl găzduiți singuri."
+      "summary": "Unde este construit Nessie, unde se află datele dvs. și ce controlează o implementare enterprise."
     },
     "contact": {
       "navLabel": "Contact",

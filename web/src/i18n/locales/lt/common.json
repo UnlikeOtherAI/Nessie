@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — didinkite komandą su DI darbuotojais",
-    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus su savo el. pašto adresais ir telefono numeriais: pardavimų skyrių, atliekantį parengiamuosius darbus, CRM su visais klientų kanalais, kampanijas, pagalbą visomis kalbomis ir skaitmeninius darbuotojus jau naudojamoje programinėje įrangoje. Europietiška Slack alternatyva su savarankiška priegloba įmonių klientams. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį.",
+    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus su savo el. pašto adresais ir telefono numeriais: pardavimų skyrių, atliekantį parengiamuosius darbus, CRM su visais klientų kanalais, kampanijas, pagalbą visomis kalbomis ir skaitmeninius darbuotojus jau naudojamoje programinėje įrangoje. Europietiška Slack alternatyva; įmonių klientai ją taip pat gali paleisti savo infrastruktūroje, mums padedant. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Sukurta ES, duomenų saugojimas ES",
       "title": "Sukurta ES ir kur saugomi jūsų duomenys",
-      "summary": "Kur kuriama Nessie, kur saugomi jūsų duomenys ir ką kontroliuojate, kai sistemą talpinate patys."
+      "summary": "Kur kuriama Nessie, kur saugomi jūsų duomenys ir ką kontroliuoja įmonės diegimas."
     },
     "contact": {
       "navLabel": "Kontaktai",

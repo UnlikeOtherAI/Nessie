@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Bővítsd a csapatodat AI-munkatársakkal",
-    "homeDescription": "A Nessie saját e-mail-címmel és telefonszámmal rendelkező AI-munkatársakat ad a csapatodnak: egy értékesítési osztályt, amely elvégzi az előkészítő munkát, CRM-et minden ügyfélcsatornával, kampányokat, ügyfélszolgálatot minden nyelven és digitális munkatársakat a már használt szoftvereidben. Európai Slack-alternatíva, amelyet a nagyvállalati ügyfelek saját maguk is üzemeltethetnek. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
+    "homeDescription": "A Nessie saját e-mail-címmel és telefonszámmal rendelkező AI-munkatársakat ad a csapatodnak: egy értékesítési osztályt, amely elvégzi az előkészítő munkát, CRM-et minden ügyfélcsatornával, kampányokat, ügyfélszolgálatot minden nyelven és digitális munkatársakat a már használt szoftvereidben. Európai Slack-alternatíva, amelyet a nagyvállalati ügyfelek a saját infrastruktúrájukon is üzemeltethetnek, a mi támogatásunkkal. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Uniós fejlesztés és adattárolás",
       "title": "Uniós fejlesztés és az adataid helye",
-      "summary": "Hol készül a Nessie, hol tárolódnak az adataid, és mit irányíthatsz, ha saját magad üzemelteted."
+      "summary": "Hol készül a Nessie, hol tárolódnak az adataid, és mit irányíthatsz egy nagyvállalati telepítésnél."
     },
     "contact": {
       "navLabel": "Kapcsolat",

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "The website shows where visitor data lives and offers enterprise hosting by request",
+  "changes": [
+    "The nessie.works homepage shows a corner badge with a flag to visitors in the EU, the United Kingdom and the United States: Based in the EU, Hosted in the UK or Hosted in the US. Visitors anywhere else see no badge.",
+    "Hovering the badge, tapping it or pressing Enter opens a disc that says what the region means for the visitor and their business: data residency, suitability for government organisations and, in the EU, a link to the page on where Nessie is built and where data lives.",
+    "The badge is translated into all 41 website languages and mirrors to the left corner in Arabic.",
+    "Visitors in the EU now read the headline “Your team’s new AI hires: European Slack alternative. Just better”, in every website language.",
+    "The website no longer presents Nessie as free to host yourself. Running the platform on your own infrastructure is for enterprise customers, set up and supported by the Nessie team: the pricing card, the EU page, the installation guide, the download page and the site description now say so and give hello@nessie.works as the way to arrange it.",
+    "No change to the Nessie app itself."
+  ]
+}

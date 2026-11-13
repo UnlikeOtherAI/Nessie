@@ -1,7 +1,7 @@
 {
   "badge": "Zamknięta beta · tylko na zaproszenie",
   "title": "Twój zespół. Twoje narzędzia. Nowi pracownicy AI.",
-  "euTitle": "Twój zespół. Nowi pracownicy AI. Zbudowane w Europie",
+  "euTitle": "Nowi pracownicy AI twojego zespołu: europejska alternatywa dla Slacka. Po prostu lepsza",
   "text": "Nessie daje ci pracowników AI z imieniem, adresem e-mail, numerem telefonu i miejscem w twoich kanałach. Odwalają żmudną robotę przy sprzedaży, odpowiadają klientom w ich języku, prowadzą kampanie i pilnują stanów magazynowych — a przed każdą ważną decyzją pytają o zgodę. Twoi ludzie mogą skupić się na klientach i pomysłach. Nikt nie musi tracić pracy.",
   "requestInvitation": "Poproś o zaproszenie",
   "download": "Pobierz aplikacje",
@@ -133,6 +133,33 @@
           "Wysyła powitanie",
           "Przełożony potwierdza",
           "Pierwszy dzień gotowy"
+        ]
+      }
+    }
+  },
+  "region": {
+    "title": "Co to oznacza dla ciebie i twojej firmy?",
+    "regions": {
+      "eu": {
+        "label": "Siedziba w UE",
+        "points": [
+          "<strong>Pełna rezydencja danych.</strong> Twoje dane są przechowywane w UE, a modele AI też mogą pozostać w Europie.",
+          "<strong>Odpowiednie dla administracji publicznej.</strong> Dla instytucji publicznych, które muszą przechowywać dane w UE.",
+          "<strong>Wspieraj Europę.</strong> Nessie tworzy i prowadzi europejska firma."
+        ]
+      },
+      "uk": {
+        "label": "Hosting w Wielkiej Brytanii",
+        "points": [
+          "<strong>Pełna rezydencja danych.</strong> Twoje dane są przechowywane w Wielkiej Brytanii.",
+          "<strong>Odpowiednie dla administracji publicznej.</strong> Dla instytucji publicznych, które muszą przechowywać dane w Wielkiej Brytanii."
+        ]
+      },
+      "us": {
+        "label": "Hosting w USA",
+        "points": [
+          "<strong>Pełna rezydencja danych.</strong> Twoje dane są przechowywane w Stanach Zjednoczonych.",
+          "<strong>Odpowiednie dla administracji publicznej.</strong> Dla instytucji publicznych, które muszą przechowywać dane w Stanach Zjednoczonych."
         ]
       }
     }

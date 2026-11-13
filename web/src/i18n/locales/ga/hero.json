@@ -1,7 +1,7 @@
 {
   "badge": "Béite phríobháideach · le cuireadh amháin",
   "title": "Do fhoireann. Do chuid uirlisí. Fostaithe nua intleachta shaorga.",
-  "euTitle": "Do fhoireann. Fostaithe nua intleachta shaorga. Déanta san Eoraip",
+  "euTitle": "Fostaithe nua intleachta saorga d’fhoireann: rogha Eorpach ar Slack. Níos fearr, go simplí",
   "text": "Tugann Nessie fostaithe intleachta shaorga duit a bhfuil ainm, seoladh ríomhphoist, uimhir ghutháin agus áit i do chainéil acu. Déanann siad d’obair ullmhúcháin díolacháin, freagraíonn siad do chustaiméirí ina dteanga féin, reáchtálann siad do chuid feachtas agus coinníonn siad súil ar do stoc — agus fiafraíonn siad díot sula ndéanann siad aon rud tábhachtach. Díríonn do chuid daoine ar chustaiméirí agus ar smaointe. Ní chaillfidh aon duine a phost.",
   "requestInvitation": "Iarr cuireadh",
   "download": "Íosluchtaigh na haipeanna",
@@ -78,6 +78,33 @@
         "title": "Tabhair aire do do dhaoine.",
         "summary": "Lá tosaigh an fhostaí nua réidh sular shroicheann sé.",
         "stages": ["Conradh sínithe", "Socraíonn sé cuntais", "Seolann sé an fáilte", "Deimhníonn an bainisteoir", "Lá a haon réidh"]
+      }
+    }
+  },
+  "region": {
+    "title": "Cad a chiallaíonn sé duitse agus do do ghnó?",
+    "regions": {
+      "eu": {
+        "label": "Lonnaithe san AE",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí san AE, agus is féidir leat do shamhlacha intleachta saorga a choinneáil san Eoraip freisin.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil san AE.",
+          "<strong>Tacaigh leis an Eoraip.</strong> Cuideachta Eorpach a thógann agus a reáchtálann Nessie."
+        ]
+      },
+      "uk": {
+        "label": "Óstáilte sa Ríocht Aontaithe",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí sa Ríocht Aontaithe.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil sa Ríocht Aontaithe."
+        ]
+      },
+      "us": {
+        "label": "Óstáilte sna Stáit Aontaithe",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí sna Stáit Aontaithe.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil sna Stáit Aontaithe."
+        ]
       }
     }
   }

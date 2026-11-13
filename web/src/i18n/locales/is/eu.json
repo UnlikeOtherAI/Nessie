@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Sjálfhýsing fyrir fyrirtækjaviðskiptavini",
-    "setting": "Sjálfhýsing Nessie-vettvangsins er fyrir fyrirtækjaviðskiptavini sem setja hann upp á innviðum síns fyrirtækis. Til að tengja þína eigin vél við Nessie skaltu setja upp Nessie Computer. <strong>Hvar sjálfhýst uppsetning keyrir er stilling í uppsetningunni, ekki stilling í vörunni.</strong> Einfaldasta leiðin fyrir eina vél er Docker Compose-stafli sem þú setur upp á vél að eigin vali. Í Terraform-trénu fyrir stýrða skýjaþjónustu er svæðið inntak án sjálfgefins gildis: ekkert þar er hægt að giska á, svo það hefur ekkert sjálfgefið gildi; gagnagrunnurinn, hlutageymslan og þjónusturnar fylgja öll svæðinu sem þú tilgreinir.",
+    "setting": "Sjálfhýsing Nessie-vettvangsins er fyrir fyrirtækjaviðskiptavini sem setja hann upp á innviðum síns fyrirtækis; við setjum hann upp og styðjum hann með þeim, svo skrifaðu á <email/> til að ganga frá því. Til að tengja þína eigin vél við Nessie skaltu setja upp Nessie Computer. <strong>Hvar sjálfhýst uppsetning keyrir er stilling í uppsetningunni, ekki stilling í vörunni.</strong> Einfaldasta leiðin fyrir eina vél er Docker Compose-stafli sem þú setur upp á vél að eigin vali. Í Terraform-trénu fyrir stýrða skýjaþjónustu er svæðið inntak án sjálfgefins gildis: ekkert þar er hægt að giska á, svo það hefur ekkert sjálfgefið gildi; gagnagrunnurinn, hlutageymslan og þjónusturnar fylgja öll svæðinu sem þú tilgreinir.",
     "structure": "Tvö atriði í uppbyggingunni skipta máli fyrir sömu spurningu. Biðröðin og rauntímaflutningurinn eru bæði PostgreSQL — það er enginn Redis og enginn skilaboðamiðlari á leiðinni, svo það er ekkert þriðja kerfi sem þarf að finna stað. Og hlutageymslan er S3-samhæf frekar en bundin einum söluaðila; viðmiðunaruppsetningin keyrir MinIO í gámi á einkaneti án eigin aðgangs utan frá. Það sem þarf að hafa einhvers staðar er gagnagrunnurinn, hlutageymslan og þjónusturnar tvær í Node, og þetta allt er þar sem þú setur það. Hvernig þetta er sett upp er útskýrt á <installation>uppsetningarsíðunni</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Hýsta varan notar nokkrar ályktunarveitur og velur á milli þeirra eftir kostnaði og gæðum. Stofnun mun geta valið í stjórnborðinu hvaða veitur fulltrúar hennar mega nota: aðeins vestrænar, aðeins evrópskar, aðeins kínverskar, eða engin ósk — hagkvæmasta veitan fyrir hvert verk. Sjálfhýst uppsetning velur sjálf."
   },
   "yourself": {
-    "title": "Ef reksturinn er í þínum höndum breytist allt þetta",
-    "choices": "Hver þriðji aðili hér að ofan er stillingarval í sjálfhýstri uppsetningu. Hægt er að beina ályktunum á hvaða OpenAI-samhæfðan endapunkt sem er, einnig einn á þínum eigin vélbúnaði. Tengingarnar eru slökktar nema þú kveikir á þeim. Innskráning með UnlikeOtherAI er studda leiðin, og uppsetning án nokkurrar auðkennisveitu keyrir sem ein ótengd stofnun með upphafseiganda.",
-    "point": "Það er allur tilgangur fyrirkomulagsins: hugbúnaðurinn er sá sami, og ákvarðanir um hvar hann keyrir og hverju hann má ná til eru í höndum þess sem rekur hann. Á <installation>uppsetningarsíðunni</installation> er útskýrt hvernig."
+    "title": "Uppsetning fyrir fyrirtæki breytir öllu þessu",
+    "choices": "Hver þriðji aðili hér að ofan er stillingarval í uppsetningu fyrir fyrirtæki. Hægt er að beina ályktunum á hvaða OpenAI-samhæfðan endapunkt sem er, einnig einn á þínum eigin vélbúnaði. Tengingarnar eru slökktar nema þú kveikir á þeim. Innskráning með UnlikeOtherAI er studda leiðin, og uppsetning án nokkurrar auðkennisveitu keyrir sem ein ótengd stofnun með upphafseiganda.",
+    "point": "Það er allur tilgangur fyrirkomulagsins: hugbúnaðurinn er sá sami, og ákvarðanir um hvar hann keyrir og hverju hann má ná til eru í höndum þeirrar stofnunar sem rekur hann. Á <installation>uppsetningarsíðunni</installation> er útskýrt hvernig, og á <email/> geturðu beðið okkur um að setja hana upp."
   }
 }

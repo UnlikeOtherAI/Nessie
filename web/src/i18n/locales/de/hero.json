@@ -1,7 +1,7 @@
 {
   "badge": "Private Beta · nur mit Einladung",
   "title": "Ihr Team. Ihre Tools. Neue KI-Kollegen.",
-  "euTitle": "Ihr Team. Neue KI-Kollegen. Made in Europe",
+  "euTitle": "Die neuen KI-Kollegen für Ihr Team: die europäische Slack-Alternative. Einfach besser",
   "text": "Nessie gibt Ihnen KI-Mitarbeitende mit Namen, E-Mail-Adresse, Telefonnummer und einem Platz in Ihren Kanälen. Sie erledigen die Vertriebsvorarbeit, beantworten Kundenanfragen in deren Sprache, führen Ihre Kampagnen durch und behalten Ihren Lagerbestand im Blick – und fragen nach, bevor etwas wichtig wird. Ihre Leute kümmern sich um Kunden und Ideen. Niemand muss um seinen Job fürchten.",
   "requestInvitation": "Einladung anfordern",
   "download": "Die Apps herunterladen",
@@ -78,6 +78,33 @@
         "title": "Kümmern Sie sich um Ihre Leute.",
         "summary": "Der erste Arbeitstag ist vorbereitet, bevor die neue Kollegin ankommt.",
         "stages": ["Vertrag unterschrieben", "Richtet Konten ein", "Schickt den Willkommensgruß", "Vorgesetzte bestätigt", "Erster Tag bereit"]
+      }
+    }
+  },
+  "region": {
+    "title": "Was bedeutet das für Sie und Ihr Unternehmen?",
+    "regions": {
+      "eu": {
+        "label": "Sitz in der EU",
+        "points": [
+          "<strong>Vollständige Datenresidenz.</strong> Ihre Daten werden in der EU gespeichert, und auch Ihre KI-Modelle können in Europa bleiben.",
+          "<strong>Für Behörden geeignet.</strong> Passend für öffentliche Stellen, die Daten in der EU halten müssen.",
+          "<strong>Europa unterstützen.</strong> Nessie wird von einem europäischen Unternehmen entwickelt und betrieben."
+        ]
+      },
+      "uk": {
+        "label": "Gehostet in Großbritannien",
+        "points": [
+          "<strong>Vollständige Datenresidenz.</strong> Ihre Daten werden im Vereinigten Königreich gespeichert.",
+          "<strong>Für Behörden geeignet.</strong> Passend für öffentliche Stellen, die Daten im Vereinigten Königreich halten müssen."
+        ]
+      },
+      "us": {
+        "label": "Gehostet in den USA",
+        "points": [
+          "<strong>Vollständige Datenresidenz.</strong> Ihre Daten werden in den USA gespeichert.",
+          "<strong>Für Behörden geeignet.</strong> Passend für öffentliche Stellen, die Daten in den USA halten müssen."
+        ]
       }
     }
   }

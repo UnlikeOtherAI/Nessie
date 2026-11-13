@@ -1,7 +1,7 @@
 {
   "badge": "Suljettu beta · vain kutsulla",
   "title": "Sinun tiimisi. Sinun työkalusi. Uudet tekoälytyöntekijät.",
-  "euTitle": "Sinun tiimisi. Uudet tekoälytyöntekijät. Tehty Euroopassa",
+  "euTitle": "Tiimisi uudet tekoälytyöntekijät: eurooppalainen vaihtoehto Slackille. Yksinkertaisesti parempi",
   "text": "Nessie antaa sinulle tekoälytyöntekijät, joilla on nimi, sähköpostiosoite, puhelinnumero ja paikka kanavillasi. Ne hoitavat myynnin pohjatyön, vastaavat asiakkaillesi näiden omalla kielellä, pyörittävät kampanjasi ja pitävät silmällä varastoa – ja kysyvät ennen kuin mikään on tärkeää. Ihmisesi keskittyvät asiakkaisiin ja ideoihin. Kenenkään ei tarvitse menettää työtään.",
   "requestInvitation": "Pyydä kutsu",
   "download": "Lataa sovellukset",
@@ -78,6 +78,33 @@
         "title": "Pidä huolta ihmisistäsi.",
         "summary": "Uuden työntekijän ensimmäinen päivä on valmis ennen hänen saapumistaan.",
         "stages": ["Sopimus allekirjoitettu", "Luo tunnukset", "Lähettää tervehdyksen", "Esihenkilö vahvistaa", "Ensimmäinen päivä valmis"]
+      }
+    }
+  },
+  "region": {
+    "title": "Mitä se tarkoittaa sinulle ja yrityksellesi?",
+    "regions": {
+      "eu": {
+        "label": "Kotipaikka EU:ssa",
+        "points": [
+          "<strong>Datasi pysyy alueella.</strong> Datasi tallennetaan EU:ssa, ja myös tekoälymallisi voivat pysyä Euroopassa.",
+          "<strong>Sopii julkishallinnolle.</strong> Julkisille organisaatioille, joiden data on pidettävä EU:ssa.",
+          "<strong>Tue Eurooppaa.</strong> Nessien rakentaa ja sitä ylläpitää eurooppalainen yritys."
+        ]
+      },
+      "uk": {
+        "label": "Palvelimet Isossa-Britanniassa",
+        "points": [
+          "<strong>Datasi pysyy alueella.</strong> Datasi tallennetaan Isossa-Britanniassa.",
+          "<strong>Sopii julkishallinnolle.</strong> Julkisille organisaatioille, joiden data on pidettävä Isossa-Britanniassa."
+        ]
+      },
+      "us": {
+        "label": "Palvelimet Yhdysvalloissa",
+        "points": [
+          "<strong>Datasi pysyy alueella.</strong> Datasi tallennetaan Yhdysvalloissa.",
+          "<strong>Sopii julkishallinnolle.</strong> Julkisille organisaatioille, joiden data on pidettävä Yhdysvalloissa."
+        ]
       }
     }
   }

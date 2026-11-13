@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Hosting fuq l-infrastruttura tal-klijent għall-klijenti enterprise",
-    "setting": "L-ospitar tal-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni huwa għall-klijenti enterprise. Biex tqabbad il-magna tiegħek ma’ Nessie, installa Nessie Computer. <strong>Il-post fejn taħdem istanza self-hosted huwa issettjar tal-implimentazzjoni, mhux tal-prodott.</strong> Il-mod b’magna waħda huwa stack Docker Compose li tpoġġi fuq magna li tagħżel int. Fil-Terraform għal cloud ġestit, ir-reġjun huwa input mingħajr ebda valur awtomatiku: xejn hemmhekk ma jista’ jiġi mbassar, u għalhekk xejn m’għandu valur awtomatiku, u d-database, il-bucket tal-object storage u s-servizzi kollha jsegwu r-reġjun li tagħżel.",
+    "setting": "L-ospitar tal-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni huwa għall-klijenti enterprise. Aħna nistabbilixxuha u nappoġġjawha magħhom, għalhekk ikteb lil <email/> biex tirranġa waħda. Biex tqabbad il-magna tiegħek ma’ Nessie, installa Nessie Computer. <strong>Il-post fejn taħdem istanza self-hosted huwa issettjar tal-implimentazzjoni, mhux tal-prodott.</strong> Il-mod b’magna waħda huwa stack Docker Compose li tpoġġi fuq magna li tagħżel int. Fil-Terraform għal cloud ġestit, ir-reġjun huwa input mingħajr ebda valur awtomatiku: xejn hemmhekk ma jista’ jiġi mbassar, u għalhekk xejn m’għandu valur awtomatiku, u d-database, il-bucket tal-object storage u s-servizzi kollha jsegwu r-reġjun li tagħżel.",
     "structure": "Żewġ dettalji strutturali huma importanti għall-istess mistoqsija. Il-kju u t-trasport tal-ħin reali t-tnejn huma PostgreSQL — m’hemm ebda Redis u ebda message broker fit-triq, għalhekk m’hemm ebda tielet sistema x’tpoġġi. U l-object storage huwa kompatibbli ma’ S3 u mhux marbut ma’ fornitur wieħed; id-deployment ta’ referenza jħaddem MinIO f’kontenitur fuq netwerk privat mingħajr ingress tiegħu. Il-partijiet li jridu jgħixu x’imkien huma d-database, il-maħżen tal-oġġetti u ż-żewġ servizzi Node, u kollha jgħixu fejn tpoġġihom int. Kif twaqqafhom hu fuq il-<installation>paġna tal-installazzjoni</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Il-prodott ospitat juża diversi fornituri tal-inferenza u jagħżel bejniethom skont l-ispiża u l-kwalità. Organizzazzjoni se tkun tista’ tagħżel fl-Amministrazzjoni liema fornituri jistgħu jużaw l-aġenti tagħha: tal-Punent biss, Ewropej biss, Ċiniżi biss, jew ebda preferenza — l-aktar fornitur effiċjenti għal kull xogħol. Istanza self-hosted tagħżel waħedha."
   },
   "yourself": {
-    "title": "Jekk tħaddmu int, dan kollu jinbidel",
-    "choices": "Kull parti terza ta’ hawn fuq hija għażla ta’ konfigurazzjoni fuq istanza self-hosted. L-inferenza tista’ tiġi indikata lejn kwalunkwe endpoint kompatibbli ma’ OpenAI, inkluż wieħed fuq il-hardware tiegħek stess. Il-konnetturi huma mitfija sakemm ma tixgħelhomx. L-idħol ta’ UnlikeOtherAI huwa t-triq appoġġjata, u deployment mingħajr fornitur tal-identità xejn jaħdem bħala organizzazzjoni waħda mhux marbuta b’sid inizjali.",
-    "point": "Dan huwa l-punt kollu tal-arranġament: is-softwer huwa l-istess, u d-deċiżjonijiet dwar fejn jaħdem u x’jista’ jilħaq jappartjenu lil min iħaddmu. Il-<installation>paġna tal-installazzjoni</installation> tkopri kif."
+    "title": "Skjerament enterprise jibdel dan kollu",
+    "choices": "Kull parti terza ta’ hawn fuq hija għażla ta’ konfigurazzjoni fuq skjerament enterprise. L-inferenza tista’ tiġi indikata lejn kwalunkwe endpoint kompatibbli ma’ OpenAI, inkluż wieħed fuq il-hardware tiegħek stess. Il-konnetturi huma mitfija sakemm ma tixgħelhomx. L-idħol ta’ UnlikeOtherAI huwa t-triq appoġġjata, u deployment mingħajr fornitur tal-identità xejn jaħdem bħala organizzazzjoni waħda mhux marbuta b’sid inizjali.",
+    "point": "Dan huwa l-punt kollu tal-arranġament: is-softwer huwa l-istess, u d-deċiżjonijiet dwar fejn jaħdem u x’jista’ jilħaq jappartjenu lill-organizzazzjoni li tħaddmu. Il-<installation>paġna tal-installazzjoni</installation> tkopri kif, u <email/> hu fejn titlobna nistabbilixxu waħda."
   }
 }

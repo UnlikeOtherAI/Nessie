@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Ettevõtetele mõeldud isemajutus",
-    "setting": "Nessie platvormi isemajutus on mõeldud ettevõtetele, kes juurutavad selle oma organisatsiooni taristus. Oma arvuti Nessiega ühendamiseks paigaldage Nessie Computer. <strong>See, kus isemajutatud paigaldis töötab, on juurutuse seadistus, mitte toote seadistus.</strong> Ühe masina lahendus on Docker Compose’i komplekt, mille paigaldate endale sobivale masinale. Hallatud pilve Terraformi puus on piirkond sisend ilma vaikeväärtuseta: seal ei saa midagi ära arvata, seega pole seal midagi vaikimisi, ning andmebaas, objektisalvestuse ämber ja teenused järgivad kõik teie nimetatud piirkonda.",
+    "setting": "Nessie platvormi isemajutus on mõeldud ettevõtetele, kes juurutavad selle oma organisatsiooni taristus; seadistame ja toetame seda koos nendega, seega kirjutage kokkuleppimiseks aadressile <email/>. Oma arvuti Nessiega ühendamiseks paigaldage Nessie Computer. <strong>See, kus isemajutatud paigaldis töötab, on juurutuse seadistus, mitte toote seadistus.</strong> Ühe masina lahendus on Docker Compose’i komplekt, mille paigaldate endale sobivale masinale. Hallatud pilve Terraformi puus on piirkond sisend ilma vaikeväärtuseta: seal ei saa midagi ära arvata, seega pole seal midagi vaikimisi, ning andmebaas, objektisalvestuse ämber ja teenused järgivad kõik teie nimetatud piirkonda.",
     "structure": "Sama küsimuse puhul on olulised veel kaks ehituslikku üksikasja. Järjekord ja reaalajaedastus põhinevad mõlemad PostgreSQL-il – teel ei ole Redist ega sõnumivahendajat, seega pole kolmandat süsteemi, mida kuhugi paigutada. Ja objektisalvestus on S3-ühilduv, mitte seotud ühe tarnijaga; viitepaigaldus käitab MinIO-t konteineris privaatvõrgus, millel puudub oma sissepääs. Osad, millel peab kuskil asukoht olema, on andmebaas, objektisalvestus ja kaks Node’i teenust ning need kõik asuvad seal, kuhu te need panete. Kuidas seda püsti panna, on kirjas <installation>paigalduslehel</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Majutatud toode kasutab mitut järeldamise pakkujat ja valib nende vahel hinna ja kvaliteedi järgi. Organisatsioon saab varsti adminis valida, milliseid pakkujaid selle agendid tohivad kasutada: ainult lääne, ainult Euroopa, ainult Hiina või eelistuseta – iga töö jaoks kõige tõhusam pakkuja. Isemajutatud paigaldus valib oma pakkujad ise."
   },
   "yourself": {
-    "title": "Ise majutades muutub see kõik",
-    "choices": "Iga ülalnimetatud kolmas osapool on isemajutatud paigalduses seadistusvalik. Järeldamise saab suunata mis tahes OpenAI-ühilduvale lõpp-punktile, sealhulgas teie enda riistvaral olevale. Ühendused on välja lülitatud, kuni te need sisse lülitate. UnlikeOtherAI sisselogimine on toetatud tee ning paigaldus ilma identiteedipakkujata töötab ühe sidumata organisatsioonina koos algomanikuga.",
-    "point": "Selles ongi kokkuleppe mõte: tarkvara on sama ning otsused selle üle, kus see töötab ja mida see tohib kasutada, kuuluvad sellele, kes seda käitab. Kuidas, selgub <installation>paigalduslehelt</installation>."
+    "title": "Ettevõtte juurutus muudab selle kõik",
+    "choices": "Iga ülalnimetatud kolmas osapool on ettevõtte juurutuses seadistusvalik. Järeldamise saab suunata mis tahes OpenAI-ühilduvale lõpp-punktile, sealhulgas teie enda riistvaral olevale. Ühendused on välja lülitatud, kuni te need sisse lülitate. UnlikeOtherAI sisselogimine on toetatud tee ning paigaldus ilma identiteedipakkujata töötab ühe sidumata organisatsioonina koos algomanikuga.",
+    "point": "Selles ongi kokkuleppe mõte: tarkvara on sama ning otsused selle üle, kus see töötab ja mida see tohib kasutada, kuuluvad organisatsioonile, kes seda käitab. Kuidas, selgub <installation>paigalduslehelt</installation>, ja aadress <email/> on koht, kuhu kirjutada, kui soovite, et seadistaksime selle teie jaoks."
   }
 }

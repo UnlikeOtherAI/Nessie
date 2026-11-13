@@ -1,7 +1,7 @@
 {
   "badge": "Soukromá beta · pouze na pozvání",
   "title": "Váš tým. Vaše nástroje. Noví AI kolegové.",
-  "euTitle": "Váš tým. Noví AI kolegové. Vyrobeno v Evropě",
+  "euTitle": "Noví AI kolegové pro váš tým: evropská alternativa ke Slacku. Prostě lepší",
   "text": "Nessie vám dá AI zaměstnance se jménem, e-mailovou adresou, telefonním číslem a místem ve vašich kanálech. Odvedou předpráci v prodeji, odpoví zákazníkům v jejich jazyce, povedou vaše kampaně a ohlídají sklad – a zeptají se, než na něčem záleží. Vaši lidé se věnují zákazníkům a nápadům. Nikdo kvůli tomu nemusí přijít o práci.",
   "requestInvitation": "Požádat o pozvánku",
   "download": "Stáhnout aplikace",
@@ -78,6 +78,33 @@
         "title": "Starejte se o své lidi.",
         "summary": "První den nového kolegy připravený, ještě než dorazí.",
         "stages": ["Smlouva podepsána", "Založí účty", "Pošle uvítání", "Vedoucí potvrdí", "První den připraven"]
+      }
+    }
+  },
+  "region": {
+    "title": "Co to znamená pro vás a vaši firmu?",
+    "regions": {
+      "eu": {
+        "label": "Sídlíme v EU",
+        "points": [
+          "<strong>Úplná datová rezidence.</strong> Vaše data jsou uložena v EU a v Evropě můžete nechat i své AI modely.",
+          "<strong>Vhodné pro státní správu.</strong> Řešení pro veřejné instituce, které musí držet data v EU.",
+          "<strong>Podpořte Evropu.</strong> Nessie vyvíjí a provozuje evropská firma."
+        ]
+      },
+      "uk": {
+        "label": "Hostováno v Británii",
+        "points": [
+          "<strong>Úplná datová rezidence.</strong> Vaše data jsou uložena ve Spojeném království.",
+          "<strong>Vhodné pro státní správu.</strong> Řešení pro veřejné instituce, které musí držet data ve Spojeném království."
+        ]
+      },
+      "us": {
+        "label": "Hostováno v USA",
+        "points": [
+          "<strong>Úplná datová rezidence.</strong> Vaše data jsou uložena v USA.",
+          "<strong>Vhodné pro státní správu.</strong> Řešení pro veřejné instituce, které musí držet data v USA."
+        ]
       }
     }
   }

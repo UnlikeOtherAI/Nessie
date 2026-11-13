@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Kurumsal müşteriler için kendi altyapısında barındırma",
-    "setting": "Nessie platformunu kendi altyapısında barındırma, platformu kuruluşlarının altyapısına dağıtan kurumsal müşteriler içindir. Kendi makinenizi Nessie’ye bağlamak için Nessie Computer’ı kurun. <strong>Kendi sunucunuzda çalışan bir kurulumun nerede çalışacağı bir dağıtım ayarıdır, ürün ayarı değildir.</strong> Tek makineli yol, seçtiğiniz bir makineye kurduğunuz bir Docker Compose yığınıdır. Yönetilen bir bulut için hazırlanan Terraform yapısında bölge, hiçbir varsayılan değeri olmayan bir girdidir: orada tahmin edilebilecek hiçbir şey yoktur, bu yüzden hiçbir şeyin varsayılanı da yoktur; veritabanı, nesne depolama kovası ve hizmetlerin tümü belirttiğiniz bölgeyi izler.",
+    "setting": "Nessie platformunu kendi altyapısında barındırma, platformu kuruluşlarının altyapısına dağıtan kurumsal müşteriler içindir; kurulumu ve desteği biz onlarla birlikte yürütürüz, bu yüzden ayarlamak için <email/> adresine yazın. Kendi makinenizi Nessie’ye bağlamak için Nessie Computer’ı kurun. <strong>Kendi sunucunuzda çalışan bir kurulumun nerede çalışacağı bir dağıtım ayarıdır, ürün ayarı değildir.</strong> Tek makineli yol, seçtiğiniz bir makineye kurduğunuz bir Docker Compose yığınıdır. Yönetilen bir bulut için hazırlanan Terraform yapısında bölge, hiçbir varsayılan değeri olmayan bir girdidir: orada tahmin edilebilecek hiçbir şey yoktur, bu yüzden hiçbir şeyin varsayılanı da yoktur; veritabanı, nesne depolama kovası ve hizmetlerin tümü belirttiğiniz bölgeyi izler.",
     "structure": "Aynı soru için iki yapısal ayrıntı önemlidir. Kuyruk ve gerçek zamanlı iletim katmanı ikisi de PostgreSQL’dir; yolda Redis de, mesaj aracısı da yoktur, dolayısıyla konumlandırılacak üçüncü bir sistem yoktur. Nesne depolama da tek bir sağlayıcıya bağlı değil, S3 uyumludur; referans dağıtımda MinIO, kendine ait dışarıya açılan bir girişi olmayan özel bir ağda bir konteyner içinde çalışır. Bir yerde bulunması gereken parçalar veritabanı, nesne deposu ve iki Node hizmetidir; hepsi sizin koyduğunuz yerde çalışır. Bunun nasıl kurulacağı <installation>kurulum sayfasında</installation> anlatılıyor."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Barındırılan ürün birkaç çıkarım sağlayıcısı kullanır ve maliyet ile kalite açısından aralarından seçim yapar. Bir kuruluş yakında yönetim arayüzünde ajanlarının hangi sağlayıcıları kullanabileceğini seçebilecek: yalnızca Batılı, yalnızca Avrupalı, yalnızca Çinli ya da tercih yok — her iş için en verimli sağlayıcı. Kendi sunucusunda çalışan bir kurulum kendi seçimini yapar."
   },
   "yourself": {
-    "title": "Kendiniz çalıştırmak bunların hepsini değiştirir",
-    "choices": "Yukarıdaki her üçüncü taraf, kendi sunucusunda çalışan bir kurulumda bir yapılandırma seçimidir. Çıkarım, kendi donanımınızdaki bir uç nokta dahil, OpenAI uyumlu herhangi bir uç noktaya yönlendirilebilir. Bağlayıcılar siz açmadıkça kapalıdır. UnlikeOtherAI ile oturum açma desteklenen yoldur ve hiç kimlik sağlayıcısı olmayan bir dağıtım, ilk sahibi olan tek bir bağlanmamış kuruluş olarak çalışır.",
-    "point": "Düzenlemenin bütün amacı budur: yazılım aynıdır; nerede çalışacağına ve nelere erişebileceğine dair kararlar onu çalıştırana aittir. Nasıl yapılacağı <installation>kurulum sayfasında</installation> anlatılıyor."
+    "title": "Kurumsal bir dağıtım bunların hepsini değiştirir",
+    "choices": "Yukarıdaki her üçüncü taraf, kurumsal bir dağıtımda bir yapılandırma seçimidir. Çıkarım, kendi donanımınızdaki bir uç nokta dahil, OpenAI uyumlu herhangi bir uç noktaya yönlendirilebilir. Bağlayıcılar siz açmadıkça kapalıdır. UnlikeOtherAI ile oturum açma desteklenen yoldur ve hiç kimlik sağlayıcısı olmayan bir dağıtım, ilk sahibi olan tek bir bağlanmamış kuruluş olarak çalışır.",
+    "point": "Düzenlemenin bütün amacı budur: yazılım aynıdır; nerede çalışacağına ve nelere erişebileceğine dair kararlar onu çalıştıran kuruluşa aittir. Nasıl yapılacağı <installation>kurulum sayfasında</installation> anlatılıyor; bir dağıtımı sizin için kurmamızı istemek için <email/> adresine yazabilirsiniz."
   }
 }

@@ -1,7 +1,7 @@
 {
   "badge": "Beta privata · bi stedina biss",
   "title": "It-tim tiegħek. L-għodod tiegħek. Impjegati ġodda tal-AI.",
-  "euTitle": "It-tim tiegħek. Impjegati ġodda tal-AI. Magħmul fl-Ewropa",
+  "euTitle": "L-impjegati ġodda tal-AI tat-tim tiegħek: l-alternattiva Ewropea għal Slack. Sempliċement aħjar",
   "text": "Nessie tagħtik impjegati tal-AI b’isem, indirizz tal-email, numru tat-telefon u siġġu fil-kanali tiegħek. Jagħmlu l-ħidma preparatorja tal-bejgħ, iwieġbu lill-klijenti tiegħek bil-lingwa tagħhom, imexxu l-kampanji tiegħek u josservaw l-istokk — u jistaqsu qabel ma jkun importanti. In-nies tiegħek jikkonċentraw fuq il-klijenti u l-ideat. Ħadd ma jrid jitlef ix-xogħol tiegħu.",
   "requestInvitation": "Itlob stedina",
   "download": "Niżżel l-applikazzjonijiet",
@@ -133,6 +133,33 @@
           "Jibgħat it-tislima",
           "Il-maniġer jikkonferma",
           "L-ewwel jum lest"
+        ]
+      }
+    }
+  },
+  "region": {
+    "title": "Xi jfisser dan għalik u għan-negozju tiegħek?",
+    "regions": {
+      "eu": {
+        "label": "Ibbażata fl-UE",
+        "points": [
+          "<strong>Id-dejta tiegħek tibqa’ kollha fir-reġjun.</strong> Id-dejta tiegħek tinħażen fl-UE, u tista’ żżomm ukoll il-mudelli tal-AI tiegħek fl-Ewropa.",
+          "<strong>Adattata għall-organizzazzjonijiet tal-gvern.</strong> Għall-korpi pubbliċi li jridu jżommu d-dejta fl-UE.",
+          "<strong>Appoġġja lill-Ewropa.</strong> Nessie tinbena u titmexxa minn kumpanija Ewropea."
+        ]
+      },
+      "uk": {
+        "label": "Ospitata fir-Renju Unit",
+        "points": [
+          "<strong>Id-dejta tiegħek tibqa’ kollha fir-reġjun.</strong> Id-dejta tiegħek tinħażen fir-Renju Unit.",
+          "<strong>Adattata għall-organizzazzjonijiet tal-gvern.</strong> Għall-korpi pubbliċi li jridu jżommu d-dejta fir-Renju Unit."
+        ]
+      },
+      "us": {
+        "label": "Ospitata fl-Istati Uniti",
+        "points": [
+          "<strong>Id-dejta tiegħek tibqa’ kollha fir-reġjun.</strong> Id-dejta tiegħek tinħażen fl-Istati Uniti.",
+          "<strong>Adattata għall-organizzazzjonijiet tal-gvern.</strong> Għall-korpi pubbliċi li jridu jżommu d-dejta fl-Istati Uniti."
         ]
       }
     }
