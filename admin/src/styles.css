@@ -7027,7 +7027,7 @@ select.admin-input.admin-input-compact {
   align-items: center;
   justify-content: center;
   min-height: 1.5rem;
-  min-width: 1.5rem;
+  min-width: 1ch;
   line-height: 1.5;
 }
 

@@ -259,6 +259,22 @@
         "Agenti mají stejný přístup jako lidé. Agent, kterému není dovoleno do prostoru, nemůže číst, co je v něm, bez ohledu na to, kdo se ptá.",
         "Připojené aplikace AI, jako ChatGPT a Claude, mohou číst a upravovat vaše dokumenty jako vy. Viz <connect>Připojte ChatGPT a Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Výzkum s DeepWater",
+      "text": [
+        "Otevřete <strong>Výzkum</strong> vedle pole pro zprávu v konverzaci nebo vlákně odpovědí, případně v <strong>Dokumentech</strong>. Pokud není dostupný, postupujte podle pokynů k nastavení; vlastník nebo správce organizace jej může týmu zapnout."
+      ],
+      "steps": [
+        "Zadejte otázku a souvislosti a začněte plánovat s DeepWater. Odpověďmi plánovači upřesněte kapitoly. Před spuštěním zkontrolujte jeho návrhy.",
+        "Vyberte hloubku výzkumu, podrobnost kapitol a jazyk zprávy. Pokročilá nastavení zahrnují kvalitu vyhledávání, jazyky zdrojů, stáří zdrojů a styl psaní. Hloubka určuje rozsah práce; podrobnost kapitol není přesný počet slov. Změny se odešlou s další odpovědí nebo spuštěním.",
+        "Zvolte úplnou zprávu nebo pouze shrnutí a spusťte výzkum. Karta v konverzaci se průběžně aktualizuje. Uložené shrnutí můžete otevřít, zatímco vzniká úplná zpráva. Výsledek otevřete v Dokumentech a prohlédněte si citace, nebo si zprávu a zdroje stáhněte."
+      ],
+      "items": [
+        "Zrušení odešle žádost o zastavení; počkejte na potvrzení. Zastavený výzkum nelze obnovit. Opakování importu znovu uloží existující výsledek, neopakuje výzkum. Pokud se změnil přístup, podle pokynů založte nový výzkum.",
+        "Nespuštěné zadání je soukromé. Publikování na research.deepwater.live je ve výchozím stavu vypnuté; jeho zapnutím bude hotová zpráva veřejná.",
+        "V části Podrobnost zprávy zvolte Disertace pro vyčerpávající kapitoly s rozsáhlejším zpracováním a kontrolou podkladů. Může trvat déle a nemá pevnou délku. Hloubka výzkumu zůstává samostatná. Pouze shrnutí vynechá závěrečnou zprávu, včetně disertace. Volbou Ponechat výběr na DeepWater vrátíte obě nastavení podrobnosti plánovači."
+      ]
     }
   },
   "figures": {

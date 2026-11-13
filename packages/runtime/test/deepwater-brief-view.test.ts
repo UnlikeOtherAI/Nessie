@@ -236,7 +236,7 @@ test('transcript authors come from Nessie\'s own turn record, never from the wir
       brief: {
         revision: 2, state: 'drafting', topic: 'Heat pumps', reply: 'Two pillars.', pillars: ['Costs', 'Noise'],
         settings: {
-          depth: 'light', chapterDepth: 'standard', searchQuality: 'standard', languages: [],
+          depth: 'light', chapterDepth: 'standard', reportLength: 'standard', searchQuality: 'standard', languages: [],
           outputLanguage: 'en', recency: 'any', writingStyle: 'standard',
         },
         lockedSettings: ['depth'], openQuestions: [], analysis: null, ready: true, messagesRevision: 2,

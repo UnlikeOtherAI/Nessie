@@ -259,6 +259,22 @@
         "Els agents segueixen el mateix accés que les persones. Un agent que no pot entrar a un espai no pot llegir el que hi ha, per molt que ho demani qui sigui.",
         "Les aplicacions d'IA connectades, com ChatGPT i Claude, poden llegir i editar els teus documents com si fossis tu. Consulta <connect>Connecta ChatGPT i Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Recerca amb DeepWater",
+      "text": [
+        "Obre <strong>Recerca</strong> al costat del camp de missatge d’una conversa o fil de respostes, o a <strong>Documents</strong>. Si no està disponible, segueix les instruccions de configuració; un propietari o administrador de l’organització pot activar-la per a l’equip."
+      ],
+      "steps": [
+        "Introdueix la pregunta i el context i planifica amb DeepWater. Respon al planificador per concretar els capítols. Revisa les propostes abans de començar.",
+        "Tria la profunditat de la recerca, el detall dels capítols i l’idioma de l’informe. Els paràmetres avançats inclouen qualitat de cerca, idiomes de les fonts, antiguitat i estil d’escriptura. La profunditat determina l’esforç de recerca; el detall dels capítols no fixa un nombre exacte de paraules. Els canvis s’envien amb la resposta següent o en iniciar.",
+        "Tria un informe complet o només un resum i inicia la recerca. La targeta s’actualitza a la conversa. Pots obrir un resum desat mentre s’elabora l’informe complet. Obre el resultat a Documents per revisar les citacions, o descarrega l’informe i les fonts."
+      ],
+      "items": [
+        "Cancel·lar sol·licita una aturada; espera la confirmació. Una recerca aturada no es pot reprendre. Tornar a importar desa de nou un resultat existent, sense repetir la recerca. Si l’accés ha canviat, segueix les instruccions per iniciar una recerca nova.",
+        "L’encàrrec encara no iniciat és privat. La publicació a research.deepwater.live està desactivada per defecte; activar-la fa públic l’informe acabat.",
+        "Al detall de l’informe, Dissertació selecciona capítols exhaustius amb una redacció més extensa i revisió de les proves. Pot trigar més, sense una extensió fixa. La profunditat de recerca continua sent independent. Només resum omet l’informe final, inclosa la dissertació. Deixa que DeepWater triï retorna les dues opcions de detall al planificador."
+      ]
     }
   },
   "figures": {

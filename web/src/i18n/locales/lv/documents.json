@@ -259,6 +259,22 @@
         "Aģenti ievēro tādu pašu piekļuvi kā cilvēki. Aģents, kam nav atļauts ieiet telpā, nevar lasīt tajā esošo, neatkarīgi no tā, kas lūdz.",
         "Pieslēgtas MI lietotnes, piemēram, ChatGPT un Claude, var lasīt un rediģēt jūsu dokumentus kā jūs. Skatiet <connect>Savienot ChatGPT un Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Izpēte ar DeepWater",
+      "text": [
+        "Atveriet <strong>Izpēte</strong> blakus ziņojuma laukam sarunā vai atbilžu pavedienā, vai sadaļā <strong>Dokumenti</strong>. Ja tā nav pieejama, izpildiet iestatīšanas norādījumus; organizācijas īpašnieks vai administrators var to ieslēgt komandai."
+      ],
+      "steps": [
+        "Ievadiet jautājumu un kontekstu un plānojiet ar DeepWater. Atbildiet plānotājam, lai precizētu nodaļas. Pirms sākšanas pārbaudiet priekšlikumus.",
+        "Izvēlieties izpētes dziļumu, nodaļu detalizāciju un ziņojuma valodu. Papildu iestatījumi ietver meklēšanas kvalitāti, avotu valodas, aktualitāti un rakstīšanas stilu. Dziļums nosaka izpētes apjomu; nodaļu detalizācija nenosaka precīzu vārdu skaitu. Izmaiņas tiek nosūtītas ar nākamo atbildi vai sākot izpēti.",
+        "Izvēlieties pilnu ziņojumu vai tikai kopsavilkumu un sāciet. Izpētes kartīte atjauninās sarunā. Saglabātu kopsavilkumu var atvērt, kamēr pilnais ziņojums vēl top. Atveriet rezultātu Dokumentos, lai pārbaudītu atsauces, vai lejupielādējiet ziņojumu un avotus."
+      ],
+      "items": [
+        "Atcelšana nosūta apturēšanas pieprasījumu; sagaidiet apstiprinājumu. Apturētu izpēti nevar atsākt. Atkārtota importēšana vēlreiz saglabā esošu rezultātu, nevis atkārto izpēti. Ja piekļuve ir mainījusies, izpildiet norādījumus jaunas izpētes sākšanai.",
+        "Vēl nesākts uzdevums ir privāts. Publicēšana vietnē research.deepwater.live pēc noklusējuma ir izslēgta; tās ieslēgšana padara pabeigto ziņojumu publisku.",
+        "Pārskata detalizācijas izvēle Disertācija nozīmē izsmeļošas nodaļas ar plašāku izstrādi un pierādījumu pārbaudi. Tas var aizņemt ilgāku laiku; apjoms nav fiksēts. Pētījuma dziļums paliek atsevišķa izvēle. Tikai kopsavilkums izlaiž gala pārskatu, arī disertāciju. Ļaut DeepWater izvēlēties atdod abus detalizācijas iestatījumus plānotājam."
+      ]
     }
   },
   "figures": {

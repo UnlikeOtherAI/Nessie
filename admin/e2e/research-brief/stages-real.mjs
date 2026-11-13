@@ -5,6 +5,8 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
+import { readDeepWaterBriefRun } from '@nessie/runtime'
+import { walkSavedResearchReader } from './stages-reader.mjs'
 import { openResearchStageSeed } from './stages-real-seed.mjs'
 
 // No upstream credentials or paid work. The owned API has no signer; the seed's
@@ -42,9 +44,12 @@ try {
   browser = await launchBrowser()
   await mkdir(shots, { recursive: true })
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({
+      viewport: { width, height: 844 }, hasTouch: width === 390, colorScheme: 'light', locale: 'en-GB',
+    })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), seed.token)
     const page = await context.newPage()
+    await page.clock.setFixedTime(new Date('2026-09-23T10:00:00.000Z'))
     activePage = page
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -71,10 +76,13 @@ try {
       const openSummary = async (label) => {
         await card.getByRole('link', { name: 'Open summary', exact: true }).click()
         await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
-        const prose = current.locator('.kb-prose').first()
+        const prose = current.getByTestId('research-report-reader').locator('.admin-message-markdown')
         await prose.locator('h1').filter({ hasText: 'Heat pumps in Victorian terraces' }).waitFor()
         assert.equal(await prose.locator('strong').innerText(), 'Check insulation first.')
-        assert.equal(await prose.locator('a').getAttribute('href'), 'https://example.com/trial')
+        assert.equal(
+          await prose.getByRole('link', { name: 'field trials', exact: true }).getAttribute('href'),
+          'https://example.com/trial',
+        )
         assert.match(await prose.locator('pre code').innerText(), /Keep the existing radiators/)
         assert.equal(await prose.locator('th').count(), 2)
         assert.equal(await page.getByText('Preview unavailable').count(), 0)
@@ -148,6 +156,10 @@ try {
     await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     assert.equal(await page.getByText('Preview unavailable').count(), 0)
     await page.screenshot({ path: resolve(shots, `production-full-document-${width}.png`) })
+    const saved = await readDeepWaterBriefRun(ledger.prisma, {
+      organizationId: ids.organizationId, runId: finished.runId,
+    })
+    await walkSavedResearchReader({ page, current, pageId: saved.knowledgePageId, token: seed.token, width, shots })
     await page.goBack({ waitUntil: 'domcontentloaded' })
     await finalLink.waitFor()
     assert.equal(await summaryLink.getAttribute('href'), savedSummaryHref)

@@ -186,6 +186,13 @@
                   "explanatory",
                   "executive"
                 ]
+              },
+              "report_length": {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "dissertation"
+                ]
               }
             },
             "additionalProperties": false
@@ -440,6 +447,20 @@
                       "narrative",
                       "explanatory",
                       "executive"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "report_length": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "dissertation"
                     ]
                   },
                   {
@@ -728,6 +749,20 @@
                       "narrative",
                       "explanatory",
                       "executive"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "report_length": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "dissertation"
                     ]
                   },
                   {

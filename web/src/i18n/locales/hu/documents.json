@@ -259,6 +259,22 @@
         "Az ügynökök ugyanazt a hozzáférést követik, mint az emberek. Egy ügynök, akit nem engednek be egy térbe, nem olvashatja annak tartalmát, bárki kérje is.",
         "A csatlakoztatott MI-alkalmazások, például a ChatGPT és a Claude, az Ön nevében olvashatják és szerkeszthetik a dokumentumait. Lásd: <connect>ChatGPT és Claude csatlakoztatása</connect>."
       ]
+    },
+    "research": {
+      "title": "Kutatás a DeepWaterrel",
+      "text": [
+        "Nyisd meg a <strong>Kutatás</strong> lehetőséget a beszélgetés vagy válaszszál üzenetmezője mellett, illetve a <strong>Dokumentumok</strong> alatt. Ha nem érhető el, kövesd a beállítási útmutatót; a szervezet tulajdonosa vagy rendszergazdája engedélyezheti a csapatnak."
+      ],
+      "steps": [
+        "Add meg a kérdést és a hátteret, majd tervezz a DeepWaterrel. A tervezőnek válaszolva pontosítsd a fejezeteket. Indítás előtt ellenőrizd a javaslatait.",
+        "Válaszd ki a kutatás mélységét, a fejezetek részletességét és a jelentés nyelvét. A speciális beállítások között találod a keresés minőségét, a forrásnyelveket, az időszerűséget és az írásstílust. A mélység a kutatómunka mértékét szabja meg; a fejezetek részletessége nem jelent pontos szószámot. A módosítások a következő válasszal vagy az indításkor kerülnek elküldésre.",
+        "Válassz teljes jelentést vagy csak összefoglalót, és indítsd el a kutatást. A kártya a beszélgetésben frissül. A mentett összefoglalót megnyithatod, miközben a teljes jelentés készül. Nyisd meg az eredményt a Dokumentumokban a hivatkozások ellenőrzéséhez, vagy töltsd le a jelentést és a forrásokat."
+      ],
+      "items": [
+        "A megszakítás leállítást kér; várd meg a visszaigazolást. A leállított kutatás nem folytatható. Az importálás újrapróbálása újra elmenti a meglévő eredményt, nem ismétli meg a kutatást. Ha a hozzáférésed megváltozott, az üzenet útmutatása szerint indíts új kutatást.",
+        "A még el nem indított kutatási megbízásod privát. A research.deepwater.live oldalon való közzététel alapértelmezetten ki van kapcsolva; bekapcsolva a kész jelentés nyilvános lesz.",
+        "A jelentés részletességénél a Disszertáció kimerítő fejezeteket, bővebb kidolgozást és a bizonyítékok felülvizsgálatát választja. Ez tovább tarthat, rögzített terjedelem nélkül. A kutatás mélysége külön beállítás marad. A Csak összefoglaló kihagyja a végleges jelentést, a disszertációt is. A Bízza a DeepWaterre lehetőség mindkét részletességi beállítást visszaadja a tervezőnek."
+      ]
     }
   },
   "figures": {

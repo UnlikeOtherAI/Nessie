@@ -259,6 +259,22 @@
         "Ajanlar, insanlarla aynı erişimi izler. Bir alana girmesine izin verilmeyen bir ajan, kim isterse istesin içindekileri okuyamaz.",
         "ChatGPT ve Claude gibi bağlı yapay zekâ uygulamaları, belgelerinizi sizin adınıza okuyabilir ve düzenleyebilir. Bkz. <connect>ChatGPT ve Claude’u bağlayın</connect>."
       ]
+    },
+    "research": {
+      "title": "DeepWater ile araştırma",
+      "text": [
+        "Bir konuşma veya yanıt dizisinde mesaj kutusunun yanındaki ya da <strong>Belgeler</strong> altındaki <strong>Araştırma</strong> seçeneğini açın. Kullanılamıyorsa kurulum yönergelerini izleyin; kuruluş sahibi veya yöneticisi bu özelliği ekip için etkinleştirebilir."
+      ],
+      "steps": [
+        "Sorunuzu ve arka planı girin, ardından DeepWater ile plan yapın. Bölümleri netleştirmek için planlayıcıya yanıt verin. Başlamadan önce önerilerini inceleyin.",
+        "Araştırma derinliğini, bölüm ayrıntısını ve rapor dilini seçin. Gelişmiş ayarlar arama kalitesi, kaynak dilleri, güncellik ve yazım biçimini içerir. Derinlik araştırma çabasını belirler; bölüm ayrıntısı kesin bir kelime sayısı değildir. Değişiklikler sonraki yanıtınızla veya başlatırken gönderilir.",
+        "Tam rapor veya yalnızca özet seçin ve başlatın. Araştırma kartı konuşmada güncellenir. Tam rapor hazırlanırken kaydedilmiş özeti açabilirsiniz. Alıntıları incelemek için sonucu Belgeler’de açın ya da raporu ve kaynakları indirin."
+      ],
+      "items": [
+        "İptal, durdurma isteği gönderir; onay bekleyin. Durdurulan araştırma sürdürülemez. İçe aktarmayı yeniden denemek mevcut sonucu tekrar kaydeder, araştırmayı tekrarlamaz. Erişiminiz değiştiyse yeni araştırma başlatmak için mesajdaki yönergeleri izleyin.",
+        "Henüz başlatılmamış araştırma talebiniz özeldir. research.deepwater.live üzerinde yayınlama varsayılan olarak kapalıdır; açıldığında tamamlanan rapor herkese açık olur.",
+        "Rapor ayrıntısında Tez, kapsamlı bölümlerle daha geniş yazım ve kanıt incelemesini seçer. Daha uzun sürebilir; sabit bir uzunluğu yoktur. Araştırma derinliği bağımsız kalır. Yalnızca özet, tez dâhil nihai raporun yazımını atlar. DeepWater seçsin, her iki ayrıntı ayarını da planlayıcıya geri verir."
+      ]
     }
   },
   "figures": {

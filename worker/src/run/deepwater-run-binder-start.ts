@@ -7,7 +7,8 @@ import {
   applyDeepWaterScopeResult,
   failUnstartedDeepWaterBrief,
   refreshDeepWaterRunIdentity,
-  unionDeepWaterRunSources,
+  resolveDisclosureViewer,
+  viewerSatisfiesBasis,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
 import {
@@ -18,6 +19,7 @@ import {
   type DeepWaterRequesterIdentity,
 } from '@nessie/schemas'
 
+import { authorizeDeepWaterBoundMutation } from './deepwater-bound-authority.js'
 import { runDeepWaterTransaction } from '../control/deepwater-announce.js'
 import { ensureDeepWaterResearchCard } from '../control/deepwater-messages.js'
 import { isTransientLedgerRefusal } from './deepwater-ledger-call.js'
@@ -29,7 +31,7 @@ import {
   type DeepWaterRunBinderContext,
   type DeepWaterSend,
 } from './deepwater-run-binder-context.js'
-import { plannerWorkingGuidance, scopeStartUncertainGuidance } from './deepwater-tool-guidance.js'
+import { plannerResultGuidance, scopeStartUncertainGuidance } from './deepwater-tool-guidance.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 
 /**
@@ -82,15 +84,6 @@ const claim = async (
       sourceScopes: ctx.consumedSources.list(),
       disclosureSources: ctx.consumedSources.privateConversationSources(),
     })
-    if (!claimed.created) {
-      // A retried call: whatever this run has read since is part of the brief too.
-      await ctx.prisma.$transaction((tx) => unionDeepWaterRunSources(tx, {
-        organizationId: ctx.organizationId,
-        runId: claimed.run.id,
-        sourceScopes: ctx.consumedSources.list(),
-        disclosureSources: ctx.consumedSources.privateConversationSources(),
-      }))
-    }
     return { run: claimed.run, identity }
   } catch (error) {
     if (error instanceof DeepWaterBriefNotReadyError) {
@@ -163,6 +156,17 @@ export const dispatchDeepWaterScopeStart = async (
       + 'Do not start it again unless the person asks for it.')
   }
 
+  const viewer = await resolveDisclosureViewer(ctx.prisma, ctx.organizationId, ctx.effectiveUserId, {
+    teamId: ctx.teamId, sourceActor: ctx.sourceActor, uoaIdentity: ctx.uoaIdentity,
+    requiredScopes: claimed.run.sourceScopes,
+  })
+  if (!viewerSatisfiesBasis(claimed.run.sourceScopes, viewer)) {
+    return refused('DEEP_WATER_SOURCE_ACCESS', 'The sources of this research are no longer readable.')
+  }
+  if (!await authorizeDeepWaterBoundMutation(ctx, claimed.run, true)) {
+    return refused('LEDGER_UOA_IDENTITY_REQUIRED', 'The original authorization for this research is no longer available.')
+  }
+
   // Ledger fingerprints a scope start by its normalised arguments and answers
   // a replay whose arguments differ with `conflict`, so the call leaves exactly
   // as the watch replays it: built from the stored input, never as the agent
@@ -182,7 +186,9 @@ export const dispatchDeepWaterScopeStart = async (
 
   if (result.success) {
     const researchId = await applyStart(ctx, claimed, structuredOf(result))
-    if (researchId) return { result: withGuidance(result, plannerWorkingGuidance(researchId)), transportInvoked: true }
+    if (researchId) return {
+      result: withGuidance(result, plannerResultGuidance(structuredOf(result))), transportInvoked: true,
+    }
     return { result: withGuidance(result, scopeStartUncertainGuidance), transportInvoked: true }
   }
 

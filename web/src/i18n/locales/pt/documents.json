@@ -259,6 +259,22 @@
         "Os agentes seguem o mesmo acesso que as pessoas. Um agente que não tem permissão para entrar num espaço não consegue ler o que lá está, seja quem for que pergunte.",
         "As aplicações de IA ligadas, como o ChatGPT e o Claude, podem ler e editar os seus documentos em seu nome. Veja <connect>Ligar o ChatGPT e o Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Pesquisar com o DeepWater",
+      "text": [
+        "Abra <strong>Pesquisa</strong> junto ao campo de mensagem numa conversa ou sequência de respostas, ou em <strong>Documentos</strong>. Se não estiver disponível, siga as instruções de configuração; um proprietário ou administrador da organização pode ativá-la para a equipa."
+      ],
+      "steps": [
+        "Introduza a pergunta e o contexto e planeie com o DeepWater. Responda ao planeador para definir melhor os capítulos. Reveja as propostas antes de começar.",
+        "Escolha a profundidade da pesquisa, o detalhe dos capítulos e o idioma do relatório. As definições avançadas incluem qualidade da pesquisa, idiomas das fontes, atualidade e estilo de escrita. A profundidade determina o esforço de pesquisa; o detalhe dos capítulos não define um número exato de palavras. As alterações são enviadas com a próxima resposta ou ao iniciar.",
+        "Escolha um relatório completo ou apenas um resumo e inicie a pesquisa. O cartão atualiza-se na conversa. Pode abrir um resumo guardado enquanto o relatório completo é preparado. Abra o resultado em Documentos para consultar as citações, ou transfira o relatório e as fontes."
+      ],
+      "items": [
+        "O cancelamento pede uma paragem; aguarde a confirmação. Uma pesquisa parada não pode ser retomada. Repetir a importação guarda novamente um resultado existente, sem repetir a pesquisa. Se o acesso mudou, siga as instruções para iniciar uma nova pesquisa.",
+        "O pedido ainda não iniciado é privado. A publicação em research.deepwater.live está desativada por predefinição; ativá-la torna público o relatório concluído.",
+        "No detalhe do relatório, Dissertação seleciona capítulos exaustivos com redação mais extensa e revisão das evidências. Pode demorar mais, sem uma extensão fixa. A profundidade da pesquisa continua independente. Apenas resumo omite o relatório final, incluindo a dissertação. Deixar o DeepWater escolher devolve as duas opções de detalhe ao planeador."
+      ]
     }
   },
   "figures": {

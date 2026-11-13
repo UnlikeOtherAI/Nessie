@@ -128,7 +128,7 @@ export const walkTurnEventEndsReplying = async (page) => {
   // The planner's turn settles; its event re-reads the brief, and the dialog stops waiting.
   await page.evaluate((id) => window.__research.plannerAnswers(id), DRAFT)
   await replying.waitFor({ state: 'detached' })
-  await dialog.getByText('I’ll focus on the UK', { exact: false }).waitFor()
+  await dialog.locator('p').getByText('I’ll focus on the UK', { exact: false }).waitFor()
 }
 
 /** A cancelled brief stops working even if its last planner snapshot still says replying. */

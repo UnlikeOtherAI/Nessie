@@ -17,9 +17,9 @@ the screen it goes to that conversation, which opens the brief itself.
   background open a brief; then the conversation with DeepWater's planner (who
   wrote each turn from Nessie's own `turnAuthors`, "replying" with the elapsed
   time, a failed turn with Send again, one-tap suggested answers that name the
-  question they answer), editable pillars, the seven settings under their UK
-  English labels with a lock on the person's own choices ("Let DeepWater
-  choose" hands one back), the planner's assessment with its suggested depth,
+  question they answer), editable pillars, eight negotiated settings under
+  translated labels with attribution for the person's own choices ("Let
+  DeepWater choose" releases them), the planner's assessment with its suggested depth,
   the person-only "Publish on research.deepwater.live" switch (off by default)
   and Start, pinned to the foot of the dialog. `ResearchBriefHost` mounts it on
   a conversation (origin: that thread), on the Threads inbox (no origin of its
@@ -223,6 +223,10 @@ the screen it goes to that conversation, which opens the brief itself.
   Ordinary Markdown documents render headings, emphasis, lists, code and GFM
   tables; existing HTML pages retain the rich-text notes reader. Editing a stored
   Markdown document preserves its source format.
+  Report code uses the shared focusable code viewport: long lines scroll within
+  the block, without widening or shifting the document when a citation opens.
+  Citation markers keep compact inline spacing for a mouse and 44 px targets
+  under the shared coarse-pointer rule.
 
 The scoped local headless check is `RESEARCH_AUTHORITY_ONLY=1` with the existing
 research-brief runner at 390 and 1280 pixels. It stages a lost ordinary creation,
@@ -232,3 +236,52 @@ retains its own pending key. No old-run delivery is posted. The captures include
 the empty repair form, the accepted creation and the restored ordinary draft.
 `RESEARCH_SHOTS_DIR` preserves pictures outside the worktree. This controlled
 browser check stays out of CI; original-proof admission has its API/database gates.
+
+## Brief controls and report reading
+
+The brief keeps research depth, report detail and report language visible.
+Advanced settings contains source-search quality, source languages, recency and
+writing style; report format (full report or summary) remains a separate launch
+choice. Report detail offers brief, standard, detailed, exhaustive and
+Dissertation. Dissertation explicitly sets `chapterDepth: exhaustive` and
+`reportLength: dissertation`; other presets set their chapter depth and
+`reportLength: standard`. Choosing a preset explicitly chooses both keys, even
+when one matches an unlocked planner suggestion. Let DeepWater choose releases
+both choices. Full snapshots default a missing report length to standard;
+sparse seeds and edits never inject that default. The four research depths
+remain independent, and summary-only skips final Dissertation composition.
+Report length depends on the question and evidence, with no promised page count.
+Archive categories remain outside this brief contract. Source languages and
+report language are independent. A person's choices retain their attribution;
+Water may override a lock only with an explanation, so the UI promises no
+immutable setting. Attribution sits beside each setting label without a padlock,
+and an explicit choice has a short explanation of the planner's override rule.
+The planner's assessment is expandable.
+
+The conversation has a visible reply label, and the launch action prevents
+competing replies or setting changes while its acceptance is pending. Only the
+action row stays pinned on a phone; options scroll above it. Start names the
+selected full report or summary, and a public-publication notice stays beside
+it when publication is enabled. Pillar action targets retain 44 px and share
+their input row on desktop, stacking below the full-width input on phones.
+All states continue
+to use the server's readiness and viewer permissions.
+
+Stage lists retain current producer notes, source counts and countable-step
+progress while research runs. Terminal results keep the stage evidence without
+an old running note or percentage. Result notices offer the Documents report
+link as the primary action as well as secondary downloads. Source navigation offers both individual citations
+and the whole reference list; Markdown reports never fetch external images or
+turn credential-bearing, relative or executable URLs into links. These controls
+are shared by cards, brief dialogs and the Research list.
+
+Imported report and summary pages retain their canonical editor HTML. The API
+adds a non-durable Markdown projection of the authorized current version, keyed
+by version id, for the shared reader. Reading therefore includes later human
+edits and never refetches the original immutable research artifact. Canonical
+escaped references, linked URLs and soft-newline reference lists retain their
+explicit citation numbers. Published-only document releases intentionally strip
+provenance metadata and keep the safe standard rich-text reader; no private
+marker or source panel is reconstructed for them. Report prose and source titles
+use native automatic text direction for right-to-left content without changing
+the surrounding interface language.

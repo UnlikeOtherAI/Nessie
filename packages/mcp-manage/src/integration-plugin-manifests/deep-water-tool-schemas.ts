@@ -4,6 +4,7 @@ import {
   DeepWaterBriefDepthSchema,
   DeepWaterBriefRecencySchema,
   DeepWaterChapterDepthSchema,
+  DeepWaterReportLengthSchema,
   DeepWaterSearchQualitySchema,
   DeepWaterWritingStyleSchema,
 } from '@nessie/schemas'
@@ -43,6 +44,7 @@ const pillars: JsonSchema = {
 const settingSchemas: Record<string, JsonSchema> = {
   depth: stringEnum(DeepWaterBriefDepthSchema.options),
   chapter_depth: stringEnum(DeepWaterChapterDepthSchema.options),
+  report_length: stringEnum(DeepWaterReportLengthSchema.options),
   search_quality: stringEnum(DeepWaterSearchQualitySchema.options),
   languages: {
     maxItems: DEEP_WATER_LANGUAGE_CODES.length,

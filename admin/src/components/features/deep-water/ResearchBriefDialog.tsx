@@ -111,7 +111,8 @@ export const ResearchBriefDialog = ({
         initialTopic={initialTopic} onCreated={onCreated} origin={origin} />
     }
     if (brief && me) {
-      return <BriefWorkspace brief={brief} meUserId={me.user.id} onStartAgain={onStartAgain} shownIn={shownIn} />
+      return <BriefWorkspace key={brief.id} brief={brief} meUserId={me.user.id}
+        onStartAgain={onStartAgain} shownIn={shownIn} />
     }
     if (runWithoutBrief) {
       return (
@@ -135,7 +136,7 @@ export const ResearchBriefDialog = ({
   }
 
   return (
-    <Dialog description={description} onClose={onClose} open size="xl" title={title}>
+    <Dialog description={description} onClose={onClose} open size={runId ? 'xl' : 'lg'} title={title}>
       <div data-testid="research-brief-dialog">{body()}</div>
     </Dialog>
   )

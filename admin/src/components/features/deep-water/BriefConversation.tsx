@@ -1,5 +1,5 @@
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
-import type { KeyboardEvent } from 'react'
+import { useId, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefMessageView, DeepWaterBriefView } from '@nessie/schemas'
 import { DeepWaterBriefMessageSchema } from '@nessie/schemas'
@@ -36,7 +36,6 @@ const MessageRow = ({
   if (message.author.kind === 'event') {
     return <p className="text-center text-xs italic text-[color:var(--tx3)]">{message.content}</p>
   }
-  const fromPlanner = message.author.kind === 'planner'
   const author = message.author.kind === 'planner'
     ? plannerName
     : message.author.kind === 'person'
@@ -45,8 +44,8 @@ const MessageRow = ({
   return (
     <div
       className={[
-        'flex flex-col gap-1 rounded-[var(--radius-md)] px-3 py-2 text-sm',
-        fromPlanner ? 'bg-[color:var(--overlay-weak)]' : 'bg-[color:var(--accent-soft)]',
+        'flex min-w-0 flex-col gap-1 border-b border-[color:var(--sep)] py-3 text-sm',
+        'bg-[color:var(--panel)] [overflow-wrap:anywhere]',
       ].join(' ')}
       data-author={message.author.kind}
     >
@@ -93,27 +92,31 @@ export const BriefConversation = ({
   sending,
 }: BriefConversationProps) => {
   const { t } = useTranslation('deepWater')
+  const replyId = useId()
   const resolveActor = useActorNames()
   const resolveName = (kind: 'user' | 'agent', id: string) => resolveActor(kind, id).name
   const turn = brief.plannerTurn
   const replying = brief.status === 'drafting' && turn.status === 'replying'
   const elapsed = useElapsed(replying ? turn.since : null)
-  const ready = canSend && !replying && !sending
+  const ready = canCompose && canSend && !replying && !sending
   const valid = DeepWaterBriefMessageSchema.safeParse(message).success
 
   const send = (text: string) => {
     if (ready && DeepWaterBriefMessageSchema.safeParse(text).success) onSend(text.trim())
   }
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+    if (!event.nativeEvent.isComposing && event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault()
       send(message)
     }
   }
 
   return (
-    <div className="flex min-h-0 flex-col gap-3" data-testid="research-brief-conversation">
-      <div className="flex max-h-[22rem] min-h-[8rem] flex-col gap-2 overflow-y-auto pr-1">
+    <section aria-label={t('conversation.title')}
+      className="flex min-h-0 min-w-0 flex-col gap-3" data-testid="research-brief-conversation">
+      <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('conversation.title')}</h3>
+      <div aria-label={t('conversation.title')} role="region" tabIndex={0}
+        className="flex max-h-[22rem] min-h-[8rem] flex-col gap-2 overflow-y-auto pr-1">
         {brief.status === 'drafting' && brief.messages.length === 0 && !replying ? (
           <p className="text-sm text-[color:var(--tx3)]">
             {t('conversation.plannerIntro', { planner: brief.planner.displayName })}
@@ -129,9 +132,9 @@ export const BriefConversation = ({
             resolveName={resolveName}
           />
         )} footer={replying ? (
-          <p className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-replying">
+          <p className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-replying" role="status">
             {t('conversation.replying', { planner: brief.planner.displayName })}
-            {elapsed ? <span className="ml-1 tabular-nums text-[color:var(--tx3)]">{elapsed}</span> : null}
+            {elapsed ? <span aria-hidden="true" className="ml-1 tabular-nums text-[color:var(--tx3)]">{elapsed}</span> : null}
           </p>
         ) : undefined} />
       </div>
@@ -142,7 +145,7 @@ export const BriefConversation = ({
           <span>{t('conversation.plannerFailed')}</span>
           {turn.retryable && canCompose && sendAgain !== null ? (
             <button
-              className="admin-button admin-button-secondary admin-button-compact"
+              className="admin-button admin-button-secondary min-h-11!"
               disabled={!ready}
               onClick={() => send(sendAgain)}
               type="button"
@@ -166,7 +169,11 @@ export const BriefConversation = ({
 
       {canCompose ? (
         <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium text-[color:var(--tx)]" htmlFor={replyId}>
+            {t('conversation.replyTo', { planner: brief.planner.displayName })}
+          </label>
           <Textarea
+            id={replyId}
             aria-label={t('conversation.replyTo', { planner: brief.planner.displayName })}
             className="min-h-20"
             maxLength={20_000}
@@ -180,7 +187,7 @@ export const BriefConversation = ({
               {replying ? t('conversation.sendWhenReplied', { planner: brief.planner.displayName }) : null}
             </span>
             <button
-              className="admin-button admin-button-secondary"
+              className="admin-button admin-button-secondary min-h-11!"
               disabled={!ready || !valid}
               onClick={() => send(message)}
               type="button"
@@ -191,6 +198,6 @@ export const BriefConversation = ({
         </div>
       ) : null}
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-    </div>
+    </section>
   )
 }

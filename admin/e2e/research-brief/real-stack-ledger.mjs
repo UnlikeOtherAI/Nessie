@@ -33,6 +33,7 @@ const fromRepo = (path) => import(pathToFileURL(resolve(REPO_ROOT, path)).href)
 const { deepWaterBriefTools } = await fromRepo('packages/mcp-manage/dist/index.js')
 const { runDeepWaterTransaction } = await fromRepo('worker/dist/control/deepwater-announce.js')
 const { ensureDeepWaterResearchCard } = await fromRepo('worker/dist/control/deepwater-messages.js')
+const { localFixtureAdmission, prepareLocalFixtureActor } = await fromRepo('worker/dist/run/local-human-authority.fixture.js')
 
 /** Where the seeded connector says Ledger is: a name that never resolves. */
 export const UNREACHABLE_LEDGER_URL = 'https://ledger.e2e.invalid/v1/mcp/deepwater'
@@ -85,7 +86,8 @@ export const openDeepWaterSeed = () => {
   const url = databaseUrl()
   const prisma = new PrismaClient({ datasources: { db: { url } } })
   const pool = new pg.Pool({ connectionString: url, max: 2 })
-  const deps = { prisma, realtime: new PgRealtimeTransport(pool, url) }
+  const deps = { prisma, realtime: new PgRealtimeTransport(pool, url),
+    humanAuthorityAdmission: localFixtureAdmission(prisma) }
 
   /** Apply one Ledger answer as the watch does, announcing what a viewer would see. */
   const applyAnswer = (organizationId, runId, result) =>
@@ -131,6 +133,11 @@ export const openDeepWaterSeed = () => {
    * Ledger: its first planner turn answered, with one question for the person.
    */
   const openBrief = async ({ channelId, connectorId, organizationId, teamId, threadId, topic, userId }) => {
+    const sourceActor = await prepareLocalFixtureActor(prisma, {
+      actor: { actorType: 'user', actorId: userId, roles: [] },
+      tenant: { organizationId, teamId },
+      actionContext: { requestId: randomUUID(), effectiveUserId: userId },
+    })
     const inserted = await prisma.$transaction((tx) => insertDeepWaterBriefRun(tx, {
       organizationId,
       teamId,
@@ -138,6 +145,8 @@ export const openDeepWaterSeed = () => {
       connectorId,
       channelId,
       threadId,
+      sourceActor,
+      // Ledger addressing is inert fixture data; local source custody comes from the real admission above.
       identity: { subject: `uoa|${userId}`, organizationId: 'uoa-e2e-org', teamId: 'uoa-e2e-team', tokenVersion: 1 },
       input: { schemaVersion: 1, topic, context: null, pillars: null, settings: null, originRootMessageId: null },
       // The origin room is public, so the brief starts with no sources (N6).

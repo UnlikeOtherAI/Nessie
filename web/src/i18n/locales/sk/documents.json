@@ -259,6 +259,22 @@
         "Agenti majú rovnaký prístup ako ľudia. Agent, ktorému sa nesmie vstúpiť do priestoru, nemôže čítať, čo je v ňom, bez ohľadu na to, kto sa pýta.",
         "Pripojené aplikácie AI ako ChatGPT a Claude môžu čítať a upravovať vaše dokumenty ako vy. Pozri <connect>Pripojte ChatGPT a Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Rešerš s DeepWater",
+      "text": [
+        "Otvorte <strong>Rešerš</strong> vedľa poľa správy v konverzácii alebo vlákne odpovedí, prípadne v <strong>Dokumentoch</strong>. Ak nie je dostupná, postupujte podľa pokynov na nastavenie; vlastník alebo správca organizácie ju môže tímu zapnúť."
+      ],
+      "steps": [
+        "Zadajte otázku a súvislosti a začnite plánovať s DeepWater. Odpoveďami plánovaču spresnite kapitoly. Pred spustením skontrolujte jeho návrhy.",
+        "Vyberte hĺbku rešerše, podrobnosť kapitol a jazyk správy. Pokročilé nastavenia zahŕňajú kvalitu vyhľadávania, jazyky zdrojov, ich aktuálnosť a štýl písania. Hĺbka určuje rozsah práce; podrobnosť kapitol nie je presný počet slov. Zmeny sa odošlú s ďalšou odpoveďou alebo spustením.",
+        "Vyberte úplnú správu alebo iba zhrnutie a spustite rešerš. Karta sa v konverzácii aktualizuje. Uložené zhrnutie môžete otvoriť, kým vzniká úplná správa. Výsledok otvorte v Dokumentoch a prezrite si citácie alebo si správu a zdroje stiahnite."
+      ],
+      "items": [
+        "Zrušenie odošle žiadosť o zastavenie; počkajte na potvrdenie. Zastavenú rešerš nemožno obnoviť. Opakovanie importu znova uloží existujúci výsledok, neopakuje rešerš. Ak sa zmenil prístup, podľa pokynov založte novú rešerš.",
+        "Nespustené zadanie je súkromné. Publikovanie na research.deepwater.live je predvolene vypnuté; po zapnutí bude hotová správa verejná.",
+        "V podrobnosti správy voľba Dizertácia vyberie vyčerpávajúce kapitoly s rozsiahlejším spracovaním a kontrolou podkladov. Môže trvať dlhšie a nemá pevnú dĺžku. Hĺbka výskumu zostáva nezávislá. Iba súhrn vynechá záverečnú správu vrátane dizertácie. Nechať vybrať DeepWater vráti obe nastavenia podrobnosti plánovaču."
+      ]
     }
   },
   "figures": {

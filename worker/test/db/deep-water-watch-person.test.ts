@@ -251,7 +251,9 @@ withFixture('a failed research and a brief never confirmed are each told once', 
 })
 
 const basisOf = async (fixture: WatchFixture, messageId: string) =>
-  (await fixture.prisma.messageBasisScope.findMany({ where: { messageId }, select: { scopeType: true, scopeId: true } }))
+  (await fixture.prisma.messageBasisScope.findMany({
+    where: { messageId }, select: { scopeType: true, scopeId: true },
+  }))
     .map((scope) => `${scope.scopeType}:${scope.scopeId}`)
 
 withFixture('a person\'s brief the room never saw is told to them alone, in their own conversation', async (fixture) => {
@@ -274,7 +276,8 @@ withFixture('a person\'s brief the room never saw is told to them alone, in thei
   // The room has nothing: no placeholder, no reply count, no alert.
   assert.equal(await fixture.prisma.message.count({ where: { threadId: fixture.ids.thread } }), 0)
   const alerts = await fixture.prisma.userAlert.findMany({ where: { messageId: told?.id } })
-  assert.deepEqual(alerts.map((alert) => [alert.userId, alert.channelId]), [[fixture.ids.requester, fixture.ids.assistantChannel]])
+  assert.deepEqual(alerts.map((alert) => [alert.userId, alert.channelId]),
+    [[fixture.ids.requester, fixture.ids.assistantChannel]])
   const [push] = await fixture.prisma.queueJob.findMany({
     where: { topic: 'push.dispatch', payload: { path: ['messageId'], equals: told?.id ?? '' } },
   })
@@ -303,6 +306,7 @@ withFixture('a brief that finished before the watch saw it run is shown to the r
     turn: { id: randomUUID(), seq: 1, status: 'complete', authorKind: 'person', errorCode: null, retryable: false },
   })
   fixture.ledger.answer('research_scope_get', { ...wireScope({ id: rs, revision: 2 }), status: 'complete', title: 'Heat pumps' })
+  fixture.ledger.answer('research_status', { id: rs, status: 'complete', title: 'Heat pumps', error_code: null })
   fixture.ledger.answer('research_report', report)
   await watch(fixture, brief.id)
 
@@ -332,6 +336,8 @@ withFixture('a brief refused before launch never counts as launched, whatever it
   assert.equal(failed.status, 'failed')
   assert.equal(failed.launchedAt, null)
   assert.equal(failed.cardMessageId, null)
+  assert.equal(fixture.ledger.calls.some(call => call.toolName === 'research_status'), false,
+    'a refusal before launch does not read execution stages')
 
   // One Ledger reports as launched before it failed is the room's.
   const launchedRun = await fixture.insert('person')
@@ -343,6 +349,9 @@ withFixture('a brief refused before launch never counts as launched, whatever it
   const wire = wireScope({ id: launchedRs, revision: 1 }) as { brief: Record<string, unknown> }
   fixture.ledger.answer('research_scope_get', {
     ...wire, brief: { ...wire.brief, state: 'launched' }, status: 'failed', error_code: 'upstream_failed',
+  })
+  fixture.ledger.answer('research_status', {
+    id: launchedRs, status: 'failed', title: null, error_code: 'upstream_failed',
   })
   await watch(fixture, launchedRun.id)
   const told = await fixture.read(launchedRun.id)

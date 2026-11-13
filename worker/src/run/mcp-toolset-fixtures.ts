@@ -72,7 +72,7 @@ export const makeMcpPrisma = (
     accessibleChannelIds?: string[]
     credentialOverrideRef?: string
     credentialOverrideUserId?: string
-    onConnectorUsage?: () => void
+    onConnectorUsage?: (data: Record<string, unknown>) => void
     onCredentialOverrideLookup?: () => void
     onCredentialInstanceLookup?: () => void
   } = {},
@@ -176,8 +176,8 @@ export const makeMcpPrisma = (
       },
     },
     connectorUsageEvent: {
-      create: async () => {
-        options.onConnectorUsage?.()
+      create: async ({ data }: { data: Record<string, unknown> }) => {
+        options.onConnectorUsage?.(data)
         return {}
       },
     },

@@ -13,10 +13,13 @@ export const DocumentBody = ({ page, canWrite, renderLink }: {
   canWrite: boolean
   renderLink?: (link: { href?: string; children: ReactNode }) => ReactNode
 }) => {
-  const version = page.latestVersion
+  const version = page.publishedReadOnly ? page.publishedVersion : page.latestVersion
   if (!version?.body) return null
-  if (isDeepWaterReport(page.metadata) && !isKnowledgeHtml(version.body)) {
-    return <ResearchReportReader key={version.id} markdown={version.body} />
+  if (isDeepWaterReport(page.metadata)) {
+    const markdown = page.researchReader?.versionId === version.id
+      ? page.researchReader.markdown
+      : !isKnowledgeHtml(version.body) ? version.body : null
+    if (markdown !== null) return <ResearchReportReader key={version.id} markdown={markdown} />
   }
   if (!isKnowledgeHtml(version.body)) {
     return <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text} renderLink={renderLink}>

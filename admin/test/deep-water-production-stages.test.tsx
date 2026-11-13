@@ -61,3 +61,25 @@ test('a completed full report keeps both saved documents beside their respective
   assert.deepEqual(texts(doc, '[data-stage="final_report"] a'), ['Open the full report in Documents'])
   assert.equal(doc.querySelectorAll('a').length, 2)
 })
+
+test('stage rows retain the provider step note, count and measured percentage', () => {
+  const progress = { at: '2026-09-23T09:30:00.000Z', note: 'Finished chapter 3 of 8',
+    percent: 38, phase: 'writing_report' as const, sourcesFound: 31 }
+  const doc = outcome(researchRun({ status: 'running', progress,
+    stages: stages(['completed', 'completed', 'completed', 'completed', 'active']) }))
+  assert.match(doc.querySelector('[aria-live="polite"]')?.textContent ?? '', /Finished chapter 3 of 8/)
+  assert.equal(doc.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'), '38')
+  assert.match(doc.querySelector('[data-testid="research-progress-facts"]')?.textContent ?? '', /31 sources found/)
+  const done = outcome(completedRun({ progress, stages: stages(['completed', 'completed', 'completed', 'completed', 'completed']) }))
+  assert.equal(done.querySelector('[role="progressbar"]'), null)
+  assert.doesNotMatch(done.body.textContent ?? '', /Finished chapter 3 of 8/)
+})
+
+test('result notices retain both document doorways and empty stages cannot hide them', () => {
+  for (const stageList of [null, [], stages(['completed', 'completed', 'completed', 'completed', 'completed'])]) {
+    const run = { ...completedRun({ summary }), stages: stageList }
+    const doc = outcome(run, true)
+    assert.deepEqual(texts(doc, 'a'), ['Open summary', 'Open the full report in Documents'])
+    if (!stageList?.length) assert.deepEqual(texts(outcome(run), 'a'), ['Open summary', 'Open the full report in Documents'])
+  }
+})

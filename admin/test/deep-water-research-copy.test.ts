@@ -53,9 +53,10 @@ const FORBIDDEN = /ledger|mcp|openrouter|anthropic|openai|water api|scope|\$|tok
 const PERSON = '20000000-0000-4000-8000-000000000001'
 const OTHER = '20000000-0000-4000-8000-000000000002'
 
-test('the seven settings carry the contract\'s UK English labels', () => {
+test('the eight settings carry the contract\'s UK English labels', () => {
   assert.deepEqual(SETTING_LABEL, {
-    chapterDepth: 'Chapter detail',
+    chapterDepth: 'Report detail',
+    reportLength: 'Report composition',
     depth: 'How thorough',
     languages: 'Source languages',
     outputLanguage: 'Report language',

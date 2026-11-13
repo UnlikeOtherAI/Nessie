@@ -21,6 +21,7 @@ import {
   pillarCountForStart,
   pillarsProblem,
   withPillarsEdit,
+  withReportDetailEdit,
   withSettingEdit,
 } from './brief-edits'
 import { BriefAnalysisSummary } from './BriefAnalysisSummary'
@@ -94,12 +95,14 @@ export const BriefWorkspace = ({
   // DeepWater refused comes back with its error and can be tried again.
   const cancelInFlight = brief.pendingAction?.kind === 'cancel' && brief.pendingAction.error === null
   const cancelling = cancel.isPending || cancelInFlight
+  // Local sent-action drafts use "start"; the persisted pending action is "launch".
+  const launching = start.isPending || (brief.pendingAction?.kind === 'launch' && brief.pendingAction.error === null)
   // The person keeps editing locally while the planner works (F8); the server
   // decides whether a reply or Start is accepted right now. A brief being
   // discarded is not edited: its unsent edits stay in the draft, and come back
   // if the discard is refused.
-  const canEditLocally = ownBrief && drafting && brief.revision !== null && !cancelling && !sourceHeld
-  const edits = canEditLocally ? draft.edits : NO_EDITS
+  const canEditLocally = ownBrief && drafting && brief.revision !== null && !cancelling && !launching && !sourceHeld
+  const edits = ownBrief && drafting && !sourceHeld ? draft.edits : NO_EDITS
   // What the person sees: DeepWater's brief, the edits of an action still in
   // flight, then their unsent edits on top. Only the unsent ones read "Not
   // sent yet" and ride on the next action.
@@ -187,6 +190,7 @@ export const BriefWorkspace = ({
     setEdits((current) => withSettingEdit(brief, current, key, value))
 
   const startBlockedReason = (): string | null => {
+    if (reply.isPending || launching) return t('workspace.waitForChange')
     if (replying) return t('workspace.startAfterReply', { planner: brief.planner.displayName })
     if (!brief.viewer.canStart) return t('workspace.waitForChange')
     if (brief.revision === null) return t('workspace.startAfterAnswer', { planner: brief.planner.displayName })
@@ -218,7 +222,7 @@ export const BriefWorkspace = ({
         <BriefConversation
           brief={brief}
           canCompose={canEditLocally}
-          canSend={brief.viewer.canEdit && !sourceHeld}
+          canSend={brief.viewer.canEdit && canEditLocally}
           error={replyError}
           meUserId={meUserId}
           message={draft.message}
@@ -240,6 +244,7 @@ export const BriefWorkspace = ({
             editedKeys={unsent.editedKeys}
             locked={effective.locked}
             onChange={onSettingChange}
+            onReportDetailChange={(value) => setEdits((current) => withReportDetailEdit(brief, current, value))}
             settings={effective.settings}
           />
           <BriefAnalysisSummary
@@ -265,7 +270,7 @@ export const BriefWorkspace = ({
           onStart={startResearch}
           publish={publish}
           outputTier={draft.outputTier}
-          starting={start.isPending}
+          starting={launching}
         />
       ) : null}
     </div>

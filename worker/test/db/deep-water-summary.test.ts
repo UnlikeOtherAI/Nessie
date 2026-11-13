@@ -135,6 +135,29 @@ withFixture('a delayed verified summary is retried before final failure is deliv
   assert.equal(ended.status, 'failed')
 })
 
+withFixture('an older terminal status cannot bypass the stored verified-summary proof', async (fixture, runId, rs) => {
+  fixture.ledger.answer('research_report', { error: 'not_ready', status_code: 409 }, false)
+  await watchDeepWaterRun(fixture.deps, await fixture.read(runId))
+  const waiting = await fixture.read(runId)
+  assert.equal(waiting.scopeState?.summary, null)
+  assert.equal(waiting.scopeState?.stages?.find((stage) => stage.id === 'summary')?.state, 'completed')
+
+  fixture.ledger.answer('research_status', {
+    id: rs, status: 'failed', error_code: 'final_failed', output_tier: 'full', summary_ready: false,
+    stages: stages.map((stage) => stage.id === 'summary' ? { ...stage, state: 'active' } : stage),
+    stages_at: '2026-10-08T00:00:01Z',
+  })
+  fixture.ledger.answer('research_report', (args) => {
+    assert.equal(args.kind, 'summary')
+    return report
+  })
+  await watchDeepWaterRun(fixture.deps, waiting)
+  const delivered = await fixture.read(runId)
+  assert.equal(delivered.status, 'failed')
+  assert.ok(delivered.scopeState?.summary?.pageId, 'terminal delivery keeps the already-verified summary')
+  assert.ok(delivered.deliveredAt)
+})
+
 withFixture('a locally cancelled run remains claimable solely to save its verified summary', async (fixture, runId, rs) => {
   fixture.ledger.answer('research_status', { id: rs, status: 'cancelled', stages: [
     ...stages.slice(0, 4), { id: 'final_report', state: 'stopped' },
@@ -200,7 +223,8 @@ withFixture('summary catch-up then final completion delivers each artifact exact
   const callCount = fixture.ledger.calls.length
   await watchDeepWaterRun(fixture.deps, delivered)
   assert.equal(fixture.ledger.calls.length, callCount)
-  assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), pageCount)
+  const savedCount = await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } })
+  assert.equal(savedCount, pageCount)
 })
 
 withFixture('summary page uses the exact winning stored bytes when a later read differs', async (fixture, runId) => {
