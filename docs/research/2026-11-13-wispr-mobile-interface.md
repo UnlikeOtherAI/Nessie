@@ -4,8 +4,28 @@ Checked 13 November 2026 against Wispr Flow's official help center and product s
 
 ## Visual reference
 
-- [Official homepage capture](../../.artifacts/wispr-reference/official-homepage-marketing.png) — captured from https://wisprflow.ai/ at 1280×800. This is the public desktop marketing page, not an iOS or Android product screen; the visible text-to-polished-text example is a marketing presentation. No mobile screenshot is represented as an observed native screen in this capture.
-- Wispr's [media kit](https://wisprflow.ai/media-kit) links a product UI collection and an iPhone video, but the browser accessible public page did not expose individual downloadable mobile screenshots for inspection in this pass. Use official help article screenshots/video as further visual sources before treating specific pixel details as reference.
+The first research pass saved only a homepage marketing image. The parent then
+inspected the official [iPhone App Store listing](https://apps.apple.com/us/app/wispr-flow-ai-voice-keyboard/id6497229487)
+and [Android Play listing](https://play.google.com/store/apps/details?id=com.wispr.flowapp)
+on 13 November 2026 and downloaded their published promotional screenshots.
+These are official store composites, not captures of an installed app we used.
+
+- The iPhone second screenshot depicts Messages above a pale keyboard panel:
+  Cancel at top left, Finish at top right, a central listening waveform and a
+  globe control at bottom left. A black active-session pill sits above the host
+  app. This establishes the visual arrangement, not a supported app-return API.
+- Android's second screenshot depicts an existing dark QWERTY keyboard with a
+  floating cancel/waveform/finish control above it. It supports the distinction
+  between Wispr's overlay and Nessie's requested IME keyboard.
+- The first image on each store is an illustration/marketing cover, with no
+  native interaction evidence. No mobile home or settings layout is inferred
+  from those covers.
+
+Published image sources:
+[iPhone recording keyboard](https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f6/51/05/f65105e5-b334-7b6e-6842-57711082839b/iPhone-6.7-Pro-Max-1290x2796-2.png/314x680bb.webp),
+[Android recording controls](https://play-lh.googleusercontent.com/0nw5du-A-0QT5ukY7DcQ87iDNZcfEUL9zmAEucrl_KsBUF9sgTKW7fPYyQVvqbwCgcqcSwR9_w0KpunO_4LZmA=w1052-h592-rw).
+The downloaded images stay in ignored artifacts and are shown separately from
+Nessie evidence; no screenshot is committed.
 
 ## iPhone flow map
 
@@ -32,13 +52,13 @@ Checked 13 November 2026 against Wispr Flow's official help center and product s
 ## Public platform guarantees versus product behavior
 
 - **iOS:** Apple publicly defines third-party keyboard extensions, host-app keyboard presentation, and user-controlled Full Access in its [Custom Keyboard](https://developer.apple.com/documentation/uikit/keyboards_and_input/creating_a_custom_keyboard) documentation. Wispr's particular recording control, Full Access explanation, cross-app launch/return behavior, timing window and insertion flow are product implementation claims. They are not platform guarantees. Design Nessie around honest foreground recording and a visible manual-return path; do not depend on private APIs or promise arbitrary background capture.
-- **Android:** Android publicly supports input method services and separately supports overlay and accessibility services through user-granted settings. Wispr's floating bubble plus accessibility insertion is its selected architecture, not an OS guarantee that every field/app permits overlays or text insertion. Keep the host IME visible and surface a recovery/manual insertion route when the target blocks insertion.
+- **Android:** Android publicly supports input method services and separately supports overlay and accessibility services through user-granted settings. Wispr's floating bubble plus accessibility insertion is its selected architecture, not an OS guarantee that every field/app permits overlays or text insertion. Nessie uses its own IME as requested, with the public input connection for insertion; it does not add Wispr’s overlay or Accessibility service. Surface a manual-return/Paste route when direct insertion is unavailable.
 - Neither OS guarantees that an app's custom text field accepts a third-party keyboard or external text insertion. Product copy should identify permissions and unsupported contexts without suggesting that permission alone guarantees success.
 
 ## Design takeaways for Nessie Dictation
 
 1. Keep an app home for history, settings, language and setup status; make the actual recording affordance reachable inside the writing context.
 2. On iOS, present a keyboard-native mic/start, recording, cancel and finish state, with explicit Full Access and microphone recovery. Treat app foregrounding and return as real visible states; manual return must remain understandable.
-3. On Android, consider an overlay affordance alongside the existing IME, with clear permission rationale and an insertion recovery path. Do not present it as the Android keyboard itself.
+3. On Android, retain the requested reusable IME architecture. Borrow clear recording, cancel and finish controls without adding overlay or Accessibility permissions solely to match Wispr.
 4. Wispr claims “every app” at the product level, while its own help documents unsupported custom fields, restricted contexts and fallbacks. Nessie should describe capability at the level its actual integration supports.
-5. Visual fidelity remains incomplete: this document maps documented behavior, but its sole saved image is a clearly labeled marketing-page capture. Obtain product UI screenshots from the official media kit or direct device capture before using specific mobile component styling as a reference.
+5. The official store composites now provide mobile recording-control references. Installed mobile home/settings, live handoff and insertion remain unobserved; do not describe the composites as physical acceptance.

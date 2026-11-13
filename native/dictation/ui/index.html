@@ -12,17 +12,18 @@
     <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
     <symbol id="shield-icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6ZM8 12l3 3 5-6"/></symbol>
     <symbol id="check-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   </svg>
   <div id="app" class="shell">
     <aside class="sidebar">
       <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 29V7a4 4 0 0 1 7-3l14 18V5a4 4 0 0 1 8 0v24a4 4 0 0 1-7 3L11 14v15a4 4 0 0 1-8 0"/></svg><span>Nessie</span></div>
       <nav aria-label="Nessie Dictation"><button id="homeNav" class="nav-item selected" aria-current="page"><svg><use href="#mic-icon"/></svg><span data-text="30"></span></button></nav>
-      <div class="sidebar-bottom"><div class="local-note"><span class="status-dot"></span><span data-text="31"></span></div><button id="settingsNav" class="nav-item"><svg><use href="#settings-icon"/></svg><span data-text="6"></span></button></div>
+      <div class="sidebar-bottom"><button id="settingsNav" class="nav-item"><svg><use href="#settings-icon"/></svg><span data-text="6"></span></button></div>
     </aside>
     <main>
       <div id="error" class="notice error" role="alert" hidden></div>
       <div id="homePage">
-        <header class="page-header"><h1 data-text="32"></h1><p class="subtitle" data-text="33"></p></header>
+        <header class="page-header"><h1 data-text="30"></h1><p class="subtitle" data-text="33"></p></header>
         <section id="setupCard" class="setup-card" aria-labelledby="setupTitle">
           <div class="setup-mark"><svg><use href="#mic-icon"/></svg></div><h2 id="setupTitle" data-text="34"></h2>
           <p id="intro" data-text="0"></p><p id="requirements" class="muted" data-text="27"></p>
@@ -35,11 +36,12 @@
             <div id="shortcutKeys" class="keys" aria-hidden="true"></div><p id="shortcutInstruction" class="muted" data-text="36"></p>
             <div class="actions"><button id="record" class="primary" data-text="2"></button><button id="cancel" data-text="4" hidden></button><button id="editShortcut" class="text-button" data-text="38"></button></div>
           </section>
-          <aside class="privacy-card"><svg class="privacy-mark"><use href="#shield-icon"/></svg><h2 data-text="37"></h2><p id="paste" data-text="5"></p></aside>
+          <aside class="privacy-card"><svg class="privacy-mark"><use href="#shield-icon"/></svg><h2 data-text="37"></h2><p data-text="72"></p></aside>
         </div>
+        <p id="paste" class="muted paste-help"></p>
         <section class="history-section" aria-labelledby="historyTitle">
           <div class="history-heading"><h2 id="historyTitle" data-text="12"></h2><label class="search"><svg><use href="#search-icon"/></svg><input id="search" type="search" autocomplete="off"></label></div>
-          <p id="historyHelp" class="muted" data-text="13"></p><div id="history" data-private="true"></div>
+          <div id="history" data-private="true"></div>
           <div id="emptyHistory" class="empty-state"><svg><use href="#mic-icon"/></svg><h3 id="emptyTitle" data-text="29"></h3><p id="emptyHelp" data-text="39"></p></div>
         </section>
       </div>
@@ -48,8 +50,7 @@
         <div class="settings-tabs" role="tablist"><button id="generalTab" role="tab" aria-controls="generalPanel" aria-selected="true" data-text="41"></button><button id="privacyTab" role="tab" aria-controls="privacyPanel" aria-selected="false" data-text="42"></button><button id="sharingTab" role="tab" aria-controls="sharingPanel" aria-selected="false" data-text="43"></button></div>
         <section id="generalPanel" role="tabpanel" aria-labelledby="generalTab">
           <div class="setting-row"><div><h2 data-text="32"></h2><p id="modelStatus" class="muted"></p></div><label class="switch"><input type="checkbox" id="enabled"><span class="switch-track"></span><span class="sr-only" data-text="7"></span></label></div>
-          <div class="setting-block"><label id="shortcutLabel" for="shortcut" data-text="8"></label><div class="shortcut-editor"><input id="shortcut" type="text" autocomplete="off" spellcheck="false" aria-describedby="shortcutHelp"><button id="save" data-text="9"></button></div><p id="shortcutHelp" class="muted" data-text="10"></p></div>
-          <p id="insertionHelp" class="muted" data-text="26"></p>
+          <div class="setting-block"><label id="shortcutLabel" for="shortcut" data-text="8"></label><div class="shortcut-editor"><input id="shortcut" type="text" autocomplete="off" spellcheck="false" aria-describedby="shortcutHelp"><button id="save" data-text="9"></button></div><p id="shortcutHelp" class="muted" data-text="10"></p><p id="insertionHelp" class="muted"></p></div>
         </section>
         <section id="privacyPanel" role="tabpanel" aria-labelledby="privacyTab" hidden>
           <div class="setting-row"><div><h2 data-text="12"></h2><p class="muted" data-text="11"></p></div><label class="switch"><input type="checkbox" id="retain"><span class="switch-track"></span><span class="sr-only" data-text="11"></span></label></div>
@@ -63,7 +64,8 @@
       <div id="toast" role="status" hidden></div>
     </main>
   </div>
-  <div id="recordingBar" hidden><button id="barCancel" class="bar-icon">×</button><div class="bar-status"><span class="recording-dot"></span><span id="barStatus" role="status"></span></div><button id="barStop" class="bar-icon"><svg><use href="#check-icon"/></svg></button></div>
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteHelp"><h2 id="deleteTitle" data-text="69"></h2><p id="deleteHelp" data-text="70"></p><p id="deleteError" class="error" role="alert" hidden></p><div class="actions"><button id="deleteCancel" data-text="4" autofocus></button><button id="deleteConfirm" class="danger" data-text="71"></button></div></dialog>
+  <div id="recordingBar" hidden><button id="barCancel" class="bar-icon"><svg><use href="#close-icon"/></svg></button><div class="bar-status"><span class="recording-dot"></span><span id="barStatus" role="status"></span></div><button id="barStop" class="bar-icon"><svg><use href="#check-icon"/></svg></button></div>
   <script>const translations = __NESSIE_DICTATION_STRINGS__;</script>
   <script>__NESSIE_DICTATION_SCRIPT__</script>
 </body>

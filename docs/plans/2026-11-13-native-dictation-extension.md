@@ -36,22 +36,31 @@ history removes records, but is not represented as forensic erasure of backups.
 Desktop uses native microphone capture and a global Control+Shift+Space toggle.
 Shortcut replacement registers the new binding before removing the previous
 one; registration failure preserves the working binding. The shortcut is a
-local preference. Windows RegisterHotKey requires a virtual key as well as
+local preference. Both hosted-admin and standalone enable switches use the
+shared controller: turning dictation off also stops active microphone capture
+and hides the bar, serialized against concurrent shortcut activation. Windows RegisterHotKey requires a virtual key as well as
 modifiers, so the current registration adapter rejects modifier-only shortcuts.
 This does not claim modifier-only shortcuts are impossible with other APIs.
 If the OS refuses a shortcut, the native window asks the person to choose and
 save another combination. A shortcut conflict is distinct from a microphone or
-model error. Successful history copying remains visible until the next action;
-failed clipboard writes keep their error and never report success.
+model error. Successful history copying shows a two-second toast without replacing Ready;
+failed clipboard writes keep their error and never report success. Microphone,
+clipboard, model, settings, sharing and connection errors have separate messages.
+Native polling preserves the error code, including automatic recording expiry.
+Failures after finishing from the compact bar reveal recovery in the library
+without requesting focus; the error is not left in a hidden bar.
 The standalone window uses a warm neutral light/dark palette without importing
 the hosted admin. Its Dictation page contains model setup or recording controls
 and searchable, date-grouped history. Settings stays reachable in the sidebar;
 General, Privacy and Other apps separate shortcuts, retention and loopback API
-sharing. Empty history disables Delete. Search filters only local transcript
+sharing. Empty history disables Delete; deleting saved history requires an
+explicit confirmation with Cancel focused first. Search filters only local transcript
 text and never sends it to a server.
 
 A separate compact recording window appears without taking keyboard focus.
-It exposes Stop and Cancel while the original target remains selected. The bar
+It exposes labelled Stop and Cancel controls, elapsed recording time and a
+countdown in the final ten seconds of the 55-second limit. The window is
+configured not to take focus; preservation of a real target still needs testing. The bar
 is hidden after completion or cancellation; the main window holds recovery
 errors. Both windows load the same bundled surface and translated catalogue,
 but the recording window's command gate permits only status, settings, record
@@ -177,8 +186,82 @@ until the interface and remaining device flows have been qualified.
 The revised UI's controlled tests include delayed native acknowledgements.
 Action controls disable immediately during a save and recover after the native
 response; a quick second click is not silently discarded while still appearing
-available. Five DOM cases and a rendered journey cover progress/navigation,
+available. Seven DOM cases and a rendered journey cover progress/navigation,
 history search and safe text rendering, clipboard failure, shortcut rejection,
-token hiding and 1020/620/390-pixel layouts. Website instructions describe the
+token hiding, confirmed deletion, timed copy feedback and 1020/620/390-pixel
+layouts, including a dark-mode run. Website instructions describe the
 new sidebar/settings flow in all 41 languages; the desktop UI catalogue covers
 the seven supported admin locales through six language catalogues.
+
+
+## Review fixes and evidence boundaries
+
+The final visual review prompted timed copy feedback, confirmation before
+clearing history, cause-specific recovery messages, consistent manual-paste
+instructions, date-relative history headings and matched privacy/recording cards.
+The recording bar has SVG controls, tooltips and a native elapsed timer; no fake
+waveform is shown. A live level meter and a global Escape cancellation binding
+are not implemented. Shortcut entry remains a text field with a concrete example.
+The shortcut's second press finishes a recording in code; real key delivery is
+still an acceptance item.
+
+Windows snapshot `016ba3ef72cebd69fa7cc70d52bf79ca11cea310`, executable SHA-256
+`de26215059e8a3ee2beab793030ee4d005bf465ee4a439c9d91841f7d7d41d83`, passed
+the native controller regression, eleven DOM/catalogue checks, rendered UI
+journeys and the actual Windows flow. Copy feedback disappeared after two
+seconds with Ready still visible. Cancelling deletion kept history; confirming
+deleted only the public test transcript. The actual model transcribed public
+sample audio through its API. Microphone verification remained start/cancel.
+Screenshots identify these distinct sources of evidence. They do not prove
+speech recognition from the microphone or physical shortcut delivery.
+
+The article omits the phone keyboard paragraph until phone handoff/insertion is
+qualified; the product guide retains the implementation instructions. The old
+rejected native draft is not the repository base and must not be labelled a PR
+Before image. The native page and recording bar are new relative to the actual
+base revision. Only actual Windows captures are selected for native PR evidence;
+interactive preview examples are explicitly fixture data.
+
+
+The updated macOS controller test and Developer ID app build also passed after
+these review fixes, with strict signature verification. This remains a build
+candidate, not notarized distribution or a new microphone acceptance result.
+
+
+Maxis also passed the refreshed admin browser journey and the article at 1280
+and 390 pixels on snapshot `e71cf4625b018d991690b6814bc78ecd786d0300`.
+Website lint/typecheck and their selected prerequisites passed (16 tasks).
+Admin captures use a fixture native bridge; the article captures use the actual
+website component. The final selection remains 15 images, including two base
+comparisons and three actual Windows images. Drafts and reference images are not
+part of the PR evidence count.
+
+
+Voice and audio groups sharing, the shortcut and local history under separate
+shared Section headings, with an explicit active-sharing status. Shortcut help
+matches the native window in all seven admin locales. The shared SectionLabel
+capitalization and existing model-scope control are retained to follow the
+admin design system; those cosmetic review suggestions do not justify a second
+heading or selector implementation. The admin sharing address remains selectable;
+the standalone window also provides Copy address.
+
+
+The grouped Voice and audio controls passed the refreshed admin journey and
+all 50 selected lint/typecheck prerequisite tasks on Maxis at snapshot
+`71d53b66e58eb13080778c69bc0d78ff7c8967c5`. The desktop microphone error uses
+its own catalogue entry, preserving the shared mobile screen's existing
+platform-neutral recovery message.
+
+
+Final desktop recovery candidate: snapshot
+`4bade8cbd52340660ed6da49e371916d7e6d3b23`, Windows executable SHA-256
+`a7b54a79d27708d98bf0f34206711b177084e3342dadd0700296df787c66ee8f`.
+Maxis repeated the actual native flow successfully, including disabling
+local dictation during active microphone capture: recording stopped and the
+compact bar closed. The shared controller owns this operation for both admin
+and standalone commands. Eleven DOM/catalogue checks, the Windows controller
+test and build passed. The final Mac controller test, wrapper compile-only
+check and Developer ID app build also passed; strict signature verification
+passed. The Windows candidate was stopped and its temporary launch task removed.
+The selected native screenshots now come from this candidate. No physical
+hotkey, microphone-to-target insertion or phone acceptance is added by this run.
