@@ -7,20 +7,20 @@ import { isDesktopApp } from '../../../lib/desktop'
 export const NativeDictationControls = () => {
   const { t } = useTranslation('channels')
   const [shortcut, setShortcut] = useState('')
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'native' | 'shortcut' | null>(null)
   useEffect(() => {
     let mounted = true
     void localDictationRequest({ action: 'settings' }).then((value) => {
       if (mounted && value && typeof value === 'object' && 'shortcut' in value && typeof value.shortcut === 'string') {
         setShortcut(value.shortcut)
       }
-    }).catch(() => { if (mounted) setFailed(true) })
+    }).catch(() => { if (mounted) setFailed('native') })
     return () => { mounted = false }
   }, [])
   const act = async (action: 'open' | 'shortcut') => {
-    setFailed(false)
+    setFailed(null)
     try { await localDictationRequest({ action, shortcut }) }
-    catch { setFailed(true) }
+    catch { setFailed(action === 'shortcut' ? 'shortcut' : 'native') }
   }
   return <div className="grid gap-3">
     {isDesktopApp() ? <>
@@ -35,6 +35,6 @@ export const NativeDictationControls = () => {
     </> : null}
     <button type="button" className="admin-button admin-button-secondary justify-self-start" onClick={() => void act('open')}>
       {t('child.voice.local.openNative')}</button>
-    {failed ? <p role="alert">{t('child.voice.local.failed')}</p> : null}
+    {failed ? <p role="alert">{t(failed === 'shortcut' ? 'child.voice.local.shortcutFailed' : 'child.voice.local.nativeFailed')}</p> : null}
   </div>
 }

@@ -48,6 +48,12 @@ changes or permissions prevent insertion. A successful input-event call is not
 proof that the target field accepted text; actual insertion still needs device
 qualification.
 
+Mobile capture has separate ownership from inference. Pending permission and
+native-start callbacks carry a generation; close/background invalidates it.
+Repeated presses cannot create a second capture, and native lifecycle handlers
+stop capture independently of the JavaScript screen. Android workers own their
+audio and stop state, so an old worker cannot clear a newer capture.
+
 The mobile microphone runs only in the foreground containing app. Leaving the
 app cancels capture. Android's IME opens the app via its own explicit deep link,
 then uses `InputConnection.commitText` when a person taps a returned transcript.
@@ -57,7 +63,9 @@ when the OS declines that action. It returns no guessed host URL and uses no
 private selector, responder-chain UIApplication lookup or process identifier.
 The person returns with the system Back control/app switcher and explicitly
 inserts a transcript using `textDocumentProxy`. Secure fields may exclude a
-custom keyboard. Keyboard results are never automatically inserted on reload.
+custom keyboard. With retention disabled, the app still copies the result, but
+the keyboard hides saved suggestions and explains the return-and-Paste flow;
+no hidden transcript transfer table is retained. Keyboard results are never automatically inserted on reload.
 
 ## Qualification and remaining acceptance
 

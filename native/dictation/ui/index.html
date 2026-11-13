@@ -23,11 +23,11 @@ let loaded=false,lastHistory='',serviceOn=false;
 el('service').onclick=()=>{el('token').textContent='';return act('service',{enabled:!serviceOn})};
 el('reveal').onclick=async()=>{try{el('token').textContent=(await invoke('token')).token}catch{el('error').textContent=t[18]}};
 async function refresh(){const [s,p,h]=await Promise.all([invoke('status'),invoke('settings'),invoke('history')]);
- el('status').textContent=t[p.processing?17:p.recording?16:s.phase==='ready'?15:s.phase==='downloading'?19:20];
+ el('status').textContent=t[p.processing?17:p.recording?16:s.phase==='ready'?15:s.phase==='downloading'?19:20]+(s.phase==='downloading'?' '+Math.floor(100*s.downloadedBytes/Math.max(1,s.totalBytes))+'%':'');
  el('download').hidden=!['missing','error'].includes(s.phase);el('record').disabled=!s.enabled||p.processing;el('record').textContent=t[p.recording?3:2];el('cancel').hidden=!p.recording;
  serviceOn=!!s.serviceUrl;el('service').textContent=t[serviceOn?24:23];el('service').disabled=!s.enabled;el('endpoint').textContent=s.serviceUrl||'';el('reveal').hidden=!serviceOn;
  el('enabled').checked=s.enabled;el('enabled').disabled=s.phase!=='ready';el('retain').checked=p.retainHistory;
- if(!loaded){el('shortcut').value=p.shortcut;loaded=true}if(p.shortcutConflict)el('error').textContent=t[18];
+ if(!loaded){el('shortcut').value=p.shortcut;loaded=true}if(p.shortcutConflict||p.captureError)el('error').textContent=t[18];
  const key=JSON.stringify(h);if(key!==lastHistory){lastHistory=key;el('history').replaceChildren(...h.map(row=>{const b=document.createElement('button');b.textContent=row.text;b.onclick=async()=>{await act('copy',{text:row.text});el('status').textContent=t[21]};return b}))}
 }
 async function poll(){try{await refresh()}catch{el('error').textContent=t[18]}setTimeout(poll,800)}poll();

@@ -13,6 +13,7 @@ pub struct NativeDictation {
     shortcut: Mutex<Option<String>>,
     shortcut_error: Mutex<bool>,
     processing: Mutex<bool>,
+    capture_error: Mutex<bool>,
 }
 impl NativeDictation {
     pub fn model(&self, app: &AppHandle) -> Result<Dictation, String> {
@@ -73,10 +74,16 @@ pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
                     let copy = app.clone();
-                    let result =
-                        tauri::async_runtime::spawn_blocking(move || toggle(&copy, false)).await;
+                    let result = tauri::async_runtime::spawn_blocking(move || {
+                        activation(&copy.state::<NativeDictation>(), || toggle(&copy, false))
+                    })
+                    .await;
                     if !matches!(result, Ok(Ok(_))) {
-                        let _ = app.emit("dictation-error", "microphone");
+                        // Join failures also remain visible to the next poll.
+                        *app.state::<NativeDictation>().capture_error.lock().unwrap() = true;
+                        // Persist the error for a newly opened window and ordinary polling.
+                        // Showing without focus preserves the intended destination field.
+                        let _ = show(&app, false);
                     }
                 });
             }
@@ -106,6 +113,15 @@ pub fn initialize(app: &AppHandle) {
             .lock()
             .unwrap() = true;
     }
+}
+fn activation(
+    state: &NativeDictation,
+    run: impl FnOnce() -> Result<Value, String>,
+) -> Result<Value, String> {
+    *state.capture_error.lock().map_err(|_| "runtime")? = false;
+    let result = run();
+    *state.capture_error.lock().map_err(|_| "runtime")? = result.is_err();
+    result
 }
 fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
     let state = app.state::<NativeDictation>();
@@ -172,6 +188,7 @@ pub fn action(
             value["shortcutConflict"] =
                 json!(*state.shortcut_error.lock().map_err(|_| "runtime")?);
             value["recording"] = json!(state.capture.lock().map_err(|_| "runtime")?.is_some());
+            value["captureError"] = json!(*state.capture_error.lock().map_err(|_| "runtime")?);
             value["processing"] = json!(*state.processing.lock().map_err(|_| "runtime")?);
             Ok(value)
         }
@@ -188,7 +205,7 @@ pub fn action(
             model.retain_history(enabled.ok_or("request")?)?;
             model.settings()
         }
-        "record" => toggle(app, false),
+        "record" => activation(&state, || toggle(app, false)),
         "cancel" => {
             state.capture.lock().map_err(|_| "runtime")?.take();
             Ok(json!({}))
@@ -247,4 +264,19 @@ pub fn protocol<R: tauri::Runtime>(
     tauri::http::Response::builder().header("Content-Type", "text/html; charset=utf-8")
         .header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src ipc: http://ipc.localhost")
         .body(include_str!("../ui/index.html").replace("__NESSIE_DICTATION_STRINGS__", include_str!("../ui/strings.json")).into_bytes()).unwrap()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn shortcut_failure_survives_until_the_next_activation() {
+        let state = NativeDictation::default();
+        assert!(activation(&state, || Err("microphone".into())).is_err());
+        // Polling reads this same persisted value, including after window creation.
+        assert!(*state.capture_error.lock().unwrap());
+        assert!(*state.capture_error.lock().unwrap());
+        assert!(activation(&state, || Ok(json!({ "recording": true }))).is_ok());
+        assert!(!*state.capture_error.lock().unwrap());
+    }
 }

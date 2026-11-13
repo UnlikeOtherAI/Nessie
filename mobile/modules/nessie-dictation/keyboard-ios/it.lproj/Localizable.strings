@@ -3,3 +3,4 @@
 "next" = "Tastiera successiva";
 "access" = "Consenti l’accesso completo nelle impostazioni della tastiera per leggere le trascrizioni locali.";
 "open" = "Apri prima l’app e registra una dettatura.";
+"historyOff" = "La cronologia è disattivata. Registra nell’app, torna al campo di testo e usa Incolla. La tastiera non conserva una trascrizione da toccare.";

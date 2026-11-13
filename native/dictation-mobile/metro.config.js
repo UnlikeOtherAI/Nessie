@@ -1,2 +1,3 @@
 const { getDefaultConfig } = require('expo/metro-config')
-module.exports = getDefaultConfig(__dirname)
+const withDictation = require('../../mobile/metro-dictation')
+module.exports = withDictation(getDefaultConfig(__dirname))

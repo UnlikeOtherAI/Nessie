@@ -8,6 +8,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
+import org.json.JSONObject
 import org.json.JSONArray
 import java.io.File
 
@@ -35,10 +37,15 @@ class DictationKeyboard : InputMethodService() {
         val password = variation in listOf(0x81, 0x91, 0xe1, 0x12)
         if (!password) {
             try {
+                val path = File(filesDir, "dictation.sqlite3").absolutePath
+                if (!JSONObject(DictationCore.settings(path)).getBoolean("retainHistory")) {
+                    layout.addView(TextView(this).apply { text = getString(R.string.nessie_history_off) })
+                } else {
                 val rows = JSONArray(DictationCore.history(File(filesDir, "dictation.sqlite3").absolutePath))
                 for (i in 0 until minOf(3, rows.length())) {
                     val text = rows.getJSONObject(i).getString("text")
                     button(text) { currentInputConnection?.commitText(text, 1) }
+                }
                 }
             } catch (_: Exception) { button(getString(R.string.nessie_open)) { } }
         }
