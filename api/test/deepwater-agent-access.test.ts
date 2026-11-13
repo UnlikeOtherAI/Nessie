@@ -19,14 +19,15 @@ import {
 import { getIntegrationPluginManifest } from '../src/services/integration-plugin-manifests.js'
 
 // The bundle is derived from the manifest, never a hard-coded count.
-const names = getIntegrationPluginManifest('deep-water')?.mcp?.tools.map((tool) => tool.name) ?? []
+const tools = getIntegrationPluginManifest('deep-water')?.mcp?.tools ?? []
+const names = tools.map((tool) => tool.name)
 const firstName = names[0]!
 const lastName = names[names.length - 1]!
 
-const projectedEntries = names.map((toolName, index) => ({
+const projectedEntries = tools.map(({ name: toolName, inputSchema }, index) => ({
   id: `registry-${index + 1}`,
   metadata: { requiresExplicitGrant: true },
-  inputSchema: {},
+  inputSchema,
   outputSchema: {},
   toolId: `deep-water:${toolName}`,
   transportConfig: { toolName },
@@ -175,10 +176,11 @@ const agentId = '00000000-0000-4000-8000-000000000012'
 const connectorId = '00000000-0000-4000-8000-000000000013'
 const runId = '00000000-0000-4000-8000-000000000014'
 const channelId = '00000000-0000-4000-8000-000000000015'
-const liveEntries = names.map((toolName, index) => ({
+const liveEntries = tools.map(({ name: toolName, inputSchema }, index) => ({
   description: toolName,
   enabled: true,
   handlerKind: 'mcp',
+  inputSchema,
   id: `00000000-0000-4000-8000-${String(100 + index).padStart(12, '0')}`,
   metadata: { requiresExplicitGrant: true },
   status: 'active',
@@ -255,14 +257,22 @@ const buildAccessPrisma = (
         events.push('projection-read')
         return liveEntries
       },
-      upsert: async ({ where }: any) => {
+      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => {
         registered.push(where.organizationId_scopeKey_toolId.toolId)
         return {}
       },
     },
     toolGrant: {
-      updateMany: async ({ where, data }: any) => { const grant = grants.find((item) => item.toolId === where.toolId); if (!grant) return { count: 0 }; Object.assign(grant, data); return { count: 1 } },
-      create: async ({ data }: any) => { grants.push(data); return data },
+      updateMany: async ({ where, data }: {
+        where: { toolId: string }
+        data: Partial<typeof grants[number]>
+      }) => {
+        const grant = grants.find((item) => item.toolId === where.toolId)
+        if (!grant) return { count: 0 }
+        Object.assign(grant, data)
+        return { count: 1 }
+      },
+      create: async ({ data }: { data: typeof grants[number] }) => { grants.push(data); return data },
     },
   }
   const prisma = {
