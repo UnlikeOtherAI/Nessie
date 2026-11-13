@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Kohalik ingliskeelne dikteerimine",
     "text": [
-      "Avage Nessie rakenduses Haldus → AI-mudelid, et laadida toetatud seadmesse tasuta 663 MB ingliskeelne mudel. Salvestisi töödeldakse seadmes ilma kasutustasuta.",
-      "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsutõendiga; teenus peatub Nessie sulgemisel."
+      "Avage Nessie rakenduses Haldus → AI-mudelid → Hääl ja heli, et laadida toetatud seadmesse tasuta 663 MB ingliskeelne mudel. Salvestisi töödeldakse seadmes ilma kasutustasuta.",
+      "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsuvõtmega; teenus peatub Nessie sulgemisel."
     ]
   },
   "article": {

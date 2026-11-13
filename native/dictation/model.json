@@ -7,27 +7,39 @@
   "files": [
     {
       "name": "decoder.int8.onnx",
-      "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/decoder.int8.onnx",
+      "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/decoder.int8.onnx",
       "bytes": 7257753,
       "sha256": "a5e223392c90e75f8144cdb5eb95af7625db389e39edef2bd1a9c872b3298fe6"
     },
     {
       "name": "encoder.int8.onnx",
-      "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/encoder.int8.onnx",
+      "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/encoder.int8.onnx",
       "bytes": 654040552,
       "sha256": "6716910b7a0833997fec7a410494c995d70124001a0e9b66d6370d6aced577e0"
     },
     {
       "name": "joiner.int8.onnx",
-      "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/joiner.int8.onnx",
+      "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/joiner.int8.onnx",
       "bytes": 1735860,
       "sha256": "869f43f7d24595c55581ad3bf249a935fb8a71389fbdaa7504b9f46f93140f8a"
     },
     {
       "name": "tokens.txt",
-      "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/tokens.txt",
+      "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/tokens.txt",
       "bytes": 8952,
       "sha256": "dc0b4584ab2e4ddbf888425c076c61b736e7356a015250db7d307e6f1a8188ff"
+    },
+    {
+      "name": "LICENSE.pdf",
+      "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/LICENSE.pdf",
+      "bytes": 79005,
+      "sha256": "4d2fb590aa9b30c47f2058bff17291df7fa2aa0c1bd775a20703da9bb267cfab"
+    },
+    {
+      "name": "Notice.txt",
+      "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/Notice.txt",
+      "bytes": 367,
+      "sha256": "b6159133951146f2a83c88a971d329088d60ea0c2e9d1e4fdda9dbaa1eb04d17"
     }
   ]
 }

@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Lokaal dicteren in het Engels",
     "text": [
-      "Open in de Nessie-app Beheer → AI-modellen om een gratis Engels model van 663 MB op een ondersteund apparaat te downloaden. Opnamen worden op het apparaat verwerkt zonder gebruikskosten.",
-      "Tik op de microfoon om te dicteren. De download gaat door nadat je het venster sluit, zolang Nessie open is. Op Mac en Windows kun je andere apps met een toegangstoken de lokale dienst laten gebruiken; de dienst stopt wanneer je Nessie afsluit."
+      "Open in de Nessie-app Beheer → AI-modellen → Spraak en audio om een gratis Engels model van 663 MB op een ondersteund apparaat te downloaden. Opnamen worden op het apparaat verwerkt zonder gebruikskosten.",
+      "Tik op de microfoon om te dicteren. De download gaat door nadat je het venster sluit, zolang Nessie open is. Op Mac en Windows kun je andere apps met een toegangssleutel de lokale dienst laten gebruiken; de dienst stopt wanneer je Nessie afsluit."
     ]
   },
   "article": {

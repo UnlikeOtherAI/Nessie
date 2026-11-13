@@ -84,6 +84,23 @@ try {
     await dialog.getByRole('button', { name: 'Try again', exact: true }).click()
     await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
     await open('ready', 'home')
+    assert.equal(await page.getByRole('button', { name: 'Turn off local dictation', exact: true }).count(), 0)
+    const selectTab = async (name) => {
+      const tab = page.getByRole('tab', { name, exact: true })
+      await tab.or(page.getByRole('button', { name: 'AI model settings', exact: true })).first().waitFor()
+      if (await tab.isVisible()) await tab.click()
+      else {
+        await page.getByRole('button', { name: 'AI model settings', exact: true }).click()
+        await page.getByRole('option', { name, exact: true }).click()
+      }
+    }
+    const historyLength = await page.evaluate(() => history.length)
+    await selectTab('Voice and audio')
+    assert.equal(new URL(page.url()).searchParams.get('tab'), 'audio')
+    assert.equal(await page.evaluate(() => history.length), historyLength)
+    await page.reload()
+    await page.getByRole('button', { name: 'Turn off local dictation', exact: true }).waitFor()
+    assert.equal(await page.getByText('Where models run', { exact: true }).count(), 0)
     await page.getByRole('button', { name: 'Turn off local dictation', exact: true }).click()
     await page.getByText('Local dictation is turned off.', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Turn on local dictation', exact: true }).click()
@@ -99,10 +116,30 @@ try {
       await page.getByRole('button', { name: 'Share with other apps', exact: true }).waitFor()
       assert.equal(await page.getByText('fixture-token-not-a-credential', { exact: true }).count(), 0)
     }
+    // The popup doorway opens the device tab; neither tab unmounting nor
+    // organisation scope changes own the native download's lifetime.
+    await open('missing')
+    await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
+    await page.locator('progress').waitFor()
+    await dialog.getByRole('button', { name: 'Open AI Models', exact: true }).click()
+    assert.equal(new URL(page.url()).pathname, '/admin/models')
+    assert.equal(new URL(page.url()).searchParams.get('tab'), 'audio')
+    await page.locator('progress').waitFor()
+    const tabProgress = Number(await page.locator('progress').getAttribute('value'))
+    await selectTab('Models')
+    await page.locator('progress').waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('progress').count(), 0)
+    await selectTab('Voice and audio')
+    await page.locator('progress').waitFor()
+    assert.ok(Number(await page.locator('progress').getAttribute('value')) >= tabProgress)
+    await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=home&tab=audio&help=0`)
+    await page.getByText('Open Nessie’s native app on a supported device to download the free English model.', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Download free model', exact: true }).count(), 0)
     assert.deepEqual(errors, [])
     await context.close()
   }
-  console.log('Dictation UI: setup, progress after dismissal, ready, insertion, eligibility and settings passed.')
+  console.log('Dictation UI: setup, progress after dismissal and tab changes, insertion, eligibility, sharing and deep links passed.')
 } finally {
   await browser.close()
   await stopProcess(server)

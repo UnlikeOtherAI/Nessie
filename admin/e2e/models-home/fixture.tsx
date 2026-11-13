@@ -11,6 +11,8 @@ import {
   ModelProfilesScreen, type ProfileModelOption, type ProfileRow,
 } from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { ModelsHome } from '../../src/components/features/inference-models/home/ModelsHome'
+import { useModelsTab } from '../../src/components/features/inference-models/home/ModelsTabs'
+import { VoiceAudioHome } from '../../src/components/features/inference-models/home/VoiceAudioHome'
 import type {
   ModelsHomeData, ModelsScope, OwnComputersPolicy, ResidencyPolicy,
 } from '../../src/components/features/inference-models/home/models-home-model'
@@ -181,6 +183,7 @@ const PlanFixture = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) => {
 }
 
 const Fixture = () => {
+  const [modelsTab] = useModelsTab()
   const location = useLocation()
   const navigate = useNavigate()
   const params = new URLSearchParams(location.search)
@@ -238,7 +241,7 @@ const Fixture = () => {
       profiles={profilesFor(params.get('state') === 'first')}
     />
   ) : (
-    <ModelsHome
+    modelsTab === 'audio' ? <VoiceAudioHome /> : <ModelsHome
       data={data}
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
       onOwnComputersChange={(enabled) => setPolicy((current) =>

@@ -77,6 +77,10 @@ not exist for a visitor.
 
 ### Layout
 
+Local dictation model files use immutable `models/<model-id>/<conversion-revision>/`
+folders in the same bucket. They are outside the installer release manifest;
+native clients pin their URLs and hashes. See [model publication](testing/local-dictation.md).
+
 | Address | What it is | Cached for |
 | --- | --- | --- |
 | `/desktop/<version>/<asset>` | One folder per Nessie Desktop version. A published version is never replaced: the publisher refuses a different file under a name that is already there. | A year, immutable |
