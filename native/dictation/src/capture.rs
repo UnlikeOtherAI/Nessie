@@ -69,7 +69,9 @@ impl Capture {
             }
             let _ = result.send(value);
         });
-        started.recv().map_err(|_| "microphone")??;
+        started
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .map_err(|_| "microphone")??;
         Ok(Self {
             stop,
             result: outcome,
