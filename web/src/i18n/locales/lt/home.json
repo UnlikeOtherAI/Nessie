@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Paleiskite ten, kur turi būti jūsų duomenys.",
-        "text": "Įmonių klientai gali talpinti Nessie platformą savo organizacijos infrastruktūroje. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį."
+        "text": "Įmonių klientai gali paleisti Nessie platformą savo organizacijos infrastruktūroje; ją paruošia ir palaiko mūsų komanda. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Failai · jūsų failų saugykla",
           "models": "Modeliai · jūsų pačių DI paskyros"
         },
-        "free": "Nemokamai vidiniam jūsų organizacijos naudojimui"
+        "free": "Paruošia ir palaiko Nessie komanda"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Priegloba įmonėms",
-      "text": "Įmonių klientai gali įdiegti Nessie platformą savo infrastruktūroje. Norėdami prijungti savo kompiuterį, įdiekite Nessie Computer.",
-      "cta": "Prieglobos įmonėms vadovas"
+      "text": "Įmonių klientai gali paleisti Nessie platformą savo infrastruktūroje, o mes ją paruošiame ir palaikome kartu su jais. Parašykite adresu <email/>, kad susitartume. Norėdami prijungti savo kompiuterį, įdiekite Nessie Computer.",
+      "cta": "Susisiekite dėl prieglobos įmonėms"
     },
     "byo": {
       "title": "Naudokite savo DI paskyras",

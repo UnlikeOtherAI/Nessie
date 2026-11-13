@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozšiřte svůj tým o AI zaměstnance",
-    "homeDescription": "Nessie vám dává AI zaměstnance s vlastními e-mailovými adresami a telefonními čísly: obchodní oddělení, které odvede práci za vás, CRM se všemi kanály pro zákazníky, kampaně, podporu v každém jazyce a digitální zaměstnance přímo v softwaru, který už používáte. Evropská alternativa Slacku s možností vlastního hostingu pro firemní zákazníky. Nainstalujte si Nessie Computer a připojte svůj počítač.",
+    "homeDescription": "Nessie vám dává AI zaměstnance s vlastními e-mailovými adresami a telefonními čísly: obchodní oddělení, které odvede práci za vás, CRM se všemi kanály pro zákazníky, kampaně, podporu v každém jazyce a digitální zaměstnance přímo v softwaru, který už používáte. Evropská alternativa Slacku; firemní zákazníci ji mohou provozovat i na vlastní infrastruktuře, s naší podporou. Nainstalujte si Nessie Computer a připojte svůj počítač.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Vyrobeno v EU a místo uložení dat",
       "title": "Vyrobeno v EU a kde jsou vaše data",
-      "summary": "Kde se Nessie vyvíjí, kde jsou uložena vaše data a co řídíte, když ji hostujete sami."
+      "summary": "Kde se Nessie vyvíjí, kde jsou uložena vaše data a co řídí firemní nasazení."
     },
     "contact": {
       "navLabel": "Kontakt",

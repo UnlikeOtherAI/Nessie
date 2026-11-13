@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Razširite svojo ekipo z AI zaposlenimi",
-    "homeDescription": "Nessie vaši ekipi da AI zaposlene z lastnimi e-poštnimi naslovi in telefonskimi številkami: prodajni oddelek, ki opravi predhodno delo, CRM z vsemi komunikacijskimi kanali za stranke, kampanje, podporo v vseh jezikih in digitalne zaposlene v programski opremi, ki jo že uporabljate. Evropska alternativa Slacku, ki poslovnim strankam omogoča lastno gostovanje platforme. Namestite Nessie Computer in povežite svoj računalnik.",
+    "homeDescription": "Nessie vaši ekipi da AI zaposlene z lastnimi e-poštnimi naslovi in telefonskimi številkami: prodajni oddelek, ki opravi predhodno delo, CRM z vsemi komunikacijskimi kanali za stranke, kampanje, podporo v vseh jezikih in digitalne zaposlene v programski opremi, ki jo že uporabljate. Evropska alternativa Slacku; poslovne stranke jo lahko poganjajo tudi na lastni infrastrukturi, z našo podporo. Namestite Nessie Computer in povežite svoj računalnik.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Izdelano v EU in lokacija podatkov",
       "title": "Izdelano v EU in kje so vaši podatki",
-      "summary": "Kje je Nessie izdelan, kje so vaši podatki in kaj nadzirate, če ga gostite sami."
+      "summary": "Kje je Nessie izdelan, kje so vaši podatki in kaj nadzira namestitev za podjetja."
     },
     "contact": {
       "navLabel": "Stik",

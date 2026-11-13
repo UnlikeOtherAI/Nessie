@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Développez votre équipe avec des employés IA",
-    "homeDescription": "Nessie dote votre équipe d’employés IA avec leur propre adresse e-mail et numéro de téléphone : un service commercial qui prospecte, un CRM avec tous les canaux clients, des campagnes, une assistance dans toutes les langues et des employés numériques intégrés aux logiciels que vous utilisez déjà. Une alternative européenne à Slack, avec hébergement sur site pour les entreprises. Installez Nessie Computer pour connecter votre propre machine.",
+    "homeDescription": "Nessie dote votre équipe d’employés IA avec leur propre adresse e-mail et numéro de téléphone : un service commercial qui prospecte, un CRM avec tous les canaux clients, des campagnes, une assistance dans toutes les langues et des employés numériques intégrés aux logiciels que vous utilisez déjà. Une alternative européenne à Slack ; les entreprises clientes peuvent aussi l’exploiter sur leur propre infrastructure, avec notre accompagnement. Installez Nessie Computer pour connecter votre propre machine.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Fabriqué dans l’UE et résidence des données",
       "title": "Fabriqué dans l’UE, et là où vivent vos données",
-      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez lorsque vous l’hébergez vous-même."
+      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez dans un déploiement d’entreprise."
     },
     "contact": {
       "navLabel": "Contact",

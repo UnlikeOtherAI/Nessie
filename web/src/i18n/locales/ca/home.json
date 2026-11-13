@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Executa’l on han de viure les teves dades.",
-        "text": "Les empreses poden allotjar la plataforma Nessie a la infraestructura de la seva organització. Instal·la Nessie Computer per connectar el teu ordinador."
+        "text": "Les empreses poden executar la plataforma Nessie a la infraestructura de la seva organització, amb la posada en marxa i el suport del nostre equip. Instal·la Nessie Computer per connectar el teu ordinador."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Fitxers · el teu espai d’emmagatzematge",
           "models": "Models · els teus propis comptes d’IA"
         },
-        "free": "Gratis per a l’ús intern de la teva organització"
+        "free": "Posada en marxa i suport de l’equip de Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Allotjament empresarial",
-      "text": "Les empreses poden desplegar la plataforma Nessie a la seva pròpia infraestructura. Per connectar el teu ordinador, instal·la Nessie Computer.",
-      "cta": "Guia d’allotjament empresarial"
+      "text": "Les empreses poden executar la plataforma Nessie a la seva pròpia infraestructura; la posem en marxa i la mantenim amb elles. Escriu a <email/> per acordar-ho. Per connectar el teu ordinador, instal·la Nessie Computer.",
+      "cta": "Contacta amb nosaltres sobre l’allotjament empresarial"
     },
     "byo": {
       "title": "Porta els teus propis comptes d’IA",

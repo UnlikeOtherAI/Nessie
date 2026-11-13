@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fás do fhoireann le fostaithe intleachta shaorga",
-    "homeDescription": "Tugann Nessie fostaithe intleachta saorga do d’fhoireann, le seoltaí ríomhphoist agus uimhreacha gutháin dá gcuid féin: roinn díolacháin a dhéanann an obair ullmhúcháin, CRM le gach cainéal custaiméara, feachtais, tacaíocht i ngach teanga agus fostaithe digiteacha sna bogearraí a úsáideann tú cheana. Malairt Eorpach ar Slack é, le féinóstáil do chustaiméirí fiontair. Suiteáil Nessie Computer chun do mheaisín féin a nascadh.",
+    "homeDescription": "Tugann Nessie fostaithe intleachta saorga do d’fhoireann, le seoltaí ríomhphoist agus uimhreacha gutháin dá gcuid féin: roinn díolacháin a dhéanann an obair ullmhúcháin, CRM le gach cainéal custaiméara, feachtais, tacaíocht i ngach teanga agus fostaithe digiteacha sna bogearraí a úsáideann tú cheana. Malairt Eorpach ar Slack é; is féidir le custaiméirí fiontair é a rith ar a mbonneagar féin freisin, lenár dtacaíocht. Suiteáil Nessie Computer chun do mheaisín féin a nascadh.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Déanta san AE agus áit chónaithe sonraí",
       "title": "Déanta san AE, agus cá bhfuil do shonraí",
-      "summary": "Cá dtógtar Nessie, cá bhfuil do shonraí, agus cad a rialaíonn tú nuair a óstálann tú féin é."
+      "summary": "Cá dtógtar Nessie, cá bhfuil do shonraí, agus cad a rialaíonn imscaradh fiontair."
     },
     "contact": {
       "navLabel": "Teagmháil",

@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Mexxih fejn għandha tgħix id-dejta tiegħek.",
-        "text": "Il-klijenti enterprise jistgħu jospitaw il-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tagħhom. Installa Nessie Computer biex tqabbad il-magna tiegħek."
+        "text": "Il-klijenti enterprise jistgħu jmexxu l-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tagħhom, stabbilita u appoġġjata mit-tim tagħna. Installa Nessie Computer biex tqabbad il-magna tiegħek."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Fajls · il-bucket tal-ħażna tiegħek",
           "models": "Mudelli · il-kontijiet tal-AI tiegħek"
         },
-        "free": "B’xejn għall-użu intern tal-organizzazzjoni tiegħek"
+        "free": "Stabbilit u appoġġjat mit-tim ta’ Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Hosting għall-klijenti enterprise",
-      "text": "Il-klijenti enterprise jistgħu jinstallaw il-pjattaforma Nessie fuq l-infrastruttura tagħhom stess. Biex tqabbad il-magna tiegħek, installa Nessie Computer.",
-      "cta": "Gwida għall-hosting enterprise"
+      "text": "Il-klijenti enterprise jistgħu jmexxu l-pjattaforma Nessie fuq l-infrastruttura tagħhom stess, u aħna nistabbilixxuha u nappoġġjawha magħhom. Ikteb lil <email/> biex tirranġa. Biex tqabbad il-magna tiegħek, installa Nessie Computer.",
+      "cta": "Ikkuntattjana dwar hosting enterprise"
     },
     "byo": {
       "title": "Ġib il-kontijiet tal-AI tiegħek",

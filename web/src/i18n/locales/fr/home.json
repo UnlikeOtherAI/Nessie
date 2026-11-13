@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Hébergez-le là où vos données doivent vivre.",
-        "text": "Les entreprises peuvent héberger la plateforme Nessie sur l’infrastructure de leur organisation. Installez Nessie Computer pour connecter votre propre machine."
+        "text": "Les entreprises peuvent exploiter la plateforme Nessie sur l’infrastructure de leur organisation, mise en place et accompagnée par notre équipe. Installez Nessie Computer pour connecter votre propre machine."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Fichiers · votre espace de stockage",
           "models": "Modèles · vos propres comptes IA"
         },
-        "free": "Gratuit pour l’usage interne de votre organisation"
+        "free": "Mis en place et accompagné par l’équipe Nessie"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Hébergement pour les entreprises",
-      "text": "Les entreprises peuvent déployer la plateforme Nessie sur leur propre infrastructure. Pour connecter votre machine, installez Nessie Computer.",
-      "cta": "Guide d’hébergement pour les entreprises"
+      "text": "Les entreprises peuvent exploiter la plateforme Nessie sur leur propre infrastructure ; nous la mettons en place et l’accompagnons avec elles. Écrivez à <email/> pour en convenir. Pour connecter votre machine, installez Nessie Computer.",
+      "cta": "Nous contacter pour l’hébergement d’entreprise"
     },
     "byo": {
       "title": "Apportez vos propres comptes IA",

@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Darbiniet tur, kur jūsu datiem jāatrodas.",
-        "text": "Uzņēmumu klienti var mitināt Nessie platformu savas organizācijas infrastruktūrā. Lai pievienotu savu datoru, instalējiet Nessie Computer."
+        "text": "Uzņēmumu klienti var darbināt Nessie platformu savas organizācijas infrastruktūrā; to uzstāda un atbalsta mūsu komanda. Lai pievienotu savu datoru, instalējiet Nessie Computer."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Faili · jūsu krātuve",
           "models": "Modeļi · jūsu paša MI konti"
         },
-        "free": "Bez maksas jūsu organizācijas iekšējai lietošanai"
+        "free": "Uzstāda un atbalsta Nessie komanda"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Uzņēmumu mitināšana",
-      "text": "Uzņēmumu klienti var izvietot Nessie platformu savā infrastruktūrā. Lai pievienotu savu datoru, instalējiet Nessie Computer.",
-      "cta": "Uzņēmumu mitināšanas ceļvedis"
+      "text": "Uzņēmumu klienti var darbināt Nessie platformu savā infrastruktūrā, un mēs to uzstādām un atbalstām kopā ar viņiem. Lai vienotos, rakstiet uz <email/>. Lai pievienotu savu datoru, instalējiet Nessie Computer.",
+      "cta": "Sazinieties par uzņēmumu mitināšanu"
     },
     "byo": {
       "title": "Izmantojiet savus MI kontus",

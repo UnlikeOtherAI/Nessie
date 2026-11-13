@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — 用 AI 员工壮大你的团队",
-    "homeDescription": "Nessie 为你的团队配备拥有独立电子邮箱和电话号码的 AI 员工：负责跑腿的销售部门、涵盖所有客户渠道的 CRM、营销活动、多语言客服，以及嵌入你现有软件中的数字员工。这是一款欧洲版 Slack 替代品，企业客户可自行托管 Nessie 平台。安装 Nessie Computer 可连接你自己的设备。",
+    "homeDescription": "Nessie 为你的团队配备拥有独立电子邮箱和电话号码的 AI 员工：负责跑腿的销售部门、涵盖所有客户渠道的 CRM、营销活动、多语言客服，以及嵌入你现有软件中的数字员工。这是一款欧洲版 Slack 替代品；企业客户也可在自己的基础设施上运行，并获得我们的支持。安装 Nessie Computer 可连接你自己的设备。",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "欧盟制造与数据驻留",
       "title": "欧盟制造，你的数据存放何处",
-      "summary": "Nessie 的开发地点、你的数据存放位置，以及你自行托管时可以掌控的内容。"
+      "summary": "Nessie 的开发地点、你的数据存放位置，以及企业部署可以掌控的内容。"
     },
     "contact": {
       "navLabel": "联系",

@@ -42,7 +42,7 @@ const DEMO_CONFIG: WebsiteChatPublicConfig = {
     theme: 'light',
     label: 'Ask us anything',
     title: 'Nessie support',
-    welcome: 'Hi! Ask about plans, self-hosting or anything in the docs. Our assistant answers right away and a person steps in when needed.',
+    welcome: 'Hi! Ask about plans, enterprise hosting or anything in the docs. Our assistant answers right away and a person steps in when needed.',
     poweredBy: true,
     language: 'auto',
   },

@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Aja sitä siellä, missä datasi kuuluu olla.",
-        "text": "Yritysasiakkaat voivat ylläpitää Nessie-alustaa organisaationsa infrastruktuurissa. Yhdistä oma koneesi asentamalla Nessie Computer."
+        "text": "Yritysasiakkaat voivat ajaa Nessie-alustaa organisaationsa infrastruktuurissa, ja tiimimme asentaa ja tukee sen. Yhdistä oma koneesi asentamalla Nessie Computer."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Tiedostot · oma tallennustilasi",
           "models": "Mallit · omat tekoälytilisi"
         },
-        "free": "Ilmainen organisaatiosi sisäiseen käyttöön"
+        "free": "Nessie-tiimin asentama ja tukema"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Yritysasiakkaiden ylläpito",
-      "text": "Yritysasiakkaat voivat ottaa Nessie-alustan käyttöön omassa infrastruktuurissaan. Yhdistä oma koneesi asentamalla Nessie Computer.",
-      "cta": "Yritysasiakkaiden ylläpito-opas"
+      "text": "Yritysasiakkaat voivat ajaa Nessie-alustaa omassa infrastruktuurissaan, ja me asennamme ja tuemme sen heidän kanssaan. Kirjoita osoitteeseen <email/> sopiaksesi siitä. Yhdistä oma koneesi asentamalla Nessie Computer.",
+      "cta": "Ota yhteyttä yritysylläpidosta"
     },
     "byo": {
       "title": "Tuo omat tekoälytilisi",
