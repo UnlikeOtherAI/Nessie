@@ -1,3 +1,4 @@
+import { SiteAgentLoading } from '../components/shared/SiteAgentLoading'
 import { connectSiteAgentFrame, type SiteAgentFrameTransport } from '@nessie/site-agent-browser'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,8 +51,8 @@ export const SiteAgentHostEmbedPage = ({
       </SiteAgentHostChatController> : <SiteAgentChat assistantName={assistantName} onReconnect={retry}
           presentation={presentation}
           hostTransport={transport} />}
-    </SiteAgentProvider> : <div className="mt-auto grid gap-3">
-      <p role={failed ? 'alert' : 'status'}>{t(failed ? 'siteAgent.connectionRefused' : 'siteAgent.connecting')}</p>
+    </SiteAgentProvider> : <div className={failed ? 'mt-auto grid gap-3' : 'flex min-h-0 flex-1'}>
+      {failed ? <p role="alert">{t('siteAgent.connectionRefused')}</p> : <SiteAgentLoading />}
       {failed ? <button className="admin-button admin-button-secondary min-h-11" type="button"
         onClick={retry}>{t('siteAgent.retry')}</button> : null}
     </div>}

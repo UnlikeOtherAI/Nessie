@@ -264,3 +264,12 @@ The reproducible browser and backend verification is described in
 
 HTTP source custody, explicit legacy repair and current identity boundaries follow
 [Dashboard source authority](dashboard-source-authority.md).
+
+## Project dashboard discovery
+
+The project Dashboards page and Overview reuse `DashboardPreviewTile`, which
+renders the live scaled dashboard and opens its existing detail route.
+The project menu's Dashboards disclosure lists that project's dashboards only,
+reads them while expanded, preserves its expanded state, and offers retry on
+read failure. Creation and deletion invalidate the existing project list query,
+so both the preview grid and the menu update together.

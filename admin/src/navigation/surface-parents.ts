@@ -31,9 +31,9 @@ export const toCompanyConnections = (): SurfaceParent => ({
   label: 'Back to Company connections',
   pathname: '/admin/connections',
 })
-export const toOrganizationSecurity = (): SurfaceParent => ({
+export const toOrganizationSecurity = (tab: 'audit' | 'programs'): SurfaceParent => ({
   label: 'Back to Security',
-  pathname: '/admin/security',
+  pathname: `/admin/security?tab=${tab}`,
 })
 export const toToolRegistry = (): SurfaceParent => ({
   label: 'Back to Tool registry',
@@ -51,7 +51,7 @@ export const toConnectedAccounts = (): SurfaceParent => ({
 })
 export const toSettingsSecurity = (): SurfaceParent => ({
   label: 'Back to Security',
-  pathname: '/settings/security',
+  pathname: '/settings/security?tab=programs',
 })
 export const toStatus = (): SurfaceParent => ({
   label: 'Back to Status',

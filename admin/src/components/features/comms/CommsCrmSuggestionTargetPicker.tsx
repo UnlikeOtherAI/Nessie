@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClientRecordReferenceSchema, type CommsContactSummary, type CommsCrmSuggestion } from '@nessie/schemas'
@@ -42,7 +43,7 @@ export const CommsCrmSuggestionTargetPicker = ({ contact, disabled, onChoose, pi
   const personObjectId = catalog.data?.mapping?.objects.person
   const businessObjectId = catalog.data?.mapping?.objects.business
   if (authorities.isPending || (authority && catalog.isPending)) {
-    return <span className="text-xs text-[color:var(--tx3)]">{t('crmSuggestions.targetLoading')}</span>
+    return <Skeleton label={t('crmSuggestions.targetLoading')} variant="list" />
   }
   if (authorities.isError || catalog.isError) {
     return (

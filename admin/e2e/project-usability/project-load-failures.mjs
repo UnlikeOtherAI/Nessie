@@ -112,7 +112,7 @@ export const exerciseProjectLoadFailures = async ({
     const destinationLayer = page
       .locator('[data-phone-navigation-layer="current"][data-phone-navigation-route="projects:project"]')
     await destinationLayer.waitFor()
-    await destinationLayer.getByText('Loading boards…', { exact: true }).waitFor()
+    await destinationLayer.getByRole('status', { name: 'Loading boards…', exact: true }).waitFor()
     assert.equal(
       await destinationLayer.getByText(sourceTask.title, { exact: true }).count(),
       0,

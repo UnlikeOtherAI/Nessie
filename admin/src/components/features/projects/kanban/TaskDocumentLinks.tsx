@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -13,7 +14,7 @@ export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit
   const open = useOpenRoute()
   const [error, setError] = useState<string>()
   return <div className="grid min-w-0 gap-1" data-testid="task-document-links">
-    {links.isLoading ? <p className="text-sm text-[color:var(--tx3)]">{t('taskDocuments.loading')}</p> : null}
+    {links.isLoading ? <Skeleton label={t('taskDocuments.loading')} variant="list" /> : null}
     {links.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
       {t('taskDocuments.loadLinksError')}{' '}
       <button className="underline" onClick={() => void links.refetch()} type="button">{t('taskDocuments.retry')}</button>

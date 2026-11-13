@@ -46,7 +46,8 @@ export const SiteAgentHostIdentityForm = ({ id }: { id: string }) => {
   const { t } = useTranslation('siteAgents')
   const query = useSiteAgentHostIdentity(id)
   return <Section title={t('hostIdentityTitle')}>
-    <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('loadError')}>
+    <QueryState query={query} loadingVariant="detail"
+      loadingLabel={t('loading')} errorLabel={t('loadError')}>
       {() => <Editor key={query.data?.revision ?? 'new'} id={id} current={query.data ?? null} />}
     </QueryState>
   </Section>

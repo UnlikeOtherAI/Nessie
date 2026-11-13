@@ -36,7 +36,7 @@
         "<strong>Naujausi</strong> — tai, ką jūs ir jūsų komanda neseniai redagavote, naujausi pirmi.",
         "<strong>Bendrinami su manimi</strong> — dokumentai, kuriais su jumis tiesiogiai pasidalino kiti. Šalia esantis skaičius juos suskaičiuoja.",
         "<strong>Mano dokumentai</strong> — jūsų pačių dokumentai. Juos mato tik jūs ir tie, su kuriais jais bendrinate.",
-        "<strong>Projektai</strong> — po vieną aplanką kiekvienam projektui, kuriame esate. Jį mato visi projekto nariai.",
+        "<strong>Projektai</strong> — po vieną aplanką kiekvienam projektui, kuriame esate. Jį mato visi projekto nariai. Organizacijos savininkai ir administratoriai taip pat gali skaityti pasirinktos komandos projektų aplankus neprisijungę prie projekto.",
         "<strong>Agentai</strong> — dokumentai, kuriuos saugo kiekvienas agentas. Juos gali skaityti asmenys, galintys matyti agentą.",
         "<strong>Erdvės</strong> — bendri aplankai žmonių grupei, pavyzdžiui vienas visai įmonei."
       ]

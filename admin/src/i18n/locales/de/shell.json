@@ -312,6 +312,8 @@
     "insights": "Analysen",
     "docs": "Dokumente",
     "dashboards": "Dashboards",
+    "expandDashboards": "Dashboards anzeigen",
+    "collapseDashboards": "Dashboards ausblenden",
     "executors": "Computer",
     "settings": "Einstellungen",
     "withCount": "{{label}} ({{total}})",

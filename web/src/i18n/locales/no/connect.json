@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Se og koble fra det du har koblet til",
-    "body": "Hver tilkoblet app er listet i Nessie under <strong>Innstillinger › Sikkerhet › Programmer innlogget som deg</strong>, med hva den får lov til, hvilke team den når, og når den sist ble brukt. Tilbakekall avslutter den med en gang. En eier i organisasjonen ser alle koblinger i organisasjonen, og kan slå av tilkobling helt, under <strong>Admin › Sikkerhet › Programmer innlogget som personer</strong>."
+    "body": "Hver tilkoblet app er listet i Nessie under <strong>Innstillinger › Sikkerhet › Nessie MCP</strong>, med hva den får lov til, hvilke team den når, og når den sist ble brukt. Tilbakekall avslutter den med en gang. En eier i organisasjonen ser alle koblinger i organisasjonen, og kan slå av tilkobling helt, under <strong>Admin › Sikkerhet › Nessie MCP</strong>. Tilgangsnøkler finnes på den første fanen under Sikkerhet."
   },
   "trouble": {
     "heading": "Hvis noe går galt",

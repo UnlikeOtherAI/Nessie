@@ -36,7 +36,7 @@
         "<strong>Posljednje</strong> — ono što ste vi i vaš tim najnovije uređivali, najnovije prvo.",
         "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi direktno podijelili. Broj pored toga ih broji.",
         "<strong>Moji dokumenti</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svako s kim ih podijelite.",
-        "<strong>Projekti</strong> — po jedna fascikla za svaki projekat u kojem ste. Svi u projektu je vide.",
+        "<strong>Projekti</strong> — po jedna fascikla za svaki projekat u kojem ste. Svi u projektu je vide. Vlasnici i administratori organizacije mogu čitati i fascikle projekata u odabranom timu bez pridruživanja projektu.",
         "<strong>Agenti</strong> — dokumenti koje čuva svaki agent. Osobe koje mogu vidjeti agenta mogu ih čitati.",
         "<strong>Prostori</strong> — zajedničke fascikle za grupu osoba, na primjer jedna za cijelu kompaniju."
       ]

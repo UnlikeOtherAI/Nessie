@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",
-    "body": "Elke gekoppelde app staat in Nessie vermeld onder <strong>Instellingen › Beveiliging › Programma’s die als jou zijn aangemeld</strong>, met wat ze mogen doen, welke teams ze bereiken en wanneer ze voor het laatst zijn gebruikt. Intrekken beëindigt de verbinding meteen. Een eigenaar van de organisatie ziet elke verbinding in de organisatie, en kan koppelen helemaal uitschakelen onder <strong>Admin › Beveiliging › Programma’s die als personen zijn aangemeld</strong>."
+    "body": "Elke gekoppelde app staat in Nessie vermeld onder <strong>Instellingen › Beveiliging › Nessie MCP</strong>, met wat ze mogen doen, welke teams ze bereiken en wanneer ze voor het laatst zijn gebruikt. Intrekken beëindigt de verbinding meteen. Een eigenaar van de organisatie ziet elke verbinding in de organisatie, en kan koppelen helemaal uitschakelen onder <strong>Admin › Beveiliging › Nessie MCP</strong>. Toegangssleutels staan op het eerste tabblad van Beveiliging."
   },
   "trouble": {
     "heading": "Als er iets misgaat",

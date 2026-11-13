@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -20,7 +21,6 @@ import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 import { Notice } from '../../components/primitives/Notice'
-import { TeamOpeningCard } from '../../components/primitives/TeamOpeningCard'
 import { createApiClient } from '../../lib/api-client'
 import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
@@ -249,7 +249,9 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
 
 const HostResolutionPending = () => {
   const { t } = useTranslation('shell')
-  return <TeamOpeningCard message={t('loadingTeam')} />
+  return <main className="min-h-screen bg-[color:var(--main)] p-6">
+    <Skeleton label={t('loadingTeam')} variant="detail" />
+  </main>
 }
 
 /** Keep a known tenant’s sign-in doorway reachable after a bounded wait. */

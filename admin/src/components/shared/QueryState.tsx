@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import i18n from '../../i18n/i18n'
+import { Skeleton, type SkeletonVariant } from '../primitives/Skeleton'
 
 /**
  * The structural minimum a caller must hand over: whether the fetch is in
@@ -25,11 +26,8 @@ type QueryStateProps = {
    */
   children: () => ReactNode
   /**
-   * Vertical rhythm only. The alignment, the text scale, the two tones and
-   * the Retry affordance are not negotiable — those are what drifted. Padding
-   * is not drift: `py-8` in a list column and `py-6` in a detail panel that
-   * swaps with a `py-6` empty state are two correct answers to two questions,
-   * and forcing one would misalign a state against the panel it replaces.
+   * Spacing shared by loading, error and empty states. Choose padding that
+   * matches the content this state replaces.
    */
   className?: string
   /**
@@ -42,31 +40,11 @@ type QueryStateProps = {
   errorLabel: string
   isEmpty?: boolean
   loadingLabel: string
+  loadingVariant?: SkeletonVariant
   query: QueryStateSource
 }
 
-/**
- * One loading line, one error block, one empty line.
- *
- * The triad was hand-spelled on every surface that fetches a list, and the
- * three states had drifted apart independently: the colour token was written
- * both `[var(--tx3)]` and `[color:var(--tx3)]` (identical CSS — tidiness, not
- * a bug), the ellipsis was sometimes three dots, and the *recovery* varied
- * most — an inline Retry here, "Please refresh." there, and on `/dashboards`
- * no error state at all, so a failed fetch rendered as an empty list.
- *
- * The recovery is the reason this is one component rather than a convention:
- * "the fetch failed" and "there is nothing here" are different facts with
- * different next moves, and a surface that cannot tell them apart lies to the
- * person reading it. Every state that goes through here offers the same way
- * out.
- *
- * **It is not a home for every state that happens to be a sentence.** A
- * surface whose loading state is a skeleton frame, whose error is a titled
- * block with a call to action, or whose empty state is a card with a button,
- * is answering a different question and keeps its own markup. Growing this
- * component to swallow those would make it a switch over its call sites.
- */
+/** Shared skeleton loading, error/retry and empty states for asynchronous content. */
 export const QueryState = ({
   children,
   className = 'py-8',
@@ -74,12 +52,15 @@ export const QueryState = ({
   errorLabel,
   isEmpty = false,
   loadingLabel,
+  loadingVariant = 'list',
   query,
 }: QueryStateProps) => {
   const line = (tone: string) => [className, 'text-center text-sm', tone].join(' ')
 
   if (query.isLoading) {
-    return <div className={line('text-[color:var(--tx3)]')}>{loadingLabel}</div>
+    return (
+      <Skeleton className={`${className} w-full`} label={loadingLabel} variant={loadingVariant} />
+    )
   }
 
   if (query.isError) {

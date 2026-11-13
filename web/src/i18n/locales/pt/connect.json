@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Ver e desligar o que ligou",
-    "body": "Cada aplicação ligada aparece no Nessie em <strong>Definições › Segurança › Programas com sessão iniciada como você</strong>, com o que pode fazer, as equipas que alcança e quando foi usada pela última vez. Revogar termina-a de imediato. Um proprietário da organização vê todas as ligações da organização e pode desativar por completo a ligação, em <strong>Admin › Segurança › Programas com sessão iniciada por pessoas</strong>."
+    "body": "Cada aplicação ligada aparece no Nessie em <strong>Definições › Segurança › Nessie MCP</strong>, com o que pode fazer, as equipas que alcança e quando foi usada pela última vez. Revogar termina-a de imediato. Um proprietário da organização vê todas as ligações da organização e pode desativar por completo a ligação, em <strong>Admin › Segurança › Nessie MCP</strong>. As chaves de acesso estão no primeiro separador de Segurança."
   },
   "trouble": {
     "heading": "Se algo correr mal",

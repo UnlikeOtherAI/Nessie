@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HubSpotSyncConfig, HubSpotSyncRun as SyncRunRecord } from '@nessie/schemas'
@@ -122,7 +123,7 @@ export const SyncRun = ({
         </FormActions>
       ) : null}
       {items.isLoading && review ? (
-        <p className="text-sm text-[color:var(--tx2)]">{t('review.loading')}</p>
+        <Skeleton label={t('review.loading')} variant="list" />
       ) : null}
       {items.isError && review ? (
         <FormError>{t(syncFailureKey(syncErrorCode(items.error)))}</FormError>

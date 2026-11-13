@@ -25,7 +25,7 @@ export const LocalAttachmentPreview = ({ blob, kind, filename, fallback }: {
   }, [blob, kind])
   const ready = source?.blob === blob ? source : null
   if (kind === 'unsupported' || failed) return fallback
-  return <QueryState loadingLabel={t('textPreview.loading')} errorLabel={t('textPreview.unavailable')}
+  return <QueryState loadingVariant="detail" loadingLabel={t('textPreview.loading')} errorLabel={t('textPreview.unavailable')}
     query={{ isLoading: !ready, isError: false, refetch: () => setFailed(false) }}>
     {() => kind === 'text' ? <div className="w-full">
       {blob.size > 512 * 1024 ? <p className="p-4 text-sm">{t('textPreview.truncated')}</p> : null}

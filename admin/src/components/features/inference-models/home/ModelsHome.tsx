@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { AGENT_MODEL_TIERS, type ModelResidencySettings } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -172,7 +173,7 @@ export const ModelsHome = ({
               title={t('residency.title')}
             >
               {residency.state === 'loading' ? (
-                <p className="text-sm text-[color:var(--tx3)]" role="status">{t('rows.loading')}</p>
+                <Skeleton label={t('rows.loading')} variant="list" />
               ) : residency.state === 'failed' ? (
                 <Notice role="alert" size="sm" tone="danger">{residency.message}</Notice>
               ) : fixed ? (

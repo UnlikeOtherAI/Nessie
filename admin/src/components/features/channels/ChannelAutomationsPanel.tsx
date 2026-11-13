@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
@@ -137,7 +138,7 @@ export const ChannelAutomationsPanel = ({ channelId }: { channelId: string }) =>
   const templateNameById = new Map(templates.map((template) => [template.id, template.name]))
 
   if (isLoading) {
-    return <div className="p-5 text-sm text-[color:var(--tx3)]">{t('child.automation.loading')}</div>
+    return <Skeleton className="p-5" label={t('child.automation.loading')} variant="list" />
   }
 
   if (installations.length === 0) {
