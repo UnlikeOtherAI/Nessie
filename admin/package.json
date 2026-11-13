@@ -458,7 +458,9 @@
     "test:e2e:board-columns": "node e2e/board-columns/run.mjs",
     "test:ui:board-settings": "node scripts/run-tests.mjs ui test/task-types.test.ts",
     "test:e2e:board-research": "node e2e/agent-triggers/board-research-run.mjs",
-    "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts"
+    "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts",
+    "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
+    "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

@@ -13,6 +13,15 @@ export const installDictationFixture = () => {
     totalBytes: 663043117, error: null, serviceUrl: null,
   }
   let started = 0
+  const fetchOriginal = window.fetch.bind(window)
+  window.fetch = (input, init) => {
+    if (String(input).includes('/api/voice/capability')) {
+      return Promise.resolve(new Response(JSON.stringify({ data: { available: false } }), {
+        headers: { 'Content-Type': 'application/json' },
+      }))
+    }
+    return fetchOriginal(input, init)
+  }
   Object.assign(window, {
     __nessieLocalDictation: true,
     ReactNativeWebView: { postMessage: (raw: string) => {

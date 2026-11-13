@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
+import { chromium } from 'playwright-core'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const output = path.resolve(process.env.DICTATION_EVIDENCE_DIR ?? '../.artifacts/local-dictation/screenshots')
+await assertFreshServersAvailable()
+const server = await startAdmin({ reuseExisting: false })
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+})
+try {
+  await mkdir(output, { recursive: true })
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, permissions: ['microphone'] })
+    const page = await context.newPage()
+    page.setDefaultTimeout(45_000)
+    page.setDefaultNavigationTimeout(120_000)
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    // No real credentials or hosted service in this fixture.
+    await page.route('**/api/voice/capability', (route) => route.fulfill({
+      json: { data: { available: false } },
+    }))
+    const open = async (state, pageName = 'dictation') => page.goto(
+      `${ADMIN_URL}/e2e/models-home/index.html?page=${pageName}&dictation=${state}&help=0`,
+    )
+    await open('missing')
+    await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Download free model', exact: true }).waitFor()
+    await page.screenshot({ path: path.join(output, `first-use-${width}.png`) })
+    await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
+    await page.getByText(/Downloading ·/u).waitFor()
+    const before = await page.locator('progress').getAttribute('value')
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+    await page.getByText(/Downloading ·/u).waitFor()
+    assert.ok(Number(await page.locator('progress').getAttribute('value')) >= Number(before))
+    await page.screenshot({ path: path.join(output, `downloading-${width}.png`) })
+    await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
+    await page.screenshot({ path: path.join(output, `ready-${width}.png`) })
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+    await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).waitFor()
+    // Wait for actual synthetic AudioWorklet samples, not an arbitrary recording fixture.
+    await page.waitForFunction(() => document.querySelector('[aria-label*="1 second"]'))
+    await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).click()
+    await page.waitForFunction(() => document.querySelector('textarea')?.value === 'Meet me tomorrow at ten.')
+    assert.equal(await page.getByRole('textbox').inputValue(), 'Meet me tomorrow at ten.')
+    await open('unsupported')
+    await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+    await page.getByText(/does not meet the local model/u).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Download free model', exact: true }).count(), 0)
+    await page.screenshot({ path: path.join(output, `unsupported-${width}.png`) })
+    await open('ready', 'home')
+    await page.getByRole('button', { name: 'Turn off local dictation', exact: true }).click()
+    await page.getByText('Local dictation is turned off.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Use local dictation', exact: true }).click()
+    await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
+    await page.screenshot({ path: path.join(output, `settings-${width}.png`), fullPage: true })
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  console.log('Dictation UI: setup, progress after dismissal, ready, insertion, eligibility and settings passed.')
+} finally {
+  await browser.close()
+  await stopProcess(server)
+}

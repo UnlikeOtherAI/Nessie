@@ -317,6 +317,7 @@ const Shell = (): React.JSX.Element => {
     flushExternalAuthDelivery()
   }
 
+  const dictationDocument = useRef(0)
   const onMessage = (event: WebViewMessageEvent): void => {
     let msg: NativeShellMessage
     try {
@@ -334,7 +335,10 @@ const Shell = (): React.JSX.Element => {
     }
     if (msg.type === 'nessie:dictation') {
       if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
-        void handleDictationMessage(msg, runScript)
+        const document = dictationDocument.current
+        void handleDictationMessage(msg, (script) => {
+          if (dictationDocument.current === document) runScript(script)
+        })
       }
       return
     }
@@ -451,6 +455,7 @@ const Shell = (): React.JSX.Element => {
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            dictationDocument.current += 1
             kelpie.retire()
             fileExporter.retire()
             linkSharer.retire()
