@@ -64,7 +64,8 @@ dbTest('a missing empty instruction is restored exactly as a new canonical versi
     role: 'working_rules', runId: run.id, versionId: f.version.id } })
   await f.prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: f.org.id,
     versionId: f.version.id, scopeType: 'project', scopeId: f.project.id } })
-  await assert.rejects(f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution), ReferencedAttachmentError)
+  await assert.rejects(f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution),
+    ReferencedAttachmentError)
   await f.loseBytes(f.version.attachmentId!)
   await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true })
   const restored = await readCanonicalAgentCore(f.prisma, f.files, f.input)
