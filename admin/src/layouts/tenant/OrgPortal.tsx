@@ -1,3 +1,5 @@
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -176,6 +178,7 @@ export const OrgPortal = ({
                     fit="contain" background="var(--accent-soft)" color="var(--accent)"
                     fallback={{ kind: 'initials', text: identityInitials(team.label) }} />
                   <span className="signin-team-text"><span className="signin-team-label">{team.label}</span></span>
+                  <FontAwesomeIcon aria-hidden="true" className="signin-team-chevron" icon={faChevronRight} />
                 </button>
               </li>
             ))}
