@@ -7,8 +7,12 @@ export type { DictationStatus } from '../../../../native/dictation/contract'
 const EVENT = 'nessie:dictation-result'
 type BridgeWindow = Window & {
   __nessieLocalDictation?: boolean
+  __nessieNativeDictationControls?: boolean
   ReactNativeWebView?: { postMessage: (message: string) => void }
 }
+export const hasNativeDictationControls = (): boolean =>
+  (window as BridgeWindow).__nessieNativeDictationControls === true
+
 export const hasLocalDictation = (): boolean => (window as BridgeWindow).__nessieLocalDictation === true
 
 export const localDictationRequest = async (request: DictationRequest): Promise<unknown> => {

@@ -1,0 +1,98 @@
+import AVFoundation
+import ExpoModulesCore
+import UIKit
+
+public class NessieDictationModule: Module {
+    private var storage: NDStorage?
+    private var engine: AVAudioEngine?
+    private var pcm = Data()
+    private let lock = NSLock()
+    private var timer: DispatchWorkItem?
+
+    private func database() throws -> NDStorage {
+        if let storage { return storage }
+        let group = Bundle.main.object(forInfoDictionaryKey: "NessieDictationAppGroup") as? String
+        let root: URL
+        if let group {
+            guard let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
+                throw NSError(domain: "dictation.app-group", code: 1)
+            }
+            root = shared
+        } else {
+            root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        guard let value = NDStorage(path: root.appendingPathComponent("dictation.sqlite3").path, readOnly: false) else {
+            throw NSError(domain: "dictation.storage", code: 1)
+        }
+        storage = value
+        return value
+    }
+    public func definition() -> ModuleDefinition {
+        Name("NessieDictation")
+        AsyncFunction("request") { (action: String, value: String) -> String in
+            guard let result = try self.database().request(action, value: value) else {
+                throw NSError(domain: "dictation.core", code: 1)
+            }
+            return result
+        }.runOnQueue(.main)
+        AsyncFunction("copy") { (text: String) in UIPasteboard.general.string = text }.runOnQueue(.main)
+        AsyncFunction("startRecording") { (promise: Promise) in
+            AVAudioSession.sharedInstance().requestRecordPermission { granted in
+                DispatchQueue.main.async {
+                    guard granted else { promise.reject("microphone", "Microphone permission required"); return }
+                    do { try self.start(); promise.resolve(nil) }
+                    catch { self.stop(); promise.reject("microphone", "Microphone unavailable") }
+                }
+            }
+        }.runOnQueue(.main)
+        AsyncFunction("stopRecording") { () -> String in
+            self.stop()
+            self.lock.lock(); defer { self.lock.unlock() }
+            let value = self.pcm.base64EncodedString(); self.pcm.removeAll()
+            return value
+        }.runOnQueue(.main)
+        AsyncFunction("cancelRecording") {
+            self.stop(); self.lock.lock(); self.pcm.removeAll(); self.lock.unlock()
+        }.runOnQueue(.main)
+    }
+    private func start() throws {
+        guard engine == nil else { throw NSError(domain: "dictation.busy", code: 1) }
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.record, mode: .measurement)
+        try session.setActive(true)
+        let engine = AVAudioEngine()
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        guard let target = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16000,
+                                         channels: 1, interleaved: true),
+              let converter = AVAudioConverter(from: format, to: target) else {
+            throw NSError(domain: "dictation.audio", code: 1)
+        }
+        lock.lock(); pcm.removeAll(); lock.unlock()
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
+            let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16000 / format.sampleRate + 32)
+            guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
+            var supplied = false
+            var error: NSError?
+            converter.convert(to: output, error: &error) { _, status in
+                if supplied { status.pointee = .noDataNow; return nil }
+                supplied = true; status.pointee = .haveData; return buffer
+            }
+            guard error == nil, let bytes = output.int16ChannelData?[0] else { return }
+            self.lock.lock(); defer { self.lock.unlock() }
+            let count = min(Int(output.frameLength) * 2, max(0, 55 * 16000 * 2 - self.pcm.count))
+            self.pcm.append(UnsafeRawPointer(bytes).assumingMemoryBound(to: UInt8.self), count: count)
+        }
+        self.engine = engine
+        try engine.start()
+        let timer = DispatchWorkItem { [weak self] in self?.stop() }
+        self.timer = timer
+        DispatchQueue.main.asyncAfter(deadline: .now() + 55, execute: timer)
+    }
+    private func stop() {
+        timer?.cancel(); timer = nil
+        engine?.stop(); engine?.inputNode.removeTap(onBus: 0); engine = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+}

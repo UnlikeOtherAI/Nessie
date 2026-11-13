@@ -896,7 +896,11 @@
         "setupFailed": "Místní diktování se nepodařilo nastavit. Zkontrolujte připojení k internetu a volné místo a zkuste to znovu.",
         "retry": "Zkusit znovu",
         "endpointLabel": "Aplikace posílají zvuk na adresu:",
-        "done": "Hotovo"
+        "done": "Hotovo",
+        "openNative": "Otevřít diktování a historii",
+        "shortcut": "Globální zkratka",
+        "saveShortcut": "Uložit zkratku",
+        "shortcutHelp": "K modifikátorům přidejte písmeno, číslo nebo mezerník. Samotné Control+Shift není podporováno."
       }
     },
     "shareThisReply": "Sdílet tuto odpověď",

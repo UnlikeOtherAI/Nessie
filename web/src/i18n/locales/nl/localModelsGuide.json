@@ -208,7 +208,8 @@
     "title": "Lokaal dicteren in het Engels",
     "text": [
       "Open in de Nessie-app Beheer → AI-modellen → Spraak en audio om een gratis Engels model van 663 MB op een ondersteund apparaat te downloaden. Opnamen worden op het apparaat verwerkt zonder gebruikskosten.",
-      "Tik op de microfoon om te dicteren. De download gaat door nadat je het venster sluit, zolang Nessie open is. Op Mac en Windows kun je andere apps met een toegangssleutel de lokale dienst laten gebruiken; de dienst stopt wanneer je Nessie afsluit."
+      "Tik op de microfoon om te dicteren. De download gaat door nadat je het venster sluit, zolang Nessie open is. Op Mac en Windows kun je andere apps met een toegangssleutel de lokale dienst laten gebruiken; de dienst stopt wanneer je Nessie afsluit.",
+      "Open in Stem en audio het dicteren en de geschiedenis om op te nemen of een transcript te kopiëren. De geschiedenis blijft op dit apparaat en kan worden verwijderd. Schakel op uw telefoon het Nessie-toetsenbord in via de systeeminstellingen. Neem op in de app, keer terug met Terug of de appkiezer en tik op een transcript in het toetsenbord om het in te voegen. Op iOS deelt volledige toegang lokale transcripten; het toetsenbord kan de microfoon niet gebruiken."
     ]
   },
   "article": {

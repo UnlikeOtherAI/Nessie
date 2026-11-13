@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nessie Dictation",
+  "version": "0.1.0",
+  "identifier": "com.unlikeotherai.dictation.desktop",
+  "build": {
+    "frontendDist": "../dictation/ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "capabilities": [
+        "dictation"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "publisher": "UnlikeOtherAI",
+    "shortDescription": "Free local English dictation. No account required.",
+    "icon": [
+      "../../desktop/src-tauri/icons/icon.png",
+      "../../desktop/src-tauri/icons/icon.icns",
+      "../../desktop/src-tauri/icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "15.0",
+      "infoPlist": "Info.plist",
+      "entitlements": "Entitlements.plist"
+    }
+  }
+}

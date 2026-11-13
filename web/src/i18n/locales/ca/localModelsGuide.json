@@ -208,7 +208,8 @@
     "title": "Dictat local en anglès",
     "text": [
       "A l’aplicació Nessie, obre Administració → Models d’IA → Veu i àudio per baixar un model gratuït en anglès de 663 MB en un dispositiu compatible. Les gravacions es processen al dispositiu sense costos d’ús.",
-      "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb una clau d’accés; el servei s’atura en sortir de Nessie."
+      "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb una clau d’accés; el servei s’atura en sortir de Nessie.",
+      "A Veu i àudio, obriu el dictat i l’historial per gravar o copiar una transcripció. L’historial es queda en aquest dispositiu i es pot suprimir. Al telèfon, activeu el teclat Nessie als ajustos del sistema. Graveu a l’app, torneu amb Enrere o el selector d’apps i toqueu una transcripció al teclat per inserir-la. A iOS, l’accés complet comparteix transcripcions locals; el teclat no pot fer servir el micròfon."
     ]
   },
   "article": {

@@ -28,7 +28,8 @@
     "security": {
       "csp": null,
       "capabilities": [
-        "default"
+        "default",
+        "dictation"
       ]
     }
   },
@@ -60,24 +61,43 @@
     "macOS": {
       "minimumSystemVersion": "15.0",
       "signingIdentity": null,
-      "frameworks": ["./resources/kelpie/NessieKelpie.framework"]
+      "frameworks": [
+        "./resources/kelpie/NessieKelpie.framework"
+      ]
     },
     "windows": {
       "wix": {
         "language": {
-          "en-US": { "localePath": "./windows/wix/locales/en-US.wxl" },
-          "cs-CZ": { "localePath": "./windows/wix/locales/cs-CZ.wxl" },
-          "de-DE": { "localePath": "./windows/wix/locales/de-DE.wxl" },
-          "fr-FR": { "localePath": "./windows/wix/locales/fr-FR.wxl" },
-          "it-IT": { "localePath": "./windows/wix/locales/it-IT.wxl" },
-          "es-ES": { "localePath": "./windows/wix/locales/es-ES.wxl" }
+          "en-US": {
+            "localePath": "./windows/wix/locales/en-US.wxl"
+          },
+          "cs-CZ": {
+            "localePath": "./windows/wix/locales/cs-CZ.wxl"
+          },
+          "de-DE": {
+            "localePath": "./windows/wix/locales/de-DE.wxl"
+          },
+          "fr-FR": {
+            "localePath": "./windows/wix/locales/fr-FR.wxl"
+          },
+          "it-IT": {
+            "localePath": "./windows/wix/locales/it-IT.wxl"
+          },
+          "es-ES": {
+            "localePath": "./windows/wix/locales/es-ES.wxl"
+          }
         }
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "languages": [
-          "English", "Czech", "German", "French", "Italian", "Spanish"
+          "English",
+          "Czech",
+          "German",
+          "French",
+          "Italian",
+          "Spanish"
         ],
         "displayLanguageSelector": true,
         "customLanguageFiles": {

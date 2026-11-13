@@ -782,7 +782,7 @@
     },
     "@nessie/mobile#typecheck": {
       "dependsOn": ["^typecheck"], "outputs": [],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/model.json"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/**"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],

@@ -208,7 +208,8 @@
     "title": "Lokalno diktiranje na engleskom",
     "text": [
       "U aplikaciji Nessie otvorite Administracija → AI modeli → Glas i zvuk i preuzmite besplatni engleski model od 663 MB na podržani uređaj. Snimci se obrađuju na uređaju bez naknade za korištenje.",
-      "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dozvoliti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog ključa; usluga se zaustavlja kada zatvorite Nessie."
+      "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dozvoliti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog ključa; usluga se zaustavlja kada zatvorite Nessie.",
+      "U odjeljku Glas i zvuk otvorite diktiranje i historiju da snimite ili kopirate transkript. Historija ostaje na ovom uređaju i može se izbrisati. U sistemskim postavkama telefona omogućite tastaturu Nessie. Snimite u aplikaciji, vratite se dugmetom Nazad ili prebacivačem aplikacija i dodirnite transkript na tastaturi da ga umetnete. Na iOS-u puni pristup dijeli lokalne transkripte; tastatura ne može koristiti mikrofon."
     ]
   },
   "article": {

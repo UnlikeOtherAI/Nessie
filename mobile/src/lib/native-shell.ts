@@ -45,6 +45,7 @@ export const createNativePushSurfaceClientId = (): string => {
 // loads so it can send `comms` directly to shells that have the sixth tab.
 export const nativeShellInfoScript = (info: NativeShellInfo): string => `
 window.__nessieLocalDictation = true;
+window.__nessieNativeDictationControls = true;
 window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}, bottomInset: ${
   JSON.stringify(info.bottomInset)
 }, tabletToolbar: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet')}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
