@@ -63,7 +63,7 @@
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."
     ],
     "assistant": "Beiðnin þín birtist í samtali Persónulega aðstoðarmannsins þíns sem þín eigin skilaboð, og aðstoðarmaðurinn svarar þar. Aðstoðarmaðurinn þarf tiltækt líkan áður en hann getur ræst Codex; ef valin staðbundin vél svarar ekki skaltu opna Stillingar → Gerð hjá aðstoðarmanninum og laga tenginguna. Ef hún þarfnast samþykkis þíns fyrst segir glugginn það og tengir á samtalið. Ef Codex fór ekki í gang segir glugginn hvers vegna, og aðstoðarmaðurinn útskýrir það í samtalinu.",
-    "before": "Persónulegi aðstoðarmaðurinn þinn þarf að vera leyfður á tölvunni: á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á honum. Ef <strong>Ný seta</strong> vantar segir síðan í staðinn hvers vegna — til dæmis að tölvan er ótengd eða í bið, eða að Codex er ekki sett upp á henni."
+    "before": "Persónulegi aðstoðarmaðurinn þinn þarf að vera leyfður á tölvunni: á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á honum. Ef <strong>Ný seta</strong> vantar segir síðan í staðinn hvers vegna — til dæmis að tölvan er ótengd eða í bið, eða að Codex er ekki sett upp á henni. Fyrir tölvu sem var tengd áður skaltu opna Stjórnun → Tölvur og staðfesta að hún sé þín ef beðið er um það. Þetta gerir nýjar forritunarlotur mögulegar án þess að veita aðgang að varðveittri sögu."
   },
   "answer": {
     "title": "Svaraðu því sem seta spyr um",

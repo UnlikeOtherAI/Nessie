@@ -747,7 +747,9 @@
       "clientsWrite": "In Klienten arbeiten",
       "clientsSend": "Kunden schreiben",
       "separator": ", ",
-      "websiteTools": "Website-Werkzeuge"
+      "websiteTools": "Website-Werkzeuge",
+      "codingSessionsRead": "Programmiergespräche lesen",
+      "codingSessionsExecute": "Programmierarbeiten steuern"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -830,6 +832,14 @@
       "website_tools": {
         "label": "Website-Werkzeuge verwenden",
         "detail": "Registrierte Websites über gehostete Browser lesen und bedienen, die Sie steuern dürfen. Seitenaktionen können Website-Daten ändern oder löschen. Dies gewährt weder einen Browser noch eine Anmeldung."
+      },
+      "coding_sessions_read": {
+        "label": "Programmiergespräche lesen",
+        "detail": "Programmiergespräche und freigegebene Dateien auf verbundenen Computern lesen. Der Zugriff auf jedes Gespräch wird separat geprüft."
+      },
+      "coding_sessions_execute": {
+        "label": "Programmierarbeiten steuern",
+        "detail": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
       }
     },
     "revokedAt": "widerrufen {{date}}",

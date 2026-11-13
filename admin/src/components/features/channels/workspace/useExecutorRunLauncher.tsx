@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
-import { ExecutorRunLauncherDialog } from '../../executors/ExecutorRunLauncherDialog'
 import type { AgentRecord } from '../../../../lib/api-client'
+
+const ExecutorRunLauncherDialog = lazy(() => import('../../executors/ExecutorRunLauncherDialog')
+  .then(module => ({ default: module.ExecutorRunLauncherDialog })))
 
 type ExecutorRunLauncherInput = {
   agents: AgentRecord[]
@@ -26,7 +28,7 @@ export const useExecutorRunLauncher = ({
 
   return {
     dialog: open ? (
-      <ExecutorRunLauncherDialog
+      <Suspense fallback={null}><ExecutorRunLauncherDialog
         agents={agents}
         initialContent={initialContent}
         onClose={() => setOpen(false)}
@@ -34,7 +36,7 @@ export const useExecutorRunLauncher = ({
         open
         projectId={projectId}
         threadId={threadId}
-      />
+      /></Suspense>
     ) : null,
     // What a launch of local apps leaves behind in this conversation, for the
     // person who launched it; the server answers everyone else with nothing.

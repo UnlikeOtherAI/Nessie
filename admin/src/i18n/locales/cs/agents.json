@@ -842,6 +842,10 @@
         "label": "Počítače",
         "description": "Párování a ovládání počítačů, na kterých se spouští místní práce."
       },
+      "coding-sessions": {
+        "label": "Relace programování",
+        "description": "Čtení a ovládání relací programování."
+      },
       "dashboards": {
         "label": "Nástěnky",
         "description": "Vytváření a prohlížení nástěnek a jejich widgetů."

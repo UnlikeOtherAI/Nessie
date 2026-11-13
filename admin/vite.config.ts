@@ -95,6 +95,7 @@ export default defineConfig(({ command, mode }) => {
   const includeChannelDecisionsFixture = env.NESSIE_CHANNEL_DECISIONS_E2E_FIXTURE === '1'
   const includeExecutorLocalMcpFixture = env.NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE === '1'
   const includeExecutorPairingFixture = env.NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE === '1'
+  const includeExecutionIssuerFixture = env.NESSIE_EXECUTION_ISSUER_E2E_FIXTURE === '1'
   const includeAgentPairingFixture = env.NESSIE_AGENT_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
@@ -211,6 +212,7 @@ export default defineConfig(({ command, mode }) => {
     || includeEmailSignaturesFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
+    || includeExecutionIssuerFixture
     || includeExecutorDetailFixture
     || includeComputersHomeFixture
     || includeExecutorRunLauncherFixture
@@ -314,6 +316,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeExecutorPairingFixture ? {
             executorPairing: resolve(__dirname, 'e2e/executor-pairing/index.html'),
+          } : {}),
+          ...(includeExecutionIssuerFixture ? {
+            executionIssuer: resolve(__dirname, 'e2e/execution-issuer/index.html'),
           } : {}),
           ...(includeExecutorDetailFixture ? {
             executorDetail: resolve(__dirname, 'e2e/executor-detail/index.html'),

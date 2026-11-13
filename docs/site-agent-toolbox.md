@@ -263,6 +263,11 @@ behavior; it is not evidence of a real UOA charge or Jev classification.
 
 ## Current WebMCP index and reviewed guidance
 
+Coding-session page tools reuse this registry and the existing native-session
+view/action transport. Their [coverage and qualification record](testing/session-webmcp.md)
+distinguishes authored native operations from the still-unbound T3 catalog,
+history, secret-reference and resource operations; no full session parity is claimed.
+
 Every inspection rebuilds a bounded current-page capability index. It combines
 the SDK's closed page tools, root-scoped UI owner registrations, and same-document
 native WebMCP definitions when the browser implements discovery. The first-party

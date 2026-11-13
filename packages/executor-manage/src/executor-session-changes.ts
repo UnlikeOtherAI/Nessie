@@ -6,7 +6,7 @@ import {
   type ExecutorCodingSessionStatus, type ExecutorSessionPendingSummary, type WsScope,
 } from '@nessie/schemas'
 
-import { sessionPending, sessionWatcherWhere } from './executor-session-access.js'
+import { sessionPending, sessionGrantWhere } from './executor-session-access.js'
 
 type Tx = Prisma.TransactionClient
 
@@ -94,7 +94,7 @@ type Client = PrismaClient | Prisma.TransactionClient
  * The local teams a computer is visible in: the one its pairing fixed (by its
  * local id or its UOA team id), or for an older connection its sharing team
  * or project's team — the same references `executorInSelectedTeamWhere` reads.
- * Each is still checked by `sessionWatcherWhere` before anyone is addressed.
+ * Each is still checked by `sessionGrantWhere` before anyone is addressed.
  */
 export const executorCandidateTeamIds = async (
   prisma: Client,
@@ -117,9 +117,10 @@ export const executorCandidateTeamIds = async (
 }
 
 /**
- * Who may watch one session, each in the team they would watch it from: the
- * pairing owner and the people it is shared with, filtered by exactly the
- * predicate every session read applies. Nobody else is ever addressed.
+ * Internal routing candidates, restricted to this session's product grants.
+ * A machine report holds no recipient's human proof. The receiving replica
+ * must re-admit each connection with canReadExecutorSession before delivery;
+ * these stable ids never assert UOA membership or permit disclosure themselves.
  */
 export const executorSessionAudience = async (
   prisma: Client, executorId: string, sessionId: string,
@@ -140,7 +141,7 @@ export const executorSessionAudience = async (
   const watchers: Array<{ userId: string; teamId: string }> = []
   for (const teamId of await executorCandidateTeamIds(prisma, executor)) {
     for (const userId of people) {
-      const where = await sessionWatcherWhere(prisma, { userId, organizationId: executor.organizationId, teamId })
+      const where = await sessionGrantWhere(prisma, { userId, organizationId: executor.organizationId, teamId })
       if (await prisma.executorHostSession.count({ where: { AND: [where, { executorId, sessionId }] } })) {
         watchers.push({ userId, teamId })
       }
@@ -172,7 +173,7 @@ export const publishExecutorSessionChanges = async (
       pending: change.pending, updatedAt: change.updatedAt,
     })
     const scopes: WsScope[] = audience.watchers.map((watcher) => ({
-      kind: 'user', organizationId: parseOrganizationId(audience.organizationId),
+      kind: 'executor_session', organizationId: parseOrganizationId(audience.organizationId),
       userId: parseUserId(watcher.userId), teamId: parseTeamId(watcher.teamId),
     }))
     for (let start = 0; start < scopes.length; start += SCOPES_PER_PUBLISH) {

@@ -196,13 +196,14 @@ test('a terminal command receipt cannot be replaced by a different result', asyn
 test('a late terminal receipt can resolve an unknown outcome without changing its digest', async () => {
   const result = { success: true }
   const state: Record<string, unknown> = {
-    binding: { executorId },
+    binding: { executorId, operationKey: 'sandbox.stop' },
     state: 'unknown_outcome',
   }
   const prisma = {
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {
+      findFirst: async () => state,
       findUnique: async () => state,
       update: async ({ data }: { data: Record<string, unknown> }) => {
         Object.assign(state, data)
@@ -235,6 +236,7 @@ test('a terminal receipt that wins the timeout lock is returned instead of unkno
   let updateEntered!: () => void
   const updateStarted = new Promise<void>((resolve) => { updateEntered = resolve })
   const prisma = {
+    executorCommand: { findUnique: async () => state },
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => {
       let transactionRelease: (() => void) | undefined
       const tx = {
@@ -248,6 +250,7 @@ test('a terminal receipt that wins the timeout lock is returned instead of unkno
           return 1
         },
         executorCommand: {
+          findFirst: async () => state,
           findUnique: async () => state,
           update: async ({ data }: { data: Record<string, unknown> }) => {
             updateEntered()
@@ -309,6 +312,7 @@ test('a failed browser receipt terminalizes only its exact active session', asyn
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {
+      findFirst: async () => state,
       findUnique: async () => state,
       update: async () => state,
     },
@@ -356,6 +360,7 @@ test('an exited coding receipt moves only its exact session to attention', async
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {
+      findFirst: async () => state,
       findUnique: async () => state,
       update: async () => state,
     },

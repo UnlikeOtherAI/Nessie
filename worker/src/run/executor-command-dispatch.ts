@@ -284,7 +284,8 @@ export const createExecutorCommandDispatch = (input: {
   try {
     // Abort may have happened while the creation transaction was committing.
     if (options.signal?.aborted) cancel()
-    result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, created.expiresAt, options.signal)
+    result = await waitForExecutorCommandResult(prisma, encryptionSecret, commandId, created.expiresAt,
+      options.signal, input.actorContext)
     if (result?.code === EXECUTOR_COMMAND_CANCELLED_RESULT.code) {
       // The API can recover Stop/Pause before the worker's one-second watch
       // fires. That receipt is still an interruption, not a completed failed

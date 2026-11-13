@@ -1,4 +1,5 @@
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import type { SessionFilesTransport } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import type {
   DeepCrmMcpIdentityService,
@@ -7,6 +8,7 @@ import type {
   LedgerIdentityService,
   DecisionModelClient,
   ModelClient,
+  UoaOrgRequestDeps,
 } from '@nessie/runtime'
 import type { CaptureConfig } from '@nessie/memory'
 import type { LifecycleState } from '../lifecycle.js'
@@ -34,10 +36,14 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  * inlined in `index.ts`. Behaviour is unchanged.
  */
 export type RouteDeps = ServerContext & {
+  /** Unbound until the canonical signed T3 resource broker is integrated. */
+  sessionFilesTransport?: SessionFilesTransport
   prisma: PrismaClient
   deepCrmRosterTransport?: DeepCrmAnnounceDeps['rosterTransport']
   personDisplays: LivePersonDisplayResolver
   uoaIdentityDirectory: UoaIdentityDirectory
+  /** Application-owned transport for pairing/step-up UOA requests, never request input. */
+  executorAuthorityTransport?: UoaOrgRequestDeps
   /**
    * This server's own shutdown state, read by the health routes: once a drain
    * starts, `/api/health/ready` answers 503 and the load balancer stops sending

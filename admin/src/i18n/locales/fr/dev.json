@@ -272,6 +272,44 @@
     "earlier_one": "{{count}} demande précédente",
     "earlier_other": "{{count}} demandes précédentes"
   },
+  "detail": {
+    "checkDelivery": "Vérifier la réception",
+    "draftNotSaved": "Le message n’a pas été envoyé car sa copie de récupération n’a pas pu être enregistrée. Autorisez le stockage du site et saisissez les secrets dans les champs prévus à cet effet.",
+    "activity": "Activité",
+    "inherited": "Issu d’un travail précédent",
+    "loading": "Chargement…",
+    "loadItem": "Charger l’élément complet",
+    "earlier": "Charger les activités précédentes",
+    "historyFailed": "Cet historique n’a pas pu être chargé. Réessayez.",
+    "historyUnavailable": "L’historique précédent n’est pas accessible avec cette connexion.",
+    "bodyUnavailable": "L’élément complet n’est pas accessible avec cette connexion.",
+    "requestUnavailable": "Vous ne pouvez pas répondre à cette demande T3 via cette connexion.",
+    "viewerUnavailable": "Cet élément nécessite un lecteur compatible.",
+    "step": {
+      "pending": "En attente",
+      "running": "En cours",
+      "completed": "Terminé"
+    },
+    "unavailable": {
+      "source_conflict": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "source_unavailable": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "capture_incomplete": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "retained_read_unbound": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "client_unbound": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "gateway_unbound": "Cette session T3 ne peut pas encore être lue via cette connexion.",
+      "offline": "Cet ordinateur est hors ligne. Réessayez quand il sera reconnecté.",
+      "authority_expired": "L’accès à cette session T3 a expiré. Réessayez pour vérifier l’accès."
+    },
+    "readOnly": "Vous pouvez lire cette session T3. Cette connexion ne permet pas de faire des modifications ni de répondre.",
+    "state": {
+      "empty": "En attente de l’historique T3…",
+      "cached": "L’historique T3 enregistré est affiché pendant la reconnexion.",
+      "synchronizing": "Connexion à T3…",
+      "live": "Suivi de l’activité T3.",
+      "deleted": "Cette session T3 n’est plus disponible."
+    },
+    "loadWork": "Charger les détails du travail"
+  },
   "notice": {
     "approval": "{{program}} attend votre validation",
     "question": "{{program}} a une question pour vous",

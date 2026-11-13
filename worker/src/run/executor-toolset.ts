@@ -75,6 +75,8 @@ const codingBridgeNames = (descriptor: unknown): ReadonlySet<string> => {
 }
 
 export type ExecutorToolset = {
+  /** Original T3 finite tools use their own catalog group and current authorized actor. */
+  t3Tools?: import('./execute/run-t3-tools.js').RunT3Tools
   machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string> }>
   /**
    * The first-class coding-session tools, when this run is offered them
@@ -152,6 +154,7 @@ export const buildExecutorToolset = async (
         // Who the binding was made for, and whose machine it is: the coding
         // tools are offered only to a private executor's pairing owner.
         candidateHandleDigest: true,
+        originalOwnerGeneration: true,
         executorId: true,
         executor: { select: { label: true, pairingOwnerUserId: true, scopeKind: true } },
         id: true,
@@ -186,6 +189,7 @@ export const buildExecutorToolset = async (
     prisma,
     bindings,
     mcpCallToolId !== undefined && input.agentToolPolicy?.[mcpCallToolId] === true,
+    input.actorContext,
   )
   const codingOperationKeys = new Set(['coding.launch', 'coding.observe', 'workspace.review', 'sandbox.stop'])
   const browserBindings = bindings.filter((binding) => (

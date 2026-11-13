@@ -63,7 +63,7 @@
       "Dialoog näitab <strong>Codexi käivitamine kohas …</strong> ja avab seejärel seansi. Saada järelpäringuid, vajuta <strong>Katkesta</strong>, et peatada käik, ja <strong>Sulge</strong>, et seanss lõpetada, nagu iga teise seansi puhul."
     ],
     "assistant": "Sinu päring ilmub sinu isikliku assistendi vestlusse sinu enda sõnumina ja assistent vastab seal. Assistent vajab enne Codexi käivitamist saadaolevat mudelit; kui tema valitud kohalik host on võrguühenduseta, ava assistendi Seaded → Mudel ja paranda ühendus. Kui see vajab esmalt sinu luba, ütleb dialoog seda ja viitab vestlusele. Kui Codex ei käivitunud, ütleb dialoog, miks, ja assistent selgitab seda vestluses.",
-    "before": "Sinu isikliku assistendi tuleb arvutis lubada: arvuti lehel ava <strong>Agendid</strong> ja lülita ta sisse. Kui <strong>Uus seanss</strong> puudub, ütleb leht selle asemel, miks — näiteks et arvuti on võrguühenduseta või peatatud või et Codexit seal pole seadistatud."
+    "before": "Sinu isikliku assistendi tuleb arvutis lubada: arvuti lehel ava <strong>Agendid</strong> ja lülita ta sisse. Kui <strong>Uus seanss</strong> puudub, ütleb leht selle asemel, miks — näiteks et arvuti on võrguühenduseta või peatatud või et Codexit seal pole seadistatud. Varem ühendatud arvuti puhul ava Haldus → Arvutid ja kinnita küsimise korral, et arvuti kuulub sulle. See lubab uusi programmeerimisseansse, kuid ei anna juurdepääsu säilitatud ajaloole."
   },
   "answer": {
     "title": "Vasta sellele, mida seanss küsib",

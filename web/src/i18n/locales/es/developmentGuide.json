@@ -63,7 +63,7 @@
       "El diálogo muestra <strong>Iniciando Codex en …</strong>, y luego abre la sesión. Envía seguimientos, pulsa <strong>Interrumpir</strong> para detener un turno y <strong>Cerrar</strong> para terminar la sesión, como con cualquier otra."
     ],
     "assistant": "Tu solicitud aparece en la conversación de tu Personal Assistant como un mensaje tuyo, y el asistente responde allí. El asistente necesita un modelo disponible antes de poder iniciar Codex; si el equipo local que ha elegido está sin conexión, abre Ajustes → Modelo del asistente para reparar la conexión. Si antes necesita tu aprobación, el diálogo lo indica y enlaza con la conversación. Si Codex no se inició, el diálogo indica el motivo y el asistente lo explica en la conversación.",
-    "before": "Tu Personal Assistant debe tener permiso en el ordenador: en la página del ordenador, abre <strong>Agentes</strong> y actívalo. Si falta <strong>Nueva sesión</strong>, la página indica el motivo en su lugar —por ejemplo, que el ordenador está sin conexión o en pausa, o que Codex no está configurado en él—."
+    "before": "Tu Personal Assistant debe tener permiso en el ordenador: en la página del ordenador, abre <strong>Agentes</strong> y actívalo. Si falta <strong>Nueva sesión</strong>, la página indica el motivo en su lugar —por ejemplo, que el ordenador está sin conexión o en pausa, o que Codex no está configurado en él—. Si el ordenador se conectó anteriormente, abre Administración → Ordenadores y confirma que es tuyo cuando se te pida. Esto permite nuevas sesiones de programación sin dar acceso al historial conservado."
   },
   "answer": {
     "title": "Responde a lo que pregunta una sesión",

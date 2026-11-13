@@ -4,7 +4,8 @@ import {
   createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization,
   type UoaOrgRequestDeps, type UoaDelegatedIdentitySettings,
 } from '@nessie/runtime'
-import { ExecutorError, EXECUTOR_ERROR_CODES, type PairingClaimAuthority } from '@nessie/executor-manage'
+import { ExecutorError, EXECUTOR_ERROR_CODES, prepareExecutorAssignmentActor,
+  type PairingClaimAuthority } from '@nessie/executor-manage'
 import type { AuthorizedActionContext, ExecutorPairingOptions, UoaSessionIdentity } from '@nessie/schemas'
 import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
 
@@ -97,6 +98,7 @@ export const executorPairingAuthority = async (
 export const pairingAuthorityForActor = async (prisma: PrismaClient, actor: AuthorizedActionContext,
   deps: UoaOrgRequestDeps = {}) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) refuse()
+  actor = await prepareExecutorAssignmentActor(prisma, actor)
   const authority = await executorPairingAuthority(prisma, {
     organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, identity: actor.actionContext.uoaIdentity,
   }, deps)
@@ -104,7 +106,7 @@ export const pairingAuthorityForActor = async (prisma: PrismaClient, actor: Auth
     where: { id: actor.tenant.teamId, project: { organizationId: actor.tenant.organizationId } },
     select: { id: true, externalTeamId: true },
   }) : null
-  return { ...authority, uoaIdentity: actor.actionContext.uoaIdentity,
+  return { ...authority, actorContext: actor, uoaIdentity: actor.actionContext.uoaIdentity,
     options: { ...authority.options, scopes: ['private' as const],
     teams: authority.options.teams.filter((entry) =>
       team && (entry.id === team.id || entry.id === team.externalTeamId)),

@@ -10,6 +10,7 @@ import {
 import { canManageExecutor, resolveExecutorHumanAccess } from './executor-access.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { executorHeartbeatCutoff } from './executor-liveness.js'
+import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
 
 /**
  * Whether one machine can take a trigger's ticket work under a standing
@@ -147,6 +148,12 @@ export const assessStandingPolicyMachine = async (
   if (executor.pairingOwnerUserId !== input.authorUserId) {
     return refuse('paired_by_someone_else', `${name} was paired by someone else. Its coding sessions act as them, `
       + 'so only they can offer it.')
+  }
+  const organization = await client.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (organization?.externalOrgId !== null && (!input.actorContext
+    || !await executorPrivateSessionOwnerScope(client, input.actorContext, executor.id, 'control'))) {
+    return refuse('paired_by_someone_else', `${name}'s original host custody is unavailable for this policy.`)
   }
   const access = await resolveExecutorHumanAccess(
     client, input.organizationId, input.authorUserId, executor, input.actorContext)

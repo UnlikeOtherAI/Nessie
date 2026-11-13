@@ -272,6 +272,44 @@
     "earlier_one": "{{count}} solicitud anterior",
     "earlier_other": "{{count}} solicitudes anteriores"
   },
+  "detail": {
+    "checkDelivery": "Comprobar entrega",
+    "draftNotSaved": "No se envió el mensaje porque no se pudo guardar su copia de recuperación. Permite el almacenamiento del sitio e introduce los secretos en sus campos específicos.",
+    "activity": "Actividad",
+    "inherited": "De trabajo anterior",
+    "loading": "Cargando…",
+    "loadItem": "Cargar elemento completo",
+    "earlier": "Cargar actividad anterior",
+    "historyFailed": "No se pudo cargar este historial. Inténtalo de nuevo.",
+    "historyUnavailable": "El historial anterior no está disponible mediante esta conexión.",
+    "bodyUnavailable": "El elemento completo no está disponible mediante esta conexión.",
+    "requestUnavailable": "No puedes responder a esta solicitud de T3 a través de esta conexión.",
+    "viewerUnavailable": "Este elemento necesita un visor compatible.",
+    "step": {
+      "pending": "Pendiente",
+      "running": "En curso",
+      "completed": "Completado"
+    },
+    "unavailable": {
+      "source_conflict": "Todavía no se puede leer esta sesión de T3 a través de esta conexión.",
+      "source_unavailable": "Todavía no se puede leer esta sesión de T3 a través de esta conexión.",
+      "capture_incomplete": "Todavía no se puede leer esta sesión de T3 a través de esta conexión.",
+      "retained_read_unbound": "Todavía no se puede leer esta sesión de T3 a través de esta conexión.",
+      "client_unbound": "Todavía no se puede leer esta sesión de T3 a través de esta conexión.",
+      "gateway_unbound": "Todavía no se puede leer esta sesión de T3 a través de esta conexión.",
+      "offline": "Este ordenador está desconectado. Vuelve a intentarlo cuando se conecte.",
+      "authority_expired": "El acceso a esta sesión de T3 ha caducado. Vuelve a intentarlo para comprobar el acceso."
+    },
+    "readOnly": "Puedes leer esta sesión de T3. Esta conexión no permite realizar cambios ni responder.",
+    "state": {
+      "empty": "Esperando el historial de T3…",
+      "cached": "Se muestra el historial guardado de T3 mientras se restablece la conexión.",
+      "synchronizing": "Conectando con T3…",
+      "live": "Siguiendo la actividad de T3.",
+      "deleted": "Esta sesión de T3 ya no está disponible."
+    },
+    "loadWork": "Cargar detalles del trabajo"
+  },
   "notice": {
     "approval": "{{program}} necesita tu aprobación",
     "question": "{{program}} tiene una pregunta para ti",

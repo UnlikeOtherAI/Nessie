@@ -64,6 +64,13 @@ test('read scopes never imply write ones', () => {
   assert.throws(() => requireScope([...readOnly], 'documents_write'), McpScopeError)
 })
 
+test('coding execution and history reading never imply each other', () => {
+  assert.throws(() => requireScope(['coding_sessions_execute'], 'coding_sessions_read'), McpScopeError)
+  assert.throws(() => requireScope(['coding_sessions_read'], 'coding_sessions_execute'), McpScopeError)
+  assert.doesNotThrow(() => requireScope(['coding_sessions_execute'], 'coding_sessions_execute'))
+  assert.doesNotThrow(() => requireScope(['coding_sessions_read'], 'coding_sessions_read'))
+})
+
 test('the tool set covers boards and documents, publishing included', () => {
   const names = nessieMcpTools().map((tool) => tool.name)
 

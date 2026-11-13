@@ -840,6 +840,10 @@
         "label": "Computer",
         "description": "Abbinare e controllare le macchine che eseguono il lavoro in locale."
       },
+      "coding-sessions": {
+        "label": "Sessioni di programmazione",
+        "description": "Leggere e controllare le sessioni di programmazione."
+      },
       "dashboards": {
         "label": "Dashboard",
         "description": "Creare e consultare dashboard e relativi widget."

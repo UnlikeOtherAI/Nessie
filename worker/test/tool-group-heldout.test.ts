@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
-import { TOOL_CATEGORIES } from '@nessie/schemas'
-import type { InferenceResult } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, type InferenceResult } from '@nessie/runtime'
 import { HTTP_HELDOUT_CASE } from './fixtures/web-http-discovery.js'
 import { RUN_UPDATE_HELDOUT_CASE } from './fixtures/web-run-update-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
@@ -20,8 +19,10 @@ test('frozen held-out pairing stays exact while supplemental coverage includes n
   assert.equal(new Set(HELDOUT_FIXTURES.map(fixture => fixture.caseId)).size, 26)
   assert.deepEqual(HELDOUT_CASES.map(scenario => scenario.id), CASES.map(scenario => scenario.id))
   const members = discoveryMembers()
-  const capabilities = new Set(HELDOUT_CASES.map(scenario => scenario.capabilityId))
-  for (const category of TOOL_CATEGORIES) assert.ok(capabilities.has(category.id), category.id)
+  const supplementalCases = [HTTP_HELDOUT_CASE, RUN_UPDATE_HELDOUT_CASE]
+  const capabilities = new Set([...HELDOUT_CASES, ...supplementalCases].map(scenario => scenario.capabilityId))
+  const callableCategories = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.category))
+  for (const category of callableCategories) assert.ok(capabilities.has(category), category)
   const covered = new Set<string>()
   for (const scenario of HELDOUT_CASES) {
     const original = CASES.find(candidate => candidate.id === scenario.id)!
@@ -35,7 +36,7 @@ test('frozen held-out pairing stays exact while supplemental coverage includes n
       covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
     }
   }
-  for (const supplemental of [HTTP_HELDOUT_CASE, RUN_UPDATE_HELDOUT_CASE]) {
+  for (const supplemental of supplementalCases) {
     assert.ok(!HELDOUT_CASES.some(scenario => scenario.id === supplemental.id))
     for (const id of supplemental.operationIds) {
       const member = members.find(operation => operation.descriptor.toolName === id)

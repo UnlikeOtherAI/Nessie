@@ -128,7 +128,7 @@ export const readExecutorSessionStartOutcome = async (
       runId: { in: runs.map((run) => run.id) }, toolName: CODING_SESSION_START_TOOL_NAME,
     },
     orderBy: { startedAt: 'desc' },
-    select: { executorCommand: { select: { id: true, state: true } } },
+    select: { executorCommand: { select: { id: true, state: true, binding: { select: { executorId: true } } } } },
   })
   const command = call?.executorCommand
   if (command?.state === 'unknown_outcome') return { code: 'outcome_unknown', state: 'refused' }
@@ -136,9 +136,15 @@ export const readExecutorSessionStartOutcome = async (
   if (document) {
     const answer = parseCodingBridgeDocument(document)
     if (answer.kind === 'answer') {
-      return typeof answer.body.sessionId === 'string' && SESSION_ID.test(answer.body.sessionId)
-        ? { sessionId: answer.body.sessionId, state: 'started' }
-        : refusedWith(undefined)
+      const sessionId = answer.body.sessionId
+      if (typeof sessionId !== 'string' || !SESSION_ID.test(sessionId)) return refusedWith(undefined)
+      // The command can finish before the daemon publishes its first inventory.
+      // Keep the start open until the destination page can resolve that session.
+      const indexed = await prisma.executorHostSession.findUnique({
+        where: { executorId_sessionId: { executorId: command!.binding.executorId, sessionId } },
+        select: { sessionId: true },
+      })
+      return indexed ? { sessionId, state: 'started' } : { state: 'starting' }
     }
     return refusedWith(answer.kind === 'bridge_error' ? answer.code : document.code)
   }

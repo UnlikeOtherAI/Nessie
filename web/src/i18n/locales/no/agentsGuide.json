@@ -85,6 +85,7 @@
     "items": [
       "<strong>Hvem som kan bruke den</strong> — om agenten er privat eller delt med teamet, og hvem som eier den.",
       "<strong>Verktøy og apper</strong> — Nessies egne verktøy, som nettsøk, dokumenter og saker, og appene teamet ditt har koblet til.",
+      "<strong>Kodingsøkter</strong> — separate tillatelser for å lese og styre økter. Å slå på en tillatelse gjør ikke en operasjon som ikke støttes, tilgjengelig.",
       "<strong>Skybrowser</strong> — lar agenten bruke nettsteder i teamets nettleser. En eier eller administrator i organisasjonen slår den på. Se <browsers>agenter med nettlesere</browsers>.",
       "<strong>E-post</strong> — gir agenten en egen e-postadresse.",
       "<strong>Maskiner, apper og forskning</strong> — hvilke maskiner den kan jobbe på, velges på hver maskins fane <strong>Agenter</strong>, hvilke tilkoblede apper på hver apps <strong>Agenter med tilgang</strong>, og forskning på forskningstjenestens side. Hver linje lenker dit."

@@ -2,22 +2,61 @@ import type { FastifyInstance } from 'fastify'
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
   requestExecutorSessionAction, readExecutorSessionAction,
-  listExecutorSessionShares, changeExecutorSessionShare, publishExecutorSessionChanges,
+  changeExecutorSessionShare, publishExecutorSessionChanges,
+  listExecutorSessionCatalog, readExecutorT3Catalog,
 } from '@nessie/executor-manage'
 import {
   ExecutorSessionActionBodySchema, ExecutorSessionActionStatusSchema,
   ExecutorSessionViewExchangeSchema, ExecutorSessionViewOffersSchema, ExecutorSessionViewResponseSchema,
   ExecutorHostSessionListSchema, ExecutorSessionSharesSchema, PaginationParamsSchema,
+  ExecutorSessionCatalogQuerySchema, ExecutorSessionCatalogSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
+import { prepareExecutorSessionRecipient, readExecutorSessionShares } from './executor-session-people.js'
+import { T3CatalogQuerySchema, T3CatalogResultSchema } from '@nessie/schemas/t3-session/catalog'
+import { resolvePublicOrigin } from '../lib/public-origin.js'
 
 const ParamsSchema = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid() }).strict()
 
 export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  app.get('/api/executor-sessions/catalog', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const query = parseInput(ExecutorSessionCatalogQuerySchema, request.query, reply)
+    if (!query) return reply
+    reply.header('Cache-Control', 'no-store')
+    try {
+      const catalog = await listExecutorSessionCatalog(
+        deps.prisma, actor, query, resolvePublicOrigin(request, deps.config),
+      )
+      return createApiResponse(ExecutorSessionCatalogSchema.parse(catalog))
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
+  })
+  app.get('/api/executor-sessions/catalog/t3', async (request, reply) => {
+    reply.header('Cache-Control', 'private, no-store')
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const query = parseInput(T3CatalogQuerySchema, request.query, reply)
+    if (!query) return reply
+    const controller = new AbortController()
+    const abort = () => { controller.abort() }
+    request.raw.once('aborted', abort)
+    reply.raw.once('close', abort)
+    if (request.raw.aborted || reply.raw.destroyed) abort()
+    try {
+      const result = await readExecutorT3Catalog({ prisma: deps.prisma, humanAuthority: deps.humanAuthority,
+        encryptionKeyRing: deps.encryptionKeyRing, publicOrigin: resolvePublicOrigin(request, deps.config) },
+      actor, query, controller.signal)
+      return createApiResponse(T3CatalogResultSchema.parse(result))
+    } finally { request.raw.off('aborted', abort); reply.raw.off('close', abort) }
+  })
   app.get('/api/executor-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -38,7 +77,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     reply.header('Cache-Control', 'no-store')
     try {
       return createApiResponse(ExecutorSessionSharesSchema.parse(
-        await listExecutorSessionShares(deps.prisma, actor, params),
+        await readExecutorSessionShares(deps, actor, params),
       ))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -52,7 +91,8 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const body = parseInput(z.object({ email: z.string().email().max(320) }).strict(), request.body, reply)
     if (!params || !body) return reply
     try {
-      await changeExecutorSessionShare(deps.prisma, actor, params, body)
+      const { change, prepared } = await prepareExecutorSessionRecipient(deps, actor, params, body.email)
+      await changeExecutorSessionShare(deps.prisma, actor, params, change, prepared)
       return createApiResponse({ success: true })
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

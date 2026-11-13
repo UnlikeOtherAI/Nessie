@@ -11,7 +11,7 @@ import {
   PROJECT_OPERATOR_TOOL_IDS,
   SYSTEM_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
+import { RETAINED_IMPORT_TOOL_OPERATIONS, TICKET_WORK_PURPOSE } from '@nessie/schemas'
 
 import {
   admittedProjectOperatorToolIds,
@@ -255,6 +255,7 @@ test('the gate admits an operator verb to a shared agent on the operator arm alo
 })
 
 test('standing work and account discovery run only on a live person\'s turn, on every arm', () => {
+  const retained: string[] = RETAINED_IMPORT_TOOL_OPERATIONS.map(operation => operation.name)
   const sharedOnly = ['clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
     'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
     'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks']
@@ -269,13 +270,17 @@ test('standing work and account discovery run only on a live person\'s turn, on 
       'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
-    [...live, ...sharedOnly, 'agent_design_discover', 'app_connect_request'].sort(),
+    [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'app_connect_request'].sort(),
   )
   // Designer discovery also needs a live requester, but never opens the PA arm.
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
   assert.equal(allowed('clients_tasks', { liveRequester: true }), false, 'client tasks need their explicit grant')
-  for (const toolId of [...live, ...sharedOnly]) {
-    const policy = toolId === 'clients_tasks' ? { clients_tasks: true } : null
+  for (const toolId of [...live, ...sharedOnly, ...retained]) {
+    const policy = toolId === 'clients_tasks' || retained.includes(toolId) ? { [toolId]: true } : null
+    if (retained.includes(toolId)) {
+      assert.equal(allowed(toolId, { liveRequester: true }, null, 'personal_assistant'), false,
+        `${toolId} still needs its explicit grant on a live turn`)
+    }
     // Each tool opens only on its own live-requester agent arm.
     assert.equal(allowed(toolId, { liveRequester: true }, policy,
       sharedOnly.includes(toolId) ? 'shared' : 'personal_assistant'), true, toolId)

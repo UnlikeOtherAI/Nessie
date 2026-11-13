@@ -62,6 +62,9 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
   const [userId, otherUserId] = [randomUUID(), randomUUID()]
   const agentId = randomUUID()
   const executorId = randomUUID()
+  const pairingSource = { kind: 'unbound_local' as const, executorId,
+    acceptedPairing: { kind: 'code' as const, id: randomUUID() }, machinePublicKeyDigest: 'a'.repeat(64) }
+  let pairingReady = false
   const teamId = randomUUID()
   const ids: { channelId?: string; projectId?: string; runId?: string; teamId?: string; threadId?: string } = {}
   const servers: ExecutorLocalMcpServer[] = [
@@ -77,6 +80,7 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
   })
   const codingBridge = createCodingSessionsDaemon({
     executorId, commandRules: newLocalCommandPolicy, facts, servers, sessions, log: () => undefined,
+    pairingSource: () => pairingReady ? pairingSource : undefined,
   })
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   const actor = AuthorizedActionContextSchema.parse({
@@ -114,8 +118,16 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions })
     const { delivered } = daemon
 
+    const withoutActor = await buildExecutorToolset(prisma, {
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
+    })
+    assert.equal(withoutActor.codingSessions, null, 'a binding alone cannot authorize coding tools')
+    assert.equal(withoutActor.handledNames.has('coding_session_list'), false)
     const toolset = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      actorContext: actor,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
     })
     const execute = createExecutorToolExecution(
       { prisma } as unknown as ExecutionDependencies,
@@ -137,6 +149,10 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     }
     const commands = () => prisma.executorCommand.count({ where: { binding: { runId: run.id } } })
     assert.ok(toolset.handledNames.has('coding_session_list'))
+    const withoutPairing = await execute('coding_session_list', {}, 'provider-call-without-pairing', actor)
+    assert.equal(withoutPairing.success, false)
+    assert.match(withoutPairing.output, /EXECUTOR_CODING_SESSION_AUTHORITY_UNAVAILABLE/)
+    pairingReady = true
     const toBridge = await execute('coding_session_list', forged, 'provider-call-1', actor)
     assert.equal(toBridge.success, true, toBridge.output)
     assert.deepEqual(delivered.at(-1), {
@@ -186,13 +202,18 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     // Kelpie is still reached.
     await prisma.executor.update({ where: { id: executorId }, data: { pairingOwnerUserId: otherUserId } })
     const commandsBefore = await commands()
-    const ownerOnly = /^The call did not complete \(EXECUTOR_CODING_SESSIONS_OWNER_ONLY\)\. Coding sessions on this machine act as the person who paired it/
+    const ownerOnly = new RegExp(
+      String.raw`^The call did not complete \(EXECUTOR_CODING_SESSIONS_OWNER_ONLY\)\. `
+      + 'Coding sessions on this machine act as the person who paired it',
+    )
     const refused = await execute('coding_session_list', {}, 'provider-call-5', actor)
     assert.equal(refused.success, false)
     assert.equal(refused.correctable, undefined, 'not something the model fixes by changing its call')
     assert.match(refused.output, ownerOnly)
     const rebuilt = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      actorContext: actor,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
     })
     assert.equal(rebuilt.codingSessions, null, 'someone else’s machine offers no coding tools')
     const executeRebuilt = createExecutorToolExecution(

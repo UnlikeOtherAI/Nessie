@@ -38,6 +38,8 @@ export const patchSessionRow = (row: DevTaskRow, change: ExecutorSessionChanged)
  * the event does not carry.
  */
 export const applySessionChange = (queryClient: QueryClient, change: ExecutorSessionChanged): void => {
+  // Original source order cannot be reconstructed from a native status event.
+  void queryClient.invalidateQueries({ queryKey: executorKeys.catalogs })
   let listed = false
   queryClient.setQueryData<InfiniteData<DevTaskPage>>(executorKeys.devTasks(), (data) => data ? {
     ...data,

@@ -63,7 +63,7 @@
       "İletişim kutusu <strong>Codex başlatılıyor…</strong> yazar, ardından oturumu açar. Takip mesajları gönderin; bir turu durdurmak için <strong>Kesintiye uğrat</strong>’a, oturumu sonlandırmak için <strong>Kapat</strong>’a basın; tıpkı diğer oturumlarda olduğu gibi."
     ],
     "assistant": "İsteğiniz, Kişisel Asistan’ınızın sohbetinde kendi iletiniz olarak görünür ve asistan orada yanıt verir. Asistanın Codex’i başlatabilmesi için kullanılabilir bir modele ihtiyacı var; seçilen yerel sunucu çevrimdışıysa, bağlantıyı onarmak için asistanın Ayarlar → Model bölümünü açın. Önce onayınıza ihtiyaç duyarsa, iletişim kutusu bunu söyler ve sohbete bağlanır. Codex başlamadıysa, iletişim kutusu nedenini söyler ve asistan sohbette açıklar.",
-    "before": "Kişisel Asistan’ınızın bilgisayarda izinli olması gerekir: bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve onu açın. <strong>Yeni oturum</strong> yoksa, sayfa bunun yerine nedenini söyler — örneğin bilgisayar çevrimdışı ya da duraklatılmış, ya da orada Codex kurulu değil."
+    "before": "Kişisel Asistan’ınızın bilgisayarda izinli olması gerekir: bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve onu açın. <strong>Yeni oturum</strong> yoksa, sayfa bunun yerine nedenini söyler — örneğin bilgisayar çevrimdışı ya da duraklatılmış, ya da orada Codex kurulu değil. Daha önce bağlanmış bir bilgisayar için Yönetim → Bilgisayarlar bölümünü açın ve istenirse bilgisayarın size ait olduğunu onaylayın. Bu işlem yeni kodlama oturumlarını etkinleştirir ancak saklanan geçmişe erişim vermez."
   },
   "answer": {
     "title": "Bir oturumun sorduğuna yanıt verin",

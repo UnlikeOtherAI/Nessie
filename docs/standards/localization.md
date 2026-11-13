@@ -228,7 +228,10 @@ New namespaces should keep their files feature-owned and focused. Avoid one
 global catalog per language: independent page work can then add a namespace
 without creating conflicts in unrelated features. CI verifies matching key
 paths, nonempty values, and that each runtime locale map imports its own
-catalog. Czech may add its `_few` plural key beside `_one` and `_other`.
+catalog. A locale may add plural categories reported by `Intl.PluralRules`
+beside an English `_one`/`_other` pair, including Czech `_few` and the
+supported locales' `_many` forms. The advanced audit checks their placeholders
+against the English `_other` form.
 Run `pnpm audit:translations` on demand for interpolation, copied English
 sentences, and missing Czech `_few` forms. These checks can flag intentional
 copy, so human review remains responsible for accuracy and wording that fits

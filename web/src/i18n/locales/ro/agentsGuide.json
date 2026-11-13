@@ -85,6 +85,7 @@
     "items": [
       "<strong>Cine îl poate folosi</strong> — dacă agentul este privat sau partajat cu echipa și cine îl deține.",
       "<strong>Instrumente și aplicații</strong> — instrumentele proprii ale Nessie, cum ar fi căutarea pe web, documentele și tichetele, și aplicațiile pe care echipa dvs. le-a conectat.",
+      "<strong>Sesiuni de programare</strong> — permisiuni separate pentru citirea și controlul sesiunilor. Activarea unei permisiuni nu face disponibilă o operație neacceptată.",
       "<strong>Răsfoițir în cloud</strong> — permite agentului să folosească site-uri web în browserul echipei. Un proprietar sau administrator al organizației îl activează. Vedeți <browsers>agenții cu browsere</browsers>.",
       "<strong>E-mail</strong> — îi dă agentului o adresă de e-mail proprie.",
       "<strong>Computere, aplicații și cercetare</strong> — computerele pe care poate lucra se aleg din fila <strong>Agenți</strong> a fiecărui computer, aplicațiile conectate din <strong>Agenți cu acces</strong> a fiecărei aplicații, iar cercetarea, de pe pagina serviciului de cercetare. Fiecare rând duce direct acolo."

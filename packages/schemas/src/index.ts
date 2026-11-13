@@ -332,6 +332,7 @@ export { starterWireframe } from './wireframe-starter.js'
 export * from './task-document-links.js'
 
 export * from '@nessie/executor-protocol'
+export * from './executor-session-catalog.js'
 
 export * from './kelpie-host.js'
 

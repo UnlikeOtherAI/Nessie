@@ -86,8 +86,9 @@ const register = async (app: FastifyInstance, body: Record<string, unknown>) => 
 const allow = async (
   app: FastifyInstance,
   clientId: string,
-  options: { approve?: boolean; challenge: string; scopes?: string[] },
+  options: { approve?: boolean; challenge: string; requestedScopes?: string[]; scopes?: string[] },
 ) => {
+  const requestedScopes = options.requestedScopes ?? ['boards_read', 'boards_write']
   const query = new URLSearchParams({
     client_id: clientId,
     code_challenge: options.challenge,
@@ -95,7 +96,7 @@ const allow = async (
     redirect_uri: CHATGPT_REDIRECT,
     resource: `${ISSUER}/mcp`,
     response_type: 'code',
-    scope: 'boards_read boards_write',
+    scope: requestedScopes.join(' '),
     state: 'state-from-client',
   })
   const authorize = await app.inject({ method: 'GET', url: `/mcp/oauth/authorize?${query}` })
@@ -112,7 +113,7 @@ const allow = async (
   const shown = pending.json().data
   assert.equal(shown.clientName, 'ChatGPT')
   assert.equal(shown.redirectHost, 'chatgpt.com', 'the consent screen names where the code goes')
-  assert.deepEqual(shown.requestedScopes, ['boards_read', 'boards_write'])
+  assert.deepEqual(shown.requestedScopes, requestedScopes)
 
   const decided = await app.inject({
     method: 'POST',
@@ -131,7 +132,7 @@ const allow = async (
   return back
 }
 
-dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () => {
+const testTokenLifecycle = (scope: string) => dbTest(`a person allows ${scope}, and its tokens work, rotate and end`, async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   const clientIds: string[] = []
@@ -148,7 +149,9 @@ dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () 
 
     const { challenge, verifier } = pkce()
     // The person grants less than was asked: the grant is what they ticked.
-    const back = await allow(app, registered.body.client_id, { challenge, scopes: ['boards_read'] })
+    const requestedScopes = scope === 'boards_read'
+      ? ['boards_read', 'boards_write'] : ['coding_sessions_read', 'coding_sessions_execute']
+    const back = await allow(app, registered.body.client_id, { challenge, requestedScopes, scopes: [scope] })
     const code = back.searchParams.get('code')!
 
     const wrongVerifier = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
@@ -166,7 +169,7 @@ dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () 
     assert.equal(exchanged.headers['cache-control'], 'no-store')
     const first = exchanged.json()
     assert.equal(first.token_type, 'Bearer')
-    assert.equal(first.scope, 'boards_read')
+    assert.equal(first.scope, scope)
     assert.match(first.access_token, /^nag1_/)
     assert.match(first.refresh_token, /^nagr1_/)
     assert.ok(first.expires_in > 3500 && first.expires_in <= 3600, 'an hour-long access token')
@@ -175,7 +178,7 @@ dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () 
     assert.equal(verified.ok, true)
     if (verified.ok) {
       assert.equal(verified.actorContext.actor.actorId, s.userId, 'it acts as the person who allowed it')
-      assert.deepEqual(verified.scopes, ['boards_read'])
+      assert.deepEqual(verified.scopes, [scope])
       assert.equal(verified.credential.label, 'ChatGPT', 'listed under the name it gave')
     }
 
@@ -184,6 +187,7 @@ dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () 
     }) })
     assert.equal(refreshed.statusCode, 200)
     const second = refreshed.json()
+    assert.equal(second.scope, scope, 'refresh keeps the exact approved scope, without implied read')
     assert.notEqual(second.access_token, first.access_token)
     assert.notEqual(second.refresh_token, first.refresh_token)
     assert.equal((await verifyAgentAccessCredential(prisma, first.access_token)).ok, false,
@@ -197,7 +201,7 @@ dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () 
 
     const widened = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: registered.body.client_id, grant_type: 'refresh_token', refresh_token: second.refresh_token,
-      scope: 'boards_read boards_write',
+      scope: requestedScopes.join(' '),
     }) })
     assert.equal(widened.json().error, 'invalid_scope', 'a refresh cannot add what the person did not grant')
 
@@ -214,6 +218,8 @@ dbTest('a person allows ChatGPT, and its tokens work, rotate and end', async () 
     await prisma.$disconnect()
   }
 })
+
+for (const scope of ['boards_read', 'coding_sessions_read', 'coding_sessions_execute']) testTokenLifecycle(scope)
 
 dbTest('a code works once, for the client it was issued to, and a replay revokes', async () => {
   const prisma = new PrismaClient()

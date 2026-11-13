@@ -840,6 +840,10 @@
         "label": "Computer",
         "description": "Geräte koppeln und steuern, auf denen Arbeit lokal ausgeführt wird."
       },
+      "coding-sessions": {
+        "label": "Programmiersitzungen",
+        "description": "Programmiersitzungen lesen und steuern."
+      },
       "dashboards": {
         "label": "Dashboards",
         "description": "Dashboards und ihre Widgets erstellen und ansehen."

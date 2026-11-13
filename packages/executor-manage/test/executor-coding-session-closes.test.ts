@@ -409,15 +409,20 @@ dbTest('a lease’s end asks for the holder’s own sessions only, never a ticke
   })
 })
 
-/* -------------------------------------------------------------------------- */
-/* A person's Close                                                            */
-/* -------------------------------------------------------------------------- */
+// A person's Close.
 
 const listSessions = async (world: LeaseWorld, sessions: Listed[], observedAt = new Date()) => {
+  const indexed = sessions.map(session => ({ ...session, sessionId: session.sessionId ?? randomUUID() }))
   await world.prisma.executor.update({
     where: { id: world.executorId },
-    data: { localMcp: reportListing(sessions, observedAt) as unknown as Prisma.InputJsonValue },
+    data: { localMcp: reportListing(indexed, observedAt) as unknown as Prisma.InputJsonValue },
   })
+  // A person closes an indexed session, not an unindexed local-MCP report.
+  await world.prisma.executorHostSession.createMany({ data: indexed.map(session => ({
+    executorId: world.executorId, sessionId: session.sessionId, ownerKey: session.ownerKey,
+    title: 'Fix the pricing page', agent: 'claude', root: 'nessie', status: session.status ?? 'working',
+    reportedAt: observedAt, requestedUntil: new Date(0),
+  })) })
 }
 
 const closeAudits = (world: LeaseWorld) => world.prisma.auditLog.findMany({
@@ -470,11 +475,12 @@ dbTest('only the pairing owner may Close, and only a session the machine lists a
     for (const unlisted of [
       { ...input, sessionId: randomUUID() },
       { ...input, ownerKey: stranger },
-      { ...input, sessionId: closedId },
     ]) {
       await assert.rejects(requestExecutorCodingSessionClose(world.prisma, world.holderContext, unlisted),
-        { code: 'EXECUTOR_CODING_SESSION_NOT_FOUND' })
+        { code: 'EXECUTOR_NOT_FOUND' })
     }
+    await assert.rejects(requestExecutorCodingSessionClose(world.prisma, world.holderContext,
+      { ...input, sessionId: closedId }), { code: 'EXECUTOR_CODING_SESSION_NOT_FOUND' })
     assert.equal((await closeRows(world)).length, 0)
     assert.equal((await closeAudits(world)).length, 0)
   })

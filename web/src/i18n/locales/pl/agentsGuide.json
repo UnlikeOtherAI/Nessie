@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kto może z niego korzystać</strong> — czy agent jest prywatny, czy udostępniony zespołowi, i kto jest jego właścicielem.",
       "<strong>Narzędzia i aplikacje</strong> — własne narzędzia Nessie, takie jak wyszukiwarka sieci, dokumenty i zgłoszenia, oraz aplikacje podłączone przez twój zespół.",
+      "<strong>Sesje programowania</strong> — osobne uprawnienia do odczytu sesji i sterowania nimi. Włączenie uprawnienia nie udostępnia nieobsługiwanej operacji.",
       "<strong>Przeglądarka w chmurze</strong> — pozwala agentowi korzystać ze stron internetowych w przeglądarce zespołu. Włącza ją właściciel organizacji lub administrator. Zobacz <browsers>agenci z przeglądarkami</browsers>.",
       "<strong>E-mail</strong> — daje agentowi jego własny adres e-mail.",
       "<strong>Komputery, aplikacje i badania</strong> — na których komputerach może pracować, wybiera się na karcie <strong>Agenci</strong> każdego komputera, które aplikacje podłączone — na <strong>Agenci z dostępem</strong> każdej aplikacji, a badania — na stronie usługi badawczej. Każda pozycja prowadzi tam bezpośrednio."

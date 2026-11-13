@@ -63,7 +63,7 @@
       "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
     ],
     "assistant": "Jūsu pieprasījums parādās jūsu Personīgā asistenta sarunā kā jūsu pašu ziņa, un asistents tur atbild. Asistentam vispirms vajadzīgs pieejams modelis, lai varētu palaist Codex; ja izvēlētais vietējais resursdators nav pieejams, atveriet asistenta cilni Iestatījumi → Modelis un salabojiet savienojumu. Ja tam vispirms vajadzīgs jūsu apstiprinājums, dialoglodziņš to saka un ved uz sarunu. Ja Codex nesākās, dialoglodziņš saka, kāpēc, un asistents to izskaidro sarunā.",
-    "before": "Jūsu Personīgajam asistentam jābūt atļautam datorā: datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet to. Ja <strong>Jauna sesija</strong> trūkst, lapa tā vietā saka, kāpēc — piemēram, dators ir bezsaistē vai pauzēts vai tajā nav iestatīts Codex."
+    "before": "Jūsu Personīgajam asistentam jābūt atļautam datorā: datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet to. Ja <strong>Jauna sesija</strong> trūkst, lapa tā vietā saka, kāpēc — piemēram, dators ir bezsaistē vai pauzēts vai tajā nav iestatīts Codex. Iepriekš pievienotam datoram atveriet Administrēšana → Datori un pēc pieprasījuma apstipriniet, ka tas ir jūsu. Tas ļauj sākt jaunas programmēšanas sesijas, bet nepiešķir piekļuvi saglabātajai vēsturei."
   },
   "answer": {
     "title": "Atbildiet uz to, ko sesija jautā",

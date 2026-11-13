@@ -63,7 +63,7 @@
       "Pogovorno okno prikaže <strong>Zagon Codexa na …</strong>, nato odpre sejo. Pošiljajte nadaljnja sporočila, pritisnite <strong>Prekini</strong>, da ustavite krog, in <strong>Zapri</strong>, da sejo končate, kot pri vsaki seji."
     ],
     "assistant": "Vaša zahteva se prikaže v pogovoru z osebnim pomočnikom kot vaše lastno sporočilo, pomočnik pa tam odgovori. Pomočnik potrebuje na voljo model, preden lahko zažene Codex; če je izbrani lokalni gostitelj nedosegljiv, odprite Nastavitve → Model pomočnika in popravite povezavo. Če najprej potrebuje vašo odobritev, pogovorno okno to pove in povezuje do pogovora. Če se Codex ni zagnal, pogovorno okno pove zakaj, pomočnik pa razloži v pogovoru.",
-    "before": "Vaš osebni pomočnik mora imeti na računalniku dovoljenje: na strani računalnika odprite <strong>Agenti</strong> in ga vklopite. Če manjka <strong>Nova seja</strong>, stran namesto tega pove, zakaj – na primer, računalnik je brez povezave ali začasno ustavljen ali Codex na njem ni nastavljen."
+    "before": "Vaš osebni pomočnik mora imeti na računalniku dovoljenje: na strani računalnika odprite <strong>Agenti</strong> in ga vklopite. Če manjka <strong>Nova seja</strong>, stran namesto tega pove, zakaj – na primer, računalnik je brez povezave ali začasno ustavljen ali Codex na njem ni nastavljen. Za prej povezan računalnik odprite Skrbništvo → Računalniki in na zahtevo potrdite, da je vaš. S tem omogočite nove seje programiranja, ne pa tudi dostopa do ohranjene zgodovine."
   },
   "answer": {
     "title": "Odgovorite na to, kar seja sprašuje",
