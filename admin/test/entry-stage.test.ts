@@ -253,7 +253,7 @@ test('a departure keeps the card up over whatever renders beneath, until the pag
   try {
     await act(async () => page.root.render(h(App, { opening: true })))
     // The switch landed: the document is sent to the team's own address.
-    await act(async () => depart!('https://beta.nessie.example/sales/channels#nessie-handoff=proof'))
+    await act(async () => depart!('https://beta.nessie.example/sales/channels'))
     assert.equal(dom.window.document.getElementById('shell'), null, 'the shell does not start again on the way out')
     // The attempt that started it is gone with its screen; the card and its name are not.
     await act(async () => page.root.render(h(App, { opening: false })))
@@ -379,5 +379,30 @@ test('the undecorated desktop window keeps its own controls outside what the sta
     }
     assert.ok(frame.contains(page.card()), 'the stage is drawn inside the frame, clipped to its silhouette')
     assert.equal(dom.window.document.documentElement.hasAttribute('data-entry-stage'), true)
+  } finally { await page.close() }
+})
+
+
+test('an account boundary clears the previous team while same-account holds remain continuous', async () => {
+  const page = await stageDocument()
+  const { h, act, root, stage } = page
+  const { AuthSessionContext } = await import('../src/providers/auth-session-context')
+  const draw = (user: string, slot: string, named: boolean) => act(async () => root.render(
+    h(AuthSessionContext.Provider, { value: {
+      me: { user: { id: user } }, readCurrentAccountSlot: () => slot,
+    } as unknown as import('../src/providers/auth-session-context').AuthSessionContextValue },
+    h(stage.EntryStageProvider, null, h(stage.EntryHold, { identity: named ? DESIGN : null, wordless: !named }))),
+  ))
+  try {
+    await draw('alice', 'slot-a', true)
+    assert.equal(page.card()?.querySelector('h1')?.textContent, DESIGN.name)
+    await draw('alice', 'slot-a', false)
+    assert.equal(page.card()?.querySelector('h1')?.textContent, DESIGN.name, 'same-account gate handover retains identity')
+    await draw('bob', 'slot-b', false)
+    assert.equal(page.card()?.textContent?.includes(DESIGN.name), false)
+    assert.equal(page.card()?.querySelector('img'), null, 'the old private team picture also disappears')
+    await draw('bob', 'slot-b', true)
+    await draw('bob', 'replacement-slot', false)
+    assert.equal(page.card()?.textContent?.includes(DESIGN.name), false, 'a new sign-in slot is a new authority')
   } finally { await page.close() }
 })

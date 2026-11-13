@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EntryRetryButton } from '../components/primitives/EntryRetryButton'
 import { EntryRefusal } from '../components/primitives/EntryCard'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
@@ -42,10 +43,8 @@ export const AppearancePending = ({ error = false, onRetry }: { error?: boolean;
   return (
     <EntryRefusal message={t(expired ? 'forms.accessUnavailable' : 'forms.serviceUnavailable', { ns: 'common' })}>
       {signIn}
-      <button className="admin-button admin-button-primary" type="button"
-        onClick={error && onRetry ? onRetry : () => window.location.reload()}>
-        {t('tenantPortal.tryAgain', { ns: 'shell' })}
-      </button>
+      <EntryRetryButton retry={arriving && session?.incomingEntry ? session.incomingEntry.retry
+        : error && onRetry ? onRetry : () => window.location.reload()} />
     </EntryRefusal>
   )
 }

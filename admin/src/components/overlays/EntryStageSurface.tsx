@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EntryRetryButton } from '../primitives/EntryRetryButton'
 import { TeamOpeningCard } from '../primitives/TeamOpeningCard'
 import type { EntryIdentity } from '../../lib/entry-stage-store'
 
@@ -29,7 +30,9 @@ type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
  * a team picked in the switcher — also opens the blocking overlay that owns
  * focus for it (layouts/admin-shell/TeamOpeningOverlay.tsx).
  */
-export const EntryStageSurface = ({ held, identity, worded, actions, departing, onRetry, onSettled, onWayOut }: {
+export const EntryStageSurface = ({
+  held, identity, worded, actions, departing, onRetry, onPendingRetry, onSettled, onWayOut,
+}: {
   held: boolean
   identity: EntryIdentity | null
   /** A team is being opened and the person's language is settled: say so. */
@@ -43,7 +46,8 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
    */
   departing: boolean
   /** Leave again. */
-  onRetry: () => void
+  onRetry: () => void | Promise<void>
+  onPendingRetry?: () => Promise<void>
   /** No gate took the wait up within the grace: it is over, and the card is coming down. */
   onSettled: () => void
   /** Whether the card is offering a way out, so that whatever owns focus over the screen can give it up. */
@@ -100,14 +104,10 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
 
   if (!visible) return null
   const message = worded ? t('tenantPortal.openingTeam') : null
-  const tryAgain = (again: () => void) => (
-    <button className="admin-button admin-button-primary" onClick={again} type="button">
-      {t('tenantPortal.tryAgain')}
-    </button>
-  )
   const wayOut = !offered ? null
-    : departing ? tryAgain(onRetry)
-      : actions ?? tryAgain(() => window.location.reload())
+    : departing ? <EntryRetryButton retry={onRetry} />
+      : onPendingRetry ? <EntryRetryButton retry={onPendingRetry} />
+        : actions ?? <EntryRetryButton retry={() => window.location.reload()} />
   return (
     <div className="entry-stage" data-leaving={phase === 'fade' ? 'true' : undefined}>
       <TeamOpeningCard identity={identity} message={message}>{wayOut}</TeamOpeningCard>

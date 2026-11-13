@@ -51,7 +51,7 @@ const pendingDocument = async (hostname: string, host: unknown) => {
   const { act, createElement: h } = React
   return {
     card: () => dom.window.document.querySelector<HTMLElement>('.entry-stage'),
-    dom,
+    dom, act,
     render: (session: Partial<AuthSessionContextValue>, props: { error?: boolean; onRetry?: () => void } = {}) =>
       act(async () => root.render(h(QueryClientProvider, { client: queryClient },
         h(AuthSessionContext.Provider, { value: session as AuthSessionContextValue },
@@ -91,17 +91,23 @@ test('a stalled restoration on a tenant address offers the tenant sign-in once i
   } finally { await page.close() }
 })
 
-test('an arriving entry that is still being redeemed is offered a reload and no sign-in, however long it takes', async () => {
+test('an arriving entry retries through its owner without abandoning its proof', async () => {
   const page = await pendingDocument('acme.nessie.example', ORGANISATION)
   try {
-    await page.render({ incomingEntry: { isPending: () => true } })
+    let retries = 0
+    const retry = async () => { retries += 1 }
+    await page.render({ incomingEntry: { retry, isPending: () => true } })
     await page.wait()
-    // Signing in would abandon the entry; a reload only asks again.
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+    await page.act(async () => page.card()?.querySelector('button')?.click())
+    assert.equal(retries, 1, 'the owner retries the same entry rather than reloading')
+    await page.wait(30_000)
+    await page.act(async () => page.dom.window.document.querySelector<HTMLButtonElement>('main.team-opening button')?.click())
+    assert.equal(retries, 2, 'the timeout refusal uses the same owner')
     // Once it has been refused the door is the way in.
-    await page.render({ incomingEntry: { isPending: () => false } })
+    await page.render({ incomingEntry: { retry: async () => undefined, isPending: () => false } })
     await page.wait()
-    assert.equal(page.card()?.querySelector('button')?.textContent, 'Sign in')
+    assert.equal(page.dom.window.document.querySelector('main.team-opening button')?.textContent, 'Sign in')
   } finally { await page.close() }
 })
 
@@ -128,7 +134,7 @@ test('an unanswered startup becomes a refusal after thirty seconds without aband
   for (const arriving of [false, true]) {
     const page = await pendingDocument('acme.nessie.example', ORGANISATION)
     try {
-      await page.render({ incomingEntry: { isPending: () => arriving } })
+      await page.render({ incomingEntry: { retry: async () => undefined, isPending: () => arriving } })
       await page.wait(30_000)
       const refusal = page.dom.window.document.querySelector('main.team-opening')
       assert.ok(refusal)
@@ -145,7 +151,8 @@ test('shared browser startup can explicitly sign in, but never abandon an incomi
   let restarted = 0
   const restartSignIn = async () => { restarted += 1 }
   try {
-    await page.render({ startupSettled: false, restartSignIn, incomingEntry: { isPending: () => true } })
+    await page.render({ startupSettled: false, restartSignIn,
+      incomingEntry: { retry: async () => undefined, isPending: () => true } })
     await page.wait()
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
     await page.render({ startupSettled: false, restartSignIn })

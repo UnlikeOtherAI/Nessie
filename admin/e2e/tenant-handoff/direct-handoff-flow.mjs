@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { createAdminProxy } from './admin-proxy.mjs'
+import { runSharedEntryFlow } from './shared-entry-flow.mjs'
 
 // The sign-in chain carries its destination (docs/standards/team-hosts.md):
 // an exchange or switch that answers `tenantHandoff` leaves for the team
@@ -19,7 +20,7 @@ export const DIRECT_HANDOFF_SCENARIOS = [
   'invitation-return', 'invitation-signed-out', 'invitation-cancel', 'invitation-back', 'invitation-reauthorize',
   'invitation-refused', 'invitation-malformed',
   'first-paint', 'direct-handoff', 'direct-handoff-host-race', 'direct-handoff-path-mismatch', 'switch-handoff',
-  'shared-sign-in', 'shared-stalled', 'shared-stale-response',
+  'shared-sign-in', 'shared-stalled', 'shared-stale-response', 'incoming-retry', 'departure-retry',
 ]
 
 const APP = 'https://nessie.test'
@@ -44,7 +45,11 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const changedPath = scenario === 'direct-handoff-path-mismatch'
   if (holdTenantHost || changedPath) scenario = 'direct-handoff'
   const sharedStalled = ['shared-stalled', 'shared-stale-response'].includes(scenario)
-  const sharedEntry = scenario === 'shared-sign-in' || sharedStalled
+  const incomingRetry = scenario === 'incoming-retry'
+  const departureRetry = scenario === 'departure-retry'
+  const sharedEntry = scenario === 'shared-sign-in' || sharedStalled || incomingRetry || departureRetry
+  let expiredProof = false
+  let blockedDeparture = false
   let releaseRestoration
   const restorationGate = new Promise(resolve => { releaseRestoration = resolve })
   let restorationAnswered = false
@@ -170,7 +175,13 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         if (!body?.handoff) return refused(route)
         counts.redeem += 1
         assert.equal(request.headers().origin, TENANT)
-        assert.equal(body.handoff, scenario === 'switch-handoff' || invitation ? 'switch-proof' : 'direct-proof')
+        if (incomingRetry && counts.redeem === 1) {
+          await restorationGate
+          return refused(route).catch(() => undefined)
+        }
+        if (departureRetry && body.handoff === 'direct-proof' && expiredProof) return refused(route)
+        assert.equal(body.handoff, departureRetry ? 'renewed-proof'
+          : scenario === 'switch-handoff' || invitation ? 'switch-proof' : 'direct-proof')
         assert.equal(new URL(request.frame().url()).hash, '', 'the proof leaves the address before redemption')
         const answer = await json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: exchangedSlot,
           tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId }, tenantTeamPath: '/design' })
@@ -193,6 +204,13 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       }
       if (path === '/api/hosts/address') counts.address += 1
       if (path === '/api/auth/tenant-handoff') counts.mint += 1
+      if (departureRetry && path === '/api/auth/tenant-handoff') {
+        assert.equal(expiredProof, true, 'renewal happens only after the original proof expired')
+        assert.equal(request.postDataJSON().targetOrigin, TENANT)
+        assert.equal(request.headers().authorization, `Bearer ${TOKEN_TARGET}`)
+        assert.equal(request.headers()['x-nessie-account-slot'], exchangedSlot)
+        return json(route, { proof: 'renewed-proof' })
+      }
       // The base client's path from the shared entry: the address, then a proof.
       if (sharedEntry && before && path === '/api/hosts/address') return json(route, { url: `${TENANT}/design` })
       if (sharedEntry && before && path === '/api/auth/tenant-handoff') return json(route, { proof: 'direct-proof' })
@@ -209,6 +227,10 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     if (url.origin === 'https://mail.nessie.test') return route.fulfill({ contentType: 'text/html', body:
       `<h1>Invitation accepted</h1><a href="${APP}/login?uoa_invite_org=${TARGET.organizationId}${scenario === 'invitation-malformed' ? '' : `&uoa_invite_team=${TARGET.teamId}`}">Continue to Nessie</a>` })
     if (url.origin === APP || url.origin === TENANT) {
+      if (departureRetry && url.origin === TENANT && request.isNavigationRequest() && !blockedDeparture) {
+        blockedDeparture = true
+        return route.abort('aborted')
+      }
       // Before the bundle runs: the entry stylesheet without the app, as a
       // production first paint has it.
       if (scenario === 'first-paint' && url.pathname === '/src/main.tsx') {
@@ -303,42 +325,10 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       return
     }
     if (sharedEntry) {
-      await page.goto(`${APP}/login`)
-      if (sharedStalled) {
-        await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
-        assert.equal(restorationAnswered, false, 'explicit sign-in escapes the unanswered restore')
-        if (scenario === 'shared-stale-response') {
-          const oldAnswer = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/me')
-          releaseRestoration()
-          await oldAnswer
-          await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
-        }
-      }
-      await page.getByRole('button', { name: 'Get in', exact: true }).click()
-      await page.waitForURL((url) => url.origin === PROVIDER)
-      const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
-      await page.getByRole('link', { name: 'Continue', exact: true }).click()
-      await exchanging
-      assert.equal(new URL(page.url()).pathname, '/login', 'the callback completes in place')
-      await page.locator('.entry-stage p.team-opening__message', { hasText: 'Opening your team…' }).waitFor()
-      await shot('shared-sign-in-callback')
-      const callbackDocument = documents.length
-      releaseExchange()
-      await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
-      await page.locator('.admin-shell').waitFor()
-      if (!before) await page.locator('.entry-stage').waitFor({ state: 'detached' })
-      assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
-      if (scenario === 'shared-stalled') assert.equal(restorationAnswered, false,
-        'authorization and handoff finish while the old restore remains unanswered')
-      console.log(JSON.stringify({ scenario, before, width, counts, sharedEntryReads, sharedEntryShell }))
-      if (before) {
-        assert.deepEqual([counts.address, counts.mint], [1, 1], 'the base client asks for the address and a proof')
-      } else {
-        assert.deepEqual(counts, { authorize: 1, exchange: 1, switch: 0, redeem: 1, teamRead: 0, address: 0, mint: 0 })
-        assert.equal(sharedEntryShell, false, 'the shared entry does not mount the shell on its way out')
-      }
-      await page.screenshot({ path: resolve(shots, `shared-sign-in-destination-${width}.png`), fullPage: true })
+      await runSharedEntryFlow({ page, scenario, width, shots, before, sharedStalled, counts, documents,
+        releaseExchange, releaseRestoration, restorationAnswered: () => restorationAnswered,
+        sharedEntryReads, sharedEntryShell: () => sharedEntryShell,
+        blockedDeparture: () => blockedDeparture, expireProof: () => { expiredProof = true } })
       return
     }
     if (scenario === 'direct-handoff') {

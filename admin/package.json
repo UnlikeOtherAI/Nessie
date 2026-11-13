@@ -98,7 +98,7 @@
     "test:tenant-paths": "node scripts/run-tests.mjs unit test/avatar-navigation.test.ts test/team-path.test.ts test/tenant-navigation.test.ts test/tenant-host-render.test.ts test/tenant-team-switch.test.ts test/tenant-session-handoff.test.ts test/service-worker-call-push.test.ts test/error-reporting.test.ts test/entry-document-csp.test.ts test/stale-build-recovery.test.ts",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/incoming-session-restoration.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
-    "test:entry-stage": "node scripts/run-tests.mjs unit test/entry-stage-store.test.ts test/entry-stage-ownership.test.ts test/external-auth-completion.test.ts test/tenant-navigation.test.ts test/navigation-overlay.test.ts",
+    "test:entry-stage": "node scripts/run-tests.mjs unit test/entry-stage-store.test.ts test/entry-departure.test.ts test/entry-stage-ownership.test.ts test/external-auth-completion.test.ts test/tenant-navigation.test.ts test/navigation-overlay.test.ts",
     "test:ui:entry-stage": "node scripts/run-tests.mjs ui test/entry-stage.test.ts test/entry-card-render.test.ts test/appearance-pending.test.ts test/team-opening-lifecycle.test.ts test/team-select-source.test.ts test/web-external-auth-route.test.ts",
     "test:startup-snapshot": "node scripts/run-tests.mjs unit test/session-snapshot-startup.test.ts test/session-startup.test.ts test/tenant-navigation.test.ts test/storage-session-mode.test.ts test/read-cache-policy.test.ts",
     "test:ui:startup-snapshot": "node scripts/run-tests.mjs ui test/session-snapshot-provider.test.ts test/auth-session-fenced-startup.test.ts",

@@ -56,11 +56,13 @@ const sameIdentity = (left: EntryIdentity | null, right: EntryIdentity | null): 
 export const createEntryStageStore = <Actions>() => {
   const holds = new Map<number, EntryHoldOptions<Actions>>()
   const listeners = new Set<() => void>()
+  let retired = false
+  let retryGeneration = 0
   let nextHold = 1
   let named: EntryIdentity | null = null
   let worded = false
   let departing = false
-  let departure: (() => void) | null = null
+  let departure: ((isCurrent: () => boolean) => void | Promise<void>) | null = null
   let snapshot: EntryStageSnapshot<Actions> = {
     held: false, identity: null, worded: false, actions: null, departing: false,
   }
@@ -83,12 +85,23 @@ export const createEntryStageStore = <Actions>() => {
   }
 
   return {
+    /** An account boundary retires all old identities, holds and pending departures. */
+    retire: (): void => {
+      retired = true
+      holds.clear()
+      named = null
+      worded = false
+      departing = false
+      departure = null
+      publish()
+    },
     getSnapshot: (): EntryStageSnapshot<Actions> => snapshot,
     subscribe: (listener: () => void): (() => void) => {
       listeners.add(listener)
       return () => { listeners.delete(listener) }
     },
     hold: (initial: EntryHoldOptions<Actions> = {}): EntryHoldHandle<Actions> => {
+      if (retired) return { update: () => undefined, release: () => undefined }
       const id = nextHold++
       holds.set(id, initial)
       publish()
@@ -111,8 +124,9 @@ export const createEntryStageStore = <Actions>() => {
      * leaving again, not in a screen that carries on beneath a wait nobody
      * can end.
      */
-    depart: (leave: () => void): void => {
-      departure = leave
+    depart: (leave: () => void, retry: (isCurrent: () => boolean) => void | Promise<void> = leave): void => {
+      if (retired) return
+      departure = retry
       if (!departing) {
         departing = true
         publish()
@@ -120,7 +134,11 @@ export const createEntryStageStore = <Actions>() => {
       leave()
     },
     /** Leave again: the way out of a departure the browser has not made. */
-    retry: (): void => { departure?.() },
+    retry: (): void | Promise<void> => {
+      const operation = departure
+      const generation = ++retryGeneration
+      return operation?.(() => !retired && departing && departure === operation && retryGeneration === generation)
+    },
     /** The browser's page cache brought the document back: it is showing again, not leaving. */
     arrive: (): void => {
       departure = null

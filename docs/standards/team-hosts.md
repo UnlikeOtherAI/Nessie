@@ -570,10 +570,21 @@ records where it sits on the layer scale.
   Incoming handoffs cannot take this escape, and late reads cannot restore the old
   session. A sign-in callback offers Try again, which is the
   sign-in address without its spent code. A departure the browser has not
-  made offers Try again in their place, which leaves again, for as long as
-  the document stays. Every other wait offers Try again, which reloads the
-  page. The gates' 30-second timeouts replace their wait with the refusal
-  card, which carries Try again.
+  made offers Try again in their place. Handoff departures mint a fresh proof for
+  the exact destination on retry; the live user, session, team and account slot
+  must still match before and after renewal. Account retirement, Back and a newer
+  departure also fence delayed renewal results.
+  Incoming-entry retry stays in the same document: cancel its pending transport,
+  drain that operation, and retry the exact retained proof or landing selector.
+  It honors Retry-After, keeps ambient accounts fenced and rejects late responses.
+  Invalid or expired proofs fail closed and expose ordinary sign-in at the same
+  destination; throttled handoffs use the existing canonical proof-renewal path.
+  Other waits reload. The gates' 30-second refusal keeps the same incoming-entry
+  recovery owner instead of discarding its cleaned fragment.
+- **Account-owned identity.** Changing the user or account slot retires the old
+  stage, team name, image and departure. Team switches within the same account
+  retain continuity. Only an explicitly selected saved-account row can carry its
+  selected team opening into that exact account; an unrelated replacement cannot.
 
 Doors and team selection use the shared sign-in template with the organisation's
 identity. Refusals remain actionable entry cards. No team is disclosed before

@@ -613,8 +613,8 @@ Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected
 ## Waiting surface and departures
 
 See [one waiting surface](../standards/team-hosts.md#one-waiting-surface).
-Run `test:entry-stage` through Turbo on admin, and local `test:ui:entry-stage`.
-Browser journeys: `test:e2e:tenant-handoff`, `test:e2e:tenant-org-address`, `test:e2e:landing-entry`, `test:e2e:startup-snapshot`.
+Run `test:entry-stage` and `test:tenant-handoff` through Turbo on admin, and local `test:ui:entry-stage`.
+Browser journeys: `test:e2e:tenant-handoff` (including `incoming-retry` and `departure-retry`), `test:e2e:tenant-org-address`, `test:e2e:landing-entry`, `test:e2e:startup-snapshot`.
 
 ## Return-visit startup
 
