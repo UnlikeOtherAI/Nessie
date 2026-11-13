@@ -469,6 +469,7 @@ export default [
       'executor/src/ollama-client.ts', // (a) the executor's loopback transport, and its only Ollama caller: `assertLoopbackOrigin` admits 127.0.0.0/8 and [::1] literals only (no DNS names, no https, no credentials, no path) and `redirect: 'error'`, so it cannot dial off-box — safeFetch refuses loopback by design and cannot express this call. Caveat: Ollama's API is unauthenticated, so this reaches a port, not provably Ollama.
       'cli/src/local-process.ts', // (b) localhost health polling against a dev server the CLI itself launched.
       'packages/mock-llm/src/server.ts', // (a) test-harness HTTP server (mock inference endpoint), never a client.
+      'packages/mock-llm/src/transport.ts', // (a) test-only wire for registered loopback mock servers; exact origin/path, no redirects.
       'packages/runtime/src/web-search.ts', // (c) `fetchImpl?: typeof fetch` DI seam; the handler pins at dial.
       'packages/runtime/src/uoa-delegated-identity.ts', // (c) `fetchImpl?: typeof fetch` DI seam; production passes the pinned transport.
       'packages/runtime/src/ledger-identity.ts', // (c) `fetchImpl?: typeof fetch` DI seam; fixed Ledger host in production.

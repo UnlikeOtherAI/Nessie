@@ -4,6 +4,7 @@ import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ProviderMessage } from '@nessie/runtime'
 import { MockLlmEngine, type MockCompletionTurn } from './engine.js'
 import type { MockScenario, MockStream } from './scenario.js'
+import { installMockLlmTransport } from './transport.js'
 
 // OpenAI-compatible HTTP facade over the scripted engine. The worker's real
 // OpenAI-compatible connector talks to this exactly as it would to a hosted
@@ -376,12 +377,16 @@ export const createMockLlmServer = async (input: {
   })
   const address = server.address()
   const port = typeof address === 'object' && address ? address.port : 0
+  const releaseTransport = host === '127.0.0.1'
+    ? installMockLlmTransport(`http://${host}:${port}/v1`) : () => {}
 
   return {
-    close: () =>
-      new Promise<void>((resolveClose, rejectClose) => {
+    close: async () => {
+      releaseTransport()
+      await new Promise<void>((resolveClose, rejectClose) => {
         server.close((error) => (error ? rejectClose(error) : resolveClose()))
-      }),
+      })
+    },
     port,
     stats: () => engine.stats(),
     url: `http://${host}:${port}`,

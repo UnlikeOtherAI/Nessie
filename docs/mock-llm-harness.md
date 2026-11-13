@@ -19,19 +19,19 @@ load runs.
     (`POST /v1/chat/completions` with SSE streaming, `POST /v1/embeddings`
     returning deterministic vectors at `EMBEDDING_DIMENSIONS`, `GET /v1/models`,
     `GET /health`).
-    The worker's real OpenAI connector talks to it unchanged via
-    `NESSIE_MODEL_BASE_URL`.
+    The worker's real OpenAI connector talks to it via `NESSIE_MODEL_BASE_URL`.
+    A loopback server registers its exact origin and three protocol paths with
+    the package's shared test transport, then unregisters them when it closes.
+    Requests still cross HTTP, including streaming and cancellation. Unowned
+    destinations retain production admission, and redirects are never followed.
   - `MockLlmEngine` — the shared scripted-turn engine behind both adapters.
 - **Worker harness** (`worker/test-harness/`) — full-pipeline drivers:
   - `pipeline.ts` — seeds an isolated org/project/team/channel/user/agent,
     enqueues real `run.execute` jobs, and runs the real `executeRunJob` handler
     through `PgQueueProvider` subscribers (one per "worker replica").
   - `smoke.ts` — the CI smoke run (below).
-    Single- and multi-process smoke runs explicitly install
-    `smoke-model-transport.mjs` for their owned loopback server. Only its exact
-    origin and three OpenAI protocol paths use this HTTP fixture. Other
-    destinations retain production URL admission; redirects remain disabled.
-    The multi-process runner preloads the fixture only in its worker children.
+    The multi-process runner preloads `smoke-model-transport.mjs` only in its
+    worker children to register each child's separately owned mock server.
     Run either driver through Turbo with `DATABASE_URL` exported:
     `pnpm exec turbo run test:smoke --filter=@nessie/worker --concurrency=1`,
     or `test:smoke:multi` with its fresh database and shared storage settings.

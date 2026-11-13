@@ -33,3 +33,4 @@ export {
   MOCK_EMBEDDING_DIMENSIONS,
   type MockLlmServer,
 } from './server.js'
+export { installMockLlmTransport } from './transport.js'
