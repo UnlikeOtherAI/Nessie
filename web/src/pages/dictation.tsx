@@ -10,7 +10,7 @@ const DictationDemo = () => {
   const { ref, step } = useDemoStep(4)
   return <Frame demoRef={ref} step={step} tone="green">
     <div className="n-demo-thread">
-      <div className="n-demo-working">
+      <div className={on(true, 'n-demo-working')}>
         <Tile icon={faMicrophone} tone="green" />
         <FontAwesomeIcon icon={faArrowRight} />
         <Tile icon={faPenNib} tone="blue" />
