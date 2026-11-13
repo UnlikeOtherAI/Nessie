@@ -113,6 +113,20 @@ Objective-C++ or JNI. The native history window opens from **Voice and audio →
 Open dictation and history**. Selecting a transcript copies it. Retention can
 be disabled and the history cleared without deleting the model.
 
+The desktop Dictation page groups history by date and searches transcript text
+locally. Sidebar Settings separates General (model and shortcut), Privacy
+(retention and deletion), and Other apps (API sharing/address/key). The recording
+bar is a separate non-activating window with Stop and Cancel. The bundled HTML,
+CSS and controller are shared by standalone and Nessie desktop targets.
+
+Run the local controlled browser flow with
+`node native/dictation/ui/tests/browser.mjs`, using the admin's installed
+Playwright dependency and `CHROMIUM_PATH` when required. It covers download
+progress across navigation, history/search/copy failure, shortcut rejection,
+retention, access-key hiding and narrow layouts. Evidence goes outside the
+checkout by default; set `DICTATION_EVIDENCE_DIR` to override it. This fixture
+does not establish native focus, global shortcut delivery or microphone input.
+
 Build the account-free desktop candidate with
 `cargo build --manifest-path native/dictation-app/Cargo.toml`. Package through
 Tauri only with the repository's existing signing process; a debug executable

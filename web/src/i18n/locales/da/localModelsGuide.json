@@ -209,7 +209,8 @@
     "text": [
       "Åbn Administration → AI-modeller → Tale og lyd i Nessie-appen for at hente en gratis engelsk model på 663 MB til en understøttet enhed. Optagelser behandles på enheden uden brugsgebyrer.",
       "Tryk på mikrofonen for at diktere. Download fortsætter, når du lukker vinduet, så længe Nessie er åben. På Mac og Windows kan du give andre apps adgang til den lokale tjeneste med en adgangsnøgle; tjenesten stopper, når du afslutter Nessie.",
-      "Åbn diktering og historik under Stemme og lyd for at optage eller kopiere en transskription. Historikken bliver på denne enhed og kan slettes. Aktivér Nessie-tastaturet i telefonens systemindstillinger. Optag i appen, vend tilbage med Tilbage eller appskifteren, og tryk på en transskription i tastaturet for at indsætte den. På iOS deler fuld adgang lokale transskriptioner; tastaturet kan ikke bruge mikrofonen. Når historikken er slået fra, skal du vende tilbage til tekstfeltet og indsætte den kopierede tekst med Sæt ind i stedet for at trykke på den i tastaturet."
+      "Åbn diktering og historik under Stemme og lyd for at optage eller kopiere en transskription. Historikken bliver på denne enhed og kan slettes. Aktivér Nessie-tastaturet i telefonens systemindstillinger. Optag i appen, vend tilbage med Tilbage eller appskifteren, og tryk på en transskription i tastaturet for at indsætte den. På iOS deler fuld adgang lokale transskriptioner; tastaturet kan ikke bruge mikrofonen. Når historikken er slået fra, skal du vende tilbage til tekstfeltet og indsætte den kopierede tekst med Sæt ind i stedet for at trykke på den i tastaturet.",
+      "På computeren åbner du dikteringsvinduet fra Stemme og lyd. Du kan søge i historikken og kopiere enhver tekst. Åbn indstillingerne i sidepanelet for at ændre genvejen, lagring af historik eller deling med andre apps."
     ]
   },
   "article": {
