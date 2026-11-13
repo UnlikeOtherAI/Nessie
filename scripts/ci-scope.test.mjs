@@ -18,6 +18,16 @@ test('dictation wire contract reaches its browser image and both TypeScript cons
   assert.equal(scopesForFiles([path]).code, true);
 });
 
+test('shared dictation catalogues select mobile checks in a mixed Turbo configuration diff', () => {
+  for (const path of ['native/dictation/model.json', 'native/dictation/ui/strings.json',
+    'native/dictation/ui/mobile-strings.json']) {
+    const selected = packageScopeForFiles(['turbo.json', path], (file) => readFileSync(file, 'utf8'));
+    assert.equal(selected, '--filter=...@nessie/mobile', path);
+    assert.equal(scopesForFiles([path]).code, true, path);
+    for (const image of ['app', 'admin', 'web']) assert.equal(isImageInput(image, path), false, path);
+  }
+});
+
 test('Turbo configuration alone selects no CI checks, at any workspace depth', () => {
   for (const file of ['turbo.json', 'turbo.jsonc', 'admin/turbo.json',
     'packages/runtime/turbo.json', 'executor/turbo.jsonc', 'desktop/turbo.json']) {

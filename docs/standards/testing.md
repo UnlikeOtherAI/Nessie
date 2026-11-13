@@ -67,6 +67,11 @@ artifacts. Shared workspace configuration can widen the Turbo graph without
 widening native packaging. CI orchestration scripts run their regression checks;
 root paths are not a blanket reason to build every component.
 
+Explicit package selection for a mixed Turbo-configuration/source diff includes
+mobile's shared dictation manifest and UI catalogues under `native/dictation/`.
+Those files affect mobile checks without becoming hosted-image inputs; the
+shared wire contract also selects admin and its image.
+
 Automated main CI still carries unverified changes from its trusted ancestor,
 and scheduled audits or unavailable history retain full verification. These
 automated policies do not expand an agent's local task scope.
