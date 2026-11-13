@@ -67,6 +67,22 @@ custom keyboard. With retention disabled, the app still copies the result, but
 the keyboard hides saved suggestions and explains the return-and-Paste flow;
 no hidden transcript transfer table is retained. Keyboard results are never automatically inserted on reload.
 
+## Building the independent apps
+
+Desktop lives in `native/dictation-app`; `pnpm exec tauri build` from that folder
+bundles its local surface and shared controller. The separate identifier is
+`com.unlikeotherai.dictation.desktop`. Follow the existing native signing guide;
+there is no new publisher or signing identity.
+
+Mobile lives in `native/dictation-mobile`. Run `pnpm exec expo prebuild` in that
+folder, then its `ios` or `android` script for a development candidate. Its app
+identifier is `com.unlikeotherai.dictation`; iOS embeds the `.dictation-keyboard`
+extension and shares only its application group. Release Android builds use the
+same protected signing environment/plugin as Nessie and fail closed when that
+configuration is missing, rather than silently using Expo's debug keystore.
+iOS device distribution needs the matching app/keyboard provisioning profiles
+from the existing UnlikeOtherAI team. Neither target is a published download.
+
 ## Qualification and remaining acceptance
 
 A build is not a release. Each target needs compilation, fresh setup, microphone
