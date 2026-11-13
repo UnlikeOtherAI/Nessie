@@ -210,5 +210,11 @@
       "U aplikaciji Nessie otvorite Administracija → AI modeli i preuzmite besplatni engleski model od 663 MB na podržani uređaj. Snimke se obrađuju na uređaju bez naknade za korištenje.",
       "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dopustiti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog tokena; usluga se zaustavlja kada zatvorite Nessie."
     ]
+  },
+  "article": {
+    "caption": "Snimka na engleskom postaje nacrt koji možete urediti. Ovo je samo ilustracija; stranica ne koristi vaš mikrofon.",
+    "limits": "Diktirajte na engleskom do 55 sekundi odjednom. Potreban je 64-bitni uređaj s najmanje 8 GB memorije i 2 GB slobodne pohrane. Snimka ostaje na uređaju. Kad pošaljete tekst, vrijede uobičajena pravila razgovora.",
+    "guide": "Postavite lokalno diktiranje",
+    "cta": "Preuzmite Nessie"
   }
 }

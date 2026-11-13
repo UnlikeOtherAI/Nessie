@@ -210,5 +210,11 @@
       "San aip Nessie, oscail Riarachán → Samhlacha AI chun samhail Bhéarla saor in aisce de 663 MB a íoslódáil ar ghléas tacaithe. Próiseáiltear taifeadtaí ar an ngléas gan táillí úsáide.",
       "Tapáil an micreafón chun deachtú a dhéanamh. Leanann an íoslódáil nuair a dhúnann tú an fhuinneog fad atá Nessie ar oscailt. Ar Mac agus Windows is féidir leat cead a thabhairt d’aipeanna eile an tseirbhís áitiúil a úsáid le comhartha rochtana; stopann sí nuair a scoireann tú de Nessie."
     ]
+  },
+  "article": {
+    "caption": "Déantar dréacht ineagarthóireachta de thaifeadadh Béarla. Léiriú amháin atá anseo; ní úsáideann an leathanach seo do mhicreafón.",
+    "limits": "Deachtaigh i mBéarla ar feadh suas le 55 soicind ag an am. Teastaíonn gléas 64 giotán le 8 GB cuimhne agus 2 GB spáis stórála saor ar a laghad. Fanann an taifeadadh ar do ghléas. Nuair a sheolann tú an téacs, bíonn gnáthrialacha an chomhrá i bhfeidhm.",
+    "guide": "Socraigh deachtú áitiúil",
+    "cta": "Íoslódáil Nessie"
   }
 }

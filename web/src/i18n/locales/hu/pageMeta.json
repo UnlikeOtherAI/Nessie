@@ -216,6 +216,11 @@
       "navLabel": "Letöltés",
       "title": "Nessie letöltése",
       "summary": "A Nessie alkalmazás Mac és Windows rendszerre, valamint a Nessie Computer, amellyel ügynökei a kiválasztott számítógépen dolgozhatnak."
+    },
+    "dictation": {
+      "title": "Ingyenes angol diktálás",
+      "summary": "Diktálj egy piszkozatot, ellenőrizd a szöveget, és küldd el, ha kész. Nincs percdíj.",
+      "navLabel": "Ingyenes angol diktálás"
     }
   }
 }

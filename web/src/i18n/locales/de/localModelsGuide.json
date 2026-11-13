@@ -210,5 +210,11 @@
       "Öffne in der Nessie-App Verwaltung → KI-Modelle, um das kostenlose englische Modell mit 663 MB auf ein unterstütztes Gerät herunterzuladen. Aufnahmen werden ohne Nutzungsgebühren auf deinem Gerät verarbeitet.",
       "Tippe zum Diktieren auf das Mikrofon. Der Download läuft nach dem Schließen des Fensters weiter, solange Nessie geöffnet ist. Auf Mac und Windows startet Mit anderen Apps teilen einen lokalen Transkriptionsdienst. Gib der anderen App die angezeigte Adresse und das Zugriffstoken. Der Dienst endet, wenn du Nessie beendest."
     ]
+  },
+  "article": {
+    "caption": "Aus einer englischen Aufnahme wird ein bearbeitbarer Entwurf. Nur eine Darstellung; diese Seite verwendet Ihr Mikrofon nicht.",
+    "limits": "Diktieren Sie bis zu 55 Sekunden am Stück auf Englisch. Sie benötigen ein 64-Bit-Gerät mit mindestens 8 GB Arbeitsspeicher und 2 GB freiem Speicherplatz. Die Aufnahme bleibt auf Ihrem Gerät. Für den gesendeten Text gelten die üblichen Regeln der Unterhaltung.",
+    "guide": "Lokales Diktieren einrichten",
+    "cta": "Nessie herunterladen"
   }
 }

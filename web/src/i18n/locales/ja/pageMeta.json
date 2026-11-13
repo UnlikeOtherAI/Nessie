@@ -216,6 +216,11 @@
       "navLabel": "ダウンロード",
       "title": "Nessieをダウンロード",
       "summary": "Mac と Windows 向けの Nessie アプリと、選んだコンピューターでエージェントに作業させられる Nessie Computer です。"
+    },
+    "dictation": {
+      "title": "無料の英語音声入力",
+      "summary": "話して下書きを作り、文章を確認してから送信。分単位の利用料金はかかりません。",
+      "navLabel": "無料の英語音声入力"
     }
   }
 }

@@ -210,5 +210,11 @@
       "Nell’app Nessie, apri Amministrazione → Modelli IA per scaricare il modello inglese gratuito da 663 MB su un dispositivo supportato. Le registrazioni vengono elaborate sul dispositivo senza costi di utilizzo.",
       "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, Condividi con altre app avvia un servizio locale di trascrizione. Inserisci nell’altra app l’indirizzo e il token di accesso mostrati. Il servizio si arresta quando esci da Nessie."
     ]
+  },
+  "article": {
+    "caption": "Una registrazione in inglese diventa una bozza modificabile. È solo un’illustrazione: questa pagina non usa il microfono.",
+    "limits": "Detta in inglese fino a 55 secondi alla volta. Serve un dispositivo a 64 bit con almeno 8 GB di memoria e 2 GB di spazio libero. La registrazione resta sul dispositivo. Quando invii il testo, valgono le normali regole della conversazione.",
+    "guide": "Configurare la dettatura locale",
+    "cta": "Scarica Nessie"
   }
 }

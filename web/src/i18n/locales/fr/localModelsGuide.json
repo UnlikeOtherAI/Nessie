@@ -210,5 +210,11 @@
       "Dans l’application Nessie, ouvrez Administration → Modèles d’IA pour télécharger le modèle anglais gratuit de 663 Mo sur un appareil compatible. Les enregistrements sont traités sur votre appareil, sans frais d’utilisation.",
       "Appuyez sur le microphone pour dicter. Fermer la fenêtre n’interrompt pas le téléchargement tant que Nessie reste ouvert. Sur Mac et Windows, Partager avec d’autres applications démarre un service local de transcription. Renseignez l’adresse et le jeton d’accès affichés dans l’autre application. Le service s’arrête lorsque vous quittez Nessie."
     ]
+  },
+  "article": {
+    "caption": "Un enregistrement en anglais devient un brouillon modifiable. Simple illustration : cette page n’utilise pas votre microphone.",
+    "limits": "Dictez en anglais jusqu’à 55 secondes à la fois. Il faut un appareil 64 bits avec au moins 8 Go de mémoire et 2 Go de stockage libre. L’enregistrement reste sur votre appareil. Une fois le texte envoyé, les règles habituelles de la conversation s’appliquent.",
+    "guide": "Configurer la dictée locale",
+    "cta": "Télécharger Nessie"
   }
 }

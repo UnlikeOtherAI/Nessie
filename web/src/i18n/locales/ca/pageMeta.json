@@ -216,6 +216,11 @@
       "navLabel": "Descarrega",
       "title": "Descarrega Nessie",
       "summary": "L’aplicació Nessie per a Mac i Windows, i Nessie Computer, que permet que els teus agents treballin en un ordinador que tu triïs."
+    },
+    "dictation": {
+      "title": "Dictat gratuït en anglès",
+      "summary": "Dicta un esborrany, revisa el text i envia’l quan vulguis. Sense càrrecs per minut.",
+      "navLabel": "Dictat gratuït en anglès"
     }
   }
 }

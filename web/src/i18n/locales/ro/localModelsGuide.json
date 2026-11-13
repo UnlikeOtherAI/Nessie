@@ -210,5 +210,11 @@
       "În aplicația Nessie, deschideți Administrare → Modele AI pentru a descărca un model gratuit în engleză de 663 MB pe un dispozitiv compatibil. Înregistrările sunt procesate pe dispozitiv fără taxe de utilizare.",
       "Atingeți microfonul pentru a dicta. Descărcarea continuă după închiderea ferestrei cât timp Nessie este deschisă. Pe Mac și Windows puteți permite altor aplicații să folosească serviciul local cu un token de acces; serviciul se oprește când închideți Nessie."
     ]
+  },
+  "article": {
+    "caption": "O înregistrare în engleză devine o ciornă editabilă. Este doar o ilustrație; această pagină nu folosește microfonul.",
+    "limits": "Dictează în engleză până la 55 de secunde odată. Ai nevoie de un dispozitiv pe 64 de biți cu cel puțin 8 GB de memorie și 2 GB de stocare liberă. Înregistrarea rămâne pe dispozitiv. Când trimiți textul, se aplică regulile obișnuite ale conversației.",
+    "guide": "Configurează dictarea locală",
+    "cta": "Descarcă Nessie"
   }
 }

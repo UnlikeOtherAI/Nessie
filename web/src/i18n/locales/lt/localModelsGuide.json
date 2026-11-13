@@ -210,5 +210,11 @@
       "Nessie programoje atverkite Administravimas → DI modeliai ir atsisiųskite nemokamą 663 MB anglų kalbos modelį į palaikomą įrenginį. Įrašai apdorojami įrenginyje be naudojimo mokesčių.",
       "Norėdami diktuoti, palieskite mikrofoną. Uždarius langą siuntimas tęsiamas, kol Nessie veikia. Mac ir Windows galite leisti kitoms programoms naudoti vietinę paslaugą su prieigos žetonu; paslauga sustoja uždarius Nessie."
     ]
+  },
+  "article": {
+    "caption": "Angliškas įrašas virsta redaguojamu juodraščiu. Tai tik iliustracija; šis puslapis nenaudoja jūsų mikrofono.",
+    "limits": "Diktuokite angliškai iki 55 sekundžių vienu kartu. Reikia 64 bitų įrenginio su bent 8 GB atminties ir 2 GB laisvos vietos. Įrašas lieka jūsų įrenginyje. Išsiuntus tekstą taikomos įprastos pokalbio taisyklės.",
+    "guide": "Nustatyti vietinį diktavimą",
+    "cta": "Atsisiųsti Nessie"
   }
 }

@@ -210,5 +210,11 @@
       "W aplikacji Nessie otwórz Administracja → Modele AI, aby pobrać bezpłatny angielski model o rozmiarze 663 MB na obsługiwane urządzenie. Nagrania są przetwarzane na urządzeniu bez opłat za użytkowanie.",
       "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie możesz pozwolić innym aplikacjom korzystać z lokalnej usługi za pomocą tokenu dostępu; usługa zatrzymuje się po zamknięciu Nessie."
     ]
+  },
+  "article": {
+    "caption": "Z nagrania po angielsku powstaje edytowalny szkic. To tylko ilustracja; ta strona nie używa mikrofonu.",
+    "limits": "Dyktuj po angielsku do 55 sekund naraz. Potrzebujesz urządzenia 64-bitowego z co najmniej 8 GB pamięci i 2 GB wolnego miejsca. Nagranie pozostaje na urządzeniu. Po wysłaniu tekstu obowiązują zwykłe zasady rozmowy.",
+    "guide": "Skonfiguruj lokalne dyktowanie",
+    "cta": "Pobierz Nessie"
   }
 }
