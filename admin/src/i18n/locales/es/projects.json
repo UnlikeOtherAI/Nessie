@@ -882,6 +882,7 @@
     "ticketCount_many": "{{count}} tareas"
   },
   "dashboardList": {
+    "new": "Nuevo panel",
     "search": "Buscar paneles",
     "untitled": "Panel sin título",
     "creating": "Creando…",

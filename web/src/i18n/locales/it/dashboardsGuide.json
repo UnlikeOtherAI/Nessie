@@ -8,7 +8,7 @@
   "where": {
     "title": "Dove trovarle",
     "items": [
-      "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Dashboard</strong>. La pagina elenca le dashboard del progetto, con <strong>Cerca dashboard</strong> sopra l’elenco. La pagina mostra anteprime in tempo reale. Espandi Dashboard nel menu del progetto per aprire direttamente una dashboard.",
+      "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Dashboard</strong>. La pagina elenca le dashboard del progetto, con <strong>Cerca dashboard</strong> sopra l’elenco. La pagina mostra anteprime in tempo reale. Espandi Dashboard nel menu del progetto per aprire direttamente una dashboard. Se il menu è vuoto, scegli <strong>Nuova dashboard</strong> con l’icona più per creare e aprire una dashboard.",
       "La <strong>Panoramica</strong> del progetto ha un riquadro <strong>Dashboard</strong> che apre lo stesso elenco, e un riquadro dal vivo per ogni dashboard con il suo nome sotto. Scegli un riquadro per aprire quella dashboard.",
       "In una conversazione, una dashboard mostrata da un agente compare nel messaggio come piccola anteprima in tempo reale. Scegli l’anteprima per aprire la dashboard accanto alla conversazione; vedi <share>Condividere una dashboard in una conversazione</share>.",
       "Su una dashboard aperta, <strong>Dashboard Designer</strong> apre la conversazione in cui la dashboard viene costruita e modificata."

@@ -8,7 +8,7 @@
   "where": {
     "title": "Où les trouver",
     "items": [
-      "Dans <strong>Projets</strong>, développez un projet et choisissez <strong>Tableaux de bord</strong>. La page liste les tableaux de bord du projet, avec <strong>Rechercher des tableaux de bord</strong> au-dessus de la liste. La page affiche des aperçus en direct. Dépliez Tableaux de bord dans le menu du projet pour ouvrir directement un tableau de bord.",
+      "Dans <strong>Projets</strong>, développez un projet et choisissez <strong>Tableaux de bord</strong>. La page liste les tableaux de bord du projet, avec <strong>Rechercher des tableaux de bord</strong> au-dessus de la liste. La page affiche des aperçus en direct. Dépliez Tableaux de bord dans le menu du projet pour ouvrir directement un tableau de bord. Si le menu est vide, choisissez <strong>Nouveau tableau de bord</strong> avec l’icône plus pour créer et ouvrir un tableau de bord.",
       "La <strong>Vue d’ensemble</strong> du projet comporte une tuile <strong>Tableaux de bord</strong> qui ouvre la même liste, ainsi qu’une tuile en direct pour chaque tableau de bord, avec son nom en dessous. Choisissez une tuile pour ouvrir ce tableau de bord.",
       "Dans une conversation, un tableau de bord qu’un agent affiche apparaît sous forme d’un petit aperçu en direct dans le message. Choisissez l’aperçu pour ouvrir le tableau de bord à côté de la conversation ; voir <share>Partager un tableau de bord dans une conversation</share>.",
       "Sur un tableau de bord ouvert, <strong>Dashboard Designer</strong> ouvre la conversation dans laquelle le tableau de bord est construit et modifié."

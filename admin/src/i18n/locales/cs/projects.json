@@ -884,6 +884,7 @@
     "ticketCount": "{{count}} úkolů"
   },
   "dashboardList": {
+    "new": "Nový dashboard",
     "search": "Hledat dashboardy",
     "untitled": "Nepojmenovaný dashboard",
     "creating": "Vytváření…",
