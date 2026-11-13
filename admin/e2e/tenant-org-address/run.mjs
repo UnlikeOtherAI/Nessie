@@ -66,6 +66,11 @@ const SCENARIOS = [
     hostTeam: null,
     check: async ({ page, world }) => {
       await signIn(page).waitFor()
+      await page.locator('.signin-page').waitFor()
+      await page.getByRole('heading', { name: 'Are you ready to own the world?' }).waitFor()
+      assert.equal(await page.locator('.signin-page').evaluate(node => getComputedStyle(node).backgroundColor),
+        'rgb(255, 255, 255)')
+      assert.equal(await page.locator('.signin-wordmark img').getAttribute('src'), '/icon-1024.png')
       await page.getByText('Acme', { exact: true }).first().waitFor()
       assert.equal(await page.locator(SHELL).count(), 0, 'the app must not mount for nobody')
       assert.deepEqual(world.teamAsks, [], 'nobody is signed in, so no team is asked for')
@@ -140,7 +145,8 @@ const SCENARIOS = [
         `${DESIGN_ORIGIN}/channels`,
         `a team picked here opens at its own address, not ${page.url()}`,
       )
-      assert.deepEqual(world.switches, [{ organizationId: DESIGN.organizationId, teamId: DESIGN.teamId }])
+      assert.deepEqual(world.switches, [{ organizationId: DESIGN.organizationId, teamId: DESIGN.teamId,
+        browserHandoff: true }])
       assert.deepEqual(world.addressAsks, [DESIGN.teamId], 'the address of that team is asked for, once')
     },
   },

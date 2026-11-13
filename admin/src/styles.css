@@ -4,14 +4,13 @@
 /* A neutral waiting surface while live account/team appearance is resolved.
    Cached theme names never color startup or an account/team transition. The
    one waiting card (`.entry-stage`, with the entry card styles below) wears
-   the same palette at all times, so a wait looks the same before the
-   appearance resolves, after it and on every origin. The palette follows the
-   system's light or dark setting, which is nobody's saved theme. */
+   the same white background as SignInSurface before appearance resolves,
+   after it and on every origin. The selected theme starts with the app. */
 :root[data-appearance='pending'],
 .entry-stage {
   color-scheme: light;
   --rail: #f4f5f7 !important;
-  --main: #f4f5f7 !important;
+  --main: #ffffff !important;
   --panel: #ffffff !important;
   --line: #dde1e7 !important;
   --sep: #dde1e7 !important;
@@ -25,28 +24,6 @@
   --accent-soft: #e6e9ee !important;
   --on-accent: #ffffff !important;
   --danger-text: #b91c1c !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-appearance='pending'],
-  .entry-stage {
-    color-scheme: dark;
-    --rail: #15171c !important;
-    --main: #15171c !important;
-    --panel: #1e2128 !important;
-    --line: #30343d !important;
-    --sep: #30343d !important;
-    --tx: #e8eaee !important;
-    --tx2: #a6acb8 !important;
-    --tx3: #a6acb8 !important;
-    --overlay: #30343d !important;
-    --overlay-weak: rgba(232, 234, 238, 0.06) !important;
-    --scrim-weak: rgba(0, 0, 0, 0.3) !important;
-    --accent: #c5cad3 !important;
-    --accent-soft: #2a2e36 !important;
-    --on-accent: #15171c !important;
-    --danger-text: #fca5a5 !important;
-  }
 }
 
 /* The diagram shares the work surface palette, including organization themes.
@@ -8418,47 +8395,17 @@ select.admin-input.admin-input-compact {
   text-decoration: underline;
 }
 
-/* The teams one person holds in an organisation, chosen from its door. */
-.team-opening__teams {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
+.signin-actions .signin-teams,
+.signin-actions button.signin-team {
   width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.team-opening__teams > li {
-  display: flex;
-  /* Two to a row in the card at phone width, and every row the same. */
-  flex: 0 1 8.25rem;
-  min-width: 0;
-}
-
-.team-opening__team {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  color: var(--tx);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium, 500);
-  overflow-wrap: anywhere;
-}
-
-.team-opening__team:hover:not(:disabled) {
+.signin-actions button.signin-team:hover:not(:disabled) {
   border-color: var(--accent);
+  background: var(--signin-wash);
 }
 
-.team-opening__team:disabled {
+.signin-actions button.signin-team:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }

@@ -1,21 +1,14 @@
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { EntryCard } from '../../components/primitives/EntryCard'
+import { SignInSurface } from '@nessie/sign-in-surface'
+import { IdentityTile } from '../../components/primitives/IdentityTile'
+import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
 import { ADD_ACCOUNT_LOGIN_PATH } from '../../lib/signed-in-accounts'
 import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-return'
 
-/**
- * The tenant's own face, shared by every page served on a tenant hostname.
- *
- * The organisation portal, a team address's door and a refusal all show the
- * same thing — the customer's mark, their name, and the address the visitor
- * typed — because on those hostnames the product is not the brand; the tenant
- * is. It is the entry card (components/primitives/EntryCard.tsx), the same
- * one the wait is drawn on, so arriving at a door moves nothing. What differs
- * is only what sits underneath, so that part is a child.
- */
+/** The tenant keeps its own identity on the shared slogan-style sign-in template. */
 
 /**
  * Send somebody to sign in, and bring them back to the address they opened.
@@ -51,12 +44,20 @@ export const TenantBrandFrame = ({
 }: {
   organisation: TenantOrganisation
   children: ReactNode
-}) => (
-  <EntryCard identity={{ name: organisation.name, imageUrl: organisation.iconUrl }}
-    detail={window.location.hostname}>
-    {children}
-  </EntryCard>
-)
+}) => {
+  const { t: authT } = useTranslation('auth')
+  const fallback = <img alt="" className="signin-wordmark-mark" src="/icon-1024.png" />
+  return (
+    <SignInSurface productName={organisation.name} title={authT('surface.title')}
+      signInLabel={authT('surface.signInRegion')} lede={window.location.hostname}
+      logo={<IdentityTile size={44}
+        imageUrl={teamDirectoryImageUrl(organisation.iconUrl ?? undefined) ?? '/icon-1024.png'}
+        label={organisation.name} fit="contain"
+        fallback={{ kind: 'icon', icon: fallback }} />}>
+      {children}
+    </SignInSurface>
+  )
+}
 
 export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, chooseTeam = false }: {
   signInOrigin: string | null
@@ -66,7 +67,7 @@ export const TenantSignInButton = ({ signInOrigin, returnToTenant = true, choose
   const { t } = useTranslation('shell')
   return (
     <button
-      className="admin-button admin-button-primary"
+      className="signin-cta signin-cta-primary"
       onClick={() => startTenantSignIn(signInOrigin, returnToTenant, chooseTeam)}
       type="button"
     >

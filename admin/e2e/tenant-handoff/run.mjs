@@ -102,7 +102,7 @@ const run = async (browser, scenario, width) => {
       const headers = await request.allHeaders()
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${TOKEN_B}`) unrelatedReads += 1
-        if (scenario === 'entry-stalled' && !exchanges) {
+        if (scenario === 'entry-stalled' && headers.origin === TENANT && !exchanges) {
           await restorationGate
           return error(route).catch(() => undefined) // Navigation can close the held request.
         }
@@ -132,7 +132,7 @@ const run = async (browser, scenario, width) => {
         if (!body?.handoff) {
           ordinaryRefreshes += 1
           if (headers.origin === TENANT) entryTenantRefreshes += 1
-          if (scenario === 'entry-throttled' && !exchanges) return route.fulfill({ status: 429,
+          if (scenario === 'entry-throttled' && headers.origin === TENANT && !exchanges) return route.fulfill({ status: 429,
             json: { error: { code: 'RATE_LIMITED' } }, headers: { ...cors(request), 'retry-after': '600' } })
           if (renewalCode && !exchanges) return route.fulfill({ status: 403,
             json: { error: { code: renewalCode, message: 'Sign in again and select this team to continue.' } },

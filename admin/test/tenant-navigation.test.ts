@@ -259,7 +259,7 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
   assertUsesTeamSwitchDestination(portal, 2)
   assert.match(portal, /depart\(tenantHandoffNavigation\(handoffUrl\)\)/)
   // The pick is owned above the appearance boundary, like the switcher's.
-  assert.match(portal, /const \{ openingTeam, begin, complete, isCurrent \} = useSharedTeamOpening\(\)/)
+  assert.match(portal, /isCurrent: isAttemptCurrent, failure, fail \} = useSharedTeamOpening\(\)/)
   assert.match(portal, /currentHostServesApp: false/)
   assert.match(portal, /canonicalOrigin: signInOrigin/)
   assert.match(portal, /currentHostIsTenant: true/)
