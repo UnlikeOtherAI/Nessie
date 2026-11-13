@@ -32,7 +32,7 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   the account remains authoritative. Cached names in `nessie.theme.choice`,
   `nessie.theme.applied` and `nessie.theme.css` never select a new document's
   first theme. The blocking bootstrap paints the one waiting surface in its
-  neutral colours, light or dark with the system ([one waiting surface](team-hosts.md#one-waiting-surface));
+  neutral colours on the sign-in template's white background ([one waiting surface](team-hosts.md#one-waiting-surface));
   the live session and required appearance reads resolve before screens mount. Only an explicit signed-out pick staged in
   `nessie.theme.pending-choice` may transfer to an account without a choice.
   An old global name cannot overwrite the account or its team default.

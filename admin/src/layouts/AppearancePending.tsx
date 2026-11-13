@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EntryRefusal } from '../components/primitives/EntryCard'
 import { useTenantHost } from '../facades/team/tenant-host'
@@ -24,10 +25,17 @@ export const AppearancePending = ({ error = false, onRetry }: { error?: boolean;
   const { data: host } = useTenantHost()
   const arriving = Boolean(useOptionalAuthSession()?.incomingEntry?.isPending())
   const signIn = useTenantWaitSignIn(host?.kind ? host.signInOrigin : undefined, arriving)
-  if (!error) return <EntryHold wordless actions={signIn} />
+  const [expired, setExpired] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setExpired(true), 30_000)
+    return () => window.clearTimeout(timer)
+  }, [])
+  if (!error && !expired) return <EntryHold wordless actions={signIn} />
   return (
-    <EntryRefusal message={t('forms.serviceUnavailable', { ns: 'common' })}>
-      <button className="admin-button admin-button-primary" type="button" onClick={onRetry}>
+    <EntryRefusal message={t(expired ? 'forms.accessUnavailable' : 'forms.serviceUnavailable', { ns: 'common' })}>
+      {signIn}
+      <button className="admin-button admin-button-primary" type="button"
+        onClick={error && onRetry ? onRetry : () => window.location.reload()}>
         {t('tenantPortal.tryAgain', { ns: 'shell' })}
       </button>
     </EntryRefusal>

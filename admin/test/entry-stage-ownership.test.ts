@@ -105,18 +105,13 @@ test('the stage leaves the undecorated desktop window its own frame', () => {
   assert.match(rule('.entry-stage[data-leaving=\'true\']'), /pointer-events: none;/)
 })
 
-test('the stage and the startup state wear one neutral palette, light or dark with the system', () => {
-  const light = styles.indexOf(':root[data-appearance=\'pending\'],\n.entry-stage {')
-  assert.ok(light >= 0, 'one rule for both')
-  const dark = styles.indexOf(
-    '@media (prefers-color-scheme: dark) {\n  :root[data-appearance=\'pending\'],\n  .entry-stage {')
-  assert.ok(dark > light)
-  for (const token of ['--main', '--panel', '--line', '--tx', '--tx3', '--accent', '--accent-soft', '--on-accent']) {
-    assert.ok(styles.slice(light, dark).includes(`${token}:`), `${token} in the light palette`)
-    assert.ok(styles.slice(dark, styles.indexOf('}', dark)).includes(`${token}:`), `${token} in the dark palette`)
-  }
-  // No second palette for the stage further down the sheet.
-  assert.equal(styles.match(/\.entry-stage[^{]*\{[^}]*--panel:/g)?.length, 2)
+test('startup and every wait keep the white sign-in background', () => {
+  const start = styles.indexOf(":root[data-appearance='pending'],\n.entry-stage {")
+  assert.ok(start >= 0)
+  const palette = styles.slice(start, styles.indexOf('}', start))
+  assert.match(palette, /--main: #ffffff !important;/)
+  assert.match(palette, /--panel: #ffffff !important;/)
+  assert.equal(styles.match(/\.entry-stage[^{]*\{[^}]*--panel:/g)?.length, 1)
 })
 
 test('the first paint is the wordless waiting card, written out in index.html', () => {

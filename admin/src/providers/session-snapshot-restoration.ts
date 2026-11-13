@@ -61,7 +61,13 @@ export const restoreSessionSnapshot = async ({
   if (snapshot.kind === 'unauthenticated') {
     await withholdSelectedContext(expected.token)
     if (!isCurrent()) return
-    await refreshAccessToken(expected)
+    const renewed = await refreshAccessToken(expected)
+    // A repeated signed-out restore may reuse a completed renewal refusal.
+    // It has already cleared the session, so no second clear callback will
+    // undo the loading state set above. Settle only this unchanged, empty scope.
+    if (!renewed && isCurrent() && tokenRef.current === null && meRef.current === null) {
+      setSessionState('unauthenticated')
+    }
     return
   }
   if (snapshot.kind === 'refused') {

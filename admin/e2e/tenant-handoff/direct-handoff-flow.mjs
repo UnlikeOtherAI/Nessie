@@ -284,6 +284,12 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       assert.equal(await page.locator('#root .entry-stage .team-opening__card').count(), 1)
       assert.equal(await page.locator('#root .team-opening__message.team-opening__pending').count(), 1,
         'no words before the language is known')
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme })
+        assert.equal(await page.locator('.entry-stage').evaluate(node => getComputedStyle(node).backgroundColor),
+          'rgb(255, 255, 255)', 'the skeleton background matches the sign-in template')
+      }
+      await page.emulateMedia({ colorScheme: 'light' })
       await shot('first-paint')
       return
     }

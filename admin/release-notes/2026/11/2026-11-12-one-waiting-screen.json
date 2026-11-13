@@ -5,9 +5,9 @@
     "Signing in and switching team now show one waiting screen from start to finish. The card keeps one shape: the team’s picture, its name and the status line each have a place before they are known, and fill in once they are. It no longer swaps the organisation’s picture for the team’s, shows a Sign in button during an ordinary wait, or says “Opening your team…” to a visitor who is not signed in.",
     "Signing in from nessie.works/login goes to your team’s own address as soon as sign-in finishes. The shared address no longer loads the app first and then asks for the team’s address and a pass to it.",
     "Once the browser has been sent to a team’s address, the page it is leaving stops loading that team’s data in the background.",
-    "A tenant’s sign-in door, an organisation’s list of your teams and the pages that say an address could not be opened use the same card as the waiting screen.",
+    "Organisation sign-in and team selection use the same slogan-style template as the main login, with the organisation’s name and logo. A missing organisation logo uses the Nessie mark; team choices keep their own logos.",
     "A wait that runs longer than eight seconds always offers a way out. On a tenant address that is Sign in. If the browser has not left for your team’s address, Try again sends it there again. A sign-in that has not finished offers Try again back to the sign-in page. Any other wait offers Try again, which reloads the page. After thirty seconds an address that cannot be opened says so and offers Try again, as before.",
-    "The waiting screen follows your system’s light or dark setting, so a dark desktop no longer flashes white while a team opens.",
+    "The skeleton and waiting screen keep the sign-in template’s white background until the app is ready.",
     "On the Windows and Linux desktop apps the window’s drag area, controls and resize edges stay within reach while the waiting screen is up, once the app has loaded."
   ]
 }

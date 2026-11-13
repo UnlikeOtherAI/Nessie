@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EntryCardActions } from '../../components/primitives/EntryCard'
@@ -49,13 +49,14 @@ export const OrgPortal = ({
   signInOrigin: string | null
 }) => {
   const { t } = useTranslation('shell')
-  const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentToken, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam }
+    = useAuthSession()
   const { data: host } = useTenantHost()
   const depart = useEntryDeparture()
   // The pick is owned above the appearance boundary: applying the switched
   // session remounts this list before the browser has left, and the opening
   // (and its waiting card) must outlive that (admin-shell/TeamOpeningProvider.tsx).
-  const { openingTeam, begin, complete, isCurrent } = useSharedTeamOpening()
+  const { openingTeam, begin, complete, isCurrent: isAttemptCurrent, failure, fail } = useSharedTeamOpening()
 
   // Only this person's own memberships, and only those inside the organisation
   // whose address they opened.
@@ -66,8 +67,10 @@ export const OrgPortal = ({
   )
 
   const signedIn = sessionState === 'authenticated' && Boolean(me)
-  const [needsCanonicalSignIn, setNeedsCanonicalSignIn] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const ownFailure = failure?.organizationId === organisation.externalOrgId
+    && failure.userId === readCurrentUserId() && failure.accountSlot === readCurrentAccountSlot() ? failure : null
+  const error = ownFailure?.message
+  const needsCanonicalSignIn = ownFailure?.needsCanonicalSignIn
 
   /**
    * Enter a team from the portal.
@@ -77,10 +80,15 @@ export const OrgPortal = ({
    * it last held.
    */
   const openTeam = async (team: Team) => {
-    setError(null)
-    setNeedsCanonicalSignIn(false)
     const attempt = begin(team)
     if (attempt === null) return
+    const userId = readCurrentUserId()
+    const accountSlot = readCurrentAccountSlot()
+    const isCurrent = (value: number) => isAttemptCurrent(value)
+      && readCurrentUserId() === userId && readCurrentAccountSlot() === accountSlot
+    const refuse = (message: string, needsCanonicalSignIn = false) => fail(attempt, {
+      organizationId: organisation.externalOrgId, userId, accountSlot, message, needsCanonicalSignIn,
+    })
     let departure: TeamDeparture | undefined
     try {
       // From the organisation's root there is no cold link to resume, so the
@@ -126,16 +134,16 @@ export const OrgPortal = ({
         return
       }
       if (destination.kind === 'none') {
-        setError(t('tenantPortal.addressUnavailable'))
+        refuse(t('tenantPortal.addressUnavailable'))
       } else {
-        setError(t('tenantPortal.openFailed'))
+        refuse(t('tenantPortal.openFailed'))
       }
     } catch (cause) {
       // Leave the portal up rather than a blank screen; the person can retry
       // or pick another team.
       if (!isCurrent(attempt)) return
-      setNeedsCanonicalSignIn(classifyTeamSwitchFailure(cause) === 'reauthorize' && Boolean(signInOrigin))
-      setError(formErrorMessage(cause, t('tenantPortal.openFailed')))
+      refuse(formErrorMessage(cause, t('tenantPortal.openFailed')),
+        classifyTeamSwitchFailure(cause) === 'reauthorize' && Boolean(signInOrigin))
     } finally {
       complete(attempt, departure)
     }
@@ -154,11 +162,11 @@ export const OrgPortal = ({
         </>
       ) : (
         <>
-          <ul className="team-opening__teams">
+          <ul className="signin-teams">
             {teams.map((team) => (
               <li key={team.teamId}>
                 <button
-                  className="team-opening__team"
+                  className="signin-team"
                   disabled={openingTeam !== null}
                   aria-busy={openingTeam?.key === teamKey(team)}
                   onClick={() => void openTeam(team)}
@@ -167,7 +175,7 @@ export const OrgPortal = ({
                   <IdentityTile size={40} imageUrl={teamDirectoryImageUrl(team.avatarImageUrl)} label={team.label}
                     fit="contain" background="var(--accent-soft)" color="var(--accent)"
                     fallback={{ kind: 'initials', text: identityInitials(team.label) }} />
-                  <span className="line-clamp-2">{team.label}</span>
+                  <span className="signin-team-text"><span className="signin-team-label">{team.label}</span></span>
                 </button>
               </li>
             ))}

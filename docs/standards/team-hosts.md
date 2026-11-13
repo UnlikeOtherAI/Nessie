@@ -502,10 +502,14 @@ not keep. Design it before building it.
 ## The tenant's address is the tenant's brand
 
 Organisation portals, signed-out team entry and unavailable states use the
-organisation's mark and palette, on the entry card
-(`admin/src/components/primitives/EntryCard.tsx`). Public resolution does not
+organisation's name and logo on the shared slogan-style `SignInSurface`.
+A missing or broken organisation logo uses Nessie's Loch Ness mark; team choices
+use their own team images. Waiting and refusal states retain `EntryCard`. Public resolution does not
 disclose team names or IDs. Shared login remains neutral; a tenant's theme
 never changes it. An explicit user theme choice continues to take precedence.
+
+Portal switch failures remain above appearance remounts, scoped to the initiating
+account and organisation, so address-lookup failures retain their retry controls.
 
 ## One waiting surface
 
@@ -528,9 +532,8 @@ records where it sits on the layer scale.
 - **One palette.** The stage wears the neutral startup palette on every origin
   and in every phase: before the account's appearance resolves
   ([startup appearance](../testing/startup-appearance.md)), after it, and across
-  a document load. The palette is light or dark with the system's setting and
-  is nobody's saved theme. It is not the tenant's palette; a wait is not a
-  tenant page.
+  a document load. Its background stays white like `SignInSurface`, including the skeleton.
+  The app's resolved theme begins when entry finishes.
 - **The team, or nothing.** The card names the team being opened when a wait
   knows it from the person's own directory — the row that was picked, the
   target of a reauthorisation or an invitation, the team this address opens —
@@ -567,9 +570,9 @@ records where it sits on the layer scale.
   page. The gates' 30-second timeouts replace their wait with the refusal
   card, which carries Try again.
 
-Doors and refusals are pages, not waits. They use the same card in the
-current palette: what a wait ends in changes what the card holds, and on a
-tenant's own page its colours.
+Doors and team selection use the shared sign-in template with the organisation's
+identity. Refusals remain actionable entry cards. No team is disclosed before
+membership has been verified.
 
 ## The landing lists the teams you are signed into
 

@@ -9,7 +9,7 @@ import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
  * customer's team address advertised Nessie to their people instead of letting
  * them in. On a tenant hostname the tenant is the brand.
  *
- * It names the organisation and the address, and nothing else. The team's name
+ * It names the organisation and address on the shared sign-in template. The team's name
  * is deliberately absent: `/api/hosts/team` is authenticated precisely so that
  * a guessable address cannot confirm which team sits behind it, and rendering
  * the name here for an anonymous visitor would give that away by the back door.

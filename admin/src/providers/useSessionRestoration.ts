@@ -45,12 +45,12 @@ export const useSessionRestoration = ({
     // remain in its loading state forever with no request in flight.
     const reconcileReturnedDocument = (event: PageTransitionEvent): void => {
       if (!event.persisted) return
-      void refreshSessionFor(readSessionCredential()).catch(() => undefined)
+      void refreshSessionFor(readSessionCredential()).then(() => onStartupSettled?.()).catch(() => undefined)
     }
 
     window.addEventListener('pageshow', reconcileReturnedDocument)
     return () => window.removeEventListener('pageshow', reconcileReturnedDocument)
-  }, [readSessionCredential, refreshSessionFor])
+  }, [onStartupSettled, readSessionCredential, refreshSessionFor])
 
   // A network outage, rate limit, or server error during restore is not a
   // logout. Keep the bearer token in localStorage and retry until the API is

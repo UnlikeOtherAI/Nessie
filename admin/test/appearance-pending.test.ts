@@ -56,8 +56,8 @@ const pendingDocument = async (hostname: string, host: unknown) => {
       act(async () => root.render(h(QueryClientProvider, { client: queryClient },
         h(AuthSessionContext.Provider, { value: session as AuthSessionContextValue },
           h(EntryStageProvider, null, h(AppearancePending, props)))))),
-    wait: async () => {
-      const until = now + ENTRY_STAGE_SLOW_MS
+    wait: async (duration = ENTRY_STAGE_SLOW_MS) => {
+      const until = now + duration
       const due = timers.filter((timer) => timer.at <= until).sort((left, right) => left.at - right.at)
       now = until
       for (const timer of due) {
@@ -122,4 +122,19 @@ test('off a tenant address the wait offers a reload, and a failed appearance rea
     retry?.dispatchEvent(new page.dom.window.MouseEvent('click', { bubbles: true }))
     assert.equal(retried, 1)
   } finally { await page.close() }
+})
+
+test('an unanswered startup becomes a refusal after thirty seconds without abandoning an arriving entry', async () => {
+  for (const arriving of [false, true]) {
+    const page = await pendingDocument('acme.nessie.example', ORGANISATION)
+    try {
+      await page.render({ incomingEntry: { isPending: () => arriving } })
+      await page.wait(30_000)
+      const refusal = page.dom.window.document.querySelector('main.team-opening')
+      assert.ok(refusal)
+      assert.match(refusal.textContent ?? '', /Your access could not be checked right now/)
+      const actions = [...refusal.querySelectorAll('button')].map(button => button.textContent)
+      assert.deepEqual(actions, arriving ? ['Try again'] : ['Sign in', 'Try again'])
+    } finally { await page.close() }
+  }
 })
