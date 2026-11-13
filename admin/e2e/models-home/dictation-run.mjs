@@ -27,7 +27,7 @@ try {
       json: { data: { available: false } },
     }))
     const open = async (state, pageName = 'dictation') => page.goto(
-      `${ADMIN_URL}/e2e/models-home/index.html?page=${pageName}&dictation=${state}&help=0`,
+      `${ADMIN_URL}/e2e/models-home/index.html?page=${pageName}&dictation=${state}&help=0&desktop=${width === 1280 ? 1 : 0}`,
     )
     await open('missing')
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
@@ -58,12 +58,29 @@ try {
     await page.getByText(/does not meet the local model/u).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Download free model', exact: true }).count(), 0)
     await page.screenshot({ path: path.join(output, `unsupported-${width}.png`) })
+    await open('failed')
+    await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
+    await dialog.getByRole('alert').waitFor()
+    await page.screenshot({ path: path.join(output, `failed-${width}.png`) })
+    await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
+    await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
     await open('ready', 'home')
     await page.getByRole('button', { name: 'Turn off local dictation', exact: true }).click()
     await page.getByText('Local dictation is turned off.', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Use local dictation', exact: true }).click()
     await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
     await page.screenshot({ path: path.join(output, `settings-${width}.png`), fullPage: true })
+    if (width === 1280) {
+      await page.getByRole('button', { name: 'Allow other apps', exact: true }).click()
+      await page.getByText('http://127.0.0.1:17861/v1/audio/transcriptions', { exact: true }).waitFor()
+      await page.screenshot({ path: path.join(output, `sharing-${width}.png`), fullPage: true })
+      await page.getByRole('button', { name: 'Show access token', exact: true }).click()
+      await page.getByText('fixture-token-not-a-credential', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Stop sharing', exact: true }).click()
+      await page.getByRole('button', { name: 'Allow other apps', exact: true }).waitFor()
+      assert.equal(await page.getByText('fixture-token-not-a-credential', { exact: true }).count(), 0)
+    }
     assert.deepEqual(errors, [])
     await context.close()
   }

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { VoiceDictationControl } from '../../src/components/features/channels/VoiceDictationControl'
-import type { DictationStatus } from '../../../native/dictation/contract'
+import type { DictationRequest, DictationStatus } from '../../../native/dictation/contract'
 
 /** Fixture-only native boundary. Production never accepts injected model state. */
 export const installDictationFixture = () => {
   const params = new URLSearchParams(location.search)
-  if (!params.has('dictation')) return
+  if (!params.has('dictation') || params.get('dictation') === 'native') return
   let status: DictationStatus = {
     phase: params.get('dictation') === 'unsupported' ? 'unsupported'
       : params.get('dictation') === 'ready' ? 'ready' : 'missing',
@@ -13,6 +13,7 @@ export const installDictationFixture = () => {
     totalBytes: 663043117, error: null, serviceUrl: null,
   }
   let started = 0
+  let failedOnce = false
   const fetchOriginal = window.fetch.bind(window)
   window.fetch = (input, init) => {
     if (String(input).includes('/api/voice/capability')) {
@@ -22,21 +23,41 @@ export const installDictationFixture = () => {
     }
     return fetchOriginal(input, init)
   }
-  Object.assign(window, {
-    __nessieLocalDictation: true,
-    ReactNativeWebView: { postMessage: (raw: string) => {
-      const message = JSON.parse(raw) as { type: string; id: string; action: string; enabled?: boolean }
-      if (message.type !== 'nessie:dictation') return
+  const request = (message: DictationRequest) => {
       if (message.action === 'download') { started = Date.now(); status.phase = 'downloading' }
-      if (message.action === 'enable') status.enabled = message.enabled === true
+      if (message.action === 'enable') {
+        status.enabled = message.enabled === true
+        if (!status.enabled) status.serviceUrl = null
+      }
+      if (message.action === 'service') status.serviceUrl = message.enabled
+        ? 'http://127.0.0.1:17861/v1/audio/transcriptions' : null
+      if (message.action === 'token') return { token: 'fixture-token-not-a-credential' }
       if (status.phase === 'downloading') {
         const elapsed = (Date.now() - started) / 30_000
         status.downloadedBytes = Math.min(status.totalBytes, Math.floor(elapsed * status.totalBytes))
-        if (params.get('dictation') === 'failed' && status.downloadedBytes > 0) {
+        if (params.get('dictation') === 'failed' && !failedOnce && status.downloadedBytes > 0) {
+          failedOnce = true
           status = { ...status, phase: 'error', error: 'download' }
-        } else if (status.downloadedBytes === status.totalBytes) status = { ...status, phase: 'ready', enabled: true }
+        } else if (status.downloadedBytes === status.totalBytes) {
+          status = { ...status, phase: 'ready', enabled: true, error: null }
+        }
       }
-      const value = message.action === 'transcribe' ? { transcript: 'Meet me tomorrow at ten.' } : { ...status }
+      return message.action === 'transcribe' ? { transcript: 'Meet me tomorrow at ten.' } : { ...status }
+  }
+  if (params.get('desktop') === '1') Object.assign(window, {
+    __TAURI_INTERNALS__: {
+      invoke: async (command: string, args: DictationRequest) => command === 'desktop_dictation' ? request(args) : null,
+      metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } },
+      transformCallback: () => 1, unregisterCallback: () => undefined,
+    },
+    __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => undefined },
+  })
+  Object.assign(window, {
+    __nessieLocalDictation: true,
+    ReactNativeWebView: { postMessage: (raw: string) => {
+      const message = JSON.parse(raw) as DictationRequest & { type: string; id: string }
+      if (message.type !== 'nessie:dictation') return
+      const value = request(message)
       window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail: { id: message.id, value } }))
     } },
   })
