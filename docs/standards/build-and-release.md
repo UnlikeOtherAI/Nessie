@@ -98,6 +98,11 @@ the first render, so the entry carries only what every screen needs:
 
 - **Languages load one at a time.** Each locale catalog is a lazy chunk; see
   [localization](localization.md#loading-one-language-at-a-time).
+- **Section-only tools load with their section.** Dev's sidebar loads its shared
+  session catalog and retained-import tools on entry to Dev, following the same
+  lazy boundary as Finance. Its background notification listener loads without
+  blocking the shell, then loads its task lookup when an event needs it. Production-size checks must enable `VITE_SENTRY_DSN`
+  and include Sentry debug metadata so the measured assets match the hosted image.
 - **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`
   puts React, React DOM, React Router, React Query, i18next/react-i18next and
   zod (with their small dependencies and Rollup's CommonJS helpers) into
