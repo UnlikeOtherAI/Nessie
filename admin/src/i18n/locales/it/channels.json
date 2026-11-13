@@ -885,7 +885,7 @@
         "disabled": "La dettatura locale è disattivata.",
         "disable": "Disattiva dettatura locale",
         "enable": "Usa dettatura locale",
-        "settingsIntro": "Gestisci la dettatura in Modelli IA oppure scarica un modello inglese gratuito per questo dispositivo.",
+        "settingsIntro": "Scegli un modello per la dettatura in Modelli IA.",
         "openSettings": "Apri Modelli IA",
         "serviceDescription": "Consenti alle altre app su questo computer di trascrivere audio. Il servizio richiede un token di accesso e si interrompe quando chiudi Nessie. L’attivazione crea un nuovo token.",
         "startService": "Consenti ad altre app",

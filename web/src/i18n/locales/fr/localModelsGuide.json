@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Transcription locale en anglais",
     "text": [
-      "Gérez la dictée dans Modèles IA ou téléchargez un modèle anglais gratuit pour cet appareil. Dictez en anglais sans frais d’utilisation. Téléchargez une fois 663 Mo ; le modèle fonctionne sur cet appareil et votre enregistrement y reste. Sur cet appareil uniquement. Ces réglages ne modifient pas les modèles de votre équipe.",
-      "Vous pouvez fermer cette fenêtre. Le téléchargement continue tant que Nessie est ouverte. Prêt pour la dictée en anglais. Touchez le microphone pour commencer. Autorisez les autres applications de cet ordinateur à transcrire du son. Le service nécessite un jeton d’accès et s’arrête lorsque vous quittez Nessie. Son activation crée un nouveau jeton."
+      "Dans l’application Nessie, ouvrez Administration → Modèles d’IA pour télécharger le modèle anglais gratuit de 663 Mo sur un appareil compatible. Les enregistrements sont traités sur votre appareil, sans frais d’utilisation.",
+      "Appuyez sur le microphone pour dicter. Fermer la fenêtre n’interrompt pas le téléchargement tant que Nessie reste ouvert. Sur Mac et Windows, Autoriser les autres applications démarre un service local de transcription. Renseignez l’adresse et le jeton d’accès affichés dans l’autre application. Le service s’arrête lorsque vous quittez Nessie."
     ]
   }
 }

@@ -885,7 +885,7 @@
         "disabled": "Lokales Diktieren ist ausgeschaltet.",
         "disable": "Lokales Diktieren ausschalten",
         "enable": "Lokal diktieren",
-        "settingsIntro": "Verwalten Sie Diktate unter KI-Modelle oder laden Sie ein kostenloses englisches Modell für dieses Gerät herunter.",
+        "settingsIntro": "Wähle unter KI-Modelle ein Modell zum Diktieren.",
         "openSettings": "KI-Modelle öffnen",
         "serviceDescription": "Erlauben Sie anderen Apps auf diesem Computer, Audio zu transkribieren. Der Dienst benötigt ein Zugriffstoken und endet beim Beenden von Nessie. Beim Einschalten wird ein neues Token erstellt.",
         "startService": "Anderen Apps erlauben",

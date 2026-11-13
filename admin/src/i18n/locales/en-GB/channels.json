@@ -885,7 +885,7 @@
         "disabled": "Local dictation is turned off.",
         "disable": "Turn off local dictation",
         "enable": "Use local dictation",
-        "settingsIntro": "Manage dictation in AI Models, or download a free English model for this device.",
+        "settingsIntro": "Choose a model for dictation in AI Models.",
         "openSettings": "Open AI Models",
         "serviceDescription": "Let other apps on this computer transcribe audio. The service requires an access token and stops when you quit Nessie. Turning it on creates a new token.",
         "startService": "Allow other apps",

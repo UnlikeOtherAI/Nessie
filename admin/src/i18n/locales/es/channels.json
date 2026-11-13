@@ -885,7 +885,7 @@
         "disabled": "El dictado local está desactivado.",
         "disable": "Desactivar dictado local",
         "enable": "Usar dictado local",
-        "settingsIntro": "Gestiona el dictado en Modelos de IA o descarga un modelo gratuito en inglés para este dispositivo.",
+        "settingsIntro": "Elige un modelo para dictar en Modelos de IA.",
         "openSettings": "Abrir Modelos de IA",
         "serviceDescription": "Permite que otras aplicaciones de este ordenador transcriban audio. El servicio requiere un token de acceso y se detiene al salir de Nessie. Al activarlo se crea un token nuevo.",
         "startService": "Permitir otras aplicaciones",
