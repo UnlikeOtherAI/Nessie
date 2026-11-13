@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkDictationCatalogs } from './lint-dictation-translations.mjs';
 
 export const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'];
 // Tauri/WiX does not support en-GB as an MSI culture; en-US is the English MSI.
@@ -520,6 +521,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src'), { advanced }),
     ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile', { advanced }),
     ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop', { advanced }),
+    ...await checkDictationCatalogs(root, LOCALES, { untranslated: advanced ? untranslatedSentence : undefined }),
     ...await checkWindowsInstallerLocales(
       join(root, 'desktop/src-tauri/windows/wix/locales'),
       join(root, 'desktop/src-tauri/windows/nsis'),

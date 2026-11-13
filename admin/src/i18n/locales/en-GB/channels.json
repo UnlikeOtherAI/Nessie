@@ -894,7 +894,13 @@
         "setupFailed": "Couldn’t set up local dictation. Check your internet connection and free storage, then try again.",
         "retry": "Try again",
         "endpointLabel": "Apps send audio to:",
-        "done": "Done"
+        "done": "Done",
+        "openNative": "Open dictation and history",
+        "shortcut": "Global shortcut",
+        "saveShortcut": "Save shortcut",
+        "shortcutHelp": "Include a letter, number or Space with modifiers. Control+Shift alone is not supported.",
+        "shortcutFailed": "That shortcut could not be registered. Include a letter, number or Space and choose a combination another app is not using.",
+        "nativeFailed": "Could not open or read dictation settings. Reopen the native app and try again."
       }
     },
     "shareThisReply": "Share this reply",

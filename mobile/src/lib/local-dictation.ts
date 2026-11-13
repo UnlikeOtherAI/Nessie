@@ -1,3 +1,5 @@
+import { DeviceEventEmitter } from 'react-native'
+import { dictationCore } from '../../modules/nessie-dictation'
 import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
 import { createDownloadResumable } from 'expo-file-system/legacy'
@@ -38,12 +40,17 @@ const load = async () => {
     modelType: 'nemo_transducer', preferInt8: true, numThreads: 2, provider: 'cpu', debug: false,
   })
   new File(directory, 'installed').write('1')
-  status = { ...status, phase: 'ready', enabled: !new File(directory, 'disabled').exists,
+  await dictationCore('ready', 'true')
+  const settings = await dictationCore('settings') as { enabled: boolean }
+  status = { ...status, phase: 'ready', enabled: settings.enabled,
     downloadedBytes: status.totalBytes, error: null }
 }
 const fail = () => { status = { ...status, phase: 'error', enabled: false, error: 'runtime' } }
 const initialize = async () => {
   if (!eligible || !new File(directory, 'installed').exists) return
+  // Import the old disabled flag once, then remove it after the durable write.
+  const oldFlag = new File(directory, 'disabled')
+  if (oldFlag.exists) { await dictationCore('enable', 'false'); oldFlag.delete() }
   status = { ...status, phase: 'checking' }
   try {
     for (const entry of model.files) {
@@ -83,6 +90,7 @@ const download = async () => {
 
 /** Module lifetime, outside the WebView and every popup/component. */
 export const localDictation = async (request: DictationRequest): Promise<unknown> => {
+  if (request.action === 'open') { DeviceEventEmitter.emit('nessie:open-dictation'); return {} }
   initialization ??= initialize()
   // Status must remain readable while validation is running.
   if (request.action === 'status') return { ...status }
@@ -95,9 +103,7 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     }
   } else if (request.action === 'enable') {
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
-    const flag = new File(directory, 'disabled')
-    if (request.enabled) { if (flag.exists) flag.delete() }
-    else flag.write('1')
+    await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
   } else if (request.action === 'transcribe') {
     if (!status.enabled || !engine || transcribing) throw new Error('not_ready')
@@ -106,12 +112,24 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     const bytes = toByteArray(audio)
     if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
     transcribing = true
+    let session: string | null = null
     try {
+      const started = await dictationCore('begin', String(bytes.length / 2)) as { session: string }
+      session = started.session
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
       const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
       const result = await engine.transcribeSamples(samples, 16000)
+      await dictationCore('complete', result.text, session)
+      session = null
       return { transcript: result.text }
-    } finally { transcribing = false }
+    } finally {
+      // A disabled/reloaded model may already have invalidated this session.
+      // Cleanup must never cancel another request or mask the original error.
+      if (session) await dictationCore('cancel', '', session).catch(() => undefined)
+      transcribing = false
+    }
+  } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
+    return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')
   return { ...status }
 }
@@ -120,7 +138,7 @@ export const handleDictationMessage = async (value: unknown, runScript: (script:
   if (!value || typeof value !== 'object') return
   const message = value as Record<string, unknown>
   if (message.type !== 'nessie:dictation' || typeof message.id !== 'string' || message.id.length > 64) return
-  if (!['status', 'download', 'enable', 'transcribe'].includes(String(message.action))) return
+  if (!['status', 'download', 'enable', 'transcribe', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
   let result: unknown
   try { result = { id: message.id, value: await localDictation(message as unknown as DictationRequest) } }
   catch { result = { id: message.id, error: 'runtime' } }

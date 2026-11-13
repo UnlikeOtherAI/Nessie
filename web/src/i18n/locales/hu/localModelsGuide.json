@@ -208,7 +208,8 @@
     "title": "Helyi angol diktálás",
     "text": [
       "A Nessie alkalmazásban nyissa meg az Adminisztráció → AI-modellek → Beszéd és hang oldalt, és töltsön le egy ingyenes, 663 MB-os angol modellt egy támogatott eszközre. A felvételek feldolgozása az eszközön történik, használati díj nélkül.",
-      "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson hozzáférési kulccsal más alkalmazásoknak is engedélyezheti a helyi szolgáltatást; a szolgáltatás a Nessie bezárásakor leáll."
+      "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson hozzáférési kulccsal más alkalmazásoknak is engedélyezheti a helyi szolgáltatást; a szolgáltatás a Nessie bezárásakor leáll.",
+      "A Hang és audió részen nyissa meg a diktálást és az előzményeket felvételhez vagy átirat másolásához. Az előzmények ezen az eszközön maradnak, és törölhetők. A telefon rendszerbeállításaiban engedélyezze a Nessie-billentyűzetet. Rögzítsen az alkalmazásban, térjen vissza a Vissza gombbal vagy az alkalmazásváltóval, majd az átirat beillesztéséhez koppintson rá a billentyűzeten. iOS-en a teljes hozzáférés a helyi átiratok megosztását teszi lehetővé; a billentyűzet nem használhat mikrofont. Ha az előzmények ki vannak kapcsolva, térjen vissza a szövegmezőhöz, és a Beillesztés paranccsal illessze be a másolt átiratot ahelyett, hogy a billentyűzeten koppintana rá."
     ]
   },
   "article": {

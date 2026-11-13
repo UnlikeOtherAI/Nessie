@@ -894,7 +894,13 @@
         "setupFailed": "Impossible de configurer la dictée locale. Vérifiez votre connexion Internet et l’espace libre, puis réessayez.",
         "retry": "Réessayer",
         "endpointLabel": "Les applications envoient l’audio à :",
-        "done": "Terminé"
+        "done": "Terminé",
+        "openNative": "Ouvrir la dictée et l’historique",
+        "shortcut": "Raccourci global",
+        "saveShortcut": "Enregistrer le raccourci",
+        "shortcutHelp": "Ajoutez une lettre, un chiffre ou Espace aux modificateurs. Control+Shift seul n’est pas pris en charge.",
+        "shortcutFailed": "Ce raccourci n’a pas pu être enregistré. Ajoutez une lettre, un chiffre ou Espace et choisissez une combinaison qu’aucune autre app n’utilise.",
+        "nativeFailed": "Impossible d’ouvrir ou de lire les réglages de dictée. Rouvrez l’app native et réessayez."
       }
     },
     "shareThisReply": "Partager cette réponse",

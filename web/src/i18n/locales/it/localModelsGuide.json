@@ -208,7 +208,8 @@
     "title": "Dettatura locale in inglese",
     "text": [
       "Nell’app Nessie, apri Amministrazione → Modelli IA → Voce e audio per scaricare il modello inglese gratuito da 663 MB su un dispositivo supportato. Le registrazioni vengono elaborate sul dispositivo senza costi di utilizzo.",
-      "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, Condividi con altre app avvia un servizio locale di trascrizione. Inserisci nell’altra app l’indirizzo e la chiave di accesso di Voce e audio. Il servizio si arresta quando esci da Nessie."
+      "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, Condividi con altre app avvia un servizio locale di trascrizione. Inserisci nell’altra app l’indirizzo e la chiave di accesso di Voce e audio. Il servizio si arresta quando esci da Nessie.",
+      "In Voce e audio, apri dettatura e cronologia per registrare o copiare una trascrizione. La cronologia resta su questo dispositivo e può essere eliminata. Sul telefono, abilita la tastiera Nessie nelle impostazioni di sistema. Registra nell’app, torna con Indietro o il selettore di app e tocca una trascrizione nella tastiera per inserirla. Su iOS, l’accesso completo condivide le trascrizioni locali; la tastiera non può usare il microfono. Con la cronologia disattivata, torna al campo di testo e usa Incolla per inserire la trascrizione copiata, anziché toccarla nella tastiera."
     ]
   },
   "article": {

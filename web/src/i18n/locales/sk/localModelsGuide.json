@@ -208,7 +208,8 @@
     "title": "Miestne diktovanie v angličtine",
     "text": [
       "V aplikácii Nessie otvorte Správa → Modely AI → Hlas a zvuk a stiahnite si bezplatný anglický model s veľkosťou 663 MB na podporované zariadenie. Nahrávky sa spracúvajú v zariadení bez poplatkov za používanie.",
-      "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového kľúča; služba sa zastaví po ukončení Nessie."
+      "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového kľúča; služba sa zastaví po ukončení Nessie.",
+      "V časti Hlas a zvuk otvorte diktovanie a históriu a nahrajte diktát alebo skopírujte prepis. História zostáva v tomto zariadení a možno ju vymazať. Na telefóne povoľte klávesnicu Nessie v nastaveniach systému. Nahrávajte v aplikácii, vráťte sa tlačidlom Späť alebo prepínačom aplikácií a klepnutím na prepis na klávesnici ho vložte. Na iOS plný prístup zdieľa miestne prepisy; klávesnica nemôže používať mikrofón. Keď je história vypnutá, vráťte sa do textového poľa a vložte skopírovaný prepis pomocou Prilepiť namiesto klepnutia na klávesnici."
     ]
   },
   "article": {

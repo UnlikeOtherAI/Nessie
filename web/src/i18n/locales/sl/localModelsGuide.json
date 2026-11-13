@@ -208,7 +208,8 @@
     "title": "Lokalno narekovanje v angleščini",
     "text": [
       "V aplikaciji Nessie odprite Upravljanje → Modeli UI → Govor in zvok in prenesite brezplačni angleški model velikosti 663 MB na podprto napravo. Posnetki se obdelujejo v napravi brez stroškov uporabe.",
-      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z ključem za dostop; storitev se ustavi, ko zaprete Nessie."
+      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z ključem za dostop; storitev se ustavi, ko zaprete Nessie.",
+      "V razdelku Glas in zvok odprite narekovanje in zgodovino za snemanje ali kopiranje prepisa. Zgodovina ostane v tej napravi in jo lahko izbrišete. V sistemskih nastavitvah telefona omogočite tipkovnico Nessie. Snemajte v aplikaciji, vrnite se z gumbom Nazaj ali preklopnikom aplikacij in tapnite prepis na tipkovnici, da ga vstavite. V iOS polni dostop omogoča skupno rabo lokalnih prepisov; tipkovnica ne more uporabljati mikrofona. Ko je zgodovina izklopljena, se vrnite v besedilno polje in prilepite kopirano besedilo, namesto da se ga dotaknete na tipkovnici."
     ]
   },
   "article": {

@@ -30,15 +30,16 @@ publisher; credentials never enter the app or repository.
 
 ## Ownership and eligibility
 
-Desktop Rust owns downloads, verification, recognition and the optional local
-HTTP listener. Mobile's native application owns the download manager and a
-native sherpa-onnx recognizer through React Native. The hosted WebView supplies
+The shared C++ core owns recognition admission, session tokens, cancellation,
+SQLite settings and history. Desktop Rust supplies verified model downloads,
+the CPU recognizer and the optional local HTTP listener. Mobile supplies the
+download manager and a native sherpa-onnx recognizer through React Native. The hosted WebView supplies
 only finite actions and bounded 16 kHz mono PCM, never paths, download URLs or
 listener addresses. Trusted-origin checks precede native dispatch.
 
 The admin image explicitly includes the shared TypeScript contract. CI and
 desktop edge releases include `native/dictation/` in their build inputs;
-Turbo includes the contract in admin and mobile cache keys. Mobile pins the
+Turbo includes the contract in admin and the full core in mobile cache keys. Mobile pins the
 sherpa filesystem peer to 2.37.0 for React Native 0.83 code generation.
 
 Only 64-bit ARM/x86 devices reporting at least 8 GiB physical RAM are eligible.
@@ -97,3 +98,70 @@ final revisions. Keep the final PR evidence to at most 20 images; drafts and
 retakes do not count. The `/dictation` website article reuses the translated
 setup explanation and links directly to the guide; its animation is an
 illustration and never requests microphone access.
+
+## Native history, shortcuts and standalone targets
+
+The [native extension architecture](../plans/2026-11-13-native-dictation-extension.md)
+defines the C++/SQLite owner and native adapter boundaries. Desktop recognition
+uses its persisted settings and history; Expo calls the same core through
+Objective-C++ or JNI. The native history window opens from **Voice and audio →
+Open dictation and history**. Selecting a transcript copies it. Retention can
+be disabled and the history cleared without deleting the model.
+
+Build the account-free desktop candidate with
+`cargo build --manifest-path native/dictation-app/Cargo.toml`. Package through
+Tauri only with the repository's existing signing process; a debug executable
+is not a signed installer. `native/dictation-mobile` is the independent Expo
+project, using the shared foreground recorder, model adapter and keyboard module.
+Its bundle/package identity is `com.unlikeotherai.dictation`, distinct from
+Nessie. Never replace an installed Nessie app with this identity.
+
+The default global shortcut is Control+Shift+Space. Set another combination in
+Voice and audio or the standalone app. Include a non-modifier key. Registration
+failure preserves the old shortcut. The microphone is native; completed text
+is copied, with history available if pasting fails. A best-effort native paste targets only the original foreground application;
+permission denial or changed focus leaves the clipboard/history recovery path.
+Insertion acceptance must not be inferred from clipboard copy or an input-event receipt.
+
+The iOS keyboard requests Full Access solely to read the local shared database.
+Its dictation link opens the containing app when the OS permits; the instructions
+also explain opening it manually. Record there, return using Back or the app
+switcher, and tap a transcript to insert it. The keyboard cannot use the microphone.
+Android also records in its foreground app and inserts through the IME on return.
+Neither platform guesses the previous app or claims an automatic return.
+
+Run the portable SQLite contract with CMake/CTest from `native/dictation/core`.
+It exercises read-only access, persistence, cancellation, bounded audio,
+retention and unknown schema rejection. Use Maxis for portable/Windows checks,
+dictator for Apple targets and umac for Android. Record actual UI/device results
+separately from compilation. No new standalone public download is claimed here.
+
+`Dictation candidates` compiles the standalone Mac/Windows executable and runs
+the C++ storage contract when their own inputs change. It never signs or
+publishes a download. Existing Nessie desktop filters still include the shared
+`native/dictation/` source, and mobile typecheck hashes the full shared directory.
+Linux desktop compilation now needs ALSA development headers for native capture.
+
+The C++ regression suspends recognition A, invalidates its session, starts B,
+then lets A finish with either success or failure. It verifies B remains active
+and only B reaches history, for cancellation, disable/re-enable and model reload.
+Mobile dispatch carries the same session token through JNI/Objective-C++;
+unscoped completion/cancellation is rejected. Owned error snapshots remain valid
+after subsequent calls. Windows paste refuses physically held Control as well
+as Shift, Alt or Windows keys. The expiry poll stops only the still-expired
+capture under its lock and never starts a new recording.
+
+Capture ownership has a focused `@nessie/mobile#test:dictation-capture` Turbo
+gate: permission resolving after close/background, repeated starts, an old native
+start resolving during a newer recording, and cancel during stop. These are
+controlled asynchronous fixtures, not physical microphone acceptance. Native
+Swift/Kotlin compilation separately checks lifecycle and permission adapters.
+The standalone desktop shows download percentage and a polled shortcut-failure
+state, including when the window opens after the failure. With retention off,
+phone UI and keyboards explicitly direct the person to paste the copied result;
+no new result is promised in keyboard history.
+
+Metro explicitly watches the shared native manifest and UI dictionaries for both
+mobile entries; those files are outside Expo's package-only watch list. Generated
+Rust/CMake outputs are excluded. Standalone Android JS export is a separate gate
+from an Android debug APK build, which otherwise relies on a development server.

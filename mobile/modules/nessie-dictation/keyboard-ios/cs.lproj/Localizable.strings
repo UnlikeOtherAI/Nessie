@@ -1,0 +1,6 @@
+"dictate" = "Diktovat v Nessie";
+"handoff" = "Pokud odkaz nefunguje, otevřete Nessie a nahrajte diktát. Vraťte se tlačítkem Zpět nebo přepínačem aplikací a klepněte na přepis níže.";
+"next" = "Další klávesnice";
+"access" = "Pro čtení místních přepisů povolte plný přístup v nastavení klávesnice.";
+"open" = "Nejprve otevřete aplikaci a nahrajte diktát.";
+"historyOff" = "Historie je vypnutá. Nahrajte diktát v aplikaci, vraťte se do textového pole a zvolte Vložit. Klávesnice neuchovává přepis, na který by šlo klepnout.";

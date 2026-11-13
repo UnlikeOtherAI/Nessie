@@ -24,7 +24,9 @@ tauri-build = { version = "2.6.2", features = [] }
 debug = 1
 
 [dependencies]
-nessie-dictation = { path = "../../native/dictation" }
+nessie-dictation = { path = "../../native/dictation", features = ["capture"] }
+tauri-plugin-global-shortcut = "2.4.1"
+arboard = { version = "3.6", default-features = false }
 sentry = "=0.49.5"
 base64 = "0.22"
 ed25519-dalek = { version = "2.2.0", features = ["rand_core"] }
