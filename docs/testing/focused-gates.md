@@ -480,7 +480,8 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 - How agents talk about finished work is measured by the request-only `eval:agent-communication` worker task: synthetic cases built with the real prompt code, or replays of exported runs, answered by a real model and graded by a judge model. It needs no database and never runs in CI. Its deterministic `eval:agent-communication:self-check` task needs no model. See [agent communication evaluation](agent-communication-evaluation.md).
 
-DeepWater brief origins, actions, visibility and delivery use the focused
+DeepWater brief origins, actions, visibility, delivery and designer grant/bootstrap/revocation
+against the owning tool schemas use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](../standards/testing.md); see [DeepWater](../standards/deepwater.md).
