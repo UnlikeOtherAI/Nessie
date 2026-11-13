@@ -1,0 +1,27 @@
+.n-dictation-demo .n-demo {
+  aspect-ratio: auto;
+  min-height: 210px;
+  padding: 28px;
+}
+
+.n-dictation-demo .n-demo-thread {
+  width: min(100%, 480px);
+  gap: 20px;
+}
+
+.n-dictation-demo .n-demo-working {
+  justify-content: center;
+  gap: 16px;
+  font-size: 18px;
+}
+
+.n-dictation-demo .n-demo-tile {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+
+.n-dictation-demo .n-demo-mail {
+  padding: 18px;
+  font-size: 20px;
+}

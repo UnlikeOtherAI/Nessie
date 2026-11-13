@@ -4,6 +4,7 @@ import { Frame, Tile, on, useDemoStep } from '../demos/core'
 import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
+import './dictation.css'
 
 /** An illustrative replay, never a live microphone or a second app UI. */
 const DictationDemo = () => {
@@ -26,7 +27,7 @@ const DictationDemo = () => {
 export const DictationPage = () => {
   const copy = useCopy('localModelsGuide')
   return <>
-    <figure className="n-prose-demo">
+    <figure className="n-prose-demo n-doc-figure n-dictation-demo">
       <DictationDemo />
       <figcaption>{copy.article.caption}</figcaption>
     </figure>
