@@ -166,8 +166,10 @@ dbTest('read markers cover the displayed version and complete history pages inde
     await markHostConversationRead(f.deps,actor,{conversationId:id,throughVersion:latest.activityVersion})
     assert.equal((await listHostConversations(f.deps,actor)).unreadCount,0)
     const subject=actor.actionContext.siteAgentHost!.externalSubjectRef
+    const { identityNamespace }=await f.prisma.siteAgentHostAuthorization.findUniqueOrThrow({
+      where:{installationId:f.installation.id},select:{identityNamespace:true}})
     await f.prisma.siteAgentHostConversation.createMany({data:Array.from({length:51},(_,index)=>({
-      installationId:f.installation.id,externalSubjectRef:subject,title:'History '+index,
+      installationId:f.installation.id,externalSubjectRef:subject,identityNamespace,title:'History '+index,
     }))})
     const first=await listHostConversations(f.deps,actor)
     const second=await listHostConversations(f.deps,actor,{cursor:first.nextCursor!})
@@ -285,8 +287,8 @@ dbTest('history survives same-tenant rotation but never a tenant rebind or ambig
     const rotated = await actorFor(f)
     assert.equal((await listHostConversations(f.deps, rotated)).conversations.length, 1)
     await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,
-      { publicKey: f.publicKey, externalTenantRef: 'tenant_b', enabled: true })
-    const b = await actorFor(f, { tenant: 'tenant_b' })
+      { publicKey: f.publicKey, externalTenantRef: 'tenant_opaque_second', enabled: true })
+    const b = await actorFor(f, { tenant: 'tenant_opaque_second' })
     assert.equal((await listHostConversations(f.deps, b)).conversations.length, 0)
     await assert.rejects(readHostConversation(f.deps, b, { conversationId: accepted.conversationId, instanceId }))
     await assert.rejects(startHostTurn(f.deps, b, { conversationId: accepted.conversationId,

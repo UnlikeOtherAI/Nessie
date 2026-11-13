@@ -8,6 +8,10 @@ Website Chat persists a visitor bearer independently of conversation state. The 
 
 Site Agent host authorization holds an identity namespace. Same issuer and tenant preserve it during key rotation; reassignment creates another namespace. Conversations without provenance retain a null namespace and are not attributed to the current tenant. Frame cancellation, closure and timeout after possible execution dispatch return outcome_unknown, never an automatic replay.
 
+History pagination fixtures must carry the configured identity namespace, just
+like accepted conversations. Tenant-rebind tests use valid opaque tenant IDs;
+an invalid assertion only proves token validation, not history isolation.
+
 NewsletterSignupAttempt is an immutable list, field mapping and wording/source snapshot. Values remain frozen on the signup while its attempt is pending and retain the existing erasure on completion. Tokens name the attempt UUID. Confirmation and consent jobs require the current attempt. Expired attempts restart with another UUID; live reminders retain their evidence. There is no inferred legacy backfill.
 
 HTTP source data access is independent from dashboard results. The creator and explicit source grants may use the source; edit grants may manage it. Dashboard grants do not qualify. PUT /api/dashboard-sources/:id/grants accepts a stable userId and level view, edit or null (revocation). This is deliberately an API-only configuration operation; it adds no UI. Existing public exports expose setDashboardSourceGrant. Recipients must pass live selected-team admission at use time. Saved result reads retain dashboard access and recheck original HTTP source authority. Static-source provenance and the generic attachment predicate remain outside this HTTP-source patch.
