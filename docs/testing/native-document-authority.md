@@ -24,6 +24,11 @@ through Turbo with the verification environment's `DATABASE_URL` exported.
   React Native Web fixture runtime. These are local headless checks, never CI.
   Connection recovery captures no screenshots by default. `--capture` saves nine
   images; count them against the PR's evidence allowance before enabling it.
+  The accepted-release journey keeps its restart profile in a short temporary
+  directory: Chromium's Windows cache backend refuses long worktree paths.
+  Results remain in the evidence directory; the owned profile is removed after
+  the final restart check. A document-cache error is reported before waiting
+  for the expected release.
 
 ## Android on umac
 

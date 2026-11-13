@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { resolve, dirname, extname, sep } from 'node:path'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { resolve, dirname, basename, extname, sep } from 'node:path'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { buildDocumentScript } from '../../native-admin-cache/build.mjs'
@@ -53,10 +54,13 @@ await new Promise(done => server.listen(0, '127.0.0.1', done))
 const origin = 'http://127.0.0.1:' + server.address().port
 let browser
 let page
+// Chromium's Windows cache backend cannot use long worktree artifact paths.
+// Keep one short profile across this journey's restarts, then retire only it.
+const profile = await mkdtemp(resolve(tmpdir(), 'nessie-native-cache-'))
 const checks = []
 const check = name => {checks.push(name);process.stdout.write('PASS ' + name + '\n')}
 const launch = async () => {
-  browser = await chromium.launchPersistentContext(resolve(output, 'accepted-profile'), {
+  browser = await chromium.launchPersistentContext(profile, {
     headless:true, executablePath:process.env.CHROMIUM_PATH || undefined})
   page = browser.pages()[0] ?? await browser.newPage()
   page.on('pageerror', error => process.stdout.write('PAGE ERROR ' + error.stack + '\n'))
@@ -65,14 +69,18 @@ const launch = async () => {
   await page.evaluate(() => window.nativeDocumentReady)
 }
 const command = message => page.evaluate(message => __nessieNativeAdminDocumentCache.command(message), message)
-const assertRelease = async label => {await page.waitForFunction(label => window.nativeRelease === label, label)}
+const assertRelease = async label => {
+  await page.waitForFunction(label => window.nativeRelease === label || window.nativeDocumentError, label)
+  const observed = await page.evaluate(() => ({release:window.nativeRelease, error:window.nativeDocumentError}))
+  assert.equal(observed.release, label, observed.error)
+}
 const restart = async () => {await browser.close();await launch()}
 try {
   await launch(); await assertRelease('A')
   assert.equal((await command({action:'status'})).active, a.version)
   assert.deepEqual(await page.evaluate(async () => (await fetch('/api/probe', {credentials:'include'})).json()), {authenticatedCookie:true})
   assert.equal(await page.evaluate(() => document.cookie.includes('nativeFixture=')), false)
-  check('first adoption preserves HTTPS-origin HttpOnly cookie requests')
+  check('first adoption preserves same-origin HttpOnly cookie requests')
   const b = await release('B')
   await command({action:'dismiss', version:b.version})
   offline = true
@@ -116,4 +124,10 @@ try {
   await restart();await assertRelease('B')
   check('explicit acceptance changes the next document and survives an offline restart')
   await writeFile(resolve(output, 'accepted-results.json'), JSON.stringify({a,b,checks,requests}, null, 2))
-} finally {await browser?.close();await new Promise(done => server.close(done))}
+} finally {
+  await browser?.close()
+  await new Promise(done => server.close(done))
+  assert.equal(dirname(resolve(profile)), resolve(tmpdir()))
+  assert.ok(basename(profile).startsWith('nessie-native-cache-'))
+  await rm(profile, {recursive:true, force:true})
+}
