@@ -29,7 +29,8 @@ export const packageScopeForFiles = (files, readFile) => {
     || file.startsWith('mobile/modules/nessie-dictation/') || file.startsWith('mobile/src/i18n/locales/')
     || ['mobile/metro-dictation.js', 'mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
       'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
-      'mobile/plugins/with-dictation-keyboard.js', 'mobile/plugins/with-android-gradle-version.js'].includes(file))) {
+      'mobile/plugins/with-dictation-keyboard.js', 'mobile/plugins/with-android-gradle-version.js',
+      'mobile/plugins/with-android-release-signing.js'].includes(file))) {
     packages.add('@nessie/dictation-mobile')
   }
   for (const file of files) {

@@ -6,5 +6,6 @@ module.exports = {
   android: { package: 'com.unlikeotherai.dictation', permissions: ['android.permission.RECORD_AUDIO'] },
   plugins: [['expo-build-properties', { ios: { deploymentTarget: '16.4' } }],
     '../../mobile/plugins/with-android-gradle-version',
+    '../../mobile/plugins/with-android-release-signing',
     '../../mobile/plugins/with-dictation-keyboard'],
 }
