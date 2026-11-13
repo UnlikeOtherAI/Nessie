@@ -18,6 +18,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Bundled surface recovery
+        run: node --test native/dictation/ui/tests/surface.test.mjs
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -31,5 +36,5 @@ jobs:
           ctest --test-dir native/dictation/core/build -C Release --output-on-failure
       - name: Native controller and CPU engine
         run: cargo test --manifest-path native/dictation/Cargo.toml --locked
-      - name: Standalone executable
-        run: cargo build --manifest-path native/dictation-app/Cargo.toml --locked
+      - name: Standalone executable and controller recovery
+        run: cargo test --manifest-path native/dictation-app/Cargo.toml --locked
