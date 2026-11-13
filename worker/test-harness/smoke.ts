@@ -50,6 +50,8 @@ const main = async (): Promise<void> => {
   const { createMockLlmServer, loadScenario } = await import('@nessie/mock-llm')
   const server = await createMockLlmServer({ scenario: await loadScenario(SCENARIO) })
   process.env.NESSIE_MODEL_BASE_URL = `${server.url}/v1`
+  const { installSmokeModelTransport } = await import('./smoke-model-transport.mjs')
+  const restoreTransport = installSmokeModelTransport(process.env.NESSIE_MODEL_BASE_URL)
 
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('./pipeline.js')
   const pipeline = await startMockPipeline({ workers: 1 })
@@ -178,6 +180,7 @@ const main = async (): Promise<void> => {
     await cleanupScope(pipeline.prisma, pipeline.pool, scope, runIds)
     await pipeline.stop()
     await server.close()
+    restoreTransport()
   }
 }
 

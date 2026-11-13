@@ -27,6 +27,15 @@ load runs.
     enqueues real `run.execute` jobs, and runs the real `executeRunJob` handler
     through `PgQueueProvider` subscribers (one per "worker replica").
   - `smoke.ts` — the CI smoke run (below).
+    Single- and multi-process smoke runs explicitly install
+    `smoke-model-transport.mjs` for their owned loopback server. Only its exact
+    origin and three OpenAI protocol paths use this HTTP fixture. Other
+    destinations retain production URL admission; redirects remain disabled.
+    The multi-process runner preloads the fixture only in its worker children.
+    Run either driver through Turbo with `DATABASE_URL` exported:
+    `pnpm exec turbo run test:smoke --filter=@nessie/worker --concurrency=1`,
+    or `test:smoke:multi` with its fresh database and shared storage settings.
+    Both tasks are uncached and build their required worker/API entry points.
   - `trigger-smoke.ts` — creates every non-workflow trigger through the
     Personal Assistant tool path, then proves manual, webhook, event, cron and
     interval dispatch reach the real agent loop (below).

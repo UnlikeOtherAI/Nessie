@@ -15,7 +15,7 @@
 // chaos step advisory-only.
 import { randomUUID } from 'node:crypto'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   call,
   createMultiInstanceLifecycle,
@@ -179,6 +179,9 @@ const main = async (): Promise<void> => {
     lifecycle.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
       ...shared,
       NESSIE_MODEL_BASE_URL: `${mock.url}/v1`,
+      SMOKE_MODEL_BASE_URL: `${mock.url}/v1`,
+      NODE_OPTIONS: `${shared.NODE_OPTIONS} --import=${pathToFileURL(
+        resolve(REPO_ROOT, 'worker/test-harness/smoke-model-transport.mjs')).href}`,
       // The SIGKILL escalation below is compressed to two seconds, while the
       // production drain deadline is 25 s and the run-drain grace 5 s — so at
       // the defaults the chaos step can only ever observe the SIGKILL, never a

@@ -3,6 +3,20 @@
     "//"
   ],
   "tasks": {
+    "test:smoke": {
+      "dependsOn": ["build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "test:smoke:multi": {
+      "dependsOn": ["build", "@nessie/api#build"],
+      "env": ["DATABASE_URL", "TZ", "SMOKE_MULTI_PORT_BASE", "SMOKE_MULTI_LOGS",
+        "SMOKE_MULTI_STORAGE_ENDPOINT", "SMOKE_MULTI_STORAGE_BUCKET",
+        "SMOKE_MULTI_STORAGE_ACCESS_KEY_ID", "SMOKE_MULTI_STORAGE_SECRET_ACCESS_KEY"],
+      "cache": false,
+      "outputs": []
+    },
     "test:execution-safety": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
