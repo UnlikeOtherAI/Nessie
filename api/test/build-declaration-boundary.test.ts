@@ -155,13 +155,15 @@ const checkConsumer = (consumer: string, configName = 'tsconfig.build.json') => 
 
 checkConsumer('api')
 checkConsumer('worker')
+checkConsumer('worker', 'test-harness/tool-group-evaluation/tsconfig.typecheck.json')
 checkConsumer('packages/team-admin')
 checkConsumer('packages/mcp-manage')
 checkConsumer('packages/dashboard')
 checkConsumer('packages/t3-session-gateway')
 checkConsumer('packages/t3-session-gateway', 'tsconfig.typecheck.json')
 
-for (const consumer of ['api', 'worker', 'admin', 'packages/team-admin', 'packages/mcp-manage', 'packages/dashboard']) {
+for (const consumer of ['api', 'worker', 'worker/test-harness/tool-group-evaluation', 'admin',
+  'packages/team-admin', 'packages/mcp-manage', 'packages/dashboard']) {
   test(`the ${consumer} runtime imports workspace values rather than declarations`, () => {
     const result = spawnSync(process.execPath, ['--max-old-space-size=512', '--import', 'tsx',
       '--input-type=module', '-e', `
