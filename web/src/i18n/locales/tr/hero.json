@@ -80,5 +80,32 @@
         "stages": ["Sözleşme imzalanır", "Hesapları kurar", "Karşılama mesajını gönderir", "Yönetici onaylar", "İlk gün hazır"]
       }
     }
+  },
+  "region": {
+    "title": "Bu, sizin ve işletmeniz için ne anlama geliyor?",
+    "regions": {
+      "eu": {
+        "label": "AB merkezli",
+        "points": [
+          "<strong>Tam veri yerleşikliği.</strong> Verileriniz AB’de saklanır; yapay zekâ modellerinizi de Avrupa’da tutabilirsiniz.",
+          "<strong>Kamu kurumlarına uygun.</strong> Verilerini AB’de tutmak zorunda olan kamu kuruluşları için.",
+          "<strong>Avrupa’yı destekleyin.</strong> Nessie’yi bir Avrupa şirketi geliştirir ve işletir."
+        ]
+      },
+      "uk": {
+        "label": "Birleşik Krallık’ta barındırılır",
+        "points": [
+          "<strong>Tam veri yerleşikliği.</strong> Verileriniz Birleşik Krallık’ta saklanır.",
+          "<strong>Kamu kurumlarına uygun.</strong> Verilerini Birleşik Krallık’ta tutmak zorunda olan kamu kuruluşları için."
+        ]
+      },
+      "us": {
+        "label": "ABD’de barındırılır",
+        "points": [
+          "<strong>Tam veri yerleşikliği.</strong> Verileriniz ABD’de saklanır.",
+          "<strong>Kamu kurumlarına uygun.</strong> Verilerini ABD’de tutmak zorunda olan kamu kuruluşları için."
+        ]
+      }
+    }
   }
 }

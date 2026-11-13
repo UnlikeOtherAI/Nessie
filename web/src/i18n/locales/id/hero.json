@@ -80,5 +80,32 @@
         "stages": ["Kontrak ditandatangani", "Menyiapkan akun", "Mengirim sambutan", "Atasan mengonfirmasi", "Hari pertama siap"]
       }
     }
+  },
+  "region": {
+    "title": "Apa artinya bagi Anda dan bisnis Anda?",
+    "regions": {
+      "eu": {
+        "label": "Berbasis di UE",
+        "points": [
+          "<strong>Residensi data sepenuhnya.</strong> Data Anda disimpan di UE, dan model AI Anda juga dapat tetap berada di Eropa.",
+          "<strong>Cocok untuk lembaga pemerintah.</strong> Untuk badan publik yang wajib menyimpan data di UE.",
+          "<strong>Dukung Eropa.</strong> Nessie dibangun dan dijalankan oleh perusahaan Eropa."
+        ]
+      },
+      "uk": {
+        "label": "Di-hosting di Inggris Raya",
+        "points": [
+          "<strong>Residensi data sepenuhnya.</strong> Data Anda disimpan di Inggris Raya.",
+          "<strong>Cocok untuk lembaga pemerintah.</strong> Untuk badan publik yang wajib menyimpan data di Inggris Raya."
+        ]
+      },
+      "us": {
+        "label": "Di-hosting di AS",
+        "points": [
+          "<strong>Residensi data sepenuhnya.</strong> Data Anda disimpan di Amerika Serikat.",
+          "<strong>Cocok untuk lembaga pemerintah.</strong> Untuk badan publik yang wajib menyimpan data di Amerika Serikat."
+        ]
+      }
+    }
   }
 }

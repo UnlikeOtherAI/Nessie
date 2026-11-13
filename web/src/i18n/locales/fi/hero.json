@@ -80,5 +80,32 @@
         "stages": ["Sopimus allekirjoitettu", "Luo tunnukset", "Lähettää tervehdyksen", "Esihenkilö vahvistaa", "Ensimmäinen päivä valmis"]
       }
     }
+  },
+  "region": {
+    "title": "Mitä se tarkoittaa sinulle ja yrityksellesi?",
+    "regions": {
+      "eu": {
+        "label": "Kotipaikka EU:ssa",
+        "points": [
+          "<strong>Datasi pysyy alueella.</strong> Datasi tallennetaan EU:ssa, ja myös tekoälymallisi voivat pysyä Euroopassa.",
+          "<strong>Sopii julkishallinnolle.</strong> Julkisille organisaatioille, joiden data on pidettävä EU:ssa.",
+          "<strong>Tue Eurooppaa.</strong> Nessien rakentaa ja sitä ylläpitää eurooppalainen yritys."
+        ]
+      },
+      "uk": {
+        "label": "Palvelimet Isossa-Britanniassa",
+        "points": [
+          "<strong>Datasi pysyy alueella.</strong> Datasi tallennetaan Isossa-Britanniassa.",
+          "<strong>Sopii julkishallinnolle.</strong> Julkisille organisaatioille, joiden data on pidettävä Isossa-Britanniassa."
+        ]
+      },
+      "us": {
+        "label": "Palvelimet Yhdysvalloissa",
+        "points": [
+          "<strong>Datasi pysyy alueella.</strong> Datasi tallennetaan Yhdysvalloissa.",
+          "<strong>Sopii julkishallinnolle.</strong> Julkisille organisaatioille, joiden data on pidettävä Yhdysvalloissa."
+        ]
+      }
+    }
   }
 }

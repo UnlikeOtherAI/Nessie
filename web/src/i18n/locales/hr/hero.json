@@ -136,5 +136,32 @@
         ]
       }
     }
+  },
+  "region": {
+    "title": "Što to znači za vas i vašu tvrtku?",
+    "regions": {
+      "eu": {
+        "label": "Sjedište u EU-u",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši se podaci pohranjuju u EU-u, a i vaši AI modeli mogu ostati u Europi.",
+          "<strong>Prikladno za javnu upravu.</strong> Za javna tijela koja podatke moraju čuvati u EU-u.",
+          "<strong>Podržite Europu.</strong> Nessie razvija i vodi europska tvrtka."
+        ]
+      },
+      "uk": {
+        "label": "Hosting u Ujedinjenoj Kraljevini",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši se podaci pohranjuju u Ujedinjenoj Kraljevini.",
+          "<strong>Prikladno za javnu upravu.</strong> Za javna tijela koja podatke moraju čuvati u Ujedinjenoj Kraljevini."
+        ]
+      },
+      "us": {
+        "label": "Hosting u SAD-u",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši se podaci pohranjuju u SAD-u.",
+          "<strong>Prikladno za javnu upravu.</strong> Za javna tijela koja podatke moraju čuvati u SAD-u."
+        ]
+      }
+    }
   }
 }

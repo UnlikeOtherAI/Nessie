@@ -80,5 +80,32 @@
         "stages": ["Samningur undirritaður", "Stofnar aðganga", "Sendir velkomin", "Yfirmaður staðfestir", "Fyrsti dagur tilbúinn"]
       }
     }
+  },
+  "region": {
+    "title": "Hvað þýðir það fyrir þig og fyrirtækið þitt?",
+    "regions": {
+      "eu": {
+        "label": "Með aðsetur í ESB",
+        "points": [
+          "<strong>Gögnin þín haldast á svæðinu.</strong> Gögnin þín eru geymd í ESB og gervigreindarlíkönin þín geta líka verið áfram í Evrópu.",
+          "<strong>Hentar opinberum stofnunum.</strong> Fyrir opinbera aðila sem verða að geyma gögn í ESB.",
+          "<strong>Styddu Evrópu.</strong> Nessie er smíðað og rekið af evrópsku fyrirtæki."
+        ]
+      },
+      "uk": {
+        "label": "Hýst í Bretlandi",
+        "points": [
+          "<strong>Gögnin þín haldast á svæðinu.</strong> Gögnin þín eru geymd í Bretlandi.",
+          "<strong>Hentar opinberum stofnunum.</strong> Fyrir opinbera aðila sem verða að geyma gögn í Bretlandi."
+        ]
+      },
+      "us": {
+        "label": "Hýst í Bandaríkjunum",
+        "points": [
+          "<strong>Gögnin þín haldast á svæðinu.</strong> Gögnin þín eru geymd í Bandaríkjunum.",
+          "<strong>Hentar opinberum stofnunum.</strong> Fyrir opinbera aðila sem verða að geyma gögn í Bandaríkjunum."
+        ]
+      }
+    }
   }
 }

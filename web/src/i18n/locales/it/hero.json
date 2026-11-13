@@ -136,5 +136,32 @@
         ]
       }
     }
+  },
+  "region": {
+    "title": "Che cosa significa per te e per la tua azienda?",
+    "regions": {
+      "eu": {
+        "label": "Con sede nell’UE",
+        "points": [
+          "<strong>Residenza dei dati completa.</strong> I tuoi dati sono conservati nell’UE e anche i tuoi modelli di IA possono restare in Europa.",
+          "<strong>Adatto agli enti pubblici.</strong> Pensato per le amministrazioni che devono mantenere i dati nell’UE.",
+          "<strong>Sostieni l’Europa.</strong> Nessie è sviluppato e gestito da un’azienda europea."
+        ]
+      },
+      "uk": {
+        "label": "Ospitato nel Regno Unito",
+        "points": [
+          "<strong>Residenza dei dati completa.</strong> I tuoi dati sono conservati nel Regno Unito.",
+          "<strong>Adatto agli enti pubblici.</strong> Pensato per le amministrazioni che devono mantenere i dati nel Regno Unito."
+        ]
+      },
+      "us": {
+        "label": "Ospitato negli Stati Uniti",
+        "points": [
+          "<strong>Residenza dei dati completa.</strong> I tuoi dati sono conservati negli Stati Uniti.",
+          "<strong>Adatto agli enti pubblici.</strong> Pensato per le amministrazioni che devono mantenere i dati negli Stati Uniti."
+        ]
+      }
+    }
   }
 }

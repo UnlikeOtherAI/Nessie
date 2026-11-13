@@ -80,5 +80,32 @@
         "stages": ["Contract getekend", "Maakt accounts aan", "Stuurt het welkom", "Manager bevestigt", "Eerste dag klaar"]
       }
     }
+  },
+  "region": {
+    "title": "Wat betekent dit voor jou en je bedrijf?",
+    "regions": {
+      "eu": {
+        "label": "Gevestigd in de EU",
+        "points": [
+          "<strong>Volledige dataresidentie.</strong> Je data wordt opgeslagen in de EU, en ook je AI-modellen kunnen in Europa blijven.",
+          "<strong>Geschikt voor overheidsorganisaties.</strong> Voor publieke instellingen die hun data in de EU moeten houden.",
+          "<strong>Steun Europa.</strong> Nessie wordt gebouwd en beheerd door een Europees bedrijf."
+        ]
+      },
+      "uk": {
+        "label": "Gehost in het VK",
+        "points": [
+          "<strong>Volledige dataresidentie.</strong> Je data wordt opgeslagen in het Verenigd Koninkrijk.",
+          "<strong>Geschikt voor overheidsorganisaties.</strong> Voor publieke instellingen die hun data in het Verenigd Koninkrijk moeten houden."
+        ]
+      },
+      "us": {
+        "label": "Gehost in de VS",
+        "points": [
+          "<strong>Volledige dataresidentie.</strong> Je data wordt opgeslagen in de Verenigde Staten.",
+          "<strong>Geschikt voor overheidsorganisaties.</strong> Voor publieke instellingen die hun data in de Verenigde Staten moeten houden."
+        ]
+      }
+    }
   }
 }

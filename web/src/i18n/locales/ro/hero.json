@@ -80,5 +80,32 @@
         "stages": ["Contract semnat", "Configurează conturile", "Trimite mesajul de bun venit", "Managerul confirmă", "Ziua unu e gata"]
       }
     }
+  },
+  "region": {
+    "title": "Ce înseamnă pentru dvs. și pentru compania dvs.?",
+    "regions": {
+      "eu": {
+        "label": "Cu sediul în UE",
+        "points": [
+          "<strong>Rezidență completă a datelor.</strong> Datele dvs. sunt stocate în UE, iar modelele dvs. AI pot rămâne și ele în Europa.",
+          "<strong>Potrivit pentru instituții publice.</strong> Pentru organismele publice care trebuie să își păstreze datele în UE.",
+          "<strong>Susțineți Europa.</strong> Nessie este dezvoltat și operat de o companie europeană."
+        ]
+      },
+      "uk": {
+        "label": "Găzduit în Regatul Unit",
+        "points": [
+          "<strong>Rezidență completă a datelor.</strong> Datele dvs. sunt stocate în Regatul Unit.",
+          "<strong>Potrivit pentru instituții publice.</strong> Pentru organismele publice care trebuie să își păstreze datele în Regatul Unit."
+        ]
+      },
+      "us": {
+        "label": "Găzduit în SUA",
+        "points": [
+          "<strong>Rezidență completă a datelor.</strong> Datele dvs. sunt stocate în Statele Unite.",
+          "<strong>Potrivit pentru instituții publice.</strong> Pentru organismele publice care trebuie să își păstreze datele în Statele Unite."
+        ]
+      }
+    }
   }
 }

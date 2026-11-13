@@ -80,5 +80,32 @@
         "stages": ["Szerződés aláírva", "Beállítja a fiókokat", "Elküldi az üdvözlést", "A vezető megerősíti", "Az első nap kész"]
       }
     }
+  },
+  "region": {
+    "title": "Mit jelent ez neked és a cégednek?",
+    "regions": {
+      "eu": {
+        "label": "Székhely az EU-ban",
+        "points": [
+          "<strong>Az adataid helyben maradnak.</strong> Az adataidat az EU-ban tároljuk, és az AI-modelljeid is Európában maradhatnak.",
+          "<strong>Közigazgatási szerveknek is megfelel.</strong> Olyan közintézményeknek, amelyeknek az EU-ban kell tartaniuk az adataikat.",
+          "<strong>Támogasd Európát.</strong> A Nessie-t egy európai cég fejleszti és üzemelteti."
+        ]
+      },
+      "uk": {
+        "label": "Az Egyesült Királyságban üzemeltetve",
+        "points": [
+          "<strong>Az adataid helyben maradnak.</strong> Az adataidat az Egyesült Királyságban tároljuk.",
+          "<strong>Közigazgatási szerveknek is megfelel.</strong> Olyan közintézményeknek, amelyeknek az Egyesült Királyságban kell tartaniuk az adataikat."
+        ]
+      },
+      "us": {
+        "label": "Az USA-ban üzemeltetve",
+        "points": [
+          "<strong>Az adataid helyben maradnak.</strong> Az adataidat az Egyesült Államokban tároljuk.",
+          "<strong>Közigazgatási szerveknek is megfelel.</strong> Olyan közintézményeknek, amelyeknek az Egyesült Államokban kell tartaniuk az adataikat."
+        ]
+      }
+    }
   }
 }

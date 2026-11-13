@@ -136,5 +136,32 @@
         ]
       }
     }
+  },
+  "region": {
+    "title": "Çfarë do të thotë kjo për ju dhe biznesin tuaj?",
+    "regions": {
+      "eu": {
+        "label": "Me seli në BE",
+        "points": [
+          "<strong>Të dhënat tuaja mbeten plotësisht në rajon.</strong> Të dhënat tuaja ruhen në BE, dhe modelet tuaja AI mund të qëndrojnë gjithashtu në Evropë.",
+          "<strong>I përshtatshëm për institucionet shtetërore.</strong> Për organet publike që duhet t’i mbajnë të dhënat në BE.",
+          "<strong>Mbështetni Evropën.</strong> Nessie ndërtohet dhe drejtohet nga një kompani evropiane."
+        ]
+      },
+      "uk": {
+        "label": "I strehuar në Mbretërinë e Bashkuar",
+        "points": [
+          "<strong>Të dhënat tuaja mbeten plotësisht në rajon.</strong> Të dhënat tuaja ruhen në Mbretërinë e Bashkuar.",
+          "<strong>I përshtatshëm për institucionet shtetërore.</strong> Për organet publike që duhet t’i mbajnë të dhënat në Mbretërinë e Bashkuar."
+        ]
+      },
+      "us": {
+        "label": "I strehuar në SHBA",
+        "points": [
+          "<strong>Të dhënat tuaja mbeten plotësisht në rajon.</strong> Të dhënat tuaja ruhen në SHBA.",
+          "<strong>I përshtatshëm për institucionet shtetërore.</strong> Për organet publike që duhet t’i mbajnë të dhënat në SHBA."
+        ]
+      }
+    }
   }
 }

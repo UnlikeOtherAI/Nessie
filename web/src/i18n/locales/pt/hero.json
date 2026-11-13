@@ -80,5 +80,32 @@
         "stages": ["Contrato assinado", "Cria as contas", "Envia as boas-vindas", "O gestor confirma", "Primeiro dia pronto"]
       }
     }
+  },
+  "region": {
+    "title": "O que significa para si e para a sua empresa?",
+    "regions": {
+      "eu": {
+        "label": "Sediada na UE",
+        "points": [
+          "<strong>Residência de dados completa.</strong> Os seus dados ficam armazenados na UE, e os seus modelos de IA também podem ficar na Europa.",
+          "<strong>Adequada a organismos públicos.</strong> Para entidades públicas que têm de manter os dados na UE.",
+          "<strong>Apoie a Europa.</strong> A Nessie é desenvolvida e gerida por uma empresa europeia."
+        ]
+      },
+      "uk": {
+        "label": "Alojada no Reino Unido",
+        "points": [
+          "<strong>Residência de dados completa.</strong> Os seus dados ficam armazenados no Reino Unido.",
+          "<strong>Adequada a organismos públicos.</strong> Para entidades públicas que têm de manter os dados no Reino Unido."
+        ]
+      },
+      "us": {
+        "label": "Alojada nos EUA",
+        "points": [
+          "<strong>Residência de dados completa.</strong> Os seus dados ficam armazenados nos Estados Unidos.",
+          "<strong>Adequada a organismos públicos.</strong> Para entidades públicas que têm de manter os dados nos Estados Unidos."
+        ]
+      }
+    }
   }
 }
