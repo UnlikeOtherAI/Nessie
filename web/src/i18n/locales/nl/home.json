@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Draai het waar je data hoort te staan.",
-        "text": "Zakelijke klanten kunnen het Nessie-platform hosten op de infrastructuur van hun organisatie. Installeer Nessie Computer om je eigen computer aan te sluiten."
+        "text": "Zakelijke klanten kunnen het Nessie-platform draaien op de infrastructuur van hun organisatie, ingericht en ondersteund door ons team. Installeer Nessie Computer om je eigen computer aan te sluiten."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Bestanden · je eigen opslagbucket",
           "models": "Modellen · je eigen AI-accounts"
         },
-        "free": "Gratis voor intern gebruik door je organisatie"
+        "free": "Ingericht en ondersteund door het Nessie-team"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Hosting voor bedrijven",
-      "text": "Zakelijke klanten kunnen het Nessie-platform op hun eigen infrastructuur implementeren. Installeer Nessie Computer om je eigen computer aan te sluiten.",
-      "cta": "Handleiding voor hosting door bedrijven"
+      "text": "Zakelijke klanten kunnen het Nessie-platform op hun eigen infrastructuur draaien; wij richten het samen met hen in en ondersteunen het. Schrijf naar <email/> om het te regelen. Installeer Nessie Computer om je eigen computer aan te sluiten.",
+      "cta": "Neem contact op over zakelijke hosting"
     },
     "byo": {
       "title": "Neem je eigen AI-accounts mee",

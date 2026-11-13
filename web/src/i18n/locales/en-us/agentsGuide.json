@@ -85,6 +85,7 @@
     "items": [
       "<strong>Who may use it</strong> — whether the agent is private or shared with the team, and who owns it.",
       "<strong>Tools and apps</strong> — Nessie’s own tools, such as web search, documents and tickets, and the apps your team has connected.",
+      "<strong>Coding sessions</strong> — separate permissions for reading and controlling sessions. Turning a permission on does not make an unsupported operation available.",
       "<strong>Cloud browser</strong> — lets the agent use websites in the team’s browser. An organization owner or admin switches it on. See <browsers>agents with browsers</browsers>.",
       "<strong>Email</strong> — gives the agent an email address of its own.",
       "<strong>Computers, apps and research</strong> — which computers it may work on is chosen on each computer’s <strong>Agents</strong> tab, which connected apps on each app’s <strong>Agents with access</strong>, and research on the research service’s page. Each line links there."

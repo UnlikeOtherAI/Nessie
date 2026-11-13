@@ -63,7 +63,7 @@
       "Dialóg zobrazí <strong>Spúšťa sa Codex na …</strong> a potom otvorí reláciu. Posielajte ďalšie správy, stlačte <strong>Prerušiť</strong> na zastavenie kroku a <strong>Zavrieť</strong> na ukončenie, ako pri každej relácii."
     ],
     "assistant": "Vaša požiadavka sa zobrazí v konverzácii s Osobným asistentom ako vaša vlastná správa a asistent tam odpovedá. Asistent potrebuje dostupný model, aby mohol spustiť Codex; ak je jeho vybraný lokálny hostiteľ offline, otvorte v asistentovi Nastavenia → Model a opravte pripojenie. Ak najprv potrebuje vaše schválenie, dialóg to povie a odkáže na konverzáciu. Ak sa Codex nespustil, dialóg povie prečo a asistent to vysvetlí v konverzácii.",
-    "before": "Váš Osobný asistent musí mať na počítači povolenie: na stránke počítača otvorte <strong>Agenti</strong> a zapnite ho. Ak chýba <strong>Nová relácia</strong>, stránka namiesto toho povie prečo — napríklad že počítač je offline alebo pozastavený, alebo že Codex na ňom nie je nastavený."
+    "before": "Váš Osobný asistent musí mať na počítači povolenie: na stránke počítača otvorte <strong>Agenti</strong> a zapnite ho. Ak chýba <strong>Nová relácia</strong>, stránka namiesto toho povie prečo — napríklad že počítač je offline alebo pozastavený, alebo že Codex na ňom nie je nastavený. Pri skôr pripojenom počítači otvorte Správa → Počítače a na výzvu potvrďte, že je váš. Tým povolíte nové programovacie relácie, ale nezískate prístup k uchovanej histórii."
   },
   "answer": {
     "title": "Odpovedajte na to, čo relácia pýta",

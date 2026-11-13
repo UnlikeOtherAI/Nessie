@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Uruchom tam, gdzie mają leżeć twoje dane.",
-        "text": "Klienci korporacyjni mogą hostować platformę Nessie na infrastrukturze swojej organizacji. Zainstaluj Nessie Computer, aby połączyć własny komputer."
+        "text": "Klienci korporacyjni mogą uruchomić platformę Nessie na infrastrukturze swojej organizacji; konfiguruje ją i wspiera nasz zespół. Zainstaluj Nessie Computer, aby połączyć własny komputer."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Pliki · twój bucket na dane",
           "models": "Modele · twoje własne konta AI"
         },
-        "free": "Bezpłatnie do użytku wewnętrznego w twojej organizacji"
+        "free": "Konfiguruje i wspiera zespół Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Hosting dla firm",
-      "text": "Klienci korporacyjni mogą wdrożyć platformę Nessie na własnej infrastrukturze. Aby połączyć własny komputer, zainstaluj Nessie Computer.",
-      "cta": "Przewodnik po hostingu dla firm"
+      "text": "Klienci korporacyjni mogą uruchomić platformę Nessie na własnej infrastrukturze, a my konfigurujemy ją i wspieramy razem z nimi. Napisz do <email/>, aby to uzgodnić. Aby połączyć własny komputer, zainstaluj Nessie Computer.",
+      "cta": "Napisz do nas o hostingu korporacyjnym"
     },
     "byo": {
       "title": "Przynieś własne konta AI",

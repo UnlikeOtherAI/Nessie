@@ -85,6 +85,7 @@
     "items": [
       "<strong>Qui el pot fer servir</strong> — si l’agent és privat o compartit amb l’equip, i qui en és el propietari.",
       "<strong>Eines i aplicacions</strong> — les eines pròpies de Nessie, com la cerca web, els documents i els tiquets, i les aplicacions que el teu equip ha connectat.",
+      "<strong>Sessions de programació</strong> — permisos separats per llegir i controlar sessions. Activar un permís no fa que una operació no compatible estigui disponible.",
       "<strong>Navegador al núvol</strong> — permet que l’agent faci servir llocs web al navegador de l’equip. Un propietari o administrador de l’organització l’activa. Consulta <browsers>agents amb navegador</browsers>.",
       "<strong>Correu</strong> — dona a l’agent una adreça de correu pròpia.",
       "<strong>Ordinadors, aplicacions i recerca</strong> — els ordinadors on pot treballar es trien a la pestanya <strong>Agents</strong> de cada ordinador, les aplicacions connectades a <strong>Agents amb accés</strong> de cada aplicació, i la recerca a la pàgina del servei de recerca. Cada línia hi enllaça."

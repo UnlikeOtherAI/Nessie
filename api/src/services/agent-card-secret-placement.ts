@@ -20,8 +20,10 @@ import {
 import { detectSecrets, maskSecretValue, type AuthorizedActionContext, type AgentCardSpec } from '@nessie/schemas'
 import { InfisicalVaultError, type InfisicalSecretNamespace } from './infisical-vault.js'
 import {
-  canManageSecretScope,
-  findLockAboveScope,
+  admitSecretCreation,
+  assertSameSecretCreationScope,
+  lockSecretCreation,
+  SecretVaultAdmissionError,
   putSecretInVault,
   type VaultSecretWrite,
 } from './secret-vault-write.js'
@@ -44,6 +46,10 @@ import {
   storeBrowserFieldSecrets,
   type BrowserFieldPlacement,
 } from './agent-card-browser-field.js'
+import { SecretVaultAuthorityError,
+  type SecretVaultAuthority } from './secret-vault-authority/context.js'
+import { prepareVaultCardAuthority, consumeVaultCardAuthority } from './secret-vault-authority/card-authority.js'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 
 type ConnectorPlacement = {
   authConfig: unknown
@@ -55,6 +61,8 @@ type ConnectorPlacement = {
 }
 
 type VaultPlacement = {
+  authority: SecretVaultAuthority
+  ownerUoaSubject: string | null
   description: string | undefined
   key: string
   name: string
@@ -113,6 +121,7 @@ export const resolveAgentCardSecretPlacements = async (
   prisma: PrismaClient,
   input: {
     sourceActor?: AuthorizedActionContext
+    vaultAuthorityDeps?: UoaRosterDeps
     browserCloud: BrowserbaseCardSecretDeps
     isOrganizationAdmin: boolean
     organizationId: string
@@ -129,6 +138,7 @@ export const resolveAgentCardSecretPlacements = async (
   const connector: ConnectorPlacement[] = []
   const dashboardSource: DashboardSourcePlacement[] = []
   const vault: VaultPlacement[] = []
+  let vaultAuthority: SecretVaultAuthority | undefined
   try {
 
     for (const block of input.spec.blocks) {
@@ -138,41 +148,10 @@ export const resolveAgentCardSecretPlacements = async (
 
       if (block.destination.kind === 'vault_secret') {
         const destination = block.destination
-        const scope = await canManageSecretScope({
-          actorId: input.userId,
-          isOrganizationAdmin: input.isOrganizationAdmin,
-          organizationId: input.organizationId,
-          prisma,
-          ...(destination.scopeId === undefined ? {} : { scopeId: destination.scopeId }),
-          scopeType: destination.scopeType,
-          teamId: input.teamId,
-        })
-        if (!scope.allowed) {
-          throw new AgentCardSecretPlacementError(
-            403,
-            'SECRET_SCOPE_DENIED',
-            'You cannot manage secrets in this scope.',
-          )
-        }
-        // The same refusal `POST /api/secrets` makes. A card is the other door
-        // to one vault seam, so a lock a level above has to close both — an
-        // agent asking for a personal STRIPE_API_KEY the organisation has
-        // pinned would otherwise write a row the resolver never consults.
-        const lock = await findLockAboveScope({
-          actorId: input.userId,
-          name: destination.name,
-          organizationId: input.organizationId,
-          prisma,
-          scopeType: destination.scopeType,
-        })
-        if (lock) {
-          throw new AgentCardSecretPlacementError(
-            409,
-            'SECRET_LOCKED_ABOVE',
-            `"${destination.name}" is locked at the ${lock.scopeType} level and cannot be `
-            + 'overridden here.',
-          )
-        }
+        vaultAuthority ??= await prepareVaultCardAuthority(prisma, input)
+        const scope = await admitSecretCreation({ authority: vaultAuthority, prisma,
+          name: destination.name, scopeType: destination.scopeType,
+          ...(destination.scopeId === undefined ? {} : { scopeId: destination.scopeId }) })
         const namespace: InfisicalSecretNamespace = {
           organizationId: input.organizationId,
           scopeId: scope.scopeId,
@@ -184,6 +163,8 @@ export const resolveAgentCardSecretPlacements = async (
         // vault configured refuses while the card is still answerable.
         try {
           vault.push({
+            authority: vaultAuthority,
+            ownerUoaSubject: scope.ownerUoaSubject,
             description: destination.description,
             key: block.key,
             name: destination.name,
@@ -321,12 +302,25 @@ export const resolveAgentCardSecretPlacements = async (
       })
     }
 
+    if (vault.length) {
+      const finalAuthority = await prepareVaultCardAuthority(prisma, input)
+      for (const placement of vault) {
+        const scope = await admitSecretCreation({ authority: finalAuthority, prisma, name: placement.name,
+          scopeId: placement.scopeId, scopeType: placement.scopeType })
+        assertSameSecretCreationScope(placement, scope)
+        placement.authority = finalAuthority
+      }
+    }
     return { browserbaseConnection, browserField, connector, dashboardSource, mcpAccess, vault }
   } catch (error) {
     // A card may carry several secret blocks, and a vault write already
     // happened for every one resolved before the refusal. Without this, a
     // second block denied for scope would strand the first value in Infisical.
     for (const placement of vault) await placement.written.rollback()
+    if (error instanceof SecretVaultAuthorityError) throw new AgentCardSecretPlacementError(error.status,
+      error.status === 503 ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_ACCESS_REVOKED', error.message)
+    if (error instanceof SecretVaultAdmissionError) throw new AgentCardSecretPlacementError(
+      error.status, error.code, error.message)
     throw error
   }
 }
@@ -369,6 +363,19 @@ export const storeAgentCardSecrets = async (
   }
 
   for (const placement of input.placements.vault) {
+    try {
+      await consumeVaultCardAuthority(tx, placement.authority, input)
+      await lockSecretCreation(tx, placement.authority, placement.name)
+      const scope = await admitSecretCreation({ authority: placement.authority, prisma: tx, name: placement.name,
+        scopeId: placement.scopeId, scopeType: placement.scopeType })
+      assertSameSecretCreationScope(placement, scope)
+    } catch (error) {
+      if (error instanceof SecretVaultAuthorityError) throw new AgentCardSecretPlacementError(
+        error.status, 'UOA_ACCESS_REVOKED', error.message)
+      if (error instanceof SecretVaultAdmissionError) throw new AgentCardSecretPlacementError(
+        error.status, error.code, error.message)
+      throw error
+    }
     const secret = await tx.secret.create({
       data: {
         createdById: input.userId,
@@ -379,6 +386,7 @@ export const storeAgentCardSecrets = async (
         reference: placement.written.reference,
         scopeId: placement.scopeId,
         scopeType: placement.scopeType,
+        ownerUoaSubject: placement.ownerUoaSubject,
         vaultReference: placement.written.vaultReference,
       },
       select: { id: true, reference: true },

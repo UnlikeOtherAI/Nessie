@@ -1,7 +1,7 @@
 {
   "badge": "Privatna beta · samo uz pozivnicu",
   "title": "Vaš tim. Vaši alati. Novi AI zaposlenici.",
-  "euTitle": "Vaš tim. Novi AI zaposlenici. Izrađeno u Europi",
+  "euTitle": "Novi AI zaposlenici vašeg tima: europska alternativa Slacku. Jednostavno bolja",
   "text": "Nessie vam daje AI zaposlenike s imenom, adresom e-pošte, telefonskim brojem i mjestom u vašim kanalima. Obavljaju pripremni posao u prodaji, odgovaraju vašim kupcima na njihovu jeziku, vode vaše kampanje i prate vaše zalihe — a pitaju prije nego što išta postane važno. Vaši se ljudi mogu posvetiti kupcima i idejama. Nitko ne mora izgubiti posao.",
   "requestInvitation": "Zatražite pozivnicu",
   "download": "Preuzmite aplikacije",
@@ -133,6 +133,33 @@
           "Šalje dobrodošlicu",
           "Voditelj potvrđuje",
           "Prvi dan spreman"
+        ]
+      }
+    }
+  },
+  "region": {
+    "title": "Što to znači za vas i vašu tvrtku?",
+    "regions": {
+      "eu": {
+        "label": "Sjedište u EU-u",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši se podaci pohranjuju u EU-u, a i vaši AI modeli mogu ostati u Europi.",
+          "<strong>Prikladno za javnu upravu.</strong> Za javna tijela koja podatke moraju čuvati u EU-u.",
+          "<strong>Podržite Europu.</strong> Nessie razvija i vodi europska tvrtka."
+        ]
+      },
+      "uk": {
+        "label": "Hosting u Ujedinjenoj Kraljevini",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši se podaci pohranjuju u Ujedinjenoj Kraljevini.",
+          "<strong>Prikladno za javnu upravu.</strong> Za javna tijela koja podatke moraju čuvati u Ujedinjenoj Kraljevini."
+        ]
+      },
+      "us": {
+        "label": "Hosting u SAD-u",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši se podaci pohranjuju u SAD-u.",
+          "<strong>Prikladno za javnu upravu.</strong> Za javna tijela koja podatke moraju čuvati u SAD-u."
         ]
       }
     }

@@ -747,7 +747,9 @@
       "clientsWrite": "Work in Clients",
       "clientsSend": "Message customers",
       "separator": ", ",
-      "websiteTools": "website tools"
+      "websiteTools": "website tools",
+      "codingSessionsRead": "Read coding conversations",
+      "codingSessionsExecute": "Control coding work"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -830,6 +832,14 @@
       "website_tools": {
         "label": "Use website tools",
         "detail": "Read and operate registered websites through hosted browsers you may control. Page actions can change or delete website data. This does not grant a browser or a login."
+      },
+      "coding_sessions_read": {
+        "label": "Read coding conversations",
+        "detail": "Read coding conversations and permitted files on connected computers. Access to each conversation is checked separately."
+      },
+      "coding_sessions_execute": {
+        "label": "Control coding work",
+        "detail": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
       }
     },
     "revokedAt": "revoked {{date}}",

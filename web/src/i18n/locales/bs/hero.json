@@ -1,7 +1,7 @@
 {
   "badge": "Privatna beta · samo uz pozivnicu",
   "title": "Vaš tim. Vaši alati. Novi AI zaposlenici.",
-  "euTitle": "Vaš tim. Novi AI zaposlenici. Napravljeno u Evropi",
+  "euTitle": "Novi AI zaposlenici vašeg tima: evropska alternativa za Slack. Jednostavno bolja",
   "text": "Nessie vam daje AI zaposlenike s imenom, e-mail adresom, brojem telefona i mjestom u vašim kanalima. Oni rade pripremni posao u prodaji, odgovaraju vašim kupcima na njihovom jeziku, vode vaše kampanje i prate zalihe — a pitaju vas prije svega što je važno. Vaši ljudi se posvećuju kupcima i idejama. Niko ne mora izgubiti posao.",
   "requestInvitation": "Zatražite pozivnicu",
   "download": "Preuzmite aplikacije",
@@ -78,6 +78,33 @@
         "title": "Brinite o svojim ljudima.",
         "summary": "Prvi dan novog zaposlenika spreman prije njegovog dolaska.",
         "stages": ["Ugovor potpisan", "Otvara naloge", "Šalje dobrodošlicu", "Menadžer potvrđuje", "Prvi dan spreman"]
+      }
+    }
+  },
+  "region": {
+    "title": "Šta to znači za vas i vašu firmu?",
+    "regions": {
+      "eu": {
+        "label": "Sjedište u EU",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši podaci se čuvaju u EU, a i vaši AI modeli mogu ostati u Evropi.",
+          "<strong>Pogodno za javnu upravu.</strong> Za javne institucije koje podatke moraju čuvati u EU.",
+          "<strong>Podržite Evropu.</strong> Nessie razvija i vodi evropska firma."
+        ]
+      },
+      "uk": {
+        "label": "Hosting u Ujedinjenom Kraljevstvu",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši podaci se čuvaju u Ujedinjenom Kraljevstvu.",
+          "<strong>Pogodno za javnu upravu.</strong> Za javne institucije koje podatke moraju čuvati u Ujedinjenom Kraljevstvu."
+        ]
+      },
+      "us": {
+        "label": "Hosting u SAD-u",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši podaci se čuvaju u SAD-u.",
+          "<strong>Pogodno za javnu upravu.</strong> Za javne institucije koje podatke moraju čuvati u SAD-u."
+        ]
       }
     }
   }

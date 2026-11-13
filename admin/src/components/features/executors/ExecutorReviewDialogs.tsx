@@ -12,6 +12,7 @@ import {
   useStartExecutorVerification,
 } from '../../../facades/executors/hooks'
 import { ExecutorGrantedSuite } from './ExecutorGrantedSuite'
+import { ExecutorSsoVerificationFields } from './ExecutorSsoVerificationFields'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
@@ -180,38 +181,9 @@ export const ExecutorAccessChangeDialog = ({
             {unavailable ? <FormError>
               {t('review.verificationUnsupported')}
             </FormError> : null}
-            {sso ? <div className="grid gap-3">
-              <p className="text-sm text-[color:var(--tx2)]" role="status">
-                {verification ? t('review.sentCode')
-                  : t('review.verifyDescription')}
-              </p>
-              {verification ? <>
-                <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-                  {t('review.emailCode')}
-                  <input
-                    autoComplete="one-time-code"
-                    autoFocus
-                    className="admin-input"
-                    inputMode="numeric"
-                    maxLength={6}
-                    onChange={(event) => setVerification({ ...verification, code: event.target.value.replace(/\s/g, '') })}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' && !pending && /^\d{6}$/.test(verification.code)
-                        && (!twoFactorRequired || /^\d{6}$/.test(verification.twoFactorCode ?? ''))) void confirm()
-                    }}
-                    value={verification.code}
-                  />
-                </label>
-                {twoFactorRequired ? <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
-                  {t('review.authenticatorCode')}
-                  <input className="admin-input" inputMode="numeric" maxLength={6}
-                    onChange={(event) => setVerification({ ...verification, twoFactorCode: event.target.value.trim() })}
-                    value={verification.twoFactorCode ?? ''} />
-                </label> : null}
-                <button className="admin-button admin-button-secondary justify-self-start"
-                  disabled={pending} onClick={() => void resend()} type="button">{t('review.resend')}</button>
-              </> : null}
-            </div> : null}
+            {sso ? <ExecutorSsoVerificationFields verification={verification}
+              twoFactorRequired={twoFactorRequired} pending={pending} onChange={setVerification}
+              onResend={() => void resend()} onConfirm={() => void confirm()} /> : null}
             {change.requiresFreshVerification && !unavailable && !sso ? (
               <label className="grid gap-1 text-xs font-medium text-[color:var(--tx2)]">
                 {t('review.currentPassword')}
@@ -239,7 +211,7 @@ export const ExecutorAccessChangeDialog = ({
                   || !grantReady || change.status !== 'pending' || Boolean(sso && verification
                     && (!/^\d{6}$/.test(verification.code)
                       || (twoFactorRequired && !/^\d{6}$/.test(verification.twoFactorCode ?? ''))))}
-                onClick={() => void confirm()}
+                data-nessie-private="human-approval" onClick={() => void confirm()}
                 type="button"
               >
                 {startVerification.isPending ? t('review.sending') : sso && !verification ? t('review.sendCode') : copy.action}

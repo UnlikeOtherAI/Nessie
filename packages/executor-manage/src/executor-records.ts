@@ -1,14 +1,14 @@
-import { executorHumanOrganizationRole } from './executor-human-authority.js'
+
 import { recordFromRow, type ExecutorRecord } from './executor-inventory-record.js'
 export type { ExecutorRecord } from './executor-inventory-record.js'
-import { createHash, randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import {
   IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
 } from '@nessie/schemas'
 import { type ExecutorLocalMcpReport } from '@nessie/schemas'
-import { descriptorRevisionViews, localMcpFor } from './executor-view-projections.js'
+import { descriptorRevisionViews } from './executor-view-projections.js'
+import { readExecutorSessionMetadata } from './executor-session-metadata.js'
 import type {
   AuthorizedActionContext,
   ExecutorCodingSessionsFacts,
@@ -18,21 +18,15 @@ import type {
 import {
   canManageExecutor,
   canViewExecutor,
-  isOrganizationManager,
   requireHumanActor,
   resolveExecutorHumanAccess,
   type ExecutorHumanAccess,
 } from './executor-access.js'
-import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { currentExecutorAssignmentPeople } from './executor-private-assignment-authority.js'
+import type { PreparedExecutorSharingPeople } from './executor-sharing-people.js'
 
-const PAIRING_TTL_MS = 10 * 60 * 1_000
-
-export type ExecutorPairingInvitation = {
-  enrollmentId: string
-  challenge: string
-  expiresAt: string
-}
 
 export type ExecutorAccessView = {
   canManage: boolean
@@ -91,180 +85,8 @@ export type ExecutorAccessView = {
   }>
 }
 
-export type CreateExecutorInput = {
-  label: string
-  scope:
-    | { kind: 'private'; organizationId: string }
-    | { kind: 'project'; organizationId: string; projectId: string }
-    | { kind: 'organization'; organizationId: string }
-  privateAssignments?: Array<
-    | { principalKind: 'user'; userId: string; role: 'use' | 'admin' }
-    | { principalKind: 'agent'; agentId: string; role: 'use' }
-  >
-}
-
-const challengeVerifier = (challenge: string): string =>
-  `sha256:${createHash('sha256').update(challenge).digest('hex')}`
-
-const assertAssignmentShape = (
-  actorUserId: string,
-  assignments: NonNullable<CreateExecutorInput['privateAssignments']>,
-): void => {
-  const users = new Set<string>()
-  const agents = new Set<string>()
-  let actorIsAdmin = false
-  for (const assignment of assignments) {
-    if (assignment.principalKind === 'user') {
-      if (users.has(assignment.userId)) {
-        throw new ExecutorError(
-          EXECUTOR_ERROR_CODES.SCOPE_INVALID,
-          'A user may appear only once in a private executor roster.',
-        )
-      }
-      users.add(assignment.userId)
-      actorIsAdmin ||= assignment.userId === actorUserId && assignment.role === 'admin'
-    } else {
-      if (agents.has(assignment.agentId)) {
-        throw new ExecutorError(
-          EXECUTOR_ERROR_CODES.SCOPE_INVALID,
-          'An agent may appear only once in a private executor roster.',
-        )
-      }
-      agents.add(assignment.agentId)
-    }
-  }
-  if (!actorIsAdmin) {
-    throw new ExecutorError(
-      EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'The pairing user must be an initial private executor administrator.',
-    )
-  }
-}
-
-const assertCreateScopeEntitlement = async (
-  prisma: PrismaClient | import('@prisma/client').Prisma.TransactionClient,
-  actorContext: AuthorizedActionContext,
-  input: CreateExecutorInput,
-): Promise<string> => {
-  const actorUserId = requireHumanActor(actorContext)
-  if (!actorUserId || input.scope.organizationId !== actorContext.tenant.organizationId) {
-    throw new ExecutorError(
-      EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'A human organization member must create an executor in the active organization.',
-    )
-  }
-  const role = await executorHumanOrganizationRole(prisma, input.scope.organizationId, actorUserId, actorContext)
-  if (!role) {
-    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'The pairing user is not an active organization member.')
-  }
-  if (input.scope.kind === 'private') {
-    assertAssignmentShape(actorUserId, input.privateAssignments ?? [])
-    return actorUserId
-  }
-  if (input.scope.kind === 'organization') {
-    if (!isOrganizationManager(role)) {
-      throw new ExecutorError(
-        EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-        'Organization executors require organization owner or admin access.',
-      )
-    }
-    return actorUserId
-  }
-
-  const [project, projectMembership] = await Promise.all([
-    prisma.project.findFirst({
-      where: { id: input.scope.projectId, organizationId: input.scope.organizationId },
-      select: { id: true },
-    }),
-    prisma.projectMember.findUnique({
-      where: {
-        projectId_userId: { projectId: input.scope.projectId, userId: actorUserId },
-      },
-      select: { role: true },
-    }),
-  ])
-  if (
-    !project
-    || !(
-      isOrganizationManager(role)
-      || projectMembership?.role === 'owner'
-      || projectMembership?.role === 'admin'
-    )
-  ) {
-    throw new ExecutorError(
-      EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'Project executors require project owner or admin access.',
-    )
-  }
-  return actorUserId
-}
-
-export const createExecutor = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  input: CreateExecutorInput,
-  now = new Date(),
-): Promise<{ executor: ExecutorRecord; invitation: ExecutorPairingInvitation }> => {
-  const actorUserId = await assertCreateScopeEntitlement(prisma, actorContext, input)
-  const pairingTeam = actorContext.tenant.teamId ? await prisma.team.findFirst({
-    where: { id: actorContext.tenant.teamId, systemManaged: false,
-      project: { organizationId: actorContext.tenant.organizationId } },
-    select: { id: true, externalTeamId: true },
-  }) : null
-  const challenge = randomBytes(32).toString('base64url')
-  const expiresAt = new Date(now.getTime() + PAIRING_TTL_MS)
-
-  return prisma.$transaction(async (tx) => {
-    await assertCreateScopeEntitlement(tx, actorContext, input)
-    const executor = await tx.executor.create({
-      data: {
-        organizationId: input.scope.organizationId,
-        projectId: input.scope.kind === 'project' ? input.scope.projectId : null,
-        scopeKind: input.scope.kind,
-        pairingOwnerUserId: actorUserId,
-        ...(actorContext.actionContext.uoaIdentity
-          ? { pairingUoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
-        pairingTeamId: pairingTeam?.externalTeamId ?? pairingTeam?.id ?? null,
-        label: input.label,
-      },
-    })
-    if (input.scope.kind === 'private') {
-      await tx.executorPrivateAssignment.createMany({
-        data: (input.privateAssignments ?? []).map((assignment) => (
-          assignment.principalKind === 'user'
-            ? {
-                executorId: executor.id,
-                principalKind: 'user',
-                userId: assignment.userId,
-                role: assignment.role,
-              }
-            : {
-                executorId: executor.id,
-                principalKind: 'agent',
-                agentId: assignment.agentId,
-                role: 'use',
-              }
-        )),
-      })
-    }
-    const enrollment = await tx.executorEnrollment.create({
-      data: {
-        executorId: executor.id,
-        challengeVerifier: challengeVerifier(challenge),
-        expiresAt,
-      },
-    })
-    return {
-      executor: recordFromRow(executor),
-      invitation: {
-        enrollmentId: enrollment.id,
-        challenge,
-        expiresAt: expiresAt.toISOString(),
-      },
-    }
-  })
-}
+export { createExecutor } from './executor-create.js'
+export type { CreateExecutorInput, ExecutorPairingInvitation } from './executor-create.js'
 
 export { listVisibleExecutors } from './executor-index.js'
 
@@ -314,6 +136,7 @@ export const getExecutorAccessView = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   executorId: string,
+  preparedPeople?: PreparedExecutorSharingPeople,
 ): Promise<ExecutorAccessView | null> => {
   const found = await getExecutorForUser(prisma, actorContext, executorId)
   if (!found) return null
@@ -346,7 +169,7 @@ export const getExecutorAccessView = async (
   ] = await Promise.all([
     found.executor.scope.kind === 'private'
       ? prisma.executorPrivateAssignment.findMany({
-          where: { executorId: found.executor.id },
+          where: { executorId: found.executor.id, principalKind: 'agent' },
           orderBy: [{ principalKind: 'asc' }, { createdAt: 'asc' }],
           select: { agentId: true, principalKind: true, role: true, userId: true },
         })
@@ -399,13 +222,19 @@ export const getExecutorAccessView = async (
       select: { localMcp: true, localMcpObservedAt: true },
     }),
   ])
+  const localMcp = await readExecutorSessionMetadata(prisma, actorContext, found.executor.id,
+    localMcpRow?.localMcp, localMcpRow?.localMcpObservedAt ?? null)
+  const humanAssignments = found.executor.scope.kind === 'private'
+    && (!actorContext.actionContext.uoaIdentity || preparedPeople)
+    ? await currentExecutorAssignmentPeople(prisma, actorContext, found.executor.id, preparedPeople) : []
   return {
     canManage: true,
     executorId: found.executor.id,
     effectiveAccess: found.access,
     ...(found.executor.scope.kind === 'private'
       ? {
-          privateAssignments: privateAssignments.map((assignment) => (
+          privateAssignments: [...privateAssignments, ...humanAssignments.map(assignment => ({ ...assignment,
+            principalKind: 'user' as const, agentId: null }))].map((assignment) => (
             assignment.principalKind === 'user'
               ? {
                   principalKind: 'user' as const,
@@ -421,9 +250,8 @@ export const getExecutorAccessView = async (
         }
       : {}),
     descriptorRevisions: descriptorRevisionViews(descriptorRevisions),
-    // Echoed exactly as stored. An absent key says this executor has never
-    // reported; a stored empty array says it reports and names no server.
-    ...localMcpFor(localMcpRow?.localMcp, localMcpRow?.localMcpObservedAt ?? null),
+    // Preserve MCP facts, disclosing session summaries only through their own grants.
+    ...localMcp,
     operationGrants: operationGrants.map((grant) => ({
       agentId: grant.agentId,
       operationKey: grant.operationKey,

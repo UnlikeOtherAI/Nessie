@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Ekibinizi yapay zekâ çalışanlarıyla büyütün",
-    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zekâ çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Kurumsal müşterilere kendi altyapılarında barındırma seçeneği sunan Avrupa yapımı bir Slack alternatifi. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
+    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zekâ çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Avrupa yapımı bir Slack alternatifi; kurumsal müşteriler platformu desteğimizle kendi altyapılarında da çalıştırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "AB yapımı ve veri konumu",
       "title": "AB yapımı; verilerinizin bulunduğu yer",
-      "summary": "Nessie’nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve Nessie’yi kendi sunucunuzda barındırdığınızda neyi kontrol ettiğiniz."
+      "summary": "Nessie’nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve kurumsal bir dağıtımda neyi kontrol ettiğiniz."
     },
     "contact": {
       "navLabel": "İletişim",

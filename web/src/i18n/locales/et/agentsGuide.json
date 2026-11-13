@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kellel on õigus seda kasutada</strong> — kas agent on privaatne või jagatud meeskonnaga ning kes on tema omanik.",
       "<strong>Tööriistad ja rakendused</strong> — Nessie enda tööriistad, nagu veebiotsing, dokumendid ja piletid, ning rakendused, mille sinu meeskond on ühendanud.",
+      "<strong>Programmeerimisseansid</strong> — eraldi õigused seansside lugemiseks ja juhtimiseks. Õiguse lubamine ei tee toetamata toimingut kättesaadavaks.",
       "<strong>Pilvebrauser</strong> — laseb agendil kasutada veebilehti meeskonna brauseris. Organisatsiooni omanik või administraator lülitab selle sisse. Vaata <browsers>brauseritega agendid</browsers>.",
       "<strong>E-post</strong> — annab agendile tema enda e-posti aadressi.",
       "<strong>Arvutid, rakendused ja uuringud</strong> — millistel arvutitel ta tohib töötada, valitakse iga arvuti vahekaardil <strong>Agendid</strong>, millised ühendatud rakendused iga rakenduse vahekaardil <strong>Ligipääsuga agendid</strong> ning uuringud uuringuteenuse lehel. Iga rida viib sinna lingiga."

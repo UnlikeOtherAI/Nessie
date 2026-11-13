@@ -63,7 +63,7 @@
       "Dialogen viser <strong>Starter Codex på …</strong>, og åpner deretter økten. Send oppfølgingsspørsmål, trykk på <strong>Avbryt</strong> for å stoppe en runde, og <strong>Lukk</strong> for å avslutte økten, som for enhver annen økt."
     ],
     "assistant": "Forespørselen din vises i samtalen med din personlige assistent som din egen melding, og assistenten svarer der. Assistenten trenger en tilgjengelig modell før den kan starte Codex; hvis den valgte lokale verten er frakoblet, åpner du assistentens Innstillinger → Modell for å reparere forbindelsen. Hvis den trenger godkjenningen din først, sier dialogen det og lenker til samtalen. Hvis Codex ikke startet, sier dialogen hvorfor, og assistenten forklarer det i samtalen.",
-    "before": "Din personlige assistent må være tillatt på maskinen: på maskinens side åpner du <strong>Agenter</strong> og slår den på. Hvis <strong>Ny økt</strong> mangler, sier siden hvorfor i stedet – for eksempel at maskinen er frakoblet eller pauset, eller at Codex ikke er satt opp på den."
+    "before": "Din personlige assistent må være tillatt på maskinen: på maskinens side åpner du <strong>Agenter</strong> og slår den på. Hvis <strong>Ny økt</strong> mangler, sier siden hvorfor i stedet – for eksempel at maskinen er frakoblet eller pauset, eller at Codex ikke er satt opp på den. For en tidligere tilkoblet datamaskin åpner du Administrasjon → Datamaskiner og bekrefter at den er din hvis du blir bedt om det. Dette åpner for nye kodeøkter uten å gi tilgang til lagret historikk."
   },
   "answer": {
     "title": "Svar på det en økt spør om",

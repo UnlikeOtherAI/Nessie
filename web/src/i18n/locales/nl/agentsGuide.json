@@ -85,6 +85,7 @@
     "items": [
       "<strong>Wie hem mag gebruiken</strong> — of de agent privé is of met het team gedeeld, en wie hem bezit.",
       "<strong>Tools en apps</strong> — de eigen tools van Nessie, zoals webzoeken, documenten en tickets, en de apps die je team heeft verbonden.",
+      "<strong>Programmeersessies</strong> — aparte rechten voor het lezen en besturen van sessies. Een recht inschakelen maakt een niet-ondersteunde bewerking niet beschikbaar.",
       "<strong>Cloudbrowser</strong> — laat de agent websites gebruiken in de browser van het team. Een eigenaar of beheerder van de organisatie zet hem aan. Zie <browsers>agents met browsers</browsers>.",
       "<strong>E-mail</strong> — geeft de agent een eigen e-mailadres.",
       "<strong>Computers, apps en onderzoek</strong> — welke computers hij mag gebruiken, kies je op het tabblad <strong>Agents</strong> van elke computer, welke verbonden apps op <strong>Agents met toegang</strong> van elke app, en onderzoek op de pagina van de onderzoeksdienst. Elke regel linkt daarheen."

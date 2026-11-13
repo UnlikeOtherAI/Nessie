@@ -133,25 +133,63 @@ seen in this report and one the sweep closed — is published as
 updatedAt }`, no content) after the transaction commits
 (`publishExecutorSessionChanges`).
 
-It is addressed to the session's watchers and nobody else: the pairing owner
-and the people it is shared with (a session found already open on the computer
-is never shared), each kept only if `sessionWatcherWhere` — the predicate
-`GET /api/executor-sessions` and every session read apply — admits them in that
-team. Each gets the event on their own `user` scope bound to the local team the
-computer is visible in, so a socket standing in another team never sees it.
-An organisation owner who administers the computer but neither paired it nor
-was given the session is not addressed. Scopes go twenty to a publish to stay
-under the NOTIFY cap.
+The publisher addresses internal routing candidates: the pairing owner and
+the people with an explicit session grant (an external native session is
+never shared). `sessionGrantWhere` restricts those candidates to the computer's
+current private scope and selected team. A machine report has no recipient's
+human proof, so a stable user ID is never membership authority. Each receiving
+replica prepares the connection's own original human authority and applies
+`canReadExecutorSession`, the same `sessionAccessWhere` used by the index and
+content reads, immediately before WebSocket or SSE delivery. Bound reads use
+consumed UOA authority and exact-team admission; unbound local reads require
+the local principal and active local organisation membership. A share never
+requires or grants machine-management access. Revoked proofs, expired admission,
+removed grants and a different selected team prevent disclosure.
 
-User scopes with a team are delivered live and never replayed, so a page that
+Each candidate gets a publish-only `executor_session` scope carrying only
+organisation, team and user references. Clients cannot subscribe to this scope;
+delivery matches their existing user and selected-team scopes, then checks the
+session named by the event. An organisation admin with no session grant is
+never addressed. Scopes go twenty to a publish to stay under the NOTIFY cap.
+
+Session delivery scopes are live-only and never replayed, so a page that
 reconnects reads the list again. A failed publish is logged and never fails
 the report.
 
-**Mixed-version deploys.** The event rides the existing `ws` lane with a
-`scopes` array of `user` scopes, which the previous build's fan-out already
-handles: it delivers to the same addressed sockets, and the previous admin's
-`WsServerMessageSchema.safeParse` drops the unknown event. Nothing on the
-server side reads its payload, so no replica can crash on it.
+**Mixed-version deploys.** The event rides the existing `ws` lane. An older
+replica cannot match the new delivery scope and drops it, so it cannot bypass
+the new session-admission gate. A current replica also gates events from an
+older publisher that still addresses team-bound user scopes. Malformed known
+session events are dropped. The browser event and client subscription remain
+unchanged; reconnect and ordinary session reads repair missed invalidations.
+
+## Session shares and identity
+
+The existing session Shares doorway remains owner-only. For a bound UOA
+organisation, its email input resolves through `listSelectedTeamPeople` using
+the current exact-team directory. The service accepts only the resolved stable
+principal reference plus `PreparedExecutorSharingPeople`: an opaque, copied
+receipt bound to the acting person, organisation, selected team and original
+proof, expiring thirty seconds after the roster read began. Missing, forged,
+cross-team or expired receipts fail closed. The mutation reconsumes current
+human admission under the executor mutation lock. Removal needs no directory
+lookup, so an obsolete grant can still be revoked during a directory outage.
+
+Bound share reads return product references; the API resolves names and emails
+through the existing live person-display adapter only after session admission.
+Missing profile data stays unavailable (null name, empty email), with no durable
+profile fallback. Local unbound installations retain their local email and
+active-organisation-member lookup. UOA principals cannot use that local path.
+
+`20261107173000_executor_session_grant_scope` adds only product-grant provenance:
+the issuing owner and selected local team. Bound grants must still match the
+computer's current pairing owner and the selected team, so reassignment cannot
+carry an old share across that boundary. Existing bound grants have unknown
+provenance and remain listed for their owner to renew or remove; the migration
+does not infer their scope or grant access. Existing unbound grants keep their
+local behavior. No UOA user/profile/membership data is copied, and no live data
+cleanup runs here. Historical identity mirrors remain under the existing
+[reviewed authority cutover](../deployment/server-codex-retirement.md).
 
 ## Alerts
 
@@ -174,8 +212,10 @@ exchange the moment a request opens or settles, so that takes both inside one
 exchange. Nobody else is alerted: only the owner can act on a session. A session found
 already open on the computer belongs to its own app, where its owner is sitting,
 so it never alerts; a session first seen in a report alerts only for a wait.
-The owner is alerted only while they may still watch the session, and the row
-records the team they watch it from (`metadata.teamId`).
+The writer checks the owner's product grant and records its team
+(`metadata.teamId`). The bell reader and each push endpoint independently check
+current human authority before disclosing the alert; intake never reconstructs
+UOA membership from a local mirror.
 
 **The bell.** `visibleUserAlertWhere` shows a row to the computer's pairing
 owner while the computer is theirs, private, not removed or revoked. A `waiting`

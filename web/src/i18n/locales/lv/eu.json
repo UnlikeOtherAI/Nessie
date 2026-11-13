@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Pašmitināšana uzņēmumu klientiem",
-    "setting": "Nessie platformas pašmitināšana ir paredzēta uzņēmumu klientiem, kas izvieto platformu savas organizācijas infrastruktūrā. Lai Nessie pievienotu savu datoru, instalējiet Nessie Computer. <strong>Pašmitinātas instances darbības vieta ir izvietošanas, nevis produkta iestatījums.</strong> Vienas mašīnas risinājumā Docker Compose steks tiek izvietots jūsu izvēlētā mašīnā. Pārvaldīta mākoņa Terraform konfigurācijā reģions ir ievades parametrs bez noklusējuma vērtības: to nevar uzminēt, tāpēc noklusējuma vērtības nav. Datu bāze, objektu krātuves spainis un pakalpojumi visi izmanto jūsu norādīto reģionu.",
+    "setting": "Nessie platformas pašmitināšana ir paredzēta uzņēmumu klientiem, kas izvieto platformu savas organizācijas infrastruktūrā. Mēs to uzstādām un atbalstām kopā ar klientu, tāpēc rakstiet uz <email/>, lai vienotos. Lai Nessie pievienotu savu datoru, instalējiet Nessie Computer. <strong>Pašmitinātas instances darbības vieta ir izvietošanas, nevis produkta iestatījums.</strong> Vienas mašīnas risinājumā Docker Compose steks tiek izvietots jūsu izvēlētā mašīnā. Pārvaldīta mākoņa Terraform konfigurācijā reģions ir ievades parametrs bez noklusējuma vērtības: to nevar uzminēt, tāpēc noklusējuma vērtības nav. Datu bāze, objektu krātuves spainis un pakalpojumi visi izmanto jūsu norādīto reģionu.",
     "structure": "Šim pašam jautājumam svarīgas vēl divas strukturālas detaļas. Rinda un reāllaika transports abi ir PostgreSQL — ceļā nav ne Redis, ne ziņojumu brokera, tātad nav trešās sistēmas, kas jānovieto. Un objektu krātuve ir saderīga ar S3, nevis piesaistīta vienam piegādātājam; atsauces izvietojumā MinIO darbojas konteinerā privātā tīklā bez savas ienākošās piekļuves. Daļas, kurām kaut kur jāatrodas, ir datubāze, objektu krātuve un divi Node pakalpojumi, un visas tās atrodas tur, kur jūs tās novietojat. Kā to uzstādīt, ir aprakstīts <installation>uzstādīšanas lapā</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Mitinātais produkts izmanto vairākus secināšanas sniedzējus un izvēlas starp tiem pēc izmaksām un kvalitātes. Organizācija administratorā varēs izvēlēties, kurus sniedzējus tās aģenti drīkst izmantot: tikai Rietumu, tikai Eiropas, tikai Ķīnas vai bez preferences — katram darbam efektīvākais sniedzējs. Pašmitināta instance izvēlas pati."
   },
   "yourself": {
-    "title": "Ja to darbināt paši, viss šis mainās",
-    "choices": "Katra iepriekš minētā trešā puse pašmitinātā instancē ir konfigurācijas izvēle. Secināšanu var novirzīt uz jebkuru ar OpenAI saderīgu galapunktu, arī uz tādu, kas darbojas jūsu pašu aparatūrā. Savienotāji ir izslēgti, kamēr tos neieslēdzat. UnlikeOtherAI pieteikšanās ir atbalstītais ceļš, un izvietojums bez identitātes pakalpojumu sniedzēja vispār darbojas kā viena nesaistīta organizācija ar sākotnējo īpašnieku.",
-    "point": "Tā ir visas šīs kārtības jēga: programmatūra ir tā pati, bet lēmumi par to, kur tā darbojas un ko tā drīkst sasniegt, pieder tam, kas to darbina. Kā to izdarīt, ir aprakstīts <installation>uzstādīšanas lapā</installation>."
+    "title": "Uzņēmuma izvietojumā viss šis mainās",
+    "choices": "Katra iepriekš minētā trešā puse uzņēmuma izvietojumā ir konfigurācijas izvēle. Secināšanu var novirzīt uz jebkuru ar OpenAI saderīgu galapunktu, arī uz tādu, kas darbojas jūsu pašu aparatūrā. Savienotāji ir izslēgti, kamēr tos neieslēdzat. UnlikeOtherAI pieteikšanās ir atbalstītais ceļš, un izvietojums bez identitātes pakalpojumu sniedzēja vispār darbojas kā viena nesaistīta organizācija ar sākotnējo īpašnieku.",
+    "point": "Tā ir visas šīs kārtības jēga: programmatūra ir tā pati, bet lēmumi par to, kur tā darbojas un ko tā drīkst sasniegt, pieder organizācijai, kas to darbina. Kā to izdarīt, ir aprakstīts <installation>uzstādīšanas lapā</installation>, un uzstādīšanu mums var pasūtīt, rakstot uz <email/>."
   }
 }

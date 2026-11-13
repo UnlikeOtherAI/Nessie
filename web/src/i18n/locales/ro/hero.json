@@ -1,7 +1,7 @@
 {
   "badge": "Beta privată · doar pe invitație",
   "title": "Echipa dvs. Instrumentele dvs. Angajați AI noi.",
-  "euTitle": "Echipa dvs. Angajați AI noi. Creat în Europa",
+  "euTitle": "Noii angajați AI ai echipei dvs.: alternativa europeană la Slack. Pur și simplu mai bună",
   "text": "Nessie vă oferă angajați AI cu nume, adresă de e-mail, număr de telefon și un loc în canalele dvs. Fac munca de teren din vânzări, răspund clienților în limba lor, vă conduc campaniile și vă urmăresc stocul — și întreabă înainte să conteze. Oamenii dvs. se ocupă de clienți și de idei. Nimeni nu-și pierde jobul.",
   "requestInvitation": "Cereți o invitație",
   "download": "Descărcați aplicațiile",
@@ -78,6 +78,33 @@
         "title": "Aveți grijă de oamenii dvs.",
         "summary": "Prima zi a unui angajat nou e pregătită înainte să sosească.",
         "stages": ["Contract semnat", "Configurează conturile", "Trimite mesajul de bun venit", "Managerul confirmă", "Ziua unu e gata"]
+      }
+    }
+  },
+  "region": {
+    "title": "Ce înseamnă pentru dvs. și pentru compania dvs.?",
+    "regions": {
+      "eu": {
+        "label": "Cu sediul în UE",
+        "points": [
+          "<strong>Rezidență completă a datelor.</strong> Datele dvs. sunt stocate în UE, iar modelele dvs. AI pot rămâne și ele în Europa.",
+          "<strong>Potrivit pentru instituții publice.</strong> Pentru organismele publice care trebuie să își păstreze datele în UE.",
+          "<strong>Susțineți Europa.</strong> Nessie este dezvoltat și operat de o companie europeană."
+        ]
+      },
+      "uk": {
+        "label": "Găzduit în Regatul Unit",
+        "points": [
+          "<strong>Rezidență completă a datelor.</strong> Datele dvs. sunt stocate în Regatul Unit.",
+          "<strong>Potrivit pentru instituții publice.</strong> Pentru organismele publice care trebuie să își păstreze datele în Regatul Unit."
+        ]
+      },
+      "us": {
+        "label": "Găzduit în SUA",
+        "points": [
+          "<strong>Rezidență completă a datelor.</strong> Datele dvs. sunt stocate în Statele Unite.",
+          "<strong>Potrivit pentru instituții publice.</strong> Pentru organismele publice care trebuie să își păstreze datele în Statele Unite."
+        ]
       }
     }
   }

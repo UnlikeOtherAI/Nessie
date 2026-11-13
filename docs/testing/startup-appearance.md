@@ -6,6 +6,10 @@ snapshot whose old theme and font size disagree with the live account. The
 snapshot uses the real schema and token-bound marker; it never authenticates
 to a real account. UI checks stay out of CI.
 
+The local `test:ui:site-agents` gate also restores the login page with browser
+Back after an SSO attempt. Repeated refresh refusals must settle as signed out,
+leave the sign-in button enabled and never launch another authorization.
+
 The journey holds `/api/auth/me`, `/api/themes` and organization metadata
 independently. It checks these materially different startup states:
 

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { TOOL_CATEGORIES } from '@nessie/schemas'
-import type { InferenceResult, ProviderToolCall } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS,
+  type InferenceResult, type ProviderToolCall } from '@nessie/runtime'
 import { HTTP_DISCOVERY_CASE } from './fixtures/web-http-discovery.js'
 import { RUN_UPDATE_DISCOVERY_CASE } from './fixtures/web-run-update-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
@@ -27,11 +27,12 @@ const todo = () => {
 
 test('frozen and supplemental fixtures cover every current catalog group across languages', () => {
   const members = discoveryMembers()
-  const cases = new Set(CASES.map(scenario => scenario.capabilityId))
-  for (const category of TOOL_CATEGORIES) assert.ok(cases.has(category.id), `Missing category ${category.id}`)
+  const coverage = [...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE]
+  const cases = new Set(coverage.map(scenario => scenario.capabilityId))
+  const callableCategories = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.category))
+  for (const category of callableCategories) assert.ok(cases.has(category), `Missing callable category ${category}`)
   assert.equal(new Set(CASES.map(scenario => scenario.id)).size, CASES.length)
   const covered = new Set<string>()
-  const coverage = [...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE]
   assert.equal(new Set(coverage.map(scenario => scenario.id)).size, coverage.length)
   for (const scenario of coverage) {
     assert.ok(scenario.operationIds.length)
@@ -60,6 +61,17 @@ test('frozen and supplemental fixtures cover every current catalog group across 
   for (const group of discoveryInventory().groups) {
     assert.ok(covered.has(JSON.stringify([group.capabilityId, group.groupId ?? null])),
       `Uncovered catalog group ${group.capabilityId}/${group.groupId ?? '(builtin)'}`)
+  }
+})
+
+test('coding-session Access permissions cannot be loaded as callable discovery tools', () => {
+  const grants = SYSTEM_TOOL_DEFINITIONS.filter(tool => tool.category === 'coding-sessions')
+  assert.ok(grants.some(grant => grant.id === 'coding_sessions_read'))
+  assert.ok(grants.some(grant => grant.id === 'coding_sessions_execute'))
+  const catalog = discoveryCatalog()
+  for (const grant of grants) {
+    assert.equal(catalog.hasOperation(grant.id), false, grant.id)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [grant.id] }).success, false, grant.id)
   }
 })
 

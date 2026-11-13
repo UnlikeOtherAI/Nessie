@@ -15,7 +15,7 @@ import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.
 import { sweepExpiredLocalInferenceTransport } from './local-inference-transport-sweep.js'
 import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
 import { sweepExpiredImportSourceSessions } from './comms/import-sources/sessions.js'
-import { sweepExecutorPairingCodes } from '@nessie/executor-manage'
+import { sweepExecutorPairingCodes, sweepT3Broker } from '@nessie/executor-manage'
 import { executorPairingAudit } from './executor-pairing-audit.js'
 import { sweepAgentAuthorizations } from './mcp-agent/authorization-sweep.js'
 import { sweepExpiredCrmCreateChallenges } from './comms/crm-records/create-attempt-cleanup.js'
@@ -174,6 +174,9 @@ export const startApiMaintenance = (
   effects?: ApprovalEffectServices,
 ): (() => Promise<void>) => {
   const timers = createMaintenanceTimers()
+  timers.every(15_000, async () => {
+    await withSweepLock(lockPool, 'api-maintenance:t3-broker', () => sweepT3Broker(prisma))
+  })
   timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
   timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects))
   timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))

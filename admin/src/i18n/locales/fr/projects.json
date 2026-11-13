@@ -882,6 +882,7 @@
     "ticketCount_many": "{{count}} tickets"
   },
   "dashboardList": {
+    "new": "Nouveau tableau de bord",
     "search": "Rechercher des tableaux de bord",
     "untitled": "Tableau de bord sans titre",
     "creating": "Création…",

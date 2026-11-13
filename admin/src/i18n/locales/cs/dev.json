@@ -277,6 +277,44 @@
     "earlier_few": "{{count}} starší žádosti",
     "earlier_other": "{{count}} starších žádostí"
   },
+  "detail": {
+    "checkDelivery": "Ověřit doručení",
+    "draftNotSaved": "Zpráva nebyla odeslána, protože se nepodařilo uložit kopii pro obnovení. Povolte úložiště webu a tajné údaje zadávejte do samostatných polí.",
+    "activity": "Aktivita",
+    "inherited": "Z předchozí práce",
+    "loading": "Načítání…",
+    "loadItem": "Načíst celou položku",
+    "earlier": "Načíst starší aktivitu",
+    "historyFailed": "Historii se nepodařilo načíst. Zkuste to znovu.",
+    "historyUnavailable": "Starší historie není přes toto připojení dostupná.",
+    "bodyUnavailable": "Celá položka není přes toto připojení dostupná.",
+    "requestUnavailable": "Na tento požadavek T3 nelze přes toto připojení odpovědět.",
+    "viewerUnavailable": "Tato položka vyžaduje podporovaný prohlížeč.",
+    "step": {
+      "pending": "Čeká",
+      "running": "Probíhá",
+      "completed": "Dokončeno"
+    },
+    "unavailable": {
+      "source_conflict": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "source_unavailable": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "capture_incomplete": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "retained_read_unbound": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "client_unbound": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "gateway_unbound": "Tuto relaci T3 zatím nelze přes toto připojení číst.",
+      "offline": "Tento počítač je offline. Zkuste to znovu, až se připojí.",
+      "authority_expired": "Přístup k této relaci T3 vypršel. Zkuste znovu ověřit přístup."
+    },
+    "readOnly": "Tuto relaci T3 můžete číst. Změny a odpovědi nejsou přes toto připojení dostupné.",
+    "state": {
+      "empty": "Čekání na historii T3…",
+      "cached": "Během opětovného připojování se zobrazuje uložená historie T3.",
+      "synchronizing": "Připojování k T3…",
+      "live": "Sledování aktivity T3.",
+      "deleted": "Tato relace T3 již není dostupná."
+    },
+    "loadWork": "Načíst podrobnosti práce"
+  },
   "notice": {
     "approval": "{{program}} čeká na vaše schválení",
     "question": "{{program}} má pro vás otázku",

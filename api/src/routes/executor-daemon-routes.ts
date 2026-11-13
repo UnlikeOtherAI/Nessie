@@ -1,6 +1,7 @@
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   claimExecutorConnection,
+  checkExecutorSessionAuthority,
   pollAuthorizedExecutorControl,
   recordAuthorizedExecutorCommandAttachment,
   recordAuthorizedExecutorCommandReceipt,
@@ -11,7 +12,8 @@ import {
   submitExecutorEnrollment,
   verifyExecutorTeamEntries,
 } from '@nessie/executor-manage'
-import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH } from '@nessie/schemas'
+import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH, ExecutorSessionAuthorityCheckSchema,
+  ExecutorSessionAuthorityCheckedSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -41,6 +43,7 @@ import type { RouteDeps } from './types.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
 import { registerExecutorDaemonSocketRoute } from './executor-daemon-socket-route.js'
+import { registerT3SessionBrokerIntake } from '../services/t3-session-broker.js'
 
 // The signed description, ids, epoch and signature beside the base64: well
 // under this, which leaves no room for a second image.
@@ -50,6 +53,18 @@ const ATTACHMENT_ENVELOPE_BYTES = 16 * 1024
 export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
   registerExecutorDaemonSocketRoute(app, deps)
+  app.post('/api/executor-daemon/session-authority', { config: { public: true } }, async (request, reply) => {
+    const input = parseInput(ExecutorSessionAuthorityCheckSchema, request.body, reply)
+    if (!input) return reply
+    try {
+      const checked = await checkExecutorSessionAuthority(prisma, deps.encryptionKeyRing, input, deps.humanAuthority)
+      return createApiResponse(ExecutorSessionAuthorityCheckedSchema.parse(checked))
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
+  })
+  registerT3SessionBrokerIntake(app, deps)
   app.post(
     '/api/executor-daemon/challenge',
     { config: { public: true } },
@@ -178,7 +193,8 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       const body = parseInput(ExecutorDaemonCommandReceiptBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        await recordAuthorizedExecutorCommandReceipt(prisma, deps.encryptionKeyRing, body)
+        await recordAuthorizedExecutorCommandReceipt(prisma, deps.encryptionKeyRing, body, new Date(),
+          { humanAuthority: deps.humanAuthority })
         // The images the accepted result does not name were never delivered
         // (docs/executor-protocol/command-attachments.md). A failure here
         // fails the receipt, and the daemon's retry of the same receipt is

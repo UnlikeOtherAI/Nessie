@@ -11,11 +11,18 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useExecutors } from '../facades/executors/hooks'
 import { useExecutorMonitor } from '../facades/executors/monitor'
 import { useExecutorSessionStartOptions } from '../facades/executors/session-starts'
+import { useTabParam } from '../navigation/useTabParam'
+import { TabBar } from '../components/primitives/TabBar'
+import { ExecutorSessionCatalog } from '../components/features/executors/ExecutorSessionCatalog'
+
+const COMPUTER_VIEWS = ['monitor', 'sessions'] as const
 
 /** The selected computer's monitor stays in Computers, independent of Admin. */
 export const DevComputerPage = () => {
   const { executorId = '' } = useParams<{ executorId: string }>()
   const { t } = useTranslation('dev')
+  const { t: executorT } = useTranslation('executors')
+  const [view, setView] = useTabParam('view', COMPUTER_VIEWS, 'monitor')
   const computers = useExecutors()
   const computer = computers.data?.find((record) => record.id === executorId)
   // The dashboard owns demand. This passive observer only supplies the header's OS mark.
@@ -40,7 +47,12 @@ export const DevComputerPage = () => {
           <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="dev-new-session-unavailable">
             {t(`newSession.unavailable.${startOptions.unavailable}`)}</p>
         ) : null}
-        {computers.isPending ? <ComputersDashboard computerId={executorId} />
+        <TabBar ariaLabel={executorT('catalog.computerView')} items={[
+          { value: 'monitor', label: executorT('catalog.monitor') },
+          { value: 'sessions', label: executorT('sessions.list') },
+        ]} onChange={setView} value={view} />
+        {view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev" />
+          : computers.isPending ? <ComputersDashboard computerId={executorId} />
           : !computers.isError && !computer ? <p>{t('monitor.notFound')}</p>
           : computers.isError ? (
             <div role="alert">

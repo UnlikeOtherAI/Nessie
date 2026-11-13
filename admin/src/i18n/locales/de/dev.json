@@ -272,6 +272,44 @@
     "earlier_one": "{{count}} frühere Anfrage",
     "earlier_other": "{{count}} frühere Anfragen"
   },
+  "detail": {
+    "checkDelivery": "Zustellung prüfen",
+    "draftNotSaved": "Die Nachricht wurde nicht gesendet, weil ihre Kopie zur Wiederherstellung nicht gespeichert werden konnte. Erlauben Sie den Website-Speicher und geben Sie Geheimnisse nur in die dafür vorgesehenen Felder ein.",
+    "activity": "Aktivität",
+    "inherited": "Aus früherer Arbeit",
+    "loading": "Wird geladen…",
+    "loadItem": "Vollständigen Eintrag laden",
+    "earlier": "Frühere Aktivitäten laden",
+    "historyFailed": "Dieser Verlauf konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "historyUnavailable": "Der frühere Verlauf ist über diese Verbindung nicht verfügbar.",
+    "bodyUnavailable": "Der vollständige Eintrag ist über diese Verbindung nicht verfügbar.",
+    "requestUnavailable": "Sie können diese T3-Anfrage über diese Verbindung nicht beantworten.",
+    "viewerUnavailable": "Dieser Eintrag benötigt eine unterstützte Ansicht.",
+    "step": {
+      "pending": "Ausstehend",
+      "running": "In Bearbeitung",
+      "completed": "Abgeschlossen"
+    },
+    "unavailable": {
+      "source_conflict": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "source_unavailable": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "capture_incomplete": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "retained_read_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "client_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "gateway_unbound": "Diese T3-Sitzung kann über diese Verbindung noch nicht gelesen werden.",
+      "offline": "Dieser Computer ist offline. Versuchen Sie es erneut, sobald er verbunden ist.",
+      "authority_expired": "Der Zugriff auf diese T3-Sitzung ist abgelaufen. Versuchen Sie es erneut, um den Zugriff zu prüfen."
+    },
+    "readOnly": "Sie können diese T3-Sitzung lesen. Änderungen und Antworten sind über diese Verbindung nicht verfügbar.",
+    "state": {
+      "empty": "Warten auf den T3-Verlauf…",
+      "cached": "Während der erneuten Verbindung wird der gespeicherte T3-Verlauf angezeigt.",
+      "synchronizing": "Verbindung mit T3 wird hergestellt…",
+      "live": "T3-Aktivität wird verfolgt.",
+      "deleted": "Diese T3-Sitzung ist nicht mehr verfügbar."
+    },
+    "loadWork": "Arbeitsdetails laden"
+  },
   "notice": {
     "approval": "{{program}} braucht Ihre Freigabe",
     "question": "{{program}} hat eine Frage an Sie",

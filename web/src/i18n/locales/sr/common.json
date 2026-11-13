@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Povećajte svoj tim uz AI zaposlene",
-    "homeDescription": "Nessie vašem timu pruža AI zaposlene sa sopstvenim imejl adresama i brojevima telefona: prodajno odeljenje koje obavlja pripremni posao, CRM sa svim kanalima za komunikaciju sa kupcima, kampanje, podršku na svim jezicima i digitalne zaposlene u softveru koji već koristite. Evropska alternativa za Slack, uz mogućnost samostalnog hostovanja platforme za poslovne korisnike. Instalirajte Nessie Computer da biste povezali svoj računar.",
+    "homeDescription": "Nessie vašem timu pruža AI zaposlene sa sopstvenim imejl adresama i brojevima telefona: prodajno odeljenje koje obavlja pripremni posao, CRM sa svim kanalima za komunikaciju sa kupcima, kampanje, podršku na svim jezicima i digitalne zaposlene u softveru koji već koristite. Evropska alternativa za Slack; poslovni korisnici platformu mogu da pokreću i na sopstvenoj infrastrukturi, uz našu podršku. Instalirajte Nessie Computer da biste povezali svoj računar.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Napravljeno u EU i lokacija podataka",
       "title": "Napravljeno u EU, i gde se nalaze vaši podaci",
-      "summary": "Gde se Nessie pravi, gde se nalaze vaši podaci i šta kontrolišete kada ga hostujete sami."
+      "summary": "Gde se Nessie pravi, gde se nalaze vaši podaci i šta kontroliše instalacija za preduzeća."
     },
     "contact": {
       "navLabel": "Kontakt",

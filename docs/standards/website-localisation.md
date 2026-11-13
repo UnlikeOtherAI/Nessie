@@ -130,6 +130,38 @@ these flows and the desktop/phone menu. Set `LANGUAGE_SCREENSHOTS` to preserve
 visual evidence; `LANGUAGE_CAPTURE_BEFORE=1` captures the prior offer behavior
 when the runner is used against the base revision. This journey never runs in CI.
 
+## Hosting-region badge
+
+The homepage tells a visitor where their data would live, when Nessie has a
+region for them: a quarter disc in the far corner under the header, the
+region's flag at its centre, that opens into a disc of words on hover, tap or
+Enter (`web/src/home/region-badge.tsx`). It reads the same
+`/api/homepage-region` answer as the EU headline, after hydration, and draws
+nothing for a visitor no region serves or when the lookup fails.
+
+- **Regions** are rows in `web/src/home/hosting-regions.ts`: the EU (the API's
+  `region: 'eu'`), the United Kingdom (`GB`) and the United States (`US`). The
+  first row that serves a visitor wins. Another country is one row there, one
+  flag in `region-flags.tsx` and one `region.regions.<key>` entry in every
+  language's `hero.json`.
+- **Flags are drawn, not borrowed.** Each is an SVG made for the quarter disc
+  and for the corner it sits in; right-to-left pages get the left corner's
+  drawing rather than a mirror image.
+- **The words follow the disc's edge.** They are ordinary paragraphs shaped by
+  two floats (`shape-outside`); the script grows the disc's radius until they
+  end inside it, so a longer language gets a larger disc, never clipped text.
+  A region's `more` path links the page that backs its claim; a region without
+  one shows no link.
+- **Looking at it locally.** `pnpm --filter @nessie/web dev` has no API beside
+  it, so in development only the address stands in for the lookup:
+  `/?region=eu`, `/?country=GB`, `/?country=US`, or both (`/?region=eu&country=CZ`
+  also moves the page to Czech). A build never reads these.
+
+The local, headless `pnpm --filter @nessie/web test:e2e:region-badge` journey
+covers who sees which region, mouse, touch and keyboard, that the words stay
+inside the disc and add no sideways scroll, long translations on a phone, and
+Arabic. Set `REGION_SCREENSHOTS` to keep pictures. It never runs in CI.
+
 ## Legal pages
 
 Terms and Privacy are translated. In every language except English they carry

@@ -25,7 +25,7 @@ test('API daemon receipts and the worker command job use the dedicated key ring'
   )
   assert.match(
     apiDaemonRoutes,
-    /recordAuthorizedExecutorCommandReceipt\(prisma, deps\.encryptionKeyRing, body\)/,
+    /recordAuthorizedExecutorCommandReceipt\(prisma, deps\.encryptionKeyRing, body,/,
   )
 
   const resultCiphertext = JSON.stringify(encryptWithKeyRing(
@@ -36,11 +36,15 @@ test('API daemon receipts and the worker command job use the dedicated key ring'
   let reads = 0
   const prisma = {
     executorCommand: {
-      findUnique: async () => {
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        assert.equal(where.id, commandId)
         reads += 1
         return reads === 1
           ? { payloadExpiresAt: new Date(Date.now() + 1_000), state: 'leased' }
-          : { resultCiphertext, state: 'result_acknowledged' }
+          : { resultCiphertext, state: 'result_acknowledged', deliveryPayloadCiphertext: null,
+              humanAuthority: null, bindingId: '00000000-0000-4000-8000-000000000122',
+              binding: { executorId: '00000000-0000-4000-8000-000000000123',
+                originalOwnerGeneration: null, operationKey: 'file.list' } }
       },
     },
   } as unknown as PrismaClient

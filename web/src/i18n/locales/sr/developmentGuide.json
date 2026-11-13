@@ -63,7 +63,7 @@
       "Dijalog prikazuje <strong>Pokretanje Codex-a na …</strong>, pa otvara sesiju. Šaljite dodatne poruke, pritisnite <strong>Prekini</strong> da zaustavite krug, i <strong>Zatvori</strong> da je završite, kao i kod svake sesije."
     ],
     "assistant": "Vaš zahtev se pojavljuje u razgovoru vašeg ličnog asistenta kao vaša sopstvena poruka, i asistent odgovara tamo. Asistentu je potreban dostupan model pre nego što može da pokrene Codex; ako je izabrani lokalni host van mreže, otvorite Podešavanja → Model asistenta da popravite tu vezu. Ako mu prvo treba vaše odobrenje, dijalog to kaže i vodi do razgovora. Ako Codex nije pokrenut, dijalog kaže zašto, a asistent objašnjava u razgovoru.",
-    "before": "Vaš lični asistent mora biti dozvoljen na računaru: na stranici računara, otvorite <strong>Agenti</strong> i uključite ga. Ako <strong>Nova sesija</strong> nedostaje, stranica umesto toga kaže zašto — na primer, računar je van mreže ili pauziran, ili Codex na njemu nije podešen."
+    "before": "Vaš lični asistent mora biti dozvoljen na računaru: na stranici računara, otvorite <strong>Agenti</strong> i uključite ga. Ako <strong>Nova sesija</strong> nedostaje, stranica umesto toga kaže zašto — na primer, računar je van mreže ili pauziran, ili Codex na njemu nije podešen. Za ranije povezani računar otvorite Administracija → Računari i na zahtev potvrdite da je vaš. Time omogućavate nove sesije programiranja, ali ne i pristup sačuvanoj istoriji."
   },
   "answer": {
     "title": "Odgovorite na ono što sesija traži",

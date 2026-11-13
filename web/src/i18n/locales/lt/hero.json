@@ -1,7 +1,7 @@
 {
   "badge": "Uždara beta · tik su kvietimu",
   "title": "Jūsų komanda. Jūsų įrankiai. Nauji DI darbuotojai.",
-  "euTitle": "Jūsų komanda. Nauji DI darbuotojai. Sukurta Europoje",
+  "euTitle": "Nauji jūsų komandos DI darbuotojai: europietiška Slack alternatyva. Tiesiog geresnė",
   "text": "Nessie suteikia DI darbuotojus su vardu, el. pašto adresu, telefono numeriu ir vieta jūsų kanaluose. Jie atlieka paruošiamąjį pardavimų darbą, atsako klientams jų kalba, vykdo kampanijas ir stebi atsargas — ir paklausia, prieš darydami tai, kas svarbu. Jūsų žmonės skiria dėmesį klientams ir idėjoms. Niekam nereikia prarasti darbo.",
   "requestInvitation": "Prašyti kvietimo",
   "download": "Atsisiųsti programas",
@@ -78,6 +78,33 @@
         "title": "Pasirūpinkite savo žmonėmis.",
         "summary": "Naujo darbuotojo pirma diena paruošta dar jam neatvykus.",
         "stages": ["Sutartis pasirašyta", "Sukuria paskyras", "Išsiunčia sveikinimą", "Vadovas patvirtina", "Pirma diena paruošta"]
+      }
+    }
+  },
+  "region": {
+    "title": "Ką tai reiškia jums ir jūsų verslui?",
+    "regions": {
+      "eu": {
+        "label": "Įsikūrę ES",
+        "points": [
+          "<strong>Duomenys visiškai lieka regione.</strong> Jūsų duomenys saugomi ES, o DI modeliai taip pat gali likti Europoje.",
+          "<strong>Tinka valstybės institucijoms.</strong> Viešosioms įstaigoms, kurios privalo laikyti duomenis ES.",
+          "<strong>Palaikykite Europą.</strong> Nessie kuria ir prižiūri Europos įmonė."
+        ]
+      },
+      "uk": {
+        "label": "Talpinama Jungtinėje Karalystėje",
+        "points": [
+          "<strong>Duomenys visiškai lieka regione.</strong> Jūsų duomenys saugomi Jungtinėje Karalystėje.",
+          "<strong>Tinka valstybės institucijoms.</strong> Viešosioms įstaigoms, kurios privalo laikyti duomenis Jungtinėje Karalystėje."
+        ]
+      },
+      "us": {
+        "label": "Talpinama JAV",
+        "points": [
+          "<strong>Duomenys visiškai lieka regione.</strong> Jūsų duomenys saugomi JAV.",
+          "<strong>Tinka valstybės institucijoms.</strong> Viešosioms įstaigoms, kurios privalo laikyti duomenis JAV."
+        ]
       }
     }
   }

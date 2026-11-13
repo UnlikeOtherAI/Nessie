@@ -1,7 +1,5 @@
 import {
-  EXISTING_CODING_SESSION_OWNER_KEY,
   ExecutorCapabilityDescriptorSchema,
-  ExecutorLocalMcpReportSchema,
   type ExecutorLocalMcpReport,
 } from '@nessie/schemas'
 
@@ -56,27 +54,24 @@ export const descriptorRevisionViews = (
     })
 
 /**
- * The stored heartbeat report, echoed only when it parses.
+ * A parsed heartbeat report with coding metadata restricted to admitted rows.
  *
  * SQL NULL means this executor has never reported, which is a different fact
  * from a stored empty array — a daemon that reports and names no server — and
  * the absent key is the only projection that says the first one. A report this
- * release cannot parse is dropped whole rather than half-rendered: it can only
- * come from a daemon speaking a grammar we do not know, and a partial reading
- * of it would be a guess.
+ * release cannot parse is dropped by the reader before projection. Session IDs
+ * and owner keys must both match the canonical index; a stale snapshot cannot
+ * supply authority or transfer an existing grant to another session owner.
  */
 export const localMcpFor = (
-  stored: unknown,
+  report: ExecutorLocalMcpReport,
   observedAt: Date | null,
+  admitted: ReadonlyMap<string, string>,
 ): { localMcp?: ExecutorLocalMcpReport; localMcpObservedAt?: string } => {
-  if (stored === null || stored === undefined) return {}
-  const parsed = ExecutorLocalMcpReportSchema.safeParse(stored)
-  if (!parsed.success) return {}
   return {
-    // External metadata is available through the pairing-owner session routes only.
-    localMcp: parsed.data.map((entry) => ({ ...entry,
+    localMcp: report.map((entry) => ({ ...entry,
       ...(entry.codingSessions ? { codingSessions: entry.codingSessions.filter((session) => (
-        session.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
+        admitted.get(session.sessionId) === session.ownerKey
       )) } : {}),
     })),
     ...(observedAt === null ? {} : { localMcpObservedAt: observedAt.toISOString() }),

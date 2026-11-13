@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import { installLoginRecoveryDom } from './support/login-recovery-dom.js'
 import { initializeLocalization } from '../src/i18n/i18n'
 import { catalogs } from './support/catalogs.js'
 import { retireAppQueryClient } from './support/app-query-client.js'
@@ -19,31 +20,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
   url: 'http://localhost:5455/login',
 })
-
-const installDom = () => {
-  const values = {
-    document: dom.window.document,
-    Element: dom.window.Element,
-    CustomEvent: dom.window.CustomEvent,
-    getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
-    HTMLElement: dom.window.HTMLElement,
-    IS_REACT_ACT_ENVIRONMENT: true,
-    localStorage: dom.window.localStorage,
-    navigator: dom.window.navigator,
-    window: dom.window,
-  }
-  const previous = new Map<string, PropertyDescriptor | undefined>()
-  for (const [key, value] of Object.entries(values)) {
-    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
-    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
-  }
-  return () => {
-    for (const [key, descriptor] of previous) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else Reflect.deleteProperty(globalThis, key)
-    }
-  }
-}
+const installDom = () => installLoginRecoveryDom(dom)
 
 const jsonResponse = (data: unknown): Response => new Response(
   JSON.stringify({ data }),
@@ -131,7 +108,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, { initialEntries: ['/login'] }, h(LoginPage)))),
             ),
           ),
         ),
@@ -151,7 +128,15 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
     await settle(act)
 
     assert.equal(readPendingExternalAuth(), null)
-    assert.match(container.textContent ?? '', /Get in/)
+    const signInButton = () => Array.from(container.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes(catalogs['en-GB'].auth.login.getIn))
+    const recoveryDeadline = Date.now() + 2_000
+    while (!signInButton() && Date.now() < recoveryDeadline) {
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)) })
+    }
+    assert.ok(signInButton(), `browser Back must restore sign-in: ${container.textContent}`)
+    assert.equal(signInButton()?.disabled, false)
+    assert.equal(authorizeRequests, 1, 'recovery must not automatically launch another authorization')
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()
@@ -226,7 +211,7 @@ test('a native SSO launch releases the login button after posting to the shell',
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, { initialEntries: ['/login'] }, h(LoginPage)))),
             ),
           ),
         ),
@@ -235,7 +220,7 @@ test('a native SSO launch releases the login button after posting to the shell',
     await settle(act)
 
     const button = Array.from(container.querySelectorAll('button')).find(
-      (element) => element.textContent === 'Get in',
+      (element) => element.textContent === catalogs['en-GB'].auth.login.getIn,
     )
     assert.ok(button)
     await act(async () => {
@@ -245,7 +230,7 @@ test('a native SSO launch releases the login button after posting to the shell',
 
     const launches = posted.filter((message) => /"type":"nessie:external-auth"/.test(message))
     assert.equal(launches.length, 1)
-    assert.equal(button.textContent, 'Get in')
+    assert.equal(button.textContent, catalogs['en-GB'].auth.login.getIn)
     assert.equal(button.hasAttribute('disabled'), false)
   } finally {
     await act(async () => root.unmount())
@@ -468,7 +453,7 @@ test('a failed provider discovery explains the failure and lets the person retry
             h(
               ApiClientProvider,
               null,
-              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, null, h(LoginPage)))),
+              h(ThemeProvider, null, h(LocalizationProvider, null, h(MemoryRouter, { initialEntries: ['/login'] }, h(LoginPage)))),
             ),
           ),
         ),
@@ -493,7 +478,7 @@ test('a failed provider discovery explains the failure and lets the person retry
     await settle(act)
 
     assert.equal(providerRequests, failedRequestCount + 1)
-    assert.match(container.textContent ?? '', /Get in/)
+    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.getIn))
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()

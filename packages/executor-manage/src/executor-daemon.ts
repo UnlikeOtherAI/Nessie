@@ -76,7 +76,8 @@ export const recordExecutorDaemonChallenge = async (
 export const claimExecutorConnection = async (
   prisma: PrismaClient,
   input: { challenge: string; executorId: string; signature: string },
-): Promise<{ connectionEpoch: string; status: string }> => prisma.$transaction(async (tx) => {
+): Promise<{ connectionEpoch: string; status: string;
+  sessionPairingSource?: import('@nessie/schemas').ExecutorSessionPairingSource }> => prisma.$transaction(async (tx) => {
   await lockExecutorConnection(tx, input.executorId)
   const executor = await requireDaemonExecutor(tx, input.executorId)
   if (!verifyExecutorDaemonSignature(
@@ -123,7 +124,9 @@ export const claimExecutorConnection = async (
       cameOnline: executorWasOffline(executor, claimedAt), executorId: executor.id, now: claimedAt,
     })
   }
-  return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status }
+  const sessionPairingSource = await executorSessionPairingSource(tx, executor.id)
+  return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status,
+    ...(sessionPairingSource ? { sessionPairingSource } : {}) }
 })
 
 /**
@@ -354,16 +357,30 @@ export const submitExecutorDescriptor = async (
  * Validate an authenticated daemon control call. This deliberately uses its
  * own signed domain so a heartbeat cannot be replayed as a poll or receipt.
  */
+export type ExecutorDaemonControlCall = {
+  connectionEpoch: string
+  executorId: string
+  observedAt: string
+  payload: Record<string, unknown>
+  signature: string
+  type: ExecutorDaemonControlType
+}
+
 export const authorizeExecutorDaemonControlCall = async <Result>(
   prisma: PrismaClient,
-  input: {
-    connectionEpoch: string
-    executorId: string
-    observedAt: string
-    payload: Record<string, unknown>
-    signature: string
-    type: ExecutorDaemonControlType
-  },
+  input: ExecutorDaemonControlCall,
+  action: (tx: Prisma.TransactionClient) => Promise<Result>,
+  now = new Date(),
+): Promise<Result> => prisma.$transaction(tx =>
+  authorizeExecutorDaemonControlCallInTransaction(tx, input, action, now))
+
+/** Same authenticated control boundary in a caller-owned transaction. An actor
+ * operation may acquire its canonical policy locks before the executor lock;
+ * this function still checks the current machine signature, epoch and liveness.
+ */
+export const authorizeExecutorDaemonControlCallInTransaction = async <Result>(
+  tx: Prisma.TransactionClient,
+  input: ExecutorDaemonControlCall,
   action: (tx: Prisma.TransactionClient) => Promise<Result>,
   now = new Date(),
 ): Promise<Result> => {
@@ -374,25 +391,24 @@ export const authorizeExecutorDaemonControlCall = async <Result>(
   ) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Executor control call is stale.')
   }
-  return prisma.$transaction(async (tx) => {
-    await lockExecutorConnection(tx, input.executorId)
-    await expireStaleExecutorHeartbeats(tx, { executorId: input.executorId }, now)
-    const executor = await requireDaemonExecutor(tx, input.executorId)
-    if (executor.status !== 'online' || executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
-      throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
-    }
-    if (!verifyExecutorDaemonSignature(
-      executor.machinePublicKey,
-      input.type,
-      input.payload,
-      input.signature,
-    )) {
-      throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
-    }
-    await tx.executor.update({
-      where: { id: executor.id },
-      data: { lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt ? observedAt : executor.lastSeenAt },
-    })
-    return action(tx)
+  await lockExecutorConnection(tx, input.executorId)
+  await expireStaleExecutorHeartbeats(tx, { executorId: input.executorId }, now)
+  const executor = await requireDaemonExecutor(tx, input.executorId)
+  if (executor.status !== 'online' || executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
+  }
+  if (!verifyExecutorDaemonSignature(
+    executor.machinePublicKey,
+    input.type,
+    input.payload,
+    input.signature,
+  )) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
+  }
+  await tx.executor.update({
+    where: { id: executor.id },
+    data: { lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt ? observedAt : executor.lastSeenAt },
   })
+  return action(tx)
 }
+import { executorSessionPairingSource } from './executor-session-pairing-source.js'

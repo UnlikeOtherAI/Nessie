@@ -133,6 +133,7 @@ import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
 import { registerEventRoutes } from './routes/events.js'
 import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
 import { registerExecutorRoutes } from './routes/executors.js'
+import { createT3SessionGatewayIngress, registerT3SessionGateway } from './services/t3-session-gateway/index.js'
 import { registerExecutorFolderSyncRoutes } from './routes/executor-folder-sync.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
@@ -262,6 +263,7 @@ export const registerApiRoutes = (
   registerExecutionEnvironmentRoutes(app, deps)
   registerDisclosureGrantRoutes(app, deps)
   registerExecutorRoutes(app, deps, spreadsheetContext)
+  registerT3SessionGateway(app, createT3SessionGatewayIngress(deps))
   registerExecutorFolderSyncRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
   registerMailboxRoutes(app, deps)

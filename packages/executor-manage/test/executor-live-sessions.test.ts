@@ -21,7 +21,7 @@ dbTest('a session change reaches exactly the people who may watch it, once per t
     await exchange({ sessions: [summary(sessionId, 'working')] })
     assert.equal(published.length, 1, 'a session first seen is news')
     assert.deepEqual(published[0]!.scopes, [
-      { kind: 'user', organizationId: world.organizationId, userId: world.holderId, teamId },
+      { kind: 'executor_session', organizationId: world.organizationId, userId: world.holderId, teamId },
     ])
     const member = await live.prisma.user.findUniqueOrThrow({ where: { id: world.memberId } })
     await changeExecutorSessionShare(live.prisma, world.holderContext, { executorId: world.executorId, sessionId },
@@ -31,7 +31,7 @@ dbTest('a session change reaches exactly the people who may watch it, once per t
     const since = new Date(Date.now() - 5_000).toISOString()
     await exchange({ sessions: [summary(sessionId, 'waiting_for_input', { pending: pending(since) })] })
     assert.equal(published.length, 2)
-    assert.deepEqual(published[1]!.scopes.map((scope) => scope.kind === 'user' && [scope.userId, scope.teamId]),
+    assert.deepEqual(published[1]!.scopes.map((scope) => scope.kind === 'executor_session' && [scope.userId, scope.teamId]),
       [[world.holderId, teamId], [world.memberId, teamId]],
       'the owner and the person it is shared with; never the organisation owner who administers the computer')
     assert.deepEqual(Object.keys(published[1]!.data as object).sort(),

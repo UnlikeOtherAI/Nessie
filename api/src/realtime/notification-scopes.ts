@@ -38,7 +38,8 @@ export const shouldDeliverWsNotification = async (
     (scope): scope is Extract<WsScope, { kind: 'channel' }> => scope.kind === 'channel',
   )
   const notificationUserScopes = notificationScopes.filter(
-    (scope): scope is Extract<WsScope, { kind: 'user' }> => scope.kind === 'user',
+    (scope): scope is Extract<WsScope, { kind: 'user' | 'executor_session' }> =>
+      scope.kind === 'user' || scope.kind === 'executor_session',
   )
   const notificationDashboardScopes = notificationScopes.filter(
     (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',

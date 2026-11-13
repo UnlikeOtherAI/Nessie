@@ -747,7 +747,9 @@
       "clientsWrite": "Trabajar en Clientes",
       "clientsSend": "Escribir a clientes",
       "separator": ", ",
-      "websiteTools": "herramientas de sitios web"
+      "websiteTools": "herramientas de sitios web",
+      "codingSessionsRead": "Leer conversaciones de programación",
+      "codingSessionsExecute": "Controlar trabajos de programación"
     },
     "pair": "Vincular un agente",
     "title": "Agentes vinculados",
@@ -830,6 +832,14 @@
       "website_tools": {
         "label": "Usar herramientas de sitios web",
         "detail": "Leer y operar sitios registrados mediante navegadores alojados que puedes controlar. Las acciones pueden modificar o eliminar datos del sitio. Esto no concede un navegador ni un inicio de sesión."
+      },
+      "coding_sessions_read": {
+        "label": "Leer conversaciones de programación",
+        "detail": "Leer conversaciones de programación y archivos permitidos en los ordenadores conectados. El acceso a cada conversación se comprueba por separado."
+      },
+      "coding_sessions_execute": {
+        "label": "Controlar trabajos de programación",
+        "detail": "Crear conversaciones de programación, enviar instrucciones y controlar trabajos para los que tienes permiso. Esto puede modificar archivos o ejecutar comandos. Leer el historial requiere un permiso independiente."
       }
     },
     "revokedAt": "revocado el {{date}}",

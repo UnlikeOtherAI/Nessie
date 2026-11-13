@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Run it where your data should live.",
-        "text": "Enterprise customers can host the Nessie platform on their organization’s infrastructure. Install Nessie Computer to connect your own machine."
+        "text": "Enterprise customers can run the Nessie platform on their organization’s infrastructure, set up and supported by our team. Install Nessie Computer to connect your own machine."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Files · your storage bucket",
           "models": "Models · your own AI accounts"
         },
-        "free": "Free for your organization’s internal use"
+        "free": "Set up and supported by the Nessie team"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Enterprise hosting",
-      "text": "Enterprise customers can deploy the Nessie platform on their own infrastructure. To connect your own machine, install Nessie Computer.",
-      "cta": "Enterprise hosting guide"
+      "text": "Enterprise customers can run the Nessie platform on their own infrastructure, and we set it up and support it with them. Write to <email/> to arrange it. To connect your own machine, install Nessie Computer.",
+      "cta": "Contact us about enterprise hosting"
     },
     "byo": {
       "title": "Bring your own AI accounts",

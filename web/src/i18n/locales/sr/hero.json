@@ -1,7 +1,7 @@
 {
   "badge": "Privatna beta · samo uz pozivnicu",
   "title": "Vaš tim. Vaši alati. Novi AI zaposleni.",
-  "euTitle": "Vaš tim. Novi AI zaposleni. Napravljeno u Evropi",
+  "euTitle": "Novi AI zaposleni vašeg tima: evropska alternativa za Slack. Jednostavno bolja",
   "text": "Nessie vam daje AI zaposlene s imenom, imejl adresom, brojem telefona i mestom u vašim kanalima. Rade pripremni posao u prodaji, odgovaraju vašim kupcima na njihovom jeziku, vode kampanje i prate zalihe — i pitaju pre nego što išta bude važno. Vaši ljudi se posvećuju klijentima i idejama. Niko ne mora da izgubi posao.",
   "requestInvitation": "Zatražite pozivnicu",
   "download": "Preuzmite aplikacije",
@@ -133,6 +133,33 @@
           "Šalje dobrodošlicu",
           "Rukovodilac potvrđuje",
           "Prvi dan spreman"
+        ]
+      }
+    }
+  },
+  "region": {
+    "title": "Šta to znači za vas i vašu firmu?",
+    "regions": {
+      "eu": {
+        "label": "Sedište u EU",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši podaci se čuvaju u EU, a i vaši AI modeli mogu da ostanu u Evropi.",
+          "<strong>Pogodno za javnu upravu.</strong> Za javne institucije koje podatke moraju da čuvaju u EU.",
+          "<strong>Podržite Evropu.</strong> Nessie razvija i vodi evropska firma."
+        ]
+      },
+      "uk": {
+        "label": "Hosting u Ujedinjenom Kraljevstvu",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši podaci se čuvaju u Ujedinjenom Kraljevstvu.",
+          "<strong>Pogodno za javnu upravu.</strong> Za javne institucije koje podatke moraju da čuvaju u Ujedinjenom Kraljevstvu."
+        ]
+      },
+      "us": {
+        "label": "Hosting u SAD",
+        "points": [
+          "<strong>Potpuna rezidentnost podataka.</strong> Vaši podaci se čuvaju u SAD.",
+          "<strong>Pogodno za javnu upravu.</strong> Za javne institucije koje podatke moraju da čuvaju u SAD."
         ]
       }
     }
