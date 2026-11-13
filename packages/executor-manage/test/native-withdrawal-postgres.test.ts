@@ -74,6 +74,9 @@ dbTest('original private/ticket sources survive run retention and system withdra
     await f.raw.agentTicketWork.delete({ where: { id: work.id } }); works.length = 0
     await f.raw.agentTrigger.delete({ where: { id: trigger.id } }); triggers.length = 0
     await f.raw.task.delete({ where: { id: task.id } }); tasks.length = 0
+    // Retire the commands before their restricted ToolCall references and runs.
+    // Persistent owner sources must survive removal of all of that mutable work.
+    await f.raw.executorCommand.deleteMany({ where: { binding: { runId: { in: [run.id, started.binding.runId] } } } })
     await f.raw.run.deleteMany({ where: { id: { in: [run.id, started.binding.runId] } } })
     assert.equal(await f.raw.executorBinding.count({ where: { runId: run.id } }), 0)
     assert.ok(await f.raw.executorCodingSessionSource.findFirst({ where: { executorId: f.executorId,
@@ -86,7 +89,8 @@ dbTest('original private/ticket sources survive run retention and system withdra
     f.allowed.delete(f.ownerId)
     await f.connect()
     const heartbeat = async (emptyReport: boolean) => {
-      const now = new Date(Date.now() + 1_000)
+      // Closure evidence must postdate the request beyond the clock-skew margin.
+      const now = new Date(Date.now() + (emptyReport ? 90_000 : 1_000))
       const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), observedAt: now.toISOString(),
         ...(emptyReport ? { localMcp: [{ server: 'coding-sessions', available: true,
           observedAt: now.toISOString(), codingSessions: [] }] } : {}) }

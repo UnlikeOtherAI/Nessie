@@ -101,7 +101,9 @@ the first render, so the entry carries only what every screen needs:
 - **Section-only tools load with their section.** Dev's sidebar loads its shared
   session catalog and retained-import tools on entry to Dev, following the same
   lazy boundary as Finance. Its background notification listener loads without
-  blocking the shell, then loads its task lookup when an event needs it. Production-size checks must enable `VITE_SENTRY_DSN`
+  blocking the shell, then loads its task lookup when an event needs it. The
+  composer loads the Computer run dialog only after its launcher is pressed.
+  Production-size checks must enable `VITE_SENTRY_DSN`
   and include Sentry debug metadata so the measured assets match the hosted image.
 - **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`
   puts React, React DOM, React Router, React Query, i18next/react-i18next and
@@ -335,6 +337,18 @@ live in `executor/windows-common`; run its tests as well as each native host.
   worker, exceeded the 5 GiB compiler allowance in CI on 2026-11-04. The
   declaration boundary avoids that duplicate work without raising the limit.
   Run API typechecks through Turbo so both prerequisites are satisfied.
+- **The T3 transport compiles separately from the API.**
+  `@nessie/t3-session-gateway` owns dispatch, the typed Effect RPC handlers and
+  socket framing. Checking that descriptor graph inside the full API exhausted
+  Node 22's 5 GiB heap. The package checks its own implementation and emits
+  declarations; the API retains Fastify registration and credential/broker
+  composition. Its build and typecheck use the shared declaration map, and
+  Turbo typecheck retains both `^build` and `^typecheck`. The gateway's ordinary
+  `tsconfig.json` remains source-based for runtime tools. The declaration gate
+  covers this package, and `test:t3-session-wire` exercises the compiled gateway
+  through the API's real HTTP/WebSocket entry points. A cold Node 22.23.5 check
+  on Maxis measured 2,096,492 KiB for the gateway and 4,804,149 KiB for the API
+  with `--incremental false --extendedDiagnostics`, within the 5 GiB limit.
 - **`getPrismaClient` constructs the client at its default type.** It used to
   pass an object literal to `new PrismaClient(…)`. The constructor inferred a
   narrower options type, and assigning that `PrismaClient<{ log: … }>` to the

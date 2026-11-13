@@ -13,6 +13,12 @@ in `api/src/services/t3-session-gateway/index.ts`. It registers the five origina
 `createT3SessionGatewayIngress(deps)`. Descriptor, OAuth and ticket routes remain
 T08-owned. Route existence does not advertise an available runtime or grant access.
 
+The portable dispatch, Effect RPC handlers and socket framing live in
+`@nessie/t3-session-gateway` (`packages/t3-session-gateway`). Its compiler checks
+the original descriptor unions independently; API builds consume its declarations.
+Fastify routes and credential/broker composition remain in the API. This boundary
+changes no wire codec, allowlist, admission rule or subscription lifetime.
+
 ## Required production binding
 
 `T3GatewayIngress.http(request, signal)` resolves and admits a raw HTTP request.

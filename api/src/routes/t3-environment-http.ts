@@ -5,9 +5,8 @@ import { T3EnvironmentError, t3AuthFailure } from '@nessie/executor-manage'
 import { EnvironmentInternalError,
   ORCHESTRATION_PROTOCOL_HEADER } from '@nessie/t3-session-source/contracts'
 import { ExecutorT3HttpEndpoints, httpError, type ExecutorT3HttpEndpoint } from '@nessie/executor-protocol/t3-session'
-import { dispatchT3Http } from '../services/t3-session-gateway/dispatch.js'
-import { T3_ENVIRONMENT_MOUNT, T3GatewayTransportError,
-  type T3GatewayIngress } from '../services/t3-session-gateway/contracts.js'
+import { dispatchT3Http, T3_ENVIRONMENT_MOUNT, T3GatewayTransportError } from '@nessie/t3-session-gateway'
+import type { T3GatewayIngress } from '../services/t3-session-gateway/contracts.js'
 
 /** Raw source failures, including admission failures; never serialize an arbitrary exception. */
 export const sendT3HttpFailure = (reply: FastifyReply, endpoint: ExecutorT3HttpEndpoint, error: unknown) => {

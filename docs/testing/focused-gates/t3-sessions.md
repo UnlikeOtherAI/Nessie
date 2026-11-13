@@ -113,7 +113,8 @@ register page tools. The canonical human endpoint and current page readiness
 must be integrated before a mounted WebMCP journey can be qualified.
 
 `@nessie/api` declares `test:t3-session-wire`, covering the actual mounted Fastify
-HTTP/RPC registrations and original Effect codecs/framing with synthetic broker
+HTTP/RPC registrations and the compiled `@nessie/t3-session-gateway` package
+with original Effect codecs/framing and synthetic broker
 fixtures, plus real production-ingress rejection before service access. The application
 registration now mounts the actual credential/broker composition. The [gateway record](../../plans/2026-11-07-t3-coding-sessions/gateway.md)
 lists its production binding dependencies and unclaimed acceptance.

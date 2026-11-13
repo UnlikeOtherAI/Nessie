@@ -30,6 +30,7 @@
     "test:t3-session-client": { "dependsOn": ["build"], "cache": false },
     "test:coding-session-mcp": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:build-declarations": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/t3-session-gateway#typecheck": { "dependsOn": ["^build", "^typecheck"] },
     "@nessie/api#test:t3-session-wire": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:session-detail": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:t3-environment-authority": {

@@ -3,7 +3,8 @@ import { createT3GatewayBinding } from '@nessie/executor-manage'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import { createT3GatewayCredentialIngress } from '../../routes/t3-environment-auth-ingress.js'
 import type { RouteDeps } from '../../routes/types.js'
-import type { T3GatewayBinding, T3GatewayIngress } from './contracts.js'
+import type { T3GatewayBinding } from '@nessie/t3-session-gateway'
+import type { T3GatewayIngress } from './contracts.js'
 
 /** Production composition: crypto admission and signed runtime routing stay with
  * their canonical owners. No callback, client routing field or default grants

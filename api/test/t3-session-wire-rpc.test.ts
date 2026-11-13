@@ -8,10 +8,8 @@ import { RpcClient, RpcSerialization } from 'effect/rpc'
 import { ExecutorT3Error, ExecutorT3Request } from '@nessie/executor-protocol/t3-session'
 import { OrchestrationV2GetThreadProjectionError, ThreadId } from '@nessie/t3-session-source/contracts'
 import { SocketFrameParts } from '@nessie/t3-session-source/engine'
-import { T3GatewayRpcGroup } from '../src/services/t3-session-gateway/rpc.js'
-import { dispatchT3Finite, dispatchT3Stream, isT3StreamRequest, prepareT3RpcRequest, t3GatewayOperation,
-  t3GatewayRequestPolicy } from '../src/services/t3-session-gateway/dispatch.js'
-import type { T3StreamRequest } from '../src/services/t3-session-gateway/contracts.js'
+import { T3GatewayRpcGroup, dispatchT3Finite, dispatchT3Stream, isT3StreamRequest, prepareT3RpcRequest,
+  t3GatewayOperation, t3GatewayRequestPolicy, type T3StreamRequest } from '@nessie/t3-session-gateway'
 import { T3EnvironmentError } from '@nessie/executor-manage'
 import { base, finiteResult, openWire, openWireSocket, route, streamResult, wireFixture } from './support/t3-session-wire.js'
 
