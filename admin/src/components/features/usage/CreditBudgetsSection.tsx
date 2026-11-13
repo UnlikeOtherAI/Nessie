@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { ApiClientError } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -184,7 +185,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
   const modes = (canManageBilling ? ['off', 'enforce', 'unlimited'] as const : ['enforce'] as const)
 
   return <Section title={t('budgets.title')} description={t('budgets.intro')}>
-    {budgets.isLoading ? <p role="status">{t('budgets.loading')}</p> : null}
+    {budgets.isLoading ? <Skeleton label={t('budgets.loading')} variant="list" /> : null}
     {budgets.isError ? <p role="alert">{t('budgets.loadError')}</p> : null}
     {budgets.data?.budgets.length === 0 ? <p>{t('budgets.empty')}</p> : null}
     {budgets.data && budgets.data.budgets.length > 0 ? (
@@ -302,7 +303,7 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
           onClick={() => { void heldRuns.refetch() }} type="button">{t('budgets.refreshHeldRuns')}</button>
       </div>
       <p className="text-sm text-[color:var(--tx2)]">{t('budgets.heldRunsIntro')}</p>
-      {heldRuns.isLoading ? <p role="status">{t('budgets.heldRunsLoading')}</p> : null}
+      {heldRuns.isLoading ? <Skeleton label={t('budgets.heldRunsLoading')} variant="list" /> : null}
       {heldRuns.isError ? <p role="alert">{t('budgets.heldRunsError')}</p> : null}
       {heldRuns.data?.runs.length === 0 ? <p>{t('budgets.heldRunsEmpty')}</p> : null}
       {heldRuns.data?.runs.map((run) => <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--bd)] py-2" key={run.run_id}>

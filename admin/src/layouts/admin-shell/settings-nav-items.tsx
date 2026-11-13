@@ -47,7 +47,6 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/google', labelKey: 'google', leading: <FontAwesomeIcon icon={faGoogle} /> },
   { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
   { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
-  { path: '/settings/keys', labelKey: 'keys', leading: { icon: 'lock' } },
   { path: '/settings/security', labelKey: 'security', leading: { icon: 'security' } },
 ];
 

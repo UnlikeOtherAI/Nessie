@@ -17,7 +17,7 @@
   "cli": "Kurulumdan sonra yeni bir terminal açın ve komutu kontrol edin.",
   "pair": {
     "heading": "Bir ekip bağlayın",
-    "intro": "Uygulamadaki kodu kullanarak bilgisayarı Nessie’de istediğiniz takıma ekleyin. Ajanlar çalışmadan önce erişim izinlerini gözden geçirin.",
+    "intro": "Uygulamadaki kodu kullanarak bilgisayarı Nessie’de istediğiniz takıma ekleyin. Ajanlar çalışmadan önce erişim izinlerini gözden geçirin. Özel adres kullanan bir kurumsal sunucu için Yönetim › Bilgisayarlar altında gösterilen adresi kopyalayın.",
     "permissions": "Yeni bir ekip, UnlikeOtherAI, Claude Code, Codex ve T3 Code uygulamalarını çalıştırabilir; başka herhangi bir program önce bilgisayarda sizi sorar ve orada bir kez izin ver, her zaman izin ver ya da izin verme diye yanıtlarsınız. Bilgisayarda kurulu her yerel uygulama, kapatmadığınız sürece kullanılabilir. Klasörler, programlar, web siteleri ve yerel uygulamalar yalnızca bu bilgisayarda, Erişim altında ayarlanır ve Nessie bunları değiştiremez. Ekipteki hangi kişilerin ve ajanların onu kullanabileceğine Nessie karar verir. Değişiklikler yeniden başlatmaya gerek kalmadan hemen uygulanır.",
     "next": "Sırada, ona iş verin: <development>Geliştirme</development>, bir ajanın bilgisayarı nasıl kullanacağını, ona görevler nasıl göndereceğinizi ve kodlama oturumlarını nasıl yanıtlayacağınızı gösterir. Ajanları orada Codex, Claude Code ya da barındırdığınız bir modelle çalıştırmak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>."
   },

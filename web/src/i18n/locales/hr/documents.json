@@ -36,7 +36,7 @@
         "<strong>Nedavno</strong> — što ste vi i vaš tim nedavno uređivali, od najnovijeg.",
         "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi izravno podijelili. Broj uz njega ih broji.",
         "<strong>Moji dokumenti</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svatko s kime ih podijelite.",
-        "<strong>Projekti</strong> — jedna mapa za svaki projekt u kojem ste. Svatko u projektu je vidi.",
+        "<strong>Projekti</strong> — jedna mapa za svaki projekt u kojem ste. Svatko u projektu je vidi. Vlasnici i administratori organizacije mogu čitati i mape projekata u odabranom timu bez pridruživanja projektu.",
         "<strong>Agenti</strong> — dokumenti koje svaki agent čuva. Ljudi koji mogu vidjeti agenta mogu ih čitati.",
         "<strong>Prostori</strong> — zajedničke mape za skupinu ljudi, primjerice za cijelu tvrtku."
       ]

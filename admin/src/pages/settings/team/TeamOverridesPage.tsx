@@ -8,6 +8,7 @@ import {
   type InheritanceChip,
 } from '../../../components/features/settings/setting-inheritance'
 import { Pill } from '../../../components/primitives/Pill'
+import { SkeletonBlock } from '../../../components/primitives/Skeleton'
 import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
@@ -47,13 +48,13 @@ const Setting = ({ chips = [], target, title, value }: {
   chips?: readonly InheritanceChip[]
   target: ScopeDoorway
   title: string
-  value: string
+  value: ReactNode
 }) => (
   <Row
     {...('href' in target ? { href: target.href } : { className: 'opacity-60', disabled: true })}
     title={title}
   >
-    <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{value}</span>
+    <div className="mt-0.5 text-xs text-[color:var(--tx3)]">{value}</div>
     {chips.length > 0 ? (
       <span className="mt-1.5 flex flex-wrap gap-1">
         {chips.map((chip) => (
@@ -78,7 +79,9 @@ const once = (
   query: { isError: boolean; isLoading: boolean },
   sentence: () => string,
   t: (key: string) => string,
-): string => query.isLoading ? t('common.loading') : query.isError ? t('team.overrides.loadFailed') : sentence()
+): ReactNode => query.isLoading
+  ? <div aria-label={t('common.loading')} role="status"><SkeletonBlock className="h-3 w-32" /></div>
+  : query.isError ? t('team.overrides.loadFailed') : sentence()
 
 const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) => string): string =>
   lockedAt === 'organization'

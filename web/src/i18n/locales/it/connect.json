@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Vedere e disconnettere ciò che hai collegato",
-    "body": "Ogni app collegata è elencata in Nessie sotto <strong>Impostazioni › Sicurezza › Programmi che accedono come te</strong>, con ciò che può fare, i team che raggiunge e quando è stata usata l’ultima volta. Revoca la termina subito. Un proprietario dell’organizzazione vede ogni collegamento dell’organizzazione, e può disattivare del tutto i collegamenti, in <strong>Admin › Sicurezza › Programmi che accedono come persone</strong>."
+    "body": "Ogni app collegata è elencata in Nessie sotto <strong>Impostazioni › Sicurezza › Nessie MCP</strong>, con ciò che può fare, i team che raggiunge e quando è stata usata l’ultima volta. Revoca la termina subito. Un proprietario dell’organizzazione vede ogni collegamento dell’organizzazione, e può disattivare del tutto i collegamenti, in <strong>Admin › Sicurezza › Nessie MCP</strong>. Le chiavi di accesso si trovano nella prima scheda di Sicurezza."
   },
   "trouble": {
     "heading": "Se qualcosa va storto",

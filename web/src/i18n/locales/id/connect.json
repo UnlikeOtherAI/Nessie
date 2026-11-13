@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Melihat dan memutus koneksi yang Anda hubungkan",
-    "body": "Setiap aplikasi yang terhubung tercantum di Nessie di bawah <strong>Pengaturan › Keamanan › Program yang masuk sebagai Anda</strong>, beserta apa yang boleh dilakukannya, tim mana yang dijangkaunya, dan kapan terakhir digunakan. Cabut akan langsung mengakhirinya. Pemilik organisasi melihat setiap koneksi dalam organisasi, dan dapat mematikan penghubungan sama sekali, di bawah <strong>Admin › Keamanan › Program yang masuk sebagai orang</strong>."
+    "body": "Setiap aplikasi yang terhubung tercantum di Nessie di bawah <strong>Pengaturan › Keamanan › Nessie MCP</strong>, beserta apa yang boleh dilakukannya, tim mana yang dijangkaunya, dan kapan terakhir digunakan. Cabut akan langsung mengakhirinya. Pemilik organisasi melihat setiap koneksi dalam organisasi, dan dapat mematikan penghubungan sama sekali, di bawah <strong>Admin › Keamanan › Nessie MCP</strong>. Kunci akses ada di tab pertama Keamanan."
   },
   "trouble": {
     "heading": "Jika ada yang salah",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Read Nessie Computer release notes before updating",
+  "changes": [
+    "Nessie Computer’s update dialog can show GitHub release notes before an update is accepted. Fresh installations ask before updating; existing automatic-update preferences are retained.",
+    "Published Computer releases can advance the signed update feed after its verification gates. A new signed Computer release is required to deliver these changes to installed apps."
+  ]
+}

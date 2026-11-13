@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useEffect, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
 
@@ -154,23 +155,24 @@ export const AppConnectDialog = ({
                           value={scopeChoice}
                         />
                         {scopeChoice === 'channel' ? (
-                          <label className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]" htmlFor="app-connect-channel">
-                            {appText('connect.channel')}
+                          <div className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]">
+                            <label htmlFor="app-connect-channel">{appText('connect.channel')}</label>
+                            {channels.isPending ? (
+                              <div aria-label={appText('connect.channelLoading')} role="status">
+                                <SkeletonBlock className="h-11 w-full" />
+                              </div>
+                            ) : (
                             <select
                               aria-describedby="app-connect-channel-scope-copy"
                               className="admin-input"
                               data-testid="app-connect-channel-picker"
-                              disabled={channels.isPending || channels.isError}
+                              disabled={channels.isError}
                               id="app-connect-channel"
                               onChange={(event) => setChannelId(event.target.value)}
                               value={channelId}
                             >
                               <option value="">
-                                {channels.isPending
-                                  ? appText('connect.channelLoading')
-                                  : channels.isError
-                                    ? appText('connect.channelError')
-                                    : appText('connect.chooseChannel')}
+                                {channels.isError ? appText('connect.channelError') : appText('connect.chooseChannel')}
                               </option>
                               {(channels.data ?? []).map((channel) => (
                                 <option key={channel.id} value={channel.id}>
@@ -178,32 +180,35 @@ export const AppConnectDialog = ({
                                 </option>
                               ))}
                             </select>
-                          </label>
+                            )}
+                          </div>
                         ) : null}
                         {scopeChoice === 'project' ? (
-                          <label className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]" htmlFor="app-connect-project">
-                            {appText('connect.project')}
+                          <div className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]">
+                            <label htmlFor="app-connect-project">{appText('connect.project')}</label>
+                            {projects.isPending ? (
+                              <div aria-label={appText('connect.projectLoading')} role="status">
+                                <SkeletonBlock className="h-11 w-full" />
+                              </div>
+                            ) : (
                             <select
                               aria-describedby="app-connect-scope-copy"
                               className="admin-input"
                               data-testid="app-connect-project-picker"
-                              disabled={projects.isPending || projects.isError}
+                              disabled={projects.isError}
                               id="app-connect-project"
                               onChange={(event) => setProjectId(event.target.value)}
                               value={projectId}
                             >
                               <option value="">
-                                {projects.isPending
-                                  ? appText('connect.projectLoading')
-                                  : projects.isError
-                                    ? appText('connect.projectError')
-                                    : appText('connect.chooseProject')}
+                                {projects.isError ? appText('connect.projectError') : appText('connect.chooseProject')}
                               </option>
                               {(projects.data ?? []).map((project) => (
                                 <option key={project.id} value={project.id}>{project.name}</option>
                               ))}
                             </select>
-                          </label>
+                            )}
+                          </div>
                         ) : null}
                         <span data-testid="app-connect-scope-copy" id="app-connect-scope-copy">
                           {appConnectScopeCopy(

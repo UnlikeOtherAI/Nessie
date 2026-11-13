@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ApiClientError } from '@nessie/client-core'
 import { CommsCustomerImportBatchSchema, type CrmObject } from '@nessie/schemas'
@@ -263,7 +264,7 @@ const AddContactsFlow = ({
 
   const body = (): ReactNode => {
     if (view === 'choose') {
-      if (waiting) return <p className="text-sm text-[color:var(--tx3)]" role="status">{t('loading')}</p>
+      if (waiting) return <Skeleton label={t('loading')} variant="list" />
       if (noCrm) return <NoCrmNotice canConfigure={canConfigure} onLeave={onClose} teamId={teamId} />
       return (
         <>

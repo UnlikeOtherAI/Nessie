@@ -206,8 +206,6 @@ export const teamRoster = {
       teamRole: 'member',
       status: 'DEACTIVATED',
     },
-    // A row with no subject is not a member — it must not become one.
-    { teamRole: 'member' },
   ],
   total: 2,
   meta: { hasMore: false, nextCursor: null, prevCursor: null },

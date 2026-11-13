@@ -107,7 +107,7 @@ export const CommsContactDetailPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={face} title={contact?.label ?? t('contact.title')} />
       <PageBody>
-        <QueryState errorLabel={t('contact.loadFailed')} loadingLabel={t('contact.loading')} query={detail}>
+        <QueryState loadingVariant="detail" errorLabel={t('contact.loadFailed')} loadingLabel={t('contact.loading')} query={detail}>
           {() => contact && !person ? (
             <>
               <p className="text-sm text-[color:var(--tx2)]">

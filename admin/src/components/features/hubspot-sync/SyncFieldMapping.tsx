@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HubSpotSyncField, HubSpotSyncGroup, HubSpotSyncConfig } from '@nessie/schemas'
@@ -78,7 +79,7 @@ export const SyncFieldMapping = ({ viewer, team, group, config, enabled, disable
       setError(syncErrorCode(cause))
     }
   }
-  if (schema.isLoading) return <p className="text-sm text-[color:var(--tx2)]">{t('mapping.loading')}</p>
+  if (schema.isLoading) return <Skeleton label={t('mapping.loading')} variant="list" />
   return (
     <div className="grid gap-4 pt-3">
       {data?.errorCode || schema.isError ? (

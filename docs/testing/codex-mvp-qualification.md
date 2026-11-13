@@ -126,3 +126,43 @@ existing `--max-old-space-size=5120` limit. Its initial load was 4,792,008 raw /
 upload was not exercised. Logs, scripts, browser results and source bundles
 are retained outside the worktree in Maxis’s `nessie-verification/pr1670-20261112/package-corrections`
 state directory.
+
+## 13 November 2026: API and worker CI fixtures
+
+The nine API failures and two worker failures on `ebc8a98` came from outdated
+test setup. The shared successful roster contained a malformed UOA subject;
+the expiry case rewrote an immutable continuation deadline; and the worker
+fixtures omitted admitted actor context and accepted local pairing provenance.
+The real bridge also requires the pairing metadata to match its persisted
+record, so its fixture now uses the normal immutable pairing-source writer.
+Production authorization is unchanged. Refusal cases cover malformed subjects,
+permissions attached to a malformed roster, absent actors and absent pairing
+provenance. The expiry case requires the specific expiry error after advancing
+the mocked clock, then restores the clock.
+
+On Maxis, `test:sso-route-contracts` passed all 78 API cases without skips on
+`3a20bd77543e2a3de6e210384a88fcae4fb59661`. The gate now includes every route suite
+using the shared roster fixture. `@nessie/worker`'s `test:executor-sessions`
+passed all 34 cases without skips on `c3d2a390e346476c374e17043fb17307791b6746`;
+the only change between those snapshots was the worker fixture's persisted
+pairing setup. Both runs used Turbo prerequisites and the isolated PostgreSQL 17
+database with pgvector. Fixture lint, translations and release-note checks passed.
+The bridge lifecycle uses the scripted coding agent, not a live provider account.
+
+The integrated source includes private main `cd6cadec19d93fea5a460a0290f80256b2627d0c`.
+The Computer pin is merged public commit `56d576c0b52c778a92ac91a0873bf44196e5adf5`,
+which contains both #31 and #45 and has the same source tree as the previously
+qualified `573127e1758d36709b41e8b2c56d614618350907`. The pin also contains private
+main's earlier Computer revision; resolving the gitlink conflict drops no changes.
+Logs, scripts and source bundles remain outside the worktree under Maxis's
+`nessie-verification/pr1670-20261112/api-worker-fixtures-integrated` and
+`api-worker-fixtures-final` state directories.
+
+The merged admin lint/typecheck run passed all 50 tasks on Maxis, with 39
+unchanged prerequisites restored from cache.
+The Sentry-instrumented production-style bundle also passed on Node 22.23.5
+with the unchanged 5 GiB heap cap: 4,100,475 raw / 1,244,618 gzip entry bytes
+and 4,760,002 raw / 1,449,147 gzip initial bytes. The limits remain 4,200,000 /
+1,280,000 for the entry and 4,800,000 / 1,460,000 for the initial load. No
+source-map upload was performed. The delivery commit adds this record to the
+tested source; it makes no further runtime changes.

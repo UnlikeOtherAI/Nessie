@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import type { CommsContactIdentity } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
@@ -176,7 +177,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
             ))}
           </RowList>
         ) : authorities.isPending || (authority && catalog.isPending) ? (
-          <p className="text-sm text-[color:var(--tx2)]">{t('assignment.loadingCrm')}</p>
+          <Skeleton label={t('assignment.loadingCrm')} variant="list" />
         ) : authorities.isError || catalog.isError ? (
           <div className="flex items-center gap-2" role="alert">
             <span>{t('assignment.crmFailed')}</span>

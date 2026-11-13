@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -67,7 +68,7 @@ export const ArchiveContentsDialog = ({
       </p>
       {error ? <p role="alert" className="mb-3 text-sm text-[color:var(--danger)]">{error}</p> : null}
       {effectiveVersionId ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} />
-        : <p>{t('loading')}</p>}
+        : <Skeleton label={t('loading')} variant="list" />}
     </Dialog>
   )
 }

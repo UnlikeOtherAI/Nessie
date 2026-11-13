@@ -48,6 +48,7 @@ export const OpsHealthPage = () => {
 
           <QueryState
             errorLabel={t('health.loadFailed')}
+            loadingVariant="detail"
             loadingLabel={t('health.loading')}
             query={query}
           >

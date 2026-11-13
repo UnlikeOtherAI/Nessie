@@ -102,7 +102,8 @@ const NativeExecutorSessionWatch = ({
         title={session?.title ?? t('session.title')}
       />
       <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <QueryState query={view} loadingLabel={t('session.loading')} errorLabel={t('session.error')}>
+        <QueryState query={view} loadingVariant="detail"
+          loadingLabel={t('session.loading')} errorLabel={t('session.error')}>
           {() => view.data ? (
             <>
               {closeFailed ? (

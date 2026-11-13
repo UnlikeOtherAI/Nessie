@@ -17,7 +17,7 @@
   "cli": "Avaa asennuksen jälkeen uusi pääte ja tarkista komento.",
   "pair": {
     "heading": "Yhdistä tiimi",
-    "intro": "Lisää tietokone haluamaasi Nessie-tiimiin sovelluksen näyttämällä koodilla. Tarkista käyttöoikeudet ennen agenttien työskentelyä.",
+    "intro": "Lisää tietokone haluamaasi Nessie-tiimiin sovelluksen näyttämällä koodilla. Tarkista käyttöoikeudet ennen agenttien työskentelyä. Jos yrityspalvelimella on oma osoite, kopioi se kohdasta Hallinta › Tietokoneet.",
     "permissions": "Uusi tiimi saa ajaa UnlikeOtherAI:n, Claude Coden, Codexin ja T3 Coden sovelluksia; mikä tahansa muu ohjelma kysyy sinulta ensin koneella, jossa vastaat Salli kerran, Salli aina tai Älä salli. Jokainen koneelle asennettu paikallinen sovellus on käytettävissä, ellet kytke sitä pois. Kansiot, ohjelmat, verkkosivustot ja paikalliset sovellukset asetetaan vain tällä koneella kohdassa Käyttöoikeudet, eikä Nessie voi muuttaa niitä. Nessie päättää, mitkä tiimin henkilöt ja agentit saavat käyttää konetta. Muutokset astuvat voimaan heti ilman uudelleenkäynnistystä.",
     "next": "Anna sille seuraavaksi työtä: <development>Kehitys</development> näyttää, miten annat agentin käyttää konetta, lähetät sille tikettejä ja vastaat sen koodaussessioihin. Jos haluat ajaa agentteja siellä Codexilla, Claude Codella tai itse ylläpitämälläsi mallilla, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>."
   },

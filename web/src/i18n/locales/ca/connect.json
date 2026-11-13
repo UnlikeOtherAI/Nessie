@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Veure i desconnectar el que has connectat",
-    "body": "Cada aplicació connectada apareix a Nessie sota <strong>Configuració › Seguretat › Programes amb sessió iniciada com a tu</strong>, amb el que pot fer, a quins equips arriba i quan es va fer servir per última vegada. Revocar-la la finalitza a l'instant. Un propietari de l'organització veu totes les connexions de l'organització, i pot desactivar completament la connexió, a <strong>Admin › Seguretat › Programes amb sessió iniciada com a persones</strong>."
+    "body": "Cada aplicació connectada apareix a Nessie sota <strong>Configuració › Seguretat › Nessie MCP</strong>, amb el que pot fer, a quins equips arriba i quan es va fer servir per última vegada. Revocar-la la finalitza a l'instant. Un propietari de l'organització veu totes les connexions de l'organització, i pot desactivar completament la connexió, a <strong>Admin › Seguretat › Nessie MCP</strong>. Les claus d’accés són a la primera pestanya de Seguretat."
   },
   "trouble": {
     "heading": "Si alguna cosa va malament",

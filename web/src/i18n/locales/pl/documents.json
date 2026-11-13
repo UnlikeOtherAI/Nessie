@@ -36,7 +36,7 @@
         "<strong>Ostatnie</strong> — to, co ty i twój zespół edytowaliście najnowszego, od najnowszego.",
         "<strong>Udostępnione mi</strong> — dokumenty, które inne osoby udostępniły ci bezpośrednio. Obok liczba je zlicza.",
         "<strong>Moje dokumenty</strong> — twoje własne dokumenty. Widzisz je tylko ty i osoby, którym je udostępnisz.",
-        "<strong>Projekty</strong> — jeden folder dla każdego projektu, w którym jesteś. Widzi go każdy członek projektu.",
+        "<strong>Projekty</strong> — jeden folder dla każdego projektu, w którym jesteś. Widzi go każdy członek projektu. Właściciele i administratorzy organizacji mogą też czytać foldery projektów w wybranym zespole bez dołączania do projektu.",
         "<strong>Agenci</strong> — dokumenty, które prowadzi każdy agent. Osoby, które widzą agenta, mogą je czytać.",
         "<strong>Przestrzenie</strong> — wspólne foldery dla grupy osób, na przykład jeden dla całej firmy."
       ]

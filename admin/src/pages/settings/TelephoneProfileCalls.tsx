@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TelephoneCallHistory } from '../../components/features/voice/TelephoneCallHistory'
@@ -15,7 +16,7 @@ export const TelephoneProfileCalls = () => {
   return <SettingsGroup title={t('myCalls')}>
     <SettingsRow title={t('callsTitle')} layout="stacked">
       <div className="w-full min-w-0 space-y-3">
-        {calls.isPending ? <p>{t('callHistoryLoading')}</p> : null}
+        {calls.isPending ? <Skeleton label={t('callHistoryLoading')} variant="list" /> : null}
         {calls.isError ? <p role="alert">{t('callsLoadFailed')}</p> : null}
         {calls.data?.calls.length === 0 ? <p>{t('noCalls')}</p> : null}
         {calls.data?.calls.map(call => <div className="flex flex-wrap items-center gap-2 py-1" key={call.id}>

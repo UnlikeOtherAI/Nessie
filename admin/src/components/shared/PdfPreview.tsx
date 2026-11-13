@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../primitives/Skeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist'
@@ -203,7 +204,9 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
           </button>
         </div>
       ) : state.loading ? (
-        <p className="p-8 text-center text-sm text-[color:var(--tx3)]">{t('pdf.loading')}</p>
+        <div aria-label={t('pdf.loading')} className="p-8" role="status">
+          <SkeletonBlock className="h-64 w-full" />
+        </div>
       ) : null}
       {state.document && !renderError ? (
         <>

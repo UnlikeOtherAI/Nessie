@@ -223,7 +223,7 @@ export const BoardSettingsPage = () => {
         title={board ? projectBoardName(board, t) : t('boardSettings.title')}
       />
       <PageBody>
-        <QueryState
+        <QueryState loadingVariant="detail"
           errorLabel={t('boardSettings.loadError')}
           loadingLabel={t('boardSettings.loading')}
           query={boardsQuery.data?.some((item) => item.id === boardId) ? boardsQuery : archivedBoardsQuery}

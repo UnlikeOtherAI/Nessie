@@ -92,7 +92,8 @@ const FormBody = ({ form, onDeleted, onOpenRecord }: {
         />
         {tab === 'signups' ? <SignupsTab form={form} onOpenRecord={onOpenRecord} />
           : tab === 'embed' ? <SignupEmbedTab form={form} /> : (
-            <QueryState errorLabel={t('forms.setup.loadFailed')} loadingLabel={t('forms.setup.loading')} query={support}>
+            <QueryState errorLabel={t('forms.setup.loadFailed')} loadingVariant="detail"
+              loadingLabel={t('forms.setup.loading')} query={support}>
               {() => (
                 <SignupFormSetup form={form} lists={lists.data ?? []} properties={properties.data ?? []}
                   senders={senders.data ?? []} />

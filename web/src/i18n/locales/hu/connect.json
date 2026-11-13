@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Az Ön által csatlakoztatott dolgok megtekintése és bontása",
-    "body": "Minden csatlakoztatott alkalmazás szerepel a Nessie-ben a <strong>Beállítások › Biztonság › Az Ön nevében bejelentkezett programok</strong> alatt, megmutatva, mit tehet, mely csapatokat éri el, és mikor használták utoljára. A Visszavonás azonnal megszünteti. A szervezet tulajdonosa a szervezet minden kapcsolatát látja, és az <strong>Admin › Biztonság › Személyek nevében bejelentkezett programok</strong> alatt teljesen kikapcsolhatja a csatlakozást."
+    "body": "Minden csatlakoztatott alkalmazás szerepel a Nessie-ben a <strong>Beállítások › Biztonság › Nessie MCP</strong> alatt, megmutatva, mit tehet, mely csapatokat éri el, és mikor használták utoljára. A Visszavonás azonnal megszünteti. A szervezet tulajdonosa a szervezet minden kapcsolatát látja, és az <strong>Admin › Biztonság › Nessie MCP</strong> alatt teljesen kikapcsolhatja a csatlakozást. A hozzáférési kulcsok a Biztonság első lapján találhatók."
   },
   "trouble": {
     "heading": "Ha valami hibásan működik",

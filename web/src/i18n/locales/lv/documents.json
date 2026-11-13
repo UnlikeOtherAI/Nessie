@@ -36,7 +36,7 @@
         "<strong>Jaunākie</strong> — ko jūs un jūsu komanda pēdējo reizi rediģējāt, jaunākais vispirms.",
         "<strong>Kopīgots ar mani</strong> — dokumenti, ko citi tieši kopīgojuši ar jums. Blakus esošais skaitlis tos saskaita.",
         "<strong>Mani dokumenti</strong> — jūsu paši dokumenti. Tos redz tikai jūs un ikviens, ar ko tos kopīgojat.",
-        "<strong>Projekti</strong> — viena mape katram projektam, kurā esat. Ikviens projektā to redz.",
+        "<strong>Projekti</strong> — viena mape katram projektam, kurā esat. Ikviens projektā to redz. Organizācijas īpašnieki un administratori var lasīt arī atlasītās komandas projektu mapes, nepievienojoties projektam.",
         "<strong>Aģenti</strong> — dokumenti, ko glabā katrs aģents. Cilvēki, kas var redzēt aģentu, var tos lasīt.",
         "<strong>Telpas</strong> — kopīgas mapes cilvēku grupai, piemēram, viena visam uzņēmumam."
       ]

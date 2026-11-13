@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Að sjá og aftengja það sem þú tengdir",
-    "body": "Sérhvert tengt forrit er skráð í Nessie undir <strong>Stillingar › Öryggi › Forrit skráð inn sem þú</strong>, með því hvað það má gera, hvaða teymi það nær til og hvenær það var notað síðast. Afturkalla lýkur því strax. Eigandi fyrirtækis sér allar tengingar í fyrirtækinu og getur slökkt alveg á tengingum undir <strong>Stjórnun › Öryggi › Forrit skráð inn sem fólk</strong>."
+    "body": "Sérhvert tengt forrit er skráð í Nessie undir <strong>Stillingar › Öryggi › Nessie MCP</strong>, með því hvað það má gera, hvaða teymi það nær til og hvenær það var notað síðast. Afturkalla lýkur því strax. Eigandi fyrirtækis sér allar tengingar í fyrirtækinu og getur slökkt alveg á tengingum undir <strong>Stjórnun › Öryggi › Nessie MCP</strong>. Aðgangslyklar eru á fyrsta flipanum undir Öryggi."
   },
   "trouble": {
     "heading": "Ef eitthvað fer úrskeiðis",

@@ -525,11 +525,15 @@ test('the settings and security nested details push instead of swapping in place
   // Security's; a connected account is Connected accounts'.
   assert.deepEqual(getPhoneNavigationBackTarget('/settings/security/programs/p1'), {
     label: 'Back to Security',
-    pathname: '/settings/security',
+    pathname: '/settings/security?tab=programs',
+  })
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/security/audit/e1'), {
+    label: 'Back to Security',
+    pathname: '/admin/security?tab=audit',
   })
   assert.deepEqual(getPhoneNavigationBackTarget('/admin/security/programs/p1'), {
     label: 'Back to Security',
-    pathname: '/admin/security',
+    pathname: '/admin/security?tab=programs',
   })
   assert.deepEqual(getPhoneNavigationBackTarget('/settings/accounts/mailbox:c1'), {
     label: 'Back to Connected accounts',

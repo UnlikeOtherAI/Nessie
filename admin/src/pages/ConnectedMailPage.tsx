@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -214,7 +215,7 @@ export const ConnectedMailPage = () => {
 
   if (!address) return <ConnectedMailAccounts />
   if (isCompose && agentCardId && agentCard.isFetching && !resolvedCardDraft) return (
-    <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{t('mail.draftLoading')}</p></section>
+    <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.draftLoading')} variant="detail" />
   )
   if (isCompose && agentCardId && (!resolvedCardDraft || agentCard.isError)) return (
     <section className="px-[var(--page-gutter)] py-6"><p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('mail.draftGone')}</p></section>
@@ -377,7 +378,7 @@ export const ConnectedMailPage = () => {
           load, and an unknown or foreign id would render the full mail surface
           under a title that loaded forever. */}
       {accounts.isLoading
-        ? <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{t('mail.loadingAccounts')}</p></section>
+        ? <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.loadingAccounts')} variant="list" />
         : accounts.isError && !account
           ? <MailAccountsUnreachable onRetry={() => void accounts.refetch()} />
           : !account

@@ -36,7 +36,7 @@
         "<strong>Laatste</strong> — wat jij en je team het meest recent hebben bewerkt, het nieuwste eerst.",
         "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze.",
         "<strong>Mijn documenten</strong> — je eigen documenten. Alleen jij ziet ze, en iedereen met wie je ze deelt.",
-        "<strong>Projecten</strong> — één map voor elk project waarin je zit. Iedereen in het project ziet hem.",
+        "<strong>Projecten</strong> — één map voor elk project waarin je zit. Iedereen in het project ziet hem. Eigenaren en beheerders van de organisatie kunnen ook projectmappen in het geselecteerde team lezen zonder lid te worden van het project.",
         "<strong>Agents</strong> — de documenten die elke agent bijhoudt. Mensen die de agent kunnen zien, kunnen ze lezen.",
         "<strong>Ruimten</strong> — gedeelde mappen voor een groep mensen, zoals één voor het hele bedrijf."
       ]

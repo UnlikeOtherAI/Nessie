@@ -63,6 +63,7 @@ export const ProjectsSidebarNav = ({
   const currentProjectId = currentProjectIdFromPathname(pathname)
   const {
     collapsedBoardProjectIds,
+    collapsedDashboardProjectIds,
     collapsedDocsProjectIds,
     controller,
     expandBoards,
@@ -101,6 +102,7 @@ export const ProjectsSidebarNav = ({
     activeBoardParam: boardSettingsMatch?.[1] ?? new URLSearchParams(search).get('board'),
     assignedWorkByProjectId: attention?.assignedWork.projects ?? {},
     collapsedBoardProjectIds,
+    collapsedDashboardProjectIds,
     collapsedDocsProjectIds,
     currentProjectId,
     currentSectionId: projectSectionIdFromPathname(pathname),

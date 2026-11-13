@@ -91,7 +91,7 @@ try {
     }
     if (baseline) { await context.close(); continue }
     await open('report.docx', 'loading')
-    await page.getByText('Loading preview', { exact: false }).waitFor()
+    await page.getByRole('status', { name: /Loading preview/ }).waitFor()
     await shot('loading')
     await page.getByText('First paragraph.', { exact: false }).waitFor()
     const search = page.getByRole('searchbox')
