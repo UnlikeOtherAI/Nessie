@@ -568,6 +568,7 @@
     },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts"],
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",
@@ -776,7 +777,12 @@
       "dependsOn": ["^typecheck", "^build"], "outputs": []
     },
     "@nessie/admin#typecheck": {
-      "dependsOn": ["^typecheck", "^build"], "outputs": []
+      "dependsOn": ["^typecheck", "^build"], "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts"]
+    },
+    "@nessie/mobile#typecheck": {
+      "dependsOn": ["^typecheck"], "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/model.json"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],

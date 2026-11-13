@@ -21,6 +21,11 @@ native sherpa-onnx recognizer through React Native. The hosted WebView supplies
 only finite actions and bounded 16 kHz mono PCM, never paths, download URLs or
 listener addresses. Trusted-origin checks precede native dispatch.
 
+The admin image explicitly includes the shared TypeScript contract. CI and
+desktop edge releases include `native/dictation/` in their build inputs;
+Turbo includes the contract in admin and mobile cache keys. Mobile pins the
+sherpa filesystem peer to 2.37.0 for React Native 0.83 code generation.
+
 Only 64-bit ARM/x86 devices reporting at least 8 GiB physical RAM are eligible.
 Installation also requires 2 GiB free disk space. These are conservative
 admission limits, not a claim that every qualifying device has passed a speed

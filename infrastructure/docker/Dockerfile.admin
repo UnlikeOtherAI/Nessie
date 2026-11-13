@@ -42,6 +42,7 @@ COPY executor/patches/t3-session/ executor/patches/t3-session/
 COPY executor/src/t3-session/requests/ executor/src/t3-session/requests/
 COPY executor/LICENSE executor/pnpm-lock.yaml executor/
 COPY admin/ admin/
+COPY native/dictation/contract.ts native/dictation/contract.ts
 COPY api/package.json api/package.json
 COPY api/prisma/ api/prisma/
 COPY mobile/package.json mobile/package.json

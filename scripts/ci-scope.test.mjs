@@ -7,6 +7,17 @@ import { isImageInput, isWindowsNative,
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 
+test('dictation wire contract reaches its browser image and both TypeScript consumers', () => {
+  const path = 'native/dictation/contract.ts';
+  assert.equal(isImageInput('admin', path), true);
+  assert.equal(isImageInput('app', path), false);
+  assert.equal(isImageInput('web', path), false);
+  const selected = packageScopeForFiles([path], (file) => readFileSync(file, 'utf8'));
+  assert.match(selected, /--filter=\.\.\.@nessie\/admin/u);
+  assert.match(selected, /--filter=\.\.\.@nessie\/mobile/u);
+  assert.equal(scopesForFiles([path]).code, true);
+});
+
 test('Turbo configuration alone selects no CI checks, at any workspace depth', () => {
   for (const file of ['turbo.json', 'turbo.jsonc', 'admin/turbo.json',
     'packages/runtime/turbo.json', 'executor/turbo.jsonc', 'desktop/turbo.json']) {
