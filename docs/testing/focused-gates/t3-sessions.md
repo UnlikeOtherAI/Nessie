@@ -460,8 +460,10 @@ at most 5120 MiB. The public schema fixture joins the existing
 gate; its build consumes the original source package.
 
 The API focused task includes `test/mcp-endpoint-team-admission.test.ts`, using
-the actual `/mcp` registration and gateway with selected-team and scope
-withdrawal. The worker task includes `src/run/execute/run-t3-tools.test.ts`,
+the actual `/mcp` registration and gateway over loopback HTTP with selected-team
+and scope withdrawal. MCP takes over the raw response lifecycle, so this fixture
+uses real TCP sockets, bounded requests and full response consumption rather than
+Fastify injection sockets. The worker task includes `src/run/execute/run-t3-tools.test.ts`,
 using actual run composition, catalog and executor dispatch with persisted
 named-operation/scope policy withdrawal and registry disablement. Neither
 substitutes a successful human/source/runtime authority producer. These new
