@@ -63,7 +63,7 @@
       "Ikkuna näyttää <strong>Käynnistetään Codexia …</strong>, ja avaa sitten session. Lähetä jatkokysymyksiä, paina <strong>Keskeytä</strong> pysäyttääksesi vuoron ja <strong>Sulje</strong> lopettaaksesi session kuten minkä tahansa muun session kanssa."
     ],
     "assistant": "Pyyntösi näkyy Personal Assistantisi keskustelussa omana viestinäsi, ja avustaja vastaa siellä. Avustaja tarvitsee käytettävissä olevan mallin ennen kuin se voi käynnistää Codexin; jos valittu paikallinen isäntä ei vastaa, avaa avustajan Asetukset → Malli ja korjaa yhteys. Jos se tarvitsee ensin hyväksyntäsi, ikkuna kertoo siitä ja linkittää keskusteluun. Jos Codex ei käynnistynyt, ikkuna kertoo syyn ja avustaja selittää sen keskustelussa.",
-    "before": "Personal Assistantisi täytyy olla sallittu koneella: avaa koneen sivulla <strong>Agentit</strong> ja kytke se päälle. Jos <strong>Uusi sessio</strong> puuttuu, sivu kertoo sen sijaan syyn — esimerkiksi kone on offline-tilassa tai keskeytetty, tai Codexia ei ole asetettu sille."
+    "before": "Personal Assistantisi täytyy olla sallittu koneella: avaa koneen sivulla <strong>Agentit</strong> ja kytke se päälle. Jos <strong>Uusi sessio</strong> puuttuu, sivu kertoo sen sijaan syyn — esimerkiksi kone on offline-tilassa tai keskeytetty, tai Codexia ei ole asetettu sille. Jos tietokone on yhdistetty aiemmin, avaa Hallinta → Tietokoneet ja vahvista pyydettäessä, että se on sinun. Tämä mahdollistaa uudet ohjelmointi-istunnot antamatta pääsyä säilytettyyn historiaan."
   },
   "answer": {
     "title": "Vastaa siihen, mitä sessio kysyy",

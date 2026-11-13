@@ -85,6 +85,7 @@
     "items": [
       "<strong>Wer ihn verwenden darf</strong> — ob der Agent privat oder mit dem Team geteilt ist und wem er gehört.",
       "<strong>Werkzeuge und Apps</strong> – Nessies eigene Werkzeuge, etwa Websuche, Dokumente und Tickets, sowie die Apps, die Ihr Team verbunden hat.",
+      "<strong>Programmiersitzungen</strong> — getrennte Berechtigungen zum Lesen und Steuern von Sitzungen. Eine Berechtigung macht einen nicht unterstützten Vorgang nicht verfügbar.",
       "<strong>Cloud-Browser</strong> – erlaubt dem Agenten, Websites im Browser des Teams zu nutzen. Ein Organisationsinhaber oder Administrator schaltet ihn ein. Siehe <browsers>Agenten mit Browser</browsers>.",
       "<strong>E-Mail</strong> – gibt dem Agenten eine eigene E-Mail-Adresse.",
       "<strong>Computer, Apps und Recherche</strong> – auf welchen Computern er arbeiten darf, wählen Sie auf dem Tab <strong>Agenten</strong> des jeweiligen Computers; welche verbundenen Apps, auf dem Tab <strong>Agenten mit Zugriff</strong> der jeweiligen App; die Recherche auf der Seite des Recherchedienstes. Jede Zeile verlinkt dorthin."

@@ -66,6 +66,7 @@ const createCommand = async (
   } })
   const commandId = randomUUID()
   await world.prisma.$transaction((tx) => createExecutorCommand(tx, {
+    actorContext: world.holderContext,
     bindingId: input.bindingId, commandId, encryptionSecret: secret, expiresAt: new Date(Date.now() + 60_000),
     payload: input.payload, queueJobId: queueJob.id, toolCallId: toolCall.id,
   }))
@@ -101,7 +102,7 @@ test('the control plane derives the owner key with and without a ticket context'
   )
 })
 
-test('a payload carries exactly the context its binding pins, or none', () => {
+test('UUID and payload context cannot fabricate original execution authority', () => {
   const runId = randomUUID()
   const authority = (owner: { actorUserId: string; agentId: string; contextId?: string }) => ({
     codingSessionsServer: 'coding-sessions',
@@ -110,8 +111,12 @@ test('a payload carries exactly the context its binding pins, or none', () => {
     owner,
   })
   const withContext = { ...VECTOR.owner, contextId: VECTOR.contextId }
-  assertExecutorMcpCallAllowed(authority(withContext), { args: bridgeCall, owner: withContext, runId })
-  assertExecutorMcpCallAllowed(authority(VECTOR.owner), { args: bridgeCall, owner: VECTOR.owner, runId })
+  assert.throws(() => assertExecutorMcpCallAllowed(authority(withContext), { args: bridgeCall,
+    owner: withContext, runId }),
+    refusedWith('EXECUTOR_CODING_SESSIONS_OWNER_ONLY'))
+  assert.throws(() => assertExecutorMcpCallAllowed(authority(VECTOR.owner), { args: bridgeCall,
+    owner: VECTOR.owner, runId }),
+    refusedWith('EXECUTOR_CODING_SESSIONS_OWNER_ONLY'))
   for (const [pinned, stamped] of [
     [VECTOR.owner, withContext],
     [withContext, VECTOR.owner],
@@ -120,7 +125,7 @@ test('a payload carries exactly the context its binding pins, or none', () => {
   ] as const) {
     assert.throws(
       () => assertExecutorMcpCallAllowed(authority(pinned), { args: bridgeCall, owner: stamped, runId }),
-      refusedWith('EXECUTOR_COMMAND_PAYLOAD_INVALID'),
+      refusedWith('EXECUTOR_CODING_SESSIONS_OWNER_ONLY'),
       JSON.stringify(stamped),
     )
   }

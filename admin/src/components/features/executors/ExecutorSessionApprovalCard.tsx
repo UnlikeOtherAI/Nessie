@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { ExecutorSessionDecision, ExecutorSessionRequest } from '@nessie/schemas'
 
 import { useTrackedSessionAction } from '../../../facades/executors/session-actions'
-import { approvalDecisions } from './executor-session-requests'
+import { approvalDecisions } from '../../../lib/executor-session-requests'
 import {
   ExecutorSessionRequestFrame, requestButtonClass, type SessionRequestContext,
 } from './ExecutorSessionRequestFrame'

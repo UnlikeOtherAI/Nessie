@@ -4,15 +4,18 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 /** Component callbacks stay live without advertising a new definition version on every render. */
 export const useSiteAgentCapabilities = (
   root: RefObject<HTMLElement | null>, definitions: readonly SiteAgentCapabilityDefinition[],
+  /** Retire callbacks even when two routed records advertise identical schemas. Never an authorization grant. */
+  scopeKey?: string,
 ): void => {
   const latest = useRef(definitions)
   const registered = useRef<{ root: HTMLElement; signature: string; dispose: () => void } | null>(null)
   useLayoutEffect(() => {
     latest.current = definitions
     const element = root.current
-    const signature = JSON.stringify(definitions.map(({ name, description, inputSchema, annotations }) => ({
+    const metadata = definitions.map(({ name, description, inputSchema, annotations }) => ({
       name, description, inputSchema, annotations,
-    })))
+    }))
+    const signature = JSON.stringify([scopeKey ?? null, metadata])
     if (registered.current?.root === element && registered.current.signature === signature) return
     registered.current?.dispose()
     registered.current = element ? { root: element, signature,

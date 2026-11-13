@@ -8,7 +8,7 @@ import type { TrackedSessionAction } from '../../../facades/executors/session-ac
 import { ExecutorSessionDelivery } from './ExecutorSessionDelivery'
 import {
   answerRefusalKey, APPROVAL_KINDS, settledOutcomeKey, type LocalAnswer,
-} from './executor-session-requests'
+} from '../../../lib/executor-session-requests'
 
 /** What every request card on one session's page knows about where it is. */
 export type SessionRequestContext = {
@@ -78,7 +78,10 @@ export const ExecutorSessionRequestFrame = ({ action, actions, children, context
   const quiet = pending && request.answerable && !context.canInteract
   return (
     <ChatCardShell className="dev-request-card" testId={`dev-request-${request.id}`}>
-      <header className="agent-card-header">
+      <header className="agent-card-header" data-session-request-id={request.id}
+        data-session-action-blocked={!pending || !request.answerable
+          || !context.canInteract || !context.online || answering
+          ? 'true' : 'false'}>
         <div className="min-w-0 flex-1">
           <div className="agent-card-title-row">
             <h3 className="agent-card-title" title={request.title}>{request.title}</h3>

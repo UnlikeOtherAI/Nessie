@@ -85,6 +85,7 @@
     "items": [
       "<strong>Min jista’ juża</strong> — jekk l-aġent huwiex privat jew kondiviż mat-tim, u min huwa s-sid tiegħu.",
       "<strong>Għodod u apps</strong> — l-għodod ta’ Nessie stess, bħal tfittxija fuq il-web, dokumenti u biljetti, u l-apps li t-tim tiegħek ikkonnettja.",
+      "<strong>Sessjonijiet ta’ programmar</strong> — permessi separati biex taqra u tikkontrolla s-sessjonijiet. L-attivazzjoni ta’ permess ma tagħmilx operazzjoni mhux appoġġjata disponibbli.",
       "<strong>Browser fuq il-cloud</strong> — jippermetti lill-aġent juża websajts fil-browser tat-tim. Sid tal-organizzazzjoni jew amministratur jixgħelha. Ara <browsers>aġenti bil-browsers</browsers>.",
       "<strong>Email</strong> — jagħti lill-aġent indirizz tal-email tiegħu stess.",
       "<strong>Kompjuters, apps u riċerka</strong> — liema kompjuters jista’ jaħdem fuqhom jintgħażel fuq it-tab <strong>Aġenti</strong> ta’ kull kompjuter, liema apps konnessi fuq <strong>Aġenti b’aċċess</strong> ta’ kull app, u r-riċerka fuq il-paġna tas-servizz tar-riċerka. Kull linja tgħaqqad hemm."

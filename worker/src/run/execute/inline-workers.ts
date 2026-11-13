@@ -69,6 +69,7 @@ export const createInlineWorkerExecutor = (input: {
   const mcpNames = new Set([...input.mcpToolset.entries.map((entry) => entry.exposedName),
     ...(input.executorToolset?.handledNames ?? [])])
   const catalogInput = {
+    codingSessions: input.executorToolset?.t3Tools?.catalog,
     builtins: definitions, mcpToolset: input.mcpToolset,
     executorDescriptors: input.executorToolset?.descriptors ?? [],
     selectedOperationIds: input.selectedOperationIds,

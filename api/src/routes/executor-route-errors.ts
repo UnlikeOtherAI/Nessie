@@ -1,11 +1,20 @@
 import { EXECUTOR_ATTACHMENT_RATE_WINDOW_MS, ExecutorError } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
+import { UoaInteractiveActionRequiredError } from '@nessie/runtime'
 
 import { sendApiError } from '../lib/api.js'
 import { UoaPublicTeamLookupUnavailableError } from '../services/uoa-public-team-lookup.js'
 
 export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof UoaInteractiveActionRequiredError) {
+    sendApiError(reply, 401, 'EXECUTOR_FRESH_VERIFICATION_REQUIRED', error.message)
+    return true
+  }
   if (!(error instanceof ExecutorError)) return false
+  if (error.code === 'RETAINED_IMPORT_UNAVAILABLE') {
+    sendApiError(reply, 503, error.code, error.message)
+    return true
+  }
   // A daemon retries a 429 on its next poll and gives an image up on any other
   // 4xx (docs/executor-protocol/command-attachments.md), so the rate is the
   // one attachment answer that must not be a plain refusal.

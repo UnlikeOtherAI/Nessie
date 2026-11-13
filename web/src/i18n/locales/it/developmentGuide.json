@@ -63,7 +63,7 @@
       "La finestra mostra <strong>Avvio di Codex su …</strong>, poi apre la sessione. Invia seguiti, premi <strong>Interrompi</strong> per fermare un turno, e <strong>Chiudi</strong> per terminarla, come con qualsiasi sessione."
     ],
     "assistant": "La tua richiesta compare nella conversazione del tuo assistente personale come messaggio tuo, e l’assistente risponde lì. L’assistente ha bisogno di un modello disponibile prima di poter avviare Codex; se l’host locale selezionato non risponde, apri Impostazioni → Modello dell’assistente per riparare la connessione. Se prima serve la tua approvazione, la finestra lo dice e rimanda alla conversazione. Se Codex non è partito, la finestra spiega perché e l’assistente lo spiega nella conversazione.",
-    "before": "Il tuo assistente personale deve essere autorizzato sul computer: nella pagina del computer, apri <strong>Agenti</strong> e attivalo. Se manca <strong>Nuova sessione</strong>, la pagina spiega il motivo — per esempio il computer è offline o in pausa, oppure Codex non è configurato lì."
+    "before": "Il tuo assistente personale deve essere autorizzato sul computer: nella pagina del computer, apri <strong>Agenti</strong> e attivalo. Se manca <strong>Nuova sessione</strong>, la pagina spiega il motivo — per esempio il computer è offline o in pausa, oppure Codex non è configurato lì. Per un computer collegato in precedenza, apri Amministrazione → Computer e conferma che è tuo, se richiesto. Questo abilita nuove sessioni di programmazione senza concedere accesso alla cronologia conservata."
   },
   "answer": {
     "title": "Rispondere a ciò che chiede una sessione",

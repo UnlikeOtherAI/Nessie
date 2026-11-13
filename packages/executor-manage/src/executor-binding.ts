@@ -1,3 +1,4 @@
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import { channelInTeamWhere } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -9,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { executorCodingSessionOwnerKey, reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
+import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
 import { resolveExecutorAvailability } from './availability.js'
 import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -186,6 +188,7 @@ export const bindExecutorCandidateInTransaction = async (
           capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
           operationGrants: { where: { operationKey }, select: { state: true } },
           privateAssignments: {
+            where: { OR: [{ principalKind: 'agent' }, executorHumanAssignmentWhere(input.actorUserId, input.actorContext)] },
             select: { agentId: true, principalKind: true, role: true, userId: true },
           },
         },
@@ -253,6 +256,7 @@ export const bindExecutorCandidateInTransaction = async (
           select: { state: true },
         },
         privateAssignments: {
+            where: { OR: [{ principalKind: 'agent' }, executorHumanAssignmentWhere(candidate.actorUserId, input.actorContext)] },
           select: { agentId: true, principalKind: true, role: true, userId: true },
         },
       },
@@ -345,9 +349,12 @@ export const bindExecutorCandidateInTransaction = async (
     data: { nextBindingFence: { increment: 1 } },
     select: { nextBindingFence: true },
   })
+  const originalOwner = input.actorContext
+    ? await executorPrivateSessionOwnerScope(tx, input.actorContext, candidate.executorId) : null
   const binding = await tx.executorBinding.create({
     data: {
-      codingSessionOwnerKey: operationKey === 'mcp.call' && reviewedCodingSessionsServer(capabilityRevision.descriptor)
+      originalOwnerGeneration: originalOwner?.generationId ?? null,
+      codingSessionOwnerKey: originalOwner && operationKey === 'mcp.call' && reviewedCodingSessionsServer(capabilityRevision.descriptor)
         ? executorCodingSessionOwnerKey(candidate.executorId, { actorUserId: candidate.actorUserId,
           agentId: candidate.agentId,
           ...(input.codingSessionContextId ? { contextId: input.codingSessionContextId } : {}) })
@@ -365,7 +372,8 @@ export const bindExecutorCandidateInTransaction = async (
   })
   if (binding.codingSessionOwnerKey && input.actorContext) {
     await capturePersistentCodingSource(tx, { executorId: binding.executorId,
-      ownerKey: binding.codingSessionOwnerKey, actor: input.actorContext })
+      ownerKey: binding.codingSessionOwnerKey, actor: input.actorContext,
+      originalOwnerGeneration: originalOwner?.generationId })
   }
   return {
     bindingId: binding.id,

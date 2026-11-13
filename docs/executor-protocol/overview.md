@@ -10,6 +10,8 @@ this document.
 
 ## Table of Contents
 
+- [Threat model and verification](threat-model-and-verification.md)
+
 - [Protocol and threat model](#1-scope-and-non-goals)
 - [Sandbox, forced egress, and credentials](sandbox-forced-egress-and-credentials.md)
 - [Conversation leases](conversation-leases.md) — how a person's own follow-ups keep local apps
@@ -78,9 +80,15 @@ An `ExecutorPrivateAssignment` is valid only for `private`. A user has `use`
 or `admin`; an agent has `use` only. At least one active human private admin is
 required while the executor is usable. Direct removal of the final admin fails.
 If an offboarding transaction leaves none, the executor stops new work, drains,
-and revokes. An organization owner can perform revocation-only break-glass
-without seeing private roster, sessions, or content; private access is never
-silently transferred.
+and revokes. A current organization owner or admin can perform revocation-only
+break-glass (`revoke` or `remove`) within the selected team without seeing private
+roster, sessions, or content; private access is never silently transferred.
+Prepare, confirm and the lifecycle mutation share the same action-specific
+authority. Bound roles come from fresh canonical UOA admission and locked current
+custody, never a local membership mirror or caller role claim. Local installations
+use active local membership and reject UOA-bound user substitution. Pause, resume
+and drain still require ordinary computer-management authority. Disconnect and
+remove retain ordinary confirmation without requiring an additional factor.
 
 Paginated agent lists, atomic agent access changes, and actionable policy
 counts are specified in [Executor management](management.md).
@@ -981,19 +989,4 @@ executor, other users, local paths, credentials, or raw output.
 
 ## 11. Threat model and mandatory verification
 
-| Threat | Required control |
-| --- | --- |
-| Stolen pairing link or key replay | Short-lived single-use code, rate-limited mint/claim, proof of possession, human fingerprint confirmation, live claimant authority, the machine naming the team that took it with one-click Remove (§4.2 trade-off), certificate/key rotation fencing. |
-| Confused deputy through shared agent | Exact private human **and** agent assignment plus exact operation grant and immutable run context. |
-| Browser/CLI SSRF or DNS bypass | Guest-only forced gateway, no direct DNS/UDP/QUIC, pinned fetch on every route/redirect. |
-| Guest writes host team | COW only; daemon-owned `team.promote` with no-follow manifest validation, approval, fencing, journaled recovery. |
-| Lost command acknowledgement | Durable receipts and `unknown_outcome` mapped to existing `needs_setup`, never presumed success. |
-| PA prompt injection mutates access | Prepare/structural-confirm/step-up flow in PA DM only; actor user rechecked at commit. |
-| Host credential exfiltration | No host CLI home/keychain mount; an owner-private Codex source is copied only through a transient root-only initrd leaf into the conformance-gated guest home; no broker/server copy or raw-data retention. |
-| Terminal spoofing | Typed lifecycle events are authoritative; terminal/ANSI output is display-only. |
-
-Contract tests must cover enrollment replay and race, descriptor rollback, dual
-connection fencing, availability and roster non-leakage, final-admin
-offboarding, grant/revoke during binding, stale candidate handles, receipt-loss
-recovery, forced egress bypasses, future broker revocation, hostile promotion
-manifests, interrupted promotion, and PA confirmation/step-up replay.
+See [the focused guide](threat-model-and-verification.md).

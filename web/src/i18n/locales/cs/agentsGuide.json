@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kdo ho může používat</strong> — zda je agent soukromý nebo sdílený s týmem a kdo je jeho vlastník.",
       "<strong>Nástroje a aplikace</strong> — vlastní nástroje Nessie, například vyhledávání na webu, dokumenty a úkoly, a aplikace, které váš tým připojil.",
+      "<strong>Relace programování</strong> — samostatná oprávnění ke čtení a ovládání relací. Zapnutí oprávnění nezpřístupní nepodporovanou operaci.",
       "<strong>Cloudový prohlížeč</strong> — umožňuje agentovi používat weby v prohlížeči týmu. Zapíná jej vlastník nebo správce organizace. Viz <browsers>agenti s prohlížeči</browsers>.",
       "<strong>E-mail</strong> — dává agentovi vlastní e-mailovou adresu.",
       "<strong>Počítače, aplikace a výzkum</strong> — na kterých počítačích smí pracovat, se volí na kartě <strong>Agenti</strong> každého počítače, které připojené aplikace na kartě <strong>Agenti s přístupem</strong> každé aplikace a výzkum na stránce výzkumné služby. Každý řádek tam odkazuje."

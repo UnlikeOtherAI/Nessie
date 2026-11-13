@@ -1,4 +1,4 @@
-import type { UoaAssuranceResolver } from '@nessie/runtime'
+import type { UoaAssuranceResolver, UoaOrgRequestDeps } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext, ExecutorSsoVerification } from '@nessie/schemas'
@@ -20,6 +20,7 @@ import { sendExecutorSsoError } from './executor-sso-verification.js'
  */
 export const requireFreshExecutorVerification = async (input: {
   assuranceResolver?: UoaAssuranceResolver
+  transport?: UoaOrgRequestDeps
   actorContext: AuthorizedActionContext
   currentPassword: string | undefined
   sso?: { accessChangeId: string; confirmationToken: string; verification: ExecutorSsoVerification }
@@ -50,7 +51,7 @@ export const requireFreshExecutorVerification = async (input: {
     if (input.sso) {
       try {
         const proof = await executorSsoVerification(input.prisma, input.actorContext, input.sso,
-          input.assuranceResolver)
+          input.assuranceResolver, input.transport)
         return 'verified' in proof && proof.verified
       } catch (error) {
         if (sendExecutorSsoError(input.reply, error)) return false

@@ -17,7 +17,7 @@ reuse another agent's database, build output or running service.
 | --- | --- |
 | Runtime `test:provider-arguments` | Argument transport corpus, split/interleaved tool deltas, capture completeness/privacy, incomplete text streams, strict UTF-8 decoding, interrupted cached usage, and existing exact-route compatibility, reasoning and continuation wire fixtures |
 | Runtime `test:tool-groups` | Catalog load/search/dynamic/navigation contracts and typed Clients/social/newsletter scope schemas |
-| Worker `test:tool-groups` | Existing probe/matrix/catalog adapter checks, versioned scorer, held-out fixtures and shared suite factory; includes the focused TypeScript harness check |
+| Worker `test:tool-groups` | Existing probe/matrix/catalog adapter checks, versioned scorer, held-out fixtures and shared suite factory; the focused TypeScript harness uses built dependency declarations within the 5 GiB heap cap |
 | API `test:tool-groups` | Existing routes/custody/storage/model tests, campaigns, canonical finite-policy preparation, compiled suites, runtime source provenance, exact Ledger receipt reads, usage evidence/reconciliation and security boundaries |
 | API `test:tool-group-recovery` | PostgreSQL response-loss/replica recovery, immutable campaign funding origins and content-independent retention of the evidence sidecar |
 | `test:platform-skills` | Existing publication/policy/catalog/admission checks plus scripted worker behavior over PostgreSQL and personal-input security |

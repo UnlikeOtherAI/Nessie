@@ -63,7 +63,7 @@
       "Dialogen visar <strong>Startar Codex på …</strong> och öppnar sedan sessionen. Skicka uppföljningar, tryck på <strong>Avbryt</strong> för att stoppa ett steg, och <strong>Stäng</strong> för att avsluta den, precis som med vilken session som helst."
     ],
     "assistant": "Din förfrågan visas i din personliga assistents konversation som ditt eget meddelande, och assistenten svarar där. Assistenten behöver en tillgänglig modell innan den kan starta Codex; om dess valda lokala värd är offline öppnar du assistentens Inställningar → Modell för att laga anslutningen. Om den behöver ditt godkännande först säger dialogen det och länkar till konversationen. Om Codex inte startade säger dialogen varför, och assistenten förklarar det i konversationen.",
-    "before": "Din personliga assistent måste få använda datorn: på datorns sida öppnar du <strong>Agenter</strong> och slår på den. Om <strong>Ny session</strong> saknas säger sidan i stället varför — till exempel att datorn är offline eller pausad, eller att Codex inte är konfigurerat på den."
+    "before": "Din personliga assistent måste få använda datorn: på datorns sida öppnar du <strong>Agenter</strong> och slår på den. Om <strong>Ny session</strong> saknas säger sidan i stället varför — till exempel att datorn är offline eller pausad, eller att Codex inte är konfigurerat på den. För en tidigare ansluten dator öppnar du Administration → Datorer och bekräftar att den är din om du blir ombedd. Det möjliggör nya kodningssessioner utan att ge tillgång till sparad historik."
   },
   "answer": {
     "title": "Svara på det en session frågar om",

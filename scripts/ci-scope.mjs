@@ -88,16 +88,18 @@ const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/
 // and the test harnesses never enter a production image. Wider is not needed —
 // Dockerfiles and scripts used by image builds are inputs to their owning
 // images. CI orchestration scripts have their own regression checks.
+const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-session-source/',
+  'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
-  app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
-  admin: ['admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
-  web: ['web/', 'packages/', 'executor/packages/protocol/'],
+  app: [...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
+  admin: [...T3_CONTRACT_INPUTS, 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
+  web: [...T3_CONTRACT_INPUTS, 'web/', 'packages/', 'executor/packages/protocol/'],
 };
-const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-private-package-tokens.sh',
+const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',
   'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
-const SHARED_TEST_PREFIXES = ['packages/', 'executor/packages/protocol/', 'executor/packages/support/'];
+const SHARED_TEST_PREFIXES = [...T3_CONTRACT_INPUTS, 'packages/', 'executor/packages/protocol/', 'executor/packages/support/'];
 const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package.
 const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
 const EXECUTOR_TEST_PREFIXES = ['executor/', 'packages/executor-manage/', 'packages/mcp-manage/'];

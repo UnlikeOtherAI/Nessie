@@ -142,6 +142,24 @@ test('the roster tolerates an unusable upstream shape without inventing members'
   })
 })
 
+test('a malformed subject refuses the whole roster instead of exposing a partial directory', async () => {
+  await withUoaEnv(async () => {
+    for (const invalid of [{ teamRole: 'member' }, { subject: ' usr_ada' }, { subject: '' }]) {
+      const app = await makeApp(actorContextFor(['member']), rosterDeps([], () => json({
+        ...teamRoster, data: [...teamRoster.data, invalid],
+      })))
+      try {
+        const response = await app.inject({ method: 'GET', url: '/api/team/members' })
+        assert.equal(response.statusCode, 502)
+        assert.equal(response.json().error.code, 'UOA_DIRECTORY_UNAVAILABLE')
+        assert.equal(response.json().data, undefined)
+      } finally {
+        await app.close()
+      }
+    }
+  })
+})
+
 test('a body that is not JSON is an outage, not an empty roster', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []

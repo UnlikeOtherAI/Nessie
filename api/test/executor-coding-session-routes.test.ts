@@ -1,23 +1,26 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient, type Prisma } from '@prisma/client'
-import Fastify, { type FastifyInstance } from 'fastify'
+import type { Prisma } from '@prisma/client'
+import Fastify from 'fastify'
+import { getExecutorAccessView, listExecutorHostSessions, requestExecutorSessionAction } from '@nessie/executor-manage'
 import {
-  AuthorizedActionContextSchema,
-  ExecutorCapabilityDescriptorSchema,
   ExecutorCodingSessionListResponseSchema,
-  type AuthorizedActionContext,
+  ExecutorLocalMcpReportSchema,
+  EXISTING_CODING_SESSION_OWNER_KEY,
+  type ExecutorLocalMcpReport,
 } from '@nessie/schemas'
 
+import { ExecutorAccessViewSchema } from '../src/contracts/executors.js'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { withWorld, type World } from './support/executor-coding-session-world.js'
 
 /**
  * The executor page's coding sessions over real rows
  * (docs/executor-protocol/host-coding-sessions.md → "The executor page"): the
- * list is the machine's last report for the people who manage it, naming the
+ * list is the entitled part of the machine's last report for its managers, naming the
  * driving agent only where the reader could see it and saying which sessions
  * a close is already on its way to; Close is the pairing owner's alone, for a
  * session that report lists as theirs, and is accepted with 202.
@@ -29,143 +32,6 @@ import type { RouteDeps } from '../src/routes/types.js'
  * public room.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-type World = {
-  app: FastifyInstance
-  as: (userId: string) => void
-  cleanup: () => Promise<void>
-  coadminId: string
-  ctoKey: string
-  executorId: string
-  outsiderId: string
-  ownerId: string
-  prisma: PrismaClient
-  researcherKey: string
-  sessions: { closed: string; cto: string; researcher: string; stranger: string }
-}
-
-const ownerKeyOf = (executorId: string, agentId: string, actorUserId: string): string =>
-  `sha256:${createHash('sha256').update(`${executorId}|${agentId}|${actorUserId}`).digest('hex')}`
-
-const STRANGER_KEY = `sha256:${'e'.repeat(64)}`
-
-const seed = async (prisma: PrismaClient): Promise<World> => {
-  const organizationId = randomUUID()
-  const [ownerId, coadminId, outsiderId] = [randomUUID(), randomUUID(), randomUUID()]
-  const [ctoId, researcherId] = [randomUUID(), randomUUID()]
-  const executorId = randomUUID()
-  await prisma.organization.create({ data: { id: organizationId, name: `coding session routes ${organizationId}` } })
-  await prisma.user.createMany({ data: [
-    { id: ownerId, email: `${ownerId}@example.test`, displayName: 'Owner' },
-    { id: coadminId, email: `${coadminId}@example.test`, displayName: 'Co-admin' },
-    { id: outsiderId, email: `${outsiderId}@example.test`, displayName: 'Outsider' },
-  ] })
-  await prisma.organizationMember.createMany({ data: [ownerId, coadminId, outsiderId].map((userId) => ({
-    organizationId, role: 'member' as const, userId,
-  })) })
-  const project = await prisma.project.create({ data: { name: 'p', organizationId } })
-  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-  const privateRoom = await prisma.channel.create({ data: {
-    label: 'cto', slug: `cto-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
-    visibility: 'private', members: { create: [{ userId: ownerId }] },
-  } })
-  const publicRoom = await prisma.channel.create({ data: {
-    label: 'research', slug: `research-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
-  } })
-  await prisma.agent.createMany({ data: [
-    { id: ctoId, name: 'CTO', organizationId, teamId: team.id },
-    { id: researcherId, name: 'Researcher', organizationId, teamId: team.id },
-  ] })
-  await prisma.agentBinding.createMany({ data: [
-    { agentId: ctoId, channelId: privateRoom.id },
-    { agentId: researcherId, channelId: publicRoom.id },
-  ] })
-  const sessions = { closed: randomUUID(), cto: randomUUID(), researcher: randomUUID(), stranger: randomUUID() }
-  const ctoKey = ownerKeyOf(executorId, ctoId, ownerId)
-  const researcherKey = ownerKeyOf(executorId, researcherId, ownerId)
-  const observedAt = new Date().toISOString()
-  const listed = (sessionId: string, ownerKey: string, title: string, status: string) => ({
-    agent: 'claude', ownerKey, root: 'nessie', sessionId, status, title, updatedAt: observedAt,
-  })
-  await prisma.executor.create({ data: {
-    id: executorId,
-    pairingTeamId: team.id, label: 'Workstation', organizationId, pairingOwnerUserId: ownerId, profiles: ['workspace_sandbox'],
-    scopeKind: 'private', status: 'online', lastSeenAt: new Date(),
-    privateAssignments: { create: [
-      { principalKind: 'user', role: 'admin', userId: ownerId },
-      { principalKind: 'user', role: 'admin', userId: coadminId },
-    ] },
-    localMcp: [{
-      available: true,
-      codingSessions: [
-        listed(sessions.cto, ctoKey, 'Fix the pricing page', 'working'),
-        listed(sessions.researcher, researcherKey, 'Summarise the benchmarks', 'waiting_for_input'),
-        listed(sessions.stranger, STRANGER_KEY, 'An older session', 'interrupted'),
-        listed(sessions.closed, ctoKey, 'Already finished', 'closed'),
-      ],
-      observedAt,
-      server: 'coding-sessions',
-    }] as unknown as Prisma.InputJsonValue,
-    localMcpObservedAt: new Date(observedAt),
-  } })
-  const descriptor = ExecutorCapabilityDescriptorSchema.parse({
-    protocolVersion: 1, revision: 1, profiles: ['workspace_sandbox'], operationKeys: ['mcp.tools', 'mcp.call'],
-    platform: { architecture: 'x64', os: 'windows', osMajorVersion: 26100 },
-    supervisor: 'desktop', sandboxBackend: 'none', localPolicyDigest: `sha256:${'7'.repeat(64)}`,
-    limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 1024, maxSessions: 2 },
-  })
-  const revision = await prisma.executorCapabilityRevision.create({ data: {
-    executorId, revision: 1, descriptor, signature: 'reviewed', localPolicyDigest: descriptor.localPolicyDigest,
-    reviewStatus: 'active', reviewedByUserId: ownerId,
-  } })
-  // What a binding leaves behind: the consumed choice that names the person
-  // and the agent, from which the owner key is derived again.
-  await prisma.executorAvailabilityCandidate.createMany({ data: [ctoId, researcherId].map((agentId) => ({
-    actorUserId: ownerId, agentId, authorizationRevision: 1, capabilityRevisionId: revision.id,
-    consumedAt: new Date(), executorId, expiresAt: new Date(Date.now() + 60_000),
-    handleDigest: randomUUID(), operationKeys: ['mcp.tools', 'mcp.call'],
-  })) })
-
-  const contextFor = (userId: string): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
-    actionContext: { requestId: randomUUID() },
-  })
-  let current = ownerId
-  const app = Fastify()
-  registerExecutorRoutes(app, {
-    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
-    prisma,
-    requireActorContext: () => contextFor(current),
-    requireUserActor: () => true,
-  } as unknown as RouteDeps)
-  await app.ready()
-  const cleanup = async () => {
-    await app.close()
-    await prisma.executorAvailabilityCandidate.deleteMany({ where: { executorId } })
-    await prisma.executor.deleteMany({ where: { id: executorId } })
-    await prisma.channel.deleteMany({ where: { id: { in: [privateRoom.id, publicRoom.id] } } })
-    await prisma.agent.deleteMany({ where: { id: { in: [ctoId, researcherId] } } })
-    await prisma.team.deleteMany({ where: { id: team.id } })
-    await prisma.project.deleteMany({ where: { id: project.id } })
-    await prisma.organizationMember.deleteMany({ where: { organizationId } })
-    await prisma.organization.deleteMany({ where: { id: organizationId } })
-    await prisma.user.deleteMany({ where: { id: { in: [ownerId, coadminId, outsiderId] } } })
-  }
-  return {
-    app, as: (userId) => { current = userId }, cleanup, coadminId, ctoKey, executorId, outsiderId, ownerId, prisma,
-    researcherKey, sessions,
-  }
-}
-
-const withWorld = async (run: (world: World) => Promise<void>): Promise<void> => {
-  const prisma = new PrismaClient()
-  const world = await seed(prisma)
-  try {
-    await run(world)
-  } finally {
-    try { await world.cleanup() } finally { await prisma.$disconnect() }
-  }
-}
 
 const list = async (world: World, userId: string) => {
   world.as(userId)
@@ -207,8 +73,7 @@ dbTest('the list is the last report’s open sessions, naming only agents the re
 
     const coadmin = await listed(world, world.coadminId)
     assert.equal(coadmin.canClose, false, 'managing the machine is not being the person the sessions act as')
-    assert.deepEqual(coadmin.sessions.map((session) => session.ownerAgentName), [null, 'Researcher', null],
-      'the CTO works only in a room this administrator is not in')
+    assert.deepEqual(coadmin.sessions, [], 'computer administration grants no coding-session metadata')
 
     assert.equal((await list(world, world.outsiderId)).statusCode, 404)
   })
@@ -264,14 +129,14 @@ dbTest('Close is refused to everyone but the pairing owner, and for anything the
     const outsider = await close(world, world.outsiderId, body)
     assert.equal(outsider.statusCode, 404)
     assert.equal((outsider.json() as { error: { code: string } }).error.code, 'EXECUTOR_NOT_FOUND')
-    for (const unlisted of [
-      { ...body, sessionId: randomUUID() },
-      { ...body, ownerKey: world.researcherKey },
-      { ...body, sessionId: world.sessions.closed },
-    ]) {
+    for (const [unlisted, code] of [
+      [{ ...body, sessionId: randomUUID() }, 'EXECUTOR_NOT_FOUND'],
+      [{ ...body, ownerKey: world.researcherKey }, 'EXECUTOR_NOT_FOUND'],
+      [{ ...body, sessionId: world.sessions.closed }, 'EXECUTOR_CODING_SESSION_NOT_FOUND'],
+    ] as const) {
       const refused = await close(world, world.ownerId, unlisted)
       assert.equal(refused.statusCode, 404, refused.body)
-      assert.equal((refused.json() as { error: { code: string } }).error.code, 'EXECUTOR_CODING_SESSION_NOT_FOUND')
+      assert.equal((refused.json() as { error: { code: string } }).error.code, code)
     }
     for (const malformed of [{ ...body, ownerKey: 'owner-a' }, { sessionId: world.sessions.cto }, { ...body, reason: 'person' }]) {
       assert.equal((await close(world, world.ownerId, malformed)).statusCode, 400)
@@ -308,5 +173,185 @@ dbTest('a machine that has not asked its bridge lists nothing, and says who may 
     })
     assert.deepEqual(await listed(world, world.ownerId), { canClose: true, sessions: [] })
     assert.deepEqual(await listed(world, world.coadminId), { canClose: false, sessions: [] })
+  })
+})
+
+const access = async (world: World, userId: string) => {
+  world.as(userId)
+  const response = await world.app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/access` })
+  assert.equal(response.statusCode, 200, response.body)
+  return ExecutorAccessViewSchema.parse(response.json().data)
+}
+const summaries = (report: ExecutorLocalMcpReport | undefined) =>
+  report?.flatMap(entry => entry.codingSessions ?? []) ?? []
+
+dbTest('both management endpoints admit session metadata separately from computer administration', async () => {
+  await withWorld(async world => {
+    const owner = await access(world, world.ownerId)
+    assert.equal(summaries(owner.localMcp).length, 4)
+    const noShares = await access(world, world.coadminId)
+    assert.equal(noShares.canManage, true)
+    assert.deepEqual(summaries(noShares.localMcp), [])
+    assert.deepEqual(noShares.privateAssignments, owner.privateAssignments, 'unrelated management facts survive')
+    assert.deepEqual(noShares.descriptorRevisions, owner.descriptorRevisions)
+    assert.equal(noShares.localMcp?.[0]?.available, true)
+
+    const input = { executorId: world.executorId, sessionId: world.sessions.cto }
+    await world.prisma.executorHostSessionShare.createMany({ data: [world.coadminId, world.outsiderId]
+      .map(userId => ({ ...input, userId })) })
+    assert.deepEqual((await listed(world, world.coadminId)).sessions.map(row => row.sessionId), [world.sessions.cto])
+    assert.deepEqual(summaries((await access(world, world.coadminId)).localMcp)
+      .map(row => row.sessionId), [world.sessions.cto])
+    assert.equal((await listed(world, world.coadminId)).canClose, false)
+    const refusedClose = await close(world, world.coadminId, { ownerKey: world.ctoKey, sessionId: world.sessions.cto })
+    assert.equal(refusedClose.statusCode, 403)
+    await assert.rejects(requestExecutorSessionAction(world.prisma, 'synthetic', world.contextFor(world.coadminId), input,
+      { id: randomUUID(), kind: 'managed', text: 'Synthetic input' }), /Session not found/u)
+
+    const actor = world.contextFor(world.outsiderId)
+    await world.prisma.organizationMember.updateMany({ where: { organizationId: actor.tenant.organizationId,
+      userId: world.outsiderId }, data: { role: 'admin' } })
+    await world.prisma.executorHostSessionShare.deleteMany({ where: { ...input, userId: world.outsiderId } })
+    assert.deepEqual((await listExecutorHostSessions(world.prisma, actor)).data, [], 'org admin has no personal session grant')
+    assert.equal((await list(world, world.outsiderId)).statusCode, 404)
+    await world.prisma.executorHostSessionShare.create({ data: { ...input, userId: world.outsiderId } })
+    assert.deepEqual((await listExecutorHostSessions(world.prisma, actor)).data
+      .map(row => row.sessionId), [world.sessions.cto])
+    assert.equal((await list(world, world.outsiderId)).statusCode, 404,
+      'a share or organization role grants no computer management')
+    world.as(world.outsiderId)
+    assert.equal((await world.app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/access` })).statusCode, 404)
+    const foreign = { ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } }
+    assert.equal(await getExecutorAccessView(world.prisma, foreign, world.executorId), null)
+  })
+})
+
+dbTest('legacy, mixed-owner and missing snapshot mappings fail closed without deleting retained history', async () => {
+  await withWorld(async world => {
+    const row = await world.prisma.executor.findUniqueOrThrow({
+      where: { id: world.executorId }, select: { localMcp: true },
+    })
+    const report = ExecutorLocalMcpReportSchema.parse(row.localMcp)
+    const template = report[0]!.codingSessions![0]!
+    const unknownId = randomUUID()
+    const externalId = randomUUID()
+    report[0]!.codingSessions!.push({ ...template, sessionId: unknownId, title: 'Unindexed private title' },
+      { ...template, sessionId: externalId, ownerKey: EXISTING_CODING_SESSION_OWNER_KEY, title: 'External private title' })
+    report.push({ server: 'kelpie', available: false, reason: 'not_installed', observedAt: template.updatedAt })
+    await world.prisma.executorHostSession.create({ data: {
+      executorId: world.executorId, sessionId: externalId, ownerKey: EXISTING_CODING_SESSION_OWNER_KEY,
+      title: 'External private title', agent: 'claude', root: 'nessie', status: 'working',
+      reportedAt: new Date(template.updatedAt), requestedUntil: new Date(0),
+    } })
+    await world.prisma.executorHostSessionShare.create({ data: {
+      executorId: world.executorId, sessionId: externalId, userId: world.coadminId,
+    } })
+    // The original owner is immutable; simulate a conflicting later snapshot.
+    const stranger = report[0]!.codingSessions!.find(session => session.sessionId === world.sessions.stranger)!
+    const originalOwnerKey = stranger.ownerKey
+    stranger.ownerKey = world.ctoKey
+    await world.prisma.executor.update({ where: { id: world.executorId }, data: { localMcp: report } })
+    const count = await world.prisma.executorHostSession.count({ where: { executorId: world.executorId } })
+    for (const status of ['online', 'offline', 'revoked'] as const) {
+      await world.prisma.executor.update({ where: { id: world.executorId }, data: { status } })
+      const ownerIds = (await listed(world, world.ownerId)).sessions.map(session => session.sessionId)
+      assert.deepEqual(ownerIds, status === 'revoked' ? [] : [world.sessions.cto, world.sessions.researcher, externalId])
+      const ownerAccess = await access(world, world.ownerId)
+      assert.equal(summaries(ownerAccess.localMcp).length, status === 'revoked' ? 0 : 4)
+      assert.deepEqual(ownerAccess.localMcp?.[1], report[1], 'unrelated MCP facts remain visible')
+      assert.deepEqual((await listed(world, world.coadminId)).sessions, [])
+      assert.deepEqual(summaries((await access(world, world.coadminId)).localMcp), [], 'external shares never admit external metadata')
+    }
+    assert.equal(await world.prisma.executorHostSession.count({ where: { executorId: world.executorId } }), count)
+    const retained = await world.prisma.executorHostSession.findUniqueOrThrow({ where: { executorId_sessionId: {
+      executorId: world.executorId, sessionId: world.sessions.stranger,
+    } } })
+    assert.equal(retained.ownerKey, originalOwnerKey)
+    assert.equal(JSON.stringify(await access(world, world.ownerId)).includes('Unindexed private title'), false)
+  })
+})
+
+dbTest('both endpoints recheck session grants after management admission and before releasing the snapshot', async () => {
+  await withWorld(async world => {
+    const input = { executorId: world.executorId, sessionId: world.sessions.cto }
+    for (const endpoint of ['coding-sessions', 'access']) {
+      await world.prisma.executorHostSessionShare.create({ data: { ...input, userId: world.coadminId } })
+      let queries = 0
+      const revoking = world.prisma.$extends({ query: { executorHostSession: { findMany: async ({ args, query }) => {
+        queries += 1
+        await world.prisma.executorHostSessionShare.deleteMany({ where: { ...input, userId: world.coadminId } })
+        return query(args)
+      } } } })
+      const app = Fastify()
+      registerExecutorRoutes(app, { config: { storage: { maxUploadBytes: 1024 } },
+        prisma: revoking, requireActorContext: () => world.contextFor(world.coadminId), requireUserActor: () => true,
+      } as unknown as RouteDeps)
+      try {
+        const response = await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/${endpoint}` })
+        assert.equal(response.statusCode, 200, response.body)
+        const data = response.json().data
+        assert.deepEqual(endpoint === 'access' ? summaries(data.localMcp) : data.sessions, [])
+        assert.equal(queries, 1, 'one canonical batch query, independent of snapshot size')
+        assert.equal(response.body.includes('Fix the pricing page'), false)
+      } finally { await app.close() }
+    }
+  })
+})
+
+dbTest('a viewer withdrawn during either management read receives no session metadata', async () => {
+  await withWorld(async world => {
+    const actor = world.contextFor(world.coadminId)
+    const organizationId = actor.tenant.organizationId
+    await world.prisma.executorHostSessionShare.create({ data: {
+      executorId: world.executorId, sessionId: world.sessions.cto, userId: world.coadminId,
+    } })
+    for (const endpoint of ['coding-sessions', 'access']) {
+      let withdrawals = 0
+      const withdraw = async () => {
+        withdrawals += 1
+        await world.prisma.organizationMember.deleteMany({ where: { organizationId, userId: world.coadminId } })
+      }
+      const revoking = world.prisma.$extends({ query: { executor: {
+        findUnique: async ({ args, query }) => {
+          const row = await query(args)
+          if (args.select?.localMcp) await withdraw()
+          return row
+        },
+        findUniqueOrThrow: async ({ args, query }) => {
+          const row = await query(args)
+          if (args.select?.localMcp) await withdraw()
+          return row
+        },
+      } } })
+      const app = Fastify()
+      registerExecutorRoutes(app, { config: { storage: { maxUploadBytes: 1024 } }, prisma: revoking,
+        requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
+      try {
+        const response = await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/${endpoint}` })
+        assert.equal(response.statusCode, 200, response.body)
+        assert.equal(withdrawals, 1)
+        const data = response.json().data
+        assert.deepEqual(endpoint === 'access' ? summaries(data.localMcp) : data.sessions, [])
+        assert.equal(response.body.includes('Fix the pricing page'), false)
+      } finally {
+        await app.close()
+        await world.prisma.organizationMember.create({ data: { organizationId, userId: world.coadminId, role: 'member' } })
+      }
+    }
+  })
+})
+
+dbTest('both management endpoints hide a computer outside the selected team', async () => {
+  await withWorld(async world => {
+    const owner = world.contextFor(world.ownerId)
+    const actor = { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } }
+    const app = Fastify()
+    registerExecutorRoutes(app, { prisma: world.prisma, config: { storage: { maxUploadBytes: 1024 } },
+      requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps)
+    try {
+      for (const endpoint of ['coding-sessions', 'access']) {
+        assert.equal((await app.inject({ method: 'GET', url: `/api/executors/${world.executorId}/${endpoint}` })).statusCode, 404)
+      }
+    } finally { await app.close() }
   })
 })

@@ -1,4 +1,4 @@
-import { canReadExecutorStatus } from '@nessie/executor-manage'
+import { canReadExecutorStatus, canReadExecutorSession } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { isSelectedTeam } from '@nessie/db'
@@ -27,6 +27,9 @@ export type RealtimeDeliveryEntitlements = {
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessExecutorEvent?: (input: DocumentDeliveryIdentity & { executorId: string }) => Promise<boolean>
+  canAccessExecutorSessionEvent?: (input: DocumentDeliveryIdentity & {
+    executorId: string; sessionId: string
+  }) => Promise<boolean>
   canAccessAgentEvent: (input: {
     agentId: string
     organizationId: string
@@ -132,6 +135,16 @@ export const createRealtimeDeliveryEntitlements = (
     return (await humanAuthority({ ...input, teamId: input.teamId })).status === 'allowed'
   }
   return {
+  canAccessExecutorSessionEvent: async (input) => {
+    if (!isSelectedTeam(input.teamId)) return false
+    const original = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: input.userId },
+      tenant: { organizationId: input.organizationId, teamId: input.teamId },
+      actionContext: { requestId: 'executor-session-realtime', uoaIdentity: input.uoaIdentity } })
+    const actor = input.uoaIdentity && humanAuthority
+      ? (await prepareActorHumanAuthority(humanAuthority, original, { fresh: true })).actorContext : original
+    if (!actor) return false
+    return canReadExecutorSession(prisma, actor, { executorId: input.executorId, sessionId: input.sessionId })
+  },
   canAccessDocumentOrganization: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
     return admitted(input)

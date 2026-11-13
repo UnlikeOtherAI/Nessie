@@ -63,7 +63,7 @@
       "El diàleg mostra <strong>S'està iniciant Codex a …</strong>, i després obre la sessió. Envia seguiments, prem <strong>Interromp</strong> per aturar un torn, i <strong>Tanca</strong> per acabar-la, com en qualsevol sessió."
     ],
     "assistant": "La teva petició apareix a la conversa del teu Assistent personal com a missatge teu, i l'assistent hi respon. L'assistent necessita un model disponible abans de poder iniciar Codex; si l'ordinador local que ha escollit està fora de línia, obre Configuració → Model de l'assistent per reparar la connexió. Si primer necessita la teva aprovació, el diàleg ho indica i enllaça la conversa. Si Codex no ha iniciat, el diàleg explica per què, i l'assistent ho explica a la conversa.",
-    "before": "El teu Assistent personal ha de tenir permís a l'ordinador: a la pàgina de l'ordinador, obre <strong>Agents</strong> i activa'l. Si <strong>Sessió nova</strong> no hi és, la pàgina diu per què —per exemple, l'ordinador és fora de línia o en pausa, o Codex no està configurat."
+    "before": "El teu Assistent personal ha de tenir permís a l'ordinador: a la pàgina de l'ordinador, obre <strong>Agents</strong> i activa'l. Si <strong>Sessió nova</strong> no hi és, la pàgina diu per què —per exemple, l'ordinador és fora de línia o en pausa, o Codex no està configurat. Si l’ordinador es va connectar anteriorment, obre Administració → Ordinadors i confirma que és teu quan se’t demani. Això permet noves sessions de programació sense donar accés a l’historial conservat."
   },
   "answer": {
     "title": "Respon el que demana una sessió",

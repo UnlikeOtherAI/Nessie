@@ -1,5 +1,24 @@
 # Focused verification gates
 
+Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
+The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
+it runs real compiler canaries without invoking package lifecycle hooks.
+
+Selected-team executor session and legacy management metadata:
+[authority checks and the separate computer-grant write boundary](executor-session-authority.md).
+
+Security secret subject references: [migration and authority boundary](security-secret-subjects.md).
+Run `test:secret-uoa-subject-authority --filter=@nessie/api --concurrency=1`
+through Turbo with an isolated migrated `DATABASE_URL`.
+The source-integrated runtime authority gate is `pnpm exec turbo run
+test:secret-vault-authority --filter=@nessie/api --concurrency=1`. It includes
+PostgreSQL, route and Infisical adapter regressions; export `TZ=UTC` and the
+standard hosted encryption fixture inputs. Registration does not claim it passed.
+
+Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+
+T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
+T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
 desktop, tablet and phone sizes. Add `--webkit` for WebKit. The fixture enables
@@ -49,12 +68,17 @@ tool continuation, worker-shaped, silent/JSON review and raw Designer requests;
 it makes no live provider calls. See [provider reasoning](../standards/inference-reasoning.md).
 
 Multilingual tool-group coverage: `turbo run test:tool-groups --filter=@nessie/worker`
-with `DATABASE_URL` exported. This unit gate checks catalog coverage, probe
+with `DATABASE_URL` exported. This unit gate checks callable catalog coverage,
+exclusion of Access-only coding-session permissions, probe
 behavior and fixed-matrix identity/replay/fencing without a database connection
 or provider call. The plan-only `eval:tool-group-matrix` export is described in
 [the FullSend matrix contract](fullsend-tool-group-matrix.md). The separate opt-in
 `eval:tool-groups` command defaults to a plan; see
 [tool-group language evaluation](tool-group-language-evaluation.md).
+
+The runtime’s `test:tool-groups` task also checks category coverage, category size
+and explicit Personal Assistant grants. Coding-session permissions have their
+own Access group; regrouping never changes entitlement.
 
 The same `test:tool-groups` task on API and admin checks the authenticated
 [fixed-bank transport](tool-group-evaluation-transport.md), durable scoped
@@ -298,6 +322,10 @@ focused Turbo gates, database requirements and local verification.
 See [auth, session and tenancy focused gates](auth-session-focused-gates.md) for
 UOA authority, live person display, session renewal, menu loading and tenant entry.
 
+Canonical secret-vault authority uses the API and PostgreSQL regressions in
+[vault authority verification](secret-vault-authority.md), including the existing
+Secrets and agent-card capture doors, pinned historical subjects and exact-team locks.
+
 ## Mail and Clients
 
 Customer services, outreach batches and templates use
@@ -536,65 +564,7 @@ Synthetic rates do not verify a live UOA tariff or provider settlement.
 
 ## Admin architecture boundaries
 
-Run `test:admin-architecture` through Turbo for `@nessie/admin` and `@nessie/api`, with
-`DATABASE_URL` exported and concurrency 1. The API task requires a real migrated PostgreSQL database: it creates isolated
-fixtures and verifies regular and organisation-wide team creation responses.
-It also covers public policy action serialization, wire response rejection,
-identity-snapshot migration, in-memory entitlement retirement, route dispatch, key families and registry totality.
-Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
-policy command refusal/invalidation, cache retirement and avatar presentation.
-The unit-only ordinary admin test command remains unchanged.
-[Navigation gates](admin-homes-navigation.md) cover route admission, shared Agents tabs, Super users access and the Workflows menu; local headless `@nessie/admin test:e2e:admin-menu-placement` covers menu placement, the red Danger tab and tool-review selection/recovery.
-
-`test:e2e:admin-architecture` runs the actual team settings and Ops routes with
-controlled HTTP at desktop/phone widths: parsed externally managed teams,
-reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.
-Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
-`node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
-form journey to the moved policy operations. `--surface=security` captures and
-asserts the change-password field errors at 1280 and 390 px; add `--before` when
-running the same capture script against the base revision. `--surface=sprint`,
-`--surface=custom-app` and `--surface=pricing` capture the sprint name, malformed
-custom app address and pricing required/rate errors at 1280 and 390 px. The
-synthetic API asserts invalid submissions do not persist; the custom app's
-malformed URL attempt is rejected by the fixture API after the browser check is
-disabled. For paired captures, apply the fixture and runner changes to the
-`30f9d27e89` checkout without product-source changes, run the selected surface
-with `--before`, then run it on the final branch without that flag. The
-unfiltered fixture also tests unrelated news, security and backlog flows.
-Billing-cycle/invoice and routed tool-feedback journeys cover the other moved
-facades. The composer-send-recovery
-journey verifies uploaded attachment persistence/retry; the connected-mail
-journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
-reload and send without unrelated mail workflows. Contextual menu history uses
-`NESSIE_TREE_RETURN_ONLY=1 node --import tsx admin/e2e/agent-conversations/run.mjs`
-with a real migrated test database. The current-team relay and generated-image
-fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
-
-The focused `@nessie/admin` journey `test:e2e:form-validation-settings` captures
-submit-time errors from the real login and bootstrap pages, automatic-membership
-domain form, secret dialog, telephone number form, APNS and FCM credential cards,
-and status creation and scheduling forms. It asserts field error associations
-and that invalid submissions do not call their mutations. Run with
-`--surface=<name>` and `--before` to collect matching baseline screenshots;
-screenshots use 1280×800 and 390×844 viewports.
-
-`pnpm --filter @nessie/admin test:e2e:billing-privacy` exercises the fixed-seat
-upgrade refusal in the customer statement at 1280×900 and 390×844. An empty
-seat count shows the shared inline field error, associates it with the number
-input, and makes no hosted billing request. Credit-budget creation saves only
-when Add budget is clicked. Clicking it with the required cap blank now shows a
-shared inline field error and sends no write; the same journey then adds a
-valid budget. It verifies desktop and mobile layouts, field ARIA and write
-blocking. Billing uses `test:billing-mode` (API/team-admin), `@nessie/admin test:e2e:billing-mode` and `test:e2e:billing-access`; see [customer billing](../standards/customer-billing.md).
-
-`pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
-plan, add-on, statement and credit-refusal surfaces as each shell publishes
-itself: web (1280 and 390), the Developer ID Mac app, Android, the iOS app and
-the Mac App Store build. The first four must show every purchase control and the
-two App Store apps none, while all keep the balance, owned add-ons and
-cancellation. `--before` only captures screenshots; set
-`NESSIE_APP_STORE_PURCHASES_PROOF_DIR` to choose where.
+See [the focused guide](focused-gates/admin-architecture-boundaries.md).
 
 ## Selected-team admission and recovery
 
@@ -882,6 +852,9 @@ Appearance tabs, personal team navigation and shortcuts: [Appearance navigation]
 See [computer and conversation gates](focused-gates/live-computers.md) for the
 focused Turbo command, local browser journey and native verification scope.
 
+Retained T3 permission review uses the local-only `test:ui:retained-import`
+Turbo gate and genuine-human journey in [retained import review](retained-import-review.md).
+
 ## Superuser section rollout
 
 `pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
@@ -892,6 +865,8 @@ desktop and phone, native overflow and Clients doorway, and denied direct links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.
 
+T3 effects, MCP, WebMCP, native enrollment, preclaims and lifecycle checks use
+[the T3 session gates](focused-gates/t3-sessions.md).
 Personal project sidebar/tab shortcuts: [settings, bridge and focused checks](project-shortcuts.md).
 
 ## Organisation billing usability

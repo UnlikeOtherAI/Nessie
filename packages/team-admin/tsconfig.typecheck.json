@@ -1,0 +1,6 @@
+{
+  "extends": [
+    "./tsconfig.json",
+    "../../worker/tsconfig.workspace-declarations.json"
+  ]
+}

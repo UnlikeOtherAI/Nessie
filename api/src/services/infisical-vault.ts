@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 
-import { safeFetch } from '@nessie/runtime'
+import { timingSafeEqual } from 'node:crypto'
+import { safeFetch, sealSecret, AT_REST_SECRET_PURPOSE, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { matchesSessionSecretFingerprint } from './secret-session-fingerprint.js'
 
 const REQUIRED_ENV = [
   'INFISICAL_API_URL',
@@ -125,8 +127,9 @@ const folderAlreadyExists = async (
 }
 
 /**
- * Narrow server-only Infisical boundary. It accepts secret bytes only for a
- * write/rotation request and never returns them to a route, model, or caller.
+ * Narrow server-only Infisical boundary. Session reconciliation compares values
+ * internally; authorized delivery returns only the existing purpose-bound seal.
+ * Raw values never return to a route, model, or caller.
  */
 export class InfisicalVault {
   readonly #settings: InfisicalSettings
@@ -137,6 +140,101 @@ export class InfisicalVault {
 
   referenceFor(input: { name: string; namespace: InfisicalSecretNamespace }): string {
     return `infisical://${this.#settings.projectId}/${this.#settings.environment}${infisicalSecretPath(input.namespace)}/${input.name}`
+  }
+
+  /** Exact canonical location only; no imports, global reads or legacy-path fallback. */
+  async #readSessionValue(input: { name: string; namespace: InfisicalSecretNamespace }): Promise<string | null> {
+    const url = new URL(`/api/v4/secrets/${encodeURIComponent(input.name)}`, this.#settings.apiUrl)
+    url.searchParams.set('projectId', this.#settings.projectId)
+    url.searchParams.set('environment', this.#settings.environment)
+    url.searchParams.set('secretPath', infisicalSecretPath(input.namespace))
+    url.searchParams.set('type', 'shared')
+    url.searchParams.set('viewSecretValue', 'true')
+    url.searchParams.set('expandSecretReferences', 'false')
+    url.searchParams.set('includeImports', 'false')
+    const response = await fetchInfisical(url, { method: 'GET', headers: {
+      Accept: 'application/json', Authorization: `Bearer ${this.#settings.serviceToken}`,
+    }, signal: AbortSignal.timeout(10_000) })
+    if (response.status === 404) { await response.body?.cancel(); return null }
+    await responseOk(response)
+    // Bound before JSON decoding. Neither the remote error nor its body escapes.
+    const reader = response.body?.getReader()
+    if (!reader) throw new InfisicalVaultError('The vault could not complete this operation.', 'UNAVAILABLE')
+    const chunks: Uint8Array[] = []
+    let length = 0
+    try {
+      while (true) {
+        const part = await reader.read()
+        if (part.done) break
+        length += part.value.byteLength
+        if (length > 1_048_576) throw new Error('bounded')
+        chunks.push(part.value)
+      }
+      const body: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+      if (!body || typeof body !== 'object' || !('secret' in body)) throw new Error('shape')
+      const secret = body.secret
+      if (!secret || typeof secret !== 'object' || !('secretValue' in secret)
+        || typeof secret.secretValue !== 'string' || !('secretKey' in secret) || secret.secretKey !== input.name
+        || Buffer.byteLength(secret.secretValue) > 262_144) throw new Error('shape')
+      return secret.secretValue
+    } catch {
+      throw new InfisicalVaultError('The vault could not complete this operation.', 'UNAVAILABLE')
+    } finally {
+      await reader.cancel().catch(() => undefined)
+      for (const chunk of chunks) chunk.fill(0)
+    }
+  }
+
+  /** Retry a preclaimed create at the SAME name. Never replace or compensate an uncertain write. */
+  async reconcileSessionPut(input: {
+    name: string; namespace: InfisicalSecretNamespace; value: string; vaultReference: string
+  }): Promise<'saved' | 'conflict'> {
+    if (input.vaultReference !== this.referenceFor(input)) {
+      throw new InfisicalVaultError('The vault location has changed.', 'UNAVAILABLE')
+    }
+    const matches = (value: string): boolean => {
+      const expected = Buffer.from(input.value, 'utf8')
+      const actual = Buffer.from(value, 'utf8')
+      try { return expected.length === actual.length && timingSafeEqual(expected, actual) }
+      finally { expected.fill(0); actual.fill(0) }
+    }
+    const before = await this.#readSessionValue(input)
+    if (before !== null) return matches(before) ? 'saved' : 'conflict'
+    try { await this.put(input) } catch {
+      // A transport failure can follow a committed POST. Read the same object;
+      // an unavailable read leaves the durable claim pending for reconciliation.
+      const after = await this.#readSessionValue(input)
+      if (after !== null) return matches(after) ? 'saved' : 'conflict'
+      throw new InfisicalVaultError('The vault could not complete this operation.', 'UNAVAILABLE')
+    }
+    const after = await this.#readSessionValue(input)
+    if (after === null) throw new InfisicalVaultError('The vault could not complete this operation.', 'UNAVAILABLE')
+    return matches(after) ? 'saved' : 'conflict'
+  }
+
+  /** Internal delivery primitive. The authorized session service owns one-use claims. */
+  async sealSessionValue(input: {
+    name: string; namespace: InfisicalSecretNamespace; vaultReference: string; encryption: EncryptionKeyRingInput
+  }): Promise<string> {
+    if (input.vaultReference !== this.referenceFor(input)) {
+      throw new InfisicalVaultError('The vault location has changed.', 'UNAVAILABLE')
+    }
+    const value = await this.#readSessionValue(input)
+    if (value === null) throw new InfisicalVaultError('The saved secret is unavailable.', 'UNAVAILABLE')
+    return sealSecret(input.encryption, JSON.stringify({ secret: value }), AT_REST_SECRET_PURPOSE.executorSessionAnswer)
+  }
+
+  /** Reconcile a lost save without asking the person to resend the value. */
+  async inspectSessionClaim(input: {
+    name: string; namespace: InfisicalSecretNamespace; vaultReference: string;
+    encryption: EncryptionKeyRingInput; target: unknown; fingerprint: string
+  }): Promise<'absent' | 'saved' | 'conflict'> {
+    if (input.vaultReference !== this.referenceFor(input)) {
+      throw new InfisicalVaultError('The vault location has changed.', 'UNAVAILABLE')
+    }
+    const value = await this.#readSessionValue(input)
+    if (value === null) return 'absent'
+    return matchesSessionSecretFingerprint(input.encryption, input.target, value, input.fingerprint) ? 'saved' : 'conflict'
   }
 
   async #ensureNamespace(namespace: InfisicalSecretNamespace): Promise<void> {

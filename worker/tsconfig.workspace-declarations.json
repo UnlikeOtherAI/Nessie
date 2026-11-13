@@ -1,0 +1,81 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@nessie/executor-manage/coding-session-tools": [
+        "../packages/executor-manage/dist/coding-session-tool-adapter.d.ts"
+      ],
+      "@nessie/executor-protocol": [
+        "../executor/packages/protocol/dist/index.d.ts"
+      ],
+      "@nessie/executor-protocol/t3-session": [
+        "../executor/packages/protocol/dist/t3-session/index.d.ts"
+      ],
+      "@nessie/executor-protocol/*": [
+        "../executor/packages/protocol/dist/*.d.ts"
+      ],
+      "@nessie/t3-session-source/contracts": [
+        "../executor/packages/t3-session-source/dist/types/index.d.ts"
+      ],
+      "@nessie/t3-session-source/contracts/settings": [
+        "../executor/packages/t3-session-source/dist/types/settings.d.ts"
+      ],
+      "@nessie/t3-session-source/contracts/relay": [
+        "../executor/packages/t3-session-source/dist/types/relay.d.ts"
+      ],
+      "@nessie/t3-session-source/engine": [
+        "../executor/packages/t3-session-source/dist/engine-types/index.d.ts"
+      ],
+      "@nessie/t3-session-source/client": [
+        "../executor/packages/t3-session-source/dist/engine-types/client.d.ts"
+      ],
+      "@nessie/t3-session-source/claude-sdk": [
+        "../executor/packages/t3-session-source/dist/claude-sdk/runtime.d.ts"
+      ],
+      "@unlikeotherai/billing-statement-protocol": [
+        "../packages/billing-statement-protocol/dist/index.d.ts"
+      ],
+      "@nessie/executor-support": [
+        "../executor/packages/support/dist/index.d.ts"
+      ],
+      "@nessie/executor-support/*": [
+        "../executor/packages/support/dist/*.d.ts"
+      ],
+      "@nessie/local-inference-host": [
+        "../executor/packages/local-inference-host/dist/index.d.ts"
+      ],
+      "@nessie/site-agent-browser/page-tools": [
+        "../packages/site-agent-browser/dist/page-tool-descriptors.d.ts"
+      ],
+      "@nessie/worker": [
+        "../worker/dist/index.d.ts"
+      ],
+      "@nessie/worker/*": [
+        "../worker/dist/*.d.ts"
+      ],
+      "@nessie/runtime/responses-input": [
+        "../packages/runtime/dist/inference/responses-input.d.ts"
+      ],
+      "@nessie/runtime/*": [
+        "../packages/runtime/dist/*.d.ts"
+      ],
+      "@nessie/schemas/t3-session": [
+        "../packages/schemas/dist/t3-session/index.d.ts"
+      ],
+      "@nessie/schemas/t3-session/server": [
+        "../packages/schemas/dist/t3-session/receipts.d.ts"
+      ],
+      "@nessie/schemas/*": [
+        "../packages/schemas/dist/*.d.ts"
+      ],
+      "@nessie/spreadsheet/*": [
+        "../packages/spreadsheet/dist/*.d.ts"
+      ],
+      "@nessie/team-admin/*": [
+        "../packages/team-admin/dist/*.d.ts"
+      ],
+      "@nessie/*": [
+        "../packages/*/dist/index.d.ts"
+      ]
+    }
+  }
+}

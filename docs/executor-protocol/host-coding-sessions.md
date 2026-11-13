@@ -614,7 +614,7 @@ It reads
 `GET /api/executors/:executorId/coding-sessions`, answered only to the people
 who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 
-- each open session the machine's last report lists, a `closed` one left out:
+- each entitled open session the machine's last report lists, a `closed` one left out:
   its id, owner key, title, status and categorical reason, coding agent, root
   name and `updatedAt` — never anything it said or did, which the report does
   not carry;
@@ -630,9 +630,20 @@ who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
 - `canClose`, true for the pairing owner of a private machine and nobody else
   (`executorCodingSessionsAllowed`, the rule that lets them drive it). Every
   session acts as that person, so managing the machine is not enough to end
-  one: another administrator sees the list without Close, and is told who
+  one: another administrator sees only separately shared sessions without Close, and is told who
   can; on a shared machine, which runs no session anyone drove, nobody has
   Close.
+
+Management admission is separate from session admission. Both this list and
+the access endpoint's `localMcp` report batch-admit summaries through the
+canonical `sessionAccessWhere` predicate after asynchronous hydration. Each
+snapshot entry must match the admitted index's original session id and owner
+key. This includes managed and external metadata, pending-request summaries
+and any counts derived from the filtered arrays. External sessions remain
+pairing-owner-only; a managed-session read share exposes only that session.
+Unknown legacy entries are omitted without deleting retained index rows.
+Offline observations remain readable when entitled; revoked connections do not.
+Computer management and unrelated MCP status facts keep their existing rules.
 
 Each row says its status in words — Working, Waiting for the agent,
 Finished, Stopped with an error or Saved — and why it stopped as a
