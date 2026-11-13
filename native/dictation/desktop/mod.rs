@@ -3,8 +3,10 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use nessie_dictation::{capture::Capture, insertion::Target, Dictation};
 use serde_json::{json, Value};
 use std::sync::Mutex;
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
+mod window;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
+pub use window::{protocol, show};
 
 #[derive(Default)]
 pub struct NativeDictation {
@@ -29,37 +31,6 @@ impl NativeDictation {
         }
         Ok(model.as_ref().unwrap().clone())
     }
-}
-pub fn show(app: &AppHandle, focus: bool) -> Result<(), String> {
-    if let Some(window) = app.get_webview_window("dictation") {
-        window.show().map_err(|_| "window")?;
-        if focus {
-            window.set_focus().map_err(|_| "window")?;
-        }
-        return Ok(());
-    }
-    WebviewWindowBuilder::new(
-        app,
-        "dictation",
-        WebviewUrl::External(
-            if cfg!(windows) {
-                "http://dictation.localhost"
-            } else {
-                "dictation://localhost"
-            }
-            .parse()
-            .unwrap(),
-        ),
-    )
-    .title("Nessie Dictation")
-    .inner_size(480.0, 680.0)
-    .focused(focus)
-    .on_navigation(|url| {
-        matches!(url.scheme(), "dictation") || url.host_str() == Some("dictation.localhost")
-    })
-    .build()
-    .map_err(|_| "window")?;
-    Ok(())
 }
 pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
     let parsed: Shortcut = binding.parse().map_err(|_| "shortcut")?;
@@ -155,6 +126,7 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
             Ok(json!({ "transcript": text, "pasteSent": target.paste() }))
         })();
         *state.processing.lock().map_err(|_| "runtime")? = false;
+        window::hide_bar(app);
         let _ = app.emit("dictation-updated", ());
         outcome
     } else {
@@ -165,7 +137,10 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
         }
         let target = Target::capture();
         *capture = Some((Capture::start()?, target, std::time::Instant::now()));
-        show(app, false)?;
+        if let Err(reason) = window::show_bar(app) {
+            capture.take();
+            return Err(reason);
+        }
         Ok(json!({ "recording": true }))
     }
 }
@@ -208,6 +183,7 @@ pub fn action(
         "record" => activation(&state, || toggle(app, false)),
         "cancel" => {
             state.capture.lock().map_err(|_| "runtime")?.take();
+            window::hide_bar(app);
             Ok(json!({}))
         }
         _ => Err("request".into()),
@@ -223,13 +199,17 @@ pub async fn dictation_local(
     text: Option<String>,
 ) -> Result<Value, String> {
     let url = webview.url().map_err(|_| "origin")?;
-    if webview.label() != "dictation"
+    let is_bar = webview.label() == "dictation-bar";
+    if !matches!(webview.label(), "dictation" | "dictation-bar")
         || !((url.scheme() == "dictation" && url.host_str() == Some("localhost"))
             || (cfg!(windows)
                 && url.scheme() == "http"
                 && url.host_str() == Some("dictation.localhost")))
     {
         return Err("origin".into());
+    }
+    if is_bar && !matches!(action.as_str(), "status" | "settings" | "record" | "cancel") {
+        return Err("request".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
         let model = app.state::<NativeDictation>().model(&app)?;
@@ -257,15 +237,6 @@ pub async fn dictation_local(
     .await
     .map_err(|_| "runtime")?
 }
-pub fn protocol<R: tauri::Runtime>(
-    _: tauri::UriSchemeContext<'_, R>,
-    _: tauri::http::Request<Vec<u8>>,
-) -> tauri::http::Response<Vec<u8>> {
-    tauri::http::Response::builder().header("Content-Type", "text/html; charset=utf-8")
-        .header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src ipc: http://ipc.localhost")
-        .body(include_str!("../ui/index.html").replace("__NESSIE_DICTATION_STRINGS__", include_str!("../ui/strings.json")).into_bytes()).unwrap()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

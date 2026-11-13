@@ -20,7 +20,7 @@ Desktop dictation is invoked in the foreground app by holding the shortcut (push
 
 ## Platform distinctions and recovery
 
-Both Mac and Windows use the Hub and sidebar model. Mac has the app menu, ⌘, shortcut to settings, and a Show app in dock option. Windows exposes the tray menu by right-clicking the tray icon; Mac exposes its menu-bar icon menu. Both offer Open Wispr Flow, Help Center and Talk to support through their respective menus. Missing microphone permission replaces Home statistics with a **Go to Settings** action. Missing Mac keyboard Full Access presents **Finish setup** and opens the privacy explainer. Insertion failure leaves transcript text on the clipboard for manual paste; tapping the Wispr icon dismisses the error while preserving clipboard text. No-audio capture ends without insertion and displays a microphone, closed-lid, or hold-shortcut message. Windows Escape behavior differs during shortcut cancellation: Escape still reaches the focused app, while other single-key shortcuts do not reach it on press/release. See [navigation](https://docs.wisprflow.ai/articles/5096240724-navigating-the-wispr-flow-app-desktop-ios-and-android), [first dictation](https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation), and [shortcut rules](https://docs.wisprflow.ai/articles/2612050838-supported-unsupported-keyboard-hotkey-shortcuts).
+Both Mac and Windows use the Hub and sidebar model. Mac has the app menu, ⌘, shortcut to settings, and a Show app in dock option. Windows exposes the tray menu by right-clicking the tray icon; Mac exposes its menu-bar icon menu. Both offer Open Wispr Flow, Help Center and Talk to support through their respective menus. Missing microphone permission replaces Home statistics with a **Go to Settings** action. Keyboard Full Access belongs to iOS; desktop microphone, input monitoring and Accessibility permissions must be distinguished. Insertion failure leaves transcript text on the clipboard for manual paste; tapping the Wispr icon dismisses the error while preserving clipboard text. No-audio capture ends without insertion and displays a microphone, closed-lid, or hold-shortcut message. Windows Escape behavior differs during shortcut cancellation: Escape still reaches the focused app, while other single-key shortcuts do not reach it on press/release. See [navigation](https://docs.wisprflow.ai/articles/5096240724-navigating-the-wispr-flow-app-desktop-ios-and-android), [first dictation](https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation), and [shortcut rules](https://docs.wisprflow.ai/articles/2612050838-supported-unsupported-keyboard-hotkey-shortcuts).
 
 ## UI implications for Nessie Dictation
 
@@ -37,3 +37,34 @@ Both Mac and Windows use the Hub and sidebar model. Mac has the app menu, ⌘, s
 - [Customize keyboard and mouse shortcuts](https://docs.wisprflow.ai/articles/2612050838-supported-unsupported-keyboard-hotkey-shortcuts) — current shortcut behavior and platform differences.
 - [Starting your first dictation](https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation) — invocation and failure feedback.
 - [Troubleshooting the Flow Bar](https://docs.wisprflow.ai/articles/5002934560-Troubleshooting-the-Flow-Bar-%28Desktop%29-and-Flow-Bubble-%28Android%29) — visibility and recovery.
+
+## Official visual references recovered
+
+The parent subsequently downloaded the **Product UI — Windows Launch v2** pack
+linked from the [official Media Kit](https://wisprflow.ai/media-kit). This closes
+the screenshot gap above. The archive contains dated product visuals from
+August and September 2026, including Mac-home.png, Windows-home.png,
+Dictionary, Snippets, Style, Insights, Notepad and Notetaker. The two home
+images are 3414 × 2250 pixels; these are source image dimensions, not an
+assertion about the installed app's logical window size.
+
+The home visuals show a warm off-white shell and sidebar, a white inset content
+panel with rounded corners, dark text, and transcript rows grouped by date with
+a narrow time column. Settings and Help sit at the sidebar foot. The screenshot
+navigation is more extensive than the help article's Home/Meetings description:
+Dictation, Notetaker, Insights, Dictionary, Snippets, Style, Transforms and
+Scratchpad. Record this source/version difference instead of presenting either
+as an installed-app inspection.
+
+Source archive:
+[official product UI ZIP](https://cdn.prod.website-files.com/682f84b3838c89f8ff7667db/6aa9929365f23aad3ee7cdbc_Product%20UI%20-%20Windows%20Launch%20v2.zip).
+Reference files stay in ignored artifacts and are not product assets or PR
+Before/After evidence. Nessie's replacement uses this layout with its own
+branding, actual local model state, shortcut controls and searchable history.
+It does not render the reference's account, billing, referral, statistics or
+cloud feature controls without an implemented function behind them.
+
+The separate recording-bar visual comes from
+[Designing a natural and useful voice interface](https://wisprflow.ai/post/designing-a-natural-and-useful-voice-interface).
+That asset is a marketing illustration of the compact dark bar above the dock,
+not a screenshot taken during a verified native recording.

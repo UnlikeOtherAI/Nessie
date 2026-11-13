@@ -43,9 +43,19 @@ If the OS refuses a shortcut, the native window asks the person to choose and
 save another combination. A shortcut conflict is distinct from a microphone or
 model error. Successful history copying remains visible until the next action;
 failed clipboard writes keep their error and never report success.
-The standalone window uses system light/dark colours and explicit control
-styles without importing the hosted admin. Checkbox labels stay beside their
-controls, shortcut guidance precedes Save, and empty history disables Delete.
+The standalone window uses a warm neutral light/dark palette without importing
+the hosted admin. Its Dictation page contains model setup or recording controls
+and searchable, date-grouped history. Settings stays reachable in the sidebar;
+General, Privacy and Other apps separate shortcuts, retention and loopback API
+sharing. Empty history disables Delete. Search filters only local transcript
+text and never sends it to a server.
+
+A separate compact recording window appears without taking keyboard focus.
+It exposes Stop and Cancel while the original target remains selected. The bar
+is hidden after completion or cancellation; the main window holds recovery
+errors. Both windows load the same bundled surface and translated catalogue,
+but the recording window's command gate permits only status, settings, record
+and cancel. It cannot read history, reveal the API token or change preferences.
 
 The local desktop surface is bundled HTML in a native window, independent of
 the network. Only its exact native origin and window label can call its local
@@ -142,6 +152,8 @@ and the overall twenty-image limit.
 | umac, Android build host | `feb148cdc1`, standalone arm64 app and IME | Gradle `:app:assembleDebug` passed. This is a debug APK candidate, not installed-device or release-signing acceptance. |
 | dictator, macOS | Nessie desktop wrapper | Cargo check passed using a compile-only Tauri config that omits unstaged executor bundle resources. No full Nessie package/install claim follows from this check. |
 | dictator, macOS | Developer ID signed standalone candidate | Native UI model download/readiness, shortcut validation/save and enable/disable were exercised. The candidate was not notarized or published. |
+| Maxis, Windows 11 | Redesigned UI snapshot `ee9f63595a78d5ddb9dee17c82f3db599dfcd66b`; executable SHA-256 `1affcc8ff8965122773bd4615702f86d3b6d921a0819cccb211173b4d130d683` | Standalone build and rendered flow passed. Actual native UI passed shortcut validation/save, enable/disable, retention, sharing/address copy/key clearing, public-audio recognition through its API, history search/copy/deletion, and native microphone start/cancel through the separate recording bar. Global shortcut delivery, focus preservation and target insertion were not established by these clicks. |
+| dictator, macOS | Redesigned desktop surface and window controller | Standalone controller test and Nessie wrapper compile-only check passed. Tauri built a Developer ID signed app; strict signature verification passed for team `23B7GTLBN7`. This candidate was not notarized, published or substituted for the older running candidate. No new Mac microphone acceptance is claimed. |
 
 CUA explicitly refused access to `com.apple.UserNotificationCenter` at the
 microphone permission prompt. That restriction was preserved. Later controlled
@@ -155,10 +167,18 @@ was added. The parent owns final visual review and release qualification.
 
 ## Interface revision
 
-The first standalone utility window is not the accepted product design. The
-requested redesign will use verified Wispr Flow screenshots and a separate map
-of advertised features. Keep the free local engine, SQLite ownership, desktop
-API, bundled/standalone targets and platform permission limits intact. Reference
-screenshots belong in review evidence, never in the repository. No public
-standalone download or final PR is ready until the interface and remaining
-device flows have been qualified.
+The replacement follows the official Wispr Flow desktop product visuals in the
+[interface research](../research/2026-11-13-wispr-desktop-interface.md): sidebar,
+inset white content panel, quiet controls and dated transcript rows. It keeps
+Nessie branding and renders implemented local capabilities. Reference images
+stay outside the repository. No public standalone download or final PR is ready
+until the interface and remaining device flows have been qualified.
+
+The revised UI's controlled tests include delayed native acknowledgements.
+Action controls disable immediately during a save and recover after the native
+response; a quick second click is not silently discarded while still appearing
+available. Five DOM cases and a rendered journey cover progress/navigation,
+history search and safe text rendering, clipboard failure, shortcut rejection,
+token hiding and 1020/620/390-pixel layouts. Website instructions describe the
+new sidebar/settings flow in all 41 languages; the desktop UI catalogue covers
+the seven supported admin locales through six language catalogues.

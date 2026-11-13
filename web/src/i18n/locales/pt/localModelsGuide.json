@@ -209,7 +209,8 @@
     "text": [
       "Na aplicação Nessie, abra Administração → Modelos de IA → Voz e áudio para descarregar um modelo gratuito em inglês de 663 MB num dispositivo compatível. As gravações são processadas no dispositivo sem custos de utilização.",
       "Toque no microfone para ditar. A transferência continua após fechar a janela enquanto a Nessie estiver aberta. No Mac e no Windows, pode permitir que outras aplicações usem o serviço local com uma chave de acesso; o serviço para ao sair da Nessie.",
-      "Em Voz e áudio, abra o ditado e o histórico para gravar ou copiar uma transcrição. O histórico fica neste dispositivo e pode ser eliminado. No telemóvel, ative o teclado Nessie nas definições do sistema. Grave na aplicação, regresse com Voltar ou o seletor de aplicações e toque numa transcrição no teclado para a inserir. No iOS, o acesso total partilha transcrições locais; o teclado não pode usar o microfone. Com o histórico desativado, volte ao campo de texto e use Colar para inserir a transcrição copiada, em vez de tocar nela no teclado."
+      "Em Voz e áudio, abra o ditado e o histórico para gravar ou copiar uma transcrição. O histórico fica neste dispositivo e pode ser eliminado. No telemóvel, ative o teclado Nessie nas definições do sistema. Grave na aplicação, regresse com Voltar ou o seletor de aplicações e toque numa transcrição no teclado para a inserir. No iOS, o acesso total partilha transcrições locais; o teclado não pode usar o microfone. Com o histórico desativado, volte ao campo de texto e use Colar para inserir a transcrição copiada, em vez de tocar nela no teclado.",
+      "No computador, abra a janela de ditado em Voz e áudio. Pesquise no histórico e clique numa transcrição para a copiar. Abra as definições na barra lateral para alterar o atalho, a conservação do histórico ou a partilha com outras aplicações."
     ]
   },
   "article": {
