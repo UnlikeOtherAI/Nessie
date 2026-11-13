@@ -8,7 +8,7 @@
   "where": {
     "title": "Dónde encontrarlos",
     "items": [
-      "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Paneles</strong>. La página enumera los paneles del proyecto, con <strong>Buscar paneles</strong> encima de la lista. La página muestra vistas previas en directo. Despliega Paneles en el menú del proyecto para abrir un panel directamente.",
+      "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Paneles</strong>. La página enumera los paneles del proyecto, con <strong>Buscar paneles</strong> encima de la lista. La página muestra vistas previas en directo. Despliega Paneles en el menú del proyecto para abrir un panel directamente. Si el menú está vacío, elija <strong>Nuevo panel</strong> con el icono de más para crear y abrir un panel.",
       "La <strong>Vista general</strong> del proyecto tiene un mosaico <strong>Paneles</strong> que abre la misma lista, y un mosaico en directo para cada panel con su nombre debajo. Elige un mosaico para abrir ese panel.",
       "En una conversación, un panel que muestra un agente aparece como una pequeña vista previa en directo dentro del mensaje. Elige la vista previa para abrir el panel junto a la conversación; consulta <share>Compartir uno en una conversación</share>.",
       "En un panel abierto, <strong>Diseñador de paneles</strong> abre la conversación en la que se construye y se cambia el panel."
