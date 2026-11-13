@@ -74,7 +74,8 @@
     },
     "pricing": "Fiyatlandırma",
     "docs": "Dokümanlar",
-    "why": "Neden Nessie"
+    "why": "Neden Nessie",
+    "download": "İndirme"
   },
   "header": {
     "search": "Ara",
@@ -107,7 +108,7 @@
       "people": "İnsanlarınız",
       "control": "Kontrol",
       "pricing": "Fiyatlandırma",
-      "android": "Android uygulaması"
+      "download": "İndirme"
     },
     "solutions": {
       "title": "Çözümler",

@@ -1,0 +1,89 @@
+{
+  "download": "Atsisiųsti",
+  "comingSoon": "Netrukus",
+  "fileMeta": "Versija {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versija {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone ir iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Ieškoma naujausios versijos…",
+    "failed": "Atsisiuntimų sąrašas neįkeltas. Patikrinkite ryšį ir bandykite dar kartą.",
+    "retry": "Bandyti dar kartą",
+    "downloadFor": "Atsisiųsti Nessie – {{platform}}",
+    "alsoFor": "Taip pat: {{platform}}",
+    "notYet": "Nessie ({{platform}}) dar nepasirodė. Kol kas Nessie veikia jūsų naršyklėje.",
+    "browser": "Atidaryti Nessie naršyklėje",
+    "linux": "Linux sistemai Nessie programėlės nėra. Nessie veikia naršyklėje, o Nessie Computer įdiegiama iš terminalo.",
+    "linuxGuide": "Kaip įdiegti Nessie Computer Linux sistemoje",
+    "phone": "Nessie, skirta iPhone, iPad ir Android, dar nepasirodė. Kol kas Nessie veikia naršyklėje."
+  },
+  "desktop": {
+    "tag": "Programa, kurioje dirbate",
+    "text": "Jūsų komandos pokalbiai, agentai, dokumentai ir lentos atskirame lange. Programa taip pat gali leisti agentams dirbti tame kompiuteryje, kuriame ji įdiegta, todėl tam kompiuteriui Nessie Computer nereikia.",
+    "msi": "MSI diegimui visoje įmonėje"
+  },
+  "computer": {
+    "tag": "Leidžia agentams dirbti kompiuteryje",
+    "text": "Programa bet kuriam kompiuteriui, kuriame norite, kad agentai dirbtų, net kompiuteriui, prie kurio niekas nesėdi. Agentai gali vykdyti komandas, naudoti jame esančias programas ir failus bei paleisti DI modelius. Jūs nusprendžiate, kurios komandos gali ja naudotis, ir bet kada galite ją sustabdyti.",
+    "linuxText": "Diegiama iš terminalo Debian, Ubuntu, Fedora ir panašiose sistemose.",
+    "linuxGuide": "Diegimo instrukcijos Linux sistemai",
+    "guide": "Kaip nustatyti Nessie Computer"
+  },
+  "mobile": {
+    "title": "Telefone ar planšetėje",
+    "text": "Programėlės, skirtos iPhone, iPad ir Android, jau rengiamos. Kol kas prisijunkite prie Nessie telefono naršyklėje."
+  },
+  "news": {
+    "title": "Kas pasikeitė",
+    "releasedFor": "Išleista {{date}}, {{platforms}}",
+    "earlier": "Ankstesnės versijos"
+  },
+  "guides": {
+    "title": "Įdiegus",
+    "items": {
+      "connect": {
+        "title": "Prijunkite kompiuterį prie komandos",
+        "text": "Atidarykite Nessie Computer, nukopijuokite jo kodą ir įveskite jį į Nessie."
+      },
+      "computers": {
+        "title": "Kompiuteriai",
+        "text": "Ką agentai gali daryti kompiuteryje ir kaip jūs išlaikote kontrolę."
+      },
+      "models": {
+        "title": "Vietiniai DI modeliai",
+        "text": "Leiskite agentus DI modeliais, įdiegtais jūsų kompiuteryje."
+      },
+      "development": {
+        "title": "Programinės įrangos kūrimas",
+        "text": "CTO agentas rašo užduotis ir jas įgyvendina jūsų kompiuteriuose."
+      },
+      "folderSync": {
+        "title": "Aplankų sinchronizavimas",
+        "text": "Laikykite komandos dokumentus kompiuterio aplanke."
+      },
+      "hosting": {
+        "title": "Nessie savarankiška priegloba",
+        "text": "Įmonių klientai gali paleisti visą Nessie platformą savo serveriuose."
+      }
+    }
+  },
+  "verify": {
+    "title": "Patikrinkite atsisiuntimą",
+    "windows": "Windows diegimo programas pasirašė UnlikeOtherAI s.r.o.",
+    "mac": "Mac programas pasirašė UnlikeOtherAI s.r.o., o Apple jas patvirtino.",
+    "checksum": "Norėdami patys patikrinti failą, palyginkite jo SHA-256 kontrolinę sumą su čia nurodyta.",
+    "show": "Visi failai ir jų kontrolinės sumos",
+    "file": "Failas",
+    "size": "Dydis",
+    "sha256": "SHA-256 kontrolinė suma"
+  }
+}

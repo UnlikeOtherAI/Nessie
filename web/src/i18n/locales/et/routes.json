@@ -41,6 +41,7 @@
   "executors": "kaug-executorid",
   "executor-setup": "executor-paigaldus",
   "local-models": "kohalikud-mudelid",
+  "download": "allalaadimine",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "tingimused",

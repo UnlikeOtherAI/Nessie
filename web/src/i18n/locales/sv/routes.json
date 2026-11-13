@@ -41,6 +41,7 @@
   "executors": "fjarrexecutorer",
   "executor-setup": "installera-executor",
   "local-models": "lokala-modeller",
+  "download": "ladda-ner",
   "eu": "eu",
   "contact": "kontakt",
   "terms": "villkor",

@@ -41,6 +41,7 @@
   "executors": "feidhmitheoiri",
   "executor-setup": "feidhmitheoiri-suiteail",
   "local-models": "muinli-aitiula",
+  "download": "iosluchtaigh",
   "eu": "ae",
   "contact": "teagmhail",
   "terms": "tearmai",

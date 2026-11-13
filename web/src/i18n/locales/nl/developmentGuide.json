@@ -48,6 +48,7 @@
   "dev": {
     "title": "Bekijken en beantwoorden in Dev",
     "intro": "<strong>Dev</strong> toont het codewerk op elke computer die je kunt bereiken: werk dat agents zijn begonnen, en werk dat je zelf hebt gestart. Open een sessie om het gesprek te zien en, voor een gewoon opdrachtvenster, het live scherm ervan.",
+    "first": "Tot er een computer is verbonden, toont Dev één scherm dat dat zegt, met een knop naar <strong>Admin › Computers</strong>. Daar installeer je Nessie Computer en voeg je je machine toe.",
     "sections": "De lijst heeft vier onderdelen. <strong>Computers</strong> toont elke machine en hoeveel van je werk erop staat; open er een voor de metingen en, op je eigen computers, de limieten van Claude Code en Codex. <strong>Actieve sessies</strong> zijn wat draait, met alles wat eerst jou nodig heeft. <strong>Inactieve sessies</strong> en <strong>Afgeronde sessies</strong> starten ingeklapt.",
     "rollout": "Dev wordt in fasen uitgerold naar teams. Zie je het nog niet in je zijbalk, open dan <strong>Admin › Computers</strong>, kies de computer, en daarna <strong>Sessies → Bekijken</strong>: het is dezelfde pagina, met dezelfde knoppen."
   },

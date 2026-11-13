@@ -48,6 +48,7 @@
   "dev": {
     "title": "Amati dan jawab di Dev",
     "intro": "<strong>Dev</strong> mencantumkan pekerjaan pengodean di setiap komputer yang dapat Anda jangkau: pekerjaan yang dimulai agen, dan pekerjaan yang Anda mulai sendiri. Buka sebuah sesi untuk melihat percakapannya dan, untuk jendela perintah biasa, layarnya secara langsung.",
+    "first": "Sampai ada komputer yang terhubung, Dev menampilkan satu layar yang menyatakannya, dengan tombol ke <strong>Admin › Komputer</strong>. Di sana Anda memasang Nessie Computer dan menambahkan mesin Anda.",
     "sections": "Daftarnya memiliki empat bagian. <strong>Komputer</strong> menampilkan setiap mesin dan seberapa banyak pekerjaan Anda di dalamnya; buka salah satunya untuk pembacaannya dan, pada komputer Anda sendiri, batas Claude Code dan Codex. <strong>Sesi aktif</strong> berisi yang sedang berjalan, dengan apa pun yang membutuhkan Anda di urutan pertama. <strong>Sesi menganggur</strong> dan <strong>Sesi selesai</strong> dimulai dalam keadaan terlipat.",
     "rollout": "Dev sedang menjangkau tim secara bertahap. Jika Anda belum melihatnya di bilah sisi, buka <strong>Admin › Komputer</strong>, pilih komputernya, lalu <strong>Sesi → Amati</strong>: itu halaman yang sama, dengan tombol yang sama."
   },

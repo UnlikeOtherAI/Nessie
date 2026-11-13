@@ -74,7 +74,8 @@
     },
     "pricing": "Çmimet",
     "docs": "Dokumentacioni",
-    "why": "Pse Nessie"
+    "why": "Pse Nessie",
+    "download": "Shkarko"
   },
   "header": {
     "search": "Kërko",
@@ -107,7 +108,7 @@
       "people": "Njerëzit tuaj",
       "control": "Kontrolli",
       "pricing": "Çmimet",
-      "android": "Aplikacioni për Android"
+      "download": "Shkarko"
     },
     "solutions": {
       "title": "Zgjidhjet",

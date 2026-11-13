@@ -160,6 +160,24 @@ card's pointer targets, hover, click/tap destinations and keyboard navigation
 across desktop, tall desktop, tablet and phone viewports. This browser command
 never runs in CI. See [homepage team links](home-team-links/README.md).
 
+## Download page
+
+The website's download page offers what the public manifest lists. Its three
+decisions (which computer the visitor is on, what a manifest may say, what the
+top of the page offers) are in `web/test/download.test.ts`, run by
+`pnpm exec turbo run test --filter=@nessie/web`. The manifest's own rules and
+its agreement with the release workflows' asset names are
+`node --test scripts/downloads-manifest.test.mjs`, which CI runs. Look at the
+page locally at 1280 and 390 px as a Mac, a Windows, a Linux and a phone
+visitor; the user agent decides which it leads with. See
+[public downloads](../releasing.md#public-downloads).
+
+The guides that begin with installing an app (`/docs/executors`,
+`/docs/executor-setup`, `/docs/installation`) and the docs home's Computers
+section lead to the page with one card, drawn from the page registry
+(`web/src/pages/docs-card.tsx`). `web/test/download-doorways.test.tsx` renders
+them; run it locally with `pnpm --filter @nessie/web test:ui`.
+
 ## Protected credential-authority promotion
 
 GitHub board sources: [deployment credentials, issue workflow and history-import gates](github-board-sources.md)
@@ -402,6 +420,7 @@ See [executor focused gates](executor-focused-gates.md) and [Computers menu and 
 including the scoped saved-read `test:menu-loading` gate and local headless
 `test:e2e:computer-cache` reload/reconciliation journey.
 Dev's New session follows [Dev New session checks](focused-gates/dev-new-session.md).
+Dev before a computer is connected, and Failing CI before GitHub is, follow [setup flows](../standards/setup-flows.md): run the local headless `@nessie/admin test:e2e:setup-doorway` journey ([dashboard guide](computer-dashboard.md)).
 
 ## Folder sync
 
@@ -818,13 +837,18 @@ The run-billing origin gate and its checks: [conversation billing scope](focused
 
 Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
 with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
-`SignInSurface`, `AppDownloads` and the showcase directly, without an API or
-production bundle. It captures English and Czech at 1280 and 390 pixels and
-checks Mac architecture choices, More, runtime errors and horizontal overflow.
+`SignInSurface` and `SignedInTeamsList` directly, without an API or production
+bundle, one state per `?state=`: plain, teams, notice and adding. At 1280 and
+390 pixels it checks that the button is centred and nothing animates, where the
+footer's two links go, that the teams sit to the right of the button when wide
+and under it when narrow, that a team without an address is not a link, Czech,
+runtime errors and horizontal overflow.
 `LOGIN_HIERARCHY_SCREENSHOTS` selects the output directory; `CHROMIUM_PATH`
 selects an installed browser. This browser suite never runs in CI.
 For shared source changes also run Turbo lint/typecheck for
-`@nessie/sign-in-surface`, changed admin source ESLint and `pnpm lint:translations`.
+`@nessie/sign-in-surface`, the website's tests (`@nessie/web`, which own the
+shared team reader and list), changed admin source ESLint and
+`pnpm lint:translations`.
 
 ### Team rename from General settings
 

@@ -41,6 +41,7 @@
   "executors": "executor",
   "executor-setup": "installa-executor",
   "local-models": "modelli-locali",
+  "download": "scarica",
   "eu": "eu",
   "contact": "contatti",
   "terms": "termini",

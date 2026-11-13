@@ -64,11 +64,11 @@ try {
         ? `https://nessie.works/login?return=${encodeURIComponent(team.href)}#nessie-entry=synthetic-entry-${index}` : null }))
       await page.goto(origin, { waitUntil: 'domcontentloaded' })
       await page.locator('header').waitFor()
-      if (teams.length) await page.locator('.n-teams-entry').first().waitFor()
+      if (teams.length) await page.locator('.signin-team').first().waitFor()
       await page.evaluate(() => document.fonts.ready)
       if (teams.length) {
-        assert.equal(await page.locator('.n-teams-entry').first().getAttribute('href'), before ? teams[0].href : teams[0].entryHref)
-        assert.equal(await page.locator('.n-teams-entry').nth(1).getAttribute('href'), before ? teams[1].href : teams[1].entryHref)
+        assert.equal(await page.locator('.signin-team').first().getAttribute('href'), before ? teams[0].href : teams[0].entryHref)
+        assert.equal(await page.locator('.signin-team').nth(1).getAttribute('href'), before ? teams[1].href : teams[1].entryHref)
       }
       if (!before) assert.equal(await page.locator('a[href*="app.nessie.works"]').count(), 0)
       await page.screenshot({ path: resolve(output, `${state}-${width}.png`) })

@@ -211,6 +211,11 @@
       "navLabel": "Múnlaí AI ar do ríomhairí",
       "title": "Múnlaí AI ar do ríomhairí féin",
       "summary": "Rith gníomhaire ar do phlean Codex nó Claude Code féin, nó ar mhúnla a óstálann tú le Ollama nó freastalaí eile atá comhoiriúnach le OpenAI."
+    },
+    "download": {
+      "navLabel": "Íosluchtaigh",
+      "title": "Íosluchtaigh Nessie",
+      "summary": "Aip Nessie do Mac agus Windows, agus Nessie Computer, a ligeann do ghníomhairí oibriú ar ríomhaire a roghnaíonn tú."
     }
   }
 }

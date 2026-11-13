@@ -48,6 +48,7 @@
   "dev": {
     "title": "Araw u wieġeb f’Dev",
     "intro": "<strong>Dev</strong> jelenka x-xogħol tal-kodifikazzjoni fuq kull kompjuter li tista’ tilħaq: ix-xogħol li l-aġenti bdew, u x-xogħol li int bdejt stess. Iftaħ sessjoni biex tara l-konversazzjoni tagħha u, għal tieqa tal-kmandi sempliċi, l-iskrin ħaj tagħha.",
+    "first": "Sakemm jiġi konness kompjuter, Dev juri skrin wieħed li jgħid dan, b’buttuna għal <strong>Amministrazzjoni › Kompjuters</strong>. Hemm tinstalla Nessie Computer u żżid il-magna tiegħek.",
     "sections": "Il-lista għandha erba’ partijiet. <strong>Kompjuters</strong> juri kull magna u kemm mix-xogħol tiegħek hemm; iftaħ waħda għall-qari tagħha u, fuq il-kompjuters tiegħek stess, il-limiti ta’ Claude Code u Codex. <strong>Sessjonijiet attivi</strong> huwa dak li qed jaħdem, b’kull ħaġa li teħtieġek l-ewwel. <strong>Sessjonijiet bla attività</strong> u <strong>Sessjonijiet lesti</strong> jibdew magħluqin.",
     "rollout": "Dev qed jasal lit-timijiet b’fażijiet. Jekk għadek ma tarhx fil-menu tax-xellug, iftaħ <strong>Amministrazzjoni › Kompjuters</strong>, agħżel il-kompjuter, imbagħad <strong>Sessjonijiet → Osserva</strong>: hija l-istess paġna, bl-istess buttuni."
   },

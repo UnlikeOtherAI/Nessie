@@ -144,7 +144,7 @@ test('a fenced startup beside a usable bearer shows the sign-in screen and says 
     assert.equal(firstStates[0], 'unauthenticated')
     assert.equal(container.querySelector('output')?.textContent, 'unauthenticated')
     assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.deviceSignedOut))
-    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.signInOrSignUp))
+    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.getIn))
 
     // The fence held: nothing was restored and no refresh cookie was spent.
     assert.deepEqual(sessionRequests, [])

@@ -68,6 +68,7 @@ export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, by
           [`/api/threads/${active.id}/thinking`]: { runs: [] },
           [`/api/agents/${agents[0].id}/conversations`]: [active],
           '/api/executor-leases': [],
+          '/api/agents/retired-identities': [],
         }
         if (Object.hasOwn(readbacks, path)) {
           response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })

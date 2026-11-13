@@ -71,14 +71,14 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     const loadHome = async () => {
       await page.goto(origin)
-      await page.locator('.n-teams-entry').last().waitFor()
+      await page.locator('.signin-team').last().waitFor()
       await page.evaluate(() => document.fonts.ready)
     }
     await loadHome()
     await page.screenshot({ path: resolve(shots, `${name}-teams.png`), animations: 'disabled' })
     const blocked = []
     for (let i = 0; i < teams.length; i += 1) {
-      const link = page.locator('.n-teams-entry').nth(i)
+      const link = page.locator('.signin-team').nth(i)
       await link.scrollIntoViewIfNeeded()
       const rect = await link.boundingBox()
       assert.ok(rect && rect.height >= 44 && rect.width >= 44)
@@ -94,7 +94,7 @@ try {
         }
       }
     }
-    const last = page.locator('.n-teams-entry').last()
+    const last = page.locator('.signin-team').last()
     const lastRect = await last.boundingBox()
     await page.mouse.move(lastRect.x + lastRect.width / 2, lastRect.y + lastRect.height / 2)
     await page.screenshot({ path: resolve(shots, `${name}-last-card-hover.png`), animations: 'disabled' })
@@ -109,7 +109,7 @@ try {
     if (!captureBefore) {
       for (let i = 0; i < teams.length; i += 1) {
         await loadHome()
-        const link = page.locator('.n-teams-entry').nth(i)
+        const link = page.locator('.signin-team').nth(i)
         if (viewport.width === 390) await link.tap()
         else await link.click()
         await page.getByRole('heading', { name: `Opened ${teams[i].label}` }).waitFor()

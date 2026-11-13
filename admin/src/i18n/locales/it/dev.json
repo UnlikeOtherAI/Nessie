@@ -40,10 +40,7 @@
     "pickBody": "Scegline uno nell'elenco per seguirlo dal vivo.",
     "nothing": "Al momento non è in corso nulla",
     "nothingBody": "Il lavoro compare qui appena un agente avvia Claude Code, Codex o una finestra dei comandi su un computer che puoi raggiungere — e lo stesso vale per il lavoro che avvii tu.",
-    "browse": "Scegli una sessione",
-    "connect": "Collega un computer",
-    "connectTitle": "Collega un computer",
-    "connectBody": "Visualizza il lavoro di Claude Code, Codex e del terminale su un computer collegato."
+    "browse": "Scegli una sessione"
   },
   "watch": {
     "back": "Torna a Dev",
@@ -336,7 +333,6 @@
       "autoPercentUsed": "Modelli Cursor",
       "apiPercentUsed": "Altri modelli"
     },
-    "connectBody": "Visualizza CPU, memoria e disco di ogni computer e le quote rimanenti dei tuoi piani Claude, Codex e altri servizi IA.",
     "accessDenied": "Non hai accesso alle letture di {{computers}}.",
     "readingsFailed": "Impossibile caricare le letture di {{computers}}.",
     "accountsDenied": "Non hai accesso a questi dati degli account.",
@@ -349,12 +345,10 @@
     "accountUnnamed": "Nome dell’account non disponibile",
     "accountUnknown": "Account sconosciuto · mostrato per computer",
     "windowResetsIn": "{{window}} · ripristino tra",
-    "accountReadFailed": "Impossibile leggere i limiti di {{program}} su {{computer}}. Accedi su quel computer e riprova.",
-    "connectTitle": "Connetti un computer per vedere le sue letture"
+    "accountReadFailed": "Impossibile leggere i limiti di {{program}} su {{computer}}. Accedi su quel computer e riprova."
   },
   "ciPage": {
     "connectTitle": "Segui i controlli di GitHub",
-    "connect": "Basta collegare GitHub",
     "connectDescription": "Collega GitHub per questo team, poi scegli i repository da seguire.",
     "manageConnection": "Gestisci connessione GitHub",
     "reconnect": "Ricollega GitHub per questo team per vedere le pull request con controlli non riusciti.",
@@ -426,5 +420,10 @@
       "not_started": "Codex non è partito. Il tuo assistente personale spiega perché nella sua conversazione.",
       "other": "Codex non è partito. Il tuo assistente personale spiega perché nella sua conversazione."
     }
+  },
+  "doorway": {
+    "title": "Collega un computer per usare Dev",
+    "body": "Dev mostra il lavoro di programmazione in corso sulle tue macchine: sessioni di Claude Code, Codex e terminale, con quanto è occupata ogni macchina e quanto resta dei tuoi piani IA. Per comparire qui, una macchina ha bisogno di Nessie Computer: una piccola app che installi sul tuo Mac, PC o macchina Linux e colleghi a questo team.",
+    "guide": "Come funziona Nessie Computer"
   }
 }

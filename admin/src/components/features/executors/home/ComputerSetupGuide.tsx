@@ -1,11 +1,14 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { Icon } from '../../../primitives/icons'
+import { GuideLink } from '../../../shared/GuideLink'
 import { SetupStep } from '../../../shared/SetupStep'
+import { COMPUTER_SETUP_GUIDE_URL } from './computer-downloads'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
-import { MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
+import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { InstallTerminal } from './InstallTerminal'
+import { NESSIE_COMPUTER_DEFAULT_SERVER } from './OpenNessieComputer'
 
 type ComputerSetupGuideProps = {
   manifest: DownloadsManifest
@@ -34,9 +37,15 @@ export const ComputerSetupGuide = ({
   const visitorOs = shell.kind === 'web' ? shell.visitorOs : shell.os
   const hasTerminal = publishedTerminalChannels(manifest).length > 0
   const downloads = (
-    <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
-      <MacDownloadTile target={manifest.macos} thisComputer={!inDesktop && visitorOs === 'macos'} />
-      <WindowsDownloadTile target={manifest.windows} thisComputer={!inDesktop && visitorOs === 'windows'} />
+    <div className="grid gap-4">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
+        <MacDownloadTile target={manifest.macos} thisComputer={!inDesktop && visitorOs === 'macos'} />
+        <WindowsDownloadTile target={manifest.windows} thisComputer={!inDesktop && visitorOs === 'windows'} />
+      </div>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <AllDownloadsLink />
+        <GuideLink href={COMPUTER_SETUP_GUIDE_URL} testId="computer-setup-guide-link">{t('add.installed.guide')}</GuideLink>
+      </div>
     </div>
   )
   return (
@@ -91,12 +100,22 @@ export const ComputerSetupGuide = ({
       </SetupStep>
 
       <SetupStep number={2} testId="computer-setup-step-2" title={t('steps.connect')}>
-        <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]">
-          <Trans
-            components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
-            i18nKey="connectRow.body"
-            ns="computersHome"
-          />
+        <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
+          <Trans components={{ strong }} i18nKey="connectRow.body" ns="computersHome" />
+        </p>
+        {/* Nessie Computer asks Nessie's own server unless told otherwise; only another server needs typing. */}
+        {nessieAddress === NESSIE_COMPUTER_DEFAULT_SERVER ? null : (
+          <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]" data-testid="computer-setup-own-server">
+            <Trans
+              components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
+              i18nKey="connectRow.ownServer"
+              ns="computersHome"
+            />
+          </p>
+        )}
+        {/* The command ships with every install, so it is said wherever the code is asked for. */}
+        <p className="text-xs text-[color:var(--tx3)]">
+          <Trans components={{ code: <code className="font-mono" /> }} i18nKey="add.code.cli" ns="computersHome" />
         </p>
         <div>
           <button className="admin-button admin-button-primary" onClick={onAddComputer} type="button">

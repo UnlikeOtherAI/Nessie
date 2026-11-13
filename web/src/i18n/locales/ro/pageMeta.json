@@ -211,6 +211,11 @@
       "navLabel": "Modele AI pe computerele tale",
       "title": "Modele AI pe propriile computere",
       "summary": "Rulează un agent pe Codex sau Claude Code cu propriul abonament ori pe un model găzduit cu Ollama sau alt server compatibil cu OpenAI."
+    },
+    "download": {
+      "navLabel": "Descărcare",
+      "title": "Descărcați Nessie",
+      "summary": "Aplicația Nessie pentru Mac și Windows, precum și Nessie Computer, care le permite agenților dvs. să lucreze pe un calculator pe care îl alegeți."
     }
   }
 }

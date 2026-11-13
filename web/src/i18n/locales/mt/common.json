@@ -74,7 +74,8 @@
     },
     "pricing": "Prezzijiet",
     "docs": "Dokumentazzjoni",
-    "why": "Għaliex Nessie"
+    "why": "Għaliex Nessie",
+    "download": "Niżżel"
   },
   "header": {
     "search": "Fittex",
@@ -107,7 +108,7 @@
       "people": "In-nies tiegħek",
       "control": "Kontroll",
       "pricing": "Prezzijiet",
-      "android": "App għal Android"
+      "download": "Niżżel"
     },
     "solutions": {
       "title": "Soluzzjonijiet",

@@ -48,6 +48,7 @@
   "dev": {
     "title": "Fylgstu með og svaraðu í Þróun",
     "intro": "<strong>Þróun</strong> listar forritunarvinnuna á hverri tölvu sem þú nærð til: vinnu sem umboðsmenn hafa ræst, og vinnu sem þú hefur ræst handvirkt. Opnaðu setu til að sjá samtal hennar og, fyrir venjulegan skipanagluggann, lifandi skjáinn hennar.",
+    "first": "Þar til tölva hefur verið tengd sýnir Þróun einn skjá sem segir það, með hnappi yfir í <strong>Stjórnun › Tölvur</strong>. Þar seturðu upp Nessie Computer og bætir vélinni þinni við.",
     "sections": "Listinn hefur fjóra hluta. <strong>Tölvur</strong> sýnir hverja vél og hversu mikið af vinnu þinni er á henni; opnaðu hana fyrir mælingar hennar og, á þínum eigin tölvum, mörk Claude Code og Codex. <strong>Virkar setur</strong> sýnir það sem er í gangi, með öllu sem þarfnast þín fyrst. <strong>Aðgerðalausar setur</strong> og <strong>Lokið setur</strong> byrja samanfelldar.",
     "rollout": "Þróun er að berast til teyma í áföngum. Ef þú sérð hana ekki í hliðarstikunni ennþá skaltu opna <strong>Stjórnun › Tölvur</strong>, velja tölvuna og síðan <strong>Setur → Fylgjast með</strong>: það er sama síðan, með sömu hnöppum."
   },

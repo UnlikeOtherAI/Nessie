@@ -1,15 +1,12 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { faArrowRight, faGlobe } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { SsoIntentSchema } from '@nessie/schemas'
-import {
-  AppDownloads, SignInShowcase, SignInSurface, SIGN_IN_SHOWCASE_SLIDES,
-  type AppDownloadsCopy, type ShowcaseSlide,
-} from '@nessie/sign-in-surface'
+import { SignInSurface } from '@nessie/sign-in-surface'
 import { useRedirect } from '../navigation/redirect'
 import { useConsumedIntents } from '../navigation/intent'
 import { signInContinuationOf } from '../navigation/sign-in-continuation'
@@ -18,7 +15,6 @@ import { fieldErrorAria, renderFieldError } from '../components/shared/FormField
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
 import { useEnterpriseBrowserEntry } from '../facades/auth/enterprise-browser-entry'
-import { LANGUAGES, type Language } from '../i18n/languages'
 import { getBaseUrl } from '../lib/api-client'
 import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
@@ -27,10 +23,10 @@ import { loadStoredAccountSlot } from '../lib/storage'
 import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
 import { useAuthSession } from '../providers/AuthSessionProvider'
-import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
 import type { SignedOutReason } from '../providers/session-startup'
-import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
+import { LoginFooterLinks, LoginLanguageControl } from './login/LoginFooter'
+import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
 import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
 
@@ -60,7 +56,6 @@ const hasAddAccountIntent = (search: string): boolean =>
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
   const { t: tCommon } = useTranslation('common')
-  const { language, setLanguage } = useLocalization()
   const navigate = useOpenRoute()
   const location = useLocation()
   const entryIntent = useConsumedIntents(LOGIN_ENTRY_INTENTS)
@@ -99,7 +94,6 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const showMobileSessionImport = sessionState === 'unauthenticated' && !enterpriseEntry && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
   // Someone already inside the desktop or mobile shell has the app. That app is
@@ -107,6 +101,15 @@ export const LoginPage = () => {
   // on the first screen as an unfinished app (guideline 2.2).
   const insideAppShell = isDesktopApp() || isReactNativeWebView()
   const showDownloads = !insideAppShell
+  // Already signed in somewhere on this browser: the teams to go back to, or
+  // the accounts to continue as. An organisation's link, an invitation and a
+  // team choice each name their own destination, so they list nothing else.
+  const aside = useSignedInAside({
+    accountsEnabled: sessionState === 'unauthenticated' && !enterpriseEntry,
+    // The ended sign-in's slot is kept beside the cleared bearer.
+    hiddenSlot: refused ? loadStoredAccountSlot() : undefined,
+    teamsEnabled: !insideAppShell && !enterpriseEntry && !refused && !invitation && !choosingTeam,
+  })
 
   // The API only advertises a `local-bootstrap` provider when running in local
   // mode. Internal email/password + dev login are therefore local-only; in
@@ -254,40 +257,14 @@ export const LoginPage = () => {
     'membership-ended': t('login.membershipEnded'),
   }
 
-  const downloadCopy: AppDownloadsCopy = {
-    heading: t('downloads.heading'),
-    more: t('downloads.more'),
-    androidDetail: t('downloads.androidDetail'),
-    comingSoon: t('downloads.comingSoon'),
-    iphoneAndIpad: t('downloads.iphoneAndIpad'),
-    appleSilicon: t('downloads.appleSilicon'),
-    intel: t('downloads.intel'),
-    windowsDetail: t('downloads.windowsDetail'),
-    macM1AndLater: t('downloads.macM1AndLater'),
-    intelProcessors: t('downloads.intelProcessors'),
-    executorLabel: t('downloads.executorLabel'),
-    executorNote: t('downloads.executorNote'),
-    releases: t('downloads.releases'),
-  }
-
-  // The replays stay in English inside their window; the title and the line
-  // under each are translated.
-  const showcaseSlides: ShowcaseSlide[] = SIGN_IN_SHOWCASE_SLIDES.map((slide) => ({
-    ...slide,
-    body: t(`showcase.${slide.id}.body`),
-    title: t(`showcase.${slide.id}.title`),
-  }))
-
   return (
     <>
       <SignInSurface
-        after={showDownloads ? <AppDownloads copy={downloadCopy} /> : null}
-        badge={insideAppShell ? null : t('surface.badge')}
-        // Clear the floating session-import control in the mobile WebView so it
-        // never covers the last row of the column.
-        columnStyle={showMobileSessionImport ? {
-          paddingBottom: 'calc(3.5rem + env(safe-area-inset-bottom, 0px))',
-        } : undefined}
+        aside={aside}
+        footerLabel={t('footer.label')}
+        // The mobile shell opens no outside page, so it has no link to offer.
+        footerLinks={isReactNativeWebView() ? undefined : <LoginFooterLinks showDownloads={showDownloads} />}
+        languageControl={<LoginLanguageControl />}
         logo={(
           <img
             alt=""
@@ -300,37 +277,14 @@ export const LoginPage = () => {
             src={`${getBaseUrl()}/api/brand/logo`}
           />
         )}
-        languageControl={(
-          <label className="signin-language">
-            <FontAwesomeIcon aria-hidden="true" icon={faGlobe} />
-            <select
-              aria-label={t('login.language')}
-              className="signin-language-select"
-              onChange={(event) => {
-                const next = event.target.value as Language
-                setLanguage(next)
-              }}
-              value={language}
-            >
-              {LANGUAGES.map((option) => (
-                <option key={option.code} value={option.code}>
-                  {option.nativeName}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         productName="Nessie"
+        // The session import below floats in the bottom-right corner, over the
+        // footer's band: the footer ends before it, in a browser and in a shell.
+        reserveCornerControl={!enterpriseEntry}
         reserveWindowControls={isDesktopApp()}
-        showcase={<SignInShowcase
-          slides={showcaseSlides}
-          slidesLabel={t('showcase.slidesLabel')}
-        />}
         signInLabel={t('surface.signInRegion')}
         title={addingAccount ? t('accounts.addTitle') : t('surface.title')}
-        lede={addingAccount && me
-          ? t('accounts.addLede', { email: me.user.email })
-          : t('surface.lede')}
+        lede={addingAccount && me ? t('accounts.addLede', { email: me.user.email }) : undefined}
       >
         {signedOutReason ? (
           <p className="signin-notice mb-4" role="status">{signedOutNotes[signedOutReason]}</p>
@@ -359,7 +313,7 @@ export const LoginPage = () => {
             >
               {isSubmitting ? t('login.signingIn')
                 : ssoProviders.length === 1 && provider.type === 'uoa' && !enterpriseEntry && !addingAccount
-                  ? t('login.signInOrSignUp') : provider.label}
+                  ? t('login.getIn') : provider.label}
               <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faArrowRight} />
             </button>
           ))
@@ -399,12 +353,6 @@ export const LoginPage = () => {
             </Link>
           </p>
         ) : null}
-
-        <SignedInAccountsChooser
-          enabled={sessionState === 'unauthenticated' && !enterpriseEntry}
-          // The ended sign-in's slot is kept beside the cleared bearer.
-          hiddenSlot={refused ? loadStoredAccountSlot() : undefined}
-        />
 
         {showWindowsSessionImport && !enterpriseEntry ? (
           <div className="signin-section">

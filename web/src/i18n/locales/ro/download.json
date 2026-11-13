@@ -1,0 +1,89 @@
+{
+  "download": "Descărcați",
+  "comingSoon": "În curând",
+  "fileMeta": "Versiunea {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versiunea {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone și iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Se caută cea mai recentă versiune…",
+    "failed": "Lista de descărcări nu s-a încărcat. Verificați conexiunea și încercați din nou.",
+    "retry": "Încercați din nou",
+    "downloadFor": "Descărcați Nessie pentru {{platform}}",
+    "alsoFor": "Disponibil și pentru {{platform}}",
+    "notYet": "Nessie pentru {{platform}} nu a apărut încă. Până atunci, Nessie funcționează în browserul dvs.",
+    "browser": "Deschideți Nessie în browser",
+    "linux": "Nu există o aplicație Nessie pentru Linux. Nessie funcționează în browser, iar Nessie Computer se instalează din terminal.",
+    "linuxGuide": "Cum instalați Nessie Computer pe Linux",
+    "phone": "Nessie pentru iPhone, iPad și Android nu a apărut încă. Până atunci, Nessie funcționează în browser."
+  },
+  "desktop": {
+    "tag": "Aplicația în care lucrați",
+    "text": "Conversațiile echipei dvs., agenții, documentele și tablourile, într-o fereastră proprie. Poate permite și agenților dvs. să lucreze pe calculatorul pe care este instalată, astfel încât acel calculator nu are nevoie de Nessie Computer.",
+    "msi": "MSI pentru instalarea în toată compania"
+  },
+  "computer": {
+    "tag": "Permite agenților să lucreze pe un calculator",
+    "text": "O aplicație pentru orice calculator pe care doriți să lucreze agenții dvs., inclusiv unul la care nu stă nimeni. Agenții pot rula comenzi, pot folosi aplicațiile și fișierele de pe el și pot rula modele AI. Dvs. decideți ce echipe îl pot folosi și îl puteți pune în pauză oricând.",
+    "linuxText": "Se instalează din terminal pe Debian, Ubuntu, Fedora și sisteme asemănătoare.",
+    "linuxGuide": "Instrucțiuni de instalare pentru Linux",
+    "guide": "Cum configurați Nessie Computer"
+  },
+  "mobile": {
+    "title": "Pe telefon sau tabletă",
+    "text": "Aplicațiile pentru iPhone, iPad și Android sunt în pregătire. Până atunci, conectați-vă la Nessie în browserul telefonului."
+  },
+  "news": {
+    "title": "Ce s-a schimbat",
+    "releasedFor": "{{date}}, pentru {{platforms}}",
+    "earlier": "Versiuni anterioare"
+  },
+  "guides": {
+    "title": "După instalare",
+    "items": {
+      "connect": {
+        "title": "Conectați un calculator la echipa dvs.",
+        "text": "Deschideți Nessie Computer, copiați codul și introduceți-l în Nessie."
+      },
+      "computers": {
+        "title": "Calculatoare",
+        "text": "Ce pot face agenții pe un calculator și cum rămâneți în control asupra lui."
+      },
+      "models": {
+        "title": "Modele AI locale",
+        "text": "Rulați agenți pe modelele AI instalate pe propriul calculator."
+      },
+      "development": {
+        "title": "Dezvoltare software",
+        "text": "Un agent CTO scrie tichetele și le construiește pe calculatoarele dvs."
+      },
+      "folderSync": {
+        "title": "Sincronizare de dosare",
+        "text": "Păstrați documentele echipei într-un dosar pe calculatorul dvs."
+      },
+      "hosting": {
+        "title": "Găzduirea Nessie pe cont propriu",
+        "text": "Clienții enterprise pot rula întreaga platformă Nessie pe propriile servere."
+      }
+    }
+  },
+  "verify": {
+    "title": "Verificați o descărcare",
+    "windows": "Programele de instalare pentru Windows sunt semnate de UnlikeOtherAI s.r.o.",
+    "mac": "Aplicațiile pentru Mac sunt semnate de UnlikeOtherAI s.r.o. și notarizate de Apple.",
+    "checksum": "Pentru a verifica singur un fișier, comparați suma sa de control SHA-256 cu cea indicată aici.",
+    "show": "Toate fișierele și sumele lor de control",
+    "file": "Fișier",
+    "size": "Dimensiune",
+    "sha256": "Sumă de control SHA-256"
+  }
+}
