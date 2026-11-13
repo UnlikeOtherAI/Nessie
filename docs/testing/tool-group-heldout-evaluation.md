@@ -93,7 +93,7 @@ Vercel `anthropic/claude-haiku-5.5` through `openai-compatible`.
 
 Run the focused `test:tool-groups` Turbo gate on the integrated candidate with
 `DATABASE_URL` exported. `tool-group-heldout.test.ts` checks all 104 new prompts,
-one-to-one pairing, all declared category/dynamic groups, exact task literals,
+one-to-one pairing, all callable builtin categories and modeled dynamic groups, exact task literals,
 golden-name/rubric leakage, distinctness and the shared intercepted prompt path.
 `tool-group-suites.test.ts` additionally checks 312 distinct selectors,
 one repeat, exact model routes, separate bank identities, setup/hash binding
@@ -102,6 +102,10 @@ inference activity. It also checks core-manifest parity, strict API projection,
 caller-mutation isolation and the finite eight-call bound. These fixtures use
 scripted inference and placeholder rubric metadata; the root composition must
 provide the actual frozen rubric before campaign admission.
+
+Access-only coding-session permissions do not enter either frozen case bank.
+The fixture has no grants that would expose the dynamic session adapters; the
+paired discovery gate checks that permission entries cannot load as tools.
 
 Live held-out execution belongs to the root coordinator after readiness and
 canonical spending admission. New campaign identity alone does not authorize

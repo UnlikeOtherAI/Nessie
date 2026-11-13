@@ -75,7 +75,7 @@
     "test:local-cli-engines": "node --test --test-concurrency=1 --import tsx src/run/execute/local-cli-engine.test.ts src/run/execute/local-inference-dispatch.test.ts",
     "eval:product-awareness": "tsx test-harness/product-awareness-live.ts",
     "test:todo-source-admission": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-todo-disclosure.test.ts src/run/execute/agent-todo-scope.test.ts src/run/execute/memory.test.ts src/run/pa-tools/personal-todos.test.ts test/db/project-write-recall.test.ts",
-    "test:tool-groups": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p test-harness/tool-group-evaluation/tsconfig.json && node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-matrix.test.ts src/run/tool-discovery-inventory.test.ts src/run/tool-catalog-adapter.test.ts test/tool-group-scoring.test.ts test/tool-group-heldout.test.ts test/tool-group-suites.test.ts test/web-discovery.test.ts",
+    "test:tool-groups": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p test-harness/tool-group-evaluation/tsconfig.typecheck.json && node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-matrix.test.ts src/run/tool-discovery-inventory.test.ts src/run/tool-catalog-adapter.test.ts test/tool-group-scoring.test.ts test/tool-group-heldout.test.ts test/tool-group-suites.test.ts test/web-discovery.test.ts",
     "eval:tool-groups": "tsx test-harness/tool-group-evaluation/run.ts",
     "eval:tool-group-matrix": "tsx test-harness/tool-group-evaluation/matrix.ts",
     "eval:conversation-actions": "tsx test-harness/conversation-actions-live.ts",

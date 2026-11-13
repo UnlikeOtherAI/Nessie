@@ -224,3 +224,33 @@ The delivery commit adds this record to the tested source. Logs, scripts and
 source bundles remain outside the worktree under Maxis's
 `nessie-verification/pr1670-20261112/worker-tool-fixtures` and
 `worker-tool-fixtures-final` directories.
+
+## 13 November 2026: callable discovery coverage
+
+The worker-unit leg on `85276d6` passed 2,989 cases and failed two category
+coverage assertions. They compared the callable discovery fixture with the
+whole Access vocabulary, which now includes coding-session permission entries.
+Both banks now require every callable builtin category and every actual
+synthetic catalog group. A regression checks that coding-session permission
+entries cannot load as tools without the granted dynamic adapters. The frozen
+case banks, prompts, catalog and production authorization are unchanged.
+
+The focused harness initially exceeded the 5 GiB compiler cap because its
+configuration followed dependency source instead of built declarations. Its
+separate `tsconfig.typecheck.json` now inherits the existing worker declaration
+map. The boundary regression resolves that harness's dependencies and checks
+that its ordinary runtime configuration still imports implementations.
+
+On Maxis, snapshot `6e9726a3cfdc8315039ecfa53836ae5654caa059` passed all 89
+worker and 51 runtime `test:tool-groups` cases without skips. All 114 scoped
+lint, typecheck, build and test tasks passed, with 108 cache hits. The declaration
+gate passed 821 tests without skips and all 44 tasks, with 42 cache hits.
+Fixture lint passed. A cold Node 22.23.5 harness compile passed with the same
+5 GiB cap and reported 3,541,168 KiB of memory used. The supported evaluation CLI
+plan was exercised by the focused gate without inference or real tool effects.
+No new browser, installed-native, provider or production acceptance is claimed.
+
+The delivery commit adds this record to the tested source. Logs, scripts,
+compiler diagnostics and source bundles remain outside the worktree under
+Maxis's `nessie-verification/pr1670-20261112/worker-catalog-coverage` and
+`worker-catalog-coverage-final` directories.
