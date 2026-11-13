@@ -22,16 +22,14 @@ export const NativeDictationControls = () => {
     try { await localDictationRequest({ action, shortcut }) }
     catch { setFailed(action === 'shortcut' ? 'shortcut' : 'native') }
   }
-  return <div className="grid gap-3">
+  return <div className="grid gap-3 border-t border-[var(--sep)] pt-4">
     {isDesktopApp() ? <>
       <label htmlFor="dictation-shortcut">{t('child.voice.local.shortcut')}</label>
-      <div className="flex flex-wrap gap-2">
-        <input id="dictation-shortcut" className="admin-input" value={shortcut}
-          onChange={(event) => setShortcut(event.target.value)} maxLength={100} />
-        <button type="button" className="admin-button admin-button-secondary" onClick={() => void act('shortcut')}>
-          {t('child.voice.local.saveShortcut')}</button>
-      </div>
-      <p>{t('child.voice.local.shortcutHelp')}</p>
+      <input id="dictation-shortcut" className="admin-input" value={shortcut}
+        aria-describedby="dictation-shortcut-help" onChange={(event) => setShortcut(event.target.value)} maxLength={100} />
+      <p id="dictation-shortcut-help">{t('child.voice.local.shortcutHelp')}</p>
+      <button type="button" className="admin-button admin-button-secondary justify-self-start" onClick={() => void act('shortcut')}>
+        {t('child.voice.local.saveShortcut')}</button>
     </> : null}
     <button type="button" className="admin-button admin-button-secondary justify-self-start" onClick={() => void act('open')}>
       {t('child.voice.local.openNative')}</button>

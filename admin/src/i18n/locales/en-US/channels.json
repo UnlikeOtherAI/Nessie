@@ -896,7 +896,7 @@
         "endpointLabel": "Apps send audio to:",
         "done": "Done",
         "openNative": "Open dictation and history",
-        "shortcut": "Global shortcut",
+        "shortcut": "Shortcut to dictate from any app",
         "saveShortcut": "Save shortcut",
         "shortcutHelp": "Include a letter, number or Space with modifiers. Control+Shift alone is not supported.",
         "shortcutFailed": "That shortcut could not be registered. Include a letter, number or Space and choose a combination another app is not using.",

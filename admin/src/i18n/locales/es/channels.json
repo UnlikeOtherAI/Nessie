@@ -896,7 +896,7 @@
         "endpointLabel": "Las aplicaciones envían audio a:",
         "done": "Listo",
         "openNative": "Abrir dictado e historial",
-        "shortcut": "Atajo global",
+        "shortcut": "Atajo para dictar desde cualquier aplicación",
         "saveShortcut": "Guardar atajo",
         "shortcutHelp": "Añade una letra, un número o Espacio a los modificadores. Control+Shift solo no es compatible.",
         "shortcutFailed": "No se pudo registrar ese atajo. Incluye una letra, un número o Espacio y elige una combinación que no use otra app.",

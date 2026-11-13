@@ -39,6 +39,13 @@ one; registration failure preserves the working binding. The shortcut is a
 local preference. Windows RegisterHotKey requires a virtual key as well as
 modifiers, so the current registration adapter rejects modifier-only shortcuts.
 This does not claim modifier-only shortcuts are impossible with other APIs.
+If the OS refuses a shortcut, the native window asks the person to choose and
+save another combination. A shortcut conflict is distinct from a microphone or
+model error. Successful history copying remains visible until the next action;
+failed clipboard writes keep their error and never report success.
+The standalone window uses system light/dark colours and explicit control
+styles without importing the hosted admin. Checkbox labels stay beside their
+controls, shortcut guidance precedes Save, and empty history disables Delete.
 
 The local desktop surface is bundled HTML in a native window, independent of
 the network. Only its exact native origin and window label can call its local
@@ -115,6 +122,7 @@ and the overall twenty-image limit.
 | Maxis, Windows 11 | `448a6ab12b`, C++ CTest and Rust tests | Passed SQLite concurrency, retention, session invalidation and late callback success/failure regressions. |
 | Maxis, Windows 11 | `448a6ab12b`, real public model | Fresh immutable mirror download and recognition passed (284 ms for the public sample). Local API authentication, origin/host, PCM/body limits and disabled-model refusal passed. |
 | Maxis, Windows 11 | `feb148cdc1`, standalone build/controller and DOM fixture | Standalone executable compiled. Native controller test passed for a controlled microphone failure; bundled UI fixture showed 35% then 75% download progress and persistent failure feedback. These are controlled tests, not Windows UI acceptance. |
+| Maxis, Windows 11 | Standalone candidate SHA-256 `c7b70149ab61e830db0015da1d0cbbe291c558676c15e9e628ce0cfdfbdfde7c` | Actual native window exercised through its WebView: invalid shortcut rejected, alternate shortcut saved after the default conflicted, fresh model download reached ready, progress survived WebView reload, sharing started/stopped, enable/disable and history retention saved. Native microphone capture started and cancelled. A public sample sent to this app’s API appeared in history; copying and deleting it completed through the UI. No physical shortcut or speech insertion claim. |
 | Maxis, Windows 11 | `9f5bdf5ff0`, TypeScript and production JS | All 36 selected admin/mobile/standalone typecheck and capture tasks passed, including five async capture fixtures. Standalone Android production Hermes export passed (642 modules, about 2 MB). |
 | dictator, macOS | Core and standalone desktop | CTest and Rust checks passed. The actual public model/API path passed before session-token changes (about 0.9 seconds for the public sample); Windows above separately exercised the token-aware core. |
 | dictator, macOS | `9f5bdf5ff0`, standalone iOS simulator app and embedded keyboard | `xcodebuild` passed with the shared C++/SQLite module and keyboard extension. No physical phone inference or keyboard insertion was tested. |
@@ -126,8 +134,18 @@ CUA explicitly refused access to `com.apple.UserNotificationCenter` at the
 microphone permission prompt. That restriction was preserved. Later controlled
 CUA shortcut presses did not deliver a global callback; no physical hotkey,
 microphone-to-target insertion or global-error UI acceptance is claimed. Windows
-GUI, physical iOS/Android microphones, keyboard app handoff/return/insertion,
+speech-to-target insertion, physical iOS/Android microphones, keyboard app handoff/return/insertion,
 retention-off clipboard return and offline device restart remain acceptance
 items. The earlier disabled T3 device tools were not bypassed. No installed app
 was overwritten, no signing identity was changed and no installer download link
 was added. The parent owns final visual review and release qualification.
+
+## Interface revision
+
+The first standalone utility window is not the accepted product design. The
+requested redesign will use verified Wispr Flow screenshots and a separate map
+of advertised features. Keep the free local engine, SQLite ownership, desktop
+API, bundled/standalone targets and platform permission limits intact. Reference
+screenshots belong in review evidence, never in the repository. No public
+standalone download or final PR is ready until the interface and remaining
+device flows have been qualified.
