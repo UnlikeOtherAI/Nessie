@@ -37,6 +37,22 @@ export const readTenantHandoffUrl = (
 }
 
 /**
+ * A handoff to an address the server chose rather than one the browser named:
+ * the address of the team an exchange signed into, or of a team that was
+ * picked. It is followed only onto a host under the deployment's own team
+ * domain — whole labels, so `evil-nessie.works` is not under `nessie.works`.
+ */
+export const readTeamAddressHandoffUrl = (
+  payload: SessionPayload | void | null | undefined,
+  teamHostBaseDomain: string,
+): string | null => {
+  const href = readTenantHandoffUrl(payload)
+  const domain = teamHostBaseDomain.trim().toLowerCase().replace(/^\.+|\.+$/g, '')
+  if (!href || !domain) return null
+  return new URL(href).hostname.toLowerCase().endsWith(`.${domain}`) ? href : null
+}
+
+/**
  * Where a switch's verified handoff sends the document. On this same origin
  * the stored bearer already applies, so the proof is left off rather than
  * redeemed for nothing.

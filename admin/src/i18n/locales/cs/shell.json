@@ -1,5 +1,4 @@
 {
-  "loadingTeam": "Načítání týmu…",
   "tenantPortal": {
     "noTeams": "V organizaci {{name}} nemáte k dispozici žádné týmy. Pokud ji spravujete, vytvořte tým a pokračujte.",
     "openingTeam": "Otevírání vašeho týmu…",

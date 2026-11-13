@@ -62,15 +62,23 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     const claims = JSON.parse(atob(localStorage.getItem('nessie.admin.token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
     return { organizationId: claims.org, projectId: claims.proj }
   }), { organizationId: TARGET_LOCAL_ORG, projectId: TARGET_LOCAL_PROJECT })
-  const assertCenteredOpening = async () => {
+  // The one waiting card, centred. A wait below the appearance boundary says
+  // “Opening your team…”; one above it, while the session is still being
+  // restored on a new document, keeps the status line's place unfilled.
+  const assertCenteredOpening = async ({ worded = true } = {}) => {
     if (before) return
-    const message = page.getByText('Opening your team…', { exact: true }).first()
+    // Only the app draws the status region; index.html's first paint has the card without it.
+    await page.locator('.entry-stage [role="status"]').waitFor({ state: 'attached' })
+    const message = worded
+      ? page.locator('.entry-stage p.team-opening__message', { hasText: 'Opening your team…' })
+      : page.locator('.entry-stage .team-opening__message.team-opening__pending')
     await message.waitFor()
+    if (!worded) assert.equal(await page.getByText('Opening your team…', { exact: true }).count(), 0)
     const box = await message.boundingBox()
-    assert.ok(box, 'team opening message must be visible')
-    assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 24, 'team opening message must be horizontally centered')
+    assert.ok(box, 'the status line must be visible')
+    assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 24, 'the status line must be horizontally centered')
     assert.ok(Math.abs(box.y + box.height / 2 - (width === 390 ? 844 : 900) / 2) < 180,
-      'team opening message belongs in the centered card, not a page corner')
+      'the status line belongs in the centered card, not a page corner')
   }
   const assertPreserved = () => {
     assert.equal(fixture.counters.unrelatedReads, 0, 'ambient canonical account B is never consulted')
@@ -88,7 +96,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     const assertSourceOpening = async () => {
       await assertCenteredOpening()
       if (before || automatic) return
-      await page.locator('.team-opening-overlay .team-opening__card').waitFor()
+      await page.locator('.entry-stage .team-opening__card').waitFor()
       await page.getByRole('heading', { name: TARGET.label, exact: true }).waitFor()
       assert.equal(await page.getByRole('menu').isVisible(), false, 'opening hides the source picker')
     }
@@ -96,7 +104,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     await page.bringToFront()
     if (!automatic) {
       await page.locator('.admin-shell').waitFor()
-      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       await assertSource()
       await shot('source-app')
       await page.getByRole('button', { name: 'Switch team', exact: true }).click()
@@ -110,7 +118,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     if (scenario === 'tenant-switch-address-null') {
       await page.getByRole('alert').waitFor()
       if (!before) {
-        await page.locator('.team-opening-overlay').waitFor({ state: 'detached' })
+        await page.locator('.entry-stage').waitFor({ state: 'detached' })
         await page.getByRole('menu').waitFor()
         assert.equal(await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).isEnabled(), true)
       }
@@ -145,7 +153,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assert.equal(await page.locator('.admin-shell').count(), 0)
     assert.equal(await page.getByRole('heading', { name: 'Sign in', exact: true }).count(), 0)
     if (!before) assert.equal(new URL(page.url()).searchParams.get('intent'), 'reauthorize-team')
-    await assertCenteredOpening()
+    await assertCenteredOpening({ worded: false })
     await shot('canonical-restoring-source')
     fixture.gates.source.finish.release()
     await waitForGate(fixture.gates.targetLookup, 'canonical target membership')
@@ -227,11 +235,11 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assert.equal(new URL(page.url()).hash, '')
     assert.equal(await page.locator('.admin-shell').count(), 0)
     assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
-    await assertCenteredOpening()
+    await assertCenteredOpening({ worded: false })
     await shot('destination-opening-team')
     fixture.gates.target.finish.release()
     await page.locator('.admin-shell').waitFor()
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     const teamButton = page.getByRole('button', { name: 'Switch team', exact: true })
     assert.equal(await teamButton.getAttribute('title'), `Team: ${TARGET.label}`)
     await assertSource()
@@ -247,7 +255,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     assert.equal(fixture.counters.prematureTargetHandoffs, 0)
     await page.reload()
     await page.locator('.admin-shell').waitFor()
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     assert.equal(await teamButton.getAttribute('title'), `Team: ${TARGET.label}`)
     await assertSource()
     await assertTargetScope()

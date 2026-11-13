@@ -586,6 +586,12 @@ See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 
+## Waiting surface and departures
+
+See [one waiting surface](../standards/team-hosts.md#one-waiting-surface).
+Run `test:entry-stage` and `test:tenant-handoff` through Turbo on admin, and local `test:ui:entry-stage`.
+Browser journeys: `test:e2e:tenant-handoff` (including `incoming-retry` and `departure-retry`), `test:e2e:tenant-org-address`, `test:e2e:landing-entry`, `test:e2e:startup-snapshot`.
+
 ## Return-visit startup
 
 Startup snapshot bindings, restoration, renewal and local browser verification
@@ -718,7 +724,7 @@ Targeted reauthorization also uses the local-only
 `test:ui:team-reauthorization --filter=@nessie/admin --concurrency=2` Turbo gate,
 with `DATABASE_URL` exported. It exercises the actual callback provider's stale
 state handling and the recovery hook with an account change before callback
-restoration or while the recovery mutation waits in the session queue. It never
+restoration or while the recovery mutation waits in the session queue, and handoff flags in the serialized recovery request. It never
 runs in CI. The unit `test:tenant-organization` gate covers launch-source storage,
 validation, exact-target completion and explicit retry account selection.
 
@@ -799,8 +805,8 @@ The run-billing origin gate and its checks: [conversation billing scope](focused
 
 ## Sign-in action hierarchy
 
-Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
-with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
+Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless with a free `NESSIE_ADMIN_PORT`.
+Headline checks cover all seven locales, selection boundaries, local songs, longest copy and language stability. The isolated Vite fixture renders
 `SignInSurface` and `SignedInTeamsList` directly, without an API or production
 bundle, one state per `?state=`: plain, teams, notice and adding. At 1280 and
 390 pixels it checks that the button is centred and nothing animates, where the

@@ -10,8 +10,10 @@ import { retireAppQueryClient } from './support/app-query-client'
 
 const target = { organizationId: 'target-org', projectId: '', teamId: 'target-team',
   label: 'UnlikeOtherAI', uoaTeam: true }
+// An explicit built-in theme: the appearance boundary resolves it without the
+// theme catalogue or the organisation, so the picker beneath it mounts.
 const payload = (userId: string): SessionPayload => ({ token: `test-${userId}`, me: {
-  user: { id: userId }, auth: { providerId: 'uoa', providerType: 'uoa' },
+  user: { id: userId, preferences: { theme: 'nessie' } }, auth: { providerId: 'uoa', providerType: 'uoa' },
   context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team' },
   uoaTeams: [{ ...target, active: true }],
 } as unknown as MeResponse })
@@ -66,7 +68,8 @@ test('source selection never transfers an old account attempt or its error to a 
       const switched = deferred<void>()
       const reconciled = deferred<SessionPayload>()
       const started = deferred<void>()
-      const auth = { me: payload('account-a').me, sessionState: 'loading', sessionMode: 'renewable',
+      const auth = { me: payload('account-a').me, sessionState: 'authenticated', startupSettled: true,
+        sessionMode: 'renewable',
         token: 'source-token', readCurrentUserId: () => userId, readCurrentAccountSlot: () => slot,
         readCurrentToken: () => 'source-token',
         switchAccount: async () => { userId = 'account-b'; slot = desiredSlot },
@@ -86,9 +89,14 @@ test('source selection never transfers an old account attempt or its error to a 
       dom.window.document.body.appendChild(container)
       const root = createRoot(container)
       try {
+        // As the app nests them: the opening attempt above the appearance boundary.
         await act(async () => root.render(h(QueryClientProvider, { client: queryClient },
           h(AuthSessionContext.Provider, { value: auth }, h(ApiClientProvider, { client: api },
-            h(ThemeProvider, null, h(MemoryRouter, null, h(TeamOpeningProvider, null, h(Harness)))))))))
+            h(TeamOpeningProvider, null, h(ThemeProvider, null, h(MemoryRouter, null, h(Harness)))))))))
+        // The appearance boundary mounts the picker once the address has resolved.
+        for (let turn = 0; turn < 400 && !select; turn += 1) {
+          await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)) })
+        }
         assert.ok(select)
         let pending!: Promise<void>
         await act(async () => {

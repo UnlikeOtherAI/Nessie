@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createServer, type ServerResponse } from 'node:http'
 import { createSessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
 
 import { createIncomingSessionRestoration } from '../src/providers/incoming-session-restoration'
@@ -74,6 +75,8 @@ test('entry strips the fragment before its cookie-only request and adopts the ex
 })
 
 test('a throttled landing entry retries the same selector after Retry-After, without a tenant-handoff renewal', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
   const state = fixture()
   const restore = createIncomingSessionRestoration(incoming)
   const bodies: unknown[] = []
@@ -88,7 +91,10 @@ test('a throttled landing entry retries the same selector after Retry-After, wit
   assert.equal(restore.isPending(), true)
   assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
   assert.equal(state.clears, 0)
-  await restore.restore(state.host)
+  await assert.rejects(restore.retry(state.host), { status: 429 })
+  assert.equal(bodies.length, 1, 'the button cannot bypass Retry-After')
+  now += 137_000
+  await restore.retry(state.host)
   assert.deepEqual(bodies, [
     { landingEntry: incoming.selector, landingTarget: target },
     { landingEntry: incoming.selector, landingTarget: target },
@@ -133,6 +139,8 @@ test('a transport failure keeps entry pending and permits only another explicit 
 })
 
 test('a throttled short tenant handoff still returns to its source for a fresh proof', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
   let assigned = ''
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
@@ -149,10 +157,16 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
         : new Response(JSON.stringify({ data: { signInOrigin: 'https://nessie.works' } }))
     })
     await assert.rejects(restore.restore(state.host), { status: 429 })
+    await assert.rejects(restore.retry(state.host), { status: 429 })
+    assert.equal(urls.length, 1)
+    now += 137_000
     await restore.restore(state.host)
-    assert.equal(urls.length, 2)
+    await restore.restore(state.host)
+    assert.equal(urls.length, 2, 'early retry preserves automatic recovery; navigation then retires it')
     assert.match(urls[1], /\/api\/hosts\/resolve\?host=acme.nessie.works$/)
     assert.equal(assigned, `https://nessie.works${incoming.cleanPath}`)
+    await restore.retry(state.host)
+    assert.equal(urls.length, 3, 'explicit recovery remains available if navigation did not complete')
     assert.equal(state.applied.length, 0)
   } finally {
     if (previous) Object.defineProperty(globalThis, 'window', previous)
@@ -194,3 +208,157 @@ test('a path-bound team hint seeds before router bootstrap and refuses a differe
     else Reflect.deleteProperty(globalThis, 'window')
   }
 })
+
+
+test('retry cancels a stalled transport and retains the exact incoming account selector after cleanup', async t => {
+  for (const entry of [incoming, { kind: 'handoff' as const, proof: 'selected-proof', cleanPath: '/design/channels' }]) {
+    const cleaned: string[] = []
+    const state = fixture(path => { cleaned.push(path) })
+    const restoration = createIncomingSessionRestoration(entry)
+    const bodies: unknown[] = []
+    let started!: () => void
+    const waiting = new Promise<void>(resolve => { started = resolve })
+    const mock = t.mock.method(globalThis, 'fetch', async (_url, init) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      if (bodies.length === 1) {
+        started()
+        await new Promise<void>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true })
+        })
+      }
+      return response()
+    })
+    const original = restoration.restore(state.host)
+    const cancelled = assert.rejects(original, { name: 'AbortError' })
+    await waiting
+    assert.deepEqual(cleaned, [entry.cleanPath])
+    await restoration.retry(state.host)
+    await cancelled
+    assert.equal(bodies.length, 2)
+    assert.deepEqual(bodies[1], bodies[0])
+    assert.deepEqual(state.applied, [payload])
+    assert.equal(restoration.isPending(), false)
+    assert.equal(state.ambientCalls, 0)
+    assert.equal(state.clears, 0)
+    mock.mock.restore()
+  }
+})
+
+test('a response body arriving after cancellation cannot apply or seed the retired attempt', async t => {
+  const state = fixture()
+  const restoration = createIncomingSessionRestoration(incoming)
+  let release!: () => void
+  const body = new Promise<void>(resolve => { release = resolve })
+  let requested!: () => void
+  const started = new Promise<void>(resolve => { requested = resolve })
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++requests > 1) return response()
+    const held = response()
+    held.json = async () => { requested(); await body; return { data: { ...payload, token: 'late-token' } } }
+    return held
+  })
+  const original = restoration.restore(state.host)
+  const cancelled = assert.rejects(original, { name: 'AbortError' })
+  await started
+  const retried = restoration.retry(state.host)
+  release()
+  await Promise.all([cancelled, retried])
+  assert.deepEqual(state.applied, [payload])
+  assert.equal(state.ambientCalls, 0)
+})
+
+
+test('repeated retry cancels stalled canonical lookup headers and bodies without late redirects',
+  { timeout: 15_000 }, async t => {
+    let now = 1_000
+    t.mock.method(Date, 'now', () => now)
+    const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+    const originalFetch = globalThis.fetch
+    try {
+      for (const stalledAt of ['headers', 'body']) {
+        const assigned: string[] = []
+        Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: {
+          origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works',
+          assign: (href: string) => { assigned.push(href) },
+        } } })
+        let lookupCount = 0
+        const held: ServerResponse[] = []
+        let started: (() => void) | undefined
+        const nextLookup = () => new Promise<void>(resolve => { started = resolve })
+        const announce = () => { const notify = started; started = undefined; notify?.() }
+        const server = createServer((request, answer) => {
+          if (request.url === '/api/auth/refresh') {
+            answer.writeHead(429, { 'content-type': 'application/json', 'retry-after': '137' })
+            answer.end('{}')
+            return
+          }
+          lookupCount += 1
+          assert.equal(request.url, '/api/hosts/resolve?host=acme.nessie.works')
+          assert.equal(request.headers.authorization, undefined)
+          if (lookupCount < 3) {
+            held.push(answer)
+            if (stalledAt === 'body') {
+              answer.writeHead(200, { 'content-type': 'application/json' })
+              answer.write('{"data":')
+            } else announce()
+            return
+          }
+          answer.writeHead(200, { 'content-type': 'application/json' })
+          answer.end(JSON.stringify({ data: { signInOrigin: 'https://nessie.works' } }))
+        })
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+        const address = server.address()
+        assert.ok(address && typeof address !== 'string')
+        const base = 'http://127.0.0.1:' + address.port
+        const mockedFetch = t.mock.method(globalThis, 'fetch', async (url, init) => {
+          assert.ok(init?.signal, 'the lifecycle owns every renewal transport')
+          const result = await originalFetch(new URL(String(url), base), init)
+          if (String(url).includes('/hosts/resolve') && stalledAt === 'body') {
+            const readBody = result.json.bind(result)
+            result.json = () => { announce(); return readBody() }
+          }
+          return result
+        })
+        try {
+          const state = fixture()
+          const cleanPath = '/design/channels?thread=two#message-three'
+          const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath })
+          await assert.rejects(restore.restore(state.host), { status: 429 })
+          await assert.rejects(restore.retry(state.host), { status: 429 })
+          assert.equal(lookupCount, 0, 'manual retry cannot bypass the cooldown')
+          now += 137_000
+          const firstStarted = nextLookup()
+          const first = assert.rejects(restore.restore(state.host), { name: 'AbortError' })
+          await firstStarted
+          const secondStarted = nextLookup()
+          const second = assert.rejects(restore.retry(state.host), { name: 'AbortError' })
+          await secondStarted
+          await restore.retry(state.host)
+          await Promise.all([first, second])
+          await restore.restore(state.host)
+          assert.equal(lookupCount, 3, 'each click replaces the previous stalled lookup')
+          // Even when retired servers finish later, only the replacement may navigate.
+          for (const answer of held) answer.end(stalledAt === 'body'
+            ? '{"signInOrigin":"https://retired.example"}}'
+            : '{"data":{"signInOrigin":"https://retired.example"}}')
+          await new Promise<void>(resolve => setImmediate(resolve))
+          assert.deepEqual(assigned, [
+            'https://nessie.works/login?return=' + encodeURIComponent('https://acme.nessie.works' + cleanPath),
+          ])
+          assert.equal(restore.isPending(), true, 'source navigation does not admit a local session')
+          assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+          assert.equal(state.ambientCalls, 0)
+          assert.deepEqual(state.applied, [])
+          assert.deepEqual(state.seeded, [])
+        } finally {
+          mockedFetch.mock.restore()
+          server.closeAllConnections()
+          await new Promise<void>(resolve => server.close(() => resolve()))
+        }
+      }
+    } finally {
+      if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow)
+      else Reflect.deleteProperty(globalThis, 'window')
+    }
+  })

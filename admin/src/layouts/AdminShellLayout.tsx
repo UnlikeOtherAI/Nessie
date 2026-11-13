@@ -2,9 +2,7 @@ import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
-import { TeamOpeningCard } from '../components/primitives/TeamOpeningCard'
-import { TeamOpeningProvider } from './admin-shell/TeamOpeningProvider'
-import { useTenantHost } from '../facades/team/tenant-host'
+import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
@@ -99,27 +97,23 @@ export type { ShellActions } from './admin-shell/types';
 // lives in phone-navigation (isPhoneTabRoot) next to the transition screen
 // model and Back destinations so the three cannot drift.
 
-// A team opening outlives the content fence that unmounts the shell while a
-// switched session is admitted (admin-shell/TeamOpeningProvider.tsx).
-export const AdminShellLayout = () => (
-  <TeamOpeningProvider><AdminShellGate /></TeamOpeningProvider>
-);
-
-const AdminShellGate = () => {
-  const { t } = useTranslation('shell');
+export const AdminShellLayout = () => {
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
   const location = useLocation();
-  const { data: host } = useTenantHost();
+  const departing = useEntryDeparting();
+
+  // The document is leaving for a team's own address (providers/EntryStageProvider.tsx).
+  // The session it leaves with is already the destination's, so mounting the
+  // shell here would read a whole team's data for a page nobody will see.
+  if (departing) return null;
 
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
   }
 
   if (sessionState === 'loading' || (sessionState === 'authenticated' && !contentContext.key)) {
-    // The one waiting surface (components/primitives/TeamOpeningCard.tsx).
-    const opening = openingTeamIdentity({ me, host });
-    return <TeamOpeningCard name={opening.name} imageUrl={opening.imageUrl} message={t('tenantPortal.openingTeam')} />;
+    return <EntryHold identity={openingTeamIdentity({ me })} />;
   }
 
   if (sessionState !== 'authenticated' || !me) {

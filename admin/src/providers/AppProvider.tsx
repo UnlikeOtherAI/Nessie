@@ -1,7 +1,8 @@
 import { RouterProvider } from 'react-router-dom'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
+import { TenantRoutingUnavailable } from '../layouts/tenant/TenantRoutingUnavailable'
+import { TeamOpeningProvider } from '../layouts/admin-shell/TeamOpeningProvider'
 import { DesktopWindowFrame } from '../layouts/DesktopWindowFrame'
 import { createAppRouter } from '../router'
 import { useTenantHost } from '../facades/team/tenant-host'
@@ -9,7 +10,8 @@ import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-pa
 import { isNativeShell } from '../lib/tenant-navigation'
 import { registerServiceWorker } from '../lib/web-push'
 import { ApiClientProvider } from './ApiClientProvider'
-import { AuthSessionProvider } from './AuthSessionProvider'
+import { AuthSessionProvider, useOptionalAuthSession } from './AuthSessionProvider'
+import { EntryHold, EntryStageProvider } from './EntryStageProvider'
 import { ExternalAuthProvider } from './ExternalAuthProvider'
 import { FontScaleProvider } from './FontScaleProvider'
 import { FocusModeProvider } from './FocusModeProvider'
@@ -20,12 +22,10 @@ import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
 import { teamArchiveReceiptBasename } from '../lib/team-archive'
 
-// DesktopWindowFrame wraps the router rather than a layout: on the frameless
-// Windows and Linux shells the window controls and the resize border have to
-// exist on the sign-in screen too, and every route the shell can land on. It
-// renders `children` untouched on macOS and on the web.
-type TeamOpeningRenderer = { renderTeamOpening: (message: string) => ReactNode }
-
+// DesktopWindowFrame wraps everything the app draws, the entry stage included:
+// on the frameless Windows and Linux shells the window controls, the drag area
+// and the resize border have to exist on every screen the shell can show, and
+// a wait is one of them. It renders `children` untouched on macOS and on the web.
 type AppRouter = ReturnType<typeof createAppRouter>
 type RouterSlot = { current: AppRouter | null }
 
@@ -36,8 +36,12 @@ type RouterSlot = { current: AppRouter | null }
  * snapshot paint, or its renewal — runs in parallel with `/api/hosts/resolve`.
  * An incoming handoff consumed before the router exists cleans the address
  * with `history.replaceState`; the router, created afterwards, reads it clean.
+ *
+ * The entry stage sits above everything that can wait or remount: the host
+ * lookup, the appearance boundary, the tenant gate and the shell all hold the
+ * one waiting card it draws (EntryStageProvider.tsx).
  */
-export const AppProvider = ({ renderTeamOpening }: TeamOpeningRenderer) => {
+export const AppProvider = () => {
   const router = useRef<AppRouter | null>(null)
   const consumeTenantHandoff = useCallback(async (path: string): Promise<void> => {
     if (router.current) {
@@ -50,16 +54,20 @@ export const AppProvider = ({ renderTeamOpening }: TeamOpeningRenderer) => {
     <ShellEnvironmentProvider>
       <QueryProvider>
         <AuthSessionProvider onHandoffConsumed={consumeTenantHandoff}>
-          <TenantRouterBootstrap renderTeamOpening={renderTeamOpening} router={router} />
+          <DesktopWindowFrame>
+            <EntryStageProvider>
+              <TenantRouterBootstrap router={router} />
+            </EntryStageProvider>
+          </DesktopWindowFrame>
         </AuthSessionProvider>
       </QueryProvider>
     </ShellEnvironmentProvider>
   )
 }
 
-const TenantRouterBootstrap = ({ renderTeamOpening, router }: TeamOpeningRenderer & { router: RouterSlot }) => {
-  const { t } = useTranslation('shell')
+const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
   const host = useTenantHost()
+  const session = useOptionalAuthSession()
   const [expired, setExpired] = useState(false)
   useEffect(() => {
     if (!host.isLoading) return
@@ -70,25 +78,19 @@ const TenantRouterBootstrap = ({ renderTeamOpening, router }: TeamOpeningRendere
   if (receiptBasename !== null) return <RoutedProviders basename={receiptBasename}
     entryOrigin={null} routerSlot={router} />
   if (host.isError || (host.isLoading && expired)) {
-    return <TenantRoutingUnavailable retry={() => window.location.reload()} />
+    return <TenantRoutingUnavailable retry={async () => {
+      if (session?.incomingEntry?.isPending()) {
+        await Promise.all([session.incomingEntry.retry(), host.refetch()])
+        setExpired(false)
+      } else window.location.reload()
+    }} />
   }
-  if (host.isLoading) return renderTeamOpening(t('tenantPortal.openingTeam'))
+  // Nothing is known about the visitor yet, so the wait says nothing.
+  if (host.isLoading) return <EntryHold wordless />
   const segment = host.data?.kind === 'organisation' && !isNativeShell()
     ? teamPathSegment(window.location.pathname) : null
   return <RoutedProviders basename={segment ? `/${segment}` : '/'} entryOrigin={host.data?.signInOrigin ?? null}
     routerSlot={router} />
-}
-
-const TenantRoutingUnavailable = ({ retry }: { retry: () => void }) => {
-  const { t } = useTranslation('shell')
-  const { t: common } = useTranslation('common')
-  return (
-  <main className="flex min-h-screen items-center justify-center p-6">
-    <div role="alert">{common('forms.accessUnavailable')}{' '}
-      <button className="underline" onClick={retry} type="button">{t('tenantPortal.tryAgain')}</button>
-    </div>
-  </main>
-  )
 }
 
 const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
@@ -108,19 +110,22 @@ const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
   return (
         <ExternalAuthProvider>
           <ApiClientProvider>
-            <ThemeProvider renderPending={(state) => <AppearancePending {...state} />}>
-              <LocalizationProvider pending={<AppearancePending />}>
-                <FontScaleProvider>
-                  <FocusModeProvider>
-                    <DesktopWindowFrame>
+            {/* Above the appearance boundary: applying a switched session
+                remounts everything beneath it, and the attempt that still has
+                to land must outlive that (admin-shell/TeamOpeningProvider.tsx). */}
+            <TeamOpeningProvider>
+              <ThemeProvider renderPending={(state) => <AppearancePending {...state} />}>
+                <LocalizationProvider pending={<AppearancePending />}>
+                  <FontScaleProvider>
+                    <FocusModeProvider>
                       <TenantHostGate>
                         <RouterProvider router={router} />
                       </TenantHostGate>
-                    </DesktopWindowFrame>
-                  </FocusModeProvider>
-                </FontScaleProvider>
-              </LocalizationProvider>
-            </ThemeProvider>
+                    </FocusModeProvider>
+                  </FontScaleProvider>
+                </LocalizationProvider>
+              </ThemeProvider>
+            </TeamOpeningProvider>
           </ApiClientProvider>
         </ExternalAuthProvider>
   )

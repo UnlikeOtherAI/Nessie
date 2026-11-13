@@ -119,7 +119,7 @@ const run = async (browser, scenario, width) => {
     if (scenario === 'expired') {
       await page.goto(`${TENANT}/design/channels`)
       await shell.waitFor({ timeout: 300_000 })
-      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       const sessionReads = log.filter((entry) => entry.path === '/api/auth/me' || entry.path === '/api/auth/refresh')
       assert.equal(sessionReads[0]?.path, '/api/auth/refresh', 'renewal is the first session request')
       assert.equal(log.filter((entry) => entry.path === '/api/auth/me').length, 0, 'the doomed /me is never sent')
@@ -150,7 +150,7 @@ const run = async (browser, scenario, width) => {
       holdRefresh = true
       await page.reload({ waitUntil: 'commit' })
       await shell.waitFor({ timeout: 300_000 })
-      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.locator('.entry-stage').waitFor({ state: 'detached' })
       await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
       const authReads = log.filter((entry) => entry.path.startsWith('/api/auth/'))
       assert.equal(authReads[0]?.path, '/api/auth/refresh', 'the renewal is the first auth request')
@@ -194,7 +194,7 @@ const run = async (browser, scenario, width) => {
     holdMe = false
     releaseMe()
     await shell.waitFor()
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
     if (scenario === 'first-visit') {
       await page.screenshot({ path: resolve(SHOTS, `first-visit-${width}.png`) })
@@ -210,7 +210,7 @@ const run = async (browser, scenario, width) => {
     const navigationStarted = Date.now()
     await page.reload({ waitUntil: 'commit' })
     await shell.waitFor({ timeout: 300_000 })
-    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.locator('.entry-stage').waitFor({ state: 'detached' })
     const paintedAt = Date.now()
     assert.ok(first('/api/auth/me'), 'the return visit still re-reads /me')
     assert.equal(first('/api/auth/me').answeredAt, null, 'the shell painted before /api/auth/me answered')

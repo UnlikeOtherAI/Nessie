@@ -175,6 +175,13 @@ export const stubUoaUpstream = (
     const url = typeof input === 'string' ? input : input.toString()
     // Tenant address resolution: `design` is the exchanged team, any other
     // team label is a sibling the directory does not hold.
+    // A team's own address, by id: only the exchanged team has one.
+    const addressed = /^\/domain\/teams\/([^/]+)\/address$/.exec(new URL(url).pathname)
+    if (addressed) {
+      return decodeURIComponent(addressed[1]!) === TEAM
+        ? json({ org_slug: 'acme', org_name: 'Acme', team_slug: 'design', team_name: 'Design' })
+        : json({ error: 'not_found' }, 404)
+    }
     if (new URL(url).pathname.startsWith('/domain/')) {
       const query = new URL(url).searchParams
       return json(new URL(url).pathname.endsWith('/organisations/resolve')
@@ -434,6 +441,7 @@ export const recoveryExchange = (
     providerId?: string
     redirectUri?: string
     browserHandoff?: unknown
+    activeTeamHandoff?: unknown
     accountSlot?: string
   } = {},
 ) =>
@@ -457,6 +465,7 @@ export const recoveryExchange = (
         ? { expectedTeam: input.expectedTeam }
         : {}),
       ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
+      ...(input.activeTeamHandoff !== undefined ? { activeTeamHandoff: input.activeTeamHandoff } : {}),
     }),
   })
 

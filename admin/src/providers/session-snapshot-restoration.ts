@@ -30,7 +30,7 @@ export const restoreSessionSnapshot = async ({
   withholdSelectedContext: (expectedToken: string | null) => Promise<void>
 }): Promise<void> => {
   if (ambientRefreshGate.isBlocked()) return
-  const isCurrent = (): boolean => isSessionCredentialCurrent({
+  const isCurrent = (): boolean => !ambientRefreshGate.isBlocked() && isSessionCredentialCurrent({
     currentImportedToken: importedSessionTokenRef.current, currentToken: tokenRef.current, expected,
   })
   if (!isCurrent()) return
@@ -61,10 +61,13 @@ export const restoreSessionSnapshot = async ({
   if (snapshot.kind === 'unauthenticated') {
     await withholdSelectedContext(expected.token)
     if (!isCurrent()) return
-    const refreshedToken = await refreshAccessToken(expected)
-    // The coordinator clears consecutive refusals once. A later pageshow
-    // still has to settle this read's loading state after another refresh 401.
-    if (refreshedToken === null && isCurrent()) setSessionState('unauthenticated')
+    const renewed = await refreshAccessToken(expected)
+    // A repeated signed-out restore may reuse a completed renewal refusal.
+    // It has already cleared the session, so no second clear callback will
+    // undo the loading state set above. Settle only this unchanged, empty scope.
+    if (!renewed && isCurrent() && tokenRef.current === null && meRef.current === null) {
+      setSessionState('unauthenticated')
+    }
     return
   }
   if (snapshot.kind === 'refused') {

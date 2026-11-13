@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { SsoIntentSchema } from '@nessie/schemas'
 import { SignInSurface } from '@nessie/sign-in-surface'
+import { SignInHeadline } from '../components/primitives/SignInHeadline'
 import { useRedirect } from '../navigation/redirect'
 import { useConsumedIntents } from '../navigation/intent'
 import { signInContinuationOf } from '../navigation/sign-in-continuation'
@@ -284,7 +285,7 @@ export const LoginPage = () => {
         reserveCornerControl={!enterpriseEntry}
         reserveWindowControls={isDesktopApp()}
         signInLabel={t('surface.signInRegion')}
-        title={addingAccount ? t('accounts.addTitle') : t('surface.title')}
+        title={addingAccount ? t('accounts.addTitle') : <SignInHeadline />}
         lede={addingAccount && me ? t('accounts.addLede', { email: me.user.email }) : undefined}
       >
         {signedOutReason ? (
