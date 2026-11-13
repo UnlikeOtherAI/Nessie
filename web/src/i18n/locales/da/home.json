@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Kør den, hvor dine data skal ligge.",
-        "text": "Erhvervskunder kan hoste Nessie-platformen på deres organisations infrastruktur. Installér Nessie Computer for at forbinde din egen maskine."
+        "text": "Erhvervskunder kan køre Nessie-platformen på deres organisations infrastruktur, sat op og understøttet af vores team. Installér Nessie Computer for at forbinde din egen maskine."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Filer · din egen storage-bucket",
           "models": "Modeller · dine egne AI-konti"
         },
-        "free": "Gratis til din organisations interne brug"
+        "free": "Sat op og understøttet af Nessie-teamet"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Hosting til erhvervskunder",
-      "text": "Erhvervskunder kan udrulle Nessie-platformen på deres egen infrastruktur. Installér Nessie Computer for at forbinde din egen maskine.",
-      "cta": "Guide til hosting for erhvervskunder"
+      "text": "Erhvervskunder kan køre Nessie-platformen på deres egen infrastruktur, og vi sætter den op og understøtter den sammen med dem. Skriv til <email/> for at aftale det. Installér Nessie Computer for at forbinde din egen maskine.",
+      "cta": "Kontakt os om hosting for erhvervskunder"
     },
     "byo": {
       "title": "Medbring dine egne AI-konti",

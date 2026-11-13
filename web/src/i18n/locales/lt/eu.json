@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Savarankiška priegloba įmonių klientams",
-    "setting": "Savarankiška Nessie platformos priegloba skirta įmonių klientams, diegiantiems ją savo organizacijos infrastruktūroje. Norėdami prijungti savo kompiuterį prie Nessie, įdiekite Nessie Computer. <strong>Savarankiškai talpinamos sistemos vieta yra diegimo, o ne produkto nustatymas.</strong> Vieno kompiuterio atveju Docker Compose rinkinį įdiegiate pasirinktame kompiuteryje. Valdomai debesijos aplinkai skirtoje Terraform konfigūracijoje regionas yra įvesties reikšmė be numatytojo pasirinkimo: jo negalima atspėti, todėl duomenų bazė, objektų saugykla ir paslaugos naudoja jūsų nurodytą regioną.",
+    "setting": "Savarankiška Nessie platformos priegloba skirta įmonių klientams, diegiantiems ją savo organizacijos infrastruktūroje. Mes ją paruošiame ir palaikome kartu su jais, todėl parašykite adresu <email/>, kad susitartume. Norėdami prijungti savo kompiuterį prie Nessie, įdiekite Nessie Computer. <strong>Savarankiškai talpinamos sistemos vieta yra diegimo, o ne produkto nustatymas.</strong> Vieno kompiuterio atveju Docker Compose rinkinį įdiegiate pasirinktame kompiuteryje. Valdomai debesijos aplinkai skirtoje Terraform konfigūracijoje regionas yra įvesties reikšmė be numatytojo pasirinkimo: jo negalima atspėti, todėl duomenų bazė, objektų saugykla ir paslaugos naudoja jūsų nurodytą regioną.",
     "structure": "Tam pačiam klausimui svarbios dvi struktūrinės detalės. Eilė ir realaus laiko transportas abu veikia PostgreSQL pagrindu – kelyje nėra nei Redis, nei pranešimų tarpininko, todėl nėra ir trečios sistemos, kurią reikėtų kažkur patalpinti. O objektų saugykla yra suderinama su S3 ir nėra susieta su vienu tiekėju; pavyzdiniame diegime MinIO veikia konteineryje privačiame tinkle, be savo įėjimo iš išorės. Vietos reikia duomenų bazei, objektų saugyklai ir dviem Node paslaugoms – visos jos veikia ten, kur jas pastatysite. Kaip tai paruošti, aprašyta <installation>diegimo puslapyje</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Talpinamas produktas naudoja kelis išvadų teikėjus ir renkasi tarp jų pagal kainą bei kokybę. Organizacija galės administravimo skiltyje pasirinkti, kuriuos teikėjus gali naudoti jos agentai: tik vakarietiškus, tik europietiškus, tik kiniškus arba be pirmenybės – efektyviausią teikėją kiekvienam darbui. Savarankiškai talpinamas egzempliorius pasirenka savo."
   },
   "yourself": {
-    "title": "Pats talpindami, pakeičiate visa tai",
-    "choices": "Kiekviena aukščiau minėta trečioji šalis savarankiškai talpinamame egzemplioriuje yra konfigūravimo pasirinkimas. Išvadas galima nukreipti į bet kurį su OpenAI suderinamą galinį tašką, įskaitant tą, kuris veikia jūsų pačių įrangoje. Jungtys išjungtos, kol jų neįjungsite. Prisijungimas per UnlikeOtherAI yra palaikomas kelias, o diegimas be jokio tapatybės teikėjo veikia kaip viena nesusieta organizacija su pradiniu savininku.",
-    "point": "Tame ir yra visos tvarkos esmė: programinė įranga ta pati, o sprendimai, kur ji veikia ir ką gali pasiekti, priklauso tam, kas ją paleidžia. Kaip tai padaryti, aprašyta <installation>diegimo puslapyje</installation>."
+    "title": "Įmonės diegimas pakeičia visa tai",
+    "choices": "Kiekviena aukščiau minėta trečioji šalis įmonės diegime yra konfigūravimo pasirinkimas. Išvadas galima nukreipti į bet kurį su OpenAI suderinamą galinį tašką, įskaitant tą, kuris veikia jūsų pačių įrangoje. Jungtys išjungtos, kol jų neįjungsite. Prisijungimas per UnlikeOtherAI yra palaikomas kelias, o diegimas be jokio tapatybės teikėjo veikia kaip viena nesusieta organizacija su pradiniu savininku.",
+    "point": "Tame ir yra visos tvarkos esmė: programinė įranga ta pati, o sprendimai, kur ji veikia ir ką gali pasiekti, priklauso ją paleidžiančiai organizacijai. Kaip tai padaryti, aprašyta <installation>diegimo puslapyje</installation>, o paprašyti, kad jį paruoštume, galite adresu <email/>."
   }
 }

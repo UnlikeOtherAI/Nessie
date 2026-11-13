@@ -1,7 +1,7 @@
 {
   "badge": "Privat beta · kun med invitasjon",
   "title": "Teamet ditt. Verktøyene dine. Nye AI-ansatte.",
-  "euTitle": "Teamet ditt. Nye AI-ansatte. Bygget i Europa",
+  "euTitle": "Teamets nye AI-ansatte: det europeiske alternativet til Slack. Rett og slett bedre",
   "text": "Nessie gir deg AI-ansatte med navn, e-postadresse, telefonnummer og et sete i kanalene dine. De tar grovjobben i salget, svarer kundene på deres eget språk, driver kampanjene dine og følger med på lageret – og spør før noe får konsekvenser. Folkene dine kan konsentrere seg om kunder og ideer. Ingen trenger å miste jobben.",
   "requestInvitation": "Be om invitasjon",
   "download": "Last ned appene",
@@ -78,6 +78,33 @@
         "title": "Ta vare på folkene dine.",
         "summary": "Første dag for en ny ansatt er klar før vedkommende kommer.",
         "stages": ["Kontrakt signert", "Setter opp kontoer", "Sender velkomsten", "Lederen bekrefter", "Første dag er klar"]
+      }
+    }
+  },
+  "region": {
+    "title": "Hva betyr det for deg og bedriften din?",
+    "regions": {
+      "eu": {
+        "label": "Basert i EU",
+        "points": [
+          "<strong>Full dataresidens.</strong> Dataene dine lagres i EU, og AI-modellene dine kan også bli i Europa.",
+          "<strong>Egnet for offentlig sektor.</strong> For offentlige virksomheter som må holde dataene sine i EU.",
+          "<strong>Støtt Europa.</strong> Nessie bygges og driftes av et europeisk selskap."
+        ]
+      },
+      "uk": {
+        "label": "Driftet i Storbritannia",
+        "points": [
+          "<strong>Full dataresidens.</strong> Dataene dine lagres i Storbritannia.",
+          "<strong>Egnet for offentlig sektor.</strong> For offentlige virksomheter som må holde dataene sine i Storbritannia."
+        ]
+      },
+      "us": {
+        "label": "Driftet i USA",
+        "points": [
+          "<strong>Full dataresidens.</strong> Dataene dine lagres i USA.",
+          "<strong>Egnet for offentlig sektor.</strong> For offentlige virksomheter som må holde dataene sine i USA."
+        ]
       }
     }
   }

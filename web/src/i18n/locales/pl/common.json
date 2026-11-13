@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozwijaj zespół dzięki pracownikom AI",
-    "homeDescription": "Nessie daje twojemu zespołowi pracowników AI z własnymi adresami e-mail i numerami telefonów: dział sprzedaży, który wykonuje żmudną robotę, CRM ze wszystkimi kanałami kontaktu z klientami, kampanie, obsługę klienta w każdym języku oraz cyfrowych pracowników wewnątrz oprogramowania, którego już używasz. Europejska alternatywa dla Slacka z samodzielnym hostingiem dla klientów korporacyjnych. Zainstaluj Nessie Computer, aby połączyć własny komputer.",
+    "homeDescription": "Nessie daje twojemu zespołowi pracowników AI z własnymi adresami e-mail i numerami telefonów: dział sprzedaży, który wykonuje żmudną robotę, CRM ze wszystkimi kanałami kontaktu z klientami, kampanie, obsługę klienta w każdym języku oraz cyfrowych pracowników wewnątrz oprogramowania, którego już używasz. Europejska alternatywa dla Slacka; klienci korporacyjni mogą też uruchomić ją na własnej infrastrukturze, z naszym wsparciem. Zainstaluj Nessie Computer, aby połączyć własny komputer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Stworzone w UE i rezydencja danych",
       "title": "Stworzone w UE i miejsce przechowywania twoich danych",
-      "summary": "Gdzie powstaje Nessie, gdzie znajdują się twoje dane i co kontrolujesz, gdy hostujesz Nessie samodzielnie."
+      "summary": "Gdzie powstaje Nessie, gdzie znajdują się twoje dane i co kontroluje wdrożenie korporacyjne."
     },
     "contact": {
       "navLabel": "Kontakt",

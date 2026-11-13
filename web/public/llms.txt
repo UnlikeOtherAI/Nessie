@@ -1,6 +1,6 @@
 # Nessie
 
-> Nessie gives your team AI employees with their own email addresses, phone numbers and WhatsApp, who work alongside your people and each other. Nessie Cloud runs at nessie.works, and Nessie can also be self-hosted. Nessie is a remote MCP server: ChatGPT, Claude, Claude Code, Codex and other MCP clients can work in it as a person who signs in and approves them.
+> Nessie gives your team AI employees with their own email addresses, phone numbers and WhatsApp, who work alongside your people and each other. Nessie Cloud runs at nessie.works. Enterprise customers can also run Nessie on their own infrastructure, set up and supported by the Nessie team; they arrange it at hello@nessie.works. Nessie is a remote MCP server: ChatGPT, Claude, Claude Code, Codex and other MCP clients can work in it as a person who signs in and approves them.
 
 - MCP server: https://nessie.works/mcp, the same server as https://api.nessie.works/mcp (streamable HTTP). Sign-in is OAuth 2.1 with PKCE and dynamic client registration; there is no API key to paste. The person chooses what the app may do and which of their teams it reaches.
 - MCP Registry name: works.nessie/nessie

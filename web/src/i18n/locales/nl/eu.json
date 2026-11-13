@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Zelf hosten voor zakelijke klanten",
-    "setting": "Zelfhosting van het Nessie-platform is bedoeld voor zakelijke klanten die het platform op de infrastructuur van hun organisatie implementeren. Installeer Nessie Computer om je eigen computer met Nessie te verbinden. <strong>Waar een zelfgehoste instantie draait, is een implementatie-instelling en geen productinstelling.</strong> Voor één machine gebruik je een Docker Compose-stack die je op een machine naar keuze installeert. In de Terraform-configuratie voor een beheerde cloud is de regio een invoer zonder standaardwaarde: die kun je niet raden, dus is er geen standaardwaarde. De database, de objectopslagbucket en de services volgen allemaal de regio die je opgeeft.",
+    "setting": "Zelfhosting van het Nessie-platform is bedoeld voor zakelijke klanten die het platform op de infrastructuur van hun organisatie implementeren. Wij richten het samen met hen in en ondersteunen het, dus schrijf naar <email/> om het te regelen. Installeer Nessie Computer om je eigen computer met Nessie te verbinden. <strong>Waar een zelfgehoste instantie draait, is een implementatie-instelling en geen productinstelling.</strong> Voor één machine gebruik je een Docker Compose-stack die je op een machine naar keuze installeert. In de Terraform-configuratie voor een beheerde cloud is de regio een invoer zonder standaardwaarde: die kun je niet raden, dus is er geen standaardwaarde. De database, de objectopslagbucket en de services volgen allemaal de regio die je opgeeft.",
     "structure": "Voor dezelfde vraag zijn twee structurele details van belang. De wachtrij en het realtime-transport zijn allebei PostgreSQL – er is geen Redis en geen message broker in het pad, dus er is geen derde systeem om te plaatsen. En objectopslag is S3-compatibel in plaats van aan één leverancier gebonden; de referentie-implementatie draait MinIO in een container op een privénetwerk zonder eigen ingress. De onderdelen die ergens moeten draaien zijn de database, de objectopslag en de twee Node-services, en ze draaien allemaal waar jij ze neerzet. Hoe je dat opzet, staat op de <installation>installatiepagina</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Het gehoste product gebruikt meerdere inferentieproviders en kiest daartussen op kosten en kwaliteit. Een organisatie kan straks in Admin kiezen welke providers haar agents mogen gebruiken: alleen westerse, alleen Europese, alleen Chinese, of geen voorkeur — de efficiëntste provider voor elke taak. Een zelfgehoste instantie kiest zelf."
   },
   "yourself": {
-    "title": "Zelf draaien verandert dit allemaal",
-    "choices": "Elke derde partij hierboven is op een zelfgehoste instantie een configuratiekeuze. Inferentie kan worden gericht op elk OpenAI-compatibel eindpunt, ook een op je eigen hardware. De connectoren staan uit tenzij je ze aanzet. Inloggen met UnlikeOtherAI is het ondersteunde pad, en een implementatie zonder enige identiteitsprovider draait als één ongebonden organisatie met een bootstrap-eigenaar.",
-    "point": "Dat is de bedoeling van de hele opzet: de software is dezelfde, en de beslissingen over waar ze draait en wat ze mag bereiken, zijn aan wie haar draait. Hoe, staat op de <installation>installatiepagina</installation>."
+    "title": "Een zakelijke implementatie verandert dit allemaal",
+    "choices": "Elke derde partij hierboven is op een zakelijke implementatie een configuratiekeuze. Inferentie kan worden gericht op elk OpenAI-compatibel eindpunt, ook een op je eigen hardware. De connectoren staan uit tenzij je ze aanzet. Inloggen met UnlikeOtherAI is het ondersteunde pad, en een implementatie zonder enige identiteitsprovider draait als één ongebonden organisatie met een bootstrap-eigenaar.",
+    "point": "Dat is de bedoeling van de hele opzet: de software is dezelfde, en de beslissingen over waar ze draait en wat ze mag bereiken, zijn aan de organisatie die haar draait. Hoe, staat op de <installation>installatiepagina</installation>, en via <email/> vraag je ons er een in te richten."
   }
 }

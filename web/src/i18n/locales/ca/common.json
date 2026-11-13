@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fes créixer el teu equip amb empleats d’IA",
-    "homeDescription": "Nessie dona al teu equip empleats d’IA amb les seves pròpies adreces de correu electrònic i números de telèfon: un departament de vendes que fa la feina de base, un CRM amb tots els canals de clients, campanyes, atenció en qualsevol idioma i empleats digitals dins del programari que ja fas servir. Una alternativa europea a Slack, amb allotjament propi per a empreses. Instal·la Nessie Computer per connectar el teu ordinador.",
+    "homeDescription": "Nessie dona al teu equip empleats d’IA amb les seves pròpies adreces de correu electrònic i números de telèfon: un departament de vendes que fa la feina de base, un CRM amb tots els canals de clients, campanyes, atenció en qualsevol idioma i empleats digitals dins del programari que ja fas servir. Una alternativa europea a Slack; les empreses també poden executar-la a la seva pròpia infraestructura, amb el nostre suport. Instal·la Nessie Computer per connectar el teu ordinador.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Fet a la UE i residència de les dades",
       "title": "Fet a la UE, i on són les teves dades",
-      "summary": "On es fa Nessie, on són les teves dades i què controles quan l’allotges tu mateix."
+      "summary": "On es fa Nessie, on són les teves dades i què controla un desplegament empresarial."
     },
     "contact": {
       "navLabel": "Contacte",

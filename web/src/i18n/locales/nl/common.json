@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Laat je team groeien met AI-medewerkers",
-    "homeDescription": "Nessie geeft je team AI-medewerkers met hun eigen e-mailadressen en telefoonnummers: een verkoopafdeling die het voorwerk doet, een CRM met elk klantkanaal, campagnes, klantenservice in elke taal en digitale medewerkers in de software die je al gebruikt. Een Europees alternatief voor Slack. Zakelijke klanten kunnen het Nessie-platform zelf hosten. Installeer Nessie Computer om je eigen computer aan te sluiten.",
+    "homeDescription": "Nessie geeft je team AI-medewerkers met hun eigen e-mailadressen en telefoonnummers: een verkoopafdeling die het voorwerk doet, een CRM met elk klantkanaal, campagnes, klantenservice in elke taal en digitale medewerkers in de software die je al gebruikt. Een Europees alternatief voor Slack. Zakelijke klanten kunnen het Nessie-platform ook op hun eigen infrastructuur draaien, met onze ondersteuning. Installeer Nessie Computer om je eigen computer aan te sluiten.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Made in de EU en dataopslag",
       "title": "Made in de EU, en waar je data staat",
-      "summary": "Waar Nessie wordt gebouwd, waar je data staat en wat jij beheert als je het zelf hostt."
+      "summary": "Waar Nessie wordt gebouwd, waar je data staat en wat jij beheert bij een zakelijke implementatie."
     },
     "contact": {
       "navLabel": "Contact",

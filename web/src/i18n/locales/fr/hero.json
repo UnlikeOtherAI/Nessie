@@ -1,7 +1,7 @@
 {
   "badge": "Bêta privée · sur invitation uniquement",
   "title": "Votre équipe. Vos outils. De nouvelles recrues IA.",
-  "euTitle": "Votre équipe. De nouvelles recrues IA. Conçu en Europe",
+  "euTitle": "Les nouvelles recrues IA de votre équipe : l’alternative européenne à Slack. Tout simplement meilleure",
   "text": "Nessie vous donne des employés IA dotés d’un nom, d’une adresse e-mail, d’un numéro de téléphone et d’une place dans vos canaux. Ils font le gros de votre prospection, répondent à vos clients dans leur langue, mènent vos campagnes et surveillent vos stocks — et demandent avant que ça compte. Vos équipes se concentrent sur les clients et les idées. Personne n’a besoin de perdre son emploi.",
   "requestInvitation": "Demander une invitation",
   "download": "Télécharger les applications",
@@ -78,6 +78,33 @@
         "title": "Prenez soin de vos équipes.",
         "summary": "Le premier jour d’une nouvelle recrue est prêt avant son arrivée.",
         "stages": ["Contrat signé", "Crée les comptes", "Envoie l’accueil", "Le manager confirme", "Premier jour prêt"]
+      }
+    }
+  },
+  "region": {
+    "title": "Qu’est-ce que cela change pour vous et votre entreprise ?",
+    "regions": {
+      "eu": {
+        "label": "Basé dans l’UE",
+        "points": [
+          "<strong>Résidence complète des données.</strong> Vos données sont stockées dans l’UE, et vos modèles d’IA peuvent rester en Europe eux aussi.",
+          "<strong>Adapté aux organismes publics.</strong> Pour les administrations qui doivent conserver leurs données dans l’UE.",
+          "<strong>Soutenez l’Europe.</strong> Nessie est conçu et exploité par une entreprise européenne."
+        ]
+      },
+      "uk": {
+        "label": "Hébergé au Royaume-Uni",
+        "points": [
+          "<strong>Résidence complète des données.</strong> Vos données sont stockées au Royaume-Uni.",
+          "<strong>Adapté aux organismes publics.</strong> Pour les administrations qui doivent conserver leurs données au Royaume-Uni."
+        ]
+      },
+      "us": {
+        "label": "Hébergé aux États-Unis",
+        "points": [
+          "<strong>Résidence complète des données.</strong> Vos données sont stockées aux États-Unis.",
+          "<strong>Adapté aux organismes publics.</strong> Pour les administrations qui doivent conserver leurs données aux États-Unis."
+        ]
       }
     }
   }

@@ -11,7 +11,7 @@ export const DEFAULT_DEMO_SCRIPT: DemoScript = [
   {
     author: 'agent',
     authorName: 'Support',
-    text: 'Yes. Every new team gets a full month free, and self-hosting is free for good. Want the link to start a team?',
+    text: 'Yes. Every new team gets a full month free, and enterprise customers can also run it on their own infrastructure with our support. Want the link to start a team?',
   },
   { author: 'visitor', text: 'Yes please. Does the trial include agents?' },
   {

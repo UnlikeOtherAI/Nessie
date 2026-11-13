@@ -3,13 +3,14 @@
 // makes no compliance claim, and where a fact could not be established from the
 // repository it shows a dashed gap rather than a reassuring sentence.
 import { useCopy } from '../i18n/catalog'
-import { linkTags } from '../i18n/link-tags'
+import { emailTag, linkTags } from '../i18n/link-tags'
+import { contactEmail } from '../home/content'
 import { Rich } from '../i18n/rich'
 
 export const EuPage = () => {
   const copy = useCopy('eu')
   const { holds } = copy
-  const tags = linkTags({ installation: '/docs/installation', privacy: '/privacy' })
+  const tags = { ...linkTags({ installation: '/docs/installation', privacy: '/privacy' }), ...emailTag(contactEmail) }
   return (
     <>
       <h2>{copy.builder.title}</h2>
@@ -21,7 +22,7 @@ export const EuPage = () => {
       <p className="n-placeholder">{copy.hosted.gap}</p>
 
       <h2>{copy.selfHosting.title}</h2>
-      <p><Rich text={copy.selfHosting.setting} /></p>
+      <p><Rich tags={tags} text={copy.selfHosting.setting} /></p>
       <p><Rich tags={tags} text={copy.selfHosting.structure} /></p>
 
       <h2>{holds.title}</h2>
