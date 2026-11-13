@@ -77,4 +77,8 @@ separate requirements; the example alone does not qualify them.
 Browser/native UI checks must cover first tap, download, dismissal/reopening,
 ready dictation insertion without send, download failure/retry, ineligible
 hardware, settings enable/disable and desktop service on/off. Capture matching
-desktop and phone states from the base and final revisions, at most 20 images.
+desktop and phone evidence for the most significant changes from the base and
+final revisions. Keep the final PR evidence to at most 20 images; drafts and
+retakes do not count. The `/dictation` website article reuses the translated
+setup explanation and links directly to the guide; its animation is an
+illustration and never requests microphone access.

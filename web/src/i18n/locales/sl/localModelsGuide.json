@@ -210,5 +210,11 @@
       "V aplikaciji Nessie odprite Upravljanje → Modeli UI in prenesite brezplačni angleški model velikosti 663 MB na podprto napravo. Posnetki se obdelujejo v napravi brez stroškov uporabe.",
       "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z žetonom za dostop; storitev se ustavi, ko zaprete Nessie."
     ]
+  },
+  "article": {
+    "caption": "Angleški posnetek postane osnutek, ki ga lahko uredite. To je le ponazoritev; stran ne uporablja vašega mikrofona.",
+    "limits": "Narekujte v angleščini do 55 sekund naenkrat. Potrebujete 64-bitno napravo z vsaj 8 GB pomnilnika in 2 GB prostega prostora. Posnetek ostane na napravi. Ko pošljete besedilo, veljajo običajna pravila pogovora.",
+    "guide": "Nastavite lokalno narekovanje",
+    "cta": "Prenesite Nessie"
   }
 }

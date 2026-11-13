@@ -210,5 +210,11 @@
       "In the Nessie app, open Admin → AI Models to download the free 663 MB English model on a supported device. Recordings are processed on your device without usage fees.",
       "Tap the microphone to dictate. Closing the popup does not stop the download while Nessie is open. On Mac and Windows, Share with other apps starts a local transcription service. Give your other app the address and access token shown here. The service stops when you quit Nessie."
     ]
+  },
+  "article": {
+    "caption": "An English recording becomes an editable draft. Illustration only; this page does not use your microphone.",
+    "limits": "Dictate in English for up to 55 seconds at a time. You need a 64-bit device with at least 8 GB of memory and 2 GB of free storage. The recording stays on your device. When you send the text, the conversation’s normal rules apply.",
+    "guide": "Set up local dictation",
+    "cta": "Download Nessie"
   }
 }

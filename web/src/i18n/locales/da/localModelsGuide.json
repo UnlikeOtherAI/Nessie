@@ -210,5 +210,11 @@
       "Åbn Administration → AI-modeller i Nessie-appen for at hente en gratis engelsk model på 663 MB til en understøttet enhed. Optagelser behandles på enheden uden brugsgebyrer.",
       "Tryk på mikrofonen for at diktere. Download fortsætter, når du lukker vinduet, så længe Nessie er åben. På Mac og Windows kan du give andre apps adgang til den lokale tjeneste med et adgangstoken; tjenesten stopper, når du afslutter Nessie."
     ]
+  },
+  "article": {
+    "caption": "En engelsk optagelse bliver til et redigerbart udkast. Kun en illustration; denne side bruger ikke din mikrofon.",
+    "limits": "Diktér på engelsk i op til 55 sekunder ad gangen. Du skal bruge en 64-bit-enhed med mindst 8 GB hukommelse og 2 GB ledig lagerplads. Optagelsen bliver på din enhed. Når du sender teksten, gælder samtalens normale regler.",
+    "guide": "Opsæt lokal diktering",
+    "cta": "Hent Nessie"
   }
 }

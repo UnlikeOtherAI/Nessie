@@ -210,5 +210,11 @@
       "V aplikaci Nessie otevřete Správa → AI modely a stáhněte si bezplatný anglický model o velikosti 663 MB do podporovaného zařízení. Nahrávky se zpracovávají v zařízení bez poplatků za používání.",
       "Diktování spustíte klepnutím na mikrofon. Zavření okna nezastaví stahování, dokud je Nessie otevřená. Na Macu a Windows spustí volba Sdílet s dalšími aplikacemi místní přepisovací službu. Do druhé aplikace zadejte zobrazenou adresu a přístupový token. Služba se zastaví po ukončení Nessie."
     ]
+  },
+  "article": {
+    "caption": "Z anglické nahrávky vznikne upravitelný návrh. Jde o ukázku; tato stránka nepoužívá váš mikrofon.",
+    "limits": "Diktujte anglicky až 55 sekund najednou. Potřebujete 64bitové zařízení s alespoň 8 GB paměti a 2 GB volného úložiště. Nahrávka zůstane na vašem zařízení. Po odeslání textu platí běžná pravidla konverzace.",
+    "guide": "Nastavit místní diktování",
+    "cta": "Stáhnout Nessie"
   }
 }

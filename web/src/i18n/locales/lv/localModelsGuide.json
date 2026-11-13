@@ -210,5 +210,11 @@
       "Nessie lietotnē atveriet Administrēšana → MI modeļi, lai atbalstītā ierīcē lejupielādētu bezmaksas 663 MB angļu valodas modeli. Ieraksti tiek apstrādāti ierīcē bez lietošanas maksas.",
       "Pieskarieties mikrofonam, lai diktētu. Aizverot logu, lejupielāde turpinās, kamēr Nessie ir atvērta. Mac un Windows datoros varat ļaut citām lietotnēm izmantot lokālo pakalpojumu ar piekļuves pilnvaru; pakalpojums apstājas, aizverot Nessie."
     ]
+  },
+  "article": {
+    "caption": "Ieraksts angļu valodā kļūst par rediģējamu melnrakstu. Šī ir tikai ilustrācija; lapa neizmanto jūsu mikrofonu.",
+    "limits": "Diktējiet angliski līdz 55 sekundēm vienā reizē. Vajadzīga 64 bitu ierīce ar vismaz 8 GB atmiņas un 2 GB brīvas vietas. Ieraksts paliek ierīcē. Nosūtot tekstu, tiek piemēroti sarunas parastie noteikumi.",
+    "guide": "Iestatīt lokālo diktēšanu",
+    "cta": "Lejupielādēt Nessie"
   }
 }

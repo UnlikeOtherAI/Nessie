@@ -1,8 +1,12 @@
 # Pull request screenshots
 
-Screenshots live in the pull request, never in the repository. Every pull
-request embeds its screenshots in its description, uploaded with the GitHub
-CLI's `--attach`. No screenshot is committed.
+Screenshots show only the most significant visible changes in the pull request,
+never every state or test step. Keep the final evidence set to 20 images or
+fewer, counting Before and After separately across the description and comments;
+ask before attaching more. Discarded drafts and retakes do not count. Replace
+stale or unusable captures without another approval while keeping the final
+set within the limit. Upload selected evidence with the GitHub CLI's `--attach`.
+No screenshot is committed.
 
 ## Why
 
@@ -34,7 +38,7 @@ the reviewer reads it.
   [local state](local-state.md)).
 - **Every pull request embeds its screenshots in its description.**
   - A change to what a person sees embeds Before and After side by side, as
-    [Layout](#layout) describes: one row per changed page or state and
+    [Layout](#layout) describes: one row per selected significant page or state and
     device.
   - A pull request that changes nothing visible says so in one line. It does
     not attach unrelated pictures.
@@ -94,7 +98,8 @@ gh pr view 1234 --json body --jq .body | grep -c '](\./'                     # 0
 
 The description's screenshot section is a two-column table, Before on the left
 and After on the right. It has one row per changed page or state and device,
-with each cell labelled. Capture the base revision and the change with the same
+with each cell labelled. Select representative significant changes, not every
+variation. Capture the base revision and the change with the same
 page, state, theme and viewport. Cover desktop and phone where the screen
 supports both. A new page with no earlier equivalent says so in the Before
 cell.

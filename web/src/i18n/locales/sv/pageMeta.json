@@ -76,6 +76,11 @@
       "navLabel": "Ladda ner",
       "title": "Ladda ner Nessie",
       "summary": "Nessie-appen för Mac och Windows, och Nessie Computer, som låter dina agenter arbeta på en dator du väljer."
+    },
+    "dictation": {
+      "title": "Gratis diktering på engelska",
+      "summary": "Diktera ett utkast, kontrollera texten och skicka när du är redo. Ingen avgift per minut.",
+      "navLabel": "Gratis diktering på engelska"
     }
   }
 }

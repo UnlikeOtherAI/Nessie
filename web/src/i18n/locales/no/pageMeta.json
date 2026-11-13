@@ -216,6 +216,11 @@
       "navLabel": "Last ned",
       "title": "Last ned Nessie",
       "summary": "Nessie-appen for Mac og Windows, og Nessie Computer, som lar agentene dine jobbe på en datamaskin du velger."
+    },
+    "dictation": {
+      "title": "Gratis diktering på engelsk",
+      "summary": "Dikter et utkast, sjekk teksten og send når du er klar. Ingen minuttpris.",
+      "navLabel": "Gratis diktering på engelsk"
     }
   }
 }

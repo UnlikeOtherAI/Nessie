@@ -22,7 +22,7 @@ try {
     page.setDefaultTimeout(45_000)
     page.setDefaultNavigationTimeout(120_000)
     const capture = async (name, fullPage = false) => {
-      if (process.env.DICTATION_CAPTURE === '0') return
+      if (process.env.DICTATION_CAPTURE === '0' || !['first-use', 'downloading', 'settings', 'sharing'].includes(name)) return
       // Visibility alone permits opacity-zero entrance frames. Wait for the
       // dialog and all its ancestors before Playwright settles animations.
       await page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"]')].every((dialog) => {
@@ -58,7 +58,8 @@ try {
     await capture('downloading')
     await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
     await capture('ready')
-    await page.keyboard.press('Escape')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).waitFor()
     // Wait for actual synthetic AudioWorklet samples, not an arbitrary recording fixture.

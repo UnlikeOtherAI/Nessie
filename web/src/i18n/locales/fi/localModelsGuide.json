@@ -210,5 +210,11 @@
       "Avaa Nessie-sovelluksessa Hallinta → Tekoälymallit ja lataa tuettuun laitteeseen ilmainen 663 Mt:n englanninkielinen malli. Tallenteet käsitellään laitteessa ilman käyttömaksuja.",
       "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa voit sallia muiden sovellusten käyttää paikallista palvelua käyttöoikeustunnuksella; palvelu pysähtyy, kun suljet Nessien."
     ]
+  },
+  "article": {
+    "caption": "Englanninkielisestä tallenteesta tulee muokattava luonnos. Tämä on vain havainnollistus; sivu ei käytä mikrofoniasi.",
+    "limits": "Sanele englanniksi enintään 55 sekuntia kerrallaan. Tarvitset 64-bittisen laitteen, jossa on vähintään 8 Gt muistia ja 2 Gt vapaata tallennustilaa. Tallenne pysyy laitteellasi. Kun lähetät tekstin, siihen sovelletaan keskustelun tavallisia sääntöjä.",
+    "guide": "Ota paikallinen sanelu käyttöön",
+    "cta": "Lataa Nessie"
   }
 }

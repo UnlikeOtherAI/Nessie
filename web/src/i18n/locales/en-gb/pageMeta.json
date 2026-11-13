@@ -216,6 +216,11 @@
       "navLabel": "Download",
       "title": "Download Nessie",
       "summary": "The Nessie app for Mac and Windows, and Nessie Computer, which lets your agents work on a computer you choose."
+    },
+    "dictation": {
+      "title": "Free English dictation",
+      "summary": "Speak a draft, check the words, and send when you’re ready. No per-minute charge.",
+      "navLabel": "Free English dictation"
     }
   }
 }

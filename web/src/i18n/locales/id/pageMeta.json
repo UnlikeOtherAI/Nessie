@@ -216,6 +216,11 @@
       "navLabel": "Unduh",
       "title": "Unduh Nessie",
       "summary": "Aplikasi Nessie untuk Mac dan Windows, serta Nessie Computer, yang memungkinkan agen Anda bekerja di komputer yang Anda pilih."
+    },
+    "dictation": {
+      "title": "Dikte bahasa Inggris gratis",
+      "summary": "Diktekan draf, periksa teksnya, lalu kirim saat siap. Tanpa biaya per menit.",
+      "navLabel": "Dikte bahasa Inggris gratis"
     }
   }
 }

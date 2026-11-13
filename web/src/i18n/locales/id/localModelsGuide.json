@@ -210,5 +210,11 @@
       "Di aplikasi Nessie, buka Administrasi → Model AI untuk mengunduh model bahasa Inggris gratis sebesar 663 MB pada perangkat yang didukung. Rekaman diproses di perangkat tanpa biaya penggunaan.",
       "Ketuk mikrofon untuk mendikte. Unduhan terus berjalan setelah jendela ditutup selama Nessie masih terbuka. Di Mac dan Windows, Anda dapat mengizinkan aplikasi lain memakai layanan lokal dengan token akses; layanan berhenti saat Anda menutup Nessie."
     ]
+  },
+  "article": {
+    "caption": "Rekaman bahasa Inggris menjadi draf yang dapat diedit. Ini hanya ilustrasi; halaman ini tidak menggunakan mikrofon Anda.",
+    "limits": "Diktekan dalam bahasa Inggris hingga 55 detik sekali rekam. Diperlukan perangkat 64-bit dengan memori minimal 8 GB dan penyimpanan kosong 2 GB. Rekaman tetap di perangkat Anda. Saat teks dikirim, aturan percakapan yang biasa berlaku.",
+    "guide": "Siapkan dikte lokal",
+    "cta": "Unduh Nessie"
   }
 }

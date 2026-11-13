@@ -216,6 +216,11 @@
       "navLabel": "Niżżel",
       "title": "Niżżel Nessie",
       "summary": "L-app ta’ Nessie għal Mac u Windows, u Nessie Computer, li jippermetti lill-aġenti tiegħek jaħdmu fuq kompjuter li tagħżel int."
+    },
+    "dictation": {
+      "title": "Dettatura bl-Ingliż b’xejn",
+      "summary": "Iddetta abbozz, iċċekkja t-test u ibagħtu meta tkun lest. Ebda ħlas għal kull minuta.",
+      "navLabel": "Dettatura bl-Ingliż b’xejn"
     }
   }
 }

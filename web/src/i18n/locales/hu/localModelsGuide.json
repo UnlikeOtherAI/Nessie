@@ -210,5 +210,11 @@
       "A Nessie alkalmazásban nyissa meg az Adminisztráció → AI-modellek oldalt, és töltsön le egy ingyenes, 663 MB-os angol modellt egy támogatott eszközre. A felvételek feldolgozása az eszközön történik, használati díj nélkül.",
       "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson hozzáférési tokennel más alkalmazásoknak is engedélyezheti a helyi szolgáltatást; a szolgáltatás a Nessie bezárásakor leáll."
     ]
+  },
+  "article": {
+    "caption": "Az angol felvételből szerkeszthető piszkozat készül. Ez csak szemléltetés; az oldal nem használja a mikrofonodat.",
+    "limits": "Egyszerre legfeljebb 55 másodpercig diktálhatsz angolul. Legalább 8 GB memóriával és 2 GB szabad tárhellyel rendelkező, 64 bites eszköz szükséges. A felvétel az eszközödön marad. A szöveg elküldésekor a beszélgetés szokásos szabályai érvényesek.",
+    "guide": "Helyi diktálás beállítása",
+    "cta": "Nessie letöltése"
   }
 }

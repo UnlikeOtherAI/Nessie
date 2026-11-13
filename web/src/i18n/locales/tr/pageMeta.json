@@ -52,6 +52,11 @@
       "navLabel": "İndirme",
       "title": "Nessie’yi indirin",
       "summary": "Mac ve Windows için Nessie uygulaması ile ajanlarınızın seçtiğiniz bir bilgisayarda çalışmasını sağlayan Nessie Computer."
+    },
+    "dictation": {
+      "title": "Ücretsiz İngilizce dikte",
+      "summary": "Bir taslak dikte edin, metni kontrol edin ve hazır olduğunuzda gönderin. Dakika başına ücret yok.",
+      "navLabel": "Ücretsiz İngilizce dikte"
     }
   }
 }

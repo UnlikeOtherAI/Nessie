@@ -216,6 +216,11 @@
       "navLabel": "Allalaadimine",
       "title": "Laadige Nessie alla",
       "summary": "Nessie rakendus Macile ja Windowsile ning Nessie Computer, mis lubab teie agentidel töötada valitud arvutis."
+    },
+    "dictation": {
+      "title": "Tasuta ingliskeelne dikteerimine",
+      "summary": "Dikteeri mustand, kontrolli teksti ja saada, kui oled valmis. Minutitasu pole.",
+      "navLabel": "Tasuta ingliskeelne dikteerimine"
     }
   }
 }

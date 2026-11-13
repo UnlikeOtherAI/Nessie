@@ -216,6 +216,11 @@
       "navLabel": "Preuzmi",
       "title": "Preuzmite Nessie",
       "summary": "Aplikacija Nessie za Mac i Windows te Nessie Computer, koji vašim agentima omogućuje rad na računalu po vašem izboru."
+    },
+    "dictation": {
+      "title": "Besplatno diktiranje na engleskom",
+      "summary": "Izdiktirajte nacrt, provjerite tekst i pošaljite ga kad budete spremni. Bez naplate po minuti.",
+      "navLabel": "Besplatno diktiranje na engleskom"
     }
   }
 }

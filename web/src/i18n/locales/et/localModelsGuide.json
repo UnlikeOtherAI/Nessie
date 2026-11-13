@@ -210,5 +210,11 @@
       "Avage Nessie rakenduses Haldus → AI-mudelid, et laadida toetatud seadmesse tasuta 663 MB ingliskeelne mudel. Salvestisi töödeldakse seadmes ilma kasutustasuta.",
       "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsutõendiga; teenus peatub Nessie sulgemisel."
     ]
+  },
+  "article": {
+    "caption": "Ingliskeelsest salvestisest saab muudetav mustand. See on ainult illustratsioon; leht ei kasuta sinu mikrofoni.",
+    "limits": "Dikteeri inglise keeles kuni 55 sekundit korraga. Vaja on 64-bitist seadet vähemalt 8 GB mälu ja 2 GB vaba salvestusruumiga. Salvestis jääb sinu seadmesse. Teksti saatmisel kehtivad vestluse tavapärased reeglid.",
+    "guide": "Seadista kohalik dikteerimine",
+    "cta": "Laadi Nessie alla"
   }
 }
