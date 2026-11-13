@@ -1,3 +1,6 @@
+#[cfg(feature = "capture")]
+pub mod capture;
+mod core;
 mod engine;
 mod model;
 mod service;
@@ -31,6 +34,7 @@ pub struct Dictation {
     directory: PathBuf,
     inner: Arc<Mutex<Inner>>,
     engine: Arc<Mutex<Option<OfflineRecognizer>>>,
+    core: Arc<Mutex<Result<core::Core, String>>>,
 }
 impl Dictation {
     pub fn new(directory: PathBuf) -> Self {
@@ -39,7 +43,9 @@ impl Dictation {
         system.refresh_memory();
         let eligible = cfg!(any(target_arch = "aarch64", target_arch = "x86_64"))
             && system.total_memory() >= manifest.minimum_memory_bytes;
+        let core = core::Core::open(&directory);
         let this = Self {
+            core: Arc::new(Mutex::new(core)),
             directory,
             engine: Arc::new(Mutex::new(None)),
             inner: Arc::new(Mutex::new(Inner {
@@ -73,6 +79,28 @@ impl Dictation {
         }
         this
     }
+    fn with_core<T>(
+        &self,
+        operation: impl FnOnce(&core::Core) -> Result<T, String>,
+    ) -> Result<T, String> {
+        let core = self.core.lock().map_err(|_| "runtime")?;
+        operation(core.as_ref().map_err(Clone::clone)?)
+    }
+    pub fn settings(&self) -> Result<serde_json::Value, String> {
+        self.with_core(|core| core.settings())
+    }
+    pub fn history(&self) -> Result<serde_json::Value, String> {
+        self.with_core(|core| core.history())
+    }
+    pub fn clear_history(&self) -> Result<(), String> {
+        self.with_core(|core| core.clear())
+    }
+    pub fn retain_history(&self, value: bool) -> Result<(), String> {
+        self.with_core(|core| core.retain(value))
+    }
+    pub fn set_shortcut(&self, value: &str) -> Result<(), String> {
+        self.with_core(|core| core.shortcut(value))
+    }
     pub fn status(&self) -> Status {
         self.inner.lock().unwrap().status.clone()
     }
@@ -89,7 +117,16 @@ impl Dictation {
                     self.fail("storage");
                     return;
                 }
-                let enabled = !self.directory.join("disabled").exists();
+                let enabled = match self.with_core(|core| {
+                    core.ready()?;
+                    core.settings()
+                }) {
+                    Ok(settings) => settings["enabled"].as_bool().unwrap_or(false),
+                    Err(_) => {
+                        self.fail("storage");
+                        return;
+                    }
+                };
                 *self.engine.lock().unwrap() = Some(engine);
                 let mut inner = self.inner.lock().unwrap();
                 inner.status.phase = "ready".into();
@@ -146,13 +183,8 @@ impl Dictation {
         if inner.status.phase != "ready" {
             return Err("not_ready".into());
         }
-        let flag = self.directory.join("disabled");
-        if enabled {
-            if flag.exists() {
-                fs::remove_file(flag).map_err(|_| "storage")?;
-            }
-        } else {
-            fs::write(flag, b"1").map_err(|_| "storage")?;
+        self.with_core(|core| core.enable(enabled))?;
+        if !enabled {
             inner.service = None;
             inner.status.service_url = None;
         }
@@ -170,7 +202,7 @@ impl Dictation {
             return Err("not_ready".into());
         }
         let pcm = STANDARD.decode(audio).map_err(|_| "audio")?;
-        engine::transcribe(engine.as_ref().ok_or("not_ready")?, &pcm)
+        self.with_core(|core| core.transcribe(&pcm, engine.as_ref().ok_or("not_ready")?))
     }
     pub fn set_service(&self, enabled: bool) -> Result<Status, String> {
         let mut inner = self.inner.lock().unwrap();
