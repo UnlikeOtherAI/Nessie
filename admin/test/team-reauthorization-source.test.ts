@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { MeResponse } from '@nessie/schemas'
-import { createSessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
+import { createAuthSessionApi, createSessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
 import type { AmbientRefreshGateHost } from '../src/providers/ambient-refresh-gate-host'
 import { initializeTestLocalization } from './support/localization-assertions'
@@ -42,6 +42,9 @@ test('target recovery checks the launch source after callback restoration and ag
   const { act, createElement: h } = React
   const meRef = { current: session('account-a').me as MeResponse | null }
   const tokenRef = { current: session('account-a').token as string | null }
+  const realFetch = globalThis.fetch
+  const sent: Array<{ url: string; body: Record<string, unknown>; authorization: string | null }> = []
+  const authApi = createAuthSessionApi('https://api.nessie.works')
   let requests = 0
   let refreshes = 0
   let reopened = 0
@@ -58,13 +61,18 @@ test('target recovery checks the launch source after callback restoration and ag
     recovery = useTeamSessionRecovery({ meRef, tokenRef, sessionMutations: coordinator,
       importedSessionTokenRef: { current: null },
       ambientRefreshGate: { reopen: () => { reopened += 1 } } as AmbientRefreshGateHost,
-      authApi: { recoverTeamSession: async () => { requests += 1; return session('account-a', true) } } as unknown as
-        Parameters<typeof useTeamSessionRecovery>[0]['authApi'],
+      authApi,
     })
     return null
   }
   const root = createRoot(dom.window.document.body)
   try {
+    globalThis.fetch = async (url, init) => {
+      requests += 1
+      sent.push({ url: String(url), body: JSON.parse(String(init?.body)),
+        authorization: new Headers(init?.headers).get('authorization') })
+      return Response.json({ data: session('account-a', true) })
+    }
     await act(async () => root.render(h(Harness)))
     assert.ok(recovery)
     const exchange = { code: 'code', codeVerifier: 'verifier', providerId: 'uoa', redirectUri: 'https://nessie.works/login' }
@@ -97,8 +105,19 @@ test('target recovery checks the launch source after callback restoration and ag
     assert.deepEqual({ requests, refreshes, reopened, applied }, {
       requests: 1, refreshes: 0, reopened: 1, applied: ['account-b', 'account-a'],
     })
+    assert.deepEqual(sent, [{ url: 'https://api.nessie.works/api/auth/session',
+      body: { ...exchange, expectedTeam: target }, authorization: 'Bearer renewed-source-bearer' }])
+
+    // A shared-entry recovery must carry the shortcut through the real API serializer.
+    // This assertion catches a dropped flag between callback completion and the wire.
+    await recovery.recoveryExchange({ ...exchange, activeTeamHandoff: true }, target, 'account-a')
+    assert.deepEqual(sent[1], { url: 'https://api.nessie.works/api/auth/session',
+      body: { ...exchange, expectedTeam: target, activeTeamHandoff: true },
+      authorization: 'Bearer test-account-a-true' })
+    assert.equal(reopened, 2)
   } finally {
     await act(async () => root.unmount())
+    globalThis.fetch = realFetch
     restore()
   }
 })
@@ -111,6 +130,8 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
   const { createRoot } = await import('react-dom/client')
   const { AuthSessionContext } = await import('../src/providers/auth-session-context')
   const { ExternalAuthProvider } = await import('../src/providers/ExternalAuthProvider')
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+  const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
   const { useExternalAuthNavigation } = await import('../src/providers/external-auth-navigation')
   const { beginExternalAuth, clearPendingExternalAuth, readPendingExternalAuth } = await import('../src/lib/pkce')
   const { forgetTenantReturn, rememberTenantReturn, readTenantReturn } = await import('../src/lib/tenant-return')
@@ -133,7 +154,8 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
   const onFailure = () => { failures += 1 }
   dom.window.addEventListener('nessie:native-external-auth', onFailure)
   try {
-    globalThis.fetch = async () => Response.json({ data: { authorizeUrl: 'https://uoa.example/auth' } })
+    globalThis.fetch = async (url) => Response.json({ data: String(url).includes('/api/hosts/resolve')
+      ? { kind: null } : { authorizeUrl: 'https://uoa.example/auth' } })
     clearPendingExternalAuth()
     await beginExternalAuth({ providerId: 'uoa', targetTeam: target, sourceUserId: 'account-a',
       origin: 'https://nessie.works', redirectUri: 'https://nessie.works/login', theme: 'light' })
@@ -141,8 +163,8 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
     assert.ok(pending)
     const tenantReturn = 'https://target.nessie.works/team/channels'
     rememberTenantReturn(tenantReturn)
-    await act(async () => root.render(h(AuthSessionContext.Provider, { value: context },
-      h(ExternalAuthProvider, null, h(Harness)))))
+    await act(async () => root.render(h(QueryClientProvider, { client: queryClient },
+      h(AuthSessionContext.Provider, { value: context }, h(ExternalAuthProvider, null, h(Harness))))))
     assert.ok(navigation.current)
     await act(async () => {
       navigation.current?.handleWebLocation('https://nessie.works/login?code=old&state=old-state', 'https://nessie.works')
@@ -185,6 +207,7 @@ test('an unclaimed stale callback cannot clear the newer return, publish failure
   } finally {
     await act(async () => root.unmount())
     clearPendingExternalAuth()
+    queryClient.clear()
     globalThis.fetch = realFetch
     restore()
   }

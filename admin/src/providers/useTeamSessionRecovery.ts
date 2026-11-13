@@ -93,6 +93,7 @@ export const useTeamSessionRecovery = ({
           ...(input.organizationId ? { organizationId: input.organizationId } : {}),
           ...(input.theme === undefined ? {} : { theme: input.theme }),
           ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
+          ...(input.activeTeamHandoff ? { activeTeamHandoff: input.activeTeamHandoff } : {}),
         }
         return authApi.recoverTeamSession(currentToken, recoveryInput)
       },

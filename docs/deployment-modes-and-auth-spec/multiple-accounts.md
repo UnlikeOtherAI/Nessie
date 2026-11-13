@@ -97,8 +97,9 @@ signed-in account's teams in one list.
   target or provider does not inherit it. A stale or mismatched callback cannot
   write it. Cancellation preserves the source session and does not relaunch
   authorization, including after reload.
-- **Opening a selected team** has one waiting surface, `TeamOpeningCard`
-  (“Opening your team…”, with the team's name and icon whenever they are known),
+- **Opening a selected team** has one waiting surface, the entry stage
+  (the team's name and picture and “Opening your team…” once a wait knows them;
+  [team hostnames](../standards/team-hosts.md#one-waiting-surface)),
   from the static first paint in `index.html` through the provider callback on
   `/login`, canonical entry, the incoming tenant handoff and the shell's own
   loading state. The app stays unmounted until admission finishes. A known

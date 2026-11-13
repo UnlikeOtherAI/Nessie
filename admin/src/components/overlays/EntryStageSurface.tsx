@@ -1,0 +1,117 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { EntryRetryButton } from '../primitives/EntryRetryButton'
+import { TeamOpeningCard } from '../primitives/TeamOpeningCard'
+import type { EntryIdentity } from '../../lib/entry-stage-store'
+
+/** A gate handing over to the next one may take a commit; the stage does not blink for it. */
+export const ENTRY_STAGE_GRACE_MS = 120
+export const ENTRY_STAGE_FADE_MS = 200
+/** A wait this long shows its way out. */
+export const ENTRY_STAGE_SLOW_MS = 8_000
+
+type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
+
+/**
+ * The one waiting card, drawn over everything the app has on screen
+ * (docs/navigation/overlays.md, "The entry stage"). It is up while `held`,
+ * stays opaque through a short grace so one gate handing over to the next
+ * never lowers it, then fades off the app beneath.
+ *
+ * No wait is a dead end. One that has run long always offers a way out: the
+ * wait's own when it has one, leaving again when the document was told to
+ * leave and has not gone, and otherwise a reload. A request that never
+ * answers has no deadline of its own, and this is what bounds it.
+ *
+ * It is drawn in place rather than portalled, at the top of the layer scale:
+ * it sits above the router, where an overlay's Back and focus ownership have
+ * nothing to register with. A wait that covers a screen somebody was using —
+ * a team picked in the switcher — also opens the blocking overlay that owns
+ * focus for it (layouts/admin-shell/TeamOpeningOverlay.tsx).
+ */
+export const EntryStageSurface = ({
+  held, identity, worded, actions, departing, onRetry, onPendingRetry, onSettled, onWayOut,
+}: {
+  held: boolean
+  identity: EntryIdentity | null
+  /** A team is being opened and the person's language is settled: say so. */
+  worded: boolean
+  /** The current wait's own way out, shown once it has run long. Without one the card offers a reload. */
+  actions: ReactNode
+  /**
+   * The document was told to leave. If it has not gone once the wait has run
+   * long, the card offers Try again in place of any wait's own way out, for
+   * as long as it has not gone.
+   */
+  departing: boolean
+  /** Leave again. */
+  onRetry: () => void | Promise<void>
+  onPendingRetry?: () => Promise<void>
+  /** No gate took the wait up within the grace: it is over, and the card is coming down. */
+  onSettled: () => void
+  /** Whether the card is offering a way out, so that whatever owns focus over the screen can give it up. */
+  onWayOut: (offered: boolean) => void
+}) => {
+  const { t } = useTranslation('shell')
+  const [phase, setPhase] = useState<Phase>(held ? 'shown' : 'hidden')
+  const [slow, setSlow] = useState(false)
+  // A live region announces a change to text it already holds, not text it
+  // arrives with, so the words are put into it one commit after it mounts.
+  const [announced, setAnnounced] = useState(false)
+  // Derived while rendering, so the card is one element from the first hold to
+  // the end of the fade: nothing is committed between a release and its grace.
+  if (held && phase !== 'shown') setPhase('shown')
+  else if (!held && phase === 'shown') setPhase('grace')
+
+  useEffect(() => {
+    if (phase === 'grace') {
+      const timer = window.setTimeout(() => {
+        onSettled()
+        setPhase('fade')
+      }, ENTRY_STAGE_GRACE_MS)
+      return () => window.clearTimeout(timer)
+    }
+    if (phase === 'fade') {
+      const timer = window.setTimeout(() => setPhase('hidden'), ENTRY_STAGE_FADE_MS)
+      return () => window.clearTimeout(timer)
+    }
+    return undefined
+  }, [onSettled, phase])
+
+  const visible = phase !== 'hidden'
+  useEffect(() => {
+    setAnnounced(visible)
+    if (!visible) {
+      setSlow(false)
+      return undefined
+    }
+    const timer = window.setTimeout(() => setSlow(true), ENTRY_STAGE_SLOW_MS)
+    return () => window.clearTimeout(timer)
+  }, [visible])
+
+  // The undecorated desktop window draws its own controls above a stage that is up.
+  useEffect(() => {
+    if (!visible) return undefined
+    document.documentElement.setAttribute('data-entry-stage', '')
+    return () => document.documentElement.removeAttribute('data-entry-stage')
+  }, [visible])
+
+  const offered = slow && phase === 'shown'
+  useEffect(() => {
+    onWayOut(offered)
+  }, [offered, onWayOut])
+
+  if (!visible) return null
+  const message = worded ? t('tenantPortal.openingTeam') : null
+  const wayOut = !offered ? null
+    : departing ? <EntryRetryButton retry={onRetry} />
+      : onPendingRetry ? <EntryRetryButton retry={onPendingRetry} />
+        : actions ?? <EntryRetryButton retry={() => window.location.reload()} />
+  return (
+    <div className="entry-stage" data-leaving={phase === 'fade' ? 'true' : undefined}>
+      <TeamOpeningCard identity={identity} message={message}>{wayOut}</TeamOpeningCard>
+      <p className="sr-only" role="status" aria-live="polite">{announced ? message : null}</p>
+    </div>
+  )
+}

@@ -1,15 +1,25 @@
-import { useMemo, useState } from 'react'
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { fetchTeamHostUrl, type TenantOrganisation } from '../../facades/team/tenant-host'
+import { EntryCardActions } from '../../components/primitives/EntryCard'
+import { IdentityTile } from '../../components/primitives/IdentityTile'
+import { fetchTeamHostUrl, useTenantHost, type TenantOrganisation } from '../../facades/team/tenant-host'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { createApiClient } from '../../lib/api-client'
+import { readTeamAddressHandoffUrl, tenantHandoffNavigation } from '../../lib/browser-handoff'
+import { identityInitials } from '../../lib/identity-shape'
+import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { isNativeShell, resolveTeamSwitchDestination } from '../../lib/tenant-navigation'
-import { teamsFromMe, type Team } from '../../lib/teams'
+import { teamKey, teamsFromMe, type Team } from '../../lib/teams'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useEntryDeparture } from '../../providers/EntryStageProvider'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
-import { TenantBrandFrame, TenantSignInButton, initialsOf } from './tenant-brand'
+import { useSharedTeamOpening } from '../admin-shell/TeamOpeningProvider'
+import type { TeamDeparture } from '../admin-shell/useTeamOpening'
+import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 
 /**
@@ -41,7 +51,14 @@ export const OrgPortal = ({
   signInOrigin: string | null
 }) => {
   const { t } = useTranslation('shell')
-  const { me, readCurrentToken, sessionState, switchUoaTeam } = useAuthSession()
+  const { me, readCurrentToken, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam }
+    = useAuthSession()
+  const { data: host } = useTenantHost()
+  const depart = useEntryDeparture()
+  // The pick is owned above the appearance boundary: applying the switched
+  // session remounts this list before the browser has left, and the opening
+  // (and its waiting card) must outlive that (admin-shell/TeamOpeningProvider.tsx).
+  const { openingTeam, begin, complete, isCurrent: isAttemptCurrent, failure, fail } = useSharedTeamOpening()
 
   // Only this person's own memberships, and only those inside the organisation
   // whose address they opened.
@@ -52,9 +69,10 @@ export const OrgPortal = ({
   )
 
   const signedIn = sessionState === 'authenticated' && Boolean(me)
-  const [busyTeamId, setBusyTeamId] = useState<string | null>(null)
-  const [needsCanonicalSignIn, setNeedsCanonicalSignIn] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const ownFailure = failure?.organizationId === organisation.externalOrgId
+    && failure.userId === readCurrentUserId() && failure.accountSlot === readCurrentAccountSlot() ? failure : null
+  const error = ownFailure?.message
+  const needsCanonicalSignIn = ownFailure?.needsCanonicalSignIn
 
   /**
    * Enter a team from the portal.
@@ -64,13 +82,33 @@ export const OrgPortal = ({
    * it last held.
    */
   const openTeam = async (team: Team) => {
-    if (busyTeamId) return
-    setError(null)
-    setNeedsCanonicalSignIn(false)
-    setBusyTeamId(team.teamId)
+    const attempt = begin(team)
+    if (attempt === null) return
+    const userId = readCurrentUserId()
+    const accountSlot = readCurrentAccountSlot()
+    const isCurrent = (value: number) => isAttemptCurrent(value)
+      && readCurrentUserId() === userId && readCurrentAccountSlot() === accountSlot
+    const refuse = (message: string, needsCanonicalSignIn = false) => fail(attempt, {
+      organizationId: organisation.externalOrgId, userId, accountSlot, message, needsCanonicalSignIn,
+    })
+    let departure: TeamDeparture | undefined
     try {
+      // From the organisation's root there is no cold link to resume, so the
+      // switch answers with the team's address and its handoff, and landing
+      // asks for neither (lib/browser-handoff.ts).
+      const teamDomain = window.location.pathname === '/' ? host?.teamHostBaseDomain : undefined
+      let handoffUrl: string | null = null
       if (tenantTeamSwitchNeeded(me, { externalOrgId: team.organizationId, externalTeamId: team.teamId })) {
-        await switchUoaTeam({ organizationId: team.organizationId, teamId: team.teamId })
+        const switched = await switchUoaTeam({
+          organizationId: team.organizationId, teamId: team.teamId, ...(teamDomain ? { browserHandoff: true } : {}),
+        })
+        handoffUrl = teamDomain ? readTeamAddressHandoffUrl(switched, teamDomain) : null
+      }
+      if (!isCurrent(attempt)) return
+      if (handoffUrl) {
+        depart(tenantHandoffNavigation(handoffUrl))
+        departure = 'document'
+        return
       }
       // Resolve the selected team's address before navigating. Its same-host
       // address recovers a failed cold lookup; another origin must be its
@@ -89,78 +127,69 @@ export const OrgPortal = ({
         fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), team.teamId, { throwOnError: true }),
         inNativeShell: isNativeShell(),
       })
+      if (!isCurrent(attempt)) return
       if (destination.kind === 'document') {
-        window.location.assign(await prepareTenantDocumentNavigation(destination.href, readCurrentToken()))
+        const href = await prepareTenantDocumentNavigation(destination.href, readCurrentToken())
+        if (!isCurrent(attempt)) return
+        depart(href)
+        departure = 'document'
         return
       }
       if (destination.kind === 'none') {
-        setError(t('tenantPortal.addressUnavailable'))
+        refuse(t('tenantPortal.addressUnavailable'))
       } else {
-        setError(t('tenantPortal.openFailed'))
+        refuse(t('tenantPortal.openFailed'))
       }
     } catch (cause) {
       // Leave the portal up rather than a blank screen; the person can retry
       // or pick another team.
-      setNeedsCanonicalSignIn(classifyTeamSwitchFailure(cause) === 'reauthorize' && Boolean(signInOrigin))
-      setError(formErrorMessage(cause, t('tenantPortal.openFailed')))
+      if (!isCurrent(attempt)) return
+      refuse(formErrorMessage(cause, t('tenantPortal.openFailed')),
+        classifyTeamSwitchFailure(cause) === 'reauthorize' && Boolean(signInOrigin))
     } finally {
-      setBusyTeamId(null)
+      complete(attempt, departure)
     }
   }
 
   return (
     <TenantBrandFrame organisation={organisation}>
       {!signedIn ? (
-        <TenantSignInButton signInOrigin={signInOrigin} />
+        <EntryCardActions><TenantSignInButton signInOrigin={signInOrigin} /></EntryCardActions>
       ) : teams.length === 0 ? (
-        <div className="grid justify-items-center gap-4">
-          <p className="max-w-sm text-center text-sm text-[color:var(--tx3)]">
-            {t('tenantPortal.noTeams', { name: organisation.name })}
-          </p>
-          <TenantSignInButton signInOrigin={signInOrigin} chooseTeam={Boolean(signInOrigin)} />
-        </div>
+        <>
+          <p className="team-opening__message">{t('tenantPortal.noTeams', { name: organisation.name })}</p>
+          <EntryCardActions>
+            <TenantSignInButton signInOrigin={signInOrigin} chooseTeam={Boolean(signInOrigin)} />
+          </EntryCardActions>
+        </>
       ) : (
-        <div className="grid justify-items-center gap-3">
-        <ul className="flex flex-wrap items-stretch justify-center gap-3">
-          {teams.map((team) => (
-            <li key={team.teamId}>
-              <button
-                className={[
-                  'flex w-36 flex-col items-center gap-3 rounded-[var(--radius-lg)]',
-                  'border border-[color:var(--bd)] bg-[color:var(--surface)] p-4',
-                  'text-center text-sm hover:border-[color:var(--accent)]',
-                  'disabled:opacity-60',
-                ].join(' ')}
-                disabled={busyTeamId !== null}
-                aria-busy={busyTeamId === team.teamId}
-                onClick={() => void openTeam(team)}
-                type="button"
-              >
-                {team.avatarImageUrl ? (
-                  <img
-                    alt=""
-                    className="h-12 w-12 rounded-[var(--radius-md)] object-cover"
-                    src={team.avatarImageUrl}
-                  />
-                ) : (
-                  <div
-                    aria-hidden
-                    className={[
-                      'flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)]',
-                      'bg-[color:var(--bg2)] font-medium text-[color:var(--tx2)]',
-                    ].join(' ')}
-                  >
-                    {initialsOf(team.label)}
-                  </div>
-                )}
-                <span className="line-clamp-2 font-medium">{team.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {needsCanonicalSignIn ? <TenantSignInButton signInOrigin={signInOrigin} returnToTenant={false} /> : null}
-        {error ? <p className="max-w-sm text-center text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-        </div>
+        <>
+          <ul className="signin-teams">
+            {teams.map((team) => (
+              <li key={team.teamId}>
+                <button
+                  className="signin-team"
+                  disabled={openingTeam !== null}
+                  aria-busy={openingTeam?.key === teamKey(team)}
+                  onClick={() => void openTeam(team)}
+                  type="button"
+                >
+                  <IdentityTile size={40} imageUrl={teamDirectoryImageUrl(team.avatarImageUrl)} label={team.label}
+                    fit="contain" background="var(--accent-soft)" color="var(--accent)"
+                    fallback={{ kind: 'initials', text: identityInitials(team.label) }} />
+                  <span className="signin-team-text"><span className="signin-team-label">{team.label}</span></span>
+                  <FontAwesomeIcon aria-hidden="true" className="signin-team-chevron" icon={faChevronRight} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {needsCanonicalSignIn ? (
+            <EntryCardActions>
+              <TenantSignInButton signInOrigin={signInOrigin} returnToTenant={false} />
+            </EntryCardActions>
+          ) : null}
+          {error ? <p className="team-opening__message team-opening__message--danger" role="alert">{error}</p> : null}
+        </>
       )}
     </TenantBrandFrame>
   )

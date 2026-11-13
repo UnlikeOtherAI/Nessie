@@ -87,6 +87,12 @@ export const LoginRequestSchema = z.object({
   // UOA exchange whose directory holds the team it names answers
   // `tenantHandoff`; anything else is ignored, never refused.
   browserHandoff: BrowserHandoffTargetSchema.optional(),
+  // A browser on the shared entry names no address: it will open whichever
+  // team the exchange signs it into. A UOA exchange answers that team's own
+  // address as `tenantHandoff`, as a team switch does, so the browser does not
+  // ask for the address and a proof afterwards. `browserHandoff` wins when
+  // both are sent; a team with no address leaves the field out.
+  activeTeamHandoff: z.literal(true).optional(),
   password: z.string().min(1).optional(),
   providerId: NonEmptyStringSchema.optional(),
   redirectUri: z.string().url().optional(),
