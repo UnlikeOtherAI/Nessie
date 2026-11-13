@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -97,7 +98,7 @@ export const CommsConnectMetaPage = () => {
   const body = () => {
     if (!sessionId) return <Ending onCancel={cancel} outcome="expired" />
     if (session.isLoading) {
-      return <p className="text-sm text-[color:var(--tx3)]" role="status">{t('connect.loading')}</p>
+      return <Skeleton label={t('connect.loading')} variant="list" />
     }
     if (missing) return <Ending onCancel={cancel} outcome="not_found" />
     if (session.isError || !session.data) {

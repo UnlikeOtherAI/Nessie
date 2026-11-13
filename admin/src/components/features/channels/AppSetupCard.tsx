@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
@@ -150,7 +151,7 @@ export const AppSetupCardView = ({
       </div>
     )
   }
-  if (!card) return <div className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.appSetup.loading')}</div>
+  if (!card) return <Skeleton className="mt-2" label={t('child.appSetup.loading')} variant="detail" />
   // A failure a person can fix is said in words, with the fix beside it.
   const failure = isAppConnectionFailureCode(card.failureCode) ? card.failureCode : null
   const app = (card.candidates.find((candidate) => candidate.catalogEntryId === card.selectedCatalogEntryId)

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { ChatCardShell } from '../../shared/ChatCardShell'
@@ -72,7 +73,7 @@ export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, 
           ) : undefined : signature}
         />
       </> : null}
-      {loading ? <p role="status">{t('child.approvalGate.loadingFullEmail')}</p> : null}
+      {loading ? <Skeleton label={t('child.approvalGate.loadingFullEmail')} variant="detail" /> : null}
       {failed ? <FormError>{t('child.approvalGate.emailUnavailable')}</FormError> : null}
       <FormError>{error}</FormError>
     </div>

@@ -598,6 +598,7 @@
     "teamScopeUnavailable": "Cette équipe est introuvable. Choisissez-en une autre."
   },
   "security": {
+    "nessieMcp": "Nessie MCP",
     "title": "Sécurité",
     "password": "Mot de passe",
     "activeSessions": "Sessions actives",

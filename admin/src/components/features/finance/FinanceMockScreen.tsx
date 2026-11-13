@@ -7,6 +7,7 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../shared/PageBody'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { Icon } from '../../primitives/icons'
+import { Skeleton } from '../../primitives/Skeleton'
 import { MockNodes } from './MockNodes'
 import { updateFinanceMock, useFinanceMock } from './mock-store'
 import { mockText, visibleHeaderControls, type MockAction, type MockScreen, type MockRuntime } from './mock-types'
@@ -298,7 +299,8 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
     const dismissLabel = task.dismissId || dismiss?.taskDismiss ? runtime.labels?.[dismiss?.id ?? '']
       ?? (dismiss?.props?.labelKey ? t(mockText(dismiss.props.labelKey)) : mockText(dismiss?.props?.label)) : undefined
     const languageFormId = `finance-language-${snapshot.epoch}`
-    return <FinanceTaskDialog key={screenId} title={screenId === 'account_locale' ? t('languageTitle') : title ?? t('loading')}
+    return <FinanceTaskDialog key={screenId}
+      title={screenId === 'account_locale' ? t('languageTitle') : title ?? t('financeMenu')}
       screenId={screenId} onClose={close}
       dismissId={dismiss?.id} dismissLabel={dismissLabel || undefined}
       footer={screenId === 'account_locale'
@@ -312,7 +314,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
       {downloadFailed ? <Notice tone="danger" role="alert">{t('downloadFailed')}</Notice> : null}
       {screenId === 'account_locale' ? <FinanceLanguageSettings key={snapshot.epoch} editorRef={languageEditor}
         formId={languageFormId} hideActions onReturn={() => act([{ type: 'navigation', targetRoute: task.home }], undefined, true)} />
-        : screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <p role="status">{t('loading')}</p>}
+        : screen ? <MockNodes nodes={compact.nodes} runtime={runtime} /> : <Skeleton label={t('loading')} variant="detail" />}
       {recordActions}{attachmentViewer}
     </FinanceTaskDialog>
   }
@@ -338,7 +340,7 @@ const FinanceScreenContent = ({ screenId, page, pageSize, receiptId, reportSourc
         {t(`validation.${settingsError(snapshot, screenId)}`)}</Notice> : null}
       {ledgerNotice ? <Notice tone="danger" role="alert">{t(`ledgerValidation.${snapshot.records.ledger.error!.key}`)}</Notice>
         : null}
-      {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <p role="status">{t('loading')}</p>
+      {!title ? <p role="alert">{t('notFound')}</p> : !screen ? <Skeleton label={t('loading')} variant="detail" />
         : <div className="grid min-w-0 gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <MockNodes nodes={screen.context.filter(node => {

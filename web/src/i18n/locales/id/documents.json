@@ -36,7 +36,7 @@
         "<strong>Terbaru</strong> — yang paling baru Anda dan tim Anda sunting, yang terbaru di atas.",
         "<strong>Dibagikan kepada saya</strong> — dokumen yang dibagikan orang lain langsung kepada Anda. Angka di sampingnya menghitungnya.",
         "<strong>Dokumen Saya</strong> — dokumen Anda sendiri. Hanya Anda dan orang yang Anda bagikan kepadanya yang melihatnya.",
-        "<strong>Proyek</strong> — satu folder untuk setiap proyek yang Anda ikuti. Setiap orang di proyek melihatnya.",
+        "<strong>Proyek</strong> — satu folder untuk setiap proyek yang Anda ikuti. Setiap orang di proyek melihatnya. Pemilik dan admin organisasi juga dapat membaca folder proyek di tim yang dipilih tanpa bergabung dengan proyek.",
         "<strong>Agen</strong> — dokumen yang disimpan setiap agen. Orang yang dapat melihat agen tersebut dapat membacanya.",
         "<strong>Ruang</strong> — folder bersama untuk sekelompok orang, misalnya satu untuk seluruh perusahaan."
       ]

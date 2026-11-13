@@ -6,6 +6,7 @@ import {
   useSessions,
 } from '../../facades/auth/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { SecretsPanel } from './SecretsPanel'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -155,7 +156,7 @@ export const SecurityPage = () => {
   const { me } = useAuthSession()
   const { data: sessions = [], isLoading } = useSessions()
 
-  const [tab, selectTab] = useTabParam('tab', ['devices', 'programs'] as const, 'devices')
+  const [tab, selectTab] = useTabParam('tab', ['keys', 'programs', 'devices'] as const, 'keys', { clears: ['status'] })
   const pairing = useProgramsArrival('code', tab, selectTab)
   const authorizing = useProgramsArrival('authorize', tab, selectTab)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -166,8 +167,10 @@ export const SecurityPage = () => {
   if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
   const host = { title: t('security.title'), tabs: <TabBar
-    ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
-      { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
+    ariaLabel={t('security.sections')} items={[{ value: 'keys' as const, label: t('secrets.title') },
+      { value: 'programs' as const, label: t('security.nessieMcp') },
+      { value: 'devices' as const, label: t('security.activeSessions') }]} onChange={selectTab} value={tab} /> }
+  if (tab === 'keys') return <SecretsPanel host={host} scope="personal" />
   return <>
     {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} host={host}
       linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}

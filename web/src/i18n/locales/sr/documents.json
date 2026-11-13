@@ -36,7 +36,7 @@
         "<strong>Najnovije</strong> — ono što ste vi i vaš tim najskorije menjali, najnovije prvo.",
         "<strong>Podeljeno sa mnom</strong> — dokumenti koje su drugi direktno podelili sa vama. Broj pored toga broji ih.",
         "<strong>Moji dokumenti</strong> — vaši sopstveni dokumenti. Vidite ih samo vi i osobe s kojima ih delite.",
-        "<strong>Projekti</strong> — jedna fascikla za svaki projekat u kome ste. Svi u projektu je vide.",
+        "<strong>Projekti</strong> — jedna fascikla za svaki projekat u kome ste. Svi u projektu je vide. Власници и администратори организације могу да читају и фасцикле пројеката у изабраном тиму без придруживања пројекту.",
         "<strong>Agenti</strong> — dokumenti koje svaki agent čuva. Ljudi koji mogu da vide agenta mogu da ih čitaju.",
         "<strong>Prostori</strong> — deljene fascikle za grupu ljudi, na primer jednu za celu firmu."
       ]

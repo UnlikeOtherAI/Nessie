@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
@@ -48,8 +49,8 @@ export const BrowserWindowPage = () => {
   if (sessionState === 'bootstrap') return <Navigate replace to="/bootstrap" />
   if (sessionState === 'loading' || (sessionState === 'authenticated' && !context.key)) {
     return (
-      <main className="flex h-screen items-center justify-center bg-[color:var(--main)] px-6 text-sm text-[color:var(--tx3)]">
-        {t('viewer.empty.connecting')}
+      <main className="h-screen bg-[color:var(--main)] p-6">
+        <Skeleton label={t('viewer.empty.connecting')} variant="detail" />
       </main>
     )
   }

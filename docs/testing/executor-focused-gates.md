@@ -44,6 +44,8 @@
   Independent read-only T3 retained-session comparison follows [exact coding-session comparison](t3-coding-sessions.md): root Node comparator/collector checks and pinned original-order proof run on Maxis without installs or builds; live parity requires both qualified producers and complete per-machine coverage.
   The [session acceptance harness](t3-session-acceptance-harness.md) adds original HTTP/RPC paging, independent Codex/Claude and All/source checks, canonical operation coverage and API/UI/WebMCP/internal/external-MCP journeys. Builtin adapter fixtures need a coordinator-granted bounded window; original-codec fixtures require this worktree's normal generated package. Browser journeys remain local and headless, never CI.
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
+  Worker coding-session fixtures pass the run's `actorContext` when building its toolset. A local-app binding alone grants no coding tools; the owner gate checks missing-actor refusal and loss of access after the pairing owner changes.
+  Their unbound-local daemon fixture supplies an explicit accepted pairing source. Unknown pairing provenance is refused before the bridge runs; these fixtures do not grant or simulate UOA-bound session authority.
   Legacy coding metadata in the computer's coding-sessions and access endpoints is covered by API `executor-coding-session-routes.test.ts` in that gate, plus executor-manage `test:executor-session-authority` (`executor-session-authority-postgres.test.ts`). The matrix includes pairing owners, explicit computer admins without shares, one-session readers, organisation roles without computer grants, foreign teams, managed/external/missing snapshot mappings, offline/revoked connections and mid-request share or viewer withdrawal. It checks filtered arrays/counts and unchanged Close/input boundaries. Use Turbo, an exclusive migrated `DATABASE_URL`, `TZ=UTC` and `TURBO_FORCE=true`; these synthetic API/package checks do not claim browser, live UOA or provider acceptance.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
 
@@ -98,3 +100,8 @@ Add-a-computer look-up, **Connect** confirmation and `?create=1&code=` link
 are pictured by the local headless `@nessie/admin test:e2e:computers-home`
 journey; set `COMPUTERS_HOME_SCREENSHOTS` (relative to the repository root,
 for example `.artifacts/computers-home/after`) to keep a before/after pair apart.
+
+The setup-guide and Add-a-computer custom-server address check runs with
+`node admin/e2e/computers-home/server-address.mjs` (local headless Chromium,
+`CHROMIUM_PATH` when needed). It checks standard versus custom addresses,
+the setup button's doorway, clipboard copying, and desktop/phone widths.

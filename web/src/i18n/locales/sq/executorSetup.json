@@ -17,7 +17,7 @@
   "cli": "Pas instalimit, hapni një terminal të ri dhe kontrolloni komandën.",
   "pair": {
     "heading": "Lidhni një ekip",
-    "intro": "Përdorni kodin nga aplikacioni për ta shtuar kompjuterin në ekipin e dëshiruar në Nessie. Kontrolloni lejet para se agjentët të punojnë.",
+    "intro": "Përdorni kodin nga aplikacioni për ta shtuar kompjuterin në ekipin e dëshiruar në Nessie. Kontrolloni lejet para se agjentët të punojnë. Për një server ndërmarrjeje me adresë të personalizuar, kopjoni adresën te Administrimi › Kompjuterët.",
     "permissions": "Një ekip i ri mund të ekzekutojë aplikacione nga UnlikeOtherAI, Claude Code, Codex dhe T3 Code; çdo program tjetër ju pyet së pari në kompjuter, ku përgjigjeni Lejo një herë, Lejo gjithmonë ose Mos lejo. Çdo aplikacion lokal i instaluar në kompjuter është i përdorshëm, përveç nëse e fikni. Dosjet, programet, faqet e internetit dhe aplikacionet lokale caktohen vetëm në këtë kompjuter, nën Qasja, dhe Nessie nuk mund t’i ndryshojë ato. Nessie vendos cilët persona dhe agjentë të ekipit mund ta përdorin. Ndryshimet zbatohen menjëherë, pa rinisur.",
     "next": "Më pas, jepini punë: <development>Zhvillimi</development> tregon si ta lejoni një agjent të përdorë kompjuterin, t’i dërgoni bileta dhe t’i përgjigjeni seancave të tij të kodimit. Për të ekzekutuar agjentë me Codex, Claude Code ose një model që strehoni atje, shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>."
   },

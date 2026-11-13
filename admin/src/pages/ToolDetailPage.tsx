@@ -54,8 +54,8 @@ export const ToolDetailPage = () => {
       <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader backLabel={t('detail.back')} onBack={backToList} title={t('detail.title')} />
         <OrganizationAdminGate>
-          <QueryState
-            className="flex flex-1 items-center justify-center"
+          <QueryState loadingVariant="detail"
+            className="p-6"
             emptyLabel={t('detail.notFound')}
             errorLabel={t('detail.loadToolsError')}
             isEmpty

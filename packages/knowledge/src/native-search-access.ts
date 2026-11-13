@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { isAdminRole } from '@nessie/schemas'
 import type { SpaceViewer, SpaceViewerAgentScopes, SpaceViewerTeam } from './access.js'
 
 // Builds the same read-access rule as `canReadSpace` (access.ts), but as a SQL
@@ -16,7 +17,10 @@ export const readableSpaceIdsSql = (
     throw new Error('readableSpaceIdsSql requires a non-bypass viewer with a userId')
   }
   const userId = viewer.userId
-  const projectIds = Array.from(viewer.projectIds)
+  const projectIds = Array.from(
+    isAdminRole(viewer.organizationRole)
+      ? viewer.team?.projectIds ?? [] : viewer.projectIds,
+  )
   const visibleAgentIds = Array.from(viewer.visibleAgentIds)
   return Prisma.sql`
     SELECT s.id

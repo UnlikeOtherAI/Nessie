@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Se och koppla bort det du anslöt",
-    "body": "Varje ansluten app visas i Nessie under <strong>Inställningar › Säkerhet › Program inloggade som dig</strong>, med vad den får göra, vilka team den når och när den senast användes. Återkalla avslutar den direkt. En ägare i organisationen ser varje anslutning i organisationen, och kan stänga av anslutningar helt under <strong>Admin › Säkerhet › Program inloggade som personer</strong>."
+    "body": "Varje ansluten app visas i Nessie under <strong>Inställningar › Säkerhet › Nessie MCP</strong>, med vad den får göra, vilka team den når och när den senast användes. Återkalla avslutar den direkt. En ägare i organisationen ser varje anslutning i organisationen, och kan stänga av anslutningar helt under <strong>Admin › Säkerhet › Nessie MCP</strong>. Åtkomstnycklar finns på den första fliken under Säkerhet."
   },
   "trouble": {
     "heading": "Om något går fel",

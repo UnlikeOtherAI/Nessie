@@ -36,7 +36,7 @@
         "<strong>Najnovšie</strong> — čo ste vy a váš tím upravovali naposledy, najnovšie ako prvé.",
         "<strong>Zdieľané so mnou</strong> — dokumenty, ktoré vám ľudia zdieľali priamo. Číslo vedľa nich ich počíta.",
         "<strong>Moje dokumenty</strong> — vaše vlastné dokumenty. Vidíte ich iba vy a ľudia, s ktorými ich zdieľate.",
-        "<strong>Projekty</strong> — jeden priečinok pre každý projekt, v ktorom ste. Vidí ho každý v projekte.",
+        "<strong>Projekty</strong> — jeden priečinok pre každý projekt, v ktorom ste. Vidí ho každý v projekte. Vlastníci a správcovia organizácie môžu čítať aj priečinky projektov vo vybranom tíme bez toho, aby sa k projektu pripojili.",
         "<strong>Agenti</strong> — dokumenty, ktoré každý agent uchováva. Ľudia, ktorí môžu agenta vidieť, ich môžu čítať.",
         "<strong>Priestory</strong> — zdieľané priečinky pre skupinu ľudí, napríklad jeden pre celú firmu."
       ]

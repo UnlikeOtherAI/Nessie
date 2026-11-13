@@ -36,7 +36,7 @@
         "<strong>Seneste</strong> — det, du og dit team redigerede senest, nyeste først.",
         "<strong>Delt med mig</strong> — dokumenter, andre har delt direkte med dig. Tallet ved siden af tæller dem.",
         "<strong>Mine dokumenter</strong> — dine egne dokumenter. Kun du ser dem, og de, du deler dem med.",
-        "<strong>Projekter</strong> — én mappe for hvert projekt, du er i. Alle i projektet ser den.",
+        "<strong>Projekter</strong> — én mappe for hvert projekt, du er i. Alle i projektet ser den. Organisationens ejere og administratorer kan også læse projektmapper i det valgte team uden at deltage i projektet.",
         "<strong>Agenter</strong> — de dokumenter hver agent gemmer. Personer, der kan se agenten, kan læse dem.",
         "<strong>Områder</strong> — delte mapper for en gruppe personer, fx én for hele virksomheden."
       ]

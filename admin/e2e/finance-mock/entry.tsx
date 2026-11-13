@@ -14,6 +14,7 @@ import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
 import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { TransientMenuProvider } from '../../src/layouts/admin-shell/TransientMenuContext'
+import { TopBar } from '../../src/layouts/admin-shell/TopBar'
 import { SidebarRail } from '../../src/layouts/admin-shell/SidebarRail'
 import { MobileTabBar } from '../../src/layouts/admin-shell/MobileTabBar'
 import { TeamOpeningProvider } from '../../src/layouts/admin-shell/TeamOpeningProvider'
@@ -51,16 +52,24 @@ window.fetch = (input, init) => {
   if (path === '/api/auth/me/preferences' && params.get('preferenceError') === '1') {
     return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Preference unavailable' } }), { status: 503 }))
   }
+  if (params.get('search') === 'visible' && path === '/api/users') {
+    return Promise.resolve(new Response(JSON.stringify({ data: [{
+      id: 'preview-researcher', displayName: 'Project researcher', email: 'researcher@example.test', roleIds: [],
+    }] }), { headers: { 'content-type': 'application/json' } }))
+  }
   const body = path.includes('/news') ? { articles: [], unreadCount: 0, notificationsMuted: false } : []
   return Promise.resolve(new Response(JSON.stringify({ data: body }), { headers: { 'content-type': 'application/json' } }))
 }
 const Entry = () => {
   const { pathname } = useLocation()
   const phone = !useViewport().atLeast.md
+  const searchVisible = params.get('search') === 'visible'
   const finance = pathname === '/finance' || pathname.startsWith('/finance/')
   const menu = phone && pathname === '/finance'
-  return <TeamOpeningProvider><div className="flex h-screen min-h-0 bg-[color:var(--main)] text-[color:var(--tx)]">
-    {!phone ? <SidebarRail pathname={pathname} onLogout={noop} onCreateAgent={noop}
+  return <TeamOpeningProvider><div className="flex h-screen min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
+    {searchVisible ? <TopBar onLogout={noop} showAccountMenu={false} /> : null}
+    <div className="flex min-h-0 flex-1">
+    {!phone ? <SidebarRail searchVisible={searchVisible} pathname={pathname} onLogout={noop} onCreateAgent={noop}
       onCreateChannel={noop} onCreateMessage={noop} onCreateProject={noop} /> : null}
     {finance && !phone ? <div className="w-60 shrink-0"><FinanceSidebarNav /></div> : null}
     <main data-pathname={pathname} className="flex min-h-0 min-w-0 flex-1 flex-col pb-16 md:pb-0">
@@ -70,6 +79,7 @@ const Entry = () => {
     </main>
     {phone && !native ? <MobileTabBar /> : null}
     {native ? <NativeTabMenu /> : null}
+    </div>
   </div></TeamOpeningProvider>
 }
 const router = createMemoryRouter([{ element: <SectionFeatureGate><NavigationFixtureFrame /></SectionFeatureGate>,

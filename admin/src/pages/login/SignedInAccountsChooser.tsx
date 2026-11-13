@@ -6,32 +6,26 @@ import { useTranslation } from 'react-i18next'
 import type { SignedInAccount } from '@nessie/schemas'
 
 import { UserAvatar } from '../../components/shared/UserAvatar'
-import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
- * "Signed in on this device" on the sign-in screen: when the current account's
- * session has ended but others signed in here have not, continuing as one of
- * them is a tap, not another trip through SSO. Accounts somebody signed out of
- * on this device never appear (lib/account-slots.ts), and neither does a
- * sign-in the API just refused (`hiddenSlot`): continuing as it would only
- * bring the person back here.
+ * "Signed in on this device" beside the sign-in action: when the current
+ * account's session has ended but others signed in here have not, continuing
+ * as one of them is a tap, not another trip through SSO. The caller lists the
+ * accounts (`useSignedInAside`): ones somebody signed out of on this device
+ * never appear (lib/account-slots.ts), and neither does a sign-in the API just
+ * refused, because continuing as it would only bring the person back here.
  */
-export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
-  enabled: boolean
-  /** The refused sign-in's slot (`null` is the original cookie); omitted hides none. */
-  hiddenSlot?: string | null
+export const SignedInAccountsChooser = ({ accounts, onStale }: {
+  accounts: readonly SignedInAccount[]
+  /** An account turned out not to be signed in any more; the list is out of date. */
+  onStale: () => void
 }) => {
   const { t } = useTranslation('auth')
   const { switchAccount } = useAuthSession()
   const navigate = useOpenRoute()
-  const accounts = useSignedInAccounts({ enabled })
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [failedEmail, setFailedEmail] = useState<string | null>(null)
-  const listed = enabled
-    ? (accounts.data ?? []).filter((account) => hiddenSlot === undefined || account.slot !== hiddenSlot)
-    : []
-  if (listed.length === 0) return null
 
   const continueAs = async (account: SignedInAccount): Promise<void> => {
     setFailedEmail(null)
@@ -41,17 +35,17 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
       void navigate('/channels', { replace: true })
     } catch {
       setFailedEmail(account.user.email)
-      void accounts.refetch()
+      onStale()
     } finally {
       setBusyUserId(null)
     }
   }
 
   return (
-    <div className="signin-section">
-      <p className="signin-section-title">{t('accounts.onThisDevice')}</p>
+    <div className="signin-aside-inner">
+      <h2 className="signin-aside-title">{t('accounts.onThisDevice')}</h2>
       <ul className="grid gap-2">
-        {listed.map((account) => (
+        {accounts.map((account) => (
           <li key={account.user.id}>
             <button
               aria-busy={busyUserId === account.user.id}

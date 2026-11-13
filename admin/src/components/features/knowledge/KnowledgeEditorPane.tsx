@@ -18,8 +18,8 @@ export const KnowledgeEditorPane = ({ hideNavigation = false, onBack, screen = f
   return (
     <div className="h-full w-full">
       {editor.mode === 'edit' ? (
-        <QueryState
-          className="flex h-full items-center justify-center py-0"
+        <QueryState loadingVariant="detail"
+          className="p-4"
           errorLabel={t('pageLoadError')}
           loadingLabel={t('loading')}
           // The open editor refetches its page after every save; a failed

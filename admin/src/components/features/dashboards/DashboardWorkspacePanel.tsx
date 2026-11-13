@@ -51,7 +51,7 @@ export const DashboardWorkspacePanel = ({
     >
       <ScreenHeader
         role="panel" title={dashboard.data?.title ?? t('dashboard')}
-        subtitle={dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : t('loadingDashboard')}
+        subtitle={dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : undefined}
         subtitleContent={editing ? (
           <SaveStatus
             error={arrangement.conflict ? common('autosave.conflict') : null}

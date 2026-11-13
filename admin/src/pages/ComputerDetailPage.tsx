@@ -118,7 +118,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   if (!data.computer) return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader backLabel={t('back')} onBack={onBack} title={t('fallbackTitle')} />
-      <QueryState className="flex flex-1 items-center justify-center" emptyLabel={t('missing')}
+      <QueryState className="px-[var(--page-gutter)] py-5" loadingVariant="detail" emptyLabel={t('missing')}
         errorLabel={t(accessErrorKey(data.accessError))} isEmpty loadingLabel={t('loading')} query={data.status}>
         {() => null}
       </QueryState>

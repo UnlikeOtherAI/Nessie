@@ -17,7 +17,7 @@
   "cli": "Po instalaci otevřete nový terminál a ověřte příkaz.",
   "pair": {
     "heading": "Připojte tým",
-    "intro": "Pomocí kódu z aplikace přidejte počítač do požadovaného týmu v Nessie. Než agenti začnou pracovat, zkontrolujte oprávnění.",
+    "intro": "Pomocí kódu z aplikace přidejte počítač do požadovaného týmu v Nessie. Než agenti začnou pracovat, zkontrolujte oprávnění. U podnikového serveru s vlastní adresou zkopírujte adresu z části Administrace › Počítače.",
     "permissions": "Nový tým může spouštět aplikace od UnlikeOtherAI, Claude Code, Codex a T3 Code; jakýkoli jiný program se nejdřív zeptá vás na počítači, kde odpovíte Povolit jednou, Vždy povolit, nebo Nepovolit. Každá místní aplikace nainstalovaná na počítači je použitelná, dokud ji nevypnete. Složky, programy, webové stránky a místní aplikace se nastavují jen na tomto počítači, v části Přístup, a Nessie je nemůže změnit. Nessie rozhoduje, které lidi a agenty v týmu ho smějí používat. Změny platí hned, bez restartu.",
     "next": "Dál mu zadejte práci: <development>Vývoj</development> ukazuje, jak nechat agenta počítač použít, poslat mu úkoly a odpovídat na jeho programátorské relace. Chcete-li na něm spouštět agenty s Codexem, Claude Code nebo modelem, který tam hostujete, viz <localModels>modely AI na vašich vlastních počítačích</localModels>."
   },

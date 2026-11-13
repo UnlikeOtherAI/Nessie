@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useRef, useState } from 'react'
 import {
   CHAT_MESSAGE_MAX_CHARS,
@@ -118,6 +120,7 @@ export const ExecutorRunLauncherDialog = ({
   const resolveAvailabilityRef = useRef(availability.mutateAsync)
   resolveAvailabilityRef.current = availability.mutateAsync
   const launch = useLaunchExecutorRun()
+  const { t } = useTranslation('common')
   const [agentId, setAgentId] = useState('')
   const [operationValue, setOperationValue] = useState('file.list')
   const [content, setContent] = useState('')
@@ -238,7 +241,7 @@ export const ExecutorRunLauncherDialog = ({
 
         <fieldset className="grid gap-2">
           <legend className="text-sm font-semibold text-[var(--tx2)]">Computer</legend>
-          {isCheckingAvailability ? <p className="text-sm text-[var(--tx3)]">Looking for a computer that is ready…</p> : null}
+          {isCheckingAvailability ? <Skeleton label={t('loading')} variant="list" /> : null}
           <FormError>{availabilityError}</FormError>
           {explanation ? <p className="text-sm text-[var(--tx3)]">No computer ready: {explanation}.</p> : null}
           {candidates.map((candidate, index) => (

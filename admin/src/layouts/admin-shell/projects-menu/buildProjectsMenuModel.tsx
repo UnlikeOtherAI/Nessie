@@ -22,6 +22,7 @@ export type ProjectsMenuInput = {
   /** Work waiting on the reader, by project, shown against Boards. */
   assignedWorkByProjectId: Record<string, number>
   collapsedBoardProjectIds: ReadonlySet<string>
+  collapsedDashboardProjectIds: ReadonlySet<string>
   collapsedDocsProjectIds: ReadonlySet<string>
   currentProjectId: string | undefined
   currentSectionId: string
@@ -68,6 +69,8 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
     return {
       children: sidebarBranch(ProjectSectionsBranch, {
         activeBoardParam: input.activeBoardParam,
+        activeDashboardId: /^\/projects\/[^/]+\/dashboards\/([^/]+)/.exec(pathname)?.[1],
+        dashboardsExpanded: !input.collapsedDashboardProjectIds.has(project.id),
         assignedWorkCount: input.assignedWorkByProjectId[project.id] ?? 0,
         boardsExpanded: !input.collapsedBoardProjectIds.has(project.id),
         currentProjectId,

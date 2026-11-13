@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { OverviewList } from '../../components/features/overview/OverviewList'
 import {
   creditsRow,
@@ -86,7 +87,7 @@ export const OverviewPage = () => {
                 <button className="mt-2 min-h-11 text-[color:var(--lnk)] hover:underline" type="button"
                   onClick={() => { void open('/admin/billing') }}>{billingText('page.creditsAndBillingTitle')}</button>
               </Notice>}
-              {billingPending && <p role="status">{t('overview.loading')}</p>}
+              {billingPending && <Skeleton label={t('overview.loading')} variant="list" />}
               {rows.length === 0 && !billingPending && !billingUnchecked ? (
                 <EmptyState title={t('overview.emptyTitle')}>
                   {t('overview.emptyDetail')}

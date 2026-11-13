@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditTaskChecklistBody, TaskChecklistRecord } from '@nessie/schemas'
@@ -83,7 +84,7 @@ const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boole
     const next = { ...draft }; delete next[key]; return next
   })
 
-  if (checklist.isLoading) return <p className="text-sm text-[color:var(--tx2)]">{t('checklist.loading')}</p>
+  if (checklist.isLoading) return <Skeleton label={t('checklist.loading')} variant="list" />
   if (checklist.isError) return <Notice tone="danger">{t('checklist.loadError')}</Notice>
   if (!data && readOnly) return <EmptyState>{t('checklist.empty')}</EmptyState>
   const title = data ? text('title') : creationTitle

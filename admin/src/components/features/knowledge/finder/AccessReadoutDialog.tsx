@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
@@ -77,7 +78,7 @@ const ProjectMembers = ({ projectId }: { projectId: string }) => {
   const members = query.data ?? []
 
   if (query.isLoading) {
-    return <p className="text-sm text-[color:var(--tx3)]">{t('readingMembers')}</p>
+    return <Skeleton label={t('readingMembers')} variant="list" />
   }
   return (
     <>

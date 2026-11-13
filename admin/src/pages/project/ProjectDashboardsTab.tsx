@@ -14,12 +14,10 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
-import { Pill } from '../../components/primitives/Pill'
+import { DashboardPreviewTile } from '../../components/features/projects/DashboardPreviewTile'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCreateDashboard, useDashboards } from '../../facades/dashboards/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
-import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 
 type ProjectDashboardsTabProps = {
@@ -27,8 +25,7 @@ type ProjectDashboardsTabProps = {
 }
 
 export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) => {
-  const { t, i18n } = useTranslation('projects')
-  const prewarm = usePrewarm()
+  const { t } = useTranslation('projects')
   const navigate = useOpenRoute()
   const dashboardsQuery = useDashboards(projectId)
   const dashboards = dashboardsQuery.data
@@ -98,6 +95,7 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
       <QueryState
         errorLabel={t('dashboardList.loadError')}
         loadingLabel={t('dashboardList.loading')}
+        loadingVariant="board"
         query={dashboardsQuery}
       >
         {() =>
@@ -123,29 +121,12 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
               </button>
             </div>
           ) : (
-            <ul className="flex flex-col gap-1.5">
+            <div className="project-nav-grid">
               {filtered.map((dashboard) => (
-                <li key={dashboard.id}>
-                  <Link
-                    className="flex items-center gap-3 rounded-lg border border-[color:var(--sep)]
-                      bg-[color:var(--panel)] px-3 py-2.5 transition-colors
-                      hover:bg-[color:var(--overlay-weak)]"
-                    to={href(dashboard.id)}
-                    {...prewarmRowHandlers(prewarm, href(dashboard.id))}
-                  >
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--tx)]">
-                      {dashboard.title}
-                    </span>
-                    {dashboard.createdByType === 'agent' ? (
-                      <Pill size="sm" tone="accent">{t('dashboardList.builtByAgent')}</Pill>
-                    ) : null}
-                    <span className="text-[11px] text-[color:var(--tx3)]">
-                      {new Date(dashboard.updatedAt).toLocaleDateString(i18n.language)}
-                    </span>
-                  </Link>
-                </li>
+                <DashboardPreviewTile dashboardId={dashboard.id} key={dashboard.id}
+                  title={dashboard.title} to={href(dashboard.id)} />
               ))}
-            </ul>
+            </div>
           )
         }
       </QueryState>

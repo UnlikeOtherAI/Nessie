@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -204,9 +205,8 @@ export const WebsiteChatPage = ({ endpoint }: { endpoint: CommsEndpoint }) => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader leading={<Icon name="message" size="lg" />} title={endpoint.label} />
       <PageBody>
-        <p className={`text-sm ${widget.isError ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx3)]'}`}>
-          {widget.isError ? t('page.error') : t('page.loading')}
-        </p>
+        {widget.isError ? <p className="text-sm text-[color:var(--danger-text)]">{t('page.error')}</p>
+          : <Skeleton label={t('page.loading')} variant="detail" />}
       </PageBody>
     </div>
   )

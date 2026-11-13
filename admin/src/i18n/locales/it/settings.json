@@ -598,6 +598,7 @@
     "teamScopeUnavailable": "Questo team non è stato trovato. Scegline un altro."
   },
   "security": {
+    "nessieMcp": "Nessie MCP",
     "title": "Sicurezza",
     "password": "Password",
     "activeSessions": "Sessioni attive",

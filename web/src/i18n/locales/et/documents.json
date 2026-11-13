@@ -36,7 +36,7 @@
         "<strong>Viimased</strong> — mida sina ja su meeskond viimati muutsite, uusim esimesena.",
         "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need.",
         "<strong>Minu dokumendid</strong> — sinu enda dokumendid. Näed neid ainult sina ja need, kellega sa neid jagad.",
-        "<strong>Projektid</strong> — üks kaust iga projekti kohta, kus oled. Kõik projektis näevad seda.",
+        "<strong>Projektid</strong> — üks kaust iga projekti kohta, kus oled. Kõik projektis näevad seda. Organisatsiooni omanikud ja administraatorid saavad lugeda ka valitud meeskonna projektikaustu ilma projektiga liitumata.",
         "<strong>Agendid</strong> — dokumendid, mida iga agent hoiab. Inimesed, kes agenti näevad, saavad neid lugeda.",
         "<strong>Ruumid</strong> — jagatud kaustad inimeste grupile, näiteks üks kogu ettevõttele."
       ]

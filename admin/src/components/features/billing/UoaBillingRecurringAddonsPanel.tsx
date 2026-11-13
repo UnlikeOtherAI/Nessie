@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BillingOrganisationFinancialScopeV1 } from '@unlikeotherai/billing-statement-protocol'
@@ -72,8 +73,8 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
             </button>
           </li>
         ) : addons.isLoading ? (
-          <li className="px-5 py-4 text-sm text-[color:var(--tx3)]">
-            {t('addons.loading')}
+          <li className="px-5 py-4">
+            <Skeleton label={t('addons.loading')} variant="list" />
           </li>
         ) : addons.isError ? (
           <li className="px-5 py-4 text-sm text-[color:var(--danger-text)]">

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { dirname } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { createCodingHarness, type CodingHarness } from '../../../executor/test/coding-session-harness.js'
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
+import { acceptSessionPairingSource } from '../../../executor/src/coding-session/session-authority.js'
 import { createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
 import { newLocalCommandPolicy } from '../../../executor/src/command-policy.js'
 import { createExecutorToolExecution } from '../../src/run/execute/executor-tool-execution.js'
@@ -40,6 +42,8 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
   const userId = randomUUID()
   const agentId = randomUUID()
   const executorId = randomUUID()
+  const pairingSource = { kind: 'unbound_local' as const, executorId,
+    acceptedPairing: { kind: 'code' as const, id: randomUUID() }, machinePublicKeyDigest: 'a'.repeat(64) }
   const teamId = randomUUID()
   const ids: { channelId?: string; projectId?: string; runId?: string; teamId?: string; threadId?: string } = {}
   let harness: CodingHarness | undefined
@@ -50,6 +54,8 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
   })
   try {
     harness = await createCodingHarness({ reviewedDigest: true })
+    // This worker fixture pairs its own computer through the normal immutable source writer.
+    await acceptSessionPairingSource(dirname(harness.configPath), pairingSource)
     const facts: ExecutorCodingSessionsFacts = {
       agents: ['claude', 'codex'], allowedToolCount: 0,
       configDigest: harness.server.env![CODING_SESSIONS_CONFIG_DIGEST_ENV]!,
@@ -58,7 +64,7 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     }
     const codingBridge = createCodingSessionsDaemon({
       executorId, commandRules: newLocalCommandPolicy, facts, servers: [harness.server], sessions: harness.manager,
-      log: () => undefined,
+      log: () => undefined, pairingSource: () => pairingSource,
     })
 
     await prisma.organization.create({ data: { id: organizationId, name: 'Coding session tools test' } })
@@ -88,7 +94,9 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions: harness.manager })
 
     const toolset = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      actorContext: actor,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
     })
     assert.ok(toolset.handledNames.has('coding_session_wait'), [...toolset.handledNames].join(', '))
     const genericCall = toolset.descriptors.find((descriptor) => descriptor.toolName === 'executor_mcp_call')
@@ -147,11 +155,14 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
       content: 'Actually, stop — use the other design.', role: 'user', threadId: thread.id, userId,
     } })
     const pending = await prisma.runThreadPendingMessage.create({ data: {
-      actorContext: actor, agentId, channelId: channel.id, interactive: true, messageId: message.id, threadId: thread.id,
+      actorContext: actor, agentId, channelId: channel.id, interactive: true,
+      messageId: message.id, threadId: thread.id,
     } })
     const beforeWrite = Date.now()
     const gaveWay = await tool('coding_session_wait', { sessionId })
-    assert.match(gaveWay.output, /^The person sent a message; end your turn now with one line of status; you will read it next\./)
+    assert.match(gaveWay.output, new RegExp(
+      String.raw`^The person sent a message; end your turn now with one line of status; you will read it next\.`,
+    ))
     assert.ok(Date.now() - beforeWrite < 30_000, 'the wait did not sit out its ten minutes')
     await prisma.runThreadPendingMessage.delete({ where: { seq: pending.seq } })
 

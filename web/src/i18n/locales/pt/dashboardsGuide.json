@@ -8,7 +8,7 @@
   "where": {
     "title": "Onde os encontrar",
     "items": [
-      "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Dashboards</strong>. A página lista os dashboards do projeto, com <strong>Pesquisar dashboards</strong> por cima da lista.",
+      "Em <strong>Projetos</strong>, expanda um projeto e escolha <strong>Dashboards</strong>. A página lista os dashboards do projeto, com <strong>Pesquisar dashboards</strong> por cima da lista. A página mostra pré-visualizações em tempo real. Expanda Painéis no menu do projeto para abrir um painel diretamente.",
       "A <strong>Visão geral</strong> do projeto tem um bloco <strong>Dashboards</strong> que abre a mesma lista, e um bloco em direto para cada dashboard com o seu nome por baixo. Escolha um bloco para abrir esse dashboard.",
       "Numa conversa, um dashboard que um agente mostra aparece como uma pequena pré-visualização em direto na mensagem. Escolha a pré-visualização para abrir o dashboard ao lado da conversa; veja <share>Partilhar um numa conversa</share>.",
       "Num dashboard aberto, o <strong>Designer de Dashboards</strong> abre a conversa em que o dashboard é construído e alterado."

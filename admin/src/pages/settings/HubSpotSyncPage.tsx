@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -33,7 +34,7 @@ const AuthorizedHubSpotSyncPage = () => {
       title={t('title')}
     >
       <div className="grid min-w-0 gap-6">
-        {settings.isLoading ? <p className="text-sm text-[color:var(--tx2)]">{t('loading')}</p> : null}
+        {settings.isLoading ? <Skeleton label={t('loading')} variant="detail" /> : null}
         {settings.isError ? <FormError>{t(syncFailureKey(syncErrorCode(settings.error)))}</FormError> : null}
         {!settings.isLoading && settings.data && !teams.length ? (
           <p className="text-sm text-[color:var(--tx2)]">{t('noTeams')}</p>

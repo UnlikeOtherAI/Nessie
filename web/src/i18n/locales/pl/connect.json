@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Podgląd i odłączanie tego, co połączyłeś",
-    "body": "Każda połączona aplikacja jest wymieniona w Nessie w <strong>Ustawienia › Bezpieczeństwo › Programy zalogowane jako ty</strong>, wraz z tym, co może robić, do których zespołów sięga i kiedy była ostatnio używana. Cofnij kończy ją od razu. Właściciel organizacji widzi każde połączenie w organizacji i może całkowicie wyłączyć łączenie w <strong>Administracja › Bezpieczeństwo › Programy zalogowane jako osoby</strong>."
+    "body": "Każda połączona aplikacja jest wymieniona w Nessie w <strong>Ustawienia › Bezpieczeństwo › Nessie MCP</strong>, wraz z tym, co może robić, do których zespołów sięga i kiedy była ostatnio używana. Cofnij kończy ją od razu. Właściciel organizacji widzi każde połączenie w organizacji i może całkowicie wyłączyć łączenie w <strong>Administracja › Bezpieczeństwo › Nessie MCP</strong>. Klucze dostępu znajdują się na pierwszej karcie sekcji Bezpieczeństwo."
   },
   "trouble": {
     "heading": "Gdy coś pójdzie nie tak",

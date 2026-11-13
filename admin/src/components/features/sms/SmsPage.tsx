@@ -7,6 +7,7 @@ import { PageBody } from '../../shared/PageBody'
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../shared/HelpRail'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { Icon } from '../../primitives/icons'
+import { Skeleton } from '../../primitives/Skeleton'
 import { QueryState } from '../../shared/QueryState'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import type { SmsErrorDetail } from '../../../facades/sms/error-message'
@@ -69,11 +70,10 @@ export const SmsError = ({ error }: { error: string | SmsErrorDetail | undefined
   </div>
 }
 
-/** What an SMS screen shows while the data it needs is read: a spinner and the word, where the content will be. */
+/** Shared placeholder for an SMS screen's initial read. */
 export const SmsLoading = () => {
   const { t } = useTranslation('sms')
-  return <div role="status" className="flex min-h-24 items-center justify-center gap-2 py-8 text-sm
-    text-[color:var(--tx2)]"><Icon name="loader" size="sm" className="motion-safe:animate-spin" />{t('loading')}</div>
+  return <Skeleton className="py-8" label={t('loading')} variant="list" />
 }
 
 export const SmsQuery = ({ query, children, empty }: {

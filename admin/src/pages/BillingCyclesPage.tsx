@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import type { OrganisationCycles, OrganisationCycle } from '../facades/billing/organisation-types'
 import { downloadBillingCycleDocument } from '../facades/billing/document-download'
 import { useBillingCycleReads } from '../facades/billing/document-reads'
@@ -84,7 +85,7 @@ export const BillingCyclesPage = () => {
           <p className="text-sm text-[color:var(--tx2)]">{t('cycles.intro')}</p>
           {canRead && <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
             to={`/admin/billing/invoices${billingMode ? `?billing_mode=${billingMode}` : ''}`}>{t('invoices.view')}</Link>}
-          {capability.isLoading ? <p role="status">{t('cycles.loading')}</p> : null}
+          {capability.isLoading ? <Skeleton label={t('cycles.loading')} variant={selectedId ? 'detail' : 'list'} /> : null}
           {capability.isError ? <div role="alert">
             <p>{t('cycles.unavailable')}</p>
             <button className="min-h-11 text-[color:var(--lnk)] hover:underline" type="button"
@@ -96,7 +97,7 @@ export const BillingCyclesPage = () => {
               onClick={() => setSelectedId(null)} type="button">{t('cycles.allCycles')}</button>
           )}
           {canRead && (selectedId ? detail.isLoading : list.isLoading) ? (
-            <p role="status">{t('cycles.loading')}</p>
+            <Skeleton label={t('cycles.loading')} variant={selectedId ? 'detail' : 'list'} />
           ) : null}
           {canRead && (selectedId ? detail.isError : list.isError) ? (
             <div role="alert">
