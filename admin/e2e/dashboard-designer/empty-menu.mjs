@@ -82,6 +82,8 @@ try {
         await create.waitFor({ state: 'visible' })
         await page.waitForFunction(() => [...document.querySelectorAll('button')]
           .some(button => button.textContent.trim() === 'New dashboard' && !button.disabled))
+        assert.equal(await page.getByText('The service is temporarily unavailable. Try again in a moment.',
+          { exact: true }).count(), 1, 'the failure is shown once')
         await Promise.all([
           page.waitForRequest(request => request.method() === 'POST' && new URL(request.url()).pathname === '/api/dashboards'),
           create.click(),
