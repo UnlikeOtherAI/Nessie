@@ -400,6 +400,9 @@ importers:
       '@nessie/site-agent-browser':
         specifier: workspace:*
         version: link:../packages/site-agent-browser
+      '@nessie/t3-session-gateway':
+        specifier: workspace:*
+        version: link:../packages/t3-session-gateway
       '@nessie/t3-session-source':
         specifier: workspace:*
         version: link:../executor/packages/t3-session-source
@@ -549,12 +552,12 @@ importers:
       '@nessie/local-inference-host':
         specifier: workspace:*
         version: link:packages/local-inference-host
-      '@sentry/node':
-        specifier: 11.11.0
-        version: 11.11.0(rollup@4.60.1)
       '@nessie/t3-session-source':
         specifier: workspace:*
         version: link:packages/t3-session-source
+      '@sentry/node':
+        specifier: 11.11.0
+        version: 11.11.0(rollup@4.60.1)
       '@xterm/addon-serialize':
         specifier: 0.13.0
         version: 0.13.0(@xterm/xterm@5.5.0)
@@ -1543,6 +1546,28 @@ importers:
       exceljs:
         specifier: 4.4.0
         version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
+
+  packages/t3-session-gateway:
+    dependencies:
+      '@nessie/executor-protocol':
+        specifier: workspace:*
+        version: link:../../executor/packages/protocol
+      '@nessie/t3-session-source':
+        specifier: workspace:*
+        version: link:../../executor/packages/t3-session-source
+      effect:
+        specifier: 4.1.2
+        version: 4.1.2
+      ws:
+        specifier: 8.22.0
+        version: 8.22.0
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
 
   packages/team-admin:
     dependencies:
@@ -4045,6 +4070,9 @@ packages:
 
   '@jridgewell/sourcemap-codec@1.5.5':
     resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
+
+  '@jridgewell/sourcemap-codec@1.6.0':
+    resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
@@ -7324,6 +7352,10 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
+  diff@8.0.3:
+    resolution: {integrity: sha512-qejHi7bcSD4hQAZE0tNAawRK1ZtafHDmMTMkrrIGgSLl7hTnQHmKCeB45xAcbfTqK2zowkM3j3bHt/4b/ARbYQ==}
+    engines: {node: '>=0.3.1'}
+
   dijkstrajs@1.0.3:
     resolution: {integrity: sha512-qiSlmBq9+BCdCA/L46dw8Uy93mloxsPSbwnm5yrKn2vMPiy8KyAskTF6zuV/j5BMsmOGZDPs7KjU+mjb670kfA==}
 
@@ -7386,10 +7418,6 @@ packages:
 
   duck@0.1.12:
     resolution: {integrity: sha512-wkctla1O6VfP89gQ+J/yDesM0S7B7XLXjKGzXxMDVFg7uEn706niAtyYovKbyq1oT9YwDcly721/iUWoc8MVRg==}
-
-  diff@8.0.3:
-    resolution: {integrity: sha512-qejHi7bcSD4hQAZE0tNAawRK1ZtafHDmMTMkrrIGgSLl7hTnQHmKCeB45xAcbfTqK2zowkM3j3bHt/4b/ARbYQ==}
-    engines: {node: '>=0.3.1'}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -8799,6 +8827,10 @@ packages:
     resolution: {integrity: sha512-4pfM1Ff0x50o0tQwb5ucw/RzNyD0/YJME6IVcStalZuMWxdt3sR3huStTtxz4PUmvZfRguvDejasvQ2kifR11g==}
     engines: {node: 20 || >=22}
 
+  lru-cache@11.5.3:
+    resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
+    engines: {node: 20 || >=22}
+
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
@@ -8813,6 +8845,9 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  magic-string@1.4.5:
+    resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
   mailparser@3.9.20:
     resolution: {integrity: sha512-PZ9RD6B7SkmyQ9rj8JvYNS18rL6pWoNkSw9KGVuJQrrdouFxFIB05ugnR3ubInlnjLXV3KHXhGyz8MlTz1VGzw==}
@@ -10672,11 +10707,12 @@ packages:
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
+  undici-types@7.16.0:
+    resolution: {integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==}
+
   undici@6.29.1:
     resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
     engines: {node: '>=18.17'}
-  undici-types@7.16.0:
-    resolution: {integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==}
 
   undici@8.10.0:
     resolution: {integrity: sha512-HvltHd7avK13QIw/oLe4qoOLyoVSoafqJ2jYOrtMRBkbYT31eiBQ8O0ehRKZiEZCMEyLFQNIADpgCWC5fALvYQ==}
@@ -11207,17 +11243,7 @@ packages:
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
-  magic-string@1.4.5:
-    resolution:
-      integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==
-  "@jridgewell/sourcemap-codec@1.6.0":
-    resolution:
-      integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==
-  lru-cache@11.5.3:
-    resolution:
-      integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==
-    engines:
-      node: 20 || >=22
+
 snapshots:
 
   '@antfu/install-pkg@2.1.0':
@@ -14050,6 +14076,8 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.5.5': {}
 
+  '@jridgewell/sourcemap-codec@1.6.0': {}
+
   '@jridgewell/trace-mapping@0.3.31':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
@@ -15222,6 +15250,16 @@ snapshots:
       - encoding
       - supports-color
 
+  '@sentry/bundler-plugins@11.11.0':
+    dependencies:
+      '@sentry/core': 11.11.0
+      dotenv: 17.4.2
+      glob: 14.0.4
+      magic-string: 1.4.5
+      oxc-parser: 0.152.0
+      sentry: 0.45.0
+      supports-color: 8.1.1
+
   '@sentry/bundler-plugins@11.11.0(rollup@4.60.1)':
     dependencies:
       '@sentry/core': 11.11.0
@@ -15350,6 +15388,19 @@ snapshots:
   '@sentry/feedback@11.0.0':
     dependencies:
       '@sentry/core': 11.0.0
+
+  '@sentry/node@11.11.0':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@sentry/bundler-plugins': 11.11.0
+      '@sentry/conventions': 0.30.0
+      '@sentry/core': 11.11.0
+      '@sentry/opentelemetry': 11.11.0(@opentelemetry/api@1.10.0)
+      '@sentry/server-runtime-injection': 11.11.0
+      '@sentry/server-utils': 11.11.0
+    transitivePeerDependencies:
+      - rollup
+      - webpack
 
   '@sentry/node@11.11.0(rollup@4.60.1)':
     dependencies:
@@ -17385,6 +17436,8 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
+  diff@8.0.3: {}
+
   dijkstrajs@1.0.3: {}
 
   dingbat-to-unicode@1.0.1: {}
@@ -17448,8 +17501,6 @@ snapshots:
   duck@0.1.12:
     dependencies:
       underscore: 1.13.8
-
-  diff@8.0.3: {}
 
   dunder-proto@1.0.1:
     dependencies:
@@ -19084,6 +19135,8 @@ snapshots:
 
   lru-cache@11.5.2: {}
 
+  lru-cache@11.5.3: {}
+
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
@@ -19097,6 +19150,10 @@ snapshots:
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  magic-string@1.4.5:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   mailparser@3.9.20:
     dependencies:
@@ -21614,8 +21671,9 @@ snapshots:
 
   undici-types@6.21.0: {}
 
-  undici@6.29.1: {}
   undici-types@7.16.0: {}
+
+  undici@6.29.1: {}
 
   undici@8.10.0: {}
 
@@ -22114,29 +22172,3 @@ snapshots:
       use-sync-external-store: 1.6.0(react@19.2.4)
 
   zwitch@2.0.4: {}
-  "@sentry/node@11.11.0":
-    dependencies:
-      "@opentelemetry/api": 1.10.0
-      "@sentry/bundler-plugins": 11.11.0
-      "@sentry/conventions": 0.30.0
-      "@sentry/core": 11.11.0
-      "@sentry/opentelemetry": 11.11.0(@opentelemetry/api@1.10.0)
-      "@sentry/server-runtime-injection": 11.11.0
-      "@sentry/server-utils": 11.11.0
-    transitivePeerDependencies:
-      - rollup
-      - webpack
-  "@sentry/bundler-plugins@11.11.0":
-    dependencies:
-      "@sentry/core": 11.11.0
-      dotenv: 17.4.2
-      glob: 14.0.4
-      magic-string: 1.4.5
-      oxc-parser: 0.152.0
-      sentry: 0.45.0
-      supports-color: 8.1.1
-  magic-string@1.4.5:
-    dependencies:
-      "@jridgewell/sourcemap-codec": 1.6.0
-  "@jridgewell/sourcemap-codec@1.6.0": {}
-  lru-cache@11.5.3: {}

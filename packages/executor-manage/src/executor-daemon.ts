@@ -124,8 +124,9 @@ export const claimExecutorConnection = async (
       cameOnline: executorWasOffline(executor, claimedAt), executorId: executor.id, now: claimedAt,
     })
   }
+  const sessionPairingSource = await executorSessionPairingSource(tx, executor.id)
   return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status,
-    sessionPairingSource: await executorSessionPairingSource(tx, executor.id) }
+    ...(sessionPairingSource ? { sessionPairingSource } : {}) }
 })
 
 /**

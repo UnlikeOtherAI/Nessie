@@ -64,7 +64,9 @@ test('executor managers can inspect bounded review receipts without draft conten
         },
         id: commandId,
       }],
-      findUnique: async () => ({ resultCiphertext: encrypted, state: 'result_acknowledged' }),
+      findUnique: async () => ({ resultCiphertext: encrypted, state: 'result_acknowledged',
+        deliveryPayloadCiphertext: null,
+        binding: { executorId, originalOwnerGeneration: null, operationKey: 'workspace.review' } }),
     },
     executorPrivateAssignment: {
       findFirst: async () => ({ role: 'admin' }),
@@ -105,7 +107,9 @@ test('a user can list only their own acknowledged review receipts for promotion'
           id: commandId,
         }]
       },
-      findUnique: async () => ({ resultCiphertext: encrypted, state: 'result_acknowledged' }),
+      findUnique: async () => ({ resultCiphertext: encrypted, state: 'result_acknowledged',
+        deliveryPayloadCiphertext: null,
+        binding: { executorId, originalOwnerGeneration: null, operationKey: 'workspace.review' } }),
     },
   } as unknown as PrismaClient
 

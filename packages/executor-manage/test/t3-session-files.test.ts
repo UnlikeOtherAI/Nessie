@@ -62,8 +62,13 @@ test('transport preserves exact source ids and rechecks mapping before yielding 
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null }) },
-    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
-    team: { findFirst: async () => ({ externalTeamId: null }) },
+    $queryRaw: async () => [],
+    executor: { findFirst: async () => ({ id: address.executorId, organizationId: 'file-org',
+      activeConnectionEpoch: 1n, authorizationRevision: 1, privateSessionOwner: null,
+      organization: { externalOrgId: null } }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
+      findFirst: async () => ({ id: 'file-owner-membership' }) },
+    team: { findFirst: async () => ({ id: 'file-team', externalOrgId: null, externalTeamId: null }) },
     executorHostSession: { findFirst: async (query: { where: { AND: unknown[] } }) => {
       assert.deepEqual(query.where.AND.at(-1), address)
       return { executor: { pairingOwnerUserId: 'file-owner' }, ownerKey: 'original:owner' }

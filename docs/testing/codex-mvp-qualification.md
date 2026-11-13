@@ -51,3 +51,40 @@ Evidence is retained outside the worktree under
 The browser checks used source/debug candidates, not a signed installed Nessie
 Computer release. Protected T3 activation, Claude, history/fork and production
 rollout are outside this proof. Screenshots were waived for this MVP.
+
+## 13 November 2026 — build and integration checks
+
+The CI API heap failure reproduced on Maxis with Node 22.23.5 and the unchanged
+5 GiB heap cap. Moving the typed T3 transport into `@nessie/t3-session-gateway`
+gave it a separate compilation boundary while retaining the API's Fastify
+routes and credential/broker composition. Cold builds with incremental
+compilation disabled passed: TypeScript reported 2,096,492 KiB for the gateway
+and 4,804,149 KiB for the API. This is compiler evidence on Windows; the Linux
+production image still requires its own CI pass.
+
+The scoped lint/typecheck/build run passed all 141 tasks on Maxis, with 121
+unchanged tasks restored from cache. It included the API, admin, Computer
+management and extracted gateway dependency graphs, with each compiler still
+limited to 5 GiB.
+
+A production-style admin build included the Sentry SDK and debug metadata,
+the production API URL and a synthetic public ingestion URL. It passed the
+unchanged budgets: the entry was 4,131,871 raw / 1,253,753 gzip bytes, and the
+initial load was 4,791,326 raw / 1,458,264 gzip bytes. The Computer run dialog
+loads on opening instead of contributing to startup. Sentry source-map upload
+was not exercised locally.
+
+The full Computer-management run passed 438 of 440 cases. Its two remaining
+fixtures were corrected to index generated session IDs consistently and to
+place signed closure evidence beyond the heartbeat clock-skew margin. All 44
+cases in the affected close/withdrawal gate then passed, including both failed
+cases; no tests were skipped. The scoped fixture lint also passed. These runs
+used the isolated PostgreSQL 17 instance with pgvector on Maxis.
+
+The API's 698 declaration-boundary checks and 23 HTTP/WebSocket transport
+checks passed without skips. A fresh Vite server on Maxis served the final
+launcher implementation at 1280 and 390 pixels: the dialog module loaded only
+after pressing Run on a computer, the unavailable-computer state rendered,
+Escape closed it, reopening worked, and the draft survived both closes.
+The browser reported no page errors or unexpected fixture requests. This
+check used the real composer with fixture API responses and captured no images.

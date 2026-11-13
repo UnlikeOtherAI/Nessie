@@ -6,11 +6,11 @@ import {
   ExecutorT3HttpRequest, ExecutorT3HttpEndpoints, ExecutorT3Request, ExecutorT3Result,
   requireExecutorT3Correlation, requireExecutorT3HttpCorrelation,
   executorT3RpcOperationPolicy, executorT3RpcInputPolicy,
-  type ExecutorT3HttpEndpoint, type ExecutorT3Method,
+  type ExecutorT3Descriptor, type ExecutorT3HttpEndpoint, type ExecutorT3Method,
 } from '@nessie/executor-protocol/t3-session'
 import ledger from '@nessie/executor-protocol/t3-session/ledger' with { type: 'json' }
 import { T3GatewayTransportError, type T3GatewayBinding, type T3FiniteRequest,
-  type T3StreamRequest, type T3StreamReply } from './contracts.js'
+  type T3StreamRequest, type T3StreamReply, type T3FiniteReply } from './contracts.js'
 
 const strict = { onExcessProperty: 'error' } as const
 const requestType = Schema.decodeUnknownSync(Schema.toType(ExecutorT3Request), strict)
@@ -23,14 +23,25 @@ export const isT3Method = (method: string): method is ExecutorT3Method =>
 export const isT3StreamRequest = (request: ExecutorT3Request): request is T3StreamRequest =>
   RpcSchema.isStreamSchema(ExecutorT3Descriptors[request.method].successSchema)
 
+// Name the original contracts in declarations instead of serializing every schema.
+export type T3GatewayOperation = (typeof ledger.rpc)[ExecutorT3Method] & {
+  method: ExecutorT3Method
+  contract: ExecutorT3Descriptor<ExecutorT3Method>
+} & ReturnType<typeof executorT3RpcOperationPolicy>
+export type T3GatewayRequestPolicy = T3GatewayOperation & ReturnType<typeof executorT3RpcInputPolicy>
+export type T3GatewayHttpOperation = (typeof ledger.http)[`orchestration.${ExecutorT3HttpEndpoint}`] & {
+  endpoint: ExecutorT3HttpEndpoint
+  contract: (typeof ExecutorT3HttpEndpoints)[ExecutorT3HttpEndpoint]
+}
+
 /** Input-dependent requirements accompany the original tool descriptor. */
-export const t3GatewayOperation = (method: ExecutorT3Method) => ({
+export const t3GatewayOperation = (method: ExecutorT3Method): T3GatewayOperation => ({
   ...ledger.rpc[method], method, contract: ExecutorT3Descriptors[method],
   ...executorT3RpcOperationPolicy(method),
 })
 
 /** Policy metadata, never proof of admission. The broker enforces it on the decoded input. */
-export const t3GatewayRequestPolicy = (request: ExecutorT3Request) => ({
+export const t3GatewayRequestPolicy = (request: ExecutorT3Request): T3GatewayRequestPolicy => ({
   ...t3GatewayOperation(request.method), ...executorT3RpcInputPolicy(request),
 })
 
@@ -40,7 +51,7 @@ const requireInputReceipt = (request: ExecutorT3Request): void => {
   }
 }
 
-export const t3GatewayHttpOperation = (endpoint: ExecutorT3HttpEndpoint) => ({
+export const t3GatewayHttpOperation = (endpoint: ExecutorT3HttpEndpoint): T3GatewayHttpOperation => ({
   ...ledger.http[`orchestration.${endpoint}`], endpoint, contract: ExecutorT3HttpEndpoints[endpoint],
 })
 
@@ -106,7 +117,7 @@ export const dispatchT3Http = async (
 
 export const dispatchT3Finite = async (
   binding: T3GatewayBinding, request: T3FiniteRequest, signal: AbortSignal,
-) => {
+): Promise<T3FiniteReply> => {
   signal = AbortSignal.any([signal, binding.invalidated])
   signal.throwIfAborted()
   // Tool adapters may already have a decoded request. Validate here too so they

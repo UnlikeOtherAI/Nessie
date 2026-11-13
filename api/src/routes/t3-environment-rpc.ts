@@ -1,10 +1,9 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ORCHESTRATION_PROTOCOL_QUERY_PARAM } from '@nessie/t3-session-source/contracts'
 import { SocketFrameParts } from '@nessie/t3-session-source/engine'
-import { T3_ENVIRONMENT_MOUNT, T3GatewayTransportError, type T3GatewayBinding,
-  type T3GatewayIngress } from '../services/t3-session-gateway/contracts.js'
-import { serveT3RpcSocket } from '../services/t3-session-gateway/rpc.js'
-import { T3SocketWire } from '../services/t3-session-gateway/socket-wire.js'
+import { serveT3RpcSocket, T3SocketWire, T3_ENVIRONMENT_MOUNT, T3GatewayTransportError,
+  type T3GatewayBinding } from '@nessie/t3-session-gateway'
+import type { T3GatewayIngress } from '../services/t3-session-gateway/contracts.js'
 import { sendT3HttpFailure } from './t3-environment-http.js'
 
 export const registerT3EnvironmentRpc = (app: FastifyInstance, ingress: T3GatewayIngress): void => {

@@ -237,6 +237,7 @@
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",
     "@nessie/executor-protocol": "workspace:*",
+    "@nessie/t3-session-gateway": "workspace:*",
     "@nessie/t3-session-source": "workspace:*",
     "@nessie/knowledge": "workspace:*",
     "@nessie/local-inference-host": "workspace:*",

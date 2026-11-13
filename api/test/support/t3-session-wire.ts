@@ -7,7 +7,8 @@ import * as Schema from 'effect/Schema'
 import { ExecutorT3Routing, ExecutorT3Result } from '@nessie/executor-protocol/t3-session'
 import { registerT3EnvironmentHttp } from '../../src/routes/t3-environment-http.js'
 import { registerT3EnvironmentRpc } from '../../src/routes/t3-environment-rpc.js'
-import type { T3GatewayBinding, T3GatewayIngress } from '../../src/services/t3-session-gateway/contracts.js'
+import type { T3GatewayBinding } from '@nessie/t3-session-gateway'
+import type { T3GatewayIngress } from '../../src/services/t3-session-gateway/contracts.js'
 
 export const route = Schema.decodeUnknownSync(ExecutorT3Routing)({
   transportVersion: 1, protocolVersion: 2, sourceRevision: '25bf84ab07f53f141c20239c63e383823a9d5ea0',

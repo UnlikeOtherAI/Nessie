@@ -15,9 +15,11 @@ import { T3GatewayTransportError, T3_OPERATION_ID_HEADER, type T3GatewayBinding,
 import { dispatchT3Finite, dispatchT3Stream, isT3Method, isT3StreamRequest, prepareT3RpcRequest } from './dispatch.js'
 import { T3SocketWire } from './socket-wire.js'
 
-// This union contains only the reviewed generated allowlist. Never serve WsRpcGroup.
-export const T3GatewayRpcGroup = RpcGroup.make(...Object.values(ExecutorT3Descriptors))
 type AllowedRpc = ExecutorT3Descriptor<ExecutorT3Method>
+// Keep the named union at invariant RpcGroup boundaries instead of reinferring
+// every original schema. This is only the reviewed allowlist, never WsRpcGroup.
+export const T3GatewayRpcGroup: RpcGroup.RpcGroup<AllowedRpc> =
+  RpcGroup.make<ReadonlyArray<AllowedRpc>>(...Object.values(ExecutorT3Descriptors))
 type GatewayHandlers = { readonly [Current in AllowedRpc as Current['_tag']]: Rpc.ToHandlerFn<Current, Scope.Scope> }
 type ErasedHandler = (input: never, options: never) => Rpc.WrapperOr<
   Effect.Effect<unknown, unknown, Scope.Scope> | Stream.Stream<unknown, unknown, Scope.Scope>>
@@ -118,7 +120,8 @@ export const serveT3RpcSocket = (wire: T3SocketWire, binding: T3GatewayBinding):
     }))
     // Match the wire's admitted-request cap so long-lived subscriptions cannot
     // occupy every permit while a finite request silently waits in another queue.
-    yield* RpcServer.make(T3GatewayRpcGroup, { disableTracing: true, disableFatalDefects: true, concurrency: 64 }).pipe(
+    yield* RpcServer.make<AllowedRpc>(T3GatewayRpcGroup,
+      { disableTracing: true, disableFatalDefects: true, concurrency: 64 }).pipe(
       Effect.provide(T3GatewayRpcGroup.toLayer(handlers(binding, wire))),
       Effect.provideService(RpcServer.Protocol, TerminalOutputProtocol.withOutputWindow(protocol)),
     )

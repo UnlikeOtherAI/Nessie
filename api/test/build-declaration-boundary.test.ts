@@ -77,9 +77,14 @@ const checkConsumer = (consumer: string, configName = 'tsconfig.build.json') => 
     if (visited.has(normalized) || normalized.includes('/node_modules/')) return
     const owner = owners.find(directory => normalized.startsWith(`${normalize(directory)}/`))
     if (!owner) return
-    assert.ok(normalized.startsWith(`${normalize(resolve(owner, 'dist'))}/`) && normalized.endsWith('.d.ts'),
+    const builtData = normalized.endsWith('.json')
+    assert.ok(normalized.startsWith(`${normalize(resolve(owner, 'dist'))}/`)
+      && (normalized.endsWith('.d.ts') || builtData),
       `${consumer} declaration graph imports implementation ${relative(repoRoot, file)}`)
     visited.add(normalized)
+    // Descriptor declarations may name the generated ledger's JSON type. It is
+    // data copied into dist, never a dependency's TypeScript implementation.
+    if (builtData) return
     const tree = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, false)
     const specifiers = new Set<string>()
     const walk = (node: ts.Node): void => {
@@ -97,6 +102,11 @@ const checkConsumer = (consumer: string, configName = 'tsconfig.build.json') => 
   }
 
   test(`the ${consumer} build depends on workspace packages`, () => {
+    if (consumer === 'packages/t3-session-gateway') {
+      assert.ok(closure.has('@nessie/executor-protocol'))
+      assert.ok(closure.has('@nessie/t3-session-source'))
+      return
+    }
     assert.ok(closure.has('@nessie/schemas'))
     if (consumer === 'api' || consumer === 'worker') assert.ok(closure.has('@nessie/executor-manage'))
     if (consumer === 'api') assert.ok(closure.has('@nessie/worker'))
@@ -148,6 +158,8 @@ checkConsumer('worker')
 checkConsumer('packages/team-admin')
 checkConsumer('packages/mcp-manage')
 checkConsumer('packages/dashboard')
+checkConsumer('packages/t3-session-gateway')
+checkConsumer('packages/t3-session-gateway', 'tsconfig.typecheck.json')
 
 for (const consumer of ['api', 'worker', 'admin', 'packages/team-admin', 'packages/mcp-manage', 'packages/dashboard']) {
   test(`the ${consumer} runtime imports workspace values rather than declarations`, () => {
@@ -161,3 +173,14 @@ for (const consumer of ['api', 'worker', 'admin', 'packages/team-admin', 'packag
     assert.equal(result.status, 0, result.stderr || result.stdout)
   })
 }
+
+test('the T3 gateway runtime imports implementations rather than declaration paths', () => {
+  const result = spawnSync(process.execPath, ['--max-old-space-size=512', '--import', 'tsx',
+    '--input-type=module', '-e', `
+      import assert from 'node:assert/strict';
+      import { T3SocketWire } from '@nessie/t3-session-gateway';
+      assert.equal(typeof T3SocketWire, 'function');
+    `], { cwd: resolve(repoRoot, 'packages/t3-session-gateway'), encoding: 'utf8', timeout: 30_000, windowsHide: true })
+  assert.ifError(result.error)
+  assert.equal(result.status, 0, result.stderr || result.stdout)
+})
