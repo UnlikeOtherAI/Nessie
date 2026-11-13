@@ -62,6 +62,8 @@ export type AuthSessionContextValue = {
   ) => Promise<SessionPayload>
   refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
   refreshSession: () => Promise<void>
+  /** Retire a pending ambient startup so the person can explicitly sign in again. */
+  restartSignIn: () => Promise<void>
   setUoaLocale: (locale: string) => Promise<void>
   sessionMode: StoredTokenMode
   sessionState: AuthSessionState

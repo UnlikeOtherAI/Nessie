@@ -57,6 +57,7 @@ import { useAdmissionRecovery } from './useAdmissionRecovery'
 import { useAccountSessions } from './useAccountSessions'
 import { useSessionLogout } from './useSessionLogout'
 import { useSessionRestoration } from './useSessionRestoration'
+import { useInteractiveSignIn } from './useInteractiveSignIn'
 import { restoreSessionSnapshot } from './session-snapshot-restoration'
 import { useTenantHandoffRestoration } from './useTenantHandoffRestoration'
 import { useTeamSessionRecovery } from './useTeamSessionRecovery'
@@ -195,12 +196,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     })
   }, [commitSessionClear, sessionQueryBoundary])
 
-  // A foreign-session fence or logout permanently terminates its coordinator.
-  // That coordinator stays fenced forever, but the PROVIDER is not dead: once
-  // the terminal clear completes, the generation bumps so a later explicit
-  // login or team recovery — after React re-renders — runs against a
-  // fresh coordinator. An ordinary refresh that returns null is not terminal
-  // and never bumps it.
+  // Terminal clears and explicit restarts retire the coordinator permanently;
+  // a new generation lets later explicit login run without reviving the old one.
   const [coordinatorGeneration, setCoordinatorGeneration] = useState(0)
   // Synchronous ambient gate host, outside React state so it is exact even
   // before a re-render commits. From the terminal-START hook (the moment a
@@ -349,6 +346,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     [readSessionCredential, refreshSessionFor],
   )
 
+  const restartSignIn = useInteractiveSignIn({ ambientRefreshGate, clearSession, incomingEntry,
+    onStartupSettled: settleStartup, sessionMutations, setCoordinatorGeneration, startupSettled })
   useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor,
     startupRestore: incomingSession?.restore, onStartupSettled: settleStartup })
 
@@ -453,6 +452,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       recoveryExchange,
       refreshAccessToken,
       refreshSession,
+      restartSignIn,
       setUoaLocale,
       sessionMode,
       sessionState,
@@ -483,6 +483,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       recoveryExchange,
       refreshAccessToken,
       refreshSession,
+      restartSignIn,
       setUoaLocale,
       sessionMode,
       sessionState,

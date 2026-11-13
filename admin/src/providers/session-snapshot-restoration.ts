@@ -30,7 +30,7 @@ export const restoreSessionSnapshot = async ({
   withholdSelectedContext: (expectedToken: string | null) => Promise<void>
 }): Promise<void> => {
   if (ambientRefreshGate.isBlocked()) return
-  const isCurrent = (): boolean => isSessionCredentialCurrent({
+  const isCurrent = (): boolean => !ambientRefreshGate.isBlocked() && isSessionCredentialCurrent({
     currentImportedToken: importedSessionTokenRef.current, currentToken: tokenRef.current, expected,
   })
   if (!isCurrent()) return
