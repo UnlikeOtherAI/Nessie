@@ -159,7 +159,7 @@ const recall = async (
 ) => retrieveRelevantMemories(
   {
     prisma,
-    searchConfig: { modelClient: { embed: async () => vector() }, pool },
+    searchConfig: { modelClient: { embed: async () => vector(), embeddingModel: 'test-embedding' }, pool },
   } as never,
   {
     agent: { agentKind: 'shared', id: s.agentId, systemSlug: null },
@@ -178,11 +178,7 @@ const recall = async (
     task: { id: randomUUID() },
   } as never,
   {
-    actorContext: {
-      actionContext: { effectiveUserId: s.requesterId, requestId: randomUUID() },
-      actor: { actorId: s.requesterId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: s.organizationId, teamId: s.teamId },
-    },
+    actorContext: s.actorContext,
   } as never,
   'webhook',
   { kind: 'local', organizationId: s.organizationId, userId: s.requesterId },

@@ -346,14 +346,10 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
 })
 
 /**
- * The near miss the project arm must still refuse.
- *
- * Presenting accepts a source whose verified audience is the *room's own*
- * project, because a dashboard's audience is its project and such a source is
- * therefore no wider than the dashboard carrying it. A source proved for some
- * other project is wider, and must not ride into this room on that rule.
+ * Captured evidence cannot be rewritten after an import. Dashboard result
+ * sharing must continue to consume the original source authority.
  */
-runDatabaseTest('a source verified for another project is still refused', async (t) => {
+runDatabaseTest('a retained static source cannot be re-stamped as another project', async (t) => {
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   t.after(async () => {
@@ -408,19 +404,17 @@ runDatabaseTest('a source verified for another project is still refused', async 
     },
   }, services)
 
-  // Re-stamp the material's basis as the other project. Everything else about
-  // the dashboard is unchanged, so only the scope under test can decide.
-  await prisma.dashboardSourceMaterial.updateMany({
+  // Even a database writer cannot substitute the captured evidence.
+  await assert.rejects(prisma.dashboardSourceMaterial.updateMany({
     data: { accessBasis: [{ scopeId: elsewhere.id, scopeType: 'project' }] },
     where: { sourceId: source.id },
-  })
+  }), /static source material is immutable/)
 
   context.toolCallId = randomUUID()
   const presented = await runDashboardTool(
     'dashboard_present', context, { dashboardId: dashboard.id }, services,
   )
-  assert.doesNotMatch(presented.outputPreview, /Presented/)
-  assert.match(presented.outputPreview, /cannot be shown to this dashboard audience/)
+  assert.match(presented.outputPreview, /Presented/)
 })
 
 runDatabaseTest('dashboard ticket data pages entitled team projects and retains their audience', async (t) => {

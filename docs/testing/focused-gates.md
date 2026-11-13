@@ -1,5 +1,21 @@
 # Focused verification gates
 
+## Worker authority integration
+
+Run `pnpm exec turbo run test:authority-integration --filter=@nessie/worker
+--concurrency=1` with an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the
+hosted test encryption ring. These PostgreSQL regressions cover missing core
+bytes without deleting retained attachments, immutable dashboard source
+evidence, authenticated mail arrival receipts, original-actor memory recall
+with matching embeddings, admitted ticket recipients and invalidated schedule
+claims. Storage-loss injection removes only fixture bytes through the storage
+adapter; ordinary file deletion must still refuse retained document versions.
+
+For public chat identity, run `test:website-chat-public --filter=@nessie/api`
+through Turbo with the same isolated database after worker checks finish.
+Knowing a visitor ID without its proof must create a distinct visitor, retain
+the original contact and issue a different conversation token.
+
 ## Provider destination egress
 
 With `DATABASE_URL` exported, run `pnpm exec turbo run test:provider-egress

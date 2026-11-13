@@ -435,7 +435,7 @@ runDatabaseTest('a scheduler-owned transient reclaims the original occurrence', 
   }
 })
 
-runDatabaseTest('delivery-owned cadence settlement preserves classified trigger health', async () => {
+runDatabaseTest('classified authority loss invalidates the occurrence and fences its cadence settlement', async () => {
   const prisma = new PrismaClient()
   await assertGlobalQueuesQuiet(prisma)
   const now = new Date()
@@ -449,25 +449,21 @@ runDatabaseTest('delivery-owned cadence settlement preserves classified trigger 
 
   try {
     // This legacy schedule fails the launch-origin gate. queueTriggerRun writes
-    // both a failed delivery and classified `error` health before the scheduler
-    // settles the original cadence.
+    // both a failed delivery and classified `error` health. Disabling the
+    // trigger invalidates its claim, so that scheduler cannot settle cadence.
     await sweepDueScheduledTriggers(prisma, { limit: 10, now })
 
     const trigger = await prisma.agentTrigger.findUniqueOrThrow({
       where: { id: seed.triggerId },
-      select: { healthReason: true, nextRunAt: true, status: true },
+      select: { enabled: true, healthReason: true, nextRunAt: true, status: true,
+        schedulerClaimId: true, scheduleRevision: true },
     })
     assert.equal(trigger.status, 'error')
     assert.equal(trigger.healthReason, 'launch_origin_invalid')
-    assert.equal(
-      trigger.nextRunAt?.toISOString(),
-      buildNextScheduledRunAt({
-        config,
-        from: scheduledFor,
-        now,
-        type: 'interval',
-      })?.toISOString(),
-    )
+    assert.equal(trigger.enabled, false)
+    assert.equal(trigger.schedulerClaimId, null)
+    assert.equal(trigger.scheduleRevision, 1)
+    assert.equal(trigger.nextRunAt?.toISOString(), scheduledFor.toISOString())
   } finally {
     await cleanup(prisma, seed)
     await prisma.$disconnect()

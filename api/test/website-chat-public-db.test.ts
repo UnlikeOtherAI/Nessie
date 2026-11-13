@@ -261,13 +261,16 @@ dbTest('a first message becomes a visitor, a contact, a stream, a conversation, 
     organizationId: f.organizationId, teamId: f.teamId, provider: 'deepcrm', connectionRef: 'deepcrm:test',
   } })
 
-  // A start proves nothing about who sent it, so a later one with the same visitor id never points
-  // the contact, or the CRM capture, at another email.
+  // A start without the existing proof receives another identity. Knowing the
+  // visitor id cannot change the original name, address or conversation token.
   const later = await f.start({ visitorId, name: 'Jana', email: 'someone@elsewhere.test' })
   assert.equal(await reviews(), 1, 'with a CRM, the message is reviewed')
   assert.equal(later.response.statusCode, 201)
+  assert.ok(later.conversation)
   const kept = await f.prisma.commsWebsiteChatVisitor.findUniqueOrThrow({ where: { id: visitor.id } })
-  assert.deepEqual([kept.name, kept.email], ['Jana', 'jana.nova@example.test'])
+  assert.deepEqual([kept.name, kept.email], ['Jana Nová', 'jana.nova@example.test'])
+  assert.notEqual(later.conversation?.visitorId, visitorId)
+  assert.notEqual(later.conversation?.visitorToken, conversation.visitorToken)
   assert.equal((await f.prisma.commsStream.findUniqueOrThrow({ where: { id: stream.id } })).customerAddress,
     'jana.nova@example.test')
 
@@ -336,7 +339,9 @@ dbTest('a conversation is read only with its own visitor’s token', async (t) =
   const own = await read(jana.conversationId, jana.visitorToken)
   assert.equal(own.statusCode, 200)
   const resumed = WebsiteChatConversationSchema.parse(own.json())
-  assert.deepEqual({ ...resumed }, { ...jana })
+  const { visitorId: assignedVisitorId, ...started } = jana
+  assert.ok(assignedVisitorId, 'the start response supplies the assigned visitor identity')
+  assert.deepEqual(resumed, started)
 
   assert.equal((await read(jana.conversationId, petr.visitorToken)).statusCode, 404)
   assert.equal((await read('not-a-conversation', jana.visitorToken)).statusCode, 404)

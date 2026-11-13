@@ -99,12 +99,17 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
   assert.ok(recovered)
   await releaseCommsSync(prisma, native.id, claimed)
   assert.equal(await claimCommsSync(prisma, native.id), null, 'old process cannot release recovered ownership')
-  keys.push(`gmail-push:${native.id}:`)
+  keys.push(`comms-webhook-incremental:${native.id}:`)
   const body = { message: { data: Buffer.from(JSON.stringify({ emailAddress: native.externalUserId,
     historyId: '123' })).toString('base64'), messageId: 'fixture-delivery' } }
   const payload = { provider: 'google' as const, headers: {}, rawBody: JSON.stringify(body), receivedAt: new Date().toISOString() }
   await processCommsWebhookJob({ prisma }, payload)
-  await processCommsWebhookJob({ prisma }, payload)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[1] } } }), 0,
+    'a legacy arrival without an authenticated proof is refused')
+  const receipt = { version: 1 as const, provider: 'google' as const, receivedAt: payload.receivedAt,
+    deliveryId: 'fixture-delivery', emailAddress: native.externalUserId!, historyId: '123' }
+  await processCommsWebhookJob({ prisma }, receipt)
+  await processCommsWebhookJob({ prisma }, receipt)
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[1] } } }), 1)
   await releaseCommsSync(prisma, native.id, recovered)
   let watches = 0

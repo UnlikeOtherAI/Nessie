@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { RunExecuteJobPayloadSchema, parseProjectId, parseAgentId } from '@nessie/schemas'
+import { getStorage } from '@nessie/runtime'
 import { createNativeKnowledgeProvider, ensureCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { runDatabaseTest } from './support.js'
 
@@ -32,6 +33,15 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
   const scope = await seedScope(prisma, 'core-source-recovery')
   const runIds: string[] = []
   const files = fileServiceFor(prisma)
+  const storage = getStorage({ provider: 'filesystem', localPath: storageRoot })
+  // Simulate lost storage bytes. Ordinary deletion correctly refuses a file
+  // retained by a document version and must not be used to inject this fault.
+  const loseAttachmentBytes = async (id: string) => {
+    const attachment = await prisma.attachment.findFirstOrThrow({
+      where: { id, organizationId: scope.organizationId }, select: { storageKey: true },
+    })
+    await storage.delete(attachment.storageKey)
+  }
   const provider = createNativeKnowledgeProvider(prisma, {
     readMarkdownAttachment: async (id, org) => (await files.openStream(id, org))?.stream ?? null,
   })
@@ -46,7 +56,7 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     assert.ok(core)
     const empty = core.documents.find(document => document.role === 'working_rules')!
     const emptyVersion = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: empty.versionId } })
-    await files.delete(emptyVersion.attachmentId!, scope.organizationId, attribution)
+    await loseAttachmentBytes(emptyVersion.attachmentId!)
     const pending = await seedRun(prisma, scope, 'Finish the original authorized request.')
     runIds.push(pending.runId)
     // Legacy queues carried the session project beside the conversation's authority.
@@ -207,7 +217,7 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
 
     const identity = core.documents.find(document => document.role === 'identity')!
     const identityVersion = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: identity.versionId } })
-    await files.delete(identityVersion.attachmentId!, scope.organizationId, attribution)
+    await loseAttachmentBytes(identityVersion.attachmentId!)
     const failing = await seedRun(prisma, scope, 'This cannot run without its approved instructions.')
     runIds.push(failing.runId)
     await assert.rejects(executeRunJob(pipeline.deps, { ...failing.payload, interactive: true },
