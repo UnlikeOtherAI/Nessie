@@ -81,6 +81,19 @@ bundles its local surface and shared controller. The separate identifier is
 `com.unlikeotherai.dictation.desktop`. Follow the existing native signing guide;
 there is no new publisher or signing identity.
 
+Both desktop manifests pin Tauri to `2.11.2` and the global-shortcut plugin to
+`2.3.2`, matching the installed JavaScript SDK's `2.11` minor version. The
+`2.4.1` shortcut plugin requires Tauri `2.12`, which fails the desktop CLI's
+SDK compatibility check. Keep the locked runtime, code generation and build
+dependencies together; mixing `2.11` runtime with `2.12` code generation also
+fails compilation. All candidate commands use `--locked`.
+
+The aligned lockfiles passed the standalone controller test on dictator, the
+standalone Windows build on Maxis, and the Nessie wrapper Cargo check on
+dictator (compile-only resource override). The Windows linker still reports a
+`LIBCMT`/default-library warning; the successful build does not imply that this
+warning or physical microphone/shortcut acceptance has been resolved.
+
 Mobile lives in `native/dictation-mobile`. Run `pnpm exec expo prebuild` in that
 folder, then its `ios` or `android` script for a development candidate. Its app
 identifier is `com.unlikeotherai.dictation`; iOS embeds the `.dictation-keyboard`
