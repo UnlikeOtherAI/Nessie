@@ -411,6 +411,7 @@ const AuthenticatedAdminShellLayout = () => {
                   <div className="admin-shell">
                     {!mobileLayout && (
                       <SidebarRail
+                        searchVisible={tabletToolbar || !hideTopBar}
                         showIdentityControls={!tabletToolbar}
                         onCreateAgent={shell.navigateToNewAgent}
                         onCreateChannel={() => shell.openCreateChannel()}

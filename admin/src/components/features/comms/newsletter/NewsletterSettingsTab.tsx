@@ -143,7 +143,8 @@ export const NewsletterSettingsTab = () => {
     refetch: () => Promise.all([settings.refetch(), agents.refetch(), lists.refetch()]),
   }
   return (
-    <QueryState errorLabel={t('settings.loadFailed')} loadingLabel={t('settings.loading')} query={support}>
+    <QueryState errorLabel={t('settings.loadFailed')} loadingVariant="detail"
+      loadingLabel={t('settings.loading')} query={support}>
       {() => {
         const stored = settings.data
         if (!stored) return null

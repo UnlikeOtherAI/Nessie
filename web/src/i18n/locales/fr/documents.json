@@ -36,7 +36,7 @@
         "<strong>Récents</strong> — ce que vous et votre équipe avez modifié le plus récemment, du plus nouveau au plus ancien.",
         "<strong>Partagés avec moi</strong> — les documents que d’autres personnes ont partagés directement avec vous. Le nombre à côté les compte.",
         "<strong>Mes Documents</strong> — vos propres documents. Vous seul les voyez, ainsi que les personnes avec lesquelles vous les partagez.",
-        "<strong>Projets</strong> — un dossier pour chaque projet auquel vous appartenez. Tous les membres du projet le voient.",
+        "<strong>Projets</strong> — un dossier pour chaque projet auquel vous appartenez. Tous les membres du projet le voient. Les propriétaires et administrateurs de l’organisation peuvent aussi lire les dossiers des projets de l’équipe sélectionnée sans rejoindre le projet.",
         "<strong>Agents</strong> — les documents que conserve chaque agent. Les personnes qui peuvent voir l’agent peuvent les lire.",
         "<strong>Espaces</strong> — des dossiers partagés pour un groupe de personnes, par exemple un pour toute l’entreprise."
       ]

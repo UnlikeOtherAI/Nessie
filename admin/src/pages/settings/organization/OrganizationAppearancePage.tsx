@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../components/primitives/Skeleton'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -132,7 +133,7 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
           title={t('appearance.theme.title')}
         >
           {isLoading ? (
-            <div className="mt-2 text-sm text-[color:var(--tx2)]">{t('common.loading')}</div>
+            <Skeleton className="mt-2" label={t('common.loading')} variant="detail" />
           ) : (
             <>
               {saved ? null : (

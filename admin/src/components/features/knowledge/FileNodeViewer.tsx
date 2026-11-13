@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -339,7 +340,7 @@ export const FileNodeViewer = ({
               {t('viewArchiveContents')}
             </button>
           ) : preview.error ? unavailablePreview(commonT('textPreview.unavailable')) : preview.loading ? (
-            <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
+            <Skeleton className="p-4" label={t('loadingPreview')} variant="detail" />
           ) : (
             unavailablePreview()
           )}

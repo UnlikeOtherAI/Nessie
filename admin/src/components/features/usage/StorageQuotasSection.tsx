@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -73,7 +74,7 @@ export const StorageQuotasSection = ({ scopeKey }: { scopeKey: string }) => {
   }
 
   return <Section title={t('storage.title')} description={t('storage.intro')}>
-    {quotas.isLoading ? <p role="status">{t('storage.loading')}</p> : null}
+    {quotas.isLoading ? <Skeleton label={t('storage.loading')} variant="list" /> : null}
     {quotas.isError ? <p role="alert">{t('storage.loadError')}</p> : null}
     {quotas.data ? <>
       <KeyValueList items={quotas.data.quotas.map((quota) => ({

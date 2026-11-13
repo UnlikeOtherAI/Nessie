@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useId, useState } from 'react'
@@ -25,7 +26,7 @@ export const EmailChatCard = ({ doorway }: Props) => {
   return (
     <ChatCardShell className="email-chat-card" testId="email-chat-card">
       {threadIds.length > 1 ? <p className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</p> : null}
-      {accounts.isLoading ? <p className="p-3 text-sm">{t('child.mailDoorway.loadingMail')}</p> : account ? (
+      {accounts.isLoading ? <Skeleton className="p-3" label={t('child.mailDoorway.loadingMail')} variant="list" /> : account ? (
         <ul className="email-chat-list">
           {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId}
             ownAddress={account.address} threadId={threadId} />)}
@@ -63,7 +64,8 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
   }
   if (!message) return (
     <li className="p-3 text-sm" role="status">
-      {conversation.isLoading ? t('child.mailDoorway.loadingEmail') : t('child.mailDoorway.emailUnavailable')}
+      {conversation.isLoading ? <Skeleton label={t('child.mailDoorway.loadingEmail')} variant="detail" />
+        : t('child.mailDoorway.emailUnavailable')}
       {conversation.isError ? <button className="ml-2 underline" onClick={() => void conversation.refetch()} type="button">{t('emailCard.retry')}</button> : null}
     </li>
   )

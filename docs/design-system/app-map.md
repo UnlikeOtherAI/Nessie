@@ -274,7 +274,7 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-### admin/src: 1588 TSX files
+### admin/src: 1592 TSX files
 
 **admin/src/bridges**
 
@@ -470,7 +470,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/components/features/connected-mail**
 
-[ConnectMailboxDialog](../../admin/src/components/features/connected-mail/ConnectMailboxDialog.tsx), [ConnectedMailAccounts](../../admin/src/components/features/connected-mail/ConnectedMailAccounts.tsx), [ConnectedMailCompose](../../admin/src/components/features/connected-mail/ConnectedMailCompose.tsx), [ConnectedMailComposeDialog](../../admin/src/components/features/connected-mail/ConnectedMailComposeDialog.tsx), [ConnectedMailConversation](../../admin/src/components/features/connected-mail/ConnectedMailConversation.tsx), [GmailSendOutcomePanel](../../admin/src/components/features/connected-mail/GmailSendOutcomePanel.tsx), [GmailUnsupportedDraftPanel](../../admin/src/components/features/connected-mail/GmailUnsupportedDraftPanel.tsx), [MailboxListHeader](../../admin/src/components/features/connected-mail/MailboxListHeader.tsx), [MailboxProblemPanel](../../admin/src/components/features/connected-mail/MailboxProblemPanel.tsx)
+[ConnectMailboxDialog](../../admin/src/components/features/connected-mail/ConnectMailboxDialog.tsx), [ConnectedMailAccounts](../../admin/src/components/features/connected-mail/ConnectedMailAccounts.tsx), [ConnectedMailCompose](../../admin/src/components/features/connected-mail/ConnectedMailCompose.tsx), [ConnectedMailComposeDialog](../../admin/src/components/features/connected-mail/ConnectedMailComposeDialog.tsx), [ConnectedMailConversation](../../admin/src/components/features/connected-mail/ConnectedMailConversation.tsx), [GmailDraftReadState](../../admin/src/components/features/connected-mail/GmailDraftReadState.tsx), [GmailSendOutcomePanel](../../admin/src/components/features/connected-mail/GmailSendOutcomePanel.tsx), [GmailUnsupportedDraftPanel](../../admin/src/components/features/connected-mail/GmailUnsupportedDraftPanel.tsx), [MailboxListHeader](../../admin/src/components/features/connected-mail/MailboxListHeader.tsx), [MailboxProblemPanel](../../admin/src/components/features/connected-mail/MailboxProblemPanel.tsx)
 
 **admin/src/components/features/dashboards**
 
@@ -618,7 +618,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/components/features/projects**
 
-[DashboardSectionCard](../../admin/src/components/features/projects/DashboardSectionCard.tsx), [ProjectDashboard](../../admin/src/components/features/projects/ProjectDashboard.tsx), [ProjectDocumentsSection](../../admin/src/components/features/projects/ProjectDocumentsSection.tsx), [ProjectNavigationTiles](../../admin/src/components/features/projects/ProjectNavigationTiles.tsx), [ProjectPageHeader](../../admin/src/components/features/projects/ProjectPageHeader.tsx), [ProjectWorkSection](../../admin/src/components/features/projects/ProjectWorkSection.tsx)
+[DashboardPreviewTile](../../admin/src/components/features/projects/DashboardPreviewTile.tsx), [DashboardSectionCard](../../admin/src/components/features/projects/DashboardSectionCard.tsx), [ProjectDashboard](../../admin/src/components/features/projects/ProjectDashboard.tsx), [ProjectDocumentsSection](../../admin/src/components/features/projects/ProjectDocumentsSection.tsx), [ProjectNavigationTiles](../../admin/src/components/features/projects/ProjectNavigationTiles.tsx), [ProjectPageHeader](../../admin/src/components/features/projects/ProjectPageHeader.tsx), [ProjectWorkSection](../../admin/src/components/features/projects/ProjectWorkSection.tsx)
 
 **admin/src/components/features/projects/kanban**
 
@@ -742,7 +742,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/layouts/admin-shell/projects-menu**
 
-[ProjectSectionsBranch](../../admin/src/layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx), [buildProjectsMenuModel](../../admin/src/layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx), [project-section-items](../../admin/src/layouts/admin-shell/projects-menu/project-section-items.tsx)
+[ProjectDashboardsBranch](../../admin/src/layouts/admin-shell/projects-menu/ProjectDashboardsBranch.tsx), [ProjectSectionsBranch](../../admin/src/layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx), [buildProjectsMenuModel](../../admin/src/layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx), [project-section-items](../../admin/src/layouts/admin-shell/projects-menu/project-section-items.tsx)
 
 **admin/src/layouts/admin-shell/user-menu**
 
@@ -798,7 +798,7 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **admin/src/pages/settings**
 
-[AccountPage](../../admin/src/pages/settings/AccountPage.tsx), [AppearancePage](../../admin/src/pages/settings/AppearancePage.tsx), [ConnectionsPage](../../admin/src/pages/settings/ConnectionsPage.tsx), [FeedbackBanner](../../admin/src/pages/settings/FeedbackBanner.tsx), [GooglePage](../../admin/src/pages/settings/GooglePage.tsx), [HubSpotSyncPage](../../admin/src/pages/settings/HubSpotSyncPage.tsx), [NotificationsPage](../../admin/src/pages/settings/NotificationsPage.tsx), [OrganizationAdministrationGate](../../admin/src/pages/settings/OrganizationAdministrationGate.tsx), [OrganizationPairedAgentsPage](../../admin/src/pages/settings/OrganizationPairedAgentsPage.tsx), [PairedAgentDetailPage](../../admin/src/pages/settings/PairedAgentDetailPage.tsx), [PushCredentialsPage](../../admin/src/pages/settings/PushCredentialsPage.tsx), [SecretsPage](../../admin/src/pages/settings/SecretsPage.tsx), [SecretsPanel](../../admin/src/pages/settings/SecretsPanel.tsx), [SecurityPage](../../admin/src/pages/settings/SecurityPage.tsx), [SettingsProfilePage](../../admin/src/pages/settings/SettingsProfilePage.tsx), [StatusDetailPage](../../admin/src/pages/settings/StatusDetailPage.tsx), [StatusesPage](../../admin/src/pages/settings/StatusesPage.tsx), [TelephoneProfileCalls](../../admin/src/pages/settings/TelephoneProfileCalls.tsx), [TelephoneProfileSection](../../admin/src/pages/settings/TelephoneProfileSection.tsx)
+[AccountPage](../../admin/src/pages/settings/AccountPage.tsx), [AppearancePage](../../admin/src/pages/settings/AppearancePage.tsx), [ConnectionsPage](../../admin/src/pages/settings/ConnectionsPage.tsx), [FeedbackBanner](../../admin/src/pages/settings/FeedbackBanner.tsx), [GooglePage](../../admin/src/pages/settings/GooglePage.tsx), [HubSpotSyncPage](../../admin/src/pages/settings/HubSpotSyncPage.tsx), [NotificationsPage](../../admin/src/pages/settings/NotificationsPage.tsx), [OrganizationAdministrationGate](../../admin/src/pages/settings/OrganizationAdministrationGate.tsx), [OrganizationPairedAgentsPage](../../admin/src/pages/settings/OrganizationPairedAgentsPage.tsx), [PairedAgentDetailPage](../../admin/src/pages/settings/PairedAgentDetailPage.tsx), [PushCredentialsPage](../../admin/src/pages/settings/PushCredentialsPage.tsx), [SecretsPage](../../admin/src/pages/settings/SecretsPage.tsx), [SecretsPanel](../../admin/src/pages/settings/SecretsPanel.tsx), [SecurityKeysRedirect](../../admin/src/pages/settings/SecurityKeysRedirect.tsx), [SecurityPage](../../admin/src/pages/settings/SecurityPage.tsx), [SettingsProfilePage](../../admin/src/pages/settings/SettingsProfilePage.tsx), [StatusDetailPage](../../admin/src/pages/settings/StatusDetailPage.tsx), [StatusesPage](../../admin/src/pages/settings/StatusesPage.tsx), [TelephoneProfileCalls](../../admin/src/pages/settings/TelephoneProfileCalls.tsx), [TelephoneProfileSection](../../admin/src/pages/settings/TelephoneProfileSection.tsx)
 
 **admin/src/pages/settings/appearance**
 

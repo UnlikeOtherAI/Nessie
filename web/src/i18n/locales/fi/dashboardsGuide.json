@@ -8,7 +8,7 @@
   "where": {
     "title": "Mistä ne löytyvät",
     "items": [
-      "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Kojelaudat</strong>. Sivulla listataan projektin kojelaudat, ja <strong>Hae kojelautoja</strong> on luettelon yläpuolella.",
+      "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Kojelaudat</strong>. Sivulla listataan projektin kojelaudat, ja <strong>Hae kojelautoja</strong> on luettelon yläpuolella. Sivu näyttää reaaliaikaiset esikatselut. Laajenna projektivalikon Koontinäytöt avataksesi koontinäytön suoraan.",
       "Projektin <strong>Yleiskatsaus</strong> sisältää <strong>Kojelaudat</strong>-laatan, joka avaa saman luettelon, ja yhden elävän laatan jokaiselle kojelaudalle sen nimi sen alla. Valitse laatta avataksesi kyseisen kojelaudan.",
       "Keskustelussa agentin näyttämä kojelauta näkyy viestissä pienenä elävänä esikatseluna. Valitse esikatselu avataksesi kojelaudan keskustelun viereen; katso <share>Jaa kojelauta keskustelussa</share>.",
       "Avoimella kojelaudalla <strong>Dashboard Designer</strong> avaa keskustelun, jossa kojelautaa rakennetaan ja muutetaan."

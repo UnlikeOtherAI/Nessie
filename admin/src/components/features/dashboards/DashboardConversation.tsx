@@ -25,7 +25,7 @@ export const DashboardConversation = ({ dashboardId, onClose }: {
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
       {!conversation.data || conversation.isError ? header() : null}
-      <QueryState query={conversation} loadingLabel={t('designer.loading')} errorLabel={t('designer.error')}>
+      <QueryState loadingVariant="feed" query={conversation} loadingLabel={t('designer.loading')} errorLabel={t('designer.error')}>
         {() => conversation.data ? (
           <ChannelWorkspace onRouteBack={onClose}
             scope={{ channel: conversation.data.channel, threadId: conversation.data.threadId,

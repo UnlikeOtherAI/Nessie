@@ -36,7 +36,7 @@
         "<strong>Viimeisimmät</strong> — mitä sinä ja tiimisi muokkasitte viimeksi, uusin ensin.",
         "<strong>Jaettu minulle</strong> — dokumentit, jotka muut jakoivat suoraan sinulle. Sen vieressä oleva luku laskee ne.",
         "<strong>Omat dokumentit</strong> — omat dokumenttisi. Vain sinä näet ne ja ne, joille jaat ne.",
-        "<strong>Projektit</strong> — yksi kansio jokaista projektia kohden, johon kuulut. Kaikki projektissa näkevät sen.",
+        "<strong>Projektit</strong> — yksi kansio jokaista projektia kohden, johon kuulut. Kaikki projektissa näkevät sen. Organisaation omistajat ja ylläpitäjät voivat myös lukea valitun tiimin projektikansioita liittymättä projektiin.",
         "<strong>Agentit</strong> — jokaisen agentin säilyttämät dokumentit. Ihmiset, jotka voivat nähdä agentin, voivat lukea ne.",
         "<strong>Tilat</strong> — jaetut kansiot ihmisryhmälle, kuten yksi koko yritykselle."
       ]

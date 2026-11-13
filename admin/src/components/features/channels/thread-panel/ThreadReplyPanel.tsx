@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import {
   useCallback,
   useEffect,
@@ -277,7 +278,7 @@ export const ThreadReplyPanel = ({
           subtitle={channelLabel(activeChannel)} />
 
         {rootQuery.isLoading ? (
-          <div className="p-5 text-sm text-[color:var(--tx3)]">{t('thread.loading')}</div>
+          <Skeleton className="p-5" label={t('thread.loading')} variant="feed" />
         ) : rootQuery.isError || !root ? (
           <div className="flex flex-col items-start gap-3 p-5">
             <p className="text-sm text-[color:var(--tx2)]">

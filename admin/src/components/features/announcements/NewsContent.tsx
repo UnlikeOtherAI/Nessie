@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -82,7 +83,7 @@ export const NewsContent = () => {
     }
   }, [latestVersion, markRead, news.isSuccess, t])
 
-  if (news.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoading')}</p>
+  if (news.isPending) return <Skeleton className="py-8" label={t('newsLoading')} variant="feed" />
   if (news.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoadFailed')}</p>
 
   return (

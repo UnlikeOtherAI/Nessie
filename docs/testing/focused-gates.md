@@ -71,6 +71,10 @@ Required instruction repair and same-run recovery: see the
 
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
+Document-trigger configuration and live reader permissions use
+`turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
+`DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules).
+
 Whole-file preparation, research, source access, indexing recovery and bulk document actions use
 `turbo run test:document-workflow` on worker, API, knowledge and admin with
 `DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
@@ -980,3 +984,27 @@ computer's installed coding programs.
 
 Use the [focused verification guide](serial-board-research.md) for the database,
 authority, serial-pickup, handoff and browser checks for sponsored board research.
+
+## Sidebar search visibility
+
+`node admin/e2e/navigation/sidebar-search.mjs` runs a local headless check of
+the real rail and top search control: the redundant rail entry is hidden only
+when search is directly visible, the top search field remains usable, and
+phone navigation stays separate.
+
+
+## Dashboard discovery and Security tabs
+
+`node admin/e2e/dashboard-designer/discovery.mjs` exercises the real SPA with
+fixture HTTP data at desktop and phone widths: dashboard previews, navigation,
+creation and tree discovery; Security tab order; saved-key redirects and filters;
+the personal add-key doorway; audit actor/action links and their retained filters; and computer detail's pending skeleton, failure
+and Retry. It captures no screenshots.
+
+
+## Skeleton loading states
+
+`DATABASE_URL=… pnpm exec turbo run test:ui:loading-states --filter=@nessie/admin`
+runs local component checks for QueryState's skeleton shapes, accessible loading
+labels, error/retry separation and PageArrival's existing handoff. UI checks do
+not run in CI. Computer detail uses the detail variant of the same loader.

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../../primitives/Skeleton'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -86,7 +87,7 @@ export const UnsubscribePage = ({ initialScope, token }: {
       <div className="mx-auto grid w-full max-w-md gap-5">
         <h1 className="text-lg font-semibold">{shown?.standing.teamName ?? t('public.title')}</h1>
         {view.kind === 'loading' ? (
-          <p className="text-sm text-[color:var(--tx3)]" role="status">{t('public.loading')}</p>
+          <Skeleton label={t('public.loading')} variant="detail" />
         ) : view.kind === 'invalid' ? (
           <div className="grid gap-3">
             <p className="text-sm">{t('public.invalid.lead')}</p>

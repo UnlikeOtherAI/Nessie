@@ -1,3 +1,4 @@
+import { auditLogPath } from '../../components/features/audit/audit-filters'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -27,8 +28,8 @@ export const AuditEntryPage = () => {
   // Back pops to the filtered trail the row was opened from; a cold link
   // lands on the trail itself.
   const back = () => {
-    if (navigation) navigation.back({ fallback: '/admin/security' })
-    else void navigate('/admin/security')
+    if (navigation) navigation.back({ fallback: auditLogPath({}) })
+    else void navigate(auditLogPath({}))
   }
 
   return (
@@ -43,6 +44,7 @@ export const AuditEntryPage = () => {
         <PageBody>
           <QueryState
             errorLabel={t('audit.entryLoadFailed')}
+            loadingVariant="detail"
             loadingLabel={t('audit.entryLoading')}
             query={entry}
           >

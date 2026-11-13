@@ -36,7 +36,7 @@ const SubmissionItemBody = ({ item, versionId }: { item: AgentStoreSubmissionIte
   if (detail.isError) {
     return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('listing.itemLoadError')}</p>
   }
-  if (!detail.data) return <p className="text-sm text-[color:var(--tx3)]">{t('listing.itemLoading')}</p>
+  if (!detail.data) return <Skeleton label={t('listing.itemLoading')} variant="detail" />
   const findings = orderFindings(detail.data.findings)
 
   return (

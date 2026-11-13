@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
@@ -118,7 +119,7 @@ export const ChannelDetail = ({ id }: { id: string }) => {
   const { t } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
   const endpoint = endpoints.data?.endpoints.find((item) => item.id === id)
-  if (endpoints.isLoading) return <p className="p-4 text-sm text-[color:var(--tx3)]">{t('accounts.loading')}</p>
+  if (endpoints.isLoading) return <Skeleton className="p-4" label={t('accounts.loading')} variant="detail" />
   if (endpoints.isError || !endpoint) return <p className="p-4 text-sm text-[color:var(--danger-text)]">{t('accounts.error')}</p>
   return (
     <section className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">

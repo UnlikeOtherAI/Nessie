@@ -311,6 +311,8 @@
     "insights": "Analisi",
     "docs": "Documenti",
     "dashboards": "Dashboard",
+    "expandDashboards": "Mostra dashboard",
+    "collapseDashboards": "Nascondi dashboard",
     "executors": "Computer",
     "settings": "Impostazioni",
     "withCount": "{{label}} ({{total}})",

@@ -110,7 +110,8 @@ export const CampaignReport = ({ campaign, now, onDuplicated, onOpenCampaign, on
         ) : !counts ? null : sending ? (
           <SendingProgress authorization={authorization} campaign={campaign} counts={counts} paused={campaign.paused} />
         ) : (
-          <QueryState errorLabel={t('report.loadFailed')} loadingLabel={t('report.loading')} query={support}>
+          <QueryState errorLabel={t('report.loadFailed')} loadingVariant="detail"
+            loadingLabel={t('report.loading')} query={support}>
             {() => report.data ? (
               <ReportOverview
                 agents={agents.data ?? []}

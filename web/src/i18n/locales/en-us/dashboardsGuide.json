@@ -8,7 +8,7 @@
   "where": {
     "title": "Where to find them",
     "items": [
-      "In <strong>Projects</strong>, expand a project and choose <strong>Dashboards</strong>. The page lists the project's dashboards, with <strong>Search dashboards</strong> above the list.",
+      "In <strong>Projects</strong>, expand a project and choose <strong>Dashboards</strong>. The page lists the project's dashboards, with <strong>Search dashboards</strong> above the list. The page shows live previews. Expand Dashboards in the project menu to open a dashboard directly.",
       "The project's <strong>Overview</strong> has a <strong>Dashboards</strong> tile that opens the same list, and one live tile for each dashboard with its name under it. Choose a tile to open that dashboard.",
       "In a conversation, a dashboard an agent shows appears as a small live preview in the message. Choose the preview to open the dashboard beside the conversation; see <share>Share one in a conversation</share>.",
       "On an open dashboard, <strong>Dashboard Designer</strong> opens the conversation where the dashboard is built and changed."

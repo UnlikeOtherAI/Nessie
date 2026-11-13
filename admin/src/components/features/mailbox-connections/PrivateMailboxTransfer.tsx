@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -32,7 +33,7 @@ export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }:
       title={t('mailboxTransfer.title', { address })}>
       <div className="grid gap-4">
         <p className="text-sm text-[color:var(--tx2)]">{t('mailboxTransfer.description')}</p>
-        {people.isPending ? <p role="status">{t('mailboxTransfer.loading')}</p> : people.isError ? (
+        {people.isPending ? <Skeleton label={t('mailboxTransfer.loading')} variant="list" /> : people.isError ? (
           <FormError>{t('mailboxTransfer.rosterError')}</FormError>
         ) : users.length === 0 ? <p>{t('mailboxTransfer.empty')}</p> : (
           <RecipientBar agents={[]} autoFocus closeAfterSelection disabled={transfer.isPending}

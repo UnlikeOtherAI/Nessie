@@ -36,7 +36,7 @@
         "<strong>Latest</strong> — what you and your team edited most recently, newest first.",
         "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them.",
         "<strong>My Documents</strong> — your own documents. Only you see them, and anyone you share them with.",
-        "<strong>Projects</strong> — one folder for each project you are in. Everyone in the project sees it.",
+        "<strong>Projects</strong> — one folder for each project you are in. Everyone in the project sees it. Organization owners and admins can also read project folders in the selected team without joining the project.",
         "<strong>Agents</strong> — the documents each agent keeps. People who can see the agent can read them.",
         "<strong>Spaces</strong> — shared folders for a group of people, such as one for the whole company."
       ]

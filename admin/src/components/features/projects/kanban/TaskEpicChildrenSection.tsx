@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -106,7 +107,7 @@ export const TaskEpicChildrenSection = ({
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{refusal.message}</p>
       ) : null}
       {children.isLoading ? (
-        <p className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDialog.epicChildrenLoading')}</p>
+        <Skeleton className="py-2" label={t('taskDialog.epicChildrenLoading')} variant="list" />
       ) : children.isError ? (
         <p className="py-2 text-sm text-[color:var(--danger-text)]">
           {t('taskDialog.epicChildrenLoadError')}{' '}

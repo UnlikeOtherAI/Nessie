@@ -99,7 +99,7 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
         ) : section === 'computers' ? (
           <ProjectComputersSection projectId={projectId} />
         ) : (
-          <QueryState
+          <QueryState loadingVariant="detail"
             errorLabel={t('projectSettings.loadError')}
             isEmpty={!project}
             emptyLabel={t('projectSettings.unavailable')}

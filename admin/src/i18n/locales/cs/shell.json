@@ -311,6 +311,8 @@
     "insights": "Přehledy",
     "docs": "Dokumenty",
     "dashboards": "Řídicí panely",
+    "expandDashboards": "Zobrazit přehledy",
+    "collapseDashboards": "Skrýt přehledy",
     "executors": "Počítače",
     "settings": "Nastavení",
     "withCount": "{{label}} ({{total}})",

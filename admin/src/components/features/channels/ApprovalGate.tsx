@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useCallback, useState, type ReactNode } from 'react'
@@ -269,13 +270,13 @@ export const ApprovalGate = ({
       {isTicketPublication && ticketDraft.isSuccess
         ? <TicketPublicationApprovalPreview draft={ticketDraft.data} onFileState={onFileState} /> : null}
       {active && isTicketPublication && ticketDraft.isLoading ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.ticketDraftLoading')}</p>
+        <Skeleton className="mt-2" label={t('child.approvalGate.ticketDraftLoading')} variant="detail" />
       ) : null}
       {active && isTicketPublication && ticketDraft.isError ? (
         <p className="mt-2 text-xs text-[color:var(--danger-text)]">{t('child.approvalGate.ticketDraftUnavailable')}</p>
       ) : null}
       {active && isMailSend && mailDraft.isLoading ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.loadingFullEmail')}</p>
+        <Skeleton className="mt-2" label={t('child.approvalGate.loadingFullEmail')} variant="detail" />
       ) : null}
       {active && isMailSend && mailDraft.isError ? (
         <p className="mt-2 text-xs text-[color:var(--danger-text)]">

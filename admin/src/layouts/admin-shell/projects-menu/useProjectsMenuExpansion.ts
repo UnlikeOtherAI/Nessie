@@ -13,8 +13,8 @@ import {
 
 // Every open/closed state of this menu is remembered, so the tree a person
 // left behind is the tree they come back to: Starred's fold through the
-// shell's `starredCollapsed`, and these three id sets — which projects have
-// their sections open, and which have the boards inside Board, or the
+// shell's `starredCollapsed`, and these four id sets — which projects have
+// their sections open, and which have the boards inside Board, dashboards inside Dashboards, or the
 // documents inside Docs, *closed*. The Projects title does not fold, so it
 // has nothing to remember. The folders among a project's documents are its
 // Docs tab's to remember (`project-documents-menu.ts`), while it is on screen.
@@ -26,15 +26,18 @@ import {
 // a board nobody can reach (AGENTS.md → "Rule zero").
 const EXPANDED_PROJECT_IDS_COOKIE = 'projectsNavExpandedIds'
 const COLLAPSED_BOARD_PROJECT_IDS_COOKIE = 'projectsNavCollapsedBoardIds'
+const COLLAPSED_DASHBOARD_PROJECT_IDS_COOKIE = 'projectsNavCollapsedDashboardIds'
 const COLLAPSED_DOCS_PROJECT_IDS_COOKIE = 'projectsNavCollapsedDocsIds'
 
 const PROJECT = 'project:'
 const BOARDS = 'boards:'
+const DASHBOARDS = 'dashboards:'
 const DOCS = 'docs:'
 const PAGE = pageExpansionId('')
 
 export const projectExpansionId = (projectId: string): string => `${PROJECT}${projectId}`
 export const boardsExpansionId = (projectId: string): string => `${BOARDS}${projectId}`
+export const dashboardsExpansionId = (projectId: string): string => `${DASHBOARDS}${projectId}`
 export const docsExpansionId = (projectId: string): string => `${DOCS}${projectId}`
 
 const toggled = (current: ReadonlySet<string>, id: string): Set<string> => {
@@ -57,7 +60,7 @@ type ProjectsMenuExpansionInput = {
 
 /**
  * What is open in the Projects menu, answered from where each thing has
- * always been remembered: Starred in the shell's cookie, and three id sets —
+ * always been remembered: Starred in the shell's cookie, and four id sets —
  * the projects whose sections are open and the projects whose boards, or
  * whose documents, are closed.
  */
@@ -73,6 +76,8 @@ export const useProjectsMenuExpansion = ({
     parseExpandedProjectIds(getCookie(EXPANDED_PROJECT_IDS_COOKIE)))
   const [collapsedBoardProjectIds, setCollapsedBoardProjectIds] = useState(() =>
     parseExpandedProjectIds(getCookie(COLLAPSED_BOARD_PROJECT_IDS_COOKIE)))
+  const [collapsedDashboardProjectIds, setCollapsedDashboardProjectIds] = useState(() =>
+    parseExpandedProjectIds(getCookie(COLLAPSED_DASHBOARD_PROJECT_IDS_COOKIE)))
   const [collapsedDocsProjectIds, setCollapsedDocsProjectIds] = useState(() =>
     parseExpandedProjectIds(getCookie(COLLAPSED_DOCS_PROJECT_IDS_COOKIE)))
 
@@ -82,6 +87,10 @@ export const useProjectsMenuExpansion = ({
 
   const persistCollapsedBoardProjectIds = useCallback((projectIds: ReadonlySet<string>) => {
     setCookie(COLLAPSED_BOARD_PROJECT_IDS_COOKIE, serializeExpandedProjectIds(projectIds))
+  }, [])
+
+  const persistCollapsedDashboardProjectIds = useCallback((projectIds: ReadonlySet<string>) => {
+    setCookie(COLLAPSED_DASHBOARD_PROJECT_IDS_COOKIE, serializeExpandedProjectIds(projectIds))
   }, [])
 
   const persistCollapsedDocsProjectIds = useCallback((projectIds: ReadonlySet<string>) => {
@@ -115,13 +124,20 @@ export const useProjectsMenuExpansion = ({
       persistCollapsedBoardProjectIds(next)
       return next
     })
+    setCollapsedDashboardProjectIds((current) => {
+      const next = retainExpandedProjectIds(current, projects)
+      if (next.size === current.size) return current
+      persistCollapsedDashboardProjectIds(next)
+      return next
+    })
     setCollapsedDocsProjectIds((current) => {
       const next = retainExpandedProjectIds(current, projects)
       if (next.size === current.size) return current
       persistCollapsedDocsProjectIds(next)
       return next
     })
-  }, [persistCollapsedBoardProjectIds, persistCollapsedDocsProjectIds, persistExpandedProjectIds, projects])
+  }, [persistCollapsedBoardProjectIds, persistCollapsedDashboardProjectIds, persistCollapsedDocsProjectIds,
+    persistExpandedProjectIds, projects])
 
   // Landing inside a project opens its sections, so a deep link never hides the
   // row the reader is standing on. It runs on entering a project and not again,
@@ -143,6 +159,7 @@ export const useProjectsMenuExpansion = ({
       if (id === groupExpansionId('archived-projects')) return archivesExpanded
       if (id.startsWith(PROJECT)) return expandedProjectIds.has(id.slice(PROJECT.length))
       if (id.startsWith(BOARDS)) return !collapsedBoardProjectIds.has(id.slice(BOARDS.length))
+      if (id.startsWith(DASHBOARDS)) return !collapsedDashboardProjectIds.has(id.slice(DASHBOARDS.length))
       if (id.startsWith(DOCS)) return !collapsedDocsProjectIds.has(id.slice(DOCS.length))
       if (id.startsWith(PAGE)) return documents?.isPageExpanded(id.slice(PAGE.length)) ?? fallback
       return fallback
@@ -164,6 +181,12 @@ export const useProjectsMenuExpansion = ({
           persistCollapsedBoardProjectIds(next)
           return next
         })
+      } else if (id.startsWith(DASHBOARDS)) {
+        setCollapsedDashboardProjectIds((current) => {
+          const next = toggled(current, id.slice(DASHBOARDS.length))
+          persistCollapsedDashboardProjectIds(next)
+          return next
+        })
       } else if (id.startsWith(DOCS)) {
         setCollapsedDocsProjectIds((current) => {
           const next = toggled(current, id.slice(DOCS.length))
@@ -177,15 +200,20 @@ export const useProjectsMenuExpansion = ({
   }), [
     archivesExpanded,
     collapsedBoardProjectIds,
+    collapsedDashboardProjectIds,
     collapsedDocsProjectIds,
     documents,
     expandedProjectIds,
     persistCollapsedBoardProjectIds,
+    persistCollapsedDashboardProjectIds,
     persistCollapsedDocsProjectIds,
     persistExpandedProjectIds,
     starredCollapsed,
     toggleStarredCollapsed,
   ])
 
-  return { collapsedBoardProjectIds, collapsedDocsProjectIds, controller, expandBoards, expandedProjectIds }
+  return {
+    collapsedBoardProjectIds, collapsedDashboardProjectIds, collapsedDocsProjectIds,
+    controller, expandBoards, expandedProjectIds,
+  }
 }

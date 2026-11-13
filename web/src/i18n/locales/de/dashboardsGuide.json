@@ -8,7 +8,7 @@
   "where": {
     "title": "Wo Sie sie finden",
     "items": [
-      "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Dashboards</strong>. Die Seite listet die Dashboards des Projekts auf, mit <strong>Dashboards durchsuchen</strong> über der Liste.",
+      "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Dashboards</strong>. Die Seite listet die Dashboards des Projekts auf, mit <strong>Dashboards durchsuchen</strong> über der Liste. Die Seite zeigt Live-Vorschauen. Klappen Sie Dashboards im Projektmenü auf, um ein Dashboard direkt zu öffnen.",
       "Die <strong>Übersicht</strong> des Projekts hat eine Kachel <strong>Dashboards</strong>, die dieselbe Liste öffnet, und pro Dashboard eine Live-Kachel mit seinem Namen darunter. Wählen Sie eine Kachel, um dieses Dashboard zu öffnen.",
       "In einer Unterhaltung erscheint ein Dashboard, das ein Agent zeigt, als kleine Live-Vorschau in der Nachricht. Wählen Sie die Vorschau, um das Dashboard neben der Unterhaltung zu öffnen; siehe <share>In einer Unterhaltung teilen</share>.",
       "Auf einem geöffneten Dashboard öffnet <strong>Dashboard Designer</strong> die Unterhaltung, in der das Dashboard gebaut und geändert wird."

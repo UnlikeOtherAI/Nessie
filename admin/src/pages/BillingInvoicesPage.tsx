@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import type { OrganisationInvoices, OrganisationInvoice } from '../facades/billing/organisation-types'
 import { downloadBillingInvoiceDocument } from '../facades/billing/document-download'
 import { useBillingInvoiceReads } from '../facades/billing/document-reads'
@@ -85,7 +86,7 @@ export const BillingInvoicesPage = () => {
     <PageBody>
         {billingMode && <p className="text-sm font-semibold">{t(`overview.${billingMode}`)}</p>}
         <p className="text-sm text-[color:var(--tx2)]">{t('invoices.intro')}</p>
-        {capability.isLoading && <p role="status">{t('invoices.loading')}</p>}
+        {capability.isLoading && <Skeleton label={t('invoices.loading')} variant={selectedId ? 'detail' : 'list'} />}
         {capability.isError && <div role="alert">
           <p>{t('invoices.unavailable')}</p>
           <button className="min-h-11 text-[color:var(--lnk)]" type="button"
@@ -99,7 +100,9 @@ export const BillingInvoicesPage = () => {
         </label>}
         {canRead && selectedId && <button className="w-fit min-h-11 text-sm font-semibold text-[color:var(--lnk)] hover:underline"
           onClick={() => setSelectedId(null)} type="button">{t('invoices.all')}</button>}
-        {canRead && (selectedId ? detail.isLoading : list.isLoading) && <p role="status">{t('invoices.loading')}</p>}
+        {canRead && (selectedId ? detail.isLoading : list.isLoading) && (
+          <Skeleton label={t('invoices.loading')} variant={selectedId ? 'detail' : 'list'} />
+        )}
         {canRead && (selectedId ? detail.isError : list.isError) && <div role={historyPending ? 'status' : 'alert'}>
           <p>{t(historyPending ? 'invoices.pendingReconciliation' : 'invoices.unavailable')}</p>
           <button className="min-h-11 text-[color:var(--lnk)]" type="button"

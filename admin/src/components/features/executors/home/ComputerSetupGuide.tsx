@@ -5,10 +5,10 @@ import { SetupStep } from '../../../shared/SetupStep'
 import { COMPUTER_SETUP_GUIDE_URL } from './computer-downloads'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
+import { usesCustomNessieServer } from './OpenNessieComputer'
 import { CopyAddress } from './CopyAddress'
 import { AllDownloadsLink, MacDownloadTile, WindowsDownloadTile } from './DownloadTiles'
 import { InstallTerminal } from './InstallTerminal'
-import { NESSIE_COMPUTER_DEFAULT_SERVER } from './OpenNessieComputer'
 
 type ComputerSetupGuideProps = {
   manifest: DownloadsManifest
@@ -104,7 +104,7 @@ export const ComputerSetupGuide = ({
           <Trans components={{ strong }} i18nKey="connectRow.body" ns="computersHome" />
         </p>
         {/* Nessie Computer asks Nessie's own server unless told otherwise; only another server needs typing. */}
-        {nessieAddress === NESSIE_COMPUTER_DEFAULT_SERVER ? null : (
+        {usesCustomNessieServer(nessieAddress) ? (
           <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]" data-testid="computer-setup-own-server">
             <Trans
               components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
@@ -112,7 +112,7 @@ export const ComputerSetupGuide = ({
               ns="computersHome"
             />
           </p>
-        )}
+        ) : null}
         {/* The command ships with every install, so it is said wherever the code is asked for. */}
         <p className="text-xs text-[color:var(--tx3)]">
           <Trans components={{ code: <code className="font-mono" /> }} i18nKey="add.code.cli" ns="computersHome" />

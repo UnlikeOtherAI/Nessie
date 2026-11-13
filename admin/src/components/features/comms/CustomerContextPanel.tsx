@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -141,7 +142,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
                   </button>
                 </p>
               ) : null)}
-              {!contact && detail.isPending ? <span>{t('context.loading')}</span> : null}
+              {!contact && detail.isPending ? <Skeleton label={t('context.loading')} variant="detail" /> : null}
               {!contact && detail.isError ? <span role="alert">{t('context.unavailable')}</span> : null}
             </div>
             {contact ? (

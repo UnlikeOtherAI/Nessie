@@ -36,7 +36,7 @@
         "<strong>Nedavno</strong> – kar ste vi in vaša ekipa nazadnje urejali, najprej najnovejše.",
         "<strong>Deljeno z mano</strong> – dokumenti, ki so jih drugi neposredno delili z vami. Število ob njem jih šteje.",
         "<strong>Moji dokumenti</strong> – vaši lastni dokumenti. Vidite jih samo vi in kdorkoli, s komer jih delite.",
-        "<strong>Projekti</strong> – ena mapa za vsak projekt, v katerem ste. Vsi v projektu jo vidijo.",
+        "<strong>Projekti</strong> – ena mapa za vsak projekt, v katerem ste. Vsi v projektu jo vidijo. Lastniki in skrbniki organizacije lahko berejo tudi mape projektov v izbrani ekipi, ne da bi se pridružili projektu.",
         "<strong>Agenti</strong> – dokumenti, ki jih hrani vsak agent. Ljudje, ki lahko vidijo agenta, jih lahko berejo.",
         "<strong>Prostori</strong> – skupne mape za skupino ljudi, na primer za celotno podjetje."
       ]

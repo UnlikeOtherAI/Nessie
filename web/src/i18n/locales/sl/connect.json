@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Pregled in odklop tistega, kar ste povezali",
-    "body": "Vsaka povezana aplikacija je našteta v Nessie pod <strong>Nastavitve › Varnost › Programi, prijavljeni kot vi</strong>, z navedbo, kaj sme početi, katere ekipe doseže in kdaj je bila nazadnje uporabljena. Prekliči jo takoj konča. Lastnik organizacije vidi vsako povezavo v organizaciji in lahko povezovanje popolnoma izklopi pod <strong>Admin › Varnost › Programi, prijavljeni kot osebe</strong>."
+    "body": "Vsaka povezana aplikacija je našteta v Nessie pod <strong>Nastavitve › Varnost › Nessie MCP</strong>, z navedbo, kaj sme početi, katere ekipe doseže in kdaj je bila nazadnje uporabljena. Prekliči jo takoj konča. Lastnik organizacije vidi vsako povezavo v organizaciji in lahko povezovanje popolnoma izklopi pod <strong>Admin › Varnost › Nessie MCP</strong>. Ključi za dostop so na prvem zavihku razdelka Varnost."
   },
   "trouble": {
     "heading": "Če nekaj gre narobe",

@@ -1,3 +1,4 @@
+import { Skeleton } from '../components/primitives/Skeleton'
 import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -67,7 +68,7 @@ export const AnnouncementsPage = () => {
           }) : t('noArticles')}
           onPageChange={setRequestedPage} onPageSizeChange={(size) => { setPageSize(size); setRequestedPage(0) }}
           page={page} pageCount={pageCount} pageSize={pageSize} /> : undefined}>
-        {query.isPending ? <p>{t('loading')}</p>
+        {query.isPending ? <Skeleton label={t('loading')} variant={tab === 'strip' ? 'detail' : 'list'} />
           : query.isError ? <p role="alert">{t('loadFailed')}</p>
             : tab === 'strip' ? (
               <BannerEditor banner={query.data?.banner ?? null} />
