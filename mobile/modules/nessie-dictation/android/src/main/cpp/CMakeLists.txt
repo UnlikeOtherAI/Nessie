@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.22)
+project(nessie_dictation LANGUAGES C CXX)
+include(FetchContent)
+FetchContent_Declare(sqlite URL https://www.sqlite.org/2025/sqlite-amalgamation-3500400.zip
+  URL_HASH SHA256=1d3049dd0f830a025a53105fc79fd2ab9431aea99e137809d064d8ee8356b032)
+FetchContent_MakeAvailable(sqlite)
+get_filename_component(CORE "${CMAKE_CURRENT_LIST_DIR}/../../../../../../../native/dictation/core" ABSOLUTE)
+add_library(nessie_dictation SHARED bridge.cpp ${CORE}/src/core.cpp ${CORE}/src/dispatch.cpp ${sqlite_SOURCE_DIR}/sqlite3.c)
+target_include_directories(nessie_dictation PRIVATE ${CORE}/include ${sqlite_SOURCE_DIR})
+target_compile_features(nessie_dictation PRIVATE cxx_std_17)
+target_compile_definitions(nessie_dictation PRIVATE SQLITE_THREADSAFE=1 SQLITE_OMIT_LOAD_EXTENSION=1)
+target_link_libraries(nessie_dictation android log)

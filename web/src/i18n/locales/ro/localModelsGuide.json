@@ -208,7 +208,8 @@
     "title": "Dictare locală în engleză",
     "text": [
       "În aplicația Nessie, deschideți Administrare → Modele AI → Voce și audio pentru a descărca un model gratuit în engleză de 663 MB pe un dispozitiv compatibil. Înregistrările sunt procesate pe dispozitiv fără taxe de utilizare.",
-      "Atingeți microfonul pentru a dicta. Descărcarea continuă după închiderea ferestrei cât timp Nessie este deschisă. Pe Mac și Windows puteți permite altor aplicații să folosească serviciul local cu o cheie de acces; serviciul se oprește când închideți Nessie."
+      "Atingeți microfonul pentru a dicta. Descărcarea continuă după închiderea ferestrei cât timp Nessie este deschisă. Pe Mac și Windows puteți permite altor aplicații să folosească serviciul local cu o cheie de acces; serviciul se oprește când închideți Nessie.",
+      "În Voce și audio, deschideți dictarea și istoricul pentru a înregistra sau copia o transcriere. Istoricul rămâne pe acest dispozitiv și poate fi șters. Pe telefon, activați tastatura Nessie în setările sistemului. Înregistrați în aplicație, reveniți cu Înapoi sau selectorul de aplicații, apoi atingeți o transcriere în tastatură pentru a o insera. Pe iOS, accesul complet partajează transcrierile locale; tastatura nu poate folosi microfonul."
     ]
   },
   "article": {

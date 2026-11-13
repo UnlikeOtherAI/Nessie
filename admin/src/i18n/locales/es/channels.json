@@ -894,7 +894,11 @@
         "setupFailed": "No se pudo configurar el dictado local. Comprueba la conexión a Internet y el espacio libre e inténtalo de nuevo.",
         "retry": "Intentar de nuevo",
         "endpointLabel": "Las aplicaciones envían audio a:",
-        "done": "Listo"
+        "done": "Listo",
+        "openNative": "Abrir dictado e historial",
+        "shortcut": "Atajo global",
+        "saveShortcut": "Guardar atajo",
+        "shortcutHelp": "Añade una letra, un número o Espacio a los modificadores. Control+Shift solo no es compatible."
       }
     },
     "shareThisReply": "Compartir esta respuesta",

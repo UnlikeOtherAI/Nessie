@@ -894,7 +894,11 @@
         "setupFailed": "Impossibile configurare la dettatura locale. Controlla la connessione Internet e lo spazio libero, poi riprova.",
         "retry": "Riprova",
         "endpointLabel": "Le app inviano l’audio a:",
-        "done": "Fine"
+        "done": "Fine",
+        "openNative": "Apri dettatura e cronologia",
+        "shortcut": "Scorciatoia globale",
+        "saveShortcut": "Salva scorciatoia",
+        "shortcutHelp": "Aggiungi una lettera, un numero o Spazio ai modificatori. Control+Shift da solo non è supportato."
       }
     },
     "shareThisReply": "Condividi questa risposta",

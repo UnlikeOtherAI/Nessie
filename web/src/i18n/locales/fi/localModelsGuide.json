@@ -208,7 +208,8 @@
     "title": "Paikallinen englanninkielinen sanelu",
     "text": [
       "Avaa Nessie-sovelluksessa Hallinta → Tekoälymallit → Puhe ja ääni ja lataa tuettuun laitteeseen ilmainen 663 Mt:n englanninkielinen malli. Tallenteet käsitellään laitteessa ilman käyttömaksuja.",
-      "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa voit sallia muiden sovellusten käyttää paikallista palvelua käyttöavaimella; palvelu pysähtyy, kun suljet Nessien."
+      "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa voit sallia muiden sovellusten käyttää paikallista palvelua käyttöavaimella; palvelu pysähtyy, kun suljet Nessien.",
+      "Avaa Ääni-osiossa sanelu ja historia, kun haluat tallentaa puhetta tai kopioida litteroinnin. Historia pysyy tällä laitteella, ja sen voi poistaa. Ota puhelimessa Nessie-näppäimistö käyttöön järjestelmäasetuksista. Tallenna sovelluksessa, palaa Takaisin-toiminnolla tai sovellusten vaihtajalla ja lisää litterointi napauttamalla sitä näppäimistössä. iOS:n täysi käyttöoikeus jakaa paikalliset litteroinnit; näppäimistö ei voi käyttää mikrofonia."
     ]
   },
   "article": {

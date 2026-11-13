@@ -1,0 +1,38 @@
+{
+  "en": [
+    "Open dictation and history",
+    "Keyboard setup",
+    "Enable Nessie Dictation in your system keyboard settings. On iOS, allow Full Access to share local transcripts. Open the app to record, then return using the system Back control or app switcher and tap your transcript in the keyboard.",
+    "Close"
+  ],
+  "cs": [
+    "Otevřít diktování a historii",
+    "Nastavení klávesnice",
+    "Povolte Nessie Dictation v nastavení systémové klávesnice. Na iOS povolte plný přístup pro sdílení místních přepisů. Nahrávejte v aplikaci, vraťte se systémovým tlačítkem Zpět nebo přepínačem aplikací a klepněte na přepis na klávesnici.",
+    "Zavřít"
+  ],
+  "de": [
+    "Diktieren und Verlauf öffnen",
+    "Tastatur einrichten",
+    "Aktivieren Sie Nessie Dictation in den Systemeinstellungen der Tastatur. Erlauben Sie auf iOS vollen Zugriff für lokale Transkripte. Nehmen Sie in der App auf, kehren Sie mit Zurück oder dem App-Umschalter zurück und tippen Sie auf das Transkript in der Tastatur.",
+    "Schließen"
+  ],
+  "fr": [
+    "Ouvrir la dictée et l’historique",
+    "Configurer le clavier",
+    "Activez Nessie Dictation dans les réglages du clavier. Sur iOS, autorisez l’accès complet pour partager les transcriptions locales. Enregistrez dans l’app, revenez avec Retour ou le sélecteur d’apps, puis touchez la transcription dans le clavier.",
+    "Fermer"
+  ],
+  "it": [
+    "Apri dettatura e cronologia",
+    "Configura tastiera",
+    "Abilita Nessie Dictation nelle impostazioni della tastiera. Su iOS, consenti l’accesso completo per condividere le trascrizioni locali. Registra nell’app, torna con Indietro o il selettore di app e tocca la trascrizione nella tastiera.",
+    "Chiudi"
+  ],
+  "es": [
+    "Abrir dictado e historial",
+    "Configurar teclado",
+    "Activa Nessie Dictation en los ajustes del teclado. En iOS, permite el acceso completo para compartir transcripciones locales. Graba en la app, vuelve con Atrás o el selector de apps y toca la transcripción en el teclado.",
+    "Cerrar"
+  ]
+}

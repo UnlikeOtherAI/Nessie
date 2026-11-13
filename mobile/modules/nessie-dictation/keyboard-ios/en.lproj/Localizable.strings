@@ -1,0 +1,5 @@
+"dictate" = "Dictate in Nessie";
+"handoff" = "Open Nessie to record if the link does not open. Return using Back or the app switcher, then tap a transcript below.";
+"next" = "Next keyboard";
+"access" = "Allow Full Access in keyboard settings to read local transcripts.";
+"open" = "Open the app and record a transcript first.";

@@ -1,0 +1,80 @@
+# Local native dictation and keyboards
+
+## Ownership and entry points
+
+The owning admin surface is **AI models → Voice and audio**. Its device controls
+open the native recording/history surface and configure the desktop shortcut.
+The same native controller serves the account-free **Nessie Dictation** desktop
+app. Mobile's foreground recording/history component serves the Nessie shell
+and the separate `native/dictation-mobile` entry, which never imports the Nessie
+shell, sign-in or hosted admin. No standalone installer is advertised before
+publication and signed-package acceptance.
+
+`native/dictation/core` is a detachable C++17 library with a C ABI. It owns
+SQLite schema/migration, settings, recognition admission, cancellation and
+history retention. CPU-engine adapters supply recognition; downloaded files
+must pass the existing immutable manifest's size/hash checks before the adapter
+marks an engine ready. Rust and Expo bind the same C++ source. Audio is bounded
+to 55 seconds of 16 kHz mono PCM and is never retained on disk. No account,
+identity, membership or server profile appears in the database.
+
+The app is the database writer and migrator. Keyboard readers must not migrate
+an unknown schema. Version 1 uses WAL, a three-second busy timeout, prepared
+statements, short write transactions and at most 200 transcripts. SQLite files
+belong to native app support/files storage, outside any worktree. iOS shares its
+database only through its application group. Full Access is required for that
+shared keyboard container; it does not permit microphone capture. Clearing
+history removes records, but is not represented as forensic erasure of backups.
+
+## Platform adapters
+
+Desktop uses native microphone capture and a global Control+Shift+Space toggle.
+Shortcut replacement registers the new binding before removing the previous
+one; registration failure preserves the working binding. The shortcut is a
+local preference. Windows RegisterHotKey requires a virtual key as well as
+modifiers, so the current registration adapter rejects modifier-only shortcuts.
+This does not claim modifier-only shortcuts are impossible with other APIs.
+
+The local desktop surface is bundled HTML in a native window, independent of
+the network. Only its exact native origin and window label can call its local
+commands. The hosted admin retains its existing origin gate and finite command
+contract. Clipboard recovery and click-to-copy history are explicit; native paste checks the original foreground application and refuses when focus
+changes or permissions prevent insertion. A successful input-event call is not
+proof that the target field accepted text; actual insertion still needs device
+qualification.
+
+The mobile microphone runs only in the foreground containing app. Leaving the
+app cancels capture. Android's IME opens the app via its own explicit deep link,
+then uses `InputConnection.commitText` when a person taps a returned transcript.
+It requests neither overlay nor accessibility-service privileges. iOS uses a
+public SwiftUI `Link` to its own scheme, with a visible manual-open instruction
+when the OS declines that action. It returns no guessed host URL and uses no
+private selector, responder-chain UIApplication lookup or process identifier.
+The person returns with the system Back control/app switcher and explicitly
+inserts a transcript using `textDocumentProxy`. Secure fields may exclude a
+custom keyboard. Keyboard results are never automatically inserted on reload.
+
+## Qualification and remaining acceptance
+
+A build is not a release. Each target needs compilation, fresh setup, microphone
+permission grant/denial, model download/failure/retry, record/stop/cancel,
+clipboard/history and offline restart checks. Keyboard checks additionally cover
+Full Access off/on, schema mismatch, switching keyboards and return/insertion
+into a real second app. Desktop checks cover conflicting shortcuts and a real
+foreground target. Preserve the existing real-model/API evidence separately.
+
+The implementation has passing macOS standalone compilation, a standalone iOS
+simulator app/keyboard build, Rust unit tests and C++ SQLite tests. Fresh model
+download and actual C++-routed recognition/API security checks pass on dictator. This is not Windows UI or physical phone
+acceptance. Record the final per-platform results in the handoff; do not infer
+acceptance from these initial checks. The parent run owns final PR screenshots
+and the overall twenty-image limit.
+
+## Public API evidence
+
+- [Apple custom keyboard guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html): microphone restriction, text proxy and next-keyboard control.
+- [Apple open access](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard): separate keyboard sandbox and shared container permission.
+- [SwiftUI Link](https://developer.apple.com/documentation/swiftui/link): public URL-opening control; no guarantee of automatic return to a keyboard's host app.
+- [Microsoft RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey): virtual key, modifiers and conflicts.
+- [Android input methods](https://developer.android.com/develop/ui/views/touch-and-input/creating-input-method): IME and input connection contract.
+- [Android background microphone restrictions](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start): while-in-use permissions are not a blanket background recording grant.

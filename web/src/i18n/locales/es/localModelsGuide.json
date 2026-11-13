@@ -208,7 +208,8 @@
     "title": "Dictado local en inglés",
     "text": [
       "En la aplicación Nessie, abre Administración → Modelos de IA → Voz y audio para descargar el modelo gratuito en inglés de 663 MB en un dispositivo compatible. Las grabaciones se procesan en tu dispositivo sin costes de uso.",
-      "Pulsa el micrófono para dictar. Cerrar la ventana no detiene la descarga mientras Nessie siga abierto. En Mac y Windows, Compartir con otras aplicaciones inicia un servicio local de transcripción. Introduce la dirección y la clave de acceso de Voz y audio en la otra aplicación. El servicio se detiene al salir de Nessie."
+      "Pulsa el micrófono para dictar. Cerrar la ventana no detiene la descarga mientras Nessie siga abierto. En Mac y Windows, Compartir con otras aplicaciones inicia un servicio local de transcripción. Introduce la dirección y la clave de acceso de Voz y audio en la otra aplicación. El servicio se detiene al salir de Nessie.",
+      "En Voz y audio, abre dictado e historial para grabar o copiar una transcripción. El historial permanece en este dispositivo y se puede eliminar. En el teléfono, activa el teclado Nessie en los ajustes del sistema. Graba en la app, vuelve con Atrás o el selector de apps y toca una transcripción en el teclado para insertarla. En iOS, el acceso completo comparte transcripciones locales; el teclado no puede usar el micrófono."
     ]
   },
   "article": {
