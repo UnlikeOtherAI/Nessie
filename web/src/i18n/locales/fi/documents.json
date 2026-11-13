@@ -259,6 +259,22 @@
         "Agentit noudattavat samoja käyttöoikeuksia kuin ihmiset. Agentti, jota ei päästetä tilaan, ei voi lukea sen sisältöä, kuka tahansa pyytääkin.",
         "Yhdistetyt tekoälysovellukset, kuten ChatGPT ja Claude, voivat lukea ja muokata dokumenttejasi sinun nimissäsi. Katso <connect>Yhdistä ChatGPT ja Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Tutkimus DeepWaterilla",
+      "text": [
+        "Avaa <strong>Tutkimus</strong> keskustelun tai vastausketjun viestikentän vierestä tai <strong>Asiakirjat</strong>-osiosta. Jos toiminto ei ole käytettävissä, noudata asennusohjetta; organisaation omistaja tai ylläpitäjä voi ottaa sen käyttöön tiimille."
+      ],
+      "steps": [
+        "Kirjoita kysymys ja taustatiedot ja suunnittele DeepWaterin kanssa. Tarkenna lukuja vastaamalla suunnittelijalle. Tarkista ehdotukset ennen aloittamista.",
+        "Valitse tutkimuksen syvyys, lukujen yksityiskohtaisuus ja raportin kieli. Lisäasetuksissa ovat haun laatu, lähdekielet, ajantasaisuus ja kirjoitustyyli. Syvyys määrää tutkimustyön laajuuden; lukujen yksityiskohtaisuus ei määritä tarkkaa sanamäärää. Muutokset lähetetään seuraavan vastauksen tai käynnistyksen yhteydessä.",
+        "Valitse koko raportti tai pelkkä yhteenveto ja aloita. Tutkimuskortti päivittyy keskustelussa. Voit avata tallennetun yhteenvedon koko raportin valmistelun aikana. Avaa tulos Asiakirjoissa tarkistaaksesi lähdeviitteet tai lataa raportti ja lähteet."
+      ],
+      "items": [
+        "Peruutus pyytää pysäyttämään työn; odota vahvistusta. Pysäytettyä tutkimusta ei voi jatkaa. Tuonnin uusi yritys tallentaa olemassa olevan tuloksen uudelleen, ei toista tutkimusta. Jos käyttöoikeutesi on muuttunut, aloita uusi tutkimus viestin ohjeiden mukaan.",
+        "Aloittamaton tutkimuspyyntösi on yksityinen. Julkaiseminen osoitteessa research.deepwater.live on oletuksena pois käytöstä; sen käyttöönotto tekee valmiista raportista julkisen.",
+        "Raportin yksityiskohtaisuusvalinta Väitöskirja tarkoittaa kattavia lukuja, laajempaa kirjoittamista ja näytön tarkastelua. Se voi kestää kauemmin, eikä pituus ole kiinteä. Tutkimuksen syvyys valitaan erikseen. Vain yhteenveto ohittaa loppuraportin, myös väitöskirjan. Anna DeepWaterin valita palauttaa molemmat yksityiskohtaisuusasetukset suunnittelijalle."
+      ]
     }
   },
   "figures": {

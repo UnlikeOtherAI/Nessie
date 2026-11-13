@@ -197,7 +197,7 @@
     "percentDone": "{{percent}}% di questo passaggio completato"
   },
   "settings": {
-    "chapterDepth": "Dettaglio dei capitoli",
+    "chapterDepth": "Dettaglio del rapporto",
     "depth": "Livello di approfondimento",
     "languages": "Lingue delle fonti",
     "outputLanguage": "Lingua del rapporto",
@@ -213,7 +213,7 @@
     },
     "title": "Impostazioni",
     "yourChoice": "La tua scelta",
-    "deepWaterChooses": "Scelta di DeepWater",
+    "deepWaterChooses": "Suggerito da DeepWater",
     "notSent": "Non ancora inviato",
     "letDeepWaterChoose": "Lascia scegliere DeepWater",
     "removeLanguage": "Rimuovi {{language}}",
@@ -226,7 +226,7 @@
       },
       "standard": {
         "label": "Standard",
-        "description": "Un rapporto completo per la maggior parte delle decisioni."
+        "description": "Copertura equilibrata per la maggior parte delle domande."
       },
       "deep": {
         "label": "Approfondito",
@@ -241,7 +241,8 @@
       "brief": "Breve",
       "standard": "Standard",
       "detailed": "Dettagliato",
-      "exhaustive": "Esaustivo"
+      "exhaustive": "Esaustivo",
+      "dissertation": "Dissertazione"
     },
     "searchQualityOptions": {
       "standard": "Standard",
@@ -263,7 +264,14 @@
       "narrative": "Narrativo",
       "explanatory": "Esplicativo",
       "executive": "Per dirigenti"
-    }
+    },
+    "advanced": "Impostazioni avanzate",
+    "chapterDepthHelp": "Determina il dettaglio di ogni capitolo, non l’ampiezza della ricerca.",
+    "sourceLanguagesHelp": "Scegli le lingue in cui cercare le fonti. Questo non cambia la lingua del rapporto.",
+    "releaseChoice": "Lascia scegliere DeepWater: {{setting}}",
+    "choiceHelp": "Il pianificatore può modificare le tue scelte e spiegherà il motivo.",
+    "reportLength": "Stesura del rapporto",
+    "dissertationHelp": "La dissertazione prevede una stesura più ampia e una revisione delle prove. Può richiedere più tempo; la lunghezza dipende dalla domanda e dalle prove."
   },
   "startBar": {
     "publish": "Pubblica su research.deepwater.live",
@@ -279,10 +287,13 @@
     "discard": "Scarta",
     "stop": "Interrompi ricerca",
     "keep": "Mantieni",
-    "start": "Avvia ricerca",
-    "output": "Risultato",
+    "output": "Formato del rapporto",
     "fullReport": "Rapporto completo",
-    "summaryOnly": "Solo riepilogo"
+    "summaryOnly": "Solo riepilogo",
+    "startFull": "Avvia rapporto completo",
+    "startSummary": "Avvia sintesi",
+    "publicNotice": "Verrà pubblicato su research.deepwater.live.",
+    "summaryHelp": "Solo riepilogo esclude la stesura del rapporto finale, anche con Dissertazione."
   },
   "conversation": {
     "plannerFailed": "Il pianificatore di ricerca di DeepWater non è riuscito a rispondere.",
@@ -292,7 +303,8 @@
     "replyTo": "Rispondi a {{planner}}",
     "placeholder": "Rispondi alle domande o indica cosa modificare.",
     "sendWhenReplied": "Potrai inviarlo quando {{planner}} avrà risposto.",
-    "replying": "{{planner}} sta rispondendo…"
+    "replying": "{{planner}} sta rispondendo…",
+    "title": "Pianifica con DeepWater"
   },
   "analysis": {
     "complexity": "Complessità",

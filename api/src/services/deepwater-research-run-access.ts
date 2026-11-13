@@ -6,10 +6,12 @@ import {
   resolveDisclosureViewer,
   resolveLiveEntitlements,
   type DeepWaterBriefRun,
+  type UoaAssuranceResolver,
 } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { findThreadForUser } from './message-read-state.js'
+import { requestUoaReadOf } from './request-uoa-read.js'
 
 /**
  * The one door a person's read of a DeepWater research takes in the API
@@ -22,17 +24,14 @@ import { findThreadForUser } from './message-read-state.js'
 
 export type DeepWaterRunAccessDeps = {
   prisma: PrismaClient
+  uoaAssuranceResolver?: UoaAssuranceResolver
   /** Test seam for the live UOA membership read, as the knowledge routes have. */
   resolveLiveEntitlements?: typeof resolveLiveEntitlements
 }
 
 export type DeepWaterRunViewerInput = {
-  organizationId: string
-  /** The session's selected team: a run whose origin room is another team's stays unseen. */
-  teamId: string
-  userId: string
-  /** The request's own UOA identity, when the session carries one. */
-  uoaIdentity?: UoaSessionIdentity | undefined
+  /** The original admitted request actor; serialization loses its custody receipt. */
+  actorContext: AuthorizedActionContext
   runId: string
 }
 
@@ -42,31 +41,42 @@ export const loadVisibleDeepWaterRun = async (
   input: DeepWaterRunViewerInput,
 ): Promise<DeepWaterBriefRun | null> => {
   const { prisma } = deps
-  const run = await readDeepWaterBriefRun(prisma, { organizationId: input.organizationId, runId: input.runId })
-  if (!run) return null
+  const { actorContext } = input
+  const organizationId = actorContext.tenant.organizationId
+  const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+  const userId = actorContext.actor.actorId
+  const uoaIdentity = actorContext.actionContext.uoaIdentity
+  if (actorContext.actor.actorType !== 'user' || !teamId) return null
+  const run = await readDeepWaterBriefRun(prisma, { organizationId, runId: input.runId })
+  if (!run || run.teamId !== teamId) return null
 
   // One live decision serves both the viewer's scopes and nothing else here;
   // an unavailable UOA answer is a denial, never a cached allow.
   const liveEntitlements = await (deps.resolveLiveEntitlements ?? resolveLiveEntitlements)(prisma, {
-    organizationId: input.organizationId,
-    userId: input.userId,
-    uoaIdentity: input.uoaIdentity,
-  })
-  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    organizationId,
+    userId,
+    uoaIdentity,
+    uoaReadScope: requestUoaReadOf(actorContext),
+  }, { assuranceResolver: deps.uoaAssuranceResolver })
+  if (liveEntitlements.kind === 'denied') return null
+  const viewer = await resolveDisclosureViewer(prisma, organizationId, userId, {
     liveEntitlements,
-    teamId: input.teamId ?? null,
+    requiredScopes: run.sourceScopes,
+    teamId,
+    sourceActor: actorContext,
   })
+  if (viewer.kind === 'denied') return null
   const [originThread, originDestination] = await Promise.all([
     run.threadId === null
       ? Promise.resolve(null)
       : findThreadForUser(
-        prisma, run.threadId, input.userId, input.organizationId, input.teamId, input.uoaIdentity,
+        prisma, run.threadId, userId, organizationId, teamId, uoaIdentity, undefined, actorContext,
       ),
-    loadDeepWaterOriginDestination(prisma, { organizationId: input.organizationId, threadId: run.threadId }),
+    loadDeepWaterOriginDestination(prisma, { organizationId, threadId: run.threadId }),
   ])
   const visible = isDeepWaterRunVisible({
     run,
-    viewerUserId: input.userId,
+    viewerUserId: userId,
     viewer,
     originThreadReachable: originThread !== null,
     originDestination,

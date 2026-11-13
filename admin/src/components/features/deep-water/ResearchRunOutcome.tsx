@@ -107,25 +107,27 @@ export const ResearchRunOutcome = ({
   const requester = run.requestedByUserId !== null && run.requestedByUserId === meUserId
   const blocked = run.delivery.state === 'blocked' && run.delivery.blockedReason
   const underway = (run.status === 'running' || run.status === 'starting') && !blocked
+  const hasStages = Boolean(run.stages?.length)
+  const summaryIsReport = run.summary && run.report?.pageId === run.summary.pageId
+    && run.report.spaceId === run.summary.spaceId
   const summaryAction = run.summary ? (
-    <Link className="admin-button admin-button-secondary admin-button-compact min-h-11" to={documentHref(run.summary)}>
+    <Link className={`admin-button admin-button-compact min-h-11! ${run.report && !summaryIsReport
+      ? 'admin-button-secondary' : 'admin-button-primary'}`} to={documentHref(run.summary)}>
       {t('outcome.openSummary')}
     </Link>
   ) : null
-  const summaryIsReport = run.summary && run.report?.pageId === run.summary.pageId
-    && run.report.spaceId === run.summary.spaceId
   const reportAction = run.report && !summaryIsReport ? (
-    <Link className="admin-button admin-button-secondary admin-button-compact min-h-11" to={documentHref(run.report)}>
+    <Link className="admin-button admin-button-primary admin-button-compact min-h-11!" to={documentHref(run.report)}>
       {t('outcome.openDocument', { report: reportNoun(run.reportKind) })}
     </Link>
   ) : null
   return (
     <div className="flex flex-col gap-2" data-testid="research-run-outcome">
       {actionsOnly ? null : lines.map((line) => <p className="text-sm text-[color:var(--tx2)]" key={line}>{line}</p>)}
-      {!actionsOnly && (underway || run.stages) ? (
+      {!actionsOnly && (underway || hasStages) ? (
         <ResearchProgress reportAction={reportAction} run={run} summaryAction={summaryAction} />
       ) : null}
-      {summaryAction && (actionsOnly || !run.stages) ? <div>{summaryAction}</div> : null}
+      {summaryAction && (actionsOnly || !hasStages) ? <div>{summaryAction}</div> : null}
       {!actionsOnly && run.cancelFailure && run.viewer.canCancel ? (
         <ResearchCancelFailure message={cancelFailureCopy(run.cancelFailure.code)} />
       ) : null}
@@ -135,13 +137,13 @@ export const ResearchRunOutcome = ({
             <p className="text-sm text-[color:var(--warning-text)]">{blockedReasonCopy(blocked, run, meUserId)}</p>
           )}
           {needsNewBrief && requester && onStartAgain ? <button
-            className="admin-button admin-button-secondary admin-button-compact"
+            className="admin-button admin-button-secondary admin-button-compact min-h-11!"
             onClick={() => onStartAgain('', { ...startAgainPlace(run), freshForRunId: run.id })} type="button">
             {t('common.newResearch')}
           </button> : null}
           {!needsNewBrief && run.viewer.canRetryDelivery ? (
             <button
-              className="admin-button admin-button-secondary admin-button-compact"
+              className="admin-button admin-button-secondary admin-button-compact min-h-11!"
               disabled={retry.isPending}
               onClick={retryDelivery}
               type="button"
@@ -152,12 +154,12 @@ export const ResearchRunOutcome = ({
         </div>
       ) : null}
       {retryError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{retryError}</p> : null}
-      {reportAction && !run.stages && !actionsOnly ? <div>{reportAction}</div> : null}
+      {reportAction && (actionsOnly || !hasStages) ? <div>{reportAction}</div> : null}
       <ResearchArtifactActions run={run} />
       {run.status === 'failed' && ownPersonResearch && onStartAgain && !needsNewBrief ? (
         <div>
           <button
-            className="admin-button admin-button-secondary admin-button-compact"
+            className="admin-button admin-button-secondary admin-button-compact min-h-11!"
             onClick={() => onStartAgain(run.topic, startAgainPlace(run))}
             type="button"
           >

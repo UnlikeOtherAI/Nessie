@@ -1,3 +1,4 @@
+import { markDeepWaterCancelledStatusPending, reconcileDeepWaterCancelledStatus } from './deepwater-cancelled-reconciliation.js'
 import { applyDeepWaterExecutionStatus } from './deepwater-execution-state.js'
 import { Prisma } from '@prisma/client'
 import {
@@ -359,6 +360,7 @@ export const applyDeepWaterScopeResult = async (
   const finishedByStatus = pendingActionFinishedByStatus(application.state, step.status, step.ledgerTerminal)
   const nextState = finishedByStatus ? { ...application.state, pendingAction: null } : application.state
 
+  if (step.status === 'cancelled') await markDeepWaterCancelledStatusPending(tx, run.id, true)
   const written = await writeProjection(tx, {
     run,
     now,
@@ -392,6 +394,7 @@ export const applyDeepWaterStatusRead = async (
   const state = requireBriefState(run)
   if (run.externalRunId === null) return { applied: false, reason: 'not_attachable' }
   assertBoundTo(run, input.status.id)
+  if (run.status === 'cancelled') return reconcileDeepWaterCancelledStatus(tx, run, input.status)
   if (TERMINAL_RUN_STATUSES.has(run.status)) return { applied: false, reason: 'terminal' }
 
   const step = statusStepForLedger(run.status, input.status.status, input.status.errorCode, false)

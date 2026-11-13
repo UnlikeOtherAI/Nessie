@@ -71,7 +71,7 @@ const seed = async (): Promise<Seed> => {
       SELECT $1::uuid, "id", $2::uuid, 'team', $3::uuid, $4::uuid, 'active', $5::jsonb, now()
       FROM mcp_catalog_entries WHERE "name" = 'deep-water' AND "organization_id" IS NULL`,
       [ids.instance, ids.organization, ids.team, ids.requester,
-        JSON.stringify(deepWaterBriefTools.map((tool) => ({ name: tool.name })))]],
+        JSON.stringify(deepWaterBriefTools.map((tool) => ({ name: tool.name, inputSchema: tool.inputSchema ?? {} })))]],
   ] as const
   for (const [text, values] of statements) await prisma.$executeRawUnsafe(text, ...values)
 

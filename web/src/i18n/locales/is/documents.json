@@ -259,6 +259,22 @@
         "Umboðsmenn fylgja sama aðgangi og fólk. Umboðsmaður sem ekki má fara inn í svæði getur ekki lesið það sem í því er, hver sem biður um það.",
         "Tengd gervigreindarforrit eins og ChatGPT og Claude geta lesið og breytt skjölunum þínum eins og þú. Sjá <connect>Tengdu ChatGPT og Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Rannsókn með DeepWater",
+      "text": [
+        "Opnaðu <strong>Rannsókn</strong> við skilaboðareitinn í samtali eða svarþræði, eða undir <strong>Skjöl</strong>. Ef aðgerðin er ekki tiltæk skaltu fylgja uppsetningarleiðbeiningunum; eigandi eða stjórnandi stofnunarinnar getur virkjað hana fyrir teymið."
+      ],
+      "steps": [
+        "Sláðu inn spurninguna og bakgrunnsupplýsingar og skipuleggðu með DeepWater. Svaraðu skipuleggjandanum til að útfæra kaflana. Farðu yfir tillögurnar áður en þú byrjar.",
+        "Veldu dýpt rannsóknar, ítarleika kafla og tungumál skýrslu. Í ítarlegum stillingum eru leitargæði, tungumál heimilda, aldur heimilda og ritstíll. Dýptin ræður umfangi rannsóknarvinnunnar; ítarleiki kafla er ekki nákvæmur orðafjöldi. Breytingar eru sendar með næsta svari eða við ræsingu.",
+        "Veldu heila skýrslu eða aðeins samantekt og byrjaðu. Rannsóknarspjaldið uppfærist í samtalinu. Þú getur opnað vistaða samantekt meðan unnið er að heildarskýrslunni. Opnaðu niðurstöðuna í Skjölum til að skoða tilvísanir eða sæktu skýrsluna og heimildirnar."
+      ],
+      "items": [
+        "Afturköllun sendir beiðni um stöðvun; bíddu eftir staðfestingu. Ekki er hægt að halda áfram með stöðvaða rannsókn. Endurtekinn innflutningur vistar fyrirliggjandi niðurstöðu aftur án þess að endurtaka rannsóknina. Ef aðgangurinn hefur breyst skaltu fylgja skilaboðunum til að hefja nýja rannsókn.",
+        "Óhafið rannsóknarerindi er einkamál. Birting á research.deepwater.live er sjálfgefið óvirk; ef þú virkjar hana verður fullbúna skýrslan opinber.",
+        "Í ítarleika skýrslu velur Ritgerð tæmandi kafla með umfangsmeiri samningu og yfirferð sönnunargagna. Það getur tekið lengri tíma og lengdin er ekki föst. Dýpt rannsóknarinnar er áfram sjálfstæð. Aðeins samantekt sleppir lokaskýrslunni, þar með talið ritgerðinni. Leyfa DeepWater að velja skilar báðum ítarleikastillingunum til skipuleggjandans."
+      ]
     }
   },
   "figures": {

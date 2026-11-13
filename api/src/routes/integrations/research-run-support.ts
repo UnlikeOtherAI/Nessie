@@ -6,6 +6,7 @@ import {
   detectSecrets,
   parseChannelId,
   parseOrganizationId,
+  parseTeamId,
   parseUserId,
   type AuthorizedActionContext,
   type DeepWaterRequesterIdentity,
@@ -107,7 +108,7 @@ export const assertNoSecrets = (texts: ReadonlyArray<string | null | undefined>)
  */
 export const publishDeepWaterRunUpdated = async (
   realtimeHub: RealtimeHub,
-  run: Pick<DeepWaterBriefRun, 'id' | 'organizationId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'>,
+  run: Pick<DeepWaterBriefRun, 'id' | 'organizationId' | 'teamId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'>,
 ): Promise<void> => {
   const data = { productSlug: 'deep-water', runId: run.id }
   try {
@@ -116,6 +117,7 @@ export const publishDeepWaterRunUpdated = async (
         kind: 'user',
         organizationId: parseOrganizationId(run.organizationId),
         userId: parseUserId(run.requestedByUserId),
+        teamId: parseTeamId(run.teamId),
       }], { data, event: 'integration.run.updated' })
     }
     if (run.channelId && (run.cardMessageId !== null || run.originKind === 'agent')) {

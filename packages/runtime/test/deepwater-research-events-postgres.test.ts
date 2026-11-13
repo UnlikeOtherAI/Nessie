@@ -17,6 +17,8 @@ import {
   resolveDeepWaterEventRun,
 } from '../src/deepwater-research-events.js'
 import { claimDeepWaterEventRead } from '../src/deepwater-watch-state.js'
+import { createPgListener } from '../src/pg-listener.js'
+import { PgQueueProvider } from '../src/queue.js'
 import { agentOrigin, insertBrief, scopeBrief, seedBriefFixture, type BriefFixture } from './deepwater-brief-fixture.js'
 
 /**
@@ -117,7 +119,8 @@ withFixture('an event is about the run bound to its research, only inside the or
     kind: 'run', organizationId: fixture.ids.organization, runId,
   })
   // The same research named from another organisation matches nothing.
-  assert.deepEqual(await resolveDeepWaterEventRun(fixture.prisma, event(fixture, rs, { organization_id: randomUUID() })), {
+  const foreignEvent = event(fixture, rs, { organization_id: randomUUID() })
+  assert.deepEqual(await resolveDeepWaterEventRun(fixture.prisma, foreignEvent), {
     kind: 'refused', reason: 'run_not_found',
   })
   assert.deepEqual(
@@ -225,6 +228,39 @@ withFixture('progress is stored only when DeepWater observed it later, and marks
   // Progress is all it touches.
   assert.equal(run.status, 'running')
   assert.equal(run.deliveredAt, null)
+})
+
+withFixture('an accepted progress event survives a failed handling without duplicating its queue receipt', async (fixture) => {
+  const { runId, rs } = await runningResearch(fixture)
+  const payload = {
+    organizationId: fixture.ids.organization, runId,
+    event: {
+      ver: 'deepwater.research-event.v1' as const,
+      event_id: `evt_${randomUUID().replaceAll('-', '')}`,
+      type: 'research.progress' as const,
+      sent_at: new Date().toISOString(), occurred_at: new Date().toISOString(),
+      ...event(fixture, rs), turn: null,
+      progress: { phase: 'gathering' as const, note: 'Finding sources', percent: null, sources_found: 3,
+        at: new Date().toISOString() },
+    },
+  }
+  assert.equal(await enqueueDeepWaterResearchEvent(fixture.prisma, payload), true)
+  const claimed = await fixture.pool.query<{ id: string; attempt: number; topic: string }>(
+    `UPDATE queue_jobs SET status = 'processing', attempt = 1
+     WHERE idempotency_key = $1 RETURNING id, attempt, topic`, [`deep-water-event:${payload.event.event_id}`],
+  )
+  const listener = createPgListener(process.env.DATABASE_URL!)
+  try {
+    const queue = new PgQueueProvider(fixture.pool, { listener })
+    assert.equal(await queue.nack(claimed.rows[0]!, 'transient database failure'), true)
+    assert.equal(await enqueueDeepWaterResearchEvent(fixture.prisma, payload), false)
+    const receipt = await fixture.pool.query<{ status: string; attempt: number; max_attempts: number }>(
+      'SELECT status, attempt, max_attempts FROM queue_jobs WHERE id = $1', [claimed.rows[0]!.id],
+    )
+    assert.deepEqual(receipt.rows, [{ status: 'pending', attempt: 1, max_attempts: 5 }])
+  } finally {
+    await listener.close()
+  }
 })
 
 withFixture('progress for another research, an unattached run or an ended one is not stored', async (fixture) => {

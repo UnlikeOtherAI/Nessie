@@ -259,6 +259,22 @@
         "Agenter följer samma åtkomst som personer. En agent som inte får komma in i ett utrymme kan inte läsa det som finns i det, oavsett vem som frågar.",
         "Anslutna AI-appar som ChatGPT och Claude kan läsa och redigera dina dokument som du. Se <connect>Anslut ChatGPT och Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Research med DeepWater",
+      "text": [
+        "Öppna <strong>Research</strong> bredvid meddelandefältet i en konversation eller svarstråd, eller under <strong>Dokument</strong>. Om funktionen inte är tillgänglig följer du installationsanvisningen; en organisationsägare eller administratör kan aktivera den för teamet."
+      ],
+      "steps": [
+        "Ange din fråga och bakgrund och planera med DeepWater. Svara planeraren för att precisera kapitlen. Kontrollera förslagen innan du startar.",
+        "Välj researchdjup, kapitlens detaljnivå och rapportspråk. Avancerade inställningar omfattar sökkvalitet, källspråk, aktualitet och skrivstil. Djupet styr researchinsatsen; kapitlens detaljnivå anger inte ett exakt antal ord. Ändringar skickas med nästa svar eller vid start.",
+        "Välj en fullständig rapport eller bara en sammanfattning och starta. Researchkortet uppdateras i konversationen. Du kan öppna en sparad sammanfattning medan den fullständiga rapporten skapas. Öppna resultatet i Dokument för att granska källhänvisningar, eller ladda ned rapporten och källorna."
+      ],
+      "items": [
+        "Avbryt begär ett stopp; vänta på bekräftelsen. Stoppad research kan inte återupptas. Ett nytt importförsök sparar ett befintligt resultat igen utan att upprepa researchen. Om din åtkomst har ändrats följer du meddelandet för att starta ny research.",
+        "Ditt ännu inte startade researchuppdrag är privat. Publicering på research.deepwater.live är avstängd som standard; när du aktiverar den blir den färdiga rapporten offentlig.",
+        "Under rapportdetaljer väljer Avhandling uttömmande kapitel med mer omfattande utarbetning och granskning av belägg. Det kan ta längre tid, utan fast längd. Forskningsdjupet väljs separat. Endast sammanfattning hoppar över slutrapporten, även avhandlingen. Låt DeepWater välja lämnar tillbaka båda detaljinställningarna till planeraren."
+      ]
     }
   },
   "figures": {

@@ -197,7 +197,7 @@
     "percentDone": "{{percent}} % tohoto kroku dokončeno"
   },
   "settings": {
-    "chapterDepth": "Podrobnost kapitol",
+    "chapterDepth": "Podrobnost zprávy",
     "depth": "Hloubka výzkumu",
     "languages": "Jazyky zdrojů",
     "outputLanguage": "Jazyk zprávy",
@@ -213,7 +213,7 @@
     },
     "title": "Nastavení",
     "yourChoice": "Vaše volba",
-    "deepWaterChooses": "Výběr DeepWater",
+    "deepWaterChooses": "Návrh DeepWater",
     "notSent": "Zatím neodesláno",
     "letDeepWaterChoose": "Ponechat výběr na DeepWater",
     "removeLanguage": "Odebrat jazyk {{language}}",
@@ -226,7 +226,7 @@
       },
       "standard": {
         "label": "Standardní",
-        "description": "Úplná zpráva pro většinu rozhodnutí."
+        "description": "Vyvážený rozsah pro většinu otázek."
       },
       "deep": {
         "label": "Podrobný",
@@ -241,7 +241,8 @@
       "brief": "Stručná",
       "standard": "Standardní",
       "detailed": "Podrobná",
-      "exhaustive": "Vyčerpávající"
+      "exhaustive": "Vyčerpávající",
+      "dissertation": "Disertace"
     },
     "searchQualityOptions": {
       "standard": "Standardní",
@@ -263,7 +264,14 @@
       "narrative": "Vyprávěcí",
       "explanatory": "Vysvětlující",
       "executive": "Pro vedení"
-    }
+    },
+    "advanced": "Pokročilá nastavení",
+    "chapterDepthHelp": "Určuje podrobnost jednotlivých kapitol, ne rozsah výzkumu.",
+    "sourceLanguagesHelp": "Vyberte jazyky, ve kterých se mají hledat zdroje. Jazyk zprávy se tím nemění.",
+    "releaseChoice": "Nechat zvolit DeepWater: {{setting}}",
+    "choiceHelp": "Plánovač může vaše volby změnit a vysvětlí proč.",
+    "reportLength": "Zpracování zprávy",
+    "dissertationHelp": "Disertace zahrnuje rozsáhlejší zpracování a kontrolu podkladů. Může trvat déle; délka závisí na otázce a dostupných podkladech."
   },
   "startBar": {
     "publish": "Zveřejnit na research.deepwater.live",
@@ -279,10 +287,13 @@
     "discard": "Zahodit",
     "stop": "Zastavit výzkum",
     "keep": "Ponechat",
-    "start": "Zahájit výzkum",
-    "output": "Výstup",
+    "output": "Formát zprávy",
     "fullReport": "Úplná zpráva",
-    "summaryOnly": "Pouze shrnutí"
+    "summaryOnly": "Pouze shrnutí",
+    "startFull": "Spustit úplnou zprávu",
+    "startSummary": "Spustit shrnutí",
+    "publicNotice": "Bude zveřejněno na research.deepwater.live.",
+    "summaryHelp": "Pouze shrnutí vynechá tvorbu závěrečné zprávy, včetně disertace."
   },
   "conversation": {
     "plannerFailed": "Výzkumný plánovač DeepWater nemohl odpovědět.",
@@ -292,7 +303,8 @@
     "replyTo": "Odpověď pro {{planner}}",
     "placeholder": "Odpovězte na otázky nebo napište, co změnit.",
     "sendWhenReplied": "Odeslat můžete, až {{planner}} odpoví.",
-    "replying": "{{planner}} odpovídá…"
+    "replying": "{{planner}} odpovídá…",
+    "title": "Plánování s DeepWater"
   },
   "analysis": {
     "complexity": "Složitost",

@@ -259,6 +259,22 @@
         "Agenter følger samme tilgang som personer. En agent som ikke har lov til å komme inn i et område, kan ikke lese det som er i det, uansett hvem som ber om det.",
         "Tilkoblede KI-apper som ChatGPT og Claude kan lese og redigere dokumentene dine som deg. Se <connect>Koble til ChatGPT og Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Research med DeepWater",
+      "text": [
+        "Åpne <strong>Research</strong> ved siden av meldingsfeltet i en samtale eller svartråd, eller under <strong>Dokumenter</strong>. Hvis funksjonen er utilgjengelig, følger du oppsettsmeldingen; en organisasjonseier eller administrator kan aktivere den for teamet."
+      ],
+      "steps": [
+        "Skriv inn spørsmålet og bakgrunnen, og planlegg med DeepWater. Svar planleggeren for å presisere kapitlene. Se gjennom forslagene før du starter.",
+        "Velg researchdybde, detaljnivå for kapitlene og rapportspråk. Avanserte innstillinger omfatter søkekvalitet, kildespråk, aktualitet og skrivestil. Dybden bestemmer researchinnsatsen; kapitteldetaljer angir ikke et nøyaktig antall ord. Endringer sendes med neste svar eller ved oppstart.",
+        "Velg en fullstendig rapport eller bare et sammendrag, og start. Researchkortet oppdateres i samtalen. Du kan åpne et lagret sammendrag mens den fullstendige rapporten blir utarbeidet. Åpne resultatet i Dokumenter for å se kildehenvisninger, eller last ned rapporten og kildene."
+      ],
+      "items": [
+        "Avbryt sender en forespørsel om å stoppe; vent på bekreftelsen. Stoppet research kan ikke gjenopptas. Et nytt importforsøk lagrer et eksisterende resultat på nytt uten å gjenta researchen. Hvis tilgangen din er endret, følger du meldingen for å starte ny research.",
+        "Ditt ikke-startede researchoppdrag er privat. Publisering på research.deepwater.live er av som standard; slår du den på, blir den ferdige rapporten offentlig.",
+        "Under rapportdetaljer velger Avhandling uttømmende kapitler med mer omfattende utarbeidelse og gjennomgang av belegg. Det kan ta lengre tid, uten en fast lengde. Forskningsdybden er uavhengig. Bare sammendrag hopper over sluttrapporten, også avhandlingen. La DeepWater velge gir begge detaljinnstillingene tilbake til planleggeren."
+      ]
     }
   },
   "figures": {

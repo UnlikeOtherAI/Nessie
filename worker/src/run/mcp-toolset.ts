@@ -347,6 +347,17 @@ export const buildMcpToolset = async (
     }
     const startedAt = Date.now()
     let transportInvoked = false
+    let usageRecorded = false
+    let dispatchedToolCallId: string | undefined
+    const recordUsage = async (success: boolean) => {
+      if (!transportInvoked || usageRecorded) return
+      usageRecorded = true
+      await recordMcpConnectorUsage(prisma, attribution, {
+        connectorId: target.instanceId, latencyMs: Date.now() - startedAt,
+        operation: target.originalToolName, success,
+        deepWater: target.deepWater, toolCallId: dispatchedToolCallId,
+      })
+    }
     let usedCredentialRef: string | null = null
     let userCredentialScopeId = target.userCredentialScopeId
     let sourceScope: { scopeType: string; scopeId: string } | null = null
@@ -409,12 +420,13 @@ export const buildMcpToolset = async (
         stableToolCallId = toolCallId ?? '',
         stableArgs = args,
       ) => {
-        transportInvoked = true
         return dispatchAuthorizedMcpTransport({ transport: currentTransport, toolName: target.originalToolName,
           args: stableArgs, toolCallId: stableToolCallId, deepWater: target.deepWater,
           ledgerIdentity: options.ledgerIdentity, attribution, firstParty: target.firstParty,
           secret, instanceTransportConfig: freshInstanceTransport, firstPartyOptions: options.firstParty ?? {},
-          dispatch: options.dispatchMcpTool, signal })
+          dispatch: options.dispatchMcpTool, signal,
+          onDispatch: () => { transportInvoked = true; dispatchedToolCallId = stableToolCallId },
+        })
       }
       // Launcher calls belong to the guard; other DeepWater calls to the binder.
       const guarded = target.deepWater && options.deepWaterHandoffGuard?.bound
@@ -440,15 +452,8 @@ export const buildMcpToolset = async (
             }
       const { deliveryToken, result } = guarded
       // Stamp personal output before every view (main and delegate) sees it.
+      await recordUsage(result.success)
       await recordMcpDisclosure()
-      if (transportInvoked) {
-        await recordMcpConnectorUsage(prisma, attribution, {
-          connectorId: target.instanceId,
-          latencyMs: Date.now() - startedAt,
-          operation: target.originalToolName,
-          success: result.success,
-        })
-      }
       return {
         ...(target.deepWater && deliveryToken && options.deepWaterHandoffGuard
           ? {
@@ -462,13 +467,8 @@ export const buildMcpToolset = async (
       }
     } catch (error) {
       if (transportInvoked) {
+        await recordUsage(false)
         await recordMcpDisclosure()
-        await recordMcpConnectorUsage(prisma, attribution, {
-          connectorId: target.instanceId,
-          latencyMs: Date.now() - startedAt,
-          operation: target.originalToolName,
-          success: false,
-        })
       }
       if (isFatalToolExecutionError(error)) throw error
       if (!target.deepWater && usedCredentialRef && await credentialRecovery.reject({

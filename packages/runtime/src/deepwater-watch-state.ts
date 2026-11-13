@@ -61,10 +61,12 @@ const WATCHED_ATTACHED = Prisma.sql`
   AND "external_run_id" IS NOT NULL
   AND ("status" IN ('drafting', 'running', 'needs_setup') OR (
     "status" = 'cancelled' AND "delivered_at" IS NULL
-    AND "scope_json" ->> 'outputTier' = 'full'
-    AND "result_json" ->> 'summaryCaptureFailure' IS NULL
-    AND "scope_json" -> 'summary' ->> 'pageId' IS NULL
-    AND "scope_json" -> 'stages' @> '[{"id":"summary","state":"completed"}]'::jsonb
+    AND ("result_json" ->> 'cancelledStatusPending' = 'true' OR (
+      "scope_json" ->> 'outputTier' = 'full'
+      AND "result_json" ->> 'summaryCaptureFailure' IS NULL
+      AND "scope_json" -> 'summary' ->> 'pageId' IS NULL
+      AND "scope_json" -> 'stages' @> '[{"id":"summary","state":"completed"}]'::jsonb
+    ))
   ))
   AND "delivery_blocked_reason" IS NULL`
 
@@ -197,7 +199,8 @@ export const retryDeepWaterWatchSoon = async (
     msSinceLastChange: now.getTime() - run.ledgerObservedAt.getTime(),
     msSinceLastEvent: null,
   })
-  if (cadence > DEEP_WATER_TRANSIENT_RETRY_MS && !needsDeepWaterSummary(run)) return false
+  if (cadence > DEEP_WATER_TRANSIENT_RETRY_MS
+    && !needsDeepWaterSummary(run) && !run.cancelledStatusPending) return false
   const retryAt = new Date(now.getTime() + DEEP_WATER_TRANSIENT_RETRY_MS)
   if (run.reconcileAfter.getTime() <= retryAt.getTime()) return false
   await tx.productIntegrationRun.update({ where: { id: run.id }, data: { reconcileAfter: retryAt } })

@@ -60,13 +60,15 @@ export const assertBrief = async (page) => {
   const dialog = page.getByTestId('research-brief-dialog')
   await dialog.getByTestId('research-brief-workspace').waitFor()
   const conversation = dialog.getByTestId('research-brief-conversation')
-  await conversation.getByText('which country should I focus on?', { exact: false }).waitFor()
+  await conversation.locator('p').getByText('which country should I focus on?', { exact: false }).waitFor()
   await dialog.getByTestId('research-brief-questions').getByRole('button', { name: 'The UK' }).waitFor()
   assert.equal(await dialog.getByTestId('research-brief-pillars').getByRole('textbox').count(), 3)
 
   // The seven settings, with the person's own choice locked.
   const settings = dialog.getByTestId('research-brief-settings')
-  for (const label of ['How thorough', 'Chapter detail', 'Source search', 'Source languages', 'Report language',
+  await settings.locator('summary').filter({ hasText: 'Advanced settings' }).click()
+  await dialog.getByTestId('research-brief-analysis').locator('summary').click()
+  for (const label of ['How thorough', 'Report detail', 'Source search', 'Source languages', 'Report language',
     'Sources from', 'Writing style']) {
     await settings.getByText(label, { exact: true }).first().waitFor()
   }
@@ -103,7 +105,7 @@ export const walkBriefToStart = async (page, dialog, snap) => {
 
   // DeepWater's planner answers; the realtime refetch shows it.
   await page.evaluate((id) => window.__research.plannerAnswers(id), RUN.draft)
-  await dialog.getByText('I’ll focus on the UK', { exact: false }).waitFor()
+  await dialog.locator('p').getByText('I’ll focus on the UK', { exact: false }).waitFor()
   await dialog.getByText('DeepWater thinks this brief is ready.').waitFor()
   assert.equal(await dialog.getByTestId('research-brief-pillars').getByRole('textbox').count(), 4)
   assert.equal(await dialog.getByRole('textbox', { name: 'Pillar 3' }).inputValue(), 'Installation, disruption and noise')
@@ -113,14 +115,14 @@ export const walkBriefToStart = async (page, dialog, snap) => {
   // A revision conflict at Start: the person's edit stays on top, and they are told what changed (F8).
   await dialog.getByTestId('research-brief-settings').getByRole('radio', { name: 'Light' }).click()
   await page.evaluate(() => window.__research.conflictNext())
-  await dialog.getByRole('button', { name: 'Start research' }).click()
+  await dialog.getByRole('button', { name: /^Start (full report|summary)$/ }).click()
   await dialog.getByText('While you were editing, DeepWater changed how thorough.', { exact: false }).waitFor()
   await snap(page, '05-brief-rebased.png')
 
   // Start, published: the launch carries the current revision, the kept edit and the person's choice.
   await dialog.getByRole('switch', { name: 'Publish on research.deepwater.live' }).click()
-  await dialog.getByRole('combobox', { name: 'Output', exact: true }).selectOption('summary')
-  await dialog.getByRole('button', { name: 'Start research' }).click()
+  await dialog.getByRole('combobox', { name: 'Report format', exact: true }).selectOption('summary')
+  await dialog.getByRole('button', { name: /^Start (full report|summary)$/ }).click()
   const start = await lastPost(page, `${RUN.draft}/start`)
   // 2, then the reply's edit (3) and the planner's turn (4), then the conflict (5).
   assert.equal(start.body.revision, 5)
@@ -278,7 +280,7 @@ export const walkDiscardBrief = async (page, dialog, runId, snap) => {
     call.method === 'POST' && call.path.endsWith(`${id}/cancel`)).length, runId)
   assert.equal(cancels, 1)
   assert.equal(await dialog.getByRole('button', { name: 'Discard brief' }).count(), 0, 'no second discard')
-  assert.equal(await dialog.getByRole('button', { name: 'Start research' }).count(), 0)
+  assert.equal(await dialog.getByRole('button', { name: /^Start (full report|summary)$/ }).count(), 0)
   await snap(page, '09b-brief-discarding.png')
   await page.evaluate((id) => window.__research.cancelSettles(id), runId)
   await dialog.getByText('This research was cancelled.').waitFor()

@@ -484,7 +484,17 @@ DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](../standards/testing.md); see [DeepWater](../standards/deepwater.md).
-The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
+The same task on `@nessie/runtime` and `@nessie/worker` verifies independent
+stages, summary receipts, progress retries, transcript recovery, connector
+accounting and original-source access. Run the worker and API database legs
+sequentially against an exclusive migrated database; export `TZ=UTC` and force
+fresh database tests as required by the testing standard.
+The schema and MCP-manage legs pin the brief vocabulary and Ledger manifest;
+the admin leg includes the report reader and brief edit/retry tests. The local
+`@nessie/admin test:e2e:research-brief` suite exercises the Advanced settings
+and assessment disclosures, separate report format, live updates and recovery
+at desktop and phone widths. These fixture results do not establish live
+provider quality or Ledger/UOA usage settlement.
 
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache). [Agent deletion](agent-deletion.md) uses `DATABASE_URL=… pnpm exec turbo run test:agent-delete --filter=@nessie/api --concurrency=1`. It covers original UOA request authority, copied/revoked custody refusal, system and sibling-team protection, local ownership, document-home deletion, retired identity boundaries, capability revocation and site-agent deletion; the same task on worker covers stored-file cleanup and retry. Run local headless `pnpm --filter @nessie/admin test:e2e:agent-setup -- --delete-only` with external `AGENT_SETUP_SCREENSHOTS`; it covers both deletion doorways, ZIP bytes, pending/failure/cancel states and retained author/reference labels at 1280 and 390 px. Manually download the ZIP and delete an owned agent through Admin → Agents, then confirm the agent and its folders disappear after reloading.
 

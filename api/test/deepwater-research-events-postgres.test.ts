@@ -240,7 +240,7 @@ withReceiver('a signed progress event reaches the run\'s card: queued, stored an
   })
   assert.ok(run?.lastEventAt)
   assert.deepEqual(published, [{
-    scopes: [{ kind: 'user', organizationId: seed.organizationId, userId: seed.requesterId }],
+    scopes: [{ kind: 'user', organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.requesterId }],
     event: 'integration.run.updated',
     data: { productSlug: 'deep-water', runId: seed.runId },
   }])

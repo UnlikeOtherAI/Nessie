@@ -30,7 +30,7 @@ const whereAmI = (page) => page.evaluate(() => window.__research.location())
 export const walkReplyThreadAddress = async (page) => {
   const dialog = page.getByTestId('research-brief-dialog')
   await dialog.getByTestId('research-brief-workspace').waitFor()
-  await dialog.getByText('which country should I focus on?', { exact: false }).waitFor()
+  await dialog.locator('p').getByText('which country should I focus on?', { exact: false }).waitFor()
   const { pathname, search } = await whereAmI(page)
   assert.equal(pathname, `/channels/${CHANNEL}/threads/${THREAD}/replies/${REPLY_ROOT}`)
   assert.equal(new URLSearchParams(search).get('research'), DRAFT)

@@ -259,6 +259,22 @@
         "Agenti prate isti pristup kao ljudi. Agent kome nije dozvoljen ulaz u prostor ne može da čita šta je u njemu, ko god to traži.",
         "Povezane AI aplikacije kao što su ChatGPT i Claude mogu da čitaju i menjaju vaše dokumente kao vi. Pogledajte <connect>Povežite ChatGPT i Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Istraživanje uz DeepWater",
+      "text": [
+        "Otvorite <strong>Istraživanje</strong> pored polja za poruku u razgovoru ili niti odgovora ili u <strong>Dokumentima</strong>. Ako nije dostupno, pratite uputstva za podešavanje; vlasnik ili administrator organizacije može ga uključiti za tim."
+      ],
+      "steps": [
+        "Unesite pitanje i kontekst pa planirajte uz DeepWater. Odgovarajte planeru kako biste precizirali poglavlja. Proverite predloge pre pokretanja.",
+        "Izaberite dubinu istraživanja, detaljnost poglavlja i jezik izveštaja. Napredna podešavanja obuhvataju kvalitet pretrage, jezike izvora, aktuelnost i stil pisanja. Dubina određuje obim istraživanja; detaljnost poglavlja ne određuje tačan broj reči. Promene se šalju uz sledeći odgovor ili pri pokretanju.",
+        "Izaberite potpuni izveštaj ili samo sažetak i pokrenite istraživanje. Kartica se ažurira u razgovoru. Sačuvani sažetak možete otvoriti dok se priprema potpuni izveštaj. Otvorite rezultat u Dokumentima da pregledate citate ili preuzmite izveštaj i izvore."
+      ],
+      "items": [
+        "Otkazivanje šalje zahtev za zaustavljanje; sačekajte potvrdu. Zaustavljeno istraživanje ne može da se nastavi. Ponovni uvoz ponovo čuva postojeći rezultat, bez ponavljanja istraživanja. Ako se pristup promenio, pratite uputstva za pokretanje novog istraživanja.",
+        "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live podrazumevano je isključeno; uključivanjem završeni izveštaj postaje javan.",
+        "У детаљима извештаја Дисертација бира исцрпна поглавља са опширнијом обрадом и провером доказа. Може потрајати дуже, без одређене дужине. Дубина истраживања остаје независна. Само сажетак прескаче завршни извештај, укључујући дисертацију. Препусти избор DeepWater-у враћа оба подешавања детаља планеру."
+      ]
     }
   },
   "figures": {

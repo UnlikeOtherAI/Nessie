@@ -4,7 +4,7 @@ import { deepWaterToolInputSchemas } from './deep-water-tool-schemas.js'
 
 /**
  * DeepWater's brief-first tool contract (Water plan contract D8, §5.2; manifest
- * 0.3.0): every research Nessie starts is agreed with DeepWater's planner
+ * 0.4.0): every research Nessie starts is agreed with DeepWater's planner
  * first, so these eight tools replace `research_start`. The manifest projects
  * exactly this list.
  *
@@ -19,7 +19,7 @@ import { deepWaterToolInputSchemas } from './deep-water-tool-schemas.js'
 
 export type DeepWaterManifestTool = IntegrationPluginManifest['mcp']['tools'][number]
 
-export const DEEP_WATER_BRIEF_CONTRACT_VERSION = '0.3.0'
+export const DEEP_WATER_BRIEF_CONTRACT_VERSION = '0.4.0'
 
 /**
  * The launcher contract (manifest 0.2): the tool names a team projected before
@@ -41,7 +41,12 @@ export const deepWaterBriefTools: DeepWaterManifestTool[] = [
     description:
       'Open a DeepWater research brief for a question. DeepWater\'s research planner proposes '
       + 'pillars (each becomes a chapter) and settings. Put background and constraints in '
-      + 'context as plain prose. Returns at once; the planner answers later and you are woken '
+      + 'context as plain prose. Seed only settings the requester chose: every supplied key '
+      + 'locks that choice against ordinary planner changes. Depth controls research effort; '
+      + 'chapter_depth controls chapter detail; report_length selects standard or dissertation '
+      + 'composition with extended evidence review. languages adds source languages to English '
+      + '(no duplicates); output_language chooses the report language. Returns at once; '
+      + 'the planner answers later and you are woken '
       + 'in this thread when it does, so do not poll. Every research starts with a brief.',
     inputSchema: deepWaterToolInputSchemas.research_scope_start,
     privacyTier: 'sensitive',
@@ -52,8 +57,10 @@ export const deepWaterBriefTools: DeepWaterManifestTool[] = [
     label: 'Reply to the research planner',
     description:
       'Answer DeepWater\'s research planner on an open brief. To edit, send base_revision with '
-      + 'the replacement pillars list and only the settings you change (null clears one). '
-      + 'Returns at once; you are woken when the planner answers.',
+      + 'the replacement pillars list and only the settings you change. A value locks that '
+      + 'setting; null releases its lock for the planner to choose. Omit base_revision on '
+      + 'a message without edits, and never send an empty settings edit. Returns at once; '
+      + 'you are woken when the planner answers, so do not poll.',
     inputSchema: deepWaterToolInputSchemas.research_scope_reply,
     privacyTier: 'sensitive',
     status: 'available',
@@ -74,6 +81,9 @@ export const deepWaterBriefTools: DeepWaterManifestTool[] = [
     description:
       'Start the research the brief describes, at its current revision, optionally with final '
       + 'edits. Start a brief once and never start a second research for the same question. '
+      + 'output_tier defaults to full (summary followed by the full report); choose summary '
+      + 'only when the requester wants no full report. This choice is separate from depth '
+      + 'and chapter detail or report_length; summary never composes a final dissertation. '
       + 'Leave public unset: only a person can publish a report.',
     inputSchema: deepWaterToolInputSchemas.research_scope_launch,
     privacyTier: 'sensitive',

@@ -39,8 +39,8 @@ import {
 const LEDGER_CONTRACT_SOURCE = {
   repository: 'UnlikeOtherAI/ledger',
   path: 'docs/contracts/deepwater-mcp-tools.json',
-  commit: 'c7af4a2b04f9d63df38061da9580754fa61bf063',
-  sha256: 'f8ab7ec67fd304d217ab57de5df92837ff1b1d8b7a2456e82af0680b90a1eddf',
+  commit: '83c265d6ff546b2ad1f296faa5c8ff783f16c068',
+  sha256: '676ffdb55403b29acefbc219f214cc209a1a27a98760ea306d14d2cd92cb89eb',
 } as const
 
 type LedgerTool = {
@@ -89,14 +89,33 @@ test('the manifest\'s descriptions are Nessie\'s own: agents are woken, never to
     assert.match(ledger, /research_scope_get/, `${name}: Ledger tells its clients to read the reply`)
   }
   assert.match(description('research_scope_start'), /do not poll/)
+  assert.match(description('research_scope_reply'), /do not poll/)
   // The summary is available earlier; the final report remains a separate request.
   assert.match(description('research_report'), /Choose summary to read the saved research summary as soon as it is ready/)
   assert.match(description('research_report'), /final_report to read the requested final report once it is ready/)
   assert.match(fixture.tools.find((tool) => tool.name === 'research_report')?.description ?? '', /Choose summary/)
 })
 
+test('brief descriptions distinguish requester choices, language settings and report output', () => {
+  const description = (name: string) => deepWaterBriefTools.find((tool) => tool.name === name)?.description ?? ''
+  const start = description('research_scope_start')
+  assert.match(start, /Seed only settings the requester chose/)
+  assert.match(start, /Depth controls research effort; chapter_depth controls chapter detail/)
+  assert.match(start, /languages adds source languages to English \(no duplicates\)/)
+  assert.match(start, /output_language chooses the report language/)
+  assert.match(start, /report_length selects standard or dissertation/)
+  const reply = description('research_scope_reply')
+  assert.match(reply, /null releases its lock for the planner to choose/)
+  assert.match(reply, /Omit base_revision on a message without edits/)
+  assert.match(reply, /never send an empty settings edit/)
+  const launch = description('research_scope_launch')
+  assert.match(launch, /output_tier defaults to full/)
+  assert.match(launch, /choose summary only when the requester wants no full report/)
+  assert.match(launch, /only a person can publish/)
+})
+
 test('the brief contract is exactly Ledger\'s eight brief-first tools, never research_start', () => {
-  assert.equal(DEEP_WATER_BRIEF_CONTRACT_VERSION, '0.3.0')
+  assert.equal(DEEP_WATER_BRIEF_CONTRACT_VERSION, '0.4.0')
   assert.deepEqual(names(deepWaterBriefTools), names(fixture.tools))
   assert.equal(deepWaterBriefTools.length, 8)
   assert.equal(DEEP_WATER_BRIEF_TOOL_NAMES.includes('research_start'), false)
@@ -124,8 +143,8 @@ test('only the read tools are declared read-only by Ledger', () => {
   assert.deepEqual(readOnly, ['research_list', 'research_report', 'research_scope_get', 'research_status'])
 })
 
-test('the manifest projects the brief contract, 0.3.0, with Ledger\'s exact schemas', () => {
-  assert.equal(deepWaterIntegrationPluginManifest.version, '0.3.0')
+test('the manifest projects the brief contract, 0.4.0, with Ledger\'s exact schemas', () => {
+  assert.equal(deepWaterIntegrationPluginManifest.version, '0.4.0')
   assert.deepEqual(deepWaterManifestToolNames().sort(), names(fixture.tools))
   assert.equal(deepWaterManifestToolNames().includes('research_start'), false)
   for (const tool of deepWaterIntegrationPluginManifest.mcp.tools) {
@@ -136,14 +155,22 @@ test('the manifest projects the brief contract, 0.3.0, with Ledger\'s exact sche
   }
 })
 
-test('a connector is current only on the manifest\'s exact tool names', () => {
-  const brief = DEEP_WATER_BRIEF_TOOL_NAMES.map((name) => ({ name }))
+test('a connector is current only with the exact names and composition settings', () => {
+  const brief = deepWaterBriefTools
   assert.equal(isCurrentDeepWaterToolContract(brief), true)
   assert.equal(isCurrentDeepWaterToolContract([...brief].reverse()), true)
   assert.equal(isCurrentDeepWaterToolContract(brief.slice(1)), false)
   assert.equal(isCurrentDeepWaterToolContract([...brief, { name: 'research_start' }]), false)
   assert.equal(isCurrentDeepWaterToolContract(DEEP_WATER_LAUNCHER_TOOL_NAMES.map((name) => ({ name }))), false)
   assert.equal(isCurrentDeepWaterToolContract(null), false)
+  assert.equal(isCurrentDeepWaterToolContract(brief.map(({ name }) => ({ name }))), false)
+  for (const name of ['research_scope_start', 'research_scope_reply', 'research_scope_launch']) {
+    const older = structuredClone(brief) as Array<{ name: string; inputSchema: {
+      properties: { settings?: { properties: Record<string, unknown> } }
+    } }>
+    delete older.find((tool) => tool.name === name)!.inputSchema.properties.settings!.properties.report_length
+    assert.equal(isCurrentDeepWaterToolContract(older), false, `${name} cannot retain the seven-setting schema`)
+  }
 })
 
 test('a brief can be opened only through a connector on the brief contract', () => {

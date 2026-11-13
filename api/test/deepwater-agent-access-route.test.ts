@@ -28,6 +28,7 @@ const projectedEntries =
       enabled: true,
       id: `00000000-0000-4000-8000-${String(100 + index).padStart(12, '0')}`,
       metadata: { requiresExplicitGrant: true },
+      inputSchema: tool.inputSchema,
       status: 'active',
       transportConfig: { toolName: tool.name },
     }))

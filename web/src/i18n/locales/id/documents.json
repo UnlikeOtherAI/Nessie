@@ -259,6 +259,22 @@
         "Agen mengikuti akses yang sama dengan orang. Agen yang tidak diizinkan masuk ke sebuah ruang tidak dapat membaca isinya, siapa pun yang memintanya.",
         "Aplikasi AI terhubung seperti ChatGPT dan Claude dapat membaca dan menyunting dokumen Anda atas nama Anda. Lihat <connect>Hubungkan ChatGPT dan Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Riset dengan DeepWater",
+      "text": [
+        "Buka <strong>Riset</strong> di samping kotak pesan dalam percakapan atau utas balasan, atau di <strong>Dokumen</strong>. Jika tidak tersedia, ikuti petunjuk penyiapan; pemilik atau admin organisasi dapat mengaktifkannya untuk tim."
+      ],
+      "steps": [
+        "Masukkan pertanyaan dan latar belakang, lalu susun rencana bersama DeepWater. Balas perencana untuk memperjelas bab. Tinjau usulannya sebelum memulai.",
+        "Pilih kedalaman riset, tingkat perincian bab, dan bahasa laporan. Pengaturan lanjutan mencakup kualitas pencarian, bahasa sumber, kebaruan, dan gaya penulisan. Kedalaman menentukan upaya riset; perincian bab bukan jumlah kata yang pasti. Perubahan dikirim bersama balasan berikutnya atau saat Anda memulai.",
+        "Pilih laporan lengkap atau ringkasan saja, lalu mulai. Kartu riset diperbarui dalam percakapan. Anda dapat membuka ringkasan yang tersimpan saat laporan lengkap masih disusun. Buka hasilnya di Dokumen untuk memeriksa kutipan, atau unduh laporan dan sumber."
+      ],
+      "items": [
+        "Pembatalan mengirim permintaan berhenti; tunggu konfirmasi. Riset yang dihentikan tidak dapat dilanjutkan. Mencoba impor lagi menyimpan kembali hasil yang sudah ada, bukan mengulangi riset. Jika akses berubah, ikuti pesan untuk memulai riset baru.",
+        "Permintaan riset yang belum dimulai bersifat pribadi. Publikasi di research.deepwater.live dinonaktifkan secara bawaan; mengaktifkannya membuat laporan yang selesai menjadi publik.",
+        "Pada detail laporan, Disertasi memilih bab menyeluruh dengan penyusunan lebih luas dan peninjauan bukti. Prosesnya dapat lebih lama, tanpa panjang yang tetap. Kedalaman riset tetap terpisah. Hanya ringkasan melewati penyusunan laporan akhir, termasuk disertasi. Biarkan DeepWater memilih mengembalikan kedua pengaturan detail kepada perencana."
+      ]
     }
   },
   "figures": {
