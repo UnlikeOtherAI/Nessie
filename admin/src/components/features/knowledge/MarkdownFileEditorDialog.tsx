@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -109,7 +110,7 @@ export const MarkdownFileEditorDialog = ({
       title={t('editMarkdown')}
     >
       {loaded ? null : source.loading ? (
-        <p className="py-8 text-sm text-[color:var(--tx3)]">{t('markdownLoading')}</p>
+        <Skeleton className="py-8" label={t('markdownLoading')} variant="detail" />
       ) : source.error ? (
         <p className="py-8 text-sm text-[color:var(--danger-text)]">{t('markdownLoadError')}</p>
       ) : source.truncated ? (

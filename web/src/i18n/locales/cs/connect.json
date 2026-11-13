@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Přehled a odpojení toho, co jste připojili",
-    "body": "Každá připojená aplikace je v Nessie uvedena v <strong>Nastavení › Zabezpečení › Programy přihlášené jako vy</strong>, s tím, co smí dělat, které týmy dosáhne a kdy byla naposledy použita. Odvolat ji lze okamžitě a skončí. Vlastník organizace vidí každé připojení v organizaci a může připojování úplně vypnout v <strong>Admin › Zabezpečení › Programy přihlášené jako lidé</strong>."
+    "body": "Každá připojená aplikace je v Nessie uvedena v <strong>Nastavení › Zabezpečení › Nessie MCP</strong>, s tím, co smí dělat, které týmy dosáhne a kdy byla naposledy použita. Odvolat ji lze okamžitě a skončí. Vlastník organizace vidí každé připojení v organizaci a může připojování úplně vypnout v <strong>Admin › Zabezpečení › Nessie MCP</strong>. Přístupové klíče najdete na první kartě v části Zabezpečení."
   },
   "trouble": {
     "heading": "Když se něco pokazí",

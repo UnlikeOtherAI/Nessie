@@ -36,7 +36,7 @@
         "<strong>Recents</strong> — el que tu i el teu equip heu editat més recentment, el més nou primer.",
         "<strong>Compartits amb mi</strong> — documents que altres persones han compartit directament amb tu. El número al costat els compta.",
         "<strong>Els meus documents</strong> — els teus propis documents. Només els veus tu, i qui tu vulguis que els vegi.",
-        "<strong>Projectes</strong> — una carpeta per a cada projecte del qual formes part. La veu tothom del projecte.",
+        "<strong>Projectes</strong> — una carpeta per a cada projecte del qual formes part. La veu tothom del projecte. Els propietaris i administradors de l’organització també poden llegir les carpetes dels projectes de l’equip seleccionat sense unir-se al projecte.",
         "<strong>Agents</strong> — els documents que guarda cada agent. Les persones que poden veure l'agent els poden llegir.",
         "<strong>Espais</strong> — carpetes compartides per a un grup de persones, com una per a tota l'empresa."
       ]

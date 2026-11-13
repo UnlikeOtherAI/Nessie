@@ -926,8 +926,8 @@ working run"), and every piece reuses a part that already exists:
   otherwise its **finished record**: every row the live dialog draws, read
   from the full log, a footer saying "Fin is no longer working on this — this
   is the complete record.", and no composer. It is the same overlay on `split` and
-  `single`. While nothing is held yet it shows the shared `QueryState` loading
-  line. A record the viewer may not read — the log answers 404 — says "This
+  `single`. While nothing is held yet it shows the shared `QueryState` skeleton
+  ([loading contract](../navigation/content-and-drafts.md)). A record the viewer may not read — the log answers 404 — says "This
   thought process isn't available to you." centred in the body, and nothing
   else: no rows, no footer.
 

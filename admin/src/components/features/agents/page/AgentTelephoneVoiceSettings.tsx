@@ -5,6 +5,7 @@ import { useSetTelephoneVoice, useTelephoneVoice,
   type TelephoneVoiceChoice } from '../../../../facades/agents/telephone-voice'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
+import { Skeleton } from '../../../primitives/Skeleton'
 
 type Props = { agentId: string; readOnly: boolean }
 
@@ -25,9 +26,7 @@ export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
     save.mutate(next, { onSuccess: () => setDraft(null) })
   }
 
-  if (models.isPending || choice.isPending) return <p className="text-sm text-[color:var(--tx3)]">
-    {t('settings.telephoneLoading')}
-  </p>
+  if (models.isPending || choice.isPending) return <Skeleton label={t('settings.telephoneLoading')} variant="list" />
   if (models.isError || choice.isError) return <p role="alert" className="text-sm text-[color:var(--danger-text)]">
     {t('settings.telephoneUnavailable')}
   </p>

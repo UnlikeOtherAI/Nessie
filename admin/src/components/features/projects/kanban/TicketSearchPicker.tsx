@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -148,7 +149,7 @@ export const TicketSearchPicker = ({
         </div>
         <div aria-label={label} className="max-h-72 min-h-0 overflow-y-auto py-1" id={listboxId} role="listbox">
           {query.isLoading ? (
-            <p className="px-3 py-2 text-sm text-[color:var(--tx3)]">{t('ticketPicker.loading')}</p>
+            <Skeleton className="px-3 py-2" label={t('ticketPicker.loading')} variant="list" />
           ) : query.isError ? (
             <p className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('ticketPicker.error')}</p>
           ) : tickets.length === 0 ? (

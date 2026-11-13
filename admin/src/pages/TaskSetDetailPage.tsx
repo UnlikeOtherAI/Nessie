@@ -82,7 +82,7 @@ export const TaskSetDetailPage = () => {
       <ScreenHeader actions={actions} backLabel={t('detail.back')} onBack={() => navigate(BATCH_JOBS_PATH)}
         title={set?.name ?? t('detail.fallbackTitle')} />
       <PageBody className="grid gap-6">
-        <QueryState errorLabel={t('detail.loadError')} loadingLabel={t('detail.loading')} query={query}>
+        <QueryState loadingVariant="detail" errorLabel={t('detail.loadError')} loadingLabel={t('detail.loading')} query={query}>
           {() => set ? <>
             <Section title={<span className="flex flex-wrap items-center gap-3"><TaskSetStatus status={set.status} />{taskSetProgress(set)}</span>}>
               <div className="grid gap-3 text-sm">

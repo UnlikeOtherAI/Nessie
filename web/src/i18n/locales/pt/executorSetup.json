@@ -17,7 +17,7 @@
   "cli": "Após a instalação, abra um novo terminal e verifique o comando.",
   "pair": {
     "heading": "Ligar uma equipa",
-    "intro": "Use o código da aplicação para adicionar o computador à equipa pretendida no Nessie. Reveja as permissões antes de os agentes trabalharem.",
+    "intro": "Use o código da aplicação para adicionar o computador à equipa pretendida no Nessie. Reveja as permissões antes de os agentes trabalharem. Para um servidor empresarial com um endereço próprio, copie o endereço apresentado em Administração › Computadores.",
     "permissions": "Uma equipa nova pode executar aplicações da UnlikeOtherAI, o Claude Code, o Codex e o T3 Code; qualquer outro programa pergunta-lhe primeiro, no computador, onde responde Permitir uma vez, Permitir sempre ou Não permitir. Toda a aplicação local instalada no computador pode ser usada, a menos que a desative. As pastas, os programas, os sites e as aplicações locais são definidos apenas neste computador, em Acesso, e o Nessie não os pode alterar. O Nessie decide que pessoas e agentes da equipa o podem usar. As alterações aplicam-se de imediato, sem reiniciar.",
     "next": "A seguir, dê-lhe trabalho: o <development>Desenvolvimento</development> mostra como permitir que um agente use o computador, lhe envie tickets e responda às suas sessões de programação. Para executar agentes no Codex, no Claude Code ou num modelo que aloja aí, veja <localModels>modelos de IA nos seus próprios computadores</localModels>."
   },

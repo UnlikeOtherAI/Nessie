@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -69,7 +70,7 @@ export const NumberOwner = ({ number }: { number: SmsNumber }) => {
     <Dialog open={choosing} title={t('numberOtherPersonal')} onClose={() => {
       setChoosing(false); setRecipients([])
     }}>
-      {roster.isPending ? <p role="status">{t('loading')}</p> : roster.isError
+      {roster.isPending ? <Skeleton label={t('loading')} variant="list" /> : roster.isError
         ? <p role="alert">{t('numberOwnerRosterUnavailable')}</p> : <div className="grid gap-4">
           <RecipientBar agents={[]} autoFocus closeAfterSelection label={t('numberOwner')}
             placeholder={t('numberSearchTeammate')} recipients={recipients} token={token} users={people}

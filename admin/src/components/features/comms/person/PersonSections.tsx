@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -85,7 +86,7 @@ export const PersonChannels = ({ onAssign, person }: {
     <>
       <Section title={t('contact.identities')}>
         {person.isPending ? (
-          <p className="text-sm text-[color:var(--tx2)]">{t('assignment.loadingAddresses')}</p>
+          <Skeleton label={t('assignment.loadingAddresses')} variant="list" />
         ) : person.isError ? (
           <div className="flex flex-wrap items-center gap-2 text-sm" role="alert">
             <span>{t('assignment.recordAddressesFailed')}</span>

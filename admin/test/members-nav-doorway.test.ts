@@ -88,7 +88,7 @@ test('the UOA session flag widens only People', () => {
 })
 
 test('private operator items stay owner-only on a UOA session', () => {
-  for (const path of ['/admin/advanced/tools', '/admin/keys']) {
+  for (const path of ['/admin/advanced/tools', '/admin/security']) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isUoaSession: true })),
       false,
@@ -109,7 +109,7 @@ test('organisation destinations keep their existing entitlement gates under cont
   const admin = viewer({ canManageOrganization: true, isAdmin: true, canManageBilling: true })
   const organisationPaths = new Set([
     '/admin/people', '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
-    '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
+    '/admin/connections', '/admin/usage', '/admin/billing', '/admin/security',
   ])
   const visibleOrganisationPaths = (who: AdminNavViewer) => ADMIN_NAV.flatMap((entry) => entry.items)
     .filter((item) => organisationPaths.has(item.path) && isAdminNavItemVisible(item, who))
@@ -118,7 +118,7 @@ test('organisation destinations keep their existing entitlement gates under cont
   assert.deepEqual(
     visibleOrganisationPaths(admin),
     [
-      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/people',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/connections', '/admin/people',
       '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
@@ -126,7 +126,7 @@ test('organisation destinations keep their existing entitlement gates under cont
   assert.deepEqual(
     visibleOrganisationPaths(owner),
     [
-      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/people',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/connections', '/admin/people',
       '/admin/overview', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )

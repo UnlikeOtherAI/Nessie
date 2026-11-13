@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Einsehen und Trennen, was Sie verbunden haben",
-    "body": "Jede verbundene App steht in Nessie unter <strong>Einstellungen › Sicherheit › Programme, die als Sie angemeldet sind</strong>, mit der Angabe, was sie tun darf, welche Teams sie erreicht und wann sie zuletzt genutzt wurde. Widerrufen beendet sie sofort. Ein Organisationsinhaber sieht jede Verbindung der Organisation und kann das Verbinden insgesamt ausschalten, unter <strong>Admin › Sicherheit › Programme, die als Personen angemeldet sind</strong>."
+    "body": "Jede verbundene App steht in Nessie unter <strong>Einstellungen › Sicherheit › Nessie MCP</strong>, mit der Angabe, was sie tun darf, welche Teams sie erreicht und wann sie zuletzt genutzt wurde. Widerrufen beendet sie sofort. Ein Organisationsinhaber sieht jede Verbindung der Organisation und kann das Verbinden insgesamt ausschalten, unter <strong>Admin › Sicherheit › Nessie MCP</strong>. Zugriffsschlüssel finden Sie im ersten Tab unter Sicherheit."
   },
   "trouble": {
     "heading": "Wenn etwas schiefgeht",

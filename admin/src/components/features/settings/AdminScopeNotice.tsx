@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -20,7 +21,7 @@ const body = (resolution: PendingResolution, refusal: ReactNode, t: TFunction<'s
   switch (resolution.status) {
     case 'loading':
     case 'landing':
-      return <p className="text-sm text-[color:var(--tx3)]">{t('common.loading')}</p>
+      return <Skeleton label={t('common.loading')} variant="detail" />
     case 'failed':
       return <Notice tone="danger">{t('organization.teamsLoadFailed')}</Notice>
     case 'refused':

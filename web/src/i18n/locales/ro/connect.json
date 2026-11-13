@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",
-    "body": "Fiecare aplicație conectată este listată în Nessie sub <strong>Setări › Securitate › Programe conectate ca dvs.</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima dată. Revocarea o încheie imediat. Un proprietar al organizației vede fiecare conexiune din organizație și poate dezactiva complet conectarea, sub <strong>Admin › Securitate › Programe conectate ca persoane</strong>."
+    "body": "Fiecare aplicație conectată este listată în Nessie sub <strong>Setări › Securitate › Nessie MCP</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima dată. Revocarea o încheie imediat. Un proprietar al organizației vede fiecare conexiune din organizație și poate dezactiva complet conectarea, sub <strong>Admin › Securitate › Nessie MCP</strong>. Cheile de acces se află în prima filă din Securitate."
   },
   "trouble": {
     "heading": "Dacă ceva nu merge",

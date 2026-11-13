@@ -61,6 +61,11 @@ Error — and its page's Overview says it as a sentence.
 
 ## Pair a computer
 
+Admin › Computers shows the organisation-server sentence and copyable address
+only for a custom server outside `nessie.works` and its subdomains. The setup
+guide and Add a computer dialog share this rule. Custom addresses use a wide
+field that wraps on narrow screens; copying preserves the complete address.
+
 Open **Nessie Computer** on the machine and choose **Connect a team**. It asks
 for a code from `https://api.nessie.works` straight away (**Use your
 organisation's own Nessie server** asks another address), and shows eight

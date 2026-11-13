@@ -39,7 +39,7 @@ export const AgentCommunicationPage = () => {
     <div className="flex h-full min-w-0 flex-col" data-testid="agent-communication-detail">
       <ScreenHeader title={detail?.title ?? t('panel.title')} backLabel={t('navigation.parents.backConversations', { ns: 'shell' })} onBack={back} />
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-2" data-testid="agent-communication-scroll">
-        <QueryState
+        <QueryState loadingVariant="feed"
           emptyLabel={t('body.noMessagesYet')}
           errorLabel={t('exchange.loadFailed')}
           isEmpty={Boolean(detail && messages.length === 0)}

@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect } from 'react'
 import type { TicketCommentPublicationPreview } from '@nessie/schemas'
@@ -19,8 +20,9 @@ const Screenshot = ({ id, path, name, onFileState }: {
   return status === 'ready' && url
     ? <img alt={name} className="max-h-80 max-w-full rounded border border-[color:var(--sep)] object-contain"
       onError={() => onFileState?.(id, false)} onLoad={() => onFileState?.(id, true)} src={url} />
-    : <span className="text-xs text-[color:var(--tx3)]">{t(status === 'loading'
-      ? 'child.approvalGate.screenshotLoading' : 'child.approvalGate.screenshotUnavailable')}</span>
+    : status === 'loading' ? <span aria-label={t('child.approvalGate.screenshotLoading')} role="status">
+      <SkeletonBlock as="span" className="inline-block h-32 w-48 max-w-full" />
+    </span> : <span className="text-xs text-[color:var(--tx3)]">{t('child.approvalGate.screenshotUnavailable')}</span>
 }
 
 /** Only this draft's copied screenshot inventory can load bytes in the frozen Markdown. */

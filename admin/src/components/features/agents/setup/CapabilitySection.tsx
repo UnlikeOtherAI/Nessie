@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -60,7 +61,7 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
     : null
 
   if (form.modelsLoading || !form.modelLadderSettled) {
-    return <p className="text-sm text-[color:var(--tx3)]" role="status">{t('capability.loading')}</p>
+    return <Skeleton label={t('capability.loading')} variant="list" />
   }
 
   if (form.capabilityChoices.length === 0) {

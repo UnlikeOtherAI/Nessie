@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import { useTelephoneCallHistory } from '../../../facades/voice/telephone-calls'
 
@@ -13,7 +14,7 @@ export const TelephoneCallHistory = ({ callId }: { callId: string | null }) => {
     <h3 className="text-sm font-semibold">{t('callHistory')}</h3>
     <p className="text-xs text-[color:var(--tx2)]">{t('callHistoryScope')}</p>
     {history.isError ? <p role="alert">{t('callHistoryFailed')}</p> : null}
-    {history.isPending ? <p>{t('callHistoryLoading')}</p> : null}
+    {history.isPending ? <Skeleton label={t('callHistoryLoading')} variant="list" /> : null}
     {history.data?.entries.length === 0 ? <p>{t('callHistoryEmpty')}</p> : null}
     {history.data?.entries.map(entry => <p className="text-sm" key={entry.id}>
       <span className="text-xs text-[color:var(--tx3)]">{date(entry.receivedAt)} · </span>

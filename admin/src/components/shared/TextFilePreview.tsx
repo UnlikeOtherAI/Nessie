@@ -32,7 +32,7 @@ export const TextFilePreview = ({
   const { t } = useTranslation('common')
   const textPreview = useAuthedTextFromPath(downloadPath, token)
   return (
-    <QueryState
+    <QueryState loadingVariant="detail"
       className="py-12"
       errorLabel={t('textPreview.unavailable')}
       loadingLabel={t('textPreview.loading')}

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -62,7 +63,7 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
     <section className="admin-card p-4">
       {heading ? <SectionLabel>{t('common.browser')}</SectionLabel> : null}
       {browser.isLoading ? (
-        <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('common.loading')}</p>
+        <Skeleton className="mt-3" label={t('common.loading')} variant="detail" />
       ) : browser.isError ? (
         // A failed read is not an empty one. Saying "no browser yet" here
         // would be a guess presented as a fact — and it is the wrong guess on

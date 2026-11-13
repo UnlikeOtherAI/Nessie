@@ -6,35 +6,31 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { AuditLogPage } from '../AuditLogPage'
 import { OrganizationPairedAgentsPage } from '../settings/OrganizationPairedAgentsPage'
+import { KeysPanel } from './KeysPage'
 import { OrganizationSsoPage } from './OrganizationSsoPage'
 
-const SECURITY_TABS = ['audit', 'programs', 'sso'] as const
+const SECURITY_TABS = ['keys', 'programs', 'sso', 'audit'] as const
 
 // The audit log's filters and its page belong to that tab's list: the
 // programs tab has no use for them, and coming back starts the trail afresh.
-const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS] as const
+const TAB_OWNED_PARAMS = [...AUDIT_FILTER_PARAMS, ...AUDIT_PAGE_PARAMS, 'scope', 'status'] as const
 
-/**
- * Admin › Security: what happened (the audit log) and what is holding
- * people's logins (the programs signed in as them, and whether pairing is
- * allowed at all). The page is not owner-only: the audit log keeps its owner
- * gate inside its tab, and an organisation administrator reaches the programs
- * list, Allow pairing and revocation as before — so it is the tab they land on.
- */
+/** Organisation Security keeps keys, Nessie MCP, SSO and the audit trail together. */
 export const OrganizationSecurityPage = () => {
   const { t } = useTranslation('settings')
   const { t: shellT } = useTranslation('shell')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const [activeTab, setActiveTab] = useTabParam('tab', SECURITY_TABS, isOrganizationAdmin ? 'audit' : 'programs', {
+  const [activeTab, setActiveTab] = useTabParam('tab', SECURITY_TABS, 'keys', {
     clears: TAB_OWNED_PARAMS,
   })
   const host: SettingsTabHostProps = {
     tabs: (
       <TabBar
         ariaLabel={t('security.sections')}
-        items={[{ label: shellT('adminNav.items.auditLog'), value: 'audit' },
-          { label: t('security.programs'), value: 'programs' },
-          ...(isOrganizationAdmin ? [{ label: t('sso.title'), value: 'sso' as const }] : [])]}
+        items={[{ label: t('secrets.title'), value: 'keys' },
+          { label: t('security.nessieMcp'), value: 'programs' },
+          ...(isOrganizationAdmin ? [{ label: t('sso.title'), value: 'sso' as const }] : []),
+          { label: shellT('adminNav.items.auditLog'), value: 'audit' }]}
         onChange={setActiveTab}
         value={activeTab}
       />
@@ -42,6 +38,7 @@ export const OrganizationSecurityPage = () => {
     title: t('security.title'),
   }
 
+  if (activeTab === 'keys') return <KeysPanel host={host} />
   if (activeTab === 'sso') return <OrganizationSsoPage host={host} />
   return activeTab === 'audit'
     ? <AuditLogPage host={host} />

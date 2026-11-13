@@ -166,7 +166,7 @@ export const CrmRecordDetail = ({ below, kind }: {
         recordLoading={authorities.isLoading || query.isLoading}
         source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
-        <QueryState
+        <QueryState loadingVariant="detail"
           errorLabel={t('fields.loadFailed')}
           loadingLabel={t('loading')}
           query={authorities}

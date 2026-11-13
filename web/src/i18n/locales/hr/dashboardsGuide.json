@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdje ih pronaći",
     "items": [
-      "U <strong>Projektima</strong> proširite projekt i odaberite <strong>Nadzorne ploče</strong>. Stranica navodi nadzorne ploče projekta, a <strong>Pretraži nadzorne ploče</strong> je iznad popisa.",
+      "U <strong>Projektima</strong> proširite projekt i odaberite <strong>Nadzorne ploče</strong>. Stranica navodi nadzorne ploče projekta, a <strong>Pretraži nadzorne ploče</strong> je iznad popisa. Stranica prikazuje preglede uživo. Proširite Nadzorne ploče u izborniku projekta kako biste izravno otvorili nadzornu ploču.",
       "<strong>Pregled</strong> projekta ima pločicu <strong>Nadzorne ploče</strong> koja otvara isti popis, te jednu pločicu uživo za svaku nadzornu ploču s njezinim nazivom ispod. Odaberite pločicu da otvorite tu nadzornu ploču.",
       "U razgovoru se nadzorna ploča koju agent prikaže pojavljuje kao mali pregled uživo u poruci. Odaberite pregled da otvorite nadzornu ploču uz razgovor; pogledajte <share>Podijelite jednu u razgovoru</share>.",
       "Na otvorenoj nadzornoj ploči, <strong>Dashboard Designer</strong> otvara razgovor u kojem se nadzorna ploča izrađuje i mijenja."

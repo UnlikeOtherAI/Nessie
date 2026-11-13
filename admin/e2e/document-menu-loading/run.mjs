@@ -48,7 +48,7 @@ try {
       animations: 'disabled' })
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
-      await current.getByText(/Loading(?: documents)?…/).first().waitFor()
+      await current.getByRole('status', { name: /Loading(?: documents)?…/ }).first().waitFor()
       assert.equal(await row(folderId).count(), 0, 'cold tree has no fabricated rows')
       if (width >= 1024) {
         assert.match(await current.locator('[data-finder-status-bar]').innerText(), /Loading documents…/)
@@ -69,7 +69,7 @@ try {
       holdSpace = otherSpaceId
       held = new Promise(resolve => { release = resolve })
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${otherSpaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
-      await current.getByText(/Loading(?: documents)?…/).first().waitFor()
+      await current.getByRole('status', { name: /Loading(?: documents)?…/ }).first().waitFor()
       assert.equal(await row(folderId).count(), 0, 'destination has no previous-space rows')
       await capture('destination-loading')
       release()

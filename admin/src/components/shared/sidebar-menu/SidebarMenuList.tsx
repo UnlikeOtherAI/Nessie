@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
 import {
@@ -65,7 +66,9 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
         {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
-        <Note level={level} role="status" tone="quiet">{state.label}</Note>
+        <div aria-label={state.label} className="sidebar-menu-note" data-menu-depth={level} role="status">
+          <SkeletonBlock className="h-4 w-full" />
+        </div>
       </div>
     )
   }

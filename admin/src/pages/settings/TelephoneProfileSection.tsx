@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -71,7 +72,7 @@ export const TelephoneProfileSection = () => {
   else if (latest === visibility) errorKey = 'telephone.visibilityFailed'
   if (me?.auth.providerType !== 'uoa') return null
   if (query.isPending) return <SettingsGroup title={t('telephone.title')}>
-    <SettingsRow title={t('telephone.number')}>{t('common.loading')}</SettingsRow>
+    <SettingsRow title={t('telephone.number')}><Skeleton label={t('common.loading')} variant="list" count={1} /></SettingsRow>
   </SettingsGroup>
   if (query.isError) return <SettingsGroup title={t('telephone.title')}>
     <SettingsRow title={t('telephone.number')}><Notice tone="danger" role="alert">

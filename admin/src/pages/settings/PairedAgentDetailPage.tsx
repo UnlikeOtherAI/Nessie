@@ -40,7 +40,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const listPath = organization ? '/admin/security?tab=programs' : settingsPath('/settings/security')
+  const listPath = organization ? '/admin/security?tab=programs' : settingsPath('/settings/security?tab=programs')
   const eyebrow = organization ? t('pairedAgents.orgListTitle') : t('pairedAgents.userListTitle')
   const backToList = () => void navigate(listPath)
 

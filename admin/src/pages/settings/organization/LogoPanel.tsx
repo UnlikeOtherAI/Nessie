@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../components/primitives/Skeleton'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -70,7 +71,9 @@ export const LogoPanel = () => {
   if (isLoading || !organization) {
     return (
       <SettingsGroup title={t('organization.logo')}>
-        <SettingsRow title={t('organization.logo')}><div className="text-sm text-[color:var(--tx2)]">{t('common.loading')}</div></SettingsRow>
+        <SettingsRow title={t('organization.logo')}>
+          <Skeleton label={t('common.loading')} variant="list" count={1} />
+        </SettingsRow>
       </SettingsGroup>
     )
   }

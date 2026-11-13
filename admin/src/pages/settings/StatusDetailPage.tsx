@@ -93,8 +93,9 @@ export const StatusDetailPage = () => {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
-      <SettingsPanel backLabel={t('statuses.back')} eyebrow={t('statuses.title')} onBack={backToList} title={t('statuses.status')}>
-        <QueryState
+      <SettingsPanel backLabel={t('statuses.back')} eyebrow={t('statuses.title')}
+        onBack={backToList} pending={statuses.isLoading} title={t('statuses.status')}>
+        <QueryState loadingVariant="detail"
           className="py-12"
           emptyLabel={t('statuses.notFound')}
           errorLabel={t('statuses.loadFailed')}

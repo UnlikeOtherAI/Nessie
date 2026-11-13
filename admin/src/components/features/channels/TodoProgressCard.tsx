@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 
@@ -82,7 +83,7 @@ export const TodoProgressCardView = ({
   if (unavailable) {
     return <div className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="todo-progress-unavailable">{t('todo.unavailable')}</div>
   }
-  if (!todo) return <div className="mt-2 text-xs text-[color:var(--tx3)]">{t('todo.loading')}</div>
+  if (!todo) return <Skeleton className="mt-2" label={t('todo.loading')} variant="detail" />
   const complete = todo.steps.filter((step) => step.status === 'completed').length
   // Started steps and pending notes stay visible. Only an untouched tail folds.
   const pending = todo.steps.filter((step) => step.status === 'pending' && !step.note)

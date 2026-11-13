@@ -96,7 +96,7 @@ try {
         await page.getByText('Only the person who connected this Linear account can configure its boards.').waitFor()
         assert.equal(fixtures.calls.filter(call => call.path.endsWith('/linear-boards')).length, 0)
       } else if (mode === 'loading') {
-        await page.getByText('Loading Linear projects…').waitFor()
+        await page.getByRole('status', { name: 'Loading Linear projects…', exact: true }).waitFor()
         await shot(page, 'loading-390'); fixtures.release()
         await page.getByRole('button', { name: 'Create Linear boards', exact: true }).waitFor()
       } else {

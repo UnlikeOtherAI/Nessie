@@ -295,7 +295,9 @@ export const AgentTodoDetailPage = () => {
     return (
       <div className="flex h-full flex-col">
         <ScreenHeader backLabel={t('todos.detail.back')} onBack={back} title={t('todos.detail.title')} />
-        <QueryState className="flex flex-1 items-center justify-center" errorLabel={t('todos.detail.loadFailed')} isEmpty={!agents.isLoading} emptyLabel={t('todos.detail.notFound')} loadingLabel={t('todos.detail.loading')} query={agents}>{() => null}</QueryState>
+        <QueryState className="p-6" loadingVariant="detail" errorLabel={t('todos.detail.loadFailed')}
+          isEmpty={!agents.isLoading} emptyLabel={t('todos.detail.notFound')}
+          loadingLabel={t('todos.detail.loading')} query={agents}>{() => null}</QueryState>
       </div>
     )
   }
@@ -306,7 +308,8 @@ export const AgentTodoDetailPage = () => {
     return (
       <div className="flex h-full flex-col">
         <ScreenHeader backLabel={t('todos.detail.back')} onBack={back} title={t('todos.detail.title')} />
-        <QueryState className="flex flex-1 items-center justify-center" errorLabel={t('todos.detail.loadFailed')} isEmpty={false} loadingLabel={t('todos.detail.loading')} query={itemQuery}>{() => null}</QueryState>
+        <QueryState className="p-6" loadingVariant="detail" errorLabel={t('todos.detail.loadFailed')}
+          isEmpty={false} loadingLabel={t('todos.detail.loading')} query={itemQuery}>{() => null}</QueryState>
       </div>
     )
   }

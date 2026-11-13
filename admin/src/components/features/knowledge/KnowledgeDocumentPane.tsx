@@ -1,4 +1,5 @@
 import { isProjectPublishedBodySharingHome } from '@nessie/schemas'
+import { Skeleton } from '../../primitives/Skeleton'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
@@ -82,7 +83,11 @@ export const KnowledgeDocumentPane = ({
   return (
     <div className="relative h-full w-full" ref={root}>
       {page.kind === 'package' ? (
-        <Suspense fallback={<div className="p-4">{t('wireframe.opening')}</div>}>
+        <Suspense fallback={(
+          <div aria-label={t('wireframe.opening')} className="p-4" role="status">
+            <Skeleton variant="detail" />
+          </div>
+        )}>
           <WireframePane filesInMenu={packageFilesInMenu} page={page} canWrite={canWrite}
             screen={screen} hideNavigation={hideNavigation}
             onBack={onBack} />
@@ -91,10 +96,11 @@ export const KnowledgeDocumentPane = ({
         <Suspense
           fallback={
             <div
-              className="flex h-full items-center justify-center text-sm text-[color:var(--tx3)]"
+              aria-label={t('openingSpreadsheet', { title: page.title })}
+              className="h-full p-4" role="status"
               data-testid="spreadsheet-chunk-loading"
             >
-              {t('openingSpreadsheet', { title: page.title })}
+              <Skeleton variant="detail" />
             </div>
           }
         >

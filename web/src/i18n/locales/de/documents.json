@@ -36,7 +36,7 @@
         "<strong>Zuletzt</strong> – was Sie und Ihr Team zuletzt bearbeitet haben, das Neueste zuerst.",
         "<strong>Mit mir geteilt</strong> – Dokumente, die andere direkt mit Ihnen geteilt haben. Die Zahl daneben zählt sie.",
         "<strong>Meine Dokumente</strong> – Ihre eigenen Dokumente. Nur Sie sehen sie und jede Person, mit der Sie sie teilen.",
-        "<strong>Projekte</strong> – ein Ordner für jedes Projekt, in dem Sie sind. Alle im Projekt sehen ihn.",
+        "<strong>Projekte</strong> – ein Ordner für jedes Projekt, in dem Sie sind. Alle im Projekt sehen ihn. Inhaber und Administratoren der Organisation können Projektordner im ausgewählten Team auch lesen, ohne dem Projekt beizutreten.",
         "<strong>Agenten</strong> – die Dokumente, die jeder Agent führt. Personen, die den Agenten sehen können, dürfen sie lesen.",
         "<strong>Bereiche</strong> – gemeinsame Ordner für eine Gruppe von Personen, etwa einen für das ganze Unternehmen."
       ]
