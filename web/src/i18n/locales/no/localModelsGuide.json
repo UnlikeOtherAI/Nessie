@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Lokal diktering på engelsk",
     "text": [
-      "Åpne Administrasjon → AI-modeller i Nessie-appen for å laste ned en gratis engelsk modell på 663 MB til en støttet enhet. Opptak behandles på enheten uten bruksavgifter.",
-      "Trykk på mikrofonen for å diktere. Nedlastingen fortsetter når du lukker vinduet, så lenge Nessie er åpen. På Mac og Windows kan du la andre apper bruke den lokale tjenesten med et tilgangstoken; tjenesten stopper når du avslutter Nessie."
+      "Åpne Administrasjon → AI-modeller → Tale og lyd i Nessie-appen for å laste ned en gratis engelsk modell på 663 MB til en støttet enhet. Opptak behandles på enheten uten bruksavgifter.",
+      "Trykk på mikrofonen for å diktere. Nedlastingen fortsetter når du lukker vinduet, så lenge Nessie er åpen. På Mac og Windows kan du la andre apper bruke den lokale tjenesten med en tilgangsnøkkel; tjenesten stopper når du avslutter Nessie."
     ]
   },
   "article": {

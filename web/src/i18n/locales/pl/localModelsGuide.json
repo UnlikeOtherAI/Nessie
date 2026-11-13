@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Lokalne dyktowanie po angielsku",
     "text": [
-      "W aplikacji Nessie otwórz Administracja → Modele AI, aby pobrać bezpłatny angielski model o rozmiarze 663 MB na obsługiwane urządzenie. Nagrania są przetwarzane na urządzeniu bez opłat za użytkowanie.",
-      "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie możesz pozwolić innym aplikacjom korzystać z lokalnej usługi za pomocą tokenu dostępu; usługa zatrzymuje się po zamknięciu Nessie."
+      "W aplikacji Nessie otwórz Administracja → Modele AI → Głos i dźwięk, aby pobrać bezpłatny angielski model o rozmiarze 663 MB na obsługiwane urządzenie. Nagrania są przetwarzane na urządzeniu bez opłat za użytkowanie.",
+      "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie możesz pozwolić innym aplikacjom korzystać z lokalnej usługi za pomocą klucza dostępu; usługa zatrzymuje się po zamknięciu Nessie."
     ]
   },
   "article": {

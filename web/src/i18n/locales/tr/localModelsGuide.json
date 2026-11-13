@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Cihazda İngilizce dikte",
     "text": [
-      "Nessie uygulamasında Yönetim → Yapay zekâ modelleri bölümünü açarak desteklenen bir cihaza ücretsiz 663 MB İngilizce modeli indirin. Kayıtlar kullanım ücreti olmadan cihazda işlenir.",
-      "Dikte etmek için mikrofona dokunun. Nessie açık olduğu sürece pencereyi kapatsanız da indirme devam eder. Mac ve Windows’ta erişim belirteciyle diğer uygulamaların yerel hizmeti kullanmasına izin verebilirsiniz; Nessie’den çıktığınızda hizmet durur."
+      "Nessie uygulamasında Yönetim → Yapay zekâ modelleri → Konuşma ve ses bölümünü açarak desteklenen bir cihaza ücretsiz 663 MB İngilizce modeli indirin. Kayıtlar kullanım ücreti olmadan cihazda işlenir.",
+      "Dikte etmek için mikrofona dokunun. Nessie açık olduğu sürece pencereyi kapatsanız da indirme devam eder. Mac ve Windows’ta erişim anahtarıyla diğer uygulamaların yerel hizmeti kullanmasına izin verebilirsiniz; Nessie’den çıktığınızda hizmet durur."
     ]
   },
   "article": {

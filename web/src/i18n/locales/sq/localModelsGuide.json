@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Diktim lokal në anglisht",
     "text": [
-      "Në aplikacionin Nessie, hapni Administrimi → Modelet AI për të shkarkuar një model falas në anglisht prej 663 MB në një pajisje të mbështetur. Regjistrimet përpunohen në pajisje pa tarifa përdorimi.",
-      "Prekni mikrofonin për të diktuar. Shkarkimi vazhdon pas mbylljes së dritares për sa kohë Nessie është e hapur. Në Mac dhe Windows mund t’u lejoni aplikacioneve të tjera të përdorin shërbimin lokal me një token aksesi; shërbimi ndalon kur mbyllni Nessie."
+      "Në aplikacionin Nessie, hapni Administrimi → Modelet AI → Zëri dhe audio për të shkarkuar një model falas në anglisht prej 663 MB në një pajisje të mbështetur. Regjistrimet përpunohen në pajisje pa tarifa përdorimi.",
+      "Prekni mikrofonin për të diktuar. Shkarkimi vazhdon pas mbylljes së dritares për sa kohë Nessie është e hapur. Në Mac dhe Windows mund t’u lejoni aplikacioneve të tjera të përdorin shërbimin lokal me një çelës aksesi; shërbimi ndalon kur mbyllni Nessie."
     ]
   },
   "article": {

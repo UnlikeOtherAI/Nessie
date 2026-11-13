@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Lokāla diktēšana angļu valodā",
     "text": [
-      "Nessie lietotnē atveriet Administrēšana → MI modeļi, lai atbalstītā ierīcē lejupielādētu bezmaksas 663 MB angļu valodas modeli. Ieraksti tiek apstrādāti ierīcē bez lietošanas maksas.",
-      "Pieskarieties mikrofonam, lai diktētu. Aizverot logu, lejupielāde turpinās, kamēr Nessie ir atvērta. Mac un Windows datoros varat ļaut citām lietotnēm izmantot lokālo pakalpojumu ar piekļuves pilnvaru; pakalpojums apstājas, aizverot Nessie."
+      "Nessie lietotnē atveriet Administrēšana → MI modeļi → Balss un audio, lai atbalstītā ierīcē lejupielādētu bezmaksas 663 MB angļu valodas modeli. Ieraksti tiek apstrādāti ierīcē bez lietošanas maksas.",
+      "Pieskarieties mikrofonam, lai diktētu. Aizverot logu, lejupielāde turpinās, kamēr Nessie ir atvērta. Mac un Windows datoros varat ļaut citām lietotnēm izmantot lokālo pakalpojumu ar piekļuves atslēgu; pakalpojums apstājas, aizverot Nessie."
     ]
   },
   "article": {

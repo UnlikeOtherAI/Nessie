@@ -31,7 +31,7 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
   const buttonClass = `admin-button admin-button-secondary${service ? ' justify-self-start' : ''}`
   return (
     <div className="grid gap-3">
-      {!service && status && ['missing', 'error', 'unsupported'].includes(status.phase)
+      {!service && status?.phase === 'unsupported'
         ? <p>{t('child.voice.local.settingsIntro')}</p> : null}
       {status && ['missing', 'error'].includes(status.phase) ? <p>{t('child.voice.local.description')}</p> : null}
       {error || failed ? <p role="alert">{t('child.voice.local.failed')}</p> : null}
@@ -76,7 +76,6 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
 }
 export const LocalDictationSection = () => {
   const { t } = useTranslation('channels')
-  if (!hasLocalDictation()) return null
   return <Section title={t('child.voice.local.title')} description={t('child.voice.local.thisDevice')}>
     <LocalDictationSettings service />
   </Section>
@@ -87,7 +86,7 @@ export const LocalDictationSetup = ({ open, onClose }: { open: boolean; onClose:
   return <Dialog open={open} onClose={onClose} title={t('child.voice.local.title')}>
     <div className="grid gap-4">
       <LocalDictationSettings onClose={onClose} />
-      <button className="admin-button admin-button-secondary" type="button" onClick={() => { onClose(); openRoute('/admin/models') }}>
+      <button className="admin-button admin-button-secondary" type="button" onClick={() => { onClose(); openRoute('/admin/models?tab=audio') }}>
         {t('child.voice.local.openSettings')}
       </button>
     </div>

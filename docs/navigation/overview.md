@@ -107,7 +107,10 @@ that access. The registry and archive action keep their organisation permissions
 Super users also owns Models and levels (`/admin/advanced/models`, with its
 place tab, search and page in the URL) and Model profiles
 (`/admin/advanced/model-profiles`); Admin › AI models (`/admin/models`) keeps
-only where models run, for the organisation and for one team.
+where models run, for the organisation and for one team, in Models. Its
+**Voice and audio** tab (`?tab=audio`, through `useTabParam`) owns this device's
+local dictation download, enable switch and optional desktop sharing. It does
+not depend on organisation/team settings. The microphone setup links to it.
 Danger uses `/admin/advanced/tools?source=danger`; the old standalone route is removed.
 Only admins of the selected team or organisation see its tab.
 Selecting Danger hides the registry controls and makes no registry request.

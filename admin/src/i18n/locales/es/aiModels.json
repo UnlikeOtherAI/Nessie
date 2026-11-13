@@ -277,5 +277,10 @@
     "regionUnknown": "Región desconocida",
     "usedBy": "Lo usan",
     "use": "{{residency}} · {{tier}}"
+  },
+  "tabs": {
+    "label": "Ajustes de modelos de IA",
+    "models": "Modelos",
+    "audio": "Voz y audio"
   }
 }

@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Lokalno narekovanje v angleščini",
     "text": [
-      "V aplikaciji Nessie odprite Upravljanje → Modeli UI in prenesite brezplačni angleški model velikosti 663 MB na podprto napravo. Posnetki se obdelujejo v napravi brez stroškov uporabe.",
-      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z žetonom za dostop; storitev se ustavi, ko zaprete Nessie."
+      "V aplikaciji Nessie odprite Upravljanje → Modeli UI → Govor in zvok in prenesite brezplačni angleški model velikosti 663 MB na podprto napravo. Posnetki se obdelujejo v napravi brez stroškov uporabe.",
+      "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z ključem za dostop; storitev se ustavi, ko zaprete Nessie."
     ]
   },
   "article": {

@@ -1,4 +1,3 @@
-import { LocalDictationSection } from '../../channels/LocalDictationSetup'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { AGENT_MODEL_TIERS, type ModelResidencySettings } from '@nessie/schemas'
 import type { ReactNode } from 'react'
@@ -19,6 +18,7 @@ import { estimateLine } from '../../model-tiers/estimate-copy'
 import { modelTierDescription, modelTierName, residencyName } from '../../model-tiers/tier-copy'
 import { offerRunsOn } from '../../model-tiers/tier-options'
 import { ModelsHelpRail } from './ModelsHelpRail'
+import { ModelsTabs } from './ModelsTabs'
 import {
   ownComputersSentence,
   residencyChoiceOf,
@@ -157,16 +157,13 @@ export const ModelsHome = ({
     >
       <ScreenHeader
         subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
-        tabs={(
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 flex-1">{scopeStrip}</div>
-          </div>
-        )}
         title={pagesT('adminPages.models')}
       />
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
         <PageArrival>
           <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
+            <ModelsTabs />
+            {scopeStrip}
             {notice}
 
             <Section
@@ -240,7 +237,6 @@ export const ModelsHome = ({
                 />
               ) : null}
             </RowList>
-            <LocalDictationSection />
           </div>
         </PageArrival>
       </div>

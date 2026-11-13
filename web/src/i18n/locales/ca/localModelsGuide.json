@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Dictat local en anglès",
     "text": [
-      "A l’aplicació Nessie, obre Administració → Models d’IA per baixar un model gratuït en anglès de 663 MB en un dispositiu compatible. Les gravacions es processen al dispositiu sense costos d’ús.",
-      "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb un testimoni d’accés; el servei s’atura en sortir de Nessie."
+      "A l’aplicació Nessie, obre Administració → Models d’IA → Veu i àudio per baixar un model gratuït en anglès de 663 MB en un dispositiu compatible. Les gravacions es processen al dispositiu sense costos d’ús.",
+      "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb una clau d’accés; el servei s’atura en sortir de Nessie."
     ]
   },
   "article": {

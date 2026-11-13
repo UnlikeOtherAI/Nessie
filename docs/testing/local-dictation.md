@@ -1,17 +1,32 @@
 # Local English dictation
 
-The shared composer microphone and **Admin → AI Models → Local English
-dictation** control one model on the current native installation. These
+The shared composer microphone and **Admin → AI Models → Voice and audio → Local English
+dictation** control one model on the current native installation. The audio tab
+uses `/admin/models?tab=audio` and is independent of organisation/team policy;
+the popup opens it directly. Reload preserves the tab, and switching tabs does
+not stop the native download. Browsers explain that setup needs the native app. These
 settings are device-local, not organisation policy or a second identity store.
 The same settings component is used inside the first-use dialog.
 
 The model is NVIDIA Parakeet Unified English 0.6B, quantized for sherpa-onnx's
 non-streaming NeMo transducer. User-facing copy calls it **Local English
 dictation**. `native/dictation/model.json` pins the conversion revision,
-file sizes and SHA-256 hashes. The 663,043,117-byte download contains weights
-and tokens, never executable code. See the [original model card](https://huggingface.co/nvidia/parakeet-unified-en-0.6b)
+file sizes and SHA-256 hashes. The model's 663,043,117 bytes contain weights
+and tokens, never executable code. The download also includes NVIDIA's licence
+and a `Notice.txt` attribution. See the [original model card](https://huggingface.co/nvidia/parakeet-unified-en-0.6b)
 and [conversion instructions](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-transducer/nemo-transducer-models.html).
 The upstream model uses the NVIDIA Open Model License; sherpa-onnx is Apache-2.0.
+
+Nessie's `nessie-downloads` Cloudflare R2 bucket serves all six pinned files at
+`https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/`.
+That immutable folder also has `manifest.json` and `SHA256SUMS`. The mirror
+preserves the conversion's original bytes and hashes. Both native implementations
+read the same bundled manifest; neither relies on Hugging Face for downloads.
+Publication verifies every public file's complete SHA-256 and size before
+changing the bundled URLs. Future changes use a new versioned folder, never
+overwrite this one. Large files use multipart S3 upload with short-lived
+credentials restricted to this prefix, derived from the existing downloads
+publisher; credentials never enter the app or repository.
 
 ## Ownership and eligibility
 

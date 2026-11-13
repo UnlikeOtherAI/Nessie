@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Miestne diktovanie v angličtine",
     "text": [
-      "V aplikácii Nessie otvorte Správa → Modely AI a stiahnite si bezplatný anglický model s veľkosťou 663 MB na podporované zariadenie. Nahrávky sa spracúvajú v zariadení bez poplatkov za používanie.",
-      "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového tokenu; služba sa zastaví po ukončení Nessie."
+      "V aplikácii Nessie otvorte Správa → Modely AI → Hlas a zvuk a stiahnite si bezplatný anglický model s veľkosťou 663 MB na podporované zariadenie. Nahrávky sa spracúvajú v zariadení bez poplatkov za používanie.",
+      "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového kľúča; služba sa zastaví po ukončení Nessie."
     ]
   },
   "article": {
