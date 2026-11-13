@@ -71,8 +71,8 @@
         "text": "Tieni i documenti del tuo team in una cartella sul tuo computer."
       },
       "hosting": {
-        "title": "Ospitare Nessie da soli",
-        "text": "I clienti enterprise possono eseguire l’intera piattaforma Nessie sui propri server."
+        "title": "Hosting enterprise",
+        "text": "I clienti enterprise possono eseguire l’intera piattaforma Nessie sui propri server, con il nostro supporto."
       }
     }
   },

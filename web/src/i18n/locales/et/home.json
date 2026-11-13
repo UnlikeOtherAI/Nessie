@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Käitage seal, kus teie andmed peavad asuma.",
-        "text": "Ettevõtted saavad majutada Nessie platvormi oma organisatsiooni taristus. Oma arvuti ühendamiseks paigaldage Nessie Computer."
+        "text": "Ettevõtted saavad käitada Nessie platvormi oma organisatsiooni taristus, mille seadistab ja mida toetab meie tiim. Oma arvuti ühendamiseks paigaldage Nessie Computer."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Failid · teie salvestusämber",
           "models": "Mudelid · teie enda AI-kontod"
         },
-        "free": "Tasuta teie organisatsiooni sisekasutuseks"
+        "free": "Seadistab ja toetab Nessie tiim"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Ettevõtetele mõeldud majutus",
-      "text": "Ettevõtted saavad Nessie platvormi juurutada oma taristus. Oma arvuti ühendamiseks paigaldage Nessie Computer.",
-      "cta": "Ettevõtete majutusjuhend"
+      "text": "Ettevõtted saavad käitada Nessie platvormi oma taristus ning me seadistame ja toetame seda koos nendega. Kokkuleppimiseks kirjutage aadressile <email/>. Oma arvuti ühendamiseks paigaldage Nessie Computer.",
+      "cta": "Võtke ühendust ettevõtte majutuse küsimuses"
     },
     "byo": {
       "title": "Võtke oma AI-kontod kaasa",

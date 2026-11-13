@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Vlastiti hosting za poslovne korisnike",
-    "setting": "Vlastiti hosting platforme Nessie namijenjen je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije. Za povezivanje vlastitog računala s Nessiejem instalirajte Nessie Computer. <strong>Gdje radi instanca koju sami hostirate postavka je implementacije, a ne postavka proizvoda.</strong> Put s jednim strojem je Docker Compose stog koji postavljate na stroj po vlastitom izboru. U Terraform stablu za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi slijede regiju koju navedete.",
+    "setting": "Vlastiti hosting platforme Nessie namijenjen je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije; mi je s njima postavljamo i podržavamo, pa nam za dogovor pišite na <email/>. Za povezivanje vlastitog računala s Nessiejem instalirajte Nessie Computer. <strong>Gdje radi instanca koju sami hostirate postavka je implementacije, a ne postavka proizvoda.</strong> Put s jednim strojem je Docker Compose stog koji postavljate na stroj po vlastitom izboru. U Terraform stablu za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi slijede regiju koju navedete.",
     "structure": "Za isto pitanje važna su još dva strukturna detalja. Red čekanja i prijenos u stvarnom vremenu oba su PostgreSQL — na putu nema Redisa ni brokera poruka, pa nema ni trećeg sustava koji bi trebalo smjestiti. A objektna pohrana kompatibilna je sa S3-om i nije vezana uz jednog dobavljača; referentna implementacija pokreće MinIO u kontejneru na privatnoj mreži bez vlastitog ulaza izvana. Dijelovi koji moraju negdje živjeti su baza podataka, objektna pohrana i dva Node servisa, a svi žive tamo gdje ih vi postavite. Kako to postaviti opisano je na <installation>stranici s uputama za instalaciju</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Hostirani proizvod koristi više pružatelja inferencije i među njima bira prema cijeni i kvaliteti. Organizacija će u administraciji moći odabrati koje pružatelje smiju koristiti njezini agenti: samo zapadne, samo europske, samo kineske ili bez preferencije — najučinkovitijeg pružatelja za svaki posao. Instanca koju sami hostirate bira za sebe."
   },
   "yourself": {
-    "title": "Vlastiti hosting mijenja sve ovo",
-    "choices": "Svaka treća strana gore navedena konfiguracijski je izbor na instanci koju sami hostirate. Inferencija se može usmjeriti na bilo koji endpoint kompatibilan s OpenAI-jem, uključujući onaj na vašem vlastitom hardveru. Konektori su isključeni dok ih ne uključite. Prijava putem UnlikeOtherAI podržan je put, a implementacija bez ikakvog davatelja identiteta radi kao jedna nepovezana organizacija s početnim vlasnikom.",
-    "point": "U tome je cijela poanta takvog uređenja: softver je isti, a odluke o tome gdje radi i čemu smije pristupiti pripadaju onome tko ga pokreće. Kako to učiniti opisuje <installation>stranica s uputama za instalaciju</installation>."
+    "title": "Poslovna implementacija mijenja sve ovo",
+    "choices": "Svaka treća strana gore navedena konfiguracijski je izbor u poslovnoj implementaciji. Inferencija se može usmjeriti na bilo koji endpoint kompatibilan s OpenAI-jem, uključujući onaj na vašem vlastitom hardveru. Konektori su isključeni dok ih ne uključite. Prijava putem UnlikeOtherAI podržan je put, a implementacija bez ikakvog davatelja identiteta radi kao jedna nepovezana organizacija s početnim vlasnikom.",
+    "point": "U tome je cijela poanta takvog uređenja: softver je isti, a odluke o tome gdje radi i čemu smije pristupiti pripadaju organizaciji koja ga pokreće. Kako to učiniti opisuje <installation>stranica s uputama za instalaciju</installation>, a na <email/> možete zatražiti da je postavimo za vas."
   }
 }

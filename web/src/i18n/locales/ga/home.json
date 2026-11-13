@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Reáchtáil é san áit ar cheart do shonraí a bheith.",
-        "text": "Is féidir le custaiméirí fiontair ardán Nessie a óstáil ar bhonneagar a n-eagraíochta. Suiteáil Nessie Computer chun do mheaisín féin a nascadh."
+        "text": "Is féidir le custaiméirí fiontair ardán Nessie a rith ar bhonneagar a n-eagraíochta, agus déanann ár bhfoireann é a shocrú agus tacaíocht a thabhairt dó. Suiteáil Nessie Computer chun do mheaisín féin a nascadh."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Comhaid · do chiseán stórála",
           "models": "Samhlacha · do chuntais AI féin"
         },
-        "free": "Saor in aisce d’úsáid inmheánach d’eagraíochta"
+        "free": "Socraithe agus tacaithe ag foireann Nessie"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Óstáil fiontair",
-      "text": "Is féidir le custaiméirí fiontair ardán Nessie a imscaradh ar a mbonneagar féin. Chun do mheaisín féin a nascadh, suiteáil Nessie Computer.",
-      "cta": "Treoir óstála fiontair"
+      "text": "Is féidir le custaiméirí fiontair ardán Nessie a rith ar a mbonneagar féin, agus déanaimid é a shocrú agus tacaíocht a thabhairt dó leo. Scríobh chuig <email/> chun é a eagrú. Chun do mheaisín féin a nascadh, suiteáil Nessie Computer.",
+      "cta": "Déan teagmháil linn faoi óstáil fiontair"
     },
     "byo": {
       "title": "Tabhair do chuntais AI féin leat",

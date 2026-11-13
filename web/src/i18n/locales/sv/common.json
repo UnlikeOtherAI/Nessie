@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Låt ditt team växa med AI-medarbetare",
-    "homeDescription": "Nessie ger ditt team AI-medarbetare med egna e-postadresser och telefonnummer: en säljavdelning som sköter grovjobbet, ett CRM med alla kundkanaler, kampanjer, support på alla språk och digitala medarbetare i programvaran du redan använder. Ett europeiskt alternativ till Slack, med egen drift av plattformen för företagskunder. Installera Nessie Computer för att ansluta din egen dator.",
+    "homeDescription": "Nessie ger ditt team AI-medarbetare med egna e-postadresser och telefonnummer: en säljavdelning som sköter grovjobbet, ett CRM med alla kundkanaler, kampanjer, support på alla språk och digitala medarbetare i programvaran du redan använder. Ett europeiskt alternativ till Slack. Företagskunder kan också köra plattformen på sin egen infrastruktur, med vår support. Installera Nessie Computer för att ansluta din egen dator.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Byggt i EU och datalagring",
       "title": "Byggt i EU, och där dina data finns",
-      "summary": "Var Nessie byggs, var dina data finns och vad du styr när du driftar det själv."
+      "summary": "Var Nessie byggs, var dina data finns och vad en företagsdriftsättning styr."
     },
     "contact": {
       "navLabel": "Kontakt",

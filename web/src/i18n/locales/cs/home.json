@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Provozujte to, kde mají být vaše data.",
-        "text": "Firemní zákazníci mohou hostovat platformu Nessie na infrastruktuře své organizace. Chcete-li připojit vlastní počítač, nainstalujte si Nessie Computer."
+        "text": "Firemní zákazníci mohou provozovat platformu Nessie na infrastruktuře své organizace, kterou pro ně zprovozní a podporuje náš tým. Chcete-li připojit vlastní počítač, nainstalujte si Nessie Computer."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Soubory · vaše úložiště",
           "models": "Modely · vaše vlastní účty AI"
         },
-        "free": "Pro interní potřeby vaší organizace zdarma"
+        "free": "Zprovozní a podporuje tým Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Firemní hosting",
-      "text": "Firemní zákazníci mohou nasadit platformu Nessie na vlastní infrastrukturu. Chcete-li připojit svůj počítač, nainstalujte si Nessie Computer.",
-      "cta": "Průvodce firemním hostingem"
+      "text": "Firemní zákazníci mohou provozovat platformu Nessie na vlastní infrastruktuře; zprovozníme ji a podporujeme společně s nimi. Napište na <email/> a domluvíme se. Chcete-li připojit svůj počítač, nainstalujte si Nessie Computer.",
+      "cta": "Napište nám o firemním hostingu"
     },
     "byo": {
       "title": "Přineste si vlastní účty AI",

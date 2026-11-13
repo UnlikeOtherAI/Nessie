@@ -4834,3 +4834,9 @@ button {
     gap: 4px;
   }
 }
+
+/* The enterprise card's address reads as one of the site's links. */
+.n-price-self p a {
+  color: var(--n-sea);
+  font-weight: 600;
+}
