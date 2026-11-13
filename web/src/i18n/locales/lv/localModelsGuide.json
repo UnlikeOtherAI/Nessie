@@ -203,5 +203,12 @@
       "Modeļa izvēle attiecas uz jūsu privātajiem aģentiem, kas jau izmanto šo savienojumu, tostarp uz jūsu Personal Assistant un Designer izvēlēm. Ja uzdevums izmanto savienojumu, pagaidiet, kamēr tas beigsies, un izvēlieties vēlreiz. Savienojums bez modeļa izvēles saglabā esošās izvēles katram aģentam.",
       "To pašu modeļa vadību atradīsiet sadaļā <strong>Admin</strong> › <strong>Datori</strong>: atveriet datoru un tā ChatGPT plānus. Jūsu konta akreditācijas dati un OpenAI pieprasījumi paliek Nessie Computer, kad Nessie maināt modeli."
     ]
+  },
+  "dictation": {
+    "title": "Lokāla diktēšana angļu valodā",
+    "text": [
+      "Nessie lietotnē atveriet Administrēšana → MI modeļi, lai atbalstītā ierīcē lejupielādētu bezmaksas 663 MB angļu valodas modeli. Ieraksti tiek apstrādāti ierīcē bez lietošanas maksas.",
+      "Pieskarieties mikrofonam, lai diktētu. Aizverot logu, lejupielāde turpinās, kamēr Nessie ir atvērta. Mac un Windows datoros varat ļaut citām lietotnēm izmantot lokālo pakalpojumu ar piekļuves pilnvaru; pakalpojums apstājas, aizverot Nessie."
+    ]
   }
 }

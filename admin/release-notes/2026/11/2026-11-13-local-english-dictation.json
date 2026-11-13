@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Dictate in English on your device",
+  "changes": [
+    "Download a free local English transcription model from the microphone or AI Models on supported native devices. Download progress continues when the popup is closed.",
+    "Mac and Windows can share local transcription with other apps through an optional, token-protected localhost API."
+  ]
+}

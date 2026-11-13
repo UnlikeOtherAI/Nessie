@@ -6,6 +6,13 @@ attention, haptics, the back gesture — and who owns each decision.
 
 ## 10. Native shell contract — **built** (step 9 and the bridge pieces)
 
+### Local English dictation
+
+Native builds advertise `__nessieLocalDictation`. The hosted composer and AI
+Models use the native-owned status/download/enable/transcribe bridge. Desktop
+also owns an opt-in loopback API; phones do not expose a listener. Model
+verification, admission and the API contract are in [local dictation](../testing/local-dictation.md).
+
 ### File export
 
 The shared attachment download action fetches authenticated bytes in the web

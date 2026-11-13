@@ -203,5 +203,12 @@
       "Mudeli valik kehtib sinu privaatsetele agentidele, kes juba seda ühendust kasutavad, sealhulgas sinu Personal Assistanti ja Designeri valikutele. Kui ülesanne kasutab ühendust, oota, kuni see lõpeb, ja vali siis uuesti. Ühendus ilma mudeli valikuta säilitab olemasolevad agendipõhised valikud.",
       "Sama mudeli juhtimise leiad jaotisest <strong>Admin</strong> › <strong>Arvutid</strong>: ava arvuti ja tema ChatGPT paketid. Sinu konto mandaadid ja OpenAI päringud jäävad Nessie Computeri juurde, kui muudad Nessies mudelit."
     ]
+  },
+  "dictation": {
+    "title": "Kohalik ingliskeelne dikteerimine",
+    "text": [
+      "Avage Nessie rakenduses Haldus → AI-mudelid, et laadida toetatud seadmesse tasuta 663 MB ingliskeelne mudel. Salvestisi töödeldakse seadmes ilma kasutustasuta.",
+      "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsutõendiga; teenus peatub Nessie sulgemisel."
+    ]
   }
 }

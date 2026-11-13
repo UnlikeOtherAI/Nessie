@@ -71,6 +71,7 @@ import {
   type LastKnownScreen,
 } from './src/lib/native-shell-layout'
 import type { NativeShellMessage } from './src/lib/native-shell-message'
+import { handleDictationMessage } from './src/lib/local-dictation'
 import { handleNativeShellMessage } from './src/lib/native-shell-message-handler'
 import { applyNativeTabIndexChange } from './src/lib/native-tab-index-change'
 import { nativeVoiceCallStateScript } from './src/lib/native-voice-call'
@@ -329,6 +330,12 @@ const Shell = (): React.JSX.Element => {
       const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
       if (linkShare) void linkSharer.receive(linkShare)
       else runScript(linkShareResultScript(shareId, 'failed'))
+      return
+    }
+    if (msg.type === 'nessie:dictation') {
+      if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+        void handleDictationMessage(msg, runScript)
+      }
       return
     }
     receiveNativeLocale(msg)

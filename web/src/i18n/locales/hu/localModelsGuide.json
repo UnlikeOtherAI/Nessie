@@ -203,5 +203,12 @@
       "A modellválasztás a már ezt a kapcsolatot használó privát ügynökeire vonatkozik, beleértve a saját Személyi asszisztens- és Designer-beállításait is. Ha egy feladat használja a kapcsolatot, várja meg, amíg befejeződik, és válasszon újra. A modellválasztás nélküli kapcsolat megtartja az ügynökönkénti meglévő beállításokat.",
       "Ugyanezt a modellvezérlést megtalálja az <strong>Admin</strong> › <strong>Számítógépek</strong> menüpontban: nyissa meg a számítógépet és annak ChatGPT-csomagjait. A fiókhitelesítő adatai és az OpenAI-kérések a Nessie Computeren maradnak, amikor a modellt a Nessie-ben módosítja."
     ]
+  },
+  "dictation": {
+    "title": "Helyi angol diktálás",
+    "text": [
+      "A Nessie alkalmazásban nyissa meg az Adminisztráció → AI-modellek oldalt, és töltsön le egy ingyenes, 663 MB-os angol modellt egy támogatott eszközre. A felvételek feldolgozása az eszközön történik, használati díj nélkül.",
+      "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson hozzáférési tokennel más alkalmazásoknak is engedélyezheti a helyi szolgáltatást; a szolgáltatás a Nessie bezárásakor leáll."
+    ]
   }
 }

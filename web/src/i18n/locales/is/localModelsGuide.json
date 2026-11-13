@@ -203,5 +203,12 @@
       "Val á líkani gildir um einkaumboðsmenn þína sem nota þessa tengingu nú þegar, þar með talið þitt eigið val fyrir Personal Assistant og Designer. Ef verkefni notar tenginguna skaltu bíða þar til það er búið og velja aftur. Tenging án valins líkans heldur núverandi vali hvers umboðsmanns.",
       "Þú nærð sömu líkanastillingu undir <strong>Stjórnun</strong> › <strong>Tölvur</strong>: opnaðu tölvuna og ChatGPT-áskriftir hennar. Aðgangsupplýsingarnar þínar og beiðnir til OpenAI haldast á Nessie Computer þegar þú breytir líkaninu í Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Staðbundin ensk raddinnsláttur",
+    "text": [
+      "Í Nessie-appinu skaltu opna Stjórnun → Gervigreindarlíkön til að sækja ókeypis enskt líkan, 663 MB, í studd tæki. Upptökur eru unnar í tækinu án notkunargjalda.",
+      "Ýttu á hljóðnemann til að tala inn texta. Niðurhal heldur áfram þegar glugganum er lokað, svo lengi sem Nessie er opið. Á Mac og Windows má leyfa öðrum öppum að nota staðbundnu þjónustuna með aðgangstákni; hún stöðvast þegar Nessie er lokað."
+    ]
   }
 }

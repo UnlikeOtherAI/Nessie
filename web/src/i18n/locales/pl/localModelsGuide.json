@@ -203,5 +203,12 @@
       "Wybór modelu dotyczy twoich prywatnych agentów, które już korzystają z tego połączenia, w tym twoich wyborów dla Personal Assistant i Designer. Jeśli zadanie korzysta z połączenia, poczekaj, aż się zakończy, i wybierz ponownie. Połączenie bez wyboru modelu zachowuje istniejące wybory dla poszczególnych agentów.",
       "Tę samą kontrolę modelu znajdziesz w <strong>Administracja</strong> › <strong>Komputery</strong>: otwórz komputer i jego plany ChatGPT. Dane logowania do twojego konta i żądania do OpenAI pozostają w Nessie Computer, gdy zmienisz model w Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Lokalne dyktowanie po angielsku",
+    "text": [
+      "W aplikacji Nessie otwórz Administracja → Modele AI, aby pobrać bezpłatny angielski model o rozmiarze 663 MB na obsługiwane urządzenie. Nagrania są przetwarzane na urządzeniu bez opłat za użytkowanie.",
+      "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie możesz pozwolić innym aplikacjom korzystać z lokalnej usługi za pomocą tokenu dostępu; usługa zatrzymuje się po zamknięciu Nessie."
+    ]
   }
 }

@@ -37,7 +37,7 @@ pub fn desktop_init_script(platform: &str, admin_origin: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
     format!(
-        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        "window.__nessieLocalDictation = true;\nwindow.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
         serde_json::to_string(admin_origin.trim_end_matches('/'))
             .expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),

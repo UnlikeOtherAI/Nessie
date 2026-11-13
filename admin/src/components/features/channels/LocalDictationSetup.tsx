@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { hasLocalDictation, localDictationRequest, useLocalDictation } from '../../../facades/voice/local-dictation'
+import { isDesktopApp } from '../../../lib/desktop'
+import { Dialog } from '../../shared/Dialog'
+import { Section } from '../../shared/PageBody'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+
+/** Shared by the first microphone tap and AI Models; all state comes from
+ * this native installation, never the selected team's server configuration. */
+export const LocalDictationSettings = ({ service = false }: { service?: boolean }) => {
+  const { t } = useTranslation('channels')
+  const { status, error } = useLocalDictation(true)
+  const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [token, setToken] = useState<string | null>(null)
+  const act = async (action: 'download' | 'enable' | 'service', enabled?: boolean) => {
+    setPending(true); setFailed(false); setToken(null)
+    try { await localDictationRequest({ action, enabled }) }
+    catch { setFailed(true) }
+    finally { setPending(false) }
+  }
+  const reveal = async () => {
+    try {
+      const value = await localDictationRequest({ action: 'token' })
+      if (value && typeof value === 'object' && 'token' in value && typeof value.token === 'string') setToken(value.token)
+    } catch { setFailed(true) }
+  }
+  if (!hasLocalDictation()) return <p>{t('child.voice.local.nativeOnly')}</p>
+  const busy = status?.phase === 'downloading' || status?.phase === 'checking'
+  return (
+    <div className="grid gap-3">
+      <p>{t('child.voice.local.description')}</p>
+      {error || failed || status?.phase === 'error' ? <p role="alert">{t('child.voice.local.failed')}</p> : null}
+      {!status ? <p role="status">{t('child.voice.local.checking')}</p> : null}
+      {status?.phase === 'unsupported' ? <p>{t('child.voice.local.unsupported')}</p> : null}
+      {status && busy ? <div role="status" className="grid gap-2">
+        <label htmlFor="local-dictation-progress">{t(status.phase === 'checking'
+          ? 'child.voice.local.checking' : 'child.voice.local.progress', {
+          percent: Math.floor(status.downloadedBytes / status.totalBytes * 100),
+        })}</label>
+        <progress id="local-dictation-progress" className="w-full" max={status.totalBytes} value={status.downloadedBytes} />
+        <p className="text-sm text-[color:var(--tx2)]">{t('child.voice.local.keepDownloading')}</p>
+      </div> : null}
+      {status && ['missing', 'error'].includes(status.phase) ? <button className="admin-button-primary" disabled={pending}
+        onClick={() => void act('download')} type="button">{t('child.voice.local.download')}</button> : null}
+      {status?.phase === 'ready' ? <>
+        <p role="status">{t(status.enabled ? 'child.voice.local.ready' : 'child.voice.local.disabled')}</p>
+        <button className="admin-button" disabled={pending} onClick={() => void act('enable', !status.enabled)}
+          type="button">{t(status.enabled ? 'child.voice.local.disable' : 'child.voice.local.enable')}</button>
+        {service && isDesktopApp() ? <div className="grid gap-2">
+          <p>{t('child.voice.local.serviceDescription')}</p>
+          <button className="admin-button" disabled={pending || !status.enabled}
+            onClick={() => void act('service', !status.serviceUrl)} type="button">
+            {t(status.serviceUrl ? 'child.voice.local.stopService' : 'child.voice.local.startService')}
+          </button>
+          {status.serviceUrl ? <>
+            <code className="break-all text-sm">{status.serviceUrl}</code>
+            <button className="admin-button" onClick={() => void reveal()} type="button">{t('child.voice.local.showToken')}</button>
+            {token ? <code className="break-all text-sm" data-private="true" data-sentry-mask>{token}</code> : null}
+          </> : null}
+        </div> : null}
+      </> : null}
+    </div>
+  )
+}
+export const LocalDictationSection = () => {
+  const { t } = useTranslation('channels')
+  if (!hasLocalDictation()) return null
+  return <Section title={t('child.voice.local.title')} description={t('child.voice.local.thisDevice')}>
+    <LocalDictationSettings service />
+  </Section>
+}
+export const LocalDictationSetup = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+  const { t } = useTranslation('channels')
+  const openRoute = useOpenRoute()
+  return <Dialog open={open} onClose={onClose} title={t('child.voice.local.title')}>
+    <div className="grid gap-4">
+      <p>{t('child.voice.local.settingsIntro')}</p>
+      <LocalDictationSettings />
+      <button className="admin-button" type="button" onClick={() => { onClose(); openRoute('/admin/models') }}>
+        {t('child.voice.local.openSettings')}
+      </button>
+    </div>
+  </Dialog>
+}

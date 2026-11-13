@@ -203,5 +203,12 @@
       "Die Modellwahl gilt für Ihre privaten Agents, die diese Verbindung bereits nutzen, einschließlich Ihrer eigenen Wahl für Personal Assistant und Designer. Wenn gerade eine Aufgabe die Verbindung nutzt, warten Sie, bis sie fertig ist, und wählen Sie dann erneut. Eine Verbindung ohne Modellwahl behält die bestehenden Wahlen der einzelnen Agents.",
       "Dieselbe Modellsteuerung erreichen Sie unter <strong>Verwaltung</strong> › <strong>Computer</strong>: Öffnen Sie den Computer und seine ChatGPT-Tarife. Ihre Kontozugangsdaten und die Anfragen an OpenAI bleiben auf Nessie Computer, wenn Sie das Modell in Nessie ändern."
     ]
+  },
+  "dictation": {
+    "title": "Lokale englische Transkription",
+    "text": [
+      "Verwalten Sie Diktate unter KI-Modelle oder laden Sie ein kostenloses englisches Modell für dieses Gerät herunter. Diktieren Sie auf Englisch ohne Nutzungsgebühren. Laden Sie einmalig 663 MB herunter; das Modell läuft auf diesem Gerät und Ihre Aufnahme bleibt hier. Nur auf diesem Gerät. Diese Einstellungen ändern die Modelle Ihres Teams nicht.",
+      "Sie können dieses Fenster schließen. Der Download läuft weiter, solange Nessie geöffnet ist. Bereit für englische Diktate. Tippen Sie zum Starten auf das Mikrofon. Erlauben Sie anderen Apps auf diesem Computer, Audio zu transkribieren. Der Dienst benötigt ein Zugriffstoken und endet beim Beenden von Nessie. Beim Einschalten wird ein neues Token erstellt."
+    ]
   }
 }

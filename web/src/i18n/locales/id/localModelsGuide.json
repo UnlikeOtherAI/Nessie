@@ -203,5 +203,12 @@
       "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Designer Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada.",
       "Kontrol model yang sama juga ada di <strong>Admin</strong> › <strong>Komputer</strong>: buka komputer dan paket ChatGPT-nya. Kredensial akun Anda dan permintaan ke OpenAI tetap berada di Nessie Computer saat Anda mengubah model di Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dikte bahasa Inggris lokal",
+    "text": [
+      "Di aplikasi Nessie, buka Administrasi → Model AI untuk mengunduh model bahasa Inggris gratis sebesar 663 MB pada perangkat yang didukung. Rekaman diproses di perangkat tanpa biaya penggunaan.",
+      "Ketuk mikrofon untuk mendikte. Unduhan terus berjalan setelah jendela ditutup selama Nessie masih terbuka. Di Mac dan Windows, Anda dapat mengizinkan aplikasi lain memakai layanan lokal dengan token akses; layanan berhenti saat Anda menutup Nessie."
+    ]
   }
 }

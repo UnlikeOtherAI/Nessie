@@ -203,5 +203,12 @@
       "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Designer choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
       "You can reach the same model control from <strong>Admin</strong> › <strong>Computers</strong>: open the computer and its ChatGPT plans. Your account credentials and OpenAI requests remain on Nessie Computer when you change the model in Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Local English transcription",
+    "text": [
+      "Manage dictation in AI Models, or download a free English model for this device. Dictate in English without usage fees. Download 663 MB once; the model runs on this device and your recording stays here. On this device only. These settings do not change your team’s models.",
+      "You can close this window. The download continues while Nessie is open. Ready for English dictation. Tap the microphone to start. Let other apps on this computer transcribe audio. The service requires an access token and stops when you quit Nessie. Turning it on creates a new token."
+    ]
   }
 }

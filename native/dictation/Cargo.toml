@@ -1,0 +1,17 @@
+[package]
+name = "nessie-dictation"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+rand_core = { version = "0.6", features = ["getrandom"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sherpa-onnx = "=2.0.1"
+sysinfo = "0.37"
+axum = "0.8"
+tokio = { version = "1", features = ["rt", "net", "sync", "time"] }

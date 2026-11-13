@@ -1,0 +1,128 @@
+import { totalMemory, supportedCpuArchitectures } from 'expo-device'
+import { Directory, File, Paths } from 'expo-file-system'
+import { createDownloadResumable } from 'expo-file-system/legacy'
+import { sha256 } from '@noble/hashes/sha2.js'
+import { createSTT, type SttEngine } from 'react-native-sherpa-onnx/stt'
+import { toByteArray } from 'base64-js'
+import model from '../../../native/dictation/model.json'
+import type { DictationRequest, DictationStatus } from '../../../native/dictation/contract'
+
+const directory = new Directory(Paths.document, 'dictation', model.id)
+const eligible = (totalMemory ?? 0) >= model.minimumMemoryBytes
+  && supportedCpuArchitectures?.some((cpu) => ['arm64-v8a', 'arm64', 'x86_64'].includes(cpu)) === true
+let status: DictationStatus = {
+  phase: eligible ? 'missing' : 'unsupported', downloadedBytes: 0,
+  totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0),
+  enabled: false, error: null, serviceUrl: null,
+}
+let engine: SttEngine | null = null
+let initialization: Promise<void> | null = null
+let transcribing = false
+
+const verified = async (file: File, expected: typeof model.files[number]): Promise<boolean> => {
+  if (!file.exists || file.size !== expected.bytes) return false
+  const hash = sha256.create()
+  const handle = file.open()
+  try {
+    while ((handle.offset ?? 0) < expected.bytes) {
+      hash.update(handle.readBytes(256 * 1024))
+      // Let download progress/bridge messages through between bounded reads.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0))
+    }
+  } finally { handle.close() }
+  return Array.from(hash.digest(), (byte) => byte.toString(16).padStart(2, '0')).join('') === expected.sha256
+}
+const load = async () => {
+  engine = await createSTT({
+    modelPath: { type: 'file', path: directory.uri.replace(/^file:\/\//u, '') },
+    modelType: 'nemo_transducer', preferInt8: true, numThreads: 2, provider: 'cpu', debug: false,
+  })
+  new File(directory, 'installed').write('1')
+  status = { ...status, phase: 'ready', enabled: !new File(directory, 'disabled').exists,
+    downloadedBytes: status.totalBytes, error: null }
+}
+const fail = () => { status = { ...status, phase: 'error', enabled: false, error: 'runtime' } }
+const initialize = async () => {
+  if (!eligible || !new File(directory, 'installed').exists) return
+  status = { ...status, phase: 'checking' }
+  try {
+    for (const entry of model.files) {
+      if (!await verified(new File(directory, entry.name), entry)) throw new Error('integrity')
+    }
+    await load()
+  } catch { fail() }
+}
+const download = async () => {
+  try {
+    directory.create({ intermediates: true, idempotent: true })
+    if (Paths.availableDiskSpace < model.requiredFreeBytes) throw new Error('storage')
+    let completed = 0
+    for (const entry of model.files) {
+      const file = new File(directory, entry.name)
+      if (!await verified(file, entry)) {
+        const partial = new File(directory, `${entry.name}.partial`)
+        if (partial.exists) partial.delete()
+        const transfer = createDownloadResumable(entry.url, partial.uri, {}, (progress) => {
+          status = { ...status, downloadedBytes: completed + Math.min(entry.bytes, progress.totalBytesWritten) }
+        })
+        const result = await transfer.downloadAsync()
+        if (!result || result.status !== 200 || !await verified(partial, entry)) {
+          if (partial.exists) partial.delete()
+          throw new Error('download')
+        }
+        if (file.exists) file.delete()
+        partial.move(file)
+      }
+      completed += entry.bytes
+      status = { ...status, downloadedBytes: completed }
+    }
+    status = { ...status, phase: 'checking' }
+    await load()
+  } catch { fail() }
+}
+
+/** Module lifetime, outside the WebView and every popup/component. */
+export const localDictation = async (request: DictationRequest): Promise<unknown> => {
+  initialization ??= initialize()
+  // Status must remain readable while validation is running.
+  if (request.action === 'status') return { ...status }
+  await initialization
+  if (request.action === 'download') {
+    if (!eligible) throw new Error('unsupported')
+    if (!['ready', 'downloading', 'checking'].includes(status.phase)) {
+      status = { ...status, phase: 'downloading', downloadedBytes: 0, error: null }
+      void download()
+    }
+  } else if (request.action === 'enable') {
+    if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
+    const flag = new File(directory, 'disabled')
+    if (request.enabled) { if (flag.exists) flag.delete() }
+    else flag.write('1')
+    status = { ...status, enabled: request.enabled }
+  } else if (request.action === 'transcribe') {
+    if (!status.enabled || !engine || transcribing) throw new Error('not_ready')
+    const audio = request.audioBase64
+    if (!audio || audio.length > 2_346_668) throw new Error('audio')
+    const bytes = toByteArray(audio)
+    if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
+    transcribing = true
+    try {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+      const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
+      const result = await engine.transcribeSamples(samples, 16000)
+      return { transcript: result.text }
+    } finally { transcribing = false }
+  } else throw new Error('request')
+  return { ...status }
+}
+
+export const handleDictationMessage = async (value: unknown, runScript: (script: string) => void) => {
+  if (!value || typeof value !== 'object') return
+  const message = value as Record<string, unknown>
+  if (message.type !== 'nessie:dictation' || typeof message.id !== 'string' || message.id.length > 64) return
+  if (!['status', 'download', 'enable', 'transcribe'].includes(String(message.action))) return
+  let result: unknown
+  try { result = { id: message.id, value: await localDictation(message as unknown as DictationRequest) } }
+  catch { result = { id: message.id, error: 'runtime' } }
+  runScript(`window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail: ${JSON.stringify(result)} }));`)
+}

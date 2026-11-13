@@ -203,5 +203,12 @@
       "Alegerea modelului se aplică agenților dvs. privați care folosesc deja această conexiune, inclusiv alegerile proprii pentru Asistentul personal și Designer. Dacă o sarcină folosește conexiunea, așteptați să se termine și alegeți din nou. O conexiune fără alegere de model păstrează alegerile existente pentru fiecare agent.",
       "Același control de model îl găsiți la <strong>Admin</strong> › <strong>Computere</strong>: deschideți computerul și planurile sale ChatGPT. Datele contului dvs. și cererile către OpenAI rămân la Nessie Computer când schimbați modelul în Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dictare locală în engleză",
+    "text": [
+      "În aplicația Nessie, deschideți Administrare → Modele AI pentru a descărca un model gratuit în engleză de 663 MB pe un dispozitiv compatibil. Înregistrările sunt procesate pe dispozitiv fără taxe de utilizare.",
+      "Atingeți microfonul pentru a dicta. Descărcarea continuă după închiderea ferestrei cât timp Nessie este deschisă. Pe Mac și Windows puteți permite altor aplicații să folosească serviciul local cu un token de acces; serviciul se oprește când închideți Nessie."
+    ]
   }
 }
