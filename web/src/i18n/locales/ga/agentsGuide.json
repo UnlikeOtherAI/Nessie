@@ -85,6 +85,7 @@
     "items": [
       "<strong>Cé a fhéadfaidh é a úsáid</strong> — an gníomhaire príobháideach nó comhroinnte leis an bhfoireann, agus cé is úinéir dó.",
       "<strong>Uirlisí agus aipeanna</strong> — uirlisí Nessie féin, mar chuardach gréasáin, doiciméid agus ticéid, agus na haipeanna a nasc d’fhoireann.",
+      "<strong>Seisiúin ríomhchláraithe</strong> — ceadanna ar leith chun seisiúin a léamh agus a rialú. Ní chuireann cead oibríocht nach dtacaítear léi ar fáil.",
       "<strong>Brabhsálaí sa scamall</strong> — ligeann sé don ghníomhaire láithreáin ghréasáin a úsáid i mbrabhsálaí na foirne. Casann úinéir nó riarthóir na heagraíochta air. Féach <browsers>gníomhairí a úsáideann brabhsálaithe</browsers>.",
       "<strong>Ríomhphost</strong> — tugann sé seoladh ríomhphoist dá chuid féin don ghníomhaire.",
       "<strong>Ríomhairí, aipeanna agus taighde</strong> — cé na ríomhairí ar féidir leis oibriú orthu roghnaítear é ar chluaisín <strong>Gníomhairí</strong> gach ríomhaire; cé na haipeanna ceangailte ar <strong>Gníomhairí a bhfuil rochtain acu</strong> gach aipe; agus taighde ar leathanach na seirbhíse taighde. Nascann gach líne leis an áit sin."

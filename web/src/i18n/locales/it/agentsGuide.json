@@ -85,6 +85,7 @@
     "items": [
       "<strong>Chi può usarlo</strong> — se l’agente è privato o condiviso con il team, e chi ne è proprietario.",
       "<strong>Strumenti e app</strong> — gli strumenti di Nessie, come la ricerca web, i documenti e i ticket, e le app che il tuo team ha collegato.",
+      "<strong>Sessioni di programmazione</strong> — autorizzazioni separate per leggere e controllare le sessioni. Attivare un’autorizzazione non rende disponibile un’operazione non supportata.",
       "<strong>Browser nel cloud</strong> — permette all’agente di usare siti web nel browser del team. Un proprietario o amministratore dell’organizzazione lo attiva. Vedi <browsers>agenti con browser</browsers>.",
       "<strong>Email</strong> — assegna all’agente un proprio indirizzo email.",
       "<strong>Computer, app e ricerca</strong> — i computer su cui può lavorare si scelgono nella scheda <strong>Agenti</strong> di ciascun computer, le app collegate nella voce <strong>Agenti con accesso</strong> di ciascuna app, e la ricerca nella pagina del servizio di ricerca. Ogni riga porta direttamente lì."

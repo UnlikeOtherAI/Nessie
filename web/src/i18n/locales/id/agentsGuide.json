@@ -85,6 +85,7 @@
     "items": [
       "<strong>Siapa yang boleh menggunakannya</strong> — apakah agen bersifat pribadi atau dibagikan dengan tim, dan siapa pemiliknya.",
       "<strong>Alat dan aplikasi</strong> — alat Nessie sendiri, seperti pencarian web, dokumen, dan tiket, serta aplikasi yang telah dihubungkan tim Anda.",
+      "<strong>Sesi pemrograman</strong> — izin terpisah untuk membaca dan mengendalikan sesi. Mengaktifkan izin tidak membuat operasi yang tidak didukung menjadi tersedia.",
       "<strong>Peramban cloud</strong> — membiarkan agen menggunakan situs web di peramban tim. Pemilik atau admin organisasi yang mengaktifkannya. Lihat <browsers>agen dengan peramban</browsers>.",
       "<strong>Email</strong> — memberi agen alamat email sendiri.",
       "<strong>Komputer, aplikasi, dan riset</strong> — komputer mana yang boleh dikerjakannya dipilih di tab <strong>Agen</strong> pada setiap komputer, aplikasi terhubung mana di <strong>Agen dengan akses</strong> pada setiap aplikasi, dan riset di halaman layanan riset. Setiap baris menautkan ke sana."

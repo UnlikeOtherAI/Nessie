@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kimin kullanabileceği</strong> — ajanın özel mi yoksa ekiple paylaşılan mı olduğu ve sahibinin kim olduğu.",
       "<strong>Araçlar ve uygulamalar</strong> — web araması, belgeler ve görevler gibi Nessie’nin kendi araçları ile ekibinizin bağladığı uygulamalar.",
+      "<strong>Kodlama oturumları</strong> — oturumları okumak ve kontrol etmek için ayrı izinler. Bir izni açmak, desteklenmeyen bir işlemi kullanılabilir hâle getirmez.",
       "<strong>Bulut tarayıcısı</strong> — ajanın ekibin tarayıcısındaki web sitelerini kullanmasını sağlar. Bir kuruluş sahibi ya da yöneticisi açar. Bkz. <browsers>tarayıcılı ajanlar</browsers>.",
       "<strong>E-posta</strong> — ajana kendi e-posta adresini verir.",
       "<strong>Bilgisayarlar, uygulamalar ve araştırma</strong> — üzerinde çalışabileceği bilgisayarlar her bilgisayarın <strong>Ajanlar</strong> sekmesinde, bağlı uygulamalar her uygulamanın <strong>Erişimi olan ajanlar</strong> bölümünde, araştırma ise araştırma hizmetinin sayfasında seçilir. Her satır oraya bağlanır."

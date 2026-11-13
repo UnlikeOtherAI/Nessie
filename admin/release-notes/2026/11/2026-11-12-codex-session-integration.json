@@ -6,7 +6,8 @@
     "Codex sessions can resume after idle shutdown, accept an early interrupt and close reliably.",
     "Owners of previously connected computers can confirm a matching account to enable new coding sessions. Retained history keeps its separate ownership checks.",
     "Long session titles no longer hide other sessions on the computer.",
-    "Windows session controls no longer stall while requesting execution authorization."
+    "Windows session controls no longer stall while requesting execution authorization.",
+    "Coding-session permissions have their own group in an agent’s Access settings."
   ],
   "pullRequest": 1670
 }

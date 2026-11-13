@@ -85,6 +85,7 @@
     "items": [
       "<strong>Ki használhatja</strong> — az ügynök privát-e vagy megosztott a csapattal, és kié.",
       "<strong>Eszközök és alkalmazások</strong> — a Nessie saját eszközei, például a webes keresés, a dokumentumok és a jegyek, valamint a csapata által csatlakoztatott alkalmazások.",
+      "<strong>Programozási munkamenetek</strong> — külön jogosultságok a munkamenetek olvasásához és vezérléséhez. Egy jogosultság engedélyezése nem tesz elérhetővé egy nem támogatott műveletet.",
       "<strong>Felhőböngésző</strong> — lehetővé teszi, hogy az ügynök a csapat böngészőjében használjon weboldalakat. Szervezeti tulajdonos vagy adminisztrátor kapcsolja be. Lásd: <browsers>böngészőt használó ügynökök</browsers>.",
       "<strong>E-mail</strong> — saját e-mail-címet ad az ügynöknek.",
       "<strong>Számítógépek, alkalmazások és kutatás</strong> — hogy mely számítógépeken dolgozhat, azt minden számítógép <strong>Ügynökök</strong> lapján választja ki, a csatlakoztatott alkalmazásokét azok <strong>Hozzáféréssel rendelkező ügynökök</strong> részében, a kutatásét pedig a kutatási szolgáltatás oldalán. Minden sor oda hivatkozik."

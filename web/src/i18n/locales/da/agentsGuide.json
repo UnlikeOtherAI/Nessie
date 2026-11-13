@@ -85,6 +85,7 @@
     "items": [
       "<strong>Hvem der må bruge den</strong> — om agenten er privat eller delt med teamet, og hvem der ejer den.",
       "<strong>Værktøjer og apps</strong> — Nessies egne værktøjer, fx webøgning, dokumenter og tickets, og de apps, dit team har forbundet.",
+      "<strong>Kodningssessioner</strong> — separate tilladelser til at læse og styre sessioner. En tilladelse gør ikke en ikke-understøttet handling tilgængelig.",
       "<strong>Cloudbrowser</strong> — lader agenten bruge websites i teamets browser. En organisationsejer eller administrator slår den til. Se <browsers>agenter med browsere</browsers>.",
       "<strong>Mail</strong> — giver agenten en egen mailadresse.",
       "<strong>Computere, apps og research</strong> — hvilke computere den må arbejde på, vælges på hver computers fane <strong>Agenter</strong>, hvilke tilsluttede apps på hver apps <strong>Agenter med adgang</strong>, og research på researchtjenestens side. Hver linje linker dertil."

@@ -29,6 +29,11 @@ file is the rule**.
   (`ToolPicker`, `readOnly` for a viewer who cannot change a tool); the
   separate read-only renderer that used to exist had drifted to its own
   grouping, its own cards and no search at all.
+- **`coding-sessions` holds the protected coding-session permissions.**
+  The agent’s Advanced → Access picker separates these from computer pairing
+  and local programs in `executors`. Read, execute and named-operation grants
+  remain independent, and the group stays in `EFFECTFUL_TOOL_CATEGORY_IDS`.
+  Categorisation grants no source authority or runtime availability.
 - **`clients` and `social` are Clients' two categories.** `clients_list`,
   `clients_read`, `clients_reply` and `clients_handover` answer customers'
   private messages; `social_comments_list`, `social_comment_reply` and
