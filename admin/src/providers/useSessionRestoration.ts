@@ -19,7 +19,7 @@ type UseSessionRestorationInput = {
   ambientRefreshGate: AmbientRefreshGateHost
   readSessionCredential: () => SessionCredentialSnapshot
   refreshSessionFor: (expected: SessionCredentialSnapshot) => Promise<void>
-  startupRestore?: () => Promise<void>
+  startupRestore?: { restore: () => Promise<void>; canRestoreAutomatically: () => boolean }
   onStartupSettled?: () => void
 }
 
@@ -64,17 +64,18 @@ export const useSessionRestoration = ({
     let retryTimer: ReturnType<typeof setTimeout> | null = null
     let rateLimitedUntil = 0
     let attempt = 0
+    const ownsStartupRestore = (): boolean => !cancelled && (startupRestore?.canRestoreAutomatically() ?? true)
 
     const restoreSession = async (): Promise<void> => {
-      if (cancelled || restoring || (!startupRestore && ambientRefreshGate.isBlocked())) return
+      if (!ownsStartupRestore() || restoring || (!startupRestore && ambientRefreshGate.isBlocked())) return
       restoring = true
       try {
-        if (startupRestore) await startupRestore()
+        if (startupRestore) await startupRestore.restore()
         else await refreshSessionFor(expected)
         attempt = 0
-        if (!cancelled) onStartupSettled?.()
+        if (ownsStartupRestore()) onStartupSettled?.()
       } catch (error) {
-        if (cancelled) return
+        if (!ownsStartupRestore()) return
         const delay = restorationRetryDelay(attempt, error)
         rateLimitedUntil = error instanceof AuthSessionApiError && error.status === 429
           ? Date.now() + delay : 0
@@ -86,7 +87,7 @@ export const useSessionRestoration = ({
     }
 
     const retryWhenOnline = (): void => {
-      if (Date.now() < rateLimitedUntil) return
+      if (!ownsStartupRestore() || Date.now() < rateLimitedUntil) return
       if (retryTimer) {
         clearTimeout(retryTimer)
         retryTimer = null

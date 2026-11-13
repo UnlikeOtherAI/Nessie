@@ -579,6 +579,10 @@ records where it sits on the layer scale.
   It honors Retry-After, keeps ambient accounts fenced and rejects late responses.
   Cancellation also covers canonical renewal lookup and body reads; a retired
   lookup cannot redirect, and repeated retries can replace a stalled lookup.
+  Explicit retry takes ownership before cancelling the automatic attempt. Its
+  retired timers and online events cannot restart canonical navigation; an early
+  click during Retry-After keeps the scheduled attempt. Once navigation starts,
+  further renewal requires another explicit retry, which remains available.
   Invalid or expired proofs fail closed and expose ordinary sign-in at the same
   destination; throttled handoffs use the existing canonical proof-renewal path.
   Other waits reload. The gates' 30-second refusal keeps the same incoming-entry

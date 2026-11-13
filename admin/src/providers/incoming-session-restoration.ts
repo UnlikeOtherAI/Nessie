@@ -45,6 +45,7 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
   let retryAt = 0
   let throttled = false
   let pending = true
+  let automatic = true
   const restore = (host: RestoreHost): Promise<void> => {
     if (!pending) return Promise.resolve()
     if (inFlight) return inFlight
@@ -60,6 +61,8 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
       try {
         if (throttled && incoming.kind === 'handoff') {
           await renewTenantHandoff(incoming.cleanPath, attempt.signal)
+          // Navigation may take time or be blocked. Only an explicit retry may replace it.
+          automatic = false
           return
         }
         await host.onConsumed(incoming.cleanPath)
@@ -92,9 +95,14 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
   }
   return {
     isPending: (): boolean => pending,
-    restore,
+    canRestoreAutomatically: (): boolean => automatic,
+    restore: (host: RestoreHost): Promise<void> => automatic ? restore(host) : Promise.resolve(),
     /** Cancel only this transport; drain its coordinator operation before retrying the same entry. */
     retry: async (host: RestoreHost): Promise<void> => {
+      // An early click must not retire the scheduled post-cooldown attempt.
+      if (Date.now() < retryAt) return restore(host)
+      // Retire automatic ownership before abort can reach its retry scheduler.
+      automatic = false
       controller?.abort()
       await inFlight?.catch(() => undefined)
       await restore(host)
