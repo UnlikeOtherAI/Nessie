@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Local English transcription",
     "text": [
-      "Manage dictation in AI Models, or download a free English model for this device. Dictate in English without usage fees. Download 663 MB once; the model runs on this device and your recording stays here. On this device only. These settings do not change your team’s models.",
-      "You can close this window. The download continues while Nessie is open. Ready for English dictation. Tap the microphone to start. Let other apps on this computer transcribe audio. The service requires an access token and stops when you quit Nessie. Turning it on creates a new token."
+      "In the Nessie app, open Admin → AI Models to download the free 663 MB English model on a supported device. Recordings are processed on your device without usage fees.",
+      "Tap the microphone to dictate. Closing the popup does not stop the download while Nessie is open. On Mac and Windows, Allow other apps starts a local transcription service. Give your other app the address and access token shown here. The service stops when you quit Nessie."
     ]
   }
 }

@@ -207,8 +207,8 @@
   "dictation": {
     "title": "Lokale englische Transkription",
     "text": [
-      "Verwalten Sie Diktate unter KI-Modelle oder laden Sie ein kostenloses englisches Modell für dieses Gerät herunter. Diktieren Sie auf Englisch ohne Nutzungsgebühren. Laden Sie einmalig 663 MB herunter; das Modell läuft auf diesem Gerät und Ihre Aufnahme bleibt hier. Nur auf diesem Gerät. Diese Einstellungen ändern die Modelle Ihres Teams nicht.",
-      "Sie können dieses Fenster schließen. Der Download läuft weiter, solange Nessie geöffnet ist. Bereit für englische Diktate. Tippen Sie zum Starten auf das Mikrofon. Erlauben Sie anderen Apps auf diesem Computer, Audio zu transkribieren. Der Dienst benötigt ein Zugriffstoken und endet beim Beenden von Nessie. Beim Einschalten wird ein neues Token erstellt."
+      "Öffne in der Nessie-App Verwaltung → KI-Modelle, um das kostenlose englische Modell mit 663 MB auf ein unterstütztes Gerät herunterzuladen. Aufnahmen werden ohne Nutzungsgebühren auf deinem Gerät verarbeitet.",
+      "Tippe zum Diktieren auf das Mikrofon. Der Download läuft nach dem Schließen des Fensters weiter, solange Nessie geöffnet ist. Auf Mac und Windows startet Andere Apps zulassen einen lokalen Transkriptionsdienst. Gib der anderen App die angezeigte Adresse und das Zugriffstoken. Der Dienst endet, wenn du Nessie beendest."
     ]
   }
 }

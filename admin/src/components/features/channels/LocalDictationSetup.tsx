@@ -30,7 +30,7 @@ export const LocalDictationSettings = ({ service = false }: { service?: boolean 
   const busy = status?.phase === 'downloading' || status?.phase === 'checking'
   return (
     <div className="grid gap-3">
-      <p>{t('child.voice.local.description')}</p>
+      {status && status.phase !== 'unsupported' ? <p>{t('child.voice.local.description')}</p> : null}
       {error || failed || status?.phase === 'error' ? <p role="alert">{t('child.voice.local.failed')}</p> : null}
       {!status ? <p role="status">{t('child.voice.local.checking')}</p> : null}
       {status?.phase === 'unsupported' ? <p>{t('child.voice.local.unsupported')}</p> : null}

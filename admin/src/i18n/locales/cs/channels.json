@@ -887,7 +887,7 @@
         "disabled": "Místní diktování je vypnuté.",
         "disable": "Vypnout místní diktování",
         "enable": "Používat místní diktování",
-        "settingsIntro": "Diktování můžete spravovat v Modelech AI nebo si stáhnout bezplatný anglický model pro toto zařízení.",
+        "settingsIntro": "Model pro diktování si vyberete v sekci AI modely.",
         "openSettings": "Otevřít Modely AI",
         "serviceDescription": "Umožněte dalším aplikacím na tomto počítači přepisovat zvuk. Služba vyžaduje přístupový token a po ukončení Nessie se zastaví. Zapnutím vytvoříte nový token.",
         "startService": "Povolit dalším aplikacím",

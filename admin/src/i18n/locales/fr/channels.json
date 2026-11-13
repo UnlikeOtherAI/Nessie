@@ -885,7 +885,7 @@
         "disabled": "La dictée locale est désactivée.",
         "disable": "Désactiver la dictée locale",
         "enable": "Utiliser la dictée locale",
-        "settingsIntro": "Gérez la dictée dans Modèles IA ou téléchargez un modèle anglais gratuit pour cet appareil.",
+        "settingsIntro": "Choisissez un modèle de dictée dans Modèles d’IA.",
         "openSettings": "Ouvrir Modèles IA",
         "serviceDescription": "Autorisez les autres applications de cet ordinateur à transcrire du son. Le service nécessite un jeton d’accès et s’arrête lorsque vous quittez Nessie. Son activation crée un nouveau jeton.",
         "startService": "Autoriser les autres applications",
