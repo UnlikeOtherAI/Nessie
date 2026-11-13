@@ -1,3 +1,4 @@
+import { DictationComposerFixture, installDictationFixture } from './dictation-fixture'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -223,7 +224,7 @@ const Fixture = () => {
     />
   )
 
-  const main = page === 'plan' ? (
+  const main = page === 'dictation' ? <DictationComposerFixture /> : page === 'plan' ? (
     <PlanFixture {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })} />
   ) : page === 'profiles' ? (
     <ModelProfilesScreen
@@ -291,6 +292,7 @@ const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('AI models fixture root is missing.')
 document.documentElement.dataset.theme = new URLSearchParams(window.location.search).get('theme') ?? 'nessie'
+installDictationFixture()
 void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>
