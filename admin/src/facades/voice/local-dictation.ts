@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { isDesktopApp } from '../../lib/desktop'
-import { isDictationStatus, type DictationRequest, type DictationStatus } from '../../../../../native/dictation/contract'
+import { isDictationStatus, type DictationRequest, type DictationStatus } from '../../../../native/dictation/contract'
 
-export type { DictationStatus } from '../../../../../native/dictation/contract'
+export type { DictationStatus } from '../../../../native/dictation/contract'
 const EVENT = 'nessie:dictation-result'
 type BridgeWindow = Window & {
   __nessieLocalDictation?: boolean
