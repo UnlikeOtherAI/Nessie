@@ -69,7 +69,8 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
  * "Not ready yet." Rendered by a gate in place of what it guards; it draws
  * nothing itself. `identity` names the team being opened when this wait knows
  * it, `wordless` keeps the status line unfilled, and `actions` is the way out
- * the card offers once the wait has run long.
+ * the card offers once the wait has run long, in place of the reload it
+ * offers a wait that has none.
  */
 export const EntryHold = ({ identity = null, wordless = false, actions }: HoldOptions) => {
   const store = useContext(EntryStageContext)

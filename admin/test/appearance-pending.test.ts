@@ -91,12 +91,13 @@ test('a stalled restoration on a tenant address offers the tenant sign-in once i
   } finally { await page.close() }
 })
 
-test('an arriving entry that is still being redeemed is offered no sign-in, however long it takes', async () => {
+test('an arriving entry that is still being redeemed is offered a reload and no sign-in, however long it takes', async () => {
   const page = await pendingDocument('acme.nessie.example', ORGANISATION)
   try {
     await page.render({ incomingEntry: { isPending: () => true } })
     await page.wait()
-    assert.equal(page.card()?.querySelector('button'), null)
+    // Signing in would abandon the entry; a reload only asks again.
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
     // Once it has been refused the door is the way in.
     await page.render({ incomingEntry: { isPending: () => false } })
     await page.wait()
@@ -104,12 +105,12 @@ test('an arriving entry that is still being redeemed is offered no sign-in, howe
   } finally { await page.close() }
 })
 
-test('off a tenant address the wait offers nothing, and a failed appearance read is a refusal with a retry', async () => {
+test('off a tenant address the wait offers a reload, and a failed appearance read is a refusal with a retry', async () => {
   const page = await pendingDocument('nessie.example', { kind: null, signInOrigin: null })
   try {
     await page.render({})
     await page.wait()
-    assert.equal(page.card()?.querySelector('button'), null)
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again', 'a reload, and no sign-in')
 
     let retried = 0
     await page.render({}, { error: true, onRetry: () => { retried += 1 } })

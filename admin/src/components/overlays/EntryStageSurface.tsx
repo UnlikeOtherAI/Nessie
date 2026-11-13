@@ -18,6 +18,11 @@ type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
  * stays opaque through a short grace so one gate handing over to the next
  * never lowers it, then fades off the app beneath.
  *
+ * No wait is a dead end. One that has run long always offers a way out: the
+ * wait's own when it has one, leaving again when the document was told to
+ * leave and has not gone, and otherwise a reload. A request that never
+ * answers has no deadline of its own, and this is what bounds it.
+ *
  * It is drawn in place rather than portalled, at the top of the layer scale:
  * it sits above the router, where an overlay's Back and focus ownership have
  * nothing to register with. A wait that covers a screen somebody was using —
@@ -29,7 +34,7 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
   identity: EntryIdentity | null
   /** A team is being opened and the person's language is settled: say so. */
   worded: boolean
-  /** The current wait's way out, shown once it has run long. */
+  /** The current wait's own way out, shown once it has run long. Without one the card offers a reload. */
   actions: ReactNode
   /**
    * The document was told to leave. If it has not gone once the wait has run
@@ -88,18 +93,21 @@ export const EntryStageSurface = ({ held, identity, worded, actions, departing, 
     return () => document.documentElement.removeAttribute('data-entry-stage')
   }, [visible])
 
-  const offered = slow && phase === 'shown' && (departing || (actions !== null && actions !== undefined))
+  const offered = slow && phase === 'shown'
   useEffect(() => {
     onWayOut(offered)
   }, [offered, onWayOut])
 
   if (!visible) return null
   const message = worded ? t('tenantPortal.openingTeam') : null
-  const wayOut = !offered ? null : departing ? (
-    <button className="admin-button admin-button-primary" onClick={onRetry} type="button">
+  const tryAgain = (again: () => void) => (
+    <button className="admin-button admin-button-primary" onClick={again} type="button">
       {t('tenantPortal.tryAgain')}
     </button>
-  ) : actions
+  )
+  const wayOut = !offered ? null
+    : departing ? tryAgain(onRetry)
+      : actions ?? tryAgain(() => window.location.reload())
   return (
     <div className="entry-stage" data-leaving={phase === 'fade' ? 'true' : undefined}>
       <TeamOpeningCard identity={identity} message={message}>{wayOut}</TeamOpeningCard>
