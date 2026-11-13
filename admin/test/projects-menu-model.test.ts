@@ -51,6 +51,7 @@ const build = (overrides: Partial<ProjectsMenuInput> = {}, calls: Calls = []): S
     activeBoardParam: null,
     assignedWorkByProjectId: {},
     collapsedBoardProjectIds: new Set(),
+    collapsedDashboardProjectIds: new Set(),
     collapsedDocsProjectIds: new Set(),
     currentProjectId: undefined,
     currentSectionId: 'overview',
@@ -244,6 +245,8 @@ test('a project’s sections load when it is opened, with what the section knows
   assert.equal(typeof onCreateBoard, 'function')
   assert.deepEqual(params, {
     activeBoardParam: 'sprint',
+    activeDashboardId: undefined,
+    dashboardsExpanded: true,
     assignedWorkCount: 4,
     boardsExpanded: false,
     currentProjectId: 'delivery',
@@ -265,6 +268,7 @@ const sections = (overrides: Partial<ProjectSectionItemsInput> = {}, calls: Call
     assignedWorkCount: 0,
     boards: [board('main', { isDefault: true }), board('sprint', { iconEmoji: '🏃' })],
     boardsExpanded: true,
+    dashboardsExpanded: true,
     boardsState: 'ready',
     canModifyProject: true,
     currentProjectId: 'delivery',
@@ -457,4 +461,18 @@ test('archived projects leave the active and starred lists, remain browseable, a
   assert.deepEqual(archived.menu.items.map((item) => item.id), ['restore'])
   archived.menu.items[0].onPress()
   assert.deepEqual(calls, [['restore', 'archive']])
+})
+
+
+test('Dashboards expands into the selected project and marks its detail as a child', () => {
+  const dashboardRow = (expanded: boolean, activeDashboardId?: string) =>
+    sections({ currentSectionId: 'dashboards', dashboardsExpanded: expanded, activeDashboardId })
+      .find(item => item.id === 'projects:delivery:dashboards')!
+  const list = dashboardRow(true)
+  assert.equal(list.selection, 'current')
+  assert.equal(list.expansion?.id, 'dashboards:delivery')
+  assert.ok(list.children && isSidebarBranch(list.children))
+  assert.deepEqual(list.children.params, { projectId: 'delivery' })
+  assert.equal(dashboardRow(true, 'weekly').selection, 'ancestor')
+  assert.equal(dashboardRow(false, 'weekly').selection, 'current')
 })

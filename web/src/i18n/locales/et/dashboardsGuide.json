@@ -8,7 +8,7 @@
   "where": {
     "title": "Kust neid leida",
     "items": [
-      "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Armatuurlauad</strong>. Leht loetleb projekti armatuurlauad, ja <strong>Otsi armatuurlaudu</strong> on loendi kohal.",
+      "Jaotises <strong>Projektid</strong> laienda projekt ja vali <strong>Armatuurlauad</strong>. Leht loetleb projekti armatuurlauad, ja <strong>Otsi armatuurlaudu</strong> on loendi kohal. Leht näitab reaalajas eelvaateid. Laiendage projekti menüüs jaotist Töölauad, et avada töölaud otse.",
       "Projekti <strong>Ülevaates</strong> on paneel <strong>Armatuurlauad</strong>, mis avab sama loendi, ja üks elav paneel iga armatuurlaua kohta selle nimega all. Vali paneel, et avada see armatuurlaud.",
       "Vestluses ilmub agendi näidatud armatuurlaud sõnumis väikese elava eelvaatena. Vali eelvaade, et avada armatuurlaud vestluse kõrval; vaata <share>Jaga seda vestluses</share>.",
       "Avatud armatuurlaual avab <strong>Armatuurlaua kujundaja</strong> vestluse, kus armatuurlauda ehitatakse ja muudetakse."

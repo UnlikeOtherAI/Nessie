@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -64,7 +65,7 @@ export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
   ] : []
   return <section className="grid gap-3" aria-labelledby="email-reply-permission-title">
     <SectionLabel as="h2" id="email-reply-permission-title">{t('title')}</SectionLabel>
-    {permission.isPending ? <p>{t('loading')}</p> : null}
+    {permission.isPending ? <Skeleton label={t('loading')} variant="list" /> : null}
     {permission.error || error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
       {conflict ? t('conflict') : formErrorMessage(error ?? permission.error, t('failed'))}
       {reviewUrl ? <Link className="ml-2 underline" to={reviewUrl}>{t('reviewExisting')}</Link> : null}</p> : null}

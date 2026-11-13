@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Se og afbryd det, du har forbundet",
-    "body": "Hver forbundet app står opført i Nessie under <strong>Indstillinger › Sikkerhed › Programmer logget ind som dig</strong>, med hvad den må, hvilke teams den når, og hvornår den sidst blev brugt. Tilbagekald afslutter den med det samme. En organisationsejer ser hver forbindelse i organisationen og kan slå forbindelser helt fra under <strong>Admin › Sikkerhed › Programmer logget ind som personer</strong>."
+    "body": "Hver forbundet app står opført i Nessie under <strong>Indstillinger › Sikkerhed › Nessie MCP</strong>, med hvad den må, hvilke teams den når, og hvornår den sidst blev brugt. Tilbagekald afslutter den med det samme. En organisationsejer ser hver forbindelse i organisationen og kan slå forbindelser helt fra under <strong>Admin › Sikkerhed › Nessie MCP</strong>. Adgangsnøgler findes på den første fane under Sikkerhed."
   },
   "trouble": {
     "heading": "Hvis noget går galt",

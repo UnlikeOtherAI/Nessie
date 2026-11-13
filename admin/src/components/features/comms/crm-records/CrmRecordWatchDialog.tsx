@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -41,8 +42,9 @@ const WatchForm = ({ watch, update, targets, canEnable, recordLoading, onClose, 
     event.preventDefault(); void save({ ...draft, enabled: true })
   }}>
     {!canEnable ? <div role="status" className="grid gap-2 text-sm text-[color:var(--tx2)]">
-      <p>{t(recordLoading ? 'watch.recordLoading' : !watch ? 'watch.recordUnavailableNew' : watch.enabled
-        ? 'watch.recordUnavailable' : 'watch.recordUnavailablePaused')}</p>
+      {recordLoading ? <Skeleton label={t('watch.recordLoading')} variant="detail" />
+        : <p>{t(!watch ? 'watch.recordUnavailableNew' : watch.enabled
+          ? 'watch.recordUnavailable' : 'watch.recordUnavailablePaused')}</p>}
       {!recordLoading ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
         onClick={onReload}>{commonT('retry')}</button> : null}
     </div> : null}

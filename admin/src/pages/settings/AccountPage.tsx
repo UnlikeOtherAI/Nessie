@@ -188,8 +188,8 @@ export const AccountPage = ({ home }: { home: Home }) => {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
-      <SettingsPanel {...header} title={t('accountPage.title')}>
-        <QueryState
+      <SettingsPanel {...header} pending={detail.isLoading} title={t('accountPage.title')}>
+        <QueryState loadingVariant="detail"
           className="py-12"
           emptyLabel={t('accountPage.notFound')}
           errorLabel={t('accountPage.loadError')}

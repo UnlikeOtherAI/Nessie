@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -104,7 +105,7 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
         <div className="max-w-xl">
           <h2 className="font-semibold text-[color:var(--tx)]">{copy.title}</h2>
           {connections.isLoading ? (
-            <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('cloud.loading')}</p>
+            <Skeleton className="mt-1" label={t('cloud.loading')} variant="list" />
           ) : connections.isError ? (
             <p className="mt-1 text-sm text-[color:var(--danger)]">
               {t('cloud.accountsLoadFailed')}

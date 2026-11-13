@@ -311,6 +311,8 @@
     "insights": "Analyses",
     "docs": "Documents",
     "dashboards": "Tableaux de bord",
+    "expandDashboards": "Afficher les tableaux de bord",
+    "collapseDashboards": "Masquer les tableaux de bord",
     "executors": "Ordinateurs",
     "settings": "Paramètres",
     "withCount": "{{label}} ({{total}})",

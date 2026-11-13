@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Savu savienoto redzēšana un atvienošana",
-    "body": "Katra savienotā lietotne ir uzskaitīta Nessie sadaļā <strong>Iestatījumi › Drošība › Programmas, kas pieteiktas kā jūs</strong>, ar to, ko tā drīkst darīt, kurām komandām tā piekļūst un kad tā pēdējoreiz tika izmantota. Atsaukt to pārtrauc uzreiz. Organizācijas īpašnieks redz katru savienojumu organizācijā un var pilnībā izslēgt savienošanu sadaļā <strong>Admin › Drošība › Programmas, kas pieteiktas kā cilvēki</strong>."
+    "body": "Katra savienotā lietotne ir uzskaitīta Nessie sadaļā <strong>Iestatījumi › Drošība › Nessie MCP</strong>, ar to, ko tā drīkst darīt, kurām komandām tā piekļūst un kad tā pēdējoreiz tika izmantota. Atsaukt to pārtrauc uzreiz. Organizācijas īpašnieks redz katru savienojumu organizācijā un var pilnībā izslēgt savienošanu sadaļā <strong>Admin › Drošība › Nessie MCP</strong>. Piekļuves atslēgas ir Drošības pirmajā cilnē."
   },
   "trouble": {
     "heading": "Ja kaut kas noiet greizi",

@@ -36,7 +36,7 @@
         "<strong>Son</strong> — sizin ve ekibinizin en son düzenlediği şeyler, en yeniden eskiye.",
         "<strong>Benimle paylaşılan</strong> — başkalarının doğrudan sizinle paylaştığı belgeler. Yanındaki sayı bunları sayar.",
         "<strong>Belgelerim</strong> — kendi belgeleriniz. Yalnızca siz ve onları paylaştığınız kişiler görür.",
-        "<strong>Projeler</strong> — üyesi olduğunuz her proje için bir klasör. Projedeki herkes bunu görür.",
+        "<strong>Projeler</strong> — üyesi olduğunuz her proje için bir klasör. Projedeki herkes bunu görür. Kuruluş sahipleri ve yöneticileri, projeye katılmadan da seçili ekipteki proje klasörlerini okuyabilir.",
         "<strong>Ajanlar</strong> — her ajanın tuttuğu belgeler. Ajanı görebilen kişiler bunları okuyabilir.",
         "<strong>Alanlar</strong> — bir grup insan için paylaşılan klasörler, örneğin tüm şirket için bir tane."
       ]

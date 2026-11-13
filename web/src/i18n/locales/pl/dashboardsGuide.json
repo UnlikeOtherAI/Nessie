@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdzie je znaleźć",
     "items": [
-      "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Pulpity</strong>. Strona wymienia pulpity projektu, a nad listą jest <strong>Szukaj pulpitów</strong>.",
+      "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Pulpity</strong>. Strona wymienia pulpity projektu, a nad listą jest <strong>Szukaj pulpitów</strong>. Strona pokazuje podglądy na żywo. Rozwiń Pulpity w menu projektu, aby otworzyć pulpit bezpośrednio.",
       "<strong>Przegląd</strong> projektu ma kafelek <strong>Pulpity</strong>, który otwiera tę samą listę, oraz po jednym żywym kafelku dla każdego pulpitu z jego nazwą pod spodem. Wybierz kafelek, aby otworzyć dany pulpit.",
       "W rozmowie pulpit, który pokazuje agent, pojawia się jako mały żywy podgląd w wiadomości. Wybierz podgląd, aby otworzyć pulpit obok rozmowy; zobacz <share>Udostępnij pulpit w rozmowie</share>.",
       "Na otwartym pulpicie <strong>Projektant pulpitów</strong> otwiera rozmowę, w której pulpit jest budowany i zmieniany."

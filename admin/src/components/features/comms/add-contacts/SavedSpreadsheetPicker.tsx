@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -65,7 +66,7 @@ export const SavedSpreadsheetPicker = ({ disabled = false, onChange, scope, valu
           {t('import.moreSources')}
         </button>
       ) : null}
-      {sources.isLoading ? <p className="text-sm text-[color:var(--tx3)]" role="status">{t('import.loadingSources')}</p> : null}
+      {sources.isLoading ? <Skeleton label={t('import.loadingSources')} variant="list" /> : null}
       {sources.isError ? (
         <>
           <FormError>{t(importErrorKey(sources.error))}</FormError>

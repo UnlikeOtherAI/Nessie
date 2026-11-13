@@ -36,7 +36,7 @@
         "<strong>Cele mai recente</strong> — ce ați editat dumneavoastră și echipa cel mai recent, cele mai noi primele.",
         "<strong>Partajate cu mine</strong> — documente pe care alți oameni vi le-au partajat direct. Numărul de lângă el le numără.",
         "<strong>Documentele mele</strong> — documentele dumneavoastră. Le vedeți doar dumneavoastră și cei cu care le partajați.",
-        "<strong>Proiecte</strong> — câte un dosar pentru fiecare proiect în care sunteți. Îl vede toată lumea din proiect.",
+        "<strong>Proiecte</strong> — câte un dosar pentru fiecare proiect în care sunteți. Îl vede toată lumea din proiect. Proprietarii și administratorii organizației pot citi și dosarele proiectelor din echipa selectată fără a se alătura proiectului.",
         "<strong>Agenți</strong> — documentele pe care le păstrează fiecare agent. Persoanele care pot vedea agentul le pot citi.",
         "<strong>Spații</strong> — dosare partajate pentru un grup de persoane, de exemplu unul pentru întreaga companie."
       ]

@@ -598,6 +598,7 @@
     "teamScopeUnavailable": "Tento tým se nepodařilo najít. Vyberte jiný tým."
   },
   "security": {
+    "nessieMcp": "Nessie MCP",
     "title": "Zabezpečení",
     "password": "Heslo",
     "activeSessions": "Aktivní relace",

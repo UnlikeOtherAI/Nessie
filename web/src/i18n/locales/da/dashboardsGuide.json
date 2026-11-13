@@ -8,7 +8,7 @@
   "where": {
     "title": "Sådan finder du dem",
     "items": [
-      "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Dashboards</strong>. Siden lister projektets dashboards, med <strong>Søg i dashboards</strong> over listen.",
+      "Under <strong>Projekter</strong> udvider du et projekt og vælger <strong>Dashboards</strong>. Siden lister projektets dashboards, med <strong>Søg i dashboards</strong> over listen. Siden viser liveforhåndsvisninger. Udvid Dashboards i projektmenuen for at åbne et dashboard direkte.",
       "Projektets <strong>Oversigt</strong> har en <strong>Dashboards</strong>-flise, der åbner samme liste, og én live-flise for hvert dashboard med dets navn under. Vælg en flise for at åbne det dashboard.",
       "I en samtale vises et dashboard, en agent viser, som en lille live-forhåndsvisning i beskeden. Vælg forhåndsvisningen for at åbne dashboardet ved siden af samtalen; se <share>Del et i en samtale</share>.",
       "På et åbent dashboard åbner <strong>Dashboarddesigner</strong> samtalen, hvor dashboardet bygges og ændres."

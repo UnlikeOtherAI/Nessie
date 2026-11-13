@@ -52,7 +52,7 @@
   },
   "manage": {
     "heading": "Shikimi dhe shkëputja e asaj që lidhët",
-    "body": "Çdo aplikacion i lidhur shfaqet në Nessie te <strong>Cilësimet › Siguria › Programet e kyçura si ti</strong>, me atë që mund të bëjë, cilët ekipe arrin dhe kur u përdor për herë të fundit. Shfuqizo e ndalon menjëherë. Një pronar i organizatës sheh çdo lidhje në organizatë, dhe mund ta çaktivizojë plotësisht lidhjen, te <strong>Admin › Siguria › Programet e kyçura si persona</strong>."
+    "body": "Çdo aplikacion i lidhur shfaqet në Nessie te <strong>Cilësimet › Siguria › Nessie MCP</strong>, me atë që mund të bëjë, cilët ekipe arrin dhe kur u përdor për herë të fundit. Shfuqizo e ndalon menjëherë. Një pronar i organizatës sheh çdo lidhje në organizatë, dhe mund ta çaktivizojë plotësisht lidhjen, te <strong>Admin › Siguria › Nessie MCP</strong>. Çelësat e qasjes janë në skedën e parë të Sigurisë."
   },
   "trouble": {
     "heading": "Nëse diçka shkon keq",

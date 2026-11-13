@@ -243,7 +243,7 @@ test('navigating rows prewarm before the click', () => {
     'admin/src/components/features/executors/home/ComputersTable.tsx',
     'admin/src/components/features/apps/AppCard.tsx',
     'admin/src/components/features/agent-store/AgentListingCard.tsx',
-    'admin/src/pages/project/ProjectDashboardsTab.tsx',
+    'admin/src/components/features/projects/DashboardPreviewTile.tsx',
     'admin/src/pages/project/settings/ProjectBoardsSection.tsx',
   ]
   const tracked = new Set(

@@ -1,3 +1,4 @@
+import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { IronCalc, type IronCalcHandle, type Model } from '@ironcalc/workbook'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -269,10 +270,12 @@ export const WorkbookHost = ({
     <div className="spreadsheet-widget-host flex" data-testid="spreadsheet-widget-host" ref={hostRef}>
       {workbook ?? (
         <div
-          className="flex h-full w-full items-center justify-center text-sm text-[color:var(--tx3)]"
+          aria-label={t('loadingGrid')}
+          className="h-full w-full p-4"
           data-testid="spreadsheet-engine-loading"
+          role="status"
         >
-          {t('loadingGrid')}
+          <SkeletonBlock className="h-full min-h-64 w-full" />
         </div>
       )}
     </div>

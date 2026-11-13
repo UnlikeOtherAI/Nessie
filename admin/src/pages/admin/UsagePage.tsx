@@ -1,3 +1,4 @@
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 
 import { CreditBudgetsSection } from '../../components/features/usage/CreditBudgetsSection'
@@ -21,7 +22,7 @@ export const UsagePage = () => {
   return <section className="flex h-full min-h-0 flex-col">
     <ScreenHeader eyebrow={t('rootPages.organisation')} title={t('rootPages.usageTitle')} />
       <PageBody>
-        {capability.isLoading ? <p role="status">{billingText('cycles.loading')}</p> : null}
+        {capability.isLoading ? <Skeleton label={billingText('cycles.loading')} variant="detail" /> : null}
         {!capability.isLoading && capability.data?.scope?.userId
           ? <CreditBudgetsSection canManageBilling={capability.data.canManageBilling}
               key={scopeKey} scopeKey={scopeKey} />

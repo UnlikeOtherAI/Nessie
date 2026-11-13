@@ -311,6 +311,8 @@
     "insights": "Análisis",
     "docs": "Documentos",
     "dashboards": "Paneles",
+    "expandDashboards": "Mostrar paneles",
+    "collapseDashboards": "Ocultar paneles",
     "executors": "Ordenadores",
     "settings": "Configuración",
     "withCount": "{{label}} ({{total}})",

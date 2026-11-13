@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../../primitives/Skeleton'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -61,7 +62,7 @@ export const SubscribePage = ({ email, formId, outcome }: {
     <main className="min-h-dvh bg-[color:var(--bg)] px-4 py-10 text-[color:var(--tx)]">
       <div className="mx-auto grid w-full max-w-xl gap-5">
         {view.kind === 'loading' ? (
-          <p className="text-sm text-[color:var(--tx3)]" role="status">{t('public.loading')}</p>
+          <Skeleton label={t('public.loading')} variant="detail" />
         ) : view.kind === 'missing' ? (
           landing(t('public.invalid.lead'), t('forms.public.missing'))
         ) : view.kind === 'unreachable' ? (

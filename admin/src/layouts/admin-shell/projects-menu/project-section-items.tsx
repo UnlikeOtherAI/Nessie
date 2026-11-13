@@ -4,14 +4,16 @@ import type { ProjectDocumentsMenu } from '../../../components/features/knowledg
 import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
 import { BoardIcon } from '../../../components/features/projects/kanban/BoardIcon'
 import type { IconName } from '../../../components/primitives/icons'
-import type {
-  SidebarMenuChildren,
-  SidebarMenuItem,
-  SidebarMenuRow,
+import {
+  sidebarBranch,
+  type SidebarMenuChildren,
+  type SidebarMenuItem,
+  type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import type { BoardRecord } from '../../../facades/boards/hooks'
 import { projectSections, type ProjectSectionId } from '../../../navigation/project-sections'
-import { boardsExpansionId, docsExpansionId } from './useProjectsMenuExpansion'
+import { ProjectDashboardsBranch } from './ProjectDashboardsBranch'
+import { boardsExpansionId, dashboardsExpansionId, docsExpansionId } from './useProjectsMenuExpansion'
 
 /** Which list a row belongs to, so Starred and Projects can show one project twice. */
 export type ProjectListId = 'starred' | 'projects'
@@ -43,6 +45,8 @@ const SECTION_LABELS: Record<ProjectSectionId, string> = {
 export type ProjectSectionItemsInput = {
   /** The raw `?board=` value, resolved against this project's boards below. */
   activeBoardParam: string | null
+  activeDashboardId?: string
+  dashboardsExpanded: boolean
   assignedWorkCount: number
   boards: readonly BoardRecord[]
   /** The boards under Board are on screen. */
@@ -82,6 +86,8 @@ export type ProjectSectionItemsInput = {
  */
 export const projectSectionItems = ({
   activeBoardParam,
+  activeDashboardId,
+  dashboardsExpanded,
   assignedWorkCount,
   boards,
   boardsExpanded,
@@ -195,6 +201,23 @@ export const projectSectionItems = ({
           selection: isActive
             ? (documentsExpanded && documents.holdsSelection ? 'ancestor' : 'current')
             : undefined,
+        }
+      }
+      if (section.id === 'dashboards') {
+        return {
+          ...row,
+          children: sidebarBranch(ProjectDashboardsBranch, { projectId }),
+          childrenDomId: `projects-nav-${listId}-${projectId}-dashboards`,
+          expansion: {
+            id: dashboardsExpansionId(projectId),
+            labels: {
+              collapse: t.shell('projectSections.collapseDashboards'),
+              expand: t.shell('projectSections.expandDashboards'),
+            },
+            mode: 'toggle',
+            startsExpanded: true,
+          },
+          selection: isActive ? (activeDashboardId && dashboardsExpanded ? 'ancestor' : 'current') : undefined,
         }
       }
       if (section.id !== 'board') return row

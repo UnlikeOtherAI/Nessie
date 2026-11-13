@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AppDetailRecord } from '@nessie/schemas'
@@ -34,7 +35,7 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   if (!isOrganizationAdmin) {
     return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.ownerOnly')}</p>
   }
-  if (registry.isPending) return <p className="text-sm text-[color:var(--tx3)]">{appText('manage.checking')}</p>
+  if (registry.isPending) return <Skeleton label={appText('manage.checking')} variant="list" />
   if (registry.isError) {
     return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.checkFailed')}</p>
   }

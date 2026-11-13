@@ -17,7 +17,7 @@
   "cli": "Įdiegę atidarykite naują terminalą ir patikrinkite komandą.",
   "pair": {
     "heading": "Prijunkite komandą",
-    "intro": "Programoje rodomu kodu pridėkite kompiuterį prie norimos Nessie komandos. Prieš agentams pradedant darbą patikrinkite prieigos leidimus.",
+    "intro": "Programoje rodomu kodu pridėkite kompiuterį prie norimos Nessie komandos. Prieš agentams pradedant darbą patikrinkite prieigos leidimus. Jei įmonės serveris turi pasirinktinį adresą, nukopijuokite jį iš Administravimas › Kompiuteriai.",
     "permissions": "Nauja komanda gali paleisti UnlikeOtherAI, Claude Code, Codex ir T3 Code programėles; bet kuri kita programa kompiuteryje pirmiausia klausia jūsų, kur atsakote Leisti vieną kartą, Visada leisti arba Neleisti. Kiekviena kompiuteryje įdiegta vietinė programėlė naudojama, nebent ją išjungiate. Aplankai, programos, svetainės ir vietinės programėlės nustatomi tik šiame kompiuteryje, skiltyje Prieiga, ir „Nessie“ negali jų pakeisti. „Nessie“ nusprendžia, kurie komandos žmonės ir agentai gali ją naudoti. Pakeitimai įsigalioja iš karto, be paleidimo iš naujo.",
     "next": "Toliau suteikite jam darbo: <development>Programinės įrangos kūrimas</development> parodo, kaip leisti agentui naudoti kompiuterį, siųsti jam užduotis ir atsakyti į jo kodavimo sesijas. Norėdami paleisti agentus su Codex, Claude Code ar jūsų ten talpinamu modeliu, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>."
   },

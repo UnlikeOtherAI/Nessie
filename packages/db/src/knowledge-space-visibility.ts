@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { isAdminRole } from '@nessie/schemas'
 import { buildVisibleAgentWhere } from './agent-visibility.js'
 import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from './team-scope.js'
 
@@ -8,6 +9,8 @@ export type VisibleKnowledgeSpaceWhereInput = {
   teamId: string | null
   /** UOA has freshly proved the user's org membership for this request. */
   uoaMembershipVerified?: boolean
+  /** Current role from the caller's live organisation proof, never a cached profile. */
+  organizationRole?: string | null
   userId: string
 }
 
@@ -44,7 +47,8 @@ export const visibleKnowledgeSpaceWhere = (
         { visibility: 'organization' },
         {
           visibility: 'project',
-          project: { members: { some: { userId: input.userId } } },
+          ...(isAdminRole(input.organizationRole)
+            ? {} : { project: { members: { some: { userId: input.userId } } } }),
         },
       ],
     },

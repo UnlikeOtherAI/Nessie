@@ -133,7 +133,7 @@ stay strict. Excerpts, arbitrary fields, profiles and permissions wait for the
 live read. Cards open normal detail by ID; drag/edit waits for live facts.
 Epic API headings may contain purpose excerpts, so saved epic titles come only
 from matching cards' actual titles. Other saved epic headings show translated
-loading text until the live read answers; hierarchy and progress still restore.
+a skeleton until the live read answers; hierarchy and progress still restore.
 Unknown remote/unassigned filters show loading or unavailable/Retry until the
 live read answers, rather than claiming there are no matching cards.
 Documents saves narrow display projections for its root, selected space and
@@ -263,6 +263,13 @@ scope and local headless journey are documented in
   surfaces route initial errors through `QueryState` and its Retry action;
   their successful empty guidance runs only after the same scoped read has
   settled.
+- **Initial loading uses skeletons.** `QueryState` renders the shared list
+  skeleton by default, or the caller’s `loadingVariant` for details, feeds and
+  boards. Standalone pending reads use `Skeleton` with a translated `label`
+  and the matching variant. Loading labels are accessible without visible
+  centred sentences or bespoke spinners. Mutation and job progress remain
+  distinct. Background refreshes retain existing content; `PageArrival` keeps
+  its existing delay and handoff so quick reads do not flash placeholders.
 - **One `Skeleton`, four page types** —
   `admin/src/components/primitives/Skeleton.tsx`: `list`, `detail`, `feed`,
   `board`, plus `SkeletonBlock` for the placeholders that are one sized

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { usePagedListReset } from '../../../facades/pagination/usePagedList'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -150,7 +151,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
         ) : null}
         <p className="text-sm text-[color:var(--tx3)]">{t('memories.localAvailable')}</p>
         {update.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(update.error, t)}</p> : null}
-        {settings.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+        {settings.isPending ? <Skeleton label={t('memories.loading')} variant="list" /> : null}
         {settings.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(settings.error, t)}</p> : null}
         {connection?.configured && !connection.identityReady ? (
           <Notice size="sm" tone="warning">{t('memories.identityRequired')}</Notice>
@@ -199,7 +200,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
             {notice === 'forgotten' ? <Notice role="status" size="sm" tone="success">{t('memories.forgotten')}</Notice> : null}
             <div className="grid gap-4 lg:grid-cols-[minmax(14rem,2fr)_minmax(0,3fr)]">
               <div className="grid content-start gap-4" data-testid="memory-list">
-                {personal.query.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {personal.query.isPending ? <Skeleton label={t('memories.loading')} variant="list" /> : null}
                 {personal.query.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(personal.query.error, t)}</p>
                 ) : null}
@@ -210,7 +211,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                   </p>
                 ) : null}
                 <RowGroup items={procedures.items} label={t('memories.procedures')} onSelect={select} selected={selected} />
-                {ready && memories.query.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {ready && memories.query.isPending ? <Skeleton label={t('memories.loading')} variant="list" /> : null}
                 {ready && memories.query.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(memories.query.error, t)}</p>
                 ) : null}
@@ -234,7 +235,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                 {!selected && !nothing && personal.query.isSuccess ? (
                   <p className="text-sm text-[color:var(--tx3)]">{t('memories.select')}</p>
                 ) : null}
-                {selected && detail.isPending ? <p role="status">{t('memories.loading')}</p> : null}
+                {selected && detail.isPending ? <Skeleton label={t('memories.loading')} variant="detail" /> : null}
                 {selected && detail.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(detail.error, t)}</p>
                 ) : null}

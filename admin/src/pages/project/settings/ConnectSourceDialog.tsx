@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonBlock } from '../../../components/primitives/Skeleton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -159,7 +160,7 @@ export const ConnectSourceDialog = ({
     >
       <div className="grid gap-4">
         {providersQuery.isPending || connectionsQuery.isPending ? (
-          <p>{t('sourceSettings.loading')}</p>
+          <Skeleton label={t('sourceSettings.loading')} variant="detail" />
         ) : providersQuery.isError || connectionsQuery.isError ? (
           <FormError>{t('boardSettings.sourcesError')}</FormError>
         ) : providers.length === 0 && ownConnections.length === 0 ? (
@@ -268,14 +269,16 @@ export const ConnectSourceDialog = ({
 
             {connectionId ? (
               <FormField label={t('sourceSettings.whatToBringIn')}>
+                {containersQuery.isPending ? (
+                  <div aria-label={t('sourceSettings.loading')} role="status"><SkeletonBlock className="h-11 w-full" /></div>
+                ) : (
                 <Select
                   className="h-11"
-                  disabled={containersQuery.isPending}
                   onChange={(event) => setContainerKey(event.target.value)}
                   value={containerKey}
                 >
                   <option value="">
-                    {containersQuery.isPending ? t('sourceSettings.loading') : t('sourceSettings.choose')}
+                    {t('sourceSettings.choose')}
                   </option>
                   {(containersQuery.data ?? []).map((container) => (
                     <option key={container.key} value={container.key}>
@@ -284,6 +287,7 @@ export const ConnectSourceDialog = ({
                     </option>
                   ))}
                 </Select>
+                )}
               </FormField>
             ) : null}
 

@@ -7,6 +7,7 @@ import { useAdminScope } from '../../components/features/settings/useAdminScope'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
+import { SecurityKeysRedirect } from '../settings/SecurityKeysRedirect'
 import { SecretsPanel } from '../settings/SecretsPanel'
 import { keyScopeOptions } from '../../facades/admin-scope/entitlements'
 
@@ -14,10 +15,11 @@ import { keyScopeOptions } from '../../facades/admin-scope/entitlements'
  * Keys: the organisation's credentials, which every team and person inherits,
  * and each team's own over them — one page with a scope switch, the same
  * `SecretsPanel` at either level. Saving or revoking a key above a person's own
- * is for organisation owners and admins; the keys that reach
- * them are on their own Saved keys page.
+ * is for organisation owners and admins; personal keys are in personal Security.
  */
-export const KeysPage = () => {
+export const KeysPage = SecurityKeysRedirect
+
+export const KeysPanel = ({ host: parentHost }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('operations')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const teams = useTeams()
@@ -30,7 +32,10 @@ export const KeysPage = () => {
     failed: teams.isError,
     options,
   })
-  const host: SettingsTabHostProps = { eyebrow: t('adminPages.organisation'), tabs: strip, title: t('adminPages.keys') }
+  const host: SettingsTabHostProps = {
+    eyebrow: t('adminPages.organisation'), title: t('adminPages.keys'), ...parentHost,
+    tabs: <div className="grid gap-3">{parentHost?.tabs}{strip}</div>,
+  }
 
   if (resolution.status !== 'ready') {
     return (
@@ -41,7 +46,7 @@ export const KeysPage = () => {
             <p>
               {t('adminPages.keysRefusal')}
             </p>
-            <Link className="admin-button admin-button-secondary admin-button-compact" to="/settings/keys">
+            <Link className="admin-button admin-button-secondary admin-button-compact" to="/settings/security?tab=keys">
               {t('adminPages.openSavedKeys')}
             </Link>
           </div>
