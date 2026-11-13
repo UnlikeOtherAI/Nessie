@@ -59,6 +59,10 @@ given to callers: they supply their own audio. Requests with an Origin header
 or a Host other than the exact loopback address are rejected. There is no CORS
 permission or LAN listener. Tokens and audio must not be logged.
 
+The sandboxed Mac App Store build includes Apple's network-server entitlement
+for this listener. The runtime still binds only to IPv4 loopback and requires
+the same explicit sharing action and bearer credential.
+
 ## Verification
 
 Run `cargo test --manifest-path native/dictation/Cargo.toml` and the real-model
