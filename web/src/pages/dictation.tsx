@@ -4,7 +4,6 @@ import { Frame, Tile, on, useDemoStep } from '../demos/core'
 import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
-import './dictation.css'
 
 /** An illustrative replay, never a live microphone or a second app UI. */
 const DictationDemo = () => {
