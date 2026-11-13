@@ -557,12 +557,15 @@ records where it sits on the layer scale.
   undecorated
   desktop window's frame wraps the stage, so its drag area, controls and
   resize edges keep working.
-- **One way out, late.** A wait shows no button for eight seconds. After that a
-  known tenant's wait offers Sign in, and a sign-in callback offers Try again,
-  which is the sign-in address without its spent code. A departure the browser
-  has not made offers Try again in their place, which leaves again, for as
-  long as the document stays. The gates' 30-second timeouts replace their
-  wait with the refusal card, which carries Try again.
+- **One way out, late, always.** A wait shows no button for eight seconds.
+  After that it always shows one, so a request that never answers is not a
+  dead end. A known tenant's wait offers Sign in, except while an arriving
+  entry is being redeemed. A sign-in callback offers Try again, which is the
+  sign-in address without its spent code. A departure the browser has not
+  made offers Try again in their place, which leaves again, for as long as
+  the document stays. Every other wait offers Try again, which reloads the
+  page. The gates' 30-second timeouts replace their wait with the refusal
+  card, which carries Try again.
 
 Doors and refusals are pages, not waits. They use the same card in the
 current palette: what a wait ends in changes what the card holds, and on a

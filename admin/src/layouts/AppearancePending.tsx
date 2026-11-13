@@ -16,6 +16,8 @@ import { useTenantWaitSignIn } from './tenant/tenant-brand'
  * exists, so on a known tenant's address this wait keeps the tenant's sign-in
  * within reach once it has run long, as the gate's own waits do, except while
  * an arriving entry is still being redeemed (docs/standards/team-hosts.md).
+ * Without it the card offers a reload, as it does for every wait that has no
+ * way out of its own.
  */
 export const AppearancePending = ({ error = false, onRetry }: { error?: boolean; onRetry?: () => void }) => {
   const { t } = useTranslation(['common', 'shell'])

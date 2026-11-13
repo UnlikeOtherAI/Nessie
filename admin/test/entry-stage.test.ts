@@ -203,9 +203,9 @@ test('a way out appears only once the wait has run long, and only while it is st
     assert.equal(page.card()?.querySelector('button'), null)
     await page.advance(1)
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Sign in')
-    // An arriving entry offers none, however long it takes.
+    // A wait with no way out of its own is still not a dead end: it offers a reload.
     await render(h(EntryHold))
-    assert.equal(page.card()?.querySelector('button'), null)
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
     await render(null)
     await page.advance(1_000)
     // A fresh wait starts its own clock.
