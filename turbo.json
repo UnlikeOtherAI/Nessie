@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:local-dictation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "@nessie/team-admin#test:document-triggers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:ui:loading-states": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/worker#test:executor-descriptors": {
