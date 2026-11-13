@@ -85,6 +85,7 @@
     "items": [
       "<strong>Ko ga može koristiti</strong> — da li je agent privatan ili zajednički s timom, i ko ga posjeduje.",
       "<strong>Alati i aplikacije</strong> — Nessieovi vlastiti alati, kao što su pretraga weba, dokumenti i tiketi, i aplikacije koje je tim povezao.",
+      "<strong>Sesije programiranja</strong> — zasebne dozvole za čitanje i upravljanje sesijama. Uključivanje dozvole ne čini nepodržanu radnju dostupnom.",
       "<strong>Oblačni pregledač</strong> — omogućava agentu da koristi web stranice u pregledaču tima. Vlasnik organizacije ili administrator ga uključuje. Pogledajte <browsers>agenti s pregledačima</browsers>.",
       "<strong>E-pošta</strong> — daje agentu sopstvenu adresu e-pošte.",
       "<strong>Računari, aplikacije i istraživanje</strong> — na kojim računarima smije raditi bira se na kartici <strong>Agenti</strong> svakog računara, koje povezane aplikacije na <strong>Agenti s pristupom</strong> svake aplikacije, a istraživanje na stranici usluge za istraživanje. Svaki red vodi tamo."

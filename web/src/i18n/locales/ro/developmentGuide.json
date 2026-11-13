@@ -63,7 +63,7 @@
       "Dialogul arată <strong>Se pornește Codex pe …</strong>, apoi deschide sesiunea. Trimiteți continuări, apăsați <strong>Întrerupe</strong> ca să opriți o rundă și <strong>Închide</strong> ca să încheiați sesiunea, ca la orice sesiune."
     ],
     "assistant": "Cererea dumneavoastră apare în conversația asistentului dvs. personal ca mesaj al dumneavoastră, iar asistentul răspunde acolo. Asistentul are nevoie de un model disponibil înainte să poată porni Codex; dacă gazda locală selectată este offline, deschideți Setări → Model ale asistentului ca să reparați conexiunea. Dacă are nevoie mai întâi de aprobarea dumneavoastră, dialogul o spune și trimite la conversație. Dacă Codex nu a pornit, dialogul spune de ce, iar asistentul explică în conversație.",
-    "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el."
+    "before": "Asistentul dvs. personal trebuie să fie permis pe computer: pe pagina computerului, deschideți <strong>Agenți</strong> și activați-l. Dacă <strong>Sesiune nouă</strong> lipsește, pagina spune de ce în schimb — de exemplu, computerul este offline sau pus pe pauză, ori Codex nu este configurat pe el. Pentru un computer conectat anterior, deschide Administrare → Computere și confirmă că îți aparține, dacă ți se cere. Aceasta permite sesiuni noi de programare fără a acorda acces la istoricul păstrat."
   },
   "answer": {
     "title": "Răspundeți la ce cere o sesiune",

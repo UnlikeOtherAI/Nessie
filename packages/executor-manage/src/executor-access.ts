@@ -1,5 +1,6 @@
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { executorHumanOrganizationRole } from './executor-human-authority.js'
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -33,11 +34,7 @@ export const resolveExecutorHumanAccess = async (
   const [privateAssignment, projectMembership] = await Promise.all([
     executor.scopeKind === 'private'
       ? prisma.executorPrivateAssignment.findFirst({
-          where: {
-            executorId: executor.id,
-            principalKind: 'user',
-            userId,
-          },
+          where: { executorId: executor.id, ...executorHumanAssignmentWhere(userId, actorContext) },
           select: { role: true },
         })
       : null,

@@ -63,7 +63,7 @@
       "Dialogu shfaq <strong>Duke nisur Codex në …</strong>, pastaj hap seancën. Dërgoni vazhdime, shtypni <strong>Ndërpre</strong> për të ndaluar një radhë, dhe <strong>Mbyll</strong> për ta përfunduar, si me çdo seancë tjetër."
     ],
     "assistant": "Kërkesa juaj shfaqet në bisedën e asistentit tuaj personal si mesazhi juaj, dhe asistenti përgjigjet aty. Asistenti ka nevojë për një model të disponueshëm përpara se të nisë Codex; nëse hosti lokal i zgjedhur është jashtë linje, hapni Cilësimet → Modeli i asistentit për ta riparuar lidhjen. Nëse së pari i duhet miratimi juaj, dialogu e thotë këtë dhe lidhet me bisedën. Nëse Codex nuk u nis, dialogu thotë pse, dhe asistenti e shpjegon në bisedë.",
-    "before": "Asistenti juaj personal duhet të lejohet në kompjuter: te faqja e kompjuterit, hapni <strong>Agjentët</strong> dhe aktivizojeni. Nëse <strong>Seancë e re</strong> mungon, faqja thotë pse në vend të kësaj — për shembull, kompjuteri është jashtë linje ose në pauzë, ose Codex nuk është konfiguruar aty."
+    "before": "Asistenti juaj personal duhet të lejohet në kompjuter: te faqja e kompjuterit, hapni <strong>Agjentët</strong> dhe aktivizojeni. Nëse <strong>Seancë e re</strong> mungon, faqja thotë pse në vend të kësaj — për shembull, kompjuteri është jashtë linje ose në pauzë, ose Codex nuk është konfiguruar aty. Për një kompjuter të lidhur më parë, hapni Administrimi → Kompjuterët dhe konfirmoni që është i juaji nëse ju kërkohet. Kjo mundëson seanca të reja programimi pa dhënë qasje në historikun e ruajtur."
   },
   "answer": {
     "title": "Përgjigjuni asaj që pyet një seancë",

@@ -71,8 +71,8 @@
         "text": "Csapata dokumentumait egy mappában tartja a számítógépén."
       },
       "hosting": {
-        "title": "A Nessie saját üzemeltetése",
-        "text": "A vállalati ügyfelek a teljes Nessie-platformot saját szervereiken futtathatják."
+        "title": "Nagyvállalati üzemeltetés",
+        "text": "A vállalati ügyfelek a teljes Nessie-platformot saját szervereiken futtathatják, a mi támogatásunkkal."
       }
     }
   },

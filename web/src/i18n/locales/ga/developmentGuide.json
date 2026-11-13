@@ -63,7 +63,7 @@
       "Taispeánann an dialóg <strong>Codex á thosú ar …</strong>, agus ansin osclaíonn sé an seisiún. Seol leanúint ar aghaidh, brúigh <strong>Idirbhriseadh</strong> chun casadh amháin a stopadh, agus <strong>Dún</strong> chun é a chríochnú, mar a dhéanfá le haon seisiún."
     ],
     "assistant": "Léirítear d’iarratas i gcomhrá do Chúntóra Pearsanta mar do theachtaireacht féin, agus freagraíonn an cúntóir ann. Teastaíonn samhail atá ar fáil ón gcúntóir sula bhféadfaidh sé Codex a thosú; mura bhfreagraíonn an t-óstach áitiúil a roghnaigh sé, oscail Socruithe → Samhail an chúntóra chun an nasc a dheisiú. Má theastaíonn do cheadú ar dtús, deir an dialóg sin agus nascann sé leis an gcomhrá. Mura dtosaíonn Codex, insíonn an dialóg cén fáth, agus míníonn an cúntóir sa chomhrá é.",
-    "before": "Ní mór cead a bheith ag do Chúntóir Pearsanta ar an ríomhaire: ar leathanach an ríomhaire, oscail <strong>Gníomhairí</strong> agus cas air. Mura bhfuil <strong>Seisiún nua</strong> ann, insíonn an leathanach cén fáth ina ionad — mar shampla, tá an ríomhaire as líne nó curtha ar sos, nó níl Codex socraithe air."
+    "before": "Ní mór cead a bheith ag do Chúntóir Pearsanta ar an ríomhaire: ar leathanach an ríomhaire, oscail <strong>Gníomhairí</strong> agus cas air. Mura bhfuil <strong>Seisiún nua</strong> ann, insíonn an leathanach cén fáth ina ionad — mar shampla, tá an ríomhaire as líne nó curtha ar sos, nó níl Codex socraithe air. I gcás ríomhaire a ceanglaíodh roimhe seo, oscail Riarachán → Ríomhairí agus deimhnigh gur leatsa é má iarrtar ort. Cumasaíonn sé seo seisiúin chódaithe nua gan rochtain a thabhairt ar an stair atá coinnithe."
   },
   "answer": {
     "title": "Freagair an méid a iarrann seisiún",

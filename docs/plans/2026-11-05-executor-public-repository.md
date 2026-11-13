@@ -1,7 +1,21 @@
 # Public executor repository and automatic updates
 
-Status: automatic updates are not released. This document records the approved
-scope, verified source gates and remaining installed journeys.
+Status: stable installed acceptance remains incomplete. The public repository now
+contains the native coordinator, local controls and GitHub release publication
+flow; the historical checkpoints below are not its current implementation status.
+
+The current update flow is reviewed in
+[nessie-computer #44](https://github.com/UnlikeOtherAI/nessie-computer/pull/44).
+Publishing an immutable version release queues the protected-main signed catalogue.
+Fresh installations ask before installing; existing local preferences survive.
+The shared update dialog lazily displays Computer-specific GitHub release notes,
+with Show/Hide, Load more and Retry, matching the main bundle's decision flow.
+The public automatic-updates guide owns publication, verification and rollout limits.
+The existing 1.1.0 packages contain different platform source revisions and cannot
+establish the updater's single-source restart confirmation. A new signed release
+and installed A-to-B verification are still required.
+
+## Historical extraction checkpoint
 
 The public snapshot is reviewed in
 [`UnlikeOtherAI/nessie-computer` #1](https://github.com/UnlikeOtherAI/nessie-computer/pull/1).
@@ -60,7 +74,8 @@ the standalone installed companion; never edit a signed parent bundle.
 
 ## Update policy
 
-Stable releases update automatically by default. Check at startup, on network
+Fresh installations check stable releases automatically and ask before installing.
+Existing automatic-installation preferences are preserved. Check at startup, on network
 recovery and every six hours with jitter. The local installation owns its update
 preference; a remote team cannot change it. Disabling installation retains
 checks and shows a version-specific notification with Update now and Remind me

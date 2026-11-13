@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Egen drift for bedriftskunder",
-    "setting": "Egen drift av Nessie-plattformen er for bedriftskunder som installerer den på organisasjonens infrastruktur. Installer Nessie Computer for å koble din egen maskin til Nessie. <strong>Hvor en selvdriftet instans kjører, er et valg ved installasjon, ikke en produktinnstilling.</strong> Oppsettet for én maskin er en Docker Compose-stakk du plasserer på en maskin du velger. I Terraform-oppsettet for en administrert skytjeneste oppgis regionen uten noen standardverdi: ingen verdi kan gjettes, så ingen er forhåndsvalgt. Databasen, objektlageret og tjenestene følger alle regionen du oppgir.",
+    "setting": "Egen drift av Nessie-plattformen er for bedriftskunder som installerer den på organisasjonens infrastruktur. Vi setter den opp og støtter den sammen med dem, så skriv til <email/> for å avtale det. Installer Nessie Computer for å koble din egen maskin til Nessie. <strong>Hvor en selvdriftet instans kjører, er et valg ved installasjon, ikke en produktinnstilling.</strong> Oppsettet for én maskin er en Docker Compose-stakk du plasserer på en maskin du velger. I Terraform-oppsettet for en administrert skytjeneste oppgis regionen uten noen standardverdi: ingen verdi kan gjettes, så ingen er forhåndsvalgt. Databasen, objektlageret og tjenestene følger alle regionen du oppgir.",
     "structure": "To strukturelle detaljer er viktige for det samme spørsmålet. Køen og sanntidstransporten er begge PostgreSQL – det finnes ingen Redis og ingen meldingsmegler i løypa, så det er ikke et tredje system å plassere. Og objektlagringen er S3-kompatibel i stedet for knyttet til én leverandør; referanseoppsettet kjører MinIO i en container på et privat nettverk uten egen inngang utenfra. Delene som må ligge et sted, er databasen, objektlageret og de to Node-tjenestene, og de ligger alle der du plasserer dem. Hvordan du setter det opp, står på <installation>installasjonssiden</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Den driftede tjenesten bruker flere inferensleverandører og velger mellom dem ut fra kostnad og kvalitet. En organisasjon vil kunne velge i Admin hvilke leverandører agentene dens får bruke: bare vestlige, bare europeiske, bare kinesiske, eller ingen preferanse – den mest effektive leverandøren for hver jobb. En egendrevet instans velger selv."
   },
   "yourself": {
-    "title": "Driver du den selv, endres alt dette",
-    "choices": "Hver tredjepart ovenfor er et konfigurasjonsvalg på en egendrevet instans. Inferens kan pekes mot et hvilket som helst OpenAI-kompatibelt endepunkt, også ett på din egen maskinvare. Koblingene er av med mindre du slår dem på. UnlikeOtherAI-innlogging er den støttede veien, og en installasjon helt uten identitetsleverandør kjører som én enkelt ubundet organisasjon med en oppstartseier.",
-    "point": "Det er hele poenget med oppsettet: programvaren er den samme, og beslutningene om hvor den kjører og hva den får nå, tilhører den som driver den. <installation>Installasjonssiden</installation> forklarer hvordan."
+    "title": "En bedriftsinstallasjon endrer alt dette",
+    "choices": "Hver tredjepart ovenfor er et konfigurasjonsvalg i en bedriftsinstallasjon. Inferens kan pekes mot et hvilket som helst OpenAI-kompatibelt endepunkt, også ett på din egen maskinvare. Koblingene er av med mindre du slår dem på. UnlikeOtherAI-innlogging er den støttede veien, og en installasjon helt uten identitetsleverandør kjører som én enkelt ubundet organisasjon med en oppstartseier.",
+    "point": "Det er hele poenget med oppsettet: programvaren er den samme, og beslutningene om hvor den kjører og hva den får nå, tilhører organisasjonen som driver den. <installation>Installasjonssiden</installation> forklarer hvordan, og <email/> er der du ber oss sette opp en."
   }
 }

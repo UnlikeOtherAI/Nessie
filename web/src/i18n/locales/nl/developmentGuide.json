@@ -63,7 +63,7 @@
       "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."
     ],
     "assistant": "Je verzoek verschijnt in het gesprek van je Personal Assistant als je eigen bericht, en de assistent antwoordt daar. De assistent heeft een beschikbaar model nodig voordat hij Codex kan starten; als de gekozen lokale host offline is, open je de Instellingen → Model van de assistent om de verbinding te herstellen. Heeft het eerst jouw goedkeuring nodig, dan zegt het venster dat en verwijst het naar het gesprek. Als Codex niet is gestart, zegt het venster waarom, en legt de assistent het in het gesprek uit.",
-    "before": "Je Personal Assistant moet op de computer zijn toegestaan: open op de pagina van de computer <strong>Agents</strong> en zet hem aan. Ontbreekt <strong>Nieuwe sessie</strong>, dan zegt de pagina in plaats daarvan waarom — bijvoorbeeld dat de computer offline of gepauzeerd is, of dat Codex er niet is ingesteld."
+    "before": "Je Personal Assistant moet op de computer zijn toegestaan: open op de pagina van de computer <strong>Agents</strong> en zet hem aan. Ontbreekt <strong>Nieuwe sessie</strong>, dan zegt de pagina in plaats daarvan waarom — bijvoorbeeld dat de computer offline of gepauzeerd is, of dat Codex er niet is ingesteld. Open voor een eerder verbonden computer Beheer → Computers en bevestig zo nodig dat de computer van jou is. Dit maakt nieuwe programmeersessies mogelijk zonder toegang te geven tot bewaarde geschiedenis."
   },
   "answer": {
     "title": "Beantwoord wat een sessie vraagt",

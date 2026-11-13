@@ -5,7 +5,7 @@ import { ExecutorSessionApprovalCard } from './ExecutorSessionApprovalCard'
 import { ExecutorSessionQuestionCard } from './ExecutorSessionQuestionCard'
 import type { SessionRequestContext } from './ExecutorSessionRequestFrame'
 import { ExecutorSessionSecretCard } from './ExecutorSessionSecretCard'
-import { orderSessionRequests } from './executor-session-requests'
+import { orderSessionRequests } from '../../../lib/executor-session-requests'
 
 const RequestCard = ({ context, request }: { context: SessionRequestContext; request: ExecutorSessionRequest }) => {
   if (request.kind === 'question') return <ExecutorSessionQuestionCard context={context} request={request} />

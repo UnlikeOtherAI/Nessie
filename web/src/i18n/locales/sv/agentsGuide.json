@@ -85,6 +85,7 @@
     "items": [
       "<strong>Vem som får använda den</strong> — om agenten är privat eller delad med teamet, och vem som äger den.",
       "<strong>Verktyg och appar</strong> — Nessies egna verktyg, som webbsökning, dokument och ärenden, och de appar ditt team har anslutit.",
+      "<strong>Kodningssessioner</strong> — separata behörigheter för att läsa och styra sessioner. Att aktivera en behörighet gör inte en åtgärd som inte stöds tillgänglig.",
       "<strong>Molnwebbläsare</strong> — låter agenten använda webbplatser i teamets webbläsare. En ägare eller administratör i organisationen slår på det. Se <browsers>agenter med webbläsare</browsers>.",
       "<strong>E-post</strong> — ger agenten en egen e-postadress.",
       "<strong>Datorer, appar och research</strong> — vilka datorer den får arbeta på väljs på varje dators flik <strong>Agenter</strong>, vilka anslutna appar på varje apps <strong>Agenter med åtkomst</strong>, och research på forskningstjänstens sida. Varje rad länkar dit."

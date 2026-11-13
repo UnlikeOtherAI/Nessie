@@ -67,6 +67,13 @@ One-way verifier hashes, including `ownershipProofHash`, are intentionally outsi
 
 ## Security invariant
 
+The unqualified [T13 session-answer source](plans/2026-11-07-t3-coding-sessions/session-answers.md)
+extends the canonical Infisical adapter with exact-object save reconciliation
+and purpose-bound sealed use. It exposes no raw-value endpoint. Production
+claim schema is authored in additive migration `20261108007000` but unrun.
+Original-session admission, one-use delivery and routes remain unbound; existing
+capture doors are not redirected by this source checkpoint.
+
 A language model may know that a secret exists and may be authorised to use it,
 but secret material must never enter model context, prompts, tool definitions or
 arguments, tool results, memory, embeddings, search, logs, traces, error
@@ -133,6 +140,14 @@ records contain no secret value, ciphertext, encryption key, or vault token.
 Existing connector/OAuth secret storage is a separate legacy migration concern;
 new secret-capture flows must never add values to Nessie's PostgreSQL database.
 
+Human authorization uses the existing selected-team UOA admission and its
+original subject and credential custody. The Secrets routes and agent-card
+capture consume the same canonical scope and lock checks. Bound organisations
+never use local organisation/team membership or stored profiles as authority.
+Only an explicit unbound install retains local membership semantics; a missing,
+stale or failed UOA response cannot select that mode. Invalid non-NULL blank
+bindings are refused. See [vault authority and reconciliation](testing/secret-vault-authority.md).
+
 `Secret.vaultReference` is an opaque Infisical location. It is the only
 connection from a Nessie secret record to vault material. `SecretGrant` contains
 the four separate capabilities:
@@ -159,13 +174,15 @@ returns a secret value.
 ## Scope
 
 A secret has exactly one home scope: `personal`, `team`, `project`, or
-`organization`. A personal secret is bound to its owner. Organisation ownership
+`organization`. A bound personal secret pins both its original UUID scope and
+its owner's stable UOA subject. Organisation ownership
 has no authority over another person's personal metadata, rotation, revocation,
 or grants: only that person or an unexpired explicit user `manage`/`delegate`
 grant may perform those operations. A `use` or `reveal` grant alone is not a
 metadata listing capability. Team, project and organisation mutation remains
-owner-gated and confirms the requested target belongs to the caller's
-organisation.
+owner/admin-gated and confirms the requested target belongs to the caller's
+organisation and selected team. Owners and admins have identical shared-scope
+management permissions.
 
 ### The cascade, and the lock
 
@@ -196,14 +213,30 @@ the defect, not the pattern.
 
 ### Reads
 
-An owner sees every non-personal scope's metadata, their own personal
-secrets, and personal secrets explicitly delegated to them with `manage` or
-`delegate`. Everyone else sees the same personal subset, **the organisation's
-secrets, and those of every team and project they belong to** — the levels above
-them are what the cascade on their own page is made of, and a member whose
-personal secret silently stopped applying had nothing on screen to explain why.
-This exposes no value, ciphertext or vault path: a `Secret` row holds none (see
-"Authority split"), and using a secret still runs through `SecretGrant`.
+An owner or admin sees non-personal metadata inside the selected team, their
+own personal secrets, and personal secrets explicitly delegated to them with
+`manage` or `delegate`. Everyone else sees the same personal subset, the
+organisation's secrets, the selected team's secrets, and product projects they
+may access in that team. A grant cannot widen that team boundary. A session's
+ambient project never narrows the list. `ProjectMember` remains product access
+after current UOA team admission; it cannot establish organisation/team standing.
+The metadata response omits values, ciphertext and the stored opaque
+`vaultReference`; using a secret still requires the separate `SecretGrant`.
+
+Lock ancestry uses the same selected team. A personal write checks its
+accessible projects there; a project write checks its organisation and team,
+never a sibling team's locks. Both capture doors refresh admission after vault
+I/O and check scope/locks again before metadata commit. Final creates serialize
+by organisation and name, including creation of an upper-level lock.
+
+User grants on bound installations pin both the product principal UUID and
+the stable UOA subject, and require a fresh subject-bound roster read of the
+exact selected team. The existing grant endpoint accepts `principalUoaSubject`
+for a person without a product reference, or `principalId` for an existing
+reference; when both are supplied they must identify the same person. Only
+after authoritative target admission may Nessie create a subject-only product
+anchor. No roster, email or profile is copied. An unresolvable historical owner
+or grant never authorizes through its UUID alone.
 
 ### The screens
 

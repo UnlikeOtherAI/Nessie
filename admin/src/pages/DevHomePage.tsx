@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { ExecutorHostSessionList } from '../components/features/executors/ExecutorHostSessionList'
 import { ComputersDashboard } from '../components/features/dev/dashboard/ComputersDashboard'
 import { useNoComputersYet } from '../components/features/dev/dashboard/useComputerReadings'
 import { DevComputerDoorway } from '../components/features/dev/DevComputerDoorway'
@@ -25,6 +26,7 @@ export const DevHomePage = ({ dashboard = false }: { dashboard?: boolean }) => {
       <ScreenHeader title={t('dashboard.title')} leading={<Icon name="computer" />} />
       <PageBody className={noComputers ? SETUP_DOORWAY_BODY_CLASS : undefined}>
         {noComputers ? <DevComputerDoorway /> : <ComputersDashboard />}
+        {!dashboard && !noComputers ? <ExecutorHostSessionList home="dev" /> : null}
       </PageBody>
     </div>
   )

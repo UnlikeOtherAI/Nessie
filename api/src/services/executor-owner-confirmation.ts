@@ -1,13 +1,14 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaOrgRequestDeps } from '@nessie/runtime'
-import { writeAuditEntryInTransaction } from '@nessie/db'
-import { ExecutorError, EXECUTOR_ERROR_CODES, lockExecutorMutation } from '@nessie/executor-manage'
+import { ExecutorError, EXECUTOR_ERROR_CODES, renewExecutorOwnerInTransaction } from '@nessie/executor-manage'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { pairingAuthorityForActor } from './executor-pairing-identity.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
-type OwnerProofRow = { organizationId: string; pairingUoaIdentity: unknown }
+type OwnerProofRow = {
+  id?: string; scopeKind?: 'private' | 'project' | 'organization'; organizationId: string; pairingUoaIdentity: unknown
+}
 
 function notFound(): never { throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor not found.') }
 function signInAgain(): never {
@@ -33,7 +34,12 @@ export const executorOwnerConfirmationNeeded = async (
   const organization = await db.organization.findUnique({ where: { id: executor.organizationId },
     select: { externalOrgId: true } })
   if (!organization?.externalOrgId) return false
-  if (!await liveProof(db, executor.pairingUoaIdentity)) return true
+  const privateComputer = executor.scopeKind !== 'project' && executor.scopeKind !== 'organization'
+  const original = executor.id && privateComputer
+    ? await db.executorPrivateSessionOwner.findUnique({ where: { executorId: executor.id },
+    select: { invalidatedAt: true } }) : null
+  if ((privateComputer && (!original || original.invalidatedAt))
+    || !await liveProof(db, executor.pairingUoaIdentity)) return true
   const captured = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
   // The request has already passed live UOA admission. A newer token epoch for
   // this exact person/team invalidates the captured proof even before local expiry.
@@ -43,6 +49,17 @@ export const executorOwnerConfirmationNeeded = async (
     && captured.data.organizationId === currentIdentity.organizationId
     && captured.data.teamId === currentIdentity.teamId
     && captured.data.tokenVersion !== null && currentIdentity.tokenVersion > captured.data.tokenVersion)
+}
+
+/** Management detail exposes this state only to the stored pairing reference, never another administrator. */
+export const executorOwnerConfirmationNeededForViewer = async (
+  db: Database, actor: AuthorizedActionContext, executorId: string,
+): Promise<boolean> => {
+  if (actor.actor.actorType !== 'user') return false
+  const row = await db.executor.findFirst({ where: { id: executorId, organizationId: actor.tenant.organizationId,
+    pairingOwnerUserId: actor.actor.actorId },
+  select: { id: true, organizationId: true, pairingUoaIdentity: true, scopeKind: true } })
+  return row ? executorOwnerConfirmationNeeded(db, row, actor.actionContext.uoaIdentity) : false
 }
 
 /**
@@ -59,9 +76,14 @@ export const confirmExecutorOwner = async (
     id: executorId, organizationId: actor.tenant.organizationId, pairingOwnerUserId: userId,
     removedAt: null, status: { not: 'revoked' },
   } }) ?? notFound()
-  if (!await executorOwnerConfirmationNeeded(prisma, executor, actor.actionContext.uoaIdentity)) {
+  const organization = await prisma.organization.findUnique({ where: { id: executor.organizationId },
+    select: { externalOrgId: true } })
+  if (organization?.externalOrgId === null && !actor.actionContext.uoaIdentity) {
+    await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, actor, executorId))
     return { confirmed: true }
   }
+  // Existing session generations require original custody continuity. An older computer
+  // can enroll future starts explicitly, without adopting any retained history.
   const identity = actor.actionContext.uoaIdentity
   if (!identity || !await liveProof(prisma, identity)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
@@ -70,19 +92,6 @@ export const confirmExecutorOwner = async (
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'Switch to the team this computer is paired to, then confirm.')
   }
-  await prisma.$transaction(async (tx) => {
-    await lockExecutorMutation(tx, executorId)
-    const current = await tx.executor.findUnique({ where: { id: executorId } })
-    if (!current || current.pairingOwnerUserId !== userId || current.removedAt || current.status === 'revoked') {
-      notFound()
-    }
-    if (!await executorOwnerConfirmationNeeded(tx, current, identity)) return
-    await tx.executor.update({ where: { id: executorId }, data: { pairingUoaIdentity: identity } })
-    await writeAuditEntryInTransaction(tx, {
-      action: 'executor.owner_confirmed', actorId: userId, actorType: 'user',
-      organizationId: actor.tenant.organizationId, outcome: 'success',
-      requestId: actor.actionContext.requestId, resourceType: 'executor', resourceId: executorId,
-    })
-  })
+  await prisma.$transaction(tx => renewExecutorOwnerInTransaction(tx, authority.actorContext, executorId))
   return { confirmed: true }
 }

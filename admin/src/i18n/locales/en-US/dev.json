@@ -272,6 +272,44 @@
     "earlier_one": "{{count}} earlier request",
     "earlier_other": "{{count}} earlier requests"
   },
+  "detail": {
+    "checkDelivery": "Check delivery",
+    "draftNotSaved": "The message was not sent because its recovery copy could not be saved. Allow site storage and keep secrets in their dedicated fields.",
+    "activity": "Activity",
+    "inherited": "From earlier work",
+    "loading": "Loading…",
+    "loadItem": "Load full item",
+    "earlier": "Load earlier activity",
+    "historyFailed": "This history could not be loaded. Try again.",
+    "historyUnavailable": "Earlier history is not available through this connection.",
+    "bodyUnavailable": "The full item is not available through this connection.",
+    "requestUnavailable": "You cannot answer this T3 request through this connection.",
+    "viewerUnavailable": "This item needs a supported viewer.",
+    "step": {
+      "pending": "Pending",
+      "running": "In progress",
+      "completed": "Completed"
+    },
+    "unavailable": {
+      "source_conflict": "This T3 session cannot be read through this connection yet.",
+      "source_unavailable": "This T3 session cannot be read through this connection yet.",
+      "capture_incomplete": "This T3 session cannot be read through this connection yet.",
+      "retained_read_unbound": "This T3 session cannot be read through this connection yet.",
+      "client_unbound": "This T3 session cannot be read through this connection yet.",
+      "gateway_unbound": "This T3 session cannot be read through this connection yet.",
+      "offline": "This computer is offline. Retry when it reconnects.",
+      "authority_expired": "Access to this T3 session expired. Retry to check access again."
+    },
+    "readOnly": "Reading this T3 session is available. Changes and replies are not available through this connection.",
+    "state": {
+      "empty": "Waiting for T3 history…",
+      "cached": "Showing saved T3 history while reconnecting.",
+      "synchronizing": "Connecting to T3…",
+      "live": "Following T3 activity.",
+      "deleted": "This T3 session is no longer available."
+    },
+    "loadWork": "Load work details"
+  },
   "notice": {
     "approval": "{{program}} needs your approval",
     "question": "{{program}} has a question for you",

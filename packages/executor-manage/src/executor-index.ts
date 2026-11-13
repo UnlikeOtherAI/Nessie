@@ -1,3 +1,4 @@
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams,
   type AuthorizedActionContext } from '@nessie/schemas'
@@ -43,7 +44,7 @@ const readExecutors = async (
         {
           scopeKind: 'private',
           privateAssignments: {
-            some: { principalKind: 'user', userId },
+            some: executorHumanAssignmentWhere(userId, actorContext),
           },
         },
       ],
@@ -60,7 +61,7 @@ const readExecutors = async (
     where: query ? { AND: [where, boundary] } : where,
     include: {
       teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } },
-      ...executorViewerAccessInclude(userId),
+      ...executorViewerAccessInclude(userId, actorContext),
     },
     orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
     ...(query ? { take: resolvePageLimit(query.limit) + 1 } : {}),

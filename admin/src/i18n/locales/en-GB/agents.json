@@ -840,6 +840,10 @@
         "label": "Computers",
         "description": "Pairing and controlling machines that run work locally."
       },
+      "coding-sessions": {
+        "label": "Coding sessions",
+        "description": "Reading and controlling coding sessions."
+      },
       "dashboards": {
         "label": "Dashboards",
         "description": "Building and reading dashboards and their widgets."

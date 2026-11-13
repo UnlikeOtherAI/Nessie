@@ -8,7 +8,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Dasbor</strong>. Halaman ini mencantumkan dasbor proyek, dengan <strong>Cari dasbor</strong> di atas daftar. Halaman menampilkan pratinjau langsung. Perluas Dasbor di menu proyek untuk membuka dasbor secara langsung.",
+      "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Dasbor</strong>. Halaman ini mencantumkan dasbor proyek, dengan <strong>Cari dasbor</strong> di atas daftar. Halaman menampilkan pratinjau langsung. Perluas Dasbor di menu proyek untuk membuka dasbor secara langsung. Jika menu kosong, pilih <strong>Dasbor baru</strong> dengan ikon plus untuk membuat dan membuka dasbor.",
       "<strong>Ikhtisar</strong> proyek memiliki kotak <strong>Dasbor</strong> yang membuka daftar yang sama, serta satu kotak langsung untuk setiap dasbor dengan namanya di bawahnya. Pilih sebuah kotak untuk membuka dasbor tersebut.",
       "Dalam percakapan, dasbor yang ditampilkan agen muncul sebagai pratinjau langsung kecil dalam pesan. Pilih pratinjau untuk membuka dasbor di samping percakapan; lihat <share>Bagikan satu dasbor dalam percakapan</share>.",
       "Pada dasbor yang terbuka, <strong>Perancang Dasbor</strong> membuka percakapan tempat dasbor itu dibangun dan diubah."

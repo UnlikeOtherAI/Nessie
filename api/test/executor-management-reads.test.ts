@@ -181,7 +181,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   }
 })
 
-dbTest('agent policy and executor access commit together only after a valid continuation', async () => {
+dbTest('agent policy and executor access commit together only after a valid continuation', async (t) => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -251,15 +251,19 @@ dbTest('agent policy and executor access commit together only after a valid cont
       if (reason === 'rejected') await prisma.executorContinuation.update({
         where: { id: prepared.accessChangeId }, data: { status: 'rejected' },
       })
-      if (reason === 'expired') await prisma.executorContinuation.update({
-        where: { id: prepared.accessChangeId }, data: { expiresAt: new Date(0) },
-      })
       const before = await snapshot()
-      const response = await app.inject({
-        method: 'POST', url: `/api/executor-access-changes/${prepared.accessChangeId}/confirm`,
-        payload: { confirmationToken: reason === 'wrong_token' ? 'x'.repeat(43) : prepared.confirmationToken },
-      })
-      assert.ok(response.statusCode >= 400 && response.statusCode < 500, `${reason}: ${response.body}`)
+      // The original deadline is immutable; expiry is the clock passing it.
+      if (reason === 'expired') t.mock.timers.enable({ apis: ['Date'], now: prepared.expiresAt.getTime() + 1 })
+      try {
+        const response = await app.inject({
+          method: 'POST', url: `/api/executor-access-changes/${prepared.accessChangeId}/confirm`,
+          payload: { confirmationToken: reason === 'wrong_token' ? 'x'.repeat(43) : prepared.confirmationToken },
+        })
+        assert.ok(response.statusCode >= 400 && response.statusCode < 500, `${reason}: ${response.body}`)
+        if (reason === 'expired') assert.equal(response.json().error.code, 'EXECUTOR_ACCESS_CHANGE_EXPIRED')
+      } finally {
+        if (reason === 'expired') t.mock.timers.reset()
+      }
       assert.deepEqual(await snapshot(), before, `${reason} cannot mutate policy, grants, roster or authorization`)
     }
 

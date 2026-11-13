@@ -85,6 +85,7 @@
     "items": [
       "<strong>Hver má nota hann</strong> — hvort umboðsmaðurinn er einkamál eða deilt með teyminu, og hver á hann.",
       "<strong>Verkfæri og forrit</strong> — verkfæri Nessie sjálfs, eins og vefleit, skjöl og verkmiðar, og forritin sem teymið þitt hefur tengt.",
+      "<strong>Forritunarlotur</strong> — aðskildar heimildir til að lesa og stjórna lotum. Að virkja heimild gerir ekki aðgerð sem er ekki studd aðgengilega.",
       "<strong>Skýjavafri</strong> — leyfir umboðsmanninum að nota vefsíður í vafra teymisins. Eigandi eða stjórnandi fyrirtækisins kveikir á honum. Sjá <browsers>umboðsmenn með vöfrum</browsers>.",
       "<strong>Tölvupóstur</strong> — gefur umboðsmanninum eigið netfang.",
       "<strong>Tölvur, forrit og rannsóknir</strong> — hvaða tölvur hann má vinna á er valið á flipanum <strong>Umboðsmenn</strong> á hverri tölvu, hvaða tengd forrit á <strong>Umboðsmenn með aðgang</strong> hjá hverju forriti, og rannsóknir á síðu rannsóknarþjónustunnar. Hver lína vísar þangað."

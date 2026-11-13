@@ -217,7 +217,7 @@ test('meeting link and call start tools are PA-only without an explicit grant', 
   }
 })
 
-test('the Personal Assistant holds every builtin whatever its policy says', () => {
+test('the Personal Assistant automatically holds eligible builtins, while protected grants stay explicit', () => {
   const allIds = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
   // A policy that switches everything off and grants nothing.
   const denyAll = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, false]))
@@ -225,8 +225,8 @@ test('the Personal Assistant holds every builtin whatever its policy says', () =
 
   for (const tool of BUILTIN_TOOL_DEFINITIONS) {
     const held = resolved.allowedIds.has(tool.id)
-    if (tool.identityDelegatedOnly || tool.sharedAgentOnly) {
-      assert.equal(held, false, `${tool.id} belongs to another kind of agent`)
+    if (tool.identityDelegatedOnly || tool.sharedAgentOnly || tool.requiresPersonalAssistantGrant) {
+      assert.equal(held, false, `${tool.id} is outside the automatic Personal Assistant grant`)
     } else if (tool.requiresLiveRequester) {
       // Standing work waits for a person's own turn on every arm.
       assert.equal(held, false, `${tool.id} needs a live requester`)
@@ -234,12 +234,13 @@ test('the Personal Assistant holds every builtin whatever its policy says', () =
       assert.equal(held, true, `the Personal Assistant must hold ${tool.id}`)
     }
   }
-  // On a person's own turn the standing-work verbs are there too.
+  // A live turn opens eligible standing work, but cannot replace an explicit protected grant.
   const live = resolveAgentTools(allIds, BUILTIN_TOOL_DEFINITIONS, denyAll, null, 'personal_assistant', {
     liveRequester: true,
   })
   for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((candidate) => candidate.requiresLiveRequester)) {
-    assert.equal(live.allowedIds.has(tool.id), !tool.identityDelegatedOnly && !tool.sharedAgentOnly, tool.id)
+    assert.equal(live.allowedIds.has(tool.id),
+      !tool.identityDelegatedOnly && !tool.sharedAgentOnly && !tool.requiresPersonalAssistantGrant, tool.id)
   }
 })
 

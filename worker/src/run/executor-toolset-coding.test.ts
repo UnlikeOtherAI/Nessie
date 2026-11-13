@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { CODING_SESSION_TOOL_NAME_SET, STRUCTURED_CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
 import { CODING_WAIT_TOOL_TIMEOUT_MS } from './coding-session-wait.js'
@@ -14,6 +14,8 @@ const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'
 const runId = '00000000-0000-4000-8000-000000000003'
 const owner = '00000000-0000-4000-8000-000000000004'
+const executorId = '00000000-0000-4000-8000-000000000005'
+const teamId = '00000000-0000-4000-8000-000000000007'
 
 const facts: ExecutorCodingSessionsFacts = {
   agents: ['claude'], allowedToolCount: 3, configDigest: `sha256:${'c'.repeat(64)}`, environmentNames: [],
@@ -30,7 +32,14 @@ const toolset = (input: {
   withFacts?: boolean
   existingSessions?: boolean
   agents?: ExecutorCodingSessionsFacts['agents']
+  withActor?: boolean
+  memberActive?: boolean
+  originalOwnerGeneration?: string | null
 } = {}) => {
+  const actorContext = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: input.actorUserId ?? owner },
+    tenant: { organizationId, teamId }, actionContext: { requestId: runId, agentId },
+  })
   const descriptor = {
     mcpServers: input.mcpServers ?? ['coding-sessions', 'kelpie'],
     ...(input.withFacts === false ? {} : { codingSessions: {
@@ -43,7 +52,8 @@ const toolset = (input: {
     } }),
   }
   const binding = (id: string, operationKey: string) => ({
-    executorId: input.ticketWork?.executorId,
+    executorId: input.ticketWork?.executorId ?? executorId,
+    originalOwnerGeneration: input.originalOwnerGeneration ?? null,
     candidateHandleDigest: 'digest',
     capabilityRevision: { descriptor },
     executor: { pairingOwnerUserId: owner, scopeKind: input.scopeKind ?? 'private' },
@@ -59,6 +69,40 @@ const toolset = (input: {
     },
     executorAvailabilityCandidate: { findUnique: async () => ({ actorUserId: input.actorUserId ?? owner }) },
     executorBinding: { findMany: async () => [binding('b-tools', 'mcp.tools'), binding('b-call', 'mcp.call')] },
+    // An explicitly unbound local installation. The real owner-receipt implementation
+    // consumes these rows; the fixture never returns a manufactured authority receipt.
+    executor: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.equal(where.id, executorId)
+      assert.equal(where.organizationId, organizationId)
+      assert.equal(where.scopeKind, 'private')
+      assert.equal(where.removedAt, null)
+      assert.deepEqual(where.status, { not: 'revoked' })
+      assert.deepEqual(where.AND, [{ OR: [
+        { pairingTeamId: { in: [teamId] } },
+        { pairingTeamId: null, OR: [
+          { teamAccess: { teamId } },
+          { teamAccess: null, project: { is: { OR: [
+            { teamId }, { teamId: null, teams: { some: { id: teamId } } },
+          ] } } },
+        ] },
+      ] }])
+      if (where.pairingOwnerUserId !== owner || input.scopeKind === 'project') return null
+      return { id: executorId, organizationId, pairingTeamId: teamId, pairingUoaIdentity: null,
+        machinePublicKey: null, activeConnectionEpoch: 1n, authorizationRevision: 1,
+        organization: { externalOrgId: null }, privateSessionOwner: null }
+    } },
+    team: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where, { id: teamId, systemManaged: false, project: { organizationId } })
+      return { id: teamId, externalOrgId: null, externalTeamId: null }
+    } },
+    user: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, owner)
+      return { uoaSub: null }
+    } },
+    organizationMember: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      assert.deepEqual(where, { organizationId, userId: owner, deactivatedAt: null })
+      return input.memberActive === false ? null : { id: owner }
+    } },
     toolRegistryEntry: {
       deleteMany: async () => ({ count: 0 }),
       upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
@@ -69,6 +113,7 @@ const toolset = (input: {
   return {
     built: buildExecutorToolset(prisma, {
       agentId, agentToolPolicy: policy, encryptionSecret: 'test-secret', hostOutput: null, organizationId, runId,
+      ...(input.withActor === false ? {} : { actorContext }),
       ...(input.ticketWork ? { ticketWork: [input.ticketWork] } : {}),
     }),
     transactions,
@@ -119,8 +164,11 @@ test('the start tool names the reviewed folders and agents, and its schema is re
   assert.deepEqual(schema.properties.agent?.enum, ['claude'])
 })
 
-test('no coding tools for anyone but the pairing owner, on a shared machine, or without the reviewed facts', async () => {
-  for (const variant of [{ actorUserId: '00000000-0000-4000-8000-000000000009' }, { scopeKind: 'project' as const }, { withFacts: false }]) {
+test('coding tools require the current owner, actor, generation, membership and reviewed private-machine facts', async () => {
+  for (const variant of [
+    { actorUserId: '00000000-0000-4000-8000-000000000009' }, { scopeKind: 'project' as const }, { withFacts: false },
+    { withActor: false }, { memberActive: false }, { originalOwnerGeneration: 'another-generation' },
+  ]) {
     const offered = await toolset(variant).built
     assert.equal(offered.codingSessions, null, JSON.stringify(variant))
     assert.ok(![...offered.handledNames].some((name) => CODING_SESSION_TOOL_NAME_SET.has(name)))

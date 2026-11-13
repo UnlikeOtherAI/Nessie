@@ -88,6 +88,7 @@ dbTest('paged inventories reconcile only complete batches and conversation-only 
   const sessionId = randomUUID()
   const ids = Array.from({ length: 64 }, () => randomUUID())
   try {
+    await prisma.teamMember.create({ data: { teamId: world.holderContext.tenant.teamId!, userId: world.holderId } })
     await prisma.executor.update({ where: { id: world.executorId }, data: {
       machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'), activeConnectionEpoch: 1,
     } })
@@ -147,6 +148,8 @@ dbTest('human input uses live owner standing, encrypted idempotent requests and 
         keys.privateKey).toString('base64url')
       return exchangeExecutorSessionViews(prisma, secret, { ...payload, signature }, now)
     }
+    // A frame is accepted only for an actual viewer's current demand lease.
+    await readExecutorSessionView(prisma, secret, world.holderContext, input, now)
     await exchange({ frames: [{ sessionId, ownerKey, screen: null, conversation: {
       messages: [], truncated: false, capturedAt: now.toISOString(), sendMode: 'managed', canInterrupt: true,
     } }] })

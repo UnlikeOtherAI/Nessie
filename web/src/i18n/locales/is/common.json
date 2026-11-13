@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Stækkaðu teymið með gervigreindarstarfsfólki",
-    "homeDescription": "Nessie fær teyminu þínu gervigreindarstarfsfólk með eigin netföngum og símanúmerum: söludeild sem sinnir undirbúningsvinnunni, CRM með öllum samskiptarásum viðskiptavina, herferðir, þjónustu á öllum tungumálum og stafrænt starfsfólk inni í hugbúnaðinum sem þú notar nú þegar. Evrópskur valkostur við Slack, með möguleika fyrir fyrirtækjaviðskiptavini á að hýsa Nessie-vettvanginn á eigin innviðum. Settu upp Nessie Computer til að tengja þína eigin vél.",
+    "homeDescription": "Nessie fær teyminu þínu gervigreindarstarfsfólk með eigin netföngum og símanúmerum: söludeild sem sinnir undirbúningsvinnunni, CRM með öllum samskiptarásum viðskiptavina, herferðir, þjónustu á öllum tungumálum og stafrænt starfsfólk inni í hugbúnaðinum sem þú notar nú þegar. Evrópskur valkostur við Slack; fyrirtækjaviðskiptavinir geta einnig rekið Nessie-vettvanginn á eigin innviðum, með stuðningi frá okkur. Settu upp Nessie Computer til að tengja þína eigin vél.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Smíðað í ESB og gagnastaðsetning",
       "title": "Smíðað í ESB, og hvar gögnin þín eru geymd",
-      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar þegar þú hýsir það sjálfur."
+      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar í uppsetningu fyrir fyrirtæki."
     },
     "contact": {
       "navLabel": "Hafa samband",

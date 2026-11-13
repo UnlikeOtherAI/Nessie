@@ -44,6 +44,8 @@ file inputs remain an explicit human-picker boundary.
 | Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
 | Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
 | Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |
+| Native coding-session page | Authored current-page recent reads, request fields, native actions and receipt recovery; qualification and T3/source/resource gaps remain open in [session WebMCP](session-webmcp.md) |
+| T3 source directory | Shared canonical active/older/archive/family reads, exact Watch mappings and source fences; [catalog page tools](t3-catalog-webmcp.md) records pending qualification |
 
 Canvas references are ephemeral and opaque. Previously observed same-page
 objects may be used after ordinary scrolling while their owner and version

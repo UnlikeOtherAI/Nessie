@@ -63,7 +63,7 @@
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."
     ],
     "assistant": "Din forespørgsel vises i din personlige assistents samtale som din egen besked, og assistenten svarer der. Assistenten har brug for en tilgængelig model, før den kan starte Codex; er den valgte lokale vært offline, åbner du assistentens Indstillinger → Model for at reparere forbindelsen. Har den brug for din godkendelse først, siger dialogen det og linker til samtalen. Starter Codex ikke, siger dialogen hvorfor, og assistenten forklarer det i samtalen.",
-    "before": "Din personlige assistent skal have lov til at bruge computeren: På computerens side åbner du <strong>Agenter</strong> og slår den til. Mangler <strong>Ny session</strong>, siger siden i stedet hvorfor — fx at computeren er offline eller sat på pause, eller at Codex ikke er sat op på den."
+    "before": "Din personlige assistent skal have lov til at bruge computeren: På computerens side åbner du <strong>Agenter</strong> og slår den til. Mangler <strong>Ny session</strong>, siger siden i stedet hvorfor — fx at computeren er offline eller sat på pause, eller at Codex ikke er sat op på den. For en tidligere tilsluttet computer skal du åbne Administration → Computere og bekræfte, at den er din, hvis du bliver bedt om det. Det giver mulighed for nye kodningssessioner uden at give adgang til gemt historik."
   },
   "answer": {
     "title": "Svar på det, en session spørger om",

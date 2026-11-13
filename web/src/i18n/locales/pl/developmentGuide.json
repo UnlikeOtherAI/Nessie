@@ -63,7 +63,7 @@
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
     ],
     "assistant": "Twoja prośba pojawia się w rozmowie z osobistym asystentem jako twoja własna wiadomość, a asystent odpowiada tam. Asystent potrzebuje dostępnego modelu, zanim uruchomi Codex; jeśli wybrany lokalny host jest offline, otwórz Ustawienia → Model asystenta, aby naprawić połączenie. Jeśli najpierw potrzebuje twojego zatwierdzenia, okno o tym informuje i prowadzi do rozmowy. Jeśli Codex się nie uruchomił, okno mówi dlaczego, a asystent wyjaśnia to w rozmowie.",
-    "before": "Twój osobisty asystent musi mieć pozwolenie na komputerze: na stronie komputera otwórz <strong>Agenci</strong> i włącz go. Jeśli brakuje <strong>Nowej sesji</strong>, strona zamiast tego podaje powód — na przykład komputer jest offline lub wstrzymany albo Codex nie jest na nim skonfigurowany."
+    "before": "Twój osobisty asystent musi mieć pozwolenie na komputerze: na stronie komputera otwórz <strong>Agenci</strong> i włącz go. Jeśli brakuje <strong>Nowej sesji</strong>, strona zamiast tego podaje powód — na przykład komputer jest offline lub wstrzymany albo Codex nie jest na nim skonfigurowany. W przypadku wcześniej połączonego komputera otwórz Administracja → Komputery i na żądanie potwierdź, że należy do Ciebie. Umożliwia to nowe sesje programowania, ale nie daje dostępu do zachowanej historii."
   },
   "answer": {
     "title": "Odpowiadaj na to, o co pyta sesja",

@@ -7,7 +7,9 @@
 import type { ReactNode } from 'react'
 
 import { useCopy, type Catalogs } from '../i18n/catalog'
+import { emailTag } from '../i18n/link-tags'
 import { LocalLink } from '../i18n/paths'
+import { contactEmail } from '../home/content'
 import { Rich } from '../i18n/rich'
 import { DownloadCard } from './docs-card'
 
@@ -144,7 +146,10 @@ export const InstallationPage = () => {
       <h2>{copy.needs.heading}</h2>
       <p>
         <Rich
-          tags={{ computers: (children) => <LocalLink to="/docs/executor-setup">{children}</LocalLink> }}
+          tags={{
+            ...emailTag(contactEmail),
+            computers: (children) => <LocalLink to="/docs/executor-setup">{children}</LocalLink>,
+          }}
           text={copy.needs.intro}
         />
       </p>

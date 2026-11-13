@@ -30,7 +30,9 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
     return app.inject({ method: 'POST', url: '/api/executor-daemon/session-views', payload: { ...payload, signature } })
   }
   try {
-    await prisma.teamMember.create({ data: { teamId: world.holderContext.tenant.teamId!, userId: world.holderId } })
+    await prisma.teamMember.createMany({ data: [world.holderId, world.memberId].map(userId => ({
+      teamId: world.holderContext.tenant.teamId!, userId,
+    })) })
     await prisma.executor.update({ where: { id: world.executorId }, data: {
       machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'), activeConnectionEpoch: 1,
     } })
@@ -75,6 +77,12 @@ dbTest('HTTP conversation negotiation preserves installed viewers and admits own
     assert.equal(shared.json().data.canShare, false)
     const refused = await app.inject({ method: 'POST', url: base + '/actions', payload: { ...body, id: randomUUID() } })
     assert.equal(refused.statusCode, 404)
+    await prisma.teamMember.deleteMany({ where: { teamId: actor.tenant.teamId!, userId: world.memberId } })
+    const withdrawn = await app.inject({ method: 'GET', url: base + '/view?conversation=1' })
+    assert.equal(withdrawn.statusCode, 404, withdrawn.body)
+    assert.equal(await prisma.executorHostSessionShare.count({ where: {
+      executorId: world.executorId, sessionId, userId: world.memberId,
+    } }), 1, 'a retained share cannot replace current team membership')
     actor = world.holderContext
     assert.equal((await app.inject({ method: 'GET', url: base + '/view?conversation=2' })).statusCode, 400)
     assert.equal((await app.inject({ method: 'GET', url: '/api/executors/not-a-uuid/monitor' })).statusCode, 400)

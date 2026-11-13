@@ -7,6 +7,10 @@ import {
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
+import { executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
+import { boundOwnerSessionGrant, boundSharedSessionGrant } from './executor-private-session-grants.js'
+import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -40,35 +44,71 @@ export const sessionAccessWhere = async (
   prisma: Client, actor: AuthorizedActionContext,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   if (actor.actor.actorType !== 'user') throw sessionNotFound()
-  return sessionWatcherWhere(prisma, {
-    userId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
-  })
+  const userId = actor.actor.actorId
+  const role = await executorHumanOrganizationRole(prisma, actor.tenant.organizationId, userId, actor)
+  if (!role || (actor.actionContext.uoaIdentity && !await executorHumanSharingScope(prisma, actor))) {
+    return { sessionId: { in: [] } }
+  }
+  return sessionGrantWhere(prisma, { ...actor.tenant, userId }, actor)
 }
 
 /**
- * Who may watch a session, as one person standing in one team: the predicate
- * `GET /api/executor-sessions` and every session read apply, also used to
- * address a session's realtime change to exactly that audience.
+ * Product grants only, for addressing an internal invalidation or owner alert.
+ * This is NOT human admission. Realtime delivery must apply sessionAccessWhere
+ * using the recipient connection's own current authority before disclosing it.
  */
-export const sessionWatcherWhere = async (
+export const sessionGrantWhere = async (
   prisma: Client, viewer: { userId: string; organizationId: string; teamId?: string | null },
+  actor?: AuthorizedActionContext,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   const userId = viewer.userId
+  const team = await executorInSelectedTeamWhere(prisma, viewer)
+  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization || (organization.externalOrgId !== null
+    && (!organization.externalOrgId || organization.externalOrgId !== organization.externalOrgId.trim()))) {
+    return { sessionId: { in: [] } }
+  }
+  // Internal recipients have no admission carrier. This stable reference lookup
+  // shapes their product grant only; final disclosure still needs the recipient's admission.
+  const reference = !actor && organization.externalOrgId !== null
+    ? await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } }) : null
+  const humanAssignment = actor ? executorHumanAssignmentWhere(userId, actor) : {
+    principalKind: 'user' as const, userId, invalidatedAt: null, userUoaSubject: reference?.uoaSub ?? null,
+    user: { uoaSub: reference?.uoaSub ?? null },
+  }
+  const subject = actor?.actionContext.uoaIdentity?.subject ?? reference?.uoaSub ?? null
+  const shared = organization.externalOrgId
+    ? await boundSharedSessionGrant(prisma, viewer, subject) : { shares: { some: { userId } } }
+  const owner = organization.externalOrgId
+    ? await boundOwnerSessionGrant(prisma, viewer, subject, actor)
+    : { executor: { pairingOwnerUserId: userId, pairingOwner: { uoaSub: null } } }
   return {
+    // Original T3 mappings use the prospective/continuity catalog authority.
+    // Pairing ownership and legacy native shares must never disclose them.
+    t3Source: { is: null },
+    // Prospective imports have their own canonical subject/scope predicate.
+    // This marker is written with the first HostSession insert, before any source
+    // mapping exists, so legacy pairing-owner and native-view paths cannot leak it.
+    importGrantId: null,
     executor: {
-      AND: [await executorInSelectedTeamWhere(prisma, viewer)],
+      AND: [team],
       organizationId: viewer.organizationId, removedAt: null, scopeKind: 'private',
       status: { not: 'revoked' },
-      organization: { members: { some: { userId, deactivatedAt: null } } },
     },
     OR: [
-      { executor: { pairingOwnerUserId: userId, privateAssignments: {
-        some: { principalKind: 'user', userId, role: 'admin' },
-      } } },
-      { ownerKey: { not: EXISTING_CODING_SESSION_OWNER_KEY }, shares: { some: { userId } } },
+      { AND: [owner, { executor: { privateAssignments: { some: { ...humanAssignment, role: 'admin' } } } }] },
+      { ownerKey: { not: EXISTING_CODING_SESSION_OWNER_KEY }, AND: [shared] },
     ],
   }
 }
+
+/** Every content, existence and realtime disclosure uses the same admission. */
+export const canReadExecutorSession = async (
+  prisma: Client, actor: AuthorizedActionContext, input: HostSessionId,
+): Promise<boolean> => actor.actor.actorType === 'user' && await prisma.executorHostSession.count({
+  where: { AND: [await sessionAccessWhere(prisma, actor), input] },
+}) > 0
 
 export const requireHostSession = async (
   prisma: Client, actor: AuthorizedActionContext, input: HostSessionId, ownerOnly = false,
@@ -77,9 +117,9 @@ export const requireHostSession = async (
     where: { AND: [await sessionAccessWhere(prisma, actor), input] },
     include: { executor: { select: { pairingOwnerUserId: true, status: true, label: true, lastSeenAt: true } } },
   })
-  const canShare = row?.executor.pairingOwnerUserId === actor.actor.actorId
-    && row.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
+  const owner = row ? await executorPrivateSessionOwnerScope(prisma, actor, input.executorId, 'read') : null
+  const canInteract = Boolean(owner && await executorPrivateSessionOwnerScope(prisma, actor, input.executorId, 'control'))
+  const canShare = Boolean(owner) && row?.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
   if (!row || (ownerOnly && !canShare)) throw sessionNotFound()
-  return { row, canShare }
+  return { row, canShare, canInteract }
 }
-

@@ -43,3 +43,13 @@ at most 100 referenced subjects and rechecks the original authority after
 remote reads. Profile availability never determines membership; local rosters
 require an active unbound principal in the selected team. The gate covers
 removal, sibling-team refusal, null profiles and withdrawal during a read.
+
+The shared team-roster happy-path fixture contains only valid UOA subjects.
+Missing, empty or whitespace-padded subjects belong in refusal cases: a malformed
+row must reject the whole directory and must not authorize automatic membership
+rules, even when the response advertises `addMember`. When changing this fixture,
+run `test:sso-route-contracts` on `@nessie/api` through Turbo; it includes every
+route suite that imports `uoa-team-members-fixture.ts`.
+That gate also checks executor access confirmations. Test expiry by advancing
+Node's mocked `Date` beyond the prepared deadline, then reset it; never rewrite
+the continuation's immutable original deadline in PostgreSQL.

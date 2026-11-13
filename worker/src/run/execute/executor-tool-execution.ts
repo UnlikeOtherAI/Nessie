@@ -43,6 +43,10 @@ export const createExecutorToolExecution = (
   signal?: AbortSignal, expiresBy?: Date,
 ): Promise<AgenticToolResult> => collectToolOriginalOutputs(async () => {
   signal?.throwIfAborted()
+  if (toolset.t3Tools?.names.has(toolName)) {
+    const callSignal = signal && hooks.signal ? AbortSignal.any([signal, hooks.signal]) : signal ?? hooks.signal
+    return toolset.t3Tools.dispatch(toolActorContext, toolName, args, callSignal)
+  }
   if (toolset.codingSessions && isCodingSessionToolName(toolName)) {
     const callSignal = signal && hooks.signal ? AbortSignal.any([signal, hooks.signal]) : signal ?? hooks.signal
     return toolset.codingSessions.execute(toolName, args, toolCallId, { ...hooks, signal: callSignal })

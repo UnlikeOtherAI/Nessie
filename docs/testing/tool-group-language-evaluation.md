@@ -16,8 +16,13 @@ Its built-in operation names come from `BUILTIN_TOOL_DEFINITIONS` in
 [`builtin-tools.ts`](../../packages/runtime/src/builtin-tools.ts) and its imported
 definitions. Category membership comes from
 [`TOOL_CATEGORIES`](../../packages/schemas/src/tool-categories.ts), the same source
-used by the run catalog adapter. Adding a category must leave structural
-coverage incomplete until a corresponding case exists.
+used by the run catalog adapter. Every category with callable builtins and every
+group in the synthetic catalog needs a corresponding case. Access-only registry
+entries are not callable tools: coding-session permissions stay outside this
+fixture, which has neither session gateway grants nor catalog-read grants.
+The structural gate verifies that those entries cannot be loaded as operations.
+Granted session adapters have their own authority and catalog contract tests in
+the [Computer focused gates](executor-focused-gates.md).
 
 Current-catalog unit coverage also includes separate HTTP `HEAD` and legacy
 DeepWater run-record update fixtures in `worker/test/fixtures/web-http-discovery.ts`
@@ -34,7 +39,7 @@ These supplemental checks intercept every operation and do not establish model q
 
 | Evidence | What can pass | What it cannot establish |
 | --- | --- | --- |
-| Structural coverage | Every declared built-in category and every modeled dynamic subgroup has a positive case; golden built-in operations belong to their declared category; cases have complete, distinct variants | That a model finds anything |
+| Structural coverage | Every callable built-in category and every modeled dynamic subgroup has a positive case; golden built-in operations belong to their declared category; cases have complete, distinct variants | That a model finds anything |
 | Synthetic model selection | The exact model navigates the catalog and selects the expected real built-in schema or declared synthetic external descriptor for the request | Handler correctness, live permissions, provider connectivity, persisted work or a usable UI journey |
 | Real FullSend execution | An authorized real operation produces the independently checked requested result, with a persisted receipt and working doorway where applicable | Reliability across untested operations, models, languages or policies |
 

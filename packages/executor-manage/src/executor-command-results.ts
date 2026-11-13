@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Prisma, type ExecutorSessionStatus, type PrismaClient } from '@prisma/client'
 import {
   ExecutorCommandReceiptSchema,
+  AuthorizedActionContextSchema, matchesActorAuthorityReference, type AuthorizedActionContext,
   type ExecutorCommandReceipt,
 } from '@nessie/schemas'
 
@@ -13,6 +14,12 @@ import {
   executorCommandDigest,
 } from './executor-command-codec.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { admitExecutorSessionStart, type PreparedExecutorSessionStartAdmission } from './executor-private-session-admission.js'
+import { validateExecutorSessionResult } from './executor-session-result-authority.js'
+import { WITHHELD_EXECUTOR_SESSION_RESULT } from './executor-session-result-authority.js'
+import { prepareSavedActorHumanAuthority } from '@nessie/runtime'
+import { verifyExecutorSessionCommandAuthority } from './executor-session-command-authority.js'
+import { lockExecutorMutation } from './executor-access-mutations.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -60,6 +67,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
   executorId: string,
   receiptInput: unknown,
   result: Record<string, unknown> | undefined,
+  preparedAdmission?: PreparedExecutorSessionStartAdmission | null,
 ): Promise<void> => {
   const receipt = ExecutorCommandReceiptSchema.parse(receiptInput)
   const resultDigest = checkResult(receipt, result)
@@ -92,6 +100,11 @@ export const recordExecutorCommandReceiptInTransaction = async (
         'A completed executor command cannot receive a different result.',
       )
     }
+    if (receipt.state === 'result_acknowledged' && result) {
+      const safe = await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id,
+        result, preparedAdmission)
+      await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safe, preparedAdmission)
+    }
     return
   }
   if (!validTransition(command.state, receipt.state)) {
@@ -102,7 +115,10 @@ export const recordExecutorCommandReceiptInTransaction = async (
   }
   // The images a result references were uploaded before it, as attachments of
   // this command; a reference to anything else names bytes Nessie never kept.
-  if (receipt.state === 'result_acknowledged') await assertExecutorResultImagesKept(tx, command.id, result)
+  const safeResult = receipt.state === 'result_acknowledged' && result
+    ? await validateExecutorSessionResult(tx, encryptionSecret, executorId, command.id, result,
+      preparedAdmission) : result
+  if (receipt.state === 'result_acknowledged') await assertExecutorResultImagesKept(tx, command.id, safeResult)
   const occurredAt = new Date(receipt.occurredAt)
   await tx.executorCommand.update({
     where: { id: command.id },
@@ -112,13 +128,16 @@ export const recordExecutorCommandReceiptInTransaction = async (
       ...(receipt.state === 'result_acknowledged'
         ? {
             acknowledgedAt: occurredAt,
-            resultCiphertext: encryptExecutorCommandJson(encryptionSecret, result),
+            resultCiphertext: encryptExecutorCommandJson(encryptionSecret, safeResult),
             resultDigest,
           }
         : {}),
       state: receipt.state,
     },
   })
+  if (receipt.state === 'result_acknowledged' && safeResult) {
+    await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safeResult, preparedAdmission)
+  }
   let terminalSessionState: 'attention' | 'failed' | 'stopped' | null = null
   const sessionId = command.binding.sessionId
   if (receipt.state === 'result_acknowledged' && sessionId) {
@@ -185,12 +204,43 @@ export const readExecutorCommandResult = async (
   prisma: PrismaClient,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   commandId: string,
+  reader?: AuthorizedActionContext,
 ): Promise<Record<string, unknown> | null> => {
   const command = await prisma.executorCommand.findUnique({
     where: { id: commandId },
-    select: { resultCiphertext: true, state: true },
+    select: { resultCiphertext: true, state: true, deliveryPayloadCiphertext: true,
+      humanAuthority: true, bindingId: true,
+      binding: { select: { executorId: true, originalOwnerGeneration: true, operationKey: true } } },
   })
   if (command?.state !== 'result_acknowledged' || !command.resultCiphertext) return null
+  if (!command.deliveryPayloadCiphertext && command.binding.originalOwnerGeneration && command.binding.operationKey === 'mcp.call') {
+    return WITHHELD_EXECUTOR_SESSION_RESULT
+  }
+  if (command.deliveryPayloadCiphertext) {
+    const payload = decryptExecutorCommandJson(encryptionSecret, command.deliveryPayloadCiphertext)
+    if (payload.codingSessionAuthority !== undefined) {
+      const origin = AuthorizedActionContextSchema.safeParse(command.humanAuthority)
+      if (!reader || !origin.success || !matchesActorAuthorityReference(origin.data, reader)) {
+        return WITHHELD_EXECUTOR_SESSION_RESULT
+      }
+      const fresh = await prepareSavedActorHumanAuthority(reader, origin.data, { fresh: true })
+      if (!fresh.actorContext) return WITHHELD_EXECUTOR_SESSION_RESULT
+      return prisma.$transaction(async tx => {
+        try {
+          await lockExecutorMutation(tx, command.binding.executorId)
+          await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_commands WHERE id = ${commandId}::uuid FOR SHARE`)
+          const current = await tx.executorCommand.findUnique({ where: { id: commandId } })
+          if (!current || current.cancelRequestedAt || current.resultCiphertext !== command.resultCiphertext) {
+            return WITHHELD_EXECUTOR_SESSION_RESULT
+          }
+          const scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, commandId,
+            payload, fresh.actorContext)
+          if (!scope) return WITHHELD_EXECUTOR_SESSION_RESULT
+          return decryptExecutorCommandJson(encryptionSecret, command.resultCiphertext!)
+        } catch { return WITHHELD_EXECUTOR_SESSION_RESULT }
+      })
+    }
+  }
   return decryptExecutorCommandJson(encryptionSecret, command.resultCiphertext)
 }
 
@@ -218,19 +268,11 @@ export const markExecutorCommandUnknownOutcome = async (
 
 const readResultOrMarkUnknownOutcome = async (
   prisma: PrismaClient,
-  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   commandId: string,
-): Promise<Record<string, unknown> | null> => prisma.$transaction(async (tx) => {
+): Promise<void> => prisma.$transaction(async (tx) => {
   await tx.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${commandId}`}, 0))
   `)
-  const command = await tx.executorCommand.findUnique({
-    where: { id: commandId },
-    select: { resultCiphertext: true, state: true },
-  })
-  if (command?.state === 'result_acknowledged' && command.resultCiphertext) {
-    return decryptExecutorCommandJson(encryptionSecret, command.resultCiphertext)
-  }
   await tx.executorCommand.updateMany({
     where: {
       id: commandId,
@@ -238,7 +280,6 @@ const readResultOrMarkUnknownOutcome = async (
     },
     data: { state: 'unknown_outcome' },
   })
-  return null
 })
 
 export const waitForExecutorCommandResult = async (
@@ -247,13 +288,15 @@ export const waitForExecutorCommandResult = async (
   commandId: string,
   expiresAt: Date,
   signal?: AbortSignal,
+  reader?: AuthorizedActionContext,
 ): Promise<Record<string, unknown> | null> => {
   while (new Date() < expiresAt) {
     signal?.throwIfAborted()
-    const result = await readExecutorCommandResult(prisma, encryptionSecret, commandId)
+    const result = await readExecutorCommandResult(prisma, encryptionSecret, commandId, reader)
     if (result) return result
     await delay(250, undefined, { signal })
   }
   signal?.throwIfAborted()
-  return readResultOrMarkUnknownOutcome(prisma, encryptionSecret, commandId)
+  await readResultOrMarkUnknownOutcome(prisma, commandId)
+  return readExecutorCommandResult(prisma, encryptionSecret, commandId, reader)
 }

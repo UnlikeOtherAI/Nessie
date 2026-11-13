@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kuka voi käyttää sitä</strong> — onko agentti yksityinen vai jaettu tiimin kanssa ja kuka on sen omistaja.",
       "<strong>Työkalut ja sovellukset</strong> — Nessien omat työkalut, kuten verkkohaku, dokumentit ja tiketit, sekä sovellukset, jotka tiimisi on yhdistänyt.",
+      "<strong>Ohjelmointi-istunnot</strong> — erilliset oikeudet istuntojen lukemiseen ja hallintaan. Oikeuden myöntäminen ei tuo tuetonta toimintoa saataville.",
       "<strong>Pilviselain</strong> — antaa agentin käyttää verkkosivustoja tiimin selaimessa. Organisaation omistaja tai ylläpitäjä kytkee sen päälle. Katso <browsers>selaimia käyttävät agentit</browsers>.",
       "<strong>Sähköposti</strong> — antaa agentille oman sähköpostiosoitteen.",
       "<strong>Tietokoneet, sovellukset ja tutkimus</strong> — mihin tietokoneisiin se saa työskennellä, valitaan kunkin tietokoneen <strong>Agentit</strong>-välilehdeltä, mihin yhdistettyihin sovelluksiin kunkin sovelluksen <strong>Agentit, joilla on pääsy</strong> -kohdasta ja tutkimus tutkimuspalvelun sivulta. Jokainen rivi linkittää sinne."

@@ -95,6 +95,8 @@ export type BuiltinToolDefinition = {
    * (`isPersonalAssistantToolEligible`).
    */
   requiresExplicitGrant?: boolean
+  /** This explicit grant also applies to the PA; it never inherits the tool on deployment. */
+  requiresPersonalAssistantGrant?: boolean
   /**
    * The call must pass a human (or auto-review) approval gate before it runs.
    * Declared here in code rather than as a seeded `PolicyRule`, because the

@@ -63,7 +63,7 @@
       "Dialog menampilkan <strong>Memulai Codex di …</strong>, lalu membuka sesi. Kirim tindak lanjut, tekan <strong>Interupsi</strong> untuk menghentikan satu giliran, dan <strong>Tutup</strong> untuk mengakhiri sesi, seperti sesi lainnya."
     ],
     "assistant": "Permintaan Anda muncul dalam percakapan Asisten Pribadi sebagai pesan Anda sendiri, dan asisten membalas di sana. Asisten memerlukan model yang tersedia sebelum dapat memulai Codex; jika host lokal yang dipilihnya tidak menjawab, buka Pengaturan → Model asisten untuk memperbaiki koneksi. Jika ia memerlukan persetujuan Anda terlebih dahulu, dialog menyebutkannya dan menautkan ke percakapan. Jika Codex tidak dapat dimulai, dialog menjelaskan sebabnya, dan asisten menjelaskannya dalam percakapan.",
-    "before": "Asisten Pribadi Anda perlu diizinkan di komputer: di halaman komputer, buka <strong>Agen</strong> dan aktifkan. Jika <strong>Sesi baru</strong> tidak ada, halaman akan menjelaskan sebabnya — misalnya, komputer sedang luring atau dijeda, atau Codex belum disiapkan di sana."
+    "before": "Asisten Pribadi Anda perlu diizinkan di komputer: di halaman komputer, buka <strong>Agen</strong> dan aktifkan. Jika <strong>Sesi baru</strong> tidak ada, halaman akan menjelaskan sebabnya — misalnya, komputer sedang luring atau dijeda, atau Codex belum disiapkan di sana. Untuk komputer yang telah terhubung sebelumnya, buka Admin → Komputer dan konfirmasikan bahwa komputer itu milik Anda jika diminta. Ini mengaktifkan sesi pemrograman baru tanpa memberikan akses ke riwayat yang tersimpan."
   },
   "answer": {
     "title": "Jawab apa yang diminta sebuah sesi",

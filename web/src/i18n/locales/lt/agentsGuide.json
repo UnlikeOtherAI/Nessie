@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kas gali naudoti</strong> — ar agentas privatus, ar bendras su komanda, ir kas jį valdo.",
       "<strong>Įrankiai ir programėlės</strong> — paties Nessie įrankiai, pavyzdžiui interneto paieška, dokumentai ir užduotys, bei programėlės, kurias komanda prijungė.",
+      "<strong>Programavimo sesijos</strong> — atskiri leidimai sesijoms skaityti ir valdyti. Įjungus leidimą nepalaikoma operacija netampa prieinama.",
       "<strong>Debesies naršyklė</strong> — leidžia agentui naudotis svetainėmis komandos naršyklėje. Įjungia organizacijos savininkas ar administratorius. Žr. <browsers>agentai su naršyklėmis</browsers>.",
       "<strong>El. paštas</strong> — suteikia agentui jo paties el. pašto adresą.",
       "<strong>Kompiuteriai, programėlės ir tyrimai</strong> — kuriuose kompiuteriuose jis gali dirbti, pasirenkama kiekvieno kompiuterio skirtuke <strong>Agentai</strong>, kurios prijungtos programėlės — kiekvienos programėlės skiltyje <strong>Agentai su prieiga</strong>, o tyrimai — tyrimų paslaugos puslapyje. Kiekviena eilutė veda ten."

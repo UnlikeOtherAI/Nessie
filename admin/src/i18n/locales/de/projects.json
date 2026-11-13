@@ -882,6 +882,7 @@
     "ticketCount_many": "{{count}} Tickets"
   },
   "dashboardList": {
+    "new": "Neues Dashboard",
     "search": "Dashboards durchsuchen",
     "untitled": "Unbenanntes Dashboard",
     "creating": "Wird erstellt…",

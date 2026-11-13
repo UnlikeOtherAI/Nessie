@@ -198,7 +198,8 @@ export function useControlCopy() {
 export const pricing = {
   // Text names only, no provider logos. Anthropic is deliberately not listed.
   providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
-  selfHostHref: '/docs/installation',
+  // Enterprise hosting is arranged with a person, not read off a guide.
+  selfHostHref: `mailto:${contactEmail}`,
   siteAgentsHref: '/site-agents',
 }
 

@@ -90,14 +90,16 @@ const startRequest = () => {
 dbTest('a claim through the route activates the computer, and a revoked membership cannot claim', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
+  const projectId = randomUUID()
+  const teamId = randomUUID()
   const userId = randomUUID()
   const claimant = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = appFor(prisma, claimant)
   const pairingIds: string[] = []
-  const pair = async () => {
+  const pair = async (claimedTeamId: string | null = teamId) => {
     const machine = startRequest()
     pairingIds.push(machine.payload.requestId)
     const started = await app.inject({
@@ -112,7 +114,7 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     })
     const claim = await app.inject({
       method: 'POST', url: '/api/executor-pairing/claim', remoteAddress: sourceAddress(), payload: {
-        code, fingerprint, label: 'Route laptop', scope: { kind: 'private', organizationId }, teamId: null,
+        code, fingerprint, label: 'Route laptop', scope: { kind: 'private', organizationId }, teamId: claimedTeamId,
       },
     })
     const pollPayload = { pairingId, timestamp: new Date().toISOString() }
@@ -127,6 +129,14 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     await prisma.organization.create({ data: { id: organizationId, name: 'Route pairing organisation' } })
     await prisma.user.create({ data: { id: userId, displayName: 'Route claimant', email: `${userId}@example.test` } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
+    await prisma.project.create({ data: { id: projectId, organizationId, name: 'Route pairing project' } })
+    await prisma.team.create({ data: { id: teamId, projectId, name: 'Route pairing team' } })
+    await prisma.teamMember.create({ data: { teamId, userId } })
+
+    const unplaced = await pair(null)
+    assert.equal(unplaced.claim.statusCode, 403, unplaced.claim.body)
+    assert.equal(unplaced.poll.json().data.status, 'waiting')
+    assert.equal(await prisma.executor.count({ where: { organizationId } }), 0)
 
     const accepted = await pair()
     assert.equal(accepted.preview.statusCode, 200, accepted.preview.body)
@@ -135,6 +145,7 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     assert.equal(status, 'confirmed')
     const executor = await prisma.executor.findUniqueOrThrow({ where: { id: executorId } })
     assert.equal(executor.status, 'offline')
+    assert.equal(executor.pairingTeamId, teamId)
     assert.ok(executor.machinePublicKey)
     assert.equal(accepted.poll.statusCode, 200, accepted.poll.body)
     assert.equal(accepted.poll.json().data.status, 'confirmed')
@@ -152,6 +163,8 @@ dbTest('a claim through the route activates the computer, and a revoked membersh
     await app.close()
     await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })
     await prisma.executor.deleteMany({ where: { organizationId } })
+    await prisma.team.deleteMany({ where: { id: teamId } })
+    await prisma.project.deleteMany({ where: { id: projectId } })
     await prisma.organizationMember.deleteMany({ where: { organizationId } })
     await prisma.auditLog.deleteMany({ where: { organizationId } })
     await prisma.rateLimitBucket.deleteMany({ where: {

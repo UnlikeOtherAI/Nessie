@@ -8,6 +8,8 @@ import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
+import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
@@ -135,12 +137,19 @@ export const registerMcpEndpointRoutes = (
         return reply
       }
 
+      // Implementation inventory only. The gateway never captures this request's
+      // actor; each call passes the freshly admitted selected-team context below.
+      const codingSessionServices = { prisma,
+        humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
+        publicOrigin: resolvePublicOrigin(request, deps.config) }
+      const codingSessions = createT3CodingSessionToolGateway(codingSessionServices)
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
+        codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,
@@ -180,7 +189,7 @@ export const registerMcpEndpointRoutes = (
             : { code: admitted.code, error: admitted.message }
         },
         teams: await agentConnectionTeams(prisma, credential),
-      })
+      }, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({
         // Stateless: no session id to allocate, and no server-side stream to

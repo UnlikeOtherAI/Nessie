@@ -2,7 +2,8 @@ import { registerExecutorMonitorRoute } from './executor-monitor.js'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { registerExecutorOwnerConfirmationRoute } from './executor-owner-confirmation.js'
-import { executorOwnerConfirmationNeeded } from '../services/executor-owner-confirmation.js'
+import { executorOwnerConfirmationNeededForViewer } from '../services/executor-owner-confirmation.js'
+import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   confirmExecutorAccessChange,
@@ -53,9 +54,8 @@ import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
 import { requireFreshExecutorVerification } from './executor-fresh-verification.js'
 import { sendExecutorError } from './executor-route-errors.js'
-import { registerExecutorCodingSessionRoutes } from './executor-coding-sessions.js'
 import { registerExecutorSessionStartRoutes } from './executor-session-starts.js'
-import { registerExecutorSessionViewRoutes } from './executor-session-views.js'
+import { registerExecutorSessionRoutes } from './executor-session-routes.js'
 import { registerExecutorDaemonRoutes } from './executor-daemon-routes.js'
 import { registerExecutorDaemonSyncRoutes } from './executor-daemon-sync-routes.js'
 import { notifyExecutorLeaseChanges, registerExecutorLeaseRoutes } from './executor-leases.js'
@@ -89,9 +89,8 @@ export const registerExecutorRoutes = (
   registerExecutorManagementReadRoutes(app, deps)
   registerExecutorWorkspacePromotionRoutes(app, deps)
   registerExecutorLeaseRoutes(app, deps)
-  registerExecutorCodingSessionRoutes(app, deps)
   registerExecutorSessionStartRoutes(app, deps)
-  registerExecutorSessionViewRoutes(app, deps)
+  registerExecutorSessionRoutes(app, deps)
   const {
     config,
     prisma,
@@ -110,7 +109,8 @@ export const registerExecutorRoutes = (
         sendApiError(reply, 400, 'EXECUTOR_SCOPE_INVALID', 'Pair a personal executor, then share it from Permissions.')
         return reply
       }
-      const created = await createExecutor(prisma, actorContext, body)
+      const people = await prepareExecutorAssignmentPeople(deps, actorContext)
+      const created = await createExecutor(prisma, actorContext, body, undefined, people)
       // The daemon pairs from outside the browser, so the invitation carries the
       // API origin rather than leaving the operator to retype one. It comes from
       // the same operator-declared source as every other server-minted URL; when
@@ -268,12 +268,7 @@ export const registerExecutorRoutes = (
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor not found')
       return reply
     }
-    // Only the pairing owner can restore a missing owner proof, so only they are told.
-    const proofRow = found.executor.pairedByViewer
-      ? await prisma.executor.findUnique({ where: { id: executorId },
-        select: { organizationId: true, pairingUoaIdentity: true } }) : null
-    const ownerConfirmationNeeded = proofRow
-      ? await executorOwnerConfirmationNeeded(prisma, proofRow, actorContext.actionContext.uoaIdentity) : false
+    const ownerConfirmationNeeded = await executorOwnerConfirmationNeededForViewer(prisma, actorContext, executorId)
     return createApiResponse(ExecutorRecordSchema.parse({
       ...found.executor, ...(ownerConfirmationNeeded ? { ownerConfirmationNeeded } : {}),
     }))
@@ -283,7 +278,8 @@ export const registerExecutorRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { executorId } = request.params as { executorId: string }
-    const access = await getExecutorAccessView(prisma, actorContext, executorId)
+    const people = await prepareExecutorAssignmentPeople(deps, actorContext)
+    const access = await getExecutorAccessView(prisma, actorContext, executorId, people)
     if (!access) {
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor not found')
       return reply
@@ -342,7 +338,8 @@ export const registerExecutorRoutes = (
     const body = parseInput(PrepareExecutorAccessChangeBodySchema, request.body, reply)
     if (!body) return reply
     try {
-      const prepared = await prepareExecutorAccessChange(prisma, actorContext, body)
+      const people = await prepareExecutorAssignmentPeople(deps, actorContext)
+      const prepared = await prepareExecutorAccessChange(prisma, actorContext, body, people)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'executor.access_change.prepared',
@@ -397,6 +394,7 @@ export const registerExecutorRoutes = (
     let freshVerificationSatisfied = false
     if (accessChange.requiresFreshVerification) {
       freshVerificationSatisfied = await requireFreshExecutorVerification({
+        transport: deps.executorAuthorityTransport,
         assuranceResolver: deps.uoaAssuranceResolver,
         actorContext,
         currentPassword: body.currentPassword,
@@ -414,13 +412,14 @@ export const registerExecutorRoutes = (
       }
     }
     try {
+      const people = await prepareExecutorAssignmentPeople(deps, actorContext)
       const result = await confirmExecutorAccessChange(prisma, actorContext, {
         accessChangeId,
         confirmationToken: body.confirmationToken,
         freshVerificationSatisfied,
       }, (tx, confirmed) => applyExecutorAccessChangeEffects(tx, {
         actorContext, change: confirmed.change, executorId: confirmed.executorId, ledgerSigningConfigured,
-      }))
+      }), people)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'executor.access_change.confirmed',

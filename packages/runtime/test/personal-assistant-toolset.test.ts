@@ -14,17 +14,17 @@ import {
 } from '../src/index.js'
 
 /**
- * The Personal Assistant holds the whole builtin catalogue. These pin that the
- * rule is "everything except what a tool itself declares belongs to another
- * kind of agent", so a builtin added later is held without anyone listing it.
+ * The Personal Assistant holds eligible builtins by default. A tool can belong
+ * to another kind of agent or require the assistant's own explicit grant.
  */
 
-test('the Personal Assistant holds every builtin but a specialist’s or an ordinary agent’s own verbs', () => {
+test('the Personal Assistant holds every builtin unless it declares an exclusion or its own grant', () => {
   const excluded = BUILTIN_TOOL_DEFINITIONS
     .filter((tool) => !PERSONAL_ASSISTANT_BUILTIN_TOOL_IDS.has(tool.id))
   for (const tool of excluded) {
     assert.ok(
-      tool.identityDelegatedOnly === true || tool.sharedAgentOnly === true,
+      tool.identityDelegatedOnly === true || tool.sharedAgentOnly === true
+        || tool.requiresPersonalAssistantGrant === true,
       `${tool.id} is missing from the Personal Assistant's toolset without declaring why`,
     )
   }
@@ -42,6 +42,19 @@ test('a new builtin is held by the Personal Assistant unless it declares otherwi
   assert.equal(isPersonalAssistantToolEligible({}), true)
   assert.equal(isPersonalAssistantToolEligible({ identityDelegatedOnly: true }), false)
   assert.equal(isPersonalAssistantToolEligible({ sharedAgentOnly: true }), false)
+  assert.equal(isPersonalAssistantToolEligible({ requiresPersonalAssistantGrant: true }), false)
+})
+
+test('protected assistant tools stay denied until their own explicit grant', () => {
+  const protectedTools = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresPersonalAssistantGrant)
+  assert.ok(protectedTools.some((tool) => tool.id === 'retained_import_issuers_list'))
+  for (const tool of protectedTools) {
+    for (const toolPolicy of [null, { [explicitGrantKey(tool.id)]: false }]) {
+      assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'personal_assistant', toolPolicy }, tool.id), false, tool.id)
+    }
+    assert.equal(agentHoldsExplicitBuiltin({ agentKind: 'personal_assistant',
+      toolPolicy: { [explicitGrantKey(tool.id)]: true } }, tool.id), true, tool.id)
+  }
 })
 
 test('a registry row that is no callable tool is not the Personal Assistant’s', () => {
