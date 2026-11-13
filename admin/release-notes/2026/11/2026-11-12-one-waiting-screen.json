@@ -7,6 +7,7 @@
     "Once the browser has been sent to a team’s address, the page it is leaving stops loading that team’s data in the background.",
     "A tenant’s sign-in door, an organisation’s list of your teams and the pages that say an address could not be opened use the same card as the waiting screen.",
     "If a wait runs longer than eight seconds on a tenant address, Sign in appears on the waiting screen. After thirty seconds the page says what happened and offers Try again, as before.",
+    "If the browser has not left for your team’s address eight seconds after sign-in or a team switch sent it there, the waiting screen offers Try again, which sends it there again. A sign-in that has not finished after eight seconds offers Try again too, back to the sign-in page.",
     "The waiting screen follows your system’s light or dark setting, so a dark desktop no longer flashes white while a team opens.",
     "On the Windows and Linux desktop apps the window’s drag area, controls and resize edges stay within reach while the waiting screen is up, once the app has loaded."
   ]

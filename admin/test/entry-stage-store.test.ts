@@ -5,7 +5,7 @@ import { createEntryStageStore } from '../src/lib/entry-stage-store.js'
 
 const DESIGN = { name: 'Design', imageUrl: 'https://images.example/design.png' }
 const SALES = { name: 'Sales', imageUrl: null }
-const newStore = (options?: { releaseMs?: number }) => createEntryStageStore<string>(options)
+const newStore = () => createEntryStageStore<string>()
 
 test('the stage is up while any wait holds it, and comes down only with the last one', () => {
   const store = newStore()
@@ -82,13 +82,12 @@ test('a stage that is still held, or leaving, does not settle', () => {
 
   const leaving = newStore()
   const row = leaving.hold({ identity: SALES })
-  leaving.depart()
+  leaving.depart(() => undefined)
   row.release()
   leaving.settle()
   leaving.hold({ identity: DESIGN })
   assert.deepEqual(leaving.getSnapshot().identity, SALES, 'a departure keeps the team it is leaving for')
   picked.release()
-  leaving.dispose()
 })
 
 test('only the newest wait that offers a way out supplies it', () => {
@@ -108,12 +107,17 @@ test('a departure holds the stage and marks the document as leaving, keeping wha
   store.subscribe(() => changes.push(store.getSnapshot().departing))
   const switcher = store.hold({ identity: SALES })
   changes.length = 0
-  store.depart()
+  let left = 0
+  store.depart(() => { left += 1 })
+  assert.equal(left, 1, 'the document is sent on its way once the stage holds')
   assert.deepEqual(store.getSnapshot(), { held: true, departing: true, worded: true, actions: null, identity: SALES })
   // Everything beneath lets go as the document leaves; the stage stays.
   switcher.release()
   assert.equal(store.getSnapshot().held, true)
   assert.deepEqual(store.getSnapshot().identity, SALES)
+  // The browser has not gone: the way out is to leave again.
+  store.retry()
+  assert.equal(left, 2)
   // The browser's page cache brought the document back.
   store.arrive()
   assert.deepEqual({ held: store.getSnapshot().held, departing: store.getSnapshot().departing },
@@ -121,25 +125,24 @@ test('a departure holds the stage and marks the document as leaving, keeping wha
   assert.deepEqual(changes, [true, false])
   store.arrive()
   assert.deepEqual(changes, [true, false], 'arriving twice publishes once')
-  store.dispose()
+  store.retry()
+  assert.equal(left, 2, 'a document that came back is not sent away again')
 })
 
-test('a departure that never happens lets go by itself', async () => {
-  const store = newStore({ releaseMs: 10 })
-  store.depart()
-  assert.equal(store.getSnapshot().departing, true)
+test('a departure the browser never makes is not let go on a clock', async () => {
+  const store = newStore()
+  // The sign-in callback: its code is spent, so this wait can never end by itself.
+  store.hold()
+  let left = 0
+  store.depart(() => { left += 1 })
   await new Promise((resolve) => setTimeout(resolve, 40))
   assert.deepEqual({ held: store.getSnapshot().held, departing: store.getSnapshot().departing },
-    { held: false, departing: false })
-  store.dispose()
-})
-
-test('disposing stops the departure clock', async () => {
-  const store = newStore({ releaseMs: 10 })
-  store.depart()
-  store.dispose()
-  await new Promise((resolve) => setTimeout(resolve, 40))
-  assert.equal(store.getSnapshot().departing, true)
+    { held: true, departing: true })
+  // A second decision to leave replaces the first, and is what a retry repeats.
+  let elsewhere = 0
+  store.depart(() => { elsewhere += 1 })
+  store.retry()
+  assert.deepEqual([left, elsewhere], [1, 2])
 })
 
 test('subscribers hear only real changes, and the snapshot is stable between them', () => {

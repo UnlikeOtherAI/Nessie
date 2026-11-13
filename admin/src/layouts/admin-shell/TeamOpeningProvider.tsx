@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 
-import { EntryHold, useEntryDeparting } from '../../providers/EntryStageProvider'
+import { EntryHold, useEntryWayOut } from '../../providers/EntryStageProvider'
 import { TeamOpeningOverlay } from './TeamOpeningOverlay'
 import { useTeamOpening } from './useTeamOpening'
 
@@ -21,19 +21,19 @@ const TeamOpeningContext = createContext<TeamOpening | null>(null)
  * runs it holds the entry stage, naming the team that was picked, and owns
  * focus over the screen the card covers.
  *
- * Once the document is leaving, that screen is gone and the focus owner goes
- * with it: if the browser never leaves, the card's own Try again has to be
- * within reach of the keyboard.
+ * Once the card offers a way out — its sign-in on a wait that has run long,
+ * or Try again when the browser has not left — the focus owner goes, so the
+ * keyboard can reach it. The screen beneath stays inert.
  */
 export const TeamOpeningProvider = ({ children }: { children: ReactNode }) => {
-  const departing = useEntryDeparting()
-  const opening = useTeamOpening(departing)
+  const opening = useTeamOpening()
+  const wayOut = useEntryWayOut()
   return (
     <TeamOpeningContext.Provider value={opening}>
       {children}
       {opening.openingTeam ? <>
         <EntryHold identity={{ name: opening.openingTeam.name, imageUrl: opening.openingTeam.imageUrl }} />
-        {departing ? null : <TeamOpeningOverlay />}
+        {wayOut ? null : <TeamOpeningOverlay />}
       </> : null}
     </TeamOpeningContext.Provider>
   )

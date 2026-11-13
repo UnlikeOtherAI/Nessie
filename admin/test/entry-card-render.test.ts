@@ -55,7 +55,8 @@ test('a team with no picture is drawn with its initials, and a long name stays w
 test('the stage arrives with an empty live region and draws the first paint of index.html', async () => {
   await initializeTestLocalization()
   const stage = (worded: boolean): string => renderToStaticMarkup(h(EntryStageSurface, {
-    held: true, identity: null, worded, actions: null, departing: false, onSettled: () => undefined,
+    held: true, identity: null, worded, actions: null, departing: false, onRetry: () => undefined,
+    onSettled: () => undefined, onWayOut: () => undefined,
   }))
   // Filling a live region is what a screen reader reads out; one that arrives
   // holding its text is not. Effects do not run here, so this is the arrival.

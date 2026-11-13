@@ -262,9 +262,14 @@ test('a departure keeps the card up over whatever renders beneath, until the pag
     assert.equal(page.card()?.querySelector('h1')?.textContent, 'Sales')
     assert.equal(page.card()?.querySelector('button'), null)
 
-    // The browser never left: the card offers a reload rather than a dead end.
+    // The browser never left: the card offers to leave again rather than a dead end.
+    const navigations = () => page.errors.filter((message) => /navigation/.test(message)).length
+    assert.equal(navigations(), 1)
     await page.advance(ENTRY_STAGE_SLOW_MS)
-    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+    const retry = page.card()?.querySelector('button')
+    assert.equal(retry?.textContent, 'Try again')
+    await act(async () => retry?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })))
+    assert.equal(navigations(), 2, 'Try again sends the browser to the same address again')
 
     await act(async () => {
       dom.window.dispatchEvent(new dom.window.PageTransitionEvent('pageshow', { persisted: false }))
@@ -277,6 +282,31 @@ test('a departure keeps the card up over whatever renders beneath, until the pag
     assert.ok(dom.window.document.getElementById('shell'), 'the page a person came back to works again')
     await page.advance(ENTRY_STAGE_GRACE_MS + ENTRY_STAGE_FADE_MS)
     assert.equal(page.card(), null)
+  } finally { await page.close() }
+})
+
+test('a departure the browser never makes keeps its way out for as long as the document stays', async () => {
+  const page = await stageDocument('https://nessie.example/login?code=spent&state=state')
+  const { act, h, stage, surface } = page
+  const { EntryHold, EntryStageProvider, useEntryDeparture } = stage
+  let depart: ReturnType<typeof useEntryDeparture> | undefined
+  // The sign-in callback: its code is spent, so its own wait never ends, and
+  // its own way out is the sign-in page.
+  const startAgain = h('a', { href: '/login' }, 'Start again')
+  const Callback = () => {
+    depart = useEntryDeparture()
+    return h(EntryHold, { actions: startAgain })
+  }
+  try {
+    await act(async () => page.root.render(h(EntryStageProvider, null, h(Callback))))
+    await act(async () => depart!('https://acme.nessie.example/design/channels#nessie-handoff=proof', { replace: true }))
+    await page.advance(surface.ENTRY_STAGE_SLOW_MS)
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+    assert.equal(page.card()?.querySelector('a'), null, 'a document that is leaving offers to leave, not to start again')
+    // Long after any clock would have let it go.
+    await page.advance(10 * 60_000)
+    assert.equal(page.card()?.getAttribute('data-leaving'), null)
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
   } finally { await page.close() }
 })
 

@@ -29,8 +29,8 @@ test('source opening owns the chosen identity until route completion, failure or
   const { storeToken } = await import('../src/lib/storage')
   const previousFetch = globalThis.fetch
   let opening: ReturnType<typeof useTeamOpening> | undefined
-  const Harness = ({ departing = false }: { departing?: boolean }) => {
-    opening = useOpening(departing)
+  const Harness = () => {
+    opening = useOpening()
     return opening.openingTeam
       ? h(TeamOpeningCard, { identity: { name: opening.openingTeam.name, imageUrl: opening.openingTeam.imageUrl },
         message: 'Opening your team…' })
@@ -90,17 +90,6 @@ test('source opening owns the chosen identity until route completion, failure or
     assert.ok(dom.window.document.querySelector('.team-opening__card'), 'an abandoned attempt cannot clear its successor')
     await act(async () => opening!.complete(routeAttempt!, 'route'))
     assert.equal(dom.window.document.querySelector('.team-opening__card'), null, 'local/native route completion releases entry')
-
-    // The document was told to leave and the browser never went.
-    let stalledAttempt: number | null = null
-    await act(async () => { stalledAttempt = opening!.begin(selected) })
-    await act(async () => root.render(h(Harness, { departing: true })))
-    await act(async () => opening!.complete(stalledAttempt!, 'document'))
-    assert.ok(dom.window.document.querySelector('.team-opening__card'))
-    await act(async () => root.render(h(Harness, { departing: false })))
-    assert.equal(dom.window.document.querySelector('.team-opening__card'), null,
-      'a departure the browser never made gives the screen back')
-    assert.equal(opening.isCurrent(stalledAttempt!), false)
 
     let failedAttempt: number | null = null
     await act(async () => { failedAttempt = opening!.begin(selected) })
@@ -180,6 +169,18 @@ test('a picked team owns modal focus over the screen it was picked on, and gives
   dom.window.HTMLElement.prototype.focus = function refuseInert(this: HTMLElement, options?: FocusOptions) {
     if (!this.closest('[inert]')) focus.call(this, options)
   }
+  // The stage's clock, driven by hand.
+  let timers: Array<{ at: number; callback: () => void; id: number }> = []
+  let now = 0
+  let nextTimer = 1
+  dom.window.setTimeout = ((callback: () => void, delay = 0) => {
+    const id = nextTimer++
+    timers.push({ at: now + delay, callback, id })
+    return id
+  }) as unknown as typeof dom.window.setTimeout
+  dom.window.clearTimeout = ((id: number) => {
+    timers = timers.filter((timer) => timer.id !== id)
+  }) as unknown as typeof dom.window.clearTimeout
   Object.defineProperty(dom.window, 'matchMedia', { value: () => ({ matches: true,
     addEventListener: () => undefined, removeEventListener: () => undefined }) })
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator,
@@ -194,6 +195,7 @@ test('a picked team owns modal focus over the screen it was picked on, and gives
   const { act, createElement: h } = await import('react')
   const { createRoot } = await import('react-dom/client')
   const { EntryStageProvider, useEntryDeparture } = await import('../src/providers/EntryStageProvider')
+  const { ENTRY_STAGE_SLOW_MS } = await import('../src/components/overlays/EntryStageSurface')
   const { TeamOpeningProvider, useSharedTeamOpening } = await import('../src/layouts/admin-shell/TeamOpeningProvider')
   let opening: ReturnType<typeof useSharedTeamOpening> | undefined
   let depart: ReturnType<typeof useEntryDeparture> | undefined
@@ -240,17 +242,27 @@ test('a picked team owns modal focus over the screen it was picked on, and gives
 
     // A switch that lands sends the document to the team's address.
     await act(async () => { attempt = opening!.begin(picked) })
-    assert.ok(dom.window.document.querySelector('[role="dialog"]'))
     await act(async () => {
       depart!('https://target.nessie.works/target/channels')
       opening!.complete(attempt!, 'document')
     })
-    // The card stays over the screen; the focus owner goes, so that the
-    // card's own Try again can be reached if the browser never leaves.
     assert.equal(dom.window.document.querySelector('.entry-stage h1')?.textContent, 'UnlikeOtherAI')
-    assert.equal(source.closest('[inert]') !== null, true)
+    assert.ok(dom.window.document.querySelector('[role="dialog"]'), 'the wait owns focus while it is only a wait')
+
+    // The browser does not go. Once the card offers its way out the focus
+    // owner gives way, or the keyboard could never reach it.
+    now += ENTRY_STAGE_SLOW_MS
+    for (const timer of timers.filter((candidate) => candidate.at <= now)) {
+      timers = timers.filter((candidate) => candidate !== timer)
+      await act(async () => timer.callback())
+    }
+    const retry = dom.window.document.querySelector<HTMLElement>('.entry-stage button')
+    assert.equal(retry?.textContent, 'Try again')
     assert.equal(dom.window.document.querySelector('[role="dialog"]'), null)
+    assert.equal(source.closest('[inert]') !== null, true, 'the screen beneath stays out of reach')
     assert.notEqual(dom.window.document.activeElement, source, 'focus is not handed to a covered screen')
+    retry?.focus()
+    assert.equal(dom.window.document.activeElement, retry)
   } finally {
     await act(async () => root.unmount())
     for (const [key, descriptor] of previous) {
