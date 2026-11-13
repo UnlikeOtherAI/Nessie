@@ -20,7 +20,9 @@ export const packageScopeForFiles = (files, readFile) => {
     packages.add('@nessie/admin')
     packages.add('@nessie/mobile')
   }
-  if (files.includes('native/dictation/model.json')) packages.add('@nessie/mobile')
+  // Mobile also imports the model manifest and both shared native UI catalogues.
+  if (files.some(file => ['native/dictation/model.json', 'native/dictation/ui/strings.json',
+    'native/dictation/ui/mobile-strings.json'].includes(file))) packages.add('@nessie/mobile')
   for (const file of files) {
     let directory = posix.dirname(file)
     while (directory !== '.') {
