@@ -9,7 +9,7 @@ const RETURN = `${TENANT}/design/channels`
 /** The production provider tree, reached through the actual login and recovery buttons. */
 export const runSharedEntryFlow = async ({ page, scenario, width, shots, before, sharedStalled,
   counts, documents, releaseExchange, releaseRestoration, restorationAnswered, sharedEntryReads,
-  sharedEntryShell, blockedDeparture, expireProof }) => {
+  sharedEntryShell, blockedDeparture, expireProof, lookupStarts }) => {
   await page.goto(`${APP}/login`)
   if (sharedStalled) {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -44,6 +44,14 @@ export const runSharedEntryFlow = async ({ page, scenario, width, shots, before,
     await page.getByRole('button', { name: 'Try again', exact: true }).click()
   }
   await page.waitForURL(url => url.origin === TENANT && url.hash === '')
+  if (scenario === 'renewal-retry') {
+    await lookupStarts[0].promise
+    assert.equal(await page.locator('.admin-shell').count(), 0)
+    await page.getByRole('button', { name: 'Try again', exact: true }).click()
+    await lookupStarts[1].promise
+    await page.getByRole('button', { name: 'Try again', exact: true }).click()
+    await page.waitForURL(url => url.origin === TENANT && url.hash === '')
+  }
   if (scenario === 'incoming-retry') {
     await page.getByRole('button', { name: 'Try again', exact: true }).waitFor()
     assert.equal(counts.redeem, 1)
@@ -56,15 +64,17 @@ export const runSharedEntryFlow = async ({ page, scenario, width, shots, before,
   }
   await page.locator('.admin-shell').waitFor()
   if (!before) await page.locator('.entry-stage').waitFor({ state: 'detached' })
-  assert.deepEqual(documents.slice(callbackDocument), scenario === 'departure-retry' ? [RETURN, RETURN] : [RETURN])
+  assert.deepEqual(documents.slice(callbackDocument), scenario === 'departure-retry' ? [RETURN, RETURN]
+    : scenario === 'renewal-retry' ? [RETURN, APP + '/login', RETURN] : [RETURN])
   if (scenario === 'shared-stalled') assert.equal(restorationAnswered(), false)
   if (before) assert.deepEqual([counts.address, counts.mint], [1, 1])
   else {
     assert.deepEqual(counts, { authorize: 1, exchange: 1, switch: 0,
-      redeem: scenario === 'incoming-retry' ? 2 : 1, teamRead: 0, address: 0,
-      mint: scenario === 'departure-retry' ? 1 : 0 })
+      redeem: ['incoming-retry', 'renewal-retry'].includes(scenario) ? 2 : 1, teamRead: scenario === 'renewal-retry' ? 1 : 0, address: 0,
+      mint: ['departure-retry', 'renewal-retry'].includes(scenario) ? 1 : 0 })
     assert.equal(sharedEntryShell(), false, 'no app content on the shared entry')
   }
+  if (scenario === 'renewal-retry') releaseRestoration()
   console.log(JSON.stringify({ scenario, width, counts, sharedEntryReads, sharedEntryShell: sharedEntryShell() }))
   await page.screenshot({ path: resolve(shots, `${scenario}-destination-${width}.png`), fullPage: true })
 }

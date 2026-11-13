@@ -59,7 +59,7 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
       host.ambientRefreshGate.onTerminalStart()
       try {
         if (throttled && incoming.kind === 'handoff') {
-          await renewTenantHandoff(incoming.cleanPath)
+          await renewTenantHandoff(incoming.cleanPath, attempt.signal)
           return
         }
         await host.onConsumed(incoming.cleanPath)

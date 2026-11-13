@@ -577,6 +577,8 @@ records where it sits on the layer scale.
   Incoming-entry retry stays in the same document: cancel its pending transport,
   drain that operation, and retry the exact retained proof or landing selector.
   It honors Retry-After, keeps ambient accounts fenced and rejects late responses.
+  Cancellation also covers canonical renewal lookup and body reads; a retired
+  lookup cannot redirect, and repeated retries can replace a stalled lookup.
   Invalid or expired proofs fail closed and expose ordinary sign-in at the same
   destination; throttled handoffs use the existing canonical proof-renewal path.
   Other waits reload. The gates' 30-second refusal keeps the same incoming-entry
