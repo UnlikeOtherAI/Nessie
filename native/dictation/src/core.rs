@@ -12,7 +12,7 @@ unsafe extern "C" {
     fn nd_open(path: *const c_char, readonly: c_int) -> *mut c_void;
     fn nd_close(core: *mut c_void);
     fn nd_free(value: *mut c_char);
-    fn nd_error(core: *mut c_void) -> *const c_char;
+    fn nd_error(core: *mut c_void) -> *mut c_char;
     fn nd_settings(core: *mut c_void) -> *mut c_char;
     fn nd_set_enabled(core: *mut c_void, value: c_int) -> c_int;
     fn nd_set_history(core: *mut c_void, value: c_int) -> c_int;
@@ -25,7 +25,13 @@ unsafe extern "C" {
         core: *mut c_void,
         pcm: *const i16,
         count: usize,
-        callback: unsafe extern "C" fn(*mut c_void, *const i16, usize, *mut *mut c_char) -> c_int,
+        callback: unsafe extern "C" fn(
+            *mut c_void,
+            u64,
+            *const i16,
+            usize,
+            *mut *mut c_char,
+        ) -> c_int,
         context: *mut c_void,
     ) -> *mut c_char;
 }
@@ -65,9 +71,17 @@ impl Core {
         if success != 0 {
             Ok(())
         } else {
-            Err(unsafe { CStr::from_ptr(nd_error(self.0)) }
+            let error = unsafe { nd_error(self.0) };
+            if error.is_null() {
+                return Err("runtime".into());
+            }
+            let message = unsafe { CStr::from_ptr(error) }
                 .to_string_lossy()
-                .into_owned())
+                .into_owned();
+            unsafe {
+                nd_free(error);
+            }
+            Err(message)
         }
     }
     fn json(&self, text: *mut c_char) -> Result<Value, String> {
@@ -140,6 +154,7 @@ impl Core {
 }
 unsafe extern "C" fn recognize(
     context: *mut c_void,
+    _session: u64,
     pcm: *const i16,
     count: usize,
     output: *mut *mut c_char,

@@ -11,7 +11,8 @@ struct nd_core {
     sqlite3 *db = nullptr;
     std::mutex mutex;
     bool ready = false;
-    bool active = false;
+    nd_session active = 0;
+    nd_session generation = 0;
     bool readonly = false;
     std::string error;
 };
@@ -108,7 +109,11 @@ char *nd_copy_text(const char *text) {
     if (result) std::memcpy(result, text, std::strlen(text) + 1);
     return result;
 }
-const char *nd_error(nd_core *c) { return c ? c->error.c_str() : "storage"; }
+char *nd_error(nd_core *c) {
+    if (!c) return copy("storage");
+    std::lock_guard<std::mutex> lock(c->mutex);
+    return copy(c->error);
+}
 char *nd_settings(nd_core *c) {
     char *result = nullptr;
     guard(c, [&] {
@@ -119,7 +124,7 @@ char *nd_settings(nd_core *c) {
     return result;
 }
 int nd_set_enabled(nd_core *c, int value) {
-    return guard(c, [&] { set(c, "enabled", value ? "1" : "0"); if (!value) c->active = false; });
+    return guard(c, [&] { set(c, "enabled", value ? "1" : "0"); if (!value) c->active = 0; });
 }
 int nd_set_history(nd_core *c, int value) {
     return guard(c, [&] { set(c, "history", value ? "1" : "0"); });
@@ -152,20 +157,23 @@ int nd_clear_history(nd_core *c) {
     return guard(c, [&] { execute(c->db, "DELETE FROM transcripts"); });
 }
 int nd_model_ready(nd_core *c, int ready) {
-    return guard(c, [&] { c->ready = ready != 0; if (!ready) c->active = false; });
+    return guard(c, [&] { c->ready = ready != 0; if (!ready) c->active = 0; });
 }
-int nd_begin(nd_core *c, size_t samples, int rate) {
-    return guard(c, [&] {
+nd_session nd_begin(nd_core *c, size_t samples, int rate) {
+    nd_session session = 0;
+    guard(c, [&] {
         if (c->readonly || !c->ready || setting(c, "enabled") != "1") throw std::runtime_error("not_ready");
         if (c->active) throw std::runtime_error("busy");
         if (rate != 16000 || samples == 0 || samples > 55 * 16000) throw std::runtime_error("audio");
-        c->active = true;
+        if (c->generation == UINT64_MAX) throw std::runtime_error("session_exhausted");
+        session = c->active = ++c->generation;
     });
+    return session;
 }
-int nd_complete(nd_core *c, const char *text) {
+int nd_complete(nd_core *c, nd_session session, const char *text) {
     return guard(c, [&] {
-        if (!c->active) throw std::runtime_error("cancelled");
-        c->active = false;
+        if (!session || c->active != session) throw std::runtime_error("cancelled");
+        c->active = 0;
         if (!text || std::strlen(text) > 65536) throw std::runtime_error("transcription");
         if (!*text || setting(c, "enabled") != "1" || setting(c, "history") != "1") return;
         execute(c->db, "BEGIN IMMEDIATE");
@@ -177,17 +185,30 @@ int nd_complete(nd_core *c, const char *text) {
         } catch (...) { sqlite3_exec(c->db, "ROLLBACK", nullptr, nullptr, nullptr); throw; }
     });
 }
-int nd_cancel(nd_core *c) { return guard(c, [&] { c->active = false; }); }
+int nd_cancel(nd_core *c, nd_session session) {
+    return guard(c, [&] {
+        if (!session || c->active != session) throw std::runtime_error("cancelled");
+        c->active = 0;
+    });
+}
 char *nd_transcribe(nd_core *c, const int16_t *pcm, size_t count, nd_recognize recognize, void *context) {
-    if (!pcm || !recognize || !nd_begin(c, count, 16000)) return nullptr;
+    if (!pcm || !recognize) return nullptr;
+    const auto session = nd_begin(c, count, 16000);
+    if (!session) return nullptr;
     char *text = nullptr;
-    int success = recognize(context, pcm, count, &text);
+    int success = 0;
+    try { success = recognize(context, session, pcm, count, &text); }
+    catch (...) { /* A native callback must not unwind through the C ABI. */ }
     if (!success || !text) {
-        nd_free(text); nd_cancel(c);
-        guard(c, [&] { throw std::runtime_error("transcription"); });
+        nd_free(text);
+        guard(c, [&] {
+            if (c->active != session) throw std::runtime_error("cancelled");
+            c->active = 0;
+            throw std::runtime_error("transcription");
+        });
         return nullptr;
     }
-    if (!nd_complete(c, text)) { nd_free(text); return nullptr; }
+    if (!nd_complete(c, session, text)) { nd_free(text); return nullptr; }
     return text;
 }
 }

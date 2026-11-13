@@ -12,7 +12,12 @@ publication and signed-package acceptance.
 
 `native/dictation/core` is a detachable C++17 library with a C ABI. It owns
 SQLite schema/migration, settings, recognition admission, cancellation and
-history retention. CPU-engine adapters supply recognition; downloaded files
+history retention. Every admitted session receives a nonzero 64-bit token.
+Completion and cancellation require that token; disabling or unloading the model
+invalidates it permanently. Asynchronous mobile calls carry decimal strings so
+JavaScript cannot round the token. A late success or failure cannot save history
+or cancel a newer session. Error text is an owned snapshot; adapters serialize
+operation/error reads when attributing it to one call. CPU-engine adapters supply recognition; downloaded files
 must pass the existing immutable manifest's size/hash checks before the adapter
 marks an engine ready. Rust and Expo bind the same C++ source. Audio is bounded
 to 55 seconds of 16 kHz mono PCM and is never retained on disk. No account,

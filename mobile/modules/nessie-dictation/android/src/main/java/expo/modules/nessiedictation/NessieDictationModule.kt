@@ -22,9 +22,9 @@ class NessieDictationModule : Module() {
     private var failure = false
     override fun definition() = ModuleDefinition {
         Name("NessieDictation")
-        AsyncFunction("request") { action: String, value: String ->
+        AsyncFunction("request") { action: String, value: String, session: String ->
             val context = requireNotNull(appContext.reactContext)
-            DictationCore.request(File(context.filesDir, "dictation.sqlite3").absolutePath, action, value)
+            DictationCore.request(File(context.filesDir, "dictation.sqlite3").absolutePath, action, value, session)
         }
         AsyncFunction("copy") { text: String ->
             val context = requireNotNull(appContext.reactContext)

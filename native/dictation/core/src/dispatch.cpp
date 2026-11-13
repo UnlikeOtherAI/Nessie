@@ -1,8 +1,16 @@
 #include "nessie_dictation_dispatch.h"
-#include <cstdlib>
+#include <charconv>
 #include <cstring>
 #include <string>
-extern "C" char *nd_request(nd_core *core, const char *action, const char *value) {
+namespace {
+bool number(const char *value, uint64_t &result) {
+    if (!value || !*value) return false;
+    const auto end = value + std::strlen(value);
+    const auto parsed = std::from_chars(value, end, result);
+    return parsed.ec == std::errc() && parsed.ptr == end;
+}
+}
+extern "C" char *nd_request(nd_core *core, const char *action, const char *value, const char *token) {
     if (!core || !action || !value) return nullptr;
     const std::string command(action);
     if (command == "settings") return nd_settings(core);
@@ -13,14 +21,16 @@ extern "C" char *nd_request(nd_core *core, const char *action, const char *value
     else if (command == "clearHistory") ok = nd_clear_history(core);
     else if (command == "ready") ok = nd_model_ready(core, std::strcmp(value, "true") == 0);
     else if (command == "begin") {
-        char *end = nullptr;
-        auto count = std::strtoul(value, &end, 10);
-        if (end && *end == '\0') ok = nd_begin(core, count, 16000);
+        uint64_t count = 0;
+        if (!number(value, count) || count > 55 * 16000) return nullptr;
+        const auto session = nd_begin(core, static_cast<size_t>(count), 16000);
+        if (!session) return nullptr;
+        // Decimal strings preserve all 64 bits across JavaScript/native bridges.
+        return nd_copy_text(("{\"session\":\"" + std::to_string(session) + "\"}").c_str());
+    } else if (command == "complete" || command == "cancel") {
+        nd_session session = 0;
+        if (!number(token, session) || !session) return nullptr;
+        ok = command == "complete" ? nd_complete(core, session, value) : nd_cancel(core, session);
     }
-    else if (command == "complete") ok = nd_complete(core, value);
-    else if (command == "cancel") ok = nd_cancel(core);
-    if (!ok) return nullptr;
-    auto result = static_cast<char *>(std::malloc(3));
-    if (result) std::memcpy(result, "{}", 3);
-    return result;
+    return ok ? nd_copy_text("{}") : nullptr;
 }

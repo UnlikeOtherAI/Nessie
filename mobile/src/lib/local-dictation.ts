@@ -111,15 +111,23 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     if (!audio || audio.length > 2_346_668) throw new Error('audio')
     const bytes = toByteArray(audio)
     if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
-    await dictationCore('begin', String(bytes.length / 2))
     transcribing = true
+    let session: string | null = null
     try {
+      const started = await dictationCore('begin', String(bytes.length / 2)) as { session: string }
+      session = started.session
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
       const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
       const result = await engine.transcribeSamples(samples, 16000)
-      await dictationCore('complete', result.text)
+      await dictationCore('complete', result.text, session)
+      session = null
       return { transcript: result.text }
-    } finally { transcribing = false; await dictationCore('cancel') }
+    } finally {
+      // A disabled/reloaded model may already have invalidated this session.
+      // Cleanup must never cancel another request or mask the original error.
+      if (session) await dictationCore('cancel', '', session).catch(() => undefined)
+      transcribing = false
+    }
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')
