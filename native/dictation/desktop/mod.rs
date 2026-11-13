@@ -73,7 +73,8 @@ pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {
                     let copy = app.clone();
-                    let result = tauri::async_runtime::spawn_blocking(move || toggle(&copy)).await;
+                    let result =
+                        tauri::async_runtime::spawn_blocking(move || toggle(&copy, false)).await;
                     if !matches!(result, Ok(Ok(_))) {
                         let _ = app.emit("dictation-error", "microphone");
                     }
@@ -106,13 +107,22 @@ pub fn initialize(app: &AppHandle) {
             .unwrap() = true;
     }
 }
-fn toggle(app: &AppHandle) -> Result<Value, String> {
+fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
     let state = app.state::<NativeDictation>();
     let mut processing = state.processing.lock().map_err(|_| "runtime")?;
     if *processing {
         return Err("busy".into());
     }
     let mut capture = state.capture.lock().map_err(|_| "runtime")?;
+    // Check expiry while holding the capture lock: a stale poll must never stop
+    // a newer recording or accidentally start one after a concurrent stop.
+    if expired_only
+        && !capture
+            .as_ref()
+            .is_some_and(|(_, _, started)| started.elapsed().as_secs() >= 55)
+    {
+        return Ok(json!({}));
+    }
     if let Some((recording, target, _)) = capture.take() {
         *processing = true;
         drop(capture);
@@ -137,11 +147,8 @@ fn toggle(app: &AppHandle) -> Result<Value, String> {
             show(app, true)?;
             return Err("not_ready".into());
         }
-        *capture = Some((
-            Capture::start()?,
-            Target::capture(),
-            std::time::Instant::now(),
-        ));
+        let target = Target::capture();
+        *capture = Some((Capture::start()?, target, std::time::Instant::now()));
         show(app, false)?;
         Ok(json!({ "recording": true }))
     }
@@ -160,15 +167,7 @@ pub fn action(
             Ok(json!({}))
         }
         "settings" => {
-            let expired = state
-                .capture
-                .lock()
-                .map_err(|_| "runtime")?
-                .as_ref()
-                .is_some_and(|(_, _, started)| started.elapsed().as_secs() >= 55);
-            if expired {
-                let _ = toggle(app);
-            }
+            let _ = toggle(app, true);
             let mut value = model.settings()?;
             value["shortcutConflict"] =
                 json!(*state.shortcut_error.lock().map_err(|_| "runtime")?);
@@ -189,7 +188,7 @@ pub fn action(
             model.retain_history(enabled.ok_or("request")?)?;
             model.settings()
         }
-        "record" => toggle(app),
+        "record" => toggle(app, false),
         "cancel" => {
             state.capture.lock().map_err(|_| "runtime")?.take();
             Ok(json!({}))

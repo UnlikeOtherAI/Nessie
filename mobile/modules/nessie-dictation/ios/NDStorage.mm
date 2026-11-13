@@ -7,8 +7,8 @@
     return self;
 }
 - (void)dealloc { nd_close(_core); }
-- (NSString *)request:(NSString *)action value:(NSString *)value {
-    char *text = nd_request(_core, action.UTF8String, value.UTF8String);
+- (NSString *)request:(NSString *)action value:(NSString *)value session:(NSString *)session {
+    char *text = nd_request(_core, action.UTF8String, value.UTF8String, session.UTF8String);
     if (!text) return nil;
     NSString *result = [NSString stringWithUTF8String:text]; nd_free(text); return result;
 }

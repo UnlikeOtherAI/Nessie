@@ -30,15 +30,16 @@ publisher; credentials never enter the app or repository.
 
 ## Ownership and eligibility
 
-Desktop Rust owns downloads, verification, recognition and the optional local
-HTTP listener. Mobile's native application owns the download manager and a
-native sherpa-onnx recognizer through React Native. The hosted WebView supplies
+The shared C++ core owns recognition admission, session tokens, cancellation,
+SQLite settings and history. Desktop Rust supplies verified model downloads,
+the CPU recognizer and the optional local HTTP listener. Mobile supplies the
+download manager and a native sherpa-onnx recognizer through React Native. The hosted WebView supplies
 only finite actions and bounded 16 kHz mono PCM, never paths, download URLs or
 listener addresses. Trusted-origin checks precede native dispatch.
 
 The admin image explicitly includes the shared TypeScript contract. CI and
 desktop edge releases include `native/dictation/` in their build inputs;
-Turbo includes the contract in admin and mobile cache keys. Mobile pins the
+Turbo includes the contract in admin and the full core in mobile cache keys. Mobile pins the
 sherpa filesystem peer to 2.37.0 for React Native 0.83 code generation.
 
 Only 64-bit ARM/x86 devices reporting at least 8 GiB physical RAM are eligible.
@@ -140,3 +141,12 @@ the C++ storage contract when their own inputs change. It never signs or
 publishes a download. Existing Nessie desktop filters still include the shared
 `native/dictation/` source, and mobile typecheck hashes the full shared directory.
 Linux desktop compilation now needs ALSA development headers for native capture.
+
+The C++ regression suspends recognition A, invalidates its session, starts B,
+then lets A finish with either success or failure. It verifies B remains active
+and only B reaches history, for cancellation, disable/re-enable and model reload.
+Mobile dispatch carries the same session token through JNI/Objective-C++;
+unscoped completion/cancellation is rejected. Owned error snapshots remain valid
+after subsequent calls. Windows paste refuses physically held Control as well
+as Shift, Alt or Windows keys. The expiry poll stops only the still-expired
+capture under its lock and never starts a new recording.

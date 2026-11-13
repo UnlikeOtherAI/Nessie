@@ -30,8 +30,8 @@ public class NessieDictationModule: Module {
     }
     public func definition() -> ModuleDefinition {
         Name("NessieDictation")
-        AsyncFunction("request") { (action: String, value: String) -> String in
-            guard let result = try self.database().request(action, value: value) else {
+        AsyncFunction("request") { (action: String, value: String, session: String) -> String in
+            guard let result = try self.database().request(action, value: value, session: session) else {
                 throw NSError(domain: "dictation.core", code: 1)
             }
             return result

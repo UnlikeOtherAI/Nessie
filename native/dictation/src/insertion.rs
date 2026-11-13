@@ -40,7 +40,7 @@ impl Target {
             if self.0 == 0 || GetForegroundWindow() as usize != self.0 {
                 return false;
             }
-            if [VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN]
+            if [VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN]
                 .iter()
                 .any(|key| GetAsyncKeyState(*key as i32) < 0)
             {

@@ -59,7 +59,7 @@ final class DictationKeyboard: UIInputViewController {
             showMessage(copy("access")); return
         }
         if storage == nil { storage = NDStorage(path: root.appendingPathComponent("dictation.sqlite3").path, readOnly: true) }
-        guard let json = storage?.request("history", value: ""), let data = json.data(using: .utf8),
+        guard let json = storage?.request("history", value: "", session: ""), let data = json.data(using: .utf8),
               let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
             showMessage(copy("open")); return
         }

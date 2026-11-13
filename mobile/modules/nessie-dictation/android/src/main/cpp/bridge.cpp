@@ -24,10 +24,10 @@ static jstring output(JNIEnv *env, char *result) {
     return static_cast<jstring>(env->NewObject(stringClass, constructor, bytes, env->NewStringUTF("UTF-8")));
 }
 extern "C" JNIEXPORT jstring JNICALL
-Java_expo_modules_nessiedictation_DictationCore_request(JNIEnv *env, jobject, jstring path, jstring action, jstring value) {
+Java_expo_modules_nessiedictation_DictationCore_request(JNIEnv *env, jobject, jstring path, jstring action, jstring value, jstring session) {
     std::lock_guard<std::mutex> guard(mutex);
     if (!core) core = nd_open(utf8(env, path).c_str(), 0);
-    return output(env, nd_request(core, utf8(env, action).c_str(), utf8(env, value).c_str()));
+    return output(env, nd_request(core, utf8(env, action).c_str(), utf8(env, value).c_str(), utf8(env, session).c_str()));
 }
 extern "C" JNIEXPORT jstring JNICALL
 Java_expo_modules_nessiedictation_DictationCore_history(JNIEnv *env, jobject, jstring path) {
