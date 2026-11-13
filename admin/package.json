@@ -119,7 +119,7 @@
     "predev": "node ../api/scripts/check-dev-port.mjs --admin",
     "dev": "vite",
     "preview": "vite preview",
-    "lint": "eslint src test e2e --max-warnings 0",
+    "lint": "node scripts/sync-sign-in-headlines.mjs && eslint src test e2e --max-warnings 0",
     "test:clients-email": "node scripts/run-tests.mjs unit test/comms-agent-mode-policy.test.ts test/comms-channel-presentation.test.ts test/clients-email-approval-presentation.test.ts",
     "test:sms-inbox": "node scripts/run-tests.mjs unit test/sms-inbox-label.test.ts",
     "test:outbox": "node scripts/run-tests.mjs unit test/outbox-model.test.ts test/outbox-folds.test.ts test/clients-menu-model.test.ts test/navigation-surfaces-total.test.ts test/query-key-invariants.test.ts test/route-code-splitting.test.ts test/site-agent-pilot.test.ts",

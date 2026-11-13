@@ -1,0 +1,55 @@
+// Approved sign-in copy: 50 stable slots, one local message per slot.
+// Edit this source, then run node admin/scripts/sync-sign-in-headlines.mjs --write.
+// Preserve the adaptation comments; local jokes deliberately differ from English.
+[
+  "Quella riunione poteva essere un messaggio.", // 01
+  "Creiamo qualcosa che non sia un invito a una riunione.", // 02
+  "Un po’ meno « riprendo la mail qui sotto ».", // 03: Uses a familiar Italian email follow-up formula in place of circling back; no literal circular-motion translation.
+  "La tua prossima idea non ha bisogno di un comitato direttivo.", // 04
+  "Facciamo in modo che una « domanda veloce » sia davvero veloce.", // 05
+  "All’ordine del giorno: meno ordini del giorno.", // 06: Ordine del giorno is the meeting agenda; a literal agenda can suggest a diary. Keep the repetition as the joke.
+  "Tra una riunione e l’altra possono succedere cose belle.", // 07
+  "La lista delle cose da fare si è messa un po’ troppo comoda.", // 08: Uses mettersi comoda to personify the lingering task list; follows the revised English source.
+  "Progressi. Senza riunioni di aggiornamento.", // 09
+  "Prima fallo. Poi aggiorna il foglio di calcolo.", // 10
+  "Un nuovo inizio. Senza riunione di avvio.", // 11
+  "La tua idea è pronta. La sala riunioni è facoltativa.", // 12
+  "Togliamolo dalla categoria « ne parliamo più avanti ».", // 13
+  "Qualcosa che valga la pena mettere nell’aggiornamento settimanale.", // 14
+  "Rendiamo il lunedì un po’ meno lunedì.", // 15
+  "Meno « chi se ne occupa? ». Più « è fatto ».", // 16
+  "C’è una buona idea in versione_finale_DEFINITIVA.", // 17: The fictional final_FINAL filename is localised so the repeated final-version joke works. It is not a real file path or a code identifier; do not restore English for technical consistency.
+  "Diamo un lieto fine a quella scheda aperta.", // 18
+  "Un sollecito in meno da mandare.", // 19: Uses the concise office term sollecito rather than a literal follow-up construction.
+  "Il bello di una lista è spuntarla.", // 20
+  "Tieni la grande presentazione per il grande risultato.", // 21
+  "Meno « prossimi passi ». Più passi avanti.", // 22: Rebuilds the English action-items/action pun with the natural Italian prossimi passi/passi avanti contrast.
+  "Passiamo da « dovremmo » a « l’abbiamo fatto ».", // 23
+  "Un risultato da abbinare al secondo caffè.", // 24: Pairs a result with a coffee rather than asking the reader to justify the break; retains a light, welcoming tone.
+  "Una piccola vittoria prima del prossimo promemoria.", // 25
+  "« In sospeso » non è una sistemazione definitiva.", // 26: The literal career metaphor is awkward. A status that has settled in indefinitely keeps the joke without referring to employment security.
+  "Meno « giro a chi di competenza ». Più « ecco fatto ».", // 27: Uses a recognisable bureaucratic forwarding phrase. Deliberate local office humour, not a literal handover translation.
+  "Un ottimo giorno per mandare in pensione una soluzione provvisoria.", // 28
+  "Il tuo lavoro migliore non è il report sul lavoro.", // 29: Uses repetition of lavoro to keep the joke sharp and avoids the long literal progress-report wording.
+  "Una buona idea. Senza 47 slide introduttive.", // 30
+  "Meno caccia al file. Più cose fatte.", // 31: Uses the idiomatic caccia al file and a concise result phrase instead of a literal doing-the-thing translation.
+  "Finiamo qualcosa prima di rinominare il progetto.", // 32
+  "Il lavoro aspetta. Il burocratese può aspettare di più.", // 33: Uses burocratese for corporate jargon, keeping the target as opaque language rather than the reader.
+  "Un po’ meno procedure per definire le procedure.", // 34: Clarifies that the joke is about procedural overhead, not procedures in general.
+  "Mettiamo qualcosa nella colonna « fatto ».", // 35
+  "La catena di « rispondi a tutti » può fare a meno di te per un po’.", // 36: The reply-all command is rendered as local email-interface wording. The joke is the noisy email chain, not a suggestion to ignore required work.
+  "Un aggiornamento che cambi qualcosa oltre alla data.", // 37: Turns the vague update into a familiar report-with-a-new-date joke; not a software-update claim.
+  "La tua idea merita più di una reazione con il pollice in su.", // 38
+  "Facciamo di « quasi finito » una condizione temporanea.", // 39
+  "Si va avanti. Anche senza « fare il punto ».", // 40: Fare il punto is the natural office counterpart to touching base. Preserve the local phrase.
+  "Da qualche parte, un foglio di calcolo sta per diventare più semplice.", // 41
+  "Fatto bene. Senza fare troppo rumore.", // 42: Uses low-fuss Italian wording rather than literal ceremonial fanfares.
+  "Cominciamo prima che qualcuno proponga un tavolo di lavoro.", // 43: Uses the Italian bureaucratic expression tavolo di lavoro for a working group; the table is figurative. Keep this local joke rather than translating workshop back in.
+  "Prendiamo una decisione che sopravviva alla prossima riunione.", // 44
+  "Qualcosa di utile da fare mentre la stampante ci pensa.", // 45
+  "Una piccola vittoria. Senza una presentazione da preparare.", // 46: The direct translation is too long for a headline. Keeps the small-win/no-deck contrast.
+  "È ora di togliere quell’idea dal cassetto.", // 47: An idea in a drawer is a natural Italian image for a deferred plan. A literal parking lot would suggest cars.
+  "Meno notifiche. Più possibilità.", // 48: Uses the local notification word or sound rather than treating English ping as a technical network command. Preserve the everyday office meaning.
+  "Facciamo la cosa di cui parla il documento.", // 49
+  "Una vita in vacanza 🪩" // 50: Lo Stato Sociale: the Italian holiday-versus-work joke from their Sanremo hit. Preserve the local song reference. https://www.youtube.com/watch?v=eUZdR0G20Qs
+]
