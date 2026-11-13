@@ -2,6 +2,8 @@
 pub mod capture;
 mod core;
 mod engine;
+#[cfg(feature = "capture")]
+pub mod insertion;
 mod model;
 mod service;
 
