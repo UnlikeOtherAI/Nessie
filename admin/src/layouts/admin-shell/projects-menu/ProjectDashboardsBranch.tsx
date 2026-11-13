@@ -2,8 +2,11 @@ import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import type { SidebarBranchAdapter } from '../../../components/shared/sidebar-menu'
 import { useCreateDashboard, useDashboards } from '../../../facades/dashboards/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCanModifyProject } from '../../../facades/projects/administration'
+import { claimError } from '../../../lib/claimed-errors'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { notifyMutationError } from '../../../providers/ToastProvider'
 
 /** Only an expanded Dashboards branch reads this project's dashboard list. */
 export const ProjectDashboardsBranch: SidebarBranchAdapter<{ projectId: string }> = ({ children, params }) => {
@@ -27,7 +30,13 @@ export const ProjectDashboardsBranch: SidebarBranchAdapter<{ projectId: string }
     disabled: createDashboard.isPending,
     onSelect: () => createDashboard.mutate(
       { projectId: params.projectId, title: t('dashboardList.untitled') },
-      { onSuccess: (created) => navigate(`/projects/${params.projectId}/dashboards/${created.id}`) },
+      {
+        onSuccess: (created) => navigate(`/projects/${params.projectId}/dashboards/${created.id}`),
+        onError: (error) => {
+          claimError(error)
+          notifyMutationError(formErrorMessage(error, t('dashboardList.createFailed')))
+        },
+      },
     ),
   }] : [{ id: 'empty', kind: 'note', text: t('dashboardList.emptyTitle'), tone: 'quiet' }] })
 }
