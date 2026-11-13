@@ -748,7 +748,7 @@ Targeted reauthorization also uses the local-only
 `test:ui:team-reauthorization --filter=@nessie/admin --concurrency=2` Turbo gate,
 with `DATABASE_URL` exported. It exercises the actual callback provider's stale
 state handling and the recovery hook with an account change before callback
-restoration or while the recovery mutation waits in the session queue. It never
+restoration or while the recovery mutation waits in the session queue, and handoff flags in the serialized recovery request. It never
 runs in CI. The unit `test:tenant-organization` gate covers launch-source storage,
 validation, exact-target completion and explicit retry account selection.
 

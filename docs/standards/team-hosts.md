@@ -563,7 +563,12 @@ records where it sits on the layer scale.
 - **One way out, late, always.** A wait shows no button for eight seconds.
   After that it always shows one, so a request that never answers is not a
   dead end. A known tenant's wait offers Sign in, except while an arriving
-  entry is being redeemed. A sign-in callback offers Try again, which is the
+  entry is being redeemed. On the ordinary browser origin, Sign in can retire an
+  unanswered ambient startup: fence renewal, invalidate the old coordinator, clear
+  its local bearer and queries, then expose login with a fresh coordinator. Remote
+  accounts remain intact; explicit login creates its own slot and reopens renewal.
+  Incoming handoffs cannot take this escape, and late reads cannot restore the old
+  session. A sign-in callback offers Try again, which is the
   sign-in address without its spent code. A departure the browser has not
   made offers Try again in their place, which leaves again, for as long as
   the document stays. Every other wait offers Try again, which reloads the

@@ -138,3 +138,24 @@ test('an unanswered startup becomes a refusal after thirty seconds without aband
     } finally { await page.close() }
   }
 })
+
+
+test('shared browser startup can explicitly sign in, but never abandon an incoming handoff', async () => {
+  const page = await pendingDocument('nessie.example', { kind: null, signInOrigin: null })
+  let restarted = 0
+  const restartSignIn = async () => { restarted += 1 }
+  try {
+    await page.render({ startupSettled: false, restartSignIn, incomingEntry: { isPending: () => true } })
+    await page.wait()
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+    await page.render({ startupSettled: false, restartSignIn })
+    await page.wait()
+    const signIn = page.card()?.querySelector('button')
+    assert.equal(signIn?.textContent, 'Sign in')
+    signIn?.dispatchEvent(new page.dom.window.MouseEvent('click', { bubbles: true }))
+    assert.equal(restarted, 1)
+    await page.render({ startupSettled: true, restartSignIn })
+    await page.wait()
+    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+  } finally { await page.close() }
+})

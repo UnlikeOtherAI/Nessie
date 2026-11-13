@@ -19,7 +19,7 @@ export const DIRECT_HANDOFF_SCENARIOS = [
   'invitation-return', 'invitation-signed-out', 'invitation-cancel', 'invitation-back', 'invitation-reauthorize',
   'invitation-refused', 'invitation-malformed',
   'first-paint', 'direct-handoff', 'direct-handoff-host-race', 'direct-handoff-path-mismatch', 'switch-handoff',
-  'shared-sign-in',
+  'shared-sign-in', 'shared-stalled', 'shared-stale-response',
 ]
 
 const APP = 'https://nessie.test'
@@ -43,7 +43,11 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const holdTenantHost = scenario === 'direct-handoff-host-race'
   const changedPath = scenario === 'direct-handoff-path-mismatch'
   if (holdTenantHost || changedPath) scenario = 'direct-handoff'
-  const sharedEntry = scenario === 'shared-sign-in'
+  const sharedStalled = ['shared-stalled', 'shared-stale-response'].includes(scenario)
+  const sharedEntry = scenario === 'shared-sign-in' || sharedStalled
+  let releaseRestoration
+  const restorationGate = new Promise(resolve => { releaseRestoration = resolve })
+  let restorationAnswered = false
   const before = process.env.NESSIE_TENANT_RECOVERY_BEFORE === '1'
   // What the shared entry asked the API for after the exchange answered, and
   // whether it ever mounted the app's shell.
@@ -78,7 +82,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const json = (route, data, status = 200) => route.fulfill({ status, json: { data }, headers: cors(route.request()) })
   const refused = (route) => route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'No session.' } },
     headers: cors(route.request()) })
-  if (scenario === 'switch-handoff' || (invitation && !signedOutInvitation)) {
+  if (sharedStalled || scenario === 'switch-handoff' || (invitation && !signedOutInvitation)) {
     await context.addCookies([{ name: `nessie_refresh_${SLOT}`, value: 'family-cookie', domain: 'api.nessie.test',
       path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
     await context.addInitScript(({ app, value, slot, invitation }) => {
@@ -98,6 +102,11 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       const path = url.pathname
       if (sharedEntry && exchangeAnswered && request.headers().origin === APP) sharedEntryReads.push(path)
       if (path === '/api/auth/me') {
+        if (sharedStalled && (await request.allHeaders()).authorization === `Bearer ${TOKEN_SOURCE}`) {
+          await restorationGate
+          restorationAnswered = true
+          return json(route, fixture.me()).catch(() => undefined)
+        }
         if (!(await request.allHeaders()).authorization) return refused(route)
         return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
           ...options, headers: { ...options.headers, ...cors(request) } }) })
@@ -295,6 +304,17 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     }
     if (sharedEntry) {
       await page.goto(`${APP}/login`)
+      if (sharedStalled) {
+        await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+        await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
+        assert.equal(restorationAnswered, false, 'explicit sign-in escapes the unanswered restore')
+        if (scenario === 'shared-stale-response') {
+          const oldAnswer = page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/me')
+          releaseRestoration()
+          await oldAnswer
+          await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
+        }
+      }
       await page.getByRole('button', { name: 'Get in', exact: true }).click()
       await page.waitForURL((url) => url.origin === PROVIDER)
       const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
@@ -309,6 +329,8 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await page.locator('.admin-shell').waitFor()
       if (!before) await page.locator('.entry-stage').waitFor({ state: 'detached' })
       assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
+      if (scenario === 'shared-stalled') assert.equal(restorationAnswered, false,
+        'authorization and handoff finish while the old restore remains unanswered')
       console.log(JSON.stringify({ scenario, before, width, counts, sharedEntryReads, sharedEntryShell }))
       if (before) {
         assert.deepEqual([counts.address, counts.mint], [1, 1], 'the base client asks for the address and a proof')
@@ -373,6 +395,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     throw error
   } finally {
     closing = true
+    releaseRestoration()
     releaseValidation()
     releaseExchange()
     releaseTenantHost()
