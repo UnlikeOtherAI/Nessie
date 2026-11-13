@@ -85,6 +85,7 @@
     "items": [
       "<strong>Quem pode usar</strong> — se o agente é privado ou partilhado com a equipa, e quem é o seu proprietário.",
       "<strong>Ferramentas e apps</strong> — as ferramentas do próprio Nessie, como a pesquisa na web, os documentos e os tickets, e as apps que a sua equipa ligou.",
+      "<strong>Sessões de programação</strong> — permissões separadas para ler e controlar sessões. Ativar uma permissão não torna disponível uma operação não suportada.",
       "<strong>Navegador na cloud</strong> — permite ao agente usar sites no navegador da equipa. Um proprietário ou administrador da organização ativa-o. Veja <browsers>agentes com navegador</browsers>.",
       "<strong>Email</strong> — dá ao agente um endereço de email próprio.",
       "<strong>Computadores, apps e pesquisa</strong> — os computadores onde pode trabalhar escolhem-se no separador <strong>Agentes</strong> de cada computador, as apps ligadas em <strong>Agentes com acesso</strong> de cada app, e a pesquisa na página do respetivo serviço. Cada linha liga para lá."

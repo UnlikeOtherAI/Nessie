@@ -840,6 +840,10 @@
         "label": "Ordenadores",
         "description": "Emparejar y controlar equipos que ejecutan tareas localmente."
       },
+      "coding-sessions": {
+        "label": "Sesiones de programación",
+        "description": "Leer y controlar sesiones de programación."
+      },
       "dashboards": {
         "label": "Paneles",
         "description": "Crear y consultar paneles y sus widgets."

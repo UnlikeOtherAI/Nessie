@@ -13,7 +13,8 @@ const thread = (id: string) => ({ id, projectId: 'project-a', title: 'Same title
   branch: null, worktreePath: null, activeProviderThreadId: null,
   lineage: { rootThreadId: id, parentThreadId: null, relationshipToParent: null },
   forkedFrom: null, createdBy: 'user', creationSource: 'mobile', latestRunId: null, activeRunId: null,
-  status: 'idle', pendingRuntimeRequest: null, latestVisibleMessage: null, latestUserMessageAt: null,
+  status: 'idle', pendingRuntimeRequest: null, pendingBackgroundTasks: [], providerInstanceHistory: [],
+  latestVisibleMessage: null, latestUserMessageAt: null,
   hasActionableProposedPlan: false, itemCount: 0, visibleItemCount: 0,
   createdAt: now, updatedAt: now, archivedAt: null, settledOverride: 'settled', settledAt: now, deletedAt: null })
 const page = () => ({ state: 'available', executorId, environmentId: query.environmentId,

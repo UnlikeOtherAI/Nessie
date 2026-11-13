@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kush mund ta përdorë</strong> — nëse agjenti është privat apo i ndarë me ekipin, dhe kush e zotëron.",
       "<strong>Mjetet dhe aplikacionet</strong> — mjetet e vetë Nessie, si kërkimi në internet, dokumentet dhe biletat, dhe aplikacionet që ekipi juaj ka lidhur.",
+      "<strong>Seancat e programimit</strong> — leje të veçanta për leximin dhe kontrollin e seancave. Aktivizimi i një lejeje nuk e bën të disponueshëm një veprim që nuk mbështetet.",
       "<strong>Shfletuesi në cloud</strong> — e lejon agjentin të përdorë faqe interneti në shfletuesin e ekipit. Një pronar ose administrator i organizatës e aktivizon. Shihni <browsers>agjentët me shfletues</browsers>.",
       "<strong>Email</strong> — i jep agjentit një adresë emaili të vet.",
       "<strong>Kompjuterët, aplikacionet dhe kërkimi</strong> — në cilët kompjuterë mund të punojë zgjidhet te skeda <strong>Agjentët</strong> e secilit kompjuter, cilat aplikacione të lidhura te <strong>Agjentët me qasje</strong> të secilës aplikacion, dhe kërkimi te faqja e shërbimit të kërkimit. Çdo rresht lidhet atje."

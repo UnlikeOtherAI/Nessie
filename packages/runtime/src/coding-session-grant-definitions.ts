@@ -26,6 +26,6 @@ export const CODING_SESSION_GRANT_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Granting this entry does not make an unsupported operation available.',
     safe: operation.annotations.readOnlyHint,
   })),
-].map(definition => ({ ...definition, category: 'executors',
+].map(definition => ({ ...definition, category: 'coding-sessions',
   parameters: { type: 'object', properties: {} }, requiresExplicitGrant: true,
   requiresPersonalAssistantGrant: true }))

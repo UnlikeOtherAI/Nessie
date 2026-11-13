@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kdo ga lahko uporablja</strong> — ali je agent zaseben ali deljen z ekipo ter kdo je njegov lastnik.",
       "<strong>Orodja in aplikacije</strong> — Nessiejeva lastna orodja, na primer spletno iskanje, dokumenti in naloge, ter aplikacije, ki jih je ekipa povezala.",
+      "<strong>Programerske seje</strong> — ločena dovoljenja za branje in upravljanje sej. Vklop dovoljenja ne omogoči nepodprtega dejanja.",
       "<strong>Brskalnik v oblaku</strong> — agentu omogoča uporabo spletnih strani v brskalniku ekipe. Vklopi ga lastnik ali skrbnik organizacije. Glejte <browsers>agente z brskalnikom</browsers>.",
       "<strong>E-pošta</strong> — agentu da lasten e-poštni naslov.",
       "<strong>Računalniki, aplikacije in raziskave</strong> — na katerih računalnikih sme delati, izberete na zavihku <strong>Agenti</strong> vsakega računalnika, katere povezane aplikacije na strani <strong>Agenti z dostopom</strong> vsake aplikacije, raziskave pa na strani storitve za raziskave. Vsaka vrstica vodi tja."

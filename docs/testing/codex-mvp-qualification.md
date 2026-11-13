@@ -88,3 +88,41 @@ after pressing Run on a computer, the unavailable-computer state rendered,
 Escape closed it, reopening worked, and the draft survived both closes.
 The browser reported no page errors or unexpected fixture requests. This
 check used the real composer with fixture API responses and captured no images.
+
+## 13 November 2026: package CI corrections
+
+The package failures on `ebc8a98` had six causes: two stale schema fixtures,
+missing explicit-grant expectations for Personal Assistant tools, an oversized
+Computers category, a standing-policy test without its author context, and an
+archive omitted by a cached source build. The fixes keep current source
+validation, authorization and the category-size ceiling intact.
+
+On Maxis, the public source package passed lint, build and typecheck. Removing
+its source archive before rerunning through Turbo produced a build cache hit,
+recreated the archive with its locked SHA-256, and passed all 60 package tests
+without skips. The verified public tree is `cc9345fcde5737f0cf2b86884caa6fde38d510fe`,
+committed as `573127e1758d36709b41e8b2c56d614618350907`.
+
+The real local API and Vite admin served Agent → Advanced → Access at 1280 and
+390 pixels. Coding sessions was a separate, initially closed group. Granting
+Read coding sessions persisted after reload while Direct coding sessions stayed
+off. Revoking the grant persisted too; a simulated 403 save kept it off in the
+UI after reloading. Neither viewport had page errors or
+horizontal overflow. The run used this task's isolated local database, created
+no provider request, captured no images and retired its fixture agent through
+the normal deletion route. This is local Access verification, not production
+or installed-native acceptance.
+
+The private package gates passed all 816 schema tests, 51 runtime/catalog tests
+and 39 standing-policy tests against PostgreSQL, with no skips. All 90 scoped
+lint/typecheck/build tasks passed, along with app translation validation, fixture
+lint and the release-note gate. The website build rendered 2,214 pages across
+41 languages. The final source snapshot was `ee1dc0a5b61c307c5bf640bf327d0874ef3243f4`;
+the delivery commit adds this qualification record to that tested source.
+
+The final Sentry-instrumented admin build passed on Node 22.23.5 with the
+existing `--max-old-space-size=5120` limit. Its initial load was 4,792,008 raw /
+1,458,416 gzip bytes, under the unchanged 4,800,000 / 1,460,000 limits. Source-map
+upload was not exercised. Logs, scripts, browser results and source bundles
+are retained outside the worktree in Maxis’s `nessie-verification/pr1670-20261112/package-corrections`
+state directory.

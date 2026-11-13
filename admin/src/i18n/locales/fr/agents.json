@@ -840,6 +840,10 @@
         "label": "Ordinateurs",
         "description": "Appairer et contrôler les machines qui exécutent le travail localement."
       },
+      "coding-sessions": {
+        "label": "Sessions de programmation",
+        "description": "Lire et contrôler les sessions de programmation."
+      },
       "dashboards": {
         "label": "Tableaux de bord",
         "description": "Créer et consulter des tableaux de bord et leurs widgets."

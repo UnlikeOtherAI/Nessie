@@ -285,6 +285,17 @@ export const TOOL_CATEGORIES = [
     label: 'Computers',
   },
   {
+    description: 'Reading and controlling coding sessions.',
+    discoveryBrief: 'Inspect coding sessions and direct their work through separately granted read, execute and named-operation permissions. Every operation still requires current source authority.',
+    operatingGuide: [
+      'Find the intended session on a reachable computer before reading or changing it.',
+      'Read and execute permissions are independent. A named-operation grant does not establish source readiness, requester consent or runtime availability.',
+      'Use the current session identity and approved operation. If source authority is unavailable or revoked, stop and report that state.',
+    ],
+    id: 'coding-sessions',
+    label: 'Coding sessions',
+  },
+  {
     description: 'Building and reading dashboards and their widgets.',
     discoveryBrief: 'Find, read and edit dashboards and widgets in accessible spaces. Choose the dashboard and widget IDs before changing layout or data.',
     operatingGuide: [
@@ -357,6 +368,7 @@ export const EFFECTFUL_TOOL_CATEGORY_IDS: ReadonlySet<ToolCategoryId> = new Set(
   'calls',
   'channels',
   'clients',
+  'coding-sessions',
   'conversation',
   'email-calendar',
   'executors',

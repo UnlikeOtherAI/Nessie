@@ -85,6 +85,7 @@
     "items": [
       "<strong>Kas drīkst lietot</strong> — vai aģents ir privāts vai koplietots ar komandu, un kam tas pieder.",
       "<strong>Rīki un lietotnes</strong> — Nessie paši rīki, piemēram, tīmekļa meklēšana, dokumenti un uzdevumi, un lietotnes, ko jūsu komanda ir savienojusi.",
+      "<strong>Programmēšanas sesijas</strong> — atsevišķas atļaujas sesiju lasīšanai un vadīšanai. Atļaujas ieslēgšana nepadara neatbalstītu darbību pieejamu.",
       "<strong>Mākoņa pārlūkprogramma</strong> — ļauj aģentam izmantot tīmekļa vietnes komandas pārlūkprogrammā. To ieslēdz organizācijas īpašnieks vai administrators. Skatiet <browsers>aģenti ar pārlūkprogrammu</browsers>.",
       "<strong>E-pasts</strong> — dod aģentam savu e-pasta adresi.",
       "<strong>Datori, lietotnes un izpēte</strong> — kuros datoros tas drīkst strādāt, izvēlas katra datora cilnē <strong>Aģenti</strong>, kurās savienotajās lietotnēs — katras lietotnes cilnē <strong>Aģenti ar piekļuvi</strong>, un izpēti — izpētes pakalpojuma lapā. Katra rindiņa ved uz šo vietu."

@@ -75,6 +75,10 @@ or provider call. The plan-only `eval:tool-group-matrix` export is described in
 `eval:tool-groups` command defaults to a plan; see
 [tool-group language evaluation](tool-group-language-evaluation.md).
 
+The runtime’s `test:tool-groups` task also checks category coverage, category size
+and explicit Personal Assistant grants. Coding-session permissions have their
+own Access group; regrouping never changes entitlement.
+
 The same `test:tool-groups` task on API and admin checks the authenticated
 [fixed-bank transport](tool-group-evaluation-transport.md), durable scoped
 PostgreSQL claims, exact provider dialects, readback and render-free WebMCP
