@@ -28,7 +28,10 @@ const fixture = () => {
 }
 
 test('management discovery carries nested canonical schemas and customer wakes cannot hold it', () => {
-  for (const definition of BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.deriveParametersFromInputSchema)) {
+  const definitions = BUILTIN_TOOL_DEFINITIONS.filter(tool =>
+    tool.category === 'clients' && tool.deriveParametersFromInputSchema)
+  assert.ok(definitions.length >= 8, 'the Clients management family is registered')
+  for (const definition of definitions) {
     const id = definition.id
     assert.equal(clientsReplyRunHolds(id), false)
     assert.ok(definition?.requiresLiveRequester && definition.requiresExplicitGrant)

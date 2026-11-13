@@ -196,3 +196,31 @@ production acceptance is claimed. Logs, scripts and source bundles are retained
 outside the worktree under Maxis's
 `nessie-verification/pr1670-20261112/api-session-fixtures` and
 `api-session-fixtures-final` directories.
+
+## 13 November 2026: worker unit contracts
+
+The worker-unit leg on `ebc8a98` reported twelve failures. Its T3 test imported
+an undeclared package directly; it now uses the same identifier schema through
+the worker's declared schemas dependency. Coding-tool fixtures now supply the
+actor and explicit unbound-local owner, team, membership and generation records
+consumed by the real owner-receipt implementation. Negative cases retain refusal
+for missing actors, revoked membership, mismatched generations, other people,
+shared machines and absent reviewed facts. No authority receipt is fabricated.
+
+The receipt key-ring test accepts the current route arguments and supplies the
+binding projection for its ordinary file-list result. It still rejects the
+authentication signing secret as a decryption key. Clients schema assertions
+cover the Clients category; retained-source tools keep their separate canonical
+schemas. Live-requester and PA tests now require the protected per-agent grant
+in addition to a person's live turn. Runtime authorization is unchanged.
+
+On Maxis, `test:worker-tool-contracts` passed all 49 cases without skips on
+`bae661a978ee6621e24c8afb87826141149f9a28`. All 113 scoped lint, typecheck,
+build and test tasks passed, with 108 cache hits and the existing 5 GiB heap cap.
+Fixture lint passed too. These are unit contracts, not new browser, native or
+provider acceptance. The aggregate CI `Test` job had no separate defect: it
+reported the failed test legs and remains dependent on fresh green results.
+The delivery commit adds this record to the tested source. Logs, scripts and
+source bundles remain outside the worktree under Maxis's
+`nessie-verification/pr1670-20261112/worker-tool-fixtures` and
+`worker-tool-fixtures-final` directories.

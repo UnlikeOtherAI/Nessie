@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { TeamIdSchema } from '@nessie/executor-protocol/ids'
+import { TeamIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { executorT3ToolOperations } from '@nessie/schemas/t3-session'
 import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
