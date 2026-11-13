@@ -878,6 +878,48 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  native/dictation-mobile:
+    dependencies:
+      '@dr.pogodin/react-native-fs':
+        specifier: 2.37.0
+        version: 2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
+      '@noble/hashes':
+        specifier: 2.0.1
+        version: 2.0.1
+      '@react-native-async-storage/async-storage':
+        specifier: ^2.2.0
+        version: 2.2.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))
+      base64-js:
+        specifier: 1.5.1
+        version: 1.5.1
+      expo:
+        specifier: ~55.0.32
+        version: 55.0.32(@babel/core@7.29.0)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4d1b89490fffd57ea8d71008083fac522821663f44c62f7738b40ca5795defaa)(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo-build-properties:
+        specifier: ~55.0.18
+        version: 55.0.18(expo@55.0.32)
+      expo-device:
+        specifier: ~55.0.9
+        version: 55.0.21(expo@55.0.32)
+      expo-file-system:
+        specifier: ~55.0.26
+        version: 55.0.26(expo@55.0.32)(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))
+      expo-modules-core:
+        specifier: 55.0.27
+        version: 55.0.27(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
+      react:
+        specifier: 19.2.4
+        version: 19.2.4
+      react-native:
+        specifier: 0.83.10
+        version: 0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)
+      react-native-safe-area-context:
+        specifier: ~5.6.0
+        version: 5.6.2(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
+      react-native-sherpa-onnx:
+        specifier: 0.4.4
+        version: 0.4.4(@dr.pogodin/react-native-fs@2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(@kesha-antonov/react-native-background-downloader@4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
+
   packages/agent-mail:
     dependencies:
       '@aws-sdk/client-s3':

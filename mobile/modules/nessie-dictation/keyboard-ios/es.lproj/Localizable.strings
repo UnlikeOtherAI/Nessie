@@ -1,0 +1,6 @@
+"dictate" = "Dictar en Nessie";
+"handoff" = "Si el enlace no se abre, abre Nessie para grabar. Vuelve con Atrás o el selector de apps y toca una transcripción debajo.";
+"next" = "Siguiente teclado";
+"access" = "Permite el acceso completo en los ajustes del teclado para leer transcripciones locales.";
+"open" = "Primero abre la app y graba un dictado.";
+"historyOff" = "El historial está desactivado. Graba en la app, vuelve al campo de texto y usa Pegar. El teclado no conserva una transcripción que puedas tocar.";

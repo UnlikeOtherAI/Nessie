@@ -7,9 +7,10 @@ export type DictationStatus = {
   error: string | null
   serviceUrl: string | null
 }
-export type DictationAction = 'status' | 'download' | 'enable' | 'service' | 'token' | 'transcribe'
+export type DictationAction = 'status' | 'download' | 'enable' | 'service' | 'token' | 'transcribe' | 'settings' | 'open' | 'shortcut' | 'history' | 'clearHistory' | 'retainHistory'
 export type DictationRequest = {
   action: DictationAction
+  shortcut?: string
   audioBase64?: string
   enabled?: boolean
 }

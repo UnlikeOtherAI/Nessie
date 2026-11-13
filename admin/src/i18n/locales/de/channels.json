@@ -894,7 +894,13 @@
         "setupFailed": "Lokales Diktieren konnte nicht eingerichtet werden. Prüfe deine Internetverbindung und den freien Speicherplatz und versuche es erneut.",
         "retry": "Erneut versuchen",
         "endpointLabel": "Apps senden Audio an:",
-        "done": "Fertig"
+        "done": "Fertig",
+        "openNative": "Diktieren und Verlauf öffnen",
+        "shortcut": "Globales Tastenkürzel",
+        "saveShortcut": "Tastenkürzel speichern",
+        "shortcutHelp": "Ergänzen Sie einen Buchstaben, eine Zahl oder die Leertaste. Control+Shift allein wird nicht unterstützt.",
+        "shortcutFailed": "Dieses Tastenkürzel konnte nicht registriert werden. Verwenden Sie einen Buchstaben, eine Zahl oder die Leertaste und eine Kombination, die keine andere App verwendet.",
+        "nativeFailed": "Die Diktiereinstellungen konnten nicht geöffnet oder gelesen werden. Öffnen Sie die native App erneut und versuchen Sie es noch einmal."
       }
     },
     "shareThisReply": "Diese Antwort teilen",

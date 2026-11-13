@@ -208,7 +208,8 @@
     "title": "Lokal diktering på engelska",
     "text": [
       "Öppna Administration → AI-modeller → Tal och ljud i Nessie-appen för att hämta en kostnadsfri engelsk modell på 663 MB till en enhet som stöds. Inspelningar bearbetas på enheten utan användningsavgifter.",
-      "Tryck på mikrofonen för att diktera. Hämtningen fortsätter när du stänger fönstret så länge Nessie är öppen. På Mac och Windows kan du låta andra appar använda den lokala tjänsten med en åtkomstnyckel; tjänsten stoppas när du avslutar Nessie."
+      "Tryck på mikrofonen för att diktera. Hämtningen fortsätter när du stänger fönstret så länge Nessie är öppen. På Mac och Windows kan du låta andra appar använda den lokala tjänsten med en åtkomstnyckel; tjänsten stoppas när du avslutar Nessie.",
+      "Öppna diktering och historik under Röst och ljud för att spela in eller kopiera en transkription. Historiken stannar på enheten och kan raderas. Aktivera Nessie-tangentbordet i telefonens systeminställningar. Spela in i appen, gå tillbaka med Tillbaka eller appväxlaren och tryck på en transkription i tangentbordet för att infoga den. På iOS delar full åtkomst lokala transkriptioner; tangentbordet kan inte använda mikrofonen. När historiken är avstängd går du tillbaka till textfältet och klistrar in den kopierade texten i stället för att trycka på den i tangentbordet."
     ]
   },
   "article": {

@@ -1,6 +1,7 @@
+import { NativeDictationControls } from './NativeDictationControls'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hasLocalDictation, localDictationRequest, useLocalDictation } from '../../../facades/voice/local-dictation'
+import { hasLocalDictation, hasNativeDictationControls, localDictationRequest, useLocalDictation } from '../../../facades/voice/local-dictation'
 import { isDesktopApp } from '../../../lib/desktop'
 import { Dialog } from '../../shared/Dialog'
 import { Section } from '../../shared/PageBody'
@@ -78,6 +79,7 @@ export const LocalDictationSection = () => {
   const { t } = useTranslation('channels')
   return <Section title={t('child.voice.local.title')} description={t('child.voice.local.thisDevice')}>
     <LocalDictationSettings service />
+    {hasNativeDictationControls() ? <NativeDictationControls /> : null}
   </Section>
 }
 export const LocalDictationSetup = ({ open, onClose }: { open: boolean; onClose: () => void }) => {

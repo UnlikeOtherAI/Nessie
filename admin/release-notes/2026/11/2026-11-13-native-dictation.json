@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Local dictation history and native controls",
+  "changes": [
+    "Voice and audio opens local recording and transcript history. History can be copied, cleared or disabled on the device.",
+    "Desktop dictation has a configurable global shortcut. Separate account-free desktop and mobile build targets reuse the dictation core.",
+    "Phone keyboard extensions read local transcripts for explicit insertion after recording in the containing app."
+  ]
+}

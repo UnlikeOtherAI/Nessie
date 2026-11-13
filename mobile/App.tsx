@@ -1,3 +1,4 @@
+import { NativeDictation } from './src/components/NativeDictation'
 import { reportShellFailure } from './src/lib/error-reporting'
 import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
@@ -490,6 +491,7 @@ export default function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <Shell />
+      <NativeDictation />
     </SafeAreaProvider>
   )
 }

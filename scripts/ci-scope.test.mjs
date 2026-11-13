@@ -15,6 +15,7 @@ test('dictation wire contract reaches its browser image and both TypeScript cons
   const selected = packageScopeForFiles([path], (file) => readFileSync(file, 'utf8'));
   assert.match(selected, /--filter=\.\.\.@nessie\/admin/u);
   assert.match(selected, /--filter=\.\.\.@nessie\/mobile/u);
+  assert.match(selected, /--filter=\.\.\.@nessie\/dictation-mobile/u);
   assert.equal(scopesForFiles([path]).code, true);
 });
 
@@ -22,10 +23,23 @@ test('shared dictation catalogues select mobile checks in a mixed Turbo configur
   for (const path of ['native/dictation/model.json', 'native/dictation/ui/strings.json',
     'native/dictation/ui/mobile-strings.json']) {
     const selected = packageScopeForFiles(['turbo.json', path], (file) => readFileSync(file, 'utf8'));
-    assert.equal(selected, '--filter=...@nessie/mobile', path);
+    assert.equal(selected, '--filter=...@nessie/dictation-mobile --filter=...@nessie/mobile', path);
     assert.equal(scopesForFiles([path]).code, true, path);
     for (const image of ['app', 'admin', 'web']) assert.equal(isImageInput(image, path), false, path);
   }
+});
+
+test('standalone dictation follows its external mobile inputs without selecting unrelated mobile views', () => {
+  const read = (file) => readFileSync(file, 'utf8');
+  for (const path of ['mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
+    'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
+    'mobile/src/i18n/locales/cs/native.json', 'mobile/modules/nessie-dictation/index.ts',
+    'mobile/metro-dictation.js', 'mobile/plugins/with-dictation-keyboard.js']) {
+    assert.equal(packageScopeForFiles(['turbo.json', path], read),
+      '--filter=...@nessie/dictation-mobile --filter=...@nessie/mobile', path);
+  }
+  assert.equal(packageScopeForFiles(['turbo.json', 'mobile/src/components/ConnectionScreen.tsx'], read),
+    '--filter=...@nessie/mobile');
 });
 
 test('Turbo configuration alone selects no CI checks, at any workspace depth', () => {

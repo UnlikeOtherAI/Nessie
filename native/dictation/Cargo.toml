@@ -15,3 +15,17 @@ sherpa-onnx = "=2.0.1"
 sysinfo = "0.37"
 axum = "0.8"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
+libsqlite3-sys = { version = "0.35", features = ["bundled"] }
+
+[build-dependencies]
+cc = "1"
+
+[features]
+capture = ["dep:cpal"]
+
+[dependencies.cpal]
+version = "0.16"
+optional = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
