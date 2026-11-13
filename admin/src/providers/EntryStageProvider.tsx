@@ -1,8 +1,12 @@
 import {
   createContext, useCallback, useContext, useEffect, useLayoutEffect, useReducer, useRef, useState,
-  useSyncExternalStore, type ReactNode,
+  useSyncExternalStore, useMemo, type ReactNode,
 } from 'react'
 
+import { accessTokenTiming } from '../lib/access-token-timing'
+import { createEntryDeparture } from '../lib/entry-departure'
+import { prepareTenantDocumentNavigation } from '../lib/tenant-session-handoff'
+import { useOptionalAuthSession } from './auth-session-context'
 import { EntryStageSurface } from '../components/overlays/EntryStageSurface'
 import {
   createEntryStageStore, type EntryHoldHandle, type EntryHoldOptions, type EntryStageStore,
@@ -15,7 +19,7 @@ import {
 type StageStore = EntryStageStore<ReactNode>
 type HoldOptions = EntryHoldOptions<ReactNode>
 
-const EntryStageContext = createContext<StageStore | null>(null)
+const EntryStageContext = createContext<{ store: StageStore; readStore: () => StageStore } | null>(null)
 const EntryWayOutContext = createContext(false)
 
 /**
@@ -25,7 +29,21 @@ const EntryWayOutContext = createContext(false)
  * for all of them and fades it off the app when the last one lets go.
  */
 export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
-  const [store] = useState(() => createEntryStageStore<ReactNode>())
+  const session = useOptionalAuthSession()
+  const authority = JSON.stringify([
+    session?.readCurrentUserId?.() ?? session?.me?.user.id ?? null, session?.readCurrentAccountSlot?.() ?? null,
+  ])
+  // A new account owns a new stage; ordinary team changes retain this account boundary.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const store = useMemo(() => createEntryStageStore<ReactNode>(), [authority])
+  const current = useRef(store)
+  current.current = store
+  const owner = useMemo(() => ({ store, readStore: () => current.current }), [store])
+  const previous = useRef(store)
+  useLayoutEffect(() => {
+    if (previous.current !== store) previous.current.retire()
+    previous.current = store
+  }, [store])
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot)
   // Holds are taken in the layout effects of the commit that mounts them,
   // after this component rendered. Reading the store again here, before the
@@ -54,12 +72,13 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener('pageshow', restored)
   }, [store])
   return (
-    <EntryStageContext.Provider value={store}>
+    <EntryStageContext.Provider value={owner}>
       <EntryWayOutContext.Provider value={wayOut}>
         <div className="contents" ref={covered}>{children}</div>
       </EntryWayOutContext.Provider>
       <EntryStageSurface held={snapshot.held} identity={snapshot.identity} worded={snapshot.worded}
         actions={snapshot.actions} departing={snapshot.departing} onRetry={store.retry}
+        onPendingRetry={session?.incomingEntry?.isPending() ? session.incomingEntry.retry : undefined}
         onSettled={store.settle} onWayOut={setWayOut} />
     </EntryStageContext.Provider>
   )
@@ -73,7 +92,7 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
  * offers a wait that has none.
  */
 export const EntryHold = ({ identity = null, wordless = false, actions }: HoldOptions) => {
-  const store = useContext(EntryStageContext)
+  const store = useContext(EntryStageContext)?.store
   const name = identity?.name ?? null
   const imageUrl = identity?.imageUrl ?? null
   const handle = useRef<EntryHoldHandle<ReactNode> | null>(null)
@@ -104,7 +123,7 @@ const subscribeToNothing = (): (() => void) => () => undefined
 
 /** Whether this document has been told to leave for another address. */
 export const useEntryDeparting = (): boolean => {
-  const store = useContext(EntryStageContext)
+  const store = useContext(EntryStageContext)?.store
   return useSyncExternalStore(
     store?.subscribe ?? subscribeToNothing,
     () => store?.getSnapshot().departing ?? false,
@@ -130,14 +149,27 @@ const leavesThisDocument = (href: string): boolean => {
  * sends it there again.
  */
 export const useEntryDeparture = (): ((href: string, options?: { replace?: boolean }) => void) => {
-  const store = useContext(EntryStageContext)
+  const owner = useContext(EntryStageContext)
+  const session = useOptionalAuthSession()
   return useCallback((href, options = {}) => {
-    const leave = () => {
-      if (options.replace) window.location.replace(href)
-      else window.location.assign(href)
-    }
+    const store = owner?.readStore()
+    const departure = createEntryDeparture(href, {
+      readScope: () => session?.readCurrentSessionScope() ?? null,
+      abandon: () => store?.arrive(),
+      prepare: async (target) => {
+        const scope = session?.readCurrentSessionScope()
+        const token = session?.readCurrentToken() ?? null
+        if (token && accessTokenTiming(token) === 'expired') await session?.refreshAccessToken()
+        if (!scope || scope !== session?.readCurrentSessionScope()) throw new Error('Entry session changed.')
+        return prepareTenantDocumentNavigation(target, session?.readCurrentToken() ?? null)
+      },
+      leave: (target) => {
+        if (options.replace) window.location.replace(target)
+        else window.location.assign(target)
+      },
+    })
     // A change of fragment alone loads nothing, so there is nothing to wait for.
-    if (store && leavesThisDocument(href)) store.depart(leave)
-    else leave()
-  }, [store])
+    if (store && leavesThisDocument(href)) store.depart(departure.leave, departure.retry)
+    else departure.leave()
+  }, [owner, session])
 }

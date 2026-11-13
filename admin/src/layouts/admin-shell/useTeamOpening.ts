@@ -13,20 +13,35 @@ export type TeamOpeningFailure = {
 export type TeamDeparture = 'document' | 'route'
 
 /** The selected row owns this card until navigation, failure or browser Back. */
-export const useTeamOpening = () => {
+export const useTeamOpening = (authority: string | null = null) => {
+  const [owner, setOwner] = useState(authority)
   const [openingTeam, setOpeningTeam] = useState<{ key: string; name: string; imageUrl: string | null } | null>(null)
   const [failure, setFailure] = useState<TeamOpeningFailure | null>(null)
   const pending = useRef(false)
   const generation = useRef(0)
   const mounted = useRef(true)
+  const selectedAccount = useRef<string | null>(null)
+  if (owner !== authority) {
+    setOwner(authority)
+    if (selectedAccount.current !== authority) {
+      setOpeningTeam(null)
+      setFailure(null)
+      generation.current += 1
+      pending.current = false
+    }
+    selectedAccount.current = null
+  }
   const clear = useCallback(() => {
     generation.current += 1
     pending.current = false
+    selectedAccount.current = null
     if (mounted.current) setOpeningTeam(null)
   }, [])
   const begin = useCallback((team: Team): number | null => {
     if (!mounted.current || pending.current) return null
     setFailure(null)
+    // Only an explicitly picked account row may carry its opening across an account change.
+    selectedAccount.current = team.account ? JSON.stringify([team.account.userId, team.account.slot]) : null
     pending.current = true
     generation.current += 1
     setOpeningTeam({ key: teamKey(team), name: team.label, imageUrl: team.avatarImageUrl ?? null })

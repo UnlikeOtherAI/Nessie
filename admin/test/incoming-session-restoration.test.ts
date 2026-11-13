@@ -74,6 +74,8 @@ test('entry strips the fragment before its cookie-only request and adopts the ex
 })
 
 test('a throttled landing entry retries the same selector after Retry-After, without a tenant-handoff renewal', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
   const state = fixture()
   const restore = createIncomingSessionRestoration(incoming)
   const bodies: unknown[] = []
@@ -88,7 +90,10 @@ test('a throttled landing entry retries the same selector after Retry-After, wit
   assert.equal(restore.isPending(), true)
   assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
   assert.equal(state.clears, 0)
-  await restore.restore(state.host)
+  await assert.rejects(restore.retry(state.host), { status: 429 })
+  assert.equal(bodies.length, 1, 'the button cannot bypass Retry-After')
+  now += 137_000
+  await restore.retry(state.host)
   assert.deepEqual(bodies, [
     { landingEntry: incoming.selector, landingTarget: target },
     { landingEntry: incoming.selector, landingTarget: target },
@@ -133,6 +138,8 @@ test('a transport failure keeps entry pending and permits only another explicit 
 })
 
 test('a throttled short tenant handoff still returns to its source for a fresh proof', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
   let assigned = ''
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
@@ -149,7 +156,10 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
         : new Response(JSON.stringify({ data: { signInOrigin: 'https://nessie.works' } }))
     })
     await assert.rejects(restore.restore(state.host), { status: 429 })
-    await restore.restore(state.host)
+    await assert.rejects(restore.retry(state.host), { status: 429 })
+    assert.equal(urls.length, 1)
+    now += 137_000
+    await restore.retry(state.host)
     assert.equal(urls.length, 2)
     assert.match(urls[1], /\/api\/hosts\/resolve\?host=acme.nessie.works$/)
     assert.equal(assigned, `https://nessie.works${incoming.cleanPath}`)
@@ -193,4 +203,63 @@ test('a path-bound team hint seeds before router bootstrap and refuses a differe
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
   }
+})
+
+
+test('retry cancels a stalled transport and retains the exact incoming account selector after cleanup', async t => {
+  for (const entry of [incoming, { kind: 'handoff' as const, proof: 'selected-proof', cleanPath: '/design/channels' }]) {
+    const cleaned: string[] = []
+    const state = fixture(path => { cleaned.push(path) })
+    const restoration = createIncomingSessionRestoration(entry)
+    const bodies: unknown[] = []
+    let started!: () => void
+    const waiting = new Promise<void>(resolve => { started = resolve })
+    const mock = t.mock.method(globalThis, 'fetch', async (_url, init) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      if (bodies.length === 1) {
+        started()
+        await new Promise<void>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true })
+        })
+      }
+      return response()
+    })
+    const original = restoration.restore(state.host)
+    const cancelled = assert.rejects(original, { name: 'AbortError' })
+    await waiting
+    assert.deepEqual(cleaned, [entry.cleanPath])
+    await restoration.retry(state.host)
+    await cancelled
+    assert.equal(bodies.length, 2)
+    assert.deepEqual(bodies[1], bodies[0])
+    assert.deepEqual(state.applied, [payload])
+    assert.equal(restoration.isPending(), false)
+    assert.equal(state.ambientCalls, 0)
+    assert.equal(state.clears, 0)
+    mock.mock.restore()
+  }
+})
+
+test('a response body arriving after cancellation cannot apply or seed the retired attempt', async t => {
+  const state = fixture()
+  const restoration = createIncomingSessionRestoration(incoming)
+  let release!: () => void
+  const body = new Promise<void>(resolve => { release = resolve })
+  let requested!: () => void
+  const started = new Promise<void>(resolve => { requested = resolve })
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++requests > 1) return response()
+    const held = response()
+    held.json = async () => { requested(); await body; return { data: { ...payload, token: 'late-token' } } }
+    return held
+  })
+  const original = restoration.restore(state.host)
+  const cancelled = assert.rejects(original, { name: 'AbortError' })
+  await started
+  const retried = restoration.retry(state.host)
+  release()
+  await Promise.all([cancelled, retried])
+  assert.deepEqual(state.applied, [payload])
+  assert.equal(state.ambientCalls, 0)
 })

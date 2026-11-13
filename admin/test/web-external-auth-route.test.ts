@@ -115,7 +115,7 @@ test('a web callback completes on /login behind the one waiting card', async () 
   const previousFetch = globalThis.fetch
 
   try {
-    const session = { me: { uoaTeams: [
+    const session = { me: { user: { id: 'user-a' }, uoaTeams: [
       { organizationId: 'old', teamId: 'source', label: 'Previous team', active: true },
       { organizationId: 'other', teamId: 'design', label: 'Wrong organisation', active: false },
       { organizationId: 'acme', teamId: 'design', label: 'Design', active: false },

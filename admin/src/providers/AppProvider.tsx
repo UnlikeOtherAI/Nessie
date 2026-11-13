@@ -10,7 +10,7 @@ import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-pa
 import { isNativeShell } from '../lib/tenant-navigation'
 import { registerServiceWorker } from '../lib/web-push'
 import { ApiClientProvider } from './ApiClientProvider'
-import { AuthSessionProvider } from './AuthSessionProvider'
+import { AuthSessionProvider, useOptionalAuthSession } from './AuthSessionProvider'
 import { EntryHold, EntryStageProvider } from './EntryStageProvider'
 import { ExternalAuthProvider } from './ExternalAuthProvider'
 import { FontScaleProvider } from './FontScaleProvider'
@@ -67,6 +67,7 @@ export const AppProvider = () => {
 
 const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
   const host = useTenantHost()
+  const session = useOptionalAuthSession()
   const [expired, setExpired] = useState(false)
   useEffect(() => {
     if (!host.isLoading) return
@@ -77,7 +78,12 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
   if (receiptBasename !== null) return <RoutedProviders basename={receiptBasename}
     entryOrigin={null} routerSlot={router} />
   if (host.isError || (host.isLoading && expired)) {
-    return <TenantRoutingUnavailable retry={() => window.location.reload()} />
+    return <TenantRoutingUnavailable retry={async () => {
+      if (session?.incomingEntry?.isPending()) {
+        await Promise.all([session.incomingEntry.retry(), host.refetch()])
+        setExpired(false)
+      } else window.location.reload()
+    }} />
   }
   // Nothing is known about the visitor yet, so the wait says nothing.
   if (host.isLoading) return <EntryHold wordless />

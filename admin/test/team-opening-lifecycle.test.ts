@@ -29,8 +29,9 @@ test('source opening owns the chosen identity until route completion, failure or
   const { storeToken } = await import('../src/lib/storage')
   const previousFetch = globalThis.fetch
   let opening: ReturnType<typeof useTeamOpening> | undefined
+  let authority = 'account-a'
   const Harness = () => {
-    opening = useOpening()
+    opening = useOpening(authority)
     return opening.openingTeam
       ? h(TeamOpeningCard, { identity: { name: opening.openingTeam.name, imageUrl: opening.openingTeam.imageUrl },
         message: 'Opening your team…' })
@@ -95,6 +96,16 @@ test('source opening owns the chosen identity until route completion, failure or
     await act(async () => { failedAttempt = opening!.begin(selected) })
     await act(async () => opening!.complete(failedAttempt!, undefined))
     assert.equal(dom.window.document.querySelector('.team-opening__card'), null, 'a failed or stale launch releases its card')
+    assert.ok(dom.window.document.querySelector('button'))
+
+    let previousAccountAttempt: number | null = null
+    await act(async () => { previousAccountAttempt = opening!.begin(selected) })
+    await act(async () => root.render(h(Harness)))
+    assert.equal(opening!.isCurrent(previousAccountAttempt!), true, 'same account keeps its team opening')
+    authority = 'account-b'
+    await act(async () => root.render(h(Harness)))
+    assert.equal(dom.window.document.querySelector('.team-opening__card'), null)
+    assert.equal(opening!.isCurrent(previousAccountAttempt!), false, 'another account retires the old opening')
     assert.ok(dom.window.document.querySelector('button'))
 
     storeToken('source-bearer')

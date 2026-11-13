@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { EntryHold, useEntryWayOut } from '../../providers/EntryStageProvider'
 import { TeamOpeningOverlay } from './TeamOpeningOverlay'
 import { useTeamOpening } from './useTeamOpening'
+import { useOptionalAuthSession } from '../../providers/auth-session-context'
 
 type TeamOpening = ReturnType<typeof useTeamOpening>
 
@@ -26,7 +27,11 @@ const TeamOpeningContext = createContext<TeamOpening | null>(null)
  * keyboard can reach it. The screen beneath stays inert.
  */
 export const TeamOpeningProvider = ({ children }: { children: ReactNode }) => {
-  const opening = useTeamOpening()
+  const session = useOptionalAuthSession()
+  const authority = JSON.stringify([
+    session?.readCurrentUserId?.() ?? session?.me?.user.id ?? null, session?.readCurrentAccountSlot?.() ?? null,
+  ])
+  const opening = useTeamOpening(authority)
   const wayOut = useEntryWayOut()
   return (
     <TeamOpeningContext.Provider value={opening}>
