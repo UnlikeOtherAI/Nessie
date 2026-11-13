@@ -753,6 +753,9 @@ importers:
 
   mobile:
     dependencies:
+      '@dr.pogodin/react-native-fs':
+        specifier: 2.37.0
+        version: 2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
@@ -842,7 +845,7 @@ importers:
         version: 5.6.2(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
       react-native-sherpa-onnx:
         specifier: 0.4.4
-        version: 0.4.4(@dr.pogodin/react-native-fs@2.41.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(@kesha-antonov/react-native-background-downloader@4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
+        version: 0.4.4(@dr.pogodin/react-native-fs@2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(@kesha-antonov/react-native-background-downloader@4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
       react-native-svg:
         specifier: 15.15.3
         version: 15.15.3(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
@@ -2870,8 +2873,8 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
-  '@dr.pogodin/react-native-fs@2.41.0':
-    resolution: {integrity: sha512-85eU5N7bk9dWwm1DF14iPSbzdZvhidxOKoAzzE7kHsCVpQ2+f1JWGuJMPTc6z7SV2cZJzTbAyGzBvEJmXHvkIw==}
+  '@dr.pogodin/react-native-fs@2.37.0':
+    resolution: {integrity: sha512-0LtRxZ+yJm3z4eiNmwkYvdMvglq74MZcqQBBJwaUwILqfSBNYAkO3jJZOvJdIR2+e06FJBoxuQ1P34mSDj8T8w==}
     peerDependencies:
       react: '*'
       react-native: '*'
@@ -12690,7 +12693,7 @@ snapshots:
       react: 19.2.4
       tslib: 2.8.1
 
-  '@dr.pogodin/react-native-fs@2.41.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)':
+  '@dr.pogodin/react-native-fs@2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)':
     dependencies:
       buffer: 6.0.3
       http-status-codes: 2.3.0
@@ -20685,9 +20688,9 @@ snapshots:
       warn-once: 0.1.1
     optional: true
 
-  react-native-sherpa-onnx@0.4.4(@dr.pogodin/react-native-fs@2.41.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(@kesha-antonov/react-native-background-downloader@4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4):
+  react-native-sherpa-onnx@0.4.4(@dr.pogodin/react-native-fs@2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(@kesha-antonov/react-native-background-downloader@4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4):
     dependencies:
-      '@dr.pogodin/react-native-fs': 2.41.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
+      '@dr.pogodin/react-native-fs': 2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
       '@kesha-antonov/react-native-background-downloader': 4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))
       buffer: 6.0.3
       react: 19.2.4

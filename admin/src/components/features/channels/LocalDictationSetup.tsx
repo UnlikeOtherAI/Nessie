@@ -42,7 +42,7 @@ export const LocalDictationSettings = ({ service = false }: { service?: boolean 
         <progress id="local-dictation-progress" className="w-full" max={status.totalBytes} value={status.downloadedBytes} />
         <p className="text-sm text-[color:var(--tx2)]">{t('child.voice.local.keepDownloading')}</p>
       </div> : null}
-      {status && ['missing', 'error'].includes(status.phase) ? <button className="admin-button-primary" disabled={pending}
+      {status && ['missing', 'error'].includes(status.phase) ? <button className="admin-button admin-button-primary" disabled={pending}
         onClick={() => void act('download')} type="button">{t('child.voice.local.download')}</button> : null}
       {status?.phase === 'ready' ? <>
         <p role="status">{t(status.enabled ? 'child.voice.local.ready' : 'child.voice.local.disabled')}</p>

@@ -15,6 +15,12 @@ export const packageScopeForFiles = (files, readFile) => {
     && posix.matchesGlob(directory, pattern)) && !patterns.some(pattern => pattern.startsWith('!')
     && posix.matchesGlob(directory, pattern.slice(1)))
   const packages = new Set()
+  // The WebView and phone app share this native-owned wire contract.
+  if (files.includes('native/dictation/contract.ts')) {
+    packages.add('@nessie/admin')
+    packages.add('@nessie/mobile')
+  }
+  if (files.includes('native/dictation/model.json')) packages.add('@nessie/mobile')
   for (const file of files) {
     let directory = posix.dirname(file)
     while (directory !== '.') {

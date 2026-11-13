@@ -25,8 +25,8 @@ type Props = {
 
 /**
  * The one shared text-dictation control for every chat composer. Browser audio
- * stays on-device until Stop, then one bounded PCM payload travels through
- * Nessie to Ledger. A module lock keeps two mounted composers from recording
+ * stays on-device until Stop, then one bounded PCM payload goes to the selected
+ * native model or Ledger. A module lock keeps two mounted composers from recording
  * simultaneously and competing for a microphone.
  */
 export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, onStateChange }: Props) => {
@@ -208,13 +208,13 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   useEffect(() => {
     mounted.current = true
     return () => {
-    mounted.current = false
-    stopped.current = true
-    captureAttempt.current += 1
-    transcriptionGeneration.current += 1
-    transcriptionAbort.current?.abort()
-    transcriptionAbort.current = null
-    void releaseCapture()
+      mounted.current = false
+      stopped.current = true
+      captureAttempt.current += 1
+      transcriptionGeneration.current += 1
+      transcriptionAbort.current?.abort()
+      transcriptionAbort.current = null
+      void releaseCapture()
     }
   }, [releaseCapture])
 
