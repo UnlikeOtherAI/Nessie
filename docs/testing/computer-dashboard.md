@@ -24,7 +24,9 @@ The weekly remaining allowance leads each account; reset times come from that
 same window. A passed reset deadline does not refill an allowance locally.
 Reset labels name their window; expired deadlines say reset due, without implying
 that the provider has confirmed a reset. Blank accounts have no reset countdown.
-First-time screens offer Connect without layout controls. Detail pages show
+A reader who can reach no computer sees the [setup doorway](../standards/setup-flows.md)
+instead of a monitor: what Dev needs and one button to Admin › Computers, with
+no layout controls and no session sections in the menu. Detail pages show
 presence above the layout and do not link the computer card to itself. Failed
 reads use one retry notice and neutral marks, independently of cached presence.
 
@@ -71,6 +73,10 @@ With an isolated migrated `DATABASE_URL`, run `pnpm exec turbo run test:computer
 The public executor has its own Node 22 Turbo gate described in its guide.
 
 Run `pnpm --filter @nessie/admin test:e2e:computer-dashboard` locally and headless.
+The first-time doorway and Failing CI's connect state have their own journey,
+`pnpm --filter @nessie/admin test:e2e:setup-doorway`: it checks the page type,
+the one named button, the guide link and where the button lands, at 1280 and
+390 px. Set `SETUP_DOORWAY_EVIDENCE_DIR` to keep its pictures outside the checkout.
 It clicks the actual menu doorway, selects all layouts at 1280/390/1920, verifies
 side placement, account deduplication, selected-computer scope and process
 memory, reload persistence, covered-screen silence, phone-root silence,

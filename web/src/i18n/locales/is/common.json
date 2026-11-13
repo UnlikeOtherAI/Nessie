@@ -74,7 +74,8 @@
     },
     "pricing": "Verð",
     "docs": "Skjöl",
-    "why": "Af hverju Nessie"
+    "why": "Af hverju Nessie",
+    "download": "Sækja"
   },
   "header": {
     "search": "Leita",
@@ -107,7 +108,7 @@
       "people": "Starfsfólkið þitt",
       "control": "Stjórn",
       "pricing": "Verð",
-      "android": "Android-forrit"
+      "download": "Sækja"
     },
     "solutions": {
       "title": "Lausnir",

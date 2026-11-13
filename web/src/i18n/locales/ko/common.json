@@ -74,7 +74,8 @@
     },
     "pricing": "요금제",
     "docs": "문서",
-    "why": "Nessie를 선택하는 이유"
+    "why": "Nessie를 선택하는 이유",
+    "download": "다운로드"
   },
   "header": {
     "search": "검색",
@@ -107,7 +108,7 @@
       "people": "팀원",
       "control": "관리",
       "pricing": "요금제",
-      "android": "Android 앱"
+      "download": "다운로드"
     },
     "solutions": {
       "title": "솔루션",

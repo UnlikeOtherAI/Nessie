@@ -74,7 +74,8 @@
     },
     "pricing": "Praghsanna",
     "docs": "Doiciméid",
-    "why": "Cén fáth Nessie"
+    "why": "Cén fáth Nessie",
+    "download": "Íosluchtaigh"
   },
   "header": {
     "search": "Cuardach",
@@ -107,7 +108,7 @@
       "people": "Do chuid daoine",
       "control": "Rialú",
       "pricing": "Praghsanna",
-      "android": "Aip Android"
+      "download": "Íosluchtaigh"
     },
     "solutions": {
       "title": "Réitigh",

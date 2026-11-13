@@ -48,6 +48,7 @@
   "dev": {
     "title": "Mira i respon a Dev",
     "intro": "<strong>Dev</strong> enumera la feina de programació de cada ordinador al qual arribes: la feina que han iniciat els agents, i la que has iniciat tu mateix. Obre una sessió per veure'n la conversa i, per a una finestra de comandes simple, la seva pantalla en directe.",
+    "first": "Fins que no es connecta un ordinador, Dev mostra una sola pantalla que ho diu, amb un botó cap a <strong>Admin › Ordinadors</strong>. Allà instal·les Nessie Computer i hi afegeixes la teva màquina.",
     "sections": "La llista té quatre parts. <strong>Ordinadors</strong> mostra cada màquina i quanta de la teva feina hi ha; obre'n una per veure'n les lectures i, als teus propis ordinadors, els límits de Claude Code i Codex. <strong>Sessions actives</strong> és el que s'està executant, amb qualsevol cosa que et necessiti primer. <strong>Sessions inactives</strong> i <strong>Sessions acabades</strong> s'obren plegades.",
     "rollout": "Dev arriba als equips per etapes. Si encara no el veus a la barra lateral, obre <strong>Admin › Ordinadors</strong>, tria l'ordinador i després <strong>Sessions → Segueix</strong>: és la mateixa pàgina, amb els mateixos botons."
   },

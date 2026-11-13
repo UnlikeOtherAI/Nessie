@@ -74,7 +74,8 @@
     },
     "pricing": "料金",
     "docs": "ドキュメント",
-    "why": "Nessieを選ぶ理由"
+    "why": "Nessieを選ぶ理由",
+    "download": "ダウンロード"
   },
   "header": {
     "search": "検索",
@@ -107,7 +108,7 @@
       "people": "スタッフ",
       "control": "管理",
       "pricing": "料金",
-      "android": "Androidアプリ"
+      "download": "ダウンロード"
     },
     "solutions": {
       "title": "ソリューション",

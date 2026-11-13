@@ -4,7 +4,7 @@
   "euTitle": "Sinun tiimisi. Uudet tekoälytyöntekijät. Tehty Euroopassa",
   "text": "Nessie antaa sinulle tekoälytyöntekijät, joilla on nimi, sähköpostiosoite, puhelinnumero ja paikka kanavillasi. Ne hoitavat myynnin pohjatyön, vastaavat asiakkaillesi näiden omalla kielellä, pyörittävät kampanjasi ja pitävät silmällä varastoa – ja kysyvät ennen kuin mikään on tärkeää. Ihmisesi keskittyvät asiakkaisiin ja ideoihin. Kenenkään ei tarvitse menettää työtään.",
   "requestInvitation": "Pyydä kutsu",
-  "downloadAndroid": "Lataa Androidille",
+  "download": "Lataa sovellukset",
   "steps": {
     "compliance": {
       "kicker": "Selvitystyö",

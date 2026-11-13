@@ -1,0 +1,89 @@
+{
+  "download": "Íosluchtaigh",
+  "comingSoon": "Ag teacht ar ball",
+  "fileMeta": "Leagan {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Leagan {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone agus iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Ag aimsiú an leagan is déanaí…",
+    "failed": "Níor lódáil liosta na n-íoslódálacha. Seiceáil do nasc, agus bain triail eile as.",
+    "retry": "Bain triail eile as",
+    "downloadFor": "Íosluchtaigh Nessie do {{platform}}",
+    "alsoFor": "Ar fáil do {{platform}} freisin",
+    "notYet": "Níl Nessie do {{platform}} ar fáil fós. Go dtí sin, oibríonn Nessie i do bhrabhsálaí.",
+    "browser": "Oscail Nessie i do bhrabhsálaí",
+    "linux": "Níl aip Nessie do Linux ann. Oibríonn Nessie i do bhrabhsálaí, agus suiteálann Nessie Computer ón teirminéal.",
+    "linuxGuide": "Conas Nessie Computer a shuiteáil ar Linux",
+    "phone": "Níl Nessie do iPhone, iPad agus Android ar fáil fós. Go dtí sin, oibríonn Nessie i do bhrabhsálaí."
+  },
+  "desktop": {
+    "tag": "An aip a n-oibríonn tú inti",
+    "text": "Comhráite, gníomhairí, doiciméid agus clár d’fhoirne i bhfuinneog dá gcuid féin. Is féidir leis freisin ligean do do ghníomhairí oibriú ar an ríomhaire ina suiteáiltear é, agus mar sin ní theastaíonn Nessie Computer ón ríomhaire sin.",
+    "msi": "MSI le suiteáil ar fud comhlachta"
+  },
+  "computer": {
+    "tag": "Ligeann do ghníomhairí oibriú ar ríomhaire",
+    "text": "Aip do aon ríomhaire ar mian leat go n-oibríonn do ghníomhairí air, fiú ceann nach suíonn éinne ag. Is féidir le gníomhairí orduithe a rith, a n-aipeanna agus a gcomhaid a úsáid, agus samhlacha AI a rith air. Is tusa a shocraíonn cé na foirne a bhfuil cead acu é a úsáid, agus is féidir leat sos a chur leis am ar bith a theastaíonn uait.",
+    "linuxText": "Suiteálann sé ón teirminéal ar Debian, Ubuntu, Fedora agus córais chomhchosúla.",
+    "linuxGuide": "Treoracha suiteála do Linux",
+    "guide": "Conas Nessie Computer a shocrú"
+  },
+  "mobile": {
+    "title": "Ar fón nó ar tablet",
+    "text": "Tá aipeanna do iPhone, iPad agus Android ar an mbealach. Go dtí sin, logáil isteach i Nessie i mbrabhsálaí do ghutháin."
+  },
+  "news": {
+    "title": "Cad a athraigh",
+    "releasedFor": "{{date}}, do {{platforms}}",
+    "earlier": "Leaganacha níos luaithe"
+  },
+  "guides": {
+    "title": "Tar éis duit a shuiteáil",
+    "items": {
+      "connect": {
+        "title": "Ceangail ríomhaire le do fhoireann",
+        "text": "Oscail Nessie Computer, cóipeáil a chód, agus clóscríobh isteach i Nessie é."
+      },
+      "computers": {
+        "title": "Ríomhairí",
+        "text": "Cad is féidir le gníomhairí a dhéanamh ar ríomhaire, agus conas a choinníonn tú smacht air."
+      },
+      "models": {
+        "title": "Samhlacha AI áitiúla",
+        "text": "Rith gníomhairí ar shamhlacha AI atá suiteáilte ar do ríomhaire féin."
+      },
+      "development": {
+        "title": "Forbairt bogearraí",
+        "text": "Scríobhann gníomhaire CTO na ticéid agus tógann sé iad ar do ríomhairí."
+      },
+      "folderSync": {
+        "title": "Sioncronú fillteáin",
+        "text": "Coinnigh doiciméid do fhoirne i bhfillteán ar do ríomhaire."
+      },
+      "hosting": {
+        "title": "Nessie a óstáil duit féin",
+        "text": "Is féidir le custaiméirí fiontair ardán iomlán Nessie a rith ar a bhfreastalaithe féin."
+      }
+    }
+  },
+  "verify": {
+    "title": "Seiceáil íoslódáil",
+    "windows": "Tá suiteálaithe Windows sínithe ag UnlikeOtherAI s.r.o.",
+    "mac": "Tá aipeanna Mac sínithe ag UnlikeOtherAI s.r.o. agus ceadaithe ag Apple.",
+    "checksum": "Chun comhad a sheiceáil leat féin, déan a sheiceasum SHA-256 a chur i gcomparáid leis an gceann atá liostaithe anseo.",
+    "show": "Gach comhad agus a sheiceasum",
+    "file": "Comhad",
+    "size": "Méid",
+    "sha256": "Seiceasum SHA-256"
+  }
+}

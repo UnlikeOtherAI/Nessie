@@ -595,6 +595,23 @@ A refused selector never restores an unrelated account; a target requiring
 reauthorization uses UOA's normal exact-target flow. No access token, refresh
 token or UOA assurance reference appears in either address.
 
+The sign-in page lists the same teams, to the right of its button. Production
+serves that page on the landing's own origin (`nessie.works/login`), so it makes
+the same read with the same reader (`fetchLandingTeams` in
+`packages/sign-in-surface`) and draws the same rows (`SignedInTeamsList`); the
+route admits no new origin for it. The page asks only when it is on that origin
+(`canReadLandingTeams`, `admin/src/facades/auth/landing-teams.ts`): a native
+shell, a local install and an enterprise host would only be refused, so they
+keep the accounts signed in on this device instead. So does a device that
+remembers a sign-out (the ambient-refresh fence, or a signed-out slot): the
+read names no slot, so it cannot leave out a family whose revocation was lost,
+and that family must not come back as a team one press away. The page does not
+ask for an organisation's sign-in link, an invitation, a team choice or a
+sign-in the API just refused, each of which names its own destination. A signed-in session that
+opens `/login` is still sent straight into its team, so the list is what a
+person sees while adding an account, or when this browser's current sign-in has
+ended and others have not.
+
 ## Local development and verification
 
 Use the worktree's fixed API/admin port pair (defaults 5454/5455).

@@ -22,7 +22,6 @@ import { ThemeProvider } from '../../src/providers/ThemeProvider'
 import '../../src/styles.css'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '@nessie/sign-in-surface/styles.css'
-import '@nessie/sign-in-surface/story.css'
 
 await initializeLocalization()
 

@@ -1,0 +1,89 @@
+{
+  "download": "Descarregar",
+  "comingSoon": "Em breve",
+  "fileMeta": "Versão {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Versão {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone e iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "A procurar a versão mais recente…",
+    "failed": "A lista de transferências não carregou. Verifique a sua ligação e tente novamente.",
+    "retry": "Tentar novamente",
+    "downloadFor": "Descarregar o Nessie para {{platform}}",
+    "alsoFor": "Também para {{platform}}",
+    "notYet": "O Nessie para {{platform}} ainda não está disponível. Até lá, o Nessie funciona no seu navegador.",
+    "browser": "Abrir o Nessie no seu navegador",
+    "linux": "Não existe uma aplicação Nessie para Linux. O Nessie funciona no seu navegador, e o Nessie Computer instala-se a partir do terminal.",
+    "linuxGuide": "Como instalar o Nessie Computer em Linux",
+    "phone": "O Nessie para iPhone, iPad e Android ainda não está disponível. Até lá, o Nessie funciona no seu navegador."
+  },
+  "desktop": {
+    "tag": "A aplicação onde trabalha",
+    "text": "As conversas, os agentes, os documentos e os quadros da sua equipa numa janela própria. Também pode permitir que os seus agentes trabalhem no computador onde está instalada, para que esse computador não precise do Nessie Computer.",
+    "msi": "MSI para instalar em toda a empresa"
+  },
+  "computer": {
+    "tag": "Permite que os seus agentes trabalhem num computador",
+    "text": "Uma aplicação para qualquer computador onde queira que os seus agentes trabalhem, incluindo um onde não há ninguém sentado. Os agentes podem executar comandos, usar as suas aplicações e ficheiros, e executar modelos de IA. Decide que equipas podem usá-lo e pode suspendê-lo sempre que quiser.",
+    "linuxText": "Instala-se a partir do terminal em Debian, Ubuntu, Fedora e sistemas semelhantes.",
+    "linuxGuide": "Instruções de instalação para Linux",
+    "guide": "Como configurar o Nessie Computer"
+  },
+  "mobile": {
+    "title": "Num telemóvel ou tablet",
+    "text": "As aplicações para iPhone, iPad e Android estão a caminho. Até lá, inicie sessão no Nessie no navegador do seu telemóvel."
+  },
+  "news": {
+    "title": "O que mudou",
+    "releasedFor": "{{date}}, para {{platforms}}",
+    "earlier": "Versões anteriores"
+  },
+  "guides": {
+    "title": "Depois de instalar",
+    "items": {
+      "connect": {
+        "title": "Ligue um computador à sua equipa",
+        "text": "Abra o Nessie Computer, copie o código e introduza-o no Nessie."
+      },
+      "computers": {
+        "title": "Computadores",
+        "text": "O que os agentes podem fazer num computador e como mantém o controlo."
+      },
+      "models": {
+        "title": "Modelos de IA locais",
+        "text": "Execute agentes em modelos de IA instalados no seu próprio computador."
+      },
+      "development": {
+        "title": "Desenvolvimento de software",
+        "text": "Um agente CTO escreve os tickets e desenvolve-os nos seus computadores."
+      },
+      "folderSync": {
+        "title": "Sincronização de pastas",
+        "text": "Mantenha os documentos da sua equipa numa pasta do seu computador."
+      },
+      "hosting": {
+        "title": "Alojar o Nessie por conta própria",
+        "text": "Os clientes empresariais podem executar toda a plataforma Nessie nos seus próprios servidores."
+      }
+    }
+  },
+  "verify": {
+    "title": "Verificar uma transferência",
+    "windows": "Os instaladores para Windows são assinados pela UnlikeOtherAI s.r.o.",
+    "mac": "As aplicações para Mac são assinadas pela UnlikeOtherAI s.r.o. e notarizadas pela Apple.",
+    "checksum": "Para verificar um ficheiro, compare a sua soma de verificação SHA-256 com a indicada aqui.",
+    "show": "Cada ficheiro e a sua soma de verificação",
+    "file": "Ficheiro",
+    "size": "Tamanho",
+    "sha256": "Soma de verificação SHA-256"
+  }
+}

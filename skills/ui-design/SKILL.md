@@ -28,6 +28,10 @@ this file is about what goes on a screen and why.
   wait with a spinner and confirm when the thing happened.
 - Say what to do next, where the person is. A page that begins a flow ends with
   the button for the next step, not a reference to a button elsewhere.
+- Connecting something that lives outside Nessie — a computer, an AI app, an
+  account — is a setup flow: one home holds the steps, every other surface
+  shows a doorway that names it, and the dialogs share their parts. Follow
+  [setup flows](../../docs/standards/setup-flows.md).
 
 ## 2. Every element must justify itself
 

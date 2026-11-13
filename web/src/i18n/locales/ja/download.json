@@ -1,0 +1,89 @@
+{
+  "download": "ダウンロード",
+  "comingSoon": "近日公開",
+  "fileMeta": "バージョン {{version}} · {{date}} · {{size}}",
+  "rowMeta": "バージョン {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone と iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple シリコン",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "最新バージョンを確認しています…",
+    "failed": "ダウンロード一覧を読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "retry": "再試行",
+    "downloadFor": "{{platform}} 向け Nessie をダウンロード",
+    "alsoFor": "{{platform}} 版もあります",
+    "notYet": "{{platform}} 向けの Nessie はまだ公開されていません。それまでは、ブラウザーで Nessie を使えます。",
+    "browser": "ブラウザーで Nessie を開く",
+    "linux": "Linux 向けの Nessie アプリはありません。Nessie はブラウザーで使え、Nessie Computer はターミナルからインストールできます。",
+    "linuxGuide": "Linux に Nessie Computer をインストールする方法",
+    "phone": "iPhone、iPad、Android 向けの Nessie はまだ公開されていません。それまでは、ブラウザーで Nessie を使えます。"
+  },
+  "desktop": {
+    "tag": "仕事に使うアプリ",
+    "text": "チームの会話、エージェント、ドキュメント、ボードを、それぞれ専用のウィンドウで扱えます。インストールされたコンピューター上でエージェントに作業させることもできるため、そのコンピューターに Nessie Computer は必要ありません。",
+    "msi": "会社全体にインストールするための MSI"
+  },
+  "computer": {
+    "tag": "エージェントがコンピューターで作業できるようにする",
+    "text": "エージェントに作業させたいコンピューターなら、誰も席に着いていないものにも入れられるアプリです。エージェントはそのコンピューターでコマンドを実行し、アプリやファイルを使い、AI モデルを動かせます。どのチームが使えるかはご自身で決められ、いつでも一時停止できます。",
+    "linuxText": "Debian、Ubuntu、Fedora などのシステムにターミナルからインストールします。",
+    "linuxGuide": "Linux のインストール手順",
+    "guide": "Nessie Computer の設定方法"
+  },
+  "mobile": {
+    "title": "スマートフォンやタブレットで",
+    "text": "iPhone、iPad、Android 向けのアプリは準備中です。それまでは、スマートフォンのブラウザーで Nessie にサインインしてください。"
+  },
+  "news": {
+    "title": "変更点",
+    "releasedFor": "{{date}}、{{platforms}} 向け",
+    "earlier": "以前のバージョン"
+  },
+  "guides": {
+    "title": "インストール後に",
+    "items": {
+      "connect": {
+        "title": "コンピューターをチームに接続する",
+        "text": "Nessie Computer を開き、そのコードをコピーして Nessie に入力します。"
+      },
+      "computers": {
+        "title": "コンピューター",
+        "text": "エージェントがコンピューターで何をできるか、そしてそれをどう管理できるか。"
+      },
+      "models": {
+        "title": "ローカルの AI モデル",
+        "text": "ご自身のコンピューターにインストールした AI モデルで、エージェントを動かします。"
+      },
+      "development": {
+        "title": "ソフトウェア開発",
+        "text": "CTO エージェントがチケットを作成し、ご自身のコンピューターでそれを実装します。"
+      },
+      "folderSync": {
+        "title": "フォルダー同期",
+        "text": "チームのドキュメントを、コンピューター上のフォルダーに保存しておけます。"
+      },
+      "hosting": {
+        "title": "Nessie を自社でホスティング",
+        "text": "エンタープライズのお客様は、Nessie プラットフォーム全体を自社のサーバーで運用できます。"
+      }
+    }
+  },
+  "verify": {
+    "title": "ダウンロードを確認する",
+    "windows": "Windows 用インストーラーは UnlikeOtherAI s.r.o. が署名しています。",
+    "mac": "Mac 用アプリは UnlikeOtherAI s.r.o. が署名し、Apple が公証しています。",
+    "checksum": "ファイルを自分で確認するには、その SHA-256 チェックサムを、ここに掲載されているものと照合してください。",
+    "show": "すべてのファイルとチェックサム",
+    "file": "ファイル",
+    "size": "サイズ",
+    "sha256": "SHA-256 チェックサム"
+  }
+}

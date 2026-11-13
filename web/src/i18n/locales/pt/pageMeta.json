@@ -211,6 +211,11 @@
       "navLabel": "Modelos de IA nos seus computadores",
       "title": "Modelos de IA nos seus próprios computadores",
       "summary": "Execute um agente com o Codex ou o Claude Code no seu próprio plano, ou com um modelo alojado no Ollama ou noutro servidor compatível com OpenAI."
+    },
+    "download": {
+      "navLabel": "Descarregar",
+      "title": "Descarregar o Nessie",
+      "summary": "A aplicação Nessie para Mac e Windows, e o Nessie Computer, que permite aos seus colaboradores de IA trabalhar num computador à sua escolha."
     }
   }
 }

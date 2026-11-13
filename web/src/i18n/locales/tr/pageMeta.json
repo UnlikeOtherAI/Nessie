@@ -47,6 +47,11 @@
     "developmentGuide": {"navLabel":"Geliştirme","title":"Geliştirme","summary":"CTO ajanını kurun, işleri bilgisayarlarınıza gönderin ve Dev'de kodlama oturumlarını izleyip yanıtlayın."},
     "localAi": {"navLabel":"Kendi yapay zekâ modelleriniz","title":"Ajanlarınızı zaten sahip olduğunuz yapay zekâyla çalıştırın","summary":"Sahip olduğunuz herhangi bir ajan için kendi Codex veya Claude Code planınızı ya da kendi donanımınızda çalışan bir modeli kullanın."},
     "salesAgentGuide": {"navLabel":"Satış araştırma ajanı","title":"Satış araştırma ajanı kurma","summary":"Ajanınıza şirket listenizi verin, her şirketi araştırıp bulguları CRM'e kaydetmesini sağlayın ve gönderilmeden önce hazırladığı her mesajı inceleyin."},
-    "localModelsGuide": {"navLabel":"Bilgisayarlarınızdaki yapay zekâ modelleri","title":"Kendi bilgisayarlarınızdaki yapay zekâ modelleri","summary":"Bir ajanı kendi planınızla Codex veya Claude Code'da ya da Ollama veya OpenAI uyumlu başka bir sunucuda barındırdığınız modelle çalıştırın."}
+    "localModelsGuide": {"navLabel":"Bilgisayarlarınızdaki yapay zekâ modelleri","title":"Kendi bilgisayarlarınızdaki yapay zekâ modelleri","summary":"Bir ajanı kendi planınızla Codex veya Claude Code'da ya da Ollama veya OpenAI uyumlu başka bir sunucuda barındırdığınız modelle çalıştırın."},
+    "download": {
+      "navLabel": "İndirme",
+      "title": "Nessie’yi indirin",
+      "summary": "Mac ve Windows için Nessie uygulaması ile ajanlarınızın seçtiğiniz bir bilgisayarda çalışmasını sağlayan Nessie Computer."
+    }
   }
 }

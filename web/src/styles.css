@@ -1589,11 +1589,6 @@ button {
    thirds. Fixed tracks also give the wrap the person asked for: a fourth and
    fifth team start a second row at the left, under the first and second. */
 .n-teams-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -1607,96 +1602,6 @@ button {
   .n-teams-list {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.n-teams-entry {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 14px;
-  border: 1px solid var(--n-line);
-  border-radius: var(--n-radius);
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.n-teams-entry[href]:hover {
-  border-color: var(--n-sea);
-  background: var(--n-foam);
-}
-
-.n-teams-entry:focus-visible {
-  outline: 2px solid var(--n-sea);
-  outline-offset: 2px;
-}
-
-.n-teams-entry-active {
-  border-color: var(--n-sea);
-}
-
-.n-teams-avatar {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  border-radius: 9px;
-  object-fit: cover;
-}
-
-.n-teams-avatar-initials {
-  display: grid;
-  background: var(--n-ink);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  place-items: center;
-}
-
-.n-teams-text {
-  display: grid;
-  min-width: 0;
-  gap: 1px;
-}
-
-.n-teams-label,
-.n-teams-org {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.n-teams-label {
-  color: var(--n-text);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.n-teams-org {
-  color: var(--n-muted);
-  font-size: 13px;
-}
-
-.n-teams-current {
-  margin-inline-start: auto;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--n-foam);
-  color: var(--n-sea);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.n-teams-chevron {
-  flex: none;
-  margin-inline-start: auto;
-  color: var(--n-muted);
-  font-size: 12px;
-}
-
-/* With a "Current" pill present, the chevron is no longer the last thing on
-   the row, so it must not claim the free space a second time. */
-.n-teams-current + .n-teams-chevron {
-  margin-inline-start: 0;
 }
 
 /* ------------------------------------------------------- header menus ---
@@ -4829,6 +4734,12 @@ button {
 
 .n-prose .n-docs-cards li {
   margin: 0;
+}
+
+/* One card inside a guide's text: wide enough to read, and close to its paragraph. */
+.n-prose .n-docs-cards-single {
+  grid-template-columns: minmax(0, 440px);
+  margin: 16px 0 24px;
 }
 
 .n-prose a.n-docs-card {

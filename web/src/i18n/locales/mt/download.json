@@ -1,0 +1,89 @@
+{
+  "download": "Niżżel",
+  "comingSoon": "Ġej dalwaqt",
+  "fileMeta": "Verżjoni {{version}} · {{date}} · {{size}}",
+  "rowMeta": "Verżjoni {{version}} · {{size}}",
+  "platforms": {
+    "mac": "Mac",
+    "windows": "Windows",
+    "linux": "Linux",
+    "ios": "iPhone u iPad",
+    "android": "Android"
+  },
+  "arch": {
+    "appleSilicon": "Apple silicon",
+    "intel": "Intel"
+  },
+  "hero": {
+    "loading": "Qed nfittex l-aħħar verżjoni…",
+    "failed": "Il-lista tat-tniżżil ma tgħabbitx. Iċċekkja l-konnessjoni tiegħek, u erġa’ pprova.",
+    "retry": "Erġa’ pprova",
+    "downloadFor": "Niżżel Nessie għal {{platform}}",
+    "alsoFor": "Disponibbli wkoll għal {{platform}}",
+    "notYet": "Nessie għal {{platform}} għadu ma ħarigx. Sakemm ikun hemm, Nessie jaħdem fil-browser tiegħek.",
+    "browser": "Iftaħ Nessie fil-browser tiegħek",
+    "linux": "M’hemm l-ebda app ta’ Nessie għal Linux. Nessie jaħdem fil-browser, u Nessie Computer jitqiegħed mit-terminal.",
+    "linuxGuide": "Kif tinstalla Nessie Computer fuq Linux",
+    "phone": "Nessie għal iPhone, iPad u Android għadu ma ħarigx. Sakemm ikun hemm, Nessie jaħdem fil-browser tiegħek."
+  },
+  "desktop": {
+    "tag": "L-app li taħdem fiha",
+    "text": "Il-konversazzjonijiet, l-aġenti, id-dokumenti u l-bordijiet tat-tim tiegħek f’tieqa tagħhom stess. Tista’ wkoll tippermetti lill-aġenti tiegħek jaħdmu fuq il-kompjuter fejn tkun installata, allura dak il-kompjuter ma jeħtieġx Nessie Computer.",
+    "msi": "MSI għall-installazzjoni fuq il-kumpanija kollha"
+  },
+  "computer": {
+    "tag": "Jippermetti lill-aġenti tiegħek jaħdmu fuq kompjuter",
+    "text": "App għal kull kompjuter li trid li l-aġenti tiegħek jaħdmu fuqu, anke wieħed li ħadd ma jkun qiegħed quddiemu. L-aġenti jistgħu jmexxu kmandi, jużaw l-applikazzjonijiet u l-fajls tiegħu, u jmexxu mudelli tal-IA fuqu. Int tiddeċiedi liema timijiet jistgħu jużawh, u tista’ twaqqafu meta trid.",
+    "linuxText": "Titqiegħed mit-terminal fuq Debian, Ubuntu, Fedora u sistemi simili.",
+    "linuxGuide": "Istruzzjonijiet tal-installazzjoni għal Linux",
+    "guide": "Kif tqabbad Nessie Computer"
+  },
+  "mobile": {
+    "title": "Fuq telefon jew tablet",
+    "text": "L-apps għal iPhone, iPad u Android qegħdin fit-triq. Sal-ħin, idħol f’Nessie mill-browser tat-telefon tiegħek."
+  },
+  "news": {
+    "title": "X’inbidel",
+    "releasedFor": "{{date}}, għal {{platforms}}",
+    "earlier": "Verżjonijiet preċedenti"
+  },
+  "guides": {
+    "title": "Wara li tinstalla",
+    "items": {
+      "connect": {
+        "title": "Qabbad kompjuter mat-tim tiegħek",
+        "text": "Iftaħ Nessie Computer, ikkopja l-kodiċi tiegħu, u ikteb fih f’Nessie."
+      },
+      "computers": {
+        "title": "Kompjuters",
+        "text": "X’jistgħu jagħmlu l-aġenti fuq kompjuter, u kif tibqa’ fil-kontroll tiegħu."
+      },
+      "models": {
+        "title": "Mudelli lokali tal-IA",
+        "text": "Mexxi aġenti fuq mudelli tal-IA installati fuq il-kompjuter tiegħek stess."
+      },
+      "development": {
+        "title": "Żvilupp tas-softwer",
+        "text": "Aġent CTO jikteb il-biljetti u jibnihom fuq il-kompjuters tiegħek."
+      },
+      "folderSync": {
+        "title": "Sinkronizzazzjoni tal-kartelli",
+        "text": "Żomm id-dokumenti tat-tim tiegħek f’kartella fuq il-kompjuter tiegħek."
+      },
+      "hosting": {
+        "title": "Tħaddem Nessie int stess",
+        "text": "Klijenti enterprise jistgħu jmexxu l-pjattaforma sħiħa ta’ Nessie fuq is-servers tagħhom stess."
+      }
+    }
+  },
+  "verify": {
+    "title": "Iċċekkja tniżżil",
+    "windows": "L-installaturi ta’ Windows huma ffirmati minn UnlikeOtherAI s.r.o.",
+    "mac": "L-apps tal-Mac huma ffirmati minn UnlikeOtherAI s.r.o. u notarizzati minn Apple.",
+    "checksum": "Biex tiċċekkja fajl b’mod indipendenti, qabbel is-checksum SHA-256 tiegħu ma’ dak imniżżel hawn.",
+    "show": "Kull fajl u s-checksum tiegħu",
+    "file": "Fajl",
+    "size": "Daqs",
+    "sha256": "Checksum SHA-256"
+  }
+}

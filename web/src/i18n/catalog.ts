@@ -37,6 +37,7 @@ import type docsNewsletters from './locales/en-gb/docsNewsletters.json'
 import type docsOutreach from './locales/en-gb/docsOutreach.json'
 import type employees from './locales/en-gb/employees.json'
 import type documents from './locales/en-gb/documents.json'
+import type download from './locales/en-gb/download.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
@@ -89,6 +90,7 @@ export type Catalogs = {
   docsNewsletters: typeof docsNewsletters
   docsOutreach: typeof docsOutreach
   documents: typeof documents
+  download: typeof download
   employees: typeof employees
   eu: typeof eu
   executors: typeof executors

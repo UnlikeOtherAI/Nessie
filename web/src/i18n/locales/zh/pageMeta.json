@@ -211,6 +211,11 @@
       "navLabel": "计算机上的 AI 模型",
       "title": "您自己的计算机上的 AI 模型",
       "summary": "使用自己的套餐在 Codex 或 Claude Code 上运行智能体，或使用通过 Ollama 或其他兼容 OpenAI 的服务器托管的模型。"
+    },
+    "download": {
+      "navLabel": "下载",
+      "title": "下载 Nessie",
+      "summary": "适用于 Mac 和 Windows 的 Nessie 应用，以及让您的智能体在您所选计算机上工作的 Nessie Computer。"
     }
   }
 }

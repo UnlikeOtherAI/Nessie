@@ -41,6 +41,7 @@
   "executors": "executorok",
   "executor-setup": "executor-telepites",
   "local-models": "helyi-modellek",
+  "download": "letoltes",
   "eu": "eu",
   "contact": "kapcsolat",
   "terms": "feltetelek",

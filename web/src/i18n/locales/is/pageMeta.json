@@ -71,6 +71,11 @@
     "developmentGuide": { "navLabel": "Þróun", "title": "Þróun", "summary": "Settu upp tæknistjóra-umboðsmanninn, sendu verkbeiðnir í tölvurnar þínar og fylgstu með kóðunarlotum og svaraðu þeim í Dev." },
     "localAi": { "navLabel": "Þín eigin gervigreindarlíkön", "title": "Keyrðu umboðsmenn á gervigreind sem þú hefur nú þegar", "summary": "Notaðu þína eigin Codex- eða Claude Code-áskrift eða líkan sem keyrir á þínum vélbúnaði fyrir hvaða umboðsmann sem þú átt." },
     "salesAgentGuide": { "navLabel": "Sölurannsóknar-umboðsmaður", "title": "Settu upp sölurannsóknar-umboðsmann", "summary": "Gefðu umboðsmanni fyrirtækjalistann þinn, láttu hann rannsaka hvert fyrirtæki og vista niðurstöðurnar í CRM-kerfinu og yfirfarðu öll skilaboð sem hann undirbýr." },
-    "localModelsGuide": { "navLabel": "Gervigreindarlíkön í tölvunum þínum", "title": "Gervigreindarlíkön í þínum eigin tölvum", "summary": "Keyrðu umboðsmann á Codex eða Claude Code með þinni eigin áskrift eða á líkani sem þú hýsir með Ollama eða öðrum OpenAI-samhæfðum þjóni." }
+    "localModelsGuide": { "navLabel": "Gervigreindarlíkön í tölvunum þínum", "title": "Gervigreindarlíkön í þínum eigin tölvum", "summary": "Keyrðu umboðsmann á Codex eða Claude Code með þinni eigin áskrift eða á líkani sem þú hýsir með Ollama eða öðrum OpenAI-samhæfðum þjóni." },
+    "download": {
+      "navLabel": "Sækja",
+      "title": "Sæktu Nessie",
+      "summary": "Nessie-forritið fyrir Mac og Windows og Nessie Computer, sem lætur umboðsmenn þína vinna í tölvu að eigin vali."
+    }
   }
 }

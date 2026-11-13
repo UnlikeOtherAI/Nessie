@@ -74,7 +74,8 @@
     },
     "pricing": "Kainos",
     "docs": "Dokumentacija",
-    "why": "Kodėl Nessie"
+    "why": "Kodėl Nessie",
+    "download": "Atsisiuntimai"
   },
   "header": {
     "search": "Ieškoti",
@@ -107,7 +108,7 @@
       "people": "Jūsų žmonės",
       "control": "Valdymas",
       "pricing": "Kainos",
-      "android": "Android programėlė"
+      "download": "Atsisiuntimai"
     },
     "solutions": {
       "title": "Sprendimai",
