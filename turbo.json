@@ -1181,6 +1181,9 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:executor-route-contracts": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "test:conversation-control": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },

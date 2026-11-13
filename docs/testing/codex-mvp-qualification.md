@@ -166,3 +166,33 @@ and 4,760,002 raw / 1,449,147 gzip initial bytes. The limits remain 4,200,000 /
 1,280,000 for the entry and 4,800,000 / 1,460,000 for the initial load. No
 source-map upload was performed. The delivery commit adds this record to the
 tested source; it makes no further runtime changes.
+
+## 13 November 2026: Computer HTTP fixture contracts
+
+The remaining five API shard failures on `ebc8a98` were stale fixture assumptions.
+Close now expects the generic not-found response for an unknown session or a
+mismatched owner key. A conflicting snapshot changes the reported owner, while
+the indexed original owner stays immutable. The conversation fixture admits
+both people to the selected team, then verifies that withdrawing the reader's
+membership blocks viewing despite a retained share. Pairing supplies the selected
+team and verifies that a teamless claim cannot create a Computer. Review-card
+expiry advances the clock between the two real transaction reads and verifies
+that neither stored deadline changed. Production authorization is unchanged.
+
+The focused `@nessie/api` `test:executor-route-contracts` Turbo gate passed all
+21 cases without skips on Maxis against isolated PostgreSQL 17 with pgvector.
+Its source snapshot is `80120f8c1a15918afd4ac4d53e469acf6fdd95ea`; the delivery
+commit adds this record. All 44 prerequisite/test tasks passed, with 42 restored
+from cache. Lint passed for all four route suites and the extracted database
+fixture. The fixture extraction preserves every setup and cleanup statement.
+
+The earlier broad Windows session gate passed 143 of 166 cases. One Close
+expectation was corrected and passed in the focused run. The other 22 failures
+were native effect-transport fixtures started through plain Node without the
+required adjacent Windows ACL helper; that broad gate is not claimed as passed.
+No native app was rebuilt for this fixture-only correction. The HTTP tests use
+real routes and database transactions; no new browser, installed-native or
+production acceptance is claimed. Logs, scripts and source bundles are retained
+outside the worktree under Maxis's
+`nessie-verification/pr1670-20261112/api-session-fixtures` and
+`api-session-fixtures-final` directories.
