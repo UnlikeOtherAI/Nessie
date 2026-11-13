@@ -43,7 +43,8 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
           ? 'child.voice.local.checking' : 'child.voice.local.progress', {
           percent: Math.floor(status.downloadedBytes / status.totalBytes * 100),
         })}</label>
-        <progress id="local-dictation-progress" className="w-full" max={status.totalBytes} value={status.downloadedBytes} />
+        <progress id="local-dictation-progress" className="h-2 w-full accent-[var(--accent)]"
+          max={status.totalBytes} value={status.downloadedBytes} />
         <p className="text-sm text-[color:var(--tx2)]">{t('child.voice.local.keepDownloading')}</p>
       </div> : null}
       {status && ['missing', 'error'].includes(status.phase) ? <button className="admin-button admin-button-primary" disabled={pending}
