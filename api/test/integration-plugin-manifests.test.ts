@@ -36,7 +36,7 @@ test('first-party integration manifests cover the sibling products', () => {
   // Brief-first: every research is agreed with DeepWater's planner, so
   // research_start is not projected (the schemas are pinned to Ledger's
   // tools/list in @nessie/mcp-manage's contract test).
-  assert.equal(deepWater?.version, '0.3.0')
+  assert.equal(deepWater?.version, '0.4.0')
   assert.deepEqual(
     deepWater?.mcp.tools.map((tool) => tool.name),
     [
