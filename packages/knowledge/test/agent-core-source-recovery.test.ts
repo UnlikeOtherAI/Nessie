@@ -157,8 +157,16 @@ dbTest('normal attachment deletion preserves saved version sources while ordinar
   assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
     undefined, { onlyUnreferenced: true }), true)
   assert.equal(await f.files.openStream(drawer.attachment.id, f.org.id), null)
+  const receipt = await f.prisma.attachmentDeletionReceipt.findUniqueOrThrow({
+    where: { attachmentId: drawer.attachment.id },
+  })
+  assert.ok(receipt.completedAt)
   assert.equal(await f.files.delete(drawer.attachment.id, f.org.id, f.input.attribution,
-    undefined, { onlyUnreferenced: true }), false)
+    undefined, { onlyUnreferenced: true }), true, 'a completed deletion replays its durable acknowledgement')
+  assert.deepEqual(await f.prisma.attachmentDeletionReceipt.findUnique({
+    where: { attachmentId: drawer.attachment.id },
+  }), receipt, 'replay does not claim or settle another deletion')
+  assert.equal(await f.files.delete(randomUUID(), f.org.id, f.input.attribution), false)
 })
 
 dbTest('spreadsheet snapshot rollback retains a committed source after a lost or empty acknowledgement', async t => {
