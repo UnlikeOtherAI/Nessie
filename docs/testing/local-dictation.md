@@ -1,7 +1,7 @@
 # Local English dictation
 
 The shared composer microphone and **Admin → AI Models → Local English
-transcription** control one model on the current native installation. These
+dictation** control one model on the current native installation. These
 settings are device-local, not organisation policy or a second identity store.
 The same settings component is used inside the first-use dialog.
 
