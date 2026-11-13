@@ -160,10 +160,13 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
     await assert.rejects(restore.retry(state.host), { status: 429 })
     assert.equal(urls.length, 1)
     now += 137_000
-    await restore.retry(state.host)
-    assert.equal(urls.length, 2)
+    await restore.restore(state.host)
+    await restore.restore(state.host)
+    assert.equal(urls.length, 2, 'early retry preserves automatic recovery; navigation then retires it')
     assert.match(urls[1], /\/api\/hosts\/resolve\?host=acme.nessie.works$/)
     assert.equal(assigned, `https://nessie.works${incoming.cleanPath}`)
+    await restore.retry(state.host)
+    assert.equal(urls.length, 3, 'explicit recovery remains available if navigation did not complete')
     assert.equal(state.applied.length, 0)
   } finally {
     if (previous) Object.defineProperty(globalThis, 'window', previous)
@@ -333,6 +336,7 @@ test('repeated retry cancels stalled canonical lookup headers and bodies without
           await secondStarted
           await restore.retry(state.host)
           await Promise.all([first, second])
+          await restore.restore(state.host)
           assert.equal(lookupCount, 3, 'each click replaces the previous stalled lookup')
           // Even when retired servers finish later, only the replacement may navigate.
           for (const answer of held) answer.end(stalledAt === 'body'

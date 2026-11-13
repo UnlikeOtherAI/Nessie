@@ -9,7 +9,8 @@ const RETURN = `${TENANT}/design/channels`
 /** The production provider tree, reached through the actual login and recovery buttons. */
 export const runSharedEntryFlow = async ({ page, scenario, width, shots, before, sharedStalled,
   counts, documents, releaseExchange, releaseRestoration, restorationAnswered, sharedEntryReads,
-  sharedEntryShell, blockedDeparture, expireProof, lookupStarts }) => {
+  sharedEntryShell, blockedDeparture, expireProof, lookupStarts, canonicalRequested,
+  releaseCanonical, canonicalNavigations, renewalLookups }) => {
   await page.goto(`${APP}/login`)
   if (sharedStalled) {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -49,7 +50,13 @@ export const runSharedEntryFlow = async ({ page, scenario, width, shots, before,
     assert.equal(await page.locator('.admin-shell').count(), 0)
     await page.getByRole('button', { name: 'Try again', exact: true }).click()
     await lookupStarts[1].promise
-    await page.getByRole('button', { name: 'Try again', exact: true }).click()
+    await page.getByRole('button', { name: 'Try again', exact: true }).click({ noWaitAfter: true })
+    await canonicalRequested
+    // The old document stays alive past the cancelled automatic attempt's retry deadline.
+    await new Promise(resolve => setTimeout(resolve, 3_500))
+    assert.equal(canonicalNavigations(), 1, 'retired startup retries cannot restart slow canonical navigation')
+    assert.equal(renewalLookups(), 3, 'only the two cancelled lookups and explicit replacement run')
+    releaseCanonical()
     await page.waitForURL(url => url.origin === TENANT && url.hash === '')
   }
   if (scenario === 'incoming-retry') {

@@ -19,6 +19,7 @@ export const useTenantHandoffRestoration = ({
     await restoration?.retry({ ambientRefreshGate, clearSession, onConsumed, queryClient, sessionMutations })
     if (!restoration?.isPending()) onSettled()
   }, [ambientRefreshGate, clearSession, onConsumed, onSettled, queryClient, restoration, sessionMutations])
-  return useMemo(() => restoration ? { restore, retry, isPending: restoration.isPending } : undefined,
+  return useMemo(() => restoration ? { restore, retry, isPending: restoration.isPending,
+    canRestoreAutomatically: restoration.canRestoreAutomatically } : undefined,
     [restoration, restore, retry])
 }

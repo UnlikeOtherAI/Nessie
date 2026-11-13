@@ -48,6 +48,11 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const renewalRetry = scenario === 'renewal-retry'
   let renewalReadyAt = 0
   let renewalLookups = 0
+  let canonicalNavigations = 0
+  let releaseCanonical
+  const canonicalGate = new Promise(resolve => { releaseCanonical = resolve })
+  let canonicalStarted
+  const canonicalRequested = new Promise(resolve => { canonicalStarted = resolve })
   const lookupStarts = Array.from({ length: 2 }, () => {
     let resolve
     const promise = new Promise(done => { resolve = done })
@@ -110,6 +115,12 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   await context.route('**/*', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
+    if (renewalRetry && request.isNavigationRequest() && url.origin === APP
+      && url.pathname === '/login' && counts.redeem === 1) {
+      canonicalNavigations += 1
+      canonicalStarted()
+      await canonicalGate
+    }
     if (url.origin === API) {
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
       const path = url.pathname
@@ -351,6 +362,8 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await runSharedEntryFlow({ page, scenario, width, shots, before, sharedStalled, counts, documents,
         releaseExchange, releaseRestoration, restorationAnswered: () => restorationAnswered,
         sharedEntryReads, sharedEntryShell: () => sharedEntryShell, lookupStarts,
+        canonicalRequested, releaseCanonical, canonicalNavigations: () => canonicalNavigations,
+        renewalLookups: () => renewalLookups,
         blockedDeparture: () => blockedDeparture, expireProof: () => { expiredProof = true } })
       return
     }
@@ -402,12 +415,14 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     assert.deepEqual(counts, { authorize: 0, exchange: 0, switch: 1, redeem: 1, teamRead: 0, address: 0, mint: 0 })
     await page.screenshot({ path: resolve(shots, `switch-handoff-destination-${width}.png`), fullPage: true })
   } catch (error) {
+    releaseCanonical()
     await page.screenshot({ path: resolve(shots, `${scenario}-failed-${width}.png`) }).catch(() => undefined)
     console.error(JSON.stringify({ counts, documents }))
     console.error((await page.locator('body').innerText().catch(() => '')).slice(0, 2000))
     throw error
   } finally {
     closing = true
+    releaseCanonical()
     releaseRestoration()
     releaseValidation()
     releaseExchange()

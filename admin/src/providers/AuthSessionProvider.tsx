@@ -342,7 +342,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const restartSignIn = useInteractiveSignIn({ ambientRefreshGate, clearSession, incomingEntry,
     onStartupSettled: settleStartup, sessionMutations, setCoordinatorGeneration, startupSettled })
   useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor,
-    startupRestore: incomingSession?.restore, onStartupSettled: settleStartup })
+    startupRestore: incomingSession, onStartupSettled: settleStartup })
 
   useAccessTokenRenewal({ clearImportedSession, refreshAccessToken, sessionMode, token })
   useSessionSnapshotPersistence({ accountSlotRef, me, sessionMode, sessionState, token })
