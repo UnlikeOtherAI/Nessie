@@ -20,7 +20,7 @@ export const DIRECT_HANDOFF_SCENARIOS = [
   'invitation-return', 'invitation-signed-out', 'invitation-cancel', 'invitation-back', 'invitation-reauthorize',
   'invitation-refused', 'invitation-malformed',
   'first-paint', 'direct-handoff', 'direct-handoff-host-race', 'direct-handoff-path-mismatch', 'switch-handoff',
-  'shared-sign-in', 'shared-stalled', 'shared-stale-response', 'incoming-retry', 'departure-retry',
+  'shared-sign-in', 'shared-stalled', 'shared-stale-response', 'incoming-retry', 'departure-retry', 'renewal-retry',
 ]
 
 const APP = 'https://nessie.test'
@@ -45,9 +45,17 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const changedPath = scenario === 'direct-handoff-path-mismatch'
   if (holdTenantHost || changedPath) scenario = 'direct-handoff'
   const sharedStalled = ['shared-stalled', 'shared-stale-response'].includes(scenario)
+  const renewalRetry = scenario === 'renewal-retry'
+  let renewalReadyAt = 0
+  let renewalLookups = 0
+  const lookupStarts = Array.from({ length: 2 }, () => {
+    let resolve
+    const promise = new Promise(done => { resolve = done })
+    return { promise, resolve }
+  })
   const incomingRetry = scenario === 'incoming-retry'
   const departureRetry = scenario === 'departure-retry'
-  const sharedEntry = scenario === 'shared-sign-in' || sharedStalled || incomingRetry || departureRetry
+  const sharedEntry = scenario === 'shared-sign-in' || sharedStalled || incomingRetry || departureRetry || renewalRetry
   let expiredProof = false
   let blockedDeparture = false
   let releaseRestoration
@@ -175,12 +183,17 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         if (!body?.handoff) return refused(route)
         counts.redeem += 1
         assert.equal(request.headers().origin, TENANT)
+        if (renewalRetry && counts.redeem === 1) {
+          renewalReadyAt = Date.now() + 1_000
+          return route.fulfill({ status: 429, json: { error: { code: 'RATE_LIMITED' } },
+            headers: { ...cors(request), 'retry-after': '1', 'access-control-expose-headers': 'Retry-After' } })
+        }
         if (incomingRetry && counts.redeem === 1) {
           await restorationGate
           return refused(route).catch(() => undefined)
         }
         if (departureRetry && body.handoff === 'direct-proof' && expiredProof) return refused(route)
-        assert.equal(body.handoff, departureRetry ? 'renewed-proof'
+        assert.equal(body.handoff, departureRetry || renewalRetry ? 'renewed-proof'
           : scenario === 'switch-handoff' || invitation ? 'switch-proof' : 'direct-proof')
         assert.equal(new URL(request.frame().url()).hash, '', 'the proof leaves the address before redemption')
         const answer = await json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: exchangedSlot,
@@ -189,6 +202,12 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         return answer
       }
       if (path === '/api/hosts/resolve') {
+        if (renewalRetry && counts.redeem === 1 && request.headers().origin === TENANT
+          && Date.now() >= renewalReadyAt && ++renewalLookups <= 2) {
+          lookupStarts[renewalLookups - 1].resolve()
+          await restorationGate
+          return json(route, { signInOrigin: 'https://retired.nessie.test' }).catch(() => undefined)
+        }
         if (holdTenantHost && request.headers().origin === TENANT) await tenantHostGate
         if (scenario === 'direct-handoff' && request.headers().origin === APP
           && url.searchParams.get('host') === 'acme.nessie.test') await validation
@@ -198,14 +217,18 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
             signInOrigin: APP })
       }
       if (path === '/api/hosts/team') counts.teamRead += 1
+      if (path === '/api/hosts/team' && renewalRetry) {
+        assert.equal(url.searchParams.get('team'), 'design')
+        return json(route, { team: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } })
+      }
       if (path === '/api/hosts/team' && changedPath) {
         assert.equal(url.searchParams.get('team'), 'research')
         return json(route, { team: null })
       }
       if (path === '/api/hosts/address') counts.address += 1
       if (path === '/api/auth/tenant-handoff') counts.mint += 1
-      if (departureRetry && path === '/api/auth/tenant-handoff') {
-        assert.equal(expiredProof, true, 'renewal happens only after the original proof expired')
+      if ((departureRetry || renewalRetry) && path === '/api/auth/tenant-handoff') {
+        if (departureRetry) assert.equal(expiredProof, true, 'renewal happens only after the original proof expired')
         assert.equal(request.postDataJSON().targetOrigin, TENANT)
         assert.equal(request.headers().authorization, `Bearer ${TOKEN_TARGET}`)
         assert.equal(request.headers()['x-nessie-account-slot'], exchangedSlot)
@@ -327,7 +350,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     if (sharedEntry) {
       await runSharedEntryFlow({ page, scenario, width, shots, before, sharedStalled, counts, documents,
         releaseExchange, releaseRestoration, restorationAnswered: () => restorationAnswered,
-        sharedEntryReads, sharedEntryShell: () => sharedEntryShell,
+        sharedEntryReads, sharedEntryShell: () => sharedEntryShell, lookupStarts,
         blockedDeparture: () => blockedDeparture, expireProof: () => { expiredProof = true } })
       return
     }

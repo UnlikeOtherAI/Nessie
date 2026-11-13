@@ -1,4 +1,4 @@
-import { AuthSessionApiError, createApiClient as createPublicClient, type SessionPayload } from '@nessie/client-core'
+import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
 import { createApiClient, getBaseUrl } from './api-client'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
@@ -101,11 +101,17 @@ export const redeemLandingEntry = (
 }
 
 /** A throttled proof expires before the cooldown ends. Obtain a fresh one at its source. */
-export const renewTenantHandoff = async (cleanPath: string): Promise<void> => {
-  const { signInOrigin } = await createPublicClient({ baseUrl: getBaseUrl(), token: null })
-    .get<{ signInOrigin: string | null }>(
-      `/api/hosts/resolve?host=${encodeURIComponent(window.location.hostname)}`,
-    )
+export const renewTenantHandoff = async (cleanPath: string, signal?: AbortSignal): Promise<void> => {
+  signal?.throwIfAborted()
+  const response = await fetch(
+    `${getBaseUrl()}/api/hosts/resolve?host=${encodeURIComponent(window.location.hostname)}`,
+    { method: 'GET', credentials: 'include', signal },
+  )
+  if (!response.ok) throw new Error('The sign-in origin could not be resolved.')
+  const { data } = await response.json() as { data: { signInOrigin: string | null } }
+  // Fetch also cancels a pending body read. Check again before a late result can navigate.
+  signal?.throwIfAborted()
+  const signInOrigin = data?.signInOrigin
   if (!signInOrigin || new URL(signInOrigin).origin === window.location.origin) {
     throw new Error('The sign-in origin could not be resolved.')
   }
