@@ -898,7 +898,9 @@
         "openNative": "Abrir dictado e historial",
         "shortcut": "Atajo global",
         "saveShortcut": "Guardar atajo",
-        "shortcutHelp": "Añade una letra, un número o Espacio a los modificadores. Control+Shift solo no es compatible."
+        "shortcutHelp": "Añade una letra, un número o Espacio a los modificadores. Control+Shift solo no es compatible.",
+        "shortcutFailed": "No se pudo registrar ese atajo. Incluye una letra, un número o Espacio y elige una combinación que no use otra app.",
+        "nativeFailed": "No se pudieron abrir o leer los ajustes de dictado. Vuelve a abrir la app nativa e inténtalo de nuevo."
       }
     },
     "shareThisReply": "Compartir esta respuesta",

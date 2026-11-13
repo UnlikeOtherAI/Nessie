@@ -3,3 +3,4 @@
 "next" = "Clavier suivant";
 "access" = "Autorisez l’accès complet dans les réglages du clavier pour lire les transcriptions locales.";
 "open" = "Ouvrez d’abord l’app et enregistrez une dictée.";
+"historyOff" = "L’historique est désactivé. Enregistrez dans l’app, revenez au champ de texte et utilisez Coller. Le clavier ne conserve pas de transcription à toucher.";

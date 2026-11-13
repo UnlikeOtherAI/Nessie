@@ -150,3 +150,18 @@ unscoped completion/cancellation is rejected. Owned error snapshots remain valid
 after subsequent calls. Windows paste refuses physically held Control as well
 as Shift, Alt or Windows keys. The expiry poll stops only the still-expired
 capture under its lock and never starts a new recording.
+
+Capture ownership has a focused `@nessie/mobile#test:dictation-capture` Turbo
+gate: permission resolving after close/background, repeated starts, an old native
+start resolving during a newer recording, and cancel during stop. These are
+controlled asynchronous fixtures, not physical microphone acceptance. Native
+Swift/Kotlin compilation separately checks lifecycle and permission adapters.
+The standalone desktop shows download percentage and a polled shortcut-failure
+state, including when the window opens after the failure. With retention off,
+phone UI and keyboards explicitly direct the person to paste the copied result;
+no new result is promised in keyboard history.
+
+Metro explicitly watches the shared native manifest and UI dictionaries for both
+mobile entries; those files are outside Expo's package-only watch list. Generated
+Rust/CMake outputs are excluded. Standalone Android JS export is a separate gate
+from an Android debug APK build, which otherwise relies on a development server.

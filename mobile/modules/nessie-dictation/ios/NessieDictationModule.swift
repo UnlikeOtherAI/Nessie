@@ -8,6 +8,8 @@ public class NessieDictationModule: Module {
     private var pcm = Data()
     private let lock = NSLock()
     private var timer: DispatchWorkItem?
+    private var captureGeneration: UInt64 = 0
+    private var starting = false
 
     private func database() throws -> NDStorage {
         if let storage { return storage }
@@ -38,8 +40,21 @@ public class NessieDictationModule: Module {
         }.runOnQueue(.main)
         AsyncFunction("copy") { (text: String) in UIPasteboard.general.string = text }.runOnQueue(.main)
         AsyncFunction("startRecording") { (promise: Promise) in
+            guard !self.starting, self.engine == nil, UIApplication.shared.applicationState == .active else {
+                promise.reject("microphone", "Recording is unavailable"); return
+            }
+            self.captureGeneration &+= 1
+            let generation = self.captureGeneration
+            self.starting = true
             AVAudioSession.sharedInstance().requestRecordPermission { granted in
                 DispatchQueue.main.async {
+                    guard generation == self.captureGeneration else {
+                        promise.reject("cancelled", "Recording was cancelled"); return
+                    }
+                    self.starting = false
+                    guard UIApplication.shared.applicationState == .active else {
+                        promise.reject("cancelled", "Return to the app to record"); return
+                    }
                     guard granted else { promise.reject("microphone", "Microphone permission required"); return }
                     do { try self.start(); promise.resolve(nil) }
                     catch { self.stop(); promise.reject("microphone", "Microphone unavailable") }
@@ -47,14 +62,23 @@ public class NessieDictationModule: Module {
             }
         }.runOnQueue(.main)
         AsyncFunction("stopRecording") { () -> String in
+            self.captureGeneration &+= 1; self.starting = false
             self.stop()
             self.lock.lock(); defer { self.lock.unlock() }
             let value = self.pcm.base64EncodedString(); self.pcm.removeAll()
             return value
         }.runOnQueue(.main)
-        AsyncFunction("cancelRecording") {
-            self.stop(); self.lock.lock(); self.pcm.removeAll(); self.lock.unlock()
-        }.runOnQueue(.main)
+        AsyncFunction("cancelRecording") { self.cancel() }.runOnQueue(.main)
+        OnAppEntersBackground { self.cancelOnMain() }
+        OnDestroy { self.cancelOnMain() }
+    }
+    private func cancelOnMain() {
+        if Thread.isMainThread { cancel() }
+        else { DispatchQueue.main.sync { self.cancel() } }
+    }
+    private func cancel() {
+        captureGeneration &+= 1; starting = false
+        stop(); lock.lock(); pcm.removeAll(); lock.unlock()
     }
     private func start() throws {
         guard engine == nil else { throw NSError(domain: "dictation.busy", code: 1) }

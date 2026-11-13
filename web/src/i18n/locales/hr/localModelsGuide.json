@@ -209,7 +209,7 @@
     "text": [
       "U aplikaciji Nessie otvorite Administracija → AI modeli → Glas i zvuk i preuzmite besplatni engleski model od 663 MB na podržani uređaj. Snimke se obrađuju na uređaju bez naknade za korištenje.",
       "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dopustiti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog ključa; usluga se zaustavlja kada zatvorite Nessie.",
-      "U odjeljku Glas i zvuk otvorite diktiranje i povijest za snimanje ili kopiranje prijepisa. Povijest ostaje na ovom uređaju i može se izbrisati. U postavkama sustava telefona omogućite tipkovnicu Nessie. Snimite u aplikaciji, vratite se tipkom Natrag ili prebacivačem aplikacija i dodirnite prijepis na tipkovnici da ga umetnete. Na iOS-u puni pristup dijeli lokalne prijepise; tipkovnica ne može koristiti mikrofon."
+      "U odjeljku Glas i zvuk otvorite diktiranje i povijest za snimanje ili kopiranje prijepisa. Povijest ostaje na ovom uređaju i može se izbrisati. U postavkama sustava telefona omogućite tipkovnicu Nessie. Snimite u aplikaciji, vratite se tipkom Natrag ili prebacivačem aplikacija i dodirnite prijepis na tipkovnici da ga umetnete. Na iOS-u puni pristup dijeli lokalne prijepise; tipkovnica ne može koristiti mikrofon. Kada je povijest isključena, vratite se u tekstno polje i zalijepite kopirani tekst umjesto da ga dodirnete na tipkovnici."
     ]
   },
   "article": {

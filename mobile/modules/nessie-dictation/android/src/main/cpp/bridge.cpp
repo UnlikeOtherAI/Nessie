@@ -36,3 +36,11 @@ Java_expo_modules_nessiedictation_DictationCore_history(JNIEnv *env, jobject, js
     nd_close(reader);
     return output(env, result);
 }
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_expo_modules_nessiedictation_DictationCore_settings(JNIEnv *env, jobject, jstring path) {
+    auto reader = nd_open(utf8(env, path).c_str(), 1);
+    auto result = nd_settings(reader);
+    nd_close(reader);
+    return output(env, result);
+}

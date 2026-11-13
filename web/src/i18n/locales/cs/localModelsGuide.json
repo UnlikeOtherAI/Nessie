@@ -209,7 +209,7 @@
     "text": [
       "V aplikaci Nessie otevřete Správa → AI modely → Hlas a zvuk a stáhněte si bezplatný anglický model o velikosti 663 MB do podporovaného zařízení. Nahrávky se zpracovávají v zařízení bez poplatků za používání.",
       "Diktování spustíte klepnutím na mikrofon. Zavření okna nezastaví stahování, dokud je Nessie otevřená. Na Macu a Windows spustí volba Sdílet s dalšími aplikacemi místní přepisovací službu. Do druhé aplikace zadejte adresu a přístupový klíč z karty Hlas a zvuk. Služba se zastaví po ukončení Nessie.",
-      "V části Hlas a zvuk otevřete diktování a historii a nahrajte diktát nebo zkopírujte uložený přepis. Historie zůstává v tomto zařízení a lze ji smazat. Na telefonu povolte klávesnici Nessie v nastavení systému. Nahrávejte v aplikaci, vraťte se tlačítkem Zpět nebo přepínačem aplikací a klepnutím na přepis na klávesnici jej vložte. Na iOS plný přístup umožňuje sdílet místní přepisy; klávesnice nemůže používat mikrofon."
+      "V části Hlas a zvuk otevřete diktování a historii a nahrajte diktát nebo zkopírujte uložený přepis. Historie zůstává v tomto zařízení a lze ji smazat. Na telefonu povolte klávesnici Nessie v nastavení systému. Nahrávejte v aplikaci, vraťte se tlačítkem Zpět nebo přepínačem aplikací a klepnutím na přepis na klávesnici jej vložte. Na iOS plný přístup umožňuje sdílet místní přepisy; klávesnice nemůže používat mikrofon. Když je historie vypnutá, vraťte se do textového pole a vložte zkopírovaný přepis pomocí Vložit místo klepnutí na klávesnici."
     ]
   },
   "article": {
