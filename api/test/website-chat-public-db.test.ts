@@ -269,8 +269,8 @@ dbTest('a first message becomes a visitor, a contact, a stream, a conversation, 
   assert.ok(later.conversation)
   const kept = await f.prisma.commsWebsiteChatVisitor.findUniqueOrThrow({ where: { id: visitor.id } })
   assert.deepEqual([kept.name, kept.email], ['Jana Nová', 'jana.nova@example.test'])
-  assert.notEqual(later.conversation?.visitorId, visitorId)
-  assert.notEqual(later.conversation?.visitorToken, conversation.visitorToken)
+  assert.notEqual(later.conversation.visitorId, visitorId)
+  assert.notEqual(later.conversation.visitorToken, conversation.visitorToken)
   assert.equal((await f.prisma.commsStream.findUniqueOrThrow({ where: { id: stream.id } })).customerAddress,
     'jana.nova@example.test')
 
@@ -280,7 +280,8 @@ dbTest('a first message becomes a visitor, a contact, a stream, a conversation, 
     where: { conversations: { some: { conversationId: anonymous.conversationId } } },
   })
   assert.equal(anonymousStream.customerAddress, `web:${anonymousStream.externalStreamId}`)
-  assert.equal((await f.jobs(WEBSITE_CHAT_CRM_CAPTURE_TOPIC)).length, 1)
+  assert.equal((await f.jobs(WEBSITE_CHAT_CRM_CAPTURE_TOPIC)).length, 2,
+    'only the two independent visitors who supplied an email are captured')
 })
 
 dbTest('a first message is held to the form the page shows', async (t) => {
