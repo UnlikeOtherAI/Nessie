@@ -898,9 +898,13 @@
         "openNative": "Diktieren und Verlauf öffnen",
         "shortcut": "Tastenkürzel zum Diktieren aus jeder App",
         "saveShortcut": "Tastenkürzel speichern",
-        "shortcutHelp": "Ergänzen Sie einen Buchstaben, eine Zahl oder die Leertaste. Control+Shift allein wird nicht unterstützt.",
+        "shortcutHelp": "Verwende Strg, Umschalt, Alt oder Command mit einem Buchstaben, einer Zahl oder der Leertaste — zum Beispiel Ctrl+Shift+D.",
         "shortcutFailed": "Dieses Tastenkürzel konnte nicht registriert werden. Verwenden Sie einen Buchstaben, eine Zahl oder die Leertaste und eine Kombination, die keine andere App verwendet.",
-        "nativeFailed": "Die Diktiereinstellungen konnten nicht geöffnet oder gelesen werden. Öffnen Sie die native App erneut und versuchen Sie es noch einmal."
+        "nativeFailed": "Die Diktiereinstellungen konnten nicht geöffnet oder gelesen werden. Öffnen Sie die native App erneut und versuchen Sie es noch einmal.",
+        "otherApps": "Andere Apps auf diesem Computer",
+        "shortcutTitle": "Tastenkombination",
+        "historyTitle": "Deine Diktate",
+        "serviceReady": "Andere Apps können jetzt diktieren."
       }
     },
     "shareThisReply": "Diese Antwort teilen",

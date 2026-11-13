@@ -58,8 +58,9 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
           {t(status.enabled ? 'child.voice.local.disable' : 'child.voice.local.enable')}</button> : null}
         {onClose && status.enabled ? <button className="admin-button admin-button-primary" type="button"
           onClick={onClose}>{t('child.voice.local.done')}</button> : null}
-        {service && isDesktopApp() ? <div className="grid gap-2">
+        {service && isDesktopApp() ? <Section title={t('child.voice.local.otherApps')} className="mt-4">
           <p>{t('child.voice.local.serviceDescription')}</p>
+          {status.serviceUrl ? <p role="status">{t('child.voice.local.serviceReady')}</p> : null}
           <button className={buttonClass} disabled={pending || !status.enabled}
             onClick={() => void act('service', !status.serviceUrl)} type="button">
             {t(status.serviceUrl ? 'child.voice.local.stopService' : 'child.voice.local.startService')}
@@ -70,17 +71,19 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
             <button className={buttonClass} onClick={() => void reveal()} type="button">{t('child.voice.local.showToken')}</button>
             {token ? <code className="break-all text-sm" data-private="true" data-sentry-mask>{token}</code> : null}
           </> : null}
-        </div> : null}
+        </Section> : null}
       </> : null}
     </div>
   )
 }
 export const LocalDictationSection = () => {
   const { t } = useTranslation('channels')
-  return <Section title={t('child.voice.local.title')} description={t('child.voice.local.thisDevice')}>
-    <LocalDictationSettings service />
+  return <>
+    <Section title={t('child.voice.local.title')} description={t('child.voice.local.thisDevice')}>
+      <LocalDictationSettings service />
+    </Section>
     {hasNativeDictationControls() ? <NativeDictationControls /> : null}
-  </Section>
+  </>
 }
 export const LocalDictationSetup = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { t } = useTranslation('channels')

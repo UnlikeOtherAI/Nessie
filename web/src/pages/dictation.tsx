@@ -30,8 +30,11 @@ export const DictationPage = () => {
       <DictationDemo />
       <figcaption>{copy.article.caption}</figcaption>
     </figure>
-    <h2 id="on-this-device">{copy.dictation.title}</h2>
-    {copy.dictation.text.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+    <h2 id="on-this-device">{copy.article.guide}</h2>
+    {/* Phone keyboard instructions remain in the guide; promote them here only
+        after physical-device handoff and insertion have been qualified. */}
+    {[copy.dictation.text[0], copy.dictation.text[1], copy.dictation.text[3]]
+      .map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
     <p>{copy.article.limits}</p>
     <p><LocalLink to="/docs/local-models#local-english-dictation">{copy.article.guide}</LocalLink></p>
     <p><Button href="/download">{copy.article.cta}</Button></p>

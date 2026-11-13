@@ -15,7 +15,7 @@ pub struct NativeDictation {
     shortcut: Mutex<Option<String>>,
     shortcut_error: Mutex<bool>,
     processing: Mutex<bool>,
-    capture_error: Mutex<bool>,
+    capture_error: Mutex<Option<String>>,
 }
 impl NativeDictation {
     pub fn model(&self, app: &AppHandle) -> Result<Dictation, String> {
@@ -51,7 +51,10 @@ pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
                     .await;
                     if !matches!(result, Ok(Ok(_))) {
                         // Join failures also remain visible to the next poll.
-                        *app.state::<NativeDictation>().capture_error.lock().unwrap() = true;
+                        if result.is_err() {
+                            *app.state::<NativeDictation>().capture_error.lock().unwrap() =
+                                Some("runtime".into());
+                        }
                         // Persist the error for a newly opened window and ordinary polling.
                         // Showing without focus preserves the intended destination field.
                         let _ = show(&app, false);
@@ -89,9 +92,9 @@ fn activation(
     state: &NativeDictation,
     run: impl FnOnce() -> Result<Value, String>,
 ) -> Result<Value, String> {
-    *state.capture_error.lock().map_err(|_| "runtime")? = false;
+    *state.capture_error.lock().map_err(|_| "runtime")? = None;
     let result = run();
-    *state.capture_error.lock().map_err(|_| "runtime")? = result.is_err();
+    *state.capture_error.lock().map_err(|_| "runtime")? = result.as_ref().err().cloned();
     result
 }
 fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
@@ -157,12 +160,37 @@ pub fn action(
             show(app, true)?;
             Ok(json!({}))
         }
+        "enable" => {
+            let enabled = enabled.ok_or("request")?;
+            // Serialize with shortcut activation so it cannot start a capture
+            // between stopping the microphone and disabling the core.
+            let mut capture = state.capture.lock().map_err(|_| "runtime")?;
+            if !enabled {
+                capture.take();
+            }
+            let result = model.set_enabled(enabled);
+            drop(capture);
+            if !enabled {
+                window::hide_bar(app);
+            }
+            serde_json::to_value(result?).map_err(|_| "runtime".into())
+        }
         "settings" => {
-            let _ = toggle(app, true);
+            if let Err(reason) = toggle(app, true) {
+                // An in-flight transcription is normal during polling.
+                if reason != "busy" {
+                    *state.capture_error.lock().map_err(|_| "runtime")? = Some(reason);
+                    let _ = show(app, false);
+                }
+            }
             let mut value = model.settings()?;
             value["shortcutConflict"] =
                 json!(*state.shortcut_error.lock().map_err(|_| "runtime")?);
-            value["recording"] = json!(state.capture.lock().map_err(|_| "runtime")?.is_some());
+            let capture = state.capture.lock().map_err(|_| "runtime")?;
+            value["recording"] = json!(capture.is_some());
+            value["recordingSeconds"] =
+                json!(capture.as_ref().map(|(_, _, start)| start.elapsed().as_secs()));
+            drop(capture);
             value["captureError"] = json!(*state.capture_error.lock().map_err(|_| "runtime")?);
             value["processing"] = json!(*state.processing.lock().map_err(|_| "runtime")?);
             Ok(value)
@@ -180,7 +208,15 @@ pub fn action(
             model.retain_history(enabled.ok_or("request")?)?;
             model.settings()
         }
-        "record" => activation(&state, || toggle(app, false)),
+        "record" => {
+            let result = activation(&state, || toggle(app, false));
+            // The compact bar closes after transcription. Show recovery in the
+            // library if that operation failed, including clicks on the bar.
+            if result.is_err() {
+                let _ = show(app, false);
+            }
+            result
+        }
         "cancel" => {
             state.capture.lock().map_err(|_| "runtime")?.take();
             window::hide_bar(app);
@@ -216,8 +252,6 @@ pub async fn dictation_local(
         match action.as_str() {
             "status" => serde_json::to_value(model.status()).map_err(|_| "runtime".into()),
             "download" => serde_json::to_value(model.download()?).map_err(|_| "runtime".into()),
-            "enable" => serde_json::to_value(model.set_enabled(enabled.ok_or("request")?)?)
-                .map_err(|_| "runtime".into()),
             "service" => serde_json::to_value(model.set_service(enabled.ok_or("request")?)?)
                 .map_err(|_| "runtime".into()),
             "token" => Ok(json!({ "token": model.service_token()? })),
@@ -245,9 +279,10 @@ mod tests {
         let state = NativeDictation::default();
         assert!(activation(&state, || Err("microphone".into())).is_err());
         // Polling reads this same persisted value, including after window creation.
-        assert!(*state.capture_error.lock().unwrap());
-        assert!(*state.capture_error.lock().unwrap());
+        assert_eq!(state.capture_error.lock().unwrap().as_deref(), Some("microphone"));
+        assert!(activation(&state, || Err("clipboard".into())).is_err());
+        assert_eq!(state.capture_error.lock().unwrap().as_deref(), Some("clipboard"));
         assert!(activation(&state, || Ok(json!({ "recording": true }))).is_ok());
-        assert!(!*state.capture_error.lock().unwrap());
+        assert!(state.capture_error.lock().unwrap().is_none());
     }
 }

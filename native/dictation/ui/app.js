@@ -9,18 +9,35 @@ el('search').placeholder = t[47];
 el('search').setAttribute('aria-label', t[47]);
 el('barCancel').setAttribute('aria-label', t[4]);
 el('barStop').setAttribute('aria-label', t[3]);
+el('barCancel').title = t[4];
+el('barStop').title = t[3];
+const isMac = /Mac/.test(navigator.platform);
+el('paste').textContent = el('insertionHelp').textContent = t[isMac ? 73 : 26];
 if (bar) {
   document.body.classList.add('bar');
   el('app').hidden = true;
   el('recordingBar').hidden = false;
 }
 let loaded = false, lastHistory = '', lastShortcut = '', history = [], serviceOn = false;
-let copied = false, actionError = '', busy = false, generation = 0, retain = true;
+let toastTimer, actionError = '', busy = false, generation = 0, retain = true;
 const actionControls = ['download', 'record', 'cancel', 'enabled', 'retain', 'save',
-  'clear', 'service', 'reveal', 'copyAddress', 'barStop', 'barCancel'];
+  'clear', 'deleteConfirm', 'service', 'reveal', 'copyAddress', 'barStop', 'barCancel'];
 function error(message) {
   el('error').textContent = message;
   el('error').hidden = !message;
+  el('deleteError').textContent = message;
+  el('deleteError').hidden = !message;
+}
+function failure(action, reason) {
+  const code = typeof reason === 'string' ? reason : reason?.message;
+  if (code === 'runtime') return t[62];
+  if (action === 'shortcut') return t[28];
+  if (action === 'copy' || code === 'clipboard') return t[60];
+  if (code === 'microphone') return t[isMac ? 63 : 78];
+  if (code === 'not_ready' || code === 'unsupported') return t[64];
+  if (code === 'busy') return t[77];
+  return t[{ download: 56, enable: 61, retainHistory: 61, service: 66,
+    token: 67, clearHistory: 68, record: 65, cancel: 65 }[action] ?? 62];
 }
 function showPage(settings) {
   el('homePage').hidden = settings;
@@ -58,27 +75,27 @@ showTab('general');
 
 async function act(action, args = {}) {
   if (busy) return false;
-  busy = true; generation++; copied = false; actionError = ''; error('');
+  busy = true; generation++; actionError = ''; error('');
+  clearTimeout(toastTimer);
   const previous = actionControls.map(id => [id, el(id).disabled]);
   for (const id of actionControls) el(id).disabled = true;
   el('toast').hidden = true;
   let succeeded = false;
   try { await invoke(action, args); succeeded = true; }
-  catch { actionError = t[action === 'shortcut' ? 28 : 18]; }
+  catch (reason) { actionError = failure(action, reason); }
   finally {
     busy = false;
     await refresh().catch(() => {
       for (const [id, disabled] of previous) el(id).disabled = disabled;
-      actionError ||= t[18]; error(actionError);
+      actionError ||= t[62]; error(actionError);
     });
   }
   return succeeded;
 }
 async function copy(text) {
   if (await act('copy', { text })) {
-    copied = true;
     el('toast').textContent = t[21]; el('toast').hidden = false;
-    el('status').textContent = t[21];
+    toastTimer = setTimeout(() => { el('toast').hidden = true; }, 2000);
   }
 }
 el('download').onclick = () => act('download');
@@ -87,7 +104,14 @@ el('cancel').onclick = el('barCancel').onclick = () => act('cancel');
 el('enabled').onchange = () => act('enable', { enabled: el('enabled').checked });
 el('retain').onchange = () => act('retainHistory', { enabled: el('retain').checked });
 el('save').onclick = () => act('shortcut', { shortcut: el('shortcut').value });
-el('clear').onclick = () => act('clearHistory');
+el('clear').onclick = () => {
+  el('deleteError').hidden = true;
+  el('deleteDialog').showModal(); el('deleteCancel').focus();
+};
+el('deleteCancel').onclick = () => el('deleteDialog').close();
+el('deleteConfirm').onclick = async () => {
+  if (await act('clearHistory')) el('deleteDialog').close();
+};
 el('service').onclick = () => { el('token').textContent = ''; return act('service', { enabled: !serviceOn }); };
 el('copyAddress').onclick = () => copy(el('endpoint').textContent);
 el('reveal').onclick = async () => {
@@ -97,7 +121,7 @@ el('reveal').onclick = async () => {
     if (epoch === generation && serviceOn && !el('sharingPanel').hidden && !el('settingsPage').hidden) {
       el('token').textContent = result.token;
     }
-  } catch { actionError = t[18]; error(actionError); }
+  } catch (reason) { actionError = failure('token', reason); error(actionError); }
 };
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -112,7 +136,10 @@ function renderHistory() {
   let previousDate = '', group;
   for (const row of rows) {
     const date = new Date(row.createdAt * 1000);
-    const label = date.toLocaleDateString(navigator.language, { day: 'numeric', month: 'long', year: 'numeric' });
+    const today = new Date(), yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+    const label = date.toDateString() === today.toDateString() ? t[74]
+      : date.toDateString() === yesterday.toDateString() ? t[75]
+      : date.toLocaleDateString(navigator.language, { day: 'numeric', month: 'long', year: 'numeric' });
     if (label !== previousDate) {
       nodes.push(make('h3', 'history-date', label));
       group = make('div', 'history-group'); nodes.push(group); previousDate = label;
@@ -127,7 +154,6 @@ function renderHistory() {
     button.append(time, text, icon); button.onclick = () => copy(row.text); group.append(button);
   }
   el('history').replaceChildren(...nodes);
-  el('historyHelp').hidden = !rows.length;
   el('emptyHistory').hidden = !!rows.length;
   el('emptyTitle').textContent = t[query ? 48 : !retain ? 50 : 29];
   el('emptyHelp').textContent = t[query ? 49 : !retain ? 51 : 39];
@@ -141,11 +167,14 @@ async function refresh() {
   const downloading = s.phase === 'downloading';
   const ready = s.phase === 'ready';
   const percent = Math.max(0, Math.min(100, Math.floor(100 * s.downloadedBytes / Math.max(1, s.totalBytes))));
-  const status = t[p.processing ? 17 : p.recording ? 16 : ready ? (copied ? 21 : s.enabled ? 15 : 54)
+  const status = t[p.processing ? 17 : p.recording ? 16 : ready ? (s.enabled ? 15 : 54)
     : downloading ? 19 : s.phase === 'checking' ? 55 : s.phase === 'unsupported' ? 58 : 20]
     + (downloading ? ' ' + percent + '%' : '');
   el('status').textContent = status;
-  el('barStatus').textContent = t[p.processing ? 17 : 59];
+  const seconds = Math.min(55, Math.max(0, p.recordingSeconds || 0));
+  el('barStatus').textContent = p.processing ? t[17] : seconds >= 45
+    ? t[76].replace('{seconds}', String(55 - seconds))
+    : t[59] + ' · 0:' + String(seconds).padStart(2, '0');
   el('barStop').disabled = !p.recording || busy;
   el('barCancel').disabled = !p.recording || busy;
   if (bar) return;
@@ -163,7 +192,7 @@ async function refresh() {
   el('record').textContent = t[p.recording ? 3 : 2];
   el('cancel').hidden = !p.recording;
   el('cancel').disabled = busy;
-  el('shortcutInstruction').textContent = p.shortcutConflict ? t[28] : t[36];
+  el('shortcutInstruction').textContent = t[36];
   serviceOn = !!s.serviceUrl;
   el('service').textContent = t[serviceOn ? 24 : 23];
   el('service').disabled = !s.enabled || busy;
@@ -183,14 +212,14 @@ async function refresh() {
     lastShortcut = p.shortcut;
     el('shortcutKeys').replaceChildren(...p.shortcut.split('+').map(key => make('kbd', '', key)));
   }
-  error(actionError || (p.shortcutConflict ? t[28] : p.captureError ? t[18] : ''));
+  error(actionError || (p.shortcutConflict ? t[28] : p.captureError ? failure('record', p.captureError) : ''));
   const historyKey = JSON.stringify([h, p.retainHistory]);
   if (historyKey !== lastHistory) {
     history = h; retain = p.retainHistory; lastHistory = historyKey; renderHistory();
   }
 }
 async function poll() {
-  try { await refresh(); } catch { error(t[18]); }
+  try { await refresh(); } catch { error(t[62]); }
   setTimeout(poll, 800);
 }
 poll();

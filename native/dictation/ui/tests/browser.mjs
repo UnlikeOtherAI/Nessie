@@ -16,8 +16,8 @@ await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
 const translations = JSON.parse(files[3])
 try {
-  for (const [width, locale] of [[1020, 'en-GB'], [620, 'en-GB'], [390, 'de-DE']]) {
-    const page = await browser.newPage({ viewport: { width, height: 740 }, locale, colorScheme: 'light' })
+  for (const [width, locale, colorScheme] of [[1020, 'en-GB', 'light'], [620, 'en-GB', 'dark'], [390, 'de-DE', 'light']]) {
+    const page = await browser.newPage({ viewport: { width, height: 740 }, locale, colorScheme })
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     await page.addInitScript(() => {
@@ -81,6 +81,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.transcript').length === 1)
     await page.locator('.transcript').click()
     await page.locator('#toast').waitFor({ state: 'visible' })
+    await page.locator('#toast').waitFor({ state: 'hidden', timeout: 4000 })
     await page.evaluate(() => { window.fixture.failCopy = true })
     await page.locator('.transcript').click()
     await page.locator('#error').waitFor({ state: 'visible' })
@@ -96,10 +97,17 @@ try {
     await page.locator('#shortcut').fill('Control+Shift+D')
     await page.locator('#save').click()
     await page.locator('#error').waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => !document.querySelector('#save').disabled)
     if (width === 1020) await page.screenshot({ path: path.join(output, 'native-settings-fixture.png') })
     await page.locator('#privacyTab').click()
     await page.locator('#retain').uncheck()
     await page.locator('#clear').click()
+    await page.locator('#deleteDialog').waitFor({ state: 'visible' })
+    await page.locator('#deleteCancel').click()
+    assert.equal(await page.evaluate(() => window.fixture.history.length), 3)
+    await page.locator('#clear').click()
+    await page.locator('#deleteConfirm').click()
+    await page.locator('#deleteDialog').waitFor({ state: 'hidden' })
     await page.locator('#homeNav').click()
     await page.getByText(t[50], { exact: true }).waitFor()
     await page.locator('#settingsNav').click()

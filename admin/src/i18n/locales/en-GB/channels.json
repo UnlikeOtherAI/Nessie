@@ -898,9 +898,13 @@
         "openNative": "Open dictation and history",
         "shortcut": "Shortcut to dictate from any app",
         "saveShortcut": "Save shortcut",
-        "shortcutHelp": "Include a letter, number or Space with modifiers. Control+Shift alone is not supported.",
+        "shortcutHelp": "Use Ctrl, Shift, Alt or Command with a letter, number or Space — for example Ctrl+Shift+D.",
         "shortcutFailed": "That shortcut could not be registered. Include a letter, number or Space and choose a combination another app is not using.",
-        "nativeFailed": "Could not open or read dictation settings. Reopen the native app and try again."
+        "nativeFailed": "Could not open or read dictation settings. Reopen the native app and try again.",
+        "otherApps": "Other apps on this computer",
+        "shortcutTitle": "Shortcut",
+        "historyTitle": "Your dictations",
+        "serviceReady": "Other apps can use dictation now."
       }
     },
     "shareThisReply": "Share this reply",

@@ -900,9 +900,13 @@
         "openNative": "Otevřít diktování a historii",
         "shortcut": "Zkratka pro diktování z libovolné aplikace",
         "saveShortcut": "Uložit zkratku",
-        "shortcutHelp": "K modifikátorům přidejte písmeno, číslo nebo mezerník. Samotné Control+Shift není podporováno.",
+        "shortcutHelp": "Použijte Ctrl, Shift, Alt nebo Command s písmenem, číslicí nebo mezerníkem — například Ctrl+Shift+D.",
         "shortcutFailed": "Tuto zkratku nelze zaregistrovat. Přidejte písmeno, číslo nebo mezerník a zvolte kombinaci, kterou nepoužívá jiná aplikace.",
-        "nativeFailed": "Nastavení diktování nelze otevřít nebo načíst. Znovu otevřete nativní aplikaci a zkuste to znovu."
+        "nativeFailed": "Nastavení diktování nelze otevřít nebo načíst. Znovu otevřete nativní aplikaci a zkuste to znovu.",
+        "otherApps": "Další aplikace v tomto počítači",
+        "shortcutTitle": "Klávesová zkratka",
+        "historyTitle": "Vaše diktování",
+        "serviceReady": "Další aplikace teď mohou používat diktování."
       }
     },
     "shareThisReply": "Sdílet tuto odpověď",

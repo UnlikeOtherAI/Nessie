@@ -898,9 +898,13 @@
         "openNative": "Ouvrir la dictée et l’historique",
         "shortcut": "Raccourci pour dicter depuis toute application",
         "saveShortcut": "Enregistrer le raccourci",
-        "shortcutHelp": "Ajoutez une lettre, un chiffre ou Espace aux modificateurs. Control+Shift seul n’est pas pris en charge.",
+        "shortcutHelp": "Utilisez Ctrl, Maj, Alt ou Command avec une lettre, un chiffre ou Espace — par exemple Ctrl+Shift+D.",
         "shortcutFailed": "Ce raccourci n’a pas pu être enregistré. Ajoutez une lettre, un chiffre ou Espace et choisissez une combinaison qu’aucune autre app n’utilise.",
-        "nativeFailed": "Impossible d’ouvrir ou de lire les réglages de dictée. Rouvrez l’app native et réessayez."
+        "nativeFailed": "Impossible d’ouvrir ou de lire les réglages de dictée. Rouvrez l’app native et réessayez.",
+        "otherApps": "Autres applications sur cet ordinateur",
+        "shortcutTitle": "Raccourci",
+        "historyTitle": "Vos dictées",
+        "serviceReady": "Les autres applications peuvent maintenant utiliser la dictée."
       }
     },
     "shareThisReply": "Partager cette réponse",
