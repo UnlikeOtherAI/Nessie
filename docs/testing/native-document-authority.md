@@ -72,6 +72,20 @@ The candidate’s Windows local-browser helper, private pipe and Rust generation
 fences are excluded at the user’s request. No Computer or Windows helper source
 changes are integrated, and those builds are not selected by this scope.
 
+## Sanitation verification record
+
+At `350dc5ac8d1fff0687cc40a9aa16a9fac42f7eef`, the Android Debug app built on
+umac with the pinned WebView patch (576 Gradle tasks executed), and the
+containing iOS Debug simulator app built on dictator. Both used separate
+verification checkouts; neither replaced a daily app. Maxis passed all 243
+mobile package tests, lint and typecheck on the preceding unchanged mobile
+source, then both browser cache/recovery journeys at this revision. Those
+journeys captured no screenshots.
+
+Native runtime acceptance remains open. Device access is disabled for this
+agent environment, and no installed-app OAuth, push, call, export or WebView
+interaction is claimed by these builds or browser fixtures.
+
 ## Controls and documentation scope
 
 This change adds no controls or keyboard shortcuts. Existing on-screen Back,

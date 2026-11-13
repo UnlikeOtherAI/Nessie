@@ -104,13 +104,15 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
     historyId: '123' })).toString('base64'), messageId: 'fixture-delivery' } }
   const payload = { provider: 'google' as const, headers: {}, rawBody: JSON.stringify(body), receivedAt: new Date().toISOString() }
   await processCommsWebhookJob({ prisma }, payload)
-  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[1] } } }), 0,
-    'a legacy arrival without an authenticated proof is refused')
+  await processCommsWebhookJob({ prisma }, payload)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[1] } } }), 1,
+    'the old API authenticated Google before queueing and discarded its bearer')
   const receipt = { version: 1 as const, provider: 'google' as const, receivedAt: payload.receivedAt,
     deliveryId: 'fixture-delivery', emailAddress: native.externalUserId!, historyId: '123' }
   await processCommsWebhookJob({ prisma }, receipt)
   await processCommsWebhookJob({ prisma }, receipt)
-  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[1] } } }), 1)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[1] } } }), 2,
+    'the new receipt wakes sync once; replay of either representation is deduplicated')
   await releaseCommsSync(prisma, native.id, recovered)
   let watches = 0
   const connector: CommunicationsConnector = {
