@@ -14,6 +14,12 @@ an invalid assertion only proves token validation, not history isolation.
 
 NewsletterSignupAttempt is an immutable list, field mapping and wording/source snapshot. Values remain frozen on the signup while its attempt is pending and retain the existing erasure on completion. Tokens name the attempt UUID. Confirmation and consent jobs require the current attempt. Expired attempts restart with another UUID; live reminders retain their evidence. There is no inferred legacy backfill.
 
+The public signup regression checks the attempt ID in the queued consent job.
+Its expired-link case advances the fixture's address rate-limit window before
+resubmitting and asserts a successful response, a new attempt bound to the
+current form list, and refusal of the original link. Rate-limited submissions
+must leave the original attempt unchanged.
+
 HTTP source data access is independent from dashboard results. The creator and explicit source grants may use the source; edit grants may manage it. Dashboard grants do not qualify. PUT /api/dashboard-sources/:id/grants accepts a stable userId and level view, edit or null (revocation). This is deliberately an API-only configuration operation; it adds no UI. Existing public exports expose setDashboardSourceGrant. Recipients must pass live selected-team admission at use time. Saved result reads retain dashboard access and recheck original HTTP source authority. Static-source provenance and the generic attachment predicate remain outside this HTTP-source patch.
 
 ## Legacy newsletter rollout hold

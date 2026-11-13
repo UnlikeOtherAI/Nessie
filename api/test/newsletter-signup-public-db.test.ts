@@ -77,8 +77,10 @@ dbTest('a submit keeps one pending row, queues its confirmation and says so in t
   // Their own act, told to the CRM at once: they gave the address and have not confirmed it.
   const consent = await f.consentJobs(email)
   assert.equal(consent.length, 1)
+  assert.ok(row.currentAttemptId)
   assert.deepEqual({ ...(consent[0]?.payload as object), at: undefined }, {
-    at: undefined, email, formId: form.id, signupId: row.id, source: 'signup_form', state: 'not_confirmed',
+    at: undefined, attemptId: row.currentAttemptId, email, formId: form.id, signupId: row.id,
+    source: 'signup_form', state: 'not_confirmed',
     teamId: f.seed.teamA,
   })
   assert.match(String(consent[0]?.idempotencyKey), new RegExp(`^newsletter-consent:${f.seed.teamA}:[0-9a-f]{16}:`))
@@ -341,21 +343,28 @@ dbTest('twenty submits a minute from one place, six hundred an hour to one form'
 
 dbTest('consent keeps its submitted list and fields; expired links never revive on resubmission', async (t) => {
   const f = await signupWorld(t), form = await f.openForm(), email = address()
-  await f.submit(form, { EMAIL: email })
+  assert.equal(result((await f.submit(form, { EMAIL: email })).body).result, 'success')
   const first = (await f.signup(form.id, email))!
   const attempt = await f.prisma.newsletterSignupAttempt.findUniqueOrThrow({ where: { id: first.currentAttemptId! } })
   const other = await f.list('Different consent target')
   await f.prisma.newsletterSignupForm.update({ where: { id: form.id }, data: { listId: other.id } })
-  await f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.confirm(f.token(attempt.id)))
+  assert.equal((await f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.confirm(f.token(attempt.id)))).statusCode, 302)
+  assert.equal((await f.signup(form.id, email))!.state, 'confirmed')
   const jobs = await f.consentJobs(email)
   assert.equal((jobs.at(-1)!.payload as { attemptId: string }).attemptId, attempt.id)
   assert.equal(attempt.listId, form.listId)
   assert.deepEqual((await f.prisma.newsletterSignupAttempt.findUniqueOrThrow({ where: { id: attempt.id } })).fields,
     attempt.fields)
-  await f.prisma.newsletterSignup.update({ where: { id: first.id }, data: { state: 'expired' } })
-  await f.submit(form, { EMAIL: email })
+  await f.prisma.newsletterSignup.update({ where: { id: first.id }, data: {
+    createdAt: new Date(Date.now() - 40 * 86_400_000), state: 'expired',
+  } })
+  await f.forgetAddress(email)
+  assert.equal(result((await f.submit(form, { EMAIL: email })).body).result, 'success')
   const next = (await f.signup(form.id, email))!
   assert.notEqual(next.currentAttemptId, attempt.id)
+  assert.equal((await f.prisma.newsletterSignupAttempt.findUniqueOrThrow({
+    where: { id: next.currentAttemptId! },
+  })).listId, other.id)
   assert.equal((await f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.confirm(f.token(attempt.id)))).statusCode, 404)
   assert.equal((await f.signup(form.id, email))!.state, 'pending')
 })
