@@ -14299,8 +14299,9 @@ snapshots:
 
   '@noble/hashes@1.8.0': {}
 
-  '@nodable/entities@2.2.0': {}
+  '@noble/hashes@2.0.1': {}
 
+  '@nodable/entities@2.2.0': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -16925,10 +16926,6 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  buffers@0.1.1: {}
-
-  bytes@3.1.2: {}
-
   buffer@6.0.3:
     dependencies:
       base64-js: 1.5.1
@@ -18683,6 +18680,7 @@ snapshots:
 
   http-parser-js@0.5.10: {}
 
+  http-status-codes@2.3.0: {}
 
   https-proxy-agent@5.0.1:
     dependencies:
@@ -21751,6 +21749,8 @@ snapshots:
 
   typescript@5.9.3: {}
 
+  ua-parser-js@0.7.41: {}
+
   uc.micro@2.1.0: {}
 
   undefsafe@2.0.5: {}
@@ -21770,7 +21770,6 @@ snapshots:
   undici@8.12.4: {}
 
   unicode-canonical-property-names-ecmascript@2.0.1: {}
-
 
   unicode-match-property-ecmascript@2.0.0:
     dependencies:
