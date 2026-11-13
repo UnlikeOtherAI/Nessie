@@ -7,6 +7,7 @@ import { Hero } from './home/hero'
 import { NewsletterSignup } from './home/newsletter-signup'
 import { PeopleBack } from './home/people-back'
 import { Pricing } from './home/pricing'
+import { RegionBadge } from './home/region-badge'
 import { Departments } from './home/sales'
 import { Suite } from './home/suite'
 import { Industries } from './industries/grid'
@@ -30,6 +31,8 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
     <>
       <Header />
       <main>
+        {/* Where this visitor's data would live, for the visitors a region serves. */}
+        <RegionBadge apiOrigin={apiOrigin} />
         {/* Before the pitch, for anyone who already has somewhere to be. */}
         <SignedInTeams />
         <Hero apiOrigin={apiOrigin} />

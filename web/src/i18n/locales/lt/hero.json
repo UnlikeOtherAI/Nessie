@@ -80,5 +80,32 @@
         "stages": ["Sutartis pasirašyta", "Sukuria paskyras", "Išsiunčia sveikinimą", "Vadovas patvirtina", "Pirma diena paruošta"]
       }
     }
+  },
+  "region": {
+    "title": "Ką tai reiškia jums ir jūsų verslui?",
+    "regions": {
+      "eu": {
+        "label": "Įsikūrę ES",
+        "points": [
+          "<strong>Duomenys visiškai lieka regione.</strong> Jūsų duomenys saugomi ES, o DI modeliai taip pat gali likti Europoje.",
+          "<strong>Tinka valstybės institucijoms.</strong> Viešosioms įstaigoms, kurios privalo laikyti duomenis ES.",
+          "<strong>Palaikykite Europą.</strong> Nessie kuria ir prižiūri Europos įmonė."
+        ]
+      },
+      "uk": {
+        "label": "Talpinama Jungtinėje Karalystėje",
+        "points": [
+          "<strong>Duomenys visiškai lieka regione.</strong> Jūsų duomenys saugomi Jungtinėje Karalystėje.",
+          "<strong>Tinka valstybės institucijoms.</strong> Viešosioms įstaigoms, kurios privalo laikyti duomenis Jungtinėje Karalystėje."
+        ]
+      },
+      "us": {
+        "label": "Talpinama JAV",
+        "points": [
+          "<strong>Duomenys visiškai lieka regione.</strong> Jūsų duomenys saugomi JAV.",
+          "<strong>Tinka valstybės institucijoms.</strong> Viešosioms įstaigoms, kurios privalo laikyti duomenis JAV."
+        ]
+      }
+    }
   }
 }

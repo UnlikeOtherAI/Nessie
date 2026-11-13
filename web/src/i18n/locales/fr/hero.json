@@ -80,5 +80,32 @@
         "stages": ["Contrat signé", "Crée les comptes", "Envoie l’accueil", "Le manager confirme", "Premier jour prêt"]
       }
     }
+  },
+  "region": {
+    "title": "Qu’est-ce que cela change pour vous et votre entreprise ?",
+    "regions": {
+      "eu": {
+        "label": "Basé dans l’UE",
+        "points": [
+          "<strong>Résidence complète des données.</strong> Vos données sont stockées dans l’UE, et vos modèles d’IA peuvent rester en Europe eux aussi.",
+          "<strong>Adapté aux organismes publics.</strong> Pour les administrations qui doivent conserver leurs données dans l’UE.",
+          "<strong>Soutenez l’Europe.</strong> Nessie est conçu et exploité par une entreprise européenne."
+        ]
+      },
+      "uk": {
+        "label": "Hébergé au Royaume-Uni",
+        "points": [
+          "<strong>Résidence complète des données.</strong> Vos données sont stockées au Royaume-Uni.",
+          "<strong>Adapté aux organismes publics.</strong> Pour les administrations qui doivent conserver leurs données au Royaume-Uni."
+        ]
+      },
+      "us": {
+        "label": "Hébergé aux États-Unis",
+        "points": [
+          "<strong>Résidence complète des données.</strong> Vos données sont stockées aux États-Unis.",
+          "<strong>Adapté aux organismes publics.</strong> Pour les administrations qui doivent conserver leurs données aux États-Unis."
+        ]
+      }
+    }
   }
 }

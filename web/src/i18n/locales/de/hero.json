@@ -80,5 +80,32 @@
         "stages": ["Vertrag unterschrieben", "Richtet Konten ein", "Schickt den Willkommensgruß", "Vorgesetzte bestätigt", "Erster Tag bereit"]
       }
     }
+  },
+  "region": {
+    "title": "Was bedeutet das für Sie und Ihr Unternehmen?",
+    "regions": {
+      "eu": {
+        "label": "Sitz in der EU",
+        "points": [
+          "<strong>Vollständige Datenresidenz.</strong> Ihre Daten werden in der EU gespeichert, und auch Ihre KI-Modelle können in Europa bleiben.",
+          "<strong>Für Behörden geeignet.</strong> Passend für öffentliche Stellen, die Daten in der EU halten müssen.",
+          "<strong>Europa unterstützen.</strong> Nessie wird von einem europäischen Unternehmen entwickelt und betrieben."
+        ]
+      },
+      "uk": {
+        "label": "Gehostet in Großbritannien",
+        "points": [
+          "<strong>Vollständige Datenresidenz.</strong> Ihre Daten werden im Vereinigten Königreich gespeichert.",
+          "<strong>Für Behörden geeignet.</strong> Passend für öffentliche Stellen, die Daten im Vereinigten Königreich halten müssen."
+        ]
+      },
+      "us": {
+        "label": "Gehostet in den USA",
+        "points": [
+          "<strong>Vollständige Datenresidenz.</strong> Ihre Daten werden in den USA gespeichert.",
+          "<strong>Für Behörden geeignet.</strong> Passend für öffentliche Stellen, die Daten in den USA halten müssen."
+        ]
+      }
+    }
   }
 }

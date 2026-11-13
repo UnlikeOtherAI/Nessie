@@ -80,5 +80,32 @@
         "stages": ["Leping allkirjastatud", "Seadistab kontod", "Saadab tervituse", "Juht kinnitab", "Esimene päev valmis"]
       }
     }
+  },
+  "region": {
+    "title": "Mida see tähendab teile ja teie ettevõttele?",
+    "regions": {
+      "eu": {
+        "label": "Asume ELis",
+        "points": [
+          "<strong>Andmed jäävad täielikult piirkonda.</strong> Teie andmeid hoitakse ELis ja ka teie AI-mudelid võivad jääda Euroopasse.",
+          "<strong>Sobib riigiasutustele.</strong> Avaliku sektori asutustele, kes peavad andmeid hoidma ELis.",
+          "<strong>Toetage Euroopat.</strong> Nessiet arendab ja haldab Euroopa ettevõte."
+        ]
+      },
+      "uk": {
+        "label": "Majutatud Ühendkuningriigis",
+        "points": [
+          "<strong>Andmed jäävad täielikult piirkonda.</strong> Teie andmeid hoitakse Ühendkuningriigis.",
+          "<strong>Sobib riigiasutustele.</strong> Avaliku sektori asutustele, kes peavad andmeid hoidma Ühendkuningriigis."
+        ]
+      },
+      "us": {
+        "label": "Majutatud USAs",
+        "points": [
+          "<strong>Andmed jäävad täielikult piirkonda.</strong> Teie andmeid hoitakse USAs.",
+          "<strong>Sobib riigiasutustele.</strong> Avaliku sektori asutustele, kes peavad andmeid hoidma USAs."
+        ]
+      }
+    }
   }
 }

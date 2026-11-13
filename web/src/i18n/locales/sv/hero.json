@@ -80,5 +80,32 @@
         "stages": ["Avtalet signerat", "Skapar konton", "Skickar välkomsthälsning", "Chefen bekräftar", "Första dagen redo"]
       }
     }
+  },
+  "region": {
+    "title": "Vad betyder det för dig och ditt företag?",
+    "regions": {
+      "eu": {
+        "label": "Baserat i EU",
+        "points": [
+          "<strong>Fullständig dataresidens.</strong> Dina data lagras i EU, och även dina AI-modeller kan stanna i Europa.",
+          "<strong>Lämpligt för offentlig sektor.</strong> För myndigheter som måste hålla sina data i EU.",
+          "<strong>Stöd Europa.</strong> Nessie byggs och drivs av ett europeiskt företag."
+        ]
+      },
+      "uk": {
+        "label": "Driftas i Storbritannien",
+        "points": [
+          "<strong>Fullständig dataresidens.</strong> Dina data lagras i Storbritannien.",
+          "<strong>Lämpligt för offentlig sektor.</strong> För myndigheter som måste hålla sina data i Storbritannien."
+        ]
+      },
+      "us": {
+        "label": "Driftas i USA",
+        "points": [
+          "<strong>Fullständig dataresidens.</strong> Dina data lagras i USA.",
+          "<strong>Lämpligt för offentlig sektor.</strong> För myndigheter som måste hålla sina data i USA."
+        ]
+      }
+    }
   }
 }

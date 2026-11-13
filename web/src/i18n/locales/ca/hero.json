@@ -80,5 +80,32 @@
         "stages": ["Contracte signat", "Configura els comptes", "Envia la benvinguda", "El cap ho confirma", "Primer dia a punt"]
       }
     }
+  },
+  "region": {
+    "title": "Què significa per a tu i per a la teva empresa?",
+    "regions": {
+      "eu": {
+        "label": "Amb seu a la UE",
+        "points": [
+          "<strong>Residència de dades completa.</strong> Les teves dades es desen a la UE, i els teus models d’IA també es poden quedar a Europa.",
+          "<strong>Apte per a organismes públics.</strong> Pensat per a les administracions que han de mantenir les dades a la UE.",
+          "<strong>Dona suport a Europa.</strong> Nessie el desenvolupa i l’opera una empresa europea."
+        ]
+      },
+      "uk": {
+        "label": "Allotjat al Regne Unit",
+        "points": [
+          "<strong>Residència de dades completa.</strong> Les teves dades es desen al Regne Unit.",
+          "<strong>Apte per a organismes públics.</strong> Pensat per a les administracions que han de mantenir les dades al Regne Unit."
+        ]
+      },
+      "us": {
+        "label": "Allotjat als EUA",
+        "points": [
+          "<strong>Residència de dades completa.</strong> Les teves dades es desen als Estats Units.",
+          "<strong>Apte per a organismes públics.</strong> Pensat per a les administracions que han de mantenir les dades als Estats Units."
+        ]
+      }
+    }
   }
 }

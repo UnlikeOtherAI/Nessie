@@ -80,5 +80,32 @@
         "stages": ["Conradh sínithe", "Socraíonn sé cuntais", "Seolann sé an fáilte", "Deimhníonn an bainisteoir", "Lá a haon réidh"]
       }
     }
+  },
+  "region": {
+    "title": "Cad a chiallaíonn sé duitse agus do do ghnó?",
+    "regions": {
+      "eu": {
+        "label": "Lonnaithe san AE",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí san AE, agus is féidir leat do shamhlacha intleachta saorga a choinneáil san Eoraip freisin.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil san AE.",
+          "<strong>Tacaigh leis an Eoraip.</strong> Cuideachta Eorpach a thógann agus a reáchtálann Nessie."
+        ]
+      },
+      "uk": {
+        "label": "Óstáilte sa Ríocht Aontaithe",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí sa Ríocht Aontaithe.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil sa Ríocht Aontaithe."
+        ]
+      },
+      "us": {
+        "label": "Óstáilte sna Stáit Aontaithe",
+        "points": [
+          "<strong>Áit chónaithe iomlán sonraí.</strong> Stóráiltear do shonraí sna Stáit Aontaithe.",
+          "<strong>Oiriúnach d’eagraíochtaí rialtais.</strong> Do chomhlachtaí poiblí nach mór dóibh sonraí a choinneáil sna Stáit Aontaithe."
+        ]
+      }
+    }
   }
 }

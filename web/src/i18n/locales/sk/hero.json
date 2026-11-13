@@ -80,5 +80,32 @@
         "stages": ["Zmluva podpísaná", "Založí účty", "Pošle uvítanie", "Nadriadený potvrdí", "Prvý deň pripravený"]
       }
     }
+  },
+  "region": {
+    "title": "Čo to znamená pre vás a vašu firmu?",
+    "regions": {
+      "eu": {
+        "label": "Sídlime v EÚ",
+        "points": [
+          "<strong>Úplná dátová rezidencia.</strong> Vaše údaje sú uložené v EÚ a v Európe môžu zostať aj vaše AI modely.",
+          "<strong>Vhodné pre štátnu správu.</strong> Riešenie pre verejné inštitúcie, ktoré musia držať údaje v EÚ.",
+          "<strong>Podporte Európu.</strong> Nessie vyvíja a prevádzkuje európska firma."
+        ]
+      },
+      "uk": {
+        "label": "Hostované v Británii",
+        "points": [
+          "<strong>Úplná dátová rezidencia.</strong> Vaše údaje sú uložené v Spojenom kráľovstve.",
+          "<strong>Vhodné pre štátnu správu.</strong> Riešenie pre verejné inštitúcie, ktoré musia držať údaje v Spojenom kráľovstve."
+        ]
+      },
+      "us": {
+        "label": "Hostované v USA",
+        "points": [
+          "<strong>Úplná dátová rezidencia.</strong> Vaše údaje sú uložené v USA.",
+          "<strong>Vhodné pre štátnu správu.</strong> Riešenie pre verejné inštitúcie, ktoré musia držať údaje v USA."
+        ]
+      }
+    }
   }
 }

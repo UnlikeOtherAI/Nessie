@@ -80,5 +80,32 @@
         "stages": ["Pogodba podpisana", "Uredi račune", "Pošlje dobrodošlico", "Vodja potrdi", "Prvi dan pripravljen"]
       }
     }
+  },
+  "region": {
+    "title": "Kaj to pomeni za vas in vaše podjetje?",
+    "regions": {
+      "eu": {
+        "label": "Sedež v EU",
+        "points": [
+          "<strong>Popolna rezidenčnost podatkov.</strong> Vaši podatki so shranjeni v EU, v Evropi pa lahko ostanejo tudi vaši AI modeli.",
+          "<strong>Primerno za javno upravo.</strong> Za javne ustanove, ki morajo podatke hraniti v EU.",
+          "<strong>Podprite Evropo.</strong> Nessie razvija in upravlja evropsko podjetje."
+        ]
+      },
+      "uk": {
+        "label": "Gostovanje v Združenem kraljestvu",
+        "points": [
+          "<strong>Popolna rezidenčnost podatkov.</strong> Vaši podatki so shranjeni v Združenem kraljestvu.",
+          "<strong>Primerno za javno upravo.</strong> Za javne ustanove, ki morajo podatke hraniti v Združenem kraljestvu."
+        ]
+      },
+      "us": {
+        "label": "Gostovanje v ZDA",
+        "points": [
+          "<strong>Popolna rezidenčnost podatkov.</strong> Vaši podatki so shranjeni v ZDA.",
+          "<strong>Primerno za javno upravo.</strong> Za javne ustanove, ki morajo podatke hraniti v ZDA."
+        ]
+      }
+    }
   }
 }
