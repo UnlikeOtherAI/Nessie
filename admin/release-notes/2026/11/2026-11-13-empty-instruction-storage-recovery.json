@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Recover missing empty instruction files",
+  "changes": [
+    "An agent can recover a known empty instruction file when its stored bytes are missing but its document record remains. Saved history is retained, and temporary storage failures do not replace instructions."
+  ]
+}

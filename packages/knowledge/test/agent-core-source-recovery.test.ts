@@ -45,7 +45,13 @@ const fixture = async (t: TestContext) => {
   const empty = initial.documents.find(document => document.role === 'working_rules')!
   const version = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: empty.versionId } })
   assert.ok(version.attachmentId)
-  return { prisma, org, project, team, agent, files, provider, input, initial, empty, version }
+  const loseBytes = async (attachmentId: string) => {
+    const attachment = await prisma.attachment.findFirstOrThrow({
+      where: { id: attachmentId, organizationId: org.id }, select: { storageKey: true },
+    })
+    await storage.delete(attachment.storageKey)
+  }
+  return { prisma, org, project, team, agent, files, provider, input, initial, empty, version, loseBytes, storage }
 }
 
 dbTest('a missing empty instruction is restored exactly as a new canonical version with its lineage', async t => {
@@ -58,7 +64,8 @@ dbTest('a missing empty instruction is restored exactly as a new canonical versi
     role: 'working_rules', runId: run.id, versionId: f.version.id } })
   await f.prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: f.org.id,
     versionId: f.version.id, scopeType: 'project', scopeId: f.project.id } })
-  await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
+  await assert.rejects(f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution), ReferencedAttachmentError)
+  await f.loseBytes(f.version.attachmentId!)
   await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true })
   const restored = await readCanonicalAgentCore(f.prisma, f.files, f.input)
   assert.equal(restored?.systemPrompt, 'Use verified sources.')
@@ -83,15 +90,29 @@ dbTest('a missing nonempty instruction is never reconstructed from its rendered 
   const f = await fixture(t)
   const identity = f.initial.documents.find(document => document.role === 'identity')!
   const source = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: identity.versionId } })
-  await f.files.delete(source.attachmentId!, f.org.id, f.input.attribution)
+  await f.loseBytes(source.attachmentId!)
   await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true })
   await assert.rejects(readCanonicalAgentCore(f.prisma, f.files, f.input), /Markdown attachment bytes not found/)
   assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: identity.pageId } }), 1)
 })
 
+dbTest('a storage outage cannot publish replacement instructions and a healthy retry stays unchanged', async t => {
+  const f = await fixture(t)
+  const getStream = f.storage.getStream
+  f.storage.getStream = async () => { throw new Error('Fixture storage unavailable') }
+  await assert.rejects(ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true }),
+    /Fixture storage unavailable/)
+  assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: f.empty.pageId } }), 1)
+  assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
+  f.storage.getStream = getStream
+  await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true })
+  assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: f.empty.pageId } }), 1)
+  assert.equal((await readCanonicalAgentCore(f.prisma, f.files, f.input))?.speakingStyle, '')
+})
+
 dbTest('a concurrent instruction edit wins over stale empty-source recovery without leaked uploads', async t => {
   const f = await fixture(t)
-  await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
+  await f.loseBytes(f.version.attachmentId!)
   const update = f.provider.updateAgentCoreDocuments!.bind(f.provider)
   f.provider.updateAgentCoreDocuments = async input => {
     const newer = await f.files.store({ attribution: f.input.attribution, organizationId: f.org.id,
@@ -104,12 +125,13 @@ dbTest('a concurrent instruction edit wins over stale empty-source recovery with
   }
   const current = await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, f.input)
   assert.equal(current?.speakingStyle, 'Be concise.')
-  assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
+  assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 3,
+    'the original missing object retains its historical attachment row; the stale upload is removed')
 })
 
 dbTest('a lost publication acknowledgement never cleans up a source its committed version owns', async t => {
   const f = await fixture(t)
-  await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
+  await f.loseBytes(f.version.attachmentId!)
   const update = f.provider.updateAgentCoreDocuments!.bind(f.provider)
   f.provider.updateAgentCoreDocuments = async input => {
     const published = await update(input)
@@ -120,7 +142,7 @@ dbTest('a lost publication acknowledgement never cleans up a source its committe
   const current = await readCanonicalAgentCore(f.prisma, f.files, f.input)
   assert.equal(current?.speakingStyle, '')
   assert.equal(current?.documents.find(document => document.role === 'working_rules')?.versionNumber, 2)
-  assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
+  assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 3)
 })
 
 dbTest('normal attachment deletion preserves saved version sources while ordinary drawer files remain removable', async t => {

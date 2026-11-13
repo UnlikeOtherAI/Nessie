@@ -10,6 +10,9 @@ required file** action. It restores the exact mapped page at its expected
 published version. It does not restore soft-deleted pages, create a replacement
 page, rewrite a version, or change an admitted run's snapshot. The subsequent
 ordinary read can repair a provably empty missing attachment.
+The regression removes fixture storage bytes while retaining the attachment
+row and pinned version. A separate outage case must fail without creating a
+version or attachment; healthy retry leaves the original version unchanged.
 
 ## Server gate
 

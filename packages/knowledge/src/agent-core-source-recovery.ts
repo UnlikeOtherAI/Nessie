@@ -28,12 +28,14 @@ export const recoverEmptyAgentCoreSources = async (
   const sources = (await readActiveAgentCoreSources(prisma, input))
     .filter(source => source.sourceContentHash === EMPTY_DIGEST)
   if (sources.length === 0) return
-  const attachments = await prisma.attachment.findMany({
-    where: { id: { in: sources.map(source => source.attachmentId) }, organizationId: input.organizationId },
-    select: { id: true },
-  })
-  const existing = new Set(attachments.map(attachment => attachment.id))
-  const missing = sources.filter(source => !existing.has(source.attachmentId))
+  const missing: typeof sources = []
+  for (const source of sources) {
+    // A retained row does not prove that its storage object survived. Only a
+    // definite absence permits reconstruction; transport errors must propagate.
+    const opened = await files.openStream(source.attachmentId, input.organizationId)
+    if (opened) opened.stream.destroy()
+    else missing.push(source)
+  }
   if (missing.length === 0) return
 
   const drafts: AgentCoreDocumentUpdateDraft[] = []

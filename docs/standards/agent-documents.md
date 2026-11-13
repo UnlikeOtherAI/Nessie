@@ -68,6 +68,9 @@ records the acting `agent`. Existing mapped pages, versions and run snapshots
 keep their IDs when their historical filenames are migrated.
 
 A complete migration marker does not prove that its attachment still exists.
+Recovery probes the object through FileService even when its attachment row
+survives. A definite missing object permits repair; a storage error propagates
+without publishing a replacement. Healthy probe streams are closed immediately.
 When a mapped published source is missing and its immutable SHA-256 proves it
 contained zero bytes, the same provisioner publishes those exact empty bytes as
 a new version through the canonical compare-and-swap writer. It retains the
