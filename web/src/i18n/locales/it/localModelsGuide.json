@@ -205,10 +205,10 @@
     ]
   },
   "dictation": {
-    "title": "Trascrizione locale in inglese",
+    "title": "Dettatura locale in inglese",
     "text": [
       "Nell’app Nessie, apri Amministrazione → Modelli IA per scaricare il modello inglese gratuito da 663 MB su un dispositivo supportato. Le registrazioni vengono elaborate sul dispositivo senza costi di utilizzo.",
-      "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, Consenti ad altre app avvia un servizio locale di trascrizione. Inserisci nell’altra app l’indirizzo e il token di accesso mostrati. Il servizio si arresta quando esci da Nessie."
+      "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, Condividi con altre app avvia un servizio locale di trascrizione. Inserisci nell’altra app l’indirizzo e il token di accesso mostrati. Il servizio si arresta quando esci da Nessie."
     ]
   }
 }

@@ -208,7 +208,6 @@ export const ModelsHome = ({
             </Section>
 
             {settings ? <LevelsInForce settings={settings} /> : null}
-            <LocalDictationSection />
 
             {/* Set once, revisited rarely: the row says where it stands and carries its own switch. */}
             <RowList label={t('rows.label')}>
@@ -241,6 +240,7 @@ export const ModelsHome = ({
                 />
               ) : null}
             </RowList>
+            <LocalDictationSection />
           </div>
         </PageArrival>
       </div>

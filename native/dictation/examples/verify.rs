@@ -30,7 +30,7 @@ fn main() {
         thread::sleep(Duration::from_secs(10));
     }
     // Public upstream sample, never a person's microphone recording.
-    let wav = reqwest::blocking::get("https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/main/test_wavs/0.wav")
+    let wav = reqwest::blocking::get("https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/test_wavs/0.wav")
         .expect("sample request").error_for_status().expect("sample status").bytes().expect("sample bytes");
     assert_eq!(&wav[0..4], b"RIFF");
     let mut offset = 12;
@@ -59,6 +59,19 @@ fn main() {
     let endpoint = service.service_url.unwrap();
     assert_eq!(client.post(&endpoint).send().unwrap().status(), 401);
     let token = model.service_token().unwrap();
+    assert_eq!(client.post(&endpoint).bearer_auth("invalid").send().unwrap().status(), 401);
+    assert_eq!(client.post(&endpoint).bearer_auth(&token).header("Host", "other.example")
+        .send().unwrap().status(), 403);
+    for audio in ["", "@@@@", "AA=="] {
+        let response = client.post(&endpoint).bearer_auth(&token)
+            .header("Content-Type", "application/json")
+            .body(serde_json::json!({"audioBase64": audio}).to_string()).send().unwrap();
+        assert_eq!(response.status(), 400, "invalid PCM must be refused");
+    }
+    assert_eq!(client.post(&endpoint).bearer_auth(&token)
+        .header("Content-Type", "application/json")
+        .body(serde_json::json!({"audioBase64": "A".repeat(2_400_000)}).to_string())
+        .send().unwrap().status(), 413);
     assert_eq!(
         client
             .post(&endpoint)
@@ -83,5 +96,5 @@ fn main() {
     model.set_enabled(false).unwrap();
     assert!(model.transcribe(&audio).is_err());
     model.set_enabled(true).unwrap();
-    println!("Local API: authorized transcription, unauthorized/origin refusal and disabled-model refusal passed.");
+    println!("Local API: transcription, authorization, origin/host checks, PCM/body limits and disabled-model refusal passed.");
 }

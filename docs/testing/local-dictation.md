@@ -7,7 +7,7 @@ The same settings component is used inside the first-use dialog.
 
 The model is NVIDIA Parakeet Unified English 0.6B, quantized for sherpa-onnx's
 non-streaming NeMo transducer. User-facing copy calls it **Local English
-transcription**. `native/dictation/model.json` pins the conversion revision,
+dictation**. `native/dictation/model.json` pins the conversion revision,
 file sizes and SHA-256 hashes. The 663,043,117-byte download contains weights
 and tokens, never executable code. See the [original model card](https://huggingface.co/nvidia/parakeet-unified-en-0.6b)
 and [conversion instructions](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-transducer/nemo-transducer-models.html).
@@ -43,9 +43,9 @@ the desktop API returns a busy response instead of accumulating audio jobs.
 
 ## Mac and Windows local API
 
-**Allow other apps** starts `http://127.0.0.1:17861/v1/audio/transcriptions`.
+**Share with other apps** starts `http://127.0.0.1:17861/v1/audio/transcriptions`.
 It is off initially and does not restart automatically after quitting Nessie.
-**Show access token** reveals the current service's random bearer token only
+**Show access key** reveals the current service's random bearer token only
 on explicit request; it is excluded from ordinary status responses. Stopping
 sharing closes the listener. A later start creates a new token. Disabling
 local dictation stops sharing too. A port conflict is an error; no process is
