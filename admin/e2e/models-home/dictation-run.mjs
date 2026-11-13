@@ -122,7 +122,7 @@ try {
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
     await page.locator('progress').waitFor()
-    await dialog.getByRole('button', { name: 'Open AI Models', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Dictation settings', exact: true }).click()
     assert.equal(new URL(page.url()).pathname, '/admin/models')
     assert.equal(new URL(page.url()).searchParams.get('tab'), 'audio')
     await page.locator('progress').waitFor()

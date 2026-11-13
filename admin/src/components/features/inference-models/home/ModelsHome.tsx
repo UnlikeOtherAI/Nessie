@@ -163,7 +163,10 @@ export const ModelsHome = ({
         <PageArrival>
           <div className="admin-content-page-stack grid min-w-0 grid-cols-1 content-start gap-6">
             <ModelsTabs />
-            {scopeStrip}
+            {scopeStrip ? <div className="grid gap-2">
+              <p className="text-sm text-[color:var(--tx2)]">{t('scopeLabel')}</p>
+              {scopeStrip}
+            </div> : null}
             {notice}
 
             <Section
