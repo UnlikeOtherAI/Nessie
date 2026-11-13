@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
+import { homedir } from 'node:os'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const output = path.resolve(process.env.DICTATION_EVIDENCE_DIR ?? '../.artifacts/local-dictation/screenshots')
+const output = path.resolve(process.env.DICTATION_EVIDENCE_DIR ?? path.join(homedir(), '.nessie/testing/local-dictation'))
 await assertFreshServersAvailable()
 const server = await startAdmin({ reuseExisting: false })
 const browser = await chromium.launch({
@@ -20,6 +21,18 @@ try {
     const page = await context.newPage()
     page.setDefaultTimeout(45_000)
     page.setDefaultNavigationTimeout(120_000)
+    const capture = async (name, fullPage = false) => {
+      if (process.env.DICTATION_CAPTURE === '0') return
+      // Visibility alone permits opacity-zero entrance frames. Wait for the
+      // dialog and all its ancestors before Playwright settles animations.
+      await page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"]')].every((dialog) => {
+        for (let node = dialog; node; node = node.parentElement) {
+          if (Number(getComputedStyle(node).opacity) < 1) return false
+        }
+        return true
+      }))
+      await page.screenshot({ path: path.join(output, `${name}-${width}.png`), fullPage, animations: 'disabled' })
+    }
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     // No real credentials or hosted service in this fixture.
@@ -33,7 +46,7 @@ try {
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: 'Download free model', exact: true }).waitFor()
-    await page.screenshot({ path: path.join(output, `first-use-${width}.png`) })
+    await capture('first-use')
     await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
     await page.getByText(/Downloading ·/u).waitFor()
     const before = await page.locator('progress').getAttribute('value')
@@ -42,9 +55,9 @@ try {
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await page.getByText(/Downloading ·/u).waitFor()
     assert.ok(Number(await page.locator('progress').getAttribute('value')) >= Number(before))
-    await page.screenshot({ path: path.join(output, `downloading-${width}.png`) })
-    await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
-    await page.screenshot({ path: path.join(output, `ready-${width}.png`) })
+    await capture('downloading')
+    await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
+    await capture('ready')
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).waitFor()
@@ -55,30 +68,30 @@ try {
     assert.equal(await page.getByRole('textbox').inputValue(), 'Meet me tomorrow at ten.')
     await open('unsupported')
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
-    await page.getByText(/does not meet the local model/u).waitFor()
+    await page.getByText(/Local dictation needs a 64-bit device/u).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Download free model', exact: true }).count(), 0)
-    await page.screenshot({ path: path.join(output, `unsupported-${width}.png`) })
+    await capture('unsupported')
     await open('failed')
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
     await dialog.getByRole('alert').waitFor()
-    await page.screenshot({ path: path.join(output, `failed-${width}.png`) })
-    await dialog.getByRole('button', { name: 'Download free model', exact: true }).click()
-    await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
+    await capture('failed')
+    await dialog.getByRole('button', { name: 'Try again', exact: true }).click()
+    await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
     await open('ready', 'home')
     await page.getByRole('button', { name: 'Turn off local dictation', exact: true }).click()
     await page.getByText('Local dictation is turned off.', { exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Use local dictation', exact: true }).click()
-    await page.getByText('Ready for English dictation. Tap the microphone to start.', { exact: true }).waitFor()
-    await page.screenshot({ path: path.join(output, `settings-${width}.png`), fullPage: true })
+    await page.getByRole('button', { name: 'Turn on local dictation', exact: true }).click()
+    await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
+    await capture('settings', true)
     if (width === 1280) {
-      await page.getByRole('button', { name: 'Allow other apps', exact: true }).click()
+      await page.getByRole('button', { name: 'Share with other apps', exact: true }).click()
       await page.getByText('http://127.0.0.1:17861/v1/audio/transcriptions', { exact: true }).waitFor()
-      await page.screenshot({ path: path.join(output, `sharing-${width}.png`), fullPage: true })
-      await page.getByRole('button', { name: 'Show access token', exact: true }).click()
+      await capture('sharing', true)
+      await page.getByRole('button', { name: 'Show access key', exact: true }).click()
       await page.getByText('fixture-token-not-a-credential', { exact: true }).waitFor()
       await page.getByRole('button', { name: 'Stop sharing', exact: true }).click()
-      await page.getByRole('button', { name: 'Allow other apps', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Share with other apps', exact: true }).waitFor()
       assert.equal(await page.getByText('fixture-token-not-a-credential', { exact: true }).count(), 0)
     }
     assert.deepEqual(errors, [])

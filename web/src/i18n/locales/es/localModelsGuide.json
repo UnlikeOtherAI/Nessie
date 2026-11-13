@@ -205,10 +205,10 @@
     ]
   },
   "dictation": {
-    "title": "Transcripción local en inglés",
+    "title": "Dictado local en inglés",
     "text": [
       "En la aplicación Nessie, abre Administración → Modelos de IA para descargar el modelo gratuito en inglés de 663 MB en un dispositivo compatible. Las grabaciones se procesan en tu dispositivo sin costes de uso.",
-      "Pulsa el micrófono para dictar. Cerrar la ventana no detiene la descarga mientras Nessie siga abierto. En Mac y Windows, Permitir otras aplicaciones inicia un servicio local de transcripción. Introduce la dirección y el token de acceso que se muestran en la otra aplicación. El servicio se detiene al salir de Nessie."
+      "Pulsa el micrófono para dictar. Cerrar la ventana no detiene la descarga mientras Nessie siga abierto. En Mac y Windows, Compartir con otras aplicaciones inicia un servicio local de transcripción. Introduce la dirección y el token de acceso que se muestran en la otra aplicación. El servicio se detiene al salir de Nessie."
     ]
   }
 }

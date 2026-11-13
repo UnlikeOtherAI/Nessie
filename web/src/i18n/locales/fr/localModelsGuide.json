@@ -205,10 +205,10 @@
     ]
   },
   "dictation": {
-    "title": "Transcription locale en anglais",
+    "title": "Dictée locale en anglais",
     "text": [
       "Dans l’application Nessie, ouvrez Administration → Modèles d’IA pour télécharger le modèle anglais gratuit de 663 Mo sur un appareil compatible. Les enregistrements sont traités sur votre appareil, sans frais d’utilisation.",
-      "Appuyez sur le microphone pour dicter. Fermer la fenêtre n’interrompt pas le téléchargement tant que Nessie reste ouvert. Sur Mac et Windows, Autoriser les autres applications démarre un service local de transcription. Renseignez l’adresse et le jeton d’accès affichés dans l’autre application. Le service s’arrête lorsque vous quittez Nessie."
+      "Appuyez sur le microphone pour dicter. Fermer la fenêtre n’interrompt pas le téléchargement tant que Nessie reste ouvert. Sur Mac et Windows, Partager avec d’autres applications démarre un service local de transcription. Renseignez l’adresse et le jeton d’accès affichés dans l’autre application. Le service s’arrête lorsque vous quittez Nessie."
     ]
   }
 }

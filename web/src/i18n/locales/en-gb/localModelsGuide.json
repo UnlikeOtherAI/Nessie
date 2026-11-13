@@ -205,10 +205,10 @@
     ]
   },
   "dictation": {
-    "title": "Local English transcription",
+    "title": "Local English dictation",
     "text": [
       "In the Nessie app, open Admin → AI Models to download the free 663 MB English model on a supported device. Recordings are processed on your device without usage fees.",
-      "Tap the microphone to dictate. Closing the popup does not stop the download while Nessie is open. On Mac and Windows, Allow other apps starts a local transcription service. Give your other app the address and access token shown here. The service stops when you quit Nessie."
+      "Tap the microphone to dictate. Closing the popup does not stop the download while Nessie is open. On Mac and Windows, Share with other apps starts a local transcription service. Give your other app the address and access token shown here. The service stops when you quit Nessie."
     ]
   }
 }
