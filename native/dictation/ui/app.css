@@ -20,7 +20,7 @@ button:hover:not(:disabled) { background: var(--selected); }
 button:disabled { opacity: .5; cursor: default; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 button.primary { background: var(--button); color: var(--on-button); border-color: var(--button); }
-button.primary:hover:not(:disabled) { opacity: .88; }
+button.primary:hover:not(:disabled) { background: var(--button); opacity: .88; }
 svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
 .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 .shell { display: grid; grid-template-columns: 190px minmax(0, 1fr); height: 100vh; padding: 14px 14px 14px 0; }
@@ -111,6 +111,7 @@ body.bar { background: #252622; color: #fff; overflow: hidden; }
 .bar-status { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .recording-dot { width: 7px; height: 7px; background: #e6a49b; border-radius: 50%; }
 .bar-icon { background: none; color: #fff; border: 0; min-width: 40px; padding: 9px; font-size: 23px; }
+.bar-icon:hover:not(:disabled) { background: #44463e; color: #fff; }
 .bar-icon svg { display: block; }
 @media (max-width: 760px) {
   .shell { grid-template-columns: 150px minmax(0, 1fr); }
