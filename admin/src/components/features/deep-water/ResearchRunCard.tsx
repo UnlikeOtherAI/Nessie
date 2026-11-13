@@ -42,14 +42,14 @@ const Withheld = ({ children }: { children: string }) => (
 
 export const ResearchRunCard = ({ metadata }: { metadata: Record<string, unknown> | undefined }) => {
   const runId = readResearchRunRef(metadata)
-  return runId ? <ResolvedResearchRunCard runId={runId} /> : null
+  return runId ? <ResolvedResearchRunCard key={runId} runId={runId} /> : null
 }
 
 const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
   const { t } = useTranslation('deepWater')
   const { me } = useAuthSession()
   const query = useResearchRun(runId)
-  const run = query.data && query.data.id === runId ? query.data : null
+  const run = !isResearchNotFound(query.error) && query.data?.id === runId ? query.data : null
   const meUserId = me?.user.id ?? null
 
   if (!run && query.isPending) {
@@ -79,7 +79,7 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
             {researchStatusLabel(run.status, run.stages)}
           </Pill>
         </div>
-        <p className="text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
+        <p className="break-words text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
         {/* A research card is posted in the conversation its research was asked in. */}
         <ResearchRunBody meUserId={meUserId} run={run} shownIn="its_conversation" />
       </div>
@@ -100,14 +100,14 @@ export const ResearchNoticeActions = ({ metadata }: { metadata: Record<string, u
   if (!parsed.success) return null
   const { kind, runId } = parsed.data.deepWaterNotice
   if (kind !== 'result' && kind !== 'blocked' && kind !== 'failed') return null
-  return <ResolvedNoticeActions runId={runId} />
+  return <ResolvedNoticeActions key={runId} runId={runId} />
 }
 
 const ResolvedNoticeActions = ({ runId }: { runId: string }) => {
   const { me } = useAuthSession()
   const doorway = useResearchBriefDoorway()
   const query = useResearchRun(runId)
-  const run = query.data && query.data.id === runId ? query.data : null
+  const run = !isResearchNotFound(query.error) && query.data?.id === runId ? query.data : null
   if (!run) return null
   return (
     <div className="mt-2" data-testid="research-notice-actions">

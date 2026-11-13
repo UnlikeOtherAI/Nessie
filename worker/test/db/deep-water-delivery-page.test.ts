@@ -179,6 +179,36 @@ withFixture('a delivery whose conversation is gone blocks without a notice', asy
   assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 0)
 })
 
+withFixture('PA report import resolves public nonmember source access and observes its revocation', async (fixture) => {
+  const source = await fixture.prisma.project.create({ data: {
+    organizationId: fixture.ids.organization, teamId: fixture.ids.team, name: 'Public evidence', visibility: 'public',
+  } })
+  assert.equal(await fixture.prisma.projectMember.count({ where: {
+    projectId: source.id, userId: fixture.ids.requester,
+  } }), 0)
+  const run = await finishedResearch(fixture)
+  await fixture.prisma.productIntegrationRun.update({ where: { id: run.id }, data: {
+    channelId: fixture.ids.assistantChannel, threadId: fixture.ids.assistantThread,
+    sourceScopes: [{ scopeType: 'project', scopeId: source.id }],
+  } })
+  const runWithSources = await fixture.read(run.id)
+  const destination = () => resolveDeepWaterReportDestination(fixture.prisma, runWithSources, fixture.deps)
+  const publicDestination = await destination()
+  assert.ok(publicDestination, 'public evidence is readable without project membership')
+  await fixture.prisma.project.update({ where: { id: source.id }, data: { visibility: 'protected' } })
+  assert.equal(await destination(), null, 'source revocation prevents import into personal Documents')
+  assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 0)
+  await fixture.prisma.project.update({ where: { id: source.id }, data: { visibility: 'public' } })
+  await watchDeepWaterRun(fixture.deps, await fixture.read(run.id))
+  const saved = await fixture.read(run.id)
+  assert.equal(saved.status, 'completed')
+  assert.ok(saved.knowledgePageId)
+  const page = await fixture.prisma.knowledgePage.findUniqueOrThrow({ where: { id: saved.knowledgePageId } })
+  assert.equal(page.spaceId, publicDestination.spaceId)
+  const space = await fixture.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: page.spaceId } })
+  assert.equal(space.visibility, 'private')
+})
+
 withFixture('a standalone group report files in requester My Docs without widening private access', async (fixture) => {
   const root = await fixture.prisma.project.create({ data: {
     name: 'Shared channel root', organizationId: fixture.ids.organization, teamId: fixture.ids.team, channelRoot: true,

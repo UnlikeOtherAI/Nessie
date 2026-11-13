@@ -16,6 +16,8 @@ export const SUMMARY_MARKDOWN = '# Heat pumps in Victorian terraces\n\n'
   + '**Check insulation first.** Compare [field trials](https://example.com/trial).\n\n'
   + '| Decision | Check first |\n| --- | --- |\n| Installation | Heat-loss survey |\n'
   + '\n```text\nKeep the existing radiators if the survey supports it.\n```\n'
+  + '\nEvidence agrees [7] and [18].\n\n[7] First field trial — https://example.org/first\n'
+  + '[18] Second field trial — https://example.org/second\n'
 
 /** Real canonical projection/import/storage; only Ledger status/report transport and identity signer are doubles. */
 export const openResearchStageSeed = () => {

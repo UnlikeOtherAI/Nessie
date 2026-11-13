@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import {
   DASHBOARD_DESIGNER_BLUEPRINT, DELIVERY_MANAGER_BLUEPRINT, ensureBuiltinToolRegistered,
   ensureGlobalAgent, listAgentToolPolicyTargets,
@@ -43,12 +43,12 @@ runDatabaseTest('designer protected Browser and team DeepWater grants survive bo
       installedBy: scope.userId, scopeType: 'team', scopeId: scope.teamId,
       lifecycleState: 'active', requiresExplicitToolGrant: true,
     } })
-    const names = getIntegrationPluginManifest('deep-water')!.mcp!.tools.map((tool) => tool.name)
-    const entries = await Promise.all(names.map((name) => prisma.toolRegistryEntry.create({ data: {
+    const tools = getIntegrationPluginManifest('deep-water')!.mcp!.tools
+    const entries = await Promise.all(tools.map(({ name, inputSchema }) => prisma.toolRegistryEntry.create({ data: {
       organizationId: scope.organizationId, scopeKey: instance.id, toolId: `mcp:${instance.id}:${name}`,
       label: name, description: `Dashboard research fixture ${name}`, overview: `Dashboard research fixture ${name}`,
       handlerKind: 'mcp', mcpInstanceId: instance.id, metadata: { requiresExplicitGrant: true },
-      inputSchema: { type: 'object', properties: {} }, transportConfig: { toolName: name },
+      inputSchema: (inputSchema ?? {}) as Prisma.InputJsonObject, transportConfig: { toolName: name },
     } })))
     const researchInput = { agentId, organizationId: scope.organizationId, teamId: scope.teamId }
     await setDeepWaterAgentAccess(prisma, { ...researchInput, enabled: true })
@@ -59,7 +59,7 @@ runDatabaseTest('designer protected Browser and team DeepWater grants survive bo
     assert.equal(policy.deep_water_run_update, true)
     assert.equal(policy[deepWaterBundleMarkerKey(scope.teamId)], true)
     assert(entries.every((entry) => policy[entry.id] === true))
-    assert.equal(await prisma.toolGrant.count({ where: { agentId, state: 'allowed' } }), names.length)
+    assert.equal(await prisma.toolGrant.count({ where: { agentId, state: 'allowed' } }), tools.length)
     const access = await getDeepWaterAgentAccess(prisma, { ...researchInput, userId: scope.userId })
     assert.equal(access.sharedAgents.find((target) => target.agentId === agentId)?.enabled, true,
       'DeepWater Agents with access must expose the same durable bundle')
@@ -73,7 +73,7 @@ runDatabaseTest('designer protected Browser and team DeepWater grants survive bo
     assert.notEqual(revoked.deep_water_run_update, true)
     assert.notEqual(revoked[deepWaterBundleMarkerKey(scope.teamId)], true)
     assert(entries.every((entry) => revoked[entry.id] !== true))
-    assert.equal(await prisma.toolGrant.count({ where: { agentId, state: 'denied' } }), names.length)
+    assert.equal(await prisma.toolGrant.count({ where: { agentId, state: 'denied' } }), tools.length)
     assert.equal(revoked.dashboard_delta_apply, true, 'revocation preserves ordinary designer tools')
   } finally {
     await prisma.organization.deleteMany({ where: { id: scope.organizationId } })

@@ -44,7 +44,7 @@ import {
   type DeepWaterCancelOutcome,
 } from './deepwater-cancel-outcome.js'
 import { ensureDeepWaterResearchCard } from './deepwater-messages.js'
-import { finishDeepWaterStatusProjection, type DeepWaterWatchDeps } from './deepwater-watch.js'
+import { finishDeepWaterScopeProjection, finishDeepWaterStatusProjection, type DeepWaterWatchDeps } from './deepwater-watch.js'
 
 /**
  * A person's brief action, carried out by the worker (Water plan nessie.md
@@ -135,7 +135,6 @@ const applyAnswer = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterBriefActionJobPayload,
   apply: (tx: Prisma.TransactionClient, announce: DeepWaterAnnouncements) => Promise<DeepWaterProjectionOutcome>,
-  summaryReady = false,
 ): Promise<DeepWaterProjectionOutcome> => {
   const outcome = await runDeepWaterTransaction(deps, async (tx, announce) => {
     const outcome = await apply(tx, announce)
@@ -154,7 +153,10 @@ const applyAnswer = async (
     // The transaction may have renewed the requester's identity. Read that
     // committed capture before importing summary bytes or delivering the result.
     const run = await readDeepWaterBriefRun(deps.prisma, payload)
-    if (run) await finishDeepWaterStatusProjection(deps, run, { ...outcome, run }, summaryReady)
+    if (run) {
+      const finish = payload.action.kind === 'cancel' ? finishDeepWaterStatusProjection : finishDeepWaterScopeProjection
+      await finish(deps, run, { ...outcome, run })
+    }
   }
   return outcome
 }
@@ -203,7 +205,7 @@ const applySuccess = async (
   const parsed = LedgerResearchStatusDtoSchema.safeParse(structured)
   if (!parsed.success) return malformed(deps, run, payload, 'the cancel answer is outside the contract')
   const outcome = await applyAnswer(deps, payload, (tx) =>
-    applyDeepWaterStatusRead(tx, { ...target, status: parsed.data }), parsed.data.summaryReady)
+    applyDeepWaterStatusRead(tx, { ...target, status: parsed.data }))
   // A research that finished before cancellation is delivered through the
   // same summary capture and final-claim path as the watch, without its backoff.
   log(run, payload, outcome.applied ? `cancel answered ${parsed.data.status}` : `not applied (${outcome.reason})`)

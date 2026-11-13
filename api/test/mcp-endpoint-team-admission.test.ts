@@ -98,28 +98,30 @@ const fixture = async (multipleTeams = false) => {
     prisma, authorizeUoa, config: { mode: 'local', api: { publicUrl: 'https://nessie.test' } },
     isProjectAccessibleToActor: async context => { admitted.push(context); return false },
   } as RouteDeps)
-  await app.ready()
-  const rpc = async (method: string, params: Record<string, unknown> = {}) => {
-    const response = await app.inject({ method: 'POST', url: '/mcp',
-      headers: { accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-06-18' },
-      payload: { jsonrpc: '2.0', id: 2, method, params } })
-    assert.equal(response.statusCode, 200, response.body)
-    const data = response.body.split('\n').find(line => line.startsWith('data: '))
-    assert.ok(data, response.body)
+  // MCP owns the raw response lifecycle; exercise real sockets instead of
+  // injection sockets that do not implement Node's graceful-close methods.
+  const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+  const rpc = async (method: string, params: Record<string, unknown> = {}, id = 2) => {
+    const response = await fetch(`${origin}/mcp`, {
+      method: 'POST',
+      headers: {
+        accept: 'application/json, text/event-stream', 'content-type': 'application/json',
+        'mcp-protocol-version': '2025-06-18', connection: 'close',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    const body = await response.text()
+    assert.equal(response.status, 200, body)
+    const data = body.split('\n').find(line => line.startsWith('data: '))
+    assert.ok(data, body)
     return JSON.parse(data.slice(6)).result
   }
   const call = async (teamId?: string) => {
-    const response = await app.inject({ method: 'POST', url: '/mcp',
-      headers: { accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-06-18' },
-      payload: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: {
-        name: 'nessie_board_list', arguments: { projectId: PROJECT, ...(teamId ? { teamId } : {}) },
-      } },
-    })
-    assert.equal(response.statusCode, 200)
-    const data = response.body.split('\n').find(line => line.startsWith('data: '))
-    assert.ok(data, response.body)
-    const envelope = JSON.parse(data.slice(6))
-    return JSON.parse(envelope.result.content[0].text) as { code?: string; error?: string }
+    const result = await rpc('tools/call', {
+      name: 'nessie_board_list', arguments: { projectId: PROJECT, ...(teamId ? { teamId } : {}) },
+    }, 1)
+    return JSON.parse(result.content[0].text) as { code?: string; error?: string }
   }
   return { app, call, rpc, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
     setScopes: (value: AgentAccessScope[]) => { scopes = value },

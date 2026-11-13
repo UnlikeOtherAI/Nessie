@@ -103,6 +103,7 @@ test('LedgerScopeResultSchema maps the wire onto camelCase and ignores unknown f
   assert.deepEqual(parsed.brief?.settings, {
     depth: 'deep',
     chapterDepth: 'detailed',
+    reportLength: 'standard',
     searchQuality: 'premium',
     languages: ['en', 'cs'],
     outputLanguage: 'cs',

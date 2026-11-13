@@ -197,7 +197,7 @@
     "percentDone": "{{percent}} % de este paso completado"
   },
   "settings": {
-    "chapterDepth": "Detalle de los capítulos",
+    "chapterDepth": "Detalle del informe",
     "depth": "Profundidad",
     "languages": "Idiomas de las fuentes",
     "outputLanguage": "Idioma del informe",
@@ -213,7 +213,7 @@
     },
     "title": "Ajustes",
     "yourChoice": "Tu elección",
-    "deepWaterChooses": "Elección de DeepWater",
+    "deepWaterChooses": "Sugerido por DeepWater",
     "notSent": "Aún no se ha enviado",
     "letDeepWaterChoose": "Dejar que DeepWater elija",
     "removeLanguage": "Eliminar {{language}}",
@@ -226,7 +226,7 @@
       },
       "standard": {
         "label": "Estándar",
-        "description": "Un informe completo para la mayoría de las decisiones."
+        "description": "Cobertura equilibrada para la mayoría de las preguntas."
       },
       "deep": {
         "label": "Profundo",
@@ -241,7 +241,8 @@
       "brief": "Breve",
       "standard": "Estándar",
       "detailed": "Detallado",
-      "exhaustive": "Exhaustivo"
+      "exhaustive": "Exhaustivo",
+      "dissertation": "Disertación"
     },
     "searchQualityOptions": {
       "standard": "Estándar",
@@ -263,7 +264,14 @@
       "narrative": "Narrativo",
       "explanatory": "Explicativo",
       "executive": "Ejecutivo"
-    }
+    },
+    "advanced": "Ajustes avanzados",
+    "chapterDepthHelp": "Controla el detalle de cada capítulo, no el alcance de la investigación.",
+    "sourceLanguagesHelp": "Elige los idiomas en los que buscar fuentes. Esto no cambia el idioma del informe.",
+    "releaseChoice": "Dejar que DeepWater elija: {{setting}}",
+    "choiceHelp": "El planificador puede cambiar tus opciones y explicará por qué.",
+    "reportLength": "Redacción del informe",
+    "dissertationHelp": "La disertación incluye una redacción más extensa y una revisión de las pruebas. Puede tardar más; la extensión depende de la pregunta y las pruebas."
   },
   "startBar": {
     "publish": "Publicar en research.deepwater.live",
@@ -279,10 +287,13 @@
     "discard": "Descartar",
     "stop": "Detener investigación",
     "keep": "Conservar",
-    "start": "Iniciar investigación",
-    "output": "Resultado",
+    "output": "Formato del informe",
     "fullReport": "Informe completo",
-    "summaryOnly": "Solo resumen"
+    "summaryOnly": "Solo resumen",
+    "startFull": "Iniciar informe completo",
+    "startSummary": "Iniciar resumen",
+    "publicNotice": "Se publicará en research.deepwater.live.",
+    "summaryHelp": "Solo resumen omite la redacción del informe final, incluso con Disertación."
   },
   "conversation": {
     "plannerFailed": "El planificador de investigación de DeepWater no pudo responder.",
@@ -292,7 +303,8 @@
     "replyTo": "Responder a {{planner}}",
     "placeholder": "Responde a las preguntas o indica qué quieres cambiar.",
     "sendWhenReplied": "Podrás enviarlo cuando {{planner}} haya respondido.",
-    "replying": "{{planner}} está respondiendo…"
+    "replying": "{{planner}} está respondiendo…",
+    "title": "Planificar con DeepWater"
   },
   "analysis": {
     "complexity": "Complejidad",

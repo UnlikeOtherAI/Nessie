@@ -1,5 +1,7 @@
 import {
   DEEP_WATER_DEFAULT_BRIEF_SETTINGS,
+  DEEP_WATER_BRIEF_SETTING_KEYS,
+  type DeepWaterBriefSettingsEdit,
   DeepWaterBriefViewSchema,
   DeepWaterResearchRunViewSchema,
   type DeepWaterBriefView,
@@ -209,7 +211,7 @@ export const draftBrief = (overrides: Partial<DeepWaterBriefView> = {}): DeepWat
     ...overrides,
   })
 
-type ReplyEdits = { pillars?: string[]; settings?: Partial<DeepWaterBriefView['settings']> }
+type ReplyEdits = { pillars?: string[]; settings?: DeepWaterBriefSettingsEdit }
 
 /**
  * The planner's answer to the person's reply: DeepWater applies the reply's
@@ -222,10 +224,22 @@ export const answeredBrief = (
   edits: ReplyEdits,
 ): DeepWaterBriefView => {
   const pillars = edits.pillars ?? previous.pillars
-  const locked = [...new Set([...previous.lockedSettings, ...Object.keys(edits.settings ?? {})])]
+  const locked = new Set(previous.lockedSettings)
+  const settings = { ...previous.settings! }
+  for (const key of DEEP_WATER_BRIEF_SETTING_KEYS) {
+    const value = edits.settings?.[key]
+    if (value === undefined) continue
+    if (value === null) {
+      locked.delete(key)
+      ;(settings as Record<string, unknown>)[key] = DEEP_WATER_DEFAULT_BRIEF_SETTINGS[key]
+    } else {
+      locked.add(key)
+      ;(settings as Record<string, unknown>)[key] = value
+    }
+  }
   return DeepWaterBriefViewSchema.parse({
     ...previous,
-    lockedSettings: locked,
+    lockedSettings: [...locked],
     messages: [
       ...previous.messages,
       {
@@ -249,7 +263,7 @@ export const answeredBrief = (
     plannerTurn: { status: 'idle' },
     ready: true,
     revision: (previous.revision ?? 0) + 2,
-    settings: { ...previous.settings!, ...edits.settings, depth: 'deep' },
+    settings: { ...settings, depth: 'deep' },
   })
 }
 

@@ -197,7 +197,7 @@
     "percentDone": "{{percent}}% of this step done"
   },
   "settings": {
-    "chapterDepth": "Chapter detail",
+    "chapterDepth": "Report detail",
     "depth": "How thorough",
     "languages": "Source languages",
     "outputLanguage": "Report language",
@@ -213,7 +213,7 @@
     },
     "title": "Settings",
     "yourChoice": "Your choice",
-    "deepWaterChooses": "DeepWater chooses",
+    "deepWaterChooses": "Suggested by DeepWater",
     "notSent": "Not sent yet",
     "letDeepWaterChoose": "Let DeepWater choose",
     "removeLanguage": "Remove {{language}}",
@@ -226,7 +226,7 @@
       },
       "standard": {
         "label": "Standard",
-        "description": "A full report for most decisions."
+        "description": "Balanced coverage for most questions."
       },
       "deep": {
         "label": "Deep",
@@ -241,7 +241,8 @@
       "brief": "Brief",
       "standard": "Standard",
       "detailed": "Detailed",
-      "exhaustive": "Exhaustive"
+      "exhaustive": "Exhaustive",
+      "dissertation": "Dissertation"
     },
     "searchQualityOptions": {
       "standard": "Standard",
@@ -263,7 +264,14 @@
       "narrative": "Narrative",
       "explanatory": "Explanatory",
       "executive": "Executive"
-    }
+    },
+    "advanced": "Advanced settings",
+    "chapterDepthHelp": "Controls the detail in each chapter, not how much research is done.",
+    "sourceLanguagesHelp": "Choose the languages to search in. This does not change the report language.",
+    "releaseChoice": "Let DeepWater choose: {{setting}}",
+    "choiceHelp": "The planner may change your choices and will explain why.",
+    "reportLength": "Report composition",
+    "dissertationHelp": "Dissertation uses extended composition and evidence review. It can take longer; length depends on the question and evidence."
   },
   "startBar": {
     "publish": "Publish on research.deepwater.live",
@@ -279,10 +287,13 @@
     "discard": "Discard",
     "stop": "Stop research",
     "keep": "Keep it",
-    "start": "Start research",
-    "output": "Output",
+    "output": "Report format",
     "fullReport": "Full report",
-    "summaryOnly": "Summary only"
+    "summaryOnly": "Summary only",
+    "startFull": "Start full report",
+    "startSummary": "Start summary",
+    "publicNotice": "Will be published on research.deepwater.live.",
+    "summaryHelp": "Summary only skips final report composition, including Dissertation."
   },
   "conversation": {
     "plannerFailed": "DeepWater’s research planner couldn’t answer.",
@@ -292,7 +303,8 @@
     "replyTo": "Reply to {{planner}}",
     "placeholder": "Answer the questions, or say what to change.",
     "sendWhenReplied": "You can send this once {{planner}} has replied.",
-    "replying": "{{planner}} is replying…"
+    "replying": "{{planner}} is replying…",
+    "title": "Plan with DeepWater"
   },
   "analysis": {
     "complexity": "Complexity",

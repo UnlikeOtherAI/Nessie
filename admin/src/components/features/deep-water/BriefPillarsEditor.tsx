@@ -13,7 +13,7 @@ import { PILLAR_MAX_LENGTH, PILLARS_MAX, pillarsProblem } from './brief-edits'
  */
 
 const iconButton = [
-  'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded text-[color:var(--tx3)]',
+  'flex h-11 w-11 flex-shrink-0 items-center justify-center rounded text-[color:var(--tx3)]',
   'hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] disabled:opacity-40',
 ].join(' ')
 
@@ -49,7 +49,7 @@ export const BriefPillarsEditor = ({
         {edited ? (
           <span className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
             {t('settings.notSent')}
-            <button className="underline" onClick={onReset} type="button">{t('common.undo')}</button>
+            <button className="min-h-11! underline" onClick={onReset} type="button">{t('common.undo')}</button>
           </span>
         ) : null}
       </div>
@@ -62,45 +62,46 @@ export const BriefPillarsEditor = ({
         <ol className="flex flex-col gap-1.5">
           {pillars.map((pillar, index) => (
             // Position is the identity while editing: two pillars may read the same.
-            <li className="flex items-center gap-1" key={index}>
-              <span className="w-5 flex-shrink-0 text-right text-xs tabular-nums text-[color:var(--tx3)]">
+            <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-1 lg:grid-cols-[1.25rem_minmax(0,1fr)_auto]" key={index}>
+              <span className="w-5 pt-3 text-right text-xs tabular-nums text-[color:var(--tx3)]">
                 {index + 1}.
               </span>
               <Input
                 aria-label={t('brief.pillarNumber', { number: index + 1 })}
-                className="min-w-0 flex-1"
+                className="min-h-11! min-w-0"
                 maxLength={PILLAR_MAX_LENGTH}
                 onChange={(event) =>
                   onChange(pillars.map((entry, at) => (at === index ? event.target.value : entry)))}
-                size="compact"
                 value={pillar}
               />
-              <button
-                aria-label={t('brief.movePillarUp', { number: index + 1 })}
-                className={iconButton}
-                disabled={index === 0}
-                onClick={() => onChange(move(pillars, index, index - 1))}
-                type="button"
-              >
-                <FontAwesomeIcon className="h-3 w-3" icon={faArrowUp} />
-              </button>
-              <button
-                aria-label={t('brief.movePillarDown', { number: index + 1 })}
-                className={iconButton}
-                disabled={index === pillars.length - 1}
-                onClick={() => onChange(move(pillars, index, index + 1))}
-                type="button"
-              >
-                <FontAwesomeIcon className="h-3 w-3" icon={faArrowDown} />
-              </button>
-              <button
-                aria-label={t('brief.removePillar', { number: index + 1 })}
-                className={iconButton}
-                onClick={() => onChange(pillars.filter((_, at) => at !== index))}
-                type="button"
-              >
-                <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
-              </button>
+              <div className="col-start-2 flex justify-end lg:col-start-3">
+                <button
+                  aria-label={t('brief.movePillarUp', { number: index + 1 })}
+                  className={iconButton}
+                  disabled={index === 0}
+                  onClick={() => onChange(move(pillars, index, index - 1))}
+                  type="button"
+                >
+                  <FontAwesomeIcon className="h-3 w-3" icon={faArrowUp} />
+                </button>
+                <button
+                  aria-label={t('brief.movePillarDown', { number: index + 1 })}
+                  className={iconButton}
+                  disabled={index === pillars.length - 1}
+                  onClick={() => onChange(move(pillars, index, index + 1))}
+                  type="button"
+                >
+                  <FontAwesomeIcon className="h-3 w-3" icon={faArrowDown} />
+                </button>
+                <button
+                  aria-label={t('brief.removePillar', { number: index + 1 })}
+                  className={iconButton}
+                  onClick={() => onChange(pillars.filter((_, at) => at !== index))}
+                  type="button"
+                >
+                  <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
+                </button>
+              </div>
             </li>
           ))}
         </ol>
@@ -115,7 +116,7 @@ export const BriefPillarsEditor = ({
       {editable ? (
         <div>
           <button
-            className="admin-button admin-button-secondary admin-button-compact"
+            className="admin-button admin-button-secondary min-h-11!"
             disabled={pillars.length >= PILLARS_MAX}
             onClick={() => onChange([...pillars, ''])}
             type="button"

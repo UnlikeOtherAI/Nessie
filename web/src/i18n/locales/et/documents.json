@@ -259,6 +259,22 @@
         "Agendid järgivad samu ligipääsureegleid kui inimesed. Agent, kellel ei ole lubatud ruumi siseneda, ei saa lugeda seal olevat, kes ka ei küsiks.",
         "Ühendatud tehisintellekti rakendused nagu ChatGPT ja Claude saavad lugeda ja muuta sinu dokumente sinu nimel. Vaata <connect>Ühenda ChatGPT ja Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Uurimistöö DeepWateriga",
+      "text": [
+        "Ava <strong>Uurimistöö</strong> vestluse või vastuselõime sõnumivälja kõrval või jaotises <strong>Dokumendid</strong>. Kui see pole saadaval, järgi seadistamisjuhist; organisatsiooni omanik või administraator saab selle meeskonnale sisse lülitada."
+      ],
+      "steps": [
+        "Sisesta küsimus ja taust ning kavanda töö DeepWateriga. Täpsusta peatükke, vastates planeerijale. Kontrolli ettepanekuid enne alustamist.",
+        "Vali uurimistöö sügavus, peatükkide üksikasjalikkus ja aruande keel. Täpsemad seaded hõlmavad otsingu kvaliteeti, allikate keeli, ajakohasust ja kirjutamisstiili. Sügavus määrab töö põhjalikkuse; peatükkide üksikasjalikkus ei määra täpset sõnade arvu. Muudatused saadetakse järgmise vastuse või käivitamisega.",
+        "Vali täielik aruanne või ainult kokkuvõte ja alusta. Uurimistöö kaart uueneb vestluses. Salvestatud kokkuvõtte saad avada täieliku aruande koostamise ajal. Ava tulemus Dokumentides, et kontrollida viiteid, või laadi aruanne ja allikad alla."
+      ],
+      "items": [
+        "Tühistamine saadab peatamistaotluse; oota kinnitust. Peatatud uurimistööd ei saa jätkata. Impordi kordamine salvestab olemasoleva tulemuse uuesti, mitte ei korda uurimistööd. Kui ligipääs on muutunud, järgi juhist uue uurimistöö alustamiseks.",
+        "Veel alustamata lähteülesanne on privaatne. Avaldamine saidil research.deepwater.live on vaikimisi välja lülitatud; selle lubamine teeb valmis aruande avalikuks.",
+        "Aruande detailsuse valik Väitekiri määrab ammendavad peatükid koos põhjalikuma koostamise ja tõendite ülevaatusega. See võib võtta kauem ning pikkus pole kindel. Uuringu sügavus jääb eraldi valikuks. Ainult kokkuvõte jätab lõpparuande, sealhulgas väitekirja, koostamata. Lase DeepWateril valida annab mõlemad detailsuse seaded tagasi planeerijale."
+      ]
     }
   },
   "figures": {

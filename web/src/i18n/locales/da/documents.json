@@ -259,6 +259,22 @@
         "Agenter følger den samme adgang som personer. En agent, der ikke må komme ind i et område, kan ikke læse det, der er i det, uanset hvem der spørger.",
         "Forbundne AI-apps som ChatGPT og Claude kan læse og redigere dine dokumenter som dig. Se <connect>Forbind ChatGPT og Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Research med DeepWater",
+      "text": [
+        "Åbn <strong>Research</strong> ved siden af beskedfeltet i en samtale eller svartråd eller under <strong>Dokumenter</strong>. Hvis funktionen ikke er tilgængelig, skal du følge opsætningsvejledningen; en organisationsejer eller administrator kan aktivere den for teamet."
+      ],
+      "steps": [
+        "Indtast dit spørgsmål og baggrunden, og planlæg med DeepWater. Svar planlæggeren for at præcisere kapitlerne. Gennemgå forslagene, før du starter.",
+        "Vælg researchdybde, kapitlernes detaljegrad og rapportsprog. Avancerede indstillinger omfatter søgekvalitet, kildesprog, aktualitet og skrivestil. Dybden bestemmer researchindsatsen; kapitlernes detaljegrad er ikke et præcist antal ord. Ændringer sendes med dit næste svar eller ved start.",
+        "Vælg en fuld rapport eller kun et resumé, og start. Researchkortet opdateres i samtalen. Du kan åbne et gemt resumé, mens den fulde rapport bliver udarbejdet. Åbn resultatet i Dokumenter for at se kildehenvisninger, eller download rapporten og kilderne."
+      ],
+      "items": [
+        "Annullering anmoder om et stop; vent på bekræftelsen. Stoppet research kan ikke genoptages. Et nyt importforsøg gemmer et eksisterende resultat igen uden at gentage researchen. Hvis din adgang er ændret, skal du følge beskeden for at starte ny research.",
+        "Dit endnu ikke startede researchoplæg er privat. Offentliggørelse på research.deepwater.live er slået fra som standard; hvis du slår den til, bliver den færdige rapport offentlig.",
+        "Under rapportdetaljer vælger Afhandling udtømmende kapitler med mere omfattende udarbejdelse og gennemgang af belæg. Det kan tage længere tid uden en fast længde. Undersøgelsens dybde er uafhængig. Kun resumé springer den endelige rapport over, også afhandlingen. Lad DeepWater vælge overlader begge detaljevalg til planlæggeren igen."
+      ]
     }
   },
   "figures": {

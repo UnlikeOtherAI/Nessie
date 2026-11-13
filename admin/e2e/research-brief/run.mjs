@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { walkDissertation } from './steps-dissertation.mjs'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -236,6 +237,13 @@ try {
   await walkLostNewBrief(lostAnswer, snap)
   const summaryStartQuery = 'at=' + encodeURIComponent('/channels/c?research=50000000-0000-4000-8000-000000000001')
     + '&start=lost-once&preserveDraft=1'
+  for (const width of [390, 1280]) {
+    const dissertationContext = await browser.newContext({ viewport: { width, height: 900 } })
+    await routeServer(dissertationContext)
+    const dissertation = await open(dissertationContext, summaryStartQuery.replace('&start=lost-once', ''))
+    await walkDissertation(dissertation)
+    await dissertationContext.close()
+  }
   await walkLostSummaryStart(await open(desktop, summaryStartQuery), snap)
   await lostAnswer.close()
   const reply = await open(desktop)
@@ -271,7 +279,7 @@ try {
     .getByRole('button', { name: 'View brief' }).click()
   const agentDialog = agentPage.getByTestId('research-brief-dialog')
   await agentDialog.getByText('An agent is agreeing this brief with DeepWater.', { exact: false }).waitFor()
-  assert.equal(await agentDialog.getByRole('button', { name: 'Start research' }).count(), 0)
+  assert.equal(await agentDialog.getByRole('button', { name: /^Start (full report|summary)$/ }).count(), 0)
   assert.equal(await agentDialog.getByRole('textbox').count(), 0, 'nobody types into an agent\'s brief')
   assert.equal(await agentDialog.getByRole('switch').count(), 0, 'an agent\'s research is never published')
   await agentDialog.getByText('An agent started this research, so it stays private', { exact: false }).waitFor()

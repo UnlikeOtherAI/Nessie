@@ -259,6 +259,22 @@
         "Agents follow the same access as people. An agent that is not allowed into a space cannot read what is in it, whoever asks.",
         "Connected AI apps such as ChatGPT and Claude can read and edit your documents as you. See <connect>Connect ChatGPT and Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Research with DeepWater",
+      "text": [
+        "Open <strong>Research</strong> beside the message box in a conversation or reply thread, or under <strong>Docs</strong>. If it is unavailable, follow the setup message; an organization owner or admin can enable it for the team."
+      ],
+      "steps": [
+        "Enter your question and background, then plan with DeepWater. Reply to the planner to refine the chapters. Check its proposals before starting.",
+        "Choose research depth, report detail and report language. Advanced settings cover search quality, source languages, recency and writing style. Depth controls research effort; report detail is not an exact word count. Changes are sent with your next reply or start.",
+        "Choose a full report or summary only, then start. The research card updates in the conversation. Open a saved summary while the full report continues. Open the result in Documents to inspect citations, or download the report and sources."
+      ],
+      "items": [
+        "Cancellation requests a stop; wait for confirmation. Stopped research cannot resume. Retry import saves an existing result again; it does not repeat the research. If access has changed, follow the message to start new research.",
+        "Your unstarted brief is private. Publishing on research.deepwater.live is off by default; enabling it makes the finished report public.",
+        "In Report detail, Dissertation selects exhaustive chapters with extended composition and evidence review. It may take longer, with no fixed length. Research depth stays separate. Summary only skips the final report, including Dissertation. Let DeepWater choose releases both report detail choices to the planner."
+      ]
     }
   },
   "figures": {
