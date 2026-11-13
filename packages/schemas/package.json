@@ -67,7 +67,8 @@
     "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/collaboration-presence.test.ts",
     "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
     "test:t3-session-foundation": "node --test --import tsx src/__tests__/t3-session-receipts.test.ts src/__tests__/t3-finite-read.test.ts",
-    "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts"
+    "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts",
+    "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"src/__tests__/deep-water-*.test.ts\""
   },
   "dependencies": {
     "@nessie/t3-session-source": "workspace:*",

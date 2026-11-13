@@ -294,7 +294,7 @@ export const DeepWaterBriefReplyRequestSchema = z
   .object({
     actionId: uuid,
     message: DeepWaterBriefMessageSchema,
-    baseRevision: z.number().int().nonnegative().optional(),
+    baseRevision: z.number().int().nonnegative().safe().optional(),
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
   })
@@ -312,7 +312,7 @@ export type DeepWaterBriefReplyRequest = z.infer<typeof DeepWaterBriefReplyReque
 export const StartDeepWaterBriefRequestSchema = z
   .object({
     actionId: uuid,
-    revision: z.number().int().nonnegative(),
+    revision: z.number().int().nonnegative().safe(),
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
     public: z.boolean().optional(),

@@ -30,7 +30,7 @@ export const ResearchRunBody = ({
       <ResearchRunOutcome meUserId={meUserId} onStartAgain={doorway.openNew} run={run} shownIn={shownIn} />
       <div>
         <button
-          className="admin-button admin-button-secondary admin-button-compact"
+          className="admin-button admin-button-secondary admin-button-compact min-h-11!"
           data-testid="research-brief-doorway"
           onClick={() => doorway.open(run)}
           type="button"

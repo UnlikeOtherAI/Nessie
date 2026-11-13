@@ -259,6 +259,22 @@
         "Leanann gníomhairí an rochtain chéanna le daoine. Ní féidir le gníomhaire nach ceadaítear isteach i spás an méid atá ann a léamh, cibé duine a iarrann.",
         "Is féidir le aipeanna AI ceangailte cosúil le ChatGPT agus Claude do dhoiciméid a léamh agus a chur in eagar mar thú féin. Féach <connect>Nasc ChatGPT agus Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Taighde le DeepWater",
+      "text": [
+        "Oscail <strong>Taighde</strong> in aice leis an mbosca teachtaireachta i gcomhrá nó i snáithe freagraí, nó faoi <strong>Doiciméid</strong>. Mura bhfuil sé ar fáil, lean na treoracha socraithe; is féidir le húinéir nó riarthóir na heagraíochta é a chumasú don fhoireann."
+      ],
+      "steps": [
+        "Cuir isteach do cheist agus an cúlra, ansin déan plean le DeepWater. Freagair an pleanálaí chun na caibidlí a shoiléiriú. Seiceáil na moltaí sula dtosaíonn tú.",
+        "Roghnaigh doimhneacht an taighde, leibhéal mionsonraí na gcaibidlí agus teanga na tuarascála. Sna hardsocruithe tá cáilíocht an chuardaigh, teangacha na bhfoinsí, úire agus stíl scríbhneoireachta. Socraíonn an doimhneacht an méid oibre taighde; ní socraíonn mionsonraí na gcaibidlí líon beacht focal. Seoltar athruithe leis an gcéad fhreagra eile nó nuair a thosaíonn tú.",
+        "Roghnaigh tuarascáil iomlán nó achoimre amháin agus tosaigh. Nuashonraítear an cárta taighde sa chomhrá. Is féidir achoimre shábháilte a oscailt agus an tuarascáil iomlán á hullmhú. Oscail an toradh i nDoiciméid chun na tagairtí a scrúdú, nó íoslódáil an tuarascáil agus na foinsí."
+      ],
+      "items": [
+        "Iarrann cealú go stopfaí an taighde; fan leis an deimhniú. Ní féidir taighde stoptha a atosú. Sábhálann athiarracht iompórtála toradh atá ann cheana arís; ní dhéanann sí an taighde arís. Má tá do rochtain athraithe, lean an teachtaireacht chun taighde nua a thosú.",
+        "Tá an t-iarratas nár tosaíodh fós príobháideach. Tá foilsiú ar research.deepwater.live múchta de réir réamhshocraithe; má chuireann tú ar siúl é, beidh an tuarascáil chríochnaithe poiblí.",
+        "I sonraí na tuarascála, roghnaíonn Tráchtas caibidlí cuimsitheacha le cumadóireacht leathnaithe agus athbhreithniú ar an bhfianaise. D’fhéadfadh sé níos mó ama a ghlacadh, gan fad seasta. Fanann doimhneacht an taighde neamhspleách. Fágann Achoimre amháin an tuarascáil deiridh ar lár, an tráchtas san áireamh. Tugann Lig do DeepWater roghnú an dá rogha sonraí ar ais don phleanálaí."
+      ]
     }
   },
   "figures": {

@@ -146,7 +146,7 @@ export type DeepWaterLedgerCallDeps = DeepWaterSourceDeps & {
   dispatchMcpTool?: typeof dispatchTool
 }
 
-const isUnavailable = (error: unknown): error is Error =>
+export const isDeepWaterTransportUnavailable = (error: unknown): error is Error =>
   error instanceof McpTimeoutError
   || error instanceof McpTransportError
   || error instanceof McpNotConnectedError
@@ -201,6 +201,8 @@ export const callDeepWaterLedgerTool = async (
     latencyMs: Date.now() - startedAt,
     operation: input.toolName,
     success,
+    deepWater: true,
+    toolCallId: input.toolCallId,
   })
   let result
   try {
@@ -212,7 +214,7 @@ export const callDeepWaterLedgerTool = async (
     })
   } catch (error) {
     await record(false)
-    if (isUnavailable(error)) return { outcome: 'unavailable', reason: error.message }
+    if (isDeepWaterTransportUnavailable(error)) return { outcome: 'unavailable', reason: error.message }
     throw error
   }
   await record(result.success)

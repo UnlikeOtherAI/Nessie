@@ -33,6 +33,7 @@ export type Person = 'requester' | 'colleague' | 'owner'
 
 export type BriefApiFixture = {
   prisma: PrismaClient
+  authority: Awaited<ReturnType<typeof createUoaWorkerAuthorityFixture>>
   app: FastifyInstance
   ids: Record<'organization' | 'project' | 'team' | 'channel' | 'thread' | 'connector' | Person, string>
   identity: { subject: string; organizationId: string; teamId: string; tokenVersion: number }
@@ -89,7 +90,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
       organizationId: organization.id,
       scopeId: team.id,
       scopeType: 'team',
-      discoveredTools: deepWaterBriefTools.map((tool) => ({ name: tool.name })),
+      discoveredTools: deepWaterBriefTools.map((tool) => ({ name: tool.name, inputSchema: tool.inputSchema ?? {} })),
     },
   })
   await prisma.productTeamEnablement.create({
@@ -154,6 +155,7 @@ const seed = async (): Promise<{ fixture: BriefApiFixture; cleanup: () => Promis
 
   const fixture: BriefApiFixture = {
     prisma,
+    authority,
     app,
     ids: {
       organization: organization.id, project: project.id, team: team.id, channel: channel.id,

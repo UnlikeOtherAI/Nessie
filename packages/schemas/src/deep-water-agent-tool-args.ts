@@ -1,16 +1,16 @@
 import { z } from 'zod'
 
 import {
-  DEEP_WATER_LANGUAGE_CODES,
   DeepWaterBriefContextSchema,
   DeepWaterBriefDepthSchema,
   DeepWaterBriefPillarsSchema,
   DeepWaterBriefRecencySchema,
   DeepWaterBriefTopicSchema,
   DeepWaterChapterDepthSchema,
-  DeepWaterLanguageCodeSchema,
+  DeepWaterReportLengthSchema,
   DeepWaterOutputLanguageSchema,
   DeepWaterSearchQualitySchema,
+  DeepWaterSourceLanguagesSchema,
   DeepWaterWritingStyleSchema,
   type DeepWaterBriefSettingsSeed,
 } from './deep-water-brief-vocabulary.js'
@@ -28,8 +28,9 @@ const WireSeedSettingsSchema = z
   .object({
     depth: DeepWaterBriefDepthSchema.optional(),
     chapter_depth: DeepWaterChapterDepthSchema.optional(),
+    report_length: DeepWaterReportLengthSchema.optional(),
     search_quality: DeepWaterSearchQualitySchema.optional(),
-    languages: z.array(DeepWaterLanguageCodeSchema).max(DEEP_WATER_LANGUAGE_CODES.length).optional(),
+    languages: DeepWaterSourceLanguagesSchema.optional(),
     output_language: DeepWaterOutputLanguageSchema.optional(),
     recency: DeepWaterBriefRecencySchema.optional(),
     writing_style: DeepWaterWritingStyleSchema.optional(),
@@ -38,6 +39,7 @@ const WireSeedSettingsSchema = z
 
 const toSeed = (wire: z.infer<typeof WireSeedSettingsSchema>): DeepWaterBriefSettingsSeed => ({
   ...(wire.depth !== undefined ? { depth: wire.depth } : {}),
+  ...(wire.report_length !== undefined ? { reportLength: wire.report_length } : {}),
   ...(wire.chapter_depth !== undefined ? { chapterDepth: wire.chapter_depth } : {}),
   ...(wire.search_quality !== undefined ? { searchQuality: wire.search_quality } : {}),
   ...(wire.languages !== undefined ? { languages: wire.languages } : {}),

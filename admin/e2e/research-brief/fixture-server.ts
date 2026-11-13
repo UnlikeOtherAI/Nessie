@@ -146,7 +146,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     if (route === '/api/users') {
       return [{ displayName: 'Ondřej Rafaj', id: ME }, { displayName: 'Jana Nováková', id: JANA }]
     }
-    if (route === '/api/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', status: 'idle' }]
+    if (route === '/api/agents') return [{ id: PA_AGENT, name: 'Personal Assistant', role: 'Personal Assistant', channelIds: [], status: 'idle' }]
     if (route === '/api/personal-assistant') return null
     const match = new RegExp(`^${RUNS}/([^/]+)(/brief|/artifacts/report)?$`).exec(route)
     if (match) {
@@ -322,6 +322,11 @@ export const createFixtureServer = (queryClient: QueryClient) => {
       if (view) runs.set(id, { ...view, cancelFailure: { code: 'unavailable', message: CANCEL_UNREACHED } })
       announce(id)
     },
+    plannerSettings: (id: string, settings: Partial<NonNullable<DeepWaterBriefView['settings']>>) => {
+      updateBrief(id, (brief) => ({ ...brief, revision: (brief.revision ?? 0) + 1,
+        settings: { ...brief.settings!, ...settings } }))
+      announce(id)
+    },
     conflictNext: () => {
       store.conflictNext = true
     },
@@ -349,7 +354,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     },
     plannerAnswers: (id: string) => {
       const reply = calls.filter((call) => call.method === 'POST' && call.path.endsWith(`${id}/messages`)).at(-1)
-      const body = (reply?.body ?? {}) as { message?: string; pillars?: string[]; settings?: object }
+      const body = (reply?.body ?? {}) as { message?: string; pillars?: string[]; settings?: import('@nessie/schemas').DeepWaterBriefSettingsEdit }
       updateBrief(id, (brief) => ({
         ...answeredBrief(brief, String(body.message), { pillars: body.pillars, settings: body.settings }),
         viewer: { ...brief.viewer, canEdit: true, canStart: true },

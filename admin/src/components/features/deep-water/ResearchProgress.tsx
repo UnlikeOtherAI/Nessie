@@ -22,20 +22,23 @@ export const ResearchProgress = ({ run, summaryAction, reportAction }: {
 }) => {
   const { t } = useTranslation('deepWater')
   const { progress } = run
+  const hasStages = Boolean(run.stages?.length)
+  const live = !isResearchFinished(run.status)
   const elapsed = useElapsed(isResearchFinished(run.status) ? null : run.startedAt)
   const facts = [sourcesFoundLabel(progress?.sourcesFound ?? null), elapsed ? t('progress.runningFor', { time: elapsed }) : null]
     .filter((fact): fact is string => fact !== null)
-  if (!run.stages && !progress && facts.length === 0) return null
+  if (!hasStages && !progress && facts.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5" data-phase={progress?.phase ?? 'unknown'} data-testid="research-progress">
-      {run.stages ? (
+      {hasStages && run.stages ? (
         <ResearchStages stages={run.stages.filter((stage) => run.outputTier !== 'summary' || stage.id !== 'final_report')
           .map((stage) => ({ ...stage, label: t(`stages.labels.${stage.id}`), stateLabel: t(`stages.states.${stage.state}`),
             action: stage.id === 'summary' ? summaryAction : stage.id === 'final_report' ? reportAction : null }))} />
-      ) : progress ? (
+      ) : null}
+      {live && progress ? (
         <>
-          <p className="text-sm font-semibold text-[color:var(--tx)]">{progressHeadline(progress.phase)}</p>
-          <p className="text-sm text-[color:var(--tx2)]">{progress.note}</p>
+          {!hasStages ? <p className="text-sm font-semibold text-[color:var(--tx)]">{progressHeadline(progress.phase)}</p> : null}
+          <p aria-live="polite" aria-atomic="true" className="break-words text-sm text-[color:var(--tx2)]">{progress.note}</p>
           {progress.percent !== null ? (
             <div className="flex items-center gap-2">
               <span
@@ -47,7 +50,7 @@ export const ResearchProgress = ({ run, summaryAction, reportAction }: {
                 role="progressbar"
               >
                 <span
-                  className="block h-full bg-[color:var(--accent)] transition-[width] duration-500"
+                  className="block h-full bg-[color:var(--accent)] transition-[width] duration-500 motion-reduce:transition-none"
                   style={{ width: `${progress.percent}%` }}
                 />
               </span>

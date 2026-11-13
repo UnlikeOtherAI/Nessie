@@ -259,6 +259,22 @@
         "Agenten folgen denselben Zugriffsregeln wie Personen. Ein Agent, der in einen Bereich nicht hineindarf, kann dessen Inhalt nicht lesen, wer auch immer fragt.",
         "Verbundene KI-Apps wie ChatGPT und Claude können Ihre Dokumente in Ihrem Namen lesen und bearbeiten. Siehe <connect>ChatGPT und Claude verbinden</connect>."
       ]
+    },
+    "research": {
+      "title": "Recherche mit DeepWater",
+      "text": [
+        "Öffnen Sie <strong>Recherche</strong> neben dem Nachrichtenfeld eines Gesprächs oder Antwortverlaufs oder unter <strong>Dokumente</strong>. Ist sie nicht verfügbar, folgen Sie den Einrichtungshinweisen; Organisationsinhaber oder Administratoren können sie für das Team aktivieren."
+      ],
+      "steps": [
+        "Geben Sie Ihre Frage und Hintergrundinformationen ein und planen Sie mit DeepWater. Präzisieren Sie die Kapitel im Austausch mit dem Planer. Prüfen Sie seine Vorschläge vor dem Start.",
+        "Wählen Sie Recherchetiefe, Kapiteldetail und Berichtssprache. Die erweiterten Einstellungen enthalten Suchqualität, Quellensprachen, Aktualität und Schreibstil. Die Tiefe bestimmt den Rechercheaufwand; Kapiteldetail legt keine genaue Wortzahl fest. Änderungen werden mit Ihrer nächsten Antwort oder beim Start gesendet.",
+        "Wählen Sie einen vollständigen Bericht oder nur eine Zusammenfassung und starten Sie. Die Recherchekarte im Gespräch wird aktualisiert. Eine gespeicherte Zusammenfassung lässt sich öffnen, während der vollständige Bericht entsteht. Öffnen Sie das Ergebnis in Dokumente, um Belege zu prüfen, oder laden Sie Bericht und Quellen herunter."
+      ],
+      "items": [
+        "Der Abbruch fordert einen Stopp an; warten Sie auf die Bestätigung. Gestoppte Recherchen lassen sich nicht fortsetzen. Ein erneuter Import speichert ein vorhandenes Ergebnis erneut, ohne die Recherche zu wiederholen. Hat sich Ihr Zugriff geändert, folgen Sie dem Hinweis zum Start einer neuen Recherche.",
+        "Ihr noch nicht gestarteter Rechercheauftrag ist privat. Die Veröffentlichung auf research.deepwater.live ist standardmäßig ausgeschaltet; wenn Sie sie einschalten, wird der fertige Bericht öffentlich.",
+        "Unter Berichtsdetail wählt Dissertation erschöpfende Kapitel mit ausführlicherer Ausarbeitung und Prüfung der Belege. Das kann länger dauern; eine feste Länge gibt es nicht. Die Recherchetiefe bleibt unabhängig. Nur Zusammenfassung überspringt den Abschlussbericht, auch bei Dissertation. Mit DeepWater entscheiden lassen überlassen Sie beide Detaileinstellungen wieder dem Planer."
+      ]
     }
   },
   "figures": {

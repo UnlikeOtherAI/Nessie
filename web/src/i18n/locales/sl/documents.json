@@ -259,6 +259,22 @@
         "Agenti sledijo enakemu dostopu kot ljudje. Agent, ki ne sme v prostor, ne more brati, kar je v njem, ne glede na to, kdo vpraša.",
         "Povezane aplikacije z UI, kot sta ChatGPT in Claude, lahko berejo in urejajo vaše dokumente kot vi. Glejte <connect>Povežite ChatGPT in Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Raziskovanje z DeepWater",
+      "text": [
+        "Odprite <strong>Raziskovanje</strong> ob polju za sporočilo v pogovoru ali niti odgovorov ali v <strong>Dokumentih</strong>. Če ni na voljo, sledite navodilom za nastavitev; lastnik ali skrbnik organizacije ga lahko omogoči za ekipo."
+      ],
+      "steps": [
+        "Vnesite vprašanje in ozadje ter začnite načrtovati z DeepWater. Z odgovori načrtovalcu izpopolnite poglavja. Pred začetkom preverite njegove predloge.",
+        "Izberite globino raziskave, podrobnost poglavij in jezik poročila. Napredne nastavitve vključujejo kakovost iskanja, jezike virov, aktualnost in slog pisanja. Globina določa obseg raziskovalnega dela; podrobnost poglavij ne določa natančnega števila besed. Spremembe se pošljejo z naslednjim odgovorom ali ob začetku.",
+        "Izberite celotno poročilo ali samo povzetek in začnite. Kartica se posodablja v pogovoru. Shranjeni povzetek lahko odprete, medtem ko nastaja celotno poročilo. Rezultat odprite v Dokumentih in preverite navedbe ali prenesite poročilo in vire."
+      ],
+      "items": [
+        "Preklic pošlje zahtevo za ustavitev; počakajte na potrditev. Ustavljene raziskave ni mogoče nadaljevati. Ponovni uvoz znova shrani obstoječi rezultat, ne da bi ponovil raziskavo. Če se je dostop spremenil, sledite navodilom za novo raziskavo.",
+        "Še nezačeto naročilo raziskave je zasebno. Objava na research.deepwater.live je privzeto izklopljena; z vklopom postane končano poročilo javno.",
+        "Pri podrobnosti poročila Disertacija izbere izčrpna poglavja z obsežnejšim pisanjem in pregledom dokazov. Lahko traja dlje, brez določene dolžine. Globina raziskave ostaja neodvisna. Samo povzetek preskoči končno poročilo, tudi disertacijo. Naj izbere DeepWater vrne obe nastavitvi podrobnosti načrtovalcu."
+      ]
     }
   },
   "figures": {

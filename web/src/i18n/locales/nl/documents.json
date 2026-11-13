@@ -259,6 +259,22 @@
         "Agents volgen dezelfde toegang als personen. Een agent die niet in een ruimte mag, kan wat erin staat niet lezen, wie er ook vraagt.",
         "Verbonden AI-apps zoals ChatGPT en Claude kunnen je documenten als jou lezen en bewerken. Zie <connect>ChatGPT en Claude koppelen</connect>."
       ]
+    },
+    "research": {
+      "title": "Onderzoek met DeepWater",
+      "text": [
+        "Open <strong>Onderzoek</strong> naast het berichtveld in een gesprek of antwoordthread, of onder <strong>Documenten</strong>. Is het niet beschikbaar, volg dan de instelinstructies; een organisatie-eigenaar of beheerder kan het voor het team inschakelen."
+      ],
+      "steps": [
+        "Voer je vraag en achtergrond in en maak een plan met DeepWater. Beantwoord de planner om de hoofdstukken te verfijnen. Controleer de voorstellen voordat je begint.",
+        "Kies de onderzoeksdiepte, het detailniveau van de hoofdstukken en de rapporttaal. Geavanceerde instellingen omvatten zoekkwaliteit, brontalen, actualiteit en schrijfstijl. Diepte bepaalt de onderzoeksinspanning; hoofdstukdetail is geen exact aantal woorden. Wijzigingen worden met je volgende antwoord of bij het starten verzonden.",
+        "Kies een volledig rapport of alleen een samenvatting en start. De onderzoekskaart wordt in het gesprek bijgewerkt. Je kunt een opgeslagen samenvatting openen terwijl het volledige rapport wordt gemaakt. Open het resultaat in Documenten om bronverwijzingen te bekijken, of download het rapport en de bronnen."
+      ],
+      "items": [
+        "Annuleren vraagt om een stop; wacht op bevestiging. Gestopt onderzoek kan niet worden hervat. Opnieuw importeren slaat een bestaand resultaat opnieuw op, zonder het onderzoek te herhalen. Is je toegang gewijzigd, volg dan de instructies om nieuw onderzoek te starten.",
+        "Je nog niet gestarte onderzoeksopdracht is privé. Publicatie op research.deepwater.live staat standaard uit; inschakelen maakt het voltooide rapport openbaar.",
+        "Bij rapportdetail kiest Proefschrift voor uitputtende hoofdstukken met uitgebreidere uitwerking en beoordeling van het bewijsmateriaal. Dat kan langer duren; de lengte staat niet vast. De onderzoeksdiepte blijft onafhankelijk. Alleen samenvatting slaat het eindrapport over, ook het proefschrift. Laat DeepWater kiezen geeft beide detailinstellingen terug aan de planner."
+      ]
     }
   },
   "figures": {

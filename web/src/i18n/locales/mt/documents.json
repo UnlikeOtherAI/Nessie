@@ -259,6 +259,22 @@
         "L-aġenti jsegwu l-istess aċċess bħall-persuni. Aġent li m’huwiex permess fi spazju ma jistax jaqra dak li hemm fih, min jitolbu.",
         "Apps konnessi tal-IA bħal ChatGPT u Claude jistgħu jaqraw u jeditjaw id-dokumenti tiegħek bħalek. Ara <connect>Konnettja ChatGPT u Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Riċerka ma’ DeepWater",
+      "text": [
+        "Iftaħ <strong>Riċerka</strong> ħdejn il-kaxxa tal-messaġġ f’konverżazzjoni jew ħajta ta’ tweġibiet, jew taħt <strong>Dokumenti</strong>. Jekk mhix disponibbli, segwi l-istruzzjonijiet tas-setup; sid jew amministratur tal-organizzazzjoni jista’ jattivaha għat-tim."
+      ],
+      "steps": [
+        "Daħħal il-mistoqsija u l-kuntest, imbagħad ippjana ma’ DeepWater. Wieġeb lill-pjanifikatur biex tirfina l-kapitli. Iċċekkja l-proposti qabel tibda.",
+        "Agħżel il-fond tar-riċerka, id-dettall tal-kapitli u l-lingwa tar-rapport. Is-settings avvanzati jinkludu l-kwalità tat-tiftix, il-lingwi tas-sorsi, kemm huma reċenti u l-istil tal-kitba. Il-fond jiddetermina l-isforz tar-riċerka; id-dettall tal-kapitli ma jfissirx għadd eżatt ta’ kliem. Il-bidliet jintbagħtu mat-tweġiba li jmiss jew meta tibda.",
+        "Agħżel rapport sħiħ jew sommarju biss u ibda. Il-karta tar-riċerka tiġi aġġornata fil-konverżazzjoni. Tista’ tiftaħ sommarju ssejvjat waqt li jitħejja r-rapport sħiħ. Iftaħ ir-riżultat f’Dokumenti biex teżamina ċ-ċitazzjonijiet, jew niżżel ir-rapport u s-sorsi."
+      ],
+      "items": [
+        "Il-kanċellazzjoni titlob waqfien; stenna l-konferma. Riċerka mwaqqfa ma tistax titkompla. Tentattiv ieħor ta’ importazzjoni jerġa’ jsalva riżultat eżistenti mingħajr ma jirrepeti r-riċerka. Jekk l-aċċess inbidel, segwi l-messaġġ biex tibda riċerka ġdida.",
+        "It-talba li għadha ma bdietx hija privata. Il-pubblikazzjoni fuq research.deepwater.live hija mitfija b’mod awtomatiku; jekk tixgħelha, ir-rapport lest isir pubbliku.",
+        "Fid-dettall tar-rapport, Dissertazzjoni tagħżel kapitli eżawrjenti b’kitba aktar estensiva u reviżjoni tal-evidenza. Tista’ tieħu aktar ħin, mingħajr tul fiss. Il-profondità tar-riċerka tibqa’ separata. Sommarju biss jaqbeż ir-rapport finali, inkluża d-dissertazzjoni. Ħalli lil DeepWater jagħżel jirritorna ż-żewġ għażliet tad-dettall lill-pjanifikatur."
+      ]
     }
   },
   "figures": {

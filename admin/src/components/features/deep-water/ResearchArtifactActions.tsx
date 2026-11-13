@@ -8,6 +8,7 @@ import {
   downloadResearchArtifact,
   fetchResearchReportMarkdown,
 } from '../../../facades/deep-water/artifacts'
+import { researchWebUrl } from '../../../lib/research-report'
 import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -29,15 +30,16 @@ type CopyState =
   | { kind: 'manual'; markdown: string }
   | { kind: 'failed' }
 
-const buttonClass = 'admin-button admin-button-secondary admin-button-compact gap-1.5'
+const buttonClass = 'admin-button admin-button-secondary admin-button-compact min-h-11! gap-1.5'
 
 export const hasResearchArtifacts = (run: DeepWaterResearchRunView): boolean =>
-  Boolean(run.artifacts?.report || run.artifacts?.sources || run.publicUrl)
+  Boolean(run.artifacts?.report || run.artifacts?.sources || researchWebUrl(run.publicUrl))
 
 export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView }) => {
   const { t } = useTranslation('deepWater')
   const api = useApiClient()
   const { token } = useAuthSession()
+  const publicUrl = researchWebUrl(run.publicUrl)
   const [copy, setCopy] = useState<CopyState>({ kind: 'idle' })
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
@@ -70,9 +72,9 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
   }
 
   const openPublic = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!run.publicUrl || !usesExternalUrlShell()) return
+    if (!publicUrl || !usesExternalUrlShell()) return
     event.preventDefault()
-    void openExternalUrl(run.publicUrl)
+    void openExternalUrl(publicUrl)
   }
 
   return (
@@ -101,10 +103,10 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
             {copy.kind === 'copied' ? t('artifacts.copied') : copy.kind === 'copying' ? t('artifacts.copying') : t('artifacts.copyMarkdown')}
           </button>
         ) : null}
-        {run.publicUrl ? (
+        {publicUrl ? (
           <a
             className={buttonClass}
-            href={run.publicUrl}
+            href={publicUrl}
             onClick={openPublic}
             rel="noopener noreferrer"
             target="_blank"
@@ -154,7 +156,7 @@ const ManualCopy = ({ markdown, onDone }: { markdown: string; onDone: () => void
         value={markdown}
       />
       <div>
-        <button className="admin-button admin-button-secondary admin-button-compact" onClick={onDone} type="button">
+        <button className="admin-button admin-button-secondary admin-button-compact min-h-11!" onClick={onDone} type="button">
           {t('common.done')}
         </button>
       </div>

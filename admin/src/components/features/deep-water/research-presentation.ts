@@ -184,7 +184,8 @@ export const WRITING_STYLE_OPTIONS = [
 ] as const
 
 export const SETTING_LABEL = {
-  chapterDepth: 'Chapter detail',
+  chapterDepth: 'Report detail',
+  reportLength: 'Report composition',
   depth: 'How thorough',
   languages: 'Source languages',
   outputLanguage: 'Report language',

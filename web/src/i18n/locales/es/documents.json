@@ -259,6 +259,22 @@
         "Los agentes siguen el mismo acceso que las personas. Un agente que no puede entrar en un espacio no puede leer lo que hay en él, pida quien lo pida.",
         "Las aplicaciones de IA conectadas, como ChatGPT y Claude, pueden leer y editar tus documentos como si fueras tú. Consulta <connect>Conectar ChatGPT y Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Investigar con DeepWater",
+      "text": [
+        "Abre <strong>Investigación</strong> junto al cuadro de mensaje de una conversación o hilo de respuestas, o en <strong>Documentos</strong>. Si no está disponible, sigue las instrucciones de configuración; un propietario o administrador de la organización puede activarla para el equipo."
+      ],
+      "steps": [
+        "Introduce tu pregunta y el contexto y planifica con DeepWater. Responde al planificador para concretar los capítulos. Revisa sus propuestas antes de empezar.",
+        "Elige la profundidad de investigación, el detalle de los capítulos y el idioma del informe. Los ajustes avanzados incluyen calidad de búsqueda, idiomas de las fuentes, antigüedad y estilo de escritura. La profundidad determina el esfuerzo de investigación; el detalle de los capítulos no fija un número exacto de palabras. Los cambios se envían con tu siguiente respuesta o al iniciar.",
+        "Elige un informe completo o solo un resumen e inicia la investigación. La tarjeta se actualiza en la conversación. Puedes abrir un resumen guardado mientras se redacta el informe completo. Abre el resultado en Documentos para revisar las citas, o descarga el informe y las fuentes."
+      ],
+      "items": [
+        "Cancelar solicita que se detenga; espera la confirmación. Una investigación detenida no se puede reanudar. Reintentar la importación vuelve a guardar un resultado existente, sin repetir la investigación. Si ha cambiado tu acceso, sigue las instrucciones para iniciar una nueva investigación.",
+        "Tu encargo sin iniciar es privado. La publicación en research.deepwater.live está desactivada por defecto; activarla hace público el informe terminado.",
+        "En Detalle del informe, Disertación selecciona capítulos exhaustivos con una redacción más extensa y revisión de las pruebas. Puede tardar más y no tiene una extensión fija. La profundidad de investigación sigue siendo independiente. Solo resumen omite el informe final, incluso con Disertación. Dejar que DeepWater elija devuelve ambas opciones de detalle al planificador."
+      ]
     }
   },
   "figures": {
