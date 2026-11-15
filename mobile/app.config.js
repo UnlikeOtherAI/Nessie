@@ -5,6 +5,7 @@ module.exports = ({ config }) => ({
   plugins: [
     ...config.plugins,
     './plugins/with-dictation-keyboard',
+    './plugins/with-dictation-history',
     ['@sentry/react-native/expo', {
       organization: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,

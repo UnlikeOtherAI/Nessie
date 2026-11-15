@@ -1,5 +1,5 @@
 // Controlled bridge: rendered UI coverage, not physical microphone/OS acceptance.
-// Notes, Dictionary and Models are offered by this fixture only; no native build reports them yet.
+// Fixture state is controlled; real native Notes, Dictionary and Models require separate acceptance.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFile, mkdir } from 'node:fs/promises'

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AppState, Button, Linking, Modal, PermissionsAndroid, Platform, ScrollView, StyleSheet,
-  Switch, Text, TextInput, View } from 'react-native'
+import { AppState, Linking, Modal, PermissionsAndroid, Platform, ScrollView, StyleSheet,
+  Switch, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { phoneKeyboard, type KeyboardStatus } from '../../modules/nessie-phone-keyboard'
 import { dictationMicrophone } from '../../modules/nessie-dictation'
@@ -8,6 +8,7 @@ import { DictationCapture } from '../lib/dictation-capture'
 import { localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from './phone-keyboard-strings.json'
+import { DictationButton as Button, DictationText as Text, useDictationColours } from './DictationSurface'
 
 export const PhoneKeyboardDoorway = ({ locale, disabled }: { locale: keyof typeof strings; disabled: boolean }) => {
   const [open, setOpen] = useState(false)
@@ -16,6 +17,7 @@ export const PhoneKeyboardDoorway = ({ locale, disabled }: { locale: keyof typeo
 }
 const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close: () => void }) => {
   const t = strings[locale]
+  const colours = useDictationColours()
   const [status, setStatus] = useState<KeyboardStatus | null>(null)
   const [model, setModel] = useState<DictationStatus | null>(null)
   const [confirmedFor, setConfirmedFor] = useState<number | null>(null)
@@ -112,7 +114,7 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
     generation.current++; void capture.cancel().catch(() => undefined)
     void phoneKeyboard?.stop().catch(() => undefined); close()
   }
-  return <Modal onRequestClose={dismiss}><SafeAreaView style={styles.safe}>
+  return <Modal onRequestClose={dismiss}><SafeAreaView style={[styles.safe, { backgroundColor: colours.background }]}>
     <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>{t.title}</Text><Button title={t.close} onPress={dismiss} />
       {!supported ? <Text>{t.ios}</Text> : <>
@@ -140,7 +142,7 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
           {status.capsLock === true ? <Text accessibilityRole="alert">{t.caps}</Text> : null}
         </> : null}
         <Text>{t.limits}</Text>
-        <TextInput style={styles.input} multiline value={draft}
+        <TextInput style={[styles.input, { color: colours.text, borderColor: colours.line, backgroundColor: colours.card }]} placeholderTextColor={colours.muted} multiline value={draft}
           onChangeText={(text) => { setDraft(text); setSent(false) }}
           accessibilityLabel={t.preview} placeholder={t.preview} editable={!sending && !busy} maxLength={2000} />
         {draft && !validText ? <Text accessibilityRole="alert">{t.invalid}</Text> : null}
@@ -159,7 +161,7 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
     </ScrollView></SafeAreaView></Modal>
 }
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fff' }, body: { padding: 24, gap: 16 },
+  safe: { flex: 1 }, body: { padding: 24, gap: 16, maxWidth: 700, width: '100%', alignSelf: 'center' },
   title: { fontSize: 24, fontWeight: '600' }, row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   flex: { flex: 1 }, input: { borderWidth: 1, borderColor: '#777', borderRadius: 8, minHeight: 100, padding: 12 },
 })

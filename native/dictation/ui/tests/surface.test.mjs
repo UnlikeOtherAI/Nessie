@@ -137,7 +137,8 @@ test('history search and date groups keep text safe; clipboard feedback expires 
 test('the shortcut is recorded from the keys; incomplete or refused ones keep the saved keys', async () => {
   const { element, state, refresh, calls, rejectShortcut } = fixture()
   await refresh()
-  element('editShortcut').onclick()
+  await element('editShortcut').onclick()
+  assert.equal(calls.includes('shortcutCapture'), true)
   assert.equal(element('settingsPage').hidden, false)
   assert.equal(element('shortcut').hidden, false)
   // Modifiers alone, and Shift with a letter, are ordinary typing rather than a shortcut.
@@ -157,8 +158,8 @@ test('the shortcut is recorded from the keys; incomplete or refused ones keep th
   assert.equal(element('shortcutShown').children.map(key => key.textContent).join(' '), 'Ctrl Alt K')
   assert.equal(element('shortcut').hidden, true)
   assert.equal(element('toast').textContent, translations.en[123])
-  element('shortcutChange').onclick()
-  element('shortcut').onkeydown(chord('Escape'))
+  await element('shortcutChange').onclick()
+  await element('shortcut').onkeydown(chord('Escape'))
   assert.equal(element('shortcut').hidden, true)
   element('settingsNav').onclick(); element('sharingTab').onclick()
   element('token').textContent = 'fixture-secret'

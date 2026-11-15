@@ -21,14 +21,14 @@ export const packageScopeForFiles = (files, readFile) => {
     packages.add('@nessie/mobile')
   }
   // Mobile also imports the model manifest and both shared native UI catalogues.
-  if (files.some(file => ['native/dictation/model.json', 'native/dictation/ui/strings.json',
+  if (files.some(file => ['native/dictation/catalog.json', 'native/dictation/ui/strings.json',
     'native/dictation/ui/mobile-strings.json'].includes(file))) packages.add('@nessie/mobile')
   // The account-free entry imports these files from the Nessie mobile package.
   // Keep its selection aligned with the external typecheck inputs in turbo.json.
   if (ownsPackage('native/dictation-mobile') && files.some(file => file.startsWith('native/dictation/')
     || file.startsWith('mobile/modules/nessie-dictation/') || file.startsWith('mobile/src/i18n/locales/')
     || ['mobile/metro-dictation.js', 'mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
-      'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
+      'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-catalogue.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
       'mobile/plugins/with-dictation-keyboard.js', 'mobile/plugins/with-android-gradle-version.js',
       'mobile/plugins/with-android-release-signing.js'].includes(file))) {
     packages.add('@nessie/dictation-mobile')

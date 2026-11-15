@@ -1,4 +1,5 @@
 #include "nessie_dictation_dispatch.h"
+#include "storage.hpp"
 #include <charconv>
 #include <cstring>
 #include <string>
@@ -30,7 +31,14 @@ extern "C" char *nd_request(nd_core *core, const char *action, const char *value
     } else if (command == "complete" || command == "cancel") {
         nd_session session = 0;
         if (!number(token, session) || !session) return nullptr;
-        ok = command == "complete" ? nd_complete(core, session, value) : nd_cancel(core, session);
+        if (command == "complete") {
+            char *corrected = nd_complete_transcript(core, session, value);
+            if (!corrected) return nullptr;
+            const std::string json = "{\"transcript\":" + nd::quote(corrected) + "}";
+            nd_free(corrected);
+            return nd_copy_text(json.c_str());
+        }
+        ok = nd_cancel(core, session);
     }
     return ok ? nd_copy_text("{}") : nullptr;
 }

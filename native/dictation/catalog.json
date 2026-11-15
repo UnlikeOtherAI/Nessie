@@ -1,0 +1,3376 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-11-15T11:26:30.042Z",
+  "source": "https://raw.githubusercontent.com/handy-computer/models/main/packages/models/catalog.json",
+  "benchmarks": {
+    "quant": "Q8_0",
+    "accuracy": {
+      "dataset": "fleurs",
+      "split": "test"
+    },
+    "speed": {
+      "accelerated": {
+        "machine": "ryzen-4750u",
+        "backend": "vulkan"
+      },
+      "cpu": {
+        "machine": "ryzen-4750u",
+        "backend": "cpu"
+      }
+    }
+  },
+  "defaultModel": "parakeet-unified-en-0.6b",
+  "models": [
+    {
+      "id": "parakeet-unified-en-0.6b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.1867088607594936,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "7e948f21b7bdbac698d3318db9d350f1096f3b6c",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 731357568,
+              "sha256": "4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795",
+              "url": "https://downloads.nessie.works/models/speech/4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795/model.gguf"
+            }
+          ]
+        },
+        "sherpa-onnx": {
+          "id": "local-english-v1",
+          "upstream": "nvidia/parakeet-unified-en-0.6b",
+          "revision": "8c3a10fb13408c7a7054f6898958bf1c64a8d6c7",
+          "minimumMemoryBytes": 8589934592,
+          "requiredFreeBytes": 2147483648,
+          "files": [
+            {
+              "name": "decoder.int8.onnx",
+              "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/decoder.int8.onnx",
+              "bytes": 7257753,
+              "sha256": "a5e223392c90e75f8144cdb5eb95af7625db389e39edef2bd1a9c872b3298fe6"
+            },
+            {
+              "name": "encoder.int8.onnx",
+              "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/encoder.int8.onnx",
+              "bytes": 654040552,
+              "sha256": "6716910b7a0833997fec7a410494c995d70124001a0e9b66d6370d6aced577e0"
+            },
+            {
+              "name": "joiner.int8.onnx",
+              "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/joiner.int8.onnx",
+              "bytes": 1735860,
+              "sha256": "869f43f7d24595c55581ad3bf249a935fb8a71389fbdaa7504b9f46f93140f8a"
+            },
+            {
+              "name": "tokens.txt",
+              "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/tokens.txt",
+              "bytes": 8952,
+              "sha256": "dc0b4584ab2e4ddbf888425c076c61b736e7356a015250db7d307e6f1a8188ff"
+            },
+            {
+              "name": "LICENSE.pdf",
+              "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/LICENSE.pdf",
+              "bytes": 79005,
+              "sha256": "4d2fb590aa9b30c47f2058bff17291df7fa2aa0c1bd775a20703da9bb267cfab"
+            },
+            {
+              "name": "Notice.txt",
+              "url": "https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/Notice.txt",
+              "bytes": 367,
+              "sha256": "b6159133951146f2a83c88a971d329088d60ea0c2e9d1e4fdda9dbaa1eb04d17"
+            }
+          ],
+          "runtime": "sherpa-onnx",
+          "format": "onnx"
+        }
+      }
+    },
+    {
+      "id": "canary-180m-flash",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en",
+        "de",
+        "es",
+        "fr"
+      ],
+      "grades": {
+        "en": "B+",
+        "de": "B",
+        "es": "B",
+        "fr": "B-"
+      },
+      "secondsPer30s": 0.9067553271875473,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "46b86384d1db59108d6e060a0fc00924cb58499f",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 218447648,
+              "sha256": "f942ab746040b531a29ab78ca3afc8dc9564efd8e4c942b5541e53644be9c408",
+              "url": "https://downloads.nessie.works/models/speech/f942ab746040b531a29ab78ca3afc8dc9564efd8e4c942b5541e53644be9c408/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cohere-transcribe-03-2026",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "el",
+        "ar",
+        "ja",
+        "zh",
+        "vi",
+        "ko"
+      ],
+      "grades": {
+        "en": "B+",
+        "fr": "B+",
+        "de": "B+",
+        "es": "A-",
+        "it": "A",
+        "pt": "B+",
+        "nl": "B",
+        "pl": "B+",
+        "el": "B-",
+        "ar": "C",
+        "ja": "B+",
+        "zh": "C+",
+        "vi": "B",
+        "ko": "B"
+      },
+      "secondsPer30s": 3.7059913526868433,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "dfa4adebb64f3076b7b6b90b721275cc069cb421",
+          "minimumMemoryBytes": 9663676416,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2410655232,
+              "sha256": "931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e",
+              "url": "https://downloads.nessie.works/models/speech/931916663432fd895423a4291a8400221802b288967ca2d435fc5e3141c9e71e/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-medium",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "D",
+        "as": "F",
+        "az": "F",
+        "be": "F",
+        "bg": "D",
+        "bn": "F",
+        "bs": "D",
+        "ca": "B-",
+        "cs": "D",
+        "cy": "F",
+        "da": "D",
+        "de": "B+",
+        "el": "D",
+        "en": "A-",
+        "es": "A",
+        "et": "F",
+        "fa": "F",
+        "fi": "C",
+        "fr": "B-",
+        "gl": "D",
+        "gu": "F",
+        "ha": "F",
+        "he": "F",
+        "hi": "D",
+        "hr": "D",
+        "hu": "D",
+        "hy": "F",
+        "id": "C+",
+        "is": "F",
+        "it": "A-",
+        "ja": "B",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "B+",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "F",
+        "lv": "F",
+        "mi": "F",
+        "mk": "D",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "C",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "C+",
+        "no": "C",
+        "oc": "F",
+        "pa": "F",
+        "pl": "B-",
+        "ps": "F",
+        "pt": "B+",
+        "ro": "D",
+        "ru": "B",
+        "sd": "F",
+        "sk": "C-",
+        "sl": "F",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "C+",
+        "sw": "F",
+        "ta": "D",
+        "te": "F",
+        "tg": "F",
+        "th": "C-",
+        "tl": "C-",
+        "tr": "B-",
+        "uk": "C+",
+        "ur": "D",
+        "uz": "F",
+        "vi": "C",
+        "yo": "F",
+        "zh": "C"
+      },
+      "secondsPer30s": 7.343941248470013,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "ec78f06fded51aa82cde751678b78f76f78c8b7f",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 831538144,
+              "sha256": "09e6a65e7de377aa5b10bae24608bc6f8ca2ed04b3993ef10d4a02bcd9a82adf",
+              "url": "https://downloads.nessie.works/models/speech/09e6a65e7de377aa5b10bae24608bc6f8ca2ed04b3993ef10d4a02bcd9a82adf/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Voxtral-Mini-4B-Realtime-2602",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "ru",
+        "zh",
+        "ja",
+        "it",
+        "pt",
+        "nl",
+        "ar",
+        "hi",
+        "ko"
+      ],
+      "grades": {
+        "en": "B+",
+        "fr": "B+",
+        "es": "A+",
+        "de": "A-",
+        "ru": "B+",
+        "zh": "C+",
+        "ja": "B+",
+        "it": "A+",
+        "pt": "A",
+        "nl": "B+",
+        "ar": "C",
+        "hi": "C",
+        "ko": "B+"
+      },
+      "secondsPer30s": 39.473684210526315,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "b3e1c979e3775cbd0a49a65878a0ec7f06789ed7",
+          "minimumMemoryBytes": 19327352832,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 4731791648,
+              "sha256": "6fb22249463c1e7a600d920ad732e2dd0a231510e9db59fb8061d3d1d48d0c67",
+              "url": "https://downloads.nessie.works/models/speech/6fb22249463c1e7a600d920ad732e2dd0a231510e9db59fb8061d3d1d48d0c67/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-ultra",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "es",
+        "it",
+        "pt",
+        "ru",
+        "uk",
+        "hr",
+        "sl",
+        "lv",
+        "lt",
+        "et",
+        "fi",
+        "sv",
+        "da",
+        "nl",
+        "pl",
+        "cs",
+        "sk",
+        "hu",
+        "ro",
+        "bg",
+        "el",
+        "mt"
+      ],
+      "grades": {
+        "en": "A-",
+        "de": "A-",
+        "fr": "A-",
+        "es": "A+",
+        "it": "A+",
+        "pt": "A-",
+        "ru": "B+",
+        "uk": "B+",
+        "hr": "C+",
+        "sl": "C-",
+        "lv": "C-",
+        "lt": "C-",
+        "et": "C",
+        "fi": "C+",
+        "sv": "C",
+        "da": "C-",
+        "nl": "B",
+        "pl": "B+",
+        "cs": "C+",
+        "sk": "B",
+        "hu": "C",
+        "ro": "C+",
+        "bg": "C+",
+        "el": "F",
+        "mt": "C-"
+      },
+      "secondsPer30s": 1.3043478260869565,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "39eeb55181f0d354fd934f06e92fd8d5037fed8e",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 740363168,
+              "sha256": "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59",
+              "url": "https://downloads.nessie.works/models/speech/007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v3",
+      "license": "cc-by-4.0",
+      "languages": [
+        "bg",
+        "hr",
+        "cs",
+        "da",
+        "nl",
+        "en",
+        "et",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "hu",
+        "it",
+        "lv",
+        "lt",
+        "mt",
+        "pl",
+        "pt",
+        "ro",
+        "ru",
+        "sk",
+        "sl",
+        "es",
+        "sv",
+        "uk"
+      ],
+      "grades": {
+        "bg": "C",
+        "hr": "C+",
+        "cs": "C+",
+        "da": "C-",
+        "nl": "B",
+        "en": "A-",
+        "et": "C-",
+        "fi": "C",
+        "fr": "B+",
+        "de": "B+",
+        "el": "F",
+        "hu": "C-",
+        "it": "A+",
+        "lv": "D",
+        "lt": "D",
+        "mt": "D",
+        "pl": "B",
+        "pt": "A-",
+        "ro": "C",
+        "ru": "B",
+        "sk": "C+",
+        "sl": "D",
+        "es": "A",
+        "sv": "C",
+        "uk": "B"
+      },
+      "secondsPer30s": 1.196888090963495,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "85ac09ea12fc4b1112fa76810059364bc6adc9de",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 739508576,
+              "sha256": "5859f77944efcd8eafa23a6350731960b2b55b2203df51f319665c807d802cc7",
+              "url": "https://downloads.nessie.works/models/speech/5859f77944efcd8eafa23a6350731960b2b55b2203df51f319665c807d802cc7/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v2",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.0934937124111537,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "07cee0616125a08ef619729bb47f40ef747e4bc4",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 729574912,
+              "sha256": "f0d0e99cebb6d3b83f1f7069b82b5d3c2e39a54545b0da039cb4bafd9c4e5caa",
+              "url": "https://downloads.nessie.works/models/speech/f0d0e99cebb6d3b83f1f7069b82b5d3c2e39a54545b0da039cb4bafd9c4e5caa/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Qwen3-ASR-0.6B",
+      "license": "apache-2.0",
+      "languages": [
+        "zh",
+        "en",
+        "yue",
+        "ar",
+        "de",
+        "fr",
+        "es",
+        "pt",
+        "id",
+        "it",
+        "ko",
+        "ru",
+        "th",
+        "vi",
+        "ja",
+        "tr",
+        "hi",
+        "ms",
+        "nl",
+        "sv",
+        "da",
+        "fi",
+        "pl",
+        "cs",
+        "fil",
+        "fa",
+        "el",
+        "ro",
+        "hu",
+        "mk"
+      ],
+      "grades": {
+        "zh": "B",
+        "en": "A-",
+        "yue": "B",
+        "ar": "D",
+        "de": "B",
+        "fr": "B",
+        "es": "A-",
+        "pt": "B",
+        "id": "B-",
+        "it": "B+",
+        "ko": "B+",
+        "ru": "C+",
+        "th": "B-",
+        "vi": "B-",
+        "ja": "B-",
+        "tr": "C-",
+        "hi": "C",
+        "ms": "C-",
+        "nl": "C",
+        "sv": "F",
+        "da": "F",
+        "fi": "F",
+        "pl": "D",
+        "cs": "F",
+        "fil": "F",
+        "fa": "F",
+        "el": "F",
+        "ro": "F",
+        "hu": "F",
+        "mk": "F"
+      },
+      "secondsPer30s": 3.091190108191654,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "e4e16599b900eb0cb36e524514756bb92eb092b7",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 850423456,
+              "sha256": "f081b2d5e23bd669d92cc331d722a8a0681943b8e6f34b48996fd5c319b5acd8",
+              "url": "https://downloads.nessie.works/models/speech/f081b2d5e23bd669d92cc331d722a8a0681943b8e6f34b48996fd5c319b5acd8/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "canary-1b-v2",
+      "license": "cc-by-4.0",
+      "languages": [
+        "bg",
+        "hr",
+        "cs",
+        "da",
+        "nl",
+        "en",
+        "et",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "hu",
+        "it",
+        "lv",
+        "lt",
+        "mt",
+        "pl",
+        "pt",
+        "ro",
+        "sk",
+        "sl",
+        "es",
+        "sv",
+        "ru",
+        "uk"
+      ],
+      "grades": {
+        "bg": "B-",
+        "hr": "B-",
+        "cs": "B-",
+        "da": "C+",
+        "nl": "B+",
+        "en": "A-",
+        "et": "C",
+        "fi": "B-",
+        "fr": "B+",
+        "de": "A-",
+        "el": "D",
+        "hu": "C",
+        "it": "A+",
+        "lv": "C+",
+        "lt": "C",
+        "mt": "C-",
+        "pl": "B",
+        "pt": "A-",
+        "ro": "B",
+        "sk": "B",
+        "sl": "C",
+        "es": "A+",
+        "sv": "B-",
+        "ru": "B",
+        "uk": "C+"
+      },
+      "secondsPer30s": 2.1231422505307855,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "58d13c2c0102229aad45f7e19a77ddc42b41dd9a",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1144290016,
+              "sha256": "224f83d1bc487b3303b495a7d6874912fdece93de19d1a04b550829c30a5d289",
+              "url": "https://downloads.nessie.works/models/speech/224f83d1bc487b3303b495a7d6874912fdece93de19d1a04b550829c30a5d289/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "canary-qwen-2.5b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A"
+      },
+      "secondsPer30s": 7.547169811320755,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "3370d4e2f28cc70eea79dfc9f2f43fb91eef3163",
+          "minimumMemoryBytes": 11811160064,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2797548928,
+              "sha256": "d89aad1285d5bd5aa441c464d3a4cf37bd5474f70705408e71558d8627415b34",
+              "url": "https://downloads.nessie.works/models/speech/d89aad1285d5bd5aa441c464d3a4cf37bd5474f70705408e71558d8627415b34/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cohere-transcribe-arabic-07-2026",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "grades": {
+        "en": "A-",
+        "ar": "C+"
+      },
+      "secondsPer30s": 3.6122817579771223,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "715cbe09ca9b60fc1e497db1e4478fa9fcf4ac21",
+          "minimumMemoryBytes": 9663676416,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2410655136,
+              "sha256": "910de5c9c57f9fd8a280e1701f9cd96f63768878c1ca9e4ecf23638a5e0fef16",
+              "url": "https://downloads.nessie.works/models/speech/910de5c9c57f9fd8a280e1701f9cd96f63768878c1ca9e4ecf23638a5e0fef16/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gigaam-v3-e2e-ctc",
+      "license": "mit",
+      "languages": [
+        "ru"
+      ],
+      "grades": {
+        "ru": "B+"
+      },
+      "secondsPer30s": 0.8480565371024735,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "075dff81f843cf23d22b4ce943ffdc4dd8650cd7",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 272151136,
+              "sha256": "9ccce4750dc813a493d96ca15ee251712bedec15ac9a02fa3d2bd732f08ae5eb",
+              "url": "https://downloads.nessie.works/models/speech/9ccce4750dc813a493d96ca15ee251712bedec15ac9a02fa3d2bd732f08ae5eb/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gigaam-v3-e2e-rnnt",
+      "license": "mit",
+      "languages": [
+        "ru"
+      ],
+      "grades": {
+        "ru": "B+"
+      },
+      "secondsPer30s": 1.9973368841544608,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "f719d70812344f4d0fb8c11c0887b190501a7465",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 273724832,
+              "sha256": "78d63b47723b7f8d78c6113a6ef983b5a86e2a86f6c273e1f5cb6967b1c4467a",
+              "url": "https://downloads.nessie.works/models/speech/78d63b47723b7f8d78c6113a6ef983b5a86e2a86f6c273e1f5cb6967b1c4467a/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "granite-speech-5.0-470m-turboctc",
+      "license": "apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.312048983162038,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "2b0b44d0d6c8b94a2e4f04a2cf3ec6a5c054463b",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 505606496,
+              "sha256": "0408fe0b33be19af5be423d8ba6b43768608b6f065e1ac97b78c84b55c140738",
+              "url": "https://downloads.nessie.works/models/speech/0408fe0b33be19af5be423d8ba6b43768608b6f065e1ac97b78c84b55c140738/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "granite-speech-4.1-2b",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "pt",
+        "ja"
+      ],
+      "grades": {
+        "en": "A-",
+        "fr": "B",
+        "de": "B+",
+        "es": "B+",
+        "pt": "B-",
+        "ja": "B"
+      },
+      "secondsPer30s": 6.500541711809317,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "58e7710fd7039ded5a185668eef5f71ca5d9d919",
+          "minimumMemoryBytes": 10737418240,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2559878848,
+              "sha256": "8c0b2dce2861feb1dba91e9d59f2ab4a9c23ad808bff86465151576e096ec7a6",
+              "url": "https://downloads.nessie.works/models/speech/8c0b2dce2861feb1dba91e9d59f2ab4a9c23ad808bff86465151576e096ec7a6/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-tdt_ctc-110m",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B+"
+      },
+      "secondsPer30s": 0.39238767902687854,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "9d66d34f9e1594075c5dd72c90c0f4c321b29f21",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 135373280,
+              "sha256": "7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296",
+              "url": "https://downloads.nessie.works/models/speech/7dd44c74a331d788a4e5f8b16913b3feb29ced22cf5613aad0e0f6cd30516296/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Qwen3-ASR-1.7B",
+      "license": "apache-2.0",
+      "languages": [
+        "zh",
+        "en",
+        "yue",
+        "ar",
+        "de",
+        "fr",
+        "es",
+        "pt",
+        "id",
+        "it",
+        "ko",
+        "ru",
+        "th",
+        "vi",
+        "ja",
+        "tr",
+        "hi",
+        "ms",
+        "nl",
+        "sv",
+        "da",
+        "fi",
+        "pl",
+        "cs",
+        "fil",
+        "fa",
+        "el",
+        "ro",
+        "hu",
+        "mk"
+      ],
+      "grades": {
+        "zh": "B",
+        "en": "A",
+        "yue": "B+",
+        "ar": "C",
+        "de": "A-",
+        "fr": "A-",
+        "es": "A",
+        "pt": "A-",
+        "id": "B+",
+        "it": "A+",
+        "ko": "A-",
+        "ru": "B+",
+        "th": "B",
+        "vi": "B+",
+        "ja": "B+",
+        "tr": "B-",
+        "hi": "B",
+        "ms": "C+",
+        "nl": "B",
+        "sv": "C-",
+        "da": "D",
+        "fi": "D",
+        "pl": "C+",
+        "cs": "D",
+        "fil": "D",
+        "fa": "D",
+        "el": "D",
+        "ro": "D",
+        "hu": "F",
+        "mk": "C-"
+      },
+      "secondsPer30s": 7.343941248470013,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "92282af1610a2db19d66f2bef1e260f5deca782d",
+          "minimumMemoryBytes": 9663676416,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2185030624,
+              "sha256": "9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7",
+              "url": "https://downloads.nessie.works/models/speech/9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Voxtral-Mini-3B-2507",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "hi"
+      ],
+      "grades": {
+        "en": "A",
+        "fr": "A-",
+        "de": "A-",
+        "es": "A",
+        "it": "A+",
+        "pt": "A",
+        "nl": "B",
+        "hi": "B-"
+      },
+      "secondsPer30s": 27.649769585253456,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "5690205813042c07cbaa86d2a9dcc585fcd31304",
+          "minimumMemoryBytes": 20401094656,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 5000084128,
+              "sha256": "06b4dd04e32953ccab0d417125bdd728ec031431596ed5e80123c3c66f29ddc2",
+              "url": "https://downloads.nessie.works/models/speech/06b4dd04e32953ccab0d417125bdd728ec031431596ed5e80123c3c66f29ddc2/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-small",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "F",
+        "as": "F",
+        "az": "F",
+        "be": "F",
+        "bg": "F",
+        "bn": "F",
+        "bs": "F",
+        "ca": "C",
+        "cs": "F",
+        "cy": "F",
+        "da": "F",
+        "de": "B-",
+        "el": "F",
+        "en": "B",
+        "es": "B+",
+        "et": "F",
+        "fa": "F",
+        "fi": "D",
+        "fr": "C",
+        "gl": "F",
+        "gu": "F",
+        "ha": "F",
+        "he": "F",
+        "hi": "F",
+        "hr": "F",
+        "hu": "F",
+        "hy": "F",
+        "id": "C-",
+        "is": "F",
+        "it": "B-",
+        "ja": "C",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "B",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "F",
+        "lv": "F",
+        "mi": "F",
+        "mk": "F",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "D",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "C-",
+        "no": "D",
+        "oc": "F",
+        "pa": "F",
+        "pl": "C-",
+        "ps": "F",
+        "pt": "B",
+        "ro": "F",
+        "ru": "C+",
+        "sd": "F",
+        "sk": "F",
+        "sl": "F",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "D",
+        "sw": "F",
+        "ta": "F",
+        "te": "F",
+        "tg": "F",
+        "th": "D",
+        "tl": "D",
+        "tr": "C-",
+        "uk": "D",
+        "ur": "F",
+        "uz": "F",
+        "vi": "D",
+        "yo": "F",
+        "zh": "D"
+      },
+      "secondsPer30s": 2.5651988029072252,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "c0214bd34be9296695486f838e0142f900803159",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 269751136,
+              "sha256": "9b9c8811bbcc82a7766f0fb0925614bdacb0923b2cc630daeac17108b655b860",
+              "url": "https://downloads.nessie.works/models/speech/9b9c8811bbcc82a7766f0fb0925614bdacb0923b2cc630daeac17108b655b860/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-large-v3-turbo",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "yue",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "C",
+        "as": "F",
+        "az": "D",
+        "be": "F",
+        "bg": "C",
+        "bn": "F",
+        "bs": "C",
+        "ca": "B+",
+        "cs": "C+",
+        "cy": "F",
+        "da": "C",
+        "de": "A-",
+        "el": "C",
+        "en": "A-",
+        "es": "A+",
+        "et": "C-",
+        "fa": "F",
+        "fi": "B-",
+        "fr": "B+",
+        "gl": "C",
+        "gu": "F",
+        "ha": "F",
+        "he": "D",
+        "hi": "C-",
+        "hr": "C+",
+        "hu": "C",
+        "hy": "F",
+        "id": "B",
+        "is": "D",
+        "it": "A+",
+        "ja": "A-",
+        "jw": "F",
+        "ka": "F",
+        "kk": "D",
+        "km": "F",
+        "kn": "F",
+        "ko": "B+",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "D",
+        "lv": "C-",
+        "mi": "F",
+        "mk": "C-",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "B-",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "B+",
+        "no": "B-",
+        "oc": "F",
+        "pa": "F",
+        "pl": "B+",
+        "ps": "F",
+        "pt": "A-",
+        "ro": "C+",
+        "ru": "B+",
+        "sd": "F",
+        "sk": "C+",
+        "sl": "D",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "B-",
+        "sw": "F",
+        "ta": "D",
+        "te": "F",
+        "tg": "F",
+        "th": "C",
+        "tl": "C+",
+        "tr": "B",
+        "uk": "B",
+        "ur": "D",
+        "uz": "F",
+        "vi": "B-",
+        "yo": "F",
+        "yue": "F",
+        "zh": "B-"
+      },
+      "secondsPer30s": 9.693053311793214,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "5eaf945c7978e564bae5b28a5b1639dd93c2bfb1",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 886381760,
+              "sha256": "b2e30cc286bc9f3aba4db9099fc7403543497c05ce7100d0d83091ddfd25a183",
+              "url": "https://downloads.nessie.works/models/speech/b2e30cc286bc9f3aba4db9099fc7403543497c05ce7100d0d83091ddfd25a183/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Breeze-ASR-25",
+      "license": "apache-2.0",
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "grades": {
+        "zh": "B-",
+        "en": "A-"
+      },
+      "secondsPer30s": 14.851485148514852,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "1e5e8d7295110e1e14e305e9cf7411d82711beaa",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1667964224,
+              "sha256": "1650c163cd1623d13b585368ffd87d7e669c5ff23014511e0fa91bb4ce994756",
+              "url": "https://downloads.nessie.works/models/speech/1650c163cd1623d13b585368ffd87d7e669c5ff23014511e0fa91bb4ce994756/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-large-v3",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "yue",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "C",
+        "as": "F",
+        "az": "D",
+        "be": "F",
+        "bg": "C",
+        "bn": "F",
+        "bs": "C",
+        "ca": "A-",
+        "cs": "C+",
+        "cy": "F",
+        "da": "C+",
+        "de": "A-",
+        "el": "C+",
+        "en": "A-",
+        "es": "A+",
+        "et": "C-",
+        "fa": "F",
+        "fi": "B",
+        "fr": "B+",
+        "gl": "C",
+        "gu": "F",
+        "ha": "F",
+        "he": "D",
+        "hi": "C-",
+        "hr": "C+",
+        "hu": "C",
+        "hy": "F",
+        "id": "B+",
+        "is": "F",
+        "it": "A+",
+        "ja": "A-",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "A-",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "D",
+        "lv": "C-",
+        "mi": "F",
+        "mk": "C",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "B",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "B+",
+        "no": "B-",
+        "oc": "F",
+        "pa": "F",
+        "pl": "A-",
+        "ps": "F",
+        "pt": "A",
+        "ro": "B-",
+        "ru": "A-",
+        "sd": "F",
+        "sk": "B-",
+        "sl": "C-",
+        "sn": "F",
+        "so": "F",
+        "sr": "D",
+        "sv": "B",
+        "sw": "F",
+        "ta": "D",
+        "te": "F",
+        "tg": "F",
+        "th": "B-",
+        "tl": "C+",
+        "tr": "B",
+        "uk": "B+",
+        "ur": "D",
+        "uz": "F",
+        "vi": "B-",
+        "yo": "F",
+        "yue": "D",
+        "zh": "B-"
+      },
+      "secondsPer30s": 15.037593984962406,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "e3e29bee6389c7da4a141406f07bb80ddac5337c",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1668741440,
+              "sha256": "2fa1a5f179f8a511a53e2108db270aa4af3ce08cd976af4180e2854666bb4ba3",
+              "url": "https://downloads.nessie.works/models/speech/2fa1a5f179f8a511a53e2108db270aa4af3ce08cd976af4180e2854666bb4ba3/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "canary-1b-flash",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en",
+        "de",
+        "es",
+        "fr"
+      ],
+      "grades": {
+        "en": "A-",
+        "de": "B+",
+        "es": "B",
+        "fr": "B"
+      },
+      "secondsPer30s": 1.937984496124031,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "bd27c7ef67ca6347ae2f729a130658466beecc85",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1048131424,
+              "sha256": "b23202a996d716c8d90c2c0da708ef72c9d340eda0e90c9e4a4436064de980ea",
+              "url": "https://downloads.nessie.works/models/speech/b23202a996d716c8d90c2c0da708ef72c9d340eda0e90c9e4a4436064de980ea/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gigaam-v3-ctc",
+      "license": "mit",
+      "languages": [
+        "ru"
+      ],
+      "grades": {
+        "ru": "B-"
+      },
+      "secondsPer30s": 0.7543374402816192,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "c3c611444004820c21c3b68312a41c83c1e4813b",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 271803328,
+              "sha256": "71e5c82890e9e243a6bd7575f129f5d1bd2c3ca3ae79aab75cfb1a6934c6a62b",
+              "url": "https://downloads.nessie.works/models/speech/71e5c82890e9e243a6bd7575f129f5d1bd2c3ca3ae79aab75cfb1a6934c6a62b/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gigaam-v3-rnnt",
+      "license": "mit",
+      "languages": [
+        "ru"
+      ],
+      "grades": {
+        "ru": "B-"
+      },
+      "secondsPer30s": 1.1219147344801796,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "8f30356b4607ae2d79353ab7dc9e5eea6dc46b48",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 273022880,
+              "sha256": "130d54450be2922144b265d90d453b781fc2b5adaee52a16954b00f3686201f7",
+              "url": "https://downloads.nessie.works/models/speech/130d54450be2922144b265d90d453b781fc2b5adaee52a16954b00f3686201f7/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "granite-4.0-1b-speech",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "pt",
+        "ja"
+      ],
+      "grades": {
+        "en": "A-",
+        "fr": "B-",
+        "de": "B",
+        "es": "B+",
+        "pt": "B-",
+        "ja": "B"
+      },
+      "secondsPer30s": 6.472491909385114,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "5899f364fb5bc4bae48c54dec8489aff40b70253",
+          "minimumMemoryBytes": 10737418240,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2559878848,
+              "sha256": "1a48716efce9468bc99f33619e15942ae6a262f7ef51883c3c39b519302a533f",
+              "url": "https://downloads.nessie.works/models/speech/1a48716efce9468bc99f33619e15942ae6a262f7ef51883c3c39b519302a533f/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "granite-speech-4.1-2b-nar",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "pt"
+      ],
+      "grades": {
+        "en": "B+",
+        "fr": "B",
+        "de": "B+",
+        "es": "A-",
+        "pt": "B+"
+      },
+      "secondsPer30s": 7.509386733416771,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "ca53e8273416eb7e888f19bcebbcb9b6ab3edc17",
+          "minimumMemoryBytes": 10737418240,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2498105472,
+              "sha256": "4762df797b9efa1ce0d73d2f5128517c86fdfdba2e9d00cd5cca97e624760b21",
+              "url": "https://downloads.nessie.works/models/speech/4762df797b9efa1ce0d73d2f5128517c86fdfdba2e9d00cd5cca97e624760b21/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "granite-speech-4.1-2b-plus",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "pt"
+      ],
+      "grades": {
+        "en": "A-",
+        "fr": "B-",
+        "de": "B-",
+        "es": "B",
+        "pt": "C+"
+      },
+      "secondsPer30s": 6.458557588805167,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "f73a59df77fef89ac0a34bc539d09d756793b065",
+          "minimumMemoryBytes": 9663676416,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 2345973152,
+              "sha256": "a2ffe6c8db730f3eb3719ad0ac27016cad30c87b18cd33e214c7b2083e38ce10",
+              "url": "https://downloads.nessie.works/models/speech/a2ffe6c8db730f3eb3719ad0ac27016cad30c87b18cd33e214c7b2083e38ce10/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "moonshine-base",
+      "license": "mit",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "C+"
+      },
+      "secondsPer30s": 0.8429334082607474,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "3ef112378a8cf46ac8b278d9bfa2d15c846704b8",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 77476480,
+              "sha256": "7f0027dfd857d310b63a85ef57cadf183da712cc374f85a648f8bc18aaa2efc8",
+              "url": "https://downloads.nessie.works/models/speech/7f0027dfd857d310b63a85ef57cadf183da712cc374f85a648f8bc18aaa2efc8/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "moonshine-streaming-medium",
+      "license": "mit",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B"
+      },
+      "secondsPer30s": 2.100840336134454,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "c722a9455a40a1844c3d25267dc84eff61d8dd84",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 295793568,
+              "sha256": "f7c9564249b508f6012927ec4f9e536087da53a7047f858ca9975bea5f75299e",
+              "url": "https://downloads.nessie.works/models/speech/f7c9564249b508f6012927ec4f9e536087da53a7047f858ca9975bea5f75299e/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "moonshine-streaming-small",
+      "license": "mit",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B-"
+      },
+      "secondsPer30s": 1.3780431786862655,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "41444173ed8210852a883e046fadcfba3e7bfbae",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 198506848,
+              "sha256": "d03670f69629b649085d0f44a63d97668b4119117cc9611a4e4ad94341713dfc",
+              "url": "https://downloads.nessie.works/models/speech/d03670f69629b649085d0f44a63d97668b4119117cc9611a4e4ad94341713dfc/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "moonshine-streaming-tiny",
+      "license": "mit",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "C-"
+      },
+      "secondsPer30s": 0.5071851225697379,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "85ddff612fa3a2cf40b2f745abcfa90ef82f293b",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 50462816,
+              "sha256": "930e4622ad3a24158b91406c30c977fa6a26b34cb32d6ac3e57cfb23383a869e",
+              "url": "https://downloads.nessie.works/models/speech/930e4622ad3a24158b91406c30c977fa6a26b34cb32d6ac3e57cfb23383a869e/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "moonshine-tiny",
+      "license": "mit",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "C"
+      },
+      "secondsPer30s": 0.4964421644878372,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "f5c11906eba3f44cf305eed30feb9cbfb0b4b9d0",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 35466912,
+              "sha256": "2fd348d7b38f97d309cc3ec6848f3f57f537b80244950f07d2637e463f95a3a1",
+              "url": "https://downloads.nessie.works/models/speech/2fd348d7b38f97d309cc3ec6848f3f57f537b80244950f07d2637e463f95a3a1/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "MOSS-Transcribe-Diarize",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "grades": {
+        "en": "B+",
+        "zh": "B-"
+      },
+      "secondsPer30s": 9.787928221859707,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "6fdfa33aed776bbb0ac11a1a9835634fe6d75dd7",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 986899616,
+              "sha256": "64ec654dc6ffcfdfe180422dffce1d33422b0c30959b7edfd131bad77ee35039",
+              "url": "https://downloads.nessie.works/models/speech/64ec654dc6ffcfdfe180422dffce1d33422b0c30959b7edfd131bad77ee35039/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-ctc-0.6b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B+"
+      },
+      "secondsPer30s": 1.048951048951049,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "cdc56f0467ec675a9509a46ef2e83f4c9e49af94",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 722271424,
+              "sha256": "e47ae86c1b34dbaf054334592575c29aee7de3546e75d1f0ccee05904c5c49ae",
+              "url": "https://downloads.nessie.works/models/speech/e47ae86c1b34dbaf054334592575c29aee7de3546e75d1f0ccee05904c5c49ae/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-ctc-1.1b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B+"
+      },
+      "secondsPer30s": 1.7873100983020553,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "a9607fbeb480b4a66a3e8bd77efc490e8410cdd4",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1259869216,
+              "sha256": "4f66c66bdef2c6901384a218a01d8a614698010e880bbdfe44f3bcf0b11ae0f2",
+              "url": "https://downloads.nessie.works/models/speech/4f66c66bdef2c6901384a218a01d8a614698010e880bbdfe44f3bcf0b11ae0f2/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-primeline",
+      "license": "cc-by-4.0",
+      "languages": [
+        "bg",
+        "hr",
+        "cs",
+        "da",
+        "nl",
+        "en",
+        "et",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "hu",
+        "it",
+        "lv",
+        "lt",
+        "mt",
+        "pl",
+        "pt",
+        "ro",
+        "ru",
+        "sk",
+        "sl",
+        "es",
+        "sv",
+        "uk"
+      ],
+      "grades": {
+        "bg": "C-",
+        "hr": "C",
+        "cs": "C",
+        "da": "D",
+        "nl": "B-",
+        "en": "A-",
+        "et": "C-",
+        "fi": "C",
+        "fr": "B",
+        "de": "B+",
+        "el": "F",
+        "hu": "C-",
+        "it": "A",
+        "lv": "D",
+        "lt": "D",
+        "mt": "D",
+        "pl": "B-",
+        "pt": "B+",
+        "ro": "C",
+        "ru": "B",
+        "sk": "C+",
+        "sl": "F",
+        "es": "A",
+        "sv": "C-",
+        "uk": "B-"
+      },
+      "secondsPer30s": 1.2014417300760913,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "90880dc372f8cc0025ae7a08d2c887278124a538",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 739508640,
+              "sha256": "dbd1ec2985aea64d16550a0068ea9153c0bc01955bf2a5c18b74ca213546d3cd",
+              "url": "https://downloads.nessie.works/models/speech/dbd1ec2985aea64d16550a0068ea9153c0bc01955bf2a5c18b74ca213546d3cd/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-rnnt-0.6b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.107011070110701,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "6001ebcc1c64dd821cf70b7b4ffdd4d18097760a",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 729687456,
+              "sha256": "06da5ba773736984e0513037b27ff9300e95c55eaa2b79dbc688efc34b25df51",
+              "url": "https://downloads.nessie.works/models/speech/06da5ba773736984e0513037b27ff9300e95c55eaa2b79dbc688efc34b25df51/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-rnnt-1.1b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.8650917003419334,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "58c3f5108699a6aba6d6dbb21f8fa153fe7d3f62",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1267285248,
+              "sha256": "e1918556aa0e2b857c12cb365cff4f33b0f1cbcc0e0769499ec38948c8363775",
+              "url": "https://downloads.nessie.works/models/speech/e1918556aa0e2b857c12cb365cff4f33b0f1cbcc0e0769499ec38948c8363775/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-tdt_ctc-1.1b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.7605633802816902,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "f1ea20171bfb7a1741e8b695d02e0a9bb2855996",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1267288320,
+              "sha256": "56e826b96d0a625eb41f18d8f51d8600e8ec5959bf5278fe3929e5efefe787d6",
+              "url": "https://downloads.nessie.works/models/speech/56e826b96d0a625eb41f18d8f51d8600e8ec5959bf5278fe3929e5efefe787d6/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "parakeet-tdt-1.1b",
+      "license": "cc-by-4.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 1.8242626938279112,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "8c21810615694c53a4f4745996190fcca880f8e5",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1267288736,
+              "sha256": "8479e1ed0b7244e293ed81f547c69074a38c00e17511d8ecae2d273bc7b2ceda",
+              "url": "https://downloads.nessie.works/models/speech/8479e1ed0b7244e293ed81f547c69074a38c00e17511d8ecae2d273bc7b2ceda/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Voxtral-Small-24B-2507",
+      "license": "apache-2.0",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "hi"
+      ],
+      "grades": {
+        "en": "A",
+        "fr": "A",
+        "de": "A",
+        "es": "A+",
+        "it": "A+",
+        "pt": "A",
+        "nl": "B+",
+        "hi": "B"
+      },
+      "secondsPer30s": null,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "3b85044238d7d73b0063c54ee6d0754b5f061795",
+          "minimumMemoryBytes": 104152956928,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 25810383328,
+              "sha256": "ab0964350131990a364dca53e3cac5f4d9cc176dce2f273066be3ef71e252fb2",
+              "url": "https://downloads.nessie.works/models/speech/ab0964350131990a364dca53e3cac5f4d9cc176dce2f273066be3ef71e252fb2/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-base",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "F",
+        "as": "F",
+        "az": "F",
+        "be": "F",
+        "bg": "F",
+        "bn": "F",
+        "bs": "F",
+        "ca": "D",
+        "cs": "F",
+        "cy": "F",
+        "da": "F",
+        "de": "C-",
+        "el": "F",
+        "en": "B-",
+        "es": "C+",
+        "et": "F",
+        "fa": "F",
+        "fi": "F",
+        "fr": "D",
+        "gl": "F",
+        "gu": "F",
+        "ha": "F",
+        "he": "F",
+        "hi": "F",
+        "hr": "F",
+        "hu": "F",
+        "hy": "F",
+        "id": "F",
+        "is": "F",
+        "it": "C-",
+        "ja": "D",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "C",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "F",
+        "lv": "F",
+        "mi": "F",
+        "mk": "F",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "F",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "F",
+        "no": "F",
+        "oc": "F",
+        "pa": "F",
+        "pl": "F",
+        "ps": "F",
+        "pt": "C",
+        "ro": "F",
+        "ru": "D",
+        "sd": "F",
+        "sk": "F",
+        "sl": "F",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "F",
+        "sw": "F",
+        "ta": "F",
+        "te": "F",
+        "tg": "F",
+        "th": "F",
+        "tl": "F",
+        "tr": "F",
+        "uk": "F",
+        "ur": "F",
+        "uz": "F",
+        "vi": "F",
+        "yo": "F",
+        "zh": "F"
+      },
+      "secondsPer30s": 1.033947957952783,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "e0f69524f648720eca44c024d1d0dbb7027d1fa0",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 84962880,
+              "sha256": "81c069428bc8a24551a8169cf31cf09bcfd9d4cf50389ae281323c9aa9648c81",
+              "url": "https://downloads.nessie.works/models/speech/81c069428bc8a24551a8169cf31cf09bcfd9d4cf50389ae281323c9aa9648c81/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-base.en",
+      "license": "apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B"
+      },
+      "secondsPer30s": 0.9370607527721381,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "cf0804db15fb341d00c9274b90da9cbb4fe2e5c6",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 84886208,
+              "sha256": "3b46ca40bccbf7609c68d88a36d96077a04ca7c87f2060ede06f129fac3e7652",
+              "url": "https://downloads.nessie.works/models/speech/3b46ca40bccbf7609c68d88a36d96077a04ca7c87f2060ede06f129fac3e7652/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-large",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "C-",
+        "as": "F",
+        "az": "F",
+        "be": "F",
+        "bg": "C-",
+        "bn": "F",
+        "bs": "D",
+        "ca": "B",
+        "cs": "C-",
+        "cy": "F",
+        "da": "C-",
+        "de": "B+",
+        "el": "C-",
+        "en": "A-",
+        "es": "A",
+        "et": "D",
+        "fa": "F",
+        "fi": "C",
+        "fr": "B",
+        "gl": "D",
+        "gu": "F",
+        "ha": "F",
+        "he": "F",
+        "hi": "D",
+        "hr": "C-",
+        "hu": "D",
+        "hy": "F",
+        "id": "B-",
+        "is": "F",
+        "it": "A",
+        "ja": "B",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "B+",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "F",
+        "lv": "F",
+        "mi": "F",
+        "mk": "D",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "C+",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "B-",
+        "no": "C+",
+        "oc": "F",
+        "pa": "F",
+        "pl": "B",
+        "ps": "F",
+        "pt": "A-",
+        "ro": "C-",
+        "ru": "B",
+        "sd": "F",
+        "sk": "C-",
+        "sl": "D",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "C+",
+        "sw": "F",
+        "ta": "D",
+        "te": "F",
+        "tg": "F",
+        "th": "C",
+        "tl": "C",
+        "tr": "B-",
+        "uk": "B-",
+        "ur": "D",
+        "uz": "F",
+        "vi": "C+",
+        "yo": "F",
+        "zh": "C-"
+      },
+      "secondsPer30s": 14.962593516209477,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "1b99acc257d1a605153c9e4d818a065569a3fdcd",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1667964192,
+              "sha256": "0b9c63f73c68327d6ba2386e40c4a4dc46a9e7114a78c93a464b48b72c001547",
+              "url": "https://downloads.nessie.works/models/speech/0b9c63f73c68327d6ba2386e40c4a4dc46a9e7114a78c93a464b48b72c001547/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-large-v2",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "C-",
+        "as": "F",
+        "az": "D",
+        "be": "F",
+        "bg": "C",
+        "bn": "F",
+        "bs": "C-",
+        "ca": "B+",
+        "cs": "C",
+        "cy": "F",
+        "da": "C",
+        "de": "A-",
+        "el": "C",
+        "en": "A-",
+        "es": "A",
+        "et": "D",
+        "fa": "F",
+        "fi": "B-",
+        "fr": "B+",
+        "gl": "C-",
+        "gu": "F",
+        "ha": "F",
+        "he": "D",
+        "hi": "D",
+        "hr": "C",
+        "hu": "C-",
+        "hy": "F",
+        "id": "B",
+        "is": "F",
+        "it": "A",
+        "ja": "B+",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "A-",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "F",
+        "lv": "D",
+        "mi": "F",
+        "mk": "C-",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "B-",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "B",
+        "no": "B-",
+        "oc": "F",
+        "pa": "F",
+        "pl": "B+",
+        "ps": "F",
+        "pt": "A-",
+        "ro": "C-",
+        "ru": "B+",
+        "sd": "F",
+        "sk": "C+",
+        "sl": "D",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "B-",
+        "sw": "F",
+        "ta": "D",
+        "te": "F",
+        "tg": "F",
+        "th": "C+",
+        "tl": "C",
+        "tr": "B",
+        "uk": "B-",
+        "ur": "D",
+        "uz": "F",
+        "vi": "C+",
+        "yo": "F",
+        "zh": "C"
+      },
+      "secondsPer30s": 14.92537313432836,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "b64d145562182428ef04ca992b182aec8c61e578",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 1667964224,
+              "sha256": "704603cff0f82ddd7f7f51045e12e5c8f85a37a9edec72ab10fd8ede32220702",
+              "url": "https://downloads.nessie.works/models/speech/704603cff0f82ddd7f7f51045e12e5c8f85a37a9edec72ab10fd8ede32220702/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-medium.en",
+      "license": "apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "A-"
+      },
+      "secondsPer30s": 6.81044267877412,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "f25c70d9095dcfdad187ebb3b113d157b414aee8",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 831460928,
+              "sha256": "03d7257fef498750ce272631bc6a34de322fc2b438aab5c268ff49dfd1b64c49",
+              "url": "https://downloads.nessie.works/models/speech/03d7257fef498750ce272631bc6a34de322fc2b438aab5c268ff49dfd1b64c49/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-small.en",
+      "license": "apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "B+"
+      },
+      "secondsPer30s": 2.404809619238477,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "41b0f75fd44415ba127a5356c5ba9ed450c1debd",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 269674144,
+              "sha256": "9614e6b7fda2d26018e4f268aece8ca25a83296ea0b534169a585b740bfd71ef",
+              "url": "https://downloads.nessie.works/models/speech/9614e6b7fda2d26018e4f268aece8ca25a83296ea0b534169a585b740bfd71ef/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-tiny",
+      "license": "apache-2.0",
+      "languages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "haw",
+        "ha",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "grades": {
+        "af": "F",
+        "am": "F",
+        "ar": "F",
+        "as": "F",
+        "az": "F",
+        "be": "F",
+        "bg": "F",
+        "bn": "F",
+        "bs": "F",
+        "ca": "F",
+        "cs": "F",
+        "cy": "F",
+        "da": "F",
+        "de": "F",
+        "el": "F",
+        "en": "C",
+        "es": "C-",
+        "et": "F",
+        "fa": "F",
+        "fi": "F",
+        "fr": "F",
+        "gl": "F",
+        "gu": "F",
+        "ha": "F",
+        "he": "F",
+        "hi": "F",
+        "hr": "F",
+        "hu": "F",
+        "hy": "F",
+        "id": "F",
+        "is": "F",
+        "it": "F",
+        "ja": "F",
+        "jw": "F",
+        "ka": "F",
+        "kk": "F",
+        "km": "F",
+        "kn": "F",
+        "ko": "C-",
+        "lb": "F",
+        "ln": "F",
+        "lo": "F",
+        "lt": "F",
+        "lv": "F",
+        "mi": "F",
+        "mk": "F",
+        "ml": "F",
+        "mn": "F",
+        "mr": "F",
+        "ms": "F",
+        "mt": "F",
+        "my": "F",
+        "ne": "F",
+        "nl": "F",
+        "no": "F",
+        "oc": "F",
+        "pa": "F",
+        "pl": "F",
+        "ps": "F",
+        "pt": "D",
+        "ro": "F",
+        "ru": "F",
+        "sd": "F",
+        "sk": "F",
+        "sl": "F",
+        "sn": "F",
+        "so": "F",
+        "sr": "F",
+        "sv": "F",
+        "sw": "F",
+        "ta": "F",
+        "te": "F",
+        "tg": "F",
+        "th": "F",
+        "tl": "F",
+        "tr": "F",
+        "uk": "F",
+        "ur": "F",
+        "uz": "F",
+        "vi": "F",
+        "yo": "F",
+        "zh": "F"
+      },
+      "secondsPer30s": 0.696217219772569,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "6687f30c99641ee265df421e582354adbc8848fc",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 45981088,
+              "sha256": "325b9c7997cd1eff81ef709d55766565e71be696130cc3a3d444713798706834",
+              "url": "https://downloads.nessie.works/models/speech/325b9c7997cd1eff81ef709d55766565e71be696130cc3a3d444713798706834/model.gguf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-tiny.en",
+      "license": "apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "grades": {
+        "en": "C+"
+      },
+      "secondsPer30s": 0.6318449873631002,
+      "variants": {
+        "transcribe-cpp": {
+          "runtime": "transcribe-cpp",
+          "engineVersion": "0.4.2",
+          "format": "gguf",
+          "revision": "becb8bcb804405dc97b380a523d9975888820986",
+          "minimumMemoryBytes": 8589934592,
+          "files": [
+            {
+              "name": "model.gguf",
+              "bytes": 45904544,
+              "sha256": "e8c9b73c06344307d8b346e07fbe93dd88d894627854bcff31523f1ce44394fa",
+              "url": "https://downloads.nessie.works/models/speech/e8c9b73c06344307d8b346e07fbe93dd88d894627854bcff31523f1ce44394fa/model.gguf"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ The same settings component is used inside the first-use dialog.
 
 The model is NVIDIA Parakeet Unified English 0.6B, quantized for sherpa-onnx's
 non-streaming NeMo transducer. User-facing copy calls it **Local English
-dictation**. `native/dictation/model.json` pins the conversion revision,
+dictation**. `native/dictation/catalog.json` pins the conversion revision,
 file sizes and SHA-256 hashes. The model's 663,043,117 bytes contain weights
 and tokens, never executable code. The download also includes NVIDIA's licence
 and a `Notice.txt` attribution. See the [original model card](https://huggingface.co/nvidia/parakeet-unified-en-0.6b)
@@ -21,7 +21,10 @@ Nessie's `nessie-downloads` Cloudflare R2 bucket serves all six pinned files at
 `https://downloads.nessie.works/models/local-english-v1/8c3a10fb13408c7a7054f6898958bf1c64a8d6c7/`.
 That immutable folder also has `manifest.json` and `SHA256SUMS`. The mirror
 preserves the conversion's original bytes and hashes. Both native implementations
-read the same bundled manifest; neither relies on Hugging Face for downloads.
+read the same shared catalogue and choose an engine variant. Desktop GGUF files
+stream through the Nessie download service from public, revision-pinned Hugging
+Face files; the qualified mobile ONNX files use the Cloudflare R2 mirror. No
+Hugging Face key is needed. See [catalogue maintenance](dictation-library.md#catalogue-refresh-policy).
 Publication verifies every public file's complete SHA-256 and size before
 changing the bundled URLs. Future changes use a new versioned folder, never
 overwrite this one. Large files use multipart S3 upload with short-lived

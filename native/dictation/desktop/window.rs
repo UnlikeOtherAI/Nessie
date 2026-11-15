@@ -34,26 +34,52 @@ pub fn show(app: &AppHandle, focus: bool) -> Result<(), String> {
         .focused(focus)
         .on_navigation(local_navigation)
         .build()
-        .map_err(|_| "window")?;
+        .map_err(|_| "window")?
+        .on_window_event({
+            let app = app.clone();
+            move |event| {
+                if matches!(
+                    event,
+                    tauri::WindowEvent::Focused(false) | tauri::WindowEvent::Destroyed
+                ) {
+                    *app.state::<super::NativeDictation>()
+                        .shortcut_suspended
+                        .lock()
+                        .unwrap() = false;
+                }
+            }
+        });
     Ok(())
 }
 pub fn show_bar(app: &AppHandle) -> Result<(), String> {
     let window = match app.get_webview_window("dictation-bar") {
         Some(window) => window,
-        None => WebviewWindowBuilder::new(app, "dictation-bar", url(true))
-            .title("Nessie Dictation")
-            .inner_size(290.0, 60.0)
-            .decorations(false)
-            .resizable(false)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .focusable(false)
-            .focused(false)
-            .visible(false)
-            .on_navigation(local_navigation)
-            .build()
-            .map_err(|_| "window")?,
+        None => {
+            let builder = WebviewWindowBuilder::new(app, "dictation-bar", url(true))
+                .title("Nessie Dictation")
+                .inner_size(290.0, 60.0)
+                .decorations(false)
+                .resizable(false)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .focusable(false)
+                .focused(false)
+                .visible(false)
+                .on_navigation(local_navigation);
+            #[cfg(not(target_os = "macos"))]
+            let builder = builder.transparent(true);
+            builder.build().map_err(|_| "window")?
+        }
     };
+    #[cfg(target_os = "macos")]
+    {
+        let pointer = window.ns_window().map_err(|_| "window")? as usize;
+        window
+            .run_on_main_thread(move || unsafe {
+                nessie_dictation::insertion::round_window(pointer);
+            })
+            .map_err(|_| "window")?;
+    }
     // Use the pointer's monitor when possible without activating the target app.
     let monitor = app
         .cursor_position()

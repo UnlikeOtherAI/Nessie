@@ -82,3 +82,14 @@ unsafe extern "C" {
     fn nessie_dictation_target() -> i32;
     fn nessie_dictation_paste(target: i32) -> bool;
 }
+
+/// The caller dispatches this to AppKit's main thread with a live NSWindow.
+#[cfg(target_os = "macos")]
+pub unsafe fn round_window(window: usize) {
+    unsafe extern "C" {
+        fn nessie_dictation_round_window(pointer: *mut std::ffi::c_void);
+    }
+    unsafe {
+        nessie_dictation_round_window(window as *mut std::ffi::c_void);
+    }
+}

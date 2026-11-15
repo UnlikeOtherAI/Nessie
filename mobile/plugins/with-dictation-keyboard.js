@@ -31,6 +31,10 @@ module.exports = config => {
       [path.join(source, 'ios/NDStorage.mm'), 'NDStorage.mm'],
       [path.join(core, 'include/nessie_dictation.h'), 'nessie_dictation.h'],
       [path.join(core, 'include/nessie_dictation_dispatch.h'), 'nessie_dictation_dispatch.h'],
+      [path.join(core, 'src/storage.hpp'), 'storage.hpp'],
+      [path.join(core, 'src/storage.cpp'), 'storage.cpp'],
+      [path.join(core, 'src/library.cpp'), 'library.cpp'],
+      [path.join(core, 'src/history_sync.cpp'), 'history_sync.cpp'],
       [path.join(core, 'src/core.cpp'), 'core.cpp'], [path.join(core, 'src/dispatch.cpp'), 'dispatch.cpp'],
     ]) fs.copyFileSync(from, path.join(directory, to))
     const plist = require('@expo/plist').default
@@ -55,7 +59,7 @@ module.exports = config => {
     if (existingTarget) return result
     const target = project.addTarget(name, 'app_extension', name, `${identifier}.dictation-keyboard`)
     project.addBuildPhase([], 'PBXSourcesBuildPhase', 'Sources', target.uuid)
-    for (const file of ['DictationKeyboard.swift', 'NDStorage.mm', 'core.cpp', 'dispatch.cpp']) {
+    for (const file of ['DictationKeyboard.swift', 'NDStorage.mm', 'core.cpp', 'storage.cpp', 'library.cpp', 'history_sync.cpp', 'dispatch.cpp']) {
       project.addSourceFile(`${name}/${file}`, { target: target.uuid,
         lastKnownFileType: file.endsWith('.swift') ? 'sourcecode.swift'
           : file.endsWith('.mm') ? 'sourcecode.cpp.objcpp' : 'sourcecode.cpp.cpp' })
@@ -69,6 +73,7 @@ module.exports = config => {
       Object.assign(entry.buildSettings, {
         INFOPLIST_FILE: `${name}/Info.plist`, CODE_SIGN_ENTITLEMENTS: `${name}/Keyboard.entitlements`,
         SWIFT_OBJC_BRIDGING_HEADER: `${name}/Bridging.h`, SWIFT_VERSION: '5.9',
+        GCC_PREPROCESSOR_DEFINITIONS: ['"$(inherited)"', 'NESSIE_DICTATION_KEYBOARD=1'],
         CLANG_CXX_LANGUAGE_STANDARD: '"c++17"', IPHONEOS_DEPLOYMENT_TARGET: '16.4',
         TARGETED_DEVICE_FAMILY: '"1,2"', APPLICATION_EXTENSION_API_ONLY: 'YES',
         CODE_SIGN_STYLE: 'Automatic', DEVELOPMENT_TEAM: config.ios.appleTeamId,

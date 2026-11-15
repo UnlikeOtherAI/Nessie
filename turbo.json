@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:dictation-catalogue": { "cache": false, "env": ["DATABASE_URL"] },
     "test:local-dictation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "@nessie/team-admin#test:document-triggers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:ui:loading-states": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -788,7 +789,7 @@
       "outputs": [],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/**",
         "$TURBO_ROOT$/mobile/metro-dictation.js", "$TURBO_ROOT$/mobile/dictation-entry.tsx", "$TURBO_ROOT$/mobile/src/components/NativeDictation.tsx",
-        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts",
+        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-catalogue.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts",
         "$TURBO_ROOT$/mobile/src/i18n/native.tsx", "$TURBO_ROOT$/mobile/src/i18n/locales/**",
         "$TURBO_ROOT$/mobile/modules/nessie-dictation/**",
         "$TURBO_ROOT$/mobile/plugins/with-dictation-keyboard.js", "$TURBO_ROOT$/mobile/plugins/with-android-gradle-version.js",

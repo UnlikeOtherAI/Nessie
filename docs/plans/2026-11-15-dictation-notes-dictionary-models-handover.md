@@ -1,11 +1,10 @@
 # Dictation: Notes, Dictionary and model catalogue handover
 
-The desktop dictation window now has finished screens for Notes, Dictionary and
-a model catalogue with per-language grades. Only the interface exists. Each
-screen stays hidden until the native side lists it in `settings.features`, so
-no build shows a page that cannot work. This document is the list of native
-work that turns each one on. The base design is
-[native dictation](2026-11-13-native-dictation-extension.md).
+The native implementation is now being integrated. Notes, Dictionary and the
+model catalogue are connected to the shared core; Apple history has an iCloud
+adapter. See [implementation and verification](../testing/dictation-library.md)
+for current behavior and remaining acceptance gates. The contract below remains
+the implementation brief, not evidence that those gates have passed.
 
 ## What a person sees today
 
