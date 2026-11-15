@@ -136,7 +136,7 @@
     "createAgent": "Agenten erstellen",
     "creating": "Erstellen…",
     "newAgent": "Neuer Agent",
-    "conversationFailed": "{{name}} wurde erstellt, aber das Gespräch konnte nicht geöffnet werden. Versuchen Sie es erneut.",
+    "conversationFailed": "{{name}} wurde erstellt, aber das Gespräch konnte nicht geöffnet werden. Wählen Sie {{action}}, um es erneut zu versuchen.",
     "openingConversation": "Ihr Gespräch mit {{name}} wird geöffnet…"
   },
   "errors": {
