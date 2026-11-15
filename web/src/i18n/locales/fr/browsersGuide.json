@@ -12,7 +12,7 @@
   "before": {
     "title": "Avant de commencer",
     "steps": [
-      "Un superutilisateur de toute l’instance Nessie configure le compte Browserbase partagé dans <strong>Superutilisateurs → Navigateurs cloud</strong>. Vous n’avez pas besoin de clé API. Consultez votre solde prépayé dans <strong>Facturation</strong>. Le temps est facturé au tarif à la minute du fournisseur majoré de 10 %, arrondi à la minute supérieure. Nessie paie l’abonnement mensuel fixe.",
+      "Un superutilisateur de toute l’instance Nessie configure le compte Browserbase partagé dans <strong>Superutilisateurs → Navigateurs cloud</strong>. Vous n’avez pas besoin de clé API. Consultez votre solde prépayé dans <strong>Facturation</strong>. Le temps de navigateur est facturé par minute commencée, au prix indiqué dans les paramètres du navigateur. Nessie paie l’abonnement mensuel fixe.",
       "Activez <strong>Navigateur</strong> dans l’onglet <strong>Accès</strong> de l’agent. Un agent qui ne l’a pas n’ouvre jamais de navigateur.",
       "Connectez-vous une fois aux comptes que l’agent doit utiliser, comme décrit sous <signIn>Connexions et mots de passe</signIn>."
     ]

@@ -325,7 +325,7 @@
     "disconnectWarning": "Disconnecting stops new cloud browsers for everyone. Close running browsers, wait for billing to finish and reset saved browsers first.",
     "projectId": "Browserbase project ID",
     "verifyHelp": "Checks access to the project without starting a paid session.",
-    "price": "Prepaid browser time: {{price}} per minute, including the 10% markup.",
+    "price": "Prepaid browser time: {{price}} per minute.",
     "perMinute": "Billed per started minute.",
     "usageStatus": "{{running}} running · {{pending}} awaiting billing · {{review}} need review",
     "billingHelp": "Set the provider rate in UnlikeOtherAI under Nessie → Cloud browsers. A current tariff and prepaid credits are required before a paid browser can start.",

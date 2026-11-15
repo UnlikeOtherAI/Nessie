@@ -12,7 +12,7 @@
   "before": {
     "title": "Enne alustamist",
     "steps": [
-      "Kogu Nessie instantsi superkasutaja seadistab ühise Browserbase’i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. API-võtit pole vaja. Ettemakstud saldot näete jaotises <strong>Arveldamine</strong>. Brauseriaeg maksab teenusepakkuja minutihinna pluss 10%, ümardatuna üles täisminutini. Fikseeritud kuutasu maksab Nessie.",
+      "Kogu Nessie instantsi superkasutaja seadistab ühise Browserbase’i konto jaotises <strong>Superkasutajad → Pilvebrauserid</strong>. API-võtit pole vaja. Ettemakstud saldot näete jaotises <strong>Arveldamine</strong>. Brauseriaega arvestatakse iga alustatud minuti eest brauseri seadetes näidatud hinnaga. Fikseeritud kuutasu maksab Nessie.",
       "Lülita agendi vahekaardil <strong>Juurdepääs</strong> sisse <strong>Brauser</strong>. Agent ilma selleta ei ava kunagi brauserit.",
       "Logi kord sisse kontodesse, mida agent peaks kasutama, nagu on kirjeldatud jaotises <signIn>Sisselogimised ja paroolid</signIn>."
     ]

@@ -12,7 +12,7 @@
   "before": {
     "title": "Prima di iniziare",
     "steps": [
-      "Un superutente dell’intera istanza Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Non serve una chiave API. Consulta il saldo prepagato in <strong>Fatturazione</strong>. Il tempo viene addebitato alla tariffa al minuto del fornitore più il 10%, arrotondato al minuto superiore. Nessie paga il canone mensile fisso.",
+      "Un superutente dell’intera istanza Nessie configura l’account Browserbase condiviso in <strong>Superutenti → Browser cloud</strong>. Non serve una chiave API. Consulta il saldo prepagato in <strong>Fatturazione</strong>. Il tempo del browser viene addebitato per ogni minuto iniziato al prezzo indicato nelle impostazioni del browser. Nessie paga il canone mensile fisso.",
       "Attiva <strong>Browser</strong> nella scheda <strong>Accesso</strong> dell’agente. Un agente senza questa opzione non apre mai un browser.",
       "Accedi una volta agli account che l’agente deve usare, come descritto in <signIn>Accessi e password</signIn>."
     ]

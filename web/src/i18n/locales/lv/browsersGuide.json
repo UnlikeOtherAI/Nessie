@@ -12,7 +12,7 @@
   "before": {
     "title": "Pirms sākat",
     "steps": [
-      "Visas Nessie instances superlietotājs iestata kopīgo Browserbase kontu sadaļā <strong>Superlietotāji → Mākoņa pārlūkprogrammas</strong>. API atslēga nav vajadzīga. Priekšapmaksas atlikumu skatiet sadaļā <strong>Norēķini</strong>. Pārlūka laiku apmaksā pēc pakalpojuma sniedzēja minūtes tarifa ar 10% uzcenojumu, noapaļojot uz augšu līdz pilnai minūtei. Fiksēto mēneša abonementu apmaksā Nessie.",
+      "Visas Nessie instances superlietotājs iestata kopīgo Browserbase kontu sadaļā <strong>Superlietotāji → Mākoņa pārlūkprogrammas</strong>. API atslēga nav vajadzīga. Priekšapmaksas atlikumu skatiet sadaļā <strong>Norēķini</strong>. Pārlūka laiks tiek apmaksāts par katru iesākto minūti pēc pārlūka iestatījumos norādītās cenas. Fiksēto mēneša abonementu apmaksā Nessie.",
       "Ieslēdziet <strong>Pārlūkprogramma</strong> aģenta cilnē <strong>Piekļuve</strong>. Aģents bez tās nekad neatver pārlūkprogrammu.",
       "Vienreiz pieteicieties kontos, ko aģentam vajadzētu izmantot, kā aprakstīts sadaļā <signIn>Pieteikšanās un paroles</signIn>."
     ]

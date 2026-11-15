@@ -325,7 +325,7 @@
     "disconnectWarning": "La desconexión impide abrir nuevos navegadores en la nube para todos. Primero cierra los navegadores activos, espera a que termine la facturación y restablece los navegadores guardados.",
     "projectId": "ID del proyecto de Browserbase",
     "verifyHelp": "Comprueba el acceso al proyecto sin iniciar una sesión de pago.",
-    "price": "Tiempo de navegador prepago: {{price}} por minuto, incluido el recargo del 10 %.",
+    "price": "Tiempo de navegador prepago: {{price}} por minuto.",
     "perMinute": "Facturación por cada minuto iniciado.",
     "usageStatus": "{{running}} activos · {{pending}} pendientes de facturación · {{review}} requieren revisión",
     "billingHelp": "Configure la tarifa del proveedor en UnlikeOtherAI, en Nessie → Cloud browsers. Para iniciar un navegador de pago se necesitan una tarifa vigente y créditos prepagados.",

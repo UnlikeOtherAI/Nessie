@@ -12,7 +12,7 @@
   "before": {
     "title": "Prieš pradedant",
     "steps": [
-      "Visos Nessie instancijos supernaudotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supernaudotojai → Debesijos naršyklės</strong>. API rakto nereikia. Iš anksto apmokėtą likutį rasite skiltyje <strong>Atsiskaitymas</strong>. Naršyklės laikas apmokestinamas tiekėjo minutės tarifu su 10 % antkainiu, apvalinant aukštyn iki visos minutės. Fiksuotą mėnesinį abonementą apmoka Nessie.",
+      "Visos Nessie instancijos supernaudotojas bendrą Browserbase paskyrą nustato skiltyje <strong>Supernaudotojai → Debesijos naršyklės</strong>. API rakto nereikia. Iš anksto apmokėtą likutį rasite skiltyje <strong>Atsiskaitymas</strong>. Naršyklės laikas apmokestinamas už kiekvieną pradėtą minutę pagal naršyklės nustatymuose rodomą kainą. Fiksuotą mėnesinį abonementą apmoka Nessie.",
       "Įjunkite <strong>Naršyklė</strong> agento skirtuke <strong>Prieiga</strong>. Agentas be jo niekada neatidaro naršyklės.",
       "Prisijunkite vieną kartą prie paskyrų, kurias agentas turi naudoti, kaip aprašyta skiltyje <signIn>Prisijungimai ir slaptažodžiai</signIn>."
     ]

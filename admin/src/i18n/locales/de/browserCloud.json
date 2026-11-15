@@ -325,7 +325,7 @@
     "disconnectWarning": "Das Trennen verhindert neue Cloud-Browser für alle. Schließen Sie zuerst laufende Browser, warten Sie auf die Abrechnung und setzen Sie gespeicherte Browser zurück.",
     "projectId": "Browserbase-Projekt-ID",
     "verifyHelp": "Prüft den Projektzugriff, ohne eine kostenpflichtige Sitzung zu starten.",
-    "price": "Vorausbezahlte Browserzeit: {{price}} pro Minute einschließlich 10 % Aufschlag.",
+    "price": "Vorausbezahlte Browserzeit: {{price}} pro Minute.",
     "perMinute": "Abrechnung pro angefangener Minute.",
     "usageStatus": "{{running}} aktiv · {{pending}} warten auf Abrechnung · {{review}} erfordern Prüfung",
     "billingHelp": "Legen Sie den Anbieterpreis in UnlikeOtherAI unter Nessie → Cloud browsers fest. Ein gültiger Tarif und vorausbezahlte Credits sind erforderlich, bevor ein kostenpflichtiger Browser starten kann.",
