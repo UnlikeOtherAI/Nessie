@@ -221,6 +221,11 @@
       "title": "Tasuta ingliskeelne dikteerimine",
       "summary": "Dikteeri mustand, kontrolli teksti ja saada, kui oled valmis. Minutitasu pole.",
       "navLabel": "Tasuta ingliskeelne dikteerimine"
+    },
+    "billingGuide": {
+      "navLabel": "Krediit ja arveldus",
+      "title": "Krediit ja arveldus",
+      "summary": "Seadista maksed, kutsu inimesi ja taasta juurdepääs."
     }
   }
 }

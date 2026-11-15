@@ -61,6 +61,11 @@
       "title": "Bezplatné diktovanie v angličtine",
       "summary": "Nadiktujte návrh, skontrolujte text a odošlite ho, keď budete pripravení. Bez poplatkov za minútu.",
       "navLabel": "Bezplatné diktovanie v angličtine"
+    },
+    "billingGuide": {
+      "navLabel": "Kredity a fakturácia",
+      "title": "Kredity a fakturácia",
+      "summary": "Nastavte platby, pozvite ľudí a obnovte prístup."
     }
   }
 }

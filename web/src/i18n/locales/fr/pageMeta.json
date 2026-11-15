@@ -221,6 +221,11 @@
       "title": "Dictée gratuite en anglais",
       "summary": "Dictez un brouillon, vérifiez le texte et envoyez-le quand vous êtes prêt. Sans facturation à la minute.",
       "navLabel": "Dictée gratuite en anglais"
+    },
+    "billingGuide": {
+      "navLabel": "Crédits et facturation",
+      "title": "Crédits et facturation",
+      "summary": "Configurez les paiements, invitez des personnes et rétablissez l’accès."
     }
   }
 }

@@ -221,6 +221,11 @@
       "title": "Brezplačno narekovanje v angleščini",
       "summary": "Narekujte osnutek, preverite besedilo in ga pošljite, ko ste pripravljeni. Brez zaračunavanja po minutah.",
       "navLabel": "Brezplačno narekovanje v angleščini"
+    },
+    "billingGuide": {
+      "navLabel": "Dobroimetje in obračunavanje",
+      "title": "Dobroimetje in obračunavanje",
+      "summary": "Nastavite plačila, povabite ljudi in obnovite dostop."
     }
   }
 }

@@ -221,6 +221,11 @@
       "title": "Gratis dicteren in het Engels",
       "summary": "Dicteer een concept, controleer de tekst en verstuur die wanneer je klaar bent. Geen kosten per minuut.",
       "navLabel": "Gratis dicteren in het Engels"
+    },
+    "billingGuide": {
+      "navLabel": "Tegoed en facturering",
+      "title": "Tegoed en facturering",
+      "summary": "Stel betalingen in, nodig mensen uit en herstel de toegang."
     }
   }
 }

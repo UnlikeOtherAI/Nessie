@@ -81,6 +81,11 @@
       "title": "Ókeypis innlestur á ensku",
       "summary": "Lestu inn drög, yfirfarðu textann og sendu þegar þú ert tilbúin. Ekkert mínútugjald.",
       "navLabel": "Ókeypis innlestur á ensku"
+    },
+    "billingGuide": {
+      "navLabel": "Inneign og greiðslur",
+      "title": "Inneign og greiðslur",
+      "summary": "Settu upp greiðslur, bjóddu fólki og endurheimtu aðgang."
     }
   }
 }

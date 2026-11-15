@@ -23,7 +23,7 @@ import { useScreenBarLayerKey } from './ScreenBarLayer'
 export const useScreenBar = (
   bar: PublishedBar,
   options: { active?: boolean; layerKey?: string; fallback?: boolean } = {},
-): void => {
+): string => {
   const contextKey = useScreenBarLayerKey()
   const layerKey = options.layerKey ?? contextKey
   const active = options.active ?? true
@@ -43,4 +43,5 @@ export const useScreenBar = (
       else unpublishScreenBar(layerKey, handle)
     }
   }, [active, fallback, handle, layerKey])
+  return handle
 }

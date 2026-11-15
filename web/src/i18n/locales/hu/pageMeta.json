@@ -221,6 +221,11 @@
       "title": "Ingyenes angol diktálás",
       "summary": "Diktálj egy piszkozatot, ellenőrizd a szöveget, és küldd el, ha kész. Nincs percdíj.",
       "navLabel": "Ingyenes angol diktálás"
+    },
+    "billingGuide": {
+      "navLabel": "Kreditek és számlázás",
+      "title": "Kreditek és számlázás",
+      "summary": "Állítsa be a fizetést, hívjon meg embereket és állítsa helyre a hozzáférést."
     }
   }
 }

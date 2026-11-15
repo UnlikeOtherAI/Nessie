@@ -221,6 +221,11 @@
       "title": "Dictat gratuït en anglès",
       "summary": "Dicta un esborrany, revisa el text i envia’l quan vulguis. Sense càrrecs per minut.",
       "navLabel": "Dictat gratuït en anglès"
+    },
+    "billingGuide": {
+      "navLabel": "Crèdits i facturació",
+      "title": "Crèdits i facturació",
+      "summary": "Configura els pagaments, convida persones i recupera l’accés."
     }
   }
 }

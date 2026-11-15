@@ -221,6 +221,11 @@
       "title": "Free English dictation",
       "summary": "Speak a draft, check the words, and send when you’re ready. No per-minute charge.",
       "navLabel": "Free English dictation"
+    },
+    "billingGuide": {
+      "navLabel": "Credits and billing",
+      "title": "Credits and billing",
+      "summary": "Set up payments, invite people and restore access."
     }
   }
 }

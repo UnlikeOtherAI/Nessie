@@ -221,6 +221,11 @@
       "title": "Maksuton englanninkielinen sanelu",
       "summary": "Sanele luonnos, tarkista teksti ja lähetä, kun olet valmis. Ei minuuttiveloitusta.",
       "navLabel": "Maksuton englanninkielinen sanelu"
+    },
+    "billingGuide": {
+      "navLabel": "Krediitit ja laskutus",
+      "title": "Krediitit ja laskutus",
+      "summary": "Määritä maksut, kutsu ihmisiä ja palauta käyttöoikeus."
     }
   }
 }

@@ -43,6 +43,7 @@ export const useBillingRegion = ({ enabled = true }: { enabled?: boolean } = {})
  */
 export const BILLING_REGION_INTENT = 'billing_region'
 export const BILLING_REGION_UNSET_PATH = `/admin/billing?${BILLING_REGION_INTENT}=unset`
+export const BILLING_ORGANIZATION_CREATED_PATH = `/admin/billing?${BILLING_REGION_INTENT}=created`
 
 /** Choose the session organisation's region through the relay; UOA decides who may. */
 export const postBillingRegion = (api: Pick<ApiClient, 'post'>, region: BillingRegionV1) =>

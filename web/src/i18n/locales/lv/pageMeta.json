@@ -221,6 +221,11 @@
       "title": "Bezmaksas diktēšana angļu valodā",
       "summary": "Nodiktējiet melnrakstu, pārbaudiet tekstu un nosūtiet, kad esat gatavs. Bez maksas par minūti.",
       "navLabel": "Bezmaksas diktēšana angļu valodā"
+    },
+    "billingGuide": {
+      "navLabel": "Kredīti un norēķini",
+      "title": "Kredīti un norēķini",
+      "summary": "Iestatiet maksājumus, uzaiciniet cilvēkus un atjaunojiet piekļuvi."
     }
   }
 }

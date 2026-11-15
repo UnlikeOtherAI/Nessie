@@ -57,6 +57,11 @@
       "title": "Ücretsiz İngilizce dikte",
       "summary": "Bir taslak dikte edin, metni kontrol edin ve hazır olduğunuzda gönderin. Dakika başına ücret yok.",
       "navLabel": "Ücretsiz İngilizce dikte"
+    },
+    "billingGuide": {
+      "navLabel": "Krediler ve faturalandırma",
+      "title": "Krediler ve faturalandırma",
+      "summary": "Ödemeleri ayarlayın, kişileri davet edin ve erişimi geri açın."
     }
   }
 }

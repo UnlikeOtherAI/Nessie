@@ -81,6 +81,11 @@
       "title": "Gratis diktering på engelska",
       "summary": "Diktera ett utkast, kontrollera texten och skicka när du är redo. Ingen avgift per minut.",
       "navLabel": "Gratis diktering på engelska"
+    },
+    "billingGuide": {
+      "navLabel": "Krediter och fakturering",
+      "title": "Krediter och fakturering",
+      "summary": "Ordna betalningar, bjud in personer och återställ åtkomst."
     }
   }
 }

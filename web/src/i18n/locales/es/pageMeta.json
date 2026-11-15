@@ -221,6 +221,11 @@
       "title": "Dictado gratuito en inglés",
       "summary": "Dicta un borrador, revisa el texto y envíalo cuando quieras. Sin cargos por minuto.",
       "navLabel": "Dictado gratuito en inglés"
+    },
+    "billingGuide": {
+      "navLabel": "Créditos y facturación",
+      "title": "Créditos y facturación",
+      "summary": "Configura pagos, invita a personas y recupera el acceso."
     }
   }
 }
