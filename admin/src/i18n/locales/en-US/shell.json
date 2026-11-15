@@ -238,7 +238,8 @@
         "danger": "Danger",
         "superUsers": "Super users",
         "superModels": "Models and levels",
-        "modelProfiles": "Model profiles"
+        "modelProfiles": "Model profiles",
+        "cloudBrowsers": "Cloud browsers"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",

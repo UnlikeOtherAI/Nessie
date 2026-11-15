@@ -12,7 +12,7 @@
   "before": {
     "title": "Innan du börjar",
     "steps": [
-      "Anslut ett molnwebbläsarkonto. Ditt eget läggs under <strong>Anslutna konton</strong> i dina inställningar; en ägare eller administratör i organisationen ansluter företagets eller ett teams under <strong>Företagsanslutningar</strong>. Nessie kör molnwebbläsare på Browserbase.",
+      "En superanvändare för hela Nessie-instansen ställer in det gemensamma Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Du behöver ingen API-nyckel. Se ditt förbetalda saldo under <strong>Fakturering</strong>. Webbläsartid debiteras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften.",
       "Slå på <strong>Browser</strong> på agentens flik <strong>Åtkomst</strong>. En agent utan det öppnar aldrig en webbläsare.",
       "Logga in en gång på de konton agenten ska använda, så som beskrivs under <signIn>Inloggningar och lösenord</signIn>."
     ]

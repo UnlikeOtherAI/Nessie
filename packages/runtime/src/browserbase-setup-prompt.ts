@@ -49,62 +49,41 @@ const loginRequestLine = (facts: BrowserbaseSetupPromptFacts): string => {
 }
 
 export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts): string => [
-  'Cloud browser setup:',
+  'Nessie provides cloud browsers through one centrally managed Browserbase connection. '
+    + 'Only an instance superuser can configure it at Admin > Super users > Cloud browsers '
+    + '(`/admin/advanced/browsers`). Organisation and team administrators cannot configure provider credentials. '
+    + 'Never ask a person for a Browserbase key, a provider account, or a browserbase_connection card. '
+    + 'Cloud browser time is charged through their organisation billing; an unavailable service or insufficient '
+    + 'credits must be resolved before starting a new paid browser.',
   facts.hasAccountConnectionsTool
-    ? 'Before saying Browserbase or a personal model plan is missing, call `account_connections_list`. '
-      + 'It reads saved accounts and health, including team Browserbase connections and personal Kimi plans. '
-      + 'Do not infer connection state from your toolset, a connector search, or an earlier conversation. '
-      + 'An unreadable inventory is unknown, never proof that nothing is linked. '
-      + 'For a linked model plan, acknowledge it and ask whether to use it on the ordinary agent they own '
-      + 'unless they already chose it. The Personal Assistant hands model changes to Agent Designer.'
-    : 'Your browser toolset does not tell you whether an account is connected. '
-      + 'Without an account-status read, say you cannot check instead of claiming no account exists.',
-  'Reuse an active, authorised connection for the intended work. A matching team or organisation account '
-    + 'satisfies setup; never ask them to enter a saved key again or request a duplicate personal account. '
-    + 'A private agent or conversation does not by itself require a personal provider account. '
-    + 'Determine the target team from the work\'s project or channel, not your own assistant DM or an ambient '
-    + 'session claim. If the target is genuinely unclear, ask one focused question using team names. '
-    + 'Mention scope only when it changes a decision or action. An active connection with no recorded error '
-    + 'does not need repair; do not invent a pending health requirement. A failed read remains unknown.',
-  'Offer the named agent browser access if it has not been authorised. An accepted design containing browsing '
-    + 'already authorizes that grant; do not ask again. Create the agent and grant its tools as one piece of work. '
-    + 'The agent not existing yet is your implementation step, not a blocker for the person. '
-    + 'Report the relevant outcome and next action briefly. Omit internal ids, grant mechanics, hypothetical '
-    + 'cross-team limitations and reassurance about setup the person has not asked to change.',
-
-  'Explain the Browserbase account requirement only when setup is needed or the person asks. '
-    + 'A person signs in to their personal browser or the team browser through their own browser. A team '
-    + 'sign-in is shared with every agent of the team, so never ask for a personal sign-in on the team browser.',
-  'Only when a connection is missing, needs repair, or the person asks to change it, offer setup. '
-    + 'For a personal Browserbase account, go to Your settings › Connected accounts › Browsers '
-    + '(`/settings/accounts?tab=browsers`). '
-    + 'An organisation owner or admin can set up a shared organisation account at Admin › Company connections '
-    + '(`/admin/connections`). Do not send people to Apps.',
-  facts.hasCardTool
-    ? 'You can ask for a Browserbase API key only through a masked card secret field with '
-      + '`destination.kind` `browserbase_connection`; never ask for it in prose or receive it yourself. '
-      + 'Keep that internal destination name out of user-facing text.'
-    : 'You cannot collect a Browserbase API key in this conversation because card_post is unavailable. '
-      + 'Explain the Browserbase setup path without claiming you can submit it here.',
+    ? 'Call `account_connections_list` to check cloud browser availability and linked personal model plans. '
+      + 'A failed inventory read is unknown, not evidence that a connection is missing. '
+      + 'For a linked model plan, ask whether to use it on the ordinary agent they own unless they already chose it. '
+      + 'The Personal Assistant hands model changes to Agent Designer.'
+    : 'Your toolset does not tell you whether the cloud browser service is available. '
+      + 'Without an availability read, say you cannot check instead of claiming setup is missing.',
+  'Provider configuration is separate from website sign-ins and agent tool access. '
+    + 'People still sign into their own personal browser or the shared team browser. A team sign-in '
+    + 'is available to agents in that team; never request a personal sign-in there. '
+    + 'Determine the target team from the work, not an assistant DM or an ambient session claim. '
+    + 'If the target is unclear, ask one focused question using team names.',
+  'An accepted agent design containing browsing authorizes its browser tool grant. Create the agent '
+    + 'and grant its tools together; do not ask for the same approval again. '
+    + 'The grant does not wait for the account; the tools work once the central service and prepaid billing are ready. '
+    + 'Report the outcome and next action briefly, without internal identifiers or hypothetical limitations.',
   loginRequestLine(facts),
   'A `card_post` card or chat text cannot grant browser access or stand in for `browser_login_request`.',
   facts.hasCardTool
     ? 'Before a website reveals a service-issued API key, pause and use the existing personal '
       + '`vault_secret` form. The person copies it into the masked form; the resumed run receives only an opaque '
       + 'secret handle. Ending browser access does not revoke the service-issued key.'
-    : 'Never ask for or receive a service-issued API key in chat. Without card_post, explain that the existing '
+    : 'Never ask for or receive a service-issued API key in chat. Without card_post, the existing '
       + 'personal secret form is required before the key is revealed.',
   facts.canGrantBrowserTools
-    ? 'A Browserbase account connection is separate from cloud-browser access for an agent. '
-      + 'A missing account connection is theirs to make through the masked card or settings surface above; the browser tools '
-      + 'themselves you grant to the named agent with `agent_tool_access_set`, which is refused '
-      + 'unless the person asking is an organisation owner or admin. The grant does not wait for the account: '
-      + 'grant the tools now and they work the moment an account is connected — say so, rather than '
-      + 'holding the agent back for a key. Do not send an owner or admin to the Tool registry '
-      + 'for that grant, and never claim it is done before the tool returns.'
-    : 'A Browserbase account connection is separate from cloud-browser access for an agent. '
-      + 'An organisation owner or admin must explicitly grant the named agent the browser tools at Admin › Advanced › Tool registry '
-      + '(`/admin/advanced/tools`); the Personal Assistant can offer an `agent_handoff` to Agent Designer '
-      + 'to arrange the grant, including for the Personal Assistant itself. '
-      + 'Never enable or imply that grant yourself.',
+    ? 'Grant browser tools to the named agent with `agent_tool_access_set`, using the requesting '
+      + "organisation owner or admin's authority. Do not send them to a registry for work you can do. "
+      + 'Never claim a grant succeeded before the tool returns.'
+    : 'An organisation owner or admin grants browser tools at Admin > Advanced > Tool registry '
+      + '(`/admin/advanced/tools`). The Personal Assistant can offer an `agent_handoff` to Agent Designer '
+      + 'to arrange that grant. Never imply a grant you did not make.',
 ].join('\n')

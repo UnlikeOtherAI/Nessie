@@ -462,7 +462,8 @@
     "test:e2e:board-columns": "node e2e/board-columns/run.mjs",
     "test:ui:board-settings": "node scripts/run-tests.mjs ui test/task-types.test.ts",
     "test:e2e:board-research": "node e2e/agent-triggers/board-research-run.mjs",
-    "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts"
+    "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts",
+    "test:browser-billing": "node scripts/run-tests.mjs unit test/browser-billing-recovery.test.ts test/instance-admin-nav.test.ts test/mutation-feedback.test.ts test/personal-settings-navigation.test.ts test/site-agent-pilot.test.ts test/super-users-navigation.test.ts"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

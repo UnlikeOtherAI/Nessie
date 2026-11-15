@@ -238,7 +238,8 @@
         "danger": "Danger",
         "superUsers": "Super-utilisateurs",
         "superModels": "Modèles et niveaux",
-        "modelProfiles": "Profils de modèles"
+        "modelProfiles": "Profils de modèles",
+        "cloudBrowsers": "Navigateurs cloud"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",

@@ -1,0 +1,30 @@
+{
+  "provenance": "Captured from Browserbase REST API on 2026-11-15 at 16:40 UTC. One 60-second-bounded session was queried by metadata and explicitly stopped. Session, project and dispatch UUIDs are replaced consistently; connection URLs and unneeded fields are omitted. Timestamps, statuses, optional-field absence and usage values are unchanged. This is provider contract evidence, not a UOA customer debit.",
+  "lookup": [{
+    "id": "10000000-0000-4000-8000-000000000001",
+    "createdAt": "2026-11-15T16:40:43.426027+00:00",
+    "updatedAt": "2026-11-15T16:40:43.426027+00:00",
+    "projectId": "20000000-0000-4000-8000-000000000001",
+    "startedAt": "2026-11-15T16:40:43.396+00:00",
+    "expiresAt": "2026-11-15T16:41:43.396+00:00",
+    "status": "RUNNING",
+    "proxyBytes": 0,
+    "keepAlive": false,
+    "region": "us-west-2",
+    "userMetadata": { "nessieBrowserId": "30000000-0000-4000-8000-000000000001" }
+  }],
+  "receipt": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "createdAt": "2026-11-15T16:40:43.426027+00:00",
+    "updatedAt": "2026-11-15T16:40:46.609+00:00",
+    "projectId": "20000000-0000-4000-8000-000000000001",
+    "startedAt": "2026-11-15T16:40:43.396+00:00",
+    "expiresAt": "2026-11-15T16:41:43.396+00:00",
+    "status": "COMPLETED",
+    "proxyBytes": 0,
+    "keepAlive": false,
+    "region": "us-west-2",
+    "endedAt": "2026-11-15T16:40:46.609+00:00",
+    "userMetadata": { "nessieBrowserId": "30000000-0000-4000-8000-000000000001" }
+  }
+}

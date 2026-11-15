@@ -12,7 +12,7 @@
   "before": {
     "title": "Før du begynner",
     "steps": [
-      "Koble til en konto for skynettleser. Din egen legges under <strong>Tilkoblede kontoer</strong> i innstillingene dine; en eier eller administrator i organisasjonen kobler til selskapets eller et teams under <strong>Firmatilkoblinger</strong>. Nessie kjører skynettlesere på Browserbase.",
+      "En superbruker for hele Nessie-instansen setter opp den felles Browserbase-kontoen under <strong>Superbrukere → Nettlesere i skyen</strong>. Du trenger ingen API-nøkkel. Se den forhåndsbetalte saldoen under <strong>Fakturering</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedsabonnementet.",
       "Slå på <strong>Nettleser</strong> på agentens fane <strong>Tilgang</strong>. En agent uten den åpner aldri en nettleser.",
       "Logg inn én gang på kontoene agenten skal bruke, slik som beskrevet under <signIn>Innlogginger og passord</signIn>."
     ]

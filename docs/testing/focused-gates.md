@@ -992,3 +992,8 @@ and Retry. It captures no screenshots.
 runs local component checks for QueryState's skeleton shapes, accessible loading
 labels, error/retry separation and PageArrival's existing handoff. UI checks do
 not run in CI. Computer detail uses the detail variant of the same loader.
+
+## Central browser billing
+
+Use the [browser billing checks](focused-gates/central-browser-billing.md) for
+the PostgreSQL lifecycle tests, UOA refusal mapping and manual Kelpie fixture.

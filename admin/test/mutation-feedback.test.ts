@@ -62,6 +62,8 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'pages/admin/CloudBrowserSettingsPage.tsx':
+    'Disconnect keeps its confirmation open on failure and renders disconnect.isError through FormError beside the connection.',
   'layouts/admin-shell/ProjectsSidebarNav.tsx':
     'Archive and restore render archiveProject.isError beside their controls. The project-archives browser journey '
     + 'verifies both refusals and successful retries on desktop and phone.',

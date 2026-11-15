@@ -56,7 +56,7 @@ export const poolFor = (deps: CloudBrowserDeps): SessionPoolDeps => ({
 })
 
 export const unavailable: BrowserToolOutcome = {
-  output: 'Cloud browsing is not configured on this deployment. Connect a Browserbase account in team settings first.',
+  output: 'Cloud browsing is unavailable. Ask an instance superuser to check Admin > Super users > Cloud browsers.',
   success: false,
 }
 

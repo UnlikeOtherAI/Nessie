@@ -41,7 +41,8 @@
     "emptyPersonal": "Vous n’avez pas encore de navigateur personnel dans cette équipe. Il sera créé à la première ouverture par vous ou par l’un de vos agents dans votre conversation privée avec lui, et conservera vos connexions entre les exécutions.",
     "personalBrowser": "C’est votre navigateur personnel dans cette équipe : vos agents personnels et les agents globaux l’utilisent avec vos connexions, uniquement dans vos conversations privées avec eux, chacun dans ses propres onglets.",
     "loginPersonal": "Votre navigateur personnel",
-    "loginTeam": "Navigateur de l’équipe"
+    "loginTeam": "Navigateur de l’équipe",
+    "platformAccount": "Nessie fournit le compte du navigateur cloud."
   },
   "cloud": {
     "section": "Navigateurs cloud",
@@ -81,7 +82,7 @@
     "disconnectHelp": "La déconnexion supprime la clé enregistrée, mais conserve les connexions dans Browserbase. Fermez d’abord les navigateurs encore ouverts : il ne serait ensuite plus possible de demander à Browserbase de les arrêter.",
     "disconnectWarning": "Les agents ne pourront plus ouvrir de navigateur avec ce compte avant sa reconnexion. Les connexions enregistrées restent dans Browserbase.",
     "disconnectTitle": "Déconnecter ce compte Browserbase ?",
-    "disconnectFailed": "Impossible de déconnecter.",
+    "disconnectFailed": "Impossible de déconnecter. Vérifiez les navigateurs actifs, la facturation en attente et le nettoyage des navigateurs enregistrés.",
     "saveFailed": "Impossible d’enregistrer.",
     "openNow_one": "{{count}} ouvert actuellement",
     "openNow_other": "{{count}} ouverts actuellement",
@@ -207,15 +208,21 @@
   "resume": {
     "connect": "Connecter Browserbase",
     "reconnect": "Reconnecter Browserbase",
-    "askOwner": "Demandez à un propriétaire ou administrateur de l’organisation de connecter ou reconnecter Browserbase.",
-    "noConnection": "Un compte Browserbase doit être connecté avant que le navigateur de cet agent puisse s’ouvrir.",
-    "authFailed": "La connexion Browserbase doit être rétablie avant l’ouverture de ce navigateur.",
+    "askOwner": "Demandez à un superutilisateur de toute l’instance Nessie de configurer ou de réparer le compte partagé du navigateur.",
+    "noConnection": "Un superutilisateur de toute l’instance Nessie doit configurer les navigateurs cloud avant de pouvoir ouvrir ce navigateur.",
+    "authFailed": "Demandez à un superutilisateur de toute l’instance Nessie de réparer la connexion partagée des navigateurs.",
     "alreadyOpen": "Cet agent utilise déjà ce navigateur, ou il est en train de démarrer ou de s’arrêter. Réessayez dans un instant.",
     "capacity": "Tous les navigateurs de cette équipe sont utilisés. Fermez-en un, puis réessayez.",
     "signedInBySomeoneElse": "Une autre personne est connectée dans ce navigateur ; elle seule peut l’ouvrir.",
     "unreachable": "Browserbase est inaccessible. Réessayez d’ouvrir le navigateur.",
     "tryAgain": "Réessayer",
-    "failed": "Impossible d’ouvrir le navigateur."
+    "failed": "Impossible d’ouvrir le navigateur.",
+    "billingUnavailable": "La facturation du navigateur cloud est temporairement indisponible. Réessayez plus tard.",
+    "openBilling": "Ouvrir la facturation",
+    "billingSetupRequired": "Demandez à un superutilisateur de l’instance Nessie de vérifier le tarif du navigateur et la connexion de facturation dans UnlikeOtherAI.",
+    "billingAccessRequired": "Reconnectez-vous et vérifiez que vous avez accès à l’équipe sélectionnée.",
+    "insufficientCredits": "Les crédits prépayés sont insuffisants pour ce navigateur. Ajoutez ou demandez des crédits dans Facturation.",
+    "budgetExceeded": "Un plafond de dépenses bloque ce navigateur. Vérifiez le budget concerné dans Facturation."
   },
   "recovery": {
     "status": {
@@ -308,5 +315,28 @@
     "tabs": "Onglets",
     "openOwn": "Ouvrir votre navigateur",
     "restoreOwn": "Afficher votre navigateur"
+  },
+  "platform": {
+    "title": "Navigateurs cloud",
+    "available": "Les navigateurs cloud sont connectés.",
+    "memberHelp": "Nessie fournit le service de navigation et paie l’abonnement mensuel fixe du fournisseur. Les connexions personnelles et celles de l’équipe aux sites restent séparées.",
+    "operatorHelp": "Configurez Browserbase une seule fois pour tous les utilisateurs de cette installation Nessie. Seuls les superutilisateurs de l’instance peuvent modifier cette connexion.",
+    "keyHelp": "Saisissez la clé Browserbase pour cette installation.",
+    "disconnectWarning": "La déconnexion empêche tout le monde d’ouvrir de nouveaux navigateurs cloud. Fermez d’abord les navigateurs actifs, attendez la fin de la facturation et réinitialisez les navigateurs enregistrés.",
+    "projectId": "Identifiant du projet Browserbase",
+    "verifyHelp": "Vérifie l’accès au projet sans démarrer de session payante.",
+    "price": "Temps de navigateur prépayé : {{price}} par minute.",
+    "perMinute": "Facturation par minute commencée.",
+    "usageStatus": "{{running}} en cours · {{pending}} en attente de facturation · {{review}} à vérifier",
+    "billingHelp": "Définissez le tarif du fournisseur dans UnlikeOtherAI, sous Nessie → Cloud browsers. Un tarif valide et des crédits prépayés sont nécessaires pour démarrer un navigateur payant.",
+    "manageTariff": "Gérer le tarif du navigateur dans UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Les navigateurs cloud sont connectés.",
+    "provider_setup_required": "Les navigateurs cloud sont indisponibles. Demandez à un superutilisateur de l’instance Nessie de les configurer.",
+    "provider_attention": "Demandez à un superutilisateur de toute l’instance Nessie de réparer la connexion partagée des navigateurs.",
+    "billing_setup_required": "Demandez à un superutilisateur de l’instance Nessie de vérifier le tarif du navigateur et la connexion de facturation dans UnlikeOtherAI.",
+    "billing_access_required": "Reconnectez-vous et vérifiez que vous avez accès à l’équipe sélectionnée.",
+    "billing_unavailable": "La facturation du navigateur cloud est temporairement indisponible. Réessayez plus tard."
   }
 }

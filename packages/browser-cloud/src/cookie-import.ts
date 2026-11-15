@@ -1,3 +1,4 @@
+import type { CloudBrowserPayer } from './billing.js'
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { ensureAgentBrowser } from './agent-browser.js'
 import { recordAgentBrowserLogin } from './agent-browser-access.js'
@@ -37,6 +38,8 @@ const openImportSession = async (
     organizationId: string
     threadId: string
     userId: string
+    teamId: string
+    billingPayer?: CloudBrowserPayer
   },
 ): Promise<{ agentBrowserId: string; connectUrl: string; expiresAt: Date; sessionId: string }> => {
   if (input.agentBrowser.principalUserId !== input.userId) {
@@ -56,7 +59,8 @@ const openImportSession = async (
     organizationId: input.organizationId,
     requestedByUserId: input.userId,
     runId: null,
-    teamId: null,
+    teamId: input.teamId,
+    billingPayer: input.billingPayer,
     threadId: input.threadId,
     agentId: input.agentId,
   })
@@ -150,7 +154,7 @@ const personalBrowserForImport = async (
   // The person's own personal session in this team.
   const agentBrowser = await ensureAgentBrowser(deps, {
     teamId: input.teamId,
-    // Imported personal sign-ins must never select a team account.
+    // Personal sign-ins remain in this person's separate context.
     connectionTeamId: null,
     organizationId: input.organizationId,
     principalUserId: input.userId,
@@ -158,10 +162,9 @@ const personalBrowserForImport = async (
   const connection = await deps.prisma.cloudBrowserConnection.findFirst({
     where: {
       id: agentBrowser.connectionId,
-      organizationId: input.organizationId,
-      scope: 'user',
+      organizationId: null,
+      scope: 'platform',
       status: 'active',
-      userId: input.userId,
     },
     select: { apiKeyRef: true, id: true, projectId: true, scope: true },
   })
@@ -192,6 +195,7 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
   teamId: string
   threadId: string
   userId: string
+  billingPayer?: CloudBrowserPayer
 }): Promise<void> => {
   if (input.cookies.length === 0) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED, 'Choose at least one site to import.')
@@ -219,6 +223,8 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
       organizationId: input.organizationId,
       threadId: input.threadId,
       userId: input.userId,
+      teamId: input.teamId,
+      billingPayer: input.billingPayer,
     })
     cdp = await (deps.connect ?? connectCdp)(session.connectUrl)
     writeAttempted = true
