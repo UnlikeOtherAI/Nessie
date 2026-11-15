@@ -36,7 +36,7 @@ export const BillingAccessNotice = ({ query, onLogout }: { query: BillingAccessQ
     {(details || !manager) && <p>{t(`access.${message}`)}</p>}
     {details && manager && state?.manager_reason === 'setup_required' && <p>{t('access.setupRequired')}</p>}
     {deadline && <p>{t(`access.${deadlineKey}`, { deadline })}</p>}
-    {details && manager && state && !state.consumables.available && message !== 'credits' && <p>{t('access.credits')}</p>}
+    {details && manager && state?.access.allowed && !state.consumables.available && message !== 'credits' && <p>{t('access.credits')}</p>}
     <div className="flex flex-wrap gap-2">
       {manager && (isAppStoreApp() ? <BillingSupportLink /> : <button type="button" className="admin-button admin-button-primary"
         onClick={() => { setDismissed(noticeKey); openRoute('/admin/billing') }}>{t('access.review')}</button>)}

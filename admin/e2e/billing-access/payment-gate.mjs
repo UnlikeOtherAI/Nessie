@@ -83,6 +83,8 @@ try {
         assert.equal(await dialog.getByRole('button', { name: 'Open Credits and billing', exact: true }).count(), Number(state.manager && !state.appStore))
         if (state.appStore) await dialog.getByRole('link', { name: 'Contact support', exact: true }).waitFor()
         if (!state.manager) assert.doesNotMatch(await dialog.innerText(), /card|expired|declined|payment|credits/i)
+        if (!state.allowed) assert.doesNotMatch(await dialog.innerText(), /local models|prepaid credits/i,
+          'A seat hold does not claim the credit balance is empty or local work is still accessible')
         if (!state.allowed) assert.equal(await page.locator('[data-phone-navigation-viewport]').count(), 0)
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-dialog.png`) })
         await page.keyboard.press('Escape')
