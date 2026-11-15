@@ -212,14 +212,16 @@ jobs:
 
       # Still the lint-gated root build, per AGENTS.md — the gate is inside
       # `pnpm build` and must not be swapped for a raw turbo invocation.
-      # Same memory ceiling as the Type Check step: an uncached wave of
-      # Prisma-loading tsc processes is OOM-killed at Turbo's default of 10.
+      # Keep Vite chunk rendering separate from other large compilers on a cold
+      # runner. Resource output helps diagnose any further host interruption.
       - name: Build all packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm build
+        run: |
+          free -m
+          /usr/bin/time -v pnpm build
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          TURBO_CONCURRENCY: 1
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
