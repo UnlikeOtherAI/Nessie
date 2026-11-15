@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { downloadModelFiles, partIdentity, resumedBytes, type DownloadStore, type ModelFile } from './dictation-download'
 
-const body = (name: string, size: number) => Buffer.from(Array.from({ length: size }, (_, i) => (i * 7 + name.length) % 251))
+const body = (name: string, size: number) =>
+  Buffer.from(Array.from({ length: size }, (_, i) => (i * 7 + name.length) % 251))
 const describe = (name: string, bytes: Buffer): ModelFile => ({
   name, url: `https://downloads.nessie.works/models/test/${name}`, bytes: bytes.length,
   sha256: createHash('sha256').update(bytes).digest('hex'),

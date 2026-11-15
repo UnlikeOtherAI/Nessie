@@ -50,8 +50,8 @@ export const fileStore = (directory: Directory): DownloadStore => {
         { headers: { Range: `bytes=${start}-${end}` } }, (progress) => written(progress.totalBytesWritten))
       const result = await transfer.downloadAsync()
       if (!result) throw new Error('download')
-      const headers = Object.fromEntries(Object.entries(result.headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]))
-      return { status: result.status, contentRange: headers['content-range'] ?? null, bytes: chunk(file).exists ? chunk(file).size : 0 }
+      const range = Object.entries(result.headers ?? {}).find(([key]) => key.toLowerCase() === 'content-range')
+      return { status: result.status, contentRange: range?.[1] ?? null, bytes: chunk(file).exists ? chunk(file).size : 0 }
     },
     appendChunk: (file) => {
       const target = part(file)

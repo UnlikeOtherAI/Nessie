@@ -29,7 +29,8 @@ export type DownloadStore = {
 export const CHUNK_BYTES = 8 * 2 ** 20
 
 /** A republished file changes its hash, so the old `.part` can never continue. */
-export const partIdentity = (file: ModelFile) => JSON.stringify({ url: file.url, bytes: file.bytes, sha256: file.sha256 })
+export const partIdentity = (file: ModelFile) =>
+  JSON.stringify({ url: file.url, bytes: file.bytes, sha256: file.sha256 })
 
 /** Bytes already on disk, reported before anything is hashed or fetched. */
 export const resumedBytes = (files: readonly ModelFile[], store: DownloadStore) =>
