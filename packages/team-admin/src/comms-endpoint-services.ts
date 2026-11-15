@@ -149,7 +149,7 @@ const checkCapability = async (
   if (capability.kind === 'team_browser') {
     if (!await deps.teamBrowserAvailable(tx, scope)) {
       throw new CommsEndpointServiceError('NO_TEAM_BROWSER',
-        'This team has no cloud browser connection. Connect one in Apps before adding a browser service.')
+        'Cloud browsers are unavailable. Ask an instance superuser to check Admin > Super users > Cloud browsers.')
     }
     return
   }

@@ -185,13 +185,12 @@ const runOpen = async (
       runId: context.run.id,
       threadId: context.run.threadId,
       agentId: context.agentId,
-      // A personal session may bill its person's own account only on their live
-      // turn; a schedule never spends an individual's browser hours.
+      // The person using a saved browser is separate from the immutable billing payer.
       requestedByUserId: choice.kind === 'personal' && context.run.interactive === true
         ? choice.userId
         : context.run.principalUserId ?? null,
-      // A private session saves nothing in a team, but its account and settings
-      // are still the conversation's team's: the same resolution as the others,
+      // A private session saves no website sign-ins, but its content and billing
+      // attribution still use the conversation's team: the same resolution as the others,
       // never the channel's own `teamId`, which in an assistant home is a
       // hidden system team.
       teamId: choice.kind === 'private'
