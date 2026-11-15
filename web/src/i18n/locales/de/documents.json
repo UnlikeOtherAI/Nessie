@@ -93,7 +93,8 @@
         "Verfolgen Sie den Fortschritt des Hochladens unten im Ordner. Sie können auf einmal bis zu 500 Dateien und 5 GB hochladen."
       ],
       "items": [
-        "<strong>Vorschauen.</strong> PDFs, Bilder, Videos, Audiodateien und Textdateien öffnen sich in Dokumente. Office-Dateien, Bücher und andere lange Dateien öffnen sich als lesbare Textvorschau, die Sie durchsuchen können; laden Sie die Datei herunter, um ihr ursprüngliches Layout zu sehen.",
+        "<strong>Vorschauen.</strong> PDFs, Bilder, Videos, Audiodateien und Textdateien öffnen sich in Dokumente. Andere Office-Dateien, Bücher und weitere lange Dateien öffnen sich als durchsuchbare Textvorschau; laden Sie die Datei für ihr ursprüngliches Layout herunter.",
+        "<strong>Word-Dokumente.</strong> Laden Sie eine .docx-Datei hoch, um ihren Text und ihre Grundstruktur in ein bearbeitbares Nessie-Dokument zu übernehmen. Die Formatierung kann abweichen. Die Originaldatei bleibt auch nach dem Bearbeiten des Dokuments zum Herunterladen verfügbar.",
         "<strong>Tabellendateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einer Tabelle, die Sie bearbeiten können. Siehe <spreadsheets>Tabellen</spreadsheets>.",
         "<strong>Textdateien.</strong> Markdown-, HTML- und reine Textdateien lassen sich direkt mit <strong>Markdown bearbeiten</strong>, <strong>HTML bearbeiten</strong> oder <strong>Textdatei bearbeiten</strong> ändern.",
         "<strong>Eine neue Version einer Datei.</strong> Wählen Sie im Menü der Datei <strong>Neue Version hochladen…</strong>. Die älteren Versionen bleiben in ihrem Verlauf erhalten.",

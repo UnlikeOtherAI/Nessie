@@ -93,7 +93,8 @@
         "Shikoni progresin e ngarkimit në fund të dosjes. Mund të ngarkoni deri në 500 skedarë, dhe 5 GB, në një herë."
       ],
       "items": [
-        "<strong>Paraparjet.</strong> PDF-të, imazhet, videot, audio dhe skedarët tekst hapen në Dokumentet. Skedarët e zyrës, librat dhe skedarët e tjerë të gjatë hapen si një paraparje tekst e lexueshme që mund ta kërkoni; shkarkoni skedarin për paraqitjen e tij origjinale.",
+        "<strong>Parapamje.</strong> PDF-të, imazhet, videot, audion dhe skedarët tekst hapen te Dokumentet. Skedarët e tjerë të Office, librat dhe skedarët e gjatë hapen si pamje paraprake teksti ku mund të kërkoni; shkarkoni skedarin për paraqitjen origjinale.",
+        "<strong>Dokumente Word.</strong> Ngarkoni një skedar .docx për të importuar tekstin dhe strukturën bazë të tij në një dokument Nessie të redaktueshëm. Formatimi mund të ndryshojë. Skedari origjinal mbetet i disponueshëm për shkarkim edhe pasi ta redaktoni dokumentin.",
         "<strong>Skedarët e fletëve llogaritëse.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një fletë llogaritëse që mund ta redaktoni këtu. Shihni <spreadsheets>Fletët llogaritëse</spreadsheets>.",
         "<strong>Skedarët tekst.</strong> Skedarët Markdown, HTML dhe tekst i thjeshtë mund të redaktohen në vend me <strong>Redakto Markdown</strong>, <strong>Redakto HTML</strong> ose <strong>Redakto skedarin tekst</strong>.",
         "<strong>Një version i ri i një skedari.</strong> Zgjidhni <strong>Ngarko version të ri…</strong> nga menuja e skedarit. Versionet e vjetra mbeten në historikun e tij.",

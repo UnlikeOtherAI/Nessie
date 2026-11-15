@@ -93,7 +93,8 @@
         "A feltöltés előrehaladását a mappa alján figyelheti. Egyszerre legfeljebb 500 fájlt és 5 GB-ot tölthet fel."
       ],
       "items": [
-        "<strong>Előnézetek.</strong> A PDF-ek, képek, videók, hangfájlok és szövegfájlok a Dokumentumokban nyílnak meg. Az irodai fájlok, könyvek és más hosszú fájlok olvasható, kereshető szöveges előnézetként nyílnak meg; az eredeti elrendezéshez töltse le a fájlt.",
+        "<strong>Előnézetek.</strong> A PDF-ek, képek, videók, hangfájlok és szövegfájlok a Dokumentumokban nyílnak meg. A többi Office-fájl, könyv és hosszú fájl kereshető szöveges előnézetként nyílik meg; az eredeti elrendezéshez töltse le a fájlt.",
+        "<strong>Word-dokumentumok.</strong> Töltsön fel egy .docx-fájlt, hogy annak szövege és alapvető szerkezete szerkeszthető Nessie-dokumentumba kerüljön. A formázás eltérhet. Az eredeti fájl a dokumentum szerkesztése után is letölthető marad.",
         "<strong>Táblázatfájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető táblázattá válik. Lásd: <spreadsheets>Táblázatok</spreadsheets>.",
         "<strong>Szövegfájlok.</strong> A Markdown-, HTML- és egyszerű szövegfájlok helyben szerkeszthetők a <strong>Markdown szerkesztése</strong>, <strong>HTML szerkesztése</strong> vagy <strong>Szövegfájl szerkesztése</strong> gombbal.",
         "<strong>Új verzió egy fájlból.</strong> Válassza az <strong>Új verzió feltöltése…</strong> lehetőséget a fájl menüjéből. A régebbi verziók megmaradnak az előzményei között.",

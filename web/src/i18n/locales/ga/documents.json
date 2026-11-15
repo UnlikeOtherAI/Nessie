@@ -93,7 +93,8 @@
         "Féach ar dhul chun cinn an uaslódála ag bun an fhillteáin. Is féidir leat suas le 500 comhad, agus 5 GB, a uaslódáil ag an am."
       ],
       "items": [
-        "<strong>Réamhamhairc.</strong> Osclaíonn comhaid PDF, íomhánna, físeán, fuaim agus téacs sna Doiciméid. Osclaíonn comhaid oifige, leabhair agus comhaid fhada eile mar réamhamharc téacs inléite ar féidir leat cuardach a dhéanamh ann; íoslódáil an comhad chun a leagan bunaidh.",
+        "<strong>Réamhamhairc.</strong> Osclaítear PDFanna, íomhánna, físeáin, fuaim agus comhaid téacs in Documents. Osclaítear comhaid Office eile, leabhair agus comhaid fhada mar réamhamharc téacs inchuardaithe; íoslódáil an comhad lena leagan amach bunaidh.",
+        "<strong>Doiciméid Word.</strong> Uaslódáil comhad .docx chun a théacs agus a bhunstruchtúr a iompórtáil isteach i ndoiciméad Nessie is féidir leat a chur in eagar. D’fhéadfadh an fhormáidiú a bheith éagsúil. Beidh an bunchomhad fós ar fáil le híoslódáil tar éis duit an doiciméad a chur in eagar.",
         "<strong>Comhaid scarbhileoige.</strong> Déantar scarbhileog a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Scarbhileoga</spreadsheets>.",
         "<strong>Comhaid téacs.</strong> Is féidir comhaid Markdown, HTML agus téacs simplí a chur in eagar ina n-áit le <strong>Cuir Markdown in eagar</strong>, <strong>Cuir HTML in eagar</strong> nó <strong>Cuir comhad téacs in eagar</strong>.",
         "<strong>Leagan nua de chomhad.</strong> Roghnaigh <strong>Uaslódáil leagan nua…</strong> ó roghchlár an chomhaid. Fanann na leaganacha níos sine ina stair.",

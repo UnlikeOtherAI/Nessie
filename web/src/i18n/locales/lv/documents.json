@@ -93,7 +93,8 @@
         "Sekojiet augšupielādes progresam mapes apakšā. Vienlaikus varat augšupielādēt līdz 500 failiem un 5 GB."
       ],
       "items": [
-        "<strong>Priekšskatījumi.</strong> PDF, attēli, video, audio un teksta faili atveras Dokumentos. Biroja faili, grāmatas un citi gari faili atveras kā lasāms teksta priekšskatījums, kuru var meklēt; oriģinālajam izkārtojumam lejupielādējiet failu.",
+        "<strong>Priekšskatījumi.</strong> PDF faili, attēli, video, audio un teksta faili tiek atvērti sadaļā Dokumenti. Citi Office faili, grāmatas un gari faili tiek atvērti kā meklējams teksta priekšskatījums; lai redzētu sākotnējo izkārtojumu, lejupielādējiet failu.",
+        "<strong>Word dokumenti.</strong> Augšupielādējiet .docx failu, lai tā tekstu un pamatstruktūru importētu rediģējamā Nessie dokumentā. Formatējums var atšķirties. Sākotnējais fails būs pieejams lejupielādei arī pēc dokumenta rediģēšanas.",
         "<strong>Izklājlapu faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par izklājlapu, ko var rediģēt šeit. Skatiet <spreadsheets>Izklājlapas</spreadsheets>.",
         "<strong>Teksta faili.</strong> Markdown, HTML un vienkārša teksta failus var rediģēt vietā ar <strong>Rediģēt Markdown</strong>, <strong>Rediģēt HTML</strong> vai <strong>Rediģēt teksta failu</strong>.",
         "<strong>Jauna faila versija.</strong> Izvēlieties <strong>Augšupielādēt jaunu versiju…</strong> no faila izvēlnes. Vecākās versijas paliek tā vēsturē.",
