@@ -155,7 +155,8 @@ The native module marks only its own system discoverability activity as a bounde
 transition before launching it for a result. HID registration survives
 backgrounding from that prompt until the computer's bond settles (bonded, or
 bonding failed) or the 120-second discoverable window ends; at that point a keyboard still in use in the
-foreground stays connected and a backgrounded app lets it go. Returning to the app
+foreground stays connected; an app still in the background two seconds later
+lets it go. Returning to the app
 does not end it, because Android shows its own pairing-confirmation screen after
 the prompt; declining discoverability ends it at once. Afterwards an ordinary
 departure disconnects. Send still requires a focused host activity. The pure
