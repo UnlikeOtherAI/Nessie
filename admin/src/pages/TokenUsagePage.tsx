@@ -53,6 +53,7 @@ export const BillingPage = () => {
   // region comes first, under an alert saying why until it is chosen.
   const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: canManage })
   const regionFirst = regionIntent.value === 'unset'
+  const newOrganisation = regionFirst || regionIntent.value === 'created'
   const regionView = useBillingRegion({ enabled: canManage }).data
   const regionSection = !regionView?.region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
     ? <Notice padding="lg" role="alert" tone="warning">
@@ -120,7 +121,7 @@ export const BillingPage = () => {
           {regionView?.region && <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="billing-region">
             {t('region.title')}: {t(`region.names.${regionView.region}`)} · {regionView.currency}
           </p>}
-          <UoaOrganisationBillingOverview />
+          <UoaOrganisationBillingOverview onboardingCurrency={newOrganisation ? regionView?.currency : null} />
           </> : canReadTeam ? <UoaTeamUsageOverview /> : <div className="grid justify-items-start gap-3">
             <p role="alert">{t('overview.managerOnly')}</p>
             <BillingFundingRequest primary />

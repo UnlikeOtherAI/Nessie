@@ -288,6 +288,21 @@ issued document bytes are not rewritten or translated by Nessie. Both pages reus
 client keeps its short-lived endpoint-bound actor signer in a separate service;
 authentication, native scope evidence and expiry are unchanged.
 
+## Registration and invitations
+
+When a newly created organisation has selected its region, its owner lands on
+Credits and billing. UOA's current statement supplies the monthly unit price
+and the action that opens card registration. Paid automatic seats include the
+owner. Only prepaid usage terms offer a separate credit purchase during setup.
+If the statement is unavailable, the owner can retry on the same page.
+
+A pending invitation incurs no charge. An accepted member on an automatic paid
+plan starts a prorated seat. Removing the member reduces the renewal quantity
+without a refund. The invite form keeps the draft when UOA refuses capacity or
+requires payment. A billing manager can open Billing from that refusal.
+UOA owns seat counts, tariff exceptions, card payments, credit balances and
+invoices. See the [billing evaluations](../testing/billing-evaluation.md).
+
 ## App Store apps sell nothing
 
 The iOS app and the Mac App Store build of Nessie Desktop show no purchase
@@ -351,10 +366,14 @@ and charges will be in <currency>. This can't be changed later." UOA's create
 call does not carry it: once UOA has created the organisation and the session
 has switched onto it, `useCreateOrganization` sets it through
 `POST /api/billing/region` with the bearer the switch produced, so as the new
-owner, and only then lands in the team. A refused set rolls nothing back: the
-organisation exists, and the person lands on Credits and billing with the
+owner, then opens Credits and billing in the new team. On an automatic paid
+seat tariff, the new owner sees the monthly price for their own seat and can
+register their card through the statement's hosted Stripe action. The offer
+uses the selected region and UOA's current terms. A refused region selection
+also opens Credits and billing, with the
 one-shot `billing_region=unset` intent, which puts the region first under an
-alert saying it could not be set, until it is chosen.
+alert saying it could not be set, until it is chosen. Choosing the region
+then opens the same card-registration step for an eligible plan.
 
 **What is prefilled** (`detectBillingRegion`,
 `admin/src/facades/billing/region-detection.ts`), the first answer winning:

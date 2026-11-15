@@ -1,4 +1,11 @@
 {
+  "seatSetup": {
+    "title": "Karte für Ihre Organisation hinterlegen",
+    "terms": "Jeder Platz kostet {{price}} pro Monat, auch Ihr eigener. Stripe fragt nach Ihrer Karte, um das Abonnement zu starten.",
+    "credits": "KI-Guthaben können Sie separat kaufen und den Verbrauch hier einsehen.",
+    "register": "Karte bei Stripe hinterlegen",
+    "unavailable": "Die Kartenregistrierung ist derzeit nicht verfügbar."
+  },
   "title": "Guthaben & Abrechnung",
   "signInRequired": "Melden Sie sich an, um die Abrechnung der Organisation anzuzeigen.",
   "checkout": {

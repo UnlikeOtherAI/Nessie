@@ -1,4 +1,11 @@
 {
+  "seatSetup": {
+    "title": "Registra una carta per la tua organizzazione",
+    "terms": "Ogni posto costa {{price}} al mese, incluso il tuo. Stripe ti chiederà una carta per avviare l’abbonamento.",
+    "credits": "Puoi acquistare separatamente i crediti IA e monitorarne qui il consumo.",
+    "register": "Registra la carta su Stripe",
+    "unavailable": "La registrazione della carta al momento non è disponibile."
+  },
   "title": "Crediti e fatturazione",
   "signInRequired": "Accedi per visualizzare la fatturazione dell’organizzazione.",
   "checkout": {

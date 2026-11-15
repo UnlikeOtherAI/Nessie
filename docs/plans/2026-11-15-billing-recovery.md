@@ -1,6 +1,6 @@
 # Recover payment admission
 
-Status: audit and acceptance plan; enforcement changes are not delivered.
+Status: integration in progress; enforcement changes are not deployed.
 Audited on Minis on 15 November 2026. No production financial state changed.
 
 The owner confirmed invitation-time collection, regular paid default, a 14-day
@@ -103,3 +103,30 @@ Delivery order:
    focused tests and hosted journeys at exact revisions before release.
 
 No runtime gate, hosted journey or collected payment is claimed by this audit.
+
+## Integration checkpoint on Minis and Maxis
+
+Nessie documentation commits `bdf36b3a77` and `8343e344d8` are pushed on
+`t3/billing-usage-gates`. The recovered UI is being ported onto the current
+organisation overview; retired team-statement fixtures and duplicated controls
+are not reintroduced. Non-manager invitation refusals use a neutral notice.
+The new-organisation setup dialog uses the current organisation action context.
+Its appearance is not a global login enforcement gate.
+
+UOA verification candidate `a6e81b6ec065309fdb909dc045cbf854183a871f` is pushed
+on `verify/nessie-billing-usage-gates-20261115`. On Maxis its API lint/typecheck,
+41 focused unit tests and 19 PostgreSQL tests passed. The latter include the
+real reservation service refusing the historical uncollected default and PAYG
+replay, refusing nonregular default writes, insufficient-credit refusal,
+funded reservation, and the recovered seat collector. An earlier run separately
+passed 12 explicit seat/usage exception cases. The recovered seat fixture was
+updated to use the current organisation financial context and captured payment
+receipts. No live provider was called by these tests.
+
+The collector now verifies cash evidence before completing an addition and
+recovers a minimum-charge carry only after its exact balance is collected.
+UOA service/default mutations reject new nonregular Nessie defaults. These
+checks have not changed hosted tariffs or granted the new 14-day transition.
+Invitation issuance, all-seat collection on transition exit, expired-renewal
+login enforcement, global dialog/banner and full paid-provider verification
+remain outstanding. Do not mark the full manual script passed.

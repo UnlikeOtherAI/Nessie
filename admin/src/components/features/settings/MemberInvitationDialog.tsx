@@ -22,6 +22,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 import { activeTeam } from '../../../lib/teams'
 import { invitationSentToast, memberAddedToast } from './member-roster-feedback'
+import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
 
 type InviteMode = 'existing' | 'workspace'
 
@@ -60,6 +61,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const emailRef = useRef<HTMLInputElement | null>(null)
   const currentTeam = activeTeam(me)
   const invitationTeam = team ?? (currentTeam ? { id: currentTeam.teamId, name: currentTeam.label } : undefined)
+  const billingTeamSelected = Boolean(invitationTeam && invitationTeam.id === currentTeam?.teamId)
   const candidates = useTeamMemberCandidates(
     debouncedCandidateQuery,
     open && scope === 'team',
@@ -235,7 +237,9 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             </div>
             )}
             </QueryState> : null}
-            <FormError>{addCandidateForm.formError}</FormError>
+            {addCandidateForm.formError && isSeatBillingError(addMember.error)
+              ? <MemberSeatNotice error={addMember.error} currentTeam={billingTeamSelected} onClose={onClose} />
+              : <FormError>{addCandidateForm.formError}</FormError>}
           </div>
         ) : (
           <form className="space-y-4" noValidate onSubmit={(event) => void submitInvite(event)}>
@@ -257,7 +261,9 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-name">{t('members.invite.nameOptional')}</label>
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />
             </div>
-            <FormError>{targetError ?? inviteForm.formError}</FormError>
+            {inviteForm.formError && isSeatBillingError(invite.error)
+              ? <MemberSeatNotice error={invite.error} currentTeam={billingTeamSelected} onClose={onClose} />
+              : <FormError>{targetError ?? inviteForm.formError}</FormError>}
             <FormActions>
               <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">{t('common.cancel')}</button>
               <button className="admin-button admin-button-primary"

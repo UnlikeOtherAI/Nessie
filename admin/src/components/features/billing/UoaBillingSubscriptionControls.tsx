@@ -6,19 +6,23 @@ import { useUoaBillingCancellationConfirm, useUoaBillingCancellationPreview,
   useUoaBillingHostedAction } from '../../../facades/billing/hooks'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import { isAppStoreApp } from '../../../lib/app-store-app'
+import { Dialog } from '../../shared/Dialog'
+import { Notice } from '../../primitives/Notice'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 
 /** One owner for plan actions, whether displayed with an overview or a detailed statement. */
-export const UoaBillingSubscriptionControls = ({ subscription: data, summary = false }: {
+export const UoaBillingSubscriptionControls = ({ subscription: data, summary = false, onboardingCurrency }: {
   subscription: BillingOrganisationSubscriptionV1
   summary?: boolean
+  onboardingCurrency?: string | null
 }) => {
   const { t } = useTranslation('billing')
   const hosted = useUoaBillingHostedAction()
   const previewAction = useUoaBillingCancellationPreview()
   const confirmAction = useUoaBillingCancellationConfirm()
+  const [setupDismissed, setSetupDismissed] = useState(false)
   const [seats, setSeats] = useState('')
   const [seatError, setSeatError] = useState(false)
   const [invalidAction, setInvalidAction] = useState(false)
@@ -64,8 +68,25 @@ export const UoaBillingSubscriptionControls = ({ subscription: data, summary = f
   }
   const error = (invalidAction ? t('statement.actionError') : null)
     ?? billingActionErrorMessage(hosted.error) ?? billingActionErrorMessage(previewAction.error)
+  const terms = data.plan.monthly_subscription
+  const setupRequired = Boolean(onboardingCurrency && !isAppStoreApp() && !data.subscription
+    && data.plan.collection_mode === 'stripe' && terms.currency === onboardingCurrency
+    && terms.seat_policy === 'automatic' && terms.charge_basis === 'per_seat' && BigInt(terms.amount_minor) > 0n)
+  const upgrade = actions.find((action) => action.id === 'upgrade')
   const pending = hosted.isPending || previewAction.isPending || confirmationPending
+  const setupContent = <div className="grid gap-4">
+    <p>{t('seatSetup.terms', { price: terms.display })}</p>
+    {data.plan.usage_payment_mode === 'prepaid' && <p>{t('seatSetup.credits')}</p>}
+    {upgrade?.enabled ? <button className="admin-button admin-button-primary justify-self-start" type="button"
+      onClick={() => { void run(upgrade).catch(() => undefined) }} disabled={pending}>{t('seatSetup.register')}</button>
+      : <p role="alert">{upgrade?.disabled_reason ?? t('seatSetup.unavailable')}</p>}
+    {error && <p role="alert">{error}</p>}
+  </div>
   return <section data-testid="uoa-billing-plan-summary" className="grid gap-4">
+    {setupRequired && <Dialog open={!setupDismissed} onClose={() => setSetupDismissed(true)} title={t('seatSetup.title')}>
+      {setupContent}
+    </Dialog>}
+    {setupRequired && setupDismissed && <Notice tone="warning" role="status">{setupContent}</Notice>}
     <div>
       <h2 className="admin-section-heading">{t('statement.yourPlan')}</h2>
       <p className="mt-2 text-xl font-semibold">{data.plan.display_name}</p>

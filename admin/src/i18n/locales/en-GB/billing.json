@@ -1,4 +1,11 @@
 {
+  "seatSetup": {
+    "title": "Register a card for your organisation",
+    "terms": "Each seat costs {{price}} per month, including yours. Stripe will ask for your card to start the subscription.",
+    "credits": "You can buy AI credits separately and track their use here.",
+    "register": "Register card with Stripe",
+    "unavailable": "Card registration is currently unavailable."
+  },
   "title": "Credits & billing",
   "signInRequired": "Sign in to view organisation billing",
   "checkout": {

@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { organisationOverview, organisationAddons } from '../billing-organisation/fixtures.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 // Creating an organisation sets its billing region (docs/standards/customer-billing.md, "Billing region") against
@@ -15,7 +16,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 const proofDir = process.env.NESSIE_BILLING_REGION_PROOF_DIR ?? join(homedir(), '.nessie/testing/billing-region')
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
-const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
+const statementFixture = JSON.parse(await readFile(new URL('fixtures/billing-statement-v1.example.json', packageRoot)))
 const created = { externalOrgId: 'uoa-org-acme', externalTeamId: 'uoa-team-acme' }
 const newOrg = { org: '33333333-3333-4333-8333-000000000500', team: '33333333-3333-4333-8333-000000000501',
   project: '33333333-3333-4333-8333-000000000502' }
@@ -23,6 +24,7 @@ const expiry = Math.floor(Date.now() / 1000) + 3600
 const jwt = (team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({ exp: expiry,
   team })).toString('base64url')}.fixture`
 const ownerToken = jwt(newOrg.team)
+const subject = { product: 'nessie', organisation_id: newOrg.org, team_id: newOrg.team, user_id: ids.user }
 const credits = { ...creditsFixture, storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
   subject: { ...creditsFixture.subject, user_id: ids.user, organisation_id: newOrg.org, team_id: newOrg.team } }
 
@@ -46,6 +48,7 @@ try {
           teamId: newOrg.team } } : {}) })
       const shell = createSidebarMenuFixtures({ session: (fixture) => { account = fixture; return uoaSession() } })
       const steps = []
+      let checkoutAttempts = 0
       // A new organisation has no invoice billing country, so UOA's US default names no source.
       let region = { region: null, currency: null, suggested_region: 'US', suggested_currency: 'USD',
         suggested_from: null, can_set: true }
@@ -89,8 +92,22 @@ try {
             canReadTeamUsage: false, canReadStatement: false,
             scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
             userId: ids.user } })
-        if (path === '/api/billing/credits') return data(credits)
-        if (path === '/api/billing/recurring-addons') return data(addonsFixture.recurring_addons)
+        if (path === '/api/billing/overview' && owner(request)) {
+          const statement = structuredClone(statementFixture)
+          statement.subscription = null
+          Object.assign(statement.plan, { collection_mode: 'stripe', usage_payment_mode: 'prepaid' })
+          Object.assign(statement.plan.monthly_subscription, { amount: '2.99', amount_minor: '299', currency: 'EUR',
+            display: '€2.99', charge_basis: 'per_seat', seat_policy: 'automatic', seat_timing: 'prorated', amount_role: 'per_seat_unit' })
+          for (const action of statement.actions) Object.assign(action, { enabled: true, disabled_reason: null })
+          return data(organisationOverview({ credits, statement, subject, billingContext: 'new-organisation-context' }))
+        }
+        if (path === '/api/billing/actions/upgrade' && owner(request)) {
+          assert.equal(request.postDataJSON().billing_context, 'new-organisation-context')
+          checkoutAttempts += 1
+          return route.fulfill({ status: 503, json: { error: { code: 'BILLING_UNAVAILABLE', message: 'Payment unavailable' } } })
+        }
+        if (path === '/api/billing/recurring-addons') return data(organisationAddons(subject, 'sandbox', 'new-organisation-context').recurring_addons)
+        if (path === '/api/billing/credits' || path === '/api/billing/statement') throw new Error('Retired team billing read')
         return shell.respond(route)
       })
       const page = await context.newPage()
@@ -127,7 +144,7 @@ try {
         if (!refused) {
           // The switch remounts the shell under the dialog, so the landing is the flow's own last step.
           await until(() => steps.includes('land'), 'the landing in the new team')
-          await page.waitForURL((url) => url.pathname.startsWith('/channels'))
+          await page.waitForURL((url) => url.pathname === '/admin/billing' && !url.search.includes('billing_region'))
           assert.deepEqual(steps, [
             'create {"name":"Acme Europe","slug":"acme-europe"}',
             `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
@@ -145,15 +162,27 @@ try {
           assert.match(await choice.getAttribute('class'), /admin-button-primary/, 'The billing page leads with it')
           // The region comes first, ahead of the credits.
           const regionTop = await page.getByRole('heading', { name: 'Billing region' }).boundingBox()
-          const creditsTop = await page.getByTestId('uoa-billing-credits').boundingBox()
+          const creditsTop = await page.getByTestId('remaining-credits').boundingBox()
           assert.ok(regionTop && creditsTop && regionTop.y < creditsTop.y, 'The region section leads the page')
           await shot('unset')
           await choice.click()
-          await page.getByTestId('billing-region-currency').getByText('Billed in EUR', { exact: true }).waitFor()
+          await page.getByTestId('billing-region').getByText('Billing region: Europe · EUR', { exact: true }).waitFor()
           assert.equal(await alert.count(), 0, 'The alert goes once the region is chosen')
           assert.deepEqual(steps.slice(-1), ['region EUROPE as the new owner'])
           await shot('set')
         }
+        const setup = page.getByRole('dialog', { name: 'Register a card for your organisation' })
+        await setup.waitFor()
+        await setup.getByText('Each seat costs €2.99 per month, including yours. Stripe will ask for your card to start the subscription.', { exact: true }).waitFor()
+        await setup.getByRole('button', { name: 'Register card with Stripe', exact: true }).click()
+        await setup.getByRole('alert').waitFor()
+        assert.equal(checkoutAttempts, 1)
+        await shot('setup-recovery')
+        await page.keyboard.press('Escape')
+        await setup.waitFor({ state: 'hidden' })
+        await page.getByTestId('uoa-billing-plan-summary').getByRole('status')
+          .getByRole('button', { name: 'Register card with Stripe' }).waitFor()
+        assert.equal(checkoutAttempts, 1, 'Closing the notice never retries the purchase')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${refused ? 'refused set lands on Credits and billing' : 'created and set'}`)

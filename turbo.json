@@ -755,6 +755,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:billing-funding": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []

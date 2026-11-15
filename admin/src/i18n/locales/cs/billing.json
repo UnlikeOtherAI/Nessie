@@ -1,4 +1,11 @@
 {
+  "seatSetup": {
+    "title": "Zaregistrujte kartu pro svou organizaci",
+    "terms": "Každé místo včetně vašeho stojí {{price}} měsíčně. Pro zahájení předplatného vás Stripe požádá o kartu.",
+    "credits": "Kredity pro AI si můžete koupit zvlášť a jejich čerpání sledovat zde.",
+    "register": "Zaregistrovat kartu u Stripe",
+    "unavailable": "Registrace karty momentálně není dostupná."
+  },
   "title": "Kredity a fakturace",
   "signInRequired": "Přihlaste se pro zobrazení fakturace organizace.",
   "checkout": {

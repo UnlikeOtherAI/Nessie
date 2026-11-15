@@ -1,4 +1,11 @@
 {
+  "seatSetup": {
+    "title": "Enregistrer une carte pour votre organisation",
+    "terms": "Chaque place coûte {{price}} par mois, y compris la vôtre. Stripe vous demandera votre carte pour démarrer l’abonnement.",
+    "credits": "Vous pouvez acheter des crédits IA séparément et suivre leur utilisation ici.",
+    "register": "Enregistrer la carte auprès de Stripe",
+    "unavailable": "L’enregistrement de la carte est momentanément indisponible."
+  },
   "title": "Crédits et facturation",
   "signInRequired": "Connectez-vous pour consulter la facturation de l’organisation.",
   "checkout": {
