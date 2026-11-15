@@ -50,6 +50,33 @@ const tellDesigner = async (page) => {
   await page.getByRole('button', { exact: true, name: 'Send' }).click()
 }
 
+/** The described agent opens in chat; a failed open retries that same saved agent. */
+export const createdConversationCases = async (harness) => {
+  for (const fail of [false, true]) {
+    const page = await harness.open(`scenario=new&navigation=1&mode=create${fail ? '&conversation=fail' : ''}`)
+    await tellDesigner(page)
+    await page.getByText(/^I chose Medium/).waitFor({ timeout: SETTLE_MS })
+    await pressHeaderAction(page, 'Create agent')
+    await waitForWrites(page, '/api/agents', 1)
+    if (fail) {
+      await page.getByRole('alert').filter({ hasText: 'Delivery Helper was created' }).waitFor()
+      assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Create agent', exact: true }).count(), 0)
+      assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.pathname), '/admin/agents/new')
+      await harness.shoot(page, 'created-conversation-retry')
+      await page.evaluate(() => { window.__modelAccountFixture.failConversation = false })
+      await pressHeaderAction(page, 'Open conversation')
+    }
+    await page.getByTestId('agent-session-home').waitFor({ timeout: SETTLE_MS })
+    assert.match(await page.evaluate(() => window.__agentSetupRouter.state.location.pathname), /^\/channels\/[^/]+$/)
+    assert.equal((await writesTo(page, '/api/agents', 'POST')).length, 1, 'retry never creates another agent')
+    assert.equal(await page.evaluate(() => window.__modelAccountFixture.conversationAttempts), fail ? 2 : 1)
+    assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
+    await harness.shoot(page, fail ? 'created-conversation-recovered' : 'created-conversation')
+    await harness.close(page)
+  }
+}
+
 /** Case 1: the landing mode, the preference written once per change, and one draft under both. */
 const landing = async (harness) => {
   const page = await harness.open('scenario=new')

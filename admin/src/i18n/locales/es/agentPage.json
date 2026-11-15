@@ -135,7 +135,9 @@
     "cancel": "Cancelar",
     "createAgent": "Crear agente",
     "creating": "Creando…",
-    "newAgent": "Nuevo agente"
+    "newAgent": "Nuevo agente",
+    "conversationFailed": "Se ha creado {{name}}, pero no se ha podido abrir la conversación. Inténtalo de nuevo.",
+    "openingConversation": "Abriendo tu conversación con {{name}}…"
   },
   "errors": {
     "createFailed": "No se pudo crear el agente.",
