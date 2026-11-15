@@ -212,7 +212,8 @@
       "Åpne diktering og historikk for å ta opp eller kopiere lagret tekst. Følg tastaturoppsettet på telefoner. På Apple-enheter synkroniseres historikken via iCloud når det er tilgjengelig; appen viser status. Slettinger synkroniseres også. Lyd synkroniseres aldri.",
       "Åpne dikteringsvinduet fra Stemme og lyd på datamaskinen. Søk i historikken og klikk på en transkripsjon for å kopiere den. Åpne innstillingene i sidepanelet for å endre hurtigtasten, lagring av historikk eller deling med andre apper.",
       "På iOS legger du til Nessie Dictation i Innstillinger → Generelt → Tastatur → Tastaturer og tillater full tilgang for lokal tekstoverføring. Ta opp i Nessie, gå tilbake og trykk på teksten innen to minutter, også uten historikk. Ingenting kopieres automatisk. Skriving fungerer uten full tilgang; passordfelt bruker Apples tastatur.",
-      "Aktiver tastaturmikrofonen i fem minutter i tastaturoppsettet og gå tilbake til tekstfeltet for å diktere uten å åpne Nessie på nytt. Ta opp, fullfør og avbryt på tastaturet. Slå av mikrofonen fra begge skjermene. Lyd mellom diktater forkastes; tidsavbrudd, avbrytelser og skjermlås stopper mikrofonen."
+      "Aktiver tastaturmikrofonen i fem minutter i tastaturoppsettet og gå tilbake til tekstfeltet for å diktere uten å åpne Nessie på nytt. Ta opp, fullfør og avbryt på tastaturet. Slå av mikrofonen fra begge skjermene. Lyd mellom diktater forkastes; tidsavbrudd, avbrytelser og skjermlås stopper mikrofonen.",
+      "Hvis forbindelsen brytes eller appen lukkes, fortsetter nedlastingen av modellen der den stoppet når Nessie er åpen igjen. De ferdige filene kontrolleres før bruk."
     ]
   },
   "article": {

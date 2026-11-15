@@ -212,7 +212,8 @@
       "Apri dettatura e cronologia per registrare o copiare il testo salvato. Sul telefono, segui la configurazione della tastiera. Sui dispositivi Apple, la cronologia si sincronizza tramite iCloud quando disponibile; l’app ne mostra lo stato. Anche le eliminazioni si sincronizzano. L’audio non viene mai sincronizzato.",
       "Sul computer, apri la finestra di dettatura da Voce e audio. Cerca nella cronologia e fai clic su una trascrizione per copiarla. Apri Impostazioni nella barra laterale per modificare la scorciatoia, la conservazione della cronologia o la condivisione con altre app.",
       "Su iOS, aggiungi Nessie Dictation in Impostazioni → Generali → Tastiera → Tastiere e consenti l’accesso completo per trasferire il testo localmente. Registra in Nessie, torna e tocca il testo entro due minuti, anche senza cronologia. Nulla viene copiato automaticamente. Puoi scrivere senza accesso completo; i campi password usano la tastiera Apple.",
-      "Per dettare senza riaprire Nessie ogni volta, attiva il microfono della tastiera per cinque minuti nella configurazione della tastiera, poi torna al campo di testo. Registra, termina e annulla dalla tastiera. Disattiva il microfono da una delle due schermate. L’audio tra le dettature viene eliminato; scadenza, interruzioni e blocco dello schermo fermano il microfono."
+      "Per dettare senza riaprire Nessie ogni volta, attiva il microfono della tastiera per cinque minuti nella configurazione della tastiera, poi torna al campo di testo. Registra, termina e annulla dalla tastiera. Disattiva il microfono da una delle due schermate. L’audio tra le dettature viene eliminato; scadenza, interruzioni e blocco dello schermo fermano il microfono.",
+      "Se la connessione si interrompe o l’app si chiude, il download del modello riprende da dove si era fermato quando Nessie è di nuovo aperto. I file completati vengono verificati prima dell’uso."
     ]
   },
   "article": {

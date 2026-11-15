@@ -1,12 +1,12 @@
 import { transcribeWithCancellation } from '../../../native/dictation/transcription'
-import { DeviceEventEmitter, Platform } from 'react-native'
+import { AppState, DeviceEventEmitter, Platform } from 'react-native'
 import { listenForKeyboardRecognition } from './keyboard-recognition'
 import { DictationRecognition } from './dictation-recognition'
 import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
-import { createDownloadResumable } from 'expo-file-system/legacy'
-import { sha256 } from '@noble/hashes/sha2.js'
+import { downloadModelFiles, resumedBytes } from './dictation-download'
+import { fileStore, verifiedFile } from './dictation-download-store'
 import { createSTT, type SttEngine } from 'react-native-sherpa-onnx/stt'
 import { toByteArray } from 'base64-js'
 import { bundledMobileModel, DICTATION_CATALOGUE_URL, fitsMemory, mobileModel, selectMobileModel } from './dictation-catalogue'
@@ -15,6 +15,10 @@ import type { DictationRequest, DictationStatus } from '../../../native/dictatio
 let model = bundledMobileModel
 const directory = new Directory(Paths.document, 'dictation', model.id)
 const manifest = new File(directory, 'manifest.json')
+const installed = new File(directory, 'installed')
+// The person started a download: a relaunch or a return to the app continues it.
+const requested = new File(directory, 'requested')
+const store = fileStore(directory)
 const eligible = fitsMemory(totalMemory ?? 0, model.minimumMemoryBytes)
   && supportedCpuArchitectures?.some((cpu) => ['arm64-v8a', 'arm64', 'x86_64'].includes(cpu)) === true
 let status: DictationStatus = {
@@ -34,26 +38,14 @@ const recognition = new DictationRecognition(
 export const transcribeLocalDictation = (audio: string, signal: AbortSignal) =>
   transcribeWithCancellation(localDictation, audio, signal)
 
-const verified = async (file: File, expected: typeof model.files[number]): Promise<boolean> => {
-  if (!file.exists || file.size !== expected.bytes) return false
-  const hash = sha256.create()
-  const handle = file.open()
-  try {
-    while ((handle.offset ?? 0) < expected.bytes) {
-      hash.update(handle.readBytes(256 * 1024))
-      // Let download progress/bridge messages through between bounded reads.
-      await new Promise<void>((resolve) => setTimeout(resolve, 0))
-    }
-  } finally { handle.close() }
-  return Array.from(hash.digest(), (byte) => byte.toString(16).padStart(2, '0')).join('') === expected.sha256
-}
 const load = async () => {
   manifest.write(JSON.stringify({ ...model, runtime: 'sherpa-onnx', format: 'onnx' }))
   engine = await createSTT({
     modelPath: { type: 'file', path: directory.uri.replace(/^file:\/\//u, '') },
     modelType: 'nemo_transducer', preferInt8: true, numThreads: 2, provider: 'cpu', debug: false,
   })
-  new File(directory, 'installed').write('1')
+  installed.write('1')
+  if (requested.exists) requested.delete()
   await dictationCore('ready', 'true')
   const settings = await dictationCore('settings') as { enabled: boolean }
   status = { ...status, phase: 'ready', enabled: settings.enabled,
@@ -61,7 +53,8 @@ const load = async () => {
 }
 const fail = () => { status = { ...status, phase: 'error', enabled: false, error: 'runtime' } }
 const initialize = async () => {
-  if (!eligible || !new File(directory, 'installed').exists) return
+  if (eligible && !installed.exists && requested.exists) { startDownload(); return }
+  if (!eligible || !installed.exists) return
   if (manifest.exists) {
     try {
       if (manifest.size > 100_000) throw new Error('catalogue')
@@ -75,7 +68,7 @@ const initialize = async () => {
   status = { ...status, phase: 'checking' }
   try {
     for (const entry of model.files) {
-      if (!await verified(new File(directory, entry.name), entry)) throw new Error('integrity')
+      if (!await verifiedFile(new File(directory, entry.name), entry)) throw new Error('integrity')
     }
     await load()
   } catch { fail() }
@@ -93,31 +86,36 @@ const download = async () => {
     if (!fitsMemory(totalMemory ?? 0, model.minimumMemoryBytes)) throw new Error('unsupported')
     status = { ...status, totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0) }
     directory.create({ intermediates: true, idempotent: true })
-    if (Paths.availableDiskSpace < model.requiredFreeBytes) throw new Error('storage')
-    let completed = 0
-    for (const entry of model.files) {
-      const file = new File(directory, entry.name)
-      if (!await verified(file, entry)) {
-        const partial = new File(directory, `${entry.name}.partial`)
-        if (partial.exists) partial.delete()
-        const transfer = createDownloadResumable(entry.url, partial.uri, {}, (progress) => {
-          status = { ...status, downloadedBytes: completed + Math.min(entry.bytes, progress.totalBytesWritten) }
-        })
-        const result = await transfer.downloadAsync()
-        if (!result || result.status !== 200 || !await verified(partial, entry)) {
-          if (partial.exists) partial.delete()
-          throw new Error('download')
-        }
-        if (file.exists) file.delete()
-        partial.move(file)
-      }
-      completed += entry.bytes
-      status = { ...status, downloadedBytes: completed }
-    }
+    if (Paths.availableDiskSpace < model.requiredFreeBytes - resumedBytes(model.files, store)) throw new Error('storage')
+    await downloadModelFiles(model.files, store, (bytes) => {
+      status = { ...status, downloadedBytes: Math.min(bytes, status.totalBytes) }
+    })
     status = { ...status, phase: 'checking' }
+    retries = 0
     await load()
-  } catch { fail() }
+  } catch (error) {
+    fail()
+    if (error instanceof Error && error.message === 'unsupported' && requested.exists) requested.delete()
+    // A dropped network keeps every finished chunk; reconnect a few times while the app is open.
+    else if (requested.exists && retries < 3 && AppState.currentState === 'active') {
+      retries += 1
+      setTimeout(() => { if (status.phase === 'error') startDownload() }, 5000 * retries)
+    }
+  }
 }
+let retries = 0
+/** Starts (or resumes) with the bytes already on disk shown at once. */
+function startDownload() {
+  status = { ...status, phase: 'downloading', error: null,
+    downloadedBytes: Math.min(status.totalBytes, resumedBytes(model.files, store)) }
+  void download()
+}
+// Returning to the app continues a download the person started that stopped meanwhile.
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active' || !eligible || status.phase !== 'error' || installed.exists || !requested.exists) return
+  retries = 0
+  startDownload()
+})
 
 // Module lifetime: closing the host UI must not disconnect a native keyboard recording.
 if (Platform.OS === 'ios') listenForKeyboardRecognition(dictationMicrophone, recognition, async (audioBase64) => {
@@ -153,8 +151,10 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     if (recognition.busy) throw new Error('busy')
     if (!eligible) throw new Error('unsupported')
     if (!['ready', 'downloading', 'checking'].includes(status.phase)) {
-      status = { ...status, phase: 'downloading', downloadedBytes: 0, error: null }
-      void download()
+      directory.create({ intermediates: true, idempotent: true })
+      requested.write('1')
+      retries = 0
+      startDownload()
     }
   } else if (request.action === 'enable') {
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
@@ -199,3 +199,6 @@ export const handleDictationMessage = async (value: unknown, runScript: (script:
   catch { result = { id: message.id, error: 'runtime' } }
   runScript(`window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail: ${JSON.stringify(result)} }));`)
 }
+
+// A relaunch mid-download continues without waiting for the settings screen to ask.
+if (eligible && requested.exists && !installed.exists) initialization ??= initialize()

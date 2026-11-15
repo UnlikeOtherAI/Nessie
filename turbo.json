@@ -9,6 +9,7 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
     "test:dictation-catalogue": { "cache": false, "env": ["DATABASE_URL"] },
+    "test:dictation-download": { "cache": false, "env": ["DATABASE_URL"] },
     "test:local-dictation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "@nessie/team-admin#test:document-triggers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:ui:loading-states": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -791,7 +792,7 @@
       "outputs": [],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/**",
         "$TURBO_ROOT$/mobile/metro-dictation.js", "$TURBO_ROOT$/mobile/dictation-entry.tsx", "$TURBO_ROOT$/mobile/src/components/NativeDictation.tsx",
-        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-catalogue.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-recognition.ts", "$TURBO_ROOT$/mobile/src/lib/keyboard-recognition.ts",
+        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-catalogue.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-download.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-download-store.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-recognition.ts", "$TURBO_ROOT$/mobile/src/lib/keyboard-recognition.ts",
         "$TURBO_ROOT$/mobile/src/components/DictationSurface.tsx", "$TURBO_ROOT$/mobile/src/components/KeyboardSessionControl.tsx",
         "$TURBO_ROOT$/mobile/src/components/PhoneKeyboard.tsx", "$TURBO_ROOT$/mobile/src/components/phone-keyboard-strings.json",
         "$TURBO_ROOT$/mobile/modules/nessie-phone-keyboard/**",

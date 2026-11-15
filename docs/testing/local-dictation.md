@@ -64,10 +64,32 @@ benchmark. Installed files are verified again before loading. A failed load
 is an error, never a ready model. Missing hardware information fails closed.
 
 Closing the popup or navigating to another page does not cancel a download.
-Returning queries native state. Completed verified files survive an app restart;
-desktop partial downloads resume with a validated range response; mobile
-partial files are replaced on retry. An app that quits is not claimed to keep
-downloading. Download completion does not start the microphone automatically.
+Returning queries native state. Download completion does not start the
+microphone automatically. An app that quits is not claimed to keep downloading,
+but an interrupted download resumes instead of restarting from zero:
+
+- **Phones** (`mobile/src/lib/dictation-download.ts`, store in
+  `dictation-download-store.ts`) grow each catalogue file as `<name>.part` in
+  8 MiB HTTP `Range` chunks. `<name>.part.json` records the URL, size and SHA-256
+  it was started for; a changed catalogue entry discards the stale part. A
+  dropped network, killed app or restarted phone loses at most the chunk in
+  flight. Each 206 must name exactly the requested range; a 200 means the server
+  ignored `Range`, so that file restarts from the whole response. Size and SHA-256
+  are checked on the completed file only; a mismatch discards it. Verified files
+  are skipped, and progress shows the kept bytes before anything is fetched.
+- **Desktop** (`native/dictation/src/model.rs`) appends one `bytes=N-` request to
+  `model.partial` with the same 206/200 rules; a mismatched `Content-Range` or 416
+  discards the part. Model directories are named by SHA-256, so a republished file
+  never continues old bytes; `resume.rs` removes unlisted, uninstalled directories.
+  A dropped connection reconnects three times (5, 10, 15 s) before showing the error.
+
+Both write a `requested` marker when the person starts the download and remove
+it once installed. A relaunch with that marker continues automatically in the
+existing **downloading** state. Phones also continue when the app returns to the
+foreground after a failed attempt, and reconnect up to three times while open.
+The phone free-space check subtracts kept bytes. Focused gates:
+`pnpm exec turbo run test:dictation-download --filter=@nessie/mobile` and
+`cargo test --manifest-path native/dictation/Cargo.toml model::`.
 
 Local recordings are bounded to 55 seconds and remain in memory. A local
 recognition failure does not retry through Ledger. Inference is serialized;
