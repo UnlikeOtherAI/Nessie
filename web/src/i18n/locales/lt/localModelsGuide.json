@@ -225,7 +225,8 @@
     "title": "Kompiuterio klaviatūra",
     "text": [
       "„Android“ atverkite Nessie Dictation → Computer keyboard. Paleiskite klaviatūrą, padarykite įrenginį matomą ir patvirtinkite susiejimą kompiuterio „Bluetooth“ nustatymuose. Čia pasirinkite tą kompiuterį. Padiktuokite peržiūrą, patikrinkite ją ir pasirinkite Type on computer.",
-      "Naudokite standartinį JAV išdėstymą su išjungtu Caps Lock. Palaikomi tik spausdinami ASCII ženklai; diakritiniai ženklai, jaustukai ir eilučių lūžiai atmetami. Cancel sustabdo siuntimą; Disconnect arba išėjimas iš programėlės nutraukia ryšį. Prieš bandydami dar kartą patikrinkite dalinį tekstą. „iPhone“ reikia išorinio aparatinio adapterio, kuris nepridedamas. Fizinis rašymas PC ir „Mac“ dar nepatikrintas."
+      "Naudokite standartinį JAV išdėstymą su išjungtu Caps Lock. Palaikomi tik spausdinami ASCII ženklai; diakritiniai ženklai, jaustukai ir eilučių lūžiai atmetami. Cancel sustabdo siuntimą; Disconnect arba išėjimas iš programėlės nutraukia ryšį. Prieš bandydami dar kartą patikrinkite dalinį tekstą. Fizinis rašymas PC ir „Mac“ dar nepatikrintas.",
+      "„iPhone“ negali būti „Bluetooth“ klaviatūra, todėl rašo per „Wi‑Fi“. Kompiuteryje atidarykite „Nessie“ diktavimo programėlę ir pradėkite telefono susiejimą. „iPhone“ atidarykite Computer keyboard ir pasirinkite Scan pairing code arba Enter code by hand: pasirinkite kompiuterį, patikrinkite, ar piršto atspaudas sutampa, ir įveskite jo 6 skaitmenų kodą. Laikykite didelį klavišą, kad kalbėtumėte, arba bakstelėkite, kad pradėtumėte, ir dar kartą, kad baigtumėte; tekstas keliauja tiesiai į kompiuterio priekyje esančią programėlę. Forget computer pašalina susiejimą."
     ]
   },
   "dictationLibrary": {

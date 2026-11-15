@@ -225,7 +225,8 @@
     "title": "电脑键盘",
     "text": [
       "在 Android 上打开 Nessie Dictation → Computer keyboard。启动键盘，将设备设为可发现，并在电脑的蓝牙设置中批准配对。然后在这里选择该电脑。口述生成预览，检查后选择 Type on computer。",
-      "请使用标准美式布局并关闭 Caps Lock。仅支持可打印的 ASCII 字符；重音字符、表情符号和换行会被拒绝。Cancel 停止发送；Disconnect 或离开应用会断开连接。重试前请检查已输入的部分文本。iPhone 需要外部硬件适配器，但本功能不包含该适配器。PC 和 Mac 的实机输入尚未验证。"
+      "请使用标准美式布局并关闭 Caps Lock。仅支持可打印的 ASCII 字符；重音字符、表情符号和换行会被拒绝。Cancel 停止发送；Disconnect 或离开应用会断开连接。重试前请检查已输入的部分文本。PC 和 Mac 的实机输入尚未验证。",
+      "iPhone 无法作为蓝牙键盘，因此改为通过 Wi‑Fi 输入。在电脑上打开 Nessie 听写应用，开始配对手机。在 iPhone 上打开 Computer keyboard，选择 Scan pairing code 或 Enter code by hand：选择电脑，确认指纹一致，然后输入它的 6 位代码。按住大键说话，或轻点开始、再次轻点结束；文字会直接输入到电脑最前面的应用中。Forget computer 会移除配对。"
     ]
   },
   "dictationLibrary": {

@@ -225,7 +225,8 @@
     "title": "Méarchlár don ríomhaire",
     "text": [
       "Ar Android, oscail Nessie Dictation → Computer keyboard. Tosaigh an méarchlár, déan an gléas infheicthe agus ceadaigh an phéireáil i socruithe Bluetooth an ríomhaire. Roghnaigh an ríomhaire sin anseo. Deachtaigh réamhamharc, seiceáil é agus roghnaigh Type on computer.",
-      "Úsáid leagan amach caighdeánach SAM agus Caps Lock múchta. Ní thacaítear ach le carachtair ASCII inphriontáilte; diúltaítear do shínte fada, emoji agus bristeacha líne. Stopann Cancel an seoladh; cuireann Disconnect nó fágáil na haipe deireadh leis an nasc. Seiceáil aon téacs páirteach sula ndéanann tú iarracht eile. Teastaíonn cuibheoir crua-earraí seachtrach ó iPhone, nach bhfuil san áireamh. Níl clóscríobh fisiciúil ar PC ná Mac fíoraithe fós."
+      "Úsáid leagan amach caighdeánach SAM agus Caps Lock múchta. Ní thacaítear ach le carachtair ASCII inphriontáilte; diúltaítear do shínte fada, emoji agus bristeacha líne. Stopann Cancel an seoladh; cuireann Disconnect nó fágáil na haipe deireadh leis an nasc. Seiceáil aon téacs páirteach sula ndéanann tú iarracht eile. Níl clóscríobh fisiciúil ar PC ná Mac fíoraithe fós.",
+      "Ní féidir le iPhone a bheith ina mhéarchlár Bluetooth, mar sin clóscríobhann sé thar Wi‑Fi ina ionad. Ar an ríomhaire, oscail aip deachtaithe Nessie agus tosaigh ag péireáil fóin. Ar an iPhone, oscail Computer keyboard agus roghnaigh Scan pairing code nó Enter code by hand: roghnaigh an ríomhaire, seiceáil go meaitseálann an méarlorg agus clóscríobh a chód 6 dhigit. Coinnigh an eochair mhór síos chun labhairt, nó tapáil chun tosú agus tapáil arís chun críochnú; téann an téacs díreach chuig an aip atá chun tosaigh ar an ríomhaire. Baineann Forget computer an péireáil."
     ]
   },
   "dictationLibrary": {

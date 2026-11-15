@@ -1,1 +1,1 @@
-{"platforms":["android"],"android":{"modules":["expo.modules.nessiephonekeyboard.PhoneKeyboardModule"]}}
+{"platforms":["android","apple"],"android":{"modules":["expo.modules.nessiephonekeyboard.PhoneKeyboardModule"]},"apple":{"modules":["ComputerLinkModule"]}}

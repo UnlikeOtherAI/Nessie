@@ -225,7 +225,8 @@
     "title": "Teclat per a l’ordinador",
     "text": [
       "A Android, obriu Nessie Dictation → Computer keyboard. Inicieu el teclat, feu visible el dispositiu i aproveu la vinculació als ajustos Bluetooth de l’ordinador. Trieu aquest ordinador aquí. Dicteu una previsualització, reviseu-la i trieu Type on computer.",
-      "Feu servir la distribució nord-americana estàndard amb Caps Lock desactivat. Només s’admet ASCII imprimible; es rebutgen accents, emoji i salts de línia. Cancel atura l’enviament; Disconnect o sortir de l’aplicació acaba la connexió. Reviseu el text parcial abans de tornar-ho a provar. L’iPhone necessita un adaptador físic extern no inclòs. L’escriptura física en PC i Mac encara no s’ha verificat."
+      "Feu servir la distribució nord-americana estàndard amb Caps Lock desactivat. Només s’admet ASCII imprimible; es rebutgen accents, emoji i salts de línia. Cancel atura l’enviament; Disconnect o sortir de l’aplicació acaba la connexió. Reviseu el text parcial abans de tornar-ho a provar. L’escriptura física en PC i Mac encara no s’ha verificat.",
+      "Un iPhone no pot ser un teclat Bluetooth, així que escriu per Wi‑Fi. A l’ordinador, obriu l’app de dictat de Nessie i comenceu a vincular un telèfon. A l’iPhone, obriu Computer keyboard i trieu Scan pairing code o Enter code by hand: trieu l’ordinador, comproveu que l’empremta coincideix i escriviu-ne el codi de 6 xifres. Manteniu premuda la tecla gran per parlar, o toqueu per començar i torneu a tocar per acabar; el text va directament a l’app en primer pla de l’ordinador. Forget computer elimina la vinculació."
     ]
   },
   "dictationLibrary": {

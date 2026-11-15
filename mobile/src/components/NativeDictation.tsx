@@ -50,7 +50,9 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     void readNativeLocale().then((value) => setLocale(value.startsWith('en') ? 'en' : value as keyof typeof strings))
     const subscription = DeviceEventEmitter.addListener('nessie:open-dictation', () => setVisible(true))
     const open = (url: string | null) => {
-      if (url && /^(nessie|nessie-dictation):\/\/dictation(?:[/?#]|$)/u.test(url)) setVisible(true)
+      // A computer-keyboard pairing link opens here too; the keyboard doorway below takes the link.
+      if (url && (/^(nessie|nessie-dictation):\/\/dictation(?:[/?#]|$)/u.test(url)
+        || /^nessie-dictation:\/\/pair[/?]/u.test(url))) setVisible(true)
     }
     void Linking.getInitialURL().then(open)
     const links = Linking.addEventListener('url', ({ url }) => open(url))

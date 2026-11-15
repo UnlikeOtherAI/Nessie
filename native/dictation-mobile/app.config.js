@@ -8,5 +8,6 @@ module.exports = {
     '../../mobile/plugins/with-android-gradle-version',
     '../../mobile/plugins/with-android-release-signing',
     '../../mobile/plugins/with-dictation-keyboard',
-    '../../mobile/plugins/with-dictation-history'],
+    '../../mobile/plugins/with-dictation-history',
+    '../../mobile/plugins/with-computer-keyboard'],
 }

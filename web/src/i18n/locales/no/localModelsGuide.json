@@ -225,7 +225,8 @@
     "title": "Tastatur for datamaskin",
     "text": [
       "Åpne Nessie Dictation → Computer keyboard på Android. Start tastaturet, gjør enheten synlig og godkjenn sammenkoblingen i datamaskinens Bluetooth-innstillinger. Velg den datamaskinen her. Dikter en forhåndsvisning, kontroller den og velg Type on computer.",
-      "Bruk standard amerikansk oppsett med Caps Lock av. Bare utskrivbare ASCII-tegn støttes; aksenter, emoji og linjeskift avvises. Cancel stopper sendingen; Disconnect eller å forlate appen avslutter forbindelsen. Kontroller delvis tekst før du prøver igjen. iPhone trenger en ekstern maskinvareadapter som ikke følger med. Fysisk skriving på PC og Mac er ennå ikke verifisert."
+      "Bruk standard amerikansk oppsett med Caps Lock av. Bare utskrivbare ASCII-tegn støttes; aksenter, emoji og linjeskift avvises. Cancel stopper sendingen; Disconnect eller å forlate appen avslutter forbindelsen. Kontroller delvis tekst før du prøver igjen. Fysisk skriving på PC og Mac er ennå ikke verifisert.",
+      "En iPhone kan ikke være et Bluetooth-tastatur, så den skriver via Wi‑Fi i stedet. Åpne Nessies dikteringsapp på datamaskinen og start sammenkobling av en telefon. Åpne Computer keyboard på iPhonen og velg Scan pairing code eller Enter code by hand: velg datamaskinen, kontroller at fingeravtrykket stemmer, og skriv inn den 6-sifrede koden. Hold inne den store tasten for å snakke, eller trykk for å starte og trykk igjen for å avslutte; teksten går rett til appen i forgrunnen på datamaskinen. Forget computer fjerner sammenkoblingen."
     ]
   },
   "dictationLibrary": {

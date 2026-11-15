@@ -225,7 +225,8 @@
     "title": "Bilgisayar klavyesi",
     "text": [
       "Android’de Nessie Dictation → Computer keyboard ekranını açın. Klavyeyi başlatın, cihazı görünür yapın ve bilgisayarın Bluetooth ayarlarında eşleştirmeyi onaylayın. Burada o bilgisayarı seçin. Bir önizleme dikte edin, kontrol edin ve Type on computer seçeneğini kullanın.",
-      "Caps Lock kapalıyken standart ABD düzenini kullanın. Yalnızca yazdırılabilir ASCII desteklenir; aksanlar, emojiler ve satır sonları reddedilir. Cancel göndermeyi durdurur; Disconnect veya uygulamadan ayrılmak bağlantıyı sonlandırır. Yeniden denemeden önce kısmi metni kontrol edin. iPhone, dahil olmayan harici bir donanım adaptörü gerektirir. PC ve Mac üzerinde fiziksel yazma henüz doğrulanmadı."
+      "Caps Lock kapalıyken standart ABD düzenini kullanın. Yalnızca yazdırılabilir ASCII desteklenir; aksanlar, emojiler ve satır sonları reddedilir. Cancel göndermeyi durdurur; Disconnect veya uygulamadan ayrılmak bağlantıyı sonlandırır. Yeniden denemeden önce kısmi metni kontrol edin. PC ve Mac üzerinde fiziksel yazma henüz doğrulanmadı.",
+      "iPhone bir Bluetooth klavye olamaz, bu yüzden bunun yerine Wi‑Fi üzerinden yazar. Bilgisayarda Nessie dikte uygulamasını açın ve bir telefonu eşleştirmeye başlayın. iPhone’da Computer keyboard’u açın ve Scan pairing code veya Enter code by hand seçeneğini seçin: bilgisayarı seçin, parmak izinin eşleştiğini kontrol edin ve 6 haneli kodunu yazın. Konuşmak için büyük tuşu basılı tutun ya da başlatmak için dokunup bitirmek için yeniden dokunun; metin doğrudan bilgisayarda öndeki uygulamaya gider. Forget computer eşleştirmeyi kaldırır."
     ]
   },
   "dictationLibrary": {

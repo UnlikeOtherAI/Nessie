@@ -225,7 +225,8 @@
     "title": "Tastiera per computer",
     "text": [
       "Su Android apri Nessie Dictation → Tastiera per computer. Avvia la tastiera, rendi visibile il dispositivo e approva l’abbinamento nelle impostazioni Bluetooth del computer. Scegli quel computer qui. Detta un’anteprima, controllala e scegli Scrivi sul computer.",
-      "Usa il layout statunitense standard con Bloc Maiusc disattivato. È supportato solo ASCII stampabile; accenti, emoji e ritorni a capo vengono rifiutati. Annulla interrompe l’invio; Disconnetti o uscire dall’app termina la connessione. Controlla il testo parziale prima di riprovare. iPhone richiede un adattatore hardware esterno non incluso. La digitazione fisica su PC e Mac non è ancora verificata."
+      "Usa il layout statunitense standard con Bloc Maiusc disattivato. È supportato solo ASCII stampabile; accenti, emoji e ritorni a capo vengono rifiutati. Annulla interrompe l’invio; Disconnetti o uscire dall’app termina la connessione. Controlla il testo parziale prima di riprovare. La digitazione fisica su PC e Mac non è ancora verificata.",
+      "Un iPhone non può essere una tastiera Bluetooth, quindi scrive tramite Wi‑Fi. Sul computer apri l’app di dettatura Nessie e avvia l’abbinamento di un telefono. Sull’iPhone apri Tastiera per computer e scegli Scansiona il codice di abbinamento o Inserisci il codice a mano: scegli il computer, controlla che l’impronta corrisponda e digita il codice a 6 cifre. Tieni premuto il tasto grande per parlare, oppure tocca per iniziare e tocca di nuovo per finire; il testo va direttamente all’app in primo piano sul computer. Dimentica computer rimuove l’abbinamento."
     ]
   },
   "dictationLibrary": {
