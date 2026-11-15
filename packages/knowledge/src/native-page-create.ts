@@ -37,13 +37,12 @@ export const createPageInTransaction = async (
   input: CreatePageInput,
 ): Promise<KnowledgePageRecord> => {
   const space = await admitCreationSpace(tx, input)
-  let imported: Awaited<ReturnType<typeof importDocxAttachment>> | null = null
   if (options.importDocxOnCreate && input.kind === 'file' && input.attachmentId && !input.actorExecutorId) {
     const attachment = await tx.attachment.findUnique({ where: { id: input.attachmentId },
       select: { organizationId: true, filename: true, mime: true } })
     if (attachment?.organizationId === input.organizationId && isDocxAttachment(attachment)) {
       if (!options.readMarkdownAttachment) throw new KnowledgeConflictError('Word import requires a FileService reader')
-      imported = await importDocxAttachment(options.readMarkdownAttachment, input.attachmentId, input.organizationId)
+      const imported = await importDocxAttachment(options.readMarkdownAttachment, input.attachmentId, input.organizationId)
       input = { ...input, kind: 'document', body: imported.body,
         metadata: { ...input.metadata, docxImport: true, docxOriginalFilename: attachment.filename } }
     }

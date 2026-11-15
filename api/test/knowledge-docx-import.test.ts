@@ -14,7 +14,8 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('DOCX upload is editable while every version retains the authorized original', async t => {
   let files: FileService
   const f = await seedKnowledgeCreation(t, { importDocxOnCreate: true,
-    readMarkdownAttachment: async (id, organizationId) => (await files.openStream(id, organizationId))?.stream ?? null })
+    readMarkdownAttachment: async (id, organizationId) =>
+      (await files.openStream(id, organizationId))?.stream ?? null })
   const directory = await mkdtemp(join(tmpdir(), 'nessie-docx-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   files = createFileService({ prisma: f.prisma,
@@ -58,6 +59,14 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   assert.ok(original.length >= 2)
   assert.ok(original.every(version => version.attachmentId === originalId))
   assert.match(original.find(version => version.id === page.latestVersion.id)!.body!, /Bold detail/)
+  assert.equal(await f.prisma.queueJob.count({ where: {
+    idempotencyKey: `kb-extract:${page.id}:${page.latestVersion.id}`,
+  } }), 0, 'native imports must not enqueue file extraction that could replace their editable body')
+  const restored = await f.provider.restoreVersion({ organizationId: f.org.id, pageId: page.id,
+    versionId: page.latestVersion.id, authorType: 'user', authorId: f.user.id })
+  assert.equal(restored?.latestVersion?.attachmentId, originalId)
+  assert.match(restored!.latestVersion!.body!, /Bold detail/)
+  assert.deepEqual((await download(restored!.latestVersion!.id)).rawPayload, bytes)
   const before = await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } })
   assert.equal((await upload(Buffer.from('invalid DOCX'))).statusCode, 409)
   assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), before)
