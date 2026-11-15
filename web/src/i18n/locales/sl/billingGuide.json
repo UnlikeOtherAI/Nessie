@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Nastavitev obračunavanja",
+    "text": [
+      "V skrbniškem meniju odprite Credits & billing ali sledite obvestilu o dostopu. Lastnik organizacije ali skrbnik obračunavanja izbere regijo, pregleda redni paket in doda kartico."
+    ]
+  },
+  "seats": {
+    "title": "Mesta in povabila",
+    "text": [
+      "Nove organizacije in tiste, ki preidejo z brezplačnega na plačljiv paket, dobijo 14 dni brezplačnih mest za trenutne člane. Povabilo nove osebe konča to obdobje: pred pošiljanjem vabila morajo biti plačana vsa mesta, tudi novo. Pri plačljivem paketu se novo mesto zaračuna ob pošiljanju vabila. Po plačilu zadržanega vabila ga pošljite znova. Sprejem se ne zaračuna ponovno."
+    ]
+  },
+  "credits": {
+    "title": "Predplačniška uporaba",
+    "text": [
+      "Pred uporabo umetne inteligence, raziskav in drugih storitev, ki jih plačuje Nessie, kupite kredite. Shranjena kartica in brezplačna mesta ne vključujejo kreditov. Brez kreditov se novo plačljivo delo ne začne. Dodajanje kreditov ga ne ponovi samodejno. Telefonske številke zahtevajo ločeno plačljivo naročnino. Brskalniki, zaračunani vašemu računu, in lokalni modeli ohranijo ločeno financiranje."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovitev dostopa",
+    "text": [
+      "Ko je potrebno ukrepanje, se ob prijavi odpre obvestilo. Po zaprtju pod zgornjo vrstico ostane opomnik. Skrbniki obračunavanja vidijo podatke o plačilu in roke; drugi člani naj se obrnejo na skrbnika organizacije. Po roku nihče v organizaciji ne more uporabljati Nessie, dokler mesta niso plačana. Obračunavanje in odjava ostaneta dostopna. Plačajte, preverite znova in ponovite prvotno dejanje."
+    ]
+  }
+}

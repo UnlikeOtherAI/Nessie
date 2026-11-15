@@ -60,7 +60,8 @@
       "<strong>„Prijunkite Nessie iš naujo.“</strong> 90 dienų praėjo, jungtis buvo panaikinta arba atsijungėte visur. Pašalinkite Nessie iš programos ir pridėkite ją iš naujo.",
       "<strong>„Ši jungimosi užklausa nebegalioja arba jau atsakyta.“</strong> Patvirtinimo ekranas laukia dešimt minučių. Pradėkite jungtis iš naujo iš programos.",
       "<strong>Įrankis sako, kad trūksta leidimo.</strong> Jo nepažymėjote, kai leidote programai. Panaikinkite jungtį ir prisijunkite iš naujo, pažymėdami jį.",
-      "<strong>„Ši jungtis nebepasiekia komandos…“</strong> Jūs palikote tą komandą. Kitos jungties komandos veikia toliau; prisijunkite iš naujo, kad ją vėl pridėtumėte."
+      "<strong>„Ši jungtis nebepasiekia komandos…“</strong> Jūs palikote tą komandą. Kitos jungties komandos veikia toliau; prisijunkite iš naujo, kad ją vėl pridėtumėte.",
+      "Jei po patvirtinimo nepavyksta prisijungti, pradėkite jungimą iš naujo toje pačioje programėlėje. Naudodami Claude Code, užbaikite prisijungimą kompiuteryje, kuriame veikia Claude Code."
     ]
   },
   "discover": {

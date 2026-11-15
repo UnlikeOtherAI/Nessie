@@ -216,6 +216,11 @@
       "navLabel": "Stáhnout",
       "title": "Stáhnout Nessie",
       "summary": "Aplikace Nessie pro Mac a Windows a Nessie Computer, díky kterému mohou vaši agenti pracovat na počítači, který si vyberete."
+    },
+    "billingGuide": {
+      "navLabel": "Kredity a fakturace",
+      "title": "Kredity a fakturace",
+      "summary": "Nastavte platby, pozvěte lidi a obnovte přístup."
     }
   }
 }

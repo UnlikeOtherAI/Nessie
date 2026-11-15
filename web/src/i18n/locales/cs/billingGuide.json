@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Nastavení fakturace",
+    "text": [
+      "V nabídce pro správu otevřete Kredity a fakturace nebo použijte oznámení o přístupu. Vlastník organizace nebo správce fakturace vybere oblast, zkontroluje běžný tarif a přidá kartu."
+    ]
+  },
+  "seats": {
+    "title": "Místa a pozvánky",
+    "text": [
+      "Nové organizace i ty, které přecházejí z bezplatného na placený tarif, mají 14 dní míst zdarma pro stávající členy. Pozváním dalšího člověka bezplatné období končí: před odesláním pozvánky musí být zaplacena všechna místa včetně nového. Na placeném tarifu se nové místo účtuje při odeslání pozvánky. Po zaplacení zadržené pozvánky ji odešlete znovu. Přijetí pozvánky se znovu neúčtuje."
+    ]
+  },
+  "credits": {
+    "title": "Předplacená spotřeba",
+    "text": [
+      "Před použitím AI, výzkumu a dalších služeb placených Nessie nakupte kredity. Uložená karta ani místa zdarma kredity nezahrnují. Bez kreditů se nová placená práce nespustí. Doplnění kreditů ji automaticky nezopakuje. Telefonní čísla vyžadují samostatné placené předplatné. Prohlížeče účtované na váš vlastní účet a místní modely si zachovávají oddělené financování."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovení přístupu",
+    "text": [
+      "Když je potřeba něco vyřešit, při přihlášení se otevře oznámení. Po zavření zůstane připomínka pod horní lištou. Správci fakturace vidí podrobnosti plateb a termíny; ostatní členové mají kontaktovat správce organizace. Po termínu úhrady míst nemůže Nessie používat nikdo z organizace, dokud nejsou místa zaplacena. Kredity a fakturace i odhlášení zůstávají dostupné. Dokončete platbu, znovu ověřte stav a zopakujte původní akci."
+    ]
+  }
+}

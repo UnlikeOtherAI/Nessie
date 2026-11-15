@@ -18,6 +18,13 @@ a screen, slide a layer, open an overlay, decide Back, or classify a route is
 the defect Rule zero names. If what you need is not here, extend the
 framework; do not go around it.
 
+The shell owns one billing notice and its dismissal state. When mobile web
+hides the shell top bar, the current `ScreenHeader` receives the banner below
+its bar through `ShellNoticeAnchor`; the existing screen-bar layer and publisher
+decide which retained screen owns that slot. Desktop and native shells keep the
+notice below their shell chrome. A blocked route with no page header keeps the
+shell notice reachable. See [payment admission](../standards/payment-admission.md).
+
 The admin's declared routes compose `router.tsx`, the owning Clients route
 module `router-clients-routes.tsx` and the shell-independent entry points in
 `router-public-routes.tsx`. The navigation totality and route code-splitting gates

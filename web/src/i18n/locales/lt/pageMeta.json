@@ -216,6 +216,11 @@
       "navLabel": "Atsisiuntimai",
       "title": "Atsisiųsti Nessie",
       "summary": "Nessie programa, skirta Mac ir Windows, ir Nessie Computer, leidžianti jūsų agentams dirbti jūsų pasirinktame kompiuteryje."
+    },
+    "billingGuide": {
+      "navLabel": "Kreditai ir atsiskaitymas",
+      "title": "Kreditai ir atsiskaitymas",
+      "summary": "Nustatykite mokėjimus, pakvieskite žmonių ir atkurkite prieigą."
     }
   }
 }
