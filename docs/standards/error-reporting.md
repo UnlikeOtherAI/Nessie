@@ -145,3 +145,17 @@ the auth protocol. Expected interaction-required and cancellation failures do no
 produce an application error. Existing SDK HTTP reporting remains independent.
 No attempt identifier is added to network headers or authorize URLs, so correlation
 across server requests is outside this contract.
+
+To investigate a report, find `External sign-in launch failed` in the hosted
+admin's Sentry project and filter by release and the reported time. The
+`auth_stage`, `auth_code` and `auth_reason` tags distinguish an address outage
+from an invalid source handoff or provider-launch failure. Inspect the event's
+`switch_code`, `switch_http_status`, elapsed time and same-attempt breadcrumbs
+to see the failure that started recovery. A `HANDOFF_SESSION_INVALID` verdict
+means the source cannot be transferred; it does not prove the person was logged
+out. Repeated `UOA_AUTHORIZATION_UNAVAILABLE` events point to a service outage.
+
+The added fields exclude raw credentials and profiles; the SDK's existing
+diagnostic context remains unchanged. No new success events or cross-origin
+tracking identifiers are sent. This provides failure-stage evidence, not a
+latency benchmark or proof of the cause of an incident without its event.

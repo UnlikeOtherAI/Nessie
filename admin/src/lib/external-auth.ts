@@ -117,8 +117,12 @@ export const startExternalSignIn = async (
       else if (options.targetTeam) entry.searchParams.set('intent', TEAM_REAUTHORIZATION_INTENT)
       if (options.ssoIntent) entry.searchParams.set('sso_intent', options.ssoIntent)
       attempt.stage('handoff')
-      const destination = loadStoredToken()
-        ? await prepareTenantDocumentNavigation(entry.href, loadStoredToken()) : entry.href
+      const sourceToken = loadStoredToken()
+      // The source can disappear while the address lookup is in flight.
+      // A targeted recovery must never become an unbound canonical sign-in.
+      if (options.targetTeam && !sourceToken) throw new ExternalAuthLaunchError('handoff', 'session-required')
+      const destination = sourceToken
+        ? await prepareTenantDocumentNavigation(entry.href, sourceToken) : entry.href
       attempt.stage('provider-launch')
       if (isCurrent()) window.location.assign(destination)
       return

@@ -18,7 +18,7 @@ test('tenant reauthorization carries its intent and stops when its launching acc
     removeItem: (key: string) => { values.delete(key) } }
   const navigations: string[] = []
   const requests: string[] = []
-  let failure: 'address' | 'handoff' | 'null' | null = null
+  let failure: 'address' | 'handoff' | 'null' | 'source-lost' | null = null
   let current = true
   let retireAt: 'address' | 'handoff' | null = null
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
@@ -37,6 +37,7 @@ test('tenant reauthorization carries its intent and stops when its launching acc
       if (failure === 'address') return Response.json({ error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE',
         message: 'private upstream details' } }, { status: 503 })
       if (failure === 'null') return Response.json({ data: { url: null } })
+      if (failure === 'source-lost') clearStoredToken()
       if (retireAt === 'address') current = false
       return Response.json({ data: { url: 'https://target.nessie.test/design' } })
     }
@@ -81,6 +82,16 @@ test('tenant reauthorization carries its intent and stops when its launching acc
       && error.reason === 'session-required')
     assert.equal(requests.length, 0, 'missing source credential must not launch an unbound canonical entry')
     storeToken('fixture-source-bearer')
+
+    failure = 'source-lost'
+    requests.length = 0
+    navigations.length = 0
+    await assert.rejects(launch(), (error: unknown) => error instanceof ExternalAuthLaunchError
+      && error.stage === 'handoff' && error.reason === 'session-required')
+    assert.deepEqual(requests, ['/api/hosts/address'])
+    assert.equal(navigations.length, 0, 'losing the source during lookup must not use the canonical account')
+    storeToken('fixture-source-bearer')
+    failure = null
 
     for (const stage of ['address', 'handoff'] as const) {
       requests.length = 0
@@ -164,6 +175,8 @@ test('terminal capture keeps safe original switch context and timing with one ev
     await Sentry.flush(1000)
     assert.equal(events.length, 1)
     const extra = events[0]!.extra!
+    assert.deepEqual(events[0]!.tags, { auth_stage: 'handoff', auth_code: 'HANDOFF_SESSION_INVALID',
+      auth_reason: 'session-required' })
     assert.equal(extra.switch_code, 'TEAM_SWITCH_REAUTH_REQUIRED')
     assert.equal(extra.switch_http_status, 401)
     assert.equal(extra.code, 'HANDOFF_SESSION_INVALID')
