@@ -218,5 +218,12 @@
     "limits": "Dyktuj po angielsku do 55 sekund naraz. Potrzebujesz urządzenia 64-bitowego z co najmniej 8 GB pamięci i 2 GB wolnego miejsca. Nagranie pozostaje na urządzeniu. Po wysłaniu tekstu obowiązują zwykłe zasady rozmowy.",
     "guide": "Skonfiguruj lokalne dyktowanie",
     "cta": "Pobierz Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Klawiatura do komputera",
+    "text": [
+      "Na Androidzie otwórz Nessie Dictation → Computer keyboard. Uruchom klawiaturę, ustaw widoczność urządzenia i zatwierdź parowanie w ustawieniach Bluetooth komputera. Wybierz tutaj ten komputer. Podyktuj podgląd, sprawdź go i wybierz Type on computer.",
+      "Użyj standardowego układu amerykańskiego z wyłączonym Caps Lock. Obsługiwane są tylko drukowalne znaki ASCII; akcenty, emoji i nowe wiersze są odrzucane. Cancel zatrzymuje wysyłanie; Disconnect lub opuszczenie aplikacji kończy połączenie. Sprawdź częściowy tekst przed ponowieniem. iPhone wymaga zewnętrznego adaptera sprzętowego, który nie jest dołączony. Fizyczne pisanie na PC i Macu nie zostało jeszcze zweryfikowane."
+    ]
   }
 }

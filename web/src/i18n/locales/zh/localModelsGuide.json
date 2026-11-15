@@ -218,5 +218,12 @@
     "limits": "每次最多可用英语口述55秒。需要64位设备、至少8 GB内存和2 GB可用存储空间。录音留在您的设备上。发送文字后，适用对话的正常规则。",
     "guide": "设置本地语音输入",
     "cta": "下载Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "电脑键盘",
+    "text": [
+      "在 Android 上打开 Nessie Dictation → Computer keyboard。启动键盘，将设备设为可发现，并在电脑的蓝牙设置中批准配对。然后在这里选择该电脑。口述生成预览，检查后选择 Type on computer。",
+      "请使用标准美式布局并关闭 Caps Lock。仅支持可打印的 ASCII 字符；重音字符、表情符号和换行会被拒绝。Cancel 停止发送；Disconnect 或离开应用会断开连接。重试前请检查已输入的部分文本。iPhone 需要外部硬件适配器，但本功能不包含该适配器。PC 和 Mac 的实机输入尚未验证。"
+    ]
   }
 }

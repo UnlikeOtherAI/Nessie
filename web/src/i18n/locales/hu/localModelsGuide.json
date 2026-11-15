@@ -218,5 +218,12 @@
     "limits": "Egyszerre legfeljebb 55 másodpercig diktálhatsz angolul. Legalább 8 GB memóriával és 2 GB szabad tárhellyel rendelkező, 64 bites eszköz szükséges. A felvétel az eszközödön marad. A szöveg elküldésekor a beszélgetés szokásos szabályai érvényesek.",
     "guide": "Helyi diktálás beállítása",
     "cta": "Nessie letöltése"
+  },
+  "phoneKeyboard": {
+    "title": "Számítógép-billentyűzet",
+    "text": [
+      "Androidon nyissa meg a Nessie Dictation → Computer keyboard képernyőt. Indítsa el a billentyűzetet, tegye láthatóvá az eszközt, és hagyja jóvá a párosítást a számítógép Bluetooth-beállításaiban. Itt válassza ki azt a számítógépet. Diktáljon előnézetet, ellenőrizze, majd válassza a Type on computer lehetőséget.",
+      "Használjon szabványos amerikai kiosztást kikapcsolt Caps Lock mellett. Csak nyomtatható ASCII támogatott; az ékezeteket, emojikat és sortöréseket a rendszer elutasítja. A Cancel leállítja a küldést; a Disconnect vagy az alkalmazás elhagyása bontja a kapcsolatot. Újrapróbálás előtt ellenőrizze a részleges szöveget. Az iPhone külön hardveradaptert igényel, amely nincs mellékelve. A fizikai gépelés PC-n és Macen még nem ellenőrzött."
+    ]
   }
 }

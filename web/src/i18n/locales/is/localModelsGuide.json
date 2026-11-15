@@ -218,5 +218,12 @@
     "limits": "Lestu inn á ensku í allt að 55 sekúndur í einu. Þú þarft 64 bita tæki með að minnsta kosti 8 GB vinnsluminni og 2 GB lausu geymsluplássi. Upptakan verður áfram á tækinu þínu. Þegar þú sendir textann gilda venjulegar reglur samtalsins.",
     "guide": "Setja upp innlestur á tækinu",
     "cta": "Sækja Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Lyklaborð fyrir tölvu",
+    "text": [
+      "Opnaðu Nessie Dictation → Computer keyboard á Android. Ræstu lyklaborðið, gerðu tækið sýnilegt og samþykktu pörun í Bluetooth-stillingum tölvunnar. Veldu þá tölvu hér. Lestu inn forskoðun, yfirfarðu hana og veldu Type on computer.",
+      "Notaðu hefðbundna bandaríska lyklaskipan með slökkt á Caps Lock. Aðeins prentanlegt ASCII er stutt; broddstöfum, emoji og línuskiptum er hafnað. Cancel stöðvar sendingu; Disconnect eða að yfirgefa appið slítur tengingunni. Athugaðu texta sem þegar hefur verið sleginn inn áður en þú reynir aftur. iPhone þarf ytri vélbúnaðarmillistykki sem fylgir ekki með. Raunveruleg innsláttur á PC og Mac hefur ekki enn verið staðfestur."
+    ]
   }
 }

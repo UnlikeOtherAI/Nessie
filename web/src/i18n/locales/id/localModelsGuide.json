@@ -218,5 +218,12 @@
     "limits": "Diktekan dalam bahasa Inggris hingga 55 detik sekali rekam. Diperlukan perangkat 64-bit dengan memori minimal 8 GB dan penyimpanan kosong 2 GB. Rekaman tetap di perangkat Anda. Saat teks dikirim, aturan percakapan yang biasa berlaku.",
     "guide": "Siapkan dikte lokal",
     "cta": "Unduh Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Keyboard untuk komputer",
+    "text": [
+      "Di Android, buka Nessie Dictation → Computer keyboard. Mulai keyboard, buat perangkat terlihat, lalu setujui penyandingan di pengaturan Bluetooth komputer. Pilih komputer tersebut di sini. Diktekan pratinjau, periksa, lalu pilih Type on computer.",
+      "Gunakan tata letak AS standar dengan Caps Lock nonaktif. Hanya ASCII yang dapat dicetak yang didukung; aksen, emoji, dan baris baru ditolak. Cancel menghentikan pengiriman; Disconnect atau keluar dari aplikasi mengakhiri koneksi. Periksa teks parsial sebelum mencoba lagi. iPhone memerlukan adaptor perangkat keras eksternal yang tidak disertakan. Pengetikan fisik pada PC dan Mac belum diverifikasi."
+    ]
   }
 }

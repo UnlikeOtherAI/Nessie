@@ -218,5 +218,12 @@
     "limits": "Dictează în engleză până la 55 de secunde odată. Ai nevoie de un dispozitiv pe 64 de biți cu cel puțin 8 GB de memorie și 2 GB de stocare liberă. Înregistrarea rămâne pe dispozitiv. Când trimiți textul, se aplică regulile obișnuite ale conversației.",
     "guide": "Configurează dictarea locală",
     "cta": "Descarcă Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastatură pentru calculator",
+    "text": [
+      "Pe Android, deschideți Nessie Dictation → Computer keyboard. Porniți tastatura, faceți dispozitivul vizibil și aprobați asocierea în setările Bluetooth ale calculatorului. Alegeți aici acel calculator. Dictați o previzualizare, verificați-o și alegeți Type on computer.",
+      "Folosiți aranjamentul american standard cu Caps Lock dezactivat. Sunt acceptate doar caractere ASCII imprimabile; accentele, emoji și rândurile noi sunt respinse. Cancel oprește trimiterea; Disconnect sau părăsirea aplicației încheie conexiunea. Verificați textul parțial înainte de a reîncerca. iPhone necesită un adaptor hardware extern care nu este inclus. Tastarea fizică pe PC și Mac nu a fost încă verificată."
+    ]
   }
 }

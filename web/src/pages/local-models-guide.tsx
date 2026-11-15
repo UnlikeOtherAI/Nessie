@@ -47,6 +47,7 @@ Content-Type: application/json
 200 OK
 {"text":"…"}`}</code></pre>
       </GuideSection>
+      <GuideSection copy={copy.phoneKeyboard} id="phone-computer-keyboard" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
     </>
   )

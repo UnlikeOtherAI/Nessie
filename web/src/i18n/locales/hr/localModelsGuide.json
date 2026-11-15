@@ -218,5 +218,12 @@
     "limits": "Diktirajte na engleskom do 55 sekundi odjednom. Potreban je 64-bitni uređaj s najmanje 8 GB memorije i 2 GB slobodne pohrane. Snimka ostaje na uređaju. Kad pošaljete tekst, vrijede uobičajena pravila razgovora.",
     "guide": "Postavite lokalno diktiranje",
     "cta": "Preuzmite Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tipkovnica za računalo",
+    "text": [
+      "Na Androidu otvorite Nessie Dictation → Computer keyboard. Pokrenite tipkovnicu, učinite uređaj vidljivim i odobrite uparivanje u Bluetooth postavkama računala. Ovdje odaberite to računalo. Izdiktirajte pretpregled, provjerite ga i odaberite Type on computer.",
+      "Koristite standardni američki raspored s isključenim Caps Lockom. Podržani su samo ispisivi ASCII znakovi; dijakritika, emoji i novi redci odbijaju se. Cancel zaustavlja slanje; Disconnect ili napuštanje aplikacije prekida vezu. Provjerite djelomični tekst prije ponovnog pokušaja. iPhone zahtijeva vanjski hardverski adapter koji nije uključen. Fizičko tipkanje na PC-ju i Macu još nije provjereno."
+    ]
   }
 }

@@ -218,5 +218,12 @@
     "limits": "Dikteeri inglise keeles kuni 55 sekundit korraga. Vaja on 64-bitist seadet vähemalt 8 GB mälu ja 2 GB vaba salvestusruumiga. Salvestis jääb sinu seadmesse. Teksti saatmisel kehtivad vestluse tavapärased reeglid.",
     "guide": "Seadista kohalik dikteerimine",
     "cta": "Laadi Nessie alla"
+  },
+  "phoneKeyboard": {
+    "title": "Arvuti klaviatuur",
+    "text": [
+      "Avage Androidis Nessie Dictation → Computer keyboard. Käivitage klaviatuur, tehke seade nähtavaks ja kinnitage sidumine arvuti Bluetoothi seadetes. Valige siin see arvuti. Dikteerige eelvaade, kontrollige seda ja valige Type on computer.",
+      "Kasutage USA standardpaigutust, Caps Lock välja lülitatud. Toetatud on ainult prinditavad ASCII-märgid; diakriitikud, emotikonid ja reavahetused lükatakse tagasi. Cancel peatab saatmise; Disconnect või rakendusest lahkumine lõpetab ühenduse. Enne kordamist kontrollige osaliselt sisestatud teksti. iPhone vajab välist riistvaraadapterit, mida pole kaasas. Füüsilist tippimist PC-s ja Macis pole veel kontrollitud."
+    ]
   }
 }

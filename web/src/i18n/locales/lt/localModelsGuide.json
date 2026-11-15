@@ -218,5 +218,12 @@
     "limits": "Diktuokite angliškai iki 55 sekundžių vienu kartu. Reikia 64 bitų įrenginio su bent 8 GB atminties ir 2 GB laisvos vietos. Įrašas lieka jūsų įrenginyje. Išsiuntus tekstą taikomos įprastos pokalbio taisyklės.",
     "guide": "Nustatyti vietinį diktavimą",
     "cta": "Atsisiųsti Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Kompiuterio klaviatūra",
+    "text": [
+      "„Android“ atverkite Nessie Dictation → Computer keyboard. Paleiskite klaviatūrą, padarykite įrenginį matomą ir patvirtinkite susiejimą kompiuterio „Bluetooth“ nustatymuose. Čia pasirinkite tą kompiuterį. Padiktuokite peržiūrą, patikrinkite ją ir pasirinkite Type on computer.",
+      "Naudokite standartinį JAV išdėstymą su išjungtu Caps Lock. Palaikomi tik spausdinami ASCII ženklai; diakritiniai ženklai, jaustukai ir eilučių lūžiai atmetami. Cancel sustabdo siuntimą; Disconnect arba išėjimas iš programėlės nutraukia ryšį. Prieš bandydami dar kartą patikrinkite dalinį tekstą. „iPhone“ reikia išorinio aparatinio adapterio, kuris nepridedamas. Fizinis rašymas PC ir „Mac“ dar nepatikrintas."
+    ]
   }
 }
