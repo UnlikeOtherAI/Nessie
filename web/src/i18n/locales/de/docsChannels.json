@@ -36,7 +36,8 @@
     "after": [
       "Die Seite zeigt <strong>Live auf …</strong>, sobald die Blase auf Ihrer Website geladen wird. Nachrichten erscheinen im Clients-Posteingang.",
       "Wählen Sie unter <strong>Anzeigen auf</strong> Mobilgerät, Tablet und/oder Desktop. Anfangs sind alle drei ausgewählt; deaktivieren Sie alle, um den Chat überall auszublenden. Entscheidend ist die Browserbreite: Mobilgerät unter 768 px, Tablet 768–1023 px, Desktop ab 1024 px. Die Gestaltungsvorschau bleibt sichtbar.",
-      "Alles auf der Designseite wird beim Ändern sofort gespeichert. Um den Chat später zu ändern, öffnen Sie ihn unter <strong>Kanäle</strong> oder drücken Sie im Posteingang auf <strong>Kanaleinstellungen</strong>, solange dort nur dieser Chat angezeigt wird."
+      "Alles auf der Designseite wird beim Ändern sofort gespeichert. Um den Chat später zu ändern, öffnen Sie ihn unter <strong>Kanäle</strong> oder drücken Sie im Posteingang auf <strong>Kanaleinstellungen</strong>, solange dort nur dieser Chat angezeigt wird.",
+      "Um die Blase von Ihrer Website zu entfernen, schalten Sie unter <strong>Auf Ihre Website setzen</strong> den Schalter <strong>Auf Ihrer Website anzeigen</strong> aus. Sie verschwindet innerhalb weniger Minuten, und ihre Unterhaltungen bleiben im Posteingang."
     ],
     "figure": {
       "alt": "Die Gestaltungsseite des Website-Chats, mit den Schritten links und einer Live-Vorschau der Chatblase und des Fensters rechts.",

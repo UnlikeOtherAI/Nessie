@@ -9,7 +9,8 @@
       "paused": "Risposte automatiche in pausa · riattivale nel passo 4",
       "removed": "Rimossa",
       "refused": "Attivo su {{domain}} · un sito è stato rifiutato (passo 4)",
-      "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)"
+      "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)",
+      "hidden": "Disattivato · non visibile su nessun sito (passaggio 5)"
     },
     "removedBody": "Questa chat del sito è stata rimossa. Le sue conversazioni restano nella posta in arrivo.",
     "openInbox": "Apri la posta in arrivo",
@@ -206,7 +207,10 @@
     "rotateTitle": "Ottenere una nuova chiave?",
     "rotateBody": "Le pagine con il vecchio frammento smettono di mostrare la chat finché non le aggiorni.",
     "rotateConfirm": "Ottieni una nuova chiave",
-    "rotateError": "Impossibile creare una nuova chiave. Riprova."
+    "rotateError": "Impossibile creare una nuova chiave. Riprova.",
+    "shown": "Mostra sul tuo sito",
+    "shownHelp": "Disattivalo per togliere la bolla da tutti i siti in pochi minuti. Le conversazioni restano nella posta in arrivo.",
+    "shownOffHelp": "Disattivato: nessun sito mostra la bolla. Le pagine caricate ora non la mostrano e una pagina aperta la perde al prossimo contatto con Nessie. Attivalo per riportarla."
   },
   "remove": {
     "action": "Rimuovi la chat del sito",

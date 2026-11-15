@@ -165,6 +165,10 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
       }
       reply.headers(websiteChatCorsHeaders(page.origin))
+      // Turned off in the admin: refused after the CORS headers, so the widget can read why and take itself down.
+      if (widget.limits.hiddenOnWebsites) {
+        return sendApiError(reply, 404, 'WIDGET_TURNED_OFF', 'This chat is turned off')
+      }
       admitted.set(request, { widget, origin: page.origin })
       return undefined
     })

@@ -36,7 +36,8 @@
     "after": [
       "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius.",
       "Skiltyje <strong>Show on</strong> pasirinkite telefoną, planšetę ir (arba) kompiuterį. Iš pradžių pažymėti visi trys; panaikinkite visas žymas, kad paslėptumėte pokalbį visur. Lemiamas naršyklės plotis: telefonas iki 768 px, planšetė 768–1023 px, kompiuteris nuo 1024 px. Išvaizdos peržiūra lieka matoma.",
-      "Viskas dizaino puslapyje išsaugoma keičiant. Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>."
+      "Viskas dizaino puslapyje išsaugoma keičiant. Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>.",
+      "Norėdami pašalinti burbulą iš savo svetainės, skiltyje <strong>Įdėkite į savo svetainę</strong> išjunkite <strong>Rodyti jūsų svetainėje</strong>. Jis išnyks per kelias minutes, o pokalbiai liks gautuosiuose."
     ],
     "figure": {
       "alt": "Svetainės pokalbio dizaino puslapis: kairėje žingsniai, dešinėje gyva pokalbio burbulo ir skydelio peržiūra.",

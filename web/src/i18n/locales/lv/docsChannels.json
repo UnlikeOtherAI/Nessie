@@ -36,7 +36,8 @@
     "after": [
       "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",
       "Sadaļā <strong>Show on</strong> izvēlieties tālruni, planšetdatoru un/vai datoru. Sākumā ir atlasītas visas trīs iespējas; noņemiet visas atzīmes, lai paslēptu tērzēšanu visur. Izvēli nosaka pārlūka platums: tālrunis zem 768 px, planšetdators 768–1023 px, dators no 1024 px. Noformējuma priekšskatījums paliek redzams.",
-      "Viss dizaina lapā tiek saglabāts, kamēr to maināt. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana."
+      "Viss dizaina lapā tiek saglabāts, kamēr to maināt. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana.",
+      "Lai noņemtu burbuli no jūsu vietnes, sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> izslēdziet <strong>Rādīt jūsu vietnē</strong>. Tas pazūd dažu minūšu laikā, un tā sarunas paliek iesūtnē."
     ],
     "figure": {
       "alt": "Tīmekļa vietnes tērzēšanas dizaina lapa: soļi kreisajā pusē un tiešraides priekšskatījums tērzēšanas burbulim un panelim labajā pusē.",
