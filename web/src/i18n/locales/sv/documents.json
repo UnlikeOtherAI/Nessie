@@ -93,7 +93,8 @@
         "Följ uppladdningens förlopp längst ner i mappen. Du kan ladda upp upp till 500 filer, och 5 GB, åt gången."
       ],
       "items": [
-        "<strong>Förhandsvisningar.</strong> PDF-filer, bilder, video, ljud och textfiler öppnas i Dokument. Kontorsfiler, böcker och andra långa filer öppnas som en läsbar textförhandsvisning du kan söka i; ladda ner filen för dess ursprungliga layout.",
+        "<strong>Förhandsvisningar.</strong> PDF-filer, bilder, video, ljud och textfiler öppnas i Dokument. Andra Office-filer, böcker och långa filer öppnas som en sökbar textförhandsvisning; ladda ned filen för dess ursprungliga layout.",
+        "<strong>Word-dokument.</strong> Ladda upp en .docx-fil för att importera texten och grundstrukturen till ett redigerbart Nessie-dokument. Formateringen kan skilja sig. Originalfilen finns kvar att ladda ned även efter att du har redigerat dokumentet.",
         "<strong>Kalkylbladsfiler.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett kalkylblad du kan redigera här. Se <spreadsheets>Kalkylblad</spreadsheets>.",
         "<strong>Textfiler.</strong> Markdown-, HTML- och vanliga textfiler kan redigeras på plats med <strong>Redigera Markdown</strong>, <strong>Redigera HTML</strong> eller <strong>Redigera textfil</strong>.",
         "<strong>En ny version av en fil.</strong> Välj <strong>Ladda upp ny version…</strong> från filens meny. De äldre versionerna finns kvar i dess historik.",

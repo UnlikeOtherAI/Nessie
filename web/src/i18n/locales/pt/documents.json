@@ -93,7 +93,8 @@
         "Acompanhe o progresso do carregamento na parte inferior da pasta. Pode carregar até 500 ficheiros, e 5 GB, de cada vez."
       ],
       "items": [
-        "<strong>Pré-visualizações.</strong> Os PDF, imagens, vídeo, áudio e ficheiros de texto abrem-se nos Documentos. Os ficheiros do Office, os livros e outros ficheiros longos abrem-se como uma pré-visualização de texto legível que pode pesquisar; transfira o ficheiro para ver a sua disposição original.",
+        "<strong>Pré-visualizações.</strong> PDFs, imagens, vídeo, áudio e ficheiros de texto abrem-se nos Documentos. Os restantes ficheiros do Office, livros e ficheiros longos abrem-se como uma pré-visualização de texto pesquisável; transfira o ficheiro para ver a disposição original.",
+        "<strong>Documentos Word.</strong> Carregue um ficheiro .docx para importar o respetivo texto e estrutura básica para um documento Nessie editável. A formatação pode ser diferente. O ficheiro original continua disponível para transferência, mesmo depois de editar o documento.",
         "<strong>Folhas de cálculo.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se uma folha de cálculo que pode editar aqui. Veja <spreadsheets>Folhas de cálculo</spreadsheets>.",
         "<strong>Ficheiros de texto.</strong> Ficheiros Markdown, HTML e de texto simples podem ser editados no próprio local com <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> ou <strong>Editar ficheiro de texto</strong>.",
         "<strong>Uma nova versão de um ficheiro.</strong> Escolha <strong>Carregar nova versão…</strong> no menu do ficheiro. As versões anteriores mantêm-se no seu histórico.",

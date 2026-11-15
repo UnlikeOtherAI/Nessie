@@ -4,7 +4,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { canAccessAttachment } from '@nessie/dashboard'
 import {
-  canWriteSpace, createNativeKnowledgeProvider, isMarkdownAttachment, isSpaceInViewerTeam,
+  canWriteSpace, createNativeKnowledgeProvider, isMarkdownAttachment, isDocxAttachment,
+  DOCX_IMPORT_MAX_BYTES, isSpaceInViewerTeam,
   mapSpace, MARKDOWN_IMPORT_MAX_BYTES,
   spaceInclude, type KnowledgePageRecord, type NativeKnowledgeProviderOptions, type SpaceViewer,
 } from '@nessie/knowledge'
@@ -32,11 +33,13 @@ export type KnowledgeAttachmentSaveDeps = {
   providerOptions: NativeKnowledgeProviderOptions
 }
 
-const readMarkdownCopySource = async (files: FileService, id: string, organizationId: string): Promise<Buffer> => {
+const readDocumentCopySource = async (
+  files: FileService, id: string, organizationId: string, maxBytes: number,
+): Promise<Buffer> => {
   const opened = await files.openStream(id, organizationId)
   if (!opened) throw new KnowledgeAttachmentSaveError('SOURCE_NOT_FOUND', 'Stored file bytes not found')
-  const bytes = await readStreamCapped(opened.stream, MARKDOWN_IMPORT_MAX_BYTES)
-  if (!bytes) throw new KnowledgeAttachmentSaveError('SOURCE_TOO_LARGE', 'Markdown document exceeds the import limit')
+  const bytes = await readStreamCapped(opened.stream, maxBytes)
+  if (!bytes) throw new KnowledgeAttachmentSaveError('SOURCE_TOO_LARGE', 'Document exceeds the import limit')
   return bytes
 }
 
@@ -95,10 +98,11 @@ export const saveChatAttachmentToDocs = async (
   if (existing) return finish({ receipt: existing, page: null,
     kind: existing.inputHash === knowledgeCreationHashes(body).inputHash ? 'replayed' : 'conflict' })
 
-  // Capture authorized raw Markdown bytes before the store transaction so its
+  // Capture authorized import bytes before the store transaction so their
   // projection never tries to read an uncommitted attachment through FileService's separate connection.
-  const markdown = isMarkdownAttachment(source)
-    ? await readMarkdownCopySource(fileService, source.id, organizationId) : null
+  const capturedSource = isMarkdownAttachment(source) || isDocxAttachment(source)
+    ? await readDocumentCopySource(fileService, source.id, organizationId,
+      isDocxAttachment(source) ? DOCX_IMPORT_MAX_BYTES : MARKDOWN_IMPORT_MAX_BYTES) : null
   const pageId = randomUUID()
   const result: { value?: KnowledgeCreationResult } = {}
   try {
@@ -109,10 +113,10 @@ export const saveChatAttachmentToDocs = async (
       onStored: async (tx, attachment) => {
         await tx.$queryRaw(Prisma.sql`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`)
         const current = await requireDestination(tx)
-        const copyProvider = markdown ? createNativeKnowledgeProvider(prisma, {
+        const copyProvider = capturedSource ? createNativeKnowledgeProvider(prisma, {
           ...deps.providerOptions,
           readMarkdownAttachment: async (id, org) => id === attachment.id && org === organizationId
-            ? Readable.from(markdown) : null,
+            ? Readable.from(capturedSource) : null,
         }) : provider
         const created = await createKnowledgePageWithReceiptInTransaction(tx, copyProvider, actor, target.key, body, {
           id: pageId, organizationId, projectId: current.projectId, spaceId: current.id,
@@ -121,8 +125,8 @@ export const saveChatAttachmentToDocs = async (
         }, async (client, page: KnowledgePageRecord) => {
           await emitAuditEvent(client, { actorContext: actor, action: 'kb.page.created',
             resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
-            metadata: { spaceId: current.id, sourceAttachmentId: source.id, kind: 'file' } })
-          if (!markdown && page.latestVersion) await enqueueKnowledgeFileExtraction(client, {
+            metadata: { spaceId: current.id, sourceAttachmentId: source.id, kind: page.kind } })
+          if (page.kind === 'file' && !isMarkdownAttachment(source) && page.latestVersion) await enqueueKnowledgeFileExtraction(client, {
             organizationId, pageId: page.id, versionId: page.latestVersion.id,
             attachmentId: attachment.id, filename: source.filename, mime: source.mime,
           })

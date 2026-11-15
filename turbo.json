@@ -11,6 +11,8 @@
     "test:browser-contract": { "dependsOn": ["^build", "build"], "cache": false, "env": ["DATABASE_URL", "UOA_BROWSER_CONTRACT_ROOT", "UOA_BROWSER_CONTRACT_DATABASE_URL", "TZ"] },
     "test:browser-billing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"], "passThroughEnv": ["NESSIE_BROWSERBASE_BILLING_PROOF", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"] },
     "@nessie/team-admin#test:app-release-agent": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "@nessie/api#test:docx-import": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:docx-import": { "dependsOn": [], "cache": false, "env": ["DATABASE_URL"] },
     "@nessie/admin#test:mailbox-onboarding": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/team-admin#test:document-triggers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:ui:loading-states": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

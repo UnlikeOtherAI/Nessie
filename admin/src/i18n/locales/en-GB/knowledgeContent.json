@@ -332,5 +332,10 @@
   "shareLinkCopied": "Link copied. Only people with access can open it.",
   "shareLinkUpdateApp": "Update the Nessie app to share links, or open this document in your browser.",
   "shareLinkFailed": "Could not share the link. Try again.",
-  "shareLinkHint": "Share link with people who already have access"
+  "shareLinkHint": "Share link with people who already have access",
+  "docxImport": {
+    "formatting": "Formatting may differ from the original.",
+    "downloadOriginal": "Download original",
+    "downloadFailed": "Could not download the original. Try again."
+  }
 }
