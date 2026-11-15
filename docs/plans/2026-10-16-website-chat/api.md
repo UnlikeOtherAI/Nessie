@@ -640,3 +640,13 @@ holds, so nobody relies on a lock that is not there.
   CRM suggestion review that reads messages runs only where the team has a
   CRM, and the CRM capture writes a visitor's own name and email, never
   their words.
+
+## Localized visitor text
+
+`appearance.localization` is optional JSON in the existing appearance column:
+mode (`nessie` or `website`), fallback language, bounded per-locale text maps,
+and translation-key maps. Both the admin patch and public config use the shared
+schema. Explicit settings suppress the legacy model-translated welcome.
+The public start accepts `consentSourceText` beside the actual `consentText`.
+It checks the live source plus saved localized text, or explicit website-key
+ownership, before recording the displayed sentence. See the [widget contract](widget.md#words).

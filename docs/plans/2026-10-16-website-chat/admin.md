@@ -82,12 +82,11 @@ Rows in one `SettingsGroup`:
 - **Panel heading** — the heading at the top of the chat panel.
 - **Welcome message** — a textarea, "The first thing a visitor reads," with
   **Team AI translation** opening the team's translation settings. The authored
-  text stays here; when that setting is enabled, visitors receive its cached
-  translation for their browser's primary language.
+  text stays here. Existing widgets without explicit localization settings
+  retain that cached translation; Languages and translations takes ownership
+  once configured.
 - **More options** (`Disclosure`): **Appearance** Auto · Light · Dark;
-  **Language** Follow the visitor's browser · seven languages ("The
-  widget's own words — buttons and hints. The welcome follows the team's
-  translation setting."); **Distance from the corner** (8–64 px);
+  **Distance from the corner** (8–64 px);
   **"Powered by Nessie"** switch.
 
 ### Step 2 — Before they write
@@ -195,3 +194,17 @@ The help rail starts closed on this page (a deliberate exception to the
 rail's wide-screen default): the preview is this page's explanation, and at
 1280 px the rail and the preview cannot both have the width. The person's
 choice is remembered per page as everywhere.
+
+## Languages and translations
+
+The disclosure between **Make it yours** and **Before they write** owns all
+visitor-facing translations. Choose **In Nessie**, pick a language and enter
+content translations; **Buttons, labels and messages** expands the remaining
+slots. The language being edited also drives the real widget preview. Add a
+BCP 47 language tag for another locale, and select a fallback language.
+
+**On my website** uses the same fields for existing translation keys, with a
+copyable i18next adapter under **Connect your website’s translator**. The host
+owns catalogue loading and tells the widget when its language changes. Missing
+website keys use saved Nessie text. Settings autosave with the widget revision.
+The fixed language control moved from More options into this disclosure.

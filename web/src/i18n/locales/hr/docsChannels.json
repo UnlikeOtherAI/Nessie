@@ -27,6 +27,7 @@
       "Idite na <strong>Kanali</strong>, pritisnite <strong>Dodaj kanal</strong> i odaberite <strong>Dodaj chat na web-stranici</strong>.",
       "Dajte mu <strong>Naziv</strong>, po želji dodajte svoju web-stranicu i pritisnite <strong>Stvori</strong>. Otvara se stranica za dizajn s pregledom uživo.",
       "Pod <strong>Prilagodi</strong> odaberite boju, ikonu, kut, tekst gumba i poruku dobrodošlice.",
+      "Otvorite <strong>Jezici i prijevodi</strong>. Odaberite <strong>U Nessie</strong> za unos prijevoda po jeziku, uključujući oznake i poruke obrasca, ili <strong>Na mojoj web-stranici</strong> za povezivanje postojećih ključeva prijevoda. Primjer povezivanja objašnjava razvojnom programeru kako povezati prevoditelj stranice. Automatski jezik prvo prati stranicu, zatim preglednik; nedostajući prijevodi koriste zamjenski jezik ili ugrađeni tekst.",
       "Pod <strong>Prije nego što napišu</strong> odlučite treba li tražiti ime i e-poštu te moraju li posjetitelji prihvatiti vaše uvjete.",
       "Pod <strong>Tko odgovara</strong> dodajte osobe koje odgovaraju i, pod <strong>Odgovara iz ovih mapa</strong>, mape Dokumenti iz kojih agent smije odgovarati. Bez mape, svaki chat ide vašem timu.",
       "Pod <strong>Zaštitite ga</strong> dodajte svoju stranicu pod <strong>Dopuštene web-stranice</strong> i postavite koliko automatskih odgovora dnevno smije poslati.",

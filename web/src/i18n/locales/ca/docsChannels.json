@@ -27,6 +27,7 @@
       "Ves a <strong>Canals</strong>, prem <strong>Afegeix un canal</strong> i tria <strong>Afegeix un xat web</strong>.",
       "Posa-li un <strong>Nom</strong>, afegeix-hi la teva web si vols, i prem <strong>Crea</strong>. S'obre la pàgina de disseny amb una vista prèvia en directe.",
       "A <strong>Fes-lo teu</strong>, tria el color, la icona, la cantonada, el text del botó i el missatge de benvinguda.",
+      "Obriu <strong>Idiomes i traduccions</strong>. Trieu <strong>A Nessie</strong> per introduir traduccions per idioma, incloses les etiquetes i els missatges del formulari, o <strong>Al meu lloc web</strong> per assignar les claus existents. L’exemple de connexió explica al desenvolupador com connectar el traductor del lloc. L’idioma automàtic segueix primer la pàgina i després el navegador; les traduccions que falten utilitzen l’idioma de reserva o el text integrat.",
       "A <strong>Abans que escriguin</strong>, decideix si demanes un nom i un correu electrònic, i si els visitants han d'acceptar les teves condicions.",
       "A <strong>Qui respon</strong>, afegeix les persones que contesten i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre l'agent. Sense cap carpeta, cada xat va a l'equip.",
       "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix quantes respostes automàtiques al dia pot enviar.",
