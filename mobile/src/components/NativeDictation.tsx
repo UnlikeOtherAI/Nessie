@@ -27,7 +27,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const generation = useRef(0)
   const startLock = useRef(false)
   const stopLock = useRef(false)
-  const [completed, setCompleted] = useState('')
+  const [completed, setCompleted] = useState<string | null>(null)
   const [delivered, setDelivered] = useState(false)
   const [failed, setFailed] = useState(false)
   const t = strings[locale]
@@ -61,16 +61,20 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     return () => { current = false; clearInterval(timer) }
   }, [visible])
   useEffect(() => {
+    const interruption = Platform.OS === 'ios' ? dictationMicrophone.addListener('recordingInterrupted', () => {
+      generation.current += 1; keyboardId.current = null
+      void capture.cancel().finally(() => setFailed(true)).catch(() => undefined)
+    }) : null
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
         generation.current += 1
-        setCompleted(''); setDelivered(false)
+        setCompleted(null); setDelivered(false)
         const id = keyboardId.current; keyboardId.current = null
         if (id) void dictationMicrophone.keyboardCancel(id).catch(() => setFailed(true))
         void capture.cancel().catch(() => setFailed(true))
       }
     })
-    return () => { subscription.remove(); void capture.cancel().catch(() => undefined) }
+    return () => { subscription.remove(); interruption?.remove(); void capture.cancel().catch(() => undefined) }
   }, [capture])
   const act = async (work: () => Promise<unknown>) => {
     setFailed(false)
@@ -94,7 +98,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
       } else await dictationMicrophone.copy(result.transcript)
     })
     if (keyboardId.current === id && id) {
-      await dictationMicrophone.keyboardCancel(id).catch(() => setFailed(true))
+      await dictationMicrophone.keyboardRetry(id).catch(() => setFailed(true))
       keyboardId.current = null
     }
     stopLock.current = false; setBusy(false)
@@ -110,7 +114,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     if (startLock.current || stopLock.current || recording) return
     startLock.current = true
     const owner = ++generation.current
-    setCompleted(''); setDelivered(false)
+    setCompleted(null); setDelivered(false)
     let id: string | null = null
     try {
       if (Platform.OS === 'ios') {
@@ -130,7 +134,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
       })
       if (!started && id) await dictationMicrophone.keyboardCancel(id)
     } catch (error) {
-      if (id) await dictationMicrophone.keyboardCancel(id)
+      if (id) await dictationMicrophone.keyboardRetry(id)
       keyboardId.current = null
       throw error
     } finally { startLock.current = false }
@@ -148,8 +152,9 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
       <Text accessibilityLiveRegion="polite">{t[busy ? 17 : recording ? 16 : status?.phase === 'ready' ? 15 : 20]}</Text>
       {failed ? <View><Text accessibilityRole="alert">{Platform.OS === 'ios' ? k.error : t[18]}</Text>
         {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void Linking.openSettings()} /> : null}</View> : null}
-      {completed ? <View><Text selectable>{completed}</Text><Text accessibilityLiveRegion="polite">
-        {delivered ? k.ready : k.result}</Text><Button title={k.copy}
+      {completed !== null ? <View><Text selectable>{completed}</Text><Text accessibilityLiveRegion="polite">
+        {completed.trim() ? delivered ? k.ready : k.result : k.empty}</Text>
+        <Button title={k.copy} disabled={!completed.trim()}
         onPress={() => void act(() => dictationMicrophone.copy(completed))} /></View> : null}
       {status && ['missing', 'error'].includes(status.phase)
         ? <Button title={t[1]} onPress={() => void act(() => localDictation({ action: 'download' }))} /> : null}

@@ -35,6 +35,7 @@ public class NessieDictationModule: Module {
     }
     public func definition() -> ModuleDefinition {
         Name("NessieDictation")
+        Events("recordingInterrupted")
         AsyncFunction("keyboardPending") { () -> String? in
             try KeyboardHandoff.shared()?.current()?.id
         }.runOnQueue(.main)
@@ -47,6 +48,10 @@ public class NessieDictationModule: Module {
             let delivered = try KeyboardHandoff.shared()?.finish(id, text: text) ?? false
             if self.keyboardSession == id { self.keyboardSession = nil }
             return delivered
+        }.runOnQueue(.main)
+        AsyncFunction("keyboardRetry") { (id: String) in
+            try KeyboardHandoff.shared()?.retry(id)
+            if self.keyboardSession == id { self.keyboardSession = nil }
         }.runOnQueue(.main)
         AsyncFunction("keyboardCancel") { (id: String) in
             try KeyboardHandoff.shared()?.cancel(id)
@@ -96,6 +101,7 @@ public class NessieDictationModule: Module {
                     guard kind == AVAudioSession.InterruptionType.began.rawValue else { return }
                 }
                 self.interrupted = true; self.cancelOnMain()
+                self.sendEvent("recordingInterrupted", [:])
             })
         }
     }

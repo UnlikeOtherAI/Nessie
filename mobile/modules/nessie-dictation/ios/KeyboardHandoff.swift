@@ -73,6 +73,13 @@ final class KeyboardHandoff {
             try write(value); return true
         }
     }
+    func retry(_ id: String) throws {
+        try locked {
+            guard var value = try read(), value.id == id, value.phase == "recording" else { return }
+            value.phase = "requested"; value.text = nil
+            try write(value)
+        }
+    }
     func cancel(_ id: String) throws {
         try locked {
             guard let value = try read(), value.id == id else { return }
