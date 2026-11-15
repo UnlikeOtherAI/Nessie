@@ -20,6 +20,10 @@ The accepted, dated UOA tariff is the authority. Provider source:
 [Plans and pricing](https://docs.browserbase.com/account/billing/plans),
 “About billing minimums”; the logged-in account was checked through Kelpie.
 
+Customer screens, release notes and website instructions show the final minute
+price and started-minute rounding. Provider rates and markup belong only in
+operator configuration and engineering documentation, following the customer billing standard.
+
 UOA owns the live prepaid wallet, shared spending holds, run budgets, immutable
 tariff and customer debit. Nessie stores only delivery state and stable identity
 references. A physical browser reserves its bounded maximum before creation.

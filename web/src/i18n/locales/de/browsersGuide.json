@@ -12,7 +12,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "steps": [
-      "Ein Superuser der gesamten Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Sie benötigen keinen API-Schlüssel. Ihr Prepaid-Guthaben finden Sie unter <strong>Abrechnung</strong>. Browserzeit wird zum Minutenpreis des Anbieters plus 10 % berechnet, auf volle Minuten aufgerundet. Nessie übernimmt die feste monatliche Grundgebühr.",
+      "Ein Superuser der gesamten Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Sie benötigen keinen API-Schlüssel. Ihr Prepaid-Guthaben finden Sie unter <strong>Abrechnung</strong>. Browserzeit wird pro angefangener Minute zum Preis in den Browsereinstellungen berechnet. Nessie übernimmt die feste monatliche Grundgebühr.",
       "Schalten Sie <strong>Browser</strong> auf dem Tab <strong>Zugriff</strong> des Agenten ein. Ein Agent ohne diesen Schalter öffnet nie einen Browser.",
       "Melden Sie sich einmal bei den Konten an, die der Agent verwenden soll, wie unter <signIn>Anmeldungen und Passwörter</signIn> beschrieben."
     ]

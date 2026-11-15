@@ -12,7 +12,7 @@
   "before": {
     "title": "Než začnete",
     "steps": [
-      "Superuživatel celé instance Nessie nastaví společný účet Browserbase v části <strong>Superuživatelé → Cloudové prohlížeče</strong>. Vlastní API klíč nepotřebujete. Předplacený zůstatek najdete ve <strong>Fakturaci</strong>. Čas v prohlížeči se účtuje minutovou sazbou poskytovatele plus 10 %, zaokrouhlený nahoru na celé minuty. Pevné měsíční předplatné hradí Nessie.",
+      "Superuživatel celé instance Nessie nastaví společný účet Browserbase v části <strong>Superuživatelé → Cloudové prohlížeče</strong>. Vlastní API klíč nepotřebujete. Předplacený zůstatek najdete ve <strong>Fakturaci</strong>. Čas v prohlížeči se účtuje za každou započatou minutu podle ceny uvedené v nastavení prohlížeče. Pevné měsíční předplatné hradí Nessie.",
       "Zapněte <strong>Prohlížeč</strong> na záložce <strong>Přístup</strong> agenta. Agent bez něj nikdy prohlížeč neotevře.",
       "Jednou se přihlaste k účtům, které má agent používat, jak je popsáno v <signIn>Přihlášeních a heslech</signIn>."
     ]

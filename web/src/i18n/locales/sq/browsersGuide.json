@@ -12,7 +12,7 @@
   "before": {
     "title": "Para se të filloni",
     "steps": [
-      "Një superpërdorues i gjithë instancës Nessie konfiguron llogarinë e përbashkët Browserbase te <strong>Superpërdoruesit → Shfletuesit në re</strong>. Nuk ju duhet çelës API. Kontrolloni gjendjen e parapaguar te <strong>Faturimi</strong>. Koha tarifohet me çmimin për minutë të ofruesit plus 10%, e rrumbullakosur lart në minutën e plotë. Nessie paguan abonimin mujor fiks.",
+      "Një superpërdorues i gjithë instancës Nessie konfiguron llogarinë e përbashkët Browserbase te <strong>Superpërdoruesit → Shfletuesit në re</strong>. Nuk ju duhet çelës API. Kontrolloni gjendjen e parapaguar te <strong>Faturimi</strong>. Koha në shfletues faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin mujor fiks.",
       "Aktivizoni <strong>Shfletuesin</strong> te skeda <strong>Qasja</strong> e agjentit. Një agjent pa të nuk hap kurrë një shfletues.",
       "Hyni një herë në llogaritë që duhet të përdorë agjenti, si përshkruhet te <signIn>Hyrjet dhe fjalëkalimet</signIn>."
     ]

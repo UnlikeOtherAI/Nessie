@@ -12,7 +12,7 @@
   "before": {
     "title": "Abans de començar",
     "steps": [
-      "Un superusuari de tota la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. No necessites cap clau API. Consulta el saldo prepagat a <strong>Facturació</strong>. El temps es cobra a la tarifa per minut del proveïdor més un 10%, arrodonit al minut superior. Nessie paga la quota mensual fixa.",
+      "Un superusuari de tota la instància de Nessie configura el compte compartit de Browserbase a <strong>Superusuaris → Navegadors al núvol</strong>. No necessites cap clau API. Consulta el saldo prepagat a <strong>Facturació</strong>. El temps del navegador es cobra per cada minut iniciat al preu que es mostra a la configuració del navegador. Nessie paga la quota mensual fixa.",
       "Activa <strong>Navegador</strong> a la pestanya <strong>Accés</strong> de l'agent. Un agent sense aquest interruptor mai no obre un navegador.",
       "Inicia sessió una vegada als comptes que ha de fer servir l'agent, tal com es descriu a <signIn>Inicis de sessió i contrasenyes</signIn>."
     ]

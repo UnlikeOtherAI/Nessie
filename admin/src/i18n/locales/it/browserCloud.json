@@ -325,7 +325,7 @@
     "disconnectWarning": "La disconnessione impedisce a tutti di aprire nuovi browser cloud. Prima chiudi i browser attivi, attendi il completamento della fatturazione e reimposta i browser salvati.",
     "projectId": "ID del progetto Browserbase",
     "verifyHelp": "Verifica l’accesso al progetto senza avviare una sessione a pagamento.",
-    "price": "Tempo del browser prepagato: {{price}} al minuto, incluso il ricarico del 10%.",
+    "price": "Tempo del browser prepagato: {{price}} al minuto.",
     "perMinute": "Fatturazione per ogni minuto iniziato.",
     "usageStatus": "{{running}} attivi · {{pending}} in attesa di fatturazione · {{review}} da verificare",
     "billingHelp": "Imposta la tariffa del fornitore in UnlikeOtherAI, in Nessie → Cloud browsers. Per avviare un browser a pagamento servono una tariffa valida e crediti prepagati.",
