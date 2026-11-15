@@ -57,9 +57,11 @@ export type NativeKnowledgeProviderOptions = {
   /** Advisory live invalidation after a package mutation commits, including generic saves and restores. */
   onPackageChanged?: (event: { organizationId: string; pageId: string; revision: number }) => Promise<void>
   // FileService is the sole byte authority. The native provider uses this
-  // reader to derive Markdown projections and never accepts caller text next
+  // reader for Markdown projections and one-time Word imports. It never accepts caller text next
   // to an attachment id as proof of what was stored.
   readMarkdownAttachment?: MarkdownAttachmentReader
+  /** Human uploads import Word files once; synchronized files retain their source authority. */
+  importDocxOnCreate?: boolean
   // Invoked inside the same transaction that wrote a version's chunk rows —
   // the api wires this to enqueue the `knowledge.embed` job, so a failed
   // enqueue rolls the save back instead of silently losing the embedding pass.

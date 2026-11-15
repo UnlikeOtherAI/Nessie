@@ -332,5 +332,10 @@
   "shareLinkCopied": "Odkaz zkopírován. Otevřou ho jen lidé s přístupem.",
   "shareLinkUpdateApp": "Pro sdílení odkazů aktualizujte aplikaci Nessie nebo otevřete dokument v prohlížeči.",
   "shareLinkFailed": "Odkaz se nepodařilo sdílet. Zkuste to znovu.",
-  "shareLinkHint": "Sdílet odkaz s lidmi, kteří už mají přístup"
+  "shareLinkHint": "Sdílet odkaz s lidmi, kteří už mají přístup",
+  "docxImport": {
+    "formatting": "Formátování se může lišit od originálu.",
+    "downloadOriginal": "Stáhnout originál",
+    "downloadFailed": "Originál se nepodařilo stáhnout. Zkuste to znovu."
+  }
 }

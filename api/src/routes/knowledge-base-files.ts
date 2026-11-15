@@ -207,7 +207,7 @@ export const registerKnowledgeBaseFileRoutes = (
       metadata: { spaceId, title: page.title, kind: 'file' },
       ...requestIds(request),
     })
-    if (page.latestVersion) {
+    if (page.kind === 'file' && page.latestVersion) {
       await enqueueKnowledgeExtract(prisma, {
         organizationId: actorContext.tenant.organizationId,
         pageId: page.id,
