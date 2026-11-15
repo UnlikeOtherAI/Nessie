@@ -60,7 +60,8 @@
       "Sadaļā <strong>Ienākošo pastu lasa kā</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi."
     ],
     "after": [
-      "E-pastā aģents sagatavo atbildes, un persona vienmēr nospiež Sūtīt."
+      "E-pastā aģents sagatavo atbildes, un persona vienmēr nospiež Sūtīt.",
+      "E-pasta pievienošanas dialogā izvēlieties Google, lai atvērtu Google pierakstīšanos, neievadot adresi. Gmail vai atpazītas Google Workspace adreses gadījumā arī Turpināt atver Google pierakstīšanos."
     ]
   },
   "sms": {

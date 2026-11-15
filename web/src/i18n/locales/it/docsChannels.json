@@ -60,7 +60,8 @@
       "In <strong>Legge la posta in arrivo come</strong>, scegli qualcuno che resta nel team; Nessie legge la casella con il suo accesso."
     ],
     "after": [
-      "Per l’email, un agente prepara le risposte e una persona preme sempre Invia."
+      "Per l’email, un agente prepara le risposte e una persona preme sempre Invia.",
+      "In Collega email, scegli Google per aprire l’accesso a Google senza inserire un indirizzo. Per Gmail o un indirizzo Google Workspace riconosciuto, anche Continua apre l’accesso a Google."
     ]
   },
   "sms": {

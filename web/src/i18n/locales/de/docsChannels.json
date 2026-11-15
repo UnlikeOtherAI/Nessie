@@ -60,7 +60,8 @@
       "Wählen Sie unter <strong>Liest eingehende Post als</strong> jemanden, der im Team bleibt; Nessie liest das Postfach mit dessen Zugriff."
     ],
     "after": [
-      "Bei E-Mail bereitet ein Agent Antworten vor, und eine Person drückt immer auf Senden."
+      "Bei E-Mail bereitet ein Agent Antworten vor, und eine Person drückt immer auf Senden.",
+      "Wähle unter E-Mail verbinden Google, um die Google-Anmeldung ohne Eingabe einer Adresse zu öffnen. Bei Gmail oder einer erkannten Google-Workspace-Adresse öffnet auch Weiter die Google-Anmeldung."
     ]
   },
   "sms": {
