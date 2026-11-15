@@ -731,6 +731,9 @@ exported. It covers host validation, signed config/code-exchange continuity, PKC
 binding and stored refresh URL validation. Browser verification uses the tenant
 handoff journey and UOA's organisation chooser journey on desktop and phone.
 
+Queued switch user/slot binding and bearer-rotation checks are described in
+[team session source queue checks](team-session-source-queue.md).
+
 Targeted reauthorization also uses the local-only
 `test:ui:team-reauthorization --filter=@nessie/admin --concurrency=2` Turbo gate,
 with `DATABASE_URL` exported. It exercises the actual callback provider's stale
