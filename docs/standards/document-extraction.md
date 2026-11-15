@@ -9,6 +9,34 @@ knowledge file through the generic attachment route, which denies space-owned by
 The existing attachment admission and source-provenance checks run before bytes
 are opened. There is no separate document-upload surface or identity store.
 
+## Word uploads as native documents
+
+New `.docx` uploads in Documents, including a project's Docs tab and **Save to
+Docs** from a chat attachment, become native editable documents. The API enables
+the import at the canonical knowledge creation boundary. Existing file pages
+and computer folder-sync uploads retain their original file contract.
+
+Mammoth converts the uploaded bytes to semantic HTML once. Headings, lists,
+tables, links and supported embedded raster images use the existing native
+document editor and reader. The original attachment remains on the document's
+versions; subsequent edits change the native body, not that attachment. Native
+body integrity remains independent of the original file's digest. Native
+indexing reads the body and does not enqueue a file extraction that could
+replace it with plain text.
+
+The document shows **Formatting may differ from the original.** and **Download
+original**. Download uses the existing exact-version file route and its page,
+team and source-disclosure checks. A published projection alone never grants
+access to the original. No separate Word viewer or conversion dialog is added.
+
+Import reads at most 10 MiB of source bytes and checks actual ZIP expansion
+against 32 MiB and 2,000 entries. Converted HTML is capped at 5 MiB. External
+file access is disabled; links are sanitised and inline images accept only
+bounded raster data. Malformed or oversized imports fail without creating a
+partial document. The native page update route allows a bounded 10 MiB JSON
+request so imported images remain editable. These limits do not change the
+other file upload or extraction limits below.
+
 For native knowledge documents, an explicit `action=read` uses the same exact
 version and character-offset read as an omitted action. File-only section,
 search, research and notes controls return an actionable error naming a valid

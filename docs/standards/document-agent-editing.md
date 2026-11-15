@@ -4,6 +4,13 @@ Documents retain one identity and their existing version history when an agent
 edits them. The document kind selects the writer; extracted text is never a
 replacement for an uploaded binary file.
 
+New Word uploads imported as native documents use the rich-text editing path.
+Their editable body is authoritative; the retained original `.docx` attachment
+is available through the existing authorised version download and is not
+rewritten by a native edit. Existing Word file pages keep the uploaded-file
+editing path. Import behaviour and bounds are documented in
+[document extraction](document-extraction.md#word-uploads-as-native-documents).
+
 | Document | Page assistant / WebMCP | External MCP |
 | --- | --- | --- |
 | Rich-text document, including tables | Existing Edit action, registered Markdown editor and normal save | `nessie_doc_get` and `nessie_doc_update` |
