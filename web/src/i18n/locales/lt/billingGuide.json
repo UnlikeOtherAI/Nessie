@@ -14,7 +14,8 @@
   "credits": {
     "title": "Iš anksto apmokėtas naudojimas",
     "text": [
-      "Prieš naudodami DI, tyrimus ir kitas Nessie apmokamas paslaugas, įsigykite kreditų. Išsaugota kortelė ir nemokamos vietos kreditų nesuteikia. Be kreditų naujas mokamas darbas nepradedamas. Papildžius kreditus jis automatiškai nekartojamas. Telefono numeriams reikia atskiros mokamos prenumeratos. Jūsų sąskaita apmokamos naršyklės ir vietiniai modeliai išlaiko atskirą finansavimą."
+      "Prieš naudodami DI, tyrimus ir kitas Nessie apmokamas paslaugas, įsigykite kreditų. Išsaugota kortelė ir nemokamos vietos kreditų nesuteikia. Be kreditų naujas mokamas darbas nepradedamas. Papildžius kreditus jis automatiškai nekartojamas. Telefono numeriams reikia atskiros mokamos prenumeratos. Jūsų sąskaita apmokamos naršyklės ir vietiniai modeliai išlaiko atskirą finansavimą.",
+      "Kai kreditai baigiasi, visi mato tą patį pranešimą: organizacijai baigėsi žetonai (tokens) ir juos reikia papildyti. Organizacijos savininkai ir administratoriai taip pat gauna mygtuką į atsiskaitymų puslapį; visų kitų prašoma kreiptis į savo komandos administratorių."
     ]
   },
   "recovery": {

@@ -14,7 +14,8 @@
   "credits": {
     "title": "Ús prepagat",
     "text": [
-      "Compra crèdits abans d’utilitzar IA, recerca i altres serveis pagats per Nessie. Una targeta desada i les places gratuïtes no inclouen crèdits. Sense crèdits no comença cap feina nova de pagament. Afegir-ne no la reintenta automàticament. Els números de telèfon necessiten una subscripció de pagament separada. Els navegadors facturats al teu compte i els models locals mantenen el seu finançament separat."
+      "Compra crèdits abans d’utilitzar IA, recerca i altres serveis pagats per Nessie. Una targeta desada i les places gratuïtes no inclouen crèdits. Sense crèdits no comença cap feina nova de pagament. Afegir-ne no la reintenta automàticament. Els números de telèfon necessiten una subscripció de pagament separada. Els navegadors facturats al teu compte i els models locals mantenen el seu finançament separat.",
+      "Quan s'acaben els crèdits, tothom veu el mateix missatge: l'organització s'ha quedat sense tokens i cal recarregar-los. Els propietaris i administradors de l'organització també reben un botó cap a la facturació; la resta de persones han de contactar amb l'administrador del seu equip."
     ]
   },
   "recovery": {

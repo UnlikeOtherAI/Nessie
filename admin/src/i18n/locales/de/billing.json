@@ -367,9 +367,9 @@
     "expired": "Abgelaufen"
   },
   "recovery": {
-    "creditsExhausted": "Für die nächste Antwort reichen die Credits nicht aus.",
-    "manage": "Credits verwalten",
-    "member": "Eine abrechnungsverantwortliche Person kann Credits hinzufügen.",
+    "creditsExhausted": "Uns sind die Tokens ausgegangen, deshalb können wir gerade keine KI-Anfragen bearbeiten. Bitte lade Guthaben auf, um weiterzumachen.",
+    "manage": "Zur Abrechnung",
+    "member": "Bitte wende dich an die Administration deines Teams, um das Problem zu lösen.",
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
     "back": "Zurück zur Arbeit",
