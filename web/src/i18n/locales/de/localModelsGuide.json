@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Lokales Diktieren auf Englisch",
     "text": [
-      "Öffne in der Nessie-App Verwaltung → KI-Modelle → Sprache und Audio, um das kostenlose englische Modell mit 663 MB auf ein unterstütztes Gerät herunterzuladen. Aufnahmen werden ohne Nutzungsgebühren auf deinem Gerät verarbeitet.",
+      "Öffnen Sie in der nativen Nessie-App Admin → KI-Modelle → Sprache und Audio und laden Sie das kostenlose englische Modell herunter. Die App zeigt die Downloadgröße. Sprache wird ohne Nutzungsgebühren auf Ihrem Gerät verarbeitet.",
       "Tippe zum Diktieren auf das Mikrofon. Der Download läuft nach dem Schließen des Fensters weiter, solange Nessie geöffnet ist. Auf Mac und Windows startet Mit anderen Apps teilen einen lokalen Transkriptionsdienst. Gib der anderen App die Adresse und den Zugriffsschlüssel aus Sprache und Audio. Der Dienst endet, wenn du Nessie beendest.",
-      "Öffnen Sie unter Stimme und Audio die Diktierfunktion und den Verlauf, um aufzunehmen oder ein Transkript zu kopieren. Der Verlauf bleibt auf diesem Gerät und lässt sich löschen. Aktivieren Sie auf dem Telefon die Nessie-Tastatur in den Systemeinstellungen. Nehmen Sie in der App auf, kehren Sie mit Zurück oder dem App-Umschalter zurück und tippen Sie zum Einfügen auf ein Transkript in der Tastatur. Auf iOS erlaubt voller Zugriff das Teilen lokaler Transkripte; die Tastatur kann das Mikrofon nicht nutzen. Wenn der Verlauf ausgeschaltet ist, kehren Sie zum Textfeld zurück und verwenden Sie Einfügen für den kopierten Text, statt ihn in der Tastatur anzutippen.",
-      "Öffnen Sie auf dem Computer das Diktierfenster über Sprache und Audio. Sie können den Verlauf durchsuchen und jeden Text kopieren. Unter Einstellungen in der Seitenleiste ändern Sie das Tastenkürzel, die Speicherung des Verlaufs oder die Freigabe für andere Apps."
+      "Öffnen Sie Diktat und Verlauf, um aufzunehmen oder gespeicherten Text zu kopieren. Folgen Sie auf dem Telefon der Tastatureinrichtung. Auf Apple-Geräten wird der Verlauf über iCloud synchronisiert, sofern verfügbar; die App zeigt den Status. Löschungen werden ebenfalls synchronisiert, Audio niemals.",
+      "Öffnen Sie auf dem Computer das Diktierfenster über Sprache und Audio. Sie können den Verlauf durchsuchen und jeden Text kopieren. Unter Einstellungen in der Seitenleiste ändern Sie das Tastenkürzel, die Speicherung des Verlaufs oder die Freigabe für andere Apps.",
+      "Fügen Sie auf iOS Nessie Dictation unter Einstellungen → Allgemein → Tastatur → Tastaturen hinzu und erlauben Sie vollen Zugriff für die lokale Textübertragung. Nehmen Sie in Nessie auf, kehren Sie zurück und tippen Sie innerhalb von zwei Minuten auf den Text, auch ohne Verlauf. Nichts wird automatisch kopiert. Tippen funktioniert ohne vollen Zugriff; Passwortfelder verwenden Apples Tastatur."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "Öffnen Sie unter Android Nessie Dictation → Computertastatur. Starten Sie die Tastatur, machen Sie das Gerät sichtbar und bestätigen Sie die Kopplung in den Bluetooth-Einstellungen des Computers. Wählen Sie diesen Computer hier aus. Diktieren Sie eine Vorschau, prüfen Sie sie und wählen Sie Auf Computer tippen.",
       "Verwenden Sie das standardmäßige US-Layout bei ausgeschalteter Feststelltaste. Nur druckbares ASCII wird unterstützt; Akzente, Emoji und Zeilenumbrüche werden abgelehnt. Abbrechen stoppt das Senden; Trennen oder Verlassen der App beendet die Verbindung. Prüfen Sie bereits eingegebenen Text vor einem erneuten Versuch. Das iPhone benötigt einen nicht enthaltenen externen Hardwareadapter. Physisches Tippen auf PC und Mac ist noch nicht verifiziert."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notizen, Wörterbuch und Modelle",
+    "text": [
+      "Auf dem Computer speichert Notizen Mikrofontranskripte: Beenden Sie die Aufnahme und benennen oder kopieren Sie die Notiz. Notizen bleiben auf diesem Gerät. Das Wörterbuch ersetzt eingetragene Schreibweisen durch Ihre gewählten Wörter. Wählen Sie unter Einstellungen → Modelle Ihre Sprachen, vergleichen Sie gemessene Noten, laden Sie ein kompatibles Modell herunter und wählen Sie Verwenden. Ein Strich bedeutet, dass keine Messung vorliegt. Der Katalog aktualisiert sich automatisch. Auf Telefonen ist derzeit das englische Modell verfügbar."
     ]
   }
 }

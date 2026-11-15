@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Lokalno diktiranje na engleskom",
     "text": [
-      "U aplikaciji Nessie otvorite Administracija → AI modeli → Glas i zvuk i preuzmite besplatni engleski model od 663 MB na podržani uređaj. Snimke se obrađuju na uređaju bez naknade za korištenje.",
+      "U izvornoj aplikaciji Nessie otvorite Admin → AI modeli → Glas i zvuk i preuzmite besplatni engleski model. Aplikacija prikazuje veličinu preuzimanja. Govor se obrađuje na uređaju bez naknade za korištenje.",
       "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dopustiti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog ključa; usluga se zaustavlja kada zatvorite Nessie.",
-      "U odjeljku Glas i zvuk otvorite diktiranje i povijest za snimanje ili kopiranje prijepisa. Povijest ostaje na ovom uređaju i može se izbrisati. U postavkama sustava telefona omogućite tipkovnicu Nessie. Snimite u aplikaciji, vratite se tipkom Natrag ili prebacivačem aplikacija i dodirnite prijepis na tipkovnici da ga umetnete. Na iOS-u puni pristup dijeli lokalne prijepise; tipkovnica ne može koristiti mikrofon. Kada je povijest isključena, vratite se u tekstno polje i zalijepite kopirani tekst umjesto da ga dodirnete na tipkovnici.",
-      "Na računalu otvorite prozor za diktiranje iz odjeljka Glas i zvuk. Pretražite povijest i kliknite prijepis da biste ga kopirali. U postavkama na bočnoj traci promijenite prečac, čuvanje povijesti ili dijeljenje s drugim aplikacijama."
+      "Otvorite diktiranje i povijest da biste snimali ili kopirali spremljeni tekst. Na telefonu slijedite postavljanje tipkovnice. Na Apple uređajima povijest se sinkronizira putem iClouda kada je dostupan; aplikacija prikazuje status. Sinkroniziraju se i brisanja. Zvuk se nikada ne sinkronizira.",
+      "Na računalu otvorite prozor za diktiranje iz odjeljka Glas i zvuk. Pretražite povijest i kliknite prijepis da biste ga kopirali. U postavkama na bočnoj traci promijenite prečac, čuvanje povijesti ili dijeljenje s drugim aplikacijama.",
+      "Na iOS-u dodajte Nessie Dictation u Postavke → Općenito → Tipkovnica → Tipkovnice i dopustite puni pristup za lokalni prijenos teksta. Snimite u Nessie, vratite se i dodirnite tekst u roku od dvije minute, čak i bez povijesti. Ništa se ne kopira automatski. Pisanje radi bez punog pristupa; polja za lozinke koriste Appleovu tipkovnicu."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "Na Androidu otvorite Nessie Dictation → Computer keyboard. Pokrenite tipkovnicu, učinite uređaj vidljivim i odobrite uparivanje u Bluetooth postavkama računala. Ovdje odaberite to računalo. Izdiktirajte pretpregled, provjerite ga i odaberite Type on computer.",
       "Koristite standardni američki raspored s isključenim Caps Lockom. Podržani su samo ispisivi ASCII znakovi; dijakritika, emoji i novi redci odbijaju se. Cancel zaustavlja slanje; Disconnect ili napuštanje aplikacije prekida vezu. Provjerite djelomični tekst prije ponovnog pokušaja. iPhone zahtijeva vanjski hardverski adapter koji nije uključen. Fizičko tipkanje na PC-ju i Macu još nije provjereno."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Bilješke, rječnik i modeli",
+    "text": [
+      "Na računalu Notes sprema transkripte mikrofona: zaustavite snimanje, zatim preimenujte ili kopirajte bilješku. Bilješke ostaju na uređaju. Dictionary zamjenjuje dodane načine pisanja odabranim riječima. U Settings → Models odaberite jezike, usporedite izmjerene ocjene, preuzmite kompatibilan model i odaberite Use. Crtica znači da nema mjerenja. Katalog se automatski ažurira. Telefoni trenutačno nude engleski model."
     ]
   }
 }

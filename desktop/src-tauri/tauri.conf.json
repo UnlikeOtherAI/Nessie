@@ -61,6 +61,7 @@
     "macOS": {
       "minimumSystemVersion": "15.0",
       "signingIdentity": null,
+      "entitlements": "Entitlements.plist",
       "frameworks": [
         "./resources/kelpie/NessieKelpie.framework"
       ]

@@ -247,10 +247,12 @@ dialog .actions { justify-content: flex-end; margin-top: 22px; }
   max-width: calc(100% - var(--rail) - 44px); border-radius: 99px; background: var(--button); color: var(--on-button); padding: 8px 18px;
   font-size: 13px; font-weight: 550; box-shadow: 0 4px 18px #0003; animation: toast-in .16s ease-out; }
 
-body.bar { background: #20211e; color: #fff; overflow: hidden; }
-#recordingBar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px; height: 60px; }
+body.bar { background: transparent; color: #fff; overflow: hidden; }
+#recordingBar { background: #20211e; border-radius: 30px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px; height: 60px; }
 .bar-status { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .bar-status .recording-dot { background: #ff8f7a; width: 8px; height: 8px; }
+#barLevel { width: 24px; height: 6px; border-radius: 3px; background: #ffffff24; overflow: hidden; }
+#barLevel i { display: block; height: 100%; width: 0; background: #ff8f7a; transition: width .1s linear; }
 .bar-icon { display: grid; place-items: center; width: 38px; min-height: 38px; padding: 0; border: 0; border-radius: 50%;
   background: none; color: #c9cbc0; }
 .bar-icon:hover:not(:disabled) { background: #3a3c34; color: #fff; }

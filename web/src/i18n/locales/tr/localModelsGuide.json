@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Cihazda İngilizce dikte",
     "text": [
-      "Nessie uygulamasında Yönetim → Yapay zekâ modelleri → Konuşma ve ses bölümünü açarak desteklenen bir cihaza ücretsiz 663 MB İngilizce modeli indirin. Kayıtlar kullanım ücreti olmadan cihazda işlenir.",
+      "Nessie’nin yerel uygulamasında Admin → Yapay zekâ modelleri → Ses bölümünü açıp ücretsiz İngilizce modelini indirin. Uygulama indirme boyutunu gösterir. Konuşma, kullanım ücreti olmadan cihazınızda işlenir.",
       "Dikte etmek için mikrofona dokunun. Nessie açık olduğu sürece pencereyi kapatsanız da indirme devam eder. Mac ve Windows’ta erişim anahtarıyla diğer uygulamaların yerel hizmeti kullanmasına izin verebilirsiniz; Nessie’den çıktığınızda hizmet durur.",
-      "Ses bölümünde kayıt yapmak veya bir dökümü kopyalamak için dikte ve geçmişi açın. Geçmiş bu cihazda kalır ve silinebilir. Telefonda sistem ayarlarından Nessie klavyesini etkinleştirin. Uygulamada kayıt yapın, Geri düğmesi veya uygulama değiştiriciyle dönün ve eklemek için klavyedeki döküme dokunun. iOS’ta tam erişim yerel dökümleri paylaşır; klavye mikrofonu kullanamaz. Geçmiş kapalıyken metin alanına dönün ve klavyedeki döküme dokunmak yerine kopyalanan metni Yapıştır ile ekleyin.",
-      "Bilgisayarda, Ses bölümünden dikte penceresini açın. Geçmişte arama yapın ve kopyalamak için bir metne tıklayın. Kısayolu, geçmişin saklanmasını veya diğer uygulamalarla paylaşımı değiştirmek için kenar çubuğundaki ayarları açın."
+      "Kayıt yapmak veya kayıtlı metni kopyalamak için dikte ve geçmişi açın. Telefonda klavye kurulumunu izleyin. Apple cihazlarında geçmiş, iCloud kullanılabiliyorsa eşitlenir; uygulama durumunu gösterir. Silmeler de eşitlenir. Ses hiçbir zaman eşitlenmez.",
+      "Bilgisayarda, Ses bölümünden dikte penceresini açın. Geçmişte arama yapın ve kopyalamak için bir metne tıklayın. Kısayolu, geçmişin saklanmasını veya diğer uygulamalarla paylaşımı değiştirmek için kenar çubuğundaki ayarları açın.",
+      "iOS’ta Ayarlar → Genel → Klavye → Klavyeler bölümünden Nessie Dictation’ı ekleyin ve yerel metin aktarımı için tam erişime izin verin. Nessie’de kayıt yapın, geri dönün ve geçmiş kapalı olsa bile iki dakika içinde metne dokunun. Hiçbir şey otomatik kopyalanmaz. Tam erişim olmadan yazabilirsiniz; parola alanları Apple klavyesini kullanır."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "Android’de Nessie Dictation → Computer keyboard ekranını açın. Klavyeyi başlatın, cihazı görünür yapın ve bilgisayarın Bluetooth ayarlarında eşleştirmeyi onaylayın. Burada o bilgisayarı seçin. Bir önizleme dikte edin, kontrol edin ve Type on computer seçeneğini kullanın.",
       "Caps Lock kapalıyken standart ABD düzenini kullanın. Yalnızca yazdırılabilir ASCII desteklenir; aksanlar, emojiler ve satır sonları reddedilir. Cancel göndermeyi durdurur; Disconnect veya uygulamadan ayrılmak bağlantıyı sonlandırır. Yeniden denemeden önce kısmi metni kontrol edin. iPhone, dahil olmayan harici bir donanım adaptörü gerektirir. PC ve Mac üzerinde fiziksel yazma henüz doğrulanmadı."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notlar, sözlük ve modeller",
+    "text": [
+      "Bilgisayarda Notes mikrofon dökümlerini kaydeder: kaydı durdurup notu yeniden adlandırın veya kopyalayın. Notlar bu cihazda kalır. Dictionary eklediğiniz yazımları seçtiğiniz sözcüklerle değiştirir. Settings → Models bölümünde dillerinizi seçin, ölçülen notları karşılaştırın, uyumlu modeli indirip Use seçeneğini seçin. Tire, ölçüm olmadığını belirtir. Katalog otomatik güncellenir. Telefonlarda şu anda İngilizce modeli sunulmaktadır."
     ]
   }
 }

@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Vietinis diktavimas anglų kalba",
     "text": [
-      "Nessie programoje atverkite Administravimas → DI modeliai → Kalba ir garsas ir atsisiųskite nemokamą 663 MB anglų kalbos modelį į palaikomą įrenginį. Įrašai apdorojami įrenginyje be naudojimo mokesčių.",
+      "Vietinėje Nessie programėlėje atverkite Admin → DI modeliai → Balsas ir garsas ir atsisiųskite nemokamą anglų kalbos modelį. Programėlė rodo atsisiuntimo dydį. Kalba apdorojama jūsų įrenginyje be naudojimo mokesčių.",
       "Norėdami diktuoti, palieskite mikrofoną. Uždarius langą siuntimas tęsiamas, kol Nessie veikia. Mac ir Windows galite leisti kitoms programoms naudoti vietinę paslaugą su prieigos raktu; paslauga sustoja uždarius Nessie.",
-      "Skiltyje Balsas ir garsas atverkite diktavimą ir istoriją, kad įrašytumėte arba nukopijuotumėte transkripciją. Istorija lieka šiame įrenginyje ir gali būti ištrinta. Telefono sistemos nustatymuose įjunkite Nessie klaviatūrą. Įrašykite programėlėje, grįžkite mygtuku Atgal arba programėlių perjungikliu ir palieskite transkripciją klaviatūroje, kad ją įterptumėte. iOS visa prieiga leidžia bendrinti vietines transkripcijas; klaviatūra negali naudoti mikrofono. Kai istorija išjungta, grįžkite į teksto lauką ir įklijuokite nukopijuotą tekstą, užuot bakstelėję jį klaviatūroje.",
-      "Kompiuteryje atverkite diktavimo langą iš skilties Balsas ir garsas. Ieškokite istorijoje ir spustelėkite transkripciją, kad ją nukopijuotumėte. Šoninės juostos nustatymuose galite pakeisti spartųjį klavišą, istorijos saugojimą ar bendrinimą su kitomis programomis."
+      "Atverkite diktavimą ir istoriją, kad įrašytumėte arba nukopijuotumėte išsaugotą tekstą. Telefone vadovaukitės klaviatūros nustatymu. Apple įrenginiuose istorija sinchronizuojama per iCloud, kai jis pasiekiamas; programėlė rodo būseną. Ištrynimai taip pat sinchronizuojami. Garsas niekada nesinchronizuojamas.",
+      "Kompiuteryje atverkite diktavimo langą iš skilties Balsas ir garsas. Ieškokite istorijoje ir spustelėkite transkripciją, kad ją nukopijuotumėte. Šoninės juostos nustatymuose galite pakeisti spartųjį klavišą, istorijos saugojimą ar bendrinimą su kitomis programomis.",
+      "„iOS“ pridėkite „Nessie Dictation“ per Nustatymai → Bendrieji → Klaviatūra → Klaviatūros ir leiskite visą prieigą vietiniam teksto perdavimui. Įrašykite „Nessie“, grįžkite ir per dvi minutes palieskite tekstą, net jei istorija išjungta. Niekas nekopijuojama automatiškai. Rašymas veikia be visos prieigos; slaptažodžių laukai naudoja „Apple“ klaviatūrą."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "„Android“ atverkite Nessie Dictation → Computer keyboard. Paleiskite klaviatūrą, padarykite įrenginį matomą ir patvirtinkite susiejimą kompiuterio „Bluetooth“ nustatymuose. Čia pasirinkite tą kompiuterį. Padiktuokite peržiūrą, patikrinkite ją ir pasirinkite Type on computer.",
       "Naudokite standartinį JAV išdėstymą su išjungtu Caps Lock. Palaikomi tik spausdinami ASCII ženklai; diakritiniai ženklai, jaustukai ir eilučių lūžiai atmetami. Cancel sustabdo siuntimą; Disconnect arba išėjimas iš programėlės nutraukia ryšį. Prieš bandydami dar kartą patikrinkite dalinį tekstą. „iPhone“ reikia išorinio aparatinio adapterio, kuris nepridedamas. Fizinis rašymas PC ir „Mac“ dar nepatikrintas."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Užrašai, žodynas ir modeliai",
+    "text": [
+      "Kompiuteryje Notes išsaugo mikrofono transkripcijas: sustabdykite įrašymą, tada pervadinkite arba nukopijuokite užrašą. Užrašai lieka šiame įrenginyje. Dictionary pakeičia pridėtas rašybos formas pasirinktais žodžiais. Skiltyje Settings → Models pasirinkite kalbas, palyginkite išmatuotus įvertinimus, atsisiųskite suderinamą modelį ir pasirinkite Use. Brūkšnys reiškia, kad matavimo nėra. Katalogas atnaujinamas automatiškai. Telefonuose šiuo metu siūlomas anglų kalbos modelis."
     ]
   }
 }

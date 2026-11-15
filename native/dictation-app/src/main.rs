@@ -8,8 +8,14 @@ fn main() {
         .manage(controller::NativeDictation::default())
         .invoke_handler(tauri::generate_handler![controller::dictation_local])
         .setup(|app| {
+            #[cfg(debug_assertions)]
+            eprintln!("dictation startup: initialize controller");
             controller::initialize(app.handle());
+            #[cfg(debug_assertions)]
+            eprintln!("dictation startup: create window");
             controller::show(app.handle(), true).map_err(std::io::Error::other)?;
+            #[cfg(debug_assertions)]
+            eprintln!("dictation startup: window ready");
             Ok(())
         })
         .run(tauri::generate_context!())

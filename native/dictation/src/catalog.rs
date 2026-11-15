@@ -1,0 +1,251 @@
+use crate::{model, Dictation, Status};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{collections::BTreeMap, path::PathBuf};
+
+pub const DEFAULT: &str = "parakeet-unified-en-0.6b-4b50b6dd862b";
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Entry {
+    pub id: String,
+    pub url: String,
+    pub total_bytes: u64,
+    pub sha256: String,
+    pub languages: Vec<String>,
+    pub grades: BTreeMap<String, String>,
+    pub seconds_per30s: Option<f64>,
+    pub minimum_memory_bytes: u64,
+}
+pub fn entries() -> Vec<Entry> {
+    crate::catalog_feed::parse(include_bytes!("../catalog.json")).expect("bundled catalog")
+}
+pub fn entry(id: &str) -> Result<Entry, String> {
+    entries()
+        .into_iter()
+        .find(|e| e.id == id)
+        .ok_or("request".into())
+}
+impl Dictation {
+    fn catalog_entries(&self) -> Vec<Entry> {
+        self.catalog.read().unwrap().clone()
+    }
+    fn catalog_entry(&self, id: &str) -> Result<Entry, String> {
+        self.catalog_entries()
+            .into_iter()
+            .find(|e| e.id == id)
+            .ok_or("request".into())
+    }
+    pub(crate) fn model_directory(&self, item: &Entry) -> PathBuf {
+        self.directory.join("models").join(&item.sha256)
+    }
+    pub(crate) fn selected(&self) -> Result<Entry, String> {
+        self.catalog_entry(self.settings()?["activeModel"].as_str().ok_or("storage")?)
+    }
+    pub fn models(&self) -> Result<Value, String> {
+        let settings = self.settings()?;
+        let chosen: Vec<&str> = settings["languages"]
+            .as_array()
+            .ok_or("storage")?
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        let mut memory = sysinfo::System::new();
+        memory.refresh_memory();
+        let items = self.catalog_entries();
+        let recommended = items
+            .iter()
+            .filter(|e| {
+                e.minimum_memory_bytes <= memory.total_memory()
+                    && !chosen.is_empty()
+                    && chosen.iter().all(|code| {
+                        e.grades
+                            .get(*code)
+                            .is_some_and(|g| matches!(g.as_str(), "A+" | "A" | "A-" | "B+" | "B"))
+                    })
+            })
+            .min_by_key(|e| e.total_bytes)
+            .map(|e| e.id.clone());
+        let inner = self.inner.lock().map_err(|_| "runtime")?;
+        Ok(Value::Array(items.iter().map(|e| {
+            let progress = inner.downloads.get(&e.id);
+            let installed = self.model_directory(e).join("installed").exists();
+            let phase = if e.minimum_memory_bytes > memory.total_memory() { "unsupported" }
+                else { progress.map(|s| s.phase.as_str()).unwrap_or(if installed { "ready" } else { "missing" }) };
+            json!({"id":e.id,"languages":e.languages,"grades":e.grades,
+                "speed":e.seconds_per30s.map(|n| if n<=2.0 {"fast"} else if n<=5.0 {"medium"} else {"slow"}),
+                "totalBytes":e.total_bytes,"downloadedBytes":progress.map(|s|s.downloaded_bytes).unwrap_or(if installed {e.total_bytes} else {0}),
+                "minimumMemoryBytes":e.minimum_memory_bytes,"phase":phase,
+                "active":settings["activeModel"].as_str()==Some(&e.id),"recommended":recommended.as_ref()==Some(&e.id)})
+        }).collect()))
+    }
+    pub fn languages(&self, languages: &Value) -> Result<Value, String> {
+        let values = languages.as_array().ok_or("request")?;
+        if values.is_empty() || values.len() > 20 {
+            return Err("request".into());
+        }
+        let offered = self.catalog_entries();
+        for value in values {
+            let code = value.as_str().ok_or("request")?;
+            if !offered
+                .iter()
+                .any(|e| e.languages.iter().any(|l| l == code))
+            {
+                return Err("request".into());
+            }
+        }
+        self.library("languages", &json!({"languages":languages}))?;
+        self.settings()
+    }
+    pub fn model_download(&self, id: &str, activate: bool) -> Result<Status, String> {
+        let item = self.catalog_entry(id)?;
+        let directory = self.model_directory(&item);
+        let mut memory = sysinfo::System::new();
+        memory.refresh_memory();
+        if memory.total_memory() < item.minimum_memory_bytes {
+            return Err("unsupported".into());
+        }
+        std::fs::create_dir_all(&directory).map_err(|_| "storage")?;
+        let disks = sysinfo::Disks::new_with_refreshed_list();
+        let disk = disks
+            .iter()
+            .filter(|d| directory.starts_with(d.mount_point()))
+            .max_by_key(|d| d.mount_point().components().count())
+            .ok_or("storage")?;
+        if disk.available_space() < item.total_bytes + 512 * 1024 * 1024 {
+            return Err("storage".into());
+        }
+        let status = Status {
+            phase: "downloading".into(),
+            downloaded_bytes: 0,
+            total_bytes: item.total_bytes,
+            enabled: false,
+            error: None,
+            service_url: None,
+        };
+        {
+            let mut inner = self.inner.lock().map_err(|_| "runtime")?;
+            if inner
+                .downloads
+                .values()
+                .any(|s| matches!(s.phase.as_str(), "downloading" | "checking"))
+            {
+                return Err("busy".into());
+            }
+            inner.downloads.insert(id.to_owned(), status.clone());
+            if activate {
+                inner.status = status.clone();
+            }
+        }
+        let owner = self.clone();
+        std::thread::spawn(move || {
+            let update = |phase: &str, bytes: u64, error: Option<String>| {
+                let mut inner = owner.inner.lock().unwrap();
+                if let Some(row) = inner.downloads.get_mut(&item.id) {
+                    row.phase = phase.into();
+                    row.downloaded_bytes = bytes;
+                    row.error = error;
+                    let snapshot = row.clone();
+                    if activate {
+                        inner.status = snapshot;
+                    }
+                }
+            };
+            let result = (|| {
+                model::install_entry(&directory, &item, |bytes| {
+                    update("downloading", bytes, None)
+                })?;
+                update("checking", item.total_bytes, None);
+                owner.library("modelPin", &json!({"id":item.id,"descriptor":item}))?;
+                std::fs::write(directory.join("installed"), b"1").map_err(|_| "storage")?;
+                if activate {
+                    owner.model_use(&item.id)?;
+                }
+                Ok::<(), String>(())
+            })();
+            if let Err(error) = result {
+                update("error", 0, Some(error));
+            } else {
+                let mut inner = owner.inner.lock().unwrap();
+                if let Some(row) = inner.downloads.get_mut(&item.id) {
+                    row.phase = "ready".into();
+                    row.downloaded_bytes = item.total_bytes;
+                }
+            }
+        });
+        Ok(status)
+    }
+    pub fn model_use(&self, id: &str) -> Result<Value, String> {
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
+        }
+        let item = self.catalog_entry(id)?;
+        let mut memory = sysinfo::System::new();
+        memory.refresh_memory();
+        if memory.total_memory() < item.minimum_memory_bytes {
+            return Err("unsupported".into());
+        }
+        let directory = self.model_directory(&item);
+        let file = model::file(&item);
+        if !model::verified(&directory.join("model.gguf"), &file) {
+            return Err("integrity".into());
+        }
+        let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
+        }
+        // Release the old weights before loading another large model.
+        engine.take();
+        self.with_core(|c| c.unready())?;
+        self.inner.lock().map_err(|_| "runtime")?.status.enabled = false;
+        let loaded = match crate::engine::load(&directory) {
+            Ok(engine) => engine,
+            Err(error) => {
+                self.fail(&error);
+                return Err(error);
+            }
+        };
+        self.library("modelPin", &json!({"id":item.id,"descriptor":item}))?;
+        self.library("modelSelect", &json!({"id":id}))?;
+        self.with_core(|c| c.ready())?;
+        let enabled = self.settings()?["enabled"].as_bool().unwrap_or(false);
+        *engine = Some(loaded);
+        let mut inner = self.inner.lock().map_err(|_| "runtime")?;
+        inner.status.phase = "ready".into();
+        inner.status.total_bytes = item.total_bytes;
+        inner.status.downloaded_bytes = item.total_bytes;
+        inner.status.enabled = enabled;
+        inner.status.error = None;
+        Ok(json!({}))
+    }
+    pub fn model_remove(&self, id: &str) -> Result<Value, String> {
+        let item = self.catalog_entry(id)?;
+        let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
+        }
+        let selected = self.selected()?.id == id;
+        let mut inner = self.inner.lock().map_err(|_| "runtime")?;
+        if inner
+            .downloads
+            .get(id)
+            .is_some_and(|s| matches!(s.phase.as_str(), "downloading" | "checking"))
+        {
+            return Err("busy".into());
+        }
+        if selected {
+            engine.take();
+            self.with_core(|c| c.unready())?;
+            inner.service = None;
+            inner.status.service_url = None;
+            inner.status.enabled = false;
+            inner.status.phase = "missing".into();
+            inner.status.downloaded_bytes = 0;
+        }
+        let directory = self.model_directory(&item);
+        if directory.exists() {
+            std::fs::remove_dir_all(directory).map_err(|_| "storage")?;
+        }
+        inner.downloads.remove(id);
+        Ok(json!({}))
+    }
+}

@@ -159,6 +159,7 @@ function confirmDelete(title, help, label, run) {
 el('deleteCancel').onclick = () => el('deleteDialog').close();
 el('deleteConfirm').onclick = async () => { if (await confirmRun()) el('deleteDialog').close(); };
 el('download').onclick = () => act('download');
+el('microphoneSettings').onclick = () => act('microphoneSettings');
 el('record').onclick = () => act('record');
 el('barStop').onclick = () => act(last.p.note ? 'noteStop' : 'record');
 el('cancel').onclick = el('barCancel').onclick = () => act('cancel');
@@ -186,15 +187,17 @@ el('copyToken').onclick = async () => {
 };
 
 // The shortcut is recorded from the keys themselves and saved as soon as it is complete.
-function capture(on) {
+async function capture(on) {
+  try { await invoke('shortcutCapture', { enabled: on }); }
+  catch (reason) { error(failure('shortcut', reason)); return; }
   el('shortcutShown').hidden = el('shortcutChange').hidden = on;
   el('shortcut').hidden = el('shortcutCancel').hidden = !on;
   el('shortcut').value = '';
   if (on) el('shortcut').focus();
 }
 el('shortcutChange').onclick = () => capture(true);
-el('shortcutCancel').onclick = () => { capture(false); el('shortcutChange').focus(); };
-el('editShortcut').onclick = () => { showPage('settings'); showTab('general'); capture(true); };
+el('shortcutCancel').onclick = async () => { await capture(false); el('shortcutChange').focus(); };
+el('editShortcut').onclick = async () => { showPage('settings'); showTab('general'); await capture(true); };
 el('shortcut').onblur = event => { if (event.relatedTarget !== el('shortcutCancel')) capture(false); };
 el('shortcut').onkeyup = event => {
   if (!event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) el('shortcut').value = '';
@@ -211,7 +214,7 @@ el('shortcut').onkeydown = async event => {
   el('shortcut').value = keys.map(keyLabel).join(' + ');
   // Shift alone would take over ordinary typing, so a complete shortcut needs Ctrl, Alt or Command.
   if (!key || !(event.ctrlKey || event.altKey || event.metaKey)) return;
-  if (await act('shortcut', { shortcut: keys.join('+') })) { capture(false); toast(123); el('shortcutChange').focus(); }
+  if (await act('shortcut', { shortcut: keys.join('+') })) { await capture(false); toast(123); el('shortcutChange').focus(); }
   else el('shortcut').value = '';
 };
 
@@ -337,6 +340,10 @@ async function refresh() {
   el('enabled').disabled = !ready || busy;
   el('modelStatus').textContent = model;
   el('retain').checked = p.retainHistory;
+  el('historySync').hidden = !p.historySync;
+  const syncIndex = { icloud_connecting: 152, icloud_ready: 153, icloud_pending: 154,
+    icloud_signed_out: 155, icloud_unavailable: 156, icloud_account_changed: 157, icloud_error: 158 }[p.historySync];
+  el('historySync').textContent = p.historySync ? t[151] + ' ' + t[syncIndex ?? 158] : '';
   el('clear').disabled = h.length === 0 || busy;
   if (p.shortcut !== lastShortcut) {
     lastShortcut = p.shortcut;
@@ -344,6 +351,7 @@ async function refresh() {
       el(id).replaceChildren(...p.shortcut.split('+').map(key => make('kbd', '', keyLabel(key))));
     }
   }
+  el('microphoneSettings').hidden = p.captureError !== 'microphone';
   error(actionError || (p.shortcutConflict ? t[28] : p.captureError ? failure('record', p.captureError) : ''));
   const historyKey = JSON.stringify([h, p.retainHistory]);
   if (historyKey !== lastHistory) {
@@ -351,10 +359,13 @@ async function refresh() {
   }
   renderLibrary(s, p, extra);
 }
-async function poll() {
-  try { await refresh(); } catch { error(t[62]); }
-  setTimeout(poll, 800);
-}
-// A finished dictation announces itself, so new text appears without waiting for the next poll.
-window.__TAURI__.event?.listen('dictation-updated', () => { refresh().catch(() => {}); });
-setTimeout(poll);
+const reportRefresh = () => { refresh().catch(() => error(t[62])); };
+const events = window.__TAURI__.event;
+if (events) {
+  events.listen('dictation-updated', reportRefresh).then(reportRefresh).catch(() => error(t[62]));
+  events.listen('dictation-level', event => {
+    const level = Number(event.payload);
+    el('barLevel').firstElementChild.style.width = (Number.isFinite(level) ? Math.min(1, Math.max(0, level) * 4) * 100 : 0) + '%';
+  }).catch(() => {});
+} else setTimeout(reportRefresh);
+window.addEventListener?.('focus', reportRefresh);

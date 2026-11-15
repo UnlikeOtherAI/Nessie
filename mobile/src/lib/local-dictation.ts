@@ -1,4 +1,5 @@
 import { DeviceEventEmitter } from 'react-native'
+import { DictationRecognition } from './dictation-recognition'
 import { dictationCore } from '../../modules/nessie-dictation'
 import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
@@ -6,10 +7,12 @@ import { createDownloadResumable } from 'expo-file-system/legacy'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { createSTT, type SttEngine } from 'react-native-sherpa-onnx/stt'
 import { toByteArray } from 'base64-js'
-import model from '../../../native/dictation/model.json'
+import { bundledMobileModel, DICTATION_CATALOGUE_URL, mobileModel, selectMobileModel } from './dictation-catalogue'
 import type { DictationRequest, DictationStatus } from '../../../native/dictation/contract'
 
+let model = bundledMobileModel
 const directory = new Directory(Paths.document, 'dictation', model.id)
+const manifest = new File(directory, 'manifest.json')
 const eligible = (totalMemory ?? 0) >= model.minimumMemoryBytes
   && supportedCpuArchitectures?.some((cpu) => ['arm64-v8a', 'arm64', 'x86_64'].includes(cpu)) === true
 let status: DictationStatus = {
@@ -19,7 +22,8 @@ let status: DictationStatus = {
 }
 let engine: SttEngine | null = null
 let initialization: Promise<void> | null = null
-let transcribing = false
+const recognition = new DictationRecognition(dictationCore)
+export const cancelLocalDictation = () => recognition.cancel()
 
 const verified = async (file: File, expected: typeof model.files[number]): Promise<boolean> => {
   if (!file.exists || file.size !== expected.bytes) return false
@@ -35,6 +39,7 @@ const verified = async (file: File, expected: typeof model.files[number]): Promi
   return Array.from(hash.digest(), (byte) => byte.toString(16).padStart(2, '0')).join('') === expected.sha256
 }
 const load = async () => {
+  manifest.write(JSON.stringify({ ...model, runtime: 'sherpa-onnx', format: 'onnx' }))
   engine = await createSTT({
     modelPath: { type: 'file', path: directory.uri.replace(/^file:\/\//u, '') },
     modelType: 'nemo_transducer', preferInt8: true, numThreads: 2, provider: 'cpu', debug: false,
@@ -48,6 +53,13 @@ const load = async () => {
 const fail = () => { status = { ...status, phase: 'error', enabled: false, error: 'runtime' } }
 const initialize = async () => {
   if (!eligible || !new File(directory, 'installed').exists) return
+  if (manifest.exists) {
+    try {
+      if (manifest.size > 100_000) throw new Error('catalogue')
+      model = mobileModel(JSON.parse(await manifest.text()))
+      status = { ...status, totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0) }
+    } catch { fail(); return }
+  }
   // Import the old disabled flag once, then remove it after the durable write.
   const oldFlag = new File(directory, 'disabled')
   if (oldFlag.exists) { await dictationCore('enable', 'false'); oldFlag.delete() }
@@ -61,6 +73,16 @@ const initialize = async () => {
 }
 const download = async () => {
   try {
+    // The published catalogue is shared with desktop. Offline setup can use its bundled snapshot.
+    try {
+      const response = await fetch(DICTATION_CATALOGUE_URL, { signal: AbortSignal.timeout(8000) })
+      if (!response.ok || Number(response.headers.get('content-length') ?? 0) > 4 * 2 ** 20) throw new Error('catalogue')
+      const text = await response.text()
+      if (text.length > 4 * 2 ** 20) throw new Error('catalogue')
+      model = selectMobileModel(JSON.parse(text))
+    } catch { /* Retain the validated bundled or installed variant when offline. */ }
+    if ((totalMemory ?? 0) < model.minimumMemoryBytes) throw new Error('unsupported')
+    status = { ...status, totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0) }
     directory.create({ intermediates: true, idempotent: true })
     if (Paths.availableDiskSpace < model.requiredFreeBytes) throw new Error('storage')
     let completed = 0
@@ -106,28 +128,18 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
   } else if (request.action === 'transcribe') {
-    if (!status.enabled || !engine || transcribing) throw new Error('not_ready')
+    if (!status.enabled || !engine) throw new Error('not_ready')
     const audio = request.audioBase64
     if (!audio || audio.length > 2_346_668) throw new Error('audio')
     const bytes = toByteArray(audio)
     if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
-    transcribing = true
-    let session: string | null = null
-    try {
-      const started = await dictationCore('begin', String(bytes.length / 2)) as { session: string }
-      session = started.session
+    const recognizer = engine
+    const text = await recognition.run(bytes.length / 2, async () => {
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
       const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
-      const result = await engine.transcribeSamples(samples, 16000)
-      await dictationCore('complete', result.text, session)
-      session = null
-      return { transcript: result.text }
-    } finally {
-      // A disabled/reloaded model may already have invalidated this session.
-      // Cleanup must never cancel another request or mask the original error.
-      if (session) await dictationCore('cancel', '', session).catch(() => undefined)
-      transcribing = false
-    }
+      return (await recognizer.transcribeSamples(samples, 16000)).text
+    })
+    return { transcript: text }
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')

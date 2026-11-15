@@ -22,7 +22,8 @@
     "eas-build-pre-install": "node scripts/prepare-kelpie-ios.mjs",
     "test:e2e:native-admin-document": "node test/native-admin-cache-probe/run.mjs",
     "eas-build-post-install": "pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2",
-    "test:dictation-capture": "tsx --test src/lib/dictation-capture.test.ts"
+    "test:dictation-capture": "tsx --test src/lib/dictation-capture.test.ts src/lib/dictation-recognition.test.ts",
+    "test:dictation-catalogue": "tsx --test src/lib/dictation-catalogue.test.ts"
   },
   "expo": {
     "install": {

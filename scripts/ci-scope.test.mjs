@@ -20,7 +20,7 @@ test('dictation wire contract reaches its browser image and both TypeScript cons
 });
 
 test('shared dictation catalogues select mobile checks in a mixed Turbo configuration diff', () => {
-  for (const path of ['native/dictation/model.json', 'native/dictation/ui/strings.json',
+  for (const path of ['native/dictation/catalog.json', 'native/dictation/ui/strings.json',
     'native/dictation/ui/mobile-strings.json']) {
     const selected = packageScopeForFiles(['turbo.json', path], (file) => readFileSync(file, 'utf8'));
     assert.equal(selected, '--filter=...@nessie/dictation-mobile --filter=...@nessie/mobile', path);
