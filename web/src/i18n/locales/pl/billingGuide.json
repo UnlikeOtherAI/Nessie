@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Konfiguracja rozliczeń",
+    "text": [
+      "Otwórz Credits & billing w menu administracyjnym lub skorzystaj z komunikatu o dostępie. Właściciel organizacji albo osoba zarządzająca rozliczeniami wybiera region, sprawdza standardowy plan i dodaje kartę."
+    ]
+  },
+  "seats": {
+    "title": "Miejsca i zaproszenia",
+    "text": [
+      "Nowe organizacje oraz te przechodzące z planu bezpłatnego na płatny otrzymują 14 dni bezpłatnych miejsc dla obecnych członków. Zaproszenie nowej osoby kończy ten okres: przed wysłaniem zaproszenia trzeba opłacić wszystkie miejsca, również nowe. W płatnym planie nowe miejsce jest naliczane przy wysyłaniu zaproszenia. Po opłaceniu wstrzymanego zaproszenia wyślij je ponownie. Przyjęcie zaproszenia nie powoduje kolejnej opłaty."
+    ]
+  },
+  "credits": {
+    "title": "Użycie przedpłacone",
+    "text": [
+      "Kup kredyty przed użyciem AI, badań i innych usług opłacanych przez Nessie. Zapisana karta ani bezpłatne miejsca nie obejmują kredytów. Bez kredytów nowa płatna praca nie ruszy. Doładowanie nie ponawia jej automatycznie. Numery telefoniczne wymagają osobnego płatnego abonamentu. Przeglądarki rozliczane na Twoim koncie i modele lokalne zachowują oddzielne finansowanie."
+    ]
+  },
+  "recovery": {
+    "title": "Przywracanie dostępu",
+    "text": [
+      "Gdy trzeba coś zrobić, przy logowaniu pojawia się komunikat. Po zamknięciu pozostaje przypomnienie pod górnym paskiem. Osoby zarządzające rozliczeniami widzą szczegóły płatności i terminy; pozostali członkowie są proszeni o kontakt z administratorem organizacji. Po terminie nikt w organizacji nie może korzystać z Nessie, dopóki miejsca nie zostaną opłacone. Rozliczenia i wylogowanie pozostają dostępne. Zapłać, sprawdź ponownie i powtórz pierwotną czynność."
+    ]
+  }
+}

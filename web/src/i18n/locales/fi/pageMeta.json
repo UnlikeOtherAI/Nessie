@@ -216,6 +216,11 @@
       "navLabel": "Lataa",
       "title": "Lataa Nessie",
       "summary": "Nessie-sovellus Macille ja Windowsille sekä Nessie Computer, jonka avulla agenttisi voivat työskennellä tietokoneella, jonka valitset."
+    },
+    "billingGuide": {
+      "navLabel": "Krediitit ja laskutus",
+      "title": "Krediitit ja laskutus",
+      "summary": "Määritä maksut, kutsu ihmisiä ja palauta käyttöoikeus."
     }
   }
 }

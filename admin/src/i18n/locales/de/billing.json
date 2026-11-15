@@ -431,5 +431,31 @@
     "waived": "Erlassener Verbrauch",
     "retained": "Aufbewahrte Team-Credit-Historie",
     "empty": "Keine Einträge für diesen Zeitraum."
+  },
+  "access": {
+    "memberTitle": "Zugriff auf Nessie",
+    "transitionTitle": "14 Tage kostenlose Plätze",
+    "renewalTitle": "Zahlung für Plätze erforderlich",
+    "creditsTitle": "Guthaben erforderlich",
+    "heldTitle": "Zugriff gesperrt",
+    "unavailableTitle": "Zugriff konnte nicht geprüft werden",
+    "member": "Nessie ist für Ihre Organisation nicht verfügbar. Wenden Sie sich an die Administration Ihrer Organisation, um den Zugriff wiederherzustellen.",
+    "memberUsage": "Einige Funktionen sind derzeit nicht verfügbar. Wenden Sie sich an die Administration Ihrer Organisation.",
+    "memberGrace": "Wenden Sie sich an die Administration Ihrer Organisation, um den Zugriff auf Nessie zu behalten.",
+    "transition": "Ihre bisherigen Mitglieder haben 14 Tage lang kostenlose Plätze. Wenn Sie eine weitere Person einladen, endet dieser Zeitraum: Vor dem Versand der Einladung müssen Sie alle Plätze bezahlen, einschließlich des neuen.",
+    "setupRequired": "Hinterlegen Sie eine Karte für den Tarif Ihrer Organisation.",
+    "transitionEnded": "Die 14 Tage mit kostenlosen Plätzen sind vorbei. Bezahlen Sie die Plätze Ihrer Organisation, damit alle wieder Zugriff haben.",
+    "renewal": "Die Zahlung für die Verlängerung Ihrer Plätze ist fehlgeschlagen. Bezahlen Sie vor Ablauf der Frist, damit alle weiterhin Zugriff haben.",
+    "expired": "Die bei der Verlängerung verwendete Karte war abgelaufen. Falls Sie sie bereits ersetzt haben, bezahlen Sie die noch offene Verlängerung.",
+    "actionRequired": "Ihre Bank verlangt eine Bestätigung der Zahlung für die Plätze.",
+    "held": "Nessie ist für alle in Ihrer Organisation gesperrt, bis die Zahlung für die Plätze bestätigt ist.",
+    "credits": "KI, Recherche und andere von Nessie bezahlte Dienste erfordern vorausbezahltes Guthaben. Browser, die über Ihr eigenes Konto abgerechnet werden, und lokale Modelle sind davon nicht betroffen.",
+    "unavailable": "Wir konnten den Zugriff Ihrer Organisation nicht prüfen. Nessie ist deshalb vorübergehend gesperrt. Prüfen Sie es in einem Moment erneut.",
+    "transitionDeadline": "Die kostenlosen Plätze enden am {{deadline}}. Bezahlen Sie bis dahin alle Plätze, um den Zugriff zu behalten.",
+    "deadline": "Bezahlen Sie bis {{deadline}}, um den Zugriff zu behalten.",
+    "memberDeadline": "Der Zugriff kann am {{deadline}} enden.",
+    "review": "Guthaben und Abrechnung öffnen",
+    "retry": "Erneut prüfen",
+    "signOut": "Abmelden"
   }
 }

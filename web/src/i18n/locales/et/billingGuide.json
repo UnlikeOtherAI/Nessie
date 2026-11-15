@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Arvelduse seadistamine",
+    "text": [
+      "Avage haldusmenüüs Credits & billing või järgige juurdepääsuteadet. Organisatsiooni omanik või arvelduse haldaja valib piirkonna, vaatab tavapaketi üle ja lisab kaardi."
+    ]
+  },
+  "seats": {
+    "title": "Kohad ja kutsed",
+    "text": [
+      "Uued organisatsioonid ja tasuta paketilt tasulisele üleminejad saavad praegustele liikmetele 14 päeva tasuta kohti. Uue inimese kutsumine lõpetab selle perioodi: enne kutse saatmist tuleb tasuda kõik kohad, ka uus. Tasulises paketis võetakse uue koha eest tasu kutse saatmisel. Pärast ootel kutse eest maksmist saatke see uuesti. Vastuvõtmise eest uut tasu ei võeta."
+    ]
+  },
+  "credits": {
+    "title": "Ettemakstud kasutus",
+    "text": [
+      "Ostke krediiti enne AI, uurimistöö ja teiste Nessie makstavate teenuste kasutamist. Salvestatud kaart ega tasuta kohad ei sisalda krediiti. Krediidita uut tasulist tööd ei alustata. Krediidi lisamine ei proovi seda automaatselt uuesti. Telefoninumbrid vajavad eraldi tasulist tellimust. Teie enda kontolt tasutavad brauserid ja kohalikud mudelid säilitavad eraldi rahastuse."
+    ]
+  },
+  "recovery": {
+    "title": "Juurdepääsu taastamine",
+    "text": [
+      "Kui on vaja tegutseda, avaneb sisselogimisel teade. Pärast sulgemist jääb ülariba alla meeldetuletus. Arvelduse haldajad näevad makseandmeid ja tähtaegu; teistel liikmetel palutakse võtta ühendust organisatsiooni administraatoriga. Pärast tähtaega ei saa keegi organisatsioonis Nessiet kasutada, kuni kohad on tasutud. Arveldus ja väljalogimine jäävad avatuks. Tasuge, kontrollige uuesti ja korrake algset toimingut."
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import type { PublishedShellItems } from '../navigation/screen-bar'
 import type { ShellActions } from '../lib/shell-actions'
 
@@ -15,6 +15,7 @@ export type ShellState = ShellActions & {
   rootItemsEnabled: boolean
   teamLabel: string
   controls: { team: ReactNode; account: ReactNode }
+  setNoticeTarget?: Dispatch<SetStateAction<HTMLElement | null>>
 }
 
 const ShellStateContext = createContext<ShellState | null>(null)

@@ -132,6 +132,7 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 
 const CUSTOMER_LIFECYCLE_PATHS: readonly string[] = [
   '/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH, '/billing/v1/model-prices',
+  '/billing/v1/organisation/access',
   '/billing/v1/organisation/capabilities', '/billing/v1/organisation/overview',
   '/billing/v1/credits/funding-request', BILLING_TEAM_OVERVIEW_PATH,
 ]

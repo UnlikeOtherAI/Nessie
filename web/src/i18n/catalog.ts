@@ -18,6 +18,7 @@ import type agentConversations from './locales/en-gb/agentConversations.json'
 import type agents from './locales/en-gb/agents.json'
 import type agentsGuide from './locales/en-gb/agentsGuide.json'
 import type api from './locales/en-gb/api.json'
+import type billingGuide from './locales/en-gb/billingGuide.json'
 import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
 import type boardsGuide from './locales/en-gb/boardsGuide.json'
 import type browsers from './locales/en-gb/browsers.json'
@@ -72,6 +73,7 @@ export type Catalogs = {
   agents: typeof agents
   agentsGuide: typeof agentsGuide
   api: typeof api
+  billingGuide: typeof billingGuide
   boardSourcesGuide: typeof boardSourcesGuide
   boardsGuide: typeof boardsGuide
   browsers: typeof browsers
