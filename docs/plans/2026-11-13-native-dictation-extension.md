@@ -80,8 +80,11 @@ Repeated presses cannot create a second capture, and native lifecycle handlers
 stop capture independently of the JavaScript screen. Android workers own their
 audio and stop state, so an old worker cannot clear a newer capture.
 
-The mobile microphone runs only in the foreground containing app. Leaving the
-app cancels capture. Android's IME opens the app via its own explicit deep link,
+Ordinary mobile recording runs in the foreground containing app; leaving cancels it.
+iOS additionally offers an explicit five-minute native keyboard microphone session.
+It uses real background audio input, discards idle samples, and supports keyboard
+Record/Finish/Cancel with native expiry and interruption cleanup. Host-screen
+backgrounding preserves that session; locking the screen ends it. Android's IME opens the app via its own explicit deep link,
 then uses `InputConnection.commitText` when a person taps a returned transcript.
 It requests neither overlay nor accessibility-service privileges. The iOS keyboard
 uses SwiftUI's public URL action to open its containing app and provides a

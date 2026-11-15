@@ -17,3 +17,10 @@
 "space" = "Espace";
 "return" = "Retour";
 "hide" = "Masquer le clavier";
+"sessionEnd" = "Désactiver le microphone";
+"sessionIdle" = "Microphone actif · encore {seconds} s. Revenez au champ de texte.";
+"sessionRecord" = "Enregistrer";
+"sessionFinish" = "Terminer";
+"sessionRecording" = "Microphone actif · enregistrement";
+"sessionProcessing" = "Reconnaissance sur cet appareil…";
+"sessionFailed" = "La parole n’a pas pu être reconnue. Enregistrez à nouveau.";
