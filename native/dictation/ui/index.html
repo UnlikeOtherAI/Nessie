@@ -33,6 +33,7 @@
     </aside>
     <main id="main"><div class="content">
       <div id="error" class="notice error" role="alert" hidden></div>
+      <button id="microphoneSettings" class="text-button" data-text="159" hidden></button>
 
       <div id="homePage" class="page">
         <header class="page-header">
@@ -140,6 +141,7 @@
           <p class="muted small legend" data-text="149"></p>
         </section>
         <section id="privacyPanel" role="tabpanel" aria-labelledby="privacyTab" hidden>
+          <p id="historySync" class="muted small" role="status" hidden></p>
           <div class="setting-row"><div><h2 data-text="12"></h2><p class="muted small" data-text="11"></p></div><label class="switch"><input type="checkbox" id="retain"><span class="switch-track"></span><span class="sr-only" data-text="11"></span></label></div>
           <div class="setting-row"><div><h2 data-text="14"></h2><p class="muted small" data-text="44"></p></div><button id="clear" class="danger" data-text="71"></button></div>
         </section>
@@ -154,7 +156,7 @@
     </div><div id="toast" role="status" hidden></div></main>
   </div>
   <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteHelp"><h2 id="deleteTitle"></h2><p id="deleteHelp" class="muted"></p><p id="deleteError" class="notice error" role="alert" hidden></p><div class="actions"><button id="deleteCancel" data-text="4" autofocus></button><button id="deleteConfirm" class="danger solid"></button></div></dialog>
-  <div id="recordingBar" hidden><button id="barCancel" class="bar-icon"><svg><use href="#close-icon"/></svg></button><div class="bar-status"><span class="recording-dot"></span><span id="barStatus" role="status"></span></div><button id="barStop" class="bar-icon bar-done"><svg><use href="#check-icon"/></svg></button><div class="bar-progress"><i id="barProgress"></i></div></div>
+  <div id="recordingBar" hidden><button id="barCancel" class="bar-icon"><svg><use href="#close-icon"/></svg></button><div class="bar-status"><span class="recording-dot"></span><span id="barLevel" aria-hidden="true"><i></i></span><span id="barStatus" role="status"></span></div><button id="barStop" class="bar-icon bar-done"><svg><use href="#check-icon"/></svg></button><div class="bar-progress"><i id="barProgress"></i></div></div>
   <script>const translations = __NESSIE_DICTATION_STRINGS__;</script>
   <script>__NESSIE_DICTATION_SCRIPT__</script>
 </body>

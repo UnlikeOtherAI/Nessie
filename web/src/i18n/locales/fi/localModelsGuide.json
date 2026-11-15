@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Paikallinen englanninkielinen sanelu",
     "text": [
-      "Avaa Nessie-sovelluksessa Hallinta → Tekoälymallit → Puhe ja ääni ja lataa tuettuun laitteeseen ilmainen 663 Mt:n englanninkielinen malli. Tallenteet käsitellään laitteessa ilman käyttömaksuja.",
+      "Avaa Nessien natiivisovelluksessa Admin → Tekoälymallit → Puhe ja ääni ja lataa maksuton englannin malli. Sovellus näyttää latauksen koon. Puhe käsitellään laitteellasi ilman käyttömaksuja.",
       "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa voit sallia muiden sovellusten käyttää paikallista palvelua käyttöavaimella; palvelu pysähtyy, kun suljet Nessien.",
-      "Avaa Ääni-osiossa sanelu ja historia, kun haluat tallentaa puhetta tai kopioida litteroinnin. Historia pysyy tällä laitteella, ja sen voi poistaa. Ota puhelimessa Nessie-näppäimistö käyttöön järjestelmäasetuksista. Tallenna sovelluksessa, palaa Takaisin-toiminnolla tai sovellusten vaihtajalla ja lisää litterointi napauttamalla sitä näppäimistössä. iOS:n täysi käyttöoikeus jakaa paikalliset litteroinnit; näppäimistö ei voi käyttää mikrofonia. Kun historia on pois käytöstä, palaa tekstikenttään ja lisää kopioitu teksti Liitä-toiminnolla sen sijaan, että napauttaisit sitä näppäimistössä.",
-      "Avaa tietokoneella saneluikkuna Ääni-välilehdeltä. Voit hakea historiasta ja kopioida tekstin napsauttamalla sitä. Avaa sivupalkin asetukset muuttaaksesi pikanäppäintä, historian tallennusta tai jakamista muille sovelluksille."
+      "Avaa sanelu ja historia tallentaaksesi tai kopioidaksesi tallennettua tekstiä. Noudata puhelimessa näppäimistön käyttöönotto-ohjeita. Apple-laitteilla historia synkronoituu iCloudin kautta, kun se on käytettävissä; sovellus näyttää tilan. Myös poistot synkronoituvat. Ääntä ei koskaan synkronoida.",
+      "Avaa tietokoneella saneluikkuna Ääni-välilehdeltä. Voit hakea historiasta ja kopioida tekstin napsauttamalla sitä. Avaa sivupalkin asetukset muuttaaksesi pikanäppäintä, historian tallennusta tai jakamista muille sovelluksille.",
+      "Lisää iOS:ssä Nessie Dictation kohdassa Asetukset → Yleiset → Näppäimistö → Näppäimistöt ja salli täysi käyttöoikeus tekstin paikallista siirtoa varten. Äänitä Nessiessä, palaa ja napauta tekstiä kahden minuutin kuluessa, myös ilman historiaa. Mitään ei kopioida automaattisesti. Kirjoittaminen toimii ilman täyttä käyttöoikeutta; salasanakentät käyttävät Applen näppäimistöä."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "Avaa Androidissa Nessie Dictation → Computer keyboard. Käynnistä näppäimistö, aseta laite näkyväksi ja hyväksy pariliitos tietokoneen Bluetooth-asetuksissa. Valitse kyseinen tietokone tästä. Sanele esikatselu, tarkista se ja valitse Type on computer.",
       "Käytä tavallista yhdysvaltalaista näppäinasettelua ja poista Caps Lock käytöstä. Vain tulostettavat ASCII-merkit toimivat; aksentit, emojit ja rivinvaihdot hylätään. Cancel lopettaa lähettämisen; Disconnect tai sovelluksesta poistuminen katkaisee yhteyden. Tarkista osittainen teksti ennen uutta yritystä. iPhone tarvitsee ulkoisen laitesovittimen, joka ei sisälly toimitukseen. Fyysistä kirjoittamista PC:llä ja Macilla ei ole vielä vahvistettu."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Muistiinpanot, sanasto ja mallit",
+    "text": [
+      "Tietokoneella Notes tallentaa mikrofonin puheen tekstiksi: pysäytä tallennus ja nimeä muistiinpano uudelleen tai kopioi se. Muistiinpanot pysyvät laitteella. Dictionary korvaa lisäämäsi kirjoitusasut valitsemillasi sanoilla. Valitse kielet kohdassa Settings → Models, vertaile mitattuja arvosanoja, lataa yhteensopiva malli ja valitse Use. Viiva tarkoittaa, että mittaus puuttuu. Luettelo päivittyy automaattisesti. Puhelimissa on tällä hetkellä englannin malli."
     ]
   }
 }

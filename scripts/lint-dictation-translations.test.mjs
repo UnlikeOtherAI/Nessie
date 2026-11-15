@@ -23,6 +23,9 @@ async function fixture(t) {
   await put('mobile/src/components/phone-keyboard-strings.json', JSON.stringify({
     en: { title: 'Computer keyboard' }, cs: { title: 'Klávesnice pro počítač' },
   }));
+  await put(moduleRoot + '/keyboard-ios/host-strings.json', JSON.stringify({
+    en: { ready: 'Return to your text field.' }, cs: { ready: 'Vraťte se do textového pole.' },
+  }));
   for (const language of ['en', 'cs']) {
     const words = language === 'en' ? ['Dictate', 'Next keyboard'] : ['Diktovat', 'Další klávesnice'];
     await put(moduleRoot + '/keyboard-ios/' + language + '.lproj/Localizable.strings',
@@ -75,4 +78,14 @@ test('rejects incomplete phone keyboard catalogues', async t => {
   await put('mobile/src/components/phone-keyboard-strings.json', JSON.stringify({ en: { title: 'Keyboard' }, cs: {} }));
   const errors = await checkDictationCatalogs(root, locales);
   assert.ok(errors.some(error => error.includes('phone-keyboard-strings.json/cs: missing title')));
+});
+
+test('rejects missing and untranslated iOS host guidance', async t => {
+  const { root, put } = await fixture(t);
+  await put(moduleRoot + '/keyboard-ios/host-strings.json', JSON.stringify({
+    en: { ready: 'Return to your text field.', copy: 'Copy' }, cs: { ready: 'Return to your text field.' },
+  }));
+  const errors = await checkDictationCatalogs(root, locales, { untranslated: (a, b) => a === b });
+  assert.ok(errors.some(error => error.includes('host-strings.json/cs: missing copy')));
+  assert.ok(errors.some(error => error.includes('host-strings.json/cs: ready is still the English sentence')));
 });

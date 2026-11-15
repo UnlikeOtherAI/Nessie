@@ -1,74 +1,6 @@
-#include "nessie_dictation.h"
-#include <sqlite3.h>
-#include <cstdlib>
-#include <cstring>
-#include <mutex>
+#include "storage.hpp"
 #include <new>
-#include <stdexcept>
-#include <string>
-
-struct nd_core {
-    sqlite3 *db = nullptr;
-    std::mutex mutex;
-    bool ready = false;
-    nd_session active = 0;
-    nd_session generation = 0;
-    bool readonly = false;
-    std::string error;
-};
-namespace {
-char *copy(const std::string &value) {
-    auto result = static_cast<char *>(std::malloc(value.size() + 1));
-    if (result) std::memcpy(result, value.c_str(), value.size() + 1);
-    return result;
-}
-void execute(sqlite3 *db, const char *sql) {
-    if (sqlite3_exec(db, sql, nullptr, nullptr, nullptr) != SQLITE_OK)
-        throw std::runtime_error("storage");
-}
-struct Statement {
-    sqlite3_stmt *value = nullptr;
-    Statement(sqlite3 *db, const char *sql) {
-        if (sqlite3_prepare_v2(db, sql, -1, &value, nullptr) != SQLITE_OK)
-            throw std::runtime_error("storage");
-    }
-    ~Statement() { sqlite3_finalize(value); }
-    void bind(int index, const char *text) {
-        if (sqlite3_bind_text(value, index, text, -1, SQLITE_TRANSIENT) != SQLITE_OK)
-            throw std::runtime_error("storage");
-    }
-    void done() {
-        if (sqlite3_step(value) != SQLITE_DONE) throw std::runtime_error("storage");
-    }
-};
-std::string setting(nd_core *c, const char *key) {
-    Statement query(c->db, "SELECT value FROM settings WHERE key=?");
-    query.bind(1, key);
-    if (sqlite3_step(query.value) != SQLITE_ROW) throw std::runtime_error("storage");
-    return reinterpret_cast<const char *>(sqlite3_column_text(query.value, 0));
-}
-void set(nd_core *c, const char *key, const char *value) {
-    Statement query(c->db, "UPDATE settings SET value=? WHERE key=?");
-    query.bind(1, value); query.bind(2, key); query.done();
-}
-std::string quote(const std::string &value) {
-    std::string result = "\"";
-    const char *hex = "0123456789abcdef";
-    for (unsigned char c : value) {
-        if (c == '"' || c == '\\') { result += '\\'; result += static_cast<char>(c); }
-        else if (c < 32) { result += "\\u00"; result += hex[c >> 4]; result += hex[c & 15]; }
-        else result += static_cast<char>(c);
-    }
-    return result + '"';
-}
-template<class F> int guard(nd_core *c, F action) {
-    if (!c) return 0;
-    std::lock_guard<std::mutex> lock(c->mutex);
-    try { c->error.clear(); action(); return 1; }
-    catch (const std::exception &e) { c->error = e.what(); return 0; }
-    catch (...) { c->error = "runtime"; return 0; }
-}
-}
+using namespace nd;
 extern "C" {
 nd_core *nd_open(const char *path, int readonly) {
     if (!path || !*path) return nullptr;
@@ -88,7 +20,7 @@ nd_core *nd_open(const char *path, int readonly) {
         Statement version(c->db, "PRAGMA user_version");
         if (sqlite3_step(version.value) != SQLITE_ROW) throw std::runtime_error("schema");
         int number = sqlite3_column_int(version.value, 0);
-        if (number > 1 || (readonly && number != 1)) throw std::runtime_error("schema");
+        if (number > 5 || (readonly && number != 5)) throw std::runtime_error("schema");
         if (!readonly && number == 0) {
             execute(c->db,
                 "CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);"
@@ -96,6 +28,30 @@ nd_core *nd_open(const char *path, int readonly) {
                 "CREATE TABLE transcripts(id INTEGER PRIMARY KEY AUTOINCREMENT,"
                 " created_at INTEGER NOT NULL DEFAULT (unixepoch()), text TEXT NOT NULL);"
                 "PRAGMA user_version=1;");
+        }
+        if (!readonly && number < 2) {
+            execute(c->db,
+                "CREATE TABLE notes(id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                " created_at INTEGER NOT NULL DEFAULT (unixepoch()), title TEXT NOT NULL DEFAULT '',"
+                " duration_seconds INTEGER NOT NULL DEFAULT 0, text TEXT NOT NULL DEFAULT '');"
+                "CREATE TABLE dictionary(id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                " word TEXT NOT NULL UNIQUE COLLATE NOCASE, heard_as TEXT NOT NULL);"
+                "PRAGMA user_version=2;");
+        }
+        if (!readonly && number < 3) {
+            execute(c->db,
+                "ALTER TABLE transcripts ADD COLUMN global_id TEXT;"
+                "ALTER TABLE transcripts ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;"
+                "UPDATE transcripts SET global_id=lower(hex(randomblob(16)));"
+                "CREATE UNIQUE INDEX transcripts_global_id ON transcripts(global_id);"
+                "INSERT INTO settings VALUES('syncAccount','');"
+                "PRAGMA user_version=3;");
+        }
+        if (!readonly && number < 4) {
+            execute(c->db, "INSERT INTO settings VALUES('activeModel','parakeet-unified-en-0.6b-4b50b6dd862b'),('languages','[\"en\"]'); PRAGMA user_version=4;");
+        }
+        if (!readonly && number < 5) {
+            execute(c->db, "CREATE TABLE model_pins(id TEXT PRIMARY KEY, descriptor TEXT NOT NULL); PRAGMA user_version=5;");
         }
         if (!readonly) execute(c->db, "COMMIT");
         return c;
@@ -119,7 +75,9 @@ char *nd_settings(nd_core *c) {
     guard(c, [&] {
         result = copy("{\"enabled\":" + std::string(setting(c, "enabled") == "1" ? "true" : "false")
             + ",\"retainHistory\":" + (setting(c, "history") == "1" ? "true" : "false")
-            + ",\"shortcut\":" + quote(setting(c, "shortcut")) + "}");
+            + ",\"shortcut\":" + quote(setting(c, "shortcut"))
+            + ",\"activeModel\":" + quote(setting(c, "activeModel"))
+            + ",\"languages\":" + setting(c, "languages") + "}");
     });
     return result;
 }
@@ -139,7 +97,7 @@ int nd_set_shortcut(nd_core *c, const char *value) {
 char *nd_history(nd_core *c) {
     char *result = nullptr;
     guard(c, [&] {
-        Statement query(c->db, "SELECT id,created_at,text FROM transcripts ORDER BY id DESC LIMIT 200");
+        Statement query(c->db, "SELECT id,created_at,text FROM transcripts WHERE deleted=0 ORDER BY created_at DESC,id DESC LIMIT 200");
         std::string json = "[";
         int row;
         while ((row = sqlite3_step(query.value)) == SQLITE_ROW) {
@@ -154,7 +112,7 @@ char *nd_history(nd_core *c) {
     return result;
 }
 int nd_clear_history(nd_core *c) {
-    return guard(c, [&] { execute(c->db, "DELETE FROM transcripts"); });
+    return guard(c, [&] { execute(c->db, "UPDATE transcripts SET text='',deleted=1 WHERE deleted=0"); });
 }
 int nd_model_ready(nd_core *c, int ready) {
     return guard(c, [&] { c->ready = ready != 0; if (!ready) c->active = 0; });
@@ -170,20 +128,26 @@ nd_session nd_begin(nd_core *c, size_t samples, int rate) {
     });
     return session;
 }
-int nd_complete(nd_core *c, nd_session session, const char *text) {
-    return guard(c, [&] {
+char *nd_complete_transcript(nd_core *c, nd_session session, const char *text) {
+    char *result = nullptr;
+    guard(c, [&] {
         if (!session || c->active != session) throw std::runtime_error("cancelled");
         c->active = 0;
         if (!text || std::strlen(text) > 65536) throw std::runtime_error("transcription");
-        if (!*text || setting(c, "enabled") != "1" || setting(c, "history") != "1") return;
-        execute(c->db, "BEGIN IMMEDIATE");
-        try {
-            Statement insert(c->db, "INSERT INTO transcripts(text) VALUES(?)");
-            insert.bind(1, text); insert.done();
-            execute(c->db, "DELETE FROM transcripts WHERE id NOT IN (SELECT id FROM transcripts ORDER BY id DESC LIMIT 200)");
-            execute(c->db, "COMMIT");
-        } catch (...) { sqlite3_exec(c->db, "ROLLBACK", nullptr, nullptr, nullptr); throw; }
+        const auto corrected = apply_dictionary(c, text);
+        if (!corrected.empty() && setting(c, "enabled") == "1" && setting(c, "history") == "1") {
+            Statement insert(c->db, "INSERT INTO transcripts(text,global_id) VALUES(?,lower(hex(randomblob(16))))");
+            insert.bind(1, corrected.c_str()); insert.done();
+        }
+        result = copy(corrected);
     });
+    return result;
+}
+int nd_complete(nd_core *c, nd_session session, const char *text) {
+    char *result = nd_complete_transcript(c, session, text);
+    const int success = result != nullptr;
+    nd_free(result);
+    return success;
 }
 int nd_cancel(nd_core *c, nd_session session) {
     return guard(c, [&] {
@@ -208,7 +172,8 @@ char *nd_transcribe(nd_core *c, const int16_t *pcm, size_t count, nd_recognize r
         });
         return nullptr;
     }
-    if (!nd_complete(c, session, text)) { nd_free(text); return nullptr; }
-    return text;
+    auto corrected = nd_complete_transcript(c, session, text);
+    nd_free(text);
+    return corrected;
 }
 }

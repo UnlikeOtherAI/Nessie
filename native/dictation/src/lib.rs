@@ -1,17 +1,24 @@
 #[cfg(feature = "capture")]
+mod audio_level;
+#[cfg(feature = "capture")]
 pub mod capture;
+mod catalog;
+mod catalog_feed;
+#[cfg(target_os = "macos")]
+mod cloud;
 mod core;
 mod engine;
 #[cfg(feature = "capture")]
 pub mod insertion;
 mod model;
+#[cfg(feature = "capture")]
+pub mod note_capture;
 mod service;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
+use engine::Engine as SpeechEngine;
 use serde::Serialize;
-use sherpa_onnx::OfflineRecognizer;
 use std::{
-    fs,
     path::PathBuf,
     sync::{Arc, Mutex},
     thread,
@@ -30,54 +37,86 @@ pub struct Status {
 struct Inner {
     status: Status,
     service: Option<service::Service>,
+    downloads: std::collections::BTreeMap<String, Status>,
 }
 #[derive(Clone)]
 pub struct Dictation {
+    #[cfg(target_os = "macos")]
+    cloud: Arc<cloud::HistorySync>,
+    catalog: Arc<std::sync::RwLock<Vec<catalog::Entry>>>,
     directory: PathBuf,
+    note_active: Arc<std::sync::atomic::AtomicBool>,
     inner: Arc<Mutex<Inner>>,
-    engine: Arc<Mutex<Option<OfflineRecognizer>>>,
+    engine: Arc<Mutex<Option<SpeechEngine>>>,
     core: Arc<Mutex<Result<core::Core, String>>>,
 }
 impl Dictation {
     pub fn new(directory: PathBuf) -> Self {
-        let manifest = model::manifest();
+        let core = core::Core::open(&directory);
+        let selected = core
+            .as_ref()
+            .ok()
+            .and_then(|c| c.settings().ok())
+            .and_then(|s| s["activeModel"].as_str().map(str::to_owned))
+            .unwrap_or(catalog::DEFAULT.into());
+        let pins = core
+            .as_ref()
+            .ok()
+            .and_then(|c| c.library("modelPins", &serde_json::json!({})).ok())
+            .and_then(|value| serde_json::from_value::<Vec<catalog::Entry>>(value).ok())
+            .unwrap_or_default();
+        let catalogue = catalog_feed::start(&directory, pins);
+        let valid_selection = catalogue
+            .read()
+            .unwrap()
+            .iter()
+            .find(|e| e.id == selected)
+            .cloned()
+            .ok_or("catalog");
+        let selection_error = valid_selection.is_err();
+        let manifest = valid_selection
+            .unwrap_or_else(|_| catalog::entry(catalog::DEFAULT).expect("bundled default model"));
         let mut system = sysinfo::System::new();
         system.refresh_memory();
         let eligible = cfg!(any(target_arch = "aarch64", target_arch = "x86_64"))
             && system.total_memory() >= manifest.minimum_memory_bytes;
-        let core = core::Core::open(&directory);
         let this = Self {
             core: Arc::new(Mutex::new(core)),
+            #[cfg(target_os = "macos")]
+            cloud: Arc::new(cloud::HistorySync::start(&directory)),
+            catalog: catalogue,
             directory,
+            note_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             engine: Arc::new(Mutex::new(None)),
             inner: Arc::new(Mutex::new(Inner {
                 status: Status {
                     phase: if eligible { "missing" } else { "unsupported" }.into(),
-                    total_bytes: manifest.files.iter().map(|f| f.bytes).sum(),
+                    total_bytes: manifest.total_bytes,
                     downloaded_bytes: 0,
                     enabled: false,
                     error: None,
                     service_url: None,
                 },
                 service: None,
+                downloads: std::collections::BTreeMap::new(),
             })),
         };
-        // Revalidate cached bytes and load off the UI thread. No network request
-        // is made on launch, and an incomplete install never becomes ready.
-        if eligible && this.directory.join("installed").exists() {
+        // Revalidate selected GGUF bytes before enabling inference. Legacy ONNX
+        // files remain untouched; history stays in the same database.
+        if eligible
+            && !selection_error
+            && this.model_directory(&manifest).join("installed").exists()
+        {
             this.inner.lock().unwrap().status.phase = "checking".into();
             let copy = this.clone();
             thread::spawn(move || {
-                let valid = model::manifest()
-                    .files
-                    .iter()
-                    .all(|f| model::verified(&copy.directory.join(&f.name), f));
-                if valid {
-                    copy.finish_load();
-                } else {
-                    copy.fail("integrity");
+                if let Err(reason) = copy.model_use(&selected) {
+                    copy.fail(&reason);
                 }
             });
+        }
+        if selection_error {
+            this.fail("storage");
         }
         this
     }
@@ -89,7 +128,54 @@ impl Dictation {
         operation(core.as_ref().map_err(Clone::clone)?)
     }
     pub fn settings(&self) -> Result<serde_json::Value, String> {
-        self.with_core(|core| core.settings())
+        let value = self.with_core(|core| core.settings())?;
+        #[cfg(target_os = "macos")]
+        let value = {
+            let mut value = value;
+            value["historySync"] = serde_json::json!(self.cloud.status());
+            value
+        };
+        Ok(value)
+    }
+    pub fn library(
+        &self,
+        action: &str,
+        payload: &serde_json::Value,
+    ) -> Result<serde_json::Value, String> {
+        self.with_core(|core| core.library(action, payload))
+    }
+    pub fn reserve_note(&self) -> Result<(), String> {
+        let _engine = self.engine.try_lock().map_err(|_| "busy")?;
+        if !self.status().enabled {
+            return Err("not_ready".into());
+        }
+        self.note_active
+            .compare_exchange(
+                false,
+                true,
+                std::sync::atomic::Ordering::SeqCst,
+                std::sync::atomic::Ordering::SeqCst,
+            )
+            .map_err(|_| "note_active")?;
+        Ok(())
+    }
+    pub fn release_note(&self) {
+        self.note_active
+            .store(false, std::sync::atomic::Ordering::SeqCst);
+    }
+    pub fn transcribe_note(&self, pcm: &[u8], id: u64) -> Result<String, String> {
+        let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
+        if !self.status().enabled {
+            return Err("not_ready".into());
+        }
+        let text = engine::transcribe(engine.as_mut().ok_or("not_ready")?, pcm)?;
+        let value = self.library(
+            "noteAppend",
+            &serde_json::json!({
+                "id": id, "text": text, "seconds": pcm.len() / 32000,
+            }),
+        )?;
+        Ok(value["text"].as_str().unwrap_or_default().to_owned())
     }
     pub fn history(&self) -> Result<serde_json::Value, String> {
         self.with_core(|core| core.history())
@@ -112,73 +198,12 @@ impl Dictation {
         inner.status.error = Some(reason.into());
         inner.status.enabled = false;
     }
-    fn finish_load(&self) {
-        match engine::load(&self.directory) {
-            Ok(engine) => {
-                if fs::write(self.directory.join("installed"), b"1").is_err() {
-                    self.fail("storage");
-                    return;
-                }
-                let enabled = match self.with_core(|core| {
-                    core.ready()?;
-                    core.settings()
-                }) {
-                    Ok(settings) => settings["enabled"].as_bool().unwrap_or(false),
-                    Err(_) => {
-                        self.fail("storage");
-                        return;
-                    }
-                };
-                *self.engine.lock().unwrap() = Some(engine);
-                let mut inner = self.inner.lock().unwrap();
-                inner.status.phase = "ready".into();
-                inner.status.enabled = enabled;
-                inner.status.error = None;
-                inner.status.downloaded_bytes = inner.status.total_bytes;
-            }
-            Err(reason) => self.fail(&reason),
-        }
-    }
     pub fn download(&self) -> Result<Status, String> {
-        {
-            let mut inner = self.inner.lock().unwrap();
-            if matches!(
-                inner.status.phase.as_str(),
-                "downloading" | "checking" | "ready"
-            ) {
-                return Ok(inner.status.clone());
-            }
-            if inner.status.phase == "unsupported" {
-                return Err("unsupported".into());
-            }
-            fs::create_dir_all(&self.directory).map_err(|_| "storage")?;
-            let disks = sysinfo::Disks::new_with_refreshed_list();
-            let disk = disks
-                .iter()
-                .filter(|d| self.directory.starts_with(d.mount_point()))
-                .max_by_key(|d| d.mount_point().components().count())
-                .ok_or("storage")?;
-            if disk.available_space() < model::manifest().required_free_bytes {
-                return Err("storage".into());
-            }
-            inner.status.phase = "downloading".into();
-            inner.status.downloaded_bytes = 0;
-            inner.status.error = None;
+        let status = self.status();
+        if matches!(status.phase.as_str(), "ready" | "downloading" | "checking") {
+            return Ok(status);
         }
-        let copy = self.clone();
-        thread::spawn(move || {
-            let outcome = model::install(&copy.directory, |bytes| {
-                copy.inner.lock().unwrap().status.downloaded_bytes = bytes;
-            });
-            match outcome {
-                Ok(()) => {
-                    copy.inner.lock().unwrap().status.phase = "checking".into();
-                    copy.finish_load();
-                }
-                Err(reason) => copy.fail(&reason),
-            }
-        });
-        Ok(self.status())
+        self.model_download(&self.selected()?.id, true)
     }
     pub fn set_enabled(&self, enabled: bool) -> Result<Status, String> {
         let mut inner = self.inner.lock().unwrap();
@@ -199,12 +224,25 @@ impl Dictation {
         }
         // No inference queue: both the composer and local API compete for one
         // bounded recognition slot instead of multiplying model memory.
-        let engine = self.engine.try_lock().map_err(|_| "busy")?;
+        let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
         if !self.inner.lock().unwrap().status.enabled {
             return Err("not_ready".into());
         }
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
+        }
         let pcm = STANDARD.decode(audio).map_err(|_| "audio")?;
-        self.with_core(|core| core.transcribe(&pcm, engine.as_ref().ok_or("not_ready")?))
+        if pcm.is_empty() || pcm.len() % 2 != 0 {
+            return Err("audio".into());
+        }
+        let recognizer = engine.as_mut().ok_or("not_ready")?;
+        let session = self.with_core(|core| core.begin(pcm.len() / 2))?;
+        let outcome = engine::transcribe(recognizer, &pcm)
+            .and_then(|text| self.with_core(|core| core.complete(session, &text)));
+        if outcome.is_err() {
+            let _ = self.with_core(|core| core.cancel(session));
+        }
+        outcome
     }
     pub fn set_service(&self, enabled: bool) -> Result<Status, String> {
         let mut inner = self.inner.lock().unwrap();

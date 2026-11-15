@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Local English dictation",
     "text": [
-      "In the Nessie app, open Admin → AI models → Voice and audio to download the free 663 MB English model on a supported device. Recordings are processed on your device without usage fees.",
+      "In the native Nessie app, open Admin → AI models → Voice and audio and download the free English model. The app shows the download size. Speech is processed on your device without usage fees.",
       "Press the microphone to dictate. Closing the popup does not stop the download while Nessie is open. On Mac and Windows, Share with other apps starts a local transcription service. Give your other app the address and access key shown in Voice and audio. The service stops when you quit Nessie.",
-      "In Voice and audio, open dictation and history to record or copy a saved transcript. History stays on this device and can be deleted. On phones, enable the Nessie keyboard in system settings. Record in the app, return with Back or the app switcher, then tap a transcript in the keyboard to insert it. On iOS, Full Access shares local transcripts; the keyboard cannot use the microphone. With history off, return to your text field and use Paste for the copied transcript instead of tapping it in the keyboard.",
-      "On desktop, open the dictation window from Voice and audio. Search your history and click any transcript to copy it. Open Settings in the sidebar to change the shortcut, history retention or sharing with other apps."
+      "Open dictation and history to record or copy saved text. On phones, follow Keyboard setup. On Apple devices, history syncs through iCloud when available; the app shows its status. Deletions sync too. Audio is never synced.",
+      "On desktop, open the dictation window from Voice and audio. Search your history and click any transcript to copy it. Open Settings in the sidebar to change the shortcut, history retention or sharing with other apps.",
+      "On iOS, add Nessie Dictation in Settings → General → Keyboard → Keyboards and allow Full Access for local text transfer. Record in Nessie, return and tap the text within two minutes, even with history off. Nothing is copied automatically. Typing works without Full Access; password fields use Apple’s keyboard."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "Open Nessie Dictation → Computer keyboard on Android. Start the keyboard, make the device visible and approve pairing in the computer’s Bluetooth settings. Choose that computer here. Dictate a preview, review it and choose Type on computer.",
       "Use standard US layout with Caps Lock off. Only printable ASCII is supported; accents, emoji and line breaks are rejected. Cancel stops sending; Disconnect or leaving the app ends the connection. Check any partial text before retrying. iPhone needs an external hardware bridge, which is not included. Physical PC and Mac typing remains unverified."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notes, dictionary and models",
+    "text": [
+      "On desktop, Notes saves microphone transcripts: stop recording, then rename or copy the note. Notes stay on this device. Dictionary replaces the spellings you add with your chosen words. In Settings → Models, select your languages, compare measured grades, download a compatible model and choose Use. A dash means no measurement. The catalog updates automatically. Phones currently offer the English model."
     ]
   }
 }

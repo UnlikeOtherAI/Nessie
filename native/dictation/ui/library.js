@@ -55,7 +55,7 @@ function renderLanguages(rows, chosen) {
     chip.onclick = () => saveLanguages(chosen.filter(value => value !== code));
     return chip;
   }));
-  const offered = [...new Set(rows.flatMap(row => Object.keys(row.grades)))].filter(code => !chosen.includes(code))
+  const offered = [...new Set(rows.flatMap(row => (row.languages || Object.keys(row.grades))))].filter(code => !chosen.includes(code))
     .map(code => [code, languageName(code)]).sort((a, b) => a[1].localeCompare(b[1], navigator.language));
   el('languageAdd').replaceChildren(...[['', t[146]], ...offered].map(([code, name]) => {
     const option = make('option', '', name);
@@ -68,11 +68,11 @@ function renderLanguages(rows, chosen) {
 }
 // Marks are US school grades per language. The chosen languages come first, so a weak fit is hard to miss.
 function gradeMarks(row, chosen) {
-  // A chosen language the model was never measured on is one it cannot write.
-  const grade = code => row.grades[code] ?? 'F';
-  const rank = code => gradeOrder.indexOf(grade(code));
+  // Missing measurements are unknown, not failed language support.
+  const grade = code => row.grades[code] ?? '—';
+  const rank = code => gradeOrder.includes(grade(code)) ? gradeOrder.indexOf(grade(code)) : 99;
   const place = code => chosen.includes(code) ? chosen.indexOf(code) : chosen.length;
-  const codes = [...new Set([...chosen, ...Object.keys(row.grades)])]
+  const codes = [...new Set([...chosen, ...(row.languages || Object.keys(row.grades))])]
     .filter(code => chosen.includes(code) || grade(code) !== 'F')
     .sort((a, b) => place(a) - place(b) || rank(a) - rank(b) || a.localeCompare(b));
   const open = openGrades.has(row.id) || codes.length <= 8;
@@ -98,7 +98,7 @@ function renderModels(rows) {
   renderLanguages(rows, chosen);
   el('models').replaceChildren(...rows.map(row => {
     const item = make('div', 'model-row'), main = make('div', 'model-main'), title = make('div', 'model-title');
-    const spoken = Object.keys(row.grades).filter(code => row.grades[code] !== 'F'), request = { payload: { id: row.id } };
+    const spoken = (row.languages || Object.keys(row.grades)).filter(code => row.grades[code] !== 'F'), request = { payload: { id: row.id } };
     title.append(make('strong', '', spoken.length > 4 ? t[137].replace('{count}', String(spoken.length))
       : new Intl.ListFormat(navigator.language, { type: 'conjunction' }).format(spoken.map(languageName))));
     if (row.active) title.append(make('span', 'tag active', t[129]));

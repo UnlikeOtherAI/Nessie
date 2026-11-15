@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Místní diktování v angličtině",
     "text": [
-      "V aplikaci Nessie otevřete Správa → AI modely → Hlas a zvuk a stáhněte si bezplatný anglický model o velikosti 663 MB do podporovaného zařízení. Nahrávky se zpracovávají v zařízení bez poplatků za používání.",
+      "V nativní aplikaci Nessie otevřete Admin → AI modely → Hlas a zvuk a stáhněte si bezplatný anglický model. Aplikace ukazuje velikost stahování. Řeč se zpracovává na vašem zařízení bez poplatků za používání.",
       "Diktování spustíte klepnutím na mikrofon. Zavření okna nezastaví stahování, dokud je Nessie otevřená. Na Macu a Windows spustí volba Sdílet s dalšími aplikacemi místní přepisovací službu. Do druhé aplikace zadejte adresu a přístupový klíč z karty Hlas a zvuk. Služba se zastaví po ukončení Nessie.",
-      "V části Hlas a zvuk otevřete diktování a historii a nahrajte diktát nebo zkopírujte uložený přepis. Historie zůstává v tomto zařízení a lze ji smazat. Na telefonu povolte klávesnici Nessie v nastavení systému. Nahrávejte v aplikaci, vraťte se tlačítkem Zpět nebo přepínačem aplikací a klepnutím na přepis na klávesnici jej vložte. Na iOS plný přístup umožňuje sdílet místní přepisy; klávesnice nemůže používat mikrofon. Když je historie vypnutá, vraťte se do textového pole a vložte zkopírovaný přepis pomocí Vložit místo klepnutí na klávesnici.",
-      "Na počítači otevřete okno diktování z karty Hlas a zvuk. V historii můžete hledat a kliknutím přepis zkopírovat. Nastavení v postranním panelu umožňuje změnit zkratku, ukládání historie a sdílení s dalšími aplikacemi."
+      "Otevřete diktování a historii, kde můžete nahrávat nebo kopírovat uložené přepisy. Na telefonu postupujte podle nastavení klávesnice. Na zařízeních Apple se historie synchronizuje přes iCloud, pokud je dostupný; aplikace ukazuje stav. Synchronizuje se i mazání. Zvuk se nikdy nesynchronizuje.",
+      "Na počítači otevřete okno diktování z karty Hlas a zvuk. V historii můžete hledat a kliknutím přepis zkopírovat. Nastavení v postranním panelu umožňuje změnit zkratku, ukládání historie a sdílení s dalšími aplikacemi.",
+      "Na iOS přidejte Nessie Dictation v Nastavení → Obecné → Klávesnice → Klávesnice a povolte plný přístup pro místní přenos textu. Nahrajte diktát v Nessie, vraťte se a do dvou minut klepněte na text, i když je historie vypnutá. Nic se automaticky nekopíruje. Psát lze bez plného přístupu; pole pro hesla používají klávesnici Apple."
     ]
   },
   "article": {
@@ -224,6 +225,12 @@
     "text": [
       "Na Androidu otevřete Nessie Dictation → Klávesnice pro počítač. Spusťte klávesnici, zviditelněte zařízení a potvrďte spárování v nastavení Bluetooth počítače. Zde vyberte tento počítač. Nadiktujte náhled, zkontrolujte ho a zvolte Napsat na počítači.",
       "Použijte standardní americké rozložení a vypněte Caps Lock. Podporovány jsou pouze tisknutelné znaky ASCII; diakritika, emoji a nové řádky se odmítnou. Zrušit zastaví odesílání; Odpojit nebo opuštění aplikace ukončí připojení. Před opakováním zkontrolujte částečně napsaný text. iPhone potřebuje externí hardwarový adaptér, který není součástí aplikace. Fyzické psaní na PC a Macu zatím není ověřeno."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Poznámky, slovník a modely",
+    "text": [
+      "Na počítači ukládají Poznámky přepis řeči z mikrofonu: zastavte nahrávání a poznámku přejmenujte nebo zkopírujte. Poznámky zůstávají na zařízení. Slovník nahrazuje zadané podoby vámi zvolenými slovy. V Nastavení → Modely vyberte jazyky, porovnejte naměřené známky, stáhněte kompatibilní model a zvolte Použít. Pomlčka znamená, že měření chybí. Katalog se aktualizuje automaticky. Telefony zatím nabízejí anglický model."
     ]
   }
 }

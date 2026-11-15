@@ -7,5 +7,6 @@ module.exports = {
   plugins: [['expo-build-properties', { ios: { deploymentTarget: '16.4' } }],
     '../../mobile/plugins/with-android-gradle-version',
     '../../mobile/plugins/with-android-release-signing',
-    '../../mobile/plugins/with-dictation-keyboard'],
+    '../../mobile/plugins/with-dictation-keyboard',
+    '../../mobile/plugins/with-dictation-history'],
 }

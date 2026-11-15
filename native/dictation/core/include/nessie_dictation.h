@@ -21,6 +21,11 @@ int nd_set_enabled(nd_core *core, int enabled);
 int nd_set_history(nd_core *core, int enabled);
 int nd_set_shortcut(nd_core *core, const char *shortcut);
 char *nd_history(nd_core *core);
+/* JSON operations on the shared Notes and Dictionary store. Payload is bounded
+ * and validated; arbitrary SQL is never accepted. */
+char *nd_library(nd_core *core, const char *action, const char *payload);
+char *nd_sync(nd_core *core, const char *action, const char *payload);
+char *nd_dictionary_apply(nd_core *core, const char *text);
 int nd_clear_history(nd_core *core);
 /* Native loaders call ready only after verifying every pinned model file and
  * successfully constructing the CPU engine. The core owns recognition admission. */
@@ -29,6 +34,7 @@ int nd_model_ready(nd_core *core, int ready);
  * must accompany completion/cancellation, including asynchronous cleanup.
  * Disable and model-unready invalidate the current token permanently. */
 nd_session nd_begin(nd_core *core, size_t samples, int sample_rate);
+char *nd_complete_transcript(nd_core *core, nd_session session, const char *transcript);
 int nd_complete(nd_core *core, nd_session session, const char *transcript);
 int nd_cancel(nd_core *core, nd_session session);
 /* Synchronous model adapter: core admits/validates the audio, calls the engine,

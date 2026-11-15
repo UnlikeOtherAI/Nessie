@@ -77,9 +77,13 @@ not exist for a visitor.
 
 ### Layout
 
-Local dictation model files use immutable `models/<model-id>/<conversion-revision>/`
-folders in the same bucket. They are outside the installer release manifest;
-native clients pin their URLs and hashes. See [model publication](testing/local-dictation.md).
+Local dictation uses one catalogue at `/models/catalog/v1.json`. Each logical
+model carries its supported engine formats. Qualified mobile files use immutable
+`models/<model-id>/<conversion-revision>/` folders in R2. Desktop files use
+`/models/speech/<sha256>/model.gguf`; the dictation Worker streams the pinned public
+Hugging Face artifact. Every client verifies size and SHA-256. Model files are
+outside the installer release manifest. See [catalogue maintenance and deployment](testing/dictation-library.md#catalogue-refresh-policy)
+and [mobile model publication](testing/local-dictation.md).
 
 | Address | What it is | Cached for |
 | --- | --- | --- |

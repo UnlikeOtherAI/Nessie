@@ -19,3 +19,15 @@ extern "C" bool nessie_dictation_paste(int target) {
     CFRelease(down); CFRelease(up);
     return true;
 }
+
+// Public AppKit/layer APIs clip the opaque WebView to the pill. No private
+// WebKit transparency setting is used, including in the App Store variant.
+#import <QuartzCore/QuartzCore.h>
+extern "C" void nessie_dictation_round_window(void *pointer) {
+    NSWindow *window = (__bridge NSWindow *)pointer;
+    window.opaque = NO;
+    window.backgroundColor = NSColor.clearColor;
+    window.contentView.wantsLayer = YES;
+    window.contentView.layer.cornerRadius = 30;
+    window.contentView.layer.masksToBounds = YES;
+}

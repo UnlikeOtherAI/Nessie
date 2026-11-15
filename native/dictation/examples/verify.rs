@@ -9,8 +9,11 @@ use std::{
 
 fn main() {
     let directory = PathBuf::from(std::env::args().nth(1).expect("isolated model directory"));
+    println!("Opening isolated dictation runtime");
     let model = Dictation::new(directory);
+    println!("Starting verified model download");
     model.download().expect("begin download");
+    println!("Download request accepted");
     let deadline = Instant::now() + Duration::from_secs(1800);
     loop {
         let status = model.status();
