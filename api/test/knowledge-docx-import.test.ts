@@ -16,6 +16,11 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   const f = await seedKnowledgeCreation(t, { importDocxOnCreate: true,
     readMarkdownAttachment: async (id, organizationId) =>
       (await files.openStream(id, organizationId))?.stream ?? null })
+  // Original-byte downloads use the file route's read policy, separately from
+  // the creation fixture's page-view policy. Selected-team checks still apply.
+  await f.prisma.policyRule.create({ data: { organizationId: f.org.id, scope: 'organization', scopeId: f.org.id,
+    resourceType: 'knowledge_page', action: 'read', effect: 'allow', createdBy: f.user.id,
+    bindings: { create: { actorType: 'role', actorId: '*' } } } })
   const directory = await mkdtemp(join(tmpdir(), 'nessie-docx-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   files = createFileService({ prisma: f.prisma,
@@ -44,7 +49,9 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   const originalId = page.latestVersion.attachmentId
   const download = (versionId: string) => f.app.inject({ method: 'GET',
     url: `/api/knowledge-base/pages/${page.id}/versions/${versionId}/download` })
-  assert.deepEqual((await download(page.latestVersion.id)).rawPayload, bytes)
+  const downloaded = await download(page.latestVersion.id)
+  assert.equal(downloaded.statusCode, 200, downloaded.body)
+  assert.deepEqual(downloaded.rawPayload, bytes)
   const editedBody = page.latestVersion.body.replace('Bold detail', 'Edited detail')
   const edit = await f.app.inject({ method: 'PATCH', url: `/api/knowledge-base/pages/${page.id}`,
     payload: { body: editedBody } })
@@ -72,7 +79,9 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   assert.equal(await f.prisma.knowledgePage.count({ where: { spaceId: f.space.id } }), before)
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 1,
     'malformed imports roll back their uploaded bytes and attachment rows')
-  const otherTeam = await f.prisma.team.create({ data: { projectId: f.project.id, name: 'Other team' } })
+  const otherProject = await f.prisma.project.create({ data: { organizationId: f.org.id, name: 'Other team' } })
+  const otherTeam = await f.prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+  await f.prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
   f.actor.tenant.teamId = otherTeam.id as never
   assert.equal((await download(edited!.latestVersion!.id)).statusCode, 404)
   assert.equal((await upload(bytes)).statusCode, 404, 'selected team bounds imports too')

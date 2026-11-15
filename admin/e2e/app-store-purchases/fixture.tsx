@@ -36,6 +36,7 @@ const shells: Record<string, Record<string, unknown>> = {
 }
 const shell = new URLSearchParams(location.search).get('shell') ?? 'web'
 Object.assign(window, shells[shell])
+const authority = new URLSearchParams(location.search).get('authority') ?? 'org-admin'
 
 const scope = {
   organisationId: 'fixture-organisation',
@@ -86,7 +87,8 @@ overview.sections.funding = { state: 'confirmed', message: 'Organisation funding
   automatic_top_up: credit.automatic_top_up, conversion: credit.conversion,
 } }
 const responses: Record<string, unknown> = {
-  '/api/billing/capability': { canManageBilling: true, canReadTeamUsage: false, canReadStatement: true, scope },
+  '/api/billing/capability': { canManageBilling: authority === 'org-admin',
+    canReadTeamUsage: authority === 'team-admin', canReadStatement: authority === 'org-admin', scope },
   '/api/billing/credits': billingCreditsV1ConformanceFixture,
   '/api/billing/recurring-addons': addons,
   '/api/billing/statement': statement,

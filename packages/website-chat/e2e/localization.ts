@@ -16,13 +16,18 @@ const localization = WebsiteChatLocalizationSchema.parse({
 if (new URLSearchParams(location.search).get('mode') === 'website') localization.mode = 'website'
 const demo = createDemoTransport()
 window.localizationChat = mountWebsiteChat({
-  config: { ...DEMO_CONFIG, appearance: { ...DEMO_CONFIG.appearance, language: 'auto', theme: 'dark', localization },
+  config: { ...DEMO_CONFIG, appearance: { ...DEMO_CONFIG.appearance, language: 'auto', theme: 'dark', localization,
+    ...(new URLSearchParams(location.search).has('desktopOnly') ? { devices: ['desktop' as const] } : {}) },
     intake: { name: 'required', email: 'required',
       consent: { required: true, text: 'Original agreement', url: 'https://example.com/terms' } },
     responder: { displayName: 'Demo support', agent: null },
   },
   pageUrl: `${location.origin}${location.pathname}`,
   placement: 'viewport', storage: false,
-  transport: { ...demo, start: async (input) => { window.localizationStart = input; return demo.start(input) } },
+  transport: { ...demo, start: async (input) => {
+    if (new URLSearchParams(location.search).has('turnedOff')) throw new Error('WIDGET_TURNED_OFF')
+    window.localizationStart = input
+    return demo.start(input)
+  } },
 })
 window.localizationChat.open()
