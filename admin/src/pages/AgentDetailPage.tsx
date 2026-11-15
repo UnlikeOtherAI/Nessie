@@ -1,13 +1,18 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { ApiClientError } from '@nessie/client-core'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { AgentPage } from '../components/features/agents/page/AgentPage'
 import { NewAgentFlow } from '../components/features/agents/page/NewAgentFlow'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { AgentAvatar } from '../components/shared/AgentAvatar'
+import { PageBody } from '../components/shared/PageBody'
+import { Notice } from '../components/primitives/Notice'
+import type { AgentRecord } from '../lib/api-client'
 import { useAgentDetail } from '../facades/agents/hooks'
 import { useAgentDmDoorway } from '../providers/useDirectConversationNavigation'
+import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTranslation } from 'react-i18next'
 
@@ -68,14 +73,23 @@ export const AgentDetailPage = () => {
  * the Create menu, the agents list, a channel's Agents tab, the workflow
  * designer. Back returns to that exact place when it came with one, else to
  * the previous entry, else to Agents; a created agent's conversation replaces
- * the flow — its page, when the conversation cannot open — so Back from there
- * lands where New agent was pressed.
+ * the flow. If opening fails, retry the conversation with the saved agent;
+ * never create it twice or substitute its settings page for the requested chat.
  */
 export const NewAgentPage = () => {
+  const { t: pageT } = useTranslation('agentPage')
+  const { token } = useAuthSession()
   const location = useLocation()
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const conversation = useAgentDmDoorway()
+  const [createdAgent, setCreatedAgent] = useState<AgentRecord | null>(null)
+  const [conversationFailed, setConversationFailed] = useState(false)
+  const openCreatedConversation = (agent: AgentRecord) => {
+    setCreatedAgent(agent)
+    setConversationFailed(false)
+    conversation.open(agent.id, () => setConversationFailed(true), { replace: true })
+  }
   const returnTo = useMemo(() => {
     const state: unknown = location.state
     return state && typeof state === 'object' && 'returnTo' in state && typeof state.returnTo === 'string'
@@ -89,14 +103,30 @@ export const NewAgentPage = () => {
     }
     void navigate(returnTo ?? AGENTS_PATH, { replace: true })
   }
+  if (createdAgent) return (
+    <div className="flex h-full min-h-0 flex-col" data-testid="created-agent-conversation">
+      <ScreenHeader
+        actions={conversationFailed ? [{
+          id: 'open-created-conversation', label: pageT('header.openConversation'), primary: true,
+          onSelect: () => openCreatedConversation(createdAgent), disabled: conversation.isPending,
+        }] : []}
+        backLabel={pageT('create.back')}
+        flowOwnsBack
+        leading={<AgentAvatar agent={createdAgent} size="lg" token={token} />}
+        onBack={onBack}
+        title={createdAgent.name}
+      />
+      <PageBody>
+        {conversationFailed
+          ? <Notice role="alert" tone="danger">{pageT('create.conversationFailed', { name: createdAgent.name })}</Notice>
+          : <p role="status">{pageT('create.openingConversation', { name: createdAgent.name })}</p>}
+      </PageBody>
+    </div>
+  )
   return (
     <NewAgentFlow
       onBack={onBack}
-      onCreated={(agent) => conversation.open(
-        agent.id,
-        () => void navigate(`${AGENTS_PATH}/${agent.id}`, { replace: true }),
-        { replace: true },
-      )}
+      onCreated={openCreatedConversation}
     />
   )
 }

@@ -7,6 +7,9 @@ import { agent as fixtureAgent, ORG, PROJECT } from '../agent-setup/fixture-data
 export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
   let completed: AgentRecord | null = null
   let conversation: ReturnType<typeof ChannelRecordSchema.parse> | null = null
+  const flow = { conversationAttempts: 0,
+    failConversation: new URLSearchParams(location.search).get('conversation') === 'fail' }
+  Object.assign(window, { __modelAccountFixture: flow })
   return {
     ...base,
     getPage: async <T,>() => ({ data: [] as T, meta: { hasMore: false, nextCursor: null, prevCursor: null } }),
@@ -52,7 +55,8 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
     },
     post: async <T,>(path: string, body?: unknown): Promise<T> => {
       if (path === '/api/channels/conversations' && completed) {
-        if (new URLSearchParams(location.search).get('conversation') === 'fail') {
+        flow.conversationAttempts++
+        if (flow.failConversation) {
           throw new Error('Synthetic conversation unavailable')
         }
         conversation = ChannelRecordSchema.parse({ id: '71000000-0000-4000-8000-000000000090',

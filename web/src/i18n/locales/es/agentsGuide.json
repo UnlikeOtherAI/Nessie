@@ -35,7 +35,7 @@
       "En el chat, describe el agente con tus propias palabras: para qué sirve, con quién trabaja y qué no debe hacer nunca.",
       "El Diseñador de agentes pregunta lo que aún necesita saber y completa el <strong>Borrador</strong> junto al chat: nombre, función, instrucciones, modelo, acceso a la web y quién puede usarlo.",
       "Cambia lo que quieras del borrador con <strong>Editar detalles</strong>, o sigue hablando. <strong>Empezar de nuevo</strong> lo vacía.",
-      "Pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar."
+      "Pulsa <strong>Crear agente</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar. Si la conversación no se abre, elige <strong>Abrir conversación</strong> para volver a intentarlo con el agente que ya has creado."
     ],
     "continue": "<strong>Continuar en el chat</strong> traslada la conversación a tu propia conversación con el Diseñador de agentes, con el borrador incluido. Allí también puede configurar varios agentes que trabajen juntos y mostrarte el plan antes de guardar nada.",
     "figureAlt": "Nuevo agente en la pestaña Crear: el chat del Diseñador de agentes a un lado y el agente en borrador al otro",

@@ -35,7 +35,7 @@
       "Dalam obrolan, jelaskan agen itu dengan kata-kata Anda sendiri: untuk apa agen itu, siapa yang bekerja dengannya, dan apa yang tidak boleh pernah dilakukannya.",
       "Perancang Agen menanyakan apa yang masih perlu ia ketahui dan mengisi <strong>Draf</strong> di samping obrolan: nama, peran, instruksi, model, akses web, dan siapa yang dapat menggunakannya.",
       "Ubah apa pun di draf dengan <strong>Edit rincian</strong>, atau teruskan percakapan. <strong>Mulai ulang</strong> mengosongkannya.",
-      "Tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja."
+      "Tekan <strong>Buat agen</strong>. Percakapan Anda dengan agen baru terbuka, dan agen siap bekerja. Jika percakapan tidak terbuka, pilih <strong>Buka percakapan</strong> untuk mencoba lagi dengan agen yang sudah Anda buat."
     ],
     "continue": "<strong>Lanjutkan di obrolan</strong> memindahkan percakapan ke percakapan Anda sendiri dengan Perancang Agen, dengan draf yang ikut terbawa. Di sana, perancang juga dapat menyiapkan beberapa agen yang bekerja sama dan menunjukkan rencananya kepada Anda sebelum ada yang disimpan.",
     "figureAlt": "Agen baru di tab Buat: obrolan Perancang Agen di satu sisi dan agen draf di sisi lain",

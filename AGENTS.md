@@ -259,7 +259,7 @@ Failing CI uses the selected team’s GitHub app, with device-local repository c
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including [popover dismissal](docs/testing/popover-dismiss.md) and the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
-never here. Team rename verification is listed there under General settings.
+never here. Team rename verification is listed there under General settings; private-agent creation, conversation opening and store reads share its original-owner authority gate.
 
 Project archive permissions and retained datasets follow [project archives](docs/testing/project-archives.md); shared UOA team archive, held deletion, billing and signed-out recovery follow [team archives](docs/testing/team-archives.md).
 

@@ -35,7 +35,7 @@
       "U razgovoru opišite agenta svojim rečima: čemu služi, s kim radi i šta nikada ne sme da radi.",
       "Dizajner agenata pita šta još treba da zna i popunjava <strong>Nacrt</strong> pored razgovora: ime, ulogu, uputstva, model, pristup vebu i ko ga može koristiti.",
       "Promenite bilo šta u nacrtu sa <strong>Izmeni detalje</strong>, ili nastavite da razgovarate. <strong>Počni ispočetka</strong> ga briše.",
-      "Pritisnite <strong>Napravi agenta</strong>. Otvara se vaš razgovor sa novim agentom, i spreman je za rad."
+      "Pritisnite <strong>Napravi agenta</strong>. Otvara se vaš razgovor sa novim agentom, i spreman je za rad. Ako se razgovor ne otvori, izaberite <strong>Otvori razgovor</strong> i pokušajte ponovo sa već kreiranim agentom."
     ],
     "continue": "<strong>Nastavi u razgovoru</strong> premešta razgovor u vaš sopstveni razgovor sa Dizajnerom agenata, uz prenos nacrta. Tamo on može i da podesi više agenata koji rade zajedno i da vam prikaže plan pre nego što se bilo šta sačuva.",
     "figureAlt": "Novi agent na kartici Napravi: razgovor Dizajnera agenata sa jedne strane i nacrt agenta sa druge",
