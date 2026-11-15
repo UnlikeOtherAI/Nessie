@@ -105,15 +105,26 @@ T3 Code was checked at commit `a9e709f15f` (7 November 2026) as the reference:
 Nessie today loads one ONNX model through the sherpa-onnx crate (2.0.1) from
 `downloads.nessie.works`, pinned in `native/dictation/model.json`.
 
-Decide the runtime first; the catalogue follows from it.
+Decide the runtime first; the catalogue follows from it. Checked on 15 November
+2026 against the projects' own pages:
 
-- **A, recommended if it holds:** adopt the Handy catalogue and its runtime.
-  The whole graded catalogue becomes available. Not verified: that
-  transcribe.cpp can be called from Rust or C++, and that it runs on iOS and
-  Android.
-- **B:** keep sherpa-onnx and list only models it can load (Parakeet TDT
-  0.6b v2 and v3, Whisper, Moonshine, SenseVoice). Published grades were
-  measured on different files, so re-measure or label them approximate.
+| | transcribe.cpp 0.4.2 | sherpa-onnx (in use, 2.0.1) |
+| --- | --- | --- |
+| Callable from the core | C API in one header; official Rust and Swift bindings | C, Rust, Swift and Kotlin APIs |
+| Desktop | Prebuilt for macOS, Windows and Linux; Metal, Vulkan and CUDA | Runs today, on the processor only as configured |
+| Phones | iOS and Android are not stated; no Kotlin binding | Documented for both, and what the phone apps use |
+| Models | 16+ families, the whole graded catalogue | Parakeet, Whisper, Moonshine, SenseVoice and others, no grades |
+| Catalogue | `@handy-computer/models` ships grades and a recommendation method | Build and measure our own |
+| Custom words | Not stated | Hotwords for transducer models |
+| Age | First releases in 2026, before 1.0 | Established |
+
+Recommendation: use the Handy catalogue and transcribe.cpp on desktop, where a
+choice of models matters, and keep sherpa-onnx on phones until transcribe.cpp
+documents Android. Before committing, load the current English model through
+the Rust binding on Windows and Mac and compare speed and text with today's
+engine. A switch means existing installs download the model again in its other
+file format. Staying on sherpa-onnx everywhere is the fallback: a shorter list,
+with grades we measure ourselves or label approximate.
 
 Either way: generate the catalogue at build time into a pinned file, keep the
 licence filter, mirror only weights whose licence allows redistribution, and
