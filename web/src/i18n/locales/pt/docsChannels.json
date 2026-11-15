@@ -33,7 +33,8 @@
       "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, mesmo antes da etiqueta de fecho do body."
     ],
     "after": [
-      "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes."
+      "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes.",
+      "Em <strong>Show on</strong>, selecione telemóvel, tablet e/ou computador. As três opções estão inicialmente selecionadas; desmarque todas para ocultar o chat em todo o lado. A escolha segue a largura do navegador: telemóvel abaixo de 768 px, tablet entre 768 e 1023 px, computador a partir de 1024 px. A pré-visualização do design continua visível."
     ],
     "figure": {
       "alt": "A página de design do chat do site, com os passos à esquerda e uma pré-visualização em direto do balão e do painel de chat à direita.",

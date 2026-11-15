@@ -33,7 +33,8 @@
       "Kohdassa <strong>Laita verkkosivullesi</strong> paina <strong>Kopioi koodi</strong> ja liitä rivi sivustollesi juuri ennen sulkevaa body-tagia."
     ],
     "after": [
-      "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon."
+      "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",
+      "Valitse kohdassa <strong>Show on</strong> puhelin, tabletti ja/tai tietokone. Kaikki kolme ovat aluksi valittuina; poista kaikki valinnat piilottaaksesi chatin kaikkialla. Valinta perustuu selaimen leveyteen: puhelin alle 768 px, tabletti 768–1023 px, tietokone vähintään 1024 px. Ulkoasun esikatselu pysyy näkyvissä."
     ],
     "figure": {
       "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja chat-kuplan ja paneelin elävä esikatselu oikealla.",

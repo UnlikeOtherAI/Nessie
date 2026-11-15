@@ -33,7 +33,8 @@
       "Undir <strong>Settu það á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir línuna inn á síðuna þína, rétt fyrir lokatag body."
     ],
     "after": [
-      "Síðan sýnir <strong>Í loftinu á …</strong> þegar bólan hefur hlaðist á síðuna þína. Skilaboð berast í pósthólf Viðskiptavina."
+      "Síðan sýnir <strong>Í loftinu á …</strong> þegar bólan hefur hlaðist á síðuna þína. Skilaboð berast í pósthólf Viðskiptavina.",
+      "Veldu síma, spjaldtölvu og/eða tölvu undir <strong>Show on</strong>. Allir þrír valkostirnir eru valdir í upphafi; afveldu þá alla til að fela spjallið alls staðar. Val fer eftir breidd vafrans: sími undir 768 px, spjaldtölva 768–1023 px, tölva frá 1024 px. Forskoðun útlitsins helst sýnileg."
     ],
     "figure": {
       "alt": "Hönnunarsíða spjalls á vefsíðu, með skrefunum vinstra megin og lifandi forskoðun á spjallbólunni og glugganum hægra megin.",

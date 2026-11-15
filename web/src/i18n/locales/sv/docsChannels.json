@@ -33,7 +33,8 @@
       "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen."
     ],
     "after": [
-      "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen."
+      "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",
+      "Välj mobil, surfplatta och/eller dator under <strong>Show on</strong>. Alla tre är valda från början; avmarkera alla för att dölja chatten överallt. Valet följer webbläsarens bredd: mobil under 768 px, surfplatta 768–1023 px, dator från 1024 px. Förhandsvisningen av utseendet förblir synlig."
     ],
     "figure": {
       "alt": "Designsidan för webbplatschatten, med stegen till vänster och en levande förhandsvisning av chattbubblan och panelen till höger.",

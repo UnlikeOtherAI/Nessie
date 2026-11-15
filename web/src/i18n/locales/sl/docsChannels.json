@@ -33,7 +33,8 @@
       "V razdelku <strong>Postavite na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in prilepite vrstico na svoje spletno mesto, tik pred zaključno oznako body."
     ],
     "after": [
-      "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients."
+      "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
+      "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden."
     ],
     "figure": {
       "alt": "Stran za oblikovanje klepeta na spletnem mestu, s koraki na levi in živim predogledom klepetalnega mehurčka ter okna na desni.",

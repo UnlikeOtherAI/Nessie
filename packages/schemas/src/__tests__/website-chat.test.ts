@@ -19,6 +19,7 @@ describe('website chat contract', () => {
     assert.equal(appearance.shape, 'circle')
     assert.deepEqual(appearance.icon, { kind: 'mark', name: 'chat' })
     assert.equal(appearance.accent, '#0266fa')
+    assert.deepEqual(appearance.devices, ['mobile', 'tablet', 'desktop'])
     const intake = WebsiteChatIntakeSchema.parse({})
     assert.equal(intake.email, 'optional')
     assert.equal(intake.consent.required, false)
@@ -31,6 +32,19 @@ describe('website chat contract', () => {
     assert.ok(WebsiteChatAppearanceSchema.safeParse({ accent: '#FF2E8B' }).success === false)
     assert.ok(WebsiteChatAppearanceSchema.safeParse({ accent: '#ff2e8b' }).success)
     assert.ok(WebsiteChatAppearanceSchema.safeParse({ accent: 'red' }).success === false)
+  })
+
+  it('keeps device choices in stored and public appearances, including hiding everywhere', () => {
+    for (const devices of [[], ['mobile'], ['tablet', 'desktop']]) {
+      const patch = WebsiteChatWidgetPatchSchema.parse({ revision: 1, appearance: { devices } })
+      assert.deepEqual(patch.appearance, { devices }, 'a partial edit changes only the chosen setting')
+      const publicConfig = WebsiteChatPublicConfigSchema.parse({
+        key: 'wc_x', appearance: patch.appearance, intake: {},
+        responder: { displayName: 'Nessie', agent: null }, availability: 'live',
+      })
+      assert.deepEqual(publicConfig.appearance.devices, devices)
+    }
+    assert.equal(WebsiteChatAppearanceSchema.safeParse({ devices: ['watch'] }).success, false)
   })
 
   it('takes hostnames, with a leading wildcard, and nothing else', () => {

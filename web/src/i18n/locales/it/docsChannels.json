@@ -33,7 +33,8 @@
       "In <strong>Mettila sul tuo sito</strong>, premi <strong>Copia codice</strong> e incolla la riga nel tuo sito, appena prima del tag di chiusura del body."
     ],
     "after": [
-      "La pagina mostra <strong>In linea su …</strong> una volta che la bolla si carica sul tuo sito. I messaggi arrivano nella casella di Clienti."
+      "La pagina mostra <strong>In linea su …</strong> una volta che la bolla si carica sul tuo sito. I messaggi arrivano nella casella di Clienti.",
+      "In <strong>Mostra su</strong>, seleziona Cellulare, Tablet e/o Computer. All’inizio sono selezionati tutti e tre; deselezionali tutti per nascondere la chat ovunque. Conta la larghezza del browser: cellulare sotto 768 px, tablet da 768 a 1023 px, computer da 1024 px. L’anteprima del design resta visibile."
     ],
     "figure": {
       "alt": "La pagina di progettazione della chat del sito, con i passaggi a sinistra e un’anteprima in tempo reale della bolla e del pannello della chat a destra.",

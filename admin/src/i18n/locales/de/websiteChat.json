@@ -100,7 +100,15 @@
       "it": "Italienisch",
       "es": "Spanisch"
     },
-    "emojiHint": "oder ein Emoji"
+    "emojiHint": "oder ein Emoji",
+    "devices": "Anzeigen auf",
+    "devicesHelp": "Wählen Sie die Bildschirmgrößen, auf denen der Chat erscheint. Deaktivieren Sie alle drei Optionen, um ihn überall auszublenden.",
+    "device": {
+      "mobile": "Mobilgerät",
+      "tablet": "Tablet",
+      "desktop": "Desktop"
+    },
+    "devicesHidden": "Auf allen Bildschirmgrößen ausgeblendet. Die Vorschau bleibt sichtbar, damit Sie weiter bearbeiten können."
   },
   "intake": {
     "title": "Bevor sie schreiben",
