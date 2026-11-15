@@ -34,7 +34,12 @@ class PhoneKeyboardModule : Module() {
     /** Pairing over: the ordinary rule applies again, so a backgrounded app lets go of the keyboard. */
     private fun settlePairing() {
         endPairing()
-        if (!foreground) shutdown("disconnected")
+        // The system pairing screen closes itself when the bond completes, so give the app a
+        // moment to return to the foreground before treating it as having left.
+        val generation = pairing.generation
+        handler.postDelayed({
+            if (generation == pairing.generation && !foreground) shutdown("disconnected")
+        }, 2_000)
     }
     /** The computer's bond settling, either way, ends the pairing exception. */
     private fun watchBond(context: Context) {
