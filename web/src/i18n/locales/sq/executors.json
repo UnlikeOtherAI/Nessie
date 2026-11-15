@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Lidhja dëshmon një makinë, dhe një person e konfirmon",
-      "twoSided": "Lidhja është një dëshmi me dy anë. Nessie Computer i kërkon Nessie një kod çiftimi me tetë shifra, që zgjat dhjetë minuta dhe funksionon një herë; Nessie mban vetëm atë që i duhet për të gjetur atë përpjekje.",
+      "twoSided": "Lidhja është një dëshmi me dy anë. Nessie Computer i kërkon Nessie një kod çiftimi me tetë shifra, që zgjat dhjetë minuta dhe funksionon një herë; Nessie mban vetëm atë që i duhet për të gjetur atë përpjekje. Skadimi i kodit nuk e shkëput një kompjuter që është çiftuar tashmë.",
       "machine": "Në makinë, Nessie Computer gjeneron një çift çelësash Ed25519, e ruan në ruajtje të mbrojtur nga sistemi operativ, vetëm për pronarin, dhe e shkruan kërkesën e saktë të nënshkruar në disk <em>përpara</em> se të bëjë ndonjë thirrje rrjeti — kështu që një përgjigje e humbur mund të riprovohet me të njëjtin çelës të përgatitur, në vend që të lidhet heshtazi dy herë. Nessie ruan çelësin publik dhe shenjën e tij. Nuk e ruan kurrë çelësin privat.",
       "confirm": "Një person i kyçur pastaj e fut kodin në Nessie, ose ndjek lidhjen e vetë aplikacionit. Nessie i tregon emrin dhe sistemin e kompjuterit dhe pyet <strong>Lidh</strong>; asgjë nuk pretendohet para atij shtypjeje. Lidhja nuk mund të përfundojë kurrë nga teksti i një bisede ose nga një transkript terminali: kërkon një veprim të qëllimshëm njerëzor në ndërfaqen web ose desktop.",
       "lostKey": "Një makinë që humb çelësin nuk mund ta rimarrë regjistrin e vet. Shkëputet dhe lidhet sërish si një kompjuter i ri. Rrotullimi i çelësit, përkundrazi, është një transaksion i vetëm i nënshkruar nga çelësi i vjetër dhe ai i ri."

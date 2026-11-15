@@ -9,6 +9,7 @@ import { EXECUTOR_PAIRING_CODE_RETENTION_MS, sweepExecutorPairingCodes } from '.
 import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 import { pairingDigest } from '../src/executor-code-proof.js'
 import { startExecutorCodePairing } from '../src/executor-code-pairing.js'
+import { executorSessionPairingSource } from '../src/executor-session-pairing-source.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const machine = () => {
@@ -62,7 +63,10 @@ const fixture = async (status?: ExecutorStatus) => {
   }
   const sweep = async () => {
     await sweepExecutorPairingCodes(prisma, async () => {})
-    assert.equal(await prisma.executorPairingCode.count({ where: { id: pairingId } }), 0)
+    const retained = status !== undefined && status !== 'pending_pairing'
+    assert.equal(await prisma.executorPairingCode.count({ where: { id: pairingId } }), retained ? 1 : 0)
+    // Older releases deleted accepted receipts. Reproduce that historical loss only in this fixture.
+    if (retained) await prisma.executorPairingCode.delete({ where: { id: pairingId } })
   }
   const cleanup = async () => {
     await prisma.executorPairingCode.deleteMany({ where: { id: { in: [pairingId, ...extraCodeIds] } } })
@@ -87,7 +91,7 @@ dbTest('signed polling recovers an unclaimed attempt after the real retention sw
   assert.equal(await s.prisma.executorPairingCode.count({ where: { id: s.pairingId } }), 0)
 })
 
-dbTest('signed polling recovers only the exact paired key after the real sweep and leaves both registrations unchanged', async t => {
+dbTest('signed polling recovers a missing legacy receipt without changing either registration or recreating authority', async t => {
   const s = await fixture('offline')
   t.after(s.cleanup)
   const unrelated = machine()
@@ -106,9 +110,11 @@ dbTest('signed polling recovers only the exact paired key after the real sweep a
   assert.deepEqual(await s.prisma.executor.findUniqueOrThrow({ where: { id: sibling.id } }), sibling)
   assert.equal(await s.prisma.executor.count({ where: { organizationId: s.organizationId } }), 2)
   assert.equal(await s.prisma.executorPrivateAssignment.count({ where: { executorId: original.id } }), 0)
+  assert.equal(await s.prisma.$transaction(tx => executorSessionPairingSource(tx, original.id)), undefined,
+    'poll recovery must not reconstruct immutable source authority from current ownership')
 })
 
-dbTest('a swept receipt requires its machine proof and never discloses another key or stale live names', async t => {
+dbTest('a missing legacy receipt requires its machine proof and never discloses another key or stale live names', async t => {
   const s = await fixture('offline')
   t.after(s.cleanup)
   await s.sweep()
@@ -130,7 +136,7 @@ dbTest('a swept receipt requires its machine proof and never discloses another k
   assert.deepEqual(await s.prisma.executor.findUniqueOrThrow({ where: { id: s.executor!.id } }), s.executor)
 })
 
-dbTest('revoked or never-activated executors cannot regain authority through a swept receipt', async t => {
+dbTest('revoked or never-activated executors cannot regain authority through a missing legacy receipt', async t => {
   for (const status of ['revoked', 'pending_pairing'] as const) {
     const s = await fixture(status)
     t.after(s.cleanup)
