@@ -6,5 +6,6 @@
     "Organisation owners and admins get a Go to billing button that opens Credits and billing, where they can top up or fix the card on file.",
     "Everyone else, team-only admins included, gets one line asking them to contact their team admin, with no financial details and no link they cannot use.",
     "Agent Designer failures are now logged on the server, so a failed reply can be traced instead of only showing Agent Designer could not respond."
-  ]
+  ],
+  "pullRequest": 1751
 }
