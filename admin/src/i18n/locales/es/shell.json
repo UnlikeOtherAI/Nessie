@@ -398,6 +398,7 @@
     "explanation": "La dirección web de este elemento. Puedes cambiarla más adelante."
   },
   "teamSwitch": {
+    "unavailable": "Este equipo no está disponible o tu acceso ha cambiado.",
     "unknown": "No se pudo confirmar si se completó el cambio a {{target}}. Comprueba la conexión y actualiza la página antes de volver a intentarlo.",
     "reauthenticate": "No se pudo completar el cambio a {{target}}. Inicia sesión de nuevo cuando quieras continuar.",
     "currentTeam": "tu equipo actual",

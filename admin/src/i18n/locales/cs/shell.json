@@ -398,6 +398,7 @@
     "explanation": "Webová adresa této položky. Později ji můžete změnit."
   },
   "teamSwitch": {
+    "unavailable": "Tým není dostupný nebo se změnil váš přístup.",
     "unknown": "Nepodařilo se ověřit, zda se přepnutí na {{target}} dokončilo. Zkontrolujte připojení a před dalším pokusem stránku obnovte.",
     "reauthenticate": "Přepnutí na {{target}} se nepodařilo dokončit. Až budete chtít pokračovat, přihlaste se znovu.",
     "currentTeam": "váš současný tým",

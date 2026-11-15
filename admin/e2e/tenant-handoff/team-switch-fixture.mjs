@@ -47,6 +47,7 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
     .map(name => [name, { started: deferred(), finish: deferred() }]))
   const hold = async name => { gates[name].started.release(); await gates[name].finish.promise }
   let authorized = false
+  let outageAnswered = false
   let closing = false
   const sourceProof = 'synthetic-source-handoff'
   const targetProof = 'synthetic-target-handoff'
@@ -125,6 +126,10 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         if (destination === APP) {
           sourceRequest(headers)
           counters.sourceHandoffs++
+          if (scenario === 'tenant-switch-handoff-outage' && !outageAnswered) {
+            outageAnswered = true
+            return refuse(route, 'UOA_AUTHORIZATION_UNAVAILABLE', 503)
+          }
           await hold('sourceMint')
           return json(route, { proof: sourceProof })
         }
@@ -203,6 +208,10 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         return json(route, { team: held ? { externalOrgId: held.organizationId, externalTeamId: held.teamId } : null })
       }
       if (path === '/api/hosts/address') {
+        if (scenario === 'tenant-switch-address-outage' && !outageAnswered) {
+          outageAnswered = true
+          return refuse(route, 'UOA_AUTHORIZATION_UNAVAILABLE', 503)
+        }
         if (scenario === 'tenant-switch-address-null') return json(route, { url: null })
         return json(route, { url: `${TARGET_ORIGIN}/unlikeotherai` })
       }
