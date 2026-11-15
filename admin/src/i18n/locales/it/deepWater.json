@@ -204,7 +204,7 @@
     "recency": "Periodo delle fonti",
     "searchQuality": "Ricerca delle fonti",
     "writingStyle": "Stile di scrittura",
-    "anyLanguage": "Qualsiasi lingua",
+    "anyLanguage": "Solo inglese",
     "complexity": {
       "high": "Alta",
       "low": "Bassa",
@@ -267,7 +267,7 @@
     },
     "advanced": "Impostazioni avanzate",
     "chapterDepthHelp": "Determina il dettaglio di ogni capitolo, non l’ampiezza della ricerca.",
-    "sourceLanguagesHelp": "Scegli le lingue in cui cercare le fonti. Questo non cambia la lingua del rapporto.",
+    "sourceLanguagesHelp": "Le fonti in inglese vengono sempre cercate. Aggiungi altre lingue in cui cercare. Questo non cambia la lingua del rapporto.",
     "releaseChoice": "Lascia scegliere DeepWater: {{setting}}",
     "choiceHelp": "Il pianificatore può modificare le tue scelte e spiegherà il motivo.",
     "reportLength": "Stesura del rapporto",
