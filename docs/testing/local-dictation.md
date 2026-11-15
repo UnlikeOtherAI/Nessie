@@ -140,6 +140,14 @@ layouts. Evidence goes outside the checkout by default; set
 and Models itself, and does not establish native focus, global shortcut delivery
 or microphone input.
 
+The native controller publishes change events only for mutations. Read-only
+settings, history and library requests must not notify their own subscribers;
+doing so recursively refreshes the window and fills the Windows message queue.
+After starting an owned Windows debug candidate with a loopback WebView2 debug
+port, set `DICTATION_CDP` to that endpoint and run
+`node native/dictation/ui/tests/native-read-events.mjs`. It exercises repeated
+reads against the actual native bridge and rejects a notification cascade.
+
 Build the account-free desktop candidate with
 `cargo build --manifest-path native/dictation-app/Cargo.toml`. Package through
 Tauri only with the repository's existing signing process; a debug executable
