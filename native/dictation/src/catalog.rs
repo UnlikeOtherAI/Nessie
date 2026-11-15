@@ -67,8 +67,15 @@ impl Dictation {
     pub(crate) fn model_directory(&self, item: &Entry) -> PathBuf {
         self.directory.join("models").join(&item.sha256)
     }
+    /// A refresh can withdraw or republish the saved model while the app runs;
+    /// follow it to the same fallback startup uses and save that choice.
     pub(crate) fn selected(&self) -> Result<Entry, String> {
-        self.catalog_entry(self.settings()?["activeModel"].as_str().ok_or("storage")?)
+        let saved = self.settings()?["activeModel"].as_str().ok_or("storage")?.to_owned();
+        let item = resolve(&self.catalog, &saved);
+        if item.id != saved {
+            self.library("modelSelect", &json!({ "id": item.id }))?;
+        }
+        Ok(item)
     }
     pub fn models(&self) -> Result<Value, String> {
         let settings = self.settings()?;
