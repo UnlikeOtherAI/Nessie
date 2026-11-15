@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep agent work running when Apple rejects a notification",
+  "changes": [
+    "Fix APNs response decoding so a rejected notification returns its error instead of crashing the worker and interrupting unrelated agent or computer commands."
+  ]
+}
