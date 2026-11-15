@@ -41,8 +41,8 @@ shared controller: turning dictation off also stops active microphone capture
 and hides the bar, serialized against concurrent shortcut activation. Windows RegisterHotKey requires a virtual key as well as
 modifiers, so the current registration adapter rejects modifier-only shortcuts.
 This does not claim modifier-only shortcuts are impossible with other APIs.
-If the OS refuses a shortcut, the native window asks the person to choose and
-save another combination. A shortcut conflict is distinct from a microphone or
+If the OS refuses a shortcut, the native window asks the person to try another
+combination and keeps recording keys. A shortcut conflict is distinct from a microphone or
 model error. Successful history copying shows a two-second toast without replacing Ready;
 failed clipboard writes keep their error and never report success. Microphone,
 clipboard, model, settings, sharing and connection errors have separate messages.
@@ -201,7 +201,8 @@ clearing history, cause-specific recovery messages, consistent manual-paste
 instructions, date-relative history headings and matched privacy/recording cards.
 The recording bar has SVG controls, tooltips and a native elapsed timer; no fake
 waveform is shown. A live level meter and a global Escape cancellation binding
-are not implemented. Shortcut entry remains a text field with a concrete example.
+are not implemented. The native window records the shortcut from the keys pressed;
+Voice and audio keeps its text field.
 The shortcut's second press finishes a recording in code; real key delivery is
 still an acceptance item.
 
@@ -265,3 +266,14 @@ check and Developer ID app build also passed; strict signature verification
 passed. The Windows candidate was stopped and its temporary launch task removed.
 The selected native screenshots now come from this candidate. No physical
 hotkey, microphone-to-target insertion or phone acceptance is added by this run.
+
+
+## Interface pass, 15 November 2026
+
+The desktop window was reworked for consistency: one type family, a status
+pill, platform key labels, a recording view with a clock, download size, a
+recorded shortcut, copy feedback on the row, and an icon-only sidebar below
+760 pixels. German copy now addresses the reader formally throughout. Screens
+for Notes, Dictionary and a graded model catalogue exist but stay hidden until
+the native side offers them; see the
+[handover](2026-11-15-dictation-notes-dictionary-models-handover.md).

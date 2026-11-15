@@ -117,15 +117,22 @@ The desktop Dictation page groups history by date and searches transcript text
 locally. Sidebar Settings separates General (model and shortcut), Privacy
 (retention and deletion), and Other apps (API sharing/address/key). The recording
 bar is a separate non-activating window with Stop and Cancel. The bundled HTML,
-CSS and controller are shared by standalone and Nessie desktop targets.
+CSS and two scripts (`app.js`, then `library.js`) are shared by standalone and
+Nessie desktop targets. Notes, Dictionary and the model catalogue are finished
+screens that stay hidden until the native side lists them in
+`settings.features`; the native work is in the
+[handover](../plans/2026-11-15-dictation-notes-dictionary-models-handover.md).
 
 Run the local controlled browser flow with
 `node native/dictation/ui/tests/browser.mjs`, using the admin's installed
 Playwright dependency and `CHROMIUM_PATH` when required. It covers download
-progress across navigation, history/search/copy failure, shortcut rejection,
-retention, access-key hiding and narrow layouts. Evidence goes outside the
-checkout by default; set `DICTATION_EVIDENCE_DIR` to override it. This fixture
-does not establish native focus, global shortcut delivery or microphone input.
+progress across navigation, history/search/copy failure, a pressed shortcut that
+is refused and then saved, model grades and language choice, a note from
+recording to deletion, dictionary entries, retention, the access key and narrow
+layouts. Evidence goes outside the checkout by default; set
+`DICTATION_EVIDENCE_DIR` to override it. This fixture offers Notes, Dictionary
+and Models itself, and does not establish native focus, global shortcut delivery
+or microphone input.
 
 Build the account-free desktop candidate with
 `cargo build --manifest-path native/dictation-app/Cargo.toml`. Package through
@@ -135,9 +142,12 @@ project, using the shared foreground recorder, model adapter and keyboard module
 Its bundle/package identity is `com.unlikeotherai.dictation`, distinct from
 Nessie. Never replace an installed Nessie app with this identity.
 
-The default global shortcut is Control+Shift+Space. Set another combination in
-Voice and audio or the standalone app. Include a non-modifier key. Registration
-failure preserves the old shortcut. The microphone is native; completed text
+The default global shortcut is Control+Shift+Space. In the native window,
+Settings → General → Change records the keys pressed and saves a complete
+combination at once: Ctrl, Alt or Command with a letter, number or Space; Shift
+is optional and never enough alone. Escape or Cancel keeps the saved one. Voice
+and audio still takes the combination as text. Registration failure preserves
+the old shortcut. The microphone is native; completed text
 is copied, with history available if pasting fails. A best-effort native paste targets only the original foreground application;
 permission denial or changed focus leaves the clipboard/history recovery path.
 Insertion acceptance must not be inferred from clipboard copy or an input-event receipt.
