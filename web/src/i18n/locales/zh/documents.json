@@ -93,7 +93,8 @@
         "在文件夹底部查看上传进度。每次最多可上传 500 个文件，总计 5 GB。"
       ],
       "items": [
-        "<strong>预览。</strong>PDF、图片、视频、音频和文本文件可直接在“文档”中打开。Office 文件、书籍和其他较长的文件会以可搜索的可读文本预览形式打开；若要查看其原始版式，请下载该文件。",
+        "<strong>预览。</strong>PDF、图片、视频、音频和文本文件可在“文档”中打开。其他 Office 文件、书籍和较长的文件会以可搜索的文本预览形式打开；下载文件可查看原始版式。",
+        "<strong>Word 文档。</strong>上传 .docx 文件后，其文本和基本结构会导入为可编辑的 Nessie 文档。格式可能有所不同。即使编辑了文档，仍可下载原始文件。",
         "<strong>电子表格文件。</strong>上传的 .xlsx、.csv 或 .tsv 文件会变成可在此编辑的电子表格。参阅<spreadsheets>电子表格</spreadsheets>。",
         "<strong>文本文件。</strong>Markdown、HTML 和纯文本文件可以通过<strong>编辑 Markdown</strong>、<strong>编辑 HTML</strong>或<strong>编辑文本文件</strong>就地编辑。",
         "<strong>文件的新版本。</strong>从文件的菜单中选择<strong>上传新版本…</strong>。较旧的版本会保留在其历史记录中。",

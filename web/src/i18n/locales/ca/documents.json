@@ -93,7 +93,8 @@
         "Segueix el progrés de la pujada a la part inferior de la carpeta. Pots pujar fins a 500 fitxers, i 5 GB, cada vegada."
       ],
       "items": [
-        "<strong>Vistes prèvies.</strong> Els PDF, les imatges, el vídeo, l'àudio i els fitxers de text s'obren a Documents. Els fitxers d'oficina, els llibres i altres fitxers llargs s'obren com una vista prèvia de text llegible que pots cercar; descarrega el fitxer per conservar-ne la disposició original.",
+        "<strong>Previsualitzacions.</strong> Els PDF, les imatges, els vídeos, l’àudio i els fitxers de text s’obren a Documents. La resta de fitxers d’Office, els llibres i els fitxers llargs s’obren com una previsualització de text cercable; baixa el fitxer per veure’n el disseny original.",
+        "<strong>Documents de Word.</strong> Puja un fitxer .docx per importar-ne el text i l’estructura bàsica a un document de Nessie editable. El format pot variar. El fitxer original continuarà disponible per baixar-lo, fins i tot després d’editar el document.",
         "<strong>Fitxers de full de càlcul.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un full de càlcul que pots editar aquí. Consulta <spreadsheets>Fulls de càlcul</spreadsheets>.",
         "<strong>Fitxers de text.</strong> Els fitxers Markdown, HTML i de text pla es poden editar al mateix lloc amb <strong>Edita el Markdown</strong>, <strong>Edita l'HTML</strong> o <strong>Edita el fitxer de text</strong>.",
         "<strong>Una nova versió d'un fitxer.</strong> Tria <strong>Puja una versió nova…</strong> des del menú del fitxer. Les versions anteriors es mantenen al seu historial.",

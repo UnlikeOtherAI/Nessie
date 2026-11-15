@@ -93,7 +93,8 @@
         "Pratite napredak otpremanja pri dnu fascikle. Možete otpremiti do 500 fajlova, i do 5 GB, odjednom."
       ],
       "items": [
-        "<strong>Pregledi.</strong> PDF-ovi, slike, video, zvuk i tekstualni fajlovi otvaraju se u Dokumentima. Office fajlovi, knjige i drugi dugački fajlovi otvaraju se kao tekstualni pregled u kome možete pretraživati; preuzmite fajl za njegov originalni raspored.",
+        "<strong>Pregledi.</strong> PDF-ovi, slike, video, zvuk i tekstualne datoteke otvaraju se u Dokumentima. Ostale Office datoteke, knjige i duge datoteke otvaraju se kao čitljiv tekstualni pregled koji možete pretraživati; preuzmite datoteku za njen izvorni raspored.",
+        "<strong>Word dokumenti.</strong> Otpremite .docx datoteku da biste njen tekst i osnovnu strukturu uvezli u Nessie dokument koji možete uređivati. Formatiranje se može razlikovati. Originalna datoteka ostaje dostupna za preuzimanje i nakon uređivanja dokumenta.",
         "<strong>Fajlovi tabela.</strong> Otpremljen .xlsx, .csv ili .tsv fajl postaje tabela koju ovde možete menjati. Pogledajte <spreadsheets>Tabele</spreadsheets>.",
         "<strong>Tekstualni fajlovi.</strong> Markdown, HTML i obični tekstualni fajlovi mogu se menjati na mestu sa <strong>Izmeni Markdown</strong>, <strong>Izmeni HTML</strong> ili <strong>Izmeni tekstualni fajl</strong>.",
         "<strong>Nova verzija fajla.</strong> Izaberite <strong>Otpremi novu verziju…</strong> iz menija fajla. Starije verzije ostaju u njegovoj istoriji.",
