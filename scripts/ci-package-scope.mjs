@@ -15,8 +15,8 @@ export const packageScopeForFiles = (files, readFile) => {
     && posix.matchesGlob(directory, pattern)) && !patterns.some(pattern => pattern.startsWith('!')
     && posix.matchesGlob(directory, pattern.slice(1)))
   const packages = new Set()
-  // The WebView and phone app share this native-owned wire contract.
-  if (files.includes('native/dictation/contract.ts')) {
+  // The WebView and phone app share this native-owned wire contract and its cancellation helper.
+  if (files.some(file => ['native/dictation/contract.ts', 'native/dictation/transcription.ts'].includes(file))) {
     packages.add('@nessie/admin')
     packages.add('@nessie/mobile')
   }
