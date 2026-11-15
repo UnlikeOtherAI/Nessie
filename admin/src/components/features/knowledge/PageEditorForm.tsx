@@ -158,7 +158,6 @@ export const PageEditorForm = ({
         className="kb-editor-body relative mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16"
         ref={bodyRef}
       >
-        <DocxImportNotice page={page} />
         {locationEditable ? (
           <div className="mb-8 flex items-center gap-2 text-sm text-[color:var(--tx3)]">
             <span>{t('location')}</span>
@@ -202,6 +201,7 @@ export const PageEditorForm = ({
           </p>
         ) : null}
 
+        <DocxImportNotice page={page} />
         <FormError className="mt-4">{formError}</FormError>
         {page?.kind !== 'folder' ? <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
           {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (
