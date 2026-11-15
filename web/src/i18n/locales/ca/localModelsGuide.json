@@ -203,5 +203,39 @@
       "L'elecció de model s'aplica als teus agents privats que ja fan servir aquesta connexió, incloses les teves pròpies eleccions per a l'Assistent personal i el Dissenyador. Si una tasca fa servir la connexió, espera que acabi i tria de nou. Una connexió sense elecció de model manté les eleccions existents de cada agent.",
       "Pots arribar al mateix control de model des de <strong>Admin</strong> › <strong>Ordinadors</strong>: obre l'ordinador i els seus plans de ChatGPT. Les credencials del teu compte i les peticions a OpenAI continuen a Nessie Computer quan canvies el model a Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dictat local en anglès",
+    "text": [
+      "A l’aplicació nativa de Nessie, obriu Admin → Models d’IA → Veu i àudio i descarregueu el model gratuït en anglès. L’aplicació mostra la mida de la descàrrega. La veu es processa al dispositiu sense càrrecs d’ús.",
+      "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows, altres aplicacions de l’ordinador poden utilitzar el dictat local sense configurar res: llegeixen l’adreça i la clau d’accés d’un fitxer que només el teu compte pot obrir. Pots desactivar la compartició o crear una clau nova a Altres aplicacions, dins de Veu i àudio.",
+      "Obriu el dictat i l’historial per enregistrar o copiar text desat. Al telèfon, seguiu la configuració del teclat. Als dispositius Apple, l’historial se sincronitza mitjançant iCloud quan està disponible; l’aplicació en mostra l’estat. Les eliminacions també se sincronitzen. L’àudio no se sincronitza mai.",
+      "A l’ordinador, obre la finestra de dictat des de Veu i àudio. Pots cercar a l’historial i copiar qualsevol text. Obre la configuració de la barra lateral per canviar la drecera, la conservació de l’historial o la compartició amb altres aplicacions.",
+      "Per escriure a l’ordinador des del telèfon, obre Configuració → Telèfon a la finestra de dictat i activa Telèfon com a teclat. Tria Mostra el codi de vinculació i escaneja’l amb Nessie Dictation en un telèfon de la mateixa xarxa, o introdueix el codi de sis xifres i comprova que el telèfon mostra la mateixa empremta. Cada codi serveix una vegada, durant dos minuts. El text que escrius al telèfon apareix a l’aplicació que fas servir; al Mac, primer permet l’aplicació a Accessibilitat. També hi pots treure un telèfon.",
+      "A iOS, afegeix Nessie Dictation a Configuració → General → Teclat → Teclats i permet l’accés complet per transferir text localment. Enregistra a Nessie, torna i toca el text abans de dos minuts, fins i tot sense historial. No es copia res automàticament. Pots escriure sense accés complet; els camps de contrasenya fan servir el teclat d’Apple.",
+      "Per dictar sense tornar a obrir Nessie cada vegada, activa el micròfon del teclat durant cinc minuts a la configuració del teclat i torna al camp de text. Grava, acaba i cancel·la des del teclat. Desactiva el micròfon des de qualsevol de les dues pantalles. L’àudio entre dictats es descarta; el venciment, les interrupcions i el bloqueig de pantalla aturen el micròfon.",
+      "Si es talla la connexió o es tanca l’aplicació, la baixada del model continua des d’on s’havia aturat quan Nessie torna a estar obert. Els fitxers acabats es comproven abans d’utilitzar-los.",
+      "A Android, activeu Nessie Dictation a la configuració del teclat del telèfon i canvieu-hi en qualsevol camp de text. Toqueu Dicta, parleu i després toqueu Atura i insereix: la veu es transcriu al telèfon i el text va directament al camp, sense obrir Nessie. Cada dictat apareix també a l’historial de l’app, tret que l’historial estigui desactivat. Si el teclat mostra Permet el micròfon o Configura el dictat, toqueu-lo per acabar a l’app. Els camps de contrasenya no mostren dictat ni text desat."
+    ]
+  },
+  "article": {
+    "caption": "Una gravació en anglès es converteix en un esborrany editable. És una il·lustració; aquesta pàgina no utilitza el micròfon.",
+    "limits": "Dicta en anglès fins a 55 segons seguits. Necessites un dispositiu de 64 bits amb almenys 8 GB de memòria i 2 GB d’espai lliure. La gravació es queda al dispositiu. Quan envies el text, s’apliquen les regles habituals de la conversa.",
+    "guide": "Configura el dictat local",
+    "cta": "Baixa Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Teclat per a l’ordinador",
+    "text": [
+      "A Android, obriu Nessie Dictation → Computer keyboard. Inicieu el teclat, feu visible el dispositiu i aproveu la vinculació als ajustos Bluetooth de l’ordinador. Trieu aquest ordinador aquí. Dicteu una previsualització, reviseu-la i trieu Type on computer.",
+      "Feu servir la distribució nord-americana estàndard amb Caps Lock desactivat. Només s’admet ASCII imprimible; es rebutgen accents, emoji i salts de línia. Cancel atura l’enviament; Disconnect o sortir de l’aplicació acaba la connexió. Reviseu el text parcial abans de tornar-ho a provar. L’escriptura física en PC i Mac encara no s’ha verificat.",
+      "Un iPhone no pot ser un teclat Bluetooth, així que escriu per Wi‑Fi. A l’ordinador, obriu l’app de dictat de Nessie i comenceu a vincular un telèfon. A l’iPhone, obriu Computer keyboard i trieu Scan pairing code o Enter code by hand: trieu l’ordinador, comproveu que l’empremta coincideix i escriviu-ne el codi de 6 xifres. Manteniu premuda la tecla gran per parlar, o toqueu per començar i torneu a tocar per acabar; el text va directament a l’app en primer pla de l’ordinador. Forget computer elimina la vinculació."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notes, diccionari i models",
+    "text": [
+      "A l’ordinador, Notes desa transcripcions del micròfon: atureu l’enregistrament i canvieu el nom o copieu la nota. Les notes es queden al dispositiu. Dictionary substitueix les grafies afegides per les paraules triades. A Settings → Models, seleccioneu les llengües, compareu les qualificacions mesurades, descarregueu un model compatible i trieu Use. Un guió indica que no hi ha mesura. El catàleg s’actualitza automàticament. Els telèfons ofereixen actualment el model en anglès."
+    ]
   }
 }

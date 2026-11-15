@@ -11,6 +11,9 @@ mod executor_companion;
 #[cfg(any(target_os = "macos", windows))]
 mod kelpie;
 mod local_inference;
+mod dictation;
+#[path = "../../../native/dictation/desktop/mod.rs"]
+mod dictation_native;
 mod native_i18n;
 mod owned_window;
 mod shell;
@@ -90,7 +93,12 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(executor_companion::ExecutorCompanionState::default())
         .manage(local_inference::LocalInferenceState::default())
+        .manage(dictation_native::NativeDictation::default())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .register_uri_scheme_protocol("dictation", dictation_native::protocol)
         .invoke_handler(tauri::generate_handler![
+            dictation::desktop_dictation,
+            dictation_native::dictation_local,
             executor_companion::executor_companion_forget,
             executor_companion::executor_companion_open_menu_bar_app,
             executor_companion::executor_companion_pair,
@@ -122,6 +130,7 @@ pub fn run() {
             direct_updater::desktop_direct_update_remind,
         ])
         .setup(move |app| {
+            dictation_native::initialize(app.handle());
             #[cfg(windows)]
             app.manage(window_icons::WindowIcons::load()?);
 

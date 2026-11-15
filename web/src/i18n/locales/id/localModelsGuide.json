@@ -203,5 +203,39 @@
       "Pilihan model berlaku untuk agen pribadi Anda yang sudah memakai koneksi ini, termasuk pilihan Personal Assistant dan Designer Anda. Jika sebuah tugas sedang memakai koneksi, tunggu sampai selesai lalu pilih lagi. Koneksi tanpa pilihan model tetap menggunakan pilihan per agen yang sudah ada.",
       "Kontrol model yang sama juga ada di <strong>Admin</strong> › <strong>Komputer</strong>: buka komputer dan paket ChatGPT-nya. Kredensial akun Anda dan permintaan ke OpenAI tetap berada di Nessie Computer saat Anda mengubah model di Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dikte bahasa Inggris lokal",
+    "text": [
+      "Di aplikasi native Nessie, buka Admin → Model AI → Suara dan audio, lalu unduh model bahasa Inggris gratis. Aplikasi menampilkan ukuran unduhan. Ucapan diproses di perangkat Anda tanpa biaya penggunaan.",
+      "Ketuk mikrofon untuk mendikte. Unduhan terus berjalan setelah jendela ditutup selama Nessie masih terbuka. Di Mac dan Windows, aplikasi lain di komputer dapat memakai dikte lokal tanpa pengaturan: aplikasi membaca alamat dan kunci akses dari file yang hanya dapat dibuka oleh akun Anda. Matikan berbagi atau buat kunci baru di Aplikasi lain pada Suara dan audio.",
+      "Buka dikte dan riwayat untuk merekam atau menyalin teks tersimpan. Di ponsel, ikuti pengaturan papan ketik. Di perangkat Apple, riwayat disinkronkan melalui iCloud jika tersedia; aplikasi menampilkan statusnya. Penghapusan juga disinkronkan. Audio tidak pernah disinkronkan.",
+      "Di komputer, buka jendela dikte dari Suara dan audio. Telusuri riwayat dan klik transkrip untuk menyalinnya. Buka pengaturan di bilah samping untuk mengubah pintasan, penyimpanan riwayat, atau berbagi dengan aplikasi lain.",
+      "Untuk mengetik di komputer dari ponsel, buka Pengaturan → Ponsel di jendela dikte lalu aktifkan Ponsel sebagai keyboard. Pilih Tampilkan kode pemasangan dan pindai dengan Nessie Dictation di ponsel pada jaringan yang sama, atau masukkan kode enam digit dan pastikan ponsel menampilkan sidik jari yang sama. Setiap kode berlaku sekali, selama dua menit. Teks yang Anda ketik di ponsel muncul di aplikasi yang sedang Anda pakai; di Mac, izinkan aplikasi terlebih dahulu di Aksesibilitas. Anda juga dapat menghapus ponsel di sana.",
+      "Di iOS, tambahkan Nessie Dictation di Pengaturan → Umum → Papan Ketik → Papan Ketik dan izinkan akses penuh untuk transfer teks lokal. Rekam di Nessie, kembali dan ketuk teks dalam dua menit, meskipun riwayat nonaktif. Tidak ada yang disalin otomatis. Mengetik tetap berfungsi tanpa akses penuh; kolom kata sandi memakai papan ketik Apple.",
+      "Untuk mendikte tanpa membuka Nessie setiap kali, aktifkan mikrofon papan ketik selama lima menit di pengaturan papan ketik, lalu kembali ke kolom teks. Rekam, selesaikan, dan batalkan dari papan ketik. Matikan mikrofon dari salah satu layar. Audio di antara dikte langsung dibuang; batas waktu, interupsi, dan penguncian layar menghentikan mikrofon.",
+      "Jika koneksi terputus atau aplikasi ditutup, unduhan model dilanjutkan dari titik terakhirnya saat Nessie dibuka lagi. File yang sudah selesai diperiksa sebelum digunakan.",
+      "Di Android, aktifkan Nessie Dictation di setelan keyboard ponsel dan beralihlah ke keyboard itu di kolom teks mana pun. Ketuk Diktekan, bicaralah, lalu ketuk Hentikan dan sisipkan: ucapan Anda ditranskripsi di ponsel dan teksnya langsung masuk ke kolom tanpa membuka Nessie. Setiap dikte juga muncul di riwayat aplikasi, kecuali riwayat dinonaktifkan. Jika keyboard menampilkan Izinkan mikrofon atau Siapkan dikte, ketuk untuk menyelesaikannya di aplikasi. Kolom kata sandi tidak menampilkan dikte maupun teks tersimpan."
+    ]
+  },
+  "article": {
+    "caption": "Rekaman bahasa Inggris menjadi draf yang dapat diedit. Ini hanya ilustrasi; halaman ini tidak menggunakan mikrofon Anda.",
+    "limits": "Diktekan dalam bahasa Inggris hingga 55 detik sekali rekam. Diperlukan perangkat 64-bit dengan memori minimal 8 GB dan penyimpanan kosong 2 GB. Rekaman tetap di perangkat Anda. Saat teks dikirim, aturan percakapan yang biasa berlaku.",
+    "guide": "Siapkan dikte lokal",
+    "cta": "Unduh Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Keyboard untuk komputer",
+    "text": [
+      "Di Android, buka Nessie Dictation → Computer keyboard. Mulai keyboard, buat perangkat terlihat, lalu setujui penyandingan di pengaturan Bluetooth komputer. Pilih komputer tersebut di sini. Diktekan pratinjau, periksa, lalu pilih Type on computer.",
+      "Gunakan tata letak AS standar dengan Caps Lock nonaktif. Hanya ASCII yang dapat dicetak yang didukung; aksen, emoji, dan baris baru ditolak. Cancel menghentikan pengiriman; Disconnect atau keluar dari aplikasi mengakhiri koneksi. Periksa teks parsial sebelum mencoba lagi. Pengetikan fisik pada PC dan Mac belum diverifikasi.",
+      "iPhone tidak bisa menjadi keyboard Bluetooth, jadi iPhone mengetik melalui Wi‑Fi. Di komputer, buka aplikasi dikte Nessie dan mulai memasangkan ponsel. Di iPhone, buka Computer keyboard lalu pilih Scan pairing code atau Enter code by hand: pilih komputer, pastikan sidik jarinya cocok, lalu ketik kode 6 digitnya. Tahan tombol besar untuk berbicara, atau ketuk untuk mulai dan ketuk lagi untuk selesai; teks langsung masuk ke aplikasi yang sedang di depan pada komputer. Forget computer menghapus pemasangan."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Catatan, kamus, dan model",
+    "text": [
+      "Di komputer, Notes menyimpan transkrip mikrofon: hentikan perekaman, lalu ubah nama atau salin catatan. Catatan tetap di perangkat ini. Dictionary mengganti ejaan yang ditambahkan dengan kata pilihan Anda. Di Settings → Models, pilih bahasa, bandingkan nilai hasil pengukuran, unduh model yang kompatibel, lalu pilih Use. Tanda pisah berarti belum ada pengukuran. Katalog diperbarui otomatis. Ponsel saat ini menyediakan model bahasa Inggris."
+    ]
   }
 }

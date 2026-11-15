@@ -446,7 +446,8 @@ jobs:
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
-          scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs
+          scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
+          scripts/apple-dictation-profile.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
       # being called installable, and its agreement with the release workflow.

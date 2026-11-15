@@ -32,6 +32,7 @@ import {
 import { DashboardsGuidePage } from './dashboards-guide'
 import { DevelopmentPage } from './development'
 import { DevelopmentGuidePage } from './development-guide'
+import { DictationPage } from './dictation'
 import { DocsHomePage } from './docs-home'
 import { DocumentsPage } from './documents'
 import { DownloadPage } from './download'
@@ -184,6 +185,13 @@ export const pages: Page[] = [
     group: 'solutions',
     namespaces: ['localAi'],
     path: '/local-ai',
+  },
+  {
+    Component: DictationPage,
+    copy: pageMetaCopy('dictation'),
+    group: 'solutions',
+    namespaces: ['localModelsGuide'],
+    path: '/dictation',
   },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),

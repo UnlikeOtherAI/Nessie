@@ -203,5 +203,39 @@
       "Voľba modelu platí pre vaše súkromné agenty, ktoré už toto pripojenie používajú, vrátane vašich volieb pre Personal Assistant a Designer. Ak úloha pripojenie používa, počkajte, kým sa skončí, a vyberte znova. Pripojenie bez voľby modelu si ponechá existujúce voľby pre jednotlivých agentov.",
       "Rovnakú kontrolu modelu nájdete v <strong>Admin</strong> › <strong>Počítače</strong>: otvorte počítač a jeho plány ChatGPT. Vaše prihlasovacie údaje a žiadosti na OpenAI zostávajú v Nessie Computer, keď model zmeníte v Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Miestne diktovanie v angličtine",
+    "text": [
+      "V natívnej aplikácii Nessie otvorte Admin → Modely AI → Hlas a zvuk a stiahnite si bezplatný anglický model. Aplikácia zobrazuje veľkosť sťahovania. Reč sa spracúva na vašom zariadení bez poplatkov za používanie.",
+      "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžu miestne diktovanie používať ďalšie aplikácie v počítači bez nastavovania: adresu a prístupový kľúč si prečítajú zo súboru, ktorý môže otvoriť len váš účet. Zdieľanie vypnete alebo nový kľúč vytvoríte v časti Ďalšie aplikácie na karte Hlas a zvuk.",
+      "Otvorte diktovanie a históriu, kde môžete nahrávať alebo kopírovať uložený text. Na telefóne postupujte podľa nastavenia klávesnice. Na zariadeniach Apple sa história synchronizuje cez iCloud, keď je dostupný; aplikácia zobrazuje stav. Synchronizuje sa aj mazanie. Zvuk sa nikdy nesynchronizuje.",
+      "Na počítači otvorte okno diktovania z karty Hlas a zvuk. V histórii môžete vyhľadávať a kliknutím prepis skopírovať. Nastavenia v bočnom paneli umožňujú zmeniť skratku, ukladanie histórie a zdieľanie s ďalšími aplikáciami.",
+      "Ak chcete písať do počítača z telefónu, otvorte v okne diktovania Nastavenia → Telefón a zapnite Telefón ako klávesnica. Zvoľte Zobraziť párovací kód a naskenujte ho aplikáciou Nessie Dictation v telefóne v tej istej sieti, alebo zadajte šesťmiestny kód a skontrolujte, či telefón ukazuje rovnaký odtlačok. Každý kód platí raz, dve minúty. Text napísaný v telefóne sa zobrazí v aplikácii, ktorú práve používate; na Macu najprv povoľte aplikáciu v časti Prístupnosť. Tam telefón aj odstránite.",
+      "Na iOS pridajte Nessie Dictation v Nastavenia → Všeobecné → Klávesnica → Klávesnice a povoľte úplný prístup na miestny prenos textu. Nahrajte diktát v Nessie, vráťte sa a do dvoch minút klepnite na text, aj keď je história vypnutá. Nič sa automaticky nekopíruje. Písanie funguje bez úplného prístupu; polia hesiel používajú klávesnicu Apple.",
+      "Ak chcete diktovať bez opakovaného otvárania Nessie, zapnite v nastavení klávesnice mikrofón na päť minút a vráťte sa do textového poľa. Nahrávajte, dokončujte a rušte diktovanie na klávesnici. Mikrofón vypnete na oboch obrazovkách. Zvuk medzi diktovaním sa zahadzuje; vypršanie času, prerušenie alebo zamknutie obrazovky mikrofón vypne.",
+      "Keď sa spojenie preruší alebo sa aplikácia zatvorí, sťahovanie modelu po ďalšom otvorení Nessie pokračuje tam, kde skončilo. Dokončené súbory sa pred použitím overia.",
+      "V Androide zapnite Nessie Dictation v nastaveniach klávesnice telefónu a prepnite sa na ňu v ľubovoľnom textovom poli. Ťuknite na Diktovať, hovorte a potom ťuknite na Zastaviť a vložiť: reč sa prepíše priamo v telefóne a text sa vloží do poľa bez otvorenia Nessie. Každý diktát sa zobrazí aj v histórii aplikácie, pokiaľ históriu nemáte vypnutú. Ak klávesnica zobrazí Povoliť mikrofón alebo Nastaviť diktovanie, ťuknite naň a dokončite nastavenie v aplikácii. V poliach pre heslá sa diktovanie ani uložené texty nezobrazujú."
+    ]
+  },
+  "article": {
+    "caption": "Z anglickej nahrávky vznikne upraviteľný návrh. Ide len o ukážku; táto stránka nepoužíva váš mikrofón.",
+    "limits": "Diktujte po anglicky až 55 sekúnd naraz. Potrebujete 64-bitové zariadenie s aspoň 8 GB pamäte a 2 GB voľného úložiska. Nahrávka zostáva vo vašom zariadení. Po odoslaní textu platia bežné pravidlá konverzácie.",
+    "guide": "Nastaviť miestne diktovanie",
+    "cta": "Stiahnuť Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Klávesnica pre počítač",
+    "text": [
+      "Na Androide otvorte Nessie Dictation → Computer keyboard. Spustite klávesnicu, zviditeľnite zariadenie a potvrďte spárovanie v nastaveniach Bluetooth počítača. Tu vyberte tento počítač. Nadiktujte náhľad, skontrolujte ho a zvoľte Type on computer.",
+      "Použite štandardné americké rozloženie a vypnite Caps Lock. Podporované sú len tlačiteľné znaky ASCII; diakritika, emoji a nové riadky sa odmietnu. Cancel zastaví odosielanie; Disconnect alebo opustenie aplikácie ukončí pripojenie. Pred opakovaním skontrolujte čiastočný text. Fyzické písanie na PC a Macu zatiaľ nie je overené.",
+      "iPhone nemôže byť klávesnicou Bluetooth, preto píše cez Wi‑Fi. Na počítači otvorte diktovaciu aplikáciu Nessie a začnite párovať telefón. Na iPhone otvorte Computer keyboard a zvoľte Scan pairing code alebo Enter code by hand: vyberte počítač, skontrolujte, či odtlačok súhlasí, a zadajte jeho 6-miestny kód. Podržaním veľkého klávesu hovoríte, alebo ťuknutím začnete a ďalším ťuknutím skončíte; text ide priamo do aplikácie v popredí na počítači. Forget computer párovanie odstráni."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Poznámky, slovník a modely",
+    "text": [
+      "Na počítači Notes ukladá prepisy z mikrofónu: zastavte nahrávanie a potom poznámku premenujte alebo skopírujte. Poznámky zostávajú na zariadení. Dictionary nahrádza pridané podoby slov zvolenými slovami. V Settings → Models vyberte jazyky, porovnajte namerané známky, stiahnite kompatibilný model a vyberte Use. Pomlčka znamená chýbajúce meranie. Katalóg sa aktualizuje automaticky. Telefóny zatiaľ ponúkajú anglický model."
+    ]
   }
 }

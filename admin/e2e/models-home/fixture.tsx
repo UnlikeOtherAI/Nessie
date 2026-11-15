@@ -1,3 +1,4 @@
+import { DictationComposerFixture, installDictationFixture } from './dictation-fixture'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -10,6 +11,8 @@ import {
   ModelProfilesScreen, type ProfileModelOption, type ProfileRow,
 } from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { ModelsHome } from '../../src/components/features/inference-models/home/ModelsHome'
+import { useModelsTab } from '../../src/components/features/inference-models/home/ModelsTabs'
+import { VoiceAudioHome } from '../../src/components/features/inference-models/home/VoiceAudioHome'
 import type {
   ModelsHomeData, ModelsScope, OwnComputersPolicy, ResidencyPolicy,
 } from '../../src/components/features/inference-models/home/models-home-model'
@@ -180,6 +183,7 @@ const PlanFixture = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) => {
 }
 
 const Fixture = () => {
+  const [modelsTab] = useModelsTab()
   const location = useLocation()
   const navigate = useNavigate()
   const params = new URLSearchParams(location.search)
@@ -223,7 +227,7 @@ const Fixture = () => {
     />
   )
 
-  const main = page === 'plan' ? (
+  const main = page === 'dictation' ? <DictationComposerFixture /> : page === 'plan' ? (
     <PlanFixture {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })} />
   ) : page === 'profiles' ? (
     <ModelProfilesScreen
@@ -237,7 +241,7 @@ const Fixture = () => {
       profiles={profilesFor(params.get('state') === 'first')}
     />
   ) : (
-    <ModelsHome
+    modelsTab === 'audio' ? <VoiceAudioHome /> : <ModelsHome
       data={data}
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
       onOwnComputersChange={(enabled) => setPolicy((current) =>
@@ -291,6 +295,7 @@ const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } 
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('AI models fixture root is missing.')
 document.documentElement.dataset.theme = new URLSearchParams(window.location.search).get('theme') ?? 'nessie'
+installDictationFixture()
 void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>

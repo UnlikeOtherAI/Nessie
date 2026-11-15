@@ -203,5 +203,39 @@
       "The model choice applies to your private agents already using this connection, including your own Personal Assistant and Designer choices. If a task is using the connection, wait for it to finish and choose again. A connection without a model choice keeps its existing per-agent choices.",
       "You can reach the same model control from <strong>Admin</strong> › <strong>Computers</strong>: open the computer and its ChatGPT plans. Your account credentials and OpenAI requests remain on Nessie Computer when you change the model in Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Local English dictation",
+    "text": [
+      "In the native Nessie app, open Admin → AI models → Voice and audio and download the free English model. The app shows the download size. Speech is processed on your device without usage fees.",
+      "Press the microphone to dictate. Closing the popup does not stop the download while Nessie is open. On Mac and Windows, other apps on your computer can use local dictation without setup: they read its address and access key from a file only your account can open. Turn sharing off or make a new key under Other apps in Voice and audio.",
+      "Open dictation and history to record or copy saved text. On phones, follow Keyboard setup. On Apple devices, history syncs through iCloud when available; the app shows its status. Deletions sync too. Audio is never synced.",
+      "On desktop, open the dictation window from Voice and audio. Search your history and click any transcript to copy it. Open Settings in the sidebar to change the shortcut, history retention or sharing with other apps.",
+      "To type on your computer from your phone, open Settings → Phone in the dictation window and turn on Phone as keyboard. Choose Show pairing code and scan it with Nessie Dictation on a phone on the same network, or enter the six-digit code and check that the phone shows the same fingerprint. Each code works once, for two minutes. Text you type on the phone appears in the app you are using; on a Mac, first allow the app under Accessibility. Remove a phone in the same place.",
+      "On iOS, add Nessie Dictation in Settings → General → Keyboard → Keyboards and allow Full Access for local text transfer. Record in Nessie, return and tap the text within two minutes, even with history off. Nothing is copied automatically. Typing works without Full Access; password fields use Apple’s keyboard.",
+      "For dictation without reopening Nessie each time, activate the five-minute keyboard microphone in Keyboard setup, then return to your text field. Record, finish and cancel on the keyboard. Turn off the microphone from either screen. Idle audio is discarded; expiry, interruptions and screen locking stop the microphone.",
+      "If the connection drops or the app closes, the model download continues from where it stopped when Nessie is open again. The finished files are checked before use.",
+      "On Android, turn on Nessie Dictation in your phone’s keyboard settings and switch to it in any text field. Tap Dictate, speak, then tap Stop and insert: your speech is transcribed on the phone and the text goes straight into the field, without opening Nessie. Each dictation also appears in the app’s history unless history is off. If the keyboard shows Allow microphone or Set up dictation, tap it to finish in the app. Password fields show no dictation or saved text."
+    ]
+  },
+  "article": {
+    "caption": "An English recording becomes an editable draft. Illustration only; this page does not use your microphone.",
+    "limits": "Dictate in English for up to 55 seconds at a time. You need a 64-bit device with at least 8 GB of memory and 2 GB of free storage. The recording stays on your device. When you send the text, the conversation’s normal rules apply.",
+    "guide": "Set up local dictation",
+    "cta": "Download Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Computer keyboard",
+    "text": [
+      "Open Nessie Dictation → Computer keyboard on Android. Start the keyboard, make the device visible and approve pairing in the computer’s Bluetooth settings. Choose that computer here. Dictate a preview, review it and choose Type on computer.",
+      "Use standard US layout with Caps Lock off. Only printable ASCII is supported; accents, emoji and line breaks are rejected. Cancel stops sending; Disconnect or leaving the app ends the connection. Check any partial text before retrying. Physical PC and Mac typing remains unverified.",
+      "An iPhone cannot be a Bluetooth keyboard, so it types over Wi‑Fi instead. On the computer, open the Nessie dictation app and start pairing a phone. On the iPhone, open Computer keyboard and choose Scan pairing code, or Enter code by hand: pick the computer, check that its fingerprint matches and type its 6-digit code. Hold the large key to talk, or tap to start and tap again to finish; the text goes straight to the app in front on the computer. Forget computer removes the pairing."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notes, dictionary and models",
+    "text": [
+      "On desktop, Notes saves microphone transcripts: stop recording, then rename or copy the note. Notes stay on this device. Dictionary replaces the spellings you add with your chosen words. In Settings → Models, select your languages, compare measured grades, download a compatible model and choose Use. A dash means no measurement. The catalogue updates automatically. Phones currently offer the English model."
+    ]
   }
 }

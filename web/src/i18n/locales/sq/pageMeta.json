@@ -217,6 +217,11 @@
       "title": "Shkarko Nessie",
       "summary": "Aplikacioni Nessie për Mac dhe Windows, dhe Nessie Computer, që lejon agjentët tuaj të punojnë në një kompjuter që zgjidhni ju."
     },
+    "dictation": {
+      "title": "Diktim falas në anglisht",
+      "summary": "Diktoni një draft, kontrolloni tekstin dhe dërgojeni kur të jeni gati. Pa tarifë për minutë.",
+      "navLabel": "Diktim falas në anglisht"
+    },
     "billingGuide": {
       "navLabel": "Kredite dhe faturim",
       "title": "Kredite dhe faturim",
