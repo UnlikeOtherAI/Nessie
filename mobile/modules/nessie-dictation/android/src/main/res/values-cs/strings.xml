@@ -1,1 +1,22 @@
-<resources><string name="nessie_keyboard">Nessie Dictation</string><string name="nessie_dictate">Diktovat v Nessie</string><string name="nessie_open">Nejprve otevřete aplikaci a nahrajte diktát.</string><string name="nessie_history_off">Historie je vypnutá. Nahrajte diktát v aplikaci, vraťte se do textového pole a zvolte Vložit. Klávesnice neuchovává přepis, na který by šlo klepnout.</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nessie_keyboard">Nessie Dictation</string>
+  <string name="nessie_dictate">Diktovat</string>
+  <string name="nessie_stop">Zastavit a vložit</string>
+  <string name="nessie_cancel">Zrušit</string>
+  <string name="nessie_listening">Poslouchám. Až skončíte, klepněte na Zastavit a vložit.</string>
+  <string name="nessie_level">Hlasitost mikrofonu</string>
+  <string name="nessie_transcribing">Přepisuji…</string>
+  <string name="nessie_setup">Nastavit diktování</string>
+  <string name="nessie_setup_hint">Nejprve v aplikaci Nessie stáhněte anglický model a zapněte diktování.</string>
+  <string name="nessie_microphone">Povolit mikrofon</string>
+  <string name="nessie_microphone_hint">Mikrofon povolíte v aplikaci. Klávesnice o něj požádat nemůže.</string>
+  <string name="nessie_microphone_busy">Mikrofon už se používá. Dokončete druhé nahrávání a zkuste to znovu.</string>
+  <string name="nessie_unavailable">Diktování není připravené. Zkontrolujte model v aplikaci a zkuste to znovu.</string>
+  <string name="nessie_failed">Diktování se nepovedlo. Zkuste to znovu.</string>
+  <string name="nessie_open">Jednou otevřete aplikaci a dokončete nastavení diktování.</string>
+  <string name="nessie_history_off">Historie je vypnutá. Diktáty se vloží, ale neuloží.</string>
+  <string name="nessie_space">Mezera</string>
+  <string name="nessie_delete">Smazat</string>
+  <string name="nessie_next_keyboard">Další klávesnice</string>
+</resources>
