@@ -33,7 +33,8 @@
       "Pod <strong>Postavite ga na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite red u svoj sajt, odmah pre zatvarajuće oznake body."
     ],
     "after": [
-      "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata."
+      "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
+      "У одељку <strong>Show on</strong> изаберите мобилни телефон, таблет и/или рачунар. На почетку су изабране све три опције; поништите све изборе да бисте свуда сакрили ћаскање. Одлучује ширина прегледача: телефон испод 768 px, таблет 768–1023 px, рачунар од 1024 px. Преглед изгледа остаје видљив."
     ],
     "figure": {
       "alt": "Stranica za dizajn razgovora na sajtu, sa koracima levo i živim pregledom balončića i panela razgovora desno.",

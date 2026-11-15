@@ -33,7 +33,8 @@
       "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit."
     ],
     "after": [
-      "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve."
+      "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve.",
+      "Te <strong>Show on</strong>, zgjidhni telefon, tablet dhe/ose kompjuter. Fillimisht janë zgjedhur të tre; hiqni të gjitha shenjat për ta fshehur bisedën kudo. Zgjedhja varet nga gjerësia e shfletuesit: telefon nën 768 px, tablet 768–1023 px, kompjuter nga 1024 px. Pamja paraprake e dizajnit mbetet e dukshme."
     ],
     "figure": {
       "alt": "Faqja e hartimit të bisedës së faqes, me hapat në të majtë dhe një pamje të drejtpërdrejtë të flluskës dhe panelit të bisedës në të djathtë.",

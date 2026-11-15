@@ -33,7 +33,8 @@
       "V časti <strong>Umiestnite to na svoju webovú stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte riadok na svoju stránku tesne pred uzatvárajúcu značku body."
     ],
     "after": [
-      "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients."
+      "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients.",
+      "V časti <strong>Show on</strong> vyberte mobil, tablet alebo počítač. Na začiatku sú vybrané všetky tri možnosti; zrušením všetkých skryjete chat všade. Rozhoduje šírka okna prehliadača: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhľad vzhľadu zostáva viditeľný."
     ],
     "figure": {
       "alt": "Stránka návrhu chatu na webe, s krokmi vľavo a živým náhľadom bubliny a panela chatu vpravo.",
