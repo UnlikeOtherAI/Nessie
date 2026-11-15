@@ -23,7 +23,8 @@
       "<strong>Menedżer projektu</strong> — organizuje tablice projektów i decyduje, którzy agenci obsługują zgłoszenia i w jaki sposób.",
       "<strong>Projektant pulpitów</strong> — buduje pulpity z twoich danych.",
       "<strong>CFO</strong> — odtwarza i prowadzi księgi firmy na podstawie jej prawdziwych zapisów, jako szkice lub w całości.",
-      "<strong>Projektant makiet</strong> — edytuje klikalne makiety."
+      "<strong>Projektant makiet</strong> — edytuje klikalne makiety.",
+      "<strong>App Release Agent</strong> — Przejmuje istniejący proces wydawania aplikacji lub pomaga go stworzyć. Otwórz rozmowę z listy wbudowanych agentów. Przy pierwszym użyciu wybierz samodzielne poprawki lub swoje ostateczne zatwierdzenie. Połącz potrzebne konta i komputery. Agent sprawdza informacje o wydaniu, zrzuty ekranu, opisy i zgodność API oraz przestrzega uzgodnionego harmonogramu i uprawnień publikacji. Po wygaśnięciu dostępu może być potrzebne ponowne logowanie."
     ]
   },
   "designer": {

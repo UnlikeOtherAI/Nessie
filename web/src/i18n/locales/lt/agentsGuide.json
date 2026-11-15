@@ -23,7 +23,8 @@
       "<strong>Projektų vadovas</strong> — tvarko projektų lentas ir nusprendžia, kurie agentai dirba su užduotimis ir kaip.",
       "<strong>Skydelių kūrėjas</strong> — kuria skydelius iš jūsų duomenų.",
       "<strong>Finansų direktorius (CFO)</strong> — iš tikrų įrašų atkuria ir tvarko įmonės apskaitą, kaip juodraščius arba visiškai.",
-      "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus."
+      "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus.",
+      "<strong>App Release Agent</strong> — Perima esamą programėlių leidimo procesą arba padeda jį sukurti. Atverkite pokalbį integruotų agentų sąraše. Pirmą kartą pasirinkite savarankiškus taisymus arba galutinį jūsų patvirtinimą. Prijunkite reikiamas paskyras ir kompiuterius. Agentas tikrina leidimo pastabas, ekrano kopijas, aprašus ir API suderinamumą, laikosi sutarto tvarkaraščio ir publikavimo leidimų. Pasibaigus prieigai gali reikėti prisijungti iš naujo."
     ]
   },
   "designer": {

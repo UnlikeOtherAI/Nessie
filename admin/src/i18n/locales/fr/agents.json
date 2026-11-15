@@ -734,14 +734,16 @@
       "agentDesigner": "Concepteur d’agents",
       "dashboardDesigner": "Concepteur de tableaux de bord",
       "deliveryManager": "Responsable de livraison",
-      "cfo": "CFO"
+      "cfo": "CFO",
+      "appReleaseAgent": "Agent de publication d’applications"
     },
     "roles": {
       "personalAssistant": "Assistant",
       "agentDesigner": "Concepteur d’agents",
       "dashboardDesigner": "Concepteur de tableaux de bord",
       "deliveryManager": "Responsable de livraison",
-      "cfo": "Comptabilité et finances"
+      "cfo": "Comptabilité et finances",
+      "appReleaseAgent": "Gestion des publications d’applications"
     }
   },
   "overhaul": {

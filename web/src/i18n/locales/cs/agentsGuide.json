@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizuje nástěnky projektů a rozhoduje, které agenty a jak budou pracovat na úkolech.",
       "<strong>Dashboard Designer</strong> — sestavuje dashboardy z vašich dat.",
       "<strong>CFO</strong> — z reálných záznamů firmy znovu sestavuje a průběžně vede její účetnictví, jako koncepty nebo v plném rozsahu.",
-      "<strong>Wireframe Designer</strong> — upravuje klikatelné wireframy."
+      "<strong>Wireframe Designer</strong> — upravuje klikatelné wireframy.",
+      "<strong>Agent pro vydávání aplikací</strong> — Převezme stávající postup vydávání aplikací nebo pomůže vytvořit nový. Otevřete jeho konverzaci v seznamu vestavěných agentů. Při prvním použití zvolte samostatné opravy, nebo své konečné schválení. Připojte potřebné účty a počítače. Agent kontroluje poznámky k vydání, snímky obrazovky, popisy a kompatibilitu API a dodržuje dohodnutý plán a oprávnění k publikování. Po vypršení přístupu může být nutné znovu se přihlásit."
     ]
   },
   "designer": {

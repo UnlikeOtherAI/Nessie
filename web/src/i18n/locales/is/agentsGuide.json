@@ -23,7 +23,8 @@
       "<strong>Verkefnastjóri</strong> — skipuleggur verkefnaborð og ákveður hvaða umboðsmenn vinna verkmiða og hvernig.",
       "<strong>Mælaborðshönnuður</strong> — smíðar mælaborð úr gögnunum þínum.",
       "<strong>Fjármálastjóri</strong> — endurbyggir og heldur bókhaldi fyrirtækis við úr raunverulegum gögnum þess, sem drög eða í heild.",
-      "<strong>Vírramma-hönnuður</strong> — breytir smellanlegum vírrömmum."
+      "<strong>Vírramma-hönnuður</strong> — breytir smellanlegum vírrömmum.",
+      "<strong>App Release Agent</strong> — Tekur við núverandi útgáfuferli forrita eða hjálpar að setja slíkt upp. Opnaðu samtalið úr lista innbyggðra aðstoðara. Við fyrstu notkun velurðu sjálfstæðar lagfæringar eða endanlegt samþykki þitt. Tengdu nauðsynlega reikninga og tölvur. Aðstoðarinn yfirfer útgáfuupplýsingar, skjámyndir, lýsingar og API-samhæfni og fylgir samþykktri áætlun og útgáfuheimildum. Ef aðgangur rennur út gæti þurft að skrá sig inn aftur."
     ]
   },
   "designer": {

@@ -23,7 +23,8 @@
       "<strong>Maniġer tal-Proġett</strong> — jorganizza bordijiet tal-proġetti u jiddeċiedi liema aġenti jaħdmu fuq biljetti u kif.",
       "<strong>Disinjatur tad-dashboards</strong> — jibni dashboards mid-dejta tiegħek.",
       "<strong>CFO</strong> — jerġa’ jibni u jżomm il-kotba ta’ kumpanija minn ir-rekords reali tagħha, bħala abbozzi jew b’mod sħiħ.",
-      "<strong>Disinjatur tal-wireframes</strong> — jeditja wireframes li jistgħu jiġu kklikkjati."
+      "<strong>Disinjatur tal-wireframes</strong> — jeditja wireframes li jistgħu jiġu kklikkjati.",
+      "<strong>App Release Agent</strong> — Jieħu f’idejh proċess eżistenti ta’ rilaxx tal-apps jew jgħin biex jinħoloq wieħed. Iftaħ il-konversazzjoni mil-lista tal-aġenti integrati. Mal-ewwel użu, agħżel korrezzjonijiet awtonomi jew l-approvazzjoni finali tiegħek. Qabbad il-kontijiet u l-kompjuters meħtieġa. L-aġent jiċċekkja n-noti tar-rilaxx, il-qbid tal-iskrin, id-deskrizzjonijiet u l-kompatibbiltà tal-API u jsegwi l-iskeda u l-permessi miftiehma. Jista’ jkun meħtieġ li terġa’ tidħol jekk l-aċċess jiskadi."
     ]
   },
   "designer": {

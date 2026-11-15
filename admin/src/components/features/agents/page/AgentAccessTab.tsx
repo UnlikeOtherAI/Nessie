@@ -120,7 +120,8 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   const diagnosticCapability = useAccessCheckCapability()
   const canCheckAccess = diagnosticCapability.data?.allowed === true && !diagnosticCapability.isError
   const [checkOpen, setCheckOpen] = useState(false)
-  const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
+  const hasCapabilityGrants = !builtIn
+    || ['dashboard-designer', 'cfo', 'app-release-agent'].includes(agent.systemSlug ?? '')
   return (
     <PageBody>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
