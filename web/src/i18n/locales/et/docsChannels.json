@@ -33,7 +33,8 @@
       "Jaotises <strong>Pane see oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida oma lehele, vahetult enne sulgevat body-silti."
     ],
     "after": [
-      "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti."
+      "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti.",
+      "Valige jaotises <strong>Show on</strong> mobiil, tahvelarvuti ja/või arvuti. Alguses on valitud kõik kolm; kõigi valikute tühistamisel peidetakse vestlus kõikjal. Valik sõltub brauseri laiusest: mobiil alla 768 px, tahvelarvuti 768–1023 px, arvuti alates 1024 px. Kujunduse eelvaade jääb nähtavaks."
     ],
     "figure": {
       "alt": "Veebivestluse kujunduslehel sammud vasakul ja vestlusmulli ning paneeli elav eelvaade paremal.",

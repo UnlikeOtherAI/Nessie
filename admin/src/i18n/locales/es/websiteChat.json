@@ -100,7 +100,15 @@
       "it": "Italiano",
       "es": "Español"
     },
-    "emojiHint": "o un emoji"
+    "emojiHint": "o un emoji",
+    "devices": "Mostrar en",
+    "devicesHelp": "Elige los tamaños de pantalla en los que aparece el chat. Desmarca las tres opciones para ocultarlo en todas partes.",
+    "device": {
+      "mobile": "Móvil",
+      "tablet": "Tableta",
+      "desktop": "Ordenador"
+    },
+    "devicesHidden": "El chat está oculto en todos los tamaños de pantalla. Puedes seguir viendo la vista previa y editándolo."
   },
   "intake": {
     "title": "Antes de que escriban",

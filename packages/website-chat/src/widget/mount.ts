@@ -6,6 +6,7 @@ import type {
 } from '@nessie/schemas'
 import type { WebsiteChatHandle, WebsiteChatMountOptions, WebsiteChatWidgetEvent } from '../index.js'
 import { createContext, type RenderContext } from './context.js'
+import { websiteChatDevice } from './device.js'
 import { createMemory, randomId } from './memory.js'
 import { createPoller, isConversationGone } from './poller.js'
 import { previewState } from './preview.js'
@@ -37,6 +38,8 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
   let availabilityOverride: WebsiteChatAvailability | null = null
   let clientId: string | null = null
   let destroyed = false
+  let visible = false
+  let resumeStarted = false
 
   const emit = (event: WebsiteChatWidgetEvent): void => options.onEvent?.(event)
 
@@ -82,7 +85,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
 
   const poller = createPoller({
     transport,
-    isOpen: () => state.open,
+    isOpen: () => visible && state.open,
     onEvents: (events: WebsiteChatEvent[]) => {
       const wasOpen = state.open
       for (const event of events) dispatch({ type: 'event', event })
@@ -107,7 +110,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
 
   /** Polls the conversation on screen, when there is one still open, from where its copy ends. */
   const watch = (): void => {
-    if (state.conversation && state.stage !== 'resolved') poller.watch(state.conversation, state.cursor)
+    if (visible && state.conversation && state.stage !== 'resolved') poller.watch(state.conversation, state.cursor)
     else poller.stop()
   }
 
@@ -118,7 +121,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
   }
 
   const openPanel = (): void => {
-    if (state.open) return
+    if (!visible || state.open) return
     dispatch({ type: 'open' })
     poller.wake()
     focusComposer()
@@ -278,6 +281,29 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     }
   }
 
+  /** The design preview stays visible; device choices control the installed chat. */
+  const syncDeviceVisibility = (): void => {
+    const next = options.placement === 'container'
+      || ctx.config.appearance.devices.includes(websiteChatDevice(doc.defaultView?.innerWidth ?? 1024))
+    if (next === visible) return
+    visible = next
+    shell.host.style.display = visible ? 'block' : 'none'
+    shell.host.inert = !visible
+    if (!visible) {
+      if (state.open) {
+        dispatch({ type: 'close' })
+        emit({ type: 'closed' })
+      }
+      poller.stop()
+      return
+    }
+    if (!resumeStarted) {
+      resumeStarted = true
+      void resume()
+    }
+    watch()
+  }
+
   shell.bubble.addEventListener('click', () => (state.open ? closePanel() : openPanel()))
   shell.panel.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return
@@ -294,14 +320,18 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     // A rebuilt panel starts empty; the conversation it held is drawn again from the state.
     sync(null)
     dispatch({ type: 'availability', availability: availabilityOverride ?? config.availability })
+    syncDeviceVisibility()
   }
 
   applyAppearance(shell, ctx.config.appearance)
   renderBubble(shell, doc, ctx.config.appearance)
   build()
   sync(null)
+  shell.host.style.display = 'none'
+  shell.host.inert = true
   container.append(shell.host)
-  void resume()
+  syncDeviceVisibility()
+  if (options.placement === 'viewport') doc.defaultView?.addEventListener('resize', syncDeviceVisibility)
 
   return {
     open: openPanel,
@@ -314,6 +344,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     },
     destroy: () => {
       destroyed = true
+      doc.defaultView?.removeEventListener('resize', syncDeviceVisibility)
       poller.stop()
       shell.host.remove()
     },
