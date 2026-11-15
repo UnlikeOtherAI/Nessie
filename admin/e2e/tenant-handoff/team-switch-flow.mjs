@@ -6,7 +6,8 @@ import { APP, SOURCE_ORIGIN, SOURCE_URL, TARGET_ORIGIN, TARGET_URL, PROVIDER,
   SLOT_A, USER_A, TARGET, TARGET_LOCAL_ORG, TARGET_LOCAL_PROJECT, installTeamSwitchFixture } from './team-switch-fixture.mjs'
 
 export const TEAM_SWITCH_SCENARIOS = ['tenant-switch', 'tenant-switch-cancel', 'tenant-switch-refused',
-  'tenant-switch-no-membership', 'tenant-switch-hostgate', 'tenant-switch-address-null', 'tenant-switch-stale-lookup']
+  'tenant-switch-no-membership', 'tenant-switch-hostgate', 'tenant-switch-address-null', 'tenant-switch-stale-lookup',
+  'tenant-switch-address-outage', 'tenant-switch-handoff-outage']
 
 const waitForGate = async (gate, name) => {
   let timer
@@ -115,7 +116,7 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
     await assertSourceOpening()
     await shot('source-opening')
     fixture.gates.switch.finish.release()
-    if (scenario === 'tenant-switch-address-null') {
+    if (['tenant-switch-address-null', 'tenant-switch-address-outage', 'tenant-switch-handoff-outage'].includes(scenario)) {
       await page.getByRole('alert').waitFor()
       if (!before) {
         await page.locator('.entry-stage').waitFor({ state: 'detached' })
@@ -124,7 +125,9 @@ export const runTeamSwitchFlow = async (browser, scenario, width, output) => {
       }
       await shot('source-address-unavailable')
       await assertSource()
-      assert.equal(fixture.counters.sourceHandoffs, 0)
+      if (!before) await page.getByRole('alert').filter({ hasText: scenario === 'tenant-switch-address-null'
+        ? 'This team is unavailable or your access has changed.' : 'Check your connection and refresh' }).waitFor()
+      assert.equal(fixture.counters.sourceHandoffs, scenario === 'tenant-switch-handoff-outage' ? 1 : 0)
       assert.equal(fixture.counters.authorizations, 0)
       assert.equal(fixture.counters.canonicalSwitches, 0)
       assert.equal(new URL(page.url()).origin, SOURCE_ORIGIN)

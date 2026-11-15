@@ -5,7 +5,8 @@ import { teamSwitchFailureMessage, type TeamSwitchTranslator } from './team-swit
 export type TeamSwitchRecoveryResult =
   // Proof of the target team is missing or no longer renewable — the
   // caller must re-enter SSO for the exact target. The current session is
-  // retained; reconcileSession is never consulted for this outcome.
+  // retained locally; server authority may already have ended it.
+  // reconcileSession is never consulted for this outcome.
   | { outcome: 'reauthorize' }
   | { outcome: 'switched' }
   | { message: string; outcome: 'failed' }
@@ -32,7 +33,7 @@ const matchesTeam = (current: Team | null, target: Team): boolean => Boolean(
 /**
  * Classify a team-switch failure before touching the session. Missing or
  * non-renewable target proof is a dedicated reauthorization outcome — the
- * current UI/session stays exactly as it is (a session must never be cleared
+ * current screen is retained without claiming server validity (never clear it
  * merely because the refresh cookie is absent). Anything ambiguous still
  * reconciles through the ordinary refresh funnel.
  */

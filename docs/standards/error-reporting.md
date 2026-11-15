@@ -128,3 +128,20 @@ regressed issues. Add uptime checks for the public entry points and alert on
 sustained API failures. Define a small number of actual journeys before measuring
 abandonment. Consider Sentry Session Replay separately for diagnosing confusing
 navigation; it is not enabled by this error-reporting change.
+
+## External sign-in launch failures
+
+The shared external-auth launcher records client-attempt-scoped stage breadcrumbs
+and one terminal failure message through Sentry Browser. Fields are limited to a
+random attempt ID, switch/reconcile/address/handoff/provider-launch stage, allowlisted code,
+bounded HTTP status, elapsed milliseconds, reason and source disposition. The
+original switch code/status survives into a launch failure. Disposition stays
+unknown unless a missing local launch credential, reconciliation with no session,
+or a definitive source-session refusal establishes that the source cannot carry
+the handoff. This does not assert revocation.
+Raw exceptions and messages, URLs and identity fields are never forwarded by
+this reporter. Reporting is synchronous and best effort; it adds no requests to
+the auth protocol. Expected interaction-required and cancellation failures do not
+produce an application error. Existing SDK HTTP reporting remains independent.
+No attempt identifier is added to network headers or authorize URLs, so correlation
+across server requests is outside this contract.
