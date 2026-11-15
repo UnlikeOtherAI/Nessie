@@ -13,6 +13,7 @@
     "title": "Mielőtt elkezdi",
     "steps": [
       "A teljes Nessie-példány szuperfelhasználója a <strong>Szuperfelhasználók → Felhőböngészők</strong> alatt állítja be a közös Browserbase-fiókot. Nincs szüksége API-kulcsra. Előre fizetett egyenlegét a <strong>Számlázás</strong> alatt találja. A böngészőidőt minden megkezdett perc után, a böngésző beállításaiban látható áron számlázzuk. A fix havi előfizetést a Nessie fizeti.",
+      "Ha a böngésző jelzi, hogy a számlázás rendezést igényel, válassza a <strong>Számlázás megnyitása</strong> lehetőséget, vagy forduljon szervezete rendszergazdájához.",
       "Kapcsolja be a <strong>Böngésző</strong> kapcsolót az ügynök <strong>Hozzáférés</strong> lapján. Ha ez nincs bekapcsolva, az ügynök soha nem nyit böngészőt.",
       "Jelentkezzen be egyszer azokba a fiókokba, amelyeket az ügynöknek használnia kell, ahogy a <signIn>Bejelentkezések és jelszavak</signIn> részben leírjuk."
     ]

@@ -13,6 +13,7 @@
     "title": "Pre nego što počnete",
     "steps": [
       "Суперкорисник целе Nessie инстанце подешава заједнички Browserbase налог у одељку <strong>Суперкорисници → Прегледачи у облаку</strong>. Не треба вам API кључ. Проверите унапред плаћени салдо у одељку <strong>Наплата</strong>. Време у прегледачу наплаћује се за сваки започети минут по цени приказаној у подешавањима прегледача. Nessie плаћа фиксну месечну претплату.",
+      "Ако прегледач јави да наплата захтева пажњу, изаберите <strong>Отвори наплату</strong> или се обратите администратору своје организације.",
       "Uključite <strong>Pregledač</strong> na kartici <strong>Pristup</strong> agenta. Agent bez njega nikada ne otvara pregledač.",
       "Jednom se prijavite na naloge koje agent treba da koristi, kao što je opisano pod <signIn>Prijave i lozinke</signIn>."
     ]

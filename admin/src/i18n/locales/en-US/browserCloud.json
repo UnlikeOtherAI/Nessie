@@ -222,7 +222,8 @@
     "billingSetupRequired": "Ask a Nessie instance superuser to review the browser tariff and billing connection in UnlikeOtherAI.",
     "billingAccessRequired": "Sign in again and check that you can access the selected team.",
     "insufficientCredits": "There are not enough prepaid credits for this browser. Add or request credits in Billing.",
-    "budgetExceeded": "A spending limit blocks this browser. Review the applicable budget in Billing."
+    "budgetExceeded": "A spending limit blocks this browser. Review the applicable budget in Billing.",
+    "billingPaymentRequired": "Billing needs attention before this browser can open. Open Billing or contact your organization administrator."
   },
   "recovery": {
     "status": {

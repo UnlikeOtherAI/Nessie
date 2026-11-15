@@ -9,6 +9,11 @@ test('browser refusals preserve the distinction between funds, budgets, operator
   const cases = [
     [402, 'BILLING_BROWSER_INSUFFICIENT_CREDITS', 'INSUFFICIENT_CREDITS'],
     [402, 'BUDGET_CREDITS_EXHAUSTED', 'BUDGET_EXCEEDED'],
+    [402, 'NESSIE_BILLING_SETUP_REQUIRED', 'BILLING_PAYMENT_REQUIRED'],
+    [402, 'BILLING_SEAT_PAYMENT_REQUIRED', 'BILLING_PAYMENT_REQUIRED'],
+    [503, 'BILLING_PAYMENT_METHOD_BINDING_UNPROVEN', 'BILLING_UNAVAILABLE'],
+    [503, 'NESSIE_BILLING_SETUP_REQUIRED', 'BILLING_UNAVAILABLE'],
+    [503, 'BILLING_SEAT_PAYMENT_REQUIRED', 'BILLING_UNAVAILABLE'],
     [503, 'BILLING_BROWSER_TARIFF_UNAVAILABLE', 'BILLING_SETUP_REQUIRED'],
     [403, 'BILLING_BROWSER_LIVE_CREDITS_REQUIRED', 'BILLING_SETUP_REQUIRED'],
     [403, 'BILLING_APP_KEY_PURPOSE_MISMATCH', 'BILLING_SETUP_REQUIRED'],
@@ -28,6 +33,7 @@ test('browser refusals preserve the distinction between funds, budgets, operator
       assert.ok(error instanceof CloudBrowserError)
       assert.equal(error.code, `CLOUD_BROWSER_${expected}`, `${status} ${code}`)
       assert.doesNotMatch(error.message, /Private upstream/)
+      if (expected === 'BILLING_PAYMENT_REQUIRED') assert.equal(error.status, 402)
       return true
     })
   }

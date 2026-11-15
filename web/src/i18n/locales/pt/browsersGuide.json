@@ -13,6 +13,7 @@
     "title": "Antes de começar",
     "steps": [
       "Um superutilizador de toda a instância Nessie configura a conta Browserbase partilhada em <strong>Superutilizadores → Navegadores na nuvem</strong>. Não precisa de uma chave API. Consulte o saldo pré-pago em <strong>Faturação</strong>. O tempo do navegador é cobrado por cada minuto iniciado ao preço apresentado nas definições do navegador. A Nessie paga a mensalidade fixa.",
+      "Se o navegador indicar que a faturação precisa de atenção, escolha <strong>Abrir faturação</strong> ou contacte o administrador da sua organização.",
       "Ative o <strong>Navegador</strong> no separador <strong>Acesso</strong> do agente. Um agente sem ele nunca abre um navegador.",
       "Inicie sessão uma vez nas contas que o agente deve usar, como descrito em <signIn>Inícios de sessão e palavras-passe</signIn>."
     ]

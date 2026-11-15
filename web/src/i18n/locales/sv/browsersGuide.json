@@ -13,6 +13,7 @@
     "title": "Innan du börjar",
     "steps": [
       "En superanvändare för hela Nessie-instansen ställer in det gemensamma Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Du behöver ingen API-nyckel. Se ditt förbetalda saldo under <strong>Fakturering</strong>. Webbläsartid debiteras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften.",
+      "Om webbläsaren meddelar att faktureringen behöver ses över väljer du <strong>Öppna fakturering</strong> eller kontaktar organisationens administratör.",
       "Slå på <strong>Browser</strong> på agentens flik <strong>Åtkomst</strong>. En agent utan det öppnar aldrig en webbläsare.",
       "Logga in en gång på de konton agenten ska använda, så som beskrivs under <signIn>Inloggningar och lösenord</signIn>."
     ]
