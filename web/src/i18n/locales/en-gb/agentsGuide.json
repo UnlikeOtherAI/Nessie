@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organises project boards and decides which agents work tickets and how.",
       "<strong>Dashboard Designer</strong> — builds dashboards from your data.",
       "<strong>CFO</strong> — rebuilds and keeps a company’s books from its real records, as drafts or in full.",
-      "<strong>Wireframe Designer</strong> — edits clickable wireframes."
+      "<strong>Wireframe Designer</strong> — edits clickable wireframes.",
+      "<strong>App Release Agent</strong> — Takes over an existing app release process or helps establish one. Open its conversation from the Built-in list. On first use, choose autonomous corrections or your final approval. Connect the required accounts and computers; the agent checks release notes, screenshots, descriptions and API compatibility, then follows the agreed schedule and publication permissions. Initial sign-in may be needed again if access expires."
     ]
   },
   "designer": {

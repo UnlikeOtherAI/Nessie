@@ -23,7 +23,8 @@
       "<strong>Projektový manažér</strong> — organizuje projektové nástenky a rozhoduje, ktorí agenti a ako spracúvajú tikety.",
       "<strong>Dizajnér dashboardov</strong> — zostavuje dashboardy z vašich dát.",
       "<strong>CFO</strong> — obnovuje a priebežne vedie účtovníctvo firmy z jej skutočných záznamov, ako koncepty alebo v plnom rozsahu.",
-      "<strong>Dizajnér wireframov</strong> — upravuje klikateľné wireframy."
+      "<strong>Dizajnér wireframov</strong> — upravuje klikateľné wireframy.",
+      "<strong>App Release Agent</strong> — Prevezme existujúci postup vydávania aplikácií alebo pomôže vytvoriť nový. Otvorte jeho konverzáciu v zozname vstavaných agentov. Pri prvom použití zvoľte samostatné opravy alebo svoje konečné schválenie. Pripojte potrebné účty a počítače. Agent kontroluje poznámky k vydaniu, snímky obrazovky, popisy a kompatibilitu API a dodržiava dohodnutý plán a oprávnenia na publikovanie. Po vypršaní prístupu môže byť potrebné opätovné prihlásenie."
     ]
   },
   "designer": {

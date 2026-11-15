@@ -23,7 +23,8 @@
       "<strong>Projektu vadītājs</strong> — organizē projektu dēļus un nosaka, kuri aģenti strādā pie uzdevumiem un kā.",
       "<strong>Informācijas paneļu dizainers</strong> — veido informācijas paneļus no jūsu datiem.",
       "<strong>Finanšu direktors (CFO)</strong> — no uzņēmuma reālajiem ierakstiem atjauno un uztur tā grāmatvedību, kā melnrakstus vai pilnībā.",
-      "<strong>Maketu dizainers</strong> — rediģē klikšķināmus maketus."
+      "<strong>Maketu dizainers</strong> — rediģē klikšķināmus maketus.",
+      "<strong>App Release Agent</strong> — Pārņem esošo lietotņu laidienu procesu vai palīdz izveidot jaunu. Atveriet sarunu iebūvēto aģentu sarakstā. Pirmajā reizē izvēlieties patstāvīgus labojumus vai savu galīgo apstiprinājumu. Pievienojiet vajadzīgos kontus un datorus. Aģents pārbauda laidiena piezīmes, ekrānuzņēmumus, aprakstus un API saderību un ievēro norunāto grafiku un publicēšanas atļaujas. Kad piekļuve beidzas, var būt jāpiesakās vēlreiz."
     ]
   },
   "designer": {

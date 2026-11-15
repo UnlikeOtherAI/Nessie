@@ -436,6 +436,15 @@ requires this checkout's native ACL helper and its adjacent test Node. Missing
 prerequisites must fail, never skip. Fixtures stay under `.artifacts/t03c/` and
 use generated identities and isolated homes. No personal provider runs.
 
+`test:executor-session-fixture --filter=@nessie/api --concurrency=1` checks
+failed setup cleanup and the signed HTTP custody routes without launching a
+native helper. Use the same dedicated database, timezone and encryption ring.
+An initialization refusal must restore the environment and close the fixture's
+HTTP server and database client before propagating the error. Otherwise the
+test process can retain those resources after reporting a failure and hold a
+CI shard until its job deadline. The focused task bounds each test file to two
+minutes and includes the route handler's MCP package build prerequisite.
+
 The source-only checkpoint is superseded by the
 [transport qualification report](../../reviews/2026-11-08-t03c-effect-transport-qualification.md).
 Development ACL checks do not establish protected launch custody: release Job

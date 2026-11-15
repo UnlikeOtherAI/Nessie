@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organiserar projekttavlor och bestämmer vilka agenter som arbetar med ärenden och hur.",
       "<strong>Dashboard Designer</strong> — bygger instrumentpaneler utifrån dina data.",
       "<strong>CFO</strong> — bygger upp och för ett företags bokföring från dess verkliga underlag, som utkast eller i sin helhet.",
-      "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes."
+      "<strong>Wireframe Designer</strong> — redigerar klickbara wireframes.",
+      "<strong>App Release Agent</strong> — Tar över en befintlig process för appreleaser eller hjälper till att skapa en. Öppna samtalet från listan över inbyggda agenter. Välj självständiga rättelser eller ditt slutliga godkännande vid första användningen. Anslut nödvändiga konton och datorer. Agenten kontrollerar versionsinformation, skärmbilder, beskrivningar och API-kompatibilitet och följer överenskommen tidsplan och publiceringsbehörighet. Utgången åtkomst kan kräva ny inloggning."
     ]
   },
   "designer": {

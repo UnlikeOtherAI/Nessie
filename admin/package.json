@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:app-release-agent": "node e2e/app-release-agent/run.mjs",
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",
     "test:e2e:sentry-webhooks": "node e2e/agent-triggers/sentry-run.mjs",
     "test:sentry-webhooks": "node --test --import tsx test/sentry-webhook-form.test.ts",

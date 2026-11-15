@@ -27,6 +27,7 @@ const channelId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const activeRunId = '77777777-7777-4777-8777-777777777777'
 const time = '2026-10-01T12:00:00.000Z'
 const persona = new URLSearchParams(location.search).get('persona') ?? 'personal-assistant'
+const appRelease = persona === 'app-release-agent'
 const detailMissing = new URLSearchParams(location.search).get('detail') === 'missing'
 const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
 let detailReadFailures = 0
@@ -321,15 +322,17 @@ const client = {
 
 const agent = {
   id: agentId,
-  name: persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
-  role: persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
+  name: appRelease ? 'App Release Agent' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
+  role: appRelease ? 'app release management' : persona === 'personal-assistant' ? 'Personal Assistant' : 'Agent Designer',
   status: 'idle',
   lastActivityAt: time,
   model: 'fixture-model',
   provider: 'openai',
   agentKind: persona === 'personal-assistant' ? 'personal_assistant' : 'shared',
-  systemSlug: persona === 'personal-assistant' || persona === 'admin' ? null : 'agent-designer',
+  systemSlug: appRelease ? 'app-release-agent'
+    : persona === 'personal-assistant' || persona === 'admin' ? null : 'agent-designer',
   systemManaged: persona !== 'admin',
+  dmAddressable: appRelease,
   ownerUserId: persona === 'admin' ? userId : null,
   surfacePolicy: persona === 'personal-assistant' ? 'dm_only' : 'channel_and_dm',
   todosEnabled: true,
@@ -383,6 +386,7 @@ createRoot(document.getElementById('root')!).render(
               <ToastProvider>
                 <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
                   <Routes>
+                    <Route path="/e2e/personal-todos/index.html" element={<AgentsPage />} />
                     <Route path="/admin/agents" element={<AgentsPage />} />
                     <Route path="/admin/agents/:agentId" element={<AgentDetailPage />} />
                     <Route path="/admin/agents/:agentId/todos/:todoId" element={<AgentTodoDetailPage />} />

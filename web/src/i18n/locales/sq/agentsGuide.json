@@ -23,7 +23,8 @@
       "<strong>Menaxheri i projektit</strong> — organizon tabelat e projekteve dhe vendos cilët agjentë punojnë biletat dhe si.",
       "<strong>Dizajnuesi i paneleve</strong> — ndërton panele nga të dhënat tuaja.",
       "<strong>CFO</strong> — rindërton dhe mban librat e një kompanie nga regjistrat e saj reale, si drafte ose plotësisht.",
-      "<strong>Dizajnuesi i wireframe-ve</strong> — redakton wireframe-e të klikueshme."
+      "<strong>Dizajnuesi i wireframe-ve</strong> — redakton wireframe-e të klikueshme.",
+      "<strong>App Release Agent</strong> — Merr përsipër procesin ekzistues të publikimit të aplikacioneve ose ndihmon të krijohet një i ri. Hapni bisedën nga lista e agjentëve të integruar. Në përdorimin e parë, zgjidhni korrigjime të pavarura ose miratimin tuaj përfundimtar. Lidhni llogaritë dhe kompjuterët e nevojshëm. Agjenti kontrollon shënimet e versionit, pamjet e ekranit, përshkrimet dhe përputhshmërinë e API-së dhe ndjek orarin e lejet e dakorduara. Nëse qasja skadon, mund të duhet të hyni sërish."
     ]
   },
   "designer": {
