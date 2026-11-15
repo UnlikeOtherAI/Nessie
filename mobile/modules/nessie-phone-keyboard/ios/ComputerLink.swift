@@ -37,7 +37,7 @@ actor ComputerLink {
             return ["status": "unreachable"]
         }
         guard (200...299).contains(response.status) else {
-            return ["status": (400...403).contains(response.status) ? "code" : "rejected"]
+            return ["status": (400...403).contains(response.status) || response.status == 429 ? "code" : "rejected"]
         }
         guard let body = response.json, let token = body["deviceToken"] as? String, !token.isEmpty,
               let confirmed = body["id"] as? String else { return ["status": "rejected"] }
