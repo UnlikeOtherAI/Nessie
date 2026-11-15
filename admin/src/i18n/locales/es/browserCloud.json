@@ -217,8 +217,12 @@
     "unreachable": "No se pudo acceder a Browserbase. Intenta abrir el navegador de nuevo.",
     "tryAgain": "Intentar de nuevo",
     "failed": "No se pudo abrir el navegador.",
-    "billingUnavailable": "No se pudo autorizar la facturación del navegador en la nube. Comprueba tus créditos o vuelve a intentarlo.",
-    "openBilling": "Abrir facturación"
+    "billingUnavailable": "La facturación del navegador en la nube no está disponible temporalmente. Inténtalo más tarde.",
+    "openBilling": "Abrir facturación",
+    "billingSetupRequired": "Pide a un superusuario de la instancia de Nessie que revise la tarifa del navegador y la conexión de facturación en UnlikeOtherAI.",
+    "billingAccessRequired": "Vuelve a iniciar sesión y comprueba que tienes acceso al equipo seleccionado.",
+    "insufficientCredits": "No hay suficientes créditos prepago para este navegador. Añade o solicita créditos en Facturación.",
+    "budgetExceeded": "Un límite de gasto bloquea este navegador. Revisa el presupuesto correspondiente en Facturación."
   },
   "recovery": {
     "status": {
@@ -315,7 +319,6 @@
   "platform": {
     "title": "Navegadores en la nube",
     "available": "Los navegadores en la nube están conectados.",
-    "unavailable": "Los navegadores en la nube no están disponibles. Pide a un superusuario de la instancia de Nessie que los configure.",
     "memberHelp": "Nessie proporciona el servicio de navegador y paga la cuota mensual fija del proveedor. Los accesos personales y del equipo a sitios web siguen separados.",
     "operatorHelp": "Configura Browserbase una sola vez para todos los usuarios de esta instalación de Nessie. Solo los superusuarios de la instancia pueden modificar esta conexión.",
     "keyHelp": "Introduce la clave de Browserbase para esta instalación.",
@@ -327,5 +330,13 @@
     "usageStatus": "{{running}} activos · {{pending}} pendientes de facturación · {{review}} requieren revisión",
     "billingHelp": "Configure la tarifa del proveedor en UnlikeOtherAI, en Nessie → Cloud browsers. Para iniciar un navegador de pago se necesitan una tarifa vigente y créditos prepagados.",
     "manageTariff": "Gestionar la tarifa del navegador en UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Los navegadores en la nube están conectados.",
+    "provider_setup_required": "Los navegadores en la nube no están disponibles. Pide a un superusuario de la instancia de Nessie que los configure.",
+    "provider_attention": "Pide a un superusuario de toda la instancia de Nessie que repare la conexión compartida de los navegadores.",
+    "billing_setup_required": "Pide a un superusuario de la instancia de Nessie que revise la tarifa del navegador y la conexión de facturación en UnlikeOtherAI.",
+    "billing_access_required": "Vuelve a iniciar sesión y comprueba que tienes acceso al equipo seleccionado.",
+    "billing_unavailable": "La facturación del navegador en la nube no está disponible temporalmente. Inténtalo más tarde."
   }
 }

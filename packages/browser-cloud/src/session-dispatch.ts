@@ -25,7 +25,8 @@ export const dispatchCloudBrowser = async (
   const now = () => deps.now?.() ?? new Date()
   try {
     if (!deps.billing || !admission.connection.projectId)
-      throw new Error('Cloud browser billing is unavailable.')
+      throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.BILLING_SETUP_REQUIRED,
+        'Ask a Nessie instance superuser to configure cloud browser billing.')
     client = await loadClient(deps, admission.connection)
     const maxDurationSeconds = Math.max(
       60,
@@ -161,7 +162,7 @@ export const dispatchCloudBrowser = async (
     if (error instanceof CloudBrowserError) throw error
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.BILLING_UNAVAILABLE,
-      'The browser could not start with prepaid billing. Check your credits in Billing or try again later.',
+      'The browser could not start. Try again later; any unresolved provider session must finish reconciling first.',
     )
   }
 }

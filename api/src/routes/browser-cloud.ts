@@ -42,7 +42,9 @@ export {
 const sendCloudBrowserError = (reply: FastifyReply, error: unknown): boolean => {
   if (!isCloudBrowserError(error)) return false
   const status =
-    error.code === 'CLOUD_BROWSER_BILLING_UNAVAILABLE' ? 503
+    error.code === 'CLOUD_BROWSER_BILLING_UNAVAILABLE' || error.code === 'CLOUD_BROWSER_BILLING_SETUP_REQUIRED' ? 503
+    : error.code === 'CLOUD_BROWSER_INSUFFICIENT_CREDITS' || error.code === 'CLOUD_BROWSER_BUDGET_EXCEEDED' ? 402
+    : error.code === 'CLOUD_BROWSER_BILLING_ACCESS_REQUIRED' ? 403
     : error.code === 'CLOUD_BROWSER_FORBIDDEN' ? 403
     : error.code === 'CLOUD_BROWSER_NO_CONNECTION' ? 404
     : error.code === 'CLOUD_BROWSER_AUTH_FAILED' ? 400

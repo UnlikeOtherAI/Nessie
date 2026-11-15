@@ -217,8 +217,12 @@
     "unreachable": "Browserbase est inaccessible. Réessayez d’ouvrir le navigateur.",
     "tryAgain": "Réessayer",
     "failed": "Impossible d’ouvrir le navigateur.",
-    "billingUnavailable": "La facturation du navigateur cloud n’a pas pu être autorisée. Vérifiez vos crédits ou réessayez.",
-    "openBilling": "Ouvrir la facturation"
+    "billingUnavailable": "La facturation du navigateur cloud est temporairement indisponible. Réessayez plus tard.",
+    "openBilling": "Ouvrir la facturation",
+    "billingSetupRequired": "Demandez à un superutilisateur de l’instance Nessie de vérifier le tarif du navigateur et la connexion de facturation dans UnlikeOtherAI.",
+    "billingAccessRequired": "Reconnectez-vous et vérifiez que vous avez accès à l’équipe sélectionnée.",
+    "insufficientCredits": "Les crédits prépayés sont insuffisants pour ce navigateur. Ajoutez ou demandez des crédits dans Facturation.",
+    "budgetExceeded": "Un plafond de dépenses bloque ce navigateur. Vérifiez le budget concerné dans Facturation."
   },
   "recovery": {
     "status": {
@@ -315,7 +319,6 @@
   "platform": {
     "title": "Navigateurs cloud",
     "available": "Les navigateurs cloud sont connectés.",
-    "unavailable": "Les navigateurs cloud sont indisponibles. Demandez à un superutilisateur de l’instance Nessie de les configurer.",
     "memberHelp": "Nessie fournit le service de navigation et paie l’abonnement mensuel fixe du fournisseur. Les connexions personnelles et celles de l’équipe aux sites restent séparées.",
     "operatorHelp": "Configurez Browserbase une seule fois pour tous les utilisateurs de cette installation Nessie. Seuls les superutilisateurs de l’instance peuvent modifier cette connexion.",
     "keyHelp": "Saisissez la clé Browserbase pour cette installation.",
@@ -327,5 +330,13 @@
     "usageStatus": "{{running}} en cours · {{pending}} en attente de facturation · {{review}} à vérifier",
     "billingHelp": "Définissez le tarif du fournisseur dans UnlikeOtherAI, sous Nessie → Cloud browsers. Un tarif valide et des crédits prépayés sont nécessaires pour démarrer un navigateur payant.",
     "manageTariff": "Gérer le tarif du navigateur dans UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Les navigateurs cloud sont connectés.",
+    "provider_setup_required": "Les navigateurs cloud sont indisponibles. Demandez à un superutilisateur de l’instance Nessie de les configurer.",
+    "provider_attention": "Demandez à un superutilisateur de toute l’instance Nessie de réparer la connexion partagée des navigateurs.",
+    "billing_setup_required": "Demandez à un superutilisateur de l’instance Nessie de vérifier le tarif du navigateur et la connexion de facturation dans UnlikeOtherAI.",
+    "billing_access_required": "Reconnectez-vous et vérifiez que vous avez accès à l’équipe sélectionnée.",
+    "billing_unavailable": "La facturation du navigateur cloud est temporairement indisponible. Réessayez plus tard."
   }
 }

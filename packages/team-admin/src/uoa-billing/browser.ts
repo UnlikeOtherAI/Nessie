@@ -1,4 +1,4 @@
-import type { CloudBrowserBilling } from '@nessie/browser-cloud'
+import { CloudBrowserError, type CloudBrowserBilling } from '@nessie/browser-cloud'
 import { BILLING_BROWSER_PATHS as paths } from '@unlikeotherai/billing-statement-protocol'
 import type { PrismaClient } from '@prisma/client'
 import { safeFetch, loadRunBillingOrigin } from '@nessie/runtime'
@@ -7,6 +7,7 @@ import { clientForSubject, createUoaBillingSubjectBody, type UoaBillingClientDep
 import { loadBillingSettings, loadBillingTransportSettings } from './settings.js'
 import { assertBillingSubjectReferences, type BillingTeamPrisma } from './team.js'
 import { readUoaBillingJson, UoaBillingError, uoaBillingRefusal } from './errors.js'
+import { withBrowserBillingErrors } from './browser-errors.js'
 
 const Reservation = z
   .object({
@@ -73,7 +74,7 @@ export const readUoaCloudBrowserTariff = async (
   prisma: BillingTeamPrisma,
   input: BrowserPayerInput & { projectId: string },
   deps: UoaBillingClientDeps = {},
-) => {
+) => withBrowserBillingErrors(async () => {
   const client = await browserClientForPayer(prisma, input, deps)
   const tariff = Tariff.parse(
     await client.post(paths.tariff, {
@@ -81,10 +82,12 @@ export const readUoaCloudBrowserTariff = async (
       project_id: input.projectId,
     }),
   )
-  if (tariff.project_id !== input.projectId || Date.parse(tariff.valid_until) <= Date.now())
-    throw new Error('Browser tariff is not current.')
+  if (tariff.project_id !== input.projectId) throw new Error('Browser tariff project mismatch.')
+  if (Date.parse(tariff.valid_until) <= Date.now())
+    throw new CloudBrowserError('CLOUD_BROWSER_BILLING_SETUP_REQUIRED',
+      'The browser tariff has expired. Ask a Nessie instance superuser to renew it in UnlikeOtherAI.', 503)
   return tariff
-}
+})
 
 /** One boundary for API opens and worker opens; background receipts use only machine authority. */
 export const createUoaCloudBrowserBilling = (
@@ -121,7 +124,7 @@ export const createUoaCloudBrowserBilling = (
     return row
   }
   return {
-    reserve: async (input) => {
+    reserve: async (input) => withBrowserBillingErrors(async () => {
       const client = await browserClientForPayer(prisma, input, deps)
       const subject = client.subject
       const origin = input.runId
@@ -168,11 +171,11 @@ export const createUoaCloudBrowserBilling = (
       if (row.max_duration_seconds !== input.maxDurationSeconds)
         throw new Error('Browser reservation duration mismatch.')
       return { reservationId: row.reservation_id, state: row.state }
-    },
-    claim: async (dispatchId) => {
+    }),
+    claim: async (dispatchId) => withBrowserBillingErrors(async () => {
       const row = parse(await machinePost(paths.claim, dispatchId), dispatchId)
       return row.state === 'dispatching' && row.can_dispatch
-    },
+    }),
     releaseUncreated: async (dispatchId, proof) => {
       const value = z
         .object({ dispatch_id: z.string().uuid(), released: z.literal(true) })

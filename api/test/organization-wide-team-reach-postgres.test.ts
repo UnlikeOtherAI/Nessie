@@ -79,7 +79,8 @@ dbTest('bound Clients require live UOA membership while local mailboxes and brow
     const browsers = await listCloudBrowserConnectionMetadata(prisma, {
       organizationId: local.id, teamId: localTeam, userId: person.id,
     })
-    assert.deepEqual(browsers.map((row) => row.id), [browser.id])
+    assert.equal(browsers.some(row => row.id === browser.id), false, 'legacy team browser keys are retired')
+    assert.ok(browsers.every(row => row.scope === 'platform'), 'only central browser availability is disclosed')
   } finally {
     for (const id of organizations) {
       await prisma.organization.delete({ where: { id } }).catch(() => undefined)

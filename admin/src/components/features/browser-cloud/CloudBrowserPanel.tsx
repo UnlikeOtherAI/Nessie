@@ -17,7 +17,8 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
         <h2 className="font-semibold text-[color:var(--tx)]">{t('platform.title')}</h2>
         <p className="mt-1 text-sm text-[color:var(--tx2)]">
           {t(availability.isLoading ? 'cloud.loading' : availability.isError ? 'cloud.accountsLoadFailed'
-            : availability.data?.available ? 'platform.available' : 'platform.unavailable')}
+            : availability.data?.available ? 'platform.available'
+              : `availability.${availability.data?.reason ?? 'billing_unavailable'}`)}
         </p>
         <p className="mt-2 text-sm text-[color:var(--tx2)]">{t('platform.memberHelp')}</p>
         {availability.data?.tariff ? <p className="mt-2 text-sm text-[color:var(--tx2)]">

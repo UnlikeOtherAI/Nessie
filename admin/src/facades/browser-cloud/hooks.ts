@@ -28,6 +28,8 @@ export const useCloudBrowserAvailability = () => {
   const apiClient = useApiClient()
   return useQuery<{
     available: boolean
+    reason: 'ready' | 'provider_setup_required' | 'provider_attention' | 'billing_setup_required'
+      | 'billing_access_required' | 'billing_unavailable'
     tariff: { pricePerMinute: string; roundingSeconds: number; minimumSeconds: number } | null
   }>({
     queryKey: browserCloudKeys.availability,

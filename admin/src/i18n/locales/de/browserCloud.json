@@ -217,8 +217,12 @@
     "unreachable": "Browserbase ist nicht erreichbar. Versuche, den Browser erneut zu öffnen.",
     "tryAgain": "Erneut versuchen",
     "failed": "Der Browser konnte nicht geöffnet werden.",
-    "billingUnavailable": "Die Abrechnung des Cloud-Browsers konnte nicht autorisiert werden. Prüfen Sie Ihr Guthaben oder versuchen Sie es erneut.",
-    "openBilling": "Abrechnung öffnen"
+    "billingUnavailable": "Die Abrechnung des Cloud-Browsers ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut.",
+    "openBilling": "Abrechnung öffnen",
+    "billingSetupRequired": "Bitten Sie einen Superuser der Nessie-Instanz, den Browsertarif und die Abrechnungsverbindung in UnlikeOtherAI zu prüfen.",
+    "billingAccessRequired": "Melden Sie sich erneut an und prüfen Sie, ob Sie auf das ausgewählte Team zugreifen können.",
+    "insufficientCredits": "Für diesen Browser reicht das Prepaid-Guthaben nicht aus. Laden Sie es unter Abrechnung auf oder fordern Sie Guthaben an.",
+    "budgetExceeded": "Ein Ausgabenlimit blockiert diesen Browser. Prüfen Sie das betreffende Budget unter Abrechnung."
   },
   "recovery": {
     "status": {
@@ -315,7 +319,6 @@
   "platform": {
     "title": "Cloud-Browser",
     "available": "Cloud-Browser sind verbunden.",
-    "unavailable": "Cloud-Browser sind nicht verfügbar. Bitten Sie einen Superuser der Nessie-Instanz um die Einrichtung.",
     "memberHelp": "Nessie stellt den Browserdienst bereit und zahlt die feste monatliche Grundgebühr. Persönliche und Team-Anmeldungen auf Websites bleiben getrennt.",
     "operatorHelp": "Richten Sie Browserbase einmal für alle Benutzer dieser Nessie-Installation ein. Nur Superuser der Instanz können diese Verbindung ändern.",
     "keyHelp": "Geben Sie den Browserbase-Schlüssel für diese Installation ein.",
@@ -327,5 +330,13 @@
     "usageStatus": "{{running}} aktiv · {{pending}} warten auf Abrechnung · {{review}} erfordern Prüfung",
     "billingHelp": "Legen Sie den Anbieterpreis in UnlikeOtherAI unter Nessie → Cloud browsers fest. Ein gültiger Tarif und vorausbezahlte Credits sind erforderlich, bevor ein kostenpflichtiger Browser starten kann.",
     "manageTariff": "Browsertarif in UnlikeOtherAI verwalten"
+  },
+  "availability": {
+    "ready": "Cloud-Browser sind verbunden.",
+    "provider_setup_required": "Cloud-Browser sind nicht verfügbar. Bitten Sie einen Superuser der Nessie-Instanz um die Einrichtung.",
+    "provider_attention": "Bitten Sie einen Superuser der gesamten Nessie-Instanz, die gemeinsame Browser-Verbindung zu reparieren.",
+    "billing_setup_required": "Bitten Sie einen Superuser der Nessie-Instanz, den Browsertarif und die Abrechnungsverbindung in UnlikeOtherAI zu prüfen.",
+    "billing_access_required": "Melden Sie sich erneut an und prüfen Sie, ob Sie auf das ausgewählte Team zugreifen können.",
+    "billing_unavailable": "Die Abrechnung des Cloud-Browsers ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut."
   }
 }

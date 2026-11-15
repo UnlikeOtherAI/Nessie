@@ -217,8 +217,12 @@
     "unreachable": "Služba Browserbase není dostupná. Zkuste prohlížeč otevřít znovu.",
     "tryAgain": "Zkusit znovu",
     "failed": "Prohlížeč se nepodařilo otevřít.",
-    "billingUnavailable": "Platbu za cloudový prohlížeč se nepodařilo schválit. Zkontrolujte kredity nebo to zkuste znovu.",
-    "openBilling": "Otevřít fakturaci"
+    "billingUnavailable": "Účtování cloudového prohlížeče je dočasně nedostupné. Zkuste to později.",
+    "openBilling": "Otevřít fakturaci",
+    "billingSetupRequired": "Požádejte superuživatele instance Nessie, aby v UnlikeOtherAI zkontroloval tarif prohlížeče a připojení k účtování.",
+    "billingAccessRequired": "Přihlaste se znovu a ověřte, že máte přístup k vybranému týmu.",
+    "insufficientCredits": "Pro tento prohlížeč není dost předplacených kreditů. V části Fakturace kredity doplňte nebo o ně požádejte.",
+    "budgetExceeded": "Spuštění prohlížeče blokuje limit výdajů. V části Fakturace zkontrolujte příslušný rozpočet."
   },
   "recovery": {
     "status": {
@@ -315,7 +319,6 @@
   "platform": {
     "title": "Cloudové prohlížeče",
     "available": "Cloudové prohlížeče jsou připojené.",
-    "unavailable": "Cloudové prohlížeče nejsou dostupné. Požádejte superuživatele instance Nessie o nastavení.",
     "memberHelp": "Nessie poskytuje prohlížeče a hradí pevný měsíční poplatek poskytovatele. Osobní a týmová přihlášení k webům zůstávají oddělená.",
     "operatorHelp": "Nastavte Browserbase jednou pro všechny uživatele této instalace Nessie. Toto připojení mohou měnit pouze superuživatelé instance.",
     "keyHelp": "Zadejte klíč Browserbase pro tuto instalaci.",
@@ -327,5 +330,13 @@
     "usageStatus": "{{running}} spuštěných · {{pending}} čeká na vyúčtování · {{review}} vyžaduje kontrolu",
     "billingHelp": "Nastavte cenu poskytovatele v UnlikeOtherAI v části Nessie → Cloud browsers. Placený prohlížeč lze spustit pouze s platným tarifem a předplacenými kredity.",
     "manageTariff": "Spravovat tarif prohlížeče v UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Cloudové prohlížeče jsou připojené.",
+    "provider_setup_required": "Cloudové prohlížeče nejsou dostupné. Požádejte superuživatele instance Nessie o nastavení.",
+    "provider_attention": "Požádejte superuživatele celé instance Nessie o opravu společného připojení prohlížečů.",
+    "billing_setup_required": "Požádejte superuživatele instance Nessie, aby v UnlikeOtherAI zkontroloval tarif prohlížeče a připojení k účtování.",
+    "billing_access_required": "Přihlaste se znovu a ověřte, že máte přístup k vybranému týmu.",
+    "billing_unavailable": "Účtování cloudového prohlížeče je dočasně nedostupné. Zkuste to později."
   }
 }

@@ -16,6 +16,7 @@ import { TabBar } from '../../primitives/TabBar'
 import { FormError } from '../../shared/FormActions'
 import { AgentBrowserPanel } from './AgentBrowserPanel'
 import { browserRestingSurface } from './browser-resting-surface'
+import { browserBillingRecovery } from './browser-billing-recovery'
 import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
 import { DirectSessionNotes, DirectSessionPicker } from './DirectBrowserSession'
 
@@ -70,9 +71,8 @@ const describeResumeError = (
     const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
     const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
-    if (error.code === 'CLOUD_BROWSER_BILLING_UNAVAILABLE') {
-      return { message: t('resume.billingUnavailable'), action: t('resume.openBilling'), href: '/admin/billing' }
-    }
+    const billing = browserBillingRecovery(error.code, t)
+    if (billing) return billing
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
       return { message: t('resume.noConnection') }
     }
