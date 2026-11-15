@@ -13,6 +13,7 @@
     "title": "Prije nego što počnete",
     "steps": [
       "Superkorisnik cijele instance Nessie postavlja zajednički račun Browserbase u odjeljku <strong>Superkorisnici → Preglednici u oblaku</strong>. Ne trebate API ključ. Provjerite unaprijed plaćeni saldo u odjeljku <strong>Naplata</strong>. Vrijeme u pregledniku naplaćuje se za svaku započetu minutu po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu.",
+      "Ako preglednik javi da naplata zahtijeva pozornost, odaberite <strong>Otvori naplatu</strong> ili se obratite administratoru svoje organizacije.",
       "Uključite <strong>Preglednik</strong> na kartici <strong>Pristup</strong> agenta. Agent bez njega nikad ne otvara preglednik.",
       "Jednom se prijavite na račune koje agent treba koristiti, kako je opisano pod <signIn>Prijave i lozinke</signIn>."
     ]

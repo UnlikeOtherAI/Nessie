@@ -13,6 +13,7 @@
     "title": "Sebelum Anda mulai",
     "steps": [
       "Superuser untuk seluruh instans Nessie menyiapkan akun Browserbase bersama di <strong>Superuser → Browser cloud</strong>. Anda tidak memerlukan kunci API. Periksa saldo prabayar di <strong>Penagihan</strong>. Waktu browser ditagih untuk setiap menit yang dimulai, sesuai harga yang ditampilkan di pengaturan browser. Nessie membayar biaya langganan bulanan tetap.",
+      "Jika browser menyatakan bahwa penagihan perlu ditinjau, pilih <strong>Buka Penagihan</strong> atau hubungi administrator organisasi Anda.",
       "Aktifkan <strong>Peramban</strong> di tab <strong>Akses</strong> agen. Agen yang tidak memilikinya tidak pernah membuka peramban.",
       "Masuk sekali ke akun yang harus digunakan agen, seperti dijelaskan di <signIn>Masuk dan kata sandi</signIn>."
     ]

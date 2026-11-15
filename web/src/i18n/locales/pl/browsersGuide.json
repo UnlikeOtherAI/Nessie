@@ -13,6 +13,7 @@
     "title": "Zanim zaczniesz",
     "steps": [
       "Superużytkownik całej instancji Nessie konfiguruje wspólne konto Browserbase w sekcji <strong>Superużytkownicy → Przeglądarki w chmurze</strong>. Nie potrzebujesz klucza API. Sprawdź saldo przedpłacone w sekcji <strong>Rozliczenia</strong>. Czas przeglądarki jest rozliczany za każdą rozpoczętą minutę według ceny widocznej w ustawieniach przeglądarki. Nessie pokrywa stały miesięczny abonament.",
+      "Jeśli przeglądarka informuje, że rozliczenia wymagają uwagi, wybierz <strong>Otwórz rozliczenia</strong> lub skontaktuj się z administratorem swojej organizacji.",
       "Włącz <strong>Przeglądarkę</strong> na karcie <strong>Dostęp</strong> agenta. Agent bez niej nigdy nie otwiera przeglądarki.",
       "Zaloguj się raz na konta, z których ma korzystać agent, tak jak opisano w <signIn>Logowania i hasła</signIn>."
     ]

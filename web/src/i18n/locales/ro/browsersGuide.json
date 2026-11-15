@@ -13,6 +13,7 @@
     "title": "Înainte de a începe",
     "steps": [
       "Un superutilizator al întregii instanțe Nessie configurează contul Browserbase comun în <strong>Superutilizatori → Browsere în cloud</strong>. Nu aveți nevoie de o cheie API. Verificați soldul preplătit în <strong>Facturare</strong>. Timpul în browser este facturat pentru fiecare minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
+      "Dacă browserul indică faptul că facturarea necesită atenție, alegeți <strong>Deschide facturarea</strong> sau contactați administratorul organizației.",
       "Activați <strong>Răsfoițir</strong> pe fila <strong>Acces</strong> a agentului. Un agent fără el nu deschide niciodată un browser.",
       "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."
     ]

@@ -222,7 +222,8 @@
     "billingSetupRequired": "Chiedi a un superutente dell’istanza Nessie di controllare la tariffa del browser e il collegamento alla fatturazione in UnlikeOtherAI.",
     "billingAccessRequired": "Accedi di nuovo e verifica di avere accesso al team selezionato.",
     "insufficientCredits": "I crediti prepagati non sono sufficienti per questo browser. Aggiungi o richiedi crediti in Fatturazione.",
-    "budgetExceeded": "Un limite di spesa blocca questo browser. Controlla il budget interessato in Fatturazione."
+    "budgetExceeded": "Un limite di spesa blocca questo browser. Controlla il budget interessato in Fatturazione.",
+    "billingPaymentRequired": "Prima di aprire questo browser, occorre verificare la fatturazione. Apri Fatturazione o contatta l’amministratore della tua organizzazione."
   },
   "recovery": {
     "status": {

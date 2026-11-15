@@ -222,7 +222,8 @@
     "billingSetupRequired": "Požádejte superuživatele instance Nessie, aby v UnlikeOtherAI zkontroloval tarif prohlížeče a připojení k účtování.",
     "billingAccessRequired": "Přihlaste se znovu a ověřte, že máte přístup k vybranému týmu.",
     "insufficientCredits": "Pro tento prohlížeč není dost předplacených kreditů. V části Fakturace kredity doplňte nebo o ně požádejte.",
-    "budgetExceeded": "Spuštění prohlížeče blokuje limit výdajů. V části Fakturace zkontrolujte příslušný rozpočet."
+    "budgetExceeded": "Spuštění prohlížeče blokuje limit výdajů. V části Fakturace zkontrolujte příslušný rozpočet.",
+    "billingPaymentRequired": "Před otevřením tohoto prohlížeče je třeba vyřešit fakturaci. Otevřete Fakturaci nebo kontaktujte správce své organizace."
   },
   "recovery": {
     "status": {
