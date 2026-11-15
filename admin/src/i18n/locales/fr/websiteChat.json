@@ -36,7 +36,9 @@
       "chat": "Conversation"
     },
     "address": "votre-site.fr",
-    "caption": "Voici ce que voit un visiteur. Les changements arrivent sur votre site au prochain chargement d'une page."
+    "caption": "Voici ce que voit un visiteur. Les changements arrivent sur votre site au prochain chargement d'une page.",
+    "language": "Aperçu : {{language}}",
+    "websiteCaption": "Cet aperçu utilise les textes enregistrés dans Nessie. Sur votre site, les clés de traduction correspondantes fournissent les textes du site."
   },
   "look": {
     "title": "À votre image",
@@ -74,7 +76,7 @@
     "panelTitle": "Titre du panneau",
     "panelTitleHelp": "Le titre en haut du panneau de chat.",
     "welcome": "Message de bienvenue",
-    "welcomeHelp": "Lorsque la traduction par IA de l’équipe est activée, les visiteurs voient ce message dans la langue principale de leur navigateur.",
+    "welcomeHelp": "Le premier message vu par les visiteurs. Gérez ses traductions dans Langues et traductions.",
     "translationSettings": "Traduction par IA de l’équipe",
     "more": "Plus d’options",
     "theme": "Apparence",
@@ -84,8 +86,8 @@
       "dark": "Sombre"
     },
     "language": "Langue",
-    "languageAuto": "Selon le navigateur du visiteur",
-    "languageHelp": "Les boutons et les indications suivent ce réglage. Lorsque la traduction par IA de l’équipe est activée, le message de bienvenue suit la langue principale du navigateur du visiteur.",
+    "languageAuto": "Suivre la langue du site",
+    "languageHelp": "Suit la langue de la page, puis du navigateur. Choisissez une langue pour la fixer dans le chat.",
     "offset": "Distance du coin",
     "offsetUnit": "px",
     "poweredBy": "Afficher « Powered by Nessie »",
@@ -257,5 +259,26 @@
         "meaning": "les réponses qu’un agent envoie de lui-même, comptées dans la limite du jour."
       }
     }
+  },
+  "translations": {
+    "title": "Langues et traductions",
+    "mode": "Où gérez-vous les traductions ?",
+    "modeHelp": "Saisissez chaque langue ici ou utilisez les traductions existantes de votre site.",
+    "nessie": "Dans Nessie",
+    "website": "Sur mon site",
+    "fallback": "Langue de secours",
+    "websiteHelp": "Saisissez les clés de traduction de votre site ci-dessous. Un développeur les relie à votre traducteur. Les clés manquantes utilisent le texte enregistré dans Nessie.",
+    "connect": "Connecter le traducteur du site",
+    "adapterHelp": "Exécutez cet exemple après le chargement des traductions i18next. Avec une autre bibliothèque, fournissez la même langue et la fonction translate. Appelez setI18n après le chargement ou le changement de langue. L’aperçu montre les textes Nessie ; vérifiez les clés sur votre site.",
+    "example": "Exemple i18next",
+    "editLanguage": "Langue à modifier et à prévisualiser",
+    "editHelp": "Saisissez vos traductions. Les champs vides utilisent le texte intégré ou la langue de secours. Les traductions enregistrées remplacent la traduction automatique du message d’accueil.",
+    "languageTag": "Code de langue",
+    "addLanguage": "Ajouter une langue",
+    "controls": "Boutons, libellés et messages",
+    "placeholderHelp": "Conservez {name} dans le message annonçant l’arrivée d’une personne. Le contenu s’affiche en texte brut.",
+    "disclosure": "La mention indiquant qu’une IA répond reste visible et utilise les traductions intégrées de Nessie.",
+    "keyExample": "chat.{{slot}}",
+    "languageExample": "pt-BR"
   }
 }

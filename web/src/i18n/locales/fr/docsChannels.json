@@ -27,6 +27,7 @@
       "Rendez-vous dans <strong>Canaux</strong>, appuyez sur <strong>Ajouter un canal</strong> et choisissez <strong>Ajouter un chat de site web</strong>.",
       "Donnez-lui un <strong>Nom</strong>, ajoutez votre site web si vous le souhaitez, puis appuyez sur <strong>Créer</strong>. La page de conception s’ouvre avec un aperçu en direct.",
       "Sous <strong>Personnalisez-le</strong>, choisissez la couleur, l’icône, le coin, le texte du bouton et le message d’accueil.",
+      "Ouvrez <strong>Langues et traductions</strong>. Choisissez <strong>Dans Nessie</strong> pour saisir les traductions par langue, y compris les libellés et messages du formulaire, ou <strong>Sur mon site</strong> pour associer vos clés existantes. L’exemple de connexion explique à votre développeur comment relier le traducteur du site. La langue automatique suit d’abord la page, puis le navigateur ; les traductions manquantes utilisent la langue de secours ou le texte intégré.",
       "Sous <strong>Avant qu’ils n’écrivent</strong>, décidez si vous demandez un nom et un e-mail, et si les visiteurs doivent accepter vos conditions.",
       "Sous <strong>Qui répond</strong>, ajoutez les personnes qui répondent et, sous <strong>Réponses à partir de ces dossiers</strong>, les dossiers de Documents à partir desquels l’agent peut répondre. Sans dossier, chaque chat revient à votre équipe.",
       "Sous <strong>Assurez la sécurité</strong>, ajoutez votre site sous <strong>Sites web autorisés</strong> et définissez le nombre de réponses automatiques qu’il peut envoyer par jour.",

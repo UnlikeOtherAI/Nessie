@@ -225,7 +225,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const query = ConfigQuerySchema.safeParse(request.query)
       const locale = query.success ? canonicalWebsiteChatLocale(query.data.language) : null
       let translated: Awaited<ReturnType<typeof translateWebsiteChatWelcome>> = null
-      if (locale) {
+      if (locale && !admittedWidget.appearance.localization) {
         translated = await translateWebsiteChatWelcome(prisma, {
           ip: request.ip,
           key: admittedWidget.key,
@@ -269,7 +269,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const input = parseInput(WebsiteChatStartInputSchema, request.body, reply)
       if (!input) return reply
       const now = new Date()
-      const checked = visitorFactsFor(input, { intake: widget.intake, origin })
+      const checked = visitorFactsFor(input, { intake: widget.intake, appearance: widget.appearance, origin })
       if ('refused' in checked) {
         const { status, code, message, field } = checked.refused
         return sendApiError(reply, status, code, message, field)

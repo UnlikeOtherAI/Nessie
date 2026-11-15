@@ -27,6 +27,7 @@
       "Aceda a <strong>Canais</strong>, carregue em <strong>Adicionar canal</strong> e escolha <strong>Adicionar chat do site</strong>.",
       "Dê-lhe um <strong>Nome</strong>, acrescente o seu site se quiser, e carregue em <strong>Criar</strong>. Abre-se a página de design, com uma pré-visualização em direto.",
       "Em <strong>Personalize-o</strong>, escolha a cor, o ícone, o canto, o texto do botão e a mensagem de boas-vindas.",
+      "Abra <strong>Idiomas e traduções</strong>. Escolha <strong>No Nessie</strong> para introduzir traduções por idioma, incluindo etiquetas e mensagens do formulário, ou <strong>No meu site</strong> para associar as chaves existentes. O exemplo de ligação explica ao programador como ligar o tradutor do site. O idioma automático segue primeiro a página e depois o navegador; as traduções em falta usam o idioma de recurso ou o texto integrado.",
       "Em <strong>Antes de escreverem</strong>, decida se pede um nome e um email, e se os visitantes têm de aceitar os seus termos.",
       "Em <strong>Quem responde</strong>, acrescente as pessoas que respondem e, em <strong>Responde a partir destas pastas</strong>, as pastas de Documentos de que o agente pode responder. Sem nenhuma pasta, todos os chats vão para a sua equipa.",
       "Em <strong>Mantenha-o seguro</strong>, acrescente o seu site em <strong>Sites permitidos</strong> e defina quantas respostas automáticas por dia pode enviar.",

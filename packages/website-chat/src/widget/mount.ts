@@ -32,7 +32,9 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
   const memory = createMemory(options.storage ?? false, options.config.key)
   const shell = createShell(doc, options.placement, options.config.key)
 
-  let ctx: RenderContext = createContext(doc, options.config, options.language)
+  let sourceConfig = options.config
+  let adapter = options.i18n
+  let ctx: RenderContext = createContext(doc, sourceConfig, options.language, adapter)
   let state: WidgetState = initialState(options.config.availability)
   let view: PanelView | null = null
   let availabilityOverride: WebsiteChatAvailability | null = null
@@ -74,7 +76,9 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       || previous.typing !== state.typing
       || previous.stage !== state.stage
     if (conversationChanged) renderTimeline(view.timeline, ctx, state)
-    if (conversationChanged || (previous && previous.open !== state.open)) view.body.scrollTop = view.body.scrollHeight
+    if (conversationChanged || (previous && previous.open !== state.open)) {
+      view.body.scrollTop = state.stage === 'form' ? 0 : view.body.scrollHeight
+    }
   }
 
   const dispatch = (action: WidgetAction): void => {
@@ -158,6 +162,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     if (agreedTo !== null) {
       input.consentAcceptedAt = new Date().toISOString()
       input.consentText = agreedTo
+      input.consentSourceText = sourceConfig.intake.consent.text
     }
     dispatch({ type: 'sending' })
     try {
@@ -313,10 +318,16 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
 
   /** Re-renders with a new config, carrying the form's answers and the draft over. */
   const applyConfig = (config: WebsiteChatPublicConfig): void => {
-    ctx = createContext(doc, config, options.language)
-    applyAppearance(shell, config.appearance)
-    renderBubble(shell, doc, config.appearance)
+    const previousConsent = ctx.config.intake.consent.text
+    sourceConfig = config
+    ctx = createContext(doc, sourceConfig, options.language, adapter)
+    applyAppearance(shell, ctx.config.appearance)
+    renderBubble(shell, doc, ctx.config.appearance)
     build()
+    if (view && previousConsent !== ctx.config.intake.consent.text) {
+      view.intake.fill({ ...view.intake.values(), consent: false })
+    }
+    shell.root.lang = ctx.language
     // A rebuilt panel starts empty; the conversation it held is drawn again from the state.
     sync(null)
     dispatch({ type: 'availability', availability: availabilityOverride ?? config.availability })
@@ -329,6 +340,9 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
   sync(null)
   shell.host.style.display = 'none'
   shell.host.inert = true
+  shell.root.lang = ctx.language
+  const observer = new MutationObserver(() => applyConfig(sourceConfig))
+  if (options.placement === 'viewport') observer.observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] })
   container.append(shell.host)
   syncDeviceVisibility()
   if (options.placement === 'viewport') doc.defaultView?.addEventListener('resize', syncDeviceVisibility)
@@ -337,6 +351,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     open: openPanel,
     close: closePanel,
     update: applyConfig,
+    setI18n: (next) => { adapter = next; applyConfig(sourceConfig) },
     show: (preview) => {
       availabilityOverride = preview === 'offline' ? 'leave_message' : null
       dispatch({ type: 'replace', state: previewState(preview, ctx.config.availability, Date.now()) })
@@ -346,6 +361,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       destroyed = true
       doc.defaultView?.removeEventListener('resize', syncDeviceVisibility)
       poller.stop()
+      observer.disconnect()
       shell.host.remove()
     },
   }

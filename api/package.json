@@ -220,7 +220,8 @@
     "test:local-inference-enrollment": "node --test --test-concurrency=1 --import tsx test/local-inference-organisation-enrollment-db.test.ts test/local-inference-resource-postgres.test.ts test/executor-personal-principal.test.ts test/personal-inference-resource.test.ts test/local-inference-team-share-db.test.ts test/local-inference-binding-team-boundary-db.test.ts test/local-inference-enrollment-migration.test.ts test/local-inference-wake-isolation.test.ts test/local-inference-enrollment-uoa-db.test.ts test/executor-personal-daemon-auth.test.ts",
     "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/board-research-local-postgres.test.ts test/personal-inference-admission.test.ts test/deepcrm-agent-tools-postgres.test.ts test/trigger-config-identity.test.ts test/trigger-config-refusal-routes.test.ts",
     "test:executor-session-starts": "node --test --test-concurrency=1 --import tsx test/executor-session-starts-postgres.test.ts",
-    "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-create-followup-authority-postgres.test.ts test/private-agent-conversation-db.test.ts test/private-agent-conversation-route-postgres.test.ts"
+    "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-create-followup-authority-postgres.test.ts test/private-agent-conversation-db.test.ts test/private-agent-conversation-route-postgres.test.ts",
+    "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1124.0",
