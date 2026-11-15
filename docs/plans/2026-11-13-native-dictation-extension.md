@@ -298,3 +298,11 @@ global-shortcut delivery, speech insertion into another app and phone
 acceptance remain open, as before. The Mac window was type-checked and its
 bundle rendered in headless Chromium on dictator, but the Mac app was not run.
 The candidate was stopped and its launch task and copy removed.
+
+Acoustic check, 15 November 2026: revision `d2677d1376` on Maxis recorded
+through its USB microphone while dictator's built-in speakers played a
+synthesized sentence across the room. Input RMS peaked near 0.07 and the
+Windows app saved "Remind Maya to send the signed contract by Friday afternoon
+and book a table for four people at 7.30" to history. Two earlier runs looked
+empty only because the harness read history before recognition finished; the
+harness now waits for the new row.
