@@ -44,6 +44,25 @@ export async function checkDictationCatalogs(root, locales, { untranslated = () 
       if (!languages.includes(language)) errors.push(path + ': unexpected language ' + language);
     }
   }
+  const phonePath = 'mobile/src/components/phone-keyboard-strings.json';
+  const phoneSource = await read(phonePath);
+  if (phoneSource !== null) {
+    try {
+      const catalogues = JSON.parse(phoneSource);
+      const reference = new Map(Object.entries(catalogues.en ?? {}));
+      if (!reference.size) errors.push(phonePath + ': missing English catalogue');
+      for (const language of languages) {
+        const values = catalogues[language];
+        if (!values || Array.isArray(values) || typeof values !== 'object') {
+          errors.push(phonePath + ': missing ' + language + ' catalogue'); continue;
+        }
+        compare(phonePath + '/' + language, language, reference, new Map(Object.entries(values)));
+      }
+      for (const language of Object.keys(catalogues)) {
+        if (!languages.includes(language)) errors.push(phonePath + ': unexpected language ' + language);
+      }
+    } catch { errors.push(phonePath + ': invalid JSON'); }
+  }
   const moduleRoot = 'mobile/modules/nessie-dictation';
   for (const platform of ['ios', 'android']) {
     let reference;

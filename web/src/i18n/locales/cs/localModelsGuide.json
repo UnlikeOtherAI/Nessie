@@ -218,5 +218,12 @@
     "limits": "Diktujte anglicky až 55 sekund najednou. Potřebujete 64bitové zařízení s alespoň 8 GB paměti a 2 GB volného úložiště. Nahrávka zůstane na vašem zařízení. Po odeslání textu platí běžná pravidla konverzace.",
     "guide": "Nastavit místní diktování",
     "cta": "Stáhnout Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Klávesnice pro počítač",
+    "text": [
+      "Na Androidu otevřete Nessie Dictation → Klávesnice pro počítač. Spusťte klávesnici, zviditelněte zařízení a potvrďte spárování v nastavení Bluetooth počítače. Zde vyberte tento počítač. Nadiktujte náhled, zkontrolujte ho a zvolte Napsat na počítači.",
+      "Použijte standardní americké rozložení a vypněte Caps Lock. Podporovány jsou pouze tisknutelné znaky ASCII; diakritika, emoji a nové řádky se odmítnou. Zrušit zastaví odesílání; Odpojit nebo opuštění aplikace ukončí připojení. Před opakováním zkontrolujte částečně napsaný text. iPhone potřebuje externí hardwarový adaptér, který není součástí aplikace. Fyzické psaní na PC a Macu zatím není ověřeno."
+    ]
   }
 }

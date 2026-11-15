@@ -218,5 +218,12 @@
     "limits": "Narekujte v angleščini do 55 sekund naenkrat. Potrebujete 64-bitno napravo z vsaj 8 GB pomnilnika in 2 GB prostega prostora. Posnetek ostane na napravi. Ko pošljete besedilo, veljajo običajna pravila pogovora.",
     "guide": "Nastavite lokalno narekovanje",
     "cta": "Prenesite Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tipkovnica za računalnik",
+    "text": [
+      "V Androidu odprite Nessie Dictation → Computer keyboard. Zaženite tipkovnico, omogočite vidnost naprave in potrdite seznanjanje v nastavitvah Bluetooth računalnika. Tukaj izberite ta računalnik. Narekujte predogled, ga preverite in izberite Type on computer.",
+      "Uporabite standardno ameriško razporeditev z izklopljenim Caps Lock. Podprti so samo tiskljivi znaki ASCII; naglasi, emodžiji in nove vrstice se zavrnejo. Cancel ustavi pošiljanje; Disconnect ali izhod iz aplikacije prekine povezavo. Pred ponovitvijo preverite delno besedilo. iPhone potrebuje zunanji strojni vmesnik, ki ni priložen. Fizično tipkanje na PC-ju in Macu še ni preverjeno."
+    ]
   }
 }

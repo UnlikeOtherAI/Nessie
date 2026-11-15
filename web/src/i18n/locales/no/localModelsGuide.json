@@ -218,5 +218,12 @@
     "limits": "Dikter på engelsk i opptil 55 sekunder om gangen. Du trenger en 64-biters enhet med minst 8 GB minne og 2 GB ledig lagringsplass. Opptaket blir på enheten. Når du sender teksten, gjelder samtalens vanlige regler.",
     "guide": "Sett opp lokal diktering",
     "cta": "Last ned Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastatur for datamaskin",
+    "text": [
+      "Åpne Nessie Dictation → Computer keyboard på Android. Start tastaturet, gjør enheten synlig og godkjenn sammenkoblingen i datamaskinens Bluetooth-innstillinger. Velg den datamaskinen her. Dikter en forhåndsvisning, kontroller den og velg Type on computer.",
+      "Bruk standard amerikansk oppsett med Caps Lock av. Bare utskrivbare ASCII-tegn støttes; aksenter, emoji og linjeskift avvises. Cancel stopper sendingen; Disconnect eller å forlate appen avslutter forbindelsen. Kontroller delvis tekst før du prøver igjen. iPhone trenger en ekstern maskinvareadapter som ikke følger med. Fysisk skriving på PC og Mac er ennå ikke verifisert."
+    ]
   }
 }

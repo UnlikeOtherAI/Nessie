@@ -218,5 +218,12 @@
     "limits": "Dicteer maximaal 55 seconden per keer in het Engels. Je hebt een 64-bits apparaat nodig met minstens 8 GB geheugen en 2 GB vrije opslagruimte. De opname blijft op je apparaat. Zodra je de tekst verstuurt, gelden de normale regels van het gesprek.",
     "guide": "Lokaal dicteren instellen",
     "cta": "Nessie downloaden"
+  },
+  "phoneKeyboard": {
+    "title": "Toetsenbord voor computer",
+    "text": [
+      "Open op Android Nessie Dictation → Computer keyboard. Start het toetsenbord, maak het apparaat zichtbaar en keur de koppeling goed in de Bluetooth-instellingen van de computer. Kies die computer hier. Dicteer een voorbeeld, controleer het en kies Type on computer.",
+      "Gebruik de standaard Amerikaanse indeling met Caps Lock uit. Alleen afdrukbare ASCII wordt ondersteund; accenten, emoji en regeleinden worden geweigerd. Cancel stopt het verzenden; Disconnect of het verlaten van de app beëindigt de verbinding. Controleer gedeeltelijke tekst voordat u het opnieuw probeert. iPhone vereist een externe hardwareadapter die niet is inbegrepen. Fysiek typen op PC en Mac is nog niet geverifieerd."
+    ]
   }
 }

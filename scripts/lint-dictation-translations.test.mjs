@@ -20,6 +20,9 @@ async function fixture(t) {
       en: ['Dictate', 'Return to your text field.'], cs: ['Diktovat', 'Vraťte se do textového pole.'],
     }));
   }
+  await put('mobile/src/components/phone-keyboard-strings.json', JSON.stringify({
+    en: { title: 'Computer keyboard' }, cs: { title: 'Klávesnice pro počítač' },
+  }));
   for (const language of ['en', 'cs']) {
     const words = language === 'en' ? ['Dictate', 'Next keyboard'] : ['Diktovat', 'Další klávesnice'];
     await put(moduleRoot + '/keyboard-ios/' + language + '.lproj/Localizable.strings',
@@ -65,4 +68,11 @@ test('rejects invalid source catalogues and applies the shared English-copy rule
   const errors = await checkDictationCatalogs(root, locales, { untranslated: (source, translated) => source === translated });
   assert.ok(errors.some(error => error.includes('strings.json/cs: 1 is still the English sentence')));
   assert.ok(errors.some(error => error.includes('mobile-strings.json: invalid JSON')));
+});
+
+test('rejects incomplete phone keyboard catalogues', async t => {
+  const { root, put } = await fixture(t);
+  await put('mobile/src/components/phone-keyboard-strings.json', JSON.stringify({ en: { title: 'Keyboard' }, cs: {} }));
+  const errors = await checkDictationCatalogs(root, locales);
+  assert.ok(errors.some(error => error.includes('phone-keyboard-strings.json/cs: missing title')));
 });

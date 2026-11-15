@@ -218,5 +218,12 @@
     "limits": "Dictez en anglais jusqu’à 55 secondes à la fois. Il faut un appareil 64 bits avec au moins 8 Go de mémoire et 2 Go de stockage libre. L’enregistrement reste sur votre appareil. Une fois le texte envoyé, les règles habituelles de la conversation s’appliquent.",
     "guide": "Configurer la dictée locale",
     "cta": "Télécharger Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Clavier pour ordinateur",
+    "text": [
+      "Sur Android, ouvrez Nessie Dictation → Clavier pour ordinateur. Démarrez le clavier, rendez l’appareil visible et acceptez le jumelage dans les réglages Bluetooth de l’ordinateur. Choisissez cet ordinateur ici. Dictez un aperçu, vérifiez-le et choisissez Saisir sur l’ordinateur.",
+      "Utilisez la disposition américaine standard sans verrouillage des majuscules. Seul l’ASCII imprimable est accepté ; accents, emoji et sauts de ligne sont refusés. Annuler arrête l’envoi ; Déconnecter ou quitter l’application termine la connexion. Vérifiez le texte partiel avant de réessayer. L’iPhone nécessite un adaptateur matériel externe non inclus. La saisie physique sur PC et Mac reste à vérifier."
+    ]
   }
 }

@@ -218,5 +218,12 @@
     "limits": "Iddetta bl-Ingliż sa 55 sekonda kull darba. Għandek bżonn apparat ta’ 64 bit b’mill-inqas 8 GB memorja u 2 GB spazju ħieles. Ir-reġistrazzjoni tibqa’ fuq l-apparat tiegħek. Meta tibgħat it-test, japplikaw ir-regoli normali tal-konversazzjoni.",
     "guide": "Issettja d-dettatura lokali",
     "cta": "Niżżel Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastiera għall-kompjuter",
+    "text": [
+      "Fuq Android, iftaħ Nessie Dictation → Computer keyboard. Ibda t-tastiera, agħmel l-apparat viżibbli u approva t-tqabbil fis-settings tal-Bluetooth tal-kompjuter. Agħżel dak il-kompjuter hawn. Iddetta previżjoni, irrevediha u agħżel Type on computer.",
+      "Uża t-tqassim standard Amerikan b’Caps Lock mitfi. Huwa appoġġjat biss ASCII li jista’ jiġi stampat; aċċenti, emoji u linji ġodda jiġu rrifjutati. Cancel iwaqqaf it-trażmissjoni; Disconnect jew il-ħruġ mill-app itemm il-konnessjoni. Iċċekkja t-test parzjali qabel terġa’ tipprova. iPhone jeħtieġ adapter estern tal-ħardwer li mhux inkluż. It-tajpjar fiżiku fuq PC u Mac għadu mhux ivverifikat."
+    ]
   }
 }

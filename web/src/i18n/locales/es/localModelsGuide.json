@@ -218,5 +218,12 @@
     "limits": "Dicta en inglés hasta 55 segundos seguidos. Necesitas un dispositivo de 64 bits con al menos 8 GB de memoria y 2 GB de almacenamiento libre. La grabación permanece en tu dispositivo. Al enviar el texto, se aplican las reglas habituales de la conversación.",
     "guide": "Configurar el dictado local",
     "cta": "Descargar Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Teclado para ordenador",
+    "text": [
+      "En Android, abre Nessie Dictation → Teclado para ordenador. Inicia el teclado, haz visible el dispositivo y acepta la vinculación en los ajustes Bluetooth del ordenador. Elige ese ordenador aquí. Dicta una vista previa, revísala y elige Escribir en el ordenador.",
+      "Usa la distribución estadounidense estándar con Bloq Mayús desactivado. Solo se admite ASCII imprimible; se rechazan acentos, emoji y saltos de línea. Cancelar detiene el envío; Desconectar o salir de la aplicación termina la conexión. Revisa el texto parcial antes de reintentar. El iPhone necesita un adaptador físico externo no incluido. La escritura física en PC y Mac aún no está verificada."
+    ]
   }
 }

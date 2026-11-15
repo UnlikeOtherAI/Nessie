@@ -218,5 +218,12 @@
     "limits": "Detta in inglese fino a 55 secondi alla volta. Serve un dispositivo a 64 bit con almeno 8 GB di memoria e 2 GB di spazio libero. La registrazione resta sul dispositivo. Quando invii il testo, valgono le normali regole della conversazione.",
     "guide": "Configurare la dettatura locale",
     "cta": "Scarica Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastiera per computer",
+    "text": [
+      "Su Android apri Nessie Dictation → Tastiera per computer. Avvia la tastiera, rendi visibile il dispositivo e approva l’abbinamento nelle impostazioni Bluetooth del computer. Scegli quel computer qui. Detta un’anteprima, controllala e scegli Scrivi sul computer.",
+      "Usa il layout statunitense standard con Bloc Maiusc disattivato. È supportato solo ASCII stampabile; accenti, emoji e ritorni a capo vengono rifiutati. Annulla interrompe l’invio; Disconnetti o uscire dall’app termina la connessione. Controlla il testo parziale prima di riprovare. iPhone richiede un adattatore hardware esterno non incluso. La digitazione fisica su PC e Mac non è ancora verificata."
+    ]
   }
 }
