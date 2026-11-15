@@ -6,6 +6,13 @@ the agent's About page opens its publication or starts **Publish**. Installed
 agents show their publication origin there, including incomplete memory loading.
 Public submissions are managed in **Admin → Agent Store review**.
 
+The agent detail publication read and the publishable-agent picker prepare the
+original actor's agent entitlement scope before applying the shared visibility
+predicate. This is the same admission used by the Agents list: a newly created
+private agent remains readable to its current owner in the selected team
+without local UOA membership copies. Copied or revoked authority grants no
+read, and authority outages remain retryable.
+
 The [product plan](../plans/2026-10-05-agent-store/overview.md) defines the MVP;
 its [delivery checklist](../plans/2026-10-05-agent-store/05-delivery.md) records
 verification and implementation decisions. Ratings, payment, cross-installation

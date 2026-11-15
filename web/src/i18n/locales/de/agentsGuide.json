@@ -34,7 +34,7 @@
       "Beschreiben Sie den Agenten im Chat mit eigenen Worten: wofür er da ist, mit wem er arbeitet und was er niemals tun darf.",
       "Der Agent Designer fragt nach, was er noch wissen muss, und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und wer ihn nutzen darf.",
       "Ändern Sie im Entwurf, was nötig ist, mit <strong>Details bearbeiten</strong>, oder sprechen Sie einfach weiter. <strong>Neu beginnen</strong> leert ihn.",
-      "Drücken Sie <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit."
+      "Drücken Sie <strong>Agent erstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnen lässt, kehren Sie zur Agentenliste zurück und öffnen Sie den bereits erstellten Agenten; Sie müssen ihn nicht erneut erstellen."
     ],
     "continue": "<strong>Im Chat fortsetzen</strong> verschiebt die Unterhaltung in Ihre eigene Unterhaltung mit dem Agent Designer, der Entwurf wird übernommen. Dort kann er außerdem mehrere Agenten einrichten, die zusammenarbeiten, und Ihnen den Plan zeigen, bevor etwas gespeichert wird.",
     "figureAlt": "Neuer Agent auf dem Tab Erstellen: der Chat des Agent Designers auf der einen Seite und der Entwurf des Agenten auf der anderen",

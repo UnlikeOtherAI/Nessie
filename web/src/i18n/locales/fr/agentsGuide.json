@@ -34,7 +34,7 @@
       "Dans la conversation, décrivez l’agent avec vos mots : à quoi il sert, avec qui il travaille et ce qu’il ne doit jamais faire.",
       "L’Agent Designer demande ce qu’il lui reste à savoir et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et personnes autorisées à l’utiliser.",
       "Modifiez n’importe quel élément du brouillon avec <strong>Modifier les détails</strong>, ou poursuivez la conversation. <strong>Recommencer</strong> le vide.",
-      "Appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler."
+      "Appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, revenez à la liste des agents et ouvrez celui que vous avez déjà créé ; vous n’avez pas besoin de le recréer."
     ],
     "continue": "<strong>Poursuivre dans la conversation</strong> transfère l’échange dans votre propre conversation avec l’Agent Designer, avec le brouillon. Là, il peut aussi configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant tout enregistrement.",
     "figureAlt": "Nouvel agent dans l’onglet Créer : la conversation avec l’Agent Designer d’un côté et l’agent en brouillon de l’autre",

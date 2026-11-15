@@ -28,6 +28,14 @@ retained source permissions. An administrator does not bypass a private
 conversation's audience. A cursor grants nothing. Revocation applies again on
 the next read, including a direct link previously opened by the person.
 
+Opening a private agent through `POST /api/channels/conversations` consumes
+the original request actor through `prepareAgentEntitlementScope`, just as
+the Agents list does. Its owner resolves the existing home inside the selected
+team, including immediately after creation. UOA-bound ownership never depends
+on local membership copies. A copied or revoked actor cannot open the home;
+an unavailable authority read remains retryable. Opening the home creates no
+second conversation and retains the single-recipient restriction.
+
 Conversation lists select candidate keys before hydrating the page. Hydration
 repeats the selected-team, room, participation and explicit search predicates;
 the requested and foreign agents' visibility is checked again before returning
