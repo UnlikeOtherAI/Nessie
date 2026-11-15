@@ -118,7 +118,7 @@ iCloud, model catalog or iOS extension. The UI consumes existing public
 
 ## 15 November 2026 verification
 
-Implementation branch: `t3/f863f2e0`, based on `872317b154`. Edits were made on
+Implementation branch: `t3/phone-hid-keyboard`, based on `872317b154`. Edits were made on
 **dictator** in the T3-supplied worktree. Maxis was checked before work (12% CPU,
 approximately 33 GiB free RAM); all Gradle work and mobile TypeScript/ESLint
 checks ran on its C: SSD, in the task's isolated verification directory.
