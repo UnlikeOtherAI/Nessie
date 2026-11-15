@@ -5,9 +5,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -47,6 +49,14 @@ class DictationKeyboard : InputMethodService() {
         it.orientation = LinearLayout.VERTICAL
         val gutter = (8 * resources.displayMetrics.density).toInt()
         it.setPadding(gutter, gutter, gutter, gutter)
+        // Edge-to-edge windows draw the navigation bar over the keyboard; keep the bottom row above it.
+        it.setOnApplyWindowInsetsListener { view, insets ->
+            val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+            } else @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+            view.setPadding(gutter, gutter, gutter, gutter + bottom)
+            insets
+        }
         surface = it; render()
     }
 
