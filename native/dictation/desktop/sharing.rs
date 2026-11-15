@@ -24,13 +24,8 @@ fn typist() -> Typist {
     Arc::new(|input| {
         let target = Target::capture();
         let sent = match input {
-            Input::Text(text) => {
-                arboard::Clipboard::new()
-                    .and_then(|mut clipboard| clipboard.set_text(text))
-                    .map_err(|_| "clipboard")?;
-                target.paste()
-            }
-            Input::Key(key) => target.press(key),
+            Input::Text(text) => super::delivery::paste(target, &text)?,
+            Input::Key(key) => super::delivery::press(target, key),
         };
         if sent {
             Ok(())

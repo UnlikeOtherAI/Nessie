@@ -26,7 +26,12 @@ pub async fn desktop_dictation(
                 let token = session.ok_or("session")?.parse().map_err(|_| "session")?;
                 return Ok(json!({ "transcript": dictation.transcribe_session(&audio_base64.ok_or("audio")?, Some(token))? }));
             }
-            _ => return crate::dictation_native::action(&app, &action, enabled, shortcut),
+            // Only the hosted contract's actions; native recording, cancel and
+            // system settings stay with the local dictation windows.
+            "enable" | "settings" | "open" | "shortcut" | "history" | "clearHistory" | "retainHistory" => {
+                return crate::dictation_native::action(&app, &action, enabled, shortcut)
+            }
+            _ => return Err("request".into()),
         };
         serde_json::to_value(status).map_err(|_| "runtime".into())
     }).await.map_err(|_| "runtime")?

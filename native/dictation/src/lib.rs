@@ -44,6 +44,14 @@ pub struct Status {
 struct Inner {
     status: Status,
     downloads: std::collections::BTreeMap<String, Status>,
+    /// The running local API, kept apart from model progress so download
+    /// snapshots replacing `status` can never hide a live listener.
+    service_url: Option<String>,
+}
+impl Inner {
+    fn snapshot(&self) -> Status {
+        Status { service_url: self.service_url.clone(), ..self.status.clone() }
+    }
 }
 #[derive(Clone)]
 pub struct Dictation {
@@ -99,6 +107,7 @@ impl Dictation {
                     service_url: None,
                 },
                 downloads: std::collections::BTreeMap::new(),
+                service_url: None,
             })),
         };
         // Revalidate selected GGUF bytes before enabling inference. Legacy ONNX
@@ -193,7 +202,7 @@ impl Dictation {
         self.with_core(|core| core.shortcut(value))
     }
     pub fn status(&self) -> Status {
-        self.inner.lock().unwrap().status.clone()
+        self.inner.lock().unwrap().snapshot()
     }
     fn fail(&self, reason: &str) {
         let mut inner = self.inner.lock().unwrap();
@@ -206,7 +215,8 @@ impl Dictation {
         if matches!(status.phase.as_str(), "ready" | "downloading" | "checking") {
             return Ok(status);
         }
-        self.model_download(&self.selected()?.id, true)
+        self.model_download(&self.selected()?.id, true)?;
+        Ok(self.status())
     }
     pub fn set_enabled(&self, enabled: bool) -> Result<Status, String> {
         let mut inner = self.inner.lock().unwrap();
@@ -216,7 +226,7 @@ impl Dictation {
         // The local API keeps listening and answers "not_ready" while off.
         self.with_core(|core| core.enable(enabled))?;
         inner.status.enabled = enabled;
-        Ok(inner.status.clone())
+        Ok(inner.snapshot())
     }
     pub fn begin_transcription(&self, count: usize) -> Result<u64, String> {
         self.with_core(|core| core.begin(count))
@@ -299,5 +309,32 @@ impl Dictation {
             let _ = self.with_core(|core| core.cancel(session));
         }
         outcome
+    }
+}
+#[cfg(test)]
+mod status_tests {
+    use super::{Inner, Status};
+    fn row(phase: &str) -> Status {
+        Status {
+            phase: phase.into(),
+            downloaded_bytes: 0,
+            total_bytes: 1,
+            enabled: false,
+            error: None,
+            service_url: None,
+        }
+    }
+    #[test]
+    fn download_progress_keeps_the_running_api_address() {
+        let mut inner = Inner {
+            status: row("ready"),
+            downloads: Default::default(),
+            service_url: Some("http://127.0.0.1:17861".into()),
+        };
+        inner.status = row("downloading");
+        assert_eq!(
+            inner.snapshot().service_url.as_deref(),
+            Some("http://127.0.0.1:17861")
+        );
     }
 }
