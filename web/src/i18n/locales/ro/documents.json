@@ -259,6 +259,22 @@
         "Agenții urmează același acces ca persoanele. Un agent care nu are voie într-un spațiu nu poate citi ce se află în el, oricine ar cere.",
         "Aplicațiile AI conectate, precum ChatGPT și Claude, pot citi și edita documentele dumneavoastră în numele dumneavoastră. Vedeți <connect>Conectați ChatGPT și Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Cercetare cu DeepWater",
+      "text": [
+        "Deschideți <strong>Cercetare</strong> lângă câmpul de mesaj dintr-o conversație sau un fir de răspunsuri ori din <strong>Documente</strong>. Dacă funcția nu este disponibilă, urmați instrucțiunile de configurare; un proprietar sau administrator al organizației o poate activa pentru echipă."
+      ],
+      "steps": [
+        "Introduceți întrebarea și contextul, apoi planificați cu DeepWater. Răspundeți planificatorului pentru a preciza capitolele. Verificați propunerile înainte de pornire.",
+        "Alegeți profunzimea cercetării, nivelul de detaliu al capitolelor și limba raportului. Setările avansate includ calitatea căutării, limbile surselor, actualitatea și stilul de scriere. Profunzimea determină efortul de cercetare; nivelul de detaliu nu stabilește un număr exact de cuvinte. Modificările sunt trimise cu următorul răspuns sau la pornire.",
+        "Alegeți un raport complet sau doar un rezumat și porniți cercetarea. Cardul se actualizează în conversație. Puteți deschide un rezumat salvat în timp ce raportul complet este redactat. Deschideți rezultatul în Documente pentru a verifica citările sau descărcați raportul și sursele."
+      ],
+      "items": [
+        "Anularea solicită oprirea; așteptați confirmarea. O cercetare oprită nu poate fi reluată. Reîncercarea importului salvează din nou un rezultat existent, fără a repeta cercetarea. Dacă accesul s-a schimbat, urmați instrucțiunile pentru a începe o cercetare nouă.",
+        "Solicitarea nepornită este privată. Publicarea pe research.deepwater.live este dezactivată implicit; activarea ei face public raportul finalizat.",
+        "La nivelul de detaliu al raportului, Disertație selectează capitole exhaustive cu redactare extinsă și verificarea dovezilor. Poate dura mai mult, fără o lungime fixă. Profunzimea cercetării rămâne independentă. Doar rezumat omite raportul final, inclusiv disertația. Lasă DeepWater să aleagă returnează ambele setări de detaliu planificatorului."
+      ]
     }
   },
   "figures": {

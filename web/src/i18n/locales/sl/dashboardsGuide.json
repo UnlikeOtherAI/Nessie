@@ -8,7 +8,7 @@
   "where": {
     "title": "Kje jih najdete",
     "items": [
-      "V <strong>Projektih</strong> razširite projekt in izberite <strong>Nadzorne plošče</strong>. Stran našteje nadzorne plošče projekta, nad seznamom pa je <strong>Išči nadzorne plošče</strong>. Stran prikazuje predoglede v živo. V meniju projekta razširite Nadzorne plošče, da neposredno odprete nadzorno ploščo.",
+      "V <strong>Projektih</strong> razširite projekt in izberite <strong>Nadzorne plošče</strong>. Stran našteje nadzorne plošče projekta, nad seznamom pa je <strong>Išči nadzorne plošče</strong>. Stran prikazuje predoglede v živo. V meniju projekta razširite Nadzorne plošče, da neposredno odprete nadzorno ploščo. Če je meni prazen, izberite <strong>Nova nadzorna plošča</strong> z ikono plus, da ustvarite in odprete nadzorno ploščo.",
       "<strong>Pregled</strong> projekta ima ploščico <strong>Nadzorne plošče</strong>, ki odpre isti seznam, in eno živo ploščico za vsako nadzorno ploščo z imenom pod njo. Izberite ploščico, da odprete to nadzorno ploščo.",
       "V pogovoru se nadzorna plošča, ki jo prikaže agent, pojavi kot majhen živi predogled v sporočilu. Izberite predogled, da odprete nadzorno ploščo ob pogovoru; glejte <share>Delitev ene v pogovoru</share>.",
       "Na odprti nadzorni plošči <strong>Oblikovalec nadzornih plošč</strong> odpre pogovor, v katerem se nadzorna plošča gradi in spreminja."

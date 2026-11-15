@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Ekzekutojeni aty ku duhet të jetojnë të dhënat tuaja.",
-        "text": "Klientët e ndërmarrjeve mund ta hostojnë platformën Nessie në infrastrukturën e organizatës së tyre. Instaloni Nessie Computer për të lidhur kompjuterin tuaj."
+        "text": "Klientët e ndërmarrjeve mund ta hostojnë platformën Nessie në infrastrukturën e organizatës së tyre, të konfiguruar dhe të mbështetur nga ekipi ynë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Skedarët · hapësira juaj ruajtëse",
           "models": "Modelet · llogaritë tuaja të AI-së"
         },
-        "free": "Falas për përdorimin e brendshëm të organizatës suaj"
+        "free": "Konfigurohet dhe mbështetet nga ekipi i Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Hostimi për ndërmarrje",
-      "text": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e tyre. Për të lidhur kompjuterin tuaj, instaloni Nessie Computer.",
-      "cta": "Udhëzuesi i hostimit për ndërmarrje"
+      "text": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e tyre; ne e konfigurojmë dhe e mbështesim së bashku me ta. Për ta organizuar, shkruani te <email/>. Për të lidhur kompjuterin tuaj, instaloni Nessie Computer.",
+      "cta": "Na kontaktoni për hostimin për ndërmarrje"
     },
     "byo": {
       "title": "Sillni llogaritë tuaja të AI-së",

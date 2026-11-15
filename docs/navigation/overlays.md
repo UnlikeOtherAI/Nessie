@@ -38,6 +38,29 @@ its seeded, shrinking `ALLOWLIST` fails the build, and a file comes off the
 list the moment its last offense is converted. No scale, ever: a dialog rises
 4 px.
 
+### The entry stage
+
+The one waiting card on the way into a team
+([one waiting surface](../standards/team-hosts.md#one-waiting-surface)) is not
+one of the four kinds. It is drawn above the router, where an overlay's Back,
+Escape and focus ownership have nothing to register with, so it is drawn in
+place by `components/overlays/EntryStageSurface.tsx` rather than through
+`useOverlay`, at `--layer-entry-stage` (90), the top of the scale: it covers
+everything the app has on screen, a blocking overlay included. What it covers
+is `inert` through its provider. It owns no Back and is never dismissed.
+
+A wait that covers a screen somebody was using — a team picked in the switcher
+or on an organisation's root — also opens a `blocking` overlay through
+`useOverlay` (`layouts/admin-shell/TeamOpeningOverlay.tsx`). That overlay
+draws nothing; it is what traps focus, refuses Escape while the switch is in
+flight, and returns focus to the picker if it is refused. It registers no
+Back: it sits above the router, and the screen whose Back it would guard is
+inert beneath the stage. It closes once the card offers a way out
+(`useEntryWayOut`), so the keyboard can reach it. On the undecorated
+desktop window the frame's controls are drawn at
+`calc(var(--layer-entry-stage) + 1)`, the one value derived from the scale
+rather than named on it, so the window can be moved and closed during a wait.
+
 ### Every overlay leaves the page tree
 
 `useOverlay` applies both entrance and exit motion only while `motionReady`

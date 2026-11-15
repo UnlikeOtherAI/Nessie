@@ -38,6 +38,7 @@ import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { checkPolicy } from '../services/policy.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
+import { projectResearchReader, type ResearchReaderProjection } from './knowledge-research-projection.js'
 
 // Shared knowledge-base access/envelope helpers used by both the page routes
 // (knowledge-base.ts) and the annotation routes (knowledge-comments.ts), so the
@@ -114,6 +115,7 @@ export const attachSpaceEnvelope = (
 })
 
 export type PageEnvelope = KnowledgePageRecord & {
+  researchReader: ResearchReaderProjection | null
   policyChainTrace: string[]
   sourceRef: string
   visibilityReason: string
@@ -124,6 +126,7 @@ export const attachPageEnvelope = (
   decision: PolicyDecision,
 ): PageEnvelope => ({
   ...page,
+  researchReader: projectResearchReader(page),
   policyChainTrace: policyTrace(decision),
   sourceRef: buildNativeSourceRef(page.id, pageVersionRef(page)),
   visibilityReason: visibilityReason(page, decision),

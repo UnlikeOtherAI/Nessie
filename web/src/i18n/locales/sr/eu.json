@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Samostalno hostovanje platforme za poslovne korisnike",
-    "setting": "Samostalno hostovanje Nessie platforme namenjeno je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije. Da biste povezali svoj računar sa Nessie, instalirajte Nessie Computer. <strong>Lokacija samostalno hostovane instance određuje se pri postavljanju, a ne u podešavanjima proizvoda.</strong> Postavka za jednu mašinu je Docker Compose stek koji postavljate na mašinu po izboru. U Terraform strukturi za upravljani oblak, region je ulazni parametar bez podrazumevane vrednosti: region se ne može unapred pogoditi, pa nema ni podrazumevanu vrednost, a baza podataka, bucket za skladištenje objekata i servisi prate region koji navedete.",
+    "setting": "Samostalno hostovanje Nessie platforme namenjeno je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije; mi je postavljamo i podržavamo zajedno sa njima, pa za dogovor pišite na <email/>. Da biste povezali svoj računar sa Nessie, instalirajte Nessie Computer. <strong>Lokacija samostalno hostovane instance određuje se pri postavljanju, a ne u podešavanjima proizvoda.</strong> Postavka za jednu mašinu je Docker Compose stek koji postavljate na mašinu po izboru. U Terraform strukturi za upravljani oblak, region je ulazni parametar bez podrazumevane vrednosti: region se ne može unapred pogoditi, pa nema ni podrazumevanu vrednost, a baza podataka, bucket za skladištenje objekata i servisi prate region koji navedete.",
     "structure": "Za isto pitanje važna su još dva strukturna detalja. Red čekanja i transport u realnom vremenu su oba PostgreSQL — na putu nema ni Redisa ni brokera poruka, pa nema trećeg sistema koji treba negde smestiti. A skladište objekata je kompatibilno sa S3, a nije vezano za jednog proizvođača; referentna instalacija pokreće MinIO u kontejneru na privatnoj mreži, bez sopstvenog ulaza spolja. Delovi koji moraju negde da žive su baza podataka, skladište objekata i dva Node servisa, i svi oni žive tamo gde ih vi postavite. Kako se to postavlja, pročitajte na <installation>stranici o instalaciji</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Hostovani proizvod koristi više provajdera inferencije i među njima bira prema ceni i kvalitetu. Organizacija će u administraciji moći da izabere koje provajdere njeni agenti smeju da koriste: samo zapadne, samo evropske, samo kineske ili bez preferencije — najefikasniji provajder za svaki posao. Samostalno hostovana instanca bira sopstvene."
   },
   "yourself": {
-    "title": "Ako ga sami pokrećete, sve ovo se menja",
-    "choices": "Svaka treća strana gore navedena je izbor konfiguracije na samostalno hostovanoj instanci. Inferencija se može usmeriti na bilo koji endpoint kompatibilan sa OpenAI-jem, uključujući onaj na vašem hardveru. Konektori su isključeni dok ih ne uključite. Prijava preko UnlikeOtherAI je podržani put, a instalacija bez ijednog provajdera identiteta radi kao jedna nepovezana organizacija sa početnim vlasnikom.",
-    "point": "U tome je suština ovog dogovora: softver je isti, a odluke o tome gde radi i do čega sme da dopre pripadaju onome ko ga pokreće. Kako, objašnjava <installation>stranica o instalaciji</installation>."
+    "title": "Instalacija za preduzeća menja sve ovo",
+    "choices": "Svaka treća strana gore navedena je izbor konfiguracije u instalaciji za preduzeća. Inferencija se može usmeriti na bilo koji endpoint kompatibilan sa OpenAI-jem, uključujući onaj na vašem hardveru. Konektori su isključeni dok ih ne uključite. Prijava preko UnlikeOtherAI je podržani put, a instalacija bez ijednog provajdera identiteta radi kao jedna nepovezana organizacija sa početnim vlasnikom.",
+    "point": "U tome je suština ovog dogovora: softver je isti, a odluke o tome gde radi i do čega sme da dopre pripadaju organizaciji koja ga pokreće. Kako, objašnjava <installation>stranica o instalaciji</installation>, a na <email/> možete da nas zamolite da vam postavimo instalaciju."
   }
 }

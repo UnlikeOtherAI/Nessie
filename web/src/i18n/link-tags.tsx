@@ -18,3 +18,11 @@ export const linkTags = (targets: Record<string, string>): Record<string, Render
       (children) => <LocalLink to={to}>{children}</LocalLink>,
     ]),
   )
+
+/**
+ * `<email/>`: the address written out as a mail link. The catalog marks where
+ * it goes; the address itself stays in code, out of a translator's reach.
+ */
+export const emailTag = (address: string): Record<string, Render> => ({
+  email: () => <a href={`mailto:${address}`}>{address}</a>,
+})

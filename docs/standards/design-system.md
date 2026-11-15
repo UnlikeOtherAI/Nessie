@@ -31,9 +31,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   signed-in users, so web, desktop, and mobile use the same account theme, and
   the account remains authoritative. Cached names in `nessie.theme.choice`,
   `nessie.theme.applied` and `nessie.theme.css` never select a new document's
-  first theme. The blocking bootstrap paints the existing waiting surface in
-  neutral colours; the live session and required appearance reads resolve
-  before screens mount. Only an explicit signed-out pick staged in
+  first theme. The blocking bootstrap paints the one waiting surface in its
+  neutral colours on the sign-in template's white background ([one waiting surface](team-hosts.md#one-waiting-surface));
+  the live session and required appearance reads resolve before screens mount. Only an explicit signed-out pick staged in
   `nessie.theme.pending-choice` may transfer to an account without a choice.
   An old global name cannot overwrite the account or its team default.
   Ordering, outage recovery and native avatar checks follow
@@ -632,11 +632,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   dashboard is narrow behind a chat shell on a desktop and wide on a phone in
   landscape.
 - **The sign-in page is one line, one button and a footer.** `/login`, which
-  production serves at `nessie.works/login`, is the product mark, the line
-  "Are you ready to own the world?" and the **Get in** button, centred, on
+  production serves at `nessie.works/login`, is the product mark, one of 50 localized headlines and the **Get in** button, centred, on
   white. Nothing moves and nothing competes with the button: no showcase, no
   badge, no download tiles. `packages/sign-in-surface` owns the layout
   (`SignInSurface`); change the doorway there, never by restyling the host.
+  `SignInHeadline` picks once per document; language changes and remounts retain the slot.
+  Copy and deliberate local adaptations live in `admin/src/i18n/locales/*/sign-in-headlines.jsonc`.
+  Run `node admin/scripts/sync-sign-in-headlines.mjs --write` after editing them; admin lint
+  rejects missing entries or drift from the generated `auth.surface.headlines` catalogs.
+  Adding an account keeps its task-specific title. Song snippets use the disco-ball emoji.
   **The footer** carries Download, Documentation and the language picker.
   Download goes to the website's download page, the one home for the apps; the
   sign-in page offers no build of its own. A desktop shell shows Documentation

@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Betreiben Sie es dort, wo Ihre Daten liegen sollen.",
-        "text": "Unternehmenskunden können die Nessie-Plattform auf der Infrastruktur ihrer Organisation hosten. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden."
+        "text": "Unternehmenskunden können die Nessie-Plattform auf der Infrastruktur ihrer Organisation betreiben, eingerichtet und betreut von unserem Team. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Dateien · Ihr Storage-Bucket",
           "models": "Modelle · Ihre eigenen KI-Konten"
         },
-        "free": "Kostenlos für den internen Gebrauch Ihrer Organisation"
+        "free": "Von Nessie eingerichtet und betreut"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Enterprise-Hosting",
-      "text": "Unternehmenskunden können die Nessie-Plattform auf ihrer eigenen Infrastruktur bereitstellen. Um Ihren eigenen Rechner anzubinden, installieren Sie Nessie Computer.",
-      "cta": "Leitfaden zum Enterprise-Hosting"
+      "text": "Unternehmenskunden können die Nessie-Plattform auf ihrer eigenen Infrastruktur betreiben; wir richten sie gemeinsam mit ihnen ein und betreuen sie. Schreiben Sie dafür an <email/>. Um Ihren eigenen Rechner anzubinden, installieren Sie Nessie Computer.",
+      "cta": "Kontakt zum Enterprise-Hosting"
     },
     "byo": {
       "title": "Bringen Sie Ihre eigenen KI-Konten mit",

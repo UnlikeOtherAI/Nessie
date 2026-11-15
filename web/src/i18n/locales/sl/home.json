@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Zaženite tam, kjer naj živijo vaši podatki.",
-        "text": "Poslovne stranke lahko platformo Nessie gostijo na infrastrukturi svoje organizacije. Namestite Nessie Computer in povežite svoj računalnik."
+        "text": "Poslovne stranke lahko platformo Nessie gostijo na infrastrukturi svoje organizacije, namestitev in podporo pa zagotovi naša ekipa. Namestite Nessie Computer in povežite svoj računalnik."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Datoteke · vaš prostor za shranjevanje",
           "models": "Modeli · vaši lastni AI računi"
         },
-        "free": "Brezplačno za notranjo rabo vaše organizacije"
+        "free": "Namesti in podpira ekipa Nessie"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Gostovanje za poslovne stranke",
-      "text": "Poslovne stranke lahko platformo Nessie namestijo na lastno infrastrukturo. Če želite povezati svoj računalnik, namestite Nessie Computer.",
-      "cta": "Vodnik za gostovanje za poslovne stranke"
+      "text": "Poslovne stranke lahko platformo Nessie namestijo na lastno infrastrukturo, mi pa jo z njimi postavimo in podpiramo. Dogovor uredite s pisanjem na <email/>. Če želite povezati svoj računalnik, namestite Nessie Computer.",
+      "cta": "Pišite nam o gostovanju za poslovne stranke"
     },
     "byo": {
       "title": "Pripeljite svoje AI račune",

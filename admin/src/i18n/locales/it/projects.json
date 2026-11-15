@@ -882,6 +882,7 @@
     "ticketCount_many": "{{count}} ticket"
   },
   "dashboardList": {
+    "new": "Nuova dashboard",
     "search": "Cerca dashboard",
     "untitled": "Dashboard senza titolo",
     "creating": "Creazione…",

@@ -41,38 +41,71 @@ const seedRedeemedTeam = (host: RestoreHost, payload: SessionPayload, cleanPath:
 /** One explicit entry owns restoration until it applies or definitively fails. */
 export const createIncomingSessionRestoration = (incoming: IncomingTenantSession) => {
   let inFlight: Promise<void> | null = null
+  let controller: AbortController | null = null
+  let retryAt = 0
   let throttled = false
   let pending = true
+  let automatic = true
+  const restore = (host: RestoreHost): Promise<void> => {
+    if (!pending) return Promise.resolve()
+    if (inFlight) return inFlight
+    if (Date.now() < retryAt) {
+      return Promise.reject(new AuthSessionApiError('Entry is rate limited.', 'HANDOFF_FAILED', 429,
+        Math.ceil((retryAt - Date.now()) / 1_000)))
+    }
+    const attempt = new AbortController()
+    controller = attempt
+    inFlight = (async () => {
+      // Fragment cleanup must never permit another saved account to take over.
+      host.ambientRefreshGate.onTerminalStart()
+      try {
+        if (throttled && incoming.kind === 'handoff') {
+          await renewTenantHandoff(incoming.cleanPath, attempt.signal)
+          // Navigation may take time or be blocked. Only an explicit retry may replace it.
+          automatic = false
+          return
+        }
+        await host.onConsumed(incoming.cleanPath)
+        await applyExplicitSignIn(host, async () => {
+          attempt.signal.throwIfAborted()
+          const payload = incoming.kind === 'handoff'
+            ? await redeemTenantHandoff(incoming.proof, attempt.signal)
+            : await redeemLandingEntry(incoming.selector, incoming.target, attempt.signal)
+          attempt.signal.throwIfAborted()
+          return seedRedeemedTeam(host, payload, incoming.cleanPath)
+        })
+        pending = false
+      } catch (error) {
+        if (error instanceof AuthSessionApiError && error.status === 429) {
+          throttled = true
+          retryAt = Date.now() + (error.retryAfterSeconds ?? 600) * 1_000
+        }
+        if (error instanceof AuthSessionApiError && [400, 401, 403].includes(error.status)) {
+          await host.clearSession()
+          pending = false
+          return
+        }
+        throw error
+      }
+    })().finally(() => {
+      inFlight = null
+      controller = null
+    })
+    return inFlight
+  }
   return {
     isPending: (): boolean => pending,
-    restore: (host: RestoreHost): Promise<void> => {
-      if (inFlight) return inFlight
-      inFlight = (async () => {
-        // A reload after fragment cleanup must not restore an unrelated saved
-        // account. Only the successfully applied explicit entry reopens this.
-        host.ambientRefreshGate.onTerminalStart()
-        try {
-          if (throttled && incoming.kind === 'handoff') {
-            await renewTenantHandoff(incoming.cleanPath)
-            return
-          }
-          await host.onConsumed(incoming.cleanPath)
-          await applyExplicitSignIn(host, async () => seedRedeemedTeam(host, incoming.kind === 'handoff'
-            ? await redeemTenantHandoff(incoming.proof)
-            : await redeemLandingEntry(incoming.selector, incoming.target), incoming.cleanPath))
-          pending = false
-        } catch (error) {
-          if (error instanceof AuthSessionApiError && error.status === 429) throttled = true
-          if (error instanceof AuthSessionApiError && [400, 401, 403].includes(error.status)) {
-            await host.clearSession()
-            pending = false
-            return
-          }
-          inFlight = null
-          throw error
-        }
-      })()
-      return inFlight
+    canRestoreAutomatically: (): boolean => automatic,
+    restore: (host: RestoreHost): Promise<void> => automatic ? restore(host) : Promise.resolve(),
+    /** Cancel only this transport; drain its coordinator operation before retrying the same entry. */
+    retry: async (host: RestoreHost): Promise<void> => {
+      // An early click must not retire the scheduled post-cooldown attempt.
+      if (Date.now() < retryAt) return restore(host)
+      // Retire automatic ownership before abort can reach its retry scheduler.
+      automatic = false
+      controller?.abort()
+      await inFlight?.catch(() => undefined)
+      await restore(host)
     },
   }
 }

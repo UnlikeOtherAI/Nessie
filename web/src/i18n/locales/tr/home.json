@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Verinizin yaşaması gereken yerde çalıştırın.",
-        "text": "Kurumsal müşteriler Nessie platformunu kuruluşlarının altyapısında barındırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun."
+        "text": "Kurumsal müşteriler Nessie platformunu kuruluşlarının altyapısında barındırabilir; kurulumu ve desteği ekibimiz sağlar. Kendi makinenizi bağlamak için Nessie Computer’ı kurun."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Dosyalar · kendi depolama alanınız",
           "models": "Modeller · kendi yapay zekâ hesaplarınız"
         },
-        "free": "Kuruluşunuzun iç kullanımı için ücretsiz"
+        "free": "Nessie ekibi tarafından kurulur ve desteklenir"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Kurumsal barındırma",
-      "text": "Kurumsal müşteriler Nessie platformunu kendi altyapılarında dağıtabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
-      "cta": "Kurumsal barındırma rehberi"
+      "text": "Kurumsal müşteriler Nessie platformunu kendi altyapılarında dağıtabilir; kurulumu ve desteği biz onlarla birlikte yürütürüz. Ayarlamak için <email/> adresine yazın. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
+      "cta": "Kurumsal barındırma için bize yazın"
     },
     "byo": {
       "title": "Kendi yapay zekâ hesaplarınızı getirin",

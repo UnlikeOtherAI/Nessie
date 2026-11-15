@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Corra onde os seus dados devem estar.",
-        "text": "Os clientes empresariais podem alojar a plataforma Nessie na infraestrutura da sua organização. Instale o Nessie Computer para ligar a sua própria máquina."
+        "text": "Os clientes empresariais podem executar a plataforma Nessie na infraestrutura da sua organização, configurada e apoiada pela nossa equipa. Instale o Nessie Computer para ligar a sua própria máquina."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Ficheiros · o seu armazenamento",
           "models": "Modelos · as suas contas de IA"
         },
-        "free": "Gratuito para uso interno da sua organização"
+        "free": "Configurado e apoiado pela equipa Nessie"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Alojamento empresarial",
-      "text": "Os clientes empresariais podem implementar a plataforma Nessie na sua própria infraestrutura. Para ligar a sua própria máquina, instale o Nessie Computer.",
-      "cta": "Guia de alojamento empresarial"
+      "text": "Os clientes empresariais podem executar a plataforma Nessie na sua própria infraestrutura, e nós configuramo-la e damos-lhe apoio em conjunto com eles. Escreva para <email/> para combinar. Para ligar a sua própria máquina, instale o Nessie Computer.",
+      "cta": "Contacte-nos sobre alojamento empresarial"
     },
     "byo": {
       "title": "Traga as suas contas de IA",

@@ -259,6 +259,22 @@
         "Agenti slijede isti pristup kao ljudi. Agent kojem nije dopušten ulaz u prostor ne može čitati što je u njemu, tko god to traži.",
         "Povezane AI aplikacije poput ChatGPT-ja i Claudea mogu čitati i uređivati vaše dokumente kao vi. Pogledajte <connect>Povežite ChatGPT i Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Istraživanje s DeepWaterom",
+      "text": [
+        "Otvorite <strong>Istraživanje</strong> pokraj polja za poruku u razgovoru ili niti odgovora ili u <strong>Dokumentima</strong>. Ako nije dostupno, slijedite upute za postavljanje; vlasnik ili administrator organizacije može ga uključiti za tim."
+      ],
+      "steps": [
+        "Unesite pitanje i kontekst pa planirajte s DeepWaterom. Odgovarajte planeru kako biste razradili poglavlja. Provjerite njegove prijedloge prije pokretanja.",
+        "Odaberite dubinu istraživanja, detaljnost poglavlja i jezik izvješća. Napredne postavke uključuju kvalitetu pretraživanja, jezike izvora, aktualnost i stil pisanja. Dubina određuje opseg istraživanja; detaljnost poglavlja ne određuje točan broj riječi. Promjene se šalju uz sljedeći odgovor ili pri pokretanju.",
+        "Odaberite cjelovito izvješće ili samo sažetak i pokrenite istraživanje. Kartica se ažurira u razgovoru. Spremljeni sažetak možete otvoriti dok se priprema cjelovito izvješće. Otvorite rezultat u Dokumentima kako biste provjerili citate ili preuzmite izvješće i izvore."
+      ],
+      "items": [
+        "Otkazivanje šalje zahtjev za zaustavljanje; pričekajte potvrdu. Zaustavljeno istraživanje ne može se nastaviti. Ponovni uvoz ponovno sprema postojeći rezultat, bez ponavljanja istraživanja. Ako se pristup promijenio, slijedite upute za pokretanje novog istraživanja.",
+        "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live zadano je isključeno; uključivanjem završeno izvješće postaje javno.",
+        "U detaljima izvještaja Disertacija odabire iscrpna poglavlja s opširnijom obradom i provjerom dokaza. Može potrajati dulje, bez određene duljine. Dubina istraživanja ostaje neovisna. Samo sažetak preskače završni izvještaj, uključujući disertaciju. Prepusti izbor DeepWateru vraća obje postavke detalja planeru."
+      ]
     }
   },
   "figures": {

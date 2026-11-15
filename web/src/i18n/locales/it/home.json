@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Fallo girare dove devono stare i tuoi dati.",
-        "text": "I clienti enterprise possono ospitare la piattaforma Nessie sull’infrastruttura della propria organizzazione. Installa Nessie Computer per collegare la tua macchina."
+        "text": "I clienti enterprise possono eseguire la piattaforma Nessie sull’infrastruttura della propria organizzazione, configurata e supportata dal nostro team. Installa Nessie Computer per collegare la tua macchina."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "File · il tuo bucket di archiviazione",
           "models": "Modelli · i tuoi account AI"
         },
-        "free": "Gratis per l’uso interno della tua organizzazione"
+        "free": "Configurato e supportato dal team Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Hosting per aziende",
-      "text": "I clienti enterprise possono distribuire la piattaforma Nessie sulla propria infrastruttura. Per collegare la tua macchina, installa Nessie Computer.",
-      "cta": "Guida all’hosting per aziende"
+      "text": "I clienti enterprise possono eseguire la piattaforma Nessie sulla propria infrastruttura; la configuriamo e la supportiamo insieme a loro. Scrivi a <email/> per organizzarla. Per collegare la tua macchina, installa Nessie Computer.",
+      "cta": "Contattaci per l’hosting enterprise"
     },
     "byo": {
       "title": "Porta i tuoi account AI",

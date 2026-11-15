@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm'
 import { normalizeMessageMarkdown } from '../../lib/message-markdown'
 import { AuthedAttachmentImage, isInlineAttachmentSrc } from './AuthedAttachmentImage'
 import { ExpandableTable } from './ExpandableTable'
+import { MarkdownCode, MarkdownCodeBlock } from './MarkdownCode'
 import { MessageLink } from './MessageLink'
 import { ProposedTeamDiagram } from './TeamDiagram'
 
@@ -22,7 +23,7 @@ const MessageCodeBlock = ({ children, node, ...props }: ComponentProps<'pre'> & 
     const source = code.children.filter((child) => child.type === 'text').map((child) => child.value).join('')
     return <ProposedTeamDiagram pending={streaming} source={source} />
   }
-  return <pre {...props} className="admin-message-code-block" tabIndex={0}>{children}</pre>
+  return <MarkdownCodeBlock {...props}>{children}</MarkdownCodeBlock>
 }
 
 interface MessageMarkdownProps {
@@ -112,14 +113,7 @@ export const MessageMarkdown = ({
       a: ({ children: linkChildren, node: _node, ...props }) => renderLink ? renderLink({
         href: props.href, children: linkChildren,
       }) : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>,
-      code: ({ children: codeChildren, className, node: _node, ...props }) => (
-        <code
-          {...props}
-          className={[className, 'admin-message-code'].filter(Boolean).join(' ')}
-        >
-          {codeChildren}
-        </code>
-      ),
+      code: MarkdownCode,
       del: ({ children: delChildren, node: _node, ...props }) => (
         <del {...props}>{renderTextChildren(delChildren, renderInlineText)}</del>
       ),

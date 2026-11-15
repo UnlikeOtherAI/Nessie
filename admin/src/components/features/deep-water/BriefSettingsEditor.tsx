@@ -1,18 +1,16 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   DEEP_WATER_LANGUAGE_CODES,
   DEEP_WATER_OUTPUT_LANGUAGES,
   type DeepWaterBriefSettingKey,
   type DeepWaterBriefSettings,
 } from '@nessie/schemas'
+import { REPORT_DETAIL_KEYS, REPORT_DETAIL_OPTIONS, reportDetail, type ReportDetail } from './report-detail'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Select } from '../../shared/FormControls'
 import {
-  CHAPTER_DEPTH_OPTIONS,
   DEPTH_OPTIONS,
   RECENCY_OPTIONS,
   SEARCH_QUALITY_OPTIONS,
@@ -29,13 +27,7 @@ import {
   writingStyleOptionLabel,
 } from './research-presentation'
 
-/**
- * The seven settings a brief negotiates (contract §3), with their UK English
- * labels. A setting the person chose is locked against the planner and shows
- * a lock; "Let DeepWater choose" hands it back. Output length is negotiated
- * through chapter detail; the launch choice separately selects summary or full report, and
- * visibility is not a setting here (the person-only publish switch is).
- */
+/** Eight negotiated settings; report detail chooses chapter depth and composition together. */
 
 export type SettingChange = <K extends DeepWaterBriefSettingKey>(
   key: K,
@@ -46,6 +38,7 @@ type SettingsEditorProps = {
   editable: boolean
   editedKeys: ReadonlySet<DeepWaterBriefSettingKey>
   locked: ReadonlySet<DeepWaterBriefSettingKey>
+  onReportDetailChange: (value: ReportDetail | null) => void
   onChange: SettingChange
   settings: DeepWaterBriefSettings
 }
@@ -53,32 +46,27 @@ type SettingsEditorProps = {
 const optionLabel = (options: readonly { label: string; value: string }[], value: string) =>
   options.find((option) => option.value === value)?.label ?? value
 
-/** What the planner may and may not change, and whether the person's change is still unsent. */
-const LockState = ({
+/** The server’s choice attribution, plus any unsent local edit. */
+const ChoiceActions = ({
   editable,
   edited,
   locked,
   onRelease,
+  label,
 }: {
   editable: boolean
   edited: boolean
   locked: boolean
   onRelease: () => void
+  label: string
 }) => {
   const { t } = useTranslation('deepWater')
   return (
     <span className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--tx3)]">
-      {locked ? (
-        <span className="flex items-center gap-1 text-[color:var(--tx2)]" data-testid="research-setting-locked">
-          <FontAwesomeIcon aria-hidden="true" className="h-2.5 w-2.5" icon={faLock} />
-          {t('settings.yourChoice')}
-        </span>
-      ) : (
-        <span>{t('settings.deepWaterChooses')}</span>
-      )}
-      {edited ? <span>· {t('settings.notSent')}</span> : null}
+      {edited ? <span>{t('settings.notSent')}</span> : null}
       {editable && locked ? (
-        <button className="underline" onClick={onRelease} type="button">{t('settings.letDeepWaterChoose')}</button>
+        <button aria-label={t('settings.releaseChoice', { setting: label })}
+          className="min-h-11! underline" onClick={onRelease} type="button">{t('settings.letDeepWaterChoose')}</button>
       ) : null}
     </span>
   )
@@ -92,20 +80,32 @@ const SettingRow = ({
   children: ReactNode
   props: SettingsEditorProps
   settingKey: DeepWaterBriefSettingKey
-}) => (
-  <div className="flex flex-col gap-1.5" data-setting={settingKey}>
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <span className="text-sm font-medium text-[color:var(--tx)]">{settingLabel(settingKey)}</span>
-      <LockState
+}) => {
+  const id = useId()
+  const { t } = useTranslation('deepWater')
+  const keys = settingKey === 'chapterDepth' ? REPORT_DETAIL_KEYS : [settingKey]
+  const locked = keys.some((key) => props.locked.has(key))
+  const edited = keys.some((key) => props.editedKeys.has(key))
+  return (
+    <div aria-labelledby={id} className="flex min-w-0 flex-col gap-1.5" data-setting={settingKey} role="group">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="text-sm font-medium text-[color:var(--tx)]" id={id}>{settingLabel(settingKey)}</span>
+        <span className="text-xs text-[color:var(--tx3)]" data-testid={locked ? 'research-setting-locked' : undefined}>
+          {t(locked ? 'settings.yourChoice' : 'settings.deepWaterChooses')}
+        </span>
+      </div>
+      {children}
+      {edited || (props.editable && locked) ? <ChoiceActions
         editable={props.editable}
-        edited={props.editedKeys.has(settingKey)}
-        locked={props.locked.has(settingKey)}
-        onRelease={() => props.onChange(settingKey, null)}
-      />
+        edited={edited}
+        label={settingLabel(settingKey)}
+        locked={locked}
+        onRelease={() => settingKey === 'chapterDepth'
+          ? props.onReportDetailChange(null) : props.onChange(settingKey, null)}
+      /> : null}
     </div>
-    {children}
-  </div>
-)
+  )
+}
 
 const SourceLanguages = ({ props }: { props: SettingsEditorProps }) => {
   const { t, i18n } = useTranslation('deepWater')
@@ -121,7 +121,7 @@ const SourceLanguages = ({ props }: { props: SettingsEditorProps }) => {
         {chosen.map((code) => (
           <button
             aria-label={t('settings.removeLanguage', { language: languageName(code, i18n.language) })}
-            className="admin-button admin-button-secondary admin-button-compact"
+            className="admin-button admin-button-secondary min-h-11!"
             key={code}
             onClick={() => set(chosen.filter((entry) => entry !== code))}
             type="button"
@@ -136,7 +136,7 @@ const SourceLanguages = ({ props }: { props: SettingsEditorProps }) => {
           const code = event.target.value as DeepWaterBriefSettings['languages'][number]
           if (code && !chosen.includes(code)) set([...chosen, code])
         }}
-        size="compact"
+        className="min-h-11!"
         value=""
       >
         <option value="">{t('settings.addLanguage')}</option>
@@ -158,7 +158,7 @@ const pick = <K extends DeepWaterBriefSettingKey>(
     <Select
       aria-label={settingLabel(key)}
       onChange={(event) => props.onChange(key, event.target.value as DeepWaterBriefSettings[K])}
-      size="compact"
+      className="min-h-11!"
       value={String(props.settings[key])}
     >
       {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -167,9 +167,11 @@ const pick = <K extends DeepWaterBriefSettingKey>(
     <span className="text-sm text-[color:var(--tx2)]">{optionLabel(options, String(props.settings[key]))}</span>
   )
 
+const ADVANCED_KEYS: readonly DeepWaterBriefSettingKey[] = ['languages', 'searchQuality', 'recency', 'writingStyle']
+
 export const BriefSettingsEditor = (props: SettingsEditorProps) => {
   const { t, i18n } = useTranslation('deepWater')
-  const chapterOptions = CHAPTER_DEPTH_OPTIONS.map((value) => ({ value, label: chapterDepthOptionLabel(value) }))
+  const chapterOptions = REPORT_DETAIL_OPTIONS.map((value) => ({ value, label: chapterDepthOptionLabel(value) }))
   const searchOptions = SEARCH_QUALITY_OPTIONS.map((value) => ({ value, label: searchQualityOptionLabel(value) }))
   const recencyOptions = RECENCY_OPTIONS.map((value) => ({ value, label: recencyOptionLabel(value) }))
   const writingOptions = WRITING_STYLE_OPTIONS.map((value) => ({ value, label: writingStyleOptionLabel(value) }))
@@ -180,6 +182,7 @@ export const BriefSettingsEditor = (props: SettingsEditorProps) => {
   return (
   <section aria-label={t('settings.title')} className="flex flex-col gap-4" data-testid="research-brief-settings">
     <h3><SectionLabel as="span" size="sm">{t('settings.title')}</SectionLabel></h3>
+    {props.locked.size > 0 ? <p className="text-xs text-[color:var(--tx3)]">{t('settings.choiceHelp')}</p> : null}
     <SettingRow props={props} settingKey="depth">
       {props.editable ? (
         <ChoiceGroup
@@ -196,16 +199,39 @@ export const BriefSettingsEditor = (props: SettingsEditorProps) => {
         {depthOptionDescription(props.settings.depth)}
       </span>
     </SettingRow>
-    <SettingRow props={props} settingKey="chapterDepth">{pick(props, 'chapterDepth', chapterOptions)}</SettingRow>
-    <SettingRow props={props} settingKey="searchQuality">
-      {pick(props, 'searchQuality', searchOptions)}
+    <SettingRow props={props} settingKey="chapterDepth">
+      {props.editable ? (
+        <Select aria-label={settingLabel('chapterDepth')} className="min-h-11!"
+          onChange={(event) => props.onReportDetailChange(event.target.value as ReportDetail)}
+          value={reportDetail(props.settings)}>
+          {chapterOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </Select>
+      ) : <span className="text-sm text-[color:var(--tx2)]">{chapterDepthOptionLabel(reportDetail(props.settings))}</span>}
+      <span className="text-xs text-[color:var(--tx3)]">{t(reportDetail(props.settings) === 'dissertation'
+        ? 'settings.dissertationHelp' : 'settings.chapterDepthHelp')}</span>
     </SettingRow>
-    <SettingRow props={props} settingKey="languages"><SourceLanguages props={props} /></SettingRow>
     <SettingRow props={props} settingKey="outputLanguage">
       {pick(props, 'outputLanguage', outputOptions)}
     </SettingRow>
-    <SettingRow props={props} settingKey="recency">{pick(props, 'recency', recencyOptions)}</SettingRow>
-    <SettingRow props={props} settingKey="writingStyle">{pick(props, 'writingStyle', writingOptions)}</SettingRow>
+    <details className="border-t border-[color:var(--sep)]" data-testid="research-brief-advanced">
+      <summary className="cursor-pointer py-3 text-sm font-medium text-[color:var(--tx)]">
+        {t('settings.advanced')}
+        {ADVANCED_KEYS.some((key) => props.editedKeys.has(key)) ? (
+          <span className="ml-2 text-xs font-normal text-[color:var(--tx3)]">{t('settings.notSent')}</span>
+        ) : null}
+      </summary>
+      <div className="flex flex-col gap-4 pb-2">
+        <SettingRow props={props} settingKey="languages">
+          <SourceLanguages props={props} />
+          <span className="text-xs text-[color:var(--tx3)]">{t('settings.sourceLanguagesHelp')}</span>
+        </SettingRow>
+        <SettingRow props={props} settingKey="searchQuality">
+          {pick(props, 'searchQuality', searchOptions)}
+        </SettingRow>
+        <SettingRow props={props} settingKey="recency">{pick(props, 'recency', recencyOptions)}</SettingRow>
+        <SettingRow props={props} settingKey="writingStyle">{pick(props, 'writingStyle', writingOptions)}</SettingRow>
+      </div>
+    </details>
   </section>
   )
 }

@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Egen drift av plattformen för företagskunder",
-    "setting": "Egen drift av Nessie-plattformen är till för företagskunder som driftsätter den på sin organisations infrastruktur. Installera Nessie Computer för att ansluta din egen dator till Nessie. <strong>Var en egen driftad instans körs är en driftsättningsinställning, inte en produktinställning.</strong> För en enda maskin använder du en Docker Compose-stack som du placerar på en maskin du väljer. I Terraform-trädet för ett hanterat moln är regionen en indata utan standardvärde: den går inte att gissa i förväg och har därför inget standardvärde. Databasen, objektlagringens bucket och tjänsterna följer den region du anger.",
+    "setting": "Egen drift av Nessie-plattformen är till för företagskunder som driftsätter den på sin organisations infrastruktur; vi sätter upp och supportar den tillsammans med dem, så skriv till <email/> för att ordna det. Installera Nessie Computer för att ansluta din egen dator till Nessie. <strong>Var en egen driftad instans körs är en driftsättningsinställning, inte en produktinställning.</strong> För en enda maskin använder du en Docker Compose-stack som du placerar på en maskin du väljer. I Terraform-trädet för ett hanterat moln är regionen en indata utan standardvärde: den går inte att gissa i förväg och har därför inget standardvärde. Databasen, objektlagringens bucket och tjänsterna följer den region du anger.",
     "structure": "Två strukturella detaljer är viktiga för samma fråga. Kön och realtidstransporten är båda PostgreSQL – det finns ingen Redis och ingen meddelandemäklare i vägen, så det finns inget tredje system att placera. Och objektlagringen är S3-kompatibel i stället för knuten till en enda leverantör; referensdriftsättningen kör MinIO i en container i ett privat nätverk utan egen ingång utifrån. De delar som måste finnas någonstans är databasen, objektlagringen och de två Node-tjänsterna, och de finns alla där du placerar dem. Hur du sätter upp det beskrivs på <installation>installationssidan</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Den hostade produkten använder flera inferensleverantörer och väljer mellan dem utifrån kostnad och kvalitet. En organisation kommer att kunna välja i Admin vilka leverantörer dess agenter får använda: bara västerländska, bara europeiska, bara kinesiska eller ingen preferens – den mest effektiva leverantören för varje jobb. En självhostad instans väljer själv."
   },
   "yourself": {
-    "title": "Kör du den själv ändras allt detta",
-    "choices": "Varje tredje part ovan är ett konfigurationsval i en självhostad instans. Inferens kan riktas mot vilken OpenAI-kompatibel slutpunkt som helst, även en på din egen hårdvara. Anslutningarna är avstängda om du inte slår på dem. Inloggning via UnlikeOtherAI är den stödda vägen, och en driftsättning helt utan identitetsleverantör körs som en enda obunden organisation med en startägare.",
-    "point": "Det är hela poängen med upplägget: programvaran är densamma, och besluten om var den körs och vad den får nå ligger hos den som kör den. <installation>Installationssidan</installation> beskriver hur."
+    "title": "En företagsdriftsättning ändrar allt detta",
+    "choices": "Varje tredje part ovan är ett konfigurationsval i en företagsdriftsättning. Inferens kan riktas mot vilken OpenAI-kompatibel slutpunkt som helst, även en på din egen hårdvara. Anslutningarna är avstängda om du inte slår på dem. Inloggning via UnlikeOtherAI är den stödda vägen, och en driftsättning helt utan identitetsleverantör körs som en enda obunden organisation med en startägare.",
+    "point": "Det är hela poängen med upplägget: programvaran är densamma, och besluten om var den körs och vad den får nå ligger hos den organisation som kör den. <installation>Installationssidan</installation> beskriver hur, och till <email/> kan du skriva för att be oss sätta upp en."
   }
 }

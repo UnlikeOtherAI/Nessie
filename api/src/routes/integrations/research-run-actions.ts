@@ -24,6 +24,7 @@ import {
 
 import { createApiResponse, parseInput } from '../../lib/api.js'
 import {
+  filterVisibleDeepWaterRuns,
   loadVisibleDeepWaterRun,
   resolveDeepWaterResearchViewer,
   toDeepWaterBriefViewFor,
@@ -140,13 +141,18 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
     return refusing(reply, async () => {
       const organizationId = actorContext.tenant.organizationId
       const userId = actorContext.actor.actorId
-      const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+      const sendOpening = async (run: DeepWaterBriefRun, code: number) => {
+        const viewer = await resolveDeepWaterResearchViewer(prisma, actorContext)
+        const [visible] = await filterVisibleDeepWaterRuns(prisma, viewer, [run])
+        if (!visible) throw notFound()
+        return sendBrief(reply, viewer, visible, code)
+      }
       const replayed = await findDeepWaterBriefRunByOrigin(prisma, {
         organizationId,
         requestedByUserId: userId,
         origin: { kind: 'person', actionId: body.actionId },
       })
-      if (replayed) return sendBrief(reply, viewer, replayed, 200)
+      if (replayed) return sendOpening(replayed, 200)
 
       assertNoSecrets([body.topic, body.context, ...(body.pillars ?? [])])
       // Readiness in the order every doorway shows it, before the origin is
@@ -188,7 +194,9 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
         throw error
       }
       if (created.created) await publishDeepWaterRunUpdated(realtimeHub, created.run)
-      return sendBrief(reply, viewer, created.run, created.created ? 202 : 200)
+      // The transaction may have found another request's winning insert. Its
+      // stored origin and sources, not this request's proposed origin, govern disclosure.
+      return sendOpening(created.run, created.created ? 202 : 200)
     })
   })
 

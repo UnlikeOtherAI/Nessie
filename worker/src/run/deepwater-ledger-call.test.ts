@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { McpAuthError, McpTimeoutError } from '@nessie/mcp-client'
+import { McpAuthError, McpTimeoutError, McpTransportError } from '@nessie/mcp-client'
 import {
   LedgerIdentityError,
   UOA_SUBJECT_FORBIDDEN_CODE,
@@ -40,7 +40,10 @@ const sourceAuthority = {
   prepared: { consume: async () => ({ status: 'allowed' }) },
 } as never
 
-const prisma = (catalog: { name: string; visibility: string; slug: string } | null) => ({
+const prisma = (
+  catalog: { name: string; visibility: string; slug: string } | null,
+  events: Record<string, unknown>[],
+) => ({
   $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
     $queryRaw: async () => [{ id: sourceRun.id }],
     productIntegrationRun: { findUnique: async () => sourceRun },
@@ -58,8 +61,10 @@ const prisma = (catalog: { name: string; visibility: string; slug: string } | nu
       },
     },
   },
-  // Operational usage telemetry is best-effort and its write is not under test.
-  connectorUsageEvent: { create: async () => ({}) },
+  connectorUsageEvent: { create: async ({ data }: { data: Record<string, unknown> }) => {
+    events.push(data)
+    return {}
+  } },
 }) as unknown as PrismaClient
 
 const managed = { name: 'deep-water', visibility: 'public', slug: 'deep-water' }
@@ -79,12 +84,13 @@ const signer = (fail?: LedgerIdentityError): LedgerIdentityService & { toolCallI
 const attribution: LedgerAttribution = { organizationId: ORG, actorId: 'user-1', userId: 'user-1' }
 
 const call = (
-  deps: { catalog?: typeof managed | null; ledgerIdentity?: LedgerIdentityService; dispatch: typeof dispatchTool },
+  deps: { catalog?: typeof managed | null; ledgerIdentity?: LedgerIdentityService; dispatch: typeof dispatchTool;
+    events?: Record<string, unknown>[] },
 ) => {
   process.env.LEDGER_PROXY_TOKEN = 'lk_test'
   return callDeepWaterLedgerTool(
     {
-      prisma: prisma(deps.catalog === undefined ? managed : deps.catalog),
+      prisma: prisma(deps.catalog === undefined ? managed : deps.catalog, deps.events ?? []),
       sourceAuthority,
       ledgerIdentity: deps.ledgerIdentity ?? signer(),
       dispatchMcpTool: deps.dispatch,
@@ -140,7 +146,11 @@ test('an answer outside the contract is malformed, not a success', async () => {
 test('a lost connection is unavailable; a refused bearer is a deployment fault and throws', async () => {
   const timeout = await call({ dispatch: async () => { throw new McpTimeoutError('slow', 30_000) } })
   assert.equal(timeout.outcome, 'unavailable')
+  const disconnected = await call({ dispatch: async () => { throw new McpTransportError('connection lost') } })
+  assert.equal(disconnected.outcome, 'unavailable')
   await assert.rejects(call({ dispatch: async () => { throw new McpAuthError('401') } }), McpAuthError)
+  const unexpected = new Error('unexpected dispatch fault')
+  await assert.rejects(call({ dispatch: async () => { throw unexpected } }), error => error === unexpected)
 })
 
 const exchangeFailed = (failure: UoaExchangeFailure): LedgerIdentityError =>
@@ -234,4 +244,23 @@ test('system calls act for the requester as the component\'s stable agent on the
     },
     { runId: run.originRunId, agentId: run.originAgentId, agentKind: 'shared', systemComponent: undefined },
   )
+})
+
+
+test('system success and timeout each record one operational attempt; signing failure records none', async () => {
+  for (const dispatch of [answer(true, { id: 'rs_abc' }), async () => { throw new McpTimeoutError('slow', 30_000) }]) {
+    const events: Record<string, unknown>[] = []
+    await call({ dispatch, events })
+    assert.equal(events.length, 1)
+    assert.deepEqual(events[0]?.metadata, {
+      metering: 'operational_only', productSlug: 'deep-water', toolCallId: 'watch:run:7',
+    })
+    assert.equal(events[0]?.units, null)
+    assert.equal(events[0]?.costAmount, null)
+    assert.equal(events[0]?.costCurrency, null)
+  }
+  const events: Record<string, unknown>[] = []
+  await call({ dispatch: answer(true), events,
+    ledgerIdentity: signer(new LedgerIdentityError('LEDGER_UOA_IDENTITY_REQUIRED', 'no link')) })
+  assert.equal(events.length, 0)
 })

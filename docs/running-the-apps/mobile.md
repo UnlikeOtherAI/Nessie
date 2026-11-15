@@ -185,7 +185,7 @@ root remains fixed for the authenticated shell. On phone widths it presents the
 sign-in panel before the welcome panel, keeping hosted SSO visible without an
 initial scroll; desktop keeps the two-column welcome/sign-in order.
 On the hosted web app, UOA returns to the byte-exact `/login?code=…` redirect
-URI and the callback completes there: the waiting card (`TeamOpeningCard`)
+URI and the callback completes there: the one waiting card (the entry stage)
 stands in for the form while the exchange runs, and the destination then
 replaces the callback, so neither the interactive login form nor the callback
 remains in browser history. Native shells never use that route; their callback

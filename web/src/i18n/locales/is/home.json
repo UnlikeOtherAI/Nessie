@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Keyrðu hann þar sem gögnin þín eiga að vera.",
-        "text": "Fyrirtækjaviðskiptavinir geta hýst Nessie-vettvanginn á innviðum síns fyrirtækis. Settu upp Nessie Computer til að tengja þína eigin vél."
+        "text": "Fyrirtækjaviðskiptavinir geta rekið Nessie-vettvanginn á innviðum síns fyrirtækis, uppsettan og studdan af teyminu okkar. Settu upp Nessie Computer til að tengja þína eigin vél."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Skrár · þitt geymsluhólf",
           "models": "Líkön · þínir eigin gervigreindaraðgangar"
         },
-        "free": "Ókeypis til innanhússnota í fyrirtækinu þínu"
+        "free": "Sett upp og studd af Nessie-teyminu"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Hýsing fyrir fyrirtæki",
-      "text": "Fyrirtækjaviðskiptavinir geta sett Nessie-vettvanginn upp á eigin innviðum. Settu upp Nessie Computer til að tengja þína eigin vél.",
-      "cta": "Leiðbeiningar um hýsingu fyrir fyrirtæki"
+      "text": "Fyrirtækjaviðskiptavinir geta rekið Nessie-vettvanginn á eigin innviðum, og við setjum hann upp og styðjum hann með þeim. Skrifaðu á <email/> til að ganga frá því. Settu upp Nessie Computer til að tengja þína eigin vél.",
+      "cta": "Hafðu samband um hýsingu fyrir fyrirtæki"
     },
     "byo": {
       "title": "Notaðu þína eigin gervigreindaraðganga",

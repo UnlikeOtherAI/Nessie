@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Kör det där din data ska finnas.",
-        "text": "Företagskunder kan drifta Nessie-plattformen på sin organisations infrastruktur. Installera Nessie Computer för att ansluta din egen dator."
+        "text": "Företagskunder kan drifta Nessie-plattformen på sin organisations infrastruktur, uppsatt och supportad av vårt team. Installera Nessie Computer för att ansluta din egen dator."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Filer · din lagringsbucket",
           "models": "Modeller · dina egna AI-konton"
         },
-        "free": "Gratis för din organisations interna bruk"
+        "free": "Uppsatt och supportad av Nessie-teamet"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Drift av plattformen för företagskunder",
-      "text": "Företagskunder kan driftsätta Nessie-plattformen på sin egen infrastruktur. Installera Nessie Computer för att ansluta din egen dator.",
-      "cta": "Guide för drift av plattformen för företag"
+      "text": "Företagskunder kan driftsätta Nessie-plattformen på sin egen infrastruktur, och vi sätter upp och supportar den tillsammans med dem. Skriv till <email/> för att ordna det. Installera Nessie Computer för att ansluta din egen dator.",
+      "cta": "Kontakta oss om drift för företag"
     },
     "byo": {
       "title": "Ta med dina egna AI-konton",

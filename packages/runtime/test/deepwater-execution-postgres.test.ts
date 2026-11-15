@@ -14,7 +14,8 @@ const stages: DeepWaterResearchStage[] = [
   { id: 'setup', state: 'completed' }, { id: 'search', state: 'completed' }, { id: 'research', state: 'completed' },
   { id: 'summary', state: 'completed' }, { id: 'final_report', state: 'active' },
 ]
-const withFixture = (name: string, body: (fixture: BriefFixture, runId: string, researchId: string) => Promise<void>) => {
+const withFixture = (name: string,
+  body: (fixture: BriefFixture, runId: string, researchId: string) => Promise<void>) => {
   databaseTest(name, async (t) => {
     const fixture = await seedBriefFixture()
     t.after(() => fixture.cleanup())
@@ -53,7 +54,9 @@ withFixture('summary file/page receipts converge and survive a later cancellatio
   await applyStatus(fixture, runId, researchId, '2026-10-08T00:00:02Z')
   const fileIds = [randomUUID(), randomUUID()]
   const receipts = await Promise.all(fileIds.map((fileId) => fixture.prisma.$transaction((tx) =>
-    recordDeepWaterSummaryFile(tx, { organizationId: fixture.ids.organization, runId, researchId, fileId, truncated: false }))))
+    recordDeepWaterSummaryFile(tx, {
+      organizationId: fixture.ids.organization, runId, researchId, fileId, truncated: false,
+    }))))
   assert.equal(receipts.filter((receipt) => receipt.stored).length, 1)
   assert.equal(receipts[0].fileId, receipts[1].fileId)
   const winner = receipts[0].fileId
@@ -80,4 +83,31 @@ withFixture('unknown research and unverified summary cannot acquire a receipt', 
   assert.equal((await readDeepWaterBriefRun(fixture.prisma, {
     organizationId: fixture.ids.organization, runId,
   }))?.scopeState?.summary, null)
+})
+
+withFixture('cancelled scope consumes execution status without reopening or delivering the run', async (fixture, runId, researchId) => {
+  const scope = await fixture.prisma.$transaction(tx => applyDeepWaterScopeResult(tx, {
+    organizationId: fixture.ids.organization, runId,
+    result: { id: researchId, status: 'cancelled', brief: null, turn: null, title: null, errorCode: null },
+  }))
+  assert.ok(scope.applied)
+  assert.equal(scope.run.cancelledStatusPending, true)
+  // A stale active answer is not conclusive and must leave the marker durable.
+  const active = await applyStatus(fixture, runId, researchId, '2026-10-08T00:00:02Z')
+  assert.ok(active.applied)
+  assert.equal(active.run.status, 'cancelled')
+  assert.equal(active.run.cancelledStatusPending, true)
+  assert.equal(active.ledgerTerminal, null)
+  const terminal = await fixture.prisma.$transaction(tx => applyDeepWaterStatusRead(tx, {
+    organizationId: fixture.ids.organization, runId,
+    status: LedgerResearchStatusDtoSchema.parse({ id: researchId, status: 'complete',
+      stages, stages_at: '2026-10-08T00:00:03Z', output_tier: 'full', summary_ready: true }),
+  }))
+  assert.ok(terminal.applied)
+  assert.equal(terminal.run.status, 'cancelled')
+  assert.equal(terminal.run.cancelledStatusPending, false)
+  assert.deepEqual(terminal.run.scopeState?.stages, stages)
+  assert.equal(terminal.launched, false)
+  assert.equal(terminal.ledgerTerminal, null)
+  assert.equal(terminal.run.deliveredAt, null)
 })

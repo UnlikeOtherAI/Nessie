@@ -13,6 +13,7 @@ import { isLocaleCode, localeFromPath } from './i18n/locales'
 import { catalogsForPath, SiteRoutes } from './routes'
 import './styles.css'
 import './i18n/language.css'
+import './home/region-badge.css'
 import './pages/download/download.css'
 import './pages/dictation.css'
 

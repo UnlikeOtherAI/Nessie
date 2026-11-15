@@ -136,11 +136,16 @@ test('team-switch errors make the retained team explicit', () => {
 test('session ownership wraps the app inside the shared tenant query cache', () => {
   const appProvider = readFileSync(`${sourceRoot}/providers/AppProvider.tsx`, 'utf8')
   // The session provider mounts inside the shared query cache and above the
-  // host lookup, so its startup read runs beside `/api/hosts/resolve`.
+  // host lookup, so its startup read runs beside `/api/hosts/resolve`. Between
+  // them sit the desktop window's frame and the entry stage, which hold nothing
+  // of the session's.
   assert.match(
     appProvider,
     new RegExp('<QueryProvider>\\s*<AuthSessionProvider onHandoffConsumed=\\{consumeTenantHandoff\\}>'
-      + '\\s*<TenantRouterBootstrap\\b[^>]*\\/>\\s*<\\/AuthSessionProvider>\\s*<\\/QueryProvider>'),
+      + '\\s*<DesktopWindowFrame>\\s*<EntryStageProvider>'
+      + '\\s*<TenantRouterBootstrap\\b[^>]*\\/>'
+      + '\\s*<\\/EntryStageProvider>\\s*<\\/DesktopWindowFrame>'
+      + '\\s*<\\/AuthSessionProvider>\\s*<\\/QueryProvider>'),
   )
   assert.match(appProvider, /return <RoutedProviders basename=/)
   assert.match(appProvider, /<ExternalAuthProvider>\s*<ApiClientProvider>/)

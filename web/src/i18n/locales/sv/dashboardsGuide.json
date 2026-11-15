@@ -8,7 +8,7 @@
   "where": {
     "title": "Så hittar du dem",
     "items": [
-      "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Instrumentpaneler</strong>. Sidan listar projektets instrumentpaneler, med <strong>Sök instrumentpaneler</strong> ovanför listan. Sidan visar liveförhandsvisningar. Expandera Instrumentpaneler i projektmenyn för att öppna en instrumentpanel direkt.",
+      "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Instrumentpaneler</strong>. Sidan listar projektets instrumentpaneler, med <strong>Sök instrumentpaneler</strong> ovanför listan. Sidan visar liveförhandsvisningar. Expandera Instrumentpaneler i projektmenyn för att öppna en instrumentpanel direkt. Om menyn är tom väljer du <strong>Ny instrumentpanel</strong> med plusikonen för att skapa och öppna en instrumentpanel.",
       "Projektets <strong>Översikt</strong> har en panel <strong>Instrumentpaneler</strong> som öppnar samma lista, och en levande panel för varje instrumentpanel med dess namn under. Välj en panel för att öppna den instrumentpanelen.",
       "I en konversation visas en instrumentpanel som en agent visar som en liten levande förhandsvisning i meddelandet. Välj förhandsvisningen för att öppna instrumentpanelen bredvid konversationen; se <share>Dela en i en konversation</share>.",
       "På en öppen instrumentpanel öppnar <strong>Dashboard Designer</strong> konversationen där instrumentpanelen byggs och ändras."

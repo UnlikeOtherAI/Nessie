@@ -1,4 +1,4 @@
-import { AuthSessionApiError, createApiClient as createPublicClient, type SessionPayload } from '@nessie/client-core'
+import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
 import { createApiClient, getBaseUrl } from './api-client'
 import { loadStoredAccountSlot } from './storage'
 import { isNativeShell } from './tenant-navigation'
@@ -71,10 +71,12 @@ export const prepareTenantDocumentNavigation = async (href: string, token: strin
   return tenantHandoffUrl(href, result.proof)
 }
 
-const redeemIncomingSession = async (body: Record<string, string>): Promise<SessionPayload> => {
+const redeemIncomingSession = async (
+  body: Record<string, string>, signal?: AbortSignal,
+): Promise<SessionPayload> => {
   const response = await fetch(`${getBaseUrl()}/api/auth/refresh`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body), credentials: 'include',
+    body: JSON.stringify(body), credentials: 'include', signal,
   })
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('retry-after'))
@@ -82,25 +84,34 @@ const redeemIncomingSession = async (body: Record<string, string>): Promise<Sess
       response.status === 429 && Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined)
   }
   const payload = await response.json() as { data: SessionPayload }
+  signal?.throwIfAborted()
   return payload.data
 }
 
-export const redeemTenantHandoff = (proof: string): Promise<SessionPayload> =>
-  redeemIncomingSession({ handoff: proof })
+export const redeemTenantHandoff = (proof: string, signal?: AbortSignal): Promise<SessionPayload> =>
+  redeemIncomingSession({ handoff: proof }, signal)
 
-export const redeemLandingEntry = (selector: string, target: string | null): Promise<SessionPayload> => {
+export const redeemLandingEntry = (
+  selector: string, target: string | null, signal?: AbortSignal,
+): Promise<SessionPayload> => {
   if (!selector || !target) {
     return Promise.reject(new AuthSessionApiError('The team entry is invalid.', 'HANDOFF_FAILED', 400))
   }
-  return redeemIncomingSession({ landingEntry: selector, landingTarget: target })
+  return redeemIncomingSession({ landingEntry: selector, landingTarget: target }, signal)
 }
 
 /** A throttled proof expires before the cooldown ends. Obtain a fresh one at its source. */
-export const renewTenantHandoff = async (cleanPath: string): Promise<void> => {
-  const { signInOrigin } = await createPublicClient({ baseUrl: getBaseUrl(), token: null })
-    .get<{ signInOrigin: string | null }>(
-      `/api/hosts/resolve?host=${encodeURIComponent(window.location.hostname)}`,
-    )
+export const renewTenantHandoff = async (cleanPath: string, signal?: AbortSignal): Promise<void> => {
+  signal?.throwIfAborted()
+  const response = await fetch(
+    `${getBaseUrl()}/api/hosts/resolve?host=${encodeURIComponent(window.location.hostname)}`,
+    { method: 'GET', credentials: 'include', signal },
+  )
+  if (!response.ok) throw new Error('The sign-in origin could not be resolved.')
+  const { data } = await response.json() as { data: { signInOrigin: string | null } }
+  // Fetch also cancels a pending body read. Check again before a late result can navigate.
+  signal?.throwIfAborted()
+  const signInOrigin = data?.signInOrigin
   if (!signInOrigin || new URL(signInOrigin).origin === window.location.origin) {
     throw new Error('The sign-in origin could not be resolved.')
   }

@@ -379,3 +379,130 @@ test('replacement during source restoration keeps the newer attempt and does not
   assert.equal(recoveries, 0)
   assert.deepEqual(readPendingExternalAuth(), newer)
 })
+
+const TEAM_DOMAIN = 'nessie.example'
+const ACTIVE_HANDOFF = 'https://acme.nessie.example/design/channels#nessie-handoff=proof'
+const answering = (url: string | undefined): SessionPayload =>
+  ({ ...payload(), ...(url === undefined ? {} : { tenantHandoff: { url } }) })
+
+test('a sign-in on the shared entry asks for the address of the team it signs into and leaves for it', async () => {
+  const state = await seedPending({})
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntryTeamDomain: TEAM_DOMAIN,
+    callback: envelope('code', state).callback,
+    login: async (value) => {
+      sent.push(value)
+      return answering(ACTIVE_HANDOFF)
+    },
+  })
+  assert.deepEqual(sent.map((value) => [value.activeTeamHandoff, value.browserHandoff]), [[true, undefined]])
+  assert.deepEqual(result,
+    { claimed: true, outcome: 'completed', returnPath: '/channels', tenantHandoffUrl: ACTIVE_HANDOFF })
+})
+
+test('a named team address wins over the shared entry', async () => {
+  const state = await seedPending({})
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntryTeamDomain: TEAM_DOMAIN,
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+    login: async (value) => {
+      sent.push(value)
+      return answering(HANDOFF)
+    },
+  })
+  assert.deepEqual(sent.map((value) => [value.activeTeamHandoff, value.browserHandoff]),
+    [[undefined, { targetUrl: TENANT_RETURN }]])
+  assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : null, HANDOFF)
+})
+
+test('the active team is asked for only by a plain sign-in that lands on the team landing', async () => {
+  // A local install or a native shell is not the shared entry.
+  for (const sharedEntryTeamDomain of [null, undefined, '']) {
+    const state = await seedPending({})
+    const sent: Record<string, unknown>[] = []
+    const result = await complete({
+      ...(sharedEntryTeamDomain === undefined ? {} : { sharedEntryTeamDomain }),
+      callback: envelope('code', state).callback,
+      login: async (value) => { sent.push(value); return answering(ACTIVE_HANDOFF) },
+    })
+    assert.equal(sent[0]?.activeTeamHandoff, undefined)
+    assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' },
+      'an unrequested handoff is never followed')
+  }
+  // Any other arrival is routed on this origin first.
+  for (const pending of [{ returnPath: '/settings/security' }, { successPath: '/billing/region' }]) {
+    const state = await seedPending(pending)
+    const sent: Record<string, unknown>[] = []
+    const result = await complete({
+      sharedEntryTeamDomain: TEAM_DOMAIN,
+      callback: envelope('code', state).callback,
+      login: async (value) => { sent.push(value); return answering(ACTIVE_HANDOFF) },
+    })
+    assert.equal(sent[0]?.activeTeamHandoff, undefined, JSON.stringify(pending))
+    assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : 'none', undefined)
+  }
+})
+
+test('an added account never asks for a team address', async () => {
+  const state = await seedPending({ addAccount: true })
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntryTeamDomain: TEAM_DOMAIN,
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+    addAccount: async (value) => { sent.push(value) },
+  })
+  assert.deepEqual(sent.map((value) => [value.activeTeamHandoff, value.browserHandoff]), [[undefined, undefined]])
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
+})
+
+test('a team reauthorisation on the shared entry asks for the active team too', async () => {
+  const state = await seedPending({ targetTeam: { organizationId: 'org', teamId: 'design' } })
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    sharedEntryTeamDomain: TEAM_DOMAIN,
+    callback: envelope('code', state).callback,
+    recovery: async (value) => { sent.push(value); return answering(ACTIVE_HANDOFF) },
+  })
+  assert.equal(sent[0]?.activeTeamHandoff, true)
+  assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : null, ACTIVE_HANDOFF)
+})
+
+test('an answer the browser may not follow keeps the sign-in on this origin', async () => {
+  for (const url of [
+    undefined,
+    // Not a handoff at all.
+    'http://acme.nessie.example/design/channels#nessie-handoff=proof',
+    'https://acme.nessie.example/design/channels',
+    'not a url',
+    // A host that is not under this deployment's team domain: whole labels only.
+    'https://acme.elsewhere.example/design/channels#nessie-handoff=proof',
+    'https://evil-nessie.example/design/channels#nessie-handoff=proof',
+    'https://nessie.example.attacker.test/design/channels#nessie-handoff=proof',
+    'https://nessie.example/design/channels#nessie-handoff=proof',
+  ]) {
+    const state = await seedPending({})
+    const result = await complete({
+      sharedEntryTeamDomain: TEAM_DOMAIN,
+      callback: envelope('code', state).callback,
+      login: async () => answering(url),
+    })
+    assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' }, String(url))
+  }
+})
+
+test('the team domain is matched without regard to case or stray dots', async () => {
+  for (const sharedEntryTeamDomain of ['Nessie.Example', '.nessie.example.']) {
+    const state = await seedPending({})
+    const result = await complete({
+      sharedEntryTeamDomain,
+      callback: envelope('code', state).callback,
+      login: async () => answering('https://ACME.nessie.example/design/channels#nessie-handoff=proof'),
+    })
+    assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : null,
+      'https://acme.nessie.example/design/channels#nessie-handoff=proof', sharedEntryTeamDomain)
+  }
+})

@@ -8,7 +8,7 @@
   "where": {
     "title": "Ku t’i gjeni",
     "items": [
-      "Te <strong>Projektet</strong>, zgjeroni një projekt dhe zgjidhni <strong>Panelet</strong>. Faqja liston panelet e projektit, me <strong>Kërko panele</strong> mbi listë. Faqja shfaq pamje paraprake të drejtpërdrejta. Zgjeroni Panelet në menynë e projektit për të hapur drejtpërdrejt një panel.",
+      "Te <strong>Projektet</strong>, zgjeroni një projekt dhe zgjidhni <strong>Panelet</strong>. Faqja liston panelet e projektit, me <strong>Kërko panele</strong> mbi listë. Faqja shfaq pamje paraprake të drejtpërdrejta. Zgjeroni Panelet në menynë e projektit për të hapur drejtpërdrejt një panel. Nëse menyja është bosh, zgjidhni <strong>Panel i ri</strong> me ikonën plus për të krijuar dhe hapur një panel.",
       "<strong>Përmbledhja</strong> e projektit ka një pllakëz <strong>Panelet</strong> që hap të njëjtën listë, dhe një pllakëz të drejtpërdrejtë për secilin panel me emrin e tij poshtë. Zgjidhni një pllakëz për të hapur atë panel.",
       "Në një bisedë, një panel që shfaq një agjent paraqitet si një pamje e vogël e drejtpërdrejtë në mesazh. Zgjidhni pamjen për ta hapur panelin pranë bisedës; shihni <share>Ndajeni një panel në një bisedë</share>.",
       "Në një panel të hapur, <strong>Dizajnuesi i paneleve</strong> hap bisedën ku ndërtohet dhe ndryshohet paneli."

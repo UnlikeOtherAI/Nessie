@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { tenantHandoffUrl, readTenantHandoff, readIncomingTenantSession,
-  prepareTenantDocumentNavigation, redeemLandingEntry, redeemTenantHandoff } from '../src/lib/tenant-session-handoff.js'
+  prepareTenantDocumentNavigation, redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff } from '../src/lib/tenant-session-handoff.js'
 
 test('the proof travels only in the fragment and original route/query/anchor survive cleanup', () => {
   const target = 'https://design.acme.nessie.works/channels/one?thread=two#message-three'
@@ -87,4 +87,37 @@ test('local HTTP and HTTPS entry preserve the exact same-origin target for signe
     assert.deepEqual(requests.at(-1), { landingEntry: 'selector', landingTarget: target })
   }
   assert.equal(requests.length, 3)
+})
+
+
+test('a renewal body resolved after cancellation cannot redirect', async t => {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const navigations: string[] = []
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: {
+    origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works',
+    assign: (href: string) => { navigations.push(href) },
+  } } })
+  let release!: (value: unknown) => void
+  const body = new Promise(resolve => { release = resolve })
+  let started!: () => void
+  const reading = new Promise<void>(resolve => { started = resolve })
+  const controller = new AbortController()
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    assert.equal(init?.signal, controller.signal)
+    const response = new Response()
+    response.json = () => { started(); return body }
+    return response
+  })
+  try {
+    const renewal = renewTenantHandoff('/design/channels', controller.signal)
+    const cancelled = assert.rejects(renewal, { name: 'AbortError' })
+    await reading
+    controller.abort()
+    release({ data: { signInOrigin: 'https://nessie.works' } })
+    await cancelled
+    assert.deepEqual(navigations, [])
+  } finally {
+    if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
 })

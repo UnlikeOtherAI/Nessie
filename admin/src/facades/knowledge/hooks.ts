@@ -64,6 +64,8 @@ export type KnowledgePageRecord = {
   userId?: string | null
   deletedAt?: string | null
   publishedReadOnly?: boolean
+  /** Read-only Markdown derived from the authorized version, never an artifact/editor body. */
+  researchReader?: { versionId: string; markdown: string } | null
   id: string
   spaceId: string
   title: string

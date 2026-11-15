@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kasvata tiimiäsi tekoälytyöntekijöillä",
-    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, joilla on omat sähköpostiosoitteet ja puhelinnumerot: myyntiosaston, joka tekee pohjatyön, kaikki asiakaskanavat yhdistävän CRM:n, kampanjat, tuen kaikilla kielillä ja digitaaliset työntekijät jo käyttämissäsi ohjelmistoissa. Eurooppalainen vaihtoehto Slackille, jonka yritysasiakkaat voivat ylläpitää itse. Yhdistä oma koneesi asentamalla Nessie Computer.",
+    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, joilla on omat sähköpostiosoitteet ja puhelinnumerot: myyntiosaston, joka tekee pohjatyön, kaikki asiakaskanavat yhdistävän CRM:n, kampanjat, tuen kaikilla kielillä ja digitaaliset työntekijät jo käyttämissäsi ohjelmistoissa. Eurooppalainen vaihtoehto Slackille, jota yritysasiakkaat voivat ajaa myös omassa infrastruktuurissaan meidän tuellamme. Yhdistä oma koneesi asentamalla Nessie Computer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Tehty EU:ssa ja datan sijainti",
       "title": "Tehty EU:ssa, ja missä datasi on",
-      "summary": "Missä Nessie on rakennettu, missä datasi sijaitsee ja mitä hallitset, kun ylläpidät sitä itse."
+      "summary": "Missä Nessie on rakennettu, missä datasi sijaitsee ja mitä yrityskäyttöönotossa hallitaan."
     },
     "contact": {
       "navLabel": "Yhteys",

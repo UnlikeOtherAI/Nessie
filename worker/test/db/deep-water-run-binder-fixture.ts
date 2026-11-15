@@ -30,12 +30,14 @@ export type BinderFixture = WatchFixture & {
   binderFor: (effectiveUserId: string) => DeepWaterRunBinder
 }
 
-export const withBinderFixture = (name: string, body: (fixture: BinderFixture) => Promise<void>): void => {
+export const withBinderFixture = (
+  name: string, body: (fixture: BinderFixture) => Promise<void>, bound = false,
+): void => {
   runDatabaseTest(name, async (t) => {
     const probe = new PrismaClient()
     await assertGlobalQueuesQuiet(probe)
     await probe.$disconnect()
-    const watch = await seedWatchFixture()
+    const watch = await seedWatchFixture(bound)
     t.after(() => watch.cleanup())
     const { prisma, ids } = watch
 
@@ -44,7 +46,9 @@ export const withBinderFixture = (name: string, body: (fixture: BinderFixture) =
     })
     await prisma.mcpServerInstance.update({
       where: { id: ids.connector },
-      data: { discoveredTools: deepWaterBriefTools.map((tool) => ({ name: tool.name })) },
+      data: { discoveredTools: deepWaterBriefTools.map((tool) => ({
+        name: tool.name, inputSchema: tool.inputSchema ?? {},
+      })) },
     })
     await prisma.$transaction((tx) => projectMcpToolDescriptors(tx, {
       organizationId: ids.organization,
@@ -91,7 +95,7 @@ export const withBinderFixture = (name: string, body: (fixture: BinderFixture) =
       channelId: ids.channel,
       threadId: ids.thread,
       effectiveUserId,
-      uoaIdentity: undefined,
+      uoaIdentity: watch.sourceActor.actionContext.uoaIdentity,
       requesterIdentity: { subject: watch.identity.subject, organizationId: watch.identity.organizationId,
         teamId: watch.identity.teamId, tokenVersion: watch.identity.tokenVersion },
       consumedSources: sink,

@@ -259,6 +259,22 @@
         "Agentai laikosi tos pačios prieigos kaip žmonės. Agentas, kuris neleidžiamas į erdvę, negali skaityti jos turinio, kas bebūtų paprašęs.",
         "Prijungtos DI programos, pavyzdžiui ChatGPT ir Claude, gali skaityti ir redaguoti jūsų dokumentus jūsų vardu. Žr. <connect>Prijunkite ChatGPT ir Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Tyrimas su DeepWater",
+      "text": [
+        "Atverkite <strong>Tyrimas</strong> šalia žinutės lauko pokalbyje ar atsakymų gijoje arba skiltyje <strong>Dokumentai</strong>. Jei funkcija nepasiekiama, vadovaukitės sąrankos nurodymais; organizacijos savininkas ar administratorius gali ją įjungti komandai."
+      ],
+      "steps": [
+        "Įveskite klausimą ir aplinkybes, tada planuokite su DeepWater. Atsakydami planuotojui patikslinkite skyrius. Prieš pradėdami patikrinkite pasiūlymus.",
+        "Pasirinkite tyrimo gylį, skyrių išsamumą ir ataskaitos kalbą. Išplėstinės nuostatos apima paieškos kokybę, šaltinių kalbas, aktualumą ir rašymo stilių. Gylis lemia tyrimo apimtį; skyrių išsamumas nenustato tikslaus žodžių skaičiaus. Pakeitimai siunčiami su kitu atsakymu arba pradedant tyrimą.",
+        "Pasirinkite visą ataskaitą arba tik santrauką ir pradėkite. Tyrimo kortelė pokalbyje atnaujinama. Išsaugotą santrauką galite atverti, kol rengiama visa ataskaita. Atverkite rezultatą Dokumentuose, kad patikrintumėte nuorodas į šaltinius, arba atsisiųskite ataskaitą ir šaltinius."
+      ],
+      "items": [
+        "Atšaukimas siunčia prašymą sustabdyti; palaukite patvirtinimo. Sustabdyto tyrimo tęsti negalima. Pakartotinis importavimas dar kartą išsaugo esamą rezultatą, o ne pakartoja tyrimą. Jei pasikeitė prieiga, vadovaukitės nurodymais pradėti naują tyrimą.",
+        "Dar nepradėta užduotis yra privati. Skelbimas svetainėje research.deepwater.live pagal nutylėjimą išjungtas; jį įjungus baigta ataskaita tampa vieša.",
+        "Ataskaitos išsamumo parinktis Disertacija reiškia išsamius skyrius, platesnį teksto rengimą ir įrodymų peržiūrą. Tai gali užtrukti ilgiau, apimtis nėra fiksuota. Tyrimo gylis pasirenkamas atskirai. Tik santrauka praleidžia galutinę ataskaitą, įskaitant disertaciją. Leisti pasirinkti DeepWater grąžina abi išsamumo parinktis planuotojui."
+      ]
     }
   },
   "figures": {

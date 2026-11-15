@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Selvhosting for erhvervskunder",
-    "setting": "Selvhosting af Nessie-platformen er for erhvervskunder, der udruller den på deres organisations infrastruktur. Installér Nessie Computer for at forbinde din egen maskine til Nessie. <strong>Hvor en selvhostet instans kører, er en driftsindstilling, ikke en produktindstilling.</strong> Vejen med én maskine er en Docker Compose-stack, som du placerer på en maskine, du selv vælger. I Terraform-træet til en administreret cloud er regionen et input helt uden standardværdi: intet her kan gættes, så intet her har en standardværdi, og databasen, objektlagerets bucket og tjenesterne følger alle den region, du angiver.",
+    "setting": "Selvhosting af Nessie-platformen er for erhvervskunder, der udruller den på deres organisations infrastruktur; vi sætter den op og understøtter den sammen med dem, så skriv til <email/> for at aftale det. Installér Nessie Computer for at forbinde din egen maskine til Nessie. <strong>Hvor en selvhostet instans kører, er en driftsindstilling, ikke en produktindstilling.</strong> Vejen med én maskine er en Docker Compose-stack, som du placerer på en maskine, du selv vælger. I Terraform-træet til en administreret cloud er regionen et input helt uden standardværdi: intet her kan gættes, så intet her har en standardværdi, og databasen, objektlagerets bucket og tjenesterne følger alle den region, du angiver.",
     "structure": "To strukturelle detaljer har betydning for samme spørgsmål. Køen og realtidstransporten er begge PostgreSQL — der er ingen Redis og ingen message broker i forløbet, så der er ikke noget tredje system at placere. Og objektlageret er S3-kompatibelt og ikke bundet til én leverandør; referenceopsætningen kører MinIO i en container på et privat netværk uden egen indgang udefra. De dele, der skal køre et sted, er databasen, objektlageret og de to Node-tjenester, og de kører alle dér, hvor du placerer dem. Hvordan du sætter det op, står på <installation>installationssiden</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Det hostede produkt bruger flere inferensudbydere og vælger mellem dem ud fra pris og kvalitet. En organisation vil kunne vælge i Admin, hvilke udbydere dens agenter må bruge: kun vestlige, kun europæiske, kun kinesiske eller ingen præference — den mest effektive udbyder til hvert job. En selvhostet instans vælger selv."
   },
   "yourself": {
-    "title": "Hvis du kører det selv, ændrer det alt det ovenstående",
-    "choices": "Hver tredjepart ovenfor er et konfigurationsvalg på en selvhostet instans. Inferens kan pege mod ethvert OpenAI-kompatibelt endpoint, også et på din egen hardware. Connectorerne er slået fra, medmindre du slår dem til. UnlikeOtherAI-login er den understøttede vej, og en installation helt uden identitetsudbyder kører som én enkelt ubundet organisation med en bootstrap-ejer.",
-    "point": "Det er hele meningen med ordningen: softwaren er den samme, og beslutningerne om, hvor den kører, og hvad den må nå, tilhører den, der driver den. Hvordan, står på <installation>installationssiden</installation>."
+    "title": "En enterprise-udrulning ændrer alt det ovenstående",
+    "choices": "Hver tredjepart ovenfor er et konfigurationsvalg i en enterprise-udrulning. Inferens kan pege mod ethvert OpenAI-kompatibelt endpoint, også et på din egen hardware. Connectorerne er slået fra, medmindre du slår dem til. UnlikeOtherAI-login er den understøttede vej, og en installation helt uden identitetsudbyder kører som én enkelt ubundet organisation med en bootstrap-ejer.",
+    "point": "Det er hele meningen med ordningen: softwaren er den samme, og beslutningerne om, hvor den kører, og hvad den må nå, tilhører den organisation, der driver den. Hvordan, står på <installation>installationssiden</installation>, og på <email/> kan du bede os sætte den op."
   }
 }

@@ -99,11 +99,12 @@ or native route releases it. Browser Back clears the abandoned card without
 letting an older completion dismiss a newer attempt. The local UI regression
 `team-opening-lifecycle.test.ts` covers these presentation ownership rules;
 the browser journey verifies them with real source and destination screens.
-The source card uses the shared blocking overlay owner for modal accessibility,
-focus trapping and focus restoration. Retiring an opening also invalidates its
+The entry stage draws the source wait; a blocking overlay that draws nothing
+owns modal accessibility, focus trapping and focus restoration for it
+(`TeamOpeningOverlay.tsx`). Retiring an opening also invalidates its
 asynchronous address, handoff and authorization navigation, even if the selected
 account has not changed.
-Automatic recovery begins at the tenant curtain because the previous team's app
+Automatic recovery begins behind the waiting card because the previous team's app
 must never mount there. Final loading messages must be centered in the viewport;
 manual source waits also show the chosen team's heading and hide the picker.
 An address refusal removes that card and restores an enabled team choice.
@@ -145,13 +146,16 @@ reload may authorize again automatically. Every case rejects session revocation
 requests, including logout and `DELETE /api/auth/*`, and asserts zero attempts.
 
 Successful journeys hold the incoming tenant redemption long enough to capture
-`tenant-opening` at both widths. The known handoff shows “Opening your team…”
-without a Sign in button, a completion message or a mounted app. Targeted provider
-completion uses the same opening text. These holds cover the canonical entry,
+`tenant-opening` at both widths. The known handoff shows the waiting card
+without words, a Sign in button, a completion message or a mounted app: the
+session is still being restored, above the appearance boundary. Targeted
+provider completion says “Opening your team…” on the same card. The journeys
+wait for the card's status region, which only the app draws; `index.html`'s
+first paint has the card without it. These holds cover the canonical entry,
 provider exchange where required, admitted handoff and destination redemption;
 the final app and reload are captured after the holds release.
 
-Only explicit incoming session restoration owns the pending canonical curtain.
+Only explicit incoming session restoration owns the pending canonical wait.
 An ordinary tenant Sign in action must still expose login while an ambient
 `/me` request is stalled; the `entry-stalled` recovery journey proves that door
 remains reachable before and after the tenant timeout.
@@ -162,7 +166,7 @@ the defaults cover all scenarios at 1280 and 390px. Set
 `NESSIE_LANDING_ENTRY_BEFORE=1` runs the same journey against the base revision
 and captures its direct-link refusal, then follows the tenant Sign in action
 through canonical login, manual provider authorization, the base completion
-screen, handoff, incoming tenant curtain, the actual team and reload. The baseline
+screen, handoff, incoming tenant wait, the actual team and reload. The baseline
 uses an ordinary bearer-free login with no expected target or team hint, a
 resolved organization and its own fresh account slot. It never gains the new
 homepage entry contract or issues a handoff before manual sign-in. Baseline
@@ -204,8 +208,14 @@ or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
 
 The `first-paint`, `direct-handoff`, `direct-handoff-host-race`,
-`direct-handoff-path-mismatch` and `switch-handoff` cases
+`direct-handoff-path-mismatch`, `switch-handoff` and `shared-sign-in` cases
 (`direct-handoff-flow.mjs`) cover the sign-in chain carrying its destination.
+`shared-sign-in` signs in at `/login` with no return: the exchange must send
+`activeTeamHandoff: true`, the answered `tenantHandoff` must produce exactly one
+document navigation straight to the team, and the shared entry must ask for no
+address or proof and never mount the shell on its way out. With
+`NESSIE_TENANT_RECOVERY_BEFORE=1` it follows the base client's path, which asks
+for both.
 `first-paint` serves the entry stylesheet without the app and checks the static
 card in `index.html`. `direct-handoff` starts signed out at
 `/login?return=<team address>`, holds the return's validation and requires the
@@ -229,12 +239,12 @@ tries renewal once, then offers sign-in. The journey continues through the
 canonical login, organization-scoped provider, callback and one handoff back
 to the original project board. Use `NESSIE_TENANT_HANDOFF_SCENARIOS` to select
 cases in the headless Chromium runner; `NESSIE_TENANT_HANDOFF_WIDTHS=1280` or
-`390` selects one viewport (both run by default). `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the old curtain and
+`390` selects one viewport (both run by default). `NESSIE_TENANT_RECOVERY_BEFORE=1` captures the base revision's wait and
 30-second failure state against the base client implementation.
 
 The `entry-stalled` case opens an organisation root with a pending `/me`;
 `entry-throttled` opens a team project link with a `429` renewal and a ten-minute
-`Retry-After`. Both expose Sign in immediately and after the 30-second timeout,
+`Retry-After`. Both expose Sign in once the wait has run eight seconds and after the 30-second timeout,
 keep the previous team unmounted, and finish canonical sign-in with the same
 organisation and destination. Reloading the destination and reopening the
 tenant root then need no further sign-in. The same before-mode flag captures

@@ -57,6 +57,7 @@ import { useAdmissionRecovery } from './useAdmissionRecovery'
 import { useAccountSessions } from './useAccountSessions'
 import { useSessionLogout } from './useSessionLogout'
 import { useSessionRestoration } from './useSessionRestoration'
+import { useInteractiveSignIn } from './useInteractiveSignIn'
 import { restoreSessionSnapshot } from './session-snapshot-restoration'
 import { useTenantHandoffRestoration } from './useTenantHandoffRestoration'
 import { useTeamSessionRecovery } from './useTeamSessionRecovery'
@@ -76,7 +77,6 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const settleStartup = useCallback(() => setStartupSettled(true), [])
   const [signedOutReason, setSignedOutReason] = useState(startup.signedOutReason)
   const [token, setToken] = useState<string | null>(startup.token)
-  // Which of this device's sign-ins the session is (lib/account-slots.ts).
   // Every cookie-bearing auth call reads it at call time, so a switch applied
   // by the coordinator is what the very next refresh renews.
   const accountSlotRef = useRef<string | null>(startup.accountSlot)
@@ -88,8 +88,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     })
     return isSiteAgentFrame() ? { ...api, refresh: refreshSiteAgentFrameSession } : api
   }, [])
-  // Session restoration is one lifecycle, not a side effect of token changes:
-  // keep its callback stable while still reading the latest login/logout token.
+  // Restoration callbacks read the current credential without restarting on token changes.
   const tokenRef = useRef(token)
   tokenRef.current = token
   const importedSessionTokenRef = useRef<string | null>(
@@ -195,12 +194,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     })
   }, [commitSessionClear, sessionQueryBoundary])
 
-  // A foreign-session fence or logout permanently terminates its coordinator.
-  // That coordinator stays fenced forever, but the PROVIDER is not dead: once
-  // the terminal clear completes, the generation bumps so a later explicit
-  // login or team recovery — after React re-renders — runs against a
-  // fresh coordinator. An ordinary refresh that returns null is not terminal
-  // and never bumps it.
+  // Terminal clears and explicit restarts retire the coordinator permanently;
+  // a new generation lets later explicit login run without reviving the old one.
   const [coordinatorGeneration, setCoordinatorGeneration] = useState(0)
   // Synchronous ambient gate host, outside React state so it is exact even
   // before a re-render commits. From the terminal-START hook (the moment a
@@ -254,14 +249,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   )
   const incomingSession = useTenantHandoffRestoration({
     ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
+    onSettled: settleStartup,
   })
-  // The address is cleaned before the router and its tenant gate mount, so
-  // they learn about an incoming entry from here rather than from the URL.
-  const incomingSessionPending = incomingSession?.isPending
-  const incomingEntry = useMemo(
-    () => incomingSessionPending ? { isPending: incomingSessionPending } : undefined,
-    [incomingSessionPending],
-  )
+  const incomingEntry = incomingSession
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
     importedSessionTokenRef, invalidate: sessionMutations.invalidate,
@@ -349,8 +339,10 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     [readSessionCredential, refreshSessionFor],
   )
 
+  const restartSignIn = useInteractiveSignIn({ ambientRefreshGate, clearSession, incomingEntry,
+    onStartupSettled: settleStartup, sessionMutations, setCoordinatorGeneration, startupSettled })
   useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor,
-    startupRestore: incomingSession?.restore, onStartupSettled: settleStartup })
+    startupRestore: incomingSession, onStartupSettled: settleStartup })
 
   useAccessTokenRenewal({ clearImportedSession, refreshAccessToken, sessionMode, token })
   useSessionSnapshotPersistence({ accountSlotRef, me, sessionMode, sessionState, token })
@@ -403,6 +395,11 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
 
   const readCurrentAccountSlot = useCallback(() => accountSlotRef.current, [])
   const readCurrentUserId = useCallback(() => meRef.current?.user.id ?? null, [])
+  const readCurrentSessionScope = useCallback(() => {
+    const current = meRef.current
+    return current && tokenRef.current ? JSON.stringify([current.user.id, current.session.sessionId,
+      current.context.organizationId, current.context.teamId, accountSlotRef.current]) : null
+  }, [])
   const readCurrentToken = useCallback((): string | null => tokenRef.current, [])
 
   const setUoaLocale = useCallback(async (locale: string): Promise<void> => {
@@ -449,10 +446,12 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       readCurrentAccountSlot,
       readCurrentUserId,
       readCurrentToken,
+      readCurrentSessionScope,
       reconcileSession,
       recoveryExchange,
       refreshAccessToken,
       refreshSession,
+      restartSignIn,
       setUoaLocale,
       sessionMode,
       sessionState,
@@ -479,10 +478,12 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       readCurrentAccountSlot,
       readCurrentUserId,
       readCurrentToken,
+      readCurrentSessionScope,
       reconcileSession,
       recoveryExchange,
       refreshAccessToken,
       refreshSession,
+      restartSignIn,
       setUoaLocale,
       sessionMode,
       sessionState,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { McpTimeoutError } from '@nessie/mcp-client'
 import { LedgerScopeResultSchema, ResearchRunRefMessageMetadataSchema } from '@nessie/schemas'
 
 import { createDeepWaterRunBinder } from '../../src/run/deepwater-run-binder.js'
@@ -176,7 +177,7 @@ withBinderFixture('a launch moves the agent\'s brief to running without adopting
   assert.deepEqual(stored.uoaIdentity, fixture.identity)
 })
 
-withBinderFixture('a research list feeds what each listed run was built from, and one Nessie cannot read is withheld', async (fixture) => {
+withBinderFixture('a research list withholds inaccessible topics from both text and raw results', async (fixture) => {
   const rs = researchId()
   fixture.answer(wireScope({ id: rs, revision: 0, turn: { id: randomUUID(), seq: 1, status: 'complete', author_kind: 'agent' } }))
   await fixture.binder.dispatch('research_scope_start', 'call_open', scopeArgs, fixture.send)
@@ -202,7 +203,23 @@ withBinderFixture('a research list feeds what each listed run was built from, an
   fixture.answer({ jobs: [row], limit: 20 })
   const listed = await fixture.binder.dispatch('research_list', 'call_list', {}, fixture.send)
   assert.equal(listed.result.success, true)
-  assert.ok(fixture.sink.list().some((scope) => scope.scopeId === hidden.scopeId))
+  assert.deepEqual(JSON.parse(listed.result.output), { jobs: [], limit: 20 })
+  assert.doesNotMatch(JSON.stringify(listed.result.raw), /A private topic/)
+  assert.ok(!fixture.sink.list().some((scope) => scope.scopeId === hidden.scopeId))
+  assert.deepEqual(fixture.sink.privateConversationSources(), [])
+
+  const unbound = { ...row, id: researchId(), query: 'Visible topic' }
+  fixture.answer({ jobs: [row, unbound], limit: 20 })
+  const mixed = await fixture.binder.dispatch('research_list', 'call_list_mixed', {}, fixture.send)
+  assert.deepEqual(JSON.parse(mixed.result.output), { jobs: [unbound], limit: 20 })
+  assert.doesNotMatch(JSON.stringify(mixed.result.raw), /A private topic/)
+
+  await fixture.prisma.productIntegrationRun.update({
+    where: { id: run.id }, data: { sourceScopes: [{ scopeType: 'user', scopeId: fixture.ids.requester }] },
+  })
+  fixture.answer({ jobs: [row], limit: 20 })
+  const visible = await fixture.binder.dispatch('research_list', 'call_list_visible', {}, fixture.send)
+  assert.match(visible.result.output, /A private topic/)
   assert.deepEqual(fixture.sink.privateConversationSources(), [author])
 })
 
@@ -261,3 +278,63 @@ withBinderFixture('a launch Ledger refused stays or goes back to drafting, and t
   assert.doesNotMatch(late.result.output, /did not start this research/)
   assert.equal((await fixture.read(run.id)).status, 'running')
 })
+
+
+withBinderFixture('lost mutation responses request reconciliation without another dispatch or a false success', async (fixture) => {
+  const rs = researchId()
+  fixture.answer(wireScope({ id: rs, revision: 1, turn: { id: randomUUID(), seq: 1, status: 'complete', author_kind: 'agent' } }))
+  await fixture.binder.dispatch('research_scope_start', 'call_open', scopeArgs, fixture.send)
+  for (const toolName of ['research_scope_reply', 'research_scope_launch', 'research_cancel']) {
+    for (const outcome of [new McpTimeoutError('lost response', 30_000), { error: 'upstream_unavailable', status_code: 503 }, {}]) {
+      const before = fixture.sent.length
+      fixture.answer(outcome, outcome instanceof Error || !('error' in outcome))
+      const result = await fixture.binder.dispatch(toolName, `${toolName}:${before}`, { id: rs, message: 'More detail' }, fixture.send)
+      assert.equal(result.result.success, false)
+      assert.equal(fixture.sent.length, before + 1, 'no hidden retry')
+      assert.match(result.result.output, /may have accepted the action/)
+      assert.match(result.result.output, /Do not repeat this action under a new tool-call id/)
+    }
+  }
+})
+
+withBinderFixture('a settled reply tells the agent to read the transcript now', async (fixture) => {
+  const rs = researchId()
+  fixture.answer(wireScope({ id: rs, revision: 1, turn: { id: randomUUID(), seq: 1, status: 'complete', author_kind: 'agent' } }))
+  await fixture.binder.dispatch('research_scope_start', 'call_open', scopeArgs, fixture.send)
+  fixture.answer(wireScope({ id: rs, revision: 2, turn: { id: randomUUID(), seq: 2, status: 'complete', author_kind: 'agent' } }))
+  const result = await fixture.binder.dispatch('research_scope_reply', 'call_settled', { id: rs, message: 'Detail prosím' }, fixture.send)
+  assert.match(result.result.output, /planner has replied/)
+  assert.doesNotMatch(result.result.output, /working on this brief/)
+})
+
+withBinderFixture('content reads and lists consume original UOA custody and fail closed after revocation', async (fixture) => {
+  const rs = researchId()
+  const started = wireScope({ id: rs, revision: 1,
+    turn: { id: randomUUID(), seq: 1, status: 'complete', author_kind: 'agent' } })
+  fixture.sink.add({ scopeType: 'user', scopeId: fixture.ids.requester })
+  fixture.answer(started)
+  await fixture.binder.dispatch('research_scope_start', 'call_custody', scopeArgs, fixture.send)
+  const credentialId = fixture.sourceActor.actionContext.uoaIdentity?.assuranceCredentialId
+  assert.ok(credentialId, 'the source carries a real admitted custody reference')
+
+  const read = () => fixture.binder.dispatch('research_scope_get', 'call_get', { id: rs }, fixture.send)
+  assert.equal((await read()).result.success, true)
+  const listAnswer = { jobs: [{ id: rs, status: 'drafting', query: 'Custody private topic', depth: 'light',
+    started_at: '2026-11-13T09:00:00.000Z', has_report: false }], limit: 20 }
+  fixture.answer(listAnswer)
+  const list = () => fixture.binder.dispatch('research_list', 'call_list', {}, fixture.send)
+  assert.match((await list()).result.output, /Custody private topic/)
+
+  await fixture.prisma.uoaAssuranceCredential.update({ where: { id: credentialId }, data: { revokedAt: new Date() } })
+  fixture.answer(started)
+  const sent = fixture.sent.length
+  const denied = await read()
+  assert.equal(denied.transportInvoked, false)
+  assert.match(denied.result.output, /^DEEP_WATER_SOURCE_ACCESS/)
+  assert.equal(fixture.sent.length, sent)
+
+  fixture.answer(listAnswer)
+  const hidden = await list()
+  assert.deepEqual(JSON.parse(hidden.result.output), { jobs: [], limit: 20 })
+  assert.doesNotMatch(JSON.stringify(hidden.result.raw), /Custody private topic/)
+}, true)

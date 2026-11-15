@@ -44,12 +44,14 @@ export const complete = (input: {
     | { error: string; kind: 'provider-error'; state: string | null }
   addAccount?: (value: Record<string, unknown>) => Promise<void>
   browserHandoffTarget?: string | null
+  sharedEntryTeamDomain?: string | null
   login?: (value: Record<string, unknown>) => Promise<SessionPayload | void>
   recovery?: (value: Record<string, unknown>) => Promise<SessionPayload>
   ready?: () => Promise<AuthSessionState>
 }) => completeExternalAuthCallback({
   addAccount: input.addAccount ?? (async () => undefined),
   browserHandoffTarget: input.browserHandoffTarget ?? null,
+  ...(input.sharedEntryTeamDomain !== undefined ? { sharedEntryTeamDomain: input.sharedEntryTeamDomain } : {}),
   envelope: { callback: input.callback, redirectUri: 'nessie://auth/callback' },
   login: input.login ?? (async () => undefined),
   recoveryExchange: input.recovery ?? (async () => payload()),

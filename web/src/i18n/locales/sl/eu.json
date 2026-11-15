@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Lastno gostovanje za poslovne stranke",
-    "setting": "Lastno gostovanje platforme Nessie je namenjeno poslovnim strankam, ki jo namestijo na infrastrukturo svoje organizacije. Če želite svoj računalnik povezati z Nessie, namestite Nessie Computer. <strong>Kje deluje samostojno gostovana namestitev, je nastavitev namestitve, ne nastavitev izdelka.</strong> Pot z enim računalnikom je sklop Docker Compose, ki ga postavite na računalnik po svoji izbiri. V drevesu Terraform za upravljani oblak je regija vhodni podatek brez privzete vrednosti: nič se tam ne ugiba, zato tam nič nima privzete vrednosti, podatkovna zbirka, vedro za objektno shrambo in storitve pa sledijo regiji, ki jo navedete.",
+    "setting": "Lastno gostovanje platforme Nessie je namenjeno poslovnim strankam, ki jo namestijo na infrastrukturo svoje organizacije; postavimo in podpiramo jo skupaj z njimi, zato nam za dogovor pišite na <email/>. Če želite svoj računalnik povezati z Nessie, namestite Nessie Computer. <strong>Kje deluje samostojno gostovana namestitev, je nastavitev namestitve, ne nastavitev izdelka.</strong> Pot z enim računalnikom je sklop Docker Compose, ki ga postavite na računalnik po svoji izbiri. V drevesu Terraform za upravljani oblak je regija vhodni podatek brez privzete vrednosti: nič se tam ne ugiba, zato tam nič nima privzete vrednosti, podatkovna zbirka, vedro za objektno shrambo in storitve pa sledijo regiji, ki jo navedete.",
     "structure": "Za isto vprašanje sta pomembni še dve strukturni podrobnosti. Čakalna vrsta in transport v realnem času sta oba PostgreSQL – na poti ni Redisa in ni posrednika sporočil, zato ni tretjega sistema, ki bi ga bilo treba umestiti. Objektna shramba je združljiva s S3 in ni vezana na enega ponudnika; referenčna namestitev poganja MinIO v vsebniku na zasebnem omrežju brez lastnega vhoda. Deli, ki morajo nekje živeti, so podatkovna zbirka, objektna shramba in obe storitvi Node, vsi pa živijo tam, kamor jih postavite vi. Kako to postaviti, piše na <installation>strani z navodili za namestitev</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Gostovani izdelek uporablja več ponudnikov sklepanja in med njimi izbira glede na ceno in kakovost. Organizacija bo lahko v skrbniškem vmesniku izbrala, katere ponudnike smejo uporabljati njeni agenti: samo zahodne, samo evropske, samo kitajske ali brez prednostne izbire – najučinkovitejši ponudnik za vsako opravilo. Samostojno gostovana instanca izbere sama."
   },
   "yourself": {
-    "title": "Če ga poganjate sami, se vse to spremeni",
-    "choices": "Vsaka zgoraj omenjena tretja stran je pri samostojno gostovani instanci konfiguracijska izbira. Sklepanje je mogoče usmeriti na katerikoli končni naslov, združljiv z OpenAI, tudi na vašo lastno strojno opremo. Konektorji so izklopljeni, dokler jih ne vklopite. Prijava z UnlikeOtherAI je podprta pot, namestitev brez ponudnika identitete pa teče kot ena nevezana organizacija z začetnim lastnikom.",
-    "point": "V tem je bistvo ureditve: programska oprema je enaka, odločitve o tem, kje deluje in do česa sme dostopati, pa pripadajo tistemu, ki jo poganja. Kako, opisuje <installation>stran z navodili za namestitev</installation>."
+    "title": "Namestitev za podjetja vse to spremeni",
+    "choices": "Vsaka zgoraj omenjena tretja stran je pri namestitvi za podjetja konfiguracijska izbira. Sklepanje je mogoče usmeriti na katerikoli končni naslov, združljiv z OpenAI, tudi na vašo lastno strojno opremo. Konektorji so izklopljeni, dokler jih ne vklopite. Prijava z UnlikeOtherAI je podprta pot, namestitev brez ponudnika identitete pa teče kot ena nevezana organizacija z začetnim lastnikom.",
+    "point": "V tem je bistvo ureditve: programska oprema je enaka, odločitve o tem, kje deluje in do česa sme dostopati, pa pripadajo organizaciji, ki jo poganja. Kako, opisuje <installation>stran z navodili za namestitev</installation>, na <email/> pa nas lahko prosite, da jo postavimo."
   }
 }
