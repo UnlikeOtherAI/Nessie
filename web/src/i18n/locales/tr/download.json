@@ -71,8 +71,8 @@
         "text": "Ekibinizin belgelerini bilgisayarınızdaki bir klasörde tutun."
       },
       "hosting": {
-        "title": "Nessie’yi kendiniz barındırın",
-        "text": "Kurumsal müşteriler tüm Nessie platformunu kendi sunucularında çalıştırabilir."
+        "title": "Kurumsal barındırma",
+        "text": "Kurumsal müşteriler tüm Nessie platformunu kendi sunucularında, desteğimizle çalıştırabilir."
       }
     }
   },

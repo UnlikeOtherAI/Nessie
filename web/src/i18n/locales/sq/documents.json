@@ -259,6 +259,22 @@
         "Agjentët ndjekin të njëjtën qasje si njerëzit. Një agjent që nuk lejohet në një hapësirë nuk mund të lexojë atë që ka brenda, kushdo që e kërkon.",
         "Aplikacionet e lidhura AI si ChatGPT dhe Claude mund t’i lexojnë dhe redaktojnë dokumentet tuaja si ju. Shihni <connect>Lidh ChatGPT dhe Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Kërkim me DeepWater",
+      "text": [
+        "Hapni <strong>Kërkim</strong> pranë fushës së mesazhit në një bisedë ose varg përgjigjesh, ose te <strong>Dokumentet</strong>. Nëse nuk është i disponueshëm, ndiqni udhëzimet e konfigurimit; një pronar ose administrator i organizatës mund ta aktivizojë për ekipin."
+      ],
+      "steps": [
+        "Shkruani pyetjen dhe kontekstin, pastaj planifikoni me DeepWater. Përgjigjuni planifikuesit për të saktësuar kapitujt. Kontrolloni propozimet para fillimit.",
+        "Zgjidhni thellësinë e kërkimit, hollësinë e kapitujve dhe gjuhën e raportit. Cilësimet e avancuara përfshijnë cilësinë e kërkimit, gjuhët e burimeve, aktualitetin dhe stilin e shkrimit. Thellësia përcakton përpjekjen kërkimore; hollësia e kapitujve nuk cakton një numër të saktë fjalësh. Ndryshimet dërgohen me përgjigjen tjetër ose kur filloni.",
+        "Zgjidhni një raport të plotë ose vetëm një përmbledhje dhe filloni. Karta e kërkimit përditësohet në bisedë. Mund të hapni një përmbledhje të ruajtur ndërsa raporti i plotë po përgatitet. Hapni rezultatin te Dokumentet për të kontrolluar citimet ose shkarkoni raportin dhe burimet."
+      ],
+      "items": [
+        "Anulimi kërkon ndalimin; prisni konfirmimin. Një kërkim i ndalur nuk mund të rifillojë. Riprovimi i importimit ruan sërish një rezultat ekzistues, pa përsëritur kërkimin. Nëse qasja ka ndryshuar, ndiqni udhëzimet për të filluar një kërkim të ri.",
+        "Kërkesa ende e pafilluar është private. Publikimi në research.deepwater.live është i çaktivizuar si parazgjedhje; aktivizimi e bën publik raportin e përfunduar.",
+        "Te hollësitë e raportit, Disertacion zgjedh kapituj shterues me hartim më të zgjeruar dhe shqyrtim të provave. Mund të zgjasë më shumë, pa gjatësi të përcaktuar. Thellësia e kërkimit mbetet e pavarur. Vetëm përmbledhje anashkalon raportin përfundimtar, përfshirë disertacionin. Lëre DeepWater të zgjedhë ia kthen planifikuesit të dyja cilësimet e hollësive."
+      ]
     }
   },
   "figures": {

@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Jalankan di tempat data Anda seharusnya berada.",
-        "text": "Pelanggan enterprise dapat meng-host platform Nessie di infrastruktur organisasi mereka. Instal Nessie Computer untuk menghubungkan mesin Anda."
+        "text": "Pelanggan enterprise dapat meng-host platform Nessie di infrastruktur organisasi mereka, disiapkan dan didukung oleh tim kami. Instal Nessie Computer untuk menghubungkan mesin Anda."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Berkas · bucket penyimpanan Anda",
           "models": "Model · akun AI Anda sendiri"
         },
-        "free": "Gratis untuk keperluan internal organisasi Anda"
+        "free": "Disiapkan dan didukung oleh tim Nessie"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Hosting platform untuk enterprise",
-      "text": "Pelanggan enterprise dapat men-deploy platform Nessie di infrastruktur mereka sendiri. Untuk menghubungkan mesin Anda, instal Nessie Computer.",
-      "cta": "Panduan hosting enterprise"
+      "text": "Pelanggan enterprise dapat men-deploy platform Nessie di infrastruktur mereka sendiri, dan kami menyiapkan serta mendukungnya bersama mereka. Tulis ke <email/> untuk mengaturnya. Untuk menghubungkan mesin Anda, instal Nessie Computer.",
+      "cta": "Hubungi kami tentang hosting enterprise"
     },
     "byo": {
       "title": "Bawa akun AI Anda sendiri",

@@ -12,6 +12,66 @@ const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Pr
   })
 }
 
+test('a callback that has not finished offers the way back to the sign-in page once it has run long', async () => {
+  await initializeTestLocalization()
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+    pretendToBeVisual: true, url: 'https://app.example/login?code=spent&state=state',
+  })
+  // The stage's clock, driven by hand.
+  let timers: Array<{ at: number; callback: () => void; id: number }> = []
+  let nextTimer = 1
+  dom.window.setTimeout = ((callback: () => void, delay = 0) => {
+    const id = nextTimer++
+    timers.push({ at: delay, callback, id })
+    return id
+  }) as unknown as typeof dom.window.setTimeout
+  dom.window.clearTimeout = ((id: number) => {
+    timers = timers.filter((timer) => timer.id !== id)
+  }) as unknown as typeof dom.window.clearTimeout
+  const values = { document: dom.window.document, Element: dom.window.Element, HTMLElement: dom.window.HTMLElement,
+    IS_REACT_ACT_ENVIRONMENT: true, navigator: dom.window.navigator, window: dom.window }
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(values)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  const React = await import('react')
+  const { act, createElement: h } = React
+  ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+  const { createRoot } = await import('react-dom/client')
+  const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
+  const { LoginRoute } = await import('../src/pages/LoginRoute.js')
+  const { EntryStageProvider } = await import('../src/providers/EntryStageProvider.js')
+  const { ENTRY_STAGE_SLOW_MS } = await import('../src/components/overlays/EntryStageSurface.js')
+  const { clearPendingExternalAuth } = await import('../src/lib/pkce.js')
+  clearPendingExternalAuth()
+  const router = createMemoryRouter([{ path: '/login', element: h(LoginRoute) }],
+    { initialEntries: ['/login?code=spent&state=state'] })
+  const root = createRoot(dom.window.document.getElementById('root')!)
+  try {
+    // A reloaded callback: the code was exchanged by the document before, so
+    // nothing here will ever finish it.
+    await act(async () => root.render(h(EntryStageProvider, null, h(RouterProvider, { router }))))
+    const card = dom.window.document.querySelector('.entry-stage')
+    assert.ok(card)
+    assert.equal(card.querySelector('a, button'), null, 'an ordinary wait shows no way out')
+    for (const timer of timers.filter((candidate) => candidate.at <= ENTRY_STAGE_SLOW_MS)) {
+      timers = timers.filter((candidate) => candidate !== timer)
+      await act(async () => timer.callback())
+    }
+    const again = card.querySelector('a')
+    assert.equal(again?.textContent, 'Try again')
+    assert.equal(again?.getAttribute('href'), '/login', 'the sign-in address without the spent code')
+  } finally {
+    await act(async () => root.unmount())
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+    dom.window.close()
+  }
+})
+
 test('a web callback completes on /login behind the one waiting card', async () => {
   await initializeTestLocalization()
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -37,6 +97,7 @@ test('a web callback completes on /login behind the one waiting card', async () 
   const { createRoot } = await import('react-dom/client')
   const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
   const { LoginRoute } = await import('../src/pages/LoginRoute.js')
+  const { EntryStageProvider } = await import('../src/providers/EntryStageProvider.js')
   const { beginExternalAuth, clearPendingExternalAuth } = await import('../src/lib/pkce.js')
   clearPendingExternalAuth()
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -54,13 +115,14 @@ test('a web callback completes on /login behind the one waiting card', async () 
   const previousFetch = globalThis.fetch
 
   try {
-    const session = { me: { uoaTeams: [
+    const session = { me: { user: { id: 'user-a' }, uoaTeams: [
       { organizationId: 'old', teamId: 'source', label: 'Previous team', active: true },
       { organizationId: 'other', teamId: 'design', label: 'Wrong organisation', active: false },
       { organizationId: 'acme', teamId: 'design', label: 'Design', active: false },
     ] } } as AuthSessionContextValue
     await act(async () => root.render(
-      h(AuthSessionContext.Provider, { value: session }, h(RouterProvider, { router })),
+      h(AuthSessionContext.Provider, { value: session },
+        h(EntryStageProvider, null, h(RouterProvider, { router }))),
     ))
     await settle(act)
 

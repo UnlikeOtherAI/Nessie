@@ -235,8 +235,12 @@ test('the requester\'s drafting brief offers the publish switch, off, and Start'
   assert.equal(toggle?.getAttribute('aria-label'), 'Publish on research.deepwater.live')
   assert.equal(toggle?.getAttribute('aria-checked'), 'false')
   assert.match(doc.body.textContent ?? '', /Anyone with the link can read the finished report\./)
-  assert.ok(texts(doc, 'button').includes('Start research'))
+  assert.ok(texts(doc, 'button').includes('Start full report'))
   assert.ok(texts(doc, 'button').includes('Discard brief'))
+  assert.doesNotMatch(doc.body.textContent ?? '', /Will be published on/)
+  const summary = startBar(researchBrief(), { outputTier: 'summary', publish: true })
+  assert.ok(texts(summary, 'button').includes('Start summary'))
+  assert.match(summary.body.textContent ?? '', /Will be published on research\.deepwater\.live\./)
 })
 
 test('a brief being discarded says so, and offers neither Discard again nor Start', () => {
@@ -252,9 +256,11 @@ test('a brief being discarded says so, and offers neither Discard again nor Star
 
 test('Start that cannot be pressed yet says why', () => {
   const doc = startBar(researchBrief(), { blockedReason: 'Add at least one pillar.' })
-  const start = [...doc.querySelectorAll('button')].find((button) => button.textContent === 'Start research')
+  const start = [...doc.querySelectorAll('button')].find((button) => button.textContent === 'Start full report')
   assert.ok(start?.hasAttribute('disabled'))
   assert.ok(texts(doc, 'p').includes('Add at least one pillar.'))
+  assert.equal(doc.getElementById(start?.getAttribute('aria-describedby') ?? '')?.textContent,
+    'Add at least one pillar.')
 })
 
 test('an agent\'s brief has no publish switch and says it stays private', () => {
@@ -263,26 +269,36 @@ test('an agent\'s brief has no publish switch and says it stays private', () => 
   })
   const doc = startBar(agentBrief, { canOfferStart: false })
   assert.equal(doc.querySelector('[role="switch"]'), null)
-  assert.equal(texts(doc, 'button').includes('Start research'), false)
+  assert.equal(texts(doc, 'button').includes('Start full report'), false)
   assert.match(doc.body.textContent ?? '', /An agent started this research, so it stays private/)
 })
 
-test('the seven settings render with their labels, and a person\'s choice shows its lock', () => {
+test('the settings render with their labels, and a person\'s choice is distinguished from a planner suggestion', () => {
   const brief = researchBrief()
   const doc = render(createElement(BriefSettingsEditor, {
     editable: true,
     editedKeys: new Set(['recency' as const]),
     locked: new Set(['outputLanguage' as const, 'recency' as const]),
-    onChange: () => undefined,
+    onChange: () => undefined, onReportDetailChange: () => undefined,
     settings: { ...brief.settings!, recency: 'year' },
   }))
   const rows = [...doc.querySelectorAll('[data-setting]')].map((row) => row.getAttribute('data-setting'))
-  assert.deepEqual(rows, ['depth', 'chapterDepth', 'searchQuality', 'languages', 'outputLanguage', 'recency', 'writingStyle'])
+  assert.deepEqual(rows, ['depth', 'chapterDepth', 'outputLanguage', 'languages', 'searchQuality', 'recency', 'writingStyle'])
   const label = (key: string) => doc.querySelector(`[data-setting="${key}"]`)?.textContent ?? ''
   assert.match(label('outputLanguage'), /Report language.*Your choice/)
   assert.match(label('recency'), /Your choice.*Not sent yet/)
-  assert.match(label('depth'), /DeepWater chooses/)
+  assert.match(label('depth'), /Suggested by DeepWater/)
+  assert.match(doc.body.textContent ?? '', /The planner may change your choices and will explain why\./)
   assert.ok(texts(doc, 'button').includes('Let DeepWater choose'))
+  assert.ok(doc.querySelector('button[aria-label="Let DeepWater choose: Report language"]'))
+  const advanced = doc.querySelector('[data-testid="research-brief-advanced"]')
+  assert.equal(advanced?.tagName, 'DETAILS')
+  assert.equal(advanced?.hasAttribute('open'), false)
+  assert.deepEqual([...advanced!.querySelectorAll('[data-setting]')].map((row) => row.getAttribute('data-setting')),
+    ['languages', 'searchQuality', 'recency', 'writingStyle'])
+  assert.equal(doc.querySelector('[data-setting="depth"]')?.closest('details'), null)
+  assert.equal(doc.querySelector('[data-setting="chapterDepth"]')?.closest('details'), null)
+  assert.equal(doc.querySelector('[data-setting="outputLanguage"]')?.closest('details'), null)
 })
 
 test('read-only settings show values, not controls', () => {
@@ -290,7 +306,7 @@ test('read-only settings show values, not controls', () => {
     editable: false,
     editedKeys: new Set(),
     locked: new Set(),
-    onChange: () => undefined,
+    onChange: () => undefined, onReportDetailChange: () => undefined,
     settings: { ...researchBrief().settings!, languages: ['cs', 'de'] },
   }))
   assert.equal(doc.querySelectorAll('select').length, 0)
@@ -409,4 +425,63 @@ test('a readiness verdict that could not be read says so, with Try again, never 
   assert.match(block?.textContent ?? '', /couldn’t be loaded/)
   assert.doesNotMatch(block?.textContent ?? '', /\boff\b|Turn on/)
   assert.deepEqual(texts(doc, 'button'), ['Try again'])
+})
+
+
+test('report options cannot change while Start is being accepted', () => {
+  const doc = startBar(researchBrief(), { outputTier: 'summary', starting: true })
+  assert.equal(doc.querySelector('select')?.hasAttribute('disabled'), true)
+  assert.equal(doc.querySelector('option[selected]')?.getAttribute('value'), 'summary')
+  assert.equal(doc.querySelector('[role="switch"]')?.hasAttribute('disabled'), true)
+  const start = [...doc.querySelectorAll('button')].find((button) => button.textContent === 'Starting…')
+  assert.equal(start?.hasAttribute('disabled'), true)
+})
+
+test('source languages and the report language remain separate selections', () => {
+  const doc = render(createElement(BriefSettingsEditor, {
+    editable: true, editedKeys: new Set(), locked: new Set(),
+    onChange: () => undefined, onReportDetailChange: () => undefined,
+    settings: { ...researchBrief().settings!, languages: ['cs', 'de'], outputLanguage: 'fr' },
+  }))
+  const sources = doc.querySelector('[data-setting="languages"]')!
+  assert.ok(sources.querySelector('button[aria-label="Remove Czech"]'))
+  assert.ok(sources.querySelector('button[aria-label="Remove German"]'))
+  assert.equal(sources.querySelector('option[value="cs"]'), null)
+  assert.equal(sources.querySelector('option[value="de"]'), null)
+  assert.equal(doc.querySelector('[data-setting="outputLanguage"] option[selected]')?.getAttribute('value'), 'fr')
+})
+
+test('a composing restriction also disables suggested replies despite a stale canSend flag', () => {
+  const doc = render(createElement(BriefConversation, {
+    brief: researchBrief(), canCompose: false, canSend: true, error: null, meUserId: REQUESTER,
+    message: '', onMessageChange: () => undefined, onSend: () => undefined, sendAgain: null, sending: false,
+  }))
+  assert.equal(doc.querySelector('textarea'), null)
+  assert.ok([...doc.querySelectorAll('[data-testid="research-brief-questions"] button')]
+    .every((button) => button.hasAttribute('disabled')))
+})
+
+test('the planner reply box has a visible label and keeps typing available while waiting', () => {
+  const doc = render(createElement(BriefConversation, {
+    brief: researchBrief({ plannerTurn: { status: 'replying', actionId: null, since: '2026-09-23T09:00:00.000Z' } }),
+    canCompose: true, canSend: false, error: null, meUserId: REQUESTER,
+    message: 'Please focus on Czech sources.', onMessageChange: () => undefined,
+    onSend: () => undefined, sendAgain: null, sending: false,
+  }))
+  const textarea = doc.querySelector('textarea')!
+  assert.equal(textarea.hasAttribute('disabled'), false)
+  assert.equal(doc.querySelector('label')?.getAttribute('for'), textarea.id)
+  assert.match(doc.querySelector('label')?.textContent ?? '', /Reply to/)
+  assert.equal(doc.querySelector('[data-testid="research-brief-replying"]')?.getAttribute('role'), 'status')
+  assert.equal([...doc.querySelectorAll('button')].find((button) => button.textContent === 'Send')
+    ?.hasAttribute('disabled'), true)
+})
+
+test('unsafe public artifact links never become navigation actions', () => {
+  for (const publicUrl of ['javascript:alert(1)', 'https://user:password@example.org', '//example.org/report']) {
+    const run = { ...completedRun(), publicUrl }
+    const doc = render(createElement(ResearchArtifactActions, { run }))
+    assert.equal(doc.querySelector('a'), null)
+    assert.ok(texts(doc, 'button').includes('Download report (.md)'))
+  }
 })

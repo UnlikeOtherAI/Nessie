@@ -1,0 +1,55 @@
+// Approved sign-in copy: 50 stable slots, one local message per slot.
+// Edit this source, then run node admin/scripts/sync-sign-in-headlines.mjs --write.
+// Preserve the adaptation comments; local jokes deliberately differ from English.
+[
+  "Cette réunion aurait pu être un message.", // 01
+  "Créons autre chose que des invitations à des réunions.", // 02
+  "Un peu moins de « je me permets de vous relancer ».", // 03: Je me permets de vous relancer deliberately echoes formal French email wording inside the quote. Its formality is the joke, not a switch in the product’s voice.
+  "Ta prochaine idée n’a pas besoin d’un comité de pilotage.", // 04
+  "Faisons en sorte qu’une « petite question » reste petite.", // 05
+  "À l’ordre du jour : moins d’ordres du jour.", // 06: Ordre du jour means the meeting agenda; agenda alone commonly means a diary/calendar. Preserve the repeated ordre du jour wording.
+  "De bonnes choses peuvent se passer entre deux réunions.", // 07
+  "La liste des tâches commence à prendre ses aises.", // 08: Uses prendre ses aises for the revised comfortable-list joke, rather than a literal comfort description.
+  "Des avancées. Sans réunion d’avancement.", // 09
+  "D’abord, on le fait. Ensuite, on remplit le tableau.", // 10: Uses conversational on and the familiar reporting-table contrast rather than an awkward make-it-happen imperative.
+  "Un nouveau départ. Sans réunion de lancement.", // 11
+  "Ton idée est prête. La salle de réunion est facultative.", // 12
+  "Sortons ça de la catégorie « à discuter plus tard ».", // 13
+  "De quoi donner un peu d’intérêt au point hebdo.", // 14: Point hebdo is deliberately conversational workplace shorthand for a weekly check-in. Do not expand it into a formal report title.
+  "Rendons le lundi un peu moins lundi.", // 15
+  "Moins de « qui s’en occupe ? ». Plus de « c’est fait ».", // 16
+  "Il y a une bonne idée dans version_finale_FINALE.", // 17: The fictional final_FINAL filename is localised so the repeated final-version joke works. It is not a real file path or a code identifier; do not restore English for technical consistency.
+  "Donnons une fin heureuse à cet onglet ouvert.", // 18
+  "Une relance de moins à envoyer.", // 19: Relance is the natural office reminder or chase-up; do not translate follow up word for word.
+  "Le meilleur dans une liste de tâches, c’est de les cocher.", // 20
+  "Garde la grande présentation pour le grand résultat.", // 21
+  "Moins de plans d’action. Plus d’action.", // 22: Plans d’action/action recreates the English repetition naturally in French; a literal action-items label would be clumsy.
+  "Passons de « on devrait » à « on l’a fait ».", // 23
+  "De quoi justifier ce deuxième café.", // 24
+  "Une petite victoire avant le prochain rappel du calendrier.", // 25
+  "« En attente » n’est pas un plan de carrière.", // 26: Recasts the career joke into a concise French expression. The joke is about a task status, not a person’s job or career.
+  "Moins de « je transmets ». Plus de « c’est fait ».", // 27: Uses familiar email wording for passing a task along, instead of a literal relay-race metaphor.
+  "Une belle journée pour mettre une solution de fortune à la retraite.", // 28
+  "Ton meilleur travail n’est probablement pas un rapport d’avancement.", // 29
+  "Une bonne idée. Sans introduction en 47 diapositives.", // 30
+  "Moins de temps à chercher le fichier. Plus de temps à avancer.", // 31
+  "Terminons quelque chose avant de renommer le projet.", // 32
+  "La tâche attend. Le jargon peut attendre encore un peu.", // 33
+  "Un peu moins de procédures sur les procédures.", // 34
+  "Mettons quelque chose dans la colonne « terminé ».", // 35
+  "Le fil « répondre à tous » peut se passer de toi un moment.", // 36: The reply-all command is rendered as local email-interface wording. The joke is the noisy email chain, not a suggestion to ignore required work.
+  "Une mise à jour qui ne change pas seulement la date.", // 37: Makes the update joke about changing a document’s substance instead of merely its date; not a real software-update notice.
+  "Ton idée mérite mieux qu’une réaction avec un pouce levé.", // 38
+  "Faisons de « presque fini » un état temporaire.", // 39
+  "Du travail qui avance. Même sans « se faire un petit point ».", // 40: Se faire un petit point is a familiar French workplace phrase for checking in. Do not translate touching base literally.
+  "Quelque part, un tableau va bientôt devenir plus simple.", // 41
+  "Du bon travail. Sans roulement de tambour.", // 42: Uses the natural drum-roll image for low-fuss praise; literal fanfare sounds more ceremonial.
+  "Commençons avant qu’on nous propose un groupe de travail.", // 43: A groupe de travail supplies a familiar French bureaucratic-office joke in place of the English workshop. Keep this local substitution.
+  "Prenons une décision qui survive à la prochaine réunion.", // 44
+  "Quelque chose d’utile à faire pendant que l’imprimante réfléchit.", // 45
+  "Une petite victoire. Sans diaporama.", // 46: Compresses the speculative English sentence into a readable French headline while keeping the no-slide-deck joke.
+  "Il est temps de sortir cette idée de la liste « pour plus tard ».", // 47: The pour plus tard list replaces the English meeting parking lot, which can suggest an actual car park in a literal translation.
+  "Moins de notifications. Plus de possibilités.", // 48: Uses the local notification word or sound rather than treating English ping as a technical network command. Preserve the everyday office meaning.
+  "Faisons ce dont parle le document.", // 49
+  "Je ne veux pas travailler 🪩" // 50: Pink Martini: a familiar French-language song's mock reluctance to work. A local-language reference despite the band's US origin. https://www.youtube.com/watch?v=nLaY4aksfRo
+]

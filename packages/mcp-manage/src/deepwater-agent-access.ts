@@ -14,6 +14,7 @@ import {
 } from '@nessie/runtime'
 
 import { getIntegrationPluginManifest } from './integration-plugin-manifests.js'
+import { isCurrentDeepWaterToolContract } from './deepwater-team-connector.js'
 
 /**
  * DeepWater agent access, read side: which registry entries make up a team's
@@ -186,6 +187,7 @@ export const loadDeepWaterPolicyKeys = async (
           select: {
             enabled: true,
             id: true,
+            inputSchema: true,
             metadata: true,
             status: true,
             transportConfig: true,
@@ -194,14 +196,17 @@ export const loadDeepWaterPolicyKeys = async (
       : Promise.resolve([]),
   ])
 
-  // The contract a team is on is the set of names its connector projects,
-  // whatever each row's state: a disabled row is an incomplete bundle, a
-  // missing or foreign name is another contract.
+  // Disabled rows mean an incomplete bundle; old names or settings mean an
+  // outdated contract. Explicit legacy names are used only while upgrading.
   const projectedNames = projectedEntries
     .map(toolNameOf)
     .filter((name): name is string => name !== null)
   const contractOutdated = instance !== null
-    && !sameNameSet(projectedNames, contractToolNames)
+    && (!sameNameSet(projectedNames, contractToolNames)
+      || (sameNameSet(contractToolNames, REQUIRED_MCP_TOOL_NAMES)
+        && !isCurrentDeepWaterToolContract(projectedEntries.map((entry) => ({
+          name: toolNameOf(entry), inputSchema: entry.inputSchema,
+        })))))
   const resolved = resolveDeepWaterPolicyKeys({
     builtinPolicyKey:
       builtin?.enabled === true && builtin.status === 'active'

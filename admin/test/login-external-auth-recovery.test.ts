@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import { installLoginRecoveryDom } from './support/login-recovery-dom.js'
 import { initializeLocalization } from '../src/i18n/i18n'
 import { catalogs } from './support/catalogs.js'
 import { retireAppQueryClient } from './support/app-query-client.js'
@@ -19,31 +20,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
   url: 'http://localhost:5455/login',
 })
-
-const installDom = () => {
-  const values = {
-    document: dom.window.document,
-    Element: dom.window.Element,
-    CustomEvent: dom.window.CustomEvent,
-    getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
-    HTMLElement: dom.window.HTMLElement,
-    IS_REACT_ACT_ENVIRONMENT: true,
-    localStorage: dom.window.localStorage,
-    navigator: dom.window.navigator,
-    window: dom.window,
-  }
-  const previous = new Map<string, PropertyDescriptor | undefined>()
-  for (const [key, value] of Object.entries(values)) {
-    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
-    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
-  }
-  return () => {
-    for (const [key, descriptor] of previous) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else Reflect.deleteProperty(globalThis, key)
-    }
-  }
-}
+const installDom = () => installLoginRecoveryDom(dom)
 
 const jsonResponse = (data: unknown): Response => new Response(
   JSON.stringify({ data }),
@@ -84,6 +61,10 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
 
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
+    if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
+    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+      teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
+    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -148,7 +129,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
 
     assert.equal(readPendingExternalAuth(), null)
     const signInButton = () => Array.from(container.querySelectorAll('button')).find((button) =>
-      button.textContent?.includes(catalogs['en-GB'].auth.login.signInOrSignUp))
+      button.textContent?.includes(catalogs['en-GB'].auth.login.getIn))
     const recoveryDeadline = Date.now() + 2_000
     while (!signInButton() && Date.now() < recoveryDeadline) {
       await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)) })
@@ -191,6 +172,10 @@ test('a native SSO launch releases the login button after posting to the shell',
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
+    if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
+    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+      teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
+    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -235,7 +220,7 @@ test('a native SSO launch releases the login button after posting to the shell',
     await settle(act)
 
     const button = Array.from(container.querySelectorAll('button')).find(
-      (element) => element.textContent === catalogs['en-GB'].auth.login.signInOrSignUp,
+      (element) => element.textContent === catalogs['en-GB'].auth.login.getIn,
     )
     assert.ok(button)
     await act(async () => {
@@ -245,7 +230,7 @@ test('a native SSO launch releases the login button after posting to the shell',
 
     const launches = posted.filter((message) => /"type":"nessie:external-auth"/.test(message))
     assert.equal(launches.length, 1)
-    assert.equal(button.textContent, catalogs['en-GB'].auth.login.signInOrSignUp)
+    assert.equal(button.textContent, catalogs['en-GB'].auth.login.getIn)
     assert.equal(button.hasAttribute('disabled'), false)
   } finally {
     await act(async () => root.unmount())
@@ -281,6 +266,10 @@ test('expired and malformed native callbacks show a terminal notice and settle t
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
+    if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
+    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+      teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
+    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -426,6 +415,10 @@ test('a failed provider discovery explains the failure and lets the person retry
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
   globalThis.fetch = async (input) => {
     const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
+    if (url.pathname === '/api/hosts/resolve') return jsonResponse({ kind: null })
+    if (url.pathname === '/api/themes') return jsonResponse({ themes: [], organizationDefault: null,
+      teamDefault: null, effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
+    if (url.pathname === '/api/organizations/current') return jsonResponse(null)
     if (url.pathname === '/api/auth/me' || url.pathname === '/api/auth/refresh') {
       return new Response(null, { status: 401 })
     }
@@ -485,7 +478,7 @@ test('a failed provider discovery explains the failure and lets the person retry
     await settle(act)
 
     assert.equal(providerRequests, failedRequestCount + 1)
-    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.signInOrSignUp))
+    assert.ok((container.textContent ?? '').includes(catalogs['en-GB'].auth.login.getIn))
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()

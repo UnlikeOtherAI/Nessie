@@ -76,8 +76,14 @@ export const deepWaterDeliveryAttribution = (run: DeepWaterBriefRun): LedgerAttr
   })
 }
 
-const csvField = (value: string): string =>
-  /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+const csvField = (value: string): string => {
+  // CSV quoting does not stop spreadsheet formula evaluation. Prefix before
+  // escaping, including formulas hidden behind whitespace/control characters.
+  const first = value.replace(/^[\s\p{Cc}\p{Cf}]+/u, '')[0]
+  const unsafe = (first && '=+-@'.includes(first)) || /^[\p{Cc}\p{Cf}]/u.test(value)
+  const safe = unsafe ? `'${value}` : value
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
+}
 
 /** `sources.csv`: one row per reference, RFC 4180. */
 export const deepWaterSourcesCsv = (references: readonly LedgerResearchReference[]): string =>
@@ -194,6 +200,7 @@ export const resolveDeepWaterReportDestination = async (
   const viewer = await resolveDisclosureViewer(prisma, run.organizationId, run.requestedByUserId, {
     teamId: run.teamId, liveEntitlements: scoped.sourceAuthority.prepared.decision.entitlements,
     sourceActor: scoped.sourceAuthority.prepared.actorContext,
+    requiredScopes: run.sourceScopes,
   })
   const [reachable, originDestination] = await Promise.all([
     prisma.thread.findFirst({

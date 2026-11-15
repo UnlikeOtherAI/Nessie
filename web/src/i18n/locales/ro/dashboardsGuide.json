@@ -8,7 +8,7 @@
   "where": {
     "title": "Unde le găsiți",
     "items": [
-      "În <strong>Proiecte</strong>, extindeți un proiect și alegeți <strong>Tablouri de bord</strong>. Pagina listează tablourile de bord ale proiectului, cu <strong>Căutați tablouri de bord</strong> deasupra listei. Pagina afișează previzualizări în timp real. Extindeți Tablouri de bord în meniul proiectului pentru a deschide direct un tablou de bord.",
+      "În <strong>Proiecte</strong>, extindeți un proiect și alegeți <strong>Tablouri de bord</strong>. Pagina listează tablourile de bord ale proiectului, cu <strong>Căutați tablouri de bord</strong> deasupra listei. Pagina afișează previzualizări în timp real. Extindeți Tablouri de bord în meniul proiectului pentru a deschide direct un tablou de bord. Dacă meniul este gol, alegeți <strong>Tablou de bord nou</strong> cu pictograma plus pentru a crea și deschide un tablou de bord.",
       "<strong>Prezentare generală</strong> al proiectului are un cadru <strong>Tablouri de bord</strong>, care deschide aceeași listă, și un cadru live pentru fiecare tablou de bord, cu numele lui dedesubt. Alegeți un cadru ca să deschideți tabloul respectiv.",
       "Într-o conversație, un tablou de bord arătat de un agent apare ca o mică previzualizare live în mesaj. Alegeți previzualizarea ca să deschideți tabloul alături de conversație; vedeți <share>Partajați unul într-o conversație</share>.",
       "Pe un tablou de bord deschis, <strong>Dashboard Designer</strong> deschide conversația în care este construit și modificat tabloul."

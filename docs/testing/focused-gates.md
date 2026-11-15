@@ -182,6 +182,12 @@ fails on any component that touches the browser during render;
 `NESSIE_PRERENDER_LOCALES=en-gb,ar,ja` limits a local check to a few languages.
 See [website localisation](../standards/website-localisation.md).
 
+Run `pnpm --filter @nessie/web test:e2e:region-badge` locally and headless for
+changes to the homepage's hosting-region badge, its regions or its copy; the
+region table and first-render rules are in `web/test/hosting-regions.test.ts`
+and `web/test/region-badge.test.tsx`. See
+[the badge](../standards/website-localisation.md#hosting-region-badge).
+
 Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
 changes to the signed-in team cards or adjacent hero geometry. It checks every
 card's pointer targets, hover, click/tap destinations and keyboard navigation
@@ -474,11 +480,22 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 - How agents talk about finished work is measured by the request-only `eval:agent-communication` worker task: synthetic cases built with the real prompt code, or replays of exported runs, answered by a real model and graded by a judge model. It needs no database and never runs in CI. Its deterministic `eval:agent-communication:self-check` task needs no model. See [agent communication evaluation](agent-communication-evaluation.md).
 
-DeepWater brief origins, actions, visibility and delivery use the focused
+DeepWater brief origins, actions, visibility, delivery, manifest version and designer
+grant/bootstrap/revocation against the owning tool schemas use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](../standards/testing.md); see [DeepWater](../standards/deepwater.md).
-The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
+The same task on `@nessie/runtime` and `@nessie/worker` verifies independent
+stages, summary receipts, progress retries, transcript recovery, connector
+accounting and original-source access. Run the worker and API database legs
+sequentially against an exclusive migrated database; export `TZ=UTC` and force
+fresh database tests as required by the testing standard.
+The schema and MCP-manage legs pin the brief vocabulary and Ledger manifest;
+the admin leg includes the report reader and brief edit/retry tests. The local
+`@nessie/admin test:e2e:research-brief` suite exercises the Advanced settings
+and assessment disclosures, separate report format, live updates and recovery
+at desktop and phone widths. These fixture results do not establish live
+provider quality or Ledger/UOA usage settlement.
 
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache). [Agent deletion](agent-deletion.md) uses `DATABASE_URL=… pnpm exec turbo run test:agent-delete --filter=@nessie/api --concurrency=1`. It covers original UOA request authority, copied/revoked custody refusal, system and sibling-team protection, local ownership, document-home deletion, retired identity boundaries, capability revocation and site-agent deletion; the same task on worker covers stored-file cleanup and retry. Run local headless `pnpm --filter @nessie/admin test:e2e:agent-setup -- --delete-only` with external `AGENT_SETUP_SCREENSHOTS`; it covers both deletion doorways, ZIP bytes, pending/failure/cancel states and retained author/reference labels at 1280 and 390 px. Manually download the ZIP and delete an owned agent through Admin → Agents, then confirm the agent and its folders disappear after reloading.
 
@@ -579,6 +596,12 @@ is retired while A renewal is held/unavailable, then only fresh A can activate.
 See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
+
+## Waiting surface and departures
+
+See [one waiting surface](../standards/team-hosts.md#one-waiting-surface).
+Run `test:entry-stage` and `test:tenant-handoff` through Turbo on admin, and local `test:ui:entry-stage`.
+Browser journeys: `test:e2e:tenant-handoff` (including `incoming-retry` and `departure-retry`), `test:e2e:tenant-org-address`, `test:e2e:landing-entry`, `test:e2e:startup-snapshot`.
 
 ## Return-visit startup
 
@@ -712,7 +735,7 @@ Targeted reauthorization also uses the local-only
 `test:ui:team-reauthorization --filter=@nessie/admin --concurrency=2` Turbo gate,
 with `DATABASE_URL` exported. It exercises the actual callback provider's stale
 state handling and the recovery hook with an account change before callback
-restoration or while the recovery mutation waits in the session queue. It never
+restoration or while the recovery mutation waits in the session queue, and handoff flags in the serialized recovery request. It never
 runs in CI. The unit `test:tenant-organization` gate covers launch-source storage,
 validation, exact-target completion and explicit retry account selection.
 
@@ -793,8 +816,8 @@ The run-billing origin gate and its checks: [conversation billing scope](focused
 
 ## Sign-in action hierarchy
 
-Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
-with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
+Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless with a free `NESSIE_ADMIN_PORT`.
+Headline checks cover all seven locales, selection boundaries, local songs, longest copy and language stability. The isolated Vite fixture renders
 `SignInSurface` and `SignedInTeamsList` directly, without an API or production
 bundle, one state per `?state=`: plain, teams, notice and adding. At 1280 and
 390 pixels it checks that the button is centred and nothing animates, where the

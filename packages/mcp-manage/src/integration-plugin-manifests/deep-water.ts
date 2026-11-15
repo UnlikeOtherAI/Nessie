@@ -40,7 +40,7 @@ export const deepWaterIntegrationPluginManifest = {
       auth: { method: 'bearer' },
     },
     toolBundleRef: 'first-party/deep-water-tools',
-    // The brief-first contract (Water plan contract D8, §5.2, manifest 0.3.0):
+    // The brief-first contract (Water plan contract D8, §5.2, manifest 0.4.0):
     // every research Nessie starts is agreed with DeepWater's planner first,
     // so `research_start` is not projected. The input schemas equal Ledger's
     // `tools/list` exactly (deep-water.ledger-contract.json); a team on the

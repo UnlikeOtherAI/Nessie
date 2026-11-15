@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rritni ekipin tuaj me punonjës AI",
-    "homeDescription": "Nessie i jep ekipit tuaj punonjës me AI, me adresat e tyre të emailit dhe numrat e telefonit: një departament shitjesh që bën punën paraprake, një CRM me çdo kanal të klientit, fushata, mbështetje në çdo gjuhë dhe punonjës digjitalë brenda softuerit që përdorni tashmë. Një alternativë evropiane ndaj Slack, me vetë-hostim për klientët e ndërmarrjeve. Instaloni Nessie Computer për të lidhur kompjuterin tuaj.",
+    "homeDescription": "Nessie i jep ekipit tuaj punonjës me AI, me adresat e tyre të emailit dhe numrat e telefonit: një departament shitjesh që bën punën paraprake, një CRM me çdo kanal të klientit, fushata, mbështetje në çdo gjuhë dhe punonjës digjitalë brenda softuerit që përdorni tashmë. Një alternativë evropiane ndaj Slack; klientët e ndërmarrjeve mund ta ekzekutojnë edhe në infrastrukturën e tyre, me mbështetjen tonë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "Prodhuar në BE dhe vendndodhja e të dhënave",
       "title": "Prodhuar në BE, dhe ku ndodhen të dhënat tuaja",
-      "summary": "Ku ndërtohet Nessie, ku ndodhen të dhënat tuaja dhe çfarë kontrolloni kur e instaloni vetë."
+      "summary": "Ku ndërtohet Nessie, ku ndodhen të dhënat tuaja dhe çfarë kontrollon një vendosje për ndërmarrje."
     },
     "contact": {
       "navLabel": "Kontakti",

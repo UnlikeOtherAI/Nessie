@@ -111,3 +111,12 @@ withBinderFixture('a retried call sends the arguments the brief was first stored
   assert.deepEqual(fixture.sent[0]?.args, { topic: 'Heat pumps in older houses', settings: { depth: 'light' } })
   assert.equal((await agentRuns(fixture)).length, 1)
 })
+
+withBinderFixture('replayed completed starts read the planner answer instead of waiting for another one', async (fixture) => {
+  const rs = researchId()
+  fixture.answer(wireScope({ id: rs, revision: 1, turn: { id: randomUUID(), seq: 1, status: 'complete', author_kind: 'agent' } }))
+  const result = await fixture.binder.dispatch('research_scope_start', 'call_settled', scopeArgs, fixture.send)
+  assert.match(result.result.output, /planner has replied/)
+  assert.match(result.result.output, /include_transcript: true/)
+  assert.doesNotMatch(result.result.output, /working on this brief/)
+})

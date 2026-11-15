@@ -5,6 +5,7 @@ import {
   isDelegatedSystemDmChannelType,
   parseChannelId,
   parseOrganizationId,
+  parseTeamId,
   parseThreadId,
   parseUserId,
   type WsScope,
@@ -54,6 +55,7 @@ type AnnouncedAlert = {
 }
 
 type AnnouncedRun = {
+  teamId: string
   organizationId: string
   runId: string
   requesterUserId: string | null
@@ -63,7 +65,7 @@ type AnnouncedRun = {
 
 export type DeepWaterRunAnnouncement = Pick<
   DeepWaterBriefRun,
-  'id' | 'organizationId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'
+  'id' | 'organizationId' | 'teamId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'
 >
 
 /** The collector a DeepWater transaction writes its announcements into. */
@@ -85,6 +87,7 @@ export class DeepWaterAnnouncements {
     const channelVisible = run.cardMessageId !== null || run.originKind === 'agent'
     this.runs.set(run.id, {
       organizationId: run.organizationId,
+      teamId: run.teamId,
       runId: run.id,
       requesterUserId: run.requestedByUserId,
       channelId: channelVisible ? run.channelId : null,
@@ -174,6 +177,7 @@ const publishRun = async (realtime: DeepWaterRealtime, run: AnnouncedRun) => {
       kind: 'user',
       organizationId: parseOrganizationId(run.organizationId),
       userId: parseUserId(run.requesterUserId),
+      teamId: parseTeamId(run.teamId),
     }], { data, event: 'integration.run.updated' })
   }
   if (run.channelId) {

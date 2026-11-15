@@ -19,9 +19,10 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const UI_SETUP = './test/support/ui-setup.ts'
 const CATALOG_SETUP = './test/support/catalog-setup.ts'
-const UI_MARKERS = /from '(jsdom|react-dom\/server|react-dom\/client)'|support\/phone-navigation-viewport-harness/
+const UI_MARKERS = /from '(jsdom|react-dom\/server|react-dom\/client)'/
+const UI_HARNESSES = /support\/phone-navigation-viewport-harness|deep-water-render-fixture/
 
-export const isUiTest = (source) => UI_MARKERS.test(source)
+export const isUiTest = (source) => UI_MARKERS.test(source) || UI_HARNESSES.test(source)
 
 export function selectTests(kind, globs) {
   if (kind !== 'unit' && kind !== 'ui') throw new Error(`Unknown test kind "${kind}"; use unit or ui`)
@@ -33,6 +34,7 @@ export function selectTests(kind, globs) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [kind, ...globs] = process.argv.slice(2)
   const files = selectTests(kind, globs)
+  if (!files.length) throw new Error(`No ${kind} tests matched: ${globs.join(', ')}`)
   const child = spawn(process.execPath, [
     '--test', '--experimental-test-isolation=none', '--import', 'tsx', '--import', CATALOG_SETUP,
     ...(kind === 'ui' ? ['--import', UI_SETUP] : []),

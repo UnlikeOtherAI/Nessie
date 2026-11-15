@@ -33,6 +33,10 @@ export const OVERLAY_LAYER = Object.freeze({
   modalPopover: 75,
   nativePopover: 76,
   blocking: 80,
+  // Not a kind: the one waiting card on the way into a team
+  // (components/overlays/EntryStageSurface.tsx). It is drawn above the router,
+  // over everything the app has on screen, a blocking overlay included.
+  entryStage: 90,
 })
 
 // Back precedence in the local-back registry: an open overlay outranks every

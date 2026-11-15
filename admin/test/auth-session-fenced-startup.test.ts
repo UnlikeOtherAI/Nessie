@@ -96,7 +96,7 @@ test('a fenced startup beside a usable bearer shows the sign-in screen and says 
         autoRedirect: false, enabled: true, label: 'Sign in with SSO', providerId: 'uoa', type: 'uoa',
       }])
     }
-    if (url.pathname === '/api/auth/accounts') return jsonResponse([])
+    if (url.pathname === '/api/auth/accounts') return jsonResponse({ accounts: [] })
     return new Response('unexpected request', { status: 500 })
   }
 
@@ -243,6 +243,78 @@ test('a one-off login code reopens the fence, so the next page load restores its
     assert.equal(session.signedOutReason, null)
   } finally {
     await (reloaded ?? first).unmount()
+    dom.window.localStorage.clear()
+    globalThis.fetch = previousFetch
+    restoreDom()
+  }
+})
+
+
+test('explicit sign-in retires a held startup read or renewal and ignores its late response', { timeout: 10_000 }, async () => {
+  const restoreDom = installDom()
+  const previousFetch = globalThis.fetch
+  const React = await import('react')
+  const { act, createElement: h } = React
+  const { createRoot } = await import('react-dom/client')
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+  const { AuthSessionProvider, useAuthSession } = await import('../src/providers/AuthSessionProvider.js')
+  try {
+    for (const held of ['me', 'refresh']) {
+      dom.window.localStorage.clear()
+      const oldToken = held === 'me' ? 'saved-bearer'
+        : Buffer.from('{}').toString('base64url') + '.' + Buffer.from('{"exp":1}').toString('base64url') + '.test'
+      storeRenewableBearer(oldToken)
+      let release!: () => void
+      const responseGate = new Promise<void>(resolve => { release = resolve })
+      let heldRequests = 0
+      globalThis.fetch = async (input) => {
+        const url = new URL(typeof input === 'string' ? input : input.url, dom.window.location.origin)
+        if (url.pathname === '/api/auth/' + held) {
+          heldRequests += 1
+          await responseGate
+          return jsonResponse(held === 'me' ? me : { me, token: 'late-bearer' })
+        }
+        if (url.pathname === '/api/auth/session') return jsonResponse({ me, token: 'new-bearer', accountSlot: 'new-slot' })
+        if (url.pathname === '/api/auth/accounts') return jsonResponse({ accounts: [] })
+        return new Response('unexpected request', { status: 500 })
+      }
+      let session!: AuthSessionContextValue
+      const Harness = () => { session = useAuthSession(); return null }
+      const queryClient = new QueryClient({ defaultOptions: {
+        queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
+      } })
+      const container = dom.window.document.createElement('div')
+      dom.window.document.body.appendChild(container)
+      const root = createRoot(container)
+      try {
+        await act(async () => root.render(h(QueryClientProvider, { client: queryClient },
+          h(AuthSessionProvider, null, h(Harness)))))
+        await settle(act)
+        assert.equal(heldRequests, 1)
+        assert.equal(session.startupSettled, false)
+        await act(async () => session.restartSignIn())
+        assert.equal(session.sessionState, 'unauthenticated')
+        assert.equal(session.startupSettled, true)
+        assert.equal(dom.window.localStorage.getItem(FENCE_KEY), '1')
+        assert.equal(dom.window.localStorage.getItem(TOKEN_KEY), null)
+        await act(async () => { await session.login({ providerId: 'uoa', code: 'new-code', codeVerifier: 'new-verifier',
+          redirectUri: 'https://nessie.works/login' }) })
+        assert.equal(session.token, 'new-bearer')
+        assert.equal(session.sessionState, 'authenticated')
+        assert.equal(dom.window.localStorage.getItem(FENCE_KEY), null)
+        await act(async () => release())
+        await settle(act)
+        assert.equal(session.token, 'new-bearer', held + ' cannot replace the explicit sign-in')
+        assert.equal(session.sessionState, 'authenticated')
+      } finally {
+        release()
+        await act(async () => root.unmount())
+        queryClient.clear()
+        container.remove()
+      }
+    }
+  } finally {
+    await retireAppQueryClient()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch
     restoreDom()

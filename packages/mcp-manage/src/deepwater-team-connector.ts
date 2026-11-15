@@ -1,9 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { isDeepStrictEqual } from 'node:util'
 
 import { getIntegrationPluginManifest } from './integration-plugin-manifests.js'
 import {
   DEEP_WATER_BRIEF_TOOL_NAMES,
   DEEP_WATER_LAUNCHER_TOOL_NAMES,
+  deepWaterBriefTools,
 } from './integration-plugin-manifests/deep-water-brief-tools.js'
 
 const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
@@ -30,22 +32,31 @@ const sameNameSet = (left: readonly string[], right: readonly string[]): boolean
   return a.length === b.length && a.every((name, index) => name === b[index])
 }
 
-/**
- * Is a team instance's projected tool contract the current manifest's? Names
- * are the contract: a probed adapter may carry richer schemas, but a team whose
- * names differ is on an older (or a legacy direct-provider) contract and must
- * be upgraded before its agents' access is computed from the manifest.
- */
+const objectRecord = (value: unknown): Record<string, unknown> =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
+
+const reportLengthSchema = (tool: unknown): unknown => {
+  const input = objectRecord(objectRecord(tool).inputSchema)
+  const settings = objectRecord(objectRecord(input.properties).settings)
+  return objectRecord(settings.properties).report_length
+}
+
+/** Keep richer probe fields, but require the composition field on every brief mutation. */
 export const isCurrentDeepWaterToolContract = (discoveredTools: unknown): boolean => {
   const discovered = discoveredToolNames(discoveredTools)
-  return discovered !== null && sameNameSet(discovered, deepWaterManifestToolNames())
+  if (!discovered || !Array.isArray(discoveredTools)
+    || !sameNameSet(discovered, deepWaterManifestToolNames())) return false
+  return ['research_scope_start', 'research_scope_reply', 'research_scope_launch'].every((name) => {
+    const actual = discoveredTools.find((tool: unknown) => objectRecord(tool).name === name)
+    const expected = deepWaterBriefTools.find((tool) => tool.name === name)
+    return reportLengthSchema(actual) !== undefined
+      && isDeepStrictEqual(reportLengthSchema(actual), reportLengthSchema(expected))
+  })
 }
 
 /**
- * Does the instance project exactly the brief-first contract — the only one a
- * research brief can be agreed and launched through? The manifest projects it,
- * so a team whose connector does not is `contract_outdated` until its owner's
- * next enable upgrades it.
+ * Does the instance belong to the brief-first family? Current readiness also
+ * checks the composition field, because an older family member has the same names.
  */
 export const projectsDeepWaterBriefContract = (discoveredTools: unknown): boolean => {
   const discovered = discoveredToolNames(discoveredTools)
@@ -121,7 +132,7 @@ export const readDeepWaterTeamConnector = async (
     select: { id: true, discoveredTools: true },
   })
   if (!instance) return { state: 'unavailable' }
-  if (!projectsDeepWaterBriefContract(instance.discoveredTools)) {
+  if (!isCurrentDeepWaterToolContract(instance.discoveredTools)) {
     return { state: 'contract_outdated', instanceId: instance.id }
   }
   return { state: 'ready', instanceId: instance.id }

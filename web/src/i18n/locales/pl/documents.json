@@ -259,6 +259,22 @@
         "Agenci mają ten sam dostęp co ludzie. Agent niedopuszczony do przestrzeni nie może czytać jej zawartości, bez względu na to, kto prosi.",
         "Połączone aplikacje AI, takie jak ChatGPT i Claude, mogą czytać i edytować twoje dokumenty w twoim imieniu. Zobacz <connect>Połącz ChatGPT i Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Badania z DeepWater",
+      "text": [
+        "Otwórz <strong>Badania</strong> obok pola wiadomości w rozmowie lub wątku odpowiedzi albo w <strong>Dokumentach</strong>. Jeśli funkcja jest niedostępna, postępuj zgodnie z instrukcjami konfiguracji; właściciel lub administrator organizacji może ją włączyć dla zespołu."
+      ],
+      "steps": [
+        "Wpisz pytanie i kontekst, a następnie zaplanuj badanie z DeepWater. Odpowiadaj planiście, aby doprecyzować rozdziały. Przed rozpoczęciem sprawdź jego propozycje.",
+        "Wybierz głębokość badania, szczegółowość rozdziałów i język raportu. Ustawienia zaawansowane obejmują jakość wyszukiwania, języki źródeł, aktualność i styl pisania. Głębokość określa nakład pracy; szczegółowość rozdziałów nie oznacza dokładnej liczby słów. Zmiany są wysyłane wraz z kolejną odpowiedzią lub uruchomieniem.",
+        "Wybierz pełny raport lub samo podsumowanie i rozpocznij badanie. Karta w rozmowie jest aktualizowana. Zapisane podsumowanie możesz otworzyć, gdy pełny raport jest jeszcze opracowywany. Otwórz wynik w Dokumentach, aby sprawdzić cytowania, lub pobierz raport i źródła."
+      ],
+      "items": [
+        "Anulowanie wysyła prośbę o zatrzymanie; poczekaj na potwierdzenie. Zatrzymanego badania nie można wznowić. Ponowny import zapisuje istniejący wynik jeszcze raz, bez powtarzania badania. Jeśli dostęp się zmienił, postępuj zgodnie z instrukcjami rozpoczęcia nowego badania.",
+        "Zlecenie przed uruchomieniem jest prywatne. Publikacja na research.deepwater.live jest domyślnie wyłączona; jej włączenie udostępnia gotowy raport publicznie.",
+        "W szczegółowości raportu Rozprawa wybiera wyczerpujące rozdziały z obszerniejszym opracowaniem i przeglądem dowodów. Może to potrwać dłużej, bez stałej długości. Głębokość badania pozostaje niezależna. Tylko podsumowanie pomija raport końcowy, także rozprawę. Pozwól wybrać DeepWater oddaje oba ustawienia szczegółowości planiście."
+      ]
     }
   },
   "figures": {

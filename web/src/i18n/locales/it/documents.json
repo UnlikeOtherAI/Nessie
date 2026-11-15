@@ -259,6 +259,22 @@
         "Gli agenti seguono lo stesso accesso delle persone. Un agente che non può entrare in uno spazio non può leggerne il contenuto, chiunque lo chieda.",
         "Le app IA collegate, come ChatGPT e Claude, possono leggere e modificare i tuoi documenti come te. Vedi <connect>Collegare ChatGPT e Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Fare ricerca con DeepWater",
+      "text": [
+        "Apri <strong>Ricerca</strong> accanto al campo del messaggio in una conversazione o in un thread di risposte, oppure in <strong>Documenti</strong>. Se non è disponibile, segui le istruzioni di configurazione; un proprietario o amministratore dell’organizzazione può attivarla per il team."
+      ],
+      "steps": [
+        "Inserisci la domanda e il contesto, poi pianifica con DeepWater. Rispondi al pianificatore per definire meglio i capitoli. Controlla le sue proposte prima di iniziare.",
+        "Scegli la profondità della ricerca, il dettaglio dei capitoli e la lingua del rapporto. Le impostazioni avanzate includono qualità della ricerca, lingue delle fonti, periodo e stile di scrittura. La profondità determina l’impegno della ricerca; il dettaglio dei capitoli non stabilisce un numero esatto di parole. Le modifiche vengono inviate con la risposta successiva o all’avvio.",
+        "Scegli un rapporto completo o solo un riepilogo e avvia la ricerca. La scheda si aggiorna nella conversazione. Puoi aprire un riepilogo salvato mentre prosegue la stesura del rapporto completo. Apri il risultato in Documenti per esaminare le citazioni, oppure scarica il rapporto e le fonti."
+      ],
+      "items": [
+        "L’annullamento richiede un arresto; attendi la conferma. Una ricerca interrotta non può riprendere. Riprovare l’importazione salva di nuovo un risultato esistente senza ripetere la ricerca. Se il tuo accesso è cambiato, segui le istruzioni per avviare una nuova ricerca.",
+        "La richiesta non ancora avviata è privata. La pubblicazione su research.deepwater.live è disattivata per impostazione predefinita; attivandola, il rapporto completato diventa pubblico.",
+        "In Dettaglio del rapporto, Dissertazione seleziona capitoli esaustivi con una stesura più ampia e una revisione delle prove. Può richiedere più tempo, senza una lunghezza fissa. La profondità della ricerca resta indipendente. Solo riepilogo esclude il rapporto finale, anche con Dissertazione. Lascia scegliere DeepWater restituisce entrambe le scelte di dettaglio al pianificatore."
+      ]
     }
   },
   "figures": {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Verstärken Sie Ihr Team mit KI-Mitarbeitenden",
-    "homeDescription": "Nessie gibt Ihrem Team KI-Mitarbeitende mit eigenen E-Mail-Adressen und Telefonnummern: eine Vertriebsabteilung, die die Vorarbeit erledigt, ein CRM mit allen Kundenkanälen, Kampagnen, Support in jeder Sprache und digitale Mitarbeitende in der Software, die Sie bereits nutzen. Eine europäische Slack-Alternative. Unternehmenskunden können die Nessie-Plattform selbst hosten. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden.",
+    "homeDescription": "Nessie gibt Ihrem Team KI-Mitarbeitende mit eigenen E-Mail-Adressen und Telefonnummern: eine Vertriebsabteilung, die die Vorarbeit erledigt, ein CRM mit allen Kundenkanälen, Kampagnen, Support in jeder Sprache und digitale Mitarbeitende in der Software, die Sie bereits nutzen. Eine europäische Slack-Alternative; Unternehmenskunden können sie auch auf eigener Infrastruktur betreiben, mit unserer Unterstützung. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -145,7 +145,7 @@
     "eu": {
       "navLabel": "In der EU entwickelt und Datenhaltung",
       "title": "In der EU entwickelt und dort, wo Ihre Daten liegen",
-      "summary": "Wo Nessie entwickelt wird, wo Ihre Daten liegen und was Sie kontrollieren, wenn Sie selbst hosten."
+      "summary": "Wo Nessie entwickelt wird, wo Ihre Daten liegen und was eine Enterprise-Bereitstellung steuert."
     },
     "contact": {
       "navLabel": "Kontakt",

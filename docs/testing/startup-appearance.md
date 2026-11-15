@@ -34,7 +34,9 @@ independently. It checks these materially different startup states:
   document-local blob URLs never cross into native rendering.
 
 The blocking `boot-theme.js` selects only the pending state. Its neutral tokens
-live in `styles.css`; `ThemeProvider` resolves the live account and the required
+live in `styles.css`, light or dark with the system's setting, and are the
+same ones the waiting card wears at all times
+([one waiting surface](../standards/team-hosts.md#one-waiting-surface)); `ThemeProvider` resolves the live account and the required
 appearance reads, writes the complete CSS in a layout effect, then mounts its
 children. Account/team transitions use the same boundary. Warm session snapshots
 remain useful display hints; they cannot publish a provisional theme before

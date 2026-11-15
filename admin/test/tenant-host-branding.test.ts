@@ -37,9 +37,21 @@ test("a team address signed out shows the tenant's brand and a way in", () => {
   assert.match(html, /Acme Industries/)
   assert.match(html, /design\.acme\.nessie\.works/)
   assert.match(html, /Sign in/)
-  // Fallback mark when the organisation has no icon: its initials, not the
-  // product's own logo.
-  assert.match(html, /AI/)
+  assert.match(html, /class="signin-page"/)
+  const copy = JSON.parse(readSource('../src/i18n/locales/en-GB/auth.json'))
+  assert.ok(Object.values(copy.surface.headlines).some(text => html.includes(
+    renderToStaticMarkup(createElement('h1', { className: 'signin-title' }, String(text))),
+  )))
+  assert.ok(html.includes('src="/icon-1024.png"'))
+})
+
+test('an organisation logo takes precedence over the Nessie fallback', () => {
+  const html = renderToStaticMarkup(createElement(TeamHostSignIn, {
+    organisation: { ...ORGANISATION, iconUrl: 'https://images.example/acme.png' },
+    signInOrigin: 'https://app.nessie.works',
+  }))
+  assert.ok(html.includes('src="https://images.example/acme.png"'))
+  assert.ok(!html.includes('src="/icon-1024.png"'))
 })
 
 test('it never names the team behind the address', () => {
@@ -113,14 +125,14 @@ test('the shape check is not the only gate — the host must really be a tenant'
   assert.match(source, /\/api\/hosts\/resolve\?host=/)
   assert.match(source, /if \(abandoned \|\| !answer\?\.kind\) return/)
   // Storing must happen only inside that answer, never straight from the URL.
-  const stored = source.indexOf('rememberTenantReturn(candidate.href)')
+  const stored = source.indexOf('rememberTenantReturn(address.href)')
   const resolved = source.indexOf('/api/hosts/resolve')
   assert.ok(resolved !== -1 && stored > resolved, 'the return is stored before it is vouched for')
 })
 
 test('the root route observes every sign-in path and completed callback', () => {
   const source = readSource('../src/layouts/RootLayout.tsx')
-  assert.match(source, /<TenantReturnHandoff \/>/)
+  assert.match(source, /<TenantReturnHandoff>/)
   // The router owns the address; callback completion must be observed without
   // bypassing its location ledger.
   assert.doesNotMatch(
@@ -143,7 +155,7 @@ test('a kept address is re-checked at the moment it is used', () => {
 test('a kept address is consumed once', () => {
   const source = readSource('../src/layouts/tenant/TenantReturnHandoff.tsx')
   const forgot = source.indexOf('forgetTenantReturn()')
-  const went = source.indexOf('window.location.assign(target)')
+  const went = source.indexOf('depart(target)')
   assert.ok(forgot !== -1 && went !== -1 && forgot < went, 'clear before navigating, not after')
 })
 
@@ -162,7 +174,7 @@ test("a tenant address paints in the organisation's colours before anyone signs 
 })
 
 test('the palette travels on the public resolver, checked before it is trusted', () => {
-  const route = readSource('../../api/src/routes/team-provisioning.ts')
+  const route = readSource('../../api/src/routes/tenant-hosts.ts')
 
   // Keyed by the id UOA just vouched for — a name UOA does not resolve can
   // never reach a local row.

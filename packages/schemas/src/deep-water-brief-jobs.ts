@@ -48,7 +48,7 @@ export const DeepWaterBriefActionSchema = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('reply'),
       message: DeepWaterBriefMessageSchema,
-      baseRevision: z.number().int().nonnegative().optional(),
+      baseRevision: z.number().int().nonnegative().safe().optional(),
       pillars: DeepWaterBriefPillarsSchema.optional(),
       settings: DeepWaterBriefSettingsEditSchema.optional(),
     })
@@ -56,7 +56,7 @@ export const DeepWaterBriefActionSchema = z.discriminatedUnion('kind', [
   z
     .object({
       kind: z.literal('launch'),
-      revision: z.number().int().nonnegative(),
+      revision: z.number().int().nonnegative().safe(),
       pillars: DeepWaterBriefPillarsSchema.optional(),
       settings: DeepWaterBriefSettingsEditSchema.optional(),
       public: z.boolean(),

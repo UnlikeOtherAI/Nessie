@@ -7,6 +7,7 @@ import {
   type DeepWaterBriefSettingsEdit,
   type DeepWaterBriefView,
 } from '@nessie/schemas'
+import { REPORT_DETAIL_KEYS, reportDetailSettings, type ReportDetail } from './report-detail'
 import { settingLabel } from './research-presentation'
 import { deepWaterText } from './deep-water-text'
 
@@ -240,6 +241,26 @@ export const withSettingEdit = <K extends DeepWaterBriefSettingKey>(
     ;(settings as Record<string, unknown>)[key] = value
   } else {
     delete settings[key]
+  }
+  const next: BriefEdits = { ...edits, settings }
+  if (Object.keys(settings).length === 0) delete next.settings
+  return next
+}
+
+/** Choosing a report preset explicitly chooses both keys, even if one already matches. */
+export const withReportDetailEdit = (
+  brief: BriefState,
+  edits: BriefEdits,
+  value: ReportDetail | null,
+): BriefEdits => {
+  const settings: SettingEdits = { ...edits.settings }
+  const choices = reportDetailSettings(value)
+  for (const key of REPORT_DETAIL_KEYS) {
+    if (settingEditMatters(brief, key, choices[key])) {
+      ;(settings as Record<string, unknown>)[key] = choices[key]
+    } else {
+      delete settings[key]
+    }
   }
   const next: BriefEdits = { ...edits, settings }
   if (Object.keys(settings).length === 0) delete next.settings

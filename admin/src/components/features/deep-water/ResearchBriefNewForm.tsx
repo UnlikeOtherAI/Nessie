@@ -124,6 +124,7 @@ export const ResearchBriefNewForm = ({
         required
       >
         <Textarea
+          disabled={create.isPending}
           className="min-h-28"
           maxLength={20_000}
           onChange={(event) => {
@@ -135,6 +136,7 @@ export const ResearchBriefNewForm = ({
       </FormField>
       <FormField error={contextError} help={t('newBrief.backgroundHelp')} label={t('newBrief.backgroundLabel')}>
         <Textarea
+          disabled={create.isPending}
           className="min-h-20"
           maxLength={50_000}
           onChange={(event) => {
@@ -145,9 +147,9 @@ export const ResearchBriefNewForm = ({
         />
       </FormField>
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
-      <div className="flex justify-end border-t border-[color:var(--sep)] pt-3">
+      <div className="sticky -bottom-6 -mx-6 -mb-6 flex justify-end border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-6 pb-6 pt-3">
         <button
-          className="admin-button admin-button-primary"
+          className="admin-button admin-button-primary min-h-11!"
           disabled={create.isPending}
           onClick={submit}
           type="button"

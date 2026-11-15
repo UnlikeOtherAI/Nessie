@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Saját üzemeltetés nagyvállalati ügyfeleknek",
-    "setting": "A Nessie platform saját üzemeltetése azoknak a nagyvállalati ügyfeleknek szól, akik a szervezetük infrastruktúráján telepítik azt. A saját géped Nessie-hez csatlakoztatásához ehelyett telepítsd a Nessie Computert. <strong>Az, hogy egy saját üzemeltetésű példány hol fut, telepítési beállítás, nem termékbeállítás.</strong> Az egygépes megoldás egy Docker Compose stack, amelyet az általad választott gépre telepítesz. A felügyelt felhőhöz készült Terraform-fában a régió olyan bemenet, amelynek egyáltalán nincs alapértéke: semmit sem lehet kitalálni, ezért semminek sincs alapértéke, és az adatbázis, az objektumtároló-bucket és a szolgáltatások mind az általad megadott régiót követik.",
+    "setting": "A Nessie platform saját üzemeltetése azoknak a nagyvállalati ügyfeleknek szól, akik a szervezetük infrastruktúráján telepítik azt; mi állítjuk be és támogatjuk velük együtt, ezért az egyeztetéshez írj ide: <email/>. A saját géped Nessie-hez csatlakoztatásához ehelyett telepítsd a Nessie Computert. <strong>Az, hogy egy saját üzemeltetésű példány hol fut, telepítési beállítás, nem termékbeállítás.</strong> Az egygépes megoldás egy Docker Compose stack, amelyet az általad választott gépre telepítesz. A felügyelt felhőhöz készült Terraform-fában a régió olyan bemenet, amelynek egyáltalán nincs alapértéke: semmit sem lehet kitalálni, ezért semminek sincs alapértéke, és az adatbázis, az objektumtároló-bucket és a szolgáltatások mind az általad megadott régiót követik.",
     "structure": "Ugyanennek a kérdésnek két szerkezeti részlete is számít. A sor és a valós idejű átvitel egyaránt PostgreSQL — nincs benne Redis és nincs üzenetközvetítő, így nincs egy harmadik rendszer, amelynek a helyét meg kellene határozni. Az objektumtárolás pedig S3-kompatibilis, nem köti egyetlen gyártó; a referenciatelepítés egy MinIO-t futtat konténerben, privát hálózaton, saját bejövő forgalom nélkül. Az a néhány elem, amelynek valahol élnie kell — az adatbázis, az objektumtároló és a két Node-szolgáltatás —, ott él, ahová te teszed. Hogyan állítsd fel mindezt, azt a <installation>telepítési oldalon</installation> találod."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "A szolgáltatásként kapott termék több következtetési szolgáltatót használ, és költség és minőség szerint választ közülük. A szervezet az Adminban majd megadhatja, mely szolgáltatókat használhatják az ügynökei: csak nyugatit, csak európait, csak kínait, vagy nincs preferencia — minden feladathoz a leghatékonyabb szolgáltatót. A saját üzemeltetésű példány maga választ."
   },
   "yourself": {
-    "title": "Ha magad üzemeltetsz, mindez megváltozik",
-    "choices": "Minden fenti harmadik fél konfigurációs választás egy saját üzemeltetésű példányon. A következtetés irányítható bármely OpenAI-kompatibilis végpontra, akár a saját gépeden futóra is. Az összekötők ki vannak kapcsolva, amíg be nem kapcsolod őket. Az UnlikeOtherAI-bejelentkezés a támogatott út, az identitásszolgáltató nélküli telepítés pedig egyetlen kötetlen szervezetként fut, induló tulajdonossal.",
-    "point": "Ez az egész elrendezés lényege: a szoftver ugyanaz, a döntés pedig arról, hogy hol fut, és mihez férhet hozzá, azé, aki üzemelteti. Hogyan, azt a <installation>telepítési oldal</installation> mutatja."
+    "title": "Egy nagyvállalati telepítés mindezt megváltoztatja",
+    "choices": "Minden fenti harmadik fél konfigurációs választás egy nagyvállalati telepítésen. A következtetés irányítható bármely OpenAI-kompatibilis végpontra, akár a saját gépeden futóra is. Az összekötők ki vannak kapcsolva, amíg be nem kapcsolod őket. Az UnlikeOtherAI-bejelentkezés a támogatott út, az identitásszolgáltató nélküli telepítés pedig egyetlen kötetlen szervezetként fut, induló tulajdonossal.",
+    "point": "Ez az egész elrendezés lényege: a szoftver ugyanaz, a döntés pedig arról, hogy hol fut, és mihez férhet hozzá, azé a szervezeté, amely üzemelteti. Hogyan, azt a <installation>telepítési oldal</installation> mutatja, és ha azt szeretnéd, hogy mi állítsuk be, írj ide: <email/>."
   }
 }

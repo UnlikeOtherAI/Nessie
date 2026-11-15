@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Vlastní hosting pro firemní zákazníky",
-    "setting": "Vlastní hosting platformy Nessie je určen firemním zákazníkům, kteří ji nasazují na infrastrukturu své organizace. Chcete-li připojit svůj počítač k Nessie, nainstalujte si místo toho Nessie Computer. <strong>To, kde běží vlastní instance, je nastavení nasazení, ne nastavení produktu.</strong> Cesta s jedním strojem je sestava Docker Compose, kterou umístíte na stroj podle svého výběru. Ve stromu Terraformu pro spravovaný cloud je region vstupní hodnota bez výchozí hodnoty: nelze jej odhadnout, a proto žádná výchozí hodnota není. Databáze, úložiště objektů i služby se řídí regionem, který zadáte.",
+    "setting": "Vlastní hosting platformy Nessie je určen firemním zákazníkům, kteří ji nasazují na infrastrukturu své organizace; zprovozníme ji a podporujeme společně s nimi, takže ji domluvíte zprávou na <email/>. Chcete-li připojit svůj počítač k Nessie, nainstalujte si místo toho Nessie Computer. <strong>To, kde běží vlastní instance, je nastavení nasazení, ne nastavení produktu.</strong> Cesta s jedním strojem je sestava Docker Compose, kterou umístíte na stroj podle svého výběru. Ve stromu Terraformu pro spravovaný cloud je region vstupní hodnota bez výchozí hodnoty: nelze jej odhadnout, a proto žádná výchozí hodnota není. Databáze, úložiště objektů i služby se řídí regionem, který zadáte.",
     "structure": "Pro stejnou otázku jsou důležité dva strukturální detaily. Fronta i přenos v reálném čase běží na PostgreSQL — v cestě není žádný Redis ani message broker, takže není žádný třetí systém, který byste museli někam umístit. A úložiště objektů je kompatibilní s S3 a není vázané na jednoho dodavatele; referenční nasazení spouští MinIO v kontejneru na privátní síti bez vlastního vstupu zvenčí. Části, které musejí někde být, jsou databáze, úložiště objektů a dvě služby v Node, a všechny jsou tam, kam je umístíte vy. Jak to postavit, najdete na <installation>stránce instalace</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Hostovaný produkt používá několik poskytovatelů inference a vybírá mezi nimi podle ceny a kvality. Organizace bude moci v administraci zvolit, které poskytovatele smějí její agenti používat: jen západní, jen evropské, jen čínské, nebo bez preference — nejefektivnější poskytovatel pro každou úlohu. Vlastní instance si poskytovatele vybírá sama."
   },
   "yourself": {
-    "title": "Když ji provozujete sami, vše výše se mění",
-    "choices": "Každá třetí strana uvedená výše je u vlastní instance věcí konfigurace. Inferenci lze nasměrovat na libovolný koncový bod kompatibilní s OpenAI, včetně toho na vašem vlastním hardwaru. Konektory jsou vypnuté, dokud je nezapnete. Přihlášení přes UnlikeOtherAI je podporovaná cesta a nasazení bez jakéhokoli poskytovatele identity běží jako jediná nepropojená organizace se zakládajícím vlastníkem.",
-    "point": "V tom je smysl celého uspořádání: software je stejný a rozhodnutí, kde běží a k čemu se smí dostat, patří tomu, kdo ho provozuje. Jak na to, popisuje <installation>stránka instalace</installation>."
+    "title": "Firemní nasazení mění vše výše",
+    "choices": "Každá třetí strana uvedená výše je u firemního nasazení věcí konfigurace. Inferenci lze nasměrovat na libovolný koncový bod kompatibilní s OpenAI, včetně toho na vašem vlastním hardwaru. Konektory jsou vypnuté, dokud je nezapnete. Přihlášení přes UnlikeOtherAI je podporovaná cesta a nasazení bez jakéhokoli poskytovatele identity běží jako jediná nepropojená organizace se zakládajícím vlastníkem.",
+    "point": "V tom je smysl celého uspořádání: software je stejný a rozhodnutí, kde běží a k čemu se smí dostat, patří organizaci, která ho provozuje. Jak na to, popisuje <installation>stránka instalace</installation>, a na <email/> nás můžete požádat o zprovoznění."
   }
 }

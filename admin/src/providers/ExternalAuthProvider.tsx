@@ -18,6 +18,9 @@ import { isReactNativeWebView } from '../lib/native-shell'
 import { NATIVE_EXTERNAL_AUTH_EVENT } from '../lib/native-external-auth'
 import { useAuthSession } from './AuthSessionProvider'
 import { createExternalAuthCallbackHub } from '../lib/external-auth-callback'
+import { useTenantHost } from '../facades/team/tenant-host'
+import { useEntryDeparture } from './EntryStageProvider'
+import { isNativeShell } from '../lib/tenant-navigation'
 import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
 import {
   ExternalAuthNavigationContext,
@@ -50,6 +53,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   loginRef.current = login
   const recoveryRef = useRef(recoveryExchange)
   recoveryRef.current = recoveryExchange
+  const depart = useEntryDeparture()
+  // The shared browser entry: the product's own origin on a deployment whose
+  // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
+  const { data: host } = useTenantHost()
+  const sharedEntryTeamDomain = useRef<string | null>(null)
+  sharedEntryTeamDomain.current = host?.kind === null && !isNativeShell() ? host.teamHostBaseDomain ?? null : null
 
   useEffect(() => {
     if (sessionState === 'loading') return
@@ -74,6 +83,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       const result = await completeExternalAuthCallback({
         addAccount: (value) => addAccountRef.current(value),
         browserHandoffTarget: browserHandoffTarget(),
+        sharedEntryTeamDomain: sharedEntryTeamDomain.current,
         envelope,
         login: (value) => loginRef.current(value),
         recoveryExchange: (value, target, sourceUserId) => recoveryRef.current(value, target, sourceUserId),
@@ -99,7 +109,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         // Back cannot land on it; the waiting card stays up until the
         // document leaves.
         forgetTenantReturn()
-        window.location.replace(result.tenantHandoffUrl)
+        depart(result.tenantHandoffUrl, { replace: true })
       } else if (result.outcome === 'completed') {
         navigateWhenReady(result.returnPath)
       } else {
@@ -114,7 +124,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
     })
-  }, [navigateWhenReady])
+  }, [depart, navigateWhenReady])
 
   const registerNavigate = useCallback((navigate: (path: string) => void): (() => void) => {
     navigateRef.current = navigate

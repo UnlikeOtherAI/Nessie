@@ -226,7 +226,7 @@
       },
       "host": {
         "title": "Rulați-l unde trebuie să stea datele dvs.",
-        "text": "Clienții business pot găzdui platforma Nessie pe infrastructura organizației lor. Instalați Nessie Computer pentru a vă conecta propriul computer."
+        "text": "Clienții business pot rula platforma Nessie pe infrastructura organizației lor, configurată și susținută de echipa noastră. Instalați Nessie Computer pentru a vă conecta propriul computer."
       }
     },
     "panel": {
@@ -284,7 +284,7 @@
           "files": "Fișiere · spațiul dvs. de stocare",
           "models": "Modele · conturile dvs. AI"
         },
-        "free": "Gratuit pentru uzul intern al organizației"
+        "free": "Configurat și susținut de echipa Nessie"
       }
     }
   },
@@ -313,8 +313,8 @@
     },
     "selfHost": {
       "title": "Găzduire pentru companii",
-      "text": "Clienții business pot implementa platforma Nessie pe propria infrastructură. Pentru a vă conecta propriul computer, instalați Nessie Computer.",
-      "cta": "Ghid de găzduire pentru companii"
+      "text": "Clienții business pot rula platforma Nessie pe propria infrastructură, iar noi o configurăm și o susținem împreună cu ei. Scrieți la <email/> pentru a stabili detaliile. Pentru a vă conecta propriul computer, instalați Nessie Computer.",
+      "cta": "Contactați-ne despre găzduirea pentru companii"
     },
     "byo": {
       "title": "Folosiți propriile conturi AI",

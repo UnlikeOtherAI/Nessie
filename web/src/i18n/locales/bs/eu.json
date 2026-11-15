@@ -11,7 +11,7 @@
   },
   "selfHosting": {
     "title": "Samostalno hostiranje za poslovne korisnike",
-    "setting": "Samostalno hostiranje platforme Nessie namijenjeno je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije. Da povežete vlastiti računar s Nessiejem, instalirajte Nessie Computer. <strong>Gdje radi samostalno hostirana instanca jeste postavka implementacije, a ne postavka proizvoda.</strong> Put s jednim računarom jeste Docker Compose stack koji postavljate na računar koji sami odaberete. U Terraform strukturi za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa zato ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi prate regiju koju navedete.",
+    "setting": "Samostalno hostiranje platforme Nessie namijenjeno je poslovnim korisnicima koji je postavljaju na infrastrukturu svoje organizacije; mi je s njima postavljamo i podržavamo, pa pišite na <email/> da se dogovorimo. Da povežete vlastiti računar s Nessiejem, instalirajte Nessie Computer. <strong>Gdje radi samostalno hostirana instanca jeste postavka implementacije, a ne postavka proizvoda.</strong> Put s jednim računarom jeste Docker Compose stack koji postavljate na računar koji sami odaberete. U Terraform strukturi za upravljani oblak regija je ulazni parametar bez ikakve zadane vrijednosti: ništa se tu ne može pogađati, pa zato ništa tu nema zadanu vrijednost, a baza podataka, spremnik objektne pohrane i servisi prate regiju koju navedete.",
     "structure": "Za isto pitanje važna su još dva strukturna detalja. Red čekanja i transport u realnom vremenu oba su PostgreSQL — na putu nema Redisa ni posrednika poruka, pa nema ni trećeg sistema koji bi trebalo smjestiti. A objektna pohrana kompatibilna je sa S3 umjesto da bude vezana za jednog dobavljača; referentna implementacija pokreće MinIO u kontejneru na privatnoj mreži bez vlastitog ulaza. Dijelovi koji moraju negdje živjeti jesu baza podataka, objektna pohrana i dva Node servisa, i svi oni žive tamo gdje ih vi postavite. Kako to podići, objašnjeno je na <installation>stranici s uputama za instalaciju</installation>."
   },
   "holds": {
@@ -62,8 +62,8 @@
     "providers": "Hostirani proizvod koristi nekoliko pružatelja inferencije i bira među njima prema cijeni i kvaliteti. Organizacija će u Adminu moći izabrati koje pružatelje njeni agenti smiju koristiti: samo zapadne, samo evropske, samo kineske ili bez preference — najefikasnijeg pružatelja za svaki posao. Samostalno hostirana instanca bira vlastite."
   },
   "yourself": {
-    "title": "Samostalno pokretanje mijenja sve ovo",
-    "choices": "Svaka treća strana navedena gore jeste izbor konfiguracije na samostalno hostiranoj instanci. Inferencija se može usmjeriti na bilo koju krajnju tačku kompatibilnu s OpenAI-jem, uključujući onaj na vašem vlastitom hardveru. Konektori su isključeni ako ih ne uključite. Prijava putem UnlikeOtherAI je podržani put, a implementacija bez pružatelja identiteta radi kao jedna nevezana organizacija s početnim vlasnikom.",
-    "point": "To je cijela svrha takvog aranžmana: softver je isti, a odluke o tome gdje radi i čemu smije pristupiti pripadaju onome ko ga pokreće. Kako, objašnjava <installation>stranica s uputama za instalaciju</installation>."
+    "title": "Poslovno postavljanje mijenja sve ovo",
+    "choices": "Svaka treća strana navedena gore jeste izbor konfiguracije na poslovnom postavljanju. Inferencija se može usmjeriti na bilo koju krajnju tačku kompatibilnu s OpenAI-jem, uključujući onaj na vašem vlastitom hardveru. Konektori su isključeni ako ih ne uključite. Prijava putem UnlikeOtherAI je podržani put, a implementacija bez pružatelja identiteta radi kao jedna nevezana organizacija s početnim vlasnikom.",
+    "point": "To je cijela svrha takvog aranžmana: softver je isti, a odluke o tome gdje radi i čemu smije pristupiti pripadaju organizaciji koja ga pokreće. Kako, objašnjava <installation>stranica s uputama za instalaciju</installation>, a na <email/> nas možete zamoliti da ga postavimo."
   }
 }

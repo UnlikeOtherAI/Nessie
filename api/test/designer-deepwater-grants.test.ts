@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
@@ -20,7 +20,8 @@ dbTest('DeepWater bundle atomically grants and revokes the descriptors the worke
   const userId = randomUUID()
   const agentId = randomUUID()
   // The bundle is the manifest's tools, never a hard-coded list.
-  const names = getIntegrationPluginManifest('deep-water')?.mcp?.tools.map((tool) => tool.name) ?? []
+  const tools = getIntegrationPluginManifest('deep-water')?.mcp?.tools ?? []
+  const names = tools.map((tool) => tool.name)
   assert.equal(names.length, 8)
   try {
     // Reuse the migration-owned public catalogue without mutating shared data.
@@ -44,11 +45,11 @@ dbTest('DeepWater bundle atomically grants and revokes the descriptors the worke
         scopeType: 'team',
       },
     })
-    const entries = await Promise.all(names.map((name) => prisma.toolRegistryEntry.create({
+    const entries = await Promise.all(tools.map(({ name, inputSchema }) => prisma.toolRegistryEntry.create({
       data: {
         description: `Regression descriptor for ${name}`,
         handlerKind: 'mcp',
-        inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+        inputSchema: (inputSchema ?? {}) as Prisma.InputJsonObject,
         label: name,
         mcpInstanceId: instance.id,
         metadata: { requiresExplicitGrant: true },
@@ -88,7 +89,9 @@ dbTest('DeepWater bundle atomically grants and revokes the descriptors the worke
     const changed = await prisma.toolRegistryEntry.update({
       where: { id: entries[0]!.id }, data: { description: 'Changed security-relevant descriptor' },
     })
-    assert.equal(isCurrentAllowedMcpToolGrant(grants.find((row) => row.toolId === changed.id)!, fingerprint(changed, 0)), false)
+    assert.equal(
+      isCurrentAllowedMcpToolGrant(grants.find((row) => row.toolId === changed.id)!, fingerprint(changed, 0)), false,
+    )
     await setDeepWaterAgentAccess(prisma, { ...input, enabled: true })
     const renewed = await prisma.toolGrant.findFirstOrThrow({ where: { agentId, toolId: changed.id, roleId: null } })
     assert.equal(isCurrentAllowedMcpToolGrant(renewed, fingerprint(changed, 0)), true)

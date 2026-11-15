@@ -8,7 +8,7 @@
   "where": {
     "title": "Hol találja őket",
     "items": [
-      "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza az <strong>Irányítópultok</strong> menüpontot. Az oldalon a projekt irányítópultjai vannak, a lista felett az <strong>Irányítópultok keresése</strong> mezővel. Az oldal élő előnézeteket jelenít meg. Bontsa ki az Irányítópultok részt a projekt menüjében, és nyissa meg közvetlenül a kívánt irányítópultot.",
+      "A <strong>Projektek</strong> részben bontsa ki a projektet, és válassza az <strong>Irányítópultok</strong> menüpontot. Az oldalon a projekt irányítópultjai vannak, a lista felett az <strong>Irányítópultok keresése</strong> mezővel. Az oldal élő előnézeteket jelenít meg. Bontsa ki az Irányítópultok részt a projekt menüjében, és nyissa meg közvetlenül a kívánt irányítópultot. Ha a menü üres, válassza a plusz ikonnal jelölt <strong>Új irányítópult</strong> lehetőséget egy irányítópult létrehozásához és megnyitásához.",
       "A projekt <strong>Áttekintésében</strong> van egy <strong>Irányítópultok</strong> csempe, amely ugyanezt a listát nyitja meg, és minden irányítópulthoz egy élő csempe a nevével alatta. Válasszon egy csempét a megfelelő irányítópult megnyitásához.",
       "Egy beszélgetésben az ügynök által megmutatott irányítópult kis élő előnézetként jelenik meg az üzenetben. Válassza az előnézetet, hogy az irányítópult a beszélgetés mellett nyíljon meg; lásd: <share>Irányítópult megosztása egy beszélgetésben</share>.",
       "Egy megnyitott irányítópulton az <strong>Irányítópult-tervező</strong> megnyitja azt a beszélgetést, amelyben az irányítópult készül és változik."

@@ -142,10 +142,12 @@ export const issueBrowserHandoffFor = async (
 }
 
 /**
- * A completed UOA team switch's answer to `browserHandoff: true`: the team's
- * path address on `/channels`, as `GET /api/hosts/address?shape=path` names
- * it, with a proof for the session the switch just issued. The switch itself
- * is UOA's proof that the team is held. Null when the team has no address.
+ * The answer to "where does this session's team live": the team's path address
+ * on `/channels`, as `GET /api/hosts/address?shape=path` names it, with a
+ * proof for the session just issued. A completed UOA team switch asks with
+ * `browserHandoff: true` and a UOA code exchange with `activeTeamHandoff`; in
+ * both the team is the one UOA's own answer selected, which is the proof that
+ * it is held. Null when the team has no address.
  */
 export const issueTeamAddressHandoff = async (
   input: { session: BrowserSessionBinding; team: HandoffTeam },

@@ -222,7 +222,7 @@
       },
       "host": {
         "title": "Ott fusson, ahol az adataidnak lenniük kell.",
-        "text": "A nagyvállalati ügyfelek a szervezetük infrastruktúráján üzemeltethetik a Nessie platformot. A saját géped csatlakoztatásához telepítsd a Nessie Computert."
+        "text": "A nagyvállalati ügyfelek a szervezetük infrastruktúráján üzemeltethetik a Nessie platformot, amelyet a csapatunk állít be és támogat. A saját géped csatlakoztatásához telepítsd a Nessie Computert."
       }
     },
     "panel": {
@@ -271,7 +271,7 @@
           "files": "Fájlok · a saját tárhelyed",
           "models": "Modellek · a saját AI-fiókjaid"
         },
-        "free": "Ingyenes a szervezeted belső használatára"
+        "free": "A Nessie csapata állítja be és támogatja"
       }
     }
   },
@@ -294,8 +294,8 @@
     },
     "selfHost": {
       "title": "Nagyvállalati üzemeltetés",
-      "text": "A nagyvállalati ügyfelek a saját infrastruktúrájukon telepíthetik a Nessie platformot. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
-      "cta": "Nagyvállalati üzemeltetési útmutató"
+      "text": "A nagyvállalati ügyfelek a saját infrastruktúrájukon üzemeltethetik a Nessie platformot, mi pedig velük közösen beállítjuk és támogatjuk. Az egyeztetéshez írj ide: <email/>. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
+      "cta": "Írj nekünk a nagyvállalati üzemeltetésről"
     },
     "byo": {
       "title": "Hozd a saját AI-fiókjaidat",

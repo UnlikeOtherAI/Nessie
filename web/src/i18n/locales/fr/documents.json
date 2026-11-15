@@ -259,6 +259,22 @@
         "Les agents suivent les mêmes accès que les personnes. Un agent qui n’est pas autorisé à entrer dans un espace ne peut pas lire ce qu’il contient, quelle que soit la personne qui le demande.",
         "Les applications d’IA connectées, comme ChatGPT et Claude, peuvent lire et modifier vos documents en tant que vous. Voir <connect>Connecter ChatGPT et Claude</connect>."
       ]
+    },
+    "research": {
+      "title": "Faire une recherche avec DeepWater",
+      "text": [
+        "Ouvrez <strong>Recherche</strong> à côté du champ de message dans une conversation ou un fil de réponses, ou dans <strong>Documents</strong>. Si la fonction est indisponible, suivez les instructions de configuration ; un propriétaire ou administrateur de l’organisation peut l’activer pour l’équipe."
+      ],
+      "steps": [
+        "Saisissez votre question et son contexte, puis préparez la recherche avec DeepWater. Répondez au planificateur pour préciser les chapitres. Vérifiez ses propositions avant de commencer.",
+        "Choisissez la profondeur de recherche, le niveau de détail des chapitres et la langue du rapport. Les réglages avancés couvrent la qualité de recherche, les langues des sources, leur ancienneté et le style. La profondeur détermine l’effort de recherche ; le détail des chapitres ne fixe pas un nombre exact de mots. Les modifications sont envoyées avec votre prochaine réponse ou au démarrage.",
+        "Choisissez un rapport complet ou un résumé seul, puis lancez la recherche. Sa carte se met à jour dans la conversation. Vous pouvez ouvrir un résumé enregistré pendant la rédaction du rapport complet. Ouvrez le résultat dans Documents pour examiner les citations, ou téléchargez le rapport et les sources."
+      ],
+      "items": [
+        "L’annulation demande un arrêt ; attendez la confirmation. Une recherche arrêtée ne peut pas reprendre. Relancer l’import enregistre de nouveau un résultat existant sans refaire la recherche. Si votre accès a changé, suivez les instructions pour lancer une nouvelle recherche.",
+        "Votre demande non démarrée reste privée. La publication sur research.deepwater.live est désactivée par défaut ; l’activer rend le rapport terminé public.",
+        "Dans Niveau de détail du rapport, Dissertation sélectionne des chapitres exhaustifs avec une rédaction approfondie et un examen des éléments probants. Cela peut prendre plus de temps, sans longueur fixe. La profondeur de recherche reste indépendante. Synthèse uniquement omet le rapport final, y compris pour Dissertation. Laisser DeepWater choisir rend les deux choix de détail au planificateur."
+      ]
     }
   },
   "figures": {

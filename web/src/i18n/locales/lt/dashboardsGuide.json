@@ -8,7 +8,7 @@
   "where": {
     "title": "Kur juos rasti",
     "items": [
-      "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Skydeliai</strong>. Puslapyje išvardyti projekto skydeliai, o virš sąrašo — <strong>Ieškoti skydelių</strong>. Puslapyje rodomos tiesioginės peržiūros. Projekto meniu išskleiskite skydelius, kad atidarytumėte skydelį tiesiogiai.",
+      "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Skydeliai</strong>. Puslapyje išvardyti projekto skydeliai, o virš sąrašo — <strong>Ieškoti skydelių</strong>. Puslapyje rodomos tiesioginės peržiūros. Projekto meniu išskleiskite skydelius, kad atidarytumėte skydelį tiesiogiai. Jei meniu tuščias, pasirinkite <strong>Naujas skydelis</strong> su pliuso piktograma, kad sukurtumėte ir atidarytumėte skydelį.",
       "Projekto <strong>Apžvalga</strong> turi plytelę <strong>Skydeliai</strong>, kuri atveria tą patį sąrašą, ir po vieną gyvą plytelę kiekvienam skydeliui su jo pavadinimu po ja. Pasirinkite plytelę, kad atidarytumėte tą skydelį.",
       "Pokalbyje skydelis, kurį parodo agentas, atsiranda kaip mažas gyvas vaizdas žinutėje. Pasirinkite vaizdą, kad atidarytumėte skydelį šalia pokalbio; žr. <share>Bendrinti vieną pokalbyje</share>.",
       "Atidarytame skydelyje <strong>Skydelių kūrėjas</strong> atveria pokalbį, kuriame skydelis kuriamas ir keičiamas."

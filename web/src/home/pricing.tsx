@@ -3,7 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useCopy } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
-import { pricing as pricingLinks, contactUrl } from './content'
+import { emailTag } from '../i18n/link-tags'
+import { pricing as pricingLinks, contactEmail, contactUrl } from './content'
 import { Button } from './ui'
 
 export function Pricing() {
@@ -43,7 +44,7 @@ export function Pricing() {
               <FontAwesomeIcon icon={faServer} />
             </span>
             <h3>{selfHost.title}</h3>
-            <p>{selfHost.text}</p>
+            <p><Rich tags={emailTag(contactEmail)} text={selfHost.text} /></p>
             <LocalLink className="n-text-link" to={pricingLinks.selfHostHref}>
               {selfHost.cta} <FontAwesomeIcon icon={faArrowRight} />
             </LocalLink>

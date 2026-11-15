@@ -38,6 +38,7 @@ const sections: GuideSection[] = [
   { figures: [narrow('select', 'select', 1312, 1568)], id: 'select-several', key: 'bulk' },
   { figures: [phone('phoneFolder', 'phone-folder'), phone('phoneDocument', 'phone-document')], id: 'on-your-phone', key: 'phone' },
   { figures: [desktop('project', 'project-docs')], id: 'project-docs', key: 'project' },
+  { id: 'deep-research', key: 'research' },
   { id: 'agents', key: 'agents',
     subsections: [
       { id: 'ask-an-agent', key: 'agentsRead' },

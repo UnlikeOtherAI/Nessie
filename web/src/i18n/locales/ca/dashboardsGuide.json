@@ -8,7 +8,7 @@
   "where": {
     "title": "On trobar-los",
     "items": [
-      "A <strong>Projectes</strong>, desplega un projecte i tria <strong>Quadres de comandament</strong>. La pàgina enumera els quadres del projecte, amb <strong>Cerca quadres de comandament</strong> per sobre de la llista. La pàgina mostra previsualitzacions en directe. Desplega Taulers al menú del projecte per obrir un tauler directament.",
+      "A <strong>Projectes</strong>, desplega un projecte i tria <strong>Quadres de comandament</strong>. La pàgina enumera els quadres del projecte, amb <strong>Cerca quadres de comandament</strong> per sobre de la llista. La pàgina mostra previsualitzacions en directe. Desplega Taulers al menú del projecte per obrir un tauler directament. Si el menú és buit, trieu <strong>Tauler nou</strong> amb la icona de més per crear i obrir un tauler.",
       "La <strong>Visió general</strong> del projecte té un giny <strong>Quadres de comandament</strong> que obre la mateixa llista, i un giny en directe per a cada quadre amb el seu nom a sota. Tria un giny per obrir aquest quadre.",
       "En una conversa, un quadre que mostra un agent apareix com una vista prèvia en directe petita al missatge. Tria la vista prèvia per obrir el quadre al costat de la conversa; consulta <share>Comparteix-ne un en una conversa</share>.",
       "En un quadre obert, <strong>Dissenyador de quadres de comandament</strong> obre la conversa on es construeix i es canvia el quadre."

@@ -39,7 +39,7 @@ export type AuthSessionContextValue = {
    * definitively fails, so a tenant gate hides its Sign in door while the
    * entry is still being redeemed and shows it once redemption has failed.
    */
-  incomingEntry?: { isPending: () => boolean }
+  incomingEntry?: { isPending: () => boolean; retry: () => Promise<void> }
   /**
    * The bearer as of this instant, for work that continues after a switch
    * within one handler: `token` is the value of the render that started it.
@@ -47,6 +47,7 @@ export type AuthSessionContextValue = {
   readCurrentAccountSlot: () => string | null
   readCurrentUserId: () => string | null
   readCurrentToken: () => string | null
+  readCurrentSessionScope: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
   /**
    * Complete an external-auth code exchange for a team-switch
@@ -62,6 +63,8 @@ export type AuthSessionContextValue = {
   ) => Promise<SessionPayload>
   refreshAccessToken: (expected?: SessionCredentialSnapshot) => Promise<string | null>
   refreshSession: () => Promise<void>
+  /** Retire a pending ambient startup so the person can explicitly sign in again. */
+  restartSignIn: () => Promise<void>
   setUoaLocale: (locale: string) => Promise<void>
   sessionMode: StoredTokenMode
   sessionState: AuthSessionState

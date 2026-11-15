@@ -1,0 +1,55 @@
+// Approved sign-in copy: 50 stable slots, one local message per slot.
+// Edit this source, then run node admin/scripts/sync-sign-in-headlines.mjs --write.
+// Preserve the adaptation comments; local jokes deliberately differ from English.
+[
+  "Dieses Meeting hätte eine Nachricht sein können.", // 01
+  "Machen wir mal etwas anderes als Kalendereinladungen.", // 02
+  "Etwas weniger „Ich wollte nur noch mal nachhaken“.", // 03: Nachhaken is the natural office follow-up expression; keep the familiar quoted formula rather than the English circular-motion image.
+  "Deine nächste Idee braucht keinen Lenkungsausschuss.", // 04
+  "Halten wir „kurze Frage“ wirklich kurz.", // 05
+  "Heutige Tagesordnung: weniger Tagesordnungen.", // 06
+  "Auch zwischen Meetings kann Gutes entstehen.", // 07
+  "Die To-do-Liste hat es sich hier etwas zu gemütlich gemacht.", // 08: Uses the native sich gemütlich machen idiom for the revised English comfortable-list joke.
+  "Fortschritt. Ganz ohne Statusmeeting.", // 09
+  "Mach es möglich. Aktualisiere die Tabelle danach.", // 10
+  "Ein neuer Anfang. Ohne Kick-off-Meeting.", // 11
+  "Deine Idee ist bereit. Der Besprechungsraum ist optional.", // 12
+  "Holen wir das aus der Kategorie „Besprechen wir später“.", // 13
+  "Etwas, das sich im Wochenbericht sehen lassen kann.", // 14
+  "Mach den Montag ein bisschen weniger montäglich.", // 15
+  "Weniger „Wer kümmert sich darum?“ Mehr „Ist erledigt“.", // 16
+  "In Version_final_FINAL steckt eine gute Idee.", // 17: The fictional final_FINAL filename is localised so the repeated final-version joke works. It is not a real file path or a code identifier; do not restore English for technical consistency.
+  "Geben wir dem offenen Tab ein Happy End.", // 18
+  "Eine Sache weniger, bei der du nachhaken musst.", // 19
+  "Das Beste an einer Checkliste ist das Abhaken.", // 20
+  "Heb dir die große Präsentation für das große Ergebnis auf.", // 21
+  "Weniger Maßnahmenlisten. Mehr machen.", // 22: Maßnahmenlisten/machen rebuilds the action-items/action contrast as natural German wordplay. Do not restore a literal Aktionspunkte phrase.
+  "Machen wir aus „Wir sollten“ ein „Haben wir gemacht“.", // 23
+  "Damit sich der zweite Kaffee auch gelohnt hat.", // 24
+  "Ein kleiner Erfolg vor der nächsten Kalendererinnerung.", // 25
+  "Verkürzen wir die Karriere von „Ausstehend“.", // 26
+  "Weniger Weiterreichen. Mehr „Hier ist das Ergebnis“.", // 27: Makes clear that the joke is about passing work around, not discouraging useful handovers or cooperation.
+  "Ein guter Tag, um eine Notlösung in Rente zu schicken.", // 28
+  "Deine beste Arbeit ist vermutlich kein Fortschrittsbericht.", // 29
+  "Eine gute Idee. Ohne Einleitung auf 47 Folien.", // 30
+  "Weniger „Wo ist die Datei?“ Mehr „Schon erledigt“.", // 31: Uses natural quoted workplace speech rather than the awkward literal doing-the-thing construction.
+  "Machen wir erst etwas fertig, bevor wir das Projekt umbenennen.", // 32
+  "Die Aufgabe wartet. Der Fachjargon kann länger warten.", // 33
+  "Etwas weniger Prozesse rund um Prozesse.", // 34
+  "Schieben wir etwas in die Spalte „Erledigt“.", // 35
+  "Die „Allen antworten“-Runde kommt kurz ohne dich aus.", // 36: The reply-all command is rendered as local email-interface wording. The joke is the noisy email chain, not a suggestion to ignore required work.
+  "Ein Update, bei dem sich mehr ändert als das Datum.", // 37: Grounds the vague update joke in a status document where only the date changes; not a real application-update claim.
+  "Deine Idee verdient mehr als eine Daumen-hoch-Reaktion.", // 38
+  "Machen wir „Fast fertig“ zu einem vorübergehenden Zustand.", // 39
+  "Es geht voran. Ganz ohne „kurz abstimmen“.", // 40: Uses the German office phrase kurz abstimmen for touching base; do not translate the English metaphor literally.
+  "Irgendwo wird gleich eine Tabelle einfacher.", // 41
+  "Gute Arbeit. Da kann man nicht meckern.", // 42: Deliberately uses dry German understatement: cannot complain is the compliment. Do not replace it with a literal fanfare translation or read it as criticism.
+  "Fang an, bevor jemand einen Workshop vorschlägt.", // 43
+  "Treffen wir eine Entscheidung, die das nächste Meeting überlebt.", // 44
+  "Etwas Sinnvolles, während der Drucker nachdenkt.", // 45
+  "Ein kleiner Erfolg. Ganz ohne Präsentation.", // 46: Shortens a heavy literal sentence so the joke reads as a headline.
+  "Zeit, die Idee aus der Schublade zu holen.", // 47: Uses the familiar drawer image for a shelved idea. Avoids both a literal car park and specialised workshop jargon such as Themenparkplatz.
+  "Weniger Pings. Mehr Möglichkeiten.", // 48: Uses the local notification word or sound rather than treating English ping as a technical network command. Preserve the everyday office meaning.
+  "Machen wir die Sache, um die es in dem Dokument geht.", // 49
+  "Nur die Wurst hat zwei 🪩" // 50: Stephan Remmler: the absurd punchline of a familiar German party song. It is deliberately playful, not a translation of the English lyric. https://www.universal-music.de/stephan-remmler/videos/alles-hat-ein-ende-264025
+]

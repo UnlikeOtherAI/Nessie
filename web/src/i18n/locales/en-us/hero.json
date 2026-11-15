@@ -1,7 +1,7 @@
 {
   "badge": "Private beta · invite only",
   "title": "Your team. Your tools. New AI hires.",
-  "euTitle": "Your team. New AI hires. Built in Europe",
+  "euTitle": "Your team’s new AI hires: European Slack alternative. Just better",
   "text": "Nessie gives you AI employees with a name, an email address, a phone number and a seat in your channels. They do your sales legwork, answer your customers in their language, run your campaigns and watch your inventory — and ask before anything matters. Your people focus on customers and ideas. Nobody has to lose their job.",
   "requestInvitation": "Request an invitation",
   "download": "Download the apps",
@@ -78,6 +78,33 @@
         "title": "Look after your people.",
         "summary": "A new hire’s first day ready before they arrive.",
         "stages": ["Contract signed", "Sets up accounts", "Sends the welcome", "Manager confirms", "Day one ready"]
+      }
+    }
+  },
+  "region": {
+    "title": "What does it mean for you and your business?",
+    "regions": {
+      "eu": {
+        "label": "Based in the EU",
+        "points": [
+          "<strong>Complete data residency.</strong> Your data is stored in the EU, and you can keep your AI models in Europe too.",
+          "<strong>Suitable for government organizations.</strong> A fit for public agencies that must keep data in the EU.",
+          "<strong>Support Europe.</strong> Nessie is built and run by a European company."
+        ]
+      },
+      "uk": {
+        "label": "Hosted in the UK",
+        "points": [
+          "<strong>Complete data residency.</strong> Your data is stored in the UK.",
+          "<strong>Suitable for government organizations.</strong> A fit for public agencies that must keep data in the UK."
+        ]
+      },
+      "us": {
+        "label": "Hosted in the US",
+        "points": [
+          "<strong>Complete data residency.</strong> Your data is stored in the US.",
+          "<strong>Suitable for government organizations.</strong> A fit for public agencies that must keep data in the US."
+        ]
       }
     }
   }

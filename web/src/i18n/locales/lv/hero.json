@@ -1,7 +1,7 @@
 {
   "badge": "Privātā beta · tikai ar ielūgumu",
   "title": "Jūsu komanda. Jūsu rīki. Jauni MI darbinieki.",
-  "euTitle": "Jūsu komanda. Jauni MI darbinieki. Radīts Eiropā",
+  "euTitle": "Jūsu komandas jaunie MI darbinieki: Eiropas alternatīva Slack. Vienkārši labāka",
   "text": "Nessie dod jums MI darbiniekus ar vārdu, e-pasta adresi, tālruņa numuru un vietu jūsu kanālos. Tie veic jūsu pārdošanas sagatavošanas darbus, atbild klientiem viņu valodā, vada kampaņas un pieskata krājumus — un jautā, pirms kaut kas kļūst svarīgs. Jūsu cilvēki pievēršas klientiem un idejām. Nevienam nav jāzaudē darbs.",
   "requestInvitation": "Pieprasīt ielūgumu",
   "download": "Lejupielādēt lietotnes",
@@ -78,6 +78,33 @@
         "title": "Parūpējieties par savējiem.",
         "summary": "Jaunā darbinieka pirmā diena ir sagatavota, pirms viņš ierodas.",
         "stages": ["Līgums parakstīts", "Izveido kontus", "Nosūta sveicienu", "Vadītājs apstiprina", "Pirmā diena gatava"]
+      }
+    }
+  },
+  "region": {
+    "title": "Ko tas nozīmē jums un jūsu uzņēmumam?",
+    "regions": {
+      "eu": {
+        "label": "Atrodamies ES",
+        "points": [
+          "<strong>Dati pilnībā paliek reģionā.</strong> Jūsu dati tiek glabāti ES, un arī jūsu MI modeļi var palikt Eiropā.",
+          "<strong>Piemērots valsts iestādēm.</strong> Publiskām iestādēm, kurām dati jāglabā ES.",
+          "<strong>Atbalstiet Eiropu.</strong> Nessie veido un uztur Eiropas uzņēmums."
+        ]
+      },
+      "uk": {
+        "label": "Izvietots Apvienotajā Karalistē",
+        "points": [
+          "<strong>Dati pilnībā paliek reģionā.</strong> Jūsu dati tiek glabāti Apvienotajā Karalistē.",
+          "<strong>Piemērots valsts iestādēm.</strong> Publiskām iestādēm, kurām dati jāglabā Apvienotajā Karalistē."
+        ]
+      },
+      "us": {
+        "label": "Izvietots ASV",
+        "points": [
+          "<strong>Dati pilnībā paliek reģionā.</strong> Jūsu dati tiek glabāti ASV.",
+          "<strong>Piemērots valsts iestādēm.</strong> Publiskām iestādēm, kurām dati jāglabā ASV."
+        ]
       }
     }
   }

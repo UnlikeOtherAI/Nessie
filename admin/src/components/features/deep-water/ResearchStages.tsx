@@ -17,19 +17,19 @@ export const ResearchStages = ({ stages }: { stages: ResearchStage[] }) => (
     {stages.map((stage) => (
       <li
         aria-current={stage.state === 'active' ? 'step' : undefined}
-        className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1 text-sm"
+        className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 text-sm"
         data-stage={stage.id}
         data-state={stage.state}
         key={stage.id}
       >
-        <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--accent)]'}>
+        <span aria-hidden="true" className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : stage.state === 'failed' ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--accent)]'}>
           {stage.state === 'completed' ? <Icon name="check" /> : stage.state === 'active' ? (
             <Icon className="animate-spin motion-reduce:animate-none" name="loader" />
           ) : <Icon name={stage.state === 'failed' || stage.state === 'stopped' ? 'circleAlert' : 'clock'} />}
         </span>
         <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
           {stage.label}
-          <span className="sr-only">: {stage.stateLabel}</span>
+          <span className="ml-2 text-xs text-[color:var(--tx3)]">: {stage.stateLabel}</span>
         </span>
         {stage.action ? <span className="ml-auto">{stage.action}</span> : null}
       </li>

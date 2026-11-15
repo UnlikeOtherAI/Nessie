@@ -19,12 +19,15 @@
     <script src="/boot-theme.js"></script>
   </head>
   <body>
-    <!-- The first paint is the one waiting card (TeamOpeningCard), so loading
-         the bundle is not a blank screen. Markup only: the entry stylesheet is a
+    <!-- The first paint is the one waiting card, so loading the bundle is not a
+         blank screen. Markup only, and the same markup the entry stage draws for
+         a wait that has no words yet (src/components/overlays/EntryStageSurface.tsx,
+         src/components/primitives/TeamOpeningCard.tsx): the entry stylesheet is a
          render-blocking <link> in production and already styles these classes in
-         the neutral startup palette; React replaces it on mount. Its message is
-         a placeholder bar because the person's language is not known yet. -->
-    <div id="root"><main class="team-opening" aria-busy="true"><section class="team-opening__card"><span class="team-opening__pending" aria-hidden="true"></span></section></main></div>
+         the neutral startup palette, so React taking over on mount moves nothing.
+         The team and the words are unfilled because neither the person nor their
+         language is known yet. -->
+    <div id="root"><div class="entry-stage"><div class="team-opening"><section class="team-opening__card"><span class="team-opening__mark" aria-hidden="true"></span><span class="team-opening__name team-opening__pending" aria-hidden="true"></span><span class="team-opening__message team-opening__pending" aria-hidden="true"></span><span class="team-opening__progress" aria-hidden="true"></span></section></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

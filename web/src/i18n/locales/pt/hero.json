@@ -1,7 +1,7 @@
 {
   "badge": "Beta privada · só por convite",
   "title": "A sua equipa. As suas ferramentas. Novos colaboradores de IA.",
-  "euTitle": "A sua equipa. Novos colaboradores de IA. Feito na Europa",
+  "euTitle": "Os novos colaboradores de IA da sua equipa: a alternativa europeia ao Slack. Simplesmente melhor",
   "text": "O Nessie dá-lhe colaboradores de IA com nome, endereço de email, número de telefone e um lugar nos seus canais. Fazem o trabalho de base das vendas, respondem aos clientes na língua deles, gerem as campanhas e vigiam o stock — e perguntam antes de qualquer decisão importante. As suas pessoas concentram-se nos clientes e nas ideias. Ninguém perde o emprego.",
   "requestInvitation": "Pedir convite",
   "download": "Descarregue as aplicações",
@@ -78,6 +78,33 @@
         "title": "Cuide das suas pessoas.",
         "summary": "O primeiro dia de um novo colaborador preparado antes de ele chegar.",
         "stages": ["Contrato assinado", "Cria as contas", "Envia as boas-vindas", "O gestor confirma", "Primeiro dia pronto"]
+      }
+    }
+  },
+  "region": {
+    "title": "O que significa para si e para a sua empresa?",
+    "regions": {
+      "eu": {
+        "label": "Sediada na UE",
+        "points": [
+          "<strong>Residência de dados completa.</strong> Os seus dados ficam armazenados na UE, e os seus modelos de IA também podem ficar na Europa.",
+          "<strong>Adequada a organismos públicos.</strong> Para entidades públicas que têm de manter os dados na UE.",
+          "<strong>Apoie a Europa.</strong> A Nessie é desenvolvida e gerida por uma empresa europeia."
+        ]
+      },
+      "uk": {
+        "label": "Alojada no Reino Unido",
+        "points": [
+          "<strong>Residência de dados completa.</strong> Os seus dados ficam armazenados no Reino Unido.",
+          "<strong>Adequada a organismos públicos.</strong> Para entidades públicas que têm de manter os dados no Reino Unido."
+        ]
+      },
+      "us": {
+        "label": "Alojada nos EUA",
+        "points": [
+          "<strong>Residência de dados completa.</strong> Os seus dados ficam armazenados nos Estados Unidos.",
+          "<strong>Adequada a organismos públicos.</strong> Para entidades públicas que têm de manter os dados nos Estados Unidos."
+        ]
       }
     }
   }
