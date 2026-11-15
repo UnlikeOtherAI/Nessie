@@ -60,7 +60,8 @@
       "Under <strong>Leser innkommende post som</strong> velger du noen som blir på teamet; Nessie leser postboksen med vedkommendes tilgang."
     ],
     "after": [
-      "På e-post utarbeider en agent svar, og en person trykker alltid på Send."
+      "På e-post utarbeider en agent svar, og en person trykker alltid på Send.",
+      "Velg Google under Koble til e-post for å åpne Google-pålogging uten å skrive inn en adresse. For Gmail eller en gjenkjent Google Workspace-adresse åpner Fortsett også Google-pålogging."
     ]
   },
   "sms": {

@@ -204,7 +204,7 @@
     "recency": "Zeitraum der Quellen",
     "searchQuality": "Quellensuche",
     "writingStyle": "Schreibstil",
-    "anyLanguage": "Beliebige Sprache",
+    "anyLanguage": "Nur Englisch",
     "complexity": {
       "high": "Hoch",
       "low": "Niedrig",
@@ -267,7 +267,7 @@
     },
     "advanced": "Erweiterte Einstellungen",
     "chapterDepthHelp": "Bestimmt die Ausführlichkeit der einzelnen Kapitel, nicht den Umfang der Recherche.",
-    "sourceLanguagesHelp": "Wählen Sie die Sprachen für die Quellensuche. Die Berichtssprache bleibt dabei unverändert.",
+    "sourceLanguagesHelp": "Englische Quellen werden immer durchsucht. Fügen Sie weitere Sprachen für die Quellensuche hinzu. Die Berichtssprache bleibt dabei unverändert.",
     "releaseChoice": "DeepWater entscheiden lassen: {{setting}}",
     "choiceHelp": "Der Planer kann Ihre Auswahl ändern und erklärt Ihnen dann den Grund.",
     "reportLength": "Berichtsausarbeitung",

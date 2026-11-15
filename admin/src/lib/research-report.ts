@@ -24,7 +24,7 @@ const unescapeMarkdown = (value: string): string => value.replace(/\\([!"#$%&'()
 const referenceTarget = (field: string): { url: string; length: number } | null => {
   const link = /^\[(?:\\.|[^\]\\])*\]\((?:<([^<>]+)>|(\S+?))(?: "(?:\\.|[^"\\])*")?\)(?=\s|$)/.exec(field)
   const autolink = /^<(https?:\/\/[^<>]+)>(?=\s|$)/i.exec(field)
-  const bare = field.split(/\s/)[0] ?? ''
+  const bare = /^\S*/.exec(field)?.[0] ?? ''
   const target = link?.[1] ?? link?.[2] ?? autolink?.[1] ?? bare
   const url = researchWebUrl(unescapeMarkdown(target))
   return url ? { url, length: link?.[0].length ?? autolink?.[0].length ?? bare.length } : null
@@ -38,19 +38,27 @@ const readReferenceLine = (line: string, result: Map<number, ReportReference>): 
     const entry = REFERENCE_START.exec(remaining)
     if (!entry) return
     const body = remaining.slice(entry[0].length)
-    const field = [...body.matchAll(/\s[—–-]\s+/g)]
-      .map(match => ({ match, target: referenceTarget(body.slice(match.index + match[0].length)) }))
-      .find(candidate => candidate.target !== null)
-    if (!field?.target) return
+    // Stop at the first separator that leads to a link: a dissertation's
+    // reference list can arrive as one very long line.
+    let field: { index: number; end: number; target: { url: string; length: number } } | null = null
+    for (const match of body.matchAll(/\s[—–-]\s+/g)) {
+      const end = match.index + match[0].length
+      const target = referenceTarget(body.slice(end))
+      if (target) {
+        field = { index: match.index, end, target }
+        break
+      }
+    }
+    if (!field) return
     const index = Number(entry[1] ?? entry[2])
     if (Number.isSafeInteger(index) && index > 0 && !result.has(index)) {
       result.set(index, {
-        index, title: unescapeMarkdown(body.slice(0, field.match.index).trim()), url: field.target.url,
+        index, title: unescapeMarkdown(body.slice(0, field.index).trim()), url: field.target.url,
       })
     }
     // Water separates references with soft newlines. The canonical HTML model
     // collapses those to spaces; keep reading numbered entries after the URL.
-    const suffix = body.slice(field.match.index + field.match[0].length + field.target.length)
+    const suffix = body.slice(field.end + field.target.length)
     const next = /\s+(?=(?:\[\d+\]|\\\[\d+\\\])\s+)/.exec(suffix)
     remaining = next ? suffix.slice(next.index + next[0].length) : ''
   }

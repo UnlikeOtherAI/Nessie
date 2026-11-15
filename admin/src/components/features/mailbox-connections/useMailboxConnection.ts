@@ -1,6 +1,3 @@
-import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -13,6 +10,7 @@ import type {
 } from '../../../lib/api-client'
 import { connectionAnchorId } from '../../../lib/connection-anchor'
 import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
 import {
   commsOAuthProvider,
@@ -134,12 +132,11 @@ const discoveryKey = (input: {
 export const useMailboxConnection = ({
   scope, teamId: namedTeamId, onConnected, onClose, initialProvider, startOpen = false,
 }: MailboxConnectionFormProps) => {
-  const navigate = useOpenRoute()
-  const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const startComms = useStartCommsConnection()
+  const googleAuthorization = useAuthorizeCommsConnection()
   const commsProviders = useCommsProviders()
   const [open, setOpenState] = useState(startOpen)
   const setOpen = useCallback((next: boolean) => {
@@ -286,13 +283,16 @@ export const useMailboxConnection = ({
    * place every route out of here is still reachable.
    */
   const beginOAuth = async (provider: 'google' | 'microsoft', loginHint?: string) => {
-    if (provider === 'google') {
-      setOpen(false)
-      void navigate(settingsPath('/settings/google'))
-      return
-    }
     clearFeedback()
     try {
+      if (provider === 'google') {
+        await googleAuthorization.authorize({
+          provider,
+          capabilities: ['gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify'],
+          ...(loginHint && isUsableEmailAddress(loginHint) ? { loginHint } : {}),
+        })
+        return
+      }
       const result = await startComms.mutateAsync({ provider, ...(loginHint ? { loginHint } : {}) })
       window.location.assign(result.authorizeUrl)
     } catch (cause) {
@@ -500,7 +500,8 @@ export const useMailboxConnection = ({
   return {
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
-    isDiscovering, isSubmittingDiscovery, legToFix, notice, open, providerAvailability,
+    isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || googleAuthorization.isPending,
+    legToFix, notice, open, providerAvailability,
     returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
     showManual, t, technicalDetails
   }

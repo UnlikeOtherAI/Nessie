@@ -60,7 +60,8 @@
       "A <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés."
     ],
     "after": [
-      "Al correu, un agent prepara les respostes i una persona sempre prem Envia."
+      "Al correu, un agent prepara les respostes i una persona sempre prem Envia.",
+      "A Connecta el correu, tria Google per obrir l’inici de sessió de Google sense introduir cap adreça. Per a Gmail o una adreça de Google Workspace detectada, Continua també obre l’inici de sessió de Google."
     ]
   },
   "sms": {
