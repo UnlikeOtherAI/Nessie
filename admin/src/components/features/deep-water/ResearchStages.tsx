@@ -29,7 +29,7 @@ export const ResearchStages = ({ stages }: { stages: ResearchStage[] }) => (
         </span>
         <span className={stage.state === 'pending' || stage.state === 'skipped' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
           {stage.label}
-          <span className="ml-2 text-xs text-[color:var(--tx3)]">: {stage.stateLabel}</span>
+          <span className="ml-2 text-xs text-[color:var(--tx3)]"><span className="sr-only">: </span>{stage.stateLabel}</span>
         </span>
         {stage.action ? <span className="ml-auto">{stage.action}</span> : null}
       </li>
