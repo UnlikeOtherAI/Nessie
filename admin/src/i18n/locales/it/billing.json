@@ -367,9 +367,9 @@
     "expired": "Scaduta"
   },
   "recovery": {
-    "creditsExhausted": "I crediti non bastano per la prossima risposta.",
-    "manage": "Gestisci crediti",
-    "member": "Un responsabile della fatturazione può aggiungere crediti.",
+    "creditsExhausted": "Abbiamo esaurito i token, quindi al momento non possiamo elaborare richieste di IA. Ricarica il credito per continuare.",
+    "manage": "Vai alla fatturazione",
+    "member": "Contatta l’amministratore del tuo team per risolvere il problema.",
     "unavailable": "Al momento non possiamo verificare l’accesso alla fatturazione.",
     "retry": "Riprova",
     "back": "Torna al lavoro",

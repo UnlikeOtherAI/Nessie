@@ -14,7 +14,8 @@
   "credits": {
     "title": "Vooraf betaald gebruik",
     "text": [
-      "Koop credits voordat u AI, onderzoek en andere door Nessie betaalde diensten gebruikt. Een opgeslagen kaart en gratis plaatsen bevatten geen credits. Zonder credits begint geen nieuw betaald werk. Credits toevoegen probeert het niet automatisch opnieuw. Telefoonnummers vereisen een apart betaald abonnement. Browsers die op uw eigen account worden gefactureerd en lokale modellen houden hun aparte financiering."
+      "Koop credits voordat u AI, onderzoek en andere door Nessie betaalde diensten gebruikt. Een opgeslagen kaart en gratis plaatsen bevatten geen credits. Zonder credits begint geen nieuw betaald werk. Credits toevoegen probeert het niet automatisch opnieuw. Telefoonnummers vereisen een apart betaald abonnement. Browsers die op uw eigen account worden gefactureerd en lokale modellen houden hun aparte financiering.",
+      "Als de credits op zijn, ziet iedereen hetzelfde bericht: de organisatie heeft geen tokens meer en moet bijvullen. Eigenaren en beheerders van de organisatie krijgen ook een knop naar facturering; alle anderen wordt gevraagd contact op te nemen met de beheerder van hun team."
     ]
   },
   "recovery": {

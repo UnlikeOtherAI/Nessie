@@ -14,7 +14,8 @@
   "credits": {
     "title": "Priekšapmaksas lietojums",
     "text": [
-      "Pirms MI, izpētes un citu Nessie apmaksātu pakalpojumu izmantošanas iegādājieties kredītus. Saglabāta karte un bezmaksas vietas neietver kredītus. Bez kredītiem jauns maksas darbs nesākas. Kredītu papildināšana to automātiski neatkārto. Tālruņa numuriem vajadzīgs atsevišķs maksas abonements. Pārlūkprogrammas, par kurām maksājat savā kontā, un lokālie modeļi saglabā atsevišķu finansējumu."
+      "Pirms MI, izpētes un citu Nessie apmaksātu pakalpojumu izmantošanas iegādājieties kredītus. Saglabāta karte un bezmaksas vietas neietver kredītus. Bez kredītiem jauns maksas darbs nesākas. Kredītu papildināšana to automātiski neatkārto. Tālruņa numuriem vajadzīgs atsevišķs maksas abonements. Pārlūkprogrammas, par kurām maksājat savā kontā, un lokālie modeļi saglabā atsevišķu finansējumu.",
+      "Kad kredīti beidzas, visi redz vienu un to pašu ziņojumu: organizācijai ir beigušies žetoni (tokens), un tie ir jāpapildina. Organizācijas īpašnieki un administratori saņem arī pogu uz norēķiniem; visiem pārējiem tiek lūgts sazināties ar savas komandas administratoru."
     ]
   },
   "recovery": {

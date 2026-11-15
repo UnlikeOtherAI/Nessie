@@ -22,13 +22,15 @@ const CreditLoadFailure = ({ retry, fetching, message }: {
 }
 
 /**
- * Members may ask a current organisation billing manager without reading any
- * financial data. The notification POST rechecks admission and recipients in UOA.
+ * Everyone without organisation billing authority — members and team-only admins — reads the same out-of-tokens
+ * sentence and one line sending them to their team admin; no financial detail and no billing link, which would be
+ * dead for them. A refused SMS keeps its request button: the notification POST rechecks recipients in UOA.
  */
 const MemberFunding = ({ sms }: { sms: boolean }) => {
   const { t } = useTranslation('billing')
+  if (!sms) return <p className="text-sm text-[color:var(--tx2)]">{t('recovery.member')}</p>
   return <>
-    <p>{t(sms ? 'recovery.smsMemberNext' : 'recovery.member')}</p>
+    <p>{t('recovery.smsMemberNext')}</p>
     <BillingFundingRequest primary />
   </>
 }
@@ -55,8 +57,10 @@ const EmbeddedFunding = () => {
 }
 
 /**
- * The same credit refusal in a chat and in the Designer, with UOA-owned authority. A billing manager in an App
- * Store app can contact support; adding credits is a purchase, which those apps do not offer.
+ * The same credit refusal in a chat and in the Designer, with UOA-owned authority. Everyone reads the same
+ * out-of-tokens sentence; only organisation owners and admins (UOA's organisation billing managers) get the
+ * button to billing. A billing manager in an App Store app can contact support; adding credits is a purchase,
+ * which those apps do not offer.
  */
 export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = false, embedded = false }: {
   message?: string; sms?: boolean; unconfirmedSms?: boolean; embedded?: boolean

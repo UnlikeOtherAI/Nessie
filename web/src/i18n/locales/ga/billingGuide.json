@@ -14,7 +14,8 @@
   "credits": {
     "title": "Úsáid réamhíoctha",
     "text": [
-      "Ceannaigh creidmheasanna sula n-úsáideann tú AI, taighde agus seirbhísí eile a n-íocann Nessie astu. Ní thugann cárta sábháilte ná suíocháin saor creidmheasanna duit. Gan chreidmheasanna, ní thosaíonn obair nua íoctha. Ní athdhéantar í go huathoibríoch tar éis creidmheasanna a chur leis. Teastaíonn síntiús íoctha ar leith ó uimhreacha teileafóin. Coinníonn brabhsálaithe a bhilleáiltear ar do chuntas féin agus samhlacha áitiúla a maoiniú ar leith."
+      "Ceannaigh creidmheasanna sula n-úsáideann tú AI, taighde agus seirbhísí eile a n-íocann Nessie astu. Ní thugann cárta sábháilte ná suíocháin saor creidmheasanna duit. Gan chreidmheasanna, ní thosaíonn obair nua íoctha. Ní athdhéantar í go huathoibríoch tar éis creidmheasanna a chur leis. Teastaíonn síntiús íoctha ar leith ó uimhreacha teileafóin. Coinníonn brabhsálaithe a bhilleáiltear ar do chuntas féin agus samhlacha áitiúla a maoiniú ar leith.",
+      "Nuair a ritheann na creidmheasanna amach, feiceann gach duine an teachtaireacht chéanna: tá na comharthaí (tokens) ídithe ag an eagraíocht agus tá athlíonadh ag teastáil. Faigheann úinéirí agus riarthóirí na heagraíochta cnaipe chuig an mbilleáil freisin; iarrtar ar gach duine eile teagmháil a dhéanamh le riarthóir a bhfoirne."
     ]
   },
   "recovery": {
