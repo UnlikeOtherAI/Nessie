@@ -51,7 +51,8 @@ export const fileStore = (directory: Directory): DownloadStore => {
       const result = await transfer.downloadAsync()
       if (!result) throw new Error('download')
       const range = Object.entries(result.headers ?? {}).find(([key]) => key.toLowerCase() === 'content-range')
-      return { status: result.status, contentRange: range?.[1] ?? null, bytes: chunk(file).exists ? chunk(file).size : 0 }
+      const bytes = chunk(file).exists ? chunk(file).size : 0
+      return { status: result.status, contentRange: range?.[1] ?? null, bytes }
     },
     appendChunk: (file) => {
       const target = part(file)
