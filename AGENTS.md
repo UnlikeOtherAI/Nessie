@@ -782,7 +782,7 @@ when one changes, the same turn updates it, not this section.
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.
   Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md) and [central browser billing](docs/standards/central-browser-billing.md)
-  before writing code here.
+  before writing code here; its [focused gate](docs/testing/focused-gates/central-browser-billing.md) covers the real UOA adapter boundary and opt-in provider proof.
 - **Builtin `web_search` is Ledger-only, and Ledger picks the engine.** Every
   call posts to Ledger with signed provenance — the multi-provider Purpose API
   route when one is configured, else the single Serper route — so adding

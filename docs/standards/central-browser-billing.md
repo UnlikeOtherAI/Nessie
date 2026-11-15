@@ -96,5 +96,10 @@ Run `test:browser-billing` through Turbo with a dedicated migrated `DATABASE_URL
 It covers provider receipt validation, cancellation proof, lost create/settlement
 responses and cross-team context refusal. The full browser-cloud suite retains
 tab/control/login tests with explicit synthetic funding. Financial tests use a
-stateful synthetic provider and ledger; they do not prove a live paid deployment.
+stateful synthetic provider and ledger. The separate
+[`test:browser-contract` gate](../testing/focused-gates/central-browser-billing.md)
+crosses the production Nessie adapter and actual UOA authenticated routes with
+two isolated databases, including lost-response settlement and wallet concurrency.
+Its provider, opening credit and Stripe account identity remain synthetic;
+neither gate proves a live paid deployment.
 Manual verification and screenshots must use Kelpie on the user's Mac.
