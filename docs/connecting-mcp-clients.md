@@ -167,3 +167,12 @@ An agent that only knows the domain can read
 official MCP Registry. What each document says, and how the ChatGPT and Claude
 directory listings are submitted, is in
 [MCP directory submissions](mcp-directory-submissions.md).
+
+## A connection fails after approval
+
+Start connecting again from the same app. For Claude Code, complete sign-in
+on the computer running Claude Code: its localhost callback is a listener
+on that computer. Claude's hosted connector returns to its registered HTTPS
+callback. A temporary authorization-service outage does not consume an
+unexpired code; clients can retry the token exchange. Once the code expires,
+start a fresh connection.

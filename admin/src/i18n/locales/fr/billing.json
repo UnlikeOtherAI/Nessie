@@ -431,5 +431,31 @@
     "waived": "Consommation exonérée",
     "retained": "Historique conservé des crédits de l’équipe",
     "empty": "Aucun enregistrement pour cette période."
+  },
+  "access": {
+    "memberTitle": "Accès à Nessie",
+    "transitionTitle": "14 jours de places gratuites",
+    "renewalTitle": "Paiement des places nécessaire",
+    "creditsTitle": "Crédits nécessaires",
+    "heldTitle": "Accès suspendu",
+    "unavailableTitle": "Vérification de l’accès impossible",
+    "member": "Nessie est indisponible pour votre organisation. Contactez l’administrateur de votre organisation pour rétablir l’accès.",
+    "memberUsage": "Certaines fonctionnalités sont indisponibles pour le moment. Contactez l’administrateur de votre organisation.",
+    "memberGrace": "Contactez l’administrateur de votre organisation pour conserver l’accès à Nessie.",
+    "transition": "Vos membres actuels bénéficient de 14 jours de places gratuites. Inviter une autre personne met fin à cette période : vous devrez payer toutes les places, y compris la nouvelle, avant l’envoi de l’invitation.",
+    "setupRequired": "Ajoutez une carte pour l’abonnement de votre organisation.",
+    "transitionEnded": "Les 14 jours de places gratuites sont terminés. Payez les places de votre organisation pour rétablir l’accès de tous.",
+    "renewal": "Le paiement du renouvellement des places a échoué. Payez avant la date limite pour que chacun conserve son accès.",
+    "expired": "La carte utilisée pour le renouvellement des places avait expiré. Si vous l’avez déjà remplacée, payez le renouvellement en attente.",
+    "actionRequired": "Votre banque vous demande de confirmer le paiement des places.",
+    "held": "Nessie est suspendue pour toute votre organisation jusqu’à la confirmation du paiement des places.",
+    "credits": "L’IA, la recherche et les autres services payés par Nessie nécessitent des crédits prépayés. Les navigateurs facturés sur votre propre compte et les modèles locaux ne sont pas concernés.",
+    "unavailable": "Nous n’avons pas pu vérifier l’accès de votre organisation. Nessie est donc suspendue pour le moment. Réessayez dans un instant.",
+    "transitionDeadline": "Les places gratuites prennent fin le {{deadline}}. Payez toutes les places d’ici là pour conserver l’accès.",
+    "deadline": "Payez avant le {{deadline}} pour conserver l’accès.",
+    "memberDeadline": "L’accès peut prendre fin le {{deadline}}.",
+    "review": "Ouvrir Crédits et facturation",
+    "retry": "Vérifier à nouveau",
+    "signOut": "Se déconnecter"
   }
 }

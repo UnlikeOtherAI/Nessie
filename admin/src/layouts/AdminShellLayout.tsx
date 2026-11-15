@@ -1,3 +1,5 @@
+import { useBillingAccess } from '../facades/billing/access'
+import { BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -9,7 +11,7 @@ import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { BrowserFloatProvider } from '../components/features/browser-cloud/pip/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
@@ -150,6 +152,8 @@ export const AdminShellLayout = () => {
 // useAdminShell starts several API queries; mounting it while an expired access
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
+  const billingAccess = useBillingAccess();
+  const [noticeTarget, setNoticeTarget] = useState<HTMLElement | null>(null);
   const sectionFeatures = useSectionFeatures();
   const { focusModeEnabled, toggleFocusMode, updating: focusUpdating } = useFocusMode();
   const { t: shellT } = useTranslation('shell');
@@ -265,6 +269,7 @@ const AuthenticatedAdminShellLayout = () => {
       openDrawer: shell.openMobileDrawer,
       shellItems,
       rootItemsEnabled: hideTopBar && phoneLayout && !tabletToolbar,
+      setNoticeTarget: hideTopBar && !nativeShell ? setNoticeTarget : undefined,
       teamLabel,
       controls: { team: <TeamSwitcher variant="mobile-header" />, account: <UserMenuTrigger className="inline-flex h-[var(--page-header-action-height)] w-[var(--page-header-action-height)] items-center justify-center" onLogout={shell.logoutAndRedirect} placement="topbar" /> },
     }),
@@ -276,6 +281,7 @@ const AuthenticatedAdminShellLayout = () => {
       shell.selectAgent,
       shellItems,
       hideTopBar,
+      nativeShell,
       phoneLayout,
       tabletToolbar,
       teamLabel,
@@ -408,6 +414,8 @@ const AuthenticatedAdminShellLayout = () => {
                     />
                   )}
 
+                  <BillingAccessNotice query={billingAccess} onLogout={shell.logoutAndRedirect}
+                    bannerTarget={hideTopBar && !nativeShell ? noticeTarget : null} />
                   <div className="admin-shell">
                     {!mobileLayout && (
                       <SidebarRail
@@ -423,7 +431,7 @@ const AuthenticatedAdminShellLayout = () => {
                       />
                     )}
 
-                    <SiteAgentGlobalRail>{shell.isKnowledgeRoute ? (
+                    <SiteAgentGlobalRail>{billingAccess.blocked && !shell.pathname.startsWith('/admin/billing') ? null : shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
                       contentRegion

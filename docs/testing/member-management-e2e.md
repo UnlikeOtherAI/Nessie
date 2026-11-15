@@ -1,5 +1,9 @@
 # Member management browser evaluation
 
+The current-team journey also submits an invitation against a fixed seat cap.
+On desktop and phone the refusal keeps the draft, explains the limit and lets a
+billing manager open Credits and billing. The same journey covers missing card setup and an outstanding seat payment, with separate wording. A member without billing access sees only a neutral request to contact their administrator. Card and payment details are hidden. Organisation billing authority also applies when inviting into another team in the same organisation; the selected team does not narrow that financial authority.
+
 `pnpm --filter @nessie/admin test:e2e:invite-current-team` is the focused
 desktop and phone check for the invitation dialog. It records the fixed team
 in the organisation request and the named team in a team roster request, and

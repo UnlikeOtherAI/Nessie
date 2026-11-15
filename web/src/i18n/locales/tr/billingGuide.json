@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Faturalandırmayı ayarlama",
+    "text": [
+      "Yönetim menüsünde Credits & billing bölümünü açın veya erişim bildirimini izleyin. Kuruluş sahibi ya da faturalandırma yöneticisi bölgeyi seçer, normal planı inceler ve kart ekler."
+    ]
+  },
+  "seats": {
+    "title": "Koltuklar ve davetler",
+    "text": [
+      "Yeni kuruluşlar ve ücretsizden ücretli plana geçenler, mevcut üyeleri için 14 gün ücretsiz koltuk alır. Yeni birini davet etmek bu süreyi bitirir: davet gönderilmeden önce yeni koltuk dahil tüm koltuklar ödenmelidir. Ücretli planda yeni koltuk, daveti gönderdiğinizde ücretlendirilir. Bekletilen davetin ödemesinden sonra daveti yeniden gönderin. Kabul edildiğinde tekrar ücret alınmaz."
+    ]
+  },
+  "credits": {
+    "title": "Ön ödemeli kullanım",
+    "text": [
+      "Nessie’nin ödediği yapay zekâ, araştırma ve diğer hizmetleri kullanmadan önce kredi satın alın. Kayıtlı kart ve ücretsiz koltuklar kredi içermez. Kredi olmadan yeni ücretli iş başlamaz. Kredi eklemek işi otomatik olarak yeniden denemez. Telefon numaraları ayrı ücretli abonelik gerektirir. Kendi hesabınıza faturalandırılan tarayıcılar ve yerel modeller ayrı finansmanlarını korur."
+    ]
+  },
+  "recovery": {
+    "title": "Erişimi geri açma",
+    "text": [
+      "İşlem gerektiğinde giriş sırasında bildirim açılır. Kapatınca üst çubuğun altında hatırlatma kalır. Faturalandırma yöneticileri ödeme ayrıntılarını ve son tarihleri görür; diğer üyeler kuruluş yöneticisine yönlendirilir. Son tarihten sonra koltuklar ödenene kadar kuruluştaki hiç kimse Nessie’yi kullanamaz. Faturalandırma ve çıkış kullanılabilir kalır. Ödemeyi tamamlayın, tekrar kontrol edin ve ilk işleminizi yeniden deneyin."
+    ]
+  }
+}
