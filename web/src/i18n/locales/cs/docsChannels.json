@@ -35,7 +35,8 @@
     ],
     "after": [
       "Stránka ukáže <strong>Živě na …</strong>, jakmile se bublina na vašem webu načte. Zprávy přicházejí do schránky Klientů.",
-      "V části <strong>Zobrazit na</strong> vyberte, zda se chat zobrazí na mobilu, tabletu či počítači. Můžete vybrat více možností. Na začátku jsou vybrané všechny tři; když zrušíte výběr všech tří, chat se nikde nezobrazí. Rozhoduje šířka okna prohlížeče: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhled vzhledu zůstává viditelný."
+      "V části <strong>Zobrazit na</strong> vyberte, zda se chat zobrazí na mobilu, tabletu či počítači. Můžete vybrat více možností. Na začátku jsou vybrané všechny tři; když zrušíte výběr všech tří, chat se nikde nezobrazí. Rozhoduje šířka okna prohlížeče: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhled vzhledu zůstává viditelný.",
+      "Vše na stránce návrhu se ukládá, jak to měníte. Chat můžete později změnit tak, že jej otevřete v <strong>Kanálech</strong> nebo stisknete <strong>Nastavení kanálu</strong> v doručené poště, když zobrazuje pouze tento chat."
     ],
     "figure": {
       "alt": "Stránka návrhu chatu na webu, s kroky vlevo a živým náhledem bubliny a panelu chatu vpravo.",

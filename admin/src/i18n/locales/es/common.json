@@ -370,7 +370,9 @@
     "saved": "Guardado",
     "failed": "No se pudo guardar.",
     "retry": "Reintentar",
-    "conflict": "Alguien lo acaba de actualizar"
+    "conflict": "Alguien lo acaba de actualizar",
+    "automatic": "Los cambios se guardan automáticamente",
+    "savedAutomatically": "Guardado automáticamente"
   },
   "siteAgent": {
     "tabs": "Ayuda y asistente",

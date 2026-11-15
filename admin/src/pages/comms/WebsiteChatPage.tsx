@@ -121,6 +121,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
             <div className="flex flex-wrap items-center gap-3">
               <Pill data-testid="website-chat-status" tone={status.tone} uppercase={false}>{status.text}</Pill>
               <SaveStatus
+                automatic
                 error={editor.conflict ? t('page.conflict') : undefined}
                 onRetry={editor.retry}
                 state={editor.state}

@@ -35,7 +35,8 @@
     ],
     "after": [
       "Siden viser <strong>Live på …</strong>, når boblen er indlæst på din side. Beskeder kommer ind i Clients-indbakken.",
-      "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig."
+      "Vælg mobil, tablet og/eller computer under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle markeringer for at skjule chatten overalt. Det afhænger af browserens bredde: mobil under 768 px, tablet 768–1023 px, computer fra 1024 px. Forhåndsvisningen af designet forbliver synlig.",
+      "Alt på designsiden gemmes, mens du ændrer det. Du kan ændre chatten senere ved at åbne den under <strong>Kanaler</strong> eller trykke på <strong>Kanalindstillinger</strong> i indbakken, når den kun viser den chat."
     ],
     "figure": {
       "alt": "Designsiden for chat på hjemmesiden, med trinene til venstre og en live forhåndsvisning af chatboblen og panelet til højre.",

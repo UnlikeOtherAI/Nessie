@@ -35,7 +35,8 @@
     ],
     "after": [
       "Síðan sýnir <strong>Í loftinu á …</strong> þegar bólan hefur hlaðist á síðuna þína. Skilaboð berast í pósthólf Viðskiptavina.",
-      "Veldu síma, spjaldtölvu og/eða tölvu undir <strong>Show on</strong>. Allir þrír valkostirnir eru valdir í upphafi; afveldu þá alla til að fela spjallið alls staðar. Val fer eftir breidd vafrans: sími undir 768 px, spjaldtölva 768–1023 px, tölva frá 1024 px. Forskoðun útlitsins helst sýnileg."
+      "Veldu síma, spjaldtölvu og/eða tölvu undir <strong>Show on</strong>. Allir þrír valkostirnir eru valdir í upphafi; afveldu þá alla til að fela spjallið alls staðar. Val fer eftir breidd vafrans: sími undir 768 px, spjaldtölva 768–1023 px, tölva frá 1024 px. Forskoðun útlitsins helst sýnileg.",
+      "Allt á hönnunarsíðunni vistast jafnóðum og þú breytir því. Til að breyta spjallinu síðar, opnaðu það úr <strong>Rásum</strong>, eða ýttu á <strong>Stillingar rásar</strong> í pósthólfinu þegar það sýnir aðeins þetta spjall."
     ],
     "figure": {
       "alt": "Hönnunarsíða spjalls á vefsíðu, með skrefunum vinstra megin og lifandi forskoðun á spjallbólunni og glugganum hægra megin.",

@@ -35,7 +35,8 @@
     ],
     "after": [
       "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht.",
-      "Selecteer onder <strong>Show on</strong> mobiel, tablet en/of desktop. Standaard zijn alle drie geselecteerd; vink ze allemaal uit om de chat overal te verbergen. De browserbreedte bepaalt de groep: mobiel onder 768 px, tablet 768–1023 px, desktop vanaf 1024 px. Het ontwerpvoorbeeld blijft zichtbaar."
+      "Selecteer onder <strong>Show on</strong> mobiel, tablet en/of desktop. Standaard zijn alle drie geselecteerd; vink ze allemaal uit om de chat overal te verbergen. De browserbreedte bepaalt de groep: mobiel onder 768 px, tablet 768–1023 px, desktop vanaf 1024 px. Het ontwerpvoorbeeld blijft zichtbaar.",
+      "Alles op de ontwerppagina wordt opgeslagen terwijl u het wijzigt. Om de chat later te wijzigen, opent u die via <strong>Kanalen</strong> of drukt u in de inbox op <strong>Kanaalinstellingen</strong> wanneer alleen die chat wordt getoond."
     ],
     "figure": {
       "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het paneel rechts.",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Website chat says it saves by itself, and every channel's inbox leads back to its settings",
+  "changes": [
+    "The website chat design page now says \"Changes save automatically\" beside its status, and \"Saved automatically\" after each change.",
+    "A website chat that is not on a site yet explains that it becomes a channel once the code from step 5 is on the website.",
+    "An inbox narrowed to one channel, such as a website chat opened from the Clients menu, has a Channel settings button that opens that channel's page."
+  ]
+}

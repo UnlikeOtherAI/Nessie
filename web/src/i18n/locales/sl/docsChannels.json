@@ -35,7 +35,8 @@
     ],
     "after": [
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
-      "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden."
+      "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden.",
+      "Vse, kar spremenite na strani za oblikovanje, se shrani sproti. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet."
     ],
     "figure": {
       "alt": "Stran za oblikovanje klepeta na spletnem mestu, s koraki na levi in živim predogledom klepetalnega mehurčka ter okna na desni.",

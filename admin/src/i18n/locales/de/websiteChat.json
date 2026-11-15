@@ -4,7 +4,7 @@
     "error": "Der Website-Chat konnte nicht geladen werden.",
     "preview": "Vorschau",
     "status": {
-      "notLive": "Noch auf keiner Website",
+      "notLive": "Noch auf keiner Website · wird zum Kanal, sobald der Code aus Schritt 5 eingefügt ist",
       "live": "Live auf {{domain}}",
       "paused": "Automatische Antworten pausiert · in Schritt 4 wieder einschalten",
       "removed": "Entfernt",
