@@ -23,7 +23,8 @@
       "<strong>Projektijuht</strong> — korraldab projektitahvleid ja otsustab, milline agent millist piletit töötab ja kuidas.",
       "<strong>Armatuurlaua kujundaja</strong> — ehitab armatuurlaudu sinu andmetest.",
       "<strong>CFO</strong> — koostab ja hoiab ettevõtte raamatupidamist uuesti ta tegelikest kirjetest, mustanditena või tervikuna.",
-      "<strong>Vaateraami kujundaja</strong> — muudab klõpsatavaid vaateraame."
+      "<strong>Vaateraami kujundaja</strong> — muudab klõpsatavaid vaateraame.",
+      "<strong>App Release Agent</strong> — Võtab üle olemasoleva rakenduste väljalaskeprotsessi või aitab selle luua. Avage vestlus sisseehitatud agentide loendist. Esimesel kasutamisel valige iseseisvad parandused või teie lõplik heakskiit. Ühendage vajalikud kontod ja arvutid. Agent kontrollib väljalaskemärkmeid, kuvatõmmiseid, kirjeldusi ja API ühilduvust ning järgib kokkulepitud ajakava ja avaldamisõigusi. Juurdepääsu aegumisel võib olla vaja uuesti sisse logida."
     ]
   },
   "designer": {

@@ -38,6 +38,7 @@
     }
   },
   "scripts": {
+    "test:app-release-agent": "node --test --test-concurrency=1 --import tsx test/app-release-agent.test.ts",
     "test:document-triggers": "node --test --test-concurrency=1 --import tsx test/trigger-document-config-db.test.ts test/trigger-type-availability.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",

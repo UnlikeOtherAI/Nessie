@@ -734,14 +734,16 @@
       "agentDesigner": "Diseñador de agentes",
       "dashboardDesigner": "Diseñador de paneles",
       "deliveryManager": "Responsable de entregas",
-      "cfo": "CFO"
+      "cfo": "CFO",
+      "appReleaseAgent": "Agente de publicación de aplicaciones"
     },
     "roles": {
       "personalAssistant": "Asistente",
       "agentDesigner": "Diseñador de agentes",
       "dashboardDesigner": "Diseñador de paneles",
       "deliveryManager": "Responsable de entregas",
-      "cfo": "Contabilidad y finanzas"
+      "cfo": "Contabilidad y finanzas",
+      "appReleaseAgent": "Gestión de publicaciones de aplicaciones"
     }
   },
   "overhaul": {

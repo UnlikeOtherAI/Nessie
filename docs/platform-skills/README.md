@@ -15,6 +15,8 @@ always-present system prompt. They import no scripts or executable assets.
 | Set up Clients | [setup-clients/SKILL.md](setup-clients/SKILL.md) |
 | Wireframe authoring | [wireframe-authoring/SKILL.md](wireframe-authoring/SKILL.md) |
 | Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |
+| Take over app releases | [app-release-takeover/SKILL.md](app-release-takeover/SKILL.md) |
+| Establish app releases | [app-release-setup/SKILL.md](app-release-setup/SKILL.md) |
 
 ## Provenance and licence
 
@@ -40,6 +42,12 @@ imports no public skill. A future import must pin its revision, verify its
 own licence and preserve the required notice and attribution.
 
 ## Product evidence and maintenance
+
+The app-release bundles were researched on 15 November 2026 against their
+linked GitHub, Apple, Google and Microsoft guidance. They use Nessie's existing
+tool discovery, secure sign-in, Documents and schedules. They seed as drafts
+and become Available only after the ordinary exact-content review and publication;
+see [App Release Agent](../standards/app-release-agent.md).
 
 | Area | Sources checked |
 | --- | --- |

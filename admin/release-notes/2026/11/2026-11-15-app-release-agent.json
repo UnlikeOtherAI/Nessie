@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "App Release Agent",
+  "changes": [
+    "Adds a built-in agent for taking over or establishing app release processes, with a first-use choice between autonomous corrections and final approval.",
+    "Adds release guidance covering GitHub, store submissions, current screenshots and descriptions, public release notes, API compatibility and preparation schedules."
+  ]
+}

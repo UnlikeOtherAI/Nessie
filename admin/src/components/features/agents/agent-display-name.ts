@@ -10,6 +10,7 @@ export const agentDisplayName = (
   agent: AgentDisplayIdentity,
   t: TFunction<'agents'>,
 ): string => {
+  if (agent.systemManaged && agent.systemSlug === 'app-release-agent') return t('identity.blueprints.appReleaseAgent')
   if (agent.systemManaged && agent.systemSlug === 'agent-designer') return t('identity.blueprints.agentDesigner')
   if (agent.systemManaged && agent.systemSlug === 'dashboard-designer') return t('identity.blueprints.dashboardDesigner')
   if (agent.systemManaged && agent.systemSlug === 'delivery-manager') return t('identity.blueprints.deliveryManager')
@@ -24,6 +25,7 @@ export const agentDisplayRole = (
   agent: AgentDisplayIdentity,
   t: TFunction<'agents'>,
 ): string => {
+  if (agent.systemManaged && agent.systemSlug === 'app-release-agent') return t('identity.roles.appReleaseAgent')
   if (agent.systemManaged && agent.systemSlug === 'agent-designer') return t('identity.roles.agentDesigner')
   if (agent.systemManaged && agent.systemSlug === 'dashboard-designer') return t('identity.roles.dashboardDesigner')
   if (agent.systemManaged && agent.systemSlug === 'delivery-manager') return t('identity.roles.deliveryManager')

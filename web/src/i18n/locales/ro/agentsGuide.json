@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizează panourile de proiect și decide ce agenți lucrează tichetele și cum.",
       "<strong>Dashboard Designer</strong> — construiește tablouri de bord din datele dvs.",
       "<strong>CFO</strong> — reface și ține la zi contabilitatea unei companii din evidențele ei reale, ca ciorne sau în întregime.",
-      "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe."
+      "<strong>Wireframe Designer</strong> — editează machete interactive de tip wireframe.",
+      "<strong>App Release Agent</strong> — Preia un proces existent de lansare a aplicațiilor sau ajută la crearea unuia. Deschideți conversația din lista agenților integrați. La prima utilizare, alegeți corecții autonome sau aprobarea dumneavoastră finală. Conectați conturile și calculatoarele necesare. Agentul verifică notele versiunii, capturile, descrierile și compatibilitatea API și respectă programul și permisiunile convenite. Dacă accesul expiră, poate fi necesară o nouă autentificare."
     ]
   },
   "designer": {

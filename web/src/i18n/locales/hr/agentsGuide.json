@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizira ploče projekata i odlučuje koji agenti rade zadatke i kako.",
       "<strong>Dashboard Designer</strong> — gradi nadzorne ploče iz vaših podataka.",
       "<strong>CFO</strong> — obnavlja i vodi knjige tvrtke iz njezinih stvarnih evidencija, kao nacrte ili u cijelosti.",
-      "<strong>Wireframe Designer</strong> — uređuje klikabilne wireframeove."
+      "<strong>Wireframe Designer</strong> — uređuje klikabilne wireframeove.",
+      "<strong>App Release Agent</strong> — Preuzima postojeći postupak objavljivanja aplikacija ili pomaže uspostaviti novi. Otvorite razgovor s popisa ugrađenih agenata. Pri prvom korištenju odaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne račune i računala. Agent provjerava bilješke izdanja, snimke zaslona, opise i kompatibilnost API-ja te poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
     ]
   },
   "designer": {
