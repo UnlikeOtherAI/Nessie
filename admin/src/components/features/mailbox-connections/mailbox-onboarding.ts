@@ -54,7 +54,7 @@ export const commsOAuthProvider = (
   scope: MailboxConnectionScope,
 ): 'google' | 'microsoft' | null => {
   if (
-    scope !== 'user'
+    (scope !== 'user' && result.provider !== 'google')
     || result.authentication.strategy !== 'oauth2'
     || !result.authentication.available
   ) {

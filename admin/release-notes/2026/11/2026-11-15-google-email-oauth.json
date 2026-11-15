@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Open Google sign-in directly when adding email",
+  "changes": [
+    "Choosing Google in Connect email opens Google sign-in without an email address. Gmail and detected Google Workspace addresses also use Google sign-in when you continue, including from Admin → Email addresses."
+  ]
+}

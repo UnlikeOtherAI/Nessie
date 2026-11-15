@@ -204,7 +204,7 @@
     "recency": "Ancienneté des sources",
     "searchQuality": "Recherche de sources",
     "writingStyle": "Style rédactionnel",
-    "anyLanguage": "Toutes les langues",
+    "anyLanguage": "Anglais uniquement",
     "complexity": {
       "high": "Élevée",
       "low": "Faible",
@@ -267,7 +267,7 @@
     },
     "advanced": "Paramètres avancés",
     "chapterDepthHelp": "Définit le niveau de détail de chaque chapitre, pas l’étendue de la recherche.",
-    "sourceLanguagesHelp": "Choisissez les langues dans lesquelles rechercher des sources. Cela ne change pas la langue du rapport.",
+    "sourceLanguagesHelp": "Les sources en anglais sont toujours consultées. Ajoutez d'autres langues dans lesquelles rechercher également. Cela ne change pas la langue du rapport.",
     "releaseChoice": "Laisser DeepWater choisir : {{setting}}",
     "choiceHelp": "Le planificateur peut modifier vos choix et vous expliquera pourquoi.",
     "reportLength": "Rédaction du rapport",
