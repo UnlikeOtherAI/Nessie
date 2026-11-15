@@ -17,6 +17,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { activateTeamContent } from '../../src/lib/team-content-context'
+import { DocxFixture } from './docx-fixture'
 import { WorkbookFixture, workbookClient } from './workbook-fixture'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -63,6 +64,9 @@ const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
   if (workbookMode) return <WorkbookFixture />
+  if (new URLSearchParams(location.search).has('docx')) return (
+    <KnowledgeProvider spaceId={documentPage.spaceId}><DocxFixture page={documentPage} /></KnowledgeProvider>
+  )
   if (new URLSearchParams(location.search).has('indexing')) return (
     <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
       <h1 className="mb-4 text-xl">Documents</h1>
