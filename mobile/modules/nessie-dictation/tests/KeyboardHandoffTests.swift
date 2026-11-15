@@ -14,8 +14,12 @@ import Foundation
         check(try !app.claim(UUID().uuidString), "foreign id")
         check(try app.claim(first.id), "app claims request")
         check(try !app.claim(first.id), "duplicate start")
+        try app.retry(first.id)
+        check(try app.current()?.phase == "requested", "permission failure preserves the request for retry")
+        check(try app.claim(first.id), "retry can claim again")
         let second = try keyboard.begin()
         check(try !app.finish(first.id, text: "stale"), "late completion cannot replace next request")
+        try app.retry(first.id)
         try app.cancel(first.id)
         check(try keyboard.current()?.id == second.id, "late cancellation cannot delete next request")
         check(try app.claim(second.id), "next request")
@@ -39,6 +43,6 @@ import Foundation
         check(try app.current() == nil, "cancel removes result")
         try Data("broken".utf8).write(to: root.appendingPathComponent("keyboard-delivery.json"))
         check(try app.current() == nil, "corrupt state recovers")
-        print("Keyboard handoff: 19 lifecycle/privacy assertions passed")
+        print("Keyboard handoff: 21 lifecycle/privacy assertions passed")
     }
 }

@@ -22,7 +22,7 @@ a call returning is not proof that a particular app accepted the text.
 
 The app records only in the foreground, for at most 55 seconds. Backgrounding,
 audio interruption and input-route changes cancel capture; no automatic resume
-occurs. Denied permission offers Open Settings and retry. A model must already
+occurs. Native interruption events clear the recording indicator immediately. Denied permission offers Open Settings and retry. A model must already
 be ready and enabled. A failed or cancelled recording cannot publish a late
 result. Silence produces no insertable text. Start and Stop callbacks are
 serialized against repeated taps. The same local recognizer serves both apps.
@@ -44,7 +44,9 @@ timer will physically erase an expired file while both processes are stopped.
 A new request supersedes the old one; old completion/cancel callbacks cannot
 modify a newer request. Delivery works with retained history off. The containing
 app clears its visible result on backgrounding; copying is an explicit action.
-Full Access enables this local App Group exchange, not cloud recognition.
+A failed permission or transcription attempt can re-arm the same unexpired
+request for a new recording; it never reuses captured audio. Full Access enables
+this local App Group exchange, not cloud recognition.
 
 ## Platform limits and reference
 
@@ -96,3 +98,44 @@ accents; VoiceOver and large text; dark mode; phone and tablet. Record actual
 revision, device and outcomes. Existing macOS microphone-prompt restrictions
 must not be bypassed. Keep screenshots outside the repository and distinguish
 controlled results from real speech recognition.
+
+## Simulator evidence, 15 November 2026
+
+On dictator, reused **Fermentea iPhone 16 Pro Max**, iOS 26.5,
+`4EA6685F-8019-4BA7-81A9-3CD1E788627B`, through the single existing Device Hub.
+No simulator was created and no physical install was changed.
+The standalone Release app and embedded extension built with normal simulator
+signing and the iOS 16.4 deployment-floor override. An earlier unsigned candidate
+could not open its App Group; it was replaced by the normally signed candidate.
+
+Observed with the keyboard sources in `75a6970e4f`: Settings registration;
+Full Access on/off; actual letter (`hi`), number (`1`) and accented-letter (`å`)
+insertion into the separate SwiftUI destination; ABC/123/symbol layout switching;
+opening Nessie from its keyboard button; returning and tapping a controlled
+result with retained history off; one-time disappearance of that result; typing
+still working and dictation blocked after revoking Full Access; and Apple's
+keyboard replacing Nessie in a separate secure field. The test destination must
+keep its secure field on another screen: SwiftUI's password form heuristics
+can suppress custom keyboards in a neighbouring text editor too.
+
+`SeedSimulatorDelivery.swift` supplied the public test sentence through the
+production handoff store after the real keyboard created a request. This is
+controlled insertion evidence, **not** speech recognition or microphone evidence.
+The app reported **Model unavailable** with recording disabled on this simulator.
+No eligibility check or macOS microphone prompt was bypassed. Physical capture,
+permission denial/recovery, real audio interruption, VoiceOver, large text,
+tablet layout and microphone-to-text insertion remain unverified. Foreground
+handoff is not full Wispr background-session parity.
+
+Screenshots, outside the repository:
+
+- `/Users/dictator/Projects/artifacts/ios-dictation-keyboard-20261115/controlled-result-history-off.png`
+- `/Users/dictator/Projects/artifacts/ios-dictation-keyboard-20261115/inserted-and-full-access-off.png`
+
+The optional native destination is under `mobile/modules/nessie-dictation/tests/host`.
+Copy its two files into an ignored test directory, run `xcodegen generate` there,
+and build its `KeyboardTestHost` scheme for the existing simulator. It has no
+network, persistence or account and does not change the production app.
+Compile the seed helper with `KeyboardHandoff.swift`; pass only this test
+installation's simulator App Group directory from `simctl get_app_container`.
+It refuses non-simulator paths and requires an outstanding keyboard request.

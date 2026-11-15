@@ -5,9 +5,11 @@ const native = requireNativeModule<{
   stopRecording(): Promise<string>
   cancelRecording(): Promise<void>
   copy(text: string): Promise<void>
+  addListener(event: 'recordingInterrupted', listener: () => void): { remove(): void }
   keyboardPending(): Promise<string | null>
   keyboardClaim(id: string): Promise<boolean>
   keyboardFinish(id: string, text: string): Promise<boolean>
+  keyboardRetry(id: string): Promise<void>
   keyboardCancel(id: string): Promise<void>
 }>('NessieDictation')
 export const dictationCore = async (action: string, value = '', session = ''): Promise<unknown> =>
