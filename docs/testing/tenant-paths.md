@@ -12,10 +12,19 @@ pnpm exec turbo run test:tenant-paths --filter=@nessie/api --filter=@nessie/admi
 pnpm exec turbo run typecheck --filter=@nessie/admin --filter=@nessie/web --concurrency=2
 ```
 
-The gate covers basename conversion, copied paths, same-organisation team
+For address lookup, membership and handoff issuance changes, the narrower
+`pnpm exec turbo run test:tenant-addresses --filter=@nessie/api --concurrency=2`
+gate uses only Fastify route fixtures. Export `DATABASE_URL` as above; this
+gate makes no database connection and provides no database coverage. It covers
+address outages, genuine missing addresses, exact-person membership and refusal
+to transfer missing, expired, revoked or mismatched source credentials.
+
+The broader `test:tenant-paths` gate also requires a migrated test database for
+the request-admission integration tests. It covers basename conversion, copied paths, same-organisation team
 switches, notification/call links, exact-person membership, inaccessible teams,
 sole-team stability, homepage links and signed cross-origin handoffs. It uses
-scoped fixtures; it does not authorize a native build or a full database test.
+scoped fixtures and request-admission database tests; it does not authorize a
+native build or a full database suite.
 
 Run the actual browser locally and headless on this worktree's fixed port pair:
 

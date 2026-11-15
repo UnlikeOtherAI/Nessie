@@ -6,10 +6,8 @@ const SESSION_CODES = new Set(['NO_REFRESH_TOKEN', 'INVALID_REFRESH_TOKEN', 'UOA
   'TEAM_SWITCH_REAUTH_REQUIRED', 'AUTH_REQUIRED'])
 const TARGET_CODES = new Set(['TEAM_NOT_FOUND', 'TEAM_NOT_UOA_LINKED', 'TEAM_NOT_AVAILABLE',
   'HANDOFF_TARGET_UNAVAILABLE', 'HANDOFF_TARGET_INVALID'])
-const CODES = new Set([...SESSION_CODES, 'INTERACTION_REQUIRED', 'UOA_AUTHORIZATION_UNAVAILABLE',
-  'TEAM_NOT_FOUND', 'TEAM_NOT_UOA_LINKED', 'HANDOFF_FAILED', 'HANDOFF_TARGET_UNAVAILABLE', 'HANDOFF_TARGET_INVALID',
-  'TEAM_SWITCH_REAUTH_REQUIRED', 'SSO_TEAM_REAUTH_REQUIRED', 'TEAM_SWITCH_CONFLICT',
-  'TEAM_SWITCH_UNAVAILABLE', 'TEAM_NOT_AVAILABLE'])
+const CODES = new Set([...SESSION_CODES, ...TARGET_CODES, 'INTERACTION_REQUIRED', 'UOA_AUTHORIZATION_UNAVAILABLE',
+  'HANDOFF_FAILED', 'SSO_TEAM_REAUTH_REQUIRED', 'TEAM_SWITCH_CONFLICT', 'TEAM_SWITCH_UNAVAILABLE'])
 
 export class ExternalAuthLaunchError extends Error {
   constructor(readonly stage: ExternalAuthStage, readonly reason: ExternalAuthReason) {
@@ -67,6 +65,7 @@ export const createExternalAuthAttempt = () => {
       if (fields.code !== 'INTERACTION_REQUIRED'
         && !(typeof DOMException !== 'undefined' && error instanceof DOMException && error.name === 'AbortError')) {
         record(() => Sentry.captureMessage('External sign-in launch failed', {
+          tags: { auth_stage: terminal!.stage, auth_code: fields.code, auth_reason: terminal!.reason },
           level: 'warning', extra: { ...data(), stage: terminal?.stage, ...fields, reason: terminal?.reason,
             source_disposition: sourceDisposition, ...(original ? { switch_code: original.code,
               ...(original.http_status ? { switch_http_status: original.http_status } : {}) } : {}) },

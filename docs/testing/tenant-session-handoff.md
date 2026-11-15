@@ -271,3 +271,8 @@ original switch code/status retention, bounded elapsed time, and one terminal
 event per attempt. Ordinary sign-in callers retain their original error objects.
 Target-unavailable failures use the existing translated unavailable/access-changed
 wording. HANDOFF_SESSION_INVALID requests sign-in without clearing local state.
+The address and handoff outage browser cases return a CORS-readable typed 503,
+then let the person select the team again. The retry reaches the exact target
+with the original principal and slot, without adopting the canonical account.
+The launch unit fixture also removes the source credential during address lookup
+and verifies that no unbound canonical navigation or handoff request follows.
