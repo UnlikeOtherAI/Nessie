@@ -139,7 +139,7 @@ const walkFirstTime = async (h) => {
   }
   await waitFor(() => fixture.posted('PATCH', webIds.endpoint)
     .some((body) => body.appearance?.devices?.length === 0), 'all three device choices were saved')
-  await page.getByRole('status').filter({ hasText: 'Hidden on every screen size.' }).waitFor()
+  await page.getByRole('status').filter({ hasText: 'The chat is hidden on every screen size.' }).waitFor()
   await h.shot('page', 'devices-hidden')
   await h.goto(PAGE)
   for (const name of ['Mobile', 'Tablet', 'Desktop']) {

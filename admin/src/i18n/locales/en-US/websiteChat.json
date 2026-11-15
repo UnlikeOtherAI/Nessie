@@ -108,7 +108,7 @@
       "tablet": "Tablet",
       "desktop": "Desktop"
     },
-    "devicesHidden": "Hidden on every screen size. The preview stays here so you can keep editing."
+    "devicesHidden": "The chat is hidden on every screen size. You can still preview and edit it."
   },
   "intake": {
     "title": "Before they write",
