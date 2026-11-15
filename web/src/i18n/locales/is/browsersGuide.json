@@ -13,6 +13,7 @@
     "title": "Áður en þú byrjar",
     "steps": [
       "Ofurnotandi fyrir allt Nessie-tilvikið setur upp sameiginlegan Browserbase-reikning undir <strong>Ofurnotendur → Skýjavafrar</strong>. Þú þarft engan API-lykil. Skoðaðu fyrirframgreidda inneign undir <strong>Innheimta</strong>. Vafratími er rukkaður fyrir hverja byrjaða mínútu á verðinu sem birtist í vafrastillingunum. Nessie greiðir fasta mánaðaráskrift.",
+      "Ef vafrinn segir að yfirfara þurfi reikningamál skaltu velja <strong>Opna reikningamál</strong> eða hafa samband við kerfisstjóra stofnunarinnar.",
       "Kveiktu á <strong>Vafri</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum. Umboðsmaður án hans opnar aldrei vafra.",
       "Skráðu þig einu sinni inn á reikningana sem umboðsmaðurinn á að nota, eins og lýst er undir <signIn>Innskráningar og lykilorð</signIn>."
     ]

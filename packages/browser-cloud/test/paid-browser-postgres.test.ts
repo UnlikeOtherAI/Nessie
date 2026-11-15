@@ -18,6 +18,7 @@ dbTest('funding refusals retain their recovery category through dispatch cleanup
   try {
     for (const code of ['CLOUD_BROWSER_INSUFFICIENT_CREDITS', 'CLOUD_BROWSER_BUDGET_EXCEEDED',
       'CLOUD_BROWSER_BILLING_SETUP_REQUIRED', 'CLOUD_BROWSER_BILLING_ACCESS_REQUIRED',
+      'CLOUD_BROWSER_BILLING_PAYMENT_REQUIRED',
       'CLOUD_BROWSER_BILLING_UNAVAILABLE'] as const) {
       const error = new CloudBrowserError(code, 'Synthetic structured refusal')
       await assert.rejects(openCloudBrowserSession({ ...f.deps,
@@ -26,7 +27,7 @@ dbTest('funding refusals retain their recovery category through dispatch cleanup
     }
     assert.ok(!f.calls.includes('create'))
     const rows = await f.prisma.cloudBrowser.findMany({ where: { connectionId: f.connection.id } })
-    assert.equal(rows.length, 5)
+    assert.equal(rows.length, 6)
     assert.ok(rows.every(row => row.billingState === 'released' && row.providerCreateStartedAt === null))
   } finally { await f.cleanup() }
 })

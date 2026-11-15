@@ -13,6 +13,7 @@
     "title": "Preden začnete",
     "steps": [
       "Superuporabnik celotne namestitve Nessie nastavi skupni račun Browserbase v razdelku <strong>Superuporabniki → Brskalniki v oblaku</strong>. Ključa API ne potrebujete. Predplačniško stanje preverite v razdelku <strong>Obračunavanje</strong>. Čas v brskalniku se obračuna za vsako začeto minuto po ceni, prikazani v nastavitvah brskalnika. Fiksno mesečno naročnino plača Nessie.",
+      "Če brskalnik sporoči, da obračunavanje zahteva pozornost, izberite <strong>Odpri obračunavanje</strong> ali se obrnite na skrbnika svoje organizacije.",
       "Vklopite <strong>Brskalnik</strong> na zavihku <strong>Dostop</strong> agenta. Agent brez njega nikoli ne odpre brskalnika.",
       "Enkrat se prijavite v račune, ki naj jih agent uporablja, kot je opisano pod <signIn>Prijave in gesla</signIn>."
     ]

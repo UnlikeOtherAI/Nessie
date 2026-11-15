@@ -13,6 +13,7 @@
     "title": "Başlamadan önce",
     "steps": [
       "Nessie kurulumunun tamamına yetkili bir süper kullanıcı, <strong>Süper kullanıcılar → Bulut tarayıcıları</strong> bölümünde ortak Browserbase hesabını ayarlar. API anahtarına ihtiyacınız yoktur. Ön ödemeli bakiyenizi <strong>Faturalandırma</strong> bölümünde kontrol edin. Tarayıcı süresi, tarayıcı ayarlarında gösterilen fiyat üzerinden başlanan her dakika için ücretlendirilir. Sabit aylık aboneliği Nessie öder.",
+      "Tarayıcı faturalandırmanın kontrol edilmesi gerektiğini söylüyorsa <strong>Faturalandırmayı aç</strong> seçeneğini seçin veya kuruluş yöneticinize başvurun.",
       "Ajanın <strong>Erişim</strong> sekmesinde <strong>Tarayıcı</strong>’yı açın. Bu anahtarı olmayan bir ajan asla tarayıcı açmaz.",
       "Ajanın kullanması gereken hesaplara <signIn>Oturumlar ve parolalar</signIn> bölümünde anlatıldığı gibi bir kez oturum açın."
     ]

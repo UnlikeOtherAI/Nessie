@@ -86,6 +86,12 @@ refusal offers credit recovery. A spending-limit refusal points to budgets in
 Billing; tariff/runtime faults ask the instance superuser to review UnlikeOtherAI
 billing; temporary failures offer an explicit retry without automatically
 repeating the original browser action.
+Confirmed card/setup or seat-payment refusals from UOA open the existing Billing
+surface with a neutral message to contact the organisation administrator. They
+never suggest adding credits or retrying a temporary outage. Unproven payment-method
+binding remains a generic temporary failure. UOA checks current card and seat
+eligibility at reservation and first dispatch claim; receipt and release recovery
+remain available for incurred usage.
 
 Deploy UOA's browser protocol and migrations first. A UOA platform superuser
 publishes the project tariff in **Billing → Nessie → Cloud browsers**, then

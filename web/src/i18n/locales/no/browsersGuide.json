@@ -13,6 +13,7 @@
     "title": "Før du begynner",
     "steps": [
       "En superbruker for hele Nessie-instansen setter opp den felles Browserbase-kontoen under <strong>Superbrukere → Nettlesere i skyen</strong>. Du trenger ingen API-nøkkel. Se den forhåndsbetalte saldoen under <strong>Fakturering</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedsabonnementet.",
+      "Hvis nettleseren sier at faktureringen krever oppfølging, velger du <strong>Åpne fakturering</strong> eller kontakter administratoren i organisasjonen din.",
       "Slå på <strong>Nettleser</strong> på agentens fane <strong>Tilgang</strong>. En agent uten den åpner aldri en nettleser.",
       "Logg inn én gang på kontoene agenten skal bruke, slik som beskrevet under <signIn>Innlogginger og passord</signIn>."
     ]

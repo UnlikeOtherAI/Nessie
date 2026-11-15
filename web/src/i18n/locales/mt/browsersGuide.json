@@ -13,6 +13,7 @@
     "title": "Qabel ma tibda",
     "steps": [
       "Superutent tal-istanza kollha ta’ Nessie jistabbilixxi l-kont kondiviż ta’ Browserbase taħt <strong>Superutenti → Browsers fil-cloud</strong>. M’għandekx bżonn ċavetta API. Iċċekkja l-bilanċ imħallas minn qabel taħt <strong>Kontijiet</strong>. Il-ħin tal-browser jiġi ċċarġjat għal kull minuta mibdija bil-prezz muri fis-settings tal-browser. Nessie tħallas l-abbonament fiss ta’ kull xahar.",
+      "Jekk il-brawżer jgħid li l-kontijiet jeħtieġu attenzjoni, agħżel <strong>Iftaħ il-kontijiet</strong> jew ikkuntattja lill-amministratur tal-organizzazzjoni tiegħek.",
       "Ixgħel <strong>Browser</strong> fit-tab <strong>Aċċess</strong> tal-aġent. Aġent li m’għandux dak qatt ma jiftaħ browser.",
       "Idħol darba fil-kontijiet li l-aġent għandu juża, kif jinġieb fuq <signIn>Dħul u passwords</signIn>."
     ]

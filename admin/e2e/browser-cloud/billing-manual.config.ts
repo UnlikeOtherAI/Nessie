@@ -13,6 +13,9 @@ const states = {
   outage: ['billing_unavailable', 'CLOUD_BROWSER_BILLING_UNAVAILABLE', 503],
   credits: ['ready', 'CLOUD_BROWSER_INSUFFICIENT_CREDITS', 402],
   budget: ['ready', 'CLOUD_BROWSER_BUDGET_EXCEEDED', 402],
+  payment: ['ready', 'CLOUD_BROWSER_BILLING_PAYMENT_REQUIRED', 402],
+  paymentGate: ['ready', 'BILLING_ACCESS_REQUIRED', 402],
+  outageGate: ['ready', 'BILLING_ACCESS_UNAVAILABLE', 503],
 } as const
 
 const fixture: Plugin = {

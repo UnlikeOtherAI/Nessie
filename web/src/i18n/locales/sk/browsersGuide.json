@@ -13,6 +13,7 @@
     "title": "Predtým, než začnete",
     "steps": [
       "Superpoužívateľ celej inštancie Nessie nastaví spoločný účet Browserbase v časti <strong>Superpoužívatelia → Cloudové prehliadače</strong>. Vlastný API kľúč nepotrebujete. Predplatený zostatok nájdete vo <strong>Fakturácii</strong>. Čas v prehliadači sa účtuje za každú začatú minútu podľa ceny uvedenej v nastaveniach prehliadača. Pevné mesačné predplatné hradí Nessie.",
+      "Ak prehliadač oznámi, že treba vyriešiť fakturáciu, vyberte <strong>Otvoriť fakturáciu</strong> alebo kontaktujte správcu svojej organizácie.",
       "Zapnite <strong>Prehliadač</strong> na karte <strong>Prístup</strong> agenta. Agent bez neho nikdy neotvorí prehliadač.",
       "Raz sa prihláste do účtov, ktoré má agent používať, ako je opísané v <signIn>Prihlásenia a heslá</signIn>."
     ]

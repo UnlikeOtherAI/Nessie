@@ -71,7 +71,7 @@ const describeResumeError = (
     const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
     const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
-    const billing = browserBillingRecovery(error.code, t)
+    const billing = browserBillingRecovery(error.code, t, error.status)
     if (billing) return billing
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
       return { message: t('resume.noConnection') }

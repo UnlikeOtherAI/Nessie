@@ -222,7 +222,8 @@
     "billingSetupRequired": "Bitten Sie einen Superuser der Nessie-Instanz, den Browsertarif und die Abrechnungsverbindung in UnlikeOtherAI zu prüfen.",
     "billingAccessRequired": "Melden Sie sich erneut an und prüfen Sie, ob Sie auf das ausgewählte Team zugreifen können.",
     "insufficientCredits": "Für diesen Browser reicht das Prepaid-Guthaben nicht aus. Laden Sie es unter Abrechnung auf oder fordern Sie Guthaben an.",
-    "budgetExceeded": "Ein Ausgabenlimit blockiert diesen Browser. Prüfen Sie das betreffende Budget unter Abrechnung."
+    "budgetExceeded": "Ein Ausgabenlimit blockiert diesen Browser. Prüfen Sie das betreffende Budget unter Abrechnung.",
+    "billingPaymentRequired": "Bevor dieser Browser geöffnet werden kann, muss die Abrechnung geklärt werden. Öffnen Sie Abrechnung oder wenden Sie sich an die Administration Ihrer Organisation."
   },
   "recovery": {
     "status": {
