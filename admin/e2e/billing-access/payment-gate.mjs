@@ -87,7 +87,7 @@ try {
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-dialog.png`) })
         await page.keyboard.press('Escape')
         await dialog.waitFor({ state: 'hidden' })
-        const banner = page.getByRole('status').filter({ hasText: state.message })
+        const banner = page.getByRole('status').filter({ has: page.getByRole('button', { name: 'Check again', exact: true }) })
         await banner.waitFor()
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-banner.png`) })
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
