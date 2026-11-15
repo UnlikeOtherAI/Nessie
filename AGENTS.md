@@ -4,7 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md); anything a person connects to Nessie (a computer, an AI app, an account) follows [setup flows](docs/standards/setup-flows.md).
 
-Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
+Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md). MCP OAuth issuance, refresh and retry recovery use the API instance's captured-proof authority; follow [paired agents](docs/standards/paired-agents.md#oauth-credential-issuance-and-recovery).
 Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
 
 MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
