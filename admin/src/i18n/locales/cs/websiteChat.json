@@ -100,7 +100,15 @@
       "it": "Italština",
       "es": "Španělština"
     },
-    "emojiHint": "nebo emoji"
+    "emojiHint": "nebo emoji",
+    "devices": "Zobrazit na",
+    "devicesHelp": "Vyberte velikosti obrazovky, na kterých se chat zobrazí. Zrušením všech tří voleb ho skryjete všude.",
+    "device": {
+      "mobile": "Mobilu",
+      "tablet": "Tabletu",
+      "desktop": "Počítači"
+    },
+    "devicesHidden": "Chat je skrytý na všech velikostech obrazovky. Stále si ho můžete prohlížet v náhledu a upravovat."
   },
   "intake": {
     "title": "Než napíšou",

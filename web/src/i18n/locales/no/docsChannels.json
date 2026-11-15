@@ -33,7 +33,8 @@
       "Under <strong>Legg den på nettsiden din</strong> trykker du på <strong>Kopier kode</strong> og limer linjen inn på nettstedet ditt, rett før avslutningstaggen for body."
     ],
     "after": [
-      "Siden viser <strong>Live på …</strong> når boblen er lastet inn på nettstedet ditt. Meldinger kommer inn i Clients-innboksen."
+      "Siden viser <strong>Live på …</strong> når boblen er lastet inn på nettstedet ditt. Meldinger kommer inn i Clients-innboksen.",
+      "Velg mobil, nettbrett og/eller datamaskin under <strong>Show on</strong>. Alle tre er valgt fra starten; fjern alle avkrysningene for å skjule chatten overalt. Valget følger nettleserens bredde: mobil under 768 px, nettbrett 768–1023 px, datamaskin fra 1024 px. Forhåndsvisningen av utseendet forblir synlig."
     ],
     "figure": {
       "alt": "Designsiden for chat på nettsiden, med stegene til venstre og en levende forhåndsvisning av chatboblen og panelet til høyre.",

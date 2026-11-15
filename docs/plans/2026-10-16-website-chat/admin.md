@@ -70,6 +70,12 @@ pressed, and a line under it says "This is how it looks to a visitor."
 
 Rows in one `SettingsGroup`:
 
+- **Show on** — independent **Mobile**, **Tablet** and **Desktop** checkboxes.
+  All start checked. Clearing all three hides the installed chat everywhere;
+  the design preview stays visible. The website's viewport width decides
+  the group, including after a resize or rotation
+  ([widget behaviour](widget.md#what-it-looks-like)).
+
 - **Colour** — `ColourField`. "Used for the bubble, the send button and
   the visitor's messages."
 - **Icon** — six marks in a `radiogroup` (each drawn as the widget draws
