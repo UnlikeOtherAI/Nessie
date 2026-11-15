@@ -230,6 +230,18 @@ button.chip { display: inline-flex; align-items: center; gap: 5px; min-height: 2
 .field-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 code { flex: 1; min-width: 220px; min-height: 38px; padding: 9px 12px; border-radius: 10px; background: var(--soft);
   font: 12px/1.6 ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+#connection .setting-row { padding: 4px 0 0; border: 0; }
+.pairing { display: flex; align-items: center; gap: 26px; margin: 4px 0 22px; padding: 22px; }
+/* The code stays dark on light in both themes so phone cameras read it. */
+.qr { flex: none; width: 184px; height: 184px; border-radius: 10px; stroke: none; shape-rendering: crispEdges; }
+.qr-light { fill: #fff; }
+.qr-dark { fill: #000; }
+.pairing-text { display: grid; gap: 8px; min-width: 0; }
+.pairing-text .actions { margin-top: 6px; }
+.pairing-code { font: 600 30px/1.2 ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; letter-spacing: 3px; }
+.fingerprint { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; color: var(--text); white-space: nowrap; }
+#phoneDevices .word-row { padding: 12px 10px 12px 16px; }
+#phoneNoDevices { margin-top: 10px; }
 #token:empty::before { content: '••••••••••••••••••••••••'; color: var(--muted); letter-spacing: 1px; }
 
 .notice { padding: 11px 14px; margin-bottom: 20px; border-radius: 10px; font-size: 13px; }
@@ -294,6 +306,7 @@ body.bar { background: transparent; color: #fff; overflow: hidden; }
   .list-heading { flex-wrap: wrap; gap: 8px; }
   .search { width: 100%; }
   .setting-row { flex-wrap: wrap; gap: 12px; }
+  .pairing { flex-direction: column; align-items: flex-start; }
   .transcript { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; padding: 14px 13px; }
   .row-mark { display: none; }
 }

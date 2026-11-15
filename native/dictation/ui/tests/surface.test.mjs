@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = ['app.js', 'library.js'].map(name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')).join('\n')
+const source = ['app.js', 'library.js', 'phone.js'].map(name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')).join('\n')
 const translations = JSON.parse(readFileSync(new URL('../strings.json', import.meta.url), 'utf8'))
 class Element {
   constructor() {
