@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Configurare la fatturazione",
+    "text": [
+      "Apri Crediti e fatturazione nel menu di amministrazione o segui l’avviso di accesso. Il proprietario dell’organizzazione o un responsabile della fatturazione sceglie la regione, verifica il piano standard e aggiunge una carta."
+    ]
+  },
+  "seats": {
+    "title": "Posti e inviti",
+    "text": [
+      "Le nuove organizzazioni e quelle che passano da gratis a pagamento ricevono 14 giorni di posti gratuiti per i membri attuali. Invitare una nuova persona termina il periodo gratuito: tutti i posti, incluso quello nuovo, devono essere pagati prima dell’invio. Con un piano a pagamento, il nuovo posto viene addebitato quando invii l’invito. Dopo aver pagato un invito trattenuto, invialo di nuovo. Accettarlo non comporta un secondo addebito."
+    ]
+  },
+  "credits": {
+    "title": "Utilizzo prepagato",
+    "text": [
+      "Acquista crediti prima di usare l’IA, la ricerca e gli altri servizi pagati da Nessie. Una carta salvata e i posti gratuiti non includono crediti. Senza crediti non inizia nessun nuovo lavoro a pagamento. Aggiungere crediti non lo riprova automaticamente. I numeri di telefono richiedono un abbonamento a pagamento separato. I browser fatturati sul tuo account e i modelli locali mantengono il proprio finanziamento separato."
+    ]
+  },
+  "recovery": {
+    "title": "Ripristinare l’accesso",
+    "text": [
+      "Quando serve un intervento, all’accesso si apre un avviso. Chiudilo e un promemoria resta sotto la barra superiore. I responsabili della fatturazione vedono dettagli e scadenze dei pagamenti; agli altri membri viene chiesto di contattare l’amministratore dell’organizzazione. Dopo la scadenza, nessuno nell’organizzazione può usare Nessie finché i posti non sono pagati. Crediti e fatturazione ed Esci restano disponibili. Completa il pagamento, verifica di nuovo, poi ripeti l’azione originale."
+    ]
+  }
+}

@@ -216,6 +216,11 @@
       "navLabel": "Herunterladen",
       "title": "Nessie herunterladen",
       "summary": "Die Nessie-App für Mac und Windows sowie Nessie Computer, mit dem Ihre Agenten auf einem Computer Ihrer Wahl arbeiten können."
+    },
+    "billingGuide": {
+      "navLabel": "Guthaben und Abrechnung",
+      "title": "Guthaben und Abrechnung",
+      "summary": "Zahlungen einrichten, Personen einladen und Zugriff wiederherstellen."
     }
   }
 }
