@@ -209,3 +209,13 @@ gates establish adapter/renderer behavior; CUA synthetic key presses on dictator
 did not produce a global callback, so physical shortcut delivery still needs
 qualification. The OS microphone permission prompt remains inaccessible to CUA
 and was not bypassed.
+
+### iOS background keyboard recording
+
+The explicit five-minute keyboard microphone uses native audio ownership and
+`UIBackgroundModes=audio`; host UI backgrounding does not cancel it. Activate it
+in Keyboard setup with the local model ready, return to your field, and use
+Record/Finish/Cancel on the keyboard. Stop the microphone from either surface.
+See [the iOS keyboard contract](ios-dictation-keyboard.md) for idle-sample disposal,
+corrected-core completion, cancellation fencing, expiry and qualification limits.
+The existing foreground recorder and Android lifecycle are unchanged.

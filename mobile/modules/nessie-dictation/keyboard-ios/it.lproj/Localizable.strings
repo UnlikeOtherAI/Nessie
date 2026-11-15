@@ -17,3 +17,10 @@
 "space" = "Spazio";
 "return" = "A capo";
 "hide" = "Nascondi tastiera";
+"sessionEnd" = "Disattiva microfono";
+"sessionIdle" = "Microfono attivo · {seconds} s rimasti. Torna al campo di testo.";
+"sessionRecord" = "Registra";
+"sessionFinish" = "Fine";
+"sessionRecording" = "Microfono attivo · registrazione";
+"sessionProcessing" = "Riconoscimento su questo dispositivo…";
+"sessionFailed" = "Impossibile riconoscere la voce. Registra di nuovo.";

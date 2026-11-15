@@ -1,6 +1,6 @@
-import { DeviceEventEmitter } from 'react-native'
+import { DeviceEventEmitter, Platform } from 'react-native'
 import { DictationRecognition } from './dictation-recognition'
-import { dictationCore } from '../../modules/nessie-dictation'
+import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
 import { createDownloadResumable } from 'expo-file-system/legacy'
@@ -110,6 +110,38 @@ const download = async () => {
   } catch { fail() }
 }
 
+// Module lifetime: closing the host UI must not disconnect a native keyboard recording.
+let keyboardInference = false
+if (Platform.OS === 'ios') dictationMicrophone.addListener('keyboardAudio', ({ id, audioBase64 }) => {
+  const transcribe = async () => {
+    if (keyboardInference || !status.enabled || !engine) throw new Error('not_ready')
+    keyboardInference = true
+    try {
+      const bytes = toByteArray(audioBase64)
+      if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+      const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
+      const result = await engine.transcribeSamples(samples, 16000)
+      // The native owner validates expiry/cancellation and completes through the shared core.
+      await dictationMicrophone.keyboardTranscribed(id, result.text, false)
+    } finally { keyboardInference = false }
+  }
+  void transcribe().catch(() => dictationMicrophone.keyboardTranscribed(id, '', true)).catch(() => undefined)
+})
+let keyboardActivation = 0
+export const stopKeyboardSession = async () => {
+  keyboardActivation += 1
+  await dictationMicrophone.keyboardSessionStop()
+}
+export const startKeyboardSession = async () => {
+  const activation = ++keyboardActivation
+  initialization ??= initialize()
+  await initialization
+  if (activation !== keyboardActivation) return
+  if (!status.enabled || !engine || keyboardInference) throw new Error('not_ready')
+  await dictationMicrophone.keyboardSessionStart()
+}
+
 /** Module lifetime, outside the WebView and every popup/component. */
 export const localDictation = async (request: DictationRequest): Promise<unknown> => {
   if (request.action === 'open') { DeviceEventEmitter.emit('nessie:open-dictation'); return {} }
@@ -128,7 +160,7 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
   } else if (request.action === 'transcribe') {
-    if (!status.enabled || !engine) throw new Error('not_ready')
+    if (!status.enabled || !engine || keyboardInference) throw new Error('not_ready')
     const audio = request.audioBase64
     if (!audio || audio.length > 2_346_668) throw new Error('audio')
     const bytes = toByteArray(audio)

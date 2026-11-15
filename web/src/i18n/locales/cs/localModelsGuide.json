@@ -211,7 +211,8 @@
       "Diktování spustíte klepnutím na mikrofon. Zavření okna nezastaví stahování, dokud je Nessie otevřená. Na Macu a Windows spustí volba Sdílet s dalšími aplikacemi místní přepisovací službu. Do druhé aplikace zadejte adresu a přístupový klíč z karty Hlas a zvuk. Služba se zastaví po ukončení Nessie.",
       "Otevřete diktování a historii, kde můžete nahrávat nebo kopírovat uložené přepisy. Na telefonu postupujte podle nastavení klávesnice. Na zařízeních Apple se historie synchronizuje přes iCloud, pokud je dostupný; aplikace ukazuje stav. Synchronizuje se i mazání. Zvuk se nikdy nesynchronizuje.",
       "Na počítači otevřete okno diktování z karty Hlas a zvuk. V historii můžete hledat a kliknutím přepis zkopírovat. Nastavení v postranním panelu umožňuje změnit zkratku, ukládání historie a sdílení s dalšími aplikacemi.",
-      "Na iOS přidejte Nessie Dictation v Nastavení → Obecné → Klávesnice → Klávesnice a povolte plný přístup pro místní přenos textu. Nahrajte diktát v Nessie, vraťte se a do dvou minut klepněte na text, i když je historie vypnutá. Nic se automaticky nekopíruje. Psát lze bez plného přístupu; pole pro hesla používají klávesnici Apple."
+      "Na iOS přidejte Nessie Dictation v Nastavení → Obecné → Klávesnice → Klávesnice a povolte plný přístup pro místní přenos textu. Nahrajte diktát v Nessie, vraťte se a do dvou minut klepněte na text, i když je historie vypnutá. Nic se automaticky nekopíruje. Psát lze bez plného přístupu; pole pro hesla používají klávesnici Apple.",
+      "Chcete-li diktovat bez opakovaného otevírání Nessie, zapněte v nastavení klávesnice mikrofon na pět minut a vraťte se do textového pole. Nahrávejte, dokončujte a rušte diktování na klávesnici. Mikrofon vypnete na obou obrazovkách. Zvuk mezi diktováním se zahazuje; vypršení času, přerušení nebo zamknutí obrazovky mikrofon vypne."
     ]
   },
   "article": {

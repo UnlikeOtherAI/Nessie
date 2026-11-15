@@ -17,3 +17,10 @@
 "space" = "Leerzeichen";
 "return" = "Zeilenumbruch";
 "hide" = "Tastatur ausblenden";
+"sessionEnd" = "Mikrofon ausschalten";
+"sessionIdle" = "Mikrofon an · noch {seconds} s. Kehre zum Textfeld zurück.";
+"sessionRecord" = "Aufnehmen";
+"sessionFinish" = "Fertig";
+"sessionRecording" = "Mikrofon an · Aufnahme läuft";
+"sessionProcessing" = "Erkennung auf diesem Gerät…";
+"sessionFailed" = "Sprache konnte nicht erkannt werden. Nimm erneut auf.";

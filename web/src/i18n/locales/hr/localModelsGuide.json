@@ -211,7 +211,8 @@
       "Dodirnite mikrofon za diktiranje. Preuzimanje se nastavlja nakon zatvaranja prozora dok je Nessie otvoren. Na Macu i Windowsu možete dopustiti drugim aplikacijama pristup lokalnoj usluzi pomoću pristupnog ključa; usluga se zaustavlja kada zatvorite Nessie.",
       "Otvorite diktiranje i povijest da biste snimali ili kopirali spremljeni tekst. Na telefonu slijedite postavljanje tipkovnice. Na Apple uređajima povijest se sinkronizira putem iClouda kada je dostupan; aplikacija prikazuje status. Sinkroniziraju se i brisanja. Zvuk se nikada ne sinkronizira.",
       "Na računalu otvorite prozor za diktiranje iz odjeljka Glas i zvuk. Pretražite povijest i kliknite prijepis da biste ga kopirali. U postavkama na bočnoj traci promijenite prečac, čuvanje povijesti ili dijeljenje s drugim aplikacijama.",
-      "Na iOS-u dodajte Nessie Dictation u Postavke → Općenito → Tipkovnica → Tipkovnice i dopustite puni pristup za lokalni prijenos teksta. Snimite u Nessie, vratite se i dodirnite tekst u roku od dvije minute, čak i bez povijesti. Ništa se ne kopira automatski. Pisanje radi bez punog pristupa; polja za lozinke koriste Appleovu tipkovnicu."
+      "Na iOS-u dodajte Nessie Dictation u Postavke → Općenito → Tipkovnica → Tipkovnice i dopustite puni pristup za lokalni prijenos teksta. Snimite u Nessie, vratite se i dodirnite tekst u roku od dvije minute, čak i bez povijesti. Ništa se ne kopira automatski. Pisanje radi bez punog pristupa; polja za lozinke koriste Appleovu tipkovnicu.",
+      "Za diktiranje bez ponovnog otvaranja Nessie uključite mikrofon na pet minuta u postavljanju tipkovnice i vratite se u tekstno polje. Snimajte, završavajte i otkazujte na tipkovnici. Isključite mikrofon na bilo kojem zaslonu. Zvuk između diktiranja odbacuje se; istek vremena, prekidi i zaključavanje zaslona zaustavljaju mikrofon."
     ]
   },
   "article": {
