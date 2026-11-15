@@ -89,6 +89,8 @@ try {
         await dialog.waitFor({ state: 'hidden' })
         const banner = page.getByRole('status').filter({ has: page.getByRole('button', { name: 'Check again', exact: true }) })
         await banner.waitFor()
+        assert.ok((await banner.boundingBox()).height <= (viewport.width < 1024 ? 280 : 200),
+          'The persistent reminder leaves room for the page')
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-banner.png`) })
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         // The next login/entry must not inherit dismissal from a previous document.

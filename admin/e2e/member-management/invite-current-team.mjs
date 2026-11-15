@@ -81,6 +81,7 @@ try {
         await page.getByRole('button', { name: 'Invite people', exact: true }).click()
         const dialog = page.getByRole('dialog')
         const email = 'seat-limit@example.test'
+        if (otherTeam) await dialog.getByRole('tab', { name: 'Invite by email', exact: true }).click()
         await dialog.locator('#invite-email').fill(email)
         await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
         const title = !manageBilling ? 'This invitation wasn’t sent' : reason === 'payment' ? 'Complete the seat payment' : 'All seats are in use'
