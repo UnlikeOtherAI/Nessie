@@ -55,6 +55,8 @@ try {
     assert.equal(await body.locator('img').count(), 1)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'reader fits the viewport')
     await page.screenshot({ path: resolve(evidence, `native-read-${width}.png`), fullPage: true })
+    const downloadTarget = await page.getByRole('button', { name: 'Download original', exact: true }).boundingBox()
+    assert.ok(downloadTarget.height >= 44, 'original download has a 44px touch target')
     const downloadEvent = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Download original', exact: true }).click()
     const download = await downloadEvent
