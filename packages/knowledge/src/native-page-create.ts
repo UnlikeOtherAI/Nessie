@@ -42,7 +42,9 @@ export const createPageInTransaction = async (
       select: { organizationId: true, filename: true, mime: true } })
     if (attachment?.organizationId === input.organizationId && isDocxAttachment(attachment)) {
       if (!options.readMarkdownAttachment) throw new KnowledgeConflictError('Word import requires a FileService reader')
-      const imported = await importDocxAttachment(options.readMarkdownAttachment, input.attachmentId, input.organizationId)
+      const imported = await importDocxAttachment(
+        options.readMarkdownAttachment, input.attachmentId, input.organizationId,
+      )
       input = { ...input, kind: 'document', body: imported.body,
         metadata: { ...input.metadata, docxImport: true, docxOriginalFilename: attachment.filename } }
     }

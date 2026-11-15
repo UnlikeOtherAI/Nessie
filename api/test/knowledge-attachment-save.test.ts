@@ -8,6 +8,7 @@ import test, { type TestContext } from 'node:test'
 import { createFileService, attributionFromActorContext, collectStream, type FileService } from '@nessie/runtime'
 import { getStorage } from '@nessie/runtime'
 import { registerKnowledgeAttachmentSaveRoutes } from '../src/routes/knowledge-attachment-save.js'
+import { makeDocx } from '../../packages/knowledge/test/docx-import-fixture.js'
 import { seedKnowledgeCreation } from './support/knowledge-creation-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -35,9 +36,9 @@ const setup = async (t: TestContext, mutateFiles?: (files: FileService) => FileS
   } }
   registerKnowledgeAttachmentSaveRoutes(app, { prisma, fileService, knowledgeProvider: fixture.provider,
     requireActorContext: () => actor } as unknown as Parameters<typeof registerKnowledgeAttachmentSaveRoutes>[1])
-  const upload = async (filename = 'pasted-text.txt', mime = 'text/plain', text = 'the source file') => {
+  const upload = async (filename = 'pasted-text.txt', mime = 'text/plain', text: string | Buffer = 'the source file') => {
     const stored = await files.store({ organizationId: org.id, uploaderId: user.id, filename, mime,
-      messageId: message.id, body: Readable.from(Buffer.from(text)), attribution: attributionFromActorContext(actor) })
+      messageId: message.id, body: Readable.from(typeof text === 'string' ? Buffer.from(text) : text), attribution: attributionFromActorContext(actor) })
     return stored.attachment
   }
   const save = (id: string, payload: Record<string, unknown>) => app.inject({ method: 'POST',
@@ -174,5 +175,28 @@ dbTest('Markdown copies preserve BOM bytes, the exact source hash and their rend
   assert.equal(page!.latestVersion!.sourceContentHash, createHash('sha256').update(bytes).digest('hex'))
   const copied = await f.files.openStream(page!.latestVersion!.attachmentId!, f.org.id)
   assert.deepEqual(await collectStream(copied!.stream), bytes)
+  f.markSuccessful()
+})
+
+dbTest('saving a chat Word file imports one editable document and retains its independent original', async t => {
+  const f = await setup(t)
+  const bytes = await makeDocx()
+  const source = await f.upload('Plan.docx',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document', bytes)
+  const key = randomUUID()
+  const result = await f.save(source.id, { spaceId: f.space.id, key })
+  assert.equal(result.statusCode, 201, result.body)
+  const page = await f.provider.getPage(f.org.id, result.json().data.pageId)
+  assert.equal(page?.kind, 'document')
+  assert.match(page!.latestVersion!.body!, /<h1>Project plan<\/h1>/)
+  assert.match(page!.latestVersion!.body!, /data:image\/png;base64,/)
+  assert.notEqual(page!.latestVersion!.attachmentId, source.id)
+  const original = await f.files.openStream(page!.latestVersion!.attachmentId!, f.org.id)
+  assert.deepEqual(await collectStream(original!.stream), bytes)
+  assert.equal((await f.save(source.id, { spaceId: f.space.id, key })).statusCode, 201)
+  assert.equal(f.copies(), 1, 'retry uses the existing imported document')
+  const sourceRow = await f.prisma.attachment.findUniqueOrThrow({ where: { id: source.id } })
+  assert.equal(sourceRow.messageId, f.message.id)
+  assert.equal(sourceRow.knowledgePageId, null)
   f.markSuccessful()
 })

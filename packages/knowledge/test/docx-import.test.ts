@@ -31,3 +31,12 @@ test('DOCX classification uses structural file metadata', () => {
   assert.equal(isDocxAttachment({ filename: 'Report.DOCX', mime: 'application/octet-stream' }), true)
   assert.equal(isDocxAttachment({ filename: 'Report.doc', mime: 'application/msword' }), false)
 })
+
+test('Mammoth image failures reject the whole import rather than silently dropping images', async () => {
+  const unsupported = await makeDocx('', 'image/svg+xml', Buffer.from('<svg/>'))
+  await assert.rejects(importDocxAttachment(async () => Readable.from(unsupported), 'a', 'o'),
+    /content that could not be imported/)
+  const oversized = await makeDocx('', 'image/png', Buffer.alloc(5 * 1024 * 1024, 1))
+  await assert.rejects(importDocxAttachment(async () => Readable.from(oversized), 'a', 'o'),
+    /content that could not be imported/)
+})
