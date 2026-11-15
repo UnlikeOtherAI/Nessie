@@ -211,7 +211,8 @@
       "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsuvõtmega; teenus peatub Nessie sulgemisel.",
       "Avage dikteerimine ja ajalugu, et salvestada või kopeerida salvestatud teksti. Telefonis järgige klaviatuuri seadistust. Apple’i seadmetes sünkroonitakse ajalugu iCloudi kaudu, kui see on saadaval; rakendus näitab olekut. Sünkroonitakse ka kustutamised. Heli ei sünkroonita kunagi.",
       "Arvutis avage dikteerimisaken vahekaardilt Hääl ja heli. Saate ajaloost otsida ja teksti kopeerimiseks transkriptsioonil klõpsata. Külgriba seadetest saate muuta kiirklahvi, ajaloo salvestamist või jagamist teiste rakendustega.",
-      "iOS-is lisage Nessie Dictation menüüs Seaded → Üldine → Klaviatuur → Klaviatuurid ja lubage teksti kohalikuks edastamiseks täielik juurdepääs. Salvestage Nessies, naaske ja puudutage teksti kahe minuti jooksul, ka väljalülitatud ajalooga. Midagi ei kopeerita automaatselt. Tippimine töötab täieliku juurdepääsuta; parooliväljad kasutavad Apple’i klaviatuuri."
+      "iOS-is lisage Nessie Dictation menüüs Seaded → Üldine → Klaviatuur → Klaviatuurid ja lubage teksti kohalikuks edastamiseks täielik juurdepääs. Salvestage Nessies, naaske ja puudutage teksti kahe minuti jooksul, ka väljalülitatud ajalooga. Midagi ei kopeerita automaatselt. Tippimine töötab täieliku juurdepääsuta; parooliväljad kasutavad Apple’i klaviatuuri.",
+      "Nessie korduva avamiseta dikteerimiseks lülita klaviatuuri seadistuses mikrofon viieks minutiks sisse ja naase tekstiväljale. Salvesta, lõpeta ja tühista klaviatuuril. Mikrofoni saad välja lülitada mõlemalt kuvalt. Dikteerimiste vaheline heli visatakse ära; aja lõppemine, katkestused ja ekraani lukustamine peatavad mikrofoni."
     ]
   },
   "article": {

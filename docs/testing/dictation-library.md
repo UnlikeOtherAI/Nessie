@@ -80,18 +80,34 @@ include CloudDocuments/container entitlements in its provisioning profile.
 Adding entitlement files alone does **not** establish live iCloud capability.
 Developer ID distribution must carry its matching profile; do not substitute
 an ad-hoc signature or claim two-device sync from an unsigned simulator build.
+Mac bundle hooks validate the profile's app, team, expiry, distribution status,
+shared container, CloudDocuments service and production environment before
+embedding it. Direct Nessie uses `NESSIE_DESKTOP_ICLOUD_PROFILE`; standalone
+Dictation uses `NESSIE_DICTATION_ICLOUD_PROFILE`; the Mac App Store build keeps
+`NESSIE_DESKTOP_APPSTORE_PROFILE`. All require the configured team's matching
+`APPLE_SIGNING_IDENTITY` and `NESSIE_DESKTOP_SIGNING_TEAM_ID`. Keep source
+profiles outside generated bundle files. Cargo checks do not require a profile.
+
+On dictator, the existing Nessie App ID has no iCloud capability and the
+standalone/direct App IDs have not been registered. The existing App Store
+Connect key can read those records, but Xcode automatic provisioning rejected
+authentication. No shared-container profile or two-device acceptance is claimed.
 
 ## Verification still required
 
 - Final integrated Windows and Mac native checks, real microphone note stop,
   discard, disable and recovery, and physical global shortcut delivery.
-- Windows transcribe.cpp inference and desktop model switching/removal through
-  the actual window. The Mac standalone binding recognized the public sample
+- Desktop model switching/removal through the actual window. Windows recognized
+  the public sample in 228 ms and passed the local API's authentication and
+  Origin/Host checks on Maxis at verification revision `f144cb71ba`.
+  The Mac standalone binding recognized the public sample
   in 518 ms, with a 5,784 ms load, before integration.
 - Two provisioned Apple apps on the same Apple account: create offline,
   reconnect, see both records, delete offline, replay an old live record,
   restart and confirm deletion persists. Check signed-out and account change.
-- Final mobile build including the new core source units and keyboard sources.
+- Physical iOS background capture and keyboard insertion. The integrated iOS
+  source passed a Release host/extension build on dictator and capture tests
+  on Maxis; the iPhone 16 Pro Max simulator reports unsupported model eligibility.
 - Rendered flows, localized product documentation and final Sol review.
 
 Core CTest covers retained history/session invalidation, Notes/Dictionary CRUD,

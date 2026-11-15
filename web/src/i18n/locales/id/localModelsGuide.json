@@ -211,7 +211,8 @@
       "Ketuk mikrofon untuk mendikte. Unduhan terus berjalan setelah jendela ditutup selama Nessie masih terbuka. Di Mac dan Windows, Anda dapat mengizinkan aplikasi lain memakai layanan lokal dengan kunci akses; layanan berhenti saat Anda menutup Nessie.",
       "Buka dikte dan riwayat untuk merekam atau menyalin teks tersimpan. Di ponsel, ikuti pengaturan papan ketik. Di perangkat Apple, riwayat disinkronkan melalui iCloud jika tersedia; aplikasi menampilkan statusnya. Penghapusan juga disinkronkan. Audio tidak pernah disinkronkan.",
       "Di komputer, buka jendela dikte dari Suara dan audio. Telusuri riwayat dan klik transkrip untuk menyalinnya. Buka pengaturan di bilah samping untuk mengubah pintasan, penyimpanan riwayat, atau berbagi dengan aplikasi lain.",
-      "Di iOS, tambahkan Nessie Dictation di Pengaturan → Umum → Papan Ketik → Papan Ketik dan izinkan akses penuh untuk transfer teks lokal. Rekam di Nessie, kembali dan ketuk teks dalam dua menit, meskipun riwayat nonaktif. Tidak ada yang disalin otomatis. Mengetik tetap berfungsi tanpa akses penuh; kolom kata sandi memakai papan ketik Apple."
+      "Di iOS, tambahkan Nessie Dictation di Pengaturan → Umum → Papan Ketik → Papan Ketik dan izinkan akses penuh untuk transfer teks lokal. Rekam di Nessie, kembali dan ketuk teks dalam dua menit, meskipun riwayat nonaktif. Tidak ada yang disalin otomatis. Mengetik tetap berfungsi tanpa akses penuh; kolom kata sandi memakai papan ketik Apple.",
+      "Untuk mendikte tanpa membuka Nessie setiap kali, aktifkan mikrofon papan ketik selama lima menit di pengaturan papan ketik, lalu kembali ke kolom teks. Rekam, selesaikan, dan batalkan dari papan ketik. Matikan mikrofon dari salah satu layar. Audio di antara dikte langsung dibuang; batas waktu, interupsi, dan penguncian layar menghentikan mikrofon."
     ]
   },
   "article": {

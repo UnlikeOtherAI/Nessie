@@ -17,3 +17,10 @@
 "space" = "Mezera";
 "return" = "Nový řádek";
 "hide" = "Skrýt klávesnici";
+"sessionEnd" = "Vypnout mikrofon";
+"sessionIdle" = "Mikrofon zapnutý · zbývá {seconds} s. Vraťte se do textového pole.";
+"sessionRecord" = "Nahrávat";
+"sessionFinish" = "Dokončit";
+"sessionRecording" = "Mikrofon zapnutý · nahrávání";
+"sessionProcessing" = "Rozpoznávání na tomto zařízení…";
+"sessionFailed" = "Řeč se nepodařilo rozpoznat. Nahrajte ji znovu.";

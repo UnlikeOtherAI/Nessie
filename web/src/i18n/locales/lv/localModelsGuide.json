@@ -211,7 +211,8 @@
       "Pieskarieties mikrofonam, lai diktētu. Aizverot logu, lejupielāde turpinās, kamēr Nessie ir atvērta. Mac un Windows datoros varat ļaut citām lietotnēm izmantot lokālo pakalpojumu ar piekļuves atslēgu; pakalpojums apstājas, aizverot Nessie.",
       "Atveriet diktēšanu un vēsturi, lai ierakstītu vai kopētu saglabāto tekstu. Tālrunī izpildiet tastatūras iestatīšanas norādes. Apple ierīcēs vēsture tiek sinhronizēta ar iCloud, kad tas ir pieejams; lietotne rāda statusu. Tiek sinhronizēta arī dzēšana. Audio nekad netiek sinhronizēts.",
       "Datorā atveriet diktēšanas logu sadaļā Balss un audio. Meklējiet vēsturē un noklikšķiniet uz transkripcijas, lai to kopētu. Sānjoslas iestatījumos varat mainīt īsinājumtaustiņu, vēstures saglabāšanu vai kopīgošanu ar citām lietotnēm.",
-      "iOS pievienojiet Nessie Dictation sadaļā Iestatījumi → Vispārīgi → Tastatūra → Tastatūras un atļaujiet pilnu piekļuvi vietējai teksta pārsūtīšanai. Ierakstiet Nessie, atgriezieties un divu minūšu laikā pieskarieties tekstam arī ar izslēgtu vēsturi. Nekas netiek kopēts automātiski. Rakstīšana darbojas bez pilnas piekļuves; paroļu lauki izmanto Apple tastatūru."
+      "iOS pievienojiet Nessie Dictation sadaļā Iestatījumi → Vispārīgi → Tastatūra → Tastatūras un atļaujiet pilnu piekļuvi vietējai teksta pārsūtīšanai. Ierakstiet Nessie, atgriezieties un divu minūšu laikā pieskarieties tekstam arī ar izslēgtu vēsturi. Nekas netiek kopēts automātiski. Rakstīšana darbojas bez pilnas piekļuves; paroļu lauki izmanto Apple tastatūru.",
+      "Lai diktētu, katru reizi neatverot Nessie, tastatūras iestatīšanā ieslēdziet mikrofonu uz piecām minūtēm un atgriezieties teksta laukā. Ierakstiet, pabeidziet un atceliet tastatūrā. Mikrofonu var izslēgt abos ekrānos. Skaņa starp diktēšanām tiek atmesta; laika beigas, pārtraukumi un ekrāna bloķēšana aptur mikrofonu."
     ]
   },
   "article": {

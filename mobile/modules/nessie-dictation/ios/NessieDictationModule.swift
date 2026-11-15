@@ -4,6 +4,8 @@ import UIKit
 
 public class NessieDictationModule: Module {
     private var storage: NDStorage?
+    private var audioOwner: KeyboardAudioOwner?
+    private var collecting = true
     private var engine: AVAudioEngine?
     private var pcm = Data()
     private let lock = NSLock()
@@ -33,9 +35,26 @@ public class NessieDictationModule: Module {
         storage = value
         return value
     }
+    // Expo exports only flat definitions; this declarative registration must stay together.
+    // swiftlint:disable:next function_body_length
     public func definition() -> ModuleDefinition {
         Name("NessieDictation")
-        Events("recordingInterrupted")
+        Events("recordingInterrupted", "keyboardAudio", "keyboardSessionEnded")
+        AsyncFunction("keyboardSessionStart") { (promise: Promise) in
+            self.requestStart(promise, keyboard: true)
+        }.runOnQueue(.main)
+        AsyncFunction("keyboardSessionStop") {
+            if self.audioOwner?.active == true { self.audioOwner?.end() } else { self.cancel() }
+        }.runOnQueue(.main)
+        AsyncFunction("keyboardSessionStatus") { () -> String in
+            guard let value = try KeyboardHandoff.shared()?.audioSession() else { return "null" }
+            return String(data: try JSONEncoder().encode(value), encoding: .utf8) ?? "null"
+        }.runOnQueue(.main)
+        AsyncFunction("keyboardTranscribed") { (id: String, text: String, failed: Bool) in
+            do { try self.audioOwner?.complete(id, text: text, failed: failed) } catch {
+                self.audioOwner?.end(); throw error
+            }
+        }.runOnQueue(.main)
         AsyncFunction("keyboardPending") { () -> String? in
             try KeyboardHandoff.shared()?.current()?.id
         }.runOnQueue(.main)
@@ -68,6 +87,7 @@ public class NessieDictationModule: Module {
             self.requestStart(promise)
         }.runOnQueue(.main)
         AsyncFunction("stopRecording") { () -> String in
+            guard self.audioOwner?.active != true else { throw NSError(domain: "dictation.busy", code: 1) }
             self.captureGeneration &+= 1; self.starting = false
             self.stop()
             guard !self.interrupted else { throw NSError(domain: "dictation.interrupted", code: 1) }
@@ -77,16 +97,21 @@ public class NessieDictationModule: Module {
         }.runOnQueue(.main)
         AsyncFunction("cancelRecording") { self.cancel() }.runOnQueue(.main)
         OnCreate { self.observeAudio() }
-        OnAppEntersBackground { self.cancelOnMain() }
+        OnAppEntersBackground { if self.audioOwner?.active != true { self.cancelOnMain() } }
         OnDestroy {
-            self.cancelOnMain()
-            self.observers.forEach { NotificationCenter.default.removeObserver($0) }; self.observers = []
+            self.destroyOnMain()
         }
+    }
+    private func destroyOnMain() {
+        guard Thread.isMainThread else { DispatchQueue.main.sync { self.destroyOnMain() }; return }
+        audioOwner?.end(); cancel()
+        observers.forEach { NotificationCenter.default.removeObserver($0) }; observers = []
     }
     private func observeAudio() {
         let center = NotificationCenter.default
         for name in [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification,
-                     AVAudioSession.mediaServicesWereResetNotification] {
+                     AVAudioSession.mediaServicesWereResetNotification,
+                     UIApplication.protectedDataWillBecomeUnavailableNotification] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                 guard let self, self.engine != nil || self.starting else { return }
                 if name == AVAudioSession.routeChangeNotification {
@@ -100,12 +125,12 @@ public class NessieDictationModule: Module {
                     let kind = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
                     guard kind == AVAudioSession.InterruptionType.began.rawValue else { return }
                 }
-                self.interrupted = true; self.cancelOnMain()
+                self.interrupted = true; self.audioOwner?.end(); self.cancelOnMain()
                 self.sendEvent("recordingInterrupted", [:])
             })
         }
     }
-    private func requestStart(_ promise: Promise) {
+    private func requestStart(_ promise: Promise, keyboard: Bool = false) {
             guard !self.starting, self.engine == nil, UIApplication.shared.applicationState == .active else {
                 promise.reject("microphone", "Recording is unavailable"); return
             }
@@ -122,7 +147,11 @@ public class NessieDictationModule: Module {
                         promise.reject("cancelled", "Return to the app to record"); return
                     }
                     guard granted else { promise.reject("microphone", "Microphone permission required"); return }
-                    do { try self.start(); promise.resolve(nil) } catch {
+                    do {
+                        try self.start(keyboard: keyboard)
+                        if keyboard { try self.startKeyboardOwner() }
+                        promise.resolve(nil)
+                    } catch {
                         self.stop(); promise.reject("microphone", "Microphone unavailable")
                     }
                 }
@@ -132,11 +161,12 @@ public class NessieDictationModule: Module {
         if Thread.isMainThread { cancel() } else { DispatchQueue.main.sync { self.cancel() } }
     }
     private func cancel() {
+        guard audioOwner?.active != true else { return }
         if let id = keyboardSession { try? KeyboardHandoff.shared()?.cancel(id); keyboardSession = nil }
         captureGeneration &+= 1; starting = false
         stop(); lock.lock(); pcm.removeAll(); lock.unlock()
     }
-    private func start() throws {
+    private func start(keyboard: Bool = false) throws {
         guard engine == nil else { throw NSError(domain: "dictation.busy", code: 1) }
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .measurement)
@@ -149,7 +179,7 @@ public class NessieDictationModule: Module {
               let converter = AVAudioConverter(from: format, to: target) else {
             throw NSError(domain: "dictation.audio", code: 1)
         }
-        lock.lock(); pcm.removeAll(); lock.unlock()
+        lock.lock(); pcm.removeAll(); collecting = !keyboard; lock.unlock()
         input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16000 / format.sampleRate + 32)
             guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
@@ -161,15 +191,31 @@ public class NessieDictationModule: Module {
             }
             guard error == nil, let bytes = output.int16ChannelData?[0] else { return }
             self.lock.lock(); defer { self.lock.unlock() }
+            guard self.collecting else { return }
             let count = min(Int(output.frameLength) * 2, max(0, 55 * 16000 * 2 - self.pcm.count))
             self.pcm.append(UnsafeRawPointer(bytes).assumingMemoryBound(to: UInt8.self), count: count)
         }
         interrupted = false
         self.engine = engine
         try engine.start()
+        guard !keyboard else { return }
         let timer = DispatchWorkItem { [weak self] in self?.stop() }
         self.timer = timer
         DispatchQueue.main.asyncAfter(deadline: .now() + 55, execute: timer)
+    }
+    private func startKeyboardOwner() throws {
+        guard let store = KeyboardHandoff.shared() else { throw NSError(domain: "dictation.app-group", code: 1) }
+        let owner = KeyboardAudioOwner(store: store, core: { [unowned self] action, value, session in
+            guard let response = try self.database().request(action, value: value, session: session) else {
+                throw NSError(domain: "dictation.core", code: 1)
+            }
+            return response
+        }, capture: { [unowned self] collecting in
+            self.lock.lock(); defer { self.lock.unlock() }
+            let audio = self.pcm; self.pcm.removeAll(); self.collecting = collecting
+            return audio
+        }, release: { [unowned self] in self.stop() }, emit: { [unowned self] in self.sendEvent($0, $1) })
+        try owner.start(); audioOwner = owner
     }
     private func stop() {
         timer?.cancel(); timer = nil

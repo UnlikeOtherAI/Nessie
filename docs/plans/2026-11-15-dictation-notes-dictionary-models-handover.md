@@ -74,7 +74,9 @@ simulator, installed-device and public-download evidence distinct.
 
 Outstanding device gates include physical microphone/shortcut delivery,
 provisioned two-device iCloud replay and deletion, and Android HID enumeration
-and typing on a computer. The iOS keyboard branch is integrated; its background-session workflow remains
-unimplemented. Complete that workflow and the requested independent Sol review
-before the final PR. The product guide covers
+and typing on a computer. The iOS keyboard branch and its five-minute,
+user-activated background microphone session are integrated. The simulator
+cannot qualify that session because its model eligibility check fails; physical
+capture, recognition and insertion remain unverified. Complete the requested
+independent Sol review before the final PR. The product guide covers
 Notes, Dictionary, Models and history in every supported website language.

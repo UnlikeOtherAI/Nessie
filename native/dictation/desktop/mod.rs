@@ -271,6 +271,32 @@ pub fn action(
         _ => Err("request".into()),
     }
 }
+fn notify_mutation(action: &str, notify: impl FnOnce()) {
+    if matches!(
+        action,
+        "download"
+            | "enable"
+            | "service"
+            | "languages"
+            | "modelDownload"
+            | "modelUse"
+            | "modelRemove"
+            | "noteStart"
+            | "noteStop"
+            | "noteDiscard"
+            | "noteSave"
+            | "noteRemove"
+            | "dictionarySave"
+            | "dictionaryRemove"
+            | "shortcut"
+            | "clearHistory"
+            | "retainHistory"
+            | "record"
+            | "cancel"
+    ) {
+        notify();
+    }
+}
 #[tauri::command]
 pub async fn dictation_local(
     app: AppHandle,
@@ -301,7 +327,7 @@ pub async fn dictation_local(
     }
     tauri::async_runtime::spawn_blocking(move || {
         let model = app.state::<NativeDictation>().model(&app)?;
-        match action.as_str() {
+        let result = match action.as_str() {
             "status" => serde_json::to_value(model.status()).map_err(|_| "runtime".into()),
             "download" => serde_json::to_value(model.download()?).map_err(|_| "runtime".into()),
             "service" => serde_json::to_value(model.set_service(enabled.ok_or("request")?)?)
@@ -337,9 +363,7 @@ pub async fn dictation_local(
             }
             "notes" | "note" | "noteStart" | "noteStop" | "noteDiscard" | "noteSave"
             | "noteRemove" | "dictionary" | "dictionarySave" | "dictionaryRemove" => {
-                let result = notes::action(&app, &action, payload.unwrap_or(json!({})));
-                let _ = app.emit("dictation-updated", ());
-                result
+                notes::action(&app, &action, payload.unwrap_or(json!({})))
             }
             "shortcutCapture" => {
                 *app.state::<NativeDictation>()
@@ -348,12 +372,14 @@ pub async fn dictation_local(
                     .map_err(|_| "runtime")? = enabled.ok_or("request")?;
                 Ok(json!({}))
             }
-            _ => {
-                let result = self::action(&app, &action, enabled, shortcut);
-                let _ = app.emit("dictation-updated", ());
-                result
-            }
-        }
+            _ => self::action(&app, &action, enabled, shortcut),
+        };
+        // A refresh reads these same commands. Publishing a change on a read
+        // recursively refreshes every window and fills the Windows message queue.
+        notify_mutation(&action, || {
+            let _ = app.emit("dictation-updated", ());
+        });
+        result
     })
     .await
     .map_err(|_| "runtime")?
@@ -361,6 +387,35 @@ pub async fn dictation_local(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn refresh_reads_never_publish_another_refresh() {
+        let mut events = 0;
+        for action in [
+            "status",
+            "settings",
+            "history",
+            "models",
+            "notes",
+            "note",
+            "dictionary",
+            "token",
+            "copy",
+        ] {
+            notify_mutation(action, || events += 1);
+        }
+        assert_eq!(events, 0);
+        for action in [
+            "download",
+            "dictionarySave",
+            "clearHistory",
+            "noteStop",
+            "modelUse",
+            "enable",
+        ] {
+            notify_mutation(action, || events += 1);
+        }
+        assert_eq!(events, 6);
+    }
     #[test]
     fn shortcut_failure_survives_until_the_next_activation() {
         let state = NativeDictation::default();

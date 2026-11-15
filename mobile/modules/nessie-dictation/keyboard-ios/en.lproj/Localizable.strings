@@ -17,3 +17,10 @@
 "space" = "Space";
 "return" = "Return";
 "hide" = "Hide keyboard";
+"sessionEnd" = "Turn off microphone";
+"sessionIdle" = "Microphone on · {seconds}s left. Return to your text field.";
+"sessionRecord" = "Record";
+"sessionFinish" = "Finish";
+"sessionRecording" = "Microphone on · recording";
+"sessionProcessing" = "Recognising on this device…";
+"sessionFailed" = "Could not recognise speech. Record again.";

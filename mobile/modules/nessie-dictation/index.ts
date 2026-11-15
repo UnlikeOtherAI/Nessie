@@ -5,6 +5,12 @@ const native = requireNativeModule<{
   stopRecording(): Promise<string>
   cancelRecording(): Promise<void>
   copy(text: string): Promise<void>
+  keyboardSessionStart(): Promise<void>
+  keyboardSessionStop(): Promise<void>
+  keyboardSessionStatus(): Promise<string>
+  keyboardTranscribed(id: string, text: string, failed: boolean): Promise<void>
+  addListener(event: 'keyboardAudio', listener: (audio: { id: string; audioBase64: string }) => void): { remove(): void }
+  addListener(event: 'keyboardSessionEnded', listener: () => void): { remove(): void }
   addListener(event: 'recordingInterrupted', listener: () => void): { remove(): void }
   keyboardPending(): Promise<string | null>
   keyboardClaim(id: string): Promise<boolean>

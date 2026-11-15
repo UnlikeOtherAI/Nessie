@@ -15,6 +15,7 @@ module.exports = config => {
   })
   config = withInfoPlist(config, result => {
     result.modResults.NessieDictationAppGroup = group
+    result.modResults.UIBackgroundModes = [...new Set([...(result.modResults.UIBackgroundModes || []), 'audio'])]
     return result
   })
   return withXcodeProject(config, result => {

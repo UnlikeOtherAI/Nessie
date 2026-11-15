@@ -14,11 +14,14 @@ private struct DictationLaunch: View {
     }
 }
 
-/// Recognition and microphone access belong exclusively to the foreground app.
+/// The containing app owns the microphone, including during an explicit background session.
 final class DictationKeyboard: UIInputViewController {
     private let stack = UIStackView()
     private let message = UILabel()
     private let result = UIButton(type: .system)
+    private let audioAction = UIButton(type: .system)
+    private let endSession = UIButton(type: .system)
+    private var audio: KeyboardAudioSession?
     private let discard = UIButton(type: .system)
     private let keys = KeyboardKeys()
     private var refresh: Timer?
@@ -44,6 +47,15 @@ final class DictationKeyboard: UIInputViewController {
         message.adjustsFontForContentSizeCategory = true
         message.numberOfLines = 3; message.textAlignment = .center
         stack.addArrangedSubview(message)
+        for button in [audioAction, endSession] {
+            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+            button.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            stack.addArrangedSubview(button)
+        }
+        audioAction.addTarget(self, action: #selector(controlAudio), for: .touchUpInside)
+        endSession.setTitle(text("sessionEnd"), for: .normal)
+        endSession.addTarget(self, action: #selector(endAudio), for: .touchUpInside)
         result.titleLabel?.numberOfLines = 2
         result.titleLabel?.font = .preferredFont(forTextStyle: .body)
         result.titleLabel?.adjustsFontForContentSizeCategory = true
@@ -85,10 +97,11 @@ final class DictationKeyboard: UIInputViewController {
         } catch { message.text = text("unavailable"); return nil }
     }
     private func update() {
-        delivery = nil
+        delivery = nil; audio = nil
         if hasFullAccess {
             do {
                 delivery = try KeyboardHandoff.shared()?.current()
+                audio = try KeyboardHandoff.shared()?.audioSession()
                 message.text = text(delivery?.phase == "ready" ? "ready" : delivery?.phase == "empty" ? "empty"
                     : delivery == nil ? "handoff" : "waiting")
             } catch { message.text = text("unavailable") }
@@ -96,7 +109,20 @@ final class DictationKeyboard: UIInputViewController {
         result.isHidden = delivery?.phase != "ready"
         result.setTitle(delivery?.text, for: .normal)
         discard.isHidden = delivery == nil
-        host?.view.isHidden = delivery != nil
+        host?.view.isHidden = delivery != nil || audio != nil
+        audioAction.isHidden = audio == nil || delivery?.phase == "ready" || delivery?.phase == "empty"
+        endSession.isHidden = audio == nil
+        if let audio {
+            let phase = audio.phase
+            audioAction.isEnabled = audio.command == nil && phase != "processing"
+            audioAction.setTitle(text(phase == "recording" ? "sessionFinish" : "sessionRecord"), for: .normal)
+            if delivery?.phase != "ready" && delivery?.phase != "empty" {
+                let key = phase == "processing" ? "sessionProcessing" : phase == "recording" ? "sessionRecording"
+                    : phase == "failed" ? "sessionFailed" : "sessionIdle"
+                message.text = text(key).replacingOccurrences(of: "{seconds}", with:
+                    String(max(0, Int(audio.expires - Date().timeIntervalSince1970))))
+            }
+        }
     }
     @objc private func insertResult() {
         guard hasFullAccess, let id = delivery?.id else { update(); return }
@@ -108,8 +134,22 @@ final class DictationKeyboard: UIInputViewController {
             update()
         } catch { message.text = text("unavailable") }
     }
+    @objc private func controlAudio() {
+        guard hasFullAccess, let audio else { update(); return }
+        do {
+            try KeyboardHandoff.shared()?.command(audio.phase == "recording" ? "stop" : "start")
+            update()
+        } catch { message.text = text("unavailable") }
+    }
+    @objc private func endAudio() {
+        guard hasFullAccess else { update(); return }
+        do { try KeyboardHandoff.shared()?.command("end"); update() } catch { message.text = text("unavailable") }
+    }
     @objc private func cancel() {
         guard hasFullAccess, let id = delivery?.id else { update(); return }
-        do { try KeyboardHandoff.shared()?.cancel(id); update() } catch { message.text = text("unavailable") }
+        do {
+            if audio != nil { try KeyboardHandoff.shared()?.command("cancel") }
+            try KeyboardHandoff.shared()?.cancel(id); update()
+        } catch { message.text = text("unavailable") }
     }
 }

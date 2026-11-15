@@ -20,18 +20,46 @@ network request, typed-context collection or clipboard transfer is involved.
 Insertion never sends a message. The text proxy has no insertion acknowledgement;
 a call returning is not proof that a particular app accepted the text.
 
-The app records only in the foreground, for at most 55 seconds. Backgrounding,
-audio interruption and input-route changes cancel capture; no automatic resume
-occurs. Native interruption events clear the recording indicator immediately. Denied permission offers Open Settings and retry. A model must already
-be ready and enabled. A failed or cancelled recording cannot publish a late
-result. Silence produces no insertable text. Start and Stop callbacks are
-serialized against repeated taps. The same local recognizer serves both apps.
-The shared mobile `DictationRecognition` adapter invalidates pending admission
-and the admitted core token when the iOS screen closes or backgrounds. A late
-recognizer response then cannot complete into history or reach the keyboard.
-This suppresses completion; it does not claim to stop the engine's CPU work.
-The focused capture gate also exercises recognition cancellation before/after
-admission, serialization, engine failure and recovery.
+## Five-minute keyboard microphone
+
+In **Keyboard setup**, choose **Turn on keyboard microphone for 5 minutes**
+with the local model ready and enabled. Only this explicit foreground action can
+ask for microphone permission and activate the audio session. Return to your
+text field with system Back or the app switcher. **Record**, **Finish** and
+**Cancel dictation** now work on the keyboard without reopening Nessie. Tap the
+returned text to insert it once; further dictations use the same microphone
+session. **Turn off microphone** is available in both the app and keyboard.
+
+The host owns a real `AVAudioEngine` input tap and a `.record` audio session,
+with `UIBackgroundModes=audio`. No silent playback, private API or network
+recognition is used. The microphone remains active between dictations; those
+samples are immediately discarded. The app explains this before activation,
+shows the remaining time and stop control; the keyboard shows microphone,
+recording and recognition state. iOS also displays its system microphone
+indicator. There is no custom Live Activity or Dynamic Island widget.
+
+`KeyboardAudioOwner` lives with the native module, independently of React views.
+Its native timer polls session-bound commands in the protected App Group every
+200 ms. Commands cannot activate, renew or extend the session. A monotonic
+five-minute deadline stops the engine even if the wall clock changes. Each
+segment stops after 55 seconds; recognition has a 60-second deadline within the
+session. Idle audio is never retained. The module-lifetime local-model listener
+performs recognition; native code completes through the shared core and returns
+its corrected transcript. Completion is serialized with cancellation under the
+cross-process lock before history admission. The extension never loads C++.
+
+Backgrounding or closing the host screen preserves this explicitly activated
+session. Phone calls, input-route changes, media-service resets, screen locking,
+expiry and explicit Stop cancel pending work, invalidate the core token and
+release the microphone. Nothing resumes automatically. Host termination leaves
+no valid session after its three-second heartbeat expires. Reopen Nessie and
+activate again. Recognition failure allows a new recording; missing callbacks
+time out rather than leaving the keyboard stuck. Full Access revocation blocks
+keyboard commands; use the host stop control or wait for the bounded expiry.
+
+The ordinary app Record button remains a separate foreground-only flow and is
+disabled while the keyboard microphone is active. Permission/start callbacks
+are generation-guarded. Denial or interruption never grants background access.
 
 ## Privacy and lifetime
 
@@ -59,11 +87,18 @@ this local App Group exchange, not cloud recognition.
 Password fields and telephone pads use Apple's keyboard. An app can prohibit
 third-party keyboards entirely. Full Access does not override these restrictions.
 There is no supported universal automatic return to an arbitrary previous app.
-The foreground-only flow deliberately does not claim Wispr's background session,
-Dynamic Island or in-place recording behavior. No physical acceptance follows
+The bounded session supports in-place keyboard recording after host activation.
+It does not promise Wispr's automatic return or a custom Dynamic Island widget. No physical acceptance follows
 from simulator compilation or controlled transcript injection.
 
 Checked 15 November 2026:
+
+- [Apple recording category](https://developer.apple.com/documentation/avfaudio/avaudiosession/category-swift.struct/record)
+  permits continued recording with the audio background mode; interruptions still apply.
+- [App Review Guidelines 2.5.4](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
+  restrict background services to their intended purpose. This implementation uses real
+  microphone input for a person-enabled recording workflow; compilation does not establish
+  App Store approval or physical background eligibility.
 
 - [Wispr iPhone setup](https://docs.wisprflow.ai/articles/7453988911-set-up-the-flow-keyboard-on-iphone)
   describes keyboard setup, separate permissions, return variation and recovery.
@@ -105,7 +140,7 @@ revision, device and outcomes. Existing macOS microphone-prompt restrictions
 must not be bypassed. Keep screenshots outside the repository and distinguish
 controlled results from real speech recognition.
 
-## Simulator evidence, 15 November 2026
+## Historical foreground simulator evidence, 15 November 2026
 
 On dictator, reused **Fermentea iPhone 16 Pro Max**, iOS 26.5,
 `4EA6685F-8019-4BA7-81A9-3CD1E788627B`, through the single existing Device Hub.
@@ -145,3 +180,30 @@ network, persistence or account and does not change the production app.
 Compile the seed helper with `KeyboardHandoff.swift`; pass only this test
 installation's simulator App Group directory from `simctl get_app_container`.
 It refuses non-simulator paths and requires an outstanding keyboard request.
+
+## Background-session qualification
+
+Compile `KeyboardHandoff.swift`, `KeyboardAudioOwner.swift` and
+`tests/KeyboardAudioOwnerTests.swift` together with `swiftc`. The 18 deterministic
+checks exercise native segment control, corrected-core completion, cancellation
+before acknowledgement, single-use delivery, 55-second capture bounds, 60-second
+recognition failure recovery, monotonic session expiry, stale ownership, interruption
+and missing-host heartbeat. They use controlled audio/core callbacks and establish
+neither actual microphone capture nor iOS background scheduling.
+
+Physical qualification must activate the microphone from the host with a verified
+local model, return to another app, Record/Finish/insert twice, cancel during
+recognition, switch apps, interrupt audio, lock the screen, wait five minutes,
+and reopen after terminating the host. Repeat with retained history off and
+Full Access revoked. No simulator fixture may bypass model eligibility or the
+existing macOS microphone-prompt refusal. App Store approval is unverified.
+
+Current candidate on dictator: the normally signed Release simulator app and
+embedded keyboard build successfully (iOS 16.4 deployment-floor override for
+third-party Pods). The reused iPhone 16 Pro Max / iOS 26.5 simulator renders
+**Turn on keyboard microphone for 5 minutes**, the idle-audio explanation and
+preserved iCloud/Computer keyboard sections. It reports **This device does not
+meet the model requirements**, so activation is disabled. Actual background
+capture, live local recognition and new in-place insertion remain blocked here;
+no model eligibility or permission bypass was used. This is not physical acceptance.
+Screenshot: `/Users/dictator/Projects/artifacts/ios-dictation-keyboard-20261115/background-session-model-blocked.png`.
