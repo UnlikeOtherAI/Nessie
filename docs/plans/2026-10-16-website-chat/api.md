@@ -122,7 +122,12 @@ API-wide per-IP limit):
    `refusedAt` by one conditional update that matches only when the last
    stamp is over an hour old, so a page that keeps reloading cannot keep the
    row hot. A request with no usable `Origin` is refused and stamps nothing.
-4. An admitted page's answer carries `Access-Control-Allow-Origin: <its exact
+4. A widget whose **Show on your website** switch is off
+   (`limits.hiddenOnWebsites`) answers an allowed page on every public route
+   with `404 WIDGET_TURNED_OFF`, after the CORS headers so the page can read
+   it; nothing is stamped. Config is `no-store`, so the next page load shows
+   nothing, and an open page's widget removes itself at its next request.
+5. An admitted page's answer carries `Access-Control-Allow-Origin: <its exact
    origin>`, `Vary: Origin` and `Access-Control-Expose-Headers: Retry-After`,
    never `Access-Control-Allow-Credentials` (the widget sends no cookie).
    Every answer, admitted or not, is `Cache-Control: no-store`.

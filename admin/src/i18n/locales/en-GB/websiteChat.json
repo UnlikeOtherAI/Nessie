@@ -9,7 +9,8 @@
       "paused": "Automatic replies paused · turn them back on in step 4",
       "removed": "Removed",
       "refused": "Live on {{domain}} · a website was refused (step 4)",
-      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)"
+      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)",
+      "hidden": "Turned off · not shown on any website (step 5)"
     },
     "removedBody": "This website chat was removed. Its conversations stay in the Inbox.",
     "openInbox": "Open the Inbox",
@@ -196,7 +197,10 @@
     "rotateTitle": "Get a new key?",
     "rotateBody": "Pages with the old snippet stop showing the chat until you update them.",
     "rotateConfirm": "Get a new key",
-    "rotateError": "A new key couldn't be made. Try again."
+    "rotateError": "A new key couldn't be made. Try again.",
+    "shown": "Show on your website",
+    "shownHelp": "Turn it off to take the bubble off every website within a few minutes. Conversations stay in the Inbox.",
+    "shownOffHelp": "Off: no website shows the bubble. Pages that load now show nothing, and an open page loses it the next time it checks in. Turn it on to bring it back."
   },
   "remove": {
     "action": "Remove website chat",

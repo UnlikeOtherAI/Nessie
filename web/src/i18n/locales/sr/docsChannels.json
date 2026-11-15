@@ -34,7 +34,8 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
-      "Sve na stranici za dizajn čuva se dok to menjate. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor."
+      "Sve na stranici za dizajn čuva se dok to menjate. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
+      "Da biste uklonili balončić sa svog sajta, isključite <strong>Prikaži na sajtu</strong> pod <strong>Postavite ga na svoj sajt</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u inboxu."
     ],
     "figure": {
       "alt": "Stranica za dizajn razgovora na sajtu, sa koracima levo i živim pregledom balončića i panela razgovora desno.",

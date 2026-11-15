@@ -34,7 +34,8 @@
     ],
     "after": [
       "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",
-      "Kaikki suunnittelusivulla tekemäsi muutokset tallentuvat heti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin."
+      "Kaikki suunnittelusivulla tekemäsi muutokset tallentuvat heti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
+      "Kuplan poistamiseksi verkkosivultasi poista kohdassa <strong>Laita verkkosivullesi</strong> käytöstä <strong>Näytä verkkosivullasi</strong>. Kupla katoaa muutamassa minuutissa, ja sen keskustelut jäävät postilaatikkoon."
     ],
     "figure": {
       "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja chat-kuplan ja paneelin elävä esikatselu oikealla.",

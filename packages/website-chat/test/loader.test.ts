@@ -94,6 +94,7 @@ describe('the loader', () => {
     assert.equal(scope.NessieChat, undefined)
     assert.deepEqual(lines, ["Nessie chat did not load: this page's domain is not in the widget's allowed domains"])
     assert.equal(refusalLine(new Error('HTTP_404')), 'Nessie chat did not load: no widget has this key')
+    assert.equal(refusalLine(new Error('WIDGET_TURNED_OFF')), 'Nessie chat did not load: the chat is turned off in Nessie')
     assert.equal(refusalLine(new TypeError('Failed to fetch')), 'Nessie chat did not load: Failed to fetch')
   })
 

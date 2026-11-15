@@ -34,7 +34,8 @@
     ],
     "after": [
       "La página muestra <strong>En directo en …</strong> cuando el globo se carga en tu sitio. Los mensajes llegan a la bandeja de Clientes.",
-      "Todo lo de la página de diseño se guarda a medida que lo cambia. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat."
+      "Todo lo de la página de diseño se guarda a medida que lo cambia. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
+      "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada."
     ],
     "figure": {
       "alt": "La página de diseño del chat de la web, con los pasos a la izquierda y una vista previa en directo del globo y el panel del chat a la derecha.",

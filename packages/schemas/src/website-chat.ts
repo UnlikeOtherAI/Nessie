@@ -114,6 +114,12 @@ export const WebsiteChatLimitsSchema = z.object({
   autoRepliesPerDay: z.number().int().min(1).max(10000).default(200),
   /** Pauses the agent on this channel; people keep answering. */
   autoRepliesPaused: z.boolean().default(false),
+  /**
+   * Takes the bubble off every website: the public routes refuse with
+   * `WIDGET_TURNED_OFF`, a page that loads next shows nothing, and an open
+   * page removes the bubble at its next request. Conversations stay in the Inbox.
+   */
+  hiddenOnWebsites: z.boolean().default(false),
 }).strict()
 export type WebsiteChatLimits = z.infer<typeof WebsiteChatLimitsSchema>
 

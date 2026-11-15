@@ -28,6 +28,7 @@ export type LoaderDeps = {
 const reasons: Record<string, string> = {
   ORIGIN_NOT_ALLOWED: "this page's domain is not in the widget's allowed domains",
   HTTP_404: 'no widget has this key',
+  WIDGET_TURNED_OFF: 'the chat is turned off in Nessie',
 }
 
 export const refusalLine = (detail: unknown): string => {

@@ -34,7 +34,8 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> čim se balončić učita na vašoj stranici. Poruke stižu u sanduče Klijenata.",
-      "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kada prikazuje samo taj chat."
+      "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kada prikazuje samo taj chat.",
+      "Da biste uklonili balončić sa svoje web stranice, isključite <strong>Prikaži na svojoj web stranici</strong> u <strong>Postavite ga na svoju web stranicu</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u sandučetu."
     ],
     "figure": {
       "alt": "Stranica za dizajn chata na web stranici, s koracima lijevo i živim pregledom balončića i panela chata desno.",

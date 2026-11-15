@@ -34,7 +34,8 @@
     ],
     "after": [
       "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients.",
-      "Všetko na stránke dizajnu sa ukladá počas zmeny. Chat môžete neskôr zmeniť tak, že ho otvoríte v sekcii <strong>Kanály</strong> alebo stlačíte <strong>Nastavenia kanála</strong> v doručenej pošte, keď zobrazuje iba tento chat."
+      "Všetko na stránke dizajnu sa ukladá počas zmeny. Chat môžete neskôr zmeniť tak, že ho otvoríte v sekcii <strong>Kanály</strong> alebo stlačíte <strong>Nastavenia kanála</strong> v doručenej pošte, keď zobrazuje iba tento chat.",
+      "Ak chcete bublinu zo svojej webovej stránky odstrániť, vypnite v časti <strong>Umiestnite to na svoju webovú stránku</strong> prepínač <strong>Zobraziť na svojej stránke</strong>. Zmizne počas niekoľkých minút a jej konverzácie zostanú v schránke."
     ],
     "figure": {
       "alt": "Stránka návrhu chatu na webe, s krokmi vľavo a živým náhľadom bubliny a panela chatu vpravo.",

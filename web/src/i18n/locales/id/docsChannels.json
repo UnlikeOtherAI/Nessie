@@ -34,7 +34,8 @@
     ],
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
-      "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu."
+      "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
+      "Untuk menghapus gelembung dari situs web Anda, matikan <strong>Tampilkan di situs web Anda</strong> di <strong>Pasang di situs web Anda</strong>. Gelembung hilang dalam beberapa menit, dan percakapannya tetap ada di kotak masuk."
     ],
     "figure": {
       "alt": "Halaman desain obrolan situs web, dengan langkah-langkah di sisi kiri dan pratinjau langsung gelembung serta panel obrolan di sisi kanan.",

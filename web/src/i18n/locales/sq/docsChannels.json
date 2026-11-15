@@ -34,7 +34,8 @@
     ],
     "after": [
       "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve.",
-      "Gjithçka në faqen e dizajnit ruhet ndërsa e ndryshoni. Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë."
+      "Gjithçka në faqen e dizajnit ruhet ndërsa e ndryshoni. Për ta ndryshuar bisedën më vonë, hapeni nga <strong>Kanalet</strong>, ose shtypni <strong>Cilësimet e kanalit</strong> në inbox kur shfaq vetëm këtë bisedë.",
+      "Për ta hequr flluskën nga faqja juaj, çaktivizoni <strong>Shfaq në faqen tuaj</strong> te <strong>Vendoseni në faqen tuaj</strong>. Zhduket brenda pak minutash dhe bisedat e saj mbeten në kutinë hyrëse."
     ],
     "figure": {
       "alt": "Faqja e hartimit të bisedës së faqes, me hapat në të majtë dhe një pamje të drejtpërdrejtë të flluskës dhe panelit të bisedës në të djathtë.",
