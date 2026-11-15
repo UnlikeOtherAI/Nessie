@@ -1,1 +1,22 @@
-<resources><string name="nessie_keyboard">Nessie Dictation</string><string name="nessie_dictate">Dicter dans Nessie</string><string name="nessie_open">Ouvrez d’abord l’app et enregistrez une dictée.</string><string name="nessie_history_off">L’historique est désactivé. Enregistrez dans l’app, revenez au champ de texte et utilisez Coller. Le clavier ne conserve pas de transcription à toucher.</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nessie_keyboard">Nessie Dictation</string>
+  <string name="nessie_dictate">Dicter</string>
+  <string name="nessie_stop">Arrêter et insérer</string>
+  <string name="nessie_cancel">Annuler</string>
+  <string name="nessie_listening">À l’écoute. Touchez Arrêter et insérer quand vous avez fini.</string>
+  <string name="nessie_level">Niveau du micro</string>
+  <string name="nessie_transcribing">Transcription…</string>
+  <string name="nessie_setup">Configurer la dictée</string>
+  <string name="nessie_setup_hint">Téléchargez d’abord le modèle anglais et activez la dictée dans l’app Nessie.</string>
+  <string name="nessie_microphone">Autoriser le micro</string>
+  <string name="nessie_microphone_hint">Ouvrez l’app pour autoriser le micro. Un clavier ne peut pas le demander.</string>
+  <string name="nessie_microphone_busy">Le micro est déjà utilisé. Terminez l’autre enregistrement et réessayez.</string>
+  <string name="nessie_unavailable">La dictée n’est pas prête. Vérifiez le modèle dans l’app, puis réessayez.</string>
+  <string name="nessie_failed">La dictée n’a pas fonctionné. Réessayez.</string>
+  <string name="nessie_open">Ouvrez l’app une fois pour terminer la configuration de la dictée.</string>
+  <string name="nessie_history_off">L’historique est désactivé. Les dictées sont insérées mais pas conservées.</string>
+  <string name="nessie_space">Espace</string>
+  <string name="nessie_delete">Supprimer</string>
+  <string name="nessie_next_keyboard">Clavier suivant</string>
+</resources>

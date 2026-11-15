@@ -21,11 +21,14 @@ Non-ASCII bytes are never treated as word boundaries. Canonical spelling and
 aliases use one non-recursive pass; corrected text is returned and retained by
 the same completion operation. Desktop dictation, notes, mobile dictation and
 the local HTTP API share the correction path. Dictionary entries stay local.
+The Android keyboard completes through the same core session, so its in-place
+dictations are corrected and retained exactly like the app's.
 
 ## Desktop models
 
 Desktop now uses `transcribe-cpp` 0.4.2, with Metal on Apple hardware; phone
-recognition remains sherpa-onnx. The common catalogue comes from
+recognition remains sherpa-onnx; on Android the app and keyboard share one
+native engine. The common catalogue comes from
 `@handy-computer/models`, enriched with the qualified mobile variant. Both apps
 read `https://downloads.nessie.works/models/catalog/v1.json`. Generate the
 bundled offline copy with

@@ -7,7 +7,7 @@ import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
 import { downloadModelFiles, resumedBytes } from './dictation-download'
 import { fileStore, verifiedFile } from './dictation-download-store'
-import { createSTT, type SttEngine } from 'react-native-sherpa-onnx/stt'
+import { createDictationEngine, type DictationEngine } from './dictation-engine'
 import { toByteArray } from 'base64-js'
 import { bundledMobileModel, DICTATION_CATALOGUE_URL, fitsMemory, mobileModel, selectMobileModel } from './dictation-catalogue'
 import type { DictationRequest, DictationStatus } from '../../../native/dictation/contract'
@@ -26,7 +26,7 @@ let status: DictationStatus = {
   totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0),
   enabled: false, error: null, serviceUrl: null,
 }
-let engine: SttEngine | null = null
+let engine: DictationEngine | null = null
 let initialization: Promise<void> | null = null
 const recognition = new DictationRecognition(
   () => { status = { ...status, phase: 'error', error: 'recognition_timeout' } },
@@ -40,10 +40,7 @@ export const transcribeLocalDictation = (audio: string, signal: AbortSignal) =>
 
 const load = async () => {
   manifest.write(JSON.stringify({ ...model, runtime: 'sherpa-onnx', format: 'onnx' }))
-  engine = await createSTT({
-    modelPath: { type: 'file', path: directory.uri.replace(/^file:\/\//u, '') },
-    modelType: 'nemo_transducer', preferInt8: true, numThreads: 2, provider: 'cpu', debug: false,
-  })
+  engine = await createDictationEngine(directory.uri.replace(/^file:\/\//u, ''))
   installed.write('1')
   if (requested.exists) requested.delete()
   await dictationCore('ready', 'true')
@@ -67,8 +64,11 @@ const initialize = async () => {
   if (oldFlag.exists) { await dictationCore('enable', 'false'); oldFlag.delete() }
   status = { ...status, phase: 'checking' }
   try {
-    for (const entry of model.files) {
-      if (!await verifiedFile(new File(directory, entry.name), entry)) throw new Error('integrity')
+    // Android's shared native engine verifies every pinned file itself before loading.
+    if (Platform.OS !== 'android') {
+      for (const entry of model.files) {
+        if (!await verifiedFile(new File(directory, entry.name), entry)) throw new Error('integrity')
+      }
     }
     await load()
   } catch { fail() }
@@ -122,9 +122,7 @@ if (Platform.OS === 'ios') listenForKeyboardRecognition(dictationMicrophone, rec
   if (!status.enabled || !engine) throw new Error('not_ready')
   const bytes = toByteArray(audioBase64)
   if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
-  return (await engine.transcribeSamples(samples, 16000)).text
+  return engine.transcribe(audioBase64)
 }, (id, text, failed) => dictationMicrophone.keyboardTranscribed(id, text, failed))
 let keyboardActivation = 0
 export const stopKeyboardSession = async () => {
@@ -177,11 +175,7 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     const recognizer = engine
     const session = request.session
     if (!session) throw new Error('session')
-    const text = await recognition.run(`core:${session}`, async () => {
-      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-      const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
-      return (await recognizer.transcribeSamples(samples, 16000)).text
-    })
+    const text = await recognition.run(`core:${session}`, () => recognizer.transcribe(audio))
     return dictationCore('complete', text, session)
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))

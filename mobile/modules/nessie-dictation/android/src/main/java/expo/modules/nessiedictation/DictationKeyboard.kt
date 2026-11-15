@@ -1,56 +1,173 @@
 package expo.modules.nessiedictation
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
-import org.json.JSONObject
 import org.json.JSONArray
-import java.io.File
+import org.json.JSONObject
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
+/**
+ * Records and transcribes inside the keyboard with the shared engine and core,
+ * so each dictation reaches the same history the app shows. The keyboard
+ * cannot ask for the microphone; it opens the app for that and for setup.
+ */
 class DictationKeyboard : InputMethodService() {
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var executor: ExecutorService
+    private lateinit var dictation: KeyboardDictation
     private var surface: LinearLayout? = null
+    private var meter: ProgressBar? = null
+    private var notice: Int? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        executor = Executors.newSingleThreadExecutor()
+        dictation = KeyboardDictation(
+            capture = KeyboardRecorder(), sessions = CoreSessions(filesDir),
+            preload = { DictationEngine.load(filesDir) },
+            transcribe = { DictationEngine.transcribe(filesDir, it) },
+            background = { executor.execute(it) }, main = { handler.post(it) }, listener = events,
+        )
+    }
+
     override fun onCreateInputView(): View = LinearLayout(this).also {
-        it.orientation = LinearLayout.VERTICAL; surface = it; render()
+        it.orientation = LinearLayout.VERTICAL
+        val gutter = (8 * resources.displayMetrics.density).toInt()
+        it.setPadding(gutter, gutter, gutter, gutter)
+        // Edge-to-edge windows draw the navigation bar over the keyboard; keep the bottom row above it.
+        it.setOnApplyWindowInsetsListener { view, insets ->
+            val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+            } else @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+            view.setPadding(gutter, gutter, gutter, gutter + bottom)
+            insets
+        }
+        surface = it; render()
     }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
-        super.onStartInputView(info, restarting); render()
+        super.onStartInputView(info, restarting); notice = null; render()
     }
+
+    override fun onFinishInputView(finishingInput: Boolean) { dictation.cancel(); super.onFinishInputView(finishingInput) }
+
+    override fun onWindowHidden() { dictation.cancel(); super.onWindowHidden() }
+
+    override fun onDestroy() {
+        dictation.cancel(); executor.shutdown(); surface = null; meter = null
+        super.onDestroy()
+    }
+
+    private val events = object : KeyboardDictation.Listener {
+        override fun phase(phase: KeyboardDictation.Phase) { if (phase != KeyboardDictation.Phase.IDLE) notice = null; render() }
+
+        override fun level(level: Float) { meter?.progress = (level * 100).toInt() }
+
+        override fun commit(text: String) { currentInputConnection?.commitText(text, 1); render() }
+
+        override fun failed(failure: KeyboardDictation.Failure) {
+            notice = when (failure) {
+                KeyboardDictation.Failure.MICROPHONE -> R.string.nessie_microphone_busy
+                KeyboardDictation.Failure.UNAVAILABLE -> R.string.nessie_unavailable
+                KeyboardDictation.Failure.TRANSCRIPTION -> R.string.nessie_failed
+            }
+            render()
+        }
+    }
+
+    private fun openApp(microphone: Boolean = false) {
+        val scheme = if (packageName == "com.unlikeotherai.dictation") "nessie-dictation" else "nessie"
+        val query = if (microphone) "?request=microphone" else ""
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$scheme://dictation$query"))
+            .setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Null when the core is readable; otherwise the app has never set it up. */
+    private fun settings(): JSONObject? = try { JSONObject(DictationCore.settings(DictationCore.database(filesDir))) }
+        catch (_: Exception) { null }
+
     private fun render() {
         val layout = surface ?: return
-        layout.removeAllViews()
-        fun button(title: String, action: () -> Unit) {
-            layout.addView(Button(this).apply { text = title; setOnClickListener { action() } })
-        }
-        button(getString(R.string.nessie_dictate)) {
-            val scheme = if (packageName == "com.unlikeotherai.dictation") "nessie-dictation" else "nessie"
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$scheme://dictation"))
-                .setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-        // Password fields have no transcript suggestions.
+        layout.removeAllViews(); meter = null
+        fun text(id: Int) = layout.addView(TextView(this).apply { setText(id); setPadding(0, 4, 0, 4) })
+        fun button(title: String, enabled: Boolean = true, action: () -> Unit) =
+            layout.addView(Button(this).apply { text = title; isEnabled = enabled; setOnClickListener { action() } })
+        // Password fields have no dictation and no transcript suggestions.
         val variation = currentInputEditorInfo?.inputType?.and(0xfff)
         val password = variation in listOf(0x81, 0x91, 0xe1, 0x12)
+        val settings = settings()
         if (!password) {
-            try {
-                val path = File(filesDir, "dictation.sqlite3").absolutePath
-                if (!JSONObject(DictationCore.settings(path)).getBoolean("retainHistory")) {
-                    layout.addView(TextView(this).apply { text = getString(R.string.nessie_history_off) })
-                } else {
-                val rows = JSONArray(DictationCore.history(File(filesDir, "dictation.sqlite3").absolutePath))
-                for (i in 0 until minOf(3, rows.length())) {
-                    val text = rows.getJSONObject(i).getString("text")
-                    button(text) { currentInputConnection?.commitText(text, 1) }
+            val installed = DictationModel.installed(DictationModel.directory(filesDir))
+            when {
+                !installed || settings?.optBoolean("enabled") != true -> {
+                    text(R.string.nessie_setup_hint)
+                    button(getString(R.string.nessie_setup)) { openApp() }
                 }
+                checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED -> {
+                    text(R.string.nessie_microphone_hint)
+                    button(getString(R.string.nessie_microphone)) { openApp(microphone = true) }
                 }
-            } catch (_: Exception) { button(getString(R.string.nessie_open)) { } }
+                else -> renderDictation(layout, ::text, ::button)
+            }
+            notice?.let { text(it) }
+            renderHistory(settings, ::text, ::button)
         }
-        button("␣") { currentInputConnection?.commitText(" ", 1) }
-        button("⌫") { currentInputConnection?.deleteSurroundingText(1, 0) }
-        button("🌐") { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }
+        layout.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            fun key(title: String, label: Int, weight: Float, action: () -> Unit) = addView(Button(context).apply {
+                text = title; contentDescription = getString(label); setOnClickListener { action() }
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, weight))
+            key("🌐", R.string.nessie_next_keyboard, 1f) {
+                (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+            }
+            key("␣", R.string.nessie_space, 3f) { currentInputConnection?.commitText(" ", 1) }
+            key("⌫", R.string.nessie_delete, 1f) { currentInputConnection?.deleteSurroundingText(1, 0) }
+        })
+    }
+
+    private fun renderDictation(layout: LinearLayout, text: (Int) -> Unit, button: (String, Boolean, () -> Unit) -> Unit) {
+        when (dictation.phase) {
+            KeyboardDictation.Phase.IDLE -> button(getString(R.string.nessie_dictate), true) { dictation.toggle() }
+            KeyboardDictation.Phase.RECORDING -> {
+                text(R.string.nessie_listening)
+                meter = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 100; contentDescription = getString(R.string.nessie_level)
+                }
+                layout.addView(meter)
+                button(getString(R.string.nessie_stop), true) { dictation.toggle() }
+                button(getString(R.string.nessie_cancel), true) { dictation.cancel() }
+            }
+            KeyboardDictation.Phase.TRANSCRIBING -> {
+                button(getString(R.string.nessie_transcribing), false) { }
+                button(getString(R.string.nessie_cancel), true) { dictation.cancel() }
+            }
+        }
+    }
+
+    private fun renderHistory(settings: JSONObject?, text: (Int) -> Unit, button: (String, Boolean, () -> Unit) -> Unit) {
+        if (settings == null || dictation.phase != KeyboardDictation.Phase.IDLE) return
+        if (!settings.optBoolean("retainHistory")) { text(R.string.nessie_history_off); return }
+        try {
+            val rows = JSONArray(DictationCore.history(DictationCore.database(filesDir)))
+            for (i in 0 until minOf(3, rows.length())) {
+                val value = rows.getJSONObject(i).getString("text")
+                button(value, true) { currentInputConnection?.commitText(value, 1) }
+            }
+        } catch (_: Exception) { button(getString(R.string.nessie_open), true) { openApp() } }
     }
 }
