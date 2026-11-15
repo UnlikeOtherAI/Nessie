@@ -173,6 +173,10 @@
     "test:executor-session-authority": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/api#test:executor-session-fixture": {
+      "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build", "@nessie/mcp-manage#build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/api#test:executor-session-effects": {
       "dependsOn": ["@nessie/executor-manage#build", "@nessie/team-admin#build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
