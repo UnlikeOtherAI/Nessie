@@ -8,6 +8,7 @@ import { cancelLocalDictation, localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
+import { KeyboardSessionControl } from './KeyboardSessionControl'
 import { PhoneKeyboardDoorway } from './PhoneKeyboard'
 import keyboardStrings from '../../modules/nessie-dictation/keyboard-ios/host-strings.json'
 import { readNativeLocale } from '../i18n/native'
@@ -21,6 +22,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const [history, setHistory] = useState<Row[]>([])
   const [retain, setRetain] = useState(true)
   const [historySync, setHistorySync] = useState('')
+  const [keyboardActive, setKeyboardActive] = useState(false)
   const [recording, setRecording] = useState(false)
   const [busy, setBusy] = useState(false)
   const [starting, setStarting] = useState(false)
@@ -200,7 +202,8 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
               ? <Button primary title={t[status.phase === 'error' ? 57 : 1]}
                 onPress={() => void act(() => localDictation({ action: 'download' }))} /> : null}
           </> : <>
-            <Button primary title={t[recording ? 3 : status.enabled ? 2 : 7]} disabled={busy || starting}
+            <Button primary title={t[recording ? 3 : status.enabled ? 2 : 7]}
+              disabled={busy || starting || keyboardActive}
               onPress={() => { if (!status.enabled) void act(() => localDictation({ action: 'enable', enabled: true }));
                 else if (recording) void stop(); else void start() }} />
             {recording || starting ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
@@ -221,12 +224,16 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
           <Text style={styles.title}>{m[1]}</Text>
           <Text>{Platform.OS === 'ios' ? k.setup : retain ? m[2] : m[4]}</Text>
           {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void act(() => Linking.openSettings())} /> : null}
-          <PhoneKeyboardDoorway locale={locale} disabled={recording || starting || busy} />
+          {Platform.OS === 'ios' ? <KeyboardSessionControl locale={locale}
+            disabled={!ready || !status?.enabled || recording || starting || busy}
+            onActive={setKeyboardActive} /> : null}
+          <PhoneKeyboardDoorway locale={locale} disabled={recording || starting || busy || keyboardActive} />
         </View>
         <View style={card}>
           <Text style={styles.title}>{t[6]}</Text>
           <View style={styles.row}><Text style={styles.flex}>{t[7]}</Text>
-            <Switch value={status?.enabled ?? false} disabled={!ready || recording || starting || busy}
+            <Switch value={status?.enabled ?? false}
+              disabled={!ready || recording || starting || busy || keyboardActive}
               accessibilityLabel={t[7]} onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
           <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text>
             <Switch value={retain} accessibilityLabel={t[11]}

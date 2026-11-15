@@ -211,7 +211,8 @@
       "Tryck på mikrofonen för att diktera. Hämtningen fortsätter när du stänger fönstret så länge Nessie är öppen. På Mac och Windows kan du låta andra appar använda den lokala tjänsten med en åtkomstnyckel; tjänsten stoppas när du avslutar Nessie.",
       "Öppna diktering och historik för att spela in eller kopiera sparad text. Följ tangentbordsinställningarna på telefoner. På Apple-enheter synkroniseras historiken via iCloud när det är tillgängligt; appen visar status. Även raderingar synkroniseras. Ljud synkroniseras aldrig.",
       "Öppna dikteringsfönstret från Röst och ljud på datorn. Sök i historiken och klicka på en transkription för att kopiera den. Öppna inställningarna i sidofältet för att ändra kortkommandot, lagring av historik eller delning med andra appar.",
-      "På iOS lägger du till Nessie Dictation under Inställningar → Allmänt → Tangentbord → Tangentbord och tillåter full åtkomst för lokal textöverföring. Spela in i Nessie, gå tillbaka och tryck på texten inom två minuter, även utan historik. Inget kopieras automatiskt. Det går att skriva utan full åtkomst; lösenordsfält använder Apples tangentbord."
+      "På iOS lägger du till Nessie Dictation under Inställningar → Allmänt → Tangentbord → Tangentbord och tillåter full åtkomst för lokal textöverföring. Spela in i Nessie, gå tillbaka och tryck på texten inom två minuter, även utan historik. Inget kopieras automatiskt. Det går att skriva utan full åtkomst; lösenordsfält använder Apples tangentbord.",
+      "Aktivera tangentbordets mikrofon i fem minuter i tangentbordsinställningarna och återgå till textfältet för att diktera utan att öppna Nessie igen. Spela in, avsluta och avbryt på tangentbordet. Stäng av mikrofonen från båda skärmarna. Ljud mellan diktat kastas; tidsgräns, avbrott och skärmlås stoppar mikrofonen."
     ]
   },
   "article": {
