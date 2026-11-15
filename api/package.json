@@ -17,6 +17,7 @@
     "test:t3-session-files": "node --max-old-space-size=512 --experimental-test-isolation=none --test --test-concurrency=1 --import tsx test/executor-session-files.test.ts",
     "test:secret-vault-authority": "node --test --test-concurrency=1 --import tsx test/secret-vault-authority-postgres.test.ts test/secret-vault-authority-routes.test.ts test/infisical-vault.test.ts",
     "test:executor-session-authority": "node --test --test-concurrency=1 --import tsx test/executor-session-people.test.ts test/executor-session-realtime.test.ts",
+    "test:docx-import": "node --test --test-concurrency=1 --import tsx test/knowledge-docx-import.test.ts",
     "test:document-agents": "node --test --test-concurrency=1 --import tsx test/mcp-document-formats.test.ts test/mcp-document-writes.test.ts test/mcp-tool-scopes.test.ts test/knowledge-file-store.test.ts test/auth-rate-limit-routes.test.ts test/knowledge-package-routes.test.ts test/knowledge-inference-origin.test.ts test/site-agent-model-contract.test.ts test/site-agent-model-tools.test.ts",
     "test:site-agent-tool-scopes": "node --test --import tsx test/site-agent-model-tools.test.ts test/site-agent-model-contract.test.ts",
     "test:site-agent-language": "node --test --import tsx test/site-agent-model-contract.test.ts",
