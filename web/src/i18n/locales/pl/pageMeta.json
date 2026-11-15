@@ -216,6 +216,11 @@
       "navLabel": "Pobierz",
       "title": "Pobierz Nessie",
       "summary": "Aplikacja Nessie dla Mac i Windows oraz Nessie Computer, dzięki któremu Twoi agenci mogą pracować na wybranym przez Ciebie komputerze."
+    },
+    "billingGuide": {
+      "navLabel": "Kredyty i rozliczenia",
+      "title": "Kredyty i rozliczenia",
+      "summary": "Skonfiguruj płatności, zaproś osoby i przywróć dostęp."
     }
   }
 }

@@ -216,6 +216,11 @@
       "navLabel": "Allalaadimine",
       "title": "Laadige Nessie alla",
       "summary": "Nessie rakendus Macile ja Windowsile ning Nessie Computer, mis lubab teie agentidel töötada valitud arvutis."
+    },
+    "billingGuide": {
+      "navLabel": "Krediit ja arveldus",
+      "title": "Krediit ja arveldus",
+      "summary": "Seadista maksed, kutsu inimesi ja taasta juurdepääs."
     }
   }
 }

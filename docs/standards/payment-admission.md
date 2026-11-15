@@ -91,3 +91,50 @@ keeping billing recovery and sign-out reachable. Do not delete customer content.
 Verify these cases for both existing and new accounts through the
 [manual acceptance script](../testing/paid-operation-manual.md). UI and mocked
 payment tests alone do not establish provider collection or enforcement.
+
+## Admission contract and focused checks
+
+UOA's `POST /billing/v1/organisation/access` requires the customer-lifecycle key
+and the exact endpoint audience with the original human assurance. Its version-1
+response binds the product, organisation, team and subject, current seat access,
+recovery deadline and whether spendable credits remain. Only current organisation
+billing managers receive a payment reason. The selected team grants no financial
+authority. This read never charges a card or reserves credit.
+
+Nessie reads that projection at `/api/billing/access`; its API admission hook
+checks ordinary authenticated requests, including delegated human credentials.
+The shell owns the dialog and the banner below the screen bar. Credits and
+billing is their recovery destination. The shell keeps only that recovery page
+and sign-out reachable while ordinary access is held. Identity and organisation
+API routes remain reachable for recovery and switching to another organisation;
+invitation and supplier boundaries retain their own payment checks. Local
+installations without UOA retain their existing local authority.
+
+Members without billing rights see no seat-transition notice while their access
+and consumables are available. Empty credits, a coming access deadline and a
+current access hold have distinct neutral notices. Payment reasons and financial
+instructions appear only for organisation billing managers. App Store surfaces
+reuse the support doorway instead of adding purchase controls.
+
+A provider's active subscription status alone cannot establish payment. UOA
+records collected, bound invoice periods and checks retained cash after refunds
+and disputes. Failed renewals retain the first failure and fixed recovery
+deadline; a delayed failure cannot undo an already collected invoice. Initial
+paid coverage must be recorded before activation queues invitations received
+during Checkout. A funded invitation is delivered on the user's retry; the
+payment callback does not send an invitation email by itself.
+
+Run `pnpm exec turbo run test:billing-admission --filter=@nessie/api` with
+`DATABASE_URL` exported, plus `test:billing-funding` for the worker. The browser
+commands are `@nessie/admin test:e2e:billing-payment-gate`,
+`test:e2e:billing-region-creation` and the member-management invitation journey.
+The payment-gate journey covers desktop and phone: original-member allowance,
+renewal warning, expired recovery, empty credits, employee privacy, reopening,
+billing-authority outage and payment recovery. Mocked browser results must stay
+separate from actual Stripe collection evidence.
+
+Research delegated to another product retains Nessie as its verified billing
+origin. Both reservation transactions validate that origin against the live job
+grant, apply Nessie's seat gate and require prepaid child usage (or an explicit
+usage subsidy). Direct customers of the other product retain their agreements.
+The originating product cannot be omitted or relabelled to avoid admission.

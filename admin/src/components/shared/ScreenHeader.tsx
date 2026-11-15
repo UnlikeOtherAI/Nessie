@@ -6,6 +6,7 @@ import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useScreenBarLayer } from '../../navigation/ScreenBarLayer'
 import { useScreenBar } from '../../navigation/useScreenBar'
+import { ShellNoticeAnchor } from './ShellNoticeAnchor'
 import { toPublishedBar, pageHeaderPresentation } from './screen-bar-actions'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../navigation/PhoneNavigationButton'
@@ -182,7 +183,7 @@ export const ScreenHeader = ({
     leading: root ? { kind: 'team', label: shell.teamLabel }
       : effectiveBack ? { kind: 'back', label: effectiveBack.label } : null,
   }, rootShell)
-  useScreenBar(published, { active: active && (!singleLayoutOnly || single) })
+  const barOwner = useScreenBar(published, { active: active && (!singleLayoutOnly || single) })
   const nativeBarDrawsHeader = nativeBar && active && barLayerKey !== null
 
   const customActions = (actions ?? []).filter(
@@ -279,6 +280,7 @@ export const ScreenHeader = ({
   }
 
   return (
+    <>
     <ResponsivePageHeader
       {...pageHeaderPresentation(actions)}
       className={ownsAdminDestination ? 'admin-content-screen-header' : undefined}
@@ -312,5 +314,7 @@ export const ScreenHeader = ({
       wrapTitle={wrapTitle}
       titleTone={role === 'panel' ? 'section' : 'page'}
     />
+    {active && role === 'screen' && <ShellNoticeAnchor owner={barOwner} />}
+    </>
   )
 }

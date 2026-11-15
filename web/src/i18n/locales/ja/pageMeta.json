@@ -216,6 +216,11 @@
       "navLabel": "ダウンロード",
       "title": "Nessieをダウンロード",
       "summary": "Mac と Windows 向けの Nessie アプリと、選んだコンピューターでエージェントに作業させられる Nessie Computer です。"
+    },
+    "billingGuide": {
+      "navLabel": "クレジットと請求",
+      "title": "クレジットと請求",
+      "summary": "支払いを設定し、メンバーを招待して、アクセスを復旧します。"
     }
   }
 }

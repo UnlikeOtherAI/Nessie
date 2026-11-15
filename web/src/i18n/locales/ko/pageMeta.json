@@ -216,6 +216,11 @@
       "navLabel": "다운로드",
       "title": "Nessie 다운로드",
       "summary": "Mac과 Windows용 Nessie 앱, 그리고 에이전트가 선택한 컴퓨터에서 작업할 수 있게 해 주는 Nessie Computer입니다."
+    },
+    "billingGuide": {
+      "navLabel": "크레딧 및 결제",
+      "title": "크레딧 및 결제",
+      "summary": "결제를 설정하고, 사람들을 초대하고, 접근 권한을 복구하세요."
     }
   }
 }
