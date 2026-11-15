@@ -12,7 +12,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "steps": [
-      "Yhdistä pilviselaimen tili. Oma tilisi menee asetuksissa kohtaan <strong>Yhdistetyt tilit</strong>; organisaation omistaja tai ylläpitäjä yhdistää yrityksen tai tiimin tilin kohtaan <strong>Yritysyhteydet</strong>. Nessie ajaa pilviselaimia Browserbasella.",
+      "Koko Nessie-instanssin pääkäyttäjä määrittää yhteisen Browserbase-tilin kohdassa <strong>Pääkäyttäjät → Pilviselaimet</strong>. Et tarvitse API-avainta. Tarkista ennakkoon maksettu saldosi kohdasta <strong>Laskutus</strong>. Selainajasta veloitetaan palveluntarjoajan minuuttihinta ja 10 %:n lisä, ylöspäin täysiin minuutteihin pyöristettynä. Nessie maksaa kiinteän kuukausimaksun.",
       "Kytke <strong>Selain</strong> päälle agentin <strong>Käyttöoikeudet</strong>-välilehdellä. Agentti ilman sitä ei avaa koskaan selainta.",
       "Kirjaudu kerran sisään tileille, joita agentin pitää käyttää, kuten kohdassa <signIn>Kirjautumiset ja salasanat</signIn> kerrotaan."
     ]

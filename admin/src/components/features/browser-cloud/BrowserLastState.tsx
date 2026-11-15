@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
@@ -70,6 +70,9 @@ const describeResumeError = (
     const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
     const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
+    if (error.code === 'CLOUD_BROWSER_BILLING_UNAVAILABLE') {
+      return { message: t('resume.billingUnavailable'), action: t('resume.openBilling'), href: '/admin/billing' }
+    }
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
       return { message: t('resume.noConnection') }
     }
@@ -140,6 +143,7 @@ export const BrowserLastState = ({
   agent, direct, onResumed, opening, threadId, allowCookieImport = true,
 }: BrowserLastStateProps) => {
   const { t, i18n } = useTranslation('browserCloud')
+  const openRoute = useOpenRoute()
   const directSession = agent === null ? direct?.session ?? 'personal' : null
   const agentTabs = useAgentBrowserTabs(threadId, agent?.id ?? null)
   const directFace = useDirectBrowser(threadId, directSession)
@@ -223,9 +227,10 @@ export const BrowserLastState = ({
         <FormError className="mx-3 mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{recovery.message}</span>
           {recovery.href && recovery.action ? (
-            <Link className="font-semibold text-[color:var(--lnk)] hover:underline" to={recovery.href}>
+            <button className="font-semibold text-[color:var(--lnk)] hover:underline" type="button"
+              onClick={() => { if (recovery.href) openRoute(recovery.href) }}>
               {recovery.action}
-            </Link>
+            </button>
           ) : recovery.action ? (
             <button
               className="font-semibold text-[color:var(--lnk)] hover:underline"

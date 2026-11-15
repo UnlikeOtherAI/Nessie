@@ -48,8 +48,9 @@ test('every variant names the current setup pages and none of the retired addres
   for (const facts of variants) {
     const prompt = buildBrowserbaseSetupPrompt(facts)
     const label = JSON.stringify(facts)
-    assert.match(prompt, /Your settings › Connected accounts › Browsers \(`\/settings\/accounts\?tab=browsers`\)/, label)
-    assert.match(prompt, /Admin › Company connections \(`\/admin\/connections`\)/, label)
+    assert.match(prompt, /Admin > Super users > Cloud browsers/, label)
+    assert.match(prompt, /`\/admin\/advanced\/browsers`/, label)
+    assert.match(prompt, /Never ask a person for a Browserbase key/, label)
     for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(prompt, retired, label)
   }
 })
@@ -73,19 +74,19 @@ test('an agent holding the grant verb is not told to send owners to the Access t
     hasCardTool: true,
   })
 
-  assert.match(prompt, /you grant to the named agent with `agent_tool_access_set`/)
-  assert.match(prompt, /refused unless the person asking is an organisation owner/)
+  assert.match(prompt, /Grant browser tools to the named agent with `agent_tool_access_set`/)
+  assert.match(prompt, /organisation owner or admin's authority/)
   // The account connection is a masked credential the person supplies; that
   // half never became the agent's to do.
-  assert.match(prompt, /account connection is theirs to make/)
-  assert.doesNotMatch(prompt, /An organisation owner or admin must explicitly grant the named agent the browser tools/)
+  assert.match(prompt, /Only an instance superuser can configure it/)
+  assert.doesNotMatch(prompt, /An organisation owner or admin grants browser tools/)
 })
 
 test('without the grant verb the owner surface stays the only truthful path', () => {
   const prompt = buildBrowserbaseSetupPrompt({ hasCardTool: true })
 
-  assert.match(prompt, /An organisation owner or admin must explicitly grant the named agent the browser tools/)
-  assert.doesNotMatch(prompt, /you grant to the named agent with `agent_tool_access_set`/)
+  assert.match(prompt, /An organisation owner or admin grants browser tools/)
+  assert.doesNotMatch(prompt, /Grant browser tools to the named agent with `agent_tool_access_set`/)
 })
 
 test('a grant never waits for the account', () => {
@@ -94,7 +95,7 @@ test('a grant never waits for the account', () => {
   // reads a Browserbase connection; only USING a browser needs one.
   const prompt = buildBrowserbaseSetupPrompt({ canGrantBrowserTools: true, hasCardTool: true })
   assert.match(prompt, /The grant does not wait for the account/)
-  assert.match(prompt, /they work the moment an account is connected/)
+  assert.match(prompt, /the tools work once the central service and prepaid billing are ready/)
 })
 
 test('an agent whose toolset is fixed is not sent to enable a tool on itself', () => {
@@ -128,10 +129,10 @@ test('an agent whose toolset is fixed is not sent to enable a tool on itself', (
 
 test('delegates check saved accounts before proposing a key or permission', () => {
   const prompt = buildBrowserbaseSetupPrompt({ hasCardTool: true, hasAccountConnectionsTool: true })
-  assert.match(prompt, /call `account_connections_list`/)
-  assert.match(prompt, /team Browserbase connections and personal Kimi plans/)
-  assert.match(prompt, /unreadable inventory is unknown/)
-  assert.match(prompt, /never ask them to enter a saved key again/)
-  assert.match(prompt, /including for the Personal Assistant itself/)
+  assert.match(prompt, /Call `account_connections_list`/)
+  assert.match(prompt, /cloud browser availability and linked personal model plans/)
+  assert.match(prompt, /failed inventory read is unknown/)
+  assert.match(prompt, /Never ask a person for a Browserbase key/)
+  assert.match(prompt, /The Personal Assistant hands model changes to Agent Designer/)
   assert.doesNotMatch(prompt, /your toolset is fixed by the deployment/)
 })

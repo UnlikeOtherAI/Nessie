@@ -1,5 +1,6 @@
 import './instrument.js'
 import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
@@ -230,6 +231,7 @@ export const startWorker = async (
   // terminal transition without any caller participating.
   const cloudBrowser: CloudBrowserDeps = {
     prisma,
+    billing: createUoaCloudBrowserBilling(prisma, { assuranceResolver: uoaAssuranceResolver }),
     resolveSecret: (ref) => mcpSecrets.resolver.resolve(ref),
     // Lets every stop that did not capture over a run's own socket — the idle
     // reaper, a sign-in hand-off — write the last state first, by dialling

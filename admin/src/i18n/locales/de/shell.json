@@ -238,7 +238,8 @@
         "danger": "Gefahrenbereich",
         "superUsers": "Superuser",
         "superModels": "Modelle und Stufen",
-        "modelProfiles": "Modellprofile"
+        "modelProfiles": "Modellprofile",
+        "cloudBrowsers": "Cloud-Browser"
       },
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",

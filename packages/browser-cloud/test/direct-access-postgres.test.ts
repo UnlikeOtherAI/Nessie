@@ -1,3 +1,4 @@
+import { resumeFundedTestBrowser as resumeAgentBrowser } from './browser-funding-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -9,7 +10,6 @@ import type { CdpClient } from '../src/cdp-client.js'
 import { ensureAgentBrowser } from '../src/agent-browser.js'
 import { loadAgentBrowserLoginStatus } from '../src/agent-browser-access.js'
 import { listAgentBrowserTabs, persistAgentBrowserTabs, type CapturedTab } from '../src/agent-browser-tabs.js'
-import { resumeAgentBrowser } from '../src/resume.js'
 import { selfConversationTeam } from '../src/self-conversation.js'
 import { chooseBrowserSession } from '../src/session-choice.js'
 import { claimSessionControl, userMayClaimCloudBrowserSessionControl } from '../src/session-control.js'
@@ -114,9 +114,9 @@ const seed = async (prisma: PrismaClient) => {
     data: {
       apiKeyRef: `secret_browserbase_${suffix}`,
       createdByUserId: owner,
-      organizationId: organization.id,
-      projectId: 'company',
-      scope: 'organization',
+      organizationId: null,
+      projectId: randomUUID(),
+      scope: 'platform',
     },
   })
 
@@ -140,6 +140,7 @@ const seed = async (prisma: PrismaClient) => {
     teamId: team.id,
     cleanup: async () => {
       await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.cloudBrowserConnection.delete({ where: { id: connection.id } })
       await prisma.user.deleteMany({ where: { id: { in: [owner, colleague] } } })
     },
   }

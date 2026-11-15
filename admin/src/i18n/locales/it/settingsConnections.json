@@ -63,7 +63,7 @@
     "chatDescription": "Collega Slack separatamente dagli account di posta.",
     "ticketsDescription": "Collega gli account usati dagli strumenti di ticket e codice dei progetti. Sono condivisi nel progetto.",
     "browsersTab": "Browser",
-    "browsersDescription": "Collega il browser cloud usato dagli agenti e visualizza i siti a cui li hai fatto accedere.",
+    "browsersDescription": "Visualizza i browser connessi, i prezzi del browser cloud e gli accessi salvati ai siti web.",
     "appsTab": "App",
     "appsDescription": "App collegate per te, utilizzabili da qualsiasi agente con cui parli.",
     "accountListLoading": "Caricamento account…",

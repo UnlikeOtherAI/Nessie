@@ -1,16 +1,14 @@
 import { Prisma } from '@prisma/client'
 import { DEFAULT_BROWSER_VIEWPORT, type BrowserViewport } from '@nessie/schemas'
 
-import type { BrowserbaseClient, BrowserbaseSession } from './browserbase-client.js'
+import type { CloudBrowserPayer } from './billing.js'
+import { dispatchCloudBrowser } from './session-dispatch.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError, isCloudBrowserError } from './errors.js'
 import { openSecret, AT_REST_SECRET_PURPOSE } from '@nessie/runtime'
 
-import { sealConnectCapability } from './session-capability.js'
 import {
   BLOCKING_SESSION_STATUSES,
   cloudBrowserSettings,
-  loadClient,
-  markConnectionNeedsAttention,
   resolveConnectionForRun,
   type CloudBrowserDeps,
   type ResolvedConnection,
@@ -39,9 +37,10 @@ export type OpenSessionInput = {
    * "a gate that permits this".
    */
   originGate: Prisma.InputJsonValue
-  /** The channel's team, which is one level of the connection cascade. */
+  /** Selected team and original billing boundary. */
   teamId: string | null
   requestedByUserId: string | null
+  billingPayer?: CloudBrowserPayer
   /** A validated connection for a narrowly scoped package lifecycle. */
   connectionOverride?: ResolvedConnection
   /**
@@ -126,7 +125,7 @@ export const openCloudBrowserSession = async (
 ): Promise<OpenSessionResult> => {
   const settings = cloudBrowserSettings()
   const now = deps.now?.() ?? new Date()
-  const hardExpiresAt = new Date(now.getTime() + settings.ttlMs)
+  const hardExpiresAt = new Date(Math.min(now.getTime() + settings.ttlMs, input.expiresAt?.getTime() ?? Infinity))
   const defaultExpiresAt = input.runId === null
     ? new Date(now.getTime() + settings.resumeIdleMs)
     : hardExpiresAt
@@ -136,6 +135,13 @@ export const openCloudBrowserSession = async (
   if (expiresAt <= now) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.EXPIRED, 'This browser access has expired.')
   }
+
+  if (!deps.billing || !input.billingPayer || !input.teamId) {
+    throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.BILLING_UNAVAILABLE,
+      'Cloud browsers need prepaid billing and an authenticated original payer. Open Billing to add credits.')
+  }
+  const payer = input.billingPayer
+  const billingTeamId = input.teamId
 
   // Checked before anything is claimed or created: sealing the connect URL is
   // not optional — a session nobody but this process can re-attach to is the
@@ -155,15 +161,9 @@ export const openCloudBrowserSession = async (
     ? await deps.prisma.cloudBrowserConnection.findFirst({
       where: {
         id: input.agentBrowser.connectionId,
-        organizationId: input.organizationId,
+        scope: 'platform',
+        organizationId: null,
         status: 'active',
-        // A saved context does not grant another team (or person) access to
-        // its account. An unattended run can only use a shared connection.
-        OR: [
-          { scope: 'organization' },
-          ...(input.teamId ? [{ scope: 'team' as const, teamId: input.teamId }] : []),
-          ...(input.requestedByUserId ? [{ scope: 'user' as const, userId: input.requestedByUserId }] : []),
-        ],
       },
       select: { id: true, scope: true, projectId: true, apiKeyRef: true },
     })
@@ -172,13 +172,12 @@ export const openCloudBrowserSession = async (
       requestedByUserId: input.requestedByUserId,
       teamId: input.teamId,
     }))
-  if (!connection) {
+  if (!connection?.projectId) {
     throw new CloudBrowserError(
       CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION,
       input.agentBrowser
-        ? 'This saved browser belongs to a connection unavailable for this work. '
-          + 'A scheduled run requires a matching team or company connection.'
-        : 'No Browserbase account is connected for this team.',
+        ? 'This saved browser uses an unavailable connection. Ask a Nessie superuser to check Cloud browsers.'
+        : 'Cloud browsers are not configured for Nessie.',
     )
   }
 
@@ -200,7 +199,7 @@ export const openCloudBrowserSession = async (
       }>>(Prisma.sql`SELECT id, scope, project_id AS "projectId", api_key_ref AS "apiKeyRef"
         FROM cloud_browser_connections
         WHERE id = ${connection.id}::uuid
-          AND organization_id = ${input.organizationId}::uuid
+          AND scope = 'platform' AND organization_id IS NULL
           AND status = 'active'
         FOR UPDATE`)
       const activeConnection = locked[0]
@@ -224,6 +223,7 @@ export const openCloudBrowserSession = async (
           Prisma.sql`SELECT id, connection_id AS "connectionId", kind::text AS kind
             FROM agent_browsers
             WHERE id = ${input.agentBrowser.id}::uuid
+              AND organization_id = ${input.organizationId}::uuid AND team_id = ${billingTeamId}::uuid
               AND status = 'active'
             FOR UPDATE`,
         )
@@ -248,11 +248,13 @@ export const openCloudBrowserSession = async (
             where: { id: running.id },
             select: {
               browserbaseSessionId: true, connectCapabilityCiphertext: true, expiresAt: true, status: true,
+              billingPayerUserId: true, billingTeamId: true, billingRunId: true, billingState: true,
             },
           })
           if (
             live.status !== 'active' || !live.connectCapabilityCiphertext || !live.browserbaseSessionId
-            || live.expiresAt <= now
+            || live.expiresAt <= now || live.billingState !== 'reserved'
+            || live.billingPayerUserId !== payer.userId || live.billingTeamId !== billingTeamId
           ) {
             throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.SESSION_ALREADY_OPEN, BROWSER_IN_TRANSITION)
           }
@@ -284,6 +286,7 @@ export const openCloudBrowserSession = async (
       const live = await tx.cloudBrowser.count({
         where: {
           organizationId: input.organizationId,
+          billingTeamId,
           status: { in: [...BLOCKING_SESSION_STATUSES] },
         },
       })
@@ -298,6 +301,10 @@ export const openCloudBrowserSession = async (
         data: {
           organizationId: input.organizationId,
           connectionId: activeConnection.id,
+          billingState: 'pending',
+          billingPayerUserId: payer.userId,
+          billingRunId: input.runId,
+          billingTeamId,
           agentBrowserId: input.agentBrowser?.id ?? null,
           sessionKind,
           requestedByUserId: input.requestedByUserId,
@@ -355,8 +362,9 @@ export const openCloudBrowserSession = async (
   }
 
   if (admission.kind === 'joined') {
-    // The browser is already running: nothing to create and nothing new to
-    // bill. The owner dials the browser's own capability.
+    // The same payer joins an already funded physical browser. Its original
+    // run owns the entire bounded cost; joining cannot extend that hold or
+    // the provider deadline. Different payers must never inherit this charge.
     let connectUrl: string
     try {
       connectUrl = openSecret(
@@ -379,106 +387,6 @@ export const openCloudBrowserSession = async (
     }
   }
 
-  let client: BrowserbaseClient | null = null
-  let remoteSession: BrowserbaseSession | null = null
-  try {
-    client = await loadClient(deps, admission.connection)
-    remoteSession = await client.createSession({
-      timeoutSeconds: Math.ceil(settings.ttlMs / 1000),
-      // A saved-login browser is shared: it must outlive the connection that
-      // opened it (a `keepAlive=false` session ends when its opener's
-      // connection drops, other connections or not — measured in the provider
-      // proof), and ends only through the last owner's release or the reaper.
-      keepAlive: input.runId === null || Boolean(input.agentBrowser),
-      viewport: viewportForSession(input),
-      ...(input.agentBrowser
-        ? { contextId: input.agentBrowser.browserbaseContextId, persistContext: true }
-        : {}),
-    })
-    if (input.agentBrowser) {
-      await deps.prisma.agentBrowser
-        .update({ where: { id: input.agentBrowser.id }, data: { lastUsedAt: new Date() } })
-        .catch(() => undefined)
-    }
-    const created = remoteSession
-    const activated = await deps.prisma.$transaction(async (tx) => {
-      const browser = await tx.cloudBrowser.updateMany({
-        where: { id: admission.browserId, status: 'allocating' },
-        data: {
-          status: 'active',
-          browserbaseSessionId: created.id,
-          connectCapabilityCiphertext: sealConnectCapability(input.encryptionSecret, created.connectUrl),
-        },
-      })
-      const owner = await tx.cloudBrowserSession.updateMany({
-        where: { id: admission.ownerId, status: 'allocating' },
-        data: { status: 'active', originGate: input.originGate },
-      })
-      return browser.count === 1 && owner.count === 1
-    })
-    if (!activated) {
-      throw new Error('Cloud browser session was no longer allocating after Browserbase created it.')
-    }
-    return {
-      sessionId: admission.ownerId,
-      browserId: admission.browserId,
-      browserbaseSessionId: remoteSession.id,
-      connectUrl: remoteSession.connectUrl,
-      expiresAt,
-      joined: false,
-    }
-  } catch (error) {
-    if (remoteSession && client) {
-      let stopped = false
-      try {
-        await client.endSession(remoteSession.id)
-        stopped = true
-      } catch {
-        // A known remote session remains blocking until a reaper confirms it.
-      }
-      await deps.prisma.cloudBrowser.updateMany({
-        where: { id: admission.browserId },
-        data: stopped
-          ? {
-            browserbaseSessionId: remoteSession.id,
-            endedAt: new Date(),
-            releasedBy: 'open_persist_failed',
-            status: 'released',
-          }
-          : {
-            browserbaseSessionId: remoteSession.id,
-            lastError: (error as Error).message.slice(0, 500),
-            releasedBy: 'open_persist_failed',
-            status: 'unknown',
-          },
-      }).catch(() => undefined)
-    } else {
-      await deps.prisma.cloudBrowser.updateMany({
-        where: { id: admission.browserId },
-        data: {
-          status: 'failed',
-          endedAt: new Date(),
-          releasedBy: 'open_failed',
-          lastError: (error as Error).message.slice(0, 500),
-        },
-      })
-    }
-    await deps.prisma.cloudBrowserSession.updateMany({
-      where: { id: admission.ownerId },
-      data: {
-        status: 'failed',
-        endedAt: new Date(),
-        releasedBy: 'open_failed',
-        lastError: (error as Error).message.slice(0, 500),
-      },
-    }).catch(() => undefined)
-    if (isCloudBrowserError(error) && error.code === CLOUD_BROWSER_ERROR_CODES.AUTH_FAILED) {
-      await markConnectionNeedsAttention(deps.prisma, {
-        connectionId: admission.connection.id,
-        reason: 'auth_failed',
-        detail: error.message,
-      })
-    }
-    throw error
-  }
+  return dispatchCloudBrowser(deps, { ...input, billingPayer: payer, teamId: billingTeamId },
+    admission, { hardExpiresAt, expiresAt, viewport: viewportForSession(input) })
 }

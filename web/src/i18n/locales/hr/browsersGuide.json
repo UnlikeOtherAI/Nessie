@@ -12,7 +12,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "steps": [
-      "Povežite račun za cloud preglednik. Vaš vlastiti ide pod <strong>Povezani računi</strong> u vašim postavkama; vlasnik ili administrator organizacije povezuje račun tvrtke ili tima pod <strong>Veze tvrtke</strong>. Nessie pokreće cloud preglednike na Browserbaseu.",
+      "Superkorisnik cijele instance Nessie postavlja zajednički račun Browserbase u odjeljku <strong>Superkorisnici → Preglednici u oblaku</strong>. Ne trebate API ključ. Provjerite unaprijed plaćeni saldo u odjeljku <strong>Naplata</strong>. Vrijeme se naplaćuje po minutnoj cijeni pružatelja usluge plus 10%, zaokruženo naviše na cijelu minutu. Nessie plaća fiksnu mjesečnu pretplatu.",
       "Uključite <strong>Preglednik</strong> na kartici <strong>Pristup</strong> agenta. Agent bez njega nikad ne otvara preglednik.",
       "Jednom se prijavite na račune koje agent treba koristiti, kako je opisano pod <signIn>Prijave i lozinke</signIn>."
     ]

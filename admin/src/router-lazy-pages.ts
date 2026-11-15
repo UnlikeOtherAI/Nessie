@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+export const CloudBrowserSettingsPage = lazy(() => import('./pages/admin/CloudBrowserSettingsPage').then((m) => ({ default: m.CloudBrowserSettingsPage })))
 export const SuperUsersPage = lazy(() => import('./pages/admin/SuperUsersPage').then((m) => ({ default: m.SuperUsersPage })))
 export const SiteAgentEmbedPage = lazy(() =>
   import('./pages/SiteAgentEmbedPage').then((m) => ({ default: m.SiteAgentEmbedPage })))

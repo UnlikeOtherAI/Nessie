@@ -63,12 +63,32 @@ export const resolveBillingTeam = async (
     )
   }
 
+  await assertBillingSubjectReferences(prisma, { organizationId: actorContext.tenant.organizationId,
+    teamId: internalTeamId, userId: actorContext.actor.actorId, identity: sessionIdentity })
+
+  return {
+    attribution,
+    sessionIdentity: {
+      ...sessionIdentity,
+      tokenVersion: sessionIdentity.tokenVersion,
+    },
+    internalOrganizationId: actorContext.tenant.organizationId,
+    internalTeamId,
+    externalOrgId: sessionIdentity.organizationId,
+    externalTeamId: sessionIdentity.teamId,
+  }
+}
+
+/** Match stable product references to the original UOA payer; UOA rechecks live membership at admission. */
+export const assertBillingSubjectReferences = async (prisma: BillingTeamPrisma, input: {
+  organizationId: string; teamId: string; userId: string; identity: UoaSessionIdentity;
+}): Promise<void> => {
   const [person, team] = await Promise.all([
-    prisma.user.findUnique({ where: { id: actorContext.actor.actorId }, select: { uoaSub: true } }),
+    prisma.user.findUnique({ where: { id: input.userId }, select: { uoaSub: true } }),
     prisma.team.findFirst({
       where: {
-        id: internalTeamId,
-        project: { organizationId: actorContext.tenant.organizationId },
+        id: input.teamId,
+        project: { organizationId: input.organizationId },
       },
       select: {
         externalOrgId: true,
@@ -87,9 +107,9 @@ export const resolveBillingTeam = async (
     )
   }
   if (
-    person.uoaSub !== sessionIdentity.subject
-    || sessionIdentity.organizationId !== team.externalOrgId
-    || sessionIdentity.teamId !== team.externalTeamId
+    person.uoaSub !== input.identity.subject
+    || input.identity.organizationId !== team.externalOrgId
+    || input.identity.teamId !== team.externalTeamId
   ) {
     throw new BillingTeamError(
       'BILLING_CONTEXT_MISMATCH',
@@ -97,15 +117,4 @@ export const resolveBillingTeam = async (
     )
   }
 
-  return {
-    attribution,
-    sessionIdentity: {
-      ...sessionIdentity,
-      tokenVersion: sessionIdentity.tokenVersion,
-    },
-    internalOrganizationId: actorContext.tenant.organizationId,
-    internalTeamId,
-    externalOrgId: team.externalOrgId,
-    externalTeamId: team.externalTeamId,
-  }
 }

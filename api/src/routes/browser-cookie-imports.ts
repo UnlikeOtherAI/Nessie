@@ -1,3 +1,5 @@
+import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import {
   browserTeamForChannel,
@@ -7,7 +9,7 @@ import {
 } from '@nessie/browser-cloud'
 import { authorizeExecutorDaemonControlCall, ExecutorError } from '@nessie/executor-manage'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson, UoaSessionIdentitySchema } from '@nessie/schemas'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
@@ -48,10 +50,9 @@ export const loadFreshPrivateImportTarget = async (
     }),
     prisma.cloudBrowserConnection.count({
       where: {
-        organizationId: input.organizationId,
-        scope: 'user',
+        organizationId: null,
+        scope: 'platform',
         status: 'active',
-        userId: input.userId,
       },
     }),
   ])
@@ -116,6 +117,7 @@ export const registerBrowserCookieImportRoutes = (
     const created = await deps.prisma.browserCookieImport.create({
       data: {
         actorId: actor.actor.actorId,
+        billingIdentity: actor.actionContext.uoaIdentity ?? Prisma.DbNull,
         agentId: body.agentId,
         executorId: body.executorId,
         expiresAt: new Date(Date.now() + MAX_IMPORT_TTL_MS),
@@ -265,7 +267,12 @@ export const registerBrowserCookieImportRoutes = (
           encryptionSecret: deps.encryptionKeyRing,
           prisma: deps.prisma,
           resolveSecret: (ref) => resolver.resolve(ref),
+          billing: createUoaCloudBrowserBilling(deps.prisma, {
+            assuranceResolver: createUoaAssuranceResolver(deps.prisma, deps.encryptionKeyRing),
+          }),
         }, {
+          billingPayer: { userId: claimed.actorId,
+            uoaIdentity: UoaSessionIdentitySchema.parse(claimed.billingIdentity) },
           agentId: claimed.agentId,
           agentOwnerUserId: claimed.agentOwnerUserId,
           cookies: body.cookies.imports,

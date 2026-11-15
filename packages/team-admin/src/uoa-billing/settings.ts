@@ -87,39 +87,35 @@ const parsePrivateActorKey = (value: string): {
   }
 }
 
-export const loadBillingSettings = (
+export const loadBillingTransportSettings = (
   env: NodeJS.ProcessEnv,
-  realm: 'billing' | 'customer_lifecycle' = 'billing',
-): BillingSettings => {
-  const keyName = realm === 'customer_lifecycle'
+  realm: 'billing' | 'customer_lifecycle' | 'browser' = 'billing',
+): Pick<BillingSettings, 'appKey' | 'baseUrl'> => {
+  const keyName = realm === 'browser' ? 'UOA_BROWSER_RUNTIME_APP_KEY_NESSIE' : realm === 'customer_lifecycle'
     ? 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE' : NESSIE_UOA_BILLING_APP_KEY_ENV
   const appKey = envValue(env, keyName)
+  if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey)) throw new UoaBillingError(
+    'UOA_BILLING_UNCONFIGURED', `Billing requires ${keyName}.`, 503)
+  return { appKey, baseUrl: normalizeOrigin(envValue(env, 'UOA_BASE_URL') ?? DEFAULT_UOA_BASE_URL,
+    'UOA_BASE_URL', envValue(env, 'NODE_ENV') !== 'production') }
+}
+
+export const uoaBillingAdministrationUrl = (env: NodeJS.ProcessEnv = process.env): string =>
+  `${normalizeOrigin(envValue(env, 'UOA_BASE_URL') ?? DEFAULT_UOA_BASE_URL,
+    'UOA_BASE_URL', envValue(env, 'NODE_ENV') !== 'production')}/admin/billing`
+
+export const loadBillingSettings = (
+  env: NodeJS.ProcessEnv,
+  realm: 'billing' | 'customer_lifecycle' | 'browser' = 'billing',
+): BillingSettings => {
+  const transport = loadBillingTransportSettings(env, realm)
   const privateJwk = envValue(env, NESSIE_UOA_BILLING_ACTOR_KEY_ENV)
-  if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey) || !privateJwk) {
-    throw new UoaBillingError(
-      'UOA_BILLING_UNCONFIGURED',
-      `Billing requires ${keyName} and ${NESSIE_UOA_BILLING_ACTOR_KEY_ENV}.`,
-      503,
-    )
-  }
-  const production = envValue(env, 'NODE_ENV') === 'production'
-  const baseUrl = normalizeOrigin(
-    envValue(env, 'UOA_BASE_URL') ?? DEFAULT_UOA_BASE_URL,
-    'UOA_BASE_URL',
-    !production,
-  )
+  if (!privateJwk) throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
+    `Billing requires ${NESSIE_UOA_BILLING_ACTOR_KEY_ENV}.`, 503)
   const actorIssuer = normalizeOrigin(
     envValue(env, 'NESSIE_API_PUBLIC_URL') ?? 'http://localhost:5454',
-    'NESSIE_API_PUBLIC_URL',
-    !production,
-  )
+    'NESSIE_API_PUBLIC_URL', envValue(env, 'NODE_ENV') !== 'production')
   const actor = parsePrivateActorKey(privateJwk)
-  return {
-    actorIssuer,
-    clientDomain: envValue(env, 'UOA_DOMAIN') ?? undefined,
-    actorKey: actor.key,
-    actorKeyId: actor.keyId,
-    appKey,
-    baseUrl,
-  }
+  return { ...transport, actorIssuer, clientDomain: envValue(env, 'UOA_DOMAIN') ?? undefined,
+    actorKey: actor.key, actorKeyId: actor.keyId }
 }

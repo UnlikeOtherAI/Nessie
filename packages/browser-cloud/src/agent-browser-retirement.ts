@@ -29,7 +29,8 @@ export const resetAgentBrowser = async (
     const connections = await tx.$queryRaw<Array<{ id: string }>>`
       SELECT id FROM cloud_browser_connections
       WHERE id = ${candidate.connectionId}::uuid
-        AND organization_id = ${input.organizationId}::uuid
+        AND (organization_id = ${input.organizationId}::uuid
+          OR (scope = 'platform' AND organization_id IS NULL))
         AND status = 'active'
       FOR UPDATE
     `

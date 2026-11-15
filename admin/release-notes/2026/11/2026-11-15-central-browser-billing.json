@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Shared cloud browsers with usage billing",
+  "changes": [
+    "Instance superusers configure one Browserbase account in Super users → Cloud browsers. Personal, team and organisation settings no longer accept browser API keys.",
+    "Browser sessions reserve prepaid credits before starting and charge the provider minute rate plus 10%. Nessie pays the fixed monthly provider subscription. Credits and billing shows the resulting usage.",
+    "Saved website sign-ins stay scoped to their team or person. Browser setup and billing instructions are updated in every website language."
+  ]
+}

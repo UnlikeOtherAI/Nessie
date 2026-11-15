@@ -10,6 +10,8 @@
  */
 
 export const CLOUD_BROWSER_ERROR_CODES = {
+  FORBIDDEN: 'CLOUD_BROWSER_FORBIDDEN',
+  BILLING_UNAVAILABLE: 'CLOUD_BROWSER_BILLING_UNAVAILABLE',
   /** No connection resolves for this run at either scope. */
   NO_CONNECTION: 'CLOUD_BROWSER_NO_CONNECTION',
   /** The stored API key was rejected — the connection needs re-keying. */
@@ -45,6 +47,8 @@ export class CloudBrowserError extends Error {
     message: string,
     /** Present when the failure came from an HTTP response. */
     readonly status?: number,
+    /** Set only for a definite HTTP rejection of POST /sessions. */
+    readonly providerCreateRejected = false,
   ) {
     super(message)
   }

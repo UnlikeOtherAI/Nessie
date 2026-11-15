@@ -11,6 +11,7 @@ import {
   loadClient,
   type CloudBrowserDeps,
 } from './session-foundation.js'
+import { recoverCloudBrowserReceipt, reconcileCloudBrowserBilling, reconcilePendingCloudBrowserBilling } from './usage-reconciliation.js'
 import { closeOwnedTabs } from './tab-handles.js'
 
 /**
@@ -79,17 +80,16 @@ const stopBrowser = async (
   const row = await deps.prisma.cloudBrowser.findUnique({
     where: { id: input.browserId },
     select: {
-      browserbaseSessionId: true,
+      browserbaseSessionId: true, providerCreateStartedAt: true, billingState: true,
       connection: { select: { id: true, projectId: true, apiKeyRef: true, scope: true } },
     },
   })
-  if (!row?.browserbaseSessionId) {
-    // Nothing was ever created remotely (or the create never returned an id):
-    // the reconciler owns that case, not this path.
-    await deps.prisma.cloudBrowser.updateMany({
-      where: { id: input.browserId },
-      data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy },
-    })
+  if (!row) return false
+  if (!row.browserbaseSessionId && !row.providerCreateStartedAt) {
+    // Releasing was committed before this read, so admission cannot start a provider request now.
+    await deps.prisma.cloudBrowser.updateMany({ where: { id: input.browserId, providerCreateStartedAt: null },
+      data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy } })
+    await reconcileCloudBrowserBilling(deps, input.browserId)
     return true
   }
   try {
@@ -99,18 +99,21 @@ const stopBrowser = async (
       projectId: row.connection.projectId,
       apiKeyRef: row.connection.apiKeyRef,
     })
-    await client.endSession(row.browserbaseSessionId)
+    const receipt = row.browserbaseSessionId ? null : await recoverCloudBrowserReceipt(deps, input.browserId, client)
+    const providerId = row.browserbaseSessionId ?? receipt?.id
+    if (!providerId) throw new Error('Provider creation is still being reconciled.')
+    if (!receipt?.terminal) await client.endSession(providerId)
     await deps.prisma.cloudBrowser.updateMany({
       where: { id: input.browserId },
       data: { status: 'released', endedAt: new Date(), releasedBy: input.releasedBy },
     })
+    await reconcileCloudBrowserBilling(deps, input.browserId)
     return true
   } catch (error) {
     await deps.prisma.cloudBrowser.updateMany({
       where: { id: input.browserId },
       data: {
         status: 'unknown',
-        endedAt: new Date(),
         releasedBy: input.releasedBy,
         lastError: (error as Error).message.slice(0, 500),
       },
@@ -304,6 +307,10 @@ export const reapExpiredCloudBrowserSessions = async (
   options: { limit?: number } = {},
 ): Promise<number> => {
   const now = deps.now?.() ?? new Date()
+  await deps.prisma.cloudBrowser.updateMany({
+    where: { status: 'releasing', updatedAt: { lt: new Date(now.getTime() - 5 * 60_000) } },
+    data: { status: 'unknown' },
+  })
   const limit = options.limit ?? 20
   let reaped = 0
   const owners = await deps.prisma.cloudBrowserSession.findMany({
@@ -334,5 +341,6 @@ export const reapExpiredCloudBrowserSessions = async (
   for (const row of browsers) {
     if (await releaseCloudBrowser(deps, { browserId: row.id, releasedBy: 'reaper' })) reaped += 1
   }
+  await reconcilePendingCloudBrowserBilling(deps, limit)
   return reaped
 }

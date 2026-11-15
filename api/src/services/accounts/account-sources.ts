@@ -7,7 +7,6 @@ import { boardConnectionInSelectedTeam, listOwnedCommsConnections, UoaRosterIden
 import {
   projectAiPlanAccount,
   projectAppAccount,
-  projectBrowserAccount,
   projectCommsAccount,
   projectMailboxAccount,
   projectTicketsAccount,
@@ -211,53 +210,6 @@ export const readAiPlanAccounts = async (
       userId: row.userId,
     })
   })
-}
-
-// ─── Cloud browser accounts, at every level ─────────────────────────────────
-
-export const readBrowserAccounts = async (
-  prisma: PrismaClient,
-  viewer: AccountViewer,
-  where: Prisma.CloudBrowserConnectionWhereInput,
-): Promise<AccountRecord[]> => {
-  // Read here rather than through `listCloudBrowserConnections`, which lists
-  // the organisation's account and the caller's own and never a team's — the
-  // gap Company connections at a team's scope could not show before.
-  const rows = await prisma.cloudBrowserConnection.findMany({
-    orderBy: { createdAt: 'asc' },
-    select: {
-      createdAt: true,
-      healthCheckedAt: true,
-      healthReason: true,
-      id: true,
-      scope: true,
-      status: true,
-      teamId: true,
-      userId: true,
-    },
-    where: { ...where, organizationId: viewer.organizationId },
-  })
-  const teamIds = [...new Set(rows.flatMap((row) => (row.teamId ? [row.teamId] : [])))]
-  const teams = teamIds.length === 0
-    ? []
-    : await prisma.team.findMany({
-        select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
-        where: { id: { in: teamIds }, project: { organizationId: viewer.organizationId } },
-      })
-  const teamById = new Map(teams.map((team) => [team.id, team]))
-  return Promise.all(rows.map(async (row) => projectBrowserAccount(
-    {
-      createdAt: row.createdAt,
-      healthCheckedAt: row.healthCheckedAt,
-      healthReason: row.healthReason,
-      id: row.id,
-      scope: row.scope,
-      status: row.status,
-      team: row.teamId ? await accountTeam(viewer, teamById.get(row.teamId) ?? null) : null,
-      userId: row.userId,
-    },
-    { isOrganizationAdmin: viewer.isOrganizationAdmin, userId: viewer.userId },
-  )))
 }
 
 // ─── A person's own app connections ─────────────────────────────────────────

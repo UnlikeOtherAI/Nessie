@@ -12,7 +12,7 @@
   "before": {
     "title": "Antes de empezar",
     "steps": [
-      "Conecta una cuenta de navegador en la nube. La tuya va en <strong>Cuentas conectadas</strong> dentro de tus ajustes; un propietario o administrador de la organización conecta la de la empresa o la de un equipo en <strong>Conexiones de la empresa</strong>. Nessie ejecuta los navegadores en la nube sobre Browserbase.",
+      "Un superusuario de toda la instancia de Nessie configura la cuenta compartida de Browserbase en <strong>Superusuarios → Navegadores en la nube</strong>. No necesitas una clave API. Consulta tu saldo prepago en <strong>Facturación</strong>. El tiempo se cobra a la tarifa por minuto del proveedor más un 10 %, redondeado al minuto superior. Nessie paga la cuota mensual fija.",
       "Activa <strong>Navegador</strong> en la pestaña <strong>Acceso</strong> del agente. Un agente sin él nunca abre un navegador.",
       "Inicia sesión una vez en las cuentas que debe usar el agente, como se describe en <signIn>Inicios de sesión y contraseñas</signIn>."
     ]

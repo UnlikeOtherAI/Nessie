@@ -781,7 +781,7 @@ when one changes, the same turn updates it, not this section.
 - **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.
-  Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md)
+  Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md) and [central browser billing](docs/standards/central-browser-billing.md)
   before writing code here.
 - **Builtin `web_search` is Ledger-only, and Ledger picks the engine.** Every
   call posts to Ledger with signed provenance — the multi-provider Purpose API
