@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
-import { EXECUTOR_PAIRING_CODE_RETENTION_MS, sweepExecutorPairingCodes, type PairingAudit } from '../src/index.js'
+import { EXECUTOR_PAIRING_CODE_RETENTION_MS, sweepExecutorPairingCodes, type PairingAudit,
+  claimExecutorConnection, recordExecutorDaemonChallenge } from '../src/index.js'
+import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
- * `executor_pairing_codes` is bounded: a code row lives until its expiry plus
- * the retention window, then the maintenance sweep deletes it. A legacy
- * executor still waiting on its machine when its code ran out is revoked.
+ * Unaccepted codes expire; accepted receipts survive for authenticated reconnects.
+ * A legacy executor still waiting when its code ran out is revoked.
  */
-dbTest('the pairing-code sweep deletes rows past retention, keeps the rest, and retires lapsed pairings', async () => {
+dbTest('pairing cleanup preserves accepted source authority and retires only disposable codes', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -27,6 +28,15 @@ dbTest('the pairing-code sweep deletes rows past retention, keeps the rest, and 
   }
   const claimedExecutorId = randomUUID()
   const pendingExecutorId = randomUUID()
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519')
+  const machinePublicKey = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64url')
+  const connect = async () => {
+    const challenge = randomUUID(), payload = { challenge, executorId: claimedExecutorId }
+    await recordExecutorDaemonChallenge(prisma, { ...payload, expiresAt: new Date(Date.now() + 60_000) })
+    return claimExecutorConnection(prisma, { ...payload, signature: sign(null,
+      Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.claim.v1', payload)), privateKey)
+      .toString('base64url') })
+  }
   const events: string[] = []
   const audit: PairingAudit = async (_tx, event) => { events.push(`${event.action}:${event.executorId}`) }
   try {
@@ -36,6 +46,7 @@ dbTest('the pairing-code sweep deletes rows past retention, keeps the rest, and 
       await prisma.executor.create({ data: {
         id, organizationId, pairingOwnerUserId: userId, label: 'Sweep machine', scopeKind: 'private',
         profiles: ['workspace_sandbox'], status,
+        ...(id === claimedExecutorId ? { machinePublicKey, machineKeyFingerprint: randomUUID() } : {}),
       } })
     }
     for (const [name, row] of Object.entries(rows)) {
@@ -43,12 +54,15 @@ dbTest('the pairing-code sweep deletes rows past retention, keeps the rest, and 
         : name === 'lapsedPending' ? pendingExecutorId : null
       await prisma.executorPairingCode.create({ data: {
         id: row.id, codeVerifier: `sweep-test-${row.id}`, requestDigest: 'sweep test', machineName: name,
-        machinePublicKey: 'sweep', fingerprint: `sweep-${row.id}`, descriptor: {}, expiresAt: row.expiresAt,
+        machinePublicKey: name === 'staleClaimed' ? machinePublicKey : 'sweep',
+        fingerprint: `sweep-${row.id}`, descriptor: {}, expiresAt: row.expiresAt,
         ...(executorId ? { executorId, claimedAt: ago(EXECUTOR_PAIRING_CODE_RETENTION_MS * 2) } : {}),
         ...(name === 'staleClaimed' ? { confirmedAt: ago(EXECUTOR_PAIRING_CODE_RETENTION_MS * 2) } : {}),
       } })
     }
-    // The table is shared with other suites, so sweep until this pass finds nothing left to do.
+    const before = await connect()
+    assert.deepEqual(before.sessionPairingSource?.acceptedPairing, { kind: 'code', id: rows.staleClaimed.id })
+    // Each assertion is scoped to this fixture; bounded passes tolerate other suites' rows.
     for (let pass = 0; pass < 20; pass += 1) {
       const { revoked, deleted } = await sweepExecutorPairingCodes(prisma, audit, now)
       if (revoked === 0 && deleted === 0) break
@@ -57,10 +71,13 @@ dbTest('the pairing-code sweep deletes rows past retention, keeps the rest, and 
       where: { id: { in: Object.values(rows).map((row) => row.id) } }, select: { id: true, rejectedAt: true },
     })
     assert.deepEqual(new Set(left.map((row) => row.id)),
-      new Set([rows.fresh.id, rows.inGrace.id, rows.lapsedPending.id]))
+      new Set([rows.fresh.id, rows.inGrace.id, rows.staleClaimed.id, rows.lapsedPending.id]))
     assert.ok(left.find((row) => row.id === rows.lapsedPending.id)?.rejectedAt)
-    // Deleting a code never touches the executor it activated.
-    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: claimedExecutorId } })).status, 'offline')
+    const after = await connect()
+    assert.deepEqual(after.sessionPairingSource, before.sessionPairingSource,
+      'a signed reconnect retains the exact accepted pairing after code expiry and cleanup')
+    assert.equal(BigInt(after.connectionEpoch), BigInt(before.connectionEpoch) + 1n)
+    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: claimedExecutorId } })).status, 'online')
     assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: pendingExecutorId } })).status, 'revoked')
     assert.deepEqual(events.filter((event) => event.endsWith(pendingExecutorId) || event.endsWith(claimedExecutorId)),
       [`executor.pairing.expired:${pendingExecutorId}`])

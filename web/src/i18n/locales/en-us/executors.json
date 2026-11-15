@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Connecting proves a machine, and a person confirms it",
-      "twoSided": "Connecting is a two-sided proof. Nessie Computer asks Nessie for an eight-digit pairing code, which lasts ten minutes and works once; Nessie keeps only what it needs to find that attempt.",
+      "twoSided": "Connecting is a two-sided proof. Nessie Computer asks Nessie for an eight-digit pairing code, which lasts ten minutes and works once; Nessie keeps only what it needs to find that attempt. Code expiration does not disconnect an already paired computer.",
       "machine": "On the machine, Nessie Computer generates an Ed25519 key pair, stores it in owner-only OS-protected storage, and writes the exact signed request to disk <em>before</em> it makes any network call — so a lost response can be retried with the same prepared key rather than quietly connecting twice. Nessie stores the public key and its fingerprint. It never stores the private key.",
       "confirm": "A signed-in person then enters the code in Nessie, or follows the app’s own link. Nessie shows them the computer’s name and system and asks <strong>Connect</strong>; nothing is claimed before that press. Connecting can never be completed from chat text or a terminal transcript: it takes a deliberate human action in the web or desktop interface.",
       "lostKey": "A machine that loses its key cannot reclaim its record. It is disconnected and connected again as a new computer. Key rotation, by contrast, is a single transaction signed by both the old key and the new one."

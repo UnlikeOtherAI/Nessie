@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Prijungimas patvirtina mašiną, o asmuo — patvirtina ją",
-      "twoSided": "Prijungimas yra dvipusis įrodymas. Nessie Computer prašo „Nessie“ aštuonženklio susiejimo kodo, kuris galioja dešimt minučių ir veikia vieną kartą; „Nessie“ saugo tik tai, ko reikia tam bandymui rasti.",
+      "twoSided": "Prijungimas yra dvipusis įrodymas. Nessie Computer prašo „Nessie“ aštuonženklio susiejimo kodo, kuris galioja dešimt minučių ir veikia vieną kartą; „Nessie“ saugo tik tai, ko reikia tam bandymui rasti. Pasibaigus kodo galiojimui, jau susieto kompiuterio ryšys nenutrūksta.",
       "machine": "Mašinoje Nessie Computer sugeneruoja Ed25519 raktų porą, saugo ją saugykloje, apsaugotoje OS ir pasiekiamoje tik savininkui, ir įrašo tiksliai pasirašytą užklausą į diską <em>prieš</em> bet kokį tinklo kvietimą — todėl prarastas atsakymas gali būti kartojamas su tuo pačiu paruoštu raktu, o ne tyliai prisijungiama du kartus. „Nessie“ saugo viešąjį raktą ir jo pirštų atspaudą. Privataus rakto ji niekada nesaugo.",
       "confirm": "Prisijungęs asmuo tada įveda kodą „Nessie“ arba seka programėlės pačios nuorodą. „Nessie“ parodo jam kompiuterio pavadinimą ir sistemą bei klausia <strong>Prijungti</strong>; nieko nepriskiriama iki to paspaudimo. Prijungimo negalima užbaigti iš pokalbio teksto ar terminalo įrašo: tam reikia tyčinio žmogaus veiksmo tinklo ar darbalaukio sąsajoje.",
       "lostKey": "Mašina, kuri praranda savo raktą, negali atgauti savo įrašo. Ji atjungiama ir vėl prijungiama kaip naujas kompiuteris. Raktų keitimas, priešingai, yra vienas sandoris, pasirašytas tiek senuoju, tiek naujuoju raktu."
