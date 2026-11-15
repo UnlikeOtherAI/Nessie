@@ -106,27 +106,51 @@ No runtime gate, hosted journey or collected payment is claimed by this audit.
 
 ## Integration checkpoint on Minis and Maxis
 
-Nessie documentation commits `bdf36b3a77` and `8343e344d8` are pushed on
-`t3/billing-usage-gates`. The recovered UI is being ported onto the current
-organisation overview; retired team-statement fixtures and duplicated controls
-are not reintroduced. Non-manager invitation refusals use a neutral notice.
-The new-organisation setup dialog uses the current organisation action context.
-Its appearance is not a global login enforcement gate.
+The recovery is still unmerged and undeployed. Both integration worktrees retain
+resolved no-commit merges so the forgotten branch ancestry can be preserved.
+Verification snapshots are pushed separately for Git-based transfer to Maxis.
+Do not merge or deploy these snapshot branches.
 
-UOA verification candidate `a6e81b6ec065309fdb909dc045cbf854183a871f` is pushed
-on `verify/nessie-billing-usage-gates-20261115`. On Maxis its API lint/typecheck,
-41 focused unit tests and 19 PostgreSQL tests passed. The latter include the
-real reservation service refusing the historical uncollected default and PAYG
-replay, refusing nonregular default writes, insufficient-credit refusal,
-funded reservation, and the recovered seat collector. An earlier run separately
-passed 12 explicit seat/usage exception cases. The recovered seat fixture was
-updated to use the current organisation financial context and captured payment
-receipts. No live provider was called by these tests.
+Nessie candidate `942c8d9fef08be48751566509708e2346915ee0d` is pushed on
+`verify/billing-usage-gates-20261115`. The API now enforces UOA seat access on
+ordinary authenticated requests; identity and billing recovery remain reachable.
+The shell owns the initial dialog and persistent banner. Organisation billing
+managers receive the actionable reason; other members receive a neutral notice.
+Invitation failures retain the draft. The website billing guide is translated in
+all 41 supported languages, and the app copy in all seven supported locales.
 
-The collector now verifies cash evidence before completing an addition and
-recovers a minimum-charge carry only after its exact balance is collected.
-UOA service/default mutations reject new nonregular Nessie defaults. These
-checks have not changed hosted tariffs or granted the new 14-day transition.
-Invitation issuance, all-seat collection on transition exit, expired-renewal
-login enforcement, global dialog/banner and full paid-provider verification
-remain outstanding. Do not mark the full manual script passed.
+On Maxis, API/admin typechecks and their prerequisite tasks passed (92 tasks).
+All 12 desktop/phone payment-notice cases passed: transition, renewal, held
+access, empty credits, employee and team-admin privacy, dismissal, re-entry,
+billing-authority outage and recovery. These use the real UI with synthetic
+HTTP responses; they neither charge Stripe nor prove deployed authorization.
+The region-creation journey ran next; retain its log for the exact result.
+The separate current-team invitation journey could not connect because its
+runner expects an existing dev server. Start that supported fixture lifecycle
+before rerunning it. Root lint, website build/typecheck and worker/API focused
+funding tests are still running or pending in the Maxis verification script.
+
+UOA candidate `866d56533958e17f7b965f27afd54614843c785a` is pushed on
+`verify/nessie-billing-usage-gates-20261115`. Its API lint/typecheck and focused
+renewal tests pass. The preceding candidate `63a20dd7dc8ddc82de81d0aa73a148e4dd424ca3`
+passed 82 unit tests and 19 PostgreSQL tests covering funded invitations,
+acceptance without a second charge, removal/reinvitation, concurrent quantities,
+cohort immutability, prepaid exhaustion, renewal deadlines, refunds/disputes and
+paid recovery. The latest candidate additionally passes the seeded regular-default
+cutover: incomplete regional catalogues roll back, approved regional terms are
+published prospectively, history remains unchanged and no charge is created.
+Nessie-origin delegated research now receives the originating seat and prepaid
+checks even under another product name. Direct customers keep their agreements.
+
+Still required: complete scoped checks; manually exercise the real entry points;
+verify the live supported payment interfaces in Stripe TEST mode; finish the
+telephony/provider-boundary audit and the acceptance script; review scheduled
+explicit plan transitions and final delivery authority; integrate copy review;
+then open, verify and merge the coordinated UOA and Nessie PRs in that order.
+The configured Stripe test key is expired; secure replacement requests timed out.
+No actual provider collection, hosted journey or production fix is claimed.
+
+The user requested one Claude Opus copy review on the M4 Mac. The review targets
+the exact Nessie copy candidate above, including employee privacy, payment
+recovery wording and the translated website guide. It is a review, not authority
+to alter the billing policy or to ship unverified work.
