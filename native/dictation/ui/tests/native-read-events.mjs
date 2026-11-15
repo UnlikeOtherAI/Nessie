@@ -9,7 +9,7 @@ try {
   const page = browser.contexts().flatMap(context => context.pages())
     .find(candidate => candidate.url() === 'http://dictation.localhost/')
   assert.ok(page, 'The native dictation window must be open.')
-  await page.locator('#status').waitFor()
+  await page.locator('#status').waitFor({ state: 'attached' })
   const events = await page.evaluate(async () => {
     let count = 0
     const unlisten = await window.__TAURI__.event.listen('dictation-updated', () => count++)
