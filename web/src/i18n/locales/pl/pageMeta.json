@@ -217,6 +217,11 @@
       "title": "Pobierz Nessie",
       "summary": "Aplikacja Nessie dla Mac i Windows oraz Nessie Computer, dzięki któremu Twoi agenci mogą pracować na wybranym przez Ciebie komputerze."
     },
+    "dictation": {
+      "title": "Bezpłatne dyktowanie po angielsku",
+      "summary": "Podyktuj szkic, sprawdź tekst i wyślij, gdy będzie gotowy. Bez opłat za minutę.",
+      "navLabel": "Bezpłatne dyktowanie po angielsku"
+    },
     "billingGuide": {
       "navLabel": "Kredyty i rozliczenia",
       "title": "Kredyty i rozliczenia",

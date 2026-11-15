@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Local dictation history and native controls",
+  "changes": [
+    "The local dictation window has searchable transcript history, separate settings and a compact recording bar.",
+    "Voice and audio opens local recording and transcript history. History can be copied, cleared or disabled on the device.",
+    "Desktop dictation has a configurable global shortcut. Separate account-free desktop and mobile build targets reuse the dictation core.",
+    "Deleting saved transcripts asks for confirmation. Copy feedback clears after two seconds, and failures identify the microphone, clipboard, model or setting that needs attention.",
+    "Changing the dictation shortcut records the keys you press and saves them at once. The window shows the download size, a recording clock, and one press to turn dictation back on."
+  ]
+}

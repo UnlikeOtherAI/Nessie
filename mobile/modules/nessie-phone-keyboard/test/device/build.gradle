@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.application' version '8.13.2'
+  id 'org.jetbrains.kotlin.android' version '2.2.20'
+}
+android {
+  namespace 'works.nessie.keyboardprobe'
+  compileSdk 36
+  defaultConfig { applicationId 'works.nessie.keyboardprobe'; minSdk 28; targetSdk 36; versionCode 1; versionName '1' }
+  sourceSets.main.java {
+    srcDir '../../android/src/main/java'
+    exclude '**/PhoneKeyboardModule.kt'
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  kotlinOptions { jvmTarget = '17' }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+  exclude '**/PhoneKeyboardModule.kt'
+}
+
+dependencies { implementation 'androidx.annotation:annotation:1.9.1' }

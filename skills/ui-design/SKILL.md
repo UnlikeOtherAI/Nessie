@@ -125,7 +125,10 @@ Dialogs must fit or scroll with their buttons reachable.
 
 1. Draw the screens over mock data in a fixture (`admin/e2e/<name>/`, a
    `NESSIE_<NAME>_E2E_FIXTURE` flag, query switches for every state) and
-   screenshot each state at 1280 and 390 px. Run the UI tests in a local or
+   test each relevant state at 1280 and 390 px. Screenshot only the most
+   significant visible changes for the PR; the final evidence set has at most
+   20 images unless the user approves more. Discarded drafts and retakes do
+   not count toward that limit. Run the UI tests in a local or
    test environment; headless is the default, with desktop and phone visual
    verification.
 2. Hand every screenshot to an Opus subagent briefed as a naive first-time

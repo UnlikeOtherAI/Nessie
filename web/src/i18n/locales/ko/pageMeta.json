@@ -217,6 +217,11 @@
       "title": "Nessie 다운로드",
       "summary": "Mac과 Windows용 Nessie 앱, 그리고 에이전트가 선택한 컴퓨터에서 작업할 수 있게 해 주는 Nessie Computer입니다."
     },
+    "dictation": {
+      "title": "무료 영어 음성 입력",
+      "summary": "말로 초안을 만들고 내용을 확인한 뒤 준비되면 보내세요. 분당 요금이 없습니다.",
+      "navLabel": "무료 영어 음성 입력"
+    },
     "billingGuide": {
       "navLabel": "크레딧 및 결제",
       "title": "크레딧 및 결제",

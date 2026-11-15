@@ -13,7 +13,7 @@
     "tauri:build:embedded": "pnpm exec turbo run build --filter=@nessie/runtime && pnpm prepare:executor-runtime && node scripts/build-embedded-shell.mjs",
     "tauri:build:linux": "tauri build --bundles deb,appimage",
     "tauri:build:executor": "pnpm prepare:executor-runtime && node scripts/require-signing-team.mjs && pnpm prepare:executor-menubar && tauri build --config src-tauri/tauri.executor-menubar.conf.json",
-    "tauri:build:appstore": "node scripts/require-signing-team.mjs && node scripts/prepare-appstore-profile.mjs && tauri build --features app-store --bundles app --config src-tauri/tauri.appstore.conf.json"
+    "tauri:build:appstore": "node scripts/require-signing-team.mjs && tauri build --features app-store --bundles app --config src-tauri/tauri.appstore.conf.json"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.0",

@@ -217,6 +217,11 @@
       "title": "下载 Nessie",
       "summary": "适用于 Mac 和 Windows 的 Nessie 应用，以及让您的智能体在您所选计算机上工作的 Nessie Computer。"
     },
+    "dictation": {
+      "title": "免费英语语音输入",
+      "summary": "说出草稿，检查文字，准备好后再发送。无需按分钟付费。",
+      "navLabel": "免费英语语音输入"
+    },
     "billingGuide": {
       "navLabel": "积分与账单",
       "title": "积分与账单",

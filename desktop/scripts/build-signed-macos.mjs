@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { prepareMacExecutorRuntime } from '../../executor/packaging/macos/prepare-runtime.mjs'
 import { signMacApp, notarizeAndStaple } from '../../executor/packaging/macos/sign-app.mjs'
+import { prepareAppleProfile } from '../../native/dictation/scripts/prepare-apple-profile.mjs'
 import {
   codesignArguments, gatekeeperAssessArguments, hdiutilArguments, resolveBuildMode,
 } from '../../executor/packaging/macos/dmg-plan.mjs'
@@ -13,6 +14,8 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 if (process.platform !== 'darwin') throw new Error('Build and sign the Mac desktop on macOS.')
 const mode = resolveBuildMode(process.env, { requireSigned: true })
+process.env.APPLE_SIGNING_IDENTITY = mode.identity
+await prepareAppleProfile('desktop')
 if (!process.env.TAURI_SIGNING_PRIVATE_KEY) throw new Error('The direct desktop updater signing key is required.')
 const target = process.argv[2]
 const targets = { arm64: 'aarch64-apple-darwin', x64: 'x86_64-apple-darwin' }
@@ -31,7 +34,7 @@ execute('pnpm', ['--dir', 'desktop', 'exec', 'tauri', 'build', '--target', targe
   '--config', 'src-tauri/tauri.direct-updater.conf.json'])
 const app = join(root, 'desktop/src-tauri/target', target, 'release/bundle/macos/Nessie.app')
 const runtime = await prepareMacExecutorRuntime(join(root, 'executor'), join(app, 'Contents/Resources/executor-runtime'), config.version)
-await signMacApp(app, mode, runtime)
+await signMacApp(app, mode, runtime, { bundleEntitlements: join(root, 'desktop/src-tauri/Entitlements.plist') })
 await notarizeAndStaple(app, mode.notary)
 await run('spctl', gatekeeperAssessArguments(app, 'exec'))
 const output = join(root, 'dist/desktop-macos')

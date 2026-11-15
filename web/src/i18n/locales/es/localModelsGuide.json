@@ -203,5 +203,39 @@
       "La elección de modelo se aplica a tus agentes privados que ya usan esta conexión, incluidas tus elecciones para Personal Assistant y Designer. Si una tarea está usando la conexión, espera a que termine y elige de nuevo. Una conexión sin elección de modelo conserva las elecciones existentes de cada agente.",
       "Puedes llegar al mismo control de modelo desde <strong>Administración</strong> › <strong>Ordenadores</strong>: abre el ordenador y sus planes de ChatGPT. Las credenciales de tu cuenta y las solicitudes a OpenAI siguen en Nessie Computer cuando cambias el modelo en Nessie."
     ]
+  },
+  "dictation": {
+    "title": "Dictado local en inglés",
+    "text": [
+      "En la aplicación nativa de Nessie, abre Admin → Modelos de IA → Voz y audio y descarga el modelo gratuito en inglés. La aplicación muestra el tamaño de la descarga. La voz se procesa en tu dispositivo sin cargos por uso.",
+      "Pulsa el micrófono para dictar. Cerrar la ventana no detiene la descarga mientras Nessie siga abierto. En Mac y Windows, otras aplicaciones del ordenador pueden usar el dictado local sin configurar nada: leen la dirección y la clave de acceso de un archivo que solo tu cuenta puede abrir. Desactiva el uso compartido o crea una clave nueva en Otras aplicaciones, dentro de Voz y audio.",
+      "Abre dictado e historial para grabar o copiar texto guardado. En el teléfono, sigue la configuración del teclado. En dispositivos Apple, el historial se sincroniza mediante iCloud cuando está disponible; la aplicación muestra su estado. Las eliminaciones también se sincronizan. El audio nunca se sincroniza.",
+      "En el ordenador, abre la ventana de dictado desde Voz y audio. Busca en el historial y haz clic en cualquier transcripción para copiarla. Abre Ajustes en la barra lateral para cambiar el atajo, la conservación del historial o el uso compartido con otras aplicaciones.",
+      "Para escribir en el ordenador desde el teléfono, abre Ajustes → Teléfono en la ventana de dictado y activa Teléfono como teclado. Elige Mostrar código de vinculación y escanéalo con Nessie Dictation en un teléfono de la misma red, o introduce el código de seis cifras y comprueba que el teléfono muestra la misma huella. Cada código sirve una vez, durante dos minutos. Lo que escribes en el teléfono aparece en la aplicación que estás usando; en un Mac, permite antes la aplicación en Accesibilidad. Ahí también puedes quitar un teléfono.",
+      "En iOS, añade Nessie Dictation en Ajustes → General → Teclado → Teclados y permite el acceso completo para transferir texto localmente. Graba en Nessie, vuelve y toca el texto antes de dos minutos, incluso sin historial. Nada se copia automáticamente. Puedes escribir sin acceso completo; los campos de contraseña usan el teclado de Apple.",
+      "Para dictar sin volver a abrir Nessie cada vez, activa el micrófono del teclado durante cinco minutos en la configuración del teclado y vuelve al campo de texto. Graba, termina y cancela desde el teclado. Desactiva el micrófono desde cualquiera de las dos pantallas. El audio entre dictados se descarta; el vencimiento, las interrupciones y el bloqueo de pantalla detienen el micrófono.",
+      "Si se corta la conexión o se cierra la aplicación, la descarga del modelo continúa desde donde se detuvo cuando Nessie vuelve a estar abierto. Los archivos terminados se comprueban antes de usarse.",
+      "En Android, activa Nessie Dictation en los ajustes del teclado del teléfono y cámbiate a él en cualquier campo de texto. Toca Dictar, habla y luego toca Detener e insertar: tu voz se transcribe en el teléfono y el texto va directamente al campo, sin abrir Nessie. Cada dictado aparece también en el historial de la app, salvo que el historial esté desactivado. Si el teclado muestra Permitir el micrófono o Configurar el dictado, tócalo para terminar en la app. Los campos de contraseña no muestran dictado ni textos guardados."
+    ]
+  },
+  "article": {
+    "caption": "Una grabación en inglés se convierte en un borrador editable. Es una ilustración; esta página no utiliza tu micrófono.",
+    "limits": "Dicta en inglés hasta 55 segundos seguidos. Necesitas un dispositivo de 64 bits con al menos 8 GB de memoria y 2 GB de almacenamiento libre. La grabación permanece en tu dispositivo. Al enviar el texto, se aplican las reglas habituales de la conversación.",
+    "guide": "Configurar el dictado local",
+    "cta": "Descargar Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Teclado para ordenador",
+    "text": [
+      "En Android, abre Nessie Dictation → Teclado para ordenador. Inicia el teclado, haz visible el dispositivo y acepta la vinculación en los ajustes Bluetooth del ordenador. Elige ese ordenador aquí. Dicta una vista previa, revísala y elige Escribir en el ordenador.",
+      "Usa la distribución estadounidense estándar con Bloq Mayús desactivado. Solo se admite ASCII imprimible; se rechazan acentos, emoji y saltos de línea. Cancelar detiene el envío; Desconectar o salir de la aplicación termina la conexión. Revisa el texto parcial antes de reintentar. La escritura física en PC y Mac aún no está verificada.",
+      "Un iPhone no puede ser un teclado Bluetooth, así que escribe por Wi‑Fi. En el ordenador, abre la app de dictado de Nessie y empieza a vincular un teléfono. En el iPhone, abre Teclado para ordenador y elige Escanear código de vinculación o Introducir el código a mano: elige el ordenador, comprueba que la huella coincide y escribe su código de 6 dígitos. Mantén pulsada la tecla grande para hablar, o toca para empezar y otra vez para terminar; el texto va directamente a la app en primer plano del ordenador. Olvidar ordenador elimina la vinculación."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notas, diccionario y modelos",
+    "text": [
+      "En el ordenador, Notas guarda transcripciones del micrófono: detén la grabación y cambia el nombre o copia la nota. Las notas permanecen en este dispositivo. Diccionario sustituye las grafías añadidas por las palabras elegidas. En Ajustes → Modelos, selecciona tus idiomas, compara las calificaciones medidas, descarga un modelo compatible y elige Usar. Un guion indica que no hay medición. El catálogo se actualiza automáticamente. Los teléfonos ofrecen actualmente el modelo en inglés."
+    ]
   }
 }

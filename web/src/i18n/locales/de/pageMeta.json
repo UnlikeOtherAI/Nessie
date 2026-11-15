@@ -217,6 +217,11 @@
       "title": "Nessie herunterladen",
       "summary": "Die Nessie-App für Mac und Windows sowie Nessie Computer, mit dem Ihre Agenten auf einem Computer Ihrer Wahl arbeiten können."
     },
+    "dictation": {
+      "title": "Kostenlos auf Englisch diktieren",
+      "summary": "Diktieren Sie einen Entwurf, prüfen Sie den Text und senden Sie ihn, wenn Sie bereit sind. Ohne Minutengebühr.",
+      "navLabel": "Kostenlos auf Englisch diktieren"
+    },
     "billingGuide": {
       "navLabel": "Guthaben und Abrechnung",
       "title": "Guthaben und Abrechnung",

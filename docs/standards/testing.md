@@ -67,6 +67,13 @@ artifacts. Shared workspace configuration can widen the Turbo graph without
 widening native packaging. CI orchestration scripts run their regression checks;
 root paths are not a blanket reason to build every component.
 
+Explicit package selection for a mixed Turbo-configuration/source diff includes
+mobile's shared dictation manifest and UI catalogues under `native/dictation/`.
+Those files affect mobile checks without becoming hosted-image inputs; the
+shared wire contract also selects admin and its image. The standalone dictation
+typecheck follows its imported mobile screen, capture adapter, native module and
+locale files even though they live outside its workspace package.
+
 Automated main CI still carries unverified changes from its trusted ancestor,
 and scheduled audits or unavailable history retain full verification. These
 automated policies do not expand an agent's local task scope.
@@ -119,6 +126,9 @@ live replay and the separate local browser check for key-only failure notices.
 The translation source check accepts i18next plural base keys when the English
 catalog has both `_one` and `_other` forms. Locale completeness and interpolation
 checks still apply to those forms; a single missing form does not satisfy the key.
+The same command checks the shared dictation UI arrays and the iOS/Android
+keyboard resources for every supported native language, including missing files,
+missing or empty strings, and untranslated English prose in advanced mode.
 
 The worker `test:tool-authorization` Turbo gate covers the shared authorization
 fixture across main/delegated tools, policy review and executor/MCP dispatch.

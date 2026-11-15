@@ -203,5 +203,39 @@
       "Mallivalinta koskee yksityisiä agenttejasi, jotka jo käyttävät tätä yhteyttä, mukaan lukien omat Personal Assistant- ja Designer-valintasi. Jos tehtävä käyttää yhteyttä, odota, että se valmistuu, ja valitse uudelleen. Yhteys ilman mallivalintaa säilyttää agenttikohtaiset valinnat.",
       "Pääset samaan mallin asetukseen kohdasta <strong>Ylläpito</strong> › <strong>Tietokoneet</strong>: avaa tietokone ja sen ChatGPT-tilaukset. Tilisi tunnukset ja OpenAI-pyynnöt pysyvät Nessie Computerissa, kun vaihdat mallin Nessiessä."
     ]
+  },
+  "dictation": {
+    "title": "Paikallinen englanninkielinen sanelu",
+    "text": [
+      "Avaa Nessien natiivisovelluksessa Admin → Tekoälymallit → Puhe ja ääni ja lataa maksuton englannin malli. Sovellus näyttää latauksen koon. Puhe käsitellään laitteellasi ilman käyttömaksuja.",
+      "Aloita sanelu napauttamalla mikrofonia. Lataus jatkuu ikkunan sulkemisen jälkeen, kun Nessie on auki. Macissa ja Windowsissa tietokoneen muut sovellukset voivat käyttää paikallista sanelua ilman asetuksia: ne lukevat osoitteen ja käyttöavaimen tiedostosta, jonka vain tilisi voi avata. Voit poistaa jakamisen käytöstä tai luoda uuden avaimen kohdassa Muut sovellukset Ääni-välilehdellä.",
+      "Avaa sanelu ja historia tallentaaksesi tai kopioidaksesi tallennettua tekstiä. Noudata puhelimessa näppäimistön käyttöönotto-ohjeita. Apple-laitteilla historia synkronoituu iCloudin kautta, kun se on käytettävissä; sovellus näyttää tilan. Myös poistot synkronoituvat. Ääntä ei koskaan synkronoida.",
+      "Avaa tietokoneella saneluikkuna Ääni-välilehdeltä. Voit hakea historiasta ja kopioida tekstin napsauttamalla sitä. Avaa sivupalkin asetukset muuttaaksesi pikanäppäintä, historian tallennusta tai jakamista muille sovelluksille.",
+      "Jos haluat kirjoittaa tietokoneelle puhelimesta, avaa saneluikkunassa Asetukset → Puhelin ja ota käyttöön Puhelin näppäimistönä. Valitse Näytä pariliitoskoodi ja skannaa se Nessie Dictationilla samassa verkossa olevalla puhelimella, tai syötä kuusinumeroinen koodi ja tarkista, että puhelin näyttää saman sormenjäljen. Kukin koodi toimii kerran, kahden minuutin ajan. Puhelimella kirjoittamasi teksti näkyy käyttämässäsi sovelluksessa; Macissa salli sovellus ensin kohdassa Käyttöapu. Samassa paikassa voit myös poistaa puhelimen.",
+      "Lisää iOS:ssä Nessie Dictation kohdassa Asetukset → Yleiset → Näppäimistö → Näppäimistöt ja salli täysi käyttöoikeus tekstin paikallista siirtoa varten. Äänitä Nessiessä, palaa ja napauta tekstiä kahden minuutin kuluessa, myös ilman historiaa. Mitään ei kopioida automaattisesti. Kirjoittaminen toimii ilman täyttä käyttöoikeutta; salasanakentät käyttävät Applen näppäimistöä.",
+      "Jos haluat sanella avaamatta Nessietä uudelleen, käynnistä näppäimistön mikrofoni viideksi minuutiksi näppäimistön asetuksissa ja palaa tekstikenttään. Tallenna, lopeta ja peruuta näppäimistöllä. Mikrofonin voi sammuttaa kummastakin näkymästä. Sanelujen välinen ääni hylätään; ajan loppuminen, keskeytykset ja näytön lukitus pysäyttävät mikrofonin.",
+      "Jos yhteys katkeaa tai sovellus suljetaan, mallin lataus jatkuu siitä, mihin se jäi, kun Nessie on taas auki. Valmiit tiedostot tarkistetaan ennen käyttöä.",
+      "Ota Androidissa Nessie Dictation käyttöön puhelimen näppäimistöasetuksista ja vaihda siihen missä tahansa tekstikentässä. Napauta Sanele, puhu ja napauta sitten Lopeta ja lisää: puheesi litteroidaan puhelimessa ja teksti menee suoraan kenttään avaamatta Nessietä. Jokainen sanelu näkyy myös sovelluksen historiassa, ellei historia ole pois päältä. Jos näppäimistö näyttää Salli mikrofoni tai Ota sanelu käyttöön, napauta sitä ja viimeistele sovelluksessa. Salasanakentissä ei näytetä sanelua eikä tallennettua tekstiä."
+    ]
+  },
+  "article": {
+    "caption": "Englanninkielisestä tallenteesta tulee muokattava luonnos. Tämä on vain havainnollistus; sivu ei käytä mikrofoniasi.",
+    "limits": "Sanele englanniksi enintään 55 sekuntia kerrallaan. Tarvitset 64-bittisen laitteen, jossa on vähintään 8 Gt muistia ja 2 Gt vapaata tallennustilaa. Tallenne pysyy laitteellasi. Kun lähetät tekstin, siihen sovelletaan keskustelun tavallisia sääntöjä.",
+    "guide": "Ota paikallinen sanelu käyttöön",
+    "cta": "Lataa Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tietokoneen näppäimistö",
+    "text": [
+      "Avaa Androidissa Nessie Dictation → Computer keyboard. Käynnistä näppäimistö, aseta laite näkyväksi ja hyväksy pariliitos tietokoneen Bluetooth-asetuksissa. Valitse kyseinen tietokone tästä. Sanele esikatselu, tarkista se ja valitse Type on computer.",
+      "Käytä tavallista yhdysvaltalaista näppäinasettelua ja poista Caps Lock käytöstä. Vain tulostettavat ASCII-merkit toimivat; aksentit, emojit ja rivinvaihdot hylätään. Cancel lopettaa lähettämisen; Disconnect tai sovelluksesta poistuminen katkaisee yhteyden. Tarkista osittainen teksti ennen uutta yritystä. Fyysistä kirjoittamista PC:llä ja Macilla ei ole vielä vahvistettu.",
+      "iPhone ei voi toimia Bluetooth-näppäimistönä, joten se kirjoittaa sen sijaan Wi‑Fin kautta. Avaa tietokoneella Nessien sanelusovellus ja aloita puhelimen pariliitos. Avaa iPhonessa Computer keyboard ja valitse Scan pairing code tai Enter code by hand: valitse tietokone, tarkista että sormenjälki täsmää, ja kirjoita sen 6-numeroinen koodi. Pidä isoa näppäintä painettuna puhuaksesi tai napauta aloittaaksesi ja uudelleen lopettaaksesi; teksti menee suoraan tietokoneen edustalla olevaan sovellukseen. Forget computer poistaa pariliitoksen."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Muistiinpanot, sanasto ja mallit",
+    "text": [
+      "Tietokoneella Notes tallentaa mikrofonin puheen tekstiksi: pysäytä tallennus ja nimeä muistiinpano uudelleen tai kopioi se. Muistiinpanot pysyvät laitteella. Dictionary korvaa lisäämäsi kirjoitusasut valitsemillasi sanoilla. Valitse kielet kohdassa Settings → Models, vertaile mitattuja arvosanoja, lataa yhteensopiva malli ja valitse Use. Viiva tarkoittaa, että mittaus puuttuu. Luettelo päivittyy automaattisesti. Puhelimissa on tällä hetkellä englannin malli."
+    ]
   }
 }

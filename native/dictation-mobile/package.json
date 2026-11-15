@@ -1,0 +1,42 @@
+{
+  "name": "@nessie/dictation-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "../../mobile/dictation-entry.tsx",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "~55.0.32",
+    "expo-camera": "55.0.23",
+    "expo-device": "~55.0.9",
+    "expo-file-system": "~55.0.26",
+    "expo-modules-core": "55.0.27",
+    "react": "19.2.4",
+    "react-native": "0.83.10",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-sherpa-onnx": "0.4.4",
+    "@dr.pogodin/react-native-fs": "2.37.0",
+    "@noble/hashes": "2.0.1",
+    "base64-js": "1.5.1",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "expo-build-properties": "~55.0.18"
+  },
+  "expo": {
+    "autolinking": {
+      "nativeModulesDir": "../../mobile/modules",
+      "exclude": [
+        "nessie-kelpie",
+        "nessie-admin-cache",
+        "nessie-app-icon",
+        "nessie-immersive",
+        "nessie-voice-call",
+        "nessie-notifications",
+        "nessie-native-tabs"
+      ]
+    }
+  }
+}
