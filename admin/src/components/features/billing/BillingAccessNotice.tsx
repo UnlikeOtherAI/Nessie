@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { BillingAccessQuery } from '../../../facades/billing/access'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -8,7 +9,9 @@ import { isAppStoreApp } from '../../../lib/app-store-app'
 import { BillingSupportLink } from './BillingSupportLink'
 
 /** One shell notice below the screen bar, with an initial dialog per access state and login. */
-export const BillingAccessNotice = ({ query, onLogout }: { query: BillingAccessQuery; onLogout: () => void }) => {
+export const BillingAccessNotice = ({ query, onLogout, bannerTarget }: {
+  query: BillingAccessQuery; onLogout: () => void; bannerTarget?: HTMLElement | null
+}) => {
   const { t, i18n } = useTranslation('billing')
   const openRoute = useOpenRoute()
   const [dismissed, setDismissed] = useState<string | null>(null)
@@ -45,8 +48,9 @@ export const BillingAccessNotice = ({ query, onLogout }: { query: BillingAccessQ
       {query.blocked && <button type="button" className="admin-button" onClick={onLogout}>{t('access.signOut')}</button>}
     </div>
   </div>
+  const banner = dismissed === noticeKey ? <Notice tone="warning" role="status">{content(false)}</Notice> : null
   return <>
-    {dismissed === noticeKey && <Notice tone="warning" role="status">{content(false)}</Notice>}
+    {bannerTarget ? createPortal(banner, bannerTarget) : banner}
     <Dialog open={dismissed !== noticeKey} onClose={() => setDismissed(noticeKey)} title={t(`access.${title}`)}>
       {content(true)}
     </Dialog>

@@ -93,6 +93,19 @@ try {
         await banner.waitFor()
         assert.ok((await banner.boundingBox()).height <= (viewport.width < 1024 ? 280 : 200),
           'The persistent reminder leaves room for the page')
+        if (state.manager && !state.appStore) {
+          await banner.getByRole('button', { name: 'Open Credits and billing', exact: true }).click()
+          await page.getByRole('heading', { name: 'Credits and billing', exact: true }).waitFor()
+          if (viewport.name === 'phone') {
+            const anchor = page.locator('[data-shell-notice-anchor]')
+            await anchor.getByRole('status').waitFor()
+            assert.equal(await anchor.count(), 1, 'Retained screens do not duplicate the notice')
+            const bar = await page.getByRole('heading', { name: 'Credits and billing', exact: true })
+              .locator('xpath=ancestor::header').boundingBox()
+            assert.ok((await banner.boundingBox()).y >= bar.y + bar.height,
+              'The phone reminder sits below the screen header')
+          }
+        }
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-banner.png`) })
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         // The next login/entry must not inherit dismissal from a previous document.
