@@ -12,6 +12,9 @@ export const withBrowserBillingErrors = async <T>(work: () => Promise<T>): Promi
     if (error instanceof UoaBillingError) {
       const source = error.upstream?.code ?? error.code
       const status = error.upstream?.statusCode ?? error.statusCode
+      if (status === 402 && ['NESSIE_BILLING_SETUP_REQUIRED', 'BILLING_SEAT_PAYMENT_REQUIRED'].includes(source))
+        throw new CloudBrowserError(codes.BILLING_PAYMENT_REQUIRED,
+          'Billing needs attention before this browser can open. Open Billing or contact your organisation administrator.', 402)
       if (source === 'BILLING_BROWSER_INSUFFICIENT_CREDITS' && status === 402)
         throw new CloudBrowserError(codes.INSUFFICIENT_CREDITS,
           'There are not enough prepaid credits for this browser. Open Billing to add or request credits.', 402)
