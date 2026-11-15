@@ -159,3 +159,10 @@ The local headless `@nessie/admin test:e2e:agent-setup -- --conversation-only`
 journey covers describing an agent to the Designer, creating it, opening its
 chat, and retrying a refused open without entering details or creating twice,
 at 1280 and 390 px. Set `AGENT_SETUP_SCREENSHOTS` outside the checkout.
+
+For retained navigation, run the existing `e2e/agent-setup/account-navigation.mjs`
+runner with `MODEL_NAV_CASES=new-agent-levels,new-agent-fallback` and
+`MODEL_NAV_EVIDENCE_DIR` outside the checkout. Both cases offer model levels so
+creation is possible after returning from account settings. They cover recovery,
+the explicit agent-details doorway, Back to chat and a fresh empty creation form
+at desktop and phone widths.

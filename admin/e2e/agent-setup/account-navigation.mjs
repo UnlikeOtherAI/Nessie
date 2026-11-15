@@ -27,6 +27,7 @@ try {
   for (const width of [1280, 390]) {
     for (const consumer of ['new-agent', 'new-agent-levels', 'new-agent-fallback', 'install', 'install-listing']) {
       const isNew = consumer.startsWith('new-agent')
+      const hasLevels = consumer === 'new-agent-levels' || consumer === 'new-agent-fallback'
       if (process.env.MODEL_NAV_CASES && !process.env.MODEL_NAV_CASES.split(',').includes(consumer)) continue
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
         locale: 'en-GB', reducedMotion: 'reduce' })
@@ -39,7 +40,7 @@ try {
       const errors = []
       context.on('page', page => page.on('pageerror', error => errors.push(String(error))))
       const fixture = isNew ? 'agent-setup' : 'agent-store'
-      const query = isNew ? `scenario=new&mode=configure&levels=${consumer === 'new-agent-levels' ? 'three' : 'none'}`
+      const query = isNew ? `scenario=new&mode=configure&levels=${hasLevels ? 'three' : 'none'}`
           + (consumer === 'new-agent-fallback' ? '&conversation=fail' : '')
         : `at=/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const base = `${ADMIN_URL}/e2e/${fixture}/index.html?navigation=1&unlinked=1&retained=${width === 390 ? '1' : 'split'}&${query}`
@@ -194,7 +195,7 @@ try {
         await page.locator('#agent-name').fill('Account setup draft')
         await page.locator('#agent-system-prompt').fill('Keep these instructions while I connect my model account.')
         form = page
-        if (consumer === 'new-agent-levels') {
+        if (hasLevels) {
           await page.getByTestId('agent-model-more').locator('summary').click()
         }
       } else {
@@ -224,7 +225,7 @@ try {
           await page.evaluate(() => window.__fixtureHistoryBack())
           await waitForRetainedRoute(page, sourcePath)
           await name.waitFor()
-          if (consumer === 'new-agent-levels') {
+          if (hasLevels) {
             const more = page.getByTestId('agent-model-more')
             if (!await more.evaluate(element => element.open)) await more.locator('summary').click()
           }
