@@ -60,7 +60,8 @@
       "Undir <strong>Les innkomin skilaboð sem</strong> velurðu einhvern sem er áfram í teyminu; Nessie les pósthólfið með hans aðgangi."
     ],
     "after": [
-      "Á tölvupósti semur umboðsmaðurinn svör og manneskja ýtir alltaf á Senda."
+      "Á tölvupósti semur umboðsmaðurinn svör og manneskja ýtir alltaf á Senda.",
+      "Veldu Google í glugganum til að tengja tölvupóst til að opna Google-innskráningu án þess að slá inn netfang. Fyrir Gmail eða greint Google Workspace-netfang opnar Halda áfram einnig Google-innskráningu."
     ]
   },
   "sms": {

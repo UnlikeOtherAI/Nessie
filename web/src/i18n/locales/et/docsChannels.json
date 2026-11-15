@@ -60,7 +60,8 @@
       "Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga."
     ],
     "after": [
-      "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada."
+      "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada.",
+      "Valige e-posti ühendamise dialoogis Google, et avada Google’i sisselogimine aadressi sisestamata. Gmaili või tuvastatud Google Workspace’i aadressi puhul avab ka Jätka Google’i sisselogimise."
     ]
   },
   "sms": {

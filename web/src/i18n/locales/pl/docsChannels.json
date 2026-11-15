@@ -60,7 +60,8 @@
       "W sekcji <strong>Odczytuje przychodzącą pocztę jako</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem."
     ],
     "after": [
-      "W przypadku e-maila agent przygotowuje odpowiedzi, a osoba zawsze naciska Wyślij."
+      "W przypadku e-maila agent przygotowuje odpowiedzi, a osoba zawsze naciska Wyślij.",
+      "W oknie łączenia poczty wybierz Google, aby otworzyć logowanie Google bez wpisywania adresu. W przypadku Gmaila lub rozpoznanego adresu Google Workspace przycisk Kontynuuj również otwiera logowanie Google."
     ]
   },
   "sms": {
