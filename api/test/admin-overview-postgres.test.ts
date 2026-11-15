@@ -208,7 +208,6 @@ dbTest('the owner is told everything that needs deciding, counted as the pages c
       // The selected team's (Design's) accounts and the organisation's; Sales'
       // are never counted from Design (docs/standards/team-model.md).
       { count: 2, kind: 'accounts_need_attention', teamId: designId },
-      { count: 1, kind: 'accounts_need_attention' },
       // Models count the selected team's agents (Design's), never Sales'.
       { agents: 1, kind: 'models_disabled_in_use', models: 1 },
     ])
@@ -238,7 +237,6 @@ dbTest('an admin is told the same operational items as an owner', async () => {
     const { body, status } = await inject()
     assert.equal(status, 200)
     assert.deepEqual(body.data.items.map((item) => item.kind), [
-      'accounts_need_attention',
       'accounts_need_attention',
       'models_disabled_in_use',
     ])

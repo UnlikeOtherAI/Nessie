@@ -24,6 +24,8 @@ const protocolHarness = (connectionEpoch = '7') => {
   let state: ImportState = 'pending'
   const row = {
     actorId: 'user-1',
+    billingIdentity: { subject: 'subject-1', organizationId: 'org-1', teamId: 'team-1', tokenVersion: 1,
+      assuranceCredentialId: '33333333-3333-4333-8333-333333333333' },
     agent: { name: 'Private agent' },
     agentId: 'agent-1',
     createdAt: new Date(),

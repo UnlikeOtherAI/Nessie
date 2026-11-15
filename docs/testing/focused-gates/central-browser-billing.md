@@ -4,6 +4,11 @@ Run `test:browser-billing` through Turbo for browser-cloud, runtime, team-admin 
 with a migrated `DATABASE_URL`. The billing adapter and UI recovery checks distinguish
 credit shortages, budget limits, operator configuration, access and temporary outages.
 Run browser-cloud's full test task and worker/API `test:finance-browser` for lifecycle changes.
+The latter also covers account-directory retirement, operator-only management, cookie-import payer identity,
+Clients service configuration, and the independent deployment credentials. The admin billing gate includes
+its navigation, route-catalog and mutation-feedback checks; team-admin checks the Designer's setup guidance.
+Service tests simulate platform configuration with scoped backing rows through a Prisma query extension,
+so parallel suites never create or modify a shared installation singleton.
 See [central browser billing](../../standards/central-browser-billing.md#deployment-and-verification)
 for provider recovery cases and the required Kelpie walkthrough; synthetic receipts do not prove live billing.
 

@@ -108,25 +108,15 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   })
   assert.equal(shared.status.word, 'needs_attention')
   assert.equal(shared.agents.count, 1)
-  // The team's own cloud browser account — which the cloud browser list
-  // never returned — is on its team's page.
-  const browser = teamAccounts.find((account) => account.id === `browser:${h.ids.browserTeam}`)!
-  assert.equal(browser.scope, 'team')
-  assert.equal(browser.integration, 'cloud-browser')
-  assert.deepEqual(browser.actions, ['disconnect'], 'an active connection offers disconnect; reconnect appears when attention is needed')
-
-  const organisation = AccountListResponseSchema.parse(
-    (await get(h, '/api/accounts?scope=organisation')).body.data,
-  ).accounts
-  assert.deepEqual(organisation.map((account) => account.id), [`browser:${h.ids.browserOrganisation}`])
-  assert.equal(organisation[0]!.status.remedy, 'replace_key')
-  assert.deepEqual(organisation[0]!.actions, ['reconnect', 'disconnect'])
-
-  h.as('owner')
-  const owned = AccountListResponseSchema.parse(
-    (await get(h, '/api/accounts?scope=organisation')).body.data,
-  ).accounts
-  assert.deepEqual(owned[0]!.actions, ['reconnect', 'disconnect'])
+  // Retired tenant credentials never appear as accounts a team administrator can manage.
+  assert.ok(!teamAccounts.some(account => account.integration === 'cloud-browser'))
+  for (const role of ['admin', 'owner'] as const) {
+    h.as(role)
+    const organisation = AccountListResponseSchema.parse(
+      (await get(h, '/api/accounts?scope=organisation')).body.data,
+    ).accounts
+    assert.deepEqual(organisation, [])
+  }
 
   // A team the address cannot name, or another organisation's team, is an
   // error — never a fall-back to the viewer's own team.
