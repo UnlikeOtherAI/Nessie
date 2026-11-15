@@ -59,7 +59,7 @@ export const scopeStartUncertainGuidance = [
 
 /** A lost mutation response is not proof that a new paid turn is safe. */
 export const mutationUncertainGuidance = (toolName: string): string => [
-  `DeepWater did not confirm ${toolName}; it may have accepted the action.`,
+  `DeepWater did not confirm mcp_${toolName}; it may have accepted the action.`,
   toolName === 'research_cancel'
     ? 'Read mcp_research_status to reconcile the outcome before claiming cancellation.'
     : 'Read mcp_research_scope_get with include_transcript: true to reconcile the outcome.',
