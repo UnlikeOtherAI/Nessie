@@ -108,7 +108,7 @@
       "tablet": "Tablette",
       "desktop": "Ordinateur"
     },
-    "devicesHidden": "Masqué sur toutes les tailles d’écran. L’aperçu reste visible pour vous permettre de continuer les modifications."
+    "devicesHidden": "Le chat est masqué sur toutes les tailles d’écran. Vous pouvez toujours le prévisualiser et le modifier."
   },
   "intake": {
     "title": "Avant qu’ils n’écrivent",
