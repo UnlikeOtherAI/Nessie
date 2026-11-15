@@ -93,7 +93,8 @@
         "Seuraa latauksen edistymistä kansion alareunassa. Voit ladata kerralla enintään 500 tiedostoa ja 5 Gt."
       ],
       "items": [
-        "<strong>Esikatselut.</strong> PDF-tiedostot, kuvat, video, ääni ja tekstitiedostot avautuvat Dokumenteissa. Office-tiedostot, kirjat ja muut pitkät tiedostot avautuvat luettavana, haettavana tekstiesikatseluna; lataa tiedosto nähdäksesi sen alkuperäisen asettelun.",
+        "<strong>Esikatselut.</strong> PDF-tiedostot, kuvat, videot, ääni ja tekstitiedostot avautuvat Dokumenteissa. Muut Office-tiedostot, kirjat ja pitkät tiedostot avautuvat haettavana tekstiesikatseluna; lataa tiedosto nähdäksesi alkuperäisen asettelun.",
+        "<strong>Word-asiakirjat.</strong> Lataa .docx-tiedosto, niin sen teksti ja perusrakenne tuodaan muokattavaan Nessie-asiakirjaan. Muotoilu voi poiketa alkuperäisestä. Alkuperäinen tiedosto on ladattavissa myös asiakirjan muokkaamisen jälkeen.",
         "<strong>Taulukkotiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu taulukoksi, jota voit muokata täällä. Katso <spreadsheets>Taulukot</spreadsheets>.",
         "<strong>Tekstitiedostot.</strong> Markdown-, HTML- ja pelkkä teksti -tiedostoja voi muokata paikan päällä painikkeilla <strong>Muokkaa Markdownia</strong>, <strong>Muokkaa HTML:ää</strong> tai <strong>Muokkaa tekstitiedostoa</strong>.",
         "<strong>Tiedoston uusi versio.</strong> Valitse tiedoston valikosta <strong>Lataa uusi versio…</strong>. Vanhemmat versiot säilyvät sen historiassa.",

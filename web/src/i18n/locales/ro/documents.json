@@ -93,7 +93,8 @@
         "Urmăriți progresul încărcării în partea de jos a dosarului. Puteți încărca până la 500 de fișiere și 5 GB o dată."
       ],
       "items": [
-        "<strong>Previzualizări.</strong> PDF-urile, imaginile, videoclipurile, fișierele audio și cele text se deschid în Documente. Fișierele Office, cărțile și alte fișiere lungi se deschid ca o previzualizare text lizibilă, în care puteți căuta; descărcați fișierul pentru aspectul lui original.",
+        "<strong>Previzualizări.</strong> PDF-urile, imaginile, videoclipurile, fișierele audio și cele text se deschid în Documente. Alte fișiere Office, cărțile și fișierele lungi se deschid ca previzualizare text în care puteți căuta; descărcați fișierul pentru aspectul original.",
+        "<strong>Documente Word.</strong> Încărcați un fișier .docx pentru a-i importa textul și structura de bază într-un document Nessie editabil. Formatarea poate fi diferită. Fișierul original rămâne disponibil pentru descărcare chiar și după editarea documentului.",
         "<strong>Foi de calcul.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine o foaie de calcul pe care o puteți edita aici. Vedeți <spreadsheets>Foi de calcul</spreadsheets>.",
         "<strong>Fișiere text.</strong> Fișierele Markdown, HTML și text simplu pot fi editate pe loc cu <strong>Editați Markdown</strong>, <strong>Editați HTML</strong> sau <strong>Editați fișierul text</strong>.",
         "<strong>O versiune nouă a unui fișier.</strong> Alegeți <strong>Încărcați o versiune nouă…</strong> din meniul fișierului. Versiunile mai vechi rămân în istoricul lui.",

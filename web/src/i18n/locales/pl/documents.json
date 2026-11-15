@@ -93,7 +93,8 @@
         "Śledź postęp wgrywania na dole folderu. Naraz możesz wgrać do 500 plików i 5 GB."
       ],
       "items": [
-        "<strong>Podglądy.</strong> Pliki PDF, obrazy, wideo, dźwięk i pliki tekstowe otwierają się w Dokumentach. Pliki biurowe, książki i inne długie pliki otwierają się jako czytelny podgląd tekstu, który można przeszukiwać; pobierz plik, aby zobaczyć jego oryginalny układ.",
+        "<strong>Podgląd.</strong> Pliki PDF, obrazy, wideo, dźwięk i pliki tekstowe otwierają się w Dokumentach. Inne pliki Office, książki i długie pliki otwierają się jako przeszukiwalny podgląd tekstu; pobierz plik, aby zobaczyć jego oryginalny układ.",
+        "<strong>Dokumenty Word.</strong> Prześlij plik .docx, aby zaimportować jego tekst i podstawową strukturę do edytowalnego dokumentu Nessie. Formatowanie może się różnić. Oryginalny plik będzie dostępny do pobrania także po edycji dokumentu.",
         "<strong>Pliki arkuszy.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się arkuszem, który możesz tutaj edytować. Zobacz <spreadsheets>Arkusze</spreadsheets>.",
         "<strong>Pliki tekstowe.</strong> Pliki Markdown, HTML i zwykły tekst można edytować na miejscu przez <strong>Edytuj Markdown</strong>, <strong>Edytuj HTML</strong> albo <strong>Edytuj plik tekstowy</strong>.",
         "<strong>Nowa wersja pliku.</strong> Wybierz <strong>Wgraj nową wersję…</strong> z menu pliku. Starsze wersje pozostają w jego historii.",

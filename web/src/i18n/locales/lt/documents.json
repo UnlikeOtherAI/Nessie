@@ -93,7 +93,8 @@
         "Stebėkite įkėlimo eigą aplanko apačioje. Vienu metu galite įkelti iki 500 failų ir iki 5 GB."
       ],
       "items": [
-        "<strong>Peržiūros.</strong> PDF, paveikslėliai, vaizdo, garso ir tekstiniai failai atsidaro Dokumentuose. Biuro failai, knygos ir kiti ilgi failai atsidaro kaip skaitomos teksto peržiūros, kurią galima ieškoti; atsisiųskite failą, kad matytumėte jo originalų išdėstymą.",
+        "<strong>Peržiūros.</strong> PDF failai, vaizdai, vaizdo įrašai, garsas ir tekstiniai failai atidaromi Dokumentuose. Kiti Office failai, knygos ir ilgi failai atidaromi kaip ieškoma tekstinė peržiūra; norėdami matyti pradinį išdėstymą, atsisiųskite failą.",
+        "<strong>Word dokumentai.</strong> Įkelkite .docx failą, kad jo tekstas ir pagrindinė struktūra būtų importuoti į redaguojamą Nessie dokumentą. Formatavimas gali skirtis. Originalų failą galėsite atsisiųsti net ir redagavę dokumentą.",
         "<strong>Skaičiuoklių failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa skaičiuoklė, kurią galite redaguoti čia. Žr. <spreadsheets>Skaičiuoklės</spreadsheets>.",
         "<strong>Tekstiniai failai.</strong> Markdown, HTML ir paprasto teksto failus galima redaguoti vietoje su <strong>Redaguoti Markdown</strong>, <strong>Redaguoti HTML</strong> ar <strong>Redaguoti tekstinį failą</strong>.",
         "<strong>Nauja failo versija.</strong> Pasirinkite <strong>Įkelti naują versiją…</strong> iš failo meniu. Senesnės versijos lieka jo istorijoje.",

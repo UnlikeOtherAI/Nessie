@@ -93,7 +93,8 @@
         "Segui l’avanzamento del caricamento in fondo alla cartella. Puoi caricare fino a 500 file, e 5 GB, alla volta."
       ],
       "items": [
-        "<strong>Anteprime.</strong> PDF, immagini, video, audio e file di testo si aprono in Documenti. I file di Office, i libri e gli altri file lunghi si aprono come anteprima di testo leggibile che puoi cercare; scarica il file per il suo layout originale.",
+        "<strong>Anteprime.</strong> PDF, immagini, video, audio e file di testo si aprono in Documenti. Gli altri file Office, i libri e i file lunghi si aprono come anteprima testuale consultabile; scarica il file per vederne il layout originale.",
+        "<strong>Documenti Word.</strong> Carica un file .docx per importarne il testo e la struttura di base in un documento Nessie modificabile. La formattazione può variare. Il file originale resta disponibile per il download anche dopo aver modificato il documento.",
         "<strong>File di fogli di calcolo.</strong> Un file .xlsx, .csv o .tsv caricato diventa un foglio di calcolo che puoi modificare qui. Vedi <spreadsheets>Fogli di calcolo</spreadsheets>.",
         "<strong>File di testo.</strong> I file Markdown, HTML e di testo semplice si possono modificare sul posto con <strong>Modifica Markdown</strong>, <strong>Modifica HTML</strong> o <strong>Modifica file di testo</strong>.",
         "<strong>Una nuova versione di un file.</strong> Scegli <strong>Carica nuova versione…</strong> dal menu del file. Le versioni precedenti restano nella sua cronologia.",

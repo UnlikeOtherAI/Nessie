@@ -93,7 +93,8 @@
         "Pantau kemajuan unggahan di bagian bawah folder. Anda dapat mengunggah hingga 500 berkas, dan 5 GB, sekaligus."
       ],
       "items": [
-        "<strong>Pratinjau.</strong> Berkas PDF, gambar, video, audio, dan teks dibuka di Dokumen. Berkas Office, buku, dan berkas panjang lainnya dibuka sebagai pratinjau teks yang dapat dibaca dan dicari; unduh berkasnya untuk tata letak aslinya.",
+        "<strong>Pratinjau.</strong> PDF, gambar, video, audio, dan berkas teks dibuka di Dokumen. Berkas Office lainnya, buku, dan berkas panjang dibuka sebagai pratinjau teks yang dapat dicari; unduh berkas untuk melihat tata letak aslinya.",
+        "<strong>Dokumen Word.</strong> Unggah berkas .docx untuk mengimpor teks dan struktur dasarnya ke dokumen Nessie yang dapat diedit. Formatnya mungkin berbeda. Berkas asli tetap tersedia untuk diunduh, bahkan setelah dokumen diedit.",
         "<strong>Berkas lembar kerja.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi lembar kerja yang dapat Anda edit di sini. Lihat <spreadsheets>Lembar kerja</spreadsheets>.",
         "<strong>Berkas teks.</strong> Berkas Markdown, HTML, dan teks biasa dapat diedit langsung dengan <strong>Sunting Markdown</strong>, <strong>Sunting HTML</strong>, atau <strong>Sunting berkas teks</strong>.",
         "<strong>Versi baru dari sebuah berkas.</strong> Pilih <strong>Unggah versi baru…</strong> dari menu berkas. Versi lama tetap berada di riwayatnya.",
