@@ -1,0 +1,17 @@
+name: KeyboardTestHost
+options:
+  bundleIdPrefix: com.unlikeotherai.dictation.tests
+  deploymentTarget:
+    iOS: '16.4'
+targets:
+  KeyboardTestHost:
+    type: application
+    platform: iOS
+    sources: [KeyboardTestHost.swift]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.unlikeotherai.dictation.tests.destination
+        TARGETED_DEVICE_FAMILY: '1,2'

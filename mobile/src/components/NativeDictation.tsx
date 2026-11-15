@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AppState, Button, DeviceEventEmitter, Linking, Modal, PermissionsAndroid, Platform,
   Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -8,6 +8,7 @@ import { localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
+import keyboardStrings from '../../modules/nessie-dictation/keyboard-ios/host-strings.json'
 import { readNativeLocale } from '../i18n/native'
 
 type Row = { id: number; text: string }
@@ -22,9 +23,16 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const [starting, setStarting] = useState(false)
   const [capture] = useState(() => new DictationCapture(dictationMicrophone, () => AppState.currentState === 'active',
     (phase) => { setRecording(phase === 'recording'); setStarting(phase === 'starting' || phase === 'stopping') }))
+  const keyboardId = useRef<string | null>(null)
+  const generation = useRef(0)
+  const startLock = useRef(false)
+  const stopLock = useRef(false)
+  const [completed, setCompleted] = useState('')
+  const [delivered, setDelivered] = useState(false)
   const [failed, setFailed] = useState(false)
   const t = strings[locale]
   const m = mobileStrings[locale]
+  const k = keyboardStrings[locale]
   useEffect(() => {
     void readNativeLocale().then((value) => setLocale(value.startsWith('en') ? 'en' : value as keyof typeof strings))
     const subscription = DeviceEventEmitter.addListener('nessie:open-dictation', () => setVisible(true))
@@ -54,7 +62,13 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   }, [visible])
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'background') void capture.cancel().catch(() => setFailed(true))
+      if (state === 'background') {
+        generation.current += 1
+        setCompleted(''); setDelivered(false)
+        const id = keyboardId.current; keyboardId.current = null
+        if (id) void dictationMicrophone.keyboardCancel(id).catch(() => setFailed(true))
+        void capture.cancel().catch(() => setFailed(true))
+      }
     })
     return () => { subscription.remove(); void capture.cancel().catch(() => undefined) }
   }, [capture])
@@ -63,14 +77,27 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     try { await work() } catch { setFailed(true) }
   }
   const stop = async () => {
+    if (stopLock.current) return
+    stopLock.current = true
+    const owner = generation.current
+    const id = keyboardId.current
     setRecording(false); setBusy(true)
     await act(async () => {
       const audioBase64 = await capture.stop()
       if (audioBase64 === null) return
       const result = await localDictation({ action: 'transcribe', audioBase64 }) as { transcript: string }
-      await dictationMicrophone.copy(result.transcript)
+      if (owner !== generation.current) return
+      if (Platform.OS === 'ios') {
+        const sent = id ? await dictationMicrophone.keyboardFinish(id, result.transcript) : false
+        keyboardId.current = null
+        setCompleted(result.transcript); setDelivered(sent)
+      } else await dictationMicrophone.copy(result.transcript)
     })
-    setBusy(false)
+    if (keyboardId.current === id && id) {
+      await dictationMicrophone.keyboardCancel(id).catch(() => setFailed(true))
+      keyboardId.current = null
+    }
+    stopLock.current = false; setBusy(false)
   }
   useEffect(() => {
     if (!recording) return undefined
@@ -79,27 +106,61 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     // The recording owns this timer; status polling must not restart it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recording])
-  const start = () => act(() => capture.start(async () => {
-    if (Platform.OS === 'android') {
-      const permission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO)
-      if (permission !== PermissionsAndroid.RESULTS.GRANTED) throw new Error('microphone')
-    }
-  }))
-  const cancel = () => act(() => capture.cancel())
+  const start = () => act(async () => {
+    if (startLock.current || stopLock.current || recording) return
+    startLock.current = true
+    const owner = ++generation.current
+    setCompleted(''); setDelivered(false)
+    let id: string | null = null
+    try {
+      if (Platform.OS === 'ios') {
+        const pending = await dictationMicrophone.keyboardPending()
+        id = pending && await dictationMicrophone.keyboardClaim(pending) ? pending : null
+        if (owner !== generation.current || AppState.currentState !== 'active') {
+          if (id) await dictationMicrophone.keyboardCancel(id)
+          return
+        }
+        keyboardId.current = id
+      }
+      const started = await capture.start(async () => {
+        if (Platform.OS === 'android') {
+          const permission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO)
+          if (permission !== PermissionsAndroid.RESULTS.GRANTED) throw new Error('microphone')
+        }
+      })
+      if (!started && id) await dictationMicrophone.keyboardCancel(id)
+    } catch (error) {
+      if (id) await dictationMicrophone.keyboardCancel(id)
+      keyboardId.current = null
+      throw error
+    } finally { startLock.current = false }
+  })
+  const cancel = () => act(async () => {
+    generation.current += 1
+    const id = keyboardId.current; keyboardId.current = null
+    if (id) await dictationMicrophone.keyboardCancel(id)
+    await capture.cancel()
+  })
   return <Modal visible={visible} onRequestClose={() => { void cancel(); if (!standalone) setVisible(false) }}>
     <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.body}>
       <Text style={styles.heading}>Nessie Dictation</Text><Text>{t[0]}</Text><Text>{t[27]}</Text>
       {!standalone ? <Button title={m[3]} onPress={() => { void cancel(); setVisible(false) }} /> : null}
       <Text accessibilityLiveRegion="polite">{t[busy ? 17 : recording ? 16 : status?.phase === 'ready' ? 15 : 20]}</Text>
-      {failed ? <Text accessibilityRole="alert">{t[18]}</Text> : null}
+      {failed ? <View><Text accessibilityRole="alert">{Platform.OS === 'ios' ? k.error : t[18]}</Text>
+        {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void Linking.openSettings()} /> : null}</View> : null}
+      {completed ? <View><Text selectable>{completed}</Text><Text accessibilityLiveRegion="polite">
+        {delivered ? k.ready : k.result}</Text><Button title={k.copy}
+        onPress={() => void act(() => dictationMicrophone.copy(completed))} /></View> : null}
       {status && ['missing', 'error'].includes(status.phase)
         ? <Button title={t[1]} onPress={() => void act(() => localDictation({ action: 'download' }))} /> : null}
       {status?.phase === 'downloading' ? <Text>{t[19]} {Math.floor(status.downloadedBytes / status.totalBytes * 100)}%</Text> : null}
       <Button title={t[recording ? 3 : 2]} disabled={!status?.enabled || busy || starting}
         onPress={() => { if (recording) void stop(); else void start() }} />
       {recording || starting ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
-      <Text>{t[5]}</Text><Text style={styles.title}>{m[1]}</Text><Text>{retain ? m[2] : m[4]}</Text>
-      <View style={styles.row}><Text>{t[7]}</Text><Switch value={status?.enabled ?? false} disabled={status?.phase !== 'ready'}
+      <Text>{Platform.OS === 'ios' ? k.record : t[5]}</Text><Text style={styles.title}>{m[1]}</Text>
+      <Text>{Platform.OS === 'ios' ? k.setup : retain ? m[2] : m[4]}</Text>
+      {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void Linking.openSettings()} /> : null}
+      <View style={styles.row}><Text>{t[7]}</Text><Switch value={status?.enabled ?? false} disabled={status?.phase !== 'ready' || recording || starting || busy}
         onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
       <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text><Switch value={retain}
         onValueChange={(enabled) => void act(() => localDictation({ action: 'retainHistory', enabled }))} /></View>

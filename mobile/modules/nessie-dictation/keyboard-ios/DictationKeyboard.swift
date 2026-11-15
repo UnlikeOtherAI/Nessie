@@ -1,93 +1,115 @@
 import UIKit
 import SwiftUI
 
-// The keyboard never opens the microphone or loads the model. Its only durable
-// access is a read-only connection to the containing app's migrated database.
+private struct DictationLaunch: View {
+    @Environment(\.openURL) private var openURL
+    let begin: () -> URL?
+    var body: some View {
+        Button {
+            if let url = begin() { openURL(url) }
+        } label: {
+            Label(NSLocalizedString("dictate", comment: ""), systemImage: "mic.fill")
+                .font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+        }.buttonStyle(.borderedProminent).tint(.primary)
+    }
+}
+
+/// Recognition and microphone access belong exclusively to the foreground app.
 final class DictationKeyboard: UIInputViewController {
     private let stack = UIStackView()
-    private var storage: NDStorage?
+    private let message = UILabel()
+    private let result = UIButton(type: .system)
+    private let discard = UIButton(type: .system)
+    private let keys = KeyboardKeys()
     private var refresh: Timer?
-    private var lastHistory = ""
-    private var host: UIHostingController<AnyView>?
-    private let history = UIStackView()
-    private func copy(_ key: String) -> String { NSLocalizedString(key, comment: "") }
+    private var host: UIHostingController<DictationLaunch>?
+    private var delivery: KeyboardDelivery?
+    private func text(_ key: String) -> String { NSLocalizedString(key, comment: "") }
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .systemGroupedBackground
         stack.axis = .vertical; stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 6),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -6),
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8)
+            stack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -4)
         ])
-        // SwiftUI Link is a public URL-opening control. If iOS declines the
-        // handoff, the adjacent instruction still gives a manual route. No
-        // UIApplication responder traversal or private host-app identification.
-        let scheme = Bundle.main.object(forInfoDictionaryKey: "NessieDictationScheme") as? String ?? "nessie"
-        if let url = URL(string: "\(scheme)://dictation") {
-            let link = UIHostingController(rootView: AnyView(Link(copy("dictate"), destination: url).padding()))
-            addChild(link); stack.addArrangedSubview(link.view); link.didMove(toParent: self); host = link
+        let launch = UIHostingController(rootView: DictationLaunch(begin: { [weak self] in self?.begin() }))
+        launch.view.backgroundColor = .clear
+        addChild(launch); stack.addArrangedSubview(launch.view); launch.didMove(toParent: self); host = launch
+        message.font = .preferredFont(forTextStyle: .footnote)
+        message.adjustsFontForContentSizeCategory = true
+        message.numberOfLines = 3; message.textAlignment = .center
+        stack.addArrangedSubview(message)
+        result.titleLabel?.numberOfLines = 2
+        result.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        result.titleLabel?.adjustsFontForContentSizeCategory = true
+        result.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        result.backgroundColor = .secondarySystemGroupedBackground; result.layer.cornerRadius = 8
+        result.accessibilityHint = text("insertHint")
+        result.addTarget(self, action: #selector(insertResult), for: .touchUpInside)
+        stack.addArrangedSubview(result)
+        discard.setTitle(text("cancel"), for: .normal)
+        discard.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        discard.addTarget(self, action: #selector(cancel), for: .touchUpInside)
+        stack.addArrangedSubview(discard)
+        keys.insert = { [weak self] in self?.textDocumentProxy.insertText($0) }
+        keys.delete = { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        keys.dismiss = { [weak self] in self?.dismissKeyboard() }
+        keys.configureGlobe = { [weak self] button in
+            button.addTarget(self, action: #selector(UIInputViewController.handleInputModeList(from:with:)),
+                             for: .allTouchEvents)
         }
-        let help = UILabel(); help.text = copy("handoff"); help.numberOfLines = 0
-        help.font = .preferredFont(forTextStyle: .footnote); stack.addArrangedSubview(help)
-        history.axis = .vertical; history.spacing = 4; stack.addArrangedSubview(history)
-        let controls = UIStackView(); controls.distribution = .fillEqually
-        let next = UIButton(type: .system); next.setTitle("🌐", for: .normal)
-        next.accessibilityLabel = copy("next")
-        next.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-        controls.addArrangedSubview(next)
-        for (title, action) in [("␣", #selector(space)), ("⌫", #selector(backspace)), ("↵", #selector(newline))] {
-            let button = UIButton(type: .system); button.setTitle(title, for: .normal)
-            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-            button.addTarget(self, action: action, for: .touchUpInside); controls.addArrangedSubview(button)
-        }
-        stack.addArrangedSubview(controls)
+        stack.addArrangedSubview(keys)
     }
     override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated); update()
-        refresh = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.update() }
+        super.viewWillAppear(animated)
+        refresh?.invalidate(); update()
+        refresh = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.update() }
     }
     override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated); refresh?.invalidate(); refresh = nil; storage = nil
+        super.viewDidDisappear(animated)
+        refresh?.invalidate(); refresh = nil; keys.stopRepeating()
+        delivery = nil; result.setTitle(nil, for: .normal)
+    }
+    private func begin() -> URL? {
+        guard hasFullAccess, let store = KeyboardHandoff.shared() else { message.text = text("access"); return nil }
+        do {
+            let value = try store.begin()
+            update()
+            let scheme = Bundle.main.object(forInfoDictionaryKey: "NessieDictationScheme") as? String ?? "nessie"
+            return URL(string: "\(scheme)://dictation?keyboard=\(value.id)")
+        } catch { message.text = text("unavailable"); return nil }
     }
     private func update() {
-        guard hasFullAccess,
-              let group = Bundle.main.object(forInfoDictionaryKey: "NessieDictationAppGroup") as? String,
-              let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
-            showMessage(copy("access")); return
-        }
-        if storage == nil { storage = NDStorage(path: root.appendingPathComponent("dictation.sqlite3").path, readOnly: true) }
-        guard let preferences = storage?.request("settings", value: "", session: ""),
-              let bytes = preferences.data(using: .utf8),
-              let settings = (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any] else {
-            showMessage(copy("open")); return
-        }
-        if settings["retainHistory"] as? Bool == false { showMessage(copy("historyOff")); return }
-        guard let json = storage?.request("history", value: "", session: ""), let data = json.data(using: .utf8),
-              let rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
-            showMessage(copy("open")); return
-        }
-        guard json != lastHistory else { return }
-        lastHistory = json; clear()
-        if rows.isEmpty { showMessage(copy("open")); return }
-        for row in rows.prefix(3) {
-            guard let text = row["text"] as? String else { continue }
-            let button = UIButton(type: .system)
-            button.setTitle(text, for: .normal); button.titleLabel?.numberOfLines = 2
-            button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
-            button.addAction(UIAction { [weak self] _ in self?.textDocumentProxy.insertText(text) }, for: .touchUpInside)
-            history.addArrangedSubview(button)
-        }
+        delivery = nil
+        if hasFullAccess {
+            do {
+                delivery = try KeyboardHandoff.shared()?.current()
+                message.text = text(delivery?.phase == "ready" ? "ready" : delivery?.phase == "empty" ? "empty"
+                    : delivery == nil ? "handoff" : "waiting")
+            } catch { message.text = text("unavailable") }
+        } else { message.text = text("access") }
+        result.isHidden = delivery?.phase != "ready"
+        result.setTitle(delivery?.text, for: .normal)
+        discard.isHidden = delivery == nil
+        host?.view.isHidden = delivery != nil
     }
-    private func clear() { history.arrangedSubviews.forEach { $0.removeFromSuperview() } }
-    private func showMessage(_ value: String) {
-        guard lastHistory != value else { return }; lastHistory = value; clear()
-        let label = UILabel(); label.text = value; label.numberOfLines = 0
-        label.font = .preferredFont(forTextStyle: .footnote); history.addArrangedSubview(label)
+    @objc private func insertResult() {
+        guard hasFullAccess, let id = delivery?.id else { update(); return }
+        do {
+            if let value = try KeyboardHandoff.shared()?.consume(id) {
+                textDocumentProxy.insertText(value)
+                UIAccessibility.post(notification: .announcement, argument: text("inserted"))
+            }
+            update()
+        } catch { message.text = text("unavailable") }
     }
-    @objc private func space() { textDocumentProxy.insertText(" ") }
-    @objc private func backspace() { textDocumentProxy.deleteBackward() }
-    @objc private func newline() { textDocumentProxy.insertText("\n") }
+    @objc private func cancel() {
+        guard hasFullAccess, let id = delivery?.id else { update(); return }
+        do { try KeyboardHandoff.shared()?.cancel(id); update() } catch { message.text = text("unavailable") }
+    }
 }

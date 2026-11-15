@@ -45,6 +45,29 @@ export async function checkDictationCatalogs(root, locales, { untranslated = () 
     }
   }
   const moduleRoot = 'mobile/modules/nessie-dictation';
+  const hostPath = moduleRoot + '/keyboard-ios/host-strings.json';
+  const hostSource = await read(hostPath);
+  if (hostSource !== null) {
+    try {
+      const catalogues = JSON.parse(hostSource);
+      if (!catalogues.en || typeof catalogues.en !== 'object' || !Object.keys(catalogues.en).length) {
+        errors.push(hostPath + ': missing English strings');
+      } else {
+        const reference = new Map(Object.entries(catalogues.en));
+        for (const language of languages) {
+          const values = catalogues[language];
+          if (!values || typeof values !== 'object' || Array.isArray(values)) {
+            errors.push(hostPath + ': missing ' + language + ' strings'); continue;
+          }
+          compare(hostPath + '/' + language, language, reference, new Map(Object.entries(values)));
+        }
+        for (const language of Object.keys(catalogues)) {
+          if (!languages.includes(language)) errors.push(hostPath + ': unexpected language ' + language);
+        }
+      }
+    } catch { errors.push(hostPath + ': invalid JSON'); }
+  }
+
   for (const platform of ['ios', 'android']) {
     let reference;
     for (const language of ['en', ...languages.filter(value => value !== 'en')]) {

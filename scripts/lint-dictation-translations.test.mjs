@@ -20,6 +20,9 @@ async function fixture(t) {
       en: ['Dictate', 'Return to your text field.'], cs: ['Diktovat', 'Vraťte se do textového pole.'],
     }));
   }
+  await put(moduleRoot + '/keyboard-ios/host-strings.json', JSON.stringify({
+    en: { ready: 'Return to your text field.' }, cs: { ready: 'Vraťte se do textového pole.' },
+  }));
   for (const language of ['en', 'cs']) {
     const words = language === 'en' ? ['Dictate', 'Next keyboard'] : ['Diktovat', 'Další klávesnice'];
     await put(moduleRoot + '/keyboard-ios/' + language + '.lproj/Localizable.strings',
@@ -65,4 +68,14 @@ test('rejects invalid source catalogues and applies the shared English-copy rule
   const errors = await checkDictationCatalogs(root, locales, { untranslated: (source, translated) => source === translated });
   assert.ok(errors.some(error => error.includes('strings.json/cs: 1 is still the English sentence')));
   assert.ok(errors.some(error => error.includes('mobile-strings.json: invalid JSON')));
+});
+
+test('rejects missing and untranslated iOS host guidance', async t => {
+  const { root, put } = await fixture(t);
+  await put(moduleRoot + '/keyboard-ios/host-strings.json', JSON.stringify({
+    en: { ready: 'Return to your text field.', copy: 'Copy' }, cs: { ready: 'Return to your text field.' },
+  }));
+  const errors = await checkDictationCatalogs(root, locales, { untranslated: (a, b) => a === b });
+  assert.ok(errors.some(error => error.includes('host-strings.json/cs: missing copy')));
+  assert.ok(errors.some(error => error.includes('host-strings.json/cs: ready is still the English sentence')));
 });
