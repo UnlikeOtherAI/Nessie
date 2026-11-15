@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Local dictation is shared with other apps automatically, and a paired phone can type on your computer",
+  "changes": [
+    "On Mac and Windows, local dictation's API for other apps on the same computer is now on by default and keeps the same access key after a restart. Other apps read the address and key from a file only your account can open, so there is nothing to copy.",
+    "Voice and audio → Other apps has a switch that saves when pressed and a Make a new key action. Apps using the old key stop working until they read the new one.",
+    "The dictation window has a new Settings → Phone tab. Turn on Phone as keyboard, then pair a phone on the same network with a QR code or a six-digit code; each code works once, for two minutes. Text typed on the phone appears in the app you are using. Paired phones are listed with Remove."
+  ]
+}

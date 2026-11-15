@@ -888,9 +888,8 @@
         "settingsIntro": "Choisissez un modèle de dictée dans Modèles d’IA.",
         "useConfigured": "Utiliser le modèle configuré",
         "openSettings": "Réglages de la dictée",
-        "serviceDescription": "Autorisez les autres applications de cet ordinateur à utiliser la dictée locale. Chaque application a besoin de la clé d’accès. Le partage s’arrête à la fermeture de Nessie ; sa réactivation crée une nouvelle clé.",
+        "serviceDescription": "Autorisez les autres apps de cet ordinateur à utiliser la dictée locale. Elles trouvent l’adresse et la clé d’accès elles-mêmes, dans un fichier que seul votre compte peut lire. Le partage reste actif après un redémarrage.",
         "startService": "Partager avec d’autres applications",
-        "stopService": "Arrêter le partage",
         "showToken": "Afficher la clé d’accès",
         "setupFailed": "Impossible de configurer la dictée locale. Vérifiez votre connexion Internet et l’espace libre, puis réessayez.",
         "retry": "Réessayer",
@@ -905,7 +904,10 @@
         "otherApps": "Autres applications sur cet ordinateur",
         "shortcutTitle": "Raccourci",
         "historyTitle": "Vos dictées",
-        "serviceReady": "Les autres applications peuvent maintenant utiliser la dictée."
+        "serviceReady": "Les autres applications peuvent maintenant utiliser la dictée.",
+        "newKey": "Créer une nouvelle clé",
+        "newKeyDescription": "Les apps qui utilisent la clé actuelle cessent de fonctionner jusqu’à ce qu’elles lisent la nouvelle.",
+        "newKeyDone": "Nouvelle clé créée."
       }
     },
     "shareThisReply": "Partager cette réponse",

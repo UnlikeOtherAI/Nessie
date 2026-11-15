@@ -122,14 +122,21 @@ try {
     await page.getByText('English dictation is ready. It runs on this device, free, and your recording stays here. Press the microphone to start.', { exact: true }).waitFor()
     await capture('settings', true)
     if (width === 1280) {
-      await page.getByRole('button', { name: 'Share with other apps', exact: true }).click()
+      // Sharing is a switch that saves when pressed; it starts on, as the native app does.
+      const share = page.getByRole('switch', { name: 'Share with other apps', exact: true })
       await page.getByText('http://127.0.0.1:17861/v1/audio/transcriptions', { exact: true }).waitFor()
+      assert.equal(await share.getAttribute('aria-checked'), 'true')
       await capture('sharing', true)
       await page.getByRole('button', { name: 'Show access key', exact: true }).click()
       await page.getByText('fixture-token-not-a-credential', { exact: true }).waitFor()
-      await page.getByRole('button', { name: 'Stop sharing', exact: true }).click()
-      await page.getByRole('button', { name: 'Share with other apps', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Make a new key', exact: true }).click()
+      await page.getByText('New key made.', { exact: true }).waitFor()
       assert.equal(await page.getByText('fixture-token-not-a-credential', { exact: true }).count(), 0)
+      await share.click()
+      await page.getByRole('switch', { name: 'Share with other apps', exact: true, checked: false }).waitFor()
+      assert.equal(await page.getByText('http://127.0.0.1:17861/v1/audio/transcriptions', { exact: true }).count(), 0)
+      await share.click()
+      await page.getByText('http://127.0.0.1:17861/v1/audio/transcriptions', { exact: true }).waitFor()
     }
     // Shortcuts are configured in the shared native window, from this doorway.
     assert.equal(await page.getByLabel('Shortcut to dictate from any app', { exact: true }).count(), 0)

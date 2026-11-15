@@ -109,6 +109,9 @@ authentication. No shared-container profile or two-device acceptance is claimed.
 - Physical iOS background capture and keyboard insertion. The integrated iOS
   source passed a Release host/extension build on dictator and capture tests
   on Maxis; the iPhone 16 Pro Max simulator reports unsupported model eligibility.
+- Phone as keyboard with the real iPhone sender: discovery, QR and six-digit
+  pairing, typing and keys into a focused app on Mac and Windows, and removal.
+  The receiver contract is in [local dictation](local-dictation.md#phone-as-keyboard-lan-receiver).
 - Final independent Sol review.
 
 Core CTest covers retained history/session invalidation, Notes/Dictionary CRUD,

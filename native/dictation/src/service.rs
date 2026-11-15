@@ -8,29 +8,50 @@ use axum::{
     routing::post,
     Json, Router,
 };
-use rand_core::{OsRng, RngCore};
 use serde::Deserialize;
-use std::{net::TcpListener, time::Duration};
+use std::{
+    net::TcpListener,
+    sync::{Arc, RwLock},
+    time::Duration,
+};
 use tokio::sync::oneshot;
 
+/// The documented default; a taken port falls back to one the OS assigns, and
+/// the discovery file always names the address actually bound.
 const ADDRESS: &str = "127.0.0.1:17861";
 const MAX_BODY: usize = 2_347_000;
 pub struct Service {
     pub url: String,
-    pub token: String,
+    authorization: Arc<RwLock<String>>,
     stop: Option<oneshot::Sender<()>>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+impl Service {
+    pub fn token(&self) -> String {
+        let header = self.authorization.read().unwrap();
+        header.trim_start_matches("Bearer ").to_owned()
+    }
+    /// A new key takes effect for the next request; the address stays the same.
+    pub fn rekey(&self, token: &str) {
+        *self.authorization.write().unwrap() = format!("Bearer {token}");
+    }
 }
 impl Drop for Service {
     fn drop(&mut self) {
         if let Some(stop) = self.stop.take() {
             let _ = stop.send(());
         }
+        // Wait for the socket to close so turning the API back on can rebind the same port.
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
     }
 }
 #[derive(Clone)]
 struct ServiceState {
     dictation: Dictation,
-    authorization: String,
+    authorization: Arc<RwLock<String>>,
+    host: String,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -38,7 +59,7 @@ struct Audio {
     audio_base64: String,
 }
 
-fn equal_token(actual: &[u8], expected: &[u8]) -> bool {
+pub(crate) fn equal_token(actual: &[u8], expected: &[u8]) -> bool {
     actual.len() == expected.len()
         && actual
             .iter()
@@ -50,13 +71,15 @@ async fn guard(State(state): State<ServiceState>, request: Request<Body>, next: 
     let headers = request.headers();
     // No browser access: prevent website-to-localhost calls and DNS rebinding.
     if headers.contains_key("origin")
-        || headers.get("host").and_then(|h| h.to_str().ok()) != Some(ADDRESS)
+        || headers.get("host").and_then(|h| h.to_str().ok()) != Some(state.host.as_str())
     {
         return StatusCode::FORBIDDEN.into_response();
     }
-    if !headers
-        .get("authorization")
-        .is_some_and(|h| equal_token(h.as_bytes(), state.authorization.as_bytes()))
+    let expected = state.authorization.read().map(|value| value.clone()).unwrap_or_default();
+    if expected.is_empty()
+        || !headers
+            .get("authorization")
+            .is_some_and(|h| equal_token(h.as_bytes(), expected.as_bytes()))
     {
         return StatusCode::UNAUTHORIZED.into_response();
     }
@@ -81,19 +104,21 @@ async fn transcribe(State(state): State<ServiceState>, Json(audio): Json<Audio>)
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
-pub fn start(dictation: Dictation) -> Result<Service, String> {
-    let listener = TcpListener::bind(ADDRESS).map_err(|_| "port_in_use")?;
+pub fn start(dictation: Dictation, token: String) -> Result<Service, String> {
+    let listener = TcpListener::bind(ADDRESS)
+        .or_else(|_| TcpListener::bind("127.0.0.1:0"))
+        .map_err(|_| "port_in_use")?;
+    let host = listener.local_addr().map_err(|_| "service")?.to_string();
     listener.set_nonblocking(true).map_err(|_| "service")?;
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|_| "service")?;
-    let mut bytes = [0u8; 32];
-    OsRng.try_fill_bytes(&mut bytes).map_err(|_| "service")?;
-    let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    let authorization = Arc::new(RwLock::new(format!("Bearer {token}")));
     let state = ServiceState {
         dictation,
-        authorization: format!("Bearer {token}"),
+        authorization: authorization.clone(),
+        host: host.clone(),
     };
     let router = Router::new()
         .route("/v1/audio/transcriptions", post(transcribe))
@@ -101,7 +126,7 @@ pub fn start(dictation: Dictation) -> Result<Service, String> {
         .layer(middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state);
     let (stop, stopped) = oneshot::channel();
-    std::thread::spawn(move || {
+    let thread = std::thread::spawn(move || {
         runtime.block_on(async move {
             let Ok(listener) = tokio::net::TcpListener::from_std(listener) else {
                 return;
@@ -113,9 +138,10 @@ pub fn start(dictation: Dictation) -> Result<Service, String> {
         })
     });
     Ok(Service {
-        url: format!("http://{ADDRESS}/v1/audio/transcriptions"),
-        token,
+        url: format!("http://{host}/v1/audio/transcriptions"),
+        authorization,
         stop: Some(stop),
+        thread: Some(thread),
     })
 }
 

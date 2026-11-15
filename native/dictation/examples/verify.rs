@@ -57,7 +57,7 @@ fn main() {
         "Recognized public sample in {:?}: {text}",
         started.elapsed()
     );
-    let service = model.set_service(true).expect("enable service");
+    let service = model.set_local_api(true).expect("enable service");
     let client = reqwest::blocking::Client::new();
     let endpoint = service.service_url.unwrap();
     assert_eq!(client.post(&endpoint).send().unwrap().status(), 401);
@@ -95,9 +95,12 @@ fn main() {
         .unwrap();
     assert!(response.status().is_success());
     assert!(response.text().unwrap().to_lowercase().contains("phoebe"));
-    model.set_service(false).unwrap();
+    let renewed = model.renew_local_api_key().unwrap();
+    assert_eq!(renewed.service_url.as_deref(), Some(endpoint.as_str()), "a new key keeps the address");
+    assert_eq!(client.post(&endpoint).bearer_auth(&token).send().unwrap().status(), 401);
+    model.set_local_api(false).unwrap();
     model.set_enabled(false).unwrap();
     assert!(model.transcribe(&audio).is_err());
     model.set_enabled(true).unwrap();
-    println!("Local API: transcription, authorization, origin/host checks, PCM/body limits and disabled-model refusal passed.");
+    println!("Local API: transcription, authorization, origin/host checks, PCM/body limits and key renewal and disabled-model refusal passed.");
 }

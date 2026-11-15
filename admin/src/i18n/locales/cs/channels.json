@@ -890,9 +890,8 @@
         "settingsIntro": "Model pro diktování si vyberete v sekci AI modely.",
         "useConfigured": "Použít nastavený model",
         "openSettings": "Nastavení diktování",
-        "serviceDescription": "Umožněte dalším aplikacím v tomto počítači používat místní diktování. Každá aplikace potřebuje přístupový klíč. Sdílení skončí po ukončení Nessie a při opětovném zapnutí vznikne nový klíč.",
+        "serviceDescription": "Umožněte dalším aplikacím v tomto počítači používat místní diktování. Adresu a přístupový klíč si najdou samy v souboru, který může číst jen váš účet. Sdílení zůstane zapnuté i po restartu.",
         "startService": "Sdílet s dalšími aplikacemi",
-        "stopService": "Zastavit sdílení",
         "showToken": "Zobrazit přístupový klíč",
         "setupFailed": "Místní diktování se nepodařilo nastavit. Zkontrolujte připojení k internetu a volné místo a zkuste to znovu.",
         "retry": "Zkusit znovu",
@@ -907,7 +906,10 @@
         "otherApps": "Další aplikace v tomto počítači",
         "shortcutTitle": "Klávesová zkratka",
         "historyTitle": "Vaše diktování",
-        "serviceReady": "Další aplikace teď mohou používat diktování."
+        "serviceReady": "Další aplikace teď mohou používat diktování.",
+        "newKey": "Vytvořit nový klíč",
+        "newKeyDescription": "Aplikace se současným klíčem přestanou fungovat, dokud si nenačtou nový.",
+        "newKeyDone": "Nový klíč vytvořen."
       }
     },
     "shareThisReply": "Sdílet tuto odpověď",

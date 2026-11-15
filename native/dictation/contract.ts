@@ -7,7 +7,7 @@ export type DictationStatus = {
   error: string | null
   serviceUrl: string | null
 }
-export type DictationAction = 'status' | 'download' | 'enable' | 'service' | 'token' | 'transcribe' | 'beginTranscription' | 'cancelTranscription' | 'settings' | 'open' | 'shortcut' | 'history' | 'clearHistory' | 'retainHistory'
+export type DictationAction = 'status' | 'download' | 'enable' | 'service' | 'serviceKey' | 'token' | 'transcribe' | 'beginTranscription' | 'cancelTranscription' | 'settings' | 'open' | 'shortcut' | 'history' | 'clearHistory' | 'retainHistory'
 export type DictationRequest = {
   action: DictationAction
   session?: string

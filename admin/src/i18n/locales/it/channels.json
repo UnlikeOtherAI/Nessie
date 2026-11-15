@@ -888,9 +888,8 @@
         "settingsIntro": "Scegli un modello per la dettatura in Modelli IA.",
         "useConfigured": "Usa il modello configurato",
         "openSettings": "Impostazioni di dettatura",
-        "serviceDescription": "Consenti alle altre app di questo computer di usare la dettatura locale. Ogni app ha bisogno della chiave di accesso. La condivisione termina quando esci da Nessie; riattivandola viene creata una nuova chiave.",
+        "serviceDescription": "Consenti alle altre app su questo computer di usare la dettatura locale. Trovano da sole l’indirizzo e la chiave di accesso, in un file che solo il tuo account può leggere. La condivisione resta attiva dopo il riavvio.",
         "startService": "Condividi con altre app",
-        "stopService": "Interrompi condivisione",
         "showToken": "Mostra chiave di accesso",
         "setupFailed": "Impossibile configurare la dettatura locale. Controlla la connessione Internet e lo spazio libero, poi riprova.",
         "retry": "Riprova",
@@ -905,7 +904,10 @@
         "otherApps": "Altre app su questo computer",
         "shortcutTitle": "Scorciatoia",
         "historyTitle": "Le tue dettature",
-        "serviceReady": "Le altre app possono ora usare la dettatura."
+        "serviceReady": "Le altre app possono ora usare la dettatura.",
+        "newKey": "Crea una nuova chiave",
+        "newKeyDescription": "Le app che usano la chiave attuale smettono di funzionare finché non leggono quella nuova.",
+        "newKeyDone": "Nuova chiave creata."
       }
     },
     "shareThisReply": "Condividi questa risposta",

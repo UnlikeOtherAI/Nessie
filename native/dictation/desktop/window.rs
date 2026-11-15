@@ -115,11 +115,13 @@ pub fn protocol<R: tauri::Runtime>(
         .replace("__NESSIE_DICTATION_STYLE__", include_str!("../ui/app.css"))
         .replace(
             "__NESSIE_DICTATION_SCRIPT__",
-            // One script, in order: library.js builds on the shell that app.js defines.
+            // One script, in order: library.js and phone.js build on the shell that app.js defines.
             concat!(
                 include_str!("../ui/app.js"),
                 "\n",
-                include_str!("../ui/library.js")
+                include_str!("../ui/library.js"),
+                "\n",
+                include_str!("../ui/phone.js")
             ),
         );
     tauri::http::Response::builder()

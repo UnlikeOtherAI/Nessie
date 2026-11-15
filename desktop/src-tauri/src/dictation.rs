@@ -14,7 +14,8 @@ pub async fn desktop_dictation(
         let status = match action.as_str() {
             "status" => dictation.status(),
             "download" => dictation.download()?,
-            "service" => dictation.set_service(enabled.ok_or("request")?)?,
+            "service" => dictation.set_local_api(enabled.ok_or("request")?)?,
+            "serviceKey" => dictation.renew_local_api_key()?,
             "token" => return Ok(json!({ "token": dictation.service_token()? })),
             "beginTranscription" => return Ok(json!({ "session": dictation.begin_transcription(sample_count.ok_or("audio")?)?.to_string() })),
             "cancelTranscription" => {

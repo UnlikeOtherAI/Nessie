@@ -8,13 +8,19 @@ mod catalog_feed;
 mod cloud;
 mod core;
 mod engine;
+mod lan;
+mod local_api;
 #[cfg(feature = "capture")]
 pub mod insertion;
 mod model;
 #[cfg(feature = "capture")]
 pub mod note_capture;
 mod resume;
+mod pairing;
+mod private_file;
+pub mod receiver;
 mod service;
+pub mod sharing;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use engine::Engine as SpeechEngine;
@@ -37,7 +43,6 @@ pub struct Status {
 }
 struct Inner {
     status: Status,
-    service: Option<service::Service>,
     downloads: std::collections::BTreeMap<String, Status>,
 }
 #[derive(Clone)]
@@ -48,6 +53,7 @@ pub struct Dictation {
     directory: PathBuf,
     note_active: Arc<std::sync::atomic::AtomicBool>,
     inner: Arc<Mutex<Inner>>,
+    sharing: Arc<Mutex<sharing::Sharing>>,
     engine: Arc<Mutex<Option<SpeechEngine>>>,
     core: Arc<Mutex<Result<core::Core, String>>>,
 }
@@ -82,6 +88,7 @@ impl Dictation {
             directory,
             note_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             engine: Arc::new(Mutex::new(None)),
+            sharing: Arc::default(),
             inner: Arc::new(Mutex::new(Inner {
                 status: Status {
                     phase: if eligible { "missing" } else { "unsupported" }.into(),
@@ -91,7 +98,6 @@ impl Dictation {
                     error: None,
                     service_url: None,
                 },
-                service: None,
                 downloads: std::collections::BTreeMap::new(),
             })),
         };
@@ -207,11 +213,8 @@ impl Dictation {
         if inner.status.phase != "ready" {
             return Err("not_ready".into());
         }
+        // The local API keeps listening and answers "not_ready" while off.
         self.with_core(|core| core.enable(enabled))?;
-        if !enabled {
-            inner.service = None;
-            inner.status.service_url = None;
-        }
         inner.status.enabled = enabled;
         Ok(inner.status.clone())
     }
@@ -296,30 +299,5 @@ impl Dictation {
             let _ = self.with_core(|core| core.cancel(session));
         }
         outcome
-    }
-    pub fn set_service(&self, enabled: bool) -> Result<Status, String> {
-        let mut inner = self.inner.lock().unwrap();
-        if enabled && (!inner.status.enabled || inner.status.phase != "ready") {
-            return Err("not_ready".into());
-        }
-        if enabled && inner.service.is_none() {
-            let service = service::start(self.clone())?;
-            inner.status.service_url = Some(service.url.clone());
-            inner.service = Some(service);
-        } else if !enabled {
-            inner.service = None;
-            inner.status.service_url = None;
-        }
-        Ok(inner.status.clone())
-    }
-    /// Deliberate reveal action only; never included in status broadcasts.
-    pub fn service_token(&self) -> Result<String, String> {
-        self.inner
-            .lock()
-            .unwrap()
-            .service
-            .as_ref()
-            .map(|s| s.token.clone())
-            .ok_or("service_off".into())
     }
 }

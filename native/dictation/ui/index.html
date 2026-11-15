@@ -122,7 +122,7 @@
 
       <div id="settingsPage" class="page" hidden>
         <header class="page-header"><div><h1 data-text="6"></h1><p class="subtitle" data-text="40"></p></div></header>
-        <div class="settings-tabs" role="tablist"><button id="generalTab" role="tab" aria-controls="generalPanel" aria-selected="true" data-text="41"></button><button id="modelsTab" role="tab" aria-controls="modelsPanel" aria-selected="false" data-text="127" hidden></button><button id="privacyTab" role="tab" aria-controls="privacyPanel" aria-selected="false" data-text="42"></button><button id="sharingTab" role="tab" aria-controls="sharingPanel" aria-selected="false" data-text="43"></button></div>
+        <div class="settings-tabs" role="tablist"><button id="generalTab" role="tab" aria-controls="generalPanel" aria-selected="true" data-text="41"></button><button id="modelsTab" role="tab" aria-controls="modelsPanel" aria-selected="false" data-text="127" hidden></button><button id="privacyTab" role="tab" aria-controls="privacyPanel" aria-selected="false" data-text="42"></button><button id="sharingTab" role="tab" aria-controls="sharingPanel" aria-selected="false" data-text="43"></button><button id="phoneTab" role="tab" aria-controls="phonePanel" aria-selected="false" data-text="160" hidden></button></div>
         <section id="generalPanel" role="tabpanel" aria-labelledby="generalTab">
           <div class="setting-row"><div><h2 id="modelTitle" data-text="32"></h2><p id="modelStatus" class="muted small"></p><button id="changeModel" class="text-button" data-text="139" hidden></button></div><label class="switch"><input type="checkbox" id="enabled"><span class="switch-track"></span><span class="sr-only" data-text="7"></span></label></div>
           <div class="setting-row">
@@ -146,10 +146,33 @@
           <div class="setting-row"><div><h2 data-text="14"></h2><p class="muted small" data-text="44"></p></div><button id="clear" class="danger" data-text="71"></button></div>
         </section>
         <section id="sharingPanel" role="tabpanel" aria-labelledby="sharingTab" hidden>
-          <div class="setting-row"><div><h2 id="sharingStatus"></h2><p id="serviceHelp" class="muted small" data-text="22"></p></div><button id="service"></button></div>
+          <div class="setting-row"><div><h2 id="serviceTitle" data-text="23"></h2><p id="serviceHelp" class="muted small" data-text="22"></p><p id="sharingStatus" class="muted small" role="status"></p></div><label class="switch"><input type="checkbox" id="service" aria-labelledby="serviceTitle" aria-describedby="serviceHelp"><span class="switch-track"></span></label></div>
           <div id="connection" hidden>
             <div class="field"><span class="field-label" data-text="45"></span><div class="field-row"><code id="endpoint"></code><button id="copyAddress" data-text="46"></button></div></div>
             <div class="field"><span class="field-label" data-text="83"></span><div class="field-row"><code id="token" data-private="true"></code><button id="reveal"></button><button id="copyToken" data-text="84"></button></div></div>
+            <div class="setting-row"><div><h2 data-text="183"></h2><p class="muted small" data-text="184"></p></div><button id="serviceKey" data-text="183"></button></div>
+          </div>
+        </section>
+        <section id="phonePanel" role="tabpanel" aria-labelledby="phoneTab" hidden>
+          <div class="setting-row"><div><h2 id="phoneTitle" data-text="161"></h2><p id="phoneHelp" class="muted small" data-text="162"></p></div><label class="switch"><input type="checkbox" id="phoneEnabled" aria-labelledby="phoneTitle" aria-describedby="phoneHelp"><span class="switch-track"></span></label></div>
+          <p id="phoneStatus" class="notice hint" role="status" hidden></p>
+          <div id="phoneOn" hidden>
+            <div class="setting-row"><div><h2 data-text="163"></h2><p class="muted small" data-text="164"></p></div><button id="phonePair" class="primary" data-text="165"></button></div>
+            <div id="pairing" class="card pairing" hidden>
+              <svg id="pairingQr" class="qr" role="img" data-private="true" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="pairing-text">
+                <p data-text="167"></p>
+                <p id="pairingCode" class="pairing-code" data-private="true"></p>
+                <p class="muted small"><span data-text="168"></span> <span id="pairingFingerprint" class="fingerprint"></span></p>
+                <p id="pairingExpiry" class="muted small" aria-live="off"></p>
+                <div class="actions"><button id="pairingCancel" data-text="4"></button></div>
+              </div>
+            </div>
+            <section class="list-section" aria-labelledby="phoneDevicesTitle">
+              <div class="list-heading"><h2 id="phoneDevicesTitle" data-text="170"></h2></div>
+              <div id="phoneDevices" class="list-group" hidden></div>
+              <p id="phoneNoDevices" class="muted small" data-text="171"></p>
+            </section>
           </div>
         </section>
       </div>

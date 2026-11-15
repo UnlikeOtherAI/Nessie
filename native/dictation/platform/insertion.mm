@@ -20,6 +20,20 @@ extern "C" bool nessie_dictation_paste(int target) {
     return true;
 }
 
+// One unmodified key for the phone keyboard, under the same focus/permission rules.
+extern "C" bool nessie_dictation_key(int target, uint16_t code) {
+    if (!target || nessie_dictation_target() != target || !AXIsProcessTrusted()) return false;
+    auto flags = CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
+    if (flags & (kCGEventFlagMaskShift | kCGEventFlagMaskControl | kCGEventFlagMaskAlternate | kCGEventFlagMaskCommand)) return false;
+    CGEventRef down = CGEventCreateKeyboardEvent(nullptr, code, true);
+    CGEventRef up = CGEventCreateKeyboardEvent(nullptr, code, false);
+    if (!down || !up) { if (down) CFRelease(down); if (up) CFRelease(up); return false; }
+    CGEventSetFlags(down, 0); CGEventSetFlags(up, 0);
+    CGEventPost(kCGHIDEventTap, down); CGEventPost(kCGHIDEventTap, up);
+    CFRelease(down); CFRelease(up);
+    return true;
+}
+
 // Public AppKit/layer APIs clip the opaque WebView to the pill. No private
 // WebKit transparency setting is used, including in the App Store variant.
 #import <QuartzCore/QuartzCore.h>
