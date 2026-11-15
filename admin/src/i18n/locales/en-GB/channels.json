@@ -888,9 +888,8 @@
         "settingsIntro": "Choose a model for dictation in AI Models.",
         "useConfigured": "Use configured model",
         "openSettings": "Dictation settings",
-        "serviceDescription": "Let other apps on this computer use local dictation. Each app needs the access key. Sharing stops when you quit Nessie, and turning it back on makes a new key.",
+        "serviceDescription": "Let other apps on this computer use local dictation. They find the address and access key on their own, in a file only your account can read. Sharing stays on after you restart.",
         "startService": "Share with other apps",
-        "stopService": "Stop sharing",
         "showToken": "Show access key",
         "setupFailed": "Couldn’t set up local dictation. Check your internet connection and free storage, then try again.",
         "retry": "Try again",
@@ -905,7 +904,10 @@
         "otherApps": "Other apps on this computer",
         "shortcutTitle": "Shortcut",
         "historyTitle": "Your dictations",
-        "serviceReady": "Other apps can use dictation now."
+        "serviceReady": "Other apps can use dictation now.",
+        "newKey": "Make a new key",
+        "newKeyDescription": "Apps using the current key stop working until they read the new one.",
+        "newKeyDone": "New key made."
       }
     },
     "shareThisReply": "Share this reply",

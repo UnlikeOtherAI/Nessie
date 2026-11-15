@@ -888,9 +888,8 @@
         "settingsIntro": "Wähle unter KI-Modelle ein Modell zum Diktieren.",
         "useConfigured": "Konfiguriertes Modell verwenden",
         "openSettings": "Diktiereinstellungen",
-        "serviceDescription": "Lass andere Apps auf diesem Computer lokales Diktieren nutzen. Jede App braucht den Zugriffsschlüssel. Die Freigabe endet beim Beenden von Nessie. Erneutes Einschalten erstellt einen neuen Schlüssel.",
+        "serviceDescription": "Lassen Sie andere Apps auf diesem Computer das lokale Diktieren nutzen. Adresse und Zugriffsschlüssel finden sie selbst in einer Datei, die nur Ihr Konto lesen kann. Die Freigabe bleibt nach einem Neustart aktiv.",
         "startService": "Mit anderen Apps teilen",
-        "stopService": "Freigabe beenden",
         "showToken": "Zugriffsschlüssel anzeigen",
         "setupFailed": "Lokales Diktieren konnte nicht eingerichtet werden. Prüfe deine Internetverbindung und den freien Speicherplatz und versuche es erneut.",
         "retry": "Erneut versuchen",
@@ -905,7 +904,10 @@
         "otherApps": "Andere Apps auf diesem Computer",
         "shortcutTitle": "Tastenkombination",
         "historyTitle": "Deine Diktate",
-        "serviceReady": "Andere Apps können jetzt diktieren."
+        "serviceReady": "Andere Apps können jetzt diktieren.",
+        "newKey": "Neuen Schlüssel erstellen",
+        "newKeyDescription": "Apps mit dem aktuellen Schlüssel funktionieren erst wieder, wenn sie den neuen lesen.",
+        "newKeyDone": "Neuer Schlüssel erstellt."
       }
     },
     "shareThisReply": "Diese Antwort teilen",
