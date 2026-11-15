@@ -151,3 +151,9 @@ origin. Both reservation transactions validate that origin against the live job
 grant, apply Nessie's seat gate and require prepaid child usage (or an explicit
 usage subsidy). Direct customers of the other product retain their agreements.
 The originating product cannot be omitted or relabelled to avoid admission.
+
+The local `@nessie/admin test:e2e:credit-notice` journey checks the shared
+out-of-tokens notice for organisation admins, team-only admins and members at
+desktop and phone widths using synthetic billing authority.
+Run `test:credit-notice --filter=@nessie/api` through Turbo with `DATABASE_URL`
+exported for Designer credit-refusal classification and sanitized failure reporting.
