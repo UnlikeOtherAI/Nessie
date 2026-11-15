@@ -95,6 +95,11 @@ Required instruction repair and same-run recovery: see the
 
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
 
+Native Word uploads: `pnpm exec turbo run test:docx-import --filter=@nessie/knowledge --filter=@nessie/api --concurrency=1` with a migrated `DATABASE_URL` exported.
+The knowledge leg checks synthetic DOCX bytes without workspace builds; the API leg builds its dependencies and checks native edits, original downloads and team boundaries.
+Run `node scripts/run-tests.mjs ui test/knowledge-rich-text-image.test.ts` from `admin/` for the image round-trip check, then `pnpm --filter @nessie/admin test:e2e:docx-import` for desktop and phone evidence.
+`DOCX_IMPORT_EVIDENCE_DIR` selects an output directory outside the checkout. See [Word uploads](../standards/document-extraction.md#word-uploads-as-native-documents).
+
 Document-trigger configuration and live reader permissions use
 `turbo run test:document-triggers --filter=@nessie/team-admin` with a migrated
 `DATABASE_URL` exported; see [document triggers](../standards/document-triggers.md#tests-that-hold-these-rules).
