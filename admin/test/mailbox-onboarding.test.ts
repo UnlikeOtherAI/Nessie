@@ -88,7 +88,9 @@ test('a provider label does not imply personal OAuth is available', () => {
     provider: 'google',
   })
   assert.equal(commsOAuthProvider(availableGoogle, 'user'), 'google')
-  assert.equal(commsOAuthProvider(availableGoogle, 'team'), null)
+  assert.equal(commsOAuthProvider(availableGoogle, 'team'), 'google')
+  assert.equal(commsOAuthProvider(unavailableGoogle, 'team'), null)
+  assert.equal(commsOAuthProvider({ ...availableGoogle, provider: 'microsoft' }, 'team'), null)
 })
 
 test('the server-owned trusted configuration is enough for the credential path', () => {
@@ -123,7 +125,7 @@ test('unavailable native OAuth requires an explicit advanced-settings choice', (
   assert.equal(nextMailboxOnboardingStep(unavailableNative, 'user'), 'shared-credential')
 })
 
-test('native OAuth remains personal even when a team result includes a fallback', () => {
+test('Google OAuth is reachable from team email setup even with an IMAP fallback', () => {
   const nativeGoogle = discovery({
     authentication: { available: true, strategy: 'oauth2', unavailableReason: null },
     provider: 'google',
@@ -134,7 +136,7 @@ test('native OAuth remains personal even when a team result includes a fallback'
     },
   })
   assert.equal(nextMailboxOnboardingStep(nativeGoogle, 'user'), 'start')
-  assert.equal(nextMailboxOnboardingStep(nativeGoogle, 'team'), 'shared-credential')
+  assert.equal(nextMailboxOnboardingStep(nativeGoogle, 'team'), 'start')
 })
 
 test('an existing discovered connection stops before any authentication route', () => {

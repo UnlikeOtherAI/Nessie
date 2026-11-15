@@ -101,7 +101,15 @@
       "it": "Italian",
       "es": "Spanish"
     },
-    "emojiHint": "or an emoji"
+    "emojiHint": "or an emoji",
+    "devices": "Show on",
+    "devicesHelp": "Choose which screen sizes show the chat. Clear all three to hide it everywhere.",
+    "device": {
+      "mobile": "Mobile",
+      "tablet": "Tablet",
+      "desktop": "Desktop"
+    },
+    "devicesHidden": "The chat is hidden on every screen size. You can still preview and edit it."
   },
   "intake": {
     "title": "Before they write",

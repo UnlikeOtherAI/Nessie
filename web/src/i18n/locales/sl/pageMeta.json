@@ -216,6 +216,11 @@
       "navLabel": "Prenos",
       "title": "Prenesite Nessie",
       "summary": "Aplikacija Nessie za Mac in Windows ter Nessie Computer, s katerim lahko vaši agenti delajo na računalniku, ki ga izberete."
+    },
+    "billingGuide": {
+      "navLabel": "Dobroimetje in obračunavanje",
+      "title": "Dobroimetje in obračunavanje",
+      "summary": "Nastavite plačila, povabite ljudi in obnovite dostop."
     }
   }
 }

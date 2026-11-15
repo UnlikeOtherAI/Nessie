@@ -34,6 +34,7 @@
     ],
     "after": [
       "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius.",
+      "Skiltyje <strong>Show on</strong> pasirinkite telefoną, planšetę ir (arba) kompiuterį. Iš pradžių pažymėti visi trys; panaikinkite visas žymas, kad paslėptumėte pokalbį visur. Lemiamas naršyklės plotis: telefonas iki 768 px, planšetė 768–1023 px, kompiuteris nuo 1024 px. Išvaizdos peržiūra lieka matoma.",
       "Viskas dizaino puslapyje išsaugoma keičiant. Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>.",
       "Norėdami pašalinti burbulą iš savo svetainės, skiltyje <strong>Įdėkite į savo svetainę</strong> išjunkite <strong>Rodyti jūsų svetainėje</strong>. Jis išnyks per kelias minutes, o pokalbiai liks gautuosiuose."
     ],
@@ -62,7 +63,8 @@
       "Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; „Nessie“ skaito pašto dėžutę su jo prieiga."
     ],
     "after": [
-      "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti."
+      "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti.",
+      "El. pašto prijungimo lange pasirinkite Google, kad atidarytumėte Google prisijungimą neįvedę adreso. Gmail arba atpažinto Google Workspace adreso atveju Tęsti taip pat atidaro Google prisijungimą."
     ]
   },
   "sms": {

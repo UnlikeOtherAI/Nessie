@@ -34,6 +34,7 @@
     ],
     "after": [
       "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients.",
+      "V časti <strong>Show on</strong> vyberte mobil, tablet alebo počítač. Na začiatku sú vybrané všetky tri možnosti; zrušením všetkých skryjete chat všade. Rozhoduje šírka okna prehliadača: mobil pod 768 px, tablet 768–1023 px, počítač od 1024 px. Náhľad vzhľadu zostáva viditeľný.",
       "Všetko na stránke dizajnu sa ukladá počas zmeny. Chat môžete neskôr zmeniť tak, že ho otvoríte v sekcii <strong>Kanály</strong> alebo stlačíte <strong>Nastavenia kanála</strong> v doručenej pošte, keď zobrazuje iba tento chat.",
       "Ak chcete bublinu zo svojej webovej stránky odstrániť, vypnite v časti <strong>Umiestnite to na svoju webovú stránku</strong> prepínač <strong>Zobraziť na svojej stránke</strong>. Zmizne počas niekoľkých minút a jej konverzácie zostanú v schránke."
     ],
@@ -62,7 +63,8 @@
       "V časti <strong>Čítať prichádzajúcu poštu ako</strong> vyberte niekoho, kto zostane v tíme; Nessie číta schránku s jeho prístupom."
     ],
     "after": [
-      "Pri e-maile agent pripravuje odpovede a osoba vždy stlačí Odoslať."
+      "Pri e-maile agent pripravuje odpovede a osoba vždy stlačí Odoslať.",
+      "V dialógu Pripojiť e-mail vyberte Google a otvorí sa prihlásenie do Googlu bez zadania adresy. Pri Gmaile alebo rozpoznanej adrese Google Workspace otvorí prihlásenie aj tlačidlo Pokračovať."
     ]
   },
   "sms": {

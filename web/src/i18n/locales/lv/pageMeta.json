@@ -216,6 +216,11 @@
       "navLabel": "Lejupielādes",
       "title": "Lejupielādēt Nessie",
       "summary": "Nessie lietotne Mac un Windows datoriem un Nessie Computer, kas ļauj jūsu aģentiem strādāt datorā, kuru izvēlaties."
+    },
+    "billingGuide": {
+      "navLabel": "Kredīti un norēķini",
+      "title": "Kredīti un norēķini",
+      "summary": "Iestatiet maksājumus, uzaiciniet cilvēkus un atjaunojiet piekļuvi."
     }
   }
 }

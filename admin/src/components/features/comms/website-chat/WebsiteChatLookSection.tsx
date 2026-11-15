@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
+  WebsiteChatDeviceSchema,
   WebsiteChatLanguageSchema,
   WebsiteChatPositionSchema,
   WebsiteChatShapeSchema,
@@ -9,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { Switch } from '../../../primitives/Switch'
+import { Checkbox } from '../../../primitives/Checkbox'
 import { TabBar } from '../../../primitives/TabBar'
 import { Card } from '../../../shared/Card'
 import { ColourField } from '../../../shared/ColourField'
@@ -38,6 +40,27 @@ export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }
   return (
     <SetupStep number={1} testId="website-chat-look" title={t('look.title')}>
       <Card as="div" className="settings-group-rows" variant="section">
+        <SettingsRow description={t('look.devicesHelp')} layout="stacked" title={t('look.devices')}>
+          <div className="grid w-full gap-1">
+            <div aria-label={t('look.devices')} className="flex flex-wrap gap-x-6" role="group">
+              {WebsiteChatDeviceSchema.options.map((device) => (
+                <Checkbox
+                  checked={look.devices.includes(device)}
+                  key={device}
+                  label={t(`look.device.${device}`)}
+                  onChange={(checked) => set({
+                    devices: WebsiteChatDeviceSchema.options.filter((value) =>
+                      value === device ? checked : look.devices.includes(value)),
+                  })}
+                  target="touch"
+                />
+              ))}
+            </div>
+            {look.devices.length === 0 ? (
+              <p className="text-sm text-[color:var(--tx2)]" role="status">{t('look.devicesHidden')}</p>
+            ) : null}
+          </div>
+        </SettingsRow>
         <SettingsRow description={t('look.colourHelp')} layout="stacked" title={t('look.colour')}>
           <ColourField label={t('look.colour')} onChange={(accent) => set({ accent })} value={look.accent} />
         </SettingsRow>

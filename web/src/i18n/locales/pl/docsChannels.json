@@ -34,6 +34,7 @@
     ],
     "after": [
       "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",
+      "W sekcji <strong>Show on</strong> wybierz telefon, tablet lub komputer. Początkowo zaznaczone są wszystkie trzy opcje; odznacz je wszystkie, aby wszędzie ukryć czat. Decyduje szerokość przeglądarki: telefon poniżej 768 px, tablet 768–1023 px, komputer od 1024 px. Podgląd wyglądu pozostaje widoczny.",
       "Wszystko na stronie projektu zapisuje się na bieżąco podczas zmian. Aby zmienić czat później, otwórz go w <strong>Kanałach</strong> lub naciśnij <strong>Ustawienia kanału</strong> w skrzynce odbiorczej, gdy wyświetla tylko ten czat.",
       "Aby usunąć dymek ze swojej strony, wyłącz w sekcji <strong>Umieść na swojej stronie</strong> przełącznik <strong>Pokaż na swojej stronie</strong>. Zniknie w ciągu kilku minut, a jego rozmowy pozostaną w skrzynce."
     ],
@@ -62,7 +63,8 @@
       "W sekcji <strong>Odczytuje przychodzącą pocztę jako</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem."
     ],
     "after": [
-      "W przypadku e-maila agent przygotowuje odpowiedzi, a osoba zawsze naciska Wyślij."
+      "W przypadku e-maila agent przygotowuje odpowiedzi, a osoba zawsze naciska Wyślij.",
+      "W oknie łączenia poczty wybierz Google, aby otworzyć logowanie Google bez wpisywania adresu. W przypadku Gmaila lub rozpoznanego adresu Google Workspace przycisk Kontynuuj również otwiera logowanie Google."
     ]
   },
   "sms": {

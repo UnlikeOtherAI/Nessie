@@ -34,6 +34,7 @@
     ],
     "after": [
       "Az oldal <strong>Élőben itt: …</strong> feliratot mutat, amint a buborék betöltődik a webhelyén. Az üzenetek a Clients postafiókjába érkeznek.",
+      "A <strong>Show on</strong> résznél válassza ki a mobilt, a táblagépet és/vagy az asztali gépet. Kezdetben mindhárom ki van jelölve; az összes kijelölés törlésével mindenhol elrejtheti a csevegést. A böngésző szélessége dönt: mobil 768 px alatt, táblagép 768–1023 px, asztali gép 1024 px-től. A megjelenés előnézete látható marad.",
       "A tervezőoldalon minden változtatás azonnal mentődik. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
       "A buborék weboldalról való eltávolításához kapcsolja ki a <strong>Megjelenítés a weboldalon</strong> kapcsolót a <strong>Helyezze el a weboldalán</strong> részben. Néhány percen belül eltűnik, a beszélgetései pedig megmaradnak a postafiókban."
     ],
@@ -62,7 +63,8 @@
       "A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot."
     ],
     "after": [
-      "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot."
+      "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot.",
+      "Az e-mail csatlakoztatásánál válassza a Google lehetőséget: a Google-bejelentkezés cím megadása nélkül megnyílik. Gmail vagy felismert Google Workspace-cím esetén a Folytatás is a Google-bejelentkezést nyitja meg."
     ]
   },
   "sms": {

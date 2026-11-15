@@ -1,3 +1,4 @@
+import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { getUoaBillingOrganisationCapabilities, getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
@@ -11,6 +12,19 @@ import { reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneratio
 export const registerBillingOrganisationRoutes = (
   app: FastifyInstance, deps: RouteDeps, upstream: UoaBillingClientDeps = {},
 ): void => {
+  app.get('/api/billing/access', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    try {
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(await getUoaBillingAccess(deps.prisma, actor,
+        { ...upstream, assuranceResolver: deps.uoaAssuranceResolver }))
+    } catch (error) {
+      const response = sendBillingError(reply, error)
+      if (response) return response
+      throw error
+    }
+  })
   app.get('/api/billing/team-overview', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply

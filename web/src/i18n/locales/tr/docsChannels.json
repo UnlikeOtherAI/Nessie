@@ -34,6 +34,7 @@
     ],
     "after": [
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
+      "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır.",
       "Tasarım sayfasındaki her şey değiştirdikçe kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın.",
       "Balonu web sitenizden kaldırmak için <strong>Web sitenizde yayınlayın</strong> altındaki <strong>Web sitenizde göster</strong> seçeneğini kapatın. Birkaç dakika içinde kaybolur, konuşmaları ise gelen kutusunda kalır."
     ],
@@ -62,7 +63,8 @@
       "<strong>Gelen postaları şu kişi olarak okur</strong> altında ekipte kalacak birini seçin; Nessie posta kutusunu onun erişimiyle okur."
     ],
     "after": [
-      "E-postada bir ajan yanıtları hazırlar ve bir kişi her zaman Gönder’e basar."
+      "E-postada bir ajan yanıtları hazırlar ve bir kişi her zaman Gönder’e basar.",
+      "E-posta bağlama penceresinde Google’ı seçerek adres girmeden Google oturum açma ekranını açabilirsiniz. Gmail veya Google Workspace olarak tanınan bir adres için Devam da Google oturum açma ekranını açar."
     ]
   },
   "sms": {

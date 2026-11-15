@@ -34,6 +34,7 @@
     ],
     "after": [
       "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",
+      "Välj mobil, surfplatta och/eller dator under <strong>Show on</strong>. Alla tre är valda från början; avmarkera alla för att dölja chatten överallt. Valet följer webbläsarens bredd: mobil under 768 px, surfplatta 768–1023 px, dator från 1024 px. Förhandsvisningen av utseendet förblir synlig.",
       "Allt på designsidan sparas medan du ändrar det. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
       "Om du vill ta bort bubblan från din webbplats stänger du av <strong>Visa på din webbplats</strong> under <strong>Sätt den på din webbplats</strong>. Den försvinner inom några minuter, och dess konversationer finns kvar i inkorgen."
     ],
@@ -62,7 +63,8 @@
       "Under <strong>Läser inkommande post som</strong> väljer du någon som stannar kvar i teamet; Nessie läser postlådan med deras åtkomst."
     ],
     "after": [
-      "På e-post förbereder en agent svar, och en person trycker alltid på Skicka."
+      "På e-post förbereder en agent svar, och en person trycker alltid på Skicka.",
+      "Välj Google under Anslut e-post för att öppna Google-inloggningen utan att ange en adress. För Gmail eller en identifierad Google Workspace-adress öppnar även Fortsätt Google-inloggningen."
     ]
   },
   "sms": {

@@ -34,6 +34,7 @@
     ],
     "after": [
       "Taispeánann an leathanach <strong>Beo ar …</strong> nuair a luchtaítear an cnap ar do shuíomh. Tagann teachtaireachtaí isteach i mbosca isteach Clients.",
+      "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil.",
       "Sábhálann gach rud ar an leathanach dearaidh de réir mar a athraíonn tú é. Chun an comhrá a athrú níos déanaí, oscail ó <strong>Cainéil</strong> é, nó brúigh <strong>Socruithe an chainéil</strong> sa bhosca isteach nuair a thaispeánann sé an comhrá sin amháin.",
       "Chun an cnap a bhaint de do shuíomh gréasáin, cas as <strong>Taispeáin ar do shuíomh gréasáin</strong> faoi <strong>Cuir ar do shuíomh gréasáin é</strong>. Imíonn sé laistigh de chúpla nóiméad, agus fanann a chomhráite sa bhosca isteach."
     ],
@@ -62,7 +63,8 @@
       "Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain."
     ],
     "after": [
-      "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí."
+      "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí.",
+      "Sa dialóg chun ríomhphost a cheangal, roghnaigh Google chun síniú isteach Google a oscailt gan seoladh a chur isteach. I gcás Gmail nó seoladh Google Workspace a aithnítear, osclaíonn Lean ar aghaidh síniú isteach Google freisin."
     ]
   },
   "sms": {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose where your website chat appears",
+  "changes": [
+    "Website chat settings now offer separate Mobile, Tablet and Desktop checkboxes under Show on. All three are selected by default; clear all three to hide the chat everywhere.",
+    "The chat follows the browser width when a visitor resizes or rotates the page. Hiding it preserves their conversation and draft."
+  ]
+}

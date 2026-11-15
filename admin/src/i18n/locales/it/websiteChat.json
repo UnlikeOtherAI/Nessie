@@ -101,7 +101,15 @@
       "it": "Italiano",
       "es": "Spagnolo"
     },
-    "emojiHint": "o un'emoji"
+    "emojiHint": "o un'emoji",
+    "devices": "Mostra su",
+    "devicesHelp": "Scegli le dimensioni dello schermo su cui mostrare la chat. Deseleziona tutte e tre le opzioni per nasconderla ovunque.",
+    "device": {
+      "mobile": "Cellulare",
+      "tablet": "Tablet",
+      "desktop": "Computer"
+    },
+    "devicesHidden": "La chat è nascosta su tutte le dimensioni dello schermo. Puoi comunque visualizzarla in anteprima e modificarla."
   },
   "intake": {
     "title": "Prima che scrivano",
