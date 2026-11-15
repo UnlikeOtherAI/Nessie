@@ -261,6 +261,8 @@ The per-feature focused Turbo gates and headless journeys are catalogued in
 component the diff touches there before verifying, and add a new gate there,
 never here. Team rename verification is listed there under General settings.
 
+Private-agent creation, conversation opening and store reads share the original-owner authority gate in [focused verification](docs/testing/focused-gates.md).
+
 Project archive permissions and retained datasets follow [project archives](docs/testing/project-archives.md); shared UOA team archive, held deletion, billing and signed-out recovery follow [team archives](docs/testing/team-archives.md).
 
 - **UI tests must never run in CI.** This includes React component-rendering

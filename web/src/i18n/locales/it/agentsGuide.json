@@ -34,7 +34,7 @@
       "Nella chat, descrivi l’agente con parole tue: a cosa serve, con chi lavora e cosa non deve mai fare.",
       "L’Agent Designer chiede cos’altro deve sapere e compila la <strong>Bozza</strong> accanto alla chat: nome, ruolo, istruzioni, modello, accesso al web e chi può usarlo.",
       "Cambia ciò che vuoi nella bozza con <strong>Modifica dettagli</strong>, oppure continua a parlare. <strong>Ricomincia</strong> la svuota.",
-      "Premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare."
+      "Premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare. Se la conversazione non si apre, torna all’elenco degli agenti e apri l’agente che hai già creato; non occorre crearlo di nuovo."
     ],
     "continue": "<strong>Continua in chat</strong> sposta la conversazione nella tua conversazione personale con l’Agent Designer, portando con sé la bozza. Lì può anche configurare più agenti che lavorano insieme e mostrarti il piano prima di salvare qualsiasi cosa.",
     "figureAlt": "Nuovo agente nella scheda Crea: da un lato la chat dell’Agent Designer, dall’altro l’agente in bozza",

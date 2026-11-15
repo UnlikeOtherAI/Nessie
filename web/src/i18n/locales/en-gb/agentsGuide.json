@@ -34,7 +34,7 @@
       "In the chat, describe the agent in your own words: what it is for, who it works with, and what it must never do.",
       "The Agent Designer asks what it still needs to know and fills in the <strong>Draft</strong> beside the chat: name, role, instructions, model, web access and who can use it.",
       "Change anything in the draft with <strong>Edit details</strong>, or keep talking. <strong>Start over</strong> clears it.",
-      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work."
+      "Press <strong>Create agent</strong>. Your conversation with the new agent opens, and it is ready to work. If opening the conversation fails, return to the agent list and open the agent you already created; you do not need to create it again."
     ],
     "continue": "<strong>Continue in chat</strong> moves the conversation into your own conversation with the Agent Designer, with the draft carried over. There it can also set up several agents that work together and show you the plan before anything is saved.",
     "figureAlt": "New agent on the Create tab: the Agent Designer’s chat on one side and the draft agent on the other",

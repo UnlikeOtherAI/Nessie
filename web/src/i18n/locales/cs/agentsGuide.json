@@ -34,7 +34,7 @@
       "V chatu popište agenta vlastními slovy: k čemu je, s kým bude pracovat a co nikdy nesmí dělat.",
       "Agent Designer se zeptá, co ještě potřebuje vědět, a vyplní <strong>Návrh</strong> vedle chatu: jméno, roli, pokyny, model, přístup na web a to, kdo ho může používat.",
       "Cokoli v návrhu změníte tlačítkem <strong>Upravit podrobnosti</strong>, nebo pokračujte v rozhovoru. <strong>Začít znovu</strong> návrh vymaže.",
-      "Stiskněte <strong>Vytvořit agenta</strong>. Otevře se vaše konverzace s novým agentem a je připraven pracovat."
+      "Stiskněte <strong>Vytvořit agenta</strong>. Otevře se vaše konverzace s novým agentem a je připraven pracovat. Pokud se konverzace neotevře, vraťte se do seznamu agentů a otevřete již vytvořeného agenta; nemusíte ho vytvářet znovu."
     ],
     "continue": "<strong>Pokračovat v chatu</strong> přesune konverzaci do vaší vlastní konverzace s Agent Designerem a návrh se přenese s ní. Tam může nastavit i více agentů, kteří spolu pracují, a ukázat vám plán dřív, než se cokoli uloží.",
     "figureAlt": "Nový agent na záložce Vytvořit: chat Agent Designeru na jedné straně a návrh agenta na druhé",

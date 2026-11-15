@@ -34,7 +34,7 @@
       "Na conversa, descreva o agente por palavras suas: para que serve, com quem trabalha e o que nunca deve fazer.",
       "O Designer de Agentes pergunta o que ainda precisa de saber e preenche o <strong>Rascunho</strong> ao lado da conversa: nome, função, instruções, modelo, acesso à web e quem o pode usar.",
       "Altere o que quiser no rascunho com <strong>Editar detalhes</strong>, ou continue a conversar. <strong>Recomeçar</strong> limpa-o.",
-      "Carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar."
+      "Carregue em <strong>Criar agente</strong>. A sua conversa com o novo agente abre-se e fica pronto a trabalhar. Se a conversa não abrir, volte à lista de agentes e abra o agente que já criou; não precisa de o criar novamente."
     ],
     "continue": "<strong>Continuar na conversa</strong> passa a conversa para a sua própria conversa com o Designer de Agentes, com o rascunho transferido. Aí pode também configurar vários agentes que trabalham em conjunto e mostrar-lhe o plano antes de qualquer coisa ser guardada.",
     "figureAlt": "Novo agente no separador Criar: a conversa com o Designer de Agentes de um lado e o agente em rascunho do outro",

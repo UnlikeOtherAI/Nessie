@@ -34,7 +34,7 @@
       "Beskriv agenten i chatten med egna ord: vad den är till för, vem den arbetar med och vad den aldrig får göra.",
       "Agent Designer frågar vad den fortfarande behöver veta och fyller i <strong>Utkast</strong> bredvid chatten: namn, roll, instruktioner, modell, webbåtkomst och vem som får använda den.",
       "Ändra något i utkastet med <strong>Redigera uppgifter</strong>, eller fortsätt prata. <strong>Börja om</strong> rensar det.",
-      "Tryck på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas, och den är redo att arbeta."
+      "Tryck på <strong>Skapa agent</strong>. Ditt samtal med den nya agenten öppnas, och den är redo att arbeta. Om samtalet inte öppnas, gå tillbaka till agentlistan och öppna agenten du redan har skapat; du behöver inte skapa den igen."
     ],
     "continue": "<strong>Fortsätt i chatten</strong> flyttar konversationen till din egen konversation med Agent Designer, och utkastet följer med. Där kan den också sätta upp flera agenter som arbetar tillsammans och visa dig planen innan något sparas.",
     "figureAlt": "Ny agent på fliken Skapa: Agent Designers chatt på ena sidan och utkastet till agenten på den andra",

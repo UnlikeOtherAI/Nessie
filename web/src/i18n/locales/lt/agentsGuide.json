@@ -34,7 +34,7 @@
       "Pokalbyje savais žodžiais aprašykite agentą: kam jis skirtas, su kuo dirba ir ko niekada neturi daryti.",
       "Agento kūrėjas klausia, ko jam dar reikia sužinoti, ir šalia pokalbio užpildo <strong>Juodraštį</strong>: vardą, vaidmenį, instrukcijas, modelį, prieigą prie interneto ir kas juo gali naudotis.",
       "Ką nors juodraštyje pakeiskite su <strong>Redaguoti detales</strong>, arba tiesiog kalbėkite toliau. <strong>Pradėti iš naujo</strong> jį išvalo.",
-      "Paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti."
+      "Paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu, ir jis pasiruošęs dirbti. Jei pokalbis neatsidaro, grįžkite į agentų sąrašą ir atidarykite jau sukurtą agentą; jo kurti iš naujo nereikia."
     ],
     "continue": "<strong>Tęsti pokalbyje</strong> perkelia pokalbį į jūsų pokalbį su Agento kūrėju, perkeliant juodraštį. Ten jis gali nustatyti ir kelis kartu dirbančius agentus bei parodyti planą prieš ką nors išsaugant.",
     "figureAlt": "Naujas agentas skirtuke Kurti: Agento kūrėjo pokalbis vienoje pusėje ir juodraštinis agentas kitoje",

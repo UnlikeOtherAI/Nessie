@@ -1,10 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey } from '@nessie/schemas'
-import { buildOwnedAgentWhere } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  buildAgentEntitlementWhere,
   channelTeamInclude,
   ensurePrivateAgentHome,
   mapChannelRecord,
+  prepareAgentEntitlementScope,
 } from '@nessie/team-admin'
 
 import {
@@ -65,16 +67,23 @@ export const resolvePrivateAgentConversation = async (
     teamId: string
     userId: string
     userIds: string[]
+    sourceActor?: AuthorizedActionContext
   },
 ): Promise<SystemAgentConversationOutcome> => {
   const agentIds = Array.from(new Set(input.agentIds))
   if (agentIds.length === 0) {
     return { kind: 'none' }
   }
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+    includeUnbound: false, sourceActor: input.sourceActor,
+  })
+  if (!scope) return { kind: 'none' }
   const agent = await prisma.agent.findFirst({
     where: {
-      ...buildOwnedAgentWhere({ organizationId: input.organizationId, userId: input.userId }),
-      deletedAt: null,
+      AND: [buildAgentEntitlementWhere(scope)],
+      ownerUserId: input.userId,
+      parentAgentId: null,
       id: { in: agentIds },
       organizationId: input.organizationId,
       systemManaged: false,

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open a newly created private agent",
+  "changes": [
+    "Fixed access errors when opening a private agent’s conversation and Agent Store details after creating it while signed in through SSO.",
+    "Private agent conversations remain limited to their owner in the selected team."
+  ]
+}

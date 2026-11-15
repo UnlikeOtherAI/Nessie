@@ -34,7 +34,7 @@
       "Fiċ-chat, iddeskrivi l-aġent bil-kliem tiegħek: x’inhu għalih, ma’ min jaħdem, u x’m’għandux qatt jagħmel.",
       "Id-Disinjatur tal-Aġenti jistaqsi x’għad iridu jafu, u jimla l-<strong>Abbozz</strong> ma’ naħa taċ-chat: isem, rwol, istruzzjonijiet, mudell, aċċess għall-web u min jista’ juża.",
       "Ibdel xi ħaġa fl-abbozz b’<strong>Editja d-dettalji</strong>, jew kompli titkellem. <strong>Erġa’ tibda</strong> jnaddfu.",
-      "Agħfas <strong>Oħloq aġent</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ, u hu lest biex jaħdem."
+      "Agħfas <strong>Oħloq aġent</strong>. Il-konversazzjoni tiegħek mal-aġent il-ġdid tinfetaħ, u hu lest biex jaħdem. Jekk il-konversazzjoni ma tinfetaħx, erġa’ lura għal-lista tal-aġenti u iftaħ l-aġent li diġà ħloqt; m’għandekx għalfejn terġa’ toħloqu."
     ],
     "continue": "<strong>Kompli fiċ-chat</strong> ittella’ l-konversazzjoni fil-konversazzjoni privata tiegħek mad-Disinjatur tal-Aġenti, bl-abbozz magħha. Hemm jista’ wkoll iwaqqaf diversi aġenti li jaħdmu flimkien u juri l-pjan qabel ma jsejvja xejn.",
     "figureAlt": "Aġent ġdid fit-tab Oħloq: iċ-chat tad-Disinjatur tal-Aġenti minn naħa, u l-aġent fl-abbozz min-naħa l-oħra",
