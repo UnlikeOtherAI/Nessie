@@ -27,11 +27,13 @@ export const DictationKey = ({ label, onPress, onPressIn, onPressOut, disabled =
 }) => {
   const colours = useDictationColours()
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label}
-    accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut}
+    accessibilityState={{ disabled }} disabled={disabled}
+    onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut}
     style={({ pressed }) => [styles.key, wide ? styles.wide : null, {
       backgroundColor: active ? colours.danger : wide ? colours.accent : colours.card, borderColor: colours.line,
       opacity: disabled ? 0.45 : pressed ? 0.7 : 1 }]}>
-    <Text style={[wide ? styles.wideLabel : styles.keyLabel, { color: active ? colours.background : wide ? colours.onAccent : colours.text }]}>
+    <Text style={[wide ? styles.wideLabel : styles.keyLabel,
+      { color: active ? colours.background : wide ? colours.onAccent : colours.text }]}>
       {label}
     </Text>
   </Pressable>

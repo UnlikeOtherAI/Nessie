@@ -22,7 +22,10 @@ export const PhoneKeyboardDoorway = ({ locale, disabled }: { locale: Locale; dis
   const [link, setLink] = useState<string | null>(null)
   useEffect(() => {
     // A pairing QR scanned with the Camera app opens the app on this link.
-    const receive = (url: string | null) => { const value = pairingLink(url); if (value) { setLink(value); setOpen(true) } }
+    const receive = (url: string | null) => {
+      const value = pairingLink(url)
+      if (value) { setLink(value); setOpen(true) }
+    }
     if (!launchLinkRead) { launchLinkRead = true; void Linking.getInitialURL().then(receive) }
     const links = Linking.addEventListener('url', ({ url }) => receive(url))
     return () => links.remove()
@@ -148,17 +151,20 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
           <Button title={t.guide} onPress={() => void Linking.openURL(
             'https://nessie.works/docs/local-models#phone-computer-keyboard').catch(() => undefined)} />
         </ScrollView>
-        {transport.available ? <View style={[styles.deck, { backgroundColor: colours.tray, borderColor: colours.line }]}>
+        {transport.available ? <View style={[styles.deck,
+          { backgroundColor: colours.tray, borderColor: colours.line }]}>
           {busy ? <Text accessibilityLiveRegion="polite">{t.transcribing}</Text> : null}
           {sent ? <Text accessibilityLiveRegion="polite">{transport.sent}</Text> : null}
           {failed ? <Text accessibilityRole="alert" style={{ color: colours.danger }}>{transport.failed}</Text> : null}
           {transport.limits ? <Text style={[styles.small, { color: colours.muted }]}>{transport.limits}</Text> : null}
           <View style={styles.keys}>
-            <TextInput style={[styles.input, { color: colours.text, borderColor: colours.line, backgroundColor: colours.card }]}
+            <TextInput style={[styles.input,
+              { color: colours.text, borderColor: colours.line, backgroundColor: colours.card }]}
               placeholderTextColor={colours.muted} multiline value={draft} maxLength={2000}
               onChangeText={(text) => { setDraft(text); setSent(false) }}
               accessibilityLabel={t.preview} placeholder={t.preview} editable={!sending && !busy} />
-            <Button primary title={t.type} disabled={!ready || !validText} onPress={() => void send(draft).then((typed) => {
+            <Button primary title={t.type} disabled={!ready || !validText}
+              onPress={() => void send(draft).then((typed) => {
               if (typed && transport.typesOnRecognition) setDraft('')
             })} />
           </View>
