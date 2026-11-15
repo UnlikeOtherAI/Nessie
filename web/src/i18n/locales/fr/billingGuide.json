@@ -2,25 +2,25 @@
   "setup": {
     "title": "Configurer la facturation",
     "text": [
-      "Ouvrez Plus → Administration → Crédits et facturation ou suivez l’avis d’accès. Un propriétaire de l’organisation ou administrateur de facturation choisit la région, vérifie le forfait normal et configure le paiement."
+      "Ouvrez Crédits et facturation dans le menu d’administration ou suivez l’avis d’accès. Le propriétaire de l’organisation ou un responsable de facturation choisit la région, vérifie l’abonnement standard et ajoute une carte."
     ]
   },
   "seats": {
     "title": "Places et invitations",
     "text": [
-      "Les nouvelles organisations et celles qui passent du gratuit au payant disposent de 14 jours de places gratuites pour leurs membres d’origine. Inviter une autre personne met fin à cette période : toutes les places doivent être payées avant l’envoi de l’invitation. Sur un forfait payant, la place supplémentaire est facturée à l’invitation. L’acceptation ne déclenche pas un second paiement."
+      "Les nouvelles organisations et celles qui passent du gratuit au payant bénéficient de 14 jours de places gratuites pour leurs membres actuels. Inviter une nouvelle personne met fin à cette période : toutes les places, y compris la nouvelle, doivent être payées avant l’envoi. Avec un abonnement payant, la nouvelle place est facturée à l’envoi de l’invitation. Après avoir payé une invitation retenue, renvoyez-la. Son acceptation n’entraîne aucun nouveau paiement."
     ]
   },
   "credits": {
     "title": "Utilisation prépayée",
     "text": [
-      "Achetez des crédits avant d’utiliser l’IA, la recherche ou d’autres consommations financées par la plateforme. Une carte enregistrée ou des places gratuites ne fournissent pas de crédits. Sans crédits, le travail payant est suspendu. Les numéros de téléphone nécessitent leur propre abonnement payant. Vos comptes de navigateur et modèles locaux conservent leur financement distinct."
+      "Achetez des crédits avant d’utiliser l’IA, la recherche et les autres services payés par Nessie. Une carte enregistrée et des places gratuites ne comprennent pas de crédits. Sans crédits, aucun nouveau travail payant ne démarre. Ajouter des crédits ne le relance pas automatiquement. Les numéros de téléphone nécessitent un abonnement payant séparé. Les navigateurs facturés sur votre propre compte et les modèles locaux gardent leur financement distinct."
     ]
   },
   "recovery": {
     "title": "Rétablir l’accès",
     "text": [
-      "Fermez la première boîte de dialogue pour garder un rappel sous la barre d’écran. Les administrateurs de facturation voient le problème de paiement et l’échéance ; les autres membres sont invités à contacter leur administrateur. Après l’échéance des places, l’accès normal est suspendu à chaque connexion. La régularisation et la déconnexion restent disponibles. Effectuez le paiement, vérifiez à nouveau, puis réessayez l’action d’origine."
+      "Lorsqu’une action est nécessaire, un avis s’ouvre à la connexion. Fermez-le et un rappel reste sous la barre supérieure. Les responsables de facturation voient les détails de paiement et les échéances ; les autres membres sont invités à contacter l’administrateur de leur organisation. Après l’échéance, personne dans l’organisation ne peut utiliser Nessie tant que les places ne sont pas payées. Crédits et facturation et la déconnexion restent disponibles. Payez, vérifiez à nouveau, puis recommencez votre action initiale."
     ]
   }
 }

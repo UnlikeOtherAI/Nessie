@@ -2,25 +2,25 @@
   "setup": {
     "title": "Postavljanje naplate",
     "text": [
-      "Otvorite Više → Administracija → Krediti i naplata ili slijedite obavijest o pristupu. Vlasnik organizacije ili administrator naplate odabire regiju, pregledava redovni paket i postavlja plaćanje."
+      "Otvorite Credits & billing u administratorskom izborniku ili slijedite obavijest o pristupu. Vlasnik organizacije ili osoba zadužena za naplatu odabire regiju, provjerava redovni plan i dodaje karticu."
     ]
   },
   "seats": {
     "title": "Mjesta i pozivnice",
     "text": [
-      "Nove organizacije i one koje prelaze s besplatnog na plaćeni paket dobivaju 14 dana besplatnih mjesta za izvorne članove. Pozivanje nove osobe završava to razdoblje: sva mjesta moraju biti plaćena prije slanja pozivnice. Na plaćenom paketu dodatno mjesto naplaćuje se pri pozivanju. Prihvaćanje ne uzrokuje novu naplatu."
+      "Nove organizacije i one koje prelaze s besplatnog na plaćeni plan dobivaju 14 dana besplatnih mjesta za postojeće članove. Pozivanje nove osobe završava to razdoblje: sva mjesta, uključujući novo, moraju biti plaćena prije slanja pozivnice. Na plaćenom planu novo mjesto naplaćuje se pri slanju. Nakon plaćanja zadržane pozivnice pošaljite je ponovno. Prihvaćanje se ne naplaćuje ponovno."
     ]
   },
   "credits": {
     "title": "Unaprijed plaćena potrošnja",
     "text": [
-      "Kupite kredite prije korištenja umjetne inteligencije, istraživanja ili drugih usluga po potrošnji koje financira platforma. Spremljena kartica ili besplatna mjesta ne daju kredite. Bez kredita plaćeni se rad zaustavlja. Telefonski brojevi trebaju zasebnu plaćenu pretplatu. Vaši računi preglednika i lokalni modeli zadržavaju zasebno financiranje."
+      "Kupite kredite prije korištenja AI-ja, istraživanja i drugih usluga koje plaća Nessie. Spremljena kartica i besplatna mjesta ne uključuju kredite. Bez kredita novi plaćeni rad ne počinje. Dopuna ga ne ponavlja automatski. Telefonski brojevi zahtijevaju zasebnu plaćenu pretplatu. Preglednici koji se naplaćuju na vaš račun i lokalni modeli zadržavaju zasebno financiranje."
     ]
   },
   "recovery": {
     "title": "Vraćanje pristupa",
     "text": [
-      "Zatvorite početni dijalog kako bi podsjetnik ostao ispod trake zaslona. Administratori naplate vide problem s plaćanjem i rok; ostali članovi trebaju kontaktirati administratora. Nakon roka za mjesta uobičajeni pristup zaustavlja se pri svakoj prijavi. Uređivanje plaćanja i odjava ostaju dostupni. Dovršite plaćanje, provjerite ponovno i ponovite izvornu radnju."
+      "Kada je potrebna radnja, pri prijavi se otvara obavijest. Nakon zatvaranja ostaje podsjetnik ispod gornje trake. Osobe zadužene za naplatu vide podatke o plaćanju i rokove; ostali članovi trebaju kontaktirati administratora organizacije. Nakon roka nitko u organizaciji ne može koristiti Nessie dok se mjesta ne plate. Naplata i odjava ostaju dostupne. Platite, provjerite ponovno i ponovite prvotnu radnju."
     ]
   }
 }

@@ -49,6 +49,7 @@ try {
       const shell = createSidebarMenuFixtures({ session: (fixture) => { account = fixture; return uoaSession() } })
       const steps = []
       let checkoutAttempts = 0
+      const transitionDeadline = new Date(Date.now() + 14 * 86400_000).toISOString()
       // A new organisation has no invoice billing country, so UOA's US default names no source.
       let region = { region: null, currency: null, suggested_region: 'US', suggested_currency: 'USD',
         suggested_from: null, can_set: true }
@@ -59,7 +60,7 @@ try {
         const data = (value, status = 200) => route.fulfill({ status, json: { data: value } })
         if (path === '/api/billing/access' && owner(request)) return data({ schema_version: 1,
           generated_at: new Date().toISOString(), subject, can_manage_billing: true,
-          access: { allowed: true, status: 'transition', deadline: new Date(Date.now() + 14 * 86400_000).toISOString() },
+          access: { allowed: true, status: 'transition', deadline: transitionDeadline },
           consumables: { available: false }, manager_reason: 'setup_required' })
         if (path === '/api/auth/providers') return data([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
           enabled: true, autoRedirect: false }])
@@ -145,9 +146,9 @@ try {
         assert.equal(await europe.isChecked(), true)
         await shot('form')
         await dialog.getByRole('button', { name: 'Create organisation', exact: true }).click()
-        const setup = page.getByRole('dialog', { name: 'Access needs attention' })
+        const setup = page.getByRole('dialog', { name: '14 days of free seats' })
         await setup.waitFor()
-        await setup.getByText(/Your current members have a 14-day seat allowance/).waitFor()
+        await setup.getByText(/Your current members have 14 days of free seats/).waitFor()
         await page.keyboard.press('Escape')
         await setup.waitFor({ state: 'hidden' })
         if (!refused) {

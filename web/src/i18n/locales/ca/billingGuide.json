@@ -2,25 +2,25 @@
   "setup": {
     "title": "Configurar la facturació",
     "text": [
-      "Obre Més → Administració → Crèdits i facturació o segueix l’avís d’accés. Un propietari de l’organització o administrador de facturació tria la regió, revisa el pla normal i configura el pagament."
+      "Obre Credits & billing al menú d’administració o segueix l’avís d’accés. El propietari de l’organització o un responsable de facturació tria la regió, revisa el pla habitual i afegeix una targeta."
     ]
   },
   "seats": {
     "title": "Places i invitacions",
     "text": [
-      "Les organitzacions noves i les que passen de gratuït a pagament tenen 14 dies de places gratuïtes per als membres originals. Convidar una altra persona acaba aquest període: totes les places s’han de pagar abans d’enviar la invitació. En un pla de pagament, la plaça addicional es cobra en convidar. Acceptar la invitació no genera un altre cobrament."
+      "Les organitzacions noves i les que passen de gratuït a pagament reben 14 dies de places gratuïtes per als membres actuals. Convidar una persona nova acaba aquest període: totes les places, inclosa la nova, s’han de pagar abans d’enviar la invitació. En un pla de pagament, la plaça nova es cobra en enviar-la. Després de pagar una invitació retinguda, torna-la a enviar. Acceptar-la no genera cap altre cobrament."
     ]
   },
   "credits": {
     "title": "Ús prepagat",
     "text": [
-      "Compra crèdits abans d’utilitzar IA, recerca o altres consums finançats per la plataforma. Una targeta desada o les places gratuïtes no proporcionen crèdits. Sense crèdits, la feina de pagament s’atura. Els números de telèfon necessiten una subscripció de pagament pròpia. Els teus comptes de navegador i models locals mantenen el finançament separat."
+      "Compra crèdits abans d’utilitzar IA, recerca i altres serveis pagats per Nessie. Una targeta desada i les places gratuïtes no inclouen crèdits. Sense crèdits no comença cap feina nova de pagament. Afegir-ne no la reintenta automàticament. Els números de telèfon necessiten una subscripció de pagament separada. Els navegadors facturats al teu compte i els models locals mantenen el seu finançament separat."
     ]
   },
   "recovery": {
     "title": "Recuperar l’accés",
     "text": [
-      "Tanca el diàleg inicial per conservar un recordatori sota la barra de pantalla. Els administradors de facturació veuen el problema de pagament i el termini; els altres membres han de contactar amb l’administrador. Després del termini de les places, l’accés normal s’atura en cada inici de sessió. La regularització del pagament i el tancament de sessió continuen disponibles. Completa el pagament, comprova-ho de nou i repeteix l’acció original."
+      "Quan cal actuar, s’obre un avís en iniciar sessió. En tancar-lo, queda un recordatori sota la barra superior. Els responsables de facturació veuen els detalls i terminis de pagament; els altres membres han de contactar amb l’administrador de l’organització. Després del termini, ningú de l’organització pot fer servir Nessie fins que es paguin les places. La facturació i la sortida de la sessió continuen disponibles. Paga, comprova-ho de nou i repeteix l’acció original."
     ]
   }
 }

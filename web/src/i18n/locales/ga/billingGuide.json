@@ -2,25 +2,25 @@
   "setup": {
     "title": "Billeáil a shocrú",
     "text": [
-      "Oscail Tuilleadh → Riarachán → Creidmheasanna agus billeáil, nó lean an fógra rochtana. Roghnaíonn úinéir na heagraíochta nó riarthóir billeála an réigiún, seiceálann sé an gnáthphlean agus socraíonn sé an íocaíocht."
+      "Oscail Credits & billing sa roghchlár riaracháin nó lean an fógra rochtana. Roghnaíonn úinéir na heagraíochta nó bainisteoir billeála an réigiún, athbhreithníonn sé an gnáthphlean agus cuireann sé cárta leis."
     ]
   },
   "seats": {
     "title": "Suíocháin agus cuirí",
     "text": [
-      "Faigheann eagraíochtaí nua agus eagraíochtaí a aistríonn ó phlean saor in aisce go plean íoctha 14 lá de shuíocháin saor in aisce dá mbaill bhunaidh. Cuireann cuireadh do dhuine nua deireadh leis an tréimhse sin: caithfear íoc as gach suíochán sula seoltar an cuireadh. Ar phlean íoctha, gearrtar táille an tsuíocháin bhreise tráth an chuiridh. Ní ghearrtar táille eile nuair a ghlactar leis."
+      "Faigheann eagraíochtaí nua agus eagraíochtaí a aistríonn ó phlean saor go plean íoctha suíocháin saor ar feadh 14 lá dá mbaill reatha. Cuireann cuireadh do dhuine nua deireadh leis an tréimhse: caithfear íoc as gach suíochán, an ceann nua san áireamh, sula seoltar an cuireadh. Ar phlean íoctha, gearrtar táille ar an suíochán nua agus an cuireadh á sheoladh. Tar éis íoc as cuireadh atá coinnithe siar, seol arís é. Ní ghearrtar táille eile ar ghlacadh leis."
     ]
   },
   "credits": {
     "title": "Úsáid réamhíoctha",
     "text": [
-      "Ceannaigh creidmheasanna sula n-úsáideann tú IS, taighde nó seirbhísí tomhaltais eile a mhaoiníonn an t-ardán. Ní thugann cárta sábháilte ná suíocháin saor in aisce creidmheasanna duit. Cuirtear obair íoctha ar sos nuair a ídítear na creidmheasanna. Teastaíonn síntiús íoctha ar leith ó uimhreacha gutháin. Coinníonn do chuntais bhrabhsálaí féin agus do mhúnlaí áitiúla a maoiniú ar leith."
+      "Ceannaigh creidmheasanna sula n-úsáideann tú AI, taighde agus seirbhísí eile a n-íocann Nessie astu. Ní thugann cárta sábháilte ná suíocháin saor creidmheasanna duit. Gan chreidmheasanna, ní thosaíonn obair nua íoctha. Ní athdhéantar í go huathoibríoch tar éis creidmheasanna a chur leis. Teastaíonn síntiús íoctha ar leith ó uimhreacha teileafóin. Coinníonn brabhsálaithe a bhilleáiltear ar do chuntas féin agus samhlacha áitiúla a maoiniú ar leith."
     ]
   },
   "recovery": {
     "title": "Rochtain a athchóiriú",
     "text": [
-      "Dún an chéad dialóg chun meabhrúchán a choinneáil faoi bharra an scáileáin. Feiceann riarthóirí billeála fadhb na híocaíochta agus an spriocdháta; iarrtar ar bhaill eile dul i dteagmháil lena riarthóir. Tar éis spriocdháta na suíochán, cuirtear gnáthrochtain ar sos ag gach logáil isteach. Bíonn réiteach íocaíochta agus síniú amach ar fáil fós. Críochnaigh an íocaíocht, seiceáil arís agus bain triail eile as an ngníomh bunaidh."
+      "Nuair is gá gníomhú, osclaítear fógra ag síniú isteach. Dún é agus fanann meabhrúchán faoin mbarra uachtarach. Feiceann bainisteoirí billeála sonraí íocaíochta agus spriocdhátaí; iarrtar ar bhaill eile teagmháil a dhéanamh le riarthóir na heagraíochta. Tar éis an spriocdháta, ní féidir le duine ar bith san eagraíocht Nessie a úsáid go dtí go n-íoctar as na suíocháin. Fanann billeáil agus síniú amach ar fáil. Íoc, seiceáil arís agus déan do bhunghníomh arís."
     ]
   }
 }

@@ -12,17 +12,28 @@ await mkdir(output, { recursive: true })
 const subject = { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user }
 const states = [
   { name: 'transition', manager: true, allowed: true, status: 'transition', reason: 'setup_required',
-    message: 'Your current members have a 14-day seat allowance.' },
+    message: 'Your current members have 14 days of free seats.' },
   { name: 'renewal', manager: true, allowed: true, status: 'renewal_grace', reason: 'card_expired',
     message: 'The card used for the seat renewal had expired.' },
   { name: 'held', manager: true, allowed: false, status: 'payment_required', reason: 'payment_required',
-    message: 'Seat access is paused until payment is confirmed.' },
+    message: 'Nessie is paused for everyone in your organisation until the seat payment is confirmed.' },
   { name: 'credits', manager: true, allowed: true, status: 'paid', reason: null,
-    message: 'Platform-funded AI, browser sessions and other consumables need prepaid credits.' },
+    message: 'AI, research and other services that Nessie pays for need prepaid credits.' },
   { name: 'employee', manager: false, allowed: false, status: 'payment_required',
-    message: 'Please contact your organisation administrator to restore access.' },
+    message: 'Nessie is unavailable for your organisation. Contact your organisation administrator to restore access.' },
   { name: 'team-admin', manager: false, allowed: false, status: 'payment_required',
-    message: 'Please contact your organisation administrator to restore access.' },
+    message: 'Nessie is unavailable for your organisation. Contact your organisation administrator to restore access.' },
+  { name: 'employee-grace', manager: false, allowed: true, status: 'renewal_grace', credits: true,
+    message: 'Contact your organisation administrator to keep access to Nessie.' },
+  { name: 'employee-usage', manager: false, allowed: true, status: 'paid',
+    message: 'Some features are unavailable right now. Contact your organisation administrator.' },
+  { name: 'employee-transition', manager: false, allowed: true, status: 'transition', credits: true, quiet: true },
+  { name: 'ended', manager: true, allowed: false, status: 'payment_required', reason: 'transition_ended',
+    message: 'The 14 days of free seats have ended.' },
+  { name: 'confirmation', manager: true, allowed: true, status: 'renewal_grace', reason: 'payment_action_required',
+    message: 'Your bank needs you to confirm the seat payment.' },
+  { name: 'app-store', manager: true, allowed: false, status: 'payment_required', reason: 'payment_required', appStore: true,
+    message: 'Nessie is paused for everyone in your organisation until the seat payment is confirmed.' },
 ]
 const server = await startAdmin({ reuseExisting: false })
 let browser
@@ -33,6 +44,7 @@ try {
     for (const state of states) {
       const context = await browser.newContext({ viewport, locale: 'en-GB', hasTouch: viewport.width < 1024 })
       await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'payment-gate-fixture'))
+      if (state.appStore) await context.addInitScript(() => { window.__nessieAppStore = true })
       const shell = createSidebarMenuFixtures({ session: me => ({ ...me,
         auth: { ...me.auth, providerId: 'uoa', providerType: 'uoa' } }) })
       let recovered = false, unavailable = false, writes = 0
@@ -46,7 +58,7 @@ try {
             can_manage_billing: state.manager,
             access: { allowed: recovered || state.allowed, status: recovered ? 'paid' : state.status,
               deadline: !recovered && ['transition', 'renewal_grace'].includes(state.status) ? deadline : null },
-            consumables: { available: recovered },
+            consumables: { available: recovered || state.credits === true },
             ...(state.manager ? { manager_reason: recovered ? null : state.reason } : {}),
           } } })
         }
@@ -56,9 +68,20 @@ try {
       page.on('pageerror', error => errors.push(String(error)))
       try {
         await page.goto(`${ADMIN_URL}/channels`, { timeout: 300_000 })
-        const dialog = page.getByRole('dialog', { name: 'Access needs attention' })
+        const dialog = page.getByRole('dialog')
+        if (state.quiet) {
+          await page.locator('[data-phone-navigation-viewport]').waitFor()
+          assert.equal(await dialog.count(), 0, 'An allowed free-seat period does not warn employees')
+          assert.equal(await page.getByRole('status').filter({ hasText: 'organisation administrator' }).count(), 0)
+          await page.reload()
+          await page.locator('[data-phone-navigation-viewport]').waitFor()
+          assert.equal(await dialog.count(), 0)
+          console.log(`PASS ${viewport.name} ${state.name}: ordinary access without a false warning`)
+          continue
+        }
         await dialog.getByText(state.message, { exact: false }).waitFor()
-        assert.equal(await dialog.getByRole('button', { name: 'Open Credits and billing', exact: true }).count(), Number(state.manager))
+        assert.equal(await dialog.getByRole('button', { name: 'Open Credits and billing', exact: true }).count(), Number(state.manager && !state.appStore))
+        if (state.appStore) await dialog.getByRole('link', { name: 'Contact support', exact: true }).waitFor()
         if (!state.manager) assert.doesNotMatch(await dialog.innerText(), /card|expired|declined|payment|credits/i)
         if (!state.allowed) assert.equal(await page.locator('[data-phone-navigation-viewport]').count(), 0)
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-dialog.png`) })
@@ -74,7 +97,7 @@ try {
         await page.keyboard.press('Escape')
         unavailable = true
         await banner.getByRole('button', { name: 'Check again', exact: true }).click()
-        await dialog.getByText('Access could not be checked. Try again.', { exact: true }).waitFor()
+        await dialog.getByText('We couldn’t check your organisation’s access, so Nessie is paused for now. Check again in a moment.', { exact: true }).waitFor()
         unavailable = false; recovered = true
         await dialog.getByRole('button', { name: 'Check again', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })

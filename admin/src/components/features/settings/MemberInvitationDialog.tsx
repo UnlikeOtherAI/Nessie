@@ -61,7 +61,6 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const emailRef = useRef<HTMLInputElement | null>(null)
   const currentTeam = activeTeam(me)
   const invitationTeam = team ?? (currentTeam ? { id: currentTeam.teamId, name: currentTeam.label } : undefined)
-  const billingTeamSelected = Boolean(invitationTeam && invitationTeam.id === currentTeam?.teamId)
   const candidates = useTeamMemberCandidates(
     debouncedCandidateQuery,
     open && scope === 'team',
@@ -238,7 +237,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             )}
             </QueryState> : null}
             {addCandidateForm.formError && isSeatBillingError(addMember.error)
-              ? <MemberSeatNotice error={addMember.error} currentTeam={billingTeamSelected} onClose={onClose} />
+              ? <MemberSeatNotice error={addMember.error} onClose={onClose} />
               : <FormError>{addCandidateForm.formError}</FormError>}
           </div>
         ) : (
@@ -262,7 +261,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />
             </div>
             {inviteForm.formError && isSeatBillingError(invite.error)
-              ? <MemberSeatNotice error={invite.error} currentTeam={billingTeamSelected} onClose={onClose} />
+              ? <MemberSeatNotice error={invite.error} onClose={onClose} />
               : <FormError>{targetError ?? inviteForm.formError}</FormError>}
             <FormActions>
               <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">{t('common.cancel')}</button>

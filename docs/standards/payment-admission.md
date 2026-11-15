@@ -104,9 +104,17 @@ authority. This read never charges a card or reserves credit.
 Nessie reads that projection at `/api/billing/access`; its API admission hook
 checks ordinary authenticated requests, including delegated human credentials.
 The shell owns the dialog and the banner below the screen bar. Credits and
-billing is their recovery destination. Identity and organisation administration
-remain reachable; invitation and supplier boundaries retain their own payment
-checks. Local installations without UOA retain their existing local authority.
+billing is their recovery destination. The shell keeps only that recovery page
+and sign-out reachable while ordinary access is held. Identity and organisation
+API routes remain reachable for recovery and switching to another organisation;
+invitation and supplier boundaries retain their own payment checks. Local
+installations without UOA retain their existing local authority.
+
+Members without billing rights see no seat-transition notice while their access
+and consumables are available. Empty credits, a coming access deadline and a
+current access hold have distinct neutral notices. Payment reasons and financial
+instructions appear only for organisation billing managers. App Store surfaces
+reuse the support doorway instead of adding purchase controls.
 
 A provider's active subscription status alone cannot establish payment. UOA
 records collected, bound invoice periods and checks retained cash after refunds

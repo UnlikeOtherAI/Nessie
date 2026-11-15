@@ -1,11 +1,4 @@
 {
-  "seatSetup": {
-    "title": "Karte für Ihre Organisation hinterlegen",
-    "terms": "Jeder Platz kostet {{price}} pro Monat, auch Ihr eigener. Stripe fragt nach Ihrer Karte, um das Abonnement zu starten.",
-    "credits": "KI-Guthaben können Sie separat kaufen und den Verbrauch hier einsehen.",
-    "register": "Karte bei Stripe hinterlegen",
-    "unavailable": "Die Kartenregistrierung ist derzeit nicht verfügbar."
-  },
   "title": "Guthaben & Abrechnung",
   "signInRequired": "Melden Sie sich an, um die Abrechnung der Organisation anzuzeigen.",
   "checkout": {
@@ -440,15 +433,27 @@
     "empty": "Keine Einträge für diesen Zeitraum."
   },
   "access": {
-    "title": "Zugriff erfordert Aufmerksamkeit",
-    "member": "Wenden Sie sich an die Administration Ihrer Organisation, um den Zugriff wiederherzustellen.",
-    "transition": "Für die bisherigen Mitglieder sind die Plätze 14 Tage kostenlos. Sobald Sie eine weitere Person hinzufügen, endet diese Frist. Alle Plätze müssen bezahlt sein, bevor die Einladung versendet werden kann.",
-    "renewal": "Die Verlängerung der Plätze muss bezahlt werden. Aktualisieren Sie die Abrechnung vor Ablauf der Nachfrist, um den Zugriff zu behalten.",
-    "expired": "Die für die Verlängerung der Plätze verwendete Karte war abgelaufen. Prüfen Sie die Zahlungsmethode und begleichen Sie die ausstehende Zahlung für die Plätze.",
-    "held": "Der Zugriff ist bis zur Zahlungsbestätigung pausiert. Öffnen Sie Guthaben und Abrechnung, um ihn wiederherzustellen.",
-    "credits": "Von der Plattform bezahlte KI, Browsersitzungen und andere Verbrauchsleistungen benötigen vorausbezahltes Guthaben. Kaufen Sie es unter Guthaben und Abrechnung.",
-    "unavailable": "Der Zugriff konnte nicht geprüft werden. Versuchen Sie es erneut.",
-    "deadline": "Frist: {{deadline}}",
+    "memberTitle": "Zugriff auf Nessie",
+    "transitionTitle": "14 Tage kostenlose Plätze",
+    "renewalTitle": "Zahlung für Plätze erforderlich",
+    "creditsTitle": "Guthaben erforderlich",
+    "heldTitle": "Zugriff gesperrt",
+    "unavailableTitle": "Zugriff konnte nicht geprüft werden",
+    "member": "Nessie ist für Ihre Organisation nicht verfügbar. Wenden Sie sich an die Administration Ihrer Organisation, um den Zugriff wiederherzustellen.",
+    "memberUsage": "Einige Funktionen sind derzeit nicht verfügbar. Wenden Sie sich an die Administration Ihrer Organisation.",
+    "memberGrace": "Wenden Sie sich an die Administration Ihrer Organisation, um den Zugriff auf Nessie zu behalten.",
+    "transition": "Ihre bisherigen Mitglieder haben 14 Tage lang kostenlose Plätze. Wenn Sie eine weitere Person einladen, endet dieser Zeitraum: Vor dem Versand der Einladung müssen Sie alle Plätze bezahlen, einschließlich des neuen.",
+    "setupRequired": "Hinterlegen Sie eine Karte für den Tarif Ihrer Organisation.",
+    "transitionEnded": "Die 14 Tage mit kostenlosen Plätzen sind vorbei. Bezahlen Sie die Plätze Ihrer Organisation, damit alle wieder Zugriff haben.",
+    "renewal": "Die Zahlung für die Verlängerung Ihrer Plätze ist fehlgeschlagen. Bezahlen Sie vor Ablauf der Frist, damit alle weiterhin Zugriff haben.",
+    "expired": "Die bei der Verlängerung verwendete Karte war abgelaufen. Falls Sie sie bereits ersetzt haben, bezahlen Sie die noch offene Verlängerung.",
+    "actionRequired": "Ihre Bank verlangt eine Bestätigung der Zahlung für die Plätze.",
+    "held": "Nessie ist für alle in Ihrer Organisation gesperrt, bis die Zahlung für die Plätze bestätigt ist.",
+    "credits": "KI, Recherche und andere von Nessie bezahlte Dienste erfordern vorausbezahltes Guthaben. Browser, die über Ihr eigenes Konto abgerechnet werden, und lokale Modelle sind davon nicht betroffen.",
+    "unavailable": "Wir konnten den Zugriff Ihrer Organisation nicht prüfen. Nessie ist deshalb vorübergehend gesperrt. Prüfen Sie es in einem Moment erneut.",
+    "transitionDeadline": "Die kostenlosen Plätze enden am {{deadline}}. Bezahlen Sie bis dahin alle Plätze, um den Zugriff zu behalten.",
+    "deadline": "Bezahlen Sie bis {{deadline}}, um den Zugriff zu behalten.",
+    "memberDeadline": "Der Zugriff kann am {{deadline}} enden.",
     "review": "Guthaben und Abrechnung öffnen",
     "retry": "Erneut prüfen",
     "signOut": "Abmelden"

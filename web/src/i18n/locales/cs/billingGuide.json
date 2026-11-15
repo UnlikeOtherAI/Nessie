@@ -2,25 +2,25 @@
   "setup": {
     "title": "Nastavení fakturace",
     "text": [
-      "Otevřete Více → Správa → Kredity a fakturace nebo použijte upozornění na přístup. Vlastník organizace nebo správce fakturace vybere region, zkontroluje běžný tarif a dokončí nastavení plateb."
+      "V nabídce pro správu otevřete Kredity a fakturace nebo použijte oznámení o přístupu. Vlastník organizace nebo správce fakturace vybere oblast, zkontroluje běžný tarif a přidá kartu."
     ]
   },
   "seats": {
     "title": "Místa a pozvánky",
     "text": [
-      "Nové organizace a organizace přecházející z bezplatného tarifu na placený mají 14 dní bezplatných míst pro původní členy. Pozvání další osoby toto období ukončí: před odesláním pozvánky musí být zaplacena všechna místa. U placeného tarifu se další místo hradí při pozvání. Přijetí pozvánky se znovu neúčtuje."
+      "Nové organizace i ty, které přecházejí z bezplatného na placený tarif, mají 14 dní míst zdarma pro stávající členy. Pozváním dalšího člověka bezplatné období končí: před odesláním pozvánky musí být zaplacena všechna místa včetně nového. Na placeném tarifu se nové místo účtuje při odeslání pozvánky. Po zaplacení zadržené pozvánky ji odešlete znovu. Přijetí pozvánky se znovu neúčtuje."
     ]
   },
   "credits": {
     "title": "Předplacená spotřeba",
     "text": [
-      "Před použitím AI, výzkumu či jiné spotřeby hrazené platformou si kupte kredity. Uložená karta ani bezplatné období pro místa kredity neposkytují. Vyčerpané kredity pozastaví placenou práci. Telefonní čísla vyžadují vlastní placené předplatné. Vlastní účty prohlížeče a místní modely si zachovávají samostatné financování."
+      "Před použitím AI, výzkumu a dalších služeb placených Nessie nakupte kredity. Uložená karta ani místa zdarma kredity nezahrnují. Bez kreditů se nová placená práce nespustí. Doplnění kreditů ji automaticky nezopakuje. Telefonní čísla vyžadují samostatné placené předplatné. Prohlížeče účtované na váš vlastní účet a místní modely si zachovávají oddělené financování."
     ]
   },
   "recovery": {
     "title": "Obnovení přístupu",
     "text": [
-      "Zavřením úvodního dialogu ponecháte připomínku pod horní lištou. Správci fakturace vidí problém s platbou a termín nápravy; ostatní členové jsou vyzváni, aby kontaktovali správce. Po uplynutí lhůty pro místa se běžný přístup pozastaví při každém přihlášení. Náprava plateb a odhlášení zůstávají dostupné. Dokončete platbu, znovu ověřte stav a opakujte původní akci."
+      "Když je potřeba něco vyřešit, při přihlášení se otevře oznámení. Po zavření zůstane připomínka pod horní lištou. Správci fakturace vidí podrobnosti plateb a termíny; ostatní členové mají kontaktovat správce organizace. Po termínu úhrady míst nemůže Nessie používat nikdo z organizace, dokud nejsou místa zaplacena. Kredity a fakturace i odhlášení zůstávají dostupné. Dokončete platbu, znovu ověřte stav a zopakujte původní akci."
     ]
   }
 }

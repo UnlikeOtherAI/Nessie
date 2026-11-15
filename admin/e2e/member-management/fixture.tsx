@@ -258,7 +258,7 @@ createRoot(root).render(
       <SessionReady><ToastProvider>
         <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} team={params.has('uoaActive') ? undefined : team} />
+          <MembersRosterPanel scope={scope} team={params.has('uoaActive') && !params.has('otherTeam') ? undefined : team} />
         </main>
       </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>

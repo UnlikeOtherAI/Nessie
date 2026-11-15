@@ -1,11 +1,4 @@
 {
-  "seatSetup": {
-    "title": "Registra una tarjeta para tu organización",
-    "terms": "Cada plaza cuesta {{price}} al mes, incluida la tuya. Stripe te pedirá una tarjeta para iniciar la suscripción.",
-    "credits": "Puedes comprar créditos de IA por separado y consultar su consumo aquí.",
-    "register": "Registrar tarjeta en Stripe",
-    "unavailable": "El registro de tarjetas no está disponible en este momento."
-  },
   "title": "Créditos y facturación",
   "signInRequired": "Inicia sesión para ver la facturación de la organización.",
   "checkout": {
@@ -440,15 +433,27 @@
     "empty": "No hay registros para este período."
   },
   "access": {
-    "title": "El acceso requiere atención",
-    "member": "Contacta con la administración de tu organización para restablecer el acceso.",
-    "transition": "Los miembros actuales tienen plazas gratuitas durante 14 días. Añadir a otra persona termina este plazo y exige pagar todas las plazas antes de enviar la invitación.",
-    "renewal": "La renovación de las plazas requiere un pago. Actualiza la facturación antes de que termine el plazo de subsanación para conservar el acceso.",
-    "expired": "La tarjeta utilizada para renovar las plazas había caducado. Revisa el método de pago y completa el pago pendiente de las plazas.",
-    "held": "El acceso está pausado hasta que se confirme el pago. Abre Créditos y facturación para restablecerlo.",
-    "credits": "La IA, las sesiones de navegador y otros consumos financiados por la plataforma requieren créditos prepagados. Cómpralos en Créditos y facturación.",
-    "unavailable": "No se pudo comprobar el acceso. Inténtalo de nuevo.",
-    "deadline": "Fecha límite: {{deadline}}",
+    "memberTitle": "Acceso a Nessie",
+    "transitionTitle": "14 días de plazas gratis",
+    "renewalTitle": "Es necesario pagar las plazas",
+    "creditsTitle": "Se necesitan créditos",
+    "heldTitle": "Acceso suspendido",
+    "unavailableTitle": "No se pudo comprobar el acceso",
+    "member": "Nessie no está disponible para tu organización. Contacta con el administrador de tu organización para recuperar el acceso.",
+    "memberUsage": "Algunas funciones no están disponibles ahora. Contacta con el administrador de tu organización.",
+    "memberGrace": "Contacta con el administrador de tu organización para conservar el acceso a Nessie.",
+    "transition": "Los miembros actuales tienen 14 días de plazas gratis. Invitar a otra persona pone fin al periodo gratuito: tendrás que pagar todas las plazas, incluida la nueva, antes de que se envíe la invitación.",
+    "setupRequired": "Añade una tarjeta para el plan de tu organización.",
+    "transitionEnded": "Los 14 días de plazas gratis han terminado. Paga las plazas de tu organización para que todos recuperen el acceso.",
+    "renewal": "El pago de la renovación de las plazas no se completó. Págalo antes de la fecha límite para que todos conserven el acceso.",
+    "expired": "La tarjeta utilizada para renovar las plazas había caducado. Si ya la has cambiado, paga la renovación pendiente.",
+    "actionRequired": "Tu banco necesita que confirmes el pago de las plazas.",
+    "held": "Nessie está suspendida para toda tu organización hasta que se confirme el pago de las plazas.",
+    "credits": "La IA, la investigación y otros servicios que Nessie paga requieren créditos prepagados. Los navegadores facturados a tu propia cuenta y los modelos locales no se ven afectados.",
+    "unavailable": "No pudimos comprobar el acceso de tu organización, así que Nessie está suspendida por ahora. Vuelve a comprobarlo en un momento.",
+    "transitionDeadline": "Las plazas gratis terminan el {{deadline}}. Paga todas las plazas antes de esa fecha para conservar el acceso.",
+    "deadline": "Paga antes del {{deadline}} para conservar el acceso.",
+    "memberDeadline": "El acceso puede terminar el {{deadline}}.",
     "review": "Abrir Créditos y facturación",
     "retry": "Comprobar de nuevo",
     "signOut": "Cerrar sesión"

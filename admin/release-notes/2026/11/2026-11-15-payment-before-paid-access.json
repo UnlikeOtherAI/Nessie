@@ -2,8 +2,9 @@
   "schema": 1,
   "title": "Pay for seats and usage before work starts",
   "changes": [
-    "New organisations use the regular plan. The original members have a 14-day seat allowance; adding someone requires payment for all seats before the invitation is sent.",
-    "Paid AI and other consumables require prepaid credit. Invitations remain held until their seat payment is confirmed.",
-    "Access warnings appear in a dialog and a persistent banner. Organisation billing managers can open payment recovery; other members see a neutral contact-administrator message."
+    "New organisations use the regular plan. New organisations and those moving from free to paid get 14 days of free seats for their current members. Inviting someone new ends the free period and requires payment for everyone’s seats, including the new one.",
+    "An invitation is not sent until its seat payment is confirmed. After paying, send it again. Acceptance does not charge again. AI and other services paid for by Nessie require prepaid credits.",
+    "A notice opens when action is needed. Close it and a reminder stays below the screen bar. Billing managers see payment details; other members see a neutral contact-administrator message.",
+    "If seats are not paid by the deadline, nobody in the organisation can use Nessie until they are. Credits and billing and Sign out stay available."
   ]
 }

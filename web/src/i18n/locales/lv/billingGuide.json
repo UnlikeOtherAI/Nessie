@@ -2,25 +2,25 @@
   "setup": {
     "title": "Norēķinu iestatīšana",
     "text": [
-      "Atveriet Vairāk → Pārvaldība → Kredīti un norēķini vai sekojiet piekļuves paziņojumam. Organizācijas īpašnieks vai norēķinu administrators izvēlas reģionu, pārskata parasto plānu un iestata maksājumus."
+      "Administrēšanas izvēlnē atveriet Credits & billing vai sekojiet piekļuves paziņojumam. Organizācijas īpašnieks vai norēķinu pārvaldnieks izvēlas reģionu, pārskata parasto plānu un pievieno karti."
     ]
   },
   "seats": {
     "title": "Vietas un uzaicinājumi",
     "text": [
-      "Jaunas organizācijas un organizācijas, kas pāriet no bezmaksas uz maksas plānu, saņem 14 dienu bezmaksas vietas sākotnējiem dalībniekiem. Jaunas personas uzaicināšana beidz šo periodu: pirms uzaicinājuma nosūtīšanas jāapmaksā visas vietas. Maksas plānā par papildu vietu maksā uzaicināšanas brīdī. Pieņemšana nerada atkārtotu maksu."
+      "Jaunas organizācijas un tās, kas pāriet no bezmaksas uz maksas plānu, saņem 14 dienu bezmaksas vietas pašreizējiem dalībniekiem. Jauna cilvēka uzaicināšana beidz šo periodu: pirms ielūguma nosūtīšanas jāapmaksā visas vietas, arī jaunā. Maksas plānā jaunā vieta tiek iekasēta, nosūtot ielūgumu. Pēc aizturēta ielūguma apmaksas nosūtiet to vēlreiz. Pieņemšana netiek apmaksāta atkārtoti."
     ]
   },
   "credits": {
     "title": "Priekšapmaksas lietojums",
     "text": [
-      "Pērciet kredītus pirms platformas finansēta MI, izpētes vai citu patēriņa pakalpojumu izmantošanas. Saglabāta karte vai bezmaksas vietas nenodrošina kredītus. Kad kredīti beidzas, maksas darbs tiek apturēts. Tālruņa numuriem vajadzīgs atsevišķs maksas abonements. Jūsu pārlūka konti un lokālie modeļi saglabā atsevišķu finansējumu."
+      "Pirms MI, izpētes un citu Nessie apmaksātu pakalpojumu izmantošanas iegādājieties kredītus. Saglabāta karte un bezmaksas vietas neietver kredītus. Bez kredītiem jauns maksas darbs nesākas. Kredītu papildināšana to automātiski neatkārto. Tālruņa numuriem vajadzīgs atsevišķs maksas abonements. Pārlūkprogrammas, par kurām maksājat savā kontā, un lokālie modeļi saglabā atsevišķu finansējumu."
     ]
   },
   "recovery": {
     "title": "Piekļuves atjaunošana",
     "text": [
-      "Aizveriet sākotnējo dialogu, lai zem ekrāna joslas paliktu atgādinājums. Norēķinu administratori redz maksājuma problēmu un termiņu; pārējie dalībnieki tiek aicināti sazināties ar administratoru. Pēc vietu termiņa parastā piekļuve tiek apturēta katrā pierakstīšanās reizē. Maksājuma sakārtošana un izrakstīšanās paliek pieejama. Veiciet maksājumu, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību."
+      "Ja vajadzīga rīcība, piesakoties atveras paziņojums. Pēc aizvēršanas zem augšējās joslas paliek atgādinājums. Norēķinu pārvaldnieki redz maksājumu datus un termiņus; citi dalībnieki tiek aicināti sazināties ar organizācijas administratoru. Pēc termiņa neviens organizācijā nevar izmantot Nessie, kamēr vietas nav apmaksātas. Norēķini un izrakstīšanās paliek pieejami. Samaksājiet, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību."
     ]
   }
 }

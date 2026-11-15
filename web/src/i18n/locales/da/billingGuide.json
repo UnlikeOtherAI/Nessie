@@ -2,25 +2,25 @@
   "setup": {
     "title": "Opsæt fakturering",
     "text": [
-      "Åbn Mere → Administration → Kreditter og fakturering, eller følg adgangsmeddelelsen. En organisationsejer eller faktureringsadministrator vælger region, gennemgår den almindelige plan og opsætter betalingen."
+      "Åbn Credits & billing i administratormenuen, eller følg beskeden om adgang. Organisationens ejer eller en faktureringsansvarlig vælger region, gennemgår den almindelige plan og tilføjer et kort."
     ]
   },
   "seats": {
     "title": "Pladser og invitationer",
     "text": [
-      "Nye organisationer og organisationer, der går fra gratis til betalt, får 14 dages gratis pladser til deres oprindelige medlemmer. En invitation til endnu en person afslutter perioden: alle pladser skal være betalt, før invitationen sendes. På en betalt plan opkræves den ekstra plads ved invitationen. Accept medfører ikke en ny betaling."
+      "Nye organisationer og organisationer, der går fra gratis til betalt, får 14 dages gratis pladser til deres nuværende medlemmer. En invitation til en ny person afslutter perioden: alle pladser, også den nye, skal betales før afsendelse. På en betalt plan opkræves den nye plads, når invitationen sendes. Send en tilbageholdt invitation igen efter betaling. Accept opkræves ikke igen."
     ]
   },
   "credits": {
     "title": "Forudbetalt forbrug",
     "text": [
-      "Køb kreditter, før du bruger AI, research eller andet forbrug, som platformen betaler for. Et gemt kort eller gratis pladser giver ingen kreditter. Uden kreditter sættes betalt arbejde på pause. Telefonnumre kræver deres eget betalte abonnement. Dine egne browserkonti og lokale modeller beholder deres separate finansiering."
+      "Køb kreditter før brug af AI, research og andre tjenester, som Nessie betaler for. Et gemt kort og gratis pladser inkluderer ikke kreditter. Uden kreditter starter intet nyt betalt arbejde. Optankning forsøger det ikke automatisk igen. Telefonnumre kræver et separat betalt abonnement. Browsere faktureret til din egen konto og lokale modeller beholder deres separate finansiering."
     ]
   },
   "recovery": {
     "title": "Gendan adgang",
     "text": [
-      "Luk den første dialog for at beholde en påmindelse under skærmlinjen. Faktureringsadministratorer ser betalingsproblemet og fristen; andre medlemmer bliver bedt om at kontakte deres administrator. Efter fristen for pladser sættes almindelig adgang på pause ved hvert login. Betalingsrettelse og log ud er stadig tilgængelige. Gennemfør betalingen, kontrollér igen, og prøv den oprindelige handling."
+      "Når handling er nødvendig, vises en besked ved login. Luk den, og en påmindelse bliver under den øverste bjælke. Faktureringsansvarlige ser betalingsoplysninger og frister; andre medlemmer bliver bedt om at kontakte organisationens administrator. Efter fristen kan ingen i organisationen bruge Nessie, før pladserne er betalt. Fakturering og log ud er stadig tilgængelige. Betal, kontrollér igen, og gentag din oprindelige handling."
     ]
   }
 }

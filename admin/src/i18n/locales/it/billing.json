@@ -1,11 +1,4 @@
 {
-  "seatSetup": {
-    "title": "Registra una carta per la tua organizzazione",
-    "terms": "Ogni posto costa {{price}} al mese, incluso il tuo. Stripe ti chiederà una carta per avviare l’abbonamento.",
-    "credits": "Puoi acquistare separatamente i crediti IA e monitorarne qui il consumo.",
-    "register": "Registra la carta su Stripe",
-    "unavailable": "La registrazione della carta al momento non è disponibile."
-  },
   "title": "Crediti e fatturazione",
   "signInRequired": "Accedi per visualizzare la fatturazione dell’organizzazione.",
   "checkout": {
@@ -440,15 +433,27 @@
     "empty": "Nessun record per questo periodo."
   },
   "access": {
-    "title": "L’accesso richiede attenzione",
-    "member": "Contatta l’amministrazione della tua organizzazione per ripristinare l’accesso.",
-    "transition": "I membri attuali hanno posti gratuiti per 14 giorni. Aggiungere un’altra persona termina questo periodo e richiede il pagamento di tutti i posti prima di inviare l’invito.",
-    "renewal": "Il rinnovo dei posti richiede un pagamento. Aggiorna la fatturazione prima della scadenza del periodo di regolarizzazione per mantenere l’accesso.",
-    "expired": "La carta utilizzata per il rinnovo dei posti era scaduta. Controlla il metodo di pagamento e completa il pagamento dei posti in sospeso.",
-    "held": "L’accesso è sospeso fino alla conferma del pagamento. Apri Crediti e fatturazione per ripristinarlo.",
-    "credits": "L’IA, le sessioni del browser e gli altri consumi finanziati dalla piattaforma richiedono crediti prepagati. Acquistali in Crediti e fatturazione.",
-    "unavailable": "Non è stato possibile verificare l’accesso. Riprova.",
-    "deadline": "Scadenza: {{deadline}}",
+    "memberTitle": "Accesso a Nessie",
+    "transitionTitle": "14 giorni di posti gratuiti",
+    "renewalTitle": "Pagamento dei posti necessario",
+    "creditsTitle": "Crediti necessari",
+    "heldTitle": "Accesso sospeso",
+    "unavailableTitle": "Impossibile verificare l’accesso",
+    "member": "Nessie non è disponibile per la tua organizzazione. Contatta l’amministratore della tua organizzazione per ripristinare l’accesso.",
+    "memberUsage": "Alcune funzioni non sono disponibili al momento. Contatta l’amministratore della tua organizzazione.",
+    "memberGrace": "Contatta l’amministratore della tua organizzazione per mantenere l’accesso a Nessie.",
+    "transition": "I membri attuali hanno 14 giorni di posti gratuiti. Invitare una nuova persona termina il periodo gratuito: dovrai pagare tutti i posti, incluso quello nuovo, prima che l’invito venga inviato.",
+    "setupRequired": "Aggiungi una carta per il piano della tua organizzazione.",
+    "transitionEnded": "I 14 giorni di posti gratuiti sono terminati. Paga i posti della tua organizzazione per ripristinare l’accesso a tutti.",
+    "renewal": "Il pagamento per il rinnovo dei posti non è andato a buon fine. Pagalo entro la scadenza per mantenere l’accesso a tutti.",
+    "expired": "La carta usata per il rinnovo dei posti era scaduta. Se l’hai già sostituita, paga il rinnovo in sospeso.",
+    "actionRequired": "La tua banca richiede la conferma del pagamento dei posti.",
+    "held": "Nessie è sospesa per tutta la tua organizzazione finché il pagamento dei posti non viene confermato.",
+    "credits": "L’IA, la ricerca e gli altri servizi pagati da Nessie richiedono crediti prepagati. I browser fatturati sul tuo account e i modelli locali non sono interessati.",
+    "unavailable": "Non siamo riusciti a verificare l’accesso della tua organizzazione, quindi Nessie è sospesa per il momento. Riprova tra poco.",
+    "transitionDeadline": "I posti gratuiti terminano il {{deadline}}. Paga tutti i posti entro quella data per mantenere l’accesso.",
+    "deadline": "Paga entro il {{deadline}} per mantenere l’accesso.",
+    "memberDeadline": "L’accesso potrebbe terminare il {{deadline}}.",
     "review": "Apri Crediti e fatturazione",
     "retry": "Verifica di nuovo",
     "signOut": "Esci"

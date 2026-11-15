@@ -2,25 +2,25 @@
   "setup": {
     "title": "Set up billing",
     "text": [
-      "Open More → Admin → Credits and billing, or follow the access notice. An organization owner or billing administrator selects the region, reviews the regular plan and completes payment setup."
+      "Open Credits & billing in the admin menu, or follow the access notice. An organization owner or billing manager chooses the region, reviews the regular plan and registers a card."
     ]
   },
   "seats": {
     "title": "Seats and invitations",
     "text": [
-      "New organizations and organizations moving from free to paid have a 14-day allowance for their original members. Inviting another person ends that allowance: all seats must be paid before the invitation is sent. On a paid plan, the extra seat is collected when inviting. Acceptance does not charge again."
+      "New organizations and those moving from free to paid get 14 days of free seats for their current members. Inviting someone new ends the free period: everyone’s seats, including the new person’s, must be paid before the invitation is sent. On a paid plan, the new seat is charged when you send the invitation. After paying for a held invitation, send it again. Acceptance does not charge again."
     ]
   },
   "credits": {
     "title": "Prepaid usage",
     "text": [
-      "Buy credits before using platform-funded AI, research or other consumables. A saved card or seat allowance does not provide credits. Empty credits pause paid work. Telephone numbers need their own paid subscription. Your own browser accounts and local models keep their separate funding."
+      "Buy credits before using AI, research and other services that Nessie pays for. A saved card and free seats do not include credits. Without credits, new paid work does not start. Adding credits does not retry it automatically. Telephone numbers need a separate paid subscription. Browsers billed to your own account and local models keep their separate funding."
     ]
   },
   "recovery": {
     "title": "Restore access",
     "text": [
-      "Dismiss the initial dialog to keep a reminder below the screen bar. Billing managers see the payment problem and recovery deadline; other members are asked to contact their administrator. After the seat deadline, ordinary access pauses at every login. Billing recovery and sign-out remain available. Complete payment, then check again and retry your original action."
+      "When action is needed, a notice opens at sign-in. Close it and a reminder stays below the screen bar. Billing managers see payment details and deadlines; other members are asked to contact their organization administrator. After the seat deadline, nobody in the organization can use Nessie until the seats are paid. Credits and billing and Sign out remain available. Complete payment, check again, then retry your original action."
     ]
   }
 }

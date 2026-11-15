@@ -154,3 +154,26 @@ The user requested one Claude Opus copy review on the M4 Mac. The review targets
 the exact Nessie copy candidate above, including employee privacy, payment
 recovery wording and the translated website guide. It is a review, not authority
 to alter the billing policy or to ship unverified work.
+
+## Copy review and follow-up on Minis
+
+Claude Opus reviewed `942c8d9fef08be48751566509708e2346915ee0d` on the M4
+Mac mini. English, Czech, German, French, Spanish and Italian received a full
+copy review; Polish, Slovak, Portuguese and Dutch were spot-checked. The other
+32 website locales received structural checks only, not a language review.
+
+The follow-up separates employee messages for unavailable paid features,
+renewal grace and blocked access; a usable transition with funded consumables
+shows no employee warning. Managers receive the actual payment reason and
+state-specific deadline. Invitation recovery explains the explicit retry and
+does not tell a billing manager to contact themselves. App Store notices use
+the existing support link. The seven app translations and all 41 website
+guides were revised; translation lint passes. Unused setup copy and the draft
+process-only release note were removed. These follow-up edits still require
+their own browser verification; the reviewer did not review the revised text.
+
+On Maxis, the preceding Nessie candidate passed scoped root lint, website
+typecheck/build and worker funding tests. Its API admission suite initially
+failed because the isolated database had not been migrated. After applying
+the existing migrations to that test database, all 15 tests passed with no
+skips. This was a test setup failure, not a production database change.

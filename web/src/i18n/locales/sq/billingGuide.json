@@ -2,25 +2,25 @@
   "setup": {
     "title": "Konfigurimi i faturimit",
     "text": [
-      "Hapni Më shumë → Administrim → Kredite dhe faturim ose ndiqni njoftimin e qasjes. Një pronar i organizatës ose administrator faturimi zgjedh rajonin, shqyrton planin e rregullt dhe konfiguron pagesën."
+      "Hapni Credits & billing nga menuja e administrimit ose ndiqni njoftimin e qasjes. Pronari i organizatës ose një menaxher faturimi zgjedh rajonin, kontrollon planin e zakonshëm dhe shton një kartë."
     ]
   },
   "seats": {
     "title": "Vende dhe ftesa",
     "text": [
-      "Organizatat e reja dhe ato që kalojnë nga falas në plan me pagesë marrin 14 ditë vende falas për anëtarët fillestarë. Ftesa për një person të ri e përfundon këtë periudhë: të gjitha vendet duhet të paguhen para dërgimit të ftesës. Në një plan me pagesë, vendi shtesë paguhet gjatë ftesës. Pranimi nuk sjell një pagesë tjetër."
+      "Organizatat e reja dhe ato që kalojnë nga falas në pagesë marrin 14 ditë vende falas për anëtarët aktualë. Ftesa e një personi të ri e mbyll këtë periudhë: të gjitha vendet, përfshirë të riun, duhen paguar para dërgimit të ftesës. Në një plan me pagesë, vendi i ri tarifohet kur dërgohet ftesa. Pasi të paguani një ftesë të mbajtur pezull, dërgojeni sërish. Pranimi nuk tarifohet sërish."
     ]
   },
   "credits": {
     "title": "Përdorimi i parapaguar",
     "text": [
-      "Blini kredite para përdorimit të IA-së, kërkimit ose shërbimeve të tjera sipas konsumit që financohen nga platforma. Një kartë e ruajtur ose vendet falas nuk japin kredite. Kur kreditë mbarojnë, puna me pagesë ndalet. Numrat e telefonit kërkojnë abonimin e tyre me pagesë. Llogaritë tuaja të shfletuesit dhe modelet lokale ruajnë financimin e veçantë."
+      "Blini kredite para përdorimit të IA-së, kërkimit dhe shërbimeve të tjera që paguan Nessie. Një kartë e ruajtur dhe vendet falas nuk përfshijnë kredite. Pa kredite nuk nis punë e re me pagesë. Shtimi i krediteve nuk e riprovon automatikisht. Numrat e telefonit kërkojnë abonim të veçantë me pagesë. Shfletuesit e faturuar në llogarinë tuaj dhe modelet lokale ruajnë financimin e veçantë."
     ]
   },
   "recovery": {
     "title": "Rikthimi i qasjes",
     "text": [
-      "Mbyllni dialogun fillestar që të mbetet një kujtesë poshtë shiritit të ekranit. Administratorët e faturimit shohin problemin e pagesës dhe afatin; anëtarëve të tjerë u kërkohet të kontaktojnë administratorin. Pas afatit për vendet, qasja e zakonshme ndalet në çdo hyrje. Rregullimi i pagesës dhe dalja nga llogaria mbeten të mundshme. Përfundoni pagesën, kontrolloni përsëri dhe përsëritni veprimin fillestar."
+      "Kur kërkohet veprim, hapet një njoftim gjatë hyrjes. Pas mbylljes mbetet një kujtesë poshtë shiritit të sipërm. Menaxherët e faturimit shohin hollësitë e pagesës dhe afatet; anëtarët e tjerë drejtohen te administratori i organizatës. Pas afatit, askush në organizatë nuk mund të përdorë Nessie derisa vendet të paguhen. Faturimi dhe dalja mbeten të disponueshme. Paguani, kontrolloni sërish dhe përsëritni veprimin fillestar."
     ]
   }
 }

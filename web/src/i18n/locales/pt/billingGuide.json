@@ -2,25 +2,25 @@
   "setup": {
     "title": "Configurar a faturação",
     "text": [
-      "Abra Mais → Administração → Créditos e faturação ou siga o aviso de acesso. Um proprietário da organização ou administrador de faturação escolhe a região, revê o plano normal e configura o pagamento."
+      "Abra Credits & billing no menu de administração ou siga o aviso de acesso. O proprietário da organização ou um gestor de faturação escolhe a região, revê o plano normal e adiciona um cartão."
     ]
   },
   "seats": {
     "title": "Lugares e convites",
     "text": [
-      "As novas organizações e as que passam de gratuito para pago têm 14 dias de lugares gratuitos para os membros originais. Convidar outra pessoa termina esse período: todos os lugares devem estar pagos antes do envio do convite. Num plano pago, o lugar adicional é cobrado ao convidar. A aceitação não gera nova cobrança."
+      "As organizações novas e as que passam de gratuito a pago recebem 14 dias de lugares gratuitos para os membros atuais. Convidar uma nova pessoa termina esse período: todos os lugares, incluindo o novo, devem ser pagos antes de enviar o convite. Num plano pago, o novo lugar é cobrado ao enviar o convite. Depois de pagar um convite retido, envie-o novamente. A aceitação não gera nova cobrança."
     ]
   },
   "credits": {
     "title": "Utilização pré-paga",
     "text": [
-      "Compre créditos antes de usar IA, pesquisa ou outros consumos financiados pela plataforma. Um cartão guardado ou lugares gratuitos não fornecem créditos. Sem créditos, o trabalho pago é suspenso. Os números de telefone precisam da sua própria subscrição paga. As suas contas de navegador e modelos locais mantêm o financiamento separado."
+      "Compre créditos antes de usar IA, investigação e outros serviços pagos pela Nessie. Um cartão guardado e lugares gratuitos não incluem créditos. Sem créditos, não começa novo trabalho pago. Adicionar créditos não o repete automaticamente. Os números de telefone exigem uma subscrição paga separada. Os navegadores faturados à sua própria conta e os modelos locais mantêm o seu financiamento separado."
     ]
   },
   "recovery": {
     "title": "Recuperar o acesso",
     "text": [
-      "Feche o diálogo inicial para manter um lembrete abaixo da barra do ecrã. Os administradores de faturação veem o problema de pagamento e o prazo; os restantes membros devem contactar o administrador. Após o prazo dos lugares, o acesso normal é suspenso em cada início de sessão. A regularização do pagamento e o fim de sessão continuam disponíveis. Conclua o pagamento, verifique novamente e repita a ação original."
+      "Quando é preciso agir, aparece um aviso ao iniciar sessão. Depois de o fechar, fica um lembrete abaixo da barra superior. Os gestores de faturação veem os detalhes e os prazos de pagamento; os restantes membros devem contactar o administrador da organização. Após o prazo, ninguém na organização pode usar a Nessie até os lugares serem pagos. A faturação e o fim de sessão continuam disponíveis. Pague, verifique novamente e repita a ação original."
     ]
   }
 }

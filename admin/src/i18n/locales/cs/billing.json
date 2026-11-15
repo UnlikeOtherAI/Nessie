@@ -1,11 +1,4 @@
 {
-  "seatSetup": {
-    "title": "Zaregistrujte kartu pro svou organizaci",
-    "terms": "Každé místo včetně vašeho stojí {{price}} měsíčně. Pro zahájení předplatného vás Stripe požádá o kartu.",
-    "credits": "Kredity pro AI si můžete koupit zvlášť a jejich čerpání sledovat zde.",
-    "register": "Zaregistrovat kartu u Stripe",
-    "unavailable": "Registrace karty momentálně není dostupná."
-  },
   "title": "Kredity a fakturace",
   "signInRequired": "Přihlaste se pro zobrazení fakturace organizace.",
   "checkout": {
@@ -441,17 +434,29 @@
     "empty": "Za toto období nejsou žádné záznamy."
   },
   "access": {
-    "title": "Přístup vyžaduje pozornost",
-    "member": "Obraťte se na správce organizace, aby přístup obnovil.",
-    "transition": "Stávající členové mají místa zdarma po dobu 14 dnů. Přidáním dalšího člověka tato lhůta končí. Před odesláním pozvánky je nutné zaplatit za místa všech členů.",
-    "renewal": "Obnovení předplatného míst vyžaduje platbu. Upravte fakturaci před koncem lhůty pro nápravu, aby přístup zůstal zachován.",
-    "expired": "Platnost karty použité k obnovení míst vypršela. Zkontrolujte platební metodu a dokončete nezaplacenou platbu za místa.",
-    "held": "Přístup je pozastaven do potvrzení platby. Obnovíte jej v části Kredity a fakturace.",
-    "credits": "AI, relace prohlížeče a další spotřební služby hrazené platformou vyžadují předplacené kredity. Zakoupíte je v části Kredity a fakturace.",
-    "unavailable": "Přístup se nepodařilo ověřit. Zkuste to znovu.",
-    "deadline": "Termín: {{deadline}}",
+    "memberTitle": "Přístup k Nessie",
+    "transitionTitle": "14 dní míst zdarma",
+    "renewalTitle": "Je potřeba zaplatit za místa",
+    "creditsTitle": "Jsou potřeba kredity",
+    "heldTitle": "Přístup pozastaven",
+    "unavailableTitle": "Přístup se nepodařilo ověřit",
+    "member": "Nessie není pro vaši organizaci dostupná. Pro obnovení přístupu kontaktujte správce organizace.",
+    "memberUsage": "Některé funkce teď nejsou dostupné. Kontaktujte správce organizace.",
+    "memberGrace": "Kontaktujte správce organizace, abyste si zachovali přístup k Nessie.",
+    "transition": "Stávající členové mají místa na 14 dní zdarma. Pozváním dalšího člověka bezplatné období končí: před odesláním pozvánky je potřeba zaplatit za všechna místa včetně nového.",
+    "setupRequired": "Přidejte kartu pro předplatné své organizace.",
+    "transitionEnded": "14 dní míst zdarma skončilo. Zaplaťte za místa své organizace, aby všichni znovu získali přístup.",
+    "renewal": "Platba za obnovení míst neprošla. Zaplaťte ji do uvedeného termínu, aby všichni měli dál přístup.",
+    "expired": "Karta použitá při obnově míst měla prošlou platnost. Pokud jste ji už vyměnili, zaplaťte neuhrazené obnovení míst.",
+    "actionRequired": "Vaše banka vyžaduje potvrzení platby za místa.",
+    "held": "Nessie je pro všechny ve vaší organizaci pozastavená, dokud nebude platba za místa potvrzena.",
+    "credits": "AI, výzkum a další služby, které Nessie platí, vyžadují předplacené kredity. Prohlížečů účtovaných na váš vlastní účet a místních modelů se to netýká.",
+    "unavailable": "Přístup vaší organizace se nepodařilo ověřit, a proto je Nessie dočasně pozastavená. Zkuste ověření za chvíli znovu.",
+    "transitionDeadline": "Místa zdarma končí {{deadline}}. Do té doby zaplaťte za všechna místa, abyste si zachovali přístup.",
+    "deadline": "Zaplaťte do {{deadline}}, abyste si zachovali přístup.",
+    "memberDeadline": "Přístup může skončit {{deadline}}.",
     "review": "Otevřít Kredity a fakturaci",
-    "retry": "Znovu ověřit",
+    "retry": "Ověřit znovu",
     "signOut": "Odhlásit se"
   }
 }
