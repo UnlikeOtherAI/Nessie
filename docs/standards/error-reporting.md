@@ -97,6 +97,10 @@ by [the testing standard](testing.md). The reporting tests use no database and
 must not be described as database coverage.
 
 - Admin: test:error-reporting, plus the local headless test:e2e:error-reporting journey.
+  Add `--production` to build and serve the diagnostics fixture with the real
+  production Vite configuration, including removal of internal Sentry SDK debug
+  statements. This verifies exception, console, HTTP and navigation capture in
+  the compiled output. The fixture uses a local collector and sends no live events.
 - API: verify handled 404/500 responses and error logs against a test collector.
 - Computer: use the real CLI entry for success and failure, and verify an SDK
   uncaught-exception report against a local collector.
