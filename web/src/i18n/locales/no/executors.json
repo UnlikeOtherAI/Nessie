@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Tilkobling beviser en maskin, og en person bekrefter den",
-      "twoSided": "Å koble til er et bevis på to sider. Nessie Computer ber Nessie om en paringskode på åtte siffer, som varer i ti minutter og virker én gang; Nessie beholder bare det den trenger for å finne det forsøket.",
+      "twoSided": "Å koble til er et bevis på to sider. Nessie Computer ber Nessie om en paringskode på åtte siffer, som varer i ti minutter og virker én gang; Nessie beholder bare det den trenger for å finne det forsøket. Når koden utløper, brytes ikke forbindelsen til en datamaskin som allerede er paret.",
       "machine": "På maskinen genererer Nessie Computer et Ed25519-nøkkelpar, lagrer det i eierbeskyttet lagring beskyttet av operativsystemet, og skriver den nøyaktige signerte forespørselen til disk <em>før</em> den gjør noe nettverkskall – slik at et tapt svar kan prøves på nytt med den samme forberedte nøkkelen, i stedet for å koble seg til to ganger i stillhet. Nessie lagrer den offentlige nøkkelen og fingeravtrykket. Den lagrer aldri den private nøkkelen.",
       "confirm": "En innlogget person skriver deretter inn koden i Nessie, eller følger appens egen lenke. Nessie viser dem maskinens navn og system og spør om <strong>Koble til</strong>; ingenting regnes som gjort før det trykkes. Tilkobling kan aldri fullføres fra chat-tekst eller en terminalutskrift: det krever en bevisst menneskelig handling i nett- eller skrivebordsgrensesnittet.",
       "lostKey": "En maskin som mister nøkkelen sin, kan ikke gjenopprette sin post. Den kobles fra og kobles til igjen som en ny maskin. Nøkkelrotasjon er derimot én transaksjon signert av både den gamle og den nye nøkkelen."

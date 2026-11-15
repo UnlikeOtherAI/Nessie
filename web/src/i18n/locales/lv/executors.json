@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Savienošana pierāda mašīnu, un persona to apstiprina",
-      "twoSided": "Savienošana ir divpusējs pierādījums. Nessie Computer pieprasa no Nessie astoņu ciparu savienošanas kodu, kas darbojas desmit minūtes un strādā vienreiz; Nessie glabā tikai to, kas nepieciešams, lai atrastu šo mēģinājumu.",
+      "twoSided": "Savienošana ir divpusējs pierādījums. Nessie Computer pieprasa no Nessie astoņu ciparu savienošanas kodu, kas darbojas desmit minūtes un strādā vienreiz; Nessie glabā tikai to, kas nepieciešams, lai atrastu šo mēģinājumu. Koda derīguma termiņa beigšanās nepārtrauc jau pārī savienota datora savienojumu.",
       "machine": "Mašīnā Nessie Computer ģenerē Ed25519 atslēgu pāri, glabā to aizsargātā, tikai īpašniekam pieejamā OS krātuvē un ieraksta precīzo parakstīto pieprasījumu diskā <em>pirms</em> jebkura tīkla izsaukuma — tātad pazudis atbildes ziņojums var tikt atkārtots ar to pašu sagatavoto atslēgu, nevis klusi savienojoties divreiz. Nessie glabā publisko atslēgu un tās pirkstu nospiedumu. Tā nekad neglabā privāto atslēgu.",
       "confirm": "Pieteikusies persona pēc tam ievada kodu Nessie vai seko lietotnes pašas saitei. Nessie parāda datora nosaukumu un sistēmu un jautā <strong>Savienot</strong>; nekas netiek apgalvots pirms šī nospiediena. Savienošanu nevar pabeigt no tērzēšanas teksta vai termināļa ieraksta: tam nepieciešama apzināta cilvēka darbība tīmekļa vai darbvirsmas saskarnē.",
       "lostKey": "Mašīna, kas zaudē savu atslēgu, nevar atgūt savu ierakstu. Tā tiek atvienota un savienota atkal kā jauns dators. Atslēgas rotācija savukārt ir viena transakcija, ko paraksta gan vecā, gan jaunā atslēga."
