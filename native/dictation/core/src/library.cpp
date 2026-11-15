@@ -82,6 +82,45 @@ void save_word(nd_core *c, const char *p) {
     if (!create) save.bind(3, key.c_str());
     save.done(); changed(c);
 }
+bool flag(nd_core *c, const char *p, const char *key) {
+    Statement q(c->db, "SELECT json_type(?1,?2)");
+    q.bind(1, p); q.bind(2, key);
+    if (sqlite3_step(q.value) != SQLITE_ROW) throw std::runtime_error("request");
+    const auto type = text(q.value, 0);
+    if (type != "true" && type != "false") throw std::runtime_error("request");
+    return type == "true";
+}
+std::string token_hash(nd_core *c, const char *p) {
+    auto value = field(c, p, "$.tokenHash", "text");
+    if (value.size() != 64 || value.find_first_not_of("0123456789abcdef") != std::string::npos)
+        throw std::runtime_error("request");
+    return value;
+}
+// Device rows never return their digest: lookups only answer which phone it is.
+std::string devices(nd_core *c, const char *p, bool find) {
+    Statement q(c->db, find ? "SELECT id,created_at,name FROM paired_devices WHERE token_hash=?"
+        : "SELECT id,created_at,name FROM paired_devices ORDER BY created_at,id");
+    std::string key;
+    if (find) { key = token_hash(c, p); q.bind(1, key.c_str()); }
+    std::string result;
+    int row;
+    while ((row = sqlite3_step(q.value)) == SQLITE_ROW) {
+        if (!result.empty()) result += ',';
+        result += "{\"id\":" + text(q.value, 0) + ",\"createdAt\":" + text(q.value, 1)
+            + ",\"name\":" + quote(text(q.value, 2)) + "}";
+    }
+    if (row != SQLITE_DONE) throw std::runtime_error("storage");
+    if (find && result.empty()) throw std::runtime_error("not_found");
+    return find ? result : "[" + result + "]";
+}
+void add_device(nd_core *c, const char *p) {
+    const auto name = bounded(c, p, "$.name", 80), hash = token_hash(c, p);
+    Statement count(c->db, "SELECT count(*) FROM paired_devices");
+    if (sqlite3_step(count.value) != SQLITE_ROW || sqlite3_column_int(count.value, 0) >= 20)
+        throw std::runtime_error("limit");
+    Statement add(c->db, "INSERT INTO paired_devices(name,token_hash) VALUES(?,?)");
+    add.bind(1, name.c_str()); add.bind(2, hash.c_str()); add.done();
+}
 unsigned char fold(unsigned char c) { return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c; }
 bool word_byte(unsigned char c) {
     // Non-ASCII UTF-8 bytes are word constituents: never replace part of a
@@ -140,6 +179,8 @@ extern "C" char *nd_library(nd_core *c, const char *action, const char *payload)
             if (sqlite3_step(version.value) != SQLITE_ROW) throw std::runtime_error("storage");
             output = "[" + std::to_string(sqlite3_total_changes64(c->db)) + "," + text(version.value, 0) + "]";
         }
+        else if (command == "pairedDevices" || command == "pairedDeviceFind")
+            output = devices(c, payload, command == "pairedDeviceFind");
         else if (command == "modelPins") {
             Statement pins(c->db, "SELECT coalesce(json_group_array(json(descriptor)),'[]') FROM model_pins");
             if (sqlite3_step(pins.value) != SQLITE_ROW) throw std::runtime_error("storage");
@@ -157,6 +198,11 @@ extern "C" char *nd_library(nd_core *c, const char *action, const char *payload)
             } else if (command == "languages") {
                 const auto value = field(c, payload, "$.languages", "array");
                 set(c, "languages", value.c_str());
+            } else if (command == "localApi" || command == "phoneKeyboard") {
+                set(c, command.c_str(), flag(c, payload, "$.enabled") ? "1" : "0");
+            } else if (command == "pairedDeviceAdd") {
+                add_device(c, payload);
+                output = "{\"id\":" + std::to_string(sqlite3_last_insert_rowid(c->db)) + "}";
             } else if (command == "dictionarySave") save_word(c, payload);
             else if (command == "noteCreate") {
                 execute(c->db, "INSERT INTO notes DEFAULT VALUES");
@@ -175,9 +221,11 @@ extern "C" char *nd_library(nd_core *c, const char *action, const char *payload)
                 save.bind(1, corrected.c_str()); save.bind(2, seconds.c_str()); save.bind(3, key.c_str());
                 save.done(); changed(c);
                 output = "{\"text\":" + quote(corrected) + "}";
-            } else if (command == "noteRemove" || command == "dictionaryRemove") {
+            } else if (command == "noteRemove" || command == "dictionaryRemove" || command == "pairedDeviceRemove") {
                 const auto key = id(c, payload);
-                Statement remove(c->db, command == "noteRemove" ? "DELETE FROM notes WHERE id=?" : "DELETE FROM dictionary WHERE id=?");
+                Statement remove(c->db, command == "noteRemove" ? "DELETE FROM notes WHERE id=?"
+                    : command == "dictionaryRemove" ? "DELETE FROM dictionary WHERE id=?"
+                    : "DELETE FROM paired_devices WHERE id=?");
                 remove.bind(1, key.c_str()); remove.done(); changed(c);
             } else throw std::runtime_error("request");
         }

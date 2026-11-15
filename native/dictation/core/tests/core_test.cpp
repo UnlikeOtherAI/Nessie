@@ -121,7 +121,7 @@ int main() {
     assert(!nd_begin(c, 100, 16000));
     nd_close(reader); nd_close(c);
     sqlite3 *db; assert(sqlite3_open(file.c_str(), &db) == SQLITE_OK);
-    assert(sqlite3_exec(db, "PRAGMA user_version=6", nullptr, nullptr, nullptr) == SQLITE_OK);
+    assert(sqlite3_exec(db, "PRAGMA user_version=7", nullptr, nullptr, nullptr) == SQLITE_OK);
     sqlite3_close(db);
     assert(!nd_open(file.c_str(), 0)); // Never overwrite an unknown/newer schema.
     std::filesystem::remove(path);

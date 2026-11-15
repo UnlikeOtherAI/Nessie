@@ -29,5 +29,24 @@ int main() {
     request(core, "noteRemove", R"({"id":1})");
     assert(!nd_library(core, "note", R"({"id":1})"));
     assert(!nd_library(core, "noteAppend", R"({"id":1,"text":"late callback","seconds":1})"));
+    // Sharing settings default to loopback on, LAN phone keyboard off, with a stable machine id.
+    auto settings = nd_settings(core); assert(settings);
+    std::string shown(settings); nd_free(settings);
+    assert(shown.find("\"localApi\":true") != std::string::npos && shown.find("\"phoneKeyboard\":false") != std::string::npos);
+    assert(shown.find("\"machineId\":\"") != std::string::npos);
+    request(core, "phoneKeyboard", R"({"enabled":true})");
+    assert(!nd_library(core, "localApi", R"({"enabled":1})"));
+    settings = nd_settings(core); shown = settings; nd_free(settings);
+    assert(shown.find("\"phoneKeyboard\":true") != std::string::npos);
+    const std::string hash(64, 'a');
+    assert(request(core, "pairedDeviceAdd", (R"({"name":"Phone","tokenHash":")" + hash + "\"}").c_str()) == "{\"id\":1}");
+    assert(!nd_library(core, "pairedDeviceAdd", (R"({"name":"Again","tokenHash":")" + hash + "\"}").c_str()));
+    assert(!nd_library(core, "pairedDeviceAdd", R"({"name":"Short","tokenHash":"abc"})"));
+    auto found = request(core, "pairedDeviceFind", (R"({"tokenHash":")" + hash + "\"}").c_str());
+    assert(found.find("\"name\":\"Phone\"") != std::string::npos && found.find(hash) == std::string::npos);
+    assert(request(core, "pairedDevices", "{}").find("Phone") != std::string::npos);
+    request(core, "pairedDeviceRemove", R"({"id":1})");
+    assert(!nd_library(core, "pairedDeviceFind", (R"({"tokenHash":")" + hash + "\"}").c_str()));
+    assert(request(core, "pairedDevices", "{}") == "[]");
     nd_close(core);
 }
