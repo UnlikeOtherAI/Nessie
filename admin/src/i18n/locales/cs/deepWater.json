@@ -204,7 +204,7 @@
     "recency": "Období zdrojů",
     "searchQuality": "Vyhledávání zdrojů",
     "writingStyle": "Styl psaní",
-    "anyLanguage": "Libovolný jazyk",
+    "anyLanguage": "Pouze angličtina",
     "complexity": {
       "high": "Vysoká",
       "low": "Nízká",
@@ -267,7 +267,7 @@
     },
     "advanced": "Pokročilá nastavení",
     "chapterDepthHelp": "Určuje podrobnost jednotlivých kapitol, ne rozsah výzkumu.",
-    "sourceLanguagesHelp": "Vyberte jazyky, ve kterých se mají hledat zdroje. Jazyk zprávy se tím nemění.",
+    "sourceLanguagesHelp": "Anglické zdroje se prohledávají vždy. Přidejte další jazyky, ve kterých se má také hledat. Jazyk zprávy se tím nemění.",
     "releaseChoice": "Nechat zvolit DeepWater: {{setting}}",
     "choiceHelp": "Plánovač může vaše volby změnit a vysvětlí proč.",
     "reportLength": "Zpracování zprávy",
