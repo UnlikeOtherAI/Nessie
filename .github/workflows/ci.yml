@@ -152,16 +152,16 @@ jobs:
       # packages/schemas left @nessie/memory's typecheck hash byte-identical, so
       # a cached pass would replay green over a breaking change. The speed comes
       # from the cache instead — unchanged packages replay in milliseconds.
-      # Every tsc that loads the generated Prisma client holds ~2.2 GB. When a
-      # change invalidates most of the cache, Turbo's default of 10 concurrent
-      # tasks starts a wave of those at once and the runner's OOM killer ends
-      # the step; 2 bounds the heavier compiler and Vite waves.
+      # API and admin are independent heavy leaves in this full graph. Keep
+      # them separate, as in Build, and retain resource evidence for failures.
       - name: Typecheck packages
         if: steps.scope.outputs.code == '1'
-        run: pnpm typecheck
+        run: |
+          free -m
+          /usr/bin/time -v pnpm typecheck
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-          TURBO_CONCURRENCY: 2
+          TURBO_CONCURRENCY: 1
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
