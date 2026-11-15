@@ -55,7 +55,7 @@ const files = [describe('encoder.int8.onnx', encoder), describe('tokens.txt', to
 const serve = (ranges = true): Server => ({ ranges, requests: [], served: new Map([['encoder.int8.onnx', encoder], ['tokens.txt', tokens]]) })
 
 test('an interrupted download resumes from its partial file and reports the kept bytes at once', async () => {
-  const server = { ...serve(), dropAfter: 3 }
+  const server: Server = { ...serve(), dropAfter: 3 }
   const { store, disk } = memoryStore(server)
   await assert.rejects(downloadModelFiles(files, store, () => {}, 16), /network/u)
   // Three 16-byte chunks were kept, as after a dropped network or a killed app.
