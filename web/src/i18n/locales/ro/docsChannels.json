@@ -33,7 +33,8 @@
       "La <strong>Puneți-l pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți linia în site-ul dvs., chiar înainte de eticheta de închidere a body."
     ],
     "after": [
-      "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți."
+      "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți.",
+      "Tot ce modificați pe pagina de design se salvează pe măsură ce modificați. Pentru a schimba chatul mai târziu, deschideți-l din <strong>Canale</strong> sau apăsați <strong>Setările canalului</strong> în inbox, când afișează doar acest chat."
     ],
     "figure": {
       "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a balonului și a panoului de chat în dreapta.",

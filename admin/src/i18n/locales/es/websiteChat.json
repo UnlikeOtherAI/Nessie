@@ -4,7 +4,7 @@
     "error": "No se pudo cargar el chat web.",
     "preview": "Vista previa",
     "status": {
-      "notLive": "Todavía en ningún sitio",
+      "notLive": "Todavía en ningún sitio · se convierte en canal cuando pegues el código del paso 5",
       "live": "Activo en {{domain}}",
       "paused": "Respuestas automáticas en pausa · actívalas de nuevo en el paso 4",
       "removed": "Quitado",

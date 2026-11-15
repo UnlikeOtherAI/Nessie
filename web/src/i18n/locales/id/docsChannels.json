@@ -33,7 +33,8 @@
       "Di <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan baris itu ke situs Anda, tepat sebelum tag penutup body."
     ],
     "after": [
-      "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien."
+      "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
+      "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu."
     ],
     "figure": {
       "alt": "Halaman desain obrolan situs web, dengan langkah-langkah di sisi kiri dan pratinjau langsung gelembung serta panel obrolan di sisi kanan.",

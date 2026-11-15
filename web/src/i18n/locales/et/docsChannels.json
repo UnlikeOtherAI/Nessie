@@ -33,7 +33,8 @@
       "Jaotises <strong>Pane see oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida oma lehele, vahetult enne sulgevat body-silti."
     ],
     "after": [
-      "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti."
+      "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti.",
+      "Kõik kujundusleheküljel tehtud muudatused salvestatakse kohe. Vestlust saab hiljem muuta, kui avate selle jaotisest <strong>Kanalid</strong> või vajutate sisendkaustas nuppu <strong>Kanali seaded</strong>, kui seal kuvatakse ainult see vestlus."
     ],
     "figure": {
       "alt": "Veebivestluse kujunduslehel sammud vasakul ja vestlusmulli ning paneeli elav eelvaade paremal.",

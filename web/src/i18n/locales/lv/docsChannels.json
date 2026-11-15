@@ -33,7 +33,8 @@
       "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga."
     ],
     "after": [
-      "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē."
+      "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",
+      "Viss dizaina lapā tiek saglabāts, kamēr to maināt. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana."
     ],
     "figure": {
       "alt": "Tīmekļa vietnes tērzēšanas dizaina lapa: soļi kreisajā pusē un tiešraides priekšskatījums tērzēšanas burbulim un panelim labajā pusē.",

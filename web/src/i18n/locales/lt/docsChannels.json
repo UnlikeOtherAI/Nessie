@@ -33,7 +33,8 @@
       "Skiltyje <strong>Įdėkite į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite eilutę į savo svetainę, prieš uždarantį body žymą."
     ],
     "after": [
-      "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius."
+      "Puslapis rodo <strong>Veikia …</strong>, kai burbulas įkeliamas jūsų svetainėje. Žinutės atkeliauja į Klientų gautuosius.",
+      "Viskas dizaino puslapyje išsaugoma keičiant. Pokalbį vėliau galima pakeisti atidarius jį skiltyje <strong>Kanalai</strong> arba gautuosiuose, kai ten rodomas tik šis pokalbis, paspaudus <strong>Kanalo nustatymai</strong>."
     ],
     "figure": {
       "alt": "Svetainės pokalbio dizaino puslapis: kairėje žingsniai, dešinėje gyva pokalbio burbulo ir skydelio peržiūra.",

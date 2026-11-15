@@ -33,7 +33,8 @@
       "Drücken Sie unter <strong>Auf Ihre Website setzen</strong> auf <strong>Code kopieren</strong> und fügen Sie die Zeile kurz vor dem schließenden body-Tag in Ihre Seite ein."
     ],
     "after": [
-      "Die Seite zeigt <strong>Live auf …</strong>, sobald die Blase auf Ihrer Website geladen wird. Nachrichten erscheinen im Clients-Posteingang."
+      "Die Seite zeigt <strong>Live auf …</strong>, sobald die Blase auf Ihrer Website geladen wird. Nachrichten erscheinen im Clients-Posteingang.",
+      "Alles auf der Designseite wird beim Ändern sofort gespeichert. Um den Chat später zu ändern, öffnen Sie ihn unter <strong>Kanäle</strong> oder drücken Sie im Posteingang auf <strong>Kanaleinstellungen</strong>, solange dort nur dieser Chat angezeigt wird."
     ],
     "figure": {
       "alt": "Die Gestaltungsseite des Website-Chats, mit den Schritten links und einer Live-Vorschau der Chatblase und des Fensters rechts.",

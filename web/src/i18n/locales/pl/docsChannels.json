@@ -33,7 +33,8 @@
       "W sekcji <strong>Umieść na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony, tuż przed zamknięciem znacznika body."
     ],
     "after": [
-      "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients."
+      "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",
+      "Wszystko na stronie projektu zapisuje się na bieżąco podczas zmian. Aby zmienić czat później, otwórz go w <strong>Kanałach</strong> lub naciśnij <strong>Ustawienia kanału</strong> w skrzynce odbiorczej, gdy wyświetla tylko ten czat."
     ],
     "figure": {
       "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",

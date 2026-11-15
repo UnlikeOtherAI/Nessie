@@ -33,7 +33,8 @@
       "Pod <strong>Postavite na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite redak na svoju stranicu, neposredno prije zatvarajuće oznake body."
     ],
     "after": [
-      "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients."
+      "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients.",
+      "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kad prikazuje samo taj chat."
     ],
     "figure": {
       "alt": "Stranica za dizajn chata na web-stranici, s koracima lijevo i pregledom uživo balončića i prozora chata desno.",

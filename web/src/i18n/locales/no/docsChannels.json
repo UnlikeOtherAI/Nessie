@@ -33,7 +33,8 @@
       "Under <strong>Legg den på nettsiden din</strong> trykker du på <strong>Kopier kode</strong> og limer linjen inn på nettstedet ditt, rett før avslutningstaggen for body."
     ],
     "after": [
-      "Siden viser <strong>Live på …</strong> når boblen er lastet inn på nettstedet ditt. Meldinger kommer inn i Clients-innboksen."
+      "Siden viser <strong>Live på …</strong> når boblen er lastet inn på nettstedet ditt. Meldinger kommer inn i Clients-innboksen.",
+      "Alt på designsiden lagres etter hvert som du endrer det. Hvis du vil endre chatten senere, åpner du den fra <strong>Kanaler</strong>, eller trykker på <strong>Kanalinnstillinger</strong> i innboksen når den bare viser denne chatten."
     ],
     "figure": {
       "alt": "Designsiden for chat på nettsiden, med stegene til venstre og en levende forhåndsvisning av chatboblen og panelet til høyre.",
