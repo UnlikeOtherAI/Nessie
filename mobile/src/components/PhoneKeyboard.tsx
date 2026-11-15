@@ -142,7 +142,8 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
           {status.capsLock === true ? <Text accessibilityRole="alert">{t.caps}</Text> : null}
         </> : null}
         <Text>{t.limits}</Text>
-        <TextInput style={[styles.input, { color: colours.text, borderColor: colours.line, backgroundColor: colours.card }]}
+        <TextInput
+          style={[styles.input, { color: colours.text, borderColor: colours.line, backgroundColor: colours.card }]}
           placeholderTextColor={colours.muted} multiline value={draft}
           onChangeText={(text) => { setDraft(text); setSent(false) }}
           accessibilityLabel={t.preview} placeholder={t.preview} editable={!sending && !busy} maxLength={2000} />
