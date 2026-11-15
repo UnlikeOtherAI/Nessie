@@ -258,22 +258,32 @@ impl Dictation {
         audio: &str,
         admitted: Option<u64>,
     ) -> Result<String, String> {
-        if audio.len() > 2_346_668 {
-            if let Some(session) = admitted {
-                let _ = self.with_core(|core| core.cancel(session));
+        let checked = (|| {
+            if audio.len() > 2_346_668 {
+                return Err("audio".to_owned());
             }
-            return Err("audio".into());
-        }
-        if !self.inner.lock().unwrap().status.enabled {
-            return Err("not_ready".into());
-        }
-        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
-            return Err("note_active".into());
-        }
-        let pcm = STANDARD.decode(audio).map_err(|_| "audio")?;
-        if pcm.is_empty() || pcm.len() % 2 != 0 {
-            return Err("audio".into());
-        }
+            if !self.inner.lock().unwrap().status.enabled {
+                return Err("not_ready".into());
+            }
+            if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+                return Err("note_active".into());
+            }
+            let pcm = STANDARD.decode(audio).map_err(|_| "audio")?;
+            if pcm.is_empty() || pcm.len() % 2 != 0 || engine.is_none() {
+                return Err(if engine.is_none() { "not_ready" } else { "audio" }.into());
+            }
+            Ok(pcm)
+        })();
+        // An admitted core session left open would make every later admission "busy".
+        let pcm = match checked {
+            Ok(pcm) => pcm,
+            Err(reason) => {
+                if let Some(session) = admitted {
+                    let _ = self.with_core(|core| core.cancel(session));
+                }
+                return Err(reason);
+            }
+        };
         let recognizer = engine.as_mut().ok_or("not_ready")?;
         let session = match admitted { Some(session) => session, None => self.begin_transcription(pcm.len() / 2)? };
         let outcome = engine::transcribe(recognizer, &pcm)

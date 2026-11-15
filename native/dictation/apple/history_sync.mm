@@ -170,7 +170,8 @@
     }
     // Skipped records are retried next pass; a partial download completes later.
     if (skipped) NSLog(@"Nessie Dictation: skipped %lu unreadable iCloud history records", (unsigned long)skipped);
-    self.status = pending || !self.gathered ? @"icloud_pending" : @"icloud_ready";
+    // Never report "up to date" while some records could not be imported.
+    self.status = pending || skipped || !self.gathered ? @"icloud_pending" : @"icloud_ready";
 }
 @end
 extern "C" void *nd_cloud_start(const char *path) {

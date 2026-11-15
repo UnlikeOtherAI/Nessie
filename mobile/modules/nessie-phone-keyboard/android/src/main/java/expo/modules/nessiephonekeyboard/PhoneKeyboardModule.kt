@@ -25,10 +25,16 @@ class PhoneKeyboardModule : Module() {
     private val pairing = PairingTransition()
     private val pairingRequest = 38417
     private var bondWatcher: BroadcastReceiver? = null
+    private var foreground = true
     private fun endPairing() {
         pairing.finish()
         bondWatcher?.let { runCatching { appContext.reactContext?.unregisterReceiver(it) } }
         bondWatcher = null
+    }
+    /** Pairing over: the ordinary rule applies again, so a backgrounded app lets go of the keyboard. */
+    private fun settlePairing() {
+        endPairing()
+        if (!foreground) shutdown("disconnected")
     }
     /** The computer's bond settling, either way, ends the pairing exception. */
     private fun watchBond(context: Context) {
@@ -38,7 +44,7 @@ class PhoneKeyboardModule : Module() {
                 val previous = intent.getIntExtra(BluetoothDevice.EXTRA_PREVIOUS_BOND_STATE, BluetoothDevice.ERROR)
                 if (state == BluetoothDevice.BOND_BONDED
                     || (state == BluetoothDevice.BOND_NONE && previous == BluetoothDevice.BOND_BONDING)) {
-                    handler.post { endPairing() }
+                    handler.post { settlePairing() }
                 }
             }
         }
@@ -58,7 +64,8 @@ class PhoneKeyboardModule : Module() {
         val generation = pairing.generation
         // The discoverable window the prompt asks for is 120 s.
         handler.postDelayed({
-            if (pairing.expire(generation)) { endPairing(); shutdown("disconnected") }
+            // A keyboard in use in the foreground (for example an already-paired computer) stays up.
+            if (pairing.expire(generation)) settlePairing()
         }, 120_000)
     }
     private fun controller(): PhoneKeyboard {
@@ -91,7 +98,8 @@ class PhoneKeyboardModule : Module() {
         AsyncFunction("cancel") { keyboard?.cancel() }.runOnQueue(Queues.MAIN)
         AsyncFunction("disconnect") { keyboard?.disconnect() }.runOnQueue(Queues.MAIN)
         AsyncFunction("stop") { keyboard?.stop() }.runOnQueue(Queues.MAIN)
-        OnActivityEntersBackground { if (pairing.pause()) shutdown("disconnected") }
+        OnActivityEntersBackground { foreground = false; if (pairing.pause()) shutdown("disconnected") }
+        OnActivityEntersForeground { foreground = true }
         OnActivityResult { _, result ->
             // Declining discoverability means no bond will follow.
             if (result.requestCode == pairingRequest && result.resultCode == Activity.RESULT_CANCELED) endPairing()
