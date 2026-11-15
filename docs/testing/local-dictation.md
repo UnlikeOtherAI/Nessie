@@ -191,6 +191,11 @@ on macOS both need the Accessibility permission. When the OS refuses, the
 request returns 409 `{"error":"insertion"}`. The clipboard keeps the typed text,
 as it does after dictation.
 
+Dictation, Copy and every paired phone deliver through one owner
+(`native/dictation/desktop/delivery.rs`), one request at a time. Each paste
+keeps the clipboard for 300 ms after it is sent, because the target reads it
+later, so two phones typing at once never paste each other's text.
+
 ## Verification
 
 Run `cargo test --manifest-path native/dictation/Cargo.toml` and the real-model
