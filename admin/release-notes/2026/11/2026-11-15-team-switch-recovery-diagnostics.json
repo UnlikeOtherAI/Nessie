@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Clearer team-switch failures and safer queued switches",
+  "changes": [
+    "Temporary team-address and sign-in transfer outages offer a retry instead of asking you to sign in again.",
+    "A queued team switch stops if you change accounts before it starts. Renewing the same account still works.",
+    "Team-switch diagnostics record the failed stage and safe reason codes to help investigate recurring failures."
+  ]
+}
