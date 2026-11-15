@@ -274,16 +274,23 @@ export const createBrowserbaseClient = (
     },
 
     endSession: async (sessionId) => {
-      await request(
-        `/v1/sessions/${encodeURIComponent(sessionId)}`,
-        {
-          method: 'POST',
-          // The documented release body is `{status}` alone; the project was
-          // never needed here and is not sent even when one is stored.
-          body: { status: 'REQUEST_RELEASE' },
-        },
-        'releasing a browser session',
-      )
+      let releaseError: unknown
+      try {
+        await request(
+          `/v1/sessions/${encodeURIComponent(sessionId)}`,
+          {
+            method: 'POST',
+            // The documented release body is `{status}` alone; the project was
+            // never needed here and is not sent even when one is stored.
+            body: { status: 'REQUEST_RELEASE' },
+          },
+          'releasing a browser session',
+        )
+      } catch (error) {
+        // A failed response does not prove the stop failed. The original
+        // browser may already be terminal after a lost response or timeout.
+        releaseError = error
+      }
       for (let attempt = 0; attempt < releaseConfirmAttempts; attempt += 1) {
         const response = await request(
           `/v1/sessions/${encodeURIComponent(sessionId)}`,
@@ -296,6 +303,7 @@ export const createBrowserbaseClient = (
         }
         if (attempt + 1 < releaseConfirmAttempts) await sleep(releaseConfirmDelayMs)
       }
+      if (releaseError) throw releaseError
       throw new CloudBrowserError(
         CLOUD_BROWSER_ERROR_CODES.UNREACHABLE,
         'Browserbase did not confirm that the browser session reached a terminal state.',

@@ -49,7 +49,17 @@ durable no-dispatch evidence or a definite HTTP rejection can release an unused
 hold. Empty lookups, timeouts and server errors preserve the obligation.
 
 The reaper stops the original browser, fetches its terminal receipt and retries
-settlement. UOA commits the liability and debit atomically and returns the same
+settlement. Failed stops use a persisted due time with a 30-second to 15-minute
+backoff, so broken older credentials cannot starve later browsers. The five-minute
+stop lease is independent of billing delivery updates and recovers after a crash.
+Every stop keeps its original claim generation, including workers delayed before
+their first provider read. Saved-context deletion also yields failed attempts
+to later work and excludes contexts that still have a live browser.
+Failed stop responses still check the original provider session for terminal
+confirmation; a failed response alone never marks a browser stopped.
+An ownerless failed stop retries when due, without waiting for the original
+maximum browser deadline.
+UOA commits the liability and debit atomically and returns the same
 result for repeat receipts. Revoking a human session blocks new dispatches but
 does not prevent settlement of incurred costs. Unexpected proxy traffic or an
 overlong provider session remains in reconciliation and blocks new admission
