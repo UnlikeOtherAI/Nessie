@@ -62,6 +62,8 @@ export const ManualPairing = ({ t, onPair }: { t: KeyboardStrings; onPair: (link
   }, [])
   useEffect(() => {
     void discover()
+    // The counter is the invalidation token, not a DOM ref: bumping it drops a search still in flight.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => { run.current++ }
   }, [discover])
   const choose = async (computer: FoundComputer) => {

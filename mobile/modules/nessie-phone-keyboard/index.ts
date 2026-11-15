@@ -22,7 +22,8 @@ export type FoundComputer = { id: string; name: string; host: string; port: numb
 export const computerLink = requireOptionalNativeModule<{
   discover(milliseconds: number): Promise<{ denied: boolean; computers: FoundComputer[] }>
   probe(host: string, port: number): Promise<string | null>
-  pair(host: string, port: number, id: string, fingerprint: string, code: string): Promise<{ status: LinkStatus; name?: string }>
+  pair(host: string, port: number, id: string, fingerprint: string, code: string)
+    : Promise<{ status: LinkStatus; name?: string }>
   paired(): Promise<{ id: string; name: string } | null>
   connect(): Promise<{ status: LinkStatus; name?: string }>
   type(text: string): Promise<LinkStatus>

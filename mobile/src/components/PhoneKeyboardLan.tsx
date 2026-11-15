@@ -43,6 +43,8 @@ export const useLanKeyboard = (t: KeyboardStrings, { link }: TransportContext): 
     const changes = AppState.addEventListener('change', (value) => {
       if (value === 'active' && ['offline', 'denied'].includes(current.current)) void connect()
     })
+    // The counter is the invalidation token, not a DOM ref: bumping it drops a connect still in flight.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => { attempt.current++; changes.remove() }
   }, [connect])
   const pair = async (target: PairingLink) => {
