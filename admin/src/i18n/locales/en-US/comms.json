@@ -241,7 +241,8 @@
     "stageTitle": "Lifecycle stage: {{stage}}",
     "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute.",
     "attachmentPreview": "({{label}})",
-    "refreshFailed": "Couldn’t refresh conversations. Showing the last loaded list."
+    "refreshFailed": "Couldn’t refresh conversations. Showing the last loaded list.",
+    "channelSettings": "Channel settings"
   },
   "crmSuggestions": {
     "found": "Found in this message",

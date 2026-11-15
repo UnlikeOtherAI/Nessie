@@ -241,7 +241,8 @@
     "stageTitle": "Étape du cycle de vie : {{stage}}",
     "stageError": "L’étape n’a pas pu être lue dans vos fiches clients. Retirez le filtre d’étape ou réessayez dans une minute.",
     "attachmentPreview": "({{label}})",
-    "refreshFailed": "Impossible d’actualiser les conversations. La dernière liste chargée est affichée."
+    "refreshFailed": "Impossible d’actualiser les conversations. La dernière liste chargée est affichée.",
+    "channelSettings": "Paramètres du canal"
   },
   "crmSuggestions": {
     "found": "Trouvé dans ce message",

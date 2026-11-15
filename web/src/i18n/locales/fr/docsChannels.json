@@ -33,7 +33,8 @@
       "Sous <strong>Installez-le sur votre site web</strong>, appuyez sur <strong>Copier le code</strong> et collez la ligne dans votre site, juste avant la balise de fermeture du corps de page."
     ],
     "after": [
-      "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients."
+      "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",
+      "Tout ce qui est modifié sur la page de conception est enregistré au fur et à mesure. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat."
     ],
     "figure": {
       "alt": "La page de conception du chat de site web, avec les étapes à gauche et un aperçu en direct de la bulle de chat et du panneau à droite.",

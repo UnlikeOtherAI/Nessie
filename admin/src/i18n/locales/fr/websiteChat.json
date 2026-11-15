@@ -4,7 +4,7 @@
     "error": "Impossible de charger le chat du site.",
     "preview": "Aperçu",
     "status": {
-      "notLive": "Sur aucun site pour l’instant",
+      "notLive": "Sur aucun site pour l’instant · il devient un canal une fois le code de l’étape 5 ajouté",
       "live": "En ligne sur {{domain}}",
       "paused": "Réponses automatiques en pause · réactivez-les à l'étape 4",
       "removed": "Retiré",

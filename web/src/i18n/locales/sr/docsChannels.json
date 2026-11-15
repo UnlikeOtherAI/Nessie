@@ -33,7 +33,8 @@
       "Pod <strong>Postavite ga na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite red u svoj sajt, odmah pre zatvarajuće oznake body."
     ],
     "after": [
-      "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata."
+      "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
+      "Sve na stranici za dizajn čuva se dok to menjate. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor."
     ],
     "figure": {
       "alt": "Stranica za dizajn razgovora na sajtu, sa koracima levo i živim pregledom balončića i panela razgovora desno.",

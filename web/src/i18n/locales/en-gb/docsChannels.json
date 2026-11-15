@@ -33,7 +33,8 @@
       "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag."
     ],
     "after": [
-      "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox."
+      "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
+      "Everything on the design page saves as you change it. To change the chat later, open it from <strong>Channels</strong>, or press <strong>Channel settings</strong> in the inbox while it shows only that chat."
     ],
     "figure": {
       "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",

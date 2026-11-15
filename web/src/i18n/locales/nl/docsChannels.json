@@ -33,7 +33,8 @@
       "Kies onder <strong>Zet het op je website</strong> <strong>Code kopiëren</strong> en plak de regel in je site, vlak voor de sluitende body-tag."
     ],
     "after": [
-      "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht."
+      "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht.",
+      "Alles op de ontwerppagina wordt opgeslagen terwijl u het wijzigt. Om de chat later te wijzigen, opent u die via <strong>Kanalen</strong> of drukt u in de inbox op <strong>Kanaalinstellingen</strong> wanneer alleen die chat wordt getoond."
     ],
     "figure": {
       "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het paneel rechts.",

@@ -4,7 +4,7 @@
     "error": "The website chat couldn't be loaded.",
     "preview": "Preview",
     "status": {
-      "notLive": "Not on any site yet",
+      "notLive": "Not on any site yet · it becomes a channel once the code from step 5 is on your website",
       "live": "Live on {{domain}}",
       "paused": "Automatic replies paused · turn them back on in step 4",
       "removed": "Removed",

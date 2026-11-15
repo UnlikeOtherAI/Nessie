@@ -241,7 +241,8 @@
     "stageTitle": "Lebenszyklusphase: {{stage}}",
     "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut.",
     "attachmentPreview": "({{label}})",
-    "refreshFailed": "Gespräche konnten nicht aktualisiert werden. Die zuletzt geladene Liste wird angezeigt."
+    "refreshFailed": "Gespräche konnten nicht aktualisiert werden. Die zuletzt geladene Liste wird angezeigt.",
+    "channelSettings": "Kanaleinstellungen"
   },
   "crmSuggestions": {
     "found": "In dieser Nachricht gefunden",

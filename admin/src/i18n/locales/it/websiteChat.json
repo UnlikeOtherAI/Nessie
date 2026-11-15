@@ -4,7 +4,7 @@
     "error": "Impossibile caricare la chat del sito.",
     "preview": "Anteprima",
     "status": {
-      "notLive": "Ancora su nessun sito",
+      "notLive": "Ancora su nessun sito · diventa un canale quando incolli il codice del passaggio 5",
       "live": "Attiva su {{domain}}",
       "paused": "Risposte automatiche in pausa · riattivale nel passo 4",
       "removed": "Rimossa",

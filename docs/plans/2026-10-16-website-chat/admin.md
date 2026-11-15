@@ -16,7 +16,8 @@ Status: built here, 16 October 2026, against
   website" until the code is seen and "Live" after; the Clients setup
   guide's step 1, which lists a waiting chat with Finish setting up; once
   installed, the Clients menu › Inbox › Accounts row with the speech-bubble
-  mark; Customer details on a web conversation names the page the visitor
+  mark, whose inbox (like any inbox narrowed to one channel) carries
+  **Channel settings** back to this page; Customer details on a web conversation names the page the visitor
   wrote from.
 - **Installed is what makes it a Clients channel.** The endpoint exists from
   creation, because the snippet needs its key, but `useCommsTeams` leaves a
@@ -43,14 +44,18 @@ close control. The status pill under the rule says what needs a person
 first, naming the step that fixes it: **Automatic replies paused · turn them
 back on in step 4**, **Live on nessie.works · a website was refused (step
 4)**, **Live on nessie.works · no folders to answer from (step 3)**; else
-**Live on nessie.works**, or **Not on any site yet**.
+**Live on nessie.works**, or **Not on any site yet · it becomes a channel once
+the code from step 5 is on your website** — the one place that says why the
+chat is not yet in the Inbox menu.
 
 On a wide layout the body is two columns: the steps (max 640 px) and the
 preview, sticky, in the remaining width. The help rail stands to the
 right of both, open by default on `lg` and up.
 
 Every control saves as it changes (`useAutosave`), one `SaveStatus` line
-under the steps. A patch carries the revision the page read; a
+beside the status pill, in its `automatic` form: "Changes save automatically"
+while quiet and "Saved automatically" after a save, because a whole page of
+controls with no Save button otherwise leaves a person looking for one. A patch carries the revision the page read; a
 `REVISION_STALE` refusal reloads the live widget and says "Updated by
 someone else just now".
 
