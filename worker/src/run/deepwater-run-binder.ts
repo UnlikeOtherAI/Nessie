@@ -219,7 +219,7 @@ const dispatchBound = async (
     if (answer.result.success) feedRequester(ctx)
     return answer
   }
-  if (run.requestedByUserId !== ctx.effectiveUserId) {
+  if (!ctx.effectiveUserId || run.requestedByUserId !== ctx.effectiveUserId) {
     return refused(DEEP_WATER_BRIEF_ERROR_CODES.RESEARCH_NOT_FOUND, SOMEONE_ELSES)
   }
   if (toolName === 'research_scope_launch' && deepWaterToolAsksToPublish(args)) {

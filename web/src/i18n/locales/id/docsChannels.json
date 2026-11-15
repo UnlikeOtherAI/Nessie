@@ -60,7 +60,8 @@
       "Di <strong>Membaca surat masuk sebagai</strong>, pilih seseorang yang tetap berada di tim; Nessie membaca kotak surat dengan aksesnya."
     ],
     "after": [
-      "Pada email, agen menyiapkan balasan dan seseorang selalu menekan Kirim."
+      "Pada email, agen menyiapkan balasan dan seseorang selalu menekan Kirim.",
+      "Di dialog Hubungkan email, pilih Google untuk membuka login Google tanpa memasukkan alamat. Untuk Gmail atau alamat Google Workspace yang terdeteksi, Lanjutkan juga membuka login Google."
     ]
   },
   "sms": {

@@ -30,7 +30,9 @@ export const applyPrivateBuiltInModelChoice = (
   context: RunContext,
   grant: ModelSubscriptionAgentGrant | null,
 ): void => {
-  if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider) return
+  // A run pinned to the organisation's models stays on that lane across a resume.
+  if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider
+    || context.run.organisationModelPin) return
   if (grant.modelTier) {
     Object.assign(context.agent, {
       localInferenceBindingId: null, model: null, modelSubscriptionId: null, modelTier: grant.modelTier, provider: null,
