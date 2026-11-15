@@ -16,6 +16,7 @@ struct KeyboardAudioOwnerTests {
         var completed = 0
         var cancelled = 0
         var emitted: [String] = []
+        var events: [[String: Any]] = []
         var request = ""
         let owner = KeyboardAudioOwner(store: store, core: { action, _, _ in
             if action == "begin" { return "{\"session\":\"token\"}" }
@@ -26,6 +27,7 @@ struct KeyboardAudioOwnerTests {
             collecting = enabled; let result = audio; audio.removeAll(); return result
         }, release: { released += 1 }, emit: { event, data in
             emitted.append(event)
+            events.append(["event": event, "data": data])
             if let value = data["id"] as? String { request = value }
         }, uptime: { time })
         func check(_ value: Bool, _ message: String) {
@@ -57,11 +59,14 @@ struct KeyboardAudioOwnerTests {
         check((try store.audioSession())?.phase == "failed", "recognizer failure enables new recording")
         try store.command("start"); owner.tick(); audio = Data([1, 2])
         try store.command("stop"); owner.tick(); time += 61; owner.tick()
-        check((try store.audioSession())?.phase == "failed", "missing recognition callback times out")
+        check(try !owner.active && store.audioSession() == nil, "timeout ends microphone session")
+        check(events.contains { ($0["event"] as? String) == "keyboardAudioCancelled"
+            && ($0["data"] as? [String: Any])?["timedOut"] as? Bool == true }, "timeout reaches JavaScript owner")
+        try owner.start()
         try store.command("start"); owner.tick(); try store.command("stop"); owner.tick()
         check((try store.current())?.phase == "empty", "empty audio never reaches recognition")
-        time = 311; owner.tick()
-        check(try !owner.active && released == 1 && store.audioSession() == nil, "monotonic expiry releases microphone")
+        time += 301; owner.tick()
+        check(try !owner.active && released == 2 && store.audioSession() == nil, "monotonic expiry releases microphone")
         try owner.start()
         try store.endAudioSession(first?.id ?? "")
         check(try store.audioSession() != nil, "old owner cannot remove replacement session")
@@ -71,12 +76,15 @@ struct KeyboardAudioOwnerTests {
         try owner.complete(request, text: "late after interruption", failed: false)
         check(!owner.active && completed == 1 && !collecting, "interruption invalidates late result without resuming")
         try owner.start(); try store.command("end"); owner.tick()
-        check(!owner.active && released == 3, "keyboard can turn microphone off")
+        check(!owner.active && released == 4, "keyboard can turn microphone off")
         var wall: TimeInterval = 1000
         let stale = KeyboardHandoff(root: root, now: { wall })
         _ = try stale.startAudioSession(); try stale.command("start"); wall += 4
         check(try stale.audioSession() == nil, "host death heartbeat fails closed")
         check(try stale.current() == nil, "host loss removes orphaned recording for immediate retry")
-        print("All 18 native session checks passed")
+        if CommandLine.arguments.count > 1 {
+            try JSONSerialization.data(withJSONObject: events).write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+        }
+        print("All 19 native session checks passed")
     }
 }

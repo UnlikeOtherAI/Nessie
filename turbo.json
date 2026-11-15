@@ -569,7 +569,7 @@
     },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts"],
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",
@@ -779,7 +779,7 @@
     },
     "@nessie/admin#typecheck": {
       "dependsOn": ["^typecheck", "^build"], "outputs": [],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts"]
     },
     "@nessie/mobile#typecheck": {
       "dependsOn": ["^typecheck"], "outputs": [],
@@ -789,7 +789,10 @@
       "outputs": [],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/**",
         "$TURBO_ROOT$/mobile/metro-dictation.js", "$TURBO_ROOT$/mobile/dictation-entry.tsx", "$TURBO_ROOT$/mobile/src/components/NativeDictation.tsx",
-        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-catalogue.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts",
+        "$TURBO_ROOT$/mobile/src/lib/local-dictation.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-catalogue.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-capture.ts", "$TURBO_ROOT$/mobile/src/lib/dictation-recognition.ts", "$TURBO_ROOT$/mobile/src/lib/keyboard-recognition.ts",
+        "$TURBO_ROOT$/mobile/src/components/DictationSurface.tsx", "$TURBO_ROOT$/mobile/src/components/KeyboardSessionControl.tsx",
+        "$TURBO_ROOT$/mobile/src/components/PhoneKeyboard.tsx", "$TURBO_ROOT$/mobile/src/components/phone-keyboard-strings.json",
+        "$TURBO_ROOT$/mobile/modules/nessie-phone-keyboard/**",
         "$TURBO_ROOT$/mobile/src/i18n/native.tsx", "$TURBO_ROOT$/mobile/src/i18n/locales/**",
         "$TURBO_ROOT$/mobile/modules/nessie-dictation/**",
         "$TURBO_ROOT$/mobile/plugins/with-dictation-keyboard.js", "$TURBO_ROOT$/mobile/plugins/with-android-gradle-version.js",

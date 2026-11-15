@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { phoneKeyboard, type KeyboardStatus } from '../../modules/nessie-phone-keyboard'
 import { dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
-import { localDictation } from '../lib/local-dictation'
+import { transcribeLocalDictation, localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from './phone-keyboard-strings.json'
 import { DictationButton as Button, DictationText as Text, useDictationColours } from './DictationSurface'
@@ -27,8 +27,9 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
   const [failed, setFailed] = useState(false)
   const [sent, setSent] = useState(false)
   const [phase, setPhase] = useState('idle')
+  const transcription = useRef<AbortController | null>(null)
   const generation = useRef(0)
-  const invalidate = useCallback(() => { generation.current++ }, [])
+  const invalidate = useCallback(() => { generation.current++; transcription.current?.abort() }, [])
   const [capture] = useState(() => new DictationCapture(dictationMicrophone, () => AppState.currentState === 'active', setPhase))
   const supported = Platform.OS === 'android' && Number(Platform.Version) >= 28 && phoneKeyboard !== null
   const act = async (action: () => Promise<unknown>) => {
@@ -46,7 +47,7 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
     const timer = setInterval(() => void refresh(), 500)
     const changes = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
-        generation.current++; setConfirmedFor(null)
+        invalidate(); setConfirmedFor(null)
         void capture.cancel().catch(() => undefined)
       }
     })
@@ -78,9 +79,15 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
     const token = generation.current
     setBusy(true)
     await act(async () => {
+      const controller = new AbortController()
+      transcription.current = controller
       const audioBase64 = await capture.stop()
       if (audioBase64 === null) return
-      const result = await localDictation({ action: 'transcribe', audioBase64 }) as { transcript: string }
+      const result = await transcribeLocalDictation(audioBase64, controller.signal).catch((error: unknown) => {
+        if (controller.signal.aborted) return null
+        throw error
+      })
+      if (result === null) return
       if (generation.current === token && AppState.currentState === 'active') setDraft(result.transcript)
     })
     setBusy(false)
@@ -93,7 +100,7 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
   const cancel = () => act(async () => {
-    generation.current++; await capture.cancel(); await phoneKeyboard?.cancel()
+    invalidate(); await capture.cancel(); await phoneKeyboard?.cancel()
   })
   const send = async (value: string, control = false) => {
     const id = status?.destination?.id
@@ -111,7 +118,7 @@ const PhoneKeyboard = ({ locale, close }: { locale: keyof typeof strings; close:
   const validText = draft.length > 0 && draft.length <= 2000 && /^[\x20-\x7e]+$/u.test(draft)
   const controls = ['enter', 'backspace', 'tab', 'escape', 'left', 'right', 'up', 'down'] as const
   const dismiss = () => {
-    generation.current++; void capture.cancel().catch(() => undefined)
+    invalidate(); void capture.cancel().catch(() => undefined)
     void phoneKeyboard?.stop().catch(() => undefined); close()
   }
   return <Modal onRequestClose={dismiss}><SafeAreaView style={[styles.safe, { backgroundColor: colours.background }]}>

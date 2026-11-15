@@ -41,10 +41,13 @@ final class KeyboardAudioOwner {
         releaseMicrophone()
         emit("keyboardSessionEnded", [:])
     }
-    private func cancelSegment() {
+    private func cancelSegment(timedOut: Bool = false) {
         _ = capture(false); segmentDeadline = nil; processingDeadline = nil
         if let token { _ = try? core("cancel", "", token) }
-        if let request { try? store.cancel(request) }
+        if let request {
+            try? store.cancel(request)
+            emit("keyboardAudioCancelled", ["id": request, "timedOut": timedOut])
+        }
         token = nil; request = nil
     }
     private func phase(_ phase: String) throws {
@@ -69,7 +72,7 @@ final class KeyboardAudioOwner {
             }
             if let deadline = segmentDeadline, uptime() >= deadline { try finishAudio() }
             if let deadline = processingDeadline, uptime() >= deadline {
-                cancelSegment(); try phase("failed")
+                cancelSegment(timedOut: true); end()
             }
         } catch { end() }
     }

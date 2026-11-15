@@ -16,16 +16,30 @@ export const installDictationFixture = () => {
   let failedOnce = false
   let shortcut = 'Control+Shift+Space'
   let openAttempts = 0
+  let session = 0
+  let activeSession: string | null = null
   const fetchOriginal = window.fetch.bind(window)
   window.fetch = (input, init) => {
     if (String(input).includes('/api/voice/capability')) {
-      return Promise.resolve(new Response(JSON.stringify({ data: { available: false } }), {
+      return Promise.resolve(new Response(JSON.stringify({ data: { available: params.has('serverAvailable') } }), {
         headers: { 'Content-Type': 'application/json' },
       }))
     }
     return fetchOriginal(input, init)
   }
-  const request = (message: DictationRequest) => {
+  const request = async (message: DictationRequest) => {
+      if (message.action === 'beginTranscription') { activeSession = String(++session); return { session: activeSession } }
+      if (message.action === 'cancelTranscription') {
+        if (activeSession === message.session) activeSession = null
+        return {}
+      }
+      if (message.action === 'transcribe') {
+        if (params.has('slowRecognition')) await new Promise((resolve) => setTimeout(resolve, 1500))
+        document.documentElement.dataset.transcriptionFinished = message.session
+        if (message.session !== activeSession) throw new Error('cancelled')
+        document.documentElement.dataset.transcriptRetained = message.session
+        return { transcript: 'Meet me tomorrow at ten.' }
+      }
       if (message.action === 'settings') return { shortcut, retainHistory: true }
       if (message.action === 'shortcut') {
         if (!message.shortcut || message.shortcut === 'Control+Shift') throw new Error('shortcut')
@@ -56,7 +70,7 @@ export const installDictationFixture = () => {
           status = { ...status, phase: 'ready', enabled: true, error: null }
         }
       }
-      return message.action === 'transcribe' ? { transcript: 'Meet me tomorrow at ten.' } : { ...status }
+      return { ...status }
   }
   if (params.get('desktop') === '1') Object.assign(window, {
     __TAURI_INTERNALS__: {
@@ -72,10 +86,9 @@ export const installDictationFixture = () => {
     ReactNativeWebView: { postMessage: (raw: string) => {
       const message = JSON.parse(raw) as DictationRequest & { type: string; id: string }
       if (message.type !== 'nessie:dictation') return
-      let detail
-      try { detail = { id: message.id, value: request(message) } }
-      catch { detail = { id: message.id, error: 'runtime' } }
-      window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail }))
+      const dispatch = (detail: unknown) => window.dispatchEvent(new CustomEvent('nessie:dictation-result', { detail }))
+      void request(message).then((value) => dispatch({ id: message.id, value }),
+        () => dispatch({ id: message.id, error: 'runtime' }))
     } },
   })
 }

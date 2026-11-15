@@ -886,6 +886,7 @@
         "disable": "Desactivar dictado local",
         "enable": "Activar el dictado local",
         "settingsIntro": "Elige un modelo para dictar en Modelos de IA.",
+        "useConfigured": "Usar el modelo configurado",
         "openSettings": "Ajustes de dictado",
         "serviceDescription": "Permite que otras aplicaciones de este equipo utilicen el dictado local. Cada aplicación necesita la clave de acceso. El uso compartido termina al salir de Nessie; al volver a activarlo se crea una clave nueva.",
         "startService": "Compartir con otras aplicaciones",

@@ -184,7 +184,7 @@ It refuses non-simulator paths and requires an outstanding keyboard request.
 ## Background-session qualification
 
 Compile `KeyboardHandoff.swift`, `KeyboardAudioOwner.swift` and
-`tests/KeyboardAudioOwnerTests.swift` together with `swiftc`. The 18 deterministic
+`tests/KeyboardAudioOwnerTests.swift` together with `swiftc`. The 19 deterministic
 checks exercise native segment control, corrected-core completion, cancellation
 before acknowledgement, single-use delivery, 55-second capture bounds, 60-second
 recognition failure recovery, monotonic session expiry, stale ownership, interruption
@@ -207,3 +207,20 @@ meet the model requirements**, so activation is disabled. Actual background
 capture, live local recognition and new in-place insertion remain blocked here;
 no model eligibility or permission bypass was used. This is not physical acceptance.
 Screenshot: `/Users/dictator/Projects/artifacts/ios-dictation-keyboard-20261115/background-session-model-blocked.png`.
+
+### Recognition timeout across the bridge
+
+Run `node mobile/modules/nessie-dictation/tests/keyboard-timeout-integration.mjs`
+on dictator. It compiles the native owner harness, captures its real emitted
+cancellation events and replays the timed-out request through the production
+JavaScript listener. The check requires cancellation without successful delivery,
+continued decoder exclusion, and recovery after the native call returns.
+
+Native timeout ends the microphone session and sends a request-scoped
+`keyboardAudioCancelled` event. JavaScript also has its own 60-second deadline.
+All mobile entry points share decoder admission. A cancelled call cannot save
+history; a timed-out call marks the model temporarily unavailable and is never
+reused concurrently. When it eventually settles, the engine is destroyed and
+reloaded before new admission. If the native decoder never returns, iOS provides
+no safe in-process thread termination; the host explicitly says to close and
+reopen Nessie. It does not advertise a working retry against a stuck decoder.

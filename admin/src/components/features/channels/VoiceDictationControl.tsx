@@ -33,6 +33,8 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   const { t } = useTranslation('channels')
   const apiClient = useApiClient()
   const [setupOpen, setSetupOpen] = useState(false)
+  const [configuredAvailable, setConfiguredAvailable] = useState(false)
+  const configuredChosen = useRef(false)
   const localRecording = useRef(false)
   const starting = useRef(false)
   const mounted = useRef(true)
@@ -87,7 +89,11 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   const stopAndTranscribe = useCallback(async () => {
     if (stopped.current || !capture.current) return
     stopped.current = true
+    const generation = transcriptionGeneration.current
+    const controller = new AbortController()
+    transcriptionAbort.current = controller
     await releaseCapture()
+    if (controller.signal.aborted) return
     const samples = capturedSamples.current
     if (samples === 0) {
       setError(t('child.voice.noAudio'))
@@ -103,12 +109,9 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     frames.current = []
     capturedSamples.current = 0
     setVoiceState('transcribing')
-    const generation = transcriptionGeneration.current
-    const controller = new AbortController()
-    transcriptionAbort.current = controller
     try {
       const response = localRecording.current
-        ? await transcribeLocally(encodePcmFrame(pcm))
+        ? await transcribeLocally(encodePcmFrame(pcm), controller.signal)
         : await apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
         audioBase64: encodePcmFrame(pcm),
         idempotencyKey: crypto.randomUUID(),
@@ -133,21 +136,29 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     }
   }, [apiClient, onInsertTranscript, releaseCapture, setVoiceState, t])
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (useConfigured = false) => {
     if (disabled || (state !== 'idle' && state !== 'error')) return
     if (starting.current) return
     starting.current = true
     setError(null)
     try {
+      if (useConfigured) configuredChosen.current = true
       localRecording.current = false
       if (hasLocalDictation()) {
         const local = await readLocalDictation()
         if (local.phase === 'ready' && local.enabled) localRecording.current = true
-        else if (local.phase === 'downloading' || local.phase === 'checking') { setSetupOpen(true); return }
+        else if (local.phase !== 'ready' && !configuredChosen.current) {
+          const capability = await apiClient.get<{ available: boolean }>('/api/voice/capability').catch(() => ({ available: false }))
+          setConfiguredAvailable(capability.available)
+          setSetupOpen(true)
+          return
+        }
       }
       if (!localRecording.current) {
         const capability = await apiClient.get<{ available: boolean }>('/api/voice/capability')
-        if (!capability.available) { setSetupOpen(true); return }
+        if (!capability.available) {
+          configuredChosen.current = false; setConfiguredAvailable(false); setSetupOpen(true); return
+        }
       }
     } catch {
       setError(t('child.voice.local.failed'))
@@ -219,12 +230,17 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   }, [releaseCapture])
 
   useEffect(() => {
-    if (state !== 'recording' && state !== 'requestingPermission') return undefined
+    if (!['recording', 'requestingPermission', 'transcribing'].includes(state)) return undefined
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') void cancel()
     }
+    const onHidden = () => { if (document.hidden) void cancel() }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    document.addEventListener('visibilitychange', onHidden)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('visibilitychange', onHidden)
+    }
   }, [cancel, state])
 
   if (state === 'recording' || state === 'requestingPermission' || state === 'transcribing') {
@@ -246,7 +262,8 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       <button aria-label={t('child.voice.recordMessage')} className="voice-dictation-button" disabled={disabled} onClick={() => void start()} title={t('child.voice.recordMessage')} type="button">
         <svg aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect height="11" rx="5.5" width="7" x="8.5" y="2" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" strokeLinecap="round" /></svg>
       </button>
-      {setupOpen ? <LocalDictationSetup open onClose={() => setSetupOpen(false)} /> : null}
+      {setupOpen ? <LocalDictationSetup open onClose={() => setSetupOpen(false)}
+        onUseConfigured={configuredAvailable ? () => { setSetupOpen(false); void start(true) } : undefined} /> : null}
       {error ? <span className="voice-dictation-error" role="alert">{error}</span> : null}
     </span>
   )

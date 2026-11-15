@@ -39,7 +39,7 @@ public class NessieDictationModule: Module {
     // swiftlint:disable:next function_body_length
     public func definition() -> ModuleDefinition {
         Name("NessieDictation")
-        Events("recordingInterrupted", "keyboardAudio", "keyboardSessionEnded")
+        Events("recordingInterrupted", "keyboardAudio", "keyboardAudioCancelled", "keyboardSessionEnded")
         AsyncFunction("keyboardSessionStart") { (promise: Promise) in
             self.requestStart(promise, keyboard: true)
         }.runOnQueue(.main)

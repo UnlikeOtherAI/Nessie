@@ -129,10 +129,17 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Entry>, String> {
     }
     Ok(result)
 }
-fn combine(mut fresh: Vec<Entry>, old: &[Entry]) -> Vec<Entry> {
-    // Content-addressed IDs preserve installed/selected versions on feed updates.
-    for entry in old {
-        if !fresh.iter().any(|e| e.id == entry.id) {
+fn combine(mut fresh: Vec<Entry>, pins: &[Entry], directory: &Path) -> Vec<Entry> {
+    // Withdrawal removes available downloads. Only actual installations keep
+    // their pinned descriptor; a removed installation must not return on restart.
+    for entry in pins {
+        if directory
+            .join("models")
+            .join(&entry.sha256)
+            .join("installed")
+            .is_file()
+            && !fresh.iter().any(|e| e.id == entry.id)
+        {
             fresh.push(entry.clone());
         }
     }
@@ -143,8 +150,9 @@ pub fn start(directory: &Path, pins: Vec<Entry>) -> Arc<RwLock<Vec<Entry>>> {
         .ok()
         .and_then(|b| parse(&b).ok());
     let store = Arc::new(RwLock::new(combine(
-        combine(cached.unwrap_or_default(), &entries()),
+        cached.unwrap_or_else(entries),
         &pins,
+        directory,
     )));
     let weak = Arc::downgrade(&store);
     let directory = directory.to_owned();
@@ -171,8 +179,6 @@ pub fn start(directory: &Path, pins: Vec<Entry>) -> Arc<RwLock<Vec<Entry>>> {
                     .read_to_end(&mut bytes)
                     .map_err(|_| "catalog")?;
                 let fresh = parse(&bytes)?;
-                let old = store.read().map_err(|_| "runtime")?.clone();
-                let candidate = combine(fresh, &old);
                 std::fs::write(directory.join("catalog-upstream.partial"), &bytes)
                     .map_err(|_| "storage")?;
                 // Rename is atomic on Unix; Windows replacement requires removing the old cache.
@@ -183,7 +189,8 @@ pub fn start(directory: &Path, pins: Vec<Entry>) -> Arc<RwLock<Vec<Entry>>> {
                 }
                 std::fs::rename(directory.join("catalog-upstream.partial"), cache)
                     .map_err(|_| "storage")?;
-                *store.write().map_err(|_| "runtime")? = candidate;
+                let mut current = store.write().map_err(|_| "runtime")?;
+                *current = combine(fresh, &current, &directory);
                 Ok(())
             };
             let _ = refresh(); // Offline/invalid feeds retain the last validated catalogue.
@@ -236,11 +243,28 @@ mod tests {
         );
     }
     #[test]
-    fn installed_versions_survive_catalogue_removal() {
+    fn withdrawal_preserves_only_installed_versions_and_not_the_bundled_inventory() {
         let old = parse(&serde_json::to_vec(&fixture()).unwrap()).unwrap();
         let mut input = fixture();
         input["models"].as_array_mut().unwrap().remove(0);
+        input["models"].as_array_mut().unwrap().remove(0);
         let fresh = parse(&serde_json::to_vec(&input).unwrap()).unwrap();
-        assert_eq!(combine(fresh, &old).len(), old.len());
+        let directory = std::env::temp_dir().join(format!(
+            "nessie-catalogue-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let installed = directory.join("models").join(&old[0].sha256);
+        std::fs::create_dir_all(&installed).unwrap();
+        std::fs::write(installed.join("installed"), b"1").unwrap();
+        let result = combine(fresh.clone(), &old, &directory);
+        assert!(result.iter().any(|e| e.id == old[0].id));
+        assert!(!result.iter().any(|e| e.id == old[1].id));
+        std::fs::remove_dir_all(&directory).unwrap();
+        // A retained SQLite descriptor is not an installation after Remove.
+        assert_eq!(combine(fresh.clone(), &old, &directory).len(), fresh.len());
     }
 }

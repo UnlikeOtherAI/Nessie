@@ -62,4 +62,3 @@ implementation decision; this research does not silently expand the brief.
 The official sources reviewed expose product copy, navigation descriptions and help instructions. This assigned feature-map pass did not authenticate into Flow or capture actual in-app states; no screenshot is claimed here. The parent task's separate screenshot collections should carry any actual UI captures and distinguish UI imagery from marketing art.
 
 Pricing page currently lists Free, Pro ($12/user/month), Growth ($18/user/month), Enterprise custom; official help has different Growth packaging and pricing details. Treat exact prices and plan allocations as dated, conflicting claims. The free plan is a usage-limited cloud product, not evidence for offline or on-device inference. Wispr documents that transcription requires internet.
-

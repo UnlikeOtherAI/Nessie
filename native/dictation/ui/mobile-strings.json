@@ -4,41 +4,47 @@
     "Keyboard setup",
     "Enable Nessie Dictation in your system keyboard settings. On iOS, allow Full Access to share local transcripts. Open the app to record, then return using the system Back control or app switcher and tap your transcript in the keyboard.",
     "Close",
-    "History is off. Record in the app, return to your text field, then use Paste to insert the copied transcript. The keyboard does not keep a transcript to tap."
+    "History is off. Record in the app, return to your text field, then use Paste to insert the copied transcript. The keyboard does not keep a transcript to tap.",
+    "Recognition took too long. Wait for recovery, or close and reopen Nessie if it stays unavailable."
   ],
   "cs": [
     "Otevřít diktování a historii",
     "Nastavení klávesnice",
     "Povolte Nessie Dictation v nastavení systémové klávesnice. Na iOS povolte plný přístup pro sdílení místních přepisů. Nahrávejte v aplikaci, vraťte se systémovým tlačítkem Zpět nebo přepínačem aplikací a klepněte na přepis na klávesnici.",
     "Zavřít",
-    "Historie je vypnutá. Nahrajte diktát v aplikaci, vraťte se do textového pole a zvolte Vložit. Klávesnice neuchovává přepis, na který by šlo klepnout."
+    "Historie je vypnutá. Nahrajte diktát v aplikaci, vraťte se do textového pole a zvolte Vložit. Klávesnice neuchovává přepis, na který by šlo klepnout.",
+    "Rozpoznávání trvalo příliš dlouho. Počkejte na obnovení, nebo Nessie zavřete a znovu otevřete, pokud zůstane nedostupné."
   ],
   "de": [
     "Diktieren und Verlauf öffnen",
     "Tastatur einrichten",
     "Aktivieren Sie Nessie Dictation in den Systemeinstellungen der Tastatur. Erlauben Sie auf iOS vollen Zugriff für lokale Transkripte. Nehmen Sie in der App auf, kehren Sie mit Zurück oder dem App-Umschalter zurück und tippen Sie auf das Transkript in der Tastatur.",
     "Schließen",
-    "Der Verlauf ist aus. Nehmen Sie in der App auf, kehren Sie zum Textfeld zurück und wählen Sie Einfügen. Die Tastatur speichert kein Transkript zum Antippen."
+    "Der Verlauf ist aus. Nehmen Sie in der App auf, kehren Sie zum Textfeld zurück und wählen Sie Einfügen. Die Tastatur speichert kein Transkript zum Antippen.",
+    "Die Erkennung hat zu lange gedauert. Warten Sie auf die Wiederherstellung oder schließen und öffnen Sie Nessie erneut, falls es nicht wieder verfügbar wird."
   ],
   "fr": [
     "Ouvrir la dictée et l’historique",
     "Configurer le clavier",
     "Activez Nessie Dictation dans les réglages du clavier. Sur iOS, autorisez l’accès complet pour partager les transcriptions locales. Enregistrez dans l’app, revenez avec Retour ou le sélecteur d’apps, puis touchez la transcription dans le clavier.",
     "Fermer",
-    "L’historique est désactivé. Enregistrez dans l’app, revenez au champ de texte et utilisez Coller. Le clavier ne conserve pas de transcription à toucher."
+    "L’historique est désactivé. Enregistrez dans l’app, revenez au champ de texte et utilisez Coller. Le clavier ne conserve pas de transcription à toucher.",
+    "La reconnaissance a pris trop de temps. Attendez le rétablissement ou fermez puis rouvrez Nessie si elle reste indisponible."
   ],
   "it": [
     "Apri dettatura e cronologia",
     "Configura tastiera",
     "Abilita Nessie Dictation nelle impostazioni della tastiera. Su iOS, consenti l’accesso completo per condividere le trascrizioni locali. Registra nell’app, torna con Indietro o il selettore di app e tocca la trascrizione nella tastiera.",
     "Chiudi",
-    "La cronologia è disattivata. Registra nell’app, torna al campo di testo e usa Incolla. La tastiera non conserva una trascrizione da toccare."
+    "La cronologia è disattivata. Registra nell’app, torna al campo di testo e usa Incolla. La tastiera non conserva una trascrizione da toccare.",
+    "Il riconoscimento ha impiegato troppo tempo. Attendi il ripristino oppure chiudi e riapri Nessie se resta non disponibile."
   ],
   "es": [
     "Abrir dictado e historial",
     "Configurar teclado",
     "Activa Nessie Dictation en los ajustes del teclado. En iOS, permite el acceso completo para compartir transcripciones locales. Graba en la app, vuelve con Atrás o el selector de apps y toca la transcripción en el teclado.",
     "Cerrar",
-    "El historial está desactivado. Graba en la app, vuelve al campo de texto y usa Pegar. El teclado no conserva una transcripción que puedas tocar."
+    "El historial está desactivado. Graba en la app, vuelve al campo de texto y usa Pegar. El teclado no conserva una transcripción que puedas tocar.",
+    "El reconocimiento tardó demasiado. Espera a que se recupere o cierra y vuelve a abrir Nessie si sigue sin estar disponible."
   ]
 }

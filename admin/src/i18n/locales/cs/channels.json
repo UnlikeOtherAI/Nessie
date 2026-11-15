@@ -888,6 +888,7 @@
         "disable": "Vypnout místní diktování",
         "enable": "Zapnout místní diktování",
         "settingsIntro": "Model pro diktování si vyberete v sekci AI modely.",
+        "useConfigured": "Použít nastavený model",
         "openSettings": "Nastavení diktování",
         "serviceDescription": "Umožněte dalším aplikacím v tomto počítači používat místní diktování. Každá aplikace potřebuje přístupový klíč. Sdílení skončí po ukončení Nessie a při opětovném zapnutí vznikne nový klíč.",
         "startService": "Sdílet s dalšími aplikacemi",

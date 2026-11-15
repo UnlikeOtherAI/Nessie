@@ -886,6 +886,7 @@
         "disable": "Turn off local dictation",
         "enable": "Turn on local dictation",
         "settingsIntro": "Choose a model for dictation in AI Models.",
+        "useConfigured": "Use configured model",
         "openSettings": "Dictation settings",
         "serviceDescription": "Let other apps on this computer use local dictation. Each app needs the access key. Sharing stops when you quit Nessie, and turning it back on makes a new key.",
         "startService": "Share with other apps",

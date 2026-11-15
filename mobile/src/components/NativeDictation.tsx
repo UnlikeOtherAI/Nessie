@@ -4,7 +4,7 @@ import { Alert, AppState, DeviceEventEmitter, Linking, Modal, PermissionsAndroid
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
-import { cancelLocalDictation, localDictation } from '../lib/local-dictation'
+import { transcribeLocalDictation, localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
@@ -29,6 +29,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const [capture] = useState(() => new DictationCapture(dictationMicrophone, () => AppState.currentState === 'active',
     (phase) => { setRecording(phase === 'recording'); setStarting(phase === 'starting' || phase === 'stopping') }))
   const keyboardId = useRef<string | null>(null)
+  const transcription = useRef<AbortController | null>(null)
   const generation = useRef(0)
   const startLock = useRef(false)
   const stopLock = useRef(false)
@@ -79,13 +80,13 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   useEffect(() => {
     const interruption = Platform.OS === 'ios' ? dictationMicrophone.addListener('recordingInterrupted', () => {
       generation.current += 1; keyboardId.current = null
-      void cancelLocalDictation().catch(() => setFailed(true))
+      transcription.current?.abort()
       void capture.cancel().finally(() => setFailed(true)).catch(() => undefined)
     }) : null
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
         generation.current += 1
-        if (Platform.OS === 'ios') void cancelLocalDictation().catch(() => setFailed(true))
+        transcription.current?.abort()
         setCompleted(null); setDelivered(false)
         const id = keyboardId.current; keyboardId.current = null
         if (id) void dictationMicrophone.keyboardCancel(id).catch(() => setFailed(true))
@@ -94,7 +95,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     })
     return () => {
       subscription.remove(); interruption?.remove()
-      if (Platform.OS === 'ios') void cancelLocalDictation().catch(() => undefined)
+      transcription.current?.abort()
       void capture.cancel().catch(() => undefined)
     }
   }, [capture])
@@ -109,9 +110,15 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     const id = keyboardId.current
     setRecording(false); setBusy(true)
     await act(async () => {
+      const controller = new AbortController()
+      transcription.current = controller
       const audioBase64 = await capture.stop()
       if (audioBase64 === null) return
-      const result = await localDictation({ action: 'transcribe', audioBase64 }) as { transcript: string }
+      const result = await transcribeLocalDictation(audioBase64, controller.signal).catch((error: unknown) => {
+        if (controller.signal.aborted) return null
+        throw error
+      })
+      if (result === null) return
       if (owner !== generation.current) return
       if (Platform.OS === 'ios') {
         const sent = id ? await dictationMicrophone.keyboardFinish(id, result.transcript) : false
@@ -163,7 +170,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   })
   const cancel = () => act(async () => {
     generation.current += 1
-    if (Platform.OS === 'ios') await cancelLocalDictation()
+    transcription.current?.abort()
     const id = keyboardId.current; keyboardId.current = null
     if (id) await dictationMicrophone.keyboardCancel(id)
     await capture.cancel()
@@ -172,6 +179,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     icloud_signed_out: 155, icloud_unavailable: 156, icloud_account_changed: 157, icloud_error: 158,
   } as Record<string, number>)[historySync] ?? 158
   const close = () => { void cancel(); if (!standalone) setVisible(false) }
+  const timedOut = status?.error === 'recognition_timeout'
   const ready = status?.phase === 'ready'
   const downloading = status?.phase === 'downloading' || status?.phase === 'checking'
   const progress = status ? Math.min(100, Math.floor(status.downloadedBytes / status.totalBytes * 100)) : 0
@@ -190,7 +198,8 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
           <Text style={styles.status} accessibilityLiveRegion="polite">
             {t[busy ? 17 : recording ? 16 : ready ? status?.enabled ? 15 : 31 : status?.phase === 'unsupported' ? 58 : downloading ? 19 : 32]}
           </Text>
-          {!ready ? <><Text>{t[0]}</Text><Text style={{ color: colours.muted }}>{t[27]}</Text>
+          {timedOut ? <Text accessibilityRole="alert">{m[5]}</Text> : null}
+          {!ready && !timedOut ? <><Text>{t[0]}</Text><Text style={{ color: colours.muted }}>{t[27]}</Text>
             {downloading ? <>
               <View style={[styles.track, { backgroundColor: colours.line }]} accessibilityRole="progressbar"
                 accessibilityValue={{ min: 0, max: 100, now: progress }}>
@@ -201,14 +210,14 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
             {status && ['missing', 'error'].includes(status.phase)
               ? <Button primary title={t[status.phase === 'error' ? 57 : 1]}
                 onPress={() => void act(() => localDictation({ action: 'download' }))} /> : null}
-          </> : <>
+          </> : ready ? <>
             <Button primary title={t[recording ? 3 : status.enabled ? 2 : 7]}
               disabled={busy || starting || keyboardActive}
               onPress={() => { if (!status.enabled) void act(() => localDictation({ action: 'enable', enabled: true }));
                 else if (recording) void stop(); else void start() }} />
-            {recording || starting ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
+            {recording || starting || busy ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
             <Text style={{ color: colours.muted }}>{Platform.OS === 'ios' ? k.record : t[5]}</Text>
-          </>}
+          </> : null}
           {failed ? <><Text accessibilityRole="alert" style={{ color: colours.danger }}>
             {Platform.OS === 'ios' ? k.error : t[18]}</Text>
             <Button title={t[159]} onPress={() => void act(() => Linking.openSettings())} /></> : null}

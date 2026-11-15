@@ -6,7 +6,7 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 #[tauri::command]
 pub async fn desktop_dictation(
     app: AppHandle, webview: WebviewWindow,
-    action: String, audio_base64: Option<String>, enabled: Option<bool>, shortcut: Option<String>,
+    action: String, session: Option<String>, sample_count: Option<usize>, audio_base64: Option<String>, enabled: Option<bool>, shortcut: Option<String>,
 ) -> Result<Value, String> {
     crate::local_inference::require_local_inference_caller(&webview)?;
     let dictation = app.state::<crate::dictation_native::NativeDictation>().model(&app)?;
@@ -16,7 +16,15 @@ pub async fn desktop_dictation(
             "download" => dictation.download()?,
             "service" => dictation.set_service(enabled.ok_or("request")?)?,
             "token" => return Ok(json!({ "token": dictation.service_token()? })),
-            "transcribe" => return Ok(json!({ "transcript": dictation.transcribe(&audio_base64.ok_or("audio")?)? })),
+            "beginTranscription" => return Ok(json!({ "session": dictation.begin_transcription(sample_count.ok_or("audio")?)?.to_string() })),
+            "cancelTranscription" => {
+                dictation.cancel_transcription(session.ok_or("session")?.parse().map_err(|_| "session")?)?;
+                return Ok(json!({}));
+            }
+            "transcribe" => {
+                let token = session.ok_or("session")?.parse().map_err(|_| "session")?;
+                return Ok(json!({ "transcript": dictation.transcribe_session(&audio_base64.ok_or("audio")?, Some(token))? }));
+            }
             _ => return crate::dictation_native::action(&app, &action, enabled, shortcut),
         };
         serde_json::to_value(status).map_err(|_| "runtime".into())
