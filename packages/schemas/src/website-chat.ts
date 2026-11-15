@@ -23,6 +23,10 @@ export type WebsiteChatShape = z.infer<typeof WebsiteChatShapeSchema>
 export const WebsiteChatSizeSchema = z.enum(['small', 'medium', 'large'])
 export type WebsiteChatSize = z.infer<typeof WebsiteChatSizeSchema>
 
+/** Presentation groups, classified by the website's viewport width. */
+export const WebsiteChatDeviceSchema = z.enum(['mobile', 'tablet', 'desktop'])
+export type WebsiteChatDevice = z.infer<typeof WebsiteChatDeviceSchema>
+
 /** `auto` follows the visitor's system setting. */
 export const WebsiteChatThemeSchema = z.enum(['auto', 'light', 'dark'])
 export type WebsiteChatTheme = z.infer<typeof WebsiteChatThemeSchema>
@@ -49,6 +53,8 @@ export const WEBSITE_CHAT_DEFAULT_WELCOME =
   'Hi! Ask us anything. A person or our assistant will answer right here.'
 
 export const WebsiteChatAppearanceSchema = z.object({
+  /** Empty hides the chat everywhere; existing widgets stay visible on every device. */
+  devices: z.array(WebsiteChatDeviceSchema).max(3).default(['mobile', 'tablet', 'desktop']),
   position: WebsiteChatPositionSchema.default('bottom-right'),
   /** Distance from the corner, in CSS pixels. */
   offset: z.number().int().min(8).max(64).default(24),

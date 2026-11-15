@@ -33,7 +33,8 @@
       "<strong>Web sitenizde yayınlayın</strong> altında <strong>Kodu kopyala</strong>’ya basın ve satırı sitenizdeki kapanış body etiketinin hemen önüne yapıştırın."
     ],
     "after": [
-      "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer."
+      "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
+      "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır."
     ],
     "figure": {
       "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",

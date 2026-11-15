@@ -33,7 +33,8 @@
       "W sekcji <strong>Umieść na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony, tuż przed zamknięciem znacznika body."
     ],
     "after": [
-      "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients."
+      "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",
+      "W sekcji <strong>Show on</strong> wybierz telefon, tablet lub komputer. Początkowo zaznaczone są wszystkie trzy opcje; odznacz je wszystkie, aby wszędzie ukryć czat. Decyduje szerokość przeglądarki: telefon poniżej 768 px, tablet 768–1023 px, komputer od 1024 px. Podgląd wyglądu pozostaje widoczny."
     ],
     "figure": {
       "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",
