@@ -14,10 +14,20 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
     const errors = []
+    const requests = []
     let refuseDownload = false
-    await context.route('**/api/**', route => route.fulfill({
-      contentType: 'application/json', body: JSON.stringify({ data: [] }),
-    }))
+    await context.route('**/api/**', route => {
+      const path = new URL(route.request().url()).pathname
+      requests.push(path)
+      if (/\/spaces\/[^/]+$/.test(path)) return route.fulfill({ json: { data: null } })
+      if (new URL(route.request().url()).pathname.endsWith('/contents')) return route.fulfill({ json: { data: {
+        extractionId: '10000000-0000-4000-8000-000000000070', status: 'ready', error: null,
+        totalPages: null, processedPages: 0, totalSections: 1, complete: true, nextSection: null,
+        totalMatches: null, sections: [{ index: 0, page: null, start: 0, end: 200,
+          text: 'Autumn project plan\n\nA short plan for the next release.\n\nReview the draft\nShare the final plan\n\nTask Owner\nReview Alex\n\nReference image\nReady for the team.' }],
+      } } })
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: [] }) })
+    })
     await context.route('**/api/knowledge-base/pages/*/versions/*/download', route => {
       assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
       return route.fulfill(refuseDownload ? { status: 503, body: 'Unavailable' } : {
@@ -26,27 +36,38 @@ try {
       })
     })
     const page = await context.newPage()
-    page.on('pageerror', error => errors.push(String(error)))
+    page.setDefaultNavigationTimeout(120_000)
+    page.on('pageerror', error => errors.push(error.stack ?? String(error)))
+    await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?documents=1&filename=Autumn%20plan.docx`,
+      { waitUntil: 'networkidle' })
+    await page.getByTestId('readable-file-preview').waitFor().catch(async error => {
+      throw new Error(`${error.message}\n${errors.join(' | ')}\n${requests.join(' | ')}\n${await page.locator('body').innerText()}`)
+    })
+    await page.screenshot({ path: resolve(evidence, `legacy-read-${width}.png`), fullPage: true })
     await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?docx=1`, { waitUntil: 'networkidle' })
-    await page.getByText('Formatting may differ from the original.', { exact: true }).waitFor()
+    await page.getByText('Formatting may differ from the original.', { exact: true }).waitFor().catch(async error => {
+      throw new Error(`${error.message}\n${errors.join(' | ')}\n${requests.join(' | ')}\n${await page.locator('body').innerText()}`)
+    })
     const body = page.getByTestId('native-docx-body')
-    assert.equal(await body.locator('h1').textContent(), 'Autumn project plan')
+    assert.equal(await body.locator('h1').first().textContent(), 'Autumn project plan')
     assert.equal(await body.locator('li').count(), 2)
     assert.equal(await body.locator('table').count(), 1)
     assert.equal(await body.locator('img').count(), 1)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'reader fits the viewport')
     await page.screenshot({ path: resolve(evidence, `native-read-${width}.png`), fullPage: true })
     const downloadEvent = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Download original', exact: true }).click()
     const download = await downloadEvent
     assert.equal(download.suggestedFilename(), 'Autumn plan.docx', 'original filename survives the native title')
     assert.equal(await readFile(await download.path(), 'utf8'), 'synthetic immutable Word original')
-    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit document', exact: true }).click()
     const editor = body.getByRole('textbox')
     await editor.locator('p').filter({ hasText: 'A short plan' }).click()
     await page.keyboard.press('End')
     await page.keyboard.type(' Updated by the team.')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'editor fits the viewport')
     await page.screenshot({ path: resolve(evidence, `native-edit-${width}.png`), fullPage: true })
-    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByRole('button', { name: 'Save version', exact: true }).click()
     assert.match(await page.getByTestId('native-docx-saved').textContent(), /Updated by the team/)
     assert.equal(await body.locator('li').count(), 2)
     assert.equal(await body.locator('table').count(), 1)

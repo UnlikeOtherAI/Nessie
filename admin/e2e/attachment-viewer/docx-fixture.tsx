@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
-import { DocxImportNotice } from '../../src/components/features/knowledge/DocxImportNotice'
-import { RichTextContent } from '../../src/components/features/knowledge/RichTextContent'
-import { RichTextEditor } from '../../src/components/features/knowledge/RichTextEditor'
+import { PagePreview } from '../../src/components/features/knowledge/PagePreview'
+import { PageEditor } from '../../src/components/features/knowledge/PageEditor'
 
 const canvas = document.createElement('canvas')
 canvas.width = 360; canvas.height = 100
@@ -24,19 +23,14 @@ export const DocxFixture = ({ page }: { page: KnowledgePageRecord }) => {
   const imported = { ...page, title: 'Autumn project plan', kind: 'document' as const,
     metadata: { docxImport: true, docxOriginalFilename: 'Autumn plan.docx' },
     latestVersion: { ...page.latestVersion!, body } }
-  return <main className="min-h-screen bg-[color:var(--main)] px-5 py-8 text-[color:var(--tx)] sm:px-12">
-    <div className="mx-auto max-w-4xl">
-      <header className="flex items-center justify-between gap-3 border-b border-[color:var(--sep)] pb-4">
-        <h1 className="text-xl font-semibold">Autumn project plan</h1>
-        <button className="admin-button admin-button-secondary" onClick={() => setEditing(value => !value)} type="button">
-          {editing ? 'Save' : 'Edit'}
-        </button>
-      </header>
-      <DocxImportNotice page={imported} />
-      <div className="mt-6" data-testid="native-docx-body">
-        {editing ? <RichTextEditor onChange={setBody} value={body} /> : <RichTextContent canCreate={false} html={body} />}
-      </div>
-      <output className="sr-only" data-testid="native-docx-saved">{body}</output>
-    </div>
-  </main>
+  return <div className="h-screen" data-testid="native-docx-body">
+    {editing ? <PageEditor screen mode="edit" onCancel={() => setEditing(false)}
+      onSubmit={async input => { setBody(input.body ?? ''); setEditing(false) }}
+      page={imported} pages={[imported]} spaceName="Documents" /> : <PagePreview screen
+      bodyQuery={{ isError: false, isLoading: false, refetch: () => undefined }}
+      breadcrumbPages={[]} canWrite onArchive={async () => undefined} onBrowseRoot={() => undefined}
+      onEdit={() => setEditing(true)} onOpenHistory={() => undefined} onOpenBreadcrumb={() => undefined}
+      onPublish={() => undefined} page={imported} spaceName="Documents" />}
+    <output className="sr-only" data-testid="native-docx-saved">{body}</output>
+  </div>
 }
