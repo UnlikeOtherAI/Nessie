@@ -277,3 +277,19 @@ recorded shortcut, copy feedback on the row, and an icon-only sidebar below
 for Notes, Dictionary and a graded model catalogue exist but stay hidden until
 the native side offers them; see the
 [handover](2026-11-15-dictation-notes-dictionary-models-handover.md).
+
+Windows check of this pass: revision
+`baa0eefd497643b37fa72bdcd730d165486a3b57`, debug executable SHA-256
+`970a7423f9302df927ddabfd9c2a5eb61cf4da8c68a195b9f737809f0e0e7072`, on Maxis.
+The real window was driven through its WebView2 debugging port. Notes,
+Dictionary and Models stayed hidden; a pressed Ctrl+Alt+K and a Windows-key
+combination were registered by the controller and Shift+D alone was ignored;
+one press turned dictation back on; the access key was shown, hidden and
+copied, and the real model transcribed public audio through the shared address;
+real microphone capture showed the recording view, a running clock and the bar,
+and stopped on Cancel and on turning dictation off; history copy, search and
+confirmed deletion worked. Keys were injected into the web view, so physical
+global-shortcut delivery, speech insertion into another app and phone
+acceptance remain open, as before. The Mac window was type-checked and its
+bundle rendered in headless Chromium on dictator, but the Mac app was not run.
+The candidate was stopped and its launch task and copy removed.
