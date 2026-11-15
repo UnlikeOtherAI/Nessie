@@ -204,7 +204,7 @@
     "recency": "Sources from",
     "searchQuality": "Source search",
     "writingStyle": "Writing style",
-    "anyLanguage": "Any language",
+    "anyLanguage": "English only",
     "complexity": {
       "high": "High",
       "low": "Low",
@@ -267,7 +267,7 @@
     },
     "advanced": "Advanced settings",
     "chapterDepthHelp": "Controls the detail in each chapter, not how much research is done.",
-    "sourceLanguagesHelp": "Choose the languages to search in. This does not change the report language.",
+    "sourceLanguagesHelp": "English sources are always searched. Add other languages to search in as well. This does not change the report language.",
     "releaseChoice": "Let DeepWater choose: {{setting}}",
     "choiceHelp": "The planner may change your choices and will explain why.",
     "reportLength": "Report composition",

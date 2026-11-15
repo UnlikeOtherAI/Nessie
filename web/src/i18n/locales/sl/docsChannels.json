@@ -60,7 +60,8 @@
       "Pod <strong>Dohodno pošto bere kot</strong> izberite nekoga, ki ostaja v ekipi; Nessie bere poštni predal z njegovim dostopom."
     ],
     "after": [
-      "Pri e-pošti agent pripravi odgovore, oseba pa vedno pritisne Pošlji."
+      "Pri e-pošti agent pripravi odgovore, oseba pa vedno pritisne Pošlji.",
+      "V pogovornem oknu za povezavo e-pošte izberite Google, da odprete prijavo v Google brez vnosa naslova. Pri Gmailu ali prepoznanem naslovu Google Workspace tudi Nadaljuj odpre prijavo v Google."
     ]
   },
   "sms": {

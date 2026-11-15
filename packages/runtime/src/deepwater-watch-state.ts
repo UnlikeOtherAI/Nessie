@@ -61,7 +61,8 @@ const WATCHED_ATTACHED = Prisma.sql`
   AND "external_run_id" IS NOT NULL
   AND ("status" IN ('drafting', 'running', 'needs_setup') OR (
     "status" = 'cancelled' AND "delivered_at" IS NULL
-    AND ("result_json" ->> 'cancelledStatusPending' = 'true' OR (
+    AND (("result_json" ->> 'cancelledStatusPending' = 'true'
+      AND ("completed_at" IS NULL OR "completed_at" > now() - ${CONFIRM_WINDOW})) OR (
       "scope_json" ->> 'outputTier' = 'full'
       AND "result_json" ->> 'summaryCaptureFailure' IS NULL
       AND "scope_json" -> 'summary' ->> 'pageId' IS NULL

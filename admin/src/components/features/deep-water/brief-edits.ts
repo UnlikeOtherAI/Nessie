@@ -158,9 +158,10 @@ export const rebaseEdits = (previous: BriefState, next: BriefState, edits: Brief
   const before = serverSettings(previous)
   const after = serverSettings(next)
   for (const key of DEEP_WATER_BRIEF_SETTING_KEYS) {
-    if (!sameValue(before[key], after[key])) {
-      changed.push(settingLabel(key).toLocaleLowerCase())
-    }
+    if (sameValue(before[key], after[key])) continue
+    // Report length has no control of its own: it shows as Report detail.
+    const label = settingLabel(key === 'reportLength' ? 'chapterDepth' : key).toLocaleLowerCase()
+    if (!changed.includes(label)) changed.push(label)
   }
 
   const rebased: BriefEdits = {}
@@ -255,8 +256,11 @@ export const withReportDetailEdit = (
 ): BriefEdits => {
   const settings: SettingEdits = { ...edits.settings }
   const choices = reportDetailSettings(value)
+  // Back on the preset DeepWater already holds and still decides: no choice was made.
+  const unchosen = value !== null && REPORT_DETAIL_KEYS.every(key =>
+    !brief.lockedSettings.includes(key) && sameValue(serverSettings(brief)[key], choices[key]))
   for (const key of REPORT_DETAIL_KEYS) {
-    if (settingEditMatters(brief, key, choices[key])) {
+    if (!unchosen && settingEditMatters(brief, key, choices[key])) {
       ;(settings as Record<string, unknown>)[key] = choices[key]
     } else {
       delete settings[key]

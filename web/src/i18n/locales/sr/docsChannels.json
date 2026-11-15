@@ -60,7 +60,8 @@
       "Pod <strong>Čita dolazeću poštu kao</strong>, izaberite nekoga ko ostaje u timu; Nessie čita sanduče njegovim pristupom."
     ],
     "after": [
-      "Za imejl, agent priprema odgovore, a osoba uvek pritiska Pošalji."
+      "Za imejl, agent priprema odgovore, a osoba uvek pritiska Pošalji.",
+      "U dijalogu za povezivanje e-pošte izaberite Google da otvorite prijavu na Google bez unosa adrese. Za Gmail ili prepoznatu Google Workspace adresu, Nastavi takođe otvara prijavu na Google."
     ]
   },
   "sms": {
