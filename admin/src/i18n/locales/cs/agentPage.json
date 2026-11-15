@@ -136,7 +136,7 @@
     "createAgent": "Vytvořit agenta",
     "creating": "Vytváření…",
     "newAgent": "Nový agent",
-    "conversationFailed": "Agent {{name}} byl vytvořen, ale konverzaci se nepodařilo otevřít. Zkuste to znovu.",
+    "conversationFailed": "Agent {{name}} byl vytvořen, ale konverzaci se nepodařilo otevřít. Zkuste to znovu tlačítkem {{action}}.",
     "openingConversation": "Otevírání konverzace s agentem {{name}}…"
   },
   "errors": {
