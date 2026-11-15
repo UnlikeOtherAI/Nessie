@@ -674,6 +674,9 @@
     "test:billing-mode": {
       "dependsOn": ["^build"], "env": ["DATABASE_URL"], "cache": false
     },
+    "test:billing-admission": {
+      "dependsOn": ["^build"], "env": ["DATABASE_URL"], "cache": false
+    },
     "test:billing-organisation": {
       "dependsOn": ["^build"], "env": ["DATABASE_URL"], "cache": false
     },
@@ -752,6 +755,11 @@
       "env": ["DATABASE_URL", "TZ"]
     },
     "test:provider-admission": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
+    "test:billing-funding": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
       "cache": false

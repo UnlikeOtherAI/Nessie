@@ -216,6 +216,11 @@
       "navLabel": "Unduh",
       "title": "Unduh Nessie",
       "summary": "Aplikasi Nessie untuk Mac dan Windows, serta Nessie Computer, yang memungkinkan agen Anda bekerja di komputer yang Anda pilih."
+    },
+    "billingGuide": {
+      "navLabel": "Kredit dan penagihan",
+      "title": "Kredit dan penagihan",
+      "summary": "Siapkan pembayaran, undang orang, dan pulihkan akses."
     }
   }
 }
