@@ -64,7 +64,7 @@ databaseTest('an administrator creates a website chat in the selected team; a me
       const widget = WebsiteChatWidgetSchema.parse(read.json().data)
       assert.deepEqual(read.json().data, widget, 'exactly the contract, nothing more')
       assert.equal(widget.scriptUrl, 'https://api.example.test/api/widget/v1/chat.js')
-      assert.deepEqual(widget.limits, { allowedDomains: ['shop.example.com'], autoRepliesPerDay: 200, autoRepliesPaused: false })
+      assert.deepEqual(widget.limits, { allowedDomains: ['shop.example.com'], autoRepliesPerDay: 200, autoRepliesPaused: false, hiddenOnWebsites: false })
       assert.equal(widget.appearance.accent, '#0266fa')
       assert.deepEqual(widget.crmIdentity, { userId: fixture.adminId, name: 'Website admin' })
       assert.equal(widget.supportAgent, null)
@@ -216,7 +216,8 @@ databaseTest('limits move the address and the send fence; a new key retires the 
       }))
       assert.equal(limited.statusCode, 200, limited.body)
       assert.deepEqual(limited.json().data.limits,
-        { allowedDomains: ['nessie.works', '*.nessie.works'], autoRepliesPerDay: 200, autoRepliesPaused: true })
+        { allowedDomains: ['nessie.works', '*.nessie.works'], autoRepliesPerDay: 200, autoRepliesPaused: true,
+          hiddenOnWebsites: false })
       const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
       assert.equal(endpoint.address, 'nessie.works', 'the first allowed domain is the channel’s address')
       assert.equal((await fixture.prisma.commsConversation.findUniqueOrThrow({ where: { id: conversation.id } }))

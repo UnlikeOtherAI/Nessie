@@ -90,7 +90,8 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
   const refused = refusedHost !== null && !draft.limits.allowedDomains.includes(refusedHost)
   const noFolders = responder !== null && draft.answerSources.length === 0
   // What needs a person's attention wins over "all is well", and names the step that fixes it.
-  const status = draft.limits.autoRepliesPaused ? { text: t('page.status.paused'), tone: 'warning' as const }
+  const status = draft.limits.hiddenOnWebsites ? { text: t('page.status.hidden'), tone: 'warning' as const }
+    : draft.limits.autoRepliesPaused ? { text: t('page.status.paused'), tone: 'warning' as const }
     : refused && domain ? { text: t('page.status.refused', { domain }), tone: 'warning' as const }
     : noFolders && live && domain ? { text: t('page.status.noFolders', { domain }), tone: 'warning' as const }
     : live && domain ? { text: t('page.status.live', { domain }), tone: 'success' as const }

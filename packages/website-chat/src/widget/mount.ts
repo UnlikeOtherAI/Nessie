@@ -16,6 +16,9 @@ import { applyAppearance, createShell, renderBubble } from './render-shell.js'
 import { renderTimeline } from './render-timeline.js'
 import { initialState, reduce, type WidgetAction, type WidgetState } from './state.js'
 
+/** The API's refusal once the team has turned the chat off on every website. */
+const WIDGET_TURNED_OFF = 'WIDGET_TURNED_OFF'
+
 /*
  * The widget: one state, one reducer, one shell, and a panel whose parts
  * are shown by state. The transport is whatever the caller passes — the
@@ -43,7 +46,21 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
   let visible = false
   let resumeStarted = false
 
-  const emit = (event: WebsiteChatWidgetEvent): void => options.onEvent?.(event)
+  const destroy = (): void => {
+    destroyed = true
+    doc.defaultView?.removeEventListener('resize', syncDeviceVisibility)
+    observer.disconnect()
+    poller.stop()
+    shell.host.remove()
+  }
+
+  // The team turned the chat off after this page loaded: any refused request takes the bubble down.
+  const emit = (event: WebsiteChatWidgetEvent): void => {
+    if (event.type === 'error' && event.detail instanceof Error && event.detail.message === WIDGET_TURNED_OFF) {
+      destroy()
+    }
+    options.onEvent?.(event)
+  }
 
   const sync = (previous: WidgetState | null): void => {
     if (!view) return
@@ -357,12 +374,6 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       dispatch({ type: 'replace', state: previewState(preview, ctx.config.availability, Date.now()) })
       watch()
     },
-    destroy: () => {
-      destroyed = true
-      doc.defaultView?.removeEventListener('resize', syncDeviceVisibility)
-      poller.stop()
-      observer.disconnect()
-      shell.host.remove()
-    },
+    destroy,
   }
 }

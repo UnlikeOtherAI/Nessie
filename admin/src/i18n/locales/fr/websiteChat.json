@@ -9,7 +9,8 @@
       "paused": "Réponses automatiques en pause · réactivez-les à l'étape 4",
       "removed": "Retiré",
       "refused": "En ligne sur {{domain}} · un site a été refusé (étape 4)",
-      "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)"
+      "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)",
+      "hidden": "Désactivé · affiché sur aucun site (étape 5)"
     },
     "removedBody": "Ce chat de site a été retiré. Ses conversations restent dans la boîte de réception.",
     "openInbox": "Ouvrir la boîte de réception",
@@ -206,7 +207,10 @@
     "rotateTitle": "Obtenir une nouvelle clé ?",
     "rotateBody": "Les pages avec l’ancien extrait n’affichent plus le chat tant que vous ne les mettez pas à jour.",
     "rotateConfirm": "Obtenir une nouvelle clé",
-    "rotateError": "Impossible de créer une nouvelle clé. Réessayez."
+    "rotateError": "Impossible de créer une nouvelle clé. Réessayez.",
+    "shown": "Afficher sur votre site",
+    "shownHelp": "Désactivez-le pour retirer la bulle de tous les sites en quelques minutes. Les conversations restent dans la boîte de réception.",
+    "shownOffHelp": "Désactivé : aucun site n’affiche la bulle. Les pages chargées maintenant n’affichent rien, et une page ouverte la perd au prochain échange avec Nessie. Réactivez-le pour la rétablir."
   },
   "remove": {
     "action": "Retirer le chat du site",

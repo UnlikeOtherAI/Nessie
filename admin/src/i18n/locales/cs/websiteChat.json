@@ -9,7 +9,8 @@
       "paused": "Automatické odpovědi pozastaveny · zapněte je znovu v kroku 4",
       "removed": "Odebráno",
       "refused": "Živě na {{domain}} · jeden web byl odmítnut (krok 4)",
-      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)"
+      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)",
+      "hidden": "Vypnuto · nezobrazuje se na žádném webu (krok 5)"
     },
     "removedBody": "Tento webový chat byl odebrán. Jeho konverzace zůstávají ve Schránce.",
     "openInbox": "Otevřít Schránku",
@@ -206,7 +207,10 @@
     "rotateTitle": "Získat nový klíč?",
     "rotateBody": "Stránky se starým kódem přestanou chat zobrazovat, dokud je neaktualizujete.",
     "rotateConfirm": "Získat nový klíč",
-    "rotateError": "Nový klíč se nepodařilo vytvořit. Zkuste to znovu."
+    "rotateError": "Nový klíč se nepodařilo vytvořit. Zkuste to znovu.",
+    "shown": "Zobrazit na webu",
+    "shownHelp": "Vypnutím bublinu během několika minut stáhnete ze všech webů. Konverzace zůstanou v Inboxu.",
+    "shownOffHelp": "Vypnuto: bublinu nezobrazuje žádný web. Nově načtené stránky ji neukážou a otevřená stránka ji ztratí, jakmile se příště ozve serveru. Zapnutím ji vrátíte."
   },
   "remove": {
     "action": "Odebrat webový chat",
