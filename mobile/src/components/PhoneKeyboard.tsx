@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, KeyboardAvoidingView, Linking, Modal, PermissionsAndroid, Platform, ScrollView, StyleSheet,
   TextInput, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
 import { transcribeLocalDictation, localDictation } from '../lib/local-dictation'
@@ -140,7 +140,8 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
   const validText = transport.accepts(draft)
   const dismiss = () => { invalidate(); void capture.cancel().catch(() => undefined); close() }
   const recording = phase === 'recording'
-  return <Modal animationType="slide" onRequestClose={dismiss}>
+  // A modal is its own native window, so it measures its own safe area.
+  return <Modal animationType="slide" onRequestClose={dismiss}><SafeAreaProvider>
     <SafeAreaView style={[styles.flex, { backgroundColor: colours.background }]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}><Text style={[styles.title, styles.flex]}>{t.title}</Text>
@@ -178,7 +179,7 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
         </View> : null}
       </KeyboardAvoidingView>
     </SafeAreaView>
-  </Modal>
+  </SafeAreaProvider></Modal>
 }
 const styles = StyleSheet.create({
   flex: { flex: 1 },

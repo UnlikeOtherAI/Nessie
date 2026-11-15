@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Linking, Modal, StyleSheet, TextInput, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { computerLink, type FoundComputer } from '../../modules/nessie-phone-keyboard'
 import { normaliseFingerprint, parsePairingLink, shortFingerprint, validManualCode,
@@ -27,7 +27,7 @@ export const PairingScanner = ({ t, onCode, close }: {
     onCode(parsed)
   }
   const blocked = permission !== null && !permission.granted && !permission.canAskAgain
-  return <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+  return <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={close}><SafeAreaProvider>
     <SafeAreaView style={[styles.flex, { backgroundColor: colours.background }]}>
       <View style={styles.header}><Text style={[styles.title, styles.flex]}>{t.scan}</Text>
         <Button title={t.cancel} onPress={close} /></View>
@@ -41,7 +41,7 @@ export const PairingScanner = ({ t, onCode, close }: {
         {invalid ? <Text accessibilityRole="alert" style={{ color: colours.danger }}>{t.scanInvalid}</Text> : null}
       </View>
     </SafeAreaView>
-  </Modal>
+  </SafeAreaProvider></Modal>
 }
 
 type Search = { denied: boolean; computers: FoundComputer[] }

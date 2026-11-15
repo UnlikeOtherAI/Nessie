@@ -167,6 +167,36 @@ reconnect, remove the phone on the computer (expect the pair-again message),
 deny local network access and recover, and present a different certificate on
 the same address (expect nothing sent).
 
+### iPhone LAN verification, 15 November 2026
+
+Branch `t3/dictation-iphone-kvm`. Edits and Apple builds on **dictator**;
+mobile typecheck, ESLint and the 252 mobile unit tests (including
+`computer-link.test.ts`), plus the standalone `@nessie/dictation-mobile`
+typecheck, passed on Maxis C: (`pnpm install --frozen-lockfile`, then Turbo).
+
+- The standalone Release app (`native/dictation-mobile`, prebuild then
+  `xcodebuild` with `IPHONEOS_DEPLOYMENT_TARGET=16.4`) built for the reused
+  Fermentea iPhone 16 Pro Max / iOS 26.5 simulator, with no Swift warnings in
+  `NessieComputerLink`. That app now follows the system appearance
+  (`userInterfaceStyle: 'automatic'`), so the dictation screens render dark.
+- Contract stub on the Mac: Node HTTPS with a fresh self-signed certificate and
+  `dns-sd -R` advertising `_nessie-dictation._tcp` with the v1 TXT record.
+  No tap automation was available, so a temporary, uncommitted harness opened
+  the screen and pressed the controls in code. Observed against the stub: QR-link
+  pairing (`POST /v1/pair` with the one-time secret, pinned to the certificate),
+  `/v1/type` and `/v1/key enter`; reconnect from the Keychain pairing found by
+  mDNS (`GET /v1/hello`); after the stub dropped every device, the 401 showed
+  "The computer removed this phone"; manual pairing listed **Stub Mac** from
+  Bonjour, showed `43C2 7DF3 C7B2 73B5` (the stub's real first 16 digits),
+  sent no HTTP request during the fingerprint probe, and paired with the
+  6-digit code.
+- Not verified: real taps, hold-to-talk, recognition (the simulator reports
+  the model requirements are not met), camera QR scanning, local-network
+  permission prompts and denial, an IP change, a different certificate on the
+  same address, a physical iPhone, the real Mac/Windows receiver and the main
+  Nessie app build. Android was typechecked and linted only after the shared
+  screen refactor; it was not rebuilt or run.
+
 ## Integration boundaries
 
 New native code is isolated in `mobile/modules/nessie-phone-keyboard` (Android

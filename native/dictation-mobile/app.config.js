@@ -1,6 +1,6 @@
 module.exports = {
   name: 'Nessie Dictation', slug: 'nessie-dictation', version: '0.1.0', scheme: 'nessie-dictation',
-  icon: '../../mobile/assets/icon.png',
+  icon: '../../mobile/assets/icon.png', userInterfaceStyle: 'automatic',
   ios: { bundleIdentifier: 'com.unlikeotherai.dictation', appleTeamId: '23B7GTLBN7', supportsTablet: true,
     infoPlist: { NSMicrophoneUsageDescription: 'Nessie Dictation transcribes English on this device.',
       NSLocalNetworkUsageDescription: 'Nessie Dictation finds the computers you pair it with on your local network, so it can type your dictation on them.',
