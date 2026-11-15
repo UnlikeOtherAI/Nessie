@@ -9,10 +9,10 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
 const { chromium } = createRequire(path.join(root, 'admin/package.json'))('playwright-core')
 const base = path.join(root, 'native/dictation/ui')
-const files = await Promise.all(['index.html', 'app.css', 'app.js', 'library.js', 'strings.json']
+const files = await Promise.all(['index.html', 'app.css', 'app.js', 'library.js', 'strings.json', 'phone.js']
   .map(name => readFile(path.join(base, name), 'utf8')))
 const html = files[0].replace('__NESSIE_DICTATION_STYLE__', () => files[1])
-  .replace('__NESSIE_DICTATION_SCRIPT__', () => files[2] + '\n' + files[3])
+  .replace('__NESSIE_DICTATION_SCRIPT__', () => files[2] + '\n' + files[3] + '\n' + files[5])
   .replace('__NESSIE_DICTATION_STRINGS__', () => files[4])
 const output = process.env.DICTATION_EVIDENCE_DIR ?? path.join(homedir(), '.nessie/testing/local-dictation/native-redesign')
 await mkdir(output, { recursive: true })
@@ -27,7 +27,8 @@ try {
     await page.addInitScript(() => {
       window.fixture = {
         status: { phase: 'missing', enabled: false, totalBytes: 731357568, downloadedBytes: 0 },
-        settings: { shortcut: 'Control+Shift+Space', retainHistory: true, features: ['notes', 'dictionary', 'models'], languages: ['en', 'cs'] },
+        settings: { shortcut: 'Control+Shift+Space', retainHistory: true, features: ['notes', 'dictionary', 'models', 'phone'], languages: ['en', 'cs'],
+          phone: { enabled: false, running: false, error: null, port: null, advertised: false, fingerprint: null, pairing: false, devices: [] } },
         history: [], notes: [], dictionary: [],
         // Illustrative marks for layout only.
         models: [
@@ -63,6 +64,18 @@ try {
         if (action === 'cancel') f.settings.recording = false
         if (action === 'service') f.status.serviceUrl = args.enabled ? 'http://127.0.0.1:17861/v1/audio/transcriptions' : null
         if (action === 'token') return { token: 'fixture-key-not-a-credential' }
+        if (action === 'serviceKey') f.keyRenewed = true
+        const phone = f.settings.phone
+        if (action === 'phoneKeyboard') Object.assign(phone, { enabled: args.enabled, running: args.enabled, advertised: args.enabled,
+          port: args.enabled ? 17862 : null, fingerprint: args.enabled ? '3F2A 91C4 0B7E D5A8' : null })
+        if (action === 'phonePair') {
+          phone.pairing = true
+          // A fixed illustrative pattern, not a scannable code.
+          const path = Array.from({ length: 21 * 21 }, (_, i) => (i * 7 + (i % 21)) % 3 ? '' : `M${i % 21} ${Math.floor(i / 21)}h1v1h-1z`).join('')
+          return { code: '482913', qr: { size: 21, path }, fingerprint: '3F2A 91C4 0B7E D5A8', host: '192.168.1.20', port: 17862, expiresIn: 120 }
+        }
+        if (action === 'phonePairCancel') phone.pairing = false
+        if (action === 'phoneRemove') phone.devices = phone.devices.filter(row => row.id !== payload.id)
         if (action === 'copy') {
           if (f.failCopy) throw Error('clipboard')
           f.copied = args.text
@@ -185,7 +198,37 @@ try {
     await page.getByText('fixture-key-not-a-credential', { exact: true }).waitFor()
     await page.locator('#copyToken').click()
     await page.waitForFunction(() => window.fixture.copied === 'fixture-key-not-a-credential')
+    await page.locator('#serviceKey').click()
+    await page.waitForFunction(() => window.fixture.keyRenewed === true)
+    assert.equal(await page.locator('#token').textContent(), '')
+    await shot('native-other-apps-fixture')
+
+    // Phone as keyboard: turn on, pair with the code, see the phone, remove it.
+    await page.locator('#phoneTab').click()
+    assert.equal(await page.locator('#phoneOn').isVisible(), false)
+    await page.locator('#phoneEnabled').check()
+    await page.locator('#phonePair').waitFor({ state: 'visible' })
+    await page.locator('#phonePair').click()
+    await page.locator('#pairing').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('#pairingCode').textContent(), '482 913')
+    assert.equal(await page.locator('#pairingFingerprint').textContent(), '3F2A 91C4 0B7E D5A8')
+    assert.equal(await page.locator('#pairingQr path').count(), 1)
+    await shot('native-phone-pairing-fixture')
+    await page.evaluate(() => {
+      Object.assign(window.fixture.settings.phone, { pairing: false, devices: [{ id: 1, createdAt: 1794564600, name: 'Ondrej’s iPhone' }] })
+      window.fixtureUpdated()
+    })
+    await page.locator('#pairing').waitFor({ state: 'hidden' })
+    await page.getByText('Ondrej’s iPhone', { exact: true }).waitFor()
+    await page.locator('#toast').waitFor({ state: 'visible' })
+    await page.locator('#phoneDevices button').click()
+    await page.locator('#deleteConfirm').click()
+    await page.waitForFunction(() => window.fixture.settings.phone.devices.length === 0)
+    await page.locator('#phoneNoDevices').waitFor({ state: 'visible' })
+    await page.locator('#phonePair').click()
+    await page.locator('#pairing').waitFor({ state: 'visible' })
     await page.locator('#generalTab').click()
+    await page.waitForFunction(() => window.fixture.settings.phone.pairing === false)
     assert.equal(await page.locator('#token').textContent(), '')
 
     // Notes: record, stop, open, rename, delete.

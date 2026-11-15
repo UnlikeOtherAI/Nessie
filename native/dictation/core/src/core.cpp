@@ -20,7 +20,7 @@ nd_core *nd_open(const char *path, int readonly) {
         Statement version(c->db, "PRAGMA user_version");
         if (sqlite3_step(version.value) != SQLITE_ROW) throw std::runtime_error("schema");
         int number = sqlite3_column_int(version.value, 0);
-        if (number > 5 || (readonly && number != 5)) throw std::runtime_error("schema");
+        if (number > 6 || (readonly && number != 6)) throw std::runtime_error("schema");
         if (!readonly && number == 0) {
             execute(c->db,
                 "CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);"
@@ -53,6 +53,17 @@ nd_core *nd_open(const char *path, int readonly) {
         if (!readonly && number < 5) {
             execute(c->db, "CREATE TABLE model_pins(id TEXT PRIMARY KEY, descriptor TEXT NOT NULL); PRAGMA user_version=5;");
         }
+        if (!readonly && number < 6) {
+            // The loopback API is on by default; the LAN phone keyboard waits for an explicit choice.
+            // Paired phones are stored only as SHA-256 digests of their bearer tokens.
+            execute(c->db,
+                "INSERT INTO settings VALUES('localApi','1'),('phoneKeyboard','0'),"
+                " ('machineId',lower(hex(randomblob(16))));"
+                "CREATE TABLE paired_devices(id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                " created_at INTEGER NOT NULL DEFAULT (unixepoch()), name TEXT NOT NULL,"
+                " token_hash TEXT NOT NULL UNIQUE);"
+                "PRAGMA user_version=6;");
+        }
         if (!readonly) execute(c->db, "COMMIT");
         return c;
     } catch (...) { nd_close(c); return nullptr; }
@@ -77,7 +88,10 @@ char *nd_settings(nd_core *c) {
             + ",\"retainHistory\":" + (setting(c, "history") == "1" ? "true" : "false")
             + ",\"shortcut\":" + quote(setting(c, "shortcut"))
             + ",\"activeModel\":" + quote(setting(c, "activeModel"))
-            + ",\"languages\":" + setting(c, "languages") + "}");
+            + ",\"languages\":" + setting(c, "languages")
+            + ",\"localApi\":" + (setting(c, "localApi") == "1" ? "true" : "false")
+            + ",\"phoneKeyboard\":" + (setting(c, "phoneKeyboard") == "1" ? "true" : "false")
+            + ",\"machineId\":" + quote(setting(c, "machineId")) + "}");
     });
     return result;
 }

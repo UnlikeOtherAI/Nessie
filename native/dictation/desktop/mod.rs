@@ -6,6 +6,7 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 mod monitor;
 mod notes;
+mod sharing;
 mod window;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 pub use window::{protocol, show};
@@ -90,6 +91,9 @@ pub fn configure(app: &AppHandle, binding: &str) -> Result<(), String> {
 }
 pub fn initialize(app: &AppHandle) {
     monitor::start(app.clone());
+    if let Ok(model) = app.state::<NativeDictation>().model(app) {
+        sharing::start(app, &model);
+    }
     let result = app
         .state::<NativeDictation>()
         .model(app)
@@ -219,7 +223,8 @@ pub fn action(
         }
         "settings" => {
             let mut value = model.settings()?;
-            value["features"] = json!(["notes", "dictionary", "models"]);
+            value["features"] = json!(["notes", "dictionary", "models", "phone"]);
+            value["phone"] = model.phone_status()?;
             value["note"] = state
                 .note
                 .lock()
@@ -272,11 +277,10 @@ pub fn action(
     }
 }
 fn notify_mutation(action: &str, notify: impl FnOnce()) {
-    if matches!(
+    if sharing::MUTATIONS.contains(&action) || matches!(
         action,
         "download"
             | "enable"
-            | "service"
             | "languages"
             | "modelDownload"
             | "modelUse"
@@ -330,9 +334,6 @@ pub async fn dictation_local(
         let result = match action.as_str() {
             "status" => serde_json::to_value(model.status()).map_err(|_| "runtime".into()),
             "download" => serde_json::to_value(model.download()?).map_err(|_| "runtime".into()),
-            "service" => serde_json::to_value(model.set_service(enabled.ok_or("request")?)?)
-                .map_err(|_| "runtime".into()),
-            "token" => Ok(json!({ "token": model.service_token()? })),
             "copy" => {
                 let text = text.ok_or("request")?;
                 if text.len() > 65536 {
@@ -372,7 +373,8 @@ pub async fn dictation_local(
                     .map_err(|_| "runtime")? = enabled.ok_or("request")?;
                 Ok(json!({}))
             }
-            _ => self::action(&app, &action, enabled, shortcut),
+            _ => sharing::action(&model, &action, enabled, payload.as_ref())
+                .unwrap_or_else(|| self::action(&app, &action, enabled, shortcut)),
         };
         // A refresh reads these same commands. Publishing a change on a read
         // recursively refreshes every window and fills the Windows message queue.
@@ -400,6 +402,7 @@ mod tests {
             "dictionary",
             "token",
             "copy",
+            "phone",
         ] {
             notify_mutation(action, || events += 1);
         }
@@ -411,10 +414,12 @@ mod tests {
             "noteStop",
             "modelUse",
             "enable",
+            "service",
+            "phonePair",
         ] {
             notify_mutation(action, || events += 1);
         }
-        assert_eq!(events, 6);
+        assert_eq!(events, 8);
     }
     #[test]
     fn shortcut_failure_survives_until_the_next_activation() {

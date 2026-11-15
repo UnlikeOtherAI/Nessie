@@ -1,4 +1,4 @@
-// Shell, dictation home and settings. library.js (Notes, Dictionary) follows in the same bundle.
+// Shell, dictation home and settings. library.js (Notes, Dictionary) and phone.js follow in the same bundle.
 const language = navigator.language.split('-')[0];
 const t = translations[language] || translations.en;
 const el = id => document.getElementById(id);
@@ -24,7 +24,8 @@ let page = 'home', tab = 'general', last = { s: {}, p: {} }, lastHistory = '', l
 let toastTimer, actionError = '', busy = false, generation = 0, retain = true, confirmRun = null;
 let clockBase = null, clockNote = false;
 const actionControls = ['download', 'record', 'turnOn', 'cancel', 'enabled', 'retain', 'shortcutChange', 'clear',
-  'deleteConfirm', 'service', 'reveal', 'copyAddress', 'copyToken', 'barStop', 'barCancel',
+  'deleteConfirm', 'service', 'serviceKey', 'reveal', 'copyAddress', 'copyToken', 'barStop', 'barCancel',
+  'phoneEnabled', 'phonePair', 'pairingCancel',
   'noteStart', 'noteStop', 'noteDiscard', 'noteDelete', 'wordSave', 'changeModel', 'otherModels', 'languageAdd'];
 const keyNames = Object.fromEntries(Object.entries({ control: ['⌃', 'Ctrl'], ctrl: ['⌃', 'Ctrl'],
   alt: ['⌥', 'Alt'], option: ['⌥', 'Alt'], shift: ['⇧', 'Shift'], command: ['⌘', 'Win'], cmd: ['⌘', 'Win'],
@@ -72,8 +73,8 @@ function failure(action, reason) {
   if (action.startsWith('note')) return t[121];
   if (action.startsWith('model')) return t[142];
   if (action === 'languages') return t[150];
-  return t[{ download: 56, enable: 61, retainHistory: 61, service: 66,
-    token: 67, clearHistory: 68, record: 65, cancel: 65 }[action] ?? 62];
+  return t[{ download: 56, enable: 61, retainHistory: 61, service: 66, serviceKey: 185, phoneKeyboard: 180,
+    phonePair: 181, phoneRemove: 182, token: 67, clearHistory: 68, record: 65, cancel: 65 }[action] ?? 62];
 }
 const pages = ['home', 'notes', 'dictionary', 'settings'];
 function showPage(name) {
@@ -84,14 +85,15 @@ function showPage(name) {
     if (id === name) el(id + 'Nav').setAttribute('aria-current', 'page');
     else el(id + 'Nav').removeAttribute('aria-current');
   }
-  if (name !== 'settings') { el('token').textContent = ''; capture(false); }
+  if (name !== 'settings') { el('token').textContent = ''; capture(false); for (const left of tabLeft) left(null); }
   if (name !== 'notes') showNote(null);
   el('main').scrollTop = 0;
   refresh().catch(() => {});
 }
-const tabs = ['general', 'models', 'privacy', 'sharing'];
+const tabs = ['general', 'models', 'privacy', 'sharing', 'phone'], tabLeft = [];
 function showTab(name) {
   tab = name;
+  for (const left of tabLeft) left(name);
   for (const id of tabs) {
     el(id + 'Panel').hidden = id !== name;
     el(id + 'Tab').setAttribute('aria-selected', String(id === name));
@@ -130,7 +132,7 @@ async function act(action, args = {}) {
   for (const id of actionControls) el(id).disabled = true;
   el('toast').hidden = true;
   let succeeded = false;
-  try { await invoke(action, args); succeeded = true; }
+  try { succeeded = await invoke(action, args) ?? true; }
   catch (reason) { actionError = failure(action, reason); }
   finally {
     busy = false;
@@ -167,7 +169,8 @@ el('turnOn').onclick = () => act('enable', { enabled: true });
 el('enabled').onchange = () => act('enable', { enabled: el('enabled').checked });
 el('retain').onchange = () => act('retainHistory', { enabled: el('retain').checked });
 el('clear').onclick = () => confirmDelete(69, 70, 71, () => act('clearHistory'));
-el('service').onclick = () => { el('token').textContent = ''; return act('service', { enabled: !serviceOn }); };
+el('service').onchange = () => { el('token').textContent = ''; return act('service', { enabled: el('service').checked }); };
+el('serviceKey').onclick = async () => { el('token').textContent = ''; if (await act('serviceKey')) toast(186); };
 el('copyAddress').onclick = () => copy(el('endpoint').textContent);
 async function accessKey() {
   const epoch = generation;
@@ -328,9 +331,8 @@ async function refresh() {
   el('dictateHint').textContent = !s.enabled ? t[54] : note ? t[122] : '';
   el('dictateHint').hidden = !el('dictateHint').textContent;
   serviceOn = !!s.serviceUrl;
-  el('service').textContent = t[serviceOn ? 24 : 23];
-  el('service').className = serviceOn ? '' : 'primary';
-  el('service').disabled = !s.enabled || busy;
+  el('service').checked = serviceOn;
+  el('service').disabled = busy;
   el('sharingStatus').textContent = t[serviceOn ? 52 : 53];
   el('connection').hidden = !serviceOn;
   el('endpoint').textContent = s.serviceUrl || '';
@@ -358,6 +360,7 @@ async function refresh() {
     history = h; retain = p.retainHistory; lastHistory = historyKey; renderHistory();
   }
   renderLibrary(s, p, extra);
+  renderPhone(p);
 }
 const reportRefresh = () => { refresh().catch(() => error(t[62])); };
 const events = window.__TAURI__.event;

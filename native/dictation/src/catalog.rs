@@ -282,8 +282,6 @@ impl Dictation {
         if selected {
             engine.take();
             self.with_core(|c| c.unready())?;
-            inner.service = None;
-            inner.status.service_url = None;
             inner.status.enabled = false;
             inner.status.phase = "missing".into();
             inner.status.downloaded_bytes = 0;
