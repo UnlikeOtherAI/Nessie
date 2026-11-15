@@ -53,7 +53,6 @@ export const BillingPage = () => {
   // region comes first, under an alert saying why until it is chosen.
   const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: canManage })
   const regionFirst = regionIntent.value === 'unset'
-  const newOrganisation = regionFirst || regionIntent.value === 'created'
   const regionView = useBillingRegion({ enabled: canManage }).data
   const regionSection = !regionView?.region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
     ? <Notice padding="lg" role="alert" tone="warning">
