@@ -43,8 +43,9 @@ const undiscoverable = (email) => ({
   },
 })
 
-export const createOnboardingFixtures = () => {
+export const createOnboardingFixtures = ({ google = false, failGoogleStart = false } = {}) => {
   const connectAttempts = []
+  const oauthAttempts = []
   const unhandled = []
   /** Verdicts to serve, in order; the last one is reused if attempts run on. */
   let script = []
@@ -63,6 +64,8 @@ export const createOnboardingFixtures = () => {
   }
 
   const empty = (pathname, method) => {
+    if (pathname === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
     if (pathname === '/api/channels' || pathname === '/api/projects') return []
     if (pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
@@ -105,10 +108,9 @@ export const createOnboardingFixtures = () => {
     if (pathname === '/api/voice/capability') return json({ available: false })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
     if (pathname === '/api/comms/providers') {
-      // Neither OAuth route is registered on this server, so the address is the
-      // only way through — which is the path this suite is about.
+      // Password journeys have no OAuth registration; Google journeys opt in.
       return json({ providers: [
-        { available: false, provider: 'google' },
+        { available: google, provider: 'google' },
         { available: false, provider: 'microsoft' },
       ] })
     }
@@ -119,7 +121,24 @@ export const createOnboardingFixtures = () => {
 
     if (pathname === '/api/mailbox-connections/discover') {
       const body = JSON.parse(request.postData() ?? '{}')
+      if (google) return json({
+        ...undiscoverable(body.email),
+        authentication: { available: true, strategy: 'oauth2', unavailableReason: null },
+        preferredConnector: { available: true, type: 'gmail_api', unavailableReason: null },
+        provider: 'google',
+        ui: { providerIcon: 'google', providerName: 'Google', requiresAdvancedSettings: false,
+          requiresManualSettings: false, requiresProviderConfirmation: false },
+      })
       return json(undiscoverable(body.email ?? 'person@example.com'))
+    }
+
+    if (pathname === '/api/comms/connections/google/start') {
+      oauthAttempts.push(JSON.parse(request.postData() ?? '{}'))
+      if (failGoogleStart && oauthAttempts.length === 1) return route.fulfill({
+        status: 503, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'SERVICE_UNAVAILABLE', message: 'Try again.' } }),
+      })
+      return json({ authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth?fixture=mailbox' })
     }
 
     if (pathname === '/api/mailbox-connections' && method === 'POST') {
@@ -178,6 +197,7 @@ export const createOnboardingFixtures = () => {
 
   return {
     connectAttempts,
+    oauthAttempts,
     ids,
     respond,
     /** Queue the verdicts each successive connect attempt should receive. */

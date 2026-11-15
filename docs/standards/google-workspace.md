@@ -54,9 +54,15 @@ file is the rule**.
   Calendar, Meet and Contacts. **Grant all permissions** requests every capability
   in the shared Google catalog; **Grant selected permissions** requests only
   the checked capabilities. The provider must be available before either can start.
-  Connected accounts, mailbox onboarding, the Google Workspace integration and
-  in-chat Google connection/scope cards link here instead of hosting separate
-  Google consent forms. Google OAuth returns through the existing callback and
+  The Google Workspace integration and in-chat Google connection/scope cards
+  link here instead of hosting separate Google consent forms. In **Connect email**,
+  the **Google** button starts OAuth immediately, without an address or another
+  permission picker, using the shared authorization facade and requesting only
+  Gmail capabilities. Continuing with a server-detected Gmail or Google Workspace
+  address does the same, with a login hint. Both personal and team email doorways
+  support this; the existing OAuth endpoint binds the connection to the caller
+  and selected team, and agent access still requires its separate grant.
+  Google OAuth returns through the existing callback and
   lands here with its consumed success/error notice.
   Native grant and reauthorization controls use the existing connector-authorization
   bridge to open consent in the system browser. They never navigate the persistent

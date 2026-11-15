@@ -149,7 +149,7 @@ const applyAnswer = async (
     if (outcome.applied && outcome.changed) announce.run(outcome.run)
     return outcome
   })
-  if (outcome.applied && outcome.ledgerTerminal) {
+  if (outcome.applied && (outcome.ledgerTerminal || outcome.run.cancelledStatusPending)) {
     // The transaction may have renewed the requester's identity. Read that
     // committed capture before importing summary bytes or delivering the result.
     const run = await readDeepWaterBriefRun(deps.prisma, payload)

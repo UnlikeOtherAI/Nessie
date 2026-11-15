@@ -80,7 +80,7 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
             emailInput.current?.focus({ preventScroll: true })
           }}
           onProvider={(entry) => {
-            if (scope === 'user') {
+            if (entry === 'google' || scope === 'user') {
               void beginOAuth(entry, form.address.trim())
               return
             }

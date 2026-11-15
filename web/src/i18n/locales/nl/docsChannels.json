@@ -60,7 +60,8 @@
       "Kies onder <strong>Leest inkomende post als</strong> iemand die in het team blijft; Nessie leest de postbus met zijn toegang."
     ],
     "after": [
-      "Bij e-mail stelt een agent antwoorden op, en drukt altijd een persoon op Verzenden."
+      "Bij e-mail stelt een agent antwoorden op, en drukt altijd een persoon op Verzenden.",
+      "Kies bij E-mail verbinden voor Google om de Google-aanmelding te openen zonder een adres in te voeren. Bij Gmail of een herkend Google Workspace-adres opent Doorgaan ook de Google-aanmelding."
     ]
   },
   "sms": {

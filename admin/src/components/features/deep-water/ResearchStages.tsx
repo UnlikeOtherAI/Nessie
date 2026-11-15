@@ -22,14 +22,14 @@ export const ResearchStages = ({ stages }: { stages: ResearchStage[] }) => (
         data-state={stage.state}
         key={stage.id}
       >
-        <span aria-hidden="true" className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : stage.state === 'failed' ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--accent)]'}>
+        <span aria-hidden="true" className={stage.state === 'pending' || stage.state === 'skipped' || stage.state === 'stopped' ? 'text-[color:var(--tx3)]' : stage.state === 'failed' ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--accent)]'}>
           {stage.state === 'completed' ? <Icon name="check" /> : stage.state === 'active' ? (
             <Icon className="animate-spin motion-reduce:animate-none" name="loader" />
           ) : <Icon name={stage.state === 'failed' || stage.state === 'stopped' ? 'circleAlert' : 'clock'} />}
         </span>
-        <span className={stage.state === 'pending' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
+        <span className={stage.state === 'pending' || stage.state === 'skipped' ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]'}>
           {stage.label}
-          <span className="ml-2 text-xs text-[color:var(--tx3)]">: {stage.stateLabel}</span>
+          <span className="ml-2 text-xs text-[color:var(--tx3)]"><span className="sr-only">: </span>{stage.stateLabel}</span>
         </span>
         {stage.action ? <span className="ml-auto">{stage.action}</span> : null}
       </li>
