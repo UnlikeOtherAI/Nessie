@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Pay for seats and usage before work starts",
+  "changes": [
+    "New organisations use the regular plan. The original members have a 14-day seat allowance; adding someone requires payment for all seats before the invitation is sent.",
+    "Paid AI and other consumables require prepaid credit. Invitations remain held until their seat payment is confirmed.",
+    "Access warnings appear in a dialog and a persistent banner. Organisation billing managers can open payment recovery; other members see a neutral contact-administrator message."
+  ]
+}

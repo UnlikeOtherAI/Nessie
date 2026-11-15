@@ -14,7 +14,7 @@ const states = [
   { name: 'transition', manager: true, allowed: true, status: 'transition', reason: 'setup_required',
     message: 'Your current members have a 14-day seat allowance.' },
   { name: 'renewal', manager: true, allowed: true, status: 'renewal_grace', reason: 'card_expired',
-    message: 'The card on file has expired.' },
+    message: 'The card used for the seat renewal had expired.' },
   { name: 'held', manager: true, allowed: false, status: 'payment_required', reason: 'payment_required',
     message: 'Seat access is paused until payment is confirmed.' },
   { name: 'credits', manager: true, allowed: true, status: 'paid', reason: null,
@@ -78,7 +78,7 @@ try {
         unavailable = false; recovered = true
         await dialog.getByRole('button', { name: 'Check again', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })
-        await page.locator('main').first().waitFor()
+        await page.locator('#admin-shell-main').waitFor()
         assert.equal(writes, 0, 'A notice, retry or reload never submits a payment')
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${state.name}: dialog, banner, entry, outage and paid recovery`)

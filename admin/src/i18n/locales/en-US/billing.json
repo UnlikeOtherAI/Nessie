@@ -444,7 +444,7 @@
     "member": "Please contact your organisation administrator to restore access.",
     "transition": "Your current members have a 14-day seat allowance. Adding a new person ends the allowance and requires payment for everyone’s seats before the invitation can be sent.",
     "renewal": "The seat renewal needs payment. Update billing before the recovery deadline to keep access.",
-    "expired": "The card on file has expired. Update it and complete the outstanding seat payment.",
+    "expired": "The card used for the seat renewal had expired. Review the payment method and complete the outstanding seat payment.",
     "held": "Seat access is paused until payment is confirmed. Open Credits and billing to restore access.",
     "credits": "Platform-funded AI, browser sessions and other consumables need prepaid credits. Buy credits in Credits and billing to use them.",
     "unavailable": "Access could not be checked. Try again.",

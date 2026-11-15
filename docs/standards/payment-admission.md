@@ -124,3 +124,9 @@ The payment-gate journey covers desktop and phone: original-member allowance,
 renewal warning, expired recovery, empty credits, employee privacy, reopening,
 billing-authority outage and payment recovery. Mocked browser results must stay
 separate from actual Stripe collection evidence.
+
+Research delegated to another product retains Nessie as its verified billing
+origin. Both reservation transactions validate that origin against the live job
+grant, apply Nessie's seat gate and require prepaid child usage (or an explicit
+usage subsidy). Direct customers of the other product retain their agreements.
+The originating product cannot be omitted or relabelled to avoid admission.
