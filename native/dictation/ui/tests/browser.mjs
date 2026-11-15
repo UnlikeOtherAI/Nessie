@@ -213,6 +213,8 @@ try {
     assert.equal(await page.locator('#pairingCode').textContent(), '482 913')
     assert.equal(await page.locator('#pairingFingerprint').textContent(), '3F2A 91C4 0B7E D5A8')
     assert.equal(await page.locator('#pairingQr path').count(), 1)
+    // Icon strokes would merge the modules into a block no camera can read.
+    assert.equal(await page.locator('#pairingQr path').evaluate(node => getComputedStyle(node).stroke), 'none')
     await shot('native-phone-pairing-fixture')
     await page.evaluate(() => {
       Object.assign(window.fixture.settings.phone, { pairing: false, devices: [{ id: 1, createdAt: 1794564600, name: 'Ondrej’s iPhone' }] })
