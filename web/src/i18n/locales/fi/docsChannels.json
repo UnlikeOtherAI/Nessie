@@ -34,6 +34,7 @@
     ],
     "after": [
       "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",
+      "Valitse kohdassa <strong>Show on</strong> puhelin, tabletti ja/tai tietokone. Kaikki kolme ovat aluksi valittuina; poista kaikki valinnat piilottaaksesi chatin kaikkialla. Valinta perustuu selaimen leveyteen: puhelin alle 768 px, tabletti 768–1023 px, tietokone vähintään 1024 px. Ulkoasun esikatselu pysyy näkyvissä.",
       "Kaikki suunnittelusivulla tekemäsi muutokset tallentuvat heti. Voit muuttaa chattia myöhemmin avaamalla sen kohdasta <strong>Kanavat</strong> tai painamalla saapuneet-näkymässä <strong>Kanavan asetukset</strong> -painiketta, kun se näyttää vain tämän chatin.",
       "Kuplan poistamiseksi verkkosivultasi poista kohdassa <strong>Laita verkkosivullesi</strong> käytöstä <strong>Näytä verkkosivullasi</strong>. Kupla katoaa muutamassa minuutissa, ja sen keskustelut jäävät postilaatikkoon."
     ],
@@ -62,7 +63,8 @@
       "Kohdassa <strong>Lukee saapuvan postin nimissä</strong> valitse joku, joka pysyy tiimissä; Nessie lukee postilaatikon hänen käyttöoikeuksillaan."
     ],
     "after": [
-      "Sähköpostissa agentti valmistelee vastaukset ja henkilö painaa aina Lähetä."
+      "Sähköpostissa agentti valmistelee vastaukset ja henkilö painaa aina Lähetä.",
+      "Valitse sähköpostin yhdistämisessä Google, niin Google-kirjautuminen avautuu ilman osoitteen syöttämistä. Gmailin tai tunnistetun Google Workspace -osoitteen kohdalla myös Jatka avaa Google-kirjautumisen."
     ]
   },
   "sms": {

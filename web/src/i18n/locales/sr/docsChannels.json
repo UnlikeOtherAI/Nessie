@@ -34,6 +34,7 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",
+      "У одељку <strong>Show on</strong> изаберите мобилни телефон, таблет и/или рачунар. На почетку су изабране све три опције; поништите све изборе да бисте свуда сакрили ћаскање. Одлучује ширина прегледача: телефон испод 768 px, таблет 768–1023 px, рачунар од 1024 px. Преглед изгледа остаје видљив.",
       "Sve na stranici za dizajn čuva se dok to menjate. Da biste kasnije promenili razgovor, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Podešavanja kanala</strong> u prijemnom sandučetu kada prikazuje samo taj razgovor.",
       "Da biste uklonili balončić sa svog sajta, isključite <strong>Prikaži na sajtu</strong> pod <strong>Postavite ga na svoj sajt</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u inboxu."
     ],
@@ -62,7 +63,8 @@
       "Pod <strong>Čita dolazeću poštu kao</strong>, izaberite nekoga ko ostaje u timu; Nessie čita sanduče njegovim pristupom."
     ],
     "after": [
-      "Za imejl, agent priprema odgovore, a osoba uvek pritiska Pošalji."
+      "Za imejl, agent priprema odgovore, a osoba uvek pritiska Pošalji.",
+      "U dijalogu za povezivanje e-pošte izaberite Google da otvorite prijavu na Google bez unosa adrese. Za Gmail ili prepoznatu Google Workspace adresu, Nastavi takođe otvara prijavu na Google."
     ]
   },
   "sms": {

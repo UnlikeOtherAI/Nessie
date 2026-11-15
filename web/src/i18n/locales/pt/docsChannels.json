@@ -34,6 +34,7 @@
     ],
     "after": [
       "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes.",
+      "Em <strong>Show on</strong>, selecione telemóvel, tablet e/ou computador. As três opções estão inicialmente selecionadas; desmarque todas para ocultar o chat em todo o lado. A escolha segue a largura do navegador: telemóvel abaixo de 768 px, tablet entre 768 e 1023 px, computador a partir de 1024 px. A pré-visualização do design continua visível.",
       "Tudo o que está na página de design é guardado à medida que é alterado. Para mudar o chat mais tarde, abra-o em <strong>Canais</strong> ou carregue em <strong>Definições do canal</strong> na caixa de entrada quando mostrar apenas esse chat.",
       "Para retirar o balão do seu site, desative <strong>Mostrar no seu site</strong> em <strong>Coloque-o no seu site</strong>. Desaparece em poucos minutos, e as conversas continuam na caixa de entrada."
     ],
@@ -62,7 +63,8 @@
       "Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa."
     ],
     "after": [
-      "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar."
+      "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar.",
+      "Em Ligar email, escolha Google para abrir o início de sessão do Google sem introduzir um endereço. Para Gmail ou um endereço Google Workspace detetado, Continuar também abre o início de sessão do Google."
     ]
   },
   "sms": {

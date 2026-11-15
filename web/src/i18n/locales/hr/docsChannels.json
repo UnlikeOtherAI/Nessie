@@ -34,6 +34,7 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients.",
+      "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računalo. U početku su odabrane sve tri mogućnosti; poništite sve odabire da biste svugdje sakrili chat. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računalo od 1024 px. Pregled izgleda ostaje vidljiv.",
       "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kad prikazuje samo taj chat.",
       "Da biste uklonili balončić sa svoje web-stranice, isključite <strong>Prikaži na svojoj web-stranici</strong> pod <strong>Postavite na svoju web-stranicu</strong>. Nestaje za nekoliko minuta, a razgovori ostaju u sandučiću."
     ],
@@ -62,7 +63,8 @@
       "Pod <strong>Čita dolaznu poštu kao</strong> odaberite nekoga tko ostaje u timu; Nessie čita sandučić s njegovim pristupom."
     ],
     "after": [
-      "Kod e-pošte agent priprema odgovore, a osoba uvijek pritisne Pošalji."
+      "Kod e-pošte agent priprema odgovore, a osoba uvijek pritisne Pošalji.",
+      "U dijalogu za povezivanje e-pošte odaberite Google kako biste otvorili prijavu na Google bez unosa adrese. Za Gmail ili prepoznatu adresu Google Workspace, Nastavi također otvara prijavu na Google."
     ]
   },
   "sms": {

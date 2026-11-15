@@ -166,6 +166,7 @@ const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
   if (url.pathname === '/api/people') return people(url)
+  if (url.pathname === '/api/billing/capability') return { canManageBilling: !params.has('billingReadOnly') }
   if (url.pathname === '/api/alerts') return alerts
   if (url.pathname === '/api/alerts/summary') {
     return {
@@ -201,6 +202,11 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   }
   if (fail === 'invite' && (path.endsWith('/invitations') || path.endsWith('/member-invitations'))) {
     throw new ApiClientError('Your permission to send invitations has changed. Reload members and try again.', 'FORBIDDEN', 403)
+  }
+  if ((fail === 'seats' || fail === 'payment') && method === 'POST' &&
+    ['/invitations', '/member-invitations', '/members'].some((suffix) => path.endsWith(suffix))) {
+    if (fail === 'payment') throw new ApiClientError('Complete the seat payment.', 'SEAT_PAYMENT_REQUIRED', 409)
+    throw new ApiClientError('All seats are in use.', 'SEAT_CAPACITY_EXCEEDED', 409)
   }
   if (path.endsWith('/role')) members = members.map((member) => path.includes('/organization/members/')
     ? { ...member, orgRole: String(body?.role) }
@@ -252,7 +258,7 @@ createRoot(root).render(
       <SessionReady><ToastProvider>
         <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} team={params.has('uoaActive') ? undefined : team} />
+          <MembersRosterPanel scope={scope} team={params.has('uoaActive') && !params.has('otherTeam') ? undefined : team} />
         </main>
       </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>

@@ -34,6 +34,7 @@
     ],
     "after": [
       "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti.",
+      "Valige jaotises <strong>Show on</strong> mobiil, tahvelarvuti ja/või arvuti. Alguses on valitud kõik kolm; kõigi valikute tühistamisel peidetakse vestlus kõikjal. Valik sõltub brauseri laiusest: mobiil alla 768 px, tahvelarvuti 768–1023 px, arvuti alates 1024 px. Kujunduse eelvaade jääb nähtavaks.",
       "Kõik kujundusleheküljel tehtud muudatused salvestatakse kohe. Vestlust saab hiljem muuta, kui avate selle jaotisest <strong>Kanalid</strong> või vajutate sisendkaustas nuppu <strong>Kanali seaded</strong>, kui seal kuvatakse ainult see vestlus.",
       "Mulli eemaldamiseks oma veebilehelt lülitage jaotises <strong>Pane see oma veebilehele</strong> välja <strong>Näita oma veebilehel</strong>. Mull kaob mõne minuti jooksul ja selle vestlused jäävad postkasti."
     ],
@@ -62,7 +63,8 @@
       "Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga."
     ],
     "after": [
-      "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada."
+      "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada.",
+      "Valige e-posti ühendamise dialoogis Google, et avada Google’i sisselogimine aadressi sisestamata. Gmaili või tuvastatud Google Workspace’i aadressi puhul avab ka Jätka Google’i sisselogimise."
     ]
   },
   "sms": {

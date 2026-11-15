@@ -216,6 +216,11 @@
       "navLabel": "Íosluchtaigh",
       "title": "Íosluchtaigh Nessie",
       "summary": "Aip Nessie do Mac agus Windows, agus Nessie Computer, a ligeann do ghníomhairí oibriú ar ríomhaire a roghnaíonn tú."
+    },
+    "billingGuide": {
+      "navLabel": "Creidmheasanna agus billeáil",
+      "title": "Creidmheasanna agus billeáil",
+      "summary": "Socraigh íocaíochtaí, tabhair cuireadh do dhaoine agus athchóirigh rochtain."
     }
   }
 }

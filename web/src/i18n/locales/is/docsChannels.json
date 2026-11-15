@@ -34,6 +34,7 @@
     ],
     "after": [
       "Síðan sýnir <strong>Í loftinu á …</strong> þegar bólan hefur hlaðist á síðuna þína. Skilaboð berast í pósthólf Viðskiptavina.",
+      "Veldu síma, spjaldtölvu og/eða tölvu undir <strong>Show on</strong>. Allir þrír valkostirnir eru valdir í upphafi; afveldu þá alla til að fela spjallið alls staðar. Val fer eftir breidd vafrans: sími undir 768 px, spjaldtölva 768–1023 px, tölva frá 1024 px. Forskoðun útlitsins helst sýnileg.",
       "Allt á hönnunarsíðunni vistast jafnóðum og þú breytir því. Til að breyta spjallinu síðar, opnaðu það úr <strong>Rásum</strong>, eða ýttu á <strong>Stillingar rásar</strong> í pósthólfinu þegar það sýnir aðeins þetta spjall.",
       "Til að taka bóluna af vefsíðunni þinni slekkurðu á <strong>Sýna á vefsíðunni þinni</strong> undir <strong>Settu það á vefsíðuna þína</strong>. Hún hverfur innan nokkurra mínútna og samtölin haldast í pósthólfinu."
     ],
@@ -62,7 +63,8 @@
       "Undir <strong>Les innkomin skilaboð sem</strong> velurðu einhvern sem er áfram í teyminu; Nessie les pósthólfið með hans aðgangi."
     ],
     "after": [
-      "Á tölvupósti semur umboðsmaðurinn svör og manneskja ýtir alltaf á Senda."
+      "Á tölvupósti semur umboðsmaðurinn svör og manneskja ýtir alltaf á Senda.",
+      "Veldu Google í glugganum til að tengja tölvupóst til að opna Google-innskráningu án þess að slá inn netfang. Fyrir Gmail eða greint Google Workspace-netfang opnar Halda áfram einnig Google-innskráningu."
     ]
   },
   "sms": {

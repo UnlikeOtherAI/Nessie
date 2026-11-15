@@ -101,7 +101,15 @@
       "it": "Italien",
       "es": "Espagnol"
     },
-    "emojiHint": "ou un emoji"
+    "emojiHint": "ou un emoji",
+    "devices": "Afficher sur",
+    "devicesHelp": "Choisissez les tailles d’écran qui affichent le chat. Décochez les trois options pour le masquer partout.",
+    "device": {
+      "mobile": "Mobile",
+      "tablet": "Tablette",
+      "desktop": "Ordinateur"
+    },
+    "devicesHidden": "Le chat est masqué sur toutes les tailles d’écran. Vous pouvez toujours le prévisualiser et le modifier."
   },
   "intake": {
     "title": "Avant qu’ils n’écrivent",

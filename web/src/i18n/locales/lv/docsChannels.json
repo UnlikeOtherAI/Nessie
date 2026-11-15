@@ -34,6 +34,7 @@
     ],
     "after": [
       "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",
+      "Sadaļā <strong>Show on</strong> izvēlieties tālruni, planšetdatoru un/vai datoru. Sākumā ir atlasītas visas trīs iespējas; noņemiet visas atzīmes, lai paslēptu tērzēšanu visur. Izvēli nosaka pārlūka platums: tālrunis zem 768 px, planšetdators 768–1023 px, dators no 1024 px. Noformējuma priekšskatījums paliek redzams.",
       "Viss dizaina lapā tiek saglabāts, kamēr to maināt. Lai vēlāk mainītu tērzēšanu, atveriet to sadaļā <strong>Kanāli</strong> vai nospiediet <strong>Kanāla iestatījumi</strong> iesūtnē, kad tur rādās tikai šī tērzēšana.",
       "Lai noņemtu burbuli no jūsu vietnes, sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> izslēdziet <strong>Rādīt jūsu vietnē</strong>. Tas pazūd dažu minūšu laikā, un tā sarunas paliek iesūtnē."
     ],
@@ -62,7 +63,8 @@
       "Sadaļā <strong>Ienākošo pastu lasa kā</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi."
     ],
     "after": [
-      "E-pastā aģents sagatavo atbildes, un persona vienmēr nospiež Sūtīt."
+      "E-pastā aģents sagatavo atbildes, un persona vienmēr nospiež Sūtīt.",
+      "E-pasta pievienošanas dialogā izvēlieties Google, lai atvērtu Google pierakstīšanos, neievadot adresi. Gmail vai atpazītas Google Workspace adreses gadījumā arī Turpināt atver Google pierakstīšanos."
     ]
   },
   "sms": {

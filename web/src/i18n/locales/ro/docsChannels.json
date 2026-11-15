@@ -34,6 +34,7 @@
     ],
     "after": [
       "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți.",
+      "În <strong>Show on</strong>, selectează telefon, tabletă și/sau computer. Inițial sunt selectate toate trei; debifează-le pe toate pentru a ascunde chatul peste tot. Contează lățimea browserului: telefon sub 768 px, tabletă 768–1023 px, computer de la 1024 px. Previzualizarea designului rămâne vizibilă.",
       "Tot ce modificați pe pagina de design se salvează pe măsură ce modificați. Pentru a schimba chatul mai târziu, deschideți-l din <strong>Canale</strong> sau apăsați <strong>Setările canalului</strong> în inbox, când afișează doar acest chat.",
       "Pentru a scoate balonul de pe site-ul dvs., dezactivați <strong>Afișare pe site-ul dvs.</strong> din <strong>Puneți-l pe site-ul dvs.</strong>. Dispare în câteva minute, iar conversațiile rămân în căsuța de intrare."
     ],
@@ -62,7 +63,8 @@
       "La <strong>Citește e-mailurile primite ca</strong>, alegeți pe cineva care rămâne în echipă; Nessie citește cutia poștală cu accesul acelei persoane."
     ],
     "after": [
-      "La e-mail, un agent pregătește răspunsurile, iar o persoană apasă mereu Trimite."
+      "La e-mail, un agent pregătește răspunsurile, iar o persoană apasă mereu Trimite.",
+      "În dialogul de conectare a e-mailului, alege Google pentru a deschide autentificarea Google fără a introduce o adresă. Pentru Gmail sau o adresă Google Workspace detectată, Continuă deschide și autentificarea Google."
     ]
   },
   "sms": {

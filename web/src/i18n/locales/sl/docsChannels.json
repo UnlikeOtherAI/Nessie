@@ -34,6 +34,7 @@
     ],
     "after": [
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
+      "V razdelku <strong>Show on</strong> izberite telefon, tablico in/ali računalnik. Na začetku so izbrane vse tri možnosti; počistite vse izbire, da skrijete klepet povsod. Odloča širina brskalnika: telefon pod 768 px, tablica 768–1023 px, računalnik od 1024 px. Predogled videza ostane viden.",
       "Vse, kar spremenite na strani za oblikovanje, se shrani sproti. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
       "Če želite mehurček odstraniti s svojega spletnega mesta, v razdelku <strong>Postavite na svoje spletno mesto</strong> izklopite <strong>Prikaži na svojem spletnem mestu</strong>. Izgine v nekaj minutah, njegovi pogovori pa ostanejo v nabiralniku."
     ],
@@ -62,7 +63,8 @@
       "Pod <strong>Dohodno pošto bere kot</strong> izberite nekoga, ki ostaja v ekipi; Nessie bere poštni predal z njegovim dostopom."
     ],
     "after": [
-      "Pri e-pošti agent pripravi odgovore, oseba pa vedno pritisne Pošlji."
+      "Pri e-pošti agent pripravi odgovore, oseba pa vedno pritisne Pošlji.",
+      "V pogovornem oknu za povezavo e-pošte izberite Google, da odprete prijavo v Google brez vnosa naslova. Pri Gmailu ali prepoznanem naslovu Google Workspace tudi Nadaljuj odpre prijavo v Google."
     ]
   },
   "sms": {

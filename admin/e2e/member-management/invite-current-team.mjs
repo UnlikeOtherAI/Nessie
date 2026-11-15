@@ -21,6 +21,7 @@ try {
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
     await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(180_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     try {
@@ -69,6 +70,35 @@ try {
         await page.getByRole('button', { name: `Open invitation for ${email}` }).waitFor()
         await settled(page)
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-sent-after.png`) })
+      }
+      for (const [reason, manageBilling, otherTeam] of [
+        ['seats', true, false], ['seats', false, false], ['payment', true, false], ['payment', false, false],
+        ['payment', true, true], ['payment', false, true],
+      ]) {
+        const query = (otherTeam ? 'scope=team&otherTeam=1' : 'scope=organization')
+          + '&uoaActive=1&fail=' + reason + (manageBilling ? '' : '&billingReadOnly=1')
+        await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?${query}`)
+        await page.getByRole('button', { name: 'Invite people', exact: true }).click()
+        const dialog = page.getByRole('dialog')
+        const email = 'seat-limit@example.test'
+        if (otherTeam) await dialog.getByRole('tab', { name: 'Invite by email', exact: true }).click()
+        await dialog.locator('#invite-email').fill(email)
+        await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
+        const title = !manageBilling ? 'This invitation wasn’t sent' : reason === 'payment' ? 'Complete the seat payment' : 'All seats are in use'
+        const alert = dialog.getByRole('alert').filter({ hasText: title })
+        await alert.waitFor()
+        assert.equal(await dialog.locator('#invite-email').inputValue(), email)
+        const review = alert.getByRole('button', { name: 'Open Credits and billing' })
+        if (manageBilling) {
+          await review.waitFor()
+          await settled(page)
+          await page.screenshot({ path: resolve(output, `${width}-${reason}${otherTeam ? '-other-team' : ''}-after.png`) })
+          await review.click()
+          await page.waitForURL('**/admin/billing')
+        } else {
+          assert.equal(await review.count(), 0)
+          assert.doesNotMatch(await alert.innerText(), /card|payment|invoice|declined|expired/i)
+        }
       }
       assert.deepEqual(errors, [])
     } finally {

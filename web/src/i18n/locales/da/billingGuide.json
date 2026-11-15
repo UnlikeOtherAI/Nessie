@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Opsæt fakturering",
+    "text": [
+      "Åbn Credits & billing i administratormenuen, eller følg beskeden om adgang. Organisationens ejer eller en faktureringsansvarlig vælger region, gennemgår den almindelige plan og tilføjer et kort."
+    ]
+  },
+  "seats": {
+    "title": "Pladser og invitationer",
+    "text": [
+      "Nye organisationer og organisationer, der går fra gratis til betalt, får 14 dages gratis pladser til deres nuværende medlemmer. En invitation til en ny person afslutter perioden: alle pladser, også den nye, skal betales før afsendelse. På en betalt plan opkræves den nye plads, når invitationen sendes. Send en tilbageholdt invitation igen efter betaling. Accept opkræves ikke igen."
+    ]
+  },
+  "credits": {
+    "title": "Forudbetalt forbrug",
+    "text": [
+      "Køb kreditter før brug af AI, research og andre tjenester, som Nessie betaler for. Et gemt kort og gratis pladser inkluderer ikke kreditter. Uden kreditter starter intet nyt betalt arbejde. Optankning forsøger det ikke automatisk igen. Telefonnumre kræver et separat betalt abonnement. Browsere faktureret til din egen konto og lokale modeller beholder deres separate finansiering."
+    ]
+  },
+  "recovery": {
+    "title": "Gendan adgang",
+    "text": [
+      "Når handling er nødvendig, vises en besked ved login. Luk den, og en påmindelse bliver under den øverste bjælke. Faktureringsansvarlige ser betalingsoplysninger og frister; andre medlemmer bliver bedt om at kontakte organisationens administrator. Efter fristen kan ingen i organisationen bruge Nessie, før pladserne er betalt. Fakturering og log ud er stadig tilgængelige. Betal, kontrollér igen, og gentag din oprindelige handling."
+    ]
+  }
+}

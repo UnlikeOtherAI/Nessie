@@ -65,6 +65,18 @@ open pages too.
 
 ## What it looks like
 
+**Show on** in **Make it yours** selects mobile, tablet and desktop independently.
+All three are enabled for new and existing widgets. Mobile means a viewport
+below 768 CSS px, tablet is 768 to below 1024 CSS px, and desktop starts at
+1024 CSS px. An empty selection hides the widget everywhere. Resizing or
+rotating into a disabled group hides the host, closes the panel and stops
+polling; it keeps the draft and conversation. Returning to an enabled group
+shows the closed bubble and resumes its conversation watch. Programmatic
+`open()` cannot reveal a hidden chat. Container previews stay visible so the
+design remains editable. This is a presentation setting, not an API access rule.
+The selection travels as `appearance.devices` through the existing revisioned
+save and public config; no database migration is needed.
+
 Everything renders inside one host element with an open **shadow root**,
 so the page's CSS cannot reach the widget and the widget's cannot leak. The
 stylesheet is a constructed `CSSStyleSheet` the shadow root adopts

@@ -34,6 +34,7 @@
     ],
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
+      "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat.",
       "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu.",
       "Untuk menghapus gelembung dari situs web Anda, matikan <strong>Tampilkan di situs web Anda</strong> di <strong>Pasang di situs web Anda</strong>. Gelembung hilang dalam beberapa menit, dan percakapannya tetap ada di kotak masuk."
     ],
@@ -62,7 +63,8 @@
       "Di <strong>Membaca surat masuk sebagai</strong>, pilih seseorang yang tetap berada di tim; Nessie membaca kotak surat dengan aksesnya."
     ],
     "after": [
-      "Pada email, agen menyiapkan balasan dan seseorang selalu menekan Kirim."
+      "Pada email, agen menyiapkan balasan dan seseorang selalu menekan Kirim.",
+      "Di dialog Hubungkan email, pilih Google untuk membuka login Google tanpa memasukkan alamat. Untuk Gmail atau alamat Google Workspace yang terdeteksi, Lanjutkan juga membuka login Google."
     ]
   },
   "sms": {
