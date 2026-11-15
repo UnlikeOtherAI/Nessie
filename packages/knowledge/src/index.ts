@@ -402,3 +402,5 @@ export type { OriginalWorkbook, WorkbookRowProgress } from './annotated-workbook
 export { readWorkbookProgress, WORKBOOK_PROGRESS_FIELDS } from './workbook-progress.js'
 
 export { getSpace as readNativeKnowledgeSpace } from './native-space-operations.js'
+
+export { DOCX_IMPORT_MAX_BYTES, DOCX_IMPORT_BODY_MAX_BYTES, isDocxAttachment } from './docx-import.js'

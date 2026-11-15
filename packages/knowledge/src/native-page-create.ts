@@ -13,6 +13,7 @@ import { fetchPage } from './native-page-read.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { knowledgeChangeAuthor, recordKnowledgeChange } from './change-journal.js'
+import { importDocxAttachment, isDocxAttachment } from './docx-import.js'
 import type { CreatePageInput, KnowledgePageRecord } from './types.js'
 
 const assertTaskBelongsToSpaceProject = async (
@@ -35,6 +36,18 @@ export const createPageInTransaction = async (
   options: NativeKnowledgeProviderOptions,
   input: CreatePageInput,
 ): Promise<KnowledgePageRecord> => {
+  const space = await admitCreationSpace(tx, input)
+  let imported: Awaited<ReturnType<typeof importDocxAttachment>> | null = null
+  if (options.importDocxOnCreate && input.kind === 'file' && input.attachmentId && !input.actorExecutorId) {
+    const attachment = await tx.attachment.findUnique({ where: { id: input.attachmentId },
+      select: { organizationId: true, filename: true, mime: true } })
+    if (attachment?.organizationId === input.organizationId && isDocxAttachment(attachment)) {
+      if (!options.readMarkdownAttachment) throw new KnowledgeConflictError('Word import requires a FileService reader')
+      imported = await importDocxAttachment(options.readMarkdownAttachment, input.attachmentId, input.organizationId)
+      input = { ...input, kind: 'document', body: imported.body,
+        metadata: { ...input.metadata, docxImport: true, docxOriginalFilename: attachment.filename } }
+    }
+  }
   // A folder has no content, so it has no version: no body, no attachment, no
   // chunks, and no draft state to publish out of. Refusing content here rather
   // than dropping it keeps the caller honest — a folder that silently swallowed
@@ -54,7 +67,6 @@ export const createPageInTransaction = async (
       'Markdown attachment versions cannot supply an independent body',
     )
   }
-  const space = await admitCreationSpace(tx, input)
   await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
   if (input.parentPageId) {
     const parent = await tx.knowledgePage.findFirst({
