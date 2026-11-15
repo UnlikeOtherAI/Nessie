@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { readTenantHandoffUrl } from '../../lib/browser-handoff'
+import { createExternalAuthAttempt, ExternalAuthLaunchError } from '../../lib/external-auth-diagnostics'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import type { Team } from '../../lib/teams'
 import { isNativeShell } from '../../lib/tenant-navigation'
@@ -67,6 +68,8 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   ): Promise<TeamDeparture | undefined> => {
     const isCurrent = () => isAttemptCurrent(attempt) && sourceMatches(source)
     if (!isCurrent()) return
+    const diagnostics = createExternalAuthAttempt()
+    diagnostics.stage('switch')
     try {
       let tenantHandoffUrl: string | null = null
       if (team.uoaTeam) {
@@ -86,10 +89,23 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
       return await land(team, isCurrent, tenantHandoffUrl)
     } catch (switchError) {
       if (!isCurrent()) return
+      diagnostics.observe('switch', switchError)
       const recovery = await recoverTeamSwitchFailure({
         currentTeam: null,
         error: switchError,
-        reconcileSession,
+        reconcileSession: async () => {
+          diagnostics.stage('reconcile')
+          try {
+            const payload = await reconcileSession()
+            diagnostics.observe('reconcile', undefined, !payload)
+            if (!payload) diagnostics.fail(new ExternalAuthLaunchError('reconcile', 'session-required'))
+            return payload
+          } catch (error) {
+            diagnostics.observe('reconcile', error)
+            diagnostics.fail(error)
+            throw error
+          }
+        },
         targetTeam: team,
         translate: (key, values) => t(key, values),
       })
@@ -99,11 +115,12 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         return land(team, isCurrent)
       }
       if (recovery.outcome === 'failed') {
+        diagnostics.fail(switchError)
         setError(recovery.message)
         return
       }
       // Target proof is missing/non-renewable: re-enter SSO hinted at the
-      // exact target. The current session is untouched; the always-mounted
+      // exact target. Server authority may have ended the source session; the
       // external-auth bridge completes the callback in place.
       const reauthenticate = teamSwitchFailureMessage({
         state: 'reauthenticate',
@@ -111,11 +128,13 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         translate: (key, values) => t(key, values),
       })
       if (!providerId || !source.userId) {
+        diagnostics.fail(new ExternalAuthLaunchError('provider-launch', 'session-required'))
         setError(reauthenticate)
         return
       }
       try {
         await startTeamSwitchReauthorization({
+          attempt: diagnostics,
           providerId,
           sourceUserId: source.userId,
           isCurrent,
@@ -125,8 +144,12 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
         if (!isCurrent()) return
         onDone()
         return isNativeShell() ? 'route' : 'document'
-      } catch {
-        if (isCurrent()) setError(reauthenticate)
+      } catch (launchError) {
+        if (isCurrent()) setError(launchError instanceof ExternalAuthLaunchError
+          && launchError.reason === 'session-required' ? reauthenticate : teamSwitchFailureMessage({
+            state: launchError instanceof ExternalAuthLaunchError && launchError.reason === 'target-unavailable'
+              ? 'target-unavailable' : 'unknown', targetTeam: team.label, translate: (key, values) => t(key, values),
+          }))
       }
     }
   }, [isAttemptCurrent, land, onDone, reconcileSession, signInTheme, sourceMatches, switchContext, switchUoaTeam, t])

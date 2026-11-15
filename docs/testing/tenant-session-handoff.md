@@ -258,3 +258,16 @@ Screenshots default to `tmp/tenant-handoff-ui`. Set
 cleanup. These UI suites are local-only and must never enter CI. The existing
 `test:e2e:tenant-org-address` journey retains portal, cold-link, refused lookup
 and same-host recovery coverage alongside this new origin-boundary fixture.
+
+Launch failures retain their typed address, handoff or provider-launch stage.
+Only definitive missing/unusable-session launch codes request another sign-in in
+the picker. Ambiguous launch failures use the existing connection/refresh message;
+a failed launch does not establish that the source server session remains valid.
+No fresh-login fallback, account chooser or extra healthy-path request is added.
+
+The focused tenant-organization suite covers actual HANDOFF_SESSION_INVALID and
+HANDOFF_TARGET_UNAVAILABLE/INVALID launch codes, safe terminal Sentry capture,
+original switch code/status retention, bounded elapsed time, and one terminal
+event per attempt. Ordinary sign-in callers retain their original error objects.
+Target-unavailable failures use the existing translated unavailable/access-changed
+wording. HANDOFF_SESSION_INVALID requests sign-in without clearing local state.
