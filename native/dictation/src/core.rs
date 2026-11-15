@@ -1,5 +1,5 @@
 //! The C++ core is the only durable settings/history owner. Rust supplies the
-//! verified sherpa engine and platform file paths, never a parallel database.
+//! verified speech engine and platform file paths, never a parallel database.
 use serde_json::Value;
 use std::{
     ffi::{c_char, c_int, c_void, CStr, CString},
@@ -13,6 +13,7 @@ unsafe extern "C" {
     fn nd_close(core: *mut c_void);
     fn nd_free(value: *mut c_char);
     fn nd_error(core: *mut c_void) -> *mut c_char;
+    fn nd_library(core: *mut c_void, action: *const c_char, payload: *const c_char) -> *mut c_char;
     fn nd_settings(core: *mut c_void) -> *mut c_char;
     fn nd_set_enabled(core: *mut c_void, value: c_int) -> c_int;
     fn nd_set_history(core: *mut c_void, value: c_int) -> c_int;
@@ -20,20 +21,9 @@ unsafe extern "C" {
     fn nd_history(core: *mut c_void) -> *mut c_char;
     fn nd_clear_history(core: *mut c_void) -> c_int;
     fn nd_model_ready(core: *mut c_void, value: c_int) -> c_int;
-    fn nd_copy_text(text: *const c_char) -> *mut c_char;
-    fn nd_transcribe(
-        core: *mut c_void,
-        pcm: *const i16,
-        count: usize,
-        callback: unsafe extern "C" fn(
-            *mut c_void,
-            u64,
-            *const i16,
-            usize,
-            *mut *mut c_char,
-        ) -> c_int,
-        context: *mut c_void,
-    ) -> *mut c_char;
+    fn nd_begin(core: *mut c_void, count: usize, rate: c_int) -> u64;
+    fn nd_cancel(core: *mut c_void, session: u64) -> c_int;
+    fn nd_complete_transcript(core: *mut c_void, session: u64, text: *const c_char) -> *mut c_char;
 }
 pub struct Core(*mut c_void);
 // Access is exclusively through the owner's Mutex. C++ also serializes SQLite.
@@ -96,6 +86,11 @@ impl Core {
         }
         result
     }
+    pub fn library(&self, action: &str, payload: &Value) -> Result<Value, String> {
+        let action = CString::new(action).map_err(|_| "request")?;
+        let payload = CString::new(payload.to_string()).map_err(|_| "request")?;
+        self.json(unsafe { nd_library(self.0, action.as_ptr(), payload.as_ptr()) })
+    }
     pub fn settings(&self) -> Result<Value, String> {
         self.json(unsafe { nd_settings(self.0) })
     }
@@ -111,6 +106,9 @@ impl Core {
     pub fn retain(&self, value: bool) -> Result<(), String> {
         self.check(unsafe { nd_set_history(self.0, value.into()) })
     }
+    pub fn unready(&self) -> Result<(), String> {
+        self.check(unsafe { nd_model_ready(self.0, 0) })
+    }
     pub fn ready(&self) -> Result<(), String> {
         self.check(unsafe { nd_model_ready(self.0, 1) })
     }
@@ -118,58 +116,27 @@ impl Core {
         let value = CString::new(value).map_err(|_| "shortcut")?;
         self.check(unsafe { nd_set_shortcut(self.0, value.as_ptr()) })
     }
-    pub fn transcribe(
-        &self,
-        pcm: &[u8],
-        engine: &sherpa_onnx::OfflineRecognizer,
-    ) -> Result<String, String> {
-        if pcm.len() % 2 != 0 {
-            return Err("audio".into());
-        }
-        let samples: Vec<i16> = pcm
-            .chunks_exact(2)
-            .map(|p| i16::from_le_bytes([p[0], p[1]]))
-            .collect();
-        let text = unsafe {
-            nd_transcribe(
-                self.0,
-                samples.as_ptr(),
-                samples.len(),
-                recognize,
-                engine as *const _ as *mut c_void,
-            )
-        };
-        if text.is_null() {
+    pub fn begin(&self, count: usize) -> Result<u64, String> {
+        let session = unsafe { nd_begin(self.0, count, 16000) };
+        self.check((session != 0).into())?;
+        Ok(session)
+    }
+    pub fn cancel(&self, session: u64) -> Result<(), String> {
+        self.check(unsafe { nd_cancel(self.0, session) })
+    }
+    pub fn complete(&self, session: u64, text: &str) -> Result<String, String> {
+        let text = CString::new(text).map_err(|_| "transcription")?;
+        let result = unsafe { nd_complete_transcript(self.0, session, text.as_ptr()) };
+        if result.is_null() {
             self.check(0)?;
             return Err("transcription".into());
         }
-        let value = unsafe { CStr::from_ptr(text) }
+        let text = unsafe { CStr::from_ptr(result) }
             .to_string_lossy()
             .into_owned();
         unsafe {
-            nd_free(text);
+            nd_free(result);
         }
-        Ok(value)
+        Ok(text)
     }
-}
-unsafe extern "C" fn recognize(
-    context: *mut c_void,
-    _session: u64,
-    pcm: *const i16,
-    count: usize,
-    output: *mut *mut c_char,
-) -> c_int {
-    // Never unwind across the C ABI. Both pointer lifetimes are bounded by nd_transcribe.
-    let result = std::panic::catch_unwind(|| {
-        let engine = unsafe { &*(context as *const sherpa_onnx::OfflineRecognizer) };
-        let samples = unsafe { std::slice::from_raw_parts(pcm, count) };
-        let bytes: Vec<u8> = samples.iter().flat_map(|p| p.to_le_bytes()).collect();
-        let text = crate::engine::transcribe(engine, &bytes)?;
-        let value = CString::new(text).map_err(|_| "transcription".to_string())?;
-        unsafe {
-            *output = nd_copy_text(value.as_ptr());
-        }
-        Ok::<(), String>(())
-    });
-    matches!(result, Ok(Ok(()))).into()
 }

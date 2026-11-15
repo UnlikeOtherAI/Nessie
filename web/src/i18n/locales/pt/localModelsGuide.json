@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Ditado local em inglês",
     "text": [
-      "Na aplicação Nessie, abra Administração → Modelos de IA → Voz e áudio para descarregar um modelo gratuito em inglês de 663 MB num dispositivo compatível. As gravações são processadas no dispositivo sem custos de utilização.",
+      "Na aplicação nativa Nessie, abra Admin → Modelos de IA → Voz e áudio e transfira o modelo gratuito em inglês. A aplicação mostra o tamanho da transferência. A fala é processada no dispositivo sem custos de utilização.",
       "Toque no microfone para ditar. A transferência continua após fechar a janela enquanto a Nessie estiver aberta. No Mac e no Windows, pode permitir que outras aplicações usem o serviço local com uma chave de acesso; o serviço para ao sair da Nessie.",
-      "Em Voz e áudio, abra o ditado e o histórico para gravar ou copiar uma transcrição. O histórico fica neste dispositivo e pode ser eliminado. No telemóvel, ative o teclado Nessie nas definições do sistema. Grave na aplicação, regresse com Voltar ou o seletor de aplicações e toque numa transcrição no teclado para a inserir. No iOS, adicione Nessie Dictation em Definições → Geral → Teclado → Teclados e permita acesso total para transferir texto localmente. Grave no Nessie, volte e toque no texto em dois minutos, mesmo sem histórico. Nada é copiado automaticamente. Pode escrever sem acesso total; os campos de palavra-passe usam o teclado da Apple.",
-      "No computador, abra a janela de ditado em Voz e áudio. Pesquise no histórico e clique numa transcrição para a copiar. Abra as definições na barra lateral para alterar o atalho, a conservação do histórico ou a partilha com outras aplicações."
+      "Abra o ditado e o histórico para gravar ou copiar texto guardado. No telemóvel, siga a configuração do teclado. Nos dispositivos Apple, o histórico sincroniza através do iCloud quando disponível; a aplicação mostra o estado. As eliminações também são sincronizadas. O áudio nunca é sincronizado.",
+      "No computador, abra a janela de ditado em Voz e áudio. Pesquise no histórico e clique numa transcrição para a copiar. Abra as definições na barra lateral para alterar o atalho, a conservação do histórico ou a partilha com outras aplicações.",
+      "No iOS, adicione Nessie Dictation em Definições → Geral → Teclado → Teclados e permita acesso total para transferir texto localmente. Grave no Nessie, volte e toque no texto em dois minutos, mesmo sem histórico. Nada é copiado automaticamente. Pode escrever sem acesso total; os campos de palavra-passe usam o teclado da Apple."
     ]
   },
   "article": {
@@ -218,5 +219,18 @@
     "limits": "Dite em inglês até 55 segundos de cada vez. Precisa de um dispositivo de 64 bits com pelo menos 8 GB de memória e 2 GB de armazenamento livre. A gravação fica no dispositivo. Ao enviar o texto, aplicam-se as regras habituais da conversa.",
     "guide": "Configurar o ditado local",
     "cta": "Transferir Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Teclado para computador",
+    "text": [
+      "No Android, abra Nessie Dictation → Computer keyboard. Inicie o teclado, torne o dispositivo visível e aprove o emparelhamento nas definições Bluetooth do computador. Escolha esse computador aqui. Dite uma pré-visualização, reveja-a e escolha Type on computer.",
+      "Use a disposição americana padrão com Caps Lock desativado. Apenas ASCII imprimível é suportado; acentos, emoji e quebras de linha são rejeitados. Cancel para o envio; Disconnect ou sair da aplicação termina a ligação. Verifique o texto parcial antes de tentar novamente. O iPhone precisa de um adaptador de hardware externo não incluído. A escrita física em PC e Mac ainda não foi verificada."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notas, dicionário e modelos",
+    "text": [
+      "No computador, Notes guarda transcrições do microfone: pare a gravação e depois mude o nome ou copie a nota. As notas ficam neste dispositivo. Dictionary substitui as grafias adicionadas pelas palavras escolhidas. Em Settings → Models, selecione os idiomas, compare as classificações medidas, transfira um modelo compatível e escolha Use. Um traço significa que não há medição. O catálogo atualiza automaticamente. Os telemóveis disponibilizam atualmente o modelo em inglês."
+    ]
   }
 }

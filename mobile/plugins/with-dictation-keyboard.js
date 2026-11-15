@@ -50,7 +50,7 @@ module.exports = config => {
     const target = existingTarget ? { uuid: project.findTargetKey(name) } : project.addTarget(name, 'app_extension', name, `${identifier}.dictation-keyboard`)
     if (!existingTarget) project.addBuildPhase([], 'PBXSourcesBuildPhase', 'Sources', target.uuid)
     if (existingTarget) {
-      for (const file of ['NDStorage.mm', 'core.cpp', 'dispatch.cpp']) {
+      for (const file of ['NDStorage.mm', 'core.cpp', 'storage.cpp', 'library.cpp', 'history_sync.cpp', 'dispatch.cpp']) {
         if (project.hasFile(`${name}/${file}`)) project.removeSourceFile(`${name}/${file}`, { target: target.uuid })
       }
     }

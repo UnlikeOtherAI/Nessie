@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Lokalne dyktowanie po angielsku",
     "text": [
-      "W aplikacji Nessie otwórz Administracja → Modele AI → Głos i dźwięk, aby pobrać bezpłatny angielski model o rozmiarze 663 MB na obsługiwane urządzenie. Nagrania są przetwarzane na urządzeniu bez opłat za użytkowanie.",
+      "W natywnej aplikacji Nessie otwórz Admin → Modele AI → Głos i dźwięk i pobierz bezpłatny model angielski. Aplikacja pokazuje rozmiar pobierania. Mowa jest przetwarzana na urządzeniu bez opłat za użycie.",
       "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie możesz pozwolić innym aplikacjom korzystać z lokalnej usługi za pomocą klucza dostępu; usługa zatrzymuje się po zamknięciu Nessie.",
-      "W sekcji Głos i dźwięk otwórz dyktowanie i historię, aby nagrać lub skopiować transkrypcję. Historia pozostaje na tym urządzeniu i można ją usunąć. Na telefonie włącz klawiaturę Nessie w ustawieniach systemu. Nagraj w aplikacji, wróć przyciskiem Wstecz lub przełącznikiem aplikacji i dotknij transkrypcji na klawiaturze, aby ją wstawić. Na iOS dodaj Nessie Dictation w Ustawienia → Ogólne → Klawiatura → Klawiatury i zezwól na pełny dostęp do lokalnego przesyłania tekstu. Nagraj w Nessie, wróć i stuknij tekst w ciągu dwóch minut, także przy wyłączonej historii. Nic nie jest kopiowane automatycznie. Pisanie działa bez pełnego dostępu; pola haseł używają klawiatury Apple.",
-      "Na komputerze otwórz okno dyktowania z karty Głos i dźwięk. Przeszukaj historię i kliknij transkrypcję, aby ją skopiować. W ustawieniach na pasku bocznym możesz zmienić skrót, zapisywanie historii lub udostępnianie innym aplikacjom."
+      "Otwórz dyktowanie i historię, aby nagrywać lub kopiować zapisany tekst. Na telefonie postępuj zgodnie z konfiguracją klawiatury. Na urządzeniach Apple historia synchronizuje się przez iCloud, gdy jest dostępny; aplikacja pokazuje stan. Usunięcia również się synchronizują. Dźwięk nigdy nie jest synchronizowany.",
+      "Na komputerze otwórz okno dyktowania z karty Głos i dźwięk. Przeszukaj historię i kliknij transkrypcję, aby ją skopiować. W ustawieniach na pasku bocznym możesz zmienić skrót, zapisywanie historii lub udostępnianie innym aplikacjom.",
+      "Na iOS dodaj Nessie Dictation w Ustawienia → Ogólne → Klawiatura → Klawiatury i zezwól na pełny dostęp do lokalnego przesyłania tekstu. Nagraj w Nessie, wróć i stuknij tekst w ciągu dwóch minut, także przy wyłączonej historii. Nic nie jest kopiowane automatycznie. Pisanie działa bez pełnego dostępu; pola haseł używają klawiatury Apple."
     ]
   },
   "article": {
@@ -218,5 +219,18 @@
     "limits": "Dyktuj po angielsku do 55 sekund naraz. Potrzebujesz urządzenia 64-bitowego z co najmniej 8 GB pamięci i 2 GB wolnego miejsca. Nagranie pozostaje na urządzeniu. Po wysłaniu tekstu obowiązują zwykłe zasady rozmowy.",
     "guide": "Skonfiguruj lokalne dyktowanie",
     "cta": "Pobierz Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Klawiatura do komputera",
+    "text": [
+      "Na Androidzie otwórz Nessie Dictation → Computer keyboard. Uruchom klawiaturę, ustaw widoczność urządzenia i zatwierdź parowanie w ustawieniach Bluetooth komputera. Wybierz tutaj ten komputer. Podyktuj podgląd, sprawdź go i wybierz Type on computer.",
+      "Użyj standardowego układu amerykańskiego z wyłączonym Caps Lock. Obsługiwane są tylko drukowalne znaki ASCII; akcenty, emoji i nowe wiersze są odrzucane. Cancel zatrzymuje wysyłanie; Disconnect lub opuszczenie aplikacji kończy połączenie. Sprawdź częściowy tekst przed ponowieniem. iPhone wymaga zewnętrznego adaptera sprzętowego, który nie jest dołączony. Fizyczne pisanie na PC i Macu nie zostało jeszcze zweryfikowane."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notatki, słownik i modele",
+    "text": [
+      "Na komputerze Notes zapisuje transkrypcje z mikrofonu: zatrzymaj nagrywanie, a następnie zmień nazwę lub skopiuj notatkę. Notatki pozostają na tym urządzeniu. Dictionary zastępuje dodane warianty pisowni wybranymi słowami. W Settings → Models wybierz języki, porównaj oceny z pomiarów, pobierz zgodny model i wybierz Use. Kreska oznacza brak pomiaru. Katalog aktualizuje się automatycznie. Telefony oferują obecnie model angielski."
+    ]
   }
 }

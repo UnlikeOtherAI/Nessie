@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Dettatura lokali bl-Ingliż",
     "text": [
-      "Fl-app Nessie, iftaħ Amministrazzjoni → Mudelli AI → Vuċi u awdjo biex tniżżel mudell Ingliż b’xejn ta’ 663 MB fuq apparat appoġġjat. Ir-reġistrazzjonijiet jiġu pproċessati fuq l-apparat mingħajr ħlas għall-użu.",
+      "Fl-app nattiva Nessie, iftaħ Admin → Mudelli AI → Vuċi u awdjo u niżżel il-mudell Ingliż b’xejn. L-app turi d-daqs tat-tniżżil. Id-diskors jiġi pproċessat fuq it-tagħmir tiegħek mingħajr ħlas għall-użu.",
       "Agħfas il-mikrofonu biex tiddetta. It-tniżżil ikompli meta tagħlaq it-tieqa sakemm Nessie tibqa’ miftuħa. Fuq Mac u Windows tista’ tħalli apps oħra jużaw is-servizz lokali b’ċavetta ta’ aċċess; is-servizz jieqaf meta tagħlaq Nessie.",
-      "F’Vuċi u awdjo, iftaħ id-dettatura u l-istorja biex tirrekordja jew tikkopja traskrizzjoni. L-istorja tibqa’ fuq dan l-apparat u tista’ titħassar. Fuq it-telefon, attiva t-tastiera Nessie fis-settings tas-sistema. Irrekordja fl-app, erġa’ lura b’Lura jew bil-bdil tal-apps, imbagħad agħfas traskrizzjoni fit-tastiera biex iddaħħalha. Fuq iOS, żid Nessie Dictation f’Settings → General → Keyboard → Keyboards u ħalli aċċess sħiħ għat-trasferiment lokali tat-test. Irrekordja f’Nessie, erġa’ lura u tektek it-test fi żmien żewġ minuti, anke mingħajr storja. Xejn ma jiġi kkupjat awtomatikament. It-tajping jaħdem mingħajr aċċess sħiħ; l-oqsma tal-password jużaw it-tastiera ta’ Apple.",
-      "Fuq il-kompjuter, iftaħ it-tieqa tad-dettatura minn Vuċi u awdjo. Fittex fl-istorja u kklikkja fuq traskrizzjoni biex tikkopjaha. Iftaħ is-settings fil-bar tal-ġenb biex tibdel is-shortcut, iż-żamma tal-istorja jew il-kondiviżjoni ma’ apps oħra."
+      "Iftaħ id-dettatura u l-istorja biex tirreġistra jew tikkopja test salvat. Fuq it-telefown, segwi s-setup tat-tastiera. Fuq tagħmir Apple, l-istorja tissinkronizza permezz ta’ iCloud meta jkun disponibbli; l-app turi l-istatus. It-tħassir jissinkronizza wkoll. L-awdjo qatt ma jissinkronizza.",
+      "Fuq il-kompjuter, iftaħ it-tieqa tad-dettatura minn Vuċi u awdjo. Fittex fl-istorja u kklikkja fuq traskrizzjoni biex tikkopjaha. Iftaħ is-settings fil-bar tal-ġenb biex tibdel is-shortcut, iż-żamma tal-istorja jew il-kondiviżjoni ma’ apps oħra.",
+      "Fuq iOS, żid Nessie Dictation f’Settings → General → Keyboard → Keyboards u ħalli aċċess sħiħ għat-trasferiment lokali tat-test. Irrekordja f’Nessie, erġa’ lura u tektek it-test fi żmien żewġ minuti, anke mingħajr storja. Xejn ma jiġi kkupjat awtomatikament. It-tajping jaħdem mingħajr aċċess sħiħ; l-oqsma tal-password jużaw it-tastiera ta’ Apple."
     ]
   },
   "article": {
@@ -218,5 +219,18 @@
     "limits": "Iddetta bl-Ingliż sa 55 sekonda kull darba. Għandek bżonn apparat ta’ 64 bit b’mill-inqas 8 GB memorja u 2 GB spazju ħieles. Ir-reġistrazzjoni tibqa’ fuq l-apparat tiegħek. Meta tibgħat it-test, japplikaw ir-regoli normali tal-konversazzjoni.",
     "guide": "Issettja d-dettatura lokali",
     "cta": "Niżżel Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastiera għall-kompjuter",
+    "text": [
+      "Fuq Android, iftaħ Nessie Dictation → Computer keyboard. Ibda t-tastiera, agħmel l-apparat viżibbli u approva t-tqabbil fis-settings tal-Bluetooth tal-kompjuter. Agħżel dak il-kompjuter hawn. Iddetta previżjoni, irrevediha u agħżel Type on computer.",
+      "Uża t-tqassim standard Amerikan b’Caps Lock mitfi. Huwa appoġġjat biss ASCII li jista’ jiġi stampat; aċċenti, emoji u linji ġodda jiġu rrifjutati. Cancel iwaqqaf it-trażmissjoni; Disconnect jew il-ħruġ mill-app itemm il-konnessjoni. Iċċekkja t-test parzjali qabel terġa’ tipprova. iPhone jeħtieġ adapter estern tal-ħardwer li mhux inkluż. It-tajpjar fiżiku fuq PC u Mac għadu mhux ivverifikat."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Noti, dizzjunarju u mudelli",
+    "text": [
+      "Fuq il-kompjuter, Notes isalva t-traskrizzjonijiet tal-mikrofonu: waqqaf ir-reġistrazzjoni, imbagħad semmi n-nota mill-ġdid jew ikkopjaha. In-noti jibqgħu fuq dan it-tagħmir. Dictionary jibdel il-kitbiet li żżid bil-kliem magħżul tiegħek. F’Settings → Models, agħżel il-lingwi, qabbel il-gradi mkejla, niżżel mudell kompatibbli u agħżel Use. Sing ifisser li m’hemmx kejl. Il-katalgu jaġġorna awtomatikament. It-telefowns bħalissa joffru l-mudell Ingliż."
+    ]
   }
 }

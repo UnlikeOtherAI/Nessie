@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Lokal diktering på engelsk",
     "text": [
-      "Åpne Administrasjon → AI-modeller → Tale og lyd i Nessie-appen for å laste ned en gratis engelsk modell på 663 MB til en støttet enhet. Opptak behandles på enheten uten bruksavgifter.",
+      "Åpne Admin → KI-modeller → Tale og lyd i den native Nessie-appen, og last ned den gratis engelske modellen. Appen viser nedlastingsstørrelsen. Tale behandles på enheten uten bruksavgifter.",
       "Trykk på mikrofonen for å diktere. Nedlastingen fortsetter når du lukker vinduet, så lenge Nessie er åpen. På Mac og Windows kan du la andre apper bruke den lokale tjenesten med en tilgangsnøkkel; tjenesten stopper når du avslutter Nessie.",
-      "Åpne diktering og historikk under Stemme og lyd for å ta opp eller kopiere en transkripsjon. Historikken blir på enheten og kan slettes. Aktiver Nessie-tastaturet i telefonens systeminnstillinger. Ta opp i appen, gå tilbake med Tilbake eller appveksleren, og trykk på en transkripsjon i tastaturet for å sette den inn. På iOS legger du til Nessie Dictation i Innstillinger → Generelt → Tastatur → Tastaturer og tillater full tilgang for lokal tekstoverføring. Ta opp i Nessie, gå tilbake og trykk på teksten innen to minutter, også uten historikk. Ingenting kopieres automatisk. Skriving fungerer uten full tilgang; passordfelt bruker Apples tastatur.",
-      "Åpne dikteringsvinduet fra Stemme og lyd på datamaskinen. Søk i historikken og klikk på en transkripsjon for å kopiere den. Åpne innstillingene i sidepanelet for å endre hurtigtasten, lagring av historikk eller deling med andre apper."
+      "Åpne diktering og historikk for å ta opp eller kopiere lagret tekst. Følg tastaturoppsettet på telefoner. På Apple-enheter synkroniseres historikken via iCloud når det er tilgjengelig; appen viser status. Slettinger synkroniseres også. Lyd synkroniseres aldri.",
+      "Åpne dikteringsvinduet fra Stemme og lyd på datamaskinen. Søk i historikken og klikk på en transkripsjon for å kopiere den. Åpne innstillingene i sidepanelet for å endre hurtigtasten, lagring av historikk eller deling med andre apper.",
+      "På iOS legger du til Nessie Dictation i Innstillinger → Generelt → Tastatur → Tastaturer og tillater full tilgang for lokal tekstoverføring. Ta opp i Nessie, gå tilbake og trykk på teksten innen to minutter, også uten historikk. Ingenting kopieres automatisk. Skriving fungerer uten full tilgang; passordfelt bruker Apples tastatur."
     ]
   },
   "article": {
@@ -218,5 +219,18 @@
     "limits": "Dikter på engelsk i opptil 55 sekunder om gangen. Du trenger en 64-biters enhet med minst 8 GB minne og 2 GB ledig lagringsplass. Opptaket blir på enheten. Når du sender teksten, gjelder samtalens vanlige regler.",
     "guide": "Sett opp lokal diktering",
     "cta": "Last ned Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastatur for datamaskin",
+    "text": [
+      "Åpne Nessie Dictation → Computer keyboard på Android. Start tastaturet, gjør enheten synlig og godkjenn sammenkoblingen i datamaskinens Bluetooth-innstillinger. Velg den datamaskinen her. Dikter en forhåndsvisning, kontroller den og velg Type on computer.",
+      "Bruk standard amerikansk oppsett med Caps Lock av. Bare utskrivbare ASCII-tegn støttes; aksenter, emoji og linjeskift avvises. Cancel stopper sendingen; Disconnect eller å forlate appen avslutter forbindelsen. Kontroller delvis tekst før du prøver igjen. iPhone trenger en ekstern maskinvareadapter som ikke følger med. Fysisk skriving på PC og Mac er ennå ikke verifisert."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notater, ordbok og modeller",
+    "text": [
+      "På datamaskinen lagrer Notes mikrofontranskripsjoner: stopp opptaket og gi notatet nytt navn eller kopier det. Notater blir på denne enheten. Dictionary erstatter stavemåter du legger til med ordene du velger. Velg språk i Settings → Models, sammenlign målte karakterer, last ned en kompatibel modell og velg Use. En strek betyr at måling mangler. Katalogen oppdateres automatisk. Telefoner tilbyr for øyeblikket den engelske modellen."
+    ]
   }
 }

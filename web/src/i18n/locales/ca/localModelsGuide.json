@@ -207,10 +207,11 @@
   "dictation": {
     "title": "Dictat local en anglès",
     "text": [
-      "A l’aplicació Nessie, obre Administració → Models d’IA → Veu i àudio per baixar un model gratuït en anglès de 663 MB en un dispositiu compatible. Les gravacions es processen al dispositiu sense costos d’ús.",
+      "A l’aplicació nativa de Nessie, obriu Admin → Models d’IA → Veu i àudio i descarregueu el model gratuït en anglès. L’aplicació mostra la mida de la descàrrega. La veu es processa al dispositiu sense càrrecs d’ús.",
       "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb una clau d’accés; el servei s’atura en sortir de Nessie.",
-      "A Veu i àudio, obriu el dictat i l’historial per gravar o copiar una transcripció. L’historial es queda en aquest dispositiu i es pot suprimir. Al telèfon, activeu el teclat Nessie als ajustos del sistema. Graveu a l’app, torneu amb Enrere o el selector d’apps i toqueu una transcripció al teclat per inserir-la. A iOS, afegeix Nessie Dictation a Configuració → General → Teclat → Teclats i permet l’accés complet per transferir text localment. Enregistra a Nessie, torna i toca el text abans de dos minuts, fins i tot sense historial. No es copia res automàticament. Pots escriure sense accés complet; els camps de contrasenya fan servir el teclat d’Apple.",
-      "A l’ordinador, obre la finestra de dictat des de Veu i àudio. Pots cercar a l’historial i copiar qualsevol text. Obre la configuració de la barra lateral per canviar la drecera, la conservació de l’historial o la compartició amb altres aplicacions."
+      "Obriu el dictat i l’historial per enregistrar o copiar text desat. Al telèfon, seguiu la configuració del teclat. Als dispositius Apple, l’historial se sincronitza mitjançant iCloud quan està disponible; l’aplicació en mostra l’estat. Les eliminacions també se sincronitzen. L’àudio no se sincronitza mai.",
+      "A l’ordinador, obre la finestra de dictat des de Veu i àudio. Pots cercar a l’historial i copiar qualsevol text. Obre la configuració de la barra lateral per canviar la drecera, la conservació de l’historial o la compartició amb altres aplicacions.",
+      "A iOS, afegeix Nessie Dictation a Configuració → General → Teclat → Teclats i permet l’accés complet per transferir text localment. Enregistra a Nessie, torna i toca el text abans de dos minuts, fins i tot sense historial. No es copia res automàticament. Pots escriure sense accés complet; els camps de contrasenya fan servir el teclat d’Apple."
     ]
   },
   "article": {
@@ -218,5 +219,18 @@
     "limits": "Dicta en anglès fins a 55 segons seguits. Necessites un dispositiu de 64 bits amb almenys 8 GB de memòria i 2 GB d’espai lliure. La gravació es queda al dispositiu. Quan envies el text, s’apliquen les regles habituals de la conversa.",
     "guide": "Configura el dictat local",
     "cta": "Baixa Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Teclat per a l’ordinador",
+    "text": [
+      "A Android, obriu Nessie Dictation → Computer keyboard. Inicieu el teclat, feu visible el dispositiu i aproveu la vinculació als ajustos Bluetooth de l’ordinador. Trieu aquest ordinador aquí. Dicteu una previsualització, reviseu-la i trieu Type on computer.",
+      "Feu servir la distribució nord-americana estàndard amb Caps Lock desactivat. Només s’admet ASCII imprimible; es rebutgen accents, emoji i salts de línia. Cancel atura l’enviament; Disconnect o sortir de l’aplicació acaba la connexió. Reviseu el text parcial abans de tornar-ho a provar. L’iPhone necessita un adaptador físic extern no inclòs. L’escriptura física en PC i Mac encara no s’ha verificat."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notes, diccionari i models",
+    "text": [
+      "A l’ordinador, Notes desa transcripcions del micròfon: atureu l’enregistrament i canvieu el nom o copieu la nota. Les notes es queden al dispositiu. Dictionary substitueix les grafies afegides per les paraules triades. A Settings → Models, seleccioneu les llengües, compareu les qualificacions mesurades, descarregueu un model compatible i trieu Use. Un guió indica que no hi ha mesura. El catàleg s’actualitza automàticament. Els telèfons ofereixen actualment el model en anglès."
+    ]
   }
 }

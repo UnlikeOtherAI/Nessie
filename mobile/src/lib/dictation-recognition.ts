@@ -24,10 +24,10 @@ export class DictationRecognition {
       this.session = session
       const text = await recognize()
       if (generation !== this.generation) throw new Error('cancelled')
-      await this.core('complete', text, session)
+      const completed = await this.core('complete', text, session) as { transcript: string }
       session = null
       if (generation !== this.generation) throw new Error('cancelled')
-      return text
+      return completed.transcript
     } finally {
       if (session) await this.core('cancel', '', session).catch(() => undefined)
       if (generation === this.generation) this.session = null

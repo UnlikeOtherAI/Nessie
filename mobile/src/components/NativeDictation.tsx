@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { AppState, Button, DeviceEventEmitter, Linking, Modal, PermissionsAndroid, Platform,
-  Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Alert, AppState, DeviceEventEmitter, Linking, Modal, PermissionsAndroid, Platform,
+  Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { dictationMicrophone } from '../../modules/nessie-dictation'
+import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
 import { cancelLocalDictation, localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
+import { PhoneKeyboardDoorway } from './PhoneKeyboard'
 import keyboardStrings from '../../modules/nessie-dictation/keyboard-ios/host-strings.json'
 import { readNativeLocale } from '../i18n/native'
+import { DictationButton as Button, DictationText as Text, useDictationColours } from './DictationSurface'
 
 type Row = { id: number; text: string }
 export const NativeDictation = ({ standalone = false }: { standalone?: boolean }) => {
@@ -18,6 +20,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const [status, setStatus] = useState<DictationStatus | null>(null)
   const [history, setHistory] = useState<Row[]>([])
   const [retain, setRetain] = useState(true)
+  const [historySync, setHistorySync] = useState('')
   const [recording, setRecording] = useState(false)
   const [busy, setBusy] = useState(false)
   const [starting, setStarting] = useState(false)
@@ -30,6 +33,13 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   const [completed, setCompleted] = useState<string | null>(null)
   const [delivered, setDelivered] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const colours = useDictationColours()
+  useEffect(() => {
+    if (!copied) return undefined
+    const timer = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
   const t = strings[locale]
   const m = mobileStrings[locale]
   const k = keyboardStrings[locale]
@@ -53,6 +63,10 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
         if (current) {
           setStatus(s as DictationStatus); setHistory(h as Row[])
           setRetain((p as { retainHistory: boolean }).retainHistory)
+          if (Platform.OS === 'ios') {
+            const cloud = await dictationCore('historySync') as { status: string }
+            if (current) setHistorySync(cloud.status)
+          }
         }
       } catch { if (current) setFailed(true) }
     }
@@ -101,7 +115,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
         const sent = id ? await dictationMicrophone.keyboardFinish(id, result.transcript) : false
         keyboardId.current = null
         setCompleted(result.transcript); setDelivered(sent)
-      } else await dictationMicrophone.copy(result.transcript)
+      } else { await dictationMicrophone.copy(result.transcript); setCopied(true) }
     })
     if (keyboardId.current === id && id) {
       await dictationMicrophone.keyboardRetry(id).catch(() => setFailed(true))
@@ -152,39 +166,92 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     if (id) await dictationMicrophone.keyboardCancel(id)
     await capture.cancel()
   })
-  return <Modal visible={visible} onRequestClose={() => { void cancel(); if (!standalone) setVisible(false) }}>
-    <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.body}>
-      <Text style={styles.heading}>Nessie Dictation</Text><Text>{t[0]}</Text><Text>{t[27]}</Text>
-      {!standalone ? <Button title={m[3]} onPress={() => { void cancel(); setVisible(false) }} /> : null}
-      <Text accessibilityLiveRegion="polite">{t[busy ? 17 : recording ? 16 : status?.phase === 'ready' ? 15 : 20]}</Text>
-      {failed ? <View><Text accessibilityRole="alert">{Platform.OS === 'ios' ? k.error : t[18]}</Text>
-        {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void Linking.openSettings()} /> : null}</View> : null}
-      {completed !== null ? <View><Text selectable>{completed}</Text><Text accessibilityLiveRegion="polite">
-        {completed.trim() ? delivered ? k.ready : k.result : k.empty}</Text>
-        <Button title={k.copy} disabled={!completed.trim()}
-        onPress={() => void act(() => dictationMicrophone.copy(completed))} /></View> : null}
-      {status && ['missing', 'error'].includes(status.phase)
-        ? <Button title={t[1]} onPress={() => void act(() => localDictation({ action: 'download' }))} /> : null}
-      {status?.phase === 'downloading' ? <Text>{t[19]} {Math.floor(status.downloadedBytes / status.totalBytes * 100)}%</Text> : null}
-      <Button title={t[recording ? 3 : 2]} disabled={!status?.enabled || busy || starting}
-        onPress={() => { if (recording) void stop(); else void start() }} />
-      {recording || starting ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
-      <Text>{Platform.OS === 'ios' ? k.record : t[5]}</Text><Text style={styles.title}>{m[1]}</Text>
-      <Text>{Platform.OS === 'ios' ? k.setup : retain ? m[2] : m[4]}</Text>
-      {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void Linking.openSettings()} /> : null}
-      <View style={styles.row}><Text>{t[7]}</Text><Switch value={status?.enabled ?? false} disabled={status?.phase !== 'ready' || recording || starting || busy}
-        onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
-      <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text><Switch value={retain}
-        onValueChange={(enabled) => void act(() => localDictation({ action: 'retainHistory', enabled }))} /></View>
-      <Text style={styles.title}>{t[12]}</Text><Text>{t[13]}</Text>
-      <Button title={t[14]} onPress={() => void act(() => localDictation({ action: 'clearHistory' }))} />
-      {history.map((row) => <Pressable key={row.id} accessibilityRole="button" style={styles.transcript}
-        onPress={() => void act(() => dictationMicrophone.copy(row.text))}><Text>{row.text}</Text></Pressable>)}
-    </ScrollView></SafeAreaView>
+  const syncIndex = ({ icloud_connecting: 152, icloud_ready: 153, icloud_pending: 154,
+    icloud_signed_out: 155, icloud_unavailable: 156, icloud_account_changed: 157, icloud_error: 158,
+  } as Record<string, number>)[historySync] ?? 158
+  const close = () => { void cancel(); if (!standalone) setVisible(false) }
+  const ready = status?.phase === 'ready'
+  const downloading = status?.phase === 'downloading' || status?.phase === 'checking'
+  const progress = status ? Math.min(100, Math.floor(status.downloadedBytes / status.totalBytes * 100)) : 0
+  const card = [styles.card, { backgroundColor: colours.card, borderColor: colours.line }]
+  const clear = () => Alert.alert(t[69], t[70], [
+    { text: t[4], style: 'cancel' },
+    { text: t[71], style: 'destructive', onPress: () => void act(() => localDictation({ action: 'clearHistory' })) },
+  ])
+  return <Modal visible={visible} onRequestClose={close}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colours.background }]}>
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <View style={styles.header}><View style={styles.flex}>
+          <Text style={styles.brand}>Nessie</Text><Text style={styles.heading}>{t[30]}</Text>
+        </View>{!standalone ? <Button title={m[3]} onPress={close} /> : null}</View>
+        <View style={card}>
+          <Text style={styles.status} accessibilityLiveRegion="polite">
+            {t[busy ? 17 : recording ? 16 : ready ? status?.enabled ? 15 : 31 : status?.phase === 'unsupported' ? 58 : downloading ? 19 : 32]}
+          </Text>
+          {!ready ? <><Text>{t[0]}</Text><Text style={{ color: colours.muted }}>{t[27]}</Text>
+            {downloading ? <>
+              <View style={[styles.track, { backgroundColor: colours.line }]} accessibilityRole="progressbar"
+                accessibilityValue={{ min: 0, max: 100, now: progress }}>
+                <View style={[styles.fill, { backgroundColor: colours.accent, width: `${progress}%` }]} />
+              </View><Text>{t[81].replace('{done}', `${Math.floor((status?.downloadedBytes ?? 0) / 1_000_000)} MB`)
+                .replace('{total}', `${Math.ceil((status?.totalBytes ?? 0) / 1_000_000)} MB`)}</Text><Text>{t[35]}</Text>
+            </> : null}
+            {status && ['missing', 'error'].includes(status.phase)
+              ? <Button primary title={t[status.phase === 'error' ? 57 : 1]}
+                onPress={() => void act(() => localDictation({ action: 'download' }))} /> : null}
+          </> : <>
+            <Button primary title={t[recording ? 3 : status.enabled ? 2 : 7]} disabled={busy || starting}
+              onPress={() => { if (!status.enabled) void act(() => localDictation({ action: 'enable', enabled: true }));
+                else if (recording) void stop(); else void start() }} />
+            {recording || starting ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
+            <Text style={{ color: colours.muted }}>{Platform.OS === 'ios' ? k.record : t[5]}</Text>
+          </>}
+          {failed ? <><Text accessibilityRole="alert" style={{ color: colours.danger }}>
+            {Platform.OS === 'ios' ? k.error : t[18]}</Text>
+            <Button title={t[159]} onPress={() => void act(() => Linking.openSettings())} /></> : null}
+          {completed !== null ? <View style={styles.result}>
+            <Text selectable>{completed}</Text><Text accessibilityLiveRegion="polite">
+              {completed.trim() ? delivered ? k.ready : k.result : k.empty}</Text>
+            <Button title={k.copy} disabled={!completed.trim()} onPress={() => void act(async () => {
+              await dictationMicrophone.copy(completed); setCopied(true)
+            })} /></View> : null}
+          {copied ? <Text accessibilityLiveRegion="polite">{t[21]}</Text> : null}
+        </View>
+        <View style={card}>
+          <Text style={styles.title}>{m[1]}</Text>
+          <Text>{Platform.OS === 'ios' ? k.setup : retain ? m[2] : m[4]}</Text>
+          {Platform.OS === 'ios' ? <Button title={k.settings} onPress={() => void act(() => Linking.openSettings())} /> : null}
+          <PhoneKeyboardDoorway locale={locale} disabled={recording || starting || busy} />
+        </View>
+        <View style={card}>
+          <Text style={styles.title}>{t[6]}</Text>
+          <View style={styles.row}><Text style={styles.flex}>{t[7]}</Text>
+            <Switch value={status?.enabled ?? false} disabled={!ready || recording || starting || busy}
+              accessibilityLabel={t[7]} onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
+          <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text>
+            <Switch value={retain} accessibilityLabel={t[11]}
+            onValueChange={(enabled) => void act(() => localDictation({ action: 'retainHistory', enabled }))} /></View>
+          {historySync ? <Text accessibilityLiveRegion="polite" style={{ color: colours.muted }}>{t[151]} {t[syncIndex]}</Text> : null}
+        </View>
+        {ready || history.length ? <View style={card}>
+          <View style={styles.row}><Text style={[styles.title, styles.flex]}>{t[12]}</Text>
+            <Button danger disabled={!history.length || busy || recording} title={t[14]} onPress={clear} /></View>
+          {!history.length ? <Text style={{ color: colours.muted }}>{t[retain ? 29 : 50]}</Text> : null}
+          {history.map((row) => <Pressable key={row.id} accessibilityRole="button" style={[styles.transcript, { borderColor: colours.line }]}
+            onPress={() => void act(async () => { await dictationMicrophone.copy(row.text); setCopied(true) })}>
+            <Text selectable={false}>{row.text}</Text></Pressable>)}
+        </View> : null}
+      </ScrollView>
+    </SafeAreaView>
   </Modal>
 }
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#ffffff' }, body: { padding: 24, gap: 16 }, heading: { fontSize: 26, fontWeight: '700' },
-  title: { fontSize: 20, fontWeight: '600' }, row: { flexDirection: 'row', alignItems: 'center', gap: 12 }, flex: { flex: 1 },
-  transcript: { padding: 16, borderWidth: 1, borderColor: '#aaaaaa', borderRadius: 8, minHeight: 44 },
+  result: { gap: 12 },
+  safe: { flex: 1 }, body: { padding: 20, gap: 18, width: '100%', maxWidth: 700, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
+  brand: { fontSize: 13, fontWeight: '600', letterSpacing: 1 }, heading: { fontSize: 30, lineHeight: 38, fontWeight: '700' },
+  title: { fontSize: 19, lineHeight: 26, fontWeight: '600' }, status: { fontSize: 17, fontWeight: '600' },
+  card: { padding: 20, gap: 16, borderWidth: 1, borderRadius: 22 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1 }, track: { height: 6, borderRadius: 3, overflow: 'hidden' }, fill: { height: 6 },
+  transcript: { paddingVertical: 16, borderTopWidth: 1, minHeight: 48 },
 })
