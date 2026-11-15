@@ -29,5 +29,7 @@
   <key>com.apple.developer.ubiquity-container-identifiers</key>
   <array><string>iCloud.com.unlikeotherai.dictation</string></array>
   <key>com.apple.developer.icloud-services</key><array><string>CloudDocuments</string></array>
+	<key>com.apple.developer.icloud-container-environment</key>
+	<string>Production</string>
 </dict>
 </plist>

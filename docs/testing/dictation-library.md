@@ -80,23 +80,65 @@ include CloudDocuments/container entitlements in its provisioning profile.
 Adding entitlement files alone does **not** establish live iCloud capability.
 Developer ID distribution must carry its matching profile; do not substitute
 an ad-hoc signature or claim two-device sync from an unsigned simulator build.
+Mac bundle hooks validate the profile's app, team, expiry, distribution status,
+shared container, CloudDocuments service and production environment before
+embedding it. Direct Nessie uses `NESSIE_DESKTOP_ICLOUD_PROFILE`; standalone
+Dictation uses `NESSIE_DICTATION_ICLOUD_PROFILE`; the Mac App Store build keeps
+`NESSIE_DESKTOP_APPSTORE_PROFILE`. All require the configured team's matching
+`APPLE_SIGNING_IDENTITY` and `NESSIE_DESKTOP_SIGNING_TEAM_ID`. Keep source
+profiles outside generated bundle files. Cargo checks do not require a profile.
+
+On dictator, the existing Nessie App ID has no iCloud capability and the
+standalone/direct App IDs have not been registered. The existing App Store
+Connect key can read those records, but Xcode automatic provisioning rejected
+authentication. No shared-container profile or two-device acceptance is claimed.
 
 ## Verification still required
 
-- Final integrated Windows and Mac native checks, real microphone note stop,
-  discard, disable and recovery, and physical global shortcut delivery.
-- Windows transcribe.cpp inference and desktop model switching/removal through
-  the actual window. The Mac standalone binding recognized the public sample
-  in 518 ms, with a 5,784 ms load, before integration.
+- Final Mac installed-window checks, microphone/shortcut delivery, disable
+  and recovery. Mac controller tests and compile-only checks passed on dictator;
+  the new iCloud capabilities prevent packaging without the matching profile.
+- The Mac standalone binding recognized the public sample in 518 ms, with a
+  5,784 ms load, before integration. Its installed model switching/removal and
+  final window flow still require a provisioned candidate.
 - Two provisioned Apple apps on the same Apple account: create offline,
   reconnect, see both records, delete offline, replay an old live record,
   restart and confirm deletion persists. Check signed-out and account change.
-- Final mobile build including the new core source units and keyboard sources.
-- Rendered flows, localized product documentation and final Sol review.
+- Physical iOS background capture and keyboard insertion. The integrated iOS
+  source passed a Release host/extension build on dictator and capture tests
+  on Maxis; the iPhone 16 Pro Max simulator reports unsupported model eligibility.
+- Final independent Sol review.
 
 Core CTest covers retained history/session invalidation, Notes/Dictionary CRUD,
 whole-word correction, duplicate rejection, and delete-wins sync replay.
 These tests and the UI fixtures do not establish device acceptance.
+
+## Integrated Windows acceptance
+
+On Maxis, the owned debug executable built from verification revision
+`d425d9a58384f778cdcda6c7779ab096ecb22ebd` (SHA-256
+`ABB303D591C7B091E9ABEEDA75FE4D2B43DA9D816941C3424461BF8E959CCA3D`)
+passed the actual native window flow: public model download through navigation,
+hash-checked load, Dictionary entry, authenticated API recognition with that
+correction, history search/copy, microphone Note capture, stop, rename/delete,
+discard and the published model list. The final API sample took 226 ms.
+The same window downloaded and loaded `canary-180m-flash-f942ab746040`, switched
+back to the original model and removed only that test download. Earlier Windows
+runtime checks also rejected missing/bad API credentials and invalid Origin/Host.
+Repeated bridge reads produced one observer update instead of a refresh cascade.
+The previous cascade filled Windows' message queue; read commands no longer emit
+their own change events. Note editing stays disabled until its read completes,
+so an arriving record cannot erase typing.
+
+The delayed-note browser regression, profile validation tests, signing-policy
+tests, focused lint, website typecheck, and desktop/mobile admin dictation
+journeys passed on Maxis. The product guide rendered at 1280 and 390 pixels in
+English and at 390 pixels in Czech. These are local candidates and browser
+fixtures, not release-install or physical phone keyboard acceptance.
+The shared Mac signer dependency is `nessie-computer` commit
+`c8e91a729cb4daae2f3c1b41c99fee223ad9e7e1`. Its optional host entitlement file
+applies only to the enclosing bundle. The 21 signing-policy tests passed;
+no new iCloud-bearing signed bundle is claimed without Apple's matching profile.
 
 ## Catalogue refresh policy
 

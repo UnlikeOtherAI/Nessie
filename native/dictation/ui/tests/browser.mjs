@@ -45,7 +45,10 @@ try {
         return () => listeners.delete(name)
       } }, core: { invoke: async (_, { action, ...args }) => {
         const f = window.fixture, payload = args.payload ?? {}
-        if (action === 'note') return structuredClone(f.fullNotes[payload.id])
+        if (action === 'note') {
+          await new Promise(resolve => setTimeout(resolve, f.noteDelay ?? 200))
+          return structuredClone(f.fullNotes[payload.id])
+        }
         if (action in f) return structuredClone(f[action])
         await new Promise(resolve => setTimeout(resolve, 120))
         if (action === 'download') { f.status.phase = 'downloading'; f.status.downloadedBytes = 255975149 }
@@ -200,8 +203,10 @@ try {
     assert.equal(await page.locator('#record').isDisabled(), true)
     await page.locator('#notesNav').click()
     await page.locator('#noteStop').click()
+    await page.evaluate(() => { window.fixture.noteDelay = 500 })
     await page.locator('.note-row').click()
-    await page.getByText('Second, the shortcut settings need another pass.').waitFor()
+    assert.equal(await page.locator('#noteTitle').isDisabled(), true)
+    // Filling immediately waits for the note to load; an arriving read must not erase typing.
     await page.locator('#noteTitle').fill('Weekly sync')
     await page.locator('#noteTitle').press('Enter')
     await page.waitForFunction(() => window.fixture.notes[0].title === 'Weekly sync')

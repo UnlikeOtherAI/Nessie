@@ -147,6 +147,7 @@ function renderNotes() {
 async function showNote(id) {
   const request = ++noteRequest;
   openNote = null;
+  for (const control of ['noteTitle', 'noteCopy', 'noteDelete']) el(control).disabled = true;
   el('notesList').hidden = id !== null;
   el('noteDetail').hidden = id === null;
   if (id === null) return;
@@ -156,6 +157,7 @@ async function showNote(id) {
     if (request !== noteRequest) return;
     openNote = note;
     el('noteTitle').value = note.title;
+    for (const control of ['noteTitle', 'noteCopy', 'noteDelete']) el(control).disabled = false;
     el('noteMeta').textContent = new Date(note.createdAt * 1000).toLocaleString(navigator.language,
       { dateStyle: 'long', timeStyle: 'short' }) + ' · ' + duration(note.durationSeconds);
     el('noteText').textContent = note.text || t[106];

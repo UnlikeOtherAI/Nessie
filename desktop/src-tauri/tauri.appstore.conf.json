@@ -2,6 +2,9 @@
   "$schema": "https://schema.tauri.app/config/2",
   "identifier": "com.unlikeotherai.nessie",
   "version": "0.1.3",
+  "build": {
+    "beforeBundleCommand": "node scripts/prepare-appstore-profile.mjs"
+  },
   "bundle": {
     "resources": [],
     "macOS": {
