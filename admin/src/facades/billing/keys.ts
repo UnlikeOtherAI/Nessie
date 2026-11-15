@@ -11,6 +11,8 @@ import type { BillingCustomerLocale } from '@unlikeotherai/billing-statement-pro
  * manager projection must never be reused after an active-team switch.
  */
 export const billingKeys = {
+  access: (user?: string, organisation?: string, team?: string, session?: string) =>
+    ['uoa-billing-access', user, organisation, team, session] as const,
   capability: ['uoa-billing-capability'] as const,
   credits: ['uoa-billing-credits'] as const,
   recurringAddons: ['uoa-billing-recurring-addons'] as const,

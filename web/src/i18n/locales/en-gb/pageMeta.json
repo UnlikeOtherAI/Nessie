@@ -216,6 +216,11 @@
       "navLabel": "Download",
       "title": "Download Nessie",
       "summary": "The Nessie app for Mac and Windows, and Nessie Computer, which lets your agents work on a computer you choose."
+    },
+    "billingGuide": {
+      "navLabel": "Credits and billing",
+      "title": "Credits and billing",
+      "summary": "Set up payments, invite people and restore access."
     }
   }
 }

@@ -55,7 +55,7 @@ export const registerBillingRoutes = (
     }
   })
 
-  app.post('/api/billing/credits/funding-request', async (request, reply) => {
+  app.post('/api/billing/credits/funding-request', { config: { sessionAuthority: 'billing' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const locale = parseBillingLocale(request, reply)

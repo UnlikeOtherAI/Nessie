@@ -4,7 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md); anything a person connects to Nessie (a computer, an AI app, an account) follows [setup flows](docs/standards/setup-flows.md).
 
-Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
+Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md). MCP OAuth issuance, refresh and retry recovery use the API instance's captured-proof authority; follow [paired agents](docs/standards/paired-agents.md#oauth-credential-issuance-and-recovery).
 Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
 
 MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
@@ -778,11 +778,11 @@ when one changes, the same turn updates it, not this section.
 - **HubSpot is an agent connector only**, never CRM storage or a dedicated sync
   surface. Agents orchestrate authorized transfers; legacy history stays intact.
   Read [HubSpot](docs/hubspot-sync.md) and [verification](docs/testing/hubspot-sync.md).
-- **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
-  subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
-  UOA-authored display models and stores no commercial state.
-  Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md) and [central browser billing](docs/standards/central-browser-billing.md)
-  before writing code here; its [focused gate](docs/testing/focused-gates/central-browser-billing.md) covers the real UOA adapter boundary and opt-in provider proof.
+- **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups, subscriptions and Stripe lifecycle are authoritative in UOA.
+  Nessie renders UOA-authored display models and stores no commercial state.
+  Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md)
+  before writing code here. **Paid work requires funding first.** The default is the regular paid plan; free seats and free usage require separate explicit UOA assignments. Platform-funded consumables have no credit grace and must reserve funded coverage before dispatch. Invitations collect before activation; adding a person during the existing members' 14-day free-to-paid seat transition requires payment for all seats. Billing recovery uses an initial dialog and persistent banner, generic employee notices and actionable authorized-admin notices; retain the existing renewal grace rules. See [payment admission](docs/standards/payment-admission.md) and its [manual checks](docs/testing/paid-operation-manual.md).
+  Shared browser setup and funding follow [central browser billing](docs/standards/central-browser-billing.md); its [focused gate](docs/testing/focused-gates/central-browser-billing.md) covers the real UOA adapter boundary and opt-in provider proof.
 - **Builtin `web_search` is Ledger-only, and Ledger picks the engine.** Every
   call posts to Ledger with signed provenance — the multi-provider Purpose API
   route when one is configured, else the single Serper route — so adding
