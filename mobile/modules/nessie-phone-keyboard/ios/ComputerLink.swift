@@ -12,7 +12,9 @@ actor ComputerLink {
         let found = await ComputerBrowser.browse(seconds: seconds, only: nil)
         var unique: [String: [String: Any]] = [:]
         for computer in found.computers where unique[computer.id] == nil {
-            unique[computer.id] = ["id": computer.id, "name": computer.name, "host": computer.host, "port": computer.port]
+            unique[computer.id] = [
+                "id": computer.id, "name": computer.name, "host": computer.host, "port": computer.port
+            ]
         }
         return ["denied": found.denied, "computers": Array(unique.values)]
     }
