@@ -210,7 +210,8 @@
       "Nessie’nin yerel uygulamasında Admin → Yapay zekâ modelleri → Ses bölümünü açıp ücretsiz İngilizce modelini indirin. Uygulama indirme boyutunu gösterir. Konuşma, kullanım ücreti olmadan cihazınızda işlenir.",
       "Dikte etmek için mikrofona dokunun. Nessie açık olduğu sürece pencereyi kapatsanız da indirme devam eder. Mac ve Windows’ta erişim anahtarıyla diğer uygulamaların yerel hizmeti kullanmasına izin verebilirsiniz; Nessie’den çıktığınızda hizmet durur.",
       "Kayıt yapmak veya kayıtlı metni kopyalamak için dikte ve geçmişi açın. Telefonda klavye kurulumunu izleyin. Apple cihazlarında geçmiş, iCloud kullanılabiliyorsa eşitlenir; uygulama durumunu gösterir. Silmeler de eşitlenir. Ses hiçbir zaman eşitlenmez.",
-      "Bilgisayarda, Ses bölümünden dikte penceresini açın. Geçmişte arama yapın ve kopyalamak için bir metne tıklayın. Kısayolu, geçmişin saklanmasını veya diğer uygulamalarla paylaşımı değiştirmek için kenar çubuğundaki ayarları açın."
+      "Bilgisayarda, Ses bölümünden dikte penceresini açın. Geçmişte arama yapın ve kopyalamak için bir metne tıklayın. Kısayolu, geçmişin saklanmasını veya diğer uygulamalarla paylaşımı değiştirmek için kenar çubuğundaki ayarları açın.",
+      "iOS’ta Ayarlar → Genel → Klavye → Klavyeler bölümünden Nessie Dictation’ı ekleyin ve yerel metin aktarımı için tam erişime izin verin. Nessie’de kayıt yapın, geri dönün ve geçmiş kapalı olsa bile iki dakika içinde metne dokunun. Hiçbir şey otomatik kopyalanmaz. Tam erişim olmadan yazabilirsiniz; parola alanları Apple klavyesini kullanır."
     ]
   },
   "article": {

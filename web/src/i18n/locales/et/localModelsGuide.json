@@ -210,7 +210,8 @@
       "Avage Nessie omarakenduses Admin → Tehisintellekti mudelid → Hääl ja heli ning laadige alla tasuta inglise keele mudel. Rakendus näitab allalaadimise mahtu. Kõnet töödeldakse teie seadmes ilma kasutustasuta.",
       "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsuvõtmega; teenus peatub Nessie sulgemisel.",
       "Avage dikteerimine ja ajalugu, et salvestada või kopeerida salvestatud teksti. Telefonis järgige klaviatuuri seadistust. Apple’i seadmetes sünkroonitakse ajalugu iCloudi kaudu, kui see on saadaval; rakendus näitab olekut. Sünkroonitakse ka kustutamised. Heli ei sünkroonita kunagi.",
-      "Arvutis avage dikteerimisaken vahekaardilt Hääl ja heli. Saate ajaloost otsida ja teksti kopeerimiseks transkriptsioonil klõpsata. Külgriba seadetest saate muuta kiirklahvi, ajaloo salvestamist või jagamist teiste rakendustega."
+      "Arvutis avage dikteerimisaken vahekaardilt Hääl ja heli. Saate ajaloost otsida ja teksti kopeerimiseks transkriptsioonil klõpsata. Külgriba seadetest saate muuta kiirklahvi, ajaloo salvestamist või jagamist teiste rakendustega.",
+      "iOS-is lisage Nessie Dictation menüüs Seaded → Üldine → Klaviatuur → Klaviatuurid ja lubage teksti kohalikuks edastamiseks täielik juurdepääs. Salvestage Nessies, naaske ja puudutage teksti kahe minuti jooksul, ka väljalülitatud ajalooga. Midagi ei kopeerita automaatselt. Tippimine töötab täieliku juurdepääsuta; parooliväljad kasutavad Apple’i klaviatuuri."
     ]
   },
   "article": {

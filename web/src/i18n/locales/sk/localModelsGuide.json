@@ -210,7 +210,8 @@
       "V natívnej aplikácii Nessie otvorte Admin → Modely AI → Hlas a zvuk a stiahnite si bezplatný anglický model. Aplikácia zobrazuje veľkosť sťahovania. Reč sa spracúva na vašom zariadení bez poplatkov za používanie.",
       "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového kľúča; služba sa zastaví po ukončení Nessie.",
       "Otvorte diktovanie a históriu, kde môžete nahrávať alebo kopírovať uložený text. Na telefóne postupujte podľa nastavenia klávesnice. Na zariadeniach Apple sa história synchronizuje cez iCloud, keď je dostupný; aplikácia zobrazuje stav. Synchronizuje sa aj mazanie. Zvuk sa nikdy nesynchronizuje.",
-      "Na počítači otvorte okno diktovania z karty Hlas a zvuk. V histórii môžete vyhľadávať a kliknutím prepis skopírovať. Nastavenia v bočnom paneli umožňujú zmeniť skratku, ukladanie histórie a zdieľanie s ďalšími aplikáciami."
+      "Na počítači otvorte okno diktovania z karty Hlas a zvuk. V histórii môžete vyhľadávať a kliknutím prepis skopírovať. Nastavenia v bočnom paneli umožňujú zmeniť skratku, ukladanie histórie a zdieľanie s ďalšími aplikáciami.",
+      "Na iOS pridajte Nessie Dictation v Nastavenia → Všeobecné → Klávesnica → Klávesnice a povoľte úplný prístup na miestny prenos textu. Nahrajte diktát v Nessie, vráťte sa a do dvoch minút klepnite na text, aj keď je história vypnutá. Nič sa automaticky nekopíruje. Písanie funguje bez úplného prístupu; polia hesiel používajú klávesnicu Apple."
     ]
   },
   "article": {

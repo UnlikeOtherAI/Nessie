@@ -210,7 +210,8 @@
       "W natywnej aplikacji Nessie otwórz Admin → Modele AI → Głos i dźwięk i pobierz bezpłatny model angielski. Aplikacja pokazuje rozmiar pobierania. Mowa jest przetwarzana na urządzeniu bez opłat za użycie.",
       "Dotknij mikrofonu, aby dyktować. Pobieranie trwa po zamknięciu okna, dopóki Nessie jest otwarta. Na Macu i Windowsie możesz pozwolić innym aplikacjom korzystać z lokalnej usługi za pomocą klucza dostępu; usługa zatrzymuje się po zamknięciu Nessie.",
       "Otwórz dyktowanie i historię, aby nagrywać lub kopiować zapisany tekst. Na telefonie postępuj zgodnie z konfiguracją klawiatury. Na urządzeniach Apple historia synchronizuje się przez iCloud, gdy jest dostępny; aplikacja pokazuje stan. Usunięcia również się synchronizują. Dźwięk nigdy nie jest synchronizowany.",
-      "Na komputerze otwórz okno dyktowania z karty Głos i dźwięk. Przeszukaj historię i kliknij transkrypcję, aby ją skopiować. W ustawieniach na pasku bocznym możesz zmienić skrót, zapisywanie historii lub udostępnianie innym aplikacjom."
+      "Na komputerze otwórz okno dyktowania z karty Głos i dźwięk. Przeszukaj historię i kliknij transkrypcję, aby ją skopiować. W ustawieniach na pasku bocznym możesz zmienić skrót, zapisywanie historii lub udostępnianie innym aplikacjom.",
+      "Na iOS dodaj Nessie Dictation w Ustawienia → Ogólne → Klawiatura → Klawiatury i zezwól na pełny dostęp do lokalnego przesyłania tekstu. Nagraj w Nessie, wróć i stuknij tekst w ciągu dwóch minut, także przy wyłączonej historii. Nic nie jest kopiowane automatycznie. Pisanie działa bez pełnego dostępu; pola haseł używają klawiatury Apple."
     ]
   },
   "article": {

@@ -210,7 +210,8 @@
       "Åbn Admin → AI-modeller → Stemme og lyd i den native Nessie-app, og hent den gratis engelske model. Appen viser downloadstørrelsen. Tale behandles på din enhed uden brugsgebyrer.",
       "Tryk på mikrofonen for at diktere. Download fortsætter, når du lukker vinduet, så længe Nessie er åben. På Mac og Windows kan du give andre apps adgang til den lokale tjeneste med en adgangsnøgle; tjenesten stopper, når du afslutter Nessie.",
       "Åbn diktering og historik for at optage eller kopiere gemt tekst. Følg tastaturopsætningen på telefoner. På Apple-enheder synkroniseres historikken via iCloud, når det er tilgængeligt; appen viser status. Sletninger synkroniseres også. Lyd synkroniseres aldrig.",
-      "På computeren åbner du dikteringsvinduet fra Stemme og lyd. Du kan søge i historikken og kopiere enhver tekst. Åbn indstillingerne i sidepanelet for at ændre genvejen, lagring af historik eller deling med andre apps."
+      "På computeren åbner du dikteringsvinduet fra Stemme og lyd. Du kan søge i historikken og kopiere enhver tekst. Åbn indstillingerne i sidepanelet for at ændre genvejen, lagring af historik eller deling med andre apps.",
+      "På iOS skal du tilføje Nessie Dictation under Indstillinger → Generelt → Tastatur → Tastaturer og tillade fuld adgang til lokal tekstoverførsel. Optag i Nessie, vend tilbage og tryk på teksten inden for to minutter, også uden historik. Intet kopieres automatisk. Du kan skrive uden fuld adgang; adgangskodefelter bruger Apples tastatur."
     ]
   },
   "article": {

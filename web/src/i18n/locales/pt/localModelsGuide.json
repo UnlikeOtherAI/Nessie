@@ -210,7 +210,8 @@
       "Na aplicação nativa Nessie, abra Admin → Modelos de IA → Voz e áudio e transfira o modelo gratuito em inglês. A aplicação mostra o tamanho da transferência. A fala é processada no dispositivo sem custos de utilização.",
       "Toque no microfone para ditar. A transferência continua após fechar a janela enquanto a Nessie estiver aberta. No Mac e no Windows, pode permitir que outras aplicações usem o serviço local com uma chave de acesso; o serviço para ao sair da Nessie.",
       "Abra o ditado e o histórico para gravar ou copiar texto guardado. No telemóvel, siga a configuração do teclado. Nos dispositivos Apple, o histórico sincroniza através do iCloud quando disponível; a aplicação mostra o estado. As eliminações também são sincronizadas. O áudio nunca é sincronizado.",
-      "No computador, abra a janela de ditado em Voz e áudio. Pesquise no histórico e clique numa transcrição para a copiar. Abra as definições na barra lateral para alterar o atalho, a conservação do histórico ou a partilha com outras aplicações."
+      "No computador, abra a janela de ditado em Voz e áudio. Pesquise no histórico e clique numa transcrição para a copiar. Abra as definições na barra lateral para alterar o atalho, a conservação do histórico ou a partilha com outras aplicações.",
+      "No iOS, adicione Nessie Dictation em Definições → Geral → Teclado → Teclados e permita acesso total para transferir texto localmente. Grave no Nessie, volte e toque no texto em dois minutos, mesmo sem histórico. Nada é copiado automaticamente. Pode escrever sem acesso total; os campos de palavra-passe usam o teclado da Apple."
     ]
   },
   "article": {

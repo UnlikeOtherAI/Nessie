@@ -54,8 +54,8 @@ removal cannot run during desktop microphone capture or note recording.
 
 Both iOS hosts and both Tauri Mac app variants use the private container
 `iCloud.com.unlikeotherai.dictation`, through the shared Objective-C++ adapter
-in `native/dictation/apple`. Keyboard extensions only read the local shared
-SQLite database; they do not access iCloud.
+in `native/dictation/apple`. The iOS keyboard reads only its expiring local delivery envelope, not SQLite
+or iCloud. The host stores retained history through the shared core.
 
 Apple owns transport and account identity. SQLite assigns each transcript a
 random global ID. Immutable transcript files and separate permanent deletion

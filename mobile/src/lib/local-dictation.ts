@@ -1,4 +1,5 @@
 import { DeviceEventEmitter } from 'react-native'
+import { DictationRecognition } from './dictation-recognition'
 import { dictationCore } from '../../modules/nessie-dictation'
 import { totalMemory, supportedCpuArchitectures } from 'expo-device'
 import { Directory, File, Paths } from 'expo-file-system'
@@ -21,7 +22,8 @@ let status: DictationStatus = {
 }
 let engine: SttEngine | null = null
 let initialization: Promise<void> | null = null
-let transcribing = false
+const recognition = new DictationRecognition(dictationCore)
+export const cancelLocalDictation = () => recognition.cancel()
 
 const verified = async (file: File, expected: typeof model.files[number]): Promise<boolean> => {
   if (!file.exists || file.size !== expected.bytes) return false
@@ -126,28 +128,18 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
   } else if (request.action === 'transcribe') {
-    if (!status.enabled || !engine || transcribing) throw new Error('not_ready')
+    if (!status.enabled || !engine) throw new Error('not_ready')
     const audio = request.audioBase64
     if (!audio || audio.length > 2_346_668) throw new Error('audio')
     const bytes = toByteArray(audio)
     if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
-    transcribing = true
-    let session: string | null = null
-    try {
-      const started = await dictationCore('begin', String(bytes.length / 2)) as { session: string }
-      session = started.session
+    const recognizer = engine
+    const text = await recognition.run(bytes.length / 2, async () => {
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
       const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
-      const result = await engine.transcribeSamples(samples, 16000)
-      const completed = await dictationCore('complete', result.text, session) as { transcript: string }
-      session = null
-      return { transcript: completed.transcript }
-    } finally {
-      // A disabled/reloaded model may already have invalidated this session.
-      // Cleanup must never cancel another request or mask the original error.
-      if (session) await dictationCore('cancel', '', session).catch(() => undefined)
-      transcribing = false
-    }
+      return (await recognizer.transcribeSamples(samples, 16000)).text
+    })
+    return { transcript: text }
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')

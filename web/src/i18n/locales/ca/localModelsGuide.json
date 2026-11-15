@@ -210,7 +210,8 @@
       "A l’aplicació nativa de Nessie, obriu Admin → Models d’IA → Veu i àudio i descarregueu el model gratuït en anglès. L’aplicació mostra la mida de la descàrrega. La veu es processa al dispositiu sense càrrecs d’ús.",
       "Toca el micròfon per dictar. La baixada continua en tancar la finestra mentre Nessie estigui oberta. A Mac i Windows pots permetre que altres aplicacions utilitzin el servei local amb una clau d’accés; el servei s’atura en sortir de Nessie.",
       "Obriu el dictat i l’historial per enregistrar o copiar text desat. Al telèfon, seguiu la configuració del teclat. Als dispositius Apple, l’historial se sincronitza mitjançant iCloud quan està disponible; l’aplicació en mostra l’estat. Les eliminacions també se sincronitzen. L’àudio no se sincronitza mai.",
-      "A l’ordinador, obre la finestra de dictat des de Veu i àudio. Pots cercar a l’historial i copiar qualsevol text. Obre la configuració de la barra lateral per canviar la drecera, la conservació de l’historial o la compartició amb altres aplicacions."
+      "A l’ordinador, obre la finestra de dictat des de Veu i àudio. Pots cercar a l’historial i copiar qualsevol text. Obre la configuració de la barra lateral per canviar la drecera, la conservació de l’historial o la compartició amb altres aplicacions.",
+      "A iOS, afegeix Nessie Dictation a Configuració → General → Teclat → Teclats i permet l’accés complet per transferir text localment. Enregistra a Nessie, torna i toca el text abans de dos minuts, fins i tot sense historial. No es copia res automàticament. Pots escriure sense accés complet; els camps de contrasenya fan servir el teclat d’Apple."
     ]
   },
   "article": {

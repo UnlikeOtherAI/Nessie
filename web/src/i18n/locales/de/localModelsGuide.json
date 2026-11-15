@@ -210,7 +210,8 @@
       "Öffnen Sie in der nativen Nessie-App Admin → KI-Modelle → Sprache und Audio und laden Sie das kostenlose englische Modell herunter. Die App zeigt die Downloadgröße. Sprache wird ohne Nutzungsgebühren auf Ihrem Gerät verarbeitet.",
       "Tippe zum Diktieren auf das Mikrofon. Der Download läuft nach dem Schließen des Fensters weiter, solange Nessie geöffnet ist. Auf Mac und Windows startet Mit anderen Apps teilen einen lokalen Transkriptionsdienst. Gib der anderen App die Adresse und den Zugriffsschlüssel aus Sprache und Audio. Der Dienst endet, wenn du Nessie beendest.",
       "Öffnen Sie Diktat und Verlauf, um aufzunehmen oder gespeicherten Text zu kopieren. Folgen Sie auf dem Telefon der Tastatureinrichtung. Auf Apple-Geräten wird der Verlauf über iCloud synchronisiert, sofern verfügbar; die App zeigt den Status. Löschungen werden ebenfalls synchronisiert, Audio niemals.",
-      "Öffnen Sie auf dem Computer das Diktierfenster über Sprache und Audio. Sie können den Verlauf durchsuchen und jeden Text kopieren. Unter Einstellungen in der Seitenleiste ändern Sie das Tastenkürzel, die Speicherung des Verlaufs oder die Freigabe für andere Apps."
+      "Öffnen Sie auf dem Computer das Diktierfenster über Sprache und Audio. Sie können den Verlauf durchsuchen und jeden Text kopieren. Unter Einstellungen in der Seitenleiste ändern Sie das Tastenkürzel, die Speicherung des Verlaufs oder die Freigabe für andere Apps.",
+      "Fügen Sie auf iOS Nessie Dictation unter Einstellungen → Allgemein → Tastatur → Tastaturen hinzu und erlauben Sie vollen Zugriff für die lokale Textübertragung. Nehmen Sie in Nessie auf, kehren Sie zurück und tippen Sie innerhalb von zwei Minuten auf den Text, auch ohne Verlauf. Nichts wird automatisch kopiert. Tippen funktioniert ohne vollen Zugriff; Passwortfelder verwenden Apples Tastatur."
     ]
   },
   "article": {

@@ -328,7 +328,7 @@ test('the model catalogue grades every chosen language and saves the language ch
   const [english, many] = element('models').children
   const marks = row => row.children[0].children[2].children.map(mark => mark.textContent + ' ' + mark.children[0].textContent)
   // Czech was chosen first and this model was never measured on it.
-  assert.deepEqual(marks(english), ['CS F', 'EN A-'])
+  assert.deepEqual(marks(english), ['CS —', 'EN A-'])
   assert.equal(english.children[0].children[0].children[0].textContent, 'English')
   assert.equal(english.children[0].children[0].children[1].textContent, translations.en[129])
   assert.deepEqual(marks(many), ['CS C+', 'EN A-', 'IT A+', 'ES A', 'DE B+', 'FR B+'])

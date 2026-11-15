@@ -210,7 +210,8 @@
       "A natív Nessie alkalmazásban nyissa meg az Admin → MI-modellek → Hang menüt, és töltse le az ingyenes angol modellt. Az alkalmazás mutatja a letöltés méretét. A beszéd feldolgozása az eszközön történik, használati díj nélkül.",
       "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson hozzáférési kulccsal más alkalmazásoknak is engedélyezheti a helyi szolgáltatást; a szolgáltatás a Nessie bezárásakor leáll.",
       "Nyissa meg a diktálást és az előzményeket felvételhez vagy mentett szöveg másolásához. Telefonon kövesse a billentyűzet beállítását. Apple-eszközökön az előzmények az iCloudon keresztül szinkronizálódnak, ha elérhető; az alkalmazás jelzi az állapotot. A törlések is szinkronizálódnak. A hang soha nem szinkronizálódik.",
-      "Számítógépen a Hang és beszéd lapról nyissa meg a diktálási ablakot. Kereshet az előzményekben, és kattintással másolhatja az átiratokat. Az oldalsáv beállításaiban módosíthatja a billentyűparancsot, az előzmények megőrzését és a más alkalmazásokkal való megosztást."
+      "Számítógépen a Hang és beszéd lapról nyissa meg a diktálási ablakot. Kereshet az előzményekben, és kattintással másolhatja az átiratokat. Az oldalsáv beállításaiban módosíthatja a billentyűparancsot, az előzmények megőrzését és a más alkalmazásokkal való megosztást.",
+      "iOS-en adja hozzá a Nessie Dictation billentyűzetet a Beállítások → Általános → Billentyűzet → Billentyűzetek alatt, és engedélyezze a teljes hozzáférést a helyi szövegátvitelhez. Rögzítsen a Nessie-ben, térjen vissza, és két percen belül koppintson a szövegre, kikapcsolt előzményekkel is. Semmi sem másolódik automatikusan. Gépelni teljes hozzáférés nélkül is lehet; a jelszómezők az Apple billentyűzetét használják."
     ]
   },
   "article": {

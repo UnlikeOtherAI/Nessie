@@ -210,7 +210,8 @@
       "În aplicația nativă Nessie, deschideți Admin → Modele AI → Voce și audio și descărcați modelul gratuit pentru engleză. Aplicația afișează dimensiunea descărcării. Vorbirea este procesată pe dispozitiv, fără taxe de utilizare.",
       "Atingeți microfonul pentru a dicta. Descărcarea continuă după închiderea ferestrei cât timp Nessie este deschisă. Pe Mac și Windows puteți permite altor aplicații să folosească serviciul local cu o cheie de acces; serviciul se oprește când închideți Nessie.",
       "Deschideți dictarea și istoricul pentru a înregistra sau copia textul salvat. Pe telefon, urmați configurarea tastaturii. Pe dispozitivele Apple, istoricul se sincronizează prin iCloud când este disponibil; aplicația afișează starea. Ștergerile se sincronizează și ele. Sunetul nu este sincronizat niciodată.",
-      "Pe computer, deschideți fereastra de dictare din Voce și audio. Căutați în istoric și faceți clic pe o transcriere pentru a o copia. Deschideți setările din bara laterală pentru a schimba comanda rapidă, păstrarea istoricului sau partajarea cu alte aplicații."
+      "Pe computer, deschideți fereastra de dictare din Voce și audio. Căutați în istoric și faceți clic pe o transcriere pentru a o copia. Deschideți setările din bara laterală pentru a schimba comanda rapidă, păstrarea istoricului sau partajarea cu alte aplicații.",
+      "Pe iOS, adăugați Nessie Dictation în Configurări → General → Tastatură → Tastaturi și permiteți accesul complet pentru transferul local al textului. Înregistrați în Nessie, reveniți și atingeți textul în două minute, chiar și fără istoric. Nimic nu se copiază automat. Tastarea funcționează fără acces complet; câmpurile de parolă folosesc tastatura Apple."
     ]
   },
   "article": {

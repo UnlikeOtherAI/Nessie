@@ -210,7 +210,8 @@
       "V izvorni aplikaciji Nessie odprite Admin → Modeli AI → Glas in zvok ter prenesite brezplačni angleški model. Aplikacija prikaže velikost prenosa. Govor se obdeluje v vaši napravi brez stroškov uporabe.",
       "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z ključem za dostop; storitev se ustavi, ko zaprete Nessie.",
       "Odprite narekovanje in zgodovino za snemanje ali kopiranje shranjenega besedila. Na telefonu sledite nastavitvi tipkovnice. V napravah Apple se zgodovina sinhronizira prek iClouda, ko je na voljo; aplikacija prikazuje stanje. Sinhronizirajo se tudi izbrisi. Zvok se nikoli ne sinhronizira.",
-      "V računalniku odprite okno za narekovanje v razdelku Glas in zvok. Preiščite zgodovino in kliknite prepis, da ga kopirate. V nastavitvah v stranski vrstici lahko spremenite bližnjico, shranjevanje zgodovine ali deljenje z drugimi aplikacijami."
+      "V računalniku odprite okno za narekovanje v razdelku Glas in zvok. Preiščite zgodovino in kliknite prepis, da ga kopirate. V nastavitvah v stranski vrstici lahko spremenite bližnjico, shranjevanje zgodovine ali deljenje z drugimi aplikacijami.",
+      "V iOS dodajte Nessie Dictation v Nastavitve → Splošno → Tipkovnica → Tipkovnice in omogočite poln dostop za lokalni prenos besedila. Snemajte v Nessie, vrnite se in v dveh minutah tapnite besedilo, tudi brez zgodovine. Nič se ne kopira samodejno. Tipkanje deluje brez polnega dostopa; polja za gesla uporabljajo tipkovnico Apple."
     ]
   },
   "article": {

@@ -210,7 +210,8 @@
       "Në aplikacionin vendas Nessie, hapni Admin → Modelet AI → Zëri dhe audio dhe shkarkoni modelin falas të anglishtes. Aplikacioni tregon madhësinë e shkarkimit. Të folurit përpunohet në pajisjen tuaj pa tarifa përdorimi.",
       "Prekni mikrofonin për të diktuar. Shkarkimi vazhdon pas mbylljes së dritares për sa kohë Nessie është e hapur. Në Mac dhe Windows mund t’u lejoni aplikacioneve të tjera të përdorin shërbimin lokal me një çelës aksesi; shërbimi ndalon kur mbyllni Nessie.",
       "Hapni diktimin dhe historikun për të regjistruar ose kopjuar tekstin e ruajtur. Në telefon, ndiqni konfigurimin e tastierës. Në pajisjet Apple, historiku sinkronizohet përmes iCloud kur është i disponueshëm; aplikacioni tregon gjendjen. Sinkronizohen edhe fshirjet. Audioja nuk sinkronizohet kurrë.",
-      "Në kompjuter, hapni dritaren e diktimit nga Zëri dhe audio. Kërkoni në historik dhe klikoni një transkript për ta kopjuar. Hapni cilësimet në shiritin anësor për të ndryshuar shkurtoren, ruajtjen e historikut ose ndarjen me aplikacione të tjera."
+      "Në kompjuter, hapni dritaren e diktimit nga Zëri dhe audio. Kërkoni në historik dhe klikoni një transkript për ta kopjuar. Hapni cilësimet në shiritin anësor për të ndryshuar shkurtoren, ruajtjen e historikut ose ndarjen me aplikacione të tjera.",
+      "Në iOS, shtoni Nessie Dictation te Cilësimet → Të përgjithshme → Tastiera → Tastierat dhe lejoni qasje të plotë për transferim lokal të tekstit. Regjistroni në Nessie, kthehuni dhe prekni tekstin brenda dy minutash, edhe pa historik. Asgjë nuk kopjohet automatikisht. Shkrimi funksionon pa qasje të plotë; fushat e fjalëkalimit përdorin tastierën e Apple."
     ]
   },
   "article": {

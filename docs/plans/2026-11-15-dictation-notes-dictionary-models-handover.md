@@ -62,8 +62,8 @@ original Apple account may continue syncing that local history store.
 
 Every host app requires an Apple provisioning profile containing the shared
 container. Entitlements alone do not prove provisioning or two-device sync.
-Keyboard extensions read their host's local shared database and never access
-iCloud themselves.
+The iOS keyboard reads its expiring local delivery envelope and never accesses
+history or iCloud itself.
 
 ## Qualification before release
 
@@ -74,6 +74,7 @@ simulator, installed-device and public-download evidence distinct.
 
 Outstanding device gates include physical microphone/shortcut delivery,
 provisioned two-device iCloud replay and deletion, and Android HID enumeration
-and typing on a computer. Complete the iOS keyboard branch integration and the
-requested independent Sol review before the final PR. The product guide covers
+and typing on a computer. The iOS keyboard branch is integrated; its background-session workflow remains
+unimplemented. Complete that workflow and the requested independent Sol review
+before the final PR. The product guide covers
 Notes, Dictionary, Models and history in every supported website language.

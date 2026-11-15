@@ -69,7 +69,7 @@ function renderLanguages(rows, chosen) {
 // Marks are US school grades per language. The chosen languages come first, so a weak fit is hard to miss.
 function gradeMarks(row, chosen) {
   // Missing measurements are unknown, not failed language support.
-  const grade = code => row.grades[code] ?? ((row.languages || []).includes(code) ? '—' : 'F');
+  const grade = code => row.grades[code] ?? '—';
   const rank = code => gradeOrder.includes(grade(code)) ? gradeOrder.indexOf(grade(code)) : 99;
   const place = code => chosen.includes(code) ? chosen.indexOf(code) : chosen.length;
   const codes = [...new Set([...chosen, ...(row.languages || Object.keys(row.grades))])]

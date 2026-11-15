@@ -210,7 +210,8 @@
       "U izvornoj aplikaciji Nessie otvorite Admin → AI modeli → Glas i zvuk i preuzmite besplatni engleski model. Aplikacija prikazuje veličinu preuzimanja. Govor se obrađuje na uređaju bez naknade za korišćenje.",
       "Додирните микрофон за диктирање. Преузимање се наставља након затварања прозора док је Nessie отворен. На Mac-у и Windows-у можете дозволити другим апликацијама приступ локалној услузи помоћу приступног кључа; услуга се зауставља када затворите Nessie.",
       "Otvorite diktiranje i istoriju da snimate ili kopirate sačuvani tekst. Na telefonu pratite podešavanje tastature. Na Apple uređajima istorija se sinhronizuje preko iClouda kada je dostupan; aplikacija prikazuje status. Sinhronizuju se i brisanja. Zvuk se nikada ne sinhronizuje.",
-      "На рачунару отворите прозор за диктирање из одељка Глас и звук. Претражите историју и кликните на транскрипт да бисте га копирали. У подешавањима на бочној траци промените пречицу, чување историје или дељење са другим апликацијама."
+      "На рачунару отворите прозор за диктирање из одељка Глас и звук. Претражите историју и кликните на транскрипт да бисте га копирали. У подешавањима на бочној траци промените пречицу, чување историје или дељење са другим апликацијама.",
+      "На iOS-у додајте Nessie Dictation у Подешавања → Опште → Тастатура → Тастатуре и дозволите пун приступ за локални пренос текста. Снимите у Nessie, вратите се и додирните текст у року од два минута, чак и без историје. Ништа се не копира аутоматски. Куцање ради без пуног приступа; поља за лозинке користе Apple тастатуру."
     ]
   },
   "article": {
