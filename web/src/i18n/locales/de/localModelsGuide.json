@@ -218,5 +218,12 @@
     "limits": "Diktieren Sie bis zu 55 Sekunden am Stück auf Englisch. Sie benötigen ein 64-Bit-Gerät mit mindestens 8 GB Arbeitsspeicher und 2 GB freiem Speicherplatz. Die Aufnahme bleibt auf Ihrem Gerät. Für den gesendeten Text gelten die üblichen Regeln der Unterhaltung.",
     "guide": "Lokales Diktieren einrichten",
     "cta": "Nessie herunterladen"
+  },
+  "phoneKeyboard": {
+    "title": "Computertastatur",
+    "text": [
+      "Öffnen Sie unter Android Nessie Dictation → Computertastatur. Starten Sie die Tastatur, machen Sie das Gerät sichtbar und bestätigen Sie die Kopplung in den Bluetooth-Einstellungen des Computers. Wählen Sie diesen Computer hier aus. Diktieren Sie eine Vorschau, prüfen Sie sie und wählen Sie Auf Computer tippen.",
+      "Verwenden Sie das standardmäßige US-Layout bei ausgeschalteter Feststelltaste. Nur druckbares ASCII wird unterstützt; Akzente, Emoji und Zeilenumbrüche werden abgelehnt. Abbrechen stoppt das Senden; Trennen oder Verlassen der App beendet die Verbindung. Prüfen Sie bereits eingegebenen Text vor einem erneuten Versuch. Das iPhone benötigt einen nicht enthaltenen externen Hardwareadapter. Physisches Tippen auf PC und Mac ist noch nicht verifiziert."
+    ]
   }
 }

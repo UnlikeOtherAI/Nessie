@@ -218,5 +218,12 @@
     "limits": "Diktoni në anglisht deri në 55 sekonda njëherësh. Ju duhet një pajisje 64-bit me të paktën 8 GB memorie dhe 2 GB hapësirë të lirë. Regjistrimi mbetet në pajisjen tuaj. Kur dërgoni tekstin, zbatohen rregullat e zakonshme të bisedës.",
     "guide": "Konfiguroni diktimin lokal",
     "cta": "Shkarkoni Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Tastierë për kompjuter",
+    "text": [
+      "Në Android, hapni Nessie Dictation → Computer keyboard. Nisni tastierën, bëjeni pajisjen të dukshme dhe miratoni çiftimin në cilësimet Bluetooth të kompjuterit. Zgjidhni atë kompjuter këtu. Diktoni një pamje paraprake, kontrollojeni dhe zgjidhni Type on computer.",
+      "Përdorni paraqitjen standarde amerikane me Caps Lock të fikur. Mbështetet vetëm ASCII i printueshëm; thekset, emoji dhe rreshtat e rinj refuzohen. Cancel ndalon dërgimin; Disconnect ose largimi nga aplikacioni mbyll lidhjen. Kontrolloni tekstin e pjesshëm para se të riprovoni. iPhone kërkon një përshtatës të jashtëm fizik që nuk përfshihet. Shkrimi fizik në PC dhe Mac ende nuk është verifikuar."
+    ]
   }
 }

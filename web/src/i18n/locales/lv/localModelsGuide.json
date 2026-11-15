@@ -218,5 +218,12 @@
     "limits": "Diktējiet angliski līdz 55 sekundēm vienā reizē. Vajadzīga 64 bitu ierīce ar vismaz 8 GB atmiņas un 2 GB brīvas vietas. Ieraksts paliek ierīcē. Nosūtot tekstu, tiek piemēroti sarunas parastie noteikumi.",
     "guide": "Iestatīt lokālo diktēšanu",
     "cta": "Lejupielādēt Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Datora tastatūra",
+    "text": [
+      "Android ierīcē atveriet Nessie Dictation → Computer keyboard. Palaidiet tastatūru, padariet ierīci redzamu un apstipriniet savienošanu pārī datora Bluetooth iestatījumos. Šeit izvēlieties šo datoru. Iediktējiet priekšskatījumu, pārbaudiet to un izvēlieties Type on computer.",
+      "Izmantojiet standarta ASV izkārtojumu ar izslēgtu Caps Lock. Atbalstītas tikai drukājamas ASCII rakstzīmes; diakritiskās zīmes, emocijzīmes un rindu pārtraukumi tiek noraidīti. Cancel aptur sūtīšanu; Disconnect vai lietotnes atstāšana pārtrauc savienojumu. Pirms atkārtota mēģinājuma pārbaudiet daļējo tekstu. iPhone vajadzīgs ārējs aparatūras adapteris, kas nav iekļauts. Fiziska rakstīšana PC un Mac vēl nav pārbaudīta."
+    ]
   }
 }

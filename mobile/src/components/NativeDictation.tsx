@@ -8,6 +8,7 @@ import { localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
+import { PhoneKeyboardDoorway } from './PhoneKeyboard'
 import { readNativeLocale } from '../i18n/native'
 
 type Row = { id: number; text: string }
@@ -98,6 +99,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
       <Button title={t[recording ? 3 : 2]} disabled={!status?.enabled || busy || starting}
         onPress={() => { if (recording) void stop(); else void start() }} />
       {recording || starting ? <Button title={t[4]} onPress={() => void cancel()} /> : null}
+      <PhoneKeyboardDoorway locale={locale} disabled={recording || starting || busy} />
       <Text>{t[5]}</Text><Text style={styles.title}>{m[1]}</Text><Text>{retain ? m[2] : m[4]}</Text>
       <View style={styles.row}><Text>{t[7]}</Text><Switch value={status?.enabled ?? false} disabled={status?.phase !== 'ready'}
         onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>

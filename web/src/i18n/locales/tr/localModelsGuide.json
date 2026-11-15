@@ -218,5 +218,12 @@
     "limits": "Bir seferde en fazla 55 saniye İngilizce dikte edin. En az 8 GB belleği ve 2 GB boş depolama alanı olan 64 bit bir cihaz gerekir. Kayıt cihazınızda kalır. Metni gönderdiğinizde konuşmanın normal kuralları geçerli olur.",
     "guide": "Yerel dikteyi ayarlayın",
     "cta": "Nessie’yi indirin"
+  },
+  "phoneKeyboard": {
+    "title": "Bilgisayar klavyesi",
+    "text": [
+      "Android’de Nessie Dictation → Computer keyboard ekranını açın. Klavyeyi başlatın, cihazı görünür yapın ve bilgisayarın Bluetooth ayarlarında eşleştirmeyi onaylayın. Burada o bilgisayarı seçin. Bir önizleme dikte edin, kontrol edin ve Type on computer seçeneğini kullanın.",
+      "Caps Lock kapalıyken standart ABD düzenini kullanın. Yalnızca yazdırılabilir ASCII desteklenir; aksanlar, emojiler ve satır sonları reddedilir. Cancel göndermeyi durdurur; Disconnect veya uygulamadan ayrılmak bağlantıyı sonlandırır. Yeniden denemeden önce kısmi metni kontrol edin. iPhone, dahil olmayan harici bir donanım adaptörü gerektirir. PC ve Mac üzerinde fiziksel yazma henüz doğrulanmadı."
+    ]
   }
 }

@@ -218,5 +218,12 @@
     "limits": "Dicta en anglès fins a 55 segons seguits. Necessites un dispositiu de 64 bits amb almenys 8 GB de memòria i 2 GB d’espai lliure. La gravació es queda al dispositiu. Quan envies el text, s’apliquen les regles habituals de la conversa.",
     "guide": "Configura el dictat local",
     "cta": "Baixa Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Teclat per a l’ordinador",
+    "text": [
+      "A Android, obriu Nessie Dictation → Computer keyboard. Inicieu el teclat, feu visible el dispositiu i aproveu la vinculació als ajustos Bluetooth de l’ordinador. Trieu aquest ordinador aquí. Dicteu una previsualització, reviseu-la i trieu Type on computer.",
+      "Feu servir la distribució nord-americana estàndard amb Caps Lock desactivat. Només s’admet ASCII imprimible; es rebutgen accents, emoji i salts de línia. Cancel atura l’enviament; Disconnect o sortir de l’aplicació acaba la connexió. Reviseu el text parcial abans de tornar-ho a provar. L’iPhone necessita un adaptador físic extern no inclòs. L’escriptura física en PC i Mac encara no s’ha verificat."
+    ]
   }
 }
