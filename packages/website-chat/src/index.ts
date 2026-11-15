@@ -17,6 +17,10 @@ import type {
  * and src/loader.
  */
 
+import type { WebsiteChatI18n } from './localization.js'
+export { websiteChatDefaultTexts } from './localization.js'
+export type { WebsiteChatI18n } from './localization.js'
+
 export type WebsiteChatConversationRef = { conversationId: string; visitorToken: string }
 
 export type WebsiteChatTransport = {
@@ -55,6 +59,7 @@ export type WebsiteChatMountOptions = {
   storage?: Storage | false
   /** Overrides `appearance.language`. */
   language?: string
+  i18n?: WebsiteChatI18n
   onEvent?: (event: WebsiteChatWidgetEvent) => void
 }
 
@@ -63,6 +68,8 @@ export type WebsiteChatHandle = {
   close(): void
   /** Re-renders with new appearance or intake; the preview calls it on every autosave. */
   update(config: WebsiteChatPublicConfig): void
+  /** Apply a loaded website catalogue or a language switch without losing the conversation. */
+  setI18n(adapter: WebsiteChatI18n): void
   /** Preview only: shows a state with the demo script's messages. */
   show(state: WebsiteChatPreviewState): void
   destroy(): void

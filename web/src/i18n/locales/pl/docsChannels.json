@@ -27,6 +27,7 @@
       "Przejdź do <strong>Kanały</strong>, naciśnij <strong>Dodaj kanał</strong> i wybierz <strong>Dodaj czat na stronie</strong>.",
       "Nadaj mu <strong>Nazwę</strong>, dodaj swoją stronę, jeśli chcesz, i naciśnij <strong>Utwórz</strong>. Otworzy się strona projektowania z podglądem na żywo.",
       "W sekcji <strong>Dopasuj do siebie</strong> wybierz kolor, ikonę, róg, tekst przycisku i wiadomość powitalną.",
+      "Otwórz <strong>Języki i tłumaczenia</strong>. Wybierz <strong>W Nessie</strong>, aby wprowadzić tłumaczenia dla każdego języka, w tym etykiety i komunikaty formularza, lub <strong>Na mojej stronie</strong>, aby przypisać istniejące klucze tłumaczeń. Przykład połączenia wyjaśnia programiście, jak podłączyć translator strony. Język automatyczny najpierw odpowiada stronie, a potem przeglądarce; brakujące tłumaczenia korzystają z języka zapasowego lub wbudowanego tekstu.",
       "W sekcji <strong>Zanim napiszą</strong> zdecyduj, czy pytać o imię i adres e-mail oraz czy odwiedzający muszą zaakceptować twoje warunki.",
       "W sekcji <strong>Kto odpowiada</strong> dodaj osoby, które odpowiadają, a w sekcji <strong>Odpowiada z tych folderów</strong> — foldery Dokumentów, z których agent może odpowiadać. Bez folderu każdy czat trafia do twojego zespołu.",
       "W sekcji <strong>Zadbaj o bezpieczeństwo</strong> dodaj swoją stronę do <strong>Dozwolonych stron</strong> i ustaw, ile automatycznych odpowiedzi dziennie może wysłać.",

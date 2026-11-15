@@ -1,21 +1,23 @@
 import type { WebsiteChatPublicConfig } from '@nessie/schemas'
-import { pickLanguage, WORDS, type Words, type WordsLanguage } from '../words.js'
+import type { Words } from '../words.js'
+import { localizeWebsiteChat, websiteChatLocale, type WebsiteChatI18n } from '../localization.js'
 
 /** What every render file reads: the document, the config, and the words in the chosen language. */
 export type RenderContext = {
   doc: Document
   config: WebsiteChatPublicConfig
   words: Words
-  language: WordsLanguage
+  language: string
 }
 
 export const createContext = (
   doc: Document,
   config: WebsiteChatPublicConfig,
   languageOverride: string | undefined,
+  adapter?: WebsiteChatI18n,
 ): RenderContext => {
-  const language = pickLanguage(config.appearance.language, languageOverride, navigator.languages)
-  return { doc, config, words: WORDS[language], language }
+  const language = websiteChatLocale(config, languageOverride, doc.documentElement.lang, navigator.languages, adapter)
+  return { doc, ...localizeWebsiteChat(config, language, adapter), language }
 }
 
 /** The name the welcome and the typing dots are shown under: the agent's, else the team's. */

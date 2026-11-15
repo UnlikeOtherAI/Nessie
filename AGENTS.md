@@ -678,7 +678,7 @@ when one changes, the same turn updates it, not this section.
   `web` endpoint designed on a page of its own; a visitor's wake holds only
   the Clients reply tools and reads only the folders the page names, whatever
   the agent's own access says; the key is public, Allowed websites locks
-  browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
+  browsers only, and the limits bound every other caller. Text ownership and host adapters follow [translation checks](docs/testing/website-chat-translations.md). Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
 - **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**

@@ -11,6 +11,7 @@ import {
 } from '../../components/features/comms/website-chat/WebsiteChatInstallSection'
 import { WebsiteChatIntakeSection } from '../../components/features/comms/website-chat/WebsiteChatIntakeSection'
 import { WebsiteChatLimitsSection } from '../../components/features/comms/website-chat/WebsiteChatLimitsSection'
+import { WebsiteChatTranslations } from '../../components/features/comms/website-chat/WebsiteChatTranslations'
 import { WebsiteChatLookSection } from '../../components/features/comms/website-chat/WebsiteChatLookSection'
 import {
   WebsiteChatPreview, type WebsiteChatPreviewState,
@@ -55,13 +56,14 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
   fixture?: WebsiteChatPageFixture
   widget: WebsiteChatWidget
 }) => {
-  const { t } = useTranslation('websiteChat')
+  const { t, i18n } = useTranslation('websiteChat')
   const { t: tc } = useTranslation('common')
   const editor = useWebsiteChatEditor(endpoint.id, widget)
   const help = useHelpRail('website-chat', fixture?.initialHelpOpen, false)
   const agents = useCommsEndpointAgents(endpoint.id, endpoint.canManageAgents)
   const [preview, setPreview] = useState<WebsiteChatPreviewState>(fixture?.initialPreview ?? 'closed')
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [previewLanguage, setPreviewLanguage] = useState(i18n.resolvedLanguage ?? i18n.language)
   const stackRef = useRef<HTMLDivElement>(null)
   const [twoColumns, setTwoColumns] = useState(true)
 
@@ -101,7 +103,8 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
     priority: 100,
   }]
   const previewPanel = (
-    <WebsiteChatPreview config={config} domain={domain} onStateChange={setPreview} state={preview} />
+    <WebsiteChatPreview language={previewLanguage} config={config} domain={domain}
+      onStateChange={setPreview} state={preview} />
   )
 
   return (
@@ -137,6 +140,8 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
           >
             <div className="grid min-w-0 gap-10">
               <WebsiteChatLookSection editor={editor} />
+              <WebsiteChatTranslations editor={editor} language={previewLanguage}
+                onLanguageChange={(language) => { setPreviewLanguage(language); setPreview('form') }} />
               <WebsiteChatIntakeSection editor={editor} />
               <WebsiteChatAnswersSection editor={editor} endpoint={endpoint} />
               <ChannelServicesSection endpoint={endpoint} />
