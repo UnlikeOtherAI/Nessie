@@ -238,7 +238,8 @@
         "danger": "Pericolo",
         "superUsers": "Super utenti",
         "superModels": "Modelli e livelli",
-        "modelProfiles": "Profili dei modelli"
+        "modelProfiles": "Profili dei modelli",
+        "cloudBrowsers": "Browser cloud"
       },
       "scopeLabel": "Ambito",
       "moreInSection": "Altro in quest’area",

@@ -238,7 +238,8 @@
         "danger": "Nebezpečí",
         "superUsers": "Superuživatelé",
         "superModels": "Modely a úrovně",
-        "modelProfiles": "Profily modelů"
+        "modelProfiles": "Profily modelů",
+        "cloudBrowsers": "Cloudové prohlížeče"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

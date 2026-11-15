@@ -449,3 +449,10 @@ currency other than USD (`regionCurrencyValue`,
 its credits at 1,000 per dollar, so its balance stays in exact credits with
 UOA's credits-to-dollars line. The model-level estimate ("1,000 credits ≈ 240 replies") stays in
 credits.
+
+## Cloud browser minutes
+
+UOA reserves and settles browser usage at the provider minute rate plus 10%;
+Nessie absorbs the fixed provider subscription. The original payer, physical
+session and provider receipt stay bound through retries. See
+[central browser billing](central-browser-billing.md) for custody and recovery.

@@ -147,6 +147,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/admin/advanced/tools",
   "/admin/advanced/tools/:toolId",
   "/admin/advanced/access-rules",
+  "/admin/advanced/browsers",
   "/admin/advanced/announcements",
   "/admin/advanced/pricing",
   "/admin/advanced/models",

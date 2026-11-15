@@ -302,6 +302,8 @@ test('the block states plainly how this face of the Designer writes', () => {
   )
   // The sidebar drives an unsaved form, so it must never claim an agent exists.
   const form = block({ writeSurface: 'designer_form' })
+  assert.match(form, /Neither this page nor the Agent Designer conversation collects provider keys/)
+  assert.doesNotMatch(form, /Continue in chat to collect the key/)
   assert.match(form, /filling in the form in front of the person/)
   assert.match(form, /never say an agent has been created or changed/)
 })
@@ -589,10 +591,10 @@ test('the browser grant follows the same verb, and the account connection stays 
     catalogue: catalogue({ restricted: [deepWaterEntry] }),
     protectedAccess: grantedAccess,
   })
-  assert.match(rendered, /browser tools themselves you grant to the named agent/)
+  assert.match(rendered, /Grant browser tools to the named agent with `agent_tool_access_set`/)
   assert.doesNotMatch(
     rendered,
-    /An organisation owner or admin must explicitly grant the named agent the browser tools/,
+    /An organisation owner or admin grants browser tools at Admin > Advanced > Tool registry/,
   )
 })
 
@@ -602,7 +604,7 @@ test('a face without the grant verbs keeps pointing at the administration surfac
   assert.match(rendered, /granted from the administration surfaces/)
   assert.match(
     rendered,
-    /An organisation owner or admin must explicitly grant the named agent the browser tools/,
+    /An organisation owner or admin grants browser tools at Admin > Advanced > Tool registry/,
   )
   // Naming a verb this run cannot call would be the mirror image of the bug.
   assert.doesNotMatch(rendered, /agent_tool_access_set\(agentId/)

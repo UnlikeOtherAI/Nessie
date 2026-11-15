@@ -130,7 +130,7 @@ const overviewViewer = {
   isManager: true, isOrganizationAdmin: true, organizationId, teamId, userId: '00000000-0000-4000-8000-00000000000a',
 }
 
-test('a team’s cloud browser account needing attention is counted with that team’s shared accounts', async () => {
+test('retired team browser credentials are absent from company account attention', async () => {
   const wheres: Record<string, unknown> = {}
   const prisma = accountStores(
     [sharedMailbox('m1', 'needs_reauthorization'), sharedMailbox('m2', 'active')],
@@ -138,14 +138,12 @@ test('a team’s cloud browser account needing attention is counted with that te
     wheres,
   ) as unknown as PrismaClient
   assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
-    { count: 2, kind: 'accounts_need_attention', teamId },
+    { count: 1, kind: 'accounts_need_attention', teamId },
   ])
   // Only the company's accounts are read — a person's own are theirs to fix,
   // never an administrator's item — and only the selected team's.
   assert.deepEqual(wheres.mailboxes, { organizationId, teamId })
-  assert.deepEqual(wheres.browsers, {
-    organizationId, OR: [{ scope: 'team', teamId }, { scope: 'organization' }],
-  })
+  assert.equal(wheres.browsers, undefined)
 })
 
 test('the selected team and organisation have separate items; another team is absent', async () => {
@@ -157,9 +155,7 @@ test('the selected team and organisation have separate items; another team is ab
       cloudBrowser('design', 'active', { scope: 'team', teamId }),
     ],
   ) as unknown as PrismaClient
-  assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
-    { count: 1, kind: 'accounts_need_attention' },
-  ])
+  assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [])
   assert.deepEqual(
     await companyAccountsNeedingAttention(accountStores([], []) as unknown as PrismaClient, overviewViewer),
     [],

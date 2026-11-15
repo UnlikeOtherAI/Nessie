@@ -1,193 +1,125 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-
-import { PrismaClient } from '@prisma/client'
-
-import type { BrowserbaseClient } from '../src/browserbase-client.js'
+import { paidBrowserFixture } from './paid-browser-fixture.js'
+import { disconnectCloudBrowser, persistCloudBrowserConnection } from '../src/connection-management.js'
 import {
-  disconnectCloudBrowser,
-  openCloudBrowserSession,
+  ensureAgentBrowser,
   resetAgentBrowser,
-  persistCloudBrowserConnection,
-  type CloudBrowserDeps,
-} from '../src/index.js'
+  reconcileTombstonedAgentBrowsers,
+} from '../src/agent-browser.js'
+import { openCloudBrowserSession, releaseCloudBrowserSession } from '../src/session-lifecycle.js'
+import { reconcileCloudBrowserBilling } from '../src/usage-reconciliation.js'
 
-const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
-const AUTH_SECRET = 'connection-lifecycle-test-secret'
-const EMPTY_GATE = { authenticatedOrigins: [], currentUrl: null, touchedAuthenticated: false }
-
-type Seed = {
-  agentId: string
-  teamId: string
-  connectionId: string
-  oldRef: string
-  organizationId: string
-  runId: string
-  threadId: string
-  userId: string
-  cleanup: () => Promise<void>
-}
-
-const createSecret = async (prisma: PrismaClient, ref: string): Promise<void> => {
-  await prisma.mcpOAuthSecret.create({
-    data: { authTag: 'tag', ciphertext: 'ciphertext', iv: 'iv', ref },
-  })
-}
-
-const seed = async (prisma: PrismaClient, label: string): Promise<Seed> => {
-  const suffix = randomUUID()
-  const organization = await prisma.organization.create({ data: { name: `${label}-${suffix}` } })
-  const user = await prisma.user.create({
-    data: { displayName: 'Owner', email: `${label}-${suffix}@example.test` },
-  })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, role: 'owner', userId: user.id } })
-  const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
-  const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
-  const channel = await prisma.channel.create({
-    data: { label: `c-${suffix}`, organizationId: organization.id, projectId: project.id, slug: `c-${suffix.slice(0, 8)}`, teamId: team.id },
-  })
-  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({
-    data: { name: `a-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id },
-  })
-  const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id } })
-  const oldRef = `secret_browserbase_${suffix.replaceAll('-', '')}`
-  await createSecret(prisma, oldRef)
-  const connection = await prisma.cloudBrowserConnection.create({
-    data: { apiKeyRef: oldRef, createdByUserId: user.id, organizationId: organization.id, scope: 'organization' },
-  })
-  return {
-    agentId: agent.id,
-    teamId: team.id,
-    connectionId: connection.id,
-    oldRef,
-    organizationId: organization.id,
-    runId: run.id,
-    threadId: thread.id,
-    userId: user.id,
-    cleanup: async () => {
-      await prisma.organization.delete({ where: { id: organization.id } })
-      await prisma.user.delete({ where: { id: user.id } })
-    },
-  }
-}
-
-const depsFor = (prisma: PrismaClient): CloudBrowserDeps => ({
-  clientFactory: () => ({
-    createSession: async () => ({
-      connectUrl: 'wss://connect.browserbase.com/test', id: `bb-${randomUUID()}`, status: 'RUNNING',
-    }),
-    endSession: async () => undefined,
-    liveView: async () => ({ debuggerFullscreenUrl: 'https://browserbase.com/test', pages: [] }),
-  }) satisfies BrowserbaseClient,
-  encryptionSecret: AUTH_SECRET,
-  prisma,
-  resolveSecret: async () => 'test-key',
-})
-
-runDatabaseTest('replacing a connection removes its old encrypted Browserbase key', async () => {
-  const prisma = new PrismaClient()
-  const row = await seed(prisma, 'browser-rekey')
-  const newRef = `secret_browserbase_new_${randomUUID().replaceAll('-', '')}`
-  try {
-    await prisma.$transaction(async (tx) => {
-      await persistCloudBrowserConnection({
-        prisma: tx,
-        storeSecret: async () => {
-          await tx.mcpOAuthSecret.create({
-            data: { authTag: 'tag', ciphertext: 'next', iv: 'iv', ref: newRef },
-          })
-          return newRef
-        },
-      }, {
-        actingUserId: row.userId,
-        apiKey: 'next-key',
-        organizationId: row.organizationId,
-        scope: 'organization',
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const rotate = (f: Awaited<ReturnType<typeof paidBrowserFixture>>, projectId = f.providerProject) =>
+  f.prisma.$transaction((tx) =>
+    persistCloudBrowserConnection(
+      { prisma: tx, storeSecret: async () => 'rotated-fixture' },
+      {
+        scope: 'platform',
+        organizationId: null,
         userId: null,
+        actingUserId: f.user.id,
+        apiKey: 'synthetic',
+        projectId,
+      },
+    ),
+  )
+const disconnect = (f: Awaited<ReturnType<typeof paidBrowserFixture>>) =>
+  disconnectCloudBrowser(f.prisma, {
+    organizationId: null,
+    connectionId: f.connection.id,
+    actingUserId: f.user.id,
+  })
+
+dbTest(
+  'same-project key rotation recovers active work; changing projects cannot strand its cost',
+  async () => {
+    const f = await paidBrowserFixture()
+    try {
+      const opened = await openCloudBrowserSession(f.deps, f.input)
+      assert.equal((await rotate(f)).id, f.connection.id)
+      await assert.rejects(rotate(f, randomUUID()), { code: 'CLOUD_BROWSER_CAPACITY' })
+      await assert.rejects(disconnect(f), { code: 'CLOUD_BROWSER_CAPACITY' })
+      f.failures.settlementResponse = 1
+      await releaseCloudBrowserSession(f.deps, {
+        sessionId: opened.sessionId,
+        releasedBy: 'test',
+        skipCapture: true,
       })
+      await assert.rejects(disconnect(f), { code: 'CLOUD_BROWSER_CAPACITY' })
+      await reconcileCloudBrowserBilling(f.deps, opened.browserId)
+      await disconnect(f)
+      assert.equal(
+        (await f.prisma.cloudBrowserConnection.findUniqueOrThrow({ where: { id: f.connection.id } })).status,
+        'disabled',
+      )
+    } finally {
+      await f.cleanup()
+    }
+  },
+)
+
+dbTest('saved contexts keep their cleanup key until their provider deletion is confirmed', async () => {
+  const f = await paidBrowserFixture()
+  try {
+    const browser = await ensureAgentBrowser(f.deps, {
+      organizationId: f.org.id,
+      teamId: f.team.id,
+      principalUserId: null,
     })
-    assert.equal(await prisma.mcpOAuthSecret.count({ where: { ref: row.oldRef } }), 0)
-    assert.equal(await prisma.mcpOAuthSecret.count({ where: { ref: newRef } }), 1)
+    await assert.rejects(disconnect(f), { code: 'CLOUD_BROWSER_CAPACITY' })
+    await assert.rejects(rotate(f, randomUUID()), { code: 'CLOUD_BROWSER_CAPACITY' })
+    await rotate(f)
+    await resetAgentBrowser(f.prisma, { organizationId: f.org.id, agentBrowserId: browser.id })
+    await assert.rejects(disconnect(f), { code: 'CLOUD_BROWSER_CAPACITY' })
+    await reconcileTombstonedAgentBrowsers(f.deps)
+    await disconnect(f)
   } finally {
-    await row.cleanup()
-    await prisma.$disconnect()
+    await f.cleanup()
   }
 })
 
-runDatabaseTest('disconnect disables a retained durable browser and deletes only its key', async () => {
-  const prisma = new PrismaClient()
-  const row = await seed(prisma, 'browser-disconnect')
+dbTest('rotation replaces only the previous encrypted key', async () => {
+  const f = await paidBrowserFixture(),
+    oldRef = `secret_browserbase_${randomUUID()}`,
+    newRef = `secret_browserbase_${randomUUID()}`
   try {
-    await prisma.agentBrowser.create({
-      data: {
-        browserbaseContextId: `ctx-${randomUUID()}`,
-        connectionId: row.connectionId,
-        kind: 'team',
-        organizationId: row.organizationId,
-        teamId: row.teamId,
-      },
+    await f.prisma.mcpOAuthSecret.create({
+      data: { ref: oldRef, iv: 'iv', authTag: 'tag', ciphertext: 'old' },
     })
-    await disconnectCloudBrowser(prisma, { connectionId: row.connectionId, organizationId: row.organizationId })
-    const connection = await prisma.cloudBrowserConnection.findUniqueOrThrow({ where: { id: row.connectionId } })
-    assert.equal(connection.status, 'disabled')
-    assert.equal(connection.healthReason, 'disabled_by_owner')
-    assert.equal(await prisma.mcpOAuthSecret.count({ where: { ref: row.oldRef } }), 0)
-    assert.equal(await prisma.agentBrowser.count({ where: { connectionId: row.connectionId, status: 'active' } }), 1)
-  } finally {
-    await row.cleanup()
-    await prisma.$disconnect()
-  }
-})
-
-runDatabaseTest('an allocating session makes disconnect fail before a provider browser can be orphaned', async () => {
-  const prisma = new PrismaClient()
-  const row = await seed(prisma, 'browser-disconnect-admission')
-  try {
-    await openCloudBrowserSession(depsFor(prisma), {
-      agentId: row.agentId,
-      encryptionSecret: AUTH_SECRET,
-      organizationId: row.organizationId,
-      originGate: EMPTY_GATE,
-      requestedByUserId: row.userId,
-      runId: row.runId,
-      teamId: null,
-      threadId: row.threadId,
+    await f.prisma.cloudBrowserConnection.update({
+      where: { id: f.connection.id },
+      data: { apiKeyRef: oldRef },
     })
-    await assert.rejects(
-      disconnectCloudBrowser(prisma, { connectionId: row.connectionId, organizationId: row.organizationId }),
-      (error: Error & { code?: string }) => error.code === 'CLOUD_BROWSER_CAPACITY',
+    await f.prisma.$transaction((tx) =>
+      persistCloudBrowserConnection(
+        {
+          prisma: tx,
+          storeSecret: async () => {
+            await tx.mcpOAuthSecret.create({
+              data: { ref: newRef, iv: 'iv', authTag: 'tag', ciphertext: 'new' },
+            })
+            return newRef
+          },
+        },
+        {
+          scope: 'platform',
+          organizationId: null,
+          userId: null,
+          actingUserId: f.user.id,
+          apiKey: 'synthetic',
+          projectId: f.providerProject,
+        },
+      ),
     )
-    assert.equal(await prisma.cloudBrowserConnection.count({ where: { id: row.connectionId, status: 'active' } }), 1)
+    assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: oldRef } }), 0)
+    assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: newRef } }), 1)
+    await disconnect(f)
+    assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: newRef } }), 0)
   } finally {
-    await row.cleanup()
-    await prisma.$disconnect()
-  }
-})
-
-
-runDatabaseTest('a disabled parent prevents a late reset from creating an uncleanable tombstone', async () => {
-  const prisma = new PrismaClient()
-  const row = await seed(prisma, 'browser-reset-disconnect')
-  try {
-    const browser = await prisma.agentBrowser.create({
-      data: {
-        browserbaseContextId: `ctx-${randomUUID()}`,
-        connectionId: row.connectionId,
-        kind: 'team',
-        organizationId: row.organizationId,
-        teamId: row.teamId,
-      },
-    })
-    await disconnectCloudBrowser(prisma, { connectionId: row.connectionId, organizationId: row.organizationId })
-    assert.deepEqual(
-      await resetAgentBrowser(prisma, { agentBrowserId: browser.id, organizationId: row.organizationId }),
-      { tombstoned: false },
-    )
-    assert.equal(await prisma.agentBrowser.count({ where: { id: browser.id, status: 'active' } }), 1)
-  } finally {
-    await row.cleanup()
-    await prisma.$disconnect()
+    await f.prisma.mcpOAuthSecret.deleteMany({ where: { ref: { in: [oldRef, newRef] } } })
+    await f.cleanup()
   }
 })

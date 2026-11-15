@@ -38,6 +38,7 @@
     }
   },
   "scripts": {
+    "test:browser-contract": "node ../../scripts/run-browser-billing-contract.mjs",
     "test:document-triggers": "node --test --test-concurrency=1 --import tsx test/trigger-document-config-db.test.ts test/trigger-type-availability.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",
@@ -105,9 +106,11 @@
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
     "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts",
-    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts"
+    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts",
+    "test:browser-billing": "node --test --test-concurrency=1 --import tsx test/browser-billing-errors.test.ts test/global-agent-catalogue.test.ts"
   },
   "dependencies": {
+    "@nessie/browser-cloud": "workspace:*",
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "ajv": "^8.18.0",
     "ajv-formats": "^3.0.1",

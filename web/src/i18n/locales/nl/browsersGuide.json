@@ -12,7 +12,7 @@
   "before": {
     "title": "Voordat je begint",
     "steps": [
-      "Koppel een cloudbrowseraccount. Dat van jezelf zet je onder <strong>Gekoppelde accounts</strong> in je instellingen; een eigenaar of beheerder van de organisatie koppelt die van het bedrijf of een team onder <strong>Bedrijfskoppelingen</strong>. Nessie draait cloudbrowsers op Browserbase.",
+      "Een supergebruiker van de hele Nessie-installatie stelt het gedeelde Browserbase-account in onder <strong>Supergebruikers → Cloudbrowsers</strong>. Je hebt geen API-sleutel nodig. Bekijk je prepaidtegoed onder <strong>Facturering</strong>. Browsertijd wordt per begonnen minuut in rekening gebracht tegen de prijs in de browserinstellingen. Nessie betaalt het vaste maandabonnement.",
       "Zet <strong>Browser</strong> aan op het tabblad <strong>Toegang</strong> van de agent. Een agent zonder die schakelaar opent nooit een browser.",
       "Meld je één keer aan bij de accounts die de agent moet gebruiken, zoals beschreven onder <signIn>Aanmeldingen en wachtwoorden</signIn>."
     ]

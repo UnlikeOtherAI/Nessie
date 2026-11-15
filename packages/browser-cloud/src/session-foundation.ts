@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveScopedSetting, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { ConnectionScope } from './connection-management.js'
 
 import {
@@ -8,6 +8,7 @@ import {
   type BrowserbaseCredentials,
 } from './browserbase-client.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
+import type { CloudBrowserBilling } from './billing.js'
 import type { CdpClient } from './cdp-client.js'
 
 /**
@@ -23,6 +24,8 @@ export type SecretResolve = (ref: string) => Promise<string | null>
 
 export type CloudBrowserDeps = {
   prisma: PrismaClient
+  /** Required for admission; absent means no paid browser may be created. */
+  billing?: CloudBrowserBilling
   resolveSecret: SecretResolve
   /**
    * The versioned at-rest key ring, which unseals a session's connect
@@ -46,12 +49,6 @@ export type ResolvedConnection = {
   apiKeyRef: string
 }
 
-
-/** Outermost first, matching the setting cascade's own order. */
-const CONNECTION_SCOPE_ORDER: readonly ConnectionScope[] = ['organization', 'team', 'user']
-
-/** The cascade key that governs which account an agent's browser runs on. */
-export const CLOUD_BROWSER_SETTING_KEY = 'browser.connection'
 
 /** Statuses that hold the one-live-session-per-run partial unique index. */
 export const LIVE_SESSION_STATUSES = ['allocating', 'active', 'releasing'] as const
@@ -92,66 +89,18 @@ export const cloudBrowserSettings = (env: NodeJS.ProcessEnv = process.env): {
   }
 }
 
-/**
- * The most specific connection the run can reach — a person's own account over
- * their team's, a team's over the organisation's — unless a level above has
- * locked `browser.connection`, in which case that level's account is what
- * everyone below uses. This is the one shared cascade
- * (`@nessie/runtime` `resolveScopedSetting`), not a second ordering rule
- * hardcoded here: it used to prefer the organisation unconditionally, which an
- * owner could neither see nor change.
- *
- * An unattended run has no requester, so it never reaches a personal account —
- * a schedule must not spend an individual's browser-hours. A team account is
- * shared, so it may.
- */
+/** Provider custody is instance-wide; browser content remains tenant-scoped. */
 export const resolveConnectionForRun = async (
-  prisma: Pick<PrismaClient, 'cloudBrowserConnection' | 'scopedSetting'>,
-  input: {
+  prisma: Pick<PrismaClient, 'cloudBrowserConnection'>,
+  _input: {
     organizationId: string
     teamId: string | null
     requestedByUserId: string | null
   },
-): Promise<ResolvedConnection | null> => {
-  const [rows, setting] = await Promise.all([
-    prisma.cloudBrowserConnection.findMany({
-      where: {
-        organizationId: input.organizationId,
-        status: 'active',
-        OR: [
-          { scope: 'organization' },
-          ...(input.teamId ? [{ scope: 'team' as const, teamId: input.teamId }] : []),
-          ...(input.requestedByUserId
-            ? [{ scope: 'user' as const, userId: input.requestedByUserId }]
-            : []),
-        ],
-      },
-      select: { id: true, scope: true, projectId: true, apiKeyRef: true, userId: true },
-    }),
-    resolveScopedSetting(prisma, {
-      organizationId: input.organizationId,
-      teamId: input.teamId,
-      userId: input.requestedByUserId,
-    }, CLOUD_BROWSER_SETTING_KEY),
-  ])
-
-  // Walk inwards and keep the last account we are still allowed to reach. The
-  // lock stops the walk at the level that set it, exactly as the cascade
-  // resolves any other setting.
-  const byScope = new Map(rows.map((row) => [row.scope as ConnectionScope, row]))
-  let chosen: (typeof rows)[number] | undefined
-  for (const scope of CONNECTION_SCOPE_ORDER) {
-    chosen = byScope.get(scope) ?? chosen
-    if (setting.lockedAtScope === scope) break
-  }
-  if (!chosen) return null
-  return {
-    id: chosen.id,
-    scope: chosen.scope,
-    projectId: chosen.projectId,
-    apiKeyRef: chosen.apiKeyRef,
-  }
-}
+): Promise<ResolvedConnection | null> => prisma.cloudBrowserConnection.findFirst({
+  where: { scope: 'platform', organizationId: null, status: 'active' },
+  select: { id: true, scope: true, projectId: true, apiKeyRef: true },
+})
 
 export const loadClient = async (
   deps: CloudBrowserDeps,

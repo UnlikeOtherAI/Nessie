@@ -1577,6 +1577,9 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
+      '@nessie/browser-cloud':
+        specifier: workspace:*
+        version: link:../browser-cloud
       '@nessie/comms-connect':
         specifier: workspace:*
         version: link:../comms-connect

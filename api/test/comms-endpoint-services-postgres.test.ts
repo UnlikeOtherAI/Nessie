@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { platformConnectionFixture } from '../../packages/browser-cloud/test/platform-connection-fixture.js'
 
 import { registerCustomerCommsEndpointServiceRoutes } from '../src/routes/customer-comms-endpoint-services.js'
 import { metaApp, metaRouteDeps, mutation, withMetaFixture, type MetaFixture } from './comms-meta-fixture.js'
@@ -15,7 +16,7 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const servicesApp = (fixture: MetaFixture, userId = fixture.memberId, roles: string[] = ['admin']) => {
   const app = metaApp()
-  registerCustomerCommsEndpointServiceRoutes(app, metaRouteDeps({ ...fixture, teamId: fixture.teamId }, userId, roles))
+  registerCustomerCommsEndpointServiceRoutes(app, metaRouteDeps({ ...fixture, prisma: platformConnectionFixture(fixture.prisma, fixture) }, userId, roles))
   return app
 }
 
@@ -31,7 +32,7 @@ const lookup = (name = 'Stav objednávky') => ({
   identity: 'sender',
 })
 
-/** A team browser account, so a browser service may be saved. */
+/** Scoped backing row for the simulated installation provider configuration. */
 const withTeamBrowser = async (fixture: MetaFixture) => fixture.prisma.cloudBrowserConnection.create({ data: {
   organizationId: fixture.organizationId, scope: 'team', teamId: fixture.teamId,
   apiKeyRef: `secret_browserbase_${randomUUID()}`, createdByUserId: fixture.memberId,

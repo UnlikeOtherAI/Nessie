@@ -12,7 +12,7 @@
   "before": {
     "title": "Før du begynder",
     "steps": [
-      "Forbind en cloudbrowserkonto. Din egen ligger under <strong>Forbundne konti</strong> i dine indstillinger; en organisationsejer eller administrator forbinder virksomhedens eller et teams under <strong>Virksomhedsforbindelser</strong>. Nessie kører cloudbrowsere på Browserbase.",
+      "En superbruger for hele Nessie-instansen opretter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Du behøver ingen API-nøgle. Se din forudbetalte saldo under <strong>Fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedsabonnement.",
       "Slå <strong>Browser</strong> til på agentens fane <strong>Adgang</strong>. En agent uden den åbner aldrig en browser.",
       "Log ind én gang på de konti, agenten skal bruge, som beskrevet under <signIn>Logins og adgangskoder</signIn>."
     ]

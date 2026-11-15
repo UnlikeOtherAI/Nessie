@@ -92,7 +92,7 @@ export const TOOL_CATEGORIES = [
       'Check existing browser connections with account_connections_list for area browser and reuse an active connection at the target scope. A failed read means unknown, not absent.',
       'Open the intended page, observe its current state, then act on observed controls. Reobserve after navigation or state changes.',
       'If the agent lacks browser access, inspect its grant and use the authorized Designer handoff; do not treat a visible browser tool as permission.',
-      'A new Browserbase key belongs in the secure form or masked browserbase_connection card. Temporary private website sign-in uses browser_login_request, never a generic card.',
+      'Browserbase credentials are managed centrally by an instance superuser; never collect them in chat or cards. Temporary private website sign-in uses browser_login_request, never a generic card.',
       'For example, open a page, inspect the current form, fill only the requested fields, and verify the resulting page before reporting completion.',
     ],
     id: 'browser',

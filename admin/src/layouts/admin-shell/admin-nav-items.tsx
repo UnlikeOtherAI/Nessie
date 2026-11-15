@@ -324,6 +324,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
         leading: { icon: 'accessRules' },
       },
+      { parentPath: SUPER_USERS_PATH, path: '/admin/advanced/browsers', label: 'Cloud browsers',
+        visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'apps' } },
       { parentPath: SUPER_USERS_PATH, path: '/admin/advanced/pricing', label: 'Model pricing', visibleTo: (viewer) => viewer.isSuperAdmin, leading: { icon: 'pricing' } },
       // The installation's plan: the model and effort behind each tier, per residency.
       {
@@ -412,6 +414,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/tools': 'toolRegistry',
   '/admin/advanced/access-rules': 'accessRules',
   '/admin/advanced/pricing': 'modelPricing',
+  '/admin/advanced/browsers': 'cloudBrowsers',
   '/admin/advanced/models': 'superModels',
   '/admin/advanced/model-profiles': 'modelProfiles',
   '/admin/advanced/telemetry': 'telemetry',

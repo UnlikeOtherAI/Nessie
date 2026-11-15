@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { platformConnectionFixture } from '../../packages/browser-cloud/test/platform-connection-fixture.js'
 import { PrismaClient } from '@prisma/client'
 import { listCloudBrowserConnections } from '@nessie/browser-cloud'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
@@ -29,11 +30,12 @@ test('account discovery belongs to the PA and interactive Designer, never ordina
   assert.equal(gate('shared', false, true).allowed, false)
 })
 
-dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, privacy and health boundaries', async () => {
-  const prisma = new PrismaClient()
+dbTest('platform browser availability and personal Kimi plans respect membership and credential privacy', async () => {
+  const database = new PrismaClient()
   const organizations = [randomUUID(), randomUUID()]
   const users = [randomUUID(), randomUUID()]
   const teams = [randomUUID(), randomUUID(), randomUUID()]
+  const prisma = platformConnectionFixture(database, { organizationId: organizations[0]!, teamId: teams[0]! })
   const secretRefs: string[] = []
   const context = {
     actorContext: {
@@ -85,13 +87,14 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await prisma.modelSubscription.create({ data: {
       organizationId: organizations[0]!, userId: users[1]!, provider: 'glm', providerAccountId: randomUUID(),
     } })
-    const list = () => listCloudBrowserConnections(prisma, { organizationId: organizations[0]!, userId: users[0]! })
+    const list = () => listCloudBrowserConnections(prisma, { organizationId: organizations[0]!, teamId: teams[0]!, userId: users[0]! })
     const rows = await list()
-    assert.deepEqual(new Set(rows.map((row) => row.id)), new Set([ownTeam.id, org.id, own.id]))
-    assert.equal(rows.find((row) => row.id === ownTeam.id)?.teamId, teams[0])
+    assert.deepEqual(new Set(rows.map((row) => row.id)), new Set([ownTeam.id]))
+    assert.equal(rows[0]?.scope, 'platform')
+    assert.ok(!rows.some(row => [org.id, own.id, otherTeam.id, foreign.id, other.id].includes(row.id)))
     assert.doesNotMatch(JSON.stringify(rows), /apiKeyRef|SECRET-CANARY/)
     const output = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(output, /Browserbase: scope=team; status=active/)
+    assert.match(output, /centrally managed cloud browser service is connected/)
     assert.match(output, /Kimi for Coding: status=active/)
     assert.match(output, /provider=subscription\/kimi; models=/)
     assert.match(output, /discovery=Models could not be checked/)
@@ -107,7 +110,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       data: { role: 'owner' },
     })
     const ownerRows = await list()
-    assert.ok(ownerRows.some((row) => row.id === otherTeam.id))
+    assert.deepEqual(ownerRows.map(row => row.id), [ownTeam.id])
     assert.ok(!ownerRows.some((row) => row.id === other.id || row.id === foreign.id))
     await prisma.modelSubscription.update({ where: { id: plan.id }, data: { status: 'needs_reauthorization' } })
     const unhealthy = (await runAccountConnectionsListTool(context)).outputPreview
@@ -118,9 +121,9 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       data: { status: 'needs_attention', healthReason: 'auth_failed' },
     })
     const repair = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(repair, /status=needs_attention; problem=auth_failed/)
-    assert.match(repair, /\/settings\/accounts\?tab=browsers/)
-    assert.match(repair, /\/admin\/connections/)
+    assert.match(repair, /needs an instance superuser to repair it/)
+    assert.match(repair, /\/admin\/advanced\/browsers/)
+    assert.doesNotMatch(repair, /auth_failed|apiKeyRef|SECRET-CANARY/)
     assert.match(repair, /\/settings\/accounts\?tab=ai/)
 
     let unrelatedReads = 0
@@ -130,7 +133,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
         findMany: async () => { unrelatedReads += 1; throw new Error('unrequested family was read') },
       } } }) as unknown as PrismaClient,
     }, { area: 'browser' })
-    assert.match(browserOnly.outputPreview, /Browserbase/)
+    assert.match(browserOnly.outputPreview, /cloud browser service/)
     assert.doesNotMatch(browserOnly.outputPreview, /model subscription|model plan|Kimi|unrequested family/)
     const plansOnly = await runAccountConnectionsListTool({
       ...context,

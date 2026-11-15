@@ -41,7 +41,8 @@
     "emptyPersonal": "Du hast in diesem Team noch keinen persönlichen Browser. Er wird beim ersten Öffnen durch dich oder einen deiner Agenten in deiner privaten Unterhaltung mit ihm erstellt und behält deine Anmeldungen zwischen den Durchläufen.",
     "personalBrowser": "Das ist dein persönlicher Browser in diesem Team: Deine persönlichen Agenten und die globalen Agenten nutzen ihn und deine Anmeldungen, nur in deinen privaten Unterhaltungen mit ihnen, jeder in seinen eigenen Tabs.",
     "loginPersonal": "Dein persönlicher Browser",
-    "loginTeam": "Team-Browser"
+    "loginTeam": "Team-Browser",
+    "platformAccount": "Nessie stellt das Cloud-Browserkonto bereit."
   },
   "cloud": {
     "section": "Cloud-Browser",
@@ -81,7 +82,7 @@
     "disconnectHelp": "Beim Trennen wird der gespeicherte Schlüssel gelöscht, die gespeicherten Browser-Anmeldungen bleiben aber bei Browserbase. Noch offene Browser müssen zuerst geschlossen werden, da Browserbase anschließend nicht mehr zum Beenden aufgefordert werden kann.",
     "disconnectWarning": "Agenten können über dieses Konto erst wieder einen Browser öffnen, wenn es erneut verbunden ist. Gespeicherte Anmeldungen bleiben bei Browserbase.",
     "disconnectTitle": "Dieses Browserbase-Konto trennen?",
-    "disconnectFailed": "Trennen fehlgeschlagen.",
+    "disconnectFailed": "Trennen fehlgeschlagen. Prüfen Sie laufende Browser, ausstehende Abrechnungen und die Bereinigung gespeicherter Browser.",
     "saveFailed": "Speichern fehlgeschlagen.",
     "openNow_one": "{{count}} gerade geöffnet",
     "openNow_other": "{{count}} gerade geöffnet",
@@ -207,15 +208,21 @@
   "resume": {
     "connect": "Browserbase verbinden",
     "reconnect": "Browserbase erneut verbinden",
-    "askOwner": "Bitten Sie einen Organisationsinhaber oder Administrator, Browserbase zu verbinden oder erneut zu verbinden.",
-    "noConnection": "Für diesen Agenten muss erst ein Browserbase-Konto verbunden werden, bevor sich sein Browser öffnen lässt.",
-    "authFailed": "Die Browserbase-Verbindung muss wiederhergestellt werden, bevor dieser Browser geöffnet werden kann.",
+    "askOwner": "Bitten Sie einen Superuser der gesamten Nessie-Instanz, das gemeinsame Browserkonto einzurichten oder zu reparieren.",
+    "noConnection": "Ein Superuser der gesamten Nessie-Instanz muss zuerst Cloud-Browser einrichten.",
+    "authFailed": "Bitten Sie einen Superuser der gesamten Nessie-Instanz, die gemeinsame Browser-Verbindung zu reparieren.",
     "alreadyOpen": "Dieser Agent verwendet den Browser bereits, oder er wird gerade gestartet oder beendet. Versuche es gleich noch einmal.",
     "capacity": "Alle Browser dieses Teams werden gerade verwendet. Schließe einen und versuche es erneut.",
     "signedInBySomeoneElse": "In diesem Browser ist eine andere Person angemeldet. Nur sie kann ihn öffnen.",
     "unreachable": "Browserbase ist nicht erreichbar. Versuche, den Browser erneut zu öffnen.",
     "tryAgain": "Erneut versuchen",
-    "failed": "Der Browser konnte nicht geöffnet werden."
+    "failed": "Der Browser konnte nicht geöffnet werden.",
+    "billingUnavailable": "Die Abrechnung des Cloud-Browsers ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut.",
+    "openBilling": "Abrechnung öffnen",
+    "billingSetupRequired": "Bitten Sie einen Superuser der Nessie-Instanz, den Browsertarif und die Abrechnungsverbindung in UnlikeOtherAI zu prüfen.",
+    "billingAccessRequired": "Melden Sie sich erneut an und prüfen Sie, ob Sie auf das ausgewählte Team zugreifen können.",
+    "insufficientCredits": "Für diesen Browser reicht das Prepaid-Guthaben nicht aus. Laden Sie es unter Abrechnung auf oder fordern Sie Guthaben an.",
+    "budgetExceeded": "Ein Ausgabenlimit blockiert diesen Browser. Prüfen Sie das betreffende Budget unter Abrechnung."
   },
   "recovery": {
     "status": {
@@ -308,5 +315,28 @@
     "tabs": "Tabs",
     "openOwn": "Deinen Browser öffnen",
     "restoreOwn": "Deinen Browser anzeigen"
+  },
+  "platform": {
+    "title": "Cloud-Browser",
+    "available": "Cloud-Browser sind verbunden.",
+    "memberHelp": "Nessie stellt den Browserdienst bereit und zahlt die feste monatliche Grundgebühr. Persönliche und Team-Anmeldungen auf Websites bleiben getrennt.",
+    "operatorHelp": "Richten Sie Browserbase einmal für alle Benutzer dieser Nessie-Installation ein. Nur Superuser der Instanz können diese Verbindung ändern.",
+    "keyHelp": "Geben Sie den Browserbase-Schlüssel für diese Installation ein.",
+    "disconnectWarning": "Das Trennen verhindert neue Cloud-Browser für alle. Schließen Sie zuerst laufende Browser, warten Sie auf die Abrechnung und setzen Sie gespeicherte Browser zurück.",
+    "projectId": "Browserbase-Projekt-ID",
+    "verifyHelp": "Prüft den Projektzugriff, ohne eine kostenpflichtige Sitzung zu starten.",
+    "price": "Vorausbezahlte Browserzeit: {{price}} pro Minute.",
+    "perMinute": "Abrechnung pro angefangener Minute.",
+    "usageStatus": "{{running}} aktiv · {{pending}} warten auf Abrechnung · {{review}} erfordern Prüfung",
+    "billingHelp": "Legen Sie den Anbieterpreis in UnlikeOtherAI unter Nessie → Cloud browsers fest. Ein gültiger Tarif und vorausbezahlte Credits sind erforderlich, bevor ein kostenpflichtiger Browser starten kann.",
+    "manageTariff": "Browsertarif in UnlikeOtherAI verwalten"
+  },
+  "availability": {
+    "ready": "Cloud-Browser sind verbunden.",
+    "provider_setup_required": "Cloud-Browser sind nicht verfügbar. Bitten Sie einen Superuser der Nessie-Instanz um die Einrichtung.",
+    "provider_attention": "Bitten Sie einen Superuser der gesamten Nessie-Instanz, die gemeinsame Browser-Verbindung zu reparieren.",
+    "billing_setup_required": "Bitten Sie einen Superuser der Nessie-Instanz, den Browsertarif und die Abrechnungsverbindung in UnlikeOtherAI zu prüfen.",
+    "billing_access_required": "Melden Sie sich erneut an und prüfen Sie, ob Sie auf das ausgewählte Team zugreifen können.",
+    "billing_unavailable": "Die Abrechnung des Cloud-Browsers ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut."
   }
 }

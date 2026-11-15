@@ -254,9 +254,9 @@ const cloudBrowserSetupSection = (
 ): string[] => [
   ...(writeSurface === 'designer_form'
     ? [bullet(
-        'This page cannot post a masked credential form. If Browserbase setup '
-        + 'is needed, explain it here and use Continue in chat to collect the key '
-        + 'through the Agent Designer conversation.',
+        'Only an instance superuser configures the shared Browserbase connection at '
+        + 'Admin > Super users > Cloud browsers. Neither this page nor the Agent Designer '
+        + 'conversation collects provider keys.',
       )]
     : []),
   ...buildBrowserbaseSetupPrompt({

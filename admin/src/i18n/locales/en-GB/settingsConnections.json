@@ -63,7 +63,7 @@
     "chatDescription": "Connect Slack separately from your email accounts.",
     "ticketsDescription": "Connect the accounts your projects’ ticket and code tools sign in with, shared by the work in each project.",
     "browsersTab": "Browsers",
-    "browsersDescription": "Connect the cloud browser your agents use for the runs you start, and see the sites you signed them into.",
+    "browsersDescription": "View your connected browsers, cloud browser pricing and saved website sign-ins.",
     "appsTab": "Apps",
     "appsDescription": "Apps you connected for yourself, which any agent you talk to may use for you.",
     "accountListLoading": "Loading your accounts…",

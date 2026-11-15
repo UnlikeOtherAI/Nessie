@@ -27,13 +27,7 @@ import {
   putSecretInVault,
   type VaultSecretWrite,
 } from './secret-vault-write.js'
-import {
-  BrowserbaseCardConnectionError,
-  type BrowserbaseCardSecretDeps,
-  type PreparedBrowserbaseCardConnection,
-  persistPreparedBrowserbaseCardConnection,
-  prepareBrowserbaseCardConnection,
-} from './browserbase-card-connection.js'
+import type { BrowserbaseCardSecretDeps } from './browserbase-card-connection.js'
 import {
   DashboardServiceError, type CredentialStore,
 } from '@nessie/dashboard'
@@ -79,7 +73,6 @@ type VaultPlacement = {
 const MIN_REDACTABLE_SECRET_LENGTH = 12
 
 export type AgentCardSecretPlacements = {
-  browserbaseConnection: PreparedBrowserbaseCardConnection[]
   /** Passwords for a page, sealed for the worker's fill (`agent-card-browser-field.ts`). */
   browserField: BrowserFieldPlacement[]
   connector: ConnectorPlacement[]
@@ -132,7 +125,6 @@ export const resolveAgentCardSecretPlacements = async (
     userId: string
   },
 ): Promise<AgentCardSecretPlacements> => {
-  const browserbaseConnection: PreparedBrowserbaseCardConnection[] = []
   const browserField: BrowserFieldPlacement[] = []
   let mcpAccess: Awaited<ReturnType<typeof resolveMcpUserAccess>> | null = null
   const connector: ConnectorPlacement[] = []
@@ -207,24 +199,8 @@ export const resolveAgentCardSecretPlacements = async (
       }
 
       if (block.destination.kind === 'browserbase_connection') {
-        try {
-          browserbaseConnection.push(await prepareBrowserbaseCardConnection(prisma, {
-            browserCloud: input.browserCloud,
-            destination: block.destination,
-            isOrganizationAdmin: input.isOrganizationAdmin,
-            key: block.key,
-            organizationId: input.organizationId,
-            teamId: input.teamId,
-            userId: input.userId,
-            value,
-          }))
-        } catch (error) {
-          if (error instanceof BrowserbaseCardConnectionError) {
-            throw new AgentCardSecretPlacementError(error.httpStatus, error.code, error.message)
-          }
-          throw error
-        }
-        continue
+        throw new AgentCardSecretPlacementError(403, 'CARD_SECRET_REFUSED',
+          'Cloud browsers are managed by a Nessie instance superuser. Browserbase keys cannot be submitted in conversations.')
       }
 
       // Before the connector fall-through, which would read any other kind as
@@ -311,7 +287,7 @@ export const resolveAgentCardSecretPlacements = async (
         placement.authority = finalAuthority
       }
     }
-    return { browserbaseConnection, browserField, connector, dashboardSource, mcpAccess, vault }
+    return { browserField, connector, dashboardSource, mcpAccess, vault }
   } catch (error) {
     // A card may carry several secret blocks, and a vault write already
     // happened for every one resolved before the refusal. Without this, a
@@ -352,15 +328,6 @@ export const storeAgentCardSecrets = async (
     placements: input.placements.browserField,
     userId: input.userId,
   }))
-
-  for (const placement of input.placements.browserbaseConnection) {
-    // Persist only after the card's conditional claim has won.
-    await persistPreparedBrowserbaseCardConnection(tx, input.browserCloud, placement)
-    outcomes[placement.key] = {
-      kind: 'browserbase_connection',
-      scope: placement.scope,
-    }
-  }
 
   for (const placement of input.placements.vault) {
     try {

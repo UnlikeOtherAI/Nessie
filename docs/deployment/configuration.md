@@ -814,3 +814,12 @@ see [number setup and support](../testing/sms-number-setup.md). Support must upd
 both verified operator evidence and the exact number allowlist after changing a
 Twilio geo permission. The `comms.updated` event contains only IDs and invalidates
 the selected-team Clients inbox through its existing authenticated socket.
+
+## Central Browserbase billing
+
+`UOA_BROWSER_RUNTIME_APP_KEY_NESSIE` is a dedicated UOA Browser runtime app key,
+separate from `UOA_BILLING_APP_KEY_NESSIE`. Configure it as an Actions secret
+before deploying the central browser change. Deploy installs it into the host
+Compose environment through SSH stdin for both API and worker. Missing or reused
+keys refuse deployment. The Browserbase project/key is configured once by an
+instance superuser inside Nessie. See [central browser billing](../standards/central-browser-billing.md).

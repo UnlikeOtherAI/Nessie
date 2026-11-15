@@ -12,7 +12,7 @@
   "before": {
     "title": "Before you start",
     "steps": [
-      "Connect a cloud browser account. Your own goes under <strong>Connected accounts</strong> in your settings; an organization owner or admin connects the company’s or a team’s under <strong>Company connections</strong>. Nessie runs cloud browsers on Browserbase.",
+      "A Nessie instance superuser sets up the shared Browserbase account under <strong>Super users → Cloud browsers</strong>. You do not need an API key. Check your prepaid balance in <strong>Billing</strong>. Browser time is billed per started minute at the price shown in browser settings. Nessie pays the fixed monthly subscription.",
       "Switch on <strong>Browser</strong> on the agent’s <strong>Access</strong> tab. An agent without it never opens a browser.",
       "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>."
     ]
