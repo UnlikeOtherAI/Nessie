@@ -760,10 +760,8 @@ rules.
   merged into the next, a refusal handed back so the control draws back to
   what the server holds) and the screen shows one `SaveStatus` line
   (`components/shared/SaveStatus.tsx`): nothing, "Saving…", "Saved" for a
-  moment, or "Couldn't save · Retry". A full page of controls with no other
-  sign that it saves by itself (the website chat designer) passes
-  `automatic`, so the quiet line reads "Changes save automatically" and a
-  save "Saved automatically". There is no Save, no Discard, no
+  moment, or "Couldn't save · Retry" (`automatic`, on a whole page such as the
+  website chat designer, reads "Changes save automatically" when quiet). There is no Save, no Discard, no
   "Unsaved changes" note and no leave guard. An endpoint that takes the whole
   object is sent the current object; a revision guard sends the last revision
   read and a refusal reloads the live values and says "Updated by someone
