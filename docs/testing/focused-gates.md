@@ -1,5 +1,7 @@
 # Focused verification gates
 
+App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
+
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 
 Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).

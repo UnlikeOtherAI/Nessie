@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> – organisiert Projekt-Boards und entscheidet, welche Agenten an welchen Tickets arbeiten und wie.",
       "<strong>Dashboard Designer</strong> – erstellt Dashboards aus Ihren Daten.",
       "<strong>CFO</strong> – baut die Bücher eines Unternehmens aus seinen tatsächlichen Belegen neu auf und führt sie weiter, als Entwürfe oder vollständig.",
-      "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes."
+      "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes.",
+      "<strong>Agent für App-Veröffentlichungen</strong> — Übernimmt einen bestehenden App-Veröffentlichungsprozess oder hilft, einen einzurichten. Öffnen Sie die Unterhaltung in der Liste der integrierten Agenten. Wählen Sie beim ersten Einsatz zwischen selbstständigen Korrekturen und Ihrer abschließenden Freigabe. Verbinden Sie Konten und Computer. Der Agent prüft Versionshinweise, Screenshots, Beschreibungen und API-Kompatibilität und beachtet den vereinbarten Zeitplan und die Veröffentlichungsrechte. Nach Ablauf des Zugriffs kann eine erneute Anmeldung nötig sein."
     ]
   },
   "designer": {

@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — järjestää projektitauluja ja päättää, mitkä agentit työstävät tikettejä ja miten.",
       "<strong>Dashboard Designer</strong> — rakentaa kojelautoja datastasi.",
       "<strong>CFO</strong> — rakentaa yrityksen kirjanpidon uudelleen todellisista kirjauksista ja pitää sen ajan tasalla luonnoksina tai kokonaisuutena.",
-      "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja."
+      "<strong>Wireframe Designer</strong> — muokkaa klikattavia wireframe-malleja.",
+      "<strong>App Release Agent</strong> — Ottaa vastuulleen nykyisen sovellusten julkaisuprosessin tai auttaa luomaan uuden. Avaa keskustelu sisäänrakennettujen agenttien luettelosta. Valitse ensimmäisellä kerralla itsenäiset korjaukset tai oma lopullinen hyväksyntäsi. Yhdistä tarvittavat tilit ja tietokoneet. Agentti tarkistaa julkaisutiedot, kuvakaappaukset, kuvaukset ja API-yhteensopivuuden sekä noudattaa sovittua aikataulua ja julkaisuoikeuksia. Käyttöoikeuden vanheneminen voi vaatia uuden kirjautumisen."
     ]
   },
   "designer": {

@@ -23,7 +23,8 @@
       "<strong>Projekt menadžer</strong> — organizuje table projekta i odlučuje koji agenti rade tikete i kako.",
       "<strong>Dizajner kontrolnih tabli</strong> — pravi kontrolne table iz vaših podataka.",
       "<strong>CFO</strong> — ponovo gradi i vodi poslovne knjige kompanije iz njenih stvarnih evidencija, kao nacrte ili u cijelosti.",
-      "<strong>Dizajner wireframe-ova</strong> — uređuje klikabilne wireframe-ove."
+      "<strong>Dizajner wireframe-ova</strong> — uređuje klikabilne wireframe-ove.",
+      "<strong>App Release Agent</strong> — Preuzima postojeći proces objavljivanja aplikacija ili pomaže uspostaviti novi. Otvorite razgovor iz liste ugrađenih agenata. Pri prvom korištenju odaberite samostalne ispravke ili svoje konačno odobrenje. Povežite potrebne račune i računare. Agent provjerava bilješke izdanja, snimke ekrana, opise i API kompatibilnost te poštuje dogovoreni raspored i dozvole objavljivanja. Nakon isteka pristupa može biti potrebna ponovna prijava."
     ]
   },
   "designer": {

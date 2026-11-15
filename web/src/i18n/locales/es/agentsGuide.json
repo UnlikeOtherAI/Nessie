@@ -23,7 +23,8 @@
       "<strong>Gestor de proyectos</strong> — organiza los tableros de proyecto y decide qué agentes trabajan los tickets y cómo.",
       "<strong>Diseñador de paneles</strong> — crea paneles a partir de tus datos.",
       "<strong>CFO</strong> — reconstruye y mantiene los libros de una empresa a partir de sus registros reales, como borradores o por completo.",
-      "<strong>Diseñador de wireframes</strong> — edita wireframes interactivos."
+      "<strong>Diseñador de wireframes</strong> — edita wireframes interactivos.",
+      "<strong>Agente de publicación de aplicaciones</strong> — Asume un proceso existente de publicación de aplicaciones o ayuda a crear uno. Abra su conversación en la lista de agentes integrados. Al empezar, elija correcciones autónomas o su aprobación final. Conecte las cuentas y los equipos necesarios. El agente revisa las notas de versión, capturas, descripciones y compatibilidad de la API y respeta el calendario y los permisos acordados. Puede ser necesario volver a iniciar sesión si caduca el acceso."
     ]
   },
   "designer": {

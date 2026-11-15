@@ -23,7 +23,8 @@
       "<strong>Manajer Proyek</strong> — mengatur papan proyek dan memutuskan agen mana yang mengerjakan tiket dan caranya.",
       "<strong>Perancang Dasbor</strong> — membangun dasbor dari data Anda.",
       "<strong>CFO</strong> — menyusun ulang dan menjaga buku keuangan perusahaan dari catatan aslinya, sebagai draf atau secara lengkap.",
-      "<strong>Perancang Wireframe</strong> — mengedit wireframe yang dapat diklik."
+      "<strong>Perancang Wireframe</strong> — mengedit wireframe yang dapat diklik.",
+      "<strong>App Release Agent</strong> — Mengambil alih proses rilis aplikasi yang ada atau membantu membuatnya. Buka percakapannya dari daftar agen bawaan. Saat pertama digunakan, pilih perbaikan mandiri atau persetujuan akhir Anda. Hubungkan akun dan komputer yang diperlukan. Agen memeriksa catatan rilis, tangkapan layar, deskripsi, dan kompatibilitas API serta mengikuti jadwal dan izin publikasi yang disepakati. Anda mungkin perlu masuk kembali jika akses kedaluwarsa."
     ]
   },
   "designer": {

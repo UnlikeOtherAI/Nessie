@@ -23,7 +23,8 @@
       "<strong>Gestor de projectes</strong> — organitza els taulers de projecte i decideix quins agents treballen les tasques i com.",
       "<strong>Dissenyador de quadres de comandament</strong> — construeix quadres de comandament a partir de les teves dades.",
       "<strong>CFO</strong> — reconstrueix i manté els llibres d'una empresa a partir dels seus registres reals, com a esborranys o en tot el seu conjunt.",
-      "<strong>Dissenyador de maquetes</strong> — edita maquetes clicables."
+      "<strong>Dissenyador de maquetes</strong> — edita maquetes clicables.",
+      "<strong>App Release Agent</strong> — Assumeix un procés de publicació d’aplicacions existent o ajuda a crear-ne un. Obriu la conversa des de la llista d’agents integrats. En el primer ús, trieu correccions autònomes o la vostra aprovació final. Connecteu els comptes i ordinadors necessaris. Revisa notes de versió, captures, descripcions i compatibilitat de l’API i respecta el calendari i els permisos acordats. Si l’accés caduca, pot caldre tornar a iniciar sessió."
     ]
   },
   "designer": {

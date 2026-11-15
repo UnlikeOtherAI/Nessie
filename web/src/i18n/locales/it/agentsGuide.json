@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organizza le bacheche di progetto e decide quali agenti lavorano sui ticket e come.",
       "<strong>Dashboard Designer</strong> — costruisce dashboard a partire dai tuoi dati.",
       "<strong>CFO</strong> — ricostruisce e tiene aggiornati i libri contabili di un’azienda a partire dai suoi registri reali, come bozze o per intero.",
-      "<strong>Wireframe Designer</strong> — modifica wireframe cliccabili."
+      "<strong>Wireframe Designer</strong> — modifica wireframe cliccabili.",
+      "<strong>Agente per il rilascio delle app</strong> — Gestisce un processo di rilascio delle app esistente o aiuta a crearne uno. Apri la conversazione dall’elenco degli agenti integrati. Al primo utilizzo, scegli correzioni autonome o la tua approvazione finale. Collega gli account e i computer necessari. L’agente controlla note di rilascio, schermate, descrizioni e compatibilità API e segue il calendario e le autorizzazioni concordati. Se l’accesso scade, potrebbe servire un nuovo accesso."
     ]
   },
   "designer": {

@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — organise les tableaux de projet et décide quels agents traitent les tickets, et comment.",
       "<strong>Dashboard Designer</strong> — construit des tableaux de bord à partir de vos données.",
       "<strong>CFO</strong> — reconstruit et tient les comptes d’une entreprise à partir de ses justificatifs réels, sous forme de brouillons ou dans leur intégralité.",
-      "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables."
+      "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables.",
+      "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez sa conversation dans la liste des agents intégrés. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
     ]
   },
   "designer": {

@@ -23,7 +23,8 @@
       "<strong>Project Manager</strong> — proje panolarını düzenler ve hangi ajanların görevlerde nasıl çalışacağına karar verir.",
       "<strong>Dashboard Designer</strong> — verilerinizden gösterge panoları oluşturur.",
       "<strong>CFO</strong> — bir şirketin defterlerini gerçek kayıtlarından yeniden oluşturur ve tutar; taslak olarak ya da tamamen.",
-      "<strong>Wireframe Designer</strong> — tıklanabilir wireframe’leri düzenler."
+      "<strong>Wireframe Designer</strong> — tıklanabilir wireframe’leri düzenler.",
+      "<strong>App Release Agent</strong> — Mevcut uygulama yayımlama sürecini devralır veya yeni bir süreç oluşturmaya yardımcı olur. Yerleşik ajanlar listesinden görüşmeyi açın. İlk kullanımda bağımsız düzeltmeleri veya son onayınızı seçin. Gerekli hesapları ve bilgisayarları bağlayın. Ajan sürüm notlarını, ekran görüntülerini, açıklamaları ve API uyumluluğunu denetler; kararlaştırılan takvime ve yayımlama izinlerine uyar. Erişim süresi dolarsa yeniden oturum açmanız gerekebilir."
     ]
   },
   "designer": {
