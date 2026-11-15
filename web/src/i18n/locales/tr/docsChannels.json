@@ -60,7 +60,8 @@
       "<strong>Gelen postaları şu kişi olarak okur</strong> altında ekipte kalacak birini seçin; Nessie posta kutusunu onun erişimiyle okur."
     ],
     "after": [
-      "E-postada bir ajan yanıtları hazırlar ve bir kişi her zaman Gönder’e basar."
+      "E-postada bir ajan yanıtları hazırlar ve bir kişi her zaman Gönder’e basar.",
+      "E-posta bağlama penceresinde Google’ı seçerek adres girmeden Google oturum açma ekranını açabilirsiniz. Gmail veya Google Workspace olarak tanınan bir adres için Devam da Google oturum açma ekranını açar."
     ]
   },
   "sms": {

@@ -60,7 +60,8 @@
       "Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez une personne qui reste dans l’équipe ; Nessie lit la boîte avec ses accès."
     ],
     "after": [
-      "Pour l’e-mail, un agent prépare les réponses et une personne appuie toujours sur Envoyer."
+      "Pour l’e-mail, un agent prépare les réponses et une personne appuie toujours sur Envoyer.",
+      "Dans Connecter une adresse e-mail, choisissez Google pour ouvrir la connexion Google sans saisir d’adresse. Pour Gmail ou une adresse Google Workspace reconnue, Continuer ouvre aussi la connexion Google."
     ]
   },
   "sms": {

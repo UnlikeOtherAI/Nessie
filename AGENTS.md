@@ -822,7 +822,7 @@ when one changes, the same turn updates it, not this section.
 - Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).
 - Incoming mailbox actions, cadence, named Clients roles and exact human-answer continuations
   follow the [mail setup controls](docs/standards/connected-mailboxes/incoming-mail.md#setup-tools-and-verification)
-  contract, including live requester authority and focused verification.
+  contract; Google email onboarding unit and browser gates follow [browser suites](docs/testing/browser-suites.md).
 - Live private PA/Designer project cleanup uses `project_delete` and the canonical
   project authority/deletion service; its focused worker identity gate and unchanged
   resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).

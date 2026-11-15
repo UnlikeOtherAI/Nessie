@@ -60,7 +60,8 @@
       "Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access."
     ],
     "after": [
-      "On email, an agent prepares replies and a person always presses Send."
+      "On email, an agent prepares replies and a person always presses Send.",
+      "In Connect email, choose Google to open Google sign-in without entering an address. For Gmail or a detected Google Workspace address, Continue also opens Google sign-in."
     ]
   },
   "sms": {
