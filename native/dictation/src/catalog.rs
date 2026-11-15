@@ -157,6 +157,14 @@ impl Dictation {
                 update("checking", item.total_bytes, None);
                 owner.library("modelPin", &json!({"id":item.id,"descriptor":item}))?;
                 std::fs::write(directory.join("installed"), b"1").map_err(|_| "storage")?;
+                // A valid refresh may withdraw this entry while its requested
+                // download is running. Keep its descriptor once it is installed.
+                {
+                    let mut catalog = owner.catalog.write().map_err(|_| "runtime")?;
+                    if !catalog.iter().any(|entry| entry.id == item.id) {
+                        catalog.push(item.clone());
+                    }
+                }
                 if activate {
                     owner.model_use(&item.id)?;
                 }

@@ -886,6 +886,7 @@
         "disable": "Lokales Diktieren ausschalten",
         "enable": "Lokales Diktieren einschalten",
         "settingsIntro": "Wähle unter KI-Modelle ein Modell zum Diktieren.",
+        "useConfigured": "Konfiguriertes Modell verwenden",
         "openSettings": "Diktiereinstellungen",
         "serviceDescription": "Lass andere Apps auf diesem Computer lokales Diktieren nutzen. Jede App braucht den Zugriffsschlüssel. Die Freigabe endet beim Beenden von Nessie. Erneutes Einschalten erstellt einen neuen Schlüssel.",
         "startService": "Mit anderen Apps teilen",

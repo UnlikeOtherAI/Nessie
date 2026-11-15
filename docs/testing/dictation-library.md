@@ -185,3 +185,9 @@ before the catalogue, deploys only the two model routes and installs the schedul
 Verify public catalogue contents, a resumed range request and its model hash.
 Check the public `generatedAt` value after scheduled refreshes; repeated stale
 values require investigating the Worker's scheduled invocation errors.
+
+Catalogue withdrawal replaces the available inventory after a valid refresh,
+including on restart from the cached feed. Only descriptors whose pinned model
+still has an installed marker survive withdrawal. An already-requested download
+that completes during refresh retains its installed descriptor. Bundled entries
+and removed installations do not repopulate a refreshed inventory.

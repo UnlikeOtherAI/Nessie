@@ -85,12 +85,17 @@ export const LocalDictationSection = () => {
     {hasNativeDictationControls() ? <NativeDictationControls /> : null}
   </>
 }
-export const LocalDictationSetup = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+export const LocalDictationSetup = ({ open, onClose, onUseConfigured }: {
+  open: boolean; onClose: () => void; onUseConfigured?: () => void
+}) => {
   const { t } = useTranslation('channels')
   const openRoute = useOpenRoute()
   return <Dialog open={open} onClose={onClose} title={t('child.voice.local.title')}>
     <div className="grid gap-4">
       <LocalDictationSettings onClose={onClose} />
+      {onUseConfigured ? <button className="admin-button admin-button-secondary" type="button" onClick={onUseConfigured}>
+        {t('child.voice.local.useConfigured')}
+      </button> : null}
       <button className="admin-button admin-button-secondary" type="button" onClick={() => { onClose(); openRoute('/admin/models?tab=audio') }}>
         {t('child.voice.local.openSettings')}
       </button>

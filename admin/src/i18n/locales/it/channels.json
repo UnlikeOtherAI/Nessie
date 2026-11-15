@@ -886,6 +886,7 @@
         "disable": "Disattiva dettatura locale",
         "enable": "Attiva la dettatura locale",
         "settingsIntro": "Scegli un modello per la dettatura in Modelli IA.",
+        "useConfigured": "Usa il modello configurato",
         "openSettings": "Impostazioni di dettatura",
         "serviceDescription": "Consenti alle altre app di questo computer di usare la dettatura locale. Ogni app ha bisogno della chiave di accesso. La condivisione termina quando esci da Nessie; riattivandola viene creata una nuova chiave.",
         "startService": "Condividi con altre app",

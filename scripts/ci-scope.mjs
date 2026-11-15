@@ -92,7 +92,7 @@ const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-ses
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
   app: [...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],
-  admin: [...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
+  admin: [...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'packages/', 'api/prisma/', 'executor/packages/protocol/'],
   web: [...T3_CONTRACT_INPUTS, 'web/', 'packages/', 'executor/packages/protocol/'],
 };
 const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',

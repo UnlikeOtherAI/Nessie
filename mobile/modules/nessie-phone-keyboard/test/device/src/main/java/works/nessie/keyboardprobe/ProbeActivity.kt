@@ -33,7 +33,7 @@ class ProbeActivity : Activity() {
                 Manifest.permission.BLUETOOTH_ADVERTISE), 1)
         }
         button("2. Start HID keyboard") { keyboard.start() }
-        button("3. Make visible") { keyboard.discover(this) }
+        button("3. Make visible") { keyboard.discover(this, 38417) }
         val devices = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; body.addView(devices)
         button("4. List approved computers") {
             devices.removeAllViews()

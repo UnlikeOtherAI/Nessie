@@ -886,6 +886,7 @@
         "disable": "Désactiver la dictée locale",
         "enable": "Activer la dictée locale",
         "settingsIntro": "Choisissez un modèle de dictée dans Modèles d’IA.",
+        "useConfigured": "Utiliser le modèle configuré",
         "openSettings": "Réglages de la dictée",
         "serviceDescription": "Autorisez les autres applications de cet ordinateur à utiliser la dictée locale. Chaque application a besoin de la clé d’accès. Le partage s’arrête à la fermeture de Nessie ; sa réactivation crée une nouvelle clé.",
         "startService": "Partager avec d’autres applications",

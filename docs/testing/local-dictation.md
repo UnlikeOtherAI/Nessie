@@ -227,3 +227,20 @@ Record/Finish/Cancel on the keyboard. Stop the microphone from either surface.
 See [the iOS keyboard contract](ios-dictation-keyboard.md) for idle-sample disposal,
 corrected-core completion, cancellation fencing, expiry and qualification limits.
 The existing foreground recorder and Android lifecycle are unchanged.
+
+### Scoped cancellation and first-use choice
+
+Composer, mobile host and phone-keyboard recognition use the same
+`native/dictation/transcription.ts` request lifecycle. `beginTranscription`
+admits a core token; `transcribe` must carry it; `cancelTranscription` invalidates
+only that token. Abort during admission cancels as soon as admission returns.
+Close, background and Cancel abort the owning request before a late completion
+can retain history or become eligible for iCloud. The loopback PCM API continues
+to admit its own token. UI-only generation checks are not persistence guards.
+
+A native installation without a ready model shows the local download/Settings
+choice even when the server can transcribe. The optional **Use configured model**
+button explicitly chooses that route for the mounted composer. A download is
+still owned by native code and continues when the dialog closes. The browser
+journey covers server capability both available and unavailable, and delayed
+recognition cancelled before persistence.

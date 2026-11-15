@@ -218,7 +218,16 @@ impl Dictation {
         inner.status.enabled = enabled;
         Ok(inner.status.clone())
     }
+    pub fn begin_transcription(&self, count: usize) -> Result<u64, String> {
+        self.with_core(|core| core.begin(count))
+    }
+    pub fn cancel_transcription(&self, session: u64) -> Result<(), String> {
+        self.with_core(|core| core.cancel(session))
+    }
     pub fn transcribe(&self, audio: &str) -> Result<String, String> {
+        self.transcribe_session(audio, None)
+    }
+    pub fn transcribe_session(&self, audio: &str, admitted: Option<u64>) -> Result<String, String> {
         if audio.len() > 2_346_668 {
             return Err("audio".into());
         }
@@ -236,7 +245,7 @@ impl Dictation {
             return Err("audio".into());
         }
         let recognizer = engine.as_mut().ok_or("not_ready")?;
-        let session = self.with_core(|core| core.begin(pcm.len() / 2))?;
+        let session = match admitted { Some(session) => session, None => self.begin_transcription(pcm.len() / 2)? };
         let outcome = engine::transcribe(recognizer, &pcm)
             .and_then(|text| self.with_core(|core| core.complete(session, &text)));
         if outcome.is_err() {

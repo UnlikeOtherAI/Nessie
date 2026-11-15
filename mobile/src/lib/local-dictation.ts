@@ -1,4 +1,6 @@
+import { transcribeWithCancellation } from '../../../native/dictation/transcription'
 import { DeviceEventEmitter, Platform } from 'react-native'
+import { listenForKeyboardRecognition } from './keyboard-recognition'
 import { DictationRecognition } from './dictation-recognition'
 import { dictationCore, dictationMicrophone } from '../../modules/nessie-dictation'
 import { totalMemory, supportedCpuArchitectures } from 'expo-device'
@@ -22,8 +24,15 @@ let status: DictationStatus = {
 }
 let engine: SttEngine | null = null
 let initialization: Promise<void> | null = null
-const recognition = new DictationRecognition(dictationCore)
-export const cancelLocalDictation = () => recognition.cancel()
+const recognition = new DictationRecognition(
+  () => { status = { ...status, phase: 'error', error: 'recognition_timeout' } },
+  async () => {
+    const previous = engine; engine = null
+    try { await previous?.destroy(); await load() } catch { fail() }
+  },
+)
+export const transcribeLocalDictation = (audio: string, signal: AbortSignal) =>
+  transcribeWithCancellation(localDictation, audio, signal)
 
 const verified = async (file: File, expected: typeof model.files[number]): Promise<boolean> => {
   if (!file.exists || file.size !== expected.bytes) return false
@@ -111,23 +120,14 @@ const download = async () => {
 }
 
 // Module lifetime: closing the host UI must not disconnect a native keyboard recording.
-let keyboardInference = false
-if (Platform.OS === 'ios') dictationMicrophone.addListener('keyboardAudio', ({ id, audioBase64 }) => {
-  const transcribe = async () => {
-    if (keyboardInference || !status.enabled || !engine) throw new Error('not_ready')
-    keyboardInference = true
-    try {
-      const bytes = toByteArray(audioBase64)
-      if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
-      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-      const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
-      const result = await engine.transcribeSamples(samples, 16000)
-      // The native owner validates expiry/cancellation and completes through the shared core.
-      await dictationMicrophone.keyboardTranscribed(id, result.text, false)
-    } finally { keyboardInference = false }
-  }
-  void transcribe().catch(() => dictationMicrophone.keyboardTranscribed(id, '', true)).catch(() => undefined)
-})
+if (Platform.OS === 'ios') listenForKeyboardRecognition(dictationMicrophone, recognition, async (audioBase64) => {
+  if (!status.enabled || !engine) throw new Error('not_ready')
+  const bytes = toByteArray(audioBase64)
+  if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
+  return (await engine.transcribeSamples(samples, 16000)).text
+}, (id, text, failed) => dictationMicrophone.keyboardTranscribed(id, text, failed))
 let keyboardActivation = 0
 export const stopKeyboardSession = async () => {
   keyboardActivation += 1
@@ -138,7 +138,7 @@ export const startKeyboardSession = async () => {
   initialization ??= initialize()
   await initialization
   if (activation !== keyboardActivation) return
-  if (!status.enabled || !engine || keyboardInference) throw new Error('not_ready')
+  if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
   await dictationMicrophone.keyboardSessionStart()
 }
 
@@ -150,6 +150,7 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
   if (request.action === 'status') return { ...status }
   await initialization
   if (request.action === 'download') {
+    if (recognition.busy) throw new Error('busy')
     if (!eligible) throw new Error('unsupported')
     if (!['ready', 'downloading', 'checking'].includes(status.phase)) {
       status = { ...status, phase: 'downloading', downloadedBytes: 0, error: null }
@@ -159,19 +160,29 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     if (status.phase !== 'ready' || typeof request.enabled !== 'boolean') throw new Error('not_ready')
     await dictationCore('enable', String(request.enabled))
     status = { ...status, enabled: request.enabled }
+  } else if (request.action === 'beginTranscription') {
+    if (recognition.busy || !status.enabled || !engine) throw new Error('not_ready')
+    if (!Number.isInteger(request.sampleCount)) throw new Error('audio')
+    return dictationCore('begin', String(request.sampleCount))
+  } else if (request.action === 'cancelTranscription') {
+    if (!request.session) throw new Error('session')
+    recognition.cancel(`core:${request.session}`)
+    return dictationCore('cancel', '', request.session)
   } else if (request.action === 'transcribe') {
-    if (!status.enabled || !engine || keyboardInference) throw new Error('not_ready')
+    if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
     const audio = request.audioBase64
     if (!audio || audio.length > 2_346_668) throw new Error('audio')
     const bytes = toByteArray(audio)
     if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
     const recognizer = engine
-    const text = await recognition.run(bytes.length / 2, async () => {
+    const session = request.session
+    if (!session) throw new Error('session')
+    const text = await recognition.run(`core:${session}`, async () => {
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
       const samples = Array.from({ length: bytes.length / 2 }, (_, i) => view.getInt16(i * 2, true) / 32768)
       return (await recognizer.transcribeSamples(samples, 16000)).text
     })
-    return { transcript: text }
+    return dictationCore('complete', text, session)
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')
@@ -182,7 +193,7 @@ export const handleDictationMessage = async (value: unknown, runScript: (script:
   if (!value || typeof value !== 'object') return
   const message = value as Record<string, unknown>
   if (message.type !== 'nessie:dictation' || typeof message.id !== 'string' || message.id.length > 64) return
-  if (!['status', 'download', 'enable', 'transcribe', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
+  if (!['status', 'download', 'enable', 'beginTranscription', 'cancelTranscription', 'transcribe', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
   let result: unknown
   try { result = { id: message.id, value: await localDictation(message as unknown as DictationRequest) } }
   catch { result = { id: message.id, error: 'runtime' } }

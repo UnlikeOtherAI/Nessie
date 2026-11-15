@@ -10,6 +10,7 @@ const native = requireNativeModule<{
   keyboardSessionStatus(): Promise<string>
   keyboardTranscribed(id: string, text: string, failed: boolean): Promise<void>
   addListener(event: 'keyboardAudio', listener: (audio: { id: string; audioBase64: string }) => void): { remove(): void }
+  addListener(event: 'keyboardAudioCancelled', listener: (audio: { id: string; timedOut: boolean }) => void): { remove(): void }
   addListener(event: 'keyboardSessionEnded', listener: () => void): { remove(): void }
   addListener(event: 'recordingInterrupted', listener: () => void): { remove(): void }
   keyboardPending(): Promise<string | null>

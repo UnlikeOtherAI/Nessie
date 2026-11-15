@@ -148,3 +148,13 @@ checks ran on its C: SSD, in the task's isolated verification directory.
   Connected iPhones were unavailable; no external USB-HID bridge was attached
   or qualified. A supported unlocked Android device with sufficient RAM and
   physical Windows/Mac acceptance are still required.
+
+### Discoverability lifecycle
+
+The native module marks only its own system discoverability activity as a bounded
+transition before launching it for a result. Its pause keeps HID registration;
+resume clears that exception, so an ordinary subsequent departure disconnects.
+A missing result/resume expires after 120 seconds; a result without resume gets
+one second to return. Send still requires a focused host activity. The pure
+transition tests cover prompt pause, resume, ordinary departure, abandonment and
+stale result/deadline callbacks. This is not physical pairing acceptance.

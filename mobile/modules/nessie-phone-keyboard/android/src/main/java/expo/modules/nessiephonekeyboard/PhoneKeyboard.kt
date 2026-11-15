@@ -63,10 +63,11 @@ class PhoneKeyboard(private val context: Context) {
         if (!accepted) stop("unsupported")
         handler.postDelayed({ if (token == generation && !registered) stop("unsupported") }, 8000)
     }
-    fun discover(activity: Activity) {
+    @Suppress("DEPRECATION")
+    fun discover(activity: Activity, requestCode: Int) {
         check(registered) { "not_ready" }
-        activity.startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
-            .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120))
+        activity.startActivityForResult(Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+            .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120), requestCode)
     }
     fun connect(id: String) {
         check(registered && connected == null && selected == null) { "not_ready" }
