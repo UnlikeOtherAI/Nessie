@@ -225,7 +225,8 @@
     "title": "Klawiatura do komputera",
     "text": [
       "Na Androidzie otwórz Nessie Dictation → Computer keyboard. Uruchom klawiaturę, ustaw widoczność urządzenia i zatwierdź parowanie w ustawieniach Bluetooth komputera. Wybierz tutaj ten komputer. Podyktuj podgląd, sprawdź go i wybierz Type on computer.",
-      "Użyj standardowego układu amerykańskiego z wyłączonym Caps Lock. Obsługiwane są tylko drukowalne znaki ASCII; akcenty, emoji i nowe wiersze są odrzucane. Cancel zatrzymuje wysyłanie; Disconnect lub opuszczenie aplikacji kończy połączenie. Sprawdź częściowy tekst przed ponowieniem. iPhone wymaga zewnętrznego adaptera sprzętowego, który nie jest dołączony. Fizyczne pisanie na PC i Macu nie zostało jeszcze zweryfikowane."
+      "Użyj standardowego układu amerykańskiego z wyłączonym Caps Lock. Obsługiwane są tylko drukowalne znaki ASCII; akcenty, emoji i nowe wiersze są odrzucane. Cancel zatrzymuje wysyłanie; Disconnect lub opuszczenie aplikacji kończy połączenie. Sprawdź częściowy tekst przed ponowieniem. Fizyczne pisanie na PC i Macu nie zostało jeszcze zweryfikowane.",
+      "iPhone nie może być klawiaturą Bluetooth, więc zamiast tego pisze przez Wi‑Fi. Na komputerze otwórz aplikację do dyktowania Nessie i rozpocznij parowanie telefonu. Na iPhonie otwórz Computer keyboard i wybierz Scan pairing code lub Enter code by hand: wybierz komputer, sprawdź, czy odcisk się zgadza, i wpisz jego 6-cyfrowy kod. Przytrzymaj duży klawisz, aby mówić, lub dotknij, aby zacząć, i ponownie, aby zakończyć; tekst trafia prosto do aplikacji na pierwszym planie na komputerze. Forget computer usuwa parowanie."
     ]
   },
   "dictationLibrary": {

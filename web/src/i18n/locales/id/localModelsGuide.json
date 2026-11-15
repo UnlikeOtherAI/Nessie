@@ -225,7 +225,8 @@
     "title": "Keyboard untuk komputer",
     "text": [
       "Di Android, buka Nessie Dictation → Computer keyboard. Mulai keyboard, buat perangkat terlihat, lalu setujui penyandingan di pengaturan Bluetooth komputer. Pilih komputer tersebut di sini. Diktekan pratinjau, periksa, lalu pilih Type on computer.",
-      "Gunakan tata letak AS standar dengan Caps Lock nonaktif. Hanya ASCII yang dapat dicetak yang didukung; aksen, emoji, dan baris baru ditolak. Cancel menghentikan pengiriman; Disconnect atau keluar dari aplikasi mengakhiri koneksi. Periksa teks parsial sebelum mencoba lagi. iPhone memerlukan adaptor perangkat keras eksternal yang tidak disertakan. Pengetikan fisik pada PC dan Mac belum diverifikasi."
+      "Gunakan tata letak AS standar dengan Caps Lock nonaktif. Hanya ASCII yang dapat dicetak yang didukung; aksen, emoji, dan baris baru ditolak. Cancel menghentikan pengiriman; Disconnect atau keluar dari aplikasi mengakhiri koneksi. Periksa teks parsial sebelum mencoba lagi. Pengetikan fisik pada PC dan Mac belum diverifikasi.",
+      "iPhone tidak bisa menjadi keyboard Bluetooth, jadi iPhone mengetik melalui Wi‑Fi. Di komputer, buka aplikasi dikte Nessie dan mulai memasangkan ponsel. Di iPhone, buka Computer keyboard lalu pilih Scan pairing code atau Enter code by hand: pilih komputer, pastikan sidik jarinya cocok, lalu ketik kode 6 digitnya. Tahan tombol besar untuk berbicara, atau ketuk untuk mulai dan ketuk lagi untuk selesai; teks langsung masuk ke aplikasi yang sedang di depan pada komputer. Forget computer menghapus pemasangan."
     ]
   },
   "dictationLibrary": {

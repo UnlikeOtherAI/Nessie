@@ -225,7 +225,8 @@
     "title": "Tastatura za računar",
     "text": [
       "Na Androidu otvorite Nessie Dictation → Computer keyboard. Pokrenite tastaturu, učinite uređaj vidljivim i odobrite uparivanje u Bluetooth postavkama računara. Ovdje odaberite taj računar. Izdiktirajte pregled, provjerite ga i odaberite Type on computer.",
-      "Koristite standardni američki raspored s isključenim Caps Lockom. Podržani su samo ispisivi ASCII znakovi; dijakritika, emoji i novi redovi se odbijaju. Cancel zaustavlja slanje; Disconnect ili napuštanje aplikacije prekida vezu. Provjerite djelimični tekst prije ponovnog pokušaja. iPhone zahtijeva vanjski hardverski adapter koji nije uključen. Fizičko tipkanje na PC-u i Macu još nije provjereno."
+      "Koristite standardni američki raspored s isključenim Caps Lockom. Podržani su samo ispisivi ASCII znakovi; dijakritika, emoji i novi redovi se odbijaju. Cancel zaustavlja slanje; Disconnect ili napuštanje aplikacije prekida vezu. Provjerite djelimični tekst prije ponovnog pokušaja. Fizičko tipkanje na PC-u i Macu još nije provjereno.",
+      "iPhone ne može biti Bluetooth tastatura, pa umjesto toga tipka preko Wi‑Fi mreže. Na računaru otvorite Nessie aplikaciju za diktiranje i započnite uparivanje telefona. Na iPhoneu otvorite Computer keyboard i odaberite Scan pairing code ili Enter code by hand: odaberite računar, provjerite da se otisak podudara i unesite njegov 6-cifreni kod. Držite veliku tipku da govorite ili dodirnite za početak i ponovo za kraj; tekst ide direktno u aplikaciju u prvom planu na računaru. Forget computer uklanja uparivanje."
     ]
   },
   "dictationLibrary": {

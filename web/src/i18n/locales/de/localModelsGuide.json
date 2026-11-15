@@ -225,7 +225,8 @@
     "title": "Computertastatur",
     "text": [
       "Öffnen Sie unter Android Nessie Dictation → Computertastatur. Starten Sie die Tastatur, machen Sie das Gerät sichtbar und bestätigen Sie die Kopplung in den Bluetooth-Einstellungen des Computers. Wählen Sie diesen Computer hier aus. Diktieren Sie eine Vorschau, prüfen Sie sie und wählen Sie Auf Computer tippen.",
-      "Verwenden Sie das standardmäßige US-Layout bei ausgeschalteter Feststelltaste. Nur druckbares ASCII wird unterstützt; Akzente, Emoji und Zeilenumbrüche werden abgelehnt. Abbrechen stoppt das Senden; Trennen oder Verlassen der App beendet die Verbindung. Prüfen Sie bereits eingegebenen Text vor einem erneuten Versuch. Das iPhone benötigt einen nicht enthaltenen externen Hardwareadapter. Physisches Tippen auf PC und Mac ist noch nicht verifiziert."
+      "Verwenden Sie das standardmäßige US-Layout bei ausgeschalteter Feststelltaste. Nur druckbares ASCII wird unterstützt; Akzente, Emoji und Zeilenumbrüche werden abgelehnt. Abbrechen stoppt das Senden; Trennen oder Verlassen der App beendet die Verbindung. Prüfen Sie bereits eingegebenen Text vor einem erneuten Versuch. Physisches Tippen auf PC und Mac ist noch nicht verifiziert.",
+      "Ein iPhone kann keine Bluetooth-Tastatur sein, daher schreibt es stattdessen über WLAN. Öffnen Sie auf dem Computer die Nessie-Diktier-App und starten Sie das Koppeln eines Telefons. Öffnen Sie auf dem iPhone Computertastatur und wählen Sie Kopplungscode scannen oder Code von Hand eingeben: Wählen Sie den Computer, prüfen Sie, ob der Fingerabdruck übereinstimmt, und geben Sie den 6-stelligen Code ein. Halten Sie die große Taste zum Sprechen oder tippen Sie zum Starten und erneut zum Beenden; der Text geht direkt an die App im Vordergrund des Computers. Computer vergessen entfernt die Kopplung."
     ]
   },
   "dictationLibrary": {
