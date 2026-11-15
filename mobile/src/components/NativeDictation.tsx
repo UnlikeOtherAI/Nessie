@@ -50,7 +50,12 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     void readNativeLocale().then((value) => setLocale(value.startsWith('en') ? 'en' : value as keyof typeof strings))
     const subscription = DeviceEventEmitter.addListener('nessie:open-dictation', () => setVisible(true))
     const open = (url: string | null) => {
-      if (url && /^(nessie|nessie-dictation):\/\/dictation(?:[/?#]|$)/u.test(url)) setVisible(true)
+      if (!url || !/^(nessie|nessie-dictation):\/\/dictation(?:[/?#]|$)/u.test(url)) return
+      setVisible(true)
+      // The Android keyboard cannot ask for the microphone; it opens this link to have the app ask.
+      if (Platform.OS === 'android' && /[?&]request=microphone(?:[&#]|$)/u.test(url)) {
+        void PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO).catch(() => undefined)
+      }
     }
     void Linking.getInitialURL().then(open)
     const links = Linking.addEventListener('url', ({ url }) => open(url))

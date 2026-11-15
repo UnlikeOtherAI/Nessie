@@ -20,6 +20,10 @@ network request, typed-context collection or clipboard transfer is involved.
 Insertion never sends a message. The text proxy has no insertion acknowledgement;
 a call returning is not proof that a particular app accepted the text.
 
+Android differs: its keyboard records and transcribes in place without opening
+the app, through the same core session API and history. See
+[Android keyboard recording](../plans/2026-11-13-native-dictation-extension.md#android-keyboard-recording).
+
 ## Five-minute keyboard microphone
 
 In **Keyboard setup**, choose **Turn on keyboard microphone for 5 minutes**

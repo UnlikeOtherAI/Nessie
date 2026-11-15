@@ -84,8 +84,8 @@ Ordinary mobile recording runs in the foreground containing app; leaving cancels
 iOS additionally offers an explicit five-minute native keyboard microphone session.
 It uses real background audio input, discards idle samples, and supports keyboard
 Record/Finish/Cancel with native expiry and interruption cleanup. Host-screen
-backgrounding preserves that session; locking the screen ends it. Android's IME opens the app via its own explicit deep link,
-then uses `InputConnection.commitText` when a person taps a returned transcript.
+backgrounding preserves that session; locking the screen ends it. Android's IME
+records and transcribes in place; see [Android keyboard recording](#android-keyboard-recording).
 It requests neither overlay nor accessibility-service privileges. The iOS keyboard
 uses SwiftUI's public URL action to open its containing app and provides a
 manual-open route. It returns no guessed host URL and uses no private selector,
@@ -97,6 +97,48 @@ is consumed once. No automatic clipboard write occurs on iOS. Plain typing
 works without Full Access. Secure fields can exclude custom keyboards.
 See [the iOS keyboard contract](../testing/ios-dictation-keyboard.md) for exact
 lifetimes, permission/recovery behavior, checks and platform limitations.
+
+### Android keyboard recording
+
+The Android IME (`DictationKeyboard`) records with `AudioRecord` at 16 kHz mono
+(voice-recognition source, at most 55 seconds) and transcribes on a single
+background thread. Tap **Dictate** to start and **Stop and insert** to finish;
+a level bar shows the input while recording. The corrected transcript goes into
+the field with `InputConnection.commitText`. **Cancel**, `onFinishInputView`,
+`onWindowHidden` and `onDestroy` stop the recorder, release the microphone and
+cancel the core session, so a late recognition can neither insert text nor be
+saved. Each dictation uses the core's existing token API through the existing
+`DictationCore.request` JNI entry (`begin`, `complete`, `cancel`); dictionary
+corrections and the history-retention setting therefore apply exactly as in the
+app. No Kotlin code writes SQLite, and no new JNI function was needed.
+
+The keyboard cannot ask for a runtime permission. Without `RECORD_AUDIO` it
+shows **Allow microphone**, which opens `nessie://dictation?request=microphone`
+(`nessie-dictation://` in the standalone app); the app asks on arrival. Without
+a downloaded model, or with dictation turned off, it shows **Set up dictation**,
+which opens the app's dictation screen. Password fields show neither dictation
+nor history suggestions. Space, delete, the keyboard picker and the three most
+recent history rows remain.
+
+The app and the keyboard share one process. `DictationEngine` is the single
+engine holder for both on Android: loading, decoding and release are serialized,
+so the model is constructed once, and it is verified against the app's
+`manifest.json` (size and SHA-256 of every pinned file) before the first load in
+a process. On Android the app's JavaScript uses this native engine through the
+module's `engineLoad`/`engineTranscribe`/`engineRelease` functions instead of a
+second react-native-sherpa-onnx instance. The engine uses sherpa-onnx's own
+Kotlin API from the classes and native library that react-native-sherpa-onnx
+0.4.4 already packages (sherpa-onnx Android 1.12.35-1); the module compiles
+against those classes only, so the APK carries one copy. `DictationMicrophone`
+gives the microphone one owner: the app's recorder and the keyboard refuse to
+start while the other holds it. The loaded model stays in memory until the
+process ends, as it already did in the app.
+
+The app's history screen re-reads the core every 800 ms while open, so keyboard
+dictations appear without caching. JVM unit tests next to the module
+(`android/src/test`) cover the dictation state machine, cancellation fencing,
+single engine construction, microphone ownership, the level meter and model
+file verification; see [local dictation](../testing/local-dictation.md#android-keyboard).
 
 ## Building the independent apps
 

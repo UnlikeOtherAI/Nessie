@@ -12,7 +12,6 @@ import android.util.Base64
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -33,8 +32,19 @@ class NessieDictationModule : Module() {
         Name("NessieDictation")
         AsyncFunction("request") { action: String, value: String, session: String ->
             val context = requireNotNull(appContext.reactContext)
-            DictationCore.request(File(context.filesDir, "dictation.sqlite3").absolutePath, action, value, session)
+            DictationCore.request(DictationCore.database(context.filesDir), action, value, session)
         }
+        // Android recognition uses the process-wide engine the keyboard shares.
+        AsyncFunction("engineLoad") { DictationEngine.load(requireNotNull(appContext.reactContext).filesDir) }
+        AsyncFunction("engineTranscribe") { audioBase64: String ->
+            val bytes = Base64.decode(audioBase64, Base64.NO_WRAP)
+            check(bytes.isNotEmpty() && bytes.size % 2 == 0 && bytes.size <= 55 * 16000 * 2)
+            val pcm = ShortArray(bytes.size / 2) {
+                ((bytes[it * 2].toInt() and 0xff) or (bytes[it * 2 + 1].toInt() shl 8)).toShort()
+            }
+            DictationEngine.transcribe(requireNotNull(appContext.reactContext).filesDir, pcm)
+        }
+        AsyncFunction("engineRelease") { DictationEngine.release() }
         AsyncFunction("copy") { text: String ->
             val context = requireNotNull(appContext.reactContext)
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
@@ -57,6 +67,8 @@ class NessieDictationModule : Module() {
         val session = synchronized(captureLock) {
             check(capture == null && appContext.currentActivity?.hasWindowFocus() == true)
             Capture().also {
+                // The keyboard may already be recording in this process.
+                check(DictationMicrophone.claim(it)) { "microphone_busy" }
                 capture = it
                 it.worker = Thread { record(it) }
                 it.worker.start()
@@ -96,6 +108,7 @@ class NessieDictationModule : Module() {
             try { session.recorder?.stop() } catch (_: Exception) { }
             session.recorder?.release(); session.recorder = null
             session.running.set(false)
+            DictationMicrophone.release(session)
         }
     }
     private fun stop(session: Capture) {
@@ -103,6 +116,7 @@ class NessieDictationModule : Module() {
         try { session.recorder?.stop() } catch (_: Exception) { }
         session.worker.join(3000)
         check(!session.worker.isAlive)
+        DictationMicrophone.release(session)
         synchronized(captureLock) { if (capture === session) capture = null }
     }
     private fun cancel() {

@@ -5,6 +5,10 @@ const native = requireNativeModule<{
   stopRecording(): Promise<string>
   cancelRecording(): Promise<void>
   copy(text: string): Promise<void>
+  /** Android only: the process-wide engine shared with the keyboard. */
+  engineLoad(): Promise<void>
+  engineTranscribe(audioBase64: string): Promise<string>
+  engineRelease(): Promise<void>
   keyboardSessionStart(): Promise<void>
   keyboardSessionStop(): Promise<void>
   keyboardSessionStatus(): Promise<string>
