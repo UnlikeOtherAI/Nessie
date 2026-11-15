@@ -32,34 +32,26 @@ enum ComputerBrowser {
             parameters.includePeerToPeer = false
             let browser = NWBrowser(for: .bonjourWithTXTRecord(type: "_nessie-dictation._tcp", domain: nil),
                                     using: parameters)
-            var latest: [Advert] = []
-            var denied = false
-            var finished = false
-            let finish = {
-                guard !finished else { return }
-                finished = true
-                browser.cancel()
-                continuation.resume(returning: (latest, denied))
-            }
+            let search = Search(browser: browser) { continuation.resume(returning: $0) }
             browser.stateUpdateHandler = { state in
                 switch state {
                 case .waiting(let error), .failed(let error):
-                    if case .dns(let code) = error, code == policyDenied { denied = true; finish() }
-                    if case .failed = state { finish() }
+                    if case .dns(let code) = error, code == policyDenied { search.denied = true; search.finish() }
+                    if case .failed = state { search.finish() }
                 default: break
                 }
             }
             browser.browseResultsChangedHandler = { results, _ in
-                latest = results.compactMap { result -> Advert? in
+                search.latest = results.compactMap { result -> Advert? in
                     guard case .bonjour(let record) = result.metadata, record["v"] == "1",
                           let advertised = record["id"], !advertised.isEmpty else { return nil }
                     let name = record["name"].flatMap { $0.isEmpty ? nil : $0 } ?? advertised
                     return (result.endpoint, advertised, name)
                 }
-                if let id, latest.contains(where: { $0.id == id }) { finish() }
+                if let id, search.latest.contains(where: { $0.id == id }) { search.finish() }
             }
             browser.start(queue: queue)
-            queue.asyncAfter(deadline: .now() + seconds, execute: finish)
+            queue.asyncAfter(deadline: .now() + seconds) { search.finish() }
         }
     }
 
@@ -71,10 +63,7 @@ enum ComputerBrowser {
                 options.version = .v4
             }
             let connection = NWConnection(to: endpoint, using: parameters)
-            var finished = false
-            let finish: ((String, Int)?) -> Void = { value in
-                guard !finished else { return }
-                finished = true
+            let once = Once<(String, Int)?> { value in
                 connection.cancel()
                 continuation.resume(returning: value)
             }
@@ -82,14 +71,49 @@ enum ComputerBrowser {
                 switch state {
                 case .ready:
                     if case .hostPort(let host, let port) = connection.currentPath?.remoteEndpoint {
-                        finish((text(host), Int(port.rawValue)))
-                    } else { finish(nil) }
-                case .failed, .cancelled: finish(nil)
+                        once.finish((text(host), Int(port.rawValue)))
+                    } else { once.finish(nil) }
+                case .failed, .cancelled: once.finish(nil)
                 default: break
                 }
             }
             connection.start(queue: queue)
-            queue.asyncAfter(deadline: .now() + 3) { finish(nil) }
+            queue.asyncAfter(deadline: .now() + 3) { once.finish(nil) }
+        }
+    }
+
+    /// Browse state. Every access happens on the browser's own serial queue.
+    private final class Search: @unchecked Sendable {
+        var latest: [Advert] = []
+        var denied = false
+        private var done = false
+        private let browser: NWBrowser
+        private let resume: (([Advert], Bool)) -> Void
+
+        init(browser: NWBrowser, resume: @escaping (([Advert], Bool)) -> Void) {
+            self.browser = browser
+            self.resume = resume
+        }
+
+        func finish() {
+            guard !done else { return }
+            done = true
+            browser.cancel()
+            resume((latest, denied))
+        }
+    }
+
+    /// Resumes once. Every call happens on the connection's own serial queue.
+    private final class Once<Value>: @unchecked Sendable {
+        private var done = false
+        private let resume: (Value) -> Void
+
+        init(resume: @escaping (Value) -> Void) { self.resume = resume }
+
+        func finish(_ value: Value) {
+            guard !done else { return }
+            done = true
+            resume(value)
         }
     }
 

@@ -32,7 +32,8 @@ export const DictationKey = ({ label, onPress, onPressIn, onPressOut, disabled =
     style={({ pressed }) => [styles.key, wide ? styles.wide : null, {
       backgroundColor: active ? colours.danger : wide ? colours.accent : colours.card, borderColor: colours.line,
       opacity: disabled ? 0.45 : pressed ? 0.7 : 1 }]}>
-    <Text style={[wide ? styles.wideLabel : styles.keyLabel,
+    <Text numberOfLines={wide ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7}
+      style={[wide ? styles.wideLabel : styles.keyLabel,
       { color: active ? colours.background : wide ? colours.onAccent : colours.text }]}>
       {label}
     </Text>
@@ -41,7 +42,7 @@ export const DictationKey = ({ label, onPress, onPressIn, onPressOut, disabled =
 const styles = StyleSheet.create({
   key: { flexGrow: 1, flexBasis: '22%', minHeight: 52, borderWidth: 1, borderBottomWidth: 3, borderRadius: 10, alignItems: 'center',
     justifyContent: 'center', paddingHorizontal: 6 },
-  wide: { flexBasis: '100%', minHeight: 96, borderRadius: 16 },
+  wide: { flexGrow: 0, flexBasis: 'auto', alignSelf: 'stretch', minHeight: 96, borderRadius: 16 },
   keyLabel: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
   wideLabel: { fontSize: 18, lineHeight: 24, fontWeight: '700', textAlign: 'center' },
   button: { minHeight: 48, borderWidth: 1, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
