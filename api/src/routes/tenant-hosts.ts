@@ -255,7 +255,8 @@ export const registerTenantHostRoutes = (
       return createApiResponse({ url: null })
     } catch (error) {
       if (error instanceof UoaRosterUnavailableError) {
-        return createApiResponse({ url: null })
+        sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'This address could not be verified. Please retry.')
+        return reply
       }
       throw error
     }
