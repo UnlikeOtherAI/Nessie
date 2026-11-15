@@ -40,8 +40,8 @@ native UI fixture covers shortcut rejection and saving. It proves bridge dispatc
 the native window remain separate device checks.
 
 The shared C++ core owns recognition admission, session tokens, cancellation,
-SQLite settings and history. Desktop Rust supplies verified model downloads,
-the transcribe.cpp recognizer and the optional local HTTP listener. Mobile supplies the
+SQLite settings, paired-phone digests and history. Desktop Rust supplies verified model downloads,
+the transcribe.cpp recognizer, the loopback HTTP listener and the LAN phone-keyboard receiver. Mobile supplies the
 download manager and a native sherpa-onnx recognizer through React Native. The hosted WebView supplies
 only finite actions and bounded 16 kHz mono PCM, never paths, download URLs or
 listener addresses. Trusted-origin checks precede native dispatch.
@@ -75,25 +75,99 @@ the desktop API returns a busy response instead of accumulating audio jobs.
 
 ## Mac and Windows local API
 
-**Share with other apps** starts `http://127.0.0.1:17861/v1/audio/transcriptions`.
-It is off initially and does not restart automatically after quitting Nessie.
-**Show access key** reveals the current service's random bearer token only
-on explicit request; it is excluded from ordinary status responses. Stopping
-sharing closes the listener. A later start creates a new token. Disabling
-local dictation stops sharing too. A port conflict is an error; no process is
-stopped or replaced. There is no phone API.
+The loopback API is on by default and starts with the app, Nessie desktop or
+the standalone Dictation app. It listens on
+`http://127.0.0.1:17861/v1/audio/transcriptions`; when that port is taken it
+takes one the OS assigns. It runs whether or not the model is ready: requests
+before setup, or while dictation is turned off, return 503 `{"error":"not_ready"}`.
+**Settings → Other apps → Share with other apps** (or the switch in Voice and
+audio) turns it off and on and saves at once; the choice is the core's
+`localApi` setting and survives restarts.
+
+The access key is created once, stored as `local-api-token` (owner-only) in the
+dictation data directory and reused on every launch. **Make a new key**
+replaces it at once on the running listener without changing the address;
+apps holding the old key get 401 until they read the new one. **Show access
+key** reveals it only on explicit request; status responses never include it.
+
+Other apps need no manual step. While the API is on, the app writes
+`{ "url": "<actual address>", "token": "<key>" }` to a per-user discovery file:
+
+- macOS: `~/Library/Application Support/Nessie Dictation/local-api.json`, mode 0600 in a 0700 folder.
+- Windows: `%APPDATA%\Nessie Dictation\local-api.json`, with a protected DACL granting only the current user's SID.
+- Linux: `$XDG_CONFIG_HOME/Nessie Dictation/local-api.json` (default `~/.config`), mode 0600.
+
+The file is written beside its destination with these permissions and then
+renamed, so no broader copy exists. Turning the API off removes the file only if
+it still names this listener: when Nessie desktop and the standalone app both
+run, the file names the one that started last. Quitting leaves the file in place
+so the same address and key work after the next launch.
 
 Send `POST`, `Content-Type: application/json`, and `Authorization: Bearer TOKEN`.
 The JSON body is `{ "audioBase64": "..." }`: signed little-endian 16-bit mono
 PCM at 16,000 samples/second, at most 55 seconds. The result is `{ "text": "..." }`.
 This is a PCM JSON API, not OpenAI's multipart file API. No microphone access is
 given to callers: they supply their own audio. Requests with an Origin header
-or a Host other than the exact loopback address are rejected. There is no CORS
-permission or LAN listener. Tokens and audio must not be logged.
+or a Host other than the exact bound loopback address are rejected. There is no
+CORS permission. Tokens and audio must not be logged.
 
 The sandboxed Mac App Store build includes Apple's network-server entitlement
 for this listener. The runtime still binds only to IPv4 loopback and requires
-the same explicit sharing action and bearer credential.
+the bearer credential.
+
+## Phone as keyboard (LAN receiver)
+
+**Settings → Phone → Phone as keyboard** in the dictation window lets a paired
+phone type into whichever app has focus on this computer, like a software KVM.
+It is off until the person turns it on (core setting `phoneKeyboard`), and then
+starts with the app until they turn it off. Hosts without a desktop shell
+cannot type and report it unavailable.
+
+Transport: HTTPS on `0.0.0.0:17862` (an OS-assigned port when taken), TLS 1.2/1.3
+with rustls/ring and a self-signed certificate generated once and kept as
+owner-only `receiver-certificate.der` and `receiver-key.der` in the data
+directory. The phone pins the certificate's SHA-256 fingerprint (lowercase hex
+of the DER bytes); no CA is involved. Plain HTTP is not served.
+
+Discovery: while the receiver runs, it advertises `_nessie-dictation._tcp`
+through `mdns-sd` with TXT `v=1`, `id=<machine id>` and `name=<computer name>`.
+The machine id is 32 random hex characters created once by the core
+(`machineId`). The instance name is `<name> (<first 8 of id>)`, so two
+installations on one computer do not collide. Turning the receiver off
+withdraws the advertisement. If advertising fails, Settings says phones cannot
+find the computer by name and pairing still works from the QR address.
+
+Pairing: **Show pairing code** creates one offer, valid for two minutes and
+spent by the first successful pairing; a new offer replaces the old one, and
+leaving the tab or pressing Cancel withdraws it. The QR encodes
+`nessie-dictation://pair?v=1&host=<LAN IPv4>&port=<port>&id=<machine id>&fp=<sha256 hex>&code=<32-hex secret>`.
+Beside it, Settings shows a six-digit fallback code and the short fingerprint:
+the first 16 hex digits, uppercase in groups of four (`3F2A 91C4 0B7E D5A8`).
+A phone that pairs with the six-digit code finds the computer by mDNS and must
+show the same short fingerprint before trusting it. `POST /v1/pair` accepts
+either the QR secret or the six-digit code.
+
+Endpoints (JSON; bodies are limited to 64 KiB, larger ones get 413):
+
+| Request | Auth | Result |
+| --- | --- | --- |
+| `POST /v1/pair` `{ "code", "deviceName" }` | none | 200 `{ "deviceToken", "id", "name" }`; 401 `{"error":"code"}` for a wrong, expired or spent code; 429 after five wrong codes in the last minute (counted across all callers, right codes included); 409 `{"error":"limit"}` at 20 phones |
+| `GET /v1/hello` | Bearer deviceToken | 200 `{ "id", "name", "v": 1 }` |
+| `POST /v1/type` `{ "text" }` | Bearer deviceToken | 204 once the text is pasted into the focused app |
+| `POST /v1/key` `{ "key": "enter" \| "backspace" \| "tab" \| "escape" }` | Bearer deviceToken | 204; an unknown key is a 4xx |
+
+A missing or unknown token returns 401. A request carrying an `Origin` header
+gets 403, so web pages cannot drive the keyboard. Each request has a 15-second
+limit. The device token is 64 random hex characters; the core stores only its
+SHA-256 digest with the phone's name (`paired_devices`, schema 6), and Settings
+lists paired phones with **Remove**, which revokes the token at once.
+
+Typing uses the dictation insertion path: the text goes to the clipboard and a
+synthetic paste is sent to the foreground app; keys are single synthetic key
+presses. Neither is sent into Nessie itself or while a modifier key is held, and
+on macOS both need the Accessibility permission. When the OS refuses, the
+request returns 409 `{"error":"insertion"}`. The clipboard keeps the typed text,
+as it does after dictation.
 
 ## Verification
 
@@ -108,7 +182,10 @@ separate requirements; the example alone does not qualify them.
 
 Browser/native UI checks must cover first tap, download, dismissal/reopening,
 ready dictation insertion without send, download failure/retry, ineligible
-hardware, settings enable/disable and desktop service on/off. Capture matching
+hardware, settings enable/disable, desktop service on/off and a new key, and
+Phone as keyboard on/off, pairing and removal. The Rust unit tests cover the
+token and discovery files, pairing expiry and single use, the bearer guard,
+the pairing rate limit, body limits and a real pinned-HTTPS pair-and-type round trip. Capture matching
 desktop and phone evidence for the most significant changes from the base and
 final revisions. Keep the final PR evidence to at most 20 images; drafts and
 retakes do not count. The `/dictation` website article reuses the translated

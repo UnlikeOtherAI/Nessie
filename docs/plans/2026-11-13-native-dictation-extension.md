@@ -52,8 +52,8 @@ without requesting focus; the error is not left in a hidden bar.
 The standalone window uses a warm neutral light/dark palette without importing
 the hosted admin. Its Dictation page contains model setup or recording controls
 and searchable, date-grouped history. Settings stays reachable in the sidebar;
-General, Privacy and Other apps separate shortcuts, retention and loopback API
-sharing. Empty history disables Delete; deleting saved history requires an
+General, Privacy, Other apps and Phone separate shortcuts, retention, loopback API
+sharing and the LAN phone keyboard ([contract](../testing/local-dictation.md#phone-as-keyboard-lan-receiver)). Empty history disables Delete; deleting saved history requires an
 explicit confirmation with Cancel focused first. Search filters only local transcript
 text and never sends it to a server.
 

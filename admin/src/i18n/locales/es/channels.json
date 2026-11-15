@@ -888,9 +888,8 @@
         "settingsIntro": "Elige un modelo para dictar en Modelos de IA.",
         "useConfigured": "Usar el modelo configurado",
         "openSettings": "Ajustes de dictado",
-        "serviceDescription": "Permite que otras aplicaciones de este equipo utilicen el dictado local. Cada aplicación necesita la clave de acceso. El uso compartido termina al salir de Nessie; al volver a activarlo se crea una clave nueva.",
+        "serviceDescription": "Permite que otras apps de este ordenador usen el dictado local. Encuentran por sí mismas la dirección y la clave de acceso, en un archivo que solo tu cuenta puede leer. El uso compartido sigue activo tras reiniciar.",
         "startService": "Compartir con otras aplicaciones",
-        "stopService": "Dejar de compartir",
         "showToken": "Mostrar clave de acceso",
         "setupFailed": "No se pudo configurar el dictado local. Comprueba la conexión a Internet y el espacio libre e inténtalo de nuevo.",
         "retry": "Intentar de nuevo",
@@ -905,7 +904,10 @@
         "otherApps": "Otras aplicaciones en este ordenador",
         "shortcutTitle": "Atajo",
         "historyTitle": "Tus dictados",
-        "serviceReady": "Otras aplicaciones ya pueden usar el dictado."
+        "serviceReady": "Otras aplicaciones ya pueden usar el dictado.",
+        "newKey": "Crear una clave nueva",
+        "newKeyDescription": "Las apps que usan la clave actual dejarán de funcionar hasta que lean la nueva.",
+        "newKeyDone": "Clave nueva creada."
       }
     },
     "shareThisReply": "Compartir esta respuesta",

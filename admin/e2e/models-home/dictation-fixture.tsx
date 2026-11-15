@@ -10,7 +10,7 @@ export const installDictationFixture = () => {
     phase: params.get('dictation') === 'unsupported' ? 'unsupported'
       : params.get('dictation') === 'ready' ? 'ready' : 'missing',
     enabled: params.get('dictation') === 'ready', downloadedBytes: 0,
-    totalBytes: 663043117, error: null, serviceUrl: null,
+    totalBytes: 663043117, error: null, serviceUrl: 'http://127.0.0.1:17861/v1/audio/transcriptions',
   }
   let started = 0
   let failedOnce = false
@@ -53,10 +53,8 @@ export const installDictationFixture = () => {
         return {}
       }
       if (message.action === 'download') { started = Date.now(); status.phase = 'downloading' }
-      if (message.action === 'enable') {
-        status.enabled = message.enabled === true
-        if (!status.enabled) status.serviceUrl = null
-      }
+      // The local API stays on while dictation is off; it answers "not ready" instead.
+      if (message.action === 'enable') status.enabled = message.enabled === true
       if (message.action === 'service') status.serviceUrl = message.enabled
         ? 'http://127.0.0.1:17861/v1/audio/transcriptions' : null
       if (message.action === 'token') return { token: 'fixture-token-not-a-credential' }

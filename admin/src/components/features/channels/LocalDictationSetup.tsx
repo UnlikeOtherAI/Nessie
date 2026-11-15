@@ -5,6 +5,7 @@ import { hasLocalDictation, hasNativeDictationControls, localDictationRequest, u
 import { isDesktopApp } from '../../../lib/desktop'
 import { Dialog } from '../../shared/Dialog'
 import { Section } from '../../shared/PageBody'
+import { Switch } from '../../primitives/Switch'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 /** Shared by the first microphone tap and AI Models; all state comes from
@@ -15,9 +16,10 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
   const [token, setToken] = useState<string | null>(null)
-  const act = async (action: 'download' | 'enable' | 'service', enabled?: boolean) => {
-    setPending(true); setFailed(false); setToken(null)
-    try { await localDictationRequest({ action, enabled }) }
+  const [renewed, setRenewed] = useState(false)
+  const act = async (action: 'download' | 'enable' | 'service' | 'serviceKey', enabled?: boolean) => {
+    setPending(true); setFailed(false); setToken(null); setRenewed(false)
+    try { await localDictationRequest({ action, enabled }); setRenewed(action === 'serviceKey') }
     catch { setFailed(true) }
     finally { setPending(false) }
   }
@@ -59,17 +61,21 @@ export const LocalDictationSettings = ({ service = false, onClose }: { service?:
         {onClose && status.enabled ? <button className="admin-button admin-button-primary" type="button"
           onClick={onClose}>{t('child.voice.local.done')}</button> : null}
         {service && isDesktopApp() ? <Section title={t('child.voice.local.otherApps')} className="mt-4">
-          <p>{t('child.voice.local.serviceDescription')}</p>
-          {status.serviceUrl ? <p role="status">{t('child.voice.local.serviceReady')}</p> : null}
-          <button className={buttonClass} disabled={pending || !status.enabled}
-            onClick={() => void act('service', !status.serviceUrl)} type="button">
-            {t(status.serviceUrl ? 'child.voice.local.stopService' : 'child.voice.local.startService')}
-          </button>
+          <div className="flex items-start justify-between gap-4">
+            <p id="local-dictation-service-description">{t('child.voice.local.serviceDescription')}</p>
+            <Switch checked={!!status.serviceUrl} describedBy="local-dictation-service-description" disabled={pending}
+              label={t('child.voice.local.startService')} onChange={on => void act('service', on)} />
+          </div>
           {status.serviceUrl ? <>
+            <p role="status">{t('child.voice.local.serviceReady')}</p>
             <p>{t('child.voice.local.endpointLabel')}</p>
             <code className="break-all text-sm">{status.serviceUrl}</code>
             <button className={buttonClass} onClick={() => void reveal()} type="button">{t('child.voice.local.showToken')}</button>
             {token ? <code className="break-all text-sm" data-private="true" data-sentry-mask>{token}</code> : null}
+            <p>{t('child.voice.local.newKeyDescription')}</p>
+            <button className={buttonClass} disabled={pending} onClick={() => void act('serviceKey')} type="button">
+              {t('child.voice.local.newKey')}</button>
+            {renewed ? <p role="status">{t('child.voice.local.newKeyDone')}</p> : null}
           </> : null}
         </Section> : null}
       </> : null}
