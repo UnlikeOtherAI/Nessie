@@ -11,7 +11,11 @@ struct FoundComputer {
 /// Finds receivers advertising `_nessie-dictation._tcp` (TXT `v=1`, `id`, `name`) and resolves them to IPv4.
 /// An address found this way is only a hint: every request is still pinned to the paired certificate.
 enum ComputerBrowser {
-    private typealias Advert = (endpoint: NWEndpoint, id: String, name: String)
+    private struct Advert {
+        let endpoint: NWEndpoint
+        let id: String
+        let name: String
+    }
     /// kDNSServiceErr_PolicyDenied: the person declined local network access.
     private static let policyDenied: Int32 = -65_570
 
@@ -46,7 +50,7 @@ enum ComputerBrowser {
                     guard case .bonjour(let record) = result.metadata, record["v"] == "1",
                           let advertised = record["id"], !advertised.isEmpty else { return nil }
                     let name = record["name"].flatMap { $0.isEmpty ? nil : $0 } ?? advertised
-                    return (result.endpoint, advertised, name)
+                    return Advert(endpoint: result.endpoint, id: advertised, name: name)
                 }
                 if let id, search.latest.contains(where: { $0.id == id }) { search.finish() }
             }
