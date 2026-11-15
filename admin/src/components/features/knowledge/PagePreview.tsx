@@ -14,6 +14,7 @@ import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { BacklinksPanel } from './backlinks/BacklinksPanel'
 import { CommentsSection } from './comments/CommentsSection'
 import { KnowledgePane } from './KnowledgePane'
+import { DocxImportNotice } from './DocxImportNotice'
 import { DocumentBody } from './DocumentBody'
 import { isDeepWaterReport } from '../../../lib/research-report'
 import { isAgentDraft, pageStatusPillTone } from './page-status'
@@ -205,6 +206,7 @@ export const PagePreview = ({
           </div>
         ) : null}
 
+        <DocxImportNotice page={page} />
         <div className="relative mt-6" ref={setBody}>
           <QueryState
             errorLabel={t('pageLoadError')}

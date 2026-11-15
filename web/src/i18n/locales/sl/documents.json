@@ -93,7 +93,8 @@
         "Spremljajte napredek nalaganja na dnu mape. Naenkrat lahko naložite do 500 datotek in 5 GB."
       ],
       "items": [
-        "<strong>Predogledi.</strong> PDF-ji, slike, video, zvok in besedilne datoteke se odprejo v Dokumentih. Pisarniške datoteke, knjige in druge dolge datoteke se odprejo kot berljiv besedilni predogled, v katerem lahko iščete; za izvirno postavitev prenesite datoteko.",
+        "<strong>Predogledi.</strong> PDF-ji, slike, videoposnetki, zvok in besedilne datoteke se odprejo v Dokumentih. Druge datoteke Office, knjige in dolge datoteke se odprejo kot berljiv besedilni predogled z iskanjem; za izvirno postavitev prenesite datoteko.",
+        "<strong>Dokumenti Word.</strong> Naložite datoteko .docx, da uvozite njeno besedilo in osnovno strukturo v dokument Nessie, ki ga lahko urejate. Oblikovanje se lahko razlikuje. Izvirna datoteka ostane na voljo za prenos tudi po urejanju dokumenta.",
         "<strong>Datoteke preglednic.</strong> Naložena datoteka .xlsx, .csv ali .tsv postane preglednica, ki jo tu lahko urejate. Glejte <spreadsheets>Preglednice</spreadsheets>.",
         "<strong>Besedilne datoteke.</strong> Datoteke Markdown, HTML in navadnega besedila je mogoče urejati na mestu z <strong>Uredi Markdown</strong>, <strong>Uredi HTML</strong> ali <strong>Uredi besedilno datoteko</strong>.",
         "<strong>Nova različica datoteke.</strong> Izberite <strong>Naloži novo različico…</strong> v meniju datoteke. Starejše različice ostanejo v njeni zgodovini.",

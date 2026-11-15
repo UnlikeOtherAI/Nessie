@@ -93,7 +93,8 @@
         "Suivez la progression du téléversement en bas du dossier. Vous pouvez téléverser jusqu’à 500 fichiers, et 5 Go, à la fois."
       ],
       "items": [
-        "<strong>Aperçus.</strong> Les PDF, images, vidéos, fichiers audio et fichiers texte s’ouvrent dans Documents. Les fichiers Office, livres et autres documents longs s’ouvrent en aperçu de texte lisible que vous pouvez rechercher ; téléchargez le fichier pour retrouver sa mise en page d’origine.",
+        "<strong>Aperçus.</strong> Les PDF, images, vidéos, fichiers audio et fichiers texte s’ouvrent dans Documents. Les autres fichiers Office, les livres et les fichiers longs s’ouvrent dans un aperçu texte lisible et consultable ; téléchargez le fichier pour retrouver sa mise en page d’origine.",
+        "<strong>Documents Word.</strong> Importez un fichier .docx pour reprendre son texte et sa structure de base dans un document Nessie modifiable. La mise en forme peut différer. Le fichier d’origine reste téléchargeable, même après la modification du document.",
         "<strong>Fichiers de tableur.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un tableur modifiable ici. Voir <spreadsheets>Tableurs</spreadsheets>.",
         "<strong>Fichiers texte.</strong> Les fichiers Markdown, HTML et texte brut peuvent être modifiés sur place avec <strong>Modifier le Markdown</strong>, <strong>Modifier le HTML</strong> ou <strong>Modifier le fichier texte</strong>.",
         "<strong>Une nouvelle version d’un fichier.</strong> Choisissez <strong>Téléverser une nouvelle version…</strong> depuis le menu du fichier. Les versions précédentes restent dans son historique.",

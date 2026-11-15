@@ -6,6 +6,7 @@ import { Markdown } from '@tiptap/markdown'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
 import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
+import { KnowledgeImage } from './knowledge-image'
 import { knowledgeTableKit } from './knowledge-table'
 import { RichTextToolbar, ToolbarButton } from '../../shared/markdown-editor/RichTextToolbar'
 import { Wikilink } from './wikilink/wikilink-node'
@@ -123,6 +124,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       knowledgeTableKit,
+      KnowledgeImage,
       Markdown,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Wikilink,
