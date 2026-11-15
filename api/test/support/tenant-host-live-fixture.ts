@@ -11,13 +11,16 @@ Object.assign(process.env, { UOA_BASE_URL: settings.authBaseUrl, UOA_DOMAIN: set
   UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKeyPem).toString('base64'),
   UOA_JWKS_URL: 'https://nessie.test/jwks', UOA_REDIRECT_URL: 'https://nessie.test/callback' })
 
-type HostOptions = { teams?: string[]; unavailable?: boolean; denied?: boolean; uoa?: boolean }
+type HostOptions = {
+  addressUnavailable?: boolean; teams?: string[]; unavailable?: boolean; denied?: boolean; uoa?: boolean
+}
 export const buildHostApp = (options: HostOptions = {}) => {
   const calls: string[] = []
   const teams = options.teams ?? ['design']
   const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
   const fetchImpl = async (url: URL) => {
     calls.push(url.pathname)
+    if (options.addressUnavailable && url.pathname.endsWith('/address')) return json(503, {})
     if (url.pathname === '/org/me') {
       if (options.unavailable) return json(503, {})
       if (options.denied) return json(403, {})

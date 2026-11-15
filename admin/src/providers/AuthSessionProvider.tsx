@@ -410,6 +410,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   }, [authApi, queryClient, sessionMutations])
 
   const { recoveryExchange, switchContext, switchUoaTeam } = useTeamSessionRecovery({
+    accountSlotRef,
     ambientRefreshGate,
     authApi,
     importedSessionTokenRef,

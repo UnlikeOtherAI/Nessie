@@ -17,3 +17,32 @@ test('team paths disclose only live held teams and preserve public path rules', 
   for (const slug of ['projects', 'channels', 'admin', 'settings', 'login']) assert.equal(isPathAddressableTeamSlug(slug), true)
   assert.equal(tenantTeamPathUrl({ baseDomain: 'nessie.test', orgSlug: 'acme', teamSlug: 'assets' }), null)
 })
+
+test('address lookup outages stay retryable for team hosts, paths and organisations', async t => {
+  const { app } = buildHostApp({ addressUnavailable: true })
+  t.after(() => app.close())
+  for (const query of ['teamId=team-design', 'teamId=team-design&shape=path', 'orgId=org-acme']) {
+    const response = await app.inject(`/api/hosts/address?${query}`)
+    assert.equal(response.statusCode, 503, query)
+    assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+  }
+})
+
+test('an unknown address remains a successful empty lookup', async t => {
+  const { app } = buildHostApp()
+  t.after(() => app.close())
+  for (const query of ['teamId=missing', 'teamId=missing&shape=path', 'orgId=missing']) {
+    const response = await app.inject(`/api/hosts/address?${query}`)
+    assert.equal(response.statusCode, 200)
+    assert.deepEqual(response.json().data, { url: null })
+  }
+})
+
+test('directory outages remain retryable when resolving a team hostname', async t => {
+  const { app, calls } = buildHostApp({ unavailable: true })
+  t.after(() => app.close())
+  const response = await app.inject('/api/hosts/address?teamId=team-design')
+  assert.equal(response.statusCode, 503)
+  assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+  assert.equal(calls.filter(path => path === '/org/me').length, 3)
+})
