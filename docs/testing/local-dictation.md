@@ -152,12 +152,14 @@ is copied, with history available if pasting fails. A best-effort native paste t
 permission denial or changed focus leaves the clipboard/history recovery path.
 Insertion acceptance must not be inferred from clipboard copy or an input-event receipt.
 
-The iOS keyboard requests Full Access solely to read the local shared database.
-Its dictation link opens the containing app when the OS permits; the instructions
-also explain opening it manually. Record there, return using Back or the app
-switcher, and tap a transcript to insert it. The keyboard cannot use the microphone.
-Android also records in its foreground app and inserts through the IME on return.
-Neither platform guesses the previous app or claims an automatic return.
+The iOS keyboard requests Full Access for a protected local result handoff.
+Record and finish in the foreground app, return using Back or the app switcher,
+and tap the text to insert it once. The result expires after two minutes and
+works with history off; copying is explicit. The keyboard cannot use the
+microphone. Plain typing works without Full Access. Android still records in
+its foreground app and inserts through its IME on return. Neither platform
+guesses the previous app or claims an automatic return. The dedicated
+[iOS keyboard contract](ios-dictation-keyboard.md) describes lifecycle and checks.
 
 Run the portable SQLite contract with CMake/CTest from `native/dictation/core`.
 It exercises read-only access, persistence, cancellation, bounded audio,
@@ -186,9 +188,8 @@ start resolving during a newer recording, and cancel during stop. These are
 controlled asynchronous fixtures, not physical microphone acceptance. Native
 Swift/Kotlin compilation separately checks lifecycle and permission adapters.
 The standalone desktop shows download percentage and a polled shortcut-failure
-state, including when the window opens after the failure. With retention off,
-phone UI and keyboards explicitly direct the person to paste the copied result;
-no new result is promised in keyboard history.
+state, including when the window opens after the failure. With retention off, Android retains its explicit Paste recovery instructions.
+iOS uses the expiring one-time delivery described in its keyboard contract.
 
 Metro explicitly watches the shared native manifest and UI dictionaries for both
 mobile entries; those files are outside Expo's package-only watch list. Generated

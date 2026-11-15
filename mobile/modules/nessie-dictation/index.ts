@@ -5,6 +5,10 @@ const native = requireNativeModule<{
   stopRecording(): Promise<string>
   cancelRecording(): Promise<void>
   copy(text: string): Promise<void>
+  keyboardPending(): Promise<string | null>
+  keyboardClaim(id: string): Promise<boolean>
+  keyboardFinish(id: string, text: string): Promise<boolean>
+  keyboardCancel(id: string): Promise<void>
 }>('NessieDictation')
 export const dictationCore = async (action: string, value = '', session = ''): Promise<unknown> =>
   JSON.parse(await native.request(action, value, session)) as unknown
