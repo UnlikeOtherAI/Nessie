@@ -367,9 +367,9 @@
     "expired": "Expirée"
   },
   "recovery": {
-    "creditsExhausted": "Il n’y a pas assez de crédits pour la prochaine réponse.",
-    "manage": "Gérer les crédits",
-    "member": "Un responsable de la facturation peut ajouter des crédits.",
+    "creditsExhausted": "Nous n’avons plus de tokens, nous ne pouvons donc pas traiter les demandes d’IA pour le moment. Veuillez recharger pour continuer.",
+    "manage": "Aller à la facturation",
+    "member": "Veuillez contacter l’administrateur de votre équipe pour résoudre le problème.",
     "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",
     "retry": "Réessayer",
     "back": "Revenir au travail",

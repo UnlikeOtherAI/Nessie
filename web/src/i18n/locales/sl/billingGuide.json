@@ -14,7 +14,8 @@
   "credits": {
     "title": "Predplačniška uporaba",
     "text": [
-      "Pred uporabo umetne inteligence, raziskav in drugih storitev, ki jih plačuje Nessie, kupite kredite. Shranjena kartica in brezplačna mesta ne vključujejo kreditov. Brez kreditov se novo plačljivo delo ne začne. Dodajanje kreditov ga ne ponovi samodejno. Telefonske številke zahtevajo ločeno plačljivo naročnino. Brskalniki, zaračunani vašemu računu, in lokalni modeli ohranijo ločeno financiranje."
+      "Pred uporabo umetne inteligence, raziskav in drugih storitev, ki jih plačuje Nessie, kupite kredite. Shranjena kartica in brezplačna mesta ne vključujejo kreditov. Brez kreditov se novo plačljivo delo ne začne. Dodajanje kreditov ga ne ponovi samodejno. Telefonske številke zahtevajo ločeno plačljivo naročnino. Brskalniki, zaračunani vašemu računu, in lokalni modeli ohranijo ločeno financiranje.",
+      "Ko krediti pošljejo, vsi vidijo isto sporočilo: organizaciji so pošli žetoni (tokens) in jih je treba napolniti. Lastniki in skrbniki organizacije dobijo tudi gumb za obračun; vse druge prosimo, da se obrnejo na skrbnika svoje ekipe."
     ]
   },
   "recovery": {

@@ -14,7 +14,8 @@
   "credits": {
     "title": "Unapred plaćena potrošnja",
     "text": [
-      "Kupite kredite pre korišćenja VI, istraživanja i drugih usluga koje plaća Nessie. Sačuvana kartica i besplatna mesta ne uključuju kredite. Bez kredita novi plaćeni rad ne počinje. Dopuna ga ne ponavlja automatski. Telefonski brojevi zahtevaju posebnu plaćenu pretplatu. Pregledači koji se naplaćuju na vaš nalog i lokalni modeli zadržavaju odvojeno finansiranje."
+      "Kupite kredite pre korišćenja VI, istraživanja i drugih usluga koje plaća Nessie. Sačuvana kartica i besplatna mesta ne uključuju kredite. Bez kredita novi plaćeni rad ne počinje. Dopuna ga ne ponavlja automatski. Telefonski brojevi zahtevaju posebnu plaćenu pretplatu. Pregledači koji se naplaćuju na vaš nalog i lokalni modeli zadržavaju odvojeno finansiranje.",
+      "Када се кредити потроше, сви виде исту поруку: организацији су понестали токени и потребна је допуна. Власници и администратори организације добијају и дугме за наплату; сви остали се моле да контактирају администратора свог тима."
     ]
   },
   "recovery": {

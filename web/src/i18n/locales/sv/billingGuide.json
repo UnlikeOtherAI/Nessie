@@ -14,7 +14,8 @@
   "credits": {
     "title": "Förbetald användning",
     "text": [
-      "Köp krediter innan du använder AI, forskning och andra tjänster som Nessie betalar för. Ett sparat kort och gratis platser innehåller inga krediter. Utan krediter startar inget nytt betalt arbete. Påfyllning försöker inte automatiskt igen. Telefonnummer kräver en separat betald prenumeration. Webbläsare som faktureras till ditt eget konto och lokala modeller behåller sin separata finansiering."
+      "Köp krediter innan du använder AI, forskning och andra tjänster som Nessie betalar för. Ett sparat kort och gratis platser innehåller inga krediter. Utan krediter startar inget nytt betalt arbete. Påfyllning försöker inte automatiskt igen. Telefonnummer kräver en separat betald prenumeration. Webbläsare som faktureras till ditt eget konto och lokala modeller behåller sin separata finansiering.",
+      "När krediterna tar slut ser alla samma meddelande: organisationen har slut på tokens och behöver fylla på. Organisationens ägare och administratörer får också en knapp till fakturering; alla andra ombeds kontakta sin teamadministratör."
     ]
   },
   "recovery": {

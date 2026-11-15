@@ -368,9 +368,9 @@
     "expired": "Platnost vypršela"
   },
   "recovery": {
-    "creditsExhausted": "Na další odpověď není dost kreditů.",
-    "manage": "Spravovat kredity",
-    "member": "Kredity může doplnit správce fakturace.",
+    "creditsExhausted": "Došly nám tokeny, takže teď nemůžeme zpracovat požadavky na AI. Pro pokračování prosím doplňte kredity.",
+    "manage": "Přejít na fakturaci",
+    "member": "Pro vyřešení se prosím obraťte na administrátora svého týmu.",
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
     "retry": "Zkusit znovu",
     "back": "Zpět k práci",

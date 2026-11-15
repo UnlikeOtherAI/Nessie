@@ -14,7 +14,8 @@
   "credits": {
     "title": "Forhåndsbetalt bruk",
     "text": [
-      "Kjøp kreditter før du bruker KI, undersøkelser og andre tjenester Nessie betaler for. Et lagret kort og gratis plasser inkluderer ikke kreditter. Uten kreditter starter ikke nytt betalt arbeid. Påfyll prøver det ikke automatisk igjen. Telefonnumre krever et eget betalt abonnement. Nettlesere som faktureres til din egen konto og lokale modeller beholder separat finansiering."
+      "Kjøp kreditter før du bruker KI, undersøkelser og andre tjenester Nessie betaler for. Et lagret kort og gratis plasser inkluderer ikke kreditter. Uten kreditter starter ikke nytt betalt arbeid. Påfyll prøver det ikke automatisk igjen. Telefonnumre krever et eget betalt abonnement. Nettlesere som faktureres til din egen konto og lokale modeller beholder separat finansiering.",
+      "Når kredittene er brukt opp, ser alle den samme meldingen: organisasjonen er tom for tokens og må fylle på. Eiere og administratorer i organisasjonen får også en knapp til fakturering; alle andre blir bedt om å kontakte teamadministratoren sin."
     ]
   },
   "recovery": {
