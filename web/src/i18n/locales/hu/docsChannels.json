@@ -60,7 +60,8 @@
       "A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot."
     ],
     "after": [
-      "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot."
+      "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot.",
+      "Az e-mail csatlakoztatásánál válassza a Google lehetőséget: a Google-bejelentkezés cím megadása nélkül megnyílik. Gmail vagy felismert Google Workspace-cím esetén a Folytatás is a Google-bejelentkezést nyitja meg."
     ]
   },
   "sms": {

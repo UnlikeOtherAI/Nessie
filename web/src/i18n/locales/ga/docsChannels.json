@@ -60,7 +60,8 @@
       "Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain."
     ],
     "after": [
-      "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí."
+      "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí.",
+      "Sa dialóg chun ríomhphost a cheangal, roghnaigh Google chun síniú isteach Google a oscailt gan seoladh a chur isteach. I gcás Gmail nó seoladh Google Workspace a aithnítear, osclaíonn Lean ar aghaidh síniú isteach Google freisin."
     ]
   },
   "sms": {

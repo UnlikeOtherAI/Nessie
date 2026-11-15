@@ -60,7 +60,8 @@
       "Under <strong>Læser indgående mail som</strong> vælger du en person, der bliver i teamet; Nessie læser postkassen med hendes adgang."
     ],
     "after": [
-      "På mail forbereder en agent svar, og en person trykker altid på Send."
+      "På mail forbereder en agent svar, og en person trykker altid på Send.",
+      "Vælg Google under Tilslut e-mail for at åbne Google-login uden at indtaste en adresse. For Gmail eller en genkendt Google Workspace-adresse åbner Fortsæt også Google-login."
     ]
   },
   "sms": {
