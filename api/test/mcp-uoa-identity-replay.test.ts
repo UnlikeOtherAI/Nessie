@@ -1,45 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { type TestContext } from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import test from 'node:test'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { redeemDeviceAuthorization, startDeviceAuthorization }
   from '../src/services/mcp-agent/device-authorization.js'
 import { decideAgentAuthorization } from '../src/services/mcp-agent/authorization-decision.js'
-import type { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
+import { mcpUoaFixture as fixture } from './support/mcp-uoa-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const fixture = async (t: TestContext) => {
-  const prisma = new PrismaClient()
-  const suffix = randomUUID()
-  const externalOrgId = `agent-org-${suffix}`
-  const externalTeamId = `agent-team-${suffix}`
-  const subject = `agent-person-${suffix}`
-  const org = await prisma.organization.create({ data: { name: null, externalOrgId } })
-  const project = await prisma.project.create({ data: { name: 'Product project', organizationId: org.id } })
-  const team = await prisma.team.create({ data: { name: null, projectId: project.id,
-    externalOrgId, externalTeamId } })
-  const user = await prisma.user.create({ data: { email: null, displayName: null,
-    uoaSub: subject } })
-  const proof = await prisma.uoaAssuranceCredential.create({ data: { id: randomUUID(), assuranceId: randomUUID(),
-    subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 4, clientDomain: 'nessie.example',
-    ciphertext: 'unused', iv: 'unused', authTag: 'unused', expiresAt: new Date(Date.now() + 60_000) } })
-  t.after(async () => {
-    await prisma.agentAuthorizationRequest.deleteMany({ where: { approvedByUserId: user.id } })
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
-    await prisma.uoaAssuranceCredential.delete({ where: { id: proof.id } })
-    await prisma.$disconnect()
-  })
-  const identity = { subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 4,
-    assuranceCredentialId: proof.id }
-  const input = { label: 'Test agent', organizationId: org.id, projectId: project.id, teamId: team.id,
-    scopes: ['boards_read' as const], userId: user.id, uoaIdentity: identity }
-  const authorize: typeof authorizeUoaRequest = async () => ({ status: 'allowed', role: 'admin',
-    teamRoles: { [externalTeamId]: 'member' }, externalTeamIds: [externalTeamId] })
-  return { prisma, user, org, proof, identity, input, authorize }
-}
 
 databaseTest('agent proof is captured, capped at real expiry and uses live roles without a local membership', async (t) => {
   const f = await fixture(t)

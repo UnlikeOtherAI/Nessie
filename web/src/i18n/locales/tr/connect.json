@@ -60,7 +60,8 @@
       "<strong>“Nessie’yi yeniden bağlayın.”</strong> 90 gün doldu, bağlantı iptal edildi ya da her yerden oturumunuzu kapattınız. Uygulamadan Nessie’yi kaldırın ve yeniden ekleyin.",
       "<strong>“Bu bağlantı isteğinin süresi doldu ya da zaten yanıtlandı.”</strong> Onay ekranı on dakika bekler. Uygulamadan yeniden bağlanmaya başlayın.",
       "<strong>Bir araç bir iznin eksik olduğunu söyler.</strong> Uygulamaya izin verdiğinizde onu işaretlemediniz. Bağlantıyı iptal edin ve onu işaretleyerek yeniden bağlanın.",
-      "<strong>“Bu bağlantı artık ekibe ulaşamıyor…”</strong> O ekipten ayrıldınız. Bağlantının diğer ekipleri çalışmaya devam eder; geri eklemek için yeniden bağlanın."
+      "<strong>“Bu bağlantı artık ekibe ulaşamıyor…”</strong> O ekipten ayrıldınız. Bağlantının diğer ekipleri çalışmaya devam eder; geri eklemek için yeniden bağlanın.",
+      "Onaydan sonra oturum açma başarısız olursa aynı uygulamadan bağlantıyı yeniden başlatın. Claude Code için oturum açmayı Claude Code’un çalıştığı bilgisayarda tamamlayın."
     ]
   },
   "discover": {

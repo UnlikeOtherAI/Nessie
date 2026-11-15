@@ -216,6 +216,11 @@
       "navLabel": "Descarregar",
       "title": "Descarregar o Nessie",
       "summary": "A aplicação Nessie para Mac e Windows, e o Nessie Computer, que permite aos seus colaboradores de IA trabalhar num computador à sua escolha."
+    },
+    "billingGuide": {
+      "navLabel": "Créditos e faturação",
+      "title": "Créditos e faturação",
+      "summary": "Configure pagamentos, convide pessoas e recupere o acesso."
     }
   }
 }

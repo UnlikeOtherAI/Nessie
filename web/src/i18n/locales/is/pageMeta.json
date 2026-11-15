@@ -76,6 +76,11 @@
       "navLabel": "Sækja",
       "title": "Sæktu Nessie",
       "summary": "Nessie-forritið fyrir Mac og Windows og Nessie Computer, sem lætur umboðsmenn þína vinna í tölvu að eigin vali."
+    },
+    "billingGuide": {
+      "navLabel": "Inneign og greiðslur",
+      "title": "Inneign og greiðslur",
+      "summary": "Settu upp greiðslur, bjóddu fólki og endurheimtu aðgang."
     }
   }
 }

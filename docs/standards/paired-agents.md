@@ -514,3 +514,23 @@ intents open the device review or the OAuth consent Dialog, which share one
 decision panel (`PairingDecision`). Each active tab has one bottom pager. Local password changes
 use the shared Dialog from the Security header; SSO passwords remain with the
 identity provider.
+
+## OAuth credential issuance and recovery
+
+Authorization-code exchange and refresh use the API instance's `authorizeUoa`,
+which resolves captured UOA assurance through that instance's encrypted custody.
+The unbound default cannot resolve a stored assurance reference. The token route
+passes the same authority used by authenticated MCP requests; it never copies
+UOA identity data into a second authority or bypasses live membership checks.
+
+Code redemption, credential creation and additional-team grants commit in one
+transaction. An unavailable authority returns OAuth `temporarily_unavailable`
+with HTTP 503 and rolls back redemption so the same unexpired code can retry.
+Denied access returns `invalid_grant`; expired codes require a fresh connection.
+Refresh likewise preserves its token on temporary failure. Callback addresses
+remain the client's registered URI, whether HTTPS or a same-device loopback.
+
+Run `pnpm exec turbo run test:mcp-oauth --filter=@nessie/api --concurrency=2`
+with an isolated migrated `DATABASE_URL` and `TZ=UTC`. The UOA route regression
+covers hosted and loopback callbacks, issuance, refresh, outage recovery,
+revocation, replay and concurrent exchanges without local membership copies.

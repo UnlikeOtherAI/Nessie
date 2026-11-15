@@ -76,6 +76,11 @@
       "navLabel": "Ladda ner",
       "title": "Ladda ner Nessie",
       "summary": "Nessie-appen för Mac och Windows, och Nessie Computer, som låter dina agenter arbeta på en dator du väljer."
+    },
+    "billingGuide": {
+      "navLabel": "Krediter och fakturering",
+      "title": "Krediter och fakturering",
+      "summary": "Ordna betalningar, bjud in personer och återställ åtkomst."
     }
   }
 }
