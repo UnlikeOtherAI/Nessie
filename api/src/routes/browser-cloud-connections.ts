@@ -6,7 +6,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { connectCloudBrowser, disconnectCloudBrowser, isCloudBrowserError, listCloudBrowserConnections, listCloudBrowserConnectionMetadata } from '@nessie/browser-cloud'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 
-import { CloudBrowserConnectionListSchema, ConnectCloudBrowserBodySchema } from '../contracts/browser-cloud.js'
+import { CloudBrowserAvailabilitySchema, CloudBrowserConnectionListSchema,
+  ConnectCloudBrowserBodySchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -20,7 +21,8 @@ const sendConnectionError = (reply: FastifyReply, error: unknown): boolean => {
   return true
 }
 
-export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps: RouteDeps,
+  readTariff = readUoaCloudBrowserTariff): void => {
   const { encryptionKeyRing, prisma, requireActorContext, requireSuperAdmin, requireUserActor } = deps
   const connectionDeps = {
     prisma,
@@ -44,17 +46,27 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
       sourceActor: actorContext,
     })
     const connection = connections.find((row) => row.status === 'active')
+    const unavailable = (reason: 'provider_setup_required' | 'provider_attention' | 'billing_setup_required'
+      | 'billing_access_required' | 'billing_unavailable') =>
+      createApiResponse(CloudBrowserAvailabilitySchema.parse({ available: false, reason, tariff: null }))
     const identity = actorContext.actionContext.uoaIdentity
     const teamId = selectedTeamIdOf(actorContext.tenant)
-    if (!connection?.projectId || !identity || !teamId) return createApiResponse({ available: false, tariff: null })
+    if (!connection?.projectId) return unavailable(connections.some((row) => row.status === 'needs_attention')
+      ? 'provider_attention' : 'provider_setup_required')
+    if (!identity || !teamId) return unavailable('billing_access_required')
     try {
-      const tariff = await readUoaCloudBrowserTariff(prisma, { organizationId: actorContext.tenant.organizationId,
+      const tariff = await readTariff(prisma, { organizationId: actorContext.tenant.organizationId,
         teamId, projectId: connection.projectId, payer: { userId: actorContext.actor.actorId, uoaIdentity: identity } },
       { assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing) })
-      return createApiResponse({ available: true, tariff: { pricePerMinute: tariff.customer_price_per_minute,
-        roundingSeconds: tariff.rounding_seconds, minimumSeconds: tariff.minimum_seconds } })
-    } catch {
-      return createApiResponse({ available: false, tariff: null })
+      return createApiResponse(CloudBrowserAvailabilitySchema.parse({ available: true, reason: 'ready',
+        tariff: { pricePerMinute: tariff.customer_price_per_minute,
+          roundingSeconds: tariff.rounding_seconds, minimumSeconds: tariff.minimum_seconds } }))
+    } catch (error) {
+      if (isCloudBrowserError(error) && error.code === 'CLOUD_BROWSER_BILLING_SETUP_REQUIRED')
+        return unavailable('billing_setup_required')
+      if (isCloudBrowserError(error) && error.code === 'CLOUD_BROWSER_BILLING_ACCESS_REQUIRED')
+        return unavailable('billing_access_required')
+      return unavailable('billing_unavailable')
     }
   })
 

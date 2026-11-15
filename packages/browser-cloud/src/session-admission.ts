@@ -136,10 +136,11 @@ export const openCloudBrowserSession = async (
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.EXPIRED, 'This browser access has expired.')
   }
 
-  if (!deps.billing || !input.billingPayer || !input.teamId) {
-    throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.BILLING_UNAVAILABLE,
-      'Cloud browsers need prepaid billing and an authenticated original payer. Open Billing to add credits.')
-  }
+  if (!deps.billing) throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.BILLING_SETUP_REQUIRED,
+    'Ask a Nessie instance superuser to configure cloud browser billing.')
+  if (!input.billingPayer || !input.teamId)
+    throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.BILLING_ACCESS_REQUIRED,
+      'Sign in again and check access to the selected team before opening this browser.')
   const payer = input.billingPayer
   const billingTeamId = input.teamId
 

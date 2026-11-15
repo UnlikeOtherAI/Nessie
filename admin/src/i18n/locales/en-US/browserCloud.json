@@ -217,8 +217,12 @@
     "unreachable": "Browserbase could not be reached. Try opening the browser again.",
     "tryAgain": "Try again",
     "failed": "Couldn’t open the browser.",
-    "billingUnavailable": "Cloud browser billing could not be authorized. Check your credits or try again.",
-    "openBilling": "Open Billing"
+    "billingUnavailable": "Cloud browser billing is temporarily unavailable. Try again later.",
+    "openBilling": "Open Billing",
+    "billingSetupRequired": "Ask a Nessie instance superuser to review the browser tariff and billing connection in UnlikeOtherAI.",
+    "billingAccessRequired": "Sign in again and check that you can access the selected team.",
+    "insufficientCredits": "There are not enough prepaid credits for this browser. Add or request credits in Billing.",
+    "budgetExceeded": "A spending limit blocks this browser. Review the applicable budget in Billing."
   },
   "recovery": {
     "status": {
@@ -315,7 +319,6 @@
   "platform": {
     "title": "Cloud browsers",
     "available": "Cloud browsers are connected.",
-    "unavailable": "Cloud browsers are unavailable. Ask a Nessie instance superuser to set them up.",
     "memberHelp": "Nessie provides the browser service and pays the fixed monthly provider fee. Your personal and team website sign-ins stay separate.",
     "operatorHelp": "Configure Browserbase once for everyone using this Nessie installation. Only instance superusers can change this connection.",
     "keyHelp": "Enter the Browserbase key for this installation.",
@@ -327,5 +330,13 @@
     "usageStatus": "{{running}} running · {{pending}} awaiting billing · {{review}} need review",
     "billingHelp": "Set the provider rate in UnlikeOtherAI under Nessie → Cloud browsers. A current tariff and prepaid credits are required before a paid browser can start.",
     "manageTariff": "Manage browser tariff in UnlikeOtherAI"
+  },
+  "availability": {
+    "ready": "Cloud browsers are connected.",
+    "provider_setup_required": "Cloud browsers are unavailable. Ask a Nessie instance superuser to set them up.",
+    "provider_attention": "Ask a Nessie instance superuser to repair the shared browser connection.",
+    "billing_setup_required": "Ask a Nessie instance superuser to review the browser tariff and billing connection in UnlikeOtherAI.",
+    "billing_access_required": "Sign in again and check that you can access the selected team.",
+    "billing_unavailable": "Cloud browser billing is temporarily unavailable. Try again later."
   }
 }

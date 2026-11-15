@@ -14,6 +14,13 @@ import { NonEmptyStringSchema } from './shared.js'
 
 export const CloudBrowserScopeSchema = z.enum(['platform', 'organization', 'team', 'user'])
 
+export const CloudBrowserAvailabilitySchema = z.object({
+  available: z.boolean(),
+  reason: z.enum(['ready', 'provider_setup_required', 'provider_attention',
+    'billing_setup_required', 'billing_access_required', 'billing_unavailable']),
+  tariff: z.object({ pricePerMinute: z.string(), roundingSeconds: z.number(), minimumSeconds: z.number() }).nullable(),
+}).strict()
+
 export const ConnectCloudBrowserBodySchema = z.object({
   scope: z.literal('platform'),
   apiKey: NonEmptyStringSchema.max(500),

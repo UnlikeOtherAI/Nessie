@@ -9,8 +9,27 @@ import {
 } from '../src/session-lifecycle.js'
 import { reconcileCloudBrowserBilling } from '../src/usage-reconciliation.js'
 import { persistCloudBrowserConnection } from '../src/connection-management.js'
+import { CloudBrowserError } from '../src/errors.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('funding refusals retain their recovery category through dispatch cleanup', async () => {
+  const f = await paidBrowserFixture()
+  try {
+    for (const code of ['CLOUD_BROWSER_INSUFFICIENT_CREDITS', 'CLOUD_BROWSER_BUDGET_EXCEEDED',
+      'CLOUD_BROWSER_BILLING_SETUP_REQUIRED', 'CLOUD_BROWSER_BILLING_ACCESS_REQUIRED',
+      'CLOUD_BROWSER_BILLING_UNAVAILABLE'] as const) {
+      const error = new CloudBrowserError(code, 'Synthetic structured refusal')
+      await assert.rejects(openCloudBrowserSession({ ...f.deps,
+        billing: { ...f.deps.billing!, reserve: async () => { throw error } },
+      }, f.input), (caught: unknown) => caught === error)
+    }
+    assert.ok(!f.calls.includes('create'))
+    const rows = await f.prisma.cloudBrowser.findMany({ where: { connectionId: f.connection.id } })
+    assert.equal(rows.length, 5)
+    assert.ok(rows.every(row => row.billingState === 'released' && row.providerCreateStartedAt === null))
+  } finally { await f.cleanup() }
+})
 
 dbTest('same-payer joins retain the opening run and deadline, while another payer cannot join', async () => {
   const f = await paidBrowserFixture()

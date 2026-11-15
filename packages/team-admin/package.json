@@ -105,7 +105,8 @@
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
     "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts",
-    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts"
+    "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts",
+    "test:browser-billing": "node --test --test-concurrency=1 --import tsx test/browser-billing-errors.test.ts"
   },
   "dependencies": {
     "@nessie/browser-cloud": "workspace:*",

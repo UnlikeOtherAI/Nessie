@@ -75,6 +75,14 @@ Reset the affected saved browsers and let provider cleanup finish first.
 
 ## Deployment and verification
 
+Member availability distinguishes a missing provider connection, a connection
+needing repair, unavailable tariff/runtime configuration, missing current team
+access and a temporary billing outage. Only a confirmed insufficient-credit
+refusal offers credit recovery. A spending-limit refusal points to budgets in
+Billing; tariff/runtime faults ask the instance superuser to review UnlikeOtherAI
+billing; temporary failures offer an explicit retry without automatically
+repeating the original browser action.
+
 Deploy UOA's browser protocol and migrations first. A UOA platform superuser
 publishes the project tariff in **Billing → Nessie → Cloud browsers**, then
 creates a separate **Browser runtime** app key using Nessie's existing actor
