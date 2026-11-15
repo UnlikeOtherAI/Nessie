@@ -1,0 +1,91 @@
+# Recover payment admission
+
+Status: audit and acceptance plan; enforcement changes are not delivered.
+Audited on Minis on 15 November 2026. No production financial state changed.
+
+## Recovered work
+
+Fetched main revisions: Nessie `21ad03644d`; UOA
+`f97f5a70666de71e44ee024af2654b7ebdf948c0`.
+
+- Nessie `codex/billing-seat-onboarding-20261104`, head `f3fe0948b6`:
+  50 commits outside main, 49-file candidate diff. Includes seat refusals,
+  signup card registration and manual Stripe scripts.
+- UOA's same-named branch, head
+  `caf64b1abc0e76e2469c1854292a73194de66df8`: 38 commits outside main,
+  94-file candidate diff. Owns anniversary subscriptions, seat-addition
+  collection, invitation admission and retained payment recovery.
+- Nessie `codex/seat-trial-storage-policy`, head `0fe7c9d5ae`, is separate
+  unmerged trial/history/storage work, not an automatic inclusion in this fix.
+
+A merge-tree check found conflicts in six Nessie files and eight UOA files.
+Integration must preserve later organisation billing, invoice and recovery work.
+Other non-ancestor billing branches remain; ancestry alone does not establish
+that their patches are missing.
+
+The Mac retains Nessie's `billing-provider-mac-20261104` worktree at
+`23085b1f2f` and UOA's `seat-receipts-20261105` at `caf64b1a`. The latter
+has untracked evaluation receipts/scripts. Both were inspected read-only and
+preserved. The old reports also reference durable evidence under
+`C:/Users/ondre/Documents/Codex/2026-11-04/nessie-billing-audit/`.
+
+## Evidence and remaining gaps
+
+The recovered 4–5 November audit found Nessie's default was `at-cost`, PAYG,
+with `collectionMode=NONE`; regional seat tariffs were not assigned/defaults.
+It reported an expired hosted Stripe test key. These are historical findings,
+not a current production audit.
+
+The customer photo dated 15 November shows zero credits, region required,
+US$0.00/month, Not subscribed and usage awaiting reconciliation. It does not
+identify the organisation or establish which supplier calls succeeded.
+
+The candidate is insufficient as-is:
+
+1. It charges on invitation acceptance, whereas the new request asks for payment
+   when inviting. Resolve timing and unaccepted-invitation treatment explicitly.
+2. `assignNewNessieOrganisation` requires tariff publication before organisation
+   creation; the invitation trigger likewise exempts older organisations without
+   the new arrangement. Existing unpaid accounts need a cutover into billing
+   setup, preserving explicit exceptions and obtaining consent before charges.
+3. Its provider evidence carries small additions forward below Stripe's minimum
+   charge. That does not satisfy strict payment up front.
+4. Its sandbox evidence does not prove hosted sign-in, mail, public webhooks or
+   deployed billing state. The old report withheld release for those checks
+   and review of commercial configuration.
+
+## Authority and delivery
+
+UOA owns membership, readiness, tariffs, payments and balances. Gate invitation
+issuance, acceptance and direct membership writers there. Do not duplicate card
+or subscription state in Nessie or treat a UI check as enforcement.
+
+Ledger reaches UOA's reservation service before commercial dispatch; UOA
+selects prepaid versus PAYG from effective tariffs. Verify deployed terms and
+every dispatch path. Zero credits must not authorize uncollected PAYG costs.
+A saved card and a funded reservation are separate requirements.
+
+Voice has UOA reservation/claim boundaries in
+`api/src/services/voice/telephony/phone-paid-admission.ts`; number acquisition,
+SMS, renewal and transferred legs each still need their own verification.
+Browserbase uses the connected account's key through
+`packages/browser-cloud/src/session-foundation.ts`. Establish who pays:
+customer-owned accounts must not be double billed, and platform-funded sessions
+need a UOA reservation contract. Personal subscriptions/local inference remain
+separate funding paths.
+
+Delivery order:
+
+1. Identify the affected organisation and inspect its current effective terms,
+   collection readiness and incurred usage without exposing private content.
+2. Resolve invitation timing. Integrate UOA's recovered work with current main,
+   adding existing-account cutover and strict prepaid admission. Preserve
+   financial history, agreements and pending operations.
+3. Integrate Nessie recovery UI against that contract, retaining organisation
+   billing ownership, translations and website documentation.
+4. Verify Ledger, telephone and browser boundaries; unknown cost or unavailable
+   authority must not grant a platform-funded operation.
+5. Run the [manual acceptance script](../testing/paid-operation-manual.md),
+   focused tests and hosted journeys at exact revisions before release.
+
+No runtime gate, hosted journey or collected payment is claimed by this audit.
