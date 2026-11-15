@@ -39,4 +39,7 @@ test('all Mac distribution variants preflight and embed their own profile', asyn
     assert.match(config.build.beforeBundleCommand, /prepare-(apple|appstore)-profile\.mjs/u)
     assert.match(config.bundle.macOS.files['embedded.provisionprofile'], /embedded\.provisionprofile$/u)
   }
+  const signer = await readFile(new URL('../desktop/scripts/build-signed-macos.mjs', import.meta.url), 'utf8')
+  assert.ok(signer.includes("bundleEntitlements: join(root, 'desktop/src-tauri/Entitlements.plist')"))
+  assert.ok(signer.indexOf("await prepareAppleProfile('desktop')") < signer.indexOf('await prepareMacExecutorRuntime'))
 })

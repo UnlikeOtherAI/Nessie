@@ -16,7 +16,7 @@ try {
     try {
       for (let round = 0; round < 20; round++) {
         await Promise.all(['status', 'settings', 'history', 'notes', 'dictionary', 'models']
-          .map(action => window.__TAURI__.core.invoke('dictation_local', { action })))
+          .map(action => window.__TAURI__.core.invoke('dictation_local', { action, payload: { query: '' } })))
       }
       await new Promise(resolve => setTimeout(resolve, 1500))
       return count

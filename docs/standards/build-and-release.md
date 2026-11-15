@@ -63,6 +63,11 @@ retains `NESSIE_DESKTOP_APPSTORE_PROFILE`. The shared preflight is
 `native/dictation/scripts/prepare-apple-profile.mjs`. Missing or incompatible
 profiles stop packaging. Cargo compile-only checks and non-Apple bundles do not
 run this preflight.
+The direct Mac release workflow decodes the protected
+`MACOS_DESKTOP_ICLOUD_PROFILE_BASE64` secret into a runner-only profile.
+The desktop passes its own entitlements to the shared inside-out signer;
+executor helpers retain their narrower entitlements. Final bundle signing must
+not replace the desktop's iCloud or microphone capabilities with helper policy.
 
 ## Hosted admin diagnostics
 
