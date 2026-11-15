@@ -1,11 +1,6 @@
 # Focused verification gates
 
-Private-agent creation follow-up requests use `test:agent-owner-source` through
-Turbo with `DATABASE_URL` exported and filters for `@nessie/api` and
-`@nessie/team-admin`. The API cases create a private agent with original UOA
-authority, open its existing conversation twice, read its store details and
-publisher picker, and reject sibling-team, other-person, copied and revoked
-authority without creating another channel or local membership records.
+Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
 Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;

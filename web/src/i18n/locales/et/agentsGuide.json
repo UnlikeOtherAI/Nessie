@@ -34,7 +34,7 @@
       "Vestluses kirjelda agenti oma sõnadega: milleks ta on, kellega ta töötab ja mida ta ei tohi kunagi teha.",
       "Agendi kujundaja küsib, mida ta veel peab teadma, ja täidab vestluse kõrval oleva <strong>Mustandi</strong>: nimi, roll, juhised, mudel, veebiligipääs ja see, kes teda kasutada tohib.",
       "Muuda midagi mustandis nupuga <strong>Muuda üksikasju</strong> või jätka rääkimist. <strong>Alusta uuesti</strong> tühjendab mustandi.",
-      "Vajuta <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb ja ta on töövalmis. Kui vestlus ei avane, naaske agentide loendisse ja avage juba loodud agent; te ei pea seda uuesti looma."
+      "Vajuta <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb ja ta on töövalmis. Kui vestlus ei avane, valige <strong>Ava vestlus</strong>, et juba loodud agendiga uuesti proovida."
     ],
     "continue": "<strong>Jätka vestluses</strong> viib vestluse sinu enda vestlusse agendi kujundajaga, mustand kaasa toodud. Seal saab ta seadistada ka mitu koos töötavat agenti ja näidata sulle plaani enne, kui midagi salvestatakse.",
     "figureAlt": "Uus agent vahekaardil Loo: agendi kujundaja vestlus ühel pool ja mustandiagent teisel pool",

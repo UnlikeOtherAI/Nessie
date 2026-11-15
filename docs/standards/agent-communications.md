@@ -36,6 +36,11 @@ on local membership copies. A copied or revoked actor cannot open the home;
 an unavailable authority read remains retryable. Opening the home creates no
 second conversation and retains the single-recipient restriction.
 
+After **Create agent**, New agent opens the saved agent's conversation and
+replaces the creation flow. A failed open stays in that flow with **Open
+conversation** to retry the same agent; it never redirects to the agent detail
+page or offers another creation. The original Back destination remains intact.
+
 Conversation lists select candidate keys before hydrating the page. Hydration
 repeats the selected-team, room, participation and explicit search predicates;
 the requested and foreign agents' visibility is checked again before returning
@@ -140,3 +145,17 @@ scripted-provider checks of discovery, exact history, attributed updates,
 recipient execution, retry deduplication and denied writes. Scripted inference
 proves the runtime contracts; it does not prove a live model will always choose
 the right colleague or remember to inspect previous work.
+
+## Creation verification
+
+Run `test:agent-owner-source` through Turbo with `DATABASE_URL` exported and
+filters for `@nessie/api` and `@nessie/team-admin`. The API cases create a
+private agent with original UOA authority, open its existing conversation twice,
+read its store details and publisher picker, and reject sibling-team,
+other-person, copied and revoked authority without creating another channel or
+local membership records.
+
+The local headless `@nessie/admin test:e2e:agent-setup -- --conversation-only`
+journey covers describing an agent to the Designer, creating it, opening its
+chat, and retrying a refused open without entering details or creating twice,
+at 1280 and 390 px. Set `AGENT_SETUP_SCREENSHOTS` outside the checkout.

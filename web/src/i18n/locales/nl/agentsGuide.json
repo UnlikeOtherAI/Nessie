@@ -34,7 +34,7 @@
       "Beschrijf de agent in de chat in je eigen woorden: waarvoor hij dient, met wie hij werkt en wat hij nooit mag doen.",
       "De Agent Designer vraagt wat hij nog moet weten en vult naast de chat het <strong>Concept</strong> in: naam, rol, instructies, model, webtoegang en wie hem mag gebruiken.",
       "Wijzig iets in het concept met <strong>Details bewerken</strong>, of blijf praten. <strong>Opnieuw beginnen</strong> wist het.",
-      "Klik op <strong>Agent maken</strong>. Je gesprek met de nieuwe agent opent en hij is klaar om te werken. Als het gesprek niet opent, ga dan terug naar de agentenlijst en open de agent die je al hebt gemaakt; je hoeft hem niet opnieuw te maken."
+      "Klik op <strong>Agent maken</strong>. Je gesprek met de nieuwe agent opent en hij is klaar om te werken. Als het gesprek niet opent, kies dan <strong>Gesprek openen</strong> om het opnieuw te proberen met de agent die je al hebt gemaakt."
     ],
     "continue": "<strong>Doorgaan in de chat</strong> verplaatst het gesprek naar je eigen gesprek met de Agent Designer, met het concept erbij. Daar kan hij ook meerdere agents instellen die samenwerken, en het plan tonen voordat er iets wordt opgeslagen.",
     "figureAlt": "Nieuwe agent op het tabblad Maken: de chat van de Agent Designer aan de ene kant en de concept-agent aan de andere",

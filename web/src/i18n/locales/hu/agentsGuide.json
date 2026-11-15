@@ -34,7 +34,7 @@
       "A csevegésben a saját szavaival írja le az ügynököt: mire való, kivel dolgozik, és mit nem tehet soha.",
       "Az Ügynöktervező megkérdezi, mit kell még tudnia, és kitölti a csevegés melletti <strong>Vázlatot</strong>: név, szerep, utasítások, modell, webes hozzáférés és az, hogy ki használhatja.",
       "A vázlat bármely részét módosíthatja a <strong>Részletek szerkesztése</strong> gombbal, vagy folytathatja a beszélgetést. Az <strong>Újrakezdés</strong> kiüríti a vázlatot.",
-      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára. Ha a beszélgetés nem nyílik meg, térjen vissza az ügynökök listájához, és nyissa meg a már létrehozott ügynököt; nem kell újra létrehoznia."
+      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára. Ha a beszélgetés nem nyílik meg, válassza a <strong>Beszélgetés megnyitása</strong> lehetőséget, és próbálja újra a már létrehozott ügynökkel."
     ],
     "continue": "A <strong>Folytatás a csevegésben</strong> a beszélgetést az Ön saját beszélgetésébe viszi át az Ügynöktervezővel, a vázlattal együtt. Ott több, egymással együtt dolgozó ügynököt is be lehet állítani, és a mentés előtt megmutatja a tervet.",
     "figureAlt": "Új ügynök a Létrehozás lapon: az Ügynöktervező csevegése az egyik oldalon, a vázlatban lévő ügynök a másikon",

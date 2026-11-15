@@ -34,7 +34,7 @@
       "V chate opíšte agenta vlastnými slovami: na čo slúži, s kým pracuje a čo nikdy nesmie robiť.",
       "Dizajnér agentov sa opýta, čo ešte potrebuje vedieť, a vyplní <strong>Koncept</strong> vedľa chatu: meno, rolu, pokyny, model, prístup na web a to, kto ho môže používať.",
       "Čokoľvek v koncepte zmeňte cez <strong>Upraviť podrobnosti</strong>, alebo ďalej rozprávajte. <strong>Začať odznova</strong> ho vymaže.",
-      "Stlačte <strong>Vytvoriť agenta</strong>. Otvorí sa vaša konverzácia s novým agentom a je pripravený na prácu. Ak sa konverzácia neotvorí, vráťte sa do zoznamu agentov a otvorte už vytvoreného agenta; nemusíte ho vytvárať znova."
+      "Stlačte <strong>Vytvoriť agenta</strong>. Otvorí sa vaša konverzácia s novým agentom a je pripravený na prácu. Ak sa konverzácia neotvorí, vyberte <strong>Otvoriť konverzáciu</strong> a skúste to znova s už vytvoreným agentom."
     ],
     "continue": "<strong>Pokračovať v chate</strong> presunie konverzáciu do vašej vlastnej konverzácie s Dizajnérom agentov a koncept sa prenesie. Tam vie nastaviť aj viacero agentov, ktorí spolupracujú, a ukáže vám plán, kým sa čokoľvek uloží.",
     "figureAlt": "Nový agent na karte Vytvoriť: chat Dizajnéra agentov na jednej strane a navrhnutý agent na druhej",

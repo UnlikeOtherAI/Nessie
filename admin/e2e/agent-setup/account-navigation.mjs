@@ -71,7 +71,15 @@ try {
         : `/admin/agent-store${consumer === 'install-listing' ? '/refund-desk' : ''}`
       const finish = async () => {
         let conversationPath
-        if (isNew && consumer !== 'new-agent-fallback') {
+        if (isNew && consumer === 'new-agent-fallback') {
+          await ready('created-agent-conversation')
+          await page.getByRole('alert').filter({ hasText: 'was created' }).waitFor()
+          assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
+          await shot(page, 'completed-conversation-retry')
+          await page.evaluate(() => { window.__modelAccountFixture.failConversation = false })
+          await pressHeaderAction(page, 'Open conversation')
+        }
+        if (isNew) {
           // Create lands in the new agent's own conversation, which is like any other.
           await ready('agent-session-home')
           conversationPath = await page.evaluate(() => window.__agentSetupRouter.state.location.pathname)
@@ -92,15 +100,10 @@ try {
         await shot(page, 'completed-agent')
         if (isNew) {
           await page.locator('header .page-header-leading button:visible').first().click()
-          if (consumer !== 'new-agent-fallback') {
-            // Back returns to the conversation the agent's page was opened from.
-            await waitForRetainedRoute(page, conversationPath)
-            await ready('agent-session-home')
-            await shot(page, 'completed-back-conversation')
-          } else {
-            await waitForRetainedRoute(page, '/admin/agents')
-            await page.getByRole('button', { name: 'New agent', exact: true }).waitFor()
-          }
+          // Back returns to the conversation the agent's page was opened from.
+          await waitForRetainedRoute(page, conversationPath)
+          await ready('agent-session-home')
+          await shot(page, 'completed-back-conversation')
           // Explicit test navigation through the production route API, after checking Back.
           await page.evaluate(() => window.__fixtureOpenRoute('/admin/agents/new?mode=configure'))
           await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
