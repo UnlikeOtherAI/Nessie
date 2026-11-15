@@ -13,6 +13,7 @@ pub mod insertion;
 mod model;
 #[cfg(feature = "capture")]
 pub mod note_capture;
+mod resume;
 mod service;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -109,6 +110,9 @@ impl Dictation {
                     copy.fail(&reason);
                 }
             });
+        }
+        if eligible {
+            this.resume_requested();
         }
         this
     }

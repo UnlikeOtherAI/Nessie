@@ -109,7 +109,8 @@ impl Dictation {
                 else { progress.map(|s| s.phase.as_str()).unwrap_or(if installed { "ready" } else { "missing" }) };
             json!({"id":e.id,"languages":e.languages,"grades":e.grades,
                 "speed":e.seconds_per30s.map(|n| if n<=2.0 {"fast"} else if n<=5.0 {"medium"} else {"slow"}),
-                "totalBytes":e.total_bytes,"downloadedBytes":progress.map(|s|s.downloaded_bytes).unwrap_or(if installed {e.total_bytes} else {0}),
+                "totalBytes":e.total_bytes,"downloadedBytes":progress.map(|s|s.downloaded_bytes).unwrap_or(if installed {e.total_bytes}
+                    else {model::partial_bytes(&self.model_directory(e), &model::file(e))}),
                 "minimumMemoryBytes":e.minimum_memory_bytes,"phase":phase,
                 "active":settings["activeModel"].as_str()==Some(&e.id),"recommended":recommended.as_ref()==Some(&e.id)})
         }).collect()))
@@ -140,19 +141,21 @@ impl Dictation {
         if !fits_memory(memory.total_memory(), item.minimum_memory_bytes) {
             return Err("unsupported".into());
         }
+        self.discard_stale_partials();
         std::fs::create_dir_all(&directory).map_err(|_| "storage")?;
+        let resumed = model::partial_bytes(&directory, &model::file(&item));
         let disks = sysinfo::Disks::new_with_refreshed_list();
         let disk = disks
             .iter()
             .filter(|d| directory.starts_with(d.mount_point()))
             .max_by_key(|d| d.mount_point().components().count())
             .ok_or("storage")?;
-        if disk.available_space() < item.total_bytes + 512 * 1024 * 1024 {
+        if disk.available_space() < item.total_bytes - resumed + 512 * 1024 * 1024 {
             return Err("storage".into());
         }
         let status = Status {
             phase: "downloading".into(),
-            downloaded_bytes: 0,
+            downloaded_bytes: resumed,
             total_bytes: item.total_bytes,
             enabled: false,
             error: None,
@@ -172,6 +175,9 @@ impl Dictation {
                 inner.status = status.clone();
             }
         }
+        // A relaunch continues what the person started (see `resume_requested`).
+        std::fs::write(directory.join(model::REQUESTED), if activate { "activate" } else { "" })
+            .map_err(|_| "storage")?;
         let owner = self.clone();
         std::thread::spawn(move || {
             let update = |phase: &str, bytes: u64, error: Option<String>| {
@@ -187,12 +193,24 @@ impl Dictation {
                 }
             };
             let result = (|| {
-                model::install_entry(&directory, &item, |bytes| {
-                    update("downloading", bytes, None)
-                })?;
+                // A dropped connection keeps its bytes; reconnect a few times
+                // before asking the person to retry.
+                let mut attempt = 0;
+                loop {
+                    match model::install_entry(&directory, &item, |bytes| {
+                        update("downloading", bytes, None)
+                    }) {
+                        Err(error) if error == "download" && attempt < 3 => {
+                            attempt += 1;
+                            std::thread::sleep(std::time::Duration::from_secs(5 * attempt));
+                        }
+                        other => break other?,
+                    }
+                }
                 update("checking", item.total_bytes, None);
                 owner.library("modelPin", &json!({"id":item.id,"descriptor":item}))?;
                 std::fs::write(directory.join("installed"), b"1").map_err(|_| "storage")?;
+                let _ = std::fs::remove_file(directory.join(model::REQUESTED));
                 // A valid refresh may withdraw this entry while its requested
                 // download is running. Keep its descriptor once it is installed.
                 {
@@ -207,7 +225,8 @@ impl Dictation {
                 Ok::<(), String>(())
             })();
             if let Err(error) = result {
-                update("error", 0, Some(error));
+                let kept = model::partial_bytes(&directory, &model::file(&item));
+                update("error", kept, Some(error));
             } else {
                 let mut inner = owner.inner.lock().unwrap();
                 if let Some(row) = inner.downloads.get_mut(&item.id) {

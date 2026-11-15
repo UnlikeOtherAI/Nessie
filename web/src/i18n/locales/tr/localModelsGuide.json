@@ -212,7 +212,8 @@
       "Kayıt yapmak veya kayıtlı metni kopyalamak için dikte ve geçmişi açın. Telefonda klavye kurulumunu izleyin. Apple cihazlarında geçmiş, iCloud kullanılabiliyorsa eşitlenir; uygulama durumunu gösterir. Silmeler de eşitlenir. Ses hiçbir zaman eşitlenmez.",
       "Bilgisayarda, Ses bölümünden dikte penceresini açın. Geçmişte arama yapın ve kopyalamak için bir metne tıklayın. Kısayolu, geçmişin saklanmasını veya diğer uygulamalarla paylaşımı değiştirmek için kenar çubuğundaki ayarları açın.",
       "iOS’ta Ayarlar → Genel → Klavye → Klavyeler bölümünden Nessie Dictation’ı ekleyin ve yerel metin aktarımı için tam erişime izin verin. Nessie’de kayıt yapın, geri dönün ve geçmiş kapalı olsa bile iki dakika içinde metne dokunun. Hiçbir şey otomatik kopyalanmaz. Tam erişim olmadan yazabilirsiniz; parola alanları Apple klavyesini kullanır.",
-      "Her seferinde Nessie’yi yeniden açmadan dikte etmek için klavye kurulumunda mikrofonu beş dakikalığına etkinleştirin ve metin alanına dönün. Klavyeden kaydedin, bitirin ve iptal edin. Mikrofonu her iki ekrandan da kapatabilirsiniz. Dikteler arasındaki ses atılır; süre dolması, kesintiler ve ekranın kilitlenmesi mikrofonu durdurur."
+      "Her seferinde Nessie’yi yeniden açmadan dikte etmek için klavye kurulumunda mikrofonu beş dakikalığına etkinleştirin ve metin alanına dönün. Klavyeden kaydedin, bitirin ve iptal edin. Mikrofonu her iki ekrandan da kapatabilirsiniz. Dikteler arasındaki ses atılır; süre dolması, kesintiler ve ekranın kilitlenmesi mikrofonu durdurur.",
+      "Bağlantı koparsa veya uygulama kapanırsa, model indirmesi Nessie yeniden açıldığında kaldığı yerden devam eder. Tamamlanan dosyalar kullanılmadan önce doğrulanır."
     ]
   },
   "article": {

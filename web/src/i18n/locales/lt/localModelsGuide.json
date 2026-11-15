@@ -212,7 +212,8 @@
       "Atverkite diktavimą ir istoriją, kad įrašytumėte arba nukopijuotumėte išsaugotą tekstą. Telefone vadovaukitės klaviatūros nustatymu. Apple įrenginiuose istorija sinchronizuojama per iCloud, kai jis pasiekiamas; programėlė rodo būseną. Ištrynimai taip pat sinchronizuojami. Garsas niekada nesinchronizuojamas.",
       "Kompiuteryje atverkite diktavimo langą iš skilties Balsas ir garsas. Ieškokite istorijoje ir spustelėkite transkripciją, kad ją nukopijuotumėte. Šoninės juostos nustatymuose galite pakeisti spartųjį klavišą, istorijos saugojimą ar bendrinimą su kitomis programomis.",
       "„iOS“ pridėkite „Nessie Dictation“ per Nustatymai → Bendrieji → Klaviatūra → Klaviatūros ir leiskite visą prieigą vietiniam teksto perdavimui. Įrašykite „Nessie“, grįžkite ir per dvi minutes palieskite tekstą, net jei istorija išjungta. Niekas nekopijuojama automatiškai. Rašymas veikia be visos prieigos; slaptažodžių laukai naudoja „Apple“ klaviatūrą.",
-      "Norėdami diktuoti neatverdami Nessie kaskart, klaviatūros sąrankoje įjunkite mikrofoną penkioms minutėms ir grįžkite į teksto lauką. Įrašykite, užbaikite ir atšaukite klaviatūroje. Mikrofoną išjunkite bet kuriame ekrane. Garsas tarp diktavimų atmetamas; pasibaigęs laikas, pertrūkiai ir ekrano užrakinimas sustabdo mikrofoną."
+      "Norėdami diktuoti neatverdami Nessie kaskart, klaviatūros sąrankoje įjunkite mikrofoną penkioms minutėms ir grįžkite į teksto lauką. Įrašykite, užbaikite ir atšaukite klaviatūroje. Mikrofoną išjunkite bet kuriame ekrane. Garsas tarp diktavimų atmetamas; pasibaigęs laikas, pertrūkiai ir ekrano užrakinimas sustabdo mikrofoną.",
+      "Jei ryšys nutrūksta arba programa uždaroma, modelio atsisiuntimas tęsiamas nuo tos vietos, kur sustojo, kai Nessie vėl atidaroma. Užbaigti failai patikrinami prieš naudojimą."
     ]
   },
   "article": {

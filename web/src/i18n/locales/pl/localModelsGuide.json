@@ -212,7 +212,8 @@
       "Otwórz dyktowanie i historię, aby nagrywać lub kopiować zapisany tekst. Na telefonie postępuj zgodnie z konfiguracją klawiatury. Na urządzeniach Apple historia synchronizuje się przez iCloud, gdy jest dostępny; aplikacja pokazuje stan. Usunięcia również się synchronizują. Dźwięk nigdy nie jest synchronizowany.",
       "Na komputerze otwórz okno dyktowania z karty Głos i dźwięk. Przeszukaj historię i kliknij transkrypcję, aby ją skopiować. W ustawieniach na pasku bocznym możesz zmienić skrót, zapisywanie historii lub udostępnianie innym aplikacjom.",
       "Na iOS dodaj Nessie Dictation w Ustawienia → Ogólne → Klawiatura → Klawiatury i zezwól na pełny dostęp do lokalnego przesyłania tekstu. Nagraj w Nessie, wróć i stuknij tekst w ciągu dwóch minut, także przy wyłączonej historii. Nic nie jest kopiowane automatycznie. Pisanie działa bez pełnego dostępu; pola haseł używają klawiatury Apple.",
-      "Aby dyktować bez ponownego otwierania Nessie, w konfiguracji klawiatury włącz mikrofon na pięć minut i wróć do pola tekstowego. Nagrywaj, kończ i anuluj na klawiaturze. Mikrofon można wyłączyć na obu ekranach. Dźwięk między dyktowaniami jest odrzucany; upływ czasu, przerwanie i blokada ekranu zatrzymują mikrofon."
+      "Aby dyktować bez ponownego otwierania Nessie, w konfiguracji klawiatury włącz mikrofon na pięć minut i wróć do pola tekstowego. Nagrywaj, kończ i anuluj na klawiaturze. Mikrofon można wyłączyć na obu ekranach. Dźwięk między dyktowaniami jest odrzucany; upływ czasu, przerwanie i blokada ekranu zatrzymują mikrofon.",
+      "Jeśli połączenie zostanie przerwane lub aplikacja się zamknie, pobieranie modelu będzie kontynuowane od miejsca, w którym się zatrzymało, gdy Nessie znów będzie otwarty. Ukończone pliki są sprawdzane przed użyciem."
     ]
   },
   "article": {
