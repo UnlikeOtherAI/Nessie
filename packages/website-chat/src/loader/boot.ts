@@ -1,5 +1,5 @@
 import type { WebsiteChatPublicConfig } from '@nessie/schemas'
-import type { WebsiteChatHandle, WebsiteChatTransport } from '../index.js'
+import type { WebsiteChatHandle, WebsiteChatI18n, WebsiteChatTransport } from '../index.js'
 
 /*
  * What `chat.js` does once, with the page's globals passed in so the guard
@@ -10,9 +10,11 @@ import type { WebsiteChatHandle, WebsiteChatTransport } from '../index.js'
  * line — never an alert, never a broken bubble.
  */
 
-export type NessieChatGlobal = { open(): void; close(): void; destroy(): void }
+export type NessieChatGlobal = {
+  open(): void; close(): void; destroy(): void; setI18n(adapter: WebsiteChatI18n): void
+}
 
-export type LoaderScope = { NessieChat?: NessieChatGlobal }
+export type LoaderScope = { NessieChat?: NessieChatGlobal; NessieChatI18n?: WebsiteChatI18n }
 
 export type LoaderScript = { src: string; key: string | undefined }
 
@@ -70,6 +72,10 @@ export const bootLoader = async (deps: LoaderDeps): Promise<NessieChatGlobal | n
   const api: NessieChatGlobal = {
     open: () => handle?.open(),
     close: () => handle?.close(),
+    setI18n: (adapter) => {
+      deps.scope.NessieChatI18n = adapter
+      handle?.setI18n(adapter)
+    },
     destroy: () => {
       destroyed = true
       handle?.destroy()
@@ -84,6 +90,7 @@ export const bootLoader = async (deps: LoaderDeps): Promise<NessieChatGlobal | n
     // Destroyed while the config was on its way: nothing mounts after the page let go.
     if (destroyed) return null
     handle = deps.mount(config, transport)
+    if (deps.scope.NessieChatI18n) handle.setI18n(deps.scope.NessieChatI18n)
     return api
   } catch (detail) {
     delete deps.scope.NessieChat

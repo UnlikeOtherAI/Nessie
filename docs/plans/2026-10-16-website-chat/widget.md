@@ -56,7 +56,7 @@ export const createDemoTransport: (input?: { script?: DemoScript; replyDelayMs?:
 The loader (`src/loader.ts`) reads `data-key` from `document.currentScript`,
 takes the API origin from its own `src`, refuses to mount twice, fetches
 the config, mounts with `placement: 'viewport'`, and exposes
-`window.NessieChat = { open, close, destroy }`. A config the API refuses
+`window.NessieChat = { open, close, setI18n, destroy }`. A config the API refuses
 (unknown key, origin not allowed) mounts nothing and logs one
 `console.info` line naming the reason, so the person installing it sees
 why — never an alert, never a broken bubble.
@@ -168,18 +168,57 @@ tied to their fields with `aria-describedby`.
 
 ## Words
 
-The widget's own words live in `src/words.ts`, one table per language
-(`en-GB` source, `en-US`, `cs`, `de`, `fr`, `it`, `es`), chosen by
-`appearance.language`, or by `navigator.languages` when `auto`, falling
-back to `en-GB`. The team's own words — label, title and consent — come from
-the config and are never translated. The authored welcome stays unchanged in
-admin; when the selected team's translation policy is enabled, the server
-returns its cached translation for the visitor's primary browser locale.
-Buttons and hints still follow the widget's own UI-language setting. A test
-asserts every key exists in every language. The headless browser shot fixture
-also mounts the widget through `createApiTransport` with `fr-CA` first in
-`navigator.languages`, verifies the requested locale and translated welcome,
-and captures the 390 px and 1280 px layouts.
+The same resolver handles the live widget and the admin preview. Its built-in
+words remain in `src/words.ts` (en-GB, en-US, cs, de, fr, it, es). With automatic
+language it uses an explicit mount language or website adapter locale, then
+`document.documentElement.lang`, then browser preferences. A configured fixed
+language takes precedence over the adapter and page. Locale parsing uses BCP 47
+canonicalisation, never interpretation of message content.
+
+**Admin → Client tools → Channels → a website chat → Languages and translations**
+is the home and doorway. The owner chooses **In Nessie** or **On my website**.
+The former stores translations by locale in `appearance.localization`; the
+latter stores a key for each text slot. Both cover button text, heading, welcome,
+consent, field labels, placeholder, status, validation and recovery messages.
+The AI disclosure stays mandatory and uses the built-in catalogue. Additional
+locales can be entered by tag (up to 30 saved locales); unsupported built-in
+languages use the configured fallback. Text limits match their original slots.
+
+Nessie text resolves region → base language → configured fallback → original
+content/built-in words. Blank editor fields remove an override. In website mode,
+a valid host translation takes precedence; unavailable keys, blank results,
+key echoes, exceptions and oversized values retain Nessie text. Everything is
+rendered as text, never as HTML. No i18n library is detected or injected.
+
+The host supplies `window.NessieChatI18n = { locale, translate(key, locale, values) }`
+before the async script, or calls `window.NessieChat.setI18n(adapter)` after its
+catalogue loads. The loader retains an adapter supplied while config is loading.
+A website language switch calls `setI18n` again; an HTML `lang` change is also
+observed. Framework imports stay on the website. The editor's connection example
+uses i18next `exists`, `t` and `languageChanged`; Vue I18n, FormatJS and server
+catalogues can implement the same synchronous plain-text function. Async
+catalogues load first, then call `setI18n`. Pass `values` to the library’s
+interpolator: the joining-person message carries the `{name}` placeholder.
+The browser imports only the schema package’s pure `website-chat-locales`
+subpath; validation and unrelated server schemas stay out of `chat.js`. The preview selects a language and
+shows Nessie text; website keys are verified on the installed site.
+
+Changing language preserves the open panel, conversation, entered name/email
+and message draft. A different displayed consent sentence clears its checkbox.
+Submission sends both the displayed sentence and original `consentSourceText`.
+The server refuses changed source terms and, for Nessie translations, any text
+that differs from the saved locale/fallback translation. Website-managed consent
+requires explicit website mode and a consent key; its displayed text is recorded
+as supplied by that owner-controlled catalogue. The server does not authenticate
+that third-party catalogue's wording. A remembered agreement only ticks a box
+beside the same displayed words.
+
+Existing widgets without `localization` retain the team's automatic welcome
+translation policy. The public transport requests the page locale before the
+browser locale. Explicit localization settings replace this automatic welcome
+translation, avoiding two independent owners for the same text.
+
+Local verification is in [website chat translations](../../testing/website-chat-translations.md).
 
 ## Memory in the browser
 

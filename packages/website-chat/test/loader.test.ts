@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { WebsiteChatPublicConfig } from '@nessie/schemas'
-import type { WebsiteChatHandle, WebsiteChatTransport } from '../src/index.js'
+import type { WebsiteChatHandle, WebsiteChatI18n, WebsiteChatTransport } from '../src/index.js'
 import { bootLoader, refusalLine, type LoaderDeps, type LoaderScope } from '../src/loader/boot.js'
 import { DEMO_CONFIG } from '../src/transport/demo.js'
 
@@ -16,6 +16,7 @@ const transportAnswering = (config: Promise<WebsiteChatPublicConfig>): WebsiteCh
 })
 
 const fakeDeps = (scope: LoaderScope, config = Promise.resolve(DEMO_CONFIG)) => {
+  const adapters: WebsiteChatI18n[] = []
   const lines: string[] = []
   const origins: string[] = []
   const handles: { opened: number; closed: number; destroyed: number }[] = []
@@ -33,13 +34,14 @@ const fakeDeps = (scope: LoaderScope, config = Promise.resolve(DEMO_CONFIG)) => 
         open: () => { counts.opened += 1 },
         close: () => { counts.closed += 1 },
         update: () => {},
+        setI18n: (adapter) => { adapters.push(adapter) },
         show: () => {},
         destroy: () => { counts.destroyed += 1 },
       }
     },
     info: (line) => lines.push(line),
   }
-  return { deps, lines, origins, handles }
+  return { deps, lines, origins, handles, adapters }
 }
 
 describe('the loader', () => {
@@ -106,4 +108,22 @@ describe('the loader', () => {
     assert.match(lines[0] ?? '', /data-key/)
     assert.equal(scope.NessieChat, undefined)
   })
+})
+
+it('retains a website adapter arriving before mount and refreshes it after catalogue loading', async () => {
+  const scope: LoaderScope = {}
+  let answer!: (config: WebsiteChatPublicConfig) => void
+  const pending = new Promise<WebsiteChatPublicConfig>((resolve) => { answer = resolve })
+  const fixture = fakeDeps(scope, pending)
+  const booting = bootLoader(fixture.deps)
+  const early = { locale: 'cs', translate: () => 'První překlad' }
+  scope.NessieChat!.setI18n(early)
+  answer(DEMO_CONFIG)
+  const api = await booting
+  assert.deepEqual(fixture.adapters, [early])
+  const loaded = { locale: 'de', translate: () => 'Geladene Übersetzung' }
+  api!.setI18n(loaded)
+  assert.deepEqual(fixture.adapters, [early, loaded])
+  assert.equal(scope.NessieChatI18n, loaded)
+  api!.destroy()
 })

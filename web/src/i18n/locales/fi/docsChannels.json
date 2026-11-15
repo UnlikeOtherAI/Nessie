@@ -27,6 +27,7 @@
       "Mene kohtaan <strong>Kanavat</strong>, paina <strong>Lisää kanava</strong> ja valitse <strong>Lisää verkkosivun chat</strong>.",
       "Anna sille <strong>Nimi</strong>, lisää verkkosivusi halutessasi ja paina <strong>Luo</strong>. Suunnittelusivu avautuu elävällä esikatselulla.",
       "Kohdassa <strong>Tee siitä oma</strong> valitse väri, kuvake, kulma, painikkeen teksti ja tervetulotoivotus.",
+      "Avaa <strong>Kielet ja käännökset</strong>. Valitse <strong>Nessiessä</strong>, jos haluat syöttää käännökset kielittäin, myös lomakkeen kenttien nimet ja viestit, tai <strong>Omalla verkkosivustollani</strong>, jos haluat yhdistää nykyiset käännösavaimet. Yhdistämisesimerkki kertoo kehittäjälle, miten sivuston käännöstoiminto liitetään. Automaattinen kieli seuraa ensin sivua ja sitten selainta; puuttuvat käännökset käyttävät varakieltä tai valmista tekstiä.",
       "Kohdassa <strong>Ennen kirjoittamista</strong> päätä, kysytäänkö nimeä ja sähköpostia ja pitääkö kävijöiden hyväksyä ehtosi.",
       "Kohdassa <strong>Kuka vastaa</strong> lisää vastaajat ja kohdassa <strong>Vastaa näistä kansioista</strong> Dokumentit-kansiot, joista agentti saa vastata. Ilman kansiota jokainen chat menee tiimillesi.",
       "Kohdassa <strong>Pidä turvassa</strong> lisää sivustosi kohtaan <strong>Sallitut verkkosivustot</strong> ja aseta, kuinka monta automaattista vastausta päivässä se saa lähettää.",

@@ -17,6 +17,7 @@ import type { WebsiteChatTransport } from '../index.js'
 export type WidgetFetch = (input: string, init?: RequestInit) => Promise<Response>
 
 const browserPrimaryLanguage = (): string | null => {
+  if (typeof document !== 'undefined' && document.documentElement.lang) return document.documentElement.lang
   if (typeof navigator === 'undefined') return null
   return navigator.languages?.[0] || navigator.language || null
 }

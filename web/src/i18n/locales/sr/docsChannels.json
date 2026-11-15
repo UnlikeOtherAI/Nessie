@@ -27,6 +27,7 @@
       "Idite na <strong>Kanali</strong>, pritisnite <strong>Dodaj kanal</strong> i izaberite <strong>Dodaj razgovor na sajtu</strong>.",
       "Dajte mu <strong>Naziv</strong>, dodajte adresu svog sajta ako želite, i pritisnite <strong>Napravi</strong>. Otvara se stranica za dizajn sa živim pregledom.",
       "Pod <strong>Prilagodite ga</strong>, izaberite boju, ikonicu, ugao, tekst dugmeta i poruku dobrodošlice.",
+      "Otvorite <strong>Jezici i prevodi</strong>. Izaberite <strong>U Nessie</strong> za unos prevoda za svaki jezik, uključujući oznake i poruke obrasca, ili <strong>Na mom sajtu</strong> za povezivanje postojećih ključeva prevoda. Primer povezivanja objašnjava programeru kako da poveže prevodilac sajta. Automatski jezik prvo prati stranicu, zatim pregledač; prevodi koji nedostaju koriste rezervni jezik ili ugrađeni tekst.",
       "Pod <strong>Pre nego što napišu</strong>, odlučite da li da tražite ime i imejl, i da li posetioci moraju da prihvate vaše uslove.",
       "Pod <strong>Ko odgovara</strong>, dodajte osobe koje odgovaraju i, pod <strong>Odgovara iz ovih fascikli</strong>, fascikle iz Dokumenata iz kojih agent sme da odgovara. Bez fascikle, svaki razgovor ide vašem timu.",
       "Pod <strong>Držite ga bezbednim</strong>, dodajte svoj sajt pod <strong>Dozvoljeni sajtovi</strong> i podesite koliko automatskih odgovora dnevno sme da pošalje.",

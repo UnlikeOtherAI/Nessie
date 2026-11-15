@@ -27,6 +27,7 @@
       "Prejdite na <strong>Kanály</strong>, stlačte <strong>Pridať kanál</strong> a vyberte <strong>Pridať chat na webe</strong>.",
       "Dajte mu <strong>Názov</strong>, ak chcete, pridajte svoju webovú stránku a stlačte <strong>Vytvoriť</strong>. Otvorí sa stránka návrhu so živým náhľadom.",
       "V časti <strong>Urobte si ho vlastný</strong> vyberte farbu, ikonu, roh, text tlačidla a uvítaciu správu.",
+      "Otvorte <strong>Jazyky a preklady</strong>. Vyberte <strong>V Nessie</strong> a vyplňte preklady pre jednotlivé jazyky vrátane popisov formulára a hlásení alebo <strong>Na mojom webe</strong> a priraďte existujúce prekladové kľúče. Príklad pripojenia vysvetľuje vývojárovi, ako pripojiť prekladač webu. Automatický jazyk sa riadi najprv stránkou a potom prehliadačom; chýbajúce preklady použijú náhradný jazyk alebo vstavaný text.",
       "V časti <strong>Predtým, než napíšu</strong> rozhodnite, či sa má pýtať meno a e-mail a či musia návštevníci súhlasiť s vašimi podmienkami.",
       "V časti <strong>Kto odpovedá</strong> pridajte ľudí, ktorí odpovedajú, a pod <strong>Odpovedá z týchto priečinkov</strong> priečinky Dokumentov, z ktorých môže agent odpovedať. Bez priečinka ide každý chat k vášmu tímu.",
       "V časti <strong>Chráňte to</strong> pridajte svoju stránku pod <strong>Povolené webové stránky</strong> a nastavte, koľko automatických odpovedí za deň smie poslať.",

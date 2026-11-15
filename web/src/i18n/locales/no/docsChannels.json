@@ -27,6 +27,7 @@
       "Gå til <strong>Kanaler</strong>, trykk på <strong>Legg til kanal</strong> og velg <strong>Legg til chat på nettsiden</strong>.",
       "Gi den et <strong>Navn</strong>, legg til nettsiden din hvis du vil, og trykk på <strong>Opprett</strong>. Designsiden åpnes med en levende forhåndsvisning.",
       "Under <strong>Gjør den til din</strong> velger du farge, ikon, hjørne, tekst på knappen og velkomstmelding.",
+      "Åpne <strong>Språk og oversettelser</strong>. Velg <strong>I Nessie</strong> for å skrive oversettelser for hvert språk, inkludert feltnavn og meldinger i skjemaet, eller <strong>På nettstedet mitt</strong> for å koble eksisterende oversettelsesnøkler. Tilkoblingseksemplet forklarer utvikleren hvordan nettstedets oversetter kobles til. Automatisk språk følger først siden, deretter nettleseren; manglende oversettelser bruker reservespråket eller innebygd tekst.",
       "Under <strong>Før de skriver</strong> bestemmer du om du vil be om navn og e-post, og om besøkende må godta vilkårene dine.",
       "Under <strong>Hvem svarer</strong> legger du til personene som svarer, og under <strong>Svarer fra disse mappene</strong> de mappene i Dokumenter agenten kan svare fra. Uten en mappe går hver chat til teamet ditt.",
       "Under <strong>Hold den trygg</strong> legger du til nettstedet ditt under <strong>Tillatte nettsteder</strong>, og angir hvor mange automatiske svar den kan sende per dag.",

@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { WebsiteChatLocalizationSchema } from './website-chat-localization.js'
+export * from './website-chat-localization.js'
 
 /*
  * Website chat — the speech bubble a team puts on its own website.
@@ -39,7 +41,7 @@ export const WebsiteChatIconSchema = z.discriminatedUnion('kind', [
 ])
 export type WebsiteChatIcon = z.infer<typeof WebsiteChatIconSchema>
 
-/** The widget's own words follow this; `auto` follows the visitor's browser. */
+/** The widget's words follow this; `auto` follows the website language, then the browser. */
 export const WebsiteChatLanguageSchema = z.enum(['auto', 'en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'])
 export type WebsiteChatLanguage = z.infer<typeof WebsiteChatLanguageSchema>
 
@@ -67,6 +69,8 @@ export const WebsiteChatAppearanceSchema = z.object({
   /** "Powered by Nessie" under the composer. */
   poweredBy: z.boolean().default(true),
   language: WebsiteChatLanguageSchema.default('auto'),
+  /** Optional for existing embeds; explicit settings choose where translations are maintained. */
+  localization: WebsiteChatLocalizationSchema.optional(),
 }).strict()
 export type WebsiteChatAppearance = z.infer<typeof WebsiteChatAppearanceSchema>
 
@@ -287,15 +291,15 @@ export const WebsiteChatStartInputSchema = z.object({
   email: z.string().trim().email().max(254).optional(),
   consentAcceptedAt: z.string().datetime().optional(),
   /**
-   * The sentence the widget showed beside the tick box. The server records
-   * consent with the widget's live sentence, and refuses a start whose
-   * sentence differs from it (`409 CONSENT_CHANGED`), so a stored agreement
-   * is always to words the visitor was shown. Accepted a release before the
-   * widget first sent it, because the API build before that refused it.
+   * The sentence shown beside the checkbox. With consentSourceText, the server
+   * verifies the current original and saved translation (or explicit website
+   * translation ownership), then records these displayed words.
    */
   consentText: z.string().trim().min(1).max(300).optional(),
+  /** Original agreement shown by this config, for stale-source detection alongside the displayed translation. */
+  consentSourceText: z.string().trim().min(1).max(300).optional(),
   pageUrl: z.string().url().max(2048),
-  language: z.string().min(2).max(12),
+  language: z.string().min(2).max(64),
   message: z.string().trim().min(1).max(WEBSITE_CHAT_FIXED_LIMITS.messageMaxChars),
 }).strict()
 export type WebsiteChatStartInput = z.infer<typeof WebsiteChatStartInputSchema>
