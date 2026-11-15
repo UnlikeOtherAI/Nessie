@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Konfiguracja rozliczeń",
+    "text": [
+      "Otwórz Więcej → Administracja → Kredyty i rozliczenia lub skorzystaj z powiadomienia o dostępie. Właściciel organizacji lub administrator rozliczeń wybiera region, sprawdza zwykły plan i konfiguruje płatność."
+    ]
+  },
+  "seats": {
+    "title": "Miejsca i zaproszenia",
+    "text": [
+      "Nowe organizacje oraz organizacje przechodzące z planu bezpłatnego na płatny mają 14 dni bezpłatnych miejsc dla pierwotnych członków. Zaproszenie kolejnej osoby kończy ten okres: przed wysłaniem zaproszenia trzeba opłacić wszystkie miejsca. W płatnym planie dodatkowe miejsce jest opłacane przy zapraszaniu. Przyjęcie zaproszenia nie powoduje kolejnego obciążenia."
+    ]
+  },
+  "credits": {
+    "title": "Użycie przedpłacone",
+    "text": [
+      "Kup kredyty przed użyciem AI, badań lub innych usług rozliczanych według zużycia, finansowanych przez platformę. Zapisana karta ani bezpłatne miejsca nie zapewniają kredytów. Brak kredytów wstrzymuje płatną pracę. Numery telefonów wymagają osobnej płatnej subskrypcji. Własne konta przeglądarkowe i lokalne modele zachowują oddzielne finansowanie."
+    ]
+  },
+  "recovery": {
+    "title": "Przywracanie dostępu",
+    "text": [
+      "Zamknij początkowe okno dialogowe, aby pozostawić przypomnienie pod paskiem ekranu. Administratorzy rozliczeń widzą problem z płatnością i termin naprawy; pozostali członkowie są proszeni o kontakt z administratorem. Po upływie terminu dla miejsc zwykły dostęp jest wstrzymywany przy każdym logowaniu. Naprawa płatności i wylogowanie pozostają dostępne. Dokończ płatność, sprawdź ponownie i powtórz pierwotną czynność."
+    ]
+  }
+}

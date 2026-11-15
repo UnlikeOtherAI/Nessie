@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Konfigurimi i faturimit",
+    "text": [
+      "Hapni Më shumë → Administrim → Kredite dhe faturim ose ndiqni njoftimin e qasjes. Një pronar i organizatës ose administrator faturimi zgjedh rajonin, shqyrton planin e rregullt dhe konfiguron pagesën."
+    ]
+  },
+  "seats": {
+    "title": "Vende dhe ftesa",
+    "text": [
+      "Organizatat e reja dhe ato që kalojnë nga falas në plan me pagesë marrin 14 ditë vende falas për anëtarët fillestarë. Ftesa për një person të ri e përfundon këtë periudhë: të gjitha vendet duhet të paguhen para dërgimit të ftesës. Në një plan me pagesë, vendi shtesë paguhet gjatë ftesës. Pranimi nuk sjell një pagesë tjetër."
+    ]
+  },
+  "credits": {
+    "title": "Përdorimi i parapaguar",
+    "text": [
+      "Blini kredite para përdorimit të IA-së, kërkimit ose shërbimeve të tjera sipas konsumit që financohen nga platforma. Një kartë e ruajtur ose vendet falas nuk japin kredite. Kur kreditë mbarojnë, puna me pagesë ndalet. Numrat e telefonit kërkojnë abonimin e tyre me pagesë. Llogaritë tuaja të shfletuesit dhe modelet lokale ruajnë financimin e veçantë."
+    ]
+  },
+  "recovery": {
+    "title": "Rikthimi i qasjes",
+    "text": [
+      "Mbyllni dialogun fillestar që të mbetet një kujtesë poshtë shiritit të ekranit. Administratorët e faturimit shohin problemin e pagesës dhe afatin; anëtarëve të tjerë u kërkohet të kontaktojnë administratorin. Pas afatit për vendet, qasja e zakonshme ndalet në çdo hyrje. Rregullimi i pagesës dhe dalja nga llogaria mbeten të mundshme. Përfundoni pagesën, kontrolloni përsëri dhe përsëritni veprimin fillestar."
+    ]
+  }
+}

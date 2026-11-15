@@ -216,6 +216,11 @@
       "navLabel": "Scarica",
       "title": "Scarica Nessie",
       "summary": "L’app Nessie per Mac e Windows, e Nessie Computer, che permette ai tuoi agenti di lavorare su un computer a tua scelta."
+    },
+    "billingGuide": {
+      "navLabel": "Crediti e fatturazione",
+      "title": "Crediti e fatturazione",
+      "summary": "Configura i pagamenti, invita persone e ripristina l’accesso."
     }
   }
 }

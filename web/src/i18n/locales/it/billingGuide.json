@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Configurare la fatturazione",
+    "text": [
+      "Apri Altro → Amministrazione → Crediti e fatturazione o segui l’avviso di accesso. Un proprietario dell’organizzazione o amministratore della fatturazione sceglie la regione, verifica il piano normale e configura il pagamento."
+    ]
+  },
+  "seats": {
+    "title": "Posti e inviti",
+    "text": [
+      "Le nuove organizzazioni e quelle che passano dal piano gratuito a quello a pagamento hanno 14 giorni di posti gratuiti per i membri originali. Invitare un’altra persona termina questo periodo: tutti i posti devono essere pagati prima di inviare l’invito. Su un piano a pagamento, il posto aggiuntivo viene addebitato all’invito. L’accettazione non comporta un secondo addebito."
+    ]
+  },
+  "credits": {
+    "title": "Utilizzo prepagato",
+    "text": [
+      "Acquista crediti prima di usare IA, ricerca o altri consumi finanziati dalla piattaforma. Una carta salvata o un periodo di posti gratuiti non forniscono crediti. Senza crediti il lavoro a pagamento si interrompe. I numeri di telefono richiedono un abbonamento a pagamento separato. I tuoi account browser e modelli locali mantengono il proprio finanziamento."
+    ]
+  },
+  "recovery": {
+    "title": "Ripristinare l’accesso",
+    "text": [
+      "Chiudi la finestra iniziale per mantenere un promemoria sotto la barra dello schermo. Gli amministratori della fatturazione vedono il problema di pagamento e la scadenza; gli altri membri sono invitati a contattare il proprio amministratore. Dopo la scadenza dei posti, l’accesso normale si interrompe a ogni login. Il recupero del pagamento e la disconnessione restano disponibili. Completa il pagamento, verifica di nuovo e riprova l’azione originale."
+    ]
+  }
+}

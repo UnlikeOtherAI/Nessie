@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Facturering instellen",
+    "text": [
+      "Open Meer → Beheer → Tegoed en facturering of volg de toegangsmelding. Een organisatie-eigenaar of factureringsbeheerder kiest de regio, controleert het reguliere abonnement en stelt de betaling in."
+    ]
+  },
+  "seats": {
+    "title": "Plaatsen en uitnodigingen",
+    "text": [
+      "Nieuwe organisaties en organisaties die van gratis naar betaald overstappen, krijgen 14 dagen gratis plaatsen voor hun oorspronkelijke leden. Iemand extra uitnodigen beëindigt die periode: alle plaatsen moeten betaald zijn voordat de uitnodiging wordt verzonden. Bij een betaald abonnement wordt de extra plaats bij het uitnodigen betaald. Accepteren leidt niet tot een tweede betaling."
+    ]
+  },
+  "credits": {
+    "title": "Vooraf betaald gebruik",
+    "text": [
+      "Koop tegoed voordat u door het platform betaalde AI, onderzoek of andere verbruiksdiensten gebruikt. Een opgeslagen kaart of gratis plaatsen leveren geen tegoed op. Zonder tegoed pauzeert betaald werk. Telefoonnummers vereisen een eigen betaald abonnement. Uw eigen browseraccounts en lokale modellen behouden hun afzonderlijke financiering."
+    ]
+  },
+  "recovery": {
+    "title": "Toegang herstellen",
+    "text": [
+      "Sluit het eerste dialoogvenster om een herinnering onder de schermbalk te houden. Factureringsbeheerders zien het betalingsprobleem en de hersteltermijn; andere leden worden naar hun beheerder verwezen. Na de termijn voor plaatsen wordt de normale toegang bij elke aanmelding gepauzeerd. Betalingsherstel en afmelden blijven beschikbaar. Voltooi de betaling, controleer opnieuw en probeer uw oorspronkelijke actie nogmaals."
+    ]
+  }
+}

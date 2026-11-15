@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Nastavitev obračunavanja",
+    "text": [
+      "Odprite Več → Upravljanje → Dobroimetje in obračunavanje ali sledite obvestilu o dostopu. Lastnik organizacije ali skrbnik obračunavanja izbere regijo, pregleda redni paket in nastavi plačilo."
+    ]
+  },
+  "seats": {
+    "title": "Mesta in povabila",
+    "text": [
+      "Nove organizacije in organizacije, ki preidejo z brezplačnega na plačljivi paket, dobijo 14 dni brezplačnih mest za prvotne člane. Povabilo nove osebe konča to obdobje: pred pošiljanjem povabila morajo biti plačana vsa mesta. Pri plačljivem paketu se dodatno mesto plača ob povabilu. Sprejetje ne povzroči ponovnega plačila."
+    ]
+  },
+  "credits": {
+    "title": "Predplačniška uporaba",
+    "text": [
+      "Pred uporabo umetne inteligence, raziskovanja ali drugih storitev po porabi, ki jih financira platforma, kupite dobroimetje. Shranjena kartica ali brezplačna mesta ne zagotavljajo dobroimetja. Ko ga zmanjka, se plačljivo delo ustavi. Telefonske številke potrebujejo svojo plačljivo naročnino. Vaši brskalniški računi in lokalni modeli ohranijo ločeno financiranje."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovitev dostopa",
+    "text": [
+      "Zaprite začetno pogovorno okno, da pod zaslonsko vrstico ostane opomnik. Skrbniki obračunavanja vidijo težavo s plačilom in rok; druge člane pozovemo, naj se obrnejo na skrbnika. Po roku za mesta se običajni dostop ustavi ob vsaki prijavi. Ureditev plačila in odjava ostaneta na voljo. Dokončajte plačilo, znova preverite stanje in ponovite prvotno dejanje."
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Atsiskaitymo nustatymas",
+    "text": [
+      "Atverkite Daugiau → Administravimas → Kreditai ir atsiskaitymas arba sekite prieigos pranešimą. Organizacijos savininkas arba atsiskaitymo administratorius pasirenka regioną, peržiūri įprastą planą ir nustato mokėjimą."
+    ]
+  },
+  "seats": {
+    "title": "Vietos ir kvietimai",
+    "text": [
+      "Naujos organizacijos ir organizacijos, pereinančios iš nemokamo plano į mokamą, gauna 14 dienų nemokamų vietų pradiniams nariams. Pakvietus kitą asmenį šis laikotarpis baigiasi: visos vietos turi būti apmokėtos prieš išsiunčiant kvietimą. Mokamame plane už papildomą vietą mokama kviečiant. Priėmus kvietimą pakartotinai neapmokestinama."
+    ]
+  },
+  "credits": {
+    "title": "Iš anksto apmokėtas naudojimas",
+    "text": [
+      "Įsigykite kreditų prieš naudodami platformos finansuojamą DI, tyrimus ar kitas pagal naudojimą apmokestinamas paslaugas. Išsaugota kortelė ar nemokamos vietos kreditų nesuteikia. Pasibaigus kreditams mokamas darbas sustabdomas. Telefono numeriams reikia atskiros mokamos prenumeratos. Jūsų naršyklės paskyrų ir vietinių modelių finansavimas lieka atskiras."
+    ]
+  },
+  "recovery": {
+    "title": "Prieigos atkūrimas",
+    "text": [
+      "Uždarykite pradinį dialogą, kad po ekrano juosta liktų priminimas. Atsiskaitymo administratoriai mato mokėjimo problemą ir terminą; kitų narių prašoma kreiptis į administratorių. Pasibaigus vietų terminui įprasta prieiga sustabdoma kaskart prisijungus. Mokėjimo sutvarkymas ir atsijungimas lieka pasiekiami. Užbaikite mokėjimą, patikrinkite dar kartą ir pakartokite pradinį veiksmą."
+    ]
+  }
+}

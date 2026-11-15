@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Billeáil a shocrú",
+    "text": [
+      "Oscail Tuilleadh → Riarachán → Creidmheasanna agus billeáil, nó lean an fógra rochtana. Roghnaíonn úinéir na heagraíochta nó riarthóir billeála an réigiún, seiceálann sé an gnáthphlean agus socraíonn sé an íocaíocht."
+    ]
+  },
+  "seats": {
+    "title": "Suíocháin agus cuirí",
+    "text": [
+      "Faigheann eagraíochtaí nua agus eagraíochtaí a aistríonn ó phlean saor in aisce go plean íoctha 14 lá de shuíocháin saor in aisce dá mbaill bhunaidh. Cuireann cuireadh do dhuine nua deireadh leis an tréimhse sin: caithfear íoc as gach suíochán sula seoltar an cuireadh. Ar phlean íoctha, gearrtar táille an tsuíocháin bhreise tráth an chuiridh. Ní ghearrtar táille eile nuair a ghlactar leis."
+    ]
+  },
+  "credits": {
+    "title": "Úsáid réamhíoctha",
+    "text": [
+      "Ceannaigh creidmheasanna sula n-úsáideann tú IS, taighde nó seirbhísí tomhaltais eile a mhaoiníonn an t-ardán. Ní thugann cárta sábháilte ná suíocháin saor in aisce creidmheasanna duit. Cuirtear obair íoctha ar sos nuair a ídítear na creidmheasanna. Teastaíonn síntiús íoctha ar leith ó uimhreacha gutháin. Coinníonn do chuntais bhrabhsálaí féin agus do mhúnlaí áitiúla a maoiniú ar leith."
+    ]
+  },
+  "recovery": {
+    "title": "Rochtain a athchóiriú",
+    "text": [
+      "Dún an chéad dialóg chun meabhrúchán a choinneáil faoi bharra an scáileáin. Feiceann riarthóirí billeála fadhb na híocaíochta agus an spriocdháta; iarrtar ar bhaill eile dul i dteagmháil lena riarthóir. Tar éis spriocdháta na suíochán, cuirtear gnáthrochtain ar sos ag gach logáil isteach. Bíonn réiteach íocaíochta agus síniú amach ar fáil fós. Críochnaigh an íocaíocht, seiceáil arís agus bain triail eile as an ngníomh bunaidh."
+    ]
+  }
+}

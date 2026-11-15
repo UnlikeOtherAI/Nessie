@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Issettjar tal-kontijiet",
+    "text": [
+      "Iftaħ Aktar → Amministrazzjoni → Krediti u kontijiet, jew segwi l-avviż tal-aċċess. Sid l-organizzazzjoni jew amministratur tal-kontijiet jagħżel ir-reġjun, jirrevedi l-pjan regolari u jissettja l-ħlas."
+    ]
+  },
+  "seats": {
+    "title": "Postijiet u stediniet",
+    "text": [
+      "Organizzazzjonijiet ġodda u dawk li jaqilbu minn pjan bla ħlas għal wieħed bi ħlas jingħataw 14-il jum ta’ postijiet bla ħlas għall-membri oriġinali. Stedina lil persuna ġdida ttemm dan il-perjodu: il-postijiet kollha jridu jitħallsu qabel tintbagħat l-istedina. Fuq pjan bi ħlas, il-post addizzjonali jitħallas meta ssir l-istedina. L-aċċettazzjoni ma twassalx għal ħlas ieħor."
+    ]
+  },
+  "credits": {
+    "title": "Użu mħallas minn qabel",
+    "text": [
+      "Ixtri krediti qabel tuża AI, riċerka jew servizzi oħra skont il-konsum li tiffinanzja l-pjattaforma. Karta ssejvjata jew postijiet bla ħlas ma jipprovdux krediti. Meta jispiċċaw il-krediti, ix-xogħol bi ħlas jieqaf. In-numri tat-telefon jeħtieġu abbonament bi ħlas separat. Il-kontijiet tal-browser tiegħek u l-mudelli lokali jżommu l-finanzjament separat tagħhom."
+    ]
+  },
+  "recovery": {
+    "title": "Restawr tal-aċċess",
+    "text": [
+      "Agħlaq id-djalogu inizjali biex tibqa’ tfakkira taħt l-istrixxa tal-iskrin. L-amministraturi tal-kontijiet jaraw il-problema tal-ħlas u l-iskadenza; il-membri l-oħra jintalbu jikkuntattjaw l-amministratur tagħhom. Wara l-iskadenza tal-postijiet, l-aċċess normali jieqaf kull darba li tidħol. Ir-rimedju tal-ħlas u l-ħruġ mill-kont jibqgħu disponibbli. Imla l-ħlas, iċċekkja mill-ġdid u erġa’ pprova l-azzjoni oriġinali."
+    ]
+  }
+}

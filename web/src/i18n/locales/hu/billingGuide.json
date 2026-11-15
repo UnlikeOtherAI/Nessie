@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Számlázás beállítása",
+    "text": [
+      "Nyissa meg a Továbbiak → Adminisztráció → Kreditek és számlázás oldalt, vagy kövesse a hozzáférési értesítést. A szervezet tulajdonosa vagy számlázási adminisztrátora kiválasztja a régiót, áttekinti a normál csomagot, és beállítja a fizetést."
+    ]
+  },
+  "seats": {
+    "title": "Felhasználói helyek és meghívók",
+    "text": [
+      "Az új szervezetek és az ingyenesről fizetős csomagra váltó szervezetek eredeti tagjai 14 napig ingyenes helyet kapnak. Új személy meghívása lezárja ezt az időszakot: a meghívó elküldése előtt minden helyet ki kell fizetni. Fizetős csomagnál a további hely díját meghíváskor vonjuk le. Az elfogadás nem jár újabb terheléssel."
+    ]
+  },
+  "credits": {
+    "title": "Előre fizetett használat",
+    "text": [
+      "Vásároljon krediteket a platform által finanszírozott MI, kutatás és más fogyasztásalapú szolgáltatások használata előtt. A mentett kártya vagy az ingyenes helyek nem adnak kreditet. A kreditek elfogyásakor a fizetős munka szünetel. A telefonszámokhoz külön fizetős előfizetés szükséges. Saját böngészőfiókjai és helyi modelljei külön finanszírozása megmarad."
+    ]
+  },
+  "recovery": {
+    "title": "Hozzáférés helyreállítása",
+    "text": [
+      "Zárja be az első párbeszédablakot; a képernyősáv alatt emlékeztető marad. A számlázási adminisztrátorok látják a fizetési problémát és a határidőt, a többi tagot az adminisztrátorukhoz irányítjuk. A helyek határideje után a szokásos hozzáférés minden bejelentkezéskor szünetel. A fizetés rendezése és a kijelentkezés elérhető marad. Fizesse ki a tartozást, ellenőrizze újra az állapotot, és ismételje meg az eredeti műveletet."
+    ]
+  }
+}

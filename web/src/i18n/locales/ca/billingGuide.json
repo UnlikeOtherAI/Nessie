@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Configurar la facturació",
+    "text": [
+      "Obre Més → Administració → Crèdits i facturació o segueix l’avís d’accés. Un propietari de l’organització o administrador de facturació tria la regió, revisa el pla normal i configura el pagament."
+    ]
+  },
+  "seats": {
+    "title": "Places i invitacions",
+    "text": [
+      "Les organitzacions noves i les que passen de gratuït a pagament tenen 14 dies de places gratuïtes per als membres originals. Convidar una altra persona acaba aquest període: totes les places s’han de pagar abans d’enviar la invitació. En un pla de pagament, la plaça addicional es cobra en convidar. Acceptar la invitació no genera un altre cobrament."
+    ]
+  },
+  "credits": {
+    "title": "Ús prepagat",
+    "text": [
+      "Compra crèdits abans d’utilitzar IA, recerca o altres consums finançats per la plataforma. Una targeta desada o les places gratuïtes no proporcionen crèdits. Sense crèdits, la feina de pagament s’atura. Els números de telèfon necessiten una subscripció de pagament pròpia. Els teus comptes de navegador i models locals mantenen el finançament separat."
+    ]
+  },
+  "recovery": {
+    "title": "Recuperar l’accés",
+    "text": [
+      "Tanca el diàleg inicial per conservar un recordatori sota la barra de pantalla. Els administradors de facturació veuen el problema de pagament i el termini; els altres membres han de contactar amb l’administrador. Després del termini de les places, l’accés normal s’atura en cada inici de sessió. La regularització del pagament i el tancament de sessió continuen disponibles. Completa el pagament, comprova-ho de nou i repeteix l’acció original."
+    ]
+  }
+}

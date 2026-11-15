@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Sett opp fakturering",
+    "text": [
+      "Åpne Mer → Administrasjon → Kreditter og fakturering, eller følg tilgangsvarselet. En organisasjonseier eller faktureringsadministrator velger region, gjennomgår den vanlige planen og setter opp betalingen."
+    ]
+  },
+  "seats": {
+    "title": "Plasser og invitasjoner",
+    "text": [
+      "Nye organisasjoner og organisasjoner som går fra gratis til betalt, får 14 dager med gratis plasser for de opprinnelige medlemmene. Å invitere en person til avslutter perioden: alle plasser må være betalt før invitasjonen sendes. På en betalt plan belastes den ekstra plassen ved invitasjonen. Godkjenning gir ingen ny belastning."
+    ]
+  },
+  "credits": {
+    "title": "Forhåndsbetalt bruk",
+    "text": [
+      "Kjøp kreditter før du bruker AI, research eller annet forbruk som plattformen betaler for. Et lagret kort eller gratis plasser gir ingen kreditter. Uten kreditter settes betalt arbeid på pause. Telefonnumre krever et eget betalt abonnement. Dine egne nettleserkontoer og lokale modeller beholder sin separate finansiering."
+    ]
+  },
+  "recovery": {
+    "title": "Gjenopprett tilgang",
+    "text": [
+      "Lukk den første dialogen for å beholde en påminnelse under skjermlinjen. Faktureringsadministratorer ser betalingsproblemet og fristen; andre medlemmer blir bedt om å kontakte administratoren. Etter fristen for plasser settes vanlig tilgang på pause ved hver innlogging. Betalingsretting og utlogging er fortsatt tilgjengelig. Fullfør betalingen, sjekk igjen og prøv den opprinnelige handlingen."
+    ]
+  }
+}

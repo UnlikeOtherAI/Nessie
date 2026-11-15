@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Määritä laskutus",
+    "text": [
+      "Avaa Lisää → Hallinta → Krediitit ja laskutus tai seuraa käyttöoikeusilmoitusta. Organisaation omistaja tai laskutuksen ylläpitäjä valitsee alueen, tarkistaa tavallisen paketin ja määrittää maksamisen."
+    ]
+  },
+  "seats": {
+    "title": "Paikat ja kutsut",
+    "text": [
+      "Uudet organisaatiot ja maksuttomasta maksulliseen siirtyvät organisaatiot saavat alkuperäisille jäsenilleen 14 päivää maksuttomia paikkoja. Uuden henkilön kutsuminen päättää jakson: kaikki paikat on maksettava ennen kutsun lähettämistä. Maksullisessa paketissa lisäpaikka veloitetaan kutsuttaessa. Kutsun hyväksyminen ei aiheuta uutta veloitusta."
+    ]
+  },
+  "credits": {
+    "title": "Ennakkoon maksettu käyttö",
+    "text": [
+      "Osta krediittejä ennen alustan rahoittaman tekoälyn, tutkimuksen tai muiden kulutettavien palvelujen käyttöä. Tallennettu kortti tai maksuttomat paikat eivät anna krediittejä. Krediittien loputtua maksullinen työ keskeytyy. Puhelinnumerot vaativat oman maksullisen tilauksensa. Omat selaintilisi ja paikalliset mallisi säilyttävät erillisen rahoituksensa."
+    ]
+  },
+  "recovery": {
+    "title": "Palauta käyttöoikeus",
+    "text": [
+      "Sulje ensimmäinen valintaikkuna, niin muistutus jää näyttöpalkin alle. Laskutuksen ylläpitäjät näkevät maksuongelman ja määräajan; muita jäseniä pyydetään ottamaan yhteyttä ylläpitäjään. Paikkojen määräajan jälkeen tavallinen käyttö keskeytetään jokaisella kirjautumisella. Maksun korjaaminen ja uloskirjautuminen ovat yhä käytettävissä. Suorita maksu, tarkista uudelleen ja toista alkuperäinen toiminto."
+    ]
+  }
+}

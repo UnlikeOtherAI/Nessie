@@ -60,7 +60,7 @@ try {
         await dialog.getByText(state.message, { exact: false }).waitFor()
         assert.equal(await dialog.getByRole('button', { name: 'Open Credits and billing', exact: true }).count(), Number(state.manager))
         if (!state.manager) assert.doesNotMatch(await dialog.innerText(), /card|expired|declined|payment|credits/i)
-        if (!state.allowed) assert.equal(await page.locator('#admin-shell-main').count(), 0)
+        if (!state.allowed) assert.equal(await page.locator('[data-phone-navigation-viewport]').count(), 0)
         await page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}-dialog.png`) })
         await page.keyboard.press('Escape')
         await dialog.waitFor({ state: 'hidden' })
@@ -78,7 +78,7 @@ try {
         unavailable = false; recovered = true
         await dialog.getByRole('button', { name: 'Check again', exact: true }).click()
         await dialog.waitFor({ state: 'hidden' })
-        await page.locator('#admin-shell-main').waitFor()
+        await page.locator('[data-phone-navigation-viewport]').waitFor()
         assert.equal(writes, 0, 'A notice, retry or reload never submits a payment')
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${state.name}: dialog, banner, entry, outage and paid recovery`)

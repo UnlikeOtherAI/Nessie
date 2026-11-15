@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Abrechnung einrichten",
+    "text": [
+      "Öffnen Sie Mehr → Administration → Guthaben und Abrechnung oder folgen Sie dem Zugriffshinweis. Ein Organisationsinhaber oder Abrechnungsadministrator wählt die Region, prüft den regulären Tarif und richtet die Zahlung ein."
+    ]
+  },
+  "seats": {
+    "title": "Plätze und Einladungen",
+    "text": [
+      "Neue Organisationen und Organisationen, die von kostenlos auf bezahlt wechseln, erhalten 14 Tage kostenlose Plätze für ihre ursprünglichen Mitglieder. Eine weitere Person einzuladen beendet diese Frist: Vor dem Versand müssen alle Plätze bezahlt sein. Bei einem bezahlten Tarif wird der zusätzliche Platz bei der Einladung bezahlt. Die Annahme löst keine weitere Zahlung aus."
+    ]
+  },
+  "credits": {
+    "title": "Vorausbezahlte Nutzung",
+    "text": [
+      "Kaufen Sie Guthaben, bevor Sie von der Plattform finanzierte KI, Recherche oder andere Verbrauchsleistungen nutzen. Eine gespeicherte Karte oder kostenlose Plätze enthalten kein Guthaben. Ohne Guthaben pausiert kostenpflichtige Arbeit. Telefonnummern benötigen ein eigenes bezahltes Abonnement. Eigene Browserkonten und lokale Modelle behalten ihre separate Finanzierung."
+    ]
+  },
+  "recovery": {
+    "title": "Zugriff wiederherstellen",
+    "text": [
+      "Nach dem Schließen des ersten Dialogs bleibt eine Erinnerung unter der Bildschirmleiste. Abrechnungsadministratoren sehen das Zahlungsproblem und die Frist; andere Mitglieder sollen ihren Administrator kontaktieren. Nach der Platzfrist pausiert der normale Zugriff bei jeder Anmeldung. Zahlungskorrektur und Abmeldung bleiben verfügbar. Schließen Sie die Zahlung ab, prüfen Sie erneut und wiederholen Sie Ihre ursprüngliche Aktion."
+    ]
+  }
+}

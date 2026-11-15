@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Arvelduse seadistamine",
+    "text": [
+      "Ava Rohkem → Haldus → Krediit ja arveldus või järgi juurdepääsuteadet. Organisatsiooni omanik või arveldushaldur valib piirkonna, vaatab tavalise paketi üle ja seadistab maksmise."
+    ]
+  },
+  "seats": {
+    "title": "Kohad ja kutsed",
+    "text": [
+      "Uued organisatsioonid ning tasuta paketilt tasulisele üle minevad organisatsioonid saavad algsetele liikmetele 14 päevaks tasuta kohad. Uue inimese kutsumine lõpetab selle perioodi: enne kutse saatmist peavad kõik kohad olema tasutud. Tasulises paketis võetakse lisakoha tasu kutsumisel. Kutse vastuvõtmine ei too uut makset."
+    ]
+  },
+  "credits": {
+    "title": "Ettemakstud kasutus",
+    "text": [
+      "Osta krediiti enne platvormi rahastatud tehisintellekti, uuringute või muude kulupõhiste teenuste kasutamist. Salvestatud kaart või tasuta kohad ei anna krediiti. Krediidi lõppedes tasuline töö peatub. Telefoninumbrid vajavad oma tasulist tellimust. Sinu enda brauserikontode ja kohalike mudelite rahastamine jääb eraldi."
+    ]
+  },
+  "recovery": {
+    "title": "Juurdepääsu taastamine",
+    "text": [
+      "Sulge esialgne dialoog, et meeldetuletus jääks ekraaniriba alla. Arveldushaldurid näevad makseprobleemi ja tähtaega; teistel liikmetel palutakse pöörduda halduri poole. Kohtade tähtaja möödudes peatub tavapärane juurdepääs igal sisselogimisel. Makse parandamine ja väljalogimine on endiselt saadaval. Tee makse, kontrolli uuesti ja korda algset toimingut."
+    ]
+  }
+}

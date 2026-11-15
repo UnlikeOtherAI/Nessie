@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Nastavení fakturace",
+    "text": [
+      "Otevřete Více → Správa → Kredity a fakturace nebo použijte upozornění na přístup. Vlastník organizace nebo správce fakturace vybere region, zkontroluje běžný tarif a dokončí nastavení plateb."
+    ]
+  },
+  "seats": {
+    "title": "Místa a pozvánky",
+    "text": [
+      "Nové organizace a organizace přecházející z bezplatného tarifu na placený mají 14 dní bezplatných míst pro původní členy. Pozvání další osoby toto období ukončí: před odesláním pozvánky musí být zaplacena všechna místa. U placeného tarifu se další místo hradí při pozvání. Přijetí pozvánky se znovu neúčtuje."
+    ]
+  },
+  "credits": {
+    "title": "Předplacená spotřeba",
+    "text": [
+      "Před použitím AI, výzkumu či jiné spotřeby hrazené platformou si kupte kredity. Uložená karta ani bezplatné období pro místa kredity neposkytují. Vyčerpané kredity pozastaví placenou práci. Telefonní čísla vyžadují vlastní placené předplatné. Vlastní účty prohlížeče a místní modely si zachovávají samostatné financování."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovení přístupu",
+    "text": [
+      "Zavřením úvodního dialogu ponecháte připomínku pod horní lištou. Správci fakturace vidí problém s platbou a termín nápravy; ostatní členové jsou vyzváni, aby kontaktovali správce. Po uplynutí lhůty pro místa se běžný přístup pozastaví při každém přihlášení. Náprava plateb a odhlášení zůstávají dostupné. Dokončete platbu, znovu ověřte stav a opakujte původní akci."
+    ]
+  }
+}

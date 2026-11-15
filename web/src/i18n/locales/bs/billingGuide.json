@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Postavljanje naplate",
+    "text": [
+      "Otvorite Više → Administracija → Krediti i naplata ili slijedite obavijest o pristupu. Vlasnik organizacije ili administrator naplate bira regiju, pregledava redovni paket i postavlja plaćanje."
+    ]
+  },
+  "seats": {
+    "title": "Mjesta i pozivnice",
+    "text": [
+      "Nove organizacije i one koje prelaze s besplatnog na plaćeni paket dobijaju 14 dana besplatnih mjesta za prvobitne članove. Pozivanje nove osobe završava taj period: sva mjesta moraju biti plaćena prije slanja pozivnice. Na plaćenom paketu dodatno mjesto naplaćuje se pri pozivanju. Prihvatanje ne uzrokuje novu naplatu."
+    ]
+  },
+  "credits": {
+    "title": "Unaprijed plaćena potrošnja",
+    "text": [
+      "Kupite kredite prije korištenja umjetne inteligencije, istraživanja ili drugih usluga po potrošnji koje finansira platforma. Sačuvana kartica ili besplatna mjesta ne daju kredite. Bez kredita plaćeni rad se zaustavlja. Telefonski brojevi trebaju zasebnu plaćenu pretplatu. Vaši računi preglednika i lokalni modeli zadržavaju zasebno finansiranje."
+    ]
+  },
+  "recovery": {
+    "title": "Vraćanje pristupa",
+    "text": [
+      "Zatvorite početni dijalog kako bi podsjetnik ostao ispod trake ekrana. Administratori naplate vide problem s plaćanjem i rok; ostali članovi trebaju kontaktirati administratora. Nakon roka za mjesta uobičajeni pristup zaustavlja se pri svakoj prijavi. Uređivanje plaćanja i odjava ostaju dostupni. Dovršite plaćanje, provjerite ponovo i ponovite prvobitnu radnju."
+    ]
+  }
+}

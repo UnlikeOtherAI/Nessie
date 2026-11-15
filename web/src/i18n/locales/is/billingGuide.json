@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Greiðslur settar upp",
+    "text": [
+      "Opnaðu Meira → Stjórnun → Inneign og greiðslur eða fylgdu aðgangstilkynningunni. Eigandi stofnunar eða greiðslustjóri velur svæði, fer yfir venjulega áskrift og setur upp greiðslu."
+    ]
+  },
+  "seats": {
+    "title": "Sæti og boð",
+    "text": [
+      "Nýjar stofnanir og stofnanir sem fara úr ókeypis áskrift í greidda fá 14 daga af ókeypis sætum fyrir upphaflega meðlimi. Að bjóða nýjum einstaklingi lýkur þessu tímabili: greiða þarf fyrir öll sæti áður en boðið er sent. Í greiddri áskrift er aukasætið greitt þegar boðið er sent. Samþykki boðs leiðir ekki til annarrar greiðslu."
+    ]
+  },
+  "credits": {
+    "title": "Fyrirframgreidd notkun",
+    "text": [
+      "Kauptu inneign áður en þú notar gervigreind, rannsóknir eða aðra notkunarþjónustu sem kerfið fjármagnar. Vistað kort eða ókeypis sæti veita ekki inneign. Greidd vinna stöðvast þegar inneignin klárast. Símanúmer þurfa sérstaka greidda áskrift. Eigin vafrareikningar og staðbundin líkön halda aðskildri fjármögnun sinni."
+    ]
+  },
+  "recovery": {
+    "title": "Aðgangur endurheimtur",
+    "text": [
+      "Lokaðu fyrsta glugganum til að skilja eftir áminningu undir skjástikunni. Greiðslustjórar sjá greiðsluvandann og frestinn; aðrir meðlimir eru beðnir um að hafa samband við stjórnanda. Eftir greiðslufrest sæta stöðvast venjulegur aðgangur við hverja innskráningu. Enn er hægt að ganga frá greiðslu og skrá sig út. Ljúktu greiðslunni, athugaðu aftur og endurtaktu upphaflegu aðgerðina."
+    ]
+  }
+}

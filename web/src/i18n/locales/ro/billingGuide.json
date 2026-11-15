@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Configurarea facturării",
+    "text": [
+      "Deschide Mai multe → Administrare → Credite și facturare sau urmează notificarea de acces. Un proprietar al organizației sau administrator de facturare alege regiunea, verifică planul obișnuit și configurează plata."
+    ]
+  },
+  "seats": {
+    "title": "Locuri și invitații",
+    "text": [
+      "Organizațiile noi și cele care trec de la gratuit la plătit beneficiază de 14 zile de locuri gratuite pentru membrii inițiali. Invitarea unei alte persoane încheie perioada: toate locurile trebuie plătite înainte de trimiterea invitației. Pe un plan plătit, locul suplimentar se achită la invitare. Acceptarea nu generează o a doua plată."
+    ]
+  },
+  "credits": {
+    "title": "Utilizare preplătită",
+    "text": [
+      "Cumpără credite înainte de a folosi AI, cercetare sau alte servicii de consum finanțate de platformă. Un card salvat sau locurile gratuite nu oferă credite. Fără credite, activitatea plătită se oprește. Numerele de telefon necesită propriul abonament plătit. Conturile tale de browser și modelele locale își păstrează finanțarea separată."
+    ]
+  },
+  "recovery": {
+    "title": "Restabilirea accesului",
+    "text": [
+      "Închide dialogul inițial pentru a păstra un memento sub bara ecranului. Administratorii de facturare văd problema plății și termenul de remediere; ceilalți membri sunt rugați să contacteze administratorul. După termenul locurilor, accesul obișnuit se suspendă la fiecare autentificare. Remedierea plății și deconectarea rămân disponibile. Finalizează plata, verifică din nou și repetă acțiunea inițială."
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Nastavenie fakturácie",
+    "text": [
+      "Otvorte Viac → Správa → Kredity a fakturácia alebo použite upozornenie na prístup. Vlastník organizácie alebo správca fakturácie vyberie región, skontroluje bežný program a dokončí nastavenie platby."
+    ]
+  },
+  "seats": {
+    "title": "Miesta a pozvánky",
+    "text": [
+      "Nové organizácie a organizácie prechádzajúce z bezplatného programu na platený majú 14 dní bezplatných miest pre pôvodných členov. Pozvanie ďalšej osoby toto obdobie ukončí: pred odoslaním pozvánky musia byť zaplatené všetky miesta. V platenom programe sa ďalšie miesto platí pri pozvaní. Prijatie pozvánky nespôsobí ďalšiu platbu."
+    ]
+  },
+  "credits": {
+    "title": "Predplatená spotreba",
+    "text": [
+      "Pred použitím AI, výskumu či inej spotreby hradenej platformou si kúpte kredity. Uložená karta ani bezplatné miesta kredity neposkytujú. Vyčerpané kredity pozastavia platenú prácu. Telefónne čísla vyžadujú vlastné platené predplatné. Vlastné účty prehliadača a miestne modely si zachovávajú samostatné financovanie."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovenie prístupu",
+    "text": [
+      "Zavretím úvodného dialógu ponecháte pripomienku pod lištou obrazovky. Správcovia fakturácie vidia problém s platbou a termín nápravy; ostatní členovia sú vyzvaní kontaktovať správcu. Po uplynutí lehoty pre miesta sa bežný prístup pozastaví pri každom prihlásení. Náprava platby a odhlásenie zostávajú dostupné. Dokončite platbu, znovu overte stav a zopakujte pôvodnú akciu."
+    ]
+  }
+}

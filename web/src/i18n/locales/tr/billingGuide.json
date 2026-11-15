@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Faturalandırmayı ayarlama",
+    "text": [
+      "Diğer → Yönetim → Krediler ve faturalandırma bölümünü açın veya erişim bildirimini izleyin. Bir kuruluş sahibi ya da faturalandırma yöneticisi bölgeyi seçer, normal planı gözden geçirir ve ödemeyi ayarlar."
+    ]
+  },
+  "seats": {
+    "title": "Koltuklar ve davetler",
+    "text": [
+      "Yeni kuruluşlar ve ücretsiz plandan ücretliye geçen kuruluşlar, ilk üyeleri için 14 gün ücretsiz koltuk hakkı alır. Yeni bir kişiyi davet etmek bu süreyi bitirir: davet gönderilmeden önce tüm koltuklar ödenmelidir. Ücretli planda ek koltuk davet sırasında tahsil edilir. Davetin kabul edilmesi ikinci bir ücret doğurmaz."
+    ]
+  },
+  "credits": {
+    "title": "Ön ödemeli kullanım",
+    "text": [
+      "Platformun maliyetini karşıladığı yapay zekâ, araştırma veya diğer tüketim hizmetlerini kullanmadan önce kredi satın alın. Kayıtlı kart ya da ücretsiz koltuklar kredi sağlamaz. Krediler tükenince ücretli işler duraklatılır. Telefon numaraları ayrı bir ücretli abonelik gerektirir. Kendi tarayıcı hesaplarınız ve yerel modelleriniz ayrı finansmanlarını korur."
+    ]
+  },
+  "recovery": {
+    "title": "Erişimi geri açma",
+    "text": [
+      "İlk iletişim kutusunu kapattığınızda ekran çubuğunun altında bir hatırlatma kalır. Faturalandırma yöneticileri ödeme sorununu ve düzeltme süresini görür; diğer üyelerden yöneticileriyle iletişime geçmeleri istenir. Koltuklar için süre dolunca her girişte normal erişim duraklatılır. Ödemeyi düzeltme ve çıkış yapma seçenekleri açık kalır. Ödemeyi tamamlayın, yeniden kontrol edin ve asıl işleminizi tekrar deneyin."
+    ]
+  }
+}

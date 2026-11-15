@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Menyiapkan penagihan",
+    "text": [
+      "Buka Lainnya → Administrasi → Kredit dan penagihan atau ikuti pemberitahuan akses. Pemilik organisasi atau administrator penagihan memilih wilayah, meninjau paket reguler, dan menyiapkan pembayaran."
+    ]
+  },
+  "seats": {
+    "title": "Kursi dan undangan",
+    "text": [
+      "Organisasi baru dan organisasi yang beralih dari gratis ke berbayar mendapat kursi gratis selama 14 hari untuk anggota awal. Mengundang orang baru mengakhiri masa ini: semua kursi harus dibayar sebelum undangan dikirim. Pada paket berbayar, kursi tambahan ditagih saat mengundang. Penerimaan undangan tidak ditagih lagi."
+    ]
+  },
+  "credits": {
+    "title": "Penggunaan prabayar",
+    "text": [
+      "Beli kredit sebelum menggunakan AI, riset, atau layanan berbasis pemakaian lain yang dibiayai platform. Kartu tersimpan atau kursi gratis tidak memberikan kredit. Kredit habis menghentikan pekerjaan berbayar. Nomor telepon memerlukan langganan berbayar tersendiri. Akun browser dan model lokal milik Anda tetap menggunakan pendanaan terpisah."
+    ]
+  },
+  "recovery": {
+    "title": "Memulihkan akses",
+    "text": [
+      "Tutup dialog pertama agar pengingat tetap muncul di bawah bilah layar. Administrator penagihan melihat masalah pembayaran dan batas waktu pemulihan; anggota lain diminta menghubungi administrator. Setelah batas waktu kursi, akses biasa dihentikan setiap kali masuk. Pemulihan pembayaran dan keluar tetap tersedia. Selesaikan pembayaran, periksa lagi, lalu ulangi tindakan semula."
+    ]
+  }
+}

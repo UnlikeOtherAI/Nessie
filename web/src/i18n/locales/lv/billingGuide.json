@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Norēķinu iestatīšana",
+    "text": [
+      "Atveriet Vairāk → Pārvaldība → Kredīti un norēķini vai sekojiet piekļuves paziņojumam. Organizācijas īpašnieks vai norēķinu administrators izvēlas reģionu, pārskata parasto plānu un iestata maksājumus."
+    ]
+  },
+  "seats": {
+    "title": "Vietas un uzaicinājumi",
+    "text": [
+      "Jaunas organizācijas un organizācijas, kas pāriet no bezmaksas uz maksas plānu, saņem 14 dienu bezmaksas vietas sākotnējiem dalībniekiem. Jaunas personas uzaicināšana beidz šo periodu: pirms uzaicinājuma nosūtīšanas jāapmaksā visas vietas. Maksas plānā par papildu vietu maksā uzaicināšanas brīdī. Pieņemšana nerada atkārtotu maksu."
+    ]
+  },
+  "credits": {
+    "title": "Priekšapmaksas lietojums",
+    "text": [
+      "Pērciet kredītus pirms platformas finansēta MI, izpētes vai citu patēriņa pakalpojumu izmantošanas. Saglabāta karte vai bezmaksas vietas nenodrošina kredītus. Kad kredīti beidzas, maksas darbs tiek apturēts. Tālruņa numuriem vajadzīgs atsevišķs maksas abonements. Jūsu pārlūka konti un lokālie modeļi saglabā atsevišķu finansējumu."
+    ]
+  },
+  "recovery": {
+    "title": "Piekļuves atjaunošana",
+    "text": [
+      "Aizveriet sākotnējo dialogu, lai zem ekrāna joslas paliktu atgādinājums. Norēķinu administratori redz maksājuma problēmu un termiņu; pārējie dalībnieki tiek aicināti sazināties ar administratoru. Pēc vietu termiņa parastā piekļuve tiek apturēta katrā pierakstīšanās reizē. Maksājuma sakārtošana un izrakstīšanās paliek pieejama. Veiciet maksājumu, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību."
+    ]
+  }
+}

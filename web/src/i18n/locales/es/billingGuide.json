@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Configurar la facturación",
+    "text": [
+      "Abre Más → Administración → Créditos y facturación o sigue el aviso de acceso. Un propietario de la organización o administrador de facturación elige la región, revisa el plan normal y configura el pago."
+    ]
+  },
+  "seats": {
+    "title": "Plazas e invitaciones",
+    "text": [
+      "Las organizaciones nuevas y las que pasan de gratis a pago tienen 14 días de plazas gratuitas para sus miembros originales. Invitar a otra persona termina ese periodo: todas las plazas deben pagarse antes de enviar la invitación. En un plan de pago, la plaza adicional se cobra al invitar. Aceptar no genera otro cobro."
+    ]
+  },
+  "credits": {
+    "title": "Uso prepagado",
+    "text": [
+      "Compra créditos antes de usar IA, investigación u otros consumos financiados por la plataforma. Una tarjeta guardada o un periodo de plazas gratuitas no proporcionan créditos. Sin créditos se pausa el trabajo de pago. Los números de teléfono necesitan su propia suscripción de pago. Tus cuentas de navegador y modelos locales conservan su financiación independiente."
+    ]
+  },
+  "recovery": {
+    "title": "Recuperar el acceso",
+    "text": [
+      "Cierra el diálogo inicial para conservar un recordatorio bajo la barra de pantalla. Los administradores de facturación ven el problema de pago y el plazo; los demás miembros deben contactar con su administrador. Tras el plazo de las plazas, el acceso normal se pausa en cada inicio de sesión. La recuperación del pago y el cierre de sesión siguen disponibles. Completa el pago, comprueba de nuevo y repite la acción original."
+    ]
+  }
+}
