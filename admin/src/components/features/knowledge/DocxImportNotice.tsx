@@ -16,7 +16,7 @@ export const DocxImportNotice = ({ page }: { page?: KnowledgePageRecord | null }
     ? page.metadata.docxOriginalFilename : `${page.title.replace(/\.docx$/i, '')}.docx`
   return <div className="my-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[color:var(--tx2)]">
     <span>{t('docxImport.formatting')}</span>
-    {!page.publishedReadOnly && version?.attachmentId ? <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+    {!page.publishedReadOnly && version?.attachmentId ? <button className="admin-button admin-button-secondary min-h-11" type="button"
       onClick={() => {
         setFailed(false)
         void downloadAuthedPath(versionDownloadPath(page.id, version.id), filename, token).catch(() => setFailed(true))
