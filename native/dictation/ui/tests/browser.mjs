@@ -1,4 +1,5 @@
 // Controlled bridge: rendered UI coverage, not physical microphone/OS acceptance.
+// Notes, Dictionary and Models are offered by this fixture only; no native build reports them yet.
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFile, mkdir } from 'node:fs/promises'
@@ -8,30 +9,43 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
 const { chromium } = createRequire(path.join(root, 'admin/package.json'))('playwright-core')
 const base = path.join(root, 'native/dictation/ui')
-const files = await Promise.all(['index.html', 'app.css', 'app.js', 'strings.json'].map(name => readFile(path.join(base, name), 'utf8')))
-const html = files[0].replace('__NESSIE_DICTATION_STYLE__', files[1])
-  .replace('__NESSIE_DICTATION_SCRIPT__', files[2]).replace('__NESSIE_DICTATION_STRINGS__', files[3])
+const files = await Promise.all(['index.html', 'app.css', 'app.js', 'library.js', 'strings.json']
+  .map(name => readFile(path.join(base, name), 'utf8')))
+const html = files[0].replace('__NESSIE_DICTATION_STYLE__', () => files[1])
+  .replace('__NESSIE_DICTATION_SCRIPT__', () => files[2] + '\n' + files[3])
+  .replace('__NESSIE_DICTATION_STRINGS__', () => files[4])
 const output = process.env.DICTATION_EVIDENCE_DIR ?? path.join(homedir(), '.nessie/testing/local-dictation/native-redesign')
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
-const translations = JSON.parse(files[3])
+const translations = JSON.parse(files[4])
 try {
   for (const [width, locale, colorScheme] of [[1020, 'en-GB', 'light'], [620, 'en-GB', 'dark'], [390, 'de-DE', 'light']]) {
     const page = await browser.newPage({ viewport: { width, height: 740 }, locale, colorScheme })
     const errors = []
+    const shot = name => width === 1020 ? page.screenshot({ path: path.join(output, name + '.png') }) : null
     page.on('pageerror', e => errors.push(e.message))
     await page.addInitScript(() => {
       window.fixture = {
-        status: { phase: 'missing', enabled: false, totalBytes: 1000, downloadedBytes: 0 },
-        settings: { shortcut: 'Control+Shift+Space', retainHistory: true }, history: [],
+        status: { phase: 'missing', enabled: false, totalBytes: 731357568, downloadedBytes: 0 },
+        settings: { shortcut: 'Control+Shift+Space', retainHistory: true, features: ['notes', 'dictionary', 'models'], languages: ['en', 'cs'] },
+        history: [], notes: [], dictionary: [],
+        // Illustrative marks for layout only.
+        models: [
+          { id: 'english', grades: { en: 'A-' }, speed: 'fast', totalBytes: 731357568, downloadedBytes: 731357568, phase: 'ready', active: true },
+          { id: 'european', grades: { en: 'A-', de: 'B+', cs: 'C+', fr: 'B+', es: 'A', it: 'A+', pl: 'B', nl: 'B', pt: 'A-', sv: 'B' },
+            speed: 'medium', totalBytes: 1144290016, downloadedBytes: 0, phase: 'missing', recommended: true },
+          { id: 'large', grades: { en: 'A-', de: 'A-', cs: 'C+' }, speed: 'slow', totalBytes: 1668741440, downloadedBytes: 0,
+            minimumMemoryBytes: 17179869184, phase: 'unsupported' },
+        ],
       }
       window.__TAURI__ = { core: { invoke: async (_, { action, ...args }) => {
-        const f = window.fixture
+        const f = window.fixture, payload = args.payload ?? {}
+        if (action === 'note') return structuredClone(f.fullNotes[payload.id])
         if (action in f) return structuredClone(f[action])
         await new Promise(resolve => setTimeout(resolve, 120))
-        if (action === 'download') { f.status.phase = 'downloading'; f.status.downloadedBytes = 350 }
+        if (action === 'download') { f.status.phase = 'downloading'; f.status.downloadedBytes = 255975149 }
         if (action === 'shortcut') {
-          if (args.shortcut === 'Control+Shift') throw Error('shortcut')
+          if (args.shortcut === 'Control+Alt+X') throw Error('shortcut')
           f.settings.shortcut = args.shortcut
         }
         if (action === 'enable') f.status.enabled = args.enabled
@@ -45,15 +59,34 @@ try {
           if (f.failCopy) throw Error('clipboard')
           f.copied = args.text
         }
+        if (action === 'noteStart') f.settings.note = { seconds: 0, text: '' }
+        if (action === 'noteStop') {
+          f.settings.note = null
+          f.notes = [{ id: 1, createdAt: 1794564600, title: '', durationSeconds: 754, preview: 'First, the download page still shows the old size.' }]
+          f.fullNotes = { 1: { ...f.notes[0], text: 'First, the download page still shows the old size.\n\nSecond, the shortcut settings need another pass.' } }
+        }
+        if (action === 'noteSave') { f.notes[0].title = payload.title; f.fullNotes[1].title = payload.title }
+        if (action === 'noteRemove') f.notes = []
+        if (action === 'dictionarySave') {
+          if (f.dictionary.some(row => row.word === payload.word && row.id !== payload.id)) throw Error('duplicate')
+          f.dictionary = [{ id: payload.id ?? f.dictionary.length + 1, word: payload.word, heardAs: payload.heardAs },
+            ...f.dictionary.filter(row => row.id !== payload.id)]
+        }
+        if (action === 'dictionaryRemove') f.dictionary = f.dictionary.filter(row => row.id !== payload.id)
+        if (action === 'languages') f.settings.languages = payload.languages
+        if (action === 'modelDownload') Object.assign(f.models.find(row => row.id === payload.id), { phase: 'downloading', downloadedBytes: 400000000 })
         return {}
       } } }
     })
     await page.route('http://dictation.fixture/**', route => route.fulfill({ contentType: 'text/html', body: html }))
     await page.goto('http://dictation.fixture/')
+    const t = translations[locale.startsWith('de') ? 'de' : 'en']
     await page.locator('#download').click()
     await page.waitForFunction(() => document.querySelector('#progress').value === 35)
+    assert.equal(await page.locator('#historySection').isVisible(), false)
+    await shot('native-setup-fixture')
     await page.locator('#settingsNav').click()
-    await page.evaluate(() => { window.fixture.status.downloadedBytes = 750 })
+    await page.evaluate(() => { window.fixture.status.downloadedBytes = 548518176 })
     await page.locator('#homeNav').click()
     await page.waitForFunction(() => document.querySelector('#progress').value === 75)
     await page.evaluate(() => {
@@ -76,11 +109,16 @@ try {
       return (colors[1] + .05) / (colors[0] + .05)
     })
     assert.ok(contrast >= 4.5, 'The hovered primary button must remain readable')
-    if (width === 1020) await page.screenshot({ path: path.join(output, 'native-home-fixture.png') })
+    await shot('native-home-fixture')
+    await page.locator('#record').click()
+    await page.locator('#liveView').waitFor({ state: 'visible' })
+    await page.locator('#cancel').click()
+    await page.locator('#idleView').waitFor({ state: 'visible' })
     await page.locator('#search').fill('proposal')
     await page.waitForFunction(() => document.querySelectorAll('.transcript').length === 1)
     await page.locator('.transcript').click()
     await page.locator('#toast').waitFor({ state: 'visible' })
+    await page.locator('.transcript.copied').waitFor()
     await page.locator('#toast').waitFor({ state: 'hidden', timeout: 4000 })
     await page.evaluate(() => { window.fixture.failCopy = true })
     await page.locator('.transcript').click()
@@ -88,17 +126,38 @@ try {
     assert.equal(await page.locator('#toast').isVisible(), false)
     await page.evaluate(() => { window.fixture.failCopy = false })
     await page.locator('#search').fill('')
+
+    // The shortcut is pressed, not typed: a refused chord keeps recording, a good one saves at once.
     await page.locator('#editShortcut').click()
-    await page.locator('#shortcut').fill('Control+Shift')
-    await page.locator('#save').click()
-    const t = translations[locale.startsWith('de') ? 'de' : 'en']
+    await page.locator('#shortcut').waitFor({ state: 'visible' })
+    await page.keyboard.press('Shift+KeyD')
+    assert.equal(await page.evaluate(() => window.fixture.settings.shortcut), 'Control+Shift+Space')
+    await page.keyboard.press('Control+Alt+KeyX')
     await page.locator('#error').waitFor({ state: 'visible' })
     assert.equal(await page.locator('#error').textContent(), t[28])
-    await page.locator('#shortcut').fill('Control+Shift+D')
-    await page.locator('#save').click()
+    await page.locator('#shortcut').focus()
+    await page.keyboard.press('Control+Shift+KeyD')
+    await page.locator('#shortcutChange').waitFor({ state: 'visible' })
     await page.locator('#error').waitFor({ state: 'hidden' })
-    await page.waitForFunction(() => !document.querySelector('#save').disabled)
-    if (width === 1020) await page.screenshot({ path: path.join(output, 'native-settings-fixture.png') })
+    assert.equal(await page.evaluate(() => window.fixture.settings.shortcut), 'Control+Shift+D')
+    // Keys read the way the platform prints them.
+    assert.equal(await page.locator('#shortcutShown').textContent(), process.platform === 'darwin' ? '⌃⇧D' : 'CtrlShiftD')
+    await page.locator('#shortcutChange').click()
+    await page.keyboard.press('Escape')
+    await page.locator('#shortcutChange').waitFor({ state: 'visible' })
+    await shot('native-settings-fixture')
+
+    await page.locator('#modelsTab').click()
+    await page.locator('.model-row').first().waitFor()
+    assert.deepEqual(await page.locator('.model-row').first().locator('.grade').allTextContents(), ['ENA-', 'CSF'])
+    await shot('native-models-fixture')
+    await page.locator('#languageAdd').selectOption('de')
+    await page.waitForFunction(() => document.querySelectorAll('#languages .chip').length === 3)
+    await page.locator('#languages .chip').first().click()
+    await page.waitForFunction(() => window.fixture.settings.languages.join() === 'cs,de')
+    await page.locator('.model-row button', { hasText: t[131] }).click()
+    await page.locator('.model-row progress').waitFor()
+
     await page.locator('#privacyTab').click()
     await page.locator('#retain').uncheck()
     await page.locator('#clear').click()
@@ -115,15 +174,64 @@ try {
     await page.locator('#service').click()
     await page.locator('#reveal').click()
     await page.getByText('fixture-key-not-a-credential', { exact: true }).waitFor()
+    await page.locator('#copyToken').click()
+    await page.waitForFunction(() => window.fixture.copied === 'fixture-key-not-a-credential')
     await page.locator('#generalTab').click()
     assert.equal(await page.locator('#token').textContent(), '')
+
+    // Notes: record, stop, open, rename, delete.
+    await page.locator('#notesNav').click()
+    await page.getByText(t[93], { exact: true }).waitFor()
+    await page.locator('#noteStart').click()
+    await page.locator('#noteLive').waitFor({ state: 'visible' })
+    await page.evaluate(() => { window.fixture.settings.note = { seconds: 754, text: 'First, the download page still shows the old size.' } })
+    await page.waitForFunction(() => document.querySelector('#noteClock').textContent.startsWith('12:3'))
+    await shot('native-note-recording-fixture')
+    await page.locator('#homeNav').click()
+    assert.equal(await page.locator('#record').isDisabled(), true)
+    await page.locator('#notesNav').click()
+    await page.locator('#noteStop').click()
+    await page.locator('.note-row').click()
+    await page.getByText('Second, the shortcut settings need another pass.').waitFor()
+    await page.locator('#noteTitle').fill('Weekly sync')
+    await page.locator('#noteTitle').press('Enter')
+    await page.waitForFunction(() => window.fixture.notes[0].title === 'Weekly sync')
+    await shot('native-note-fixture')
+    await page.locator('#noteDelete').click()
+    await page.locator('#deleteConfirm').click()
+    await page.getByText(t[93], { exact: true }).waitFor()
+
+    // Dictionary: add, refuse a duplicate, edit, remove.
+    await page.locator('#dictionaryNav').click()
+    await page.getByText(t[115], { exact: true }).waitFor()
+    await page.locator('#word').fill('Nessie')
+    await page.locator('#heardAs').fill('nessy, nesi')
+    await page.locator('#wordSave').click()
+    await page.locator('.word-row').waitFor()
+    await page.locator('#word').fill('Kubernetes')
+    await page.locator('#word').press('Enter')
+    await page.waitForFunction(() => document.querySelectorAll('.word-row').length === 2)
+    await page.locator('#word').fill('Nessie')
+    await page.locator('#wordSave').click()
+    await page.locator('#error').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('#error').textContent(), t[120])
+    await shot('native-dictionary-fixture')
+    await page.locator('.word-row .icon-button').first().click()
+    assert.equal(await page.locator('#word').inputValue(), 'Kubernetes')
+    await page.locator('#wordCancel').click()
+    await page.locator('.word-row .icon-button.danger').first().click()
+    await page.waitForFunction(() => document.querySelectorAll('.word-row').length === 1)
+
+    await page.locator('#settingsNav').click()
     await page.locator('#enabled').uncheck()
     await page.locator('#homeNav').click()
-    await page.waitForFunction(() => document.querySelector('#record').disabled)
-    assert.equal(await page.locator('#record').isDisabled(), true)
+    await page.locator('#turnOn').waitFor({ state: 'visible' })
+    assert.equal(await page.locator('#record').isVisible(), false)
+    await page.locator('#turnOn').click()
+    await page.locator('#record').waitFor({ state: 'visible' })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.deepEqual(errors, [])
     await page.close()
   }
-  console.log('Native UI fixture passed: setup/progress, navigation, history/search/copy failure, settings, token hiding and narrow layout.')
+  console.log('Native UI fixture passed: setup, dictation, history, pressed shortcut, model grades and languages, notes, dictionary, sharing key and narrow layout.')
 } finally { await browser.close() }

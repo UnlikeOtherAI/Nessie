@@ -3,19 +3,20 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../app.js', import.meta.url), 'utf8')
+const source = ['app.js', 'library.js'].map(name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')).join('\n')
 const translations = JSON.parse(readFileSync(new URL('../strings.json', import.meta.url), 'utf8'))
 class Element {
   constructor() {
     this.textContent = ''; this.value = ''; this.hidden = false; this.children = []
-    this.attributes = {}; this.dataset = {}
-    this.classList = { add() {}, toggle() {} }
+    this.attributes = {}; this.dataset = {}; this.style = {}
+    this.classList = { add() {}, remove() {}, toggle() {} }
   }
   setAttribute(key, value) { this.attributes[key] = value }
   removeAttribute(key) { delete this.attributes[key] }
   replaceChildren(...children) { this.children = children }
   append(...children) { this.children.push(...children) }
   focus() {}
+  blur() {}
   showModal() { this.open = true }
   close() { this.open = false }
 }
@@ -31,7 +32,7 @@ function fixture({ bar = false } = {}) {
     history: [],
   }
   let rejectCopy = false, rejectShortcut = false
-  const calls = [], timers = new Map()
+  const calls = [], requests = [], timers = new Map()
   let timerId = 0
   const context = vm.createContext({
     translations, URLSearchParams, navigator: { language: 'en-GB', platform: 'Win32' },
@@ -42,33 +43,37 @@ function fixture({ bar = false } = {}) {
     window: {
       location: { search: bar ? '?surface=bar' : '' },
       __TAURI__: { core: { invoke: async (_, { action, ...args }) => {
-        calls.push(action)
+        calls.push(action); requests.push({ action, ...args })
         if (state.hold === action) await state.pending
         if (action === 'copy' && rejectCopy) throw new Error('clipboard')
         if (action === 'shortcut' && rejectShortcut) throw new Error('shortcut')
         if (action === 'shortcut') state.settings.shortcut = args.shortcut
         if (action === 'clearHistory') state.history = []
-        if (state.reject === action) throw new Error('failure')
+        if (state.reject === action) throw new Error(state.rejectWith || 'failure')
         return state[action]
       } } },
     },
     setTimeout(callback, delay) { timers.set(++timerId, { callback, delay }); return timerId },
     clearTimeout(id) { timers.delete(id) },
+    setInterval() {},
   })
   vm.runInContext(source, context)
   const refresh = () => vm.runInContext('refresh()', context)
-  return { element, state, refresh, calls, expireToast: () => {
+  return { element, state, refresh, calls, requests, expireToast: () => {
     for (const [id, timer] of timers) if (timer.delay === 2000) { timers.delete(id); timer.callback() }
   }, rejectCopy: value => { rejectCopy = value },
     rejectShortcut: value => { rejectShortcut = value } }
 }
+const chord = (code, modifiers = {}) => ({ key: code, code, preventDefault() {}, ...modifiers })
 // Controlled native bridge: these tests do not establish physical shortcut,
 // microphone, target insertion or window-focus behavior.
 test('download survives navigation; persistent native failures and retry remain visible', async () => {
   const { element, state, refresh } = fixture()
   await refresh()
   assert.equal(element('downloadStatus').textContent, 'Downloading… 35%')
+  assert.equal(element('status').textContent, 'Downloading… 35%')
   assert.equal(element('progress').value, 35)
+  assert.equal(element('historySection').hidden, true)
   assert.equal(element('error').textContent, translations.en[78])
   element('settingsNav').onclick()
   state.status.downloadedBytes = 750
@@ -82,7 +87,8 @@ test('download survives navigation; persistent native failures and retry remain 
   await refresh()
   assert.equal(element('error').textContent, translations.en[28])
   state.settings.shortcutConflict = false
-  await element('save').onclick()
+  await element('shortcut').onkeydown(chord('KeyD', { ctrlKey: true, shiftKey: true }))
+  assert.equal(state.settings.shortcut, 'Control+Shift+D')
   assert.equal(element('error').hidden, true)
   state.status.phase = 'error'
   await refresh()
@@ -104,6 +110,7 @@ test('history search and date groups keep text safe; clipboard feedback expires 
   await refresh()
   assert.equal(element('readyCard').hidden, false)
   assert.equal(element('setupCard').hidden, true)
+  assert.equal(element('historySection').hidden, false)
   assert.equal(element('history').children.length, 4)
   const row = element('history').children[1].children[0]
   assert.equal(row.children[1].textContent, '<script>Public sample</script>')
@@ -127,14 +134,32 @@ test('history search and date groups keep text safe; clipboard feedback expires 
   assert.equal(element('clear').disabled, true)
 })
 
-test('failed shortcut changes preserve the saved keys, and settings hide the access key on departure', async () => {
-  const { element, state, refresh, rejectShortcut } = fixture()
+test('the shortcut is recorded from the keys; incomplete or refused ones keep the saved keys', async () => {
+  const { element, state, refresh, calls, rejectShortcut } = fixture()
   await refresh()
-  element('shortcut').value = 'Control+Shift'; rejectShortcut(true)
-  await element('save').onclick()
+  element('editShortcut').onclick()
+  assert.equal(element('settingsPage').hidden, false)
+  assert.equal(element('shortcut').hidden, false)
+  // Modifiers alone, and Shift with a letter, are ordinary typing rather than a shortcut.
+  await element('shortcut').onkeydown(chord('ControlLeft', { ctrlKey: true }))
+  await element('shortcut').onkeydown(chord('KeyD', { shiftKey: true }))
+  assert.equal(calls.includes('shortcut'), false)
+  assert.equal(element('shortcut').value, 'Shift + D')
+  rejectShortcut(true)
+  await element('shortcut').onkeydown(chord('KeyK', { ctrlKey: true, altKey: true }))
   assert.equal(state.settings.shortcut, 'Control+Shift+Space')
   assert.equal(element('shortcutKeys').children.at(-1).textContent, 'Space')
   assert.equal(element('error').textContent, translations.en[28])
+  assert.equal(element('shortcut').hidden, false)
+  rejectShortcut(false)
+  await element('shortcut').onkeydown(chord('KeyK', { ctrlKey: true, altKey: true }))
+  assert.equal(state.settings.shortcut, 'Control+Alt+K')
+  assert.equal(element('shortcutShown').children.map(key => key.textContent).join(' '), 'Ctrl Alt K')
+  assert.equal(element('shortcut').hidden, true)
+  assert.equal(element('toast').textContent, translations.en[123])
+  element('shortcutChange').onclick()
+  element('shortcut').onkeydown(chord('Escape'))
+  assert.equal(element('shortcut').hidden, true)
   element('settingsNav').onclick(); element('sharingTab').onclick()
   element('token').textContent = 'fixture-secret'
   element('privacyTab').onclick()
@@ -159,6 +184,14 @@ test('the recording bar never requests history or exposes library controls', asy
   await refresh()
   assert.equal(element('barStatus').textContent, translations.en[17])
   assert.equal(element('barStop').disabled, true)
+  // A note keeps the same bar, but a long recording cannot be thrown away from it.
+  state.settings.processing = false; state.settings.note = { seconds: 754, text: '' }
+  await refresh()
+  assert.equal(element('barStatus').textContent, translations.en[89] + ' · 12:34')
+  assert.equal(element('barCancel').hidden, true)
+  await element('barStop').onclick()
+  assert.equal(calls.includes('noteStop'), true)
+  assert.equal(calls.includes('notes'), false)
 })
 
 test('native saves disable the next action immediately, then restore controls after acknowledgement', async () => {
@@ -169,10 +202,10 @@ test('native saves disable the next action immediately, then restore controls af
   state.hold = 'retainHistory'; state.pending = new Promise(resolve => { release = resolve })
   const saving = element('retain').onchange()
   assert.equal(element('service').disabled, true)
-  assert.equal(element('save').disabled, true)
+  assert.equal(element('shortcutChange').disabled, true)
   release(); await saving
   assert.equal(element('service').disabled, false)
-  assert.equal(element('save').disabled, false)
+  assert.equal(element('shortcutChange').disabled, false)
 })
 
 
@@ -205,4 +238,112 @@ test('action and persistent native errors identify the failed capability', async
     await (element(control).onclick || element(control).onchange)()
     assert.equal(element('error').textContent, translations.en[index])
   }
+})
+
+test('turning dictation off offers one press to turn it back on', async () => {
+  const { element, state, refresh, requests } = fixture()
+  state.status.phase = 'ready'; state.settings.captureError = false
+  await refresh()
+  assert.equal(element('record').hidden, true)
+  assert.equal(element('turnOn').hidden, false)
+  assert.equal(element('status').textContent, translations.en[31])
+  assert.equal(element('dictateHint').textContent, translations.en[54])
+  await element('turnOn').onclick()
+  assert.equal(JSON.stringify(requests.find(request => request.action === 'enable')), '{"action":"enable","enabled":true}')
+})
+
+test('notes and dictionary stay hidden until the native side offers them, then read only the page on screen', async () => {
+  const { element, state, refresh, calls, requests } = fixture()
+  state.status.phase = 'ready'; state.status.enabled = true; state.settings.captureError = false
+  await refresh()
+  assert.equal(element('notesNav').hidden, true)
+  assert.equal(element('dictionaryNav').hidden, true)
+  state.settings.features = ['notes', 'dictionary']
+  state.notes = [{ id: 7, createdAt: 1794574800, title: '', durationSeconds: 125, preview: 'Opening words' }]
+  state.note = { id: 7, createdAt: 1794574800, title: '', durationSeconds: 125, text: '<b>Opening</b> words and the rest' }
+  state.dictionary = [{ id: 1, word: 'Nessie', heardAs: ['nessy'] }]
+  await refresh(); await refresh()
+  assert.equal(element('notesNav').hidden, false)
+  assert.equal(calls.includes('notes') || calls.includes('dictionary'), false)
+  element('notesNav').onclick(); await refresh()
+  const row = element('notes').children[1].children[0]
+  assert.equal(row.children[0].children[0].textContent, translations.en[97])
+  await row.onclick()
+  assert.equal(element('noteText').textContent, '<b>Opening</b> words and the rest')
+  assert.equal(element('notesList').hidden, true)
+  element('noteTitle').value = ' Planning '
+  await element('noteTitle').onchange()
+  assert.equal(JSON.stringify(requests.find(request => request.action === 'noteSave').payload), '{"id":7,"title":"Planning"}')
+  element('noteDelete').onclick()
+  assert.equal(calls.includes('noteRemove'), false)
+  await element('deleteConfirm').onclick()
+  assert.equal(calls.includes('noteRemove'), true)
+  assert.equal(element('noteDetail').hidden, true)
+  state.settings.note = { seconds: 61, text: 'Live words' }
+  await refresh()
+  assert.equal(element('noteLive').hidden, false)
+  assert.equal(element('noteClock').textContent, '1:01')
+  assert.equal(element('noteStart').hidden, true)
+  assert.equal(element('record').disabled, true)
+  assert.equal(element('dictateHint').textContent, translations.en[122])
+  element('noteDiscard').onclick()
+  assert.equal(element('deleteDialog').open, true)
+  assert.equal(calls.includes('noteDiscard'), false)
+  await element('deleteConfirm').onclick()
+  assert.equal(calls.includes('noteDiscard'), true)
+  state.settings.note = null
+  element('dictionaryNav').onclick(); await refresh()
+  assert.equal(element('words').children.length, 1)
+  element('word').value = ' Kubernetes '; element('heardAs').value = 'cooper netties, , kubernetties'
+  await element('wordForm').onsubmit({ preventDefault() {} })
+  assert.equal(JSON.stringify(requests.find(request => request.action === 'dictionarySave').payload),
+    '{"id":null,"word":"Kubernetes","heardAs":["cooper netties","kubernetties"]}')
+  assert.equal(element('word').value, '')
+  element('words').children[0].children[1].onclick()
+  assert.equal(element('word').value, 'Nessie')
+  assert.equal(element('wordSave').textContent, translations.en[112])
+  state.reject = 'dictionarySave'; state.rejectWith = 'duplicate'
+  await element('wordForm').onsubmit({ preventDefault() {} })
+  assert.equal(JSON.stringify(requests.findLast(request => request.action === 'dictionarySave').payload),
+    '{"id":1,"word":"Nessie","heardAs":["nessy"]}')
+  assert.equal(element('error').textContent, translations.en[120])
+  assert.equal(element('word').value, 'Nessie')
+})
+
+test('the model catalogue grades every chosen language and saves the language choice', async () => {
+  const { element, state, refresh, calls, requests } = fixture()
+  state.status.phase = 'ready'; state.status.enabled = true; state.settings.captureError = false
+  state.settings.features = ['models']; state.settings.languages = ['cs', 'en']
+  state.models = [
+    { id: 'english', grades: { en: 'A-' }, speed: 'fast', totalBytes: 731357568, phase: 'ready', active: true },
+    { id: 'many', grades: { en: 'A-', de: 'B+', cs: 'C+', fr: 'B+', es: 'A', it: 'A+', mt: 'F' }, speed: 'medium',
+      totalBytes: 739508576, downloadedBytes: 0, phase: 'missing', recommended: true },
+  ]
+  await refresh(); await refresh()
+  assert.equal(element('modelsTab').hidden, false)
+  assert.equal(calls.includes('models'), false)
+  element('changeModel').onclick(); await refresh()
+  assert.equal(element('modelsPanel').hidden, false)
+  const [english, many] = element('models').children
+  const marks = row => row.children[0].children[2].children.map(mark => mark.textContent + ' ' + mark.children[0].textContent)
+  // Czech was chosen first and this model was never measured on it.
+  assert.deepEqual(marks(english), ['CS F', 'EN A-'])
+  assert.equal(english.children[0].children[0].children[0].textContent, 'English')
+  assert.equal(english.children[0].children[0].children[1].textContent, translations.en[129])
+  assert.deepEqual(marks(many), ['CS C+', 'EN A-', 'IT A+', 'ES A', 'DE B+', 'FR B+'])
+  assert.equal(many.children[0].children[0].children[0].textContent, translations.en[137].replace('{count}', '6'))
+  assert.equal(many.children[0].children[0].children[1].textContent, translations.en[133])
+  await many.children[1].onclick()
+  assert.equal(JSON.stringify(requests.findLast(request => request.action === 'modelDownload').payload), '{"id":"many"}')
+  english.children[1].onclick()
+  assert.equal(element('deleteDialog').open, true)
+  assert.equal(calls.includes('modelRemove'), false)
+  element('deleteCancel').onclick()
+  assert.deepEqual(element('languages').children.map(chip => chip.textContent), ['Czech', 'English'])
+  assert.deepEqual(element('languageAdd').children.map(option => option.value), ['', 'fr', 'de', 'it', 'mt', 'es'])
+  element('languageAdd').value = 'de'
+  await element('languageAdd').onchange()
+  assert.equal(JSON.stringify(requests.findLast(request => request.action === 'languages').payload), '{"languages":["cs","en","de"]}')
+  await element('languages').children[0].onclick()
+  assert.equal(JSON.stringify(requests.findLast(request => request.action === 'languages').payload), '{"languages":["en"]}')
 })

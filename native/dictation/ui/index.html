@@ -7,65 +7,154 @@
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="mic-icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></symbol>
-    <symbol id="settings-icon" viewBox="0 0 24 24"><path d="m9 3 1-2h4l1 2 3 2 2 .5 2 3-1 2v3l1 2-2 3-2 .5-3 2-1 2h-4l-1-2-3-2-2-.5-2-3 1-2v-3l-1-2 2-3L6 5Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="notes-icon" viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="book-icon" viewBox="0 0 24 24"><path d="M4 19.5V5a3 3 0 0 1 3-3h13v15H7a3 3 0 0 0 0 5h13M9 7h6"/></symbol>
+    <symbol id="settings-icon" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
     <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
     <symbol id="shield-icon" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6ZM8 12l3 3 5-6"/></symbol>
+    <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
     <symbol id="check-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
     <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="back-icon" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="edit-icon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16ZM13 7l4 4"/></symbol>
+    <symbol id="trash-icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
   </svg>
   <div id="app" class="shell">
     <aside class="sidebar">
       <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M3 29V7a4 4 0 0 1 7-3l14 18V5a4 4 0 0 1 8 0v24a4 4 0 0 1-7 3L11 14v15a4 4 0 0 1-8 0"/></svg><span>Nessie</span></div>
-      <nav aria-label="Nessie Dictation"><button id="homeNav" class="nav-item selected" aria-current="page"><svg><use href="#mic-icon"/></svg><span data-text="30"></span></button></nav>
+      <nav aria-label="Nessie Dictation">
+        <button id="homeNav" class="nav-item selected" aria-current="page"><svg><use href="#mic-icon"/></svg><span data-text="30"></span></button>
+        <button id="notesNav" class="nav-item" hidden><svg><use href="#notes-icon"/></svg><span data-text="79"></span></button>
+        <button id="dictionaryNav" class="nav-item" hidden><svg><use href="#book-icon"/></svg><span data-text="80"></span></button>
+      </nav>
       <div class="sidebar-bottom"><button id="settingsNav" class="nav-item"><svg><use href="#settings-icon"/></svg><span data-text="6"></span></button></div>
     </aside>
-    <main>
+    <main id="main"><div class="content">
       <div id="error" class="notice error" role="alert" hidden></div>
-      <div id="homePage">
-        <header class="page-header"><h1 data-text="30"></h1><p class="subtitle" data-text="33"></p></header>
-        <section id="setupCard" class="setup-card" aria-labelledby="setupTitle">
-          <div class="setup-mark"><svg><use href="#mic-icon"/></svg></div><h2 id="setupTitle" data-text="34"></h2>
-          <p id="intro" data-text="0"></p><p id="requirements" class="muted" data-text="27"></p>
-          <div id="downloadProgress" hidden><div class="progress-heading"><span id="downloadStatus"></span></div><progress id="progress" max="100" value="0"></progress><p class="muted" data-text="35"></p></div>
-          <p id="setupStatus" class="muted" role="status"></p><button id="download" class="primary" data-text="1"></button>
+
+      <div id="homePage" class="page">
+        <header class="page-header">
+          <div><h1 data-text="30"></h1><p class="subtitle" data-text="33"></p></div>
+          <span id="status" class="pill" role="status"></span>
+        </header>
+        <section id="setupCard" class="card setup-card" aria-labelledby="setupTitle">
+          <div class="setup-mark"><svg><use href="#download-icon"/></svg></div>
+          <h2 id="setupTitle" data-text="34"></h2>
+          <p id="intro" data-text="0"></p>
+          <p id="requirements" class="muted small"></p>
+          <div id="downloadProgress" hidden>
+            <div class="progress-heading"><span id="downloadStatus"></span><span id="downloadSize" class="muted"></span></div>
+            <progress id="progress" max="100" value="0"></progress>
+            <p class="muted small" data-text="35"></p>
+          </div>
+          <p id="setupStatus" class="muted" role="status"></p>
+          <div class="actions"><button id="download" class="primary" data-text="1"></button><button id="otherModels" class="text-button" data-text="139" hidden></button></div>
         </section>
-        <div id="readyCard" class="ready-grid" hidden>
-          <section class="dictate-card">
-            <div class="card-heading"><svg class="mic-badge"><use href="#mic-icon"/></svg><span id="status" role="status"></span></div>
-            <div id="shortcutKeys" class="keys" aria-hidden="true"></div><p id="shortcutInstruction" class="muted" data-text="36"></p>
-            <div class="actions"><button id="record" class="primary" data-text="2"></button><button id="cancel" data-text="4" hidden></button><button id="editShortcut" class="text-button" data-text="38"></button></div>
-          </section>
-          <aside class="privacy-card"><svg class="privacy-mark"><use href="#shield-icon"/></svg><h2 data-text="37"></h2><p data-text="72"></p></aside>
-        </div>
-        <p id="paste" class="muted paste-help"></p>
-        <section class="history-section" aria-labelledby="historyTitle">
-          <div class="history-heading"><h2 id="historyTitle" data-text="12"></h2><label class="search"><svg><use href="#search-icon"/></svg><input id="search" type="search" autocomplete="off"></label></div>
+        <section id="readyCard" class="card dictate-card" hidden>
+          <div id="idleView">
+            <div id="shortcutKeys" class="keys" aria-hidden="true"></div>
+            <p id="shortcutInstruction" class="lead" data-text="36"></p>
+            <p id="paste" class="muted small"></p>
+          </div>
+          <div id="liveView" hidden>
+            <div class="live-heading"><span class="recording-dot"></span><span id="liveStatus"></span><span id="liveClock" class="clock"></span></div>
+            <progress id="liveProgress" max="55" value="0"></progress>
+          </div>
+          <div class="actions">
+            <button id="record" class="primary"></button>
+            <button id="turnOn" class="primary" data-text="7" hidden></button>
+            <button id="cancel" data-text="4" hidden></button>
+            <button id="editShortcut" class="text-button" data-text="38"></button>
+          </div>
+          <p id="dictateHint" class="muted small" hidden></p>
+          <p class="privacy-note"><svg><use href="#shield-icon"/></svg><span data-text="72"></span></p>
+        </section>
+        <section id="historySection" class="list-section" aria-labelledby="historyTitle">
+          <div class="list-heading"><h2 id="historyTitle" data-text="12"></h2><label class="search"><svg><use href="#search-icon"/></svg><input id="search" type="search" autocomplete="off"></label></div>
           <div id="history" data-private="true"></div>
           <div id="emptyHistory" class="empty-state"><svg><use href="#mic-icon"/></svg><h3 id="emptyTitle" data-text="29"></h3><p id="emptyHelp" data-text="39"></p></div>
         </section>
       </div>
-      <div id="settingsPage" hidden>
-        <header class="page-header"><h1 data-text="6"></h1><p class="subtitle" data-text="40"></p></header>
-        <div class="settings-tabs" role="tablist"><button id="generalTab" role="tab" aria-controls="generalPanel" aria-selected="true" data-text="41"></button><button id="privacyTab" role="tab" aria-controls="privacyPanel" aria-selected="false" data-text="42"></button><button id="sharingTab" role="tab" aria-controls="sharingPanel" aria-selected="false" data-text="43"></button></div>
-        <section id="generalPanel" role="tabpanel" aria-labelledby="generalTab">
-          <div class="setting-row"><div><h2 data-text="32"></h2><p id="modelStatus" class="muted"></p></div><label class="switch"><input type="checkbox" id="enabled"><span class="switch-track"></span><span class="sr-only" data-text="7"></span></label></div>
-          <div class="setting-block"><label id="shortcutLabel" for="shortcut" data-text="8"></label><div class="shortcut-editor"><input id="shortcut" type="text" autocomplete="off" spellcheck="false" aria-describedby="shortcutHelp"><button id="save" data-text="9"></button></div><p id="shortcutHelp" class="muted" data-text="10"></p><p id="insertionHelp" class="muted"></p></div>
-        </section>
-        <section id="privacyPanel" role="tabpanel" aria-labelledby="privacyTab" hidden>
-          <div class="setting-row"><div><h2 data-text="12"></h2><p class="muted" data-text="11"></p></div><label class="switch"><input type="checkbox" id="retain"><span class="switch-track"></span><span class="sr-only" data-text="11"></span></label></div>
-          <p class="muted" data-text="44"></p><button id="clear" class="danger" data-text="14"></button>
-        </section>
-        <section id="sharingPanel" role="tabpanel" aria-labelledby="sharingTab" hidden>
-          <div class="setting-block"><h2 data-text="43"></h2><p id="serviceHelp" class="muted" data-text="22"></p><p id="sharingStatus"></p><button id="service"></button></div>
-          <div id="connection" hidden><p data-text="45"></p><div class="address-row"><code id="endpoint"></code><button id="copyAddress" data-text="46"></button></div><button id="reveal" data-text="25"></button><code id="token" data-private="true"></code></div>
+
+      <div id="notesPage" class="page" hidden>
+        <div id="notesList">
+          <header class="page-header">
+            <div><h1 data-text="79"></h1><p class="subtitle" data-text="88"></p></div>
+            <button id="noteStart" class="primary with-icon"><svg><use href="#plus-icon"/></svg><span data-text="87"></span></button>
+          </header>
+          <p id="noteHint" class="notice hint" data-text="105" hidden></p>
+          <section id="noteLive" class="card live-note" hidden>
+            <div class="live-heading"><span class="recording-dot"></span><span id="noteLiveStatus" role="status"></span><span id="noteClock" class="clock"></span></div>
+            <p id="noteLiveText" class="live-text" data-private="true"></p>
+            <div class="actions"><button id="noteStop" class="primary" data-text="90"></button><button id="noteDiscard" data-text="91"></button></div>
+          </section>
+          <section class="list-section" aria-labelledby="notesTitle">
+            <div class="list-heading"><h2 id="notesTitle" data-text="99"></h2><label class="search"><svg><use href="#search-icon"/></svg><input id="noteSearch" type="search" autocomplete="off"></label></div>
+            <div id="notes" data-private="true"></div>
+            <div id="emptyNotes" class="empty-state"><svg><use href="#notes-icon"/></svg><h3 id="emptyNotesTitle"></h3><p id="emptyNotesHelp"></p></div>
+          </section>
+        </div>
+        <div id="noteDetail" hidden>
+          <button id="noteBack" class="text-button back"><svg><use href="#back-icon"/></svg><span data-text="79"></span></button>
+          <input id="noteTitle" class="title-input" type="text" maxlength="120" autocomplete="off">
+          <p id="noteMeta" class="muted small"></p>
+          <div class="actions"><button id="noteCopy" class="with-icon"><svg><use href="#copy-icon"/></svg><span data-text="86"></span></button><button id="noteDelete" class="danger" data-text="100"></button></div>
+          <article id="noteText" class="note-body" data-private="true"></article>
+        </div>
+      </div>
+
+      <div id="dictionaryPage" class="page" hidden>
+        <header class="page-header"><div><h1 data-text="80"></h1><p class="subtitle" data-text="107"></p></div></header>
+        <form id="wordForm" class="card word-form">
+          <label><span data-text="108"></span><input id="word" type="text" maxlength="80" autocomplete="off" spellcheck="false" required></label>
+          <label><span data-text="109"></span><input id="heardAs" type="text" maxlength="200" autocomplete="off" spellcheck="false"></label>
+          <div class="actions"><button id="wordSave" class="primary" type="submit"></button><button id="wordCancel" type="button" data-text="4" hidden></button></div>
+        </form>
+        <section class="list-section" aria-labelledby="wordsTitle">
+          <div class="list-heading"><h2 id="wordsTitle" data-text="125"></h2><label class="search"><svg><use href="#search-icon"/></svg><input id="wordSearch" type="search" autocomplete="off"></label></div>
+          <div id="words" class="list-group" data-private="true"></div>
+          <div id="emptyWords" class="empty-state"><svg><use href="#book-icon"/></svg><h3 id="emptyWordsTitle"></h3><p id="emptyWordsHelp"></p></div>
         </section>
       </div>
-      <div id="toast" role="status" hidden></div>
-    </main>
+
+      <div id="settingsPage" class="page" hidden>
+        <header class="page-header"><div><h1 data-text="6"></h1><p class="subtitle" data-text="40"></p></div></header>
+        <div class="settings-tabs" role="tablist"><button id="generalTab" role="tab" aria-controls="generalPanel" aria-selected="true" data-text="41"></button><button id="modelsTab" role="tab" aria-controls="modelsPanel" aria-selected="false" data-text="127" hidden></button><button id="privacyTab" role="tab" aria-controls="privacyPanel" aria-selected="false" data-text="42"></button><button id="sharingTab" role="tab" aria-controls="sharingPanel" aria-selected="false" data-text="43"></button></div>
+        <section id="generalPanel" role="tabpanel" aria-labelledby="generalTab">
+          <div class="setting-row"><div><h2 id="modelTitle" data-text="32"></h2><p id="modelStatus" class="muted small"></p><button id="changeModel" class="text-button" data-text="139" hidden></button></div><label class="switch"><input type="checkbox" id="enabled"><span class="switch-track"></span><span class="sr-only" data-text="7"></span></label></div>
+          <div class="setting-row">
+            <div><h2 id="shortcutLabel" data-text="8"></h2><p id="shortcutHelp" class="muted small" data-text="10"></p></div>
+            <div class="shortcut-editor">
+              <div id="shortcutShown" class="keys" aria-hidden="true"></div>
+              <input id="shortcut" type="text" readonly hidden aria-labelledby="shortcutLabel" aria-describedby="shortcutHelp">
+              <button id="shortcutChange" data-text="9"></button><button id="shortcutCancel" data-text="4" hidden></button>
+            </div>
+          </div>
+        </section>
+        <section id="modelsPanel" role="tabpanel" aria-labelledby="modelsTab" hidden>
+          <div class="setting-row"><div><h2 data-text="144"></h2><p class="muted small" data-text="145"></p><div id="languages" class="chips"></div></div><select id="languageAdd"></select></div>
+          <p class="muted panel-intro" data-text="128"></p>
+          <div id="models" class="list-group"></div>
+          <p class="muted small legend" data-text="149"></p>
+        </section>
+        <section id="privacyPanel" role="tabpanel" aria-labelledby="privacyTab" hidden>
+          <div class="setting-row"><div><h2 data-text="12"></h2><p class="muted small" data-text="11"></p></div><label class="switch"><input type="checkbox" id="retain"><span class="switch-track"></span><span class="sr-only" data-text="11"></span></label></div>
+          <div class="setting-row"><div><h2 data-text="14"></h2><p class="muted small" data-text="44"></p></div><button id="clear" class="danger" data-text="71"></button></div>
+        </section>
+        <section id="sharingPanel" role="tabpanel" aria-labelledby="sharingTab" hidden>
+          <div class="setting-row"><div><h2 id="sharingStatus"></h2><p id="serviceHelp" class="muted small" data-text="22"></p></div><button id="service"></button></div>
+          <div id="connection" hidden>
+            <div class="field"><span class="field-label" data-text="45"></span><div class="field-row"><code id="endpoint"></code><button id="copyAddress" data-text="46"></button></div></div>
+            <div class="field"><span class="field-label" data-text="83"></span><div class="field-row"><code id="token" data-private="true"></code><button id="reveal"></button><button id="copyToken" data-text="84"></button></div></div>
+          </div>
+        </section>
+      </div>
+    </div><div id="toast" role="status" hidden></div></main>
   </div>
-  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteHelp"><h2 id="deleteTitle" data-text="69"></h2><p id="deleteHelp" data-text="70"></p><p id="deleteError" class="error" role="alert" hidden></p><div class="actions"><button id="deleteCancel" data-text="4" autofocus></button><button id="deleteConfirm" class="danger" data-text="71"></button></div></dialog>
-  <div id="recordingBar" hidden><button id="barCancel" class="bar-icon"><svg><use href="#close-icon"/></svg></button><div class="bar-status"><span class="recording-dot"></span><span id="barStatus" role="status"></span></div><button id="barStop" class="bar-icon"><svg><use href="#check-icon"/></svg></button></div>
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteHelp"><h2 id="deleteTitle"></h2><p id="deleteHelp" class="muted"></p><p id="deleteError" class="notice error" role="alert" hidden></p><div class="actions"><button id="deleteCancel" data-text="4" autofocus></button><button id="deleteConfirm" class="danger solid"></button></div></dialog>
+  <div id="recordingBar" hidden><button id="barCancel" class="bar-icon"><svg><use href="#close-icon"/></svg></button><div class="bar-status"><span class="recording-dot"></span><span id="barStatus" role="status"></span></div><button id="barStop" class="bar-icon bar-done"><svg><use href="#check-icon"/></svg></button><div class="bar-progress"><i id="barProgress"></i></div></div>
   <script>const translations = __NESSIE_DICTATION_STRINGS__;</script>
   <script>__NESSIE_DICTATION_SCRIPT__</script>
 </body>

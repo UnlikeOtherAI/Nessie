@@ -87,7 +87,15 @@ pub fn protocol<R: tauri::Runtime>(
             include_str!("../ui/strings.json"),
         )
         .replace("__NESSIE_DICTATION_STYLE__", include_str!("../ui/app.css"))
-        .replace("__NESSIE_DICTATION_SCRIPT__", include_str!("../ui/app.js"));
+        .replace(
+            "__NESSIE_DICTATION_SCRIPT__",
+            // One script, in order: library.js builds on the shell that app.js defines.
+            concat!(
+                include_str!("../ui/app.js"),
+                "\n",
+                include_str!("../ui/library.js")
+            ),
+        );
     tauri::http::Response::builder()
         .header("Content-Type", "text/html; charset=utf-8")
         .header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src ipc: http://ipc.localhost")
