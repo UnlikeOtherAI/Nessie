@@ -36,11 +36,14 @@ export const mobileModel = (value: unknown): MobileModel => {
   const minimumMemoryBytes = bytes(variant.minimumMemoryBytes)
   const requiredFreeBytes = bytes(variant.requiredFreeBytes)
   const minimumFreeBytes = files.reduce((total, file) => total + file.bytes, 512 * 2 ** 20)
-  if (minimumMemoryBytes < 8 * 2 ** 30 || requiredFreeBytes < minimumFreeBytes) {
+  // The published minimum may go down, not below what the model itself needs.
+  if (minimumMemoryBytes < 4 * 2 ** 30 || requiredFreeBytes < minimumFreeBytes) {
     throw new Error('catalogue')
   }
   return { id: 'local-english-v1', revision, minimumMemoryBytes, requiredFreeBytes, files }
 }
+/** Minimums name marketed memory; an "8 GB" phone reports less than 8 GiB. Shared with desktop. */
+export const fitsMemory = (reported: number, minimum: number): boolean => reported >= Math.floor(minimum / 100) * 85
 export const selectMobileModel = (value: unknown): MobileModel => {
   const catalogue = record(value)
   if (catalogue.schema !== 1 || !Array.isArray(catalogue.models) || catalogue.models.length > 1000) throw new Error('catalogue')

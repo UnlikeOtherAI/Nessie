@@ -51,7 +51,11 @@ desktop edge releases include `native/dictation/` in their build inputs;
 Turbo includes the contract in admin and the full core in mobile cache keys. Mobile pins the
 sherpa filesystem peer to 2.37.0 for React Native 0.83 code generation.
 
-Only 64-bit ARM/x86 devices reporting at least 8 GiB physical RAM are eligible.
+Only 64-bit ARM/x86 devices are eligible. Catalogue minimums name marketed memory,
+so a device qualifies when it reports at least 85% of the minimum: an "8 GB"
+phone or PC reports less than 8 GiB of usable memory. Composer recognition has no
+overall time limit; Stop and Cancel end it. Phone keyboard recognition keeps its
+60-second quarantine because a stalled decoder cannot be interrupted.
 The phone installation requires 2 GiB free disk space. Desktop entries require
 at least four times their model size in RAM and their download size plus
 512 MiB of free disk space. These are conservative

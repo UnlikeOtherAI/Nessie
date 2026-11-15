@@ -12,8 +12,9 @@ export const transcribeWithCancellation = async (
     cancelled = true
     if (session) void request({ action: 'cancelTranscription', session }).catch(() => undefined)
   }
+  // No overall limit: slow catalogue models legitimately take longer than the
+  // recording itself. Stop and Cancel arrive through the signal.
   signal.addEventListener('abort', cancel, { once: true })
-  const timer = setTimeout(cancel, 60_000)
   try {
     if (cancelled) throw new Error('cancelled')
     const padding = audioBase64.endsWith('==') ? 2 : audioBase64.endsWith('=') ? 1 : 0
@@ -28,7 +29,6 @@ export const transcribeWithCancellation = async (
     }
     return { transcript: value.transcript }
   } finally {
-    clearTimeout(timer)
     signal.removeEventListener('abort', cancel)
     if (session) await request({ action: 'cancelTranscription', session }).catch(() => undefined)
   }

@@ -66,6 +66,9 @@ final class KeyboardHandoff {
         try url.setResourceValues(attributes)
     }
     func current() throws -> KeyboardDelivery? { try locked { try read() } }
+    /// Reading removes expired files; run it on a schedule so an unclaimed transcript
+    /// does not outlive its expiry just because the keyboard was dismissed.
+    func sweep() { _ = try? locked { _ = try read(); _ = try readSession() } }
     func begin() throws -> KeyboardDelivery {
         try locked {
             let value = KeyboardDelivery(id: UUID().uuidString, phase: "requested", expires: now() + 300)

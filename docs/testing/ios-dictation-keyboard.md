@@ -73,8 +73,9 @@ The containing app remains the sole history writer through the existing core.
 A request expires after five minutes; a completed result after two minutes.
 Delivery consumes the envelope before calling `textDocumentProxy.insertText`,
 so reopening the keyboard cannot insert it twice. Cancel removes it. Expired or
-corrupt data is removed on the next read; iOS does not guarantee a background
-timer will physically erase an expired file while both processes are stopped.
+corrupt data is removed on the next read. The app also sweeps on launch, on
+entering the foreground or background, and every five seconds while it owns a
+keyboard session. iOS does not guarantee erasure while both processes are stopped.
 A new request supersedes the old one; old completion/cancel callbacks cannot
 modify a newer request. Delivery works with retained history off. The containing
 app clears its visible result on backgrounding; copying is an explicit action.

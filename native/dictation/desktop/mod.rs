@@ -143,7 +143,7 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
         let outcome = (|| {
             let pcm = recording.finish()?;
             let model = state.model(app)?;
-            let text = model.transcribe(&STANDARD.encode(pcm))?;
+            let text = model.transcribe_queued(&STANDARD.encode(pcm))?;
             // Preserve recovery even when the intended target changed or the OS
             // refuses synthesized input. An event receipt is not insertion proof.
             arboard::Clipboard::new()

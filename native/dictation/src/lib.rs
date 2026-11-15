@@ -66,20 +66,13 @@ impl Dictation {
             .and_then(|value| serde_json::from_value::<Vec<catalog::Entry>>(value).ok())
             .unwrap_or_default();
         let catalogue = catalog_feed::start(&directory, pins);
-        let valid_selection = catalogue
-            .read()
-            .unwrap()
-            .iter()
-            .find(|e| e.id == selected)
-            .cloned()
-            .ok_or("catalog");
-        let selection_error = valid_selection.is_err();
-        let manifest = valid_selection
-            .unwrap_or_else(|_| catalog::entry(catalog::DEFAULT).expect("bundled default model"));
+        let manifest = catalog::resolve(&catalogue, &selected);
+        let reselected = manifest.id != selected;
+        let selected = manifest.id.clone();
         let mut system = sysinfo::System::new();
         system.refresh_memory();
         let eligible = cfg!(any(target_arch = "aarch64", target_arch = "x86_64"))
-            && system.total_memory() >= manifest.minimum_memory_bytes;
+            && catalog::fits_memory(system.total_memory(), manifest.minimum_memory_bytes);
         let this = Self {
             core: Arc::new(Mutex::new(core)),
             #[cfg(target_os = "macos")]
@@ -103,8 +96,10 @@ impl Dictation {
         };
         // Revalidate selected GGUF bytes before enabling inference. Legacy ONNX
         // files remain untouched; history stays in the same database.
+        if reselected {
+            let _ = this.library("modelSelect", &serde_json::json!({ "id": selected }));
+        }
         if eligible
-            && !selection_error
             && this.model_directory(&manifest).join("installed").exists()
         {
             this.inner.lock().unwrap().status.phase = "checking".into();
@@ -114,9 +109,6 @@ impl Dictation {
                     copy.fail(&reason);
                 }
             });
-        }
-        if selection_error {
-            this.fail("storage");
         }
         this
     }
@@ -164,7 +156,8 @@ impl Dictation {
             .store(false, std::sync::atomic::Ordering::SeqCst);
     }
     pub fn transcribe_note(&self, pcm: &[u8], id: u64) -> Result<String, String> {
-        let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
+        // Wait out a request that took the slot just before the note started.
+        let mut engine = self.engine.lock().map_err(|_| "runtime")?;
         if !self.status().enabled {
             return Err("not_ready".into());
         }
@@ -228,12 +221,49 @@ impl Dictation {
         self.transcribe_session(audio, None)
     }
     pub fn transcribe_session(&self, audio: &str, admitted: Option<u64>) -> Result<String, String> {
-        if audio.len() > 2_346_668 {
-            return Err("audio".into());
+        // A recording note owns the engine; check before touching the slot so a
+        // brief failed attempt can never make the note's next segment "busy".
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
         }
         // No inference queue: both the composer and local API compete for one
         // bounded recognition slot instead of multiplying model memory.
-        let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
+        let engine = self.engine.try_lock().map_err(|_| "busy")?;
+        self.recognize(engine, audio, admitted)
+    }
+    /// The person has already stopped speaking: wait for the one recognition
+    /// slot instead of discarding their audio because another caller holds it.
+    pub fn transcribe_queued(&self, audio: &str) -> Result<String, String> {
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
+        }
+        let engine = self.engine.lock().map_err(|_| "runtime")?;
+        let pcm_samples = STANDARD.decode(audio).map_err(|_| "audio")?.len() / 2;
+        // Another caller may hold an admitted core session it can no longer use;
+        // it releases that session when its own attempt fails.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let session = loop {
+            match self.begin_transcription(pcm_samples) {
+                Err(reason) if reason == "busy" && std::time::Instant::now() < deadline => {
+                    thread::sleep(std::time::Duration::from_millis(100))
+                }
+                outcome => break outcome?,
+            }
+        };
+        self.recognize(engine, audio, Some(session))
+    }
+    fn recognize(
+        &self,
+        mut engine: std::sync::MutexGuard<'_, Option<SpeechEngine>>,
+        audio: &str,
+        admitted: Option<u64>,
+    ) -> Result<String, String> {
+        if audio.len() > 2_346_668 {
+            if let Some(session) = admitted {
+                let _ = self.with_core(|core| core.cancel(session));
+            }
+            return Err("audio".into());
+        }
         if !self.inner.lock().unwrap().status.enabled {
             return Err("not_ready".into());
         }

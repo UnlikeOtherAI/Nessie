@@ -1,0 +1,69 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:1:1-9:12
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:1:1-9:12
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:1:1-9:12
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:1:1-9:12
+	package
+		INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:1:11-69
+uses-permission#android.permission.BLUETOOTH_CONNECT
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:2:3-74
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:2:20-71
+uses-permission#android.permission.BLUETOOTH_ADVERTISE
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:3:3-76
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:3:20-73
+uses-permission#android.permission.BLUETOOTH
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:4:3-93
+	android:maxSdkVersion
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:4:64-90
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:4:20-63
+uses-permission#android.permission.BLUETOOTH_ADMIN
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:5:3-99
+	android:maxSdkVersion
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:5:70-96
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:5:20-69
+application
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:6:3-8:17
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:6:3-8:17
+	android:extractNativeLibs
+		INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+	android:label
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:6:16-47
+	android:allowBackup
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:6:112-139
+	android:theme
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:6:48-111
+activity#works.nessie.keyboardprobe.ProbeActivity
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:5-221
+	android:exported
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:45-68
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:15-44
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:69-210
+action#android.intent.action.MAIN
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:84-135
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:92-133
+category#android.intent.category.LAUNCHER
+ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:135-194
+	android:name
+		ADDED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml:7:145-192
+uses-sdk
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/AndroidManifest.xml

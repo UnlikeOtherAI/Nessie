@@ -9,13 +9,13 @@ import { createDownloadResumable } from 'expo-file-system/legacy'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { createSTT, type SttEngine } from 'react-native-sherpa-onnx/stt'
 import { toByteArray } from 'base64-js'
-import { bundledMobileModel, DICTATION_CATALOGUE_URL, mobileModel, selectMobileModel } from './dictation-catalogue'
+import { bundledMobileModel, DICTATION_CATALOGUE_URL, fitsMemory, mobileModel, selectMobileModel } from './dictation-catalogue'
 import type { DictationRequest, DictationStatus } from '../../../native/dictation/contract'
 
 let model = bundledMobileModel
 const directory = new Directory(Paths.document, 'dictation', model.id)
 const manifest = new File(directory, 'manifest.json')
-const eligible = (totalMemory ?? 0) >= model.minimumMemoryBytes
+const eligible = fitsMemory(totalMemory ?? 0, model.minimumMemoryBytes)
   && supportedCpuArchitectures?.some((cpu) => ['arm64-v8a', 'arm64', 'x86_64'].includes(cpu)) === true
 let status: DictationStatus = {
   phase: eligible ? 'missing' : 'unsupported', downloadedBytes: 0,
@@ -90,7 +90,7 @@ const download = async () => {
       if (text.length > 4 * 2 ** 20) throw new Error('catalogue')
       model = selectMobileModel(JSON.parse(text))
     } catch { /* Retain the validated bundled or installed variant when offline. */ }
-    if ((totalMemory ?? 0) < model.minimumMemoryBytes) throw new Error('unsupported')
+    if (!fitsMemory(totalMemory ?? 0, model.minimumMemoryBytes)) throw new Error('unsupported')
     status = { ...status, totalBytes: model.files.reduce((sum, file) => sum + file.bytes, 0) }
     directory.create({ intermediates: true, idempotent: true })
     if (Paths.availableDiskSpace < model.requiredFreeBytes) throw new Error('storage')

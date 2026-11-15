@@ -96,8 +96,12 @@ public class NessieDictationModule: Module {
             return value
         }.runOnQueue(.main)
         AsyncFunction("cancelRecording") { self.cancel() }.runOnQueue(.main)
-        OnCreate { self.observeAudio() }
-        OnAppEntersBackground { if self.audioOwner?.active != true { self.cancelOnMain() } }
+        OnCreate { KeyboardHandoff.shared()?.sweep(); self.observeAudio() }
+        OnAppEntersForeground { KeyboardHandoff.shared()?.sweep() }
+        OnAppEntersBackground {
+            KeyboardHandoff.shared()?.sweep()
+            if self.audioOwner?.active != true { self.cancelOnMain() }
+        }
         OnDestroy {
             self.destroyOnMain()
         }
