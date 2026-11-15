@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationSort } from '@nessie/schemas'
 
@@ -138,17 +138,29 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
           teams,
         }}
       />
-      {selectedEndpoint?.canSync ? (
+      {/* A queue narrowed to one channel leads back to that channel's own page,
+          where it is set up (a website chat is designed there). */}
+      {selectedEndpoint ? (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[color:var(--sep)] px-3 py-1.5">
           <span className="min-w-0 truncate text-xs text-[color:var(--tx3)]">{selectedEndpoint.address}</span>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={sync.isPending}
-            onClick={() => sync.mutate(selectedEndpoint.id)}
-            type="button"
-          >
-            {sync.isPending ? t('sync.running') : t('sync.action')}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              className="admin-button admin-button-secondary admin-button-compact"
+              to={`/comms/accounts/${encodeURIComponent(selectedEndpoint.id)}`}
+            >
+              {t('queue.channelSettings')}
+            </Link>
+            {selectedEndpoint.canSync ? (
+              <button
+                className="admin-button admin-button-secondary admin-button-compact"
+                disabled={sync.isPending}
+                onClick={() => sync.mutate(selectedEndpoint.id)}
+                type="button"
+              >
+                {sync.isPending ? t('sync.running') : t('sync.action')}
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}

@@ -35,7 +35,8 @@
     ],
     "after": [
       "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",
-      "W sekcji <strong>Show on</strong> wybierz telefon, tablet lub komputer. Początkowo zaznaczone są wszystkie trzy opcje; odznacz je wszystkie, aby wszędzie ukryć czat. Decyduje szerokość przeglądarki: telefon poniżej 768 px, tablet 768–1023 px, komputer od 1024 px. Podgląd wyglądu pozostaje widoczny."
+      "W sekcji <strong>Show on</strong> wybierz telefon, tablet lub komputer. Początkowo zaznaczone są wszystkie trzy opcje; odznacz je wszystkie, aby wszędzie ukryć czat. Decyduje szerokość przeglądarki: telefon poniżej 768 px, tablet 768–1023 px, komputer od 1024 px. Podgląd wyglądu pozostaje widoczny.",
+      "Wszystko na stronie projektu zapisuje się na bieżąco podczas zmian. Aby zmienić czat później, otwórz go w <strong>Kanałach</strong> lub naciśnij <strong>Ustawienia kanału</strong> w skrzynce odbiorczej, gdy wyświetla tylko ten czat."
     ],
     "figure": {
       "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",

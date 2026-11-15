@@ -35,7 +35,8 @@
     ],
     "after": [
       "Taispeánann an leathanach <strong>Beo ar …</strong> nuair a luchtaítear an cnap ar do shuíomh. Tagann teachtaireachtaí isteach i mbosca isteach Clients.",
-      "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil."
+      "Faoi <strong>Show on</strong>, roghnaigh fón póca, táibléad agus/nó ríomhaire deisce. Bíonn na trí cinn roghnaithe ar dtús; díroghnaigh iad uile chun an comhrá a cheilt i ngach áit. Braitheann sé ar leithead an bhrabhsálaí: fón póca faoi 768 px, táibléad 768–1023 px, ríomhaire deisce ó 1024 px. Fanann réamhamharc an dearaidh le feiceáil.",
+      "Sábhálann gach rud ar an leathanach dearaidh de réir mar a athraíonn tú é. Chun an comhrá a athrú níos déanaí, oscail ó <strong>Cainéil</strong> é, nó brúigh <strong>Socruithe an chainéil</strong> sa bhosca isteach nuair a thaispeánann sé an comhrá sin amháin."
     ],
     "figure": {
       "alt": "Leathanach dearaidh comhrá an tsuímh ghréasáin, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den chnap comhrá agus den phainéal ar thaobh na láimhe deise.",

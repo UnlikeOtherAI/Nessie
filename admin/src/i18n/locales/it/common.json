@@ -370,7 +370,9 @@
     "saved": "Salvato",
     "failed": "Impossibile salvare.",
     "retry": "Riprova",
-    "conflict": "Aggiornato da qualcun altro proprio ora"
+    "conflict": "Aggiornato da qualcun altro proprio ora",
+    "automatic": "Le modifiche vengono salvate automaticamente",
+    "savedAutomatically": "Salvato automaticamente"
   },
   "siteAgent": {
     "tabs": "Guida e assistente",

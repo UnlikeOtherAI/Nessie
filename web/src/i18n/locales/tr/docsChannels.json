@@ -35,7 +35,8 @@
     ],
     "after": [
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",
-      "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır."
+      "<strong>Show on</strong> altında telefon, tablet ve/veya masaüstünü seçin. Başlangıçta üçü de seçilidir; sohbeti her yerde gizlemek için tüm seçimleri kaldırın. Tarayıcı genişliği esas alınır: telefon 768 px altı, tablet 768–1023 px, masaüstü 1024 px ve üzeri. Tasarım önizlemesi görünür kalır.",
+      "Tasarım sayfasındaki her şey değiştirdikçe kaydedilir. Sohbeti daha sonra değiştirmek için <strong>Kanallar</strong>’dan açın ya da yalnızca bu sohbet görünürken gelen kutusunda <strong>Kanal ayarları</strong>’na basın."
     ],
     "figure": {
       "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",

@@ -241,7 +241,8 @@
     "stageTitle": "Etapa del ciclo de vida: {{stage}}",
     "stageError": "No se pudo leer la etapa de tus registros de clientes. Quita el filtro de etapa o vuelve a intentarlo en un minuto.",
     "attachmentPreview": "({{label}})",
-    "refreshFailed": "No se pudieron actualizar las conversaciones. Se muestra la última lista cargada."
+    "refreshFailed": "No se pudieron actualizar las conversaciones. Se muestra la última lista cargada.",
+    "channelSettings": "Ajustes del canal"
   },
   "crmSuggestions": {
     "found": "Encontrado en este mensaje",

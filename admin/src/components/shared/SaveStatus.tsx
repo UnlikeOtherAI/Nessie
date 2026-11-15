@@ -6,9 +6,13 @@ import type { AutosaveState } from '../../hooks/useAutosave'
  * (docs/standards/design-system.md → "Settings save as they change"):
  * nothing while there is nothing to say, "Saving…", "Saved" for a moment,
  * or "Couldn't save" with the one way to try again. It keeps its height when
- * quiet, so the controls above it never move.
+ * quiet, so the controls above it never move. A screen with no other sign that
+ * it saves by itself (a whole page of controls and no Save) passes `automatic`,
+ * and the quiet line says "Changes save automatically" instead of nothing.
  */
-export const SaveStatus = ({ className, error, onRetry, state }: {
+export const SaveStatus = ({ automatic = false, className, error, onRetry, state }: {
+  /** Say that changes save by themselves, while there is nothing else to say. */
+  automatic?: boolean
   className?: string
   /** What the refused save said, when the surface has a sentence for it. */
   error?: string | null
@@ -32,7 +36,9 @@ export const SaveStatus = ({ className, error, onRetry, state }: {
   }
   return (
     <span aria-live="polite" className={`${base} text-[color:var(--tx3)]`} role="status">
-      {state === 'saving' ? t('autosave.saving') : state === 'saved' ? t('autosave.saved') : ''}
+      {state === 'saving' ? t('autosave.saving')
+        : state === 'saved' ? t(automatic ? 'autosave.savedAutomatically' : 'autosave.saved')
+          : automatic ? t('autosave.automatic') : ''}
     </span>
   )
 }

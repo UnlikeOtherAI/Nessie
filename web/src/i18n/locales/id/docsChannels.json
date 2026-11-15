@@ -35,7 +35,8 @@
     ],
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",
-      "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat."
+      "Di <strong>Show on</strong>, pilih ponsel, tablet, dan/atau desktop. Ketiganya dipilih secara bawaan; hapus semua centang untuk menyembunyikan chat di mana pun. Pilihan mengikuti lebar browser: ponsel di bawah 768 px, tablet 768–1023 px, desktop mulai 1024 px. Pratinjau desain tetap terlihat.",
+      "Semua yang ada di halaman desain tersimpan saat Anda mengubahnya. Untuk mengubah obrolan nanti, buka dari <strong>Saluran</strong>, atau tekan <strong>Pengaturan saluran</strong> di kotak masuk saat hanya menampilkan obrolan itu."
     ],
     "figure": {
       "alt": "Halaman desain obrolan situs web, dengan langkah-langkah di sisi kiri dan pratinjau langsung gelembung serta panel obrolan di sisi kanan.",

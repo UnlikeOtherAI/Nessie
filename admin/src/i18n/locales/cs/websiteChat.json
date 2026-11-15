@@ -4,7 +4,7 @@
     "error": "Webový chat se nepodařilo načíst.",
     "preview": "Náhled",
     "status": {
-      "notLive": "Zatím na žádném webu",
+      "notLive": "Zatím na žádném webu · kanálem se stane po vložení kódu z kroku 5",
       "live": "Běží na {{domain}}",
       "paused": "Automatické odpovědi pozastaveny · zapněte je znovu v kroku 4",
       "removed": "Odebráno",

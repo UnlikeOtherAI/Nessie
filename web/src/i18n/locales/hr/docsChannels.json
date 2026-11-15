@@ -35,7 +35,8 @@
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients.",
-      "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računalo. U početku su odabrane sve tri mogućnosti; poništite sve odabire da biste svugdje sakrili chat. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računalo od 1024 px. Pregled izgleda ostaje vidljiv."
+      "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računalo. U početku su odabrane sve tri mogućnosti; poništite sve odabire da biste svugdje sakrili chat. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računalo od 1024 px. Pregled izgleda ostaje vidljiv.",
+      "Sve na stranici za dizajn sprema se dok to mijenjate. Da biste kasnije promijenili chat, otvorite ga iz <strong>Kanala</strong> ili pritisnite <strong>Postavke kanala</strong> u pristigloj pošti kad prikazuje samo taj chat."
     ],
     "figure": {
       "alt": "Stranica za dizajn chata na web-stranici, s koracima lijevo i pregledom uživo balončića i prozora chata desno.",
