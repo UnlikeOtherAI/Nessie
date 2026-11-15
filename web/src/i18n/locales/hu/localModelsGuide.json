@@ -226,7 +226,8 @@
     "title": "Számítógép-billentyűzet",
     "text": [
       "Androidon nyissa meg a Nessie Dictation → Computer keyboard képernyőt. Indítsa el a billentyűzetet, tegye láthatóvá az eszközt, és hagyja jóvá a párosítást a számítógép Bluetooth-beállításaiban. Itt válassza ki azt a számítógépet. Diktáljon előnézetet, ellenőrizze, majd válassza a Type on computer lehetőséget.",
-      "Használjon szabványos amerikai kiosztást kikapcsolt Caps Lock mellett. Csak nyomtatható ASCII támogatott; az ékezeteket, emojikat és sortöréseket a rendszer elutasítja. A Cancel leállítja a küldést; a Disconnect vagy az alkalmazás elhagyása bontja a kapcsolatot. Újrapróbálás előtt ellenőrizze a részleges szöveget. Az iPhone külön hardveradaptert igényel, amely nincs mellékelve. A fizikai gépelés PC-n és Macen még nem ellenőrzött."
+      "Használjon szabványos amerikai kiosztást kikapcsolt Caps Lock mellett. Csak nyomtatható ASCII támogatott; az ékezeteket, emojikat és sortöréseket a rendszer elutasítja. A Cancel leállítja a küldést; a Disconnect vagy az alkalmazás elhagyása bontja a kapcsolatot. Újrapróbálás előtt ellenőrizze a részleges szöveget. A fizikai gépelés PC-n és Macen még nem ellenőrzött.",
+      "Az iPhone nem lehet Bluetooth-billentyűzet, ezért Wi‑Fin keresztül gépel. A számítógépen nyissa meg a Nessie diktálóalkalmazását, és kezdje el egy telefon párosítását. Az iPhone-on nyissa meg a Computer keyboard képernyőt, és válassza a Scan pairing code vagy az Enter code by hand lehetőséget: válassza ki a számítógépet, ellenőrizze, hogy az ujjlenyomat egyezik, és írja be a 6 jegyű kódját. Beszédhez tartsa lenyomva a nagy billentyűt, vagy koppintson az indításhoz, majd újra a befejezéshez; a szöveg közvetlenül a számítógép előtérben lévő alkalmazásába kerül. A Forget computer megszünteti a párosítást."
     ]
   },
   "dictationLibrary": {

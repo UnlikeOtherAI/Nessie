@@ -226,7 +226,8 @@
     "title": "Datora tastatūra",
     "text": [
       "Android ierīcē atveriet Nessie Dictation → Computer keyboard. Palaidiet tastatūru, padariet ierīci redzamu un apstipriniet savienošanu pārī datora Bluetooth iestatījumos. Šeit izvēlieties šo datoru. Iediktējiet priekšskatījumu, pārbaudiet to un izvēlieties Type on computer.",
-      "Izmantojiet standarta ASV izkārtojumu ar izslēgtu Caps Lock. Atbalstītas tikai drukājamas ASCII rakstzīmes; diakritiskās zīmes, emocijzīmes un rindu pārtraukumi tiek noraidīti. Cancel aptur sūtīšanu; Disconnect vai lietotnes atstāšana pārtrauc savienojumu. Pirms atkārtota mēģinājuma pārbaudiet daļējo tekstu. iPhone vajadzīgs ārējs aparatūras adapteris, kas nav iekļauts. Fiziska rakstīšana PC un Mac vēl nav pārbaudīta."
+      "Izmantojiet standarta ASV izkārtojumu ar izslēgtu Caps Lock. Atbalstītas tikai drukājamas ASCII rakstzīmes; diakritiskās zīmes, emocijzīmes un rindu pārtraukumi tiek noraidīti. Cancel aptur sūtīšanu; Disconnect vai lietotnes atstāšana pārtrauc savienojumu. Pirms atkārtota mēģinājuma pārbaudiet daļējo tekstu. Fiziska rakstīšana PC un Mac vēl nav pārbaudīta.",
+      "iPhone nevar būt Bluetooth tastatūra, tāpēc tas raksta pa Wi‑Fi. Datorā atveriet Nessie diktēšanas lietotni un sāciet tālruņa savienošanu pārī. iPhone atveriet Computer keyboard un izvēlieties Scan pairing code vai Enter code by hand: izvēlieties datoru, pārbaudiet, vai pirkstu nospiedums sakrīt, un ievadiet tā 6 ciparu kodu. Turiet lielo taustiņu, lai runātu, vai pieskarieties, lai sāktu, un vēlreiz, lai beigtu; teksts nonāk tieši datora priekšplānā esošajā lietotnē. Forget computer noņem savienojumu pārī."
     ]
   },
   "dictationLibrary": {

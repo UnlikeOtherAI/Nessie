@@ -226,7 +226,8 @@
     "title": "Arvuti klaviatuur",
     "text": [
       "Avage Androidis Nessie Dictation → Computer keyboard. Käivitage klaviatuur, tehke seade nähtavaks ja kinnitage sidumine arvuti Bluetoothi seadetes. Valige siin see arvuti. Dikteerige eelvaade, kontrollige seda ja valige Type on computer.",
-      "Kasutage USA standardpaigutust, Caps Lock välja lülitatud. Toetatud on ainult prinditavad ASCII-märgid; diakriitikud, emotikonid ja reavahetused lükatakse tagasi. Cancel peatab saatmise; Disconnect või rakendusest lahkumine lõpetab ühenduse. Enne kordamist kontrollige osaliselt sisestatud teksti. iPhone vajab välist riistvaraadapterit, mida pole kaasas. Füüsilist tippimist PC-s ja Macis pole veel kontrollitud."
+      "Kasutage USA standardpaigutust, Caps Lock välja lülitatud. Toetatud on ainult prinditavad ASCII-märgid; diakriitikud, emotikonid ja reavahetused lükatakse tagasi. Cancel peatab saatmise; Disconnect või rakendusest lahkumine lõpetab ühenduse. Enne kordamist kontrollige osaliselt sisestatud teksti. Füüsilist tippimist PC-s ja Macis pole veel kontrollitud.",
+      "iPhone ei saa olla Bluetooth-klaviatuur, seega kirjutab see hoopis Wi‑Fi kaudu. Avage arvutis Nessie dikteerimisrakendus ja alustage telefoni sidumist. Avage iPhone’is Computer keyboard ja valige Scan pairing code või Enter code by hand: valige arvuti, kontrollige, et sõrmejälg ühtib, ja sisestage selle 6-kohaline kood. Rääkimiseks hoidke suurt klahvi all või puudutage alustamiseks ja lõpetamiseks uuesti; tekst läheb otse arvuti esiplaanil olevasse rakendusse. Forget computer eemaldab sidumise."
     ]
   },
   "dictationLibrary": {

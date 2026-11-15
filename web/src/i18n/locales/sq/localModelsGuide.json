@@ -226,7 +226,8 @@
     "title": "Tastierë për kompjuter",
     "text": [
       "Në Android, hapni Nessie Dictation → Computer keyboard. Nisni tastierën, bëjeni pajisjen të dukshme dhe miratoni çiftimin në cilësimet Bluetooth të kompjuterit. Zgjidhni atë kompjuter këtu. Diktoni një pamje paraprake, kontrollojeni dhe zgjidhni Type on computer.",
-      "Përdorni paraqitjen standarde amerikane me Caps Lock të fikur. Mbështetet vetëm ASCII i printueshëm; thekset, emoji dhe rreshtat e rinj refuzohen. Cancel ndalon dërgimin; Disconnect ose largimi nga aplikacioni mbyll lidhjen. Kontrolloni tekstin e pjesshëm para se të riprovoni. iPhone kërkon një përshtatës të jashtëm fizik që nuk përfshihet. Shkrimi fizik në PC dhe Mac ende nuk është verifikuar."
+      "Përdorni paraqitjen standarde amerikane me Caps Lock të fikur. Mbështetet vetëm ASCII i printueshëm; thekset, emoji dhe rreshtat e rinj refuzohen. Cancel ndalon dërgimin; Disconnect ose largimi nga aplikacioni mbyll lidhjen. Kontrolloni tekstin e pjesshëm para se të riprovoni. Shkrimi fizik në PC dhe Mac ende nuk është verifikuar.",
+      "Një iPhone nuk mund të jetë tastierë Bluetooth, prandaj shkruan nëpërmjet Wi‑Fi. Në kompjuter, hapni aplikacionin e diktimit të Nessie dhe filloni çiftimin e një telefoni. Në iPhone, hapni Computer keyboard dhe zgjidhni Scan pairing code ose Enter code by hand: zgjidhni kompjuterin, kontrolloni që gjurma të përputhet dhe shkruani kodin e tij 6-shifror. Mbani shtypur tastin e madh për të folur, ose prekni për të filluar dhe sërish për të përfunduar; teksti shkon drejt e në aplikacionin në plan të parë në kompjuter. Forget computer heq çiftimin."
     ]
   },
   "dictationLibrary": {

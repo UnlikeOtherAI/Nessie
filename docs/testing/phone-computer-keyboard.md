@@ -31,15 +31,12 @@ Primary sources checked 15 November 2026:
   accessories. Neither establishes an iPhone keyboard-peripheral API.
 
 **iPhone decision:** No documented public keyboard-peripheral path has been
-qualified. The screen reports unavailable; it has no hidden remote-injection
-fallback. This is not a claim that no future Apple API can support the role.
-The smallest hardware architecture to investigate separately is an authenticated
-custom BLE connection from iPhone to a USB-capable microcontroller plugged into
-the destination, enumerating there as a USB HID keyboard. It needs actual bridge
-hardware, firmware, physical authorization, bounded queues, disconnect key
-release, a device identity and paired/encrypted transport. No such adapter is
-implemented or claimed here. Merely renaming a desktop virtual HID receiver as
-hardware would not meet this task.
+qualified, so an iPhone is not a Bluetooth keyboard. It uses the same screen over
+the local network instead: it dictates on the device and a paired computer types
+the text (see [iPhone over the local network](#iphone-over-the-local-network)).
+The receiver is the Mac/Windows dictation app or Nessie desktop. A USB-HID
+bridge (an authenticated BLE connection to a microcontroller enumerating as a
+USB keyboard) remains uninvestigated hardware; none is implemented or claimed.
 
 ## Input contract
 
@@ -107,11 +104,105 @@ Physical acceptance checklist, for **both** Windows and Mac:
 6. Turn Caps Lock on while sending, reject and recover. Try a non-US layout and
    verify the UI's prerequisite rather than claiming automatic detection.
 
+## iPhone over the local network
+
+One screen, two transports. `PhoneKeyboard.tsx` owns the keyboard-style shell:
+title and Back, the transport's connection panel, then a key deck with a text
+field and **Type on computer**, Enter/Backspace/Tab/Esc key caps (Android adds
+arrows) and one large hold-or-tap dictation key (`DictationKey` in
+`DictationSurface.tsx`). Hold to talk and release to finish, or tap to start and
+tap again. `useBluetoothKeyboard` (`PhoneKeyboardBluetooth.tsx`, Android) keeps
+the HID rules above and fills a preview; `useLanKeyboard` (`PhoneKeyboardLan.tsx`,
+iOS) types recognised text straight away with `/v1/type`, keeping it in the
+field only when typing failed. The doorway is unchanged: **Nessie Dictation →
+Computer keyboard** in both apps. A `nessie-dictation://pair?…` link (the QR
+scanned with the Camera app opens the standalone app) opens the screen and asks
+before pairing with the named address.
+
+Contract v1, shared with the receiver and not changed here:
+
+- mDNS `_nessie-dictation._tcp`, TXT `v=1`, `id=<machine id>`, `name=<computer name>`.
+- QR `nessie-dictation://pair?v=1&host=<ip>&port=<port>&id=<id>&fp=<sha256 hex>&code=<secret>`.
+  `parsePairingLink` (`mobile/src/lib/computer-link.ts`) refuses anything else:
+  another scheme or path, `v` other than 1, missing or repeated fields, a bad
+  host or port, a fingerprint that is not 64 hex digits (colons allowed).
+- Manual fallback: the phone browses mDNS, the person picks the computer, the
+  phone reads the certificate the computer presents and shows its first 16 hex
+  digits as `ABCD EF01 2345 6789`; the person compares that with the computer's
+  short fingerprint, then types the 6-digit code. **The receiver must show the
+  same first-16-digit grouping**; this is the one display detail the phone assumes.
+- HTTPS with a self-signed certificate. `PinnedTrust` hashes the leaf certificate
+  (DER, SHA-256) and accepts only the paired fingerprint; any other certificate
+  cancels the request before a body is sent. The manual probe accepts nothing:
+  it only records the presented fingerprint.
+- `POST /v1/pair {code, deviceName}` → `{deviceToken, id, name}`; the returned id
+  must equal the QR or mDNS id. `GET /v1/hello` (Bearer) → `{id, name, v:1}`.
+  `POST /v1/type {text}` and `POST /v1/key {key}` (`enter|backspace|tab|escape`)
+  → 204. A 401 forgets the pairing and the screen asks to pair again.
+- `{id, name, fingerprint, deviceToken}` plus the last host and port are one
+  Keychain item (`works.nessie.computer-link`, this device only, after first
+  unlock). The token never crosses into JavaScript. Connect browses for the
+  same `id` for three seconds, then falls back to the last host; the address is
+  only a hint, because every request is pinned. A network failure while typing
+  does not retry the text (it may have arrived); the screen reconnects and the
+  person retries.
+
+Native code: `mobile/modules/nessie-phone-keyboard/ios` (`NessieComputerLink`):
+`ComputerBrowser` (`NWBrowser` Bonjour browse with TXT, resolved to IPv4 through
+`NWConnection`), `PinnedClient`, `ComputerLinkStore` and the `ComputerLink`
+actor. Bridge results are status strings (`ok`, `unpaired`, `unreachable`,
+`untrusted`, `denied`, `code`, `mismatch`, `rejected`), never thrown errors.
+`with-computer-keyboard.js` adds `_nessie-dictation._tcp` to `NSBonjourServices`,
+local networking to ATS and English usage strings for the standalone app; the
+Nessie app localises `NSLocalNetworkUsageDescription` and
+`NSCameraUsageDescription` in `mobile/locales`. QR scanning uses `expo-camera`
+55.0.23 (`CameraView` barcode scanning, QR only).
+
+Focused checks: `tsx --test src/lib/computer-link.test.ts` in `mobile`, mobile
+typecheck and ESLint, `node scripts/lint-translations.mjs`, an iOS simulator
+build of the standalone app and a contract stub on the Mac (below). Physical
+acceptance, for both a Windows and a Mac receiver: pair by QR and by code, type
+dictated text and each key into Notepad/TextEdit, change the computer's IP and
+reconnect, remove the phone on the computer (expect the pair-again message),
+deny local network access and recover, and present a different certificate on
+the same address (expect nothing sent).
+
+### iPhone LAN verification, 15 November 2026
+
+Branch `t3/dictation-iphone-kvm`. Edits and Apple builds on **dictator**;
+mobile typecheck, ESLint and the 252 mobile unit tests (including
+`computer-link.test.ts`), plus the standalone `@nessie/dictation-mobile`
+typecheck, passed on Maxis C: (`pnpm install --frozen-lockfile`, then Turbo).
+
+- The standalone Release app (`native/dictation-mobile`, prebuild then
+  `xcodebuild` with `IPHONEOS_DEPLOYMENT_TARGET=16.4`) built for the reused
+  Fermentea iPhone 16 Pro Max / iOS 26.5 simulator, with no Swift warnings in
+  `NessieComputerLink`. That app now follows the system appearance
+  (`userInterfaceStyle: 'automatic'`), so the dictation screens render dark.
+- Contract stub on the Mac: Node HTTPS with a fresh self-signed certificate and
+  `dns-sd -R` advertising `_nessie-dictation._tcp` with the v1 TXT record.
+  No tap automation was available, so a temporary, uncommitted harness opened
+  the screen and pressed the controls in code. Observed against the stub: QR-link
+  pairing (`POST /v1/pair` with the one-time secret, pinned to the certificate),
+  `/v1/type` and `/v1/key enter`; reconnect from the Keychain pairing found by
+  mDNS (`GET /v1/hello`); after the stub dropped every device, the 401 showed
+  "The computer removed this phone"; manual pairing listed **Stub Mac** from
+  Bonjour, showed `43C2 7DF3 C7B2 73B5` (the stub's real first 16 digits),
+  sent no HTTP request during the fingerprint probe, and paired with the
+  6-digit code.
+- Not verified: real taps, hold-to-talk, recognition (the simulator reports
+  the model requirements are not met), camera QR scanning, local-network
+  permission prompts and denial, an IP change, a different certificate on the
+  same address, a physical iPhone, the real Mac/Windows receiver and the main
+  Nessie app build. Android was typechecked and linted only after the shared
+  screen refactor; it was not rebuilt or run.
+
 ## Integration boundaries
 
-New native code is isolated in `mobile/modules/nessie-phone-keyboard`, discovered
-by the existing Expo nativeModulesDir. New RN UI/copy is in `PhoneKeyboard.tsx`
-and `phone-keyboard-strings.json`. The only shared UI edit imports/renders its
+New native code is isolated in `mobile/modules/nessie-phone-keyboard` (Android
+HID and iOS LAN), discovered by the existing Expo nativeModulesDir. New RN UI/copy
+is in `PhoneKeyboard.tsx`, its two transport hooks, `ComputerPairing.tsx` and
+`phone-keyboard-strings.json`. The only shared UI edit imports/renders its
 doorway in `NativeDictation.tsx`. No changes to shared core, dictionary, history,
 iCloud, model catalog or iOS extension. The UI consumes existing public
 `dictationMicrophone`, `DictationCapture` and `localDictation` contracts.

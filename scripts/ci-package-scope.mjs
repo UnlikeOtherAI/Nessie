@@ -26,12 +26,18 @@ export const packageScopeForFiles = (files, readFile) => {
   // The account-free entry imports these files from the Nessie mobile package.
   // Keep its selection aligned with the external typecheck inputs in turbo.json.
   if (ownsPackage('native/dictation-mobile') && files.some(file => file.startsWith('native/dictation/')
-    || file.startsWith('mobile/modules/nessie-dictation/') || file.startsWith('mobile/src/i18n/locales/')
+    || file.startsWith('mobile/modules/nessie-dictation/') || file.startsWith('mobile/modules/nessie-phone-keyboard/')
+    || file.startsWith('mobile/src/i18n/locales/')
     || ['mobile/metro-dictation.js', 'mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
       'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-catalogue.ts', 'mobile/src/lib/dictation-download.ts',
       'mobile/src/lib/dictation-download-store.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
       'mobile/plugins/with-dictation-keyboard.js', 'mobile/plugins/with-android-gradle-version.js',
-      'mobile/plugins/with-android-release-signing.js'].includes(file))) {
+      'mobile/plugins/with-android-release-signing.js', 'mobile/plugins/with-computer-keyboard.js',
+      'mobile/src/components/DictationSurface.tsx', 'mobile/src/components/KeyboardSessionControl.tsx',
+      'mobile/src/components/PhoneKeyboard.tsx', 'mobile/src/components/phone-keyboard-strings.json',
+      'mobile/src/components/PhoneKeyboardBluetooth.tsx', 'mobile/src/components/PhoneKeyboardLan.tsx',
+      'mobile/src/components/ComputerPairing.tsx', 'mobile/src/components/phone-keyboard-transport.ts',
+      'mobile/src/lib/computer-link.ts'].includes(file))) {
     packages.add('@nessie/dictation-mobile')
   }
   for (const file of files) {

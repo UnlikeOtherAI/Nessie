@@ -226,7 +226,8 @@
     "title": "Tastatură pentru calculator",
     "text": [
       "Pe Android, deschideți Nessie Dictation → Computer keyboard. Porniți tastatura, faceți dispozitivul vizibil și aprobați asocierea în setările Bluetooth ale calculatorului. Alegeți aici acel calculator. Dictați o previzualizare, verificați-o și alegeți Type on computer.",
-      "Folosiți aranjamentul american standard cu Caps Lock dezactivat. Sunt acceptate doar caractere ASCII imprimabile; accentele, emoji și rândurile noi sunt respinse. Cancel oprește trimiterea; Disconnect sau părăsirea aplicației încheie conexiunea. Verificați textul parțial înainte de a reîncerca. iPhone necesită un adaptor hardware extern care nu este inclus. Tastarea fizică pe PC și Mac nu a fost încă verificată."
+      "Folosiți aranjamentul american standard cu Caps Lock dezactivat. Sunt acceptate doar caractere ASCII imprimabile; accentele, emoji și rândurile noi sunt respinse. Cancel oprește trimiterea; Disconnect sau părăsirea aplicației încheie conexiunea. Verificați textul parțial înainte de a reîncerca. Tastarea fizică pe PC și Mac nu a fost încă verificată.",
+      "Un iPhone nu poate fi tastatură Bluetooth, așa că tastează prin Wi‑Fi. Pe computer, deschideți aplicația de dictare Nessie și începeți asocierea unui telefon. Pe iPhone, deschideți Computer keyboard și alegeți Scan pairing code sau Enter code by hand: alegeți computerul, verificați dacă amprenta se potrivește și introduceți codul său de 6 cifre. Țineți apăsată tasta mare pentru a vorbi sau atingeți pentru a începe și din nou pentru a termina; textul ajunge direct în aplicația din prim-plan de pe computer. Forget computer elimină asocierea."
     ]
   },
   "dictationLibrary": {
