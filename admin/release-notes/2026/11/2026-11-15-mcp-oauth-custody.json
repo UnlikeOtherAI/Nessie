@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fix MCP sign-in after approval",
+  "changes": [
+    "MCP connections use the server’s stored sign-in proof when issuing and refreshing access.",
+    "Temporary authorization outages preserve an unexpired approval code for retry."
+  ]
+}

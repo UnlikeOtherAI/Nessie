@@ -221,6 +221,11 @@
       "title": "Dettatura gratuita in inglese",
       "summary": "Detta una bozza, controlla il testo e invialo quando vuoi. Nessun costo al minuto.",
       "navLabel": "Dettatura gratuita in inglese"
+    },
+    "billingGuide": {
+      "navLabel": "Crediti e fatturazione",
+      "title": "Crediti e fatturazione",
+      "summary": "Configura i pagamenti, invita persone e ripristina l’accesso."
     }
   }
 }

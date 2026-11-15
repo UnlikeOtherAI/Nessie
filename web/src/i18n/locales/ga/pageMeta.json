@@ -221,6 +221,11 @@
       "title": "Deachtú Béarla saor in aisce",
       "summary": "Deachtaigh dréacht, seiceáil na focail agus seol é nuair atá tú réidh. Gan táille in aghaidh an nóiméid.",
       "navLabel": "Deachtú Béarla saor in aisce"
+    },
+    "billingGuide": {
+      "navLabel": "Creidmheasanna agus billeáil",
+      "title": "Creidmheasanna agus billeáil",
+      "summary": "Socraigh íocaíochtaí, tabhair cuireadh do dhaoine agus athchóirigh rochtain."
     }
   }
 }

@@ -221,6 +221,11 @@
       "title": "Dictare gratuită în engleză",
       "summary": "Dictează o ciornă, verifică textul și trimite-l când ești gata. Fără tarif pe minut.",
       "navLabel": "Dictare gratuită în engleză"
+    },
+    "billingGuide": {
+      "navLabel": "Credite și facturare",
+      "title": "Credite și facturare",
+      "summary": "Configurează plățile, invită persoane și restabilește accesul."
     }
   }
 }

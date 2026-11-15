@@ -1,3 +1,4 @@
+import { registerBillingAccessHook } from './lib/billing-access-hook.js'
 import './instrument.js'
 import { createApiLoggerOptions, registerApiErrorReporting } from './lib/error-reporting.js'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
@@ -276,6 +277,7 @@ export const buildApp = async (
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
     authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
       { ...deps, assuranceResolver: uoaAssuranceResolver }) })
+  registerBillingAccessHook(app, prisma, { assuranceResolver: uoaAssuranceResolver })
   registerAccountSlotGuard(app)
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),

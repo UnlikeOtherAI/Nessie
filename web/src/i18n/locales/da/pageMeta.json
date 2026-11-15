@@ -221,6 +221,11 @@
       "title": "Gratis diktering på engelsk",
       "summary": "Diktér et udkast, kontrollér teksten, og send, når du er klar. Ingen pris pr. minut.",
       "navLabel": "Gratis diktering på engelsk"
+    },
+    "billingGuide": {
+      "navLabel": "Kreditter og fakturering",
+      "title": "Kreditter og fakturering",
+      "summary": "Opsæt betalinger, inviter personer, og gendan adgang."
     }
   }
 }

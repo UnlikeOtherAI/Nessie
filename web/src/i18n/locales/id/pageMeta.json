@@ -221,6 +221,11 @@
       "title": "Dikte bahasa Inggris gratis",
       "summary": "Diktekan draf, periksa teksnya, lalu kirim saat siap. Tanpa biaya per menit.",
       "navLabel": "Dikte bahasa Inggris gratis"
+    },
+    "billingGuide": {
+      "navLabel": "Kredit dan penagihan",
+      "title": "Kredit dan penagihan",
+      "summary": "Siapkan pembayaran, undang orang, dan pulihkan akses."
     }
   }
 }

@@ -348,6 +348,7 @@
     "test:e2e:billing-organisation": "node e2e/billing-organisation/run.mjs",
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
     "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
+    "test:e2e:billing-payment-gate": "node e2e/billing-access/payment-gate.mjs",
     "test:e2e:billing-access": "node e2e/billing-access/run.mjs",
     "test:e2e:billing-mode": "node e2e/billing-mode/run.mjs",
     "test:e2e:billing-region-creation": "node e2e/billing-region/create-organisation.mjs",

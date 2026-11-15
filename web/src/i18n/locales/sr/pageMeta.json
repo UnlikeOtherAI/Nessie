@@ -221,6 +221,11 @@
       "title": "Besplatno diktiranje na engleskom",
       "summary": "Izdiktirajte nacrt, proverite tekst i pošaljite ga kada budete spremni. Bez naplate po minutu.",
       "navLabel": "Besplatno diktiranje na engleskom"
+    },
+    "billingGuide": {
+      "navLabel": "Krediti i naplata",
+      "title": "Krediti i naplata",
+      "summary": "Podesite plaćanja, pozovite ljude i vratite pristup."
     }
   }
 }
