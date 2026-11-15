@@ -55,7 +55,7 @@ impl Dictation {
             Ok(service)
         })();
         let outcome = result.map(|service| sharing.service = Some(service));
-        self.inner.lock().unwrap().status.service_url =
+        self.inner.lock().unwrap().service_url =
             sharing.service.as_ref().map(|service| service.url.clone());
         outcome
     }
@@ -65,7 +65,7 @@ impl Dictation {
                 local_api::withdraw(&path, &service.url);
             }
         }
-        self.inner.lock().unwrap().status.service_url = None;
+        self.inner.lock().unwrap().service_url = None;
     }
     fn open_receiver(&self, sharing: &mut Sharing) -> Result<(), String> {
         sharing.receiver = None;

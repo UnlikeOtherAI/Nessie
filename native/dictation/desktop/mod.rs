@@ -4,6 +4,7 @@ use nessie_dictation::{capture::Capture, insertion::Target, Dictation};
 use serde_json::{json, Value};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
+mod delivery;
 mod monitor;
 mod notes;
 mod sharing;
@@ -150,10 +151,8 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
             let text = model.transcribe_queued(&STANDARD.encode(pcm))?;
             // Preserve recovery even when the intended target changed or the OS
             // refuses synthesized input. An event receipt is not insertion proof.
-            arboard::Clipboard::new()
-                .and_then(|mut clipboard| clipboard.set_text(&text))
-                .map_err(|_| "clipboard")?;
-            Ok(json!({ "transcript": text, "pasteSent": target.paste() }))
+            let sent = delivery::paste(target, &text)?;
+            Ok(json!({ "transcript": text, "pasteSent": sent }))
         })();
         *state.processing.lock().map_err(|_| "runtime")? = false;
         window::hide_bar(app);
@@ -336,12 +335,11 @@ pub async fn dictation_local(
             "download" => serde_json::to_value(model.download()?).map_err(|_| "runtime".into()),
             "copy" => {
                 let text = text.ok_or("request")?;
-                if text.len() > 65536 {
+                // Notes hold up to four million characters (four UTF-8 bytes each at most).
+                if text.chars().count() > 4_000_000 {
                     return Err("request".into());
                 }
-                arboard::Clipboard::new()
-                    .and_then(|mut clipboard| clipboard.set_text(text))
-                    .map_err(|_| "clipboard")?;
+                delivery::copy(&text)?;
                 Ok(json!({}))
             }
             "models" => model.models(),
