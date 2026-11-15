@@ -55,11 +55,11 @@ must not silently permit paid work.
 4. Invite someone midway through the paid period. Record precisely when the
    additional-seat payment is requested and collected.
 
-The new request is payment at invitation time. The recovered candidate collects
-on acceptance. Resolve that contract before signing off: acceptance-only tests
-do not establish invitation-time collection. Disclose the charge and obtain
-consent in the invitation action; define and test the treatment of unaccepted,
-expired and cancelled invitations.
+The confirmed policy is collection at invitation time, before activation.
+Acceptance-only tests do not establish this. Disclose the charge and obtain
+consent in the invitation action; test unaccepted, expired and cancelled
+invitations against the agreed terms. During the 14-day free-to-paid transition,
+adding a person requires payment for everyone, not just the new person.
 
 5. Repeat with decline, authentication, provider outage, concurrent invitations,
    double click, resend and a lost response. Expect one charge per intended
@@ -138,6 +138,18 @@ BLOCKED. Mock responses prove ordering, not supplier collection.
    no silent switch to an unfunded Ledger provider.
 
 ## 6. Authority, recovery and sign-off
+
+Create a fresh organisation and migrate a pre-existing free organisation to
+the regular plan. Verify the frozen existing-seat cohort has exactly 14 days,
+with no free consumables. Add a person during that period: all seats must be
+paid before activation. Repeat at the exact expiry boundary and after a
+re-login, duplicate request and team switch; none resets the trial.
+
+Verify an initial dialog and subsequent persistent banner. Employees must see
+only a neutral contact-admin notice; authorized administrators get the cause
+and permitted action. Use UOA's configured renewal grace, separately from the
+14-day transition. After the seat deadline, test every login and direct API
+entry: ordinary product access is held, but payment recovery/sign-out work.
 
 Repeat representative cases as an ordinary member, revoked manager and a user
 switching teams/organisations. One organisation must not fund another. Shared

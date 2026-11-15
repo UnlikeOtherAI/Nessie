@@ -3,6 +3,20 @@
 Status: audit and acceptance plan; enforcement changes are not delivered.
 Audited on Minis on 15 November 2026. No production financial state changed.
 
+The owner confirmed invitation-time collection, regular paid default, a 14-day
+transition for existing seats, all-seat collection when adding a person during
+that transition, and role-appropriate recovery notices. The authoritative
+requirements are in [payment admission](../standards/payment-admission.md).
+
+At 13:08:59 UTC the existing read-only hosted audit was rerun as
+`uoa-nessie-readiness-20261104-2231-nvzxf`. It confirmed the `at-cost` default
+still uses PAYG and collection `NONE`, with zero Nessie tariff assignments,
+subscriptions and seat contracts. The original configured Stripe test account
+still returned HTTP 401 `api_key_expired`. This establishes current configuration,
+not the identity or incurred usage of the reported organisation. The running
+service revision was `uoa-auth-00370-4jx`; the retained audit job uses its own
+image and the existing database/secret bindings.
+
 ## Recovered work
 
 Fetched main revisions: Nessie `21ad03644d`; UOA
@@ -42,8 +56,8 @@ identify the organisation or establish which supplier calls succeeded.
 
 The candidate is insufficient as-is:
 
-1. It charges on invitation acceptance, whereas the new request asks for payment
-   when inviting. Resolve timing and unaccepted-invitation treatment explicitly.
+1. It charges on invitation acceptance; the confirmed requirement is collection
+   when inviting, before activation, including all seats during transition.
 2. `assignNewNessieOrganisation` requires tariff publication before organisation
    creation; the invitation trigger likewise exempts older organisations without
    the new arrangement. Existing unpaid accounts need a cutover into billing
@@ -78,7 +92,7 @@ Delivery order:
 
 1. Identify the affected organisation and inspect its current effective terms,
    collection readiness and incurred usage without exposing private content.
-2. Resolve invitation timing. Integrate UOA's recovered work with current main,
+2. Implement confirmed invitation timing. Integrate UOA's recovered work with current main,
    adding existing-account cutover and strict prepaid admission. Preserve
    financial history, agreements and pending operations.
 3. Integrate Nessie recovery UI against that contract, retaining organisation
