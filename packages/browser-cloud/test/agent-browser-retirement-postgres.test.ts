@@ -6,6 +6,7 @@ import { reapExpiredCloudBrowserSessions, releaseSessionsForRun } from '../src/s
 import { CloudBrowserDeps } from '../src/session-lifecycle.js'
 
 import { runDatabaseTest, openSession, seed, depsFor, connect, fakeClient } from './agent-browser-postgres-fixture.js'
+import { paidBrowserFixture } from './paid-browser-fixture.js'
 
 runDatabaseTest('reset stops pointing at the context before anything deletes it', async () => {
   const prisma = new PrismaClient()
@@ -395,6 +396,42 @@ runDatabaseTest('a failed provider delete hands the row back for the next sweep'
   } finally {
     await s.cleanup()
     await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('failed legacy context deletions yield to later recoverable contexts', async () => {
+  const f = await paidBrowserFixture()
+  const attempted: string[] = []
+  const client = f.deps.clientFactory!({ apiKey: 'synthetic', projectId: f.providerProject })
+  const deps = { ...f.deps, clientFactory: () => ({ ...client,
+    deleteContext: async (id: string) => {
+      attempted.push(id)
+      if (id.startsWith('failed-')) throw new Error('Revoked legacy credential')
+    },
+  }) }
+  try {
+    const rows = []
+    for (let index = 0; index < 22; index += 1) {
+      rows.push(await f.prisma.agentBrowser.create({ data: {
+        organizationId: f.org.id, connectionId: f.connection.id, teamId: f.team.id,
+        kind: 'team', status: 'tombstoned',
+        browserbaseContextId: index === 0 ? 'still-open' : index < 21 ? `failed-${index}` : 'recoverable',
+        tombstonedAt: new Date(Date.now() - 60_000 + index),
+        updatedAt: new Date(Date.now() - 60_000 + index),
+      } }))
+    }
+    await f.prisma.cloudBrowser.create({ data: {
+      organizationId: f.org.id, connectionId: f.connection.id, sessionKind: 'team',
+      status: 'active', agentBrowserId: rows[0]!.id, expiresAt: new Date(Date.now() + 60_000),
+    } })
+    assert.equal(await reconcileTombstonedAgentBrowsers(deps), 0)
+    assert.equal(attempted.length, 20)
+    assert.equal(await reconcileTombstonedAgentBrowsers(deps), 1)
+    assert.equal(attempted[20], 'recoverable')
+    assert.ok(!attempted.includes('still-open'))
+    assert.equal(await f.prisma.agentBrowser.count({ where: { id: rows[21]!.id } }), 0)
+  } finally {
+    await f.cleanup()
   }
 })
 

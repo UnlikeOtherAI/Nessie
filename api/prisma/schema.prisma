@@ -12915,6 +12915,9 @@ model CloudBrowser {
   providerNoSessionProof String? @map("provider_no_session_proof") @db.VarChar(32)
   providerRejectionStatus Int? @map("provider_rejection_status")
   billingError String? @map("billing_error")
+  /// Stop retries have their own clock; billing delivery must not renew a stop lease.
+  stopRetryAt DateTime @default(now()) @map("stop_retry_at")
+  stopAttempts Int @default(0) @map("stop_attempts")
   id             String  @id @default(uuid()) @db.Uuid
   organizationId String  @map("organization_id") @db.Uuid
   /// Mandatory: the reaper cannot stop a remote session without knowing which
@@ -12977,6 +12980,7 @@ model CloudBrowser {
 
   @@index([organizationId, status])
   @@index([connectionId, startedAt])
+  @@index([status, stopRetryAt])
   @@map("cloud_browsers")
 }
 

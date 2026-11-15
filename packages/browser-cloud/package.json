@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "test:browser-billing": "node --test --test-concurrency=1 --experimental-test-isolation=none --import tsx test/browserbase-usage.test.ts test/connection-cascade.test.ts test/paid-browser-postgres.test.ts",
+    "test:browser-billing": "node --test --test-concurrency=1 --experimental-test-isolation=none --import tsx test/browserbase-usage.test.ts test/connection-cascade.test.ts test/paid-browser-postgres.test.ts test/session-reaper-postgres.test.ts",
     "test:browser-control": "node --test --test-concurrency=1 --experimental-test-isolation=none --import tsx test/accessibility-snapshot.test.ts test/browser-actions.test.ts",
     "test:finance-browser": "node --test --test-concurrency=1 --experimental-test-isolation=none --import tsx test/**/*.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
