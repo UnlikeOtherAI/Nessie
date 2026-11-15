@@ -174,8 +174,9 @@ The iOS keyboard requests Full Access for a protected local result handoff.
 Record and finish in the foreground app, return using Back or the app switcher,
 and tap the text to insert it once. The result expires after two minutes and
 works with history off; copying is explicit. The keyboard cannot use the
-microphone. Plain typing works without Full Access. Android still records in
-its foreground app and inserts through its IME on return. Neither platform
+microphone. Plain typing works without Full Access. Android's keyboard records
+and transcribes in place and inserts the result directly; see
+[Android keyboard](#android-keyboard). Neither platform
 guesses the previous app or claims an automatic return. The dedicated
 [iOS keyboard contract](ios-dictation-keyboard.md) describes lifecycle and checks.
 
@@ -206,7 +207,7 @@ start resolving during a newer recording, and cancel during stop. These are
 controlled asynchronous fixtures, not physical microphone acceptance. Native
 Swift/Kotlin compilation separately checks lifecycle and permission adapters.
 The standalone desktop shows download percentage and a native-observed shortcut-failure
-state, including when the window opens after the failure. With retention off, Android retains its explicit Paste recovery instructions.
+state, including when the window opens after the failure. With retention off, the Android keyboard still inserts each dictation; nothing reaches history.
 iOS uses the expiring one-time delivery described in its keyboard contract.
 
 Metro explicitly watches the shared native catalogue and UI dictionaries for both
@@ -231,6 +232,30 @@ Record/Finish/Cancel on the keyboard. Stop the microphone from either surface.
 See [the iOS keyboard contract](ios-dictation-keyboard.md) for idle-sample disposal,
 corrected-core completion, cancellation fencing, expiry and qualification limits.
 The existing foreground recorder and Android lifecycle are unchanged.
+
+### Android keyboard
+
+The Android keyboard records and recognizes without opening the app, with the
+same model, core session tokens, dictionary and retention setting as the app;
+[the Android keyboard section](../plans/2026-11-13-native-dictation-extension.md#android-keyboard-recording)
+describes ownership, the shared engine and permission/setup doorways.
+
+Focused check: the module's JVM unit tests, through the generated app project
+(`mobile/android` or `native/dictation-mobile/android` after `expo prebuild`):
+
+```sh
+./gradlew :nessie-dictation:testDebugUnitTest
+```
+
+They use controlled capture, core and recognizer fakes; they establish neither
+microphone capture nor real recognition. Manual check on a device or emulator
+with the model downloaded: enable **Nessie Dictation** in Settings → System →
+Keyboard → On-screen keyboard, deny and then allow the microphone through
+**Allow microphone**, dictate into another app's field, cancel during
+recording and during recognition, hide the keyboard mid-recording, then open
+the app's dictation screen and confirm only completed dictations are in
+History. Repeat with history off (text inserted, nothing kept) and in a
+password field (no dictation or suggestions).
 
 ### Scoped cancellation and first-use choice
 

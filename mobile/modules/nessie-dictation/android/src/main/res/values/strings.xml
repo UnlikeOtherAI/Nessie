@@ -1,1 +1,22 @@
-<resources><string name="nessie_keyboard">Nessie Dictation</string><string name="nessie_dictate">Dictate in Nessie</string><string name="nessie_open">Open the app and record a transcript first.</string><string name="nessie_history_off">History is off. Record in the app, return to your text field, then use Paste to insert the copied transcript. The keyboard does not keep a transcript to tap.</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nessie_keyboard">Nessie Dictation</string>
+  <string name="nessie_dictate">Dictate</string>
+  <string name="nessie_stop">Stop and insert</string>
+  <string name="nessie_cancel">Cancel</string>
+  <string name="nessie_listening">Listening. Tap Stop and insert when you finish.</string>
+  <string name="nessie_level">Microphone level</string>
+  <string name="nessie_transcribing">Transcribing…</string>
+  <string name="nessie_setup">Set up dictation</string>
+  <string name="nessie_setup_hint">Download the English model and turn on dictation in the Nessie app first.</string>
+  <string name="nessie_microphone">Allow microphone</string>
+  <string name="nessie_microphone_hint">Open the app to allow the microphone. A keyboard can’t ask for it.</string>
+  <string name="nessie_microphone_busy">The microphone is already in use. Finish the other recording and try again.</string>
+  <string name="nessie_unavailable">Dictation isn’t ready. Open the app to check the model, then try again.</string>
+  <string name="nessie_failed">Dictation didn’t work. Try again.</string>
+  <string name="nessie_open">Open the app once to finish setting up dictation.</string>
+  <string name="nessie_history_off">History is off. Dictations are inserted but not kept.</string>
+  <string name="nessie_space">Space</string>
+  <string name="nessie_delete">Delete</string>
+  <string name="nessie_next_keyboard">Next keyboard</string>
+</resources>

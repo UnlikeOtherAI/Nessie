@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Dictate with the Android keyboard without opening the app",
+  "changes": [
+    "The Nessie Dictation keyboard on Android now records and transcribes on the phone: tap Dictate, speak, then tap Stop and insert, and the text goes straight into the field.",
+    "Keyboard dictations use the same model, dictionary corrections and history setting as the app, and appear in the app's history. Cancelled dictations are never saved.",
+    "If the model is missing or dictation is off, the keyboard offers Set up dictation; if the microphone is not allowed yet, Allow microphone opens the app to ask for it.",
+    "The app and the keyboard share one recognition engine and one microphone, so the model loads once and the two never record at the same time.",
+    "The nessie.works dictation guide describes the Android keyboard in every supported language."
+  ]
+}
