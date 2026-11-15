@@ -3,6 +3,7 @@
   "title": "Open a newly created private agent",
   "changes": [
     "Fixed access errors when opening a private agent’s conversation and Agent Store details after creating it while signed in through SSO.",
-    "Private agent conversations remain limited to their owner in the selected team."
+    "Private agent conversations remain limited to their owner in the selected team.",
+    "Create agent opens the conversation directly. If opening fails, retry with the saved agent instead of being sent to its settings or creating another agent."
   ]
 }

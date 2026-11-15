@@ -34,7 +34,7 @@
       "W czacie opisz agenta własnymi słowami: do czego służy, z kim współpracuje i czego nigdy nie może robić.",
       "Projektant agentów pyta, czego jeszcze potrzebuje, i wypełnia <strong>Szkic</strong> obok czatu: nazwę, rolę, instrukcje, model, dostęp do sieci i to, kto może z niego korzystać.",
       "Zmień cokolwiek w szkicu przez <strong>Edytuj szczegóły</strong> albo rozmawiaj dalej. <strong>Zacznij od nowa</strong> czyści szkic.",
-      "Naciśnij <strong>Utwórz agenta</strong>. Otworzy się twoja rozmowa z nowym agentem, gotowym do pracy. Jeśli rozmowa się nie otworzy, wróć do listy agentów i otwórz już utworzonego agenta; nie musisz tworzyć go ponownie."
+      "Naciśnij <strong>Utwórz agenta</strong>. Otworzy się twoja rozmowa z nowym agentem, gotowym do pracy. Jeśli rozmowa się nie otworzy, wybierz <strong>Otwórz rozmowę</strong>, aby spróbować ponownie z już utworzonym agentem."
     ],
     "continue": "<strong>Kontynuuj w czacie</strong> przenosi rozmowę do twojej własnej rozmowy z Projektantem agentów, razem ze szkicem. Tam może też skonfigurować kilku agentów, którzy współpracują, i pokazać ci plan, zanim cokolwiek zostanie zapisane.",
     "figureAlt": "Nowy agent na karcie Utwórz: czat Projektanta agentów z jednej strony i szkic agenta z drugiej",

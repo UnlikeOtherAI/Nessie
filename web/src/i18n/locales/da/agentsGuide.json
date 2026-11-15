@@ -34,7 +34,7 @@
       "Beskriv agenten i chatten med dine egne ord: hvad den er til, hvem den arbejder sammen med, og hvad den aldrig må gøre.",
       "Agentdesigneren spørger om det, den stadig mangler at vide, og udfylder <strong>Udkastet</strong> ved siden af chatten: navn, rolle, instruktioner, model, webadgang og hvem der kan bruge den.",
       "Ret det, du vil, i udkastet med <strong>Rediger detaljer</strong>, eller bliv ved med at snakke. <strong>Start forfra</strong> rydder det.",
-      "Tryk på <strong>Opret agent</strong>. Din samtale med den nye agent åbner, og den er klar til at arbejde. Hvis samtalen ikke åbnes, skal du gå tilbage til agentlisten og åbne den agent, du allerede har oprettet; du behøver ikke oprette den igen."
+      "Tryk på <strong>Opret agent</strong>. Din samtale med den nye agent åbner, og den er klar til at arbejde. Hvis samtalen ikke åbnes, skal du vælge <strong>Åbn samtale</strong> for at prøve igen med den agent, du allerede har oprettet."
     ],
     "continue": "<strong>Fortsæt i chatten</strong> flytter samtalen over i din egen samtale med Agentdesigneren, med udkastet med sig. Dér kan den også opsætte flere agenter, der arbejder sammen, og vise dig planen, før noget gemmes.",
     "figureAlt": "Ny agent på fanen Opret: Agentdesignerens chat på den ene side og udkastet til agenten på den anden",

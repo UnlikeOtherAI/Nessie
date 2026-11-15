@@ -34,7 +34,7 @@
       "Sarunā savos vārdos aprakstiet aģentu: kam tas paredzēts, ar ko tas strādā un ko tam nekad nedrīkst darīt.",
       "Aģentu dizainers jautā, ko vēl jāzina, un aizpilda <strong>Melnrakstu</strong> blakus sarunai: nosaukumu, lomu, norādījumus, modeli, piekļuvi tīmeklim un to, kas to var izmantot.",
       "Mainiet jebko melnrakstā ar <strong>Rediģēt informāciju</strong> vai turpiniet sarunu. <strong>Sākt no jauna</strong> to notīra.",
-      "Nospiediet <strong>Izveidot aģentu</strong>. Atveras jūsu saruna ar jauno aģentu, un tas ir gatavs darbam. Ja saruna neatveras, atgriezieties aģentu sarakstā un atveriet jau izveidoto aģentu; tas nav jāveido vēlreiz."
+      "Nospiediet <strong>Izveidot aģentu</strong>. Atveras jūsu saruna ar jauno aģentu, un tas ir gatavs darbam. Ja saruna neatveras, izvēlieties <strong>Atvērt sarunu</strong>, lai mēģinātu vēlreiz ar jau izveidoto aģentu."
     ],
     "continue": "<strong>Turpināt sarunā</strong> pārceļ sarunu uz jūsu pašu sarunu ar Aģentu dizaineri, un melnraksts tiek pārnests. Tur var arī iestatīt vairākus aģentus, kas strādā kopā, un parādīt plānu, pirms kaut kas tiek saglabāts.",
     "figureAlt": "Jauns aģents cilnē Izveidot: Aģentu dizainera saruna vienā pusē un melnraksta aģents otrā",

@@ -34,7 +34,7 @@
       "Sohbette ajanı kendi sözlerinizle tarif edin: ne için olduğunu, kiminle çalışacağını ve asla ne yapmaması gerektiğini.",
       "Agent Designer hâlâ neyi bilmesi gerektiğini sorar ve sohbetin yanındaki <strong>Taslak</strong>’ı doldurur: ad, rol, talimatlar, model, web erişimi ve kimin kullanabileceği.",
       "Taslaktaki herhangi bir şeyi <strong>Ayrıntıları düzenle</strong> ile değiştirin ya da konuşmaya devam edin. <strong>Baştan başla</strong> taslağı temizler.",
-      "<strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır. Sohbet açılmazsa ajan listesine dönüp daha önce oluşturduğunuz ajanı açın; yeniden oluşturmanız gerekmez."
+      "<strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır ve çalışmaya hazırdır. Sohbet açılmazsa daha önce oluşturduğunuz ajanla yeniden denemek için <strong>Sohbeti aç</strong> seçeneğini kullanın."
     ],
     "continue": "<strong>Sohbette devam et</strong>, konuşmayı taslak ile birlikte Agent Designer ile kendi sohbetinize taşır. Orada birlikte çalışan birkaç ajanı da kurabilir ve hiçbir şey kaydedilmeden önce size planı gösterebilir.",
     "figureAlt": "Oluştur sekmesinde yeni ajan: bir yanda Agent Designer’ın sohbeti, diğer yanda taslak ajan",
