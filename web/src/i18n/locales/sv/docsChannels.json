@@ -34,7 +34,8 @@
     ],
     "after": [
       "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",
-      "Allt på designsidan sparas medan du ändrar det. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten."
+      "Allt på designsidan sparas medan du ändrar det. Om du vill ändra chatten senare öppnar du den under <strong>Kanaler</strong>, eller trycker på <strong>Kanalinställningar</strong> i inkorgen när den bara visar den chatten.",
+      "Om du vill ta bort bubblan från din webbplats stänger du av <strong>Visa på din webbplats</strong> under <strong>Sätt den på din webbplats</strong>. Den försvinner inom några minuter, och dess konversationer finns kvar i inkorgen."
     ],
     "figure": {
       "alt": "Designsidan för webbplatschatten, med stegen till vänster och en levande förhandsvisning av chattbubblan och panelen till höger.",

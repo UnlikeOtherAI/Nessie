@@ -9,7 +9,8 @@
       "paused": "Respuestas automáticas en pausa · actívalas de nuevo en el paso 4",
       "removed": "Quitado",
       "refused": "Activo en {{domain}} · se rechazó un sitio web (paso 4)",
-      "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)"
+      "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)",
+      "hidden": "Desactivado · no se muestra en ningún sitio (paso 5)"
     },
     "removedBody": "Este chat web se quitó. Sus conversaciones se conservan en la bandeja de entrada.",
     "openInbox": "Abrir la bandeja de entrada",
@@ -196,7 +197,10 @@
     "rotateTitle": "¿Obtener una clave nueva?",
     "rotateBody": "Las páginas con el fragmento antiguo dejan de mostrar el chat hasta que las actualices.",
     "rotateConfirm": "Obtener una clave nueva",
-    "rotateError": "No se pudo crear una clave nueva. Inténtalo de nuevo."
+    "rotateError": "No se pudo crear una clave nueva. Inténtalo de nuevo.",
+    "shown": "Mostrar en tu sitio web",
+    "shownHelp": "Desactívalo para quitar la burbuja de todos los sitios en pocos minutos. Las conversaciones se quedan en la bandeja de entrada.",
+    "shownOffHelp": "Desactivado: ningún sitio muestra la burbuja. Las páginas que se carguen ahora no la mostrarán, y una página abierta la perderá la próxima vez que contacte con Nessie. Actívalo para recuperarla."
   },
   "remove": {
     "action": "Quitar el chat web",

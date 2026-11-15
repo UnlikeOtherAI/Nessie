@@ -34,7 +34,8 @@
     ],
     "after": [
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",
-      "Vse, kar spremenite na strani za oblikovanje, se shrani sproti. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet."
+      "Vse, kar spremenite na strani za oblikovanje, se shrani sproti. Da klepet pozneje spremenite, ga odprite iz <strong>Kanali</strong> ali pritisnite <strong>Nastavitve kanala</strong> v nabiralniku, ko prikazuje samo ta klepet.",
+      "Če želite mehurček odstraniti s svojega spletnega mesta, v razdelku <strong>Postavite na svoje spletno mesto</strong> izklopite <strong>Prikaži na svojem spletnem mestu</strong>. Izgine v nekaj minutah, njegovi pogovori pa ostanejo v nabiralniku."
     ],
     "figure": {
       "alt": "Stran za oblikovanje klepeta na spletnem mestu, s koraki na levi in živim predogledom klepetalnega mehurčka ter okna na desni.",

@@ -57,9 +57,11 @@ The loader (`src/loader.ts`) reads `data-key` from `document.currentScript`,
 takes the API origin from its own `src`, refuses to mount twice, fetches
 the config, mounts with `placement: 'viewport'`, and exposes
 `window.NessieChat = { open, close, destroy }`. A config the API refuses
-(unknown key, origin not allowed) mounts nothing and logs one
-`console.info` line naming the reason, so the person installing it sees
-why — never an alert, never a broken bubble.
+(unknown key, origin not allowed, chat turned off) mounts nothing and logs
+one `console.info` line naming the reason, so the person installing it sees
+why — never an alert, never a broken bubble. A mounted widget that any
+request finds `WIDGET_TURNED_OFF` destroys itself, so the switch reaches
+open pages too.
 
 ## What it looks like
 

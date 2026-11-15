@@ -9,7 +9,8 @@
       "paused": "Automatische Antworten pausiert · in Schritt 4 wieder einschalten",
       "removed": "Entfernt",
       "refused": "Live auf {{domain}} · eine Website wurde abgewiesen (Schritt 4)",
-      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)"
+      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)",
+      "hidden": "Ausgeschaltet · auf keiner Website sichtbar (Schritt 5)"
     },
     "removedBody": "Dieser Website-Chat wurde entfernt. Seine Unterhaltungen bleiben im Posteingang.",
     "openInbox": "Posteingang öffnen",
@@ -196,7 +197,10 @@
     "rotateTitle": "Neuen Schlüssel holen?",
     "rotateBody": "Seiten mit dem alten Code zeigen den Chat nicht mehr, bis Sie sie aktualisieren.",
     "rotateConfirm": "Neuen Schlüssel holen",
-    "rotateError": "Ein neuer Schlüssel konnte nicht erstellt werden. Versuchen Sie es erneut."
+    "rotateError": "Ein neuer Schlüssel konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "shown": "Auf Ihrer Website anzeigen",
+    "shownHelp": "Schalten Sie es aus, um die Blase innerhalb weniger Minuten von allen Websites zu entfernen. Unterhaltungen bleiben im Posteingang.",
+    "shownOffHelp": "Aus: Keine Website zeigt die Blase. Neu geladene Seiten zeigen nichts, und eine geöffnete Seite verliert sie beim nächsten Kontakt mit Nessie. Schalten Sie es ein, um sie zurückzuholen."
   },
   "remove": {
     "action": "Website-Chat entfernen",

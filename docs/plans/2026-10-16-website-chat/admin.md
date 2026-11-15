@@ -145,6 +145,12 @@ Rows in one `SettingsGroup`:
 
 ### Step 5 — Put it on your website
 
+- **Show on your website** — a `Switch`, on by default, stored as
+  `limits.hiddenOnWebsites`. Off takes the bubble off every website within
+  minutes (see [api.md → Public routes](api.md#public-routes-no-session-the-origin-check-on-every-one));
+  the description says so, conversations stay in the Inbox, and the status
+  pill reads **Turned off · not shown on any website (step 5)** ahead of
+  every other state.
 - The snippet in a code block with **Copy code**:
   ```html
   <script src="https://api.nessie.works/api/widget/v1/chat.js" data-key="wc_…" async></script>

@@ -34,7 +34,8 @@
     ],
     "after": [
       "Az oldal <strong>Élőben itt: …</strong> feliratot mutat, amint a buborék betöltődik a webhelyén. Az üzenetek a Clients postafiókjába érkeznek.",
-      "A tervezőoldalon minden változtatás azonnal mentődik. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot."
+      "A tervezőoldalon minden változtatás azonnal mentődik. A csevegést később a <strong>Csatornák</strong> menüből nyithatja meg, vagy a beérkezett üzenetek nézetben, ha csak ez a csevegés látszik, nyomja meg a <strong>Csatorna beállításai</strong> gombot.",
+      "A buborék weboldalról való eltávolításához kapcsolja ki a <strong>Megjelenítés a weboldalon</strong> kapcsolót a <strong>Helyezze el a weboldalán</strong> részben. Néhány percen belül eltűnik, a beszélgetései pedig megmaradnak a postafiókban."
     ],
     "figure": {
       "alt": "A weboldali csevegés tervezőoldala: a lépések a bal oldalon, a csevegőbuborék és a panel élő előnézete a jobb oldalon.",

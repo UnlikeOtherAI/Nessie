@@ -159,6 +159,27 @@ dbTest('config tells a stranger the look, the questions and who answers, and not
   assert.equal(config.availability, 'leave_message')
 })
 
+dbTest('a widget turned off in the admin is refused on every website, readably, and recorded nowhere', async (t) => {
+  const f = await websiteChatWorld(t)
+  const widget = await widgetRow(f)
+  await f.prisma.commsWebsiteChatWidget.update({
+    where: { endpointId: f.endpointId },
+    data: { limits: { ...(widget.limits as Record<string, unknown>), hiddenOnWebsites: true } },
+  })
+  const refused = await f.call('GET', '/config')
+  assert.equal(refused.statusCode, 404)
+  assert.equal(refused.json().error.code, 'WIDGET_TURNED_OFF')
+  // Readable by the page, so the widget there can take itself down.
+  assert.equal(refused.headers['access-control-allow-origin'], PAGE)
+  assert.equal((await widgetRow(f)).firstSeenAt, null)
+
+  await f.prisma.commsWebsiteChatWidget.update({
+    where: { endpointId: f.endpointId },
+    data: { limits: { ...(widget.limits as Record<string, unknown>), hiddenOnWebsites: false } },
+  })
+  assert.equal((await f.call('GET', '/config')).statusCode, 200)
+})
+
 dbTest('the first load from a website makes the widget a Clients channel, once', async (t) => {
   const f = await websiteChatWorld(t)
   const installed = () => f.prisma.commsActivity.findMany({

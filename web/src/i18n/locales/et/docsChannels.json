@@ -34,7 +34,8 @@
     ],
     "after": [
       "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti.",
-      "Kõik kujundusleheküljel tehtud muudatused salvestatakse kohe. Vestlust saab hiljem muuta, kui avate selle jaotisest <strong>Kanalid</strong> või vajutate sisendkaustas nuppu <strong>Kanali seaded</strong>, kui seal kuvatakse ainult see vestlus."
+      "Kõik kujundusleheküljel tehtud muudatused salvestatakse kohe. Vestlust saab hiljem muuta, kui avate selle jaotisest <strong>Kanalid</strong> või vajutate sisendkaustas nuppu <strong>Kanali seaded</strong>, kui seal kuvatakse ainult see vestlus.",
+      "Mulli eemaldamiseks oma veebilehelt lülitage jaotises <strong>Pane see oma veebilehele</strong> välja <strong>Näita oma veebilehel</strong>. Mull kaob mõne minuti jooksul ja selle vestlused jäävad postkasti."
     ],
     "figure": {
       "alt": "Veebivestluse kujunduslehel sammud vasakul ja vestlusmulli ning paneeli elav eelvaade paremal.",

@@ -34,7 +34,8 @@
     ],
     "after": [
       "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",
-      "Tout ce qui est modifié sur la page de conception est enregistré au fur et à mesure. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat."
+      "Tout ce qui est modifié sur la page de conception est enregistré au fur et à mesure. Pour modifier le chat plus tard, ouvrez-le depuis <strong>Canaux</strong>, ou appuyez sur <strong>Paramètres du canal</strong> dans la boîte de réception lorsqu'elle n'affiche que ce chat.",
+      "Pour retirer la bulle de votre site, désactivez <strong>Afficher sur votre site</strong> dans <strong>Installez-le sur votre site web</strong>. Elle disparaît en quelques minutes, et ses conversations restent dans la boîte de réception."
     ],
     "figure": {
       "alt": "La page de conception du chat de site web, avec les étapes à gauche et un aperçu en direct de la bulle de chat et du panneau à droite.",
