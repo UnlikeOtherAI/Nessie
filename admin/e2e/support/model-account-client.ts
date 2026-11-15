@@ -20,6 +20,8 @@ export const withModelAccountAnswers = (base: ApiClient): ApiClient => {
       }
       if (/^\/api\/agents\/[^/]+\/docs$/.test(url.pathname)) return { space: null, coreDocuments: [] } as T
       if (url.pathname === '/api/settings/scoped') return { settings: [] } as T
+      if (url.pathname === '/api/integrations/products' || url.pathname === '/api/favorites') return [] as T
+      if (/^\/api\/threads\/[^/]+\/document-streams$/.test(url.pathname)) return { sessions: [] } as T
       if (/^\/api\/channels\/[^/]+\/call$/.test(url.pathname)) return null as T
       if (/^\/api\/threads\/[^/]+\/reminders$/.test(url.pathname)) {
         return { reminders: [], nextCursor: null } as T
