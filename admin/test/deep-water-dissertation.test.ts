@@ -38,8 +38,17 @@ test('stored edits reload, survive planner conflicts and keep newer unsent choic
   const applied = briefAfterEdits(brief, sent)
   assert.deepEqual(rebaseEdits(brief, applied, restored).edits, {})
   const planner = { ...applied, settings: { ...applied.settings!, reportLength: 'standard' as const } }
-  assert.deepEqual(rebaseEdits(applied, planner, {}).changed, ['report composition'])
+  // Report length has no row of its own: the row a person sees change is Report detail.
+  assert.deepEqual(rebaseEdits(applied, planner, {}).changed, ['report detail'])
   assert.equal(reportDetail(effectiveBrief(planner, {}).settings), 'exhaustive')
+  const both = { ...planner, settings: { ...planner.settings!, chapterDepth: 'brief' as const } }
+  assert.deepEqual(rebaseEdits(applied, both, {}).changed, ['report detail'])
+})
+
+test('returning to the preset DeepWater holds and still decides is not a choice', () => {
+  const own = reportDetail(brief.settings)
+  assert.deepEqual(withReportDetailEdit(brief, {}, own), {})
+  assert.deepEqual(withReportDetailEdit(brief, withReportDetailEdit(brief, {}, 'dissertation'), own), {})
 })
 
 test('other presets reset composition; release clears both locks and keeps unrelated local changes', () => {

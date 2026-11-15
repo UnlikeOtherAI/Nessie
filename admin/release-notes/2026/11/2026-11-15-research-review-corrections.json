@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Research cards and briefs read more accurately",
+  "changes": [
+    "Research stage rows drop a stray colon, and skipped or stopped stages are shown muted instead of as still running.",
+    "A brief with no extra source languages now says English only, which is what DeepWater searches.",
+    "Returning Report detail to DeepWater's own choice no longer locks it as yours, and the change notice names Report detail once.",
+    "Very long reference lists open without stalling the report reader.",
+    "A cancelled research settles its final stages straight away.",
+    "A built-in agent's run that started on the organisation's models stays on them when it resumes."
+  ]
+}

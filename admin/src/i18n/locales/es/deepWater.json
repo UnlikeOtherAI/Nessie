@@ -204,7 +204,7 @@
     "recency": "Antigüedad de las fuentes",
     "searchQuality": "Búsqueda de fuentes",
     "writingStyle": "Estilo de redacción",
-    "anyLanguage": "Cualquier idioma",
+    "anyLanguage": "Solo inglés",
     "complexity": {
       "high": "Alta",
       "low": "Baja",
@@ -267,7 +267,7 @@
     },
     "advanced": "Ajustes avanzados",
     "chapterDepthHelp": "Controla el detalle de cada capítulo, no el alcance de la investigación.",
-    "sourceLanguagesHelp": "Elige los idiomas en los que buscar fuentes. Esto no cambia el idioma del informe.",
+    "sourceLanguagesHelp": "Las fuentes en inglés se buscan siempre. Añade otros idiomas en los que buscar también. Esto no cambia el idioma del informe.",
     "releaseChoice": "Dejar que DeepWater elija: {{setting}}",
     "choiceHelp": "El planificador puede cambiar tus opciones y explicará por qué.",
     "reportLength": "Redacción del informe",
