@@ -8,6 +8,7 @@ use sha2::{Digest, Sha256};
 use std::{net::IpAddr, path::Path};
 
 pub const SERVICE_TYPE: &str = "_nessie-dictation._tcp.local.";
+const SERVICE_NAME_LENGTH: u8 = 16;
 
 pub struct Identity {
     pub certificate: Vec<u8>,
@@ -97,6 +98,11 @@ pub fn computer_name() -> String {
 /// installations on one computer never collide.
 pub fn advertise(id: &str, name: &str, port: u16) -> Result<ServiceDaemon, String> {
     let daemon = ServiceDaemon::new().map_err(|_| "mdns")?;
+    // "nessie-dictation" is 16 bytes; RFC 6763 suggests 15 and mdns-sd enforces
+    // that by default, silently dropping the registration. Bonjour accepts it.
+    daemon
+        .set_service_name_len_max(SERVICE_NAME_LENGTH)
+        .map_err(|_| "mdns")?;
     let short = id.get(..8).unwrap_or(id);
     let label: String = name.chars().take(40).collect();
     let properties = [("v", "1"), ("id", id), ("name", label.as_str())];
@@ -143,6 +149,11 @@ mod tests {
         assert_eq!(first.fingerprint.len(), 64);
         assert_eq!(first.fingerprint, fingerprint(&again.certificate));
         std::fs::remove_dir_all(directory).unwrap();
+    }
+    #[test]
+    fn the_service_name_length_allowance_matches_the_advertised_type() {
+        let name = SERVICE_TYPE.trim_start_matches('_').split('.').next().unwrap();
+        assert_eq!(name.len(), usize::from(SERVICE_NAME_LENGTH));
     }
     #[test]
     fn the_short_fingerprint_is_four_groups() {
