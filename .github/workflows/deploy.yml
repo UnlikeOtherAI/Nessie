@@ -401,11 +401,12 @@ jobs:
         env:
           UOA_BILLING_APP_KEY_NESSIE: ${{ secrets.UOA_BILLING_APP_KEY_NESSIE }}
           UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: ${{ secrets.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE }}
+          UOA_BROWSER_RUNTIME_APP_KEY_NESSIE: ${{ secrets.UOA_BROWSER_RUNTIME_APP_KEY_NESSIE }}
         run: |
           test -n "$UOA_BILLING_APP_KEY_NESSIE"
           test -n "$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
           node infrastructure/compose/validate-uoa-billing-credentials.mjs
-          UOA_BILLING_STDIN="$UOA_BILLING_APP_KEY_NESSIE"$'\n'"$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"
+          UOA_BILLING_STDIN="$UOA_BILLING_APP_KEY_NESSIE"$'\n'"$UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE"$'\n'"$UOA_BROWSER_RUNTIME_APP_KEY_NESSIE"
           export UOA_BILLING_STDIN
           bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var UOA_BILLING_STDIN -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \

@@ -990,3 +990,10 @@ and Retry. It captures no screenshots.
 runs local component checks for QueryState's skeleton shapes, accessible loading
 labels, error/retry separation and PageArrival's existing handoff. UI checks do
 not run in CI. Computer detail uses the detail variant of the same loader.
+
+## Central browser billing
+
+Run `test:browser-billing` through Turbo for browser-cloud and runtime with a migrated `DATABASE_URL`.
+Run browser-cloud's full test task and worker/API `test:finance-browser` for lifecycle changes.
+See [central browser billing](../standards/central-browser-billing.md#deployment-and-verification) for
+provider recovery cases and the required Kelpie walkthrough; synthetic receipts do not prove live billing.

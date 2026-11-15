@@ -12,7 +12,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "steps": [
-      "Povežite nalog oblačnog pregledača. Vaš vlastiti ide pod <strong>Povezani nalozi</strong> u vašim postavkama; vlasnik ili administrator organizacije povezuje nalog kompanije ili tima pod <strong>Kompanijske veze</strong>. Nessie vodi oblačne pregledače na Browserbaseu.",
+      "Superkorisnik cijele Nessie instance postavlja zajednički Browserbase račun pod <strong>Superkorisnici → Preglednici u oblaku</strong>. Ne trebate API ključ. Provjerite unaprijed plaćeni saldo pod <strong>Naplata</strong>. Vrijeme se naplaćuje po minutnoj cijeni pružaoca usluge plus 10%, zaokruženo naviše na cijelu minutu. Nessie plaća fiksnu mjesečnu pretplatu.",
       "Uključite <strong>Pregledač</strong> na kartici <strong>Pristup</strong> agenta. Agent bez njega nikad ne otvara pregledač.",
       "Jednom se prijavite na naloge koje agent treba da koristi, kako je opisano pod <signIn>Prijave i lozinke</signIn>."
     ]

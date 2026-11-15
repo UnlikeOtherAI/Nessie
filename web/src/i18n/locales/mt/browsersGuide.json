@@ -12,7 +12,7 @@
   "before": {
     "title": "Qabel ma tibda",
     "steps": [
-      "Ikkonnettja kont ta’ browser fuq il-cloud. Dak tiegħek jinsab taħt <strong>Kontijiet konnessi</strong> fl-issettjar tiegħek; sid tal-organizzazzjoni jew amministratur jikkonnettja dak tal-kumpanija jew ta’ tim taħt <strong>Konnessjonijiet tal-kumpanija</strong>. Nessie jaħdem il-browsers fuq il-cloud fuq Browserbase.",
+      "Superutent tal-istanza kollha ta’ Nessie jistabbilixxi l-kont kondiviż ta’ Browserbase taħt <strong>Superutenti → Browsers fil-cloud</strong>. M’għandekx bżonn ċavetta API. Iċċekkja l-bilanċ imħallas minn qabel taħt <strong>Kontijiet</strong>. Il-ħin tal-browser jiswa r-rata tal-fornitur għal kull minuta flimkien ma’ 10%, imqarreb ’il fuq għal minuta sħiħa. Nessie tħallas l-abbonament fiss ta’ kull xahar.",
       "Ixgħel <strong>Browser</strong> fit-tab <strong>Aċċess</strong> tal-aġent. Aġent li m’għandux dak qatt ma jiftaħ browser.",
       "Idħol darba fil-kontijiet li l-aġent għandu juża, kif jinġieb fuq <signIn>Dħul u passwords</signIn>."
     ]

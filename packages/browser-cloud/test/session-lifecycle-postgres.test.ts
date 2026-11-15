@@ -1,3 +1,4 @@
+import { openFundedTestBrowser as openCloudBrowserSession } from './browser-funding-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -6,7 +7,6 @@ import { PrismaClient } from '@prisma/client'
 
 import type { BrowserbaseClient } from '../src/browserbase-client.js'
 import {
-  openCloudBrowserSession,
   reapExpiredCloudBrowserSessions,
   releaseCloudBrowserSession,
   releaseSessionsForRun,
@@ -109,6 +109,7 @@ const seedTeam = async (prisma: PrismaClient, label: string): Promise<Seed> => {
     // concurrently running suite is about to assert on.
     cleanup: async () => {
       await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.cloudBrowserConnection.deleteMany({ where: { scope: 'platform', createdByUserId: user.id } })
       await prisma.user.deleteMany({ where: { id: { in: [user.id, otherUser.id] } } })
     },
   }
@@ -140,9 +141,9 @@ runDatabaseTest('a run cannot hold two cloud browsers at once', async () => {
   try {
     await prisma.cloudBrowserConnection.create({
       data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'proj',
+        organizationId: null,
+        scope: 'platform',
+        projectId: randomUUID(),
         apiKeyRef: 'secret_browserbase_x',
         createdByUserId: seed.userId,
       },
@@ -182,9 +183,9 @@ runDatabaseTest('releasing a run tells the provider to stop the browser', async 
   try {
     await prisma.cloudBrowserConnection.create({
       data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'proj',
+        organizationId: null,
+        scope: 'platform',
+        projectId: randomUUID(),
         apiKeyRef: 'secret_browserbase_x',
         createdByUserId: seed.userId,
       },
@@ -230,9 +231,9 @@ runDatabaseTest('the reaper stops a session whose run crashed', async () => {
   try {
     const connection = await prisma.cloudBrowserConnection.create({
       data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'proj',
+        organizationId: null,
+        scope: 'platform',
+        projectId: randomUUID(),
         apiKeyRef: 'secret_browserbase_x',
         createdByUserId: seed.userId,
       },
@@ -279,93 +280,17 @@ runDatabaseTest('the reaper stops a session whose run crashed', async () => {
   }
 })
 
-runDatabaseTest('an unattended run never spends an individual’s browser hours', async () => {
+runDatabaseTest('legacy personal keys never resolve, even for their owner', async () => {
   const prisma = new PrismaClient()
-  const seed = await seedTeam(prisma, 'browser scope')
+  const seed = await seedTeam(prisma, 'retired personal key')
   try {
-    await prisma.cloudBrowserConnection.create({
-      data: {
-        organizationId: seed.organizationId,
-        scope: 'user',
-        userId: seed.userId,
-        projectId: 'personal',
-        apiKeyRef: 'secret_browserbase_personal',
-        createdByUserId: seed.userId,
-      },
-    })
-
-    // The owner's own run resolves their personal connection.
-    const mine = await resolveConnectionForRun(prisma, {
-      organizationId: seed.organizationId,
-      requestedByUserId: seed.userId,
-      teamId: null,
-    })
-    assert.equal(mine?.scope, 'user')
-
-    // A colleague's run must not reach it.
-    const theirs = await resolveConnectionForRun(prisma, {
-      organizationId: seed.organizationId,
-      requestedByUserId: seed.otherUserId,
-      teamId: null,
-    })
-    assert.equal(theirs, null)
-
-    // An unattended run has no requester at all, so nothing resolves.
-    const unattended = await resolveConnectionForRun(prisma, {
-      organizationId: seed.organizationId,
-      requestedByUserId: null,
-      teamId: null,
-    })
-    assert.equal(unattended, null)
-
-    // Once the company subscribes, an unattended run has a shared account to
-    // use — but the person who already had their own keeps it, because the
-    // cascade takes the most specific account unless a level above locks it.
-    await prisma.cloudBrowserConnection.create({
-      data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'company',
-        apiKeyRef: 'secret_browserbase_company',
-        createdByUserId: seed.userId,
-      },
-    })
-    const nowUnattended = await resolveConnectionForRun(prisma, {
-      organizationId: seed.organizationId,
-      requestedByUserId: null,
-      teamId: null,
-    })
-    assert.equal(nowUnattended?.scope, 'organization')
-
-    const preferred = await resolveConnectionForRun(prisma, {
-      organizationId: seed.organizationId,
-      requestedByUserId: seed.userId,
-      teamId: null,
-    })
-    assert.equal(preferred?.scope, 'user', 'the more specific account wins')
-
-    // Locking `browser.connection` at the organisation is how an owner makes
-    // the company account the one everybody uses.
-    await prisma.scopedSetting.create({
-      data: {
-        key: 'browser.connection',
-        locked: true,
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        updatedByUserId: seed.userId,
-      },
-    })
-    const locked = await resolveConnectionForRun(prisma, {
-      organizationId: seed.organizationId,
-      requestedByUserId: seed.userId,
-      teamId: null,
-    })
-    assert.equal(locked?.scope, 'organization')
-    assert.equal(locked?.projectId, 'company')
-  } finally {
-    await seed.cleanup()
-    await prisma.$disconnect()
-  }
+    await prisma.cloudBrowserConnection.create({ data: { organizationId: seed.organizationId,
+      scope: 'user', userId: seed.userId, apiKeyRef: 'retained-for-cleanup', createdByUserId: seed.userId } })
+    for (const requestedByUserId of [seed.userId, seed.otherUserId, null]) {
+      assert.equal(await resolveConnectionForRun(prisma, { organizationId: seed.organizationId,
+        teamId: null, requestedByUserId }), null)
+    }
+  } finally { await seed.cleanup(); await prisma.$disconnect() }
 })
 
 runDatabaseTest('a needs_attention connection stops resolving for new runs', async () => {
@@ -374,9 +299,9 @@ runDatabaseTest('a needs_attention connection stops resolving for new runs', asy
   try {
     await prisma.cloudBrowserConnection.create({
       data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'proj',
+        organizationId: null,
+        scope: 'platform',
+        projectId: randomUUID(),
         apiKeyRef: 'secret_browserbase_x',
         createdByUserId: seed.userId,
         status: 'needs_attention',
@@ -407,9 +332,9 @@ runDatabaseTest('an open session is re-attachable by a worker that did not open 
   try {
     await prisma.cloudBrowserConnection.create({
       data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'proj',
+        organizationId: null,
+        scope: 'platform',
+        projectId: randomUUID(),
         apiKeyRef: 'secret_browserbase_x',
         createdByUserId: seed.userId,
       },
@@ -516,9 +441,9 @@ runDatabaseTest('a deployment with no auth secret refuses before it spends money
   try {
     await prisma.cloudBrowserConnection.create({
       data: {
-        organizationId: seed.organizationId,
-        scope: 'organization',
-        projectId: 'proj',
+        organizationId: null,
+        scope: 'platform',
+        projectId: randomUUID(),
         apiKeyRef: 'secret_browserbase_x',
         createdByUserId: seed.userId,
       },

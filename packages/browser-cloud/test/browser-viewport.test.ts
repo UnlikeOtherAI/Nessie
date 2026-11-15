@@ -1,3 +1,4 @@
+import { testBrowserBilling, testBrowserPayer } from './browser-funding-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -58,8 +59,8 @@ test('a viewport becomes browserSettings.viewport; without one the key is absent
 const CONNECTION = {
   connectionId: 'conn-1',
   id: 'conn-1',
-  scope: 'organization',
-  projectId: null,
+  scope: 'platform',
+  projectId: '00000000-0000-4000-8000-000000000001',
   apiKeyRef: 'ref-1',
   userId: null,
 }
@@ -92,6 +93,7 @@ const fakePrisma = (): PrismaClient => {
   return {
     $transaction: async (fn: (client: typeof tx) => Promise<string>) => fn(tx),
     agentBrowser: { update: async () => ({}) },
+    cloudBrowser: tx.cloudBrowser,
     cloudBrowserConnection: {
       findFirst: async () => CONNECTION,
       findMany: async () => [CONNECTION],
@@ -108,6 +110,7 @@ const openWith = async (
 ): Promise<void> => {
   const deps: CloudBrowserDeps = {
     prisma: fakePrisma(),
+    billing: testBrowserBilling,
     resolveSecret: async () => 'bb-key',
     clientFactory: (credentials) =>
       createBrowserbaseClient(credentials, { fetchImpl: collectingFetch(bodies) }),
@@ -119,7 +122,8 @@ const openWith = async (
     agentId: 'agent-1',
     encryptionSecret: 'test-secret',
     originGate: { authenticatedOrigins: [], touchedAuthenticated: false, currentUrl: null },
-    teamId: null,
+    teamId: 'team-1',
+    billingPayer: testBrowserPayer('user-1', 'org-1', 'team-1'),
     requestedByUserId: 'user-1',
     ...(agentBrowser ? { agentBrowser } : {}),
   })

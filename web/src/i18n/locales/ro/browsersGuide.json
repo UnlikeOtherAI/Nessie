@@ -12,7 +12,7 @@
   "before": {
     "title": "Înainte de a începe",
     "steps": [
-      "Conectați un cont de browser în cloud. Al dvs. se află sub <strong>Conturi conectate</strong> în setările dvs.; un proprietar sau administrator al organizației conectează pe cel al companiei sau al unei echipe sub <strong>Conexiuni ale companiei</strong>. Nessie rulează browserele în cloud pe Răsfoițirbase.",
+      "Un superutilizator al întregii instanțe Nessie configurează contul Browserbase comun în <strong>Superutilizatori → Browsere în cloud</strong>. Nu aveți nevoie de o cheie API. Verificați soldul preplătit în <strong>Facturare</strong>. Timpul costă tariful pe minut al furnizorului plus 10%, rotunjit în sus la un minut întreg. Nessie plătește abonamentul lunar fix.",
       "Activați <strong>Răsfoițir</strong> pe fila <strong>Acces</strong> a agentului. Un agent fără el nu deschide niciodată un browser.",
       "Autentificați-vă o dată în conturile pe care trebuie să le folosească agentul, cum este descris la <signIn>Autentificări și parole</signIn>."
     ]

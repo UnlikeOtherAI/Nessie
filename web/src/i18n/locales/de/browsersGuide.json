@@ -12,7 +12,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "steps": [
-      "Verbinden Sie ein Cloud-Browser-Konto. Ihr eigenes finden Sie in Ihren Einstellungen unter <strong>Verbundene Konten</strong>; ein Organisationsinhaber oder Administrator verbindet das Konto des Unternehmens oder eines Teams unter <strong>Unternehmensverbindungen</strong>. Nessie betreibt Cloud-Browser über Browserbase.",
+      "Ein Superuser der gesamten Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Sie benötigen keinen API-Schlüssel. Ihr Prepaid-Guthaben finden Sie unter <strong>Abrechnung</strong>. Browserzeit wird zum Minutenpreis des Anbieters plus 10 % berechnet, auf volle Minuten aufgerundet. Nessie übernimmt die feste monatliche Grundgebühr.",
       "Schalten Sie <strong>Browser</strong> auf dem Tab <strong>Zugriff</strong> des Agenten ein. Ein Agent ohne diesen Schalter öffnet nie einen Browser.",
       "Melden Sie sich einmal bei den Konten an, die der Agent verwenden soll, wie unter <signIn>Anmeldungen und Passwörter</signIn> beschrieben."
     ]

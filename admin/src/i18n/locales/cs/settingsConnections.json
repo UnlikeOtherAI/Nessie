@@ -63,7 +63,7 @@
     "chatDescription": "Připojte Slack odděleně od svých e-mailových účtů.",
     "ticketsDescription": "Připojte účty pro nástroje projektů na úkoly a kód. Sdílejí se v rámci práce v projektu.",
     "browsersTab": "Prohlížeče",
-    "browsersDescription": "Připojte cloudový prohlížeč pro běhy agentů a zobrazte weby, ke kterým jste je přihlásili.",
+    "browsersDescription": "Zobrazte připojené prohlížeče, cenu cloudového prohlížeče a uložená přihlášení k webům.",
     "appsTab": "Aplikace",
     "appsDescription": "Aplikace připojené pro vás, které může používat každý agent, se kterým mluvíte.",
     "accountListLoading": "Načítání účtů…",

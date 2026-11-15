@@ -1,3 +1,5 @@
+import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
@@ -256,9 +258,15 @@ export const registerBrowserCloudDirectRoutes = (
     }
     try {
       const resumed = await resumeAgentBrowser(
-        { prisma, resolveSecret: (ref) => secretResolver.resolve(ref), encryptionSecret: encryptionKeyRing },
+        { prisma, resolveSecret: (ref) => secretResolver.resolve(ref), encryptionSecret: encryptionKeyRing,
+          billing: createUoaCloudBrowserBilling(prisma, {
+            assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing),
+          }) },
         {
           organizationId,
+          billingPayer: actorContext.actionContext.uoaIdentity ? {
+            userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+          } : undefined,
           agentId: null,
           privateSession: body.session === 'private',
           principalUserId,

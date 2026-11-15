@@ -1,7 +1,9 @@
+import { readUoaCloudBrowserTariff, uoaBillingAdministrationUrl } from '@nessie/team-admin/uoa-billing'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { connectCloudBrowser, disconnectCloudBrowser, isCloudBrowserError, listCloudBrowserConnections } from '@nessie/browser-cloud'
+import { connectCloudBrowser, disconnectCloudBrowser, isCloudBrowserError, listCloudBrowserConnections, listCloudBrowserConnectionMetadata } from '@nessie/browser-cloud'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 
 import { CloudBrowserConnectionListSchema, ConnectCloudBrowserBodySchema } from '../contracts/browser-cloud.js'
@@ -10,7 +12,7 @@ import type { RouteDeps } from './types.js'
 
 const sendConnectionError = (reply: FastifyReply, error: unknown): boolean => {
   if (!isCloudBrowserError(error)) return false
-  const status = error.code === 'CLOUD_BROWSER_NO_CONNECTION' ? 404
+  const status = error.code === 'CLOUD_BROWSER_FORBIDDEN' ? 403 : error.code === 'CLOUD_BROWSER_NO_CONNECTION' ? 404
     : error.code === 'CLOUD_BROWSER_AUTH_FAILED' ? 400
     : error.code === 'CLOUD_BROWSER_CAPACITY' ? 409
     : error.code === 'CLOUD_BROWSER_UNTRUSTED_ENDPOINT' || error.code === 'CLOUD_BROWSER_UNREACHABLE' ? 502 : 400
@@ -19,7 +21,7 @@ const sendConnectionError = (reply: FastifyReply, error: unknown): boolean => {
 }
 
 export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { encryptionKeyRing, prisma, requireActorContext, requireOrgAdmin, requireUserActor } = deps
+  const { encryptionKeyRing, prisma, requireActorContext, requireSuperAdmin, requireUserActor } = deps
   const connectionDeps = {
     prisma,
     storeSecret: (tx: PrismaClient | Prisma.TransactionClient, apiKey: string) => createPgSecretStore(
@@ -31,10 +33,36 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
       },
     ).put({ accessToken: apiKey }),
   }
+  app.get('/api/browser-cloud/availability', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const connections = await listCloudBrowserConnectionMetadata(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      sourceActor: actorContext,
+    })
+    const connection = connections.find((row) => row.status === 'active')
+    const identity = actorContext.actionContext.uoaIdentity
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    if (!connection?.projectId || !identity || !teamId) return createApiResponse({ available: false, tariff: null })
+    try {
+      const tariff = await readUoaCloudBrowserTariff(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId, projectId: connection.projectId, payer: { userId: actorContext.actor.actorId, uoaIdentity: identity } },
+      { assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing) })
+      return createApiResponse({ available: true, tariff: { pricePerMinute: tariff.customer_price_per_minute,
+        roundingSeconds: tariff.rounding_seconds, minimumSeconds: tariff.minimum_seconds } })
+    } catch {
+      return createApiResponse({ available: false, tariff: null })
+    }
+  })
+
   app.get('/api/browser-cloud/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
     const connections = await listCloudBrowserConnections(prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -44,6 +72,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     })
     return createApiResponse(
       CloudBrowserConnectionListSchema.parse({
+        billingAdministrationUrl: uoaBillingAdministrationUrl(),
         connections: connections.map((row) => ({
           id: row.id,
           scope: row.scope,
@@ -54,7 +83,8 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
           healthDetail: row.healthDetail,
           createdAt: row.createdAt.toISOString(),
           liveSessions: row.liveSessions,
-          usedMinutes: row.usedMinutes,
+          pendingBillingSessions: row.pendingBillingSessions,
+          reconciliationSessions: row.reconciliationSessions,
           isMine: row.scope === 'user' && row.userId === actorContext.actor.actorId,
         })),
       }),
@@ -66,42 +96,15 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
     const body = parseInput(ConnectCloudBrowserBodySchema, request.body, reply)
     if (!body) return reply
 
-    // The company and team subscriptions are owner decisions; a personal
-    // account is anyone's own business and lands on their own row.
-    if (body.scope !== 'user' && !requireOrgAdmin(actorContext, reply)) return reply
-
-    if (body.scope === 'team') {
-      if (!body.teamId) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'A team account needs a team.')
-        return reply
-      }
-      // Only the selected team takes a team account: another team, of this
-      // organisation or any other, is indistinguishable from one that does
-      // not exist (docs/standards/team-model.md).
-      const team = body.teamId === actorContext.tenant.teamId
-        ? await prisma.team.findFirst({
-          where: {
-            id: body.teamId,
-            project: { organizationId: actorContext.tenant.organizationId },
-          },
-          select: { id: true },
-        })
-        : null
-      if (!team) {
-        sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-        return reply
-      }
-    }
-
     try {
       const result = await connectCloudBrowser(connectionDeps, {
-        organizationId: actorContext.tenant.organizationId,
-        scope: body.scope,
-        teamId: body.scope === 'team' ? body.teamId ?? null : null,
-        userId: body.scope === 'user' ? actorContext.actor.actorId : null,
+        organizationId: null,
+        scope: 'platform',
+        userId: null,
         actingUserId: actorContext.actor.actorId,
         apiKey: body.apiKey,
         projectId: body.projectId,
@@ -117,29 +120,23 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
+    if (!requireUserActor(actorContext, reply)) return reply
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
     const { connectionId } = request.params as { connectionId: string }
     const row = await prisma.cloudBrowserConnection.findFirst({
-      where: { id: connectionId, organizationId: actorContext.tenant.organizationId },
-      select: { scope: true, teamId: true, userId: true },
+      where: { id: connectionId, scope: 'platform', organizationId: null },
+      select: { id: true },
     })
-    // Another team's account is not this team's to disconnect.
-    if (!row || (row.scope === 'team' && row.teamId !== actorContext.tenant.teamId)) {
-      sendApiError(reply, 404, 'CLOUD_BROWSER_NO_CONNECTION', 'That browser connection does not exist.')
-      return reply
-    }
-    // Disconnecting a shared account is an owner act; a personal one is only
-    // ever its own owner's.
-    if (row.scope !== 'user') {
-      if (!requireOrgAdmin(actorContext, reply)) return reply
-    } else if (row.userId !== actorContext.actor.actorId) {
+    if (!row) {
       sendApiError(reply, 404, 'CLOUD_BROWSER_NO_CONNECTION', 'That browser connection does not exist.')
       return reply
     }
 
     try {
       await disconnectCloudBrowser(prisma, {
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: null,
         connectionId,
+        actingUserId: actorContext.actor.actorId,
       })
       return reply.code(204).send()
     } catch (error) {

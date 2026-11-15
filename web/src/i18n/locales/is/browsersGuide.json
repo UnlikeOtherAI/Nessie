@@ -12,7 +12,7 @@
   "before": {
     "title": "Áður en þú byrjar",
     "steps": [
-      "Tengdu skýjavafrareikning. Þinn eigin fer undir <strong>Tengdir reikningar</strong> í stillingunum þínum; eigandi eða stjórnandi fyrirtækisins tengir reikning fyrirtækisins eða teymis undir <strong>Tengingar fyrirtækis</strong>. Nessie keyrir skýjavafra á Browserbase.",
+      "Ofurnotandi fyrir allt Nessie-tilvikið setur upp sameiginlegan Browserbase-reikning undir <strong>Ofurnotendur → Skýjavafrar</strong>. Þú þarft engan API-lykil. Skoðaðu fyrirframgreidda inneign undir <strong>Innheimta</strong>. Vafratími kostar mínútuverð þjónustuveitunnar að viðbættum 10%, námundað upp í heilar mínútur. Nessie greiðir fasta mánaðaráskrift.",
       "Kveiktu á <strong>Vafri</strong> á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum. Umboðsmaður án hans opnar aldrei vafra.",
       "Skráðu þig einu sinni inn á reikningana sem umboðsmaðurinn á að nota, eins og lýst er undir <signIn>Innskráningar og lykilorð</signIn>."
     ]

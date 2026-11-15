@@ -12,7 +12,7 @@
   "before": {
     "title": "Predtým, než začnete",
     "steps": [
-      "Pripojte účet cloudového prehliadača. Váš vlastný sa nachádza pod <strong>Pripojené účty</strong> vo vašich nastaveniach; vlastník alebo správca organizácie pripája firemný alebo tímový účet pod <strong>Firemné pripojenia</strong>. Nessie prevádzkuje cloudové prehliadače na Browserbase.",
+      "Superpoužívateľ celej inštancie Nessie nastaví spoločný účet Browserbase v časti <strong>Superpoužívatelia → Cloudové prehliadače</strong>. Vlastný API kľúč nepotrebujete. Predplatený zostatok nájdete vo <strong>Fakturácii</strong>. Čas sa účtuje minútovou sadzbou poskytovateľa plus 10 %, zaokrúhlený nahor na celé minúty. Pevné mesačné predplatné hradí Nessie.",
       "Zapnite <strong>Prehliadač</strong> na karte <strong>Prístup</strong> agenta. Agent bez neho nikdy neotvorí prehliadač.",
       "Raz sa prihláste do účtov, ktoré má agent používať, ako je opísané v <signIn>Prihlásenia a heslá</signIn>."
     ]

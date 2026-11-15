@@ -108,6 +108,7 @@
     "test:project-archives": "node --test --test-concurrency=1 test/project-archive-migration.test.ts"
   },
   "dependencies": {
+    "@nessie/browser-cloud": "workspace:*",
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "ajv": "^8.18.0",
     "ajv-formats": "^3.0.1",

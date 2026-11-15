@@ -46,10 +46,7 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'pause here until somebody presses, instead of finishing your turn and being brought '
     + 'back when they do. Set expiresIn (seconds) if the card should stop accepting answers; a '
     + 'card you wait on that expires ends your run there. '
-    + 'When an agent\'s actual work needs a cloud browser but Browserbase is not connected, '
-    + 'it can explain the account setup and ask through the browserbase_connection secret '
-    + 'destination; that connection is separate from the owner-granted browser access for a '
-    + 'named agent.',
+    + 'Browserbase credentials belong only in the instance superuser settings, never in a card.',
   parameters: {
     type: 'object',
     properties: {
@@ -129,15 +126,8 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
               + 'organisation — and a level may lock its key, which refuses every '
               + 'narrower write: a SECRET_LOCKED_ABOVE refusal means that key is '
               + 'already settled above and the person should bind the existing secret '
-              + 'rather than save a copy of their own. To connect a Browserbase account, '
-              + 'use {"type":"secret","key":"api_key","label":"Browserbase API key",'
-              + '"destination":{"kind":"browserbase_connection"}}. It defaults to the '
-              + 'person who presses the card; shared Browserbase accounts need '
-              + '"scope":"team","teamId":"<uuid>" or "scope":"organization" and '
-              + 'can only be connected by an organisation owner or admin. The masked value is '
-              + 'probed before it is stored and never appears in the conversation. A '
-              + 'Browserbase account connection does not grant cloud-browser access to '
-              + 'any agent; an organisation owner or admin must separately grant the named agent.',
+              + 'rather than save a copy of their own. Browserbase keys are managed centrally by an instance superuser; '
+              + 'never collect one through a card.',
             items: { type: 'object' },
           },
           actions: {

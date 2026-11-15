@@ -12,21 +12,13 @@ import { NonEmptyStringSchema } from './shared.js'
  * cannot use.
  */
 
-export const CloudBrowserScopeSchema = z.enum(['organization', 'team', 'user'])
+export const CloudBrowserScopeSchema = z.enum(['platform', 'organization', 'team', 'user'])
 
 export const ConnectCloudBrowserBodySchema = z.object({
-  scope: CloudBrowserScopeSchema,
-  /** Required at team scope, refused at the others. */
-  teamId: z.string().uuid().optional(),
+  scope: z.literal('platform'),
   apiKey: NonEmptyStringSchema.max(500),
-  /**
-   * Not asked for by any Nessie surface — Browserbase resolves the project
-   * from the key. Still accepted, so an install that wants its sessions
-   * pinned to one project can say so, and so an older client that still
-   * sends one is not rejected.
-   */
-  projectId: NonEmptyStringSchema.max(200).optional(),
-})
+  projectId: z.string().uuid(),
+}).strict()
 
 export const CloudBrowserConnectionSchema = z.object({
   id: z.string().uuid(),
@@ -40,13 +32,15 @@ export const CloudBrowserConnectionSchema = z.object({
   healthDetail: z.string().nullable(),
   createdAt: z.string(),
   liveSessions: z.number().int().min(0),
-  usedMinutes: z.number().int().min(0),
+  pendingBillingSessions: z.number().int().min(0),
+  reconciliationSessions: z.number().int().min(0),
   /** True when this row is the caller's own personal connection. */
   isMine: z.boolean(),
 })
 
 export const CloudBrowserConnectionListSchema = z.object({
   connections: z.array(CloudBrowserConnectionSchema),
+  billingAdministrationUrl: z.string().url(),
 })
 
 export const CloudBrowserSessionSummarySchema = z.object({

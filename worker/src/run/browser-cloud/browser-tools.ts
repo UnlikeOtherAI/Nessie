@@ -178,6 +178,10 @@ const runOpen = async (
     }
     const opened = await openCloudBrowserSession(deps, {
       organizationId: context.channel.organizationId,
+      billingPayer: context.actorContext.actionContext.billingOrigin?.uoaIdentity ? {
+        userId: context.actorContext.actionContext.billingOrigin.userId,
+        uoaIdentity: context.actorContext.actionContext.billingOrigin.uoaIdentity,
+      } : undefined,
       runId: context.run.id,
       threadId: context.run.threadId,
       agentId: context.agentId,

@@ -41,7 +41,8 @@
     "emptyPersonal": "V tomto týmu zatím nemáte osobní prohlížeč. Vytvoří se při prvním otevření vámi nebo některým vaším agentem ve vaší soukromé konverzaci a vaše přihlášení zůstanou zachována mezi spuštěními.",
     "personalBrowser": "Toto je váš osobní prohlížeč v tomto týmu: používají ho vaši osobní agenti a globální agenti i s vašimi přihlášeními, jen ve vašich soukromých konverzacích s nimi, každý ve vlastních kartách.",
     "loginPersonal": "Váš osobní prohlížeč",
-    "loginTeam": "Týmový prohlížeč"
+    "loginTeam": "Týmový prohlížeč",
+    "platformAccount": "Účet cloudového prohlížeče zajišťuje Nessie."
   },
   "cloud": {
     "section": "Cloud-Browser",
@@ -81,7 +82,7 @@
     "disconnectHelp": "Odpojením se odstraní uložený klíč, ale přihlášení v Browserbase zůstanou. Všechny otevřené prohlížeče je třeba nejprve zavřít, protože Browserbase už potom nebude možné požádat o jejich ukončení.",
     "disconnectWarning": "Agenti nebudou moci otevřít prohlížeč přes tento účet, dokud jej znovu nepřipojíte. Uložená přihlášení zůstávají v Browserbase.",
     "disconnectTitle": "Odpojit tento účet Browserbase?",
-    "disconnectFailed": "Odpojení se nezdařilo.",
+    "disconnectFailed": "Odpojení se nezdařilo. Zkontrolujte běžící prohlížeče, čekající účtování a mazání uložených prohlížečů.",
     "saveFailed": "Uložení se nezdařilo.",
     "openNow_one": "{{count}} právě otevřen",
     "openNow_other": "{{count}} právě otevřených",
@@ -207,15 +208,17 @@
   "resume": {
     "connect": "Připojit Browserbase",
     "reconnect": "Znovu připojit Browserbase",
-    "askOwner": "Požádejte vlastníka nebo správce organizace, aby připojil nebo znovu připojil Browserbase.",
-    "noConnection": "Než se prohlížeč tohoto agenta otevře, je třeba připojit účet Browserbase.",
-    "authFailed": "Připojení Browserbase je třeba obnovit, než se tento prohlížeč otevře.",
+    "askOwner": "Požádejte superuživatele celé instance Nessie o nastavení nebo opravu sdíleného účtu prohlížeče.",
+    "noConnection": "Než půjde prohlížeč otevřít, musí superuživatel celé instance Nessie nastavit Cloudové prohlížeče.",
+    "authFailed": "Požádejte superuživatele celé instance Nessie o opravu společného připojení prohlížečů.",
     "alreadyOpen": "Tento agent už prohlížeč používá, nebo se prohlížeč právě spouští či zavírá. Zkuste to za chvíli znovu.",
     "capacity": "Všechny prohlížeče tohoto týmu se používají. Jeden zavřete a zkuste to znovu.",
     "signedInBySomeoneElse": "V tomto prohlížeči je přihlášena jiná osoba, proto jej může otevřít pouze ona.",
     "unreachable": "Služba Browserbase není dostupná. Zkuste prohlížeč otevřít znovu.",
     "tryAgain": "Zkusit znovu",
-    "failed": "Prohlížeč se nepodařilo otevřít."
+    "failed": "Prohlížeč se nepodařilo otevřít.",
+    "billingUnavailable": "Platbu za cloudový prohlížeč se nepodařilo schválit. Zkontrolujte kredity nebo to zkuste znovu.",
+    "openBilling": "Otevřít fakturaci"
   },
   "recovery": {
     "status": {
@@ -308,5 +311,21 @@
     "tabs": "Karty",
     "openOwn": "Otevřít váš prohlížeč",
     "restoreOwn": "Zobrazit váš prohlížeč"
+  },
+  "platform": {
+    "title": "Cloudové prohlížeče",
+    "available": "Cloudové prohlížeče jsou připojené.",
+    "unavailable": "Cloudové prohlížeče nejsou dostupné. Požádejte superuživatele instance Nessie o nastavení.",
+    "memberHelp": "Nessie poskytuje prohlížeče a hradí pevný měsíční poplatek poskytovatele. Osobní a týmová přihlášení k webům zůstávají oddělená.",
+    "operatorHelp": "Nastavte Browserbase jednou pro všechny uživatele této instalace Nessie. Toto připojení mohou měnit pouze superuživatelé instance.",
+    "keyHelp": "Zadejte klíč Browserbase pro tuto instalaci.",
+    "disconnectWarning": "Odpojení zastaví otevírání cloudových prohlížečů pro všechny. Nejprve zavřete běžící prohlížeče, počkejte na dokončení účtování a resetujte uložené prohlížeče.",
+    "projectId": "ID projektu Browserbase",
+    "verifyHelp": "Ověří přístup k projektu bez spuštění placené relace.",
+    "price": "Předplacený čas prohlížeče: {{price}} za minutu včetně 10% přirážky.",
+    "perMinute": "Účtuje se každá započatá minuta.",
+    "usageStatus": "{{running}} spuštěných · {{pending}} čeká na vyúčtování · {{review}} vyžaduje kontrolu",
+    "billingHelp": "Nastavte cenu poskytovatele v UnlikeOtherAI v části Nessie → Cloud browsers. Placený prohlížeč lze spustit pouze s platným tarifem a předplacenými kredity.",
+    "manageTariff": "Spravovat tarif prohlížeče v UnlikeOtherAI"
   }
 }
