@@ -60,7 +60,8 @@
       "Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa."
     ],
     "after": [
-      "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar."
+      "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar.",
+      "Em Ligar email, escolha Google para abrir o início de sessão do Google sem introduzir um endereço. Para Gmail ou um endereço Google Workspace detetado, Continuar também abre o início de sessão do Google."
     ]
   },
   "sms": {

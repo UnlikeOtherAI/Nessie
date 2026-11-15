@@ -60,7 +60,8 @@
       "Pod <strong>Čita dolaznu poštu kao</strong> odaberite nekoga tko ostaje u timu; Nessie čita sandučić s njegovim pristupom."
     ],
     "after": [
-      "Kod e-pošte agent priprema odgovore, a osoba uvijek pritisne Pošalji."
+      "Kod e-pošte agent priprema odgovore, a osoba uvijek pritisne Pošalji.",
+      "U dijalogu za povezivanje e-pošte odaberite Google kako biste otvorili prijavu na Google bez unosa adrese. Za Gmail ili prepoznatu adresu Google Workspace, Nastavi također otvara prijavu na Google."
     ]
   },
   "sms": {
