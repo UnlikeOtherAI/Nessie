@@ -71,7 +71,7 @@
     },
     "pairing": {
       "heading": "Forbindelse beviser en maskine, og en person bekræfter den",
-      "twoSided": "Forbindelse er et tosidet bevis. Nessie Computer beder Nessie om en parringskode med otte cifre, som varer ti minutter og virker én gang; Nessie gemmer kun det, den behøver for at finde forsøget.",
+      "twoSided": "Forbindelse er et tosidet bevis. Nessie Computer beder Nessie om en parringskode med otte cifre, som varer ti minutter og virker én gang; Nessie gemmer kun det, den behøver for at finde forsøget. Når koden udløber, afbrydes forbindelsen til en allerede parret computer ikke.",
       "machine": "På maskinen genererer Nessie Computer et Ed25519-nøglepar, gemmer det i OS-beskyttet lager, der kun er tilgængeligt for ejeren, og skriver den præcise signerede anmodning til disk <em>før</em> den foretager et netværkskald — så et tabt svar kan forsøges igen med den samme forberedte nøgle i stedet for stille at forbinde to gange. Nessie gemmer den offentlige nøgle og dens fingeraftryk. Den gemmer aldrig den private nøgle.",
       "confirm": "En indlogget person indtaster derefter koden i Nessie eller følger appens egen link. Nessie viser dem computerens navn og system og spørger <strong>Forbind</strong>; intet hævdes, før det tryk. Forbindelse kan aldrig gennemføres fra chattekst eller et terminaludskrift: det kræver en bevidst menneskelig handling i web- eller desktopgrænsefladen.",
       "lostKey": "En maskine, der mister sin nøgle, kan ikke genvinde sin post. Den afbrydes og forbindes igen som en ny computer. Nøglerotation er derimod en enkelt transaktion, signeret af både den gamle og den nye nøgle."
