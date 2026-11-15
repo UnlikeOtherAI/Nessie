@@ -60,7 +60,8 @@
       "V části <strong>Přijímané e-maily čte jako</strong> vyberte někoho, kdo v týmu zůstane; Nessie schránku čte s jeho přístupem."
     ],
     "after": [
-      "U e-mailu agent připravuje odpovědi a člověk vždy stiskne Odeslat."
+      "U e-mailu agent připravuje odpovědi a člověk vždy stiskne Odeslat.",
+      "V dialogu Připojit e-mail zvolte Google a otevře se přihlášení ke Googlu bez zadání adresy. U Gmailu nebo rozpoznané adresy Google Workspace otevře přihlášení také tlačítko Pokračovat."
     ]
   },
   "sms": {

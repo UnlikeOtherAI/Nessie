@@ -60,7 +60,8 @@
       "Kohdassa <strong>Lukee saapuvan postin nimissä</strong> valitse joku, joka pysyy tiimissä; Nessie lukee postilaatikon hänen käyttöoikeuksillaan."
     ],
     "after": [
-      "Sähköpostissa agentti valmistelee vastaukset ja henkilö painaa aina Lähetä."
+      "Sähköpostissa agentti valmistelee vastaukset ja henkilö painaa aina Lähetä.",
+      "Valitse sähköpostin yhdistämisessä Google, niin Google-kirjautuminen avautuu ilman osoitteen syöttämistä. Gmailin tai tunnistetun Google Workspace -osoitteen kohdalla myös Jatka avaa Google-kirjautumisen."
     ]
   },
   "sms": {

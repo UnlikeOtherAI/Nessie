@@ -2,6 +2,8 @@
 
 Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
+[Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
+
 Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
 it runs real compiler canaries without invoking package lifecycle hooks.

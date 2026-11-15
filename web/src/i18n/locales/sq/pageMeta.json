@@ -216,6 +216,11 @@
       "navLabel": "Shkarko",
       "title": "Shkarko Nessie",
       "summary": "Aplikacioni Nessie për Mac dhe Windows, dhe Nessie Computer, që lejon agjentët tuaj të punojnë në një kompjuter që zgjidhni ju."
+    },
+    "billingGuide": {
+      "navLabel": "Kredite dhe faturim",
+      "title": "Kredite dhe faturim",
+      "summary": "Konfiguroni pagesat, ftoni njerëz dhe riktheni qasjen."
     }
   }
 }

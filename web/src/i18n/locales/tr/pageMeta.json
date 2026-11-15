@@ -52,6 +52,11 @@
       "navLabel": "İndirme",
       "title": "Nessie’yi indirin",
       "summary": "Mac ve Windows için Nessie uygulaması ile ajanlarınızın seçtiğiniz bir bilgisayarda çalışmasını sağlayan Nessie Computer."
+    },
+    "billingGuide": {
+      "navLabel": "Krediler ve faturalandırma",
+      "title": "Krediler ve faturalandırma",
+      "summary": "Ödemeleri ayarlayın, kişileri davet edin ve erişimi geri açın."
     }
   }
 }

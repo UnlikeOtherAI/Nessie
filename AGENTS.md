@@ -4,7 +4,7 @@ Initialize the public `executor/` submodule with `git submodule update --init --
 
 When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md); anything a person connects to Nessie (a computer, an AI app, an account) follows [setup flows](docs/standards/setup-flows.md).
 
-Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md).
+Human execution-key enrollment stays outside page tools and follows [the enrollment UI contract](docs/testing/t3-execution-issuer-ui.md). MCP OAuth issuance, refresh and retry recovery use the API instance's captured-proof authority; follow [paired agents](docs/standards/paired-agents.md#oauth-credential-issuance-and-recovery).
 Original catalog WebMCP uses the existing directory, shared method table and local-only `test:ui:t3-catalog` gate under [catalog page tools](docs/testing/t3-catalog-webmcp.md).
 
 MCP launch retries use the broker's persisted-attempt guard and [receipt reconciliation](docs/plans/2026-11-07-t3-coding-sessions/broker-intake.md#launch-receipt-reconciliation), never a replacement reader or command.
@@ -782,7 +782,7 @@ when one changes, the same turn updates it, not this section.
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.
   Read [`docs/standards/customer-billing.md`](docs/standards/customer-billing.md)
-  before writing code here.
+  before writing code here. **Paid work requires funding first.** The default is the regular paid plan; free seats and free usage require separate explicit UOA assignments. Platform-funded consumables have no credit grace and must reserve funded coverage before dispatch. Invitations collect before activation; adding a person during the existing members' 14-day free-to-paid seat transition requires payment for all seats. Billing recovery uses an initial dialog and persistent banner, generic employee notices and actionable authorized-admin notices; retain the existing renewal grace rules. See [payment admission](docs/standards/payment-admission.md) and its [manual checks](docs/testing/paid-operation-manual.md).
 - **Builtin `web_search` is Ledger-only, and Ledger picks the engine.** Every
   call posts to Ledger with signed provenance — the multi-provider Purpose API
   route when one is configured, else the single Serper route — so adding
@@ -822,7 +822,7 @@ when one changes, the same turn updates it, not this section.
 - Admitted working context, strategy settings, exact assignment protection and evidence follow [working context](docs/standards/working-context.md).
 - Incoming mailbox actions, cadence, named Clients roles and exact human-answer continuations
   follow the [mail setup controls](docs/standards/connected-mailboxes/incoming-mail.md#setup-tools-and-verification)
-  contract, including live requester authority and focused verification.
+  contract; Google email onboarding unit and browser gates follow [browser suites](docs/testing/browser-suites.md).
 - Live private PA/Designer project cleanup uses `project_delete` and the canonical
   project authority/deletion service; its focused worker identity gate and unchanged
   resource blocks follow [personal-assistant tools](docs/standards/personal-assistant-tools.md).

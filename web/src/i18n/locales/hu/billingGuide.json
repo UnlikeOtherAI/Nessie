@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Számlázás beállítása",
+    "text": [
+      "Nyissa meg a Credits & billing oldalt az adminisztrációs menüben, vagy kövesse a hozzáférési értesítést. A szervezet tulajdonosa vagy számlázási kezelője kiválasztja a régiót, áttekinti a normál csomagot, és hozzáad egy kártyát."
+    ]
+  },
+  "seats": {
+    "title": "Felhasználói helyek és meghívók",
+    "text": [
+      "Az új szervezetek és az ingyenesről fizetős csomagra váltók jelenlegi tagjai 14 napig ingyenes helyeket kapnak. Új személy meghívása lezárja ezt az időszakot: a meghívás elküldése előtt minden helyet ki kell fizetni, az újat is. Fizetős csomagban az új hely díját a meghívás elküldésekor számítjuk fel. A visszatartott meghívást fizetés után küldje el újra. Az elfogadás nem jár újabb díjjal."
+    ]
+  },
+  "credits": {
+    "title": "Előre fizetett használat",
+    "text": [
+      "Vásároljon krediteket a Nessie által fizetett AI, kutatás és más szolgáltatások használata előtt. A mentett kártya és az ingyenes helyek nem tartalmaznak krediteket. Kredit nélkül új fizetős munka nem indul. A feltöltés nem próbálja újra automatikusan. A telefonszámokhoz külön fizetős előfizetés kell. A saját fiókjára számlázott böngészők és a helyi modellek finanszírozása külön marad."
+    ]
+  },
+  "recovery": {
+    "title": "Hozzáférés helyreállítása",
+    "text": [
+      "Ha teendő van, bejelentkezéskor értesítés nyílik meg. Bezárása után emlékeztető marad a felső sáv alatt. A számlázási kezelők látják a fizetési adatokat és határidőket; a többi tagot a szervezet adminisztrátorához irányítjuk. A határidő után a szervezetben senki sem használhatja a Nessie-t, amíg a helyeket ki nem fizetik. A számlázás és a kijelentkezés elérhető marad. Fizessen, ellenőrizze újra, majd ismételje meg az eredeti műveletet."
+    ]
+  }
+}

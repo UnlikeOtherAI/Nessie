@@ -18,6 +18,7 @@ import { AgentConversationsPage } from './agent-conversations'
 import { AgentsPage } from './agents'
 import { AgentsGuidePage } from './agents-guide'
 import { ApiPage } from './api'
+import { BillingGuidePage } from './billing-guide'
 import { BoardSourcesGuidePage } from './board-sources-guide'
 import { BoardsGuidePage } from './boards-guide'
 import { BrowsersPage } from './browsers'
@@ -364,6 +365,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['installation'],
     path: '/docs/installation',
+  },
+  {
+    Component: BillingGuidePage,
+    copy: pageMetaCopy('billingGuide'),
+    docsCategory: 'connect',
+    group: 'resources',
+    namespaces: ['billingGuide'],
+    path: '/docs/billing',
   },
   {
     Component: ApiPage,
