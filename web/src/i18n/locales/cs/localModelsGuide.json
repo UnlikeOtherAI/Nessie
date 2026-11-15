@@ -226,7 +226,8 @@
     "title": "Klávesnice pro počítač",
     "text": [
       "Na Androidu otevřete Nessie Dictation → Klávesnice pro počítač. Spusťte klávesnici, zviditelněte zařízení a potvrďte spárování v nastavení Bluetooth počítače. Zde vyberte tento počítač. Nadiktujte náhled, zkontrolujte ho a zvolte Napsat na počítači.",
-      "Použijte standardní americké rozložení a vypněte Caps Lock. Podporovány jsou pouze tisknutelné znaky ASCII; diakritika, emoji a nové řádky se odmítnou. Zrušit zastaví odesílání; Odpojit nebo opuštění aplikace ukončí připojení. Před opakováním zkontrolujte částečně napsaný text. iPhone potřebuje externí hardwarový adaptér, který není součástí aplikace. Fyzické psaní na PC a Macu zatím není ověřeno."
+      "Použijte standardní americké rozložení a vypněte Caps Lock. Podporovány jsou pouze tisknutelné znaky ASCII; diakritika, emoji a nové řádky se odmítnou. Zrušit zastaví odesílání; Odpojit nebo opuštění aplikace ukončí připojení. Před opakováním zkontrolujte částečně napsaný text. Fyzické psaní na PC a Macu zatím není ověřeno.",
+      "iPhone nemůže být klávesnicí Bluetooth, proto píše přes Wi‑Fi. Na počítači otevřete diktovací aplikaci Nessie a začněte párovat telefon. Na iPhonu otevřete Klávesnice pro počítač a zvolte Naskenovat párovací kód nebo Zadat kód ručně: vyberte počítač, zkontrolujte, že otisk souhlasí, a zadejte jeho šestimístný kód. Podržením velké klávesy mluvíte, nebo klepnutím začnete a dalším klepnutím skončíte; text jde rovnou do aplikace v popředí na počítači. Zapomenout počítač spárování odstraní."
     ]
   },
   "dictationLibrary": {

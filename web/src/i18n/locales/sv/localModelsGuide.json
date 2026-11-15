@@ -226,7 +226,8 @@
     "title": "Tangentbord för dator",
     "text": [
       "Öppna Nessie Dictation → Computer keyboard på Android. Starta tangentbordet, gör enheten synlig och godkänn parkopplingen i datorns Bluetooth-inställningar. Välj den datorn här. Diktera en förhandsvisning, kontrollera den och välj Type on computer.",
-      "Använd amerikansk standardlayout med Caps Lock av. Endast utskrivbar ASCII stöds; accenter, emoji och radbrytningar avvisas. Cancel stoppar sändningen; Disconnect eller att lämna appen avslutar anslutningen. Kontrollera delvis inskriven text innan du försöker igen. iPhone behöver en extern maskinvaruadapter som inte ingår. Fysisk inmatning på PC och Mac har ännu inte verifierats."
+      "Använd amerikansk standardlayout med Caps Lock av. Endast utskrivbar ASCII stöds; accenter, emoji och radbrytningar avvisas. Cancel stoppar sändningen; Disconnect eller att lämna appen avslutar anslutningen. Kontrollera delvis inskriven text innan du försöker igen. Fysisk inmatning på PC och Mac har ännu inte verifierats.",
+      "En iPhone kan inte vara ett Bluetooth-tangentbord, så den skriver via Wi‑Fi i stället. Öppna Nessies dikteringsapp på datorn och börja parkoppla en telefon. Öppna Computer keyboard på iPhonen och välj Scan pairing code eller Enter code by hand: välj datorn, kontrollera att fingeravtrycket stämmer och skriv in dess 6-siffriga kod. Håll ned den stora tangenten för att prata, eller tryck för att börja och tryck igen för att sluta; texten går direkt till appen i förgrunden på datorn. Forget computer tar bort parkopplingen."
     ]
   },
   "dictationLibrary": {

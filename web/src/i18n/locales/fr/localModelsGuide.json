@@ -226,7 +226,8 @@
     "title": "Clavier pour ordinateur",
     "text": [
       "Sur Android, ouvrez Nessie Dictation → Clavier pour ordinateur. Démarrez le clavier, rendez l’appareil visible et acceptez le jumelage dans les réglages Bluetooth de l’ordinateur. Choisissez cet ordinateur ici. Dictez un aperçu, vérifiez-le et choisissez Saisir sur l’ordinateur.",
-      "Utilisez la disposition américaine standard sans verrouillage des majuscules. Seul l’ASCII imprimable est accepté ; accents, emoji et sauts de ligne sont refusés. Annuler arrête l’envoi ; Déconnecter ou quitter l’application termine la connexion. Vérifiez le texte partiel avant de réessayer. L’iPhone nécessite un adaptateur matériel externe non inclus. La saisie physique sur PC et Mac reste à vérifier."
+      "Utilisez la disposition américaine standard sans verrouillage des majuscules. Seul l’ASCII imprimable est accepté ; accents, emoji et sauts de ligne sont refusés. Annuler arrête l’envoi ; Déconnecter ou quitter l’application termine la connexion. Vérifiez le texte partiel avant de réessayer. La saisie physique sur PC et Mac reste à vérifier.",
+      "Un iPhone ne peut pas servir de clavier Bluetooth ; il saisit donc par le Wi‑Fi. Sur l’ordinateur, ouvrez l’app de dictée Nessie et lancez le jumelage d’un téléphone. Sur l’iPhone, ouvrez Clavier pour ordinateur et choisissez Scanner le code de jumelage ou Saisir le code à la main : choisissez l’ordinateur, vérifiez que l’empreinte correspond et tapez son code à 6 chiffres. Maintenez la grande touche pour parler, ou touchez pour commencer puis à nouveau pour terminer ; le texte va directement à l’app au premier plan sur l’ordinateur. Oublier l’ordinateur supprime le jumelage."
     ]
   },
   "dictationLibrary": {

@@ -226,7 +226,8 @@
     "title": "Tastiera għall-kompjuter",
     "text": [
       "Fuq Android, iftaħ Nessie Dictation → Computer keyboard. Ibda t-tastiera, agħmel l-apparat viżibbli u approva t-tqabbil fis-settings tal-Bluetooth tal-kompjuter. Agħżel dak il-kompjuter hawn. Iddetta previżjoni, irrevediha u agħżel Type on computer.",
-      "Uża t-tqassim standard Amerikan b’Caps Lock mitfi. Huwa appoġġjat biss ASCII li jista’ jiġi stampat; aċċenti, emoji u linji ġodda jiġu rrifjutati. Cancel iwaqqaf it-trażmissjoni; Disconnect jew il-ħruġ mill-app itemm il-konnessjoni. Iċċekkja t-test parzjali qabel terġa’ tipprova. iPhone jeħtieġ adapter estern tal-ħardwer li mhux inkluż. It-tajpjar fiżiku fuq PC u Mac għadu mhux ivverifikat."
+      "Uża t-tqassim standard Amerikan b’Caps Lock mitfi. Huwa appoġġjat biss ASCII li jista’ jiġi stampat; aċċenti, emoji u linji ġodda jiġu rrifjutati. Cancel iwaqqaf it-trażmissjoni; Disconnect jew il-ħruġ mill-app itemm il-konnessjoni. Iċċekkja t-test parzjali qabel terġa’ tipprova. It-tajpjar fiżiku fuq PC u Mac għadu mhux ivverifikat.",
+      "iPhone ma jistax ikun tastiera Bluetooth, għalhekk jittajpja permezz tal-Wi‑Fi minflok. Fuq il-kompjuter, iftaħ l-app tad-dettatura ta’ Nessie u ibda l-paring ta’ telefon. Fuq l-iPhone, iftaħ Computer keyboard u agħżel Scan pairing code jew Enter code by hand: agħżel il-kompjuter, iċċekkja li l-marka tas-saba’ taqbel u ttajpja l-kodiċi tiegħu ta’ 6 ċifri. Żomm il-buttuna l-kbira biex titkellem, jew agħfas biex tibda u erġa’ agħfas biex tispiċċa; it-test imur dritt fl-app ta’ quddiem fuq il-kompjuter. Forget computer ineħħi l-paring."
     ]
   },
   "dictationLibrary": {

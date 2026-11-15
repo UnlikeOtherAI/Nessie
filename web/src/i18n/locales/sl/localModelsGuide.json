@@ -226,7 +226,8 @@
     "title": "Tipkovnica za računalnik",
     "text": [
       "V Androidu odprite Nessie Dictation → Computer keyboard. Zaženite tipkovnico, omogočite vidnost naprave in potrdite seznanjanje v nastavitvah Bluetooth računalnika. Tukaj izberite ta računalnik. Narekujte predogled, ga preverite in izberite Type on computer.",
-      "Uporabite standardno ameriško razporeditev z izklopljenim Caps Lock. Podprti so samo tiskljivi znaki ASCII; naglasi, emodžiji in nove vrstice se zavrnejo. Cancel ustavi pošiljanje; Disconnect ali izhod iz aplikacije prekine povezavo. Pred ponovitvijo preverite delno besedilo. iPhone potrebuje zunanji strojni vmesnik, ki ni priložen. Fizično tipkanje na PC-ju in Macu še ni preverjeno."
+      "Uporabite standardno ameriško razporeditev z izklopljenim Caps Lock. Podprti so samo tiskljivi znaki ASCII; naglasi, emodžiji in nove vrstice se zavrnejo. Cancel ustavi pošiljanje; Disconnect ali izhod iz aplikacije prekine povezavo. Pred ponovitvijo preverite delno besedilo. Fizično tipkanje na PC-ju in Macu še ni preverjeno.",
+      "iPhone ne more biti tipkovnica Bluetooth, zato namesto tega tipka prek omrežja Wi‑Fi. V računalniku odprite Nessiejevo aplikacijo za narekovanje in začnite seznanjanje telefona. V iPhonu odprite Computer keyboard in izberite Scan pairing code ali Enter code by hand: izberite računalnik, preverite, ali se prstni odtis ujema, in vnesite njegovo 6-mestno kodo. Za govor pridržite veliko tipko ali se je dotaknite za začetek in znova za konec; besedilo gre neposredno v aplikacijo v ospredju na računalniku. Forget computer odstrani seznanitev."
     ]
   },
   "dictationLibrary": {

@@ -226,7 +226,8 @@
     "title": "Lyklaborð fyrir tölvu",
     "text": [
       "Opnaðu Nessie Dictation → Computer keyboard á Android. Ræstu lyklaborðið, gerðu tækið sýnilegt og samþykktu pörun í Bluetooth-stillingum tölvunnar. Veldu þá tölvu hér. Lestu inn forskoðun, yfirfarðu hana og veldu Type on computer.",
-      "Notaðu hefðbundna bandaríska lyklaskipan með slökkt á Caps Lock. Aðeins prentanlegt ASCII er stutt; broddstöfum, emoji og línuskiptum er hafnað. Cancel stöðvar sendingu; Disconnect eða að yfirgefa appið slítur tengingunni. Athugaðu texta sem þegar hefur verið sleginn inn áður en þú reynir aftur. iPhone þarf ytri vélbúnaðarmillistykki sem fylgir ekki með. Raunveruleg innsláttur á PC og Mac hefur ekki enn verið staðfestur."
+      "Notaðu hefðbundna bandaríska lyklaskipan með slökkt á Caps Lock. Aðeins prentanlegt ASCII er stutt; broddstöfum, emoji og línuskiptum er hafnað. Cancel stöðvar sendingu; Disconnect eða að yfirgefa appið slítur tengingunni. Athugaðu texta sem þegar hefur verið sleginn inn áður en þú reynir aftur. Raunveruleg innsláttur á PC og Mac hefur ekki enn verið staðfestur.",
+      "iPhone getur ekki verið Bluetooth-lyklaborð, svo það skrifar í staðinn yfir Wi‑Fi. Opnaðu uppskriftarforrit Nessie í tölvunni og byrjaðu að para síma. Opnaðu Computer keyboard á iPhone og veldu Scan pairing code eða Enter code by hand: veldu tölvuna, athugaðu að fingrafarið passi og sláðu inn 6 stafa kóðann hennar. Haltu stóra hnappnum inni til að tala, eða ýttu til að byrja og aftur til að ljúka; textinn fer beint í forritið sem er fremst í tölvunni. Forget computer fjarlægir pörunina."
     ]
   },
   "dictationLibrary": {

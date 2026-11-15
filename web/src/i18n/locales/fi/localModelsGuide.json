@@ -226,7 +226,8 @@
     "title": "Tietokoneen näppäimistö",
     "text": [
       "Avaa Androidissa Nessie Dictation → Computer keyboard. Käynnistä näppäimistö, aseta laite näkyväksi ja hyväksy pariliitos tietokoneen Bluetooth-asetuksissa. Valitse kyseinen tietokone tästä. Sanele esikatselu, tarkista se ja valitse Type on computer.",
-      "Käytä tavallista yhdysvaltalaista näppäinasettelua ja poista Caps Lock käytöstä. Vain tulostettavat ASCII-merkit toimivat; aksentit, emojit ja rivinvaihdot hylätään. Cancel lopettaa lähettämisen; Disconnect tai sovelluksesta poistuminen katkaisee yhteyden. Tarkista osittainen teksti ennen uutta yritystä. iPhone tarvitsee ulkoisen laitesovittimen, joka ei sisälly toimitukseen. Fyysistä kirjoittamista PC:llä ja Macilla ei ole vielä vahvistettu."
+      "Käytä tavallista yhdysvaltalaista näppäinasettelua ja poista Caps Lock käytöstä. Vain tulostettavat ASCII-merkit toimivat; aksentit, emojit ja rivinvaihdot hylätään. Cancel lopettaa lähettämisen; Disconnect tai sovelluksesta poistuminen katkaisee yhteyden. Tarkista osittainen teksti ennen uutta yritystä. Fyysistä kirjoittamista PC:llä ja Macilla ei ole vielä vahvistettu.",
+      "iPhone ei voi toimia Bluetooth-näppäimistönä, joten se kirjoittaa sen sijaan Wi‑Fin kautta. Avaa tietokoneella Nessien sanelusovellus ja aloita puhelimen pariliitos. Avaa iPhonessa Computer keyboard ja valitse Scan pairing code tai Enter code by hand: valitse tietokone, tarkista että sormenjälki täsmää, ja kirjoita sen 6-numeroinen koodi. Pidä isoa näppäintä painettuna puhuaksesi tai napauta aloittaaksesi ja uudelleen lopettaaksesi; teksti menee suoraan tietokoneen edustalla olevaan sovellukseen. Forget computer poistaa pariliitoksen."
     ]
   },
   "dictationLibrary": {

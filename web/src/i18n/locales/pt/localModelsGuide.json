@@ -226,7 +226,8 @@
     "title": "Teclado para computador",
     "text": [
       "No Android, abra Nessie Dictation → Computer keyboard. Inicie o teclado, torne o dispositivo visível e aprove o emparelhamento nas definições Bluetooth do computador. Escolha esse computador aqui. Dite uma pré-visualização, reveja-a e escolha Type on computer.",
-      "Use a disposição americana padrão com Caps Lock desativado. Apenas ASCII imprimível é suportado; acentos, emoji e quebras de linha são rejeitados. Cancel para o envio; Disconnect ou sair da aplicação termina a ligação. Verifique o texto parcial antes de tentar novamente. O iPhone precisa de um adaptador de hardware externo não incluído. A escrita física em PC e Mac ainda não foi verificada."
+      "Use a disposição americana padrão com Caps Lock desativado. Apenas ASCII imprimível é suportado; acentos, emoji e quebras de linha são rejeitados. Cancel para o envio; Disconnect ou sair da aplicação termina a ligação. Verifique o texto parcial antes de tentar novamente. A escrita física em PC e Mac ainda não foi verificada.",
+      "Um iPhone não pode ser um teclado Bluetooth, por isso escreve através de Wi‑Fi. No computador, abra a aplicação de ditado da Nessie e comece a emparelhar um telefone. No iPhone, abra Computer keyboard e escolha Scan pairing code ou Enter code by hand: escolha o computador, confirme que a impressão digital coincide e escreva o código de 6 dígitos. Mantenha a tecla grande premida para falar, ou toque para começar e toque novamente para terminar; o texto vai diretamente para a aplicação em primeiro plano no computador. Forget computer remove o emparelhamento."
     ]
   },
   "dictationLibrary": {
