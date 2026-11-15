@@ -102,7 +102,8 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   }))
   const cancel = () => act(() => capture.cancel())
   const syncIndex = ({ icloud_connecting: 152, icloud_ready: 153, icloud_pending: 154,
-    icloud_signed_out: 155, icloud_unavailable: 156, icloud_account_changed: 157, icloud_error: 158 } as Record<string, number>)[historySync] ?? 158
+    icloud_signed_out: 155, icloud_unavailable: 156, icloud_account_changed: 157, icloud_error: 158,
+  } as Record<string, number>)[historySync] ?? 158
   const close = () => { void cancel(); if (!standalone) setVisible(false) }
   const ready = status?.phase === 'ready'
   const downloading = status?.phase === 'downloading' || status?.phase === 'checking'
@@ -153,7 +154,8 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
           <View style={styles.row}><Text style={styles.flex}>{t[7]}</Text>
             <Switch value={status?.enabled ?? false} disabled={!ready || recording || starting || busy}
               accessibilityLabel={t[7]} onValueChange={(enabled) => void act(() => localDictation({ action: 'enable', enabled }))} /></View>
-          <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text><Switch value={retain} accessibilityLabel={t[11]}
+          <View style={styles.row}><Text style={styles.flex}>{t[11]}</Text>
+            <Switch value={retain} accessibilityLabel={t[11]}
             onValueChange={(enabled) => void act(() => localDictation({ action: 'retainHistory', enabled }))} /></View>
           {historySync ? <Text accessibilityLiveRegion="polite" style={{ color: colours.muted }}>{t[151]} {t[syncIndex]}</Text> : null}
         </View>

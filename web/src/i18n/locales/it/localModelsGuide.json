@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Dettatura locale in inglese",
     "text": [
-      "Nell’app Nessie, apri Amministrazione → Modelli IA → Voce e audio per scaricare il modello inglese gratuito da 663 MB su un dispositivo supportato. Le registrazioni vengono elaborate sul dispositivo senza costi di utilizzo.",
+      "Nell’app nativa Nessie, apri Admin → Modelli IA → Voce e audio e scarica il modello inglese gratuito. L’app mostra le dimensioni del download. La voce viene elaborata sul dispositivo senza costi di utilizzo.",
       "Tocca il microfono per dettare. La chiusura della finestra non interrompe il download finché Nessie rimane aperto. Su Mac e Windows, Condividi con altre app avvia un servizio locale di trascrizione. Inserisci nell’altra app l’indirizzo e la chiave di accesso di Voce e audio. Il servizio si arresta quando esci da Nessie.",
-      "In Voce e audio, apri dettatura e cronologia per registrare o copiare una trascrizione. La cronologia resta su questo dispositivo e può essere eliminata. Sul telefono, abilita la tastiera Nessie nelle impostazioni di sistema. Registra nell’app, torna con Indietro o il selettore di app e tocca una trascrizione nella tastiera per inserirla. Su iOS, l’accesso completo condivide le trascrizioni locali; la tastiera non può usare il microfono. Con la cronologia disattivata, torna al campo di testo e usa Incolla per inserire la trascrizione copiata, anziché toccarla nella tastiera.",
+      "Apri dettatura e cronologia per registrare o copiare il testo salvato. Sul telefono, segui la configurazione della tastiera. Sui dispositivi Apple, la cronologia si sincronizza tramite iCloud quando disponibile; l’app ne mostra lo stato. Anche le eliminazioni si sincronizzano. L’audio non viene mai sincronizzato.",
       "Sul computer, apri la finestra di dettatura da Voce e audio. Cerca nella cronologia e fai clic su una trascrizione per copiarla. Apri Impostazioni nella barra laterale per modificare la scorciatoia, la conservazione della cronologia o la condivisione con altre app."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Su Android apri Nessie Dictation → Tastiera per computer. Avvia la tastiera, rendi visibile il dispositivo e approva l’abbinamento nelle impostazioni Bluetooth del computer. Scegli quel computer qui. Detta un’anteprima, controllala e scegli Scrivi sul computer.",
       "Usa il layout statunitense standard con Bloc Maiusc disattivato. È supportato solo ASCII stampabile; accenti, emoji e ritorni a capo vengono rifiutati. Annulla interrompe l’invio; Disconnetti o uscire dall’app termina la connessione. Controlla il testo parziale prima di riprovare. iPhone richiede un adattatore hardware esterno non incluso. La digitazione fisica su PC e Mac non è ancora verificata."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Note, dizionario e modelli",
+    "text": [
+      "Sul computer, Note salva le trascrizioni del microfono: interrompi la registrazione, poi rinomina o copia la nota. Le note restano sul dispositivo. Il Dizionario sostituisce le grafie aggiunte con le parole scelte. In Impostazioni → Modelli, seleziona le lingue, confronta i voti misurati, scarica un modello compatibile e scegli Usa. Un trattino indica che manca una misurazione. Il catalogo si aggiorna automaticamente. I telefoni offrono attualmente il modello inglese."
     ]
   }
 }

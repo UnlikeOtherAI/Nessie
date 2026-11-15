@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Dictado local en inglés",
     "text": [
-      "En la aplicación Nessie, abre Administración → Modelos de IA → Voz y audio para descargar el modelo gratuito en inglés de 663 MB en un dispositivo compatible. Las grabaciones se procesan en tu dispositivo sin costes de uso.",
+      "En la aplicación nativa de Nessie, abre Admin → Modelos de IA → Voz y audio y descarga el modelo gratuito en inglés. La aplicación muestra el tamaño de la descarga. La voz se procesa en tu dispositivo sin cargos por uso.",
       "Pulsa el micrófono para dictar. Cerrar la ventana no detiene la descarga mientras Nessie siga abierto. En Mac y Windows, Compartir con otras aplicaciones inicia un servicio local de transcripción. Introduce la dirección y la clave de acceso de Voz y audio en la otra aplicación. El servicio se detiene al salir de Nessie.",
-      "En Voz y audio, abre dictado e historial para grabar o copiar una transcripción. El historial permanece en este dispositivo y se puede eliminar. En el teléfono, activa el teclado Nessie en los ajustes del sistema. Graba en la app, vuelve con Atrás o el selector de apps y toca una transcripción en el teclado para insertarla. En iOS, el acceso completo comparte transcripciones locales; el teclado no puede usar el micrófono. Con el historial desactivado, vuelve al campo de texto y usa Pegar para insertar la transcripción copiada en lugar de tocarla en el teclado.",
+      "Abre dictado e historial para grabar o copiar texto guardado. En el teléfono, sigue la configuración del teclado. En dispositivos Apple, el historial se sincroniza mediante iCloud cuando está disponible; la aplicación muestra su estado. Las eliminaciones también se sincronizan. El audio nunca se sincroniza.",
       "En el ordenador, abre la ventana de dictado desde Voz y audio. Busca en el historial y haz clic en cualquier transcripción para copiarla. Abre Ajustes en la barra lateral para cambiar el atajo, la conservación del historial o el uso compartido con otras aplicaciones."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "En Android, abre Nessie Dictation → Teclado para ordenador. Inicia el teclado, haz visible el dispositivo y acepta la vinculación en los ajustes Bluetooth del ordenador. Elige ese ordenador aquí. Dicta una vista previa, revísala y elige Escribir en el ordenador.",
       "Usa la distribución estadounidense estándar con Bloq Mayús desactivado. Solo se admite ASCII imprimible; se rechazan acentos, emoji y saltos de línea. Cancelar detiene el envío; Desconectar o salir de la aplicación termina la conexión. Revisa el texto parcial antes de reintentar. El iPhone necesita un adaptador físico externo no incluido. La escritura física en PC y Mac aún no está verificada."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notas, diccionario y modelos",
+    "text": [
+      "En el ordenador, Notas guarda transcripciones del micrófono: detén la grabación y cambia el nombre o copia la nota. Las notas permanecen en este dispositivo. Diccionario sustituye las grafías añadidas por las palabras elegidas. En Ajustes → Modelos, selecciona tus idiomas, compara las calificaciones medidas, descarga un modelo compatible y elige Usar. Un guion indica que no hay medición. El catálogo se actualiza automáticamente. Los teléfonos ofrecen actualmente el modelo en inglés."
     ]
   }
 }

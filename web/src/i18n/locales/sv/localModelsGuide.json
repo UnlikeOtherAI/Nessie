@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Lokal diktering på engelska",
     "text": [
-      "Öppna Administration → AI-modeller → Tal och ljud i Nessie-appen för att hämta en kostnadsfri engelsk modell på 663 MB till en enhet som stöds. Inspelningar bearbetas på enheten utan användningsavgifter.",
+      "Öppna Admin → AI-modeller → Röst och ljud i den inbyggda Nessie-appen och hämta den kostnadsfria engelska modellen. Appen visar nedladdningens storlek. Tal behandlas på din enhet utan användningsavgifter.",
       "Tryck på mikrofonen för att diktera. Hämtningen fortsätter när du stänger fönstret så länge Nessie är öppen. På Mac och Windows kan du låta andra appar använda den lokala tjänsten med en åtkomstnyckel; tjänsten stoppas när du avslutar Nessie.",
-      "Öppna diktering och historik under Röst och ljud för att spela in eller kopiera en transkription. Historiken stannar på enheten och kan raderas. Aktivera Nessie-tangentbordet i telefonens systeminställningar. Spela in i appen, gå tillbaka med Tillbaka eller appväxlaren och tryck på en transkription i tangentbordet för att infoga den. På iOS delar full åtkomst lokala transkriptioner; tangentbordet kan inte använda mikrofonen. När historiken är avstängd går du tillbaka till textfältet och klistrar in den kopierade texten i stället för att trycka på den i tangentbordet.",
+      "Öppna diktering och historik för att spela in eller kopiera sparad text. Följ tangentbordsinställningarna på telefoner. På Apple-enheter synkroniseras historiken via iCloud när det är tillgängligt; appen visar status. Även raderingar synkroniseras. Ljud synkroniseras aldrig.",
       "Öppna dikteringsfönstret från Röst och ljud på datorn. Sök i historiken och klicka på en transkription för att kopiera den. Öppna inställningarna i sidofältet för att ändra kortkommandot, lagring av historik eller delning med andra appar."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Öppna Nessie Dictation → Computer keyboard på Android. Starta tangentbordet, gör enheten synlig och godkänn parkopplingen i datorns Bluetooth-inställningar. Välj den datorn här. Diktera en förhandsvisning, kontrollera den och välj Type on computer.",
       "Använd amerikansk standardlayout med Caps Lock av. Endast utskrivbar ASCII stöds; accenter, emoji och radbrytningar avvisas. Cancel stoppar sändningen; Disconnect eller att lämna appen avslutar anslutningen. Kontrollera delvis inskriven text innan du försöker igen. iPhone behöver en extern maskinvaruadapter som inte ingår. Fysisk inmatning på PC och Mac har ännu inte verifierats."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Anteckningar, ordlista och modeller",
+    "text": [
+      "På datorn sparar Notes mikrofontranskriptioner: stoppa inspelningen och byt sedan namn på eller kopiera anteckningen. Anteckningar stannar på enheten. Dictionary ersätter tillagda stavningar med dina valda ord. Välj dina språk i Settings → Models, jämför uppmätta betyg, hämta en kompatibel modell och välj Use. Ett streck betyder att mätning saknas. Katalogen uppdateras automatiskt. Telefoner erbjuder för närvarande den engelska modellen."
     ]
   }
 }

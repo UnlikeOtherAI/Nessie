@@ -8,8 +8,9 @@ not stop the native download. Browsers explain that setup needs the native app. 
 settings are device-local, not organisation policy or a second identity store.
 The same settings component is used inside the first-use dialog.
 
-The model is NVIDIA Parakeet Unified English 0.6B, quantized for sherpa-onnx's
-non-streaming NeMo transducer. User-facing copy calls it **Local English
+The default model is NVIDIA Parakeet Unified English 0.6B. Phones use its
+quantized sherpa-onnx non-streaming NeMo transducer variant; desktop uses its
+GGUF variant with transcribe.cpp. User-facing copy calls it **Local English
 dictation**. `native/dictation/catalog.json` pins the conversion revision,
 file sizes and SHA-256 hashes. The model's 663,043,117 bytes contain weights
 and tokens, never executable code. The download also includes NVIDIA's licence
@@ -33,14 +34,14 @@ publisher; credentials never enter the app or repository.
 
 ## Ownership and eligibility
 
-The browser fixture also exercises desktop shortcut rejection/save and native
-window-open failure/retry through the real admin controls at desktop and phone
-widths. It proves bridge dispatch and feedback; actual OS shortcut delivery and
+The browser fixture exercises the shared native-settings doorway and window-open
+failure/retry through the real admin controls at desktop and phone widths. The
+native UI fixture covers shortcut rejection and saving. It proves bridge dispatch and feedback; actual OS shortcut delivery and
 the native window remain separate device checks.
 
 The shared C++ core owns recognition admission, session tokens, cancellation,
 SQLite settings and history. Desktop Rust supplies verified model downloads,
-the CPU recognizer and the optional local HTTP listener. Mobile supplies the
+the transcribe.cpp recognizer and the optional local HTTP listener. Mobile supplies the
 download manager and a native sherpa-onnx recognizer through React Native. The hosted WebView supplies
 only finite actions and bounded 16 kHz mono PCM, never paths, download URLs or
 listener addresses. Trusted-origin checks precede native dispatch.
@@ -51,14 +52,17 @@ Turbo includes the contract in admin and the full core in mobile cache keys. Mob
 sherpa filesystem peer to 2.37.0 for React Native 0.83 code generation.
 
 Only 64-bit ARM/x86 devices reporting at least 8 GiB physical RAM are eligible.
-Installation also requires 2 GiB free disk space. These are conservative
+The phone installation requires 2 GiB free disk space. Desktop entries require
+at least four times their model size in RAM and their download size plus
+512 MiB of free disk space. These are conservative
 admission limits, not a claim that every qualifying device has passed a speed
 benchmark. Installed files are verified again before loading. A failed load
 is an error, never a ready model. Missing hardware information fails closed.
 
 Closing the popup or navigating to another page does not cancel a download.
 Returning queries native state. Completed verified files survive an app restart;
-a partial file is replaced on retry. An app that quits is not claimed to keep
+desktop partial downloads resume with a validated range response; mobile
+partial files are replaced on retry. An app that quits is not claimed to keep
 downloading. Download completion does not start the microphone automatically.
 
 Local recordings are bounded to 55 seconds and remain in memory. A local
@@ -121,10 +125,9 @@ locally. Sidebar Settings separates General (model and shortcut), Privacy
 (retention and deletion), and Other apps (API sharing/address/key). The recording
 bar is a separate non-activating window with Stop and Cancel. The bundled HTML,
 CSS and two scripts (`app.js`, then `library.js`) are shared by standalone and
-Nessie desktop targets. Notes, Dictionary and the model catalogue are finished
-screens that stay hidden until the native side lists them in
-`settings.features`; the native work is in the
-[handover](../plans/2026-11-15-dictation-notes-dictionary-models-handover.md).
+Nessie desktop targets. Notes, Dictionary and the model catalogue are connected
+to the core and listed in native `settings.features`. Their behavior and Apple
+history synchronization are described in the [library guide](dictation-library.md).
 
 Run the local controlled browser flow with
 `node native/dictation/ui/tests/browser.mjs`, using the admin's installed
@@ -149,7 +152,7 @@ The default global shortcut is Control+Shift+Space. In the native window,
 Settings → General → Change records the keys pressed and saves a complete
 combination at once: Ctrl, Alt or Command with a letter, number or Space; Shift
 is optional and never enough alone. Escape or Cancel keeps the saved one. Voice
-and audio still takes the combination as text. Registration failure preserves
+and audio opens this same native editor. Registration failure preserves
 the old shortcut. The microphone is native; completed text
 is copied, with history available if pasting fails. A best-effort native paste targets only the original foreground application;
 permission denial or changed focus leaves the clipboard/history recovery path.
@@ -188,19 +191,19 @@ gate: permission resolving after close/background, repeated starts, an old nativ
 start resolving during a newer recording, and cancel during stop. These are
 controlled asynchronous fixtures, not physical microphone acceptance. Native
 Swift/Kotlin compilation separately checks lifecycle and permission adapters.
-The standalone desktop shows download percentage and a polled shortcut-failure
+The standalone desktop shows download percentage and a native-observed shortcut-failure
 state, including when the window opens after the failure. With retention off,
 phone UI and keyboards explicitly direct the person to paste the copied result;
 no new result is promised in keyboard history.
 
-Metro explicitly watches the shared native manifest and UI dictionaries for both
+Metro explicitly watches the shared native catalogue and UI dictionaries for both
 mobile entries; those files are outside Expo's package-only watch list. Generated
 Rust/CMake outputs are excluded. Standalone Android JS export is a separate gate
 from an Android debug APK build, which otherwise relies on a development server.
 
 The standalone candidate workflow runs the core concurrency regression, the Rust
 controller's controlled microphone-error recovery, and a bundled-UI DOM fixture
-that polls 35% then 75% download progress and the persisted shortcut error. These
+that receives 35% then 75% download progress and the persisted shortcut error. These
 gates establish adapter/renderer behavior; CUA synthetic key presses on dictator
 did not produce a global callback, so physical shortcut delivery still needs
 qualification. The OS microphone permission prompt remains inaccessible to CUA

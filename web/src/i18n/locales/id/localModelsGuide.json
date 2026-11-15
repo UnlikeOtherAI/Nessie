@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Dikte bahasa Inggris lokal",
     "text": [
-      "Di aplikasi Nessie, buka Administrasi → Model AI → Suara dan audio untuk mengunduh model bahasa Inggris gratis sebesar 663 MB pada perangkat yang didukung. Rekaman diproses di perangkat tanpa biaya penggunaan.",
+      "Di aplikasi native Nessie, buka Admin → Model AI → Suara dan audio, lalu unduh model bahasa Inggris gratis. Aplikasi menampilkan ukuran unduhan. Ucapan diproses di perangkat Anda tanpa biaya penggunaan.",
       "Ketuk mikrofon untuk mendikte. Unduhan terus berjalan setelah jendela ditutup selama Nessie masih terbuka. Di Mac dan Windows, Anda dapat mengizinkan aplikasi lain memakai layanan lokal dengan kunci akses; layanan berhenti saat Anda menutup Nessie.",
-      "Di Suara dan audio, buka dikte dan riwayat untuk merekam atau menyalin transkrip. Riwayat tetap di perangkat ini dan dapat dihapus. Di ponsel, aktifkan papan ketik Nessie di pengaturan sistem. Rekam di aplikasi, kembali dengan tombol Kembali atau pengalih aplikasi, lalu ketuk transkrip di papan ketik untuk menyisipkannya. Di iOS, akses penuh membagikan transkrip lokal; papan ketik tidak dapat menggunakan mikrofon. Saat riwayat dinonaktifkan, kembali ke kolom teks dan gunakan Tempel untuk memasukkan transkrip yang disalin, bukan mengetuknya di keyboard.",
+      "Buka dikte dan riwayat untuk merekam atau menyalin teks tersimpan. Di ponsel, ikuti pengaturan papan ketik. Di perangkat Apple, riwayat disinkronkan melalui iCloud jika tersedia; aplikasi menampilkan statusnya. Penghapusan juga disinkronkan. Audio tidak pernah disinkronkan.",
       "Di komputer, buka jendela dikte dari Suara dan audio. Telusuri riwayat dan klik transkrip untuk menyalinnya. Buka pengaturan di bilah samping untuk mengubah pintasan, penyimpanan riwayat, atau berbagi dengan aplikasi lain."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Di Android, buka Nessie Dictation → Computer keyboard. Mulai keyboard, buat perangkat terlihat, lalu setujui penyandingan di pengaturan Bluetooth komputer. Pilih komputer tersebut di sini. Diktekan pratinjau, periksa, lalu pilih Type on computer.",
       "Gunakan tata letak AS standar dengan Caps Lock nonaktif. Hanya ASCII yang dapat dicetak yang didukung; aksen, emoji, dan baris baru ditolak. Cancel menghentikan pengiriman; Disconnect atau keluar dari aplikasi mengakhiri koneksi. Periksa teks parsial sebelum mencoba lagi. iPhone memerlukan adaptor perangkat keras eksternal yang tidak disertakan. Pengetikan fisik pada PC dan Mac belum diverifikasi."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Catatan, kamus, dan model",
+    "text": [
+      "Di komputer, Notes menyimpan transkrip mikrofon: hentikan perekaman, lalu ubah nama atau salin catatan. Catatan tetap di perangkat ini. Dictionary mengganti ejaan yang ditambahkan dengan kata pilihan Anda. Di Settings → Models, pilih bahasa, bandingkan nilai hasil pengukuran, unduh model yang kompatibel, lalu pilih Use. Tanda pisah berarti belum ada pengukuran. Katalog diperbarui otomatis. Ponsel saat ini menyediakan model bahasa Inggris."
     ]
   }
 }

@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Miestne diktovanie v angličtine",
     "text": [
-      "V aplikácii Nessie otvorte Správa → Modely AI → Hlas a zvuk a stiahnite si bezplatný anglický model s veľkosťou 663 MB na podporované zariadenie. Nahrávky sa spracúvajú v zariadení bez poplatkov za používanie.",
+      "V natívnej aplikácii Nessie otvorte Admin → Modely AI → Hlas a zvuk a stiahnite si bezplatný anglický model. Aplikácia zobrazuje veľkosť sťahovania. Reč sa spracúva na vašom zariadení bez poplatkov za používanie.",
       "Diktovanie spustíte klepnutím na mikrofón. Sťahovanie pokračuje aj po zatvorení okna, kým je Nessie otvorená. Na Macu a Windowse môžete ďalším aplikáciám povoliť miestnu službu pomocou prístupového kľúča; služba sa zastaví po ukončení Nessie.",
-      "V časti Hlas a zvuk otvorte diktovanie a históriu a nahrajte diktát alebo skopírujte prepis. História zostáva v tomto zariadení a možno ju vymazať. Na telefóne povoľte klávesnicu Nessie v nastaveniach systému. Nahrávajte v aplikácii, vráťte sa tlačidlom Späť alebo prepínačom aplikácií a klepnutím na prepis na klávesnici ho vložte. Na iOS plný prístup zdieľa miestne prepisy; klávesnica nemôže používať mikrofón. Keď je história vypnutá, vráťte sa do textového poľa a vložte skopírovaný prepis pomocou Prilepiť namiesto klepnutia na klávesnici.",
+      "Otvorte diktovanie a históriu, kde môžete nahrávať alebo kopírovať uložený text. Na telefóne postupujte podľa nastavenia klávesnice. Na zariadeniach Apple sa história synchronizuje cez iCloud, keď je dostupný; aplikácia zobrazuje stav. Synchronizuje sa aj mazanie. Zvuk sa nikdy nesynchronizuje.",
       "Na počítači otvorte okno diktovania z karty Hlas a zvuk. V histórii môžete vyhľadávať a kliknutím prepis skopírovať. Nastavenia v bočnom paneli umožňujú zmeniť skratku, ukladanie histórie a zdieľanie s ďalšími aplikáciami."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Na Androide otvorte Nessie Dictation → Computer keyboard. Spustite klávesnicu, zviditeľnite zariadenie a potvrďte spárovanie v nastaveniach Bluetooth počítača. Tu vyberte tento počítač. Nadiktujte náhľad, skontrolujte ho a zvoľte Type on computer.",
       "Použite štandardné americké rozloženie a vypnite Caps Lock. Podporované sú len tlačiteľné znaky ASCII; diakritika, emoji a nové riadky sa odmietnu. Cancel zastaví odosielanie; Disconnect alebo opustenie aplikácie ukončí pripojenie. Pred opakovaním skontrolujte čiastočný text. iPhone potrebuje externý hardvérový adaptér, ktorý nie je súčasťou aplikácie. Fyzické písanie na PC a Macu zatiaľ nie je overené."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Poznámky, slovník a modely",
+    "text": [
+      "Na počítači Notes ukladá prepisy z mikrofónu: zastavte nahrávanie a potom poznámku premenujte alebo skopírujte. Poznámky zostávajú na zariadení. Dictionary nahrádza pridané podoby slov zvolenými slovami. V Settings → Models vyberte jazyky, porovnajte namerané známky, stiahnite kompatibilný model a vyberte Use. Pomlčka znamená chýbajúce meranie. Katalóg sa aktualizuje automaticky. Telefóny zatiaľ ponúkajú anglický model."
     ]
   }
 }

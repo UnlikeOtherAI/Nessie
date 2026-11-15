@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Helyi angol diktálás",
     "text": [
-      "A Nessie alkalmazásban nyissa meg az Adminisztráció → AI-modellek → Beszéd és hang oldalt, és töltsön le egy ingyenes, 663 MB-os angol modellt egy támogatott eszközre. A felvételek feldolgozása az eszközön történik, használati díj nélkül.",
+      "A natív Nessie alkalmazásban nyissa meg az Admin → MI-modellek → Hang menüt, és töltse le az ingyenes angol modellt. Az alkalmazás mutatja a letöltés méretét. A beszéd feldolgozása az eszközön történik, használati díj nélkül.",
       "A diktáláshoz koppintson a mikrofonra. Az ablak bezárása után is folytatódik a letöltés, amíg a Nessie nyitva van. Macen és Windowson hozzáférési kulccsal más alkalmazásoknak is engedélyezheti a helyi szolgáltatást; a szolgáltatás a Nessie bezárásakor leáll.",
-      "A Hang és audió részen nyissa meg a diktálást és az előzményeket felvételhez vagy átirat másolásához. Az előzmények ezen az eszközön maradnak, és törölhetők. A telefon rendszerbeállításaiban engedélyezze a Nessie-billentyűzetet. Rögzítsen az alkalmazásban, térjen vissza a Vissza gombbal vagy az alkalmazásváltóval, majd az átirat beillesztéséhez koppintson rá a billentyűzeten. iOS-en a teljes hozzáférés a helyi átiratok megosztását teszi lehetővé; a billentyűzet nem használhat mikrofont. Ha az előzmények ki vannak kapcsolva, térjen vissza a szövegmezőhöz, és a Beillesztés paranccsal illessze be a másolt átiratot ahelyett, hogy a billentyűzeten koppintana rá.",
+      "Nyissa meg a diktálást és az előzményeket felvételhez vagy mentett szöveg másolásához. Telefonon kövesse a billentyűzet beállítását. Apple-eszközökön az előzmények az iCloudon keresztül szinkronizálódnak, ha elérhető; az alkalmazás jelzi az állapotot. A törlések is szinkronizálódnak. A hang soha nem szinkronizálódik.",
       "Számítógépen a Hang és beszéd lapról nyissa meg a diktálási ablakot. Kereshet az előzményekben, és kattintással másolhatja az átiratokat. Az oldalsáv beállításaiban módosíthatja a billentyűparancsot, az előzmények megőrzését és a más alkalmazásokkal való megosztást."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Androidon nyissa meg a Nessie Dictation → Computer keyboard képernyőt. Indítsa el a billentyűzetet, tegye láthatóvá az eszközt, és hagyja jóvá a párosítást a számítógép Bluetooth-beállításaiban. Itt válassza ki azt a számítógépet. Diktáljon előnézetet, ellenőrizze, majd válassza a Type on computer lehetőséget.",
       "Használjon szabványos amerikai kiosztást kikapcsolt Caps Lock mellett. Csak nyomtatható ASCII támogatott; az ékezeteket, emojikat és sortöréseket a rendszer elutasítja. A Cancel leállítja a küldést; a Disconnect vagy az alkalmazás elhagyása bontja a kapcsolatot. Újrapróbálás előtt ellenőrizze a részleges szöveget. Az iPhone külön hardveradaptert igényel, amely nincs mellékelve. A fizikai gépelés PC-n és Macen még nem ellenőrzött."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Jegyzetek, szótár és modellek",
+    "text": [
+      "Számítógépen a Notes menti a mikrofon átiratait: állítsa le a felvételt, majd nevezze át vagy másolja a jegyzetet. A jegyzetek az eszközön maradnak. A Dictionary a hozzáadott írásváltozatokat a választott szavakra cseréli. A Settings → Models alatt válassza ki a nyelveket, hasonlítsa össze a mért osztályzatokat, töltsön le kompatibilis modellt, majd válassza a Use lehetőséget. A kötőjel hiányzó mérést jelez. A katalógus automatikusan frissül. Telefonon jelenleg az angol modell érhető el."
     ]
   }
 }

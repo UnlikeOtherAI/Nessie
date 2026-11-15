@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Dictée locale en anglais",
     "text": [
-      "Dans l’application Nessie, ouvrez Administration → Modèles d’IA → Voix et audio pour télécharger le modèle anglais gratuit de 663 Mo sur un appareil compatible. Les enregistrements sont traités sur votre appareil, sans frais d’utilisation.",
+      "Dans l’application native Nessie, ouvrez Admin → Modèles d’IA → Voix et audio et téléchargez le modèle anglais gratuit. L’application indique la taille du téléchargement. La parole est traitée sur votre appareil, sans frais d’utilisation.",
       "Appuyez sur le microphone pour dicter. Fermer la fenêtre n’interrompt pas le téléchargement tant que Nessie reste ouvert. Sur Mac et Windows, Partager avec d’autres applications démarre un service local de transcription. Renseignez l’adresse et la clé d’accès de Voix et audio dans l’autre application. Le service s’arrête lorsque vous quittez Nessie.",
-      "Dans Voix et audio, ouvrez la dictée et l’historique pour enregistrer ou copier une transcription. L’historique reste sur cet appareil et peut être supprimé. Sur téléphone, activez le clavier Nessie dans les réglages système. Enregistrez dans l’app, revenez avec Retour ou le sélecteur d’apps, puis touchez une transcription dans le clavier pour l’insérer. Sur iOS, l’accès complet partage les transcriptions locales ; le clavier ne peut pas utiliser le microphone. Si l’historique est désactivé, revenez au champ de texte et utilisez Coller pour la transcription copiée, au lieu de la toucher dans le clavier.",
+      "Ouvrez la dictée et l’historique pour enregistrer ou copier du texte sauvegardé. Sur téléphone, suivez la configuration du clavier. Sur les appareils Apple, l’historique se synchronise via iCloud lorsqu’il est disponible ; l’application affiche son état. Les suppressions se synchronisent aussi. L’audio n’est jamais synchronisé.",
       "Sur ordinateur, ouvrez la fenêtre de dictée depuis Voix et audio. Recherchez dans l’historique et cliquez sur une transcription pour la copier. Ouvrez Réglages dans la barre latérale pour modifier le raccourci, la conservation de l’historique ou le partage avec d’autres applications."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Sur Android, ouvrez Nessie Dictation → Clavier pour ordinateur. Démarrez le clavier, rendez l’appareil visible et acceptez le jumelage dans les réglages Bluetooth de l’ordinateur. Choisissez cet ordinateur ici. Dictez un aperçu, vérifiez-le et choisissez Saisir sur l’ordinateur.",
       "Utilisez la disposition américaine standard sans verrouillage des majuscules. Seul l’ASCII imprimable est accepté ; accents, emoji et sauts de ligne sont refusés. Annuler arrête l’envoi ; Déconnecter ou quitter l’application termine la connexion. Vérifiez le texte partiel avant de réessayer. L’iPhone nécessite un adaptateur matériel externe non inclus. La saisie physique sur PC et Mac reste à vérifier."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Notes, dictionnaire et modèles",
+    "text": [
+      "Sur ordinateur, Notes conserve les transcriptions du microphone : arrêtez l’enregistrement, puis renommez ou copiez la note. Les notes restent sur cet appareil. Le Dictionnaire remplace les graphies ajoutées par les mots choisis. Dans Paramètres → Modèles, sélectionnez vos langues, comparez les notes mesurées, téléchargez un modèle compatible et choisissez Utiliser. Un tiret indique l’absence de mesure. Le catalogue se met à jour automatiquement. Les téléphones proposent actuellement le modèle anglais."
     ]
   }
 }

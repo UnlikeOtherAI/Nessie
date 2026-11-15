@@ -38,7 +38,12 @@ try {
             minimumMemoryBytes: 17179869184, phase: 'unsupported' },
         ],
       }
-      window.__TAURI__ = { core: { invoke: async (_, { action, ...args }) => {
+      const listeners = new Map()
+      window.fixtureUpdated = () => listeners.get('dictation-updated')?.({ payload: null })
+      window.__TAURI__ = { event: { listen: async (name, listener) => {
+        listeners.set(name, listener)
+        return () => listeners.delete(name)
+      } }, core: { invoke: async (_, { action, ...args }) => {
         const f = window.fixture, payload = args.payload ?? {}
         if (action === 'note') return structuredClone(f.fullNotes[payload.id])
         if (action in f) return structuredClone(f[action])
@@ -86,7 +91,7 @@ try {
     assert.equal(await page.locator('#historySection').isVisible(), false)
     await shot('native-setup-fixture')
     await page.locator('#settingsNav').click()
-    await page.evaluate(() => { window.fixture.status.downloadedBytes = 548518176 })
+    await page.evaluate(() => { window.fixture.status.downloadedBytes = 548518176; window.fixtureUpdated() })
     await page.locator('#homeNav').click()
     await page.waitForFunction(() => document.querySelector('#progress').value === 75)
     await page.evaluate(() => {
@@ -96,6 +101,7 @@ try {
         { id: 2, createdAt: 1794558300, text: 'A few things for tomorrow:\n\nCheck the delivery time, finish the proposal, and send Maya the notes from our call.' },
         { id: 1, createdAt: 1794477600, text: 'Thanks for the feedback. I’ve updated the layout and kept the settings in their own tab.' },
       ]
+      window.fixtureUpdated()
     })
     await page.locator('#readyCard').waitFor({ state: 'visible' })
     await page.waitForFunction(() => document.querySelectorAll('.transcript').length === 3)
@@ -149,7 +155,7 @@ try {
 
     await page.locator('#modelsTab').click()
     await page.locator('.model-row').first().waitFor()
-    assert.deepEqual(await page.locator('.model-row').first().locator('.grade').allTextContents(), ['ENA-', 'CSF'])
+    assert.deepEqual(await page.locator('.model-row').first().locator('.grade').allTextContents(), ['ENA-', 'CS—'])
     await shot('native-models-fixture')
     await page.locator('#languageAdd').selectOption('de')
     await page.waitForFunction(() => document.querySelectorAll('#languages .chip').length === 3)
@@ -184,7 +190,10 @@ try {
     await page.getByText(t[93], { exact: true }).waitFor()
     await page.locator('#noteStart').click()
     await page.locator('#noteLive').waitFor({ state: 'visible' })
-    await page.evaluate(() => { window.fixture.settings.note = { seconds: 754, text: 'First, the download page still shows the old size.' } })
+    await page.evaluate(() => {
+      window.fixture.settings.note = { seconds: 754, text: 'First, the download page still shows the old size.' }
+      window.fixtureUpdated()
+    })
     await page.waitForFunction(() => document.querySelector('#noteClock').textContent.startsWith('12:3'))
     await shot('native-note-recording-fixture')
     await page.locator('#homeNav').click()

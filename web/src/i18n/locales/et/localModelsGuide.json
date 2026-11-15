@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Kohalik ingliskeelne dikteerimine",
     "text": [
-      "Avage Nessie rakenduses Haldus → AI-mudelid → Hääl ja heli, et laadida toetatud seadmesse tasuta 663 MB ingliskeelne mudel. Salvestisi töödeldakse seadmes ilma kasutustasuta.",
+      "Avage Nessie omarakenduses Admin → Tehisintellekti mudelid → Hääl ja heli ning laadige alla tasuta inglise keele mudel. Rakendus näitab allalaadimise mahtu. Kõnet töödeldakse teie seadmes ilma kasutustasuta.",
       "Dikteerimiseks puudutage mikrofoni. Allalaadimine jätkub pärast akna sulgemist, kuni Nessie on avatud. Macis ja Windowsis saate lubada teistel rakendustel kasutada kohalikku teenust pääsuvõtmega; teenus peatub Nessie sulgemisel.",
-      "Avage jaotises Hääl ja heli dikteerimine ja ajalugu, et salvestada või transkriptsiooni kopeerida. Ajalugu jääb sellesse seadmesse ja selle saab kustutada. Lubage telefoni süsteemiseadetes Nessie klaviatuur. Salvestage rakenduses, naaske nupuga Tagasi või rakenduste vahetajaga ning puudutage klaviatuuril transkriptsiooni selle sisestamiseks. iOS-is võimaldab täielik juurdepääs kohalikke transkriptsioone jagada; klaviatuur ei saa mikrofoni kasutada. Kui ajalugu on välja lülitatud, naaske tekstiväljale ja kasutage kopeeritud teksti lisamiseks käsku Kleebi, selle asemel et puudutada seda klaviatuuril.",
+      "Avage dikteerimine ja ajalugu, et salvestada või kopeerida salvestatud teksti. Telefonis järgige klaviatuuri seadistust. Apple’i seadmetes sünkroonitakse ajalugu iCloudi kaudu, kui see on saadaval; rakendus näitab olekut. Sünkroonitakse ka kustutamised. Heli ei sünkroonita kunagi.",
       "Arvutis avage dikteerimisaken vahekaardilt Hääl ja heli. Saate ajaloost otsida ja teksti kopeerimiseks transkriptsioonil klõpsata. Külgriba seadetest saate muuta kiirklahvi, ajaloo salvestamist või jagamist teiste rakendustega."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "Avage Androidis Nessie Dictation → Computer keyboard. Käivitage klaviatuur, tehke seade nähtavaks ja kinnitage sidumine arvuti Bluetoothi seadetes. Valige siin see arvuti. Dikteerige eelvaade, kontrollige seda ja valige Type on computer.",
       "Kasutage USA standardpaigutust, Caps Lock välja lülitatud. Toetatud on ainult prinditavad ASCII-märgid; diakriitikud, emotikonid ja reavahetused lükatakse tagasi. Cancel peatab saatmise; Disconnect või rakendusest lahkumine lõpetab ühenduse. Enne kordamist kontrollige osaliselt sisestatud teksti. iPhone vajab välist riistvaraadapterit, mida pole kaasas. Füüsilist tippimist PC-s ja Macis pole veel kontrollitud."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Märkmed, sõnastik ja mudelid",
+    "text": [
+      "Arvutis salvestab Notes mikrofoni transkriptsioone: lõpetage salvestamine, seejärel nimetage märge ümber või kopeerige see. Märkmed jäävad seadmesse. Dictionary asendab lisatud kirjapildid teie valitud sõnadega. Valige jaotises Settings → Models keeled, võrrelge mõõdetud hindeid, laadige alla ühilduv mudel ja valige Use. Kriips tähendab, et mõõtmine puudub. Kataloog uueneb automaatselt. Telefonides on praegu inglise keele mudel."
     ]
   }
 }

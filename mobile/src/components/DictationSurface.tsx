@@ -14,7 +14,9 @@ export const DictationButton = ({ title, onPress, disabled = false, primary = fa
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.button, { borderColor: primary ? colours.accent : colours.line,
       backgroundColor: primary ? colours.accent : colours.card, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 }]}>
-    <Text style={[styles.label, { color: primary ? colours.onAccent : danger ? colours.danger : colours.text }]}>{title}</Text>
+    <Text style={[styles.label, { color: primary ? colours.onAccent : danger ? colours.danger : colours.text }]}>
+      {title}
+    </Text>
   </Pressable>
 }
 const styles = StyleSheet.create({

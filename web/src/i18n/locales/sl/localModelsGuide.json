@@ -207,9 +207,9 @@
   "dictation": {
     "title": "Lokalno narekovanje v angleščini",
     "text": [
-      "V aplikaciji Nessie odprite Upravljanje → Modeli UI → Govor in zvok in prenesite brezplačni angleški model velikosti 663 MB na podprto napravo. Posnetki se obdelujejo v napravi brez stroškov uporabe.",
+      "V izvorni aplikaciji Nessie odprite Admin → Modeli AI → Glas in zvok ter prenesite brezplačni angleški model. Aplikacija prikaže velikost prenosa. Govor se obdeluje v vaši napravi brez stroškov uporabe.",
       "Za narekovanje tapnite mikrofon. Prenos se nadaljuje po zaprtju okna, dokler je Nessie odprta. Na Macu in Windowsu lahko drugim aplikacijam omogočite uporabo lokalne storitve z ključem za dostop; storitev se ustavi, ko zaprete Nessie.",
-      "V razdelku Glas in zvok odprite narekovanje in zgodovino za snemanje ali kopiranje prepisa. Zgodovina ostane v tej napravi in jo lahko izbrišete. V sistemskih nastavitvah telefona omogočite tipkovnico Nessie. Snemajte v aplikaciji, vrnite se z gumbom Nazaj ali preklopnikom aplikacij in tapnite prepis na tipkovnici, da ga vstavite. V iOS polni dostop omogoča skupno rabo lokalnih prepisov; tipkovnica ne more uporabljati mikrofona. Ko je zgodovina izklopljena, se vrnite v besedilno polje in prilepite kopirano besedilo, namesto da se ga dotaknete na tipkovnici.",
+      "Odprite narekovanje in zgodovino za snemanje ali kopiranje shranjenega besedila. Na telefonu sledite nastavitvi tipkovnice. V napravah Apple se zgodovina sinhronizira prek iClouda, ko je na voljo; aplikacija prikazuje stanje. Sinhronizirajo se tudi izbrisi. Zvok se nikoli ne sinhronizira.",
       "V računalniku odprite okno za narekovanje v razdelku Glas in zvok. Preiščite zgodovino in kliknite prepis, da ga kopirate. V nastavitvah v stranski vrstici lahko spremenite bližnjico, shranjevanje zgodovine ali deljenje z drugimi aplikacijami."
     ]
   },
@@ -224,6 +224,12 @@
     "text": [
       "V Androidu odprite Nessie Dictation → Computer keyboard. Zaženite tipkovnico, omogočite vidnost naprave in potrdite seznanjanje v nastavitvah Bluetooth računalnika. Tukaj izberite ta računalnik. Narekujte predogled, ga preverite in izberite Type on computer.",
       "Uporabite standardno ameriško razporeditev z izklopljenim Caps Lock. Podprti so samo tiskljivi znaki ASCII; naglasi, emodžiji in nove vrstice se zavrnejo. Cancel ustavi pošiljanje; Disconnect ali izhod iz aplikacije prekine povezavo. Pred ponovitvijo preverite delno besedilo. iPhone potrebuje zunanji strojni vmesnik, ki ni priložen. Fizično tipkanje na PC-ju in Macu še ni preverjeno."
+    ]
+  },
+  "dictationLibrary": {
+    "title": "Zapiski, slovar in modeli",
+    "text": [
+      "V računalniku Notes shrani prepise mikrofona: ustavite snemanje, nato zapisek preimenujte ali kopirajte. Zapiski ostanejo v napravi. Dictionary zamenja dodane zapise z izbranimi besedami. V Settings → Models izberite jezike, primerjajte izmerjene ocene, prenesite združljiv model in izberite Use. Pomišljaj pomeni, da meritev manjka. Katalog se samodejno posodablja. Telefoni trenutno ponujajo angleški model."
     ]
   }
 }

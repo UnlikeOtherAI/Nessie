@@ -35,7 +35,8 @@ export const mobileModel = (value: unknown): MobileModel => {
   })
   const minimumMemoryBytes = bytes(variant.minimumMemoryBytes)
   const requiredFreeBytes = bytes(variant.requiredFreeBytes)
-  if (minimumMemoryBytes < 8 * 2 ** 30 || requiredFreeBytes < files.reduce((total, file) => total + file.bytes, 512 * 2 ** 20)) {
+  const minimumFreeBytes = files.reduce((total, file) => total + file.bytes, 512 * 2 ** 20)
+  if (minimumMemoryBytes < 8 * 2 ** 30 || requiredFreeBytes < minimumFreeBytes) {
     throw new Error('catalogue')
   }
   return { id: 'local-english-v1', revision, minimumMemoryBytes, requiredFreeBytes, files }
