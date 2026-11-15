@@ -33,6 +33,7 @@ const storageOrNone = (): Storage | false => {
 const DEMO_CONFIG: WebsiteChatPublicConfig = {
   key: 'demo',
   appearance: {
+    devices: ['mobile', 'tablet', 'desktop'],
     position: 'bottom-right',
     offset: 24,
     shape: 'pill',

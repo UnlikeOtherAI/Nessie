@@ -49,6 +49,7 @@ const createHarness = async (browser, { height, viewport, width }) => {
     window.WebSocket = QuietWebSocket
   })
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
+  await context.route('https://unlikeotherai.com/_metrics/**', (route) => route.fulfill({ status: 204 }))
   const page = await context.newPage()
   page.setDefaultTimeout(30_000)
   page.setDefaultNavigationTimeout(120_000)
@@ -131,6 +132,23 @@ const walkFirstTime = async (h) => {
   const { fixture, page } = h
   await openPage(h, 'first')
   await h.shot('page', 'first')
+  const devices = page.getByRole('group', { name: 'Show on', exact: true })
+  for (const name of ['Mobile', 'Tablet', 'Desktop']) {
+    assert(await devices.getByRole('checkbox', { name, exact: true }).isChecked(), `${name} starts selected`)
+    await devices.getByRole('checkbox', { name, exact: true }).uncheck()
+  }
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint)
+    .some((body) => body.appearance?.devices?.length === 0), 'all three device choices were saved')
+  await page.getByRole('status').filter({ hasText: 'The chat is hidden on every screen size.' }).waitFor()
+  await h.shot('page', 'devices-hidden')
+  await h.goto(PAGE)
+  for (const name of ['Mobile', 'Tablet', 'Desktop']) {
+    assert(!await devices.getByRole('checkbox', { name, exact: true }).isChecked(), `${name} stays cleared after reload`)
+  }
+  await devices.getByRole('checkbox', { name: 'Desktop', exact: true }).check()
+  await waitFor(() => fixture.posted('PATCH', webIds.endpoint)
+    .some((body) => JSON.stringify(body.appearance?.devices) === '["desktop"]'), 'desktop-only was saved')
+  await h.shot('page', 'devices-desktop')
   // A colour change is saved at once and reaches the preview.
   await page.locator('input[type="color"]').first().fill('#ff2e8b')
   await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
@@ -217,7 +235,7 @@ const walkLive = async (h) => {
   await page.getByTestId('website-chat-fixed-limits').locator('summary').click()
   await h.shot('page', 'live-folds-open')
   assert(await page.getByText('wc_7Qk2mN9vL4xR8sT1wY6zB3cD').count() >= 2, 'the key is in the snippet and under Advanced')
-  await page.getByRole('button', { name: 'Show help' }).click()
+  await headerAction(page, 'Assistant')
   await page.getByTestId('help-rail').waitFor()
   await h.shot('page', 'live-help')
   await page.getByRole('button', { name: 'Hide help' }).click()
@@ -253,7 +271,7 @@ const walkPhone = async (h) => {
   await h.shot('page', 'preview-sheet-chat', { fullPage: false })
   await page.keyboard.press('Escape')
   await sheet.waitFor({ state: 'hidden' })
-  await page.getByRole('button', { name: 'Show help' }).click()
+  await headerAction(page, 'Assistant')
   await page.getByTestId('help-rail').waitFor()
   await h.shot('page', 'help-drawer', { fullPage: false })
 }

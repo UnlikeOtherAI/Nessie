@@ -21,6 +21,7 @@ const SCRIPT_URL = 'https://api.nessie.works/api/widget/v1/chat.js'
 
 const defaults = () => ({
   appearance: {
+    devices: ['mobile', 'tablet', 'desktop'],
     position: 'bottom-right', offset: 24, shape: 'circle', size: 'medium', icon: { kind: 'mark', name: 'chat' },
     accent: '#0266fa', theme: 'auto', label: 'Chat with us', title: 'Chat with us',
     welcome: 'Hi! Ask us anything. A person or our assistant will answer right here.',

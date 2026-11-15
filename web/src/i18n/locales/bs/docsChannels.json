@@ -33,7 +33,8 @@
       "U <strong>Postavite ga na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite red u svoju stranicu, odmah prije zatvarajuće oznake body."
     ],
     "after": [
-      "Stranica prikazuje <strong>Uživo na …</strong> čim se balončić učita na vašoj stranici. Poruke stižu u sanduče Klijenata."
+      "Stranica prikazuje <strong>Uživo na …</strong> čim se balončić učita na vašoj stranici. Poruke stižu u sanduče Klijenata.",
+      "U odjeljku <strong>Show on</strong> odaberite mobitel, tablet i/ili računar. Na početku su odabrane sve tri opcije; poništite sve odabire da sakrijete chat svugdje. Odlučuje širina preglednika: mobitel ispod 768 px, tablet 768–1023 px, računar od 1024 px. Pregled izgleda ostaje vidljiv."
     ],
     "figure": {
       "alt": "Stranica za dizajn chata na web stranici, s koracima lijevo i živim pregledom balončića i panela chata desno.",

@@ -25,6 +25,7 @@ export const DEFAULT_DEMO_SCRIPT: DemoScript = [
 export const DEMO_CONFIG: WebsiteChatPublicConfig = {
   key: 'demo',
   appearance: {
+    devices: ['mobile', 'tablet', 'desktop'],
     position: 'bottom-right',
     offset: 24,
     shape: 'circle',
