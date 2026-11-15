@@ -2,7 +2,7 @@
 
 The current-team journey also submits an invitation against a fixed seat cap.
 On desktop and phone the refusal keeps the draft, explains the limit and lets a
-billing manager open Billing. The same journey covers missing card setup and an outstanding seat payment, with separate wording. A member without billing access sees the explanation.
+billing manager open Billing. The same journey covers missing card setup and an outstanding seat payment, with separate wording. A member without billing access sees only a neutral request to contact their administrator. Card and payment details are hidden.
 
 `pnpm --filter @nessie/admin test:e2e:invite-current-team` is the focused
 desktop and phone check for the invitation dialog. It records the fixed team

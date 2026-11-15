@@ -95,7 +95,8 @@ export const UoaOrganisationBillingOverview = ({ onboardingCurrency }: { onboard
         {(funding) => <Funding data={funding} />}
       </BillingReadSection>
       <BillingReadSection title={t('statement.yourPlan')} section={data.sections.subscription} {...status}>
-        {(subscription) => <UoaBillingSubscriptionControls subscription={subscription} onboardingCurrency={onboardingCurrency} />}
+        {(subscription) => <UoaBillingSubscriptionControls subscription={subscription}
+          onboardingCurrency={onboardingCurrency} />}
       </BillingReadSection>
       <UoaBillingRecurringAddonsPanel financialScope={data.financial_scope} />
       <BillingReadSection title={t('overview.history')} section={data.sections.history} {...status}>
