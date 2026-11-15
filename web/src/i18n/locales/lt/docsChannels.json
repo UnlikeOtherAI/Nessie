@@ -60,7 +60,8 @@
       "Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; „Nessie“ skaito pašto dėžutę su jo prieiga."
     ],
     "after": [
-      "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti."
+      "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti.",
+      "El. pašto prijungimo lange pasirinkite Google, kad atidarytumėte Google prisijungimą neįvedę adreso. Gmail arba atpažinto Google Workspace adreso atveju Tęsti taip pat atidaro Google prisijungimą."
     ]
   },
   "sms": {

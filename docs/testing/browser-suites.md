@@ -37,7 +37,15 @@ They run locally on request, never in GitHub Actions; the rules are in
   This checks the UI contract; existing API knowledge tests own server access
   and canonical provisioning.
 - **Mailbox onboarding browser coverage:** run
-  `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It uses
+  `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It covers
+  Google OAuth from personal and team entry points at 1280 and 390 px: an empty
+  address, Gmail, a detected Google Workspace address and a failed launch/retry.
+  Provider consent is intercepted; this does not claim a real Google account grant.
+  Append `--google` to run only those Google journeys, including launch retry
+  with an unfinished address (the Google button never requires one).
+  The discovery-to-screen unit gate is `pnpm exec turbo run test:mailbox-onboarding
+  --filter=@nessie/admin` with `DATABASE_URL` exported; it makes no database calls.
+  It uses
   the managed admin lifecycle. It walks the connect ladder — password, one mail server, the one
   leg still missing, then every field — and asserts the posted payload as well
   as the screen, because a form that posts an untyped port looks identical and
