@@ -4,7 +4,7 @@ import { AppState, Button, DeviceEventEmitter, Linking, Modal, PermissionsAndroi
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
-import { localDictation } from '../lib/local-dictation'
+import { cancelLocalDictation, localDictation } from '../lib/local-dictation'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from '../../../native/dictation/ui/strings.json'
 import mobileStrings from '../../../native/dictation/ui/mobile-strings.json'
@@ -63,18 +63,24 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   useEffect(() => {
     const interruption = Platform.OS === 'ios' ? dictationMicrophone.addListener('recordingInterrupted', () => {
       generation.current += 1; keyboardId.current = null
+      void cancelLocalDictation().catch(() => setFailed(true))
       void capture.cancel().finally(() => setFailed(true)).catch(() => undefined)
     }) : null
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
         generation.current += 1
+        if (Platform.OS === 'ios') void cancelLocalDictation().catch(() => setFailed(true))
         setCompleted(null); setDelivered(false)
         const id = keyboardId.current; keyboardId.current = null
         if (id) void dictationMicrophone.keyboardCancel(id).catch(() => setFailed(true))
         void capture.cancel().catch(() => setFailed(true))
       }
     })
-    return () => { subscription.remove(); interruption?.remove(); void capture.cancel().catch(() => undefined) }
+    return () => {
+      subscription.remove(); interruption?.remove()
+      if (Platform.OS === 'ios') void cancelLocalDictation().catch(() => undefined)
+      void capture.cancel().catch(() => undefined)
+    }
   }, [capture])
   const act = async (work: () => Promise<unknown>) => {
     setFailed(false)
@@ -141,6 +147,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
   })
   const cancel = () => act(async () => {
     generation.current += 1
+    if (Platform.OS === 'ios') await cancelLocalDictation()
     const id = keyboardId.current; keyboardId.current = null
     if (id) await dictationMicrophone.keyboardCancel(id)
     await capture.cancel()

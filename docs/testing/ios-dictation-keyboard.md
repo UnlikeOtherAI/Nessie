@@ -26,6 +26,12 @@ occurs. Native interruption events clear the recording indicator immediately. De
 be ready and enabled. A failed or cancelled recording cannot publish a late
 result. Silence produces no insertable text. Start and Stop callbacks are
 serialized against repeated taps. The same local recognizer serves both apps.
+The shared mobile `DictationRecognition` adapter invalidates pending admission
+and the admitted core token when the iOS screen closes or backgrounds. A late
+recognizer response then cannot complete into history or reach the keyboard.
+This suppresses completion; it does not claim to stop the engine's CPU work.
+The focused capture gate also exercises recognition cancellation before/after
+admission, serialization, engine failure and recovery.
 
 ## Privacy and lifetime
 
