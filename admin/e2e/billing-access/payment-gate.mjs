@@ -46,7 +46,8 @@ try {
             can_manage_billing: state.manager,
             access: { allowed: recovered || state.allowed, status: recovered ? 'paid' : state.status,
               deadline: !recovered && ['transition', 'renewal_grace'].includes(state.status) ? deadline : null },
-            consumables: { available: recovered }, ...(state.manager ? { manager_reason: recovered ? null : state.reason } : {}),
+            consumables: { available: recovered },
+            ...(state.manager ? { manager_reason: recovered ? null : state.reason } : {}),
           } } })
         }
         return shell.respond(route)
