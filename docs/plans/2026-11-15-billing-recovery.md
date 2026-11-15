@@ -1,6 +1,6 @@
 # Recover payment admission
 
-Status: audit and acceptance plan; enforcement changes are not delivered.
+Status: integration in progress; enforcement changes are not deployed.
 Audited on Minis on 15 November 2026. No production financial state changed.
 
 The owner confirmed invitation-time collection, regular paid default, a 14-day
@@ -103,3 +103,116 @@ Delivery order:
    focused tests and hosted journeys at exact revisions before release.
 
 No runtime gate, hosted journey or collected payment is claimed by this audit.
+
+## Integration checkpoint on Minis and Maxis
+
+The recovery has not reached main or production. Integration commits preserve
+the forgotten branches' ancestry in the dedicated Nessie and UOA worktrees.
+Verification snapshots are pushed for Git-based transfer to Maxis; they are
+not release branches. Tested Nessie source is at `6e694ddf215b78cdc663045bb4279e714e1a0f63`
+on `verify/billing-usage-gates-20261115`; UOA is at
+`a42495a585fab815440331a080966926cda764ce` on
+`verify/nessie-billing-usage-gates-20261115`.
+UOA's pushed integration commit is `ba1d93710c90fefb011aabb3b15355c1a4c2e78d`
+on `fix/nessie-billing-usage-gates`; its tree matches that tested snapshot.
+
+Nessie checks UOA seat access on ordinary authenticated API requests and owns
+the recovery dialog and banner. On mobile web the banner follows the current
+shared screen header; retained routes do not duplicate it. Billing and sign-out
+remain reachable during a seat hold. Members receive neutral, state-specific
+messages; organisation billing managers receive the actual cause and recovery
+action. Invitation drafts survive refused payment. App Store builds retain the
+existing support doorway. Copy is translated in seven app and 41 website locales.
+
+UOA captures the original cohort when an organisation or team moves from free
+to paid. Scheduled changes freeze it before the first subsequent membership
+write; later logins cannot restart the 14 days. Inviting an additional person
+requires payment for all seats during that allowance. Delivery checks the
+inviter's current authority before collection and again before issuing a token
+or sending mail. A paid base invoice cannot hide a refunded or disputed extra
+seat: all current seat receipts must retain their collected cash. Carry-forward
+invoices do not prove payment until a later collected receipt covers them.
+
+### Verification evidence
+
+All compilation, lint and automated suites below ran on Maxis. Browser use was
+driven from Minis against the Maxis candidate. Native source did not change;
+no native package was built or installed.
+
+- Nessie: scoped root lint, API/admin/web typechecks, worker funding tests and
+  15 PostgreSQL API admission tests passed in the earlier candidate. The API
+  database suite ran after migrating the isolated test database, with no skips.
+- The final admin source passed lint/typecheck, all 24 desktop/phone payment
+  gate journeys and the navigation surface gate with seven regression checks.
+  Final root lint and the production admin build passed; the entry and initial
+  load remain within their raw/gzip size budgets.
+  The earlier four region-creation cases and current/other-team invitation
+  journeys also passed at desktop and phone widths.
+- Website candidate `61054ec1a6` passed translation lint and built all 2,255
+  pages in 41 locales. English, German and Serbian billing guides were opened
+  from the actual static artifacts, including the language-picker doorway.
+  Serbian uses the site's Latin script. A directory-index server reproduced
+  production routing; Vite preview alone served the wrong fallback document
+  for translated directory URLs.
+- UOA runtime candidate `86c1636ca2` passed API lint/typecheck, 75 focused
+  unit tests and eight PostgreSQL cases across anniversary payments, new and
+  scheduled transitions, usage admission and seeded default cutover. Four
+  explicitly skipped GET-route parameter cases are separate from DB coverage.
+  The additional seat-access unit file passed all 11 tests.
+- Nine further PostgreSQL cases passed for seat admission, schema authority,
+  commercial cutoffs and Stripe activation. All 12 exception cases passed at
+  `a42495a585`: future exceptions do not waive current regular-plan payment;
+  effective zero-seat-price agreements permit invitations, including when
+  usage remains prepaid. Paid-seat agreements still hold the invitation when
+  usage is free. The older test's pre-cutover bypass expectation was removed.
+- UOA's final API typecheck/build passed. Its recovered operator form passed
+  admin lint/build, four schema tests and two desktop/phone journeys. Manual
+  browser use reached Products & invoices → Fixture product → Tariff version,
+  selected Free AI usage with a EUR 2.99 monthly seat price, and submitted the
+  expected separate usage and seat terms to the synthetic HTTP boundary. The
+  dialog closed after success, with no unexpected requests or phone overflow.
+
+Manual browser checks used the real admin with synthetic HTTP responses at
+1280×900 and 390×844: manager transition and expired-card notices, employee
+privacy, dismissal, login re-entry, direct-route blocking, authority outage and
+recovery, and the billing doorway. The final phone banner began exactly below
+the header at 69 CSS pixels, with one anchor and no horizontal overflow; resizing
+to desktop kept one banner beneath the shell bar. These checks made no payment
+and sent no invitation mail. A simulated payment failure did not mark access paid.
+
+The provider-boundary audit traced number acquisition through UOA's collected
+subscription evidence, SMS through reserve/claim before sending (including
+private verification messages), and voice through bounded reservations before
+answering or dispatching. Inbound SMS has a prepaid standing hold and retains
+uncovered evidence for reconciliation. Actual inbound supplier liability and
+stop behaviour still require provider acceptance evidence; a mocked refusal
+does not prove there was no charge. Browserbase resolves only a connected
+user/team/organisation key. No platform-funded Browserbase offering or paid
+fallback was found, so that acceptance case remains UNSUPPORTED.
+
+### Claude Opus copy review
+
+Claude Opus reviewed `942c8d9fef08be48751566509708e2346915ee0d` read-only on
+dictator, the M4 Mac mini, using Unslop. English, Czech, German, French, Spanish
+and Italian received a full copy review; Polish, Slovak, Portuguese and Dutch
+were spot-checked. The other 32 website locales received structural checks only.
+The follow-up fixed misleading employee access messages, vague deadlines,
+missing manager payment reasons, invitation retry wording and inconsistent
+role/action labels. It removed unused setup strings and the draft release note
+about internal process. The reviewer did not review the revised text; automated
+translation checks do not establish linguistic review of every locale.
+
+### Remaining release blockers
+
+The configured Stripe TEST key returned `api_key_expired`; two secure
+replacement requests timed out. No provider collection, hosted sign-in/mail/
+webhook journey or production fix is claimed. The reported organisation still
+cannot be identified from the photo or approximate name.
+
+Complete the [manual acceptance script](../testing/paid-operation-manual.md)
+against coordinated candidate revisions with working provider test access,
+including decline/authentication, all-seat collection, refunds, retained retries,
+number acquisition, SMS and voice liability/stop cases. Finish required release
+checks, then open and merge green UOA
+and Nessie PRs in that order. Preserve the unfinished worktrees and branches
+until those checks are complete. Production financial state remains unchanged.

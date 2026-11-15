@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Facturering instellen",
+    "text": [
+      "Open Credits & billing in het beheermenu of volg de toegangsmelding. Een organisatie-eigenaar of factuurbeheerder kiest de regio, bekijkt het reguliere abonnement en voegt een kaart toe."
+    ]
+  },
+  "seats": {
+    "title": "Plaatsen en uitnodigingen",
+    "text": [
+      "Nieuwe organisaties en organisaties die van gratis naar betaald gaan, krijgen 14 dagen gratis plaatsen voor hun huidige leden. Iemand nieuw uitnodigen beëindigt die periode: alle plaatsen, ook de nieuwe, moeten vóór het verzenden betaald zijn. Bij een betaald abonnement wordt de nieuwe plaats bij het verzenden in rekening gebracht. Verstuur een tegengehouden uitnodiging na betaling opnieuw. Accepteren leidt niet tot een tweede betaling."
+    ]
+  },
+  "credits": {
+    "title": "Vooraf betaald gebruik",
+    "text": [
+      "Koop credits voordat u AI, onderzoek en andere door Nessie betaalde diensten gebruikt. Een opgeslagen kaart en gratis plaatsen bevatten geen credits. Zonder credits begint geen nieuw betaald werk. Credits toevoegen probeert het niet automatisch opnieuw. Telefoonnummers vereisen een apart betaald abonnement. Browsers die op uw eigen account worden gefactureerd en lokale modellen houden hun aparte financiering."
+    ]
+  },
+  "recovery": {
+    "title": "Toegang herstellen",
+    "text": [
+      "Als er actie nodig is, verschijnt bij het aanmelden een melding. Na het sluiten blijft een herinnering onder de bovenbalk staan. Factuurbeheerders zien betalingsgegevens en deadlines; andere leden worden naar hun organisatiebeheerder verwezen. Na de deadline kan niemand in de organisatie Nessie gebruiken totdat de plaatsen betaald zijn. Facturering en afmelden blijven beschikbaar. Betaal, controleer opnieuw en herhaal uw oorspronkelijke actie."
+    ]
+  }
+}

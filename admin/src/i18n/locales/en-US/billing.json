@@ -431,5 +431,31 @@
     "waived": "Waived usage",
     "retained": "Retained team credit history",
     "empty": "No records for this period."
+  },
+  "access": {
+    "memberTitle": "Access to Nessie",
+    "transitionTitle": "14 days of free seats",
+    "renewalTitle": "Seat payment needed",
+    "creditsTitle": "Credits needed",
+    "heldTitle": "Access paused",
+    "unavailableTitle": "Access check failed",
+    "member": "Nessie is unavailable for your organization. Contact your organization administrator to restore access.",
+    "memberUsage": "Some features are unavailable right now. Contact your organization administrator.",
+    "memberGrace": "Contact your organization administrator to keep access to Nessie.",
+    "transition": "Your current members have 14 days of free seats. Inviting someone new ends the free period: you’ll need to pay for every seat, including the new person’s, before the invitation is sent.",
+    "setupRequired": "Register a card for your organization’s plan.",
+    "transitionEnded": "The 14 days of free seats have ended. Pay for your organization’s seats to restore access for everyone.",
+    "renewal": "Your seat renewal payment didn’t go through. Pay it before the deadline to keep access for everyone.",
+    "expired": "The card used for the seat renewal had expired. If you’ve already replaced it, pay the outstanding seat renewal.",
+    "actionRequired": "Your bank needs you to confirm the seat payment.",
+    "held": "Nessie is paused for everyone in your organization until the seat payment is confirmed.",
+    "credits": "AI, research and other services that Nessie pays for need prepaid credits. Browsers billed to your own account and local models aren’t affected.",
+    "unavailable": "We couldn’t check your organization’s access, so Nessie is paused for now. Check again in a moment.",
+    "transitionDeadline": "Free seats end on {{deadline}}. Pay for all seats by then to keep access.",
+    "deadline": "Pay by {{deadline}} to keep access.",
+    "memberDeadline": "Access may stop on {{deadline}}.",
+    "review": "Open Credits and billing",
+    "retry": "Check again",
+    "signOut": "Sign out"
   }
 }

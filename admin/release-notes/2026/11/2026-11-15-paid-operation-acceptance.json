@@ -1,7 +1,0 @@
-{
-  "schema": 1,
-  "title": "Document payment admission checks",
-  "changes": [
-    "Added an engineering audit of unmerged billing work and a manual acceptance script for seats, credits, telephone services and cloud browsers. This documentation does not change billing behavior."
-  ]
-}

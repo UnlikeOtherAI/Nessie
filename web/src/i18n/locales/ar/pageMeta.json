@@ -216,6 +216,11 @@
       "navLabel": "التنزيل",
       "title": "تنزيل Nessie",
       "summary": "تطبيق Nessie لأجهزة Mac وWindows، وNessie Computer الذي يتيح لوكلائك العمل على حاسوب تختاره."
+    },
+    "billingGuide": {
+      "navLabel": "الرصيد والفوترة",
+      "title": "الرصيد والفوترة",
+      "summary": "أعدّ المدفوعات، وادعُ الأشخاص، واستعد الوصول."
     }
   }
 }

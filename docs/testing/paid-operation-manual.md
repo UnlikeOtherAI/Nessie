@@ -40,7 +40,9 @@ a refusal toast alone does not prove that no cost was incurred.
 
 Expected: paid actions stop before paid access or supplier dispatch, with a
 doorway to existing billing setup or a direction to the billing manager.
-Billing and ordinary reading remain reachable. Missing region, absent tariff
+During the original members' 14-day seat allowance, ordinary reading remains
+reachable. After its deadline, only billing recovery and sign-out remain in the
+product shell. Missing region, absent tariff
 assignment, collection disabled, expired credentials or unavailable authority
 must not silently permit paid work.
 
@@ -48,8 +50,9 @@ must not silently permit paid work.
 
 1. Choose the region. Check UOA's displayed seat price, currency, taxes, initial
    amount and renewal date. Cancel setup; the unpaid tests must still refuse.
-2. Try a declined payment and one requiring authentication. The founder's paid
-   access remains held until collection succeeds.
+2. Try a declined payment and one requiring authentication. Paid consumables
+   and new invitations remain held until collection succeeds. Existing members
+   keep only their unexpired seat allowance or configured renewal grace.
 3. Pay successfully. Match one initial charge to the UOA invoice/subscription.
    Reload and replay completion: no second charge.
 4. Invite someone midway through the paid period. Record precisely when the
@@ -72,6 +75,13 @@ adding a person requires payment for everyone, not just the new person.
    must not also bill those seats.
 8. Test amounts below the provider's minimum charge. Deferred collection is
    not payment up front; a zero-total invoice does not establish funding.
+9. Refund or dispute the additional-seat payment while the base subscription
+   remains paid. Verify that the base receipt cannot hide the unpaid extra seat.
+   Reverse the dispute and check recovery from the same payment evidence.
+10. Revoke the inviter's permission before collection and during collection.
+    The first case must make no charge; the second must send no invitation or
+    grant membership. Restore permission and recover through the same supported
+    invitation action without collecting twice.
 
 ## 3. Credits and Ledger
 
@@ -144,8 +154,13 @@ the regular plan. Verify the frozen existing-seat cohort has exactly 14 days,
 with no free consumables. Add a person during that period: all seats must be
 paid before activation. Repeat at the exact expiry boundary and after a
 re-login, duplicate request and team switch; none resets the trial.
+Repeat for an explicit organisation plan and a team plan overriding a free
+organisation plan. Schedule a free-to-paid change for a future month: its first
+membership change must freeze the cohort before adding that new person, even
+if nobody has opened billing since the plan became effective.
 
-Verify an initial dialog and subsequent persistent banner. Employees must see
+Verify an initial dialog and subsequent persistent banner below the screen
+header on desktop and phone, including navigation to payment recovery. Employees must see
 only a neutral contact-admin notice; authorized administrators get the cause
 and permitted action. Use UOA's configured renewal grace, separately from the
 14-day transition. After the seat deadline, test every login and direct API
