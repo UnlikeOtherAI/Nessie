@@ -438,5 +438,19 @@
     "waived": "Consommation exonérée",
     "retained": "Historique conservé des crédits de l’équipe",
     "empty": "Aucun enregistrement pour cette période."
+  },
+  "access": {
+    "title": "L’accès nécessite votre attention",
+    "member": "Contactez l’administration de votre organisation pour rétablir l’accès.",
+    "transition": "Les membres actuels bénéficient de places gratuites pendant 14 jours. L’ajout d’une personne met fin à ce délai et exige le paiement de toutes les places avant l’envoi de l’invitation.",
+    "renewal": "Le renouvellement des places nécessite un paiement. Mettez à jour la facturation avant la fin du délai de régularisation pour conserver l’accès.",
+    "expired": "La carte enregistrée a expiré. Mettez-la à jour et réglez le paiement des places en attente.",
+    "held": "L’accès est suspendu jusqu’à la confirmation du paiement. Ouvrez Crédits et facturation pour le rétablir.",
+    "credits": "L’IA, les sessions de navigateur et les autres consommations financées par la plateforme nécessitent des crédits prépayés. Achetez-les dans Crédits et facturation.",
+    "unavailable": "L’accès n’a pas pu être vérifié. Réessayez.",
+    "deadline": "Date limite : {{deadline}}",
+    "review": "Ouvrir Crédits et facturation",
+    "retry": "Vérifier à nouveau",
+    "signOut": "Se déconnecter"
   }
 }

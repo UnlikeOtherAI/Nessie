@@ -439,5 +439,19 @@
     "waived": "Prominutá spotřeba",
     "retained": "Uchovaná historie týmových kreditů",
     "empty": "Za toto období nejsou žádné záznamy."
+  },
+  "access": {
+    "title": "Přístup vyžaduje pozornost",
+    "member": "Obraťte se na správce organizace, aby přístup obnovil.",
+    "transition": "Stávající členové mají místa zdarma po dobu 14 dnů. Přidáním dalšího člověka tato lhůta končí. Před odesláním pozvánky je nutné zaplatit za místa všech členů.",
+    "renewal": "Obnovení předplatného míst vyžaduje platbu. Upravte fakturaci před koncem lhůty pro nápravu, aby přístup zůstal zachován.",
+    "expired": "Platnost uložené karty vypršela. Aktualizujte ji a dokončete neuhrazenou platbu za místa.",
+    "held": "Přístup je pozastaven do potvrzení platby. Obnovíte jej v části Kredity a fakturace.",
+    "credits": "AI, relace prohlížeče a další spotřební služby hrazené platformou vyžadují předplacené kredity. Zakoupíte je v části Kredity a fakturace.",
+    "unavailable": "Přístup se nepodařilo ověřit. Zkuste to znovu.",
+    "deadline": "Termín: {{deadline}}",
+    "review": "Otevřít Kredity a fakturaci",
+    "retry": "Znovu ověřit",
+    "signOut": "Odhlásit se"
   }
 }

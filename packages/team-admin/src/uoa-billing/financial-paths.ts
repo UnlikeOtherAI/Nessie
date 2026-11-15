@@ -3,6 +3,7 @@ import { UoaBillingError } from './errors.js'
 // An organisation financial actor can never authorize content, entitlement,
 // SMS/Voice, machine grants or native execution-budget registration.
 const paths = new Set([
+  '/billing/v1/organisation/access',
   '/billing/v1/organisation/capabilities', '/billing/v1/organisation/overview', '/billing/v1/organisation/region',
   '/billing/v1/credits/top-up-checkout', '/billing/v1/credits/auto-top-up/setup',
   '/billing/v1/credits/auto-top-up/update', '/billing/v1/credits/auto-top-up/disable',

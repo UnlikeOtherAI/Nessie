@@ -34,7 +34,7 @@ const Funding = ({ data }: { data: BillingOrganisationFundingV1 }) => {
   </section>
 }
 
-export const UoaOrganisationBillingOverview = ({ onboardingCurrency }: { onboardingCurrency?: string | null }) => {
+export const UoaOrganisationBillingOverview = () => {
   const { t, i18n } = useTranslation('billing')
   const overview = useUoaOrganisationBilling()
   const data = overview.data
@@ -95,8 +95,7 @@ export const UoaOrganisationBillingOverview = ({ onboardingCurrency }: { onboard
         {(funding) => <Funding data={funding} />}
       </BillingReadSection>
       <BillingReadSection title={t('statement.yourPlan')} section={data.sections.subscription} {...status}>
-        {(subscription) => <UoaBillingSubscriptionControls subscription={subscription}
-          onboardingCurrency={onboardingCurrency} />}
+        {(subscription) => <UoaBillingSubscriptionControls subscription={subscription} />}
       </BillingReadSection>
       <UoaBillingRecurringAddonsPanel financialScope={data.financial_scope} />
       <BillingReadSection title={t('overview.history')} section={data.sections.history} {...status}>

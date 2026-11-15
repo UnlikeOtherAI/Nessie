@@ -121,7 +121,7 @@ export const BillingPage = () => {
           {regionView?.region && <p className="mb-4 text-sm text-[color:var(--tx2)]" data-testid="billing-region">
             {t('region.title')}: {t(`region.names.${regionView.region}`)} · {regionView.currency}
           </p>}
-          <UoaOrganisationBillingOverview onboardingCurrency={newOrganisation ? regionView?.currency : null} />
+          <UoaOrganisationBillingOverview />
           </> : canReadTeam ? <UoaTeamUsageOverview /> : <div className="grid justify-items-start gap-3">
             <p role="alert">{t('overview.managerOnly')}</p>
             <BillingFundingRequest primary />

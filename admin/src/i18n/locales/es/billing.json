@@ -438,5 +438,19 @@
     "waived": "Consumo exonerado",
     "retained": "Historial conservado de créditos del equipo",
     "empty": "No hay registros para este período."
+  },
+  "access": {
+    "title": "El acceso requiere atención",
+    "member": "Contacta con la administración de tu organización para restablecer el acceso.",
+    "transition": "Los miembros actuales tienen plazas gratuitas durante 14 días. Añadir a otra persona termina este plazo y exige pagar todas las plazas antes de enviar la invitación.",
+    "renewal": "La renovación de las plazas requiere un pago. Actualiza la facturación antes de que termine el plazo de subsanación para conservar el acceso.",
+    "expired": "La tarjeta guardada ha caducado. Actualízala y completa el pago pendiente de las plazas.",
+    "held": "El acceso está pausado hasta que se confirme el pago. Abre Créditos y facturación para restablecerlo.",
+    "credits": "La IA, las sesiones de navegador y otros consumos financiados por la plataforma requieren créditos prepagados. Cómpralos en Créditos y facturación.",
+    "unavailable": "No se pudo comprobar el acceso. Inténtalo de nuevo.",
+    "deadline": "Fecha límite: {{deadline}}",
+    "review": "Abrir Créditos y facturación",
+    "retry": "Comprobar de nuevo",
+    "signOut": "Cerrar sesión"
   }
 }

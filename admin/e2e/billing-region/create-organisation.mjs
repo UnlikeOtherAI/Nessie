@@ -57,6 +57,10 @@ try {
         const path = new URL(request.url()).pathname
         const method = request.method()
         const data = (value, status = 200) => route.fulfill({ status, json: { data: value } })
+        if (path === '/api/billing/access' && owner(request)) return data({ schema_version: 1,
+          generated_at: new Date().toISOString(), subject, can_manage_billing: true,
+          access: { allowed: true, status: 'transition', deadline: new Date(Date.now() + 14 * 86400_000).toISOString() },
+          consumables: { available: false }, manager_reason: 'setup_required' })
         if (path === '/api/auth/providers') return data([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
           enabled: true, autoRedirect: false }])
         if (path === '/api/teams/slug-available') return data({ available: true, slug: 'acme-europe' })
@@ -141,6 +145,11 @@ try {
         assert.equal(await europe.isChecked(), true)
         await shot('form')
         await dialog.getByRole('button', { name: 'Create organisation', exact: true }).click()
+        const setup = page.getByRole('dialog', { name: 'Access needs attention' })
+        await setup.waitFor()
+        await setup.getByText(/Your current members have a 14-day seat allowance/).waitFor()
+        await page.keyboard.press('Escape')
+        await setup.waitFor({ state: 'hidden' })
         if (!refused) {
           // The switch remounts the shell under the dialog, so the landing is the flow's own last step.
           await until(() => steps.includes('land'), 'the landing in the new team')
@@ -171,18 +180,10 @@ try {
           assert.deepEqual(steps.slice(-1), ['region EUROPE as the new owner'])
           await shot('set')
         }
-        const setup = page.getByRole('dialog', { name: 'Register a card for your organisation' })
-        await setup.waitFor()
-        await setup.getByText('Each seat costs €2.99 per month, including yours. Stripe will ask for your card to start the subscription.', { exact: true }).waitFor()
-        await setup.getByRole('button', { name: 'Register card with Stripe', exact: true }).click()
-        await setup.getByRole('alert').waitFor()
+        await page.getByTestId('uoa-billing-plan-summary').getByRole('button', { name: 'Change plan', exact: true }).click()
+        await page.getByTestId('uoa-billing-plan-summary').getByRole('alert').waitFor()
         assert.equal(checkoutAttempts, 1)
         await shot('setup-recovery')
-        await page.keyboard.press('Escape')
-        await setup.waitFor({ state: 'hidden' })
-        await page.getByTestId('uoa-billing-plan-summary').getByRole('status')
-          .getByRole('button', { name: 'Register card with Stripe' }).waitFor()
-        assert.equal(checkoutAttempts, 1, 'Closing the notice never retries the purchase')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${refused ? 'refused set lands on Credits and billing' : 'created and set'}`)

@@ -1,3 +1,5 @@
+import { useBillingAccess } from '../facades/billing/access'
+import { BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -150,6 +152,7 @@ export const AdminShellLayout = () => {
 // useAdminShell starts several API queries; mounting it while an expired access
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
+  const billingAccess = useBillingAccess();
   const sectionFeatures = useSectionFeatures();
   const { focusModeEnabled, toggleFocusMode, updating: focusUpdating } = useFocusMode();
   const { t: shellT } = useTranslation('shell');
@@ -408,6 +411,7 @@ const AuthenticatedAdminShellLayout = () => {
                     />
                   )}
 
+                  <BillingAccessNotice query={billingAccess} onLogout={shell.logoutAndRedirect} />
                   <div className="admin-shell">
                     {!mobileLayout && (
                       <SidebarRail
@@ -423,7 +427,7 @@ const AuthenticatedAdminShellLayout = () => {
                       />
                     )}
 
-                    <SiteAgentGlobalRail>{shell.isKnowledgeRoute ? (
+                    <SiteAgentGlobalRail>{billingAccess.blocked && !shell.pathname.startsWith('/admin/billing') ? null : shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
                       contentRegion

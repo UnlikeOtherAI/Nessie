@@ -438,5 +438,19 @@
     "waived": "Erlassener Verbrauch",
     "retained": "Aufbewahrte Team-Credit-Historie",
     "empty": "Keine Einträge für diesen Zeitraum."
+  },
+  "access": {
+    "title": "Zugriff erfordert Aufmerksamkeit",
+    "member": "Wenden Sie sich an die Administration Ihrer Organisation, um den Zugriff wiederherzustellen.",
+    "transition": "Für die bisherigen Mitglieder sind die Plätze 14 Tage kostenlos. Sobald Sie eine weitere Person hinzufügen, endet diese Frist. Alle Plätze müssen bezahlt sein, bevor die Einladung versendet werden kann.",
+    "renewal": "Die Verlängerung der Plätze muss bezahlt werden. Aktualisieren Sie die Abrechnung vor Ablauf der Nachfrist, um den Zugriff zu behalten.",
+    "expired": "Die hinterlegte Karte ist abgelaufen. Aktualisieren Sie sie und schließen Sie die offene Zahlung für die Plätze ab.",
+    "held": "Der Zugriff ist bis zur Zahlungsbestätigung pausiert. Öffnen Sie Guthaben und Abrechnung, um ihn wiederherzustellen.",
+    "credits": "Von der Plattform bezahlte KI, Browsersitzungen und andere Verbrauchsleistungen benötigen vorausbezahltes Guthaben. Kaufen Sie es unter Guthaben und Abrechnung.",
+    "unavailable": "Der Zugriff konnte nicht geprüft werden. Versuchen Sie es erneut.",
+    "deadline": "Frist: {{deadline}}",
+    "review": "Guthaben und Abrechnung öffnen",
+    "retry": "Erneut prüfen",
+    "signOut": "Abmelden"
   }
 }
