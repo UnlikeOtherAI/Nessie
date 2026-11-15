@@ -11,6 +11,7 @@ final class KeyboardAudioOwner {
     private var deadline: TimeInterval = 0
     private var session: KeyboardAudioSession?
     private var timer: Timer?
+    private var nextSweep: TimeInterval = 0
     private var segmentDeadline: TimeInterval?
     private var processingDeadline: TimeInterval?
     private var request: String?
@@ -55,6 +56,8 @@ final class KeyboardAudioOwner {
         try store.audioPhase(id, phase: phase)
     }
     func tick() {
+        // The tick runs five times a second; expired handoffs only need a sweep every few seconds.
+        if uptime() >= nextSweep { nextSweep = uptime() + 5; store.sweep() }
         do {
             guard uptime() < deadline, let id = session?.id,
                   let state = try store.pollAudioSession(id) else { end(); return }

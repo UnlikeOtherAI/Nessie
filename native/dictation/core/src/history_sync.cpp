@@ -49,6 +49,9 @@ extern "C" char *nd_sync(nd_core *c, const char *action, const char *payload) {
                     return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); })
                 || sqlite3_column_int64(q.value, 1) < 0 || text.size() > 65536
                 || (deleted != 0 && deleted != 1) || (deleted && !text.empty())) throw std::runtime_error("request");
+            // History off on this device means nothing new is kept here, from any
+            // device. Deletions still apply so a later re-enable cannot revive them.
+            if (!deleted && setting(c, "history") != "1") { result = copy(output); return; }
             Statement save(c->db, "INSERT INTO transcripts(global_id,created_at,text,deleted) VALUES(?1,?2,?3,?4)"
                 " ON CONFLICT(global_id) DO UPDATE SET text=CASE WHEN excluded.deleted=1 THEN '' ELSE transcripts.text END,"
                 " deleted=max(transcripts.deleted,excluded.deleted) WHERE excluded.deleted>transcripts.deleted");

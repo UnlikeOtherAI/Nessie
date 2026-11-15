@@ -1,6 +1,12 @@
 package expo.modules.nessiephonekeyboard
 
 import android.Manifest
+import android.app.Activity
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -18,15 +24,41 @@ class PhoneKeyboardModule : Module() {
     private val handler = Handler(Looper.getMainLooper())
     private val pairing = PairingTransition()
     private val pairingRequest = 38417
+    private var bondWatcher: BroadcastReceiver? = null
+    private fun endPairing() {
+        pairing.finish()
+        bondWatcher?.let { runCatching { appContext.reactContext?.unregisterReceiver(it) } }
+        bondWatcher = null
+    }
+    /** The computer's bond settling, either way, ends the pairing exception. */
+    private fun watchBond(context: Context) {
+        val watcher = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val state = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.ERROR)
+                val previous = intent.getIntExtra(BluetoothDevice.EXTRA_PREVIOUS_BOND_STATE, BluetoothDevice.ERROR)
+                if (state == BluetoothDevice.BOND_BONDED
+                    || (state == BluetoothDevice.BOND_NONE && previous == BluetoothDevice.BOND_BONDING)) {
+                    handler.post { endPairing() }
+                }
+            }
+        }
+        val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+        if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(watcher, filter, Context.RECEIVER_NOT_EXPORTED)
+        else context.registerReceiver(watcher, filter)
+        bondWatcher = watcher
+    }
     private fun discover() {
         val activity = requireNotNull(appContext.currentActivity)
         check(activity.hasWindowFocus()) { "background" }
         pairing.begin()
-        try { controller().discover(activity, pairingRequest) }
-        catch (error: Exception) { pairing.resume(); throw error }
+        try {
+            controller().discover(activity, pairingRequest)
+            watchBond(requireNotNull(appContext.reactContext))
+        } catch (error: Exception) { endPairing(); throw error }
         val generation = pairing.generation
+        // The discoverable window the prompt asks for is 120 s.
         handler.postDelayed({
-            if (pairing.expire(generation)) shutdown("disconnected")
+            if (pairing.expire(generation)) { endPairing(); shutdown("disconnected") }
         }, 120_000)
     }
     private fun controller(): PhoneKeyboard {
@@ -60,15 +92,10 @@ class PhoneKeyboardModule : Module() {
         AsyncFunction("disconnect") { keyboard?.disconnect() }.runOnQueue(Queues.MAIN)
         AsyncFunction("stop") { keyboard?.stop() }.runOnQueue(Queues.MAIN)
         OnActivityEntersBackground { if (pairing.pause()) shutdown("disconnected") }
-        OnActivityEntersForeground { pairing.resume() }
         OnActivityResult { _, result ->
-            if (result.requestCode == pairingRequest) {
-                val generation = pairing.generation
-                handler.postDelayed({
-                    if (pairing.expire(generation)) shutdown("disconnected")
-                }, 1000)
-            }
+            // Declining discoverability means no bond will follow.
+            if (result.requestCode == pairingRequest && result.resultCode == Activity.RESULT_CANCELED) endPairing()
         }
-        OnDestroy { pairing.resume(); shutdown() }
+        OnDestroy { endPairing(); shutdown() }
     }
 }

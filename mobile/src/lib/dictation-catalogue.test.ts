@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import catalogue from '../../../native/dictation/catalog.json'
-import { bundledMobileModel, mobileModel, selectMobileModel } from './dictation-catalogue'
+import { bundledMobileModel, fitsMemory, mobileModel, selectMobileModel } from './dictation-catalogue'
 
 test('phone selects its qualified format from the same logical model as desktop', () => {
   const selected = selectMobileModel(catalogue)
@@ -22,4 +22,10 @@ test('rejects wrong formats, untrusted URLs, duplicate files and invalid hashes'
   const copy = structuredClone(original)
   copy.files[1] = copy.files[0]
   assert.throws(() => mobileModel(copy))
+})
+
+test('an 8 GB phone qualifies for an 8 GiB minimum and a 6 GB phone does not', () => {
+  // iPhone 15 Pro reports about 7.5 GiB; the Android probe phone reported 5.6 GiB.
+  assert.equal(fitsMemory(7.5 * 2 ** 30, 8 * 2 ** 30), true)
+  assert.equal(fitsMemory(5.6 * 2 ** 30, 8 * 2 ** 30), false)
 })

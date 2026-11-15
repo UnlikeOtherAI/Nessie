@@ -64,7 +64,9 @@ Clearing history removes local text and publishes deletion markers; the adapter
 removes obsolete cloud transcript files. The history screen currently shows
 the newest 200 entries. Older retained entries remain in storage until cleared.
 Microphone audio, model files, notes and the dictionary never enter iCloud.
-Turning retention off stops saving new dictations on that device.
+Turning retention off stops saving new dictations on that device, including
+ones arriving from other devices; deletions from other devices still apply. One
+unreadable or foreign iCloud record is skipped and retried, never a stop to sync.
 
 Apple’s opaque account token is archived and bound atomically to the local
 history store. The adapter compares unarchived tokens with `isEqual:`, as

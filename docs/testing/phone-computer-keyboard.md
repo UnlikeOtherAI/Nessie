@@ -152,9 +152,11 @@ checks ran on its C: SSD, in the task's isolated verification directory.
 ### Discoverability lifecycle
 
 The native module marks only its own system discoverability activity as a bounded
-transition before launching it for a result. Its pause keeps HID registration;
-resume clears that exception, so an ordinary subsequent departure disconnects.
-A missing result/resume expires after 120 seconds; a result without resume gets
-one second to return. Send still requires a focused host activity. The pure
-transition tests cover prompt pause, resume, ordinary departure, abandonment and
-stale result/deadline callbacks. This is not physical pairing acceptance.
+transition before launching it for a result. HID registration survives
+backgrounding from that prompt until the computer's bond settles (bonded, or
+bonding failed) or the 120-second discoverable window ends. Returning to the app
+does not end it, because Android shows its own pairing-confirmation screen after
+the prompt; declining discoverability ends it at once. Afterwards an ordinary
+departure disconnects. Send still requires a focused host activity. The pure
+transition tests cover the prompt pause, finishing, ordinary departure,
+abandonment and stale deadline callbacks. This is not physical pairing acceptance.

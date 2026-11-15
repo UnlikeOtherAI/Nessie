@@ -109,6 +109,8 @@
     self.root = root;
     dispatch_async(dispatch_get_main_queue(), ^{ [self installQuery:root]; });
     BOOL pending = NO;
+    // One unreadable or foreign record must not stop every later import and export.
+    NSUInteger skipped = 0;
     for (NSURL *url in files) {
         if (self.stopped || ![self bindAccount]) return;
         if (![url.URLByDeletingLastPathComponent.path isEqualToString:root.path]) continue;
@@ -120,7 +122,7 @@
             [NSFileManager.defaultManager startDownloadingUbiquitousItemAtURL:url error:nil]; pending = YES; continue;
         }
         NSNumber *size = nil; [url getResourceValue:&size forKey:NSURLFileSizeKey error:nil];
-        if (!size || size.unsignedLongLongValue > 100000) { self.status = @"icloud_error"; return; }
+        if (!size || size.unsignedLongLongValue > 100000) { skipped++; continue; }
         __block NSData *data = nil;
         NSFileCoordinator *coordinator = [[NSFileCoordinator alloc] initWithFilePresenter:nil];
         [coordinator coordinateReadingItemAtURL:url options:0 error:&error byAccessor:^(NSURL *path) {
@@ -129,11 +131,11 @@
         NSDictionary *record = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         if (![record isKindOfClass:NSDictionary.class] || ![record[@"id"] isEqual:url.lastPathComponent.stringByDeletingPathExtension]
             || ([extension isEqual:@"deleted"] != [record[@"deleted"] isEqual:@1])) {
-            self.status = @"icloud_error"; return;
+            skipped++; continue;
         }
         NSString *json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
         char *merged = json ? nd_sync(self.core, "merge", json.UTF8String) : nullptr;
-        if (!merged) { self.status = @"icloud_error"; return; } nd_free(merged);
+        if (!merged) { skipped++; continue; } nd_free(merged);
     }
     if (self.stopped || ![self bindAccount]) return;
     char *json = nd_sync(self.core, "export", "");
@@ -166,6 +168,8 @@
             }
         }
     }
+    // Skipped records are retried next pass; a partial download completes later.
+    if (skipped) NSLog(@"Nessie Dictation: skipped %lu unreadable iCloud history records", (unsigned long)skipped);
     self.status = pending || !self.gathered ? @"icloud_pending" : @"icloud_ready";
 }
 @end

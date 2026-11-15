@@ -1,0 +1,8 @@
+works.nessie.keyboardprobe.device-pngs-0 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/build/generated/res/pngs/debug
+works.nessie.keyboardprobe.device-resValues-1 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/build/generated/res/resValues/debug
+works.nessie.keyboardprobe.device-updated_navigation_xml-2 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/build/generated/updated_navigation_xml/debug
+works.nessie.keyboardprobe.device-packageDebugResources-3 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+works.nessie.keyboardprobe.device-packageDebugResources-4 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+works.nessie.keyboardprobe.device-debug-5 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/build/intermediates/merged_res/debug/mergeDebugResources
+works.nessie.keyboardprobe.device-debug-6 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/debug/res
+works.nessie.keyboardprobe.device-main-7 /Users/dictator/.t3/worktrees/nessie/t3-3799be19-462d850cbcb4351d/mobile/modules/nessie-phone-keyboard/test/device/src/main/res

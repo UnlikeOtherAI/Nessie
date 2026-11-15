@@ -16,6 +16,35 @@ pub struct Entry {
     pub seconds_per30s: Option<f64>,
     pub minimum_memory_bytes: u64,
 }
+/// Catalogue minimums name marketed memory; an "8 GB" machine reports less
+/// usable memory than 8 GiB, so allow the usual shortfall.
+pub fn fits_memory(reported: u64, minimum: u64) -> bool {
+    reported >= minimum / 100 * 85
+}
+/// The same model republished with new bytes keeps its id before the hash.
+fn base(id: &str) -> &str {
+    id.rsplit_once('-')
+        .filter(|(_, hash)| hash.len() == 12 && hash.bytes().all(|b| b.is_ascii_hexdigit()))
+        .map_or(id, |(base, _)| base)
+}
+/// The saved model, its republished file, or the bundled default. A cached feed
+/// that no longer lists the exact saved file must never strand setup.
+pub(crate) fn resolve(catalog: &std::sync::RwLock<Vec<Entry>>, selected: &str) -> Entry {
+    let mut items = catalog.write().unwrap();
+    if let Some(found) = items.iter().find(|e| e.id == selected) {
+        return found.clone();
+    }
+    let wanted = base(selected);
+    if let Some(found) = items.iter().find(|e| base(&e.id) == wanted) {
+        return found.clone();
+    }
+    let fallback = entry(DEFAULT).expect("bundled default model");
+    if let Some(found) = items.iter().find(|e| base(&e.id) == base(DEFAULT)) {
+        return found.clone();
+    }
+    items.push(fallback.clone());
+    fallback
+}
 pub fn entries() -> Vec<Entry> {
     crate::catalog_feed::parse(include_bytes!("../catalog.json")).expect("bundled catalog")
 }
@@ -55,7 +84,7 @@ impl Dictation {
         let recommended = items
             .iter()
             .filter(|e| {
-                e.minimum_memory_bytes <= memory.total_memory()
+                fits_memory(memory.total_memory(), e.minimum_memory_bytes)
                     && !chosen.is_empty()
                     && chosen.iter().all(|code| {
                         e.grades
@@ -69,7 +98,7 @@ impl Dictation {
         Ok(Value::Array(items.iter().map(|e| {
             let progress = inner.downloads.get(&e.id);
             let installed = self.model_directory(e).join("installed").exists();
-            let phase = if e.minimum_memory_bytes > memory.total_memory() { "unsupported" }
+            let phase = if !fits_memory(memory.total_memory(), e.minimum_memory_bytes) { "unsupported" }
                 else { progress.map(|s| s.phase.as_str()).unwrap_or(if installed { "ready" } else { "missing" }) };
             json!({"id":e.id,"languages":e.languages,"grades":e.grades,
                 "speed":e.seconds_per30s.map(|n| if n<=2.0 {"fast"} else if n<=5.0 {"medium"} else {"slow"}),
@@ -101,7 +130,7 @@ impl Dictation {
         let directory = self.model_directory(&item);
         let mut memory = sysinfo::System::new();
         memory.refresh_memory();
-        if memory.total_memory() < item.minimum_memory_bytes {
+        if !fits_memory(memory.total_memory(), item.minimum_memory_bytes) {
             return Err("unsupported".into());
         }
         std::fs::create_dir_all(&directory).map_err(|_| "storage")?;
@@ -189,7 +218,7 @@ impl Dictation {
         let item = self.catalog_entry(id)?;
         let mut memory = sysinfo::System::new();
         memory.refresh_memory();
-        if memory.total_memory() < item.minimum_memory_bytes {
+        if !fits_memory(memory.total_memory(), item.minimum_memory_bytes) {
             return Err("unsupported".into());
         }
         let directory = self.model_directory(&item);
@@ -226,6 +255,9 @@ impl Dictation {
         Ok(json!({}))
     }
     pub fn model_remove(&self, id: &str) -> Result<Value, String> {
+        if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err("note_active".into());
+        }
         let item = self.catalog_entry(id)?;
         let mut engine = self.engine.try_lock().map_err(|_| "busy")?;
         if self.note_active.load(std::sync::atomic::Ordering::SeqCst) {
@@ -255,5 +287,30 @@ impl Dictation {
         }
         inner.downloads.remove(id);
         Ok(json!({}))
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::RwLock;
+    #[test]
+    fn eight_gigabyte_machines_qualify_for_an_eight_gigabyte_minimum() {
+        let minimum = 8 * 1024_u64.pow(3);
+        // An 8 GB iPhone or Windows PC reports roughly 7.3–7.8 GiB of usable memory.
+        assert!(fits_memory(7_600_000_000, minimum));
+        // A 6 GB phone stays out.
+        assert!(!fits_memory(6_000_000_000, minimum));
+    }
+    #[test]
+    fn a_republished_default_replaces_the_saved_file_instead_of_stranding_setup() {
+        let mut republished = entry(DEFAULT).unwrap();
+        republished.id = format!("{}-{}", base(DEFAULT), "abcdef012345");
+        republished.sha256 = "ab".repeat(32);
+        let catalog = RwLock::new(vec![republished.clone()]);
+        assert_eq!(resolve(&catalog, DEFAULT).id, republished.id);
+        // A feed without any version of the default regains the bundled one.
+        let empty = RwLock::new(vec![]);
+        assert_eq!(resolve(&empty, "withdrawn-model-0123456789ab").id, DEFAULT);
+        assert_eq!(empty.read().unwrap().len(), 1);
     }
 }

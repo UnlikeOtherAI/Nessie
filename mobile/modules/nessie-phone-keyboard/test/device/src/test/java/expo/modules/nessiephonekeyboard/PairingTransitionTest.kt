@@ -10,7 +10,7 @@ class PairingTransitionTest {
         state.begin()
         val deadline = state.generation
         assertFalse(state.pause())
-        state.resume()
+        state.finish()
         assertFalse(state.expire(deadline))
         assertTrue(state.pause())
     }

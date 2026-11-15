@@ -25,5 +25,9 @@ int main() {
     sync(c, "merge", tombstone.c_str()); sync(c, "merge", record.c_str());
     history = nd_history(c); assert(std::string(history) == "[]"); nd_free(history);
     assert(!nd_sync(c, "merge", "{}"));
-    nd_close(a); nd_close(b); nd_close(c);
+    // With history off, another device's transcript is not stored here.
+    auto d = nd_open(":memory:", 0); assert(d && nd_set_history(d, 0));
+    sync(d, "merge", record.c_str());
+    history = nd_history(d); assert(std::string(history) == "[]"); nd_free(history);
+    nd_close(a); nd_close(b); nd_close(c); nd_close(d);
 }
