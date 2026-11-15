@@ -14,7 +14,8 @@
   "credits": {
     "title": "Ön ödemeli kullanım",
     "text": [
-      "Nessie’nin ödediği yapay zekâ, araştırma ve diğer hizmetleri kullanmadan önce kredi satın alın. Kayıtlı kart ve ücretsiz koltuklar kredi içermez. Kredi olmadan yeni ücretli iş başlamaz. Kredi eklemek işi otomatik olarak yeniden denemez. Telefon numaraları ayrı ücretli abonelik gerektirir. Kendi hesabınıza faturalandırılan tarayıcılar ve yerel modeller ayrı finansmanlarını korur."
+      "Nessie’nin ödediği yapay zekâ, araştırma ve diğer hizmetleri kullanmadan önce kredi satın alın. Kayıtlı kart ve ücretsiz koltuklar kredi içermez. Kredi olmadan yeni ücretli iş başlamaz. Kredi eklemek işi otomatik olarak yeniden denemez. Telefon numaraları ayrı ücretli abonelik gerektirir. Kendi hesabınıza faturalandırılan tarayıcılar ve yerel modeller ayrı finansmanlarını korur.",
+      "Krediler bittiğinde herkes aynı mesajı görür: kuruluşun tokenları bitti ve bakiye yüklenmesi gerekiyor. Kuruluş sahipleri ve yöneticileri ayrıca faturalandırmaya giden bir düğme görür; diğer herkesten ekip yöneticisiyle iletişime geçmesi istenir."
     ]
   },
   "recovery": {

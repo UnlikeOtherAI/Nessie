@@ -14,7 +14,8 @@
   "credits": {
     "title": "Utilizare preplătită",
     "text": [
-      "Cumpără credite înainte de a folosi AI, cercetare și alte servicii plătite de Nessie. Un card salvat și locurile gratuite nu includ credite. Fără credite nu începe o lucrare nouă cu plată. Adăugarea creditelor nu o reîncearcă automat. Numerele de telefon necesită un abonament plătit separat. Browserele facturate pe contul tău și modelele locale își păstrează finanțarea separată."
+      "Cumpără credite înainte de a folosi AI, cercetare și alte servicii plătite de Nessie. Un card salvat și locurile gratuite nu includ credite. Fără credite nu începe o lucrare nouă cu plată. Adăugarea creditelor nu o reîncearcă automat. Numerele de telefon necesită un abonament plătit separat. Browserele facturate pe contul tău și modelele locale își păstrează finanțarea separată.",
+      "Când creditele se termină, toată lumea vede același mesaj: organizația a rămas fără tokeni și trebuie să reîncarce. Proprietarii și administratorii organizației primesc și un buton către facturare; tuturor celorlalți li se cere să contacteze administratorul echipei lor."
     ]
   },
   "recovery": {

@@ -14,7 +14,8 @@
   "credits": {
     "title": "Penggunaan prabayar",
     "text": [
-      "Beli kredit sebelum memakai AI, riset, dan layanan lain yang dibayar Nessie. Kartu tersimpan dan kursi gratis tidak termasuk kredit. Tanpa kredit, pekerjaan berbayar baru tidak dimulai. Menambah kredit tidak mengulanginya secara otomatis. Nomor telepon memerlukan langganan berbayar terpisah. Browser yang ditagih ke akun Anda sendiri dan model lokal tetap menggunakan pendanaan terpisah."
+      "Beli kredit sebelum memakai AI, riset, dan layanan lain yang dibayar Nessie. Kartu tersimpan dan kursi gratis tidak termasuk kredit. Tanpa kredit, pekerjaan berbayar baru tidak dimulai. Menambah kredit tidak mengulanginya secara otomatis. Nomor telepon memerlukan langganan berbayar terpisah. Browser yang ditagih ke akun Anda sendiri dan model lokal tetap menggunakan pendanaan terpisah.",
+      "Saat kredit habis, semua orang melihat pesan yang sama: token organisasi telah habis dan perlu diisi ulang. Pemilik dan admin organisasi juga mendapatkan tombol ke halaman penagihan; yang lain diminta menghubungi admin tim mereka."
     ]
   },
   "recovery": {

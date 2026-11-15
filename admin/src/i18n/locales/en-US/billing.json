@@ -367,9 +367,9 @@
     "expired": "Expired"
   },
   "recovery": {
-    "creditsExhausted": "There aren’t enough credits for the next reply.",
-    "manage": "Manage credits",
-    "member": "A billing manager can add credits.",
+    "creditsExhausted": "We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.",
+    "manage": "Go to billing",
+    "member": "Please contact your team admin to resolve the issue.",
     "unavailable": "We can’t check billing access right now.",
     "retry": "Try again",
     "back": "Back to your work",
