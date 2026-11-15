@@ -216,6 +216,11 @@
       "navLabel": "Niżżel",
       "title": "Niżżel Nessie",
       "summary": "L-app ta’ Nessie għal Mac u Windows, u Nessie Computer, li jippermetti lill-aġenti tiegħek jaħdmu fuq kompjuter li tagħżel int."
+    },
+    "billingGuide": {
+      "navLabel": "Krediti u kontijiet",
+      "title": "Krediti u kontijiet",
+      "summary": "Issettja l-ħlasijiet, stieden lin-nies u rrestawra l-aċċess."
     }
   }
 }

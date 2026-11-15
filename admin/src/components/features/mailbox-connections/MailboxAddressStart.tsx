@@ -47,11 +47,13 @@ const ProviderRow = ({
   icon,
   label,
   onClick,
+  pending = false,
   unavailable = false,
 }: {
   icon: string
   label: string
   onClick: () => void
+  pending?: boolean
   unavailable?: boolean
 }) => {
   const { t } = useTranslation('mailConnections')
@@ -62,7 +64,7 @@ const ProviderRow = ({
       'last:border-b-0',
       unavailable ? 'cursor-not-allowed opacity-60' : '',
     ].join(' ')}
-    disabled={unavailable}
+    disabled={unavailable || pending}
     onClick={onClick}
     type="button"
   >
@@ -161,6 +163,7 @@ export const MailboxAddressStart = ({
         icon="google"
         label="Google"
         onClick={() => onProvider('google')}
+        pending={pending}
         unavailable={providerAvailability.google === false}
       />
       <ProviderRow

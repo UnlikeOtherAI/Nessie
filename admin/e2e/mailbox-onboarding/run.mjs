@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 import { createOnboardingFixtures, verdicts } from './fixtures.mjs'
+import { checkGoogleOnboarding } from './google.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -98,6 +99,12 @@ const run = async () => {
   }
 
   try {
+    await checkGoogleOnboarding({ adminUrl, check, newPage, shot })
+    if (process.argv.includes('--google')) {
+      if (failures.length) throw new Error(failures.join('\n'))
+      process.stdout.write('\nGoogle email onboarding passed.\n')
+      return
+    }
     await check('an undiscoverable domain asks for a password, not a form', async () => {
       const fixture = createOnboardingFixtures()
       fixture.scriptConnects([verdicts.ok])

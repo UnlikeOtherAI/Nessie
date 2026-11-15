@@ -1,0 +1,26 @@
+{
+  "setup": {
+    "title": "Menyiapkan penagihan",
+    "text": [
+      "Buka Credits & billing di menu admin atau ikuti pemberitahuan akses. Pemilik organisasi atau pengelola penagihan memilih wilayah, meninjau paket reguler, dan menambahkan kartu."
+    ]
+  },
+  "seats": {
+    "title": "Kursi dan undangan",
+    "text": [
+      "Organisasi baru dan yang beralih dari gratis ke berbayar mendapat kursi gratis selama 14 hari untuk anggota saat ini. Mengundang orang baru mengakhiri periode tersebut: semua kursi, termasuk yang baru, harus dibayar sebelum undangan dikirim. Pada paket berbayar, kursi baru ditagih saat undangan dikirim. Setelah membayar undangan yang ditahan, kirim ulang. Penerimaan undangan tidak dikenai biaya lagi."
+    ]
+  },
+  "credits": {
+    "title": "Penggunaan prabayar",
+    "text": [
+      "Beli kredit sebelum memakai AI, riset, dan layanan lain yang dibayar Nessie. Kartu tersimpan dan kursi gratis tidak termasuk kredit. Tanpa kredit, pekerjaan berbayar baru tidak dimulai. Menambah kredit tidak mengulanginya secara otomatis. Nomor telepon memerlukan langganan berbayar terpisah. Browser yang ditagih ke akun Anda sendiri dan model lokal tetap menggunakan pendanaan terpisah."
+    ]
+  },
+  "recovery": {
+    "title": "Memulihkan akses",
+    "text": [
+      "Saat tindakan diperlukan, pemberitahuan muncul ketika masuk. Setelah ditutup, pengingat tetap ada di bawah bilah atas. Pengelola penagihan melihat rincian pembayaran dan tenggat; anggota lain diminta menghubungi administrator organisasi. Setelah tenggat, tak seorang pun di organisasi dapat memakai Nessie sampai kursi dibayar. Penagihan dan keluar tetap tersedia. Selesaikan pembayaran, periksa lagi, lalu ulangi tindakan awal."
+    ]
+  }
+}

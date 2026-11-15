@@ -380,6 +380,11 @@ export const createSidebarMenuFixtures = ({
     if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     if (path === '/api/voice/capability') return { available: false }
     if (path === '/api/announcements/banner') return null
+    if (path === '/api/billing/access') return {
+      schema_version: 1, generated_at: new Date().toISOString(),
+      subject: { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user },
+      can_manage_billing: false, access: { allowed: true, status: 'paid', deadline: null }, consumables: { available: true },
+    }
     if (path === '/api/billing/capability') {
       return {
         canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,

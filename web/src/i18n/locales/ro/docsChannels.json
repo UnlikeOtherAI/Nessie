@@ -60,7 +60,8 @@
       "La <strong>Citește e-mailurile primite ca</strong>, alegeți pe cineva care rămâne în echipă; Nessie citește cutia poștală cu accesul acelei persoane."
     ],
     "after": [
-      "La e-mail, un agent pregătește răspunsurile, iar o persoană apasă mereu Trimite."
+      "La e-mail, un agent pregătește răspunsurile, iar o persoană apasă mereu Trimite.",
+      "În dialogul de conectare a e-mailului, alege Google pentru a deschide autentificarea Google fără a introduce o adresă. Pentru Gmail sau o adresă Google Workspace detectată, Continuă deschide și autentificarea Google."
     ]
   },
   "sms": {

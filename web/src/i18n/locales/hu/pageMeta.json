@@ -216,6 +216,11 @@
       "navLabel": "Letöltés",
       "title": "Nessie letöltése",
       "summary": "A Nessie alkalmazás Mac és Windows rendszerre, valamint a Nessie Computer, amellyel ügynökei a kiválasztott számítógépen dolgozhatnak."
+    },
+    "billingGuide": {
+      "navLabel": "Kreditek és számlázás",
+      "title": "Kreditek és számlázás",
+      "summary": "Állítsa be a fizetést, hívjon meg embereket és állítsa helyre a hozzáférést."
     }
   }
 }
