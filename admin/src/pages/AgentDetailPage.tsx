@@ -106,10 +106,6 @@ export const NewAgentPage = () => {
   if (createdAgent) return (
     <div className="flex h-full min-h-0 flex-col" data-testid="created-agent-conversation">
       <ScreenHeader
-        actions={conversationFailed ? [{
-          id: 'open-created-conversation', label: pageT('header.openConversation'), primary: true,
-          onSelect: () => openCreatedConversation(createdAgent), disabled: conversation.isPending,
-        }] : []}
         backLabel={pageT('create.back')}
         flowOwnsBack
         leading={<AgentAvatar agent={createdAgent} size="lg" token={token} />}
@@ -118,7 +114,15 @@ export const NewAgentPage = () => {
       />
       <PageBody>
         {conversationFailed
-          ? <Notice role="alert" tone="danger">{pageT('create.conversationFailed', { name: createdAgent.name })}</Notice>
+          ? <div className="space-y-3">
+            <Notice role="alert" tone="warning">{pageT('create.conversationFailed', {
+              name: createdAgent.name, action: pageT('header.openConversation'),
+            })}</Notice>
+            <button className="admin-button admin-button-primary" disabled={conversation.isPending}
+              onClick={() => openCreatedConversation(createdAgent)} type="button">
+              {pageT('header.openConversation')}
+            </button>
+          </div>
           : <p role="status">{pageT('create.openingConversation', { name: createdAgent.name })}</p>}
       </PageBody>
     </div>
