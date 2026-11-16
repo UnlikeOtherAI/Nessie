@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
       "where": "Avaa <strong>Apps</strong>, etsi <strong>Verified by Nessie</strong> -hylly ja valitse <strong>Odoo</strong>. Tarkista tiedot, valitse ketkä saavat käyttää yhteyttä ja vahvista valitsemalla <strong>Connect Odoo</strong>.",
-      "before": "Käytä Odoo 19:ää tai uudempaa Custom-tilausta, jossa ulkoinen API on käytettävissä. Luo API-avain kohdassa <strong>Preferences → Account Security → New API Key</strong>. Katso <odooApi>Odoon ulkoisen JSON-2 API:n opas</odooApi>. Ota Odoo-sivustosi HTTPS-osoite valmiiksi. Lisää tietokannan nimi vain, jos palvelimesi sitä tarvitsee.",
+      "before": "Käytä Odoo 19:ää tai uudempaa versiota, jossa on ulkoisen API:n käyttöoikeus. Odoo Online edellyttää Custom-tilausta. Luo API-avain kohdassa <strong>Preferences → Account Security → New API Key</strong>. Katso <odooApi>Odoon ulkoisen JSON-2 API:n opas</odooApi>. Ota Odoo-sivustosi HTTPS-osoite valmiiksi. Lisää tietokannan nimi vain, jos palvelimesi sitä tarvitsee.",
       "steps": [
-        "Valitse <strong>Add a key</strong>.",
-        "Anna Odoo-sivustosi HTTPS-osoite, tietokannan nimi tarvittaessa ja API-avain. Yhdistä valitsemalla <strong>Save key</strong>.",
+        "Valitse <strong>Add the key</strong>.",
+        "Valitse projekti- tai kanavayhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi suoritettavissa ajoissa. Anna Odoo-sivuston HTTPS-osoite, tietokannan nimi tarvittaessa ja API-avain. Valitse sitten <strong>Save key</strong>.",
         "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
       ],
       "goodToKnow": "Anna API-avain vain peitettyyn kenttään, älä koskaan keskusteluun. Agentit voivat lukea esimerkiksi yhteystietoja, tuotteita ja myyntitilauksia Odoo-tilin käyttöoikeuksien rajoissa, mutta eivät voi muuttaa Odoo-tietueita. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Avaa <strong>Apps</strong>, etsi <strong>Verified by Nessie</strong> -hylly ja valitse <strong>Google Analytics</strong>. Tarkista tiedot, valitse ketkä saavat käyttää yhteyttä ja vahvista valitsemalla <strong>Connect Google Analytics</strong>.",
       "before": "Kirjaudu Google-tilillä, jolla on lukuoikeus tarvitsemiisi GA4-ominaisuuksiin. Jos kirjautuminen ei ole käytettävissä, pyydä Nessie-ylläpitäjää määrittämään Google Analytics -yhteys.",
       "steps": [
-        "Valitse <strong>Connect Google Analytics</strong>, kirjaudu Googleen ja hyväksy Google Analyticsin lukuoikeus.",
+        "Kirjaudu Googleen ja hyväksy Google Analyticsin lukuoikeus.",
         "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
       ],
-      "goodToKnow": "Yhteys ei voi muuttaa Analytics-asetuksia tai tietoja. Kohdassa <strong>Accounts</strong> voit päivittää käyttöoikeuden tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>."
+      "goodToKnow": "Yhteys ei voi muuttaa Analytics-asetuksia tai tietoja. Kohdassa <strong>Accounts</strong> voit päivittää käyttöoikeuden tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>. Projekti- tai kanavayhteys ei jaa Google-kirjautumistasi. Jokaisen, jonka ajoissa yhteyttä käytetään, on yhdistettävä oma Google-tilinsä."
     }
   }
 }

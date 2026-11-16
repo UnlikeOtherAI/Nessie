@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Anslut ett Odoo-konto så att en agent kan läsa poster som kontakter, produkter och försäljningsorder. Anslutningen är skrivskyddad och åtkomsten följer Odoo-kontots behörigheter.",
       "where": "Öppna <strong>Apps</strong>, hitta hyllan <strong>Verified by Nessie</strong> och välj <strong>Odoo</strong>. Granska informationen, välj vem som får använda anslutningen och bekräfta <strong>Connect Odoo</strong>.",
-      "before": "Använd Odoo 19 eller senare med en Custom-plan och åtkomst till det externa API:et. Skapa en API-nyckel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos guide till det externa JSON-2-API:et</odooApi>. Ha HTTPS-adressen till din Odoo-webbplats redo. Lägg till databasnamnet bara om servern kräver det.",
+      "before": "Använd Odoo 19 eller senare med åtkomst till det externa API:et. Odoo Online kräver en Custom-plan. Skapa en API-nyckel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos guide till det externa JSON-2-API:et</odooApi>. Ha HTTPS-adressen till din Odoo-webbplats redo. Lägg till databasnamnet bara om servern kräver det.",
       "steps": [
-        "Välj <strong>Add a key</strong>.",
-        "Ange HTTPS-adressen till din Odoo-webbplats, det valfria databasnamnet och API-nyckeln. Välj <strong>Save key</strong> för att ansluta.",
+        "Välj <strong>Add the key</strong>.",
+        "Välj <strong>Shared key</strong> för en projekt- eller kanalanslutning så att agenter med beviljad åtkomst kan använda nyckeln. <strong>Personal key</strong> fungerar bara i körningar för din räkning. Ange HTTPS-adressen till din Odoo-webbplats, eventuellt databasnamn och API-nyckeln. Välj sedan <strong>Save key</strong>.",
         "När Nessie har kontrollerat anslutningen är den klar för målgruppen du valde."
       ],
       "goodToKnow": "Ange API-nyckeln bara i det maskerade fältet, aldrig i en konversation. Agenter kan läsa poster som kontakter, produkter och försäljningsorder enligt Odoo-kontots behörigheter, men inte ändra Odoo-poster. Under <strong>Accounts</strong> kan du ansluta kontot igen, uppdatera eller koppla från det. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Öppna <strong>Apps</strong>, hitta hyllan <strong>Verified by Nessie</strong> och välj <strong>Google Analytics</strong>. Granska informationen, välj vem som får använda anslutningen och bekräfta <strong>Connect Google Analytics</strong>.",
       "before": "Logga in med ett Google-konto som får läsa de GA4-egenskaper du behöver. Om inloggning inte är tillgänglig ber du Nessie-administratören konfigurera Google Analytics-anslutningen.",
       "steps": [
-        "Välj <strong>Connect Google Analytics</strong>, logga in på Google och godkänn skrivskyddad åtkomst till Google Analytics.",
+        "Logga in på Google och godkänn skrivskyddad åtkomst till Google Analytics.",
         "När Nessie har kontrollerat anslutningen är den klar för målgruppen du valde."
       ],
-      "goodToKnow": "Anslutningen kan inte ändra Analytics-inställningar eller data. Under <strong>Accounts</strong> kan du uppdatera åtkomsten eller koppla från. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>."
+      "goodToKnow": "Anslutningen kan inte ändra Analytics-inställningar eller data. Under <strong>Accounts</strong> kan du uppdatera åtkomsten eller koppla från. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>. En projekt- eller kanalanslutning delar inte din Google-inloggning. Varje person vars körningar använder den måste ansluta sitt eget Google-konto."
     }
   }
 }

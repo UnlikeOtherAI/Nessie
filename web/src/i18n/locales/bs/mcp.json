@@ -141,10 +141,10 @@
       "heading": "Odoo",
       "purpose": "Povežite Odoo nalog kako bi agent mogao čitati zapise kao što su kontakti, proizvodi i prodajni nalozi. Veza je samo za čitanje, a pristup prati dozvole Odoo naloga.",
       "where": "Otvorite <strong>Apps</strong>, pronađite odjeljak <strong>Verified by Nessie</strong> i izaberite <strong>Odoo</strong>. Pregledajte detalje, izaberite ko može koristiti vezu i potvrdite <strong>Connect Odoo</strong>.",
-      "before": "Koristite Odoo 19 ili noviji uz Custom plan i pristup vanjskom API-ju. Napravite API ključ u <strong>Preferences → Account Security → New API Key</strong>. Pogledajte <odooApi>Odoo vodič za vanjski JSON-2 API</odooApi>. Pripremite HTTPS adresu Odoo stranice. Naziv baze podataka unesite samo ako ga vaš server traži.",
+      "before": "Koristite Odoo 19 ili noviji uz pristup vanjskom API-ju. Za Odoo Online potreban je Custom plan. Napravite API ključ u <strong>Preferences → Account Security → New API Key</strong>. Pogledajte <odooApi>Odoo vodič za vanjski JSON-2 API</odooApi>. Pripremite HTTPS adresu Odoo stranice. Naziv baze podataka unesite samo ako ga vaš server traži.",
       "steps": [
-        "Izaberite <strong>Add a key</strong>.",
-        "Unesite HTTPS adresu Odoo stranice, neobavezni naziv baze podataka i API ključ. Izaberite <strong>Save key</strong> za povezivanje.",
+        "Izaberite <strong>Add the key</strong>.",
+        "Za vezu projekta ili kanala izaberite <strong>Shared key</strong> kako bi je mogli koristiti agenti kojima je dodijeljen pristup. <strong>Personal key</strong> radi samo u pokretanjima u vaše ime. Unesite HTTPS adresu Odoo stranice, opcioni naziv baze podataka i API ključ, pa izaberite <strong>Save key</strong>.",
         "Kada Nessie provjeri vezu, ona je spremna za publiku koju ste odabrali."
       ],
       "goodToKnow": "API ključ unesite samo u maskirano polje, nikada u razgovor. Agenti mogu čitati zapise poput kontakata, proizvoda i prodajnih naloga u skladu s dozvolama Odoo naloga, ali ne mogu mijenjati Odoo zapise. U <strong>Accounts</strong> možete ponovo povezati, osvježiti ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>."
@@ -155,10 +155,10 @@
       "where": "Otvorite <strong>Apps</strong>, pronađite odjeljak <strong>Verified by Nessie</strong> i izaberite <strong>Google Analytics</strong>. Pregledajte detalje, izaberite ko može koristiti vezu i potvrdite <strong>Connect Google Analytics</strong>.",
       "before": "Prijavite se Google nalogom koji može čitati GA4 svojstva koja su vam potrebna. Ako prijava nije dostupna, zamolite Nessie administratora da podesi Google Analytics vezu.",
       "steps": [
-        "Izaberite <strong>Connect Google Analytics</strong>, prijavite se na Google i odobrite pristup Google Analyticsu samo za čitanje.",
+        "Prijavite se na Google i odobrite pristup Google Analyticsu samo za čitanje.",
         "Kada Nessie provjeri vezu, ona je spremna za publiku koju ste odabrali."
       ],
-      "goodToKnow": "Veza ne može mijenjati Analytics postavke ni podatke. U <strong>Accounts</strong> možete osvježiti pristup ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>."
+      "goodToKnow": "Veza ne može mijenjati Analytics postavke ni podatke. U <strong>Accounts</strong> možete osvježiti pristup ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>. Veza projekta ili kanala ne dijeli vašu Google prijavu; svaka osoba čija pokretanja koriste vezu mora povezati vlastiti Google nalog."
     }
   }
 }

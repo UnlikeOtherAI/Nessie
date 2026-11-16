@@ -140,25 +140,25 @@
     "odoo": {
       "heading": "Odoo",
       "purpose": "Verbinden Sie ein Odoo-Konto, damit ein Agent Datensätze wie Kontakte, Produkte und Verkaufsaufträge lesen kann. Die Verbindung ist schreibgeschützt. Der Zugriff richtet sich nach den Berechtigungen des Odoo-Kontos.",
-      "where": "Öffnen Sie <strong>Apps</strong>, suchen Sie den Bereich <strong>Verified by Nessie</strong> und wählen Sie <strong>Odoo</strong>. Prüfen Sie die Details, wählen Sie aus, wer die Verbindung nutzen darf, und bestätigen Sie <strong>Connect Odoo</strong>.",
-      "before": "Verwenden Sie Odoo 19 oder neuer mit einem Custom-Tarif und Zugriff auf die externe API. Erstellen Sie einen API-Schlüssel unter <strong>Preferences → Account Security → New API Key</strong>. Siehe den <odooApi>Odoo-Leitfaden zur externen JSON-2-API</odooApi>. Halten Sie die HTTPS-Adresse Ihrer Odoo-Website bereit. Geben Sie den Datenbanknamen nur an, wenn Ihr Server ihn benötigt.",
+      "where": "Öffnen Sie <strong>Apps</strong>, suchen Sie den Bereich <strong>Von Nessie verifiziert</strong> und wählen Sie <strong>Odoo</strong>. Prüfen Sie die Details, wählen Sie aus, wer die Verbindung nutzen darf, und bestätigen Sie <strong>Odoo verbinden</strong>.",
+      "before": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Für Odoo Online ist ein Custom-Tarif erforderlich. Erstellen Sie einen API-Schlüssel unter <strong>Preferences → Account Security → New API Key</strong>. Siehe den <odooApi>Odoo-Leitfaden zur externen JSON-2-API</odooApi>. Halten Sie die HTTPS-Adresse Ihrer Odoo-Website bereit. Geben Sie den Datenbanknamen nur an, wenn Ihr Server ihn benötigt.",
       "steps": [
-        "Wählen Sie <strong>Add a key</strong>.",
-        "Geben Sie die HTTPS-Adresse Ihrer Odoo-Website, den optionalen Datenbanknamen und den API-Schlüssel ein. Wählen Sie zum Verbinden <strong>Save key</strong>.",
+        "Wählen Sie <strong>Schlüssel hinzufügen</strong>.",
+        "Wählen Sie für eine Projekt- oder Kanalverbindung <strong>Geteilter Schlüssel</strong>, damit Agenten mit Zugriff ihn nutzen können. Ein <strong>Persönlicher Schlüssel</strong> funktioniert nur in Ausführungen in Ihrem Namen. Geben Sie die HTTPS-Adresse Ihrer Odoo-Website, optional den Datenbanknamen und den API-Schlüssel ein. Wählen Sie dann <strong>Schlüssel speichern</strong>.",
         "Sobald Nessie die Verbindung geprüft hat, ist sie für die ausgewählte Zielgruppe bereit."
       ],
-      "goodToKnow": "Geben Sie den API-Schlüssel nur im maskierten Feld ein, niemals in einer Unterhaltung. Agenten können Datensätze wie Kontakte, Produkte und Verkaufsaufträge gemäß den Berechtigungen des Odoo-Kontos lesen, aber keine Odoo-Datensätze ändern. Unter <strong>Accounts</strong> können Sie das Konto erneut verbinden, aktualisieren oder trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agents with access</strong> Zugriff."
+      "goodToKnow": "Geben Sie den API-Schlüssel nur im maskierten Feld ein, niemals in einer Unterhaltung. Agenten können Datensätze wie Kontakte, Produkte und Verkaufsaufträge gemäß den Berechtigungen des Odoo-Kontos lesen, aber keine Odoo-Datensätze ändern. Unter <strong>Verbundene Konten</strong> können Sie das Konto erneut verbinden, aktualisieren oder trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Verbinden Sie Google Analytics 4, damit ein Agent Property-Details, Berichte und Echtzeitaktivitäten lesen kann. Nessie fordert nur Lesezugriff an.",
-      "where": "Öffnen Sie <strong>Apps</strong>, suchen Sie den Bereich <strong>Verified by Nessie</strong> und wählen Sie <strong>Google Analytics</strong>. Prüfen Sie die Details, wählen Sie aus, wer die Verbindung nutzen darf, und bestätigen Sie <strong>Connect Google Analytics</strong>.",
+      "where": "Öffnen Sie <strong>Apps</strong>, suchen Sie den Bereich <strong>Von Nessie verifiziert</strong> und wählen Sie <strong>Google Analytics</strong>. Prüfen Sie die Details, wählen Sie aus, wer die Verbindung nutzen darf, und bestätigen Sie <strong>Google Analytics verbinden</strong>.",
       "before": "Melden Sie sich mit einem Google-Konto an, das die benötigten GA4-Properties lesen darf. Falls die Anmeldung nicht verfügbar ist, bitten Sie Ihre Nessie-Administration, die Google-Analytics-Verbindung einzurichten.",
       "steps": [
-        "Wählen Sie <strong>Connect Google Analytics</strong>, melden Sie sich bei Google an und genehmigen Sie den Lesezugriff auf Google Analytics.",
+        "Melden Sie sich bei Google an und genehmigen Sie den Lesezugriff auf Google Analytics.",
         "Sobald Nessie die Verbindung geprüft hat, ist sie für die ausgewählte Zielgruppe bereit."
       ],
-      "goodToKnow": "Die Verbindung kann Analytics-Einstellungen oder -Daten nicht ändern. Unter <strong>Accounts</strong> können Sie den Zugriff aktualisieren oder die Verbindung trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agents with access</strong> Zugriff."
+      "goodToKnow": "Die Verbindung kann Analytics-Einstellungen oder -Daten nicht ändern. Unter <strong>Verbundene Konten</strong> können Sie den Zugriff aktualisieren oder die Verbindung trennen. Eine persönliche Verbindung steht Agenten in Ihren Ausführungen zur Verfügung, sofern der Zugriff nicht verweigert wurde. Für eine Projekt- oder Kanalverbindung gewähren Sie den einzelnen Agenten unter <strong>Agenten mit Zugriff</strong> Zugriff. Bei einer Projekt- oder Kanalverbindung wird Ihre Google-Anmeldung nicht geteilt. Jede Person, deren Ausführungen sie nutzen, muss ihr eigenes Google-Konto verbinden."
     }
   }
 }

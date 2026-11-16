@@ -141,13 +141,13 @@
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
       "where": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> の棚から <strong>Odoo</strong> を選びます。詳細を確認し、接続を使える人を選んでから <strong>Connect Odoo</strong> を確定します。",
-      "before": "外部 API を利用できる Custom プランで Odoo 19 以降を使用してください。<strong>Preferences → Account Security → New API Key</strong> から API キーを作成します。<odooApi>Odoo 外部 JSON-2 API ガイド</odooApi>も参照してください。Odoo サイトの HTTPS アドレスを用意します。データベース名はサーバーが必要とする場合のみ追加してください。",
+      "before": "外部 API にアクセスできる Odoo 19 以降を使用してください。Odoo Online では Custom プランが必要です。<strong>Preferences → Account Security → New API Key</strong> から API キーを作成します。<odooApi>Odoo 外部 JSON-2 API ガイド</odooApi>も参照してください。Odoo サイトの HTTPS アドレスを用意します。データベース名はサーバーが必要とする場合のみ追加してください。",
       "steps": [
-        "<strong>Add a key</strong> を選びます。",
-        "Odoo サイトの HTTPS アドレス、必要に応じてデータベース名、API キーを入力します。接続するには <strong>Save key</strong> を選びます。",
+        "<strong>Add the key</strong> を選びます。",
+        "プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。Odoo サイトの HTTPS アドレス、必要に応じてデータベース名、API キーを入力し、<strong>Save key</strong> を選びます。",
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
-      "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。エージェントは Odoo アカウントの権限に従って連絡先、商品、販売注文などを読み取れますが、レコードを変更できません。<strong>Accounts</strong> で再接続、更新、切断できます。 個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
+      "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。エージェントは Odoo アカウントの権限に従って連絡先、商品、販売注文などを読み取れますが、レコードを変更できません。<strong>Accounts</strong> で再接続、更新、切断できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
@@ -155,10 +155,10 @@
       "where": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> の棚から <strong>Google Analytics</strong> を選びます。詳細を確認し、接続を使える人を選んでから <strong>Connect Google Analytics</strong> を確定します。",
       "before": "必要な GA4 プロパティを読み取れる Google アカウントでサインインしてください。サインインできない場合は、Nessie 管理者に Google Analytics 接続の設定を依頼してください。",
       "steps": [
-        "<strong>Connect Google Analytics</strong> を選び、Google にサインインして Google Analytics の読み取り専用アクセスを許可します。",
+        "Google にサインインして、Google Analytics の読み取り専用アクセスを許可します。",
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
-      "goodToKnow": "接続から Analytics の設定やデータを変更することはできません。<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。 個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
+      "goodToKnow": "接続から Analytics の設定やデータを変更することはできません。<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。プロジェクトまたはチャンネル接続で Google のサインイン情報が共有されることはありません。接続を実行で使う各ユーザーが、自分の Google アカウントを接続する必要があります。"
     }
   }
 }
