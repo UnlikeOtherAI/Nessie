@@ -13,27 +13,26 @@ import {
   NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 } from '@nessie/runtime'
+import { CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID } from '@nessie/schemas'
 
 import type { RunContext } from './types.js'
-import { blocksPrivateMcpDestination } from '../mcp-private-destination.js'
+import { blocksPrivateMcpDestination, privateSourcesAuthoredBy } from '../mcp-private-destination.js'
 import { commonBrowserWrites } from '../browser-control-actions.js'
 
 // These durable surfaces have no disclosure basis or original-author grant
 // protocol. Chat delivery and handoff implement their own destination-aware
-// handling, so they are deliberately absent.
+// handling, so they are deliberately absent. `kb_publish_request` is absent
+// because its handler already declines a run with private sources: it returns
+// the draft's review link and copies no title or reason into an approval.
 const UNSCOPED_CONTENT_SINKS = new Set([
-  'kb_comment_add',
-  'kb_comment_reply',
-  'kb_note_add',
-  'kb_publish_request',
+  // Mail is approved on a card pinned to the mailbox's steward, who may be
+  // somebody else, before the exact-request permit could judge it.
   EMAIL_SEND_TOOL_ID,
   'mailbox_send',
   // A reply to a customer leaves the workspace for a stranger's inbox.
   CLIENTS_REPLY_TOOL_ID,
   // A public reply is read by everyone who can see the post.
   SOCIAL_COMMENT_REPLY_TOOL_ID,
-  'ticket_create',
-  'ticket_update',
   'workflow_create',
   'workflow_update',
   // A newsletter is the whole team's to read, and once a person sends it, its list's.
@@ -42,6 +41,42 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   NEWSLETTER_CONTENT_SET_TOOL_ID,
   NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
 ])
+
+/**
+ * Basis-free writes into a wider audience that the person asking may make from
+ * their own words: the gate lets them through only while
+ * {@link requesterOwnsPrivateSources} holds, and the exact-request permit
+ * (`crm-write-disclosure.ts`) then needs the model to judge that their raw
+ * message asked for exactly this call. Without that permit each stays refused.
+ */
+const OWN_WORDS_EXPORT_TOOLS: ReadonlySet<string> = new Set([
+  'kb_comment_add', 'kb_comment_reply', 'kb_note_add', 'ticket_create', 'ticket_update',
+  // An Outbox item is read by every grantee of its channel and, once sent, by a customer.
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID,
+])
+const CLIENT_TASK_WRITES = ['create', 'reschedule', 'complete', 'cancel']
+
+export const ownWordsExportTool = (toolName: string, args: Record<string, unknown> = {}): boolean =>
+  OWN_WORDS_EXPORT_TOOLS.has(toolName)
+  || (toolName === 'clients_tasks' && CLIENT_TASK_WRITES.includes(String(args['action'])))
+
+/**
+ * The one "own words" predicate: the run read private conversation, every
+ * private source was written by this person, none has an unknown author, and
+ * this person's own live turn is open on the run (`openRunRequestedReads`:
+ * an interactive user actor who is the disclosure viewer, not a delegation).
+ * A Restart or Continue pressed by somebody else opens the presser's turn, whose
+ * authorship of the sources then fails; the turn itself is bound again by the
+ * exact-request permit, which checks the run's trigger message.
+ */
+export const requesterOwnsPrivateSources = (
+  context: Pick<RunContext, 'consumedSources'>, requesterUserId: string | null | undefined,
+): boolean => {
+  const sources = context.consumedSources.privateConversationSources()
+  return Boolean(requesterUserId) && sources.length > 0
+    && context.consumedSources.requester()?.userId === requesterUserId
+    && privateSourcesAuthoredBy(sources, requesterUserId)
+}
 
 // A private source can be placed in a URL or typed into an external page.
 const BROWSER_WRITE_TOOL_IDS = new Set([
@@ -72,7 +107,7 @@ const blocksPrivateBrowserWrite = (
   const sources = context.consumedSources.privateConversationSources()
   if (sources.length === 0) return false
   const ownerUserId = target?.kind === 'team' ? null : target?.ownerUserId ?? null
-  return ownerUserId === null || !sources.every((source) => source.sourceAuthorUserId === ownerUserId)
+  return !privateSourcesAuthoredBy(sources, ownerUserId)
 }
 
 // A `safe` builtin only reads (`project_list` among the operator verbs).
@@ -95,8 +130,7 @@ const blocksOperatorWrite = (context: RunContext, toolName: string, requesterUse
   if (SAFE_BUILTIN_TOOL_IDS.has(toolName)) return false
   const directTrigger = DIRECT_TRIGGER_WRITES.has(toolName) && Boolean(context.channel.dmKey)
   if ((!REQUESTER_OWNED_OPERATOR_WRITES.has(toolName) && !directTrigger) || !requesterUserId) return true
-  return !context.consumedSources.privateConversationSources()
-    .every((source) => source.sourceAuthorUserId === requesterUserId)
+  return !privateSourcesAuthoredBy(context.consumedSources.privateConversationSources(), requesterUserId)
 }
 
 /**
@@ -129,6 +163,12 @@ export const blocksPrivateConversationWrite = (input: {
   args?: Record<string, unknown>
   /** The session a browser write targets (`browserWriteTarget`). */
   browserTarget?: { kind: 'personal' | 'team' | 'private'; ownerUserId: string | null } | null
+  /**
+   * The external call is managed DeepWater. Its brief and report keep the
+   * run's sources and private lineage (docs/standards/deepwater.md), so it is
+   * the live requester's own destination while they wrote every private source.
+   */
+  managedResearch?: boolean
 }): boolean =>
   isBrowserWriteTool(input.toolName, input.args)
     ? blocksPrivateBrowserWrite(input.context, input.browserTarget ?? null)
@@ -136,10 +176,13 @@ export const blocksPrivateConversationWrite = (input: {
   && input.context.agent.agentKind === 'shared'
   && (
       (input.isExternal && blocksPrivateMcpDestination({ agentKind: input.context.agent.agentKind,
-        consumedSources: input.context.consumedSources, ownerUserId: input.personalMcpOwnerUserId }))
+        consumedSources: input.context.consumedSources,
+        ownerUserId: input.managedResearch === true
+          ? (requesterOwnsPrivateSources(input.context, input.requesterUserId) ? input.requesterUserId : null)
+          : input.personalMcpOwnerUserId }))
     || UNSCOPED_CONTENT_SINKS.has(input.toolName)
-    || (input.toolName === 'clients_tasks'
-      && ['create', 'reschedule', 'complete', 'cancel'].includes(String(input.args?.['action'])))
+    || (ownWordsExportTool(input.toolName, input.args)
+      && !requesterOwnsPrivateSources(input.context, input.requesterUserId))
     || (input.operatorVerb === true
       && blocksOperatorWrite(input.context, input.toolName, input.requesterUserId ?? null))
   )

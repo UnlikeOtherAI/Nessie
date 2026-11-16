@@ -861,6 +861,11 @@ Facts not restated there:
   which, like a personal browser session, takes only the asker's own private
   words (`blocksOperatorWrite`;
   [Create projects](personal-assistant-tools.md#create-projects-project_creator)).
+- A person alone with a shared agent may export their own private words where
+  the destination keeps the basis, reaches only them, or their exact request
+  is judged and permitted (`requesterOwnsPrivateSources`, the exact-request
+  permit, the DM arm for Clients records and the `schedule_task` room rule):
+  [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
 - **A password entered through a secure-entry card is never a source and
   never reaches a model.** It is not something a run read, so it feeds no
   disclosure sink and stamps no basis; it is held out of every run's context
