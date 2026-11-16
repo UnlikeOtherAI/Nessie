@@ -190,8 +190,11 @@ dbTest('the Agent Store tools search, read and hire as the live person, and refu
     const itemRead = await executeBuiltinTool('agent_store_read', { itemId: identityItem.id, slug: store.slug }, context)
     assert.match(itemRead.output, /You answer refund questions\./)
 
-    for (const tool of ['agent_store_read', 'agent_store_hire'] as const) {
-      const hidden = await executeBuiltinTool(tool, { slug: store.hiddenSlug, worksFor: 'me' }, context)
+    for (const [tool, args] of [
+      ['agent_store_read', { slug: store.hiddenSlug }],
+      ['agent_store_hire', { slug: store.hiddenSlug, worksFor: 'me' }],
+    ] as const) {
+      const hidden = await executeBuiltinTool(tool, { ...args }, context)
       assert.equal(hidden.success, false, `${tool} answers an invisible listing as missing`)
       assert.match(hidden.output, /Listing not found/)
     }
