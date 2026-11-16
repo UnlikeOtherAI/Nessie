@@ -143,5 +143,7 @@ since needs a second, later copy.
 - Note the source's stated terms of use in the Sales brief.
 - A register tells you a business exists, not that it is a good prospect.
   Score it with your own fields.
+- An activity code can describe a different trade from the one its name
+  suggests. Read fifty names under a code before you use it.
 - Registers lag. Check a sample against the live web before you write to
   anyone on the strength of a record.

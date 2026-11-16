@@ -7,8 +7,10 @@ This page sets up the review and says what it must produce.
 ## Set it up once
 
 On the day the first test starts, create a recurring `schedule_task` for the
-same hour each week. Its instructions name the documents to read: the Sales
-plan, the Test log and What we have learned. Offer the owners twice a week
+same hour each week, or sooner when the owners ask for it. Its instructions
+name the documents to read: the Sales plan, the Test log and What we have
+learned. Before any test has run, the report says what is ready, what
+waits on whom, and when the first result is due. Offer the owners twice a week
 while a new test is running or the volume is high. Tell them the day, and
 that five lines will follow each review.
 

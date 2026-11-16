@@ -71,6 +71,12 @@ live web.
 
 ## The message
 
+Every sentence in a prepared message is something you checked for this
+recipient, or something the business says about itself in public. What the
+recipient suffers, pays or wants is your guess: ask it as a question or
+leave it out. Before you save a message, read each sentence and name its
+source in `evidence`.
+
 Open with the reason. Say in one sentence what the business does, in the
 buyer's words. Ask for one small step. Sign with a real person's name. Say how
 to stop further messages. Write in the recipient's language. Keep it as short

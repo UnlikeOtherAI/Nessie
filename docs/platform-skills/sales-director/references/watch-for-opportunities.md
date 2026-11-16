@@ -50,6 +50,19 @@ send those to a mailbox you watch. List the sources you cannot read and tell
 the owners, so nobody believes the watch covers them. Report a failure as it
 happened ("the page did not load"), not as a guess at the cause.
 
+Answering is not enough. Prove that you can read a whole day: take
+yesterday, count the notices the source published, and check that your
+reads reached all of them. A response is cut after about twelve thousand
+characters, and one notice can fill it. When you cannot reach a full day,
+the watch is not live on that source. Say so, and use the route that works:
+the source's own search with your terms, or its email alerts into a mailbox
+that wakes you. Tell the owners the watch is running only after one full
+day has been read.
+
+A grant call is watched the same way as a tender. Note that a grant pays
+the business as a partner in a project: it is not an order from a customer,
+so ask the owners whether it counts towards their goal.
+
 ## 4. Schedule it
 
 Create a recurring `schedule_task` whose instructions name the watch
