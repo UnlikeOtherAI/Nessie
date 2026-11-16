@@ -43,9 +43,18 @@ databaseTest('one attention read answers the mailbox, stopped schedules and fail
   await trigger('Weekly report', 'active')
   for (const outcome of ['failed', 'failed', 'completed'] as const) {
     const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: failing.id } })
-    await prisma.run.create({ data: { agentId, finishedAt: new Date(), status: outcome, threadId: thread.id,
-      triggerDeliveryId: delivery.id } })
+    const run = await prisma.run.create({ data: { agentId, finishedAt: new Date(), status: outcome,
+      threadId: thread.id, triggerDeliveryId: delivery.id } })
+    // A failure is reported by its task's run.failed event, as the worker writes it.
+    const task = await prisma.task.create({ data: { organizationId: h.ids.organizationId, agentId,
+      runId: run.id, title: 'Morning sweep' } })
+    if (outcome === 'failed') {
+      await prisma.taskEvent.create({ data: { taskId: task.id, eventType: 'run.failed',
+        payload: { message: 'The sweep timed out.' } } })
+    }
   }
+  // The mailbox is read by a member of the agent's team.
+  await prisma.teamMember.create({ data: { teamId: h.ids.team, userId: h.ids.users.admin } })
   await prisma.agentMailbox.create({ data: { organizationId: h.ids.organizationId, agentId, teamId: h.ids.team,
     channelId: h.ids.channel, address: `${randomUUID()}@example.test`, status: 'suspended',
     statusReason: 'too many bounced messages' } })
