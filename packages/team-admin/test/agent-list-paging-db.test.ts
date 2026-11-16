@@ -94,6 +94,11 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
     // Plan measurements change global planner/index state, so they are local-only
     // and opt in explicitly on the tranche's isolated throwaway database.
     if (process.env.NESSIE_AGENT_LIST_EXPLAIN === '1') {
+      const indexes = ['agents_list_name_idx', 'agents_list_team_idx', 'agents_list_name_trgm_idx',
+        'agents_list_role_trgm_idx', 'channels_list_visibility_idx']
+      // Model CREATE INDEX over the seeded data, as the migration would do;
+      // immediate inserts into an empty GIN index otherwise fill its pending list.
+      for (const name of indexes) await prisma.$executeRawUnsafe(`REINDEX INDEX ${name}`)
       await prisma.$executeRawUnsafe('ANALYZE agents')
       for (const q of [undefined, 'Needle']) {
         await flush(); statements.length = 0
@@ -122,8 +127,7 @@ databaseTest('SQL pages preserve entitlement, literal search and insertion-safe 
         await prisma.$transaction(tx => explain(tx, 'after'), { timeout: 60_000 })
         const rollback = new Error('rollback measurement indexes')
         await assert.rejects(prisma.$transaction(async tx => {
-          for (const name of ['agents_list_name_idx', 'agents_list_team_idx', 'agents_list_name_trgm_idx',
-            'agents_list_role_trgm_idx', 'channels_list_visibility_idx']) {
+          for (const name of indexes) {
             await tx.$executeRawUnsafe(`DROP INDEX ${name}`)
           }
           await explain(tx, 'before indexes')
