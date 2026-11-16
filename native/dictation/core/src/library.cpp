@@ -150,7 +150,7 @@ std::string apply_dictionary(nd_core *c, const std::string &input) {
             output += entry.second; i = end; found = true; break;
         }
         if (!found) output += input[i++];
-        if (output.size() > 65536) throw std::runtime_error("transcription");
+        if (output.size() > ND_TRANSCRIPT_BYTES) throw std::runtime_error("transcription");
     }
     return output;
 }
@@ -158,7 +158,7 @@ std::string apply_dictionary(nd_core *c, const std::string &input) {
 extern "C" char *nd_dictionary_apply(nd_core *c, const char *input) {
     char *result = nullptr;
     guard(c, [&] {
-        if (!input || std::strlen(input) > 65536) throw std::runtime_error("request");
+        if (!input || std::strlen(input) > ND_TRANSCRIPT_BYTES) throw std::runtime_error("request");
         result = copy(apply_dictionary(c, input));
     });
     return result;

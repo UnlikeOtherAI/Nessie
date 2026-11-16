@@ -136,7 +136,7 @@ nd_session nd_begin(nd_core *c, size_t samples, int rate) {
     guard(c, [&] {
         if (c->readonly || !c->ready || setting(c, "enabled") != "1") throw std::runtime_error("not_ready");
         if (c->active) throw std::runtime_error("busy");
-        if (rate != 16000 || samples == 0 || samples > 55 * 16000) throw std::runtime_error("audio");
+        if (rate != 16000 || samples == 0 || samples > ND_DICTATION_SECONDS * 16000) throw std::runtime_error("audio");
         if (c->generation == UINT64_MAX) throw std::runtime_error("session_exhausted");
         session = c->active = ++c->generation;
     });
@@ -147,7 +147,7 @@ char *nd_complete_transcript(nd_core *c, nd_session session, const char *text) {
     guard(c, [&] {
         if (!session || c->active != session) throw std::runtime_error("cancelled");
         c->active = 0;
-        if (!text || std::strlen(text) > 65536) throw std::runtime_error("transcription");
+        if (!text || std::strlen(text) > ND_TRANSCRIPT_BYTES) throw std::runtime_error("transcription");
         const auto corrected = apply_dictionary(c, text);
         if (!corrected.empty() && setting(c, "enabled") == "1" && setting(c, "history") == "1") {
             Statement insert(c->db, "INSERT INTO transcripts(text,global_id) VALUES(?,lower(hex(randomblob(16))))");
