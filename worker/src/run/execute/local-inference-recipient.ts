@@ -23,12 +23,8 @@ export type LocalInferenceRecipientRefusal =
   | 'sender_refused'
   /** UOA could not be asked. */
   | 'authority_unavailable'
-  /** The run holds a source the sender may not read. */
+  /** The run holds a source the person it is sent as may not read. */
   | 'source_unreadable'
-  /** Private conversation material whose author was never recorded. */
-  | 'source_unknown_author'
-  /** Another person's private words. */
-  | 'source_other_author'
 
 export type LocalInferenceRecipientDecision =
   | { allowed: true }
@@ -36,9 +32,8 @@ export type LocalInferenceRecipientDecision =
 
 type RecipientAuthorizationInput = {
   ownerUserId: string | null | undefined
-  /** The person sending the prompt, when it is not the computer's owner: a teammate on a shared computer. */
-  senderUserId?: string | null
-  context: Pick<RunContext, 'consumedSources' | 'soleReaderUserId'> & { channel: Pick<RunContext['channel'], 'id'> }
+  context: Pick<RunContext, 'consumedSources'>
+  /** Who the prompt is sent as: the computer's owner, or the asking teammate on a shared computer. */
   viewer: DisclosureViewer
 }
 
@@ -49,41 +44,27 @@ export const runRequesterUserId = (context: Pick<RunContext, 'originalHumanActor
 }
 
 /**
- * A host is a prompt recipient, not merely a route for its agent's output.
- * Keep this source-basis and exact-author check separate from reply disclosure:
- * no destination-implied scope is subtracted for a computer. On a computer
- * shared with the team the asking teammate is the sender: the prompt carries
- * only what they may read (the viewer is theirs), and from private
- * conversations only what they or the computer's owner wrote.
+ * A computer runs the model and shows the prompt to nobody, so one rule
+ * decides what it may be sent: the person the prompt is sent as can read every
+ * source the run holds. That is the whole consumed basis, with nothing
+ * subtracted for the destination, and a private conversation counts as its
+ * channel, so its every word is covered by that person being in the room.
+ * Whose computer it is and who may use it are decided elsewhere (the binding,
+ * the team share).
  *
- * One kind of unknown author is not a refusal: material of the run's own
- * conversation, when that conversation has exactly one reader
- * (`soleReaderUserId`: the database holds it to one member) and that reader is
- * the person the prompt is sent as. Nothing in such a room can reach anyone
- * else, so its unrecorded authorship withholds it from nobody: it is that
- * person's own conversation going to the model they chose for it. The marker
- * is written for every agent post that recorded no author (anything older than
- * source lineage, a watch's or a schedule's post, a recalled home memory) and
- * every later reply inherits it, so refusing it shut a person's own assistant
- * for good after one such post. Everywhere else, and for a source naming any
- * other conversation, unknown stays a refusal, as it does for every share,
- * export and external write.
+ * Who wrote a private message is not asked here. It used to be: only the
+ * sender's or the owner's own words went to a computer, and an unrecorded
+ * author refused the request. An agent post that recorded no author is read
+ * back as unrecorded, every later reply inherits that, and a Personal
+ * Assistant on its person's own computer answered "hey" with the
+ * source-permission notice for good. Authors still decide sharing, export and
+ * external writes, which have their own gates.
  */
 export const localInferenceRecipientRefusal = (
   input: RecipientAuthorizationInput,
 ): LocalInferenceRecipientRefusal | null => {
   if (!input.ownerUserId) return 'no_owner'
-  if (!viewerSatisfiesBasis(input.context.consumedSources.list(), input.viewer)) return 'source_unreadable'
-  const sender = input.senderUserId ?? input.ownerUserId
-  const ownConversation = input.context.soleReaderUserId === sender ? input.context.channel.id : null
-  for (const source of input.context.consumedSources.privateConversationSources()) {
-    if (source.sourceAuthorUserId === null) {
-      if (source.sourceChannelId !== ownConversation) return 'source_unknown_author'
-    } else if (source.sourceAuthorUserId !== input.ownerUserId && source.sourceAuthorUserId !== input.senderUserId) {
-      return 'source_other_author'
-    }
-  }
-  return null
+  return viewerSatisfiesBasis(input.context.consumedSources.list(), input.viewer) ? null : 'source_unreadable'
 }
 
 const refused = (reason: LocalInferenceRecipientRefusal): LocalInferenceRecipientDecision =>
@@ -135,7 +116,6 @@ export const authorizeLocalInferenceRecipient = async (
       requiredScopes: context.consumedSources.list(),
     },
   )
-  const refusal = localInferenceRecipientRefusal({ context, ownerUserId, viewer,
-    ...(sender === ownerUserId ? {} : { senderUserId: sender }) })
+  const refusal = localInferenceRecipientRefusal({ context, ownerUserId, viewer })
   return refusal ? refused(refusal) : { allowed: true }
 }

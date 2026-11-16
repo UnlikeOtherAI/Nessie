@@ -85,14 +85,11 @@ re-pins anything.
   share off, the owner leaving the team, the teammate leaving it, or the binding
   being fenced stops the next generation. There is no cloud fallback: a refused
   run ends with the notice that names who can fix it.
-- **The asking teammate is the prompt's sender.** The computer remains a
-  prompt recipient ([execution](#execution-and-storage)), but on a shared
-  computer the disclosure subject is the teammate asking, not the owner: the
-  prompt may carry only what that teammate may read, and from private
-  conversations only what the teammate or the computer's owner wrote. A
-  teammate's own direct conversation with the agent therefore runs; a third
-  person's private message in the same room still refuses delivery. Runs with
-  no live person (triggers, schedules) keep the owner as subject, as before.
+- **The asking teammate is the prompt's sender.** On a shared computer the
+  prompt is sent as the teammate asking, not the owner, and carries only what
+  that teammate may read ([what a computer may be sent](#execution-and-storage)).
+  The computer runs the model for them; its owner is shown nothing of it. Runs
+  with no live person (triggers, schedules) are sent as the owner, as before.
 - **Disclosure of where it runs.** A teammate's availability for the agent
   carries the computer's label with `sharedWithTeam`, so the conversation
   header and agent pages say *Runs on {computer}, shared with your team*; the
@@ -323,42 +320,39 @@ run together. Their UOA reads can share the existing in-flight request, but
 both must allow before dispatch and no entitlement result is cached afterward.
 
 **What a computer may be sent** (`localInferenceRecipientRefusal`,
-`worker/src/run/execute/local-inference-recipient.ts`). The person the prompt
-is sent as (the computer's owner, or the asking teammate on a shared computer)
-must be able to read every source the run holds, and from private conversations
-the prompt carries only what that person or the computer's owner wrote. Another
-person's private words refuse delivery. So does material whose author was never
-recorded, with one exception:
+`worker/src/run/execute/local-inference-recipient.ts`). One rule: the person
+the prompt is sent as can read every source the run holds. That person is the
+computer's owner, or the asking teammate on a shared computer. The whole
+consumed basis is checked, with nothing subtracted for the destination, and a
+private conversation counts as its channel, so every word of it is covered by
+that person being in the room.
 
-- **A person's own one-person conversation always reaches the computer.** When
-  the run's conversation has exactly one reader (`soleReaderUserId`: the
-  Personal Assistant's home, a global agent's home, a private agent's home or
-  a person's DM with a shared agent, each held to one member by the database)
-  and that reader is the person the prompt is sent as, an unknown author *of
-  that same conversation* is accepted. Nothing in such a room reaches anyone
-  else, so its unrecorded authorship withholds it from nobody.
-  An unknown author naming any other conversation still refuses, and so does a
-  known author who is somebody else.
+A computer runs the model and shows the prompt to nobody, so it is not an
+audience. Whose computer it is and who may use it are separate decisions: the
+binding and the team share. Who wrote a private message is not asked here.
+Authors decide sharing, export and external writes
+([private lineage](disclosure-boundaries/private-conversation-lineage.md)),
+and those gates are unchanged.
 
-  The marker is not rare. An agent post that recorded no author is read back as
-  unknown: anything older than source lineage, a watch's or a schedule's post,
-  a recalled home memory. Every later reply inherits and stores the marker, so
-  it never leaves the conversation. Refusing it meant a Personal Assistant on
-  its person's own computer answered "hey" with the source-permission notice,
-  for good. All five refusals production had recorded by 2026-11-16 were this
-  case; none involved another person's words. The exception is the computer's
-  alone: sharing, export and external writes still need the original author
-  ([private lineage](disclosure-boundaries/private-conversation-lineage.md)).
+Until 2026-11-16 the computer was treated as a recipient: a prompt carried,
+from private conversations, only what its sender or the computer's owner
+wrote, and an unrecorded author refused the request. An agent post that
+recorded no author is read back as unrecorded (anything older than source
+lineage, a watch's or a schedule's post), and every later reply inherits and
+stores that marker, so it never leaves the conversation. A Personal Assistant
+on its person's own computer therefore answered "hey" with the
+source-permission notice, for good. All five refusals production had recorded
+were this case, in one-person homes; none involved another person's words.
 
-**A refusal is told as its cause.** Only a refused source shows the
-source-permission notice. A sign-in UOA refused says to sign in again
+**A refusal is told as its cause.** Only a source the sender cannot read shows
+the source-permission notice. A sign-in UOA refused says to sign in again
 (`requester_identity`), UOA being unreachable says access could not be
 confirmed (`identity_authority_unavailable`), and a run with no person whose
 computer it is says the model's configuration changed (`local_configuration`).
-All six refusals used to share the source-permission sentence, which sent a
-person with an expired sign-in looking for a source setting that does not
-exist. The worker logs `local_inference.recipient_refused` with the exact
-reason and the run id, and nothing that names a source or a person.
+These used to share the source-permission sentence, which sent a person with
+an expired sign-in looking for a source setting that does not exist. The
+worker logs `local_inference.recipient_refused` with the exact reason and the
+run id, and nothing that names a source or a person.
 
 Settings edits that retain the selected local binding (for example, changing
 effort) omit the activation field. Only a newly chosen local model submits a

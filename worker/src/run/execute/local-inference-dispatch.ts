@@ -203,10 +203,9 @@ export const dispatchLocalInference = async (input: {
     || current.binding.hostId !== input.binding.hostId
   ) throw new LocalInferenceDispatchError('The selected local host needs repair.')
   if (!recipient.allowed) {
-    // The durable trace of which check refused: the notice groups the three
-    // source refusals, and none of this names a source or a person.
+    // The durable trace of which check refused; it names no source and no person.
     console.warn(JSON.stringify({ event: 'local_inference.recipient_refused', reason: recipient.reason,
-      runId: input.context.run.id, soleReaderRoom: Boolean(input.context.soleReaderUserId) }))
+      runId: input.context.run.id }))
     throw localInferenceRecipientError(recipient.reason)
   }
 

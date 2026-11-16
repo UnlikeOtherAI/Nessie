@@ -22,8 +22,8 @@ const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNotice
 
 /**
  * Why a computer was not sent a prompt, as the notice that names the real
- * cause. Only a refused source says "source": who is asking, and whether UOA
- * could be asked, are sign-in matters with their own sentence.
+ * cause. Only a source its sender cannot read says "source": who is asking,
+ * and whether UOA could be asked, are sign-in matters with their own sentence.
  */
 const RECIPIENT_REFUSAL_FAILURES: Readonly<Record<LocalInferenceRecipientRefusal,
   { message: string; notice: AgentFailureNoticeKey }>> = {
@@ -31,8 +31,6 @@ const RECIPIENT_REFUSAL_FAILURES: Readonly<Record<LocalInferenceRecipientRefusal
     sender_refused: { message: 'local_recipient_sender_refused', notice: 'requester_identity' },
     authority_unavailable: { message: 'local_recipient_authority_unavailable', notice: 'identity_authority_unavailable' },
     source_unreadable: { message: 'source_not_allowed', notice: 'local_source_permission' },
-    source_unknown_author: { message: 'source_not_allowed', notice: 'local_source_permission' },
-    source_other_author: { message: 'source_not_allowed', notice: 'local_source_permission' },
   }
 
 export const localInferenceRecipientError = (reason: LocalInferenceRecipientRefusal): LocalInferenceDispatchError => {

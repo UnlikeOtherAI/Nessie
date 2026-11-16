@@ -254,8 +254,9 @@ active binding (including owner equals live host custodian), resolves the
 owner's current stored-identity UOA entitlement, and requires that viewer to
 satisfy the complete, unsubtracted consumed basis. Unknown or another person's
 private-conversation lineage returns `source_not_allowed`; neither a sharing
-grant nor a local retry substitutes for host consent. The one accepted unknown
-author, and the notices that name a refusal's real cause, are in
+grant nor a local retry substitutes for host consent. The author half of that
+was superseded on 2026-11-16: the current rule, and the notices that name a
+refusal's real cause, are in
 [local models](../../standards/local-ollama-agents.md#execution-and-storage).
 
 Use `agent.updated` as a content-free cache invalidation during compatibility
