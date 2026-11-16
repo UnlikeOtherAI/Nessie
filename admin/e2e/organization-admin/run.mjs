@@ -33,17 +33,21 @@ try {
           await page.goto(`${ADMIN_URL}/admin/keys`, { waitUntil: 'domcontentloaded' })
         }
         await page.getByRole('heading', { name: 'Security', exact: true }).waitFor()
+        // Security is one page: no switch between a personal and an organisation copy of it.
+        assert.equal(new URL(page.url()).searchParams.get('scope'), null)
+        assert.equal(await page.locator('.admin-screen-scope-control').count(), 0, `${name}/${role}: Security has no scope switch`)
+        const add = page.getByRole('button', { name: 'Add a key', exact: true })
+        await add.waitFor()
         if (role === 'member') {
-          // Somebody who may not save a shared key reads what is in force and is told whom to ask.
-          await page.getByTestId('administrator-contact')
-            .getByText(/Only the organi[sz]ation owner or admin manages the organi[sz]ation/).waitFor()
-          await page.getByTestId('administrator-contact').getByText(/Ask /).waitFor()
-          assert.equal(await page.getByRole('button', { name: 'Add a key', exact: true }).count(), 0)
+          // Anybody saves a key of their own, and is told who saves one for more people.
+          await add.click()
+          const own = page.getByRole('dialog')
+          await own.getByText(/Saved as your own secret/).waitFor()
+          assert.equal(await own.getByRole('radio').count(), 0)
+          await page.screenshot({ path: resolve(output, `${name}-${role}-own-key-form.png`) })
+          await own.getByRole('button', { name: 'Cancel', exact: true }).click()
           assert.equal(fixture.writes.length, 0)
-          await page.screenshot({ path: resolve(output, `${name}-${role}-keys-read-only.png`) })
         } else {
-          const add = page.getByRole('button', { name: 'Add a key', exact: true })
-          await add.waitFor()
           if (name === 'desktop') {
             const advanced = page.getByRole('button', { name: /Advanced/ })
             if (await advanced.count()) await advanced.click()
@@ -52,12 +56,11 @@ try {
             assert.ok(nav.get(role).includes('Security'))
             assert.ok(nav.get(role).includes('Usage + Billing'))
           }
-          // No switch chooses whose keys the page shows; who a key is for is a field of the key.
-          assert.equal(new URL(page.url()).searchParams.get('scope'), null)
-          assert.equal(await page.locator('.admin-screen-scope-control option').filter({ hasText: 'Team' }).count(), 0)
+          // Who a key is for is a field of the key: the form opens on the person's own.
           await add.click()
           const dialog = page.getByRole('dialog')
-          assert.equal(await dialog.getByRole('radio', { name: 'This team', exact: true }).getAttribute('aria-checked'), 'true')
+          assert.equal(await dialog.getByRole('radio', { name: 'Only me', exact: true }).getAttribute('aria-checked'), 'true')
+          await dialog.getByRole('radio', { name: 'This team', exact: true }).click()
           await dialog.getByPlaceholder('API_KEY').fill('PARITY_TEAM_KEY')
           await dialog.locator('input[type="password"]').fill('parity-fixture-value')
           await page.screenshot({ path: resolve(output, `${name}-${role}-team-key-form.png`) })
@@ -85,6 +88,18 @@ try {
           })
           await page.screenshot({ path: resolve(output, `${name}-${role}-organisation-key-saved.png`) })
         }
+        // The old personal copy's address opens the one page.
+        await page.goto(`${ADMIN_URL}/admin/personal/security?tab=devices`, { waitUntil: 'domcontentloaded' })
+        await page.waitForURL(/\/admin\/security\?tab=devices$/)
+        if (name === 'desktop') {
+          // The organisation's parts are tabs of the same page, for the people who run it and nobody else.
+          await page.getByRole('tab', { name: 'Access keys', exact: true }).waitFor()
+          const tabs = await page.getByRole('tab').evaluateAll((items) => items.map((item) => item.textContent.trim()))
+          assert.deepEqual(tabs, role === 'member'
+            ? ['Access keys', 'Nessie MCP', 'Active sessions']
+            : ['Access keys', 'Nessie MCP', 'Active sessions', 'Single sign-on', 'Audit log'])
+        }
+
         // AI models and Company connections are each one page for the organisation and the working
         // team together: no switch between them, and somebody who may not change them is told whom to ask.
         const writesBefore = fixture.writes.length

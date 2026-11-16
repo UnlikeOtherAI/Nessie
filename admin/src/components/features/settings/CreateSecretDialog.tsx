@@ -5,7 +5,6 @@ import type { SecretScopeType } from '@nessie/schemas'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { secretScopeWritable } from '../../../lib/secret-scopes'
 import type { CreateSecretInput } from '../../../facades/secrets/hooks'
-import type { SecretPageScope } from './SecretMetadataTable'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
@@ -19,8 +18,6 @@ type CreateSecretDialogProps = {
   onCreate: (input: CreateSecretInput) => Promise<unknown>
   onSaved: () => void
   open: boolean
-  /** The page's level; it decides which scopes this form may write into. */
-  pageScope: SecretPageScope
   pending: boolean
   projects: ProjectRecord[]
   /** The organisation and the working team, which a shared key is saved for. */
@@ -30,25 +27,17 @@ type CreateSecretDialogProps = {
 }
 
 /**
- * The scopes each page may create into, the first being the one it opens on:
- * Saved keys a person's own or a project's, Keys the working team's or the
- * whole organisation's.
+ * Who a key may be saved for, narrowest first — the one the form opens on. A
+ * person's own is anybody's; a project's, the working team's and the whole
+ * organisation's are the organisation owner's or admin's.
  */
-export const SECRET_CREATION_SCOPES: Record<SecretPageScope, readonly SecretScopeType[]> = {
-  personal: ['personal', 'project'],
-  team: ['team', 'organization'],
-}
+export const SECRET_CREATION_SCOPES: readonly SecretScopeType[] = ['personal', 'project', 'team', 'organization']
 
-/**
- * The scopes this viewer may create into from `pageScope`: the page's own,
- * less any their role may not write. Empty means the page has nothing for them
- * to create, so it offers no "New secret" at all.
- */
+/** The scopes this viewer may save a key for: those their role may write. */
 export const secretCreationScopes = (
-  pageScope: SecretPageScope,
   viewer: { viewerIsOrganizationAdmin: boolean },
 ): readonly SecretScopeType[] =>
-  SECRET_CREATION_SCOPES[pageScope].filter((scope) => secretScopeWritable(scope, viewer))
+  SECRET_CREATION_SCOPES.filter((scope) => secretScopeWritable(scope, viewer))
 
 type SecretFormValues = {
   locked: boolean
@@ -95,31 +84,28 @@ export const buildSecretCreateInput = ({
  * boundary; this dialog owns only the temporary form state, including the
  * secret value until it is submitted.
  *
- * Who a key is for is a field of the key, chosen here: Keys saves one for the
- * team the person is working in or for the whole organisation, and Saved keys
- * a person's own (or, for an organisation owner or admin, a project's). No
- * other team is offered — another team's keys are saved from that team. Nor
- * does the form offer a scope the viewer's role may not write
- * (`secretCreationScopes`); the page renders this dialog only when at least
- * one is left.
+ * Who a key is for is a field of the key, chosen here: the person alone, a
+ * project, the team they are working in, or the whole organisation. No other
+ * team is offered — another team's keys are saved from that team. The form
+ * offers only what the viewer's role may write (`secretCreationScopes`), and
+ * says who saves the rest.
  */
 export const CreateSecretDialog = ({
   onClose,
   onCreate,
   onSaved,
   open,
-  pageScope,
   pending,
   projects,
   scopeIds,
   viewerIsOrganizationAdmin,
 }: CreateSecretDialogProps) => {
   const { t } = useTranslation('settings')
-  const permitted = secretCreationScopes(pageScope, { viewerIsOrganizationAdmin })
+  const permitted = secretCreationScopes({ viewerIsOrganizationAdmin })
   // A session with no team has no team to save a key for.
   const scopes = permitted.filter((scope) => scope !== 'team' || scopeIds.team !== '')
-  // What this page writes but the viewer may not, said where the choice would be.
-  const withheld = SECRET_CREATION_SCOPES[pageScope].filter((scope) => !permitted.includes(scope))
+  // What the viewer may not save, said where the choice would be.
+  const withheld = SECRET_CREATION_SCOPES.filter((scope) => !permitted.includes(scope))
   const defaultScope = scopes[0] as SecretScopeType
   const [name, setName] = useState('')
   const [value, setValue] = useState('')

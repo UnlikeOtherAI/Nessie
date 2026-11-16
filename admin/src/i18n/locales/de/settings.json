@@ -659,14 +659,8 @@
       "active": "Aktiv",
       "revoked": "Widerrufen"
     },
-    "intro": {
-      "personal": "Geheimnisse, die Ihnen zur Verfügung stehen.",
-      "team": "Geheimnisse, die diesem Team zur Verfügung stehen."
-    },
-    "cascade": {
-      "personal": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
-      "team": "Auch Organisationsgeheimnisse gelten hier; Teamwerte können sie überschreiben."
-    },
+    "intro": "Geheimnisse, die Ihnen zur Verfügung stehen.",
+    "cascade": "Geheimnisse höherer Ebenen können diese Werte überschreiben.",
     "revoked": "Geheimnis widerrufen.",
     "revokeFailed": "Das Geheimnis konnte nicht widerrufen werden.",
     "noSecrets": "Keine Geheimnisse",
@@ -707,14 +701,8 @@
       "revoked": "Widerrufen"
     },
     "empty": {
-      "personal": {
-        "active": "Es sind noch keine Geheimnisse für Sie verfügbar. Speichern Sie ein eigenes.",
-        "revoked": "Hier wurde noch nichts widerrufen."
-      },
-      "team": {
-        "active": "Für dieses Team sind noch keine Geheimnisse verfügbar. Fügen Sie eines hinzu.",
-        "revoked": "In diesem Team wurde noch kein Geheimnis widerrufen."
-      }
+      "active": "Es sind noch keine Geheimnisse für Sie verfügbar. Speichern Sie ein eigenes.",
+      "revoked": "Hier wurde noch nichts widerrufen."
     },
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",

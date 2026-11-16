@@ -381,8 +381,6 @@
     "companyConnections": "Company connections",
     "companyConnectionsRefusal": "Only organization owners and admins manage company connections.",
     "keys": "Access keys",
-    "keysRefusal": "Only the organization owner or admin manages the organization’s and teams’ keys. The keys that reach you, and your own, are on your Saved keys page.",
-    "openSavedKeys": "Open Saved keys",
     "models": "AI models",
     "whoseModels": "Whose AI models",
     "modelsRefusal": "Only organization owners and admins choose AI models.",
