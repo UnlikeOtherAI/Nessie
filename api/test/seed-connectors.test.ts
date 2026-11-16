@@ -5,8 +5,9 @@ import type { PrismaClient } from '@prisma/client'
 
 import { McpServerAuthConfigSchema, McpTransportConfigSchema } from '@nessie/schemas'
 import { MANAGED_PRODUCT_SLUGS } from '@nessie/mcp-manage'
+import { McpOAuth2AuthConfigSchema } from '@nessie/schemas'
 
-import { DEEPCRM_CATALOG_ID, seedPublicConnectors, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
+import { DEEPCRM_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, seedPublicConnectors, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
 
 type UpsertArgs = {
   where: { id: string }
@@ -51,12 +52,41 @@ const makePrismaStub = (): {
   return { prisma: prisma as unknown as PrismaClient, upserts, productLinks, instanceWrites }
 }
 
+test('Odoo and Google Analytics seed first-party transports with scoped credentials', async () => {
+  const { prisma, upserts } = makePrismaStub()
+  await seedPublicConnectors(prisma)
+  for (const [id, provider] of [[ODOO_CATALOG_ID, 'odoo'], [GOOGLE_ANALYTICS_CATALOG_ID, 'google-analytics']]) {
+    const entry = upserts.find(row => row.where.id === id)
+    assert.ok(entry)
+    for (const write of [entry.create, entry.update]) {
+      assert.deepEqual(write.defaultTransportConfig, { transport: 'first_party', provider })
+      assert.equal(write.visibility, 'public')
+      assert.equal(write.status, 'published')
+      assert.equal(write.name, provider)
+      if (provider === 'google-analytics') {
+        assert.equal(write.authMethod, 'oauth2')
+        const auth = McpOAuth2AuthConfigSchema.parse(write.authConfig)
+        assert.equal(auth.clientId, undefined)
+        assert.equal(auth.clientSecret, undefined)
+        assert.equal(auth.clientSource, 'operator_or_instance')
+        assert.equal(auth.resourceIndicator, false)
+        assert.deepEqual(auth.scopes, ['https://www.googleapis.com/auth/analytics.readonly'])
+        assert.equal(auth.tokenUrl, 'https://oauth2.googleapis.com/token')
+        assert.equal(new URL(auth.authorizationUrl!).searchParams.get('access_type'), 'offline')
+      } else {
+        assert.equal(write.authMethod, 'api_key')
+        assert.deepEqual(write.authConfig, { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' })
+      }
+    }
+  }
+})
+
 test('seedPublicConnectors publishes deep.agent crawl as the web scanning template', async () => {
   const { prisma, upserts } = makePrismaStub()
 
   const result = await seedPublicConnectors(prisma)
 
-  assert.equal(result.seeded, 4)
+  assert.equal(result.seeded, 6)
   const crawl = upserts.find(
     (entry) => entry.where.id === 'b0c7e6d2-7e2a-4f1a-9c3e-000000000002',
   )
