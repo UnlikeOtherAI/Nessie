@@ -35,14 +35,16 @@ The prerequisite seed creates local identities and a second organisation in
 the throwaway database, a document, a learned procedure and a disabled
 schedule. These are test data on a local install with no IdP. All store
 operations cross the actual HTTP routes and worker queue. Only model inference
-and embeddings are deterministic HTTP doubles. The model catalogue provides
-two distinct available models; the installer chooses its own model in the
-real picker.
+and embeddings are deterministic HTTP doubles; the model double answers the
+Responses route the model path uses. Organisation-paid models are chosen by
+level, so the source agent and both hires use the Medium level in the real
+picker.
 
-The browser publishes to the team, installs as a second member at 390 px,
-submits a new public version as an owner, opens both instruction documents as
-a super-admin before approving, and installs as another organisation at
-1280 px. Independent database reads verify ownership, selected team, chosen
+The browser publishes to the team, hires for the whole team as a second member
+at 390 px, submits a new public version as an owner, opens both instruction
+documents as a super-admin before approving, and hires as another organisation
+at 1280 px choosing Just me, which must produce a private agent with a home of
+its own and its learning filed there. Independent database reads verify ownership, selected team, chosen
 model, instruction content, imported documents with empty disclosure bases,
 paused schedules and seeded memories. The run assertion requires a completed
 durable run **and the seeded procedure in the worker's actual model request**;
@@ -57,8 +59,8 @@ this browser path and open the resulting reply thread to verify the delivered an
 The long learned-procedure title must stay within the publisher's item column;
 the browser measures the column and row bounds before saving its screenshot.
 Installed-agent screenshots wait for the loaded heading and manager information.
-Canonical instruction bytes are downloaded through the knowledge attachment
-route, matching the document surface's authorization path. The additional
+Canonical instruction bytes are downloaded through each document's
+exact-version route, matching the document surface's authorization path. The additional
 handover document must also download successfully with its full published content.
 
 Screenshots and `result.json` are written to a unique directory under
