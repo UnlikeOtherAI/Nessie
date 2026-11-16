@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "title": "Unread counts stay visible when the menu is folded, and threads are read as you see them",
+  "changes": [
+    "A folded section of the Channels menu (Starred, Projects, Shared channels, Direct messages) now shows the total unread under it. Before, folding Projects hid every count inside it.",
+    "A starred agent shows its unread count. Starred agents are left out of Direct messages, so their count was shown nowhere.",
+    "The section buttons on the rail and the phone tab bar show a count: Channels for unread messages, Projects for tickets assigned to you, Docs for documents published for you. A project shortcut shows everything waiting in that project.",
+    "In a channel, the Chats tool shows how many messages are unread in the channel's agent conversations, which the channel's own count already included.",
+    "A thread in Threads is marked read when its newest replies come onto your screen. Mark read is still there. With Unread only on, a thread you have just read stays in place until you leave the list.",
+    "A conversation left open in a background tab or a minimised window no longer marks new messages as read.",
+    "Unread counts update live when notifications are turned off. They used to wait for the next refresh of the channel list.",
+    "A read acknowledgement the server refuses is no longer repeated for as long as the conversation stays open.",
+    "The Conversations guide on nessie.works has a new section, See what is unread, in every language."
+  ]
+}

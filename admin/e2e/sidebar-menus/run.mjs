@@ -44,6 +44,12 @@ const VIEWPORTS = {
   'phone-shell': { hasTouch: true, height: 1500, shell: true, width: 390 },
 }
 
+// The Channels menu's sections as a reader who folded all four left them
+// (`useStarredItems`): one cookie each, under the admin's prefix.
+const FOLDED_SECTIONS = {
+  channelsCollapsed: '1', dmCollapsed: '1', projectsCollapsed: '1', starredCollapsed: '1',
+}
+
 const DESKTOP_STATES = [
   {
     name: 'channels-shared-channel',
@@ -60,6 +66,16 @@ const DESKTOP_STATES = [
     name: 'channels-agent-conversation',
     path: `/channels/${ids.ctoDm}/threads/${conversationId(ids.cto, 0)}`,
     holds: ['CTO', 'March invoice review'],
+  },
+  {
+    // Folded, a section draws none of its rows, so its header says what is
+    // waiting under it: Delivery's 8 (Design review's 3 messages with its 4
+    // assigned tickets and 1 document), Exec's 2, the Designer's 1.
+    name: 'channels-folded-sections',
+    path: `/channels/${ids.announcements}`,
+    cookies: FOLDED_SECTIONS,
+    holds: ['Threads', 'Starred', 'Projects', 'Shared channels', 'Direct messages'],
+    headerBadges: { 'Direct messages': ['1'], Projects: ['8'], 'Shared channels': ['2'], Starred: [] },
   },
   {
     name: 'projects-second-board',
@@ -105,6 +121,13 @@ const DESKTOP_STATES = [
 // On a phone a section's menu is its root page. Documents has no tree there.
 const PHONE_STATES = [
   { name: 'channels-root', path: '/channels', holds: ['Threads', 'Delivery', 'General', 'CTO'] },
+  {
+    name: 'channels-root-folded-sections',
+    path: '/channels',
+    cookies: FOLDED_SECTIONS,
+    holds: ['Threads', 'Starred', 'Projects', 'Shared channels', 'Direct messages'],
+    headerBadges: { 'Direct messages': ['1'], Projects: ['8'], 'Shared channels': ['2'], Starred: [] },
+  },
   { name: 'projects-root', path: '/projects', holds: ['Delivery', 'Website'] },
   {
     name: 'admin-root',
@@ -187,6 +210,11 @@ const capture = async (context, viewportName, state, unanswered) => {
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
   await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
   try {
+    if (state.cookies) {
+      await context.addCookies(Object.entries(state.cookies).map(([name, value]) => ({
+        name: `nessie.admin.${name}`, url: ADMIN_URL, value,
+      })))
+    }
     await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })
     // The section's menu is the first such column on the page; a page may
     // hold columns of its own after it (the Clients queue).
@@ -196,6 +224,14 @@ const capture = async (context, viewportName, state, unanswered) => {
     const directory = resolve(output, viewportName)
     await mkdir(directory, { recursive: true })
     await menu.screenshot({ path: resolve(directory, `${state.name}.png`) })
+    // After the picture, so a menu that says the wrong thing is still on record.
+    for (const [label, badges] of Object.entries(state.headerBadges ?? {})) {
+      const header = outline.items.find((item) => item.kind === 'header' && item.label === label)
+      if (JSON.stringify(header?.badges ?? null) !== JSON.stringify(badges)) {
+        throw new Error(`the ${label} header says ${JSON.stringify(header?.badges ?? null)} is waiting, `
+          + `not ${JSON.stringify(badges)}`)
+      }
+    }
     const column = viewportName === 'desktop' ? await menu.evaluate(readColumn) : null
     return { ...outline, column, errors, state: state.name, viewport: viewportName }
   } catch (error) {
@@ -211,6 +247,8 @@ const capture = async (context, viewportName, state, unanswered) => {
     )
   } finally {
     await page.close()
+    // The next state draws the menu as nobody has touched it.
+    if (state.cookies) await context.clearCookies()
   }
 }
 

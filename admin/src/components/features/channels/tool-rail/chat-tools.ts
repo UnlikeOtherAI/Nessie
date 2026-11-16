@@ -346,6 +346,38 @@ export const hasOtherRunningConversation = (
   )
 
 /**
+ * One agent's unread in this room, by thread, outside the conversation on
+ * screen. A room's badge counts every thread in it, and its main chat shows
+ * only one: a count the person followed here has to be findable, and the
+ * Conversations tool is where the others are listed.
+ */
+export const unreadInOtherConversations = (
+  conversations: readonly { id: string; channel: { id: string }; unreadCount: number }[],
+  channelId: string | null,
+  activeThreadId: string | null,
+): Record<string, number> => Object.fromEntries(conversations
+  .filter((conversation) =>
+    conversation.channel.id === channelId && conversation.id !== activeThreadId && conversation.unreadCount > 0)
+  .map((conversation) => [conversation.id, conversation.unreadCount]))
+
+/**
+ * The count over the whole set. A room's own thread is listed under every agent
+ * bound to the room, so threads are counted once, not once per agent.
+ */
+export const unreadConversationTotal = (
+  unreadByAgentId: Readonly<Record<string, Readonly<Record<string, number>>>>,
+  agents: readonly AgentRecord[],
+): number => {
+  const byThread = new Map<string, number>()
+  for (const agent of agents) {
+    for (const [threadId, count] of Object.entries(unreadByAgentId[agent.id] ?? {})) byThread.set(threadId, count)
+  }
+  let total = 0
+  for (const count of byThread.values()) total += count
+  return total
+}
+
+/**
  * The dot over the whole set: any agent the rail is offering has a conversation
  * running somewhere the reader is not. Entries for agents no longer in the set
  * are ignored rather than cleared, so a rail that has just narrowed cannot keep

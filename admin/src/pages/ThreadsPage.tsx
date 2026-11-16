@@ -2,19 +2,20 @@ import { Skeleton } from '../components/primitives/Skeleton'
 import { userDisplayLabel } from '../lib/user-display-label'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { useAgents } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useThreadActivityPage } from '../facades/threads/activity-hooks'
+import { useThreadActivityPage, type ThreadActivity } from '../facades/threads/activity-hooks'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { PageFooter } from '../components/shared/PageBody'
 import { useUsers } from '../facades/users/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
 import { ThreadInboxCard } from './channels/ThreadInboxCard'
-import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
+import { holdReadThreadCards, useThreadInboxUnreadOnly } from './thread-inbox-filter'
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
@@ -26,7 +27,15 @@ export const ThreadsPage = () => {
   const { data: agents = [] } = useAgents()
   const { data: channels = [] } = useChannels()
   const { data: users = [] } = useUsers()
-  const items = list.items
+  // Cards read while looking at the unread-only list stay until the person
+  // moves on: see `holdReadThreadCards`.
+  const [held, setHeld] = useState<ThreadActivity[]>([])
+  useEffect(() => { setHeld([]) }, [list.page, list.pageSize, unreadOnly])
+  const items = unreadOnly ? holdReadThreadCards(list.items, held) : list.items
+  const holdRead = (activity: ThreadActivity): void => setHeld((current) =>
+    current.some((card) => card.rootMessageId === activity.rootMessageId)
+      ? current
+      : [...current, { ...activity, unread: false }])
   const headerActions: PageHeaderAction[] = [{
     checked: unreadOnly,
     id: 'unread-only',
@@ -59,6 +68,7 @@ export const ThreadsPage = () => {
                 channels={channels}
                 currentUser={{...me.user,displayName:userDisplayLabel(me.user.displayName)}}
                 key={item.rootMessageId}
+                onRead={holdRead}
                 token={token}
                 users={users}
                 // A conversation opens as itself; a reply in a room's General

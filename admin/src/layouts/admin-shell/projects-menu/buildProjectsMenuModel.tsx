@@ -133,6 +133,11 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
         starred,
       },
       to,
+      // What is waiting inside a closed project is said on the project; an
+      // open one says it on its Boards and Docs rows.
+      unread: expanded
+        ? undefined
+        : (input.assignedWorkByProjectId[project.id] ?? 0) + (input.knowledgeByProjectId[project.id] ?? 0),
     }
   }
 

@@ -29,6 +29,17 @@
       "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö."
     ]
   },
+  "unread": {
+    "title": "Vaadake, mis on lugemata",
+    "items": [
+      "Kanali, otsesõnumi või agendi kõrval olev arv näitab, mitu sõnumit teil seal lugemata on. Kokkupandud jaotis (<strong>Tärniga märgitud</strong>, <strong>Projektid</strong>, <strong>Jagatud kanalid</strong> või <strong>Otsesõnumid</strong>) ja kokkupandud projekt näitavad oma sisu kogusummat.",
+      "Arv on ka akna servas olevatel nuppudel: <strong>Kanalid</strong> lugemata sõnumite jaoks, <strong>Projektid</strong> teile määratud piletite jaoks ja <strong>Dokumendid</strong> teile avaldatud dokumentide jaoks. Näete seda kõikjal Nessies.",
+      "Vestluse avamisel märgitakse selles kuvatu loetuks. Lõime vastused jäävad lugemata, kuni selle lõime avate; nende kohal olev sõnum näitab, mitu neid on.",
+      "<strong>Lõimed</strong> loetleb lõimed, milles osalete. Lõim märgitakse loetuks, kui selle uusimad vastused teie ekraanile ilmuvad või kui vajutate <strong>Märgi loetuks</strong>. Kui <strong>Ainult lugemata</strong> on sees, jääb äsja loetud lõim oma kohale, kuni loendist lahkute.",
+      "Kanalis, kus agendid töötavad oma vestlustes, võib arv kuuluda neile, mitte kanali enda sõnumitele. Kanali paremas servas olev <strong>Vestlused</strong> näitab, mitu on lugemata, ja loetleb need.",
+      "Midagi ei märgita loetuks, kui Nessie on taustal oleval vahekaardil või minimeeritud aknas. Kuni <strong>Fookus</strong> on sees, on arvud peidetud."
+    ]
+  },
   "watch": {
     "title": "Jälgi, kuidas ta töötab",
     "text": "Kui agent töötab, näitab vestluse lõpus mull tema nime ja viimast mõtet. Vali see, et avada mõtteprotsess: kõik sammud, tööriistad ja tulemused seni. Agendi leht näitab sama jaotises <strong>Tegevus</strong> → <strong>Praegu</strong>.",

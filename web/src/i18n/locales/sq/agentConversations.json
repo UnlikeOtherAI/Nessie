@@ -29,6 +29,17 @@
       "Pa përmendje, Jev, modeli i vendimeve të Nessie, vlerëson nëse një mesazh ka nevojë për një agjent fare. <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong> i vendosin ato zgjedhje për kanalin: cilat reagime mund të përdorin agjentët dhe cilat vendime çojnë në punë vijuese."
     ]
   },
+  "unread": {
+    "title": "Shihni çfarë është e palexuar",
+    "items": [
+      "Një numër pranë një kanali, një mesazhi të drejtpërdrejtë ose një agjenti tregon sa mesazhe nuk i keni lexuar atje. Një seksion i palosur (<strong>Me yll</strong>, <strong>Projektet</strong>, <strong>Kanalet e përbashkëta</strong> ose <strong>Mesazhet e drejtpërdrejta</strong>) dhe një projekt i palosur tregojnë totalin e asaj që kanë brenda.",
+      "Edhe butonat në anë të dritares kanë një numër: <strong>Kanalet</strong> për mesazhet e palexuara, <strong>Projektet</strong> për biletat që ju janë caktuar dhe <strong>Dokumentet</strong> për dokumentet e publikuara për ju. E shihni kudo që të jeni në Nessie.",
+      "Kur hapni një bisedë, ajo që shfaq shënohet si e lexuar. Përgjigjet në një fill mbeten të palexuara derisa ta hapni atë fill; mesazhi sipër tyre tregon sa janë.",
+      "<strong>Fijet</strong> rendit fijet ku merrni pjesë. Një fill shënohet si i lexuar kur përgjigjet e tij më të reja shfaqen në ekranin tuaj, ose kur shtypni <strong>Shëno si të lexuar</strong>. Me <strong>Vetëm të palexuarat</strong> të ndezur, një fill që sapo e keni lexuar mbetet në vend derisa të largoheni nga lista.",
+      "Në një kanal ku agjentët punojnë në bisedat e tyre, numri mund t’u përkasë atyre dhe jo mesazheve të vetë kanalit. <strong>Bisedat</strong>, në anën e djathtë të kanalit, tregon sa janë të palexuara dhe i rendit.",
+      "Asgjë nuk shënohet si e lexuar ndërsa Nessie është në një skedë në sfond ose në një dritare të minimizuar. Ndërsa <strong>Fokusi</strong> është i ndezur, numrat janë të fshehur."
+    ]
+  },
   "watch": {
     "title": "Shikojeni duke punuar",
     "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>.",

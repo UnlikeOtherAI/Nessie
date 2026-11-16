@@ -1,8 +1,9 @@
-import type {
-  SidebarMenuGroup,
-  SidebarMenuItem,
-  SidebarMenuModel,
-  SidebarMenuRow,
+import {
+  isSidebarBranch,
+  type SidebarMenuGroup,
+  type SidebarMenuItem,
+  type SidebarMenuModel,
+  type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import type { SidebarPerson } from '../types'
 import type { ChannelsMenuInput } from './input'
@@ -41,6 +42,19 @@ export const agentOfRoom = ({
 }
 
 /**
+ * What is waiting under a list of rows, for the header of a folded group: a
+ * row's own count, or — for a row that says it on the rows under it — theirs.
+ */
+export const waitingIn = (items: readonly SidebarMenuItem[]): number =>
+  items.reduce((total, item) => {
+    if (item.kind !== 'row') return total
+    if (item.unread !== undefined) return total + item.unread
+    return item.children && !isSidebarBranch(item.children) && item.children.status === 'ready'
+      ? total + waitingIn(item.children.items)
+      : total
+  }, 0)
+
+/**
  * What the Channels menu holds, from what the shell knows: Threads and Unread
  * messages, then Starred, Projects, Shared channels and Direct messages.
  *
@@ -61,6 +75,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     personalAssistantRow,
     productAssistantRow,
     projectRow,
+    projectWaiting,
     starredEntry,
   } = channelsMenuRows(input)
 
@@ -92,6 +107,10 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     ...people(input.sidebarPeople.filter((person) => !person.isViewer)),
   ]
 
+  const starred = input.visibleStarredEntries.map(starredEntry)
+  const sharedChannels = input.standaloneChannels.map((channel) =>
+    channelRow(channel, input.starredChannelIds.has(channel.id)))
+
   const groups: SidebarMenuGroup[] = [
     {
       id: 'top',
@@ -119,10 +138,10 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     },
     ...(input.visibleStarredEntries.length === 0 ? [] : [{
       domId: 'sidebar-nav-starred',
-      header: { icon: 'star' as const, label: t.shell('sidebar.starred') },
+      header: { icon: 'star' as const, label: t.shell('sidebar.starred'), unread: waitingIn(starred) },
       id: 'starred',
       starActions: 'menu' as const,
-      items: { items: input.visibleStarredEntries.map(starredEntry), status: 'ready' as const },
+      items: { items: starred, status: 'ready' as const },
     }]),
     {
       domId: 'sidebar-nav-projects',
@@ -134,6 +153,9 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           onPress: input.onOpenCreateProject,
         },
         label: t.shell('navigation.projects'),
+        // A project says its board and docs only while it is itself folded, so
+        // the group's total is asked of the projects rather than of their rows.
+        unread: input.visibleSidebarProjects.reduce((total, project) => total + projectWaiting(project), 0),
       },
       id: 'projects',
       items: {
@@ -153,13 +175,13 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           onPress: () => input.onOpenCreateChannel({ scope: 'standalone' }),
         },
         label: t.shell('sidebar.sharedChannels'),
+        unread: waitingIn(sharedChannels),
       },
       id: 'channels',
       items: {
-        items: input.standaloneChannels.length === 0
+        items: sharedChannels.length === 0
           ? [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }]
-          : input.standaloneChannels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+          : sharedChannels,
         status: 'ready',
       },
     },
@@ -173,6 +195,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           onPress: input.onNavigateNewConversation,
         },
         label: t.shell('sidebar.directMessages'),
+        unread: waitingIn(directMessages),
       },
       id: 'dms',
       items: { items: directMessages, status: 'ready' },

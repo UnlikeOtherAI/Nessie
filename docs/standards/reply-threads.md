@@ -64,6 +64,42 @@ lists/cards, reply summaries and unread DM inbox together. The headless
 `pnpm --filter @nessie/admin test:e2e:unread-badges` evaluation checks chat reads,
 sibling reply badges and Classic/Tree conversation lists on desktop and phone.
 
+**Every count has somewhere to be seen.** A room's count covers every thread
+in it, so each place that can hide a room says what it hides:
+
+- A folded section of the Channels menu (Starred, Projects, Shared channels,
+  Direct messages) shows the total under it, as a folded project does
+  ([sidebar menu](../plans/2026-09-28-sidebar-menu-component.md)).
+- A starred agent's row carries its DM's count. Starred is the only row that DM
+  has — Direct messages leaves starred rooms out — and the row used to carry no
+  count at all.
+- The section buttons (rail, phone tab bar) carry the section's count, from the
+  same function as the app icon's total
+  ([native shell](../navigation/native-shell.md), `nessie:attention`).
+- In a room, the Chats tool carries the unread of the room's conversations
+  other than the one on screen (`unreadInOtherConversations`, read by the
+  dock's existing per-agent watcher). A room whose main chat is empty can still
+  hold seven unread in its agents' conversations; that tool is where they are
+  listed.
+
+**Reading is seeing, in front of the person.** The open conversation is
+acknowledged when its newest message has rendered *and the page is visible*
+(`useThreadReadMarker`, `useDocumentVisible`): a conversation left open in a
+background tab used to clear every badge the moment a message arrived. A
+Threads inbox card is acknowledged when the end of its replies is on screen in
+a visible page (`useSeenInForeground`), without a press; **Mark read** remains.
+Under **Unread only**, a card read during the visit keeps its place until the
+filter or the page changes (`holdReadThreadCards`), so the list does not move
+under the person reading it. An acknowledgement the server refuses is not asked
+again for the same newest message — the read marker's effect runs on every
+render, and without that a refusal repeated for as long as the conversation
+stayed open.
+
+**Counts do not depend on the notification setting.** The stream subscription
+that refreshes the channel list on `message.new`/`message.reply` follows the
+session; turning notifications off only silences the banner
+(`useMessageNotifications`).
+
 ## Container threads as conversations
 
 The Threads inbox pages followed activity in SQL and hydrates message bodies

@@ -197,9 +197,13 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
   const unreadIn = (channels: readonly ChannelRecord[]): number =>
     channels.reduce((total, channel) => total + (channel.unreadCount ?? 0), 0)
 
+  /** Everything waiting in a project: its channels' unread and its board and docs. */
+  const projectWaiting = (project: SidebarProject): number =>
+    unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
+
   const projectRow = (project: SidebarProject): SidebarMenuRow => {
     const collapsed = input.collapsedProjectIds.has(project.id)
-    const waiting = unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
+    const waiting = projectWaiting(project)
     return {
       children: {
         items: project.channels.length === 0
@@ -398,7 +402,11 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         onSelect: () => (channelId ? input.onNavigateChannel(channelId) : input.onNavigateAgent(agent.id)),
         prewarm: `/admin/agents/${agent.id}`,
         star: star('agent', agent.id, name, true),
-        unread: undefined,
+        // Starred, this is the only row the agent's DM has: Direct messages
+        // leaves it out. Its count has nowhere else to stand.
+        unread: agent.agentKind === 'personal_assistant'
+          ? input.personalAssistantUnreadCount
+          : channelId ? input.unreadCountByChannelId.get(channelId) ?? 0 : undefined,
       })
     }
     if (entry.type === 'channel') {
@@ -445,6 +453,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     personalAssistantRow,
     productAssistantRow,
     projectRow,
+    projectWaiting,
     starredEntry,
   }
 }

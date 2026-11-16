@@ -29,6 +29,17 @@
       "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan."
     ]
   },
+  "unread": {
+    "title": "Lihat apa yang belum dibaca",
+    "items": [
+      "Angka di samping kanal, pesan langsung, atau agen menunjukkan berapa banyak pesan di sana yang belum Anda baca. Bagian yang dilipat (<strong>Berbintang</strong>, <strong>Proyek</strong>, <strong>Kanal bersama</strong>, atau <strong>Pesan langsung</strong>) dan proyek yang dilipat menampilkan jumlah seluruh isinya.",
+      "Tombol di tepi jendela juga membawa angka: <strong>Kanal</strong> untuk pesan yang belum dibaca, <strong>Proyek</strong> untuk tiket yang ditugaskan kepada Anda, dan <strong>Dokumen</strong> untuk dokumen yang diterbitkan untuk Anda. Anda melihatnya dari mana pun di Nessie.",
+      "Membuka percakapan menandai apa yang ditampilkannya sebagai sudah dibaca. Balasan dalam utas tetap belum dibaca sampai Anda membuka utas itu; pesan di atasnya menunjukkan jumlahnya.",
+      "<strong>Utas</strong> mencantumkan utas yang Anda ikuti. Sebuah utas ditandai sudah dibaca ketika balasan terbarunya muncul di layar Anda, atau ketika Anda menekan <strong>Tandai sudah dibaca</strong>. Saat <strong>Hanya yang belum dibaca</strong> aktif, utas yang baru saja Anda baca tetap di tempatnya sampai Anda meninggalkan daftar.",
+      "Di kanal tempat agen bekerja dalam percakapan mereka sendiri, angka itu bisa jadi milik percakapan tersebut, bukan pesan kanal itu sendiri. <strong>Obrolan</strong>, di tepi kanan kanal, menunjukkan berapa yang belum dibaca dan mencantumkannya.",
+      "Tidak ada yang ditandai sudah dibaca selama Nessie berada di tab latar belakang atau jendela yang diminimalkan. Selama <strong>Fokus</strong> aktif, angka-angka disembunyikan."
+    ]
+  },
   "watch": {
     "title": "Amati saat bekerja",
     "text": "Selagi agen bekerja, sebuah gelembung di akhir percakapan menampilkan namanya dan pikiran terbarunya. Pilih gelembung itu untuk membuka proses berpikir: setiap langkah, alat, dan hasil sejauh ini. Halaman agen menampilkan hal yang sama di bawah <strong>Aktivitas</strong> → <strong>Sedang berlangsung</strong>.",

@@ -29,6 +29,19 @@ test('does not duplicate a pending or acknowledged read marker', () => {
   assert.equal(shouldMarkThreadRead({ ...input, lastReadMarker: null, pendingReadMarker: 'thread-1:message-1' }), null)
 })
 
+test('does not offer again an acknowledgement the server refused, until a newer message arrives', () => {
+  const input = {
+    enabled: true,
+    lastReadMarker: null,
+    pendingReadMarker: null,
+    refusedReadMarker: 'thread-1:message-1',
+    threadId: 'thread-1',
+  }
+
+  assert.equal(shouldMarkThreadRead({ ...input, latestMessageId: 'message-1' }), null)
+  assert.equal(shouldMarkThreadRead({ ...input, latestMessageId: 'message-2' }), 'thread-1:message-2')
+})
+
 test('waits for a complete reply conversation before marking it read', () => {
   assert.equal(isConversationReadReady({
     isReplyConversation: true,

@@ -1,15 +1,22 @@
+// `refusedReadMarker` is the acknowledgement the server last turned down. The
+// effect that asks runs on every render, so without it a refusal was asked
+// again at once, and again, for as long as the conversation stayed open. The
+// same marker is not offered twice; a newer message makes a new one.
 export const shouldMarkThreadRead = (input: {
   enabled: boolean
   lastReadMarker: string | null
   latestMessageId: string | undefined
   pendingReadMarker: string | null
+  refusedReadMarker?: string | null
   threadId: string | undefined
 }): string | null => {
   if (!input.enabled || !input.threadId || !input.latestMessageId) {
     return null
   }
   const marker = `${input.threadId}:${input.latestMessageId}`
-  return input.lastReadMarker === marker || input.pendingReadMarker === marker
+  return input.lastReadMarker === marker
+    || input.pendingReadMarker === marker
+    || input.refusedReadMarker === marker
     ? null
     : marker
 }

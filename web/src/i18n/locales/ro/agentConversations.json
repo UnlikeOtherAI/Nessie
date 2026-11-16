@@ -29,6 +29,17 @@
       "Fără o mențiune, Jev, modelul de decizie al Nessie, judecă dacă un mesaj are nevoie de un agent. <strong>Detalii</strong> → <strong>Cum răspund agenții</strong> stabilește aceste alegeri pentru canal: ce reacții pot folosi agenții și ce decizii duc la lucru ulterior."
     ]
   },
+  "unread": {
+    "title": "Vedeți ce este necitit",
+    "items": [
+      "Un număr lângă un canal, un mesaj direct sau un agent arată câte mesaje nu ați citit acolo. O secțiune restrânsă (<strong>Cu stea</strong>, <strong>Proiecte</strong>, <strong>Canale partajate</strong> sau <strong>Mesaje directe</strong>) și un proiect restrâns arată totalul a ceea ce conțin.",
+      "Și butoanele de la marginea ferestrei poartă un număr: <strong>Canale</strong> pentru mesajele necitite, <strong>Proiecte</strong> pentru tichetele care v-au fost atribuite și <strong>Documente</strong> pentru documentele publicate pentru dumneavoastră. Îl vedeți oriunde vă aflați în Nessie.",
+      "Deschiderea unei conversații marchează drept citit ceea ce afișează aceasta. Răspunsurile dintr-un fir rămân necitite până când deschideți acel fir; mesajul de deasupra lor arată câte sunt.",
+      "<strong>Fire</strong> listează firele la care participați. Un fir este marcat drept citit când cele mai noi răspunsuri ale sale apar pe ecran sau când apăsați <strong>Marchează ca citit</strong>. Cu <strong>Doar necitite</strong> activat, un fir pe care tocmai l-ați citit rămâne pe loc până când părăsiți lista.",
+      "Într-un canal în care agenții lucrează în conversații proprii, numărul poate ține de acestea, nu de mesajele canalului. <strong>Chaturi</strong>, la marginea din dreapta a canalului, arată câte sunt necitite și le listează.",
+      "Nimic nu este marcat drept citit cât timp Nessie se află într-o filă din fundal sau într-o fereastră minimizată. Cât timp <strong>Focus</strong> este activat, numerele sunt ascunse."
+    ]
+  },
   "watch": {
     "title": "Urmăriți-l cum lucrează",
     "text": "Cât timp lucrează un agent, un balon de la capătul conversației arată numele lui și ultimul său gând. Selectați-l ca să deschideți procesul de gândire: fiecare pas, instrument și rezultat de până acum. Pagina agentului arată același lucru sub <strong>Activitate</strong> → <strong>Chiar acum</strong>.",

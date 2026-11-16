@@ -29,6 +29,17 @@
       "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön."
     ]
   },
+  "unread": {
+    "title": "Näe, mikä on lukematta",
+    "items": [
+      "Kanavan, yksityisviestin tai agentin vieressä oleva luku kertoo, montako viestiä siellä on lukematta. Suljettu osio (<strong>Tähdellä merkityt</strong>, <strong>Projektit</strong>, <strong>Jaetut kanavat</strong> tai <strong>Yksityisviestit</strong>) ja suljettu projekti näyttävät sisältönsä yhteismäärän.",
+      "Myös ikkunan reunan painikkeissa on luku: <strong>Kanavat</strong> lukemattomille viesteille, <strong>Projektit</strong> sinulle osoitetuille tiketeille ja <strong>Dokumentit</strong> sinulle julkaistuille asiakirjoille. Näet sen kaikkialla Nessiessä.",
+      "Kun avaat keskustelun, sen näyttämä sisältö merkitään luetuksi. Ketjun vastaukset pysyvät lukemattomina, kunnes avaat ketjun; niiden yläpuolella oleva viesti näyttää, montako niitä on.",
+      "<strong>Ketjut</strong> luettelee ketjut, joihin osallistut. Ketju merkitään luetuksi, kun sen uusimmat vastaukset tulevat näytöllesi tai kun painat <strong>Merkitse luetuksi</strong>. Kun <strong>Vain lukemattomat</strong> on päällä, juuri lukemasi ketju pysyy paikallaan, kunnes poistut luettelosta.",
+      "Kanavassa, jossa agentit työskentelevät omissa keskusteluissaan, luku voi kuulua niille eikä kanavan omille viesteille. Kanavan oikeassa reunassa oleva <strong>Keskustelut</strong> näyttää, montako on lukematta, ja luettelee ne.",
+      "Mitään ei merkitä luetuksi, kun Nessie on taustalla olevassa välilehdessä tai pienennetyssä ikkunassa. Kun <strong>Fokus</strong> on päällä, luvut ovat piilossa."
+    ]
+  },
   "watch": {
     "title": "Seuraa sen työskentelyä",
     "text": "Kun agentti työskentelee, keskustelun lopussa oleva kupla näyttää sen nimen ja viimeisimmän ajatuksen. Valitse se avataksesi ajatteluprosessin: kaikki vaiheet, työkalut ja tulokset tähän asti. Agentin sivulla sama näkyy kohdassa <strong>Toiminta</strong> → <strong>Juuri nyt</strong>.",

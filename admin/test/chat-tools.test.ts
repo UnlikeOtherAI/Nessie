@@ -19,6 +19,8 @@ import {
   readOpenChatTool,
   resolveChatToolAgents,
   selectedChatToolAgent,
+  unreadConversationTotal,
+  unreadInOtherConversations,
   writeChatToolAgentId,
   writeOpenChatTool,
 } from '../src/components/features/channels/tool-rail/chat-tools'
@@ -337,6 +339,33 @@ describe('the conversations live dot', () => {
     // rather than kept alight.
     assert.equal(anyConversationRunning({ 'agent-9': true }, agents), false)
     assert.equal(anyConversationRunning({ 'agent-1': true }, []), false)
+  })
+
+  it('counts what is unread in the room’s other conversations, each thread once', () => {
+    const row = (id: string, channelId: string, unreadCount: number) =>
+      ({ channel: { id: channelId }, id, unreadCount })
+    const triage = [
+      row('general', 'room', 2),
+      row('triage-1', 'room', 1),
+      row('triage-2', 'room', 1),
+      row('read', 'room', 0),
+      // The same agent's conversation in another room is that room's to count.
+      row('elsewhere', 'other-room', 9),
+    ]
+    assert.deepEqual(unreadInOtherConversations(triage, 'room', null), { general: 2, 'triage-1': 1, 'triage-2': 1 })
+    // The conversation on screen is being read; it is not "elsewhere".
+    assert.deepEqual(unreadInOtherConversations(triage, 'room', 'triage-1'), { general: 2, 'triage-2': 1 })
+    assert.deepEqual(unreadInOtherConversations(triage, null, null), {})
+
+    const agents = [researcher, editor]
+    // The room's own thread is listed under both agents and counted once.
+    assert.equal(unreadConversationTotal({
+      'agent-1': { general: 2, 'triage-1': 1 },
+      'agent-2': { general: 2, draft: 4 },
+      // An agent the rail no longer names says nothing.
+      'agent-9': { stale: 5 },
+    }, agents), 7)
+    assert.equal(unreadConversationTotal({}, agents), 0)
   })
 
   it('polls every agent up to the cap, and only the selected one past it', () => {

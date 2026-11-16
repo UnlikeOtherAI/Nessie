@@ -29,6 +29,17 @@
       "Uden en omtale vurderer Jev, Nessies beslutningsmodel, om en besked overhovedet har brug for en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> sætter valgene for kanalen: hvilke reaktioner agenter må bruge, og hvilke beslutninger der fører til opfølgende arbejde."
     ]
   },
+  "unread": {
+    "title": "Se, hvad der er ulæst",
+    "items": [
+      "Et tal ved siden af en kanal, en direkte besked eller en agent viser, hvor mange beskeder du ikke har læst der. En sammenfoldet sektion (<strong>Stjernemarkeret</strong>, <strong>Projekter</strong>, <strong>Delte kanaler</strong> eller <strong>Direkte beskeder</strong>) og et sammenfoldet projekt viser summen af det, der ligger i dem.",
+      "Knapperne langs vinduets kant har også et tal: <strong>Kanaler</strong> for ulæste beskeder, <strong>Projekter</strong> for sager, der er tildelt dig, og <strong>Dokumenter</strong> for dokumenter, der er udgivet til dig. Du ser det, uanset hvor du er i Nessie.",
+      "Når du åbner en samtale, markeres det, den viser, som læst. Svar i en tråd forbliver ulæste, indtil du åbner tråden; beskeden over dem viser, hvor mange der er.",
+      "<strong>Tråde</strong> viser de tråde, du deltager i. En tråd markeres som læst, når dens nyeste svar kommer frem på din skærm, eller når du trykker på <strong>Markér som læst</strong>. Når <strong>Kun ulæste</strong> er slået til, bliver en tråd, du lige har læst, stående, indtil du forlader listen.",
+      "I en kanal, hvor agenter arbejder i deres egne samtaler, kan tallet høre til dem og ikke til kanalens egne beskeder. <strong>Chats</strong> ved kanalens højre kant viser, hvor mange der er ulæste, og lister dem.",
+      "Intet markeres som læst, mens Nessie ligger i en fane i baggrunden eller i et minimeret vindue. Så længe <strong>Fokus</strong> er slået til, er tallene skjult."
+    ]
+  },
   "watch": {
     "title": "Følg med, mens den arbejder",
     "text": "Mens en agent arbejder, viser en boble nederst i samtalen dens navn og dens seneste tanke. Vælg den for at åbne tankeprocessen: hvert trin, værktøj og resultat indtil nu. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Lige nu</strong>.",

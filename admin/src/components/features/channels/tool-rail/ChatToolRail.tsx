@@ -1,6 +1,7 @@
 import { Icon } from '../../../primitives/icons'
 import { useTranslation } from 'react-i18next'
 
+import { attentionBadgeText } from '../../../../facades/alerts/section-attention'
 import type { ChatTool, ChatToolId } from './chat-tools'
 
 type ChatToolRailProps = {
@@ -19,6 +20,12 @@ type ChatToolRailProps = {
    * a door onto an empty room.
    */
   tools: readonly ChatTool[]
+  /**
+   * What is unread behind a tool: the room's conversations other than the one
+   * on screen. The room's own badge counts them, so the tool that lists them
+   * says how many.
+   */
+  unreadTools?: Partial<Record<ChatToolId, number>>
   onToggle: (tool: ChatToolId) => void
 }
 
@@ -41,6 +48,7 @@ export const ChatToolRail = ({
   onToggle,
   openTool,
   tools,
+  unreadTools = {},
 }: ChatToolRailProps) => {
   const { t } = useTranslation('channels')
   const labels: Record<ChatToolId, string> = {
@@ -65,6 +73,7 @@ export const ChatToolRail = ({
   >
     {tools.map((tool) => {
       const live = liveTools.has(tool.id)
+      const unread = unreadTools[tool.id] ?? 0
       return (
         <button
           // `aria-disabled` rather than `disabled`: a disabled button shows no
@@ -86,6 +95,11 @@ export const ChatToolRail = ({
                 aria-hidden="true"
                 className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[color:var(--success)]"
               />
+            ) : null}
+            {unread > 0 ? (
+              <span className="nav-attention-badge sidebar-unread-count" data-nav-part="unread">
+                {attentionBadgeText(unread)}
+              </span>
             ) : null}
           </span>
           <span className="admin-rail-btn-label">{labels[tool.id]}</span>

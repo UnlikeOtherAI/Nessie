@@ -65,6 +65,8 @@ const Header = ({
   if (!header) return null
   const collapsible = header.collapsible !== false
   const chevron = <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
+  // Folded, the rows that would say what is waiting are not drawn.
+  const waiting = collapsible && !expanded ? header.unread ?? 0 : 0
   const title = (
     <>
       {header.icon ? <Icon className="sidebar-menu-header-icon" name={header.icon} size="sm" /> : null}
@@ -73,6 +75,14 @@ const Header = ({
         <span className="sidebar-menu-count sidebar-menu-header-count" data-menu-part="count" title={header.count.label}>
           <span aria-hidden="true">{header.count.text}</span>
           <span className="sr-only">{header.count.label}</span>
+        </span>
+      ) : null}
+      {waiting > 0 ? (
+        <span
+          className="sidebar-menu-unread sidebar-unread-count sidebar-menu-header-unread"
+          data-menu-part="unread"
+        >
+          {waiting}
         </span>
       ) : null}
     </>
@@ -84,6 +94,7 @@ const Header = ({
       data-menu-expanded={collapsible ? String(expanded) : undefined}
       data-menu-item="header"
       data-menu-label={header.label}
+      data-unread={waiting > 0 ? 'true' : undefined}
     >
       {collapsible ? (
         <button

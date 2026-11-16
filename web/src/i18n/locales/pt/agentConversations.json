@@ -29,6 +29,17 @@
       "Sem menção, o Jev, o modelo de decisão do Nessie, avalia se uma mensagem precisa de um agente. <strong>Detalhes</strong> → <strong>Como os agentes respondem</strong> define essas escolhas para o canal: que reações os agentes podem usar e que decisões levam a trabalho de seguimento."
     ]
   },
+  "unread": {
+    "title": "Ver o que está por ler",
+    "items": [
+      "Um número junto de um canal, de uma mensagem direta ou de um agente indica quantas mensagens ainda não leu aí. Uma secção recolhida (<strong>Com estrela</strong>, <strong>Projetos</strong>, <strong>Canais partilhados</strong> ou <strong>Mensagens diretas</strong>) e um projeto recolhido mostram o total do que têm dentro.",
+      "Os botões na margem da janela também têm um número: <strong>Canais</strong> para as mensagens por ler, <strong>Projetos</strong> para os tickets que lhe foram atribuídos e <strong>Docs</strong> para os documentos publicados para si. Vê-o em qualquer parte do Nessie.",
+      "Abrir uma conversa marca como lido o que ela mostra. As respostas de um tópico ficam por ler até abrir esse tópico; a mensagem acima indica quantas são.",
+      "<strong>Tópicos</strong> lista os tópicos em que participa. Um tópico é marcado como lido quando as respostas mais recentes aparecem no ecrã, ou quando prime <strong>Marcar como lido</strong>. Com <strong>Apenas não lidos</strong> ativado, um tópico que acabou de ler fica no mesmo sítio até sair da lista.",
+      "Num canal em que os agentes trabalham em conversas próprias, o número pode pertencer a essas conversas e não às mensagens do canal. <strong>Chats</strong>, na margem direita do canal, indica quantas estão por ler e lista-as.",
+      "Nada é marcado como lido enquanto o Nessie estiver num separador em segundo plano ou numa janela minimizada. Enquanto o <strong>Foco</strong> estiver ativado, os números ficam ocultos."
+    ]
+  },
   "watch": {
     "title": "Acompanhe o trabalho",
     "text": "Enquanto um agente trabalha, uma bolha no fim da conversa mostra o seu nome e o seu último pensamento. Selecione-a para abrir o processo de pensamento: cada passo, ferramenta e resultado até ao momento. A página do agente mostra o mesmo em <strong>Atividade</strong> → <strong>Neste momento</strong>.",

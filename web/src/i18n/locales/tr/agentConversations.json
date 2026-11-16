@@ -29,6 +29,17 @@
       "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını."
     ]
   },
+  "unread": {
+    "title": "Neyin okunmadığını görün",
+    "items": [
+      "Bir kanalın, doğrudan mesajın veya ajanın yanındaki sayı, orada kaç mesajı okumadığınızı gösterir. Daraltılmış bir bölüm (<strong>Yıldızlı</strong>, <strong>Projeler</strong>, <strong>Paylaşılan kanallar</strong> veya <strong>Doğrudan mesajlar</strong>) ve daraltılmış bir proje, içindekilerin toplamını gösterir.",
+      "Pencerenin kenarındaki düğmelerde de bir sayı bulunur: okunmamış mesajlar için <strong>Kanallar</strong>, size atanan talepler için <strong>Projeler</strong> ve sizin için yayımlanan belgeler için <strong>Belgeler</strong>. Nessie’nin neresinde olursanız olun bunu görürsünüz.",
+      "Bir konuşmayı açtığınızda, gösterdiği içerik okundu olarak işaretlenir. Bir yazışma dizisindeki yanıtlar, o diziyi açana kadar okunmamış kalır; üstlerindeki mesaj kaç tane olduğunu gösterir.",
+      "<strong>Diziler</strong>, katıldığınız yazışma dizilerini listeler. Bir dizi, en yeni yanıtları ekranınıza geldiğinde veya <strong>Okundu olarak işaretle</strong> düğmesine bastığınızda okundu olarak işaretlenir. <strong>Yalnızca okunmamışlar</strong> açıkken, az önce okuduğunuz dizi listeden ayrılana kadar yerinde kalır.",
+      "Ajanların kendi konuşmalarında çalıştığı bir kanalda sayı, kanalın kendi mesajlarına değil bu konuşmalara ait olabilir. Kanalın sağ kenarındaki <strong>Sohbetler</strong>, kaçının okunmadığını gösterir ve bunları listeler.",
+      "Nessie arka plandaki bir sekmede veya simge durumuna küçültülmüş bir penceredeyken hiçbir şey okundu olarak işaretlenmez. <strong>Odak</strong> açıkken sayılar gizlenir."
+    ]
+  },
   "watch": {
     "title": "Çalışmasını izleyin",
     "text": "Bir ajan çalışırken, sohbetin sonunda bir balon adını ve en son düşüncesini gösterir. Düşünce sürecini açmak için balona tıklayın: şimdiye kadarki her adımı, aracı ve sonucu görürsünüz. Ajanın sayfasında aynı bilgi <strong>Etkinlik</strong> → <strong>Şu anda</strong> altında gösterilir.",

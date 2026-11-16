@@ -29,6 +29,17 @@
       "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Cómo responden los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento."
     ]
   },
+  "unread": {
+    "title": "Ver lo que está sin leer",
+    "items": [
+      "Un número junto a un canal, un mensaje directo o un agente indica cuántos mensajes tiene allí sin leer. Una sección plegada (<strong>Destacados</strong>, <strong>Proyectos</strong>, <strong>Canales compartidos</strong> o <strong>Mensajes directos</strong>) y un proyecto plegado muestran el total de lo que contienen.",
+      "Los botones del borde de la ventana también llevan un número: <strong>Canales</strong> para los mensajes sin leer, <strong>Proyectos</strong> para los tickets que se le han asignado y <strong>Docs</strong> para los documentos publicados para usted. Lo ve desde cualquier parte de Nessie.",
+      "Al abrir una conversación, lo que muestra queda marcado como leído. Las respuestas de un hilo siguen sin leer hasta que abre ese hilo; el mensaje que está encima indica cuántas son.",
+      "<strong>Hilos</strong> muestra los hilos en los que participa. Un hilo queda marcado como leído cuando sus respuestas más recientes aparecen en su pantalla o cuando pulsa <strong>Marcar como leído</strong>. Con <strong>Solo no leídos</strong> activado, un hilo que acaba de leer se queda en su sitio hasta que sale de la lista.",
+      "En un canal donde los agentes trabajan en conversaciones propias, el número puede corresponder a estas y no a los mensajes del canal. <strong>Chats</strong>, en el borde derecho del canal, indica cuántos hay sin leer y los muestra.",
+      "Nada se marca como leído mientras Nessie está en una pestaña en segundo plano o en una ventana minimizada. Mientras <strong>Foco</strong> está activado, los números están ocultos."
+    ]
+  },
   "watch": {
     "title": "Mira cómo trabaja",
     "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. La página del agente muestra lo mismo en <strong>Actividad</strong> → <strong>Ahora mismo</strong>.",

@@ -16,6 +16,8 @@ import { ChatBrowserPip } from './ChatBrowserPip'
 import { ChatToolRail } from './ChatToolRail'
 import {
   anyConversationRunning,
+  unreadConversationTotal,
+  unreadInOtherConversations,
   availableChatTools,
   chatToolAgentsToWatch,
   chatToolDoorway,
@@ -73,10 +75,12 @@ type ChatToolDockProps = {
 }
 
 type ConversationRunWatcherProps = {
+  activeChannelId: string | null
   activeThreadId: string | null
   agentId: string
   enabled: boolean
   onChange: (agentId: string, running: boolean) => void
+  onUnread: (agentId: string, unreadByThread: Record<string, number>) => void
   refetchInterval: number
 }
 
@@ -89,18 +93,26 @@ type ConversationRunWatcherProps = {
  * itself, so opening the column costs no second request.
  */
 const ConversationRunWatcher = ({
+  activeChannelId,
   activeThreadId,
   agentId,
   enabled,
   onChange,
+  onUnread,
   refetchInterval,
 }: ConversationRunWatcherProps) => {
   const conversations = useAgentConversations(agentId, { enabled, refetchInterval })
   const running = hasOtherRunningConversation(conversations.data, activeThreadId)
+  // Compared as text: the rows are a new array on every read, and a report per
+  // read would re-render the dock for a count that has not changed.
+  const unread = JSON.stringify(unreadInOtherConversations(conversations.data, activeChannelId, activeThreadId))
 
   useEffect(() => {
     onChange(agentId, running)
   }, [agentId, onChange, running])
+  useEffect(() => {
+    onUnread(agentId, JSON.parse(unread) as Record<string, number>)
+  }, [agentId, onUnread, unread])
 
   return null
 }
@@ -206,6 +218,14 @@ export const ChatToolDock = ({
     )
   }, [])
   const otherConversationRunning = conversationsEnabled && anyConversationRunning(runningByAgentId, agents)
+  const [unreadByAgentId, setUnreadByAgentId] = useState<Record<string, Record<string, number>>>({})
+  const reportUnread = useCallback((agentId: string, unreadByThread: Record<string, number>) => {
+    setUnreadByAgentId((current) => ({ ...current, [agentId]: unreadByThread }))
+  }, [])
+  const unreadTools = useMemo(
+    () => (conversationsEnabled ? { conversations: unreadConversationTotal(unreadByAgentId, agents) } : {}),
+    [agents, conversationsEnabled, unreadByAgentId],
+  )
 
   const liveTools = useMemo(() => {
     const live = new Set<ChatToolId>()
@@ -218,11 +238,13 @@ export const ChatToolDock = ({
     <>
       {watched.map((agent) => (
         <ConversationRunWatcher
+          activeChannelId={activeChannelId}
           activeThreadId={activeThreadId}
           agentId={agent.id}
           enabled={conversationsOpen || !single}
           key={agent.id}
           onChange={reportRunning}
+          onUnread={reportUnread}
           refetchInterval={conversationsOpen ? WATCHING_POLL_MS : RAIL_POLL_MS}
         />
       ))}
@@ -274,6 +296,7 @@ export const ChatToolDock = ({
         <ChatToolRail
           blockedReason={crowded ? t('child.toolRail.crowdedReason') : null}
           liveTools={liveTools}
+          unreadTools={unreadTools}
           onToggle={onToggle}
           openTool={crowded ? null : openTool}
           tools={tools}

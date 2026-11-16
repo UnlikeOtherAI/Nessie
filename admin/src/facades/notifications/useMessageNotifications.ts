@@ -356,7 +356,9 @@ export const useMessageNotifications = (input: {
       currentUserId: currentUserId ?? '',
       onToast: input.onToast,
       openChannel: input.openChannel,
-      suppressNotifications: input.suppressNotifications,
+      // Turning notifications off silences the banner, like Focus. It does not
+      // stop the counts: the stream stays subscribed and still refreshes them.
+      suppressNotifications: input.suppressNotifications || !notificationsEnabled,
     }
   }, [
     activeRootMessageId,
@@ -366,15 +368,20 @@ export const useMessageNotifications = (input: {
     input.onToast,
     input.openChannel,
     input.suppressNotifications,
+    notificationsEnabled,
   ])
 
-  const enabled = Boolean(currentUserId) && notificationsEnabled
+  // The same frames keep the sidebar's unread counts and open threads current,
+  // so the subscription follows the session, never the notification setting:
+  // with it tied to the setting, a person who turned notifications off saw
+  // counts only as fresh as the channel list's next refetch.
+  const enabled = Boolean(currentUserId)
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !notificationsEnabled) {
       notifiedMessageIdsRef.current.clear()
     }
-  }, [enabled])
+  }, [enabled, notificationsEnabled])
 
   const handleMessageCreated = useCallback(async (payload: MessageCreatedPayload): Promise<void> => {
     const context = readTeamContentContext()

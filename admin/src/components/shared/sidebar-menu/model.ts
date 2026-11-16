@@ -237,6 +237,12 @@ export type SidebarMenuGroup = {
      */
     menu?: { items: SidebarMenuAction[]; label: string }
     startsCollapsed?: boolean
+    /**
+     * What is waiting under the header. Drawn only while the group is folded:
+     * an open group says it on its rows, and a folded one would otherwise hide
+     * that anything is waiting at all.
+     */
+    unread?: number
   }
   id: string
   items: SidebarMenuChildren

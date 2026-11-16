@@ -29,6 +29,17 @@
       "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Jak agenti reagují</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci."
     ]
   },
+  "unread": {
+    "title": "Zjistěte, co je nepřečtené",
+    "items": [
+      "Číslo u kanálu, soukromé zprávy nebo agenta říká, kolik zpráv jste tam ještě nečetli. Sbalená sekce (<strong>Označené hvězdičkou</strong>, <strong>Projekty</strong>, <strong>Sdílené kanály</strong> nebo <strong>Soukromé zprávy</strong>) a sbalený projekt ukazují součet toho, co je uvnitř.",
+      "Číslo nesou i tlačítka na okraji okna: <strong>Kanály</strong> pro nepřečtené zprávy, <strong>Projekty</strong> pro tikety, které vám byly přiřazeny, a <strong>Dok.</strong> pro dokumenty, které pro vás byly zveřejněny. Vidíte ho odkudkoli v Nessie.",
+      "Otevřením konverzace se to, co zobrazuje, označí jako přečtené. Odpovědi ve vlákně zůstávají nepřečtené, dokud to vlákno neotevřete; zpráva nad nimi ukazuje, kolik jich je.",
+      "<strong>Vlákna</strong> vypisují vlákna, kterých se účastníte. Vlákno se označí jako přečtené, jakmile se jeho nejnovější odpovědi objeví na vaší obrazovce, nebo když stisknete <strong>Označit jako přečtené</strong>. Je-li zapnuto <strong>Pouze nepřečtené</strong>, právě přečtené vlákno zůstane na místě, dokud seznam neopustíte.",
+      "V kanálu, kde agenti pracují ve vlastních konverzacích, může číslo patřit jim, a ne zprávám samotného kanálu. <strong>Chaty</strong> na pravém okraji kanálu ukazují, kolik je nepřečtených, a vypisují je.",
+      "Nic se neoznačí jako přečtené, dokud je Nessie na kartě na pozadí nebo v minimalizovaném okně. Dokud je zapnutý <strong>Fokus</strong>, čísla jsou skrytá."
+    ]
+  },
   "watch": {
     "title": "Sledujte, jak pracuje",
     "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>.",

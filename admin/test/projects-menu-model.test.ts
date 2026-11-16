@@ -260,6 +260,20 @@ test('a project’s sections load when it is opened, with what the section knows
   assert.equal(held.childrenDomId, 'projects-nav-starred-delivery-sections')
 })
 
+test('a closed project says what is waiting inside it; an open one leaves that to its Boards and Docs', () => {
+  const input = {
+    assignedWorkByProjectId: { delivery: 4 },
+    knowledgeByProjectId: { delivery: 1 },
+  }
+
+  assert.equal(row(build(input), 'projects', 'projects:delivery').unread, 5)
+  assert.equal(
+    row(build({ ...input, expandedProjectIds: new Set(['delivery']) }), 'projects', 'projects:delivery').unread,
+    undefined,
+  )
+  assert.equal(row(build(input), 'projects', 'projects:website').unread, 0)
+})
+
 // ─── A project's sections ───────────────────────────────────────────────────
 
 const sections = (overrides: Partial<ProjectSectionItemsInput> = {}, calls: Calls = []): SidebarMenuRow[] =>
