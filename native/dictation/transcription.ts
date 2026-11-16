@@ -63,7 +63,11 @@ export class DictationSegments {
   /** Throws when recognition has fallen behind or failed; audio is never dropped silently. */
   add(audioBase64: string) {
     if (this.failure) throw this.failure
-    if (this.pending >= this.maxPending) throw new Error('busy')
+    // Falling behind fails the whole dictation, so finish() can never complete without this audio.
+    if (this.pending >= this.maxPending) {
+      this.failure = new Error('busy')
+      throw this.failure
+    }
     this.samples += samplesOf(audioBase64)
     const index = this.texts.length
     this.texts.push('')

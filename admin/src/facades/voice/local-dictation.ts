@@ -1,4 +1,3 @@
-import { transcribeWithCancellation } from '../../../../native/dictation/transcription'
 import { useEffect, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { isDesktopApp } from '../../lib/desktop'
@@ -40,8 +39,6 @@ export const readLocalDictation = async (): Promise<DictationStatus> => {
   if (!isDictationStatus(value)) throw new Error('runtime')
   return value
 }
-export const transcribeLocally = (audioBase64: string, signal: AbortSignal): Promise<{ transcript: string }> =>
-  transcribeWithCancellation(localDictationRequest, audioBase64, signal)
 
 /** Poll only while a surface is visible. The native owner keeps downloading
  * when this hook unmounts; every mount reads the actual installation again. */
