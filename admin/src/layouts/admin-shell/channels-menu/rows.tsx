@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import {
   SidebarConversationsBranch,
 } from '../../../components/features/agents/conversations/SidebarConversationsBranch'
-import { agentDisplayName } from '../../../components/features/agents/agent-display-name'
+import { agentDisplayName } from '../../../components/shared/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'

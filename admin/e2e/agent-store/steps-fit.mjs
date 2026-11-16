@@ -146,11 +146,24 @@ const focused = (page) => page.evaluate(() => {
   return node?.getAttribute('data-testid') ?? node?.closest('[data-testid]')?.getAttribute('data-testid') ?? null
 })
 
+/** Focus a control and wait until the document says it has it. */
+const expectFocus = async (page, locator) => {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await locator.focus()
+    if (await locator.evaluate((node) => node === document.activeElement)) return
+    await page.waitForTimeout(150)
+  }
+  assert.fail('the control never took focus')
+}
+
 const tabOrder = async (context) => {
   // A card is one tab stop for the tile, then its own two controls.
   const store = await openAt(context, '/admin/agent-store')
   const card = store.getByTestId('agent-listing-card-refund-desk')
-  await card.getByTestId('agent-listing-card-open').focus()
+  // The page body is held hidden until its reads answer, and a hidden link takes no focus.
+  const open = card.getByTestId('agent-listing-card-open')
+  await open.waitFor({ state: 'visible' })
+  await expectFocus(store, open)
   await store.keyboard.press('Tab')
   assert.equal(await focused(store), 'listing-trust-reviewed')
   await store.keyboard.press('Tab')

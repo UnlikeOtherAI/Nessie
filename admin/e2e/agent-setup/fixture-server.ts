@@ -89,6 +89,8 @@ const get = async (path: string): Promise<unknown> => {
       if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
       if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
       return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]
+    // The model field names the computer a personal plan runs on from the reader's computers.
+    case '/api/executors': return []
     case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
     case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
     case '/api/voice/telephone/models': return {

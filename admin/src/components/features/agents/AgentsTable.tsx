@@ -12,7 +12,7 @@ import { AgentOwnerCell } from './AgentOwnerCell'
 import { AgentAvailability, agentNeedsAvailability } from './AgentAvailability'
 import { useAgentAvailabilities } from '../../../facades/agents/hooks'
 import { useCanDeleteAgent } from './agent-edit-authority'
-import { agentDisplayName, agentDisplayRole } from './agent-display-name'
+import { agentDisplayName, agentDisplayRole } from '../../shared/agent-display-name'
 
 type Props = {
   agents: AgentRecord[]; emptyMessage: string; isLoading: boolean

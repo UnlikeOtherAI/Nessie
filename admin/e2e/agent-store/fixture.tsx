@@ -9,6 +9,7 @@ import { AgentStoreSection } from '../../src/components/features/agent-store/Age
 import { AppsCatalogue } from '../../src/components/features/apps/AppsCatalogue'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AgentStoreReviewPage } from '../../src/pages/admin/AgentStoreReviewPage'
 import { AgentStoreSubmissionPage } from '../../src/pages/admin/AgentStoreSubmissionPage'
 import { AgentListingPage } from '../../src/pages/AgentListingPage'
@@ -83,9 +84,20 @@ const LeftTo = () => {
   return <p data-return-to={returnTo} data-testid="left-to">{`${location.pathname}${location.search}`}</p>
 }
 
+/**
+ * The shell's phone navigation provider records the current entry for every
+ * automatic redirect; without it a redirect issued after the first one (the
+ * legacy `?add=true` strip, then the install dialog) is dropped as stale.
+ */
+const TrackLocationKey = ({ children }: { children: ReactNode }) => {
+  useTrackLocationKey()
+  return <>{children}</>
+}
+
 const framed = (body: ReactNode) => {
   const content = <div className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]" data-ready="true">{body}</div>
-  return navigationJourney ? content : <LocalBackProvider>{content}</LocalBackProvider>
+  return navigationJourney ? content
+    : <TrackLocationKey><LocalBackProvider>{content}</LocalBackProvider></TrackLocationKey>
 }
 
 /**

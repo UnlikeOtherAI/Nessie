@@ -7,7 +7,7 @@ import { useAgentDetail } from '../../../facades/agents/hooks'
 import { useAgentEditViewer, useCanEditAgent } from './agent-edit-authority'
 import { AgentIdentityBlock } from './AgentIdentityBlock'
 import { agentOwnershipLabel } from './AgentOwnershipState'
-import { agentDisplayName } from './agent-display-name'
+import { agentDisplayName } from '../../shared/agent-display-name'
 
 type AgentDetailDrawerProps = {
   agent: AgentRecord | null

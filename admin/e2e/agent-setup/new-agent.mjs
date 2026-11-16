@@ -252,6 +252,11 @@ const designer = async (harness) => {
   // The choice made beside the conversation is the draft's, so Advanced shows it.
   assert.equal(await page.getByRole('radio', { exact: true, name: 'Just me' }).getAttribute('aria-checked'), 'true')
   await harness.shoot(page, 'new-advanced-drafted')
+  // Hired as chosen above the conversation: the agent works just for the person, on every width.
+  await pressHeaderAction(page, 'Hire')
+  const [hired] = await waitForWrites(page, '/api/agents', 1)
+  assert.equal(hired.method, 'POST')
+  assert.equal(hired.body.visibility, 'private', 'Just me hires a private agent')
   await harness.close(page)
 
   // The slow Designer names the agent, then holds until stopped.
@@ -273,7 +278,9 @@ const designer = async (harness) => {
   await tellDesigner(refused)
   const notice = refused.locator('#agent-creation-mode-tabpanel-create').getByTestId('billing-recovery')
   await notice.waitFor({ timeout: SETTLE_MS })
-  await notice.getByText('There aren’t enough credits for the next reply.').waitFor()
+  // One out-of-tokens message everywhere (billing:recovery.creditsExhausted); only an org admin is offered billing.
+  await notice.getByText('We’ve run out of tokens, so we can’t process AI requests right now. Please top up to continue.')
+    .waitFor()
   await harness.shoot(refused, 'new-create-no-credits')
   await refused.getByRole('button', { exact: true, name: 'Configure manually' }).click()
   await expectEventually(() => creationMode(refused), 'configure', 'a refusal leaves the fields as the way on')
