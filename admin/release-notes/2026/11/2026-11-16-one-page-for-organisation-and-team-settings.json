@@ -7,5 +7,6 @@
     "Keys lists the organisation's keys and the team's keys together. Add a key asks whether the key is for this team or for the whole organisation.",
     "Company connections lists the team's shared mailboxes and browser account beside the organisation's, with the team's shared-mailbox connection and both home pages below.",
     "A team's Overrides tab links to these pages for the team you are working in. For another team it says to switch to that team, and its home page row now shows the address instead of a placeholder."
-  ]
+  ],
+  "pullRequest": 1759
 }
