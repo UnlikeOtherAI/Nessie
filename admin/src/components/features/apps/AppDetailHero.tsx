@@ -122,7 +122,9 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
               'text-sm leading-6 text-[color:var(--tx2)]',
             ].join(' ')}
           >
-            {app.longDescription ?? app.shortDescription}
+            {app.slug === 'odoo' || app.slug === 'google-analytics'
+              ? appText(`integrations.items.${app.slug}.description`)
+              : app.longDescription ?? app.shortDescription}
           </p>
 
           {deepWater ? (

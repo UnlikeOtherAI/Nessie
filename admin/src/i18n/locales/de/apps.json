@@ -375,7 +375,9 @@
       "chat": "Chat",
       "tickets": "Tickets und Code",
       "browsers": "Browser",
-      "ai": "KI"
+      "ai": "KI",
+      "business": "Geschäft",
+      "analytics": "Analysen"
     },
     "items": {
       "google-workspace": {
@@ -421,6 +423,14 @@
       "memory": {
         "name": "Gedächtnis",
         "description": "Was Agenten lernen, zum Lesen und Korrigieren in den Dokumenten jedes Agenten."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Kontakte, Produkte und Verkaufsaufträge aus Odoo lesen."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "Google Analytics 4-Properties, Zugriffe und Berichte lesen."
       }
     },
     "footerLead": "Suchst du etwas anderes?",
@@ -542,5 +552,14 @@
     },
     "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
+  },
+  "odoo": {
+    "setup": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Geben Sie Ihre Odoo-Webadresse und einen API-Schlüssel aus Ihrem Odoo-Konto ein. Ergänzen Sie den Datenbanknamen nur, wenn Ihr Server ihn benötigt. Teilen Sie den Schlüssel nicht in Unterhaltungen.",
+    "urlLabel": "Odoo-Webadresse",
+    "databaseLabel": "Datenbankname (optional)",
+    "invalidUrl": "Geben Sie eine HTTPS-Webadresse ohne Pfad, Passwort oder Abfrage ein."
+  },
+  "googleAnalytics": {
+    "setup": "Melden Sie sich mit einem Google-Konto an, das Ihre Google Analytics 4-Properties lesen darf. Nessie fordert nur Lesezugriff auf Analytics an und kann Ihre Properties nicht ändern."
   }
 }

@@ -375,7 +375,9 @@
       "chat": "Chat",
       "tickets": "Tickets and code",
       "browsers": "Browsers",
-      "ai": "AI"
+      "ai": "AI",
+      "business": "Business",
+      "analytics": "Analytics"
     },
     "items": {
       "google-workspace": {
@@ -421,6 +423,14 @@
       "memory": {
         "name": "Memory",
         "description": "What agents learn, read and corrected in each agent’s Documents."
+      },
+      "odoo": {
+        "name": "Odoo",
+        "description": "Read contacts, products and sales orders from Odoo."
+      },
+      "google-analytics": {
+        "name": "Google Analytics",
+        "description": "Read Google Analytics 4 properties, traffic and reports."
       }
     },
     "footerLead": "Looking for something else?",
@@ -542,5 +552,14 @@
     },
     "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
+  },
+  "odoo": {
+    "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations.",
+    "urlLabel": "Odoo website address",
+    "databaseLabel": "Database name (optional)",
+    "invalidUrl": "Enter an HTTPS website address without a path, password or query."
+  },
+  "googleAnalytics": {
+    "setup": "Sign in with a Google account that can read your Google Analytics 4 properties. Nessie requests read-only access to Analytics; it cannot change your properties."
   }
 }

@@ -115,6 +115,8 @@ export type AccountOwner = z.infer<typeof AccountOwnerSchema>
 /** The Integrations pages (`/admin/apps/integrations/:slug`). */
 export const INTEGRATION_SLUGS = [
   'google-workspace',
+  'google-analytics',
+  'odoo',
   'microsoft-365',
   'slack',
   'jira',
