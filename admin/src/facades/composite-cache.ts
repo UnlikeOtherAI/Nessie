@@ -1,6 +1,7 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
+import type { CompositeRefusal } from '@nessie/schemas'
 
 export class CompositeRefusalError extends ApiClientError {}
 
@@ -47,5 +48,15 @@ export const copyCompositeQuery = (source: QueryClient, target: QueryClient, que
 export const seedCompositeData = (client: QueryClient, queryKey: QueryKey, data: unknown): void => {
   void client.cancelQueries({ queryKey, exact: true }, { revert: false })
   client.setQueryData(queryKey, data)
+}
+
+/** Project one validated composite outcome into its existing facade key. */
+export const seedCompositeMember = <Key extends string>(client: QueryClient, queryKey: QueryKey,
+  response: Partial<Record<Key, unknown>> & { refusals?: Partial<Record<Key, CompositeRefusal>> }, member: Key,
+): void => {
+  const failure = response.refusals?.[member]
+  if (failure) seedCompositeRefusal(client, queryKey, failure)
+  else if (response[member] !== undefined) seedCompositeData(client, queryKey, response[member])
+  else throw new Error('Composite member has no outcome')
 }
 

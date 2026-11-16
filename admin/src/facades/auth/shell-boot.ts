@@ -1,5 +1,4 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import { ShellBootSchema, type MeResponse, type ShellBoot } from '@nessie/schemas'
 import { AuthSessionApiError, isAdmissionRefusal,
   type AuthSessionApi, type SessionSnapshot } from '@nessie/client-core'
@@ -11,8 +10,9 @@ import { tenantHostKeys } from '../team/keys'
 import { billingKeys } from '../billing/keys'
 import { siteAgentKeys } from '../site-agents/keys'
 
-import { seedCompositeData as setShellBootData, seedCompositeRefusal as seedShellBootRefusal } from '../composite-cache'
-export { CompositeRefusalError as ShellBootRefusalError, useCompositeRefusalSubscription as useShellBootRefusalSubscription,
+import { seedCompositeData as setShellBootData, seedCompositeMember } from '../composite-cache'
+export { CompositeRefusalError as ShellBootRefusalError,
+  useCompositeRefusalSubscription as useShellBootRefusalSubscription,
   seedCompositeRefusal as seedShellBootRefusal, copyCompositeQuery as copyShellBootQuery } from '../composite-cache'
 
 export const fetchShellBoot = async (token: string): Promise<ShellBoot> => {
@@ -83,21 +83,16 @@ export const fetchBootSession = async (
 export const seedShellBoot = (client: QueryClient, boot: ShellBoot): void => {
   const { me } = boot
   setShellBootData(client, authKeys.me, me)
-  if (boot.refusals?.organization) seedShellBootRefusal(client, organizationKeys.current, boot.refusals.organization)
-  else setShellBootData(client, organizationKeys.current, boot.organization)
+  seedCompositeMember(client, organizationKeys.current, boot, 'organization')
   const themesKey = themeSettingsKeys.scope(me.user.id, me.context.organizationId, me.context.teamId)
-  if (boot.refusals?.themes) seedShellBootRefusal(client, themesKey, boot.refusals.themes)
-  else setShellBootData(client, themesKey, boot.themes)
+  seedCompositeMember(client, themesKey, boot, 'themes')
   const billingKey = billingKeys.access(me.user.id, me.context.organizationId, me.context.teamId, me.session.sessionId)
-  if (boot.refusals?.billingAccess) seedShellBootRefusal(client, billingKey, boot.refusals.billingAccess)
-  else setShellBootData(client, billingKey, boot.billingAccess)
-  if (boot.refusals?.siteAgentPilot) seedShellBootRefusal(client, siteAgentKeys.pilot(), boot.refusals.siteAgentPilot)
-  else setShellBootData(client, siteAgentKeys.pilot(), boot.siteAgentPilot)
+  seedCompositeMember(client, billingKey, boot, 'billingAccess')
+  seedCompositeMember(client, siteAgentKeys.pilot(), boot, 'siteAgentPilot')
   // Seed the exact route scope the tenant gate will observe after host resolve.
   const hostname = window.location.hostname
   const host = client.getQueryData<{ kind: string | null }>(tenantHostKeys.resolve(hostname))
   const slug = host && host.kind !== 'organisation' ? null : teamPathSegment(window.location.pathname)
   const tenantKey = tenantHostKeys.team(hostname, slug)
-  if (boot.refusals?.tenantTeam) seedShellBootRefusal(client, tenantKey, boot.refusals.tenantTeam)
-  else setShellBootData(client, tenantKey, boot.tenantTeam)
+  seedCompositeMember(client, tenantKey, boot, 'tenantTeam')
 }

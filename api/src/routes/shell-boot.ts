@@ -5,7 +5,6 @@ import { createApiResponse, parseInput, parseOutput, sendApiError, type ApiFailu
 import { CompositeReadError as ShellBootReadError, readCompositeMember, readCompositeOptionalMember,
   compositeFailureOf, reportCompositeMemberFailure } from '../lib/composite-read.js'
 export { CompositeReadError as ShellBootReadError } from '../lib/composite-read.js'
-import { reportApiResponseFailure } from '../lib/error-reporting.js'
 import { timeAdmission } from '../lib/request-timing.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { AuthenticatedRequestState } from '../services/request-admission.js'
@@ -30,8 +29,7 @@ export type ShellBootOperations = {
 const readMember = async <Key extends keyof ShellBootMembers>(
   operations: ShellBootOperations, member: Key, read: BootRead,
 ): Promise<ShellBootMembers[Key]> => {
-  try { return await operations[member](read) }
-  catch (error) { throw new ShellBootReadError(member, error) }
+  return readCompositeMember(member, () => operations[member](read))
 }
 
 type OptionalMember = Exclude<keyof ShellBootMembers, 'me'>
