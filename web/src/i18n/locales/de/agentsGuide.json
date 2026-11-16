@@ -25,7 +25,8 @@
       "<strong>CFO</strong> – baut die Bücher eines Unternehmens aus seinen tatsächlichen Belegen neu auf und führt sie weiter, als Entwürfe oder vollständig.",
       "<strong>Wireframe Designer</strong> – bearbeitet klickbare Wireframes.",
       "<strong>Agent für App-Veröffentlichungen</strong> — Übernimmt einen bestehenden App-Veröffentlichungsprozess oder hilft, einen einzurichten. Öffnen Sie die Unterhaltung in der Liste der integrierten Agenten. Wählen Sie beim ersten Einsatz zwischen selbstständigen Korrekturen und Ihrer abschließenden Freigabe. Verbinden Sie Konten und Computer. Der Agent prüft Versionshinweise, Screenshots, Beschreibungen und API-Kompatibilität und beachtet den vereinbarten Zeitplan und die Veröffentlichungsrechte. Nach Ablauf des Zugriffs kann eine erneute Anmeldung nötig sein."
-    ]
+    ],
+    "hire": "Im <strong>Agent Store</strong> gibt es außerdem ein Regal <strong>Von Nessie</strong> mit Agenten, die Ihr Team einstellen kann, zum Beispiel den <strong>Vertriebsleiter</strong>. Ein eingestellter Agent ist nicht eingebaut: Er kommt als gewöhnlicher geteilter Agent in Ihr Team und lässt sich ändern. Siehe <hire>Einen Agenten einstellen, den Nessie bereitstellt</hire>."
   },
   "designer": {
     "title": "Einen Agenten mit dem Agent Designer erstellen",
@@ -54,11 +55,37 @@
     ],
     "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet."
   },
+  "hire": {
+    "title": "Einen Agenten einstellen, den Nessie bereitstellt",
+    "intro": "Nessie stellt Agenten für jeweils eine Aufgabe bereit. Der erste ist der <strong>Vertriebsleiter</strong>: Er findet Aufträge für das Unternehmen und hilft, sie zu gewinnen, nach der Vertriebsmethode von Nessie. Wenn Sie ihn einstellen, kommt er als geteilter Agent in Ihr Team, und er gehört Ihnen. Anweisungen, Modell und Werkzeuge ändern Sie wie bei jedem Agenten, den Sie selbst erstellt haben.",
+    "steps": [
+      "Wählen Sie im Team-Umschalter das Team, für das der Agent arbeiten soll.",
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agent Store</strong>. Das Regal <strong>Von Nessie</strong> steht ganz oben. Auch eine Suche nach „Vertrieb“ im Store zeigt die Karte.",
+      "Drücken Sie auf der Karte <strong>Vertriebsleiter</strong> auf <strong>Einstellen</strong>. Die Seite des Agenten öffnet sich, mit der Liste <strong>Erste Schritte</strong> auf dem Tab <strong>Info</strong>.",
+      "Arbeiten Sie die Liste ab. Jede Zeile öffnet die Stelle, an der dieser Schritt eingestellt wird."
+    ],
+    "doorway": "Sie können auch bei einem Clients-Kanal beginnen. Wenn auf einem Kanal niemand entwirft oder antwortet, bietet seine Agentenauswahl <strong>Oder stellen Sie den Vertriebsleiter von Nessie ein</strong> an, ebenso der Schritt <strong>Wer antwortet</strong> eines Website-Chats. Nach dem Einstellen kehren Sie mit dem gewählten Vertriebsleiter zum Kanal zurück. Wählen Sie seine Rolle und drücken Sie <strong>Agent hinzufügen</strong>.",
+    "rowsIntro": "Was jede Zeile von <strong>Erste Schritte</strong> bedeutet:",
+    "rows": [
+      "<strong>Fügen Sie ihn einer Projektunterhaltung hinzu, damit das Team ihm Arbeit geben kann</strong> – Ihr Team gibt dem Vertriebsleiter seine Arbeit in der Unterhaltung eines Projekts. Ein Organisationsinhaber oder Administrator fügt ihn dort hinzu.",
+      "<strong>Geben Sie ihm eine Rolle in einem Kunden-Kanal</strong> – mit einer Rolle auf einem Kanal liest er diesen Kanal, und mit einer Rolle, die entwirft oder antwortet, antwortet er dort Kunden. Ein Verwalter des Kanals vergibt die Rolle. Wenn die Zeile sagt, dass die Rolle erneuert werden muss, öffnen Sie den Kanal und erneuern Sie sie.",
+      "<strong>Erlauben Sie ihm Recherchen</strong> – erlaubt ihm, Unternehmen und Märkte zu recherchieren. Ein Organisationsinhaber oder Administrator erlaubt das auf der Seite des Recherchedienstes. Ist die Recherche für das Team nicht eingeschaltet, sagt die Zeile, dass Sie sie zuerst einschalten müssen.",
+      "<strong>Verbinden Sie die Kundendatensätze Ihres Teams</strong> – das Team wählt, wo seine Kundendatensätze gespeichert werden. Wird angezeigt, bis diese Wahl getroffen ist.",
+      "<strong>Erlauben Sie diesem Agenten, Kundendatensätze zu lesen</strong> – schaltet das Werkzeug ein, das Kundendatensätze liest. Das tun ein Organisationsinhaber oder Administrator; die Zeile öffnet den Schalter unter „Zugriff“ des Agenten."
+    ],
+    "rowsAfter": "Eine Zeile, die Sie nicht selbst erledigen können, sagt, wer es kann, und hat keinen Link. Sind alle Zeilen erledigt, ersetzt eine einzige Zeile die Liste: <strong>Bereit.</strong> <strong>Öffnen Sie seine Projektunterhaltung, um ihm Arbeit zu geben.</strong>",
+    "notes": [
+      "Solange Nessie die Vertriebsmethode, nach der der Vertriebsleiter arbeitet, nicht veröffentlicht hat, steht auf seiner Karte <strong>Der Vertriebsleiter ist noch nicht verfügbar. Nessie muss zuerst seine Vertriebsmethode veröffentlichen.</strong> Bis dahin lässt er sich nicht einstellen.",
+      "Ein Team hat einen Vertriebsleiter. Ist er eingestellt, steht auf der Karte <strong>In diesem Team</strong>, und sie öffnet ihn. Hat schon ein anderer Agent im Team seinen Namen, benennen Sie diesen Agenten um und stellen Sie erneut ein.",
+      "Das Einstellen schaltet kein geschütztes Werkzeug ein. Recherche, Kundendatensätze, ein Browser und alles Übrige werden von den Personen freigegeben, die das immer tun.",
+      "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist."
+    ]
+  },
   "page": {
     "title": "Die Seite des Agenten",
     "intro": "Alles über einen Agenten steht auf seiner Seite, verteilt auf sechs Tabs. Wer den Agenten verwaltet, bearbeitet direkt vor Ort, und jede Änderung wird sofort gespeichert; alle anderen sehen dieselben Tabs schreibgeschützt.",
     "items": [
-      "<strong>Info</strong> — alles, was Aufmerksamkeit braucht, sein Name und seine Kurzbeschreibung, seine Anweisungen, sein Modell und wo er arbeitet.",
+      "<strong>Info</strong> – alles, was Aufmerksamkeit braucht, Name und Kurzbeschreibung, Anweisungen, Modell und wo er arbeitet. Ein Agent, der aus <strong>Von Nessie</strong> eingestellt wurde, zeigt hier auch <strong>Erste Schritte</strong>.",
       "<strong>Skills</strong> – die Fähigkeiten, die seine Arbeitsweise leiten.",
       "<strong>To-dos</strong> – wiederverwendbare Checklisten, die er abarbeitet, wenn To-dos aktiviert sind.",
       "<strong>Unter-Agenten</strong> – die Spezialisten, an die er Arbeit übergeben kann.",
@@ -80,6 +107,15 @@
       "Halten Sie Geheimnisse aus Anweisungen und Dokumenten heraus: Jede Person, die die Dokumente des Agenten lesen kann, kann sie auch lesen."
     ]
   },
+  "skills": {
+    "title": "Ihm Skills geben",
+    "intro": "Ein Skill ist ein veröffentlichter Satz von Anweisungen für eine Art von Aufgabe, zum Beispiel die Vertriebsmethode von Nessie. Der Tab <strong>Skills</strong> des Agenten listet die Skills auf, die er verwenden darf, jeweils mit zwei Schaltern.",
+    "items": [
+      "<strong>… darf sie verwenden</strong>, mit dem Namen des Agenten – der Agent weiß, dass der Skill existiert, und öffnet ihn, wenn eine Aufgabe ihn braucht.",
+      "<strong>Zu Beginn jeder Aufgabe lesen</strong> – der Agent erhält die Hauptseite des Skills zu Beginn jeder Aufgabe. Ein Skill kann weitere Seiten haben. Der Agent kennt deren Namen und liest eine Seite nur, wenn die Aufgabe es verlangt."
+    ],
+    "note": "Ein Skill, der zu Beginn jeder Aufgabe gelesen wird, sollte also auf seiner Hauptseite enthalten, was jede Aufgabe braucht. Wird ein Skill, der zu Beginn jeder Aufgabe gelesen werden soll, zurückgezogen, kann der Agent keine Aufgabe beginnen, bis er wieder veröffentlicht ist."
+  },
   "access": {
     "title": "Wählen Sie, was er verwenden darf",
     "intro": "Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten und wählen Sie <strong>Zugriff</strong>. Jeder Schalter wird beim Drücken sofort gespeichert, und der Schalter eines Bereichs schaltet den ganzen Bereich ein oder aus.",
@@ -89,7 +125,8 @@
       "<strong>Programmiersitzungen</strong> — getrennte Berechtigungen zum Lesen und Steuern von Sitzungen. Eine Berechtigung macht einen nicht unterstützten Vorgang nicht verfügbar.",
       "<strong>Cloud-Browser</strong> – erlaubt dem Agenten, Websites im Browser des Teams zu nutzen. Ein Organisationsinhaber oder Administrator schaltet ihn ein. Siehe <browsers>Agenten mit Browser</browsers>.",
       "<strong>E-Mail</strong> – gibt dem Agenten eine eigene E-Mail-Adresse.",
-      "<strong>Computer, Apps und Recherche</strong> – auf welchen Computern er arbeiten darf, wählen Sie auf dem Tab <strong>Agenten</strong> des jeweiligen Computers; welche verbundenen Apps, auf dem Tab <strong>Agenten mit Zugriff</strong> der jeweiligen App; die Recherche auf der Seite des Recherchedienstes. Jede Zeile verlinkt dorthin."
+      "<strong>Computer, Apps und Recherche</strong> – auf welchen Computern er arbeiten darf, wählen Sie auf dem Tab <strong>Agenten</strong> des jeweiligen Computers; welche verbundenen Apps, auf dem Tab <strong>Agenten mit Zugriff</strong> der jeweiligen App; die Recherche auf der Seite des Recherchedienstes. Jede Zeile verlinkt dorthin.",
+      "<strong>Clients-Kanäle</strong> – jeder Clients-Kanal, auf dem der Agent in diesem Team ist: seine Art, die Rolle des Agenten dort, ob der Agent Anweisungen dafür hat, und bei einem Website-Chat die Ordner, aus denen er antwortet, sowie die automatischen Antworten von heute. Jede Zeile öffnet die Seite des Kanals, auf der Rolle und Anweisungen geändert werden. Der Bereich sagt außerdem: „Wenn dieser Agent Website-Besuchern antwortet, kann er nur die ausgewählten Antwortordner und die Werkzeuge für Kundenantworten verwenden.“"
     ],
     "check": "<strong>Zugriff prüfen</strong> erklärt in einfachen Worten, was der Agent erreichen kann und warum.",
     "protected": "Cloud-Browser, Projekt- und andere geschützte Werkzeuge gewährt ein Organisationsinhaber oder Administrator.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "Was die Begriffe bedeuten",
     "items": [
-      "<strong>Von Nessie bereitgestellt</strong> – ein eingebauter Agent. Sie können seine Seite lesen, aber seine Einrichtung ändert sich nur, wenn Nessie aktualisiert wird.",
+      "<strong>Von Nessie bereitgestellt</strong> – bei einem Agenten: ein eingebauter Agent. Sie können seine Seite lesen, aber seine Einrichtung ändert sich nur, wenn Nessie aktualisiert wird. Im Agent Store: das Regal mit Agenten, die Ihr Team einstellen kann und die dann dem Team gehören.",
       "<strong>Privat</strong> / <strong>Geteilt</strong> – wer den Agenten sehen und nutzen kann.",
       "<strong>Von Ihnen besessen</strong> / <strong>Team-Eigentum</strong> – wer ihn ändern kann.",
       "<strong>Helfer</strong> – ein vorübergehender Agent, den ein anderer Agent für einen Teil seiner Arbeit gestartet hat.",

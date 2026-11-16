@@ -38,7 +38,7 @@
       },
       {
         "term": "Lähtevien työkalut",
-        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> ja <strong>Rewrite Client Messages</strong>. Ne asettavat viestejä Lähtevien, eikä niistä mikään lähetä."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong>. Ne asettavat viestejä Lähtevien, lukevat jokaisen sen listan ja kirjoittavat uudelleen sen, minkä lähetät takaisin; mikään niistä ei lähetä."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "Tiimin CRM. Katso <crm>Kontaktit ja CRM</crm>.",
       "Sähköpostikanava tai puhelinnumero Clientsissa, josta viestit lähtisivät. Katso <channels>Asiakaskanavat</channels>.",
       "Organisaation omistaja tai ylläpitäjä, jolle annat oikeudet, joita vain he voivat myöntää."
+    ]
+  },
+  "hire": {
+    "title": "Tai palkkaa Myyntijohtaja",
+    "text": [
+      "Sen sijaan, että teet seuraavassa vaiheessa oman agentin, voit palkata <strong>Myyntijohtajan</strong>, jonka Nessie tarjoaa. Se noudattaa Nessien myyntimenetelmää, jonka se lukee jokaisen tehtävän alussa. Siitä tulee tiimisi tavallinen jaettu agentti, ja voit muokata sitä."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Agent Store</strong> ja paina kohdassa <strong>Nessien tarjoama</strong> <strong>Myyntijohtaja</strong>-kortissa <strong>Palkkaa</strong>.",
+      "Käy sen sivulla läpi <strong>Aloittaminen</strong>: lisää se projektin keskusteluun, anna sille rooli Clients-kanavalla, anna sen tehdä tutkimusta ja anna sen lukea asiakastietueita. Jokainen rivi avaa paikan, jossa se asetetaan.",
+      "Anna sille sitten lista Docsissa ja tehtävä, kuten alla olevissa vaiheissa."
+    ],
+    "after": [
+      "Kunnes Nessie on julkaissut myyntimenetelmän, kortti sanoo, ettei Myyntijohtaja ole vielä saatavilla, eikä sitä voi palkata. Lisää palkkaamisesta ja jokaisesta rivistä: <hire>Palkkaa agentti, jonka Nessie tarjoaa</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Avaa <strong>Ylläpito</strong> › <strong>Clients</strong> ja sähköpostikanava tai puhelinnumero, josta viestit lähtevät.",
       "Kohdassa <strong>Agentit</strong> paina <strong>Valitse agentti</strong> ja valitse se. Sähköpostikanavalla valitse <strong>Pyynnöstä</strong>: ”Lukee ja luonnostelee pyydettäessä. Tarkista sähköposti ja paina Lähetä itse.” Muilla kanavilla sama rooli on nimeltään <strong>Auttaa pyydettäessä</strong>.",
       "Paina <strong>Lisää agentti</strong>. Pidä mikä tahansa agentti, joka jo vastaa kanavalle; tämä auttaa vain pyydettäessä.",
-      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä hae työkaluista sanalla <strong>client</strong> ja tarkista, että <strong>Prepare Client Messages</strong>, <strong>Read Sent-Back Messages</strong> ja <strong>Rewrite Client Messages</strong> ovat päällä."
+      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä hae työkaluista sanalla <strong>client</strong> ja tarkista, että <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> ja <strong>Rewrite Client Messages</strong> ovat päällä."
     ],
     "after": [
       "Työkalut ja kanava ovat kaksi erillistä vaihetta. Jos työkalut ovat päällä, mutta agentti ei ole kanavalla, sillä ei ole mistä valmistella viestejä.",
@@ -151,7 +165,7 @@
       "Muokkaa sanoja halutessasi ja lähetä se, ajasta se tai jätä se henkilölle, joka vastaa kyseiselle kanavalle."
     ],
     "after": [
-      "Sanat väärin? <strong>Lähetä takaisin agentille…</strong> muistiinpanon kera. Agentti lukee sen työkalulla <strong>Read Sent-Back Messages</strong> ja palauttaa uudelleenkirjoituksen, joka on merkitty <strong>Uudelleenkirjoitettu</strong>.",
+      "Sanat väärin? <strong>Lähetä takaisin agentille…</strong> muistiinpanon kera. Agentti lukee sen työkalulla <strong>Read The Outbox</strong> ja palauttaa uudelleenkirjoituksen, joka on merkitty <strong>Uudelleenkirjoitettu</strong>.",
       "Todisteet väärin, kuten väärä rivi tai väärä yritys? Uudelleenkirjoitus muuttaa vain aiheen, tekstin ja perustelun, ei todisteita. Paina <strong>Ohita</strong>, kerro agentille, mikä oli väärin, ja pyydä sitä valmistelemaan korvaava pyyntö uutena pyyntönä ja kertomaan perustelussaan, mitä viestiä se korvaa. Vanha pyyntö pitää jo kyseistä osoitetta eikä hyväksy sitä kahdesti. Ohitettu viesti jää kohtaan <strong>Ohitetut</strong>; se on sivuun asetettu, ei poistettu."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Valmistelu ei lähetä mitään. Vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit.",
+      "Valmistelu ei lähetä mitään. Kaikki tiimissä voivat lukea Lähtevät, mutta vain henkilö, joka voi vastata kyseisellä kanavalla, voi lähettää sen viestit.",
       "<strong>Tarkista käyttöoikeudet</strong> agentin <strong>Käyttöoikeudet</strong>-välilehdellä kertoo selkeästi sanoin, mihin se yltää ja miksi.",
       "Agentin tutkimus toimii sen mallilla ja käyttää tiimisi krediittejä, ellei sen malli toimi tietokoneella, joka on sinun: katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
-      "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>."
+      "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>.",
+      "Agentti lukee kanaviensa Lähtevät jokaisessa listassa, myös mitä lähetettiin, saapuiko se perille ja kirjoittiko asiakas takaisin. Sen ajastettu työ voi lukea myös Clientsia, joten viikoittainen tarkistus ei vaadi ketään paikalle. Asiakastietueet luetaan ajastetussa työssä sinä henkilönä, joka teki aikataulun.",
+      "Lähtevät sisältää sähköposti- ja tekstiviestejä. Ensimmäinen viesti yritykselle Facebookissa tai Instagramissa lähtee sen sijaan tiimin selaimesta, kun olet agentin kanssa projektin keskustelussa. Agentti näyttää sinulle tilin ja tarkat sanat ja lähettää vasta, kun suostut. Nessie ei kysy uudelleen ennen lähettämistä, joten lue sanat, ennen kuin suostut. Se lähettää yhden viestin kerrallaan, ei koskaan massana eikä aikataulun mukaan. Tiimin selain tarvitsee omistajan tai ylläpitäjän myöntämän luvan: katso <browsers>Agentit, joilla on selaimet</browsers>."
     ]
   }
 }
