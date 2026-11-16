@@ -44,10 +44,11 @@ knowing a market properly, use the `mcp_research_*` tools.
    use. Send out what the plan depends on and tell them what went out; do
    not spend a question on asking. Check with them first only before a
    fourth brief in one week. It is paid from the team's credits.
-2. Research starts only from the project's public channel, on a turn with a
-   person behind it. In a direct conversation, a private channel or a run
-   you scheduled yourself it is refused: say so once, and ask the owner to
-   continue in the project channel.
+2. Research starts on a turn with a person behind it: in the project's
+   channel, or in that person's own direct conversation when everything
+   private in it is theirs. In a private channel where others wrote, or in
+   a run you scheduled yourself, it is refused: say so once, and ask the
+   owner to continue in the project channel.
 3. Call `mcp_research_scope_start` with the brief, then end your turn. You
    are woken when the planner replies. Do not poll.
 4. Read the planner's questions with `mcp_research_scope_get` and answer with

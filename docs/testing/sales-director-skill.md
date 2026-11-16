@@ -164,19 +164,40 @@ The pages were corrected. The main ones:
 - Website chat reads a whole knowledge space, so an enquiry guide stored
   beside the Sales folder would expose the sales plan to visitors.
 
+## What changed in the product afterwards
+
+The same day, the limits above that came from the product were removed, as
+[the plan](../plans/2026-11-16-sales-agent-in-app.md) records:
+
+- An agent on a Clients channel reads the Outbox in every state, the
+  conversations, the batches and how conversations ended, in scheduled runs
+  too. Client records are read in a scheduled run as the person who set it
+  up.
+- A run that a customer's message wakes records an outcome, a note, a time
+  to return or an alert through a closed form that code applies. A stage
+  change or a next step waits for a person's approval.
+- A person's own direct conversation with a shared agent works for
+  research, client records and documents.
+- A channel's manager writes instructions for one agent on one channel, and
+  the agent's page lists the channels it is on.
+- The skill may be read at the start of every task: only its index loads.
+
+The skill pages were corrected to match, and to use the team's browser for
+a first message on Facebook or Instagram.
+
 ## Setting it up for a team
 
 - A platform superuser runs Check content on `sales-director` and
   publishes it.
-- "Read it at the start of every task" may be on for this skill. It loads
-  only `SKILL.md`, and only that page counts toward the setting's limit; the
-  agent reads the linked pages with `skill_read` when a task needs them.
-- Create the agent as a shared agent and add it to the project's public
-  channel. Tell it to find the skill with `skills_list` and read it with
-  `skill_read`.
-- Give it a role on an email or text Clients channel, or it holds no
-  Clients tools. Grant the client record tools, research and the browser
-  as the team needs them.
+- A person hires the Sales Director from the agent store's "Provided by
+  Nessie" shelf. It becomes an ordinary shared agent of their team, with
+  this skill read at the start of every task. Its page then lists what is
+  left to set up.
+- Add it to the project's channel.
+- Give it a role on the team's Clients channels. Without one it holds no
+  Clients tools.
+- Grant the client record tools, research and the browser as the team
+  needs them.
 - Keep the enquiry guide in a separate space that holds only what customers
   may be told, and publish it.
 
@@ -185,19 +206,23 @@ The pages were corrected. The main ones:
 These limit the skill most, in order:
 
 1. Large tables: the 10,000-cell CSV limit, and no join or duplicate
-   removal. This blocks any pool built from a whole register.
+   removal. This blocks any pool built from a whole register. A separate
+   change replaces these tables.
 2. Saving a web response as a file. The browser's download covers files up
    to 25 MB when the browser is granted.
 3. Company register and tender tools for agents.
 4. Web research for each row of a task set on hosted models.
-5. Reading client records from an unattended run.
-6. A places or maps connector.
-7. Bulk contact import by an agent.
+5. A places or maps connector.
+6. Bulk contact import by an agent.
+7. A signed-in browser in a scheduled run, so replies on Facebook and
+   Instagram are read only while a person is present.
 
 ## Not verified
 
 - Nothing ran inside Nessie. The code review says what the tools allow; no
   agent was created in the product and given the skill.
+- The product changes of 16 November had not been run in the product when
+  this was written.
 - Each case ran once for each model. This shows what a model can do with
   the pages, not how often it does.
 - Owner replies and every file a business was "given" in rounds one to five
