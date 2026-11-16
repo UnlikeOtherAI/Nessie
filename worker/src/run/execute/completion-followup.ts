@@ -268,6 +268,6 @@ export const executeRunCompletionFollowup = async (
       content: 'An agent reacted to your message.',
       contentVisibility: 'full',
       id: delivery.sourceMessageId,
-    }, { required: true })
+    }, { liveTurnOnly: true, required: true })
   }
 }

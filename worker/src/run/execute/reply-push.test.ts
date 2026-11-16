@@ -129,19 +129,63 @@ test('uses one idempotency key for every terminal message from the same run', as
   assert.deepEqual(calls.map(queuedIdempotencyKey), ['push:reply:run-1', 'push:reply:run-1'])
 })
 
-test('does not notify for background automation', async () => {
-  const calls: unknown[] = []
-  const deps = {
-    prisma: { $executeRaw: async (query: unknown) => {
-      calls.push(query)
-      return 1
-    } },
-  } as unknown as Pick<ExecutionDependencies, 'prisma'>
+const recordingDeps = (calls: unknown[]) => ({
+  prisma: { $executeRaw: async (query: unknown) => {
+    calls.push(query)
+    return 1
+  } },
+}) as unknown as Pick<ExecutionDependencies, 'prisma'>
 
-  await enqueueInteractiveReplyPush(deps, payload(), context, {
-    content: 'Scheduled update.',
-    id: MESSAGE_ID,
-  })
+const backgroundPayload = (actor: { actorId: string; actorType: 'agent' | 'user' }, effectiveUserId?: string) => ({
+  actorContext: {
+    actor,
+    actionContext: { requestId: 'request-1', ...(effectiveUserId ? { effectiveUserId } : {}) },
+    tenant: { organizationId: ORGANIZATION_ID },
+  },
+} as unknown as RunExecuteJobPayload)
+
+const AGENT_ACTOR = { actorId: '00000000-0000-4000-8000-0000000000aa', actorType: 'agent' as const }
+const OWNER_ID = '00000000-0000-4000-8000-000000000077'
+
+test('a background run rings the person it acts for, without the live-turn flag', async () => {
+  const calls: unknown[] = []
+  await enqueueInteractiveReplyPush(recordingDeps(calls), backgroundPayload(AGENT_ACTOR, OWNER_ID), {
+    ...context, channel: { ...context.channel, type: 'standard', memberUserIds: [] },
+  }, { content: 'Scheduled update.', id: MESSAGE_ID })
+
+  const queued = queuedPayload(calls)
+  assert.deepEqual(queued.recipientUserIds, [OWNER_ID])
+  assert.equal('interactiveReply' in queued, false, 'nobody is waiting on a feed for it')
+  assert.equal(queuedIdempotencyKey(calls[0]), 'push:reply:run-1')
+})
+
+test('a background run in a one-on-one room rings that room\'s one person', async () => {
+  const calls: unknown[] = []
+  await enqueueInteractiveReplyPush(recordingDeps(calls), backgroundPayload(AGENT_ACTOR), {
+    ...context, channel: { ...context.channel, type: 'dm', memberUserIds: [USER_ID] },
+  }, { content: 'Reminder: call the bank.', id: MESSAGE_ID })
+
+  assert.deepEqual(queuedPayload(calls).recipientUserIds, [USER_ID])
+})
+
+test('a background run with nobody it acts for rings no one in a shared room', async () => {
+  const calls: unknown[] = []
+  await enqueueInteractiveReplyPush(recordingDeps(calls), backgroundPayload(AGENT_ACTOR), {
+    ...context, channel: { ...context.channel, type: 'standard', memberUserIds: [USER_ID, OWNER_ID] },
+  }, { content: 'Hourly digest.', id: MESSAGE_ID })
+  // A two-member direct message is not a one-on-one room either.
+  await enqueueInteractiveReplyPush(recordingDeps(calls), backgroundPayload(AGENT_ACTOR), {
+    ...context, channel: { ...context.channel, type: 'dm', memberUserIds: [USER_ID, OWNER_ID] },
+  }, { content: 'Hourly digest.', id: MESSAGE_ID })
+
+  assert.deepEqual(calls, [])
+})
+
+test('a live-turn-only notice never reaches a background run\'s people', async () => {
+  const calls: unknown[] = []
+  await enqueueInteractiveReplyPush(recordingDeps(calls), backgroundPayload(AGENT_ACTOR, OWNER_ID), {
+    ...context, channel: { ...context.channel, type: 'dm', memberUserIds: [OWNER_ID] },
+  }, { content: 'An agent reacted to your message.', id: MESSAGE_ID }, { liveTurnOnly: true })
 
   assert.deepEqual(calls, [])
 })

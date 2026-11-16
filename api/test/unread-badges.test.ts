@@ -92,3 +92,45 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
   assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0,
     'the legacy timestamp baseline cannot become new unread activity when the main chat opens')
 })
+
+databaseTest('the phone icon counts only the rooms the channel list shows', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const s = await seed(prisma, suffix)
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: s.organizationId } })
+    await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
+    await prisma.$disconnect()
+  })
+  const badgeInput = { organizationId: s.organizationId, userId: s.outsiderId }
+  const unreadIn = async (channelId: string): Promise<void> => {
+    const thread = await prisma.thread.create({ data: { channelId } })
+    await prisma.message.create({ data: {
+      threadId: thread.id, role: 'user', userId: s.insiderId, content: 'Unread here',
+    } })
+  }
+  await unreadIn(s.channelId)
+  assert.equal(await loadPushBadgeCount(prisma, badgeInput), 1, 'the listed room counts')
+
+  const deleted = await prisma.channel.create({ data: {
+    label: `deleted-${suffix}`, slug: `d-${suffix.slice(0, 8)}`, organizationId: s.organizationId,
+    projectId: s.projectId, teamId: s.teamId, type: 'standard', visibility: 'public', deletedAt: new Date(),
+  } })
+  const dashboard = await prisma.dashboard.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, title: 'Metrics', createdBy: s.insiderId, createdByType: 'user' } })
+  const dashboardRoom = await prisma.channel.create({ data: {
+    label: `dashboard-${suffix}`, organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId,
+    type: 'standard', visibility: 'public', dashboardId: dashboard.id,
+  } })
+  const clientsRoom = await prisma.channel.create({ data: {
+    label: `clients-${suffix}`, slug: `cl-${suffix.slice(0, 8)}`, organizationId: s.organizationId,
+    teamId: s.teamId, visibility: 'public', systemChannelType: 'client_channel',
+  } })
+  for (const room of [deleted, dashboardRoom, clientsRoom]) await unreadIn(room.id)
+  for (const room of [deleted, dashboardRoom, clientsRoom]) {
+    await prisma.channelMember.create({ data: { channelId: room.id, userId: s.outsiderId } })
+  }
+
+  assert.equal(await loadPushBadgeCount(prisma, badgeInput), 1,
+    'deleted, dashboard and Clients rooms leave the icon as they leave the menu')
+})

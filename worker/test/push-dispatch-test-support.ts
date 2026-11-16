@@ -88,6 +88,8 @@ type FakeState = {
   unreadAttentionCount?: number
   unreadMessageCount?: number
   surfaceViewers?: SurfaceViewer[]
+  /** Followers of the reply root (`MessageThreadFollow`); none by default. */
+  followers?: string[]
 }
 
 const member = (userId: string, muted = false): MemberRow => ({ userId, muted })
@@ -139,6 +141,8 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       },
     },
     channel: {
+      // The listed rooms the icon total counts (`listedChannelWhere`).
+      findMany: async () => [{ id: 'channel-1' }],
       // The room's own team, inside which a recipient's reach is judged.
       findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false },
         visibility: 'public', type: 'standard', members: state.members.map(member => ({ id: member.userId })),
@@ -169,6 +173,9 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         }),
         ...(state.message?.user ? { user: { ...state.message.user, id: state.message.user.id ?? 'author-1' } } : {}),
       }),
+    },
+    messageThreadFollow: {
+      findMany: async () => (state.followers ?? []).map((userId) => ({ userId })),
     },
     teamMember: { findFirst: async () => ({ id: 'team-member' }),
       findMany: async () => [], count: async () => 1 },
@@ -304,6 +311,8 @@ const payload = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
+
+export type { FakeState }
 
 export {
   ENCRYPTION_KEY_RING,
