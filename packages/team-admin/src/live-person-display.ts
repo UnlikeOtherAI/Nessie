@@ -1,6 +1,6 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient, type UoaAssuranceCredential } from '@prisma/client'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
-import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
+import { createLiveOrganizationCache, liveCacheKey, decodePrismaJsonRow } from '@nessie/runtime'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import { withUoaRosterSubjectAssertion, UoaRosterIdentityError, UoaRosterUnavailableError,
   type UoaRosterDeps } from './uoa-org-roster.js'
@@ -31,7 +31,9 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
   /** Hydrate already-authorized product references through the existing exact-team roster.
    * This is display data only; an absent row means unavailable identity, never deleted person.
    * No caller may fall back to a durable UOA profile or use this result for admission. */
-  const resolve = async (prisma: DisplayPrisma, input: LivePersonDisplayInput): Promise<LivePersonDisplay[]> => {
+  const resolve = async (
+    prisma: DisplayPrisma, input: LivePersonDisplayInput, readDeps: UoaRosterDeps = deps,
+  ): Promise<LivePersonDisplay[]> => {
     const userIds = [...new Set(input.userIds)].sort()
     if (!userIds.length) return []
     if (userIds.length > 1000) throw new UoaRosterUnavailableError('The requested people page is too large.')
@@ -63,7 +65,7 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
     return displays.read(key, externalOrgId, async () => {
       const people = new Map<string, TeamMemberRecord>()
       const subjectDeps = await withUoaRosterSubjectAssertion({ externalOrgId, externalTeamId: team.externalTeamId! },
-        identity, deps)
+        identity, readDeps)
       for (let index = 0; index < subjects.length; index += 100) {
         const selected = subjects.slice(index, index + 100)
         const page = await listTeamMembers({ externalOrgId, externalTeamId: team.externalTeamId! },
@@ -88,10 +90,10 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
     if (!ids.length) return []
     if (ids.length > 1000) throw new UoaRosterUnavailableError('The requested people page is too large.')
     const rows = await prisma.$queryRaw<Array<{ organization: { externalOrgId: string | null };
-      team: { externalTeamId: string } | null; people: Array<{ id: string; uoaSub: string | null;
+      team: { externalTeamId: string } | null; custody: unknown; people: Array<{ id: string; uoaSub: string | null;
         displayName: string | null; email: string | null; avatarUrl: string | null;
         avatarAttachmentId: string | null; localActive: boolean }> }>>(Prisma.sql`
-      SELECT jsonb_build_object('externalOrgId', o.external_org_id) AS organization,
+      SELECT jsonb_build_object('externalOrgId', o.external_org_id) AS organization, to_jsonb(c) AS custody,
         CASE WHEN t.id IS NOT NULL AND t.external_org_id = o.external_org_id AND p.id IS NOT NULL
           THEN jsonb_build_object('externalTeamId', t.external_team_id) END AS team,
         COALESCE((SELECT jsonb_agg(jsonb_build_object('id', u.id, 'uoaSub', u.uoa_sub,
@@ -107,6 +109,7 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
       FROM organizations o LEFT JOIN teams t ON t.id = ${input.teamId}::uuid
         AND t.external_team_id IS NOT NULL
       LEFT JOIN projects p ON p.id = t.project_id AND p.organization_id = o.id
+      LEFT JOIN uoa_assurance_credentials c ON c.id = ${input.identity?.assuranceCredentialId ?? null}::uuid
       WHERE o.id = ${input.organizationId}::uuid
     `)
     const source = rows[0]
@@ -118,7 +121,12 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
       user: { findMany: async () => source?.people.filter(person => source.organization.externalOrgId
         ? true : person.uoaSub === null && person.localActive) ?? [] },
     } as unknown as DisplayPrisma
-    return resolve(references, input)
+    const credential = decodePrismaJsonRow<UoaAssuranceCredential>('UoaAssuranceCredential', source?.custody)
+    const custody = { uoaAssuranceCredential: { findUnique: async ({ where }: { where: { id: string } }) =>
+      credential?.id === where.id ? credential : null } } as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
+    const resolver = deps.assuranceResolver
+    return resolve(references, input, resolver ? { ...deps,
+      assuranceResolver: scope => resolver(scope, custody) } : deps)
   }
   return { resolve, resolvePage,
     invalidateOrganization: externalOrgId => displays.invalidateOrganization(externalOrgId) }

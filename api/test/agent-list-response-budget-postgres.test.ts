@@ -74,13 +74,14 @@ databaseTest('the complete row response includes owner sources and page availabi
     for (const mode of ['ordinary', 'mixed'] as const) for (const limit of [1, 25, 100]) await measure(mode, limit)
     const agents = await prisma.agent.findMany({ where: { organizationId: org.id, systemManaged: false },
       orderBy: { name: 'asc' }, select: { id: true, updatedAt: true } })
-    const computer = await prisma.executor.create({ data: { organizationId: org.id, scopeKind: 'private',
-      pairingOwnerUserId: user.id, pairingTeamId: team.id, label: 'Minis fixture', status: 'online' } })
+    const computers = agents.map(() => ({ id: randomUUID(), organizationId: org.id, scopeKind: 'private' as const,
+      pairingOwnerUserId: user.id, pairingTeamId: team.id, label: 'Minis fixture', status: 'online' as const }))
+    await prisma.executor.createMany({ data: computers })
     const manifestDigest = 'c'.repeat(64)
     const hostIds = agents.map(() => randomUUID())
     const bindingIds = agents.map(() => randomUUID())
-    await prisma.localInferenceHost.createMany({ data: hostIds.map(id => ({ id, organizationId: org.id,
-      custodianUserId: user.id, displayLabel: `Host ${id}`, transport: 'executor' as const, executorId: computer.id,
+    await prisma.localInferenceHost.createMany({ data: hostIds.map((id, index) => ({ id, organizationId: org.id,
+      custodianUserId: user.id, displayLabel: `Host ${id}`, transport: 'executor' as const, executorId: computers[index]!.id,
       lastSeenAt: new Date(), inventoryObservedAt: new Date(), inventory: [{ capabilities: ['text'], manifestDigest,
         name: 'strata', numCtxCap: 8192, remoteHost: null, remoteModel: null,
         reportedAt: new Date().toISOString(), sizeBytes: 100 }],
