@@ -28,7 +28,9 @@ export const LocalModelNotice = ({ option, teamAgent = false, enabled = true }: 
   const personalPlan = option.source === 'personal_plan'
   const host = hosts.data?.hosts.find((candidate) => candidate.id === option.localInferenceHostId
     && candidate.role === (personalPlan ? 'chatgpt' : option.localCliEngine ? 'local_cli' : 'local_weights'))
-  const computers = useExecutors(undefined, enabled)
+  // Only a CLI choice without its computer's label needs the computer directory.
+  const needsComputer = Boolean(option.localCliEngine) && !option.localComputerLabel
+  const computers = useExecutors(undefined, enabled && needsComputer)
   // A Claude Code or Codex host is named for its engine; the computer is the one its owner named.
   const computer = option.localComputerLabel
     ?? computers.data?.find((candidate) => candidate.id === host?.executorId)?.label ?? ''

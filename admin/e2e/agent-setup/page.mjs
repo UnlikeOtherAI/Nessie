@@ -116,8 +116,10 @@ try {
       assert.equal(await more.locator('#agent-custom-model').count(), 1, 'the draft control stays mounted')
       await more.locator('summary').click()
       await more.locator('#agent-custom-model').waitFor({ state: 'visible' })
-      await page.waitForFunction(() => ['/api/local-inference/hosts', '/api/executors'].every(path =>
-        window.__agentPageReads.some(read => new URL(read, location.origin).pathname === path)))
+      await page.waitForFunction(() => window.__agentPageReads.some(read =>
+        new URL(read, location.origin).pathname === '/api/local-inference/hosts'))
+      assert.ok(!(await inventoryReads()).some(path => new URL(path, ADMIN_URL).pathname === '/api/executors'),
+        'a personal plan already names its computer through the host; it needs no computer directory')
       await more.locator('summary').click()
       assert.equal(await more.locator('#agent-custom-model').count(), 1, 'closing the fold retains its fields')
     }
