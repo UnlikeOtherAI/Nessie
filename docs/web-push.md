@@ -455,6 +455,38 @@ focusing the window, reports the surface again. Input only records a
 timestamp, which the 25-second heartbeat reads. Native shells report their own
 foreground and are not idled.
 
+### The open app follows the notification settings
+
+Settings › Notifications governs the open app's banner and desktop
+notification the way it governs the push, with one rule:
+`shouldSuppressPushForPreferences` and `isWithinPushQuietHours` live in
+`packages/schemas/src/push-preferences.ts`, browser-safe beside
+`UserPreferencesSchema`, and both the worker's dispatchers and the admin import
+them from `@nessie/schemas`. For each new message the admin
+(`shouldSuppressMessageForPreferences`,
+`admin/src/facades/notifications/message-banner-preferences.ts`) judges the
+interruption under **Mentions** when the frame names the signed-in person,
+otherwise under **Channel messages**; quiet hours (in their saved time zone),
+Focus and "notifications off" apply to both. Only the interruption stops:
+unread counts, the channel list and the open thread still refresh first, as
+for a muted room.
+
+Who a message mentions comes from the frame, never from its text.
+`message.new` and `message.reply` carry an optional `mentionUserIds`
+(`MessageMentionUserIdsSchema`): the people the writer handed to the `mention`
+alerts and to `push.dispatch`, card respondents included, sorted, and omitted
+when the message alerts nobody. The writer resolves the list once and passes
+it down — `createThreadMessage` → `deliverCreatedMessage` for a person's send;
+`resolveMessageMentionRecipients` then `alertMentionedRecipients`
+(`worker/src/run/mention-alerts.ts`) for a run's answer and the assistant's
+`send_message`; `respondentUserIds` for a card. A restricted message carries
+the list too: the `mention` `alert.created` frames already name the same
+people on the same scopes, so it discloses nothing new. The field is optional
+in both directions of a rollout — a frame from an older publisher reads as an
+ordinary message, and an older admin ignores the field. Approval copies, the
+DeepCRM and Clients service approval cards and a conversation's opener alert
+nobody as mentioned and carry none.
+
 ## Local development
 
 1. Generate keys with `node scripts/generate-vapid-keys.mjs` and set the three

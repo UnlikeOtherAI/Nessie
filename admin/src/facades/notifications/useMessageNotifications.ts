@@ -26,6 +26,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useEventStream } from '../realtime/event-stream'
 import type { EventStreamConnection } from '../realtime/event-stream-fanout'
 import { showBrowserNotification } from './browser-notification'
+import { shouldSuppressMessageForPreferences } from './message-banner-preferences'
 import {
   getAuthorUserId,
   parseMessageCreatedPayload,
@@ -57,6 +58,8 @@ type LatestNotificationState = {
   currentUserId: string
   onToast: (toast: NotificationToastInput) => void
   openChannel: (channelId: string, threadId?: string, rootMessageId?: string) => void
+  /** Settings › Notifications, judged per message like the push. */
+  preferences: unknown
   suppressNotifications: boolean
 }
 
@@ -258,12 +261,14 @@ export const useMessageNotifications = (input: {
     [location.pathname, reportedSurfaceForRoute],
   )
   const currentUserId = me?.user.id
+  const preferences = me?.user.preferences
   const notificationsEnabled = Boolean(me) && me?.user.preferences?.pushEnabled !== false
   const latestRef = useRef<LatestNotificationState>({
     channelLookup: emptyChannelLookup,
     currentUserId: '',
     onToast: input.onToast,
     openChannel: input.openChannel,
+    preferences: undefined,
     suppressNotifications: input.suppressNotifications,
   })
   const notifiedMessageIdsRef = useRef(new Set<string>())
@@ -276,6 +281,7 @@ export const useMessageNotifications = (input: {
       currentUserId: currentUserId ?? '',
       onToast: input.onToast,
       openChannel: input.openChannel,
+      preferences,
       // Turning notifications off silences the banner, like Focus. It does not
       // stop the counts: the stream stays subscribed and still refreshes them.
       suppressNotifications: input.suppressNotifications || !notificationsEnabled,
@@ -289,6 +295,7 @@ export const useMessageNotifications = (input: {
     input.openChannel,
     input.suppressNotifications,
     notificationsEnabled,
+    preferences,
   ])
 
   // The same frames keep the sidebar's unread counts and open threads current,
@@ -338,6 +345,18 @@ export const useMessageNotifications = (input: {
     // Focus mode retains cache coherence above, but intentionally ends the
     // interruptive delivery path before claiming or inspecting the message.
     if (latest.suppressNotifications) {
+      return
+    }
+
+    // Settings › Notifications, as the push applies it: Channel messages,
+    // Mentions (when this frame names the reader among those it alerts as
+    // mentioned) and Quiet hours stop the interruption here too.
+    if (shouldSuppressMessageForPreferences({
+      currentUserId: latest.currentUserId,
+      mentionUserIds: payload.mentionUserIds,
+      now: new Date(),
+      preferences: latest.preferences,
+    })) {
       return
     }
 
