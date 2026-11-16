@@ -61,6 +61,7 @@
     "clientsComplaint": "{{agent}} meldet eine Beschwerde von {{customer}}",
     "clientsNeedsReview": "{{agent}} bittet Sie, sich das Gespräch mit {{customer}} anzusehen",
     "clientsMessageFlagged": "Eine Nachricht von {{customer}} wirkt nicht wie eine gewöhnliche Kundennachricht",
+    "clientsScreeningLimit": "{{customer}}: Die Nachrichtenprüfungen dieses Kanals sind für heute aufgebraucht, deshalb warten die Antworten des Agenten bis morgen auf eine Person",
     "clientsACustomer": "einem Kunden",
     "clientsAnAgent": "Ein Agent",
     "clientsProvider": {

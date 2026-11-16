@@ -26,9 +26,14 @@ export type CommsMetaHistoryJobPayload = z.infer<typeof CommsMetaHistoryJobPaylo
 export const CommsMetaVerifyJobPayloadSchema = z.object({ connectionId: z.string().uuid() })
 export type CommsMetaVerifyJobPayload = z.infer<typeof CommsMetaVerifyJobPayloadSchema>
 
-/** A conversation alert that does not pause automatic replies. */
+/**
+ * A conversation alert that does not pause automatic replies.
+ * `customer_screening_limit`: the channel screened its day's cap of messages,
+ * so automatic replies to the rest of the day's messages are drafts.
+ */
 export const COMMS_CUSTOMER_ATTENTION_REASONS = [
   'customer_hot_lead', 'customer_complaint', 'customer_needs_review', 'customer_message_flagged',
+  'customer_screening_limit',
 ] as const
 export type CommsCustomerAttentionReason = (typeof COMMS_CUSTOMER_ATTENTION_REASONS)[number]
 

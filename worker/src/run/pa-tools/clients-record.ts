@@ -7,6 +7,7 @@ import {
   ClientsRecordInputSchema,
   commsRecordDueDateAcceptable,
   commsRecordReturnAt,
+  commsScreeningClear,
   type CommsRecordStatus,
   type CommsRecordValue,
 } from '@nessie/schemas'
@@ -14,11 +15,12 @@ import { TooManyPendingApprovalsError, commsConversationClientRecord, commsReply
   decodeClientsReplyToken } from '@nessie/team-admin'
 import type { ZodError } from 'zod'
 
-import { RecordNotWritten, writeClientsRecordEntry, type RecordWrite } from '../../control/clients-record-apply.js'
-import { toolPersonReader } from '../person-displays.js'
+import { RecordNotWritten, writeClientsRecordEntry, CLIENTS_RECORD_NO_RECORD, CLIENTS_RECORD_SCREENED,
+  type RecordWrite } from '../../control/clients-record-apply.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { openRecordApproval } from './clients-record-approval.js'
 import { agentClientChannels, agentConversation, runConversationId, stampClientsRead } from './clients-conversations.js'
+import { prepareRoleAuthority } from './clients-tools.js'
 
 /*
  * `clients_record`, the customer run's closed form
@@ -100,12 +102,14 @@ export const runClientsRecordTool = async (
   const target = await agentConversation(context, await agentClientChannels(context), token.c)
   stampClientsRead(context, [target.channel])
   const { prisma } = context
+  // Prepared before any lock; the writer checks it again under the conversation's locks.
+  const authority = await prepareRoleAuthority(context, target.channel)
   const [endpoint, stream, inbound, conversation] = await Promise.all([
     prisma.commsEndpoint.findUniqueOrThrow({ where: { id: target.channel.endpointId }, select: {
       id: true, organizationId: true, teamId: true, label: true, roomChannelId: true, provider: true } }),
     prisma.commsStream.findFirst({ where: { id: token.s, endpointId: target.channel.endpointId,
       conversations: { some: { conversationId: token.c } } },
-    select: { customerAddress: true, customerDisplayName: true } }),
+    select: { customerAddress: true } }),
     prisma.commsMessage.findFirst({ where: { id: token.m, conversationId: token.c, streamId: token.s,
       kind: 'inbound', providerDeletedAt: null }, select: { occurredAt: true } }),
     // The conversation's own thread in the activity room: the wake opened it, and a card goes there.
@@ -127,8 +131,9 @@ export const runClientsRecordTool = async (
     }
   }
   const write: RecordWrite = {
-    entryId: randomUUID(), token, endpoint, agentId: context.agentId, runId: context.run.id,
-    customerAddress: stream.customerAddress, entry, ...(wakeAt ? { wakeAt } : {}), now,
+    entryId: randomUUID(), token: { c: token.c, s: token.s, m: token.m, r: token.r, f: token.f }, endpoint,
+    agentId: context.agentId, runId: context.run.id, customerAddress: stream.customerAddress, entry,
+    ...(wakeAt ? { wakeAt } : {}), authority, now,
   }
   try {
     if (entry.kind !== 'stage' && entry.kind !== 'follow_up') {
@@ -142,20 +147,24 @@ export const runClientsRecordTool = async (
       throw new Error(CLIENTS_RECORD_DUE_DATE)
     }
     const assigneeUserId = entry.kind === 'follow_up' ? entry.assigneeUserId : null
+    const recordOf = (client: Prisma.TransactionClient | typeof prisma) => commsConversationClientRecord(client, {
+      organizationId: endpoint.organizationId, teamId: endpoint.teamId, conversationId: token.c })
+    // Asked again under the locks; refused here first, before anything is looked up for a proposal.
+    const screening = await prisma.commsMessageScreening.findUnique({ where: { messageId: token.m },
+      select: { state: true, verdict: true, probability: true } })
+    if (!commsScreeningClear(screening)) throw new Error(CLIENTS_RECORD_SCREENED)
+    // The record the proposal is for, frozen in the entry and its approval; Approve applies it to this one only.
+    const frozenRecord = await recordOf(prisma)
+    if (!frozenRecord) throw new Error(CLIENTS_RECORD_NO_RECORD)
     const needsApproval: NonNullable<RecordWrite['needsApproval']> = {
-      clientRecord: async (tx) => await commsConversationClientRecord(tx, { organizationId: endpoint.organizationId,
-        teamId: endpoint.teamId, conversationId: token.c }) !== null,
+      frozenRecord, clientRecord: (tx) => recordOf(tx),
       ...(assigneeUserId ? { assignee: async (tx: Prisma.TransactionClient) =>
         await tx.commsEndpointGrant.findUnique({ where: { endpointId_userId: { endpointId: endpoint.id,
           userId: assigneeUserId } }, select: { userId: true } }) !== null } : {}),
     }
-    const assigneeName = assigneeUserId
-      ? (await toolPersonReader(context)([assigneeUserId])).get(assigneeUserId) ?? null : null
     const opened = await openRecordApproval(context, {
       entry: { id: write.entryId, value: entry, conversationId: token.c, inboundMessageId: token.m,
-        endpoint: { ...endpoint, roomChannelId }, threadId,
-        customerLabel: stream.customerDisplayName ?? stream.customerAddress },
-      assigneeName,
+        endpoint: { ...endpoint, roomChannelId }, threadId, clientRecord: frozenRecord },
       write: (tx, approvalRequestId) => writeClientsRecordEntry(tx, { ...write, approvalRequestId, needsApproval }),
     })
     if (!opened.created) {

@@ -14,9 +14,10 @@ const WAITING_REFRESH_MS = 15_000
  * conversation refreshes them; while an entry waits for a person it is read
  * again every few seconds.
  */
-export const useCommsConversationRecords = (conversationId: string) => {
+export const useCommsConversationRecords = (conversationId: string, enabled = true) => {
   const api = useApiClient()
   return useQuery({
+    enabled: enabled && conversationId.length > 0,
     queryKey: customerCommsKeys.conversationRecords(conversationId),
     queryFn: async () => CommsConversationRecordsSchema.parse(await api.get(
       `/api/comms/conversations/${encodeURIComponent(conversationId)}/records`,

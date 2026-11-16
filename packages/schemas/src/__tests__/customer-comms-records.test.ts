@@ -25,6 +25,7 @@ const parse = (entry: unknown) => ClientsRecordInputSchema.safeParse({ replyToke
 test('each kind takes exactly its own fields', () => {
   for (const entry of [
     { kind: 'outcome', outcome: 'wants_a_call' },
+    { kind: 'outcome', outcome: 'won' },
     { kind: 'note', text: 'Zákazník chce 40 výtisků do pátku.\nPreferuje e-mail.' },
     { kind: 'return_at', at: '2026-11-20T09:00:00+01:00' },
     { kind: 'notify', reason: 'hot_lead' },
@@ -75,7 +76,7 @@ test('only a finished, confident ordinary verdict is clear; only a finished othe
   assert.equal(commsScreeningClear(row('done', 'ordinary', 0.99)), true)
   for (const missing of [null, undefined, row('pending', null, null), row('unavailable', null, null)]) {
     assert.equal(commsScreeningClear(missing), false, 'a missing verdict never clears')
-    assert.equal(commsScreeningFlagged(missing), false, 'a missing verdict never blocks a reply')
+    assert.equal(commsScreeningFlagged(missing), false, 'a missing verdict is not a flag; it is not clear either')
   }
   for (const flagged of [row('done', 'ordinary', 0.989), row('done', 'link_lure', 0.99),
     row('done', 'uncertain', null), row('done', 'ordinary', null)]) {

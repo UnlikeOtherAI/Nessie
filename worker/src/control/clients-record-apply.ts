@@ -7,6 +7,7 @@ import {
   CommsAgentWakeJobPayloadSchema,
   CommsAttentionAlertJobPayloadSchema,
   commsScreeningClear,
+  type ClientTaskReference,
   type CommsCustomerAttentionReason,
   type CommsRecordNotify,
   type CommsRecordStatus,
@@ -18,8 +19,9 @@ import { appendCommsConversationNote, lockCommsConversation } from '@nessie/team
  * The applier of `clients_record` (docs/standards/clients-records.md). One
  * entry, written under the conversation's locks in one transaction, after
  * every structural check is made again there: the token's conversation and
- * channel, its customer message still the newest, nobody handling the
- * conversation, the one entry per message and kind, and the limits. Then code
+ * channel, its revision and send fence, its customer message still the newest,
+ * the agent's role and its pinned authority, nobody handling the conversation,
+ * the one entry per message and kind, and the limits. Then code
  * applies the entry by its kind and nothing else: no model reads the entry on
  * the way, and no argument names what it is applied to — the conversation,
  * stream, message and customer address are the token's and the stream's.
@@ -34,8 +36,12 @@ import { appendCommsConversationNote, lockCommsConversation } from '@nessie/team
  *   approval's transaction; only a person's Approve applies them.
  */
 
-export const CLIENTS_RECORD_CHANGED = 'The conversation changed since you read it: the customer wrote again. Read it '
-  + 'again with clients_read and record against the new replyToken.'
+export const CLIENTS_RECORD_CHANGED = 'The conversation changed since you read it. Read it again with clients_read '
+  + 'and record against the new replyToken.'
+export const CLIENTS_RECORD_ROLE = 'Your role on this channel changed, so nothing was recorded. Do not record anything '
+  + 'in this conversation.'
+export const CLIENTS_RECORD_CLIENT_CHANGED = 'This customer is now linked to a different client record. Read the '
+  + 'conversation again before you propose anything.'
 export const CLIENTS_RECORD_PERSON_HANDLING = 'A person is handling this conversation. Do not record anything.'
 export const CLIENTS_RECORD_CUSTOMER_LIMIT = 'You have recorded this kind of entry for this customer as often as a '
   + 'day allows. Do not record it again today.'
@@ -58,7 +64,12 @@ export class RecordNotWritten extends Error {
   }
 }
 
-export type RecordToken = { c: string; s: string; m: string }
+/** The reply token's conversation, stream, message, revision and send fence. */
+export type RecordToken = { c: string; s: string; m: string; r: number; f: number }
+
+const sameReference = (left: ClientTaskReference, right: ClientTaskReference): boolean =>
+  left.provider === right.provider && left.teamId === right.teamId && left.objectId === right.objectId
+  && left.recordId === right.recordId
 
 export type RecordWrite = {
   entryId: string
@@ -72,9 +83,16 @@ export type RecordWrite = {
   wakeAt?: Date
   /** A `stage` or `follow_up` entry's approval, created in the same transaction. */
   approvalRequestId?: string
-  /** A `stage` or `follow_up` entry's checks under the locks: the screening and the client record. */
-  needsApproval?: { clientRecord: (tx: Prisma.TransactionClient) => Promise<boolean>
+  /**
+   * A `stage` or `follow_up` entry's checks under the locks: the client record
+   * it was proposed for, frozen, which the conversation must still point at,
+   * and the next step's assignee.
+   */
+  needsApproval?: { frozenRecord: ClientTaskReference
+    clientRecord: (tx: Prisma.TransactionClient) => Promise<ClientTaskReference | null>
     assignee?: (tx: Prisma.TransactionClient) => Promise<boolean> }
+  /** The agent's role and pinned authority on the channel, prepared before the locks and checked under them. */
+  authority: (tx: Prisma.TransactionClient) => Promise<boolean>
   now: Date
 }
 
@@ -99,15 +117,18 @@ const checkUnderLocks = async (tx: Prisma.TransactionClient, input: RecordWrite)
   if (existing) throw new RecordNotWritten({ existing })
   const [conversation, latest] = await Promise.all([
     tx.commsConversation.findFirst({ where: { id: token.c, organizationId: input.endpoint.organizationId },
-      select: { assignedUserId: true, automationPausedAt: true } }),
+      select: { assignedUserId: true, automationPausedAt: true, revision: true, sendFenceRevision: true } }),
     // The newest customer message, answered or not: a return time may follow the reply.
     tx.commsMessage.findFirst({ where: { conversationId: token.c, kind: 'inbound', importedAt: null,
       providerDeletedAt: null }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
     select: { id: true, streamId: true } }),
   ])
-  if (!conversation || latest?.id !== token.m || latest.streamId !== token.s) {
+  if (!conversation || latest?.id !== token.m || latest.streamId !== token.s
+    || conversation.revision !== token.r || conversation.sendFenceRevision !== token.f) {
     throw new RecordNotWritten({ refusal: CLIENTS_RECORD_CHANGED })
   }
+  // A role removed, turned to `read` or re-granted by someone else since the run read it writes nothing.
+  if (!await input.authority(tx)) throw new RecordNotWritten({ refusal: CLIENTS_RECORD_ROLE })
   if (conversation.assignedUserId || conversation.automationPausedAt) {
     throw new RecordNotWritten({ refusal: CLIENTS_RECORD_PERSON_HANDLING })
   }
@@ -130,7 +151,11 @@ const checkUnderLocks = async (tx: Prisma.TransactionClient, input: RecordWrite)
     const screening = await tx.commsMessageScreening.findUnique({ where: { messageId: token.m },
       select: { state: true, verdict: true, probability: true } })
     if (!commsScreeningClear(screening)) throw new RecordNotWritten({ refusal: CLIENTS_RECORD_SCREENED })
-    if (!await input.needsApproval.clientRecord(tx)) throw new RecordNotWritten({ refusal: CLIENTS_RECORD_NO_RECORD })
+    const current = await input.needsApproval.clientRecord(tx)
+    if (!current) throw new RecordNotWritten({ refusal: CLIENTS_RECORD_NO_RECORD })
+    if (!sameReference(current, input.needsApproval.frozenRecord)) {
+      throw new RecordNotWritten({ refusal: CLIENTS_RECORD_CLIENT_CHANGED })
+    }
     if (input.needsApproval.assignee && !await input.needsApproval.assignee(tx)) {
       throw new RecordNotWritten({ refusal: CLIENTS_RECORD_ASSIGNEE })
     }
@@ -158,6 +183,7 @@ export const writeClientsRecordEntry = async (
     runId: input.runId, customerAddress: input.customerAddress, kind: entry.kind, value: entry, status,
     approvalRequestId: input.approvalRequestId ?? null, noteMessageId: note?.id ?? null,
     wakeAt: input.wakeAt ?? null, settledAt: status === 'applied' ? input.now : null,
+    ...(input.needsApproval ? { clientRecordRef: input.needsApproval.frozenRecord } : {}),
   } })
   if (entry.kind === 'return_at' && input.wakeAt) {
     await enqueueQueueJob(tx, {

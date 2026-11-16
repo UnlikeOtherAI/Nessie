@@ -203,10 +203,15 @@ const conversationCause = async (
 }
 
 /**
- * A customer run's `notify` entry or a flagged customer message
- * (docs/standards/clients-records.md): automatic replies go on, so the cause
- * stands while nobody has taken the conversation over. Its key is the entry,
- * or the conversation and day of the flagged message, so each rings once.
+ * A customer run's `notify` entry, a flagged customer message or a channel's
+ * spent screening day (docs/standards/clients-records.md): automatic replies
+ * go on. It goes to the conversation's assignee while they still hold a role
+ * on the channel, because they are the one answering it; otherwise to the
+ * monitor, else the managers. Its key is the entry, the conversation and day
+ * of the flagged message, or the channel and day, so each rings once.
+ *
+ * The press opens the conversation. The conversation route takes no message
+ * anchor, so the alert cannot scroll to the message that caused it.
  */
 const customerCause = async (
   prisma: PrismaClient,
@@ -221,9 +226,12 @@ const customerCause = async (
     },
   })
   const endpoint = conversation?.streams[0]?.stream.endpoint
-  if (!conversation || !endpoint || endpoint.status === 'disconnected' || conversation.assignedUserId) return null
+  if (!conversation || !endpoint || endpoint.status === 'disconnected') return null
   const agent = payload.agentId ? await prisma.agent.findFirst({
     where: { id: payload.agentId, organizationId: conversation.organizationId }, select: { id: true } }) : null
+  const assignee = conversation.assignedUserId ? await liveGrantHolders(prisma, {
+    organizationId: conversation.organizationId, endpointId: endpoint.id, userId: conversation.assignedUserId,
+  }) : []
   return {
     reason: payload.reason,
     organizationId: conversation.organizationId,
@@ -232,7 +240,8 @@ const customerCause = async (
     agentId: agent?.id ?? null,
     eventKey: payload.eventKey,
     path: `/comms/conversations/${payload.conversationId}`,
-    recipientUserIds: await monitorElseManagers(prisma, conversation.organizationId, endpoint),
+    recipientUserIds: assignee.length > 0 ? assignee
+      : await monitorElseManagers(prisma, conversation.organizationId, endpoint),
   }
 }
 
@@ -293,6 +302,7 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   customer_complaint: 'clientsCustomerAttentionTitle',
   customer_needs_review: 'clientsCustomerAttentionTitle',
   customer_message_flagged: 'clientsCustomerAttentionTitle',
+  customer_screening_limit: 'clientsCustomerAttentionTitle',
 }
 
 /**

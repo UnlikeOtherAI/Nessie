@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { COMMS_ATTENTION_ALERT_TOPIC } from '@nessie/schemas'
+import { decodeClientsReplyToken } from '@nessie/team-admin'
 
 import {
   CLIENTS_CUSTOMER_TEXT_NOTICE,
@@ -20,6 +21,7 @@ import {
 } from '../../src/run/pa-tools/clients-tools.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { CUSTOMER_TEXT, withClients, type ClientsFixture } from './clients-fixture.js'
+import { markScreenedOrdinary } from './screening-fixture.js'
 
 /*
  * The four Clients tools against the database
@@ -52,6 +54,8 @@ const openConversation = async (fixture: ClientsFixture) => {
   await fixture.customerWrites(CUSTOMER_TEXT.injection, first.customerId)
   // The wake is not under test here: its run is finished so nothing waits on it.
   await fixture.prisma.run.updateMany({ where: { agentId: fixture.agentId }, data: { status: 'completed' } })
+  // Nor is the screening job: both messages read as ordinary, as an automatic reply needs.
+  await markScreenedOrdinary(fixture.prisma, first.conversationId)
   return first.conversationId
 }
 
@@ -60,8 +64,9 @@ const read = async (fixture: ClientsFixture, conversationId: string, context?: B
   return { context: tool, output: (await runClientsReadTool(tool, { conversationId })).outputPreview }
 }
 
+/** A customer's wake of the token's own conversation, unless a test hands in another run. */
 const reply = (fixture: ClientsFixture, token: string, context?: BuiltinToolRuntimeContext) =>
-  runClientsReplyTool(context ?? fixture.toolContext(), {
+  runClientsReplyTool(context ?? fixture.toolContext({ conversationId: decodeClientsReplyToken(token)?.c ?? null }), {
     replyToken: token, text: 'Dobrý den, Babičku máme skladem 📚 Vyzvednout si ji můžete zítra od 9:00.',
   })
 
@@ -227,8 +232,8 @@ databaseTest('a replayed tool call sends once: its key is the run and the call',
     const token = tokenOf((await read(fixture, conversationId)).output)
     const runId = randomUUID()
     const toolCallId = `call_${randomUUID()}`
-    const first = await reply(fixture, token, fixture.toolContext({ runId, toolCallId }))
-    const again = await reply(fixture, token, fixture.toolContext({ runId, toolCallId }))
+    const first = await reply(fixture, token, fixture.toolContext({ conversationId, runId, toolCallId }))
+    const again = await reply(fixture, token, fixture.toolContext({ conversationId, runId, toolCallId }))
     assert.deepEqual([first, again], [{ outputPreview: 'Sent to the customer.' }, { outputPreview: 'Sent to the customer.' }])
     assert.equal(fixture.meta.callsTo('sendText').length, 1)
     assert.equal(await fixture.prisma.commsMessage.count({ where: { conversationId, kind: 'outbound' } }), 1)

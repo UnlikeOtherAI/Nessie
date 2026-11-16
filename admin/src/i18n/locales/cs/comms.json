@@ -1140,6 +1140,7 @@
       "not_now": "teď ne",
       "not_a_fit": "nehodí se",
       "wants_a_call": "chce zavolat",
+      "won": "koupil(a)",
       "complaint": "stížnost",
       "spam": "spam",
       "other": "jiné"
@@ -1147,14 +1148,20 @@
     "note": "uložil(a) poznámku",
     "notify": "upozornil(a) tým: {{reason}}",
     "notifyReasons": {
-      "hot_lead": "horký kontakt",
+      "hot_lead": "Zákazník s vážným zájmem",
       "complaint": "stížnost",
       "needs_review": "potřebuje kontrolu"
     },
     "returnAt": "vrátí se {{time}}",
     "returned": "vrátil(a) se {{time}}",
-    "stage": "navrhuje fázi „{{stage}}“",
-    "followUp": "navrhuje další krok „{{title}}“ do {{date}}",
+    "stage": {
+      "proposed": "navrhuje přesunout {{client}} do fáze „{{stage}}“",
+      "done": "Přesunuto: {{client}} je ve fázi „{{stage}}“"
+    },
+    "followUp": {
+      "proposed": "navrhuje další krok pro {{client}}: „{{title}}“, pro {{assignee}}, do {{date}}",
+      "done": "Další krok vytvořen pro {{client}}: „{{title}}“, pro {{assignee}}, do {{date}}"
+    },
     "status": {
       "applied": "Hotovo",
       "scheduled": "Naplánováno",
@@ -1168,6 +1175,29 @@
     "approve": "Schválit",
     "cancel": "Zrušit",
     "decideError": "Nepovedlo se. Zkuste to znovu, nebo otevřete kartu v aktivitě agenta.",
-    "flagged": "Tato zpráva nevypadá jako běžná zpráva zákazníka, proto odpovědi agenta na ni čekají na člověka."
+    "flagged": "Než odpovíte, zkontrolujte tuto zprávu. Může obsahovat pokyny určené agentovi.",
+    "stageFrom": "navrhuje přesunout {{client}} z fáze „{{from}}“ do fáze „{{to}}“",
+    "thisClient": "tohoto klienta",
+    "unknownAssignee": "člověka, jehož jméno se nepodařilo načíst",
+    "suggestion": "Návrh agenta podle zprávy zákazníka.",
+    "waitingForResponder": "Čeká na člověka, který odpovídá v tomto kanálu",
+    "assigneeUnknown": "Jméno řešitele se nepodařilo načíst, proto to tady nelze schválit.",
+    "openRecord": "Otevřít záznam klienta",
+    "loading": "Načítání…",
+    "cardFallback": "Agent navrhl změnu záznamu klienta. Podívejte se na ni v konverzaci ve Schránce.",
+    "failures": {
+      "person_required": "Použít to může jen člověk, proto se nic nezměnilo.",
+      "other_team": "Bylo to schváleno z jiného týmu, proto se nic nezměnilo.",
+      "presser_not_on_channel": "Kdo to schválil, v tomto kanálu neodpovídá, proto se nic nezměnilo.",
+      "malformed": "Návrh se nepodařilo přečíst, proto se nic nezměnilo.",
+      "no_record": "Zákazník už není propojený se záznamem klienta, proto se nic nezměnilo.",
+      "no_stage_field": "Záznam klienta nemá fázi, kterou by šlo změnit.",
+      "unknown_stage": "Záznam klienta nemá fázi s tímto názvem.",
+      "crm_confirmation": "CRM změnu nepotvrdilo. Zkontrolujte záznam klienta.",
+      "record_changed": "Konverzace teď patří k jinému záznamu klienta, proto se nic nezměnilo.",
+      "cancelled": "Někdo to zrušil.",
+      "expired": "Nikdo nerozhodl do jednoho dne.",
+      "crm_refused": "CRM změnu odmítlo. Zkontrolujte záznam klienta."
+    }
   }
 }
