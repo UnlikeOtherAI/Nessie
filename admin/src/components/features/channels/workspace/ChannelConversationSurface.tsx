@@ -435,9 +435,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           ) : null}
           </div>
 
-          {/* The composer, or why it is not here (`ChannelPostRefusal`). On the
-              agent home it stands in the middle of the page where there is room,
-              and here, at the bottom edge like any chat's, on a phone. */}
           {/* The room's main chat says what its conversations hold. */}
           {visibleActiveTab === 'messages' && !sessionHome && props.conversation === null && !props.packageEditor ? (
             <ConversationsUnreadNotice
@@ -445,6 +442,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               onOpen={() => props.onOpenChatTool('conversations')}
             />
           ) : null}
+          {/* The composer, or why it is not here (`ChannelPostRefusal`). On the
+              agent home it stands in the middle of the page where there is room,
+              and here, at the bottom edge like any chat's, on a phone. */}
           {visibleActiveTab === 'messages' && !sessionHome ? (
             <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
           ) : null}
