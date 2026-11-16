@@ -155,9 +155,18 @@ focused gate, immutable migration and verification limits.
   never leaves the server; the ephemeral credential is the only one a client
   holds. Ledger requires signed UOA subject/org/team on a product-bound token,
   so on a signing deployment a caller with no linked UOA identity fails closed.
-- **Text dictation is a separate, bounded paid request — never a browser
-  provider call.** Every chat composer uses the same `getUserMedia` +
+- **Text dictation is a series of separate, bounded paid requests — never a
+  browser provider call.** Every chat composer uses the same `getUserMedia` +
   AudioWorklet capture core to collect fixed mono 16 kHz LINEAR16 PCM locally.
+  A dictation runs until Stop, up to an hour; the composer cuts it into
+  segments with the Notes rule (close at 30 seconds, or at 15 seconds or more
+  once half a second is below 1 % of full scale) and sends each closed segment
+  as its own request, one at a time, while the person keeps talking; Stop
+  sends the open tail and inserts the joined text once. Each segment is metered
+  and settled as its own request. If recognition fails or two segments are
+  waiting, the dictation fails through the ordinary error rather than dropping
+  audio. The account rate limit (20 requests per 10 minutes by default) caps a
+  configured-model dictation at roughly 5–10 minutes until it is revisited.
   `POST /api/voice/transcriptions` accepts an ordinary session only (never the
   call/device credential), rate-limits both IP and account, then signs one
   request through Ledger's `/v1/google-speech/transcriptions` broker. Ledger
@@ -178,11 +187,12 @@ focused gate, immutable migration and verification limits.
   egress IP — do not assume the public Nessie web-server address is the caller.
 - **Dictation changes the draft, not the conversation.** Recording blocks Send
   but preserves the current text, structured mentions, files and cursor;
-  Cancel, Escape and unmount abort and invalidate the request as well as
-  discarding the captured audio. Stop transcribes then
-  inserts the text at the current cursor and does not send it. The control
-  hard-stops by sample count at 55 seconds (the timer is only a secondary
-  convenience), names live state for assistive technology, honours
+  Cancel, Escape, a hidden tab and unmount abort and invalidate every segment
+  request as well as discarding the captured audio. Stop transcribes the tail
+  then inserts the whole text at the current cursor and does not send it. Only
+  the open segment is held in memory. The control hard-stops by sample count at
+  one hour and finishes normally, names live state (minutes and seconds past
+  the first minute) for assistive technology, honours
   reduced motion, and its module-level recorder claim ensures two mounted
   composers cannot capture concurrently. The iOS/macOS microphone explanation
   names both dictation and calls.

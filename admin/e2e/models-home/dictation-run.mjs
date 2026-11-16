@@ -86,6 +86,41 @@ try {
     await page.waitForFunction(() => document.documentElement.dataset.transcriptionFinished === '1')
     assert.equal(await page.getByRole('textbox').inputValue(), '')
     assert.equal(await page.evaluate(() => document.documentElement.dataset.transcriptRetained), undefined)
+    if (width === 1280 && process.env.DICTATION_LONG !== '0') {
+      // A dictation keeps going past the old 55-second stop: segments are recognized
+      // while recording, and Stop inserts their joined text with the tail once.
+      const recordPast = async (minutes, seconds) => {
+        await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+        await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).waitFor()
+        await page.waitForFunction(
+          (label) => document.querySelector(`[aria-label="${label}"]`),
+          `Recording voice, ${minutes} min ${seconds} s`, { timeout: 90_000 },
+        )
+        await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).click()
+      }
+      await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=dictation&dictation=ready&help=0&desktop=1`)
+      await recordPast(1, 2)
+      await page.waitForFunction(() => /Meet me tomorrow at ten\.$/u
+        .test(document.querySelector('textarea')?.value ?? ''))
+      const local = await page.getByRole('textbox').inputValue()
+      const parts = Number(await page.evaluate(() => document.documentElement.dataset.segments))
+      assert.ok(parts >= 2, `expected at least two closed segments, saw ${parts}`)
+      assert.equal(local, `${Array.from({ length: parts }, (_, index) => `Part ${index + 1}.`).join(' ')} Meet me tomorrow at ten.`)
+      // The final core session is admitted for the whole recording, not the last segment.
+      assert.ok(Number(await page.evaluate(() => document.documentElement.dataset.sampleCount)) >= 62 * 16_000)
+
+      await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?page=dictation&dictation=missing&serverAvailable=1&help=0&desktop=1`)
+      await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
+      await dialog.getByRole('button', { name: 'Use configured model', exact: true }).click()
+      await page.getByRole('button', { name: 'Stop and transcribe voice recording', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Cancel voice recording', exact: true }).click()
+      await recordPast(1, 2)
+      await page.waitForFunction(() => /Cloud \d+\.$/u.test(document.querySelector('textarea')?.value ?? ''))
+      const requests = Number(await page.evaluate(() => document.documentElement.dataset.cloudRequests))
+      assert.ok(requests >= 3, `expected segment requests plus the tail, saw ${requests}`)
+      assert.equal(await page.getByRole('textbox').inputValue(),
+        Array.from({ length: requests }, (_, index) => `Cloud ${index + 1}.`).join(' '))
+    }
     await open('unsupported')
     await page.getByRole('button', { name: 'Record voice message', exact: true }).click()
     await page.getByText(/Local dictation needs a 64-bit device/u).waitFor()

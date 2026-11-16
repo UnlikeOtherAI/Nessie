@@ -91,7 +91,14 @@ The phone free-space check subtracts kept bytes. Focused gates:
 `pnpm exec turbo run test:dictation-download --filter=@nessie/mobile` and
 `cargo test --manifest-path native/dictation/Cargo.toml model::`.
 
-Local recordings are bounded to 55 seconds and remain in memory. A local
+A composer dictation runs until Stop, up to an hour, and stays in memory: only
+the open segment is held. Closed segments (30 seconds, or 15 seconds or more
+once half a second is near-silent, the Notes rule) are recognized in order with
+`transcribeSegment` while the person keeps talking; Stop sends the tail with
+`transcribe` and the earlier text as `prefix`, admitted once for the whole
+recording, so history keeps one row. With two segments waiting, or a failed
+segment, the dictation fails through the ordinary error instead of dropping
+audio. A local
 recognition failure does not retry through Ledger. Inference is serialized;
 the desktop API returns a busy response instead of accumulating audio jobs.
 
@@ -376,4 +383,7 @@ choice even when the server can transcribe. The optional **Use configured model*
 button explicitly chooses that route for the mounted composer. A download is
 still owned by native code and continues when the dialog closes. The browser
 journey covers server capability both available and unavailable, and delayed
-recognition cancelled before persistence.
+recognition cancelled before persistence. On desktop width it also records past
+a minute on both the local and the configured route and checks that every
+segment's text and the tail are inserted once, in order (`DICTATION_LONG=0`
+skips those two minute-long recordings).
