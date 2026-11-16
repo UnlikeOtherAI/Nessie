@@ -900,13 +900,10 @@ audited sequence and upstream blockers are recorded in the unification plan.
 
 ### The people read model: `GET /api/people`
 
-Admin › People reads one route for both of its rosters:
-`GET /api/people?team=<id>` (the working team's roster, each person with their
-role in it — the page everybody sees) and `GET /api/people` (the
-organisation's roster, each person with their teams and their role in each —
-the Everyone tab, for whoever administers the organisation)
-(`api/src/routes/people.ts`). The page names no other team: another team's
-roster is reached by switching team. Which source
+Admin › People reads one route for both rosters: `GET /api/people?team=<id>`
+(the working team's, each person with their role in it) and `GET /api/people`
+(the organisation's, with each person's teams and roles: the Everyone tab its
+administrators get) (`api/src/routes/people.ts`). It names no other team. Which source
 answers is the organisation's binding, as everywhere else in this document:
 
 - **Bound:** the provider's roster, relayed with the caller's own subject
@@ -947,11 +944,10 @@ same `?team=<id>`, so a change made from a team's roster reaches that team; the
 provider authorises each target as before, and the audit entry names it
 (`metadata.targetTeamId`), since the entry's own team column is the actor's
 working team. A team's automatic access rules (`/api/team/automatic-membership*`)
-take it too: the provider is asked whether the caller may add
-members to that exact team, a rule is only reached through the team it
-belongs to, and the rule's own audit entries already name its team. People
-itself always sends the working team; the parameter serves the API's other
-callers. With no
+take it too: the provider is asked whether the caller may add members to that
+exact team, a rule is only reached through the team it belongs to, and the
+rule's own audit entries already name its team. People itself always sends
+the working team. With no
 team named they all act on the working team, as they always have
 (`api/src/routes/team-target-query.ts`).
 
