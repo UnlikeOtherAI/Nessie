@@ -250,7 +250,9 @@ export const runAgentStoreHireTool = async (
     home
       ? `Lives in: its private home, ${formatChannelMarkdownLink({ id: home.id, label: agent.name })}.`
       : 'Lives in: nowhere yet — add it to a shared channel with agent_bind_channel.',
-    describeAgentModel({ ...agent, modelTier: AgentModelTierSchema.nullable().catch(null).parse(agent.modelTier) }),
+    describeAgentModel({
+      ...agent, modelTier: AgentModelTierSchema.nullable().catch(null).parse(agent.modelTier) ?? undefined,
+    }),
     `Came with: ${installed.written.documents} document(s), ${installed.written.checklists} checklist(s), `
       + `${installed.written.schedules} schedule(s)${installed.written.schedules > 0
         ? ' — switched off; switch them on with agent_trigger_update once it is placed' : ''}`
