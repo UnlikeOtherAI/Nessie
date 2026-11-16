@@ -1,4 +1,5 @@
 import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
+import type { UserAlertKind } from './alert-records.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorSessionChanged, type ExecutorStatusChanged } from './executor-realtime.js'
 import { type FolderSyncRealtimeUpdate } from '@nessie/executor-protocol/executor-folder-sync-person'
@@ -155,15 +156,14 @@ export type WsEventMap = {
     iteration: number
     runId: string
   }
-  // User alerts (#246): per-recipient events ride the channel scope of the
-  // recipient's accessible channel; clients filter on `userId`.
+  // User alerts (#246): a `mention` rides the channel scope of the message it
+  // is about; every other kind rides the recipient's own user scope, published
+  // by the worker's `attention.dispatch`. Clients filter on `userId`.
   'alert.created': {
     userId: UserId
+    alertId?: string
     isAnnouncement?: boolean
-    // `knowledge_shared` is the reader side of a person-to-person document
-    // share: parseable one deploy before the writer is enabled, because a
-    // replica on the previous build would refuse a kind it does not know.
-    kind: 'mention' | 'task_assigned' | 'knowledge_published' | 'knowledge_shared'
+    kind: UserAlertKind
     messageId?: string
     threadId?: ThreadId
     channelId?: ChannelId

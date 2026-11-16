@@ -1,13 +1,15 @@
 import type { Prisma } from '@prisma/client'
 import type { AgentStoreAlertReason } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 /**
  * The Agent Store's bell rows (docs/plans/2026-10-05-agent-store/
  * 03-architecture.md → "Alerts and audit"), written in the transaction that
  * made their fact durable. `(userId, eventKey)` is unique, so each is written
- * once however often the write is retried. No realtime frame carries them; the
- * bell finds them on its next read (`visibleUserAlertWhere` revalidates each
- * against its version on every read).
+ * once however often the write is retried, and its delivery is queued in the
+ * same transaction: `alert.created` reaches the recipient's open app at once,
+ * and the bell revalidates each row against its version on every read
+ * (`visibleUserAlertWhere`). No push.
  *
  * - A submission waiting: one row per super-admin, `agent-store:submitted:<versionId>`.
  * - A reviewer's decision or a removal: one row per person behind the listing,
@@ -62,7 +64,9 @@ export const alertReviewersOfSubmission = async (
       : []
   })
   if (rows.length === 0) return 0
-  return (await tx.userAlert.createMany({ data: rows, skipDuplicates: true })).count
+  const created = await tx.userAlert.createManyAndReturn({ data: rows, skipDuplicates: true, select: { id: true } })
+  await queueUserAlertDelivery(tx, created)
+  return created.length
 }
 
 /**
@@ -99,7 +103,7 @@ export const alertPeopleBehindListing = async (
   })
   if (members.length === 0) return 0
   const eventKey = agentStoreAlertEventKey(input.version.id, input.reason)
-  return (await tx.userAlert.createMany({
+  const created = await tx.userAlert.createManyAndReturn({
     data: members.map((member) => ({
       agentListingVersionId: input.version.id,
       eventKey,
@@ -109,5 +113,8 @@ export const alertPeopleBehindListing = async (
       userId: member.userId,
     })),
     skipDuplicates: true,
-  })).count
+    select: { id: true },
+  })
+  await queueUserAlertDelivery(tx, created)
+  return created.length
 }

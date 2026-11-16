@@ -27,9 +27,14 @@ test('credits attention reconciliation is source scoped, deduplicated, and prese
       },
     },
     userAlert: {
-      upsert: async (value: Record<string, unknown>) => { upserts.push(value) },
+      upsert: async (value: Record<string, unknown>) => {
+        upserts.push(value)
+        return { id: '00000000-0000-4000-8000-0000000000b1' }
+      },
       deleteMany: async (value: Record<string, unknown>) => { deletes.push(value) },
     },
+    // The row's live delivery is queued in the same transaction.
+    $executeRaw: async () => 1,
   }
   const fakePrisma = {
     $transaction: async (run: (tx: typeof transaction) => Promise<void>) => run(transaction),
@@ -113,7 +118,11 @@ test('member funding request posts directly without financial reads and deduplic
     },
     userAlert: { upsert: async (write: Record<string, unknown>) => { writes.push(write) } },
     $transaction: async (run: (tx: unknown) => Promise<void>) => run({
-      userAlert: { upsert: async (write: Record<string, unknown>) => { writes.push(write) } },
+      userAlert: { upsert: async (write: Record<string, unknown>) => {
+        writes.push(write)
+        return { id: '00000000-0000-4000-8000-0000000000b2' }
+      } },
+      $executeRaw: async () => 1,
     }),
   }
   const fetchImpl = (async (input, init) => {

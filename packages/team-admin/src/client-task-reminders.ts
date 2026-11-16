@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { QueueRetryAfterError } from '@nessie/runtime'
+import { QueueRetryAfterError, queueUserAlertDelivery } from '@nessie/runtime'
 import { enqueueQueueJob } from '@nessie/db'
 import { CLIENT_TASK_REMINDER_TOPIC } from '@nessie/schemas'
 
@@ -28,8 +28,10 @@ export const deliverClientTaskReminder = async (prisma: PrismaClient,
   if (task.remindAt > now) throw new QueueRetryAfterError('Client task reminder is not due yet.',
     task.remindAt.getTime() - now.getTime(), { reason: 'client_task_not_due' })
   const eventKey = `client-task-reminder:${task.id}:${input.generation}`
-  await tx.userAlert.upsert({ where: { userId_eventKey: { userId: task.assigneeUserId, eventKey } },
+  const alert = await tx.userAlert.upsert({ where: { userId_eventKey: { userId: task.assigneeUserId, eventKey } },
     create: { organizationId: task.organizationId, userId: task.assigneeUserId,
-      kind: 'task_due', taskId: task.id, projectId: task.projectId, eventKey }, update: {} })
+      kind: 'task_due', taskId: task.id, projectId: task.projectId, eventKey }, update: {}, select: { id: true } })
+  // Live in the bell, and a push under "assigned work" that opens the task.
+  await queueUserAlertDelivery(tx, [alert])
   return true
 })

@@ -14,6 +14,7 @@
  */
 
 import type { PrismaClient } from '@prisma/client'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 /**
  * Alert once per health revision. The revision is in the event key, so a rule
@@ -39,7 +40,7 @@ export const alertAutomaticMembershipHealth = async (
     const userIds = [author.id]
 
     const eventKey = `automatic-membership:rule:${input.ruleId}:${input.healthRevision}`
-    const created = await prisma.userAlert.createMany({
+    const created = await prisma.userAlert.createManyAndReturn({
       // `(userId, eventKey)` is unique, so a replayed job re-alerts nobody.
       data: userIds.map((userId) => ({
         // The relation is what lets the alert clear itself on repair.
@@ -55,8 +56,10 @@ export const alertAutomaticMembershipHealth = async (
         userId,
       })),
       skipDuplicates: true,
+      select: { id: true },
     })
-    return created.count
+    await queueUserAlertDelivery(prisma, created)
+    return created.length
   } catch (error) {
     // Alerting must never take down the work it describes.
     console.error('automatic membership: health alert failed', error)

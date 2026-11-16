@@ -42,11 +42,12 @@ test('a private agent health alert reaches its active owner alone', async () => 
       },
     },
     userAlert: {
-      createMany: async ({ data }: { data: Array<{ userId: string }> }) => {
+      createManyAndReturn: async ({ data }: { data: Array<{ userId: string }> }) => {
         alertRows.push(...data)
-        return { count: data.length }
+        return data.map((_, index) => ({ id: `alert-${index}` }))
       },
     },
+    $executeRaw: async () => 1,
     pushCredential: { findMany: async () => [] },
     mcpOAuthSecret: { findUnique: async () => null },
   } as unknown as PrismaClient

@@ -1,5 +1,32 @@
+import { enqueueQueueJob } from '@nessie/db'
 import { isAdminRole } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+
+// ─── live delivery ───────────────────────────────────────────────────────────
+// Every alert row is delivered by one worker job, `attention.dispatch`, which
+// publishes `alert.created` to the recipient's own sessions and pushes the
+// kinds that ring a phone (worker/src/control/attention-dispatch.ts). A writer
+// queues it for the rows it wrote, inside its own transaction when it has one,
+// so no row commits without its delivery. `queue_jobs` keeps the idempotency
+// key for good, so an upsert that finds its row already there queues nothing:
+// a row is delivered once, however often it is reconciled.
+
+export const USER_ALERT_DELIVERY_TOPIC = 'attention.dispatch'
+
+export const userAlertDeliveryKey = (alertId: string): string => `attention:${alertId}`
+
+export const queueUserAlertDelivery = async (
+  db: Pick<PrismaClient, '$executeRaw'>,
+  alerts: ReadonlyArray<{ id: string }>,
+): Promise<void> => {
+  for (const alertId of new Set(alerts.map((alert) => alert.id))) {
+    await enqueueQueueJob(db, {
+      idempotencyKey: userAlertDeliveryKey(alertId),
+      payload: { alertId },
+      topic: USER_ALERT_DELIVERY_TOPIC,
+    })
+  }
+}
 
 // ─── mention resolution ──────────────────────────────────────────────────────
 // Shared by the api (human-authored messages) and the worker (agent-authored
@@ -202,7 +229,7 @@ export type ApprovalUserAlertInput = {
  * Safe inside a transaction: takes a transaction client.
  */
 export const createApprovalUserAlerts = async (
-  prisma: Pick<PrismaClient, 'organizationMember' | 'userAlert'>,
+  prisma: Pick<PrismaClient, '$executeRaw' | 'organizationMember' | 'userAlert'>,
   input: ApprovalUserAlertInput,
 ): Promise<string[]> => {
   const recipients = input.requiredApproverUserId
@@ -222,7 +249,7 @@ export const createApprovalUserAlerts = async (
 
   if (recipients.length === 0) return []
 
-  await prisma.userAlert.createMany({
+  const created = await prisma.userAlert.createManyAndReturn({
     data: recipients.map((userId) => ({
       actorAgentId: input.actorAgentId ?? null,
       approvalRequestId: input.approvalId,
@@ -234,7 +261,11 @@ export const createApprovalUserAlerts = async (
     })),
     // A retry of the same creation must not double-ring.
     skipDuplicates: true,
+    select: { id: true },
   })
+  // The bell row is the record; the push says only that something waits for an
+  // answer and opens the conversation the card is in.
+  await queueUserAlertDelivery(prisma, created)
 
   return recipients
 }

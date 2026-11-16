@@ -1,6 +1,7 @@
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -146,7 +147,7 @@ export const handleWorkflowRunFailureDispatch = async (
   // delivery, so an installation with no registered devices is still visible
   // in the bell. The run id is both the authorization revalidation relation and
   // the cold-link doorway; `(user_id, event_key)` makes redelivery a no-op.
-  await deps.prisma.userAlert.createMany({
+  const written = await deps.prisma.userAlert.createManyAndReturn({
     data: recipientIds.map((userId) => ({
       eventKey: `workflow-run-failure:${payload.workflowRunId}`,
       kind: 'workflow_run_failed' as const,
@@ -156,7 +157,10 @@ export const handleWorkflowRunFailureDispatch = async (
       workflowRunId: payload.workflowRunId,
     })),
     skipDuplicates: true,
+    select: { id: true },
   })
+  // Live in the bell; this handler sends the push itself, below.
+  await queueUserAlertDelivery(deps.prisma, written)
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !webPushEnabled) {

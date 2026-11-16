@@ -14,7 +14,7 @@ import {
   type KnowledgeProvider,
   type SpaceViewer,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer } from '@nessie/runtime'
+import { queueUserAlertDelivery, resolveDisclosureViewer } from '@nessie/runtime'
 import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
   resolveTeamMemberDisclosureViewer } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
@@ -159,7 +159,7 @@ const writeSharedAlert = async (
   },
 ): Promise<void> => {
   try {
-    await prisma.userAlert.upsert({
+    const alert = await prisma.userAlert.upsert({
       where: {
         userId_eventKey: {
           eventKey: `knowledge-shared:${input.pageId}:${input.granteeUserId}`,
@@ -177,6 +177,8 @@ const writeSharedAlert = async (
       update: {},
       select: { id: true },
     })
+    // Live in the bell only: a share does not ring a phone.
+    await queueUserAlertDelivery(prisma, [alert])
   } catch (error) {
     // Swallowed on purpose; see above. But a *persistent* failure — a renamed
     // enum value, a dropped index, an FK change — would otherwise drop every

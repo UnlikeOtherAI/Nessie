@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { BoardSourceHealth } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 /**
  * A board source that stops working owns the way a person finds out.
@@ -126,7 +127,7 @@ export const writeHealthAlerts = async (
   const recipients = await healthAlertRecipients(prisma, input.sourceId)
   if (!recipients) return 0
   const eventKey = `board-source-health:${input.sourceId}:${input.revision}`
-  const result = await prisma.userAlert.createMany({
+  const written = await prisma.userAlert.createManyAndReturn({
     data: recipients.userIds.map((userId) => ({
       organizationId: recipients.organizationId,
       userId,
@@ -136,6 +137,8 @@ export const writeHealthAlerts = async (
       eventKey,
     })),
     skipDuplicates: true,
+    select: { id: true },
   })
-  return result.count
+  await queueUserAlertDelivery(prisma, written)
+  return written.length
 }

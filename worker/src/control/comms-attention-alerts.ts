@@ -2,7 +2,7 @@ import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { queueUserAlertDelivery, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
@@ -222,7 +222,7 @@ export const writeCommsAttentionAlerts = async (
   if (!cause) return null
   if (cause.recipientUserIds.length === 0) return { cause, written: 0 }
   try {
-    const result = await prisma.userAlert.createMany({
+    const written = await prisma.userAlert.createManyAndReturn({
       data: cause.recipientUserIds.map((userId) => ({
         organizationId: cause.organizationId,
         userId,
@@ -234,8 +234,10 @@ export const writeCommsAttentionAlerts = async (
         metadata: { reason: cause.reason },
       })),
       skipDuplicates: true,
+      select: { id: true },
     })
-    return { cause, written: result.count }
+    await queueUserAlertDelivery(prisma, written)
+    return { cause, written: written.length }
   } catch (error) {
     // The channel, the conversation, the agent or a recipient was deleted
     // between the read above and this write: nobody is left to tell.

@@ -1,6 +1,6 @@
 import type { AgentRunNotice } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
-import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { queueUserAlertDelivery, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import {
   APPROVAL_ACTIONS,
   ApprovalActionSchema,
@@ -89,7 +89,7 @@ const raiseApprovalAlert = async (
   if (!input.userId) return
   if (!STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)) return
   try {
-    await deps.prisma.userAlert.create({
+    const alert = await deps.prisma.userAlert.create({
       data: {
         approvalRequestId: input.approvalId,
         channelId: input.channelId,
@@ -98,7 +98,10 @@ const raiseApprovalAlert = async (
         organizationId: input.organizationId,
         userId: input.userId,
       },
+      select: { id: true },
     })
+    // Live in the bell, and a generic push that opens this conversation.
+    await queueUserAlertDelivery(deps.prisma, [alert])
   } catch (error) {
     console.error('[worker.approval-alert] could not raise alert', input.approvalId, error)
   }

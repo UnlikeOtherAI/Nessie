@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 import type { UoaPendingTeamInvite } from './uoa-team-directory.js'
 
@@ -48,7 +49,7 @@ export const syncTeamInviteAlerts = async (
   await prisma.$transaction(async (transaction) => {
     for (const invite of input.pendingInvites) {
       const eventKey = inviteEventKey(invite.inviteId)
-      await transaction.userAlert.upsert({
+      const alert = await transaction.userAlert.upsert({
         where: {
           userId_eventKey: { userId: input.userId, eventKey },
         },
@@ -68,7 +69,11 @@ export const syncTeamInviteAlerts = async (
           metadata: inviteMetadata(invite),
           organizationId: input.organizationId,
         },
+        select: { id: true },
       })
+      // Every reconciliation upserts; only a row seen for the first time is
+      // delivered (the delivery key is kept for good).
+      await queueUserAlertDelivery(transaction, [alert])
     }
 
     await transaction.userAlert.deleteMany({

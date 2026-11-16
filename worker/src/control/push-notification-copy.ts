@@ -27,6 +27,10 @@ export type PushCopyKey =
   | 'knowledgePublishedBody'
   | 'missedCallTitle'
   | 'missedCallBody'
+  | 'approvalRequestedTitle'
+  | 'approvalRequestedBody'
+  | 'taskDueTitle'
+  | 'taskDueBody'
   | 'workflowFailedTitle'
   | 'workflowFailedNamedTitle'
   | 'workflowFailedBody'
@@ -72,6 +76,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} assigned work to you',
     knowledgePublishedTitle: 'New knowledge published', knowledgePublishedBody: '{{actor}} published “{{title}}”',
     missedCallTitle: 'Missed call', missedCallBody: '{{actor}} called in {{channel}}',
+    approvalRequestedTitle: 'Approval needed', approvalRequestedBody: 'A request is waiting for your approval.',
+    taskDueTitle: 'Task due', taskDueBody: 'A task assigned to you is due.',
     workflowFailedTitle: 'Workflow run failed', workflowFailedNamedTitle: 'Workflow run failed — {{name}}',
     workflowFailedBody: 'A workflow run failed. Open the run to inspect what happened.',
     triggerReauthTitle: '{{name}} needs reauthorising', triggerStoppedTitle: '{{name}} stopped running',
@@ -102,6 +108,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} assigned work to you',
     knowledgePublishedTitle: 'New knowledge published', knowledgePublishedBody: '{{actor}} published “{{title}}”',
     missedCallTitle: 'Missed call', missedCallBody: '{{actor}} called in {{channel}}',
+    approvalRequestedTitle: 'Approval needed', approvalRequestedBody: 'A request is waiting for your approval.',
+    taskDueTitle: 'Task due', taskDueBody: 'A task assigned to you is due.',
     workflowFailedTitle: 'Workflow run failed', workflowFailedNamedTitle: 'Workflow run failed — {{name}}',
     workflowFailedBody: 'A workflow run failed. Open the run to inspect what happened.',
     triggerReauthTitle: '{{name}} needs reauthorizing', triggerStoppedTitle: '{{name}} stopped running',
@@ -132,6 +140,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} vám přiřadil/a práci',
     knowledgePublishedTitle: 'Byly zveřejněny nové znalosti', knowledgePublishedBody: '{{actor}} zveřejnil/a „{{title}}“',
     missedCallTitle: 'Zmeškaný hovor', missedCallBody: '{{actor}} volal/a v kanálu {{channel}}',
+    approvalRequestedTitle: 'Je potřeba schválení', approvalRequestedBody: 'Na vaše schválení čeká žádost.',
+    taskDueTitle: 'Termín úkolu', taskDueBody: 'Nastal termín úkolu, který vám byl přiřazen.',
     workflowFailedTitle: 'Běh pracovního postupu selhal', workflowFailedNamedTitle: 'Běh pracovního postupu selhal — {{name}}',
     workflowFailedBody: 'Běh pracovního postupu selhal. Otevřete jej a zjistěte, co se stalo.',
     triggerReauthTitle: 'U triggeru {{name}} je potřeba znovu ověřit přístup', triggerStoppedTitle: 'Trigger {{name}} přestal běžet',
@@ -162,6 +172,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} hat dir Arbeit zugewiesen',
     knowledgePublishedTitle: 'Neues Wissen veröffentlicht', knowledgePublishedBody: '{{actor}} hat „{{title}}“ veröffentlicht',
     missedCallTitle: 'Verpasster Anruf', missedCallBody: '{{actor}} hat in {{channel}} angerufen',
+    approvalRequestedTitle: 'Freigabe erforderlich', approvalRequestedBody: 'Eine Anfrage wartet auf deine Freigabe.',
+    taskDueTitle: 'Aufgabe fällig', taskDueBody: 'Eine dir zugewiesene Aufgabe ist fällig.',
     workflowFailedTitle: 'Workflow-Ausführung fehlgeschlagen', workflowFailedNamedTitle: 'Workflow-Ausführung fehlgeschlagen — {{name}}',
     workflowFailedBody: 'Eine Workflow-Ausführung ist fehlgeschlagen. Öffne sie, um die Ursache zu prüfen.',
     triggerReauthTitle: '{{name}} muss erneut autorisiert werden', triggerStoppedTitle: '{{name}} wurde angehalten',
@@ -192,6 +204,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} vous a attribué du travail',
     knowledgePublishedTitle: 'Nouveau contenu publié', knowledgePublishedBody: '{{actor}} a publié « {{title}} »',
     missedCallTitle: 'Appel manqué', missedCallBody: '{{actor}} a appelé dans {{channel}}',
+    approvalRequestedTitle: 'Approbation requise', approvalRequestedBody: 'Une demande attend votre approbation.',
+    taskDueTitle: 'Tâche à échéance', taskDueBody: 'Une tâche qui vous est attribuée arrive à échéance.',
     workflowFailedTitle: 'Échec de l’exécution du workflow', workflowFailedNamedTitle: 'Échec de l’exécution du workflow — {{name}}',
     workflowFailedBody: 'Une exécution du workflow a échoué. Ouvrez-la pour examiner le problème.',
     triggerReauthTitle: '{{name}} doit être autorisé à nouveau', triggerStoppedTitle: '{{name}} a cessé de fonctionner',
@@ -222,6 +236,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} ti ha assegnato del lavoro',
     knowledgePublishedTitle: 'Nuove informazioni pubblicate', knowledgePublishedBody: '{{actor}} ha pubblicato “{{title}}”',
     missedCallTitle: 'Chiamata persa', missedCallBody: '{{actor}} ha chiamato in {{channel}}',
+    approvalRequestedTitle: 'Approvazione richiesta', approvalRequestedBody: 'Una richiesta attende la tua approvazione.',
+    taskDueTitle: 'Attività in scadenza', taskDueBody: 'Un’attività assegnata a te è in scadenza.',
     workflowFailedTitle: 'Esecuzione del workflow non riuscita', workflowFailedNamedTitle: 'Esecuzione del workflow non riuscita — {{name}}',
     workflowFailedBody: 'Un’esecuzione del workflow non è riuscita. Aprila per verificare cosa è successo.',
     triggerReauthTitle: '{{name}} richiede una nuova autorizzazione', triggerStoppedTitle: '{{name}} ha smesso di funzionare',
@@ -252,6 +268,8 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     workAssignedUntitledBody: '{{actor}} te asignó trabajo',
     knowledgePublishedTitle: 'Nuevo conocimiento publicado', knowledgePublishedBody: '{{actor}} publicó «{{title}}»',
     missedCallTitle: 'Llamada perdida', missedCallBody: '{{actor}} llamó en {{channel}}',
+    approvalRequestedTitle: 'Aprobación necesaria', approvalRequestedBody: 'Una solicitud espera tu aprobación.',
+    taskDueTitle: 'Tarea pendiente', taskDueBody: 'Vence una tarea asignada a ti.',
     workflowFailedTitle: 'La ejecución del flujo de trabajo falló', workflowFailedNamedTitle: 'La ejecución del flujo de trabajo falló — {{name}}',
     workflowFailedBody: 'La ejecución de un flujo de trabajo falló. Ábrela para revisar qué ocurrió.',
     triggerReauthTitle: '{{name}} necesita una nueva autorización', triggerStoppedTitle: '{{name}} dejó de ejecutarse',

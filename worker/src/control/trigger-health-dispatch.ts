@@ -2,6 +2,7 @@ import { pushEndpointCandidateIds } from './push-source-authority.js'
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import { installHooksFor } from '@nessie/team-admin'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -229,7 +230,7 @@ export const handleTriggerHealthAlert = async (
   // `user_alerts` is unique on (user_id, event_key), so a redelivered job or a
   // repeat failure in the same state cannot produce a second row.
   const eventKey = `trigger-health:${payload.triggerId}:${payload.healthRevision}`
-  await deps.prisma.userAlert.createMany({
+  const written = await deps.prisma.userAlert.createManyAndReturn({
     data: recipientIds.map((userId) => ({
       eventKey,
       kind: 'trigger_health' as const,
@@ -239,7 +240,10 @@ export const handleTriggerHealthAlert = async (
       userId,
     })),
     skipDuplicates: true,
+    select: { id: true },
   })
+  // Live in the bell; this handler sends the push itself, below.
+  await queueUserAlertDelivery(deps.prisma, written)
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) {

@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 import {
   EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_SESSION_ALERT_TOPIC, EXISTING_CODING_SESSION_OWNER_KEY,
   ExecutorSessionAlertJobPayloadSchema, ExecutorSessionAlertMetadataSchema,
@@ -108,7 +109,7 @@ export const writeExecutorSessionAlerts = async (
         data: { readAt: now },
       })
     }
-    const created = await tx.userAlert.createMany({
+    const created = await tx.userAlert.createManyAndReturn({
       data: [{
         organizationId: executor.organizationId, userId: ownerUserId, kind: 'executor_session',
         executorId, executorSessionId: sessionId, eventKey,
@@ -117,9 +118,12 @@ export const writeExecutorSessionAlerts = async (
         }),
       }],
       skipDuplicates: true,
+      select: { id: true },
     })
-    if (created.count === 0) continue
+    if (created.length === 0) continue
     written += 1
+    // Live in the bell; the push is this kind's own topic, queued below.
+    await queueUserAlertDelivery(tx, created)
     await enqueueQueueJob(tx, {
       topic: EXECUTOR_SESSION_ALERT_TOPIC,
       payload: ExecutorSessionAlertJobPayloadSchema.parse({

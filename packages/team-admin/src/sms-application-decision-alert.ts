@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { queueUserAlertDelivery } from '@nessie/runtime'
 
 const DECISIONS: readonly string[] = ['approved', 'rejected', 'expired']
 
@@ -14,10 +15,10 @@ export const alertSmsApplicationDecision = async (tx: Prisma.TransactionClient, 
   const submission = await tx.smsOperation.findFirst({ where: { applicationId: input.applicationId,
     kind: 'submission' }, orderBy: { createdAt: 'desc' }, select: { actorUserId: true, organizationId: true } })
   if (!submission?.actorUserId) return
-  await tx.userAlert.createMany({ data: [{
+  await queueUserAlertDelivery(tx, await tx.userAlert.createManyAndReturn({ data: [{
     organizationId: submission.organizationId, userId: submission.actorUserId, kind: 'sms_application_decision',
     smsApplicationId: input.applicationId,
     eventKey: `sms-application-decision:${input.applicationId}:${input.status}`,
     metadata: { applicationId: input.applicationId, country: input.country, status: input.status },
-  }], skipDuplicates: true })
+  }], skipDuplicates: true, select: { id: true } }))
 }
