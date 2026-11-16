@@ -48,7 +48,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "The agent: <strong>Admin</strong> › <strong>Agents</strong> › <strong>Shared</strong>, then its <strong>Access</strong> and <strong>Settings</strong> tabs.",
+      "The agent: <strong>Admin</strong> › <strong>Agents</strong>, then open it: <strong>About</strong> holds its settings and <strong>Advanced</strong> › <strong>Access</strong> what it may reach.",
       "The source: <strong>Docs</strong>, the folder with your list, then <strong>Sharing & settings</strong>.",
       "The channel: <strong>Admin</strong> › <strong>Clients</strong>, then the channel's page.",
       "The result: <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>, and the records in <strong>Clients</strong> › <strong>Contacts</strong> and <strong>Businesses</strong>."
@@ -70,7 +70,7 @@
       "Use the team switcher to select the team the agent will work for. Everything below happens in that team.",
       "Open <strong>Admin</strong> › <strong>Agents</strong> and press <strong>Hire an agent</strong>.",
       "Describe the job to the Head of HR, for example: “A shared agent that researches pubs from our list in Docs, keeps what it finds in the CRM and prepares a first email for us to check. It never sends anything.” Choose <strong>The whole team</strong>.",
-      "Check the name, instructions and model in the <strong>Draft</strong>, then press <strong>Hire</strong>. It appears under <strong>Shared</strong>."
+      "Check the name, instructions and model in the <strong>Draft</strong>, then press <strong>Hire</strong>. It appears in the Agents list, marked <strong>Whole team</strong>."
     ],
     "after": [
       "More on hiring and setting up agents: <agents>Agents</agents>."
