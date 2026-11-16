@@ -117,13 +117,17 @@ is approved. A row with an empty signal gets no message.
 
 ## 6. Know how each channel sends at volume
 
-- The Outbox takes the messages you prepare, twenty-five in a call. A person
-  sends or schedules them.
-- `clients_batch_propose` sends one message to many people after one
-  approval. A batch marked as marketing reaches only contacts whose consent
-  is recorded as confirmed, so it does not carry a first approach to
-  strangers.
-- A newsletter reaches the team's own list.
+- The Outbox takes the messages you prepare, twenty-five in a call and up
+  to a thousand in one request, by email or text. A person who answers on
+  that channel sends or schedules them.
+- `clients_batch_propose` sends one message to up to 10,000 people after a
+  channel manager approves it, at twenty a minute. A batch marked as
+  marketing reaches only records with confirmed consent, so it does not
+  carry a first approach to strangers.
+- A newsletter reaches one of the team's contact lists. A person presses
+  Send.
+- A list reaches Clients when a person imports it, up to 10,000 rows a
+  file.
 - When the road needs more volume than these carry, say so with the number,
   and ask how the team wants to send: more people sending, a mailbox for the
   purpose, a connected sending service.

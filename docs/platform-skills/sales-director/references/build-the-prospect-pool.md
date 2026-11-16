@@ -109,10 +109,13 @@ signal you cannot show the evidence for.
 ## 8. Report and hand over
 
 Tell the owners how many rows qualify, how they split by score, what is
-missing, and which batch you propose to contact first. To use the pool in
-Clients, a person imports the exported file at **Clients → Contacts →
-Import**; if you hold `clients_crm_record_write` you can add records
-yourself, with a person present.
+missing, and which batch you propose to contact first. The Outbox needs no
+import: prepared messages may go to any address. A batch or a newsletter
+needs a list, which a person adds at **Clients → Contacts → Add contacts →
+Import**, choosing **Use a spreadsheet saved in Documents** and your pool
+spreadsheet, up to 10,000 rows. You have no tool that imports. With
+`clients_crm_record_write` and a person present you can add a record, one
+per call, which suits a few rows and never the pool.
 
 ## 9. Keep it alive
 

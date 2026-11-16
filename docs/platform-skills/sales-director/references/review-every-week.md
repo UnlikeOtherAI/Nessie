@@ -16,11 +16,14 @@ that five lines will follow each review.
 
 ## What the review reads
 
-- What went out and what came back since the last review: the Outbox with
-  `clients_outbox_read`, the conversations, the CRM stages with
-  `clients_crm_read`, the newsletter report, enquiries, orders. Where a
-  number lives in a system you cannot reach, ask for the export once, and
-  ask for the connection.
+- What went out and what came back since the last review. You cannot read
+  the Outbox's sent list or the CRM in a scheduled run: those tools work
+  only while a person is in the conversation. So the review works from the
+  Test log, from replies you can read as conversations (`clients_list`, 25
+  at a time, and `clients_read`), and from numbers you asked for. Each
+  week's message asks the owners for the counts you could not read, or you
+  collect them the next time a person is working with you. Ask for the
+  export or the connection once, for numbers that live in another system.
 - The Test log: which tests were running, and what each was expected to
   show.
 - What the people who sell or answer noticed. When the numbers cannot

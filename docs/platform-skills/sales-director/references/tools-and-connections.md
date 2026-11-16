@@ -17,14 +17,19 @@ refuses.
 | --- | --- |
 | Long research on a market | The `mcp_research_*` tools. A team owner or admin enables research and it is granted to you. Without it, use `web_search`. |
 | Pages that need scripts or a sign-in | The cloud browser tools, granted separately. A person signs in with `browser_login_request`. |
-| The team's client records | `clients_crm_read` and `clients_crm_record_write`: a grant, and a person present in the conversation. Other CRM operations are found with `tool_catalog`, action `open`, on `deep-crm`. |
+| Any Clients tool | You are a shared agent with a role on one of the team's email or text channels, given by the channel's manager. Without it you hold none of them. |
+| The team's client records | `clients_crm_read` and `clients_crm_record_write`: a grant, and a person present in the conversation, so not in a scheduled run or one a customer woke. Other CRM operations are found with `tool_catalog`, action `open`, on `deep-crm`. |
 | A change to the fields the CRM holds | `clients_crm_schema_write`. A person approves every call. |
-| Sending a message | You prepare; a person sends from the Outbox. A first text with `clients_text` and any `mailbox_send` or `email_send` need approval each time. |
-| Being woken by incoming email | An "Email received" trigger, set up by the Personal Assistant with a person. |
-| Being told when a client record changes | `clients_crm_watch`, when granted. |
+| Sending a message | You prepare by email or text; a person who answers on that channel sends from the Outbox. A first text with `clients_text`, to a number that has not written to that channel, needs approval each time. So does any `email_send`, which needs an address of your own, and any `mailbox_send`, which needs a grant on the mailbox and cannot use one that is a Clients channel. |
+| Seeing what was sent and answered | No tool lists sent Outbox messages. Ask the sender for the Outbox's Sent list. Read replies with `clients_list`, 25 at a time, and `clients_read`. |
+| Recording that someone agreed to marketing | A person sets Consent on the client record, or the customer's own form does. You cannot. |
+| Being woken by incoming email | An **Email received** trigger on your Triggers tab, created by a person, or by the Personal Assistant or the Designer at their request. You need read access to that mailbox, and nobody else may already answer its Inbox. |
+| Being woken by a customer's message | The **Drafts for approval** role on that Clients channel, or **Replies automatically** on text, social and website chat. In that run you can only read, answer and hand over. |
+| Being told when a client record changes | `clients_crm_watch`, when granted and with a person present: it saves that person's watch on one record, set to tell you. |
 | Coming back at a set time | `schedule_task` for a recurring run, `check_back_in` for a single return. |
-| A phone call | There is no tool. Prepare a call sheet for a person. |
-| Putting a list into Clients | A person imports the file at **Clients → Contacts → Import**. |
+| A phone call | There is no tool that dials. Prepare a call sheet for a person. |
+| A first message on Facebook or Instagram | Nessie cannot start one. A person types it in that app; you prepare the words. |
+| Putting a list into Clients | A person adds it at **Clients → Contacts → Add contacts → Import**, from a spreadsheet saved in Documents, up to 10,000 rows. |
 | Row-by-row work on a file | `task_set_create`. Its processor searches the web only on a local model with search. |
 | Help with part of the work | `delegate` for a web look-up; `spawn_subtask` for a longer piece of work; `agent_specialist_delegate` for a saved specialist. |
 
