@@ -92,11 +92,11 @@
   "triage": {
     "title": "Sortuokite naujas GitHub problemas",
     "text": [
-      "Paprašykite savo CTO ar Agento kūrėjo sortuoti naujas problemas iš prijungtos GitHub saugyklos. Pasakykite, kurią lentą naudoti, kaip rinktis žymas ir prioritetą bei kada dublikatą galima uždaryti. Pavyzdžiui: „Naujoms Kelpie problemoms pažymėk klaidas ir funkcijų prašymus, nustatyk prioritetą, susik ir uždaryk tikrus dublikatus. Abejotinus dublikatus palik atvirus. Tik sortuok; nieko neįgyvendink.“ Agentas pats išsprendžia projektą, saugyklą ir savo tapatybę už jus; vidinių ID pateikti nereikia."
+      "Paprašykite savo CTO ar HR vadovo sortuoti naujas problemas iš prijungtos GitHub saugyklos. Pasakykite, kurią lentą naudoti, kaip rinktis žymas ir prioritetą bei kada dublikatą galima uždaryti. Pavyzdžiui: „Naujoms Kelpie problemoms pažymėk klaidas ir funkcijų prašymus, nustatyk prioritetą, susik ir uždaryk tikrus dublikatus. Abejotinus dublikatus palik atvirus. Tik sortuok; nieko neįgyvendink.“ Agentas pats išsprendžia projektą, saugyklą ir savo tapatybę už jus; vidinių ID pateikti nereikia."
     ],
     "steps": [
       "Saugyklą prijunkite <strong>Lentos nustatymai…</strong> → <strong>Prijungti šaltiniai</strong> su <strong>Skaitymas ir rašymas</strong>. Nessie užregistruoja tiesioginius atnaujinimus, kai prijungta GitHub paskyra leidžia webhook’us.",
-      "Taisyklės paprašo organizacijos savininkas ar administratorius. Tiesioginiame pokalbyje CTO gali nustatyti savo paleidiklius, kai jo savininkas įjungė leidimą <strong>Projekto operatorius</strong>. Arba paprašykite Agento kūrėjo sukonfigūruoti CTO. CTO jau turi priklausyti viešam to projekto kanalui ir turėti reikalingus užduočių įrankius.",
+      "Taisyklės paprašo organizacijos savininkas ar administratorius. Tiesioginiame pokalbyje CTO gali nustatyti savo paleidiklius, kai jo savininkas įjungė leidimą <strong>Projekto operatorius</strong>. Arba paprašykite HR vadovo sukonfigūruoti CTO. CTO jau turi priklausyti viešam to projekto kanalui ir turėti reikalingus užduočių įrankius.",
       "Agentas atsako nuoroda į išsaugotą paleidiklį. Atidarykite ją, kad patikrintumėte saugyklą, instrukcijas ir paskirtį. Ta pati taisyklė yra <strong>Administravimas</strong> → <strong>Automatizavimas</strong>, su įvykiu <strong>Nauja GitHub problema</strong>. Ją galima pristabdyti ar redaguoti ten arba paprašyti agento."
     ],
     "after": [

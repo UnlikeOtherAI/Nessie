@@ -92,11 +92,11 @@
   "triage": {
     "title": "Třiďte nové problémy na GitHubu",
     "text": [
-      "Požádejte svého CTO nebo Agent Designer, aby třídil nové problémy z připojeného repozitáře GitHub. Řekněte, kterou nástěnku použít, jak vybírat štítky a prioritu a kdy lze duplicitní problém zavřít. Například: „Pro nové problémy v Kelpie označ chyby a požadavky na funkce, nastav prioritu, a skutečné duplicity propoj a zavři. Nejisté duplicity nechej otevřené. Pouze třiď; nic neimplementuj.“ Agent za vás vyřeší projekt, repozitář a jeho vlastní identitu; interní ID zadávat nemusíte."
+      "Požádejte svého CTO nebo Vedoucí HR, aby třídili nové problémy z připojeného repozitáře GitHub. Řekněte, kterou nástěnku použít, jak vybírat štítky a prioritu a kdy lze duplicitní problém zavřít. Například: „Pro nové problémy v Kelpie označ chyby a požadavky na funkce, nastav prioritu, a skutečné duplicity propoj a zavři. Nejisté duplicity nechej otevřené. Pouze třiď; nic neimplementuj.“ Agent za vás vyřeší projekt, repozitář a jeho vlastní identitu; interní ID zadávat nemusíte."
     ],
     "steps": [
       "Připojte repozitář v <strong>Nastavení nástěnky…</strong> → <strong>Připojené zdroje</strong> s volbou <strong>Čtení a zápis</strong>. Nessie zaregistruje aktualizace v reálném čase, pokud to připojený účet GitHub dovoluje.",
-      "Pravidlo musí požádat vlastník nebo správce organizace. V přímé konverzaci může CTO nastavit své vlastní spouštěče, pokud jeho vlastník povolil oprávnění <strong>Provozovatel projektu</strong>. Nebo požádejte Agent Designer, aby CTO nastavil. CTO už musí být členem veřejného kanálu daného projektu a mít nástroje pro úkoly, které potřebuje.",
+      "Pravidlo musí požádat vlastník nebo správce organizace. V přímé konverzaci může CTO nastavit své vlastní spouštěče, pokud jeho vlastník povolil oprávnění <strong>Provozovatel projektu</strong>. Nebo požádejte o nastavení CTO Vedoucí HR. CTO už musí být členem veřejného kanálu daného projektu a mít nástroje pro úkoly, které potřebuje.",
       "Agent odpoví odkazem na uložený spouštěč. Otevřete ho a zkontrolujte repozitář, pokyny a cíl. Stejné pravidlo najdete v <strong>Admin</strong> → <strong>Automatizace</strong> s událostí <strong>Nový problém na GitHubu</strong>. Pozastavit ho nebo upravit můžete tam, nebo požádat agenta."
     ],
     "after": [

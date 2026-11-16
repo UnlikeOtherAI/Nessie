@@ -92,11 +92,11 @@
   "triage": {
     "title": "Trijaža novih GitHub problema",
     "text": [
-      "Zamolite svog CTO-a ili Agent Designer da trijažira nove probleme iz povezanog GitHub repozitorija. Recite koju ploču koristiti, kako birati oznake i prioritet te kada se duplikat smije zatvoriti. Na primjer: „Za nove Kelpie probleme označi prijedloge za greške i funkcije, postavi prioritet, poveži i zatvori stvarne duplikate. Nesigurne duplikate ostavi otvorenima. Samo trijaža; ništa ne implementiraj.” Agent sam pronalazi projekt, repozitorij i vlastiti identitet; ne morate davati interne identifikatore."
+      "Zamolite svog CTO-a ili HR direktora da trijažiraju nove probleme iz povezanog GitHub repozitorija. Recite koju ploču koristiti, kako birati oznake i prioritet te kada se duplikat smije zatvoriti. Na primjer: „Za nove Kelpie probleme označi prijedloge za greške i funkcije, postavi prioritet, poveži i zatvori stvarne duplikate. Nesigurne duplikate ostavi otvorenima. Samo trijaža; ništa ne implementiraj.” Agent sam pronalazi projekt, repozitorij i vlastiti identitet; ne morate davati interne identifikatore."
     ],
     "steps": [
       "Povežite repozitorij u <strong>Postavke ploče…</strong> → <strong>Povezani izvori</strong> s <strong>Čitanje i pisanje</strong>. Nessie registrira ažuriranja uživo kad povezani GitHub račun smije postavljati webhookove.",
-      "Pravilo mora zatražiti vlasnik ili administrator organizacije. U izravnom razgovoru CTO može postaviti vlastite okidače kad mu njegov vlasnik omogući dopuštenje <strong>Operater projekta</strong>. Ili zamolite Agent Designer da postavi CTO-a. CTO mora već biti član javnog kanala tog projekta i imati alate za zadatke koji su mu potrebni.",
+      "Pravilo mora zatražiti vlasnik ili administrator organizacije. U izravnom razgovoru CTO može postaviti vlastite okidače kad mu njegov vlasnik omogući dopuštenje <strong>Operater projekta</strong>. Ili zamolite HR direktora da postavi CTO-a. CTO mora već biti član javnog kanala tog projekta i imati alate za zadatke koji su mu potrebni.",
       "Agent odgovara poveznicom na spremljeni okidač. Otvorite je da pregledate repozitorij, upute i odredište. Isto pravilo nalazi se pod <strong>Administracija</strong> → <strong>Automatizacije</strong>, s događajem <strong>Novi GitHub issue</strong>. Tamo ga pauzirajte ili uredite, ili zamolite agenta."
     ],
     "after": [

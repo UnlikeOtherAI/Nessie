@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Na každou kartu se odpovídá jednou. Karta, na kterou nikdo neodpoví, vyprší a nic se nestane.",
-      "Některé karty nabízejí více odpovědí. Návrh od Agent Designeru má například <strong>Přijmout</strong>, <strong>Upravit</strong> a <strong>Odmítnout</strong>.",
+      "Některé karty nabízejí více odpovědí. Návrh od Vedoucí HR má například <strong>Najměte mě</strong>, <strong>Upravit</strong> a <strong>Odmítnout</strong>.",
       "Pokud jste ten, kdo musí schválit, ale danou konverzaci nevidíte, karta se zobrazí také ve vaší konverzaci s Osobním asistentem.",
       "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a znovu neptat</strong> nebo <strong>Přestat se ptát před odesláním e-mailu</strong> (<strong>na dnes</strong>, <strong>na 30 dní</strong> nebo <strong>dokud to nevypnu</strong>). Pravidlo můžete zrušit v <strong>Připojených účtech</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
       "Samostatný seznam schválení neexistuje. Vždy jsou v konverzaci, ze které vzešla."
     ],
-    "figureAlt": "Karta od Agent Designeru navrhující obchodního agenta s volbami Přijmout, Upravit a Odmítnout",
+    "figureAlt": "Karta od Vedoucí HR navrhující obchodního agenta s volbami Najměte mě, Upravit a Odmítnout",
     "figureCaption": "Karta je otázka i odpověď na jednom místě."
   },
   "cards": {

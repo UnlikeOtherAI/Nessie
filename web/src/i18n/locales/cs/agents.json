@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Popište úkol a agent bude připraven",
-    "text": "Otevřete <strong>Nový agent</strong> a vlastními slovy řekněte Agent Designeru, co potřebujete. Zeptá se na chybějící informace a vedle chatu připraví návrh — jméno, pokyny, model, přístup na web i to, kdo ho může používat. Vše upravte, klikněte na <strong>Vytvořit agenta</strong> a agent může začít pracovat.",
-    "figureAlt": "Chat nástroje Agent Designer vedle návrhu nového agenta jménem Delivery Helper",
-    "link": "Postup krok za krokem: <guide>vytvoření agenta</guide>."
+    "text": "Otevřete <strong>Najmout agenta</strong> a vlastními slovy řekněte Vedoucí HR, co vám bere čas, nebo jakou práci potřebujete zvládnout. Zeptá se na chybějící informace a pak doporučí hotového agenta z Obchodu s agenty, nebo vedle chatu připraví návrh — jméno, pokyny, model, přístup na web i to, pro koho bude pracovat. Vše upravte, klikněte na <strong>Najměte mě</strong> a agent může začít pracovat.",
+    "figureAlt": "Chat Vedoucí HR vedle návrhu nového agenta jménem Delivery Helper",
+    "link": "Postup krok za krokem: <guide>najmutí agenta</guide>."
   },
   "access": {
     "title": "Jen přístup, který mu udělíte",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tým specialistů místo jednoho agenta na všechno",
-    "text": "Koordinující agent může rozdělit úkol mezi specialisty — například výzkumníka, kontrolora a pisatele — z nichž každý má vlastní model, pokyny a přístup. Agent Designer s vámi navrhne celý tým a před uložením ho zobrazí jako diagram. Agenti se při práci také učí; jejich vzpomínky si můžete přečíst, opravit nebo smazat.",
+    "text": "Koordinující agent může rozdělit úkol mezi specialisty — například výzkumníka, kontrolora a pisatele — z nichž každý má vlastní model, pokyny a přístup. Vedoucí HR s vámi navrhne celý tým a před uložením ho zobrazí jako diagram. Agenti se při práci také učí; jejich vzpomínky si můžete přečíst, opravit nebo smazat.",
     "link": "Podívejte se na <guide>týmy specialistů</guide> a zjistěte, <memories>co si agent pamatuje</memories>."
   },
   "start": {

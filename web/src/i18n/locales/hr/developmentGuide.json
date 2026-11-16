@@ -26,12 +26,12 @@
     "title": "Postavite agenta CTO",
     "intro": "CTO je običan Nessie agent kojeg sami stvarate i imenujete; Nessie ga ne instalira umjesto vas. Dajte mu zadatak običnim riječima i on planira s vama, piše zadatke i obavlja posao programiranja.",
     "steps": [
-      "Otvorite <strong>Agenti</strong>, odaberite <strong>Novi agent</strong> i opišite posao <strong>Agent Designeru</strong> — primjerice: „CTO koji naše planove pretvara u zadatke na ploči Website i gradi ih na našem računalu za izgradnju (Mac).”",
+      "Otvorite <strong>Agenti</strong>, odaberite <strong>Zaposli agenta</strong> i opišite posao <strong>HR direktoru</strong> — primjerice: „CTO koji naše planove pretvara u zadatke na ploči Website i gradi ih na našem računalu za izgradnju (Mac).”",
       "Dodajte agenta u kanal projekta da može čitati ploču i razgovarati s timom tamo.",
       "Na stranici računala otvorite <strong>Agenti</strong> i uključite CTO-a. Promjene se odmah spremaju.",
       "Zamolite ga za plan u njegovom razgovoru ili u kanalu projekta. Može stvarati zadatke, pisati njihove opise i popise provjere, označavati ih i stavljati ih u pravi stupac."
     ],
-    "operator": "Da CTO-u omogućite da i vama postavlja projekte, ploče, stupce, oznake i tijekove rada zadataka, vlasnik ili administrator organizacije mu može dodijeliti dopuštenje <strong>operater projekta</strong> — zamolite Agent Designer ili svog personalnog asistenta. Tada djeluje s točno onim pravima koja ima osoba koja mu se obraća, samo u kanalu projekta u kojem je, i nikad prema vlastitom rasporedu ili radu na zadacima. Ne može mijenjati tko je u projektu niti tko smije koristiti računalo."
+    "operator": "Da CTO-u omogućite da i vama postavlja projekte, ploče, stupce, oznake i tijekove rada zadataka, vlasnik ili administrator organizacije mu može dodijeliti dopuštenje <strong>operater projekta</strong> — zamolite HR direktora ili svog personalnog asistenta. Tada djeluje s točno onim pravima koja ima osoba koja mu se obraća, samo u kanalu projekta u kojem je, i nikad prema vlastitom rasporedu ili radu na zadacima. Ne može mijenjati tko je u projektu niti tko smije koristiti računalo."
   },
   "tickets": {
     "title": "Pošaljite zadatke na računalo",

@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Sukurkite agentą",
+    "title": "Pasamdykite agentą",
     "steps": [
       "Naudokite komandos perjungiklį, kad pasirinktumėte komandą, kuriai agentas dirbs. Viskas toliau vyksta toje komandoje.",
-      "Atidarykite <strong>Administravimas</strong> › <strong>Agentai</strong> ir paspauskite <strong>Naujas agentas</strong>.",
-      "Aprašykite darbą Agento kūrėjui, pavyzdžiui: „Bendras agentas, kuris tiria smuklės iš mūsų sąrašo Docs, įrašo tai, ką randa, į CRM ir paruošia pirmą el. laišką, kurį patikrinsime. Jis niekada nieko neišsiunčia.“ Padarykite jį <strong>Bendru</strong>.",
-      "Patikrinkite vardą, instrukcijas ir modelį <strong>Juodraštyje</strong>, tada sukurkite. Agentas atsiranda skiltyje <strong>Bendri</strong>."
+      "Atidarykite <strong>Administravimas</strong> › <strong>Agentai</strong> ir paspauskite <strong>Pasamdyti agentą</strong>.",
+      "Aprašykite darbą HR vadovui, pavyzdžiui: „Bendras agentas, kuris tiria smuklės iš mūsų sąrašo Docs, įrašo tai, ką randa, į CRM ir paruošia pirmą el. laišką, kurį patikrinsime. Jis niekada nieko neišsiunčia.“ Pasirinkite <strong>Visa komanda</strong>.",
+      "Patikrinkite vardą, instrukcijas ir modelį <strong>Juodraštyje</strong>, tada paspauskite <strong>Pasamdyk mane</strong>. Agentas atsiranda skiltyje <strong>Bendri</strong>."
     ],
     "after": [
-      "Daugiau apie agentų kūrimą ir nustatymą: <agents>Agentai</agents>."
+      "Daugiau apie agentų samdymą ir nustatymą: <agents>Agentai</agents>."
     ]
   },
   "source": {

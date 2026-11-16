@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Vsaka kartica se odgovori enkrat. Kartica, na katero nihče ne odgovori, poteče in se nič ne zgodi.",
-      "Nekatere kartice ponujajo več odgovorov. Na primer predlog Oblikovalca agentov ima <strong>Sprejmi</strong>, <strong>Uredi</strong> in <strong>Zavrni</strong>.",
+      "Nekatere kartice ponujajo več odgovorov. Na primer predlog vodje HR ima <strong>Zaposli me</strong>, <strong>Uredi</strong> in <strong>Zavrni</strong>.",
       "Če ste oseba, ki mora odobriti, a ne vidi tega pogovora, kartica pride tudi v vaš pogovor z Osebnim pomočnikom.",
       "Za e-pošto iz vašega Gmaila <strong>Odobri in ne sprašuj več</strong> ali <strong>Preneha spraševati pred pošiljanjem e-pošte</strong> (<strong>za danes</strong>, <strong>za 30 dni</strong> ali <strong>dokler ne izklopim</strong>) shrani pravilo. Lahko ga prekličete v <strong>Povezanih računih</strong>. Nikoli ne velja za urnik ali avtomatizacijo.",
       "Ločenega seznama odobritev ni. Vedno so v pogovoru, iz katerega so prišle."
     ],
-    "figureAlt": "Kartica Oblikovalca agentov, ki predlaga prodajnega agenta, z gumbi Sprejmi, Uredi in Zavrni",
+    "figureAlt": "Kartica vodje HR, ki predlaga prodajnega agenta, z gumbi Zaposli me, Uredi in Zavrni",
     "figureCaption": "Kartica združuje vprašanje in odgovor na enem mestu."
   },
   "cards": {

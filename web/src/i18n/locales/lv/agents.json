@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Aprakstiet darbu, un aģents ir iestatīts",
-    "text": "Atveriet <strong>Jauns aģents</strong> un savā valodā pastāstiet Aģentu dizainerim, kas jums vajadzīgs. Tas jautā, ko vēl jāzina, un blakus sarunai aizpilda melnrakstu — nosaukumu, norādījumus, modeli, piekļuvi tīmeklim, to, kas to var izmantot. Mainiet jebko, nospiediet <strong>Izveidot aģentu</strong>, un tas ir gatavs strādāt.",
-    "figureAlt": "Aģentu dizainera saruna blakus jauna aģenta, kuru sauc Delivery Helper, melnrakstam",
-    "link": "Soli pa solim: <guide>izveidot aģentu</guide>."
+    "text": "Atveriet <strong>Pieņemt darbā aģentu</strong> un savā valodā pastāstiet HR vadītājam, kas jums aizņem laiku vai kāds darbs jāizdara. Tas jautā, ko vēl jāzina, pēc tam iesaka gatavu aģentu no Aģentu veikala vai blakus sarunai aizpilda melnrakstu — nosaukumu, norādījumus, modeli, piekļuvi tīmeklim, kam tas strādā. Mainiet jebko, nospiediet <strong>Pieņemiet mani darbā</strong>, un aģents ir gatavs strādāt.",
+    "figureAlt": "HR vadītāja saruna blakus jauna aģenta, kuru sauc Delivery Helper, melnrakstam",
+    "link": "Soli pa solim: <guide>aģenta pieņemšana darbā</guide>."
   },
   "access": {
     "title": "Tikai tāda piekļuve, kādu jūs tam piešķirat",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Specialistu komanda, nevis viens aģents, kas dara visu",
-    "text": "Koordinējošais aģents var nodot daļas no darba specialistiem — pētniekam, recenzentam, rakstniekam —, katram ar savu modeli, norādījumiem un piekļuvi. Aģentu dizainers var kopā ar jums izveidot visu komandu un parāda to kā diagrammu, pirms kaut kas tiek saglabāts. Aģenti arī mācās, strādājot, un jūs varat lasīt, labot vai aizmirst to, ko tie atceras.",
+    "text": "Koordinējošais aģents var nodot daļas no darba specialistiem — pētniekam, recenzentam, rakstniekam —, katram ar savu modeli, norādījumiem un piekļuvi. HR vadītājs var kopā ar jums izveidot visu komandu un parāda to kā diagrammu, pirms kaut kas tiek saglabāts. Aģenti arī mācās, strādājot, un jūs varat lasīt, labot vai aizmirst to, ko tie atceras.",
     "link": "Skatiet <guide>specialistu komandas</guide> un <memories>ko tas atceras</memories>."
   },
   "start": {

@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Opíšte prácu a agent je nastavený",
-    "text": "Otvorte <strong>Nový agent</strong> a povedzte Dizajnérovi agentov vlastnými slovami, čo potrebujete. Pýta sa, čo ešte potrebuje vedieť, a vedľa chatu vyplní koncept — meno, pokyny, model, prístup na web, kto ho môže používať. Čokoľvek zmeňte, stlačte <strong>Vytvoriť agenta</strong> a je pripravený pracovať.",
-    "figureAlt": "Chat Dizajnéra agentov vedľa konceptu nového agenta s názvom Pomocník doručení",
-    "link": "Krok za krokom: <guide>vytvorenie agenta</guide>."
+    "text": "Otvorte <strong>Najať agenta</strong> a vlastnými slovami povedzte Vedúcemu HR, čo vám zaberá čas alebo akú prácu treba spraviť. Opýta sa, čo ešte potrebuje vedieť, a potom odporučí hotového agenta z Obchodu s agentmi, alebo vedľa chatu vyplní koncept — meno, pokyny, model, prístup na web, pre koho bude pracovať. Čokoľvek zmeňte, stlačte <strong>Najmite ma</strong> a agent je pripravený pracovať.",
+    "figureAlt": "Chat Vedúceho HR vedľa konceptu nového agenta s názvom Pomocník doručení",
+    "link": "Krok za krokom: <guide>najatie agenta</guide>."
   },
   "access": {
     "title": "Len prístup, ktorý mu dáte",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tím špecialistov, nie jeden agent, ktorý robí všetko",
-    "text": "Koordinujúci agent môže odovzdať časti úlohy špecialistom — výskumníkovi, recenzentovi, pisárovi —, z ktorých každý má vlastný model, pokyny a prístup. Dizajnér agentov vám vie navrhnúť celý tím a ukáže ho ako diagram, kým sa čokoľvek uloží. Agenti sa tiež učia pri práci a vy môžete čítať, opravovať alebo zabúdať, čo si pamätajú.",
+    "text": "Koordinujúci agent môže odovzdať časti úlohy špecialistom — výskumníkovi, recenzentovi, pisárovi —, z ktorých každý má vlastný model, pokyny a prístup. Vedúci HR vám vie navrhnúť celý tím a ukáže ho ako diagram, kým sa čokoľvek uloží. Agenti sa tiež učia pri práci a vy môžete čítať, opravovať alebo zabúdať, čo si pamätajú.",
     "link": "Pozri <guide>tímy špecialistov</guide> a <memories>čo si pamätá</memories>."
   },
   "start": {

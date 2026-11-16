@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Aģenti",
-        "summary": "Izveidojiet aģentus, runājiet ar tiem un liekiet tiem strādāt pēc grafikiem un notikumiem."
+        "summary": "Pieņemiet darbā aģentus, runājiet ar tiem un liekiet tiem strādāt pēc grafikiem un notikumiem."
       },
       "projects": {
         "label": "Projekti un dēļi",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Aģenti",
       "title": "Aģenti",
-      "summary": "Izveidojiet aģentu, norādiet tā uzdevumus un izvēlieties, ko tas drīkst izmantot un kas ar to var strādāt."
+      "summary": "Pieņemiet darbā aģentu, norādiet tā uzdevumus un izvēlieties, ko tas drīkst izmantot un kas ar to strādā."
     },
     "agentConversations": {
       "navLabel": "Darbs ar aģentu",

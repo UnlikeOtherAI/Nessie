@@ -4,7 +4,7 @@
     "categories": {
       "agents": {
         "label": "Agenci",
-        "summary": "Twórz agentów, rozmawiaj z nimi i zlecaj im pracę według harmonogramów i zdarzeń."
+        "summary": "Zatrudniaj agentów, rozmawiaj z nimi i zlecaj im pracę według harmonogramów i zdarzeń."
       },
       "projects": {
         "label": "Projekty i tablice",
@@ -155,7 +155,7 @@
     "agentsGuide": {
       "navLabel": "Agenci",
       "title": "Agenci",
-      "summary": "Utwórz agenta, opisz jego zadania, a następnie wybierz, z czego może korzystać i kto może z nim pracować."
+      "summary": "Zatrudnij agenta, opisz jego zadania, a następnie wybierz, z czego może korzystać i kto z nim pracuje."
     },
     "agentConversations": {
       "navLabel": "Praca z agentem",

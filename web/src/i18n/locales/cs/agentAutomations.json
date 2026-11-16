@@ -89,7 +89,7 @@
   "sentry": {
     "title": "Proměňte problémy ze Sentry v chybové úkoly",
     "steps": [
-      "Na nástěnce projektu vytvořte tři epicy pro oblasti, které sledujete, například Chyby – Admin, Chyby – API a Chyby – Aplikace. Vytvořte agenta pro třídění a zvolte jeho model.",
+      "Na nástěnce projektu vytvořte tři epicy pro oblasti, které sledujete, například Chyby – Admin, Chyby – API a Chyby – Aplikace. Najměte agenta pro třídění a zvolte jeho model.",
       "Otevřete stránku agenta → <strong>Spouštěče</strong> → <strong>Přidat spouštěč sám</strong>. Zvolte <strong>Webhook</strong> a pak <strong>Sentry</strong> pod <strong>Zdroj webhooku</strong>.",
       "Zvolte <strong>projekt Nessie</strong>, <strong>Nástěnku</strong> a <strong>Typ úkolu</strong> Chyba. Pod <strong>Směrovat projekty Sentry do epiců</strong> zadejte slug každého projektu Sentry a zvolte jeho epic.",
       "Ponechte <strong>Nové a znovu otevřené problémy</strong>, abyste omezili provoz. <strong>Každá chybová událost</strong> vyžaduje Sentry Business nebo Enterprise a odběr webhooku pro chyby.",

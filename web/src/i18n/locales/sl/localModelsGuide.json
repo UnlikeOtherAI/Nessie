@@ -200,7 +200,7 @@
       "Če se brskalnik ne odpre, preberite rdeče sporočilo v pogovornem oknu. <strong>Preveri znova</strong> ohrani ime, ki ste ga vpisali, in ponovi preverjanje. Posodobitev računalnika, povezava s strežnikom in težava z računom imajo različna sporočila.",
       "Povezava deluje tudi z gostovanim Nessiejem: gostovani Nessie se ne prijavlja v OpenAI in ne prejema vaših poverilnic ChatGPT. Vaš računalnik mora ostati vklopljen in povezan.",
       "Vsaka povezava ima svojo prijavo. Odjava odstrani poverilnice te povezave s tega računalnika. Delo v ozadju ostane izklopljeno, dokler ga izrecno ne dovolite.",
-      "Izbira modela velja za vaše zasebne agente, ki že uporabljajo to povezavo, vključno z vašimi izbirami za Personal Assistant in Designer. Če opravilo uporablja povezavo, počakajte, da se konča, in izberite znova. Povezava brez izbire modela ohrani obstoječe izbire za posamezne agente.",
+      "Izbira modela velja za vaše zasebne agente, ki že uporabljajo to povezavo, vključno z vašimi izbirami za Personal Assistant in vodjo HR. Če opravilo uporablja povezavo, počakajte, da se konča, in izberite znova. Povezava brez izbire modela ohrani obstoječe izbire za posamezne agente.",
       "Isti nadzor modela najdete pod <strong>Admin</strong> › <strong>Računalniki</strong>: odprite računalnik in njegove načrte ChatGPT. Vaše poverilnice računa in zahteve do OpenAI ostanejo v Nessie Computer, ko spremenite model v Nessieju."
     ]
   },

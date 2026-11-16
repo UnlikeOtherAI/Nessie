@@ -200,7 +200,7 @@
       "Pokud se prohlížeč neotevře, přečtěte si červenou zprávu v dialogu. <strong>Znovu ověřit</strong> zachová název, který jste zadali, a zopakuje kontrolu. Aktualizace počítače, připojení k serveru a problém s účtem mají každý jiné zprávy.",
       "Připojení funguje i s hostovaným Nessie: hostovaný Nessie se k OpenAI nepřihlašuje a vaše přihlašovací údaje ChatGPT nepřijímá. Váš počítač musí zůstat zapnutý a připojený.",
       "Každé připojení má vlastní přihlášení. Odhlášení odstraní přihlašovací údaje tohoto připojení z tohoto počítače. Práce na pozadí zůstane vypnutá, dokud ji výslovně nepovolíte.",
-      "Volba modelu se použije na vaše soukromé agenty, kteří už toto připojení používají, včetně vašich voleb pro Personal Assistant a Designer. Pokud úloha připojení právě používá, počkejte, až skončí, a zvolte znovu. Připojení bez volby modelu si ponechá své stávající volby pro jednotlivé agenty.",
+      "Volba modelu se použije na vaše soukromé agenty, kteří už toto připojení používají, včetně vašich voleb pro Personal Assistant a Vedoucí HR. Pokud úloha připojení právě používá, počkejte, až skončí, a zvolte znovu. Připojení bez volby modelu si ponechá své stávající volby pro jednotlivé agenty.",
       "Stejné nastavení modelu najdete také v <strong>Admin</strong> › <strong>Počítače</strong>: otevřete počítač a jeho tarify ChatGPT. Přihlašovací údaje k účtu a požadavky na OpenAI zůstávají v Nessie Computer, i když model změníte v Nessie."
     ]
   },

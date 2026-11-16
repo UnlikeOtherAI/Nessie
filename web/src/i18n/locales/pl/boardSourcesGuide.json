@@ -92,11 +92,11 @@
   "triage": {
     "title": "Wstępna segregacja nowych problemów GitHub",
     "text": [
-      "Poproś swojego CTO albo Projektanta agentów o wstępną segregację nowych problemów z połączonego repozytorium GitHub. Powiedz, której tablicy użyć, jak dobierać etykiety i priorytet oraz kiedy można zamknąć duplikat. Na przykład: „Dla nowych problemów w Kelpie nadawaj etykiety błędów i próśb o funkcje, ustaw priorytet, łącz prawdziwe duplikaty i zamykaj je. Niepewne duplikaty zostaw otwarte. Tylko segregacja; niczego nie wdrażaj.” Agent sam ustala projekt, repozytorium i swoją tożsamość; nie musisz podawać wewnętrznych identyfikatorów."
+      "Poproś swojego CTO albo Kierownika HR o wstępną segregację nowych problemów z połączonego repozytorium GitHub. Powiedz, której tablicy użyć, jak dobierać etykiety i priorytet oraz kiedy można zamknąć duplikat. Na przykład: „Dla nowych problemów w Kelpie nadawaj etykiety błędów i próśb o funkcje, ustaw priorytet, łącz prawdziwe duplikaty i zamykaj je. Niepewne duplikaty zostaw otwarte. Tylko segregacja; niczego nie wdrażaj.” Agent sam ustala projekt, repozytorium i swoją tożsamość; nie musisz podawać wewnętrznych identyfikatorów."
     ],
     "steps": [
       "Połącz repozytorium w <strong>Ustawienia tablicy…</strong> → <strong>Połączone źródła</strong> z <strong>Odczyt i zapis</strong>. Nessie rejestruje aktualizacje na żywo, gdy połączone konto GitHub ma uprawnienia do webhooków.",
-      "Regułę musi zlecić właściciel lub administrator organizacji. W bezpośredniej rozmowie CTO może skonfigurować własne wyzwalacze, gdy jego właściciel włączył mu uprawnienie <strong>Operator projektu</strong>. Możesz też poprosić Projektanta agentów o skonfigurowanie CTO. CTO musi już należeć do publicznego kanału tego projektu i mieć narzędzia do zgłoszeń, których potrzebuje.",
+      "Regułę musi zlecić właściciel lub administrator organizacji. W bezpośredniej rozmowie CTO może skonfigurować własne wyzwalacze, gdy jego właściciel włączył mu uprawnienie <strong>Operator projektu</strong>. Możesz też poprosić Kierownika HR o skonfigurowanie CTO. CTO musi już należeć do publicznego kanału tego projektu i mieć narzędzia do zgłoszeń, których potrzebuje.",
       "Agent odpowiada linkiem do zapisanego wyzwalacza. Otwórz go, aby sprawdzić repozytorium, instrukcje i miejsce docelowe. Ta sama reguła znajduje się w <strong>Administracja</strong> → <strong>Automatyzacje</strong>, ze zdarzeniem <strong>Nowy problem GitHub</strong>. Możesz ją tam wstrzymać lub edytować albo poprosić o to agenta."
     ],
     "after": [

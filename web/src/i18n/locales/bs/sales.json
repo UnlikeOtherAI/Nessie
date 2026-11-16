@@ -36,7 +36,7 @@
     "title": "Podesite svog prvog agenta za istraživanje",
     "text": "Počnite s nečim što već imate: tabelom kompanija u Dokumentima. Agent za istraživanje čita je, provjerava svaku kompaniju na webu, čuva ono što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontaktiranja. Poruke čekaju osobu u Izlaznom sandučetu.",
     "steps": [
-      "Napravite zajedničkog agenta i recite mu posao: istražuje, bilježi, priprema, nikad ne šalje.",
+      "Zaposlite agenta za cijeli tim i recite mu posao: istražuje, bilježi, priprema, nikad ne šalje.",
       "Podijelite fasciklu s vašim spiskom i vašom ponudom s agentom, i pustite ga da pretražuje web.",
       "Dozvolite mu da čita i piše zapise CRM-a, da se svaka činjenica čuva s izvorom.",
       "Dodajte ga na kanal e-pošte s kojeg bi poruke izlazile, s ulogom koja pomaže samo kad se zatraži.",

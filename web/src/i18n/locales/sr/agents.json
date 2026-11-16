@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Opišite posao, a agent je podešen",
-    "text": "Otvorite <strong>Novi agent</strong> i recite Dizajneru agenata šta vam treba, svojim rečima. On pita šta još treba da zna i popunjava nacrt pored razgovora — ime, uputstva, model, pristup vebu, ko ga može koristiti. Promenite šta god želite, pritisnite <strong>Napravi agenta</strong>, i on je spreman za rad.",
-    "figureAlt": "Razgovor Dizajnera agenata pored nacrta novog agenta po imenu Pomoćnik za isporuke",
-    "link": "Korak po korak: <guide>napravite agenta</guide>."
+    "text": "Otvorite <strong>Zaposli agenta</strong> i recite HR direktoru svojim rečima šta vam oduzima vreme ili koji posao treba obaviti. On pita šta još treba da zna, pa preporučuje gotovog agenta iz Prodavnice agenata ili popunjava nacrt pored razgovora — ime, uputstva, model, pristup vebu, za koga radi. Promenite šta god želite, pritisnite <strong>Zaposli me</strong>, i agent je spreman za rad.",
+    "figureAlt": "Razgovor HR direktora pored nacrta novog agenta po imenu Pomoćnik za isporuke",
+    "link": "Korak po korak: <guide>zapošljavanje agenta</guide>."
   },
   "access": {
     "title": "Samo pristup koji mu date",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tim specijalista, a ne jedan agent koji radi sve",
-    "text": "Koordinišući agent može deo posla da prepusti specijalistima — istraživaču, recenzentu, piscu — a svaki ima sopstveni model, uputstva i pristup. Dizajner agenata može sa vama da osmisli ceo tim i prikaže ga kao dijagram pre nego što se bilo šta sačuva. Agenti uče i dok rade, a vi možete da pročitate, ispravite ili zaboravite ono što pamte.",
+    "text": "Koordinišući agent može deo posla da prepusti specijalistima — istraživaču, recenzentu, piscu — a svaki ima sopstveni model, uputstva i pristup. HR direktor može sa vama da osmisli ceo tim i prikaže ga kao dijagram pre nego što se bilo šta sačuva. Agenti uče i dok rade, a vi možete da pročitate, ispravite ili zaboravite ono što pamte.",
     "link": "Pogledajte <guide>specijalizovane timove</guide> i <memories>šta pamti</memories>."
   },
   "start": {

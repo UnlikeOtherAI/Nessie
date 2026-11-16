@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Na każdą kartę odpowiada się raz. Karta, na którą nikt nie odpowie, wygasa i nic się nie dzieje.",
-      "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Projektanta agentów ma na przykład <strong>Przyjmij</strong>, <strong>Edytuj</strong> i <strong>Odrzuć</strong>.",
+      "Niektóre karty oferują więcej niż jedną odpowiedź. Propozycja Kierownika HR ma na przykład <strong>Zatrudnij mnie</strong>, <strong>Edytuj</strong> i <strong>Odrzuć</strong>.",
       "Jeśli to ty musisz zatwierdzić, ale nie widzisz tej rozmowy, karta trafia też do twojej rozmowy z Osobistym asystentem.",
       "W przypadku e-maili z twojego Gmaila <strong>Zatwierdź i nie pytaj ponownie</strong> albo <strong>Przestań pytać przed wysłaniem e-maila</strong> (<strong>na dziś</strong>, <strong>na 30 dni</strong> lub <strong>dopóki nie wyłączę</strong>) zapisuje regułę. Możesz ją cofnąć w <strong>Połączonych kontach</strong>. Nigdy nie dotyczy harmonogramu ani automatyzacji.",
       "Nie ma osobnej listy zatwierdzeń. Zawsze znajdują się w rozmowie, z której pochodzą."
     ],
-    "figureAlt": "Karta od Projektanta agentów proponująca agenta sprzedaży, z przyciskami Przyjmij, Edytuj i Odrzuć",
+    "figureAlt": "Karta od Kierownika HR proponująca agenta sprzedaży, z przyciskami Zatrudnij mnie, Edytuj i Odrzuć",
     "figureCaption": "Karta to pytanie i odpowiedź w jednym miejscu."
   },
   "cards": {

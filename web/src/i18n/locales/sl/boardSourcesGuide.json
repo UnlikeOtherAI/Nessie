@@ -92,11 +92,11 @@
   "triage": {
     "title": "Razvrstite nove težave v GitHubu",
     "text": [
-      "Prosite svojega CTO ali Oblikovalca agentov, naj razvrsti nove težave iz povezanega repozitorija GitHub. Povejte, katero tablo uporabiti, kako izbrati oznake in prednost ter kdaj se lahko podvojena prijava zapre. Na primer: „Za nove težave Kelpie označi napake in zahteve za funkcije, nastavi prednost ter poveži in zapri resnične podvojene prijave. Negotove podvojene prijave pusti odprte. Samo razvrščaj; ničesar ne implementiraj.“ Agent projekt, repozitorij in svojo lastno identiteto poišče sam; notranjih ID-jev vam ni treba navajati."
+      "Prosite svojega CTO ali vodjo HR, naj razvrstita nove težave iz povezanega repozitorija GitHub. Povejte, katero tablo uporabiti, kako izbrati oznake in prednost ter kdaj se lahko podvojena prijava zapre. Na primer: „Za nove težave Kelpie označi napake in zahteve za funkcije, nastavi prednost ter poveži in zapri resnične podvojene prijave. Negotove podvojene prijave pusti odprte. Samo razvrščaj; ničesar ne implementiraj.“ Agent projekt, repozitorij in svojo lastno identiteto poišče sam; notranjih ID-jev vam ni treba navajati."
     ],
     "steps": [
       "Povežite repozitorij v <strong>Nastavitve table…</strong> → <strong>Povezani viri</strong> z <strong>Branje in pisanje</strong>. Nessie registrira posodobitve v živo, kadar povezani račun GitHub dovoljuje webhooke.",
-      "Pravilo mora zahtevati lastnik ali skrbnik organizacije. V neposrednem pogovoru lahko CTO nastavi svoje sprožilce, kadar mu lastnik omogoči dovoljenje <strong>Vodja projekta</strong>. Lahko pa Oblikovalca agentov prosite, naj nastavi CTO. CTO mora biti že član javnega kanala tega projekta in imeti orodja za naloge, ki jih potrebuje.",
+      "Pravilo mora zahtevati lastnik ali skrbnik organizacije. V neposrednem pogovoru lahko CTO nastavi svoje sprožilce, kadar mu lastnik omogoči dovoljenje <strong>Vodja projekta</strong>. Lahko pa vodjo HR prosite, naj nastavi CTO. CTO mora biti že član javnega kanala tega projekta in imeti orodja za naloge, ki jih potrebuje.",
       "Agent odgovori s povezavo do shranjenega sprožilca. Odprite ga, da pregledate repozitorij, navodila in cilj. Isto pravilo je pod <strong>Admin</strong> → <strong>Avtomatizacije</strong> z dogodkom <strong>Nova težava v GitHubu</strong>. Tam ga začasno ustavite ali uredite, ali pa o tem vprašajte agenta."
     ],
     "after": [

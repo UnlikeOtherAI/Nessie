@@ -4,7 +4,7 @@
     "title": "Kde ho najdete",
     "items": [
       "<strong>Admin</strong> v levém panelu → <strong>Agenti</strong>. Seznam má tři záložky: <strong>Moje</strong>, <strong>Sdílené</strong> a <strong>Vestavění</strong>.",
-      "<strong>Nový agent</strong> nahoře v seznamu nebo nabídka <strong>Vytvořit</strong> → <strong>Agent</strong> založí nového.",
+      "<strong>Najmout agenta</strong> nahoře v seznamu nebo nabídka <strong>Vytvořit</strong> → <strong>Agent</strong> spustí stejný postup.",
       "Vyberte agenta v seznamu a otevře se jeho stránka. <strong>Otevřít konverzaci</strong> na této stránce s ním začne mluvit.",
       "V konverzaci s jedním agentem otevře <strong>Otevřít stránku agenta</strong> v liště názvu jeho stránku. Na malé obrazovce je pod <strong>Další akce stránky</strong>."
     ]
@@ -14,11 +14,11 @@
     "items": [
       "<strong>Váš Osobní asistent.</strong> Má ho každý. Jeho konverzace je jen vaše a pracuje v ní s vašimi oprávněními: s vašimi dokumenty, vašimi účty a vašimi projekty.",
       "<strong>Vestavění agenti.</strong> Označení <strong>Poskytuje Nessie</strong> a v každém týmu jsou stejní. Každý má s vámi soukromou konverzaci, v níž pracuje s vašimi oprávněními, a mění se jen při aktualizaci Nessie.",
-      "<strong>Vaši vlastní agenti.</strong> Ti, které vytvoří váš tým. Soukromý agent se zobrazí v <strong>Moje</strong>, sdílený v <strong>Sdílené</strong>."
+      "<strong>Vaši vlastní agenti.</strong> Ti, které si najmete. Agent, který pracuje jen pro vás, se zobrazí v <strong>Moje</strong>, agent pro celý tým v <strong>Sdílené</strong>."
     ],
     "builtInIntro": "Vestavění agenti jsou:",
     "builtIn": [
-      "<strong>Agent Designer</strong> — navrhuje a nastavuje agenty a týmy agentů spolu s vámi.",
+      "<strong>Vedoucí HR</strong> — spolu s vámi najímá a nastavuje agenty a týmy agentů.",
       "<strong>Delivery Manager</strong> — vede požadovaný výsledek od plánování přes specializovanou práci a kontrolu až k předání.",
       "<strong>Project Manager</strong> — organizuje nástěnky projektů a rozhoduje, které agenty a jak budou pracovat na úkolech.",
       "<strong>Dashboard Designer</strong> — sestavuje dashboardy z vašich dat.",
@@ -28,31 +28,44 @@
     ]
   },
   "designer": {
-    "title": "Vytvořte agenta s Agent Designerem",
-    "intro": "Nejrychlejší cesta je popsat agenta a nechat Agent Designer ho nastavit.",
+    "title": "Najměte agenta s Vedoucí HR",
+    "intro": "Nejrychlejší cesta je říct Vedoucí HR, co vám bere čas, nebo jakou práci potřebujete zvládnout.",
     "steps": [
-      "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Nový agent</strong>. Otevřená je záložka <strong>Vytvořit</strong>.",
-      "V chatu popište agenta vlastními slovy: k čemu je, s kým bude pracovat a co nikdy nesmí dělat.",
-      "Agent Designer se zeptá, co ještě potřebuje vědět, a vyplní <strong>Návrh</strong> vedle chatu: jméno, roli, pokyny, model, přístup na web a to, kdo ho může používat.",
+      "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Najmout agenta</strong>. Otevřená je záložka <strong>Popsat práci</strong>.",
+      "V chatu popište práci vlastními slovy: co je potřeba udělat, s kým bude agent pracovat a co nikdy nesmí dělat.",
+      "Vedoucí HR se zeptá, co ještě potřebuje vědět, a může požádat o nahlédnutí do systému, který váš tým připojil. Pak doporučí hotového agenta z Obchodu s agenty, nebo nastaví nového a vyplní <strong>Návrh</strong> vedle chatu: jméno, roli, pokyny, model, přístup na web a to, pro koho pracuje.",
       "Cokoli v návrhu změníte tlačítkem <strong>Upravit podrobnosti</strong>, nebo pokračujte v rozhovoru. <strong>Začít znovu</strong> návrh vymaže.",
-      "Stiskněte <strong>Vytvořit agenta</strong>. Otevře se vaše konverzace s novým agentem a je připraven pracovat. Pokud se konverzace neotevře, zvolte <strong>Otevřít konverzaci</strong> a zkuste to znovu s již vytvořeným agentem."
+      "Zvolte, pro koho pracuje, <strong>Jen já</strong> nebo <strong>Celý tým</strong>, a stiskněte <strong>Najměte mě</strong>. Otevře se vaše konverzace s novým agentem a je připraven pracovat. Pokud se konverzace neotevře, zvolte <strong>Otevřít konverzaci</strong> a zkuste to znovu s již najatým agentem."
     ],
-    "continue": "<strong>Pokračovat v chatu</strong> přesune konverzaci do vaší vlastní konverzace s Agent Designerem a návrh se přenese s ní. Tam může nastavit i více agentů, kteří spolu pracují, a ukázat vám plán dřív, než se cokoli uloží.",
-    "figureAlt": "Nový agent na záložce Vytvořit: chat Agent Designeru na jedné straně a návrh agenta na druhé",
-    "figureCaption": "Nový agent → Vytvořit. Návrh se vyplňuje, jak agenta popisujete.",
-    "phoneAlt": "Nový agent v telefonu s chatem Agent Designeru"
+    "continue": "<strong>Pokračovat v chatu</strong> přesune konverzaci do vaší vlastní konverzace s Vedoucí HR a návrh se přenese s ní. Tam může nastavit i více agentů, kteří spolu pracují, a ukázat vám plán dřív, než se cokoli uloží.",
+    "figureAlt": "Najmout agenta s otevřenou záložkou Popsat práci: chat Vedoucí HR na jedné straně a návrh agenta na druhé",
+    "figureCaption": "Najmout agenta → Popsat práci. Návrh se vyplňuje, jak práci popisujete.",
+    "phoneAlt": "Najmout agenta v telefonu s chatem Vedoucí HR"
   },
   "advanced": {
     "title": "Nastavte každou volbu sami",
     "steps": [
-      "Otevřete <strong>Nový agent</strong> a zvolte záložku <strong>Pokročilé</strong>.",
+      "Otevřete <strong>Najmout agenta</strong> a zvolte <strong>Pokročilé</strong>.",
       "V části <strong>Identita</strong> zadejte <strong>Název</strong> a <strong>Krátký popis</strong>, který se zobrazuje vedle jeho jména.",
       "V části <strong>Co dělá</strong> napište jeho <strong>Pokyny</strong>: k čemu je a jak má postupovat.",
       "V části <strong>Model</strong> zvolte, jak schopný má být.",
-      "V části <strong>Přístup</strong> zapněte <strong>Sdíleno s týmem</strong>, pokud ho má tým používat v kanálech, nebo ho nechte vypnutý, aby ho mohli používat jen vy.",
-      "Pod <strong>Nástroje a aplikace</strong> vypněte cokoli, co nemá používat, a pak stiskněte <strong>Vytvořit agenta</strong>. Otevře se vaše konverzace s novým agentem."
+      "Zvolte, pro koho pracuje: <strong>Celý tým</strong>, pokud ho má tým používat v kanálech, nebo <strong>Jen já</strong>, aby ho mohli používat jen vy.",
+      "Pod <strong>Nástroje a aplikace</strong> vypněte cokoli, co nemá používat, a pak stiskněte <strong>Najměte mě</strong>. Otevře se vaše konverzace s novým agentem."
     ],
     "note": "Vestavěné nástroje jsou zapnuté, dokud je nevypnete; připojené aplikace a chráněné nástroje jsou vypnuté."
+  },
+  "hireFromStore": {
+    "title": "Najměte agenta z Obchodu s agenty",
+    "intro": "Obchod s agenty nabízí hotové agenty, které publikovaly týmy. Najmout takového agenta je rychlejší než popisovat práci od nuly.",
+    "steps": [
+      "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Obchod s agenty</strong> a najděte agenta, který se k práci hodí.",
+      "Otevřete ho a přečtěte si, co dělá. <strong>Co s sebou přináší</strong> vypisuje jeho pokyny, dokumenty a plány a <strong>O co požádá</strong> přístup a aplikace, které ještě potřebuje.",
+      "Stiskněte <strong>Najměte mě</strong>.",
+      "Zvolte, pro koho pracuje: <strong>Jen já</strong> nebo <strong>Celý tým</strong>. Po najmutí to už nejde změnit.",
+      "Zvolte jeho <strong>Model</strong> a znovu stiskněte <strong>Najměte mě</strong>."
+    ],
+    "result": "Agent přijde jako vaše vlastní kopie, bez historie a s vypnutými plány. Může ještě potřebovat přístup nebo připojenou aplikaci; na jeho stránce uvidíte, co chybí.",
+    "headOfHr": "Můžete také říct Vedoucí HR, co potřebujete. Umí prohledat Obchod s agenty a najmout agenta za vás přímo v konverzaci."
   },
   "page": {
     "title": "Stránka agenta",
@@ -69,7 +82,7 @@
     "figureAlt": "Stránka agenta na kartě O agentovi s řadou karet od O agentovi po Pokročilé",
     "figureCaption": "Stránka agenta. Každá záložka je jedna část jeho nastavení.",
     "assistantTitle": "Požádejte o pomoc se změnou agenta",
-    "assistant": "U agenta, který spravujete, otevřete <strong>Asistenta</strong> úplně vpravo v liště nadpisu, nebo v nabídce <strong>Další akce stránky</strong> na malé obrazovce. Nejdřív se otevře zvýrazněný <strong>Design Assistant</strong>. Požádejte ho, aby změnil pokyny, jméno, roli, model nebo nástroje agenta. Pro písemné návody můžete přepnout na <strong>Nápovědu</strong> nebo na <strong>Asistenta</strong> pro obecnou pomoc se stránkou. Zavřením a znovuotevřením panelu se vrátíte k Design Assistantovi a zachová se vaše konverzace i nedokončená zpráva. Design Assistant je k dispozici, jakmile se načtou pokyny, kromě záložek Dovednosti a Paměť."
+    "assistant": "U agenta, který spravujete, otevřete <strong>Asistenta</strong> úplně vpravo v liště nadpisu, nebo v nabídce <strong>Další akce stránky</strong> na malé obrazovce. Nejdřív se otevře zvýrazněná <strong>Vedoucí HR</strong>. Požádejte ji, aby změnila pokyny, jméno, roli, model nebo nástroje agenta. Pro písemné návody můžete přepnout na <strong>Nápovědu</strong> nebo na <strong>Asistenta</strong> pro obecnou pomoc se stránkou. Zavřením a znovuotevřením panelu se vrátíte k Vedoucí HR a zachová se vaše konverzace i nedokončená zpráva. Vedoucí HR je k dispozici, jakmile se načtou pokyny, kromě záložek Dovednosti a Paměť."
   },
   "instructions": {
     "title": "Řekněte mu, co má dělat",
@@ -173,7 +186,7 @@
     "items": [
       "<strong>Soukromý</strong> — agenta vidíte a píšete mu jen vy a pracuje jen ve vaší soukromé konverzaci s ním.",
       "<strong>Sdílený</strong> — agent může pracovat ve sdílených kanálech. Lidé, kteří ty kanály vidí, ho mohou najít; lidé, kteří tam mohou psát, ho mohou oslovit. Přidejte ho do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Agenti</strong>.",
-      "Zda je agent soukromý, nebo sdílený, se volí při vytvoření a později se to změnit nedá."
+      "Pro koho agent pracuje, zda jen pro vás, nebo pro celý tým, se volí při najmutí a později se to změnit nedá."
     ],
     "ownershipIntro": "<strong>Pokročilé</strong> → <strong>Přístup</strong> → <strong>Kdo ho může používat</strong> říká, kdo agenta spravuje:",
     "ownership": [
@@ -181,7 +194,7 @@
       "<strong>Předat vlastnictví týmu</strong> — kdokoli, kdo se k agentovi dostane přes kanál, pak může upravit jeho pokyny, model, nástroje a limity. Zobrazí se jako <strong>Vlastní tým</strong>.",
       "<strong>Převzít vlastnictví</strong> — vrátí agenta vlastněného týmem zpět vám, takže ho mohou upravovat jen vy a vlastníci a správci organizace."
     ],
-    "store": "Chcete-li kopii poskytnout jiným týmům, publikujte ho v <strong>Obchodu s agenty</strong> (<strong>Admin</strong> → <strong>Obchod s agenty</strong>). Publikování vytvoří připravenou kopii: kdo ji nainstaluje, dostane vlastního nezávislého agenta, zatímco váš agent a jeho přístup zůstávají vaše.",
+    "store": "Chcete-li kopii poskytnout jiným týmům, publikujte ho v <strong>Obchodu s agenty</strong> (<strong>Admin</strong> → <strong>Agenti</strong> → <strong>Obchod s agenty</strong>). Publikování vytvoří připravenou kopii: kdo si ji najme, dostane vlastního nezávislého agenta, zatímco váš agent a jeho přístup zůstávají vaše.",
     "figureAlt": "Přístup agenta otevřený z Pokročilé: kdo ho může používat, kdo ho může měnit a tlačítko Předat vlastnictví týmu",
     "figureCaption": "Přístup: kdo může agenta používat a kdo ho může měnit."
   },
@@ -208,7 +221,7 @@
       "Stiskněte <strong>Přidat specialistu</strong>. Později můžete vypnout <strong>Dostupný pro delegování</strong>, aby mu už nebyla předávána práce, nebo ho <strong>Odebrat</strong> z týmu."
     ],
     "notes": [
-      "Agent Designer může s vámi navrhnout celý tým ve své konverzaci a před uložením ukáže diagram.",
+      "Vedoucí HR může s vámi navrhnout celý tým ve své konverzaci a před uložením ukáže diagram.",
       "Koordinátor nikdy nepůjčuje vlastní přístup. Každý specialista pracuje se svým nastavením a s přístupem osoby, která žádala.",
       "Pro jediný úkol může agent také spustit dočasného pomocníka. Pomocníci se objeví pod <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, které spustil</strong> a nikdy se neukládají do týmu.",
       "Když úloha běží, vyberte ji na diagramu a uvidíte její větve; <strong>Zastavit úlohu</strong> ji zastaví."

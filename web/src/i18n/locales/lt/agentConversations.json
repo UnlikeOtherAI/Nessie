@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Į kiekvieną kortelę atsakoma vieną kartą. Kortelė, į kurią niekas neatsako, nebegalioja ir nieko neįvyksta.",
-      "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, Agento kūrėjo pasiūlymas turi <strong>Priimti</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
+      "Kai kurios kortelės siūlo daugiau nei vieną atsakymą. Pavyzdžiui, HR vadovo pasiūlymas turi <strong>Pasamdyk mane</strong>, <strong>Redaguoti</strong> ir <strong>Atmesti</strong>.",
       "Jei turite patvirtinti, bet nematote to pokalbio, kortelė atkeliauja ir į jūsų Asmeninio asistento pokalbį.",
       "Laiškams iš savo Gmail paspaudus <strong>Patvirtinti ir daugiau neklausti</strong> arba <strong>Nebeklausti prieš siunčiant laiškus</strong> (<strong>šiandienai</strong>, <strong>30 dienų</strong> arba <strong>kol neišjungsiu</strong>), išsaugoma taisyklė. Ją galite atšaukti skiltyje <strong>Prijungtos paskyros</strong>. Ji niekada netaikoma tvarkaraščiams ar automatizavimams.",
       "Atskiro patvirtinimų sąrašo nėra. Jie visada yra tame pokalbyje, iš kurio atsirado."
     ],
-    "figureAlt": "Agento kūrėjo kortelė, siūlanti pardavimų agentą, su mygtukais Priimti, Redaguoti ir Atmesti",
+    "figureAlt": "HR vadovo kortelė, siūlanti pardavimų agentą, su mygtukais Pasamdyk mane, Redaguoti ir Atmesti",
     "figureCaption": "Kortelė — klausimas ir atsakymas vienoje vietoje."
   },
   "cards": {

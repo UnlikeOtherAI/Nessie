@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Izveidojiet aģentu",
+    "title": "Pieņemiet darbā aģentu",
     "steps": [
       "Izmantojiet komandu pārslēdzēju, lai izvēlētos komandu, kurai aģents strādās. Viss tālāk notiek šajā komandā.",
-      "Atveriet <strong>Admin</strong> › <strong>Aģenti</strong> un nospiediet <strong>Jauns aģents</strong>.",
-      "Aprakstiet darbu Aģentu dizaineram, piemēram: “Koplietots aģents, kas pēta krogus no mūsu saraksta Dokumentos, glabā atrasto CRM un sagatavo pirmo e-pastu, ko mēs pārbaudīsim. Tas nekad neko nenosūta.” Padariet to <strong>Koplietotu</strong>.",
-      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam izveidojiet to. Tas parādās sadaļā <strong>Koplietotie</strong>."
+      "Atveriet <strong>Admin</strong> › <strong>Aģenti</strong> un nospiediet <strong>Pieņemt darbā aģentu</strong>.",
+      "Aprakstiet darbu HR vadītājam, piemēram: “Koplietots aģents, kas pēta krogus no mūsu saraksta Dokumentos, glabā atrasto CRM un sagatavo pirmo e-pastu, ko mēs pārbaudīsim. Tas nekad neko nenosūta.” Izvēlieties <strong>Visa komanda</strong>.",
+      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam nospiediet <strong>Pieņemiet mani darbā</strong>. Aģents parādās sadaļā <strong>Koplietotie</strong>."
     ],
     "after": [
-      "Vairāk par aģentu izveidi un iestatīšanu: <agents>Aģenti</agents>."
+      "Vairāk par aģentu pieņemšanu darbā un iestatīšanu: <agents>Aģenti</agents>."
     ]
   },
   "source": {

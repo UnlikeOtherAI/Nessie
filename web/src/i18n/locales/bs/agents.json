@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Opišite posao i agent će biti postavljen",
-    "text": "Otvorite <strong>New agent</strong> i recite Agent Designeru šta vam treba, svojim riječima. Pitat će vas šta još treba znati i pripremiti nacrt pored razgovora — ime, upute, model, pristup webu i ko ga može koristiti. Promijenite šta želite, pritisnite <strong>Create agent</strong> i agent je spreman za rad.",
-    "figureAlt": "Razgovor s Agent Designerom pored nacrta novog agenta Delivery Helper",
-    "link": "Upute korak po korak: <guide>napravite agenta</guide>."
+    "text": "Otvorite <strong>Zaposli agenta</strong> i svojim riječima recite HR direktoru šta vam oduzima vrijeme ili koji posao treba obaviti. Pitat će vas šta još treba znati, a zatim preporučiti gotovog agenta iz Prodavnice agenata ili pripremiti nacrt pored razgovora — ime, upute, model, pristup webu i za koga radi. Promijenite šta želite, pritisnite <strong>Zaposli me</strong> i agent je spreman za rad.",
+    "figureAlt": "Razgovor s HR direktorom pored nacrta novog agenta Delivery Helper",
+    "link": "Upute korak po korak: <guide>zapošljavanje agenta</guide>."
   },
   "access": {
     "title": "Samo pristup koji mu date",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Tim stručnjaka, a ne jedan agent koji radi sve",
-    "text": "Agent koordinator može predati dijelove posla stručnjacima — istraživaču, recenzentu ili piscu — svakome s vlastitim modelom, uputama i pristupom. Agent Designer može s vama osmisliti cijeli tim i prije spremanja ga prikazati kao dijagram. Agenti uče i tokom rada, a vi možete pročitati, ispraviti ili zaboraviti ono što zapamte.",
+    "text": "Agent koordinator može predati dijelove posla stručnjacima — istraživaču, recenzentu ili piscu — svakome s vlastitim modelom, uputama i pristupom. HR direktor može s vama osmisliti cijeli tim i prije spremanja ga prikazati kao dijagram. Agenti uče i tokom rada, a vi možete pročitati, ispraviti ili zaboraviti ono što zapamte.",
     "link": "Pogledajte <guide>timove stručnjaka</guide> i <memories>šta agent pamti</memories>."
   },
   "start": {

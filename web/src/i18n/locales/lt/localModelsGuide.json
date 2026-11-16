@@ -200,7 +200,7 @@
       "Jei naršyklė neatsidaro, perskaitykite raudoną pranešimą dialogo lange. <strong>Patikrinti dar kartą</strong> išsaugo jūsų įvestą pavadinimą ir pakartoja patikrinimą. Kompiuterio atnaujinimo, serverio ryšio ir paskyros problemos turi skirtingus pranešimus.",
       "Ryšys veikia ir su valdomu Nessie: valdomas Nessie neprisijungia prie OpenAI ir negauna jūsų ChatGPT prisijungimo duomenų. Jūsų kompiuteris turi likti įjungtas ir prijungtas.",
       "Kiekvienas ryšys turi savo prisijungimą. Atsijungimas pašalina to ryšio prisijungimo duomenis iš šio kompiuterio. Fono darbai lieka išjungti, kol jį aiškiai leisite.",
-      "Modelio pasirinkimas taikomas jūsų privatiems agentams, jau naudojantiems šį ryšį, įskaitant jūsų Personal Assistant ir Designer pasirinkimus. Jei užduotis naudoja ryšį, palaukite, kol ji baigsis, ir pasirinkite iš naujo. Ryšys be modelio pasirinkimo išlaiko esamus kiekvieno agento pasirinkimus.",
+      "Modelio pasirinkimas taikomas jūsų privatiems agentams, jau naudojantiems šį ryšį, įskaitant jūsų Personal Assistant ir HR vadovo pasirinkimus. Jei užduotis naudoja ryšį, palaukite, kol ji baigsis, ir pasirinkite iš naujo. Ryšys be modelio pasirinkimo išlaiko esamus kiekvieno agento pasirinkimus.",
       "Tą patį modelio valdymą rasite skiltyje <strong>Admin</strong> › <strong>Kompiuteriai</strong>: atidarykite kompiuterį ir jo ChatGPT planus. Jūsų paskyros prisijungimo duomenys ir OpenAI užklausos lieka Nessie Computer, kai Nessie keičiate modelį."
     ]
   },

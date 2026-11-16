@@ -26,12 +26,12 @@
     "title": "Nastavte agenta CTO",
     "intro": "CTO je běžný agent Nessie, kterého si vytvoříte a pojmenujete; Nessie ho za vás neinstaluje. Zadejte mu úkol prostými slovy a bude s vámi plánovat, psát úkoly a dělat programování.",
     "steps": [
-      "Otevřete <strong>Agenti</strong>, zvolte <strong>Nový agent</strong> a popište úkol <strong>Agent Designeru</strong> — například „CTO, které převádí naše plány na úkoly na nástěnce Web a staví je na našem pracovním Macu“.",
+      "Otevřete <strong>Agenti</strong>, zvolte <strong>Najmout agenta</strong> a popište úkol <strong>Vedoucí HR</strong> — například „CTO, které převádí naše plány na úkoly na nástěnce Web a staví je na našem pracovním Macu“.",
       "Přidejte agenta do kanálu projektu, aby mohl číst nástěnku a mluvit s týmem tam.",
       "Na stránce počítače otevřete <strong>Agenti</strong> a zapněte CTO. Změny se uloží hned.",
       "Požádejte ho o plán ve své konverzaci nebo v kanálu projektu. Může vytvářet úkoly, psát jejich popisy a kontrolní seznamy, označovat je štítky a zařazovat je do správného sloupce."
     ],
-    "operator": "Chcete-li, aby CTO nastavoval za vás také projekty, nástěnky, sloupce, štítky a workflow úkolů, může mu vlastník nebo správce organizace udělit oprávnění <strong>provozovatel projektu</strong> — požádejte o to Agent Designer nebo svého Osobního asistenta. Pak jedná přesně s právy osoby, která s ním mluví, jen v kanálu projektu, ve kterém je, a nikdy podle vlastního plánu ani při práci na úkolech. Nemůže měnit, kdo je v projektu, ani kdo smí používat počítač."
+    "operator": "Chcete-li, aby CTO nastavoval za vás také projekty, nástěnky, sloupce, štítky a workflow úkolů, může mu vlastník nebo správce organizace udělit oprávnění <strong>provozovatel projektu</strong> — požádejte o to Vedoucí HR nebo svého Osobního asistenta. Pak jedná přesně s právy osoby, která s ním mluví, jen v kanálu projektu, ve kterém je, a nikdy podle vlastního plánu ani při práci na úkolech. Nemůže měnit, kdo je v projektu, ani kdo smí používat počítač."
   },
   "tickets": {
     "title": "Posílejte úkoly na počítač",

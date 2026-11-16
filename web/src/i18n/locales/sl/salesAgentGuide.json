@@ -65,15 +65,15 @@
     ]
   },
   "create": {
-    "title": "Ustvarite agenta",
+    "title": "Zaposlite agenta",
     "steps": [
       "Z preklopnikom ekip izberite ekipo, za katero bo agent deloval. Vse spodaj se zgodi v tej ekipi.",
-      "Odprite <strong>Admin</strong> › <strong>Agenti</strong> in pritisnite <strong>Nov agent</strong>.",
-      "Nalogo opišite Oblikovalcu agentov, na primer: „Skupni agent, ki raziskuje gostilne z našega seznama v Dokumentih, ohrani, kar najde, v CRM-ju in pripravi prvo e-pošto, ki jo bomo preverili. Nikoli ničesar ne pošlje.“ Naj bo <strong>Skupen</strong>.",
-      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato ustvarite agenta. Pojavi se pod <strong>Skupni</strong>."
+      "Odprite <strong>Admin</strong> › <strong>Agenti</strong> in pritisnite <strong>Zaposli agenta</strong>.",
+      "Delo opišite vodji HR, na primer: „Skupni agent, ki raziskuje gostilne z našega seznama v Dokumentih, ohrani, kar najde, v CRM-ju in pripravi prvo e-pošto, ki jo bomo preverili. Nikoli ničesar ne pošlje.“ Izberite <strong>Celotna ekipa</strong>.",
+      "Preverite ime, navodila in model v <strong>Osnutku</strong>, nato pritisnite <strong>Zaposli me</strong>. Pojavi se pod <strong>Skupni</strong>."
     ],
     "after": [
-      "Več o ustvarjanju in nastavljanju agentov: <agents>Agenti</agents>."
+      "Več o zaposlovanju in nastavljanju agentov: <agents>Agenti</agents>."
     ]
   },
   "source": {

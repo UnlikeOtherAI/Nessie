@@ -26,12 +26,12 @@
     "title": "Nastavte agenta CTO",
     "intro": "CTO je bežný agent Nessie, ktorého vytvoríte a pomenujete; Nessie vám ho nenainštaluje. Zadajte mu úlohu obyčajnými slovami a bude s vami plánovať, písať tikety a robiť programátorskú prácu.",
     "steps": [
-      "Otvorte <strong>Agentov</strong>, vyberte <strong>Nový agent</strong> a opíšte úlohu <strong>Dizajnérovi agentov</strong> — napríklad „CTO, ktoré premení naše plány na tikety na nástenke Web a postaví ich na našom stavebnom Macu.“",
+      "Otvorte <strong>Agentov</strong>, vyberte <strong>Najať agenta</strong> a opíšte úlohu <strong>Vedúcemu HR</strong> — napríklad „CTO, ktoré premení naše plány na tikety na nástenke Web a postaví ich na našom stavebnom Macu.“",
       "Pridajte agenta do kanála projektu, aby mohol čítať nástenku a rozprávať sa tam s tímom.",
       "Na stránke počítača otvorte <strong>Agenti</strong> a zapnite CTO. Zmeny sa uložia hneď.",
       "Požiadajte ho o plán vo svojej konverzácii alebo v kanáli projektu. Môže vytvárať tikety, písať ich popisy a kontrolné zoznamy, označovať ich štítkami a dávať ich do správneho stĺpca."
     ],
-    "operator": "Ak chcete, aby CTO nastavovalo za vás aj projekty, nástenky, stĺpce, štítky a pracovné postupy tiketov, môže vlastník alebo správca organizácie dať mu oprávnenie <strong>projektový operátor</strong> — opýtajte sa Dizajnéra agentov alebo svojho osobného asistenta. Potom koná presne s právami osoby, ktorá s ním hovorí, iba v kanáli projektu, v ktorom je, a nikdy podľa vlastného plánu ani pri práci s tiketmi. Nemôže meniť, kto je v projekte, ani kto smie používať počítač."
+    "operator": "Ak chcete, aby CTO nastavovalo za vás aj projekty, nástenky, stĺpce, štítky a pracovné postupy tiketov, môže vlastník alebo správca organizácie dať mu oprávnenie <strong>projektový operátor</strong> — opýtajte sa Vedúceho HR alebo svojho osobného asistenta. Potom koná presne s právami osoby, ktorá s ním hovorí, iba v kanáli projektu, v ktorom je, a nikdy podľa vlastného plánu ani pri práci s tiketmi. Nemôže meniť, kto je v projekte, ani kto smie používať počítač."
   },
   "tickets": {
     "title": "Pošlite tikety na počítač",

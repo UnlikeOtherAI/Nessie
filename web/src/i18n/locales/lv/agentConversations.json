@@ -66,12 +66,12 @@
     ],
     "notes": [
       "Uz katru kartīti atbild vienreiz. Kartīte, uz kuru neviens neatbild, beidzas, un nekas nenotiek.",
-      "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, Aģentu dizainera priekšlikumam ir <strong>Pieņemt</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
+      "Dažas kartītes piedāvā vairāk nekā vienu atbildi. Piemēram, HR vadītāja priekšlikumam ir <strong>Pieņemiet mani darbā</strong>, <strong>Rediģēt</strong> un <strong>Noraidīt</strong>.",
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
       "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
       "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies."
     ],
-    "figureAlt": "Kartīte no Aģentu dizainera, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemt, Rediģēt un Noraidīt",
+    "figureAlt": "Kartīte no HR vadītāja, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemiet mani darbā, Rediģēt un Noraidīt",
     "figureCaption": "Kartīte ir jautājums un atbilde vienuviet."
   },
   "cards": {

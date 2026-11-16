@@ -11,9 +11,9 @@
   },
   "describe": {
     "title": "Opisz zadanie, a agent jest skonfigurowany",
-    "text": "Otwórz <strong>Nowy agent</strong> i opisz Projektantowi agentów, czego potrzebujesz, własnymi słowami. Zadaje pytania o to, czego jeszcze nie wie, i wypełnia szkic obok czatu — nazwę, instrukcje, model, dostęp do sieci, kto może z niego korzystać. Zmień, co chcesz, naciśnij <strong>Utwórz agenta</strong> i jest gotowy do pracy.",
-    "figureAlt": "Czat Projektanta agentów obok szkicu nowego agenta o nazwie Pomocnik dostaw",
-    "link": "Krok po kroku: <guide>utwórz agenta</guide>."
+    "text": "Otwórz <strong>Zatrudnij agenta</strong> i własnymi słowami powiedz Kierownikowi HR, co zabiera ci czas albo jaką pracę trzeba wykonać. Zadaje pytania o to, czego jeszcze nie wie, a potem poleca gotowego agenta ze Sklepu z agentami albo wypełnia szkic obok czatu — nazwę, instrukcje, model, dostęp do sieci, dla kogo będzie pracować. Zmień, co chcesz, naciśnij <strong>Zatrudnij mnie</strong> i agent jest gotowy do pracy.",
+    "figureAlt": "Czat Kierownika HR obok szkicu nowego agenta o nazwie Pomocnik dostaw",
+    "link": "Krok po kroku: <guide>zatrudnianie agenta</guide>."
   },
   "access": {
     "title": "Tylko dostęp, który mu dasz",
@@ -47,7 +47,7 @@
   },
   "team": {
     "title": "Zespół specjalistów, a nie jeden agent, który robi wszystko",
-    "text": "Koordynujący agent może przekazać części zadania specjalistom — badaczowi, recenzentowi, autorowi — każdemu z własnym modelem, instrukcjami i dostępem. Projektant agentów może zaprojektować z tobą cały zespół i pokazać go jako diagram, zanim cokolwiek zostanie zapisane. Agenci uczą się też podczas pracy, a ty możesz przeczytać, poprawić lub zapomnieć to, co zapamiętali.",
+    "text": "Koordynujący agent może przekazać części zadania specjalistom — badaczowi, recenzentowi, autorowi — każdemu z własnym modelem, instrukcjami i dostępem. Kierownik HR może zaprojektować z tobą cały zespół i pokazać go jako diagram, zanim cokolwiek zostanie zapisane. Agenci uczą się też podczas pracy, a ty możesz przeczytać, poprawić lub zapomnieć to, co zapamiętali.",
     "link": "Zobacz <guide>zespoły specjalistów</guide> oraz <memories>co pamięta</memories>."
   },
   "start": {

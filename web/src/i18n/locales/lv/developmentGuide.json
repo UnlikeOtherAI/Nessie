@@ -26,12 +26,12 @@
     "title": "Iestatiet CTO aģentu",
     "intro": "CTO ir parasts Nessie aģents, ko jūs izveidojat un nosaucat; Nessie nemaz neinstalē to jums. Dodiet tam uzdevumu vienkāršos vārdos, un tas kopā ar jums plāno, raksta uzdevumus un veic kodēšanas darbu.",
     "steps": [
-      "Atveriet <strong>Aģenti</strong>, izvēlieties <strong>Jauns aģents</strong> un aprakstiet darbu <strong>Aģentu dizaineram</strong> — piemēram, “CTO, kas mūsu plānus pārvērš uzdevumos Tīmekļa vietnes dēlī un tos būvē mūsu būvēšanas Mac”.",
+      "Atveriet <strong>Aģenti</strong>, izvēlieties <strong>Pieņemt darbā aģentu</strong> un aprakstiet darbu <strong>HR vadītājam</strong> — piemēram, “CTO, kas mūsu plānus pārvērš uzdevumos Tīmekļa vietnes dēlī un tos būvē mūsu būvēšanas Mac”.",
       "Pievienojiet aģentu projekta kanālam, lai tas varētu lasīt dēli un tur runāt ar komandu.",
       "Datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet CTO. Izmaiņas saglabājas uzreiz.",
       "Lūdziet plānu tā sarunā vai projekta kanālā. Tas var izveidot uzdevumus, uzrakstīt to aprakstus un kontrolsarakstus, uzlikt etiķetes un ievietot tos pareizajā kolonnā."
     ],
-    "operator": "Lai CTO varētu arī jums iestatīt projektus, dēļus, kolonnas, etiķetes un uzdevumu darbplūsmas, organizācijas īpašnieks vai administrators tam var piešķirt <strong>projekta operatora</strong> tiesības — pajautājiet Aģentu dizaineram vai savam Personīgajam asistentam. Tad tas darbojas tieši ar tām tiesībām, kas ir persona, ar kuru runā, tikai projekta kanālā, kurā tas atrodas, un nekad savā grafikā vai uzdevumu darbā. Tas nevar mainīt, kas ir projektā vai kas drīkst izmantot datoru."
+    "operator": "Lai CTO varētu arī jums iestatīt projektus, dēļus, kolonnas, etiķetes un uzdevumu darbplūsmas, organizācijas īpašnieks vai administrators tam var piešķirt <strong>projekta operatora</strong> tiesības — pajautājiet HR vadītājam vai savam Personīgajam asistentam. Tad tas darbojas tieši ar tām tiesībām, kas ir persona, ar kuru runā, tikai projekta kanālā, kurā tas atrodas, un nekad savā grafikā vai uzdevumu darbā. Tas nevar mainīt, kas ir projektā vai kas drīkst izmantot datoru."
   },
   "tickets": {
     "title": "Nosūtiet uzdevumus uz datoru",
