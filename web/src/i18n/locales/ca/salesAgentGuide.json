@@ -38,7 +38,7 @@
       },
       {
         "term": "Eines de la Safata de sortida",
-        "meaning": "<strong>Prepara missatges de clients</strong>, <strong>Llegeix missatges retornats</strong> i <strong>Reescriu missatges de clients</strong>. Posen missatges a la Safata de sortida; cap d'elles no envia."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong>. Posen missatges a la Safata de sortida, llegeixen cadascuna de les seves llistes i reescriuen el que tornes enrere; cap no els envia."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "El CRM de l'equip. Consulta <crm>Contactes i el CRM</crm>.",
       "Un canal de correu o un número de telèfon a Clients des del qual sortiran els missatges. Consulta <channels>Canals de clients</channels>.",
       "Un propietari o administrador de l'organització per concedir les eines que només ells poden donar."
+    ]
+  },
+  "hire": {
+    "title": "O contracta el Director de vendes",
+    "text": [
+      "En lloc de crear el teu propi agent al pas següent, pots contractar el <strong>Director de vendes</strong> que ofereix Nessie. Segueix el mètode de vendes de Nessie, que llegeix a l'inici de cada tasca. Passa a ser un agent compartit normal del teu equip, i el pots canviar."
+    ],
+    "steps": [
+      "Obre <strong>Admin</strong> › <strong>Agent Store</strong> i, a <strong>Proporcionat per Nessie</strong>, prem <strong>Contracta</strong> a la targeta del <strong>Director de vendes</strong>.",
+      "A la seva pàgina, recorre <strong>Primers passos</strong>: afegeix-lo a la conversa d'un projecte, dona-li un rol en un canal de Clients, permet-li fer recerques i llegir registres de clients. Cada fila obre el lloc on es configura.",
+      "Després dona-li la llista a Documents i la feina, com als passos següents."
+    ],
+    "after": [
+      "Fins que Nessie no publiqui el mètode de vendes, la targeta diu que el Director de vendes encara no està disponible i no es pot contractar. Més sobre contractar i cada fila: <hire>Contracta un agent que ofereix Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Obre <strong>Admin</strong> › <strong>Clients</strong> i el canal de correu o el número de telèfon des dels quals sortiran els missatges.",
       "Sota <strong>Agents</strong>, prem <strong>Tria un agent</strong> i selecciona'l. En un canal de correu, tria <strong>A petició</strong>: «Llegeix i redacta quan se li demana. Revisa el correu i prem Envia tu mateix.» En altres canals, el mateix rol es diu <strong>Ajuda quan se li demana</strong>.",
       "Prem <strong>Afegeix l'agent</strong>. Mantén qualsevol agent que ja respongui al canal; aquest només ajuda quan se li demana.",
-      "A la pestanya <strong>Accés</strong> de l'agent, cerca les eines per a <strong>client</strong> i comprova que <strong>Prepara missatges de clients</strong>, <strong>Llegeix missatges retornats</strong> i <strong>Reescriu missatges de clients</strong> estan activades."
+      "A la pestanya <strong>Accés</strong> de l'agent, cerca les eines per <strong>client</strong> i comprova que <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> i <strong>Rewrite Client Messages</strong> estiguin activades."
     ],
     "after": [
       "Les eines i el canal són dos passos separats. Amb les eines activades però sense l'agent al canal, no té des d'on preparar missatges.",
@@ -151,7 +165,7 @@
       "Edita les paraules si vols, i després envia'l, programa'l, o deixa'l per a la persona que respon en aquest canal."
     ],
     "after": [
-      "Paraules incorrectes? <strong>Envia-ho de nou a l'agent…</strong> amb una nota. L'agent el llegeix amb <strong>Llegeix missatges retornats</strong> i torna una reescriptura marcada com a <strong>Reescrit</strong>.",
+      "Paraules incorrectes? <strong>Envia-ho de nou a l'agent…</strong> amb una nota. L'agent la llegeix amb <strong>Read The Outbox</strong> i torna una reescriptura marcada com a <strong>Reescrit</strong>.",
       "Proves incorrectes, com la fila equivocada o l'empresa equivocada? Una reescriptura només canvia l'assumpte, el text i el motiu, no les proves. Prem <strong>Omet</strong>, digues a l'agent què estava malament, i demana-li que prepari un substitut com una sol·licitud nova, indicant al seu motiu quin missatge substitueix. La sol·licitud anterior ja conté aquella adreça i no la tornarà a acceptar. Un missatge omès es queda a <strong>Omesos</strong>; s'aparta, no se suprimeix."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "Preparar no envia res. Només una persona que pot respondre en aquell canal pot enviar els seus missatges.",
+      "Preparar no envia res. Tot l'equip pot llegir la Safata de sortida, però només una persona que pot respondre en aquell canal pot enviar-ne els missatges.",
       "<strong>Comprova l'accés</strong> a la pestanya <strong>Accés</strong> de l'agent diu en paraules senzilles a què pot arribar i per què.",
       "La recerca de l'agent s'executa amb el seu model i fa servir els crèdits del teu equip, tret que el seu model s'executi en un ordinador teu: consulta <localModels>Models d'IA als teus propis ordinadors</localModels>.",
-      "Els missatges de la Safata de sortida són per a una persona cadascun. Per enviar el mateix missatge a una llista sencera, fes servir un lot de contacte: consulta <outreach>Contacte i la Safata de sortida</outreach>."
+      "Els missatges de la Safata de sortida són per a una persona cadascun. Per enviar el mateix missatge a una llista sencera, fes servir un lot de contacte: consulta <outreach>Contacte i la Safata de sortida</outreach>.",
+      "L'agent llegeix la Safata de sortida dels seus canals a cada llista, inclòs el que s'ha enviat, si ha arribat i si el client ha respost. La seva feina programada també pot llegir Clients, així que una revisió setmanal no necessita ningú present. Els registres de clients a la feina programada es llegeixen com la persona que va crear la programació.",
+      "La Safata de sortida conté correus i missatges de text. Un primer missatge a una empresa a Facebook o Instagram surt en canvi del navegador de l'equip, mentre ets amb l'agent a la conversa del projecte. L'agent et mostra el compte i les paraules exactes i només envia després que hi estiguis d'acord. Nessie no torna a preguntar abans d'enviar, així que llegeix les paraules abans d'acceptar. Envia un missatge cada vegada, mai en massa ni amb programació. El navegador de l'equip necessita un permís d'un propietari o administrador: consulta <browsers>agents amb navegador</browsers>."
     ]
   }
 }

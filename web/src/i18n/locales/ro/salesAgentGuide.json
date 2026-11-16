@@ -38,7 +38,7 @@
       },
       {
         "term": "Instrumentele Cutia de ieșire",
-        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read Sent-Înapoi Mesaje</strong> și <strong>Rewrite Client Messages</strong>. Ele pun mesaje în Cutia de ieșire; niciunul nu trimite."
+        "meaning": "<strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> și <strong>Rewrite Client Messages</strong>. Pun mesaje în Cutia de ieșire, citesc fiecare listă a ei și rescriu ce trimiteți înapoi; niciunul nu trimite."
       }
     ],
     "after": [
@@ -62,6 +62,20 @@
       "CRM-ul echipei. Vedeți <crm>Contacte și CRM</crm>.",
       "Un canal de e-mail sau un număr de telefon în Clienți, de pe care vor pleca mesajele. Vedeți <channels>Canalele cu clienții</channels>.",
       "Un proprietar sau administrator al organizației, pentru instrumentele pe care le pot acorda doar ei."
+    ]
+  },
+  "hire": {
+    "title": "Sau angajați Directorul de vânzări",
+    "text": [
+      "În loc să vă creați propriul agent la pasul următor, puteți angaja <strong>Directorul de vânzări</strong> furnizat de Nessie. Urmează metoda de vânzări a Nessie, pe care o citește la începutul fiecărei sarcini. Devine un agent partajat obișnuit al echipei dvs. și îl puteți modifica."
+    ],
+    "steps": [
+      "Deschideți <strong>Admin</strong> › <strong>Agent Store</strong> și, sub <strong>Furnizat de Nessie</strong>, apăsați <strong>Angajați</strong> pe cardul <strong>Directorului de vânzări</strong>.",
+      "Pe pagina lui, parcurgeți <strong>Primii pași</strong>: adăugați-l la conversația unui proiect, dați-i un rol pe un canal Clienți, permiteți-i să facă cercetări și să citească fișele de client. Fiecare rând deschide locul în care se setează.",
+      "Apoi dați-i lista din Documente și sarcina, ca în pașii de mai jos."
+    ],
+    "after": [
+      "Până când Nessie publică metoda de vânzări, cardul spune că Directorul de vânzări nu este încă disponibil și nu poate fi angajat. Mai multe despre angajare și despre fiecare rând: <hire>Angajați un agent furnizat de Nessie</hire>."
     ]
   },
   "create": {
@@ -113,7 +127,7 @@
       "Deschideți <strong>Admin</strong> › <strong>Clienți</strong> și canalul de e-mail sau numărul de telefon de pe care vor pleca mesajele.",
       "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong> și alegeți-l. Pe un canal de e-mail alegeți <strong>La cerere</strong>: „Citește și redactează doar când i se cere. Verificați e-mailul și apăsați singur Trimite.” Pe celelalte canale, același rol se numește <strong>Ajută când este cerut</strong>.",
       "Apăsați <strong>Adăugați agent</strong>. Păstrați orice agent care răspunde deja canalului; acesta doar ajută când i se cere.",
-      "Pe fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>client</strong> și verificați că <strong>Prepare Client Messages</strong>, <strong>Read Sent-Înapoi Mesaje</strong> și <strong>Rewrite Client Messages</strong> sunt active."
+      "În fila <strong>Acces</strong> a agentului, căutați instrumentele după <strong>client</strong> și verificați că <strong>Prepare Client Messages</strong>, <strong>Read The Outbox</strong> și <strong>Rewrite Client Messages</strong> sunt activate."
     ],
     "after": [
       "Instrumentele și canalul sunt doi pași separați. Cu instrumentele active, dar cu agentul neadăugat pe canal, nu are de unde să pregătească mesaje.",
@@ -151,7 +165,7 @@
       "Editați cuvintele dacă doriți, apoi trimiteți-l, programați-l sau lăsați-l persoanei care răspunde pe acel canal."
     ],
     "after": [
-      "Cuvinte greșite? <strong>Trimiteți înapoi agentului…</strong> cu o notă. Agentul o citește cu <strong>Read Sent-Înapoi Mesaje</strong> și returnează o rescriere marcată <strong>Rewritten</strong>.",
+      "Cuvinte greșite? <strong>Trimiteți înapoi agentului…</strong> cu o notă. Agentul o citește cu <strong>Read The Outbox</strong> și returnează o rescriere marcată <strong>Rescris</strong>.",
       "Dovezi greșite, de exemplu rândul greșit sau firma greșită? O rescriere schimbă doar subiectul, textul și motivul, nu dovezile. Apăsați <strong>Omite</strong>, spuneți agentului ce a fost greșit și cereți-i să pregătească un înlocuitor ca o cerere nouă, scriind în motiv ce mesaj înlocuiește. Cererea veche deține deja acea adresă și nu o va accepta a doua oară. Un mesaj sărit rămâne sub <strong>Omis</strong>; este pus deoparte, nu șters."
     ],
     "figure": {
@@ -224,10 +238,12 @@
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Pregătirea nu trimite nimic. Doar o persoană care poate răspunde pe acel canal îi poate trimite mesajele.",
+      "Pregătirea nu trimite nimic. Toată echipa poate citi Cutia de ieșire, dar doar o persoană care poate răspunde pe acel canal îi poate trimite mesajele.",
       "<strong>Verificați accesul</strong> de pe fila <strong>Acces</strong> a agentului spune în cuvinte simple ce poate atinge și de ce.",
       "Cercetarea agentului rulează pe modelul său și folosește creditele echipei dvs., cu excepția cazului în care modelul său rulează pe un computer al dvs.: vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
-      "Mesajele din Cutia de ieșire sunt câte unul pentru fiecare persoană. Ca să trimiteți același mesaj unei liste întregi, folosiți un lot de outreach: vedeți <outreach>Outreach și Cutia de ieșire</outreach>."
+      "Mesajele din Cutia de ieșire sunt câte unul pentru fiecare persoană. Ca să trimiteți același mesaj unei liste întregi, folosiți un lot de outreach: vedeți <outreach>Outreach și Cutia de ieșire</outreach>.",
+      "Agentul citește Cutia de ieșire a canalelor lui în fiecare listă, inclusiv ce a fost trimis, dacă a ajuns și dacă clientul a răspuns. Munca lui programată poate citi și Clienți, așa că o revizuire săptămânală nu are nevoie de nimeni prezent. Fișele de client din munca programată sunt citite ca persoana care a creat programarea.",
+      "Cutia de ieșire conține e-mailuri și mesaje text. Un prim mesaj către o firmă pe Facebook sau Instagram pleacă în schimb din browserul echipei, cât timp sunteți cu agentul în conversația proiectului. Agentul vă arată contul și cuvintele exacte și trimite doar după ce sunteți de acord. Nessie nu mai întreabă o dată înainte de trimitere, așa că citiți cuvintele înainte să acceptați. Trimite un mesaj pe rând, niciodată în masă sau după o programare. Browserul echipei are nevoie de o permisiune de la un proprietar sau administrator: vedeți <browsers>agenții cu browsere</browsers>."
     ]
   }
 }
