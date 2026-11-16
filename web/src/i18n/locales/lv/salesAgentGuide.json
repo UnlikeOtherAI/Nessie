@@ -48,7 +48,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "Aģents: <strong>Admin</strong> › <strong>Aģenti</strong> › <strong>Koplietotie</strong>, pēc tam cilnes <strong>Piekļuve</strong> un <strong>Iestatījumi</strong>.",
+      "Aģents: <strong>Admin</strong> › <strong>Aģenti</strong>, pēc tam atveriet to: cilnē <strong>Par</strong> ir tā iestatījumi, bet cilnē <strong>Papildu</strong> › <strong>Piekļuve</strong> — tas, ko tas drīkst sasniegt.",
       "Avots: <strong>Dokumenti</strong>, mape ar jūsu sarakstu, pēc tam <strong>Kopīgošana & iestatījumi</strong>.",
       "Kanāls: <strong>Admin</strong> › <strong>Klienti</strong>, pēc tam kanāla lapa.",
       "Rezultāts: <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>, un ieraksti <strong>Klienti</strong> › <strong>Kontakti</strong> un <strong>Uzņēmumi</strong>."
@@ -70,7 +70,7 @@
       "Izmantojiet komandu pārslēdzēju, lai izvēlētos komandu, kurai aģents strādās. Viss tālāk notiek šajā komandā.",
       "Atveriet <strong>Admin</strong> › <strong>Aģenti</strong> un nospiediet <strong>Pieņemt darbā aģentu</strong>.",
       "Aprakstiet darbu HR vadītājam, piemēram: “Koplietots aģents, kas pēta krogus no mūsu saraksta Dokumentos, glabā atrasto CRM un sagatavo pirmo e-pastu, ko mēs pārbaudīsim. Tas nekad neko nenosūta.” Izvēlieties <strong>Visa komanda</strong>.",
-      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam nospiediet <strong>Pieņemt darbā</strong>. Aģents parādās sadaļā <strong>Koplietotie</strong>."
+      "Pārbaudiet nosaukumu, norādījumus un modeli <strong>Melnrakstā</strong>, pēc tam nospiediet <strong>Pieņemt darbā</strong>. Aģents parādās aģentu sarakstā ar atzīmi <strong>Visa komanda</strong>."
     ],
     "after": [
       "Vairāk par aģentu pieņemšanu darbā un iestatīšanu: <agents>Aģenti</agents>."

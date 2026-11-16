@@ -48,7 +48,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Agentas: <strong>Administravimas</strong> › <strong>Agentai</strong> › <strong>Bendri</strong>, tada jo skirtukai <strong>Prieiga</strong> ir <strong>Nustatymai</strong>.",
+      "Agentas: <strong>Administravimas</strong> › <strong>Agentai</strong>, tada atverkite jį: skirtuke <strong>Apie</strong> yra jo nustatymai, o skirtuke <strong>Išplėstinė</strong> › <strong>Prieiga</strong> — tai, ką jis gali pasiekti.",
       "Šaltinis: <strong>Docs</strong>, aplankas su jūsų sąrašu, tada <strong>Bendrinimas ir nustatymai</strong>.",
       "Kanalas: <strong>Administravimas</strong> › <strong>Klientai</strong>, tada kanalo puslapis.",
       "Rezultatas: <strong>Klientai</strong> › <strong>Siuntimo dėžutė</strong> › <strong>Peržiūrėti</strong>, o įrašai — <strong>Klientai</strong> › <strong>Kontaktai</strong> ir <strong>Įmonės</strong>."
@@ -70,7 +70,7 @@
       "Naudokite komandos perjungiklį, kad pasirinktumėte komandą, kuriai agentas dirbs. Viskas toliau vyksta toje komandoje.",
       "Atidarykite <strong>Administravimas</strong> › <strong>Agentai</strong> ir paspauskite <strong>Pasamdyti agentą</strong>.",
       "Aprašykite darbą HR vadovui, pavyzdžiui: „Bendras agentas, kuris tiria smuklės iš mūsų sąrašo Docs, įrašo tai, ką randa, į CRM ir paruošia pirmą el. laišką, kurį patikrinsime. Jis niekada nieko neišsiunčia.“ Pasirinkite <strong>Visa komanda</strong>.",
-      "Patikrinkite vardą, instrukcijas ir modelį <strong>Juodraštyje</strong>, tada paspauskite <strong>Pasamdyti</strong>. Agentas atsiranda skiltyje <strong>Bendri</strong>."
+      "Patikrinkite vardą, instrukcijas ir modelį <strong>Juodraštyje</strong>, tada paspauskite <strong>Pasamdyti</strong>. Agentas atsiranda agentų sąraše, pažymėtas <strong>Visa komanda</strong>."
     ],
     "after": [
       "Daugiau apie agentų samdymą ir nustatymą: <agents>Agentai</agents>."

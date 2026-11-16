@@ -3,7 +3,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Kairiajame meniu — <strong>Administravimas</strong> → <strong>Agentai</strong>. Sąraše yra trys skirtukai: <strong>Mano</strong>, <strong>Bendri</strong> ir <strong>Įmontuoti</strong>.",
+      "Kairiajame meniu — <strong>Administravimas</strong> → <strong>Agentai</strong>. Vienas sąrašas rodo kiekvieną agentą, kurį matote, su paieškos lauku virš jo. Ženklelis prie kiekvieno vardo parodo, kam agentas dirba: <strong>Tik aš</strong> arba <strong>Visa komanda</strong>.",
       "<strong>Pasamdyti agentą</strong> viršuje tame sąraše arba meniu <strong>Kurti</strong> → <strong>Agentas</strong> pradeda tą patį procesą.",
       "Pasirinkite agentą sąraše, kad atidarytumėte jo puslapį. Tame puslapyje <strong>Atidaryti pokalbį</strong> leidžia su juo kalbėtis.",
       "Pokalbyje su vienu agentu, paspaudus <strong>Atidaryti agento puslapį</strong> pavadinimo juostoje, atsidaro jo puslapis. Mažame ekrane jis yra po <strong>Daugiau puslapio veiksmų</strong>."
@@ -14,7 +14,7 @@
     "items": [
       "<strong>Jūsų Asmeninis asistentas.</strong> Kiekvienas jį turi. Jo pokalbis yra privatus jums, ir ten jis dirba pagal jūsų leidimus: jūsų dokumentus, jūsų paskyras, jūsų projektus.",
       "<strong>Įmontuoti agentai.</strong> Pažymėti <strong>Teikia Nessie</strong> ir kiekvienoje komandoje vienodi. Kiekvienas turi privatų pokalbį su jumis, ten dirba pagal jūsų leidimus ir keičiasi tik tada, kai atnaujinama Nessie.",
-      "<strong>Jūsų pačių agentai.</strong> Tuos, kuriuos pasamdote. Agentas, dirbantis tik jums, rodomas skiltyje <strong>Mano</strong>; dirbantis visai komandai — skiltyje <strong>Bendri</strong>."
+      "<strong>Jūsų pačių agentai.</strong> Tuos, kuriuos pasamdote. Agentas, dirbantis tik jums, pažymėtas <strong>Tik aš</strong>; dirbantis visai komandai — pažymėtas <strong>Visa komanda</strong>."
     ],
     "builtInIntro": "Įmontuoti agentai yra:",
     "builtIn": [
@@ -24,7 +24,7 @@
       "<strong>Skydelių kūrėjas</strong> — kuria skydelius iš jūsų duomenų.",
       "<strong>Finansų direktorius (CFO)</strong> — iš tikrų įrašų atkuria ir tvarko įmonės apskaitą, kaip juodraščius arba visiškai.",
       "<strong>Maketų kūrėjas</strong> — redaguoja klikinamus maketus.",
-      "<strong>App Release Agent</strong> — Perima esamą programėlių leidimo procesą arba padeda jį sukurti. Atverkite pokalbį integruotų agentų sąraše. Pirmą kartą pasirinkite savarankiškus taisymus arba galutinį jūsų patvirtinimą. Prijunkite reikiamas paskyras ir kompiuterius. Agentas tikrina leidimo pastabas, ekrano kopijas, aprašus ir API suderinamumą, laikosi sutarto tvarkaraščio ir publikavimo leidimų. Pasibaigus prieigai gali reikėti prisijungti iš naujo."
+      "<strong>App Release Agent</strong> — Perima esamą programėlių leidimo procesą arba padeda jį sukurti. Atverkite jį agentų sąraše. Pirmą kartą pasirinkite savarankiškus taisymus arba galutinį jūsų patvirtinimą. Prijunkite reikiamas paskyras ir kompiuterius. Agentas tikrina leidimo pastabas, ekrano kopijas, aprašus ir API suderinamumą, laikosi sutarto tvarkaraščio ir publikavimo leidimų. Pasibaigus prieigai gali reikėti prisijungti iš naujo."
     ]
   },
   "designer": {
@@ -184,8 +184,8 @@
   "sharing": {
     "title": "Kas gali juo naudotis ir kas gali jį keisti",
     "items": [
-      "<strong>Privatus</strong> — tik jūs galite matyti agentą ir rašyti jam, o jis dirba tik jūsų privačiame pokalbyje su juo.",
-      "<strong>Bendras</strong> — agentas gali dirbti bendruose kanaluose. Žmonės, kurie mato tuos kanalus, gali jį rasti; žmonės, kurie gali ten rašyti, gali jam kreiptis. Pridėkite jį į kanalą iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>.",
+      "<strong>Tik aš</strong> — tik jūs galite matyti agentą ir rašyti jam, o jis dirba tik jūsų privačiame pokalbyje su juo.",
+      "<strong>Visa komanda</strong> — agentas gali dirbti bendruose kanaluose. Žmonės, kurie mato tuos kanalus, gali jį rasti; žmonės, kurie gali ten rašyti, gali jam kreiptis. Pridėkite jį į kanalą iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>.",
       "Kam agentas dirba, tik jums ar visai komandai, pasirenkama samdant, ir vėliau to pakeisti negalima."
     ],
     "ownershipIntro": "<strong>Išplėstinė</strong> → <strong>Prieiga</strong> → <strong>Kas gali naudoti</strong> nurodo, kas valdo agentą:",
@@ -237,7 +237,7 @@
     "title": "Ką reiškia žodžiai",
     "items": [
       "<strong>Teikia Nessie</strong> — įmontuotas agentas. Jo puslapį galite skaityti, bet jo nustatymai keičiasi tik tada, kai atnaujinama Nessie.",
-      "<strong>Privatus</strong> / <strong>Bendras</strong> — kas gali matyti ir naudoti agentą.",
+      "<strong>Tik aš</strong> / <strong>Visa komanda</strong> — kam agentas dirba.",
       "<strong>Jūsų nuosavybė</strong> / <strong>Komandos nuosavybė</strong> — kas gali jį keisti.",
       "<strong>Pagalbininkas</strong> — laikinas agentas, kurį kitas agentas pradėjo savo darbo daliai.",
       "<strong>Reikia dėmesio</strong> — skirtuke Apie: kažkas trukdo agentui veikti kaip reikia, pavyzdžiui modelis nebesiūlomas arba paleidiklis sustojo. Nuoroda veda į pataisymą."

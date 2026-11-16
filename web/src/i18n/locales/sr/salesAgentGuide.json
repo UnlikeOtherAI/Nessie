@@ -48,7 +48,7 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
-      "Agent: <strong>Admin</strong> › <strong>Agenti</strong> › <strong>Deljeni</strong>, pa njegove kartice <strong>Pristup</strong> i <strong>Podešavanja</strong>.",
+      "Agent: <strong>Admin</strong> › <strong>Agenti</strong>, pa ga otvorite: <strong>O agentu</strong> sadrži njegova podešavanja, a <strong>Napredno</strong> › <strong>Pristup</strong> ono do čega sme da dopre.",
       "Izvor: <strong>Docs</strong>, fascikla sa vašim spiskom, pa <strong>Deljenje i podešavanja</strong>.",
       "Kanal: <strong>Admin</strong> › <strong>Klijenti</strong>, pa stranica kanala.",
       "Rezultat: <strong>Klijenti</strong> › <strong>Odlazna pošta</strong> › <strong>Za pregled</strong>, i zapisi u <strong>Klijenti</strong> › <strong>Kontakti</strong> i <strong>Preduzeća</strong>."
@@ -70,7 +70,7 @@
       "Koristite prebacivanje tima da izaberete tim za koji će agent raditi. Sve dole se odvija u tom timu.",
       "Otvorite <strong>Admin</strong> › <strong>Agenti</strong> i pritisnite <strong>Zaposli agenta</strong>.",
       "Opišite posao HR direktoru, na primer: „Zajednički agent koji istražuje kafane sa našeg spiska u Dokumentima, čuva što pronađe u CRM-u i priprema prvi imejl da ga mi proverimo. Nikada ništa ne šalje.“ Izaberite <strong>Ceo tim</strong>.",
-      "Proverite ime, uputstva i model u <strong>Nacrtu</strong>, pa pritisnite <strong>Zaposli</strong>. Pojavljuje se pod <strong>Deljeni</strong>."
+      "Proverite ime, uputstva i model u <strong>Nacrtu</strong>, pa pritisnite <strong>Zaposli</strong>. Pojavljuje se na listi agenata, označen kao <strong>Ceo tim</strong>."
     ],
     "after": [
       "Više o zapošljavanju i podešavanju agenata: <agents>Agenti</agents>."
