@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "AI models, Keys and Company connections no longer ask whose settings to show",
+  "changes": [
+    "AI models, Keys and Company connections each show the organisation's settings and the settings of the team you are working in on one page. The Organisation-or-team drop-down is gone; to change another team's settings, switch to that team.",
+    "AI models is open to everybody. Owners and admins change where models run for the organisation and for the team in place. Everyone else sees which models their team can use and who to ask for a change.",
+    "Keys lists the organisation's keys and the team's keys together. Add a key asks whether the key is for this team or for the whole organisation.",
+    "Company connections lists the team's shared mailboxes and browser account beside the organisation's, with the team's shared-mailbox connection and both home pages below.",
+    "A team's Overrides tab links to these pages for the team you are working in. For another team it says to switch to that team, and its home page row now shows the address instead of a placeholder."
+  ]
+}

@@ -73,9 +73,8 @@ being watched the param no longer validates and the viewer snaps back to the
 first one instead of pointing at a dead frame.
 
 Degrading is wrong in one place: a strip whose value is the **target of a
-write**. The Organisation pages' scope switch (`useAdminScope`,
-`?scope=organisation|team:<id>`, on People, AI models, Company connections and
-Keys) must not show the organisation's catalogue under a team the address
+write**. People's scope switch (`useAdminScope`,
+`?scope=organisation|team:<id>`) must not show the organisation's roster under a team the address
 names but the viewer may not open, so `useTabParam` also returns what the
 address itself names — its third element, `null` when it names nothing — and
 the switch treats a value it does not offer as an error on screen. Where the
@@ -111,7 +110,7 @@ shrinks.
 | Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
 | Admin › Organisation (`OrganizationPage`) | `tab` | `profile` · `appearance` |
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |
-| People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
+| People (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as the page's API gates allow the viewer, the rest listed disabled with the reason; it offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page. AI models, Company connections and Keys have no such param: each is one page for the organisation and the working team |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
 | Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai` · `apps`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentPage`) | `tab` | `about` · `instructions` · `access` · `schedule` · `activity` · `settings`; a built-in agent offers `about` · `instructions` · `access` · `settings` |

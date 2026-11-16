@@ -3,6 +3,21 @@ import { createReadCacheFixtures, ids as baseIds } from '../read-cache/fixtures.
 const ids = { ...baseIds, owner: '11111111-1111-4111-8111-000000000301', member: '11111111-1111-4111-8111-000000000302' }
 export { ids }
 const timestamp = '2026-09-29T09:00:00.000Z'
+const level = (displayName) => ({
+  displayName, effort: 'medium', estimate: null, model: displayName, provider: 'fixture',
+  providerDisplayName: 'Fixture', tier: 'medium',
+})
+const account = (id, kind, service, serviceName, label, scope, owner) => ({
+  id, kind, service, serviceName, label, detail: null, scope, owner, purpose: kind === 'browser' ? 'browsers' : 'mail',
+  status: { word: 'connected', sentence: 'Connected.', remedy: 'none' }, capabilities: [], actions: [], integration: null,
+  agents: { rule: kind === 'browser' ? 'browser_grant' : 'listed', count: kind === 'browser' ? null : 1, canManage: true },
+  connectedAt: timestamp, lastActiveAt: null,
+})
+/** One account the whole organisation shares and one the working team owns, for the one list. */
+const companyBrowser = account('browser:organisation', 'browser', 'browserbase', 'Cloud browser',
+  'The company’s cloud browser account', 'organisation', { kind: 'organisation' })
+const sharedMailbox = account('mailbox:11111111-1111-4111-8111-000000000310', 'mailbox', 'imap', 'Email',
+  'support@example.test', 'team', { kind: 'team', teamId: ids.team, name: 'Team' })
 
 /** The real application, with only HTTP controlled; role identity remains truthful. */
 export const administrationFixture = (role, { source = 'local', rejectTransfer = false } = {}) => {
@@ -45,11 +60,23 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
     }
     if (path === '/api/settings/scoped') return json({ settings: [] })
     if (path === '/api/mailbox-connections') return json({ connections: [] })
-    if (path === '/api/inference/residency') return json({
-      scope: 'team', teamId: ids.team, own: { value: null, locked: false },
-      effective: 'global', organisation: { value: 'global', locked: false },
-      ladders: { eu: [], eu_us: [], global: [] }, referenceCredits: null,
-    })
+    if (path === '/api/inference/residency') {
+      if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
+      const team = new URL(request.url()).searchParams.get('scope') === 'team'
+      return json({
+        scope: team ? 'team' : 'organization', teamId: team ? ids.team : null, own: { value: null, locked: false },
+        effective: 'global', organisation: team ? { value: 'global', locked: false } : null,
+        ladders: { eu: [level('Mistral Small 4')], eu_us: [level('GPT-5 mini')], global: [level('DeepSeek V4 Flash')] },
+        referenceCredits: null,
+      })
+    }
+    // What the working team's people are offered: anybody in the team may read it.
+    if (path === '/api/inference/tiers') return json({ residency: 'global', tiers: [level('DeepSeek V4 Flash')], referenceCredits: null })
+    if (path === '/api/accounts') {
+      if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
+      const scope = new URL(request.url()).searchParams.get('scope')
+      return json({ accounts: scope === 'organisation' ? [companyBrowser] : scope === `team:${ids.team}` ? [sharedMailbox] : [] })
+    }
     if (path === '/api/secrets') {
       if (method === 'GET') return json(keys)
       if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })

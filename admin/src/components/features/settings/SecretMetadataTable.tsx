@@ -13,8 +13,11 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { EmptyState } from '../../shared/EmptyState'
 
-/** Which of the three Secrets pages this table is rendering. */
-export type SecretPageScope = 'personal' | 'team' | 'organization'
+/**
+ * Which Secrets page this table is rendering: a person's own Saved keys, or
+ * Keys — the organisation's and the working team's together, on one page.
+ */
+export type SecretPageScope = 'personal' | 'team'
 
 export type SecretsTab = 'active' | 'revoked'
 
@@ -23,7 +26,7 @@ export type SecretRow = SecretWithPrecedence<SecretRecord>
 type SecretMetadataTableProps = {
   isLoading: boolean
   onRevoke: (reference: string) => void
-  /** The page's own level, which decides whether a Scope column earns its place. */
+  /** The page, which decides the words an empty tab uses. */
   pageScope: SecretPageScope
   revokingReference: string | null
   /** One page of rows, already resolved and paged by `SecretsPanel`. */
@@ -43,10 +46,10 @@ const statusTone: Record<SecretRecord['status'], PillTone> = {
 
 /**
  * The rows one page shows. Each level sees itself and everything above it,
- * because that is the whole point of the cascade: the organisation page is the
- * base and shows only its own, a team also carries what the organisation set,
- * and a person carries all three. A team a viewer does not belong to never
- * appears — `computeSecretPrecedence` would not resolve it either.
+ * because that is the whole point of the cascade: Keys shows the
+ * organisation's and the working team's, and a person carries those and their
+ * own. Another team's never appears — `computeSecretPrecedence` would not
+ * resolve it either.
  */
 export const belongsToSecretsPage = (
   secret: Pick<SecretRecord, 'scopeId' | 'scopeType'>,
@@ -54,7 +57,6 @@ export const belongsToSecretsPage = (
   context: SecretPrecedenceContext,
 ): boolean => {
   if (secret.scopeType === 'organization') return true
-  if (pageScope === 'organization') return false
   if (secret.scopeType === 'team') return secret.scopeId === context.teamId
   if (pageScope === 'team') return false
   if (secret.scopeType === 'project') return secret.scopeId === context.projectId
@@ -212,9 +214,7 @@ export const SecretMetadataTable = ({
       key: 'reference',
       render: (secret) => <MetadataCell label={t('secrets.reference')} value={secret.reference} />,
     },
-    // The organisation page is a single level, so every row would read
-    // "Organisation" — the page title already says it.
-    pageScope === 'organization' ? null : {
+    {
       header: t('secrets.scope'),
       key: 'scope',
       render: (secret) => secretScopeLabel(secret.scopeType, t),

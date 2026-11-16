@@ -49,12 +49,12 @@
       "Vlastník alebo správca organizácie to urobí raz. Povoľuje to nastavenie a nič viac: nikomu sa tým nevyberá počítač ani model."
     ],
     "steps": [
-      "Otvorte <strong>Admin</strong> › <strong>Modely AI</strong>, s vybranou vašou organizáciou pod <strong>Čie modely AI</strong>.",
+      "Otvorte <strong>Admin</strong> › <strong>Modely AI</strong>.",
       "Pri <strong>AI na vlastných počítačoch ľudí</strong> zapnite <strong>Povoliť ľuďom používať AI na ich vlastných počítačoch</strong>. Teraz hovorí <strong>Zapnuté pre všetkých</strong>.",
       "Aby to žiadny tím nemohol zmeniť sám za seba, zapnite aj <strong>Zamknúť AI na vlastných počítačoch ľudí pre všetky tímy</strong>."
     ],
     "after": [
-      "Vyberte tím pod <strong>Čie modely AI</strong>, aby ste to nastavili iba pre ten tím. Tím nemôže zapnúť to, čo organizácia vypla, a tím nastavený zamknutou organizáciou ukazuje <strong>Zamknuté organizáciou</strong>."
+      "Riadok pod ním, pomenovaný podľa tímu, v ktorom pracujete, to nastaví iba pre ten tím. Ak to chcete nastaviť pre iný tím, najprv sa prepnite na ten tím. Tím nemôže zapnúť to, čo organizácia vypla, a keď organizácia nastavenie zamkne, riadok tímu sa nezobrazí."
     ]
   },
   "plan": {

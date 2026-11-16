@@ -47,6 +47,12 @@ export const useAccessCheckCapability = () => {
   })
 }
 
+/** The accounts read's name for the whole organisation's accounts. */
+export const ORGANISATION_ACCOUNTS = 'organisation'
+
+/** The accounts read's name for one team's accounts — the working team's; the server answers for no other. */
+export const teamAccountsScope = (teamId: string): string => `team:${teamId}`
+
 /** `me`, `organisation` or `team:<id>`; `enabled` is the page's own gate for the scope. */
 export const useAccounts = (scope: string, enabled = true) => {
   const client = useApiClient()

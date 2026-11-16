@@ -492,7 +492,10 @@
       "lockedKeys_many": "{{count}} claves bloqueadas en un nivel superior",
       "ownKeys_few": "{{count}} claves disponibles para este equipo",
       "ownKeys_many": "{{count}} claves disponibles para este equipo",
-      "residencyTitle": "Dónde funcionan los modelos"
+      "residencyTitle": "Dónde funcionan los modelos",
+      "homepageConfigured": "{{homepage}}",
+      "homepageDefault": "{{homepage}} (predeterminada)",
+      "switchTeam": "Estos son los ajustes de {{team}}. Cambia a {{team}} para verlos y modificarlos."
     },
     "inOrganization": "un equipo de {{organization}}",
     "inOrganizationTitle": "Un equipo de {{organization}}",
@@ -658,13 +661,11 @@
     },
     "intro": {
       "personal": "Secretos disponibles para ti.",
-      "team": "Secretos disponibles para este equipo.",
-      "organization": "Secretos disponibles en toda esta organización."
+      "team": "Secretos disponibles para este equipo."
     },
     "cascade": {
       "personal": "Los secretos de niveles superiores pueden sustituir estos valores.",
-      "team": "Aquí también se aplican los secretos de la organización; los del equipo pueden sustituirlos.",
-      "organization": "Los equipos y las personas heredan estos valores, salvo que se sustituyan."
+      "team": "Aquí también se aplican los secretos de la organización; los del equipo pueden sustituirlos."
     },
     "revoked": "Secreto revocado.",
     "revokeFailed": "No se pudo revocar este secreto.",
@@ -706,10 +707,6 @@
       "revoked": "Revocado"
     },
     "empty": {
-      "organization": {
-        "active": "Aún no hay secretos de la organización. Añade uno para que todos puedan heredarlo.",
-        "revoked": "No se ha revocado ningún secreto de la organización."
-      },
       "personal": {
         "active": "Aún no tienes secretos disponibles. Guarda uno propio.",
         "revoked": "No se ha revocado nada aquí."
@@ -725,7 +722,14 @@
     "createDescription": "Crea un secreto para una integración. El valor se muestra una sola vez y no se puede recuperar después.",
     "addKey": "Añadir clave",
     "whereFrom": "Origen",
-    "revokeKeyTitle": "¿Revocar esta clave?"
+    "revokeKeyTitle": "¿Revocar esta clave?",
+    "availableTo": "Disponible para",
+    "audience": {
+      "personal": "Solo yo",
+      "project": "Un proyecto",
+      "team": "Este equipo",
+      "organization": "Toda la organización"
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1236,7 +1240,6 @@
     "accessCheckFailed": "No se han podido comprobar tus permisos en la organización. Vuelve a intentarlo en un momento.",
     "checkingPolicy": "Comprobando quién puede ver esta política…",
     "ownerModels": "Solo el propietario o administrador de la organización elige sus modelos.",
-    "adminsTeamModels": "Solo los propietarios y administradores de la organización pueden limitar los modelos de un equipo.",
     "ownerKeys": "Solo el propietario o administrador de la organización gestiona las claves.",
     "adminsConnections": "Solo los propietarios y administradores de la organización gestionan las conexiones de la empresa.",
     "ownerLocalPeople": "Solo el propietario o administrador de la organización gestiona a las personas de esta instalación.",
@@ -1292,5 +1295,9 @@
     "privacy": "Sin nombres, identificadores de cuentas o dispositivos, texto de mensajes, títulos de documentos, URL ni ubicación precisa. UnlikeOtherAI usa brevemente la IP de conexión para obtener el país y luego la descarta. Google recibe solo totales diarios.",
     "retentionTitle": "Almacenamiento y desactivación",
     "retention": "Los recuentos sin enviar permanecen en memoria hasta diez minutos. Desactivar los borra junto con la fecha local. UnlikeOtherAI conserva los totales diarios durante 395 días y Google los datos de eventos durante dos meses. Los informes agregados de Google pueden durar más. Los totales ya combinados no se pueden eliminar para una sola persona."
+  },
+  "adminContact": {
+    "askNamed": "Pídeselo a {{names}}.",
+    "askAnyone": "Pídeselo a un propietario o administrador de tu organización."
   }
 }
