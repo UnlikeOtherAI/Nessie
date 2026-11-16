@@ -260,13 +260,18 @@ export const rejectOutreachBatch = async (
   return lockOutreachBatch(tx, scope, id)
 })
 
-/** The team's batches, newest first, a page at a time. */
+/**
+ * The team's batches, newest first, a page at a time. `readable` narrows them
+ * for a reader who sees less than the team: an agent's
+ * (`outreachAgentBatchWhere`).
+ */
 export const listOutreachBatches = async (
   db: OutreachDb, scope: OutreachTeamScope, query: OutreachBatchListQuery,
+  readable: Prisma.OutreachBatchWhereInput = {},
 ): Promise<OutreachBatchPage> => {
   const rows = await db.outreachBatch.findMany({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId,
-      ...(query.status ? { status: query.status } : {}), ...outreachBatchDoorwayWhere(query) },
+    where: { AND: [{ organizationId: scope.organizationId, teamId: scope.teamId,
+      ...(query.status ? { status: query.status } : {}), ...outreachBatchDoorwayWhere(query) }, readable] },
     include: { endpoint: outreachBatchInclude.endpoint },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: query.limit + 1,

@@ -614,11 +614,13 @@
     "error": "Agents couldn't be loaded.",
     "empty": "No agents answer this channel yet.",
     "modes": {
+      "read": "Reads only",
       "on_request": "Helps when asked",
       "draft": "Drafts for approval",
       "auto": "Replies automatically"
     },
     "modeHelp": {
+      "read": "Reads the conversations, the Outbox and the outreach on this channel. It never answers, drafts or prepares messages.",
       "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
       "draft": "Drafts a reply to every new message. A person approves each one.",
       "auto": "Answers new messages on its own."
@@ -648,10 +650,12 @@
     "questionTools": "Agent tools",
     "emailIntro": "Agents prepare replies for {{label}}. Review proposed emails and send them yourself.",
     "emailModes": {
+      "read": "Reads only",
       "on_request": "On request",
       "draft": "Draft"
     },
     "emailModeHelp": {
+      "read": "Reads the mail on this account and what is prepared from it. It never answers or drafts.",
       "on_request": "Reads and drafts when asked. Review the email and press Send yourself.",
       "draft": "Prepares replies to new messages. Review each email and press Send yourself."
     },

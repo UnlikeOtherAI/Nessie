@@ -15,13 +15,15 @@ import {
   CLIENTS_TEXT_TOOL_ID,
   CLIENTS_ASK_TOOL_ID,
   CLIENTS_TASKS_TOOL_ID,
+  CLIENTS_TASKS_READ_TOOL_ID,
 } from '@nessie/runtime'
 import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
   CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID,
   CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
   CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
   CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
-  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID } from '@nessie/schemas'
+  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
+  CLIENTS_OUTREACH_READ_TOOL_ID } from '@nessie/schemas'
 import { runClientsManagementTool } from './pa-tools/clients-management.js'
 
 import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
@@ -37,7 +39,8 @@ import {
   runClientsReplyTool,
 } from './pa-tools/clients-tools.js'
 import { runClientsTextTool } from './pa-tools/clients-text-tool.js'
-import { runClientsIdentityTool } from './pa-tools/clients-identity-tool.js'
+import { runClientsIdentityTool, runClientsTasksReadTool } from './pa-tools/clients-identity-tool.js'
+import { runClientsOutreachReadTool } from './pa-tools/clients-outreach-read.js'
 import { runClientsAskTool } from './pa-tools/clients-question.js'
 import { runClientsServiceRequestTool, runClientsServicesTool } from './pa-tools/clients-service-request.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
@@ -90,6 +93,10 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsMessageReviseTool(context, args))
     case CLIENTS_OUTBOX_READ_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsOutboxReadTool(context, args))
+    case CLIENTS_OUTREACH_READ_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsOutreachReadTool(context, args))
+    case CLIENTS_TASKS_READ_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsTasksReadTool(context, args))
     case CLIENTS_TASKS_TOOL_ID:
     case CLIENTS_IDENTITY_LOOKUP_TOOL_ID:
     case CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID:

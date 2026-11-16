@@ -94,6 +94,6 @@ export const runEmailAccountClientsAccessTool = async (
       helperRepliesRequireHumanApproval: true, ordinaryEmailRepliesRequireHumanSend: true, incomingMailActions,
       questionAnswerRepliesRequireExactFreshWake: true, questionAnswerRepliesRequireHumanShare: true,
       questionAnswerRepliesSubjectToDisclosureChecks: true, questionAnswerRepliesSubjectToReplyLimits: true,
-      allowedModes: ['on_request', 'draft'],
+      allowedModes: ['read', 'on_request', 'draft'],
       ...(args.agentId ? { selectedAgent: selectedAgent ?? null } : {}) }) }
 }

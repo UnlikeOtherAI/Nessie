@@ -614,11 +614,13 @@
     "error": "Impossibile caricare gli agenti.",
     "empty": "Nessun agente risponde ancora su questo canale.",
     "modes": {
+      "read": "Solo lettura",
       "on_request": "Aiuta su richiesta",
       "draft": "Bozze da approvare",
       "auto": "Risponde automaticamente"
     },
     "modeHelp": {
+      "read": "Legge le conversazioni, la posta in uscita e l’outreach di questo canale. Non risponde, non scrive bozze e non prepara messaggi.",
       "on_request": "Legge e prepara bozze quando qualcuno glielo chiede. Una persona approva tutto ciò che invia.",
       "draft": "Prepara una bozza di risposta per ogni nuovo messaggio. Una persona le approva una per una.",
       "auto": "Risponde da solo ai nuovi messaggi."
@@ -648,10 +650,12 @@
     "questionTools": "Strumenti dell’agente",
     "emailIntro": "Gli agenti preparano risposte per {{label}}. Controlla le email proposte e inviale tu.",
     "emailModes": {
+      "read": "Solo lettura",
       "on_request": "Su richiesta",
       "draft": "Bozza"
     },
     "emailModeHelp": {
+      "read": "Legge la posta di questo account e ciò che se ne prepara. Non risponde e non scrive bozze.",
       "on_request": "Legge e prepara bozze su richiesta. Controlla l’email e premi personalmente Invia.",
       "draft": "Prepara risposte ai nuovi messaggi. Controlla ogni email e premi personalmente Invia."
     },

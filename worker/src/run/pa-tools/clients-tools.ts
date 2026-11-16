@@ -41,6 +41,7 @@ import {
 import { clientsReplySendKey, decodeClientsReplyToken } from '@nessie/team-admin'
 import { clientsEmailReplyAuthorizer } from './clients-email-reply-authorization.js'
 import { clientsReplyLimit, isWebsiteChat, websiteChatStopRefusal } from './clients-web-reply.js'
+import { clientsReadRefusal } from '../execute/clients-agent-access.js'
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
@@ -52,7 +53,14 @@ import { clientsReplyLimit, isWebsiteChat, websiteChatStopRefusal } from './clie
 const ListSchema = z.object({
   endpointId: z.string().max(100).optional(),
   state: CommsConversationStateSchema.optional(),
-  limit: z.number().int().min(1).max(25).optional(),
+  view: z.enum(['all', 'unassigned', 'assigned']).optional(),
+  assignee: z.string().uuid().optional(),
+  onlyUnreplied: z.boolean().optional(),
+  search: z.string().trim().min(1).max(200).optional(),
+  since: z.string().datetime({ offset: true }).optional(),
+  until: z.string().datetime({ offset: true }).optional(),
+  cursor: z.string().max(1000).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
 }).strict()
 
 const ReadSchema = z.object({
@@ -101,8 +109,10 @@ export const runClientsListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
+  const confined = clientsReadRefusal(context.actorContext)
+  if (confined) throw new Error(confined)
   const args = ListSchema.parse(input)
-  const channels = await agentClientChannels(context)
+  const channels = await agentClientChannels(context, 'read')
   const selected = args.endpointId
     ? channels.filter((channel) => channel.endpointId === args.endpointId)
     : channels
@@ -110,7 +120,16 @@ export const runClientsListTool = async (
   stampClientsRead(context, selected)
   return {
     outputPreview: await renderClientsList(context, selected, {
-      ...(args.state ? { state: args.state } : {}),
+      criteria: {
+        ...(args.state ? { state: args.state } : {}),
+        ...(args.view ? { view: args.view } : {}),
+        ...(args.assignee ? { assignee: args.assignee } : {}),
+        ...(args.onlyUnreplied ? { onlyUnreplied: 'true' as const } : {}),
+        ...(args.search ? { search: args.search } : {}),
+        ...(args.since ? { since: new Date(args.since) } : {}),
+        ...(args.until ? { until: new Date(args.until) } : {}),
+      },
+      ...(args.cursor ? { cursor: args.cursor } : {}),
       limit: args.limit ?? 10,
       now: new Date(),
     }),
@@ -122,8 +141,11 @@ export const runClientsReadTool = async (
   input: Record<string, unknown>,
 ): Promise<ClientsToolResult> => {
   const args = ReadSchema.parse(input)
-  const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context),
+  // A customer's wake reads the conversation it serves and no other customer's.
+  const own = runConversationId(context)
+  if (isCustomersWake(context) && args.conversationId && args.conversationId !== own) throw new Error(CLIENTS_NOT_FOUND)
+  const channels = await agentClientChannels(context, 'read')
+  const target = await agentConversation(context, channels, args.conversationId ?? own,
     { messageId: args.messageId })
   // Before a byte of the conversation is read: a throw after this point still
   // leaves the run knowing it consumed the channel's team.

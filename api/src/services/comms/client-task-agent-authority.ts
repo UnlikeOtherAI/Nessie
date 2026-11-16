@@ -11,7 +11,7 @@ import type { PrismaClient } from '@prisma/client'
  * private-conversation gate and, after private lineage, its exact-request permit.
  */
 export const clientTaskAgentProject = async (prisma: PrismaClient, request: CommsContactAgentRequest,
-  sponsor: AuthorizedActionContext, threadId: string): Promise<string | null> => {
+  sponsor: AuthorizedActionContext, threadId: string, requiresGrant = true): Promise<string | null> => {
   const teamId = sponsor.tenant.teamId
   if (!teamId) return null
   const [agent, thread, team] = await Promise.all([
@@ -24,7 +24,8 @@ export const clientTaskAgentProject = async (prisma: PrismaClient, request: Comm
     prisma.team.findUnique({ where: { id: teamId }, select: { projectId: true } }),
   ])
   const policy = agent?.toolPolicy
-  if (!policy || typeof policy !== 'object' || Array.isArray(policy) || policy['clients_tasks'] !== true
+  const granted = policy && typeof policy === 'object' && !Array.isArray(policy) && policy['clients_tasks'] === true
+  if ((requiresGrant && !granted)
     || !thread?.channel.projectId || request.actorContext.actionContext.channelId !== thread.channelId) return null
   const { channel } = thread
   const projectId = thread.channel.projectId
@@ -40,3 +41,11 @@ export const clientTaskAgentProject = async (prisma: PrismaClient, request: Comm
   projectId)
   return allowed ? projectId : null
 }
+
+/**
+ * The same conversation rule for `clients_tasks_read`, which needs no `clients_tasks` grant: its caller has
+ * already required a Clients channel row that still stands, because an agent's Clients access is its rows.
+ */
+export const clientTaskReadProject = (prisma: PrismaClient, request: CommsContactAgentRequest,
+  sponsor: AuthorizedActionContext, threadId: string): Promise<string | null> =>
+  clientTaskAgentProject(prisma, request, sponsor, threadId, false)

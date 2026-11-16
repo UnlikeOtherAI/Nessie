@@ -3,7 +3,6 @@ import {
   CLIENTS_MESSAGE_REVISE_TOOL_ID,
   ClientsMessagePrepareInputSchema,
   ClientsMessageReviseInputSchema,
-  ClientsOutboxReadInputSchema,
   OUTBOX_CHANNELS,
   outboxRequestPath,
   type OutboxChannel,
@@ -11,7 +10,6 @@ import {
 import {
   OutboxError,
   prepareOutboxItems,
-  readAgentOutbox,
   reviseOutboxItems,
   type AgentClientChannel,
 } from '@nessie/team-admin'
@@ -22,6 +20,7 @@ import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
+export { runClientsOutboxReadTool } from './clients-outbox-read.js'
 
 /*
  * `clients_message_prepare`, `clients_message_revise` and `clients_outbox_read`
@@ -123,30 +122,21 @@ export const runClientsMessageReviseTool = async (
   const parsed = ClientsMessageReviseInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
+  // A rewrite is a write on the channel the message leaves from: a channel the agent only reads refuses it.
+  const writable = new Set((await agentClientChannels(context)).map((channel) => channel.endpointId))
+  const items = await context.prisma.outboxItem.findMany({
+    where: { id: { in: parsed.data.messages.map((message) => message.itemId) },
+      organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
+    select: { id: true, endpointId: true },
+  })
+  const readOnly = new Set(items.filter((item) => !writable.has(item.endpointId)).map((item) => item.id))
   stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
-  const result = await context.prisma.$transaction((tx) =>
-    reviseOutboxItems(tx, scopeOf(context), parsed.data.messages, new Date()))
+  const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
+    parsed.data.messages.filter((message) => !readOnly.has(message.itemId)), new Date()))
+  const refused = [...result.refused, ...[...readOnly].map((itemId) => ({ itemId,
+    reason: 'you only read the channel it leaves from' }))]
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
       + 'To review, beside the person’s note. Nothing was sent.'
-  return { outputPreview: `${JSON.stringify(result)}\n${sentence}` }
-}
-
-export const runClientsOutboxReadTool = async (
-  context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
-): Promise<ToolResult> => {
-  const parsed = ClientsOutboxReadInputSchema.safeParse(input)
-  if (!parsed.success) throw new Error(invalidInput(parsed.error))
-  await agentClientChannels(context)
-  stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
-  const rows = await readAgentOutbox(context.prisma, scopeOf(context), parsed.data)
-  if (rows.length === 0) return { outputPreview: 'No messages are waiting for you to rewrite.' }
-  const messages = rows.map((row) => ({
-    itemId: row.id, request: { id: row.request.id, title: row.request.title }, channel: row.channel,
-    to: { address: row.recipientAddress, name: row.recipientName, ...(row.recipientBusiness
-      ? { business: row.recipientBusiness } : {}) },
-    ...(row.subject ? { subject: row.subject } : {}), body: row.body, reason: row.reason, note: row.sentBackNote,
-  }))
-  return { outputPreview: `${JSON.stringify({ messages })}\nRewrite each one with clients_message_revise; `
-    + 'the note says what the person wants changed.' }
+  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused })}\n${sentence}` }
 }

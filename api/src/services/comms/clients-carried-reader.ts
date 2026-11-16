@@ -1,0 +1,40 @@
+import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin } from '@nessie/runtime'
+import type { CommsContactAgentRequest } from '@nessie/schemas'
+import { agentHoldsCommsChannelAccess } from '@nessie/team-admin'
+
+import type { RouteDeps } from '../../routes/types.js'
+
+export type CarriedClientsReaderDeps = Pick<RouteDeps, 'prisma'> & Partial<Pick<RouteDeps, 'humanAuthority'
+  | 'uoaAssuranceResolver'>>
+
+/**
+ * Whether a Clients read may act as the person an unattended run carries
+ * (docs/standards/clients-crm-records.md → "Reads"). It may when the run is
+ * the fire of an active schedule of this agent into this thread, the
+ * schedule's saved launch origin names this person in this team, and the
+ * agent holds a Clients channel row there that still stands. Nothing here
+ * verifies the person: every caller then re-admits their UOA authority
+ * freshly on the call, and a refusal is the person's to repair.
+ */
+export const carriedClientsReader = async (
+  deps: CarriedClientsReaderDeps,
+  input: { request: CommsContactAgentRequest; userId: string; teamId: string; threadId: string },
+): Promise<boolean> => {
+  const { request, userId, teamId } = input
+  const organizationId = request.actorContext.tenant.organizationId
+  if (request.actorContext.actor.actorType !== 'agent'
+    || request.actorContext.actionContext.effectiveUserId !== userId) return false
+  const run = await deps.prisma.run.findFirst({ where: { id: request.runId, agentId: request.agentId,
+    status: 'running', threadId: input.threadId },
+  select: { trigger: { select: { agentId: true, targetThreadId: true, enabled: true, status: true, type: true,
+    config: true, agent: { select: { organizationId: true } } } } } })
+  const trigger = run?.trigger
+  if (!trigger || trigger.agentId !== request.agentId || trigger.targetThreadId !== input.threadId
+    || !trigger.enabled || trigger.status !== 'active' || trigger.agent?.organizationId !== organizationId
+    || (trigger.type !== 'scheduled' && trigger.type !== 'interval')) return false
+  const origin = extractTriggerLaunchOrigin(trigger.config)
+  if (extractTriggerEffectiveUserId(trigger.config) !== userId || origin?.userId !== userId
+    || origin.organizationId !== organizationId || origin.teamId !== teamId) return false
+  return agentHoldsCommsChannelAccess(deps.prisma, { organizationId, teamId, agentId: request.agentId,
+    access: 'read' }, { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })
+}
