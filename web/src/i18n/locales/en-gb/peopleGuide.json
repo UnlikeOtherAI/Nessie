@@ -1,0 +1,80 @@
+{
+  "intro": "People shows who is in the team you are working in. From there you invite someone new and follow invitations that are still waiting. Organisation owners and admins also manage everyone in the organisation on the same page.",
+  "sections": {
+    "where": {
+      "title": "Where to find it",
+      "items": [
+        "<strong>Admin</strong> in the left rail → <strong>People</strong>.",
+        "<strong>Admin</strong> → <strong>Overview</strong>: when invitations are waiting, their row opens People on <strong>Pending invitations</strong>."
+      ],
+      "after": [
+        "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again."
+      ]
+    },
+    "team": {
+      "title": "See who is in your team",
+      "text": [
+        "<strong>Members</strong> lists everyone in the team with their email address and their role in the team."
+      ],
+      "steps": [
+        "Press a person to open them.",
+        "Change their <strong>Role</strong>, or press <strong>Remove from team</strong>. They leave this team only; their other teams are not affected."
+      ],
+      "after": [
+        "You get these controls only when you are allowed to change the team’s members."
+      ]
+    },
+    "invite": {
+      "title": "Invite someone",
+      "steps": [
+        "Press <strong>Invite people</strong>.",
+        "Choose <strong>From your organisation</strong> and search for a name, or choose <strong>Invite by email</strong> and enter the address.",
+        "Pick the person, or press <strong>Send invitation</strong>. Someone already in your organisation joins the team straight away. Someone new gets an email with a link to join."
+      ],
+      "after": [
+        "An invitation stays on <strong>Pending invitations</strong> until it is accepted. Open it there to press <strong>Resend</strong> or <strong>Cancel invitation</strong>.",
+        "A new person needs a paid seat. See <billing>Seats and invitations</billing>."
+      ]
+    },
+    "organisation": {
+      "title": "Manage everyone in the organisation",
+      "text": [
+        "Organisation owners and admins get one more tab, <strong>Everyone in the organisation</strong>. It lists every person with their organisation role and the teams they are in."
+      ],
+      "steps": [
+        "Open <strong>Everyone in the organisation</strong> and press a person.",
+        "Change their <strong>Organisation role</strong>, or choose their teams under <strong>Team access</strong>.",
+        "Press <strong>Deactivate in organisation</strong> to pause their access to every team. You can reactivate them later."
+      ],
+      "after": [
+        "For owners and admins, <strong>Pending invitations</strong> lists the invitations of every team in the organisation, each with its team’s name."
+      ]
+    },
+    "inactive": {
+      "title": "Show inactive people",
+      "text": [
+        "People whose access is paused are left out of the lists. To see them, turn on <strong>Show inactive</strong> at the end of the tab row, on <strong>Members</strong> or <strong>Everyone in the organisation</strong>. The list then shows the deactivated people in place of the active ones.",
+        "To give someone their access back, an owner or admin turns the switch on, opens the person on <strong>Everyone in the organisation</strong> and presses <strong>Reactivate in organisation</strong>."
+      ]
+    },
+    "words": {
+      "title": "What the words mean",
+      "items": [
+        "<strong>Members</strong> — the people in the team you are working in.",
+        "<strong>Pending invitations</strong> — invitations nobody has accepted yet.",
+        "<strong>Everyone in the organisation</strong> — every person in every team. Owners and admins only.",
+        "<strong>Show inactive</strong> — lists the deactivated people in place of the active ones.",
+        "<strong>Deactivated</strong> — the person cannot use any team in the organisation until they are reactivated.",
+        "<strong>Owner</strong>, <strong>Admin</strong>, <strong>Member</strong>, <strong>Viewer</strong> — a person’s role, in the team or in the organisation."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Teams are separate. People shows one team at a time, and only owners and admins see the whole organisation.",
+        "Removing someone from a team does not remove them from the organisation.",
+        "The organisation’s owner cannot be deactivated."
+      ]
+    }
+  }
+}

@@ -161,6 +161,16 @@ try {
           assert.equal(new URL(page.url()).searchParams.get('scope'), null)
           assert.equal(await page.getByRole('combobox', { name: /Scope|Whose/ }).count(), 0)
           await page.screenshot({ path: resolve(output, `${name}-${source}-${role}-team-people.png`) })
+          if (source === 'provider') {
+            // The Overview's waiting-invitations row opens this address: the organisation's invitations.
+            await page.goto(`${ADMIN_URL}/admin/people?tab=pending`, { waitUntil: 'domcontentloaded' })
+            await page.getByRole('button', { name: 'Open invitation for invited@example.test' }).waitFor()
+            await page.getByRole('heading', { name: 'Pending invitations', exact: true }).waitFor()
+            assert.ok(fixture.reads.includes('/api/organization/member-invitations'))
+            assert.equal(await page.getByRole('switch', { name: 'Show inactive', exact: true }).count(), 0)
+            await page.goto(`${ADMIN_URL}/admin/people`, { waitUntil: 'domcontentloaded' })
+            await page.getByText('Olivia Owner', { exact: true }).first().waitFor()
+          }
           await page.getByRole('tab', { name: /Everyone/ }).click()
           await page.waitForURL(/tab=organisation/)
           await page.getByText('Olivia Owner', { exact: true }).first().waitFor()

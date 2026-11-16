@@ -120,7 +120,7 @@ export const MembersRosterPanel = ({
   host?: SettingsTabHostProps
   /** The viewer administers the organisation, so its whole roster is one more tab. */
   organisation: boolean
-  /** The working team, whose roster this is. Absent, the organisation's tab is all there is. */
+  /** The working team, whose roster this is. Absent, the page opens on the organisation's. */
   team?: { id: string; name: string }
 }) => {
   const { t } = useTranslation('settings')
@@ -132,9 +132,13 @@ export const MembersRosterPanel = ({
   // Every value the strip can hold, regardless of whether `canSeeAutomatic`
   // currently renders that pill — `?tab=automatic` must keep validating
   // while the permissions read that would confirm it is still in flight.
+  // Invitations and automatic access have no roster of their own to need: they
+  // are the team's with a team, and the organisation's for whoever administers it.
   const tabValues: readonly RosterTab[] = [
-    ...(team ? ['active' as const, 'pending' as const, 'automatic' as const] : []),
+    ...(team ? ['active' as const] : []),
     ...(organisation ? ['organisation' as const] : []),
+    'pending',
+    'automatic',
   ]
   // A different tab is a different list, so its cursor means nothing there —
   // cleared in the same replace rather than left to point at the wrong page.
@@ -171,12 +175,14 @@ export const MembersRosterPanel = ({
   // A tab whose every request 404s or 403s is a doorway to nothing. It also
   // stays visible once selected, so a slow permissions read cannot make it
   // vanish under the person using it.
-  const canSeeAutomatic = Boolean(team) && me?.features?.automaticMembership === true
+  const canSeeAutomatic = me?.features?.automaticMembership === true
     && (organisation || permissions?.addMember === true || tab === 'automatic')
+  // Without a team roster, Everyone is the list the page opens on, so it leads.
   const tabs = [
-    ...(team ? [MEMBERS_TAB, PENDING_TAB] : []),
+    ...(team ? [MEMBERS_TAB] : [ORGANISATION_TAB]),
+    PENDING_TAB,
     ...(canSeeAutomatic ? [AUTOMATIC_TAB] : []),
-    ...(organisation ? [ORGANISATION_TAB] : []),
+    ...(team && organisation ? [ORGANISATION_TAB] : []),
   ].map((item) => ({ ...item, compactLabel: t(item.compactLabel), label: t(item.label) }))
   const notLinked = teamNotLinked(roster.query.error)
 

@@ -86,6 +86,11 @@
       "navLabel": "Krediter och fakturering",
       "title": "Krediter och fakturering",
       "summary": "Ordna betalningar, bjud in personer och återställ åtkomst."
+    },
+    "peopleGuide": {
+      "navLabel": "Personer",
+      "title": "Personer i ditt team",
+      "summary": "Se vem som finns i ditt team, bjud in någon ny och hantera alla i organisationen."
     }
   }
 }
