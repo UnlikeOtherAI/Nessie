@@ -25,7 +25,8 @@
       "<strong>Pénzügyi igazgató (CFO)</strong> — egy cég könyveit a valós bizonylatai alapján építi újra és vezeti, vázlatként vagy teljes körűen.",
       "<strong>Vázlattervező</strong> — kattintható vázlatokat szerkeszt.",
       "<strong>App Release Agent</strong> — Átveszi a meglévő alkalmazáskiadási folyamatot, vagy segít újat kialakítani. Nyissa meg a beszélgetést a beépített ügynökök listájából. Első használatkor válasszon önálló javításokat vagy saját végső jóváhagyást. Csatlakoztassa a szükséges fiókokat és számítógépeket. Az ügynök ellenőrzi a kiadási megjegyzéseket, képernyőképeket, leírásokat és API-kompatibilitást, és követi a megbeszélt ütemezést és közzétételi jogosultságokat. Lejárt hozzáférésnél új bejelentkezésre lehet szükség."
-    ]
+    ],
+    "hire": "Az <strong>Agent Store</strong>-ban van egy <strong>A Nessie biztosítja</strong> polc is olyan ügynökökkel, amelyeket a csapata felvehet, például az <strong>Értékesítési vezető</strong>. A felvett ügynök nem beépített: közönséges megosztott ügynökként csatlakozik a csapatához, és módosíthatja. Lásd: <hire>Nessie által biztosított ügynök felvétele</hire>."
   },
   "designer": {
     "title": "Ügynök létrehozása az Ügynöktervezővel",
@@ -54,11 +55,37 @@
     ],
     "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
   },
+  "hire": {
+    "title": "Nessie által biztosított ügynök felvétele",
+    "intro": "A Nessie egy-egy feladatra készült ügynököket biztosít. Az első az <strong>Értékesítési vezető</strong>: munkát keres a vállalkozásnak, és segít megnyerni, a Nessie értékesítési módszerét követve. A felvételekor megosztott ügynökként csatlakozik a csapatához, és az Öné lesz. Az utasításait, modelljét és eszközeit ugyanúgy módosíthatja, mint egy saját készítésű ügynökét.",
+    "steps": [
+      "A csapatváltóval válassza ki azt a csapatot, amelynek az ügynök dolgozni fog.",
+      "Nyissa meg az <strong>Admin</strong> → <strong>Agent Store</strong> részt. Az <strong>A Nessie biztosítja</strong> polc legfelül van. Az áruházban a „sales” keresése is megmutatja a kártyát.",
+      "Az <strong>Értékesítési vezető</strong> kártyáján nyomja meg a <strong>Felvétel</strong> gombot. Megnyílik az ügynök oldala, a <strong>Névjegy</strong> lapon egy <strong>Első lépések</strong> listával.",
+      "Haladjon végig a listán. Minden sor megnyitja azt a helyet, ahol az adott lépést be lehet állítani."
+    ],
+    "doorway": "Egy Clients csatornáról is indulhat. Ha a csatornán senki sem ír piszkozatot vagy válaszol, az ügynökválasztó felkínálja: <strong>Vagy vegye fel a Nessie által biztosított Értékesítési vezetőt</strong>, és a weboldali csevegés <strong>Ki válaszol</strong> lépése is. A felvétel után visszatér a csatornához, ahol az Értékesítési vezető már ki van választva. Válassza ki a szerepkörét, és nyomja meg az <strong>Ügynök hozzáadása</strong> gombot.",
+    "rowsIntro": "Az <strong>Első lépések</strong> egyes sorainak jelentése:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — a csapata egy projekt beszélgetésében ad munkát az Értékesítési vezetőnek. Egy szervezettulajdonos vagy -adminisztrátor adja hozzá oda.",
+      "<strong>Give it a role on a Clients channel</strong> — egy csatornán szerepkörrel olvassa a csatornát, a piszkozatot író vagy válaszoló szerepkörrel pedig ott válaszol az ügyfeleknek. A szerepkört a csatorna kezelője adja. Ha a sor azt mondja, hogy a szerepkört meg kell újítani, nyissa meg a csatornát, és újítsa meg.",
+      "<strong>Let it run research</strong> — lehetővé teszi, hogy cégeket és piacokat kutasson. Egy szervezettulajdonos vagy -adminisztrátor engedélyezi a kutatási szolgáltatás oldalán. Ha a csapatnál nincs bekapcsolva a kutatás, a sor azt mondja, hogy először kapcsolja be.",
+      "<strong>Connect your team’s client records</strong> — a csapat választja meg, hol tárolja az ügyfélrekordjait. Addig látszik, amíg ez a választás meg nem történik.",
+      "<strong>Let this agent read client records</strong> — bekapcsolja az ügyfélrekordokat olvasó eszközt. Egy szervezettulajdonos vagy -adminisztrátor teheti meg; a sor megnyitja a kapcsolót az ügynök Hozzáférés lapján."
+    ],
+    "rowsAfter": "Az a sor, amelyet Ön nem tud elvégezni, megmondja, ki tudja, és nincs benne hivatkozás. Ha minden sor kész, a lista helyére egyetlen sor kerül: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Amíg a Nessie nem tette közzé az értékesítési módszert, amellyel az Értékesítési vezető dolgozik, a kártyán ez áll: <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Addig nem vehető fel.",
+      "Egy csapatnak egy Értékesítési vezetője van. Miután felvették, a kártyán ez áll: <strong>In this team</strong>, és megnyitja. Ha a csapat egy másik ügynökének már ez a neve, nevezze át azt az ügynököt, és vegye fel újra.",
+      "A felvétel nem kapcsol be egyetlen védett eszközt sem. A kutatást, az ügyfélrekordokat, a böngészőt és a többit azok engedélyezik, akik ezeket mindig is engedélyezték.",
+      "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik."
+    ]
+  },
   "page": {
     "title": "Az ügynök oldala",
     "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
     "items": [
-      "<strong>Névjegy</strong> — ami figyelmet igényel, az ügynök neve és rövid leírása, utasításai, modellje és az, hogy hol dolgozik.",
+      "<strong>Névjegy</strong> — ami figyelmet igényel, a neve és rövid leírása, az utasításai, a modellje, és hogy hol dolgozik. Az <strong>A Nessie biztosítja</strong> polcról felvett ügynöknél itt az <strong>Első lépések</strong> is látszik.",
       "<strong>Készségek</strong> — azok a készségek, amelyek a működését irányítják.",
       "<strong>Teendők</strong> — újrahasználható ellenőrzőlisták, amelyeken végigmegy, ha a teendők be vannak kapcsolva.",
       "<strong>Al-ügynökök</strong> — a szakértők, akiknek munkát adhat át.",
@@ -80,6 +107,15 @@
       "Ne tegyen titkokat az utasításokba és a dokumentumokba: bárki, aki olvassa az ügynök dokumentumait, elolvashatja azokat."
     ]
   },
+  "skills": {
+    "title": "Adjon neki készségeket",
+    "intro": "A készség egy közzétett utasításgyűjtemény egyfajta munkához, például a Nessie értékesítési módszere. Az ügynök <strong>Készségek</strong> lapja felsorolja a használható készségeket, mindegyiknél két kapcsolóval.",
+    "items": [
+      "<strong>… can use this</strong>, az ügynök nevével — az ügynök tudja, hogy a készség létezik, és megnyitja, ha egy feladat igényli.",
+      "<strong>Read it at the start of every task</strong> — az ügynök minden feladat elején megkapja a készség főoldalát. Egy készségnek több oldala is lehet. Az ügynök megtudja a nevüket, és csak akkor olvas el egy oldalt, ha a feladat megkívánja."
+    ],
+    "note": "Ezért egy minden feladat elején elolvasott készség főoldalának tartalmaznia kell mindazt, amire minden feladatnak szüksége van. Ha egy minden feladat elején elolvasott készséget visszavonnak, az ügynök nem indíthat feladatot, amíg újra közzé nem teszik."
+  },
   "access": {
     "title": "Válassza ki, mit használhat",
     "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. Minden kapcsoló a megnyomáskor mentődik, a szakasz saját kapcsolója pedig az egész szakaszt be- vagy kikapcsolja.",
@@ -89,7 +125,8 @@
       "<strong>Programozási munkamenetek</strong> — külön jogosultságok a munkamenetek olvasásához és vezérléséhez. Egy jogosultság engedélyezése nem tesz elérhetővé egy nem támogatott műveletet.",
       "<strong>Felhőböngésző</strong> — lehetővé teszi, hogy az ügynök a csapat böngészőjében használjon weboldalakat. Szervezeti tulajdonos vagy adminisztrátor kapcsolja be. Lásd: <browsers>böngészőt használó ügynökök</browsers>.",
       "<strong>E-mail</strong> — saját e-mail-címet ad az ügynöknek.",
-      "<strong>Számítógépek, alkalmazások és kutatás</strong> — hogy mely számítógépeken dolgozhat, azt minden számítógép <strong>Ügynökök</strong> lapján választja ki, a csatlakoztatott alkalmazásokét azok <strong>Hozzáféréssel rendelkező ügynökök</strong> részében, a kutatásét pedig a kutatási szolgáltatás oldalán. Minden sor oda hivatkozik."
+      "<strong>Számítógépek, alkalmazások és kutatás</strong> — hogy mely számítógépeken dolgozhat, azt minden számítógép <strong>Ügynökök</strong> lapján választja ki, a csatlakoztatott alkalmazásokét azok <strong>Hozzáféréssel rendelkező ügynökök</strong> részében, a kutatásét pedig a kutatási szolgáltatás oldalán. Minden sor oda hivatkozik.",
+      "<strong>Clients csatornák</strong> — minden Clients csatorna, amelyen az ügynök ebben a csapatban szerepel: a fajtája, az ügynök szerepköre ott, van-e az ügynöknek utasítása hozzá, weboldali csevegésnél pedig a mappák, amelyekből válaszol, és a mai automatikus válaszok. Minden sor megnyitja a csatorna oldalát, ahol a szerepkör és az utasítások módosíthatók. A szakasz ezt is mondja: „When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "A <strong>Hozzáférés ellenőrzése</strong> egyszerű szavakkal elmagyarázza, mit érhet el az ügynök, és miért.",
     "protected": "A felhőböngészőt, a projekt- és más védett eszközöket szervezeti tulajdonosnak vagy adminisztrátornak kell megadnia.",
@@ -223,7 +260,7 @@
   "words": {
     "title": "A szavak jelentése",
     "items": [
-      "<strong>A Nessie biztosítja</strong> — beépített ügynök. Az oldalát megnyithatja, de a beállítása csak akkor változik, amikor a Nessie frissül.",
+      "<strong>A Nessie biztosítja</strong> — ügynöknél: beépített ügynök. Az oldalát elolvashatja, de a beállítása csak a Nessie frissítésekor változik. Az Agent Store-ban: a polc azokkal az ügynökökkel, amelyeket a csapata felvehet, és amelyek ezután a csapat sajátjai lesznek.",
       "<strong>Privát</strong> / <strong>Megosztott</strong> — ki láthatja és használhatja az ügynököt.",
       "<strong>Az Ön tulajdonában</strong> / <strong>Csapat tulajdona</strong> — ki módosíthatja.",
       "<strong>Segítő</strong> — egy ideiglenes ügynök, amelyet egy másik ügynök indított a munkája egy részére.",
