@@ -200,7 +200,8 @@
     "Dictate in Nessie or copy text into another app.",
     "Dictation is enabled for other apps on this computer.",
     "Dictation stays in Nessie.",
-    "Use Dictate here, or the microphone in a Nessie conversation."
+    "Use Dictate here, or the microphone in a Nessie conversation.",
+    "Press Alt+Shift (Option+Shift on Mac) and release both, or use Ctrl, Alt or Command with a letter, number or Space."
   ],
   "cs": [
     "Bezplatný přepis angličtiny v tomto zařízení. Model stáhněte jednou; bez účtu a poplatků za používání.",
@@ -403,7 +404,8 @@
     "Diktujte v Nessie nebo zkopírujte text do jiné aplikace.",
     "Diktování je zapnuté i pro další aplikace na tomto počítači.",
     "Diktování zůstane v Nessie.",
-    "Použijte tlačítko Diktovat zde nebo mikrofon v konverzaci v Nessie."
+    "Použijte tlačítko Diktovat zde nebo mikrofon v konverzaci v Nessie.",
+    "Stiskněte Alt+Shift (na Macu Option+Shift) a obě klávesy pusťte, nebo použijte Ctrl, Alt či Command s písmenem, číslem nebo mezerníkem."
   ],
   "de": [
     "Kostenlose englische Transkription auf diesem Gerät. Modell einmal herunterladen; ohne Konto oder Nutzungsgebühren.",
@@ -606,7 +608,8 @@
     "Diktieren Sie in Nessie oder kopieren Sie Text in eine andere App.",
     "Diktieren ist für andere Apps auf diesem Computer aktiviert.",
     "Diktieren bleibt auf Nessie beschränkt.",
-    "Nutzen Sie hier Diktieren oder das Mikrofon in einer Nessie-Unterhaltung."
+    "Nutzen Sie hier Diktieren oder das Mikrofon in einer Nessie-Unterhaltung.",
+    "Drücken Sie Alt+Umschalt (Option+Umschalt auf dem Mac) und lassen Sie beide los, oder verwenden Sie Strg, Alt oder Command mit einem Buchstaben, einer Zahl oder der Leertaste."
   ],
   "fr": [
     "Transcription gratuite en anglais sur cet appareil. Téléchargez le modèle une fois, sans compte ni frais d’utilisation.",
@@ -809,7 +812,8 @@
     "Dictez dans Nessie ou copiez le texte dans une autre application.",
     "La dictée est activée pour les autres applications de cet ordinateur.",
     "La dictée reste dans Nessie.",
-    "Utilisez Dicter ici ou le microphone dans une conversation Nessie."
+    "Utilisez Dicter ici ou le microphone dans une conversation Nessie.",
+    "Appuyez sur Alt+Maj (Option+Maj sur Mac) puis relâchez les deux touches, ou utilisez Ctrl, Alt ou Commande avec une lettre, un chiffre ou Espace."
   ],
   "it": [
     "Trascrizione inglese gratuita su questo dispositivo. Scarica il modello una volta, senza account né costi di utilizzo.",
@@ -1012,7 +1016,8 @@
     "Detta in Nessie o copia il testo in un’altra app.",
     "La dettatura è attiva per le altre app di questo computer.",
     "La dettatura rimane in Nessie.",
-    "Usa Detta qui oppure il microfono in una conversazione Nessie."
+    "Usa Detta qui oppure il microfono in una conversazione Nessie.",
+    "Premi Alt+Maiusc (Option+Maiusc su Mac) e rilascia entrambi, oppure usa Ctrl, Alt o Comando con una lettera, un numero o Spazio."
   ],
   "es": [
     "Transcripción gratuita en inglés en este dispositivo. Descarga el modelo una vez, sin cuenta ni tarifas de uso.",
@@ -1215,6 +1220,7 @@
     "Dicta en Nessie o copia el texto en otra aplicación.",
     "El dictado está activado para otras aplicaciones de este ordenador.",
     "El dictado se mantiene en Nessie.",
-    "Usa Dictar aquí o el micrófono en una conversación de Nessie."
+    "Usa Dictar aquí o el micrófono en una conversación de Nessie.",
+    "Pulsa Alt+Mayús (Opción+Mayús en Mac) y suelta ambas teclas, o usa Ctrl, Alt o Comando con una letra, un número o Espacio."
   ]
 }

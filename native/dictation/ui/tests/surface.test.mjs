@@ -106,6 +106,18 @@ test('failed global enable preserves the question and offers shortcut recovery',
   state.settings.recording = true; await refresh()
   assert.equal(element('systemWide').disabled, true)
 })
+test('standalone keeps global dictation and permission guidance without a choice toggle', async () => {
+  const { element, state, refresh, requests } = fixture({ platform: 'MacIntel' })
+  state.status.phase = 'ready'; state.status.enabled = true; state.settings.captureError = false
+  state.settings.systemWide = true; state.settings.systemWideChoice = false; state.settings.accessibility = false
+  await refresh()
+  assert.equal(element('scopeCard').hidden, true)
+  assert.equal(element('readyCard').hidden, false)
+  element('settingsNav').onclick(); await refresh()
+  assert.equal(element('scopeSetting').hidden, true)
+  assert.equal(element('accessibilityNotice').hidden, false)
+  assert.equal(requests.some(({ action }) => action === 'systemWide'), false)
+})
 // Controlled native bridge: these tests do not establish physical shortcut,
 // microphone, target insertion or window-focus behavior.
 test('download survives navigation; persistent native failures and retry remain visible', async () => {
@@ -208,6 +220,26 @@ test('the shortcut is recorded from the keys; incomplete or refused ones keep th
   assert.equal(element('token').textContent, '')
   assert.equal(element('privacyTab').attributes['aria-selected'], 'true')
   assert.equal(element('generalPanel').hidden, true)
+})
+
+test('Alt+Shift saves on release in either order on Windows and Mac, without losing ordinary chords', async () => {
+  for (const platform of ['Win32', 'MacIntel']) for (const first of ['Alt', 'Shift']) {
+    const { element, state, refresh, calls } = fixture({ platform })
+    await refresh(); await element('editShortcut').onclick()
+    await element('shortcut').onkeydown(chord(first + 'Left', first === 'Alt' ? { altKey: true } : { shiftKey: true }))
+    await element('shortcut').onkeydown(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft', { altKey: true, shiftKey: true }))
+    assert.equal(calls.includes('shortcut'), false)
+    await element('shortcut').onkeyup(chord(first + 'Left', first === 'Alt' ? { shiftKey: true } : { altKey: true }))
+    assert.equal(calls.includes('shortcut'), false)
+    await element('shortcut').onkeyup(chord(first === 'Alt' ? 'ShiftLeft' : 'AltLeft'))
+    assert.equal(state.settings.shortcut, 'Alt+Shift')
+    assert.equal(element('shortcut').hidden, true)
+    await element('shortcutChange').onclick()
+    await element('shortcut').onkeydown(chord('AltLeft', { altKey: true }))
+    await element('shortcut').onkeydown(chord('ShiftLeft', { altKey: true, shiftKey: true }))
+    await element('shortcut').onkeydown(chord('KeyD', { altKey: true, shiftKey: true }))
+    assert.equal(state.settings.shortcut, 'Alt+Shift+D')
+  }
 })
 
 test('the recording bar never requests history or exposes library controls', async () => {
