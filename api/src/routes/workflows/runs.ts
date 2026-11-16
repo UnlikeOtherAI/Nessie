@@ -1,4 +1,4 @@
-import type { ShellRead } from '../shell-read.js'
+import type { ShellRead } from '../shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -314,14 +314,12 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       throw error
     }
   })
-  const readFailedWorkflowRuns: ShellRead = async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
-    if (!isWorkflowAdmin(actor)) return createApiResponse([])
+  const readFailedWorkflowRuns: ShellRead = async ({ actor }) => {
+    if (!isWorkflowAdmin(actor)) return []
     const installationWhere = (await workflowInstallationEntitlementFilter(prisma, actor)) ?? undefined
     const page = await listWorkflowRuns(prisma, actor.tenant.organizationId, { status: 'failed',
       ...(installationWhere ? { installationWhere } : {}) })
-    return createApiResponse(WorkflowRunRecordSchema.array().parse(page.data), page.meta)
+    return WorkflowRunRecordSchema.array().parse(page.data)
   }
   return { readFailedWorkflowRuns }
 }

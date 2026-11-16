@@ -4,11 +4,12 @@ import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from './uoa-identity-directory.js'
 import { listUoaUsersForOrganization, listUsersForOrganization } from './users.js'
 
-/** One current selected-team directory for pickers, mentions and assignment surfaces. */
-export const listSelectedTeamPeople = async (
+type SelectedTeamPeopleInput = { organizationId: string; teamId: string; identity?: UoaSessionIdentity }
+
+const listSelectedTeamPeopleWith = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; identity?: UoaSessionIdentity },
-  directory: UoaIdentityDirectory,
+  input: SelectedTeamPeopleInput,
+  readDirectory: UoaIdentityDirectory['listCurrent'],
 ) => {
   const org = await prisma.organization.findUnique({where:{id:input.organizationId},select:{externalOrgId:true}})
   if (!org) throw new UoaRosterIdentityError('The selected organisation is unavailable.')
@@ -17,7 +18,7 @@ export const listSelectedTeamPeople = async (
       project:{organizationId:input.organizationId}},select:{externalTeamId:true}})
     if (!team?.externalTeamId || !input.identity || input.identity.organizationId !== org.externalOrgId
       || input.identity.teamId !== team.externalTeamId) throw new UoaRosterIdentityError('Select a current UOA team.')
-    const members = await directory.listCurrent({externalOrgId:org.externalOrgId,externalTeamId:team.externalTeamId,
+    const members = await readDirectory({externalOrgId:org.externalOrgId,externalTeamId:team.externalTeamId,
       identity:input.identity})
     return listUoaUsersForOrganization(prisma,input.organizationId,members)
   }
@@ -25,3 +26,13 @@ export const listSelectedTeamPeople = async (
   const ids = new Set(members.map(member=>member.userId))
   return (await listUsersForOrganization(prisma,input.organizationId)).filter(person=>ids.has(person.id))
 }
+
+/** A fresh recipient snapshot for grants, mentions and assignment authorization. */
+export const listSelectedTeamPeople = (
+  prisma: PrismaClient, input: SelectedTeamPeopleInput, directory: UoaIdentityDirectory,
+) => listSelectedTeamPeopleWith(prisma, input, current => directory.listCurrent(current))
+
+/** Display only: the admitted selected team's existing bounded 30-second person cache. */
+export const listSelectedTeamPeopleForDisplay = (
+  prisma: PrismaClient, input: SelectedTeamPeopleInput, directory: UoaIdentityDirectory,
+) => listSelectedTeamPeopleWith(prisma, input, current => directory.list(current))

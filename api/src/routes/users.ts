@@ -1,6 +1,6 @@
-import type { ShellRead } from './shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
-import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { listSelectedTeamPeopleForDisplay } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
@@ -40,7 +40,7 @@ import {
 } from '../services/local-organization-membership.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
-import { sendMemberManagementError } from './member-management-errors.js'
+import { memberManagementFailureOf, sendMemberManagementError } from './member-management-errors.js'
 import type { RouteDeps } from './types.js'
 
 export const registerUserRoutes = (
@@ -66,57 +66,22 @@ export const registerUserRoutes = (
    * deactivation timestamp and narrows `channelIds` to channels the viewer
    * shares.
    */
-  const readUsers: ShellRead = async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
+  const readUsers: ShellRead = async ({ actor: actorContext }) => {
+    try {
+      const users = await listSelectedTeamPeopleForDisplay(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant), identity: actorContext.actionContext.uoaIdentity }, identityDirectory)
+      return UserRecordSchema.array().parse(isAdminActor(actorContext)
+        ? users : toMemberDirectoryView(users, actorContext.actor.actorId))
+    } catch (error) {
+      if (error instanceof UoaIdentityMappingError) throw new ShellReadRefusal({ status: 409,
+        code: 'UOA_IDENTITY_MAPPING_REQUIRED', message: 'This organisation has legacy people without a stable UnlikeOtherAI subject. '
+          + 'Run the identity migration audit before using this directory.' })
+      const failure = memberManagementFailureOf(error, 'organization')
+      if (failure) throw new ShellReadRefusal(failure)
+      throw error
     }
-
-    const isOrganizationAdmin = isAdminActor(actorContext)
-    const shapeForActor = (users: UserRecord[]): UserRecord[] =>
-      isOrganizationAdmin ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
-
-    const organizationId = actorContext.tenant.organizationId
-    const organization = await prisma.organization.findUnique({
-      where: { id: organizationId },
-      select: { externalOrgId: true },
-    })
-    if (organization?.externalOrgId) {
-      const identity = actorContext.actionContext.uoaIdentity
-      if (!identity) {
-        sendApiError(
-          reply,
-          403,
-          'UOA_SESSION_REQUIRED',
-          'UnlikeOtherAI could not verify your session. Sign in again and select this team.',
-        )
-        return reply
-      }
-      try {
-        const users = await listSelectedTeamPeople(prisma,{organizationId,
-          teamId:selectedTeamIdOf(actorContext.tenant),identity},identityDirectory)
-        return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
-      } catch (error) {
-        if (error instanceof UoaIdentityMappingError) {
-          request.log.error({ err: error, organizationId }, 'uoa identity mapping incomplete')
-          sendApiError(
-            reply,
-            409,
-            'UOA_IDENTITY_MAPPING_REQUIRED',
-            'This organisation has legacy people without a stable UnlikeOtherAI subject. '
-              + 'Run the identity migration audit before using this directory.',
-          )
-          return reply
-        }
-        if (sendMemberManagementError(request, reply, error, 'organization')) return reply
-        throw error
-      }
-    }
-
-    const users = await listUsersForOrganization(prisma, organizationId)
-    return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
   }
-  app.get('/api/users', readUsers)
+  app.get('/api/users', shellSingleRead(deps, readUsers))
 
   app.post('/api/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

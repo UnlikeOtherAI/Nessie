@@ -1,3 +1,4 @@
+import type { ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveSelectedTeamManagement, SelectedTeamManagementError,
@@ -129,10 +130,6 @@ export const registerTeamArchiveRoutes = (app: FastifyInstance, deps: RouteDeps,
       throw error
     }
   })
-  return { readArchiveAccess: async (request: Parameters<RouteDeps['requireActorContext']>[0],
-    reply: Parameters<RouteDeps['requireActorContext']>[1]) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
-    return createApiResponse(await access(actor))
-  } }
+  const readArchiveAccess: ShellRead = async ({ actor }) => access(actor)
+  return { readArchiveAccess }
 }

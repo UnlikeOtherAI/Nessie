@@ -1,4 +1,4 @@
-import type { ShellRead } from './shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { PushSurface } from '@nessie/schemas'
 import {
@@ -34,14 +34,12 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps) =>
 
   // Org-wide live state + active custom status, polled by the admin to badge
   // every human avatar.
-  const readPresence: ShellRead = async (request, reply) => {
-    const actor = actorFromRequest(request, reply)
-    if (!actor) return reply
+  const readPresence: ShellRead = async ({ actor: actor }) => {
 
-    const users = await listOrganizationPresence(prisma, actor.organizationId)
-    return createApiResponse(PresenceListResponseSchema.parse({ users }))
+    const users = await listOrganizationPresence(prisma, actor.tenant.organizationId)
+    return PresenceListResponseSchema.parse({ users })
   }
-  app.get('/api/presence', readPresence)
+  app.get('/api/presence', shellSingleRead(deps, readPresence))
 
   // Manual override for the signed-in user (`null` reverts to auto-detection).
   app.put('/api/presence/me', async (request, reply) => {

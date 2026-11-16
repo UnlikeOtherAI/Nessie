@@ -1,4 +1,4 @@
-import type { ShellRead } from '../shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from '../shell-operation.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
@@ -89,17 +89,14 @@ export const registerIntegrationProductRoutes = (
     { teamId, available: Boolean(deps.deepCrmMcpIdentity) },
   )
 
-  const readProducts: ShellRead = async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireUserActor(actorContext, reply)) return reply
+  const readProducts: ShellRead = async ({ actor: actorContext, log, requestId }) => {
 
     try {
-      await automaticallyConnectDeepCrm(deps, actorContext, request.id, {
+      await automaticallyConnectDeepCrm(deps, actorContext, requestId, {
         ...deepCrmConnectCalls, ...(deepCrmProbe ? { readTools: deepCrmProbe } : {}),
       })
     } catch (error) {
-      request.log.warn({ err: error }, 'Automatic DeepCRM connection will retry on the next read')
+      log.warn({ err: error }, 'Automatic DeepCRM connection will retry on the next read')
     }
 
     const products = await listIntegratedProducts(prisma, {
@@ -108,11 +105,11 @@ export const registerIntegrationProductRoutes = (
       userId: actorContext.actor.actorId,
     })
 
-    return createApiResponse(IntegratedProductResponseSchema.array().parse(
+    return IntegratedProductResponseSchema.array(.parse(
       await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
-    ))
+    )
   }
-  app.get('/api/integrations/products', readProducts)
+  app.get('/api/integrations/products', shellSingleRead(deps, readProducts))
 
   app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

@@ -15,7 +15,7 @@ export const registerBillingOrganisationRoutes = (
   app: FastifyInstance, deps: RouteDeps, upstream: UoaBillingClientDeps = {},
 ) => {
   const readOverview = async (actor: Parameters<typeof getUoaBillingAccess>[1],
-    query: ReturnType<typeof StatementQuerySchema.parse>, request: Parameters<import('./shell-read.js').ShellRead>[0]) => {
+    query: ReturnType<typeof StatementQuerySchema.parse>, read: Pick<import('./shell-operation.js').ShellReadContext, 'log'>) => {
       const presentation = { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }
       const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
       if (!admission.capabilities.can_manage_billing || !admission.capabilities.can_view_billing) {
@@ -23,14 +23,14 @@ export const registerBillingOrganisationRoutes = (
       }
       let generation: bigint | undefined
       try { generation = await reserveUoaBillingAttentionGeneration(deps.prisma, actor) }
-      catch { request.log.warn('Organisation billing notification ordering unavailable') }
+      catch { read.log.warn('Organisation billing notification ordering unavailable') }
       const source = await getUoaBillingOrganisationOverview(deps.prisma, actor, query.month,
         presentation)
       if (source.sections.attention?.state === 'confirmed' && generation !== undefined) {
         try {
           await reconcileUoaBillingAttentionAlerts(deps.prisma, actor, source.sections.attention.data,
             generation, source.financial_scope)
-        } catch { request.log.warn('Organisation billing notifications could not be reconciled') }
+        } catch { read.log.warn('Organisation billing notifications could not be reconciled') }
       }
       return source
   }
@@ -68,15 +68,17 @@ export const registerBillingOrganisationRoutes = (
     if (!query) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await readOverview(actor, query, request))
+      return createApiResponse(await readOverview(actor, query, { log: request.log }))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
       throw error
     }
   })
-  return { refreshBillingAttention: async (request: Parameters<import('./shell-read.js').ShellRead>[0],
-    actor: Parameters<typeof getUoaBillingAccess>[1]) => readOverview(actor, StatementQuerySchema.parse(request.query ?? {}), request) }
+  return { refreshBillingAttention: async (read: import('./shell-operation.js').ShellReadContext) => {
+    await readOverview(read.actor, StatementQuerySchema.parse(read.input ?? {}), read)
+    return { ok: true }
+  } }
 }
 
 export const readBillingAccess = (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>,

@@ -1,4 +1,4 @@
-import type { ShellRead } from './shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
@@ -55,8 +55,8 @@ export const registerAlertRoutes = (
   // visibility authority and the announcement teams), then backfill any
   // announcement row the reader is still missing — usually none, with no write.
   const admitBellReader = async (
-    actorContext: AuthorizedActionContext, reply: FastifyReply,
-  ): Promise<AlertReader | null> => {
+    actorContext: AuthorizedActionContext,
+  ): Promise<AlertReader> => {
     let reader: AlertReader
     try {
       reader = await admitAlertReader(prisma, actorContext, {
@@ -66,8 +66,7 @@ export const registerAlertRoutes = (
       })
     } catch (error) {
       if (error instanceof AlertReaderMembershipUnavailableError) {
-        sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
-        return null
+        throw new ShellReadRefusal({ status: 503, code: 'MEMBERSHIP_UNAVAILABLE', message: 'Membership could not be verified' })
       }
       throw error
     }
@@ -87,7 +86,7 @@ export const registerAlertRoutes = (
     const query = parseInput(ListAlertsQuerySchema, request.query, reply)
     if (!query) return reply
 
-    const reader = await admitBellReader(actorContext, reply)
+    const reader = await admitBellReader(actorContext)
     if (!reader) return reply
     const result = await listUserAlerts(prisma, {
       sourceActor: actorContext,
@@ -111,11 +110,8 @@ export const registerAlertRoutes = (
     return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
-  const readSummary: ShellRead = async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const reader = await admitBellReader(actorContext, reply)
-    if (!reader) return reply
+  const readSummary: ShellRead = async ({ actor: actorContext }) => {
+    const reader = await admitBellReader(actorContext)
     const summary = await getAttentionSummary(prisma, {
       sourceActor: actorContext,
       reader,
@@ -123,9 +119,9 @@ export const registerAlertRoutes = (
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
-    return createApiResponse(AttentionSummarySchema.parse(summary))
+    return AttentionSummarySchema.parse(summary)
   }
-  app.get('/api/alerts/summary', readSummary)
+  app.get('/api/alerts/summary', shellSingleRead(deps, readSummary))
 
   app.post('/api/alerts/read', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

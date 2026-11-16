@@ -1,6 +1,4 @@
-import type { FastifyRequest } from 'fastify'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { ShellRead } from './shell-read.js'
+import type { ShellRead } from './shell-operation.js'
 import { registerShellAttentionRoutes } from './shell-attention.js'
 import type { FastifyInstance } from 'fastify'
 import { registerShellDirectoryRoutes } from './shell-directory.js'
@@ -19,7 +17,7 @@ export type ShellReads = {
   readFailedWorkflowRuns: ShellRead
   readBanner: () => Promise<unknown>
   readNewsSummary: (userId: string) => Promise<unknown>
-  refreshBillingAttention: (request: FastifyRequest, actor: AuthorizedActionContext) => Promise<unknown>
+  refreshBillingAttention: ShellRead
 }
 
 export const registerShellRoutes = (app: FastifyInstance, deps: RouteDeps, reads: ShellReads): void => {

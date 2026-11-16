@@ -1,3 +1,4 @@
+import { CompositeRefusalSchema, validateCompositeOutcomes } from './composite.js'
 import { TeamDirectoryRecordSchema } from './team-directory.js'
 import { z } from 'zod'
 import { AgentMenuRecordSchema } from './saved-product-reads.js'
@@ -15,7 +16,7 @@ export const AgentIdentityRecordSchema = AgentMenuRecordSchema.extend({
 })
 export type AgentIdentityRecord = z.infer<typeof AgentIdentityRecordSchema>
 
-export const ShellDirectorySchema = z.object({
+export const ShellDirectoryMembersSchema = z.object({
   people: UserRecordSchema.array(),
   products: IntegratedProductResponseSchema.array(),
   retiredAgentIds: z.string().uuid().array(),
@@ -26,3 +27,7 @@ export const ShellDirectorySchema = z.object({
   personalAssistant: PersonalAssistantStateResponseSchema.nullable(),
   agentIdentities: AgentIdentityRecordSchema.array(),
 })
+
+export const ShellDirectorySchema = ShellDirectoryMembersSchema.partial().extend({
+  refusals: z.record(CompositeRefusalSchema),
+}).superRefine((value, context) => validateCompositeOutcomes(value, Object.keys(ShellDirectoryMembersSchema.shape), context))

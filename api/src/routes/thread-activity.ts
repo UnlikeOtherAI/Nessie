@@ -1,4 +1,4 @@
-import type { ShellRead } from './shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -8,12 +8,8 @@ import { listThreadActivity, ThreadActivityReadChangedError } from '../services/
 import type { RouteDeps } from './types.js'
 
 export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  const readThreadActivity: ShellRead = async (request, reply) => {
-    const actorContext = deps.requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!deps.requireUserActor(actorContext, reply)) return reply
-    const query = parseInput(ListThreadActivityQuerySchema, request.query ?? {}, reply)
-    if (!query) return reply
+  const readThreadActivity: ShellRead = async ({ actor: actorContext, input }) => {
+    const query = ListThreadActivityQuerySchema.parse(input ?? {})
     const { unread, ...pagination } = query
     try {
       const result = await listThreadActivity(deps.prisma, {
@@ -26,16 +22,16 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
         ...pagination,
         unreadOnly: unread === 'true' || unread === '1',
       })
-      return createApiResponse(ThreadActivityResponseSchema.parse({
+      return ThreadActivityResponseSchema.parse({
         ...result.data,
         hasMore: result.meta.hasMore,
         nextCursor: result.meta.nextCursor ?? undefined,
-      }), result.meta)
+      })
     } catch (error) {
-      if (error instanceof ThreadActivityReadChangedError) return sendApiError(reply, 409, 'CONFLICT', 'Conflict')
+      if (error instanceof ThreadActivityReadChangedError) throw new ShellReadRefusal({ status: 409, code: 'CONFLICT', message: 'Conflict' })
       throw error
     }
   }
-  app.get('/api/threads/activity', readThreadActivity)
+  app.get('/api/threads/activity', shellSingleRead(deps, readThreadActivity))
   return { readThreadActivity }
 }

@@ -1,4 +1,4 @@
-import type { ShellRead } from './shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -12,14 +12,12 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps) 
   const { prisma, requireActorContext } = deps
   // Identity-only tombstones keep historical references named without making
   // retired agents selectable or exposing another team's private agents.
-  const readRetiredAgentIds: ShellRead = async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
+  const readRetiredAgentIds: ShellRead = async ({ actor: actor }) => {
     const scope = await prepareAgentEntitlementScope(prisma, {
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       userId: actor.actor.actorId, sourceActor: actor, includeUnbound: isAdminActor(actor),
     })
-    if (!scope) return sendApiError(reply, 403, 'FORBIDDEN', 'Your team access is not active.')
+    if (!scope) throw new ShellReadRefusal({ status: 403, code: 'FORBIDDEN', message: 'Your team access is not active.' })
     const rows = await prisma.agent.findMany({ where: {
       organizationId: scope.organizationId, teamId: scope.teamId, deletedAt: { not: null },
       OR: [{ ownerUserId: scope.userId }, { visibility: 'team', ...(scope.includeUnbound ? {} : { OR: [
@@ -27,9 +25,9 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps) 
         { conversationThreads: { some: { channel: agentActivityChannelWhere(scope) } } },
       ] }) }],
     }, select: { id: true } })
-    return createApiResponse(rows.map(row => row.id))
+    return rows.map(row => row.id)
   }
-  app.get('/api/agents/retired-identities', readRetiredAgentIds)
+  app.get('/api/agents/retired-identities', shellSingleRead(deps, readRetiredAgentIds))
   // The detail page needs one record. Reading the entire entitled catalogue
   // made a phone wait for every agent's bindings, latest run and message before
   // it could show the selected agent, and one failed list read blanked the page.

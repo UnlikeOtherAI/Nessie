@@ -1,4 +1,4 @@
-import type { ShellRead } from './shell-read.js'
+import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { UnreadDirectMessagesResponseSchema } from '@nessie/schemas'
@@ -8,10 +8,7 @@ import { listUnreadDirectMessages } from '../services/unread-direct-messages.js'
 import type { RouteDeps } from './types.js'
 
 export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: RouteDeps) => {
-  const readUnreadDirectMessages: ShellRead = async (request, reply) => {
-    const actorContext = deps.requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!deps.requireUserActor(actorContext, reply)) return reply
+  const readUnreadDirectMessages: ShellRead = async ({ actor: actorContext }) => {
 
     const items = await listUnreadDirectMessages(deps.prisma, {
       organizationId: actorContext.tenant.organizationId,
@@ -20,8 +17,8 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })
-    return createApiResponse(UnreadDirectMessagesResponseSchema.parse({ items }))
+    return UnreadDirectMessagesResponseSchema.parse({ items })
   }
-  app.get('/api/direct-messages/unread', readUnreadDirectMessages)
+  app.get('/api/direct-messages/unread', shellSingleRead(deps, readUnreadDirectMessages))
   return { readUnreadDirectMessages }
 }

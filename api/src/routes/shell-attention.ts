@@ -1,17 +1,20 @@
 import type { FastifyInstance } from 'fastify'
-import { BillingAccessSchema, MeResponseSchema, isAdminActor } from '@nessie/schemas'
-import { createApiResponse, sendApiError } from '../lib/api.js'
-import { buildMeResponse } from '../services/auth.js'
-import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
-import { visitorCountry } from '../services/visitor-country.js'
-import { readShellMember } from './shell-read.js'
+import { BillingAccessSchema, isAdminActor } from '@nessie/schemas'
+import { z } from 'zod'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { BILLING_ACCESS_REFUSAL } from '../lib/billing-access-hook.js'
+import { readAuthMe } from './auth-me.js'
+import { readBillingAccess } from './billing-organisation.js'
+import { readShellComposite } from './shell-composite.js'
+import { shellReadContext, ShellReadRefusal } from './shell-operation.js'
 import type { ShellReads } from './shell.js'
 import type { RouteDeps } from './types.js'
 
-/** One admitted request; the single routes remain the live-event refresh owners. */
+export const ShellAttentionQuerySchema = z.object({
+  activityLimit: z.coerce.number().int().min(1).max(200).default(20),
+})
+
 export const registerShellAttentionRoutes = (app: FastifyInstance, deps: RouteDeps, reads: ShellReads): void => {
-  // Like boot, billing recovery must remain reachable while access is held.
-  // Public here bypasses the automatic gate, never authentication/admission.
   app.get('/api/shell/attention', { config: { public: true, sessionAuthority: 'selected-team' } }, async (request, reply) => {
     const state = await deps.authenticateRequest(request, reply)
     if (!state) return reply
@@ -20,35 +23,34 @@ export const registerShellAttentionRoutes = (app: FastifyInstance, deps: RouteDe
     }
     const actor = state.actorContext
     if (!deps.requireUserActor(actor, reply)) return reply
+    const query = parseInput(ShellAttentionQuerySchema, request.query, reply)
+    if (!query) return reply
     reply.header('Cache-Control', 'private, no-store')
-    const [me, billingAccess, detectedCountry] = await Promise.all([
-      buildMeResponse(deps.prisma, state.user, state.claims, deps.config,
-        { assuranceResolver: deps.uoaAssuranceResolver, admittedActor: actor }),
-      actor.actionContext.uoaIdentity
-        ? getUoaBillingAccess(deps.prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
-        : Promise.resolve(null),
-      visitorCountry(request.ip),
-    ])
-    const session = { sessionMe: MeResponseSchema.parse({ ...me, detectedCountry }),
-      billingAccess: billingAccess === null ? null : BillingAccessSchema.parse(billingAccess) }
-    if (billingAccess?.access.allowed === false) return createApiResponse(session)
-
-    // This is the same authoritative overview reconciliation the shell used
-    // to poll invisibly. Its failure must not take down unrelated badges.
-    if (actor.actionContext.uoaIdentity && isAdminActor(actor)) {
-      try { await reads.refreshBillingAttention(request, actor) }
-      catch { request.log.warn('Organisation billing notifications could not be refreshed') }
+    const read = shellReadContext(actor, request, {})
+    const session = await readShellComposite(request, {
+      sessionMe: () => readAuthMe(deps, { actor, authenticatedState: state, uoaReadScope: read.uoaReadScope, ip: request.ip }),
+      billingAccess: () => actor.actionContext.uoaIdentity ? readBillingAccess(deps, read) : Promise.resolve(null),
+    }, { sessionMe: '/api/auth/me', billingAccess: '/api/billing/access' })
+    const billing = BillingAccessSchema.safeParse('billingAccess' in session ? session.billingAccess : undefined)
+    const held = billing.success && !billing.data.access.allowed
+    const guarded = (operation: () => Promise<unknown>) => async () => {
+      if (held) throw new ShellReadRefusal(BILLING_ACCESS_REFUSAL)
+      return operation()
     }
-    const members: Record<string, unknown> = { ...session }
-    for (const [name, read] of Object.entries({
-      summary: reads.readSummary, unreadDirectMessages: reads.readUnreadDirectMessages,
-      threadActivity: reads.readThreadActivity, presence: reads.readPresence,
-      archiveAccess: reads.readArchiveAccess, failedWorkflowRuns: reads.readFailedWorkflowRuns,
-    })) {
-      members[name] = await readShellMember(read, request, reply)
-      if (reply.sent) return reply
-    }
-    const [banner, news] = await Promise.all([reads.readBanner(), reads.readNewsSummary(actor.actor.actorId)])
-    return createApiResponse({ ...members, banner, news })
+    // Same source reconciliation as the former invisible billing poll.
+    const content = await readShellComposite(request, {
+      billingAttention: guarded(async () => actor.actionContext.uoaIdentity && isAdminActor(actor)
+        ? reads.refreshBillingAttention(read) : { ok: true }),
+      summary: guarded(() => reads.readSummary(read)),
+      unreadDirectMessages: guarded(() => reads.readUnreadDirectMessages(read)),
+      threadActivity: guarded(() => reads.readThreadActivity({ ...read, input: { limit: query.activityLimit } })),
+      presence: guarded(() => reads.readPresence(read)), archiveAccess: guarded(() => reads.readArchiveAccess(read)),
+      failedWorkflowRuns: guarded(() => reads.readFailedWorkflowRuns(read)),
+      banner: guarded(() => reads.readBanner()), news: guarded(() => reads.readNewsSummary(actor.actor.actorId)),
+    }, { summary: '/api/alerts/summary', unreadDirectMessages: '/api/direct-messages/unread',
+      threadActivity: '/api/threads/activity', presence: '/api/presence', archiveAccess: '/api/teams/:teamId/archive/access',
+      failedWorkflowRuns: '/api/workflow-runs', banner: '/api/announcements/banner', news: '/api/news/summary',
+      billingAttention: '/api/billing/overview' })
+    return createApiResponse({ ...session, ...content, refusals: { ...session.refusals, ...content.refusals } })
   })
 }
