@@ -347,7 +347,8 @@ publishing team.
   and a link to each control: added to a project's channel; a role on a
   Clients channel; research granted; client records granted; the skill
   published (shown to platform superusers when it is still a draft).
-- A paired-agent MCP tool mirrors the hire.
+- Hiring is a person's act in the admin. No paired-agent scope covers
+  creating an agent, so there is no MCP tool for it.
 - Use neutral keys (`recruits.*`). The hiring wording on
   `t3/hire-me-head-of-hr` is adopted when that branch merges.
 
