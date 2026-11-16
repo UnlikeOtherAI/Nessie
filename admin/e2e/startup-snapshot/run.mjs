@@ -13,9 +13,9 @@ import { shellBootFixture } from '../navigation/shell-boot-fixture.mjs'
 // of its requests is recorded with when it started and when it was answered,
 // and `/api/shell/boot` can be held to prove what paints before it answers.
 //
-//   first-visit   no snapshot: `/api/hosts/team` is asked while `/shell/boot` is held
+//   first-visit   no snapshot: boot holds the shell and includes the tenant check
 //   cold-return   snapshot + remembered team: the shell paints with `/shell/boot` held
-//   expired         an expired bearer and nothing saved: renewal first, no `/shell/boot`, no request with it
+//   expired         an expired bearer and nothing saved: renewal before boot, no request with the expired token
 //   expired-return  an expired bearer with its snapshot: the shell paints while the renewal is held,
 //                   the renewal is the first auth request, and nothing is sent with the expired bearer
 const TENANT = 'https://acme.nessie.test'

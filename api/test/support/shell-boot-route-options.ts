@@ -19,7 +19,7 @@ export const shellBootEndpointOptions = (): Map<string, FastifyContextConfig> =>
   registerOrganizationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
   registerBillingOrganisationRoutes(app, deps)
-  registerTenantHostRoutes(app, deps, {})
+  registerTenantHostRoutes(app, deps, {}, {})
   registerSiteAgentPilotRoutes(app, deps)
   return options
 }

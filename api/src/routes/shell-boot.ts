@@ -4,6 +4,7 @@ import { ShellBootQuerySchema, ShellBootSchema,
 import { createApiResponse, parseInput, parseOutput, sendApiError, type ApiFailure } from '../lib/api.js'
 import { apiFailureOf, unexpectedApiFailure } from '../lib/error-handler.js'
 import { reportApiResponseFailure } from '../lib/error-reporting.js'
+import { timeAdmission } from '../lib/request-timing.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { AuthenticatedRequestState } from '../services/request-admission.js'
 import type { RouteDeps } from './types.js'
@@ -94,7 +95,7 @@ export const registerShellBootRoute = (
   // automatic admission and the ordinary payment hold: no data is returned
   // without the selected-team admission below, exactly once per request.
   app.get('/api/shell/boot', { config: { public: true, sessionAuthority: 'selected-team' } }, async (request, reply) => {
-    const authenticatedState = await deps.authenticateRequest(request, reply)
+    const authenticatedState = await timeAdmission(() => deps.authenticateRequest(request, reply))
     if (!authenticatedState) return reply
     if (authenticatedState.authority !== 'selected-team') {
       return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', 'Renew your session to verify your current team access.')
