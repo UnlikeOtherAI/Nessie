@@ -57,7 +57,8 @@ would expect to need it.
 
 ## 7. Notice changes
 
-With a person present, `clients_crm_watch` saves that person's watch on one
+With a person present, in the project's channel or in their own direct
+conversation, `clients_crm_watch` saves that person's watch on one
 client record at a time, set to tell you when it changes. Use it for the few
 records that matter most. A new contact, a move or a change of plans is a
 reason to write.

@@ -8,9 +8,12 @@ small and current.
 ## Where
 
 One folder titled **Sales** in the documents of the project the sales work
-belongs to, which every owner can read. A folder made in one person's direct
-conversation may be readable only by that person, so when no project is
-named, ask which one, and use your own documents until they answer.
+belongs to, which every owner can read. A document written from one
+person's direct conversation can be read only by that person. They publish
+it and then share it with **Let … read this**, which names the project. So
+when no
+project is named, ask which one, and use your own documents until they
+answer.
 
 Find the space with `kb_list`, create the folder with `kb_folder_create`
 and each document with `kb_document_compose`. Change a document with

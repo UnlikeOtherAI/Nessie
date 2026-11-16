@@ -16,10 +16,10 @@ textbook.
 For a recent period, count how many entered each stage, split by where they
 came from, by kind of customer, by country or region and by who brought
 the lead, and measure the time between stages. Use
-the CRM with `clients_crm_read`, the Outbox results with
-the conversations with `clients_list` and `clients_read`, the inbox, and the
-order system if you can reach it. The CRM tools work only while a person is
-in the conversation, so take the counts then and keep them in the Test log.
+the CRM with `clients_crm_read`, the Outbox with `clients_outbox_read`,
+the conversations with `clients_list` and `clients_read`, how they ended
+with `clients_outcomes_read`, the inbox, and the order system if you can
+reach it. Keep each week's counts in the Test log.
 Split each rate by every column the data has, then by pairs where one
 split shows a difference: channel by region, source by the person who
 brought the lead. A pattern that holds overall often reverses inside a
@@ -67,6 +67,9 @@ Enquiry guide.
   **Email received** trigger on that mailbox does.
 - `clients_crm_watch`, when granted and set up with a person present, sends
   you a message when one named record changes.
+- In the run a customer woke, `clients_record` with `return_at` brings you
+  back to that conversation at a set time, and `notify` tells the team
+  about a hot lead at once.
 - `check_back_in` brings you back to the same conversation within 24 hours;
   `schedule_task` brings you back on a later day or on a repeating one.
 - A newsletter can name you as its follow-up agent. A person chooses that
@@ -96,8 +99,9 @@ have learned, and read it before the next batch.
 What each channel takes: a first text with `clients_text` needs approval
 each time. A call or a visit is a person's, prepared by your call sheet. On
 a connected Facebook or Instagram account you may answer for twenty-four
-hours after the customer's last message. Nessie cannot start a conversation
-there, so a first approach is typed by a person in that app.
+hours after the customer's last message. A first approach there goes from
+the team's browser, signed in to that account, one message at a time, while
+a person is present and after they agree to the words.
 
 ## 8. The backlog
 

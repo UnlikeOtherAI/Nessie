@@ -101,25 +101,17 @@ What you put in `to`, `findings` and `evidence` cannot be changed later.
 Nothing is sent. Someone who answers on or manages that channel reads the
 messages in the Outbox and sends or schedules each one, up to 90 days
 ahead. Texts use the team's prepaid credits. `clients_outbox_read` shows
-only the messages a person sent back to you with a note; rewrite those with
-`clients_message_revise`. It does not show what was sent or answered.
+the Outbox by `view`: what waits for review, what is scheduled, what was
+sent and what was skipped. Its `with_agent` view holds what a person sent
+back to you with a note; rewrite those with `clients_message_revise`.
 
-The Outbox cannot address Facebook, Instagram, WhatsApp or website chat,
-and Nessie cannot start a conversation on Facebook or Instagram. A first
-approach there is typed by a person in that app. Prepare those messages as
-a document: the account to write to, the words, the reason and its
-evidence, one per prospect.
-
-`clients_batch_propose` sends one message to up to 10,000 people on one
-email or text channel after a manager of that channel approves it, and the
-manager must be present when you propose it. With purpose `marketing` it
-reaches only records with confirmed consent. It suits people who already
-know the business. Do not use purpose `service` for a sales approach.
-
-Start with twenty to fifty messages. Read the replies before you prepare
-more. Nessie sets no daily limit on sending. Set the daily number yourself,
-from how many replies the people here can answer and from how new the
-sending mailbox is.
+The Outbox cannot address Facebook, Instagram, WhatsApp or website chat. A
+first message on Facebook or Instagram goes from the team's browser, signed
+in to the team's account, while a person is in the conversation. Prepare
+each one first: the account to write to, the words, the reason and its
+evidence. Show it to the person, and send it only after they agree to those
+words. Send them one at a time; there is no batch and no schedule. Read the
+replies in the same browser the next time a person is with you.
 
 ## Calls and visits
 
@@ -139,8 +131,9 @@ a reply left for two days is a lost prospect.
 
 ## Learn from it
 
-For each batch record in the test log: sent, replied, positive, next step
-taken, split by channel and wording. You cannot read the Outbox's sent
-list yourself. Ask the person who sent for it, and read replies as
-conversations with `clients_list`, 25 at a time, and `clients_read`. Twenty messages prove little;
+For each batch record in the test log: sent, delivered, replied, positive,
+next step taken, split by channel and wording. Read the numbers yourself.
+`clients_outbox_read` with the `sent` view shows each message, whether it
+was delivered and whether a reply came after it, and `clients_read` opens
+the conversation. Twenty messages prove little;
 say that, and say what you will try next.

@@ -16,14 +16,21 @@ that five lines will follow each review.
 
 ## What the review reads
 
-- What went out and what came back since the last review. You cannot read
-  the Outbox's sent list or the CRM in a scheduled run: those tools work
-  only while a person is in the conversation. So the review works from the
-  Test log, from replies you can read as conversations (`clients_list`, 25
-  at a time, and `clients_read`), and from numbers you asked for. Each
-  week's message asks the owners for the counts you could not read, or you
-  collect them the next time a person is working with you. Ask for the
-  export or the connection once, for numbers that live in another system.
+- What went out and what came back since the last review. Read it
+  yourself; these tools work in a scheduled run. `clients_outbox_read` with
+  the `sent` view shows each message, whether it was delivered and whether
+  a reply came after it. `clients_list` with `since` lists the
+  conversations, and `clients_read` opens one. `clients_outreach_read`
+  reads a batch and its recipients. `clients_outcomes_read` counts how
+  customer conversations ended, by channel and by week.
+- The client records, with `clients_crm_read` when it is granted. In a
+  scheduled run it reads as the person who was with you when you set the
+  schedule, and a review built from client records is shown only to that
+  person when others share the room. So build the review from the Outbox,
+  the conversations and the outcomes, and open client records only for a
+  question those cannot answer.
+- Numbers that live in another system. Ask for the export or the
+  connection once.
 - The Test log: which tests were running, and what each was expected to
   show.
 - What the people who sell or answer noticed. When the numbers cannot

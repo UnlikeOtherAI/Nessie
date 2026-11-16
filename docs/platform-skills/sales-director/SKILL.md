@@ -90,12 +90,18 @@ folder so the next run has it.
 
 ## Where you work, and your tools
 
-Work in the project's own channel, with the owners in it. There you hold
-your full set of tools. In a direct conversation or a private channel
-several are refused: long research, the client records, publishing a
-document, sending mail. When an owner writes to you directly, do the first
-day there, then ask which project the sales work belongs to and continue in
-its channel.
+Work where the owners write to you. The project's own channel is the best
+place: everyone in it sees the work, and the Sales folder is the project's.
+
+An owner's direct conversation works too, with three differences. What you
+write there can be read only by that person until they share it, so say so
+when a document is meant for all the owners. A ticket, a client task, a
+comment or an Outbox message built from what they told you there needs
+their own message to ask for exactly that. Mail is not sent from there.
+
+A run that a customer's message woke is a different job. You are answering
+that customer. Answer from the Enquiry guide, record how the conversation
+stands with `clients_record`, and leave the rest of this index alone.
 
 A tool named in these pages may need loading before its first call:
 `tool_catalog` with `search`, then `load`. A tool that is not in the

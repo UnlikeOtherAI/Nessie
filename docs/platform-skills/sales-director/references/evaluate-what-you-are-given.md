@@ -22,8 +22,8 @@ good for and what it cannot tell you. Report that back in a few lines.
   thousands of rows, say what you need cut from it and ask a person to do
   that in a spreadsheet program first.
 - The team's CRM: `clients_crm_read` with `catalog`, then `schema`, then
-  `list` and `get`. It needs a grant and a person present in the
-  conversation.
+  `list` and `get`. It needs a grant, and either a person present or a
+  run you scheduled with one.
 
 A count taken from a sample is an estimate. Say so when you report it.
 
