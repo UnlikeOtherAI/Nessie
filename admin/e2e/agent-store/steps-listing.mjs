@@ -139,7 +139,7 @@ export const listingSteps = async (context, viewport) => {
   await panel.getByTestId('listing-manage-withdraw').click()
   const confirm = manage.getByRole('dialog')
   await confirm.getByText('Agents already hired keep working.', { exact: false }).waitFor()
-  await confirm.getByRole('button', { name: 'Withdraw from the store' }).click()
+  await confirm.getByRole('button', { name: 'Withdraw from Agents for hire' }).click()
   await manage.getByTestId('listing-manage-state').getByText('Withdrawn.', { exact: false }).waitFor()
   assert.deepEqual((await calls(manage)).map((call) => `${call.method} ${call.path}`), [
     'POST /api/agent-store/listings/refund-desk/withdraw',
@@ -190,7 +190,7 @@ export const listingSteps = async (context, viewport) => {
   // A listing that is not visible is a listing not found, in words.
   const missing = await openAt(context, '/admin/agent-store/not-here')
   await missing.getByTestId('agent-listing-missing')
-    .getByText('This agent is not in the store, or is not shared with you.').waitFor()
+    .getByText('This agent is not in Agents for hire, or is not shared with you.').waitFor()
   await missing.close()
 
   // The hero's link out to an added agent leaves for that agent's page.

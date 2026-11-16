@@ -58,7 +58,7 @@ export const doorwaySteps = async (context, viewport) => {
 
   // Its listing is gone: the line says so and is no link.
   const gone = await openAt(context, AT, { origin: 'gone' })
-  await gone.getByTestId('agent-store-origin').getByText('Its listing is no longer in the store.').waitFor()
+  await gone.getByTestId('agent-store-origin').getByText('Its listing is no longer in Agents for hire.').waitFor()
   assert.equal(await gone.getByTestId('agent-store-origin').getByRole('link', { name: 'Refund Desk' }).count(), 0)
   assert.equal(await gone.getByTestId('agent-store-origin-newer').count(), 0)
   await gone.close()
