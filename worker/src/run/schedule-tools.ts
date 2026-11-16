@@ -68,7 +68,7 @@ const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targ
  * act for (`stampCarriedAuthority`). An unattended run never approves work.
  */
 const approvedByLiveCreator = (context: BuiltinToolRuntimeContext, userId: string | null): userId is string =>
-  Boolean(userId) && context.run.interactive && context.consumedSources?.requester()?.userId === userId
+  Boolean(userId) && context.run.interactive === true && context.consumedSources?.requester()?.userId === userId
 
 /**
  * Translate the tool's friendly schedule object into an AgentTrigger type +
