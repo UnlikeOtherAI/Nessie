@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "People shows your team, without an Organisation or team drop-down",
+  "changes": [
+    "Admin › People opens on the people in the team you are working in: active members, pending invitations, inactive members and automatic team access. The Scope drop-down is gone; to see another team's people, switch to that team.",
+    "Organisation administrators get one more tab, Everyone in the organisation, with the whole roster, its invitations and inactive members. Organisation roles, a person's teams and handing over ownership are there.",
+    "Automatic team access is one tab. Organisation administrators manage the organisation's rules on it; a team's administrator switches rules on or off for the team.",
+    "Links from the Overview and from alerts open the right tab of the one page. A team's page links to People only for the team you are working in."
+  ]
+}
