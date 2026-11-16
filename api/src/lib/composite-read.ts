@@ -36,6 +36,8 @@ export const compositeFailureOf = (request: FastifyRequest, error: CompositeRead
   catch (failure) { return unexpectedApiFailure(request, failure) }
 }
 
-export const reportCompositeMemberFailure = (request: FastifyRequest, path: string, failure: CompositeRefusal): void => {
+export const reportCompositeMemberFailure = (
+  request: FastifyRequest, path: string, failure: CompositeRefusal,
+): void => {
   reportApiResponseFailure(request, failure.status, path)
 }
