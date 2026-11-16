@@ -248,6 +248,7 @@ export const TOOL_CATEGORIES = [
     discoveryBrief: 'Create and track explicitly requested goals; configure owned agents and channel bindings, assign specialists, or use temporary workers. Protected design and grants require the Head of HR handoff.',
     operatingGuide: [
       'Inspect the existing agent and its ownership before changing it. Reuse an agent where appropriate rather than creating a duplicate.',
+      'To hire a ready-made agent, search the Agent Store with agent_store_search, read a candidate with agent_store_read, and hire it with agent_store_hire only on the person’s say-so, after settling whether it works just for them or for the whole team. An empty search for one phrase is not proof that nobody fits.',
       'For a proposed operating setup, the Head of HR can load agent_design_discover to inspect the requester’s entitled projects, boards, ticket counts, external board sources and personal board connections. A failed read means unknown; discovery creates no agents, grants, imports or triggers.',
       'Before applying a reviewed proposal, inspect the relevant connected systems and recheck access. Distinguish native board adapters from general app connectors and stored webhook configuration from proven event delivery.',
       'Agent design and protected tool grants use the Head of HR handoff. Discoverability does not give the Personal Assistant direct Head of HR verb authority.',
