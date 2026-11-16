@@ -4,6 +4,8 @@
   "changes": [
     "Adding an already-connected team follows the existing computer and keeps its permissions. It no longer appears as a cancelled connection in the browser, and it leaves no second, disconnected copy of the computer in the Computers list.",
     "Nessie Computer remembers cancellation during a connection failure and finishes it automatically after reconnecting. A cancelled or expired attempt that never connected no longer stays in the Computers list, and a disconnected team's old record no longer prevents another team from connecting.",
-    "The setup guide explains connection recovery and automatic detection of Claude Code and Codex installed through npm on Windows."
+    "The setup guide explains connection recovery and automatic detection of Claude Code and Codex installed through npm on Windows.",
+    "The Add a computer steps are joined by a line, so they read as one sequence from Install to Share.",
+    "Nessie Computer 1.1.13 starts Claude Code and Codex sessions on slow connections, and starts Codex on Windows when it is installed behind a one-line forwarder."
   ]
 }
