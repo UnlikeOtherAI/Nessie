@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { unreadDirectMessageRefresh } from './unread-direct-message-refresh'
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
@@ -102,6 +103,7 @@ const parseThreadReadEvent = (
 }
 
 export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean } = {}) => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   const query = useInfiniteQuery<ThreadActivityResponse>({
     queryKey: threadKeys.activity(unreadOnly),
@@ -117,7 +119,8 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
     // SSE provides immediacy; the modest refresh also reconciles a channel
     // membership change without relying on a permanent browser connection.
-    refetchInterval: 15_000,
+    enabled: policy.attentionEnabled,
+    refetchInterval: policy.attentionPolling ? 15_000 : false,
   })
   const firstPage = query.data?.pages[0]
   return {

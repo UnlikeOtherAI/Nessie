@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
@@ -100,11 +101,13 @@ export const useAlerts = (options?: { enabled?: boolean; limit?: number; unreadO
 }
 
 export const useAttentionSummary = () => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   return useQuery<AttentionSummary>({
     queryKey: alertKeys.summary,
     queryFn: () => apiClient.get('/api/alerts/summary'),
-    refetchInterval: ATTENTION_REFRESH_MS,
+    enabled: policy.attentionEnabled,
+    refetchInterval: policy.attentionPolling ? ATTENTION_REFRESH_MS : false,
   })
 }
 

@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -36,6 +37,7 @@ const useIntegrationQueryScope = (): IntegrationQueryScope | null => {
 }
 
 export const useIntegratedProducts = () => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
   const scope = useIntegrationQueryScope()
 
@@ -44,7 +46,7 @@ export const useIntegratedProducts = () => {
       ? integratedProductsKey(scope)
       : [...integratedProductsKeyPrefix, 'signed-out'],
     queryFn: () => apiClient.get('/api/integrations/products'),
-    enabled: scope !== null,
+    enabled: scope !== null && policy.directoryEnabled,
   })
 }
 

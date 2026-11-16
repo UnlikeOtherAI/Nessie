@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { ShellDirectoryBootstrap } from './admin-shell/ShellDirectoryBootstrap'
 import { useBillingAccess } from '../facades/billing/access'
 import { BillingAccessHold, BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
@@ -101,6 +102,7 @@ export type { ShellActions } from './admin-shell/types';
 // model and Back destinations so the three cannot drift.
 
 export const AdminShellLayout = () => {
+  const sessionClient = useQueryClient();
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
   const location = useLocation();
@@ -139,7 +141,7 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <ShellDirectoryBootstrap>
+          <ShellDirectoryBootstrap sessionClient={sessionClient}>
             <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
           </ShellDirectoryBootstrap>
         </AdminContentFrameProvider>

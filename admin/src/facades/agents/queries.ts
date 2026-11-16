@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { z } from 'zod'
 import { useCallback, useMemo } from 'react'
 import { ApiClientError } from '@nessie/client-core'
@@ -508,11 +509,12 @@ export const useAgentList = (search = '') => usePagedList<AgentRecord>({
 
 /** Tombstones are identity-only and never enter an agent picker. */
 export const useRetiredAgentIds = () => {
+  const policy = useShellReadPolicy()
   const api = useApiClient()
   const content = useTeamContentContext()
   return useQuery<string[]>({
     queryKey: agentKeys.retired(content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => api.get('/api/agents/retired-identities', z.string().uuid().array())),
-    enabled: content.key !== null,
+    enabled: content.key !== null && policy.directoryEnabled,
   })
 }

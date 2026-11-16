@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 
@@ -35,9 +36,11 @@ const removeFavorite = (
   (favorites ?? []).filter((favorite) => !sameFavorite(favorite, target))
 
 export const useFavorites = () => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
 
   return useQuery<FavoriteRecord[]>({
+    enabled: policy.directoryEnabled,
     queryKey: favoriteKeys.all,
     queryFn: () => apiClient.get('/api/favorites'),
     staleTime: Infinity,

@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { ApiClientError } from '@nessie/client-core'
 import { useMemo } from 'react'
 import { useEventStream } from '../realtime/event-stream'
@@ -9,6 +10,7 @@ import { agentKeys } from './keys'
 
 /** Name/picture readers must never mount the full agent catalogue. */
 export const useAgentIdentities = (enabled = true) => {
+  const policy = useShellReadPolicy()
   const api = useApiClient()
   return useQuery<AgentIdentityRecord[]>({
     queryKey: agentKeys.identities,
@@ -20,7 +22,7 @@ export const useAgentIdentities = (enabled = true) => {
         return api.get('/api/agents?scope=all', AgentIdentityRecordSchema.array())
       }
     },
-    enabled,
+    enabled: enabled && policy.directoryEnabled,
   })
 }
 

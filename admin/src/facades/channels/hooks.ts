@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
@@ -17,10 +18,11 @@ import { upsertChannel } from './channel-cache'
 import { refreshDirectoryRecord } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
 
   return useQuery<ChannelRecord[]>({
-    enabled,
+    enabled: enabled && policy.directoryEnabled,
     queryKey: channelKeys.all,
     queryFn: () => apiClient.get('/api/channels', ChannelRecordSchema.array()),
     staleTime: 60_000,

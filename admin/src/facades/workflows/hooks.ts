@@ -1,3 +1,4 @@
+import { useShellReadPolicy } from '../realtime/shell-read-policy'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { MAX_PAGE_LIMIT } from '@nessie/schemas'
@@ -125,12 +126,13 @@ export const useWorkflowInstallations = (enabled = true, channelId?: string) => 
 
 // W29: cross-installation "what failed" feed for the triage surface.
 export const useFailedWorkflowRuns = (enabled = true) => {
+  const policy = useShellReadPolicy()
   const apiClient = useApiClient()
 
   return useQuery<WorkflowRunRecord[]>({
     queryKey: workflowKeys.failedRuns,
     queryFn: () => apiClient.get('/api/workflow-runs?status=failed'),
-    enabled,
+    enabled: enabled && policy.attentionEnabled,
   })
 }
 
