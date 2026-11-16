@@ -856,6 +856,7 @@
       "cancelRecording": "Cancel voice recording",
       "transcribing": "Transcribing voice recording",
       "recordingSeconds": "Recording voice, {{count}} seconds",
+      "recordingMinutes": "Recording voice, {{minutes}} min {{seconds}} s",
       "stopTranscribe": "Stop and transcribe voice recording",
       "recordMessage": "Record voice message",
       "showAllTurns_one": "Show all {{count}} turns",

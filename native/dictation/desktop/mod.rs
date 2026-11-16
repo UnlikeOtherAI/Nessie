@@ -1,10 +1,10 @@
 //! Shared native desktop controller, used by Nessie and the account-free app.
-use base64::{engine::general_purpose::STANDARD, Engine};
-use nessie_dictation::{capture::Capture, insertion::Target, Dictation};
+use nessie_dictation::{insertion::Target, Dictation, DICTATION_SECONDS};
 use serde_json::{json, Value};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 mod delivery;
+mod dictate;
 mod monitor;
 mod notes;
 mod sharing;
@@ -18,7 +18,7 @@ pub struct NativeDictation {
     note: Mutex<Option<notes::Session>>,
     note_processing: Mutex<bool>,
     shortcut_suspended: Mutex<bool>,
-    capture: Mutex<Option<(Capture, Target, std::time::Instant)>>,
+    capture: Mutex<Option<(dictate::Recording, Target, std::time::Instant)>>,
     shortcut: Mutex<Option<String>>,
     shortcut_error: Mutex<bool>,
     processing: Mutex<bool>,
@@ -135,7 +135,7 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
     // a newer recording or accidentally start one after a concurrent stop.
     if expired_only
         && !capture.as_ref().is_some_and(|(recording, _, started)| {
-            recording.finished() || started.elapsed().as_secs() >= 55
+            recording.finished() || started.elapsed().as_secs() >= DICTATION_SECONDS
         })
     {
         return Ok(json!({}));
@@ -146,9 +146,8 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
         drop(processing);
         let _ = app.emit("dictation-updated", ());
         let outcome = (|| {
-            let pcm = recording.finish()?;
             let model = state.model(app)?;
-            let text = model.transcribe_queued(&STANDARD.encode(pcm))?;
+            let text = recording.finish(&model)?;
             // Preserve recovery even when the intended target changed or the OS
             // refuses synthesized input. An event receipt is not insertion proof.
             let sent = delivery::paste(target, &text)?;
@@ -165,7 +164,7 @@ fn toggle(app: &AppHandle, expired_only: bool) -> Result<Value, String> {
             return Err("not_ready".into());
         }
         let target = Target::capture();
-        *capture = Some((Capture::start()?, target, std::time::Instant::now()));
+        *capture = Some((dictate::Recording::start(model)?, target, std::time::Instant::now()));
         if let Err(reason) = window::show_bar(app) {
             capture.take();
             return Err(reason);

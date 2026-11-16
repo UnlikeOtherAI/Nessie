@@ -18,6 +18,9 @@ export const installDictationFixture = () => {
   let openAttempts = 0
   let session = 0
   let activeSession: string | null = null
+  let segments = 0
+  let cloudRequests = 0
+  const mark = (name: string, value: string | number) => { document.documentElement.dataset[name] = String(value) }
   const fetchOriginal = window.fetch.bind(window)
   window.fetch = (input, init) => {
     if (String(input).includes('/api/voice/capability')) {
@@ -25,10 +28,27 @@ export const installDictationFixture = () => {
         headers: { 'Content-Type': 'application/json' },
       }))
     }
+    if (String(input).includes('/api/voice/transcriptions')) {
+      // One configured-model request per closed segment, then one for the tail.
+      cloudRequests += 1
+      mark('cloudRequests', cloudRequests)
+      return Promise.resolve(new Response(JSON.stringify({ data: { transcript: `Cloud ${cloudRequests}.` } }), {
+        headers: { 'Content-Type': 'application/json' },
+      }))
+    }
     return fetchOriginal(input, init)
   }
   const request = async (message: DictationRequest) => {
-      if (message.action === 'beginTranscription') { activeSession = String(++session); return { session: activeSession } }
+      if (message.action === 'beginTranscription') {
+        mark('sampleCount', message.sampleCount ?? 0)
+        activeSession = String(++session)
+        return { session: activeSession }
+      }
+      if (message.action === 'transcribeSegment') {
+        segments += 1
+        mark('segments', segments)
+        return { text: `Part ${segments}.` }
+      }
       if (message.action === 'cancelTranscription') {
         if (activeSession === message.session) activeSession = null
         return {}
@@ -38,7 +58,7 @@ export const installDictationFixture = () => {
         document.documentElement.dataset.transcriptionFinished = message.session
         if (message.session !== activeSession) throw new Error('cancelled')
         document.documentElement.dataset.transcriptRetained = message.session
-        return { transcript: 'Meet me tomorrow at ten.' }
+        return { transcript: [message.prefix, 'Meet me tomorrow at ten.'].filter(Boolean).join(' ') }
       }
       if (message.action === 'settings') return { shortcut, retainHistory: true }
       if (message.action === 'shortcut') {

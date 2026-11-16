@@ -7,15 +7,24 @@ import { encodePcmFrame, startVoiceCapture, type VoiceCapture } from '../../../f
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import {
   appendBoundedVoiceFrame,
-  VOICE_DICTATION_MAX_RECORDING_MS,
   VOICE_DICTATION_SAMPLE_RATE,
+  voiceDictationElapsed,
   type VoiceDictationState,
 } from './voice-dictation-state'
+import type { VoiceSegmenter } from './voice-dictation-segmenter'
 
-import { hasLocalDictation, readLocalDictation, transcribeLocally } from '../../../facades/voice/local-dictation'
+import { hasLocalDictation, readLocalDictation } from '../../../facades/voice/local-dictation'
 import { LocalDictationSetup } from './LocalDictationSetup'
 
 let activeOwner: symbol | null = null
+
+/** One running dictation: closed segments are recognized while the person talks. */
+type DictationSession = {
+  add: (audioBase64: string) => void
+  readonly failed: boolean
+  finish: (tailBase64: string, signal: AbortSignal) => Promise<{ transcript: string }>
+  cancel: () => void
+}
 
 type Props = {
   disabled?: boolean
@@ -24,10 +33,12 @@ type Props = {
 }
 
 /**
- * The one shared text-dictation control for every chat composer. Browser audio
- * stays on-device until Stop, then one bounded PCM payload goes to the selected
- * native model or Ledger. A module lock keeps two mounted composers from recording
- * simultaneously and competing for a microphone.
+ * The one shared text-dictation control for every chat composer. A dictation
+ * runs until Stop (bounded at an hour): the recording is cut into short
+ * segments that the selected native model or Ledger recognizes in order while
+ * the person keeps talking, and Stop inserts the joined transcript once. Only
+ * the open segment stays in memory. A module lock keeps two mounted composers
+ * from recording simultaneously and competing for a microphone.
  */
 export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, onStateChange }: Props) => {
   const { t } = useTranslation('channels')
@@ -40,9 +51,9 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   const mounted = useRef(true)
   const owner = useRef(Symbol('voice-dictation'))
   const capture = useRef<VoiceCapture | null>(null)
-  const frames = useRef<Int16Array[]>([])
+  const segmenter = useRef<VoiceSegmenter | null>(null)
+  const session = useRef<DictationSession | null>(null)
   const capturedSamples = useRef(0)
-  const timer = useRef<number | null>(null)
   const transcriptionAbort = useRef<AbortController | null>(null)
   const transcriptionGeneration = useRef(0)
   const stopped = useRef(false)
@@ -58,18 +69,26 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     onStateChange?.(next)
   }, [onStateChange])
 
-  const clearTimer = useCallback(() => {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-    timer.current = null
-  }, [])
+  const recognizeInCloud = useCallback((audioBase64: string, signal: AbortSignal) =>
+    apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
+      audioBase64,
+      idempotencyKey: crypto.randomUUID(),
+      locale: Intl.getCanonicalLocales(navigator.language)[0] ?? 'en-GB',
+    }, undefined, undefined, { signal }), [apiClient])
 
   const releaseCapture = useCallback(async () => {
-    clearTimer()
     const current = capture.current
     capture.current = null
     if (activeOwner === owner.current) activeOwner = null
     await current?.stop()
-  }, [clearTimer])
+  }, [])
+
+  const discardDictation = useCallback(() => {
+    session.current?.cancel()
+    session.current = null
+    segmenter.current = null
+    capturedSamples.current = 0
+  }, [])
 
   const cancel = useCallback(async () => {
     stopped.current = true
@@ -77,14 +96,13 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     transcriptionGeneration.current += 1
     transcriptionAbort.current?.abort()
     transcriptionAbort.current = null
-    frames.current = []
-    capturedSamples.current = 0
+    discardDictation()
     await releaseCapture()
     setElapsedSeconds(0)
     setLevel(0)
     setError(null)
     setVoiceState('idle')
-  }, [releaseCapture, setVoiceState])
+  }, [discardDictation, releaseCapture, setVoiceState])
 
   const stopAndTranscribe = useCallback(async () => {
     if (stopped.current || !capture.current) return
@@ -94,29 +112,21 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     transcriptionAbort.current = controller
     await releaseCapture()
     if (controller.signal.aborted) return
+    const dictation = session.current
+    session.current = null
+    const tail = segmenter.current?.take() ?? new Int16Array(0)
+    segmenter.current = null
     const samples = capturedSamples.current
-    if (samples === 0) {
+    capturedSamples.current = 0
+    if (samples === 0 || !dictation) {
+      dictation?.cancel()
       setError(t('child.voice.noAudio'))
       setVoiceState('error')
       return
     }
-    const pcm = new Int16Array(samples)
-    let offset = 0
-    for (const frame of frames.current) {
-      pcm.set(frame, offset)
-      offset += frame.length
-    }
-    frames.current = []
-    capturedSamples.current = 0
     setVoiceState('transcribing')
     try {
-      const response = localRecording.current
-        ? await transcribeLocally(encodePcmFrame(pcm), controller.signal)
-        : await apiClient.post<VoiceDictationResponse>('/api/voice/transcriptions', {
-        audioBase64: encodePcmFrame(pcm),
-        idempotencyKey: crypto.randomUUID(),
-        locale: Intl.getCanonicalLocales(navigator.language)[0] ?? 'en-GB',
-      }, undefined, undefined, { signal: controller.signal })
+      const response = await dictation.finish(tail.length ? encodePcmFrame(tail) : '', controller.signal)
       if (transcriptionGeneration.current !== generation) return
       if (!response.transcript.trim()) {
         setError(t('child.voice.noSpeech'))
@@ -134,13 +144,14 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     } finally {
       if (transcriptionGeneration.current === generation) transcriptionAbort.current = null
     }
-  }, [apiClient, onInsertTranscript, releaseCapture, setVoiceState, t])
+  }, [onInsertTranscript, releaseCapture, setVoiceState, t])
 
   const start = useCallback(async (useConfigured = false) => {
     if (disabled || (state !== 'idle' && state !== 'error')) return
     if (starting.current) return
     starting.current = true
     setError(null)
+    let continuous: typeof import('./voice-dictation-session')
     try {
       if (useConfigured) configuredChosen.current = true
       localRecording.current = false
@@ -160,6 +171,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
           configuredChosen.current = false; setConfiguredAvailable(false); setSetupOpen(true); return
         }
       }
+      continuous = await import('./voice-dictation-session')
     } catch {
       setError(t('child.voice.local.failed'))
       return
@@ -175,22 +187,35 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     transcriptionGeneration.current += 1
     const attempt = captureAttempt.current + 1
     captureAttempt.current = attempt
-    frames.current = []
-    capturedSamples.current = 0
+    discardDictation()
+    const dictation: DictationSession = continuous.createDictationSession(localRecording.current, recognizeInCloud)
+    session.current = dictation
+    const cutter = new continuous.VoiceSegmenter()
+    segmenter.current = cutter
     setError(null)
     setElapsedSeconds(0)
     setVoiceState('requestingPermission')
     try {
       const openedCapture = await startVoiceCapture({
         onFrame: (frame) => {
+          if (stopped.current || session.current !== dictation) return
           const bounded = appendBoundedVoiceFrame(frame, capturedSamples.current)
           if (!bounded.frame) {
             void stopAndTranscribe()
             return
           }
           const accepted = bounded.frame
-          frames.current.push(accepted)
           capturedSamples.current = bounded.collectedSamples
+          try {
+            for (const segment of cutter.push(accepted)) dictation.add(encodePcmFrame(segment))
+          } catch {
+            // The session keeps the failure; Stop reports it through the error UI.
+          }
+          // Recognition failed or fell behind: stop now rather than record audio that cannot be transcribed.
+          if (dictation.failed) {
+            void stopAndTranscribe()
+            return
+          }
           const magnitude = accepted.reduce((sum, sample) => sum + Math.abs(sample), 0) / accepted.length / 0x7fff
           const now = performance.now()
           if (now - levelAt.current > 80) {
@@ -207,14 +232,14 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       }
       capture.current = openedCapture
       setVoiceState('recording')
-      timer.current = window.setTimeout(() => { void stopAndTranscribe() }, VOICE_DICTATION_MAX_RECORDING_MS)
     } catch (caught) {
       if (captureAttempt.current !== attempt || activeOwner !== owner.current) return
       if (activeOwner === owner.current) activeOwner = null
+      discardDictation()
       setError(formErrorMessage(caught, t('child.voice.micPermission')))
       setVoiceState('error')
     }
-  }, [apiClient, disabled, setVoiceState, state, stopAndTranscribe, t])
+  }, [apiClient, disabled, discardDictation, recognizeInCloud, setVoiceState, state, stopAndTranscribe, t])
 
   useEffect(() => {
     mounted.current = true
@@ -225,9 +250,10 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       transcriptionGeneration.current += 1
       transcriptionAbort.current?.abort()
       transcriptionAbort.current = null
+      discardDictation()
       void releaseCapture()
     }
-  }, [releaseCapture])
+  }, [discardDictation, releaseCapture])
 
   useEffect(() => {
     if (!['recording', 'requestingPermission', 'transcribing'].includes(state)) return undefined
@@ -244,10 +270,14 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
   }, [cancel, state])
 
   if (state === 'recording' || state === 'requestingPermission' || state === 'transcribing') {
+    const elapsed = voiceDictationElapsed(elapsedSeconds)
+    const recordingLabel = elapsed.minutes
+      ? t('child.voice.recordingMinutes', elapsed)
+      : t('child.voice.recordingSeconds', { count: elapsedSeconds })
     return (
       <div aria-live="polite" className="voice-dictation-active">
         <button aria-label={t('child.voice.cancelRecording')} className="voice-dictation-button" onClick={() => void cancel()} type="button">×</button>
-        <div aria-label={state === 'transcribing' ? t('child.voice.transcribing') : t('child.voice.recordingSeconds', { count: elapsedSeconds })} className="voice-dictation-wave" role="status" style={{ '--voice-level': level } as CSSProperties}>
+        <div aria-label={state === 'transcribing' ? t('child.voice.transcribing') : recordingLabel} className="voice-dictation-wave" role="status" style={{ '--voice-level': level } as CSSProperties}>
           {Array.from({ length: 26 }, (_, index) => <span aria-hidden="true" key={index} />)}
         </div>
         <button aria-label={state === 'transcribing' ? t('child.voice.transcribing') : t('child.voice.stopTranscribe')} className="voice-dictation-button" disabled={state === 'transcribing'} onClick={() => void stopAndTranscribe()} type="button">

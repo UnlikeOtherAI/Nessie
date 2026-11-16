@@ -11,7 +11,7 @@ const MarkdownIt = createRequire(resolve(root, 'packages/knowledge/package.json'
 const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clients: 'Product guidance',
   'setup-clients': 'Product guidance', 'author-skills': 'Authoring', 'wireframe-authoring': 'Authoring',
   'app-release-takeover': 'Product guidance', 'app-release-setup': 'Product guidance',
-  'hire-an-agent': 'Product guidance' }
+  'hire-an-agent': 'Product guidance', 'sales-director': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 

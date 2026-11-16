@@ -18,6 +18,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Take over app releases | [app-release-takeover/SKILL.md](app-release-takeover/SKILL.md) |
 | Establish app releases | [app-release-setup/SKILL.md](app-release-setup/SKILL.md) |
 | Hire an agent | [hire-an-agent/SKILL.md](hire-an-agent/SKILL.md) |
+| Sales Director | [sales-director/SKILL.md](sales-director/SKILL.md) |
 
 ## Provenance and licence
 
@@ -92,3 +93,11 @@ Document-capable agents and the private wireframe designer discover its metadata
 through the existing skill catalogue; they read the guide on demand. Explicit
 skill exclusions and document permissions still apply. Source updates seed only
 missing drafts and never publish or replace a retained slug.
+
+The Sales Director bundle was written on 16 November 2026 with its tool names,
+inputs and limits checked against Git revision `7c049bbfd6`. It is one index
+with a page per step, per way a business wins work and per trade, so an agent
+reads three or four pages for a task. The public register and tender
+interfaces it names were called on that date. It seeds as a draft.
+[How it was evaluated](../testing/sales-director-skill.md) records the
+simulated runs behind it and what they did not cover.

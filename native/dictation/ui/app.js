@@ -38,6 +38,7 @@ const megabytes = bytes => {
   return new Intl.NumberFormat(navigator.language, { style: 'unit', unit: large ? 'gigabyte' : 'megabyte',
     maximumFractionDigits: large ? 1 : 0 }).format(large ? size / step : size);
 };
+const DICTATION_MAX_SECONDS = 3600;
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -272,12 +273,13 @@ function paintClock() {
     el('barStatus').textContent = t[89] + ' · ' + clock(seconds);
     return;
   }
-  const capped = Math.min(55, seconds);
-  el('liveClock').textContent = clock(capped) + ' / 0:55';
+  // A dictation records until it is stopped; the hour is only a safety limit.
+  const capped = Math.min(DICTATION_MAX_SECONDS, seconds), left = DICTATION_MAX_SECONDS - capped;
+  el('liveClock').textContent = clock(capped);
   el('liveProgress').value = capped;
-  el('barProgress').style.width = capped / 55 * 100 + '%';
-  el('recordingBar').classList.toggle('ending', capped >= 45);
-  el('barStatus').textContent = capped >= 45 ? t[76].replace('{seconds}', String(55 - capped))
+  el('barProgress').style.width = capped / DICTATION_MAX_SECONDS * 100 + '%';
+  el('recordingBar').classList.toggle('ending', left <= 60);
+  el('barStatus').textContent = left <= 60 ? t[76].replace('{seconds}', String(left))
     : t[59] + ' · ' + clock(capped);
 }
 setInterval(paintClock, 250);

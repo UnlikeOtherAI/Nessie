@@ -6,7 +6,7 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 #[tauri::command]
 pub async fn desktop_dictation(
     app: AppHandle, webview: WebviewWindow,
-    action: String, session: Option<String>, sample_count: Option<usize>, audio_base64: Option<String>, enabled: Option<bool>, shortcut: Option<String>,
+    action: String, session: Option<String>, sample_count: Option<usize>, audio_base64: Option<String>, prefix: Option<String>, enabled: Option<bool>, shortcut: Option<String>,
 ) -> Result<Value, String> {
     crate::local_inference::require_local_inference_caller(&webview)?;
     let dictation = app.state::<crate::dictation_native::NativeDictation>().model(&app)?;
@@ -24,7 +24,14 @@ pub async fn desktop_dictation(
             }
             "transcribe" => {
                 let token = session.ok_or("session")?.parse().map_err(|_| "session")?;
-                return Ok(json!({ "transcript": dictation.transcribe_session(&audio_base64.ok_or("audio")?, Some(token))? }));
+                // With `prefix` (a continuous dictation's earlier segments), the
+                // session covers the whole dictation and the tail may be empty.
+                let audio = audio_base64.ok_or("audio")?;
+                return Ok(json!({ "transcript": dictation.transcribe_session(&audio, Some(token), prefix.as_deref())? }));
+            }
+            // Engine only: no core session and no history.
+            "transcribeSegment" => {
+                return Ok(json!({ "text": dictation.transcribe_segment(&audio_base64.ok_or("audio")?)? }));
             }
             // Only the hosted contract's actions; native recording, cancel and
             // system settings stay with the local dictation windows.

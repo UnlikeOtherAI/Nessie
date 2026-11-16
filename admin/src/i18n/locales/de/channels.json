@@ -856,6 +856,7 @@
       "cancelRecording": "Sprachaufnahme abbrechen",
       "transcribing": "Sprache wird transkribiert",
       "recordingSeconds": "Sprachaufnahme, {{count}} Sekunden",
+      "recordingMinutes": "Sprachaufnahme, {{minutes}} Min. {{seconds}} Sek.",
       "stopTranscribe": "Aufnahme stoppen und transkribieren",
       "recordMessage": "Sprachnachricht aufnehmen",
       "showAllTurns_one": "Alle {{count}} Gesprächsbeiträge anzeigen",

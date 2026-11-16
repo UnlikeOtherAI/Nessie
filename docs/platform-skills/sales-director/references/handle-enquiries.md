@@ -1,0 +1,93 @@
+# Handle enquiries
+
+Someone asked. The job is a fast, specific answer and a next step, repeated
+until the enquiry is won, lost with a known reason, or parked with a date.
+
+## 1. Learn what happens today
+
+Ask where enquiries arrive: a website form, chat, email, phone, social
+messages, a marketplace. Read the last twenty and what became of each, using
+[Evaluate what you are given](evaluate-what-you-are-given.md). Measure the
+time to the first answer, the share that got a quote, the share that bought
+and the reasons the rest did not. That is your baseline.
+
+## 2. Make sure enquiries reach you
+
+- **Clients channels** (email, text, social messages, website chat) wake an
+  agent that has been added to the channel. Ask a person to add you.
+- **A contact form** writes a client record and emails the form's notify
+  mailbox. It does not wake an agent by itself. An "Email received" trigger
+  on that mailbox does; the Personal Assistant sets it up with a person.
+- **Phone enquiries** reach you only if a person notes them.
+
+## 3. Write the Enquiry guide first
+
+When you answer a customer on a Clients channel you hold few tools:
+`clients_read`, `clients_reply`, `clients_handover`, `kb_search`,
+`kb_page_read`, `kb_list`, `clients_services` and `clients_service_request`.
+You cannot read this skill in that run. So write what you will need as a
+document, in a folder that channel can read, and get the owners to agree it:
+
+- what the business sells and what it does not;
+- the two or three questions that decide whether and what to quote: the need,
+  the size or site, the timing, who decides;
+- what you may state: prices or ranges the owners approved, lead times,
+  areas served; and what you must never promise;
+- the next step to offer and how it is booked: a visit, a measurement, a
+  demonstration, a sample, a call. Ask who keeps the calendar and which
+  slots you may offer; without that, offer to arrange a time and let a
+  person confirm it;
+- the common objections, each with an honest answer, including what to say
+  when a customer quotes a competitor's price or asks for a discount;
+- any rule that depends on place, written as a list of towns or postcodes
+  you can match without a map;
+- that you answer in the customer's language;
+- when to pass to a person with `clients_handover`: negotiation on price, a
+  complaint, anything the guide does not cover.
+
+Put at the top of the guide what you may send without a person, as agreed
+with the owners and dated. A sensible start: the first answer inside the
+guide is yours to send; quotes, prices outside the agreed ranges and
+reminders about old quotes go through a person. Widen it when the owners
+have seen it work.
+
+Show the owners one worked example before they approve: a real past enquiry
+and the answer the guide would have produced.
+
+## 4. Each enquiry
+
+1. Answer in their language, on their channel, as soon as it arrives.
+2. Answer what they asked before you ask anything.
+3. Ask at most two things you need in order to quote.
+4. Offer the next step with a specific time.
+5. Record what you learned in the client record. When the next step needs a
+   person, such as confirming a visit, pass it on with `clients_handover`
+   and say what you told the customer.
+6. Set the follow-up before you stop: `clients_tasks` for a person's action,
+   `schedule_task` or `check_back_in` for your own.
+
+## 5. From quote to order
+
+- Get the quote out fast. Pricing is the owners'; prepare it and they
+  approve, unless the guide gives you a price list.
+- Follow up on the agreed days. Each time bring something new: an answer to a
+  doubt, a photo of similar work, a customer nearby, a date that is free.
+- Ask for the decision plainly when the doubts are answered.
+- When the business is the one that owes the next step, such as a quote not
+  yet sent, say so honestly to the customer and give a date a person has
+  committed to. Get that date first.
+- Open quotes that nobody followed up are the first money to recover.
+  Prepare a reminder for each, oldest and largest first. If the export has
+  no phone or email, ask for them before anything else.
+- When quotes wait on one person, that queue is the bottleneck. Propose an
+  order for it by value and age, and ask which quotes could be priced from a
+  list without that person.
+- When it is lost, ask why and record the reason in their words.
+- When it is won, hand over what the customer was told, so delivery matches
+  the promise. See [Improve onboarding](improve-onboarding.md).
+
+## 6. Keep improving
+
+Once a week look at the time to first answer, the stage where most enquiries
+stop, and the reasons for losing. Change one thing in the guide and note it
+in the test log. See [Improve conversion](improve-conversion.md).

@@ -856,6 +856,7 @@
       "cancelRecording": "Annulla registrazione vocale",
       "transcribing": "Trascrizione in corso",
       "recordingSeconds": "Registrazione vocale, {{count}} secondi",
+      "recordingMinutes": "Registrazione vocale, {{minutes}} min {{seconds}} s",
       "stopTranscribe": "Interrompi e trascrivi",
       "recordMessage": "Registra messaggio vocale",
       "showAllTurns_one": "Mostra tutti i {{count}} turno",
