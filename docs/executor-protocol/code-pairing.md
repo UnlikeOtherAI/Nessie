@@ -87,6 +87,8 @@ leaves no computer behind: reuse, cancellation and code expiry set `removedAt`
 as well as revoking the row, so the Computers list never shows a disconnected
 twin beside the real computer. The row itself stays for its receipt and audit
 trail. A computer that connected even once stays listed as disconnected.
+Migration `20261116112000_executor_unseen_pairing_cleanup` applies the same
+rule once to attempts that ended before it existed.
 
 The machine's next signed poll recovers `reused` with a separate
 `reusedConnection` display reference after a lost response. It checks its local
