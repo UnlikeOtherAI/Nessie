@@ -46,7 +46,9 @@ test('only an API key may become a shared instance credential', async () => {
 test('Odoo stores the server, database and key together for the existing credential placement', async () => {
   let stored: unknown
   const writes: unknown[] = []
-  const prisma = { mcpServerInstance: { update: async (args: unknown) => { writes.push(args) } } } as unknown as PrismaClient
+  const prisma = {
+    mcpServerInstance: { update: async (args: unknown) => { writes.push(args) } },
+  } as unknown as PrismaClient
   const result = await storeInstanceSecret(prisma, { put: async bundle => { stored = bundle; return 'secret_odoo' } }, {
     instance: { id: 'odoo', scopeType: 'user', scopeId: 'person' }, userId: 'person', access: { role: 'member' },
     authMethod: 'api_key', authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },

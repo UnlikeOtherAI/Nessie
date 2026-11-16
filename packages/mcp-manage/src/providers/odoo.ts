@@ -18,7 +18,9 @@ const modelInput = { model: identifier }
 const searchInput = { ...modelInput, domain: domain.default([]) }
 const inputs = {
   connection_info: z.object({}).strict(),
-  models_list: z.object({ name: z.string().max(200).optional(), offset: z.number().int().min(0).max(1_000_000).default(0) }).strict(),
+  models_list: z.object({
+    name: z.string().max(200).optional(), offset: z.number().int().min(0).max(1_000_000).default(0),
+  }).strict(),
   fields_get: z.object({ ...modelInput, fields: fields.optional() }).strict(),
   records_search: z.object({
     ...searchInput, fields, limit: z.number().int().min(1).max(100).default(50),
@@ -101,7 +103,9 @@ const requestFor = (name: string, raw: unknown): OdooRequest | null => {
   }
 }
 
-export const callOdooTool = async (name: string, raw: unknown, connection: FirstPartyCall): Promise<FirstPartyToolResult> => {
+export const callOdooTool = async (
+  name: string, raw: unknown, connection: FirstPartyCall,
+): Promise<FirstPartyToolResult> => {
   let request: OdooRequest | null
   try { request = requestFor(name, raw) }
   catch { return { success: false, output: 'Invalid Odoo tool arguments. Check the tool schema.' } }

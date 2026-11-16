@@ -12,8 +12,11 @@ IDs live in `@nessie/schemas`. Only the server seed may write their
 `first_party` transports. People cannot provide a replacement transport,
 header map or tool handler. `@nessie/mcp-manage` owns the manifests and handlers
 under `src/providers/`; the worker uses its unchanged first-party dispatcher.
-Every operation is read-only and requires an explicit current agent grant.
-Installing or connecting an account does not grant an agent access.
+Every operation is read-only. Shared connections require a current explicit
+agent grant. A personal connection follows the existing rule: agents may use
+it only in runs its owner requested, unless the agent has an explicit denial.
+The selected team and live scope checks still apply. Connecting a shared
+account does not grant an agent access.
 
 ## Odoo connection and calls
 

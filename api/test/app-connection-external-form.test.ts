@@ -10,7 +10,9 @@ const instance = { id: 'connection', catalogEntryId: ODOO_CATALOG_ID, lifecycleS
 
 test('verified Odoo form hands only this person’s pending requests in this team to the existing completion sweep', async () => {
   const writes: Array<{ where: Record<string, unknown>; data: unknown }> = []
-  const prisma = { agentAppConnectionRequest: { updateMany: async (args: { where: Record<string, unknown>; data: unknown }) => {
+  const prisma = { agentAppConnectionRequest: { updateMany: async (args: {
+    where: Record<string, unknown>; data: unknown
+  }) => {
     writes.push(args)
     return { count: 1 }
   } } } as unknown as PrismaClient
