@@ -81,17 +81,22 @@ export const ShellReadsProvider = ({ children, sessionClient }: {
     staleTime: Infinity,
     retry: false,
   })
+  useEffect(() => () => { sessionClient.setQueryData(shellKeys.carrier, false) }, [sessionClient])
   const attention = useQuery<ShellAttention>({
     queryKey: shellKeys.attention(content.generation),
     queryFn: async () => {
       const data = await runInAdmittedTeamContent(content, () => api.get<ShellAttention>('/api/shell/attention'))
       seedShellAttention(client, sessionClient, data)
+      sessionClient.setQueryData(shellKeys.carrier, true)
       return data
     },
     enabled: ready && content.key !== null,
     staleTime: 60_000, retry: false,
     refetchInterval: 60_000, refetchIntervalInBackground: false, refetchOnWindowFocus: false,
   })
+  useEffect(() => {
+    if (attention.isError) sessionClient.setQueryData(shellKeys.carrier, false)
+  }, [attention.isError, sessionClient])
   // A failed composite falls back to the existing independent readers, each
   // retaining its own error and recovery UI. No synthetic partial authority.
   return <ShellReadPolicyContext.Provider value={{

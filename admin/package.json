@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test:e2e:shell-traffic": "node e2e/shell-traffic/run.mjs",
-    "test:shell-traffic": "node --test --test-concurrency=1 --import tsx test/coalesced-refresh.test.ts test/event-stream-rotation.test.ts",
+    "test:shell-traffic": "node --test --test-concurrency=1 --import tsx test/coalesced-refresh.test.ts test/event-stream-rotation.test.ts test/shell-composite-cache.test.ts",
     "test:e2e:credit-notice": "node e2e/app-store-purchases/recovery.mjs",
     "test:e2e:app-release-agent": "node e2e/app-release-agent/run.mjs",
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",

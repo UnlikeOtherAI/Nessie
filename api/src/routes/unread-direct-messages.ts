@@ -1,3 +1,4 @@
+import { parseOutput } from '../lib/api.js'
 import { shellSingleRead, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -16,7 +17,7 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })
-    return UnreadDirectMessagesResponseSchema.parse({ items })
+    return parseOutput(UnreadDirectMessagesResponseSchema, { items })
   }
   app.get('/api/direct-messages/unread', shellSingleRead(deps, readUnreadDirectMessages))
   return { readUnreadDirectMessages }

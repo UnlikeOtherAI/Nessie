@@ -1,3 +1,4 @@
+import { parseOutput } from '../lib/api.js'
 import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 import { listSelectedTeamPeopleForDisplay } from '../services/selected-team-people.js'
@@ -69,7 +70,7 @@ export const registerUserRoutes = (
       const users = await listSelectedTeamPeopleForDisplay(prisma, { organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant), identity: actorContext.actionContext.uoaIdentity,
       }, identityDirectory)
-      return UserRecordSchema.array().parse(isAdminActor(actorContext)
+      return parseOutput(UserRecordSchema.array(), isAdminActor(actorContext)
         ? users : toMemberDirectoryView(users, actorContext.actor.actorId))
     } catch (error) {
       if (error instanceof UoaIdentityMappingError) throw new ShellReadRefusal({ status: 409,

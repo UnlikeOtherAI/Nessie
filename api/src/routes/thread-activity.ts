@@ -1,3 +1,4 @@
+import { parseOutput } from '../lib/api.js'
 import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -21,7 +22,7 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
         ...pagination,
         unreadOnly: unread === 'true' || unread === '1',
       })
-      return ThreadActivityResponseSchema.parse({
+      return parseOutput(ThreadActivityResponseSchema, {
         ...result.data,
         hasMore: result.meta.hasMore,
         nextCursor: result.meta.nextCursor ?? undefined,

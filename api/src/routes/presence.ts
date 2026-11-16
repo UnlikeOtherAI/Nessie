@@ -1,3 +1,4 @@
+import { parseOutput } from '../lib/api.js'
 import { shellSingleRead, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { PushSurface } from '@nessie/schemas'
@@ -37,7 +38,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps) =>
   const readPresence: ShellRead = async ({ actor: actor }) => {
 
     const users = await listOrganizationPresence(prisma, actor.tenant.organizationId)
-    return PresenceListResponseSchema.parse({ users })
+    return parseOutput(PresenceListResponseSchema, { users })
   }
   app.get('/api/presence', shellSingleRead(deps, readPresence))
 

@@ -1,3 +1,4 @@
+import { parseOutput } from '../lib/api.js'
 import { shellSingleRead, ShellReadRefusal, type ShellRead } from './shell-operation.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -119,7 +120,7 @@ export const registerAlertRoutes = (
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
-    return AttentionSummarySchema.parse(summary)
+    return parseOutput(AttentionSummarySchema, summary)
   }
   app.get('/api/alerts/summary', shellSingleRead(deps, readSummary))
 

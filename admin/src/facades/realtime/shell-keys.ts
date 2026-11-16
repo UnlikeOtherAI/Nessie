@@ -1,5 +1,6 @@
 export const shellKeys = {
   all: ['shell'] as const,
+  carrier: ['shell', 'attention-carrier'] as const,
   attention: (generation: string | null) => ['shell', 'attention', generation] as const,
   directory: (generation: string | null) => ['shell', 'directory', generation] as const,
 }

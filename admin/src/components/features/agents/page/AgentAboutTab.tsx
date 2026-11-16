@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
-import { useAgents } from '../../../../facades/agents/hooks'
+import { useAgentIdentities } from '../../../../facades/agents/identity-directory'
 import { useAgentAttention } from '../../../../facades/agents/queries'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { useChannels } from '../../../../facades/channels/hooks'
@@ -317,7 +317,7 @@ const WhereItWorks = ({ agent }: { agent: AgentRecord }) => {
 /** A helper names the agent that made it, which is where its work is decided. */
 const HelperOf = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
-  const { data: agents = [] } = useAgents({ scope: 'all', enabled: Boolean(agent.parentAgentId) })
+  const { data: agents = [] } = useAgentIdentities(Boolean(agent.parentAgentId))
   const parent = agents.find((candidate) => candidate.id === agent.parentAgentId)
   return (
     <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-helper-of">
