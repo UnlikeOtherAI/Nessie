@@ -25,10 +25,11 @@ approaches. A programme nobody looks after brings none.
 
 ## What usually decides it
 
-- Choosing few partners of one kind, and making the first three succeed
-  before recruiting more.
+- Choosing few partners of one kind, and making the first ones succeed
+  before recruiting more. How many, and how long to give them, follows from
+  how long their customers take to buy.
 - The partner's first customer arriving quickly. A partner who has earned
-  nothing in a month forgets the product.
+  nothing for longer than one of their own sales takes forgets the product.
 - Making it easy to sell: one page, one price, one answer on who does what.
 - Regular contact with a reason. See [Keep in touch](keep-in-touch.md).
 - Counting customers per partner, and ending what does not work.

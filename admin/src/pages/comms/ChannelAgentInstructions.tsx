@@ -8,11 +8,11 @@ import { useAutosave } from '../../hooks/useAutosave'
 
 /**
  * What the channel's team tells the agent that answers it: one box under the
- * agent's role, saved as it is typed. The agent reads it with every customer
- * message it is woken for, apart from the customer's own words.
+ * agent's role, saved as it is typed. It reaches the agent when a customer's
+ * message arrives on this channel, apart from the customer's own words — the
+ * runs a customer wakes, which is why it shows only for those roles.
  */
-export const ChannelAgentInstructions = ({ agentName, initial, onSave }: {
-  agentName: string
+export const ChannelAgentInstructions = ({ initial, onSave }: {
   initial: string | null
   /** Saves the text, with the agent's current role; an empty string removes it. */
   onSave: (instructions: string) => Promise<unknown>
@@ -24,7 +24,7 @@ export const ChannelAgentInstructions = ({ agentName, initial, onSave }: {
   return (
     <div className="space-y-1 pt-2" data-testid="channel-agent-instructions">
       <label className="block text-xs text-[color:var(--tx3)]" htmlFor={id}>
-        {t('agents.instructions.label', { agent: agentName })}
+        {t('agents.instructions.label')}
       </label>
       <Textarea
         id={id}

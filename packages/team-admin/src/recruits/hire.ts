@@ -10,8 +10,9 @@ import type {
 
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError, createAgentRecord } from '../agent-create.js'
 import { auditAgentStoreMutation } from '../agent-store/audit.js'
-import { mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
+import { isAgentStoreReviewer, mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
 import { NessieRecruitError } from './errors.js'
+import { readRecruitSkillPublication } from './publication.js'
 import { findNessieRecruit, NESSIE_RECRUITS, recruitSkillPolicy, type NessieRecruit } from './registry.js'
 import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupDeps } from './setup.js'
 
@@ -20,10 +21,12 @@ import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupD
  * authority is an Agent Store install's — a person's session in a real team
  * may create an agent there — and so is the shape of what it makes: an
  * ordinary shared agent of the selected team, owned by the hirer, through the
- * one creation chokepoint, its two instruction documents through the one core
- * provisioner. The hire sets no tool policy at all, so the agent starts with
- * the ordinary defaults and never with an explicit-grant tool; those are the
- * setup list's rows. A second hire in the same team opens the first.
+ * one creation chokepoint, marked with its `recruitKey`, its two instruction
+ * documents through the one core provisioner. The hire sets no tool policy,
+ * so the agent starts with the ordinary defaults and never with an
+ * explicit-grant tool; those are the setup list's rows. A new agent is made
+ * only while the recruit's skill is published. A second hire in the same team
+ * opens the first.
  */
 
 export type NessieRecruitDeps = NessieRecruitSetupDeps & {
@@ -37,23 +40,33 @@ const recruitOf = (key: string): NessieRecruit => {
   return recruit
 }
 
-/** `GET /api/recruits` — each recruit, whether this team has it, and whether the reader may hire. */
+/** `GET /api/recruits` — each recruit, whether this team has it, whether it can be hired, and by this reader. */
 export const listNessieRecruits = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
 ): Promise<NessieRecruitsResponse> => {
   const canHire = mayCreateAgentsInSelectedTeam(actor)
   const teamId = selectedTeamIdOf(actor.tenant)
+  const reviewer = await isAgentStoreReviewer(prisma, actor)
   const recruits = await Promise.all(NESSIE_RECRUITS.map(async (recruit) => {
-    const hired = canHire
-      ? await findHiredRecruitAgent(prisma, { organizationId: actor.tenant.organizationId, recruit, teamId })
-      : null
-    return { canHire, hiredAgentId: hired?.id ?? null, key: recruit.key }
+    const [hired, skill] = await Promise.all([
+      canHire
+        ? findHiredRecruitAgent(prisma, { organizationId: actor.tenant.organizationId, recruit, teamId })
+        : Promise.resolve(null),
+      readRecruitSkillPublication(prisma, recruit),
+    ])
+    return {
+      available: skill.published,
+      canHire,
+      hiredAgentId: hired?.id ?? null,
+      key: recruit.key,
+      skillReview: reviewer && !skill.published ? { skillId: skill.skillId } : null,
+    }
   }))
   return { recruits }
 }
 
-/** Creates the agent, or answers with the team's existing one when another hire won the name. */
+/** Creates the agent, or answers with the team's existing one when another hire won the race. */
 const createRecruitAgent = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -68,6 +81,7 @@ const createRecruitAgent = async (
       organizationId: place.organizationId,
       ownerUserId: actor.actor.actorId,
       ...(actor.tenant.projectId ? { projectId: actor.tenant.projectId } : {}),
+      recruitKey: recruit.key,
       role: recruit.role,
       skillPolicy: recruitSkillPolicy(recruit),
       // The two columns seed AGENTS.md and personality.md, as a form-made agent's do.
@@ -78,11 +92,12 @@ const createRecruitAgent = async (
     })
     return { agent: { id: agent.id, name: agent.name }, created: true }
   } catch (error) {
-    const nameTaken = error instanceof AgentManagementError
+    // The team's unique agent name and its unique live recruit key both
+    // answer as a name conflict. Two presses at once: the second finds the
+    // first's agent by its key. Otherwise the name is another agent's.
+    const conflict = error instanceof AgentManagementError
       && error.code === AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT
-    if (!nameTaken) throw error
-    // Two presses at once: the first commits the agent and its skill choice
-    // together, so the second finds it. Otherwise the name is another agent's.
+    if (!conflict) throw error
     const existing = await findHiredRecruitAgent(prisma, { ...place, recruit })
     if (existing) return { agent: existing, created: false }
     throw new NessieRecruitError('RECRUIT_NAME_TAKEN',
@@ -90,7 +105,7 @@ const createRecruitAgent = async (
   }
 }
 
-/** `POST /api/recruits/:key/hire` and `nessie_recruit_hire`. */
+/** `POST /api/recruits/:key/hire`. */
 export const hireNessieRecruit = async (
   prisma: PrismaClient,
   deps: NessieRecruitDeps,
@@ -104,20 +119,27 @@ export const hireNessieRecruit = async (
   // The selected team is the session's, never a value the caller sends.
   const place = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant) }
   const hired = await findHiredRecruitAgent(prisma, { ...place, recruit })
+  if (!hired && !(await readRecruitSkillPublication(prisma, recruit)).published) {
+    // Every run of an agent whose always-read skill is unavailable is refused.
+    throw new NessieRecruitError('RECRUIT_UNAVAILABLE',
+      `The ${recruit.name} is not available yet. Nessie needs to publish its method.`)
+  }
   const { agent, created } = hired
     ? { agent: hired, created: false }
     : await createRecruitAgent(prisma, actor, recruit, place)
 
+  // Idempotent: a complete core is left alone, so a hire that failed after the
+  // agent committed finishes its documents on the next press.
+  await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {
+    agentId: agent.id,
+    attribution: attributionFromActorContext(actor),
+    authorId: actor.actor.actorId,
+    authorType: 'user',
+    organizationId: place.organizationId,
+    provisionOnly: true,
+    uploaderId: actor.actor.actorId,
+  })
   if (created) {
-    await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {
-      agentId: agent.id,
-      attribution: attributionFromActorContext(actor),
-      authorId: actor.actor.actorId,
-      authorType: 'user',
-      organizationId: place.organizationId,
-      provisionOnly: true,
-      uploaderId: actor.actor.actorId,
-    })
     await prisma.$transaction((tx) => auditAgentStoreMutation(tx, actor, 'agent.created', agent.id, {
       ownerUserId: actor.actor.actorId, recruitKey: recruit.key,
     }))

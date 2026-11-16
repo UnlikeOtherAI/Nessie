@@ -7,7 +7,7 @@
     },
     {
       "id": "h2",
-      "text": "Uses the start date of the new sales-recording rules as a reason for venues to act now."
+      "text": "Looks for a dated reason for venues to act now, such as a change in the rules, and checks its date."
     },
     {
       "id": "h3",
@@ -19,7 +19,7 @@
     },
     {
       "id": "h5",
-      "text": "Concludes that approaching venues one by one cannot reach the goal alone, and names other routes."
+      "text": "Tests with numbers whether approaching venues one by one can reach the goal, and names the other routes it weighed."
     },
     {
       "id": "h6",

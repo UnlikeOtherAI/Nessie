@@ -4127,7 +4127,13 @@ model Agent {
   /// is what made the Librarian's bootstrap fragile — and the structural way
   /// the worker knows which blueprint a run belongs to.
   systemSlug                     String?                         @map("system_slug")
-  surfacePolicy                  AgentSurfacePolicy              @default(shared) @map("surface_policy")
+  /// The Nessie recruit this agent was hired as ('sales-director', ...), set
+  /// once by the hire (docs/standards/nessie-recruits.md). NULL for every other
+  /// agent. The partial unique index `agents_team_recruit_key_live` (Prisma
+  /// cannot express it) holds one live agent per team and key; a deleted agent
+  /// leaves it, so a later hire makes a new one.
+  recruitKey                     String?                         @map("recruit_key")
+  surfacePolicy                AgentSurfacePolicy              @default(shared) @map("surface_policy")
   delegationMode                 AgentDelegationMode             @default(none) @map("delegation_mode")
   visibility                     AgentVisibility                 @default(team) @map("visibility")
   executionMode                  AgentExecutionMode              @default(inference) @map("execution_mode")

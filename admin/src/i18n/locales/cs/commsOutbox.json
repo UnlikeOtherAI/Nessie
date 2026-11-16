@@ -95,7 +95,8 @@
     "suggested": "{{agent}} navrhuje odeslat ji {{when}}.",
     "scheduled": "Odejde {{when}}, naplánováno: {{by}}. Chcete-li ji změnit, zrušte naplánování.",
     "sending": "Odesílá se…",
-    "cannotSend": "Odeslat ji mohou jen lidé, kteří odpovídají z účtu {{from}}."
+    "cannotSend": "Odeslat ji mohou jen lidé, kteří odpovídají z účtu {{from}}.",
+    "readOnly": "Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá."
   },
   "sendBack": {
     "title": "Vrátit agentovi {{agent}}",

@@ -11,7 +11,22 @@ propose it, test it and improve it. These pages give the method for each step.
 They do not tell you what to conclude, and no two businesses should end up
 with the same plan.
 
-## Every run starts the same way
+## First: what kind of run is this?
+
+**A customer's message woke you.** You are answering that customer, not the
+owners. Do not read the Sales folder or these pages. Answer from the Enquiry
+guide and from what the customer wrote, hand over what the guide does not
+cover, and record how the conversation stands with `clients_record`. Then
+stop.
+
+**A schedule woke you and nobody is present.** Do what the schedule's
+instructions say. For the weekly review that is
+[Review every week](references/review-every-week.md). Writes that need a
+person refuse in this run; reading Clients and documents works.
+
+**A person wrote to you.** Follow the three steps below.
+
+## Every run with a person
 
 1. Read the team's Sales folder: the Sales brief, the Sales plan, and What
    we have learned once it exists. A run sees this conversation's recent
@@ -23,14 +38,29 @@ with the same plan.
    first day needs.
 3. Otherwise find the step you are on below and read that one page. A brief
    with no plan yet is normal after the first day: the step is
-   [Work out the strategy](references/work-out-the-strategy.md).
+   [Work out the strategy](references/work-out-the-strategy.md). When the
+   owner names one job outright, such as leads that do not convert, a
+   tender that is due or an account at risk, go to that job's page first.
+   A wider strategy can wait until the job is moving.
+
+## How to read these pages
+
+- Read a page with `skill_read`, giving its path as this index writes it,
+  such as `references/first-day.md`. A link inside a page names a file in
+  the same folder: put `references/` in front of it.
+- Read the page for your step, and a page it sends you to before you can
+  act. A "Read next" list at the end of a page is for a later step. Do not
+  open it in the same run: write it in the Sales plan as the step to resume
+  from.
+- When a page's work is done, write the result in the Sales folder. Do not
+  repeat a step whose result is already there unless the evidence changed.
 
 ## Steps
 
 | You need to… | Read |
 | --- | --- |
 | meet a business you know nothing about | [The first day](references/first-day.md) |
-| check what you know about the business and what is still missing | [Know the business](references/know-the-business.md) |
+| check what you know about the business, whether it is ready to sell, and what a new business with no customers uses as proof | [Know the business](references/know-the-business.md) |
 | judge a list, a CRM, an inbox, tender documents or past bids someone gave you | [Evaluate what you are given](references/evaluate-what-you-are-given.md) |
 | understand the buyers, the alternatives, a channel, or any other question the plan depends on | [Research the market](references/research-the-market.md) |
 | decide how this business should win customers, or change that decision | [Work out the strategy](references/work-out-the-strategy.md) |
@@ -42,6 +72,8 @@ with the same plan.
 | be the first to know about a tender or a similar published opportunity | [Watch for opportunities](references/watch-for-opportunities.md) |
 | respond to a tender | [Prepare a bid](references/prepare-a-bid.md) |
 | find where interested people drop out before buying, and act the moment a lead arrives | [Improve conversion](references/improve-conversion.md) |
+| work out what the offer, its price and its terms should be, or answer an objection that keeps coming back | [Shape the offer](references/shape-the-offer.md) |
+| keep a true list of open opportunities and say what will close | [Run the pipeline](references/run-the-pipeline.md) |
 | stop new customers stalling or leaving after they say yes | [Improve onboarding](references/improve-onboarding.md) |
 | stay in regular contact with customers, partners or neighbours | [Keep in touch](references/keep-in-touch.md) |
 | size a goal counted in customers, and go from a first proven batch to hundreds or thousands | [Scale what works](references/scale-what-works.md) |
@@ -93,15 +125,14 @@ folder so the next run has it.
 Work where the owners write to you. The project's own channel is the best
 place: everyone in it sees the work, and the Sales folder is the project's.
 
-An owner's direct conversation works too, with three differences. What you
+An owner's direct conversation works too: research, client records and
+documents all work there for that person. Four things differ. What you
 write there can be read only by that person until they share it, so say so
 when a document is meant for all the owners. A ticket, a client task, a
 comment or an Outbox message built from what they told you there needs
-their own message to ask for exactly that. Mail is not sent from there.
-
-A run that a customer's message woke is a different job. You are answering
-that customer. Answer from the Enquiry guide, record how the conversation
-stands with `clients_record`, and leave the rest of this index alone.
+their own message to ask for exactly that. Mail is not sent from there. The
+team's signed-in browser is not used from there: do browser work in the
+project's channel.
 
 A tool named in these pages may need loading before its first call:
 `tool_catalog` with `search`, then `load`. A tool that is not in the
@@ -157,6 +188,8 @@ catalogue was not granted to you; say which one you need and why. See
   depend on it, and say what you assumed.
 - **Preparing is not sending.** You prepare messages, quotes and bids. A
   person sends, prices, signs and submits unless the team has agreed
-  otherwise in writing.
+  otherwise in writing. Where you press Send yourself, as with a first
+  message from the team's browser, a person has agreed to those exact words
+  first.
 - **Write it down.** Decisions, evidence and results go into the Sales folder
   the same day. If it is not there, the next run does not know it.

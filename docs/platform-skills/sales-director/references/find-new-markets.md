@@ -22,7 +22,7 @@ countries and kinds of buyer with the same technology, the same standards,
 the same regulation or the same cost of failure. Places that show it:
 
 - Job adverts: who else hires for these exact skills. A buyer hiring many
-  such people is short of that capacity.
+  such people may be short of that capacity; treat it as a guess to test.
 - Standards bodies, consortia and funded research projects, and their
   published members and participants.
 - Conferences and trade fairs in other industries: speakers and exhibitors

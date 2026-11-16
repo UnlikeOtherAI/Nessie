@@ -7,12 +7,17 @@
     "inTeam": "V tomto týmu",
     "hired": "Přidal se k týmu. Na jeho stránce je, co ještě potřebuje.",
     "hireError": "Agenta se nepodařilo najmout. Zkuste to znovu.",
-    "nameTaken": "Tento tým už má agenta jménem {{name}}. Přejmenujte ho a pak najímejte znovu."
+    "nameTaken": "Tento tým už má agenta jménem {{name}}. Přejmenujte ho a pak najímejte znovu.",
+    "beforeHire": "Po najmutí vyberete, kde bude pracovat a co smí používat. Zákazníkům odpovídá jen v kanálech, do kterých ho přidáte.",
+    "openSkill": "Otevřít dovednost",
+    "loading": "Načítají se agenti od Nessie…",
+    "error": "Agenty od Nessie se nepodařilo načíst."
   },
   "recruit": {
     "salesDirector": {
       "name": "Obchodní ředitel",
-      "summary": "Hledá pro firmu práci a pomáhá ji získat. Pracuje z konverzace projektu a z vašich kanálů v Klientech."
+      "summary": "Hledá pro firmu práci a pomáhá ji získat. Pracuje z konverzace projektu a z vašich kanálů v Klientech.",
+      "unavailable": "Obchodní ředitel zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho obchodní metodu."
     }
   },
   "setup": {
@@ -20,26 +25,42 @@
     "description": "Co tento agent ještě potřebuje ke své práci. Každý krok otevře místo, kde se nastavuje.",
     "projectChannel": {
       "todo": "Přidejte ho do konverzace projektu, aby mu tým mohl zadávat práci",
-      "done": "Pracuje v konverzaci projektu"
+      "done": "Pracuje v konverzaci projektu",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby ho přidal do konverzace projektu"
     },
     "clientsRole": {
       "todo": "Dejte mu roli v kanálu Klientů",
-      "done": "Má roli v kanálu Klientů"
+      "done": "Má roli v kanálu Klientů",
+      "renew": "Jeho roli v kanálu Klientů je třeba obnovit: otevřete kanál a obnovte ji",
+      "ask": "Požádejte správce kanálu Klientů, aby mu v něm dal roli",
+      "askRenew": "Jeho roli v kanálu Klientů je třeba obnovit: požádejte správce toho kanálu, aby ji obnovil"
     },
     "research": {
       "todo": "Povolte mu průzkum",
       "done": "Může dělat průzkum",
-      "unavailable": "Zapněte průzkum pro tento tým a pak ho agentovi povolte"
+      "unavailable": "Zapněte průzkum pro tento tým a pak ho agentovi povolte",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby tomuto agentovi povolil průzkum"
     },
     "clientRecords": {
-      "todo": "Povolte mu číst záznamy klientů",
-      "done": "Může číst záznamy klientů"
+      "todo": "Povolte tomuto agentovi číst záznamy klientů",
+      "done": "Tento agent smí číst záznamy klientů",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby tomuto agentovi povolil číst záznamy klientů"
     },
     "skillPublished": {
-      "todo": "Zveřejněte dovednost sales-director. Do té doby agent pracuje bez své metody."
+      "todo": "Zveřejněte dovednost sales-director. Dokud nebude zveřejněná, tento agent nemůže začít žádný úkol."
+    },
+    "loading": "Načítá se, co tento agent ještě potřebuje…",
+    "error": "Nepodařilo se načíst, co tento agent ještě potřebuje.",
+    "ready": "Hotovo.",
+    "readyOpen": "Otevřete jeho konverzaci projektu a zadejte mu práci.",
+    "clientRecordsConnected": {
+      "todo": "Připojte záznamy klientů svého týmu",
+      "done": "Záznamy klientů vašeho týmu jsou připojené",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby připojil záznamy klientů vašeho týmu"
     }
   },
   "doorway": {
-    "hireSalesDirector": "Nebo najměte obchodního ředitele od Nessie"
+    "hireSalesDirector": "Nebo najměte obchodního ředitele od Nessie",
+    "hiredOnChannel": "Obchodní ředitel je najatý. Dejte mu roli v tomto kanálu."
   }
 }

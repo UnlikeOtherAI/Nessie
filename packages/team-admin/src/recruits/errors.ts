@@ -7,6 +7,7 @@ const STATUS_BY_CODE = {
   RECRUIT_HIRE_REFUSED: 403,
   RECRUIT_NAME_TAKEN: 409,
   RECRUIT_NOT_FOUND: 404,
+  RECRUIT_UNAVAILABLE: 409,
 } as const
 
 export type NessieRecruitErrorCode = keyof typeof STATUS_BY_CODE

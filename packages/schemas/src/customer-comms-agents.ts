@@ -80,7 +80,7 @@ export type CommsEndpointAgentInput = z.infer<typeof CommsEndpointAgentInputSche
 
 /**
  * One Clients channel an agent is on, as its page lists it for the selected
- * team: the channel, the agent's role and whether instructions are set, and
+ * team: the channel, the agent's role, whether it is still authorized and whether instructions are set, and
  * for a website chat the folders it answers from and its daily limit.
  */
 export const AgentClientsChannelSchema = z.object({
@@ -89,6 +89,8 @@ export const AgentClientsChannelSchema = z.object({
   provider: CommsEndpointProviderSchema,
   status: z.enum(['active', 'read_only', 'disconnected']),
   mode: CommsAgentModeSchema,
+  /** Whether the role still holds the authority it was given with, as the channel's page reads it. */
+  authorized: z.boolean(),
   hasInstructions: z.boolean(),
   websiteChat: z.object({
     answerFolders: z.array(z.object({ spaceId: z.string().uuid(), name: z.string() })),
