@@ -77,7 +77,9 @@ export * from './channel-announcement-authority.js'
 export * from './channel-create.js'
 export * from './channel-manage.js'
 export * from './channel-records.js'
-export { loadUnreadReplyCounts, messageReadStateJoins, unreadMessagePredicate } from './message-unread.js'
+export {
+  loadRootsWithUnreadReplies, loadUnreadReplyCounts, messageReadStateJoins, unreadMessagePredicate,
+} from './message-unread.js'
 export * from './system-teams.js'
 export * from './message-include.js'
 export * from './system-authored-message.js'

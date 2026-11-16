@@ -25,3 +25,23 @@ export const invalidateThreadReadProjections = (
     && query.queryKey[3] !== agentKeys.suggestions('', '')[3],
   })
 }
+
+/**
+ * The same refresh after an acknowledgement that covered several threads (a
+ * room, or everything in Threads): the shared totals once, each thread's own
+ * conversation and feed, and the Threads inbox, whose cards it may have read.
+ */
+export const invalidateWideReadProjections = (queryClient: QueryClient, threadIds: readonly string[]): void => {
+  void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+  void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+  void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+  for (const threadId of threadIds) {
+    void queryClient.invalidateQueries({ queryKey: threadKeys.conversation(threadId) })
+    void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+  }
+  void queryClient.invalidateQueries({ predicate: (query) =>
+    query.queryKey[0] === agentKeys.all[0]
+    && query.queryKey[2] === agentKeys.conversations()[2]
+    && query.queryKey[3] !== agentKeys.suggestions('', '')[3],
+  })
+}

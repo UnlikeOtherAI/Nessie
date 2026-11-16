@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu } from '../../components/shared/sidebar-menu';
 import { useNavigationStyle } from '../../facades/auth/hooks';
+import { useMarkRoomsRead } from '../../facades/threads/room-read';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
 import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
@@ -88,6 +89,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const navigationStyle = useNavigationStyle();
   const navigation = usePhoneNavigation();
   const getPresence = usePresenceLookup();
+  const markRoomsRead = useMarkRoomsRead();
   const {
     channelsCollapsed,
     dmCollapsed,
@@ -137,6 +139,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const model = buildChannelsMenuModel({
     ...shown,
     openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
+    onMarkRoomsRead: (channelIds) => markRoomsRead.markRead(channelIds),
     collapsedProjectIds,
     getPresence,
     navigationStyle,

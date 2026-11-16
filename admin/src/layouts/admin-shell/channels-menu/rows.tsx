@@ -14,6 +14,7 @@ import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import { isProtectedRoom } from '../../../components/shared/RoomVisibilityGlyph'
 import {
   sidebarBranch,
+  type SidebarMenuAction,
   type SidebarMenuItem,
   type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
@@ -46,6 +47,34 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     starred,
   })
 
+  /**
+   * The row's "⋯" while something in its rooms is unread: "Mark as read", for
+   * everything in them the person may read. A row with nothing waiting offers
+   * nothing, so a finger, which always sees the "⋯", is not shown an empty one.
+   */
+  const roomActions = (name: string): string => t.shell('sidebar.actionsFor', { name })
+  const projectActions = (project: SidebarProject): string =>
+    t.shell('projects.actionsFor', { name: project.name })
+
+  const markReadMenu = (
+    /** The menu's own name, read out on its "⋯". */
+    label: string,
+    channelIds: readonly (string | undefined)[],
+    unread: number | undefined,
+    items: SidebarMenuAction[] = [],
+  ): SidebarMenuRow['menu'] => {
+    const rooms = channelIds.filter((id): id is string => Boolean(id))
+    const { onMarkRoomsRead } = input
+    const markRead: SidebarMenuAction[] = onMarkRoomsRead && (unread ?? 0) > 0 && rooms.length > 0 ? [{
+      icon: 'check',
+      id: 'mark-read',
+      label: t.shell('sidebar.markRead'),
+      onPress: () => onMarkRoomsRead(rooms),
+    }] : []
+    const all = [...markRead, ...items]
+    return all.length > 0 ? { items: all, label } : undefined
+  }
+
   /** A room holding conversations is the current row until one of them is. */
   const roomSelection = (channelId: string | undefined): SidebarMenuRow['selection'] => {
     if (!channelId || channelId !== currentChannelId) return undefined
@@ -63,6 +92,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     label: channel.label,
     labelNode: <GroupDmSidebarLabel label={channel.label} />,
     leading: channelMark(channel),
+    menu: markReadMenu(roomActions(channel.label), [channel.id], channel.unreadCount),
     onSelect: () => input.onNavigateChannel(channel.id),
     prewarm: `/channels/${channel.id}`,
     selection: channel.id === currentChannelId ? 'current' : undefined,
@@ -121,6 +151,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
           />
         </span>
       ) : options.leading,
+      menu: markReadMenu(roomActions(options.label ?? name), [channelId], options.unread),
       onSelect: options.onSelect,
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
       selection: roomSelection(channelId),
@@ -170,6 +201,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
           userId={person.id}
         />
       ),
+      menu: markReadMenu(roomActions(person.label), [person.dmChannelId],
+        person.dmChannelId ? input.unreadCountByChannelId.get(person.dmChannelId) ?? 0 : 0),
       onSelect: () => input.onNavigateDm(person.id),
       // A person with no DM channel yet has nothing to warm: opening the
       // conversation creates it, so there is no id to fetch.
@@ -227,8 +260,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       kind: 'row',
       label: project.name,
       leading: projectPicture(project),
-      menu: {
-        items: [
+      menu: markReadMenu(projectActions(project), project.channels.map((channel) => channel.id),
+        unreadIn(project.channels), [
           {
             icon: 'plus',
             id: 'add-channel',
@@ -245,9 +278,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
             label: t.shell('overhaul.projectSettings'),
             onPress: () => input.onOpenProjectSettings(project.id),
           },
-        ],
-        label: t.shell('projects.actionsFor', { name: project.name }),
-      },
+        ]),
       onSelect: () => input.onNavigateProject(project.id),
       prewarm: `/projects/${project.id}`,
       selection: projectSelection(project.id),
@@ -358,6 +389,8 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         size={picture}
       />
     ),
+    menu: markReadMenu(roomActions(group.label), [group.dmChannelId],
+      input.unreadCountByChannelId.get(group.dmChannelId) ?? 0),
     onSelect: () => input.onNavigateChannel(group.dmChannelId),
     prewarm: `/channels/${group.dmChannelId}`,
     selection: group.dmChannelId === currentChannelId ? 'current' : undefined,
@@ -434,6 +467,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         kind: 'row',
         label: project.name,
         leading: projectPicture(project),
+        menu: markReadMenu(projectActions(project), channels.map((channel) => channel.id), unreadIn(channels)),
         onSelect: () => input.onNavigateProject(project.id),
         prewarm: `/projects/${project.id}`,
         selection: projectSelection(project.id),

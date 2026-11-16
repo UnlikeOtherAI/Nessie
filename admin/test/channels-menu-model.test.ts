@@ -873,3 +873,46 @@ test('the agent whose DM is on screen is found wherever the menu lists it', () =
   assert.equal(agentOfRoom({ ...shown, currentChannelId: 'general' }), undefined)
   assert.equal(agentOfRoom({ ...shown, currentChannelId: undefined }), undefined)
 })
+
+const menuItems = (held: SidebarMenuRow): Array<{ id: string; label: string; onPress: () => void }> =>
+  held.menu && 'items' in held.menu ? held.menu.items : []
+
+test('a row with something unread offers Mark as read for its rooms, and a read row offers nothing', () => {
+  const calls: Calls = []
+  const model = build({
+    ...directMessages,
+    onMarkRoomsRead: (channelIds) => { calls.push(['markRead', channelIds]) },
+    standaloneChannels: [channel('general', { unreadCount: 7 }), channel('quiet')],
+    unreadCountByChannelId: new Map([['dm-jakub', 2], ['dm-cto', 5], ['dm-group', 1]]),
+  })
+  for (const [groupId, rowId] of [
+    ['channels', 'channel:general'], ['dms', 'user:jakub'], ['dms', 'agent:cto'], ['dms', 'group:dm-group'],
+  ] as const) {
+    const items = menuItems(row(model, groupId, rowId))
+    assert.deepEqual(items.map((item) => [item.id, item.label]), [['mark-read', 'Mark as read']], rowId)
+    items[0]!.onPress()
+  }
+  assert.deepEqual(calls, [
+    ['markRead', ['general']], ['markRead', ['dm-jakub']], ['markRead', ['dm-cto']], ['markRead', ['dm-group']],
+  ])
+  // Nothing waiting, no "⋯": under a finger it is always drawn.
+  assert.equal(row(model, 'channels', 'channel:quiet').menu, undefined)
+  assert.equal(row(model, 'dms', 'agent:external').menu, undefined)
+})
+
+test('a project marks each of its channels read, ahead of its own actions', () => {
+  const calls: Calls = []
+  const model = build({
+    onMarkRoomsRead: (channelIds) => { calls.push(['markRead', channelIds]) },
+    visibleSidebarProjects: [project('delivery', [channel('design', { unreadCount: 2 }), channel('build')])],
+  })
+  const items = menuItems(row(model, 'projects', 'project:delivery'))
+  assert.deepEqual(items.map((item) => item.id), ['mark-read', 'add-channel', 'settings'])
+  items[0]!.onPress()
+  assert.deepEqual(calls, [['markRead', ['design', 'build']]])
+})
+
+test('without a way to mark rooms read the menu offers none', () => {
+  const model = build({ standaloneChannels: [channel('general', { unreadCount: 7 })] })
+  assert.equal(row(model, 'channels', 'channel:general').menu, undefined)
+})

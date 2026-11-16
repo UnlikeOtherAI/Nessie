@@ -190,6 +190,7 @@ export const chatToolHeaderActions = ({
   single,
   primary = true,
   t = (key) => key,
+  unread = {},
 }: {
   /** The agents whose tools this room offers (`resolveChatToolAgents`). */
   agents: readonly AgentRecord[]
@@ -200,6 +201,11 @@ export const chatToolHeaderActions = ({
   single: boolean
   primary?: boolean
   t?: (key: string) => string
+  /**
+   * What is unread behind each tool, as the rail draws it (`ChatToolDock`):
+   * on a phone the header is the only place the count can stand.
+   */
+  unread?: Partial<Record<ChatToolId, number>>
 }): PageHeaderAction[] =>
   chatToolDoorway({ hasToolAgents: agents.length > 0 || selfBrowser, single }) === 'header'
     ? availableChatTools(agents, hideConversations, selfBrowser).map((tool, index) => ({
@@ -208,6 +214,7 @@ export const chatToolHeaderActions = ({
         // 390px phone — measured, not guessed — and a header that names the
         // tools but not the screen is the wrong trade. The label stays the
         // accessible name and the tooltip.
+        ...((unread[tool.id] ?? 0) > 0 ? { badge: unread[tool.id] } : {}),
         compact: true,
         icon: tool.icon,
         id: `chat-tool-${tool.id}`,

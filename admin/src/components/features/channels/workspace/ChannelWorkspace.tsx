@@ -135,6 +135,8 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   const [selectedMessageAgent, setSelectedMessageAgent] = useState<ChannelAgentParticipant | null>(null)
   // The conversation's corner for the browser miniature, handed to the tool dock.
   const [browserPipSlot, setBrowserPipSlot] = useState<HTMLDivElement | null>(null)
+  // Unread in the room's other conversations, as the tool dock counts it.
+  const [conversationUnread, setConversationUnread] = useState(0)
 
   const isPersonalAssistantConversation = isPersonalAssistantActiveChannel
   const isConversationSurface =
@@ -361,6 +363,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             agentsTabAvailable={agentsTabAvailable}
             onOpenRoute={openRoute}
             chatToolAgents={chatToolAgents}
+            chatToolUnread={conversationUnread}
             browserPipSlot={setBrowserPipSlot}
             selfBrowser={selfBrowser}
             conversationAgent={conversationAgent}
@@ -422,6 +425,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             activeChannelId: activeChannel?.id ?? null, activeThreadId: activeThreadId ?? null,
             agents: chatToolAgents, hideConversations: Boolean(scope) || activeChannel?.type === 'dm',
             onClose: closeTool, onSelectAgent: selectChatToolAgent, onToggle: toggleTool,
+            onUnreadConversations: setConversationUnread,
             openTool: scope ? routeTool : openTool,
             otherPanelOpen: Boolean(messageSurface.replyThread.openRootMessageId) || Boolean(dashboardId),
             routed: routeTool !== null, selectedAgent, selfBrowser, threadId: messageSurface.browserThreadId ?? null,

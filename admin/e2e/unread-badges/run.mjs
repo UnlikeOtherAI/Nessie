@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, sidebar } from '../read-cache/fixtures.mjs'
 import { conversationIds, createUnreadFixtures, rootIds } from './fixtures.mjs'
+import { markReadCases } from './mark-read.mjs'
 
 // Moves inside the running app, as a link would, without a reload: the
 // router is made inside the app's provider and has not been an export of
@@ -20,9 +21,12 @@ const output = resolve(REPO_ROOT, 'e2e/screenshots/unread-badges')
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
+// `UNREAD_BADGES_ONLY=mark-read` runs only the room and Threads mark-read
+// cases, which is how their Before pictures are taken on a base revision.
+const viewports = process.env.UNREAD_BADGES_ONLY === 'mark-read' ? [] : ['desktop', 'phone']
 try {
   assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
-  for (const name of ['desktop', 'phone']) {
+  for (const name of viewports) {
     const fixture = createUnreadFixtures('tree')
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
     const { page, errors } = await context.newPage()
@@ -74,7 +78,7 @@ try {
       throw error
     } finally { await context.close() }
   }
-  for (const name of ['desktop', 'phone']) {
+  for (const name of viewports) {
     const fixture = createUnreadFixtures('classic')
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
     const { page, errors } = await context.newPage()
@@ -106,7 +110,7 @@ try {
   }
   // Reading is seeing: a Threads card is acknowledged when its replies come on
   // screen, with no press; and the section's count stands on its button.
-  for (const name of ['desktop', 'phone']) {
+  for (const name of viewports) {
     for (const unreadOnly of [false, true]) {
       const fixture = createUnreadFixtures('tree')
       const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'unread-fixture' })
@@ -146,4 +150,5 @@ try {
       } finally { await context.close() }
     }
   }
+  await markReadCases({ browser, navigateInApp, output })
 } finally { await browser.close(); await stopProcess(admin) }

@@ -46,6 +46,7 @@ import type { useReplyThread } from '../useReplyThread'
 import { usePhoneLayout } from '../../../../navigation/mobile-shell'
 import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
+import { ConversationsUnreadNotice } from './ConversationsUnreadNotice'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
@@ -85,6 +86,8 @@ export interface ChannelConversationSurfaceProps {
   // The agents whose tools this room offers — a set, because an ordinary room
   // an agent works in has a conversations doorway too, while tabs need one agent.
   chatToolAgents: readonly AgentRecord[]
+  /** Unread in the room's conversations other than the one on screen (`ChatToolDock`). */
+  chatToolUnread?: number
   /**
    * Receives the corner above the composer where the agent's browser stands
    * as a miniature while it is open (`ChatBrowserPip`).
@@ -432,6 +435,13 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           ) : null}
           </div>
 
+          {/* The room's main chat says what its conversations hold. */}
+          {visibleActiveTab === 'messages' && !sessionHome && props.conversation === null && !props.packageEditor ? (
+            <ConversationsUnreadNotice
+              count={props.chatToolUnread ?? 0}
+              onOpen={() => props.onOpenChatTool('conversations')}
+            />
+          ) : null}
           {/* The composer, or why it is not here (`ChannelPostRefusal`). On the
               agent home it stands in the middle of the page where there is room,
               and here, at the bottom edge like any chat's, on a phone. */}

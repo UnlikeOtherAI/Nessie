@@ -165,7 +165,8 @@
     "searchMessages": "Buscar mensajes",
     "systemManaged": "Gestionado por el sistema",
     "details": "Detalles",
-    "openAgentPage": "Abrir la página del agente"
+    "openAgentPage": "Abrir la página del agente",
+    "markRead": "Marcar como leído"
   },
   "tabs": {
     "conversations": "Conversaciones",
@@ -242,7 +243,8 @@
     "alsoSendTo": "Enviar también a {{channel}}",
     "replyCount": "{{count}} respuestas",
     "earlierReplies": "{{count}} respuestas anteriores",
-    "openEarlierReplies": "Abrir {{count}} respuestas anteriores"
+    "openEarlierReplies": "Abrir {{count}} respuestas anteriores",
+    "markAllRead": "Marcar todo como leído"
   },
   "handoff": {
     "continueThere": "Continuar allí"
@@ -420,7 +422,13 @@
       "browser": "Navegador",
       "browsingNow": "Navegando ahora",
       "conversationRunning": "Hay otra conversación en curso",
-      "crowdedReason": "No hay espacio junto a esta conversación. Cierra el hilo o el panel, o amplía la ventana."
+      "crowdedReason": "No hay espacio junto a esta conversación. Cierra el hilo o el panel, o amplía la ventana.",
+      "unreadElsewhere": "{{count}} mensajes sin leer en los chats de esta sala",
+      "unreadElsewhere_one": "{{count}} mensaje sin leer en los chats de esta sala",
+      "unreadElsewhere_few": "{{count}} mensajes sin leer en los chats de esta sala",
+      "unreadElsewhere_many": "{{count}} mensajes sin leer en los chats de esta sala",
+      "unreadElsewhere_other": "{{count}} mensajes sin leer en los chats de esta sala",
+      "openConversations": "Ver chats"
     },
     "automation": {
       "startFailed": "No se pudo iniciar la ejecución",

@@ -82,6 +82,33 @@ in it, so each place that can hide a room says what it hides:
   hold seven unread in its agents' conversations; that tool is where they are
   listed.
 
+**A whole room is read in one press, and so is Threads.** "Mark as read" sits
+in the "⋯" of a channel, direct-message, agent and project row of the Channels
+menu (a project's marks each of its channels) while the row has something
+unread, and in the room's header. It is `POST /api/channels/:channelId/read`
+(`api/src/routes/channel-read.ts`, `api/src/services/room-read.ts`): inside
+the selected team, every thread of the room the caller may open
+(`listReadableChannelThreadIds`) has its roots read, then each reply thread
+still holding unread (`loadRootsWithUnreadReplies`) is acknowledged through
+`markThreadRead` with the request's own authority, so a reply the person may
+not read stays unread. Threads' header carries **Mark all read**,
+`POST /api/threads/activity/read`, which acknowledges what the inbox's own
+read model lists as unread. Both are bounded per call (50 threads, 100 reply
+threads), answer `{ complete, threadIds }`, and publish one recipient-private
+`thread.read` per thread they touched, without a `rootMessageId`, which the
+admin now reads as "this thread changed" rather than dropping. The admin asks
+again while a call stopped at its bound and still read something, five calls
+at most. Coverage: `api/test/room-read-postgres.test.ts` (in
+`test:boot-queries`) and the `test:e2e:unread-badges` room and Threads cases.
+
+**A room's conversations are findable from its main chat and on a phone.** The
+tool dock's per-agent watcher runs on every layout now, so its count
+(`unreadConversationTotal`) also stands on the header's Chats tool on a
+single-column layout (a `badge` on the header action and the native bar item)
+and, while the room's main chat is on screen, as one quiet line above the
+composer — "2 unread in this room's chats", with **Show chats** opening the
+list (`ConversationsUnreadNotice`).
+
 **Reading is seeing, in front of the person.** The open conversation is
 acknowledged when its newest message has rendered *and the page is visible*
 (`useThreadReadMarker`, `useDocumentVisible`): a conversation left open in a

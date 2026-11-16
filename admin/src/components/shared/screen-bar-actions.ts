@@ -52,7 +52,7 @@ const toItem = (action: Exclude<PageHeaderAction, { kind: 'custom' }>): ScreenBa
     icon: action.icon ?? null,
     priority: action.priority, collapse: action.collapse ?? 'auto', primary: action.primary ?? false,
     disabled: action.disabled ?? false, selected: action.selected ?? action.pressed ?? false,
-    tone: action.tone ?? null, badge: null,
+    tone: action.tone ?? null, badge: action.badge && action.badge > 0 ? action.badge : null,
   }
   switch (action.kind) {
     case 'menu': return { ...base, kind: 'menu', entries: action.items.map(toMenuEntry) }
