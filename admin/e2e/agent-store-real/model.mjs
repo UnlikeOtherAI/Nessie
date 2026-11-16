@@ -27,7 +27,10 @@ export const openModel = async () => {
       })), model: body.model, usage: { prompt_tokens: 12, total_tokens: 12 } }))
       return
     }
-    const user = body.messages?.filter((message) => message.role === 'user').at(-1)?.content
+    // Ledger's `openai` service speaks Responses (`input`); chat/completions carries `messages`.
+    const turns = body.messages ?? (Array.isArray(body.input) ? body.input : [])
+    const content = turns.filter((message) => message.role === 'user').at(-1)?.content
+    const user = Array.isArray(content) ? content.map((part) => part.text ?? '').join('') : content
     let input
     try { input = JSON.parse(user) } catch { /* ordinary run */ }
     const answer = input?.items
@@ -36,7 +39,23 @@ export const openModel = async () => {
         : { id: item.id, removed: { links: 0, numbers: 0, organisations: 0, other: 0, people: 0 }, text: item.text }) })
       : input?.proposedFinalAnswer && input?.delivery && input?.reviewTask
         ? JSON.stringify({ needsFollowUp: false, reason: 'The answer explains the handover procedure.' })
-        : body.response_format ? '{}' : RUN_ANSWER
+        : body.response_format || body.text?.format ? '{}' : RUN_ANSWER
+    if (request.url.endsWith('/responses')) {
+      const done = { id: `store-response-${calls.length}`, model: body.model, object: 'response', status: 'completed',
+        output: [{ content: [{ annotations: [], text: answer, type: 'output_text' }], id: `msg-${calls.length}`,
+          role: 'assistant', status: 'completed', type: 'message' }],
+        usage: { input_tokens: 80, output_tokens: 30, total_tokens: 110 } }
+      if (!body.stream) {
+        response.end(JSON.stringify(done))
+        return
+      }
+      response.setHeader('content-type', 'text/event-stream')
+      response.write(`event: response.output_text.delta\ndata: ${JSON.stringify({ content_index: 0, delta: answer,
+        item_id: `msg-${calls.length}`, output_index: 0, type: 'response.output_text.delta' })}\n\n`)
+      response.end(`event: response.completed\ndata: ${JSON.stringify({ response: done,
+        type: 'response.completed' })}\n\n`)
+      return
+    }
     const envelope = { choices: [{ finish_reason: 'stop', index: 0,
       message: { content: answer, role: 'assistant' } }], id: `store-model-${calls.length}`,
     model: body.model, object: 'chat.completion', usage: { completion_tokens: 30, prompt_tokens: 80, total_tokens: 110 } }
