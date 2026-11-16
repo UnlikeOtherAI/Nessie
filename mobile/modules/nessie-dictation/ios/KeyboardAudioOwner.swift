@@ -12,10 +12,22 @@ final class KeyboardAudioOwner {
     private var session: KeyboardAudioSession?
     private var timer: Timer?
     private var nextSweep: TimeInterval = 0
-    private var segmentDeadline: TimeInterval?
+    private var recording = false
     private var processingDeadline: TimeInterval?
     private var request: String?
     private var token: String?
+    /// One continuous dictation: closed segments wait here for the single recognizer, in order.
+    private var segmenter = DictationSegmenter()
+    private var queued: [Data] = []
+    private var texts: [String] = []
+    private var samples = 0
+    private var tail: Data?
+    private var recognizing: Recognizing?
+    private enum Recognizing { case segment, tail }
+    /// Recognition is far faster than speech; a backlog this deep means it stalled, so the dictation fails visibly.
+    private let backlog = 2
+    /// Recording stops itself this long before the session expires, leaving time to recognize the tail.
+    private let finishMargin: TimeInterval = 60
     var active: Bool { session != nil }
 
     init(store: KeyboardHandoff, core: @escaping (String, String, String) throws -> String,
@@ -43,7 +55,8 @@ final class KeyboardAudioOwner {
         emit("keyboardSessionEnded", [:])
     }
     private func cancelSegment(timedOut: Bool = false) {
-        _ = capture(false); segmentDeadline = nil; processingDeadline = nil
+        _ = capture(false); recording = false; processingDeadline = nil
+        segmenter = DictationSegmenter(); queued = []; texts = []; samples = 0; tail = nil; recognizing = nil
         if let token { _ = try? core("cancel", "", token) }
         if let request {
             try? store.cancel(request)
@@ -68,35 +81,59 @@ final class KeyboardAudioOwner {
                 guard request == nil else { break }
                 request = state.request
                 _ = capture(true)
-                segmentDeadline = uptime() + 55
+                recording = true
                 try phase("recording")
             case "stop": try finishAudio()
             default: break
             }
-            if let deadline = segmentDeadline, uptime() >= deadline { try finishAudio() }
+            if recording {
+                if uptime() >= deadline - finishMargin { try finishAudio() } else { try segment(capture(true)) }
+            }
             if let deadline = processingDeadline, uptime() >= deadline {
                 cancelSegment(timedOut: true); end()
             }
         } catch { end() }
     }
-    private func finishAudio() throws {
-        guard let request, segmentDeadline != nil else { return }
-        segmentDeadline = nil
-        let audio = capture(false)
-        if audio.isEmpty {
-            _ = try store.finish(request, text: ""); self.request = nil; try phase("idle"); return
+    /// Closes segments by Notes' rule while recording continues; nothing is dropped.
+    private func segment(_ audio: Data) throws {
+        samples += audio.count / 2
+        queued += segmenter.push(audio)
+        guard queued.count + (recognizing == nil ? 0 : 1) <= backlog else {
+            cancelSegment(); try phase("failed"); return
         }
-        let response = try core("begin", String(audio.count / 2), "")
+        try recognizeNext()
+    }
+    private func finishAudio() throws {
+        guard request != nil, recording else { return }
+        recording = false
+        try segment(capture(false))
+        guard request != nil else { return }
+        tail = segmenter.take()
+        guard samples > 0 else { try deliver(""); return }
+        let response = try core("begin", String(samples), "")
         let admitted = try JSONSerialization.jsonObject(with: Data(response.utf8)) as? [String: Any]
         guard let token = admitted?["session"] as? String else { throw failure() }
         self.token = token
-        processingDeadline = uptime() + 60
         try phase("processing")
+        try recognizeNext()
+    }
+    /// One recognition at a time: segments in capture order, then the tail once recording has finished.
+    private func recognizeNext() throws {
+        guard recognizing == nil, let request else { return }
+        let audio: Data
+        if !queued.isEmpty {
+            audio = queued.removeFirst(); recognizing = .segment
+        } else if let tail, token != nil {
+            self.tail = nil
+            guard !tail.isEmpty else { try deliver(nil); return }
+            audio = tail; recognizing = .tail
+        } else { return }
+        processingDeadline = uptime() + 60
         emit("keyboardAudio", ["id": request, "audioBase64": audio.base64EncodedString()])
     }
     /// Cancellation/expiry is checked natively before the core can write history.
     func complete(_ id: String, text: String?, failed: Bool) throws {
-        guard request == id, let token, let session,
+        guard request == id, let kind = recognizing, let session,
               let current = try store.audioSession(), current.id == session.id,
               current.command != "cancel", current.command != "end",
               try store.current()?.id == id else { return }
@@ -104,15 +141,33 @@ final class KeyboardAudioOwner {
             cancelSegment(); try phase("failed"); return
         }
         guard uptime() < deadline, let limit = processingDeadline, uptime() < limit else { end(); return }
-        let delivered = try store.completeAudio(session.id, request: id) {
-            let response = try self.core("complete", text ?? "", token)
+        recognizing = nil; processingDeadline = nil
+        switch kind {
+        case .segment: texts.append(text ?? ""); try recognizeNext()
+        case .tail: try deliver(text ?? "")
+        }
+    }
+    /// Completes the one core session with every segment's text and the tail (nil: the tail was silent).
+    private func deliver(_ last: String?) throws {
+        guard let request, let session else { return }
+        let whole = (texts + [last ?? ""]).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }.joined(separator: " ")
+        guard let token else {
+            _ = try store.finish(request, text: ""); try finished(); return
+        }
+        let delivered = try store.completeAudio(session.id, request: request) {
+            let response = try self.core("complete", whole, token)
             let completed = try JSONSerialization.jsonObject(with: Data(response.utf8)) as? [String: Any]
             guard let corrected = completed?["transcript"] as? String else { throw self.failure() }
             return corrected
         }
         guard delivered else { return }
-        self.token = nil; processingDeadline = nil
-        request = nil; try phase("idle")
+        try finished()
+    }
+    private func finished() throws {
+        token = nil; processingDeadline = nil; request = nil
+        segmenter = DictationSegmenter(); queued = []; texts = []; samples = 0; tail = nil; recognizing = nil
+        try phase("idle")
     }
     private func failure() -> NSError { NSError(domain: "dictation.keyboard-audio", code: 1) }
 }

@@ -26,11 +26,15 @@ test('every chat composition surface uses the one dictation control', () => {
   assert.match(designer, /voiceDictationBlocksSubmit\(voiceState\)/u)
 })
 
-test('dictation is fixed-format, bounded, cancellable and never auto-sends', () => {
+test('dictation is fixed-format, segmented, bounded, cancellable and never auto-sends', () => {
   const control = source('components/features/channels/VoiceDictationControl.tsx')
-  assert.match(control, /VOICE_DICTATION_MAX_RECORDING_MS/u)
+  assert.doesNotMatch(control, /setTimeout|MAX_RECORDING_MS/u)
   assert.match(control, /startVoiceCapture/u)
-  assert.match(control, /audioBase64: encodePcmFrame\(pcm\)/u)
+  assert.match(control, /cutter\.push\(accepted\)/u)
+  // Continuous dictation loads with the first recording, outside the initial bundle.
+  assert.match(control, /await import\(.\.\/voice-dictation-session.\)/u)
+  assert.match(control, /dictation\.finish\(/u)
+  assert.match(control, /session\.current\?\.cancel\(\)/u)
   assert.match(control, /\/api\/voice\/transcriptions/u)
   assert.match(control, /event\.key === 'Escape'/u)
   assert.match(control, /transcriptionAbort\.current\?\.abort\(\)/u)

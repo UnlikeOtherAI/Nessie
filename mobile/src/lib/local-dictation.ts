@@ -1,4 +1,4 @@
-import { transcribeWithCancellation } from '../../../native/dictation/transcription'
+import { DictationSegments, joinTranscripts } from '../../../native/dictation/transcription'
 import { AppState, DeviceEventEmitter, Platform } from 'react-native'
 import { listenForKeyboardRecognition } from './keyboard-recognition'
 import { DictationRecognition } from './dictation-recognition'
@@ -10,7 +10,7 @@ import { fileStore, verifiedFile } from './dictation-download-store'
 import { createDictationEngine, type DictationEngine } from './dictation-engine'
 import { toByteArray } from 'base64-js'
 import { bundledMobileModel, DICTATION_CATALOGUE_URL, fitsMemory, mobileModel, selectMobileModel } from './dictation-catalogue'
-import type { DictationRequest, DictationStatus } from '../../../native/dictation/contract'
+import { DICTATION_SEGMENT_MAX_SECONDS, type DictationRequest, type DictationStatus } from '../../../native/dictation/contract'
 
 let model = bundledMobileModel
 const directory = new Directory(Paths.document, 'dictation', model.id)
@@ -35,8 +35,18 @@ const recognition = new DictationRecognition(
     try { await previous?.destroy(); await load() } catch { fail() }
   },
 )
-export const transcribeLocalDictation = (audio: string, signal: AbortSignal) =>
-  transcribeWithCancellation(localDictation, audio, signal)
+/** One continuous app dictation: segments recognized as they close, one core session at Stop. */
+export const localDictationSegments = (recognized?: (text: string) => void) =>
+  new DictationSegments(localDictation, 2, recognized)
+// Base64 of at most one engine call (55 s of 16 kHz mono 16-bit PCM).
+const engineAudio = (audio: string) => {
+  if (!audio || audio.length > Math.ceil(DICTATION_SEGMENT_MAX_SECONDS * 16000 * 2 / 3) * 4) return false
+  const bytes = toByteArray(audio)
+  return bytes.length > 0 && bytes.length % 2 === 0 && bytes.length <= DICTATION_SEGMENT_MAX_SECONDS * 16000 * 2
+}
+// The core's transcript cap (ND_TRANSCRIPT_BYTES); a string never has fewer UTF-8 bytes than UTF-16 units.
+const DICTATION_TRANSCRIPT_BYTES = 262_144
+let segments = 0
 
 const load = async () => {
   manifest.write(JSON.stringify({ ...model, runtime: 'sherpa-onnx', format: 'onnx' }))
@@ -166,17 +176,27 @@ export const localDictation = async (request: DictationRequest): Promise<unknown
     if (!request.session) throw new Error('session')
     recognition.cancel(`core:${request.session}`)
     return dictationCore('cancel', '', request.session)
+  } else if (request.action === 'transcribeSegment') {
+    // One closed segment of a continuous dictation: the engine only, no core session or history.
+    if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
+    const audio = request.audioBase64 ?? ''
+    if (!engineAudio(audio)) throw new Error('audio')
+    const recognizer = engine
+    return { text: await recognition.run(`segment:${++segments}`, () => recognizer.transcribe(audio)) }
   } else if (request.action === 'transcribe') {
     if (!status.enabled || !engine || recognition.busy) throw new Error('not_ready')
-    const audio = request.audioBase64
-    if (!audio || audio.length > 2_346_668) throw new Error('audio')
-    const bytes = toByteArray(audio)
-    if (!bytes.length || bytes.length % 2 || bytes.length > 55 * 16000 * 2) throw new Error('audio')
+    const audio = request.audioBase64 ?? ''
+    const prefix = request.prefix
+    if (prefix !== undefined && (typeof prefix !== 'string' || prefix.length > DICTATION_TRANSCRIPT_BYTES)) {
+      throw new Error('transcription')
+    }
+    // With the earlier segments' text, the tail may be empty: everything was already recognized.
+    if (!(prefix && audio === '') && !engineAudio(audio)) throw new Error('audio')
     const recognizer = engine
     const session = request.session
     if (!session) throw new Error('session')
-    const text = await recognition.run(`core:${session}`, () => recognizer.transcribe(audio))
-    return dictationCore('complete', text, session)
+    const text = audio ? await recognition.run(`core:${session}`, () => recognizer.transcribe(audio)) : ''
+    return dictationCore('complete', prefix === undefined ? text : joinTranscripts([prefix, text]), session)
   } else if (['settings', 'history', 'clearHistory', 'retainHistory'].includes(request.action)) {
     return dictationCore(request.action, String(request.enabled ?? ''))
   } else throw new Error('request')
@@ -187,7 +207,7 @@ export const handleDictationMessage = async (value: unknown, runScript: (script:
   if (!value || typeof value !== 'object') return
   const message = value as Record<string, unknown>
   if (message.type !== 'nessie:dictation' || typeof message.id !== 'string' || message.id.length > 64) return
-  if (!['status', 'download', 'enable', 'beginTranscription', 'cancelTranscription', 'transcribe', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
+  if (!['status', 'download', 'enable', 'beginTranscription', 'cancelTranscription', 'transcribe', 'transcribeSegment', 'settings', 'history', 'clearHistory', 'retainHistory', 'open'].includes(String(message.action))) return
   let result: unknown
   try { result = { id: message.id, value: await localDictation(message as unknown as DictationRequest) } }
   catch { result = { id: message.id, error: 'runtime' } }

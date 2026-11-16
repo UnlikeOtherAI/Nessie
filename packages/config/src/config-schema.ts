@@ -314,8 +314,8 @@ export const NessieConfigSchema = z.object({
       // Dictation posts an audio clip per utterance. The IP ceiling bounds an
       // unauthenticated flood; the account ceiling bounds what one signed-in
       // person can aim at the speech provider, which is billed per second.
-      voiceTranscriptionIp: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
-      voiceTranscriptionAccount: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
+      voiceTranscriptionIp: RateLimitRuleSchema.default({ max: 90, windowMs: 10 * 60_000 }),
+      voiceTranscriptionAccount: RateLimitRuleSchema.default({ max: 60, windowMs: 10 * 60_000 }),
       telephoneVerificationIp: RateLimitRuleSchema.default({ max: 30, windowMs: 15 * 60_000 }),
       telephoneVerificationAccount: RateLimitRuleSchema.default({ max: 5, windowMs: 15 * 60_000 }),
       // A newsletter signup form is public by design (docs/standards/newsletter.md

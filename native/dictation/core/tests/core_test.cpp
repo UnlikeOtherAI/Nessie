@@ -77,7 +77,8 @@ int main() {
     assert(!nd_begin(c, 100, 16000));
     assert(nd_model_ready(c, 1));
     assert(!nd_begin(c, 1, 44100));
-    assert(!nd_begin(c, 55 * 16000 + 1, 16000));
+    assert(!nd_begin(c, ND_DICTATION_SECONDS * 16000 + 1, 16000));
+    { auto hour = nd_begin(c, ND_DICTATION_SECONDS * 16000, 16000); assert(hour); assert(nd_cancel(c, hour)); }
     auto session = nd_begin(c, 100, 16000); assert(session);
     assert(!nd_begin(c, 100, 16000));
     assert(nd_cancel(c, session));

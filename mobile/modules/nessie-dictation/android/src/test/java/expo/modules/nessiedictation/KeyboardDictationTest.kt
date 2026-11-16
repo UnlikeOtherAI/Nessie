@@ -9,9 +9,10 @@ class KeyboardDictationTest {
     private class FakeCapture(var audio: ShortArray = ShortArray(1600) { 100 }) : KeyboardCapture {
         var started = 0; var stopped = 0; var cancelled = 0; var available = true
         var level: ((Float) -> Unit)? = null; var limit: (() -> Unit)? = null
-        override fun start(level: (Float) -> Unit, limit: () -> Unit): Boolean {
+        var segment: ((ShortArray) -> Unit)? = null
+        override fun start(level: (Float) -> Unit, segment: (ShortArray) -> Unit, limit: () -> Unit): Boolean {
             if (!available) return false
-            started += 1; this.level = level; this.limit = limit; return true
+            started += 1; this.level = level; this.segment = segment; this.limit = limit; return true
         }
         override fun stop(): ShortArray { stopped += 1; return audio }
         override fun cancel() { cancelled += 1 }
@@ -20,9 +21,10 @@ class KeyboardDictationTest {
     /** Mirrors the core's single active token: late completion after cancel is refused. */
     private class FakeSessions(var admit: Boolean = true) : DictationSessions {
         var active: String? = null; var next = 0
-        val history = mutableListOf<String>(); val cancelled = mutableListOf<String>()
+        val history = mutableListOf<String>(); val cancelled = mutableListOf<String>(); val admitted = mutableListOf<Int>()
         override fun begin(samples: Int): String? {
             if (!admit || active != null) return null
+            admitted += samples
             return (++next).toString().also { active = it }
         }
         override fun complete(session: String, transcript: String): String {
@@ -131,12 +133,84 @@ class KeyboardDictationTest {
         assertTrue(sessions.history.isEmpty())
     }
 
-    @Test fun theFiftyFiveSecondLimitStopsAndTranscribes() {
+    @Test fun theHourLimitStopsAndTranscribes() {
         val capture = FakeCapture(); val events = Events()
         val subject = dictation(capture, FakeSessions(), events)
         subject.start()
         capture.limit?.invoke()
         assertEquals(1, capture.stopped)
         assertEquals(listOf("hello Nessie"), events.commits)
+    }
+
+    @Test fun segmentsAreRecognizedWhileRecordingAndStopSavesOneJoinedTranscript() {
+        val capture = FakeCapture(ShortArray(800) { 1 }); val sessions = FakeSessions(); val events = Events()
+        val worker = Queue(); val heard = mutableListOf<Int>()
+        val subject = dictation(capture, sessions, events, worker) { heard += it.size; "part ${heard.size} nessy" }
+        subject.start(); worker.drain()
+        capture.segment?.invoke(ShortArray(480_000))
+        capture.segment?.invoke(ShortArray(240_000))
+        worker.drain()
+        // Recognized in the background, before Stop and without a core session.
+        assertEquals(listOf(480_000, 240_000), heard)
+        assertEquals(0, sessions.next)
+        assertEquals(KeyboardDictation.Phase.RECORDING, subject.phase)
+        subject.stop(); worker.drain()
+        assertEquals(listOf(480_000 + 240_000 + 800), sessions.admitted)
+        assertEquals(listOf("part 1 Nessie part 2 Nessie part 3 Nessie"), events.commits)
+        assertEquals(events.commits, sessions.history)
+        assertEquals(KeyboardDictation.Phase.IDLE, subject.phase)
+    }
+
+    @Test fun anEmptyTailStillCompletesTheRecognizedSegments() {
+        val capture = FakeCapture(ShortArray(0)); val sessions = FakeSessions(); val events = Events()
+        var calls = 0
+        val subject = dictation(capture, sessions, events) { calls += 1; "only nessy" }
+        subject.start()
+        capture.segment?.invoke(ShortArray(240_000))
+        subject.stop()
+        assertEquals(1, calls)
+        assertEquals(listOf(240_000), sessions.admitted)
+        assertEquals(listOf("only Nessie"), events.commits)
+    }
+
+    @Test fun recognitionFallingBehindFailsTheDictationInsteadOfDroppingAudio() {
+        val capture = FakeCapture(); val sessions = FakeSessions(); val events = Events(); val worker = Queue()
+        val subject = dictation(capture, sessions, events, worker)
+        subject.start()
+        repeat(3) { capture.segment?.invoke(ShortArray(240_000)) }
+        assertEquals(listOf(KeyboardDictation.Failure.TRANSCRIPTION), events.failures)
+        assertEquals(1, capture.cancelled)
+        assertEquals(KeyboardDictation.Phase.IDLE, subject.phase)
+        worker.drain()
+        assertTrue(events.commits.isEmpty())
+        assertEquals(0, sessions.next)
+    }
+
+    @Test fun aFailedSegmentStopsTheDictationAndAdmitsNothing() {
+        val capture = FakeCapture(); val sessions = FakeSessions(); val events = Events()
+        val subject = dictation(capture, sessions, events) { error("decoder") }
+        subject.start()
+        capture.segment?.invoke(ShortArray(240_000))
+        assertEquals(listOf(KeyboardDictation.Failure.TRANSCRIPTION), events.failures)
+        assertEquals(KeyboardDictation.Phase.IDLE, subject.phase)
+        assertEquals(0, sessions.next)
+    }
+
+    @Test fun cancelDiscardsRecognizedSegments() {
+        val capture = FakeCapture(); val sessions = FakeSessions(); val events = Events(); val worker = Queue()
+        val subject = dictation(capture, sessions, events, worker)
+        subject.start()
+        capture.segment?.invoke(ShortArray(240_000))
+        subject.cancel(); worker.drain()
+        subject.start(); subject.stop(); worker.drain()
+        assertEquals(listOf(1600), sessions.admitted)
+        assertEquals(listOf("hello Nessie"), events.commits)
+    }
+
+    @Test fun elapsedTimeReadsAsMinutesAndSeconds() {
+        assertEquals("0:00", elapsed(999))
+        assertEquals("1:05", elapsed(65_000))
+        assertEquals("59:59", elapsed(3_599_000))
+        assertEquals("1:00:00", elapsed(3_600_000))
     }
 }
