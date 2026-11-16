@@ -1,4 +1,4 @@
-use nessie_dictation::{note_capture::NoteCapture, Dictation};
+use nessie_dictation::{segment_capture::SegmentCapture, Dictation};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -6,7 +6,7 @@ use tauri::{AppHandle, Emitter};
 
 pub struct Session {
     pub id: u64,
-    capture: Option<NoteCapture>,
+    capture: Option<SegmentCapture>,
     worker: Option<std::thread::JoinHandle<Result<(), String>>>,
     started: Instant,
     preview: Arc<Mutex<String>>,
@@ -15,7 +15,7 @@ impl Session {
     pub fn start(model: Dictation, app: AppHandle) -> Result<Self, String> {
         model.reserve_note()?;
         let setup = (|| {
-            let (capture, receiver) = NoteCapture::start()?;
+            let (capture, receiver) = SegmentCapture::start(3 * 60 * 60)?;
             let id = model.library("noteCreate", &json!({}))?["id"]
                 .as_u64()
                 .ok_or("storage")?;
@@ -26,7 +26,10 @@ impl Session {
             let worker = std::thread::spawn(move || {
                 let outcome = (|| {
                     for chunk in receiver {
-                        let bytes = chunk?;
+                        let bytes = chunk?.pcm;
+                        if bytes.is_empty() {
+                            continue;
+                        }
                         let text = owner.transcribe_note(&bytes, id)?;
                         let mut value = live.lock().map_err(|_| "runtime")?;
                         if !value.is_empty() && !text.is_empty() {
@@ -67,7 +70,7 @@ impl Session {
         self.worker.as_ref().is_none_or(|w| w.is_finished())
     }
     pub fn level(&self) -> f32 {
-        self.capture.as_ref().map_or(0.0, NoteCapture::level)
+        self.capture.as_ref().map_or(0.0, SegmentCapture::level)
     }
     pub fn status(&self) -> Value {
         json!({"seconds": self.started.elapsed().as_secs(), "text": self.preview.lock().map(|s| s.clone()).unwrap_or_default()})

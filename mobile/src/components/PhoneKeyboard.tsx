@@ -4,7 +4,9 @@ import { AppState, KeyboardAvoidingView, Linking, Modal, PermissionsAndroid, Pla
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { dictationMicrophone } from '../../modules/nessie-dictation'
 import { DictationCapture } from '../lib/dictation-capture'
-import { transcribeLocalDictation, localDictation } from '../lib/local-dictation'
+import { localDictationSegments, localDictation } from '../lib/local-dictation'
+import { useElapsed } from '../lib/dictation-elapsed'
+import { typingChunks } from '../lib/typing-chunks'
 import type { DictationStatus } from '../../../native/dictation/contract'
 import strings from './phone-keyboard-strings.json'
 import { DictationButton as Button, DictationKey as Key, DictationText as Text, useDictationColours } from './DictationSurface'
@@ -50,12 +52,23 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
   const heldSince = useRef(0)
   const finishOnRelease = useRef(false)
   const finishWhenRecording = useRef(false)
+  const segmentFailed = useRef<() => void>(() => undefined)
   const [capture] = useState(() => new DictationCapture(dictationMicrophone, () => AppState.currentState === 'active',
-    (value) => { phaseNow.current = value; setPhase(value) }))
+    (value) => { phaseNow.current = value; setPhase(value) },
+    () => {
+      // Each recognized segment shows in the preview while the person keeps talking.
+      const token = generation.current
+      return localDictationSegments((text) => { if (generation.current === token) setDraft(text) })
+    }, () => segmentFailed.current()))
   const transport = useTransport(t, { link, sending })
   const latest = useRef(transport)
   latest.current = transport
   const invalidate = useCallback(() => { generation.current++; transcription.current?.abort() }, [])
+  const elapsed = useElapsed(phase === 'recording')
+  segmentFailed.current = () => {
+    invalidate(); setFailed(true)
+    void capture.cancel().catch(() => undefined)
+  }
   useEffect(() => {
     let active = true
     const refresh = async () => {
@@ -72,11 +85,18 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
       void capture.cancel().catch(() => undefined)
     }
   }, [capture, invalidate])
+  // A long dictation is typed in pieces the transport takes in one send, in order.
   const send = async (value: string, control = false) => {
     if (sending) return false
+    const token = generation.current
     setSending(true); setFailed(false); setSent(false)
-    try { await latest.current.send(value, control); setSent(true); return true }
-    catch { setFailed(true); return false } finally { setSending(false) }
+    try {
+      for (const piece of control ? [value] : typingChunks(value)) {
+        if (generation.current !== token) return false
+        await latest.current.send(piece, control)
+      }
+      setSent(true); return true
+    } catch { setFailed(true); return false } finally { setSending(false) }
   }
   const record = async () => {
     setFailed(false); setSent(false); finishWhenRecording.current = false
@@ -94,9 +114,9 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
     try {
       const controller = new AbortController()
       transcription.current = controller
-      const audioBase64 = await capture.stop()
-      if (audioBase64 === null) return
-      const result = await transcribeLocalDictation(audioBase64, controller.signal).catch((error: unknown) => {
+      const recording = await capture.stop()
+      if (recording === null) return
+      const result = await recording.segments.finish(recording.tail, controller.signal).catch((error: unknown) => {
         if (controller.signal.aborted) return null
         throw error
       })
@@ -108,15 +128,21 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
       }
     } catch { setFailed(true) } finally { setBusy(false) }
   }
+  const latestStop = useRef(stopRecording)
+  latestStop.current = stopRecording
   useEffect(() => {
     if (phase === 'idle') finishWhenRecording.current = false
-    if (phase !== 'recording') return undefined
-    if (finishWhenRecording.current) { finishWhenRecording.current = false; void stopRecording(); return undefined }
-    const timer = setTimeout(() => void stopRecording(), 55_000)
-    return () => clearTimeout(timer)
-    // This timer belongs to the capture, not to status polling renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (phase !== 'recording' || !finishWhenRecording.current) return
+    finishWhenRecording.current = false; void latestStop.current()
   }, [phase])
+  // A dictation runs until it is finished; native reports its segments, and the hour limit as a finish.
+  useEffect(() => {
+    const segments = dictationMicrophone.addListener('recordingSegment', (segment) => capture.segment(segment))
+    const limit = dictationMicrophone.addListener('recordingLimit', () => {
+      if (capture.recording) void latestStop.current()
+    })
+    return () => { segments.remove(); limit.remove() }
+  }, [capture])
   // Hold to talk, or tap to start and tap again to finish.
   const pressIn = () => {
     if (phaseNow.current === 'recording') { finishOnRelease.current = true; return }
@@ -137,7 +163,7 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
     try { await capture.cancel(); await transport.cancel() } catch { setFailed(true) }
   }
   const ready = transport.ready && !sending && !busy && phase === 'idle'
-  const validText = transport.accepts(draft)
+  const validText = draft.length > 0 && typingChunks(draft).every(transport.accepts)
   const dismiss = () => { invalidate(); void capture.cancel().catch(() => undefined); close() }
   const recording = phase === 'recording'
   // A modal is its own native window, so it measures its own safe area.
@@ -161,9 +187,9 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
           <View style={styles.keys}>
             <TextInput style={[styles.input,
               { color: colours.text, borderColor: colours.line, backgroundColor: colours.card }]}
-              placeholderTextColor={colours.muted} multiline value={draft} maxLength={2000}
+              placeholderTextColor={colours.muted} multiline value={draft} maxLength={262_144}
               onChangeText={(text) => { setDraft(text); setSent(false) }}
-              accessibilityLabel={t.preview} placeholder={t.preview} editable={!sending && !busy} />
+              accessibilityLabel={t.preview} placeholder={t.preview} editable={!sending && !busy && phase === 'idle'} />
             <Button primary title={t.type} disabled={!ready || !validText}
               onPress={() => void send(draft).then((typed) => {
               if (typed && transport.typesOnRecognition) setDraft('')
@@ -173,6 +199,7 @@ const PhoneKeyboard = ({ locale, link, close }: { locale: Locale; link: string |
           <View style={styles.keys}>{transport.keys.map((key) => <Key key={key} label={t[key]} disabled={!ready}
             onPress={() => void send(key, true)} />)}</View>
           {!model?.enabled ? <Text style={styles.small}>{t.model}</Text> : null}
+          {elapsed ? <Text style={[styles.small, { color: colours.muted }]}>{elapsed}</Text> : null}
           <Key wide active={recording} label={busy ? t.transcribing : recording ? t.release : t.hold}
             disabled={!model?.enabled || sending || busy || phase === 'stopping'} onPressIn={pressIn} onPressOut={pressOut} />
           {sending || busy || phase !== 'idle' ? <Button title={t.cancel} onPress={() => void cancel()} /> : null}

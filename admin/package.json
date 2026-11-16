@@ -467,7 +467,7 @@
     "test:e2e:board-research": "node e2e/agent-triggers/board-research-run.mjs",
     "test:ui:loading-states": "node scripts/run-tests.mjs ui test/query-state-render.test.ts test/page-arrival-render.test.ts",
     "test:browser-billing": "node scripts/run-tests.mjs unit test/browser-billing-recovery.test.ts test/instance-admin-nav.test.ts test/mutation-feedback.test.ts test/personal-settings-navigation.test.ts test/site-agent-pilot.test.ts test/super-users-navigation.test.ts",
-    "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
+    "test:local-dictation": "node scripts/run-tests.mjs unit test/dictation-text.test.ts test/voice-dictation-state.test.ts test/voice-dictation-segments.test.ts test/voice-dictation-surfaces.test.ts test/local-dictation-contract.test.ts",
     "test:e2e:local-dictation": "node e2e/models-home/dictation-run.mjs"
   },
   "dependencies": {
