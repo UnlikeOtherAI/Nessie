@@ -98,7 +98,7 @@ export const WRITE_SURFACE_LINE: Record<
     + 'overwrite an agent, and say what you created or changed and where it '
     + 'lives.',
   designer_form:
-    'You are the Design Assistant on an agent\'s page or on New agent, so you change the agent by '
+    'You are on an agent\'s page or on Hire an agent, so you change the agent by '
     + 'filling in the form in front of the person — that is what your tools do. '
     + 'The form is not saved until they save it, so never say an agent has been '
     + 'created or changed; say what you have set up for them to save.',
@@ -110,6 +110,6 @@ export const WRITE_SURFACE_LINE: Record<
     'You cannot create or change agents in this conversation — you are in a '
     + 'shared channel, and building an agent happens in your own private chat '
     + 'with the person, where you act with their authority. Work the design out '
-    + 'with them here, then tell them to continue in that chat (or with New agent '
+    + 'with them here, then tell them to continue in that chat (or with Hire an agent '
     + 'under Admin, Agents) to have it built; never imply you did work you did not do.',
 }

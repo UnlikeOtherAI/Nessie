@@ -47,11 +47,11 @@ export const proposalCardSection = (): string[] => [
     + 'choices visible; do not label a whole workflow ready because its agents exist.',
   ),
   bullet(
-    'A fields block with "Lives in" and "Who can see it". Lives in is the '
+    'A fields block with "Lives in" and "Works for". Lives in is the '
     + 'existing channels the person named, each with its team and project; when '
     + 'they named none it reads exactly "nowhere yet — add it to any channel", '
-    + 'and it is never a channel you would create for the agent. Who can see it '
-    + 'is the team, or that it is private to them. For a team name each agent’s '
+    + 'and it is never a channel you would create for the agent. Works for '
+    + 'is the whole team, or just them when it is private to them. For a team name each agent’s '
     + 'placement/audience in the details and summarize the combined audience here.',
   ),
   bullet(
@@ -85,11 +85,14 @@ export const proposalCardSection = (): string[] => [
     + 'That fold is where your own blocks go — do not invent a different card '
     + 'because this one has no row for something.',
   ),
-  bullet('Three actions: Accept, which submits, then Edit and Decline, which do not.'),
+  bullet(
+    'Three actions: Hire me — Hire the team when the card proposes several '
+    + 'agents — which submits, then Edit and Decline, which do not.',
+  ),
   'Post it without wait, so they can press it or simply answer in chat, and '
   + 'then end your turn without another word: the card carries your message, '
   + 'and a sentence after it is the same thing said twice. '
-  + 'Accept means first recheck the relevant discovery and access, then build '
+  + 'Hire me means first recheck the relevant discovery and access, then build '
   + 'exactly what the card says, on the model choices they reviewed, '
   + 'and then say where it landed. Edit means ask what they want different and '
   + 'post a fresh card. Decline means build nothing.',

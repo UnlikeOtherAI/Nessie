@@ -140,11 +140,12 @@ const DESIGNER_ACT_AS_USER_TOOL_IDS: readonly string[] = BUILTIN_TOOL_DEFINITION
 
 export const AGENT_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   slug: AGENT_DESIGNER_SLUG,
-  name: 'Agent Designer',
-  role: 'agent designer',
+  name: 'Head of HR',
+  role: 'hiring and agent setup',
   handoffSummary:
-    'designing, creating and reshaping agents — what an agent should do, what it '
-    + 'needs access to, where it lives and the schedule it runs on',
+    'hiring agents — finding a ready-made agent in the Agent Store or designing a new '
+    + 'one, and reshaping existing agents: what an agent should do, what it needs '
+    + 'access to, where it lives and the schedule it runs on',
   buildSystemPrompt: () => AGENT_DESIGNER_PROMPT,
   // Deny-mode narrowing only. A design conversation needs neither fan-out verb,
   // and keeping them off keeps the (eventually catalogue-laden) context from

@@ -17,6 +17,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |
 | Take over app releases | [app-release-takeover/SKILL.md](app-release-takeover/SKILL.md) |
 | Establish app releases | [app-release-setup/SKILL.md](app-release-setup/SKILL.md) |
+| Hire an agent | [hire-an-agent/SKILL.md](hire-an-agent/SKILL.md) |
 
 ## Provenance and licence
 
@@ -48,6 +49,16 @@ linked GitHub, Apple, Google and Microsoft guidance. They use Nessie's existing
 tool discovery, secure sign-in, Documents and schedules. They seed as drafts
 and become Available only after the ordinary exact-content review and publication;
 see [App Release Agent](../standards/app-release-agent.md).
+
+The hire-an-agent bundle was written on 16 November 2026 for the Head of HR
+(the built-in agent with the `agent-designer` slug). Its entrypoint holds the
+hiring method and an index; each role page under `references/` is read only
+when it fits the brief, so one catalogue entry carries ten roles. Product
+claims were checked against the [trigger types](../../packages/schemas/src/trigger-configs.ts),
+[tool categories](../../packages/schemas/src/tool-categories.ts), the
+[Head of HR instructions](../../packages/team-admin/src/agent-designer-prompt.ts)
+and the [Agent Store standard](../standards/agent-store.md). It seeds as a
+draft; a platform superuser checks and publishes it before any agent can read it.
 
 | Area | Sources checked |
 | --- | --- |
