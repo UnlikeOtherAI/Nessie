@@ -1,6 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaOrgMeRequestScope } from '@nessie/runtime'
-import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
+import { billingAccessReuseFor } from '../services/billing-access-reuse.js'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { getUoaBillingOrganisationCapabilities, getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
@@ -75,4 +75,4 @@ export const registerBillingOrganisationRoutes = (
 
 export const readBillingAccess = (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>,
   input: { actor: AuthorizedActionContext; uoaReadScope?: UoaOrgMeRequestScope }, upstream: UoaBillingClientDeps = {},
-) => getUoaBillingAccess(deps.prisma, input.actor, { ...upstream, assuranceResolver: deps.uoaAssuranceResolver })
+) => billingAccessReuseFor(deps.prisma, { ...upstream, assuranceResolver: deps.uoaAssuranceResolver }).read(input.actor)

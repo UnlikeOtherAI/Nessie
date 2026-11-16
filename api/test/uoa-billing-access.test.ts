@@ -1,3 +1,4 @@
+import { billingAccessReuseFor } from '../src/services/billing-access-reuse.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
@@ -102,4 +103,31 @@ test('a page of parallel requests makes one UOA billing read, reused only within
     assert.equal((await app.inject('/work')).statusCode, 200)
     assert.equal(reads, 7)
   } finally { await app.close() }
+})
+
+
+test('the gate and access GET share their exact allowed projection; writes always read afresh', async () => {
+  let calls = 0
+  const database = {} as never
+  const deps = { readAccess: async () => {
+    calls += 1
+    return { ...projection(), access: { allowed: true, status: 'paid', deadline: null } } as never
+  } }
+  const gate = billingAccessReuseFor(database, deps)
+  const endpoint = billingAccessReuseFor(database, { ...deps })
+  assert.equal(gate, endpoint)
+  await Promise.all(Array.from({ length: 25 }, (_, index) => index % 2
+    ? gate.isAllowed(actorContext as never) : endpoint.read(actorContext as never)))
+  assert.equal(calls, 1)
+  const response = await endpoint.read(actorContext as never)
+  response.access.allowed = false
+  assert.equal(await gate.isAllowed(actorContext as never), true, 'response mutation cannot poison another read')
+  assert.equal(calls, 1)
+  await gate.readFresh(actorContext as never)
+  assert.equal(calls, 2, 'a write never borrows the GET projection')
+  await endpoint.read(actorContext as never)
+  assert.equal(calls, 3, 'a fresh check discarded the previous read reuse')
+  invalidateUoaLiveCaches()
+  await gate.isAllowed(actorContext as never)
+  assert.equal(calls, 4)
 })

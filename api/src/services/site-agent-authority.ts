@@ -1,3 +1,4 @@
+import { requestUoaReadOf } from './request-uoa-read.js'
 import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -41,6 +42,7 @@ export const requireSiteAgentScope = (actor: AuthorizedActionContext) => {
 export const loadSiteAgentAuthority = async (input: {
   prisma: PrismaClient; actor: AuthorizedActionContext; pilot: SiteAgentPilotConfig | null
   ledgerIdentity: LedgerIdentityService | null; ledgerRouted: boolean
+  uoaReadScope?: import('@nessie/runtime').UoaOrgMeRequestScope
   humanAuthority?: HumanAuthorityAdmission
   authorize?: typeof authorizeUoaRequest
 }) => {
@@ -81,7 +83,7 @@ export const loadSiteAgentAuthority = async (input: {
     throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'The selected team is no longer available.')
   }
   const live = await (input.authorize ?? authorizeUoaRequest)(identity.organizationId, identity,
-    { assuranceResolver: input.humanAuthority?.assuranceResolver })
+    { assuranceResolver: input.humanAuthority?.assuranceResolver, uoaReadScope: input.uoaReadScope ?? requestUoaReadOf(actor) })
   if (live.status === 'unavailable') {
     throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Team access could not be verified. Please retry.')
   }

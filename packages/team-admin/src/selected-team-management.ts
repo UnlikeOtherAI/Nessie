@@ -32,9 +32,13 @@ export const resolveSelectedTeamManagement = async (
     }, select: { externalTeamId: true } })
     if (!team) throw new SelectedTeamManagementError('NOT_FOUND', 404)
     if (organization.externalOrgId) {
-      await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId,
-        externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
-        organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps))
+      // Only an admitted GET/HEAD scope already carries the selected team's decision.
+      // Writes and grants retain the original fresh team read as well as their role read.
+      if (!rosterDeps.uoaReadScope) {
+        await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId,
+          externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
+          organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps))
+      }
       const context = await readUoaOrganizationRoleContext(organization.externalOrgId,
         actor.actionContext.uoaIdentity, rosterDeps)
       const org = uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'org', context.role, NESSIE_ORGANIZATION_MANAGE_CAPABILITY)

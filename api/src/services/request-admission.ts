@@ -1,3 +1,4 @@
+import { readUoaRequestLocalState } from './request-admission-local.js'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -77,8 +78,9 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
  * session, token version and encrypted custody row are checked on every
  * request, and a UOA revocation signal drops the reusable decisions.
  *
- * A read's scope captures the admission's own `/org/me` answer when it had to
- * ask, and is handed to the admitted actor so the handler's reads share it.
+ * A read receives the admission's exact `/org/me` answer whether it started,
+ * joined or reused the decision. The handler shares it only inside that
+ * decision's absolute deadline.
  */
 const admitUoaSelectedTeam = async (
   humanAuthority: HumanAuthorityAdmission, actor: AuthorizedActionContext, reusable: boolean,
@@ -124,19 +126,23 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     const verification = (await verifySessionToken(token, deps.authSecret))
     if (!verification.ok) return reject(401, verification.code, verification.message)
 
-    // The local checks are independent reads of the verified claims, so they share one round trip.
+    // Bound person/session/organisation/team checks share one SQL statement; local installs keep their own policy.
     // Their refusals are still decided in this order: person, token version, session, organisation, team.
     const { claims } = verification
     const identity = claims.uoaIdentity
-    const [user, sessionRevoked, sessionActive, organization, selected] = await Promise.all([
-      deps.prisma.user.findUnique({ where: { id: claims.sub } }),
+    const [bound, sessionRevoked, localUser, localSession, localOrganization] = await Promise.all([
+      identity ? readUoaRequestLocalState(deps.prisma, claims) : null,
       deps.isSessionRevokedById(claims.sid),
-      hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
-      deps.prisma.organization.findUnique({ where: { id: claims.org }, select: { externalOrgId: true } }),
-      identity ? deps.prisma.team.findFirst({ where: { id: claims.team,
-        project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
-        externalTeamId: identity.teamId, systemManaged: false }, select: { id: true } }) : null,
+      identity ? null : deps.prisma.user.findUnique({ where: { id: claims.sub } }),
+      identity ? false : hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
+      identity ? null : deps.prisma.organization.findUnique({ where: { id: claims.org },
+        select: { externalOrgId: true } }),
     ])
+    const user = identity ? bound?.user : localUser
+    const sessionActive = identity ? bound?.sessionActive : localSession
+    const organization = identity ? (bound?.organizationPresent ? { externalOrgId: bound.externalOrgId } : null)
+      : localOrganization
+    const selected = bound?.selectedTeamId ? { id: bound.selectedTeamId } : null
     if (!user) return reject(401, 'USER_NOT_FOUND', 'User no longer exists')
 
     if (isSessionTokenRevoked(claims, user.tokenVersion)) {
