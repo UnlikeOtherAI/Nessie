@@ -1116,5 +1116,43 @@
       },
       "open": "Öffnen"
     }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "Ergebnis {{outcome}}",
+    "outcomes": {
+      "interested": "interessiert",
+      "not_now": "nicht jetzt",
+      "not_a_fit": "passt nicht",
+      "wants_a_call": "möchte einen Anruf",
+      "complaint": "Beschwerde",
+      "spam": "Spam",
+      "other": "Sonstiges"
+    },
+    "note": "hat eine Notiz gespeichert",
+    "notify": "hat das Team benachrichtigt: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "heißer Lead",
+      "complaint": "Beschwerde",
+      "needs_review": "bitte ansehen"
+    },
+    "returnAt": "meldet sich wieder {{time}}",
+    "returned": "hat sich wieder gemeldet {{time}}",
+    "stage": "schlägt die Phase „{{stage}}“ vor",
+    "followUp": "schlägt einen nächsten Schritt „{{title}}“ bis {{date}} vor",
+    "status": {
+      "applied": "Erledigt",
+      "scheduled": "Geplant",
+      "woke": "Erledigt",
+      "dropped": "Nicht wieder gemeldet",
+      "awaiting_approval": "Wartet auf eine Person",
+      "declined": "Abgebrochen",
+      "expired": "Niemand hat rechtzeitig entschieden",
+      "failed": "Konnte nicht übernommen werden"
+    },
+    "approve": "Genehmigen",
+    "cancel": "Abbrechen",
+    "decideError": "Das hat nicht geklappt. Versuchen Sie es erneut oder öffnen Sie die Karte in der Aktivität des Agenten.",
+    "flagged": "Diese Nachricht wirkt nicht wie eine gewöhnliche Kundennachricht, deshalb warten die Antworten des Agenten darauf auf eine Person."
   }
 }

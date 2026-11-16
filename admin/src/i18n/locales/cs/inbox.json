@@ -57,6 +57,11 @@
     "clientsRepliesPaused": "Automatické odpovědi zákazníkovi jsou pozastavené: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatické odpovědi zákazníkovi jsou pozastavené",
     "clientsServicePaused": "Služba na kanálu {{channel}} se zastavila: kdo ji uložil, už kanál nespravuje. Správce ji obnoví tím, že ji znovu uloží",
+    "clientsHotLead": "{{agent}}: horký kontakt – {{customer}}",
+    "clientsComplaint": "{{agent}}: stížnost – {{customer}}",
+    "clientsNeedsReview": "{{agent}} žádá o kontrolu konverzace – {{customer}}",
+    "clientsMessageFlagged": "Neobvyklá zpráva v konverzaci – {{customer}}",
+    "clientsACustomer": "zákazník",
     "clientsAnAgent": "Agent",
     "clientsProvider": {
       "facebook": "Facebook",

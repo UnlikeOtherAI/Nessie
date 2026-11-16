@@ -57,6 +57,11 @@
     "clientsRepliesPaused": "Le risposte automatiche a {{customer}} sono in pausa",
     "clientsRepliesPausedUnnamed": "Le risposte automatiche a un cliente sono in pausa",
     "clientsServicePaused": "Un servizio su {{channel}} si è fermato: chi lo ha salvato non gestisce più il canale. Un responsabile lo salva di nuovo per riprenderlo",
+    "clientsHotLead": "{{agent}} ha segnato {{customer}} come contatto caldo",
+    "clientsComplaint": "{{agent}} segnala un reclamo da {{customer}}",
+    "clientsNeedsReview": "{{agent}} ti chiede di guardare la conversazione con {{customer}}",
+    "clientsMessageFlagged": "Un messaggio di {{customer}} non sembra un normale messaggio di un cliente",
+    "clientsACustomer": "un cliente",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {
       "facebook": "Facebook",

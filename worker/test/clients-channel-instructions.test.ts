@@ -39,6 +39,7 @@ test('a website chat kickoff carries the team\'s instructions and the reported p
     'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
     LABEL,
     CZECH,
+    'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
   ].join('\n'))
 })
 

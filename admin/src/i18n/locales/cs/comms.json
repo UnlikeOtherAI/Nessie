@@ -1131,5 +1131,43 @@
       },
       "open": "Otevřít"
     }
+  },
+  "records": {
+    "by": "{{agent}}: {{what}}",
+    "outcome": "výsledek {{outcome}}",
+    "outcomes": {
+      "interested": "má zájem",
+      "not_now": "teď ne",
+      "not_a_fit": "nehodí se",
+      "wants_a_call": "chce zavolat",
+      "complaint": "stížnost",
+      "spam": "spam",
+      "other": "jiné"
+    },
+    "note": "uložil(a) poznámku",
+    "notify": "upozornil(a) tým: {{reason}}",
+    "notifyReasons": {
+      "hot_lead": "horký kontakt",
+      "complaint": "stížnost",
+      "needs_review": "potřebuje kontrolu"
+    },
+    "returnAt": "vrátí se {{time}}",
+    "returned": "vrátil(a) se {{time}}",
+    "stage": "navrhuje fázi „{{stage}}“",
+    "followUp": "navrhuje další krok „{{title}}“ do {{date}}",
+    "status": {
+      "applied": "Hotovo",
+      "scheduled": "Naplánováno",
+      "woke": "Hotovo",
+      "dropped": "Nevrátil(a) se",
+      "awaiting_approval": "Čeká na člověka",
+      "declined": "Zrušeno",
+      "expired": "Nikdo včas nerozhodl",
+      "failed": "Nepodařilo se použít"
+    },
+    "approve": "Schválit",
+    "cancel": "Zrušit",
+    "decideError": "Nepovedlo se. Zkuste to znovu, nebo otevřete kartu v aktivitě agenta.",
+    "flagged": "Tato zpráva nevypadá jako běžná zpráva zákazníka, proto odpovědi agenta na ni čekají na člověka."
   }
 }

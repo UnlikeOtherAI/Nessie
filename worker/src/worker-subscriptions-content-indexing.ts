@@ -18,6 +18,7 @@ import {
   CommsContactNameEmbedJobPayloadSchema,
   COMMS_CONTACT_JUDGE_TOPIC,
   COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
+  COMMS_MESSAGE_SCREENING_TOPIC,
   CommsContactJudgeJobPayloadSchema,
   TASK_EMBED_TOPIC,
   TaskEmbedJobPayloadSchema,
@@ -32,6 +33,7 @@ import { executeMessageEmbedJob } from './control/message-embed.js'
 import { executeConversationTitleJob } from './control/conversation-title.js'
 import { executeCommsContactJudgeJob } from './control/comms-contact-judge.js'
 import { executeCommsCrmSuggestionReview } from './control/comms-crm-suggestion-review.js'
+import { executeCommsMessageScreening } from './control/comms-message-screening.js'
 import { executeCommsContactNameEmbedJob } from './control/comms-contact-name-embed.js'
 import { executeTaskEmbedJob } from './control/task-embed.js'
 import { executeSystemToolFeedbackEmbed, sweepSystemToolFeedbackEmbeddings } from './control/system-tool-feedback-embed.js'
@@ -282,6 +284,12 @@ export const registerContentIndexingSubscriptions = (
     COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
     async (job) => executeCommsCrmSuggestionReview({ prisma, decisionClient,
       ledgerIdentity, ledgerSigningConfigured, realtime: realtimeTransport }, job.payload),
+    { signal: abortSignal },
+  )
+  // Each inbound customer message's screening (docs/standards/clients-records.md → "Screening").
+  subscribe(
+    COMMS_MESSAGE_SCREENING_TOPIC,
+    async (job) => executeCommsMessageScreening({ prisma, decisionClient }, job.payload, abortSignal),
     { signal: abortSignal },
   )
   subscribe(
