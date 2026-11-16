@@ -8,7 +8,8 @@
     "builtInTitle": "Inclus avec Nessie",
     "builtInDescription": "Déjà présents dans chaque équipe. Ouvrez-en un pour voir ce qu’il fait.",
     "askHr": "Personne ne convient ? Dites à Responsable RH ce dont vous avez besoin.",
-    "askHrAction": "Briefer Responsable RH",
+    "askHrAction": "Parler à Responsable RH",
+    "askHrEmpty": "Dites à Responsable RH ce dont vous avez besoin et un agent sera configuré pour vous.",
     "search": "Rechercher des agents",
     "searchPlaceholder": "Rechercher des agents…",
     "clearSearch": "Effacer la recherche",
@@ -226,7 +227,7 @@
   "install": {
     "title": "Embaucher {{name}}",
     "titleNoTeam": "Embaucher {{name}}",
-    "intro": "{{name}} arrive comme votre propre copie. Il démarre sans historique et n’a accès qu’à ce que vous lui donnez.",
+    "intro": "{{name}} arrive comme une nouvelle copie, sans historique, et n’accède qu’à ce que vous lui donnez.",
     "name": "Nom",
     "model": "Modèle",
     "publishedOn": "Publié avec {{model}}.",

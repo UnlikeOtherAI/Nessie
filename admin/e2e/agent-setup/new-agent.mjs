@@ -83,7 +83,7 @@ const landing = async (harness) => {
   await chatInput(page).waitFor({ timeout: SETTLE_MS })
   assert.equal(await creationMode(page), 'create', 'Hire an agent lands on Describe the job')
   if (await draftShown(page)) {
-    await draftSummary(page).getByText('Describe the agent and its draft fills in here.', { exact: true }).waitFor()
+    await draftSummary(page).getByText('Tell the Head of HR about the job. Your new agent appears here.', { exact: true }).waitFor()
   }
   await harness.shoot(page, 'new-create')
 

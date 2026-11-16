@@ -56,7 +56,7 @@
       "mine": {
         "label": "Moji",
         "description": "Váš osobní asistent a agenti, kteří pracují jen pro vás.",
-        "empty": "Zatím pro vás nikdo nepracuje. Najměte si agenta."
+        "empty": "Zatím nemáte žádného vlastního agenta. Najměte si agenta, který bude pracovat jen pro vás."
       },
       "shared": {
         "label": "Sdílení",
@@ -407,11 +407,12 @@
       "opening": "Otevírání…",
       "continue": "Pokračovat v chatu",
       "close": "Zavřít {{name}}",
-      "guidedIntro": "Řekněte mi, co vám zabírá čas, nebo jakou práci potřebujete udělat. Najdu vhodného agenta, nebo ho nastavím.",
+      "guidedIntro": "Jsem Vedoucí HR, náborář zabudovaný v Nessie. Řekněte mi, co vám zabírá čas, nebo jakou práci potřebujete udělat, a najdu vhodného agenta, nebo ho nastavím.",
       "guidedDetails": "Pojmenuji ho a doplním zbytek. Až bude sedět, stiskněte Najměte mě.",
       "configureIntro": "Řekněte mi, co má agent dělat, a připravím návrh.",
       "configureDetails": "Návrh můžete upravit zde nebo pokračovat v chatu; vaše zadání i návrh se přenesou.",
       "placeholder": "Popište práci…",
+      "pagePlaceholder": "Zeptejte se na tohoto agenta…",
       "stop": "Zastavit",
       "send": "Odeslat",
       "pageIntro": "Stránka: {{title}}. {{description}}",

@@ -51,7 +51,7 @@ export const AgentVisibilityPicker = ({
         />
       )}
       <p className="text-sm leading-6 text-[color:var(--tx2)]">{help}</p>
-      <p className="text-xs leading-5 text-[color:var(--tx3)]">{t('hireFor.locked')}</p>
+      <p className="text-sm leading-6 text-[color:var(--tx2)]">{t('hireFor.locked')}</p>
     </fieldset>
   )
 }

@@ -282,7 +282,8 @@ export const DesignerChat = ({
             disabled={streaming}
             onKeyDown={handleKeyDown}
             onChange={(e) => onInputChange(e.target.value)}
-            placeholder={identity?.placeholder ?? t('designer.chat.placeholder')}
+            placeholder={identity?.placeholder
+              ?? t(pageContext ? 'designer.chat.pagePlaceholder' : 'designer.chat.placeholder')}
             rows={1}
             value={input}
           />

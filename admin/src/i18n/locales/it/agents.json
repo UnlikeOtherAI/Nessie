@@ -56,7 +56,7 @@
       "mine": {
         "label": "I miei",
         "description": "Il tuo Assistente personale e gli agenti che lavorano solo per te.",
-        "empty": "Nessuno lavora ancora solo per te. Assumi un agente per cambiare le cose."
+        "empty": "Non hai ancora agenti tuoi. Assumine uno che lavori solo per te."
       },
       "shared": {
         "label": "Condivisi",
@@ -406,11 +406,12 @@
       "opening": "Apertura…",
       "continue": "Continua nella chat",
       "close": "Chiudi {{name}}",
-      "guidedIntro": "Dimmi cosa ti porta via tempo, o il lavoro che serve. Troverò l’agente giusto o ne configurerò uno.",
+      "guidedIntro": "Sono Responsabile HR, il recruiter integrato di Nessie. Dimmi cosa ti porta via tempo o quale lavoro ti serve: troverò l’agente giusto o ne preparerò uno.",
       "guidedDetails": "Gli do un nome e compilo il resto. Quando ti convince, premi Assumimi.",
       "configureIntro": "Dimmi cosa deve fare l’agente e preparerò una bozza.",
       "configureDetails": "Puoi modificare la bozza qui o continuare nella chat; la tua richiesta e la bozza verranno conservate.",
       "placeholder": "Descrivi il lavoro…",
+      "pagePlaceholder": "Chiedi qualcosa su questo agente…",
       "stop": "Interrompi",
       "send": "Invia",
       "pageIntro": "Stai visualizzando {{title}}. {{description}}",

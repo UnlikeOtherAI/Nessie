@@ -14,7 +14,7 @@ export const installSteps = async (context, viewport) => {
   await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
   const dialog = page.getByRole('dialog', { name: 'Hire Refund Desk' })
   await dialog.waitFor()
-  await dialog.getByText('Refund Desk joins as your own copy. It starts with no history and can reach nothing you do not give it.', { exact: false }).waitFor()
+  await dialog.getByText('Refund Desk joins as a fresh copy. It starts with no history and can reach only what you give it.', { exact: false }).waitFor()
   const form = dialog.getByTestId('install-listing-form')
 
   // The listing's recommended level, as this team is offered it.

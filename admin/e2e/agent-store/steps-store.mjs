@@ -58,7 +58,7 @@ export const storeSteps = async (context, viewport) => {
   // briefed in Hire an agent and sends the person back to this store view.
   const askHr = page.getByTestId('agent-store-ask-hr')
   await askHr.getByText('Nobody here fits? Tell the Head of HR what you need.').waitFor()
-  await askHr.getByRole('button', { name: 'Brief the Head of HR' }).click()
+  await askHr.getByRole('button', { name: 'Talk to the Head of HR' }).click()
   await page.getByTestId('left-to').waitFor()
   assert.equal(await leftTo(page), '/admin/agents/new?mode=create')
   assert.equal(await page.getByTestId('left-to').getAttribute('data-return-to'), '/admin/agent-store')

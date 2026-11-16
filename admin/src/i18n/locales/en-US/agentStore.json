@@ -8,7 +8,8 @@
     "builtInTitle": "Included with Nessie",
     "builtInDescription": "Already on every team. Open one to see what it does.",
     "askHr": "Nobody here fits? Tell the Head of HR what you need.",
-    "askHrAction": "Brief the Head of HR",
+    "askHrAction": "Talk to the Head of HR",
+    "askHrEmpty": "Tell the Head of HR what you need and it will set one up.",
     "search": "Search agents",
     "searchPlaceholder": "Search agents…",
     "clearSearch": "Clear search",
@@ -226,7 +227,7 @@
   "install": {
     "title": "Hire {{name}}",
     "titleNoTeam": "Hire {{name}}",
-    "intro": "{{name}} joins as your own copy. It starts with no history and can reach nothing you do not give it.",
+    "intro": "{{name}} joins as a fresh copy. It starts with no history and can reach only what you give it.",
     "name": "Name",
     "model": "Model",
     "publishedOn": "Published on {{model}}.",

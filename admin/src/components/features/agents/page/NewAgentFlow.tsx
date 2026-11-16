@@ -180,6 +180,15 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                 <div className="settings-group-inset">
                   <AgentNameRoleFields form={form} readOnly={false} sideBySide />
                 </div>
+                {/* Who it works for is fixed at hiring, so it is asked beside
+                    the name and not below the fold under Access. */}
+                <div className="settings-group-inset">
+                  <AgentVisibilityPicker
+                    name={form.state.name}
+                    onChange={form.actions.setVisibility}
+                    value={form.state.visibility}
+                  />
+                </div>
               </SettingsGroup>
 
               <SettingsGroup title={setupT('advancedForm.behaviour')}>
@@ -219,13 +228,6 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     />
                   </SettingsRow>
                 ) : null}
-                <div className="settings-group-inset">
-                  <AgentVisibilityPicker
-                    name={form.state.name}
-                    onChange={form.actions.setVisibility}
-                    value={form.state.visibility}
-                  />
-                </div>
                 <SettingsRow layout="compact-action" title={t('settings.todos')}>
                   <Switch
                     checked={form.state.todosEnabled}

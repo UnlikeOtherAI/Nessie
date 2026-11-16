@@ -9,6 +9,7 @@
     "builtInDescription": "Už jsou v každém týmu. Otevřete kteréhokoli a uvidíte, co dělá.",
     "askHr": "Nikdo se nehodí? Popište, koho hledáte, a Vedoucí HR ho najde nebo připraví.",
     "askHrAction": "Popsat, koho hledáte",
+    "askHrEmpty": "Popište Vedoucí HR, co potřebujete, a připraví vám agenta.",
     "search": "Hledat agenty",
     "searchPlaceholder": "Hledat agenty…",
     "clearSearch": "Vymazat hledání",
@@ -238,7 +239,7 @@
   "install": {
     "title": "Najmout agenta {{name}}",
     "titleNoTeam": "Najmout agenta {{name}}",
-    "intro": "{{name}} nastoupí jako vaše vlastní kopie. Začíná bez historie a nemá přístup k ničemu, co mu sami nezpřístupníte.",
+    "intro": "{{name}} nastoupí jako nová kopie. Začíná bez historie a dostane se jen k tomu, co mu dáte.",
     "name": "Název",
     "model": "Model",
     "publishedOn": "Publikováno s modelem {{model}}.",

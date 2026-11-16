@@ -8,7 +8,8 @@
     "builtInTitle": "Inclusi in Nessie",
     "builtInDescription": "Già presenti in ogni team. Aprine uno per vedere cosa fa.",
     "askHr": "Nessuno fa al caso tuo? Di’ a Responsabile HR cosa ti serve.",
-    "askHrAction": "Spiega il lavoro a Responsabile HR",
+    "askHrAction": "Parla con Responsabile HR",
+    "askHrEmpty": "Di’ a Responsabile HR cosa ti serve e preparerà un agente.",
     "search": "Cerca agenti",
     "searchPlaceholder": "Cerca agenti…",
     "clearSearch": "Cancella ricerca",
@@ -226,7 +227,7 @@
   "install": {
     "title": "Assumi {{name}}",
     "titleNoTeam": "Assumi {{name}}",
-    "intro": "{{name}} arriva come copia tutta tua. Parte senza cronologia e non può accedere a nulla che tu non gli dia.",
+    "intro": "{{name}} arriva come nuova copia. Parte senza cronologia e può accedere solo a ciò che gli dai.",
     "name": "Nome",
     "model": "Modello",
     "publishedOn": "Pubblicato con {{model}}.",

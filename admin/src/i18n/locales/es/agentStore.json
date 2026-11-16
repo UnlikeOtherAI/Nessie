@@ -9,6 +9,7 @@
     "builtInDescription": "Ya están en cada equipo. Abre uno para ver qué hace.",
     "askHr": "¿Ninguno encaja? Cuéntale a Responsable de RR. HH. lo que necesitas.",
     "askHrAction": "Hablar con Responsable de RR. HH.",
+    "askHrEmpty": "Cuéntale a Responsable de RR. HH. lo que necesitas y preparará un agente.",
     "search": "Buscar agentes",
     "searchPlaceholder": "Buscar agentes…",
     "clearSearch": "Borrar búsqueda",
@@ -226,7 +227,7 @@
   "install": {
     "title": "Contratar a {{name}}",
     "titleNoTeam": "Contratar a {{name}}",
-    "intro": "{{name}} llega como tu propia copia. Empieza sin historial y no puede acceder a nada que no le des.",
+    "intro": "{{name}} llega como una copia nueva. Empieza sin historial y solo puede acceder a lo que le des.",
     "name": "Nombre",
     "model": "Modelo",
     "publishedOn": "Publicado con {{model}}.",

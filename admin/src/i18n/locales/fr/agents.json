@@ -56,7 +56,7 @@
       "mine": {
         "label": "Les miens",
         "description": "Votre assistant personnel et les agents qui travaillent rien que pour vous.",
-        "empty": "Personne ne travaille encore rien que pour vous. Embauchez un agent pour changer cela."
+        "empty": "Vous n’avez pas encore d’agent à vous. Embauchez-en un qui travaillera rien que pour vous."
       },
       "shared": {
         "label": "Partagés",
@@ -406,11 +406,12 @@
       "opening": "Ouverture…",
       "continue": "Continuer dans la conversation",
       "close": "Fermer {{name}}",
-      "guidedIntro": "Dites-moi ce qui vous prend du temps, ou le travail à faire. Je trouverai le bon agent ou j’en configurerai un.",
+      "guidedIntro": "Je suis Responsable RH, le recruteur intégré de Nessie. Dites-moi ce qui vous prend du temps ou le travail à accomplir : je trouverai le bon agent ou j’en configurerai un.",
       "guidedDetails": "Je lui donne un nom et je complète le reste. Quand tout vous convient, appuyez sur Engagez-moi.",
       "configureIntro": "Dites-moi ce que l’agent doit faire et je préparerai une ébauche.",
       "configureDetails": "Vous pouvez ajuster l’ébauche ici ou poursuivre la conversation ; votre demande et l’ébauche seront conservées.",
       "placeholder": "Décrivez le travail…",
+      "pagePlaceholder": "Posez une question sur cet agent…",
       "stop": "Arrêter",
       "send": "Envoyer",
       "pageIntro": "Vous consultez {{title}}. {{description}}",

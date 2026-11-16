@@ -139,7 +139,9 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
               >
                 {emptyMessage[emptyKind]}
               </EmptyState>
-              <div className="mt-6 flex justify-center"><AgentStoreAskHr /></div>
+              <div className="mt-6 flex justify-center">
+                <AgentStoreAskHr nothingListed={emptyKind === 'nothing'} />
+              </div>
             </div>
           ) : searching ? (
             <div className="mt-6" data-testid="agent-store-search-results">

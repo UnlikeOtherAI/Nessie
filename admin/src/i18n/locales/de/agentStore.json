@@ -8,7 +8,8 @@
     "builtInTitle": "In Nessie enthalten",
     "builtInDescription": "Schon in jedem Team dabei. Öffne einen, um zu sehen, was er macht.",
     "askHr": "Niemand passt? Sag der HR-Leitung, was du brauchst.",
-    "askHrAction": "HR-Leitung briefen",
+    "askHrAction": "Mit der HR-Leitung sprechen",
+    "askHrEmpty": "Sag der HR-Leitung, was du brauchst, und sie richtet einen Agenten ein.",
     "search": "Agenten suchen",
     "searchPlaceholder": "Agenten suchen…",
     "clearSearch": "Suche löschen",
@@ -226,7 +227,7 @@
   "install": {
     "title": "{{name}} einstellen",
     "titleNoTeam": "{{name}} einstellen",
-    "intro": "{{name}} kommt als deine eigene Kopie. Sie startet ohne Verlauf und kann auf nichts zugreifen, was du ihr nicht gibst.",
+    "intro": "{{name}} kommt als frische Kopie dazu. Der Agent startet ohne Verlauf und erreicht nur, was du ihm gibst.",
     "name": "Name",
     "model": "Modell",
     "publishedOn": "Veröffentlicht mit {{model}}.",
