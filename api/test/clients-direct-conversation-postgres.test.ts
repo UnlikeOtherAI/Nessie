@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { ClientsManagementOperationSchema, sharedAgentDmKey, type AuthorizedActionContext,
+import { ClientsManagementOperationSchema, type AuthorizedActionContext,
   type CommsContactAgentRequest } from '@nessie/schemas'
+import { ensureSharedAgentDm } from '@nessie/team-admin'
 import { prepareClientsManagementActor } from '../src/services/comms/clients-management-authority.js'
 import { clientTaskAgentProject } from '../src/services/comms/client-task-agent-authority.js'
 import { outreachWorld } from './outreach-fixture.js'
@@ -11,8 +12,10 @@ import { outreachWorld } from './outreach-fixture.js'
  * A person's own direct conversation with a shared agent of their team reaches
  * Clients records, watches and client Tasks as that person
  * (docs/standards/disclosure-boundaries/private-conversation-lineage.md →
- * "Own words"). The conversation's key must name them and they must be its only member; anybody else's DM, a DM
- * with a second member and a private channel they are not in stay refused.
+ * "Own words"). The conversation's key must name them; anybody else's DM and a private channel they are not in
+ * stay refused. A DM with a second member cannot exist — the database holds a shared agent's DM to exactly the
+ * person its key names (migration `20261012200000_shared_agent_dm_single_member`) — so the authorities' own
+ * sole-member check is proved against a fake in `clients-direct-conversation-members.test.ts`.
  */
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -29,36 +32,29 @@ dbTest('a shared agent reaches Clients management and client Tasks only in the p
     organizationId: seed.organizationId, ownerUserId: seed.manager.id, teamId: seed.teamA, visibility: 'team',
     toolPolicy: { [TOOL]: true, clients_tasks: true } } })
 
-  /** A DM key is unique, so a person's DM is one room: a later case sets its members afresh. */
-  const dmRoom = async (dmFor: string, members: string[]) => {
-    const dmKey = sharedAgentDmKey({ organizationId: seed.organizationId, teamId: seed.teamA, userId: dmFor,
-      agentId: agent.id })
-    const existing = await prisma.channel.findUnique({ where: { dmKey }, select: { id: true } })
-    if (!existing) return null
-    await prisma.channelMember.deleteMany({ where: { channelId: existing.id } })
-    await prisma.channelMember.createMany({ data: members.map(userId => ({ channelId: existing.id, userId })) })
-    return existing
+  /** The person's DM with the agent, made the way the product makes it: keyed to them, them its one member. */
+  const dmOf = (userId: string) => ensureSharedAgentDm(prisma, { agentId: agent.id, agentName: agent.name,
+    organizationId: seed.organizationId, projectId: team.projectId, teamId: seed.teamA, userId })
+
+  /** A private project channel the agent is bound to, with `members` and no DM key. */
+  const privateChannel = async (members: string[]) => {
+    const channel = await prisma.channel.create({ data: { label: 'Room', slug: `room-${randomUUID()}`,
+      organizationId: seed.organizationId, projectId: team.projectId, teamId: seed.teamA, visibility: 'private',
+      members: { create: members.map(userId => ({ userId })) } } })
+    await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+    return channel.id
   }
 
-  /** A room the agent is bound to, with one message from `author` as the trigger of a running run. */
-  const room = async (input: { dmFor?: string; members: string[]; author?: string; visibility?: 'private' }) => {
-    const reused = input.dmFor ? await dmRoom(input.dmFor, input.members) : null
-    const channel = reused ?? await prisma.channel.create({ data: {
-      label: 'Room', organizationId: seed.organizationId, projectId: team.projectId, teamId: seed.teamA,
-      visibility: 'private',
-      ...(input.dmFor ? { type: 'dm' as const, dmKey: sharedAgentDmKey({ organizationId: seed.organizationId,
-        teamId: seed.teamA, userId: input.dmFor, agentId: agent.id }) } : { slug: `room-${randomUUID()}` }),
-      members: { create: input.members.map(userId => ({ userId })) },
-    } })
-    if (!reused) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
-    const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  /** A new thread in `channelId` with one message from `author` as the trigger of a running run. */
+  const turn = async (channelId: string, author = seed.manager.id) => {
+    const thread = await prisma.thread.create({ data: { channelId } })
     const trigger = await prisma.message.create({ data: { threadId: thread.id, role: 'user',
-      userId: input.author ?? seed.manager.id, content: 'Najdi mi prosím kontakt na pana Nováka.' } })
+      userId: author, content: 'Najdi mi prosím kontakt na pana Nováka.' } })
     const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       triggerMessageId: trigger.id, status: 'running' } })
     const actor = world.actor()
     const actorContext: AuthorizedActionContext = { ...actor, actionContext: { ...actor.actionContext,
-      agentId: agent.id as never, toolId: TOOL, channelId: channel.id as never } }
+      agentId: agent.id as never, toolId: TOOL, channelId: channelId as never } }
     const request: CommsContactAgentRequest = { agentId: agent.id, runId: run.id, actorContext,
       action: ClientsManagementOperationSchema.parse({ operation: 'client_management',
         management: { tool: TOOL, input: { action: 'template_list' } } }) }
@@ -66,23 +62,20 @@ dbTest('a shared agent reaches Clients management and client Tasks only in the p
     return { manage: () => prepareClientsManagementActor(deps, request, TOOL), tasks }
   }
 
-  const own = await room({ dmFor: seed.manager.id, members: [seed.manager.id] })
+  const ownDm = await dmOf(seed.manager.id)
+  const own = await turn(ownDm)
   assert.equal((await own.manage()).actor.actorId, seed.manager.id, 'the person\'s own DM is admitted as them')
   assert.equal(await own.tasks(), team.projectId, 'their Task joins the team\'s root project')
 
-  const theirs = await room({ dmFor: seed.responder.id, members: [seed.responder.id] })
+  const theirs = await turn(await dmOf(seed.responder.id))
   await assert.rejects(theirs.manage(), /CLIENTS_MANAGEMENT_FORBIDDEN/, 'another person\'s DM')
   assert.equal(await theirs.tasks(), null)
 
-  const shared = await room({ dmFor: seed.manager.id, members: [seed.manager.id, seed.responder.id] })
-  await assert.rejects(shared.manage(), /CLIENTS_MANAGEMENT_FORBIDDEN/, 'a second member')
-  assert.equal(await shared.tasks(), null)
-
-  const outside = await room({ members: [seed.responder.id] })
+  const outside = await turn(await privateChannel([seed.responder.id]))
   await assert.rejects(outside.manage(), /CLIENTS_MANAGEMENT_FORBIDDEN/, 'a private channel they are not in')
 
-  // The person's DM again, with them its only member once more.
-  const relayed = await room({ dmFor: seed.manager.id, members: [seed.manager.id], author: seed.responder.id })
+  // The person's own DM, on a turn somebody else wrote.
+  const relayed = await turn(ownDm, seed.responder.id)
   await assert.rejects(relayed.manage(), /CLIENTS_MANAGEMENT_FORBIDDEN/, 'a turn somebody else wrote')
 
   await prisma.agent.update({ where: { id: agent.id }, data: { toolPolicy: { [TOOL]: false, clients_tasks: false } } })

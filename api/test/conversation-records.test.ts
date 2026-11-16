@@ -24,19 +24,21 @@ const VIEWER = '00000000-0000-4000-8000-000000000008'
 const ASSIGNEE = '00000000-0000-4000-8000-000000000009'
 const REFERENCE = { provider: 'deepcrm', teamId: TEAM, objectId: 'contacts', recordId: 'crm-1' }
 
-const entry = (id: string, value: Record<string, unknown>) => ({
+const entry = (id: string, minute: number, value: Record<string, unknown>) => ({
   id, inboundMessageId: MESSAGE, kind: value['kind'], status: 'awaiting_approval', value,
-  approvalRequestId: '00000000-0000-4000-8000-0000000000aa', failureReason: null, createdAt: new Date(),
+  approvalRequestId: '00000000-0000-4000-8000-0000000000aa', failureReason: null,
+  createdAt: new Date(Date.UTC(2026, 10, 16, 9, minute)),
   settledAt: null, endpointId: ENDPOINT, streamId: STREAM, clientRecordRef: REFERENCE,
   agent: { id: AGENT, name: 'Juno' },
 })
 
+/** The entries as the query returns them, newest first; the service draws them oldest first. */
 const prismaWith = (grant: boolean) => ({
   commsRecordEntry: { findMany: async () => [
-    entry('00000000-0000-4000-8000-0000000000b1', { kind: 'stage', stage: 'Nabídka odeslána' }),
-    entry('00000000-0000-4000-8000-0000000000b2', { kind: 'follow_up', assigneeUserId: ASSIGNEE,
+    entry('00000000-0000-4000-8000-0000000000b3', 3, { kind: 'outcome', outcome: 'won' }),
+    entry('00000000-0000-4000-8000-0000000000b2', 2, { kind: 'follow_up', assigneeUserId: ASSIGNEE,
       dueDate: '2026-11-24', title: 'Zavolat' }),
-    entry('00000000-0000-4000-8000-0000000000b3', { kind: 'outcome', outcome: 'won' }),
+    entry('00000000-0000-4000-8000-0000000000b1', 1, { kind: 'stage', stage: 'Nabídka odeslána' }),
   ] },
   commsMessageScreening: { findMany: async () => [] },
   commsEndpointGrant: { findMany: async () => grant ? [{ endpointId: ENDPOINT }] : [] },

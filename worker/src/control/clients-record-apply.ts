@@ -57,10 +57,13 @@ export const CLIENTS_RECORD_ASSIGNEE = 'That person does not answer this channel
 
 const HOUR_MS = 60 * 60 * 1000
 
-/** Thrown inside the writing transaction so nothing it wrote, an approval included, survives. */
+/**
+ * Thrown inside the writing transaction so nothing it wrote, an approval included, survives. A refusal is
+ * its message too, so every caller of the writer reads the sentence the agent is told, not a generic error.
+ */
 export class RecordNotWritten extends Error {
   constructor(readonly outcome: { refusal: string } | { existing: { id: string; status: CommsRecordStatus } }) {
-    super('clients record entry not written')
+    super('refusal' in outcome ? outcome.refusal : 'clients record entry not written')
   }
 }
 
