@@ -21,6 +21,8 @@ refuses.
 | A change to the fields the CRM holds | `clients_crm_schema_write`. A person approves every call. |
 | Sending a message | You prepare; a person sends from the Outbox. A first text with `clients_text` and any `mailbox_send` or `email_send` need approval each time. |
 | Being woken by incoming email | An "Email received" trigger, set up by the Personal Assistant with a person. |
+| Being told when a client record changes | `clients_crm_watch`, when granted. |
+| Coming back at a set time | `schedule_task` for a recurring run, `check_back_in` for a single return. |
 | A phone call | There is no tool. Prepare a call sheet for a person. |
 | Putting a list into Clients | A person imports the file at **Clients → Contacts → Import**. |
 | Row-by-row work on a file | `task_set_create`. Its processor searches the web only on a local model with search. |

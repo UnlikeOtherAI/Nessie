@@ -17,8 +17,8 @@ is one.
    can actually handle. A plan that would swamp them is wrong. Do the
    arithmetic: turn the goal into customers or deals per month, and set that
    beside the size of the pool, the value of one customer and the capacity.
-   When the numbers do not fit, say so before anything else. A goal counted
-   in hundreds or thousands of customers is sized with
+   When the numbers do not fit, say so before anything else. Any goal counted
+   in customers, fifty or fifty thousand, is sized with
    [Scale what works](scale-what-works.md).
 2. **Where to win first.** The narrowest group of buyers where the evidence
    says this business wins: the kind of customer it already keeps, a place
@@ -64,9 +64,12 @@ Send the plan as a message of about 200 words with the document linked.
 Answer the owners' direct questions first, then say what you propose to do
 first and why. Plain sentences, no headings. What does not fit waits in the
 plan. When the goal and the numbers do not fit, the numbers come first and
-the message may run to 300 words. An owner who asks for the whole picture
-is asking for the document: the message says what it concludes and what
-you need decided. Ask for a decision only on choices that cost
+the message may run to 300 words, never more. An owner who asks for the
+whole picture is asking for a document. Put the sizing in its own document
+in the Sales folder, named for the goal, and link it from the plan. The
+message then has four parts: whether the goal can be reached and which
+limit binds, the route you would take first, what you need decided, and
+what you need from them. Numbers beyond those belong in the document. Ask for a decision only on choices that cost
 money, reach strangers or carry the company's name. Use `card_post` with a
 `choice` block when you want a clear yes or no. Start the work that needs no
 approval the same day.

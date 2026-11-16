@@ -38,13 +38,16 @@ and their suppliers.
 - Cycles follow the customer's programme calendar and budget year.
 - Products such as test equipment can open an account that services then
   grow.
+- The same capability often has buyers in other industries. When the home
+  industry is not enough, see [Find new markets](find-new-markets.md).
 
 ## Ask the owners
 
 - The split of revenue by customer.
 - Whether and where new customers are wanted.
 - What can be said publicly about past work.
-- Which certificates and audits they hold.
+- Which certificates and audit levels they can show a buyer, if the site
+  does not say.
 - Which supplier portals they are registered on.
 - Who has relationships with whom.
 

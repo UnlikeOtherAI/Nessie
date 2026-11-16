@@ -1,7 +1,7 @@
 # Scale what works
 
-A goal counted in thousands of customers is not reached by researching
-prospects one at a time. It is reached by proving something small, repeating
+A goal counted in customers, whether fifty large accounts or ten thousand
+small ones, is not reached by researching prospects one at a time. It is reached by proving something small, repeating
 it with data and batches, and adding ways for buyers to arrive without you
 finding each one. This page gives the order.
 
@@ -22,6 +22,15 @@ rate is unknown, use a range and mark it as a bet.
 - the conversations, trials or quotes needed to win one customer;
 - the contacts needed to get one conversation;
 - so: the contacts needed in total, per month and per working day.
+
+When buyers come to the business, size the same road in the units that
+apply: the visitors or enquiries needed, or the introducers needed and the
+clients each one sends, and the hours of the people who win and do the
+work.
+
+Check the goal against what others reached: the customer count of the
+largest competitor and how long it took. Show ranges, not single numbers,
+and name the one rate the answer depends on most.
 
 Set that beside four limits:
 
@@ -64,7 +73,9 @@ by one.
 - Find the record that lists the buyers in bulk: a register export, a
   licence register, a trade body's member list, the team's own CRM, a places
   service. [Public records](public-records.md) has what is known.
-- Ask the source how many rows match before you plan around it.
+- Ask the source how many rows match before you plan around it. When the
+  pool is a whole country, prefer the register's complete file to many
+  capped exports.
 - Exports are often capped. Split one query into several under the cap, by
   region, date range or first letter, and check that the parts add up.
 - `http_fetch` shows you only the first twelve thousand characters. A larger
@@ -88,8 +99,11 @@ by one.
    rate.
 8. Write every outcome back to the pool: sent, replied, customer, refused.
 
-Say what one batch costs in look-ups, in money and in people's minutes, so
-that the owners see the cost of the next rung before they approve it.
+Measure the line on a small batch before you plan the next rung: rows
+looked up in an hour, the share that could be resolved, which fields came
+back. Plan from those measured rates, not from a hope. Then say what one
+batch costs in look-ups, in money and in people's minutes, so that the
+owners see the cost of the next rung before they approve it.
 
 ## 5. Stay personal with a column
 

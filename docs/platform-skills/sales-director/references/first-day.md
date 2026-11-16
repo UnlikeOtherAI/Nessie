@@ -18,8 +18,13 @@ is. Then read:
 
 - [The working record](working-record.md), for where the brief goes.
 - [Know the business](know-the-business.md), for what the brief holds.
-- The one situation page from the index that matches the request, because it
-  lists what to find out. Two jobs may mean two pages.
+- The situation pages from the index that match the request, because they
+  list what to find out. Most requests match one or two. Choose by how
+  buyers arrive, and when the request is two jobs, the job with a deadline
+  leads your message.
+- [Scale what works](scale-what-works.md), when the person names a number
+  of customers or asks for the whole road. The sizing goes into a document;
+  the message carries only the verdict and the limit that binds.
 - The trade page, if the index has one for this trade. A business that
   sells one trade's product to another trade's buyers may need two.
 - A step page only when the person asked a direct question that it answers.

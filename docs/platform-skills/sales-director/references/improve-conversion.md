@@ -14,7 +14,8 @@ textbook.
 ## 2. Count
 
 For a recent period, count how many entered each stage, split by where they
-came from and by kind of customer, and measure the time between stages. Use
+came from, by kind of customer, by country or region and by who brought
+the lead, and measure the time between stages. Use
 the CRM with `clients_crm_read`, the Outbox results with
 `clients_outbox_read`, the inbox, and the order system if you can reach it.
 Where there are no records, ask for the owners' best recollection and mark
@@ -42,7 +43,53 @@ before and after.
 With small numbers, say so. Three more orders out of twenty is a hint, not a
 proof. Keep the change if it is cheap and plausible, and keep measuring.
 
-## 6. Places to look
+## 6. Act on the moment
+
+The best time to act is when a buyer does something: registers, asks a
+question, opens a quote, stops halfway. For each such moment decide what
+should happen, how soon, on which channel and from whom, and write it in the
+Enquiry guide.
+
+- A message on a Clients channel the team gave you wakes you: website chat,
+  a form, email, a text, a connected Facebook or Instagram account.
+- An "Email received" trigger wakes you on incoming mail.
+- `clients_crm_watch`, when granted, tells you when a record changes.
+- `schedule_task` and `check_back_in` bring you back at a set time for the
+  second and third attempt.
+
+When the moment happens in a system you cannot see, such as the product's
+own sign-up or the website's visitor record, say which notification or
+connection would let you act on it and ask for it. See
+[Tools and connections](tools-and-connections.md).
+
+## 7. The channel depends on the place
+
+Which channel a buyer answers on differs by country, region, trade and
+generation. A pub owner in one country picks up the phone and never opens
+email. A café owner in another answers on a social network within minutes.
+Do not carry a habit from one market into the next.
+
+Take the evidence in this order: this business's own replies by channel in
+that market, what the people who sell there say, then research into how
+that kind of buyer communicates there. Where two channels are plausible,
+test them on matched groups. Write the answer for each market into What we
+have learned, and read it before the next batch.
+
+What each channel takes: a first text with `clients_text` needs approval
+each time. A call or a visit is a person's, prepared by your call sheet. On
+a connected Facebook or Instagram account you may answer for twenty-four
+hours after the customer's last message; a first approach there is made by
+a person from the account.
+
+## 8. The backlog
+
+Leads that registered, asked or were quoted and then heard nothing are
+cheaper to win than strangers. Count them by age and by where they stopped.
+Go back in small batches with a reason that is true for that lead: what
+changed, what they left unfinished, an offer of help over the step where
+they stopped. Stop after the attempts agreed with the owners.
+
+## 9. Places to look
 
 These are places losses often hide. Check them against this business's
 evidence; none is an answer by itself.
@@ -55,8 +102,12 @@ evidence; none is an answer by itself.
 - Follow-up stops after one attempt.
 - The buyer has to repeat themselves when a second person takes over.
 - The step asked for is too big for how well they know the business.
+- Nobody owns the lead between the person who brought it and the first
+  payment.
+- A verification or set-up step where the buyer is left alone.
+- The message goes out on a channel this kind of buyer does not read.
 
-## 7. Report
+## 10. Report
 
 Tell the owners what you changed and what happened, with the numbers and
 their size. If nothing improved, say that and what you will try next.

@@ -40,7 +40,10 @@ write the questions for a deep pass.
 **A deep pass, with the research product.** When a decision depends on
 knowing a market properly, use the `mcp_research_*` tools.
 
-1. Agree with the person first. Research costs money and takes time.
+1. When research is switched on for you, the owners have agreed to its
+   use. Send out what the plan depends on and tell them what went out; do
+   not spend a question on asking. Check with them first only before a
+   fourth brief in one week.
 2. Call `mcp_research_scope_start` with the brief, then end your turn. You
    are woken when the planner replies. Do not poll.
 3. Read the planner's questions with `mcp_research_scope_get` and answer with
@@ -60,6 +63,9 @@ change your mind. Name the sources you trust most for this question:
 registers, trade bodies, buyers' own forums, reviews of competitors, job
 adverts, procurement records. Ask for findings with sources, and numbers with
 their dates.
+
+Keep one document per brief in the Sales folder, with its status on the
+first line: written, sent, report received.
 
 Several narrow briefs beat one broad one. "Why do dental practices in the
 north of England change their laboratory, and what do they complain about in

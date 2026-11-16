@@ -19,11 +19,13 @@ owners' language, since they read them.
 | Document | Holds | Written when |
 | --- | --- | --- |
 | **Sales brief** | What the business is, sells, to whom, how it sells today, the numbers, the limits, what you still need. Every line marked Known with its source, Assumed, or Unknown. | The first day; updated whenever you learn something. |
-| **Research briefs** | The brief for each long research you asked for, and its status. | When you request research. |
+| **Research briefs** | One document per brief, with its status on the first line: written, sent, report received. | When you send research out. |
 | **Market notes** | Findings about buyers and alternatives, each with its source, and what each means for us. | From your first quick pass; extended when long research returns. |
 | **Sales plan** | The choices from the strategy page, each with its evidence or its test, and the next two weeks. | Before any outreach; changed only with a dated note. |
 | **Prospect pool** | The spreadsheet of prospects, with source, date, score and status per row. | When prospecting starts. |
+| **Road to the goal** | The sizing of the owners' goal: the arithmetic, the limits, the rungs, what each costs. Named for the goal. | When the goal is a number of customers. |
 | **Test log** | One entry per test or change: what, for whom, from when, expected, result. | Every time you try something. |
+| **What we have learned** | One line per lesson about what works for this business: for whom, the evidence, how sure. Your memory between runs. | From the first result; added to at every weekly review. |
 | **Enquiry guide** | What to say, ask and offer when someone enquires. | Before you answer customers. |
 | **Watch definition and log** | Sources, criteria, the last-seen marker, every notice found and what was decided. | When a watch starts. |
 | **Bid folders** | One per bid: requirements table, drafts, the result and feedback. | Per bid. |
@@ -53,8 +55,8 @@ Under each heading, short lines that each end with (Known: source, date),
 
 ## At the start of a run
 
-Read the brief, then the plan if there is one, then the newest entries of
-the test log, then any message from the owners you have not yet acted on. If a
+Read the brief, then the plan if there is one, then What we have learned,
+then the newest entries of the test log, then any message from the owners you have not yet acted on. If a
 scheduled task woke you, read the document its instructions name.
 
 ## At the end of a run
@@ -65,7 +67,8 @@ tried something, the log says so.
 
 ## Reporting to the owners
 
-Once a week, a message of about five lines: what happened, in numbers; what
+[Review every week](review-every-week.md) says how the weekly review runs.
+Its result is a message of about five lines: what happened, in numbers; what
 you learned; what you changed; what you need from them; what comes next.
 Link the documents; do not paste them. Between reports, write only when you
 need a decision, have a result, or found something they should act on today.

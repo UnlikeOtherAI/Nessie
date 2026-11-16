@@ -15,7 +15,8 @@ Sales here means understanding those routes and making each one carry more.
   business's own other teams, past clients, suppliers, banks, trade bodies.
   Which of them sent work more than once.
 - What the business gives back to an introducer: work in return, a good
-  experience for their client, nothing.
+  experience for their client, nothing. And what its profession lets it
+  give: some forbid a fee for a referral.
 - Which clients it wants more of, and what marks one out from outside: size,
   stage, an event such as a sale, a succession, a dispute, a funding round,
   rapid growth.
