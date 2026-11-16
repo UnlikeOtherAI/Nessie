@@ -82,7 +82,7 @@
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
-    "newDescription": "Ein neuer Agent, noch nicht eingestellt. „Stell mich ein“ speichert ihn.",
+    "newDescription": "Ein neuer Agent, noch nicht eingestellt. „Einstellen“ speichert ihn.",
     "newTitle": "Agenten einstellen",
     "tabTitle": "Registerkarte {{tab}} der Agentenseite",
     "helpTitle": "Hilfe zu diesem Agenten",
@@ -133,7 +133,7 @@
   "create": {
     "back": "Zurück",
     "cancel": "Abbrechen",
-    "createAgent": "Stell mich ein",
+    "createAgent": "Einstellen",
     "creating": "Wird eingestellt…",
     "newAgent": "Agenten einstellen",
     "conversationFailed": "{{name}} wurde erstellt, aber das Gespräch konnte nicht geöffnet werden. Wählen Sie {{action}}, um es erneut zu versuchen.",

@@ -61,12 +61,12 @@ export const createdConversationCases = async (harness) => {
     const page = await harness.open(`scenario=new&navigation=1&mode=create${fail ? '&conversation=fail' : ''}`)
     await tellDesigner(page)
     await page.getByText(/^I chose Medium/).waitFor({ timeout: SETTLE_MS })
-    await pressHeaderAction(page, 'Hire me')
+    await pressHeaderAction(page, 'Hire')
     await waitForWrites(page, '/api/agents', 1)
     if (fail) {
       await page.getByRole('alert').filter({ hasText: 'Delivery Helper was created' }).waitFor()
       assert.equal(await page.getByTestId('navigation-created-agent').count(), 0)
-      assert.equal(await page.getByRole('button', { name: 'Hire me', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Hire', exact: true }).count(), 0)
       assert.equal(await page.evaluate(() => window.__agentSetupRouter.state.location.pathname), '/admin/agents/new')
       await harness.shoot(page, 'created-conversation-retry')
       await page.evaluate(() => { window.__modelAccountFixture.failConversation = false })
@@ -160,7 +160,7 @@ const cards = async (harness) => {
   await harness.close(bare)
 }
 
-/** Case 3: Hire me posts the chosen level, never a model, and the web answer as tool policy. */
+/** Case 3: Hire posts the chosen level, never a model, and the web answer as tool policy. */
 const create = async (harness) => {
   for (const web of [false, true]) {
     const page = await harness.open('scenario=new&mode=configure')
@@ -175,7 +175,7 @@ const create = async (harness) => {
       assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
       await harness.shoot(page, 'new-advanced-filled')
     }
-    await pressHeaderAction(page, 'Hire me')
+    await pressHeaderAction(page, 'Hire')
     const [created] = await waitForWrites(page, '/api/agents', 1)
     assert.equal(created.method, 'POST')
     assert.equal(created.body.modelTier, 'high')

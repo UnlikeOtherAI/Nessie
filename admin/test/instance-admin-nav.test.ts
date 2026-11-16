@@ -110,7 +110,7 @@ test('Super users owns platform controls separately from Advanced', () => {
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
       ['/admin/advanced/tool-feedback', 'System tool feedback'],
-      ['/admin/advanced/agent-store-review', 'Agent Store review'],
+      ['/admin/advanced/agent-store-review', 'Agents for hire review'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
     ],

@@ -82,7 +82,7 @@
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
-    "newDescription": "Un agente nuevo, aún sin contratar. Contrátame lo guarda.",
+    "newDescription": "Un agente nuevo, aún sin contratar. Contratar lo guarda.",
     "newTitle": "Contratar un agente",
     "tabTitle": "Pestaña {{tab}} de la página del agente",
     "helpTitle": "Ayuda con este agente",
@@ -133,7 +133,7 @@
   "create": {
     "back": "Volver",
     "cancel": "Cancelar",
-    "createAgent": "Contrátame",
+    "createAgent": "Contratar",
     "creating": "Contratando…",
     "newAgent": "Contratar un agente",
     "conversationFailed": "Se ha creado {{name}}, pero no se ha podido abrir la conversación. Selecciona {{action}} para volver a intentarlo.",
