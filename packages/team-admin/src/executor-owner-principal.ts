@@ -1,4 +1,4 @@
-import type { PrismaClient, Prisma } from '@prisma/client'
+import type { PrismaClient, Prisma, Executor, Team } from '@prisma/client'
 import { TeamIdSchema, UoaSessionIdentitySchema, type PersonalInferencePrincipal } from '@nessie/schemas'
 import { canonicalExecutorJson } from '@nessie/schemas'
 import type { HumanAuthorityAdmission, HumanAuthorityReceipt, HumanAuthorityScope } from '@nessie/runtime'
@@ -11,6 +11,13 @@ export type ExecutorOwnerPrincipalInput = { executorId: string; connectionEpoch:
 declare const preparedBrand: unique symbol
 export type PreparedExecutorOwnerPrincipal = { readonly [preparedBrand]: true }
 type PrincipalSource = { principal: PersonalInferencePrincipal; scope?: HumanAuthorityScope; binding: string }
+export type ExecutorOwnerReadFacts = {
+  executor: Executor | null
+  organization: { externalOrgId: string | null } | null
+  user: { uoaSub: string | null; tokenVersion: number } | null
+  team: Team | null
+  localTeamMember: boolean
+}
 const preparedSources = new WeakMap<PreparedExecutorOwnerPrincipal, { source: PrincipalSource;
   admission?: HumanAuthorityAdmission; receipt?: HumanAuthorityReceipt }>()
 
@@ -22,14 +29,18 @@ const preparedSources = new WeakMap<PreparedExecutorOwnerPrincipal, { source: Pr
 const loadExecutorOwnerPrincipal = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: ExecutorOwnerPrincipalInput,
+  facts?: ExecutorOwnerReadFacts,
 ): Promise<PrincipalSource> => {
-  const executor = await prisma.executor.findFirst({ where: { id: input.executorId, status: 'online', removedAt: null },
+  const executor = facts ? facts.executor : await prisma.executor.findFirst({
+    where: { id: input.executorId, status: 'online', removedAt: null },
     select: { activeConnectionEpoch: true, organizationId: true, pairingOwnerUserId: true,
       pairingTeamId: true, pairingUoaIdentity: true, machinePublicKey: true } })
   if (!executor || executor.activeConnectionEpoch.toString() !== input.connectionEpoch || !executor.pairingTeamId) {
     throw new Error('CHATGPT_PARENT_CONNECTION_UNAVAILABLE')
   }
-  const [organization, user] = await Promise.all([
+  if (facts && (facts.executor?.id !== input.executorId || facts.executor.status !== 'online'
+    || facts.executor.removedAt)) throw new Error('CHATGPT_PARENT_CONNECTION_UNAVAILABLE')
+  const [organization, user] = facts ? [facts.organization, facts.user] : await Promise.all([
     prisma.organization.findUnique({ where: { id: executor.organizationId }, select: { externalOrgId: true } }),
     prisma.user.findUnique({ where: { id: executor.pairingOwnerUserId }, select: { uoaSub: true,
       tokenVersion: true } }),
@@ -39,13 +50,15 @@ const loadExecutorOwnerPrincipal = async (
   if (uoaEnabled || organization.externalOrgId || user.uoaSub) {
     if (!organization.externalOrgId || !user.uoaSub) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
     const localTeamId = TeamIdSchema.safeParse(executor.pairingTeamId)
-    const team = await prisma.team.findFirst({ where: { OR: [
+    const team = facts ? facts.team : await prisma.team.findFirst({ where: { OR: [
       ...(localTeamId.success ? [{ id: localTeamId.data }] : []), { externalTeamId: executor.pairingTeamId },
     ], externalOrgId: organization.externalOrgId, project: { organizationId: executor.organizationId },
     systemManaged: false }, select: { id: true, externalTeamId: true } })
     const original = UoaSessionIdentitySchema.safeParse(input.capturedIdentity
       ? input.capturedIdentity.value : executor.pairingUoaIdentity)
-    if (!team?.externalTeamId || !original.success || !original.data.assuranceCredentialId
+    if (!team?.externalTeamId || facts && (team.systemManaged || team.externalOrgId !== organization.externalOrgId
+      || team.id !== executor.pairingTeamId && team.externalTeamId !== executor.pairingTeamId)
+      || !original.success || !original.data.assuranceCredentialId
       || original.data.subject !== user.uoaSub || original.data.organizationId !== organization.externalOrgId
       || original.data.teamId !== team.externalTeamId) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
     return { scope: { organizationId: executor.organizationId, teamId: team.id, userId: executor.pairingOwnerUserId,
@@ -61,12 +74,13 @@ const loadExecutorOwnerPrincipal = async (
   // UOA-bound people/teams cannot be relabelled as locally authoritative when
   // the operator temporarily disables the provider or org mapping is missing.
   const localTeamId = TeamIdSchema.safeParse(executor.pairingTeamId)
-  const team = await prisma.team.findFirst({ where: { OR: [
+  const team = facts ? facts.team : await prisma.team.findFirst({ where: { OR: [
     ...(localTeamId.success ? [{ id: localTeamId.data }] : []), { externalTeamId: executor.pairingTeamId },
   ] }, select: { id: true, externalOrgId: true, externalTeamId: true } })
-  if (!team || team.externalOrgId || team.externalTeamId) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
+  if (!team || team.externalOrgId || team.externalTeamId
+    || facts && team.id !== executor.pairingTeamId) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
   // Only a genuinely unbound install owns local membership.
-  const membership = await prisma.teamMember.findFirst({ where: { teamId: team.id,
+  const membership = facts ? facts.localTeamMember : await prisma.teamMember.findFirst({ where: { teamId: team.id,
     userId: executor.pairingOwnerUserId, user: { organizationMembers: { some: {
       organizationId: executor.organizationId, deactivatedAt: null,
     } } } }, select: { userId: true } })
@@ -79,6 +93,10 @@ const loadExecutorOwnerPrincipal = async (
     organizationId: executor.organizationId, teamId: team.id,
     ownerUserId: executor.pairingOwnerUserId, ownerSubject: `local:${executor.pairingOwnerUserId}` } }
 }
+
+/** The same source checks for a read-only page; no preparation token or mutation grant is returned. */
+export const projectExecutorOwnerReadSource = (input: ExecutorOwnerPrincipalInput, facts: ExecutorOwnerReadFacts) =>
+  loadExecutorOwnerPrincipal(undefined as never, input, facts)
 
 /** Remote authority is prepared only on a full client, before mutation locks. */
 export const prepareExecutorOwnerPrincipal = async (prisma: PrismaClient, input: ExecutorOwnerPrincipalInput,
