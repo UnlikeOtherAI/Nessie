@@ -92,7 +92,8 @@
     "suggested": "{{agent}} propone enviarlo {{when}}.",
     "scheduled": "Sale {{when}}, programado por {{by}}. Cancela la programación para cambiarlo.",
     "sending": "Enviando…",
-    "cannotSend": "Solo quienes responden en {{from}} pueden enviarlo."
+    "cannotSend": "Solo quienes responden en {{from}} pueden enviarlo.",
+    "readOnly": "Puedes leer estos mensajes. Quien responde en este canal puede cambiarlos y enviarlos."
   },
   "sendBack": {
     "title": "Devolver a {{agent}}",

@@ -4,7 +4,7 @@ import { deepCrmArgumentsSha256, deepCrmToolArguments, originalHumanAuthorId,
 import { ClientOpeningHoursSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
-import type { ConsumedSourceSink } from './disclosure-basis.js'
+import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { canonicalClientsWrite, exactClientsWriteTool, loadClientsWriteTarget } from './clients-write-target.js'
 import { privateSourcesAuthoredBy } from '../mcp-private-destination.js'
@@ -291,6 +291,47 @@ export const authorizeCrmWriteDisclosure = async (input: DisclosureInput): Promi
     } })
     return { status: 'authorized', permit }
   } catch { return { status: 'denied' } }
+}
+
+/** The kind of source a team-wide write cannot hold, in words the agent can pass on. */
+const SOURCE_KIND: Record<string, string> = {
+  user: 'something only one person may read, such as their client records or next steps',
+  project: 'a project’s material',
+  channel: 'a conversation not every member of the team may read',
+  agent: 'an agent’s own private material',
+}
+
+/**
+ * What a run read that a write read by every member of a team, with no
+ * disclosure basis of its own (the Outbox), cannot hold
+ * (docs/standards/disclosure-boundaries.md). The team and its organisation
+ * imply that audience; anything else is split in two. `privateConversation`
+ * is a private conversation's own scope, which only the exact-request permit
+ * of the person who wrote every such source can release. `blocking` is the
+ * rest — a person's scope, a project's, a room's restricted message, a
+ * document — which no permit releases, because nobody in this run decided
+ * that the whole team may read it.
+ */
+export const teamAudienceBeyond = (
+  sources: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
+  scope: { organizationId: string; teamId: string },
+): { blocking: BasisScope[]; privateConversation: BasisScope[] } => {
+  const privateChannels = new Set(sources.privateConversationSources().map(source => source.sourceChannelId))
+  const beyond = subtractImpliedScopes(sources.list(), [
+    { scopeType: 'organization', scopeId: scope.organizationId }, { scopeType: 'team', scopeId: scope.teamId },
+  ])
+  const isPrivateConversation = (source: BasisScope) => source.scopeType === 'channel'
+    && privateChannels.has(source.scopeId)
+  return { blocking: beyond.filter(source => !isPrivateConversation(source)),
+    privateConversation: beyond.filter(isPrivateConversation) }
+}
+
+/** The refusal for `teamAudienceBeyond(...).blocking`: which kind of source stops it, and who can do it instead. */
+export const teamAudienceRefusal = (blocking: readonly BasisScope[], surface: string, what: string): string => {
+  const kinds = [...new Set(blocking.map(source => SOURCE_KIND[source.scopeType]
+    ?? 'a document or mailbox only some people may read'))]
+  return `This run read ${kinds.join('; and ')}. Everyone in the channel’s team reads ${surface}, so ${what}. `
+    + 'A person who may read that source can prepare the message with it instead.'
 }
 
 export const consumeCrmWriteDisclosure = async (

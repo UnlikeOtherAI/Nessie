@@ -16,7 +16,9 @@ import {
 import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
+import {
+  consumeCrmWriteDisclosure, teamAudienceBeyond, teamAudienceRefusal,
+} from '../execute/crm-write-disclosure.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
@@ -55,18 +57,27 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
 })
 
 /**
- * An Outbox item has no disclosure basis: every grantee of its channel reads
- * it, and a customer once it is sent. So after a shared agent read private
- * conversation, a prepare or revise needs the exact-request permit the run
- * authorizer mints only when the live person asking wrote every private source
- * and asked for exactly this (`crm-write-disclosure.ts`); it is consumed here,
- * once, against this exact call.
+ * An Outbox item has no disclosure basis: every member of its channel's team
+ * reads it, and a customer once it is sent. So everything the run read must
+ * be the team's to read (`teamAudienceBeyond`). A person's scope, a project's,
+ * a restricted message or a document refuses, attended or not, whoever the
+ * agent is: no permit releases it. A private conversation's own words are
+ * the one exception: after a shared agent read them, a prepare or revise
+ * needs the exact-request permit the run authorizer mints only when the live
+ * person asking wrote every private source and asked for exactly this
+ * (`crm-write-disclosure.ts`); it is consumed here, once, against this exact
+ * call. The Personal Assistant's own conversation stays its owner's, as the
+ * private-conversation gate leaves it.
  */
-const assertOutboxSourcesShareable = async (
+export const assertOutboxSourcesShareable = async (
   context: BuiltinToolRuntimeContext, toolName: string, args: Record<string, unknown>,
 ): Promise<void> => {
   const sources = context.consumedSources
-  if (context.agentKind !== 'shared' || !sources || sources.privateConversationSources().length === 0) return
+  if (!sources) throw new Error('This run keeps no record of what it read, so nothing was prepared.')
+  const { blocking } = teamAudienceBeyond(sources, {
+    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) })
+  if (blocking.length > 0) throw new Error(teamAudienceRefusal(blocking, 'the Outbox', 'nothing was prepared'))
+  if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return
   const permit = context.crmWriteDisclosurePermit
   if (!permit || !await consumeCrmWriteDisclosure(permit, {
     actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,

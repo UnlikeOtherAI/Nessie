@@ -43,15 +43,15 @@ const DASHBOARD = {
   id: 'dashboard', kind: 'dashboard' as const, title: 'Pub map: taps and guest beers',
 }
 
-type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'canSend' | 'endpointId' | 'from' | 'id' | 'requestId'
-  | 'requestTitle' | 'revision' | 'rewritten' | 'status'>
+type Draft = Omit<OutboxItem, 'agent' | 'agentMessage' | 'canChange' | 'canSend' | 'endpointId' | 'from' | 'id'
+  | 'requestId' | 'requestTitle' | 'revision' | 'rewritten' | 'status'>
   & Partial<Pick<OutboxItem, 'rewritten' | 'status'>> & { id: keyof typeof ID; requestId: keyof typeof ID }
 
 const FROM = { email: 'sales@rush.example', sms: '+44 7700 900100 · Rush Brewery' }
 
 const item = ({ id, requestId, ...draft }: Draft): OutboxItem => ({
-  rewritten: false, status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message, canSend: true,
-  endpointId: ENDPOINT_ID, from: FROM[draft.channel], id: ID[id], requestId: ID[requestId],
+  rewritten: false, status: 'to_review', ...draft, agent: AGENT, agentMessage: draft.message, canChange: true,
+  canSend: true, endpointId: ENDPOINT_ID, from: FROM[draft.channel], id: ID[id], requestId: ID[requestId],
   requestTitle: TITLES.get(ID[requestId]) ?? '', revision: 0,
 })
 
