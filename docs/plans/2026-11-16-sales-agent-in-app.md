@@ -264,7 +264,7 @@ kind, website chat included. One call carries one entry of one kind:
 
 | Kind | Fields | Applied |
 | --- | --- | --- |
-| `outcome` | one of `interested`, `not_now`, `not_a_fit`, `wants_a_call`, `complaint`, `spam`, `other` | At once, as Nessie's own row on the conversation. |
+| `outcome` | one of `interested`, `not_now`, `not_a_fit`, `wants_a_call`, `won`, `complaint`, `spam`, `other` | At once, as Nessie's own row on the conversation. |
 | `note` | text up to 500 characters | At once, as an internal note. Shown to a later run between the untrusted-text markers. |
 | `return_at` | a time within 30 days | At once. Queues this conversation's own wake, with the same confined tools and no text. |
 | `notify` | one of `hot_lead`, `complaint`, `needs_review` | At once. An attention alert that does not pause automatic replies. |
@@ -287,13 +287,18 @@ and `uncertain`. The verdict is stored per message. Any verdict other than
 `ordinary`, with `ordinary` needing a probability of 0.99, has these effects
 and no others: an automatic reply becomes a draft; `stage` and `follow_up`
 entries for that message are refused; the conversation gets one attention
-alert. A missing or late verdict blocks nothing for replies and refuses
-`stage` and `follow_up`. Test fixtures include Czech, German, Spanish and
+alert. An automatic reply needs a finished, confident `ordinary` for every
+message it answers: a screening still running is waited for at most about 8
+seconds, then the reply is a draft; an unavailable or failed one is a draft at
+once; the send's claim checks again. A missing or late verdict also refuses
+`stage` and `follow_up`. Screening asks nothing when no automatic reply can
+follow, and stops at a daily cap per channel, which alerts once a day. Test fixtures include Czech, German, Spanish and
 Japanese text, SMS slang, misspellings, homoglyphs, zero-width characters
 and harmless messages that mention instructions.
 
-**Links.** An automatic reply may link only to the team's verified email
-domains, the website chat's allowed websites and the hosts of links in the
+**Links.** Hosts are read with the URL parser; a link with no single
+readable host is a draft. An automatic reply may link only to the team's
+verified email domains, the website chat's allowed websites and the hosts of links in the
 documents the run read. A reply with any other host becomes a draft with the
 reason `unlisted_link`. If reading link hosts from the consumed documents is
 not possible, ship the first two and report it.

@@ -29,14 +29,19 @@ const ASSIGNEE = '00000000-0000-4000-8000-000000000008'
 const CONTACT = '00000000-0000-4000-8000-000000000009'
 const AUTHORITY = '00000000-0000-4000-8000-00000000000a'
 
-type Entry = { kind: 'stage' | 'follow_up'; value: Record<string, unknown>; status?: string }
+type Entry = { kind: 'stage' | 'follow_up'; value: Record<string, unknown>; status?: string
+  /** The client record frozen when the agent proposed it; the conversation's own by default. */
+  clientRecordRef?: Record<string, unknown> | null }
+
+const LINKED = { provider: 'deepcrm', teamId: TEAM, objectId: 'contacts', recordId: 'crm-record-1' }
 
 const fakePrisma = (entry: Entry, options: { grant?: boolean; linked?: boolean } = {}) => {
   const settled: Array<Record<string, unknown>> = []
   const prisma = {
     commsRecordEntry: {
       findFirst: async () => ({ id: ENTRY, status: entry.status ?? 'awaiting_approval', kind: entry.kind,
-        value: entry.value, endpointId: ENDPOINT, conversationId: CONVERSATION, teamId: TEAM, organizationId: ORG }),
+        value: entry.value, endpointId: ENDPOINT, conversationId: CONVERSATION, teamId: TEAM, organizationId: ORG,
+        clientRecordRef: entry.clientRecordRef === undefined ? LINKED : entry.clientRecordRef }),
       updateMany: async ({ data }: { data: Record<string, unknown> }) => { settled.push(data); return { count: 1 } },
     },
     commsEndpointGrant: { findUnique: async () => options.grant === false ? null : { userId: PRESSER } },
@@ -147,4 +152,19 @@ test('an entry already settled is left alone, and a CRM outage retries without f
   const retry = await runClientsRecordApplyEffect(down.prisma, services, approval, presser())
   assert.equal(retry.retry, true)
   assert.deepEqual(down.settled, [])
+})
+
+test('a conversation relinked to another client record since the proposal applies nothing', async () => {
+  for (const kind of ['stage', 'follow_up'] as const) {
+    const value = kind === 'stage' ? { kind, stage: 'proposal' }
+      : { kind, assigneeUserId: ASSIGNEE, dueDate: '2026-11-24', title: 'Zavolat' }
+    for (const clientRecordRef of [{ ...LINKED, recordId: 'crm-record-OLD' }, null]) {
+      const { prisma, settled } = fakePrisma({ kind, value, clientRecordRef })
+      const { services, calls } = fakeServices()
+      const result = await runClientsRecordApplyEffect(prisma, services, approval, presser())
+      assert.equal(result.note, 'customer record entry not applied: record_changed')
+      assert.deepEqual([calls.writes, calls.tasks], [[], []], kind)
+      assert.deepEqual(settled.map((row) => [row.status, row.failureReason]), [['failed', 'record_changed']])
+    }
+  }
 })

@@ -1,6 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 import {
+  ClientTaskReferenceSchema,
   CommsRecordValueSchema,
   isLifecycleField,
   type AuthorizedActionContext,
@@ -19,10 +20,12 @@ import { CrmRecordError } from './crm-records/provider.js'
  * `follow_up` entry as themself, through the same CRM and Clients Task writers
  * their own clicks use, with their own CRM authority. Nothing applies one
  * without that press: there is no standing grant. The entry's value was
- * validated when it was written and is validated again here; the client
- * record is read again from the conversation's structure, never from the
- * entry, and the presser must still hold a role on the channel in the team
- * they are working in.
+ * validated when it was written and is validated again here. The client
+ * record it was proposed for was frozen on the entry; the conversation's
+ * structure is read again, and a conversation that now points at another
+ * record settles the entry `failed` with `record_changed`, applying nothing.
+ * The presser must still hold a role on the channel in the team they are
+ * working in.
  */
 
 export type ClientRecordEffectServices = {
@@ -53,6 +56,25 @@ type EffectResult = { note?: string; retry?: boolean }
 const sameStage = (option: { value: string; label: string }, wanted: string): boolean => {
   const fold = (value: string) => value.normalize('NFC').trim().toLocaleLowerCase()
   return fold(option.value) === fold(wanted) || fold(option.label) === fold(wanted)
+}
+
+const sameReference = (left: ClientTaskReference, right: ClientTaskReference): boolean =>
+  left.provider === right.provider && left.teamId === right.teamId && left.objectId === right.objectId
+  && left.recordId === right.recordId
+
+/** The record's name and current stage, read as the viewer, for the Inbox line; display only. */
+export const readClientForRecordLine = async (
+  services: ClientRecordEffectServices,
+  actor: AuthorizedActionContext,
+  reference: ClientTaskReference,
+): Promise<{ label: string | null; stage: string | null }> => {
+  const { schema, record } = await services.crm.get(actor, { kind: 'objects', provider: reference.provider,
+    teamId: reference.teamId, objectId: reference.objectId }, reference.recordId)
+  const field = schema.fields.find((candidate) => isLifecycleField(candidate.key))
+  const current = field ? record.values[field.key] : undefined
+  const option = field?.options.find((candidate) => candidate.value === current)
+  return { label: record.displayName ?? null,
+    stage: option?.label ?? (typeof current === 'string' && current.length > 0 ? current : null) }
 }
 
 /** The stage, matched exactly against the record's live lifecycle options, written as the presser. */
@@ -93,7 +115,7 @@ export const runClientsRecordApplyEffect = async (
 ): Promise<EffectResult> => {
   const entry = await prisma.commsRecordEntry.findFirst({ where: { approvalRequestId: approval.id,
     organizationId: actor.tenant.organizationId }, select: { id: true, status: true, kind: true, value: true,
-    endpointId: true, conversationId: true, teamId: true, organizationId: true } })
+    endpointId: true, conversationId: true, teamId: true, organizationId: true, clientRecordRef: true } })
   if (!entry) return { note: 'customer record entry no longer exists' }
   if (entry.status !== 'awaiting_approval') return { note: `customer record entry already ${entry.status}` }
   const fail = async (failureReason: string): Promise<EffectResult> => {
@@ -111,6 +133,9 @@ export const runClientsRecordApplyEffect = async (
   const reference = await commsConversationClientRecord(prisma, { organizationId: entry.organizationId,
     teamId: entry.teamId, conversationId: entry.conversationId })
   if (!reference) return fail('no_record')
+  // The record the person was shown is the one the proposal was made for; a relinked conversation is stale.
+  const frozen = ClientTaskReferenceSchema.safeParse(entry.clientRecordRef)
+  if (!frozen.success || !sameReference(frozen.data, reference)) return fail('record_changed')
   if (!services) return { note: 'client record services are not available in this process', retry: true }
   try {
     if (value.data.kind === 'stage') {

@@ -15366,6 +15366,8 @@ model CommsRecordEntry {
   appliedByUserId      String?           @map("applied_by_user_id") @db.Uuid
   /// A structural code (`cancelled`, `expired`, `unknown_stage`, `no_record`, …), never customer text.
   failureReason        String?           @map("failure_reason")
+  /// A `stage` or `follow_up` entry's client record (`ClientTaskReference`), frozen when it was proposed.
+  clientRecordRef      Json?             @map("client_record_ref") @db.JsonB
   createdAt            DateTime          @default(now()) @map("created_at")
   settledAt            DateTime?         @map("settled_at")
 
@@ -15399,6 +15401,8 @@ model CommsMessageScreening {
   messageId      String                 @id @map("message_id") @db.Uuid
   organizationId String                 @map("organization_id") @db.Uuid
   conversationId String                 @map("conversation_id") @db.Uuid
+  /// The message's channel, for the channel's daily screening cap.
+  endpointId     String?                @map("endpoint_id") @db.Uuid
   /// `pending`, `done` or `unavailable` (a check constraint in the migration).
   state          String                 @default("pending")
   verdict        CommsScreeningVerdict?
@@ -15415,6 +15419,7 @@ model CommsMessageScreening {
   message CommsMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   @@index([conversationId])
+  @@index([endpointId, createdAt], map: "comms_message_screenings_endpoint_created_idx")
   @@map("comms_message_screenings")
 }
 

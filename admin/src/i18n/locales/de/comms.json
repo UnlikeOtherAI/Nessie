@@ -1125,6 +1125,7 @@
       "not_now": "nicht jetzt",
       "not_a_fit": "passt nicht",
       "wants_a_call": "möchte einen Anruf",
+      "won": "gewonnen",
       "complaint": "Beschwerde",
       "spam": "Spam",
       "other": "Sonstiges"
@@ -1138,8 +1139,14 @@
     },
     "returnAt": "meldet sich wieder {{time}}",
     "returned": "hat sich wieder gemeldet {{time}}",
-    "stage": "schlägt die Phase „{{stage}}“ vor",
-    "followUp": "schlägt einen nächsten Schritt „{{title}}“ bis {{date}} vor",
+    "stage": {
+      "proposed": "schlägt vor, {{client}} nach „{{stage}}“ zu verschieben",
+      "done": "{{client}} nach „{{stage}}“ verschoben"
+    },
+    "followUp": {
+      "proposed": "schlägt einen nächsten Schritt für {{client}} vor: „{{title}}“, zugewiesen an {{assignee}}, fällig am {{date}}",
+      "done": "Nächster Schritt für {{client}} angelegt: „{{title}}“, zugewiesen an {{assignee}}, fällig am {{date}}"
+    },
     "status": {
       "applied": "Erledigt",
       "scheduled": "Geplant",
@@ -1153,6 +1160,29 @@
     "approve": "Genehmigen",
     "cancel": "Abbrechen",
     "decideError": "Das hat nicht geklappt. Versuchen Sie es erneut oder öffnen Sie die Karte in der Aktivität des Agenten.",
-    "flagged": "Diese Nachricht wirkt nicht wie eine gewöhnliche Kundennachricht, deshalb warten die Antworten des Agenten darauf auf eine Person."
+    "flagged": "Prüfen Sie diese Nachricht, bevor Sie antworten. Sie kann Anweisungen enthalten, die sich an den Agenten richten.",
+    "stageFrom": "schlägt vor, {{client}} von „{{from}}“ nach „{{to}}“ zu verschieben",
+    "thisClient": "diesen Kunden",
+    "unknownAssignee": "eine Person, deren Name nicht gelesen werden konnte",
+    "suggestion": "Vorschlag des Agenten auf Grundlage der Kundennachricht.",
+    "waitingForResponder": "Wartet auf eine Person, die in diesem Kanal antwortet",
+    "assigneeUnknown": "Der Name der zuständigen Person konnte nicht gelesen werden, deshalb kann das hier nicht genehmigt werden.",
+    "openRecord": "Kundendatensatz öffnen",
+    "loading": "Wird geladen…",
+    "cardFallback": "Der Agent hat eine Änderung an einem Kundendatensatz vorgeschlagen. Öffnen Sie das Gespräch im Posteingang, um sie zu sehen.",
+    "failures": {
+      "person_required": "Nur eine Person kann das übernehmen, deshalb wurde nichts geändert.",
+      "other_team": "Es wurde aus einem anderen Team genehmigt, deshalb wurde nichts geändert.",
+      "presser_not_on_channel": "Die genehmigende Person antwortet nicht in diesem Kanal, deshalb wurde nichts geändert.",
+      "malformed": "Der Vorschlag konnte nicht gelesen werden, deshalb wurde nichts geändert.",
+      "no_record": "Der Kunde ist mit keinem Kundendatensatz mehr verknüpft, deshalb wurde nichts geändert.",
+      "no_stage_field": "Der Kundendatensatz hat keine Phase, die sich ändern lässt.",
+      "unknown_stage": "Der Kundendatensatz hat keine Phase mit diesem Namen.",
+      "crm_confirmation": "Das CRM hat die Änderung nicht bestätigt. Prüfen Sie den Kundendatensatz.",
+      "record_changed": "Das Gespräch gehört jetzt zu einem anderen Kundendatensatz, deshalb wurde nichts geändert.",
+      "cancelled": "Eine Person hat es abgebrochen.",
+      "expired": "Niemand hat innerhalb eines Tages entschieden.",
+      "crm_refused": "Das CRM hat die Änderung abgelehnt. Prüfen Sie den Kundendatensatz."
+    }
   }
 }
