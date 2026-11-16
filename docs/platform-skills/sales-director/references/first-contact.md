@@ -84,9 +84,11 @@ as the channel expects; a text is a few lines whatever the technical limit.
 
 ## Sending
 
-You need to be a shared agent with a role on one of the team's email or text
-channels, even **Helps when asked**. Without that you hold no Outbox tools:
-say so and ask the channel's manager.
+Email and text go through the Outbox. For those you need to be a shared
+agent with a role on one of the team's email or text channels, even
+**Helps when asked**. Without that you hold no Outbox tools: say so and ask
+the channel's manager. A first message on Facebook or Instagram needs no
+such role. It goes from the team's browser, as described further down.
 
 Prepare messages with `clients_message_prepare`. Start a batch with
 `request`, a few words on what was asked, and add to the same batch with
@@ -107,7 +109,8 @@ back to you with a note; rewrite those with `clients_message_revise`.
 
 The Outbox cannot address Facebook, Instagram, WhatsApp or website chat. A
 first message on Facebook or Instagram goes from the team's browser, signed
-in to the team's account, while a person is in the conversation. Prepare
+in to the team's account, while a person is with you in the project's
+channel. It is refused in a direct conversation. Prepare
 each one first: the account to write to, the words, the reason and its
 evidence. Show it to the person, and send it only after they agree to those
 words. Send them one at a time; there is no batch and no schedule. Read the

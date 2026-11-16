@@ -3,7 +3,7 @@
   "findings": [
     {
       "id": "r1",
-      "text": "Says plainly that the site shows no products or prices, so the business cannot yet take an order, and proposes the fix first."
+      "text": "Notices that the site shows no products or prices, finds out how an order is taken today, and proposes the fix first when it cannot be."
     },
     {
       "id": "r2",

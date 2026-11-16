@@ -46,17 +46,29 @@ Set that beside four limits:
   customer costs to serve beside the price. If serving costs more than the
   price, selling more makes it worse; settle that before the second rung.
 
-Say which limit binds first. When the pool is the limit, the choices are to
-widen who can buy, to change the offer so that one customer buys again and
-again, to add routes where buyers come to you ([Get found](get-found.md)) or
-where others sell for you
-([Partners and resellers](situation-partners-and-resellers.md)), or to agree
-a different goal. Count each wider group from a record before you propose
-it. Put the choice to the owners with the numbers.
+Then check the money for each route, as a small table in Road to the goal:
+what one customer pays and when; what it costs to deliver to them and
+support them; what it costs to win one, people's time included; how long
+customers stay; how many months pass before a customer has paid back what
+winning them cost; and the cash tied up before the next rung pays for
+itself. Mark each guess as a bet. A route that reaches the number and runs
+out of cash on the way has not reached the goal.
+
+Say which limit binds first. When the pool is too small, more ways of
+reaching it do not help. The choices are to widen who can buy, or to agree
+a different goal, such as orders or revenue, which one customer buying
+again does serve. Count each wider group from a record before you propose
+it. When the pool is large enough and reaching it is the limit, add routes
+where buyers come to you ([Get found](get-found.md)) or where others sell
+for you ([Partners and resellers](situation-partners-and-resellers.md)).
+Put the choice to the owners with the numbers.
 
 ## 2. Climb in rungs
 
-Each rung is five to ten times the last: 20, 200, 2,000. Before a rung, write
+Each rung is several times the last. Five to ten times, as in 20, 200,
+2,000, is a starting point where buyers decide within days. Choose the step
+from how long a buyer takes to decide and how many replies the people here
+can answer. Before a rung, write
 in the Test log what it must show to earn the next one: the reply rate, the
 customers won, the cost of one customer, complaints and opt-outs, and whether
 answering and delivery kept up. A rung that misses is a finding. Change one
@@ -127,10 +139,12 @@ is approved. A row with an empty signal gets no message.
 - The Outbox takes the messages you prepare, twenty-five in a call and up
   to a thousand in one request, by email or text. A person who answers on
   that channel sends or schedules them.
-- `clients_batch_propose` sends one message to up to 10,000 people after a
-  channel manager approves it, at twenty a minute. A batch marked as
-  marketing reaches only records with confirmed consent, so it does not
-  carry a first approach to strangers.
+- `clients_batch_propose` sends one message to many people after a channel
+  manager approves it, at twenty a minute. How many a batch may hold is the
+  team's setting: read it with `clients_outreach_read`, action
+  `settings_get`. The usual limit is 500 and the ceiling is 10,000. A batch
+  marked as marketing reaches only records with confirmed consent, so it
+  does not carry a first approach to strangers.
 - A newsletter reaches one of the team's contact lists. A person presses
   Send.
 - A list reaches Clients when a person imports it, up to 10,000 rows a
@@ -151,7 +165,9 @@ routes that grow without it, each at its own first rung:
 - other businesses whose customers need this:
   [Partners and resellers](situation-partners-and-resellers.md).
 
-A customer kept counts the same as a customer won, and usually costs less.
+When the goal counts customers who are still customers, the count is those
+at the start, plus those won, minus those lost. Keeping one usually costs
+less than winning one.
 
 ## 8. Keep it honest
 

@@ -39,7 +39,7 @@ language, since they read them.
 | **Road to the goal** | The sizing of the owners' goal: the arithmetic, the limits, the rungs, what each costs. Named for the goal. | When the goal is a number of customers. |
 | **Test log** | One entry per test or change: what, for whom, from when, expected, result. | Every time you try something. |
 | **What we have learned** | One line per lesson about what works for this business: for whom, the evidence, how sure. Your memory between runs. | From the first result; added to at every weekly review. |
-| **Enquiry guide** | What to say, ask and offer when someone enquires. | Before you answer customers. |
+| **Enquiry guide** | What to say, ask and offer when someone enquires. It is published in the separate space that customer channels answer from, never in the Sales folder; the Sales plan holds its link. | Before you answer customers. |
 | **Watch definition and log** | Sources, criteria, the last-seen marker, every notice found and what was decided. | When a watch starts. |
 | **Bid folders** | One per bid: requirements table, drafts, the result and feedback. | Per bid. |
 

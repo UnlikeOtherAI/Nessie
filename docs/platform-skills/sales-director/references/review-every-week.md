@@ -29,8 +29,12 @@ that five lines will follow each review.
   person when others share the room. So build the review from the Outbox,
   the conversations and the outcomes, and open client records only for a
   question those cannot answer.
-- Numbers that live in another system. Ask for the export or the
-  connection once.
+- Orders and payments, from the system that records them: the order
+  system, the accounts, or the CRM stage the owners treat as won. Name that
+  source in the Sales plan. A conversation's outcome says how a
+  conversation ended, not that anyone paid. When you cannot read the source
+  of sales, report conversion as not known this week and ask for the
+  numbers once.
 - The Test log: which tests were running, and what each was expected to
   show.
 - What the people who sell or answer noticed. When the numbers cannot
