@@ -1,3 +1,4 @@
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
@@ -239,4 +240,5 @@ const Fixture = () => {
   </QueryClientProvider>
   )
 }
+await initializeLocalization()
 createRoot(root).render(<Fixture />)
