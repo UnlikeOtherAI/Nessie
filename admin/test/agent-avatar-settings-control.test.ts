@@ -75,7 +75,8 @@ test('the portrait style is edited where a person wonders where it came from', (
 
   // One cascade, one gate: a locked house style greys the field and says which
   // level decided, rather than offering an edit the server would refuse.
-  assert.match(quickEdit, /useScopedSettings\('user', \[SETTING_KEYS\.agentAvatarStyle\]\)/)
+  // Read when the dialog opens, not with every agent page.
+  assert.match(quickEdit, /useScopedSettings\('user', open \? \[SETTING_KEYS\.agentAvatarStyle\] : \[\]\)/)
   assert.match(quickEdit, /<ScopedSettingGate setting=\{styleSetting\}>/)
   // The style is resolved server-side at generation time, so it has to be
   // saved before the press that uses it — not after, and not only on close.
