@@ -69,7 +69,7 @@
     "steps": [
       "Usa el selector de equipo para elegir el equipo para el que trabajará el agente. Todo lo siguiente ocurre en ese equipo.",
       "Abre <strong>Admin</strong> › <strong>Agentes</strong> y pulsa <strong>Contratar un agente</strong>.",
-      "Describe el trabajo al Responsable de RR. HH., por ejemplo: «Un agente compartido que investiga bares de nuestra lista en Documentos, guarda lo que encuentra en el CRM y prepara un primer correo para que lo revisemos. Nunca envía nada.» Elige <strong>Todo el equipo</strong>.",
+      "Describe el trabajo al Responsable de RR. HH., por ejemplo: «Un agente compartido que investiga bares de nuestra lista en Documentos, guarda lo que encuentra en el CRM y prepara un primer correo para que lo revisemos. Nunca envía nada.» Elige <strong>Para todo el equipo</strong>.",
       "Revisa el nombre, las instrucciones y el modelo en el <strong>Borrador</strong> y pulsa <strong>Contrátame</strong>. Aparece en <strong>Compartidos</strong>."
     ],
     "after": [

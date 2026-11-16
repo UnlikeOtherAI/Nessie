@@ -66,7 +66,7 @@
     ],
     "notes": [
       "Chaque carte reçoit une seule réponse. Une carte à laquelle personne ne répond expire, et il ne se passe rien.",
-      "Certaines cartes proposent plusieurs réponses. La proposition du Responsable RH, par exemple, comporte <strong>Embauchez-moi</strong>, <strong>Modifier</strong> et <strong>Refuser</strong>.",
+      "Certaines cartes proposent plusieurs réponses. La proposition du Responsable RH, par exemple, comporte <strong>Engagez-moi</strong>, <strong>Modifier</strong> et <strong>Refuser</strong>.",
       "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
       "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver et ne plus demander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pour 30 jours</strong> ou <strong>jusqu’à ce que je le désactive</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
       "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues."

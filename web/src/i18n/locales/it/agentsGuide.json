@@ -35,7 +35,7 @@
       "Nella chat descrivi il lavoro con parole tue: cosa c’è da fare, con chi lavora l’agente e cosa non deve mai fare.",
       "Il Responsabile HR chiede ciò che ancora non sa e può chiederti di dare un’occhiata a un sistema che il tuo team ha collegato. Poi ti consiglia un agente già pronto dell’Agent Store oppure ne imposta uno nuovo e compila la <strong>Bozza</strong> accanto alla chat: nome, ruolo, istruzioni, modello, accesso al web e per chi lavora.",
       "Cambia ciò che vuoi nella bozza con <strong>Modifica dettagli</strong>, oppure continua a parlare. <strong>Ricomincia</strong> la svuota.",
-      "Scegli per chi lavora, <strong>Solo io</strong> oppure <strong>Tutto il team</strong>, e premi <strong>Assumimi</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare. Se la conversazione non si apre, scegli <strong>Apri conversazione</strong> per riprovare con l’agente che hai appena assunto."
+      "Scegli per chi lavora, <strong>Solo per me</strong> oppure <strong>Per tutto il team</strong>, e premi <strong>Assumimi</strong>. Si apre la tua conversazione con il nuovo agente, ed è pronto a lavorare. Se la conversazione non si apre, scegli <strong>Apri conversazione</strong> per riprovare con l’agente che hai appena assunto."
     ],
     "continue": "<strong>Continua nella chat</strong> sposta la conversazione nella tua conversazione con il Responsabile HR, con la bozza al seguito. Lì può anche impostare più agenti che lavorano insieme e mostrarti il piano prima di salvare qualsiasi cosa.",
     "figureAlt": "Assumi un agente con Descrivi il lavoro aperta: la chat del Responsabile HR da un lato e l’agente in bozza dall’altro",
@@ -49,7 +49,7 @@
       "In <strong>Identità</strong>, dagli un <strong>Nome</strong> e una <strong>Breve descrizione</strong>, che viene mostrata accanto al suo nome.",
       "In <strong>Cosa fa</strong>, scrivi le sue <strong>Istruzioni</strong>: a cosa serve e come deve procedere.",
       "In <strong>Modello</strong>, scegli quanto deve essere capace.",
-      "Scegli per chi lavora: <strong>Tutto il team</strong> per un agente che il tuo team può usare nei canali, oppure <strong>Solo io</strong> così solo tu puoi usarlo.",
+      "Scegli per chi lavora: <strong>Per tutto il team</strong> per un agente che il tuo team può usare nei canali, oppure <strong>Solo per me</strong> così solo tu puoi usarlo.",
       "In <strong>Strumenti e app</strong>, disattiva ciò che non deve usare, poi premi <strong>Assumimi</strong>. Si apre la tua conversazione con il nuovo agente."
     ],
     "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati."
@@ -59,9 +59,9 @@
     "intro": "L’Agent Store raccoglie agenti già pronti pubblicati dai team. Assumerne uno è più rapido che descrivere il lavoro da zero.",
     "steps": [
       "Apri <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Agent Store</strong> e trova un agente adatto al lavoro.",
-      "Aprilo per leggere cosa fa. <strong>Cosa include</strong> elenca le sue istruzioni, i documenti e le pianificazioni, mentre <strong>Cosa richiederà</strong> elenca gli accessi e le app che gli servono ancora.",
+      "Aprilo per leggere cosa fa. <strong>Cosa include</strong> elenca le sue istruzioni, i documenti e le pianificazioni, mentre <strong>Cosa chiederà</strong> elenca gli accessi e le app che gli servono ancora.",
       "Premi <strong>Assumimi</strong>.",
-      "Scegli per chi lavora: <strong>Solo io</strong> oppure <strong>Tutto il team</strong>. Dopo l’assunzione la scelta non si può cambiare.",
+      "Scegli per chi lavora: <strong>Solo per me</strong> oppure <strong>Per tutto il team</strong>. Dopo l’assunzione la scelta non si può cambiare.",
       "Scegli il suo <strong>Modello</strong>, poi premi di nuovo <strong>Assumimi</strong>."
     ],
     "result": "L’agente arriva come copia tutta tua, senza cronologia e con le pianificazioni disattivate. Potrebbe servirgli ancora un accesso o un’app collegata; la sua pagina mostra cosa manca.",

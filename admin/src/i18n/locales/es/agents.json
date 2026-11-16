@@ -180,8 +180,8 @@
     "me": "Solo para mí",
     "team": "Para todo el equipo",
     "meHelp": "Solo tú puedes verlo y escribirle.",
-    "teamHelp": "Cualquiera en {{team}} puede escribirle, y puede trabajar en canales compartidos.",
-    "teamHelpUnnamed": "Cualquiera de tu equipo puede escribirle, y puede trabajar en canales compartidos.",
+    "teamHelp": "Puede trabajar en los canales compartidos de {{team}}. Quienes están en esos canales pueden encontrarlo y escribirle.",
+    "teamHelpUnnamed": "Puede trabajar en los canales compartidos de tu equipo. Quienes están en esos canales pueden encontrarlo y escribirle.",
     "locked": "No se puede cambiar después de contratarlo."
   },
   "tabs": {

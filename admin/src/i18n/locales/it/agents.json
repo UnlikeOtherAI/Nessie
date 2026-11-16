@@ -180,8 +180,8 @@
     "me": "Solo per me",
     "team": "Per tutto il team",
     "meHelp": "Solo tu puoi vederlo e scrivergli.",
-    "teamHelp": "Tutti in {{team}} possono scrivergli e può lavorare nei canali condivisi.",
-    "teamHelpUnnamed": "Tutti nel tuo team possono scrivergli e può lavorare nei canali condivisi.",
+    "teamHelp": "Può lavorare nei canali condivisi di {{team}}. Chi è in quei canali può trovarlo e scrivergli.",
+    "teamHelpUnnamed": "Può lavorare nei canali condivisi del tuo team. Chi è in quei canali può trovarlo e scrivergli.",
     "locked": "Non si può cambiare dopo l’assunzione."
   },
   "tabs": {

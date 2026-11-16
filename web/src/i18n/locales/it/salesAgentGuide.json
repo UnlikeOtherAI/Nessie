@@ -69,7 +69,7 @@
     "steps": [
       "Usa il selettore dei team per scegliere il team per cui lavorerà l’agente. Tutto quello che segue avviene in quel team.",
       "Apri <strong>Admin</strong> › <strong>Agenti</strong> e premi <strong>Assumi un agente</strong>.",
-      "Descrivi il lavoro al Responsabile HR, per esempio: «Un agente condiviso che fa ricerche sui pub della nostra lista nei Docs, conserva ciò che trova nel CRM e prepara una prima email da verificare. Non invia mai nulla.» Scegli <strong>Tutto il team</strong>.",
+      "Descrivi il lavoro al Responsabile HR, per esempio: «Un agente condiviso che fa ricerche sui pub della nostra lista nei Docs, conserva ciò che trova nel CRM e prepara una prima email da verificare. Non invia mai nulla.» Scegli <strong>Per tutto il team</strong>.",
       "Controlla nome, istruzioni e modello nella <strong>Bozza</strong>, poi premi <strong>Assumimi</strong>. Compare sotto <strong>Condivisi</strong>."
     ],
     "after": [

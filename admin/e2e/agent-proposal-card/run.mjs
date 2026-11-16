@@ -20,7 +20,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *
  * A fourth, since 2026-09-22: an agent nobody named a channel for is proposed
  * living "nowhere yet — add it to any channel". The Designer used to make a
- * channel for every new agent, and Accept built a room nobody asked for.
+ * channel for every new agent, and Hire me built a room nobody asked for.
  *
  * A fifth, since 2026-09-23 (ticket triggers, T1): an agent that picks up a
  * board's tickets says "Starts work when" in the same fields block.
@@ -67,7 +67,7 @@ try {
   // header, and there is no second bubble repeating them.
   const prose = placed.locator('[data-testid="agent-card"] .agent-card-prose')
   await prose.waitFor()
-  assert.match(await prose.innerText(), /Press Accept, or tell me what/)
+  assert.match(await prose.innerText(), /Press Hire me, or tell me what/)
   await placed.getByText('sales researcher', { exact: true }).waitFor()
   await placed.getByText('KiloMayo → Sales → #sales').waitFor()
 
@@ -84,7 +84,7 @@ try {
   assert.equal(await details.evaluate((node) => node.open), false)
   assert.equal(await placed.getByText('send_message', { exact: true }).isVisible(), false)
 
-  for (const label of ['Accept', 'Edit', 'Decline']) {
+  for (const label of ['Hire me', 'Edit', 'Decline']) {
     await placed.getByRole('button', { name: label, exact: true }).waitFor()
   }
 
@@ -97,7 +97,7 @@ try {
   await placement.waitFor()
   assert.match(
     (await placement.innerText()).replace(/\s+/g, ' '),
-    /Lives in nowhere yet — add it to any channel Who can see it Everyone in the KiloMayo team/,
+    /Lives in nowhere yet — add it to any channel Works for The whole KiloMayo team/,
   )
   // The whole card, the closed fold included: textContent, not innerText,
   // which would skip what the fold hides.
@@ -106,7 +106,7 @@ try {
     /#/,
     'no channel is proposed or named anywhere on an unplaced agent\'s card',
   )
-  await unplaced.getByRole('button', { name: 'Accept', exact: true }).waitFor()
+  await unplaced.getByRole('button', { name: 'Hire me', exact: true }).waitFor()
 
   // A ticket-driven agent's card says when its work starts and what it runs
   // on, as the third and fourth fields in the same block. The person who
@@ -119,7 +119,7 @@ try {
   const ticketFieldText = (await ticketFields.innerText()).replace(/\s+/g, ' ')
   assert.ok(
     ticketFieldText.includes(
-      'Lives in KiloMayo → Nessie → #eng Who can see it Everyone in the KiloMayo team '
+      'Lives in KiloMayo → Nessie → #eng Works for The whole KiloMayo team '
       + 'Starts work when Someone moves a ticket into In progress on Engineering '
       + 'Runs on Studio and Minis',
     ),
@@ -161,7 +161,7 @@ try {
   assert.equal(await details.evaluate((node) => node.open), true)
   // Opening the fold must not have pressed anything: the card is still open
   // and the summary click never reached the card's own click target.
-  assert.equal(await placed.getByRole('button', { name: 'Accept', exact: true }).isEnabled(), true)
+  assert.equal(await placed.getByRole('button', { name: 'Hire me', exact: true }).isEnabled(), true)
   await page.screenshot({ fullPage: true, path: openPath })
 
   await context.close()

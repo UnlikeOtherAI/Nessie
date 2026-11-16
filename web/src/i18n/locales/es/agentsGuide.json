@@ -35,7 +35,7 @@
       "En el chat, describe el trabajo con tus propias palabras: qué hay que hacer, con quién trabaja el agente y qué no debe hacer nunca.",
       "El Responsable de RR. HH. pregunta lo que aún necesita saber y puede pedirte que eche un vistazo a un sistema que tu equipo ha conectado. Después te recomienda un agente ya preparado de la Tienda de agentes, o configura uno nuevo y completa el <strong>Borrador</strong> junto al chat: nombre, función, instrucciones, modelo, acceso a la web y para quién trabaja.",
       "Cambia lo que quieras del borrador con <strong>Editar detalles</strong>, o sigue hablando. <strong>Empezar de nuevo</strong> lo vacía.",
-      "Elige para quién trabaja, <strong>Solo yo</strong> o <strong>Todo el equipo</strong>, y pulsa <strong>Contrátame</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar. Si la conversación no se abre, elige <strong>Abrir conversación</strong> para volver a intentarlo con el agente que acabas de contratar."
+      "Elige para quién trabaja, <strong>Solo para mí</strong> o <strong>Para todo el equipo</strong>, y pulsa <strong>Contrátame</strong>. Se abre tu conversación con el nuevo agente, y está listo para trabajar. Si la conversación no se abre, elige <strong>Abrir conversación</strong> para volver a intentarlo con el agente que acabas de contratar."
     ],
     "continue": "<strong>Continuar en el chat</strong> traslada la conversación a tu propia conversación con el Responsable de RR. HH., con el borrador incluido. Allí también puede configurar varios agentes que trabajen juntos y mostrarte el plan antes de guardar nada.",
     "figureAlt": "Contratar un agente con Describir el trabajo abierto: el chat del Responsable de RR. HH. a un lado y el agente en borrador al otro",
@@ -49,7 +49,7 @@
       "En <strong>Identidad</strong>, ponle un <strong>Nombre</strong> y una <strong>Descripción breve</strong>, que se muestra junto a su nombre.",
       "En <strong>Qué hace</strong>, escribe sus <strong>Instrucciones</strong>: para qué sirve y cómo debe abordar el trabajo.",
       "En <strong>Modelo</strong>, elige lo capaz que debe ser.",
-      "Elige para quién trabaja: <strong>Todo el equipo</strong> para un agente que tu equipo pueda usar en los canales, o <strong>Solo yo</strong> para que solo lo uses tú.",
+      "Elige para quién trabaja: <strong>Para todo el equipo</strong> para un agente que tu equipo pueda usar en los canales, o <strong>Solo para mí</strong> para que solo lo uses tú.",
       "En <strong>Herramientas y aplicaciones</strong>, desactiva lo que no debe usar y pulsa <strong>Contrátame</strong>. Se abre tu conversación con el nuevo agente."
     ],
     "note": "Las herramientas integradas están activas salvo que las desactives; las aplicaciones conectadas y las herramientas protegidas están desactivadas."
@@ -61,7 +61,7 @@
       "Abre <strong>Admin</strong> → <strong>Agentes</strong> → <strong>Tienda de agentes</strong> y busca un agente que encaje con el trabajo.",
       "Ábrelo para ver qué hace. <strong>Qué incluye</strong> enumera sus instrucciones, documentos y programaciones, y <strong>Qué pedirá</strong> enumera el acceso y las aplicaciones que aún necesita.",
       "Pulsa <strong>Contrátame</strong>.",
-      "Elige para quién trabaja: <strong>Solo yo</strong> o <strong>Todo el equipo</strong>. No se puede cambiar después de contratarlo.",
+      "Elige para quién trabaja: <strong>Solo para mí</strong> o <strong>Para todo el equipo</strong>. No se puede cambiar después de contratarlo.",
       "Elige su <strong>Modelo</strong> y vuelve a pulsar <strong>Contrátame</strong>."
     ],
     "result": "El agente llega como una copia propia, sin historial y con sus programaciones desactivadas. Puede que aún necesite acceso o una aplicación conectada; su página muestra lo que falta.",

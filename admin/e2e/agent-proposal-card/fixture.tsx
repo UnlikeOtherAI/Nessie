@@ -26,7 +26,7 @@ const CARD_ID = '77777777-7777-4777-8777-777777777777'
 const card: AgentCardPresenter = {
   action: 'respond',
   actions: [
-    { key: 'accept', label: 'Accept', style: 'primary', submits: true },
+    { key: 'accept', label: 'Hire me', style: 'primary', submits: true },
     { key: 'edit', label: 'Edit', style: 'secondary', submits: false },
     { key: 'decline', label: 'Decline', style: 'danger', submits: false },
   ],
@@ -43,7 +43,7 @@ const card: AgentCardPresenter = {
     {
       items: [
         { label: 'Lives in', value: 'KiloMayo → Sales → #sales' },
-        { label: 'Who can see it', value: 'Everyone in the KiloMayo team' },
+        { label: 'Works for', value: 'The whole KiloMayo team' },
       ],
       type: 'fields',
     },
@@ -94,7 +94,7 @@ const card: AgentCardPresenter = {
   expiresAt: null,
   message:
     'Here is the sales agent I would build — it looks things up in Sales Portal '
-    + 'and answers in the channel it was asked in. Press Accept, or tell me what '
+    + 'and answers in the channel it was asked in. Press Hire me, or tell me what '
     + 'to change.',
   messageId: '99999999-9999-4999-8999-999999999999',
   resolution: null,
@@ -126,7 +126,7 @@ const unplacedCard: AgentCardPresenter = {
     {
       items: [
         { label: 'Lives in', value: 'nowhere yet — add it to any channel' },
-        { label: 'Who can see it', value: 'Everyone in the KiloMayo team' },
+        { label: 'Works for', value: 'The whole KiloMayo team' },
       ],
       type: 'fields',
     },
@@ -143,7 +143,7 @@ const unplacedCard: AgentCardPresenter = {
   cardId: UNPLACED_CARD_ID,
   message:
     'Here is the researcher I would build. It lives nowhere yet, so add it to '
-    + 'any channel you want it in. Press Accept, or tell me what to change.',
+    + 'any channel you want it in. Press Hire me, or tell me what to change.',
   messageId: '99999999-9999-4999-8999-999999999998',
   subtitle: 'market researcher',
   title: 'Research analyst',
@@ -169,7 +169,7 @@ const ticketCard: AgentCardPresenter = {
     {
       items: [
         { label: 'Lives in', value: 'KiloMayo → Nessie → #eng' },
-        { label: 'Who can see it', value: 'Everyone in the KiloMayo team' },
+        { label: 'Works for', value: 'The whole KiloMayo team' },
         { label: 'Starts work when', value: 'Someone moves a ticket into In progress on Engineering' },
         { label: 'Runs on', value: 'Studio and Minis' },
       ],
@@ -196,7 +196,7 @@ const ticketCard: AgentCardPresenter = {
   message:
     'Here is the CTO I would build. It starts on a ticket when someone moves it into In progress, '
     + 'and works it on Studio and Minis. One machine-access confirmation follows, which you confirm '
-    + 'with your password. Press Accept, or tell me what to change.',
+    + 'with your password. Press Hire me, or tell me what to change.',
   messageId: '99999999-9999-4999-8999-999999999997',
   subtitle: 'ticket triage',
   title: 'CTO',
@@ -219,7 +219,7 @@ const ownerConfirmsCard: AgentCardPresenter = {
   message:
     'Here is the CTO I would build. It starts on a ticket when someone moves it into In progress. '
     + 'One machine-access confirmation follows, which the machines\' owner confirms with their password. '
-    + 'Press Accept, or tell me what to change.',
+    + 'Press Hire me, or tell me what to change.',
   messageId: '99999999-9999-4999-8999-999999999996',
 }
 

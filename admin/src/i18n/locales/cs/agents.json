@@ -181,8 +181,8 @@
     "me": "Jen pro mě",
     "team": "Pro celý tým",
     "meHelp": "Vidět ho a psát mu můžete jen vy.",
-    "teamHelp": "Psát mu může kdokoli z týmu {{team}} a může pracovat ve sdílených kanálech.",
-    "teamHelpUnnamed": "Psát mu může kdokoli z vašeho týmu a může pracovat ve sdílených kanálech.",
+    "teamHelp": "Může pracovat ve sdílených kanálech týmu {{team}}. Lidé v těchto kanálech ho najdou a mohou mu psát.",
+    "teamHelpUnnamed": "Může pracovat ve sdílených kanálech vašeho týmu. Lidé v těchto kanálech ho najdou a mohou mu psát.",
     "locked": "Po najmutí už to nelze změnit."
   },
   "tabs": {

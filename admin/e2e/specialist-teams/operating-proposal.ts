@@ -41,7 +41,7 @@ export const operatingCard: AgentCardPresenter = {
     { label: 'Before activation', value: 'Verify Jira access and events. Confirm who may approve ticket updates.' },
   ] }],
   actions: [
-    { key: 'accept', label: 'Accept', style: 'primary', submits: true },
+    { key: 'accept', label: 'Hire the team', style: 'primary', submits: true },
     { key: 'edit', label: 'Edit', style: 'secondary', submits: false },
     { key: 'decline', label: 'Decline', style: 'danger', submits: false },
   ],

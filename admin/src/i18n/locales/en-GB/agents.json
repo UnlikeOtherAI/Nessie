@@ -180,8 +180,8 @@
     "me": "Just me",
     "team": "The whole team",
     "meHelp": "Only you can see and message it.",
-    "teamHelp": "Everyone in {{team}} can message it, and it can work in shared channels.",
-    "teamHelpUnnamed": "Everyone in your team can message it, and it can work in shared channels.",
+    "teamHelp": "It can work in shared channels in {{team}}. People in those channels can find and message it.",
+    "teamHelpUnnamed": "It can work in shared channels in your team. People in those channels can find and message it.",
     "locked": "This cannot be changed after hiring."
   },
   "tabs": {

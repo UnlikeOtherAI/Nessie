@@ -49,7 +49,7 @@ export const checkOperatingProposal = async (page, screenshots) => {
   await proposal.getByRole('button', { name: 'Edit', exact: true }).click()
   await proposal.getByText('Edit by Reviewer', { exact: false }).waitFor()
   assert.equal(await page.getByTestId('card-responses').textContent(), '1')
-  assert.equal(await proposal.getByRole('button', { name: 'Accept', exact: true }).count(), 0)
+  assert.equal(await proposal.getByRole('button', { name: 'Hire the team', exact: true }).count(), 0)
   await proposal.locator('.team-diagram-svg svg').waitFor()
   await page.setViewportSize({ width: 1280, height: 1000 })
 }

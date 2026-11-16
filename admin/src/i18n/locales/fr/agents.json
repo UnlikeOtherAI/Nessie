@@ -180,8 +180,8 @@
     "me": "Rien que pour moi",
     "team": "Pour toute l’équipe",
     "meHelp": "Vous seul pouvez le voir et lui écrire.",
-    "teamHelp": "Tout le monde dans {{team}} peut lui écrire, et il peut travailler dans les canaux partagés.",
-    "teamHelpUnnamed": "Tout le monde dans votre équipe peut lui écrire, et il peut travailler dans les canaux partagés.",
+    "teamHelp": "Il peut travailler dans les canaux partagés de {{team}}. Les personnes présentes dans ces canaux peuvent le trouver et lui écrire.",
+    "teamHelpUnnamed": "Il peut travailler dans les canaux partagés de votre équipe. Les personnes présentes dans ces canaux peuvent le trouver et lui écrire.",
     "locked": "Ce choix ne peut plus être modifié après l’embauche."
   },
   "tabs": {

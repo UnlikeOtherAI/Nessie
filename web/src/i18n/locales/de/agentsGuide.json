@@ -4,7 +4,7 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Admin</strong> in der linken Leiste → <strong>Agenten</strong>. Die Liste hat drei Tabs: <strong>Meine</strong>, <strong>Geteilt</strong> und <strong>Eingebaut</strong>.",
-      "<strong>Agent einstellen</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> startet denselben Ablauf.",
+      "<strong>Agenten einstellen</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> startet denselben Ablauf.",
       "Wählen Sie einen Agenten in der Liste, um seine Seite zu öffnen. <strong>Unterhaltung öffnen</strong> auf dieser Seite startet ein Gespräch mit ihm.",
       "In einer Unterhaltung mit einem Agenten öffnet <strong>Agentenseite öffnen</strong> in der Titelleiste seine Seite. Auf einem kleinen Bildschirm steht sie unter <strong>Weitere Seitenaktionen</strong>."
     ]
@@ -31,11 +31,11 @@
     "title": "Einen Agenten mit der HR-Leitung einstellen",
     "intro": "Am schnellsten geht es, wenn Sie der HR-Leitung sagen, was Ihnen Zeit raubt oder welche Aufgabe erledigt werden soll.",
     "steps": [
-      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent einstellen</strong>. <strong>Aufgabe beschreiben</strong> ist geöffnet.",
+      "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agenten einstellen</strong>. <strong>Aufgabe beschreiben</strong> ist geöffnet.",
       "Beschreiben Sie die Aufgabe im Chat mit eigenen Worten: was zu tun ist, mit wem der Agent arbeitet und was er niemals tun darf.",
       "Die HR-Leitung fragt nach, was sie noch wissen muss, und bittet gegebenenfalls darum, ein von Ihrem Team verbundenes System ansehen zu dürfen. Dann empfiehlt sie einen fertigen Agenten aus dem Agent Store oder richtet einen neuen ein und füllt den <strong>Entwurf</strong> neben dem Chat aus: Name, Rolle, Anweisungen, Modell, Webzugriff und für wen er arbeitet.",
       "Ändern Sie im Entwurf, was nötig ist, mit <strong>Details bearbeiten</strong>, oder sprechen Sie einfach weiter. <strong>Neu beginnen</strong> leert ihn.",
-      "Wählen Sie, für wen er arbeitet, <strong>Nur ich</strong> oder <strong>Das ganze Team</strong>, und drücken Sie <strong>Mich einstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits eingestellten Agenten erneut zu versuchen."
+      "Wählen Sie, für wen er arbeitet, <strong>Nur für mich</strong> oder <strong>Für das ganze Team</strong>, und drücken Sie <strong>Stell mich ein</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich, und er ist arbeitsbereit. Wenn sich das Gespräch nicht öffnet, wählen Sie <strong>Unterhaltung öffnen</strong>, um es mit dem bereits eingestellten Agenten erneut zu versuchen."
     ],
     "continue": "<strong>Im Chat fortsetzen</strong> verschiebt die Unterhaltung in Ihre eigene Unterhaltung mit der HR-Leitung, der Entwurf wird übernommen. Dort kann sie außerdem mehrere Agenten einrichten, die zusammenarbeiten, und Ihnen den Plan zeigen, bevor etwas gespeichert wird.",
     "figureAlt": "Agent einstellen mit geöffnetem Tab „Aufgabe beschreiben“: der Chat der HR-Leitung auf der einen Seite und der Entwurf des Agenten auf der anderen",
@@ -45,12 +45,12 @@
   "advanced": {
     "title": "Jede Option selbst festlegen",
     "steps": [
-      "Öffnen Sie <strong>Agent einstellen</strong> und wählen Sie <strong>Erweitert</strong>.",
+      "Öffnen Sie <strong>Agenten einstellen</strong> und wählen Sie <strong>Erweitert</strong>.",
       "Geben Sie unter <strong>Identität</strong> einen <strong>Namen</strong> und eine <strong>Kurzbeschreibung</strong> ein; sie wird neben seinem Namen angezeigt.",
       "Schreiben Sie unter <strong>Aufgabe</strong> seine <strong>Anweisungen</strong>: wofür er da ist und wie er vorgehen soll.",
       "Wählen Sie unter <strong>Modell</strong>, wie leistungsstark er sein soll.",
-      "Wählen Sie, für wen er arbeitet: <strong>Das ganze Team</strong> für einen Agenten, den Ihr Team in Kanälen nutzen kann, oder <strong>Nur ich</strong>, damit nur Sie ihn nutzen können.",
-      "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Mich einstellen</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
+      "Wählen Sie, für wen er arbeitet: <strong>Für das ganze Team</strong> für einen Agenten, den Ihr Team in Kanälen nutzen kann, oder <strong>Nur für mich</strong>, damit nur Sie ihn nutzen können.",
+      "Schalten Sie unter <strong>Werkzeuge und Apps</strong> alles aus, was er nicht verwenden soll, und drücken Sie dann <strong>Stell mich ein</strong>. Ihre Unterhaltung mit dem neuen Agenten öffnet sich."
     ],
     "note": "Eingebaute Werkzeuge sind eingeschaltet, sofern Sie sie nicht ausschalten; verbundene Apps und geschützte Werkzeuge sind ausgeschaltet."
   },
@@ -59,10 +59,10 @@
     "intro": "Der Agent Store enthält fertige Agenten, die Teams veröffentlicht haben. Einen davon einzustellen geht schneller, als die Aufgabe von Grund auf zu beschreiben.",
     "steps": [
       "Öffnen Sie <strong>Admin</strong> → <strong>Agenten</strong> → <strong>Agent Store</strong> und suchen Sie einen Agenten, der zur Aufgabe passt.",
-      "Öffnen Sie ihn und lesen Sie, was er tut. Unter <strong>Das bringt er mit</strong> stehen seine Anweisungen, Dokumente und Zeitpläne, unter <strong>Das braucht er</strong> die Zugriffe und Apps, die er noch benötigt.",
-      "Drücken Sie <strong>Mich einstellen</strong>.",
-      "Wählen Sie, für wen er arbeitet: <strong>Nur ich</strong> oder <strong>Das ganze Team</strong>. Das lässt sich nach dem Einstellen nicht mehr ändern.",
-      "Wählen Sie sein <strong>Modell</strong> und drücken Sie dann noch einmal <strong>Mich einstellen</strong>."
+      "Öffnen Sie ihn und lesen Sie, was er tut. Unter <strong>Was enthalten ist</strong> stehen seine Anweisungen, Dokumente und Zeitpläne, unter <strong>Was er anfordern wird</strong> die Zugriffe und Apps, die er noch benötigt.",
+      "Drücken Sie <strong>Stell mich ein</strong>.",
+      "Wählen Sie, für wen er arbeitet: <strong>Nur für mich</strong> oder <strong>Für das ganze Team</strong>. Das lässt sich nach dem Einstellen nicht mehr ändern.",
+      "Wählen Sie sein <strong>Modell</strong> und drücken Sie dann noch einmal <strong>Stell mich ein</strong>."
     ],
     "result": "Der Agent kommt als Ihre eigene Kopie, ohne Verlauf und mit ausgeschalteten Zeitplänen. Möglicherweise braucht er noch Zugriff oder eine verbundene App; auf seiner Seite sehen Sie, was fehlt.",
     "headOfHr": "Sie können der HR-Leitung auch sagen, was Sie brauchen. Sie kann den Agent Store durchsuchen und in der Unterhaltung einen Agenten für Sie einstellen."

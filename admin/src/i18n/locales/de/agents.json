@@ -180,8 +180,8 @@
     "me": "Nur für mich",
     "team": "Für das ganze Team",
     "meHelp": "Nur du kannst ihn sehen und ihm schreiben.",
-    "teamHelp": "Alle in {{team}} können ihm schreiben, und er kann in geteilten Kanälen arbeiten.",
-    "teamHelpUnnamed": "Alle in deinem Team können ihm schreiben, und er kann in geteilten Kanälen arbeiten.",
+    "teamHelp": "Er kann in den geteilten Kanälen von {{team}} arbeiten. Wer in diesen Kanälen ist, findet ihn und kann ihm schreiben.",
+    "teamHelpUnnamed": "Er kann in den geteilten Kanälen deines Teams arbeiten. Wer in diesen Kanälen ist, findet ihn und kann ihm schreiben.",
     "locked": "Das lässt sich nach dem Einstellen nicht mehr ändern."
   },
   "tabs": {

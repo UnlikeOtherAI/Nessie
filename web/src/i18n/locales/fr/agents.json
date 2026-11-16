@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Décrivez la tâche : l’agent est prêt",
-    "text": "Ouvrez <strong>Embaucher un agent</strong> et dites au Responsable RH, avec vos propres mots, ce qui vous prend du temps ou le travail à confier. Il vous demande les précisions nécessaires, puis vous recommande un agent prêt à l’emploi de la Boutique d’agents ou prépare un brouillon à côté de la conversation : nom, instructions, modèle, accès au Web et pour qui il travaille. Modifiez ce que vous voulez, appuyez sur <strong>Embauchez-moi</strong> et il est prêt à travailler.",
+    "text": "Ouvrez <strong>Embaucher un agent</strong> et dites au Responsable RH, avec vos propres mots, ce qui vous prend du temps ou le travail à confier. Il vous demande les précisions nécessaires, puis vous recommande un agent prêt à l’emploi de la Boutique d’agents ou prépare un brouillon à côté de la conversation : nom, instructions, modèle, accès au Web et pour qui il travaille. Modifiez ce que vous voulez, appuyez sur <strong>Engagez-moi</strong> et il est prêt à travailler.",
     "figureAlt": "La conversation du Responsable RH à côté du brouillon d’un nouvel agent nommé Assistant livraison",
     "link": "Suivez les étapes pour <guide>embaucher un agent</guide>."
   },
