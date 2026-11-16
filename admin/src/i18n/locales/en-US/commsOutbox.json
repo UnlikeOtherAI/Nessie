@@ -92,7 +92,8 @@
     "suggested": "{{agent}} suggests sending it {{when}}.",
     "scheduled": "Goes {{when}}, scheduled by {{by}}. Cancel the schedule to change it.",
     "sending": "Sending…",
-    "cannotSend": "Only people who answer on {{from}} can send this."
+    "cannotSend": "Only people who answer on {{from}} can send this.",
+    "readOnly": "You can read these messages. Someone who answers this channel can change and send them."
   },
   "sendBack": {
     "title": "Send back to {{agent}}",

@@ -9,6 +9,8 @@ import {
   mapTriggerRecord,
   normalizeNextRunAt,
   SCHEDULER_TRIGGER_TYPES,
+  approvesAsCarriedPerson,
+  stampCarriedAuthority,
   TRIGGER_ADMIN_AUDIENCE,
 } from '@nessie/team-admin'
 import {
@@ -248,7 +250,7 @@ export const reauthorizeAgentTrigger = async (
     )
   }
 
-  const nextConfig = {
+  const restamped = {
     ...config,
     createdByUserId: captured.launchOrigin.userId,
     launchOrigin: {
@@ -257,6 +259,11 @@ export const reauthorizeAgentTrigger = async (
         : { ...storedOrigin, uoaIdentity: captured.launchOrigin.uoaIdentity }),
     },
   }
+  // Reauthorizing is the person approving the schedule's current work as theirs, by their own act: the
+  // creator again, or whoever takes it over. A schedule another person changed carries them from here on.
+  const nextConfig = isScheduler && approvesAsCarriedPerson(input.actorContext, captured.launchOrigin.userId)
+    ? stampCarriedAuthority(restamped, captured.launchOrigin.userId,
+      { targetChannelId: trigger.targetChannelId, targetThreadId: trigger.targetThreadId }) : restamped
 
   if (sentry) {
     const refusal = await sentryTriggerResumeRefusal(prisma, { ...trigger, config: nextConfig,

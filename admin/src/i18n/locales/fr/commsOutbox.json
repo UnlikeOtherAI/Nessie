@@ -92,7 +92,8 @@
     "suggested": "{{agent}} propose de l'envoyer {{when}}.",
     "scheduled": "Part {{when}}, planifié par {{by}}. Annulez la planification pour le modifier.",
     "sending": "Envoi en cours…",
-    "cannotSend": "Seules les personnes qui répondent sur {{from}} peuvent l’envoyer."
+    "cannotSend": "Seules les personnes qui répondent sur {{from}} peuvent l’envoyer.",
+    "readOnly": "Vous pouvez lire ces messages. Une personne qui répond sur ce canal peut les modifier et les envoyer."
   },
   "sendBack": {
     "title": "Renvoyer à {{agent}}",

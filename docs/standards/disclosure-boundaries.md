@@ -866,6 +866,22 @@ Facts not restated there:
   is judged and permitted (`requesterOwnsPrivateSources`, the exact-request
   permit, the DM arm for Clients records and the `schedule_task` room rule):
   [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
+- **A team-wide write with no basis of its own takes only the team's
+  material.** The Outbox and an outreach batch are read by every member of the
+  channel's team, so `teamAudienceBeyond` (`crm-write-disclosure.ts`) refuses
+  any scope the team and organisation do not imply — a person's, a project's,
+  a restricted room's, a document's — and only the exact-request permit
+  releases a private conversation's own scope, never the others
+  ([Outbox source admission](clients-outbox.md#agent-tools)).
+- **Scheduled tasks.** `schedule_task` saves the creating run's complete basis
+  and private lineage beside its instructions (`config.taskDisclosure`), and an
+  amendment adds its own; listing a task reads them back into the run. The fire
+  stamps both on the hidden kickoff (`stampScheduledTaskKickoff`, the same rows
+  `schedule_message` stamps on its saved message), which the fired run admits
+  before its first turn, so its reply is restricted as the creating run's would
+  have been — for every agent kind, the Personal Assistant included. A shared
+  agent's private conversation is still held to the room rule above. The key
+  is server-owned: no client edit sets or clears it.
 - **A password entered through a secure-entry card is never a source and
   never reaches a model.** It is not something a run read, so it feeds no
   disclosure sink and stamps no basis; it is held out of every run's context

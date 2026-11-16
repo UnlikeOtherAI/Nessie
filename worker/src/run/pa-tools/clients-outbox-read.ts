@@ -1,6 +1,7 @@
 import { ClientsOutboxReadInputSchema, OutboxViewSchema, type OutboxView } from '@nessie/schemas'
 import {
-  listOutboxItems, outboxAgentReadableWhere, outboxItemPeople, outboxItemView, type OutboxItemRow,
+  listOutboxItems, outboxAgentReadableWhere, outboxItemPeople, outboxItemView, outboxPagePosition,
+  type OutboxItemRow, type OutboxPagePosition,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -21,16 +22,34 @@ import { agentClientChannels, stampClientsRead } from './clients-conversations.j
 
 const DEFAULT_LIMIT = 25
 
-const CursorSchema = z.object({ v: OutboxViewSchema, o: z.number().int().min(0) }).strict()
+/** What a cursor was issued for: the list and every filter of the read that gave it. */
+export type CursorFilters = { view: OutboxView; requestId: string | null; conversationId: string | null
+  since: string | null; until: string | null }
 
-const encodeCursor = (view: OutboxView, offset: number): string =>
-  Buffer.from(JSON.stringify({ v: view, o: offset })).toString('base64url')
+/**
+ * A page resumes after the last item's own list time and id (a keyset), so an
+ * item moving to another list never shifts the next page. The cursor names
+ * the filters it was given for; another read's filters refuse it.
+ */
+const CursorSchema = z.object({
+  f: z.object({ view: OutboxViewSchema, requestId: z.string().nullable(), conversationId: z.string().nullable(),
+    since: z.string().nullable(), until: z.string().nullable() }).strict(),
+  at: z.string().datetime().nullable(), id: z.string().uuid(),
+}).strict()
 
-/** The offset a cursor of this list carries, or null for a malformed cursor or another list's. */
-const decodeCursor = (value: string, view: OutboxView): number | null => {
+const sameFilters = (left: CursorFilters, right: CursorFilters): boolean =>
+  left.view === right.view && left.requestId === right.requestId && left.conversationId === right.conversationId
+  && left.since === right.since && left.until === right.until
+
+export const encodeOutboxCursor = (filters: CursorFilters, position: OutboxPagePosition): string =>
+  Buffer.from(JSON.stringify({ f: filters, at: position.at?.toISOString() ?? null, id: position.id }))
+    .toString('base64url')
+
+/** Where a cursor of exactly this read resumes, or null for a malformed cursor or another read's. */
+export const decodeOutboxCursor = (value: string, filters: CursorFilters): OutboxPagePosition | null => {
   try {
     const cursor = CursorSchema.parse(JSON.parse(Buffer.from(value, 'base64url').toString('utf8')))
-    return cursor.v === view ? cursor.o : null
+    return sameFilters(cursor.f, filters) ? { at: cursor.at ? new Date(cursor.at) : null, id: cursor.id } : null
   } catch {
     return null
   }
@@ -62,8 +81,13 @@ export const runClientsOutboxReadTool = async (
   }
   const args = parsed.data
   const view = args.view ?? 'with_agent'
-  const offset = args.cursor ? decodeCursor(args.cursor, view) : 0
-  if (offset === null) throw new Error('That cursor is not one this list gave you. Read again without it.')
+  const filters: CursorFilters = { view, requestId: args.requestId ?? null,
+    conversationId: args.conversationId ?? null, since: args.since ?? null, until: args.until ?? null }
+  const after = args.cursor ? decodeOutboxCursor(args.cursor, filters) : undefined
+  if (after === null) {
+    throw new Error('That cursor is not one this read gave you: it belongs to another list or other filters. '
+      + 'Read again without it.')
+  }
   const channels = await agentClientChannels(context, 'read')
   const scope = { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) }
   stampClientsRead(context, [{ teamId: scope.teamId }])
@@ -76,7 +100,7 @@ export const runClientsOutboxReadTool = async (
       endpointIds: channels.map((channel) => channel.endpointId) }),
     ...(args.since ? { since: new Date(args.since) } : {}),
     ...(args.until ? { until: new Date(args.until) } : {}),
-    offset, limit,
+    ...(after ? { after } : {}), limit,
   })
   if (rows.length === 0) return { outputPreview: `No Outbox messages are in ${view} on your Clients channels.` }
   const [names, outcomes] = await Promise.all([
@@ -84,8 +108,8 @@ export const runClientsOutboxReadTool = async (
     sentOutcomes(context, rows),
   ])
   const items = rows.map((row) => {
-    // An agent never sends from the Outbox, so every item reads `canSend: false`.
-    const item = outboxItemView(row, { names, sendable: new Set() })
+    // An agent never sends or answers from the Outbox, so every item reads `canSend` and `canChange` false.
+    const item = outboxItemView(row, { answerable: new Set(), names, sendable: new Set() })
     const message = row.messageId ? outcomes.messages.get(row.messageId) : undefined
     const after = row.conversationId ? outcomes.latestInbound.get(row.conversationId) : null
     return {
@@ -95,7 +119,7 @@ export const runClientsOutboxReadTool = async (
       ...(row.sentAt ? { repliedAfter: Boolean(after && after.getTime() > row.sentAt.getTime()) } : {}),
     }
   })
-  const nextCursor = truncated ? encodeCursor(view, offset + rows.length) : null
+  const nextCursor = truncated ? encodeOutboxCursor(filters, outboxPagePosition(view, rows.at(-1)!)) : null
   return { outputPreview: `${JSON.stringify({ view, items, nextCursor })}\n${view === 'with_agent'
     ? 'Rewrite each one with clients_message_revise; the note says what the person wants changed.'
     : 'Read only: a person answers these in Clients › Outbox.'}` }
