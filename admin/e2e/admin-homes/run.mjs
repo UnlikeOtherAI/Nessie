@@ -83,8 +83,8 @@ try {
           console.log(`admin homes ${phase}: ${width}/${role} refusal passed`)
           continue
         }
-        await open('/admin/agents?scope=shared')
-        await page.getByTestId('agents-tab-note').waitFor()
+        await open(before ? '/admin/agents?scope=shared' : '/admin/agents')
+        await page.getByTestId(before ? 'agents-tab-note' : 'agents-list-note').waitFor()
         const tabHistoryLength = await page.evaluate(() => history.length)
         if (!before) {
           await page.getByTestId('agents-home-tabs').waitFor()
@@ -117,13 +117,11 @@ try {
           await page.getByRole('heading', { level: 1, name: 'Agents', exact: true }).waitFor()
           assert.equal(await page.getByRole('tab', { exact: true, name: 'Yours' }).getAttribute('aria-selected'), 'true')
           await selectHome(page, 'Agents')
-          await page.getByTestId('agents-tab-note').waitFor()
-          await page.getByRole('radio', { exact: true, name: 'Mine' }).click()
-          assert.equal(new URL(page.url()).searchParams.get('scope'), 'mine')
-          await selectHome(page, 'Agents')
-          assert.equal(new URL(page.url()).searchParams.get('scope'), 'mine')
-          await page.reload()
-          assert.equal(await page.getByRole('radio', { exact: true, name: 'Mine' }).getAttribute('aria-checked'), 'true')
+          // One list with a search box; there is no tab to keep in the address.
+          await page.getByTestId('agents-list-note').waitFor()
+          await page.getByTestId('agents-search-input').waitFor()
+          assert.equal(await page.getByRole('radio').count(), 0)
+          assert.equal(new URL(page.url()).searchParams.has('scope'), false)
           await open('/admin')
           const workflows = page.getByRole('link', { exact: true, name: /Workflows/ }).first()
           await workflows.waitFor()

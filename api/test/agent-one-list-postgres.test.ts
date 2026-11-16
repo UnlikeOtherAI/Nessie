@@ -63,7 +63,7 @@ dbTest('the one Agents list is the three old tabs together, by name, searchable 
     return agent
   }
   const assistant = await make({ name: 'Personal Assistant', agentKind: 'personal_assistant', systemManaged: true,
-    systemSlug: 'personal-assistant' })
+    systemSlug: 'personal-assistant', surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' })
   const designer = await make({ name: 'agent designer', systemManaged: true, systemSlug: 'agent-designer' })
   // Ties on the sort key, in several cases, so the id decides between them.
   const ties = await Promise.all(['Same', 'same', 'SAME', 'sAme', 'Same'].map((name) =>

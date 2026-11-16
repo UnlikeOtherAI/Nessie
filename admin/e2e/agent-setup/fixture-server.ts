@@ -52,6 +52,8 @@ const state = {
   telephoneVoice: { enabled: false, provider: null as string | null,
     model: null as string | null, voice: null as string | null },
   listReads: [] as string[],
+  /** Every read in the order the screen asked, so a walk can count what a first paint costs. */
+  reads: [] as string[],
   designerRequests: [] as unknown[],
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
   unanswered: [] as string[],
@@ -77,6 +79,7 @@ const me = () => ({
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
+  state.reads.push(path)
   const deletion = deletionRead(url.pathname, params.get('zip'))
   if (deletion !== undefined) return deletion
   switch (url.pathname) {
@@ -132,17 +135,25 @@ const get = async (path: string): Promise<unknown> => {
       scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
     }
     // The shell's own reads, which these screens do not draw from.
+    case '/api/agents/availability': return {}
     case '/api/agents': {
       if (state.deleted) return []
       if (params.get('scenario') !== 'list') return []
-      const tab = url.searchParams.get('listTab') ?? 'shared'
+      const tab = url.searchParams.get('listTab')
+      // The shell's unpaged catalogue: these screens do not draw from it.
+      if (!tab) return []
       state.listReads.push(path)
       if (params.get('empty') === tab) return []
-      const listedAgent = { ...state.agent,
-        name: tab === 'built-in' ? 'Built-in Helper' : tab === 'mine' ? 'My Helper' : 'Shared Helper',
-        systemManaged: tab === 'built-in', visibility: tab === 'mine' ? 'private' : 'team',
-      }
-      return [listedAgent]
+      // The one list: the reader's own, the team's and one every team starts with, by name.
+      const listed = [
+        { ...state.agent, id: '71000000-0000-4000-8000-000000000021', name: 'Built-in Helper',
+          systemManaged: true, visibility: 'team' as const, role: 'Librarian' },
+        { ...state.agent, id: '71000000-0000-4000-8000-000000000022', name: 'My Helper',
+          visibility: 'private' as const, role: 'Note taker' },
+        { ...state.agent, name: 'Shared Helper', visibility: 'team' as const },
+      ]
+      const q = url.searchParams.get('q')?.toLowerCase()
+      return q ? listed.filter((row) => `${row.name} ${row.role}`.toLowerCase().includes(q)) : listed
     }
     case '/api/site-agents': return []
     case '/api/personal-assistant': return null

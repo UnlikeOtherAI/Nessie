@@ -3,7 +3,7 @@ import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentW
 import { buildPage, buildPageWith, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
-import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
+import { agentActivityChannelWhere, mapEntitledAgentRecords, type AgentRecordReadOptions } from './agent-activity.js'
 import { agentOwnerPrincipalSelect } from './agent-record.js'
 
 /**
@@ -144,6 +144,7 @@ export const listAgentsForUser = async (
   includeUnbound: boolean,
   includeSystemManaged = false,
   sourceActor?: AuthorizedActionContext,
+  options: AgentRecordReadOptions = {},
 ): Promise<AgentRecord[]> => {
   const scope = await prepareAgentEntitlementScope(prisma, {
     sourceActor, includeSystemManaged,
@@ -159,7 +160,7 @@ export const listAgentsForUser = async (
     orderBy: { createdAt: 'asc' },
   })
 
-  return mapEntitledAgentRecords(prisma, agents, scope)
+  return mapEntitledAgentRecords(prisma, agents, scope, options)
 }
 
 /**
@@ -243,7 +244,7 @@ export const listAgentsPage = async (
   const backward = query.direction === 'backward'
   if (tab === 'all') {
     const page = await listByName(prisma, where, scope, { ...query, limit })
-    return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope) }
+    return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope, LIST_ROW) }
   }
   const cursor = decodeKeysetCursor(query.cursor)
   const boundary: Prisma.AgentWhereInput = cursor ? { OR: [
@@ -253,11 +254,20 @@ export const listAgentsPage = async (
   const [total, rows] = await prisma.$transaction([
     prisma.agent.count({ where }),
     prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(scope),
-      take: limit + 1, orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
+      omit: LIST_ROW_OMIT, take: limit + 1,
+      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope) }
+  return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope, LIST_ROW) }
 }
+
+/**
+ * A list row is what the Agents table draws: no activity probes (see
+ * `AgentRecordReadOptions`) and no instructions, which are the bulk of a
+ * record and are read with the agent itself (`GET /api/agents/:id`).
+ */
+const LIST_ROW: AgentRecordReadOptions = { activity: false }
+const LIST_ROW_OMIT = { systemPrompt: true } satisfies Prisma.AgentOmit
 
 /**
  * A page of `where` by `lower(name)` then id, keyset in both directions.
@@ -285,7 +295,7 @@ const listByName = (
     LIMIT ${query.limit + 1}
   `)
   const records = keys.length === 0 ? [] : await tx.agent.findMany({
-    where: { id: { in: keys.map((key) => key.id) } }, include: agentEntitlementInclude(scope),
+    where: { id: { in: keys.map((key) => key.id) } }, include: agentEntitlementInclude(scope), omit: LIST_ROW_OMIT,
   })
   const byId = new Map(records.map((record) => [record.id, record]))
   const rows = keys.flatMap((key) => {

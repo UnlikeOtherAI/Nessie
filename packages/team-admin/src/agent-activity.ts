@@ -105,12 +105,28 @@ const loadAgentActivity = async (
   return activity
 }
 
+export type AgentRecordReadOptions = {
+  /**
+   * Read each agent's latest visible message and run (`lastActivityAt` and the
+   * live run fields). Off for lists: each probe walks the agent's history
+   * newest first until it reaches a room the reader can see, so a list paid
+   * for every listed agent's whole history the reader could not see (a
+   * member's 229-agent catalogue read 35,689 messages, 142,807 buffers, on
+   * every page load) to fill fields no list row draws. Without it a record
+   * reads as it does when nothing visible has happened: `lastActivityAt` is
+   * `updatedAt` and no run is live. The one-agent record keeps it.
+   */
+  activity?: boolean
+}
+
 /** Map entitled agent rows to records, with their activity read as above. */
 export const mapEntitledAgentRecords = async (
   prisma: PrismaClient,
   agents: Array<Omit<Parameters<typeof mapAgentRecord>[0], 'messages' | 'runs'>>,
   scope: AgentEntitlementScope,
+  options: AgentRecordReadOptions = {},
 ): Promise<AgentRecord[]> => {
+  if (options.activity === false) return agents.map((agent) => mapAgentRecord(agent))
   const activity = await loadAgentActivity(prisma, agents.map((agent) => agent.id), scope)
   return agents.map((agent) => mapAgentRecord({ ...agent, ...activity.get(agent.id) }))
 }

@@ -308,7 +308,8 @@ export const mapAgentRecord = (agent: {
     | 'thinking'
     | 'waiting_approval'
     | 'waiting_input'
-  systemPrompt: string | null
+  /** Absent on a list row, which leaves the instructions to the agent's own record. */
+  systemPrompt?: string | null
   contextStrategy?: string
   runLimits?: unknown
   defaultRunCreditCap?: { toString(): string } | null

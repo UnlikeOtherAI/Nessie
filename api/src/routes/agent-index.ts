@@ -90,7 +90,9 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       actorContext.tenant.organizationId,
       selectedTeamIdOf(actorContext.tenant),
       isOrganizationAdmin,
-      includeSystemManaged, actorContext,
+      // The shell's catalogue on every page: rows without activity probes. The
+      // drawer that shows an agent's last activity reads its record.
+      includeSystemManaged, actorContext, { activity: false },
     )
     return createApiResponse(AgentRecordSchema.array().parse(await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })

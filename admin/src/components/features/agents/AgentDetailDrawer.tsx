@@ -3,6 +3,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { Sheet } from '../../overlays/Sheet'
 import type { AgentRecord } from '../../../lib/api-client'
+import { useAgentDetail } from '../../../facades/agents/hooks'
 import { useAgentEditViewer, useCanEditAgent } from './agent-edit-authority'
 import { AgentIdentityBlock } from './AgentIdentityBlock'
 import { agentOwnershipLabel } from './AgentOwnershipState'
@@ -21,8 +22,12 @@ type AgentDetailDrawerProps = {
  * names (and it is what forced the page's tab into an `agentTab` parameter to
  * stay out of the conversation's own `tab`).
  */
-export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) => {
+export const AgentDetailDrawer = ({ agent: listed, onClose }: AgentDetailDrawerProps) => {
   const navigate = useOpenRoute()
+  // The catalogue row does not carry the agent's last activity; its record
+  // does, and is read when the drawer opens. The row paints first.
+  const record = useAgentDetail(listed?.id)
+  const agent = listed ? (record.data?.id === listed.id ? record.data : listed) : null
   const { t } = useTranslation('agents')
   const canEdit = useCanEditAgent(agent)
   const viewer = useAgentEditViewer()
