@@ -7,5 +7,6 @@
     "Nessie MCP shows the programs signed in as you. Organisation administrators also see, below their own, every program signed in as anybody in the organisation and the switch that allows pairing.",
     "Active sessions, with your devices and password, is a tab of the same page. Single sign-on and the audit log are further tabs that only organisation administrators see.",
     "The old addresses for the personal copy and for Keys open the one page."
-  ]
+  ],
+  "pullRequest": 1760
 }
