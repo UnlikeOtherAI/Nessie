@@ -33,9 +33,9 @@
     "steps": [
       "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Fostaigh gníomhaire</strong>. Tá <strong>Déan cur síos ar an jab</strong> ar oscailt.",
       "Sa chomhrá, déan cur síos ar an jab i d’fhocail féin: cad atá le déanamh, cé leis a n-oibríonn an gníomhaire, agus cad nach ndéanfaidh sé riamh.",
-      "Fiafraíonn an Ceannasaí Acmhainní Daonna cad eile a theastaíonn uaidh a fháil amach, agus d’fhéadfadh sé iarraidh ort breathnú ar chóras a bhfuil d’fhoireann nasctha leis. Ansin molann sé gníomhaire réamhdhéanta ón Stór Gníomhairí, nó socraíonn sé ceann nua agus líonann sé an <strong>Dréacht</strong> in aice leis an gcomhrá: ainm, ról, treoracha, samhail, rochtain ghréasáin agus cé dó a n-oibríonn sé.",
+      "Fiafraíonn an Ceannasaí Acmhainní Daonna cad eile a theastaíonn uaidh a fháil amach, agus d’fhéadfadh sé iarraidh ort breathnú ar chóras a bhfuil d’fhoireann nasctha leis. Ansin molann sé gníomhaire réamhdhéanta ó liosta Gníomhairí le fostú, nó socraíonn sé ceann nua agus líonann sé an <strong>Dréacht</strong> in aice leis an gcomhrá: ainm, ról, treoracha, samhail, rochtain ghréasáin agus cé dó a n-oibríonn sé.",
       "Athraigh rud ar bith sa dréacht le <strong>Cuir sonraí in eagar</strong>, nó lean ar aghaidh ag labhairt. Glanann <strong>Tosaigh arís</strong> é.",
-      "Roghnaigh cé dó a n-oibríonn sé, <strong>Mé féin amháin</strong> nó <strong>An fhoireann ar fad</strong>, agus brúigh <strong>Fostaigh mé</strong>. Osclaíonn do chomhrá leis an ngníomhaire nua, agus tá sé réidh le hobair. Mura n-osclaítear an comhrá, roghnaigh <strong>Oscail comhrá</strong> chun triail eile a bhaint as leis an ngníomhaire a d’fhostaigh tú díreach anois."
+      "Roghnaigh cé dó a n-oibríonn sé, <strong>Mé féin amháin</strong> nó <strong>An fhoireann ar fad</strong>, agus brúigh <strong>Fostaigh</strong>. Osclaíonn do chomhrá leis an ngníomhaire nua, agus tá sé réidh le hobair. Mura n-osclaítear an comhrá, roghnaigh <strong>Oscail comhrá</strong> chun triail eile a bhaint as leis an ngníomhaire a d’fhostaigh tú díreach anois."
     ],
     "continue": "Aistríonn <strong>Lean ar aghaidh sa chomhrá</strong> an comhrá isteach i do chomhrá féin leis an gCeannasaí Acmhainní Daonna, agus an dréacht leis. Ansin is féidir leis roinnt gníomhairí a bhfuil oibriú acu le chéile a shocrú freisin, agus taispeánann sé an plean duit sula sábháiltear aon rud.",
     "figureAlt": "Fostaigh gníomhaire agus Déan cur síos ar an jab ar oscailt: comhrá an Ceannasaí Acmhainní Daonna ar thaobh amháin agus an gníomhaire dréachta ar an taobh eile",
@@ -50,22 +50,22 @@
       "Faoi <strong>Cad a dhéanann sé</strong>, scríobh a <strong>Treoracha</strong>: cad is ea é agus conas ba chóir dó an obair a dhéanamh.",
       "Faoi <strong>Samhail</strong>, roghnaigh cé chomh cumasach agus ba chóir dó a bheith.",
       "Roghnaigh cé dó a n-oibríonn sé: <strong>An fhoireann ar fad</strong> le haghaidh gníomhaire a fhéadann d’fhoireann a úsáid i gcainéil, nó <strong>Mé féin amháin</strong> ionas nach úsáidfidh ach tú é.",
-      "Faoi <strong>Uirlisí agus aipeanna</strong>, cas as aon rud nár cheart dó a úsáid, agus brúigh ansin <strong>Fostaigh mé</strong>. Osclaítear do chomhrá leis an ngníomhaire nua."
+      "Faoi <strong>Uirlisí agus aipeanna</strong>, cas as aon rud nár cheart dó a úsáid, agus brúigh ansin <strong>Fostaigh</strong>. Osclaítear do chomhrá leis an ngníomhaire nua."
     ],
     "note": "Tosaíonn uirlisí ionsuite ar siúl mura gcasann tú as iad; tosaíonn aipeanna ceangailte agus uirlisí cosanta as."
   },
   "hireFromStore": {
-    "title": "Fostaigh gníomhaire ón Stór Gníomhairí",
-    "intro": "Tá gníomhairí réamhdhéanta a d’fhoilsigh foirne sa Stór Gníomhairí. Is tapa gníomhaire a fhostú ná an jab a chur síos ón tús.",
+    "title": "Fostaigh gníomhaire réamhdhéanta",
+    "intro": "Coinníonn Gníomhairí le fostú gníomhairí réamhdhéanta a d’fhoilsigh foirne. Is tapa gníomhaire a fhostú ná an jab a chur síos ón tús.",
     "steps": [
-      "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Stór Gníomhairí</strong> agus aimsigh gníomhaire a oireann don jab.",
+      "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Gníomhairí le fostú</strong> agus aimsigh gníomhaire a oireann don jab.",
       "Oscail é chun a bhfuil á dhéanamh aige a léamh. Liostaíonn <strong>Cad a thagann leis</strong> a threoracha, a dhoiciméid agus a sceidil, agus liostaíonn <strong>Cad a iarrfaidh sé</strong> an rochtain agus na haipeanna a theastaíonn uaidh fós.",
       "Brúigh <strong>Fostaigh mé</strong>.",
       "Roghnaigh cé dó a n-oibríonn sé: <strong>Mé féin amháin</strong> nó <strong>An fhoireann ar fad</strong>. Ní féidir é seo a athrú tar éis é a fhostú.",
-      "Roghnaigh a <strong>Samhail</strong>, ansin brúigh <strong>Fostaigh mé</strong> arís."
+      "Roghnaigh a <strong>Samhail</strong>, ansin brúigh <strong>Fostaigh</strong>."
     ],
     "result": "Tagann an gníomhaire mar chóip a bhaineann leatsa, gan stair agus a sceidil casta as. D’fhéadfadh sé go mbeadh rochtain nó aip nasctha de dhíth air fós; léiríonn a leathanach cad atá ar iarraidh.",
-    "headOfHr": "Is féidir leat a rá leis an gCeannasaí Acmhainní Daonna cad atá uait freisin. Is féidir leis cuardach a dhéanamh sa Stór Gníomhairí agus gníomhaire a fhostú duit sa chomhrá."
+    "headOfHr": "Is féidir leat a rá leis an gCeannasaí Acmhainní Daonna cad atá uait freisin. Is féidir leis Gníomhairí le fostú a chuardach agus gníomhaire a fhostú duit sa chomhrá."
   },
   "page": {
     "title": "Leathanach an ghníomhaire",
@@ -78,7 +78,7 @@
       "<strong>Spreagthaí</strong> — gach rud a dhúisíonn é: sceidil, imeachtaí, webhooks agus tosuithe de láimh. Féach <automations>spreagthaí agus uathoibriúcháin</automations>.",
       "<strong>Ardchéimnithe</strong> — rudaí a osclaíonn tú go hannamh: a <strong>Doiciméid</strong>, a <strong>Cuimhní</strong>, a <strong>Rochtain</strong> (cad is féidir leis a úsáid agus cé a fhéadfaidh é a úsáid) agus a <strong>Gníomhaíocht</strong> (comhráite agus rití a theip), ansin an lasc Le déanamh agus scriosadh an ghníomhaire."
     ],
-    "header": "Ag barr an leathanaigh, labhraíonn <strong>Oscail comhrá</strong> leis an ngníomhaire, agus tairgeann <strong>Foilsigh chuig Stór Gníomhairí</strong> cóip de dhaoine eile. Ar ghníomhaire nach féidir leat athrú, cruthaíonn <strong>Cruthaigh cóip atá leat</strong> do chóip féin le hoiriúnú. Faoin ainm, ar gach cluaisín, deir an leathanach cad atá á dhéanamh ag an ngníomhaire faoi láthair, le <strong>Stop</strong> agus é ag obair, agus cé a bhainistíonn é.",
+    "header": "Ag barr an leathanaigh, labhraíonn <strong>Oscail comhrá</strong> leis an ngníomhaire, agus tairgeann <strong>Foilsigh le fostú</strong> cóip de dhaoine eile. Ar ghníomhaire nach féidir leat athrú, cruthaíonn <strong>Cruthaigh cóip atá leat</strong> do chóip féin le hoiriúnú. Faoin ainm, ar gach cluaisín, deir an leathanach cad atá á dhéanamh ag an ngníomhaire faoi láthair, le <strong>Stop</strong> agus é ag obair, agus cé a bhainistíonn é.",
     "figureAlt": "Leathanach gníomhaire ar an gcluaisín Faoi, le sraith cluaisíní ó Faoi go Ardchéimnithe",
     "figureCaption": "Leathanach gníomhaire. Is cuid amháin dá shocrú é gach cluaisín.",
     "assistantTitle": "Faigh cabhair chun gníomhaire a athrú",
@@ -194,7 +194,7 @@
       "<strong>Aistrigh úinéireacht chuig an bhfoireann</strong> — is féidir le gach duine a bhfuil rochtain acu ar an ngníomhaire trí chainéal a cuid treoracha, samhail, uirlisí agus teorainneacha a chur in eagar. Taispeántar mar <strong>Le húinéireacht na foirne</strong> é.",
       "<strong>Glac úinéireacht</strong> — déanann sé gníomhaire le húinéireacht na foirne arís leatsa, ionas nach féidir ach leatsa agus le húinéirí agus riarthóirí na heagraíochta é a chur in eagar."
     ],
-    "store": "Chun cóip a thabhairt do fhoireann eile, foilsigh é i <strong>Stór Gníomhairí</strong> (<strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Stór Gníomhairí</strong>). Cruthaíonn foilsiú cóip ullmhaithe: faigheann an duine a fhostaíonn é gníomhaire neamhspleách dá chuid féin, agus fanann do ghníomhaire agus a rochtain leatsa.",
+    "store": "Chun cóip a thabhairt do fhoireann eile, foilsigh é chuig <strong>Gníomhairí le fostú</strong> (<strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Gníomhairí le fostú</strong>). Cruthaíonn foilsiú cóip ullmhaithe: faigheann an duine a fhostaíonn é gníomhaire neamhspleách dá chuid féin, agus fanann do ghníomhaire agus a rochtain leatsa.",
     "figureAlt": "Rochtain gníomhaire, oscailte ó Ardchéimnithe: cé a fhéadfaidh é a úsáid, cé a fhéadfaidh athrú a dhéanamh air, agus an cnaipe Aistrigh úinéireacht chuig an bhfoireann",
     "figureCaption": "Rochtain: cé a fhéadfaidh an gníomhaire a úsáid agus cé a fhéadfaidh athrú a dhéanamh air."
   },

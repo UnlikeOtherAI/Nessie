@@ -29,17 +29,17 @@
   },
   "designer": {
     "title": "Embaucher un agent avec le Responsable RH",
-    "intro": "Le moyen le plus rapide consiste à dire au Responsable RH ce qui vous prend du temps, ou le travail à confier.",
+    "intro": "Le moyen le plus rapide est de dire au Responsable RH ce qui vous prend du temps, ou quel travail vous voulez confier.",
     "steps": [
       "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Embaucher un agent</strong>. <strong>Décrire le travail</strong> est ouvert.",
-      "Dans la conversation, décrivez la mission avec vos mots : ce qu’il y a à faire, avec qui l’agent travaille et ce qu’il ne doit jamais faire.",
-      "Le Responsable RH demande ce qu’il lui reste à savoir, et peut vous proposer de regarder un système que votre équipe a connecté. Il vous recommande ensuite un agent prêt à l’emploi de la Boutique d’agents, ou en configure un nouveau et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et pour qui il travaille.",
-      "Modifiez n’importe quel élément du brouillon avec <strong>Modifier les détails</strong>, ou poursuivez la conversation. <strong>Recommencer</strong> le vide.",
-      "Choisissez pour qui il travaille, <strong>Rien que pour moi</strong> ou <strong>Pour toute l’équipe</strong>, puis appuyez sur <strong>Engagez-moi</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, choisissez <strong>Ouvrir la conversation</strong> pour réessayer avec l’agent que vous venez d’embaucher."
+      "Dans la conversation, décrivez le travail avec vos mots : ce qu’il y a à faire, avec qui l’agent travaille et ce qu’il ne doit jamais faire.",
+      "Le Responsable RH vous demande ce qu’il lui reste à savoir et peut vous inviter à examiner un système que votre équipe a connecté. Il vous recommande ensuite un agent prêt à l’emploi parmi Agents à embaucher, ou en configure un nouveau et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et pour qui il travaille.",
+      "Modifiez n’importe quel élément du brouillon avec <strong>Modifier les détails</strong>, ou poursuivez la conversation. <strong>Recommencer</strong> efface tout.",
+      "Choisissez pour qui il travaille, <strong>Rien que pour moi</strong> ou <strong>Pour toute l’équipe</strong>, puis appuyez sur <strong>Embaucher</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, choisissez <strong>Ouvrir la conversation</strong> pour réessayer avec l’agent que vous venez d’embaucher."
     ],
     "continue": "<strong>Poursuivre dans la conversation</strong> transfère l’échange dans votre propre conversation avec le Responsable RH, avec le brouillon. Là, il peut aussi configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant tout enregistrement.",
-    "figureAlt": "Embaucher un agent avec Décrire la mission ouvert : la conversation avec le Responsable RH d’un côté et l’agent en brouillon de l’autre",
-    "figureCaption": "Embaucher un agent → Décrire la mission. Le brouillon se remplit au fur et à mesure que vous décrivez la mission.",
+    "figureAlt": "Embaucher un agent avec Décrire le travail ouvert : la conversation avec le Responsable RH d’un côté et l’agent en brouillon de l’autre",
+    "figureCaption": "Embaucher un agent → Décrire le travail. Le brouillon se remplit au fur et à mesure que vous décrivez le travail.",
     "phoneAlt": "Embaucher un agent sur un téléphone, avec la conversation du Responsable RH"
   },
   "advanced": {
@@ -50,22 +50,22 @@
       "Sous <strong>Ce qu’il fait</strong>, rédigez ses <strong>Instructions</strong> : à quoi il sert et comment il doit procéder.",
       "Sous <strong>Modèle</strong>, choisissez son niveau de capacité.",
       "Choisissez pour qui il travaille : <strong>Pour toute l’équipe</strong> pour un agent que votre équipe peut utiliser dans les canaux, ou <strong>Rien que pour moi</strong> pour que vous seul puissiez l’utiliser.",
-      "Sous <strong>Outils et applications</strong>, désactivez ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Engagez-moi</strong>. Votre conversation avec le nouvel agent s’ouvre."
+      "Sous <strong>Outils et applications</strong>, désactivez ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Embaucher</strong>. Votre conversation avec le nouvel agent s’ouvre."
     ],
     "note": "Les outils intégrés sont activés, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés par défaut."
   },
   "hireFromStore": {
-    "title": "Embaucher un agent de la Boutique d’agents",
-    "intro": "La Boutique d’agents réunit des agents prêts à l’emploi publiés par des équipes. En embaucher un est plus rapide que de décrire la mission de zéro.",
+    "title": "Embaucher un agent prêt à l’emploi",
+    "intro": "Agents à embaucher regroupe des agents prêts à l’emploi publiés par des équipes. En embaucher un est plus rapide que de décrire le travail depuis zéro.",
     "steps": [
-      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Boutique d’agents</strong> et trouvez un agent qui correspond à la mission.",
-      "Ouvrez-le pour lire ce qu’il fait. <strong>Ce qui est inclus</strong> liste ses instructions, ses documents et ses planifications, et <strong>Ce qu’il demandera</strong> liste les accès et les applications dont il a encore besoin.",
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents à embaucher</strong> et trouvez un agent qui correspond au travail à faire.",
+      "Ouvrez-le pour lire ce qu’il fait. <strong>Ce qui est inclus</strong> énumère ses instructions, ses documents et ses planifications, et <strong>Ce qu’il demandera</strong> énumère les accès et les applications dont il a encore besoin.",
       "Appuyez sur <strong>Engagez-moi</strong>.",
       "Choisissez pour qui il travaille : <strong>Rien que pour moi</strong> ou <strong>Pour toute l’équipe</strong>. Ce choix ne peut plus être modifié après l’embauche.",
-      "Choisissez son <strong>Modèle</strong>, puis appuyez de nouveau sur <strong>Engagez-moi</strong>."
+      "Choisissez son <strong>Modèle</strong>, puis appuyez sur <strong>Embaucher</strong>."
     ],
-    "result": "L’agent arrive sous forme de copie qui vous appartient, sans historique et avec ses planifications désactivées. Il peut encore avoir besoin d’un accès ou d’une application connectée ; sa page indique ce qui manque.",
-    "headOfHr": "Vous pouvez aussi dire au Responsable RH ce dont vous avez besoin. Il peut chercher dans la Boutique d’agents et embaucher un agent pour vous, directement dans la conversation."
+    "result": "L’agent arrive comme une copie qui vous appartient, sans historique et avec ses planifications désactivées. Il peut encore avoir besoin d’un accès ou d’une application connectée ; sa page indique ce qui manque.",
+    "headOfHr": "Vous pouvez aussi dire au Responsable RH ce dont vous avez besoin. Il peut parcourir Agents à embaucher et embaucher un agent pour vous, directement dans la conversation."
   },
   "page": {
     "title": "La page de l’agent",
@@ -78,7 +78,7 @@
       "<strong>Déclencheurs</strong> — tout ce qui le réveille : planifications, événements, webhooks et démarrages manuels. Voir <automations>déclencheurs et automatisations</automations>.",
       "<strong>Avancé</strong> — ce que vous ouvrez rarement : ses <strong>Documents</strong>, ses <strong>Souvenirs</strong>, son <strong>Accès</strong> (ce qu’il peut utiliser et qui peut l’utiliser) et son <strong>Activité</strong> (conversations et exécutions en échec), puis l’interrupteur des tâches à faire et la suppression."
     ],
-    "header": "En haut de la page, <strong>Ouvrir la conversation</strong> permet de parler à l’agent, et <strong>Publier dans la boutique d’agents</strong> en propose une copie à d’autres. Sur un agent que vous ne pouvez pas modifier, <strong>Créer une copie dont vous êtes propriétaire</strong> crée votre propre copie à ajuster. Sous le nom, sur chaque onglet, la page indique ce que fait l’agent en ce moment, avec <strong>Arrêter</strong> pendant qu’il travaille, et qui le gère.",
+    "header": "En haut de la page, <strong>Ouvrir la conversation</strong> permet de parler à l’agent, et <strong>Proposer à l’embauche</strong> en propose une copie à d’autres. Sur un agent que vous ne pouvez pas modifier, <strong>Créer une copie dont vous êtes propriétaire</strong> crée votre propre copie à ajuster. Sous le nom, sur chaque onglet, la page indique ce que fait l’agent en ce moment, avec <strong>Arrêter</strong> pendant qu’il travaille, et qui le gère.",
     "figureAlt": "La page d’un agent sur l’onglet À propos, avec la rangée d’onglets de À propos à Avancé",
     "figureCaption": "La page d’un agent. Chaque onglet correspond à une partie de sa configuration.",
     "assistantTitle": "Obtenir de l’aide pour modifier un agent",
@@ -194,7 +194,7 @@
       "<strong>Transférer la propriété à l’équipe</strong> — toute personne qui peut atteindre l’agent par un canal peut alors modifier ses instructions, son modèle, ses outils et ses limites. Il apparaît comme <strong>Propriété de l’équipe</strong>.",
       "<strong>Reprendre la propriété</strong> — redonne à un agent appartenant à l’équipe un propriétaire personnel, de sorte que vous seul et les propriétaires et administrateurs de l’organisation puissiez le modifier."
     ],
-    "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’embauche obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres.",
+    "store": "Pour donner une copie à d’autres équipes, publiez-la dans <strong>Agents à embaucher</strong> (<strong>Admin</strong> → <strong>Agents</strong> → <strong>Agents à embaucher</strong>). La publication crée une copie préparée : quiconque l’embauche obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres.",
     "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé : qui peut l’utiliser, qui peut le modifier et le bouton Transférer la propriété à l’équipe",
     "figureCaption": "Accès : qui peut utiliser l’agent et qui peut le modifier."
   },

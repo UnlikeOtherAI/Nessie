@@ -11,7 +11,7 @@
   },
   "describe": {
     "title": "Descrivi il compito e configura l’agente",
-    "text": "Apri <strong>Assumi un agente</strong> e racconta al Responsabile HR, con parole tue, cosa ti porta via tempo o quale lavoro ti serve. Ti chiederà le informazioni mancanti, poi ti consiglierà un agente già pronto dell’Agent Store oppure compilerà una bozza accanto alla chat: nome, istruzioni, modello, accesso al web e per chi lavora. Modifica ciò che vuoi, premi <strong>Assumimi</strong> e sarà pronto a lavorare.",
+    "text": "Apri <strong>Assumi un agente</strong> e racconta al Responsabile HR, con parole tue, cosa ti porta via tempo o quale lavoro ti serve. Ti chiederà le informazioni mancanti, poi ti consiglierà un agente già pronto tra Agenti da assumere oppure compilerà una bozza accanto alla chat: nome, istruzioni, modello, accesso al web e per chi lavora. Modifica ciò che vuoi, premi <strong>Assumi</strong> e sarà pronto a lavorare.",
     "figureAlt": "La chat del Responsabile HR accanto alla bozza di un nuovo agente chiamato Delivery Helper",
     "link": "Passo per passo: <guide>assumere un agente</guide>."
   },
