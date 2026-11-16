@@ -28,7 +28,8 @@ const observedUnreadList = async () => {
 test('a burst of 25 live events refreshes the unread list at most twice, and last after the last event', async () => {
   const list = await observedUnreadList()
   try {
-    const refresh = createCoalescedRefresh(() => list.client.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages }))
+    const refresh = createCoalescedRefresh(
+      () => list.client.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages }))
     for (let event = 0; event < 25; event += 1) refresh()
     await new Promise(resolve => setTimeout(resolve, 0))
     assert.equal(list.requests(), 1, 'events during a read wait for it')

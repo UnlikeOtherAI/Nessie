@@ -8,7 +8,9 @@ import { threadKeys } from './keys'
 // A live-event caller passes its coalesced unread refresh, so a burst of reads costs one request.
 export const invalidateThreadReadProjections = (
   queryClient: QueryClient, threadId: string, rootMessageId?: string,
-  refreshUnread: () => void = () => { void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages }) },
+  refreshUnread: () => void = () => {
+    void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+  },
 ): void => {
   void queryClient.invalidateQueries({ queryKey: channelKeys.all })
   refreshUnread()
